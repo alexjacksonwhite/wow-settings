@@ -1,0 +1,7 @@
+## Interface: 110100
+## Title: Mute Mount Merchants
+## IconTexture: Interface/Icons/spell_holy_silence
+## Notes: Mutes greeting and farewell sounds of mount merchants (and other NPCs with the same lines).
+## Author: By Jerek Dain, inspired by MuteAnnoyingWoWSounds by Kiingy AU/US-Frostmourne
+
+MuteMountMerchants.lua

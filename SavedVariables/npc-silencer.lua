@@ -1,0 +1,2 @@
+
+NPCS_BLOCKED_COUNT = 0

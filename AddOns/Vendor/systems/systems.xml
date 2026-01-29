@@ -1,0 +1,18 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
+
+    <!-- Lists -->
+    <Script file="lists/listsystem.lua"/>
+    <Script file="lists/customlists.lua"/>
+    <Script file="lists/staticlists.lua"/>
+    <Script file="lists/systemlist.lua"/>
+    <Script file="lists/customlist.lua"/>
+    <Script file="lists/staticlist.lua"/>
+    <Script file="lists/functions.lua"/>
+
+    <!-- Rules -->
+    <Script file="rules/rulesystem.lua"/>
+    <Script file="rules/builtins.lua"/>
+
+    <!-- Account settings -->
+    <Script file="accountsettings/accountsettings.lua"/>
+</Ui>

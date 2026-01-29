@@ -1,0 +1,75 @@
+
+ExtraQuestButtonDB3 = {
+["profiles"] = {
+["Modern"] = {
+["artworkAlpha"] = 0,
+["artworkStyle"] = "Default",
+["trackingOnly"] = false,
+["position"] = {
+["y"] = 243.9999694824219,
+["x"] = -199.1666564941406,
+["point"] = "BOTTOM",
+},
+["scale"] = 1,
+["distanceYd"] = 1000,
+["zoneOnly"] = false,
+["noCooldownText"] = false,
+},
+["myui"] = {
+["artworkAlpha"] = 0,
+["noCooldownText"] = false,
+["trackingOnly"] = false,
+["position"] = {
+["y"] = 176.4996185302734,
+["x"] = -317.499755859375,
+["point"] = "BOTTOM",
+},
+["artworkStyle"] = "Default",
+["zoneOnly"] = true,
+["distanceYd"] = 1000,
+["scale"] = 1,
+},
+["nostance"] = {
+["artworkAlpha"] = 0,
+["scale"] = 1,
+["trackingOnly"] = false,
+["position"] = {
+["y"] = 248.1668701171875,
+["x"] = -191.6664733886719,
+["point"] = "BOTTOM",
+},
+["noCooldownText"] = false,
+["zoneOnly"] = false,
+["distanceYd"] = 1000,
+["artworkStyle"] = "Default",
+},
+["steamdeck"] = {
+["artworkAlpha"] = 1,
+["noCooldownText"] = false,
+["trackingOnly"] = false,
+["position"] = {
+["y"] = 0,
+["x"] = 0,
+["point"] = "CENTER",
+},
+["artworkStyle"] = "Default",
+["distanceYd"] = 1000,
+["zoneOnly"] = false,
+["scale"] = 1,
+},
+["global"] = {
+["artworkAlpha"] = 1,
+["scale"] = 1,
+["trackingOnly"] = false,
+["position"] = {
+["y"] = 0,
+["x"] = 0,
+["point"] = "CENTER",
+},
+["noCooldownText"] = false,
+["distanceYd"] = 1000,
+["zoneOnly"] = false,
+["artworkStyle"] = "Default",
+},
+},
+}

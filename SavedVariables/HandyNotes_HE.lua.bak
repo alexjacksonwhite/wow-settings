@@ -1,0 +1,19 @@
+
+Taraezor_HE = {
+["IconAlpha"] = 1,
+["engineVer"] = 2.02,
+["IconScale"] = 5,
+["iconSeries3"] = 19,
+["Achievements Char"] = false,
+["iconSeries1"] = 17,
+["ShowCoordinates"] = true,
+["Achievements Acct"] = false,
+["iconSeries2"] = 16,
+["addOnVer"] = 5.08,
+["Daily Quests"] = false,
+["ShowPins"] = true,
+["OneTime Quests"] = false,
+["ShowAzeroth"] = true,
+["ShowContinents"] = true,
+["Seasonal Quests"] = false,
+}

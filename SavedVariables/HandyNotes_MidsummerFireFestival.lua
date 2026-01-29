@@ -1,0 +1,36 @@
+
+HandyNotes_MidsummerFireFestivalDB = {
+["profileKeys"] = {
+["Edgedrad - Turalyon"] = "Default",
+["Danedrad - Sargeras"] = "Default",
+["Releyna - Turalyon"] = "Default",
+["Bursday - Sargeras"] = "Default",
+["Forkebomb - Sargeras"] = "Default",
+["Hoofgoofin - Sargeras"] = "Default",
+["Anakin - Sargeras"] = "Default",
+["Beardlotion - Sargeras"] = "Default",
+["Euclid - Sargeras"] = "Default",
+["Automaton - Sargeras"] = "Default",
+["Hoofboy - Turalyon"] = "Default",
+["Flexican - Turalyon"] = "Default",
+["Dotemupdane - Sargeras"] = "Default",
+["Alderson - Turalyon"] = "Default",
+["Flexxican - Sargeras"] = "Default",
+["Dracodrad - Sargeras"] = "Default",
+["Daneling - Turalyon"] = "Default",
+["Noodler - Turalyon"] = "Default",
+["Furdrad - Sargeras"] = "Default",
+["Drtotemman - Sargeras"] = "Default",
+["Dijkstras - Sargeras"] = "Default",
+["Helkeira - Sargeras"] = "Default",
+["Daneyellsun - Illidan"] = "Default",
+["Wafflestomp - Sargeras"] = "Default",
+["Edgemasters - Sargeras"] = "Default",
+["Danedred - Sargeras"] = "Default",
+["Gimmemounta - Sargeras"] = "Default",
+},
+["profiles"] = {
+["Default"] = {
+},
+},
+}

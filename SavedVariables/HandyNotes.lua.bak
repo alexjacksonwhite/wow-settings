@@ -1,0 +1,485 @@
+
+HandyNotesDB = {
+["profileKeys"] = {
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
+["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
+["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
+["Lanqaffair - Sargeras"] = "Lanqaffair - Sargeras",
+["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
+["Alderson - Turalyon"] = "Alderson - Turalyon",
+["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
+["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
+["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
+["Helkeira - Sargeras"] = "Helkeira - Sargeras",
+["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
+["Rahylan - Sargeras"] = "Rahylan - Sargeras",
+["Bursday - Sargeras"] = "Bursday - Sargeras",
+["Wantthemog - Sargeras"] = "Wantthemog - Sargeras",
+["Danetest - Sargeras"] = "Danetest - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Danedrad - Turalyon"] = "Danedrad - Turalyon",
+["Questcomp - Sargeras"] = "Questcomp - Sargeras",
+["Deletememog - Sargeras"] = "Deletememog - Sargeras",
+["Scuffdrad - Sargeras"] = "Scuffdrad - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
+["Umknowm - Sargeras"] = "Umknowm - Sargeras",
+["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
+["Testaddon - Sargeras"] = "Testaddon - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
+["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Danedrad - Illidan"] = "Danedrad - Illidan",
+["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
+["Noodler - Turalyon"] = "Noodler - Turalyon",
+["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Daneyellsun - Hyjal"] = "Daneyellsun - Hyjal",
+["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
+["Kotaur - Turalyon"] = "Kotaur - Turalyon",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Releyna - Turalyon"] = "Releyna - Turalyon",
+["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
+["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
+["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Barcaner - Sargeras"] = "Barcaner - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Legendane - Area 52"] = "Legendane - Area 52",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
+["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
+["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Reppanda - Sargeras"] = "Reppanda - Sargeras",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+},
+["profiles"] = {
+["Danedrad - Sargeras"] = {
+["icon_scale"] = 2,
+["enabledPlugins"] = {
+["HandyNotes_Shadowlands"] = false,
+},
+},
+["Hoofgoofin - Sargeras"] = {
+},
+["Judygemstne - Sargeras"] = {
+},
+["Dawnforgeram - Sargeras"] = {
+},
+["Dotemupdane - Sargeras"] = {
+},
+["Lanqaffair - Sargeras"] = {
+},
+["Coachdrad - Tichondrius"] = {
+},
+["Awwuugaa - Sargeras"] = {
+},
+["Alderson - Turalyon"] = {
+},
+["Wafflestomp - Sargeras"] = {
+},
+["Daneyellsun - Sargeras"] = {
+},
+["Dijkstras - Sargeras"] = {
+},
+["Helkeira - Sargeras"] = {
+},
+["Nachobolt - Turalyon"] = {
+},
+["Pvpracial - Sargeras"] = {
+},
+["Rahylan - Sargeras"] = {
+},
+["Bursday - Sargeras"] = {
+},
+["Wantthemog - Sargeras"] = {
+},
+["Danetest - Sargeras"] = {
+},
+["Earthenussy - Sargeras"] = {
+},
+["Jessgemstone - Sargeras"] = {
+},
+["Danedrad - Turalyon"] = {
+},
+["Questcomp - Sargeras"] = {
+},
+["Deletememog - Sargeras"] = {
+},
+["Scuffdrad - Sargeras"] = {
+},
+["Daneirin - Turalyon"] = {
+},
+["Schmidtyy - Turalyon"] = {
+},
+["Umknowm - Sargeras"] = {
+},
+["Hagdrad - Sargeras"] = {
+},
+["Flexxican - Sargeras"] = {
+},
+["Swogranka - Sargeras"] = {
+},
+["Yojimbosun - Turalyon"] = {
+},
+["Testaddon - Sargeras"] = {
+},
+["Gimmemounta - Sargeras"] = {
+},
+["Yesdrad - Tichondrius"] = {
+},
+["Dotemupdane - Turalyon"] = {
+},
+["Automaton - Sargeras"] = {
+},
+["Flexican - Turalyon"] = {
+},
+["Danedrad - Illidan"] = {
+},
+["Skullslapper - Sargeras"] = {
+},
+["Noodler - Turalyon"] = {
+},
+["Furdrad - Sargeras"] = {
+},
+["Daneyellsun - Hyjal"] = {
+},
+["Dotemupdane - Dalaran"] = {
+},
+["Kotaur - Turalyon"] = {
+},
+["Meatballdrad - Sargeras"] = {
+},
+["Ratdrad - Sargeras"] = {
+},
+["Auraeaa - Sargeras"] = {
+},
+["Releyna - Turalyon"] = {
+},
+["Rxdaneyelsun - Sargeras"] = {
+},
+["Bowdelete - Illidan"] = {
+},
+["Toenisdrad - Sargeras"] = {
+},
+["Drtotemman - Sargeras"] = {
+},
+["Anakin - Sargeras"] = {
+},
+["Daneling - Turalyon"] = {
+},
+["Barcaner - Sargeras"] = {
+},
+["Beardlotion - Sargeras"] = {
+},
+["Euclid - Sargeras"] = {
+},
+["Landfall - Mal'Ganis"] = {
+},
+["Danerecipes - Sargeras"] = {
+},
+["Hoofboy - Turalyon"] = {
+},
+["Legendane - Area 52"] = {
+},
+["Daneyellsun - Turalyon"] = {
+},
+["Buyrecipe - Caelestrasz"] = {
+},
+["Forkebomb - Sargeras"] = {
+},
+["Dabelas - Turalyon"] = {
+},
+["Danedred - Sargeras"] = {
+},
+["Yesitisi - Sargeras"] = {
+},
+["Dracodrad - Sargeras"] = {
+},
+["Daneyellsun - Illidan"] = {
+},
+["Tahlro - Mal'Ganis"] = {
+},
+["Danebankgear - Sargeras"] = {
+},
+["Kahunnaa - Sargeras"] = {
+},
+["Danebank - Sargeras"] = {
+},
+["Supadane - Turalyon"] = {
+},
+["Edgemasters - Sargeras"] = {
+},
+["Reppanda - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
+},
+},
+}
+HandyNotes_HandyNotesDB = {
+["profileKeys"] = {
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
+["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
+["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
+["Lanqaffair - Sargeras"] = "Lanqaffair - Sargeras",
+["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
+["Alderson - Turalyon"] = "Alderson - Turalyon",
+["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
+["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
+["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
+["Helkeira - Sargeras"] = "Helkeira - Sargeras",
+["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
+["Rahylan - Sargeras"] = "Rahylan - Sargeras",
+["Bursday - Sargeras"] = "Bursday - Sargeras",
+["Wantthemog - Sargeras"] = "Wantthemog - Sargeras",
+["Danetest - Sargeras"] = "Danetest - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Danedrad - Turalyon"] = "Danedrad - Turalyon",
+["Questcomp - Sargeras"] = "Questcomp - Sargeras",
+["Deletememog - Sargeras"] = "Deletememog - Sargeras",
+["Scuffdrad - Sargeras"] = "Scuffdrad - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
+["Umknowm - Sargeras"] = "Umknowm - Sargeras",
+["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
+["Testaddon - Sargeras"] = "Testaddon - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
+["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Danedrad - Illidan"] = "Danedrad - Illidan",
+["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
+["Noodler - Turalyon"] = "Noodler - Turalyon",
+["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Daneyellsun - Hyjal"] = "Daneyellsun - Hyjal",
+["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
+["Kotaur - Turalyon"] = "Kotaur - Turalyon",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Releyna - Turalyon"] = "Releyna - Turalyon",
+["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
+["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
+["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Barcaner - Sargeras"] = "Barcaner - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Legendane - Area 52"] = "Legendane - Area 52",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
+["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
+["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Reppanda - Sargeras"] = "Reppanda - Sargeras",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+},
+["profiles"] = {
+["Danedrad - Sargeras"] = {
+},
+["Hoofgoofin - Sargeras"] = {
+},
+["Judygemstne - Sargeras"] = {
+},
+["Dawnforgeram - Sargeras"] = {
+},
+["Dotemupdane - Sargeras"] = {
+},
+["Lanqaffair - Sargeras"] = {
+},
+["Coachdrad - Tichondrius"] = {
+},
+["Awwuugaa - Sargeras"] = {
+},
+["Alderson - Turalyon"] = {
+},
+["Wafflestomp - Sargeras"] = {
+},
+["Daneyellsun - Sargeras"] = {
+},
+["Dijkstras - Sargeras"] = {
+},
+["Helkeira - Sargeras"] = {
+},
+["Nachobolt - Turalyon"] = {
+},
+["Pvpracial - Sargeras"] = {
+},
+["Rahylan - Sargeras"] = {
+},
+["Bursday - Sargeras"] = {
+},
+["Wantthemog - Sargeras"] = {
+},
+["Danetest - Sargeras"] = {
+},
+["Earthenussy - Sargeras"] = {
+},
+["Jessgemstone - Sargeras"] = {
+},
+["Danedrad - Turalyon"] = {
+},
+["Questcomp - Sargeras"] = {
+},
+["Deletememog - Sargeras"] = {
+},
+["Scuffdrad - Sargeras"] = {
+},
+["Daneirin - Turalyon"] = {
+},
+["Schmidtyy - Turalyon"] = {
+},
+["Umknowm - Sargeras"] = {
+},
+["Hagdrad - Sargeras"] = {
+},
+["Flexxican - Sargeras"] = {
+},
+["Swogranka - Sargeras"] = {
+},
+["Yojimbosun - Turalyon"] = {
+},
+["Testaddon - Sargeras"] = {
+},
+["Gimmemounta - Sargeras"] = {
+},
+["Yesdrad - Tichondrius"] = {
+},
+["Dotemupdane - Turalyon"] = {
+},
+["Automaton - Sargeras"] = {
+},
+["Flexican - Turalyon"] = {
+},
+["Danedrad - Illidan"] = {
+},
+["Skullslapper - Sargeras"] = {
+},
+["Noodler - Turalyon"] = {
+},
+["Furdrad - Sargeras"] = {
+},
+["Daneyellsun - Hyjal"] = {
+},
+["Dotemupdane - Dalaran"] = {
+},
+["Kotaur - Turalyon"] = {
+},
+["Meatballdrad - Sargeras"] = {
+},
+["Ratdrad - Sargeras"] = {
+},
+["Auraeaa - Sargeras"] = {
+},
+["Releyna - Turalyon"] = {
+},
+["Rxdaneyelsun - Sargeras"] = {
+},
+["Bowdelete - Illidan"] = {
+},
+["Toenisdrad - Sargeras"] = {
+},
+["Drtotemman - Sargeras"] = {
+},
+["Anakin - Sargeras"] = {
+},
+["Daneling - Turalyon"] = {
+},
+["Barcaner - Sargeras"] = {
+},
+["Beardlotion - Sargeras"] = {
+},
+["Euclid - Sargeras"] = {
+},
+["Landfall - Mal'Ganis"] = {
+},
+["Danerecipes - Sargeras"] = {
+},
+["Hoofboy - Turalyon"] = {
+},
+["Legendane - Area 52"] = {
+},
+["Daneyellsun - Turalyon"] = {
+},
+["Buyrecipe - Caelestrasz"] = {
+},
+["Forkebomb - Sargeras"] = {
+},
+["Dabelas - Turalyon"] = {
+},
+["Danedred - Sargeras"] = {
+},
+["Yesitisi - Sargeras"] = {
+},
+["Dracodrad - Sargeras"] = {
+},
+["Daneyellsun - Illidan"] = {
+},
+["Tahlro - Mal'Ganis"] = {
+},
+["Danebankgear - Sargeras"] = {
+},
+["Kahunnaa - Sargeras"] = {
+},
+["Danebank - Sargeras"] = {
+},
+["Supadane - Turalyon"] = {
+},
+["Edgemasters - Sargeras"] = {
+},
+["Reppanda - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
+},
+},
+}

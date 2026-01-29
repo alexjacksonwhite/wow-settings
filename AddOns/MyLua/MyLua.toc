@@ -1,0 +1,7 @@
+## Interface: 70300
+## Title: MyLua
+## Author: Alex White
+## Version: 0.1
+## 07-20-17
+
+main.lua

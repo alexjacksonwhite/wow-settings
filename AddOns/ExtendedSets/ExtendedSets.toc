@@ -1,0 +1,55 @@
+## Interface: 120000
+## Title: Extended Transmog Sets
+## Notes: Extends the transmogrify and collection windows to show sets that you can transmog but that are not shown by default.
+## IconTexture: Interface\Addons\ExtendedSets\textures\ExS_icon
+## Author: Mattsta
+## Version: 5.0.2
+## SavedVariables: ExS_Settings, ExS_HiddenSets, ExS_Weapon_HiddenSets
+## SavedVariablesPerCharacter: ExS_Favorites, ExS_Weapon_Favorites, ExS_TmogFavorites
+## Category-enUS: Collections
+## Category-deDE: Kriegsmeutesammlungen
+## Category-esES: Colecciones de banda guerrera
+## Category-esMX: Colecciones de tropa
+## Category-frFR: Collections du bataillon
+## Category-itIT: Collezioni della Brigata
+## Category-koKR: 전투부대 수집품
+## Category-ptBR: Coleções do Bando de Guerra
+## Category-ruRU: Коллекции отряда
+## Category-zhCN: 战团藏品
+## Category-zhTW: 戰隊收藏
+
+# enUS should always be the last Locale in the list to serve as the default locale
+Locale\esES.lua
+Locale\frFR.lua
+Locale\enUS.lua
+
+ExtendedSetsDB\Lookup.lua
+ExtendedSets.lua
+ExtendedSets_Transmogrifier.lua
+
+ExtendedSetsDB\BfA.lua
+ExtendedSetsDB\SL.lua
+ExtendedSetsDB\Legion.lua
+ExtendedSetsDB\WoD.lua
+ExtendedSetsDB\MoP.lua
+ExtendedSetsDB\Cata.lua
+ExtendedSetsDB\WotLK.lua
+ExtendedSetsDB\BC.lua
+ExtendedSetsDB\Classic.lua
+ExtendedSetsDB\DF.lua
+ExtendedSetsDB\TWW.lua
+ExtendedSetsDB\Midnight.lua
+
+ExtendedSetsDB\Misc.lua
+
+ExtendedSets_AH.lua
+
+ExtendedSets_Weapons.lua
+ExtendedSetsDB\SL_weapons.lua
+ExtendedSetsDB\Legion_weapons.lua
+ExtendedSetsDB\DF_weapons.lua
+ExtendedSetsDB\MoP_weapons.lua
+ExtendedSetsDB\TWW_weapons.lua
+ExtendedSetsDB\BfA_weapons.lua
+ExtendedSetsDB\WoD_weapons.lua
+ExtendedSetsDB\Midnight_weapons.lua

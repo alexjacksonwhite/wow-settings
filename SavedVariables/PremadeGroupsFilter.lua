@@ -1,0 +1,21 @@
+
+PremadeGroupsFilterSettings = {
+["signupOnEnter"] = false,
+["rioRatingColors"] = true,
+["persistSignUpNote"] = true,
+["oneClickSignUp"] = true,
+["coloredGroupTexts"] = true,
+["missingRoles"] = false,
+["signUpDeclined"] = false,
+["ratingInfo"] = true,
+["specIcon"] = false,
+["dialogMovable"] = true,
+["leaderCrown"] = false,
+["compactListEntries"] = false,
+["classCircle"] = false,
+["classBar"] = false,
+["classNamesInTooltip"] = true,
+["version"] = 3,
+["skipSignUpDialog"] = false,
+["cancelOldestApp"] = false,
+}
