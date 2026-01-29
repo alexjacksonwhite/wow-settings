@@ -1066,6 +1066,36 @@ local localized = {
 ["xmogAltAppearances"] = "Alternate Appearances",--Alternate Appearances
 ["xmogNoAltAppearances"] = "No Alternate Appearances",--No Alternate Appearances
 ["xmogApplySpecificSlots"] = "Apply Specific Slots",--Apply Specific Slots
+
+--v5.0.2
+["TWW_ScorchingConqueror"] = "Scorching Conqueror",--Scorching Conqueror
+["sourceRowModifiedClickSettings"] = "Item Row Click Operations",--Item Row Click Operations
+["sourceRowModifiedClickSettingsTT"] = "Changes what Left-Clicks on the Item Row do when different key modifiers are pressed.",--Changes what Left-Clicks on the Item Row do when different key modifiers are pressed.
+["sourceRowModifiedClickSettingsTT2"] = "Right-Clicks will always open the Alt Appearances dropdown for items with an Alt Appearance.",--Right-Clicks will always open the Alt Appearances dropdown for items with an Alt Appearance.
+["sourceRowModifiedClickSettings_DoNothing"] = "Do Nothing",--Do Nothing
+["sourceRowModifiedClickSettings_LinkItem"] = "Link Item in Chat",--Link Item in Chat
+["sourceRowModifiedClickSettings_DressUp"] = "View in Dressing Room",--View in Dressing Room
+["sourceRowModifiedClickSettings_AltApps"] = "Cycle to Next Alt Appearance",--Cycle to Next Alt Appearance
+["sourceRowModifiedClickSettings_None"] = "No Modifier",--No Modifier
+["sourceRowModifiedClickSettings_Ctrl"] = CTRL_KEY_TEXT,--Ctrl (blizz)
+["sourceRowModifiedClickSettings_Shift"] = SHIFT_KEY_TEXT,--Shift (blizz)
+["sourceRowModifiedClickSettings_Alt"] = ALT_KEY_TEXT,--Alt (blizz)
+["Midnight_Dunecloth"] = "Dunecloth",--Dunecloth
+["Midnight_PreyseekerRegalia"] = "Preyseeker's Regalia",--Preyseeker's Regalia
+["Midnight_CollapsedStarRegalia"] = "Collapsed Star Regalia",--Collapsed Star Regalia
+["Midnight_CollapsedStar"] = "Collapsed Star",--Collapsed Star
+["Midnight_LoaBlessedRegalia"] = "Loa-Blessed Regalia",--Loa-Blessed Regalia
+["Midnight_LoaBlessed"] = "Loa-Blessed",--Loa-Blessed
+["Midnight_TwilightRegalia"] = "Twilight Regalia",--Twilight Regalia
+["Midnight_Season1Attire"] = "Midnight Season 1 Attire",--Midnight Season 1 Attire
+["Midnight_Famed"] = "Famed",--Famed
+["Midnight_Skilled"] = "Skilled",--Skilled
+["Midnight_Vaunted"] = "Vaunted",--Vaunted
+["Midnight_Bladed"] = "Bladed",--Bladed
+["Midnight_Abundance"] = "Abundance",--Abundance
+["Midnight_Depthdiver"] = "Depthdiver",--Depthdiver
+["Midnight_Darkened"] = "Darkened",--Darkened
+["Midnight_Nebulous"] = "Nebulous",--Nebulous
 }
 
 local app = select(2,...);

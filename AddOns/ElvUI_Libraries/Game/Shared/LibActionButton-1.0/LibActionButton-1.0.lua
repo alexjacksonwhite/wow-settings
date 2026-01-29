@@ -1,7 +1,7 @@
 -- License: LICENSE.txt
 
 local MAJOR_VERSION = "LibActionButton-1.0-ElvUI"
-local MINOR_VERSION = 70 -- the real minor version is 143
+local MINOR_VERSION = 71 -- the real minor version is 143
 
 local LibStub = LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
@@ -279,6 +279,7 @@ function lib:CreateButton(id, name, header, config)
 
 	button.cooldown:SetFrameStrata(button:GetFrameStrata())
 	button.cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
+	button.cooldown:SetAllPoints()
 
 	-- Frame Scripts
 	button:SetScript("OnEnter", Generic.OnEnter)
@@ -2202,6 +2203,8 @@ local function CreateChargeCooldownFrame(parent)
 
 	local cooldown = CreateFrame("Cooldown", "LAB10ChargeCooldown"..lib.NumChargeCooldowns, parent, "CooldownFrameTemplate");
 	cooldown:SetFrameLevel(parent:GetFrameLevel())
+	cooldown:SetHideCountdownNumbers(true)
+	cooldown:SetDrawSwipe(false)
 
 	return cooldown
 end

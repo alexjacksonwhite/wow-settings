@@ -297,16 +297,16 @@ local isRaidSet = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
-[4559]={{292116,292117},},--Zuldazar Civilian, Golden Fleet, chest
-[4559]={{292119,292120},},--Zuldazar Civilian, Golden Fleet, pants/skirt
-[4560]={{292128,292127},},--Zuldazar Civilian, Zocalo Merchant, chest
-[4560]={{292131,292130},},--Zuldazar Civilian, Zocalo Merchant, pants/skirt
+[4559]={{292116,292117},--Zuldazar Civilian, Golden Fleet, chest
+        {292119,292120},},--Zuldazar Civilian, Golden Fleet, pants/skirt
+[4560]={{292128,292127},--Zuldazar Civilian, Zocalo Merchant, chest
+        {292131,292130},},--Zuldazar Civilian, Zocalo Merchant, pants/skirt
 
-[4553]={{292124,292123},},--Smuggler's Attire (Red) trenchcoat
-[4553]={{292122,292125},},--Smuggler's Attire (Red) pants
-[4552]={{291949,291948},},--Smuggler's Attire (Black) trenchcoat
-[4552]={{291947,291950},},--Smuggler's Attire (Black) pants
-[4552]={{291951,292004},},--Smuggler's Attire (Black) waist
+[4553]={{292124,292123},--Smuggler's Attire (Red) trenchcoat
+        {292122,292125},},--Smuggler's Attire (Red) pants
+[4552]={{291949,291948},--Smuggler's Attire (Black) trenchcoat
+        {291947,291950},--Smuggler's Attire (Black) pants
+        {291951,292004},},--Smuggler's Attire (Black) waist
 
 [1956]={{106811,106901},}, --Season 4 BfA, Mail, Corrupted Gladiator's Chain Chest/Robe (Elite)(ally)
 [1973]={{106773,106901},}, --Season 4 BfA, Mail, Corrupted Gladiator's Chain Chest/Robe (Elite)(horde)
@@ -331,19 +331,19 @@ local altAppearancesDB = {
 [1811]={{102235,102247},}, --BoD, Leather, Chest/Robe (LFR)
 [1810]={{102234,102246},}, --BoD, Leather, Chest/Robe (Normal)
 
-[1767]={{101251,101252},},--Season 2,Cloth,Helm (Aspirant)(Horde)
-[1767]={{101249,101250},},--Season 2,Cloth,Glove (Aspirant)(Horde)
-[1767]={{101255,101256},},--Season 2,Cloth,Shoulder (Aspirant)(Horde)
-[1767]={{101259,101260},},--Season 2,Cloth,Waist (Aspirant)(Horde)
+[1767]={{101251,101252},--Season 2,Cloth,Helm (Aspirant)(Horde)
+        {101249,101250},--Season 2,Cloth,Glove (Aspirant)(Horde)
+        {101255,101256},--Season 2,Cloth,Shoulder (Aspirant)(Horde)
+        {101259,101260},},--Season 2,Cloth,Waist (Aspirant)(Horde)
 
-[1760]={{101267,101268},},--Season 2,Leather,Helm (Aspirant)(Horde)
-[1760]={{101265,101266},},--Season 2,Leather,Glove (Aspirant)(Horde)
-[1760]={{101271,101272},},--Season 2,Leather,Shoulder (Aspirant)(Horde)
-[1760]={{101273,101274},},--Season 2,Leather,Waist (Aspirant)(Horde)
+[1760]={{101267,101268},--Season 2,Leather,Helm (Aspirant)(Horde)
+        {101265,101266},--Season 2,Leather,Glove (Aspirant)(Horde)
+        {101271,101272},--Season 2,Leather,Shoulder (Aspirant)(Horde)
+        {101273,101274},},--Season 2,Leather,Waist (Aspirant)(Horde)
 
-[1797]={{101353,101354},},--Season 2,Cloth,Shoulder (Aspirant)(Alliance)
-[1797]={{101335,101336},},--Season 2,Cloth,Helm (Aspirant)(Alliance)
-[1797]={{101311,101312},},--Season 2,Cloth,Robe (Aspirant)(Alliance)
+[1797]={{101353,101354},--Season 2,Cloth,Shoulder (Aspirant)(Alliance)
+        {101335,101336},--Season 2,Cloth,Helm (Aspirant)(Alliance)
+        {101311,101312},},--Season 2,Cloth,Robe (Aspirant)(Alliance)
 
 [1796]={{101671,102794},}, --Season 2 BfA, Cloth, Chest/Robe (Warfront)(Alliance)
 [5282]={{102985,103078},}, --Season 2 BfA, Cloth, Chest/Robe (Warfront, Heroic)(Alliance)

@@ -423,7 +423,7 @@ function CraftSim.RecipeData:SetReagentsByCraftingReagentInfoTbl(craftingReagent
 
     self:SetOptionalReagents(optionalReagentIDs)
     local reagentListItems = GUTIL:Map(requiredReagents, function (craftingReagentInfo)
-        return CraftSim.ReagentListItem {craftingReagentInfo.reagent.itemID, craftingReagentInfo.quantity, craftingReagentInfo.reagent.currencyID}
+        return CraftSim.ReagentListItem (craftingReagentInfo.reagent.itemID, craftingReagentInfo.quantity, craftingReagentInfo.reagent.currencyID)
     end)
     
     self:SetReagents(reagentListItems) -- 'type conversion' to ReagentListItem should be fine, both have itemID and quantity
@@ -775,7 +775,7 @@ function CraftSim.RecipeData:UpdateProfessionStats()
     self.professionStats:add(self.professionStatModifiers)
 
     -- since ooey gooey chocolate gives us math.huge on multicraft we need to limit it to 100%
-    self.professionStats.multicraft.value = math.min(1 / self.professionStats.multicraft.percentMod,
+    self.professionStats.multicraft.value = math.min(self.professionStats.multicraft.percentDivisionFactor,
         self.professionStats.multicraft.value)
 
     if self.supportsQualities then

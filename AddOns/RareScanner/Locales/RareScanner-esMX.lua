@@ -3241,6 +3241,7 @@ AL["PHASE_DIVING"] = "Visible únicamente en el [Espacio Desvinculado]. Utiliza 
 AL["PILE_BONES"] = "Montón de huesos"
 AL["PRE_EVENT"] = "Evento: %s"
 AL["PRE_PATCH_FIRST_FOUND"] = "Evento Pre-Patche: Este es el primer NPC raro que encuentras, los temporizadores de siguiente aparición mostrados en las ventanas flotantes no serán del todo exactos hasta que encuentres un segundo NPC raro."
+AL["PRE_PATCH_MIDNIGHT_MISSING"] = "[%s]: (Falta logro) %s"
 AL["PRE_PATCH_MIDNIGHT_NO_TIMERS"] = "Temporizadores desconocidos, todavía no has encontrado un NPC raro del pre-parche."
 AL["PRE_PATCH_NEXTSPAWN"] = "Pre-parche: ¡%s será el siguiente en aparecer!"
 AL["PRE_PATCH_SPAWNINGTIMER"] = "Reaparece en (aprox): %s"

@@ -1,7 +1,3 @@
---don't load this file if not yet midnight
---local currToc = select(4,GetBuildInfo());
---if currToc < 120000 then return; end
-
 local app = select(2,...);
 
 --Blizzard_Transmog/Blizzard_Transmog.lua
@@ -388,6 +384,10 @@ local function SortSets()
 		if ( set1.patchID ~= set2.patchID ) then
 			return set1.patchID > set2.patchID;
 		end
+    
+    if set1.classMask ~= set2.classMask then
+      return set1.classMask < set2.classMask;
+    end
     
 		if ( set1.uiOrder ~= set2.uiOrder ) then
 		  return set1.uiOrder > set2.uiOrder;
@@ -874,17 +874,14 @@ local hiddenVisuals = {
                     };
 local function SetTransmogToFirstKnownSource(sourceID, slot)
   local s;
-  if C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID) then
-    s = sourceID;
-  else
-    for a,b in pairs(C_TransmogCollection.GetAllAppearanceSources(app.AppID(sourceID))) do
-      local sInfo = C_TransmogCollection.GetSourceInfo(b)
-      if sInfo.isValidSourceForPlayer and sInfo.isCollected then
-        s = b;
-        break;
-      end
+  for a,b in pairs(C_TransmogCollection.GetAllAppearanceSources(app.AppID(sourceID))) do
+    local sInfo = C_TransmogCollection.GetSourceInfo(b)
+    if sInfo.isValidSourceForPlayer and sInfo.isCollected then
+      s = b;
+      break;
     end
   end
+  
   if s == nil then
     RunNextFrame(function() SetTransmogToFirstKnownSource(sourceID, slot) end)
   else
@@ -1029,13 +1026,17 @@ local function RefreshTooltip(self)
 
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 
-  local setQuality = self.elementData.set.setID < app.expandedID and app.Colors.EPIC or app.Colors.RARE;
+  local setQuality = self.elementData.set.setID < app.expandedID and app.colors.EPIC or app.colors.RARE;
   
   GameTooltip:SetText(self.elementData.set.name, setQuality.r, setQuality.g, setQuality.b);
 
   if self.elementData.set.label then
     GameTooltip:AddLine(self.elementData.set.label);
   end
+  if self.elementData.set.description then
+    GameTooltip_AddDisabledLine(GameTooltip,self.elementData.set.description);
+  end
+  GameTooltip_AddColoredLine(GameTooltip,_G["EXPANSION_NAME"..(self.elementData.set.expansionID)],app.colors.EXP[self.elementData.set.expansionID])
   
   if app.devMode then
     if self.elementData.set.setID then

@@ -125,44 +125,44 @@ local altAppearancesDB = {
 [3436]={{196738,218955},},--MoP: World Cosmetic 4 (Robes of Quiet Reflection), red, Chest
 [3435]={{196734,218954},},--MoP: World Cosmetic 4 (Robes of Quiet Reflection), green, Chest
 
-[3381]={{195676,249132},},--Shado-pan robe, original
-[3380]={{195661,249134},},--Shado-pan robe, dark
-[3381]={{195672,249163},},--Shado-pan robe bottoms, original
-[3380]={{195665,249165},},--Shado-pan robe bottoms, dark
+[3381]={{195676,249132},--Shado-pan robe, original
+        {195672,249163},},--Shado-pan robe bottoms, original
+[3380]={{195661,249134},--Shado-pan robe, dark
+        {195665,249165},},--Shado-pan robe bottoms, dark
 
 
 [489]={{61767,196577},},--SoO, Paladin, Chest/Robe (lfr)--remix
 [487]={{57097,196593},},--SoO, Paladin, Chest/Robe (normal)--remix
-[488]={{61768,196584},},--SoO, Paladin, Chest/Robe (mythic)--remix
-[488]={{61567,196586},},--SoO, Paladin, funky pants (mythic)
+[488]={{61768,196584},--SoO, Paladin, Chest/Robe (mythic)--remix
+       {61567,196586},},--SoO, Paladin, funky pants (mythic)
 
-[421]={{57093,52382},}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (Normal)
-[421]={{57082,52380},},--SoO,Shaman,Pants/skirt (normal)
-[422]={{61764,52625},}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (Mythic)
-[422]={{61097,52623},},--SoO,Shaman,Pants/skirt (mythic)
-[423]={{61763,52292},}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (LFR)
-[423]={{61096,52265},},--SoO,Shaman,Pants/skirt (lfr)
+[421]={{57093,52382}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (Normal)
+       {57082,52380},},--SoO,Shaman,Pants/skirt (normal)
+[422]={{61764,52625}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (Mythic)
+       {61097,52623},},--SoO,Shaman,Pants/skirt (mythic)
+[423]={{61763,52292}, --Siege of Orgrimmar, Mail/Shaman, Chest/Robe (LFR)
+       {61096,52265},},--SoO,Shaman,Pants/skirt (lfr)
 
-[559]={{61909,195840},}, --Siege of Orgrimmar, Leather/Druid, Chest/Robe (lfr)
-[557]={{61908,57092},}, --Siege of Orgrimmar, Leather/Druid, Chest/Robe (Normal)
-[559]={{52295,195846},}, --Siege of Orgrimmar, Leather/Druid, pants/skirt (lfr)--remix
-[557]={{57085,267124},}, --Siege of Orgrimmar, Leather/Druid, pants/skirt (normal)--??
+[559]={{61909,195840}, --Siege of Orgrimmar, Leather/Druid, Chest/Robe (lfr)
+       {52295,195846},}, --Siege of Orgrimmar, Leather/Druid, pants/skirt (lfr)--remix
+[557]={{61908,57092}, --Siege of Orgrimmar, Leather/Druid, Chest/Robe (Normal)
+       {57085,267124},}, --Siege of Orgrimmar, Leather/Druid, pants/skirt (normal)--??
 [558]={{52710,195847},}, --Siege of Orgrimmar, Leather/Druid, pants/skirt (mythic)--remix
 
-[508]={{61059,195935},},--SoO, Monk, Chest/Robe (LFR)--remix
-[508]={{61824,52351},},--SoO, Monk, Pants/skirt (lfr)
-[506]={{57090,195938},},--SoO, Monk, Chest/Robe (normal)--remix
-[506]={{61823,52424},},--SoO, Monk, pants/skirt (normal)
-[507]={{61060,195951},},--SoO, Monk, Chest/Robe (mythic)--remix
-[507]={{61825,52675},},--SoO, Monk, Pants/skirt (mythic)
+[508]={{61059,195935},--SoO, Monk, Chest/Robe (LFR)--remix
+       {61824,52351},},--SoO, Monk, Pants/skirt (lfr)
+[506]={{57090,195938},--SoO, Monk, Chest/Robe (normal)--remix
+       {61823,52424},},--SoO, Monk, pants/skirt (normal)
+[507]={{61060,195951},--SoO, Monk, Chest/Robe (mythic)--remix
+       {61825,52675},},--SoO, Monk, Pants/skirt (mythic)
 
 
-[525]={{61007,218931},},--SoO, Cloth/Mage, Chest/Robe (LFR)--remix
-[525]={{61007,52359},},--SoO, Cloth/Mage, non-puffy robe (LFR)
-[523]={{57095,52939},},--SoO,Cloth/Mage,non-puffy robe(Normal)
-[523]={{57095,218932},},--SoO,Cloth/Mage,Chest/Robe(Normal)--remix
-[524]={{61008,218924},},--SoO,Cloth/Mage,Chest/Robe(Mythic)--remix
-[524]={{61008,52681},},--SoO,Cloth/Mage,non-puffy robe(Mythic)
+[525]={{61007,218931},--SoO, Cloth/Mage, Chest/Robe (LFR)--remix
+       {61007,52359},},--SoO, Cloth/Mage, non-puffy robe (LFR)
+[523]={{57095,52939},--SoO,Cloth/Mage,non-puffy robe(Normal)
+       {57095,218932},},--SoO,Cloth/Mage,Chest/Robe(Normal)--remix
+[524]={{61008,218924},--SoO,Cloth/Mage,Chest/Robe(Mythic)--remix
+       {61008,52681},},--SoO,Cloth/Mage,non-puffy robe(Mythic)
 
 [457]={{61854,218936},},--SoO,Cloth/Warlock,Chest/robe(LFR)--remix
 
@@ -194,15 +194,15 @@ local altAppearancesDB = {
 [563]={{44317,195808},},--HoF,Leather/Druid,Chest/Robe (normal)--remix
 [564]={{44828,218939},},--HoF,Leather/Druid,Chest/Robe (heroic)--remix
 
-[462]={{44756,218933},},--HoF, Cloth/Warlock, Chest/Robe (LFR)--remix
-[462]={{44756,44610},},--HoF, Cloth/Warlock, puffy robes (LFR)
+[462]={{44756,218933},--HoF, Cloth/Warlock, Chest/Robe (LFR)--remix
+       {44756,44610},},--HoF, Cloth/Warlock, puffy robes (LFR)
 
 [277]={{43265,47810},}, --Season 12, Plate/Paladin, Chest/Robe (Gladiator)
 [196]={{43002,48776},}, --Season 12, Plate/Paladin, Chest/Robe (Honor)
 [1060]={{43435,43434},}, --Season 12, Plate/Paladin, Chest/Robe (Elite)
 
-[3372]={{41890,41825},}, --MoP: World Cloth 1 (green) (shirt tight cuffs)
-[3372]={{41890,220820},}, --MoP: World Cloth 1 (green) (shirt loose cuffs)
+[3372]={{41890,41825}, --MoP: World Cloth 1 (green) (shirt tight cuffs)
+        {41890,220820},}, --MoP: World Cloth 1 (green) (shirt loose cuffs)
 [3365]={{62542,41841},}, --MoP:Dungeon Cloth (original)
 [3369]={{45298,41833},}, --MoP:Dungeon Cloth (purple)
 [3408]={{45528,42736},}, --Mop:world mail 1 (green/kilt)

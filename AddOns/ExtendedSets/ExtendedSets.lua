@@ -3,7 +3,7 @@ local app = select(2, ...);
 local SetsFrame = {};
 app.SetsFrame = SetsFrame;
 
-local currToc = select(4,GetBuildInfo());
+--local currToc = select(4,GetBuildInfo());
 local month = C_DateAndTime.GetCurrentCalendarTime().month;
 
 local baseListEstSize = 300;
@@ -269,7 +269,7 @@ local VARIANT_SET_BUTTON_HEIGHT = 20;
 local SET_PROGRESS_BAR_MAX_WIDTH = 204;
 local LINK_PIPE = "\124";
 
-local colors = {  TRANSMOG_PINK = "cffff80ff",
+app.colors = {    TRANSMOG_PINK = "cffff80ff",
                   PINK_BAR_COLOR = CreateColor(.8, 0.4, 0.8),
                   SYSTEM_YELLOW = "cffFFFC01",
                   GREEN_FONT_COLOR = CreateColor(0.251, 0.753, 0.251),
@@ -283,8 +283,21 @@ local colors = {  TRANSMOG_PINK = "cffff80ff",
                   RARE = CreateColor(0,.4392,.8667),
                   UNCOMMON = CreateColor(0.1176,1,0),
                   EPIC = CreateColor(.6392,.2078,.9333),
+                EXP = {
+                  [0] = CreateColorFromHexString("FFF3DC0B"),--Classic
+                  [1] = CreateColorFromHexString("FF5a783a"),--TBC
+                  [2] = CreateColorFromHexString("FF3ea9c1"),--WotLK
+                  [3] = CreateColorFromHexString("FF93330B"),--Cata
+                  [4] = CreateColorFromHexString("FF2C8C70"),--MOP
+                  [5] = CreateColorFromHexString("FFa9340a"),--WOD
+                  [6] = CreateColorFromHexString("FF087B0A"),--LEGION
+                  [7] = CreateColorFromHexString("FF0f60bd"),--BFA
+                  [8] = CreateColorFromHexString("FF466686"),--SL
+                  [9] = CreateColorFromHexString("FFe1aa6b"),--DF
+                  [10] = CreateColorFromHexString("FFf36839"),--TWW
+                  [11] = CreateColorFromHexString("FF704FF2"),--Midnight
                 };
-app.Colors = colors;
+              }
 
 app.expandedID = 1000000;
 
@@ -373,8 +386,8 @@ end
 --Function to create a personal toast to the player if they completed a set.
 local function LinkCompletedSetInChat(setID)
   local set = SetsFrame.GetSetByID(setID);
-  local setLink = LINK_PIPE..colors.TRANSMOG_PINK..LINK_PIPE.."Htransmogset:"..setID..LINK_PIPE.."h["..set.name.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
-  print(LINK_PIPE..colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
+  local setLink = LINK_PIPE..app.colors.TRANSMOG_PINK..LINK_PIPE.."Htransmogset:"..setID..LINK_PIPE.."h["..set.name.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
+  print(LINK_PIPE..app.colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
 end
 
 --Function to create a personal toast to the player if they completed a set.
@@ -384,8 +397,8 @@ local function LinkCompletedSetInChatBySetInfo(setID, name, label, armorWeight)
     armorName = " ("..armorName..")";
   end
   if label == nil then label = "" else label = label.." => " end
-  local setLink = LINK_PIPE..colors.TRANSMOG_PINK..LINK_PIPE.."Htransmogset:"..setID..LINK_PIPE.."h["..label..name..armorName.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
-  print(LINK_PIPE..colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
+  local setLink = LINK_PIPE..app.colors.TRANSMOG_PINK..LINK_PIPE.."Htransmogset:"..setID..LINK_PIPE.."h["..label..name..armorName.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
+  print(LINK_PIPE..app.colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
 end
 
 -----------------------------------------------------------------------------------------------------------
@@ -415,12 +428,6 @@ local function GetSetByID(SetID)
   if (NotUsedSets[SetID] ~= nil) then
     return NotUsedSets[SetID];
   end
-  
-  --if currToc < 120000 then
-  --  if (SetsForTransmogrifyIndex and SetsForTransmogrifyIndex[SetID] ~= nil) then
-  --    return SetsForTransmogrify[SetsForTransmogrifyIndex[SetID]];
-  --  end
-  --end
   
   if SetID >= app.expandedID then
     app.GenerateSetInfoFromSetID(SetID);
@@ -2243,7 +2250,9 @@ local function DisplaySet(self, givenSetID, force)
             end);
       end
       itemFrame.RemixIcon:SetShown(true);
-      if itemFrame.RemixLegIcon then itemFrame.RemixLegIcon:SetShown(false); end
+      if itemFrame.RemixLegIcon then
+        itemFrame.RemixLegIcon:SetShown(false);
+      end
     elseif itemFrame.isRemix == 6 then
       if itemFrame.RemixLegIcon == nil then
         itemFrame.RemixLegIcon = CreateFrame("frame", nil, itemFrame);
@@ -2266,11 +2275,17 @@ local function DisplaySet(self, givenSetID, force)
                   GameTooltip:Hide();
             end);
       end
-      if itemFrame.RemixIcon then itemFrame.RemixIcon:SetShown(false); end
+      if itemFrame.RemixIcon then
+        itemFrame.RemixIcon:SetShown(false);
+      end
       itemFrame.RemixLegIcon:SetShown(true);
     else
-      if itemFrame.RemixIcon then itemFrame.RemixIcon:SetShown(false); end
-      if itemFrame.RemixLegIcon then itemFrame.RemixLegIcon:SetShown(false); end
+      if itemFrame.RemixIcon then
+        itemFrame.RemixIcon:SetShown(false);
+      end
+      if itemFrame.RemixLegIcon then
+        itemFrame.RemixLegIcon:SetShown(false);
+      end
     end
     
     if itemFrame.HiddenSlot == nil and not ExS_Settings.toggleSlotPreview[invTypeToSlotSettings[itemFrame.invType]] then
@@ -2369,7 +2384,6 @@ local function DisplaySet(self, givenSetID, force)
     itemFrame:SetScript("OnMouseDown", SetsFrame.ExS_SetSources_OnMouseDown);
 		itemFrame:SetPoint("TOP", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "TOP", buttonSizing[2] + (i - 1) * buttonSizing[1], -94);
 		itemFrame:Show();
-    --itemFrame:SetPropagateKeyboardInput(true);
     
     
     if ExS_Settings.toggleSlotPreview[invTypeToSlotSettings[itemFrame.invType]] then
@@ -2559,7 +2573,7 @@ local function OpenVariantSetsDropDown(owner, root)
       
     --Get Counts and Count color
 		local numSourcesCollected, numSourcesTotal, numUsable = GetSetSourceCounts(variantSets[i].setID);
-		local colorCode = colors.GREEN_FONT_COLOR_CODE;
+		local colorCode = app.colors.GREEN_FONT_COLOR_CODE;
     
     if numUsable < numSourcesCollected then
       colorCode = "|cffc8520f";
@@ -2674,10 +2688,10 @@ local function MergeColors(color1, color2, t)
 end]]
 local function MergeColors(percent)
   if percent <= 0 then
-    return colors.GRAY_BAR_COLOR;
+    return app.colors.GRAY_BAR_COLOR;
   elseif percent >= 1 then
     --return {r = .25, g = .75, b = .25};
-    return colors.BLUE_BAR_COLOR;
+    return app.colors.BLUE_BAR_COLOR;
   elseif percent <= 0.1 then
     return {r = .8, g = .2, b = .08};
   elseif percent <= 0.2 then
@@ -3948,6 +3962,7 @@ local setsFlagShop = {
   [5164] = true, --Voidstrider Raiment
   [5165] = true, --Lightstrider Raiment
   [5240] = true, --The Winter Collection (orange)
+  [5335] = true,--Scorching Conqueror
 }
 app.setsFlagShop = setsFlagShop
 local setsFlagNoLongerObtainable = {
@@ -4598,9 +4613,6 @@ local function FillSetMaps()
     end
   end
   ExpandedCallbacks[100]();--run the Misc file
-  if currToc < 120000 then
-    ExpandedCallbacks[12]();--run the Midnight file --remove when they update the api to include midnight
-  end
   
   app.SortSets(BaseList, false);
   
@@ -4699,7 +4711,7 @@ local function SetButtonData(button, set)
   elseif setInfo.bestCompleted == 0 then
     color = GRAY_FONT_COLOR;
   else 
-    color = colors.GREEN_FONT_COLOR;
+    color = app.colors.GREEN_FONT_COLOR;
   end
   button.Name:SetTextColor(color.r, color.g, color.b);
   
@@ -4799,7 +4811,7 @@ local function SetButtonData(button, set)
       
       
       if setInfo[i].usable then
-        button.ProgressBars[i]:SetColorTexture(colors.PINK_BAR_COLOR.r,colors.PINK_BAR_COLOR.g,colors.PINK_BAR_COLOR.b);
+        button.ProgressBars[i]:SetColorTexture(app.colors.PINK_BAR_COLOR.r,app.colors.PINK_BAR_COLOR.g,app.colors.PINK_BAR_COLOR.b);
       else
         local color = MergeColors(setInfo[i].percCollected);
         button.ProgressBars[i]:SetColorTexture(color.r,color.g,color.b);
@@ -4841,7 +4853,7 @@ local function SetButtonData(button, set)
   --    end
   --  else
   --    button.ProgressBar:SetWidth(SET_PROGRESS_BAR_MAX_WIDTH * setInfo.topCollected / setInfo.topTotal);
-  --    button.ProgressBar:SetColorTexture(colors.IN_PROGRESS_FONT_COLOR.r, colors.IN_PROGRESS_FONT_COLOR.g, colors.IN_PROGRESS_FONT_COLOR.b);
+  --    button.ProgressBar:SetColorTexture(app.colors.IN_PROGRESS_FONT_COLOR.r, app.colors.IN_PROGRESS_FONT_COLOR.g, app.colors.IN_PROGRESS_FONT_COLOR.b);
   --    button.AltProgressBar:Hide();
   --  end
   --end
@@ -5861,6 +5873,58 @@ local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
         end
     )
     subButton:SetResponse(MenuResponse.Refresh);
+  
+  button = root:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings"),
+      nil
+    )
+  button:SetTooltip(function(tooltip, elementDescription)
+      GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription));
+      GameTooltip_AddNormalLine(tooltip, app.GetLocalizedString("sourceRowModifiedClickSettingsTT"));
+      GameTooltip_AddDisabledLine(tooltip, app.GetLocalizedString("sourceRowModifiedClickSettingsTT2"));
+    end)
+    
+  local function createModClickRadios(subButton, modifier)
+      local subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_DoNothing"),
+          function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 1 end,
+          function() ExS_Settings.sourceRowMouseInteracts[modifier] = 1 end
+        )
+      subSubButton:SetResponse(MenuResponse.Refresh);
+      subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_LinkItem"),
+          function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 2 end,
+          function() ExS_Settings.sourceRowMouseInteracts[modifier] = 2 end
+        )
+      subSubButton:SetResponse(MenuResponse.Refresh);
+      subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_DressUp"),
+          function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 3 end,
+          function() ExS_Settings.sourceRowMouseInteracts[modifier] = 3 end
+        )
+      subSubButton:SetResponse(MenuResponse.Refresh);
+      subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_AltApps"),
+          function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 4 end,
+          function() ExS_Settings.sourceRowMouseInteracts[modifier] = 4 end
+        )
+      subSubButton:SetResponse(MenuResponse.Refresh);
+    end
+  
+  subButton = button:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings_None"),
+      nil
+    )
+  createModClickRadios(subButton, "None")
+  
+  subButton = button:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings_Ctrl"),
+      nil
+    )
+  createModClickRadios(subButton, "Ctrl")
+  
+  subButton = button:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings_Shift"),
+      nil
+    )
+  createModClickRadios(subButton, "Shift")
+  
+  subButton = button:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings_Alt"),
+      nil
+    )
+  createModClickRadios(subButton, "Alt")
 end
 
 function AppearanceTooltipOnEnter(self)
@@ -5872,9 +5936,17 @@ function AppearanceTooltipOnEnter(self)
   WardrobeCollectionFrame.SetsCollectionFrame:RefreshAppearanceTooltip();
 	self:SetScript("OnUpdate",
 		function()
-			if IsModifiedClick("DRESSUP") then
+			if (IsControlKeyDown() and ExS_Settings.sourceRowMouseInteracts["Ctrl"] == 3) or
+         (IsAltKeyDown() and ExS_Settings.sourceRowMouseInteracts["Alt"] == 3) or
+         (IsShiftKeyDown() and ExS_Settings.sourceRowMouseInteracts["Shift"] == 3) or 
+         (not (IsControlKeyDown() or IsAltKeyDown() or IsShiftKeyDown()) and ExS_Settings.sourceRowMouseInteracts["None"] == 3) then
 				ShowInspectCursor();
-			else
+			elseif (IsControlKeyDown() and ExS_Settings.sourceRowMouseInteracts["Ctrl"] == 2) or
+             (IsAltKeyDown() and ExS_Settings.sourceRowMouseInteracts["Alt"] == 2) or
+             (IsShiftKeyDown() and ExS_Settings.sourceRowMouseInteracts["Shift"] == 2) or 
+             (not (IsControlKeyDown() or IsAltKeyDown() or IsShiftKeyDown()) and ExS_Settings.sourceRowMouseInteracts["None"] == 2) then
+        SetCursor("SPEAK_CURSOR")
+      else
 				ResetCursor();
 			end
 		end
@@ -5929,17 +6001,11 @@ local function RefreshAppearanceTooltip()
     CollectionWardrobeUtil.SortSources(sources, sources[1].visualID, self.tooltipPrimarySourceID);
   
     GameTooltip:SetOwner(SetsFrame.tooltipFrame, "RIGHT")
-    if currToc >= 120000 then
-      local appData = {
-        sources = sources,
-        primarySourceID = self.tooltipPrimarySourceID,
-        selectedIndex = WardrobeCollectionFrame.tooltipSourceIndex,
-        showUseError = true,
-      }
-      WardrobeCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, appData)
-    else
-      WardrobeCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, sources, self.tooltipPrimarySourceID, WardrobeCollectionFrame.tooltipSourceIndex, true)
-    end
+    WardrobeCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, {
+            ["sources"] = sources,
+            ["primarySourceID"] = self.tooltipPrimarySourceID,
+            ["selectedIndex"] = WardrobeCollectionFrame.tooltipSourceIndex,
+            ["shouldUseError"] = true})
   end
 end
 
@@ -5965,108 +6031,77 @@ local function HandleAltRightClickMenu(button)
     end)
 end
 
---Handles Mouse click in the SetSources row.
---if Shift+Left Click, puts link in open chat
---if Ctrl+Left Click, preview in DressUp model
---else swaps appearance if multiple appearances for that slot
-local function ExS_SetSources_OnMouseDown(button, mouseButton)
-	if ( IsModifiedClick("CHATLINK") ) then
-    --local sources = GetSetSourcesForSlot(button.setID, WardrobeCollectionFrame.SetsCollectionFrame.tooltipTransmogSlot);
-		--if ( #sources == 0 ) then
-		--	-- can happen if a slot only has HiddenUntilCollected sources
-    --  local sourceInfo = C_TransmogCollection.GetSourceInfo(WardrobeCollectionFrame.SetsCollectionFrame.tooltipPrimarySourceID);
-		--	tinsert(sources, sourceInfo);
-		--end
-    --
-    --CollectionWardrobeUtil.SortSources(sources, sources[1].visualID, WardrobeCollectionFrame.SetsCollectionFrame.tooltipPrimarySourceID);
-		----WardrobeCollectionFrame_SortSources(sources, sources[1].visualID, WardrobeCollectionFrame.SetsCollectionFrame.tooltipPrimarySourceID);
-		--if ( WardrobeCollectionFrame.tooltipSourceIndex ) then
-		--	local index = CollectionWardrobeUtil.GetValidIndexForNumSources(WardrobeCollectionFrame.tooltipSourceIndex, #sources);
-		--	local link = select(6, C_TransmogCollection.GetAppearanceSourceInfo(sources[index].sourceID));
-		--	if ( link ) then
-		--		HandleModifiedItemClick(link);
-		--	end
-		--end
-    local link;
-    if currToc < 120000 then
-      link = select(6, C_TransmogCollection.GetAppearanceSourceInfo(button.sourceID));
-    else
-      link = C_TransmogCollection.GetAppearanceSourceInfo(button.sourceID).itemLink;
-    end
+local sourceRowFunctions = {
+--Do Nothing
+[1] = function() return end,
+--Link item
+[2] = function(button)
+    local link = C_TransmogCollection.GetAppearanceSourceInfo(button.sourceID).itemLink;
 
 		if ( not ChatEdit_InsertLink(link) ) then
 			if ( SocialPostFrame and Social_IsShown() ) then
         Social_InsertLink(link);
 			end
 		end
-	elseif ( IsModifiedClick("DRESSUP") ) then
-		DressUpVisual(button.sourceID);
-  elseif button.hasAlt then
-    --if right click, open the list of alternate sources to pick
-    if mouseButton == "RightButton" then
-      local altSources = GetAltSourceList(button.setID, button.sourceID);
-      for i=1,#altSources do
-        local sourceInfo = C_TransmogCollection.GetSourceInfo(altSources[i]);
-      end
-      
-      C_Timer.After(0, function() HandleAltRightClickMenu(button) end)
-    else
-      SwapAlternateSourceID(button.setID, button.sourceID);
+  end,
+--Dress Up
+[3] = function(button)
+    DressUpVisual(button.sourceID);
+  end,
+--Alt Appearances
+[4] = function(button)
+    SwapAlternateSourceID(button.setID, button.sourceID);
+  end
+}
+
+
+--Handles Mouse click in the SetSources row.
+--if Shift+Left Click, puts link in open chat
+--if Ctrl+Left Click, preview in DressUp model
+--else swaps appearance if multiple appearances for that slot
+local function ExS_SetSources_OnMouseDown(button, mouseButton)
+  if button.hasAlt and mouseButton == "RightButton" then
+    local altSources = GetAltSourceList(button.setID, button.sourceID);
+    for i=1,#altSources do
+      local sourceInfo = C_TransmogCollection.GetSourceInfo(altSources[i]);
     end
-  ----For help filling in alt appearance db.
-  elseif app.devMode then
-    --if not app.lemixBox then
-    --  app.lemixBox = CreateFrame("EditBox", nil);
-    --  app.lemixBox:SetPoint("CENTER", 300, 80);
-    --  app.lemixBox:SetSize(300,25);
-    --  app.lemixBox.tex = app.lemixBox:CreateTexture(nil, "BACKGROUND");
-    --  app.lemixBox.tex:SetAllPoints(app.lemixBox);
-    --  app.lemixBox.tex:SetColorTexture(.1,.1,.1,.75);
-    --  
-    --  app.lemixBox:SetNumber(0);
-    --  app.lemixBox:SetAutoFocus(false);
-    --  app.lemixBox:SetFontObject("GameFontNormal");
-    --  app.lemixBox:SetJustifyH("CENTER");
-    --  app.lemixBox:SetShown(true);
-    --end
-    --local lemixBoxText = "";
-    --local hasLemixBoxText = false;
-    --local isRemix = false;
-    local setInfo = GetSetByID(button.setID);
-    --for a,b in pairs(setInfo.sources) do
-    --  local appSources = C_TransmogCollection.GetAllAppearanceSources(C_TransmogCollection.GetSourceInfo(a).visualID)
-    --  local hadGeneric = false;
-    --  for i=1,#appSources do
-    --    if appSources[i] > 200000 then
-    --      if app.legionItemRemixFlag[button.setID] then
-    --        if not app.legionItemRemixFlag[button.setID][appSources[i]] then
-    --          print("Missing Lemix item flag, SetID: ",button.setID,"  SourceID: ",appSources[i]);
-    --          lemixBoxText = lemixBoxText.."["..appSources[i].."]=true,";
-    --          hasLemixBoxText = true;
-    --        end
-    --      else
-    --        print("Missing Lemix item flag, SetID: ",button.setID,"  SourceID: ",appSources[i]);
-    --        lemixBoxText = lemixBoxText.."["..appSources[i].."]=true,";
-    --        hasLemixBoxText = true;
-    --      end
-    --    else
-    --      local itemID = C_TransmogCollection.GetSourceInfo(appSources[i]).itemID
-    --      local _,hasClass = IsForClass(itemID)
-    --      if not hasClass then
-    --        hadGeneric = true;
-    --        local itemLink = select(2,C_Item.GetItemInfo(itemID))
-    --        print("Generic with: ",appSources[i],"  ",itemLink);
-    --      end
-    --    end
+    
+    C_Timer.After(0, function() HandleAltRightClickMenu(button) end)
+    return;
+  end
+
+	if IsShiftKeyDown() then
+    sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Shift"]](button);
+    --local link = C_TransmogCollection.GetAppearanceSourceInfo(button.sourceID).itemLink;
+    --
+		--if ( not ChatEdit_InsertLink(link) ) then
+		--	if ( SocialPostFrame and Social_IsShown() ) then
+    --    Social_InsertLink(link);
+		--	end
+		--end
+	elseif IsControlKeyDown() then
+    sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Ctrl"]](button);
+		--DressUpVisual(button.sourceID);
+	elseif IsAltKeyDown() then
+    sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Alt"]](button);
+  else
+    sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["None"]](button);
+    ----if right click, open the list of alternate sources to pick
+    --if mouseButton == "RightButton" then
+    --  local altSources = GetAltSourceList(button.setID, button.sourceID);
+    --  for i=1,#altSources do
+    --    local sourceInfo = C_TransmogCollection.GetSourceInfo(altSources[i]);
     --  end
-    --  if not hadGeneric then isRemix = true; end
-    --end
-    --if hasLemixBoxText then
-    --  app.lemixBox:SetText("["..button.setID.."]={"..lemixBoxText.."},--"..setInfo.label..", , "..setInfo.description);
+    --  
+    --  C_Timer.After(0, function() HandleAltRightClickMenu(button) end)
     --else
-    --  app.lemixBox:SetText("")
+    --  SwapAlternateSourceID(button.setID, button.sourceID);
     --end
-    --if isRemix then print("Set: ",button.setID," is a remix ClassMask: ",setInfo.classMask) end
+  end
+  ----For help filling in alt appearance db.
+  if app.devMode then
+    local setInfo = GetSetByID(button.setID);
+
     print("Set: ",button.setID,"  Source: ",button.sourceID,"  Xpac: ",setInfo.expansionID,"  Patch: ",setInfo.patchID);
     tinsert(app.setIDFiller, button.setID);
 	end
@@ -6601,7 +6636,6 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     
     if not ExS_Settings.transmogrifierHideEmptySlots then
       ExS_Settings.transmogrifierHideEmptySlots = true;
-      ExS_Settings.transmogrifierHideEmptySlots = true;
       ExS_Settings.transmogrifierSortHolidaysFirst = true;
       ExS_Settings.transmogrifierDisplayOnlyMyClass = false;
       ExS_Settings.transmogrifierShowOnlyRaidSets = false;
@@ -6611,6 +6645,14 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
       ExS_Settings.transmogrifierHideShopsets = false;
       ExS_Settings.transmogrifierHidePartial = false;
       ExS_Settings.transmogrifierExpansionToggles = {true, true, true, true, true, true, true, true, true, true, true, true};
+    end
+    if not ExS_Settings.sourceRowMouseInteracts then
+      ExS_Settings.sourceRowMouseInteracts = {
+          ["Alt"] = 1,
+          ["Ctrl"] = 3,
+          ["Shift"] = 2,
+          ["None"] = 4,
+        }
     end
     
     SetsFrame.alreadyFilled = false;
@@ -6674,26 +6716,9 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     
     WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
     WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
+    WardrobeCollectionFrame:SetPropagateKeyboardInput(true)
     
     -------------------------------------------------------------------------
-    --if currToc < 120000 then
-    --  WardrobeCollectionFrame.SetsTransmogFrame.UpdateSets = TransmogrifyUpdateSets;
-    --  WardrobeCollectionFrame.SetsTransmogFrame.LoadSet = TransmogrifyLoadSet;
-    --  WardrobeCollectionFrame.SetsTransmogFrame.ResetPage = TransmogrifyResetPage;
-    --  WardrobeCollectionFrame.SetsTransmogFrame.GetFirstMatchingSetID = TransmogrifyGetFirstMatchingSetID;
-    --  WardrobeCollectionFrame.SetsTransmogFrame.OnEvent = TransmogrifyOnEvent;
-    --  WardrobeCollectionFrame.SetsTransmogFrame.OnPageChanged = TransmogrifyOnPageChanged;
-    --  WardrobeCollectionFrame.SetsTransmogFrame:SetScript("OnEvent",TransmogrifyOnEvent);
-    --  for i=1,#WardrobeCollectionFrame.SetsTransmogFrame.Models do
-    --    WardrobeCollectionFrame.SetsTransmogFrame.Models[i].RefreshTooltip = TransmogrifyRefreshTooltip;
-    --    WardrobeCollectionFrame.SetsTransmogFrame.Models[i]:SetScript("OnMouseUp",TransmogrifyOnMouseDown);
-    --  end
-    --  
-    --  WardrobeCollectionFrame.SetsTransmogFrame:HookScript("OnShow", function() WardrobeCollectionFrame.SetsTransmogFrame:RegisterEvent("UNIT_FORM_CHANGED") end)
-    --  WardrobeCollectionFrame.SetsTransmogFrame:HookScript("OnHide", function() WardrobeCollectionFrame.SetsTransmogFrame:UnregisterEvent("UNIT_FORM_CHANGED") end)
-    --end
-    --WardrobeCollectionFrame.ItemsCollectionFrame.FilterVisuals = ExItems_FilterVisuals;
-    
     _, factionNames.playerFaction = UnitFactionGroup('player');
     if factionNames.playerFaction == app.GetLocalizedString("Alliance") then
       factionNames.opposingFaction = app.GetLocalizedString("Horde");

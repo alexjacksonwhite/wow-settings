@@ -284,8 +284,8 @@ local function CheckCompletionAndLink()
     if linkSet then
       local label, name = app.GetExSetInfoFromSetID(setsToLinkCheck[i][1], true);
       
-      local setLink = LINK_PIPE..app.Colors.TRANSMOG_PINK..LINK_PIPE.."Haddon:ExS:"..setsToLinkCheck[i][1]..LINK_PIPE.."h["..label.." => "..name.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
-      print(LINK_PIPE..app.Colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
+      local setLink = LINK_PIPE..app.colors.TRANSMOG_PINK..LINK_PIPE.."Haddon:ExS:"..setsToLinkCheck[i][1]..LINK_PIPE.."h["..label.." => "..name.."]"..LINK_PIPE.."h"..LINK_PIPE.."r";
+      print(LINK_PIPE..app.colors.SYSTEM_YELLOW..app.GetLocalizedString("SetCompleteMsg")..setLink.."."..LINK_PIPE.."r");
     end
   end
 end
@@ -636,9 +636,9 @@ local function SetButtonData(button, set)
   --Sets the name for the button and its color based on completion.
   local color;
   if setInfo.bestCompleted == 2 then
-    color = app.Colors.BLUE_FONT_COLOR;
+    color = app.colors.BLUE_FONT_COLOR;
   elseif setInfo.bestCompleted == 1 then
-    color = app.Colors.GREEN_LIST_COLOR;
+    color = app.colors.GREEN_LIST_COLOR;
   else
     color = GRAY_FONT_COLOR;
   end
@@ -703,8 +703,8 @@ local function SetButtonData(button, set)
     button.ProgressBars[i]:Show();
     
     --if setInfo[i] == 1 then
-    --  button.ProgressBars[i]:SetColorTexture(app.Colors.BLUE_BAR_COLOR.r,app.Colors.BLUE_BAR_COLOR.g,app.Colors.BLUE_BAR_COLOR.b);
-    --  --button.ProgressBars[i]:SetColorTexture(app.Colors.BLUE_FONT_COLOR.r,app.Colors.BLUE_FONT_COLOR.g,app.Colors.BLUE_FONT_COLOR.b);
+    --  button.ProgressBars[i]:SetColorTexture(app.colors.BLUE_BAR_COLOR.r,app.colors.BLUE_BAR_COLOR.g,app.colors.BLUE_BAR_COLOR.b);
+    --  --button.ProgressBars[i]:SetColorTexture(app.colors.BLUE_FONT_COLOR.r,app.colors.BLUE_FONT_COLOR.g,app.colors.BLUE_FONT_COLOR.b);
     --else
       local color = app.MergeColors(setInfo[i]);
       button.ProgressBars[i]:SetColorTexture(color.r,color.g,color.b);
@@ -727,7 +727,7 @@ local function SetButtonData(button, set)
   --    button.ProgressBar:SetColorTexture(color.r, color.g, color.b);
   --  else
   --    button.ProgressBar:SetWidth(SET_PROGRESS_BAR_MAX_WIDTH * setInfo.topCollected / setInfo.topTotal);
-  --    button.ProgressBar:SetColorTexture(app.Colors.YELLOW_FONT_COLOR.r, app.Colors.YELLOW_FONT_COLOR.g, app.Colors.YELLOW_FONT_COLOR.b);
+  --    button.ProgressBar:SetColorTexture(app.colors.YELLOW_FONT_COLOR.r, app.colors.YELLOW_FONT_COLOR.g, app.colors.YELLOW_FONT_COLOR.b);
   --  end
   --end
 end
@@ -797,8 +797,8 @@ local function SelectSet(setID, forceStayOnWeapon)
         WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.label:SetText(WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].numCollected.."/"..WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].num);
         --if all collected, set multiple source info to green
         if WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].num == WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].numCollected then
-          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.label:SetTextColor(app.Colors.GREEN_FONT_COLOR.r,app.Colors.GREEN_FONT_COLOR.g,app.Colors.GREEN_FONT_COLOR.b);
-          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.icon:SetVertexColor(app.Colors.GREEN_FONT_COLOR.r,app.Colors.GREEN_FONT_COLOR.g,app.Colors.GREEN_FONT_COLOR.b);
+          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.label:SetTextColor(app.colors.GREEN_FONT_COLOR.r,app.colors.GREEN_FONT_COLOR.g,app.colors.GREEN_FONT_COLOR.b);
+          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.icon:SetVertexColor(app.colors.GREEN_FONT_COLOR.r,app.colors.GREEN_FONT_COLOR.g,app.colors.GREEN_FONT_COLOR.b);
         else --else, set it to yellow
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.label:SetTextColor(.8,.7,.4,.65);
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].NumSets.icon:SetVertexColor(.8,.7,.4,.65);
@@ -987,17 +987,11 @@ local function RefreshAppearanceTooltip()
 	end
 	CollectionWardrobeUtil.SortSources(sources, sources[1].visualID, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipPrimarySourceID);
 
-  if currToc >= 120000 then
-    local appData = {
-      sources = sources,
-      primarySourceID = WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipPrimarySourceID,
-      selectedIndex = WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex,
-      showUseError = true,
-    }
-    WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, appData)
-  else
-    WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, sources, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipPrimarySourceID, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex, true)
-  end
+  WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex, WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipCycle = CollectionWardrobeUtil.SetAppearanceTooltip(GameTooltip, 
+        {["sources"] = sources,
+         ["primarySourceID"] = WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipPrimarySourceID,
+         ["selectedIndex"] = WardrobeCollectionFrame.WeaponSetsCollectionFrame.tooltipSourceIndex,
+         ["shouldUseError"] = true})
 end
 
 --Sets the tooltip up when hovering over the item frame.
@@ -1154,13 +1148,13 @@ local function OpenVariantSetsDropDown(owner, root)
   
 	for i = 1, #variantSets do
 		local numSourcesCollected, numSourcesTotal, allUsableCollected = GetSetSourceCounts(variantSets[i].setID);
-		local colorCode = app.Colors.YELLOW_FONT_COLOR:GenerateHexColorMarkup();
+		local colorCode = app.colors.YELLOW_FONT_COLOR:GenerateHexColorMarkup();
 		if ( numSourcesCollected == numSourcesTotal ) then
-			colorCode = app.Colors.GREEN_FONT_COLOR_CODE;
+			colorCode = app.colors.GREEN_FONT_COLOR_CODE;
 		elseif ( numSourcesCollected == 0 ) then
 			colorCode = GRAY_FONT_COLOR_CODE;
     elseif ( allUsableCollected ) then
-      colorCode = app.Colors.BLUE_FONT_COLOR:GenerateHexColorMarkup();
+      colorCode = app.colors.BLUE_FONT_COLOR:GenerateHexColorMarkup();
 		end
     local setName = variantSets[i].difficulty;
     if not setName then setName = variantSets[i].name; end
@@ -1459,7 +1453,7 @@ local function RefreshWeaponTypeButtons()
         aSource = 1;
       end
       if WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].sources[aSource][3] == true then
-        WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.Colors.GREEN_FONT_COLOR.r, app.Colors.GREEN_FONT_COLOR.g, app.Colors.GREEN_FONT_COLOR.b);
+        WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.colors.GREEN_FONT_COLOR.r, app.colors.GREEN_FONT_COLOR.g, app.colors.GREEN_FONT_COLOR.b);
         
         WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].background:SetVertexColor(0.2,1,.6,0.6);
         --WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].WeaponIcon:SetVertexColor(.4,1,.6,1);
@@ -1469,12 +1463,12 @@ local function RefreshWeaponTypeButtons()
         --local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
         --if main or off then
         if weaponType[i][17] then
-          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.Colors.YELLOW_FONT_COLOR.r, app.Colors.YELLOW_FONT_COLOR.g, app.Colors.YELLOW_FONT_COLOR.b);
+          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.colors.YELLOW_FONT_COLOR.r, app.colors.YELLOW_FONT_COLOR.g, app.colors.YELLOW_FONT_COLOR.b);
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].background:SetVertexColor(0.6,1,1,0.4);
           --WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].WeaponIcon:SetVertexColor(.95,1,.4,1);
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].WeaponIcon:SetVertexColor(.98,1,.7,1);
         else
-          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.Colors.RED_FONT_COLOR.r, app.Colors.RED_FONT_COLOR.g, app.Colors.RED_FONT_COLOR.b);
+          WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].Text:SetTextColor(app.colors.RED_FONT_COLOR.r, app.colors.RED_FONT_COLOR.g, app.colors.RED_FONT_COLOR.b);
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].background:SetVertexColor(1,.3,.6,0.3);
           --WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].WeaponIcon:SetVertexColor(1,.4,.35,1);
           WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].WeaponIcon:SetVertexColor(1,.7,.7,1);
@@ -1577,7 +1571,7 @@ local function FillDetails(weaponSourceID, aSource)
     if type(label) == "table" then label = "" end
   elseif label == -1 then
     label = app.GetLocalizedString("NeverObtainable");
-    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetTextColor(app.Colors.RED_FONT_COLOR.r, app.Colors.RED_FONT_COLOR.g, app.Colors.RED_FONT_COLOR.b);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetTextColor(app.colors.RED_FONT_COLOR.r, app.colors.RED_FONT_COLOR.g, app.colors.RED_FONT_COLOR.b);
   elseif label == -2 then
     label = app.GetLocalizedString("TradingPost");
     WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetTextColor(.55,.55,.7);
@@ -1931,7 +1925,6 @@ local function ExW_SetTab(self, tabID)
 		self.activeFrame = self.ItemsCollectionFrame;
 		self.ItemsCollectionFrame:Show();
 		self.SetsCollectionFrame:Hide();
-		if currToc < 120000 then self.SetsTransmogFrame:Hide(); end
     if self.WeaponSetsCollectionFrame then
 		  self.WeaponSetsCollectionFrame:Hide();
     end
@@ -1958,7 +1951,6 @@ local function ExW_SetTab(self, tabID)
     end
 		self.SearchBox:ClearAllPoints();
 		if ( atTransmogrifier )  then
-			if currToc < 120000 then self.activeFrame = self.SetsTransmogFrame; end
 			self.SearchBox:SetPoint("TOPRIGHT", -107, -35);
 			self.SearchBox:SetWidth(115);
       if (self.SetsCollectionFrame.FilterDropDownButton) then
@@ -1977,12 +1969,10 @@ local function ExW_SetTab(self, tabID)
 		self.SearchBox:SetEnabled(true);
 		self.SearchBox:Show();
 		self.SetsCollectionFrame:SetShown(not atTransmogrifier);
-		if currToc < 120000 then self.SetsTransmogFrame:SetShown(atTransmogrifier); end
 	elseif tabID == 3 then --Weapons
     if self.ClassDropdown then self.ClassDropdown:Hide(); end
 		self.ItemsCollectionFrame:Hide();
 		self.SetsCollectionFrame:Hide();
-		if currToc < 120000 then self.SetsTransmogFrame:Hide(); end
 		self.WeaponSetsCollectionFrame:Show();
 		WardrobeCollectionFrame.activeFrame = WeaponSetsCollectionFrame;
     --the other search/filter buttons won't work for the weapons frame
@@ -1991,7 +1981,6 @@ local function ExW_SetTab(self, tabID)
 		self.SearchBox:SetEnabled(false);
 		self.SearchBox:Hide();
 	end
-	if currToc < 120000 then WardrobeFrame:TriggerEvent(WardrobeFrameMixin.Event.OnCollectionTabChanged); end
 end
 
 
@@ -2807,18 +2796,9 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.DetailsFrame, "TOP", -25, 0);
           WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame:SetScript("OnMouseDown", function(self)
                   if ( IsModifiedClick("CHATLINK") ) then
-                    if currToc < 120000 then
-                      local link = select(6, C_TransmogCollection.GetAppearanceSourceInfo(self.sourceID));
-                      if ( link ) then
-                        if not ChatEdit_InsertLink(link) then
-                          ChatFrame_OpenChat(link);
-                        end
-                      end
-                    else
-                      local link = C_TransmogCollection.GetAppearanceSourceInfo(self.sourceID).itemLink;
-                      if not ChatEdit_InsertLink(link) then
-                        ChatFrame_OpenChat(link);
-                      end
+                    local link = C_TransmogCollection.GetAppearanceSourceInfo(self.sourceID).itemLink;
+                    if not ChatEdit_InsertLink(link) then
+                      ChatFrame_OpenChat(link);
                     end
                   elseif ( IsModifiedClick("DRESSUP") ) then
                     DressUpVisual(self.sourceID);

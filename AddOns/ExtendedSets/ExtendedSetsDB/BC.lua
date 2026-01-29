@@ -312,8 +312,8 @@ local isRaidSet = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
-[4132]={{16456,12687},},--TBC Dungeon Mail Red Chest/Robe
-[4132]={{16464,18047},},--TBC Dungeon Mail Red pants/skirt
+[4132]={{16456,12687},--TBC Dungeon Mail Red Chest/Robe
+        {16464,18047},},--TBC Dungeon Mail Red pants/skirt
 [4130]={{11944,16135},},--TBC Dungeon Mail blue gloves
 [4126]={{16450,21323},},--TBC Dungeon Leather Red Chest/Robe
 }

@@ -3243,6 +3243,7 @@ AL["PHASE_DIVING"] = "Only visible at the [Untethered Space]. Use a [Phase Condu
 AL["PILE_BONES"] = "Pile of Bones"
 AL["PRE_EVENT"] = "Event: %s"
 AL["PRE_PATCH_FIRST_FOUND"] = "Pre-Patch event: This is the first rare NPC you find, the next-spawn timers shown in the tooltips won't be accurate until you find a second rare NPC."
+AL["PRE_PATCH_MIDNIGHT_MISSING"] = "[%s]: (Missing achievement) %s"
 AL["PRE_PATCH_MIDNIGHT_NO_TIMERS"] = "Timers unknown, you haven't seen any pre-patch rare NPC yet."
 AL["PRE_PATCH_NEXTSPAWN"] = "Pre-patch event: %s will spawn next!"
 AL["PRE_PATCH_SPAWNINGTIMER"] = "Respawn in (approx): %s"

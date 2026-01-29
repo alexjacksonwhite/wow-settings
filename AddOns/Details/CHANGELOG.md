@@ -1,6 +1,8 @@
 # Details! Damage Meter
 
-## [Details.20260123.14324.166](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260123.14324.166) (2026-01-23)
-[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260123.14323.166...Details.20260123.14324.166) 
+## [Details.20260128.14357.168](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260128.14357.168) (2026-01-28)
+[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260128.14356.168...Details.20260128.14357.168) 
 
-- Removed button to create All in One Window in Midnight; Fix Death Recap error  
+- Version Up for Release  
+- Disable evoker tracker  
+- Fix more bugs  

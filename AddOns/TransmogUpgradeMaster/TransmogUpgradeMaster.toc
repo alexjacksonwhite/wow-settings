@@ -3,7 +3,7 @@
 ## Notes: Shows whether you can learn a new appearance by upgrading or catalysing an item.
 ## Author: Numy
 ## IconTexture: Interface\Addons\TransmogUpgradeMaster\media\icon
-## Version: v1.5.11
+## Version: v1.5.14
 ## SavedVariables: TransmogUpgradeMasterDB, TransmogUpgradeMasterCacheDB
 ## OptionalDeps: Syndicator,Baganator,BlizzMove
 

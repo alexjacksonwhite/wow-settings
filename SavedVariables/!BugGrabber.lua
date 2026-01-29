@@ -1,7 +1,7 @@
 
 BugGrabberDB = {
+["session"] = 4210,
 ["lastSanitation"] = 3,
-["session"] = 4209,
 ["errors"] = {
 {
 ["message"] = "[ADDON_ACTION_BLOCKED] AddOn 'TradeSkillMaster' tried to call the protected function 'EditMacro()'.",
@@ -109,8 +109,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/HandyNotes_TheWarWithin/plugin.xml:10 Error loading Interface/AddOns/HandyNotes_TheWarWithin/zones/secrets_of_azeroth.lua",
-["time"] = "2024/11/03 13:58:45",
 ["session"] = 243,
+["time"] = "2024/11/03 13:58:45",
 ["counter"] = 2,
 },
 {
@@ -235,14 +235,14 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/OmniCD/OmniCD_Mainline.toc:15 Couldn't open Interface/AddOns/OmniCD/Embeds.xml",
-["time"] = "2024/11/09 17:11:13",
 ["session"] = 263,
+["time"] = "2024/11/09 17:11:13",
 ["counter"] = 2,
 },
 {
 ["message"] = "Interface/AddOns/OmniCD/OmniCD_Mainline.toc:18 Couldn't open Interface/AddOns/OmniCD/Modules/Spells/Spells_Mainline.xml",
-["time"] = "2024/11/09 17:11:13",
 ["session"] = 263,
+["time"] = "2024/11/09 17:11:13",
 ["counter"] = 2,
 },
 {
@@ -1079,14 +1079,14 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/LittleWigs/WarWithin/modules.xml:56 Error loading Interface/AddOns/LittleWigs/!Options.lua",
-["session"] = 970,
 ["time"] = "2025/04/20 09:19:28",
+["session"] = 970,
 ["counter"] = 2,
 },
 {
 ["message"] = "Interface/AddOns/LittleWigs/Delves/modules.xml:67 Error loading Interface/AddOns/LittleWigs/!Options.lua",
-["session"] = 970,
 ["time"] = "2025/04/20 09:19:28",
+["session"] = 970,
 ["counter"] = 2,
 },
 {
@@ -1643,20 +1643,20 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:111: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:105>\n[C]: in function 'Play'\n[Interface/AddOns/BetterBags/frames/sectionconfig.lua]:350: in function 'Show'\n[Interface/AddOns/BetterBags/util/windowgroup.lua]:41: in function 'Show'\n[Interface/AddOns/BetterBags/frames/contextmenu.lua]:282: in function 'func'\n[Interface/AddOns/BetterBags/libs/LibUIDropDownMenu/LibUIDropDownMenu.lua]:233: in function <...terBags/libs/LibUIDropDownMenu/LibUIDropDownMenu.lua:199>\n[Interface/AddOns/BetterBags/libs/LibUIDropDownMenu/LibUIDropDownMenu.lua]:453: in function <...terBags/libs/LibUIDropDownMenu/LibUIDropDownMenu.lua:452>\n",
-["session"] = 1598,
 ["time"] = "2025/06/08 10:22:55",
+["session"] = 1598,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:293: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:290>\n[tail call]: ?\n[Interface/AddOns/Blizzard_SharedXML/Interpolator.lua]:31: in function 'interpolate'\n[Interface/AddOns/Blizzard_SharedXML/Interpolator.lua]:44: in function 'Interpolate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollController.lua]:166: in function 'Interpolate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:283: in function 'SetScrollPercentage'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollController.lua]:109: in function 'ScrollInDirection'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:267: in function 'ScrollInDirection'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollController.lua]:88: in function 'ScrollIncrease'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollController.lua]:64: in function <...lizzard_SharedXML/Shared/Scroll/ScrollController.lua:61>\n",
-["session"] = 1598,
 ["time"] = "2025/05/19 19:50:47",
+["session"] = 1598,
 ["counter"] = 8,
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:293: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:290>\n[tail call]: ?\n[Interface/AddOns/Blizzard_SharedXML/Interpolator.lua]:31: in function <Interface/AddOns/Blizzard_SharedXML/Interpolator.lua:28>\n",
-["session"] = 1598,
 ["time"] = "2025/06/08 10:23:01",
+["session"] = 1598,
 ["counter"] = 1,
 },
 {
@@ -1789,8 +1789,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/TomTom/TomTom_Mainline.toc:45 Couldn't open Interface/AddOns/TomTom/TomTom.xml",
-["time"] = "2025/06/19 14:14:57",
 ["session"] = 1736,
+["time"] = "2025/06/19 14:14:57",
 ["counter"] = 4,
 },
 {
@@ -1947,20 +1947,20 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:293: in function 'SetScrollPercentageInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:160: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:747: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:122: in function 'FullUpdate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:714: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:713>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:319: in function 'SignalDataChangeEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:314: in function 'DataProviderContentsChanged'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:305: in function <...izzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua:302>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/DataProvider.lua]:68: in function 'InsertAtIndex'\n[Interface/AddOns/BetterBags/frames/list.lua]:49: in function 'AddToStart'\n[Interface/AddOns/BetterBags/frames/sectionitemlist.lua]:202: in function 'ShowCategory'\n[Interface/AddOns/BetterBags/frames/sectionconfig.lua]:149: in function <Interface/AddOns/BetterBags/frames/sectionconfig.lua:133>\n",
-["session"] = 1951,
 ["time"] = "2025/05/19 19:50:43",
+["session"] = 1951,
 ["counter"] = 6,
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:168: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:747: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:122: in function 'FullUpdate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:714: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:713>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:319: in function 'SignalDataChangeEvent'\n...[Interface/AddOns/BetterBags/frames/bag.lua]:332: in function 'callback'\n[Interface/AddOns/BetterBags/views/gridview.lua]:438: in function 'Render'\n[Interface/AddOns/BetterBags/frames/bag.lua]:316: in function 'Draw'\n[Interface/AddOns/BetterBags/core/init.lua]:290: in function 'cb'\n[Interface/AddOns/BetterBags/core/events.lua]:49: in function <Interface/AddOns/BetterBags/core/events.lua:47>\n[C]: ?\n[Interface/AddOns/Altoholic/Libs/CallbackHandler-1.0-8/CallbackHandler-1.0.lua]:19: in function <...lic/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua:15>\n[Interface/AddOns/Altoholic/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua]:54: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:206: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:224: in function <Interface/AddOns/BetterBags/core/events.lua:223>\n",
-["session"] = 1951,
 ["time"] = "2025/05/09 23:16:19",
+["session"] = 1951,
 ["counter"] = 240,
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:293: in function 'SetScrollPercentageInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:160: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:747: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:122: in function 'FullUpdate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:714: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:713>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n...[Interface/AddOns/BetterBags/frames/bag.lua]:332: in function 'callback'\n[Interface/AddOns/BetterBags/views/gridview.lua]:438: in function 'Render'\n[Interface/AddOns/BetterBags/frames/bag.lua]:316: in function 'Draw'\n[Interface/AddOns/BetterBags/core/init.lua]:290: in function 'cb'\n[Interface/AddOns/BetterBags/core/events.lua]:49: in function <Interface/AddOns/BetterBags/core/events.lua:47>\n[C]: ?\n[Interface/AddOns/Altoholic/Libs/CallbackHandler-1.0-8/CallbackHandler-1.0.lua]:19: in function <...lic/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua:15>\n[Interface/AddOns/Altoholic/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua]:54: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:206: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:224: in function <Interface/AddOns/BetterBags/core/events.lua:223>\n",
-["session"] = 1951,
 ["time"] = "2025/05/19 19:50:46",
+["session"] = 1951,
 ["counter"] = 21,
 },
 {
@@ -1981,14 +1981,14 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:168: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:747: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:122: in function 'FullUpdate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:714: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:713>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:319: in function 'SignalDataChangeEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:314: in function 'DataProviderContentsChanged'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:305: in function <...izzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua:302>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/DataProvider.lua]:68: in function 'InsertAtIndex'\n[Interface/AddOns/BetterBags/frames/list.lua]:49: in function 'AddToStart'\n[Interface/AddOns/BetterBags/frames/sectionitemlist.lua]:202: in function 'ShowCategory'\n[Interface/AddOns/BetterBags/frames/sectionconfig.lua]:149: in function <Interface/AddOns/BetterBags/frames/sectionconfig.lua:133>\n",
-["session"] = 1971,
 ["time"] = "2025/05/09 23:16:17",
+["session"] = 1971,
 ["counter"] = 178,
 },
 {
 ["message"] = "Interface/AddOns/BetterBags/frames/itemrow.lua:73: attempt to index local 'data' (a nil value)\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:395: in function 'InvokeInitializers'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:777: in function 'Update'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:168: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:747: in function 'FullUpdateInternal'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:122: in function 'FullUpdate'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua]:714: in function <...ddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBox.lua:713>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:144: in function <...e/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua:143>\n[C]: ?\n[Interface/AddOns/Blizzard_SharedXMLBase/CallbackRegistry.lua]:147: in function 'TriggerEvent'\n[Interface/AddOns/Blizzard_SharedXML/Shared/Scroll/ScrollBoxListView.lua]:319: in function 'SignalDataChangeEvent'\n...[Interface/AddOns/BetterBags/frames/bag.lua]:332: in function 'callback'\n[Interface/AddOns/BetterBags/views/gridview.lua]:438: in function 'Render'\n[Interface/AddOns/BetterBags/frames/bag.lua]:316: in function 'Draw'\n[Interface/AddOns/BetterBags/core/init.lua]:290: in function 'cb'\n[Interface/AddOns/BetterBags/core/events.lua]:49: in function <Interface/AddOns/BetterBags/core/events.lua:47>\n[C]: ?\n[Interface/AddOns/AllTheThings/lib/CallbackHandler-1.0-8/CallbackHandler-1.0.lua]:19: in function <...ings/lib/CallbackHandler-1.0/CallbackHandler-1.0.lua:15>\n[Interface/AddOns/AllTheThings/lib/CallbackHandler-1.0/CallbackHandler-1.0.lua]:54: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:206: in function 'SendMessage'\n[Interface/AddOns/BetterBags/core/events.lua]:224: in function <Interface/AddOns/BetterBags/core/events.lua:223>\n",
-["session"] = 1971,
 ["time"] = "2025/05/15 04:51:14",
+["session"] = 1971,
 ["counter"] = 5599,
 },
 {
@@ -2409,8 +2409,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/Syndicator/Syndicator.toc:1 Couldn't open Interface/AddOns/Syndicator/Syndicator.toc",
-["time"] = "2025/07/21 05:29:53",
 ["session"] = 2275,
+["time"] = "2025/07/21 05:29:53",
 ["counter"] = 1,
 },
 {
@@ -2447,50 +2447,50 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:86 Error loading Interface/AddOns/Baganator/ItemViewCommon/BankViewCharacterTabsView.lua",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:87 Couldn't open Interface/AddOns/Baganator/ItemViewCommon/BankViewCharacterTabsView.xml",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:101 Error loading Interface/AddOns/Baganator/SingleViews/BankViewCharacterTabsView.lua",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:102 Couldn't open Interface/AddOns/Baganator/SingleViews/BankViewCharacterTabsView.xml",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:126 Error loading Interface/AddOns/Baganator/CategoryViews/BankViewCharacterTabsView.lua",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:127 Couldn't open Interface/AddOns/Baganator/CategoryViews/BankViewCharacterTabsView.xml",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/WeakAuras/WeakAuras.toc:43 Error loading Interface/AddOns/WeakAuras/TimeMachine.lua",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Plumber/Plumber.toc:52 Error loading Interface/AddOns/Plumber/Modules/BossBanner.lua",
-["session"] = 2310,
 ["time"] = "2025/07/25 23:10:31",
+["session"] = 2310,
 ["counter"] = 1,
 },
 {
@@ -2695,62 +2695,62 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:89 Couldn't open Interface/AddOns/Baganator/ItemViewCommon/BankViewWarbandView.xml",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:90 Error loading Interface/AddOns/Baganator/ItemViewCommon/BankView.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:91 Couldn't open Interface/AddOns/Baganator/ItemViewCommon/BankView.xml",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:92 Error loading Interface/AddOns/Baganator/ItemViewCommon/BagTransfers.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:94 Error loading Interface/AddOns/Baganator/ItemViewCommon/AnchorSetter.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:95 Error loading Interface/AddOns/Baganator/ItemViewCommon/ShowBlizzardBagPreferences.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:96 Error loading Interface/AddOns/Baganator/ItemViewCommon/Initialize.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:98 Error loading Interface/AddOns/Baganator/SingleViews/Pools.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:99 Error loading Interface/AddOns/Baganator/SingleViews/BankViewCharacterView.lua",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:100 Couldn't open Interface/AddOns/Baganator/SingleViews/BankViewCharacterView.xml",
-["time"] = "2025/07/31 05:59:31",
 ["session"] = 2387,
+["time"] = "2025/07/31 05:59:31",
 ["counter"] = 1,
 },
 {
@@ -2763,8 +2763,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Couldn't open Interface/AddOns/AllTheThings/Bindings.xml",
-["session"] = 2430,
 ["time"] = "2025/08/03 20:52:53",
+["session"] = 2430,
 ["counter"] = 1,
 },
 {
@@ -2969,26 +2969,26 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/Baganator/Baganator.toc:1 Couldn't open Interface/AddOns/Baganator/Baganator.toc",
-["session"] = 2520,
 ["time"] = "2025/08/14 18:31:35",
+["session"] = 2520,
 ["counter"] = 1,
 },
 {
 ["message"] = "Couldn't open Interface/AddOns/Baganator/Bindings_Mainline.xml",
-["session"] = 2520,
 ["time"] = "2025/08/14 18:31:35",
+["session"] = 2520,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Plumber/Modules/GameTooltipExtension.xml:12 Error loading Interface/AddOns/Plumber/GameTooltip_DelvesItem.lua",
-["session"] = 2520,
 ["time"] = "2025/08/14 18:31:35",
+["session"] = 2520,
 ["counter"] = 1,
 },
 {
 ["message"] = "Interface/AddOns/Plumber/Plumber.toc:73 Error loading Interface/AddOns/Plumber/Modules/BlizzFix_ModelLoading.lua",
-["session"] = 2520,
 ["time"] = "2025/08/14 18:31:35",
+["session"] = 2520,
 ["counter"] = 1,
 },
 {
@@ -3857,8 +3857,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent'\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:64: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:59>\n",
-["session"] = 3184,
 ["time"] = "2025/10/30 11:31:42",
+["session"] = 3184,
 ["counter"] = 3,
 },
 {
@@ -5031,8 +5031,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "attempted to index a forbidden table",
-["session"] = 4174,
 ["time"] = "2026/01/23 23:01:34",
+["session"] = 4174,
 ["counter"] = 2,
 },
 {
@@ -5117,8 +5117,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "Interface/AddOns/initcaller/initcaller.lua:1 Interface/AddOns/initcaller/initcaller.lua:19: cannot use '...' outside a vararg function near '...'",
-["time"] = "2026/01/25 09:09:18",
 ["session"] = 4193,
+["time"] = "2026/01/25 09:09:18",
 ["counter"] = 1,
 },
 {
@@ -5158,14 +5158,14 @@ BugGrabberDB = {
 ["time"] = "2026/01/26 06:21:42",
 ["locals"] = "",
 ["stack"] = "",
-["session"] = 4209,
-["counter"] = 5,
+["session"] = 4210,
+["counter"] = 6,
 },
 {
 ["message"] = "Interface/AddOns/initcaller/mappings.lua:1 Interface/AddOns/initcaller/mappings.lua:407: '}' expected (to close '{' at line 404) near 'menu'",
+["session"] = 4210,
 ["time"] = "2026/01/26 06:22:16",
-["session"] = 4209,
-["counter"] = 5,
+["counter"] = 6,
 },
 },
 }

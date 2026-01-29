@@ -53,9 +53,9 @@ local altAppearancesDB = {
 [321]={{81561,82860},},--Nighthold, Mythic, Warlock, cloak
 [996]={{81095,81045},},--Nighthold, Mythic, Druid, cloak
 [980]={{81548,80918},},--Nighthold, Mythic, paladin, cloak
-[999]={{82535,81826},},--Nighthold, Heroic, DH, cloak
 [998]={{81540,86904},},--Nighthold, normal, DH, cloak
-[999]={{81176,85960},},--Nighthold, DH, heroic, thick shoes.
+[999]={{82535,81826},--Nighthold, Heroic, DH, cloak
+       {81176,85960},},--Nighthold, DH, heroic, thick shoes.
 
 [942]={{84554,83008},},--Nighthold, Rogue, Normal, cloak
 
@@ -76,12 +76,12 @@ local altAppearancesDB = {
 [1272]={{85266,168228},},--Cloth Season3/4,Combatant 1 blue shoulders
 [1278]={{85218,168228},},--Cloth Season3/4,Combatant 1 blue shoulders
 
-[4485]={{289204,86044},},--Cloth, Legion_BrokenShore, Riven shoulders
-[4330]={{86002,289127},},--Cloth, Legion_BrokenShore, Vileweave shoulders
-[4416]={{84582,288913},},--Cloth, Legion_BrokenShore, Raiment of Night Eternal shoulders ---raven 288913, eye 84582
-[4416]={{84590,288912},},--Cloth, Legion_BrokenShore, Raiment of Night Eternal chest/robes
-[4485]={{289532,289205},},--Cloth, Legion_BrokenShore, Riven chest/robes --remix
-[4330]={{86000,289126},},--Cloth, Legion_BrokenShore, Vileweave chest/robes --remix
+[4485]={{289204,86044},--Cloth, Legion_BrokenShore, Riven shoulders
+        {289532,289205},},--Cloth, Legion_BrokenShore, Riven chest/robes --remix
+[4330]={{86002,289127},--Cloth, Legion_BrokenShore, Vileweave shoulders
+        {86000,289126},},--Cloth, Legion_BrokenShore, Vileweave chest/robes --remix
+[4416]={{84582,288913},--Cloth, Legion_BrokenShore, Raiment of Night Eternal shoulders ---raven 288913, eye 84582
+        {84590,288912},},--Cloth, Legion_BrokenShore, Raiment of Night Eternal chest/robes
 
 
 [4415]={{80004,80034},},--Cloth, Sanguine Oath Vestments, chest/robe
@@ -89,15 +89,15 @@ local altAppearancesDB = {
 [4427]={{288458,288457},},--Cloth, Blazing Dreamscribed Robes, chest/rob ---chest 288458, robe 288457
 [4491]={{168787,146751},},--Cloth, Verdant Dreamscribed Robes, chest/robe
 
-[4432]={{231323,231319},},--Cloth,Skyrune Robes, cowl/headband ---headband 231323, cowl 231319
-[4432]={{231650,231320},},--Cloth,Skyrune Robes, pants/skirt ---skirt 231650, pants 231320
-[4432]={{231290,231289},},--Cloth,Skyrune Robes, chest/robes ---231289 chest,231290 robes, 231655 shirt
-[4430]={{288631,289595},},--Cloth, Nightrune Robes, cowl/headband
-[4430]={{288630,288462},},--Cloth, Nightrune Robes, pants/skirt
-[4430]={{288633,288627},},--Cloth, Nightrune Robes, chest/robe
-[4431]={{112844,289594},},--Cloth, Earthrune Robes, cowl/headband
-[4431]={{288619,288460},},--CLoth, Earthrune Robes, pants/skirt
-[4431]={{288624,288616},},--Cloth, Earthrune Robes, chest/robe
+[4432]={{231323,231319},--Cloth,Skyrune Robes, cowl/headband ---headband 231323, cowl 231319
+        {231650,231320},--Cloth,Skyrune Robes, pants/skirt ---skirt 231650, pants 231320
+        {231290,231289},},--Cloth,Skyrune Robes, chest/robes ---231289 chest,231290 robes, 231655 shirt
+[4430]={{288631,289595},--Cloth, Nightrune Robes, cowl/headband
+        {288630,288462},--Cloth, Nightrune Robes, pants/skirt
+        {288633,288627},},--Cloth, Nightrune Robes, chest/robe
+[4431]={{112844,289594},--Cloth, Earthrune Robes, cowl/headband
+        {288619,288460},--CLoth, Earthrune Robes, pants/skirt
+        {288624,288616},},--Cloth, Earthrune Robes, chest/robe
 
 [4406]={{72286,72277},},--Leather, Set 3, Green, Cloak
 [4408]={{72286,72277},},--Mail, Set 3, Green, Cloak
@@ -128,14 +128,14 @@ local altAppearancesDB = {
 [4467]={{76020,289277},},--Cloth, Legion Set 2, Wine-dark Royal Robes/red, robes/chest --remix
 [4468]={{68585,289269},},--Cloth, Legion Set 2, Leyline Scholar's Regalia/white, robes/chest --remix
 
-[4473]={{76349,288355},},--Mail, Legion Set 2, Dreadthorn Battlegear/black, chest/robes --remix
-[4473]={{76382,289597},},--Mail, Legion Set 2, Dreadthorn Battlegear/black, pants/skirt --remix
-[4474]={{80325,288354},},--Mail, Legion Set 2, Scales of Remembered Eternity/gold, chest/robes --remix
-[4474]={{73837,81620},},--Mail, Legion Set 2, Scales of Remembered Eternity/gold, pants/skirt
-[4475]={{73848,288353},},--Mail, Legion Set 2, Stormborn Laminar Armor/silver, chest/robes --remix
-[4475]={{68312,289599},},--Mail, Legion Set 2, Stormborn Laminar Armor/silver, pants/skirt --remix
-[4476]={{76013,288352},},--Mail, Legion Set 2, Highmountain Riverscales/teal, chest/robes --remix
-[4476]={{78319,289600},},--Mail, Legion Set 2, Highmountain Riverscales/teal, pants/skirt --remix
+[4473]={{76349,288355},--Mail, Legion Set 2, Dreadthorn Battlegear/black, chest/robes --remix
+        {76382,289597},},--Mail, Legion Set 2, Dreadthorn Battlegear/black, pants/skirt --remix
+[4474]={{80325,288354},--Mail, Legion Set 2, Scales of Remembered Eternity/gold, chest/robes --remix
+        {73837,81620},},--Mail, Legion Set 2, Scales of Remembered Eternity/gold, pants/skirt
+[4475]={{73848,288353},--Mail, Legion Set 2, Stormborn Laminar Armor/silver, chest/robes --remix
+        {68312,289599},},--Mail, Legion Set 2, Stormborn Laminar Armor/silver, pants/skirt --remix
+[4476]={{76013,288352},--Mail, Legion Set 2, Highmountain Riverscales/teal, chest/robes --remix
+        {78319,289600},},--Mail, Legion Set 2, Highmountain Riverscales/teal, pants/skirt --remix
 
 [4483]={{90950,289533},},--Mail, Legion_Argus, Oronaar Disciple's/white gold, chest/robes --remix
 }

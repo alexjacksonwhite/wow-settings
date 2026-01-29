@@ -62,6 +62,8 @@ plugin.defaultDB = {
 	normalHeight = 18,
 	expWidth = 260,
 	expHeight = 22,
+	spellIndicators = 1023, -- Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons = 1023
+	spellIndicatorsSize = 4,
 	normalPosition = {"CENTER", "CENTER", 450, 200, "UIParent"},
 	expPosition = {"CENTER", "CENTER", 0, -100, "UIParent"},
 }
@@ -130,6 +132,13 @@ local function updateProfile()
 	end
 	if db.expHeight < minBarHeight or db.expHeight > maxBarHeight then
 		db.expHeight = plugin.defaultDB.expHeight
+	end
+
+	if db.spellIndicators < 0 or db.spellIndicators > plugin.defaultDB.spellIndicators then
+		db.spellIndicators = plugin.defaultDB.spellIndicators
+	end
+	if db.spellIndicatorsSize < 0 or db.spellIndicatorsSize > 5 then
+		db.spellIndicatorsSize = plugin.defaultDB.spellIndicatorsSize
 	end
 
 	if type(db.normalPosition[1]) ~= "string" or type(db.normalPosition[2]) ~= "string"
@@ -208,18 +217,28 @@ local function updateProfile()
 	local font = LibSharedMedia:Fetch(FONT, db.fontName)
 	local texture = LibSharedMedia:Fetch(STATUSBAR, db.texture)
 
+	local lastIndicatorFrame = nil
 	for bar in next, normalAnchor.bars do
 		currentBarStyler.BarStopped(bar)
-		if db.emphasizeMove then
-			bar:SetHeight(db.normalHeight)
-			bar:SetWidth(db.normalWidth)
-		elseif bar:Get("bigwigs:emphasized") then
-			bar:SetHeight(db.normalHeight * db.emphasizeMultiplier)
+		local height
+		if bar:Get("bigwigs:emphasized") then
+			height = db.normalHeight * db.emphasizeMultiplier
+			bar:SetHeight(height)
 			bar:SetWidth(db.normalWidth * db.emphasizeMultiplier)
+			bar:SetFont(font, db.fontSizeEmph, flags)
+			if db.emphasizeMove then
+				normalAnchor.bars[bar] = nil
+				emphasizeAnchor.bars[bar] = true
+				bar:Set("bigwigs:anchor", "expPosition")
+			end
+		else
+			height = db.normalHeight
+			bar:SetHeight(height)
+			bar:SetWidth(db.normalWidth)
+			bar:SetFont(font, db.fontSize, flags)
 		end
 		bar:SetTexture(texture)
 		bar:SetFill(db.fill)
-		bar:SetFont(font, db.fontSize, flags)
 		bar:SetLabelVisibility(db.text)
 		bar.candyBarLabel:SetJustifyH(db.alignText)
 		bar:SetTimeVisibility(db.time)
@@ -230,8 +249,17 @@ local function updateProfile()
 			bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
 		end
 		bar:SetIconPosition(db.iconPosition)
+		local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
+		if indicatorFrame then
+			lastIndicatorFrame = indicatorFrame
+			indicatorFrame:ClearTextures()
+			indicatorFrame:SetIndicatorSize(height)
+			indicatorFrame:AddIndicators(bar:Get("bigwigs:eventId"))
+		end
 		currentBarStyler.ApplyStyle(bar)
 	end
+
+	local rerun = false
 	for bar in next, emphasizeAnchor.bars do
 		currentBarStyler.BarStopped(bar)
 		bar:SetHeight(db.expHeight)
@@ -243,17 +271,38 @@ local function updateProfile()
 		bar.candyBarLabel:SetJustifyH(db.alignText)
 		bar:SetTimeVisibility(db.time)
 		bar.candyBarDuration:SetJustifyH(db.alignTime)
+		if not db.emphasizeMove then
+			rerun = true
+			normalAnchor.bars[bar] = true
+			emphasizeAnchor.bars[bar] = nil
+			bar:Set("bigwigs:anchor", "normalPosition")
+		end
 		if not db.icon then
 			bar:SetIcon(nil)
 		else
 			bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
 		end
 		bar:SetIconPosition(db.iconPosition)
+		local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
+		if indicatorFrame then
+			lastIndicatorFrame = indicatorFrame
+			indicatorFrame:ClearTextures()
+			indicatorFrame:SetIndicatorSize(db.expHeight)
+			indicatorFrame:AddIndicators(bar:Get("bigwigs:eventId"))
+		end
 		currentBarStyler.ApplyStyle(bar)
+	end
+
+	if lastIndicatorFrame then
+		lastIndicatorFrame:UpdateAllIndicatorPoints()
 	end
 
 	rearrangeBars(normalAnchor)
 	rearrangeBars(emphasizeAnchor)
+
+	if rerun then
+		updateProfile()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -513,17 +562,63 @@ do
 						},
 						disabled = function() return not db.icon end,
 					},
+					spellIndicators = {
+						type = "multiselect",
+						name = L.indicatorTitle,
+						order = 18,
+						width = 2,
+						control = "Dropdown",
+						values = {
+							[1] = "|A:icons_16x16_deadly:16:16|a " .. L.indicatorType_Deadly,
+							[2] = "|A:icons_16x16_enrage:16:16|a " .. BigWigsAPI:GetLocale("BigWigs: Common").enrage,
+							[4] = "|A:icons_16x16_bleed:16:16|a " .. L.indicatorType_Bleed,
+							[8] = "|A:icons_16x16_magic:16:16|a " .. L.indicatorType_Magic,
+							[16] = "|A:icons_16x16_disease:16:16|a " .. BigWigsAPI:GetLocale("BigWigs: Common").disease,
+							[32] = "|A:icons_16x16_curse:16:16|a " .. BigWigsAPI:GetLocale("BigWigs: Common").curse,
+							[64] = "|A:icons_16x16_poison:16:16|a " .. BigWigsAPI:GetLocale("BigWigs: Common").poison,
+							[128] = "|A:icons_16x16_tank:16:16|a " .. L.indicatorType_Tank,
+							[256] = "|A:icons_16x16_heal:16:16|a " .. L.indicatorType_Healer,
+							[512] = "|A:icons_16x16_damage:16:16|a " .. L.indicatorType_Damager,
+						},
+						get = function(info, entry)
+							return bit.band(plugin.db.profile[info[#info]], entry) == entry
+						end,
+						set = function(info, entry, value)
+							if value then
+								plugin.db.profile[info[#info]] = plugin.db.profile[info[#info]] + entry
+							else
+								plugin.db.profile[info[#info]] = plugin.db.profile[info[#info]] - entry
+							end
+							updateProfile()
+						end,
+						disabled = function() return not db.icon end,
+						hidden = function() return not BigWigsLoader.isRetail end,
+					},
+					spellIndicatorsSize = {
+						type = "select",
+						name = L.spellIndicatorSize,
+						order = 19,
+						values = {
+							L.spellIndicatorSizeDropdown_Large1,
+							L.spellIndicatorSizeDropdown_Large2,
+							L.spellIndicatorSizeDropdown_Large3,
+							L.spellIndicatorSizeDropdown_Small4,
+							L.spellIndicatorSizeDropdown_Small2,
+						},
+						disabled = function() return not db.icon end,
+						hidden = function() return not BigWigsLoader.isRetail end,
+					},
 					header3 = {
 						type = "header",
 						name = "",
-						order = 18,
+						order = 20,
 					},
 					reset = {
 						type = "execute",
 						name = L.resetAll,
 						desc = L.resetBarsDesc,
 						func = function() plugin.db:ResetProfile() updateProfile() end,
-						order = 19,
+						order = 21,
 					},
 				},
 			},
@@ -943,6 +1038,10 @@ do
 end
 
 local function barStopped(event, bar)
+	local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
+	if indicatorFrame then
+		indicatorFrame:RemoveIndicators()
+	end
 	local anchorText = bar:Get("bigwigs:anchor")
 	if anchorText then
 		local anchor = anchorText == "expPosition" and emphasizeAnchor or normalAnchor
@@ -971,18 +1070,32 @@ do
 		end
 		for k in next, self.bars do
 			currentBarStyler.BarStopped(k)
+			local indicatorFrame = k:Get("bigwigs:indicatorFrame")
 			if db.emphasizeMove then
 				if self == normalAnchor then
 					k:SetSize(db.normalWidth, db.normalHeight)
+					if indicatorFrame then
+						indicatorFrame:SetIndicatorSize(db.normalHeight)
+					end
 				else
 					k:SetSize(db.expWidth, db.expHeight)
+					if indicatorFrame then
+						indicatorFrame:SetIndicatorSize(db.expHeight)
+					end
 				end
 			elseif self == normalAnchor then
 				-- Move is disabled and we are configuring the normal anchor. Don't apply normal bar sizes to emphasized bars
 				if k:Get("bigwigs:emphasized") then
-					k:SetSize(db.normalWidth * db.emphasizeMultiplier, db.normalHeight * db.emphasizeMultiplier)
+					local newHeight = db.normalHeight * db.emphasizeMultiplier
+					k:SetSize(db.normalWidth * db.emphasizeMultiplier, newHeight)
+					if indicatorFrame then
+						indicatorFrame:SetIndicatorSize(newHeight)
+					end
 				else
 					k:SetSize(db.normalWidth, db.normalHeight)
+					if indicatorFrame then
+						indicatorFrame:SetIndicatorSize(db.normalHeight)
+					end
 				end
 			end
 			currentBarStyler.ApplyStyle(k)
@@ -1290,6 +1403,178 @@ end
 --
 
 do
+	local GetBarIndicatorFrame
+	do
+		local function ClearTextures(self)
+			self.textureLists[4][1]:SetTexture(nil)
+			self.textureLists[4][2]:SetTexture(nil)
+			self.textureLists[4][3]:SetTexture(nil)
+			self.textureLists[4][4]:SetTexture(nil)
+		end
+
+		local function SetIndicatorSize(self, size)
+			self:SetSize(size+2, size+2)
+			if db.spellIndicatorsSize >= 4 then
+				size = size / 2
+			end
+			self.textureLists[4][1]:SetSize(size, size)
+			self.textureLists[4][2]:SetSize(size, size)
+			self.textureLists[4][3]:SetSize(size, size)
+			self.textureLists[4][4]:SetSize(size, size)
+		end
+
+		local function AddIndicators(self, eventId)
+			self:ClearAllPoints()
+			if db.iconPosition == "LEFT" then
+				self:SetPoint("RIGHT", self.bar.candyBarIconFrame, "LEFT", -4, 0)
+			else
+				self:SetPoint("LEFT", self.bar.candyBarIconFrame, "RIGHT", 4, 0)
+			end
+			C_EncounterTimeline.SetEventIconTextures(eventId, bit.band(1023, db.spellIndicators), self.textureLists[db.spellIndicatorsSize])
+		end
+
+		local indicatorList = {}
+		local function UpdateAllIndicatorPoints()
+			if db.spellIndicatorsSize >= 4 then
+				if db.iconPosition == "LEFT" then
+					for indicatorCount = 1, #indicatorList do
+						local indicatorFrame = indicatorList[indicatorCount]
+						indicatorFrame.textureLists[4][1]:ClearAllPoints()
+						indicatorFrame.textureLists[4][2]:ClearAllPoints()
+						indicatorFrame.textureLists[4][3]:ClearAllPoints()
+						indicatorFrame.textureLists[4][4]:ClearAllPoints()
+						indicatorFrame.textureLists[4][1]:SetPoint("TOPRIGHT")
+						indicatorFrame.textureLists[4][2]:SetPoint("BOTTOMRIGHT")
+						indicatorFrame.textureLists[4][3]:SetPoint("TOPLEFT")
+						indicatorFrame.textureLists[4][4]:SetPoint("BOTTOMLEFT")
+					end
+				else
+					for indicatorCount = 1, #indicatorList do
+						local indicatorFrame = indicatorList[indicatorCount]
+						indicatorFrame.textureLists[4][1]:ClearAllPoints()
+						indicatorFrame.textureLists[4][2]:ClearAllPoints()
+						indicatorFrame.textureLists[4][3]:ClearAllPoints()
+						indicatorFrame.textureLists[4][4]:ClearAllPoints()
+						indicatorFrame.textureLists[4][1]:SetPoint("TOPLEFT")
+						indicatorFrame.textureLists[4][2]:SetPoint("BOTTOMLEFT")
+						indicatorFrame.textureLists[4][3]:SetPoint("TOPRIGHT")
+						indicatorFrame.textureLists[4][4]:SetPoint("BOTTOMRIGHT")
+					end
+				end
+			else
+				if db.iconPosition == "LEFT" then
+					for indicatorCount = 1, #indicatorList do
+						local indicatorFrame = indicatorList[indicatorCount]
+						indicatorFrame.textureLists[4][1]:ClearAllPoints()
+						indicatorFrame.textureLists[4][2]:ClearAllPoints()
+						indicatorFrame.textureLists[4][3]:ClearAllPoints()
+						indicatorFrame.textureLists[4][4]:ClearAllPoints()
+						indicatorFrame.textureLists[4][1]:SetPoint("CENTER")
+						indicatorFrame.textureLists[4][2]:SetPoint("RIGHT", indicatorFrame.textureLists[4][1], "LEFT", -2, 0)
+						indicatorFrame.textureLists[4][3]:SetPoint("RIGHT", indicatorFrame.textureLists[4][2], "LEFT", -2, 0)
+						indicatorFrame.textureLists[4][4]:SetPoint("RIGHT", indicatorFrame.textureLists[4][3], "LEFT", -2, 0)
+					end
+				else
+					for indicatorCount = 1, #indicatorList do
+						local indicatorFrame = indicatorList[indicatorCount]
+						indicatorFrame.textureLists[4][1]:ClearAllPoints()
+						indicatorFrame.textureLists[4][2]:ClearAllPoints()
+						indicatorFrame.textureLists[4][3]:ClearAllPoints()
+						indicatorFrame.textureLists[4][4]:ClearAllPoints()
+						indicatorFrame.textureLists[4][1]:SetPoint("CENTER")
+						indicatorFrame.textureLists[4][2]:SetPoint("LEFT", indicatorFrame.textureLists[4][1], "RIGHT", -2, 0)
+						indicatorFrame.textureLists[4][3]:SetPoint("LEFT", indicatorFrame.textureLists[4][2], "RIGHT", -2, 0)
+						indicatorFrame.textureLists[4][4]:SetPoint("LEFT", indicatorFrame.textureLists[4][3], "RIGHT", -2, 0)
+					end
+				end
+			end
+		end
+
+		local indicatorCache = {}
+		local function RemoveIndicators(self)
+			self:ClearTextures()
+			self:ClearAllPoints()
+			self:SetParent(UIParent)
+			self.bar = nil
+			indicatorCache[#indicatorCache+1] = self
+		end
+
+		function GetBarIndicatorFrame()
+			local indicatorFrame
+
+			if next(indicatorCache) then
+				indicatorFrame = table.remove(indicatorCache)
+			else
+				indicatorFrame = CreateFrame("Frame", nil, UIParent)
+				indicatorList[#indicatorList+1] = indicatorFrame
+				indicatorFrame:SetPoint("CENTER")
+				indicatorFrame:Hide()
+				indicatorFrame:SetSize(34,34)
+				indicatorFrame.ClearTextures = ClearTextures
+				indicatorFrame.RemoveIndicators = RemoveIndicators
+				indicatorFrame.SetIndicatorSize = SetIndicatorSize
+				indicatorFrame.AddIndicators = AddIndicators
+				indicatorFrame.UpdateAllIndicatorPoints = UpdateAllIndicatorPoints
+
+				local indicatorTexture1 = indicatorFrame:CreateTexture()
+				indicatorTexture1:SetSnapToPixelGrid(false)
+				indicatorTexture1:SetTexelSnappingBias(0)
+				indicatorTexture1:SetSize(16,16)
+
+				local indicatorTexture2 = indicatorFrame:CreateTexture()
+				indicatorTexture2:SetSnapToPixelGrid(false)
+				indicatorTexture2:SetTexelSnappingBias(0)
+				indicatorTexture2:SetSize(16,16)
+
+				local indicatorTexture3 = indicatorFrame:CreateTexture()
+				indicatorTexture3:SetSnapToPixelGrid(false)
+				indicatorTexture3:SetTexelSnappingBias(0)
+				indicatorTexture3:SetSize(16,16)
+
+				local indicatorTexture4 = indicatorFrame:CreateTexture()
+				indicatorTexture4:SetSnapToPixelGrid(false)
+				indicatorTexture4:SetTexelSnappingBias(0)
+				indicatorTexture4:SetSize(16,16)
+
+				indicatorFrame.textureLists = {
+					{indicatorTexture1},
+					{indicatorTexture1, indicatorTexture2},
+					{indicatorTexture1, indicatorTexture2, indicatorTexture3},
+					{indicatorTexture1, indicatorTexture2, indicatorTexture3, indicatorTexture4},
+					{indicatorTexture1, indicatorTexture2},
+				}
+
+				if db.spellIndicatorsSize >= 4 then
+					if db.iconPosition == "LEFT" then
+						indicatorTexture1:SetPoint("TOPRIGHT")
+						indicatorTexture2:SetPoint("BOTTOMRIGHT")
+						indicatorTexture3:SetPoint("TOPLEFT")
+						indicatorTexture4:SetPoint("BOTTOMLEFT")
+					else
+						indicatorTexture1:SetPoint("TOPLEFT")
+						indicatorTexture2:SetPoint("BOTTOMLEFT")
+						indicatorTexture3:SetPoint("TOPRIGHT")
+						indicatorTexture4:SetPoint("BOTTOMRIGHT")
+					end
+				else
+					if db.iconPosition == "LEFT" then
+						indicatorTexture1:SetPoint("CENTER")
+						indicatorTexture2:SetPoint("RIGHT", indicatorTexture1, "LEFT", -2, 0)
+						indicatorTexture3:SetPoint("RIGHT", indicatorTexture2, "LEFT", -2, 0)
+						indicatorTexture4:SetPoint("RIGHT", indicatorTexture3, "LEFT", -2, 0)
+					else
+						indicatorTexture1:SetPoint("CENTER")
+						indicatorTexture2:SetPoint("LEFT", indicatorTexture1, "RIGHT", -2, 0)
+						indicatorTexture3:SetPoint("LEFT", indicatorTexture2, "RIGHT", -2, 0)
+						indicatorTexture4:SetPoint("LEFT", indicatorTexture3, "RIGHT", -2, 0)
+					end
+				end
+			end
+
+			return indicatorFrame
+		end
+	end
+
 	local initial = true
 	function plugin:CreateBar(module, key, text, time, icon, isApprox, eventId)
 		local width, height
@@ -1315,6 +1600,15 @@ do
 		normalAnchor.bars[bar] = true
 		if db.icon then
 			bar:SetIcon(icon)
+			if eventId then
+				local indicatorFrame = GetBarIndicatorFrame()
+				indicatorFrame:SetParent(bar)
+				indicatorFrame:Show()
+				indicatorFrame.bar = bar
+				indicatorFrame:SetIndicatorSize(height)
+				indicatorFrame:AddIndicators(eventId)
+				bar:Set("bigwigs:indicatorFrame", indicatorFrame)
+			end
 		else
 			bar:SetIcon(nil)
 		end
@@ -1415,12 +1709,21 @@ function plugin:EmphasizeBar(bar, freshBar)
 	bar:SetFont(f, db.fontSizeEmph, flags)
 
 	bar:SetColor(colors:GetColor("barEmphasized", module, key))
+	local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
 	if db.emphasizeMove then
-		bar:SetHeight(db.expHeight)
+		local height = db.expHeight
+		bar:SetHeight(height)
 		bar:SetWidth(db.expWidth)
+		if indicatorFrame then
+			indicatorFrame:SetIndicatorSize(height)
+		end
 	else
-		bar:SetHeight(db.normalHeight * db.emphasizeMultiplier)
+		local height = db.normalHeight * db.emphasizeMultiplier
+		bar:SetHeight(height)
 		bar:SetWidth(db.normalWidth * db.emphasizeMultiplier)
+		if indicatorFrame then
+			indicatorFrame:SetIndicatorSize(height)
+		end
 	end
 	bar:SetFrameLevel(105) -- Put emphasized bars just above normal bars (LibCandyBar 100)
 	currentBarStyler.ApplyStyle(bar)

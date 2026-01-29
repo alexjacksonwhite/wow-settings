@@ -848,6 +848,224 @@ local localized = {
 ["FlipListNameAndLabel"] = "Invertir el nombre y la etiqueta (1.ª y 2.ª línea) en la lista.",--Flip the Name and Label (1st and 2nd Lines) in the set list.
 ["PartOfWeaponSet"] = "Parte del conjunto de armas",--Part of Weapon Set
 ["PartOfArmorSet"] = "Parte del conjunto de armadura",--Part of Armor Set
+
+["WatchmansGarb"] = "Watchman's Garb",--Watchman's Garb
+["TWW_LoyalWatchman"] = "Loyal Watchman's Garb",--Loyal Watchman's Garb
+["TWW_FeatheredGuardian"] = "Feathered Collection of the Guardian",--Feathered Collection of the Guardian
+["TWW_RadiantRecruit"] = "Radiant Recruit",--Radiant Recruit
+["TWW_RadiantStalwart"] = "Radiant Stalwart",--Radiant Stalwart
+["TWW_SacredTemplar"] = "Sacred Templar",--Sacred Templar
+["Legion_Remix"] = "Legion Remix",--Legion Remix
+["Legion_Timerunner"] = "Timerunner",--Timerunner
+["Legion_TimerunnerLabel"] = "Legion Remix: Timerunner",--Legion Remix: Timerunner
+["Legion_Felscorned"] = "Felscorned",--Felscorned
+["Legion_FelscornedLabel"] = "Legion Remix: Felscorned",--Legion Remix: Felscorned
+["Legion_Suramar"] = "Suramar",--Suramar
+["Legion_Eredath"] = "Eredath",--Eredath
+["Legion_SeeingRed"] = "Seeing Red",--Seeing Red https://www.wowhead.com/achievement=18854/seeing-red
+["HeritageArmor"] = "Heritage Armor",--Heritage Armor, blizz
+["TWW_IceQueen"] = "Ice Queen",--Ice Queen
+["TWW_IceQueenFrozen"] = "Frozen",--Frozen
+["TWW_IceQueenFiery"] = "Fiery",--Fiery
+["TWW_IceQueenArcane"] = "Arcane",--Arcane
+["TWW_IceQueenGlowing"] = "Glowing",--Glowing
+["TWW_FoodFanatic"] = "Food Fanatic",--Food Fanatic
+["Desc_Yellow"] = "Yellow",--Yellow
+["Desc_Red"] = "Red",--Red
+["Desc_Orange"] = "Orange",--Orange
+["Desc_CriteriaOf"] = "Criteria of",--Criteria of
+["BfA_SinisterAspirant"] = "Sinister Aspirant's",--Sinister Aspirant's
+["BfA_HeroicAspirant"] = "Heroic Aspirant",--Heroic Aspirant
+["BfA_Season2Darkshore"] = "Battle Season 2 and Darkshore Warfront",--Battle Season 2 and Darkshore Warfront, blizz
+["TWW_VillagerMaiden"] = " (Maiden)",-- (Maiden)
+["Legion_Lightforged"] = "Lightforged",--Lightforged
+["Legion_LightforgedLabel"] = "Legion Remix: Lightforged",--Lightforged
+
+--Added v4.17
+["DF_TradingPostMinis"] = "Trading Post Mini-Sets",--"Trading Post Mini-Sets"
+["DF_Holy"] = "Holy",--Holy
+["DF_Light"] = "Light",--Light
+["DF_AbyssalCult"] = "Abyssal Cult",--Abyssal Cult
+["DF_UnnamedCult"] = "Unnamed Cult",--Unnamed Cult
+["DF_Igneous"] = "Igneous",--Igneous
+["DF_Fanatical"] = "Fanatical",--Fanatical
+["DF_ShadoPan"] = "ShadoPan",--ShadoPan
+["DF_Possessed"] = "Possessed",--Possessed
+["DF_Elalothen"] = "Ela'lothen",--Elalothen
+["DF_Ashamane"] = "Ashamane",--Ashamane
+["DF_WebbedSoulforged"] = "Webbed Soulforged",--Webbed Soulforged
+["DF_WebbedSaronite"] = "Webbed Saronite",--Webbed Saronite
+["DF_Aldrachi"] = "Aldrachi",--Aldrachi
+["DF_Nathreza"] = "Nathreza",--Nathreza
+["DF_Dreadsquall"] = "Dreadsquall",--Dreadsquall
+["DF_Hornstrider"] = "Hornstrider",--Hornstrider
+["DF_SindoreiMagister"] = "Sin'dorei Magister's",--Sin'dorei Magister's
+["DF_BattleMagister"] = "Battle Magister's",--Battle Magister's
+["DF_TemptationsCall"] = "Temptation's Call",--Temptation's Call
+["DF_AlluringCall"] = "Alluring Call",--Alluring Call
+["DF_KragwaDisciple"] = "Krag'wa's Disciple",--Krag'wa's Disciple
+["DF_KargwaExecutor"] = "Karg'wa's Executor",--Karg'wa's Executor
+["DF_GoldHoarder"] = "Gold Hoarder",--Gold Hoarder
+["DF_SilverHoarder"] = "Silver Hoarder",--Silver Hoarder
+["TWW_SpiritSoul"] = "Of Spirit and Soul",--Of Spirit and Soul
+["TWW_SpiritTouched"] = "Spirit-Touched",--Spirit-Touched
+["TWW_SoulTouched"] = "Soul-Touched",--Soul-Touched
+["TWW_Soulweave"] = "Soulweave",--Soulweave
+["Legion_ShatariDefense"] = "Sha'tari Defense",--Sha'tari Defense
+["Legion_EredarArmor"] = "Eredar Armor",--Eredar Armor
+["Legion_AugariWakener"] = "Augari Wakener's",--Augari Wakener's
+["Legion_IllidariSilver"] = "Illidari Silver",--Illidari Silver
+["Legion_IllidariGold"] = "Illidari Gold",--Illidari Gold
+["Legion_DHStarter"] = "Demon Hunter Starter",--Demon Hunter Starter
+["Legion_Leystone"] = "Leystone",--Leystone
+["Legion_Battlebound"] = "Battlebound",--Battlebound
+["Legion_Warhide"] = "Warhide",--Warhide
+["Legion_Silkweave"] = "Silkweave",--Silkweave
+["Legion_ImbuedSilkweave"] = "Imbued Silkweave",--Imbued Silkweave
+["Legion_Demonsteel"] = "Demonsteel",--Demonsteel
+["Legion_Gravenscale"] = "Gravenscale",--Gravenscale
+["Legion_KaldoreiQueen"] = "Kaldorei Queen",--Kaldorei Queen
+["Legion_Set1"] = "Legion (Set 1)",--Legion (Set 1)
+["Legion_Set2"] = "Legion (Set 2)",--Legion (Set 2)
+["Legion_Set3"] = "Legion (Set 3)",--Legion (Set 3)
+["Legion_Set4"] = "Legion (Set 4)",--Legion (Set 4)
+["Legion_Set5"] = "Legion (Set 5)",--Legion (Set 5)
+["Legion_Set6"] = "Legion (Set 6)",--Legion (Set 6)
+["Legion_Set7"] = "Legion (Set 7)",--Legion (Set 7)
+["Legion_Valhallas"] = "Valhallas",--Valhallas
+["Legion_BrokenShore"] = "Broken Shore",--Broken Shore
+["Legion_Argus"] = "Argus",--Argus
+["Legion_FelLord"] = "Fel Lord",--Fel Lord
+["Timewalking"] = "Timewalking",--Timewalking
+["Misc_Explorers"] = "Explorer's",--Explorer's
+["Misc_RecruitAFriend"] = "Recruit-A-Friend",--Recruit-A-Friend
+["Misc_Excavators"] = "Excavator's",--Excavator's
+["Misc_RenownedExplorer"] = "Renowned Explorer's",--Renowned Explorer's
+["Misc_Historian"] = "Historian's",--Historian's
+["Misc_GrandFire"] = "Grand Fire",--Grand Fire
+["Misc_MidsummerFireFestival"] = "Midsummer Fire Festival",--Midsummer Fire Festival
+["Misc_VestmentsofSummer"] = "Vestments of Summer",--Vestments of Summer
+["Misc_Tuxedo"] = "Tuxedo",--Tuxedo
+["Brewfest"] = "Brewfest",--Brewfest
+["Misc_BrewfestDress"] = "Brewfest Dress",--Brewfest Dress
+["Misc_BrewfestRegalia"] = "Brewfest Regalia",--Brewfest Regalia
+["Misc_WinterVeilGreen"] = "Winter Veil (Green)",--Winter Veil (Green)
+["Misc_WinterVeilRed"] = "Winter Veil (Red)",--Winter Veil (Red)
+["Misc_PilgrimSuit"] = "Pilgrim's Suit",--Pilgrim's Suit
+["Misc_PilgrimDress"] = "Pilgrim's Dress",--Pilgrim's Dress
+["PilgrimsBounty"] = "Pilgrim's Bounty",--Pilgrim's Bounty
+["Misc_Haliscan"] = "Haliscan",--Haliscan
+["Misc_Mariachi"] = "Mariachi",--Mariachi
+
+["HideLegionRemixSets"] = "Ocultar los conjuntos de Legion Remix",--Hide Legion Remix Sets
+["LegRemixExclusive"] = "Exclusivos de Legion Remix",--Legion Remix Exclusive
+["Legion_KarazhanScavenged"] = "Karazhan, Scavenged",--Karazhan, Scavenged
+
+--v4.19
+["TWW_CrimsonCourt"] = "Crimson Court",--Crimson Court
+
+--v4.20
+["TWW_UndendingTorment"] = "Unending Torment",--Unending Torment
+["TWW_Sorrow"] = "Sorrow",--Sorrow
+["TWW_Grief"] = "Grief",--Grief
+["TWW_Pain"] = "Pain",--Pain
+["TWW_Woe"] = "Woe",--Woe
+["TWW_CrusadersGemblades"] = "Crusader's Gemblades",--Crusader's Gemblades
+["TWW_Emerald"] = "Emerald",--Emerald
+["TWW_Amethyst"] = "Amethyst",--Amethyst
+["TWW_Ruby"] = "Ruby",--Ruby
+["TWW_Citrine"] = "Citrine",--Citrine
+["TWW_Sorcerers"] = "Sorcerer's Accessories",--Sorcerer's Accessories
+
+--v4.21
+["Vendor"] = "Vendedor: ",--Vendor: --Leave a space after
+["HallowsEnd"] = "Hallow's End",--Hallow's End
+
+--v4.22
+["ShowCollectionIconsTT_newHeader"] = "Muestra íconos sobre los items que indican su exclusividad de clase.",--Shows icons above items indicating their class exclusiveness.
+["Jan"] = FULLDATE_MONTH_JANUARY,
+["Feb"] = FULLDATE_MONTH_FEBRUARY,
+["Mar"] = FULLDATE_MONTH_MARCH,
+["Apr"] = FULLDATE_MONTH_APRIL,
+["May"] = FULLDATE_MONTH_MAY,
+["Jun"] = FULLDATE_MONTH_JUNE,
+["Jul"] = FULLDATE_MONTH_JULY,
+["Aug"] = FULLDATE_MONTH_AUGUST,
+["Sep"] = FULLDATE_MONTH_SEPTEMBER,
+["Oct"] = FULLDATE_MONTH_OCTOBER,
+["Nov"] = FULLDATE_MONTH_NOVEMBER,
+["Dec"] = FULLDATE_MONTH_DECEMBER,
+["Legion_Set8"] = "Legion (Set 8)",--Legion (Set 8)
+
+--v4.23
+["TwitchDrop"] = "Twitch Drop",--Twitch Drop
+["TWW_FeatheredGuardianNoMantle"] = " (Except Mantle)",-- (Except Mantle) --Keep a space before
+["DF_Wastewander"] = "Wastewander",--Wastewander
+["DF_DMHarlequin"] = "Harlequin",--Harlequin
+["DF_Bloodhunter"] = "Bloodhunter",--Bloodhunter
+["Legion_NightholdTP"] = "The Nighthold (Trading Post)",--The Nighthold (Trading Post)
+["DF_ScarletZealotTrapping"] = "Scarlet Zealot's Trappings",--Scarlet Zealot's Trappings
+["DF_ScarletZealot"] = "Scarlet Zealot",--Scarlet Zealot
+["WoD_BlackrockTP"] = "Blackrock Foundry (Trading Post)",--Blackrock Foundry (Trading Post)
+["Cata_FirelandsTP"] = "Firelands (Trading Post)",--Blackrock Foundry (Trading Post)
+["Legion_WeaponsOfTheLightforged"] = "Weapons of the Lightforged",--Weapons of the Lightforged --https://www.wowhead.com/item=152396/arsenal-weapons-of-the-lightforged
+["Legion_ArmamentsOfTheEbonBlade"] = "Armaments of the Ebon Blade",--Armaments of the Ebon Blade --https://www.wowhead.com/item=141372/arsenal-armaments-of-the-ebon-blade
+["Legion_EbonBlade"] = "Ebon Blade",--Ebon Blade
+["Legion_EbonBladeBloody"] = "Bloody",--Bloody
+["Legion_EbonBladeIcy"] = "Icy",--Icy
+["Legion_EbonBladeUnholy"] = "Unholy",--Unholy
+["Legion_ArmamentsOfTheSilverHand"] = "Armaments of the Silver Hand",--Armaments of the Silver Hand --https://www.wowhead.com/item=141371/arsenal-armaments-of-the-silver-hand
+["Legion_SilverHand"] = "Silver Hand",--Silver Hand
+["Legion_SilverHandArdent"] = "Ardent",--Ardent
+["Legion_DreadVanquisher"] = "Dread Vanquisher",--Dread Vanquisher
+["Legion_Assaults"] = "Legion Assaults",--Legion Assaults
+["Legion_Vanguards"] = "Legion Vanguards",--Legion Vanguards
+["Legion_VanguardsHorde"] = "Horde Vanguard",--Horde Vanguard
+["Legion_VanguardsStormwind"] = "Stormwind Vanguard",--Stormwind Vanguard
+["Legion_Eventide"] = "Eventide",--Eventide
+["Legion_Daybreak"] = "Daybreak",--Daybreak
+["Legion_Lustrous"] = "Lustrous",--Lustrous
+["Legion_Invasion"] = "Invasion Point",--Invasion Point
+["LootedFrom"] = "Looted from ",--Looted from --leave a space after
+["Legion_DoomseekersTreasure"] = "Doomseeker's Treasure",--Doomseeker's Treasure  --https://www.wowhead.com/object=276230/doomseekers-treasure
+["Legion_KrokulEmergencyCache"] = "Krokul Emergency Cache",--Krokul Emergency Cache --https://www.wowhead.com/object=276490/krokul-emergency-cache
+["Legion_IllGottenGains"] = "Chest of Ill-Gotten Gains",--Chest of Ill-Gotten Gains --https://www.wowhead.com/object=276224/chest-of-ill-gotten-gains
+["Legion_VoidTingedChest"] = "Void-Tinged Chest",--Void-Tinged Chest --https://www.wowhead.com/object=276226/void-tinged-chest
+["Legion_DesperateEredar"] = "Desperate Eredar's Cache",--Desperate Eredar's Cache --https://www.wowhead.com/object=276228/desperate-eredars-cache
+["Legion_AncientWarCache"] = "Ancient Legion War Cache",--Ancient Legion War Cache --https://www.wowhead.com/object=277205/ancient-legion-war-cache
+["Legion_TreasureHoard"] = "Legion Treasure Hoard",--Legion Treasure Hoard --https://www.wowhead.com/object=277207/legion-treasure-hoard
+["Legion_Praetor"] = "Praetor",--Praetor
+["Legion_PrePatch"] = "Legion Pre-parche",--Legion Pre-Patch
+
+--v4.24
+["Midnight_HaratiAttire"] = "Hara'ti Attire",--Hara'ti Attire  --!Blizz label
+["Midnight_MidnightEquipment"] = "Midnight Equipment",--Midnight Equipment  --!Blizz label
+["Midnight_Prepatch"] = "Midnight Pre-parche",--Midnight Pre-Patch
+
+--v4.25
+["BfA_TW"] = "Paseo en el tiempo (BfA)",--Timewalking (BfA)
+["HideNeverObtain2"] = "Ocultar los conjuntos que no se pueden conseguir",--Hide Never Obtainable Sets
+["NeverObtainable"] = "No se puede conseguir.",--Never obtainable.
+["ShopPromotionSet"] = "Fuera del juego (Tienda o Promoción)",--Out-of-Game (Shop or Promotion)
+
+--v4.25.1
+["TWW_SCRAP"] = "S.C.R.A.P.",--S.C.R.A.P.
+["TWW_SCRAPPiles"] = "S.C.R.A.P. Piles",--S.C.R.A.P. Piles
+
+--v4.27
+["SortHolidaysFirst"] = "Mostrar primero los conjuntos festivos",--Sort Holiday Sets First
+["SortHolidaysFirstTT"] = "Cuando está activado, ordena los conjuntos con temas festivos en la parte superior de la lista durante su respectivo mes.",--When enabled, sorts holiday themed sets to the top of the list during their respective month.
+["SortHolidaysFirstTT2"] = "Por ejemplo, los conjuntos de Winter Veil aparecen entre los primeros puestos durante el mes de diciembre.",--For example, Winter Veil sets being listed near the top during December.
+["Misc_FineWinterVeil"] = "Fine Winter Veil",--Fine Winter Veil
+["Shirt"] = INVTYPE_BODY,--blizz
+
+--v5.0
+["xmogHideUnusedSlots"] = "Ocultar ranuras no utilizadas",--Hide Unused Slots
+["xmogHideUnusedSlotsTT"] = "Esta configuración cambia lo que ocurre con las ranuras que no se utilizan en un conjunto cuando este se selecciona. Mientras esté marcada, las ranuras no utilizadas cambiarán a la apariencia oculta. Mientras no esté seleccionada, las ranuras no utilizadas permanecerán sin cambios.",--This setting changes what happens for slots that are unused in a set when it is selected. While checked, the usused slots will be changed to the hidden appearance. While not selected, the unused slots will remain unchanged.
+["xmogHideUnusedSlotsTT2"] = "Por ejemplo: si un conjunto no tiene yelmo, al marcar esta opción se aplicará el yelmo oculto al atuendo, pero al desmarcarla se mantendrá el yelmo que se está usando actualmente.",--For example: If a set doesn't have helm, having this option checked will apply the hidden helm to the outfit, but having this option unchecked will keep the helm that is currently applied.
+["xmogAltAppearances"] = "Apariencias alternativas",--Alternate Appearances
+["xmogNoAltAppearances"] = "Sin apariencias alternativas",--No Alternate Appearances
+["xmogApplySpecificSlots"] = "Aplicar ranuras específicas",--Apply Specific Slots
 }
 
 if GetLocale() == "esES" or GetLocale() == "esMX" then

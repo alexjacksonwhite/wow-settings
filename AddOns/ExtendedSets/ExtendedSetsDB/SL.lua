@@ -289,12 +289,12 @@ local altAppearancesDB = {
 [2052]={{112573,112555},}, --Night Fae, Leather, Conservator's Chest/Robe
 [2051]={{112554,112545},}, --Night Fae, Leather, Oakheart Chest/Robe
 
-[2482]={{ 169680, 169689},},--Fireplume legs
-[2482]={{ 169680, 169778},},--Fireplume legs
-[2482]={{ 169680, 169779},},--Fireplume legs
-[2482]={{ 169679, 169688},},--Fireplume Chest
-[2482]={{ 169679, 169782},},--Fireplume Chest
-[2482]={{ 169681, 169777},},--Fireplume Gloves
+[2482]={{ 169680, 169689},--Fireplume legs
+        { 169680, 169778},--Fireplume legs
+        { 169680, 169779},--Fireplume legs
+        { 169679, 169688},--Fireplume Chest
+        { 169679, 169782},--Fireplume Chest
+        { 169681, 169777},},--Fireplume Gloves
 }
 
 local function AddToCollection(isTransmogrifier)

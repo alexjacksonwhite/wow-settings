@@ -1,7 +1,7 @@
 ## Title: |cff1784d1ElvUI|r |cfd9b9b9bTBC|r
 ## Notes: User Interface Replacement
 ## Author: Elv, Simpy
-## Version: v15.00
+## Version: v15.02
 ## SavedVariables: ElvDB, ElvPrivateDB
 ## SavedVariablesPerCharacter: ElvCharacterDB
 ## OptionalDeps: SharedMedia, Tukui, Masque, BigWigs
@@ -23,4 +23,4 @@
 ## Category-zhTW: UI重構
 ## Group: ElvUI
 
-Game\TBC\!load.xml
+Game\load_tbc.xml

@@ -225,6 +225,7 @@ local altLabelDB = {
 [5095] = app.GetLocalizedString("TWW_Trust"),--Trust mini-set
 [4558] = app.GetLocalizedString("TWW_Stillwater"),--Swillwater Fisher mini-set
 [5096] = app.GetLocalizedString("TWW_CrimsonCourt"),--Lana'thel's Crimson Couture
+[5335] = app.GetLocalizedString("TWW_ScorchingConqueror"),--Scorching Conqueror
 }
 
 local altLabelAppendDB = {

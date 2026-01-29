@@ -278,6 +278,23 @@ L.imported_battleres_settings = "战复设置"
 L.battleres_settings_import_desc = "导入所有战复设置。"
 L.battleres_settings_export_desc = "导入所有战复设置。"
 
+-- InstanceSharing.lua
+--L.sharing_window_title = "Share Boss Settings"
+--L.sharing_flags = "General Settings"
+--L.sharing_flags_desc = "Import settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
+--L.sharing_export_flags_desc = "Export settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
+--L.sharing_sounds_desc = "Import which sounds to play for abilities."
+--L.sharing_export_sounds_desc = "Export which sounds to play for abilities."
+--L.sharing_private_auras = "Private Auras"
+--L.sharing_private_auras_desc = "Import the configured Private Auras sounds."
+--L.sharing_export_private_auras_desc = "Export the configured Private Auras sounds."
+--L.sharing_colors_desc = "Import the color settings for bars and messages."
+--L.sharing_export_colors_desc = "Export the color settings for bars and messages."
+--L.confirm_instance_import = "The selected settings you are about to import will overwrite the settings in your currently selected profile:\n\n|cFF33FF99\"%s\"|r\n\nInstance:\n|cFFBB66FF\"%s\"|r\n\nAre you sure you want to do this?"
+--L.status_text_paste_import = "Paste a valid import string"
+--L.exporting_instance = "Exporting |cFFBB66FF%s|r" -- Exporting Molten Core
+--L.importing_instance = "Importing |cFFBB66FF%s|r" -- Importing Molten Core
+
 -- Statistics
 L.statistics = "统计"
 L.defeat = "被击败"   --用回“被击败”，这样显示统一。
@@ -656,6 +673,22 @@ L.breakBar = "休息时间"
 L.breakMinutes = "休息时间将在 %d 分钟后结束！"
 L.breakSeconds = "休息时间将在 %d 秒后结束！"
 L.breakFinished = "休息时间结束！"
+
+--L.indicatorTitle = "Spell Indicators"
+L.indicatorType_Deadly = "灭团技"
+L.indicatorType_Bleed = "流血"
+L.indicatorType_Magic = "魔法"
+L.indicatorType_Dispels = "驱散"
+L.indicatorType_Tank = "坦克"
+L.indicatorType_Healer = "治疗者"
+L.indicatorType_Damager = "伤害输出者"
+
+--L.spellIndicatorSize = "Spell Indicator Size"
+--L.spellIndicatorSizeDropdown_Large1 = "Large (1 indicator)"
+--L.spellIndicatorSizeDropdown_Large2 = "Large (2 indicators)"
+--L.spellIndicatorSizeDropdown_Large3 = "Large (3 indicators)"
+--L.spellIndicatorSizeDropdown_Small4 = "Small (4 indicators)"
+--L.spellIndicatorSizeDropdown_Small2 = "Small (2 indicators)"
 
 -----------------------------------------------------------------------
 -- BossBlock.lua
