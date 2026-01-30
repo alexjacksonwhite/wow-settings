@@ -37,8 +37,8 @@ WIN_ADDONS="$WIN_ROOT/Interface/AddOns"
 # ----------------------------
 # Steam Deck placeholders (fill in)
 # ----------------------------
-DECK_SV="__STEAMDECK_SAVEDVARIABLES__"
-DECK_ADDONS="__STEAMDECK_ADDONS__"
+DECK_SV="/home/deck/Games/World of Warcraft/_retail_/WTF/Account/IHATELALA/SavedVariables/"
+DECK_ADDONS="/home/deck/Games/World of Warcraft/_retail_/Interface/AddOns/"
 
 # ----------------------------
 # Copy helper (exists check + nicer errors)
