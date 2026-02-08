@@ -4,12 +4,23 @@ BCDMDB = {
 },
 ["profileKeys"] = {
 ["Danedrad - Sargeras"] = "Default",
+["Daneyellsun - Illidan"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {
 ["global"] = {
 ["UseGlobalProfile"] = false,
 ["GlobalProfileName"] = "Default",
+},
+["CooldownManager"] = {
+["Trinket"] = {
+["Trinkets"] = {
+[246344] = {
+["isActive"] = true,
+["layoutIndex"] = 2,
+},
+},
+},
 },
 ["profile"] = {
 ["SecondaryPowerBar"] = {
@@ -20,7 +31,28 @@ BCDMDB = {
 0.1333333333333333,
 1,
 },
+["Layout"] = {
+"BOTTOM",
+"BCDM_PowerBar",
+"TOP",
+0,
+1,
+},
 ["ColourByState"] = true,
+["FrameStrata"] = "LOW",
+["Width"] = 200,
+["ColourByClass"] = false,
+["HideTicks"] = false,
+["ForegroundColour"] = {
+0.1333333333333333,
+0.1333333333333333,
+0.1333333333333333,
+1,
+},
+["ColourBySpec"] = false,
+["MatchWidthOfAnchor"] = true,
+["Height"] = 13,
+["ColourByType"] = true,
 ["Text"] = {
 ["Enabled"] = false,
 ["FontSize"] = 12,
@@ -36,27 +68,6 @@ BCDMDB = {
 1,
 1,
 },
-},
-["FrameStrata"] = "LOW",
-["Width"] = 200,
-["ColourByClass"] = false,
-["HideTicks"] = false,
-["ForegroundColour"] = {
-0.1333333333333333,
-0.1333333333333333,
-0.1333333333333333,
-1,
-},
-["ColourBySpec"] = false,
-["MatchWidthOfAnchor"] = true,
-["Height"] = 13,
-["ColourByType"] = true,
-["Layout"] = {
-"BOTTOM",
-"BCDM_PowerBar",
-"TOP",
-0,
-1,
 },
 },
 ["General"] = {
@@ -382,13 +393,6 @@ BCDMDB = {
 },
 ["CooldownManager"] = {
 ["AdditionalCustom"] = {
-["Layout"] = {
-"CENTER",
-"NONE",
-"CENTER",
-0,
-0,
-},
 ["Spells"] = {
 ["DEATHKNIGHT"] = {
 ["BLOOD"] = {
@@ -497,8 +501,6 @@ BCDMDB = {
 },
 },
 },
-["Spacing"] = 1,
-["IconSize"] = 38,
 ["Text"] = {
 ["FontSize"] = 12,
 ["Layout"] = {
@@ -513,11 +515,36 @@ BCDMDB = {
 1,
 },
 },
+["Spacing"] = 1,
+["IconSize"] = 38,
+["Layout"] = {
+"CENTER",
+"NONE",
+"CENTER",
+0,
+0,
+},
 ["FrameStrata"] = "LOW",
 ["GrowthDirection"] = "RIGHT",
 },
 ["General"] = {
+["CooldownText"] = {
+["ScaleByIconSize"] = false,
+["FontSize"] = 15,
+["Layout"] = {
+"CENTER",
+"CENTER",
+0,
+0,
+},
+["Colour"] = {
+1,
+1,
+1,
+},
+},
 ["BorderSize"] = 1,
+["IconZoom"] = 0.1,
 ["Glow"] = {
 ["Enabled"] = true,
 ["Lines"] = 5,
@@ -530,22 +557,6 @@ BCDMDB = {
 ["Particles"] = 10,
 ["Colour"] = {
 1,
-1,
-1,
-1,
-},
-},
-["IconZoom"] = 0.1,
-["CooldownText"] = {
-["ScaleByIconSize"] = false,
-["FontSize"] = 15,
-["Layout"] = {
-"CENTER",
-"CENTER",
-0,
-0,
-},
-["Colour"] = {
 1,
 1,
 1,
@@ -647,13 +658,6 @@ BCDMDB = {
 ["GrowthDirection"] = "LEFT",
 },
 ["Custom"] = {
-["Layout"] = {
-"CENTER",
-"NONE",
-"CENTER",
-0,
-0,
-},
 ["Spells"] = {
 ["DEATHKNIGHT"] = {
 ["BLOOD"] = {
@@ -762,8 +766,6 @@ BCDMDB = {
 },
 },
 },
-["Spacing"] = 1,
-["IconSize"] = 38,
 ["Text"] = {
 ["FontSize"] = 12,
 ["Layout"] = {
@@ -777,6 +779,15 @@ BCDMDB = {
 1,
 1,
 },
+},
+["Spacing"] = 1,
+["IconSize"] = 38,
+["Layout"] = {
+"CENTER",
+"NONE",
+"CENTER",
+0,
+0,
 },
 ["FrameStrata"] = "LOW",
 ["GrowthDirection"] = "RIGHT",

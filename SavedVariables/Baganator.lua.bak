@@ -120,19 +120,7 @@ BAGANATOR_CONFIG = {
 },
 ["Daneyellsun-Illidan"] = {
 {
-["currencyID"] = 1602,
-},
-{
-["currencyID"] = 1792,
-},
-{
-["currencyID"] = 2123,
-},
-{
-["currencyID"] = 3028,
-},
-{
-["currencyID"] = 3008,
+["currencyID"] = 3319,
 },
 },
 ["Rxforkebomb-Sargeras"] = {
@@ -140,12 +128,6 @@ BAGANATOR_CONFIG = {
 ["Swogranka-Sargeras"] = {
 },
 ["Edgemasters-Sargeras"] = {
-{
-["currencyID"] = 3028,
-},
-{
-["currencyID"] = 3008,
-},
 },
 ["Furdrad-Sargeras"] = {
 },
@@ -471,8 +453,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "TOPLEFT",
-15.83326244354248,
--17.166259765625,
+-39.64999389648438,
+-6.103515625e-05,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -496,13 +478,13 @@ BAGANATOR_CONFIG = {
 },
 ["character_select_position"] = {
 "RIGHT",
-"Baganator_CategoryViewBackpackViewFrameelvui",
+"Baganator_CategoryViewBackpackViewFrameblizzard",
 "LEFT",
 0,
 0,
 },
 ["category_horizontal_spacing_2"] = 0.05,
-["category_default_import"] = 2,
+["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 0,
 ["icon_bottom_left_corner_array"] = {
@@ -1048,8 +1030,8 @@ BAGANATOR_CONFIG = {
 ["debug_timers"] = false,
 ["bag_view_position"] = {
 "TOPLEFT",
-1440.232543945313,
--41.666015625,
+700.4000854492188,
+-6.103515625e-05,
 },
 ["bag_empty_space_at_top"] = false,
 ["recent_characters_main_view"] = {
@@ -1102,7 +1084,7 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["bag_icon_size"] = 37,
+["bag_icon_size"] = 25,
 ["currencies_tracked_imported"] = 0,
 ["guild_current_tab"] = 1,
 ["show_sort_button_2"] = true,
@@ -1110,7 +1092,7 @@ BAGANATOR_CONFIG = {
 ["bag_view_show_bag_slots"] = false,
 ["currency_panel_position"] = {
 "RIGHT",
-"Baganator_CategoryViewBackpackViewFrameelvui",
+"Baganator_CategoryViewBackpackViewFrameblizzard",
 "LEFT",
 0,
 0,
