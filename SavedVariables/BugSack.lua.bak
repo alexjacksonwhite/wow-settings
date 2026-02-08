@@ -1,8 +1,8 @@
 
 BugSackDB = {
-["auto"] = false,
-["fontSize"] = "GameFontHighlight",
 ["useMaster"] = false,
+["fontSize"] = "GameFontHighlight",
+["auto"] = false,
 ["altwipe"] = false,
 ["mute"] = true,
 ["soundMedia"] = "BugSack: Fatality",

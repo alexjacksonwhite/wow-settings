@@ -112,18 +112,15 @@ BAGANATOR_CONFIG = {
 ["Hoofboy-Turalyon"] = {
 },
 ["Daneyellsun-Illidan"] = {
+{
+["currencyID"] = 3319,
+},
 },
 ["Rxforkebomb-Sargeras"] = {
 },
 ["Swogranka-Sargeras"] = {
 },
 ["Edgemasters-Sargeras"] = {
-{
-["currencyID"] = 3028,
-},
-{
-["currencyID"] = 3008,
-},
 },
 ["Furdrad-Sargeras"] = {
 },
@@ -456,8 +453,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "TOPLEFT",
-15.83326244354248,
--17.166259765625,
+-39.64999389648438,
+-6.103515625e-05,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -487,7 +484,7 @@ BAGANATOR_CONFIG = {
 0,
 },
 ["category_horizontal_spacing_2"] = 0.05,
-["category_default_import"] = 2,
+["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 0,
 ["character_bank_view_width"] = 16,
@@ -924,7 +921,7 @@ BAGANATOR_CONFIG = {
 ["setting_anchors"] = false,
 ["guild_current_tab"] = 1,
 ["currencies_tracked_imported"] = 0,
-["bag_icon_size"] = 37,
+["bag_icon_size"] = 25,
 ["recent_characters_main_view"] = {
 "Beardlotion-Sargeras",
 "Euclid-Sargeras",
@@ -978,8 +975,8 @@ BAGANATOR_CONFIG = {
 ["bag_empty_space_at_top"] = false,
 ["bag_view_position"] = {
 "TOPLEFT",
-1440.232543945313,
--41.666015625,
+700.4000854492188,
+-6.103515625e-05,
 },
 ["debug_timers"] = false,
 ["show_sort_button_2"] = true,
