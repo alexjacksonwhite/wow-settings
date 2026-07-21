@@ -6,7 +6,7 @@ app.SetsFrame = SetsFrame;
 --local currToc = select(4,GetBuildInfo());
 local month = C_DateAndTime.GetCurrentCalendarTime().month;
 
-local baseListEstSize = 300;
+local baseListEstSize = 350;
 
 app.locale = GetLocale();
 
@@ -28,7 +28,7 @@ local NotUsedSets = {};
 --local PendingSetsForTransmogrify = {};
 local BaseListLabels = {}
 
-local factionNames = { playerFaction = "", opposingFaction = "" };
+local factionNames = { playerFaction = "", opposingFaction = "", playerFactionEnlish };
 
 local ClassName;
 local ClassIndex = nil;
@@ -74,6 +74,7 @@ app.ClassMaskMap = {
 }
 local ClassNameMask = {
     -- don't know why I added the armor weights.
+    [0] = app.GetLocalizedString("Cosmetic"),
     [400] =     app.GetLocalizedString("Cloth"),
     [35] =      app.GetLocalizedString("Plate"),
     [68] =       app.GetLocalizedString("Mail"),
@@ -111,12 +112,29 @@ local ClassNameLookupMask = {
     [2048] = "DEMONHUNTER",
     [4096] = "EVOKER",
 }
+--local ClassMaskToIndex = {
+--    [1] = 1,
+--    [2] = 2,
+--    [4] = 3,
+--    [8] = 4,
+--    [16] = 5,
+--    [32] = 6,
+--    [64] = 7,
+--    [128] = 8,
+--    [256] = 9,
+--    [512] = 10,
+--    [1024] = 11,
+--    [2048] = 12,
+--    [4096] = 13,
+--}
 
-local LClassList = LocalizedClassList()
-for a,b in pairs(ClassNameLookupMask) do
-  ClassNameMask[a] = LClassList[b];
-end
-LClassList = nil;
+--local LClassList = LocalizedClassList()
+--for a,b in pairs(ClassNameLookupMask) do
+--  ClassNameMask[a] = LClassList[b];
+--  ClassIndexToLocalizedName[ClassMaskToIndex[a]] = LClassList[b]
+--end
+--LClassList = nil;
+
   
 local EngClassToNameMask = {
   ["Warrior"] =      1,
@@ -148,6 +166,11 @@ local ClassToMask = {
     [12] = 2048,
     [13] = 4096,
 }
+--local ClassIndexToLocalizedName = {}
+for i=1,GetNumClasses() do
+  --ClassIndexToLocalizedName[i] = GetClassInfo(i);
+  ClassNameMask[ClassToMask[i]] = GetClassInfo(i);
+end
 local ClassArmorType = {
     [1]  = 4, --[1]  = 1, --[1] =    
     [2]  = 4, --[2]  = 1, --[2] =    
@@ -204,10 +227,10 @@ app.heritageSets = {
     [1804] = 10, --Blood Elves
     [1828] = 7, --Gnome
     [1829] = 6, --Tauren
-    [1980] = 37, --Mechagnome
-    [1981] = 35, --Vulpera
     [1976] = 22, --Worgen
     [1977] = 9, --Goblin
+    [1980] = 37, --Mechagnome
+    [1981] = 35, --Vulpera
     [3121] = 4, -- Night Elf
     [3130] = 4, -- Night Elf
     [3086] = 5, -- Forsaken
@@ -237,27 +260,6 @@ app.heritageSets = {
 app.racialSets = {
     [5336] = {[86]=true,[91]=true},--Haranir, starting armor
 }
-local hiddenVisuals = {
-    [1] = {77344,134110},
-    [2] = {0},--0,
-    [3] = {77343,134112},
-    [4] = {83202,142503},
-    [5] = {104602,168659},
-    [6] = {84223,143539},
-    [7] = {0},--0,
-    [8] = {104603,168664},
-    [9] = {104604,168665},
-    [10] = {94331,158329},
-    [11] = {0},--0,
-    [12] = {0},--0,
-    [13] = {0},--0,
-    [14] = {0},--0,
-    [15] = {77345,134111},
-    [16] = {0},--0,
-    [17] = {0},--0,
-    [18] = {0},--0,
-    [19] = {83203,142504},
-}
 
 local ScrollFrameUpdate;
 local ExS_ScrollFrame = nil;
@@ -266,7 +268,7 @@ local ArmorTypeRadioIsChecked = { false, false, false, false };
 local CurrArmorType = 1;
 
 local VARIANT_SET_BUTTON_HEIGHT = 20;
-local SET_PROGRESS_BAR_MAX_WIDTH = 204;
+local SET_PROGRESS_BAR_MAX_WIDTH = 200;
 local LINK_PIPE = "\124";
 
 app.colors = {    TRANSMOG_PINK = "cffff80ff",
@@ -296,7 +298,19 @@ app.colors = {    TRANSMOG_PINK = "cffff80ff",
                   [9] = CreateColorFromHexString("FFe1aa6b"),--DF
                   [10] = CreateColorFromHexString("FFf36839"),--TWW
                   [11] = CreateColorFromHexString("FF704FF2"),--Midnight
-                };
+                },
+                PERC = {
+                  [1]  = CreateColor(.8,.2,.08),
+                  [2]  = CreateColor(.75,.26,.10),
+                  [3]  = CreateColor(.69,.31,.11),
+                  [4]  = CreateColor(.64,.37,.13),
+                  [5]  = CreateColor(.58,.42,.15),
+                  [6]  = CreateColor(.53,.48,.17),
+                  [7]  = CreateColor(.47,.53,.18),
+                  [8]  = CreateColor(.42,.59,.20),
+                  [9]  = CreateColor(.36,.64,.22),
+                  [10] = CreateColor(.31,.70,.23),
+                },
               }
 
 app.expandedID = 1000000;
@@ -348,13 +362,48 @@ end
 -----------------------------------------------------------------------------------------------------------
   --Outfit Linking--
 -----------------------------------------------------------------------------------------------------------
+
+local hiddenVisuals = {
+  [1] = 77344,--head
+  [3] = 77343,--shoulderL
+  [4] = 83202,--Shirt
+  [5] = 104602,--Chest
+  [6] = 84223,--Belt
+  [7] = 198608,--Pants
+  [8] = 104603,--boots
+  [9] = 104604,--Wrist
+  [10] = 94331,--Glove
+  [16] = 77345,--Back
+  [19] = 83203,--Tabard
+}
+
+--    [1] = {77344,134110},helm
+--    [2] = {0},--0,
+--    [3] = {77343,134112},shoulder
+--    [4] = {83202,142503},shirt
+--    [5] = {104602,168659},chest
+--    [6] = {84223,143539},waist
+--    [7] = {0},--0,pants
+--    [8] = {104603,168664},shoes
+--    [9] = {104604,168665},wrist
+--    [10] = {94331,158329},gloves
+--    [11] = {0},--0,
+--    [12] = {0},--0,
+--    [13] = {0},--0,
+--    [14] = {0},--0,
+--    [15] = {77345,134111},
+--    [16] = {0},--0,--back
+--    [17] = {0},--0,
+--    [18] = {0},--0,
+--    [19] = {83203,142504},
 --Function for creating a link in chat for sharing a set as an outfit.
 local function LinkSetInChat(setID)
-  local itemTransmogInfoList = TransmogUtil.GetEmptyItemTransmogInfoList();
+  local itemTransmogInfoList = {}--TransmogUtil.GetEmptyItemTransmogInfoList();
 
   for i=1,19 do
+    itemTransmogInfoList[i] = {}
     itemTransmogInfoList[i].secondaryAppearanceID = 0;
-    itemTransmogInfoList[i].appearanceID = hiddenVisuals[i][1];
+    itemTransmogInfoList[i].appearanceID = hiddenVisuals[i] or 0;
     itemTransmogInfoList[i].illusionID = 0;
   end
   
@@ -363,24 +412,18 @@ local function LinkSetInChat(setID)
   for i=1,#sortedSources do
   
     local invType = sortedSources[i].invType -1;
-    if invType == 2 then invType = 1; 
-    elseif invType == 13 then invType = 16; 
-    elseif invType == 14 then invType = 17; 
-    elseif invType == 15 then invType = 16; 
-    elseif invType == 16 then invType = 15; 
-    elseif invType == 17 then invType = 16; 
-    elseif invType == 20 then invType = 5; 
-    elseif invType == 21 then invType = 16; 
-    elseif invType == 22 then invType = 17; 
-    elseif invType == 23 then invType = 17; end
     
+    if (invType == 20) then invType = 5; end
+    if (invType == 14) or (invType == 15) or (invType == 17) or (invType == 21) or (invType == 22) then invType = 13; end
+
     itemTransmogInfoList[invType].appearanceID = sortedSources[i].sourceID;
   end
 
-  local hyperlink = C_TransmogCollection.GetOutfitHyperlinkFromItemTransmogInfoList(itemTransmogInfoList);
+  local hyperlink = C_TransmogCollection.GetCustomSetHyperlinkFromItemTransmogInfoList(itemTransmogInfoList);
   if not ChatEdit_InsertLink(hyperlink) then
     ChatFrame_OpenChat(hyperlink);
   end
+  --for a,b in pairs(C_TransmogCollection.GetItemTransmogInfoListFromCustomSetHyperlink(hyperlink)) do print(a,"  ",b.appearanceID) end
 end
 
 --Function to create a personal toast to the player if they completed a set.
@@ -592,11 +635,12 @@ app.GetColoredClassNameString = GetColoredClassNameString;
 --Returns a string colored based on the required faction.
 local function GetFactionColoredString(stringToColor, faction)
   if faction == "Horde" or faction == app.GetLocalizedString("Horde") then
-    return "|cFFB02626"..stringToColor.."|r"; --8C1616
+    return "|A:worldquest-icon-horde:12:12:0:-1|a |cFFB02626"..stringToColor.."|r"; --8C1616
   else
-    return "|cFF0E50D0"..stringToColor.."|r"; --2150AA
+    return "|A:worldquest-icon-alliance:12:12:0:-1|a |cFF0E50D0"..stringToColor.."|r"; --2150AA
   end
 end
+app.GetFactionColoredString = GetFactionColoredString;
 
 --Returns a string that is a colorized version of the given string.
 --If it fails to color, it will return the given string.
@@ -876,17 +920,32 @@ local function GetDefaultSetIDForBaseSet(setID)
 	for i = 1, #variantSets do
 		local variantSetID = variantSets[i].setID
 		local numCollected = SetsFrame.GetSetSourceCounts(variantSetID);
-		if (numCollected > highestCount) or (numCollected == highestCount and ((variantSets[i].classMask == ClassToMask[ClassIndex] and variantSets[i].patchID <= highestPatchID) or (variantSets[i].patchID > highestPatchID))) then
-			highestCount = numCollected;
-			highestCountSetID = variantSetID;
-      highestCountClassMask = variantSets[i].classMask;
-      highestPatchID = variantSets[i].patchID;
-		end
+    if ExS_Settings.openPreferMostRecent then
+      if variantSets[i].patchID > highestPatchID or (variantSets[i].patchID == highestPatchID and (numCollected > highestCount or (highestCountClassMask ~= ClassToMask[ClassIndex] and variantSets[i].classMask == ClassToMask[ClassIndex]))) then
+        highestCount = numCollected;
+        highestCountSetID = variantSetID;
+        highestCountClassMask = variantSets[i].classMask;
+        highestPatchID = variantSets[i].patchID;       
+      end
+    else
+      if (numCollected > highestCount) or (numCollected == highestCount and ((variantSets[i].classMask == ClassToMask[ClassIndex] and variantSets[i].patchID <= highestPatchID) or (variantSets[i].patchID > highestPatchID))) then
+        highestCount = numCollected;
+        highestCountSetID = variantSetID;
+        highestCountClassMask = variantSets[i].classMask;
+        highestPatchID = variantSets[i].patchID;
+      end
+    end
 	end
 	return highestCountSetID;
 end
 
 local classOrder = {
+  [0] = -5,
+  [35] = -4,
+  [68] = -3,
+  [3592] = -2,
+  [400] = -1,
+
   [1] = 3,--"WARRIOR",
   [2] = 2,--"PALADIN",
   [4] = 5,--"HUNTER",
@@ -925,9 +984,9 @@ local function GetVariantSets(setID, sort)
   if sort == true then
     local comparison = function (set1, set2)
       if ( set1.requiredFaction ~= set2.requiredFaction) then
-        if (set1.requiredFaction == factionNames.playerFaction) then
+        if (set1.requiredFaction == factionNames.playerFaction or set1.requiredFaction == factionNames.playerFactionEnglish) then
           return true;
-        elseif (set2.requiredFaction == factionNames.playerFaction) then
+        elseif (set2.requiredFaction == factionNames.playerFaction or set2.requiredFaction == factionNames.playerFactionEnglish) then
           return false;
         elseif (set1.requiredFaction == nil) then
           return true;
@@ -1177,7 +1236,7 @@ local function IsForClass(itemID)
   if tooltipInfo.lines[1].leftText == app.GetLocalizedString("ItemInfoPending") then return nil; end
   
   for i=1,#tooltipInfo.lines do  
-    if tooltipInfo.lines[i].type == 21 then
+    if tooltipInfo.lines[i].type == 43 and tooltipInfo.lines[i].requirementType == 0 then --/script printTable(C_TooltipInfo.GetItemByID(245967).lines[1])
       if tooltipInfo.lines[i].leftColor.r == 1 and tooltipInfo.lines[i].leftColor.g == 1 and tooltipInfo.lines[i].leftColor.b == 1 then
         return true, true;
       else
@@ -1241,15 +1300,15 @@ local function GetSortedSetSources(setID, givenSet)
         
         local sourceInfo2 = C_TransmogCollection.GetSourceInfo(appSources[i]);
       
-        local isRemixActive = false;
-        if isRemixActive and isRemix and app.legionItemRemixFlag[setID] and app.legionItemRemixFlag[setID][appSources[i]] then
-          if sourceInfo2.isCollected then
-            sourceCollected = 2;
-            sourceExistsWithoutClassRestriction = true;
-            break;
-          end
-        --elseif isRemix and app.mopItemRemixFlag[setID] and app.mopItemRemixFlag[setID][appSources[i]] then
-        else
+        --local isRemixActive = false;
+        --if isRemixActive and isRemix and app.legionItemRemixFlag[setID] and app.legionItemRemixFlag[setID][appSources[i]] then
+        --  if sourceInfo2.isCollected then
+        --    sourceCollected = 2;
+        --    sourceExistsWithoutClassRestriction = true;
+        --    break;
+        --  end
+        ----elseif isRemix and app.mopItemRemixFlag[setID] and app.mopItemRemixFlag[setID][appSources[i]] then
+        --else
           local isForClass, hasClassRestriction = IsForClass(sourceInfo2.itemID);
           if isForClass == nil then
             updatePending = true;
@@ -1270,7 +1329,7 @@ local function GetSortedSetSources(setID, givenSet)
             end
             if sourceCollected == 2 then break; end
           end
-        end
+        --end
       end
       
       
@@ -2106,10 +2165,19 @@ local function DisplaySet(self, givenSetID, force)
   --Set FavoriteSetIcon based on favorite status
   WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.FavoriteSetButton.backgroundTexture:SetDesaturated(not ExS_Favorites[setID]);
   
+  local upgradeShown = false;
+  if setinfo.grantAsPrecedingVariant then
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetShown(true);
+    upgradeShown = true;
+  else
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetShown(false);
+  end
+  
+  local limitedShown = true;
   WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet:Show();
-  if (setinfo.requiredFaction ~= nil and setinfo.requiredFaction ~= factionNames.playerFaction) then
+  if (setinfo.requiredFaction ~= nil and not (setinfo.requiredFaction == factionNames.playerFaction or setinfo.requiredFaction == factionNames.playerFactionEnglish)) then
     local atlas;
-    if (setinfo.requiredFaction == app.GetLocalizedString("Horde")) then
+    if (setinfo.requiredFaction == app.GetLocalizedString("Horde") or setinfo.requiredFaction == "Horde") then
       atlas = "worldquest-icon-horde";
       WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet.Text:SetText(ITEM_REQ_HORDE);
     else
@@ -2135,6 +2203,15 @@ local function DisplaySet(self, givenSetID, force)
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet:SetScript("OnEnter", nil);
   else
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet:Hide();
+    limitedShown = false;
+  end
+  
+  if limitedShown then
+    if upgradeShown then
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet:SetPoint("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon, "TOPRIGHT", 6, 0);
+    else
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LimitedSet:SetPoint("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "TOPLEFT", 6, -6);
+    end
   end
 	
 	--local newSourceIDs = C_TransmogSets.GetSetNewSources(setID);
@@ -2197,6 +2274,7 @@ local function DisplaySet(self, givenSetID, force)
     if setinfo.raceID ~= nil then itemFrame.racial = true else itemFrame.racial = false end;
 		itemFrame.collected = sortedSources[i].collected;
 		itemFrame.invType = sortedSources[i].invType;
+		itemFrame.invSlot = invTypeToSlotSettings[itemFrame.invType];
     itemFrame.quality = sortedSources[i].quality;
 		itemFrame.Icon:SetTexture(C_TransmogCollection.GetSourceIcon(itemFrame.sourceID));
     itemFrame.IconBorder:Hide();
@@ -2410,7 +2488,39 @@ local function DisplaySet(self, givenSetID, force)
     end
     SetsFrame.UpdateExtraButtons();
 	end
+  
+  if app.devMode then
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetText("Expac: "..setinfo.expansionID);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetText("Patch: "..setinfo.patchID);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetText("SetID: "..setinfo.setID);
+    
+    if app.devModeNoisy then
+      if setinfo.setID < app.expandedID then
+        local addedAppCount = 0;
+        local addedAppStr = "";
+        local allApps = C_TransmogSets.GetAllSourceIDs(setinfo.setID);
+        if allApps then
+          for i=1,#allApps do
+            local appID = app.AppID(allApps[i]);--C_TransmogCollection.GetSourceInfo(allApps[i]).visualID
+            if not app.FindSetIDByAppID(appID) then
+              addedAppCount = addedAppCount + 1;
+              addedAppStr = addedAppStr..allApps[i]..", ";
+            end
+          end
+        end
+        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetText("Add App Num: "..addedAppCount);
+        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetText("Add App Str: "..addedAppStr);
+      else
+        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetText("Add App Num: EXTENDED_SET");
+        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetText("Add App Str: EXTENDED_SET");
+      end
+    else
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetText("Add App Num: NOT_NOISY");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetText("Add App Str: NOT_NOISY");
+    end
+  end
 end
+
 
 --Helper function for checking if the search value is related to the given set.
 local function SearchValueFound(set, searchValue)
@@ -2481,9 +2591,15 @@ local function HideSet(setID)
     if not ExS_HiddenSets[CurrArmorType][setID] then
       WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.HiddenSetButton.backgroundTexture:SetTexCoord(0,.5,0,1);
       GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("ShowSet"), NORMAL_FONT_COLOR, true);
+      if ExS_Settings.disableHideSetButton then
+        GameTooltip_AddErrorLine(GameTooltip, ADDON_DISABLED);
+      end
     else
       WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.HiddenSetButton.backgroundTexture:SetTexCoord(.5,1,0,1);
       GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("HideSet"), NORMAL_FONT_COLOR, true);
+      if ExS_Settings.disableHideSetButton then
+        GameTooltip_AddErrorLine(GameTooltip, ADDON_DISABLED);
+      end
     end
   else
     ExS_Settings.showHiddenSets = true;
@@ -2565,10 +2681,16 @@ local function OpenVariantSetsDropDown(owner, root)
   
 	for i = 1, #variantSets do
     --Create class title if needed
-    if (prevClass ~= variantSets[i].classMask and ClassNameLookupMask[variantSets[i].classMask]) then
-      root:CreateTitle(GetColoredClassNameString(variantSets[i].classMask));
+    if prevClass ~= variantSets[i].classMask then--and ClassNameLookupMask[variantSets[i].classMask] then
+      if ClassNameLookupMask[variantSets[i].classMask] then
+        root:CreateTitle(GetColoredClassNameString(variantSets[i].classMask));
 
-      prevClass = variantSets[i].classMask;
+        prevClass = variantSets[i].classMask;
+      elseif ArmorTypeRadioIsChecked[5] then
+        root:CreateTitle(ClassNameMask[variantSets[i].classMask]);
+
+        prevClass = variantSets[i].classMask;
+      end
     end
       
     --Get Counts and Count color
@@ -2590,6 +2712,14 @@ local function OpenVariantSetsDropDown(owner, root)
     end
     if variantSets[i].requiredFaction ~= nil then
       desc = GetFactionColoredString(desc, variantSets[i].requiredFaction)
+      
+      --local atlas;
+      --if (variantSets[i].requiredFaction == app.GetLocalizedString("Horde") or variantSets[i].requiredFaction == "Horde") then
+      --  atlas = "worldquest-icon-horde";
+      --else
+      --  atlas = "worldquest-icon-alliance";
+      --end
+      --desc = "|A:"..atlas..":12:12:0:-1|a "..desc;
     end
     
     --create radio button
@@ -2686,35 +2816,34 @@ local function MergeColors(color1, color2, t)
   end
   return retColor;
 end]]
-local function MergeColors(percent)
+app.MergeColors = function(percent)
   if percent <= 0 then
     return app.colors.GRAY_BAR_COLOR;
   elseif percent >= 1 then
     --return {r = .25, g = .75, b = .25};
     return app.colors.BLUE_BAR_COLOR;
   elseif percent <= 0.1 then
-    return {r = .8, g = .2, b = .08};
+    return app.colors.PERC[1]--{r = .8, g = .2, b = .08};
   elseif percent <= 0.2 then
-    return {r = .75, g = .26, b = .10};
+    return app.colors.PERC[2]--{r = .75, g = .26, b = .10};
   elseif percent <= 0.3 then
-    return {r = .69, g = .31, b = .11};
+    return app.colors.PERC[3]--{r = .69, g = .31, b = .11};
   elseif percent <= 0.4 then
-    return {r = .64, g = .37, b = .13};
+    return app.colors.PERC[4]--{r = .64, g = .37, b = .13};
   elseif percent <= 0.5 then
-    return {r = .58, g = .42, b = .15};
+    return app.colors.PERC[5]--{r = .58, g = .42, b = .15};
   elseif percent <= 0.6 then
-    return {r = .53, g = .48, b = .17};
+    return app.colors.PERC[6]--{r = .53, g = .48, b = .17};
   elseif percent <= 0.7 then
-    return {r = .47, g = .53, b = .18};
+    return app.colors.PERC[7]--{r = .47, g = .53, b = .18};
   elseif percent <= 0.8 then
-    return {r = .42, g = .59, b = .20};
+    return app.colors.PERC[8]--{r = .42, g = .59, b = .20};
   elseif percent <= 0.9 then
-    return {r = .36, g = .64, b = .22};
+    return app.colors.PERC[9]--{r = .36, g = .64, b = .22};
   elseif percent < 1 then
-    return {r = .31, g = .70, b = .23};
+    return app.colors.PERC[10]--{r = .31, g = .70, b = .23};
   end
 end
-app.MergeColors = MergeColors;
 
 --Sets the Progress Bar at the top of the sets window.
 local function UpdateProgressBar()
@@ -2725,7 +2854,7 @@ local function UpdateProgressBar()
 	WardrobeCollectionFrame.progressBar.text:SetFormattedText(HEIRLOOMS_PROGRESS_FORMAT, setStats.numberCollected, setStats.numberSets);
   local percent = setStats.numberCollected / setStats.numberSets;
   
-  local color = MergeColors(percent);
+  local color = app.MergeColors(percent);
   WardrobeCollectionFrame.progressBar:SetStatusBarColor(color.r, color.g, color.b);
 end
 
@@ -2737,16 +2866,29 @@ end
 local function SetClassIDs(armorType)
 	local localizedClass, _, classInd = UnitClass('player');
   if armorType then
-    if armorType == ClassArmorType[classInd] then
-      ClassName = localizedClass;
-      ClassIndex = classInd;
-      return;
-    end
-  
-    for i,j in pairs(ClassArmorType) do
-      if j == armorType then ClassName, _, ClassIndex = GetClassInfo(i); break; end
-    end
+    if armorType < 5 then
+      if armorType == ClassArmorType[classInd] then
+        ClassName = localizedClass;
+        ClassIndex = classInd;
+        return;
+      end
     
+      for i,j in pairs(ClassArmorType) do
+        if j == armorType then ClassName, _, ClassIndex = GetClassInfo(i); break; end
+      end
+    else
+      for i,j in pairs(ClassArmorMask) do
+        local found = false;
+        for a,b in pairs(j) do
+          if ExS_Settings.customArmorType[b] then
+            ClassName, _, ClassIndex = GetClassInfo(i);
+            found = true;
+            break;
+          end
+        end
+        if found then break; end
+      end
+    end
   else
     ClassName = localizedClass;
     ClassIndex = classInd;
@@ -2800,10 +2942,14 @@ local function InitializeSets(armorType, force, keepLabel)
   
   SetClassIDs(armorType);
   if not armorType then
-    armorType = ClassArmorType[ClassIndex];
+    if ExS_Settings.customArmorTypeLastSet then
+      armorType = 5;
+    else
+      armorType = ClassArmorType[ClassIndex];
+    end
   end
   
-  for i=1,4 do
+  for i=1,5 do
     ArmorTypeRadioIsChecked[i] = false;
     if i == armorType then
       ArmorTypeRadioIsChecked[i] = true;
@@ -2811,7 +2957,16 @@ local function InitializeSets(armorType, force, keepLabel)
     end
   end
   
+  ExS_Settings.customArmorTypeLastSet = CurrArmorType == 5;
+  
   SetsFrame.FillSetMaps();
+  if app.devMode then print("BaseListSize: ",#BaseList) end
+  
+  local scrollMax = max(#BaseList - ExS_ButtonCount +1, ExS_ButtonCount);
+  ExS_ScrollFrame.scrollBar:SetMinMaxValues(1, scrollMax);
+	ExS_ScrollFrame.range = max(#BaseList,1);
+  ExS_ScrollFrame.scrollBar:SetVisibleExtentPercentage(min(1/(#BaseList-ExS_ButtonCount),1));
+  ExS_ScrollFrame.scrollBar:SetPanExtentPercentage(min(1/(#BaseList-ExS_ButtonCount),1));
   
   local offset = 1;
   if keepLabel and #BaseList > 0 and label then
@@ -2875,7 +3030,7 @@ local function MoveVarSetsIntoNewBase(set, newBaseID)
   VariantSets[set.setID] = nil;
 end
 
-local function CheckSetActiveMonth(setMonth)
+app.CheckSetActiveMonth = function(setMonth)
   if type(setMonth) == "table" then
     for i=1,#setMonth do
       if setMonth[i] == month then
@@ -2887,7 +3042,6 @@ local function CheckSetActiveMonth(setMonth)
     return setMonth == month;
   end
 end
-app.CheckSetActiveMonth = CheckSetActiveMonth
 
 --Sort the given set.
 local function SortSets(sets, reverseUIOrder)
@@ -2905,18 +3059,16 @@ local function SortSets(sets, reverseUIOrder)
     
     if app.heritageSets[set1.setID] ~= nil and app.heritageSets[set2.setID] == nil then return true; end
     if app.heritageSets[set2.setID] ~= nil and app.heritageSets[set1.setID] == nil then return false; end
-    --if set1.label ~= set2.label then
-    --  --if set1.label == app.GetLocalizedString("Holiday") then return true; end
-    --  --if set2.label == app.GetLocalizedString("Holiday") then return false; end
-    --end
     
-    local isSet1HolidayActive = CheckSetActiveMonth(set1.holiday);
-    local isSet2HolidayActive = CheckSetActiveMonth(set2.holiday);
-    if ExS_Settings.sortHolidaysFirst and isSet1HolidayActive ~= isSet2HolidayActive then
-      if isSet1HolidayActive then
-        return true;
-      else
-        return false;
+    if ExS_Settings.sortHolidaysFirst then
+      local isSet1HolidayActive = app.CheckSetActiveMonth(set1.holiday);
+      local isSet2HolidayActive = app.CheckSetActiveMonth(set2.holiday);
+      if isSet1HolidayActive ~= isSet2HolidayActive then
+        if isSet1HolidayActive then
+          return true;
+        else
+          return false;
+        end
       end
     end
     
@@ -2955,8 +3107,20 @@ local function SortSets(sets, reverseUIOrder)
     
 		return set1.setID > set2.setID;
 	end
+  
 
-	table.sort(sets, comparison);
+  if app.devColor then
+    local colorComp = function(set1, set2)
+        if set1.expansionID ~= set2.expansionID then
+          return set1.expansionID > set2.expansionID;
+        end
+        return set1.setID > set2.setID;
+      end
+      
+    table.sort(sets, colorComp)
+  else
+    table.sort(sets, comparison);
+  end
 end
 
 --Removes sets from baselist if they and all their varients are flagged to be hidden
@@ -3192,458 +3356,35 @@ local setsToHide = {[1822] = true, -- BfA Brawler's Garb (horde and alliance ver
                     
                     [4439] = true, --blank Barkbinds of teh Archdruid's Nightmare
   };
---[[
---Check for if the set shouldn't be used in the transmogrify window.
-local function HideSetsFromTransmogrify(setID)
-  local setsToHide = {[1822] = true, -- BfA Brawler's Garb (horde and alliance versions)
-                      [1823] = true, -- BfA Brawler's Garb (horde and alliance versions)
-                      [1902] = true, -- Renowned Explorer's Attire
-                      
-                      [2748] = true, --DF dup Primal Elements green set(plate)
-                      [2249] = true, --SL Season 2 Aspirant (Same as SL Dungeon Set)(Plate)
-                      [2177] = true, --SL Season 1 Aspirant (Same as SL Dungeon Set)(Plate)
-                      --[1775] = true, --BfA Deathguard dup (Darkshore)(Plate)(Alliance)
-                      [1665] = true, --BfA Honorbound dup (Arathi)(Plate)(Alliance)
-                      --[1745] = true, --BfA Deathguard dup (Darkshore)(Plate)(Horde)
-                      [1677] = true, --BfA Honorbound dup (Arathi)(Plate)(Horde)
-                      [1349] = true, --Legion Season 5/6, Plate dup (Horde)
-                      [1379] = true, --Legion Season 5/6, Plate dup (Horde)
-                      [1368] = true, --Legion Season 5/6, Plate dup (Alliance)
-                      [1348] = true, --Legion Season 5/6, Plate dup (Alliance)
-                      [1291] = true, --Legion Season 3/4, Plate dup (Horde)
-                      [1269] = true, --Legion Season 3/4, Plate dup (Horde)
-                      [1280] = true, --Legion Season 3/4, Plate dup (Alliance)
-                      [1292] = true, --Legion Season 3/4, Plate dup (Alliance)
-                      [1165] = true, --Legion Season 1/2, Plate dup (Horde)
-                      [1069] = true, --Legion Season 1/2, Plate dup (Horde)
-                      [1164] = true, --Legion Season 1/2, Plate dup (Alliance)
-                      [1163] = true, --Legion Season 1/2, Plate dup (Alliance)
-                      [46] = true, --WoD Season 3, Plate dup (Horde)
-                      [49] = true, --WoD Season 3, Plate dup (Horde)
-                      [48] = true, --WoD Season 3, Plate dup (Alliance)
-                      [45] = true, --WoD Season 3, Plate dup (Alliance)
-                      [18] = true, --WoD Season 2, Plate dup (Horde)
-                      [21] = true, --WoD Season 2, Plate dup (Horde)
-                      [19] = true, --WoD Season 2, Plate dup (Alliance)
-                      [17] = true, --WoD Season 2, Plate dup (Alliance)
-                      [67] = true, --WoD Season 1, Plate dup (Horde)
-                      [71] = true, --WoD Season 1, Plate dup (Horde)
-                      [70] = true, --WoD Season 1, Plate dup (Alliance)
-                      [68] = true, --WoD Season 1, Plate dup (Alliance)
-                      
-                      [2744] = true, --DF dup Primal Elements green set(mail)
-                      [2248] = true, --SL Season 2 Aspirant (Same as SL Dungeon Set)(Mail)
-                      [2176] = true, --SL Season 1 Aspirant (Same as SL Dungeon Set)(Mail)
-                      --[1782] = true, --BfA Blightguard dup (Darkshore)(Mail)(Alliance)
-                      [1662] = true, --BfA Honorbound dup (Arathi)(Mail)(Alliance)
-                      --[1752] = true, --BfA Blightguard dup (Darkshore)(Mail)(Horde)
-                      [1674] = true, --BfA Honorbound dup (Arathi)(Mail)(Horde)
-                      [1285] = true, --Legion Season 3/4, Mail Shaman/Hunter dup (Horde)
-                      [1286] = true, --Legion Season 3/4, Mail Shaman/Hunter dup (Alliance)
-                      [38] = true, --WoD Season 3, Mail Shaman/Hunter dup (Horde)
-                      [37] = true, --WoD Season 3, Mail Shaman/Hunter dup (Alliance)
-                      [16] = true, --WoD Season 2, Mail Shaman/Hunter dup (Horde)
-                      [15] = true, --WoD Season 2, Mail Shaman/Hunter dup (Alliance)
-                      [59] = true, --WoD Season 1, Mail Shaman/Hunter dup (Horde)
-                      [58] = true, --WoD Season 1, Mail Shaman/Hunter dup (Alliance)
-                      
-                      [2746] = true, --DF dup Primal Elements green set(leather)
-                      [2247] = true, --SL Season 2 Aspirant (Same as SL Dungeon Set)(leather)
-                      [2175] = true, --SL Season 1 Aspirant (Same as SL Dungeon Set)(leather)
-                      --[1789] = true, --BfA Deathguard dup (Darkshore)(leather)(Alliance)
-                      [1659] = true, --BfA Honorbound dup (Arathi)(leather)(Alliance)
-                      --[1759] = true, --BfA Deathguard dup (Darkshore)(leather)(Horde)
-                      [1671] = true, --BfA Honorbound dup (Arathi)(leather)(Horde)
-                      [1355] = true, --Legion Season 5/6, leather dup (Horde)
-                      [1361] = true, --Legion Season 5/6, leather dup (Horde)
-                      [1367] = true, --Legion Season 5/6, leather dup (Horde)
-                      [1289] = true, --Legion Season 3/4, leather dup (Horde)
-                      [1287] = true, --Legion Season 3/4, leather dup (Horde)
-                      [1281] = true, --Legion Season 3/4, leather dup (Horde)
-                      [1170] = true, --Legion Season 1/2, leather dup (Horde)
-                      [1171] = true, --Legion Season 1/2, leather dup (Horde)
-                      [1172] = true, --Legion Season 1/2, leather dup (Horde)
-                      [1366] = true, --Legion Season 5/6, leather dup (Alliance)
-                      [1360] = true, --Legion Season 5/6, leather dup (Alliance)
-                      [1354] = true, --Legion Season 5/6, leather dup (Alliance)
-                      [1282] = true, --Legion Season 3/4, leather dup (Alliance)
-                      [1288] = true, --Legion Season 3/4, leather dup (Alliance)
-                      [1290] = true, --Legion Season 3/4, leather dup (Alliance)
-                      [1169] = true, --Legion Season 1/2, leather dup (Alliance)
-                      [1168] = true, --Legion Season 1/2, leather dup (Alliance)
-                      [1167] = true, --Legion Season 1/2, leather dup (Alliance)
-                      [40] = true, --WoD Season 3, leather dup (Horde)
-                      [43] = true, --WoD Season 3, leather dup (Horde)
-                      [44] = true, --WoD Season 3, leather dup (Alliance)
-                      [39] = true, --WoD Season 3, leather dup (Alliance)
-                      [25] = true, --WoD Season 2, leather dup (Horde)
-                      [27] = true, --WoD Season 2, leather dup (Horde)
-                      [26] = true, --WoD Season 2, leather dup (Alliance)
-                      [28] = true, --WoD Season 2, leather dup (Alliance)
-                      [65] = true, --WoD Season 1, leather dup (Horde)
-                      [61] = true, --WoD Season 1, leather dup (Horde)
-                      [66] = true, --WoD Season 1, leather dup (Alliance)
-                      [62] = true, --WoD Season 1, leather dup (Alliance)
-                      
-                      [2742] = true, --DF dup Primal Elements green set(cloth)
-                      [2246] = true, --SL Season 2 Aspirant (Same as SL Dungeon Set)(cloth)
-                      [2174] = true, --SL Season 1 Aspirant (Same as SL Dungeon Set)(cloth)
-                      --[1796] = true, --BfA Deathguard dup (Darkshore)(cloth)(Alliance)
-                      [1656] = true, --BfA Honorbound dup (Arathi)(cloth)(Alliance)
-                      --[1766] = true, --BfA Deathguard dup (Darkshore)(cloth)(Horde)
-                      [1668] = true, --BfA Honorbound dup (Arathi)(cloth)(Horde)
-                      [1377] = true, --Legion Season 5/6, cloth dup (Horde)
-                      [1371] = true, --Legion Season 5/6, cloth dup (Horde)
-                      [1277] = true, --Legion Season 3/4, cloth dup (Horde)
-                      [1271] = true, --Legion Season 3/4, cloth dup (Horde)
-                      [1072] = true, --Legion Season 1/2, cloth dup (Horde)
-                      [1160] = true, --Legion Season 1/2, cloth dup (Horde)
-                      [1364] = true, --Legion Season 5/6, cloth dup (Alliance)
-                      [1376] = true, --Legion Season 5/6, cloth dup (Alliance)
-                      [1284] = true, --Legion Season 3/4, cloth dup (Alliance)
-                      [1272] = true, --Legion Season 3/4, cloth dup (Alliance)
-                      [1137] = true, --Legion Season 1/2, cloth dup (Alliance)
-                      [1158] = true, --Legion Season 1/2, cloth dup (Alliance)
-                      [51] = true, --WoD Season 3, cloth dup (Horde)
-                      [55] = true, --WoD Season 3, cloth dup (Horde)
-                      [53] = true, --WoD Season 3, cloth dup (Alliance)
-                      [56] = true, --WoD Season 3, cloth dup (Alliance)
-                      [32] = true, --WoD Season 2, cloth dup (Horde)
-                      [33] = true, --WoD Season 2, cloth dup (Horde)
-                      [29] = true, --WoD Season 2, cloth dup (Alliance)
-                      [34] = true, --WoD Season 2, cloth dup (Alliance)
-                      [75] = true, --WoD Season 1, cloth dup (Horde)
-                      [73] = true, --WoD Season 1, cloth dup (Horde)
-                      [78] = true, --WoD Season 1, cloth dup (Alliance)
-                      [74] = true, --WoD Season 1, cloth dup (Alliance)
-                      
-                      --[2305] = true, --Mage Tower Dup (Warrior)
-                      --[2300] = true, --Mage Tower Dup (Paladin)
-                      --[2294] = true, --Mage Tower Dup (DK)
-                      --[2303] = true, --Mage Tower Dup (Shaman)
-                      --[2297] = true, --Mage Tower Dup (Hunter)
-                      --[2296] = true, --Mage Tower Dup (Druid)
-                      --[2299] = true, --Mage Tower Dup (Monk)
-                      --[2295] = true, --Mage Tower Dup (DH)
-                      --[2302] = true, --Mage Tower Dup (Rogue)
-                      --[2298] = true, --Mage Tower Dup (Mage)
-                      --[2301] = true, --Mage Tower Dup (Priest)
-                      --[2304] = true, --Mage Tower Dup (Warlock)
-                      
-                      --[3664] = true, --TWW Pre-patch Dup (plate)
-                      --[3665] = true, --TWW Pre-patch Dup (cloth)
-                      --[3666] = true, --TWW Pre-patch Dup (mail)
-                      --[3667] = true, --TWW Pre-patch Dup (leather)
-                      
-                      [1450] = true, --Trial of Style cloth duplicate with new Blizz TBC Dungeon
-                      [2677] = true, --trading post void-bound plate
-                      [2676] = true, --trading post void-bound mail
-                      [2660] = true, --trading post void-bound leather
-                      [2659] = true, --trading post void-bound cloth
-                      
-                    [4492] = true, --Mail, Legion(set 1), EMerald Drake Hunter's Kit (duplicate of the TW set)
-                    [4446] = true, --Mail, Valhallas gold/Sunborne Runemail (duplicate)
-                    [4482] = true, --Leather, Argus, Gold/Arinor Keeper's (duplicate of 1470 Burnished Triumvirate Armor)
-                    [4456] = true, --Plate, Valhallas gold/Winged Plate (duplicate)
-                    
-                    --legion:remix artifact weapons
-                    --plate
-                    [4575] = true,
-                    [4916] = true,
-                    [4917] = true,
-                    [4918] = true,
-                    [4919] = true,
-                    [4920] = true,
-                    [4921] = true,
-                    [4922] = true,
-                    [4923] = true,
-                    [4924] = true,
-                    [4925] = true,
-                    [4925] = true,
-                    [4926] = true,
-                    [4927] = true,
-                    [4928] = true,
-                    [4929] = true,
-                    [5006] = true,
-                    [5007] = true,
-                    [5005] = true,
-                    [5008] = true,
-                    [5009] = true,
-                    [5010] = true,
-                    [5011] = true,
-                    [5012] = true,
-                    [5013] = true,
-                    [5014] = true,
-                    [5015] = true,
-                    [5016] = true,
-                    [5017] = true,
-                    [5018] = true,
-                    [5019] = true,
-                    [5080] = true,
-                    [5081] = true,
-                    [5082] = true,
-                    [5083] = true,
-                    [5084] = true,
-                    [5085] = true,
-                    [5086] = true,
-                    [5087] = true,
-                    [5088] = true,
-                    [5089] = true,
-                    [5090] = true,
-                    [5091] = true,
-                    [5092] = true,
-                    [5093] = true,
-                    [5094] = true,
-                    --mail
-                    [4960] = true,
-                    [4961] = true,
-                    [4962] = true,
-                    [4963] = true,
-                    [4964] = true,
-                    [4965] = true,
-                    [4966] = true,
-                    [4967] = true,
-                    [4968] = true,
-                    [4969] = true,
-                    [4970] = true,
-                    [4971] = true,
-                    [4972] = true,
-                    [4973] = true,
-                    [4974] = true,
-                    [5051] = true,
-                    [5052] = true,
-                    [5053] = true,
-                    [5054] = true,
-                    [5050] = true,
-                    [5055] = true,
-                    [5056] = true,
-                    [5057] = true,
-                    [5058] = true,
-                    [5059] = true,
-                    [5060] = true,
-                    [5061] = true,
-                    [5062] = true,
-                    [5063] = true,
-                    [5064] = true,
-                    --leather
-                    [4930] = true,
-                    [4931] = true,
-                    [4932] = true,
-                    [4933] = true,
-                    [4934] = true,
-                    [4935] = true,
-                    [4936] = true,
-                    [4937] = true,
-                    [4938] = true,
-                    [4939] = true,
-                    [4940] = true,
-                    [4941] = true,
-                    [4942] = true,
-                    [4943] = true,
-                    [4944] = true,
-                    [4945] = true,
-                    [4946] = true,
-                    [4947] = true,
-                    [4948] = true,
-                    [4949] = true,
-                    [4950] = true,
-                    [4951] = true,
-                    [4952] = true,
-                    [4953] = true,
-                    [4954] = true,
-                    [4955] = true,
-                    [4956] = true,
-                    [4957] = true,
-                    [4958] = true,
-                    [4959] = true,
-                    [4990] = true,
-                    [4991] = true,
-                    [4992] = true,
-                    [4993] = true,
-                    [4994] = true,
-                    [4995] = true,
-                    [4996] = true,
-                    [4997] = true,
-                    [4998] = true,
-                    [4999] = true,
-                    [5000] = true,
-                    [5001] = true,
-                    [5002] = true,
-                    [5003] = true,
-                    [5004] = true,
-                    [5035] = true,
-                    [5036] = true,
-                    [5037] = true,
-                    [5038] = true,
-                    [5039] = true,
-                    [5040] = true,
-                    [5041] = true,
-                    [5042] = true,
-                    [5043] = true,
-                    [5044] = true,
-                    [5045] = true,
-                    [5046] = true,
-                    [5047] = true,
-                    [5048] = true,
-                    [5049] = true,
-                    --cloth
-                    [4975] = true,
-                    [4976] = true,
-                    [4977] = true,
-                    [4978] = true,
-                    [4979] = true,
-                    [4980] = true,
-                    [4981] = true,
-                    [4982] = true,
-                    [4983] = true,
-                    [4984] = true,
-                    [4985] = true,
-                    [4986] = true,
-                    [4987] = true,
-                    [4988] = true,
-                    [4989] = true,
-                    [5020] = true,
-                    [5021] = true,
-                    [5022] = true,
-                    [5023] = true,
-                    [5024] = true,
-                    [5025] = true,
-                    [5026] = true,
-                    [5027] = true,
-                    [5028] = true,
-                    [5029] = true,
-                    [5030] = true,
-                    [5031] = true,
-                    [5032] = true,
-                    [5033] = true,
-                    [5034] = true,
-                    [5065] = true,
-                    [5066] = true,
-                    [5067] = true,
-                    [5068] = true,
-                    [5069] = true,
-                    [5070] = true,
-                    [5071] = true,
-                    [5072] = true,
-                    [5073] = true,
-                    [5074] = true,
-                    [5075] = true,
-                    [5076] = true,
-                    [5077] = true,
-                    [5078] = true,
-                    [5079] = true,
-    };
   
-  return setsToHide[setID];
-end
-
-local transmogrifyLevel = UnitLevel('player');
-local _,_,transmogrifyRace = UnitRace('player');
-local _,_,transmogrifyClass = UnitClass('player');
-local transmogrifyFaction = UnitFactionGroup('player');
---Adds a set to the transmogrify list if it is usable.
-local function UseSetForTransmogrify(data)
-  if data.name == "PH" then return; end
-  -- If this is a set to hide, don't use it. This check done first as it is super cheap.
-  if HideSetsFromTransmogrify(data.setID) then return; end
-  if app.racialSets[data.setID] then data.raceID = app.racialSets[data.setID] end
-  
-  -- If it is a Heritage set, use if for current race.
-  if app.heritageSets[data.setID] ~= nil then
-    if type(app.heritageSets[data.setID]) == "number" then
-      if app.heritageSets[data.setID] ~= transmogrifyRace then
-        return;
-      end
-    else
-      if not app.heritageSets[data.setID][transmogrifyRace] then return; end
-    end
-  elseif data.raceID then
-    if type(data.raceID) == "number" then
-      if data.raceID ~= transmogrifyRace then
-        return;
-      end
-    elseif not data.raceID[transmogrifyRace] then
-      return;
-    end
-  end
-  
-  -- If this is for the other faction, don't use it.
-  if (data.requiredFaction ~= nil) and not (data.requiredFaction == transmogrifyFaction) then return; end
-  -- If this is from an expansion that is hidden by a filter setting, don't use it.
-  -- For possible future use.
-  --if data.expansionID ~=100 and not ExS_Settings.expansionToggles[data.expansionID + 1] then return; end
-  
-  -- Check for correct class. (Or corect weight if displayOnlyMyClass is not checked).
-  if not (data.classMask == 0 or data.classMask == 16383 or data.classMask == 8191 or data.classMask == 24575) then
-    local ClassArmors = app.ClassMaskMap[transmogrifyClass];
-    
-    local classCorrect = false;
-    for i = 1, #ClassArmors do
-      if data.classMask == ClassArmors[i] then
-        classCorrect = true;
-        break;
-      end
-    end
-    if not classCorrect then return; end
-  end
-  
-  data.sources = GetSetSources(data.setID, data);
-  -- If we are here and the set is complete, it can be added to the transmogrify list.
-  if IsSetCompletedAndUsable(data.setID, data) then
-    if IsFavorite(data.setID) then data.favorite = true;end
-    
-    --check for updated patchIDs
-    if app.altPatchID[data.expansionID+1] and app.altPatchID[data.expansionID+1][data.setID] then
-      data.patchID = app.altPatchID[data.expansionID+1][data.setID];
-    end
-    
-    --check for Holiday flag
-    if app.holidayDB[data.expansionID+1] and app.holidayDB[data.expansionID+1][data.setID] then
-      data.holiday = app.holidayDB[data.expansionID+1][data.setID];
-    end
-
-    table.insert(SetsForTransmogrify, data);
-  end
-end
-
-local function SortTransmogrifierSets()
-  SortSets(SetsForTransmogrify);
-  
-  for i=1,#SetsForTransmogrify do
-    SetsForTransmogrifyIndex[SetsForTransmogrify[i].setID] = i;
-  end
-end
-
-local transmogrifyOnlyCallback = false;
---Gettor for the transmogrify sets. Will Fill in the transmogrify table if it hasn't be filled yet.
-local function GetUsableSets(force)
-  if force then wipe(SetsForTransmogrify); SetsForTransmogrify = nil; wipe(SetsForTransmogrifyIndex); SetsForTransmogrifyIndex = nil; end
-  if SetsForTransmogrify == nil then
-    SetsForTransmogrify = {}
-    SetsForTransmogrifyIndex = {}
-    
-    local sets = C_TransmogSets.GetAllSets();
-    for _,data in pairs(sets) do
-      UseSetForTransmogrify(data);
-    end
-    transmogrifyOnlyCallback = true;
-    for _,callback in pairs(ExpandedCallbacks) do
-      callback();
-    end
-    transmogrifyOnlyCallback = false;
-    
-    --sort list
-    SortTransmogrifierSets()
-  end
-  
-  return SetsForTransmogrify;
-end
-]]
 --Function to check if the set can be displayed with the current class and filters.
 local function UseSet(data)
   if app.devMode and not AllClassMasks[data.classMask] then print("ClassMask Error: ",data.setID,": ",data.name,"  ",data.classMask) end
   -- If this is a set to hide, don't display it.
-  if setsToHide[data.setID] then return false; end
+  --if setsToHide[data.setID] then return false; end
+  
+  if app.devColor then
+    if not app.CheckIfSetHasColors(data.setID, true) then
+      if app.heritageSets[data.setID] ~= nil then
+        local race;
+        if type(app.heritageSets[data.setID]) == "number" then
+          race = app.heritageSets[data.setID];
+        else
+          for a,b in pairs(app.heritageSets[data.setID]) do
+            race = a;
+            break;
+          end
+        end
+        data.label = app.GetLocalizedString("HeritageArmor")..": "..C_CreatureInfo.GetRaceInfo(race).raceName;
+      else
+        data.label = (data.label or "nil")..": "..data.setID;
+      end
+      app.devColorCount[data.expansionID+1] = app.devColorCount[data.expansionID+1]+1;
+      return true;
+    else
+      return false;
+    end
+  end
   
   -- If we are only showing Raid Sets, hide everything else.
   if ExS_Settings.showOnlyRaidSets then
@@ -3658,8 +3399,12 @@ local function UseSet(data)
     if type(app.heritageSets[data.setID]) == "number" then
       if app.heritageSets[data.setID] == currentRaceID then
         if data.isRemix ~= 6 or not ExS_Settings.hideLegionRemix or IsSetCompleted(data.setID,data) then
-          data.label = app.GetLocalizedString("HeritageArmor")
-          return true;
+          if CurrArmorType == 5 and not ExS_Settings.customArmorType[-1] then
+            return false;
+          else
+            data.label = app.GetLocalizedString("HeritageArmor")
+            return true;
+          end
         else
           return false;
         end
@@ -3669,8 +3414,12 @@ local function UseSet(data)
     else
       if app.heritageSets[data.setID][currentRaceID] then
         if data.isRemix ~= 6 or not ExS_Settings.hideLegionRemix or IsSetCompleted(data.setID,data) then
-          data.label = app.GetLocalizedString("HeritageArmor")
-          return true;
+          if CurrArmorType == 5 and not ExS_Settings.customArmorType[-1] then
+            return false;
+          else
+            data.label = app.GetLocalizedString("HeritageArmor")
+            return true;
+          end
         end
       else
         return false;
@@ -3680,13 +3429,21 @@ local function UseSet(data)
   if data.raceID then
     if type(data.raceID) == "number" then
       if data.raceID == currentRaceID then
-        return true;
+        if CurrArmorType == 5 and not ExS_Settings.customArmorType[-1] then
+          return false;
+        else
+          return true;
+        end
       else
         return false;
       end
     else
       if data.raceID[currentRaceID] then
-        return true;
+        if CurrArmorType == 5 and not ExS_Settings.customArmorType[-1] then
+          return false;
+        else
+          return true;
+        end
       else
         return false;
       end
@@ -3694,7 +3451,7 @@ local function UseSet(data)
   end
   
   -- If this the other faction and we are not showing other faction, don't display it.
-  if (data.requiredFaction ~= nil and data.requiredFaction ~= factionNames.playerFaction) and (ExS_Settings.displayOtherFaction == false) then return false; end
+  if data.requiredFaction ~= nil and not (data.requiredFaction == factionNames.playerFaction or data.requiredFaction == factionNames.playerFactionEnglish) and (ExS_Settings.displayOtherFaction == false) then return false; end
   -- If this is from an expansion that is hidden, don't show it.
   if data.expansionID ~= 100 and (ExS_Settings.expansionToggles[data.expansionID + 1] ~= nil and not ExS_Settings.expansionToggles[data.expansionID + 1]) then return false; end
   -- If we are hiding partial sets, don't show it
@@ -3713,24 +3470,28 @@ local function UseSet(data)
   if (data.isRemix == 6 and ExS_Settings.hideLegionRemix and not app.shouldUseLegionRemix(data)) then return false; end
 
   
-  -- Check for correct class. (Or corect weight if displayOnlyMyClass is not checked).
-  if data.classMask ~= 0 and ClassIndex then
-    local ClassArmors;
-    
-    if ExS_Settings.displayOnlyMyClass then
-      ClassArmors = ClassArmorMask[ClassIndex];
-    else
-      ClassArmors = app.ClassMaskMap[ClassIndex];
-    end
-    
-    local classCorrect = false;
-    for i = 1, #ClassArmors do
-      if data.classMask == ClassArmors[i] then
-        classCorrect = true;
-        break;
+  -- Check for correct class. (Or corect weight if displayOnlyMyClass is not checked)
+  if CurrArmorType ~= 5 then
+    if data.classMask ~= 0 and ClassIndex then
+      local ClassArmors;
+      
+      if ExS_Settings.displayOnlyMyClass then
+        ClassArmors = ClassArmorMask[ClassIndex];
+      else
+        ClassArmors = app.ClassMaskMap[ClassIndex];
       end
+      
+      local classCorrect = false;
+      for i = 1, #ClassArmors do
+        if data.classMask == ClassArmors[i] then
+          classCorrect = true;
+          break;
+        end
+      end
+      if not classCorrect then return false; end
     end
-    if not classCorrect then return false; end
+  elseif not ExS_Settings.customArmorType[data.classMask] then
+    return false;
   end
   
   -- Show/Hide based on PvP/PvE filters.
@@ -3848,7 +3609,7 @@ local setsFlagTP = {
   [3452] = true, --Gladiator's Batter Armor
   [3649] = true, --deep diver
   [3650] = true, --deep diver
-  [3651] = true, --deep diver, green
+  --[3651] = true, --deep diver, green
   [3652] = true, --deep diver, copper
   [3644] = true, --swimwear
   [3645] = true, --swimwear
@@ -3921,13 +3682,30 @@ local setsFlagTP = {
   [5253] = true, --The Villager Collection (Maiden, brown)
   [5254] = true, --The Villager Collection (Maiden, red)
   [5377] = true, --Raiment of the South Guardian, Silver
-  [5379] = true, --Raiment of the South Guardian, Copper
+  --[5379] = true, --Raiment of the South Guardian, Copper
   [5378] = true, --Raiment of the South Guardian, Gold
   [5380] = true, --Raiment of the South Guardian, Black
   [5365] = true, --Regalia of the Crusader, White
   [5363] = true, --Regalia of the Crusader, Purple
   [5364] = true, --Regalia of the Crusader, Red
   [5362] = true, --Regalia of the Crusader, Green
+  [5369] = true, --Elaborate Mageweave, Black
+  [5370] = true, --Elaborate Mageweave, Purple
+  [5371] = true, --Elaborate Mageweave, Red
+  [5372] = true, --Elaborate Mageweave, Yellow
+  [5653] = true, --Gilneas Streetwear, silver
+  [5654] = true, --Gilneas Streetwear, green
+  [5655] = true, --Gilneas Streetwear, gold
+  [5656] = true, --Gilneas Streetwear, purple
+  [5657] = true, --Painted Battle Garb, blue
+  [5658] = true, --Painted Battle Garb, dark
+  [5659] = true, --Painted Battle Garb, gold
+  [5660] = true, --Painted Battle Garb, white
+  [5695] = true, --Badlands Justice (White)
+  [5696] = true, --Badlands Justice (Red)
+  [5697] = true, --Badlands Justice (Purple)
+  [5698] = true, --Badlands Justice (Orange)
+  [5699] = true, --Badlands Justice (Black)
 }
 app.setsFlagTP = setsFlagTP
 local setsFlagShop = {
@@ -3963,6 +3741,17 @@ local setsFlagShop = {
   [5165] = true, --Lightstrider Raiment
   [5240] = true, --The Winter Collection (orange)
   [5335] = true,--Scorching Conqueror
+  [5379] = true, --Raiment of the South Guardian, Copper
+  [5408] = true, --Kobold Romper, Tan
+  [5406] = true, --Kobold Romper, Blue
+  [5407] = true, --Kobold Romper, Brown
+  [5405] = true, --Kobold Romper, Pink
+  [5667] = true, --Azshara's Raiment, Red
+  [5667] = true, --Azshara's Raiment, White
+  [5691] = true, --Petalweave, White
+  [5692] = true, --Petalweave, Red
+  [5693] = true, --Petalweave, Pink
+  [5694] = true, --Petalweave, Blue
 }
 app.setsFlagShop = setsFlagShop
 local setsFlagNoLongerObtainable = {
@@ -4386,12 +4175,29 @@ local setsFlagPartial = {
   [2852] = true, --draconic mortal's attire, obsidian
   [2938] = true, --draconic mortal's attire, azure
   [4558] = true, --Stillwater Fisher Attire
+  [5401] = true, --Earthwarden's Battlegear
+  [5409] = true, --Pristine Draconic Scholar's Finery
+  [5410] = true,--Winter's Dreaming Garb
 }
 app.setsFlagPartial = setsFlagPartial
 local setsSetClassMask = {
   [4152] = 400, --Khaz Algar Trophymaster's Cloth Armor (was 0)
   [5185] = 35, --Plate K'areshi Gear, Monster Hunting
   [5303] = 400,--Cloth, eredar Robes, Forgotten Conservatory Cloths (was 0)
+  
+  [3848] = 256,--20th Anniversary, Void Assaults, Warlock
+  [3850] = 2,--20th Anniversary, Void Assaults, Paladin
+  [3853] = 128,--20th Anniversary, Void Assaults, Mage
+  [3854] = 8,--20th Anniversary, Void Assaults, Rogue
+  [3855] = 64,--20th Anniversary, Void Assaults, Shaman
+  [3858] = 2048,--20th Anniversary, Void Assaults, DH
+  [3859] = 4096,--20th Anniversary, Void Assaults, Evoker
+  [5551] = 32,--20th Anniversary, Void Assaults, DK
+  [5552] = 1024,--20th Anniversary, Void Assaults, Druid
+  [5553] = 4,--20th Anniversary, Void Assaults, Hunter
+  [5554] = 512,--20th Anniversary, Void Assaults, Monk
+  [5555] = 1,--20th Anniversary, Void Assaults, Warrior
+  [5556] = 16,--20th Anniversary, Void Assaults, Priest
 }
 app.setsSetClassMask = setsSetClassMask
 
@@ -4402,6 +4208,8 @@ local function FillSetMaps()
 
   for index, data in pairs(sets) do
     if not setsToHide[data.setID] then
+    
+    if app.devMode and data.expansionID == 0 and not app.setsAltExpansionID[data.setID] and not app.ignore0xpacCheck[data.setID] then print("XpacID of 0: ",data.setID,"  ",data.name,"  ",data.label) end
     
     if app.setsAltExpansionID[data.setID] then data.expansionID = app.setsAltExpansionID[data.setID] end
     
@@ -4455,6 +4263,10 @@ local function FillSetMaps()
       data.classMask = setsSetClassMask[data.setID];
     elseif data.classMask == 16383 or data.classMask == 8191 or data.classMask == 24575 then
       data.classMask = 0;
+    elseif data.classMask == 4164 then
+      data.classMask = 68; --mail fix
+    elseif data.classMask == 11784 then
+      data.classMask = 3592; --leather fix
     end
     if app.racialSets[data.setID] then data.raceID = app.racialSets[data.setID] end
     
@@ -4530,11 +4342,14 @@ local function FillSetMaps()
       --This is either Blizz didn't give it a label or to seperate the 2 Naxxramas raids.
       if setsCustomLabels[data.setID] then
         data.label = setsCustomLabels[data.setID];
+        if app.devColor then data.label = data.label..": "..data.setID; end
       end
       if app.altLabelDB[data.expansionID+1] and app.altLabelDB[data.expansionID+1][data.setID] then
         data.label = app.altLabelDB[data.expansionID+1][data.setID];
+        if app.devColor then data.label = data.label..": "..data.setID; end
       elseif app.altLabelAppendDB[data.expansionID+1] and app.altLabelAppendDB[data.expansionID+1][data.setID] then
         data.label = data.label..app.altLabelAppendDB[data.expansionID+1][data.setID];
+        if app.devColor then data.label = data.label..": "..data.setID; end
       end
       
       if app.holidayDB[data.expansionID+1] and app.holidayDB[data.expansionID+1][data.setID] then
@@ -4617,6 +4432,14 @@ local function FillSetMaps()
   app.SortSets(BaseList, false);
   
   SetsFrame.alreadyFilled = true;
+  if app.devColor then
+    print("-----")
+    print("Dev Color Expansion Counts:")
+    for i=1,ExpansionCount do
+      print(i,": ",app.devColorCount[i])
+    end
+    print("-----")
+  end
 end
 
 local function AddSetToNotUsedTable(data)
@@ -4736,6 +4559,19 @@ local function SetButtonData(button, set)
     button.Name:SetText(set.name);
   end
   
+  if button:IsMouseOver() then
+    if button.Name:IsTruncated() or button.Label:IsTruncated() then
+      GameTooltip:SetOwner(button, "ANCHOR_NONE");
+      GameTooltip:SetPoint("TOPLEFT",button,"TOPRIGHT",0,2)
+      GameTooltip_SetTitle(GameTooltip, button.Name:GetText(), NORMAL_FONT_COLOR, true);
+      GameTooltip:AddLine(button.Label:GetText(),WHITE_FONT_COLOR.r,WHITE_FONT_COLOR.g,WHITE_FONT_COLOR.b);
+      GameTooltip:Show();
+      truncatedTooltip = true;
+    else
+      GameTooltip:Hide()
+    end
+  end
+  
   if NotUsedSets[set.setID] ~= nil then 
     local setSource;
     if not NotUsedSets[set.setID].sources then 
@@ -4813,7 +4649,7 @@ local function SetButtonData(button, set)
       if setInfo[i].usable then
         button.ProgressBars[i]:SetColorTexture(app.colors.PINK_BAR_COLOR.r,app.colors.PINK_BAR_COLOR.g,app.colors.PINK_BAR_COLOR.b);
       else
-        local color = MergeColors(setInfo[i].percCollected);
+        local color = app.MergeColors(setInfo[i].percCollected);
         button.ProgressBars[i]:SetColorTexture(color.r,color.g,color.b);
       end
     end
@@ -4892,9 +4728,14 @@ local function ScrollFrame_SelectSet(setID, notDefault)
   DisplaySet(nil,setID);
 end
 
+local truncatedTooltip = false;
 --Sets the scroll position and updates the buttons to have the data for where its scroll position is.
 local function ScrollToOffset(offset, minimizeScrolling, setSet)
-  if not ExS_ButtonCount then return; end
+  --if not ExS_ButtonCount then return; end
+  if truncatedTooltip then
+    truncatedTooltip = false;
+    GameTooltip:Hide();
+  end
   
 	local currButton = 1;
   local mutableOffset = offset;
@@ -4956,19 +4797,21 @@ local function ScrollToOffset(offset, minimizeScrolling, setSet)
     ScrollFrame_SelectSet(setToSet);
   end
   
-  local scrollMax = max(#BaseList - ExS_ButtonCount +1, ExS_ButtonCount);
-  ExS_ScrollFrame.scrollBar:SetMinMaxValues(1, scrollMax);
-	ExS_ScrollFrame.range = max(#BaseList,1);
+  --local scrollMax = max(#BaseList - ExS_ButtonCount +1, ExS_ButtonCount);
+  --ExS_ScrollFrame.scrollBar:SetMinMaxValues(1, scrollMax);
+	--ExS_ScrollFrame.range = max(#BaseList,1);
   
-  
-  if topButtonNum and topButtonNum == 1 then
-    ExS_ScrollFrame.scrollUp:Disable();
-  elseif topButtonNum and topButtonNum + #ExS_ScrollFrame.buttons - 1 >= scrollMax then
-    ExS_ScrollFrame.scrollDown:Disable();
-  end
+  --if topButtonNum and topButtonNum == 1 then
+  --  --ExS_ScrollFrame.scrollUp:Disable();
+  --  --ExS_ScrollFrame.scrollBar.Back:Disable();
+  --elseif topButtonNum and topButtonNum + #ExS_ScrollFrame.buttons - 1 >= scrollMax then
+  --  --ExS_ScrollFrame.scrollDown:Disable();
+  --  --ExS_ScrollFrame.scrollBar.Forward:Disable();
+  --end
   
   --Update the scroll bar visual for our current scrolled position.
   ExS_ScrollFrame.scrollBar:SetValue(mutableOffset);
+  ExS_ScrollFrame.scrollBar:Update()
 end
 
 --On scrolling update, scroll to offset
@@ -5011,40 +4854,67 @@ local function ScrollFrame_ScrollToSet(setID, id)
   end
 end
 
-local function ScrollFrame_HandleKey(pKey)
-  if WardrobeCollectionFrame.SetsCollectionFrame.selectedSetID == nil then return; end
-	if pKey ~= WARDROBE_DOWN_VISUAL_KEY and pKey ~= WARDROBE_UP_VISUAL_KEY then
+local keyTimer;
+local function ScrollFrame_HandleKey(pKey, delay)
+  if WardrobeCollectionFrame.SetsCollectionFrame.selectedSetID == nil or UnitAffectingCombat('player') then return; end
+	if pKey ~= WARDROBE_DOWN_VISUAL_KEY and pKey ~= WARDROBE_UP_VISUAL_KEY and pKey ~= "RIGHT" and pKey ~= "LEFT" then
 		ExS_ScrollFrame:SetPropagateKeyboardInput(true);
 		return;
 	end
 	
   local baseID = GetBaseSetID(WardrobeCollectionFrame.SetsCollectionFrame.selectedSetID);
   
-  local offset = 0;
-  local foundSet = false;
-  for _,set in pairs(BaseList) do
-    offset = offset + 1;
-    if set.setID == baseID then
-      foundSet = true;
-      break;
+  if pKey == WARDROBE_DOWN_VISUAL_KEY or pKey == WARDROBE_UP_VISUAL_KEY then
+    local offset = 0;
+    local foundSet = false;
+    for _,set in pairs(BaseList) do
+      offset = offset + 1;
+      if set.setID == baseID then
+        foundSet = true;
+        break;
+      end
     end
-  end
-      
-	ExS_ScrollFrame:SetPropagateKeyboardInput(false);
-  --Down was pressed, get the next set.
-  if pKey == WARDROBE_DOWN_VISUAL_KEY then
-    if not foundSet then
-      ScrollToOffset(1, true, true);
-    elseif offset < #BaseList then
-      ScrollToOffset(offset + 1, true, true);
+        
+    ExS_ScrollFrame:SetPropagateKeyboardInput(false);
+
+    --Down was pressed, get the next set.
+    if pKey == WARDROBE_DOWN_VISUAL_KEY then
+      if not foundSet then
+        ScrollToOffset(1, true, true);
+      elseif offset < #BaseList then
+        ScrollToOffset(offset + 1, true, true);
+      end
+    --Up was pressed, get the previous set.
+    elseif pKey == WARDROBE_UP_VISUAL_KEY then
+      if not foundSet then
+        ScrollToOffset(1, true, true);
+      elseif offset > 1 then
+        ScrollToOffset(offset - 1, true, true);
+      end
     end
-  --Up was pressed, get the previous set.
-  elseif pKey == WARDROBE_UP_VISUAL_KEY then
-    if not foundSet then
-      ScrollToOffset(1, true, true);
-    elseif offset > 1 then
-      ScrollToOffset(offset - 1, true, true);
+    if not delay then delay = 0.45 end
+    if keyTimer then
+      keyTimer:Cancel()
     end
+    keyTimer = C_Timer.NewTicker(delay, function() delay = max(delay*0.85,0.2); ScrollFrame_HandleKey(pKey, delay) end, 1)
+  else
+  --left or right were pushed, so cycle through the variant sets
+    local variantSets = GetVariantSets(baseID);
+    
+    local ind = 1;
+    for i = 1, #variantSets do
+      if variantSets[i].setID == WardrobeCollectionFrame.SetsCollectionFrame.selectedSetID then
+        if pKey == "RIGHT" then
+          ind = i+1;
+          if ind > #variantSets then ind = 1 end
+        else
+          ind = i-1;
+          if ind <= 0 then ind = #variantSets end
+        end
+        break;
+      end
+    end
+    ScrollFrame_SelectSet(variantSets[ind].setID, true)
   end
 end
 
@@ -5075,16 +4945,11 @@ local function MarkSetAsFavorite(setID, markAsFav)
     end
   end
   
-  --Refresh either the collection or transmogrifier
-  if not C_Transmog.IsAtTransmogNPC() then
-    app.SortSets(BaseList, false);
-    ExS_ScrollFrame_Update();
-    if setID == ExS_ScrollFrame.selectedSetID then
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.FavoriteSetButton.backgroundTexture:SetDesaturated(not ExS_Favorites[ExS_ScrollFrame.selectedSetID]);
-    end
-  else
-    SortTransmogrifierSets()
-    WardrobeCollectionFrame.SetsTransmogFrame.UpdateSets();
+  --Refresh the collection
+  app.SortSets(BaseList, false);
+  ExS_ScrollFrame_Update();
+  if setID == ExS_ScrollFrame.selectedSetID then
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.FavoriteSetButton.backgroundTexture:SetDesaturated(not ExS_Favorites[ExS_ScrollFrame.selectedSetID]);
   end
 end
 
@@ -5208,7 +5073,7 @@ end
 local function ShowHideSetsToggle()
   if ExS_Settings.showHiddenSets then
     ExS_Settings.showHiddenSets = false;
-    while ExS_HiddenSets[CurrArmorType][ExS_ScrollFrame.selectedSetID] do
+    while ExS_HiddenSets[CurrArmorType][SetsFrame.selectedSetID] do
       HideSet(ExS_ScrollFrame.selectedSetID);
     end
     RemoveHiddenSetsFromBaseList();
@@ -5227,7 +5092,11 @@ local function ShowHideSetsToggle()
   end
 end
 
+local scrollBarInit = false;
 local function CreateScrollbar()
+  if scrollBarInit then return; end
+  scrollBarInit = true;
+
 	WardrobeCollectionFrame.SetsCollectionFrame.ListContainer:Hide();
   WardrobeCollectionFrame.SetsCollectionFrame.ListContainer:SetScript("OnLoad",nil);
   WardrobeCollectionFrame.SetsCollectionFrame.ListContainer:SetScript("OnShow",nil);
@@ -5236,55 +5105,69 @@ local function CreateScrollbar()
 	
 	WardrobeCollectionFrame.SetsCollectionFrame.ExS_ScrollFrame = CreateFrame("ScrollFrame", "ExS_ScrollFrame", WardrobeCollectionFrame.SetsCollectionFrame, "HybridScrollFrameTemplate");
 	ExS_ScrollFrame = WardrobeCollectionFrame.SetsCollectionFrame.ExS_ScrollFrame;
-  ExS_ScrollFrame:SetPoint("TOPLEFT",2,-32);
-  --ExS_ScrollFrame:SetPoint("BOTTOMRIGHT")
-  ExS_ScrollFrame:SetSize(692,480)
+  ExS_ScrollFrame:SetPoint("TOPLEFT",WardrobeCollectionFrame.SearchBox,"BOTTOMLEFT",-10,-6);
+  ExS_ScrollFrame:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMLEFT",-7,2);
+  ExS_ScrollFrame:Show()
   ExS_ScrollFrame.offset = 0;
-	ExS_ScrollFrame.scrollBar = CreateFrame("Slider", "SetCollectionUngroupScrollFrameScrollBar", ExS_ScrollFrame, "HybridScrollBarTrimTemplate");
+	--ExS_ScrollFrame.scrollBar = CreateFrame("Slider", "SetCollectionUngroupScrollFrameScrollBar", ExS_ScrollFrame, "HybridScrollBarTrimTemplate");
+	ExS_ScrollFrame.scrollBar = CreateFrame("Slider", "SetCollectionUngroupScrollFrameScrollBar", ExS_ScrollFrame, "MinimalScrollBar");
+  
+  ExS_ScrollFrame.scrollBar.wheelPanScalar = 1;
+  --ExS_ScrollFrame.scrollBar:EnableSnapToInterval()
+  
+  for a,b in pairs(CallbackRegistryMixin) do
+    ExS_ScrollFrame.scrollBar[a] = b;
+  end
+  ExS_ScrollFrame.scrollBar:OnLoad()
+  ExS_ScrollFrame.scrollBar:RegisterCallback("OnScroll", function(_,val)
+      local newVal = (#BaseList-ExS_ButtonCount)*val
+      local newValFloor = floor(newVal+0.5)+1;
+      ScrollToOffset(newValFloor, false, false);
+    end)
   
   --Moving the scrollBar to be in the right place
-	ExS_ScrollFrame.scrollBar:SetPoint("TOPRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "TOPRIGHT", -4, -48)
-	ExS_ScrollFrame.scrollBar:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "BOTTOMRIGHT", -23.5, 18);
+	ExS_ScrollFrame.scrollBar:SetPoint("TOPRIGHT", ExS_ScrollFrame, "TOPRIGHT", -4, -4)
+	ExS_ScrollFrame.scrollBar:SetPoint("BOTTOMLEFT", ExS_ScrollFrame, "BOTTOMRIGHT", -15, 7);
   WardrobeCollectionFrame.SetsCollectionFrame.LeftInset:SetWidth(282);
-  WardrobeCollectionFrame.SetsCollectionFrame.RightInset:SetPoint("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "TOPRIGHT", 0,0)
-  ExS_ScrollFrame.scrollBar.trackBG:SetColorTexture(.22,0.2,0.19,0.25);
-  
+  WardrobeCollectionFrame.SetsCollectionFrame.RightInset:SetPoint("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame, "TOPLEFT", 283,0)
+  WardrobeCollectionFrame.SetsCollectionFrame.RightInset:SetPoint("BOTTOMRIGHT", WardrobeCollectionFrame.SetsCollectionFrame, "BOTTOMRIGHT", 3,0)
+
 	ExS_ScrollFrame.scrollBar:SetScript("OnValueChanged", function(self, val)
           self.scrollValue = val;
           self:GetParent():SetVerticalScroll(val/select(2,self:GetMinMaxValues()));
-          local min,max = self:GetMinMaxValues()
-          if val >= max then
-            self:GetParent().scrollDown:Disable();
-          else
-            self:GetParent().scrollDown:Enable();
-          end
-          if val <= min then
-            self:GetParent().scrollUp:Disable();
-          else
-            self:GetParent().scrollUp:Enable();
-          end
-          ExS_ScrollFrame_Update();
+          ExS_ScrollFrame.scrollBar:SetScrollPercentage((val-1)/(#BaseList-ExS_ButtonCount))
         end);
-	ExS_ScrollFrame.scrollBar.trackBG:Show();
-	--ExS_ScrollFrame.scrollBar.trackBG:SetVertexColor(0, 0, 0, 0.75);
-	--ExS_ScrollFrame.scrollBar.scrollValue = 0;
   
-	HybridScrollFrame_CreateButtons(ExS_ScrollFrame, "WardrobeSetsScrollFrameButtonTemplate", 44, 0);
-  ExS_ScrollFrame:SetHeight(509)
+	--HybridScrollFrame_CreateButtons(ExS_ScrollFrame, "WardrobeSetsScrollFrameButtonTemplate", ExS_ScrollFrame:GetHeight()/ExS_ButtonCount+2, 0);--44
+  
   ExS_ScrollFrame.scrollBar:SetValueStep(1);
   ExS_ScrollFrame.scrollBar:SetObeyStepOnDrag(true);
   ExS_ScrollFrame.stepSize = 1;
-  ExS_ScrollFrame.scrollBar.scrollValue = 1;
+  ExS_ScrollFrame:SetVerticalScroll(0);
+  ExS_ScrollFrame.buttons = {}
+	--for _, button in pairs(ExS_ScrollFrame.buttons) do
+  local buttonHeight = (ExS_ScrollFrame:GetHeight()-1.5*(ExS_ButtonCount-1))/(ExS_ButtonCount+1)
+  local buttonWidth = 205--ExS_ScrollFrame:GetWidth()-30, unlike height, width doesn't get updated this frame so magic number
   
-	for _, button in pairs(ExS_ScrollFrame.buttons) do
-    button:SetHeight(42);
-		button:RegisterForClicks("AnyUp");
-		button:SetScript("OnClick", function(pSelf, pButton, pDown)
+  
+  for i=1,ExS_ButtonCount do
+    ExS_ScrollFrame.buttons[i] = CreateFrame("BUTTON", "ExS_ScrollFrameButton"..i, ExS_ScrollFrame, "WardrobeSetsScrollFrameButtonTemplate");
+    if i == 1 then
+      ExS_ScrollFrame.buttons[i]:SetPoint("TOPLEFT", ExS_ScrollFrame, "TOPLEFT", 44, 0);
+      ExS_ScrollFrame.buttons[i]:SetPoint("BOTTOMRIGHT", ExS_ScrollFrame, "TOPLEFT", 44+buttonWidth, 0-buttonHeight);
+    else
+      ExS_ScrollFrame.buttons[i]:SetPoint("TOPLEFT", ExS_ScrollFrame.buttons[i-1], "BOTTOMLEFT", 0, -2);
+      ExS_ScrollFrame.buttons[i]:SetPoint("BOTTOMRIGHT", ExS_ScrollFrame.buttons[i-1], "BOTTOMLEFT", 0+buttonWidth, -2-buttonHeight);
+    end
+    --ExS_ScrollFrame.buttons[i]:SetHeight(buttonHeight)--42);
+    --ExS_ScrollFrame.buttons[i]:SetWidth(buttonWidth)--42);
+		ExS_ScrollFrame.buttons[i]:RegisterForClicks("AnyUp");
+		ExS_ScrollFrame.buttons[i]:SetScript("OnClick", function(pSelf, pButton, pDown)
 			if pButton == "LeftButton" then
         if ( IsModifiedClick("CHATLINK") ) then
-          local setID = button.setID;
+          local setID = ExS_ScrollFrame.buttons[i].setID;
           local baseSelectedSetID = SetsFrame.GetBaseSetID(ExS_ScrollFrame.selectedSetID);
-          if (button.setID == baseSelectedSetID) then
+          if (ExS_ScrollFrame.buttons[i].setID == baseSelectedSetID) then
             setID = ExS_ScrollFrame.selectedSetID;
           end
           if app.devMode then
@@ -5296,56 +5179,75 @@ local function CreateScrollbar()
           ScrollFrame_SelectSet(pSelf.setID);
         end
 			elseif pButton == "RightButton" then
-        FavoriteDropDown_Init(button);
+        FavoriteDropDown_Init(ExS_ScrollFrame.buttons[i]);
 			end
 		end)
-    button:SetScript("OnMouseUp", nil);--maybe
-    
-    button.Name:SetWidth(175);
-    
-    button.NumSets = CreateFrame("Frame", nil, button);
-    button.NumSets:SetAllPoints();
-    button.NumSets.icon = button.NumSets:CreateTexture(nil, "BACKGROUND");
-    button.NumSets.icon:SetPoint("TOPRIGHT",button.NumSets, "TOPRIGHT", -8,-8);
-    button.NumSets.icon:SetSize(10,10);
-    button.NumSets.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\multipleSymbol.tga]]);
-    button.NumSets.icon:SetVertexColor(.8,.7,.4,.65);
-    
-    button.NumSets.label = button.NumSets:CreateFontString(nil, "OVERLAY", "GameTooltipText")
-    button.NumSets.label:SetPoint("RIGHT",button.NumSets.icon,"LEFT",-1,0);
-    button.NumSets.label:SetText("1");
-    button.NumSets.label:SetTextColor(.8,.7,.4,.65);
-    
-    button.TradingPost = CreateFrame("Frame", nil, button);
-    button.TradingPost:SetAllPoints();
-    button.TradingPost.icon = button.TradingPost:CreateTexture(nil, "BACKGROUND");
-    button.TradingPost.icon:SetPoint("BOTTOMRIGHT",button.TradingPost, "BOTTOMRIGHT", -1,4);
-    button.TradingPost.icon:SetSize(12,12);
-    button.TradingPost.icon:SetTexture(4696085);
-    button.TradingPost.icon:SetDesaturation(.4);
-    button.TradingPost.icon:SetVertexColor(.9,.85,.1,.45);
-    button.TradingPost.icon:SetTexCoord(.2,.95,.1,.9);
-    button.TradingPost.icon:SetRotation(math.pi);
-    
-    button.Remix = CreateFrame("Frame", nil, button);
-    button.Remix:SetAllPoints();
-    button.Remix.icon = button.Remix:CreateTexture(nil, "BACKGROUND");
-    button.Remix.icon:SetPoint("BOTTOMRIGHT",button.Remix, "BOTTOMRIGHT", -1,4);
-    button.Remix.icon:SetSize(20,20);
-    button.Remix.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_icon.tga]]);
-    button.Remix.icon:SetVertexColor(1,1,1,.3);
-    
-    button.RemixLeg = CreateFrame("Frame", nil, button);
-    button.RemixLeg:SetAllPoints();
-    button.RemixLeg.icon = button.RemixLeg:CreateTexture(nil, "BACKGROUND");
-    button.RemixLeg.icon:SetPoint("BOTTOMRIGHT",button.RemixLeg, "BOTTOMRIGHT", -1,4);
-    button.RemixLeg.icon:SetSize(20,20);
-    button.RemixLeg.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon.tga]]);
-    button.RemixLeg.icon:SetVertexColor(1,1,1,.6);
-    
-    button.ProgressBars = {};
-    button.ProgressBars[1] = button.ProgressBar;
-    button.ProgressBar:SetHeight(2);
+    ExS_ScrollFrame.buttons[i]:SetScript("OnMouseUp", nil);--maybe
+    ExS_ScrollFrame.buttons[i]:SetScript("OnEnter", function()
+        if ExS_ScrollFrame.buttons[i].Name:IsTruncated() or ExS_ScrollFrame.buttons[i].Label:IsTruncated() then
+          GameTooltip:SetOwner(ExS_ScrollFrame.buttons[i], "ANCHOR_NONE");
+          GameTooltip:SetPoint("TOPLEFT",ExS_ScrollFrame.buttons[i],"TOPRIGHT",0,2)
+          GameTooltip_SetTitle(GameTooltip, ExS_ScrollFrame.buttons[i].Name:GetText(), NORMAL_FONT_COLOR, true);
+          GameTooltip:AddLine(ExS_ScrollFrame.buttons[i].Label:GetText(),WHITE_FONT_COLOR.r,WHITE_FONT_COLOR.g,WHITE_FONT_COLOR.b);
+          GameTooltip:Show();
+          truncatedTooltip = true;
+        end
+      end)
+    ExS_ScrollFrame.buttons[i]:SetScript("OnLeave", function()
+      if ExS_ScrollFrame.buttons[i].Name:IsTruncated() or ExS_ScrollFrame.buttons[i].Label:IsTruncated() and GameTooltip:IsShown() then
+        GameTooltip:Hide();
+        truncatedTooltip = false;
+      end
+    end);
+
+    ExS_ScrollFrame.buttons[i].Name:SetWidth(173);
+    ExS_ScrollFrame.buttons[i].Name:SetWordWrap(false);
+    ExS_ScrollFrame.buttons[i].Label:SetWidth(185);
+    ExS_ScrollFrame.buttons[i].Label:SetWordWrap(false);
+
+    ExS_ScrollFrame.buttons[i].NumSets = CreateFrame("Frame", nil, ExS_ScrollFrame.buttons[i]);
+    ExS_ScrollFrame.buttons[i].NumSets:SetAllPoints();
+    ExS_ScrollFrame.buttons[i].NumSets.icon = ExS_ScrollFrame.buttons[i].NumSets:CreateTexture(nil, "BACKGROUND");
+    ExS_ScrollFrame.buttons[i].NumSets.icon:SetPoint("TOPRIGHT",ExS_ScrollFrame.buttons[i].NumSets, "TOPRIGHT", -8,-8);
+    ExS_ScrollFrame.buttons[i].NumSets.icon:SetSize(10,10);
+    ExS_ScrollFrame.buttons[i].NumSets.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\multipleSymbol.tga]]);
+    ExS_ScrollFrame.buttons[i].NumSets.icon:SetVertexColor(.8,.7,.4,.65);
+
+    ExS_ScrollFrame.buttons[i].NumSets.label = ExS_ScrollFrame.buttons[i].NumSets:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+    ExS_ScrollFrame.buttons[i].NumSets.label:SetPoint("RIGHT",ExS_ScrollFrame.buttons[i].NumSets.icon,"LEFT",-1,0);
+    ExS_ScrollFrame.buttons[i].NumSets.label:SetText("1");
+    ExS_ScrollFrame.buttons[i].NumSets.label:SetTextColor(.8,.7,.4,.65);
+
+    ExS_ScrollFrame.buttons[i].TradingPost = CreateFrame("Frame", nil, ExS_ScrollFrame.buttons[i]);
+    ExS_ScrollFrame.buttons[i].TradingPost:SetAllPoints();
+    ExS_ScrollFrame.buttons[i].TradingPost.icon = ExS_ScrollFrame.buttons[i].TradingPost:CreateTexture(nil, "BACKGROUND");
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetPoint("BOTTOMRIGHT",ExS_ScrollFrame.buttons[i].TradingPost, "BOTTOMRIGHT", -1,4);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetSize(12,12);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetTexture(4696085);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetDesaturation(.4);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetVertexColor(.9,.85,.1,.45);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetTexCoord(.2,.95,.1,.9);
+    ExS_ScrollFrame.buttons[i].TradingPost.icon:SetRotation(math.pi);
+
+    ExS_ScrollFrame.buttons[i].Remix = CreateFrame("Frame", nil, ExS_ScrollFrame.buttons[i]);
+    ExS_ScrollFrame.buttons[i].Remix:SetAllPoints();
+    ExS_ScrollFrame.buttons[i].Remix.icon = ExS_ScrollFrame.buttons[i].Remix:CreateTexture(nil, "BACKGROUND");
+    ExS_ScrollFrame.buttons[i].Remix.icon:SetPoint("BOTTOMRIGHT",ExS_ScrollFrame.buttons[i].Remix, "BOTTOMRIGHT", -1,4);
+    ExS_ScrollFrame.buttons[i].Remix.icon:SetSize(20,20);
+    ExS_ScrollFrame.buttons[i].Remix.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_icon.tga]]);
+    ExS_ScrollFrame.buttons[i].Remix.icon:SetVertexColor(1,1,1,.3);
+
+    ExS_ScrollFrame.buttons[i].RemixLeg = CreateFrame("Frame", nil, ExS_ScrollFrame.buttons[i]);
+    ExS_ScrollFrame.buttons[i].RemixLeg:SetAllPoints();
+    ExS_ScrollFrame.buttons[i].RemixLeg.icon = ExS_ScrollFrame.buttons[i].RemixLeg:CreateTexture(nil, "BACKGROUND");
+    ExS_ScrollFrame.buttons[i].RemixLeg.icon:SetPoint("BOTTOMRIGHT",ExS_ScrollFrame.buttons[i].RemixLeg, "BOTTOMRIGHT", -1,4);
+    ExS_ScrollFrame.buttons[i].RemixLeg.icon:SetSize(20,20);
+    ExS_ScrollFrame.buttons[i].RemixLeg.icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon.tga]]);
+    ExS_ScrollFrame.buttons[i].RemixLeg.icon:SetVertexColor(1,1,1,.6);
+
+    ExS_ScrollFrame.buttons[i].ProgressBars = {};
+    ExS_ScrollFrame.buttons[i].ProgressBars[1] = ExS_ScrollFrame.buttons[i].ProgressBar;
+    ExS_ScrollFrame.buttons[i].ProgressBar:SetHeight(2);
     
     --button.AltProgressBar = button:CreateTexture(nil, "ARTWORK");
     --button.AltProgressBar:SetDrawLayer("ARTWORK", -1);
@@ -5361,6 +5263,12 @@ local function CreateScrollbar()
 
 	ExS_ScrollFrame:SetScript("OnKeyDown", function(pSelf, pKey)
 		ScrollFrame_HandleKey(pKey);
+	end);
+	ExS_ScrollFrame:SetScript("OnKeyUp", function(pSelf, pKey)
+		if keyTimer then
+      keyTimer:Cancel();
+      keyTimer = nil;
+    end
 	end);
   
   
@@ -5379,9 +5287,15 @@ local function CreateScrollbar()
   WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.HiddenSetButton:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT");
     if ExS_HiddenSets[CurrArmorType][WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID] then
-      GameTooltip_SetTitle(GameTooltip, "Show Set", NORMAL_FONT_COLOR, true);
+      GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("ShowSet"), NORMAL_FONT_COLOR, true);
+      if ExS_Settings.disableHideSetButton then
+        GameTooltip_AddErrorLine(GameTooltip, ADDON_DISABLED);
+      end
     else
-      GameTooltip_SetTitle(GameTooltip, "Hide Set", NORMAL_FONT_COLOR, true);
+      GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("HideSet"), NORMAL_FONT_COLOR, true);
+      if ExS_Settings.disableHideSetButton then
+        GameTooltip_AddErrorLine(GameTooltip, ADDON_DISABLED);
+      end
     end
     GameTooltip:Show();
   end);
@@ -5459,6 +5373,24 @@ local function CreateScrollbar()
   end);
   WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.FavoriteSetButton:SetShown(ExS_Settings.extraButtonToggles[2]);
   
+  -- Grant as Preceding Variant (Upgrade) icon --
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon = CreateFrame("Frame", "ExS_UpgradeIcon", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetSize(20,24);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetPoint("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "TOPLEFT", 6, -6);
+
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon.backgroundTexture = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:CreateTexture(nil, "BACKGROUND");
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon.backgroundTexture:SetAllPoints();
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon.backgroundTexture:SetTexture([[Interface\Addons\ExtendedSets\textures\Upgrade.tga]]);
+
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+    GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("CanUnlockByCompletingHigherTierTT"), NORMAL_FONT_COLOR, true);
+    GameTooltip:Show();
+  end);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.UpgradeIcon:SetScript("OnLeave", function(self)
+    GameTooltip:Hide();
+  end);
+  
   -- Hidden Set Count --
   WardrobeCollectionFrame.SetsCollectionFrame.HiddenSetsCount = CreateFrame("Frame", nil, WardrobeCollectionFrame.SetsCollectionFrame);
   WardrobeCollectionFrame.SetsCollectionFrame.HiddenSetsCount:SetSize(40,20);
@@ -5511,7 +5443,7 @@ end
 ----
 local function ReInitSets(force, keepLabel)
   local setType;
-  for i = 1, 4 do
+  for i = 1, 5 do
     if (ArmorTypeRadioIsChecked[i]) then
       setType = i;
       break;
@@ -5564,11 +5496,110 @@ local function AddSimpleCheckbox(root, labelName, variableAsString)
   return button;
 end
 
+local colorTest = {1,.9,.8};
+
+local colorFilterCheck = false;
 ----
 -- Function to fill in the Filter dropdown list.
 -- owner is the dropdown button, root is the start of the list
 ----
 local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
+  if not WardrobeCollectionFrame:IsShown() then return; end
+  
+  if app.devColor then
+    local colorCheck;
+    colorCheck = root:CreateCheckbox("Color Filter",
+      function() return colorFilterCheck end,
+      function(self) 
+          if colorFilterCheck then
+            colorFilterCheck = false;
+            colorCheck:DeactivateSubmenu();
+          else
+            colorFilterCheck = true;
+            colorCheck.deactivateSubmenu = false;
+          end
+          owner:CloseMenu();
+          owner:OpenMenu();
+        end)
+    if not colorFilterCheck then colorCheck:DeactivateSubmenu() else colorCheck.deactivateSubmenu = false end
+    colorCheck:SetResponse(MenuResponse.Refresh);
+    
+    local function Initializer(frame, description, menu)
+      --local fontString = MenuVariants.CreateFontString(frame);
+      --frame.fontString = fontString;
+      --frame.fontString:SetTextToFit("Color Filter");
+      local colorSwatch = frame:AttachTemplate("ColorSwatchTemplate");
+      --colorSwatch = colorCheck:AttachTemplate("ColorSwatchTemplate");
+      colorSwatch:SetPoint("CENTER");
+      colorSwatch:SetSize(12, 12);
+      colorSwatch:SetColorRGB(colorTest[1], colorTest[2], colorTest[3]);
+    end
+    
+    colorCheck:AddInitializer(Initializer);
+
+		--colorCheck.colorSwatch = colorCheck:AttachTemplate("ColorSwatchTemplate");
+		--colorCheck.colorSwatch:SetPoint("RIGHT",-10,0);
+		--colorCheck.colorSwatch:SetSize(16, 16);
+		--colorCheck.colorSwatch:SetColorRGB(colorTest[1], colorTest[2], colorTest[3]);
+    
+    local colorPick = colorCheck:CreateColorSwatch("Color Picker",function(color,mouseButton,desc,d)
+        
+        info = {
+            ["r"] = color.r,
+            ["g"] = color.g,
+            ["b"] = color.b  }
+        
+        info.swatchFunc = function()
+            local r,g,b = ColorPickerFrame:GetColorRGB();
+            color:SetRGB(r,g,b);
+            colorTest = {r,g,b};
+          end;
+          
+        info.cancelFunc = function()
+            local r,g,b = ColorPickerFrame:GetPreviousValues();
+            color:SetRGB(r,g,b);
+            colorTest = {r,g,b};
+          end;
+        
+        ColorPickerFrame:SetupColorPickerAndShow(info);
+      end,
+      CreateColor(colorTest[1],colorTest[2],colorTest[3])
+      )
+    colorPick:SetResponse(MenuResponse.Refresh);
+    
+    colorCheck:CreateSpacer();
+    
+    local exactness = colorCheck:CreateButton("Color Exactness",nil)
+    local subExact = exactness:CreateRadio("High",function() return true; end,function() a = not a; end)
+      subExact:SetResponse(MenuResponse.Refresh);
+    subExact = exactness:CreateRadio("Medium",function() return true; end,function() a = not a; end)
+      subExact:SetResponse(MenuResponse.Refresh);
+    subExact = exactness:CreateRadio("Low",function() return true; end,function() a = not a; end)
+      subExact:SetResponse(MenuResponse.Refresh);
+    
+    colorCheck:CreateSpacer();
+    
+    local subButton = colorCheck:CreateCheckbox("Include Primary Set Color",
+        function() return true end,
+        function() a = not a end)
+      subButton:SetResponse(MenuResponse.Refresh);
+    subButton = colorCheck:CreateCheckbox("Include Secondary Set Color",
+        function() return true end,
+        function() a = not a end)
+      subButton:SetResponse(MenuResponse.Refresh);
+    subButton = colorCheck:CreateCheckbox("Include Tertiary Set Color",
+        function() return true end,
+        function() a = not a end)
+      subButton:SetResponse(MenuResponse.Refresh);
+    subButton = colorCheck:CreateCheckbox("Include Quaternary Set Color",
+        function() return true end,
+        function() a = not a end)
+      subButton:SetResponse(MenuResponse.Refresh);
+    subButton = colorCheck:CreateCheckbox("Include Quinary Set Color",
+        function() return true end,
+        function() a = not a end)
+      subButton:SetResponse(MenuResponse.Refresh);
+  end
  
   --Collected Checkbox
   local button = root:CreateCheckbox(COLLECTED, 
@@ -5725,6 +5756,73 @@ local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
       function() InitializeSets(1, false, true); end
     )
   
+  --Custom Armor Type
+  button = root:CreateRadio(app.GetLocalizedString("CustomArmorType"),
+      function() return ArmorTypeRadioIsChecked[5] end,
+      function() InitializeSets(5, false, true); end
+    )
+    button:SetResponse(MenuResponse.Refresh);
+    button:SetTooltip(function(tooltip, elementDescription)
+          GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription));
+          GameTooltip_AddNormalLine(tooltip, app.GetLocalizedString("CustomArmorTypeTT"));
+          GameTooltip_AddDisabledLine(tooltip, app.GetLocalizedString("CustomArmorTypeTT2"));
+      end)
+    
+    
+  local subButton = button:CreateCheckbox(app.GetLocalizedString("Racial"),
+      function() return ExS_Settings.customArmorType[-1] end,
+      function() 
+        ExS_Settings.customArmorType[-1] = not ExS_Settings.customArmorType[-1];
+        InitializeSets(5, true, true);
+      end
+    )
+    subButton:SetResponse(MenuResponse.Refresh);
+  local subButton = button:CreateCheckbox(app.GetLocalizedString("Cosmetic"),
+      function() return ExS_Settings.customArmorType[0] end,
+      function() 
+        ExS_Settings.customArmorType[0] = not ExS_Settings.customArmorType[0];
+        InitializeSets(5, true, true);
+      end
+    )
+    subButton:SetResponse(MenuResponse.Refresh);
+    
+  button:CreateDivider();
+  
+  local customArmorTypeList = {
+      {35,app.GetLocalizedString("Plate")},
+      {68,app.GetLocalizedString("Mail")},
+      {3592,app.GetLocalizedString("Leather")},
+      {400,app.GetLocalizedString("Cloth")},
+    }
+  for i=1,4 do
+    subButton = button:CreateCheckbox(customArmorTypeList[i][2],
+        function() return ExS_Settings.customArmorType[customArmorTypeList[i][1]] end,
+        function() 
+          ExS_Settings.customArmorType[customArmorTypeList[i][1]] = not ExS_Settings.customArmorType[customArmorTypeList[i][1]];
+          InitializeSets(5, true, true);
+        end
+      )
+      subButton:SetResponse(MenuResponse.Refresh);
+  end
+  
+  button:CreateDivider();
+  
+  local ClassOrder = {6,2,1,"break",13,3,7,"break",12,11,10,4,"break",8,5,9}
+  for i=1,#ClassOrder do
+    if type(ClassOrder[i]) == "number" then
+      subButton = button:CreateCheckbox(ClassNameMask[ClassToMask[ClassOrder[i]]],
+          function() return ExS_Settings.customArmorType[ClassToMask[ClassOrder[i]]] end,
+          function()
+            ExS_Settings.customArmorType[ClassToMask[ClassOrder[i]]] = not ExS_Settings.customArmorType[ClassToMask[ClassOrder[i]]];
+            InitializeSets(5, true, true);
+          end
+        )
+        subButton:SetResponse(MenuResponse.Refresh);
+    else
+      button:CreateSpacer();
+    end
+  end
+  
   --Divider
   root:CreateDivider();
   
@@ -5746,6 +5844,14 @@ local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
       end);
     subButton:SetResponse(MenuResponse.Refresh);
   end
+  
+  --Opening Prefer most recent
+  button = AddSimpleCheckbox(root, app.GetLocalizedString("OpenPreferMostRecent"), "openPreferMostRecent");
+  button:SetTooltip(function(tooltip, elementDescription)
+        GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription));
+        GameTooltip_AddNormalLine(tooltip, app.GetLocalizedString("OpenPreferMostRecentTT"));
+        GameTooltip_AddDisabledLine(tooltip, app.GetLocalizedString("OpenPreferMostRecentTT2"));
+    end)
   
   --Disable Show/Hide hidden sets button
   button = root:CreateCheckbox(app.GetLocalizedString("DisableHideSetButton"), 
@@ -5873,6 +5979,16 @@ local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
         end
     )
     subButton:SetResponse(MenuResponse.Refresh);
+    
+  --Enable Items
+  subButton = button:CreateCheckbox(app.GetLocalizedString("EnableExSItems"), 
+      function() return not ExS_Settings.disableExSItems end,
+      function()
+          ExS_Settings.disableExSItems = not ExS_Settings.disableExSItems;
+          C_UI.Reload()
+        end
+    )
+    subButton:SetResponse(MenuResponse.Refresh);
   
   button = root:CreateButton(app.GetLocalizedString("sourceRowModifiedClickSettings"),
       nil
@@ -5902,6 +6018,11 @@ local function ExS_FilterDropDown_Init(owner, root)--self, level, menuList)
       subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_AltApps"),
           function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 4 end,
           function() ExS_Settings.sourceRowMouseInteracts[modifier] = 4 end
+        )
+      subSubButton:SetResponse(MenuResponse.Refresh);
+      subSubButton = subButton:CreateRadio(app.GetLocalizedString("sourceRowModifiedClickSettings_ToggleSlotPreview"),
+          function() return ExS_Settings.sourceRowMouseInteracts[modifier] == 5 end,
+          function() ExS_Settings.sourceRowMouseInteracts[modifier] = 5 end
         )
       subSubButton:SetResponse(MenuResponse.Refresh);
     end
@@ -6051,6 +6172,11 @@ local sourceRowFunctions = {
 --Alt Appearances
 [4] = function(button)
     SwapAlternateSourceID(button.setID, button.sourceID);
+  end,
+--Toggle Slot Preview
+[5] = function(button)
+    ExS_Settings.toggleSlotPreview[button.invSlot] = not ExS_Settings.toggleSlotPreview[button.invSlot];
+    DisplaySet(nil, SetsFrame.selectedSetID, true)
   end
 }
 
@@ -6072,31 +6198,12 @@ local function ExS_SetSources_OnMouseDown(button, mouseButton)
 
 	if IsShiftKeyDown() then
     sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Shift"]](button);
-    --local link = C_TransmogCollection.GetAppearanceSourceInfo(button.sourceID).itemLink;
-    --
-		--if ( not ChatEdit_InsertLink(link) ) then
-		--	if ( SocialPostFrame and Social_IsShown() ) then
-    --    Social_InsertLink(link);
-		--	end
-		--end
 	elseif IsControlKeyDown() then
     sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Ctrl"]](button);
-		--DressUpVisual(button.sourceID);
 	elseif IsAltKeyDown() then
     sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["Alt"]](button);
   else
     sourceRowFunctions[ExS_Settings.sourceRowMouseInteracts["None"]](button);
-    ----if right click, open the list of alternate sources to pick
-    --if mouseButton == "RightButton" then
-    --  local altSources = GetAltSourceList(button.setID, button.sourceID);
-    --  for i=1,#altSources do
-    --    local sourceInfo = C_TransmogCollection.GetSourceInfo(altSources[i]);
-    --  end
-    --  
-    --  C_Timer.After(0, function() HandleAltRightClickMenu(button) end)
-    --else
-    --  SwapAlternateSourceID(button.setID, button.sourceID);
-    --end
   end
   ----For help filling in alt appearance db.
   if app.devMode then
@@ -6106,438 +6213,6 @@ local function ExS_SetSources_OnMouseDown(button, mouseButton)
     tinsert(app.setIDFiller, button.setID);
 	end
 end
-
---[[
-------
--- Transmogrify
-------
-local function TransmogrifySwapAlternate(self, setID)
-  local set = SetsForTransmogrify[SetsForTransmogrifyIndex[setID] ];
-  --local sourcesToSwap = {}
-  --for sourceID,_ in pairs(set.sources) do
-  --  if set.altSources[sourceID] then
-  --    table.insert(sourcesToSwap, sourceID);
-  --  end
-  --end
-  --local first;
-  --local useFirst = false;
-  --for a,b in pairs(set.altSourceNumbers) do
-  --  if not first then first = a; end
-  --  if b < #set.altSources[a] then
-  --    set.altSourcesNumbers[a] = set.altSourceNumbers[a] + 1;
-  --    
-  --  else
-  --  
-  --  end
-  --end
-  --SwapAlternateSourceID(setID, GetNextAltBaseSourceIDForSet(set), set);
-  SwapToNextSourceCombo(set)
-  --for i=1,#sourcesToSwap do
-  --  SwapAlternateSourceID(setID, sourcesToSwap[i], set);
-  --end
-  
-  for i=1,#self.Models do
-    if self.Models[i].setID == setID then
-      self.Models[i]:Undress();
-      for sourceID,_ in pairs(set.sources) do
-        self.Models[i]:TryOn(sourceID);
-      end
-      if set.altNumber % 2 == 1 then
-        self.Models[i].AltAppBorder.icon.iconA:Show();
-        self.Models[i].AltAppBorder.icon.iconB:Hide();
-      else
-        self.Models[i].AltAppBorder.icon.iconA:Hide();
-        self.Models[i].AltAppBorder.icon.iconB:Show();
-      end
-      break;
-    end
-  end
-end
-
-local function TransmogrifyUpdateSets(self, force)
-  local self = WardrobeCollectionFrame.SetsTransmogFrame;
-	local usableSets = GetUsableSets(force);
-	self.PagingFrame:SetMaxPages(ceil(#usableSets / self.PAGE_SIZE));
-	local pendingTransmogModelFrame = nil;
-	local indexOffset = (self.PagingFrame:GetCurrentPage() - 1) * self.PAGE_SIZE;
-	for i = 1, self.PAGE_SIZE do
-		local model = self.Models[i];
-		local index = i + indexOffset;
-		local set = usableSets[index];
-    
-		if ( set ) then
-			model:Show();
-			--if ( model.setID ~= set.setID ) then
-				model:Undress();
-        local sources = GetSetSources(set.setID, set);
-
-        for sourceID,_ in pairs(sources) do
-          model:TryOn(sourceID)
-        end
-			--end
-			local transmogStateAtlas;
-			if ( set.setID == self.appliedSetID and set.setID == self.selectedSetID ) then
-				transmogStateAtlas = "transmog-set-border-current-transmogged";
-			elseif ( set.setID == self.selectedSetID ) then
-				transmogStateAtlas = "transmog-set-border-selected";
-				pendingTransmogModelFrame = model;
-			end
-			if ( transmogStateAtlas ) then
-				model.TransmogStateTexture:SetAtlas(transmogStateAtlas, true);
-				model.TransmogStateTexture:Show();
-			else
-				model.TransmogStateTexture:Hide();
-			end
-			model.Favorite.Icon:SetShown(IsFavorite(set.setID));
-      if model.AltAppBorder == nil then
-        model.AltAppBorder = model:CreateTexture(nil, "OVERLAY");
-        model.AltAppBorder:SetPoint("BOTTOMLEFT", model, "BOTTOMLEFT", -8, -6);
-        model.AltAppBorder:SetSize(100,100);
-        model.AltAppBorder:SetDrawLayer("OVERLAY", 4);
-        model.AltAppBorder:SetTexture([ [Interface\Addons\ExtendedSets\textures\alt_vers_border.tga] ]);
-        model.AltAppBorder:SetTexCoord(0,130/256,0,175/256);
-        --left, right, top, bottom
-        
-        model.AltAppBorder.icon = CreateFrame("Frame", nil, model);
-        model.AltAppBorder.icon:SetSize(35,35);
-        model.AltAppBorder.icon:SetPoint("BOTTOMLEFT", model.AltAppBorder, "BOTTOMLEFT", 11, 9);
-        model.AltAppBorder.icon:SetScript("OnMouseDown", function()
-            TransmogrifySwapAlternate(self, model.setID);
-          end)
-        
-        model.AltAppBorder.icon.iconA = model.AltAppBorder.icon:CreateTexture(nil, "OVERLAY");
-        model.AltAppBorder.icon.iconA:SetAllPoints(model.AltAppBorder.icon)
-        model.AltAppBorder.icon.iconA:SetTexture([ [Interface\Addons\ExtendedSets\textures\alt_vers_border.tga] ]);
-        model.AltAppBorder.icon.iconA:SetTexCoord(130/256,1,0,125/256);
-        
-        model.AltAppBorder.icon.iconB = model.AltAppBorder.icon:CreateTexture(nil, "OVERLAY");
-        model.AltAppBorder.icon.iconB:SetAllPoints(model.AltAppBorder.icon)
-        model.AltAppBorder.icon.iconB:SetTexture([ [Interface\Addons\ExtendedSets\textures\alt_vers_border.tga] ]);
-        model.AltAppBorder.icon.iconB:SetTexCoord(130/256,1,125/256,1);
-      end
-      
-      if set.altSources then
-        model.AltAppBorder:Show();
-        model.AltAppBorder.icon:Show();
-        if set.altNumber == 1 then
-          model.AltAppBorder.icon.iconA:Show();
-          model.AltAppBorder.icon.iconB:Hide();
-        else
-          model.AltAppBorder.icon.iconA:Hide();
-          model.AltAppBorder.icon.iconB:Show();
-        end
-      else
-        model.AltAppBorder:Hide();
-        model.AltAppBorder.icon:Hide();
-      end
-			model.setID = set.setID;
-		else
-			model:Hide();
-		end
-	end
-	if ( pendingTransmogModelFrame ) then
-		self.PendingTransmogFrame:SetParent(pendingTransmogModelFrame);
-		self.PendingTransmogFrame:SetPoint("CENTER");
-		self.PendingTransmogFrame:Show();
-		if ( self.PendingTransmogFrame.setID ~= pendingTransmogModelFrame.setID ) then
-			self.PendingTransmogFrame.TransmogSelectedAnim:Stop();
-			self.PendingTransmogFrame.TransmogSelectedAnim:Play();
-			self.PendingTransmogFrame.TransmogSelectedAnim2:Stop();
-			self.PendingTransmogFrame.TransmogSelectedAnim2:Play();
-			self.PendingTransmogFrame.TransmogSelectedAnim3:Stop();
-			self.PendingTransmogFrame.TransmogSelectedAnim3:Play();
-			self.PendingTransmogFrame.TransmogSelectedAnim4:Stop();
-			self.PendingTransmogFrame.TransmogSelectedAnim4:Play();
-			self.PendingTransmogFrame.TransmogSelectedAnim5:Stop();
-			self.PendingTransmogFrame.TransmogSelectedAnim5:Play();
-		end
-		self.PendingTransmogFrame.setID = pendingTransmogModelFrame.setID;
-	else
-		self.PendingTransmogFrame:Hide();
-	end
-	self.NoValidSetsLabel:SetShown(not C_TransmogSets.HasUsableSets()); --this needs changing
-end
-
---Called when a set is clicked on to load it into the pending transmog.
-local function TransmogrifyLoadSet(self, setID)
-	local waitingOnData = false;
-	local transmogSources = { };
-  
-  local sources = SetsForTransmogrify[SetsForTransmogrifyIndex[setID] ].sources--GetSetSources(setID);
-  
-	for sourceID,_ in pairs(sources) do
-		local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID);
-		local slot = C_Transmog.GetSlotForInventoryType(sourceInfo.invType);
-    local tmogLocation = TransmogUtil.CreateTransmogLocation(slot, Enum.TransmogType.Appearance, Enum.TransmogModification.Main);
-    local slotSources = C_TransmogCollection.GetAppearanceSources(sourceInfo.visualID, sourceInfo.categoryID, tmogLocation);
-		CollectionWardrobeUtil.SortSources(slotSources, sourceInfo.visualID);
-		local index = CollectionWardrobeUtil.GetDefaultSourceIndex(slotSources, sourceID);
-		transmogSources[slot] = slotSources[index].sourceID;
-		for i, slotSourceInfo in ipairs(slotSources) do
-			if ( not slotSourceInfo.name ) then
-				waitingOnData = true;
-			end
-		end
-    
-	end
-  for i=1,#hiddenVisuals do
-    if hiddenVisuals[i][1] ~= 0 then
-      if transmogSources[i] == nil then
-        transmogSources[i] = select(2,C_TransmogCollection.GetItemInfo(hiddenVisuals[i][2]))
-      end
-    end
-  end
-	if ( waitingOnData ) then
-		self.loadingSetID = setID;
-	else
-		self.loadingSetID = nil;
-		local transmogLocation, pendingInfo;
-    
-		for slotID, appearanceID in pairs(transmogSources) do
-			if transmogLocation then
-				transmogLocation.slotID = slotID;
-			else
-				transmogLocation = TransmogUtil.CreateTransmogLocation(slotID, Enum.TransmogType.Appearance, Enum.TransmogModification.Main);
-			end
-			if pendingInfo then
-				pendingInfo.transmogID = appearanceID;
-			else
-				pendingInfo = TransmogUtil.CreateTransmogPendingInfo(Enum.TransmogPendingType.Apply, appearanceID);
-			end
-			C_Transmog.SetPending(transmogLocation, pendingInfo);
-      local baseSourceID,baseVisID,appVisID,_,pendVisID,_ = C_Transmog.GetSlotVisualInfo(transmogLocation)
-      if appearanceID ~= hiddenVisuals[slotID][1] and not (baseVisID == appearanceID or baseSourceID == appearanceID or appVisID == appearanceID) and pendVisID ~= appearanceID then
-        local _, _, _, canTransmogrify = C_Transmog.GetSlotInfo(transmogLocation)
-        if canTransmogrify then
-          local set = GetSetByID(setID);
-          SilentError("Failed to apply set at transmogrifier.\nSet: ",set.name,"\nSet Label: ",set.label,"\nSet ID: ",setID,"\nCharacter Level: ",transmogrifyLevel);
-        end
-      end
-			-- for slots that are be split, undo it
-			if C_Transmog.CanHaveSecondaryAppearanceForSlotID(slotID) then
-				local secondaryTransmogLocation = TransmogUtil.CreateTransmogLocation(slotID, Enum.TransmogType.Appearance, Enum.TransmogModification.Secondary);
-				local itemLocation = ItemLocation:CreateFromEquipmentSlot(slotID);
-				if TransmogUtil.IsSecondaryTransmoggedForItemLocation(itemLocation) then
-					local secondaryPendingInfo = TransmogUtil.CreateTransmogPendingInfo(Enum.TransmogPendingType.ToggleOff);
-					C_Transmog.SetPending(secondaryTransmogLocation, secondaryPendingInfo);
-				else
-					C_Transmog.ClearPending(secondaryTransmogLocation);
-				end
-			end
-		end
-	end
-end
-
---Reset Page
-function TransmogrifyResetPage()
-  local self = WardrobeCollectionFrame.SetsTransmogFrame;
-  local page = 1;
-  if ( self.selectedSetID ) then
-    local usableSets = GetUsableSets();
-    self.PagingFrame:SetMaxPages(ceil(#usableSets / self.PAGE_SIZE));
-    for i, set in ipairs(usableSets) do
-      if ( set.setID == self.selectedSetID or set.setID == setID ) then
-        page = floor((i-1) / self.PAGE_SIZE) + 1;
-        break;
-      end
-    end
-  end
-  self.PagingFrame:SetCurrentPage(page);
-	self:UpdateSets();
-end
-
-local function TransmogrifyGetFirstMatchingSetID(self,sourceIndex)
-  if self.selectedSetID then return self.selectedSetID end
-	local transmogSourceIDs = { };
-	for _, button in ipairs(WardrobeTransmogFrame.SlotButtons) do
-		if not button.transmogLocation:IsSecondary() then
-			local sourceID = select(sourceIndex, TransmogUtil.GetInfoForEquippedSlot(button.transmogLocation));
-			if ( sourceID ~= Constants.Transmog.NoTransmogID ) then
-				transmogSourceIDs[button.transmogLocation:GetSlotID()] = app.AppID(sourceID)--C_TransmogCollection.GetSourceInfo(sourceID).visualID;
-			end
-		end
-	end
-	local usableSets = GetUsableSets();
-	for _, set in ipairs(usableSets) do
-		local setMatched = false;
-		for slotID, transmogSourceID in pairs(transmogSourceIDs) do
-			local appID = GetSetSourcesForSlot(set.setID, slotID,set.sources,true);
-				if ( transmogSourceID == appID ) then
-					setMatched = true;
-					break;
-				end
-		end
-		if ( setMatched ) then
-			return set.setID;
-		end
-	end
-	return nil;
-end
-
---On Page Change. This is mostly copy/pasta. The GameTooltip doesn't refresh on page change, so need to refresh the tooltip on page change. =/
-local function TransmogrifyOnPageChanged(self, userAction)
-	PlaySound(SOUNDKIT.UI_TRANSMOG_PAGE_TURN);
-	CloseDropDownMenus();
-	if ( userAction ) then
-		self:UpdateSets();
-    if self.tooltipModel then
-      self.tooltipModel:RefreshTooltip();
-    end
-	end
-end
-
---Right click on set
-local function TransmogrifyOpenRightClickDropDown(button)
-  MenuUtil.CreateContextMenu(button, function(owner, root)
-      local setID = button.setID;
-      
-      -- Swap to Alt Appearance
-      if SetsForTransmogrify[SetsForTransmogrifyIndex[setID] ].altSources then
-        root:CreateButton("Swap to Alt Appearance",
-            function() TransmogrifySwapAlternate(WardrobeCollectionFrame.SetsTransmogFrame, setID); end
-          )
-        root:CreateDivider();
-      end
-      
-      --Create a Fav/Unfav button
-      if IsFavorite(setID) then
-        root:CreateButton(BATTLE_PET_UNFAVORITE,
-            function(button)
-                MarkSetAsFavorite(setID, false);
-              end,
-            button
-          )
-      else
-        root:CreateButton(BATTLE_PET_FAVORITE,
-            function(button)
-                MarkSetAsFavorite(setID, true);
-              end,
-            button
-          )
-      end
-      
-      -- Cancel
-      local cancel = root:CreateButton(CANCEL,function() end);
-      cancel:SetResponse(MenuResponse.CloseAll);
-    end)
-end
-
---Handles clicking on a transmog set.
-local function TransmogrifyOnMouseDown(self, button)
-	if ( button == "LeftButton" ) then
-    self:GetParent().selectedSetID = self.setID;
-    self:GetParent():LoadSet(self.setID);
-    self:GetParent():ResetPage();
-  
-		PlaySound(SOUNDKIT.UI_TRANSMOG_ITEM_CLICK);
-	elseif ( button == "RightButton" ) then
-    TransmogrifyOpenRightClickDropDown(self);
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-	end
-end
-
---Refresh Tooltip
-local function TransmogrifyRefreshTooltip(self)
-	local totalQuality = 0;
-	local numTotalSlots = 0;
-	local waitingOnQuality = false;
-	local sourceQualityTable = self:GetParent().sourceQualityTable;
-  
-  local sources = GetSetSources(self.setID);
-	for sourceID,_ in pairs(sources) do
-		numTotalSlots = numTotalSlots + 1;
-		if ( sourceQualityTable[sourceID] ) then
-			totalQuality = totalQuality + sourceQualityTable[sourceID];
-		else
-			local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID);
-			if ( sourceInfo and sourceInfo.quality ) then
-				sourceQualityTable[sourceID] = sourceInfo.quality;
-				totalQuality = totalQuality + sourceInfo.quality;
-			else
-				waitingOnQuality = true;
-			end
-		end
-	end
-	if ( waitingOnQuality ) then
-		GameTooltip:SetText(RETRIEVING_ITEM_INFO, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b);
-	else
-		local setQuality = (numTotalSlots > 0 and totalQuality > 0) and Round(totalQuality / numTotalSlots) or Enum.ItemQuality.Common;
-		local color = ITEM_QUALITY_COLORS[setQuality];
-		local setInfo = GetSetByID(self.setID);
-    if not setInfo then return end
-		GameTooltip:SetText(setInfo.name, color.r, color.g, color.b);
-		if ( setInfo.label ) then
-			GameTooltip:AddLine(setInfo.label);
-			GameTooltip:Show();
-		end
-	end
-end
-
-local function TransmogrifyOnEvent(self, event, ...)
-	if ( event == "TRANSMOGRIFY_UPDATE" or event == "TRANSMOGRIFY_SUCCESS" )  then
-		-- these event can fire multiple times for set interaction, once for each slot in the set
-		if ( not self.pendingRefresh ) then
-			self.pendingRefresh = true;
-			C_Timer.After(0, function()
-				self.pendingRefresh = nil;
-				if self:IsShown() then
-					local resetSelection = (event == "TRANSMOGRIFY_UPDATE");
-					self:Refresh(resetSelection);
-				end;
-			end);
-		end
-	elseif ( event == "TRANSMOG_COLLECTION_UPDATED" or event == "TRANSMOG_SETS_UPDATE_FAVORITE" ) then
-		GetUsableSets(true);
-		self:Refresh();
-		self:UpdateProgressBar();
-	elseif ( event == "TRANSMOG_COLLECTION_ITEM_UPDATE" ) then
-		--if ( not self.pendingRefresh ) then
-		--	self.pendingRefresh = true;
-		--	C_Timer.After(1, function()
-		--		self.pendingRefresh = nil;
-    --    TransmogrifyUpdateSets(self);
-		--	end);
-		--end
-		if ( self.loadingSetID ) then
-			local setID = self.loadingSetID;
-			self.loadingSetID = nil;
-			self:LoadSet(setID);
-		end
-		if ( self.tooltipModel ) then
-			self.tooltipModel:RefreshTooltip();
-		end
-    if ( not self.pendingRefresh ) then
-      self.pendingRefresh = true;
-      C_Timer.After(1, function()
-        for i=1,#self.Models do
-          if self.Models[i]:IsShown() then
-            local sources = GetSetSources(self.Models[i].setID);
-            for sourceID,_ in pairs(sources) do
-              self.Models[i]:TryOn(sourceID);
-            end
-          end
-        end
-      end)
-    end
-	elseif ( event == "PLAYER_EQUIPMENT_CHANGED" ) then
-		if ( self.selectedSetID ) then
-			self:LoadSet(self.selectedSetID);
-		end
-		self:Refresh();
-  elseif ( event == "UNIT_FORM_CHANGED" and ... == "player" ) then
-    for i=1,#self.Models do
-      if self.Models[i]:IsShown() then
-        self.Models[i]:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-        local sources = GetSetSources(self.Models[i].setID);
-        for sourceID,_ in pairs(sources) do
-          self.Models[i]:TryOn(sourceID);
-        end
-      end
-    end
-	end
-end
-]]
-
 
 ------
 --Items Collection
@@ -6654,10 +6329,49 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
           ["None"] = 4,
         }
     end
+    if not ExS_Settings.transmogrifierIncompleteFilter then
+      ExS_Settings.transmogrifierIncompleteFilter = 10;
+      ExS_Settings.transmogrifierHideNonUsableSlots = true;
+      ExS_Settings.transmogrifierSortNotFullyUsableLast = false;
+    end
+    if not ExS_Settings.customArmorType then
+      ExS_Settings.customArmorType = {
+        [-1] = true,
+        [0] = true,
+        [35] = true,
+        [68] = true,
+        [3592] = true,
+        [400] = true,
+        
+        [1] =    true,
+        [2] =    true,
+        [4] =    true,
+        [8] =    true,
+        [16] =   true,
+        [32] =   true,
+        [64] =   true,
+        [128] =  true,
+        [256] =  true,
+        [512] =  true,
+        [1024] = true,
+        [2048] = true,
+        [4096] = true,
+      }
+      ExS_HiddenSets[5] = {};
+      ExS_Settings.customArmorTypeLastSet = false;
+    end
+    for i=1,ExpansionCount do
+      if ExS_Settings.expansionToggles[i] == nil then
+        ExS_Settings.expansionToggles[i] = true;
+      end
+    end
+    if not ExS_Settings.openPreferMostRecent then
+      ExS_Settings.openPreferMostRecent = false;
+    end
     
     SetsFrame.alreadyFilled = false;
     
-		CreateScrollbar(frame);
+		CreateScrollbar();
     
     SetsFrame.GetSetByID = GetSetByID;
 		SetsFrame.GetVariantSets = GetVariantSets;
@@ -6719,8 +6433,8 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     WardrobeCollectionFrame:SetPropagateKeyboardInput(true)
     
     -------------------------------------------------------------------------
-    _, factionNames.playerFaction = UnitFactionGroup('player');
-    if factionNames.playerFaction == app.GetLocalizedString("Alliance") then
+    factionNames.playerFactionEnglish, factionNames.playerFaction = UnitFactionGroup('player');
+    if factionNames.playerFaction == app.GetLocalizedString("Alliance") or factionNames.playerFactionEnglish == "Alliance" then
       factionNames.opposingFaction = app.GetLocalizedString("Horde");
     else
       factionNames.opposingFaction = app.GetLocalizedString("Alliance");
@@ -6734,6 +6448,26 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     
     WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton, "TOPRIGHT", 4, 2))
     WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetupMenu(ExS_FilterDropDown_Init)
+    
+    Menu.HandleGlobalMouseEvent = function(buttonName, event)
+              print("HandleGlobalMouseEvent")
+        self = WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton
+        if event == "GLOBAL_MOUSE_DOWN" and (buttonName == "LeftButton" or buttonName == "RightButton") then
+          if isEditorShown or isEditMenuShown then
+            return false;
+          end
+          if not self:ContainsCursor() then
+            if ColorPickerFrame:IsShown() then
+              print("colore picker")
+              return false;
+            else
+              self:CloseMenus();
+              return true;
+            end
+          end
+        end
+        return false;
+      end
 
     --Variants Dropdown
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetWidth(135);
@@ -6759,6 +6493,36 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetFrameLevel(4);
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon_large.tga]]);
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAlpha(0.4);
+    
+    --devmode text on left of details frame
+    if app.devMode then
+      local Y = 60;
+      local offset = 15;
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+      Y = Y + offset;
+      
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+      Y = Y + offset;
+      
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+      Y = Y + offset;
+      
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+      Y = Y + offset;
+      
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+      Y = Y + offset;
+    end
 
 
     WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
@@ -6769,7 +6533,7 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
             setinfo.note = app.GetFormattedLabel(setinfo.note[2]);
             
             if type(setinfo.note) ~= "table" then
-              print("success")
+              --print("success")
               WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.Label:SetText(setinfo.note);
               WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
               WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;

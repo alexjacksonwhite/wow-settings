@@ -1,0 +1,44 @@
+## Interface: 120005
+## Title: MythicPlusCount
+## Notes: Per-mob forces % and progress display for Mythic+
+## Author: Noobheartx
+## Version: 2.0.0
+## SavedVariables: MythicPlusCountDB
+## OptionalDeps: Plater, Platynator, ElvUI, RyoUI, TidyPlates_ThreatPlates, LibEditMode, LibSharedMedia-3.0
+## DefaultState: enabled
+## IconTexture: Interface\AddOns\MythicPlusCount\AddonIcon
+## X-Curse-Project-ID: 1506765
+## X-Category: Dungeons & Raids
+## X-Website: https://github.com/noobheartx/MythicPlusCount
+## X-License: MIT
+
+locales/core.lua
+locales/zhCN.lua
+locales/zhTW.lua
+locales/frFR.lua
+locales/deDE.lua
+locales/esES.lua
+locales/esMX.lua
+locales/itIT.lua
+locales/ptBR.lua
+locales/ruRU.lua
+locales/koKR.lua
+
+core.lua
+util.lua
+data/milestones.lua
+tooltip.lua
+nameplates.lua
+adapters/blizzard_nameplates.lua
+adapters/plater.lua
+adapters/platynator.lua
+adapters/elvui.lua
+adapters/ryoui.lua
+adapters/threatplates.lua
+progress_bar.lua
+keystone_timer.lua
+keystone_frame.lua
+minimap_button.lua
+extras.lua
+extras/auto_queue.lua
+options.lua

@@ -5,12 +5,12 @@
 ----------------------------------------------------------------------------]]
 
 -- Simple localization table for messages
-local L = TomTomLocals
 local ldb = LibStub("LibDataBroker-1.1")
 local hbd = LibStub("HereBeDragons-2.0")
 
 local addonName, addon = ...
 local TomTom = addon
+local L = addon.L
 
 addon.hbd = hbd
 addon.WOW_MAINLINE = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE)
@@ -49,6 +49,7 @@ function TomTom:Initialize(event, addon)
                 width = 100,
                 fontsize = 12,
                 throttle = 0.2,
+                showWayCommand = true,
             },
             mapcoords = {
                 playerenable = true,
@@ -130,8 +131,11 @@ function TomTom:Initialize(event, addon)
                 arrival = 0,
             },
             paste = {
-                minimap_button = false,
-                addon_compartment_button = true,
+                button = {
+                    hide = true,
+                },
+                addon_compartment = true,
+                autoclose = false,
             }
         },
     }
@@ -149,6 +153,8 @@ function TomTom:Initialize(event, addon)
 
     self.db = LibStub("AceDB-3.0"):New("TomTomDB", self.defaults, "Default")
     self.waydb = LibStub("AceDB-3.0"):New("TomTomWaypointsM", self.waydefaults)
+
+    self:MigratePasteProfile(self.db.profile)
 
     self.db.RegisterCallback(self, "OnProfileChanged", "ReloadOptions")
     self.db.RegisterCallback(self, "OnProfileCopied", "ReloadOptions")
@@ -223,6 +229,31 @@ function TomTom:Enable(addon)
     self:PasteConfigChanged()
 end
 
+-- Migrate from the old style of minimap button and addon compartment buttons,
+-- so there's no conflict between TomTom and LibDBIcon and database defaults
+-- are more sane.
+function TomTom:MigratePasteProfile(profile)
+    local paste = profile.paste
+    if not paste then return end
+
+    local hasOldMinimap = paste.minimap_button ~= nil
+    local hasOldCompartment = paste.addon_compartment_button ~= nil
+    if not hasOldMinimap and not hasOldCompartment then return end
+
+    if hasOldMinimap then
+        if not paste.button then
+            paste.button = {}
+        end
+        paste.button.hide = not paste.minimap_button
+        paste.minimap_button = nil
+    end
+
+    if hasOldCompartment then
+        paste.addon_compartment = paste.addon_compartment_button
+        paste.addon_compartment_button = nil
+    end
+end
+
 -- Some utility functions that can pack/unpack data from a waypoint
 
 -- Returns a hashable 'key' for a given waypoint consisting of the
@@ -276,9 +307,11 @@ function TomTom:ReloadOptions()
     -- This handles the reloading of all options
     self.profile = self.db.profile
 
+    addon:MigratePasteProfile(self.db.profile)
     self:ShowHideWorldCoords()
     self:ShowHideCoordBlock()
     self:ShowHideCrazyArrow()
+    self:PasteConfigChanged()
 end
 
 function TomTom:ClearAllWaypoints()
@@ -1116,12 +1149,31 @@ do
     function Block_OnClick(self, button, down)
         local m,x,y = TomTom:GetCurrentPlayerPosition()
         if m and x and y then
+            local targetName = UnitName("target")
+            if issecretvalue and issecretvalue(targetName) then
+                targetName = "Unnamed NPC"
+            end
+
+            local fromText = targetName and targetName or L["TomTom/Block"]
+
             local zoneName = hbd:GetLocalizedMap(m) or L["Unnamed Map"]
             local desc = string.format("%s: %.2f, %.2f", zoneName, x*100, y*100)
+            if targetName then
+                desc = desc .. " - " .. tostring(targetName)
+            end
+
             TomTom:AddWaypoint(m, x, y, {
                 title = desc,
-                from = "TomTom/Block"
+                from = fromText,
             })
+
+            if TomTom.db.profile.block.showWayCommand then
+                local output = string.format("/way #%d %.2f %.2f %s", m, x*100, y*100, zoneName)
+                if targetName then
+                    output = output .. " - " .. tostring(targetName)
+                end
+                print(output)
+            end
         end
     end
 

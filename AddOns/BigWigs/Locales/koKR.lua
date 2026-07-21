@@ -2,9 +2,17 @@ local _, addonTbl = ...
 local L = addonTbl.API:NewLocale("BigWigs", "koKR")
 if not L then return end
 
+L.tempRenameFeat = "이제 고급 설정(>>)을 열고 |cFF436EEE이름 변경|r 탭을 클릭하여 모든 보스 능력의 이름을 바꿀 수 있습니다."
+
 -- API.lua
 L.showAddonBar = "'|cFF436EEE%s|r' 애드온이 '%s' 바를 생성했습니다."
-L.requestAddonProfile = "애드온 '|cFF436EEE%s|r'이 방금 프로필 내보내기 문자열을 복사했습니다."
+L.requestAddonProfile = "'|cFF436EEE%s|r' 애드온이 방금 |cFF33FF99'%s'|r 프로필에 대해 프로필 내보내기 문자열의 복사본을 생성했습니다."
+L.shortMinutesAndSeconds = "%d 분 %d 초" -- 1 Minute 2 Seconds
+L.shortSecondsOnly = "%d 초" -- 28 Seconds
+L.shortSubTenSeconds = "%.1f 초" -- 3.2 Seconds
+L.accept = "수락"
+L.cancel = "취소"
+L.confirm_profile_swap = "|cFF436EEE\"%s\"|r 애드온이 BigWigs 프로필을 다음 이름의 다른 프로필로 자동 교체하려고 합니다::\n\n|cFF33FF99\"%s\"|r\n\n정말 이 작업을 진행하시겠습니까?"
 
 -- Core.lua
 L.berserk = "광폭화"
@@ -58,7 +66,6 @@ L.outOfDateAddOnPopup = "|cFF436EEE%s|r 애드온이 오래되었습니다!"
 L.outOfDateAddOnRaidWarning = "|cFF436EEE%s|r 애드온이 오래되었습니다! v%d.%d.%d가 있지만 최신 버전은 v%d.%d.%d입니다!"
 L.disabledAddOn = "|cFF436EEE%s|r 애드온이 비활성화 중이므로 타이머를 표시할 수 없습니다."
 L.removeAddOn = "'|cFF436EEE%s|r'|1이;가; '|cFF436EEE%s|r'|1으로;로; 대체되었으므로 제거해주세요."
-L.alternativeName = "%s (|cFF436EEE%s|r)"
 L.outOfDateContentPopup = "경고!\n |cFF436EEE%s|r을 업데이트했지만 기본 |cFF436EEEBigWigs|r 애드온도 업데이트해야 합니다.\n이를 무시하면 기능이 손상될 수 있습니다."
 L.outOfDateContentRaidWarning = "|cFF436EEE%s|r이 올바르게 작동하려면 기본 |cFF436EEEBigWigs|r 애드온의 %d 버전이 필요하지만 %d 버전을 사용 중입니다."
 L.addOnLoadFailedWithReason = "BigWigs에서 애드온 |cFF436EEE%s|r을 로드하는 데 실패했습니다. 이유는 %q입니다. BigWigs 개발팀에 알려주세요!"
@@ -142,7 +149,7 @@ L.configure = "구성"
 L.resetPositions = "위치 초기화"
 L.selectEncounter = "보스 전투 선택"
 L.privateAuraSounds = "비공개 오라 소리"
-L.privateAuraSounds_desc = "비공개 오라는 일반적으로 추적할 수 없지만, 능력으로 타깃이 되었을 때 재생되도록 사운드를 설정할 수 있습니다."
+L.privateAuraSounds_desc = "비공개 오라는 일반적으로 추적할 수 없지만, 해당 능력의 디버프가 자신에게 적용될 때 소리가 재생되도록 설정할 수 있습니다."
 L.listAbilities = "파티/공격대 대화에 능력 나열하기"
 
 L.dbmFaker = "DBM을 사용 중인 것처럼 위장하기"
@@ -184,13 +191,13 @@ L.PROXIMITY_desc = "일부 능력은 종종 산개 진형을 요구합니다. �
 L.ALTPOWER = "보조 자원 표시"
 L.ALTPOWER_desc = "몇몇 보스 전투는 파티 내의 플레이어에게 보조 자원 메커니즘을 사용합니다. 보조 자원 표시는 최소/최대 보조 자원을 가진 사람을 간략하게 보여줍니다, 특정 공략이나 전술에 유용할 수 있습니다."
 L.TANK = "방어 전담만"
-L.TANK_desc = "몇몇 능력은 방어 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성하세요."
+L.TANK_desc = "몇몇 능력은 방어 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성화하세요."
 L.HEALER = "치유 전담만"
-L.HEALER_desc = "몇몇 능력은 치유 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성하세요."
+L.HEALER_desc = "몇몇 능력은 치유 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성화하세요."
 L.TANK_HEALER = "방어 & 치유 전담만"
-L.TANK_HEALER_desc = "몇몇 능력은 방어와 치유 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성하세요."
+L.TANK_HEALER_desc = "몇몇 능력은 방어와 치유 전담에게만 중요합니다. 이 능력에 대한 경고를 역할에 관계없이 보고싶다면, 이 옵션을 비활성화하세요."
 L.DISPEL = "무효화 시전자만"
-L.DISPEL_desc = "이 능력에 대한 경고를 무효화할 수 없을때라도 보고싶다면, 이 옵션을 비활성하세요."
+L.DISPEL_desc = "이 능력에 대한 경고를 무효화할 수 없을때라도 보고싶다면, 이 옵션을 비활성화하세요."
 L.VOICE = "음성"
 L.VOICE_desc = "음성 플러그인을 설치하고, 이 옵션을 활성화하면 이 경고를 소리내어 말해주는 소리 파일을 재생합니다."
 L.COUNTDOWN = "초읽기"
@@ -209,7 +216,7 @@ L.ME_ONLY_EMPHASIZE = "강조(나에게 걸렸을 때만)"
 L.ME_ONLY_EMPHASIZE_desc = "이 옵션을 활성화하면 이 능력이 자신에게 영향을 끼칠때 메세지를 더 크고 눈에 띄게 표시합니다."
 L.NAMEPLATE = "이름표"
 L.NAMEPLATE_desc = "활성화하면 특정 능력에 대한 아이콘과 텍스트와 같은 기능이 이름표에 표시됩니다. 이는 여러 NPC가 동일한 능력을 사용할 때 어떤 NPC가 능력을 사용하는지 더 쉽게 인식할 수 있게 합니다."
-L.PRIVATE = "개인 오라"
+L.PRIVATE = "비공개 오라"
 L.PRIVATE_desc = "이 설정은 일반 시전 알림과 바에만 적용됩니다!\n\n이 능력에 대상이 될 때 재생할 소리는 우측 상단의 \"보스 전투 선택\" 드롭다운에서 \"비공개 오라 소리\"를 선택하여 변경할 수 있습니다."
 
 L.advanced_options = "고급 옵션"
@@ -220,12 +227,20 @@ L.healer = "|cFFFF0000치유 전담만 경보합니다.|r "
 L.tankhealer = "|cFFFF0000방어 & 치유 전담만 경보합니다.|r "
 L.dispeller = "|cFFFF0000무효화 시전자만 경보합니다.|r "
 
+L.renames = "이름 변경"
+L.noteLabel = "%s (|cFFFFFF99%s|r)"
+L.renameLabel = "%s (|cFF3366FF%s|r)"
+L.renameHeader = "능력에 사용자 지정 이름을 설정합니다. 이 텍스트는 모든 메시지와 바에서 주문 이름 대신 사용됩니다.\n\n"
+L.spellName = "주문 이름"
+L.spellNameResetDesc = "이 능력은 기본적으로 사용자 지정 이름이 설정되어 있습니다. 이 버튼을 클릭하면 원래 이름(일반적으로 주문 이름)을 사용합니다."
+
 -- Sharing.lua
 L.import = "가져오기"
-L.import_info = "문자열을 입력한 후 가져올 설정을 선택할 수 있습니다.\n가져오기 문자열에 설정이 포함되어 있지 않으면 선택할 수 없습니다.\n\n|cffff4411이 가져오기는 일반 설정에만 영향을 미치며 보스별 설정에는 영향을 미치지 않습니다.|r"
+L.import_info = "문자열을 입력한 후 가져올 설정을 선택할 수 있습니다.\n가져오기 문자열에 설정이 포함되어 있지 않으면 선택할 수 없습니다."
 L.import_info_active = "가져오고 싶은 부분을 선택한 후 가져오기 버튼을 클릭하세요."
 L.import_info_none = "|cFFFF0000가져오기 문자열이 호환되지 않거나 오래되었습니다.|r"
 L.export = "내보내기"
+L.export_core = "핵심 내보내기"
 L.export_info = "내보내고 다른 사람과 공유할 설정을 선택하세요.\n\n|cffff4411일반 설정만 공유할 수 있으며 보스별 설정에는 영향을 미치지 않습니다.|r"
 L.export_string = "내보내기 문자열"
 L.export_string_desc = "설정을 공유하려면 이 BigWigs 문자열을 복사하세요."
@@ -277,23 +292,38 @@ L.mythicplus_settings_export_desc = "모든 신화+ 설정 내보내기."
 L.imported_battleres_settings = "전투 부활 설정"
 L.battleres_settings_import_desc = "모든 전투 부활 설정을 가져옵니다."
 L.battleres_settings_export_desc = "모든 전투 부활 설정을 내보냅니다."
+L.imported_privateAuras_settings = "비공개 오라 설정"
+L.privateAuras_settings_import_desc = "모든 비공개 오라 설정을 가져옵니다."
+L.privateAuras_settings_export_desc = "모든 비공개 오라 설정을 내보냅니다."
+L.imported_combattimer_settings = "전투 타이머 설정"
+L.combattimer_settings_import_desc = "모든 전투 타이머 설정을 가져옵니다."
+L.combattimer_settings_export_desc = "모든 전투 타이머 설정을 내보냅니다."
+L.export_bosses = "보스 내보내기"
+L.export_bosses_info = "아래에서 선택한 구역에 있는 모든 보스의 설정이 내보내집니다."
+L.raids_section = "레이드"
+L.expansion_dungeons_section = "확장팩 던전"
+L.seasonal_dungeons_section = "시즌 던전"
+L.confirm_import_addon_boss_settings = "애드온 |cFF436EEE\"%s\"|r이 다음 지역의 모든 보스에 대해 BigWigs 보스 설정을 자동으로 변경하려고 합니다:\n\n|cFFFFFF99%s|r\n\n 변경 사항은 다음 프로필에 적용됩니다:\n\n|cFF33FF99\"%s\"|r\n\n정말 이 작업을 진행하시겠습니까?"
 
 -- InstanceSharing.lua
---L.sharing_window_title = "Share Boss Settings"
---L.sharing_flags = "General Settings"
---L.sharing_flags_desc = "Import settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
---L.sharing_export_flags_desc = "Export settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
---L.sharing_sounds_desc = "Import which sounds to play for abilities."
---L.sharing_export_sounds_desc = "Export which sounds to play for abilities."
---L.sharing_private_auras = "Private Auras"
---L.sharing_private_auras_desc = "Import the configured Private Auras sounds."
---L.sharing_export_private_auras_desc = "Export the configured Private Auras sounds."
---L.sharing_colors_desc = "Import the color settings for bars and messages."
---L.sharing_export_colors_desc = "Export the color settings for bars and messages."
---L.confirm_instance_import = "The selected settings you are about to import will overwrite the settings in your currently selected profile:\n\n|cFF33FF99\"%s\"|r\n\nInstance:\n|cFFBB66FF\"%s\"|r\n\nAre you sure you want to do this?"
---L.status_text_paste_import = "Paste a valid import string"
---L.exporting_instance = "Exporting |cFFBB66FF%s|r" -- Exporting Molten Core
---L.importing_instance = "Importing |cFFBB66FF%s|r" -- Importing Molten Core
+L.sharing_window_title = "보스 설정 공유"
+L.sharing_flags = "일반 설정"
+L.sharing_flags_desc = "바 표시, 사운드 재생, 메시지 표시 등의 설정을 가져옵니다.\n이것은 능력 설정의 대부분 체크박스를 포함합니다."
+L.sharing_export_flags_desc = "바 표시, 사운드 재생, 메시지 표시 등의 설정을 내보냅니다.\n이것은 능력 설정의 대부분 체크박스를 포함합니다."
+L.sharing_renames_desc = "구성된 사용자 지정 이름 변경 규칙을 가져옵니다."
+L.sharing_export_renames_desc = "구성된 사용자 지정 이름 변경 규칙을 내보냅니다."
+L.sharing_sounds_desc = "능력에 재생할 사운드를 가져옵니다."
+L.sharing_export_sounds_desc = "능력에 재생할 사운드를 내보냅니다."
+L.sharing_private_auras = "비공개 오라"
+L.sharing_private_auras_desc = "설정된 비공개 오라 사운드를 가져옵니다."
+L.sharing_export_private_auras_desc = "설정된 비공개 오라 사운드를 내보냅니다."
+L.sharing_colors_desc = "바와 메시지의 색상 설정을 가져옵니다."
+L.sharing_export_colors_desc = "바와 메시지의 색상 설정을 내보냅니다."
+L.confirm_instance_import = "가져올 선택된 설정이 현재 선택된 프로필을 덮어씁니다:\n\n|cFF33FF99\"%s\"|r\n\n인스턴스:\n|cFFBB66FF\"%s\"|r\n\n정말 하시겠습니까?"
+L.status_text_paste_import = "유효한 가져오기 문자열 붙여넣기"
+L.exporting_instance = "|cFFBB66FF%s|r 내보내기" -- Exporting Molten Core
+L.importing_instance = "|cFFBB66FF%s|r 가져오기" -- Importing Molten Core
+L.share = "공유"
 
 -- Statistics
 L.statistics = "통계"
@@ -331,6 +361,7 @@ L.N25 = "일반 25"
 L.H10 = "영웅 10"
 L.H25 = "영웅 25"
 L.titan = "티탄" -- Chinese-only "Titan Reforged" servers
+L.mythic_flex = "신화 (탄력)" -- Mythic (Flexible 15-25 player raids)
 
 -----------------------------------------------------------------------
 -- TOOLS
@@ -338,6 +369,25 @@ L.titan = "티탄" -- Chinese-only "Titan Reforged" servers
 
 L.tools = "도구"
 L.toolsDesc = "BigWigs은 보스와의 전투를 더욱 빠르고 간편하게 만들어 주는 다양한 도구 또는 \"편의 기능\"을 제공합니다."
+
+L.reloadUIWarning = "이 기능을 변경하면 UI가 재시작되며 잠시 로딩 화면이 표시됩니다. 정말로 변경하시겠습니까?"
+L.qualityOfLife = "편의성(QoL)"
+L.notYetImplemented = "아직 구현되지 않음" -- When a feature hasn't been implemented yet
+
+-----------------------------------------------------------------------
+-- AutoInvite.lua
+--
+
+L.autoInviteTitle = "자동 초대"
+L.autoInviteDesc = "아래 목록에서 특정 키워드를 귓속말로 보내는 플레이어를 자동으로 그룹에 초대합니다."
+L.yes = "예"
+L.no = "아니오"
+L.addWords = "단어 추가"
+L.removeWords = "단어 제거 (클릭 삭제)"
+L.invalidWordWarning = "단어는 소문자여야 하며 목록에 이미 없어야 합니다."
+L.groupIsFullConvertToRaid = "파티가 꽉 찼습니다. 공격대로 전환하시겠습니까?"
+L.whisperToPlayerMyGroupIsFull = "[BigWigs] 파티가 꽉 찼습니다."
+L.keywordDetectedInvitingPlayer = "키워드가 감지되었습니다. %s님을 초대합니다."
 
 -----------------------------------------------------------------------
 -- AutoRole.lua
@@ -352,7 +402,7 @@ L.autoRoleExplainer = "그룹에 가입하거나 그룹에 있는 동안 특성 
 
 L.battleResTitle = "전투 부활"
 L.battleResDesc = "사용 가능한 전투 부활 충전 횟수와 다음 충전 획득까지 남은 시간을 표시하는 아이콘."
-L.battleResDesc2 = "\n아이콘 마우스 오버 시 |cFF33FF99전투 부활 기록|r을 툴팁으로 확인할 수 있습니다.\n\n"
+L.battleResDesc2 = "\n아이콘 마우스 오버 시 |cFF33FF99전투 부활 기록|r을 툴팁으로 확인할 수 있습니다.\n참고: 이 툴팁은 전투 중이 아닐 때만 표시됩니다.\n\n"
 L.battleResHistory = "전투 부활 기록:"
 L.battleResResetAll = "모든 전투 부활 설정을 기본값으로 초기화합니다."
 L.battleResDurationText = "지속 시간 텍스트"
@@ -365,11 +415,51 @@ L.iconTextureSpellIDError = "아이콘 텍스처로 사용할 유효한 주문 I
 L.battleResModeIcon = "모드: 아이콘"
 L.battleResModeText = "모드: 텍스트만"
 L.battleResModeTextTooltip = "전투 부활 기능을 이동하고 마우스 오버 영역을 확인하는 데 도움이 되도록 임시 배경을 표시합니다."
-L.battleResNoteTooltip = "참고: 이 툴팁은 전투 중이 아닐 때만 표시됩니다."
+
+-----------------------------------------------------------------------
+-- CombatTimer.lua
+--
+
+L.combatTimerTitle = "전투 타이머"
+L.anyCombatTimer = "모든 전투 타이머"
+L.anyCombatTimerDesc = "전투 시간을 표시하는 타이머이며, 툴팁을 통해 전투 기록을 확인할 수 있습니다."
+L.anyCombatTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t전투 기록"
+L.bossCombatTimer = "보스 전투 타이머"
+L.bossCombatTimerDesc = "보스 전투 시간을 표시하는 타이머이며, 툴팁을 통해 보스 전투 기록을 확인할 수 있습니다."
+L.bossCombatTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t보스 전투 기록"
+L.bossStagesTimer = "보스 단계 타이머"
+L.bossStagesTimerDesc = "보스 전투가 단계가 바뀔 때마다 초기화되는 타이머로, 툴팁을 통해 보스 단계 이력을 확인할 수 있습니다. 여러 단계가 있는 보스에게만 활성화됩니다."
+L.bossStagesTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t보스 단계 기록"
+L.instanceTimer = "인스턴스 타이머"
+L.instanceTimerDesc = "인스턴스(던전/레이드 등)에 머무른 시간을 표시하는 타이머이며, 툴팁을 통해 인스턴스 기록을 확인할 수 있습니다."
+L.instanceTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t인스턴스 기록"
+
+L.backgroundColor = "배경색"
+L.inactive = "비활성화"
+L.whenInactive = "비활성화 시"
+L.doNothing = "아무것도 안 함"
+L.hide = "숨기기"
+L.colorFade = "색상/사라짐"
+L.inProgress = "진행 중"
+L.textFormat = "텍스트 형식"
+L.tooltipHistoryMaxLines = "기록: 최대 줄 수"
+L.tooltipHistoryMaxLinesDesc = "툴팁에 표시할 기록의 줄 수를 선택하세요."
+L.tooltipHistoryResetConditions = "기록: 초기화 조건"
+L.tooltipHistoryResetConditionsDesc = "툴팁 기록을 초기화할 조건을 선택하세요."
+L.enteringRaid = "레이드 진입 중"
+L.enteringDungeon = "던전 입장 중"
+L.startingMythicKeystone = "신화+ 시작 중"
+L.historyTimeFormat = "기록: 시간 형식"
+L.twelveHour = "12시간제"
+L.twentyFourHour = "24시간제"
+L.hideTooltipInCombat = "전투 중 툴팁 숨기기"
+L.customText = "사용자 지정 텍스트 (%s가 포함되어야 함)"
 
 -----------------------------------------------------------------------
 -- Keystones.lua
 --
+
+L.keys = "쐐기돌"
 
 L.keystoneTitle = "BigWigs 쐐기돌"
 L.keystoneHeaderParty = "파티"
@@ -430,6 +520,9 @@ L.keystoneTimeUnder = "|cFF33FF99-%02d:%02d|r"
 L.keystoneTimeOver = "|cFFFF4411+%02d:%02d|r"
 L.keystoneTeleportTip = "아래 던전 이름을 클릭하면 |cFF33FF99순간이동|r 던전 입구로 바로 이동합니다."
 L.keystoneTimerunner = "|A:timerunning-glues-icon:14:14|a이것은 시간질주자 캐릭터입니다." -- Note: Timerunning is a mode like "Legion Remix", it is NOT the same as Timewalking
+L.keystoneSlashKeys = "|cFF33FF99/keys|r 슬래시 명령어도 등록"
+L.keystoneSlashKeystone = "|cFF33FF99/keystone|r 슬래시 명령어도 등록"
+L.unavailableWhilstInCombat = "전투 중에는 사용할 수 없음"
 
 -- It doesn't really matter what you call it as long as it's recognizable and limited to ~6 characters
 L.keystoneShortName_TheRookery = "부화장"
@@ -459,6 +552,21 @@ L.keystoneShortName_ReturnToKarazhanLower = "하층"
 L.keystoneShortName_ReturnToKarazhanUpper = "상층"
 L.keystoneShortName_CathedralOfEternalNight = "대성당"
 L.keystoneShortName_SeatOfTheTriumvirate = "삼두정"
+L.keystoneShortName_WindrunnerSpire = "첨탑"
+L.keystoneShortName_MagistersTerrace = "정원"
+L.keystoneShortName_MaisaraCaverns = "마이사라"
+L.keystoneShortName_NexusPointXenas = "제나스"
+L.keystoneShortName_AlgetharAcademy = "대학"
+L.keystoneShortName_Skyreach = "하늘탑"
+L.keystoneShortName_PitOfSaron = "사론"
+L.keystoneShortName_KingsRest = "왕안"
+L.keystoneShortName_TempleOfSethraliss = "사원"
+L.keystoneShortName_RubyLifePools = "루비"
+L.keystoneShortName_TheBlindingVale = "골짜기"
+L.keystoneShortName_VoidscarArena = "투기장"
+L.keystoneShortName_DenOfNalorakk = "날로라크"
+L.keystoneShortName_MurderRow = "골목"
+L.keystoneShortName_AltarOfFangs = "제단"
 
 -- These short names are for the bar that shows during the Mythic+ countdown
 -- Use the real dungeon names but make them shorter to fit on the bar better
@@ -489,6 +597,21 @@ L.keystoneShortName_ReturnToKarazhanLower_Bar = "하층"
 L.keystoneShortName_ReturnToKarazhanUpper_Bar = "상층"
 L.keystoneShortName_CathedralOfEternalNight_Bar = "대성당"
 L.keystoneShortName_SeatOfTheTriumvirate_Bar = "삼두정"
+L.keystoneShortName_WindrunnerSpire_Bar = "첨탑"
+L.keystoneShortName_MagistersTerrace_Bar = "정원"
+L.keystoneShortName_MaisaraCaverns_Bar = "마이사라"
+L.keystoneShortName_NexusPointXenas_Bar = "제나스"
+L.keystoneShortName_AlgetharAcademy_Bar = "대학"
+L.keystoneShortName_Skyreach_Bar = "하늘탑"
+L.keystoneShortName_PitOfSaron_Bar = "사론"
+L.keystoneShortName_KingsRest_Bar = "왕안"
+L.keystoneShortName_TempleOfSethraliss_Bar = "사원"
+L.keystoneShortName_RubyLifePools_Bar = "루비"
+L.keystoneShortName_TheBlindingVale_Bar = "골짜기"
+L.keystoneShortName_VoidscarArena_Bar = "투기장"
+L.keystoneShortName_DenOfNalorakk_Bar = "날로라크"
+L.keystoneShortName_MurderRow_Bar = "골목"
+L.keystoneShortName_AltarOfFangs_Bar = "제단"
 
 -- Instance Keys "Who has a key?"
 L.instanceKeysTitle = "누가 쐐기돌을 가지고 있나요?"
@@ -504,6 +627,27 @@ L.instanceKeysOtherDungeonColorDesc = "현재 있는 던전과 관련이 없는 
 L.instanceKeysEndOfRunDesc = "기본적으로 목록은 신화 던전에 들어갈 때만 표시됩니다. 이 옵션을 활성화하면 신화+가 끝난 후에도 목록이 표시됩니다."
 L.instanceKeysHideTitle = "제목 숨기기"
 L.instanceKeysHideTitleDesc = "\"누가 쐐기돌을 가지고 있나요?\" 제목을 숨깁니다."
+
+-- Challenges UI Decoration
+L.partyRatingHeader = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t파티 평점"
+L.dungeonScoreString = "|c%s%03d|r |cFFFFFFFF+%02d|r |cFF%s%02d:%02d|r |c%s(%s)|r"
+L.dungeonScoreNoDataString = "|cFFFFFFFF데이터 없음|r |c%s(%s)|r"
+L.dungeonTeleportHeader = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t순간이동"
+
+-- Progress %
+L.progressPercent = "진행률 %"
+L.progressPercentDesc = "각 NPC를 처치할 때마다 획득할 수 있는 신화+ 진행률 수치를 계산하는 데 도움이 되는 도구입니다."
+L.progressPercentTooltip = "적 NPC 위에 마우스를 올렸을 때 툴팁에 진행률 % 표시"
+L.progressPercentTooltipText = {
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t진행률: %s%%",
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t진행률: %s%% (%d)",
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t진행률: %s%% (%d/%d)",
+}
+L.progressPercentNameplate = "적 NPC의 이름표에 진행률 % 표시"
+L.progressCurrentPull = "현재 전투"
+L.progressCurrentPullDesc = "현재 전투 중인 NPC 무리에서 얻을 수 있는 총 진행률을 표시합니다.\n\n아직 작동하지 않습니다!"
+L.settingsForCurrentTarget = "현재 대상에 대한 설정"
+L.settingsForOtherTargets = "다른 모든 대상에 대한 설정"
 
 -----------------------------------------------------------------------
 -- LFGTimer.lua
@@ -533,12 +677,14 @@ L.positionX = "X 위치"
 L.positionY = "Y 위치"
 L.positionExact = "정확한 위치"
 L.positionDesc = "고정기로부터 정확한 위치를 원한다면 상자에 입력하거나 슬라이더를 움직이세요."
+L.copyCustomAnchorWidth = "사용자 지정 너비 복사"
+L.copyCustomAnchorWidthDesc = "현재 너비 설정을 사용자 지정 너비로 덮어씁니다."
 L.width = "너비"
 L.height = "높이"
 L.size = "크기"
 L.sizeDesc = "보통 고정기를 끌어서 크기를 조정합니다. 정확한 크기를 지정하고 싶다면 슬라이더를 사용하거나 직접 수치를 입력 상자안에 써넣으세요."
 L.fontSizeDesc = "글씨 크기를 슬라이더를 이용해 조정하거나 직접 수치를 입력 상자안에 써넣으세요 (최대 200)."
-L.disabled = "비활성"
+L.disabled = "비활성화"
 L.disableDesc = "'%s' 기능을 비활성화하려고 합니다. |cffff4411권장하지 않음|r.\n\n정말로 비활성화하시겠습니까?"
 L.keybinding = "키 설정"
 L.dragToResize = "드래그하여 크기 조정"
@@ -569,7 +715,7 @@ L.low = "낮음"
 
 L.altPowerTitle = "보조 자원"
 L.altPowerDesc = "보조 자원 항목은 보스가 플레이어에게 보조 자원을 제공하는 매우 드문 보스에서만 발동합니다. 이 디스플레이는 당신과 당신의 파티가 얼만큼의 '보조 자원'이 있는지 리스트로 표시합니다. 이 디스플레이를 옮기려면, 아래의 테스트 버튼을 사용하십시오."
-L.toggleDisplayPrint = "디스플레이가 다음에 표시됩니다. 이 보스 전투에서 완전히 비활성하려면 보스 전투 옵션에서 끄도록 전환해야 합니다."
+L.toggleDisplayPrint = "디스플레이가 다음에 표시됩니다. 이 보스 전투에서 완전히 비활성화하려면 보스 전투 옵션에서 끄도록 전환해야 합니다."
 L.disabledDisplayDesc = "디스플레이를 사용하는 모든 모듈에서 디스플레이를 비활성화합니다."
 L.resetAltPowerDesc = "위치를 비롯한 모든 보조 자원 관련 설정을 초기화합니다."
 L.test = "시험용"
@@ -614,6 +760,7 @@ L.autoReplyLeftCombatAdvancedWipe = "'%s'에게 %s 에서 전멸하였습니다.
 L.bars = "바"
 L.style = "모양"
 L.bigWigsBarStyleName_Default = "기본"
+L.bigWigsBarStyleName_Blizzard = "블리자드"
 L.resetBarsDesc = "위치를 비롯한 모든 바 관련 설정을 초기화합니다."
 L.testBarsBtn = "테스트 바 만들기"
 L.testBarsBtn_desc = "당신의 현재 표시 설정으로 테스트용 바를 만듭니다."
@@ -645,6 +792,8 @@ L.icon = "아이콘"
 L.iconDesc = "바 아이콘을 표시하거나 숨깁니다."
 L.iconPosition = "아이콘 위치"
 L.iconPositionDesc = "바의 어느 위치에 아이콘이 위치할지 지정합니다."
+L.iconTooltip = "아이콘 툴팁"
+L.iconTooltipDesc = "아이콘 위에 마우스를 올리면 보스 스킬에 대한 정보가 담긴 툴팁이 표시됩니다."
 L.font = "글꼴"
 L.restart = "다시 시작"
 L.restartDesc = "강조된 바를 10부터 다시 셉니다."
@@ -674,21 +823,24 @@ L.breakMinutes = "%d분 후 휴식 종료!"
 L.breakSeconds = "%d초 후 휴식 종료!"
 L.breakFinished = "휴식 시간이 끝났습니다!"
 
---L.indicatorTitle = "Spell Indicators"
+L.indicatorTitle = "주문 표시기"
 L.indicatorType_Deadly = "치명적"
 L.indicatorType_Bleed = "출혈"
 L.indicatorType_Magic = "마법"
 L.indicatorType_Dispels = "무효화"
 L.indicatorType_Tank = "방어 전담"
 L.indicatorType_Healer = "치유 전담"
---L.indicatorType_Damager = "Damager"
+L.indicatorType_Damager = "딜러"
 
---L.spellIndicatorSize = "Spell Indicator Size"
---L.spellIndicatorSizeDropdown_Large1 = "Large (1 indicator)"
---L.spellIndicatorSizeDropdown_Large2 = "Large (2 indicators)"
---L.spellIndicatorSizeDropdown_Large3 = "Large (3 indicators)"
---L.spellIndicatorSizeDropdown_Small4 = "Small (4 indicators)"
---L.spellIndicatorSizeDropdown_Small2 = "Small (2 indicators)"
+L.spellIndicatorsPosition = "주문 표시기 위치"
+L.spellIndicatorsPositionDesc = "바에서 주문 표시기가 위치할 위치를 선택하세요."
+L.spellIndicatorsOffset = "주문 표시기 위치 조정"
+L.spellIndicatorSize = "주문 표시기 크기"
+L.spellIndicatorSizeDropdown_Large1 = "큰 사이즈 (1개 표시)"
+L.spellIndicatorSizeDropdown_Large2 = "큰 사이즈 (2개 표시"
+L.spellIndicatorSizeDropdown_Large3 = "큰 사이즈 (3개 표시"
+L.spellIndicatorSizeDropdown_Small4 = "작은 사이즈 (4개 표시)"
+L.spellIndicatorSizeDropdown_Small2 = "작은 사이즈 (2개 표시)"
 
 -----------------------------------------------------------------------
 -- BossBlock.lua
@@ -829,13 +981,15 @@ L.chatFrameMessages = "대화 창 메시지"
 L.chatFrameMessagesDesc = "모든 BigWigs 메시지를 표시 설정과 더불어 기본 대화 창에도 출력합니다."
 
 L.fontSize = "글꼴 크기"
-L.none = "안함"
+L.none = "없음"
 L.thin = "얇은"
 L.thick = "두꺼운"
 L.outline = "외곽선"
 L.monochrome = "단색"
 L.monochromeDesc = "단색 상태 사용을 전환하여, 글꼴 경계의 모든 다듬기를 제거합니다."
 L.fontColor = "글꼴 색상"
+L.slugRendering = "slug 렌더링"
+L.slugRenderingDesc = "글꼴은 slug 라이브러리를 사용하여 렌더링됩니다. 이로 인해 글꼴이 큰 크기에서 더 선명하게 보일 수 있지만 윤곽선의 크기가 변경될 수 있습니다. |cFF33FF99자세한 내용은 sluglibrary.com을 참조하세요.|r"
 
 L.displayTime = "표시 시간"
 L.displayTimeDesc = "메시지를 표시할 시간, 초 단위"
@@ -935,6 +1089,39 @@ L.nameplateOptInTitle = "보스 모드 이름표 '선택 활성화' 모드"
 L.nameplateOptInWarning = "|cffff4411경고!|r\n\n'선택 활성화' 모드를 활성화하면 모든 보스 모듈에서 이름표가 비활성화됩니다. 원하는 이름표만 각 모듈에서 수동으로 활성화해야 합니다.\n\nUI가 재시작됩니다. 계속하시겠습니까?"
 
 -----------------------------------------------------------------------
+-- PrivateAuras.lua
+--
+
+L.privateAuras = "비공개 오라"
+L.privateAurasDesc1 = "'비공개 오라'는 애드온이 감지하거나 자동화할 수 없는 특별한 유형의 디버프입니다. 이러한 디버프는 현재 모든 최신 보스 전투에서 사용됩니다.\n\n"
+L.privateAurasDesc2 = "BigWigs은 이를 아이콘으로 표시하여 적용 시점을 추적하는 데 도움을 줄 수 있습니다. |cFF33FF99이는 일반 디버프와 구분하여 중요한 디버프를 별도로 표시함으로써 플레이어에게 유용합니다.|r\n\n"
+
+L.createTestAura = "테스트 오라 생성"
+L.showDispelType = "해제 유형 표시기 표시"
+L.showDispelTypeDesc = "비공개 오라 프레임에 해제 유형이 있는 경우 아이콘을 표시합니다.\n\n|cffffd200참고: 이 옵션은 모든 비공개 오라 프레임에 적용되는 전역 옵션입니다.|r"
+L.iconSize = "아이콘 크기"
+L.iconSpacing = "아이콘 간격"
+L.showCooldown = "재사용 대기시간 표시"
+L.showCooldownText = "재사용 대기시간 텍스트 표시"
+L.cooldownTextScale = "재사용 대기시간 텍스트 크기"
+L.growthDirection = "아이콘 성장 방향"
+L.aurasOnYou = "본인에게 적용되는 오라"
+L.aurasOnYouDesc = "본인에게 적용되는 오라 아이콘을 사용자 지정합니다.\n\n"
+L.aurasOnAnother = "다른 플레이어에게 적용되는 오라"
+L.aurasOnAnotherDesc = "특정 플레이어를 선택한 다음 해당 플레이어에게 적용되는 오라 아이콘을 사용자 지정합니다.\n\n"
+L.chooseAPlayer = "플레이어 선택"
+L.theOtherTank = "탱커 자동 찾기"
+L.theOtherTankDesc = "자신이 아닌 그룹 내 첫 번째 탱커에게 비공개 오라를 표시합니다. (현재: %s)"
+L.onlyWhenYouAreTank = "자신도 탱커일 때만 표시"
+L.playerInYourGroup = "그룹 내 플레이어"
+L.maxIcons = "최대 아이콘 수"
+L.maxIconsDesc = "표시할 최대 아이콘 수"
+L.privateAurasHelpTip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tBigWigs: 이제 비공개 오라 디버프를 아이콘으로 볼 수 있으며, 다른 플레이어(예: 탱커)의 비공개 오라도 볼 수 있습니다."
+
+L.privateAurasTestAnchorText = "오라\n(%d)"
+L.privateAurasTestTankAnchorText = "탱커\n오라\n(%d)"
+
+-----------------------------------------------------------------------
 -- Proximity.lua
 --
 
@@ -1021,6 +1208,7 @@ L.privateaura = "'비공개 오라'가 당신에게 있을 때"
 L.customSoundDesc = "모듈이 제공한 소리 대신에 선택된 사용자 설정 소리를 재생합니다."
 L.resetSoundDesc = "소리에 관련된 모든 설정을 기본값으로 초기화합니다."
 L.resetAllCustomSound = "보스 전투 설정에 대해 사운드를 사용자 지정한 경우, 이 버튼을 누르면 모든 사운드가 재설정되어 여기에 정의된 사운드가 대신 사용됩니다."
+L.soundResetPrint = "모듈 '|cFF436EEE%s|r'에서 더 이상 존재하지 않는 '|cFF436EEE%s|r'이라는 사용자 지정 사운드를 사용하고 있습니다. 기본값으로 재설정합니다."
 
 -----------------------------------------------------------------------
 -- Statistics.lua
@@ -1046,19 +1234,17 @@ L.newFastestVictoryPrint = "새로운 최고 승리 시간: (-%s)" -- New fastes
 --
 
 L.timeline = "타임라인"
-L.blizzTimersAsBigWigsBars = "블리자드 타이머(타임라인)를 BigWigs 바 형태로 표시"
-L.blizzTimersAsBigWigsBarsDesc = "모든 블리자드 보스 타이머(타임라인)가 BigWigs 바로 표시됩니다."
-L.blizzWarningsAsBigWigsMessages = "블리자드 보스 경고 메시지를 BigWigs 메시지로 표시"
-L.blizzWarningsAsBigWigsMessagesDesc = "모든 블리자드 보스 경고 메시지가 BigWigs 메시지로 표시됩니다."
-L.blizzAudioAsBigWigsAudio = "블리자드 사운드를 BigWigs 사운드로 변환"
-L.blizzAudioAsBigWigsAudioDesc = "전투 경고 심각도에 따라 BigWigs 사운드(경보, 알람, 경고)를 재생합니다."
-L.blizzWarningSettings = "블리자드 경고 설정"
 L.blizzTimelineSettings = "블리자드 타임라인 설정"
 L.blizzTimelineSettingsNote = "|cffff4411이 옵션은 블리자드 설정을 제어하며 편의를 위해 제공됩니다.|r"
 L.enableBlizzTimeline = "블리자드 타임라인 활성화"
 L.enableBlizzTimelineDesc = "이 옵션을 활성화하면 모든 보스 전투 타이머가 블리자드 타임라인에 표시됩니다."
-L.enableBlizzWarnings = "블리자드 보스 경고 활성화"
-L.enableBlizzWarningsDesc = "블리자드 보스 경고를 활성화할 경우, BigWigs 메시지로 표시하는 기능을 비활성화해야 합니다. 그렇지 않으면 모든 메시지가 두 번 표시됩니다."
+L.show_bars = "바 표시"
+L.bigwigsEnhancedTimers = "BigWigs 향상된 타이머를 BigWigs 바 형태로 표시 |cFF33FF99(권장)|r"
+L.blizzBasicAsBars = "블리자드 기본 타이머를 BigWigs 바 형태로 표시"
+L.blizzBasicAsBlizzTimeline = "블리자드 기본 타이머를 블리자드 타임라인에 표시"
+L.developerMode = "개발자 모드"
+L.enhancedModeWarning = "경고!\n\n고급 모드를 비활성화하면 다음과 같은 BigWigs의 많은 기능이 사용 불가능해집니다:\n\n바 색상, 주문 이름 변경, 카운터, 사용자 지정 사운드/음성, 카운트다운, 바 표시/숨기기, 추가 메시지 등."
+L.blizzTimelineEnhancedWarning = "경고!\n\n블리자드 타임라인은 BigWigs의 고급 기능을 지원하지 않습니다. 주문 이름이 변경되지 않으며, 타이머가 정확하게 표시되지 않을 수 있습니다.\n\n정말 활성화하시겠습니까?"
 
 -----------------------------------------------------------------------
 -- Victory.lua
@@ -1071,7 +1257,7 @@ L.victoryMessages = "보스 처치 메시지 표시"
 L.victoryMessageBigWigs = "BigWigs 메시지 표시"
 L.victoryMessageBigWigsDesc = "BigWigs 메시지는 단순한 \"보스를 처치했습니다\" 메시지입니다."
 L.victoryMessageBlizzard = "블리자드 메시지 표시"
-L.victoryMessageBlizzardDesc = "Blizzard 메시지는 화면 중앙의 아주 큰 \"보스 처치\" 애니메이션입니다."
+L.victoryMessageBlizzardDesc = "블리자드 메시지는 화면 중앙의 아주 큰 \"보스 처치\" 애니메이션입니다."
 L.defeated = "%s|1을;를; 처치했습니다"
 
 -----------------------------------------------------------------------

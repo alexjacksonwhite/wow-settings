@@ -183,6 +183,8 @@ L["chat_commands_trade"] = "Open the TradeUI"
 L["chat_commands_version"] = "Ouvrir la vérification de version (alt. 'v' ou 'ver')"
 L["chat_commands_whisper"] = "Afficher l'aide dans la commande de chuchotement"
 --[[Translation missing --]]
+L["chat_restrictions_enabled"] = "Not currently possible due to Addon Restrictions."
+--[[Translation missing --]]
 L["chatCommand_stop_error_notHandlingLoot"] = "Cannot stop: not currently handling loot."
 L["Check this to loot the items and distribute them later."] = "Cocher cette case pour récupérer les objets et les attribuer plus tard."
 L["Check to append the realmname of a player from another realm"] = "Cocher pour ajouter le nom du royaume d'un joueur provenant d'un autre royaume"
@@ -338,6 +340,8 @@ L["No items to award later registered"] = "Aucun objet devant être attribué pl
 L["No recipients available"] = "Pas de destinataire disponible"
 L["No session running"] = "Aucune session en cours"
 L["No winners registered"] = "Aucun vainqueur répertorié"
+--[[Translation missing --]]
+L["non_tradeable_reason_bonus_roll"] = "Bonus Roll"
 L["non_tradeable_reason_nil"] = "Inconnue"
 L["non_tradeable_reason_not_tradeable"] = "Non-échangeable"
 L["non_tradeable_reason_rejected_trade"] = "Souhaitait garder l'objet"
@@ -380,8 +384,14 @@ L["opt_autoGroupLoot_desc"] = "When enabled, RCLootCouncil will automatically cl
 --[[Translation missing --]]
 L["opt_autoGroupLoot_name"] = "Auto Group Loot"
 --[[Translation missing --]]
+L["opt_autoGroupLootDecor_desc"] = "Caution: Only enable this if you're certain decor items are tradeable."
+--[[Translation missing --]]
+L["opt_autoGroupLootDecor_name"] = "Loot Decor"
+--[[Translation missing --]]
 L["opt_autoGroupLootGuildGroupOnly_desc"] = "When enabled, RCLootCouncil will only do group loot auto pass when you're in a guild group."
 L["opt_autoGroupLootGuildGroupOnly_name"] = "Groupe de Guilde uniquement; Si activé RCLootCouncil ne passera automatiquement que si vous êtes en groupe de guilde"
+--[[Translation missing --]]
+L["opt_autoPass_name"] = "Enable Auto Pass"
 --[[Translation missing --]]
 L["opt_autoPassWeapons_desc"] = "Check to enable auto passing of weapons that doesn't have your classes primary stat."
 --[[Translation missing --]]
@@ -409,6 +419,10 @@ L["opt_deletePatch_confirm"] = "Êtes-vous sûr de vouloir supprimer tout ce qui
 L["opt_deletePatch_desc"] = "Supprimer toutes les entrées ajoutées avant le patch sélectionné."
 L["opt_deleteRaid_confirm"] = "Êtes-vous sûr de vouloir supprimer toutes les entrées de l'instance sélectionnée ? Annulation impossible."
 L["opt_deleteRaid_desc"] = "Supprimer toutes les entrées d'une instance spécifique."
+--[[Translation missing --]]
+L["opt_lootDecor_desc"] = "Automatically add tradeable decor items to a session."
+--[[Translation missing --]]
+L["opt_lootDecor_name"] = "Add Decor"
 L["opt_moreButtons_desc"] = "Ajouter un nouvel ensemble de boutons pour un emplacement spécifique d'équipement. Le type le plus spécifique est utilisé. Par exemple, ajouter des boutons pour 'Tête' et 'Armure d'Azérite' fera en sorte que les armures d'emplacement de tête utiliseront les boutons de tête plutôt que d'armure d'Azérite."
 --[[Translation missing --]]
 L["opt_moreInfo_onlyShowRaids_desc"] = [=[If any raids are selected, the 'More Info' window will only show awards from those raids. If nothing's selected, all raids will be shown.
@@ -427,6 +441,10 @@ L["opt_profileSharing_import_desc"] = "Import a new RCLootCouncil profile. Impor
 L["opt_profileSharing_profileExistsWarning"] = "A profile named \"%s\" already exists - do you want to overwrite it?"
 L["opt_rejectTrade_Desc"] = "Cochez pour autoriser les candidats à choisir entre \"donner\" l'objet au conseil ou non. Si cette option n'est pas cochée, tous les objets PL échangeables sont ajoutés automatiquement."
 L["opt_rejectTrade_Name"] = "Autoriser à garder"
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Desc"] = "Check to save all bonus rolls from candidates to the Loot History."
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Name"] = "Record Bonus Rolls"
 --[[Translation missing --]]
 L["opt_savePersonalLoot_desc"] = "If disabled, personal loot will not be added to the history."
 --[[Translation missing --]]
@@ -455,6 +473,8 @@ L["options_requireNotes_desc"] = "Si activé, les candidats ne peuvent pas envoy
 L["Original Owner"] = "Détenteur originel"
 L["Out of instance"] = "Hors de l'instance"
 L["Patch"] = "Correctif"
+--[[Translation missing --]]
+L["PAUSED"] = "Paused"
 L["Personal Loot - Non tradeable"] = "Butin personnel - non-échangeable"
 L["Personal Loot - Rejected Trade"] = "Butin personnel - échange rejeté"
 L["'player' can't receive 'type'"] = "%s ne peut pas recevoir %s - versions non correspondantes ?"

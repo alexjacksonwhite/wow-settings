@@ -1,9 +1,9 @@
-## Interface: 120000
+## Interface: 120000, 120001, 120005, 120007
 ## Title: Extended Transmog Sets
 ## Notes: Extends the transmogrify and collection windows to show sets that you can transmog but that are not shown by default.
 ## IconTexture: Interface\Addons\ExtendedSets\textures\ExS_icon
 ## Author: Mattsta
-## Version: 5.0.3
+## Version: 5.2.1
 ## SavedVariables: ExS_Settings, ExS_HiddenSets, ExS_Weapon_HiddenSets
 ## SavedVariablesPerCharacter: ExS_Favorites, ExS_Weapon_Favorites, ExS_TmogFavorites
 ## Category-enUS: Collections
@@ -26,6 +26,7 @@ Locale\enUS.lua
 ExtendedSetsDB\Lookup.lua
 ExtendedSets.lua
 ExtendedSets_Transmogrifier.lua
+ExtendedSets_Items.lua
 
 ExtendedSetsDB\BfA.lua
 ExtendedSetsDB\SL.lua
@@ -43,6 +44,7 @@ ExtendedSetsDB\Midnight.lua
 ExtendedSetsDB\Misc.lua
 
 ExtendedSets_AH.lua
+# ExtendedSetsDB\Colors.lua
 
 ExtendedSets_Weapons.lua
 ExtendedSetsDB\SL_weapons.lua

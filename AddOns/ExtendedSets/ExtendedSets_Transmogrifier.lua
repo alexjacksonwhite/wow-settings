@@ -1,13 +1,15 @@
 local app = select(2,...);
 
 --Blizzard_Transmog/Blizzard_Transmog.lua
---Sets start at line 2015
+--Sets start at line 2348
 
 local SetsForTransmogrify = nil;
 local SetsForTransmogrifyIndex = nil;
 
 local TransmogrifierOpenedOnce = false;
 local ExpansionCount = GetClientDisplayExpansionLevel() + 1;
+
+local searchText = nil;
 
 ----
 -- List of sets that shouldn't be used in the transmogrify window.
@@ -370,6 +372,11 @@ local function SortSets()
 			return ExS_TmogFavorites[set1.setID];
 		end
     
+    
+    if ExS_Settings.transmogrifierSortNotFullyUsableLast and set1.collected ~= set2.collected then
+      return set1.collected and true or false;
+    end
+    
     if app.heritageSets[set1.setID] ~= nil and app.heritageSets[set2.setID] == nil then return true; end
     if app.heritageSets[set2.setID] ~= nil and app.heritageSets[set1.setID] == nil then return false; end
     
@@ -404,9 +411,147 @@ local function SortSets()
 end
 
 ----
+--Predefined % values for using incomplete sets.
+----
+local incompletePercents = {
+  [1] = {
+      0,--1
+      0,--2
+      0,--3
+      0,--4
+      0,--5
+      0,--6
+      0,--7
+      0,--8
+      0,--9
+      0,--10
+    },
+  [2] = {
+      1,--1
+      1,--2
+      1,--3
+      1,--4
+      1,--5
+      0,--6
+      0,--7
+      0,--8
+      0,--9
+      0,--10
+    },
+  [3] = {
+      2,--1
+      2,--2
+      2,--3
+      1,--4
+      1,--5
+      1,--6
+      0,--7
+      0,--8
+      0,--9
+      0,--10
+    },
+  [4] = {
+      3,--1
+      3,--2
+      2,--3
+      2,--4
+      2,--5
+      1,--6
+      1,--7
+      0,--8
+      0,--9
+      0,--10
+    },
+  [5] = {
+      4,--1
+      4,--2
+      3,--3
+      3,--4
+      2,--5
+      2,--6
+      1,--7
+      1,--8
+      0,--9
+      0,--10
+    },
+  [6] = {
+      5,--1
+      4,--2
+      4,--3
+      3,--4
+      3,--5
+      2,--6
+      1,--7
+      1,--8
+      0,--9
+      0,--10
+    },
+  [7] = {
+      6,--1
+      5,--2
+      4,--3
+      4,--4
+      3,--5
+      2,--6
+      2,--7
+      1,--8
+      0,--9
+      0,--10
+    },
+  [8] = {
+      7,--1
+      6,--2
+      5,--3
+      4,--4
+      4,--5
+      3,--6
+      2,--7
+      1,--8
+      0,--9
+      0,--10
+    },
+  [9] = {
+      8,--1
+      7,--2
+      6,--3
+      5,--4
+      4,--5
+      3,--6
+      2,--7
+      1,--8
+      0,--9
+      0,--10
+    },
+  [10] = {
+      9,--1
+      8,--2
+      7,--3
+      6,--4
+      5,--5
+      4,--6
+      3,--7
+      2,--8
+      1,--9
+      0,--10
+    },
+  [11] = {
+      9,--1
+      8,--2
+      7,--3
+      6,--4
+      5,--5
+      4,--6
+      3,--7
+      2,--8
+      1,--9
+      0,--10
+    }
+}
+
+----
 -- Test if the source is usable.
 ----
-local function TransmogrifySourceTest(sourceID,setID)
+local function TransmogrifySourceTest(sourceID)
   local appInfo = C_TransmogCollection.GetAppearanceInfoBySource(sourceID);
   
   if appInfo and appInfo.appearanceIsUsable and appInfo.isAnySourceValidForPlayer then
@@ -443,23 +588,73 @@ local function IsSetCompletedAndUsable(setID, givenSet)
     set.altSourcesChecked = true;
   end
   
-  for sourceID,collected in pairs(set.sources) do
+  if not set.sourcesCount then
+    set.sourcesCount = 0;
+    for a,b in pairs(set.sources) do
+      set.sourcesCount = set.sourcesCount + 1;
+    end
+  end
+  
+  if set.sourcesCount == 0 then return end
+  
+  local maxMissing = incompletePercents[set.sourcesCount][ExS_Settings.transmogrifierIncompleteFilter];
+  local numMissing = 0;
+  
+  set.slottedSources = {}
+  set.unusableSlottedSources = {}
+  
+  local removeSources = {}
+  local addSources = {}
+  
+  for sourceID,_ in pairs(set.sources) do
+    --invSlot
+    local invSlot = C_TransmogCollection.GetSourceInfo(sourceID).inventorySlot;
+    if not invSlot then
+      invSlot = C_TransmogOutfitInfo.GetTransmogOutfitSlotForInventoryType(C_TransmogCollection.GetSourceInfo(sourceID).invType);
+    end
+    
     local usableSource = false;
+    --if not alt appearance
     if not (set.altSources and set.altSources[sourceID]) then
-      if TransmogrifySourceTest(sourceID,setID) then
+      if TransmogrifySourceTest(sourceID) then
         usableSource = true;
+        set.slottedSources[invSlot] = sourceID;
+      else
+        if ExS_Settings.transmogrifierHideNonUsableSlots then
+          tinsert(removeSources, sourceID)
+        end
+        set.unusableSlottedSources[invSlot] = true;
       end
     else
+      --check the alt appearances
       for i=#set.altSources[sourceID],1,-1 do
         if not TransmogrifySourceTest(set.altSources[sourceID][i]) then
           table.remove(set.altSources[sourceID], i);
         end
       end
       
-      if #set.altSources[sourceID] <= 1 then 
-        if #set.altSources[sourceID] == 1 then usableSource = true; end
+      if #set.altSources[sourceID] <= 1 then
+        --if there were alt appearances but only 1 appearance is usable
+        if #set.altSources[sourceID] == 1 then
+          local sID = sourceID;
+          if set.altSources[sourceID][1] ~= sourceID then
+            local altApp = set.altSources[sourceID][1];
+            tinsert(removeSources, sourceID)
+            tinsert(addSources,altApp)
+            sID = altApp;
+          end
+          usableSource = true;
+          set.slottedSources[invSlot] = sID;
+        --if there were alt appearances but none of the them were usable
+        else
+          if ExS_Settings.transmogrifierHideNonUsableSlots then
+            tinsert(removeSources, sourceID)
+          end
+          set.unusableSlottedSources[invSlot] = true;
+        end
         set.altSources[sourceID] = nil;
         set.altSourceNumbers[sourceID] = nil;
+      --if there were alt appearances and more than 1 are usable
       else
         if #set.altSources[sourceID] < set.altSourceNumbers[sourceID] then
           set.altSourceNumbers[sourceID] = #set.altSources[sourceID];
@@ -468,19 +663,34 @@ local function IsSetCompletedAndUsable(setID, givenSet)
         --if the original source isn't collected, but one of the alt appearances is, need to swap stuff around
         if set.altSources[sourceID][1] ~= sourceID then
           set.altSources[set.altSources[sourceID][1]] = set.altSources[sourceID];
-          set.sources[set.altSources[sourceID][1]] = C_TransmogCollection.GetSourceInfo(set.altSources[sourceID][1]).isCollected;
+          tinsert(addSources,set.altSources[sourceID][1])
           
+          set.slottedSources[invSlot] = set.altSources[sourceID][1];
           set.altSourceNumbers[set.altSources[sourceID][1]] = set.altSourceNumbers[sourceID]
           set.altSourceNumbers[sourceID] = nil;
           set.altSources[sourceID] = nil;
-          set.sources[sourceID] = nil;
+          tinsert(removeSources, sourceID)
+        else
+          set.slottedSources[invSlot] = sourceID;
         end
       end
     end
     
+    
     if not usableSource then
-      return false;
+      --return false;
+      numMissing = numMissing + 1;
+      if numMissing > maxMissing then
+        return false;
+      end
     end
+  end
+  
+  for i=1,#removeSources do
+    set.sources[removeSources[i]] = nil;
+  end
+  for i=1,#addSources do
+    set.sources[addSources[i]] = true;
   end
   
   --remove the alt sources if we are left with none
@@ -494,6 +704,14 @@ local function IsSetCompletedAndUsable(setID, givenSet)
       set.altSources = nil
       set.altSourcesNumbers = nil
     end
+  end
+  
+  if numMissing > 0 then
+    set.collected = false;
+    set.numUsable = set.sourcesCount - numMissing;
+    set.UsablePerc = set.numUsable / set.sourcesCount;
+  else
+    set.collected = true;
   end
   
   return true;
@@ -594,6 +812,26 @@ local function UseSetForTransmogrify(data)
       tinsert(data.altSources[app.altAppearancesDB[data.expansionID+1][data.setID][i][1]], app.altAppearancesDB[data.expansionID+1][data.setID][i][2]);
     end
   end
+  
+  if searchText then
+    local start, _ = string.find(string.lower(data.name), searchText);
+    if start == nil then
+      if data.label then
+        start, _ = string.find(string.lower(data.label), searchText);
+        if start == nil then
+          if data.description then
+            start, _ = string.find(string.lower(data.description), searchText);
+            if start == nil then return; end
+          else
+            return;
+          end
+        end
+      else
+        return;
+      end
+    end
+  end
+  
   -- If we are here and the set is complete, it can be added to the transmogrify list.
   if IsSetCompletedAndUsable(data.setID, data) then
     if IsFavorite(data.setID) then data.favorite = true;end
@@ -614,16 +852,15 @@ local function UseSetForTransmogrify(data)
     elseif app.altLabelAppendDB[data.expansionID+1] and app.altLabelAppendDB[data.expansionID+1][data.setID] then
       data.label = data.label..app.altLabelAppendDB[data.expansionID+1][data.setID];
     end
-    data.collected = true;
     
-    data.slottedSources = {}
-    for a,b in pairs(data.sources) do
-      local invSlot = C_TransmogCollection.GetSourceInfo(a).inventorySlot;
-      if not invSlot then
-        invSlot = C_TransmogOutfitInfo.GetTransmogOutfitSlotForInventoryType(C_TransmogCollection.GetSourceInfo(a).invType);
-      end
-      data.slottedSources[invSlot] = a;
-    end
+    --data.slottedSources = {}
+    --for a,b in pairs(data.sources) do
+    --  local invSlot = C_TransmogCollection.GetSourceInfo(a).inventorySlot;
+    --  if not invSlot then
+    --    invSlot = C_TransmogOutfitInfo.GetTransmogOutfitSlotForInventoryType(C_TransmogCollection.GetSourceInfo(a).invType);
+    --  end
+    --  data.slottedSources[invSlot] = a;
+    --end
     
     table.insert(SetsForTransmogrify, data);
   end
@@ -858,20 +1095,20 @@ local hiddenVisuals = {
   [8] = 94331,--Glove
   [9] = 84223,--Belt
   [10] = 198608,--Pants
-  [11] = 104603--boots
+  [11] = 104603,--boots
 }
-  local slotNames = { app.GetLocalizedString("Helm"),
-                      app.GetLocalizedString("Shoulders"),
-                      app.GetLocalizedString("Back"),
-                      app.GetLocalizedString("Chest"),
-                      app.GetLocalizedString("Tabard"),
-                      app.GetLocalizedString("Shirt"),
-                      app.GetLocalizedString("Wrists"),
-                      app.GetLocalizedString("Gloves"),
-                      app.GetLocalizedString("Waist"),
-                      app.GetLocalizedString("Pants"),
-                      app.GetLocalizedString("Boots"),
-                    };
+local slotNames = { app.GetLocalizedString("Helm"),
+                    app.GetLocalizedString("Shoulders"),
+                    app.GetLocalizedString("Back"),
+                    app.GetLocalizedString("Chest"),
+                    app.GetLocalizedString("Tabard"),
+                    app.GetLocalizedString("Shirt"),
+                    app.GetLocalizedString("Wrists"),
+                    app.GetLocalizedString("Gloves"),
+                    app.GetLocalizedString("Waist"),
+                    app.GetLocalizedString("Pants"),
+                    app.GetLocalizedString("Boots"),
+                  };
 local function SetTransmogToFirstKnownSource(sourceID, slot)
   local s;
   for a,b in pairs(C_TransmogCollection.GetAllAppearanceSources(app.AppID(sourceID))) do
@@ -942,13 +1179,16 @@ local function OnRightClickSet(self, button)
       local but = root:CreateButton(app.GetLocalizedString("xmogApplySpecificSlots"), nil);
       for ind=1,11 do
         local i = ind; if i < 3 then i = i - 1; end
-        if not set.slottedSources[i] then
+        if not set.slottedSources[i] or set.unusableSlottedSources[i] then
           local subbut = but:CreateCheckbox(slotNames[ind],function() return false end,function() return end);
           subbut:SetEnabled(false)
         else
           local subbut = but:CreateCheckbox(slotNames[ind],
                             function()
-                                return set.slottedSources[i] == C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(i,0,0).transmogID;
+                                local setSlot = app.AppID(set.slottedSources[i]);
+                                local outfitSlot = app.AppID(C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(i,0,0).transmogID)
+                                return setSlot == outfitSlot;
+                                --return set.slottedSources[i] == C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(i,0,0).transmogID;
                               end,
                             function()
                               C_TransmogOutfitInfo.SetPendingTransmog(i,0,0,set.slottedSources[i],Enum.TransmogOutfitDisplayType.Assigned);
@@ -1019,6 +1259,7 @@ end
 ----
 -- Create the tooltip when over a set in the sets tab.
 ----
+local UNUSABLE_SLOT_ICON = "|A:Islands-MarkedArea:12:12:0:-1|a";
 local function RefreshTooltip(self)
 	if not self.elementData then
 		return;
@@ -1037,6 +1278,17 @@ local function RefreshTooltip(self)
     GameTooltip_AddDisabledLine(GameTooltip,self.elementData.set.description);
   end
   GameTooltip_AddColoredLine(GameTooltip,_G["EXPANSION_NAME"..(self.elementData.set.expansionID)],app.colors.EXP[self.elementData.set.expansionID])
+  
+  if not self.elementData.set.collected then
+    GameTooltip_AddColoredDoubleLine(GameTooltip,app.GetLocalizedString("transmogrifierNotFullyUsable"),self.elementData.set.numUsable.."/"..self.elementData.set.sourcesCount,app.colors.YELLOW_FONT_COLOR,app.MergeColors(self.elementData.set.UsablePerc))
+    
+    for ind=1,11 do
+      local i = ind; if i < 3 then i = i - 1; end
+      if self.elementData.set.unusableSlottedSources[i] then
+        GameTooltip:AddLine("  "..UNUSABLE_SLOT_ICON..slotNames[ind]);
+      end
+    end
+  end
   
   if app.devMode then
     if self.elementData.set.setID then
@@ -1073,7 +1325,7 @@ local function AddSimpleCheckbox(root, labelName, variableAsString)
 end
 
 ----
---
+--Filter Dropdown
 ----
 local function TransmogrifierInitFilterButton()
 	TransmogFrame.WardrobeCollection.TabContent.SetsFrame.FilterButton:SetupMenu(function(_dropdown, root)
@@ -1098,7 +1350,7 @@ local function TransmogrifierInitFilterButton()
     --Show/Hide partial sets
     button = AddSimpleCheckbox(root, app.GetLocalizedString("HidePartialSets"), "transmogrifierHidePartial");
     
-    local button = root:CreateButton(EXPANSION_FILTER_TEXT,
+    button = root:CreateButton(EXPANSION_FILTER_TEXT,
         nil
       )
       
@@ -1134,6 +1386,43 @@ local function TransmogrifierInitFilterButton()
         end
       )
       subButton:SetResponse(MenuResponse.Refresh);
+    
+    root:CreateDivider();
+    
+    --Allow sets with less that 100% usable pieces
+    button = root:CreateButton(app.GetLocalizedString("transmogrifierMinUsablePerc"),
+        nil
+      )
+    button:SetTooltip(function(tooltip, elementDescription)
+          GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription));
+          GameTooltip_AddNormalLine(tooltip, app.GetLocalizedString("transmogrifierMinUsablePercTT"));
+          GameTooltip_AddDisabledLine(tooltip, app.GetLocalizedString("transmogrifierMinUsablePercTT2"));
+      end)
+      
+    for i = 1,10 do
+      subButton = button:CreateRadio(tostring(i*10).."%",
+        function() return i == ExS_Settings.transmogrifierIncompleteFilter end,
+        function() 
+          ExS_Settings.transmogrifierIncompleteFilter = i;
+          GetUsableSets(true);
+        end
+      )
+      subButton:SetResponse(MenuResponse.CloseAll);
+    end
+    
+    --Hide unusable slots in preview
+    AddSimpleCheckbox(root, app.GetLocalizedString("transmogrifierHideNonusableSlots"), "transmogrifierHideNonUsableSlots")
+    
+    --Sort less than 100% usable sets last
+    button = root:CreateCheckbox(app.GetLocalizedString("transmogrifierSortNotFullyUsableLast"),
+          function() return ExS_Settings.transmogrifierSortNotFullyUsableLast end,
+          function()
+            ExS_Settings.transmogrifierSortNotFullyUsableLast = not ExS_Settings.transmogrifierSortNotFullyUsableLast;
+            
+            SortSets();
+            TransmogFrame.WardrobeCollection.TabContent.SetsFrame:RefreshCollectionEntries();
+          end)
+    button:SetResponse(MenuResponse.Refresh);
       
     root:CreateDivider();
     
@@ -1196,22 +1485,47 @@ end
 -- Load the Transmog system. Then override stuff.
 ----
 app.GetUsableSets = GetUsableSets;
-if not C_AddOns.IsAddOnLoaded("Blizzard_Transmog") then
-  C_AddOns.LoadAddOn("Blizzard_Transmog")
+--if not C_AddOns.IsAddOnLoaded("Blizzard_Transmog") then
+--  C_AddOns.LoadAddOn("Blizzard_Transmog")
+--end
+
+local function InitTheBlizzStuff()
+  TransmogSetModelMixin.OnMouseDown = OnLeftClickSet;
+  TransmogSetModelMixin.OnMouseUp = OnRightClickSet;
+  TransmogSetModelMixin.RefreshTooltip = RefreshTooltip;
+  TransmogSetModelMixin.UpdateSet = UpdateSet;
+
+  TransmogFrame.WardrobeCollection.TabContent.SetsFrame:SetScript("OnShow", TransmogrifierSetsOnShow)
+  TransmogFrame.WardrobeCollection.TabContent.SetsFrame.SearchBox:HookScript("OnTextChanged", function(a, b)
+      local text = TransmogFrame.WardrobeCollection.TabContent.SetsFrame.SearchBox:GetText();
+      if text ~= searchText then
+        if text == "" then
+          searchText = nil;
+        else
+          searchText = string.lower(text)
+        end
+        GetUsableSets(true);
+      end
+    end)
+
+  local TransmogrifierDataProvider = {}
+  TransmogrifierDataProvider.SortSets = SortSets;
+  TransmogrifierDataProvider.GetUsableSets = GetUsableSets;
+  TransmogrifierDataProvider.ClearSets = function() return end
+  TransmogrifierDataProvider.GetAvailableSets = function() return SetsForTransmogrify end
+  TransmogrifierDataProvider.GetSetSourceData = GetSetSourceData;
+  TransmogFrame.WardrobeCollection.TabContent.SetsFrame.setsDataProvider = TransmogrifierDataProvider;
 end
---TransmogFrame:HookScript("OnLoad", function() TransmogrifierOpenedOnce = true; GetUsableSets() end);
 
-TransmogSetModelMixin.OnMouseDown = OnLeftClickSet;
-TransmogSetModelMixin.OnMouseUp = OnRightClickSet;
-TransmogSetModelMixin.RefreshTooltip = RefreshTooltip;
-TransmogSetModelMixin.UpdateSet = UpdateSet;
-
-TransmogFrame.WardrobeCollection.TabContent.SetsFrame:SetScript("OnShow", TransmogrifierSetsOnShow)
-
-local TransmogrifierDataProvider = {}
-TransmogrifierDataProvider.SortSets = SortSets;
-TransmogrifierDataProvider.GetUsableSets = GetUsableSets;
-TransmogrifierDataProvider.ClearSets = function() return end
-TransmogrifierDataProvider.GetAvailableSets = function() return SetsForTransmogrify end
-TransmogrifierDataProvider.GetSetSourceData = GetSetSourceData;
-TransmogFrame.WardrobeCollection.TabContent.SetsFrame.setsDataProvider = TransmogrifierDataProvider;
+local frame = CreateFrame("frame")
+if C_AddOns.IsAddOnLoaded("Blizzard_Transmog") then
+  InitTheBlizzStuff();
+else
+  frame:RegisterEvent("ADDON_LOADED");
+  frame:SetScript("OnEvent", function(self,event,name)
+      if name == "Blizzard_Transmog" then
+        InitTheBlizzStuff();
+        frame:UnregisterEvent("ADDON_LOADED");
+      end
+    end)
+end

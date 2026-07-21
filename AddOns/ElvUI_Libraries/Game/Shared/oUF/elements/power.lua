@@ -85,7 +85,6 @@ local oUF = ns.oUF
 local Private = oUF.Private
 
 local unitSelectionType = Private.unitSelectionType
-
 local unpack = unpack
 
 local UnitClass = UnitClass
@@ -141,14 +140,14 @@ local function UpdateColor(self, event, unit)
 		color =  self.colors.threat[UnitThreatSituation('player', unit)]
 	elseif(element.colorPower) then
 		local pType, pToken, altR, altG, altB = UnitPowerType(unit)
-		if(element.displayType) then
+		if element.displayType then
 			color = self.colors.power[element.displayType]
 		end
 
 		if(not color) then
 			color = self.colors.power[pToken]
 
-			if(element.GetAlternativeColor) then
+			if element.GetAlternativeColor then
 				r, g, b = element:GetAlternativeColor(unit, pType, pToken, altR, altG, altB)
 			elseif(not color and altR) then
 				r, g, b = altR, altG, altB
@@ -170,9 +169,7 @@ local function UpdateColor(self, event, unit)
 		if(element.colorPowerSmooth) then
 			if oUF.isRetail then
 				local curve = color and color:GetCurve()
-				if curve then
-					color = UnitPowerPercent(unit, true, curve)
-				end
+				color = UnitPowerPercent(unit, nil, true, curve)
 			else
 				local adjust = 0 - (element.min or 0)
 				local curValue, maxValue = (element.cur or 1) + adjust, (element.max or 1) + adjust
@@ -254,7 +251,9 @@ local function Update(self, event, unit)
 		displayType, min = element:GetDisplayPower(unit)
 	end
 
-	local cur, max = UnitPower(unit, displayType), UnitPowerMax(unit, displayType)
+	local cur = UnitPower(unit, displayType)
+	local max = UnitPowerMax(unit, displayType)
+
 	if not min then min = 0 end
 
 	element:SetMinMaxValues(min, max)

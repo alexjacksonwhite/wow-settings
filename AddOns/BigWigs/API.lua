@@ -7,6 +7,18 @@ local API = {}
 addonTbl.API = API
 local type, next, error = type, next, error
 
+local function CopyTable(settingsTable)
+	local copy = {}
+	for key, value in next, settingsTable do
+		if type(value) == "table" then
+			copy[key] = CopyTable(value)
+		else
+			copy[key] = value
+		end
+	end
+	return copy
+end
+
 --------------------------------------------------------------------------------
 -- Addons creating bars
 --
@@ -81,6 +93,25 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Configuration
+--
+
+do
+	local list = {
+		["PrivateAuras"] = true,
+	}
+	function API.OpenConfigToPanel(panel)
+		if list[panel] then
+			addonTbl.LoadCoreAndOptions()
+			if BigWigsOptions then
+				BigWigsOptions:Close()
+				BigWigsOptions:Open(panel)
+			end
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Countdown
 --
 
@@ -134,32 +165,185 @@ do
 	end
 end
 
+do
+	local localeTable = {}
+	function API.GetBossModuleLocale(moduleName)
+		if localeTable[moduleName] then
+			return CopyTable(localeTable[moduleName])
+		end
+	end
+	function API.SetBossModuleLocale(moduleName, moduleLocaleTable)
+		if API.IsLocale("enUS") then error("This function is for non-default locales only.") return end
+		if type(moduleName) ~= "string" then error("Module name must be a string.") return end
+		if type(moduleLocaleTable) ~= "table" then error("Locale must be a table.") return end
+		if localeTable[moduleName] then error(("Locale table for module %q already exists."):format(moduleName)) return end
+		localeTable[moduleName] = moduleLocaleTable
+	end
+end
+
+do
+	local currentLocale = GetLocale()
+	function API.IsLocale(localeName)
+		return localeName == currentLocale
+	end
+end
+
 --------------------------------------------------------------------------------
 -- Profile import/export
 --
 
-do
-	-- A custom profile name and callback function is completely optional
-	-- When specified, a callback function will be called with a boolean as the first arg. True if the user accepted, false otherwise
-	local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-	function API.RegisterProfile(addonName, profileString, optionalCustomProfileName, optionalCallbackFunction)
-		if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for profile import.") end
-		if type(profileString) ~= "string" or #profileString < 3 then error("Invalid profile string for profile import.") end
-		if not BigWigsOptions.VerifyAddOnProfileString(profileString) then error("Invalid profile string for profile import.") end
-		if optionalCustomProfileName and (type(optionalCustomProfileName) ~= "string" or #optionalCustomProfileName < 3) then error("Invalid custom profile name for the string you want to import.") end
-		if optionalCallbackFunction and type(optionalCallbackFunction) ~= "function" then error("Invalid custom callback function for the string you want to import.") end
-		addonTbl.LoadCoreAndOptions()
-		BigWigsOptions.SaveImportStringDataFromAddOn(addonName, profileString, optionalCustomProfileName, optionalCallbackFunction)
-	end
+-- addonName: Input the name of YOUR addon, i.e. the addon making the profile request
+-- optionalCustomProfileName: Providing this optional name will create a new profile by that name (if it doesn't already exist) and then swap to it.
+-- optionalCallbackFunction: You can supply a callback function that will return false if the user declined the profile import, and true if the user accepted and the import process has completed.
+function API.RegisterProfile(addonName, profileString, optionalCustomProfileName, optionalCallbackFunction)
+	if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for profile import.") return end
+	if type(profileString) ~= "string" or #profileString < 3 then error("Invalid profile string for profile import.") return end
+	if optionalCustomProfileName and (type(optionalCustomProfileName) ~= "string" or #optionalCustomProfileName < 3) then error("Invalid custom profile name for the string you want to import.") return end
+	if optionalCallbackFunction and type(optionalCallbackFunction) ~= "function" then error("Invalid custom callback function for the string you want to import.") return end
+	addonTbl.LoadCoreAndOptions()
+	local valid, bossExport = BigWigsOptions.VerifyAddOnProfileString(profileString)
+	if not valid or bossExport then error("Invalid profile string for profile import.") return end
+	BigWigsOptions.SaveImportStringDataFromAddOn(addonName, profileString, optionalCustomProfileName, optionalCallbackFunction)
 end
 
--- Input the name of YOUR addon, i.e. the addon making the profile request
-function API.RequestProfile(addonName)
-	if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for profile request.") end
-	local L = API:GetLocale("BigWigs")
-	addonTbl.loaderPublic.Print(L.requestAddonProfile:format(addonName))
+-- addonName: Input the name of YOUR addon, i.e. the addon making the profile request
+-- optionalCallbackFunction: You can supply a callback function that will return false if the user declined the profile import, and true if the user accepted and the import process has completed.
+---- WARNING: If you're calling this API from some UI profile installer, we strongly recommend using a callback function, as this is an async process.
+---- You may want to have your UI state "Waiting..." while the import is in progress, and then continue whenever your callback function is triggered.
+---- This is required as we may need to load multiple addons with bosses in them to apply the profiles, and loading them all in the same execution path could lock up the game.
+function API.ImportBossOptions(addonName, bossString, optionalCallbackFunction)
+	if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for boss import.") return end
+	if type(bossString) ~= "string" or #bossString < 3 then error("Invalid boss string for import.") return end
+	if optionalCallbackFunction and type(optionalCallbackFunction) ~= "function" then error("Invalid custom callback function for the string you want to import.") return end
 	addonTbl.LoadCoreAndOptions()
-	return BigWigsOptions.RequestProfile(addonName)
+	local valid, bossExport = BigWigsOptions.VerifyAddOnProfileString(bossString)
+	if not valid or not bossExport then error("Invalid boss string for import.") return end
+	BigWigsOptions.SaveImportStringDataFromAddOn(addonName, bossString, nil, optionalCallbackFunction)
+end
+
+-- addonName: Input the name of YOUR addon, i.e. the addon making the profile request.
+-- profileName: The profile name you are requesting.
+-- callbackFunction: Receives (profileString, bossString) after the selected options have been loaded.
+-- includeRaids/includeSeasonalDungeons/includeExpansionDungeons: set to true for the boss settings you want to include in the boss export string.
+function API.RequestProfile(addonName, profileName, callbackFunction, includeRaids, includeSeasonalDungeons, includeExpansionDungeons)
+	if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for profile request.") return end
+	if type(profileName) ~= "string" then error("Invalid profile name for profile request.") return end
+	if type(callbackFunction) ~= "function" then error("Invalid callback function for profile request.") return end
+	if includeRaids ~= nil and type(includeRaids) ~= "boolean" then error("Invalid raid export flag for profile request.") return end
+	if includeSeasonalDungeons ~= nil and type(includeSeasonalDungeons) ~= "boolean" then error("Invalid seasonal dungeon export flag for profile request.") return end
+	if includeExpansionDungeons ~= nil and type(includeExpansionDungeons) ~= "boolean" then error("Invalid expansion dungeon export flag for profile request.") return end
+	if not API.IsValidProfile(profileName) then error("The profile being requested doesn't exist.") return end
+	local L = API:GetLocale("BigWigs")
+	addonTbl.loaderPublic.Print(L.requestAddonProfile:format(addonName, profileName))
+	addonTbl.LoadCoreAndOptions()
+	BigWigsOptions.RequestProfile(addonName, profileName, callbackFunction, includeRaids, includeSeasonalDungeons, includeExpansionDungeons)
+end
+
+-- profileName: The profile name to check the validity of.
+function API.IsValidProfile(profileName)
+	if type(profileName) ~= "string" then error("Cannot check the validity of a profile that isn't a string.") return end
+	local profileList = API.GetProfileList()
+	for i = 1, #profileList do
+		if profileList[i] == profileName then
+			return true
+		end
+	end
+	return false
+end
+
+-- Return the name of the current profile
+function API.GetProfileName()
+	local name = addonTbl.loaderPublic.db:GetCurrentProfile()
+	return name
+end
+
+-- Return a table containing all profile names
+function API.GetProfileList()
+	local profileList = {}
+	addonTbl.loaderPublic.db:GetProfiles(profileList)
+	return profileList
+end
+
+do
+	local popup = CreateFrame("Frame", nil, UIParent)
+	popup:Hide()
+	popup:SetPoint("CENTER", UIParent, "CENTER")
+	popup:SetSize(320, 72)
+	popup:EnableMouse(true) -- Do not allow click-through on the frame
+	popup:SetFrameStrata("TOOLTIP")
+	popup:SetFrameLevel(120) -- Lots of room to draw under it
+	popup:SetFixedFrameStrata(true)
+	popup:SetFixedFrameLevel(true)
+
+	local border = CreateFrame("Frame", nil, popup, "DialogBorderOpaqueTemplate")
+	border:SetAllPoints(popup)
+
+	local textFrame = popup:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	textFrame:SetSize(290, 0)
+	textFrame:SetPoint("TOP", 0, -16)
+	textFrame:SetText("BigWigs")
+
+	local function newButton(newText)
+		local button = CreateFrame("Button", nil, popup)
+		button:SetSize(128, 21)
+		button:SetNormalFontObject(GameFontNormal)
+		button:SetHighlightFontObject(GameFontHighlight)
+		button:SetNormalTexture(130763) -- "Interface\\Buttons\\UI-DialogBox-Button-Up"
+		button:GetNormalTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
+		button:SetPushedTexture(130761) -- "Interface\\Buttons\\UI-DialogBox-Button-Down"
+		button:GetPushedTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
+		button:SetHighlightTexture(130762) -- "Interface\\Buttons\\UI-DialogBox-Button-Highlight"
+		button:GetHighlightTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
+		button:SetText(newText)
+		return button
+	end
+
+	local acceptButton = newButton(ACCEPT)
+	acceptButton:SetPoint("BOTTOMRIGHT", popup, "BOTTOM", -6, 16)
+	local cancelButton = newButton(CANCEL)
+	cancelButton:SetPoint("LEFT", acceptButton, "RIGHT", 13, 0)
+	popup:SetScript("OnKeyDown", function(_, key)
+		if key == "ESCAPE" then
+			cancelButton:Click()
+		end
+	end)
+
+	-- addonName: Input the name of YOUR addon, i.e. the addon making the profile request
+	-- profileName: If the profile you're trying to swap to doesn't exist, this function will return false, it will return true if the profile was found and the popup was displayed to the user
+	-- optionalCallbackFunction: You can supply a callback function that will return false if the user declined the profile import, and true if the user accepted.
+	function API.SwapProfile(addonName, profileName, optionalCallbackFunction)
+		if type(addonName) ~= "string" or #addonName < 3 then error("Invalid addon name for profile import.") return end
+		if type(profileName) ~= "string" then error("Invalid profile name for profile import.") return end
+		if not API.IsValidProfile(profileName) then return false end
+		if optionalCallbackFunction and type(optionalCallbackFunction) ~= "function" then error("Invalid custom callback function for the profile you want to swap to.") return end
+		if profileName == API.GetProfileName() then error("You cannot swap to the same profile.") return end
+		popup:Show()
+		textFrame:SetText(API:GetLocale("BigWigs").confirm_profile_swap:format(addonName, profileName))
+		local height = 61 + textFrame:GetHeight()
+		popup:SetHeight(height)
+
+		acceptButton:ClearAllPoints()
+		acceptButton:SetPoint("BOTTOMRIGHT", popup, "BOTTOM", -6, 16)
+
+		acceptButton:SetScript("OnClick", function()
+			popup:Hide()
+			acceptButton:SetScript("OnClick", nil)
+			cancelButton:SetScript("OnClick", nil)
+			addonTbl.loaderPublic.db:SetProfile(profileName)
+			if optionalCallbackFunction then
+				optionalCallbackFunction(true)
+			end
+		end)
+		cancelButton:SetScript("OnClick", function()
+			popup:Hide()
+			cancelButton:SetScript("OnClick", nil)
+			acceptButton:SetScript("OnClick", nil)
+			if optionalCallbackFunction then
+				optionalCallbackFunction(false)
+			end
+		end)
+		return true
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -193,6 +377,36 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Specialization (LibSpecialization)
+--
+
+do
+	local listID, listRole, listPosition = {}, {}, {}
+	do
+		local LibSpec = LibStub("LibSpecialization", true)
+		if LibSpec then
+			local function addToTable(specID, role, position, playerName)
+				listID[playerName] = specID
+				listRole[playerName] = role
+				listPosition[playerName] = position
+			end
+			local lsTable = {}
+			LibSpec.RegisterGroup(lsTable, addToTable)
+			LibSpec.RegisterGuild(lsTable, addToTable)
+		end
+	end
+	function API.GetSpecializationID(playerName)
+		return listID[playerName]
+	end
+	function API.GetSpecializationRole(playerName)
+		return listRole[playerName]
+	end
+	function API.GetSpecializationPosition(playerName)
+		return listPosition[playerName]
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Spell renames
 --
 
@@ -213,46 +427,62 @@ end
 -- Tools/Plugins option tables
 --
 
+do -- Tools
+	local tbl = {}
+	-- Get all AceGUI option tables under the "Tools" category
+	function API.GetToolOptions()
+		return CopyTable(tbl)
+	end
+	-- Register an AceGUI options table for a module under the "Tools" category
+	function API.RegisterToolOptions(key, settingsTable)
+		if type(key) ~= "string" then error("The key needs to be a string.") end
+		if type(settingsTable) ~= "table" then error("The settings table needs to be a table.") end
+		tbl[key] = settingsTable
+	end
+end
+
+do -- Plugins
+	local tbl = {}
+	-- Get all AceGUI option tables under the "Tools" category
+	function API.GetPluginOptions()
+		return CopyTable(tbl)
+	end
+	-- Register an AceGUI options table for a module under the "Tools" category
+	function API.RegisterPluginOptions(key, settingsTable)
+		if type(key) ~= "string" then error("The key needs to be a string.") end
+		if type(settingsTable) ~= "table" then error("The settings table needs to be a table.") end
+		tbl[key] = settingsTable
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Tooltip
+--
+
 do
-	local function CopyTable(settingsTable)
-		local copy = {}
-		for key, value in next, settingsTable do
-			if type(value) == "table" then
-				copy[key] = CopyTable(value)
-			else
-				copy[key] = value
-			end
-		end
-		return copy
+	local bwTooltip = CreateFrame("GameTooltip", "BigWigsTooltip", UIParent, "GameTooltipTemplate")
+	function API.GetTooltip()
+		return bwTooltip
 	end
+end
 
-	-- Tools
-	do
-		local tbl = {}
-		-- Get all AceGUI option tables under the "Tools" category
-		function API.GetToolOptions()
-			return CopyTable(tbl)
-		end
-		-- Register an AceGUI options table for a module under the "Tools" category
-		function API.RegisterToolOptions(key, settingsTable)
-			if type(key) ~= "string" then error("The key needs to be a string.") end
-			if type(settingsTable) ~= "table" then error("The settings table needs to be a table.") end
-			tbl[key] = settingsTable
-		end
-	end
+--------------------------------------------------------------------------------
+-- Utility
+--
 
-	-- Plugins
-	do
-		local tbl = {}
-		-- Get all AceGUI option tables under the "Tools" category
-		function API.GetPluginOptions()
-			return CopyTable(tbl)
-		end
-		-- Register an AceGUI options table for a module under the "Tools" category
-		function API.RegisterPluginOptions(key, settingsTable)
-			if type(key) ~= "string" then error("The key needs to be a string.") end
-			if type(settingsTable) ~= "table" then error("The settings table needs to be a table.") end
-			tbl[key] = settingsTable
+do
+	local floor = math.floor
+	function API.SecondsToTime(seconds, noFloat)
+		local L = API:GetLocale("BigWigs")
+		if seconds > 60 then
+			local min = floor(seconds/60)
+			local sec = seconds % 60
+			return L.shortMinutesAndSeconds:format(min, sec)
+		elseif seconds < 10 and not noFloat then
+			local sec = floor(seconds * 10) / 10 -- Turn 9.965 into 9.9 not 10
+			return L.shortSubTenSeconds:format(sec)
+		else
+			return L.shortSecondsOnly:format(seconds)
 		end
 	end
 end
@@ -276,6 +506,22 @@ do
 			list[k] = L[k]
 		end
 		return list
+	end
+end
+
+do
+	local pcall = pcall
+	local dummy = UIParent:CreateFontString()
+	dummy:Hide()
+	local IsKnownFile = C_UIFileAsset and C_UIFileAsset.IsKnownFile -- XXX [Mainline:✓ MoP:✗ Wrath:✗ TBC:✗ Vanilla:✗]
+	function API.IsValidMediaPath(mediaPath)
+		if IsKnownFile then
+			local result = IsKnownFile(mediaPath)
+			return result
+		else
+			local result = pcall(dummy.SetFont, dummy, mediaPath, 10)
+			return result
+		end
 	end
 end
 

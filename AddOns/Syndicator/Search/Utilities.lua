@@ -13,10 +13,10 @@ function addonTable.Search.GetBaseInfoFromList(cachedItems)
 end
 
 function addonTable.Search.GetExpansionInfo(itemID)
-  if ItemVersion then
-    local itemVersionDetails = ItemVersion.API:getItemVersion(itemID, true)
+  if ItemVersion and ItemVersion.API.GetItemVersion then
+    local itemVersionDetails = ItemVersion.API.GetItemVersion(itemID, true)
     if itemVersionDetails then
-      return itemVersionDetails.major
+      return itemVersionDetails.expansion.major
     end
   end
   if ATTC and ATTC.SearchForField then
@@ -157,7 +157,7 @@ do
   }
   priceSources["tradeskillmaster-dbregionsaleavg"] = {
     func = function(itemLink)
-      return TSM_API.GetCustomPriceValue("dbregionmarketavg", TSM_API.ToItemString(itemLink))
+      return TSM_API.GetCustomPriceValue("dbregionsaleavg", TSM_API.ToItemString(itemLink))
     end,
     validation = function() return TSM_API ~= nil end
   }

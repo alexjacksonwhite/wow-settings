@@ -89,7 +89,6 @@ end
 
 function NP:Construct_TargetIndicator(nameplate)
 	local TargetIndicator = CreateFrame('Frame', '$parentTargetIndicator', nameplate)
-	TargetIndicator:SetFrameLevel(0)
 
 	TargetIndicator.Shadow = CreateFrame('Frame', nil, TargetIndicator, 'BackdropTemplate')
 	TargetIndicator.Shadow:Hide()
@@ -118,6 +117,8 @@ function NP:Update_TargetIndicator(nameplate)
 
 	local tdb = NP.db.units.TARGET
 	local indicator = nameplate.TargetIndicator
+	indicator:SetFrameLevel(0)
+
 	indicator.arrow = E.Media.Arrows[NP.db.units.TARGET.arrow] or E.Media.Arrows.Arrow9
 	indicator.lowHealthThreshold = NP.db.lowHealthThreshold
 	indicator.preferGlowColor = NP.db.colors.preferGlowColor
@@ -306,24 +307,28 @@ function NP:Update_Cutaway(nameplate)
 end
 
 function NP:Construct_PrivateAuras(nameplate)
-	return CreateFrame('Frame', nameplate.frameName..'PrivateAuras', nameplate.RaisedElement)
+	local element = CreateFrame('Frame', nameplate.frameName..'PrivateAuras', nameplate.RaisedElement)
+	element.owner = nameplate
+
+	return element
 end
 
 function NP:Update_PrivateAuras(nameplate, disable)
-	if not E.Retail then return end -- dont exist on classic
+	local element = E.Retail and nameplate.PrivateAuras
+	if not element then return end
 
-	if nameplate.PrivateAuras then
-		PA:RemoveAuras(nameplate.PrivateAuras)
-	end
+	PA:RemoveAuras(element)
 
 	local plateDB = not disable and NP:PlateDB(nameplate)
 	local db = plateDB and plateDB.privateAuras
-	if db and db.enable then
-		PA:SetupPrivateAuras(db, nameplate.PrivateAuras, nameplate.unit)
+	element.db = db or nil
 
-		nameplate.PrivateAuras:ClearAllPoints()
-		nameplate.PrivateAuras:Point(E.InversePoints[db.parent.point], nameplate, db.parent.point, db.parent.offsetX, db.parent.offsetY)
-		nameplate.PrivateAuras:Size(db.icon.size)
-		nameplate.PrivateAuras:SetFrameLevel(16)
+	if db and db.enable then
+		element:SetFrameLevel(16)
+		element:ClearAllPoints()
+		element:Point(db.parent.invertAnchor and E.InversePoints[db.parent.point] or db.parent.anchorPoint, nameplate, db.parent.point, db.parent.offsetX, db.parent.offsetY)
+		element:Size(db.icon.size)
+
+		PA:SetupAuras(element)
 	end
 end

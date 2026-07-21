@@ -10,7 +10,7 @@ CraftSim.CRAFT_BUFFS = CraftSim.CRAFT_BUFFS
 ---@class CraftSim.CRAFT_BUFFS.UI
 CraftSim.CRAFT_BUFFS.UI = {}
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.CraftBuffs.UI")
+local Logger = CraftSim.DEBUG:RegisterLogger("CraftBuffs.UI")
 
 ---@type table<string, boolean>
 CraftSim.CRAFT_BUFFS.simulatedBuffs = {}
@@ -33,12 +33,12 @@ function CraftSim.CRAFT_BUFFS.UI:Init()
         offsetY = offsetY,
         offsetX = offsetX,
         frameID = CraftSim.CONST.FRAMES.CRAFT_BUFFS,
-        title = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CRAFT_BUFFS_TITLE),
+        title = CraftSim.LOCAL:GetText("CRAFT_BUFFS_TITLE"),
         collapseable = true,
         closeable = true,
         moveable = true,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_CRAFT_BUFFS"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_CRAFT_BUFFS"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = CraftSim.CONST.MODULES_FRAME_STRATA,
@@ -56,15 +56,15 @@ function CraftSim.CRAFT_BUFFS.UI:Init()
         offsetY = offsetY,
         offsetX = offsetX,
         frameID = CraftSim.CONST.FRAMES.CRAFT_BUFFS_WORKORDER,
-        title = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CRAFT_BUFFS_TITLE) ..
+        title = CraftSim.LOCAL:GetText("CRAFT_BUFFS_TITLE") ..
             " " ..
-            CraftSim.GUTIL:ColorizeText(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.SOURCE_COLUMN_WO),
+            CraftSim.GUTIL:ColorizeText(CraftSim.LOCAL:GetText("SOURCE_COLUMN_WO"),
                 CraftSim.GUTIL.COLORS.GREY),
         collapseable = true,
         closeable = true,
         moveable = true,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_CRAFT_BUFFS"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_CRAFT_BUFFS"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = CraftSim.CONST.MODULES_FRAME_STRATA,
@@ -82,10 +82,10 @@ function CraftSim.CRAFT_BUFFS.UI:Init()
         frame.content.simulateBuffSelector = GGUI.CheckboxSelector {
             parent = frame.content, anchorPoints = { { anchorParent = frame.title.frame, anchorA = "TOP", anchorB = "BOTTOM", offsetY = -5 } },
             sizeX = 30, sizeY = 25,
-            label = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CRAFT_BUFFS_SIMULATE_BUTTON),
+            label = CraftSim.LOCAL:GetText("CRAFT_BUFFS_SIMULATE_BUTTON"),
             savedVariablesTable = CraftSim.CRAFT_BUFFS.simulatedBuffs,
             onSelectCallback = function()
-                CraftSim.INIT:TriggerModuleUpdate()
+                CraftSim.MODULES:UpdateUI()
             end,
         }
 

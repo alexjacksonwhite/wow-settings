@@ -169,9 +169,7 @@ L["STRING_CUSTOM_TARGET_DESC"] = [=[행위자의 대상입니다.
 
 오른쪽에 있는 버튼은 공격대 전투 중 npc들의 목록을 표시합니다.]=]
 L["STRING_CUSTOM_TEMPORARILY"] = " (|cFFFFC000임시|r)"
-L["STRING_CUSTOM_TEXTURE_GUIDE"] = [=[월드 오브 워크래프트 클라이언트에서 텍스쳐 파일을 열기 위해서는 .TGA 형식의 파일이 필요하며, 높이와 너비는 8의 배수여야 합니다.
-
-텍스쳐를 /WoW Install Folder/retail/Interface/ 에 넣으십시요.]=]
+L["STRING_CUSTOM_TEXTURE_GUIDE"] = "월드 오브 워크래프트 클라이언트에서 텍스쳐 파일을 열기 위해서는 .TGA 형식의 파일이 필요하며, 높이와 너비는 8의 배수여야 합니다. 텍스쳐를 /WoW Install Folder/retail/Interface/ 에 넣으십시요."
 L["STRING_DAMAGE"] = "피해"
 L["STRING_DAMAGE_DPS_IN"] = "받은 DPS:"
 L["STRING_DAMAGE_FROM"] = "피해 출처"
@@ -309,10 +307,7 @@ L["STRING_KEYBIND_WINDOW_REPORT_HEADER"] = "데이터 보고하기"
 L["STRING_KEYSTONE_ADD_TO_FRIENDS_TOOLTIP"] = "캐릭터를 친구 목록에 추가 (배틀넷 친구 요청 아님)"
 L["STRING_KEYSTONE_CLICK_TO_VIEW_SCOREBOARD"] = "점수판을 보려면 클릭하세요."
 L["STRING_KEYSTONE_DND_TOOLTIP"] = "당신의 쐐기돌은 길드나 친구들에게 전송되지 않습니다. 그룹에 있는 동안에만 전송됩니다."
---[[Translation missing --]]
-L["STRING_KEYSTONE_LIFETIME_LIKES_YOU_GAVE"] = [=[Life-time likes you gave for this player through the 'GG' button in the |cFFFFFF00Details! Damage Meter Mythic+|r addon.
-
-View run breakdown by selecting a Mythic+ run you did with this player.]=]
+L["STRING_KEYSTONE_LIFETIME_LIKES_YOU_GAVE"] = "이 플레이어에게 제공한 좋아요는 |cFFFFFF00Details! Damage Meter Mythic+|r 애드온의 'GG' 버튼을 통해 확인할 수 있습니다. 이 플레이어와 함께 한 Mythic+ 실행을 선택하여 실행 내역을 확인하세요."
 L["STRING_KEYSTONE_NO_MYTHICPLUS_ADDON"] = "신화+ 애드온이 없습니다."
 L["STRING_KEYSTONE_REQUEST_FROM_GUILD"] = "길드의 요청"
 L["STRING_KILLED"] = "죽임"
@@ -440,6 +435,10 @@ L["STRING_OPTIONS_ANIMATESCROLL_DESC"] = "활성화하면 스크롤 바가 표�
 L["STRING_OPTIONS_APPEARANCE"] = "외형"
 L["STRING_OPTIONS_ATTRIBUTE_TEXT"] = "제목 문자 설정"
 L["STRING_OPTIONS_ATTRIBUTE_TEXT_DESC"] = "창의 제목 문자를 조정하는 옵션입니다."
+--[[Translation missing --]]
+L["STRING_OPTIONS_AUTO_COMBATLOG"] = "Auto Start Combatlog"
+--[[Translation missing --]]
+L["STRING_OPTIONS_AUTO_COMBATLOG_DESC"] = "Automatically start and stop logging combat to the combatlog.txt file when you enter or leave a raid or dungeon."
 L["STRING_OPTIONS_AUTO_SWITCH"] = "모든 역할 |cFFFFAA00(전투 중)|r"
 L["STRING_OPTIONS_AUTO_SWITCH_COMBAT"] = "|cFFFFAA00(전투 중)|r"
 L["STRING_OPTIONS_AUTO_SWITCH_DAMAGER_DESC"] = "공격 담당일 때 이 창에 선택한 항목이나 플러그인을 표시합니다."
@@ -922,6 +921,16 @@ L["STRING_OPTIONS_PERFORMANCECAPTURES_DESC"] = "전투 데이터 수집과 분�
 L["STRING_OPTIONS_PERFORMANCEPROFILES_ANCHOR"] = "성능 프로필:"
 L["STRING_OPTIONS_PICONS_DIRECTION"] = "오른쪽에 플러그인 붙이기"
 L["STRING_OPTIONS_PICONS_DIRECTION_DESC"] = "체크하면 메뉴 버튼의 오른쪽에 플러그인 버튼이 표시됩니다."
+--[[Translation missing --]]
+L["STRING_OPTIONS_PLAYERNAME"] = "Player Name"
+--[[Translation missing --]]
+L["STRING_OPTIONS_PLAYERNAME_AUTO_ALIGNMENT"] = "Auto Alignment"
+--[[Translation missing --]]
+L["STRING_OPTIONS_PLAYERNAME_AUTO_ALIGNMENT_DESC"] = "Disable this only if you experience player name alignment issues."
+--[[Translation missing --]]
+L["STRING_OPTIONS_PLAYERNAME_AUTO_WIDTH"] = "Length Auto"
+--[[Translation missing --]]
+L["STRING_OPTIONS_PLAYERNAME_WIDTH"] = "Length"
 L["STRING_OPTIONS_PLUGINS"] = "플러그인"
 L["STRING_OPTIONS_PLUGINS_AUTHOR"] = "제작자"
 L["STRING_OPTIONS_PLUGINS_NAME"] = "이름"
@@ -1101,6 +1110,8 @@ L["STRING_OPTIONS_SEGMENTSSAVE"] = "세분화 저장"
 L["STRING_OPTIONS_SEGMENTSSAVE_DESC"] = [=[게임 세션 간에 얼마나 많은 세분화를 저장할 지 설정합니다.
 
 값이 클수록 캐릭터가 접속 종료하는 데 시간이 오래 걸릴 수 있습니다.]=]
+--[[Translation missing --]]
+L["STRING_OPTIONS_SELECT_TEMPLATE"] = "Select Template"
 L["STRING_OPTIONS_SENDFEEDBACK"] = "피드백"
 L["STRING_OPTIONS_SHOW_SIDEBARS"] = "테두리 표시"
 L["STRING_OPTIONS_SHOW_SIDEBARS_DESC"] = "창 테두리를 표시하거나 숨깁니다."
@@ -1188,6 +1199,10 @@ L["STRING_OPTIONS_TEXT_OUTLINE"] = "텍스트 외곽선"
 L["STRING_OPTIONS_TEXT_RIGHT_ANCHOR"] = "우측 문자:"
 L["STRING_OPTIONS_TEXT_ROUTILINE_DESC"] = "우측 문자에 외곽선을 켜거나 끕니다."
 L["STRING_OPTIONS_TEXT_ROWICONS_ANCHOR"] = "아이콘:"
+--[[Translation missing --]]
+L["STRING_OPTIONS_TEXT_SHADOWCOLOR"] = "Shadow Color"
+--[[Translation missing --]]
+L["STRING_OPTIONS_TEXT_SHADOWOFFSET"] = "Shadow Offset %s"
 L["STRING_OPTIONS_TEXT_SHOW_BRACKET"] = "괄호"
 L["STRING_OPTIONS_TEXT_SHOW_BRACKET_DESC"] = "백분율과 초당 수치 영역을 열고 닫을 부호를 선택하세요."
 L["STRING_OPTIONS_TEXT_SHOW_PERCENT"] = "백분율 표시"
@@ -1264,6 +1279,10 @@ L["STRING_OPTIONS_TOOLTIPS_BACKGROUNDCOLOR_DESC"] = "배경에 사용할 색상�
 L["STRING_OPTIONS_TOOLTIPS_BORDER_COLOR_DESC"] = "테두리 색상을 변경합니다."
 L["STRING_OPTIONS_TOOLTIPS_BORDER_SIZE_DESC"] = "테두리 크기를 변경합니다."
 L["STRING_OPTIONS_TOOLTIPS_BORDER_TEXTURE_DESC"] = "테두리 텍스쳐 파일을 수정합니다."
+--[[Translation missing --]]
+L["STRING_OPTIONS_TOOLTIPS_DISABLE"] = "Disable Tooltips"
+--[[Translation missing --]]
+L["STRING_OPTIONS_TOOLTIPS_DISABLE_DESC"] = "Disable tooltips for the selected window."
 L["STRING_OPTIONS_TOOLTIPS_FONTCOLOR"] = "문자 색상"
 L["STRING_OPTIONS_TOOLTIPS_FONTCOLOR_DESC"] = "툴팁 문자에 사용할 색상을 변경합니다."
 L["STRING_OPTIONS_TOOLTIPS_FONTFACE"] = "문자 글꼴"
@@ -1420,6 +1439,8 @@ L["STRING_OPTIONSMENU_TOOLTIP"] = "툴팁"
 L["STRING_OPTIONSMENU_WALLPAPER"] = "창: 배경화면"
 L["STRING_OPTIONSMENU_WINDOW"] = "창: 일반"
 L["STRING_OPTIONSMENU_WINDOWBODY"] = "창 설정"
+--[[Translation missing --]]
+L["STRING_OR"] = "Or"
 L["STRING_OVERALL"] = "종합"
 L["STRING_OVERHEAL"] = "초과 치유"
 L["STRING_OVERHEALED"] = "초과 치유됨"

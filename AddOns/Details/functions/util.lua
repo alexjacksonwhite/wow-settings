@@ -78,7 +78,10 @@
 	---@field UpdateToKFunctions fun(self:details)
 	---@field ArePlayersInCombat fun(self:details):boolean
 
-
+	---rule 3: show total, dps and percent
+	---rule 2: show total and dps
+	---rule 1: show total and percent
+	---rule -1: show only total
 	function Details:SimpleFormat(fontString2, fontString3, fontString4, total, perSecond, perCent, ruleToUse)
 		if Details.righttext_simple_formatting.enabled then
 			if (ruleToUse == 3) then
@@ -119,6 +122,216 @@
 				fontString4:SetText(total)
 			end
 		end
+	end
+
+	---@class adaptersettings : table
+	---@field sessionId number
+	---@field sessionType number
+	---@field sourceData damagemeter_combat_source
+	---@field actorName string
+	---@field actorGUID string
+	---@field classFilename string
+	---@field damageMeterType number
+	---@field specIconID number
+	---@field spec number
+	---@field isPlayer boolean
+	---@field mainDisplay number
+	---@field subDisplay number
+	---@field blzSpecIcon number
+
+	---@param instance instance
+	function Details:MakeActorAdaptersForSession(instance)
+		local sources = instance:GetSources()
+		local adapters = {}
+		for i = 1, #sources do
+			---@type damagemeter_combat_source
+			local sourceData = sources[i]
+			local actorName = sourceData.name
+			---@type adaptersettings
+			local adapterSettings = Details:MakeSettingsForAdapter(instance, actorName, sourceData)
+			local adapter = Details:MakeActorAdapter(adapterSettings)
+			table.insert(adapters, adapter)
+		end
+		return adapters
+	end
+
+	---@param instance instance
+	---@param actorName string
+	---@return adaptersettings
+	function Details:MakeSettingsForAdapter(instance, actorName, sourceData)
+		local sessionId = instance:GetNewSegmentId()
+		local sessionType = instance:GetSegmentType()
+		local mainDisplay, subDisplay = instance:GetDisplay()
+		---@type damagemeter_combat_source
+		sourceData = sourceData or instance:GetSourceActorFromName(actorName) --attempt to index local 'sourceData' (a nil value) after finish a dungeon
+		actorName = actorName or sourceData.name
+		local actorGUID = sourceData.sourceGUID --util.lua:168: attempt to index local 'sourceData' (a nil value)
+		local classFilename = sourceData.classFilename
+		local damageMeterType = instance:GetAttributeType()
+		local blzSpecIcon = sourceData.specIconID
+		local specInfo = detailsFramework:GetSpecInfoFromSpecIcon(blzSpecIcon)
+		local adapterSettings = {
+			sessionId = sessionId,
+			sessionType = sessionType,
+			sourceData = sourceData,
+			actorName = actorName,
+			actorGUID = actorGUID,
+			classFilename = classFilename,
+			damageMeterType = damageMeterType,
+			specIconID = blzSpecIcon,
+			mainDisplay = mainDisplay,
+			subDisplay = subDisplay,
+			blzSpecIcon = blzSpecIcon,
+			spec = specInfo and specInfo.specId,
+			isPlayer = sourceData.isLocalPlayer,
+		}
+		return adapterSettings
+	end
+
+	---@class adapter : actor
+	---@field __is_adapter boolean
+	---@field session damagemeter_combat_session
+	---@field isPlayer boolean
+
+	---@param self details
+	---@param settingsTable adaptersettings
+	---@return adapter
+	function Details:MakeActorAdapter(settingsTable)
+		local segmentType = settingsTable.sessionType
+		local segmentId = settingsTable.sessionId
+		local attributeId = settingsTable.damageMeterType
+		local adapter = {
+			__is_adapter = true,
+			custom = 0,
+			damage_from = {},
+			pets = {},
+			raid_targets = {},
+			friendlyfire_total = 0,
+			friendlyfire = {},
+			targets = {},
+			avoidable_damage = 0,
+			avoidable_damage_sources = {},
+			isPlayer = settingsTable.isPlayer,
+		}
+		local session
+
+		detailsFramework:Mixin(adapter, Details222.Mixins.ActorMixin)
+
+		if Details222.B.IsSegmentType(segmentType) then
+			session = Details222.B.GetSegment("Type", segmentType, attributeId)
+		else
+			session = Details222.B.GetSegment("ID", segmentId, attributeId)
+		end
+
+		if not session then return {} end
+
+		local sourceData = settingsTable.sourceData
+
+		adapter.nome = settingsTable.actorName
+		adapter.serial = settingsTable.actorGUID
+		adapter.classe = settingsTable.classFilename
+		adapter.specIconID = settingsTable.specIconID
+		adapter.total_extra = 0
+		adapter.totalabsorbed = 0
+		adapter.grupo = true
+		adapter.specIcon = settingsTable.blzSpecIcon
+		adapter.session = session
+		adapter.spec = settingsTable.spec
+
+		adapter.damage_taken = 0
+		adapter.total = sourceData.totalAmount
+		adapter.total_without_pet = sourceData.totalAmount
+		adapter.last_dps = sourceData.amountPerSecond
+
+		local spellContainerClass	= 	Details.container_habilidades
+		local damageClass	=	Details.atributo_damage
+		local healingClass =	Details.atributo_heal
+		local energyClass =		Details.atributo_energy
+		local utilityClass		=	Details.atributo_misc
+
+		if settingsTable.isPlayer then
+			adapter.serial = UnitGUID("player")
+		end
+
+		if (attributeId >= 0 and attributeId <= 3) then
+			if attributeId >= 0 and attributeId <= 1 then
+				adapter.spells = spellContainerClass:NovoContainer(Details.container_type.CONTAINER_DAMAGE_CLASS)
+				adapter.total = sourceData.totalAmount
+				setmetatable(adapter, damageClass)
+
+				--spells
+				local spells = Details222.BParser.GetSpells(segmentType, segmentId, attributeId, adapter.serial)
+
+				for j = 1, #spells.combatSpells do
+					local thisSpell = spells.combatSpells[j]
+					local bCanCreateSpellIfMissing = true
+					local spellTable = adapter.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DAMAGE")
+					spellTable.total = thisSpell.totalAmount
+					spellTable.id = thisSpell.spellID
+					spellTable.counter = 1
+				end
+
+			elseif attributeId >= 2 and attributeId <= 3 then
+				setmetatable(adapter, healingClass)
+				adapter.spells = spellContainerClass:NovoContainer(Details.container_type.CONTAINER_HEAL_CLASS)
+				adapter.total = sourceData.totalAmount
+
+				--spells
+				local spells = Details222.BParser.GetSpells(segmentType, segmentId, attributeId, adapter.serial)
+				for j = 1, #spells.combatSpells do
+					local thisSpell = spells.combatSpells[j]
+					local bCanCreateSpellIfMissing = true
+					local spellTable = adapter.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_HEAL")
+					spellTable.total = thisSpell.totalAmount
+					spellTable.id = thisSpell.spellID
+					spellTable.counter = 1
+				end
+			end
+
+		elseif attributeId == 8 then
+			adapter.avoidable_damage = sourceData.totalAmount
+			adapter.avoidable_damage_dps = sourceData.amountPerSecond
+			adapter.avoidable_damage_sources = {}
+
+		elseif attributeId == 4 then
+			setmetatable(adapter, utilityClass)
+			adapter.interrupt = sourceData.totalAmount
+			adapter.interrupt_cast_overlap = 0
+			adapter.interrupt_targets = {}
+			adapter.interrompeu_oque = {}
+			adapter.interrupt_spells = spellContainerClass:CreateSpellContainer(Details.container_type.CONTAINER_MISC_CLASS)
+
+			--spells
+			local spells = Details222.BParser.GetSpells(segmentType, segmentId, attributeId, adapter.serial)
+			for j = 1, #spells.combatSpells do
+				local thisSpell = spells.combatSpells[j]
+				local bCanCreateSpellIfMissing = true
+				local spellTable = adapter.interrupt_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_INTERRUPT")
+				spellTable.total = thisSpell.totalAmount
+				spellTable.id = thisSpell.spellID
+				spellTable.counter = 1
+			end
+
+		elseif attributeId == 6 then
+			setmetatable(adapter, utilityClass)
+			adapter.dispell = sourceData.totalAmount
+			adapter.dispell_targets = {}
+			adapter.dispell_spells = spellContainerClass:CreateSpellContainer(Details.container_type.CONTAINER_MISC_CLASS)
+			adapter.dispell_oque = {}
+
+			--spells
+			local spells = Details222.BParser.GetSpells(segmentType, segmentId, attributeId, adapter.serial)
+			for j = 1, #spells.combatSpells do
+				local thisSpell = spells.combatSpells[j]
+				local bCanCreateSpellIfMissing = true
+				local spellTable = adapter.dispell_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DISPEL")
+				spellTable.total = thisSpell.totalAmount
+				spellTable.id = thisSpell.spellID
+				spellTable.counter = 1
+			end
+		end
+
+		return adapter
 	end
 
 	local playerRealmName = GetRealmName()
@@ -311,6 +524,10 @@
 		frame.fading_out = nil
 		frame.fading_in = true
 
+		if Details.no_fade_animation then
+			totalTime = 0
+		end
+
 		Details.FadeHandler.frames[frame] = {
 			totalTime = totalTime or Details.fade_speed,
 			startAlpha = startAlpha or frame:GetAlpha(),
@@ -325,6 +542,10 @@
 		frame.fading_in = nil
 		frame.fading_out = true
 
+		if Details.no_fade_animation then
+			totalTime = 0
+		end
+
 		Details.FadeHandler.frames[frame] = {
 			totalTime = totalTime or Details.fade_speed,
 			startAlpha = startAlpha or frame:GetAlpha() or 0,
@@ -338,6 +559,10 @@
 		if (frame == nil) then
 			frame, animationType, speed, hideType = animationType, speed, hideType, param5
 		end
+
+		--print(debugstack())
+		--if animationType == "OUT" then
+		--end
 
 		--if is a table, might be passed an instance object
 		if (type(frame) == "table") then
@@ -557,6 +782,76 @@
 		return playerName, playerClass, deathTime, deathCombatTime, deathTimeString, playerMaxHealth, deathEvents, lastCooldown, spec
 	end
 
+	function Details:CreateDeathLogTable(actorName, actorClass, specIcon, deathRecap, maxHealth)
+		local firstEvent = deathRecap[1] or {timestamp = time()}
+		local timeOfDeath = firstEvent.timestamp
+		local minutes, seconds = floor(timeOfDeath/60), floor(timeOfDeath%60)
+		local deathTimeString = minutes .. "m " .. seconds .. "s"
+		local deathEvents = {}
+		local deathLog = {
+			deathEvents, --1
+			firstEvent.timestamp, --2
+			actorName, --3
+			actorClass, --4
+			maxHealth, --5
+			deathTimeString, --6
+			["dead"] = true,
+			["last_cooldown"] = nil,
+			["dead_at"] = timeOfDeath,
+			["spec"] = detailsFramework:GetSpecIdFromSpecIcon(specIcon),
+		}
+
+		for i = 1, #deathRecap do
+			local deathEvent = deathRecap[i]
+			deathEvents[#deathEvents+1] = {
+				deathEvent.event, --evType
+				deathEvent.spellId, --spellId
+				deathEvent.amount, --amount
+				deathEvent.timestamp, --eventTime
+				deathEvent.currentHP / maxHealth, --heathPercent
+				deathEvent.sourceName, --sourceName
+				deathEvent.absorbed, --absorbed
+				deathEvent.spellSchool, --spellSchool
+				0, --deathEvent.friendlyFire, --friendlyFire
+				deathEvent.overkill, --overkill
+				deathEvent.critical, --criticalHit
+				deathEvent.crushing --crushing
+			}
+		end
+
+		return deathLog
+	end
+
+	---@param self details
+	---@param actorName string
+	---@param deathRecap deathrecapeventinfo[]
+	---@param maxHealth number
+	---@return adapter
+	function Details:MakeDeathLogAdapter(instance, actorName, deathRecap, maxHealth)
+		local settingsTable = Details:MakeSettingsForAdapter(instance, actorName) --831: in function 'MakeDeathLogAdapter'
+		local adapter = Details:MakeActorAdapter(settingsTable)
+		local thisDeathLog = Details:CreateDeathLogTable(actorName, adapter.classe, adapter.specIcon, deathRecap, maxHealth)
+		adapter.deathLog = thisDeathLog
+
+		--[=[
+			school number
+			sourceGUID string
+			sourceFlags number
+			sourceRaidFlags number
+			destName string
+			destGUID string
+			destFlags number
+			destRaidFlags number
+			spellName string
+			avoided boolean
+			isOffHand boolean
+			hideCaster boolean
+			glancing boolean
+		--]=]
+
+		return adapter
+	end
+
 	function Details:UnpackDeathEvent(deathEvent)
 		local evType = deathEvent[1]
 		local spellId = deathEvent[2]
@@ -598,6 +893,87 @@
 
 	--krKR by @yuk6196 (http://wow.curseforge.com/profiles/yuk6196)
 	function Details:UseEastAsianNumericalSystem()
+		if detailsFramework.IsAddonApocalypseWow() then
+			local abbreviateOptionsDamage = {
+				{
+					breakpoint = 1000000000,
+					abbreviation = "THIRD_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 10000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true
+				},
+				{
+					breakpoint = 100000000,
+					abbreviation = "SECOND_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 1000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true
+				},
+				{
+					breakpoint = 10000,
+					abbreviation = "FIRST_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 100,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true,
+				},
+				{
+					breakpoint = 1000,
+					abbreviation = "",
+					significandDivisor = 1,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = false,
+				},
+				{
+					breakpoint = 1,
+					abbreviation = "",
+					significandDivisor = 1,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = false
+				},
+			}
+
+			local abbreviateOptionsDPS = {
+				{
+					breakpoint = 1000000000,
+					abbreviation = "THIRD_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 10000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true
+				},
+				{
+					breakpoint = 100000000,
+					abbreviation = "SECOND_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 1000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true
+				},
+				{
+					breakpoint = 10000,
+					abbreviation = "FIRST_NUMBER_CAP_NO_SPACE",
+					significandDivisor = 100,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = true,
+				},
+				{
+					breakpoint = 1,
+					abbreviation = "",
+					significandDivisor = 1,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = false
+				},
+			}
+
+			local abbreviateSettingsDamage
+			local abbreviateSettingsDPS
+
+			abbreviateSettingsDamage = CreateAbbreviateConfig(abbreviateOptionsDamage)
+			abbreviateSettingsDamage = {config = abbreviateSettingsDamage}
+			Details.abbreviateOptionsDamage = abbreviateSettingsDamage
+
+			abbreviateSettingsDPS = CreateAbbreviateConfig(abbreviateOptionsDPS)
+			abbreviateSettingsDPS = {config = abbreviateSettingsDPS}
+			Details.abbreviateOptionsDPS = abbreviateSettingsDPS
+		end
 
 		--try to auto detect the language
 		local symbol_1K, symbol_10K, symbol_1B
@@ -776,6 +1152,92 @@
 	end
 
 	function Details:UseWestNumericalSystem()
+		if detailsFramework.IsAddonApocalypseWow() then
+			local useAsianAbbreviations = false
+
+			local abbreviateOptionsDamage =
+			{
+				{
+					breakpoint = 1000000000,
+					abbreviation = useAsianAbbreviations and "THIRD_NUMBER_CAP_NO_SPACE" or "B",
+					significandDivisor = 10000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = useAsianAbbreviations
+				},
+				{
+					breakpoint = 1000000,
+					abbreviation = useAsianAbbreviations and "SECOND_NUMBER_CAP_NO_SPACE" or "M",
+					significandDivisor = 10000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = useAsianAbbreviations
+				},
+				{
+					breakpoint = 10000,
+					abbreviation = useAsianAbbreviations and "FIRST_NUMBER_CAP_NO_SPACE" or "K",
+					significandDivisor = 1000,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = useAsianAbbreviations,
+				},
+				{
+					breakpoint = 1000,
+					abbreviation = useAsianAbbreviations and "FIRST_NUMBER_CAP_NO_SPACE" or "K",
+					significandDivisor = 100,
+					fractionDivisor = 10,
+					abbreviationIsGlobal = useAsianAbbreviations,
+				},
+				{
+					breakpoint = 1,
+					abbreviation = "",
+					significandDivisor = 1,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = false
+				},
+			}
+
+			local abbreviateOptionsDPS =
+			{
+				{
+					breakpoint = 1000000000,
+					abbreviation = useAsianAbbreviations and "THIRD_NUMBER_CAP_NO_SPACE" or "B",
+					significandDivisor = 10000000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = useAsianAbbreviations
+				},
+				{
+					breakpoint = 1000000,
+					abbreviation = useAsianAbbreviations and "SECOND_NUMBER_CAP_NO_SPACE" or "M",
+					significandDivisor = 10000,
+					fractionDivisor = 100,
+					abbreviationIsGlobal = useAsianAbbreviations
+				},
+				{
+					breakpoint = 1000,
+					abbreviation = useAsianAbbreviations and "FIRST_NUMBER_CAP_NO_SPACE" or "K",
+					significandDivisor = 100,
+					fractionDivisor = 10,
+					abbreviationIsGlobal = useAsianAbbreviations,
+				},
+				{
+					breakpoint = 0.000001,
+					abbreviation = "",
+					significandDivisor = 1,
+					fractionDivisor = 1,
+					abbreviationIsGlobal = false
+				},
+			}
+
+			local abbreviateSettingsDamage
+			local abbreviateSettingsDPS
+
+			abbreviateSettingsDamage = CreateAbbreviateConfig(abbreviateOptionsDamage)
+			abbreviateSettingsDamage = {config = abbreviateSettingsDamage}
+			Details.abbreviateOptionsDamage = abbreviateSettingsDamage
+
+			abbreviateSettingsDPS = CreateAbbreviateConfig(abbreviateOptionsDPS)
+			abbreviateSettingsDPS = {config = abbreviateSettingsDPS}
+			Details.abbreviateOptionsDPS = abbreviateSettingsDPS
+		end
+
 		--short numbers
 		function Details:ToK (numero)
 			if (numero > 999999999) then
@@ -1294,7 +1756,12 @@ end
 
 	--font outline
 	function Details:SetFontOutline (fontString, outline)
+		if outline == nil then
+			outline = ""
+		end
+
 		local fonte, size = fontString:GetFont()
+
 		if (outline) then
 			if (type(outline) == "boolean" and outline) then
 				outline = "OUTLINE"
@@ -1315,6 +1782,7 @@ end
 			end
 		end
 
+		outline = outline or ""
 		fontString:SetFont(fonte, size, outline)
 	end
 
@@ -1478,7 +1946,10 @@ end
 		if (Details.CombatTicker) then
 			Details.CombatTicker:Cancel()
 		end
-		Details.CombatTicker = Details.Schedules.NewTicker(1, combatTicker)
+
+		if not detailsFramework.IsAddonApocalypseWow() then
+			Details.CombatTicker = Details.Schedules.NewTicker(1, combatTicker)
+		end
 	end
 
 	function Details:StopCombatTicker()
@@ -2008,3 +2479,125 @@ end
 
 		return true
     end
+
+	--sha256 for lua 5.1 / wow (uses the bit library: band, bor, bxor, bnot, rshift, lshift)
+	local bit_band, bit_bor, bit_bxor, bit_bnot = bit.band, bit.bor, bit.bxor, bit.bnot
+	local bit_rshift, bit_lshift = bit.rshift, bit.lshift
+
+	--round constants (first 32 bits of the fractional parts of the cube roots of the first 64 primes)
+	local sha256_k = {
+		0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+		0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+		0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+		0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+		0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+		0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+		0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+		0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+	}
+
+	--rotate right within 32 bits
+	local function rrotate(x, n)
+		return bit_bor(bit_rshift(x, n), bit_lshift(x, 32 - n))
+	end
+
+	--32-bit modular addition of a list of values
+	local function add32(...)
+		local sum = 0
+		for i = 1, select("#", ...) do
+			sum = sum + select(i, ...)
+		end
+		return sum % 4294967296
+	end
+
+	local function sha256_bytes(msg)
+		--initial hash values (fractional parts of the square roots of the first 8 primes)
+		local h0, h1, h2, h3 = 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a
+		local h4, h5, h6, h7 = 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+
+		--pre-processing: append the bit '1', then '0's, then the 64-bit message length
+		local len = #msg
+		local bitlen = len * 8
+		msg = msg .. "\128"
+		while (#msg % 64) ~= 56 do
+			msg = msg .. "\0"
+		end
+		--64-bit big-endian length; lua numbers handle the low 32 bits, high bits stay 0 for our sizes
+		for i = 1, 8 do
+			local shift = (8 - i) * 8
+			local byte = 0
+			if shift < 32 then
+				byte = bit_band(bit_rshift(bitlen, shift), 0xff)
+			end
+			msg = msg .. string.char(byte)
+		end
+
+		local w = {}
+		for chunkStart = 1, #msg, 64 do
+			--break the chunk into sixteen 32-bit big-endian words
+			for i = 0, 15 do
+				local p = chunkStart + i * 4
+				local a, b, c, d = msg:byte(p, p + 3)
+				w[i + 1] = bit_bor(bit_lshift(a, 24), bit_lshift(b, 16), bit_lshift(c, 8), d)
+			end
+			--extend into the remaining 48 words
+			for i = 17, 64 do
+				local v15 = w[i - 15]
+				local v2 = w[i - 2]
+				local s0 = bit_bxor(rrotate(v15, 7), rrotate(v15, 18), bit_rshift(v15, 3))
+				local s1 = bit_bxor(rrotate(v2, 17), rrotate(v2, 19), bit_rshift(v2, 10))
+				w[i] = add32(w[i - 16], s0, w[i - 7], s1)
+			end
+
+			local a, b, c, d, e, f, g, h = h0, h1, h2, h3, h4, h5, h6, h7
+
+			for i = 1, 64 do
+				local s1 = bit_bxor(rrotate(e, 6), rrotate(e, 11), rrotate(e, 25))
+				local ch = bit_bxor(bit_band(e, f), bit_band(bit_bnot(e), g))
+				local temp1 = add32(h, s1, ch, sha256_k[i], w[i])
+				local s0 = bit_bxor(rrotate(a, 2), rrotate(a, 13), rrotate(a, 22))
+				local maj = bit_bxor(bit_band(a, b), bit_band(a, c), bit_band(b, c))
+				local temp2 = add32(s0, maj)
+
+				h = g
+				g = f
+				f = e
+				e = add32(d, temp1)
+				d = c
+				c = b
+				b = a
+				a = add32(temp1, temp2)
+			end
+
+			h0 = add32(h0, a)
+			h1 = add32(h1, b)
+			h2 = add32(h2, c)
+			h3 = add32(h3, d)
+			h4 = add32(h4, e)
+			h5 = add32(h5, f)
+			h6 = add32(h6, g)
+			h7 = add32(h7, h)
+		end
+
+		return string.format("%08x%08x%08x%08x%08x%08x%08x%08x", h0, h1, h2, h3, h4, h5, h6, h7)
+	end
+
+	--accepts any mix of strings and numbers, concatenates them and returns the hex
+	function Details222.Encode.MakeHash(...)
+		local parts = {}
+		for i = 1, select("#", ...) do
+			parts[i] = tostring((select(i, ...)))
+		end
+		return sha256_bytes(table.concat(parts))
+	end
+
+	function Details222.Encode.GetArenaHash(arenaName, spellContainer)
+        local toHash = {arenaName}
+		spellContainer = spellContainer.combatSources or spellContainer
+        for i = 1, #spellContainer do
+            ---@type damagemeter_combat_source
+            local playerInfo = spellContainer[i]
+            toHash[#toHash+1] = playerInfo.specIconID
+        end
+		return Details222.Encode.MakeHash(unpack(toHash))
+	end

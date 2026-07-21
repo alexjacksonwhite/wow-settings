@@ -69,16 +69,14 @@ local _, ns = ...
 local oUF = ns.oUF
 local Private = oUF.Private
 
-local unitExists = Private.unitExists
 local validateEvent = Private.validateEvent
 local validateUnit = Private.validateUnit
 
 local _G = _G
-
+local next, type, unpack = next, type, unpack
 local wipe, rawset, tonumber = wipe, rawset, tonumber
-local format, tinsert, floor = format, tinsert, floor
+local pcall, format, tinsert, floor = pcall, format, tinsert, floor
 local setfenv, getfenv, gsub, max = setfenv, getfenv, gsub, max
-local next, type, pcall, unpack = next, type, pcall, unpack
 local error, assert, loadstring = error, assert, loadstring
 
 local SPEC_MAGE_ARCANE = SPEC_MAGE_ARCANE or 1
@@ -95,14 +93,13 @@ local POWERTYPE_ARCANE_CHARGES = Enum.PowerType.ArcaneCharges or 16
 local C_Timer_NewTimer = C_Timer.NewTimer
 local GetSpecialization = C_SpecializationInfo.GetSpecialization or GetSpecialization
 local CreateFrame = CreateFrame
-local UnitIsUnit = UnitIsUnit
-local IsInRaid = IsInRaid
 
 local ScaleTo100 = CurveConstants and CurveConstants.ScaleTo100
 local GenerateTextColorCode = C_ColorUtil and C_ColorUtil.GenerateTextColorCode
 local TruncateWhenZero = C_StringUtil and C_StringUtil.TruncateWhenZero
 local WrapString = C_StringUtil and C_StringUtil.WrapString
 
+local IsInRaid = IsInRaid
 local IsResting = IsResting
 local GetArenaOpponentSpec = GetArenaOpponentSpec
 local GetCreatureDifficultyColor = GetCreatureDifficultyColor
@@ -117,17 +114,17 @@ local UnitCreatureFamily = UnitCreatureFamily
 local UnitCreatureType = UnitCreatureType
 local UnitEffectiveLevel = UnitEffectiveLevel
 local UnitHealthMax = UnitHealthMax
+local UnitHealthMissing = UnitHealthMissing
+local UnitHealthPercent = UnitHealthPercent
 local UnitIsBattlePetCompanion = UnitIsBattlePetCompanion
 local UnitIsGroupLeader = UnitIsGroupLeader
 local UnitIsPlayer = UnitIsPlayer
 local UnitIsPVP = UnitIsPVP
 local UnitIsWildBattlePet = UnitIsWildBattlePet
-local UnitHealthMissing = UnitHealthMissing
-local UnitPowerMissing = UnitPowerMissing
-local UnitPowerPercent = UnitPowerPercent
-local UnitHealthPercent = UnitHealthPercent
 local UnitLevel = UnitLevel
 local UnitPowerMax = UnitPowerMax
+local UnitPowerMissing = UnitPowerMissing
+local UnitPowerPercent = UnitPowerPercent
 local UnitPowerType = UnitPowerType
 local UnitSex = UnitSex
 local UnitThreatSituation = UnitThreatSituation
@@ -275,12 +272,12 @@ tagFunctions.difficulty = function(u)
 end
 
 tagFunctions.group = function(unit)
-	if(IsInRaid()) then
-		for index = 1, GetNumGroupMembers() do
-			if(UnitIsUnit(unit, 'raid' .. index)) then
-				local _, _, group = GetRaidRosterInfo(index)
-				return group
-			end
+	if not IsInRaid() then return end
+
+	for index = 1, GetNumGroupMembers() do
+		if oUF:UnitIsUnit(unit, 'raid' .. index) then
+			local _, _, group = GetRaidRosterInfo(index)
+			return group
 		end
 	end
 end
@@ -357,7 +354,8 @@ end
 
 tagFunctions.perhp = function(u)
 	if oUF.isRetail then
-		return format('%d', UnitHealthPercent(u, true, ScaleTo100))
+		local precent = UnitHealthPercent(u, true, ScaleTo100)
+		return format('%d', precent)
 	else
 		local m = UnitHealthMax(u)
 		if(m == 0) then
@@ -370,7 +368,8 @@ end
 
 tagFunctions.perpp = function(u)
 	if oUF.isRetail then
-		return format('%d', UnitPowerPercent(u, nil, true, ScaleTo100))
+		local precent = UnitPowerPercent(u, nil, true, ScaleTo100)
+		return format('%d', precent)
 	else
 		local m = UnitPowerMax(u)
 		if(m == 0) then
@@ -568,7 +567,7 @@ local tagEvents = {
 	['curhp']               = 'UNIT_HEALTH UNIT_MAXHEALTH',
 	['curmana']             = 'UNIT_POWER_FREQUENT UNIT_MAXPOWER',
 	['curpp']               = 'UNIT_POWER_FREQUENT UNIT_MAXPOWER',
-	['dead']                = 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED',
+	['dead']                = 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE',
 	['difficulty']          = 'UNIT_FACTION',
 	['faction']             = 'NEUTRAL_FACTION_SELECT_RESULT',
 	['group']               = 'GROUP_ROSTER_UPDATE',
@@ -581,7 +580,7 @@ local tagEvents = {
 	['missinghp']           = 'UNIT_HEALTH UNIT_MAXHEALTH',
 	['missingpp']           = 'UNIT_MAXPOWER UNIT_POWER_FREQUENT',
 	['name']                = 'UNIT_NAME_UPDATE',
-	['offline']             = 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED',
+	['offline']             = 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE',
 	['perhp']               = 'UNIT_HEALTH UNIT_MAXHEALTH',
 	['perpp']               = 'UNIT_MAXPOWER UNIT_POWER_FREQUENT',
 	['plus']                = 'UNIT_CLASSIFICATION_CHANGED',
@@ -593,7 +592,7 @@ local tagEvents = {
 	['shortclassification'] = 'UNIT_CLASSIFICATION_CHANGED',
 	['smartlevel']          = 'UNIT_LEVEL PLAYER_LEVEL_UP UNIT_CLASSIFICATION_CHANGED',
 	['soulshards']          = 'UNIT_POWER_UPDATE',
-	['status']              = 'UNIT_HEALTH PLAYER_UPDATE_RESTING UNIT_CONNECTION PLAYER_FLAGS_CHANGED',
+	['status']              = 'UNIT_HEALTH PLAYER_UPDATE_RESTING UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE',
 	['threat']              = 'UNIT_THREAT_SITUATION_UPDATE',
 	['threatcolor']         = 'UNIT_THREAT_SITUATION_UPDATE',
 }
@@ -629,7 +628,7 @@ local function UpdateTimer(frame, elapsed)
 	local total = frame.total
 	if total >= frame.timer then
 		for fs, parent in next, frame.strings do -- isForced prevents spam in ElvUI
-			if not parent.isForced and parent:IsShown() and unitExists(parent.unit) then
+			if not parent.isForced and parent:IsShown() and oUF:UnitExists(parent.unit) then
 				fs:UpdateTag()
 			end
 		end
@@ -772,7 +771,7 @@ local function ShouldUpdateTag(frame, event, unit)
 
 	if unitlessEvents[event] then
 		return true
-	elseif validateUnit(unit) and unitExists(unit) then
+	elseif validateUnit(unit) and oUF:UnitExists(unit) then
 		if frame.unit == unit then
 			return true
 		else

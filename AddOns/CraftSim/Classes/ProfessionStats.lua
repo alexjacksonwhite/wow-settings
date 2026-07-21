@@ -5,7 +5,7 @@ local CraftSim = select(2, ...)
 ---@overload fun(serialized: boolean?):CraftSim.ProfessionStats
 CraftSim.ProfessionStats = CraftSim.CraftSimObject:extend()
 
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.ProfessionStats")
+local Logger = CraftSim.DEBUG:RegisterLogger("ProfessionStats")
 
 ---@param serialized boolean?
 function CraftSim.ProfessionStats:new(serialized)
@@ -32,26 +32,32 @@ end
 ---@param operationInfo CraftingOperationInfo
 function CraftSim.ProfessionStats:SetStatsByOperationInfo(recipeData, operationInfo)
 	if not operationInfo then
-		print("No Operation Info -> No Stats")
+		Logger:LogDebug("No Operation Info -> No Stats")
 		return
 	end
-	print("Parse Stats By OperationInfo", false, true)
+	Logger:LogDebug("Parse Stats By OperationInfo", false, true)
 	self.skill.value = (operationInfo.baseSkill or 0) + (operationInfo.bonusSkill or 0)
 	self.recipeDifficulty.value = operationInfo.baseDifficulty or 0
 	local bonusStats = operationInfo.bonusStats or {}
 	for _, statInfo in pairs(bonusStats) do
 		local statName = string.lower(statInfo.bonusStatName)
 		-- check each stat individually to consider localization
-		local multicraft = string.lower(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_MULTICRAFT))
-		local resourcefulness = string.lower(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS))
-		local ingenuity = string.lower(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY))
-		local craftingspeed = string.lower(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_CRAFTINGSPEED))
-		print(CraftSim.LOCAL)
+		local multicraft = string.lower(CraftSim.LOCAL:GetText("STAT_MULTICRAFT"))
+		local resourcefulness = string.lower(CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS"))
+		local ingenuity = string.lower(CraftSim.LOCAL:GetText("STAT_INGENUITY"))
+		local craftingspeed = string.lower(CraftSim.LOCAL:GetText("STAT_CRAFTINGSPEED"))
 		if statName == craftingspeed then
 			self.craftingspeed:SetValueByPercent(statInfo.ratingPct / 100)
 		elseif statName == multicraft then
-			self.multicraft.value = statInfo.bonusStatValue
-			recipeData.supportsMulticraft = true
+			local pct = statInfo.ratingPct
+			local hasYield = pct ~= nil and pct > 0
+			if not hasYield and pct == nil and (statInfo.bonusStatValue or 0) > 0 then
+				hasYield = true
+			end
+			if hasYield then
+				self.multicraft.value = statInfo.bonusStatValue
+				recipeData.supportsMulticraft = true
+			end
 		elseif statName == resourcefulness then
 			self.resourcefulness.value = statInfo.bonusStatValue
 			recipeData.supportsResourcefulness = true
@@ -127,16 +133,16 @@ function CraftSim.ProfessionStats:GetTooltipText(maxProfessionStats)
 	local r = math.floor
 	if not maxProfessionStats then
 		local text =
-			((self.skill.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_SKILL) .. ": " .. r(self.skill.value) .. "\n")) or "") ..
-			((self.multicraft.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_MULTICRAFT) .. ": " .. r(self.multicraft.value) .. "\n")) or "") ..
-			((self.multicraft:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_MULTICRAFT_BONUS) .. ": " .. r(self.multicraft:GetExtraValue() * 100) .. "%" .. "\n")) or "") ..
-			((self.resourcefulness.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS) .. ": " .. r(self.resourcefulness.value) .. "\n")) or "") ..
-			((self.resourcefulness:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS_BONUS) .. ": " .. r(self.resourcefulness:GetExtraValue() * 100) .. "%" .. "\n")) or "") ..
-			((self.ingenuity.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY) .. ": " .. r(self.ingenuity.value) .. "\n")) or "") ..
-			((self.ingenuity:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY_BONUS) .. ": " .. self.ingenuity:GetExtraValue() * 100 .. "%" .. "\n")) or "") ..
-			((self.ingenuity:GetExtraValue(2) > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY_LESS_CONCENTRATION) .. ": " .. self.ingenuity:GetExtraValue(2) * 100 .. "%" .. "\n")) or "") ..
-			((self.craftingspeed.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_CRAFTINGSPEED) .. ": " .. r(self.craftingspeed.value) .. "\n")) or "") ..
-			((self.craftingspeed:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_CRAFTINGSPEED_BONUS) .. ": " .. r(self.craftingspeed:GetExtraValue() * 100) .. "%" .. "\n")) or "")
+			((self.skill.value > 0 and (CraftSim.LOCAL:GetText("STAT_SKILL") .. ": " .. r(self.skill.value) .. "\n")) or "") ..
+			((self.multicraft.value > 0 and (CraftSim.LOCAL:GetText("STAT_MULTICRAFT") .. ": " .. r(self.multicraft.value) .. "\n")) or "") ..
+			((self.multicraft:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_MULTICRAFT_BONUS") .. ": " .. r(self.multicraft:GetExtraValue() * 100) .. "%" .. "\n")) or "") ..
+			((self.resourcefulness.value > 0 and (CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS") .. ": " .. r(self.resourcefulness.value) .. "\n")) or "") ..
+			((self.resourcefulness:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS_BONUS") .. ": " .. r(self.resourcefulness:GetExtraValue() * 100) .. "%" .. "\n")) or "") ..
+			((self.ingenuity.value > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY") .. ": " .. r(self.ingenuity.value) .. "\n")) or "") ..
+			((self.ingenuity:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY_BONUS") .. ": " .. self.ingenuity:GetExtraValue() * 100 .. "%" .. "\n")) or "") ..
+			((self.ingenuity:GetExtraValue(2) > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY_LESS_CONCENTRATION") .. ": " .. self.ingenuity:GetExtraValue(2) * 100 .. "%" .. "\n")) or "") ..
+			((self.craftingspeed.value > 0 and (CraftSim.LOCAL:GetText("STAT_CRAFTINGSPEED") .. ": " .. r(self.craftingspeed.value) .. "\n")) or "") ..
+			((self.craftingspeed:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_CRAFTINGSPEED_BONUS") .. ": " .. r(self.craftingspeed:GetExtraValue() * 100) .. "%" .. "\n")) or "")
 		return text
 	end
 
@@ -144,16 +150,16 @@ function CraftSim.ProfessionStats:GetTooltipText(maxProfessionStats)
 	local f = CraftSim.GUTIL:GetFormatter()
 	-- use the maxProfessionStats as reference to show the line at all
 	local text =
-		((maxProfessionStats.skill.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_SKILL) .. ": " .. r(self.skill.value) .. " / " .. f.grey(r(maxProfessionStats.skill.value)) .. "\n")) or "") ..
-		((maxProfessionStats.multicraft.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_MULTICRAFT) .. ": " .. r(self.multicraft.value) .. " / " .. f.grey(r(maxProfessionStats.multicraft.value)) .. "\n")) or "") ..
-		((maxProfessionStats.multicraft:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_MULTICRAFT_BONUS) .. ": " .. r(self.multicraft:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.multicraft:GetExtraValue() * 100) .. "%") .. "\n")) or "") ..
-		((maxProfessionStats.resourcefulness.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS) .. ": " .. r(self.resourcefulness.value) .. " / " .. f.grey(r(maxProfessionStats.resourcefulness.value)) .. "\n")) or "") ..
-		((maxProfessionStats.resourcefulness:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS_BONUS) .. ": " .. r(self.resourcefulness:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.resourcefulness:GetExtraValue() * 100) .. "%") .. "\n")) or "") ..
-		((maxProfessionStats.ingenuity.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY) .. ": " .. r(self.ingenuity.value) .. " / " .. f.grey(r(maxProfessionStats.ingenuity.value)) .. "\n")) or "") ..
-		((maxProfessionStats.ingenuity:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY_BONUS) .. ": " .. self.ingenuity:GetExtraValue() * 100 .. "%" .. " / " .. f.grey(maxProfessionStats.ingenuity:GetExtraValue() * 100 .. "%") .. "\n")) or "") ..
-		((maxProfessionStats.ingenuity:GetExtraValue(2) > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_INGENUITY_LESS_CONCENTRATION) .. ": " .. self.ingenuity:GetExtraValue(2) * 100 .. "%" .. " / " .. f.grey(maxProfessionStats.ingenuity:GetExtraValue(2) * 100 .. "%") .. "\n")) or "") ..
-		((maxProfessionStats.craftingspeed.value > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_CRAFTINGSPEED) .. ": " .. r(self.craftingspeed.value) .. " / " .. f.grey(r(maxProfessionStats.craftingspeed.value)) .. "\n")) or "") ..
-		((maxProfessionStats.craftingspeed:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.STAT_CRAFTINGSPEED_BONUS) .. ": " .. r(self.craftingspeed:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.craftingspeed:GetExtraValue() * 100) .. "%") .. "\n")) or "")
+		((maxProfessionStats.skill.value > 0 and (CraftSim.LOCAL:GetText("STAT_SKILL") .. ": " .. r(self.skill.value) .. " / " .. f.grey(r(maxProfessionStats.skill.value)) .. "\n")) or "") ..
+		((maxProfessionStats.multicraft.value > 0 and (CraftSim.LOCAL:GetText("STAT_MULTICRAFT") .. ": " .. r(self.multicraft.value) .. " / " .. f.grey(r(maxProfessionStats.multicraft.value)) .. "\n")) or "") ..
+		((maxProfessionStats.multicraft:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_MULTICRAFT_BONUS") .. ": " .. r(self.multicraft:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.multicraft:GetExtraValue() * 100) .. "%") .. "\n")) or "") ..
+		((maxProfessionStats.resourcefulness.value > 0 and (CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS") .. ": " .. r(self.resourcefulness.value) .. " / " .. f.grey(r(maxProfessionStats.resourcefulness.value)) .. "\n")) or "") ..
+		((maxProfessionStats.resourcefulness:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS_BONUS") .. ": " .. r(self.resourcefulness:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.resourcefulness:GetExtraValue() * 100) .. "%") .. "\n")) or "") ..
+		((maxProfessionStats.ingenuity.value > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY") .. ": " .. r(self.ingenuity.value) .. " / " .. f.grey(r(maxProfessionStats.ingenuity.value)) .. "\n")) or "") ..
+		((maxProfessionStats.ingenuity:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY_BONUS") .. ": " .. self.ingenuity:GetExtraValue() * 100 .. "%" .. " / " .. f.grey(maxProfessionStats.ingenuity:GetExtraValue() * 100 .. "%") .. "\n")) or "") ..
+		((maxProfessionStats.ingenuity:GetExtraValue(2) > 0 and (CraftSim.LOCAL:GetText("STAT_INGENUITY_LESS_CONCENTRATION") .. ": " .. self.ingenuity:GetExtraValue(2) * 100 .. "%" .. " / " .. f.grey(maxProfessionStats.ingenuity:GetExtraValue(2) * 100 .. "%") .. "\n")) or "") ..
+		((maxProfessionStats.craftingspeed.value > 0 and (CraftSim.LOCAL:GetText("STAT_CRAFTINGSPEED") .. ": " .. r(self.craftingspeed.value) .. " / " .. f.grey(r(maxProfessionStats.craftingspeed.value)) .. "\n")) or "") ..
+		((maxProfessionStats.craftingspeed:GetExtraValue() > 0 and (CraftSim.LOCAL:GetText("STAT_CRAFTINGSPEED_BONUS") .. ": " .. r(self.craftingspeed:GetExtraValue() * 100) .. "%" .. " / " .. f.grey(r(maxProfessionStats.craftingspeed:GetExtraValue() * 100) .. "%") .. "\n")) or "")
 
 	return text
 end

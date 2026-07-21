@@ -9,7 +9,7 @@ CraftSim.AVERAGEPROFIT.frame = nil
 ---@type GGUI.Frame
 CraftSim.AVERAGEPROFIT.frameWO = nil
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.AverageProfit")
+local Logger = CraftSim.DEBUG:RegisterLogger("AverageProfit")
 
 local statIncreaseFactor = 5
 
@@ -17,6 +17,8 @@ function CraftSim.AVERAGEPROFIT:GetQualityThresholds(maxQuality, recipeDifficult
     local offset = breakPointOffset and 1 or 0
     if maxQuality == 1 then
         return {}
+    elseif maxQuality == 2 then
+        return {recipeDifficulty + offset}
     elseif maxQuality == 3 then
         return { recipeDifficulty * 0.5 + offset, recipeDifficulty + offset }
     elseif maxQuality == 5 then
@@ -48,7 +50,7 @@ function CraftSim.AVERAGEPROFIT:GetMulticraftWeight(recipeData, baseAverageProfi
     local statWeight = CraftSim.AVERAGEPROFIT:CalculateStatWeightByModifiedData(recipeData, baseAverageProfit)
     -- revert change (probably more performant than just to copy the whole thing)
     recipeData.professionStatModifiers.multicraft:subtractValue(statIncreaseFactor)
-    recipeData:Update() -- needed to update professionStats after reverting - or else CraftSim.INIT.currentRecipeData is invalid
+    recipeData:Update() -- needed to update professionStats after reverting - or else CraftSim.MODULES.recipeData is invalid
     return statWeight
 end
 
@@ -64,7 +66,7 @@ function CraftSim.AVERAGEPROFIT:GetResourcefulnessWeight(recipeData, baseAverage
     local statWeight = CraftSim.AVERAGEPROFIT:CalculateStatWeightByModifiedData(recipeData, baseAverageProfit)
     -- revert change (probably more performant than just to copy the whole thing)
     recipeData.professionStatModifiers.resourcefulness:subtractValue(statIncreaseFactor)
-    recipeData:Update() -- needed to update professionStats after reverting - or else CraftSim.INIT.currentRecipeData is invalid
+    recipeData:Update() -- needed to update professionStats after reverting - or else CraftSim.MODULES.recipeData is invalid
     return statWeight
 end
 
@@ -87,10 +89,10 @@ end
 ---@param recipeData CraftSim.RecipeData
 ---@return CraftSim.Statweights statweightResult
 function CraftSim.AVERAGEPROFIT:CalculateStatWeights(recipeData)
-    print("Get Average Profit", false, true)
+    Logger:LogDebug("Get Average Profit", false, true)
     local averageProfit = CraftSim.CALC:GetAverageProfit(recipeData)
 
-    print("calculate stat weights avg profit: " .. tostring(CraftSim.UTIL:FormatMoney(averageProfit, true)))
+    Logger:LogDebug("calculate stat weights avg profit: " .. tostring(CraftSim.UTIL:FormatMoney(averageProfit, true)))
 
     local multicraftWeight = CraftSim.AVERAGEPROFIT:GetMulticraftWeight(recipeData, averageProfit)
     local resourcefulnessWeight = CraftSim.AVERAGEPROFIT:GetResourcefulnessWeight(recipeData, averageProfit)

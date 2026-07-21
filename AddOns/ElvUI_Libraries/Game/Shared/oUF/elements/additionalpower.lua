@@ -44,8 +44,6 @@ local oUF = ns.oUF
 
 local unpack = unpack
 
-local CopyTable = CopyTable
-local UnitIsUnit = UnitIsUnit
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
 local UnitHasVehicleUI = UnitHasVehicleUI
@@ -57,11 +55,9 @@ local StatusBarInterpolation = Enum.StatusBarInterpolation
 -- sourced from Blizzard_UnitFrame/AlternatePowerBar.lua
 local POWER_NAME = _G.ADDITIONAL_POWER_BAR_NAME or 'MANA'
 local POWER_INDEX = _G.ADDITIONAL_POWER_BAR_INDEX or 0
-local ALT_POWER_INFO = _G.ALT_POWER_BAR_PAIR_DISPLAY_INFO or _G.ALT_MANA_BAR_PAIR_DISPLAY_INFO or {DRUID={[8]=true}, SHAMAN={[11]=true}, PRIEST={[13]=true}}
--- NOTE: ALT_POWER and ALT_MANA have different table structures! so update this later if needed.
 
 local function UpdateColor(self, event, unit, powerType)
-	if(not (unit and UnitIsUnit(unit, 'player') and powerType == POWER_NAME)) then return end
+	if(not (unit and oUF:UnitIsUnit(unit, 'player') and powerType == POWER_NAME)) then return end
 	local element = self.AdditionalPower
 
 	local color
@@ -71,9 +67,7 @@ local function UpdateColor(self, event, unit, powerType)
 		if(element.colorPowerSmooth) then
 			if oUF.isRetail then
 				local curve = color:GetCurve()
-				if curve then
-					color = UnitPowerPercent(unit, true, curve)
-				end
+				color = UnitPowerPercent(unit, nil, true, curve)
 			else
 				local curValue, maxValue = element.cur or 1, element.max or 1
 				local r, g, b = oUF:ColorGradient(maxValue == 0 and 0 or (curValue / maxValue), unpack(element.smoothGradient or self.colors.smooth))
@@ -102,7 +96,7 @@ local function UpdateColor(self, event, unit, powerType)
 end
 
 local function Update(self, event, unit, powerType)
-	if(not (unit and UnitIsUnit(unit, 'player') and powerType == POWER_NAME)) then return end
+	if(not (unit and oUF:UnitIsUnit(unit, 'player') and powerType == POWER_NAME)) then return end
 	local element = self.AdditionalPower
 
 	--[[ Callback: AdditionalPower:PreUpdate(unit)
@@ -115,9 +109,10 @@ local function Update(self, event, unit, powerType)
 		element:PreUpdate(unit)
 	end
 
-	local cur, max = UnitPower('player', POWER_INDEX), UnitPowerMax('player', POWER_INDEX)
-	element:SetMinMaxValues(0, max)
+	local cur = UnitPower('player', POWER_INDEX)
+	local max = UnitPowerMax('player', POWER_INDEX)
 
+	element:SetMinMaxValues(0, max)
 	element:SetValue(cur, element.smoothing)
 
 	element.cur = cur
@@ -185,9 +180,11 @@ local function Visibility(self, event, unit)
 	local element = self.AdditionalPower
 	local shouldEnable
 
-	if (oUF.isClassic or oUF.isTBC) or not UnitHasVehicleUI('player') then
-		local allowed = element.displayPairs[oUF.myclass]
-		if allowed and UnitPowerMax(unit, POWER_INDEX) ~= 0 then
+	local display = element.displayPairs and ((oUF.isClassic or oUF.isTBC) or not UnitHasVehicleUI('player'))
+	local allowed = display and element.displayPairs[oUF.myclass]
+	if allowed then
+		local maxPower = UnitPowerMax(unit, POWER_INDEX)
+		if oUF:NotSecretValue(maxPower) and (maxPower ~= 0) then
 			shouldEnable = allowed[UnitPowerType(unit)]
 		end
 	end
@@ -233,7 +230,7 @@ end
 
 local function Enable(self, unit)
 	local element = self.AdditionalPower
-	if(element and UnitIsUnit(unit, 'player')) then
+	if(element and oUF:UnitIsUnit(unit, 'player')) then
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
 
@@ -242,10 +239,6 @@ local function Enable(self, unit)
 		end
 
 		self:RegisterEvent('UNIT_DISPLAYPOWER', VisibilityPath)
-
-		if(not element.displayPairs) then
-			element.displayPairs = CopyTable(ALT_POWER_INFO)
-		end
 
 		if(element:IsObjectType('StatusBar') and not element:GetStatusBarTexture()) then
 			element:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])

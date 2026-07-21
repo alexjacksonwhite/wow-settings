@@ -210,6 +210,9 @@ local isRaidSet = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
+[4240] = {{249216,249224},},--Crafted(WoD), Cloth, Chest/Robe (Timewalking)
+[4242] = {{249232,249233},},--Crafted(WoD), Leather, Chest/Robe (Timewalking)
+
 [416]={{69911,69841},}, --Hellfire Citadel, Mail/Shaman, Chest/Robe (Heroic)
 [415]={{69910,69839},}, --Hellfire Citadel, Mail/Shaman, Chest/Robe (Normal)
 [82]={{70913,70864},}, --Warlords Season 2, Mail/Shaman, Chest/Robe (Gladiator)

@@ -12,7 +12,37 @@ CraftSim.RECIPE_SCAN = CraftSim.RECIPE_SCAN
 ---@class CraftSim.RECIPE_SCAN.UI
 CraftSim.RECIPE_SCAN.UI = {}
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.RecipeScan.UI")
+local Logger = CraftSim.DEBUG:RegisterLogger("RecipeScan.UI")
+
+--- Returns the craft lists that contain the given recipeID for the given crafter
+---@param recipeData CraftSim.RecipeData
+---@return CraftSim.CraftList[]
+local function GetCraftListsForRecipe(recipeData)
+    local crafterUID = recipeData:GetCrafterUID()
+    local allLists = CraftSim.DB.CRAFT_LISTS:GetAllLists(crafterUID)
+    return GUTIL:Filter(allLists, function(list)
+        return tContains(list.recipeIDs, recipeData.recipeID)
+    end)
+end
+
+--- Builds the tooltip text for a recipe row, appending craft list membership info
+---@param recipeData CraftSim.RecipeData
+---@param recipeLists CraftSim.CraftList[]
+---@return string
+local function BuildRecipeTooltipText(recipeData, recipeLists)
+    local crafterUID = recipeData:GetCrafterUID()
+    local tooltipText = recipeData.reagentData:GetTooltipText(1, crafterUID)
+    if recipeData.recipeInfo and recipeData.recipeInfo.firstCraft then
+        tooltipText = tooltipText .. "\nRewards:\n- " ..
+            CreateAtlasMarkup(CraftSim.CONST.FIRST_CRAFT_KP_ICON, 20, 20) .. " First Craft"
+    end
+    if #recipeLists > 0 then
+        local listNames = GUTIL:Map(recipeLists, function(list) return "  - " .. list.name end)
+        tooltipText = tooltipText .. "\n\n" .. L("RECIPE_SCAN_CRAFT_LISTS_TOOLTIP_HEADER") ..
+            "\n" .. table.concat(listNames, "\n")
+    end
+    return tooltipText
+end
 
 function CraftSim.RECIPE_SCAN.UI:Init()
     local frameLevel = CraftSim.UTIL:NextFrameLevel()
@@ -27,7 +57,7 @@ function CraftSim.RECIPE_SCAN.UI:Init()
         closeable = true,
         moveable = true,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_RECIPE_SCAN"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_RECIPE_SCAN"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = CraftSim.CONST.MODULES_FRAME_STRATA,
@@ -39,7 +69,22 @@ function CraftSim.RECIPE_SCAN.UI:Init()
     CraftSim.RECIPE_SCAN.frame.title = GGUI.Text {
         parent = CraftSim.RECIPE_SCAN.frame.frame, anchorParent = CraftSim.RECIPE_SCAN.frame.frame,
         offsetX = 100, offsetY = -10, anchorA = "TOP", anchorB = "TOP",
-        text = L(CraftSim.CONST.TEXT.RECIPE_SCAN_TITLE),
+        text = L("RECIPE_SCAN_TITLE"),
+    }
+
+    CraftSim.RECIPE_SCAN.frame.optionsButton = CraftSim.WIDGETS.OptionsButton {
+        parent = CraftSim.RECIPE_SCAN.frame.frame,
+        anchorPoints = { { anchorParent = CraftSim.RECIPE_SCAN.frame.title.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5 } },
+        menuUtilCallback = function(ownerRegion, rootDescription)
+            local autoselectProfessionCB = rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_AUTOSELECT_OPEN_PROFESSION"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_AUTOSELECT_OPEN_PROFESSION")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_AUTOSELECT_OPEN_PROFESSION")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_AUTOSELECT_OPEN_PROFESSION", not value)
+                end)
+        end
     }
 
     ---@class CraftSim.RECIPE_SCAN.FRAME.CONTENT
@@ -56,7 +101,7 @@ function CraftSim.RECIPE_SCAN.UI:Init()
         ---@class CraftSim.RECIPE_SCAN.RECIPE_SCAN_TAB : GGUI.BlizzardTab
         frame.content.recipeScanTab = GGUI.BlizzardTab {
             buttonOptions = {
-                label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_TAB_LABEL_SCAN),
+                label = L("RECIPE_SCAN_TAB_LABEL_SCAN"),
                 offsetY = -3,
             },
             parent = frame.content, anchorParent = frame.content, initialTab = true,
@@ -75,8 +120,8 @@ end
 
 ---@param selectedRow CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW
 function CraftSim.RECIPE_SCAN.UI:OnProfessionRowSelected(selectedRow, userInput)
-    print("select row: " .. tostring(selectedRow.crafterData.name) .. ": " .. tostring(selectedRow.profession))
-    print("userInput: " .. tostring(userInput))
+    Logger:LogDebug("select row: " .. tostring(selectedRow.crafterData.name) .. ": " .. tostring(selectedRow.profession))
+    Logger:LogDebug("userInput: " .. tostring(userInput))
     -- hide all others except me
     for _, row in pairs(selectedRow.activeRows) do
         row.contentFrame:Hide()
@@ -96,13 +141,13 @@ function CraftSim.RECIPE_SCAN.UI:UpdateProfessionListRowCachedRecipesInfo(select
         if selectedRow.crafterProfessionUID ~= CraftSim.RECIPE_SCAN:GetPlayerCrafterProfessionUID() then
             content.cachedRecipesInfoHelpIcon:Show()
             content.cachedRecipesInfo:SetText("(" ..
-                L(CraftSim.CONST.TEXT.RECIPE_SCAN_CACHED_RECIPES) .. tostring(#cachedRecipeIDs) .. ") ")
+                L("RECIPE_SCAN_CACHED_RECIPES") .. tostring(#cachedRecipeIDs) .. ") ")
         else
             content.cachedRecipesInfo:SetText("")
             content.cachedRecipesInfoHelpIcon:Hide()
         end
     else
-        print("trade skill not ready")
+        Logger:LogDebug("trade skill not ready")
         content.cachedRecipesInfo:SetText("")
         content.cachedRecipesInfoHelpIcon:Hide()
     end
@@ -121,12 +166,12 @@ function CraftSim.RECIPE_SCAN.UI:InitRecipeScanTab(recipeScanTab)
         showBorder = true, selectionOptions = {
         selectionCallback =
         ---@param row CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW
-            function(row, userInput)
+            function(row, userInput, alreadySelected)
                 if not userInput or IsMouseButtonDown("LeftButton") then
                     CraftSim.RECIPE_SCAN.UI:OnProfessionRowSelected(row, userInput)
                 elseif IsMouseButtonDown("RightButton") then
-                    MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-                        local removeButton = rootDescription:CreateButton(f.r("Remove"), function()
+                    CraftSim.WIDGETS.ContextMenu.Open(UIParent, function(ownerRegion, rootDescription)
+                        local removeButton = rootDescription:CreateButton(L("RECIPE_SCAN_REMOVE_CACHED_DATA"), function()
                             local professionList = CraftSim.RECIPE_SCAN.frame.content.recipeScanTab.content
                                 .professionList --[[@as GGUI.FrameList]]
                             CraftSim.DB.CRAFTER:RemoveCrafterProfessionData(row.crafterUID, row.profession)
@@ -139,7 +184,7 @@ function CraftSim.RECIPE_SCAN.UI:InitRecipeScanTab(recipeScanTab)
                         end)
                         removeButton:SetTooltip(function(tooltip, elementDescription)
                             GameTooltip_AddInstructionLine(tooltip,
-                                f.r("Remove ") .. "all cached data about this character - profession combination");
+                                L("RECIPE_SCAN_REMOVE_CACHED_DATA_TOOLTIP"));
                         end);
                     end)
                 end
@@ -175,16 +220,24 @@ function CraftSim.RECIPE_SCAN.UI:InitRecipeScanTab(recipeScanTab)
     content.scanProfessionsButton = GGUI.Button {
         parent = content, anchorParent = content.professionList.frame, anchorA = "BOTTOMLEFT", anchorB = "TOPLEFT",
         adjustWidth = true, sizeX = 15, offsetY = 5, initialStatusID = "Ready",
-        label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_ALL_BUTTON_READY), clickCallback = function()
+        label = L("RECIPE_SCAN_SCAN_ALL_BUTTON_READY"), clickCallback = function()
         CraftSim.RECIPE_SCAN:ScanProfessions()
     end,
     }
+
+    local function GetSendButtonLabel()
+        if CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_CREATE_CRAFT_LIST") then
+            return L("RECIPE_SCAN_CREATE_CRAFT_LIST")
+        else
+            return L("RECIPE_SCAN_SEND_TO_CRAFT_QUEUE")
+        end
+    end
 
     content.sendToCraftQueueButton = GGUI.Button {
         parent = content,
         sizeX = 170,
         anchorPoints = { { anchorParent = content.professionList.frame, anchorA = "BOTTOMLEFT", anchorB = "TOPRIGHT", offsetX = 32, offsetY = -45, } },
-        label = "Send to Craft Queue",
+        label = GetSendButtonLabel(),
         initialStatusID = "Ready",
         clickCallback = function()
             CraftSim.RECIPE_SCAN:SendToCraftQueue()
@@ -194,108 +247,124 @@ function CraftSim.RECIPE_SCAN.UI:InitRecipeScanTab(recipeScanTab)
     content.sendToCraftQueueButton:SetStatusList {
         {
             statusID = "Ready",
-            label = "Send to Craft Queue",
+            label = GetSendButtonLabel(),
             enabled = true,
         }
     }
 
-    GGUI.Button {
+    content.sendToCraftQueueOptionsButton = CraftSim.WIDGETS.OptionsButton {
         parent = content, anchorPoints = { { anchorParent = content.sendToCraftQueueButton.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5 } },
-        buttonTextureOptions = CraftSim.CONST.BUTTON_TEXTURE_OPTIONS.OPTIONS, sizeX = 20, sizeY = 20,
-        cleanTemplate = true,
-        clickCallback = function(_, _)
-            MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-                GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
+        menuUtilCallback = function(ownerRegion, rootDescription)
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_SEND_TO_CRAFTQUEUE_CREATE_CRAFT_LIST"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_CREATE_CRAFT_LIST")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_CREATE_CRAFT_LIST")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_CREATE_CRAFT_LIST", not value)
+                    content.sendToCraftQueueButton:SetText(GetSendButtonLabel())
+                    content.sendToCraftQueueButton:SetStatusList {
+                        {
+                            statusID = "Ready",
+                            label = GetSendButtonLabel(),
+                            enabled = true,
+                        }
+                    }
+                    content.sendToCraftQueueButton:SetStatus("Ready")
+                end)
+
+            rootDescription:CreateDivider()
+
+            GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
+                frame.label = GGUI.Text {
+                    parent = frame,
+                    anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
+                    text = L("RECIPE_SCAN_PROFIT_MARGIN_THRESHOLD"),
+                    justifyOptions = { type = "H", align = "LEFT" },
+                }
+                frame.input = GGUI.NumericInput {
+                    parent = frame, anchorParent = frame,
+                    sizeX = 30, sizeY = 25, offsetX = 5,
+                    anchorA = "RIGHT", anchorB = "RIGHT",
+                    initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_PROFIT_MARGIN_THRESHOLD"),
+                    borderAdjustWidth = 1.32,
+                    allowDecimals = true,
+                    onNumberValidCallback = function(input)
+                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_PROFIT_MARGIN_THRESHOLD",
+                            tonumber(input.currentValue))
+                    end,
+                }
+            end, 200, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_PROFIT_MARGIN_INPUT")
+
+            GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
+                frame.label = GGUI.Text {
+                    parent = frame,
+                    anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
+                    text = L("RECIPE_SCAN_DEFAULT_QUEUE_AMOUNT"),
+                    justifyOptions = { type = "H", align = "LEFT" },
+                }
+                frame.input = GGUI.NumericInput {
+                    parent = frame, anchorParent = frame,
+                    sizeX = 30, sizeY = 25, offsetX = 5,
+                    anchorA = "RIGHT", anchorB = "RIGHT",
+                    initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_DEFAULT_QUEUE_AMOUNT"),
+                    borderAdjustWidth = 1.32,
+                    minValue = 0,
+                    onNumberValidCallback = function(input)
+                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_DEFAULT_QUEUE_AMOUNT",
+                            tonumber(input.currentValue))
+                    end,
+                }
+            end, 200, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_DEFAULT_QUEUE_AMOUNT_INPUT")
+
+            if TSM_API then
+                local tsmOptions = rootDescription:CreateButton(f.bb("TSM"))
+
+                local tsmExpressionCB = tsmOptions:CreateCheckbox(
+                    L("RECIPE_SCAN_USE_TSM_RESTOCK"),
+                    function()
+                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION")
+                    end, function()
+                        local value = CraftSim.DB.OPTIONS:Get(
+                            "RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION")
+                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION",
+                            not value)
+                    end)
+                tsmExpressionCB:SetTooltip(function(tooltip, elementDescription)
+                    GameTooltip_AddInstructionLine(tooltip,
+                        "If enabled, restock amount will be determined by configured " ..
+                        f.bb("TSM Expression") .. " (Options)");
+                end);
+
+                GUTIL:CreateReuseableMenuUtilContextMenuFrame(tsmOptions, function(frame)
                     frame.label = GGUI.Text {
                         parent = frame,
                         anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
-                        text = "Profit Margin Threshold (%): ",
+                        text = L("RECIPE_SCAN_TSM_SALE_RATE_THRESHOLD"),
                         justifyOptions = { type = "H", align = "LEFT" },
                     }
                     frame.input = GGUI.NumericInput {
                         parent = frame, anchorParent = frame,
                         sizeX = 30, sizeY = 25, offsetX = 5,
                         anchorA = "RIGHT", anchorB = "RIGHT",
-                        initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_PROFIT_MARGIN_THRESHOLD"),
+                        initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_TSM_SALERATE_THRESHOLD"),
                         borderAdjustWidth = 1.32,
                         allowDecimals = true,
-                        onNumberValidCallback = function(input)
-                            CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_PROFIT_MARGIN_THRESHOLD",
-                                tonumber(input.currentValue))
-                        end,
-                    }
-                end, 200, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_PROFIT_MARGIN_INPUT")
-
-                GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
-                    frame.label = GGUI.Text {
-                        parent = frame,
-                        anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
-                        text = "Default Queue Amount: ",
-                        justifyOptions = { type = "H", align = "LEFT" },
-                    }
-                    frame.input = GGUI.NumericInput {
-                        parent = frame, anchorParent = frame,
-                        sizeX = 30, sizeY = 25, offsetX = 5,
-                        anchorA = "RIGHT", anchorB = "RIGHT",
-                        initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_DEFAULT_QUEUE_AMOUNT"),
-                        borderAdjustWidth = 1.32,
+                        maxValue = 1,
                         minValue = 0,
                         onNumberValidCallback = function(input)
-                            CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_DEFAULT_QUEUE_AMOUNT",
+                            CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_TSM_SALERATE_THRESHOLD",
                                 tonumber(input.currentValue))
                         end,
                     }
-                end, 200, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_DEFAULT_QUEUE_AMOUNT_INPUT")
-
-                if TSM_API then
-                    local tsmOptions = rootDescription:CreateButton(f.bb("TSM"))
-
-                    local tsmExpressionCB = tsmOptions:CreateCheckbox(
-                        "Use " .. f.bb("TSM") .. " Restock Amount Expression",
-                        function()
-                            return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION")
-                        end, function()
-                            local value = CraftSim.DB.OPTIONS:Get(
-                                "RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION")
-                            CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_USE_TSM_RESTOCK_EXPRESSION",
-                                not value)
-                        end)
-                    tsmExpressionCB:SetTooltip(function(tooltip, elementDescription)
-                        GameTooltip_AddInstructionLine(tooltip,
-                            "If enabled, restock amount will be determined by configured " ..
-                            f.bb("TSM Expression") .. " (Options)");
-                    end);
-
-                    GUTIL:CreateReuseableMenuUtilContextMenuFrame(tsmOptions, function(frame)
-                        frame.label = GGUI.Text {
-                            parent = frame,
-                            anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
-                            text = f.bb("TSM") .. " Sale Rate Threshold: ",
-                            justifyOptions = { type = "H", align = "LEFT" },
-                        }
-                        frame.input = GGUI.NumericInput {
-                            parent = frame, anchorParent = frame,
-                            sizeX = 30, sizeY = 25, offsetX = 5,
-                            anchorA = "RIGHT", anchorB = "RIGHT",
-                            initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SEND_TO_CRAFTQUEUE_TSM_SALERATE_THRESHOLD"),
-                            borderAdjustWidth = 1.32,
-                            allowDecimals = true,
-                            maxValue = 1,
-                            minValue = 0,
-                            onNumberValidCallback = function(input)
-                                CraftSim.DB.OPTIONS:Save("RECIPESCAN_SEND_TO_CRAFTQUEUE_TSM_SALERATE_THRESHOLD",
-                                    tonumber(input.currentValue))
-                            end,
-                        }
-                    end, 150, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_TSM_SALERATE_INPUT")
-                end
-            end)
-        end
+                end, 150, 25, "RECIPE_SCAN_SEND_TO_CRAFT_QUEUE_TSM_SALERATE_INPUT")
+            end
+        end,
     }
 
     content.cancelScanProfessionsButton = GGUI.Button {
         parent = content, anchorParent = content.scanProfessionsButton.frame, anchorA = "LEFT", anchorB = "RIGHT",
-        label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_CANCEL), offsetX = 5, adjustWidth = true, sizeX = 15,
+        label = L("RECIPE_SCAN_SCAN_CANCEL"), offsetX = 5, adjustWidth = true, sizeX = 15,
         clickCallback = function()
             CraftSim.RECIPE_SCAN:CancelProfessionScan()
         end
@@ -307,20 +376,20 @@ function CraftSim.RECIPE_SCAN.UI:InitRecipeScanTab(recipeScanTab)
             statusID = "Ready",
             adjustWidth = true,
             sizeX = 15,
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_ALL_BUTTON_READY),
+            label = L("RECIPE_SCAN_SCAN_ALL_BUTTON_READY"),
             enabled = true,
         },
         {
             statusID = "Scanning",
             adjustWidth = true,
             sizeX = 15,
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_ALL_BUTTON_SCANNING),
+            label = L("RECIPE_SCAN_SCAN_ALL_BUTTON_SCANNING"),
             enabled = false,
         },
     }
 end
 
-function CraftSim.RECIPE_SCAN.UI:UpdateProfessionList()
+function CraftSim.RECIPE_SCAN.UI:UpdateProfessionList(professionChanged)
     -- for each profession that is cached, create a tabFrame and connect it to the row of the profession
     -- do this only if the profession is not yet added to the list
     local content = CraftSim.RECIPE_SCAN.frame.content.recipeScanTab
@@ -342,11 +411,11 @@ function CraftSim.RECIPE_SCAN.UI:UpdateProfessionList()
         end
     end
 
-    CraftSim.RECIPE_SCAN.UI:UpdateProfessionListDisplay()
+    CraftSim.RECIPE_SCAN.UI:UpdateProfessionListDisplay(professionChanged)
 end
 
-function CraftSim.RECIPE_SCAN.UI:UpdateProfessionListDisplay()
-    print("update prof list display")
+function CraftSim.RECIPE_SCAN.UI:UpdateProfessionListDisplay(professionChanged)
+    Logger:LogDebug("update prof list display")
     local content = CraftSim.RECIPE_SCAN.frame.content.recipeScanTab
         .content --[[@as CraftSim.RECIPE_SCAN.RECIPE_SCAN_TAB.CONTENT]]
     content.professionList:UpdateDisplay(
@@ -386,11 +455,25 @@ function CraftSim.RECIPE_SCAN.UI:UpdateProfessionListDisplay()
             return false
         end)
 
-    --- since this is only called when first opening or in general opening a profession just select the current profession always
-    -- only select if there is nothing selected yet
     local selectedRow = content.professionList.selectedRow --[[@as CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW]]
     if not selectedRow then
+        -- nothing selected yet, select the first row (current profession is sorted to top)
         content.professionList:SelectRow(1)
+    elseif professionChanged and CraftSim.DB.OPTIONS:Get("RECIPESCAN_AUTOSELECT_OPEN_PROFESSION") then
+        -- profession switched while module was open: auto-select the row matching the new profession
+        local currentProfessionUID = CraftSim.RECIPE_SCAN:GetPlayerCrafterProfessionUID()
+        local matchingRowIndex = nil
+        for i, row in ipairs(content.professionList.activeRows) do
+            if row.crafterProfessionUID == currentProfessionUID then
+                matchingRowIndex = i
+                break
+            end
+        end
+        if matchingRowIndex then
+            content.professionList:SelectRow(matchingRowIndex)
+        else
+            CraftSim.RECIPE_SCAN.UI:UpdateProfessionListRowCachedRecipesInfo(selectedRow) --[[@as CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW]]
+        end
     else
         CraftSim.RECIPE_SCAN.UI:UpdateProfessionListRowCachedRecipesInfo(selectedRow) --[[@as CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW]]
     end
@@ -420,7 +503,7 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
 
     content.cachedRecipesInfoHelpIcon = GGUI.HelpIcon {
         parent = content, anchorParent = content.cachedRecipesInfo.frame, anchorA = "LEFT", anchorB = "RIGHT",
-        scale = 1, offsetX = 2, text = L(CraftSim.CONST.TEXT.RECIPE_SCAN_CACHED_RECIPES_TOOLTIP), offsetY = -1.5,
+        scale = 1, offsetX = 2, text = L("RECIPE_SCAN_CACHED_RECIPES_TOOLTIP"), offsetY = -1.5,
     }
 
     content.cachedRecipesInfoHelpIcon:Hide()
@@ -428,7 +511,7 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
     content.scanButton = GGUI.Button({
         parent = content,
         anchorParent = content.recipeTitle.frame,
-        label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_RECIPIES),
+        label = L("RECIPE_SCAN_SCAN_RECIPIES"),
         anchorA = "TOP",
         anchorB = "BOTTOM",
         offsetY = -5,
@@ -440,196 +523,351 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
         end
     })
 
-    local expansionItems = GUTIL:Sort(GUTIL:Map(CraftSim.CONST.EXPANSION_IDS,
-        function(expansionID)
-            ---@type GGUI.CheckboxSelector.CheckboxItem
-            local item = {
-                name = L(CraftSim.CONST.EXPANSION_LOCALIZATION_IDS[expansionID]),
-                savedVariableProperty = expansionID,
-            }
-            return item
-        end), function(a, b)
-        return a.savedVariableProperty > b.savedVariableProperty
-    end)
-
-    content.scanOptionsButton = GGUI.Button {
+    content.scanFiltersButton = CraftSim.WIDGETS.OptionsButton {
         parent = content,
-        anchorPoints = { { anchorParent = content.scanButton.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5 } },
-        cleanTemplate = true,
-        buttonTextureOptions = CraftSim.CONST.BUTTON_TEXTURE_OPTIONS.OPTIONS,
-        sizeX = 20, sizeY = 20,
-        clickCallback = function(_, _)
-            MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-                local concentrationCB = rootDescription:CreateCheckbox(
-                    f.bb("Enable ") .. f.gold("Concentration"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_ENABLE_CONCENTRATION")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_ENABLE_CONCENTRATION")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_ENABLE_CONCENTRATION",
-                            not value)
-                    end)
-
-                local favoritesCB = rootDescription:CreateCheckbox(
-                    f.r("Only ") .. f.bb("Favorites"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_ONLY_FAVORITES")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_ONLY_FAVORITES")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_ONLY_FAVORITES",
-                            not value)
-                    end)
-
-                rootDescription:CreateDivider()
-
-                local soulboundCB = rootDescription:CreateCheckbox(
-                    "Include " .. f.e("Soulbound") .. " Items",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_SOULBOUND")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_INCLUDE_SOULBOUND")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_SOULBOUND",
-                            not value)
-                    end)
-
-                local unlearnedCB = rootDescription:CreateCheckbox(
-                    "Include " .. f.r("Unlearned") .. " recipes",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_NOT_LEARNED")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_INCLUDE_NOT_LEARNED")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_NOT_LEARNED",
-                            not value)
-                    end)
-
-                local gearCB = rootDescription:CreateCheckbox(
-                    "Include " .. "Gear",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_GEAR")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_INCLUDE_GEAR")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_GEAR",
-                            not value)
-                    end)
-
-                rootDescription:CreateDivider()
-
-                local reagentAllocation = rootDescription:CreateButton("Reagent Allocation")
-
-                reagentAllocation:CreateRadio("All " .. GUTIL:GetQualityIconString(1, 20, 20),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_MODE") ==
-                            CraftSim.RECIPE_SCAN.SCAN_MODES.Q1
-                    end, function()
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_MODE", CraftSim.RECIPE_SCAN.SCAN_MODES.Q1)
-                    end)
-
-                reagentAllocation:CreateRadio("All " .. GUTIL:GetQualityIconString(2, 20, 20), function()
-                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_MODE") == CraftSim.RECIPE_SCAN.SCAN_MODES.Q2
+        isFilter = true,
+        anchorPoints = { { anchorParent = content.scanButton.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5, offsetY = -2 } },
+        menuUtilCallback = function(ownerRegion, rootDescription)
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_ONLY_FAVORITES"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_ONLY_FAVORITES")
                 end, function()
-                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_MODE", CraftSim.RECIPE_SCAN.SCAN_MODES.Q2)
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_ONLY_FAVORITES")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_ONLY_FAVORITES", not value)
                 end)
 
-                reagentAllocation:CreateRadio("All " .. GUTIL:GetQualityIconString(3, 20, 20), function()
-                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_MODE") == CraftSim.RECIPE_SCAN.SCAN_MODES.Q3
+            rootDescription:CreateDivider()
+
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_INCLUDE_SOULBOUND_ITEMS"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_SOULBOUND")
                 end, function()
-                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_MODE", CraftSim.RECIPE_SCAN.SCAN_MODES.Q3)
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_SOULBOUND")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_SOULBOUND", not value)
                 end)
 
-                reagentAllocation:CreateRadio(L("RECIPE_SCAN_MODE_OPTIMIZE"), function()
-                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_MODE") == CraftSim.RECIPE_SCAN.SCAN_MODES.OPTIMIZE
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_INCLUDE_UNLEARNED_RECIPES"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_NOT_LEARNED")
                 end, function()
-                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_MODE", CraftSim.RECIPE_SCAN.SCAN_MODES.OPTIMIZE)
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_NOT_LEARNED")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_NOT_LEARNED", not value)
                 end)
 
-                local optimizeTopProfit = rootDescription:CreateCheckbox(
-                    "Autoselect " .. f.g("Top Profit Quality"),
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_INCLUDE_GEAR_LABEL"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_GEAR")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_INCLUDE_GEAR")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_INCLUDE_GEAR", not value)
+                end)
+
+            rootDescription:CreateDivider()
+
+            -- Expansion filter: only show expansions the crafter has learned
+            local includeExpansions = rootDescription:CreateButton(L("RECIPE_SCAN_EXPANSION_FILTER_BUTTON"))
+            local includedExpansions = CraftSim.DB.OPTIONS:Get("RECIPESCAN_FILTERED_EXPANSIONS")
+
+            -- Determine which expansions the crafter has recipes for
+            local learnedExpansionIDs = {}
+            local playerCrafterProfessionUID = CraftSim.RECIPE_SCAN:GetPlayerCrafterProfessionUID()
+            if row.crafterProfessionUID == playerCrafterProfessionUID then
+                -- Currently open profession: use professionID from the open trade skill
+                local skillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
+                if skillLineID then
+                    local expansionID = CraftSim.UTIL:GetExpansionIDBySkillLineID(skillLineID)
+                    learnedExpansionIDs[expansionID] = true
+                end
+            end
+            -- Also scan cached recipes for all expansions (covers alt and currently open)
+            local cachedRecipeIDs = CraftSim.DB.CRAFTER:GetCachedRecipeIDs(row.crafterUID, row.profession) or {}
+            for _, recipeID in ipairs(cachedRecipeIDs) do
+                local profInfo = CraftSim.DB.CRAFTER:GetProfessionInfoForRecipe(row.crafterUID, recipeID)
+                if profInfo and profInfo.professionID then
+                    local expansionID = CraftSim.UTIL:GetExpansionIDBySkillLineID(profInfo.professionID)
+                    learnedExpansionIDs[expansionID] = true
+                end
+            end
+
+            -- Collect categories per expansion from cached recipe data
+            local categoriesByExpansion = {}
+            for _, recipeID in ipairs(cachedRecipeIDs) do
+                local recipeInfo = CraftSim.DB.CRAFTER:GetRecipeInfo(row.crafterUID, recipeID)
+                local profInfo = CraftSim.DB.CRAFTER:GetProfessionInfoForRecipe(row.crafterUID, recipeID)
+                if recipeInfo and recipeInfo.categoryID and recipeInfo.categoryID ~= 0 and profInfo and profInfo.professionID then
+                    local expansionID = CraftSim.UTIL:GetExpansionIDBySkillLineID(profInfo.professionID)
+                    categoriesByExpansion[expansionID] = categoriesByExpansion[expansionID] or {}
+                    if not categoriesByExpansion[expansionID][recipeInfo.categoryID] then
+                        local categoryInfo = C_TradeSkillUI.GetCategoryInfo(recipeInfo.categoryID)
+                        local categoryName = (categoryInfo and categoryInfo.name and categoryInfo.name ~= "")
+                            and categoryInfo.name or tostring(recipeInfo.categoryID)
+                        categoriesByExpansion[expansionID][recipeInfo.categoryID] = categoryName
+                    end
+                end
+            end
+            -- For the currently open profession also pull categories from live recipe list.
+            -- Derive each category's expansion from its own skillLineID (via GetCategoryInfo) so
+            -- that recipes from other expansions visible in an "All" filtered view are not
+            -- incorrectly bucketed under the currently-active child skillline's expansion.
+            if row.crafterProfessionUID == playerCrafterProfessionUID then
+                local allRecipeIDs = C_TradeSkillUI.GetAllRecipeIDs() or {}
+                for _, recipeID in ipairs(allRecipeIDs) do
+                    local recipeInfo = C_TradeSkillUI.GetRecipeInfo(recipeID)
+                    if recipeInfo and recipeInfo.categoryID and recipeInfo.categoryID ~= 0 then
+                        local catID = recipeInfo.categoryID
+                        local categoryInfo = C_TradeSkillUI.GetCategoryInfo(catID)
+                        if categoryInfo then
+                            local catSkillLineID = categoryInfo.skillLineID
+                            local catExpansionID = catSkillLineID and
+                                CraftSim.UTIL:GetExpansionIDBySkillLineID(catSkillLineID) or nil
+                            if catExpansionID and learnedExpansionIDs[catExpansionID] then
+                                categoriesByExpansion[catExpansionID] = categoriesByExpansion[catExpansionID] or {}
+                                if not categoriesByExpansion[catExpansionID][catID] then
+                                    local categoryName = (categoryInfo.name and categoryInfo.name ~= "")
+                                        and categoryInfo.name or tostring(catID)
+                                    categoriesByExpansion[catExpansionID][catID] = categoryName
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            -- Sort expansion IDs newest first (only learned ones)
+            local sortedExpansionIDs = {}
+            for expansionID in pairs(learnedExpansionIDs) do
+                if type(expansionID) == "number" then
+                    table.insert(sortedExpansionIDs, expansionID)
+                end
+            end
+            table.sort(sortedExpansionIDs, function(a, b) return a > b end)
+
+            for _, expansionID in ipairs(sortedExpansionIDs) do
+                local expID = expansionID
+                local expName = L(CraftSim.CONST.EXPANSION_LOCALIZATION_IDS[expID])
+
+                -- Expansion entry is a checkbox (enable/disable expansion) that also opens a submenu
+                local expansionEntry = includeExpansions:CreateCheckbox(
+                    expName,
                     function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_REAGENTS_TOP_PROFIT")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_OPTIMIZE_REAGENTS_TOP_PROFIT")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_REAGENTS_TOP_PROFIT",
-                            not value)
+                        return includedExpansions[expID] ~= false
+                    end,
+                    function()
+                        local current = includedExpansions[expID]
+                        if current == false then
+                            includedExpansions[expID] = nil
+                        else
+                            includedExpansions[expID] = false
+                        end
+                    end
+                )
+
+                -- Category filter sub-submenu for this expansion
+                local categories = categoriesByExpansion[expID] or {}
+                local sortedCategories = {}
+                for catID, catName in pairs(categories) do
+                    table.insert(sortedCategories, { id = catID, name = catName })
+                end
+                table.sort(sortedCategories, function(a, b) return a.name < b.name end)
+
+                if #sortedCategories > 0 then
+                    -- "Enable All" button directly on the expansion entry submenu
+                    expansionEntry:CreateButton(L("RECIPE_SCAN_CATEGORY_FILTER_ENABLE_ALL"), function()
+                        local cats = CraftSim.DB.OPTIONS:Get("RECIPESCAN_FILTERED_CATEGORIES")
+                        cats[row.crafterProfessionUID] = cats[row.crafterProfessionUID] or {}
+                        cats[row.crafterProfessionUID][expID] = {}
                     end)
 
-                local optimizeGear = rootDescription:CreateCheckbox(
-                    "Optimize " .. f.bb("Profession Gear"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_PROFESSION_TOOLS")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_OPTIMIZE_PROFESSION_TOOLS")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_PROFESSION_TOOLS",
-                            not value)
-                    end)
+                    for _, category in ipairs(sortedCategories) do
+                        local catID = category.id
+                        expansionEntry:CreateCheckbox(
+                            category.name,
+                            function()
+                                local cats = CraftSim.DB.OPTIONS:Get("RECIPESCAN_FILTERED_CATEGORIES")
+                                local expCats = (cats[row.crafterProfessionUID] or {})[expID] or {}
+                                return expCats[catID] ~= false
+                            end,
+                            function()
+                                local cats = CraftSim.DB.OPTIONS:Get("RECIPESCAN_FILTERED_CATEGORIES")
+                                cats[row.crafterProfessionUID] = cats[row.crafterProfessionUID] or {}
+                                cats[row.crafterProfessionUID][expID] = cats[row.crafterProfessionUID][expID] or {}
+                                local current = cats[row.crafterProfessionUID][expID][catID]
+                                if current == false then
+                                    cats[row.crafterProfessionUID][expID][catID] = nil
+                                else
+                                    cats[row.crafterProfessionUID][expID][catID] = false
+                                end
+                            end
+                        )
+                    end
+                end
+            end
 
-                local optimizeConcentration = rootDescription:CreateCheckbox(
-                    "Optimize " .. f.gold("Concentration"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_CONCENTRATION_VALUE")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_OPTIMIZE_CONCENTRATION_VALUE")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_CONCENTRATION_VALUE",
-                            not value)
-                    end)
+            rootDescription:CreateDivider()
 
-                local optimizeFinishingReagents = rootDescription:CreateCheckbox(
-                    "Optimize " .. f.bb("Finishing Reagents"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_FINISHING_REAGENTS")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_OPTIMIZE_FINISHING_REAGENTS")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_FINISHING_REAGENTS",
-                            not value)
-                    end)
+            -- Inventory count column: include alts option
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_INV_COUNT_INCLUDE_ALTS_LABEL"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_INV_COUNT_INCLUDE_ALTS")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_INV_COUNT_INCLUDE_ALTS")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_INV_COUNT_INCLUDE_ALTS", not value)
+                end)
 
-                local optimizeSubRecipes = rootDescription:CreateCheckbox(
-                    "Optimize " .. f.bb("Sub Recipes ") .. f.r("(Experimental - WIP)"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_SUBRECIPES")
-                    end, function()
-                        local value = CraftSim.DB.OPTIONS:Get(
-                            "RECIPESCAN_OPTIMIZE_SUBRECIPES")
-                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_SUBRECIPES",
-                            not value)
-                    end)
+            rootDescription:CreateDivider()
 
-                rootDescription:CreateDivider()
+            -- Only Craftlists filter: scan only selected craft lists using their optimization options
+            local crafterUID = CraftSim.UTIL:GetCrafterUIDFromCrafterData(row.crafterData)
+            local onlyCraftlistsCB = rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_ONLY_CRAFTLISTS_BUTTON"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_ONLY_CRAFTLISTS")
+                end,
+                function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_ONLY_CRAFTLISTS")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_ONLY_CRAFTLISTS", not value)
+                end)
+            onlyCraftlistsCB:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip, L("RECIPE_SCAN_ONLY_CRAFTLISTS_TOOLTIP"))
+            end)
 
-                local includeExpansions = rootDescription:CreateButton("Include Expansion")
-                local includedExpansions = CraftSim.DB.OPTIONS:Get("RECIPESCAN_FILTERED_EXPANSIONS")
-
-                for _, expansionItem in ipairs(expansionItems) do
-                    includeExpansions:CreateCheckbox(
-                        expansionItem.name,
+            local allLists = CraftSim.DB.CRAFT_LISTS:GetAllLists(crafterUID)
+            if #allLists == 0 then
+                onlyCraftlistsCB:CreateTitle(L("RECIPE_SCAN_CRAFTLISTS_NO_LISTS"))
+            else
+                onlyCraftlistsCB:CreateTitle(L("RECIPE_SCAN_CRAFTLISTS_SELECT_TITLE"))
+                local selectedCraftLists = CraftSim.DB.OPTIONS:Get("RECIPESCAN_CRAFTLIST_SCAN_SELECTED")
+                selectedCraftLists[crafterUID] = selectedCraftLists[crafterUID] or {}
+                for _, list in ipairs(allLists) do
+                    local listRef = list
+                    local listCB = onlyCraftlistsCB:CreateCheckbox(
+                        listRef.name,
                         function()
-                            return includedExpansions[expansionItem.savedVariableProperty]
+                            local sel = CraftSim.DB.OPTIONS:Get("RECIPESCAN_CRAFTLIST_SCAN_SELECTED")
+                            sel[crafterUID] = sel[crafterUID] or {}
+                            return sel[crafterUID][listRef.id] == true
                         end,
                         function()
-                            includedExpansions[expansionItem.savedVariableProperty] = not includedExpansions
-                                [expansionItem.savedVariableProperty]
-                        end
-                    )
+                            local sel = CraftSim.DB.OPTIONS:Get("RECIPESCAN_CRAFTLIST_SCAN_SELECTED")
+                            sel[crafterUID] = sel[crafterUID] or {}
+                            sel[crafterUID][listRef.id] = not (sel[crafterUID][listRef.id] == true) or nil
+                        end)
+                    listCB:SetTooltip(function(tooltip, elementDescription)
+                        GameTooltip_AddNormalLine(tooltip, CraftSim.CRAFT_LISTS:BuildOptionsTooltipText(listRef))
+                    end)
                 end
+            end
+        end,
+    }
+
+    content.scanOptionsButton = CraftSim.WIDGETS.OptimizationOptions {
+        parent = content,
+        anchorPoints = { { anchorParent = content.scanFiltersButton.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5, offsetY = 1.5 } },
+        optimizationOptionsID = CraftSim.CONST.OPTIMIZATION_OPTIONS_IDS.RECIPESCAN_SCAN,
+        showOptions = {
+            ENABLE_CONCENTRATION                              = true,
+            REAGENT_ALLOCATION                                = true,
+            OPTIMIZE_PROFESSION_TOOLS                         = true,
+            OPTIMIZE_CONCENTRATION                            = true,
+            OPTIMIZE_FINISHING_REAGENTS                       = true,
+            INCLUDE_SOULBOUND_FINISHING_REAGENTS              = true,
+            ONLY_HIGHEST_QUALITY_SOULBOUND_FINISHING_REAGENTS = true,
+            FINISHING_REAGENTS_ALGORITHM                      = true,
+        },
+        defaults = {
+            ENABLE_CONCENTRATION                              = true,
+            REAGENT_ALLOCATION                                = CraftSim.WIDGETS.OptimizationOptions.REAGENT_ALLOCATION.OPTIMIZE_HIGHEST,
+            OPTIMIZE_PROFESSION_TOOLS                         = false,
+            OPTIMIZE_CONCENTRATION                            = false,
+            OPTIMIZE_FINISHING_REAGENTS                       = false,
+            INCLUDE_SOULBOUND_FINISHING_REAGENTS              = false,
+            ONLY_HIGHEST_QUALITY_SOULBOUND_FINISHING_REAGENTS = false,
+            FINISHING_REAGENTS_ALGORITHM                      = CraftSim.WIDGETS.OptimizationOptions.FINISHING_REAGENTS_ALGORITHM.SIMPLE,
+        },
+        additionalMenu = function(ownerRegion, rootDescription)
+            rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_OPTIMIZE_SUBRECIPES"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_SUBRECIPES")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_SUBRECIPES")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_OPTIMIZE_SUBRECIPES", not value)
+                end)
+
+            local updateLastCostCB = rootDescription:CreateCheckbox(
+                L("RECIPE_SCAN_UPDATE_LAST_CRAFTING_COST"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("RECIPESCAN_UPDATE_LAST_CRAFTING_COST")
+                end, function()
+                    local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_UPDATE_LAST_CRAFTING_COST")
+                    CraftSim.DB.OPTIONS:Save("RECIPESCAN_UPDATE_LAST_CRAFTING_COST", not value)
+                end)
+            updateLastCostCB:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip, L("RECIPE_SCAN_UPDATE_LAST_CRAFTING_COST_TOOLTIP"))
             end)
-        end
+
+            rootDescription:CreateDivider()
+
+            GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
+                frame.label = GGUI.Text {
+                    parent = frame,
+                    anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
+                    text = L("RECIPE_SCAN_PROFIT_MARGIN_THRESHOLD"),
+                    justifyOptions = { type = "H", align = "LEFT" },
+                }
+                frame.input = GGUI.NumericInput {
+                    parent = frame, anchorParent = frame,
+                    sizeX = 30, sizeY = 25, offsetX = 5,
+                    anchorA = "RIGHT", anchorB = "RIGHT",
+                    initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_PROFIT_MARGIN_THRESHOLD"),
+                    borderAdjustWidth = 1.32,
+                    allowDecimals = true,
+                    onNumberValidCallback = function(input)
+                        CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_PROFIT_MARGIN_THRESHOLD",
+                            tonumber(input.currentValue))
+                    end,
+                }
+            end, 200, 25, "RECIPE_SCAN_SCAN_PROFIT_MARGIN_INPUT")
+
+            if TSM_API then
+                GUTIL:CreateReuseableMenuUtilContextMenuFrame(rootDescription, function(frame)
+                    frame.label = GGUI.Text {
+                        parent = frame,
+                        anchorPoints = { { anchorParent = frame, anchorA = "LEFT", anchorB = "LEFT" } },
+                        text = L("RECIPE_SCAN_TSM_SALE_RATE_THRESHOLD"),
+                        justifyOptions = { type = "H", align = "LEFT" },
+                    }
+                    frame.input = GGUI.NumericInput {
+                        parent = frame, anchorParent = frame,
+                        sizeX = 30, sizeY = 25, offsetX = 5,
+                        anchorA = "RIGHT", anchorB = "RIGHT",
+                        initialValue = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SCAN_TSM_SALERATE_THRESHOLD"),
+                        borderAdjustWidth = 1.32,
+                        allowDecimals = true,
+                        maxValue = 1,
+                        minValue = 0,
+                        onNumberValidCallback = function(input)
+                            CraftSim.DB.OPTIONS:Save("RECIPESCAN_SCAN_TSM_SALERATE_THRESHOLD",
+                                tonumber(input.currentValue))
+                        end,
+                    }
+                end, 150, 25, "RECIPE_SCAN_SCAN_TSM_SALERATE_INPUT")
+            end
+        end,
     }
 
     content.cancelScanButton = GGUI.Button({
         parent = content,
         anchorParent = content.scanButton.frame,
-        label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_SCAN_CANCEL),
+        label = L("RECIPE_SCAN_SCAN_CANCEL"),
         anchorA = "LEFT",
         anchorB = "RIGHT",
-        offsetX = 30,
+        offsetX = 55,
         sizeX = 15,
         sizeY = 25,
         adjustWidth = true,
@@ -655,38 +893,38 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
 
     local columnOptions = {
         {
-            --label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_LEARNED_HEADER),
+            --label = L("RECIPE_SCAN_LEARNED_HEADER"),
             width = 15,
             justifyOptions = { type = "H", align = "CENTER" }
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_RECIPE_HEADER),
+            label = L("RECIPE_SCAN_RECIPE_HEADER"),
             width = 160,
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_RESULT_HEADER),
+            label = L("RECIPE_SCAN_RESULT_HEADER"),
             width = 90,
             justifyOptions = { type = "H", align = "CENTER" }
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_CONCENTRATION_VALUE_HEADER),
+            label = L("RECIPE_SCAN_CONCENTRATION_VALUE_HEADER"),
             width = 100,
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_CONCENTRATION_COST_HEADER),
+            label = L("RECIPE_SCAN_CONCENTRATION_COST_HEADER"),
             width = 60,
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_AVERAGE_PROFIT_HEADER),
+            label = L("RECIPE_SCAN_AVERAGE_PROFIT_HEADER"),
             width = 140,
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_TOP_GEAR_HEADER),
+            label = L("RECIPE_SCAN_TOP_GEAR_HEADER"),
             width = 120,
             justifyOptions = { type = "H", align = "CENTER" }
         },
         {
-            label = L(CraftSim.CONST.TEXT.RECIPE_SCAN_INV_AH_HEADER),
+            label = L("RECIPE_SCAN_INV_AH_HEADER"),
             width = 80,
             justifyOptions = { type = "H", align = "CENTER" }
         }
@@ -712,17 +950,17 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
                 if recipeData then
                     if IsShiftKeyDown() and IsMouseButtonDown("LeftButton") then
                         -- queue into CraftQueue
-                        if CraftSim.DB.OPTIONS:Get("RECIPESCAN_ENABLE_CONCENTRATION") then
+                        if CraftSim.DB.OPTIMIZATION_OPTIONS:Get(CraftSim.CONST.OPTIMIZATION_OPTIONS_IDS.RECIPESCAN_SCAN, CraftSim.WIDGETS.OptimizationOptions.OPTION_KEYS.ENABLE_CONCENTRATION, true) then
                             recipeData.concentrating = true
                         end
                         CraftSim.CRAFTQ:AddRecipe({ recipeData = recipeData })
                     elseif IsMouseButtonDown("LeftButton") then
                         C_TradeSkillUI.OpenRecipe(recipeData.recipeID)
                     elseif IsMouseButtonDown("RightButton") then
-                        MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-                            rootDescription:CreateButton("Add to Craft Queue", function()
+                        CraftSim.WIDGETS.ContextMenu.Open(UIParent, function(ownerRegion, rootDescription)
+                            rootDescription:CreateButton(L("RECIPE_SCAN_ADD_TO_CRAFT_QUEUE"), function()
                                 -- queue into CraftQueue
-                                if CraftSim.DB.OPTIONS:Get("RECIPESCAN_ENABLE_CONCENTRATION") then
+                                if CraftSim.DB.OPTIMIZATION_OPTIONS:Get(CraftSim.CONST.OPTIMIZATION_OPTIONS_IDS.RECIPESCAN_SCAN, CraftSim.WIDGETS.OptimizationOptions.OPTION_KEYS.ENABLE_CONCENTRATION, true) then
                                     recipeData.concentrating = true
                                 end
                                 CraftSim.CRAFTQ:AddRecipe({ recipeData = recipeData })
@@ -730,18 +968,54 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
                             if recipeData:IsCrafter() then
                                 local isFavorite = C_TradeSkillUI.IsRecipeFavorite(recipeData.recipeID)
                                 if isFavorite then
-                                    rootDescription:CreateButton(f.r("Remove") .. " Favorite", function()
+                                    rootDescription:CreateButton(L("RECIPE_SCAN_REMOVE_FAVORITE"), function()
                                         C_TradeSkillUI.SetRecipeFavorite(recipeData.recipeID, false)
                                         row.learnedColumn:SetLearned(true, false)
                                     end)
                                 else
-                                    rootDescription:CreateButton(f.g("Add") .. " Favorite", function()
+                                    rootDescription:CreateButton(L("RECIPE_SCAN_ADD_FAVORITE"), function()
                                         C_TradeSkillUI.SetRecipeFavorite(recipeData.recipeID, true)
                                         row.learnedColumn:SetLearned(true, true)
                                     end)
                                 end
                             else
-                                rootDescription:CreateButton(f.r("Favorites can only be changed on the crafter"))
+                                rootDescription:CreateButton(L("RECIPE_SCAN_FAVORITES_CRAFTER_ONLY"))
+                            end
+
+                            -- Craft Lists integration
+                            local ctxCrafterUID = recipeData:GetCrafterUID()
+                            local allLists = CraftSim.DB.CRAFT_LISTS:GetAllLists(ctxCrafterUID)
+                            if #allLists > 0 then
+                                rootDescription:CreateDivider()
+                                local addSubmenu = rootDescription:CreateButton(L("RECIPE_SCAN_ADD_TO_CRAFT_LIST"))
+                                local removeSubmenu = rootDescription:CreateButton(L(
+                                    "RECIPE_SCAN_REMOVE_FROM_CRAFT_LIST"))
+                                local hasAdd = false
+                                local hasRemove = false
+                                for _, list in ipairs(allLists) do
+                                    local listRef = list
+                                    if tContains(listRef.recipeIDs, recipeData.recipeID) then
+                                        hasRemove = true
+                                        removeSubmenu:CreateButton(listRef.name, function()
+                                            CraftSim.DB.CRAFT_LISTS:RemoveRecipe(
+                                                listRef.id, ctxCrafterUID, recipeData.recipeID)
+                                            CraftSim.RECIPE_SCAN.UI:RefreshResultRow(row, recipeData)
+                                        end)
+                                    else
+                                        hasAdd = true
+                                        addSubmenu:CreateButton(listRef.name, function()
+                                            CraftSim.DB.CRAFT_LISTS:AddRecipe(
+                                                listRef.id, ctxCrafterUID, recipeData.recipeID)
+                                            CraftSim.RECIPE_SCAN.UI:RefreshResultRow(row, recipeData)
+                                        end)
+                                    end
+                                end
+                                if not hasAdd then
+                                    addSubmenu:CreateButton(GUTIL:ColorizeText("-", GUTIL.COLORS.GREY))
+                                end
+                                if not hasRemove then
+                                    removeSubmenu:CreateButton(GUTIL:ColorizeText("-", GUTIL.COLORS.GREY))
+                                end
                             end
                         end)
                     end
@@ -869,7 +1143,7 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
             })
 
             function topGearColumn.equippedText:SetEquipped()
-                topGearColumn.equippedText:SetText(GUTIL:ColorizeText(L(CraftSim.CONST.TEXT.RECIPE_SCAN_EQUIPPED),
+                topGearColumn.equippedText:SetText(GUTIL:ColorizeText(L("RECIPE_SCAN_EQUIPPED"),
                     GUTIL.COLORS.GREEN))
             end
 
@@ -880,25 +1154,26 @@ function CraftSim.RECIPE_SCAN.UI:CreateProfessionTabContent(row, content)
             countColumn.text = GGUI.Text({
                 parent = countColumn, anchorParent = countColumn
             })
+            countColumn:EnableMouse(true)
+            GGUI:SetTooltipsByTooltipOptions(countColumn, countColumn)
         end
     })
 
     GGUI.HelpIcon {
         parent = content, anchorParent = content.resultList.frame, anchorA = "BOTTOMLEFT", anchorB = "TOPLEFT", offsetY = -4, offsetX = 65,
-        text = "Press " ..
-            CreateAtlasMarkup("NPE_LeftClick", 20, 20, 2) .. " + shift to queue selected recipe into the " .. f.bb("Craft Queue"),
+        text = L("RECIPE_SCAN_QUEUE_HINT"),
         scale = 1.1,
     }
 
     content.sortButton = CreateFrame("DropdownButton", nil, content, "WowStyle1FilterDropdownTemplate")
-    content.sortButton:SetText("Sort By")
+    content.sortButton:SetText(L("RECIPE_SCAN_SORT_BY"))
 
     content.sortButton:SetSize(80, 23)
     content.sortButton:SetPoint("BOTTOMRIGHT", content.resultList.frame, "TOPRIGHT", 15, 25)
 
     content.sortButton:HookScript("OnClick", function()
-        MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-            rootDescription:CreateCheckbox("Ascending", function()
+        CraftSim.WIDGETS.ContextMenu.Open(UIParent, function(ownerRegion, rootDescription)
+            rootDescription:CreateCheckbox(L("RECIPE_SCAN_SORT_ASCENDING"), function()
                 return CraftSim.DB.OPTIONS:Get("RECIPESCAN_SORT_MODE_ASCENDING")
             end, function()
                 local value = CraftSim.DB.OPTIONS:Get("RECIPESCAN_SORT_MODE_ASCENDING")
@@ -981,7 +1256,9 @@ function CraftSim.RECIPE_SCAN.UI:AddProfessionTabRow(crafterUID, profession)
         local crafterColumn = columns[2] --[[@as CraftSim.RECIPE_SCAN.PROFESSION_LIST.CRAFTER_COLUMN]]
 
         local crafterClass = CraftSim.DB.CRAFTER:GetClass(crafterUID)
-        local crafterName, crafterRealm = strsplit("-", crafterUID)
+        local crafterName, crafterRealm = CraftSim.UTIL:SplitCrafterUID(crafterUID)
+        crafterName = crafterName or crafterUID
+        crafterRealm = crafterRealm or ""
         local coloredCrafterName = f.class(crafterName, crafterClass)
         local professionIconSize = 20
         local professionIcon = GUTIL:IconToText(CraftSim.CONST.PROFESSION_ICONS[row.profession], professionIconSize,
@@ -1045,6 +1322,38 @@ function CraftSim.RECIPE_SCAN.UI:ResetResults(row)
     row.content.resultAmount:SetText("")
 end
 
+--- Refresh the visual state of a result list row (craft list icon and tooltip) after craft list membership changes
+---@param resultRow GGUI.FrameList.Row
+---@param recipeData CraftSim.RecipeData
+function CraftSim.RECIPE_SCAN.UI:RefreshResultRow(resultRow, recipeData)
+    -- column 2 is the recipe name column
+    local recipeColumn = resultRow.columns[2]
+    if not recipeColumn then return end
+
+    local recipeLists = GetCraftListsForRecipe(recipeData)
+
+    local recipeRarity = ITEM_QUALITY_COLORS[0] -- default white
+    if recipeData.resultData.expectedItem then
+        recipeRarity = recipeData.resultData.expectedItem:GetItemQualityColor()
+    end
+
+    local cooldownInfoText = CraftSim.UTIL:GetRecipeCooldownChargesInlineSuffix(recipeData)
+
+    local firstCraftInfoText = ""
+    if recipeData.recipeInfo and recipeData.recipeInfo.firstCraft then
+        firstCraftInfoText = string.format(" %s %s", CreateAtlasMarkup(CraftSim.CONST.FIRST_CRAFT_KP_ICON, 15, 15),
+            f.bb("1KP"))
+    end
+
+    recipeColumn.text:SetText(recipeRarity.hex .. recipeData.recipeName .. "|r" .. cooldownInfoText .. firstCraftInfoText)
+
+    resultRow.tooltipOptions = {
+        text = BuildRecipeTooltipText(recipeData, recipeLists),
+        owner = resultRow.frame,
+        anchor = "ANCHOR_CURSOR",
+    }
+end
+
 ---@param row CraftSim.RECIPE_SCAN.PROFESSION_LIST.ROW
 ---@param recipeData CraftSim.RecipeData
 function CraftSim.RECIPE_SCAN.UI:AddRecipe(row, recipeData)
@@ -1066,25 +1375,32 @@ function CraftSim.RECIPE_SCAN.UI:AddRecipe(row, recipeData)
 
             row.recipeData = recipeData
 
-            local enableConcentration = CraftSim.DB.OPTIONS:Get("RECIPESCAN_ENABLE_CONCENTRATION") and
+            local enableConcentration = CraftSim.DB.OPTIMIZATION_OPTIONS:Get(
+                    CraftSim.CONST.OPTIMIZATION_OPTIONS_IDS.RECIPESCAN_SCAN,
+                    CraftSim.WIDGETS.OptimizationOptions.OPTION_KEYS.ENABLE_CONCENTRATION, true) and
                 recipeData.supportsQualities
 
-            local recipeRarity = recipeData.resultData.expectedItem:GetItemQualityColor()
+            local recipeRarity = ITEM_QUALITY_COLORS[0] -- default white
+            if recipeData.resultData.expectedItem then
+                recipeRarity = recipeData.resultData.expectedItem:GetItemQualityColor()
+            end
 
-            local cooldownInfoText = ""
-            local cooldownData = recipeData:GetCooldownDataForRecipeCrafter()
-            if cooldownData and cooldownData.isCooldownRecipe then
-                local timeIcon = CreateAtlasMarkup(CraftSim.CONST.CRAFT_QUEUE_STATUS_TEXTURES.COOLDOWN.texture, 13, 13)
-                local currentCharges = cooldownData:GetCurrentCharges()
-                cooldownInfoText = " " .. timeIcon ..
-                    "(" .. currentCharges .. "/" .. cooldownData.maxCharges .. ")"
+            local cooldownInfoText = CraftSim.UTIL:GetRecipeCooldownChargesInlineSuffix(recipeData)
+
+            local firstCraftInfoText = ""
+            if recipeData.recipeInfo and recipeData.recipeInfo.firstCraft then
+                firstCraftInfoText = string.format(" %s %s",
+                    CreateAtlasMarkup(CraftSim.CONST.FIRST_CRAFT_KP_ICON, 15, 15), f.bb("1KP"))
             end
 
             local isFavorite = CraftSim.DB.CRAFTER:IsFavorite(recipeData.recipeID, recipeData:GetCrafterUID(),
                 recipeData.professionData.professionInfo.profession)
 
+            -- Check if recipe belongs to any craft lists
+            local recipeLists = GetCraftListsForRecipe(recipeData)
+
             recipeColumn.text:SetText(recipeRarity.hex ..
-                recipeData.recipeName .. "|r" .. cooldownInfoText)
+                recipeData.recipeName .. "|r" .. cooldownInfoText .. firstCraftInfoText)
 
             learnedColumn:SetLearned(recipeData.learned, isFavorite)
 
@@ -1122,7 +1438,7 @@ function CraftSim.RECIPE_SCAN.UI:AddRecipe(row, recipeData)
 
             averageProfitColumn.text:SetText(CraftSim.UTIL:FormatMoney(averageProfit, true, relativeTo, true))
 
-            if CraftSim.DB.OPTIONS:Get("RECIPESCAN_OPTIMIZE_PROFESSION_TOOLS") then
+            if CraftSim.DB.OPTIMIZATION_OPTIONS:Get(CraftSim.CONST.OPTIMIZATION_OPTIONS_IDS.RECIPESCAN_SCAN, CraftSim.WIDGETS.OptimizationOptions.OPTION_KEYS.OPTIMIZE_PROFESSION_TOOLS, false) then
                 if recipeData.professionGearSet:IsEquipped() then
                     topGearColumn.equippedText:Show()
                     topGearColumn.equippedText:SetEquipped()
@@ -1153,32 +1469,42 @@ function CraftSim.RECIPE_SCAN.UI:AddRecipe(row, recipeData)
                 topGearColumn.equippedText:SetIrrelevant()
             end
 
-            -- for inventory count, count all result items together? For now.. Maybe a user will have a better idea!
-
-            local totalCountInv = 0
-            local totalCountAH = nil
-            for _, resultItem in pairs(recipeData.resultData.itemsByQuality) do
-                -- links are already loaded here
-                totalCountInv = totalCountInv + C_Item.GetItemCount(resultItem:GetItemLink(), true, false, true)
-                local countAH = CraftSim.PRICE_SOURCE:GetAuctionAmount(resultItem:GetItemLink())
-
-                if countAH then
-                    totalCountAH = (totalCountAH or 0) + countAH
+            -- for inventory count, only count the specific expected result item for this row
+            local includeAlts = CraftSim.DB.OPTIONS:Get("RECIPESCAN_INV_COUNT_INCLUDE_ALTS")
+            local resultItem = enableConcentration and recipeData.resultData.expectedItemConcentration
+                or recipeData.resultData.expectedItem
+            local breakdownLines = {}
+            local totalCount = 0
+            if resultItem then
+                local itemID = resultItem:GetItemID()
+                local itemLink = resultItem:GetItemLink()
+                if itemID or itemLink then
+                    breakdownLines = CraftSim.INVENTORY_SOURCE:GetInventoryBreakdownLines(
+                        itemLink or itemID, includeAlts)
+                    for _, line in ipairs(breakdownLines) do
+                        totalCount = totalCount + line.count
+                    end
                 end
             end
 
-            local countText = tostring(totalCountInv)
+            countColumn.text:SetText(tostring(totalCount))
 
-            if totalCountAH then
-                countText = countText .. " / " .. totalCountAH
+            -- Set per-source breakdown as tooltip on the count cell
+            local sourceName = (CraftSim.INVENTORY_API and CraftSim.INVENTORY_API.name) or "CraftSim"
+            local tooltipLines = { f.bb("[" .. sourceName .. "]") }
+            for _, line in ipairs(breakdownLines) do
+                table.insert(tooltipLines, line.label .. ": " .. tostring(line.count))
             end
-
-            countColumn.text:SetText(countText)
+            table.insert(tooltipLines, f.bb("Total: ") .. tostring(totalCount))
+            countColumn.tooltipOptions = {
+                text = table.concat(tooltipLines, "\n"),
+                anchor = "ANCHOR_CURSOR",
+                owner = countColumn,
+            }
 
             -- show reagents in tooltip when recipe is hovered
-
             row.tooltipOptions = {
-                text = recipeData.reagentData:GetTooltipText(1, recipeData:GetCrafterUID()),
+                text = BuildRecipeTooltipText(recipeData, recipeLists),
                 owner = row.frame,
                 anchor = "ANCHOR_CURSOR",
             }

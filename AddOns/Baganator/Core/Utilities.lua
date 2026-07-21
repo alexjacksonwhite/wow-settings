@@ -1,5 +1,7 @@
 ---@class addonTableBaganator
 local addonTable = select(2, ...)
+
+local print = print
 function addonTable.Utilities.Message(text)
   print(LINK_FONT_COLOR:WrapTextInColorCode("Baganator") .. ": " .. text)
 end
@@ -95,4 +97,34 @@ function addonTable.Utilities.ChatInsertLink(link)
     end
   end
   return false
+end
+
+if addonTable.Constants.IsRetail then
+  local itemLevelMap = {}
+  local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)")
+  function addonTable.Utilities.ExtractItemLevel(itemLink)
+    local prev = itemLevelMap[itemLink]
+    if prev then
+      return prev
+    end
+
+    local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
+    if not tooltipData then
+      itemLevelMap[itemLink] = 0
+      return 0
+    end
+    for _, line in ipairs(tooltipData.lines) do
+      local level = line.leftText:match(ITEM_LEVEL_PATTERN)
+      if level then
+        level = tonumber(level)
+        itemLevelMap[itemLink] = level
+        return level
+      end
+    end
+    itemLevelMap[itemLink] = 0
+    return 0
+  end
+  function addonTable.Utilities.ResetItemLevelCache()
+    itemLevelMap = {}
+  end
 end

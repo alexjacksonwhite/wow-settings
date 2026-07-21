@@ -1,8 +1,8 @@
-## Interface: 11508, 20505, 38000, 50500, 110207
+## Interface: 11508, 20506, 38010, 50500, 120007
 ## IconTexture: Interface\AddOns\Immersion\Textures\Logo
 ## Title: Immersion
 ## Notes: Immersive replacement for quest & gossip
-## Version: 1.4.50
+## Version: 1.4.57
 
 ## Author: Sebastian Lindfors
 ## X-Website: https://github.com/seblindfors/Immersion

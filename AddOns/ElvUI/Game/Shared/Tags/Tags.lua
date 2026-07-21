@@ -1,5 +1,4 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule('NamePlates')
 local ElvUF = E.oUF
 
 local Translit = E.Libs.Translit
@@ -11,10 +10,10 @@ local abs, ipairs, pairs, floor, ceil = abs, ipairs, pairs, floor, ceil
 local strfind, strmatch, strlower, strsplit = strfind, strmatch, strlower, strsplit
 local utf8sub, utf8len = string.utf8sub, string.utf8len
 
+local AbbreviateNumbers = AbbreviateNumbers
 local GetCreatureDifficultyColor = GetCreatureDifficultyColor
 local GetCurrentTitle = GetCurrentTitle
 local GetGuildInfo = GetGuildInfo
-local GetInstanceInfo = GetInstanceInfo
 local GetNumGroupMembers = GetNumGroupMembers
 local GetPetLoyalty = GetPetLoyalty
 local GetPVPRankInfo = GetPVPRankInfo
@@ -23,9 +22,11 @@ local GetRaidRosterInfo = GetRaidRosterInfo
 local GetRelativeDifficultyColor = GetRelativeDifficultyColor
 local GetTime = GetTime
 local GetTitleName = GetTitleName
+local GetUnitPowerBarTextureInfo = GetUnitPowerBarTextureInfo
 local GetUnitSpeed = GetUnitSpeed
 local HasPetUI = HasPetUI
 local IsInGroup = IsInGroup
+local IsInInstance = IsInInstance
 local IsInRaid = IsInRaid
 local QuestDifficultyColors = QuestDifficultyColors
 local UnitBattlePetLevel = UnitBattlePetLevel
@@ -40,14 +41,11 @@ local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitGUID = UnitGUID
 local UnitHealthMax = UnitHealthMax
 local UnitInPartyIsAI = UnitInPartyIsAI
-local UnitIsAFK = UnitIsAFK
 local UnitIsBattlePetCompanion = UnitIsBattlePetCompanion
-local UnitIsDND = UnitIsDND
 local UnitIsFeignDeath = UnitIsFeignDeath
 local UnitIsPlayer = UnitIsPlayer
 local UnitIsPVP = UnitIsPVP
 local UnitIsPVPFreeForAll = UnitIsPVPFreeForAll
-local UnitIsUnit = UnitIsUnit
 local UnitIsWildBattlePet = UnitIsWildBattlePet
 local UnitPowerMax = UnitPowerMax
 local UnitPowerType = UnitPowerType
@@ -55,8 +53,8 @@ local UnitPVPName = UnitPVPName
 local UnitPVPRank = UnitPVPRank
 local UnitReaction = UnitReaction
 local UnitThreatPercentageOfLead = UnitThreatPercentageOfLead
-local GetUnitPowerBarTextureInfo = GetUnitPowerBarTextureInfo
 
+local TruncateWhenZero = C_StringUtil and C_StringUtil.TruncateWhenZero
 local C_PetJournal_GetPetTeamAverageLevel = C_PetJournal and C_PetJournal.GetPetTeamAverageLevel
 
 local POWERTYPE_ALTERNATE = Enum.PowerType.Alternate
@@ -71,7 +69,6 @@ local HEX_FALLBACK = '|cFFcccccc'
 -- GLOBALS: Hex, _TAGS, _COLORS -- added by oUF
 -- GLOBALS: UnitPower, UnitHealth, UnitName, UnitClass, UnitIsDead, UnitIsGhost, UnitIsDeadOrGhost, UnitIsConnected -- override during testing groups
 -- GLOBALS: GetTitleNPC, Abbrev, GetClassPower, GetQuestData, UnitEffectiveLevel, NameHealthColor -- custom ones we made
-
 
 ------------------------------------------------------------------------
 --	Looping
@@ -92,7 +89,7 @@ local classSpecificSpells = { -- stagger IDs also in oUF stagger element
 if not E.Retail then
 	for textFormat in pairs(E.GetFormattedTextStyles) do
 		local tagFormat = strlower(gsub(textFormat, '_', '-'))
-		E:AddTag(format('health:%s', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+		E:AddTag(format('health:%s', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 			local status = UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 			if status then
 				return status
@@ -169,7 +166,7 @@ if not E.Retail then
 		end, E.Classic, classSpecificSpells)
 
 		if tagFormat ~= 'percent' then
-			E:AddTag(format('health:%s:shortvalue', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+			E:AddTag(format('health:%s:shortvalue', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 				local status = not UnitIsFeignDeath(unit) and UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 				if status then
 					return status
@@ -253,13 +250,6 @@ if not E.Retail then
 		return targetName
 	end)
 
-	E:AddTag('target:translit', 'UNIT_TARGET', function(unit)
-		local targetName = UnitName(unit..'target')
-		if targetName then
-			return Translit:Transliterate(targetName, translitMark)
-		end
-	end)
-
 	E:AddTag('health:max', 'UNIT_MAXHEALTH', function(unit)
 		local max = UnitHealthMax(unit)
 		return E:GetFormattedText('CURRENT', max, max)
@@ -285,7 +275,7 @@ if not E.Retail then
 		end
 	end, E.Classic)
 
-	E:AddTag('health:percent-with-absorbs', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+	E:AddTag('health:percent-with-absorbs', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 		local status = UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 
 		if status then
@@ -301,7 +291,7 @@ if not E.Retail then
 		return E:GetFormattedText('PERCENT', healthTotalIncludingAbsorbs, UnitHealthMax(unit))
 	end, E.Classic)
 
-	E:AddTag('health:percent-with-absorbs:nostatus', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+	E:AddTag('health:percent-with-absorbs:nostatus', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 		local absorb = UnitGetTotalAbsorbs(unit) or 0
 		if absorb == 0 then
 			return E:GetFormattedText('PERCENT', UnitHealth(unit), UnitHealthMax(unit))
@@ -317,7 +307,7 @@ if not E.Retail then
 			return E:GetFormattedText('PERCENT', perc, 100, dec)
 		end
 
-		E:AddTag('health:deficit-percent-absorbs', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+		E:AddTag('health:deficit-percent-absorbs', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 			local status = not UnitIsFeignDeath(unit) and UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 
 			if status then
@@ -413,22 +403,28 @@ if not E.Retail then
 	end)
 
 	E:AddTag('threat:lead', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE GROUP_ROSTER_UPDATE', function(unit)
+		if not (IsInGroup() or UnitExists('pet')) then return end
+
 		local percent = UnitThreatPercentageOfLead('player', unit)
-		if percent and percent > 0 and (IsInGroup() or UnitExists('pet')) then
+		if E:NotSecretValue(percent) and (percent and percent > 0) then
 			return format('%.0f%%', percent)
 		end
 	end)
 
 	E:AddTag('threat:percent', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE GROUP_ROSTER_UPDATE', function(unit)
+		if not (IsInGroup() or UnitExists('pet')) then return end
+
 		local _, _, percent = UnitDetailedThreatSituation('player', unit)
-		if percent and percent > 0 and (IsInGroup() or UnitExists('pet')) then
+		if E:NotSecretValue(percent) and (percent and percent > 0) then
 			return format('%.0f%%', percent)
 		end
 	end)
 
 	E:AddTag('threat:current', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE GROUP_ROSTER_UPDATE', function(unit)
+		if not (IsInGroup() or UnitExists('pet')) then return end
+
 		local _, _, percent, _, threatvalue = UnitDetailedThreatSituation('player', unit)
-		if percent and percent > 0 and (IsInGroup() or UnitExists('pet')) then
+		if E:NotSecretValue(percent) and (percent and percent > 0) then
 			return E:ShortValue(threatvalue)
 		end
 	end)
@@ -470,22 +466,7 @@ if not E.Retail then
 		end
 	end)
 
-	E:AddTag('group:raid', 'GROUP_ROSTER_UPDATE', function(unit)
-		if IsInRaid() then
-			local name, realm = UnitName(unit)
-			if name then
-				local nameRealm = (realm and realm ~= '' and format('%s-%s', name, realm)) or name
-				for i = 1, GetNumGroupMembers() do
-					local raidName, _, group = GetRaidRosterInfo(i)
-					if raidName == nameRealm then
-						return group
-					end
-				end
-			end
-		end
-	end)
-
-	E:AddTag('healthcolor', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+	E:AddTag('healthcolor', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE', function(unit)
 		if UnitIsDeadOrGhost(unit) or not UnitIsConnected(unit) then
 			return Hex(0.84, 0.75, 0.65)
 		else
@@ -552,11 +533,11 @@ if not E.Retail then
 			local guid = UnitGUID(unit)
 			local status = unitStatus[guid]
 
-			if UnitIsAFK(unit) then
+			if E:UnitIsAFK(unit) then
 				if not status or status[1] ~= 'AFK' then
 					unitStatus[guid] = {'AFK', GetTime()}
 				end
-			elseif UnitIsDND(unit) then
+			elseif E:UnitIsDND(unit) then
 				if not status or status[1] ~= 'DND' then
 					unitStatus[guid] = {'DND', GetTime()}
 				end
@@ -618,7 +599,7 @@ if not E.Retail then
 		if not UnitIsPlayer(unit) then return end
 
 		-- handle player
-		if UnitIsUnit(unit, 'player') then
+		if E:UnitIsUnit(unit, 'player') then
 			return E.myspecName
 		end
 
@@ -693,23 +674,13 @@ for textFormat, length in pairs({ veryshort = 5, short = 10, medium = 15, long =
 		return name
 	end)
 
-	E:AddTag(format('name:%s:status', textFormat), 'UNIT_NAME_UPDATE UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_HEALTH INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
+	E:AddTag(format('name:%s:status', textFormat), 'UNIT_NAME_UPDATE UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE UNIT_HEALTH INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 		local status = UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 		local name = UnitName(unit)
 
 		if status then
 			return status
 		elseif E:NotSecretValue(name) and name then
-			return E:ShortenString(name, length)
-		end
-
-		return name
-	end)
-
-	E:AddTag(format('name:%s:translit', textFormat), 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
-		local unitName = UnitName(unit)
-		local name = E:NotSecretValue(unitName) and Translit:Transliterate(unitName, translitMark)
-		if name then
 			return E:ShortenString(name, length)
 		end
 
@@ -738,13 +709,21 @@ for textFormat, length in pairs({ veryshort = 5, short = 10, medium = 15, long =
 		return targetName
 	end)
 
+	E:AddTag(format('name:%s:translit', textFormat), 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
+		local unitName = UnitName(unit)
+		local translitName = E:NotSecretValue(unitName) and Translit:Transliterate(unitName, translitMark)
+		if translitName and translitName ~= '' then
+			return E:ShortenString(translitName, length)
+		end
+
+		return unitName
+	end)
+
 	E:AddTag(format('target:%s:translit', textFormat), 'UNIT_TARGET', function(unit)
 		local targetName = UnitName(unit..'target')
-		if E:NotSecretValue(targetName) and targetName then
-			local translitName = Translit:Transliterate(targetName, translitMark)
-			if translitName then
-				return E:ShortenString(translitName, length)
-			end
+		local translitName = E:NotSecretValue(targetName) and Translit:Transliterate(targetName, translitMark)
+		if translitName and translitName ~= '' then
+			return E:ShortenString(translitName, length)
 		end
 
 		return targetName
@@ -762,9 +741,12 @@ E:AddTag('reactioncolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
 end)
 
 E:AddTag('threatcolor', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE GROUP_ROSTER_UPDATE', function(unit)
+	if not (IsInGroup() or UnitExists('pet')) then return end
+
 	local _, status = UnitDetailedThreatSituation('player', unit)
-	if status and (IsInGroup() or UnitExists('pet')) then
-		return Hex(E:GetThreatStatusColor(status, true))
+	if E:NotSecretValue(status) and status then
+		local r, g, b = E:GetThreatStatusColor(status, true)
+		return r and Hex(r, g, b) or HEX_FALLBACK
 	end
 end)
 
@@ -774,7 +756,7 @@ E:AddTag('manacolor', 'UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function()
 end)
 
 E:AddTag('selectioncolor', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
-	local selection = NP:UnitSelectionType(unit)
+	local selection = E:UnitSelectionType(unit)
 	local cs = ElvUF.colors.selection[selection]
 	return cs and Hex(cs) or HEX_FALLBACK
 end)
@@ -833,34 +815,78 @@ end)
 
 E:AddTag('realm', 'UNIT_NAME_UPDATE', function(unit)
 	local _, realm = UnitName(unit)
-	if realm and realm ~= '' then
-		return realm
-	end
+	return realm
 end)
 
 E:AddTag('realm:dash', 'UNIT_NAME_UPDATE', function(unit)
 	local _, realm = UnitName(unit)
-	if realm and (realm ~= '' and realm ~= E.myrealm) then
-		return format('-%s', realm)
-	elseif realm ~= '' then
+	if E:IsSecretValue(realm) then
 		return realm
+	elseif not realm or realm == '' then
+		return
 	end
+
+	return (realm ~= E.myrealm) and format('-%s', realm) or realm
 end)
 
 E:AddTag('realm:translit', 'UNIT_NAME_UPDATE', function(unit)
-	local _, realm = Translit:Transliterate(UnitName(unit), translitMark)
-	if realm and realm ~= '' then
+	local _, realm = UnitName(unit)
+	if E:IsSecretValue(realm) then
 		return realm
+	elseif not realm or realm == '' then
+		return
 	end
+
+	local translitRealm = Translit:Transliterate(realm, translitMark)
+	if translitRealm and translitRealm ~= '' then
+		return translitRealm
+	end
+
+	return realm
 end)
 
 E:AddTag('realm:dash:translit', 'UNIT_NAME_UPDATE', function(unit)
-	local _, realm = Translit:Transliterate(UnitName(unit), translitMark)
-
-	if realm and (realm ~= '' and realm ~= E.myrealm) then
+	local _, realm = UnitName(unit)
+	if E:IsSecretValue(realm) then
 		return format('-%s', realm)
-	elseif realm ~= '' then
-		return realm
+	elseif not realm or realm == '' then
+		return
+	end
+
+	local translitRealm = Translit:Transliterate(realm, translitMark)
+	if translitRealm and translitRealm ~= '' then
+		return (realm ~= E.myrealm) and format('-%s', translitRealm) or translitRealm
+	end
+
+	return realm
+end)
+
+E:AddTag('target:translit', 'UNIT_TARGET', function(unit)
+	local targetName = UnitName(unit..'target')
+	if E:IsSecretValue(targetName) then
+		return targetName
+	end
+
+	local translitName = Translit:Transliterate(targetName, translitMark)
+	if translitName and translitName ~= '' then
+		return translitName
+	end
+
+	return targetName
+end)
+
+E:AddTag('group:raid', 'GROUP_ROSTER_UPDATE', function(unit)
+	if not IsInRaid() then return end
+
+	local name, realm = UnitName(unit)
+	if E:IsSecretValue(name) or E:IsSecretValue(realm) or not name then return end
+
+	local nameRealm = (realm and realm ~= '' and format('%s-%s', name, realm)) or name
+	for i = 1, GetNumGroupMembers() do
+		local raidName, _, group = GetRaidRosterInfo(i)
+		if raidName == nameRealm then
+			return group
+		end
 	end
 end)
 
@@ -879,7 +905,7 @@ E:AddTag('pvptimer', 1, function(unit)
 end)
 
 E:AddTag('distance', 0.1, function(unit)
-	if UnitIsConnected(unit) and not UnitIsUnit(unit, 'player') then
+	if UnitIsConnected(unit) and E:UnitNotUnit(unit, 'player') then
 		local distance = E:GetDistance('player', unit)
 		if distance then
 			return format('%.1f', distance)
@@ -913,16 +939,22 @@ E:AddTag('guild:translit', 'UNIT_NAME_UPDATE PLAYER_GUILD_UPDATE', function(unit
 	if not UnitIsPlayer(unit) then return end
 
 	local guildName = GetGuildInfo(unit)
-	if guildName then
-		return Translit:Transliterate(guildName, translitMark)
+	local translitGuild = E:NotSecretValue(guildName) and Translit:Transliterate(guildName, translitMark)
+	if translitGuild and translitGuild ~= '' then
+		return translitGuild
 	end
+
+	return guildName
 end)
 
 E:AddTag('guild:brackets:translit', 'PLAYER_GUILD_UPDATE', function(unit)
 	local guildName = GetGuildInfo(unit)
-	if guildName then
-		return format('<%s>', Translit:Transliterate(guildName, translitMark))
+	local translitGuild = E:NotSecretValue(guildName) and Translit:Transliterate(guildName, translitMark)
+	if translitGuild and translitGuild ~= '' then
+		return format('<%s>', translitGuild)
 	end
+
+	return guildName
 end)
 
 E:AddTag('guild:rank', 'UNIT_NAME_UPDATE', function(unit)
@@ -935,10 +967,10 @@ E:AddTag('guild:rank', 'UNIT_NAME_UPDATE', function(unit)
 end)
 
 E:AddTag('arena:number', 'UNIT_NAME_UPDATE', function(unit)
-	local _, instanceType = GetInstanceInfo()
+	local _, instanceType = IsInInstance()
 	if instanceType == 'arena' then
 		for i = 1, 5 do
-			if UnitIsUnit(unit, 'arena'..i) then
+			if E:UnitIsUnit(unit, 'arena'..i) then
 				return i
 			end
 		end
@@ -963,15 +995,15 @@ E:AddTag('title', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(un
 end)
 
 E:AddTag('afk', 'PLAYER_FLAGS_CHANGED', function(unit)
-	if UnitIsAFK(unit) then
+	if E:UnitIsAFK(unit) then
 		return format('|cffFFFFFF[|r|cffFF9900%s|r|cFFFFFFFF]|r', L["AFK"])
 	end
 end)
 
 E:AddTag('status:text', 'PLAYER_FLAGS_CHANGED', function(unit)
-	if UnitIsAFK(unit) then
+	if E:UnitIsAFK(unit) then
 		return format('|cffFF9900<|r%s|cffFF9900>|r', L["AFK"])
-	elseif UnitIsDND(unit) then
+	elseif E:UnitIsDND(unit) then
 		return format('|cffFF3333<|r%s|cffFF3333>|r', L["DND"])
 	end
 end)
@@ -980,23 +1012,13 @@ do
 	local afk = [[|TInterface\FriendsFrame\StatusIcon-Away:16:16|t]]
 	local dnd = [[|TInterface\FriendsFrame\StatusIcon-DnD:16:16|t]]
 	E:AddTag('status:icon', 'PLAYER_FLAGS_CHANGED', function(unit)
-		if UnitIsAFK(unit) then
+		if E:UnitIsAFK(unit) then
 			return afk
-		elseif UnitIsDND(unit) then
+		elseif E:UnitIsDND(unit) then
 			return dnd
 		end
 	end)
 end
-
-E:AddTag('speed:yardspersec-raw', 0.1, function(unit)
-	local currentSpeedInYards = GetUnitSpeed(unit)
-	return format('%.1f', currentSpeedInYards)
-end)
-
-E:AddTag('speed:yardspersec-moving-raw', 0.1, function(unit)
-	local currentSpeedInYards = GetUnitSpeed(unit)
-	return currentSpeedInYards > 0 and format('%.1f', currentSpeedInYards) or nil
-end)
 
 ------------------------------------------------------------------------
 --	Scoped
@@ -1032,13 +1054,11 @@ for _, var in ipairs({4,8,10,15,20,25,30,35,40}) do
 		local inRange = 0
 
 		if UnitIsConnected(unit) then
-			for _, units in next, E.GroupUnitsByRole do
-				for _, unitToken in next, units do
-					if UnitIsConnected(unitToken) and not UnitIsUnit(unit, unitToken) then
-						local distance = E:GetDistance(unit, unitToken)
-						if distance and distance <= var then
-							inRange = inRange + 1
-						end
+			for unitToken in next, E.GroupRoles do
+				if UnitIsConnected(unitToken) and E:UnitNotUnit(unit, unitToken) then
+					local distance = E:GetDistance(unit, unitToken)
+					if distance and distance <= var then
+						inRange = inRange + 1
 					end
 				end
 			end
@@ -1053,51 +1073,74 @@ end
 do
 	local speedText = _G.SPEED
 	local baseSpeed = _G.BASE_MOVEMENT_SPEED
-	E:AddTag('speed:percent', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		local currentSpeedInPercent = (currentSpeedInYards / baseSpeed) * 100
+	local data = {
+		breakpoint = 0,
+		abbreviation = '',
+		fractionDivisor = 1,
+		significandDivisor = baseSpeed * 0.01, -- scaled = speed * (100 / BASE_MOVEMENT_SPEED)
+		abbreviationIsGlobal = false,
+	}
 
-		return format('%s: %d%%', speedText, currentSpeedInPercent)
-	end)
-
-	E:AddTag('speed:percent-moving', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		local currentSpeedInPercent = currentSpeedInYards > 0 and ((currentSpeedInYards / baseSpeed) * 100)
-
-		if currentSpeedInPercent then
-			currentSpeedInPercent = format('%s: %d%%', speedText, currentSpeedInPercent)
-		end
-
-		return currentSpeedInPercent
-	end)
-
-	E:AddTag('speed:percent-raw', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		local currentSpeedInPercent = (currentSpeedInYards / baseSpeed) * 100
-
-		return format('%d%%', currentSpeedInPercent)
-	end)
-
-	E:AddTag('speed:percent-moving-raw', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		local currentSpeedInPercent = currentSpeedInYards > 0 and ((currentSpeedInYards / baseSpeed) * 100)
-
-		if currentSpeedInPercent then
-			currentSpeedInPercent = format('%d%%', currentSpeedInPercent)
-		end
-
-		return currentSpeedInPercent
-	end)
+	local breakpoint = { breakpointData = { data } }
 
 	E:AddTag('speed:yardspersec', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		return format('%s: %.1f', speedText, currentSpeedInYards)
+		local speed = GetUnitSpeed(unit)
+		return format('%s: %.1f', speedText, speed)
 	end)
 
-	E:AddTag('speed:yardspersec-moving', 0.1, function(unit)
-		local currentSpeedInYards = GetUnitSpeed(unit)
-		return currentSpeedInYards > 0 and format('%s: %.1f', speedText, currentSpeedInYards) or nil
+	E:AddTag('speed:yardspersec-raw', 0.1, function(unit)
+		local speed = GetUnitSpeed(unit)
+		return format('%.1f', speed)
 	end)
+
+	if E.Retail then
+		E:AddTag('speed:percent', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			local perc = AbbreviateNumbers(speed, breakpoint)
+			return format('%s: %s%%', speedText, perc)
+		end)
+
+		E:AddTag('speed:percent-raw', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			local perc = AbbreviateNumbers(speed, breakpoint)
+			return format('%s%%', perc)
+		end)
+
+		E:AddTag('speed:yardspersec-moving-raw', 0.1, function(unit)
+			local speed = TruncateWhenZero(GetUnitSpeed(unit))
+			return format('%s', speed)
+		end)
+	elseif not E.Retail then
+		E:AddTag('speed:percent', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return format('%s: %d%%', speedText, (speed / baseSpeed) * 100)
+		end)
+
+		E:AddTag('speed:percent-raw', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return format('%d%%', (speed / baseSpeed) * 100)
+		end)
+
+		E:AddTag('speed:yardspersec-moving-raw', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return speed > 0 and format('%.1f', speed) or nil
+		end)
+
+		E:AddTag('speed:yardspersec-moving', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return speed > 0 and format('%s: %.1f', speedText, speed) or nil
+		end)
+
+		E:AddTag('speed:percent-moving', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return speed > 0 and format('%s: %d%%', (speed / baseSpeed) * 100) or nil
+		end)
+
+		E:AddTag('speed:percent-moving-raw', 0.1, function(unit)
+			local speed = GetUnitSpeed(unit)
+			return speed > 0 and format('%d%%', (speed / baseSpeed) * 100) or nil
+		end)
+	end
 end
 
 do
@@ -1179,7 +1222,7 @@ end
 
 E:AddTag('loyalty', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 	local hasPetUI, isHunterPet = HasPetUI()
-	if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+	if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 		return (gsub(GetPetLoyalty(), '.-(%d).*', '%1'))
 	end
 end, not (E.Classic or E.TBC or E.Wrath))
@@ -1202,35 +1245,35 @@ if E.Classic or E.TBC or E.Wrath then
 
 	E:AddTag('happiness:full', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 		local hasPetUI, isHunterPet = HasPetUI()
-		if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			return _G['PET_HAPPINESS'..GetPetHappiness()]
 		end
 	end)
 
 	E:AddTag('happiness:icon', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 		local hasPetUI, isHunterPet = HasPetUI()
-		if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			return emotionsIcons[GetPetHappiness()]
 		end
 	end)
 
 	E:AddTag('happiness:discord', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 		local hasPetUI, isHunterPet = HasPetUI()
-		if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			return emotionsDiscord[GetPetHappiness()]
 		end
 	end)
 
 	E:AddTag('happiness:color', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 		local hasPetUI, isHunterPet = HasPetUI()
-		if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			return Hex(_COLORS.happiness[GetPetHappiness()])
 		end
 	end)
 
 	E:AddTag('diet', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 		local hasPetUI, isHunterPet = HasPetUI()
-		if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
+		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			return GetPetFoodTypes()
 		end
 	end)
@@ -1242,260 +1285,260 @@ do
 	local iconRed = E:TextureString(E.Media.ChatLogos.ElvRed,':13:25')
 
 	E:AddTag('ElvUI-Users', 20, function(unit)
-		if E.UserList and next(E.UserList) then
-			local name, realm = UnitName(unit)
-			if name then
-				local nameRealm = (realm and realm ~= '' and format('%s-%s', name, realm)) or name
-				local userVersion = nameRealm and E.UserList[nameRealm]
-				if userVersion then
-					if highestVersion < userVersion then
-						highestVersion = userVersion
-					end
+		if not E.UserList or not next(E.UserList) then return end
 
-					return (userVersion < highestVersion) and iconRed or iconBlue
-				end
+		local name, realm = UnitName(unit)
+		if E:IsSecretValue(name) or E:IsSecretValue(realm) or not name then return end
+
+		local nameRealm = (realm and realm ~= '' and format('%s-%s', name, realm)) or name
+		local userVersion = nameRealm and E.UserList[nameRealm]
+		if userVersion then
+			if highestVersion < userVersion then
+				highestVersion = userVersion
 			end
+
+			return (userVersion < highestVersion) and iconRed or iconBlue
 		end
 	end)
 end
 
-local info = E.TagInfo -- lets add the ones from this file into the table
+local info = E.TagInfo
 if info then
-	info['class'] = { category = 'Class', description = "Displays the class of the unit, if that unit is a player" }
-	info['class:icon'] = { category = 'Class', description = "Displays the class icon of the unit, if that unit is a player" }
-	info['smartclass'] = { category = 'Class', description = "Displays the player's class or creature's type" }
+	info['class'] = { category = "Class", description = "Displays the class of the unit, if that unit is a player" }
+	info['class:icon'] = { category = "Class", description = "Displays the class icon of the unit, if that unit is a player" }
+	info['smartclass'] = { category = "Class", description = "Displays the player's class or creature's type" }
 
-	info['affix'] = { category = 'Classification', description = "Displays low level critter mobs" }
-	info['classification'] = { category = 'Classification', description = "Displays the unit's classification (e.g. 'ELITE' and 'RARE')" }
-	info['classification:icon'] = { category = 'Classification', description = "Displays the unit's classification in icon form (golden icon for 'ELITE' silver icon for 'RARE')" }
-	info['creature'] = { category = 'Classification', description = "Displays the creature type of the unit" }
+	info['affix'] = { category = "Classification", description = "Displays low level critter mobs" }
+	info['classification'] = { category = "Classification", description = "Displays the unit's classification (e.g. 'ELITE' and 'RARE')" }
+	info['classification:icon'] = { category = "Classification", description = "Displays the unit's classification in icon form (golden icon for 'ELITE' silver icon for 'RARE')" }
+	info['creature'] = { category = "Classification", description = "Displays the creature type of the unit" }
 
-	info['classpower:current'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's current amount of special power" }
-	info['classpower:current-max'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's current and max amount of special power, separated by a dash" }
-	info['classpower:current-max-percent'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's current and max amount of special power, separated by a dash (% when not full power)" }
-	info['classpower:current-max-percent:shortvalue'] = { hidden = E.Classic, category = 'Classpower', description = "" }
-	info['classpower:current-max:shortvalue'] = { hidden = E.Classic, category = 'Classpower', description = "" }
-	info['classpower:current-percent'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's current and percentage amount of special power, separated by a dash" }
-	info['classpower:current-percent:shortvalue'] = { hidden = E.Classic, category = 'Classpower', description = "" }
-	info['classpower:current:shortvalue'] = { hidden = E.Classic, category = 'Classpower', description = "" }
-	info['classpower:deficit'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's special power as a deficit (Total Special Power - Current Special Power = -Deficit)" }
-	info['classpower:deficit:shortvalue'] = { hidden = E.Classic, category = 'Classpower', description = "" }
-	info['classpower:percent'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the unit's current amount of special power as a percentage" }
-	info['holypower'] = { hidden = E.Classic, category = 'Classpower', description = "Displays the holy power (Paladin)" }
+	info['classpower:current'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's current amount of special power" }
+	info['classpower:current-max'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's current and max amount of special power, separated by a dash" }
+	info['classpower:current-max-percent'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's current and max amount of special power, separated by a dash (% when not full power)" }
+	info['classpower:current-max-percent:shortvalue'] = { hidden = E.Classic, category = "Classpower", description = "" }
+	info['classpower:current-max:shortvalue'] = { hidden = E.Classic, category = "Classpower", description = "" }
+	info['classpower:current-percent'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's current and percentage amount of special power, separated by a dash" }
+	info['classpower:current-percent:shortvalue'] = { hidden = E.Classic, category = "Classpower", description = "" }
+	info['classpower:current:shortvalue'] = { hidden = E.Classic, category = "Classpower", description = "" }
+	info['classpower:deficit'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's special power as a deficit (Total Special Power - Current Special Power = -Deficit)" }
+	info['classpower:deficit:shortvalue'] = { hidden = E.Classic, category = "Classpower", description = "" }
+	info['classpower:percent'] = { hidden = E.Classic, category = "Classpower", description = "Displays the unit's current amount of special power as a percentage" }
+	info['holypower'] = { hidden = E.Classic, category = "Classpower", description = "Displays the holy power (Paladin)" }
 
-	info['classcolor'] = { category = 'Colors', description = "Colors names by player class or NPC reaction (Ex: [classcolor][name])" }
-	info['classificationcolor'] = { category = 'Colors', description = "Changes the text color, depending on the unit's classification" }
-	info['classpowercolor'] = { category = 'Colors', description = "Changes the color of the special power based upon its type" }
-	info['difficultycolor'] = { category = 'Colors', description = "Colors the following tags by difficulty, red for impossible, orange for hard, green for easy" }
-	info['factioncolor'] = { category = 'Colors', description = "Colors names by Faction (Alliance, Horde, Neutral)" }
-	info['happiness:color'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = 'Colors', description = "Changes the text color, depending on the pet happiness" }
-	info['healthcolor'] = { category = 'Colors', description = "Changes the text color, depending on the unit's current health" }
-	info['manacolor'] = { category = 'Colors', description = "Colors the power text based on the mana color" }
-	info['namecolor'] = { hidden = true, category = 'Colors', description = "Deprecated version of [classcolor]" }
-	info['reactioncolor'] = { category = 'Colors', description = "Colors names by NPC reaction (Bad/Neutral/Good)" }
-	info['selectioncolor'] = { category = 'Colors', description = "Colors the text, depending on the type of the unit's selection" }
+	info['classcolor'] = { category = "Colors", description = "Colors names by player class or NPC reaction (Ex: [classcolor][name])" }
+	info['classificationcolor'] = { category = "Colors", description = "Changes the text color, depending on the unit's classification" }
+	info['classpowercolor'] = { category = "Colors", description = "Changes the color of the special power based upon its type" }
+	info['difficultycolor'] = { category = "Colors", description = "Colors the following tags by difficulty, red for impossible, orange for hard, green for easy" }
+	info['factioncolor'] = { category = "Colors", description = "Colors names by Faction (Alliance, Horde, Neutral)" }
+	info['happiness:color'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = "Colors", description = "Changes the text color, depending on the pet happiness" }
+	info['healthcolor'] = { category = "Colors", description = "Changes the text color, depending on the unit's current health" }
+	info['manacolor'] = { category = "Colors", description = "Colors the power text based on the mana color" }
+	info['namecolor'] = { hidden = true, category = "Colors", description = "Deprecated version of [classcolor]" }
+	info['reactioncolor'] = { category = "Colors", description = "Colors names by NPC reaction (Bad/Neutral/Good)" }
+	info['selectioncolor'] = { category = "Colors", description = "Colors the text, depending on the type of the unit's selection" }
 
-	info['guild'] = { category = 'Guild', description = "Displays the guild name" }
-	info['guild:brackets'] = { category = 'Guild', description = "Displays the guild name with < > brackets (e.g. <GUILD>)" }
-	info['guild:brackets:translit'] = { category = 'Guild', description = "Displays the guild name with < > and transliteration (e.g. <GUILD>)" }
-	info['guild:rank'] = { category = 'Guild', description = "Displays the guild rank" }
-	info['guild:translit'] = { category = 'Guild', description = "Displays the guild name with transliteration for cyrillic letters" }
+	info['guild'] = { category = "Guild", description = "Displays the guild name" }
+	info['guild:brackets'] = { category = "Guild", description = "Displays the guild name with < > brackets (e.g. <GUILD>)" }
+	info['guild:brackets:translit'] = { category = "Guild", description = "Displays the guild name with < > and transliteration (e.g. <GUILD>)" }
+	info['guild:rank'] = { category = "Guild", description = "Displays the guild rank" }
+	info['guild:translit'] = { category = "Guild", description = "Displays the guild name with transliteration for cyrillic letters" }
 
-	info['absorbs'] = { hidden = E.Classic, category = 'Health', description = 'Displays the amount of absorbs' }
-	info['deficit:name'] = { category = 'Health', description = "Displays the health as a deficit and the name at full health" }
-	info['healabsorbs'] = { hidden = E.Classic, category = 'Health', description = 'Displays the amount of heal absorbs' }
-	info['health:current'] = { category = 'Health', description = "Displays the current health of the unit" }
-	info['health:current-max'] = { category = 'Health', description = "Displays the current and maximum health of the unit, separated by a dash" }
-	info['health:current-max-nostatus'] = { category = 'Health', description = "Displays the current and maximum health of the unit, separated by a dash, without status" }
-	info['health:current-max-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current and max health, without status" }
-	info['health:current-max-percent'] = { category = 'Health', description = "Displays the current and max hp of the unit, separated by a dash (% when not full hp)" }
-	info['health:current-max-percent-nostatus'] = { category = 'Health', description = "Displays the current and max hp of the unit, separated by a dash (% when not full hp), without status" }
-	info['health:current-max-percent-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of current and max hp (% when not full hp, without status)" }
-	info['health:current-max-percent:shortvalue'] = { category = 'Health', description = "Shortvalue of current and max hp (% when not full hp)" }
-	info['health:current-max:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current and max hp, separated by a dash" }
-	info['health:current-nostatus'] = { category = 'Health', description = "Displays the current health of the unit, without status" }
-	info['health:current-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current health without status" }
-	info['health:current-percent'] = { category = 'Health', description = "Displays the current hp of the unit (% when not full hp)" }
-	info['health:current-percent-nostatus'] = { category = 'Health', description = "Displays the current hp of the unit (% when not full hp), without status" }
-	info['health:current-percent-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current hp (% when not full hp), without status" }
-	info['health:current-percent:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current hp (% when not full hp)" }
-	info['health:current:name'] = { category = 'Health', description = "Displays the current health as a shortvalue and then the full name of the unit when at full health" }
-	info['health:current:name-long'] = { category = 'Health', description = "Displays the current health as a shortvalue and then the name of the unit (limited to 20 letters) when at full health" }
-	info['health:current:name-medium'] = { category = 'Health', description = "Displays the current health as a shortvalue and then the name of the unit (limited to 15 letters) when at full health" }
-	info['health:current:name-short'] = { category = 'Health', description = "Displays the current health as a shortvalue and then the name of the unit (limited to 10 letters) when at full health" }
-	info['health:current:name-veryshort'] = { category = 'Health', description = "Displays the current health as a shortvalue and then the name of the unit (limited to 5 letters) when at full health" }
-	info['health:current:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current health (e.g. 81k instead of 81200)" }
-	info['health:deficit'] = { category = 'Health', description = "Displays the health of the unit as a deficit (Total Health - Current Health = -Deficit)" }
-	info['health:deficit-nostatus'] = { category = 'Health', description = "Displays the health of the unit as a deficit, without status" }
-	info['health:deficit-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of the health deficit, without status" }
-	info['health:deficit-percent-absorbs'] = { hidden = E.Classic, category = 'Health', description = "Displays the percentage deficit health including absorb values. If greater than max health that will be reflected." }
-	info['health:deficit-percent:name'] = { category = 'Health', description = "Displays the health deficit as a percentage and the full name of the unit" }
-	info['health:deficit-percent:name-long'] = { category = 'Health', description = "Displays the health deficit as a percentage and the name of the unit (limited to 20 letters)" }
-	info['health:deficit-percent:name-medium'] = { category = 'Health', description = "Displays the health deficit as a percentage and the name of the unit (limited to 15 letters)" }
-	info['health:deficit-percent:name-short'] = { category = 'Health', description = "Displays the health deficit as a percentage and the name of the unit (limited to 10 letters)" }
-	info['health:deficit-percent:name-veryshort'] = { category = 'Health', description = "Displays the health deficit as a percentage and the name of the unit (limited to 5 letters)" }
-	info['health:deficit-percent:nostatus'] = { category = 'Health', description = "Displays the health deficit as a percentage, without status" }
-	info['health:deficit:shortvalue'] = { category = 'Health', description = "Shortvalue of the health deficit (e.g. -41k instead of -41300)" }
-	info['health:max'] = { category = 'Health', description = "Displays the maximum health of the unit" }
-	info['health:max:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's maximum health" }
-	info['health:percent'] = { category = 'Health', description = "Displays the current health of the unit as a percentage" }
-	info['health:percent-nostatus'] = { category = 'Health', description = "Displays the unit's current health as a percentage, without status" }
-	info['health:percent-with-absorbs'] = { hidden = E.Classic, category = 'Health', description = "Displays the unit's current health as a percentage with absorb values" }
-	info['health:percent-with-absorbs:nostatus'] = { hidden = E.Classic, category = 'Health', description = "Displays the unit's current health as a percentage with absorb values, without status" }
-	info['incomingheals'] = { category = 'Health', description = "Displays all incoming heals" }
-	info['incomingheals:others'] = { category = 'Health', description = "Displays only incoming heals from other units" }
-	info['incomingheals:personal'] = { category = 'Health', description = "Displays only personal incoming heals" }
+	info['absorbs'] = { hidden = E.Classic, category = "Health", description = "Displays the amount of absorbs" }
+	info['deficit:name'] = { category = "Health", description = "Displays the health as a deficit and the name at full health" }
+	info['healabsorbs'] = { hidden = E.Classic, category = "Health", description = "Displays the amount of heal absorbs" }
+	info['health:current'] = { category = "Health", description = "Displays the current health of the unit" }
+	info['health:current-max'] = { category = "Health", description = "Displays the current and maximum health of the unit, separated by a dash" }
+	info['health:current-max-nostatus'] = { category = "Health", description = "Displays the current and maximum health of the unit, separated by a dash, without status" }
+	info['health:current-max-nostatus:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current and max health, without status" }
+	info['health:current-max-percent'] = { category = "Health", description = "Displays the current and max hp of the unit, separated by a dash (% when not full hp)" }
+	info['health:current-max-percent-nostatus'] = { category = "Health", description = "Displays the current and max hp of the unit, separated by a dash (% when not full hp), without status" }
+	info['health:current-max-percent-nostatus:shortvalue'] = { category = "Health", description = "Shortvalue of current and max hp (% when not full hp, without status)" }
+	info['health:current-max-percent:shortvalue'] = { category = "Health", description = "Shortvalue of current and max hp (% when not full hp)" }
+	info['health:current-max:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current and max hp, separated by a dash" }
+	info['health:current-nostatus'] = { category = "Health", description = "Displays the current health of the unit, without status" }
+	info['health:current-nostatus:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current health without status" }
+	info['health:current-percent'] = { category = "Health", description = "Displays the current hp of the unit (% when not full hp)" }
+	info['health:current-percent-nostatus'] = { category = "Health", description = "Displays the current hp of the unit (% when not full hp), without status" }
+	info['health:current-percent-nostatus:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current hp (% when not full hp), without status" }
+	info['health:current-percent:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current hp (% when not full hp)" }
+	info['health:current:name'] = { category = "Health", description = "Displays the current health as a shortvalue and then the full name of the unit when at full health" }
+	info['health:current:name-long'] = { category = "Health", description = "Displays the current health as a shortvalue and then the name of the unit (limited to 20 letters) when at full health" }
+	info['health:current:name-medium'] = { category = "Health", description = "Displays the current health as a shortvalue and then the name of the unit (limited to 15 letters) when at full health" }
+	info['health:current:name-short'] = { category = "Health", description = "Displays the current health as a shortvalue and then the name of the unit (limited to 10 letters) when at full health" }
+	info['health:current:name-veryshort'] = { category = "Health", description = "Displays the current health as a shortvalue and then the name of the unit (limited to 5 letters) when at full health" }
+	info['health:current:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's current health (e.g. 81k instead of 81200)" }
+	info['health:deficit'] = { category = "Health", description = "Displays the health of the unit as a deficit (Total Health - Current Health = -Deficit)" }
+	info['health:deficit-nostatus'] = { category = "Health", description = "Displays the health of the unit as a deficit, without status" }
+	info['health:deficit-nostatus:shortvalue'] = { category = "Health", description = "Shortvalue of the health deficit, without status" }
+	info['health:deficit-percent-absorbs'] = { hidden = E.Classic, category = "Health", description = "Displays the percentage deficit health including absorb values. If greater than max health that will be reflected." }
+	info['health:deficit-percent:name'] = { category = "Health", description = "Displays the health deficit as a percentage and the full name of the unit" }
+	info['health:deficit-percent:name-long'] = { category = "Health", description = "Displays the health deficit as a percentage and the name of the unit (limited to 20 letters)" }
+	info['health:deficit-percent:name-medium'] = { category = "Health", description = "Displays the health deficit as a percentage and the name of the unit (limited to 15 letters)" }
+	info['health:deficit-percent:name-short'] = { category = "Health", description = "Displays the health deficit as a percentage and the name of the unit (limited to 10 letters)" }
+	info['health:deficit-percent:name-veryshort'] = { category = "Health", description = "Displays the health deficit as a percentage and the name of the unit (limited to 5 letters)" }
+	info['health:deficit-percent:nostatus'] = { category = "Health", description = "Displays the health deficit as a percentage, without status" }
+	info['health:deficit:shortvalue'] = { category = "Health", description = "Shortvalue of the health deficit (e.g. -41k instead of -41300)" }
+	info['health:max'] = { category = "Health", description = "Displays the maximum health of the unit" }
+	info['health:max:shortvalue'] = { category = "Health", description = "Shortvalue of the unit's maximum health" }
+	info['health:percent'] = { category = "Health", description = "Displays the current health of the unit as a percentage" }
+	info['health:percent-nostatus'] = { category = "Health", description = "Displays the unit's current health as a percentage, without status" }
+	info['health:percent-with-absorbs'] = { hidden = E.Classic, category = "Health", description = "Displays the unit's current health as a percentage with absorb values" }
+	info['health:percent-with-absorbs:nostatus'] = { hidden = E.Classic, category = "Health", description = "Displays the unit's current health as a percentage with absorb values, without status" }
+	info['incomingheals'] = { category = "Health", description = "Displays all incoming heals" }
+	info['incomingheals:others'] = { category = "Health", description = "Displays only incoming heals from other units" }
+	info['incomingheals:personal'] = { category = "Health", description = "Displays only personal incoming heals" }
 
-	info['diet'] = { hidden = E.Retail, category = 'Hunter', description = "Displays the diet of your pet (Fish, Meat, ...)" }
-	info['happiness:discord'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = 'Hunter', description = "Displays the pet happiness like a Discord emoji" }
-	info['happiness:full'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = 'Hunter', description = "Displays the pet happiness as a word (e.g. 'Happy')" }
-	info['happiness:icon'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = 'Hunter', description = "Displays the pet happiness like the default Blizzard icon" }
-	info['loyalty'] = { hidden = E.Retail, category = 'Hunter', description = "Displays the pet loyalty level" }
+	info['diet'] = { hidden = E.Retail, category = "Hunter", description = "Displays the diet of your pet (Fish, Meat, ...)" }
+	info['happiness:discord'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = "Hunter", description = "Displays the pet happiness like a Discord emoji" }
+	info['happiness:full'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = "Hunter", description = "Displays the pet happiness as a word (e.g. 'Happy')" }
+	info['happiness:icon'] = { hidden = not (E.Classic or E.TBC or E.Wrath), category = "Hunter", description = "Displays the pet happiness like the default Blizzard icon" }
+	info['loyalty'] = { hidden = E.Retail, category = "Hunter", description = "Displays the pet loyalty level" }
 
-	info['mana:current'] = { category = 'Mana', description = "Displays the unit's current mana" }
-	info['mana:current-max'] = { category = 'Mana', description = "Displays the unit's current and maximum mana, separated by a dash" }
-	info['mana:current-max-percent'] = { category = 'Mana', description = "Displays the current and max mana of the unit, separated by a dash (% when not full)" }
-	info['mana:current-max-percent:healeronly'] = { category = 'Mana', description = "Displays the current and max mana of the unit, separated by a dash (% when not full) if their role is set to healer" }
-	info['mana:current-max-percent:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:current-max-percent:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:current-max:healeronly'] = { category = 'Mana', description = "Displays the unit's current and maximum mana, separated by a dash if their role is set to healer" }
-	info['mana:current-max:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:current-max:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:current-percent'] = { category = 'Mana', description = "Displays the current mana of the unit and % when not full" }
-	info['mana:current-percent:healeronly'] = { category = 'Mana', description = "Displays the current mana of the unit and % when not full if their role is set to healer" }
-	info['mana:current-percent:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:current-percent:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:current:healeronly'] = { category = 'Mana', description = "Displays the unit's current mana if their role is set to healer" }
-	info['mana:current:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:current:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:deficit'] = { category = 'Mana', description = "Displays the player's mana as a deficit" }
-	info['mana:deficit:healeronly'] = { category = 'Mana', description = "Displays the player's mana as a deficit if their role is set to healer" }
-	info['mana:deficit:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:deficit:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:max:shortvalue'] = { category = 'Mana', description = "" }
-	info['mana:max:shortvalue:healeronly'] = { category = 'Mana', description = "" }
-	info['mana:percent'] = { category = 'Mana', description = "Displays the player's mana as a percentage" }
-	info['mana:percent:healeronly'] = { category = 'Mana', description = "Displays the player's mana as a percentage if their role is set to healer" }
-	info['permana'] = { category = 'Mana', description = "Displays the unit's mana percentage without decimals" }
+	info['mana:current'] = { category = "Mana", description = "Displays the unit's current mana" }
+	info['mana:current-max'] = { category = "Mana", description = "Displays the unit's current and maximum mana, separated by a dash" }
+	info['mana:current-max-percent'] = { category = "Mana", description = "Displays the current and max mana of the unit, separated by a dash (% when not full)" }
+	info['mana:current-max-percent:healeronly'] = { category = "Mana", description = "Displays the current and max mana of the unit, separated by a dash (% when not full) if their role is set to healer" }
+	info['mana:current-max-percent:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:current-max-percent:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:current-max:healeronly'] = { category = "Mana", description = "Displays the unit's current and maximum mana, separated by a dash if their role is set to healer" }
+	info['mana:current-max:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:current-max:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:current-percent'] = { category = "Mana", description = "Displays the current mana of the unit and % when not full" }
+	info['mana:current-percent:healeronly'] = { category = "Mana", description = "Displays the current mana of the unit and % when not full if their role is set to healer" }
+	info['mana:current-percent:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:current-percent:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:current:healeronly'] = { category = "Mana", description = "Displays the unit's current mana if their role is set to healer" }
+	info['mana:current:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:current:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:deficit'] = { category = "Mana", description = "Displays the player's mana as a deficit" }
+	info['mana:deficit:healeronly'] = { category = "Mana", description = "Displays the player's mana as a deficit if their role is set to healer" }
+	info['mana:deficit:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:deficit:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:max:shortvalue'] = { category = "Mana", description = "" }
+	info['mana:max:shortvalue:healeronly'] = { category = "Mana", description = "" }
+	info['mana:percent'] = { category = "Mana", description = "Displays the player's mana as a percentage" }
+	info['mana:percent:healeronly'] = { category = "Mana", description = "Displays the player's mana as a percentage if their role is set to healer" }
+	info['permana'] = { category = "Mana", description = "Displays the unit's mana percentage without decimals" }
 
-	info['race'] = { category = 'Miscellaneous', description = "Displays the race" }
+	info['race'] = { category = "Miscellaneous", description = "Displays the race" }
 
-	info['name:abbrev'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (e.g. 'Shadowfury Witch Doctor' becomes 'S. W. Doctor')" }
-	info['name:abbrev:long'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 20 letters)" }
-	info['name:abbrev:medium'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 15 letters)" }
-	info['name:abbrev:short'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 10 letters)" }
-	info['name:abbrev:veryshort'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 5 letters)" }
-	info['name:first'] = { category = 'Names', description = "Displays the first word of the unit's name" }
-	info['name:health'] = { hidden = true, category = 'Names', description = "" }
-	info['name:last'] = { category = 'Names', description = "Displays the last word of the unit's name" }
-	info['name:long'] = { category = 'Names', description = "Displays the name of the unit (limited to 20 letters)" }
-	info['name:long:status'] = { category = 'Names', description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 20 letters)" }
-	info['name:long:translit'] = { category = 'Names', description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 20 letters)" }
-	info['name:medium'] = { category = 'Names', description = "Displays the name of the unit (limited to 15 letters)" }
-	info['name:medium:status'] = { category = 'Names', description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 15 letters)" }
-	info['name:medium:translit'] = { category = 'Names', description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 15 letters)" }
-	info['name:short'] = { category = 'Names', description = "Displays the name of the unit (limited to 10 letters)" }
-	info['name:short:status'] = { category = 'Names', description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 10 letters)" }
-	info['name:short:translit'] = { category = 'Names', description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 10 letters)" }
-	info['name:title'] = { category = 'Names', description = "Displays player name and title" }
-	info['name:veryshort'] = { category = 'Names', description = "Displays the name of the unit (limited to 5 letters)" }
-	info['name:veryshort:status'] = { category = 'Names', description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 5 letters)" }
-	info['name:veryshort:translit'] = { category = 'Names', description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 5 letters)" }
-	info['npctitle'] = { category = 'Names', description = "Displays the NPC title (e.g. General Goods Vendor)" }
-	info['npctitle:brackets'] = { category = 'Names', description = "Displays the NPC title with brackets (e.g. <General Goods Vendor>)" }
-	info['title'] = { category = 'Names', description = "Displays player title" }
+	info['name:abbrev'] = { category = "Names", description = "Displays the name of the unit with abbreviation (e.g. 'Shadowfury Witch Doctor' becomes 'S. W. Doctor')" }
+	info['name:abbrev:long'] = { category = "Names", description = "Displays the name of the unit with abbreviation (limited to 20 letters)" }
+	info['name:abbrev:medium'] = { category = "Names", description = "Displays the name of the unit with abbreviation (limited to 15 letters)" }
+	info['name:abbrev:short'] = { category = "Names", description = "Displays the name of the unit with abbreviation (limited to 10 letters)" }
+	info['name:abbrev:veryshort'] = { category = "Names", description = "Displays the name of the unit with abbreviation (limited to 5 letters)" }
+	info['name:first'] = { category = "Names", description = "Displays the first word of the unit's name" }
+	info['name:health'] = { hidden = true, category = "Names", description = "" }
+	info['name:last'] = { category = "Names", description = "Displays the last word of the unit's name" }
+	info['name:long'] = { category = "Names", description = "Displays the name of the unit (limited to 20 letters)" }
+	info['name:long:status'] = { category = "Names", description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 20 letters)" }
+	info['name:long:translit'] = { category = "Names", description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 20 letters)" }
+	info['name:medium'] = { category = "Names", description = "Displays the name of the unit (limited to 15 letters)" }
+	info['name:medium:status'] = { category = "Names", description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 15 letters)" }
+	info['name:medium:translit'] = { category = "Names", description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 15 letters)" }
+	info['name:short'] = { category = "Names", description = "Displays the name of the unit (limited to 10 letters)" }
+	info['name:short:status'] = { category = "Names", description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 10 letters)" }
+	info['name:short:translit'] = { category = "Names", description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 10 letters)" }
+	info['name:title'] = { category = "Names", description = "Displays player name and title" }
+	info['name:veryshort'] = { category = "Names", description = "Displays the name of the unit (limited to 5 letters)" }
+	info['name:veryshort:status'] = { category = "Names", description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 5 letters)" }
+	info['name:veryshort:translit'] = { category = "Names", description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 5 letters)" }
+	info['npctitle'] = { category = "Names", description = "Displays the NPC title (e.g. General Goods Vendor)" }
+	info['npctitle:brackets'] = { category = "Names", description = "Displays the NPC title with brackets (e.g. <General Goods Vendor>)" }
+	info['title'] = { category = "Names", description = "Displays player title" }
 
-	info['group:raid'] = { category = 'Party and Raid', description = "Displays the group number the unit is in (1-8): Only while in a raid." }
+	info['group:raid'] = { category = "Party and Raid", description = "Displays the group number the unit is in (1-8): Only while in a raid." }
 
-	info['power:current'] = { category = 'Power', description = "Displays the unit's current amount of power" }
-	info['power:current-max'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash" }
-	info['power:current-max-percent'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash (% when not full power)" }
-	info['power:current-max-percent:healeronly'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash (% when not full power) if their role is set to healer" }
-	info['power:current-max-percent:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash (% when not full power)" }
-	info['power:current-max-percent:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash (% when not full power) if their role is set to healer" }
-	info['power:current-max:healeronly'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash if their role is set to healer" }
-	info['power:current-max:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash" }
-	info['power:current-max:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash if their role is set to healer" }
-	info['power:current-percent'] = { category = 'Power', description = "Displays the current power and power as a percentage, separated by a dash" }
-	info['power:current-percent:healeronly'] = { category = 'Power', description = "Displays the current power and power as a percentage, separated by a dash if their role is set to healer" }
-	info['power:current-percent:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and power as a percentage, separated by a dash" }
-	info['power:current-percent:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and power as a percentage, separated by a dash if their role is set to healer" }
-	info['power:current:healeronly'] = { category = 'Power', description = "Displays the unit's current amount of power if their role is set to healer" }
-	info['power:current:shortvalue'] = { category = 'Power', description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000)" }
-	info['power:current:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000) if their role is set to healer" }
-	info['power:deficit'] = { category = 'Power', description = "Displays the power as a deficit (Total Power - Current Power = -Deficit)" }
-	info['power:deficit:healeronly'] = { category = 'Power', description = "Displays the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" }
-	info['power:deficit:shortvalue'] = { category = 'Power', description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit)" }
-	info['power:deficit:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" }
-	info['power:max'] = { category = 'Power', description = "Displays the unit's maximum power" }
-	info['power:max:shortvalue'] = { category = 'Power', description = "Shortvalue of the unit's maximum power" }
-	info['power:max:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the unit's maximum power if their role is set to healer" }
-	info['power:percent'] = { category = 'Power', description = "Displays the unit's power as a percentage" }
-	info['power:percent:healeronly'] = { category = 'Power', description = "Displays the unit's power as a percentage if their role is set to healer" }
+	info['power:current'] = { category = "Power", description = "Displays the unit's current amount of power" }
+	info['power:current-max'] = { category = "Power", description = "Displays the current power and max power, separated by a dash" }
+	info['power:current-max-percent'] = { category = "Power", description = "Displays the current power and max power, separated by a dash (% when not full power)" }
+	info['power:current-max-percent:healeronly'] = { category = "Power", description = "Displays the current power and max power, separated by a dash (% when not full power) if their role is set to healer" }
+	info['power:current-max-percent:shortvalue'] = { category = "Power", description = "Shortvalue of the current power and max power, separated by a dash (% when not full power)" }
+	info['power:current-max-percent:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the current power and max power, separated by a dash (% when not full power) if their role is set to healer" }
+	info['power:current-max:healeronly'] = { category = "Power", description = "Displays the current power and max power, separated by a dash if their role is set to healer" }
+	info['power:current-max:shortvalue'] = { category = "Power", description = "Shortvalue of the current power and max power, separated by a dash" }
+	info['power:current-max:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the current power and max power, separated by a dash if their role is set to healer" }
+	info['power:current-percent'] = { category = "Power", description = "Displays the current power and power as a percentage, separated by a dash" }
+	info['power:current-percent:healeronly'] = { category = "Power", description = "Displays the current power and power as a percentage, separated by a dash if their role is set to healer" }
+	info['power:current-percent:shortvalue'] = { category = "Power", description = "Shortvalue of the current power and power as a percentage, separated by a dash" }
+	info['power:current-percent:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the current power and power as a percentage, separated by a dash if their role is set to healer" }
+	info['power:current:healeronly'] = { category = "Power", description = "Displays the unit's current amount of power if their role is set to healer" }
+	info['power:current:shortvalue'] = { category = "Power", description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000)" }
+	info['power:current:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000) if their role is set to healer" }
+	info['power:deficit'] = { category = "Power", description = "Displays the power as a deficit (Total Power - Current Power = -Deficit)" }
+	info['power:deficit:healeronly'] = { category = "Power", description = "Displays the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" }
+	info['power:deficit:shortvalue'] = { category = "Power", description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit)" }
+	info['power:deficit:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" }
+	info['power:max'] = { category = "Power", description = "Displays the unit's maximum power" }
+	info['power:max:shortvalue'] = { category = "Power", description = "Shortvalue of the unit's maximum power" }
+	info['power:max:shortvalue:healeronly'] = { category = "Power", description = "Shortvalue of the unit's maximum power if their role is set to healer" }
+	info['power:percent'] = { category = "Power", description = "Displays the unit's power as a percentage" }
+	info['power:percent:healeronly'] = { category = "Power", description = "Displays the unit's power as a percentage if their role is set to healer" }
 
-	info['arena:number'] = { category = 'PvP', description = "Displays the arena number 1-5" }
-	info['faction:icon'] = { category = 'PvP', description = "Displays the 'Alliance' or 'Horde' texture" }
-	info['pvp:icon'] = { hidden = E.Retail, category = 'PvP', description = "Displays player pvp rank icon" }
-	info['pvp:rank'] = { hidden = E.Retail, category = 'PvP', description = "Displays player pvp rank number" }
-	info['pvp:title'] = { hidden = E.Retail, category = 'PvP', description = "Displays player pvp title" }
-	info['pvptimer'] = { category = 'PvP', description = "Displays remaining time on pvp-flagged status" }
+	info['arena:number'] = { category = "PvP", description = "Displays the arena number 1-5" }
+	info['faction:icon'] = { category = "PvP", description = "Displays the 'Alliance' or 'Horde' texture" }
+	info['pvp:icon'] = { hidden = E.Retail, category = "PvP", description = "Displays player pvp rank icon" }
+	info['pvp:rank'] = { hidden = E.Retail, category = "PvP", description = "Displays player pvp rank number" }
+	info['pvp:title'] = { hidden = E.Retail, category = "PvP", description = "Displays player pvp title" }
+	info['pvptimer'] = { category = "PvP", description = "Displays remaining time on pvp-flagged status" }
 
-	info['quest:count'] = { category = 'Quest', description = "Displays the quest count" }
-	info['quest:full'] = { category = 'Quest', description = "Quest full" }
-	info['quest:info'] = { category = 'Quest', description = "Displays the quest objectives" }
-	info['quest:text'] = { category = 'Quest', description = "Quest text" }
-	info['quest:title'] = { category = 'Quest', description = "Displays the quest title" }
+	info['quest:count'] = { category = "Quest", description = "Displays the quest count" }
+	info['quest:full'] = { category = "Quest", description = "Quest full" }
+	info['quest:info'] = { category = "Quest", description = "Displays the quest objectives" }
+	info['quest:text'] = { category = "Quest", description = "Quest text" }
+	info['quest:title'] = { category = "Quest", description = "Displays the quest title" }
 
-	info['distance'] = { category = 'Range', description = "Displays the distance" }
-	info['nearbyplayers:10'] = { category = 'Range', description = "Displays all players within 10 yards" }
-	info['nearbyplayers:15'] = { category = 'Range', description = "Displays all players within 15 yards" }
-	info['nearbyplayers:20'] = { category = 'Range', description = "Displays all players within 20 yards" }
-	info['nearbyplayers:25'] = { category = 'Range', description = "Displays all players within 25 yards" }
-	info['nearbyplayers:30'] = { category = 'Range', description = "Displays all players within 30 yards" }
-	info['nearbyplayers:35'] = { category = 'Range', description = "Displays all players within 35 yards" }
-	info['nearbyplayers:4'] = { category = 'Range', description = "Displays all players within 4 yards" }
-	info['nearbyplayers:40'] = { category = 'Range', description = "Displays all players within 40 yards" }
-	info['nearbyplayers:8'] = { category = 'Range', description = "Displays all players within 8 yards" }
+	info['distance'] = { category = "Range", description = "Displays the distance" }
+	info['nearbyplayers:10'] = { category = "Range", description = "Displays all players within 10 yards" }
+	info['nearbyplayers:15'] = { category = "Range", description = "Displays all players within 15 yards" }
+	info['nearbyplayers:20'] = { category = "Range", description = "Displays all players within 20 yards" }
+	info['nearbyplayers:25'] = { category = "Range", description = "Displays all players within 25 yards" }
+	info['nearbyplayers:30'] = { category = "Range", description = "Displays all players within 30 yards" }
+	info['nearbyplayers:35'] = { category = "Range", description = "Displays all players within 35 yards" }
+	info['nearbyplayers:4'] = { category = "Range", description = "Displays all players within 4 yards" }
+	info['nearbyplayers:40'] = { category = "Range", description = "Displays all players within 40 yards" }
+	info['nearbyplayers:8'] = { category = "Range", description = "Displays all players within 8 yards" }
 
-	info['realm'] = { category = 'Realm', description = "Displays the server name" }
-	info['realm:dash'] = { category = 'Realm', description = "Displays the server name with a dash in front (e.g. -Realm)" }
-	info['realm:dash:translit'] = { category = 'Realm', description = "Displays the server name with transliteration for cyrillic letters and a dash in front" }
-	info['realm:translit'] = { category = 'Realm', description = "Displays the server name with transliteration for cyrillic letters" }
+	info['realm'] = { category = "Realm", description = "Displays the server name" }
+	info['realm:dash'] = { category = "Realm", description = "Displays the server name with a dash in front (e.g. -Realm)" }
+	info['realm:dash:translit'] = { category = "Realm", description = "Displays the server name with transliteration for cyrillic letters and a dash in front" }
+	info['realm:translit'] = { category = "Realm", description = "Displays the server name with transliteration for cyrillic letters" }
 
-	info['speed:percent'] = { category = 'Speed' }
-	info['speed:percent-moving'] = { category = 'Speed' }
-	info['speed:percent-moving-raw'] = { category = 'Speed' }
-	info['speed:percent-raw'] = { category = 'Speed' }
-	info['speed:yardspersec'] = { category = 'Speed' }
-	info['speed:yardspersec-moving'] = { category = 'Speed' }
-	info['speed:yardspersec-moving-raw'] = { category = 'Speed' }
-	info['speed:yardspersec-raw'] = { category = 'Speed' }
+	info['speed:yardspersec'] = { category = "Speed" }
+	info['speed:yardspersec-raw'] = { category = "Speed" }
+	info['speed:percent'] = { category = "Speed" }
+	info['speed:percent-raw'] = { category = "Speed" }
+	info['speed:yardspersec-moving'] = { hidden = E.Retail, category = "Speed" }
+	info['speed:yardspersec-moving-raw'] = { category = "Speed" }
+	info['speed:percent-moving'] = { hidden = E.Retail, category = "Speed" }
+	info['speed:percent-moving-raw'] = { hidden = E.Retail, category = "Speed" }
 
-	info['afk'] = { category = 'Status', description = "Displays <AFK> if the unit is afk" }
-	info['ElvUI-Users'] = { category = 'Status', description = "Displays current ElvUI users" }
-	info['status:icon'] = { category = 'Status', description = "Displays AFK/DND as an orange(afk) / red(dnd) icon" }
-	info['status:text'] = { category = 'Status', description = "Displays <AFK> and <DND>" }
-	info['statustimer'] = { category = 'Status', description = "Displays a timer for how long a unit has had the status (e.g 'DEAD - 0:34')" }
+	info['afk'] = { category = "Status", description = "Displays <AFK> if the unit is afk" }
+	info['ElvUI-Users'] = { category = "Status", description = "Displays current ElvUI users" }
+	info['status:icon'] = { category = "Status", description = "Displays AFK/DND as an orange(afk) / red(dnd) icon" }
+	info['status:text'] = { category = "Status", description = "Displays <AFK> and <DND>" }
+	info['statustimer'] = { category = "Status", description = "Displays a timer for how long a unit has had the status (e.g 'DEAD - 0:34')" }
 
-	info['classcolor:target'] = { category = 'Target', description = "[classcolor] but for the current target of the unit" }
-	info['target'] = { category = 'Target', description = "Displays the current target of the unit" }
-	info['target:abbrev'] = { category = 'Target', description = "Displays the name of the unit's target with abbreviation (e.g. 'Shadowfury Witch Doctor' becomes 'S. W. Doctor')" }
-	info['target:abbrev:long'] = { category = 'Target', description = "Displays the name of the unit's target with abbreviation (limited to 20 letters)" }
-	info['target:abbrev:medium'] = { category = 'Target', description = "Displays the name of the unit's target with abbreviation (limited to 15 letters)" }
-	info['target:abbrev:short'] = { category = 'Target', description = "Displays the name of the unit's target with abbreviation (limited to 10 letters)" }
-	info['target:abbrev:veryshort'] = { category = 'Target', description = "Displays the name of the unit's target with abbreviation (limited to 5 letters)" }
-	info['target:last'] = { category = 'Target', description = "Displays the last word of the unit's target's name" }
-	info['target:long'] = { category = 'Target', description = "Displays the current target of the unit (limited to 20 letters)" }
-	info['target:long:translit'] = { category = 'Target', description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 20 letters)" }
-	info['target:medium'] = { category = 'Target', description = "Displays the current target of the unit (limited to 15 letters)" }
-	info['target:medium:translit'] = { category = 'Target', description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 15 letters)" }
-	info['target:short'] = { category = 'Target', description = "Displays the current target of the unit (limited to 10 letters)" }
-	info['target:short:translit'] = { category = 'Target', description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 10 letters)" }
-	info['target:translit'] = { category = 'Target', description = "Displays the current target of the unit with transliteration for cyrillic letters" }
-	info['target:veryshort'] = { category = 'Target', description = "Displays the current target of the unit (limited to 5 letters)" }
-	info['target:veryshort:translit'] = { category = 'Target', description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 5 letters)" }
+	info['classcolor:target'] = { category = "Target", description = "[classcolor] but for the current target of the unit" }
+	info['target'] = { category = "Target", description = "Displays the current target of the unit" }
+	info['target:abbrev'] = { category = "Target", description = "Displays the name of the unit's target with abbreviation (e.g. 'Shadowfury Witch Doctor' becomes 'S. W. Doctor')" }
+	info['target:abbrev:long'] = { category = "Target", description = "Displays the name of the unit's target with abbreviation (limited to 20 letters)" }
+	info['target:abbrev:medium'] = { category = "Target", description = "Displays the name of the unit's target with abbreviation (limited to 15 letters)" }
+	info['target:abbrev:short'] = { category = "Target", description = "Displays the name of the unit's target with abbreviation (limited to 10 letters)" }
+	info['target:abbrev:veryshort'] = { category = "Target", description = "Displays the name of the unit's target with abbreviation (limited to 5 letters)" }
+	info['target:last'] = { category = "Target", description = "Displays the last word of the unit's target's name" }
+	info['target:long'] = { category = "Target", description = "Displays the current target of the unit (limited to 20 letters)" }
+	info['target:long:translit'] = { category = "Target", description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 20 letters)" }
+	info['target:medium'] = { category = "Target", description = "Displays the current target of the unit (limited to 15 letters)" }
+	info['target:medium:translit'] = { category = "Target", description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 15 letters)" }
+	info['target:short'] = { category = "Target", description = "Displays the current target of the unit (limited to 10 letters)" }
+	info['target:short:translit'] = { category = "Target", description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 10 letters)" }
+	info['target:translit'] = { category = "Target", description = "Displays the current target of the unit with transliteration for cyrillic letters" }
+	info['target:veryshort'] = { category = "Target", description = "Displays the current target of the unit (limited to 5 letters)" }
+	info['target:veryshort:translit'] = { category = "Target", description = "Displays the current target of the unit with transliteration for cyrillic letters (limited to 5 letters)" }
 
-	info['threat:current'] = { category = 'Threat', description = "Displays the current threat as a value" }
-	info['threat:lead'] = { category = 'Threat', description = "Displays the current threat of lead as a percent" }
-	info['threat:percent'] = { category = 'Threat', description = "Displays the current threat as a percent" }
+	info['threat:current'] = { category = "Threat", description = "Displays the current threat as a value" }
+	info['threat:lead'] = { category = "Threat", description = "Displays the current threat of lead as a percent" }
+	info['threat:percent'] = { category = "Threat", description = "Displays the current threat as a percent" }
 end

@@ -4,6 +4,15 @@ local Module = LibStub('AceAddon-3.0'):GetAddon('WoWthing_Collector'):GetModule(
 Module.db.cooldowns = {
     -- Alchemy
     [171] = {
+        -- Midnight
+        ['midAlchemyBouquet'] = { { 1230892 } },
+        ['midAlchemyWondrous'] = { { 1230856 } },
+        ['midAlchemyTransmute'] = { {
+            1230890, -- Transmute: Mote of Light
+            1230889, -- Transmute: Mote of Primal Energy
+            1230888, -- Transmute: Mote of Pure Void
+            1230887, -- Transmute: Mote of Wild Magic
+        } },
         -- The War Within
         ['twwAlchemyMeticulous'] = { { 430345 } },
         ['twwAlchemyGleamingGlory'] = { { 430624 } },
@@ -72,6 +81,8 @@ Module.db.cooldowns = {
 
     -- Herbalism
     [182] = {
+        -- Midnight
+        ['midHerbalismOverload'] = { { 1223014 }, 'spell '},
         -- The War Within
         ['twwHerbalismOverload'] = { { 423395 }, 'spell' },
         -- Dragonflight
@@ -129,6 +140,8 @@ Module.db.cooldowns = {
 
     -- Mining
     [186] = {
+        -- Midnight
+        ['midMiningOverload'] = { { 1225392 }, 'spell '},
         -- The War Within
         ['twwMiningOverload'] = { { 423394 }, 'spell' },
         -- Dragonflight
@@ -137,6 +150,9 @@ Module.db.cooldowns = {
 
     -- Tailoring
     [197] = {
+        -- Midnight
+        ['midArcanoweave'] = { { 1227926 } },
+        ['midSunfire'] = { { 1228060 } },
         -- The War Within
         ['twwDawnweave'] = { { 446928 } },
         ['twwDuskweave'] = { { 446927 } },

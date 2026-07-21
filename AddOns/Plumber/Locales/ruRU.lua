@@ -1,4 +1,4 @@
---Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.8.5
+--Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.9.2 d
 
 if not (GetLocale() == "ruRU") then return end;
 
@@ -24,6 +24,7 @@ L["Quick Slot Layout"] = "Макет";
 L["Quick Slot Layout Linear"] = "Линейный";
 L["Quick Slot Layout Radial"] = "Радиальный";
 L["Restriction Combat"] = "Не работает в бою";    --Indicate a feature can only work when out of combat
+L["Restriction Instance"] = "Эта функция не работает в некоторых подземельях.";
 L["Map Pin Change Size Method"] = "\n\n*Вы можете изменить размер штифта на карте мира - Фильтр карты - Plumber";
 L["Toggle Plumber UI"] = "Переключить интерфейс Plumber";
 L["Toggle Plumber UI Tooltip"] = "Показать следующий интерфейс Plumber в режиме редактирования:\n%s\n\nЭтот флажок управляет только их видимостью в режиме редактирования. Он не включает и не отключает эти модули.";
@@ -43,6 +44,9 @@ L["New Feature Abbr"] = "Новое";
 L["Format Month Day"] = EVENT_SCHEDULER_DAY_FORMAT or "%s %d";
 L["Always On Module"] = "Этот модуль всегда включен.";
 L["Return To Module List"] = "Вернуться к списку";
+L["Generic Addon Conflict"] = "Этот модуль может быть несовместим с аддонами, обладающими аналогичными функциональными возможностями:";
+L["Work In Progress Tag"] = "[ВТЗ]";
+L["Colon With Space"] = ": ";
 
 
 --Settings Category
@@ -268,6 +272,7 @@ L["ModuleName TooltipTransmogEnsemble"] = "Трансмог: комплекты"
 L["ModuleDescription TooltipTransmogEnsemble"] = "- Показывает количество собираемых внешностей в комплекте.\n\n- Исправлена проблема, когда в подсказке написано «Уже известно», но комплект всё равно можно использовать для получения новых внешностей.";
 L["Collected Appearances"] = "Собрано внешностей";
 L["Collected Items"] = "Собрано предметов";
+L["Other Player Classes"] = "Другие классы";
 
 
 --Tooltip Housing
@@ -275,6 +280,23 @@ L["ModuleName TooltipHousing"] = "Дома";
 L["ModuleDescription TooltipHousing"] = "Дома";
 L["Instruction View In Dressing Room"] = "<Нажмите Ctrl, чтобы просмотреть в примерочной>";  --VIEW_IN_DRESSUP_FRAME
 L["Data Loading In Progress"] = "Plumber загружает данные";
+
+
+--Tooltip RichSoil
+L["ModuleName TooltipRichSoil"] = "Быстрый слот: Крепкое семя";
+L["ModuleDescription TooltipRichSoil"] = "Для травников: показывать список крепких семян при двойном клике на плодородную почву."..L["Quick Slot Generic Description"];
+L["Instruction Show Resilient Seeds"] = "<Двойной клик, чтобы показать крепкие семена>";
+L["No Resilient Seed"] = "Нет крепких семян";
+
+
+--Tooltip VendorLocation
+L["ModuleName TooltipVendorLocation"] = "Местоположение торговцев";
+L["ModuleDescription TooltipVendorLocation"] = "Показывает в подсказке предмета, где можно обменять определенные жетоны, и позволяет установить метку на карте на соответствующего торговца через Ctrl+клик по предмету.";
+L["Instruction Set Waypoint"] = "<Ctrl + клик, чтобы установить метку на карте>";
+L["NPC Name Location Format"] = "%s, %s";
+L["Intruction Swtich Destinations"] = "Нажмите Alt, чтобы сменить место назначения:";
+L["Location Note Inside Cave"] = "Внутри пещеры";
+L["Location Note Second Floor"] = "На верхнем этаже";
 
 
 --Plunderstore
@@ -325,6 +347,7 @@ L["ModuleDescription WorldMapPin_TWW"] = "Показать дополнител�
 
 --Delves
 L["Great Vault Tier Format"] = GREAT_VAULT_WORLD_TIER or "Уровень %s";
+L["Great Vault World Activity Tooltip"] = "Тир 1 и Мировые Активности";
 L["Item Level Format"] = ITEM_LEVEL or "Уровень предмета %d";
 L["Item Level Abbr"] = ITEM_LEVEL_ABBR or "iLvl";
 L["Delves Reputation Name"] = "Путешествие в вылазки";
@@ -336,6 +359,7 @@ L["ModuleName Delves_Automation"] = "Вылазки: Автоматически�
 L["ModuleDescription Delves_Automation"] = "Автоматически выбирать силу, выпадающую из сокровищ и редких монстров.";
 L["Delve Crest Stash No Info"] = "Эта информация недоступна в вашем текущем местоположении.";
 L["Delve Crest Stash Requirement"] = "Появляется на 11-м уровне многообещающих вылазок.";
+L["Delve Crest Stash Old Data"] = "Эта информация может быть неточной в вашей текущей локации. Пожалуйста, сверьтесь с окном выбора сложности вылазки.";
 L["Overcharged Delve"] = "Перегруженная Вылазка";
 L["Delves History Requires AddOn"] = "История Вылазок хранится локально с помощью аддона Plumber.";
 L["Auto Select"] = "Автоматический выбор";
@@ -382,6 +406,25 @@ L["Click To Disable"] = "Нажмите, чтобы отключить";
 --NameplateWidget
 L["ModuleName NameplateWidget"] = "Подсказка: Ключевой огонь";
 L["ModuleDescription NameplateWidget"] = "Показывать количество имеющихся Сияющих останков в подсказке.";
+
+
+--NameplateQuestIndicator
+L["ModuleName NameplateQuest"] = "Неймплейты: Индикатор задания";
+L["ModuleDescription NameplateQuest"] = "Показывать индикатор задания на неймплейтах.\n\n- (Опционально) Показывать прогресс цели задания для вашей цели.\n\n- (Опционально) Показывать индикатор задания, если участники вашей группы не завершили цель.";
+L["NameplateQuest ShowPartyQuest"] = "Показывать задания членов группы";
+L["NameplateQuest ShowPartyQuest Tooltip"] = "Показывать маркер %s, если один из членов вашей группы не завершил цель задания.";
+L["NameplateQuest ShowTargetProgress"] = "Показывать прогресс на цели";
+L["NameplateQuest ShowTargetProgress Tooltip"] = "Показывать прогресс цели задания на неймплейте вашей текущей цели.";
+L["NameplateQuest ShowProgressOnHover"] = "Прогресс при наведении";
+L["NameplateQuest ShowProgressOnHover Tooltip"] = "Показывать прогресс выполнения задания при наведении курсора на индикатор здоровья или персонажа.";
+L["NameplateQuest ShowProgressOnKeyPress"] = "Прогресс при нажатии клавиши";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Title"] = "Показывать прогресс при нажатии клавиши";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Format"] = "Показывать прогресс выполнения задания при удержании клавиши |cffffffff%s|r.";
+L["NameplateQuest Instruction Find Nameplate"] = "Чтобы настроить положение иконки, найдите место, где видны индикаторы здоровья НИП.";
+L["NameplateQuest Progress Format"] = "Формат прогресса";
+L["Progress Show Icon"] = "Показывать иконку";
+L["Progress Format Completed"] = "Выполнено/Требуется";
+L["Progress Format Remaining"] = "Осталось";
 
 
 --PartyInviterInfo
@@ -564,6 +607,12 @@ L["LootUI Option Low Frame Strata"] = "Отправить на задний пл
 L["LootUI Option Low Frame Strata Tooltip"] = "В режиме уведомления о добыче поместите окно добычи за другим элементом пользовательского интерфейса.\n\nЭта опция не влияет на режим ручной добычи.";
 L["LootUI Option Show Reputation"] = "Показать изменения репутации";
 L["LootUI Option Show Reputation Tooltip"] = "Отображайте любые повышения репутации в окне добычи.\n\nРепутация, заработанная во время боя или в PvP-сражениях, будет отображена позже.";
+L["LootUI Option Show All Money"] = "Показывать все изменения денег";
+L["LootUI Option Show All Money Tooltip"] = "Показывать деньги, полученные из всех источников, а не только из добычи.";
+L["LootUI Option Show All Currency"] = "Показывать все изменения валюты";
+L["LootUI Option Show All Currency Tooltip"] = "Показывать валюту, полученную из всех источников, а не только из добычи.\n\n|cffff4800Иногда могут отображаться валюты, которые не выводятся в обычном окне чата.|r";
+L["LootUI Option Hide Title"] = "Скрыть текст \"Вы получили\"";
+L["LootUI Option Hide Title Tooltip"] = "Скрыть текст \"Вы получили\" в верхней части окна добычи.";
 
 
 --Quick Slot For Third-party Dev
@@ -578,6 +627,7 @@ L["PlumberMacro Drive"] = "Макрос Plumber Р.А.З.Г.О.Н.";
 L["PlumberMacro Drawer"] = "Plumber макрос ящика";
 L["PlumberMacro Housing"] = "Plumber макрос для дома";
 L["PlumberMacro Torch"] = "Plumber макрос факела";
+L["PlumberMacro Outfit"] = "Plumber макрос набора";
 L["PlumberMacro DrawerFlag Combat"] = "Ящик будет обновлен после выхода из боя.";
 L["PlumberMacro DrawerFlag Stuck"] = "Что-то пошло не так при обновлении ящика.";
 L["PlumberMacro Error Combat"] = "Недоступно в бою";
@@ -604,16 +654,19 @@ L["Drawer Option Update Frequently"] = "Часто обновляйте";
 L["Drawer Option Update Frequently Tooltip"] = "Попробуйте обновить состояние кнопок всякий раз, когда в ваших сумках или книгах заклинаний происходят изменения. Включение этой опции может немного увеличить использование ресурсов.";
 L["ModuleName DrawerMacro"] = "Макрос ящика";
 L["ModuleDescription DrawerMacro"] = "Создайте пользовательское всплывающее меню для управления вашими предметами, заклинаниями, питомцами, маунтами и игрушками.\n\nЧтобы создать макрос Ящика, сначала создайте новый макрос, затем введите |cffd7c0a3#plumber:drawer|r в поле редактирования команд.";
+L["No Slot For New Character Macro Alert"] = "You need to have a spare Character Specific Macro slot to complete this action.";
 
 
 --New Expansion Landing Page
 L["ModuleName NewExpansionLandingPage"] = "Резюме дополнения";
 L["ModuleDescription NewExpansionLandingPage"] = "Интерфейс, который отображает фракции, еженедельные мероприятия и рейдовые кд. Вы можете открыть его:\n\n- Нажав на кнопку Обзор Каз Алгара на мини-карте..\n\n- Установить горячую клавишу в настройках игры - Сочетания клавиш.";
+L["Abbr NewExpansionLandingPage"] = "Резюме дополнения";
 L["Reward Available"] = "Доступная награда";
 L["Paragon Reward Available"] = "Доступна награда Парагона";
 L["Until Next Level Format"] = "%d до следующего уровня";
 L["Until Paragon Reward Format"] = "%d до награды Парагона";
 L["Instruction Click To View Renown"] = REPUTATION_BUTTON_TOOLTIP_VIEW_RENOWN_INSTRUCTION or "<Нажмите, чтобы посмотреть репутацию>";
+L["Instruction Click To View Companion"] = "<ЛКМ: просмотреть спутника вылазки>";
 L["Not On Quest"] = "Вы не выполняете это задание";
 L["Factions"] = "Фракции";
 L["Activities"] = MAP_LEGEND_CATEGORY_ACTIVITIES or "Активности";
@@ -627,6 +680,7 @@ L["Great Vault"] = DELVES_GREAT_VAULT_LABEL or "Великое Хранилищ�
 L["Item Upgrade"] = ITEM_UPGRADE or "Улучшение предмета";
 L["Resources"] = WORLD_QUEST_REWARD_FILTERS_RESOURCES or "Ресурсы";
 L["Plumber Experimental Feature Tooltip"] = "Экспериментальная функция аддона Plumber.";
+L["Bountiful Delves Rep Label"] = "Бонус к известности";
 L["Bountiful Delves Rep Tooltip"] = "Открытие Щедрого ларца дает шанс увеличить репутацию с этой фракцией.";
 L["Warband Weekly Reward Tooltip"] = "Ваш Боевой Отряд может получить эту награду только раз в неделю.";
 L["Completed"] = CRITERIA_COMPLETED or "Завершено";
@@ -676,6 +730,38 @@ L["Click To Switch"] = "Нажмите, чтобы переключиться н
 L["Click To Queue"] = "Нажмите, чтобы встать в очередь в |cffffffff%s|r";
 L["Click to Open Format"] = "Нажмите, чтобы открыть %s";
 L["List Is Empty"] = "Список пуст.";
+L["Prey No Data"] = "Прогресс охоты недоступен";
+L["Abundance No Data"] = "Нет активного события Изобилия";
+L["Defeated Prey"] = "Побежденные цели охоты";
+L["Item Expire Alert Weekly"] = "Этот предмет исчезнет после еженедельного сброса кд.";
+L["Delves Completion Reward Cap"] = "Лимит наград за прохождение";
+L["Delves Completion Reward Cap Tooltip"] = "Как только вы достигнете этого общего на аккаунт лимита, прохождение многообещающих вылазок перестанет приносить опыт спутника и прогресс «Пути участника вылазки».\n\nНаграды из многообещающих сундуков и тайников заклятых врагов не зависят от этого лимита.\n\nЛимит увеличивается на 28 в неделю.";
+L["Near Completion Tooltip"] = "Эта запись видна вам, так как вы почти достигли еженедельного лимита.";
+L["Inactive Currencies Tooltip"] = "Эти валюты скрыты, так как вы пометили их как «Неиспользуемые»:";
+L["New Quest"] = "Новое задание";
+
+
+--ExpansionSummaryMinimapButton
+L["LandingButton Settings Title"] = "Сводка дополнения: кнопка у миникарты";
+L["LandingButton Tooltip Format"] = "ЛКМ: переключить %s.\nПКМ: дополнительные настройки.";
+L["LandingButton Customize"] = "Настроить";
+L["LandingButton Reposition Tooltip"] = "Нажмите |cffffffffShift|r, чтобы разблокировать";
+L["LandingButtonOption ShowButton"] = "Включить кнопку у миникарты";
+L["LandingButtonOption Unaffected"] = "Игнорировать аддоны миникарты";
+L["LandingButtonOption Unaffected Tooltip"] = "Сделать эту кнопку независимой от других аддонов миникарты, предотвращая изменение её вида или положения.\n\nЕсли включено, кнопка больше не будет перемещаться вместе с миникартой или зависеть от её масштаба, а будет использовать общий масштаб интерфейса (UI Scale).\n\n|cffff4800После изменения этого параметра может потребоваться перезагрузка интерфейса (/reload).|r";
+L["LandingButtonOption UseLibDBIcon"] = "Использовать LibDBIcon";
+L["LandingButtonOption UseLibDBIcon Tooltip"] = "Позволить библиотеке LibDBIcon управлять внешним видом и положением этой кнопки.";
+L["LandingButtonOption UseLibDBIcon NoBorder"] = "Убрать рамку кнопки";
+L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"] = "Убрать золотую рамку вокруг кнопки.\n\nЭтот параметр может не работать при использовании некоторых менеджеров кнопок миникарты.";
+L["LandingButtonOption PrimaryUI"] = "ЛКМ открывает";
+L["LandingButtonOption PrimaryUI Tooltip"] = "Выберите, какое окно интерфейса будет открываться при нажатии ЛКМ на кнопку миникарты.";
+L["LandingButtonOption SmartExpansion"] = "Автовыбор дополнения";
+L["LandingButtonOption SmartExpansion Tooltip 1"] = "Если включено: нажатие ЛКМ открывает интерфейс, соответствующий вашему текущему местоположению (например, отчет о святилище ковенанта, если вы в Темных Землях).";
+L["LandingButtonOption SmartExpansion Tooltip 2"] = "Если выключено: нажатие ЛКМ всегда открывает %s.";
+L["LandingButtonOption ReduceSize"] = "Уменьшить размер кнопки";
+L["LandingButtonOption DarkColor"] = "Темная тема";
+L["LandingButtonOption HideWhenIdle"] = "Скрывать в бездействии";
+L["LandingButtonOption HideWhenIdle Tooltip"] = "Кнопка будет невидима, пока вы не подведете к ней курсор или не получите уведомление.\n\nЭта опция вступит в силу после закрытия настроек.";
 
 
 --RaidCheck
@@ -689,6 +775,9 @@ L["Instruction Alt Click To Reset Instance"] = "Alt + ПКМ: |cffffffffОбно
 L["Instruction Link Progress In Chat"] = "<Shift + клик, чтобы отправить прогресс в чат>";
 L["Instance Name"] = "Название подземелья";   --Dungeon/Raid Name
 L["EditMode Instruction InstanceDifficulty"] = "Ширина рамки зависит от количества доступных опций.";
+L["Difficulty Locked To Format"] = "Для этого подземелья установлена сложность |cffffffff%s|r из-за убитого босса.";
+L["Difficulty Locked To Current Alert"] = "Для этого подземелья установлена текущая сложность из-за убитого босса.";
+L["Shared Difficulty Alert"] = "Победа над боссом привяжет это подземелье к текущей сложности.";
 
 
 --TransmogChatCommand
@@ -698,6 +787,15 @@ L["Copy To Clipboard"] = "Скопировать в буфер обмена"
 L["Copy Current Outfit Tooltip"] = "Скопировать текущий образ для публикации в интернете.";
 L["Missing Appearances Format"] = "%d |4внешность:внешности:внешностей; не собрано";
 L["Press Key To Copy Format"] = "Нажмите |cffffd100%s|r для копирования";
+
+
+--TransmogOutfitSelect
+L["ModuleName TransmogOutfitSelect"] = "Коллекция образов: Быстрый доступ";
+L["ModuleDescription1 TransmogOutfitSelect"] = "Позволяет открыть коллекцию образов и применить сохранённый внешний вид где угодно.";
+L["ModuleDescription2 TransmogOutfitSelect"] = "Для этого: откройте интерфейс трансмогрификации, затем перетащите кнопку |cffd7c0a3Быстрый доступ|r над списком образов на свою панель действий.";
+L["Outfit Collection"] = "Коллекция образов";
+L["Quick Access Outfit Button"] = "Быстрый доступ";
+L["Quick Access Outfit Button Tooltip"] = "Нажмите и перетащите эту кнопку на панель действий, чтобы менять образы в любом месте.";
 
 
 --QuestWatchCycle
@@ -713,6 +811,7 @@ L["ModuleDescription CraftSearchExtended"] = "Показывает больше 
 --DecorModelScaleRef
 L["ModuleName DecorModelScaleRef"] = "Каталог декора: банан для масштаба"; --See HOUSING_DASHBOARD_CATALOG_TOOLTIP
 L["ModuleDescription DecorModelScaleRef"] = "- Добавляет в окно предпросмотра декора эталон размера (банан), чтобы было понятно, насколько большой предмет.\n\n- Также позволяет менять наклон камеры, удерживая левую кнопку мыши и двигая её вверх/вниз.";
+L["Toggle Banana"] = "Вкл/Выкл Банан";
 
 
 --Player Housing
@@ -766,12 +865,65 @@ L["ModuleName SourceAchievementLink"] = "Интерактивная информ
 L["ModuleDescription SourceAchievementLink"] = "Делает большинство названий достижений в следующих интерфейсах кликабельными, позволяя просматривать детали или отслеживать их.\n\n- Каталог декора\n\n- Журнал средств передвижения";
 
 
+--BreakTime
+L["ModuleName BreakTime"] = "Напоминание о перерыве";
+L["ModuleDescription BreakTime"] = "Напоминает о необходимости сделать короткий перерыв через определенное время.";
+L["BreakTime Title AllCaps"] = "ВРЕМЯ ПЕРЕРЫВА";
+L["BreakTime Delay Button"] = "Отложить";
+L["BreakTime Delay Button Tooltip Format"] = "Напомнить через %d мин.";
+L["BreakTime Cancel Button"] = "Отмена";
+L["BreakTime Cancel Button Tooltip Format 1"] = "ЛКМ: Отменить таймер для этого цикла. Следующий сработает через %d мин.";
+L["BreakTime Cancel Button Tooltip 2"] = "Нажать и удерживать: Отменить для текущей игровой сессии.";
+L["BreakTime Announce Time Before Alert Format"] = "Следующее напоминание сработает через |cffffffff%d|r мин.";
+L["BreakTime Announce Timer Cancelled"] = "Вы отменили таймер для текущей игровой сессии.";
+L["BreakTime Current Schedule Format"] = "Текущий график: |cffffffff%1$d|r мин. отдыха каждые |cffffffff%2$d|r мин. игры.";
+L["BreakTime Option Cycle"] = "Длительность цикла";
+L["BreakTime Option Cycle Tooltip"] = "Продолжительность каждого игрового цикла.";
+L["BreakTime Option Rest"] = "Длительность перерыва";
+L["BreakTime Option Rest Tooltip"] = "Продолжительность отдыха в каждом цикле.";
+L["BreakTime Option Delay"] = "Время отсрочки";
+L["BreakTime Option Delay Tooltip"] = "На сколько минут откладывается таймер при нажатии кнопки Отложить.";
+L["BreakTime Option FlashTaskbar"] = "Мигать значком на панели задач";
+L["BreakTime Option FlashTaskbar Tooltip"] = "Значок WoW на панели задач Windows будет мигать при срабатывании таймера.";
+L["BreakTime Option DND"] = "Не беспокоить";
+L["BreakTime Option DNDCombat"] = "Бой или PvP";
+L["BreakTime Option DNDCombat Tooltip"] = "Не показывать окно часов во время боя, на полях боя или аренах.\n\nЭта опция всегда включена.";
+L["BreakTime Option DNDInstances"] = "Подземелья";
+L["BreakTime Option DNDInstances Tooltip"] = "Не показывать окно часов, пока вы находитесь в подземелье, рейде или вылазке.";
+L["BreakTime AFK Pause"] = "Обратный отсчет приостановлен, так как вы АФК.";
+L["BreakTime Reset Cancellation"] = "Сбросить отмену перерыва";
+L["BreakTime Annouce Timer Deferred Combat"] = "Не забудьте отдохнуть после боя!";
+L["BreakTime Shared Countdown Tooltip Format"] = "Запланированный перерыв через |cffffffff%d|r мин.";
+
+
+--CatalystUI
+L["ModuleName CatalystUI"] = "Катализатор: просмотр в примерочной";
+L["ModuleDescription CatalystUI"] = "Позволяет нажать Ctrl+клик по результату, чтобы примерить предмет, или Shift+клик, чтобы дать на него ссылку в чат.";
+
+
+--HuntTable
+L["ModuleName HuntTable"] = "Добыча: Таблица охоты";
+L["ModuleDescription HuntTable"] = "- Заменяет стандартные синие значки заданий на значки с указанием сложности.\n\n- Показывает индикатор, если цель охоты необходима для получения еще не выполненного достижения.";
+L["Prey Target Has Achievement"] = "Эта цель охоты необходима для получения еще не выполненного достижения.";
+
+
+--PreyQuestSuperTrack
+L["ModuleName PreyQuestSuperTrack"] = "Добыча: Целевая точка маршрута";
+L["ModuleDescription PreyQuestSuperTrack"] = "Как только местоположение вашей Добычи будет раскрыто, нажатие на виджет прогресса охоты также установит путевую точку в это место.";
+
+
+--BlizzFixActionBarArt
+L["ModuleName BlizzFixActionBarArt"] = "Blitz Fix: Оформление панелей команд";
+L["ModuleDescription BlizzFixActionBarArt"] = "Исправляет ошибку, из-за которой художественное оформление панелей команд (грифоны и виверны) неожиданно появлялось снова после скрытия/показа интерфейса или выхода из режима редактирования дома.";
+
+
 --Generic
 L["Total Colon"] = FROM_TOTAL or "Всего:";
 L["Reposition Button Horizontal"] = "Перемещение по горизонтали";   --Move the window horizontally
 L["Reposition Button Vertical"] = "Перемещение по вертикали";
 L["Reposition Button Tooltip"] = "Щелкните ЛКМ и перетащите, чтобы переместить окно.";
 L["Font Size"] = FONT_SIZE or "Размер шрифта";
+L["Icon Size"] = "Размер иконки";
 L["Reset To Default Position"] = HUD_EDIT_MODE_RESET_POSITION or "Сброс в положение по умолчанию";
 L["Icon Size"] = "Размер иконки";
 L["Renown Level Label"] = "Известность ";  --There is a space
@@ -823,6 +975,7 @@ L["currency-2917"] = "Позолоченный";
 L["Scenario Delves"] = "Вылазка";
 L["GameObject Door"] = "Дверь";
 L["Delve Chest 1 Rare"] = "Богатый сундук";   --We'll use the GameObjectID once it shows up in the database
+L["GameObject Rich Soil"] = "Плодородная земля";
 
 L["Season Maximum Colon"] = "Максимум за сезон:";
 L["Item Changed"] = "в предмет";   --CHANGED_OWN_ITEM
@@ -832,6 +985,12 @@ L["Restored Coffer Key"] = "Отреставрированный ключ от �
 L["Coffer Key Shard"] = "Осколок ключа от сундука";
 L["Epoch Mementos"] = "Сокровище эпох";
 L["Timeless Scrolls"] = "Вневременный свиток"; --item: 217605
+L["QuestName Runestone"] = "Укрепление рунических камней";    --4 Mutually exclusive quests: 90575
+L["QuestName HarandarRelic"] = "Легенды хараниров";
+L["Prey System"] = "Добыча";
+L["Prey Difficulty Normal"] = "Обычная";
+L["Prey Difficulty Hard"] = "Высокая";
+L["Prey Difficulty Nightmare"] = "Кошмарная";
 
 L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "Вы действительно хотите обменять %s на следующий предмет?\n\n|cffff2020Покупка невозвратная.|r\n %s";  --Base: CONFIRM_PURCHASE_NONREFUNDABLE_ITEM Change the warning's color and added a new line.
 

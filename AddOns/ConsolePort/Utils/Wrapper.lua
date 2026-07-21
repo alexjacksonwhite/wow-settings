@@ -89,6 +89,7 @@ do local FORBIDDEN_TO_CLEAR_BINDINGS = {
 	};
 
 	local function ReportBindingError(keyChord, bindingID)
+		if not keyChord or not keyChord:match('PAD.+') then return end;
 		---@see https://github.com/Stanzilla/WoWUIBugs/issues/752
 		local set = GetCurrentBindingSet();
 		CPAPI.Log(table.concat({
@@ -342,7 +343,7 @@ CPAPI.IsAddOnLoaded                  = C_AddOns        and C_AddOns.IsAddOnLoade
 CPAPI.IsDressableItemByID            = C_Item          and C_Item.IsDressableItemByID                    or nop;
 CPAPI.IsEquippableItem               = C_Item          and C_Item.IsEquippableItem                       or IsEquippableItem;
 CPAPI.IsEquippedItem                 = C_Item          and C_Item.IsEquippedItem                         or IsEquippedItem;
-CPAPI.IsFactionParagon               = C_Reputation    and C_Reputation.IsFactionParagon                 or nop;
+CPAPI.IsFactionParagon               = C_Reputation    and C_Reputation.IsFactionParagonForCurrentPlayer or nop;
 CPAPI.IsMajorFaction                 = C_Reputation    and C_Reputation.IsMajorFaction                   or nop;
 CPAPI.IsPassiveSpell                 = C_Spell         and C_Spell.IsSpellPassive                        or IsPassiveSpell;
 CPAPI.IsSpellBookItemPassive         = C_SpellBook     and C_SpellBook.IsSpellBookItemPassive            or IsPassiveSpell;
@@ -611,7 +612,7 @@ end -- API wrappers
 ---------------------------------------------------------------
 CPAPI.BOOKTYPE_PET     = not CPAPI.IsRetailVersion and BOOKTYPE_PET   or Enum.SpellBookSpellBank.Pet;
 CPAPI.BOOKTYPE_SPELL   = not CPAPI.IsRetailVersion and BOOKTYPE_SPELL or Enum.SpellBookSpellBank.Player;
-CPAPI.SKILLTYPE_PET    = not CPAPI.IsRetailVersion and 'PETACTION'    or nil;
+CPAPI.SKILLTYPE_PET    = not CPAPI.IsRetailVersion and 'PETACTION'    or Enum.SpellBookItemType.Pet;
 CPAPI.SKILLTYPE_SPELL  = not CPAPI.IsRetailVersion and 'SPELL'        or Enum.SpellBookItemType.Spell;
 CPAPI.SKILLTYPE_FLYOUT = not CPAPI.IsRetailVersion and 'FLYOUT'       or Enum.SpellBookItemType.Flyout;
 

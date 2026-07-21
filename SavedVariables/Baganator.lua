@@ -1,15 +1,22 @@
 
 BAGANATOR_CONFIG = {
+["Version"] = 1,
 ["CharacterSpecific"] = {
 ["sort_ignore_bank_slots_count"] = {
 ["Danebank-Sargeras"] = 0,
 ["Nachobolt-Turalyon"] = 0,
-["Anakin-Sargeras"] = 0,
+["Forkebomb-Sargeras"] = 0,
 ["Danedrad-Sargeras"] = 0,
 ["Daneyellsun-Illidan"] = 0,
-["Forkebomb-Sargeras"] = 0,
+["Anakin-Sargeras"] = 0,
 },
-["currencies_tracked_imported"] = {
+["sort_ignore_slots_count_2"] = {
+["Danebank-Sargeras"] = 0,
+["Nachobolt-Turalyon"] = 0,
+["Forkebomb-Sargeras"] = 0,
+["Danedrad-Sargeras"] = 0,
+["Daneyellsun-Illidan"] = 0,
+["Anakin-Sargeras"] = 0,
 },
 ["currencies_tracked"] = {
 ["Daneirin-Turalyon"] = {
@@ -113,7 +120,7 @@ BAGANATOR_CONFIG = {
 },
 ["Daneyellsun-Illidan"] = {
 {
-["currencyID"] = 3319,
+["currencyID"] = 1792,
 },
 },
 ["Rxforkebomb-Sargeras"] = {
@@ -136,6 +143,42 @@ BAGANATOR_CONFIG = {
 {
 ["currencyID"] = 2123,
 },
+},
+["Danerecipes-Sargeras"] = {
+},
+["Claudeform-Turalyon"] = {
+},
+["Rxdaneyelsun-Sargeras"] = {
+{
+["currencyID"] = 1155,
+},
+},
+["Drtotemman-Sargeras"] = {
+},
+["Wafflestomp-Sargeras"] = {
+},
+["Rxdaddyo-Sargeras"] = {
+},
+["Rxdotemupdan-Sargeras"] = {
+},
+["Danedred-Sargeras"] = {
+{
+["currencyID"] = 1602,
+},
+{
+["currencyID"] = 1792,
+},
+{
+["currencyID"] = 2123,
+},
+},
+["Rahylan-Sargeras"] = {
+},
+["Yojimbosun-Turalyon"] = {
+},
+["Ratdrad-Sargeras"] = {
+},
+["Noodler-Turalyon"] = {
 {
 ["currencyID"] = 3008,
 },
@@ -143,43 +186,14 @@ BAGANATOR_CONFIG = {
 ["currencyID"] = 3028,
 },
 },
-["Danerecipes-Sargeras"] = {
-},
-["Rxdaneyelsun-Sargeras"] = {
-{
-["currencyID"] = 1155,
-},
-},
-["Wafflestomp-Sargeras"] = {
-},
-["Releyna-Turalyon"] = {
-},
-["Rxdotemupdan-Sargeras"] = {
-},
-["Rmdrudane-Sargeras"] = {
-{
-["currencyID"] = 3252,
-},
-{
-["currencyID"] = 3268,
-},
-},
-["Rahylan-Sargeras"] = {
-},
-["Rxanakin-Sargeras"] = {
-{
-["currencyID"] = 1155,
-},
-},
-["Ratdrad-Sargeras"] = {
-},
-["Jessgemstone-Sargeras"] = {
-},
 ["Legendane-Area52"] = {
 },
 ["Forkebomb-Sargeras"] = {
 {
-["currencyID"] = 3028,
+["currencyID"] = 1792,
+},
+{
+["currencyID"] = 2123,
 },
 },
 ["Danebank-Sargeras"] = {
@@ -190,6 +204,14 @@ BAGANATOR_CONFIG = {
 {
 ["currencyID"] = 3028,
 },
+},
+["Alderson-Turalyon"] = {
+},
+["Awwuugaa-Sargeras"] = {
+},
+["Flexican-Turalyon"] = {
+},
+["Nachobolt-Turalyon"] = {
 },
 ["Anakin-Sargeras"] = {
 {
@@ -204,17 +226,6 @@ BAGANATOR_CONFIG = {
 {
 ["currencyID"] = 3028,
 },
-{
-["currencyID"] = 3008,
-},
-},
-["Nachobolt-Turalyon"] = {
-},
-["Flexican-Turalyon"] = {
-},
-["Awwuugaa-Sargeras"] = {
-},
-["Alderson-Turalyon"] = {
 },
 ["Helkeira-Sargeras"] = {
 {
@@ -226,55 +237,39 @@ BAGANATOR_CONFIG = {
 {
 ["currencyID"] = 3028,
 },
-{
-["currencyID"] = 3008,
 },
-},
-["Noodler-Turalyon"] = {
-{
-["currencyID"] = 3008,
-},
-{
-["currencyID"] = 3028,
-},
+["Jessgemstone-Sargeras"] = {
 },
 ["Meatballdrad-Sargeras"] = {
 },
 ["Daneyellsun-Sargeras"] = {
 },
-["Yojimbosun-Turalyon"] = {
-},
-["Danedred-Sargeras"] = {
+["Rxanakin-Sargeras"] = {
 {
-["currencyID"] = 1602,
+["currencyID"] = 1155,
+},
+},
+["Rmdrudane-Sargeras"] = {
+{
+["currencyID"] = 3252,
 },
 {
-["currencyID"] = 1792,
-},
-{
-["currencyID"] = 2123,
+["currencyID"] = 3268,
 },
 },
-["Rxdaddyo-Sargeras"] = {
+["Releyna-Turalyon"] = {
 },
-["Drtotemman-Sargeras"] = {
-},
-},
-["sort_ignore_slots_count_2"] = {
-["Danebank-Sargeras"] = 0,
-["Nachobolt-Turalyon"] = 0,
-["Anakin-Sargeras"] = 0,
-["Danedrad-Sargeras"] = 0,
-["Daneyellsun-Illidan"] = 0,
-["Forkebomb-Sargeras"] = 0,
+["Ragtime-MoonGuard"] = {
 },
 },
-["Version"] = 1,
+["currencies_tracked_imported"] = {
+},
+},
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["guild_view_width"] = 16,
 ["junk_plugin"] = "vendor",
-["reduce_spacing"] = false,
+["reduce_spacing"] = true,
 ["upgrade_plugin"] = "none",
 ["automatic_categories_added"] = {
 ["default_auto_recents"] = true,
@@ -287,20 +282,20 @@ BAGANATOR_CONFIG = {
 ["default_battlepet"] = true,
 ["default_food"] = true,
 ["default_reagent"] = true,
-["default_weapon"] = true,
+["default_junk"] = true,
 ["default_special_empty"] = true,
-["default_recipe"] = true,
-["default_gem"] = true,
+["default_miscellaneous"] = true,
+["default_key"] = true,
 ["default_consumable"] = true,
 ["default_tradegoods"] = true,
-["default_potion"] = true,
-["default_keystone"] = true,
-["default_profession"] = true,
-["default_auto_equipment_sets"] = true,
 ["default_container"] = true,
-["default_key"] = true,
-["default_miscellaneous"] = true,
-["default_junk"] = true,
+["default_keystone"] = true,
+["default_auto_equipment_sets"] = true,
+["default_profession"] = true,
+["default_potion"] = true,
+["default_gem"] = true,
+["default_recipe"] = true,
+["default_weapon"] = true,
 },
 ["show_search_box"] = true,
 ["debug_categories_search"] = false,
@@ -313,7 +308,7 @@ BAGANATOR_CONFIG = {
 ["auction_house"] = true,
 ["void_storage"] = false,
 ["guild_bank"] = false,
-["trade_partner"] = false,
+["forge_of_bonds"] = false,
 ["tradeskill"] = false,
 ["item_upgrade"] = true,
 ["character_panel"] = false,
@@ -321,14 +316,14 @@ BAGANATOR_CONFIG = {
 ["item_interaction"] = true,
 ["mail"] = true,
 ["sockets"] = false,
-["forge_of_bonds"] = false,
+["trade_partner"] = false,
 ["bank"] = true,
 },
 ["icon_corners_auto_insert_applied"] = {
-["TransmogUpgradeMaster"] = true,
+["bag_type"] = true,
 ["battle_pet_level"] = true,
 ["keystone_level"] = true,
-["bag_type"] = true,
+["TransmogUpgradeMaster"] = true,
 },
 ["show_recents_tabs_main_view"] = false,
 ["migrated_sort_method"] = true,
@@ -343,6 +338,7 @@ BAGANATOR_CONFIG = {
 ["6"] = false,
 ["25"] = false,
 ["8"] = false,
+["27"] = false,
 ["default_auto_equipment_sets"] = false,
 ["13"] = false,
 ["21"] = false,
@@ -350,19 +346,20 @@ BAGANATOR_CONFIG = {
 ["23"] = false,
 ["default_questitem"] = false,
 ["default_armor"] = false,
+["9"] = false,
 ["default_food"] = false,
 ["17"] = false,
 ["default_weapon"] = true,
-["15"] = false,
-["20"] = false,
-["18"] = false,
-["9"] = false,
-["24"] = false,
-["14"] = false,
-["default_keystone"] = false,
-["16"] = false,
-["19"] = false,
 ["default_potion"] = false,
+["15"] = false,
+["18"] = false,
+["19"] = false,
+["default_keystone"] = false,
+["14"] = false,
+["24"] = false,
+["16"] = false,
+["26"] = false,
+["20"] = false,
 ["12"] = false,
 ["22"] = false,
 ["10"] = false,
@@ -374,7 +371,7 @@ BAGANATOR_CONFIG = {
 ["category_edit_search_mode"] = "visual",
 ["icon_context_fading"] = true,
 ["warband_current_tab"] = 0,
-["category_item_grouping"] = false,
+["category_item_grouping"] = true,
 ["icon_top_left_corner_array"] = {
 "junk",
 "battle_pet_level",
@@ -386,6 +383,7 @@ BAGANATOR_CONFIG = {
 "----",
 "_3",
 "4",
+"26",
 "15",
 "9",
 "13",
@@ -418,6 +416,7 @@ BAGANATOR_CONFIG = {
 "23",
 "12",
 "7",
+"27",
 "__end",
 "_2",
 "default_reagent",
@@ -442,7 +441,7 @@ BAGANATOR_CONFIG = {
 ["current_skin"] = "blizzard",
 ["hide_boe_on_common"] = false,
 ["bank_view_type"] = "category",
-["icon_grey_junk"] = false,
+["icon_grey_junk"] = true,
 ["category_sort_method"] = "item-level",
 ["sort_start_at_bottom"] = false,
 ["icon_top_right_corner_array"] = {
@@ -453,8 +452,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "TOPLEFT",
--39.64999389648438,
--6.103515625e-05,
+98.3332748413086,
+-35,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -483,19 +482,129 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["category_horizontal_spacing_2"] = 0.05,
+["category_horizontal_spacing_2"] = 0.5,
 ["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 0,
-["character_bank_view_width"] = 16,
-["currency_headers_collapsed"] = {
+["icon_bottom_left_corner_array"] = {
+"equipment_set_icon",
 },
-["sort_ignore_bank_slots_count"] = 0,
-["new_items_flashing"] = true,
-["lock_frames"] = true,
+["custom_categories"] = {
+["23"] = {
+["name"] = "Trinkets",
+["search"] = "#trinket",
+},
+["11"] = {
+["name"] = "Gimick",
+["search"] = "",
+},
+["12"] = {
+["name"] = "PvP",
+["search"] = "#pvp",
+},
+["13"] = {
+["name"] = "BFA Stuff",
+["search"] = "#bfa|#battle for azeroth",
+},
+["26"] = {
+["name"] = "TWW Stuff",
+["search"] = "#tww|#war within",
+},
+["27"] = {
+["name"] = "BoE",
+["search"] = "#midnight&#boe",
+},
+["8"] = {
+["name"] = "Legacy Reagant",
+["search"] = "!#midnight&#reagent&!#keystone",
+},
+["9"] = {
+["name"] = "Shadowlands Stuff",
+["search"] = "#sl|#shadowlands",
+},
+["15"] = {
+["name"] = "Dragonflight Stuff",
+["search"] = "#df|#dragonflight",
+},
+["14"] = {
+["name"] = "Legion Stuff",
+["search"] = "#legion",
+},
+["18"] = {
+["name"] = "Wrath Stuff",
+["search"] = "#wotlk|#wrath",
+},
+["1"] = {
+["name"] = "Teleport Items",
+["search"] = "",
+},
+["5"] = {
+["name"] = "Legacy BoE",
+["search"] = "#boe&!#midnight&!#junk",
+},
+["3"] = {
+["name"] = "Legacy Stuff",
+["search"] = "#shadowlands&(relic|#anima)",
+},
+["2"] = {
+["name"] = "Legacy Gear",
+["search"] = "<171&!midnight&!#warbound&#gear&#soulbound",
+},
+["19"] = {
+["name"] = "BC Stuff",
+["search"] = "#bc|#burning crusade",
+},
+["4"] = {
+["name"] = "Legacy Tokens",
+["search"] = "#tier token&!#tww",
+},
+["7"] = {
+["name"] = "WuE",
+["search"] = "(#account bound|#warbound|#warbound until equipped|#wue)&#gear",
+},
+["6"] = {
+["name"] = "Legacy Other",
+["search"] = "!#midnight&>0g&!#reagent&!#junk&!#recipe",
+},
+["25"] = {
+["name"] = "Weapon",
+["search"] = "#weapon|#off-hand",
+},
+["24"] = {
+["name"] = "Jewelry",
+["search"] = "#finger|#neck",
+},
+["16"] = {
+["name"] = "MoP Stuff",
+["search"] = "#mop|#mists of pandaria",
+},
+["17"] = {
+["name"] = "Cataclysm Stuff",
+["search"] = "#cataclysm",
+},
+["20"] = {
+["name"] = "Vanilla Stuff",
+["search"] = "#vanilla|#classic",
+},
+["21"] = {
+["name"] = "New Category",
+["search"] = "",
+},
+["22"] = {
+["name"] = "New Category",
+["search"] = "",
+},
+["10"] = {
+["name"] = "Draenor Stuff",
+["search"] = "#wod|#draenor",
+},
+},
+["category_group_empty_slots"] = true,
+["upgrade_plugin_ignored"] = {
+},
+["icon_equipment_set_border"] = true,
 ["category_migration"] = 5,
-["currencies_tracked"] = {
-},
+["icon_text_quality_colors"] = true,
 ["category_modifications"] = {
 ["default_hearthstone"] = {
 ["showGroupPrefix"] = true,
@@ -507,7 +616,7 @@ BAGANATOR_CONFIG = {
 ["addedItems"] = {
 ["i:63352"] = true,
 ["i:37863"] = true,
-["i:202046"] = true,
+["i:65360"] = true,
 ["i:180817"] = true,
 ["i:249699"] = true,
 ["i:142469"] = true,
@@ -515,14 +624,14 @@ BAGANATOR_CONFIG = {
 ["i:65274"] = true,
 ["i:234389"] = true,
 ["i:63353"] = true,
-["i:63207"] = true,
-["i:139590"] = true,
-["i:118663"] = true,
-["i:193000"] = true,
-["i:144391"] = true,
-["i:63206"] = true,
-["i:65360"] = true,
 ["i:40586"] = true,
+["i:193000"] = true,
+["i:63206"] = true,
+["i:202046"] = true,
+["i:144391"] = true,
+["i:118663"] = true,
+["i:139590"] = true,
+["i:63207"] = true,
 },
 },
 ["3"] = {
@@ -532,15 +641,15 @@ BAGANATOR_CONFIG = {
 ["i:187467"] = true,
 ["i:187324"] = true,
 ["i:187327"] = true,
-["i:187326"] = true,
+["i:187728"] = true,
 ["i:187323"] = true,
-["i:187465"] = true,
-["i:37750"] = true,
-["i:187466"] = true,
+["i:187326"] = true,
 ["i:187328"] = true,
 ["i:187322"] = true,
+["i:37750"] = true,
+["i:187466"] = true,
 ["i:186685"] = true,
-["i:187728"] = true,
+["i:187465"] = true,
 },
 },
 ["2"] = {
@@ -567,20 +676,20 @@ BAGANATOR_CONFIG = {
 ["i:20888"] = true,
 ["i:20889"] = true,
 ["i:20890"] = true,
-["i:66998"] = true,
-["i:20885"] = true,
 ["i:20884"] = true,
+["i:20885"] = true,
+["i:66998"] = true,
 },
 },
 ["7"] = {
 ["showGroupPrefix"] = true,
-["priority"] = 0,
+["priority"] = 3,
 },
 ["6"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 ["addedItems"] = {
-["i:183522"] = true,
+["i:178880"] = true,
 ["i:207026"] = true,
 ["i:177699"] = true,
 ["i:180248"] = true,
@@ -596,22 +705,22 @@ BAGANATOR_CONFIG = {
 ["i:114745"] = true,
 ["i:113681"] = true,
 ["i:170472"] = true,
-["i:170477"] = true,
+["i:176832"] = true,
 ["i:169114"] = true,
 ["i:113823"] = true,
 ["i:113822"] = true,
-["i:178880"] = true,
+["i:183522"] = true,
 ["i:186718"] = true,
 ["i:178877"] = true,
-["i:183521"] = true,
+["i:183520"] = true,
 ["i:190198"] = true,
 ["i:168483"] = true,
-["i:169470"] = true,
 ["i:176922"] = true,
+["i:169470"] = true,
 ["i:176921"] = true,
-["i:183520"] = true,
+["i:183521"] = true,
 ["i:178883"] = true,
-["i:176832"] = true,
+["i:170477"] = true,
 ["i:76401"] = true,
 ["i:118043"] = true,
 },
@@ -630,6 +739,10 @@ BAGANATOR_CONFIG = {
 ["i:202196"] = true,
 ["i:200443"] = true,
 },
+},
+["27"] = {
+["showGroupPrefix"] = true,
+["priority"] = 3,
 },
 ["17"] = {
 ["showGroupPrefix"] = true,
@@ -658,17 +771,17 @@ BAGANATOR_CONFIG = {
 ["i:167555"] = true,
 ["i:142206"] = true,
 ["i:168963"] = true,
-["i:231396"] = true,
+["i:150429"] = true,
 ["i:11669"] = true,
 ["i:193494"] = true,
 ["i:11808"] = true,
 ["i:168631"] = true,
 ["i:142174"] = true,
 ["i:245965"] = true,
-["i:224644"] = true,
-["i:150429"] = true,
-["i:139934"] = true,
 ["i:228411"] = true,
+["i:231396"] = true,
+["i:139934"] = true,
+["i:224644"] = true,
 ["i:150426"] = true,
 },
 },
@@ -695,13 +808,15 @@ BAGANATOR_CONFIG = {
 ["priority"] = -1,
 ["addedItems"] = {
 ["i:18231"] = true,
+["i:258924"] = true,
 },
 },
 ["default_junk"] = {
 ["addedItems"] = {
 ["i:226132"] = true,
 ["i:226131"] = true,
-["i:226120"] = true,
+["i:262394"] = true,
+["i:166973"] = true,
 ["i:234418"] = true,
 ["i:218121"] = true,
 ["i:220756"] = true,
@@ -716,27 +831,38 @@ BAGANATOR_CONFIG = {
 ["i:139781"] = true,
 ["i:65002"] = true,
 ["i:226109"] = true,
-["i:248755"] = true,
-["i:244193"] = true,
+["i:65089"] = true,
+["i:192658"] = true,
 ["i:248954"] = true,
-["i:166973"] = true,
+["i:169842"] = true,
 ["i:234420"] = true,
 ["i:234380"] = true,
-["i:169842"] = true,
+["i:226120"] = true,
 ["i:169851"] = true,
-["i:65000"] = true,
-["i:169852"] = true,
+["i:206005"] = true,
+["i:234417"] = true,
 ["i:169843"] = true,
 ["i:65001"] = true,
 ["i:206018"] = true,
-["i:234386"] = true,
+["i:65000"] = true,
 ["i:234387"] = true,
-["i:234417"] = true,
-["i:206005"] = true,
+["i:169852"] = true,
+["i:234386"] = true,
 ["i:248764"] = true,
 ["i:65087"] = true,
-["i:192658"] = true,
-["i:65089"] = true,
+["i:244193"] = true,
+["i:248755"] = true,
+},
+},
+["8"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+["addedItems"] = {
+["i:187893"] = true,
+["i:190189"] = true,
+["i:185618"] = true,
+["i:187885"] = true,
+["i:180653"] = true,
 },
 },
 ["9"] = {
@@ -752,17 +878,39 @@ BAGANATOR_CONFIG = {
 ["i:187153"] = true,
 ["i:172997"] = true,
 ["i:172998"] = true,
+["i:180451"] = true,
 ["i:187054"] = true,
-["i:186731"] = true,
 ["i:172957"] = true,
 ["i:187728"] = true,
 ["i:180248"] = true,
-["i:180451"] = true,
+["i:186731"] = true,
 },
 },
 ["default_auto_equipment_sets"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
+},
+["20"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+["hideIn"] = {
+["backpack"] = true,
+},
+["addedItems"] = {
+["i:203770"] = true,
+["i:203765"] = true,
+["i:203768"] = true,
+["i:203766"] = true,
+["i:203771"] = true,
+["i:206375"] = true,
+["i:203767"] = true,
+["i:206374"] = true,
+["i:203914"] = true,
+["i:203772"] = true,
+["i:203769"] = true,
+["i:203773"] = true,
+["i:206576"] = true,
+},
 },
 ["default_profession"] = {
 ["addedItems"] = {
@@ -772,37 +920,32 @@ BAGANATOR_CONFIG = {
 ["i:5956"] = true,
 ["i:6219"] = true,
 ["i:130903"] = true,
+["i:241291"] = true,
+["i:10498"] = true,
 ["i:75274"] = true,
+["i:267654"] = true,
 ["i:130905"] = true,
 ["i:253580"] = true,
 },
-},
-["default_potion"] = {
-["showGroupPrefix"] = true,
-["priority"] = -1,
 },
 ["default_food"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
 ["addedItems"] = {
+["i:255346"] = true,
 ["i:113509"] = true,
+["i:227327"] = true,
 },
 },
-["8"] = {
+["5"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
-["addedItems"] = {
-["i:187885"] = true,
-["i:187893"] = true,
-["i:190189"] = true,
-["i:185618"] = true,
 },
+["24"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
 },
 ["default_weapon"] = {
-["showGroupPrefix"] = true,
-["priority"] = -1,
-},
-["default_keystone"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
 },
@@ -811,6 +954,7 @@ BAGANATOR_CONFIG = {
 ["priority"] = -1,
 ["addedItems"] = {
 ["i:18706"] = true,
+["i:71637"] = true,
 },
 },
 ["18"] = {
@@ -822,9 +966,11 @@ BAGANATOR_CONFIG = {
 },
 ["default_consumable"] = {
 ["addedItems"] = {
+["i:243191"] = true,
+["i:124640"] = true,
 ["i:204370"] = true,
 ["i:5512"] = true,
-["i:124640"] = true,
+["i:220156"] = true,
 },
 },
 ["default_tradegoods"] = {
@@ -839,9 +985,9 @@ BAGANATOR_CONFIG = {
 ["backpack"] = true,
 },
 },
-["24"] = {
+["default_keystone"] = {
 ["showGroupPrefix"] = true,
-["priority"] = 0,
+["priority"] = -1,
 },
 ["16"] = {
 ["showGroupPrefix"] = true,
@@ -855,31 +1001,13 @@ BAGANATOR_CONFIG = {
 ["i:94223"] = true,
 },
 },
-["5"] = {
+["26"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 },
-["20"] = {
+["default_potion"] = {
 ["showGroupPrefix"] = true,
-["priority"] = 0,
-["hideIn"] = {
-["backpack"] = true,
-},
-["addedItems"] = {
-["i:203770"] = true,
-["i:203765"] = true,
-["i:206576"] = true,
-["i:203766"] = true,
-["i:203773"] = true,
-["i:206375"] = true,
-["i:203767"] = true,
-["i:206374"] = true,
-["i:203769"] = true,
-["i:203772"] = true,
-["i:203914"] = true,
-["i:203771"] = true,
-["i:203768"] = true,
-},
+["priority"] = -1,
 },
 ["12"] = {
 ["showGroupPrefix"] = true,
@@ -911,17 +1039,27 @@ BAGANATOR_CONFIG = {
 ["add_to_category_buttons_2"] = "drag",
 ["view_type"] = "unset",
 ["bank_current_tab"] = 2,
-["icon_text_quality_colors"] = true,
-["bag_view_show_bag_slots"] = false,
-["icon_text_font_size"] = 21,
-["icon_mark_unusable"] = false,
-["sort_ignore_slots_count_2"] = 0,
+["currencies_tracked"] = {
+},
+["saved_searches"] = {
+{
+["search"] = "gloomfathom hide||viridian charmcap||mycobloom||luredrop||bismuth||ironclaw ore||ringing deeps ingot||weavercloth||profaned tinderbox||vial of kaheti oils||basically beef||orbinid||aqirite",
+["label"] = "Delves",
+},
+},
+["icon_text_font_size"] = 14,
+["bag_view_width"] = 15,
+["setting_anchors"] = false,
 ["disabled_skins"] = {
 },
-["setting_anchors"] = false,
-["guild_current_tab"] = 1,
-["currencies_tracked_imported"] = 0,
-["bag_icon_size"] = 25,
+["sort_ignore_slots_count_2"] = 0,
+["debug_timers"] = false,
+["bag_view_position"] = {
+"TOPLEFT",
+1438.500366210938,
+-61.6663818359375,
+},
+["bag_empty_space_at_top"] = false,
 ["recent_characters_main_view"] = {
 "Beardlotion-Sargeras",
 "Euclid-Sargeras",
@@ -946,7 +1084,8 @@ BAGANATOR_CONFIG = {
 },
 ["show_buttons_on_alt"] = false,
 ["auto_sort_on_open"] = false,
-["debug_keywords"] = false,
+["sort_ignore_slots_at_end"] = false,
+["bag_view_type"] = "category",
 ["skins"] = {
 ["elvui"] = {
 ["use_bag_font"] = true,
@@ -956,6 +1095,9 @@ BAGANATOR_CONFIG = {
 ["view_transparency"] = 0,
 ["empty_slot_background"] = false,
 },
+["blizzard_black"] = {
+["empty_slot_background"] = false,
+},
 ["dark"] = {
 ["no_frame_borders"] = false,
 ["square_icons"] = false,
@@ -963,8 +1105,7 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
-["bag_view_type"] = "category",
-["sort_ignore_slots_at_end"] = false,
+["debug_keywords"] = false,
 ["guild_view_dialog_position"] = {
 "BOTTOM",
 "Baganator_GuildViewFrame",
@@ -972,21 +1113,12 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["bag_empty_space_at_top"] = false,
-["bag_view_position"] = {
-"TOPLEFT",
-700.4000854492188,
--6.103515625e-05,
-},
-["debug_timers"] = false,
+["bag_icon_size"] = 40,
+["currencies_tracked_imported"] = 0,
+["guild_current_tab"] = 1,
 ["show_sort_button_2"] = true,
-["bag_view_width"] = 15,
-["saved_searches"] = {
-{
-["search"] = "gloomfathom hide||viridian charmcap||mycobloom||luredrop||bismuth||ironclaw ore||ringing deeps ingot||weavercloth||profaned tinderbox||vial of kaheti oils||basically beef||orbinid||aqirite",
-["label"] = "Delves",
-},
-},
+["icon_mark_unusable"] = true,
+["bag_view_show_bag_slots"] = false,
 ["currency_panel_position"] = {
 "RIGHT",
 "Baganator_CategoryViewBackpackViewFrameblizzard",
@@ -994,115 +1126,12 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["icon_equipment_set_border"] = true,
-["upgrade_plugin_ignored"] = {
+["lock_frames"] = true,
+["new_items_flashing"] = true,
+["sort_ignore_bank_slots_count"] = 0,
+["currency_headers_collapsed"] = {
 },
-["category_group_empty_slots"] = true,
-["custom_categories"] = {
-["10"] = {
-["name"] = "Draenor Stuff",
-["search"] = "#wod|#draenor",
-},
-["22"] = {
-["name"] = "New Category",
-["search"] = "",
-},
-["21"] = {
-["name"] = "New Category",
-["search"] = "",
-},
-["20"] = {
-["name"] = "Vanilla Stuff",
-["search"] = "#vanilla|#classic",
-},
-["15"] = {
-["name"] = "Dragonflight Stuff",
-["search"] = "#df|#dragonflight",
-},
-["14"] = {
-["name"] = "Legion Stuff",
-["search"] = "#legion",
-},
-["24"] = {
-["name"] = "Jewelry",
-["search"] = "#finger|#neck",
-},
-["25"] = {
-["name"] = "Weapon",
-["search"] = "#weapon|#off-hand",
-},
-["19"] = {
-["name"] = "BC Stuff",
-["search"] = "#bc|#burning crusade",
-},
-["1"] = {
-["name"] = "Teleport Items",
-["search"] = "",
-},
-["4"] = {
-["name"] = "Legacy Tokens",
-["search"] = "#tier token&!#tww",
-},
-["3"] = {
-["name"] = "Legacy Stuff",
-["search"] = "#shadowlands&(relic|#anima)",
-},
-["2"] = {
-["name"] = "Legacy Gear",
-["search"] = "<500&!the war within&!#warbound&#gear&#soulbound&!#legion",
-},
-["5"] = {
-["name"] = "Legacy BoE",
-["search"] = "#boe&!#tww&!#junk",
-},
-["18"] = {
-["name"] = "Wrath Stuff",
-["search"] = "#wotlk|#wrath",
-},
-["7"] = {
-["name"] = "WuE",
-["search"] = "(#account bound|#warbound|#warbound until equipped|#wue)&#gear",
-},
-["6"] = {
-["name"] = "Legacy Other",
-["search"] = "!#tww&>0g&!#reagent&!#junk&!#recipe",
-},
-["9"] = {
-["name"] = "Shadowlands Stuff",
-["search"] = "#sl|#shadowlands",
-},
-["8"] = {
-["name"] = "Legacy Reagant",
-["search"] = "!#tww&#reagent&!#keystone",
-},
-["16"] = {
-["name"] = "MoP Stuff",
-["search"] = "#mop|#mists of pandaria",
-},
-["17"] = {
-["name"] = "Cataclysm Stuff",
-["search"] = "#cataclysm",
-},
-["13"] = {
-["name"] = "BFA Stuff",
-["search"] = "#bfa|#battle for azeroth",
-},
-["12"] = {
-["name"] = "PvP",
-["search"] = "#pvp",
-},
-["11"] = {
-["name"] = "Gimick",
-["search"] = "",
-},
-["23"] = {
-["name"] = "Trinkets",
-["search"] = "#trinket",
-},
-},
-["icon_bottom_left_corner_array"] = {
-"equipment_set_icon",
-},
+["character_bank_view_width"] = 16,
 },
 },
 }

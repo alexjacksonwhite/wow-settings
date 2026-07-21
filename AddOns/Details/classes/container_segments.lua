@@ -21,6 +21,10 @@ local petContainer = Details222.PetContainer
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --API
 
+function Details:GetSavedSegments()
+	return Details.apocalypse_savedsegments
+end
+
 --reset only the overall data
 function Details:ResetSegmentOverallData()
 	return segmentClass:ResetOverallData()
@@ -1129,6 +1133,7 @@ function segmentClass:ResetAllCombatData()
 		---@type instance
 		local instance = allInstances[i]
 		if (instance:IsEnabled()) then
+			instance:ClearRestoredSavedSegment()
 			Details:UpdateCombatObjectInUse(instance)
 		end
 	end
@@ -1165,7 +1170,7 @@ function segmentClass:ResetAllCombatData()
 	Details:RefreshMainWindow(-1) --atualiza todas as instancias
 
 	if detailsFramework.IsAddonApocalypseWow() then
-		C_DamageMeter.ResetAllCombatSessions()
+		Details222.BParser.ResetServerDM()
 	end
 
 	Details:SendEvent("DETAILS_DATA_RESET", nil, nil)
@@ -1175,4 +1180,8 @@ end
 function Details.refresh:r_historico(este_historico)
 	setmetatable(este_historico, segmentClass)
 	--este_historico.__index = historico
+end
+
+function Details222.Segments.Compress(combatObject)
+	
 end

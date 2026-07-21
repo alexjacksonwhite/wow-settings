@@ -1,7 +1,7 @@
 ## X-Flavor: classic
 ## X-Expansion: MOP
-## Interface: 50502, 50503
-## Version: 1.8.5
+## Interface: 50504
+## Version: 1.9.3
 
 ## Title: Plumber
 
@@ -18,13 +18,7 @@ Initialization.lua
 Locales\Localization.xml
 API.lua
 
-Modules\SharedData.lua
-Modules\SharedFonts.xml
-Modules\SharedWidgets.xml
-Modules\SharedTooltip.lua
-Modules\CooldownUtil.lua
-Modules\BlizzardEditMode.lua
-
+Modules\Shared\Load.xml
 Modules\ControlCenter\ControlCenter.xml
 
 Modules\LootUI.xml
@@ -32,3 +26,4 @@ Modules\SpellFlyout_Secure.lua
 Modules\Macros.lua
 
 Modules\ExpansionLandingPage\ExpansionLandingPage_MOP.xml
+Modules\OutfitSelect.xml

@@ -56,7 +56,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_BAR_VISIBILITY"],
-            order = 104,
+            order = 105,
             name = L["HIDE_WHILE_MOUNTED_OR_VEHICULE"],
             kind = LEM.SettingType.Checkbox,
             default = defaults.hideWhileMountedOrVehicule,
@@ -79,6 +79,23 @@ local function BuildLemSettings(bar, defaults)
             name = L["CATEGORY_POSITION_AND_SIZE"],
             kind = LEM.SettingType.Collapsible,
             id = L["CATEGORY_POSITION_AND_SIZE"],
+        },
+        {
+            parentId = L["CATEGORY_POSITION_AND_SIZE"],
+            order = 201,
+            name = L["POSITION"],
+            kind = LEM.SettingType.Dropdown,
+            default = defaults.positionMode,
+            useOldStyle = true,
+            values = addonTable.availablePositionModeOptions(config),
+            get = function(layoutName)
+                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].positionMode) or defaults.positionMode
+            end,
+            set = function(layoutName, value)
+                SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
+                SenseiClassResourceBarDB[config.dbName][layoutName].positionMode = value
+                bar:ApplyLayout(layoutName)
+            end,
         },
         {
             parentId = L["CATEGORY_POSITION_AND_SIZE"],
@@ -214,7 +231,8 @@ local function BuildLemSettings(bar, defaults)
             useOldStyle = true,
             values = addonTable.availableWidthModes,
             get = function(layoutName)
-                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].widthMode) or defaults.widthMode
+                local widthMode = (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].widthMode) or defaults.widthMode
+                return addonTable.availableCustomFrames[widthMode] or widthMode
             end,
             set = function(layoutName, value)
                 SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
@@ -268,7 +286,7 @@ local function BuildLemSettings(bar, defaults)
             tooltip = L["MINIMUM_WIDTH_TOOLTIP"],
             isEnabled = function (layoutName)
                 local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                return data ~= nil and data ~= "Manual"
+                return data ~= nil and data.widthMode ~= "Manual"
             end,
         },
         {
@@ -367,35 +385,79 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_BAR_STYLE"],
-            order = 405,
-            name = L["BORDER"],
-            kind = LEM.SettingType.DropdownColor,
-            default = defaults.maskAndBorderStyle,
-            colorDefault = defaults.borderColor,
+            order = 402,
+            name = L["BAR_TEXTURE"],
+            kind = LEM.SettingType.Dropdown,
+            default = defaults.foregroundStyle,
             useOldStyle = true,
-            values = addonTable.availableMaskAndBorderStyles,
-            get = function(layoutName)
-                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].maskAndBorderStyle) or defaults.maskAndBorderStyle
-            end,
-            colorGet = function(layoutName)
+            height = 200,
+            generator = function(dropdown, rootDescription, settingObject)
+                dropdown.texturePool = {}
+
+                local layoutName = LEM.GetActiveLayoutName() or "Default"
                 local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                return data and data.borderColor or defaults.borderColor
+                if not data then return end
+
+                if not dropdown._SCRB_Foreground_Dropdown_OnMenuClosed_hooked then
+                    hooksecurefunc(dropdown, "OnMenuClosed", function()
+                        for _, texture in pairs(dropdown.texturePool) do
+                            texture:Hide()
+                        end
+                    end)
+                    dropdown._SCRB_Foreground_Dropdown_OnMenuClosed_hooked = true
+                end
+
+                dropdown:SetDefaultText(settingObject.get(layoutName))
+
+                local textures = LSM:HashTable(LSM.MediaType.STATUSBAR)
+                local sortedTextures = {}
+                for textureName in pairs(textures) do
+                    table.insert(sortedTextures, textureName)
+                end
+                table.sort(sortedTextures)
+
+                for index, textureName in ipairs(sortedTextures) do
+                    local texturePath = textures[textureName]
+
+                    local button = rootDescription:CreateButton(textureName, function()
+                        dropdown:SetDefaultText(textureName)
+                        settingObject.set(layoutName, textureName)
+                    end)
+
+                    if texturePath then
+                        button:AddInitializer(function(self)
+                            local textureStatusBar = dropdown.texturePool[index]
+                            if not textureStatusBar then
+                                textureStatusBar = dropdown:CreateTexture(nil, "BACKGROUND")
+                                dropdown.texturePool[index] = textureStatusBar
+                            end
+
+                            textureStatusBar:SetParent(self)
+                            textureStatusBar:SetAllPoints(self)
+                            textureStatusBar:SetTexture(texturePath)
+
+                            textureStatusBar:Show()
+                        end)
+                    end
+                end
+            end,
+            get = function(layoutName)
+                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].foregroundStyle) or defaults.foregroundStyle
             end,
             set = function(layoutName, value)
                 SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
-                SenseiClassResourceBarDB[config.dbName][layoutName].maskAndBorderStyle = value
-                bar:ApplyMaskAndBorderSettings(layoutName)
+                SenseiClassResourceBarDB[config.dbName][layoutName].foregroundStyle = value
+                bar:ApplyLayout(layoutName)
             end,
-            colorSet = function(layoutName, value)
-                SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
-                SenseiClassResourceBarDB[config.dbName][layoutName].borderColor = value
-                bar:ApplyMaskAndBorderSettings(layoutName)
+            isEnabled = function(layoutName)
+                local data = SenseiClassResourceBarDB[config.dbName][layoutName]
+                return not data.useResourceAtlas
             end,
         },
         {
             parentId = L["CATEGORY_BAR_STYLE"],
             order = 403,
-            name = L["BACKGROUND"],
+            name = L["BAR_BACKGROUND"],
             kind = LEM.SettingType.DropdownColor,
             default = defaults.backgroundStyle,
             colorDefault = defaults.backgroundColor,
@@ -409,7 +471,7 @@ local function BuildLemSettings(bar, defaults)
                 if not data then return end
 
                 if not dropdown._SCRB_Background_Dropdown_OnMenuClosed_hooked then
-                    hooksecurefunc(dropdown, "OnMenuClosed", function() 
+                    hooksecurefunc(dropdown, "OnMenuClosed", function()
                         for _, texture in pairs(dropdown.texturePool) do
                             texture:Hide()
                         end
@@ -491,77 +553,33 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_BAR_STYLE"],
-            order = 402,
-            name = L["BAR_TEXTURE"],
-            kind = LEM.SettingType.Dropdown,
-            default = defaults.foregroundStyle,
+            order = 405,
+            name = L["BAR_BORDER"],
+            kind = LEM.SettingType.DropdownColor,
+            default = defaults.maskAndBorderStyle,
+            colorDefault = defaults.borderColor,
             useOldStyle = true,
-            height = 200,
-            generator = function(dropdown, rootDescription, settingObject)
-                dropdown.texturePool = {}
-
-                local layoutName = LEM.GetActiveLayoutName() or "Default"
-                local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                if not data then return end
-
-                if not dropdown._SCRB_Foreground_Dropdown_OnMenuClosed_hooked then
-                    hooksecurefunc(dropdown, "OnMenuClosed", function() 
-                        for _, texture in pairs(dropdown.texturePool) do
-                            texture:Hide()
-                        end
-                    end)
-                    dropdown._SCRB_Foreground_Dropdown_OnMenuClosed_hooked = true
-                end
-
-                dropdown:SetDefaultText(settingObject.get(layoutName))
-
-                local textures = LSM:HashTable(LSM.MediaType.STATUSBAR)
-                local sortedTextures = {}
-                for textureName in pairs(textures) do
-                    table.insert(sortedTextures, textureName)
-                end
-                table.sort(sortedTextures)
-
-                for index, textureName in ipairs(sortedTextures) do
-                    local texturePath = textures[textureName]
-
-                    local button = rootDescription:CreateButton(textureName, function()
-                        dropdown:SetDefaultText(textureName)
-                        settingObject.set(layoutName, textureName)
-                    end)
-
-                    if texturePath then
-                        button:AddInitializer(function(self)
-                            local textureStatusBar = dropdown.texturePool[index]
-                            if not textureStatusBar then
-                                textureStatusBar = dropdown:CreateTexture(nil, "BACKGROUND")
-                                dropdown.texturePool[index] = textureStatusBar
-                            end
-
-                            textureStatusBar:SetParent(self)
-                            textureStatusBar:SetAllPoints(self)
-                            textureStatusBar:SetTexture(texturePath)
-
-                            textureStatusBar:Show()
-                        end)
-                    end
-                end
-            end,
+            values = addonTable.availableMaskAndBorderStyles,
             get = function(layoutName)
-                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].foregroundStyle) or defaults.foregroundStyle
+                return (SenseiClassResourceBarDB[config.dbName][layoutName] and SenseiClassResourceBarDB[config.dbName][layoutName].maskAndBorderStyle) or defaults.maskAndBorderStyle
+            end,
+            colorGet = function(layoutName)
+                local data = SenseiClassResourceBarDB[config.dbName][layoutName]
+                return data and data.borderColor or defaults.borderColor
             end,
             set = function(layoutName, value)
                 SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
-                SenseiClassResourceBarDB[config.dbName][layoutName].foregroundStyle = value
-                bar:ApplyLayout(layoutName)
+                SenseiClassResourceBarDB[config.dbName][layoutName].maskAndBorderStyle = value
+                bar:ApplyMaskAndBorderSettings(layoutName)
             end,
-            isEnabled = function(layoutName)
-                local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                return not data.useResourceAtlas
+            colorSet = function(layoutName, value)
+                SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
+                SenseiClassResourceBarDB[config.dbName][layoutName].borderColor = value
+                bar:ApplyMaskAndBorderSettings(layoutName)
             end,
         },
         {
-            order = 500,
+            order = 600,
             name = L["CATEGORY_TEXT_SETTINGS"],
             kind = LEM.SettingType.Collapsible,
             id = L["CATEGORY_TEXT_SETTINGS"],
@@ -569,7 +587,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_TEXT_SETTINGS"],
-            order = 501,
+            order = 601,
             name = L["SHOW_RESOURCE_NUMBER"],
             kind = LEM.SettingType.CheckboxColor,
             default = defaults.showText,
@@ -599,7 +617,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_TEXT_SETTINGS"],
-            order = 502,
+            order = 602,
             name = L["RESOURCE_NUMBER_FORMAT"],
             kind = LEM.SettingType.Dropdown,
             default = defaults.textFormat,
@@ -616,12 +634,12 @@ local function BuildLemSettings(bar, defaults)
             tooltip = L["RESOURCE_NUMBER_FORMAT_TOOLTIP"],
             isEnabled = function(layoutName)
                 local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                return data.showText
+                return data.showText == true
             end,
         },
         {
             parentId = L["CATEGORY_TEXT_SETTINGS"],
-            order = 503,
+            order = 603,
             name = L["RESOURCE_NUMBER_PRECISION"],
             kind = LEM.SettingType.Dropdown,
             default = defaults.textPrecision,
@@ -642,7 +660,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_TEXT_SETTINGS"],
-            order = 504,
+            order = 604,
             name = L["RESOURCE_NUMBER_ALIGNMENT"],
             kind = LEM.SettingType.Dropdown,
             default = defaults.textAlign,
@@ -658,11 +676,11 @@ local function BuildLemSettings(bar, defaults)
             end,
             isEnabled = function(layoutName)
                 local data = SenseiClassResourceBarDB[config.dbName][layoutName]
-                return data.showText
+                return data.showText == true
             end,
         },
         {
-            order = 600,
+            order = 700,
             name = L["CATEGORY_FONT"],
             kind = LEM.SettingType.Collapsible,
             id = L["CATEGORY_FONT"],
@@ -670,7 +688,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_FONT"],
-            order = 601,
+            order = 701,
             name = L["FONT"],
             kind = LEM.SettingType.Dropdown,
             default = defaults.font,
@@ -684,7 +702,7 @@ local function BuildLemSettings(bar, defaults)
                 if not data then return end
 
                 if not dropdown._SCRB_FontFace_Dropdown_OnMenuClosed_hooked then
-                    hooksecurefunc(dropdown, "OnMenuClosed", function() 
+                    hooksecurefunc(dropdown, "OnMenuClosed", function()
                         for _, fontDisplay in pairs(dropdown.fontPool) do
                             fontDisplay:Hide()
                         end
@@ -723,7 +741,10 @@ local function BuildLemSettings(bar, defaults)
 
                         fontDisplay:SetParent(self)
                         fontDisplay:SetPoint("LEFT", self.fontString, "LEFT", 0, 0)
-                        fontDisplay:SetFont(fontPath, 12)
+                        local ok = addonTable.setFontStringFont(fontDisplay, fontPath, 12)
+                        if not ok then
+                            addonTable.setFontStringFont(fontDisplay, defaults.font, 12)
+                        end
                         fontDisplay:SetText(fontName)
                         fontDisplay:Show()
                     end)
@@ -740,7 +761,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_FONT"],
-            order = 602,
+            order = 702,
             name = L["FONT_SIZE"],
             kind = LEM.SettingType.Slider,
             default = defaults.fontSize,
@@ -759,7 +780,7 @@ local function BuildLemSettings(bar, defaults)
         },
         {
             parentId = L["CATEGORY_FONT"],
-            order = 603,
+            order = 703,
             name = L["FONT_OUTLINE"],
             kind = LEM.SettingType.Dropdown,
             default = defaults.fontOutline,
@@ -842,9 +863,12 @@ function LEMSettingsLoaderMixin:Init(bar, defaults)
 
     LEM:RegisterCallback("layout", function(layoutName)
         SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][layoutName] or CopyTable(defaults)
+
         bar:OnLayoutChange(layoutName)
         bar:InitCooldownManagerWidthHook(layoutName)
-        bar:ApplyVisibilitySettings(layoutName)
+        bar:InitCustomFrameWidthHook(layoutName)
+
+        RunNextFrame(function() bar:ApplyVisibilitySettings(layoutName) end)
         bar:ApplyLayout(layoutName, true)
         bar:UpdateDisplay(layoutName, true)
     end)
@@ -852,16 +876,26 @@ function LEMSettingsLoaderMixin:Init(bar, defaults)
     LEM:RegisterCallback("layoutduplicate", function(_, duplicateIndices, _, _, layoutName)
         local original = LEM:GetLayouts()[duplicateIndices[1]].name
         SenseiClassResourceBarDB[config.dbName][layoutName] = SenseiClassResourceBarDB[config.dbName][original] and CopyTable(SenseiClassResourceBarDB[config.dbName][original]) or CopyTable(defaults)
+
         bar:InitCooldownManagerWidthHook(layoutName)
+        bar:InitCustomFrameWidthHook(layoutName)
+
         bar:ApplyVisibilitySettings(layoutName)
         bar:ApplyLayout(layoutName, true)
         bar:UpdateDisplay(layoutName, true)
     end)
 
     LEM:RegisterCallback("layoutrenamed", function(oldLayoutName, newLayoutName)
+        if #LEM.internal.layoutNameSnapshot ~= #C_EditMode.GetLayouts().layouts then
+            return
+        end
+
         SenseiClassResourceBarDB[config.dbName][newLayoutName] = SenseiClassResourceBarDB[config.dbName][oldLayoutName] and CopyTable(SenseiClassResourceBarDB[config.dbName][oldLayoutName]) or CopyTable(defaults)
         SenseiClassResourceBarDB[config.dbName][oldLayoutName] = nil
+
         bar:InitCooldownManagerWidthHook(newLayoutName)
+        bar:InitCustomFrameWidthHook(newLayoutName)
+
         bar:ApplyVisibilitySettings()
         bar:ApplyLayout()
         bar:UpdateDisplay()
@@ -870,6 +904,7 @@ function LEMSettingsLoaderMixin:Init(bar, defaults)
     LEM:RegisterCallback("layoutdeleted", function(_, layoutName)
         SenseiClassResourceBarDB[config.dbName] = SenseiClassResourceBarDB[config.dbName] or {}
         SenseiClassResourceBarDB[config.dbName][layoutName] = nil
+
         bar:ApplyVisibilitySettings()
         bar:ApplyLayout()
         bar:UpdateDisplay()
@@ -917,16 +952,6 @@ function LEMSettingsLoaderMixin:LoadSettings()
                     return
                 end
                 StaticPopupDialogs["SCRB_EXPORT_SETTINGS"] = StaticPopupDialogs["SCRB_EXPORT_SETTINGS"]
-                    or {
-                        text = L["EXPORT"],
-                        button1 = L["CLOSE"],
-                        hasEditBox = true,
-                        editBoxWidth = 320,
-                        timeout = 0,
-                        whileDead = true,
-                        hideOnEscape = true,
-                        preferredIndex = 3,
-                    }
                 StaticPopupDialogs["SCRB_EXPORT_SETTINGS"].OnShow = function(self)
                     self:SetFrameStrata("TOOLTIP")
                     local editBox = self.editBox or self:GetEditBox()
@@ -942,27 +967,7 @@ function LEMSettingsLoaderMixin:LoadSettings()
             click = function()
                 local dbName = self.bar:GetConfig().dbName
                 StaticPopupDialogs["SCRB_IMPORT_SETTINGS"] = StaticPopupDialogs["SCRB_IMPORT_SETTINGS"]
-				or {
-					text = L["IMPORT"],
-					button1 = L["OKAY"],
-					button2 = L["CANCEL"],
-					hasEditBox = true,
-					editBoxWidth = 320,
-					timeout = 0,
-					whileDead = true,
-					hideOnEscape = true,
-					preferredIndex = 3,
-				}
-                StaticPopupDialogs["SCRB_IMPORT_SETTINGS"].OnShow = function(self)
-                    self:SetFrameStrata("TOOLTIP")
-                    local editBox = self.editBox or self:GetEditBox()
-                    editBox:SetText("")
-                    editBox:SetFocus()
-                end
-                StaticPopupDialogs["SCRB_IMPORT_SETTINGS"].EditBoxOnEnterPressed = function(editBox)
-                    local parent = editBox:GetParent()
-                    if parent and parent.button1 then parent.button1:Click() end
-                end
+                
                 StaticPopupDialogs["SCRB_IMPORT_SETTINGS"].OnAccept = function(self)
                     local editBox = self.editBox or self:GetEditBox()
                     local input = editBox:GetText() or ""

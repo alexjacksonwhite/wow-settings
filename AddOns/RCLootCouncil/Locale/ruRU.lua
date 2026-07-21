@@ -104,7 +104,7 @@ L["auto_open_desc"] = "Check to Auto Open the voting frame when available. The v
 --[[Translation missing --]]
 L["auto_pass_boe_desc"] = "Uncheck to never autopass Bind on Equip items."
 --[[Translation missing --]]
-L["auto_pass_desc"] = "Check to enable autopassing of items your class cannot use."
+L["auto_pass_desc"] = "When enabled, items you cannot or should not use will be automatically passed. Other auto pass options can modify this behavior."
 --[[Translation missing --]]
 L["auto_pass_transmog_desc"] = "Check to enable autopassing of items your class can only use for transmog."
 --[[Translation missing --]]
@@ -228,6 +228,8 @@ L["chat_commands_version"] = "Open the Version Checker (alt. 'v' or 'ver')"
 --[[Translation missing --]]
 L["chat_commands_whisper"] = "Displays help to whisper commands"
 --[[Translation missing --]]
+L["chat_restrictions_enabled"] = "Not currently possible due to Addon Restrictions."
+--[[Translation missing --]]
 L["chatCommand_stop_error_notHandlingLoot"] = "Cannot stop: not currently handling loot."
 --[[Translation missing --]]
 L["Check this to loot the items and distribute them later."] = "Check this to loot the items and distribute them later."
@@ -338,7 +340,8 @@ L["ignore_input_desc"] = "Введите itemID что бы RCLootCouncil доб
 L["ignore_input_usage"] = "Эта функция принимает только itemIDs (цифры), itemName или itemLink."
 L["ignore_list_desc"] = "Предметы которые игнорирует RCLootCouncil. Нажмите на предмет что бы убрать."
 --[[Translation missing --]]
-L["ignore_options_desc"] = "Control which items RCLootCouncil should ignore. If you add an item that isn't cached, you need switch to another tab and back before you'll see it in the list."
+L["ignore_options_desc"] = [=[Control which items RCLootCouncil should ignore. If you add an item that isn't cached, you need switch to another tab and back before you'll see it in the list.
+Note: This only works for Master Loot.]=]
 --[[Translation missing --]]
 L["Import"] = "Import"
 L["Import aborted"] = "Импорт прерван"
@@ -431,6 +434,8 @@ L["No items to award later registered"] = "No items to award later registered"
 L["No recipients available"] = "No recipients available"
 L["No session running"] = "Нет запущенных сессий"
 L["No winners registered"] = "Победителей не зарегистрировано"
+--[[Translation missing --]]
+L["non_tradeable_reason_bonus_roll"] = "Bonus Roll"
 L["non_tradeable_reason_nil"] = "Неизвестно"
 L["non_tradeable_reason_not_tradeable"] = "Не передается"
 L["non_tradeable_reason_rejected_trade"] = "Хотел оставить предмет"
@@ -479,9 +484,15 @@ L["opt_autoGroupLoot_desc"] = "When enabled, RCLootCouncil will automatically cl
 --[[Translation missing --]]
 L["opt_autoGroupLoot_name"] = "Auto Group Loot"
 --[[Translation missing --]]
+L["opt_autoGroupLootDecor_desc"] = "Caution: Only enable this if you're certain decor items are tradeable."
+--[[Translation missing --]]
+L["opt_autoGroupLootDecor_name"] = "Loot Decor"
+--[[Translation missing --]]
 L["opt_autoGroupLootGuildGroupOnly_desc"] = "When enabled, RCLootCouncil will only do group loot auto pass when you're in a guild group."
 --[[Translation missing --]]
 L["opt_autoGroupLootGuildGroupOnly_name"] = "Guild Groups Only"
+--[[Translation missing --]]
+L["opt_autoPass_name"] = "Enable Auto Pass"
 --[[Translation missing --]]
 L["opt_autoPassWeapons_desc"] = "Check to enable auto passing of weapons that doesn't have your classes primary stat."
 --[[Translation missing --]]
@@ -527,6 +538,10 @@ This cannot be undone.]=]
 --[[Translation missing --]]
 L["opt_deleteRaid_desc"] = "Delete all entries from a specific instance."
 --[[Translation missing --]]
+L["opt_lootDecor_desc"] = "Automatically add tradeable decor items to a session."
+--[[Translation missing --]]
+L["opt_lootDecor_name"] = "Add Decor"
+--[[Translation missing --]]
 L["opt_moreButtons_desc"] = "Add a new set of buttons for a specific gear slot. The most specific type is used, i.e. adding buttons for 'Head' and 'Catalyst Items' will make head type armor use the head buttons instead of catalyst."
 --[[Translation missing --]]
 L["opt_moreInfo_onlyShowRaids_desc"] = [=[If any raids are selected, the 'More Info' window will only show awards from those raids. If nothing's selected, all raids will be shown.
@@ -548,6 +563,10 @@ L["opt_profileSharing_profileExistsWarning"] = "A profile named \"%s\" already e
 --[[Translation missing --]]
 L["opt_rejectTrade_Desc"] = "Check to enable candidates to choose whether they want to 'give' the item to the council or not. If unchecked, all tradeable PL items are added automatically."
 L["opt_rejectTrade_Name"] = "Разрешить оставить"
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Desc"] = "Check to save all bonus rolls from candidates to the Loot History."
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Name"] = "Record Bonus Rolls"
 --[[Translation missing --]]
 L["opt_savePersonalLoot_desc"] = "If disabled, personal loot will not be added to the history."
 --[[Translation missing --]]
@@ -581,6 +600,8 @@ L["options_requireNotes_desc"] = "If enabled, candidates cannot submit their res
 L["Original Owner"] = "Изначальный владелец"
 L["Out of instance"] = "Вне подземелья"
 L["Patch"] = "Патч"
+--[[Translation missing --]]
+L["PAUSED"] = "Paused"
 L["Personal Loot - Non tradeable"] = "Персональный лут - Не передается"
 L["Personal Loot - Rejected Trade"] = "Персональный лут - Отмененный трейд"
 L["'player' can't receive 'type'"] = "%s не может получить %s - версии не совпадают?"

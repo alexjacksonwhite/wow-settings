@@ -1,0 +1,44 @@
+## Interface: 120007, 120100
+
+## Title: MPlusTimer
+## Version: 1.0.39
+## Notes-ruRU: MPlusTimer - таймер для М+ подземелий с гибкими настройками
+## Author: Reloe
+## IconTexture: Interface\Icons\inv_relics_hourglass
+## DefaultState: Enable
+## SavedVariables: MPTSV
+## X-Curse-Project-ID: 1363447
+## X-Wago-ID: BKpqWZGE
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\AceLocale-3.0\AceLocale-3.0.xml
+Libs\AceAddon-3.0\AceAddon-3.0.xml
+Libs\AceEvent-3.0\AceEvent-3.0.xml
+Libs\AceDB-3.0\AceDB-3.0.xml
+Libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
+Libs\AceConsole-3.0\AceConsole-3.0.xml
+Libs\AceGUI-3.0\AceGUI-3.0.xml
+Libs\AceConfig-3.0\AceConfig-3.0.xml
+Libs\LibSharedMedia-3.0\lib.xml
+Libs\LibDeflate\lib.xml
+Libs\AceSerializer-3.0\AceSerializer-3.0.xml
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\lib.xml
+
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+
+MPlusTimer.lua
+Functions.lua
+SlashCommands.lua
+EventHandler.lua
+Display.lua
+Profiles.lua
+Data.lua
+BestTimesUI.lua
+PBData.lua
+UI.lua

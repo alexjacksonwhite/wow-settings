@@ -6,7 +6,7 @@ local L = CraftSim.UTIL:GetLocalizer()
 ---@class CraftSim.ProfessionGear : CraftSim.CraftSimObject
 ---@overload fun():CraftSim.ProfessionGear
 CraftSim.ProfessionGear = CraftSim.CraftSimObject:extend()
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ProfessionGear")
+local Logger = CraftSim.DEBUG:RegisterLogger("ProfessionGear")
 
 function CraftSim.ProfessionGear:new()
 	---@type CraftSim.ProfessionStats
@@ -42,6 +42,28 @@ function CraftSim.ProfessionGear:GetItemLevel()
 	return itemLevel
 end
 
+function CraftSim.ProfessionGear:GetStatsFromEnchant()
+	local stats = CraftSim.ProfessionStats() -- default empty stats
+
+	if not self.item then
+		return stats
+	end
+
+	local enchantID = CraftSim.UTIL:GetEnchantIDFromItemLink(self.item:GetItemLink())
+	if not enchantID then
+		return stats
+	end
+
+	local enchantData = CraftSim.TOOLENCHANTDATA[enchantID]
+	if not enchantData then
+		return stats
+	end
+
+	stats[enchantData.stat]:addValue(enchantData.value)
+
+	return stats
+end
+
 ---@param itemLink string?
 function CraftSim.ProfessionGear:SetItem(itemLink)
 	self.professionStats:Clear()
@@ -56,7 +78,7 @@ function CraftSim.ProfessionGear:SetItem(itemLink)
 	local extractedStats = C_Item.GetItemStats(itemLink)
 
 	if not extractedStats then
-		print("Could not extract item stats: " .. tostring(itemLink))
+		Logger:LogDebug("Could not extract item stats: " .. tostring(itemLink))
 		return
 	end
 
@@ -76,17 +98,9 @@ function CraftSim.ProfessionGear:SetItem(itemLink)
 	local parsedSkill = 0
 	local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
 
-	local parsedEnchantingStats = {
-		resourcefulness = 0,
-		multicraft = 0,
-	}
-	local equipMatchString = L(CraftSim.CONST.TEXT.EQUIP_MATCH_STRING)
-	local enchantedMatchString = L(CraftSim.CONST.TEXT.ENCHANTED_MATCH_STRING)
-	local resourcefulnessMatchString = L(CraftSim.CONST.TEXT.STAT_RESOURCEFULNESS)
-	local multicraftMatchString = L(CraftSim.CONST.TEXT.STAT_MULTICRAFT)
-	local ingenuityMatchString = L(CraftSim.CONST.TEXT.STAT_INGENUITY)
-	--print("TooltipData lines:")
-	--print(tooltipData.lines, true)
+	local equipMatchString = L("EQUIP_MATCH_STRING")
+	--Logger:LogDebug("TooltipData lines:")
+	--Logger:LogDebug(tooltipData.lines, true)
 	for _, line in pairs(tooltipData.lines) do
 		local lineText = line.leftText -- 10.1 Change
 		if lineText and string.find(lineText, equipMatchString) then
@@ -96,33 +110,13 @@ function CraftSim.ProfessionGear:SetItem(itemLink)
 				parsedSkill = tonumber(string.match(lineText, "(%d+)")) or 0
 			end
 		end
-		if lineText and string.find(lineText, enchantedMatchString) then
-			if string.find(lineText, resourcefulnessMatchString) then
-				parsedEnchantingStats.resourcefulness = tonumber(string.match(lineText, "%+(%d+)")) or 0
-			elseif string.find(lineText, multicraftMatchString) then
-				parsedEnchantingStats.multicraft = tonumber(string.match(lineText, "%+(%d+)")) or 0
-			elseif string.find(lineText, ingenuityMatchString) then
-				parsedEnchantingStats.ingenuity = tonumber(string.match(lineText, "%+(%d+)")) or 0
-			end
-		end
 	end
-
+	
 	if parsedSkill > 0 then
 		self.professionStats.skill.value = parsedSkill
 	end
 
-	if parsedEnchantingStats.resourcefulness then
-		self.professionStats.resourcefulness.value = self.professionStats.resourcefulness.value +
-			parsedEnchantingStats.resourcefulness
-	end
-
-	if parsedEnchantingStats.multicraft then
-		self.professionStats.multicraft.value = self.professionStats.multicraft.value + parsedEnchantingStats.multicraft
-	end
-
-	if parsedEnchantingStats.ingenuity then
-		self.professionStats.ingenuity.value = self.professionStats.ingenuity.value + parsedEnchantingStats.ingenuity
-	end
+	self.professionStats:add(self:GetStatsFromEnchant())
 end
 
 function CraftSim.ProfessionGear:Copy()

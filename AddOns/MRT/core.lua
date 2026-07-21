@@ -1,8 +1,8 @@
---	22.01.2026
+--	17.06.2026
 
 local GlobalAddonName, MRT = ...
 
-MRT.V = 5250
+MRT.V = 5315
 MRT.T = "R"
 
 MRT.Slash = {}			--> функции вызова из коммандной строки

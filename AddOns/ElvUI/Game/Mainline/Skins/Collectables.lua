@@ -201,7 +201,9 @@ local function HeirloomsJournalUpdateButton(_, button)
 		button.special:SetJustifyH('RIGHT')
 		button.special:ClearAllPoints()
 
-		E:RegisterCooldown(button.cooldown, nil, button.iconTexture)
+		button.cooldown:SetAllPoints(button.iconTexture)
+
+		E:RegisterCooldown(button.cooldown)
 
 		button.IsSkinned = true
 	end
@@ -356,7 +358,7 @@ local function SkinPetFrame()
 	_G.PetJournalRightInset:StripTextures()
 	_G.PetJournalLeftInset:StripTextures()
 	S:HandleItemButton(PetJournal.SummonRandomPetSpellFrame.Button, true)
-	E:RegisterCooldown(PetJournal.SummonRandomPetSpellFrame.Button.Cooldown, nil, PetJournal.SummonRandomPetSpellFrame.Button.Icon)
+	E:RegisterCooldown(PetJournal.SummonRandomPetSpellFrame.Button.Cooldown)
 
 	if E.global.general.disableTutorialButtons then
 		_G.PetJournalTutorialButton:Kill()
@@ -381,7 +383,7 @@ local function SkinPetFrame()
 	_G.PetJournalAchievementStatus:DisableDrawLayer('BACKGROUND')
 
 	S:HandleItemButton(PetJournal.HealPetSpellFrame.Button, true)
-	E:RegisterCooldown(PetJournal.HealPetSpellFrame.Button.Cooldown, nil, PetJournal.HealPetSpellFrame.Button.Icon)
+	E:RegisterCooldown(PetJournal.HealPetSpellFrame.Button.Cooldown)
 	PetJournal.HealPetSpellFrame.Button.Icon:SetTexture([[Interface\Icons\spell_magic_polymorphrabbit]])
 	_G.PetJournalLoadoutBorder:StripTextures()
 	_G.PetJournalSpellSelect:StripTextures()
@@ -507,11 +509,12 @@ local function SkinToyFrame()
 		button.hover:SetAllPoints(button.iconTexture)
 		button.checked:SetAllPoints(button.iconTexture)
 		button.pushed:SetAllPoints(button.iconTexture)
+		button.cooldown:SetAllPoints(button.iconTexture)
+
+		E:RegisterCooldown(button.cooldown)
 
 		hooksecurefunc(button.name, 'SetTextColor', ToyTextColor)
 		hooksecurefunc(button.new, 'SetTextColor', ToyTextColor)
-
-		E:RegisterCooldown(button.cooldown, nil, button.iconTexture)
 	end
 
 	hooksecurefunc('ToySpellButton_UpdateButton', ToySpellButtonUpdateButton)
@@ -592,8 +595,10 @@ local function SkinWardrobeFrame()
 	S:HandleCloseButton(WardrobeCollectionFrame.FilterButton.ResetButton)
 	WardrobeCollectionFrame.FilterButton.ResetButton:ClearAllPoints()
 	WardrobeCollectionFrame.FilterButton.ResetButton:Point('CENTER', WardrobeCollectionFrame.FilterButton, 'TOPRIGHT', 0, 0)
+
 	S:HandleDropDownBox(_G.WardrobeCollectionFrame.ItemsCollectionFrame.WeaponDropdown)
 	WardrobeCollectionFrame.ItemsCollectionFrame:StripTextures()
+	WardrobeCollectionFrame.ItemsCollectionFrame:SetTemplate('Transparent')
 
 	for _, Frame in ipairs(WardrobeCollectionFrame.ContentFrames) do
 		if Frame.Models then
@@ -649,7 +654,6 @@ local function SkinWardrobeFrame()
 	SetsCollectionFrame.RightInset:StripTextures()
 	SetsCollectionFrame.LeftInset:StripTextures()
 	S:HandleTrimScrollBar(SetsCollectionFrame.ListContainer.ScrollBar)
-
 	hooksecurefunc(SetsCollectionFrame.ListContainer.ScrollBox, 'Update', SetsFrame_ScrollBoxUpdate)
 
 	local DetailsFrame = SetsCollectionFrame.DetailsFrame
@@ -659,9 +663,6 @@ local function SkinWardrobeFrame()
 	DetailsFrame.LongName:FontTemplate(nil, 16)
 	S:HandleDropDownBox(DetailsFrame.VariantSetsDropdown)
 	hooksecurefunc(SetsCollectionFrame, 'SetItemFrameQuality', SetsFrame_SetItemFrameQuality)
-
-	WardrobeCollectionFrame.ItemsCollectionFrame:StripTextures()
-	WardrobeCollectionFrame.ItemsCollectionFrame:SetTemplate('Transparent')
 end
 
 local function SkinCollectionsFrames()

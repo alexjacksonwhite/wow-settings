@@ -23,7 +23,7 @@ function NP:Power_UpdateColor(_, unit)
 	local ptype, ptoken, altR, altG, altB = UnitPowerType(unit)
 	element.token = ptoken
 
-	local Selection = element.colorSelection and NP:UnitSelectionType(unit, element.considerSelectionInCombatHostile)
+	local Selection = element.colorSelection and E:UnitSelectionType(unit, element.considerSelectionInCombatHostile)
 
 	local r, g, b, color, atlas
 	if element.colorDisconnected and not UnitIsConnected(unit) then
@@ -66,21 +66,19 @@ function NP:Power_UpdateColor(_, unit)
 			end
 		else
 			local adjust = 0 - (element.min or 0)
-			r, g, b = self:ColorGradient((element.cur or 1) + adjust, (element.max or 1) + adjust, unpack(element.smoothGradient or self.colors.smooth))
+			local curValue, maxValue = (element.cur or 1) + adjust, (element.max or 1) + adjust
+			r, g, b = E:ColorGradient(maxValue == 0 and 0 or (curValue / maxValue), unpack(element.smoothGradient or self.colors.smooth))
 		end
 	end
 
 	if atlas then
 		element:SetStatusBarTexture(atlas)
-		element:GetStatusBarTexture():SetVertexColor(1, 1, 1)
+		NP:SetStatusBarColor(element, 1, 1, 1)
 	elseif b then
-		element:GetStatusBarTexture():SetVertexColor(r, g, b)
+		NP:SetStatusBarColor(element, r, g, b)
 	elseif color then
-		element:GetStatusBarTexture():SetVertexColor(color:GetRGB())
-	end
-
-	if element.bg and b then
-		element.bg:SetVertexColor(r, g, b, NP.multiplier)
+		local cr, cg, cb = color:GetRGB()
+		NP:SetStatusBarColor(element, cr, cg, cb)
 	end
 
 	if element.PostUpdateColor then
@@ -106,8 +104,6 @@ end
 
 function NP:Construct_Power(nameplate)
 	local Power = CreateFrame('StatusBar', nameplate.frameName..'Power', nameplate)
-	Power:SetFrameStrata(nameplate:GetFrameStrata())
-	Power:SetFrameLevel(5)
 	Power:CreateBackdrop('Transparent', nil, nil, nil, nil, true)
 
 	NP.StatusBars[Power] = 'power'
@@ -131,6 +127,7 @@ function NP:Update_Power(nameplate)
 			nameplate:EnableElement('Power')
 		end
 
+		nameplate.Power:SetFrameLevel(6)
 		nameplate.Power:ClearAllPoints()
 		nameplate.Power:Point(E.InversePoints[db.power.anchorPoint], nameplate, db.power.anchorPoint, db.power.xOffset, db.power.yOffset)
 		nameplate.Power:SetStatusBarTexture(LSM:Fetch('statusbar', NP.db.statusbar))

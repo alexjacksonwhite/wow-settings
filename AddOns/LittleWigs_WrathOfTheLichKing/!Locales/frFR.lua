@@ -41,6 +41,14 @@ if L then
 	L.victory = "Victoire"
 end
 
+-- Pit of Saron
+
+L = BigWigs:NewBossLocale("Pit of Saron Trash", "frFR")
+if L then
+	L.quarry_camps_liberated = "Carrières libérées"
+	L.quarry_camps_liberated_desc = "Affiche une alerte lorsqu'une carrière a été libérée."
+end
+
 -- The Culling of Stratholme
 
 L = BigWigs:NewBossLocale("The Culling of Stratholme Trash", "frFR")

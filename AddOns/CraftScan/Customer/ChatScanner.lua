@@ -314,7 +314,7 @@ function CraftScan.Scanner.LoadConfig()
                     end
                 end
 
-                local perFrame = 10
+                local perFrame = 1000
                 waitGroup:Add()
                 CraftScan.TimeSlice(prof.recipes, perFrame, ProcessRecipe, function()
                     waitGroup:Done()
@@ -1256,6 +1256,9 @@ end
 
 local function OnMessage_(self, event, ...)
     local message, customer = ...
+
+    if issecretvalue(message) then return end
+
     local customerGuid = select(12, ...)
     CraftScan.OnMessage(event, message, customer, customerGuid)
 end

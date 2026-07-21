@@ -17,7 +17,6 @@ local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local CreateFrame = CreateFrame
 local GetCurrentCombatTextEventInfo = GetCurrentCombatTextEventInfo
 local GetGuildBankWithdrawMoney = GetGuildBankWithdrawMoney
-local GetInstanceInfo = GetInstanceInfo
 local GetNumGroupMembers = GetNumGroupMembers
 local GetNumQuestChoices = GetNumQuestChoices
 local GetQuestItemInfo = GetQuestItemInfo
@@ -30,6 +29,7 @@ local IsArenaSkirmish = IsArenaSkirmish
 local IsGuildMember = IsGuildMember
 local IsInGroup = IsInGroup
 local IsInGuild = IsInGuild
+local IsInInstance = IsInInstance
 local IsInRaid = IsInRaid
 local IsPartyLFG = IsPartyLFG
 local IsShiftKeyDown = IsShiftKeyDown
@@ -38,12 +38,12 @@ local RaidNotice_AddMessage = RaidNotice_AddMessage
 local RepairAllItems = RepairAllItems
 local StaticPopup_Hide = StaticPopup_Hide
 local StaticPopupSpecial_Hide = StaticPopupSpecial_Hide
-local UninviteUnit = UninviteUnit
 local UnitGUID = UnitGUID
 local UnitInRaid = UnitInRaid
 local UnitIsGroupLeader = UnitIsGroupLeader
 local UnitName = UnitName
 
+local UninviteUnit = C_PartyInfo.UninviteUnit or UninviteUnit
 local SendChatMessage = C_ChatInfo.SendChatMessage or SendChatMessage
 local GetNumFactions = C_Reputation.GetNumFactions or GetNumFactions
 local GetFactionInfo = C_Reputation.GetFactionDataByIndex or GetFactionInfo
@@ -68,8 +68,8 @@ local BOOST_THANKSFORPLAYING_SMALLER = SOUNDKIT.UI_70_BOOST_THANKSFORPLAYING_SMA
 local INTERRUPT_MSG = L["Interrupted %s's |cff71d5ff|Hspell:%d:0|h[%s]|h|r!"]
 
 local function KillFeedback(frame)
-	local debug = true
-	if debug then return end
+	local allow = true
+	if allow then return end
 
 	frame:Kill()
 
@@ -118,7 +118,7 @@ function M:COMBAT_LOG_EVENT_UNFILTERED()
 	local inRaid, inPartyLFG = IsInRaid(), M:IsRandomGroup()
 
 	--Skirmish/non-rated arenas need to use INSTANCE_CHAT but IsPartyLFG() returns 'false'
-	local _, instanceType = GetInstanceInfo()
+	local _, instanceType = IsInInstance()
 	if not E.Classic and instanceType == 'arena' then
 		local skirmish = IsArenaSkirmish()
 		local _, isRegistered = IsActiveBattlefieldArena()
@@ -130,7 +130,7 @@ function M:COMBAT_LOG_EVENT_UNFILTERED()
 	end
 
 	local name, msg = destName or UNKNOWN
-	if E.locale == 'msMX' or E.locale == 'esES' or E.locale == 'ptBR' then -- name goes after
+	if E.locale == 'esMX' or E.locale == 'esES' or E.locale == 'ptBR' then -- name goes after
 		msg = format(INTERRUPT_MSG, spellID, spellName, name)
 	else
 		msg = format(INTERRUPT_MSG, name, spellID, spellName)
@@ -291,7 +291,8 @@ end
 
 function M:PVPMessageEnhancement(_, msg)
 	if not E.db.general.enhancedPvpMessages then return end
-	local _, instanceType = GetInstanceInfo()
+
+	local _, instanceType = IsInInstance()
 	if instanceType == 'pvp' or instanceType == 'arena' then
 		RaidNotice_AddMessage(_G.RaidBossEmoteFrame, msg, _G.ChatTypeInfo.RAID_BOSS_EMOTE)
 	end

@@ -3,7 +3,7 @@ local CraftSim = select(2, ...)
 
 CraftSim.CALC = {}
 
-local print = CraftSim.DEBUG:RegisterDebugID("ProfitCalculation")
+local Logger = CraftSim.DEBUG:RegisterLogger("ProfitCalculation")
 
 ---@param recipeData CraftSim.RecipeData
 function CraftSim.CALC:GetResourcefulnessSavedCosts(recipeData)
@@ -51,7 +51,7 @@ function CraftSim.CALC:CalculateCommissionProfit(recipeData)
 
         -- we also need to consider any saved crafting costs from provided reagents from the customer and the comission
         for _, reagentdata in ipairs(recipeData.orderData.reagents) do
-            local itemID = CraftSim.RecipeData.GetItemIDFromReagentInfo(reagentdata, recipeData)
+            local itemID = recipeData:GetItemIDFromReagentInfo(reagentdata)
             if itemID then
                 local price = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false)
                 local quantity = reagentdata.reagentInfo and reagentdata.reagentInfo.quantity or reagentdata.quantity or 0
@@ -60,14 +60,33 @@ function CraftSim.CALC:CalculateCommissionProfit(recipeData)
         end
 
         -- also if npc work order add item value of rewards to the comissionprofit
+        local includeMoxieInProfit = CraftSim.DB.OPTIONS:Get("CRAFTQUEUE_QUEUE_PATRON_ORDERS_INCLUDE_MOXIE_IN_PROFIT")
         for _, reward in ipairs(recipeData.orderData.npcOrderRewards or {}) do
-            local itemID = Item:CreateFromItemLink(reward.itemLink):GetItemID()
-            if itemID == CraftSim.CONST.PATRON_ORDERS_REAGENT_BAG_REWARD_ITEM then
-                comissionProfit = comissionProfit + CraftSim.DB.OPTIONS:Get("CRAFTQUEUE_QUEUE_PATRON_ORDERS_REAGENT_BAG_VALUE")
+            if reward.currencyType then
+                if includeMoxieInProfit and tContains(CraftSim.CONST.MOXIE_CURRENCY_IDS, reward.currencyType) then
+                    local count = tonumber(reward.count) or 0
+                    comissionProfit = comissionProfit +
+                        CraftSim.UTIL:GetPatronOrderMoxieCopperPerUnit(reward.currencyType) * count
+                end
             else
-                local price = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID)
-                price = price * CraftSim.CONST.AUCTION_HOUSE_CUT
-                comissionProfit = comissionProfit + price * reward.count
+                local itemID = Item:CreateFromItemLink(reward.itemLink):GetItemID()
+                if CraftSim.CONST.PATRON_ORDERS_REAGENT_BAG_REWARD_ITEMS[itemID] then
+                    comissionProfit = comissionProfit + CraftSim.DB.OPTIONS:Get("CRAFTQUEUE_QUEUE_PATRON_ORDERS_REAGENT_BAG_VALUE")
+                else
+                    local price = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID)
+                    price = price * CraftSim.CONST.AUCTION_HOUSE_CUT
+                    comissionProfit = comissionProfit + price * tonumber(reward.count or 0)
+                end
+            end
+        end
+        -- First-craft moxie in profit: NPC (patron) orders only; personal/guild/public have no consortium moxie line.
+        if includeMoxieInProfit and recipeData.recipeInfo and recipeData.recipeInfo.firstCraft and
+            recipeData.orderData.orderType == Enum.CraftingOrderType.Npc then
+            local moxieID = CraftSim.UTIL:GetRecipeProfessionMoxieCurrencyID(recipeData)
+            if moxieID then
+                comissionProfit = comissionProfit +
+                    CraftSim.UTIL:GetPatronOrderMoxieCopperPerUnit(moxieID) *
+                    CraftSim.CONST.PATRON_ORDER_FIRST_CRAFT_EXTRA_MOXIE
             end
         end
     end
@@ -85,16 +104,26 @@ end
 ---@return number meanProfit
 ---@return CraftSim.ProbabilityInfo[] probabilityTable
 function CraftSim.CALC:GetAverageProfit(recipeData)
-    print("Get Average Profit", false, true)
-    print("Supports Crafting Stats: " .. tostring(recipeData.supportsCraftingStats))
-    print("Multicraft: " .. tostring(recipeData.supportsMulticraft))
-    print("Resourcefulness: " .. tostring(recipeData.supportsResourcefulness))
+    Logger:LogDebug("Get Average Profit", false, true)
+    Logger:LogDebug("Supports Crafting Stats: " .. tostring(recipeData.supportsCraftingStats))
+    Logger:LogDebug("Multicraft: " .. tostring(recipeData.supportsMulticraft))
+    Logger:LogDebug("Resourcefulness: " .. tostring(recipeData.supportsResourcefulness))
     local priceData = recipeData.priceData
     local professionStats = recipeData.professionStats
+    -- TSM Enhanced: expected deposit cost (0 when disabled or TSM not loaded)
+    local expectedDeposit = CraftSimTSM:GetExpectedDeposit(recipeData)
+
     if not recipeData.supportsCraftingStats then
-        local resultValue = ((priceData.qualityPriceList[1] or 0) * recipeData.baseItemAmount) *
-            CraftSim.CONST.AUCTION_HOUSE_CUT
-        local profit = resultValue - priceData.craftingCosts
+        local resultItemPrice = priceData.qualityPriceList[1] or 0
+        local resultItem = recipeData.resultData.itemsByQuality[1]
+        local isGrey = resultItem and CraftSim.UTIL:IsGreyItem(resultItem:GetItemID())
+        local resultValue
+        if isGrey then
+            resultValue = resultItemPrice * recipeData.baseItemAmount
+        else
+            resultValue = resultItemPrice * recipeData.baseItemAmount * CraftSim.CONST.AUCTION_HOUSE_CUT
+        end
+        local profit = resultValue - priceData.craftingCosts - expectedDeposit
 
         local probabilityTable = { { chance = 1, profit = profit } }
         return profit, probabilityTable
@@ -105,10 +134,14 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
     -- for work orders we do not consider item amount or auction house cut, just the comissionProfit
     ---@param value number
     local function adaptResultValue(value)
-        if recipeData.orderData and comissionProfit > 0 then
+        if recipeData.orderData then
             return comissionProfit
         else
-            return value * CraftSim.CONST.AUCTION_HOUSE_CUT
+            local expectedItem = recipeData.resultData.itemsByQuality[recipeData.resultData.expectedQuality]
+            if expectedItem and CraftSim.UTIL:IsGreyItem(expectedItem:GetItemID()) then
+                return value -- grey items are sold to vendor; no AH cut
+            end
+            return value * CraftSim.CONST.AUCTION_HOUSE_CUT - expectedDeposit
         end
     end
 
@@ -123,7 +156,7 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
 
         local probabilityTable = {}
 
-        print("Build Probability Table (MC, RES)")
+        Logger:LogDebug("Build Probability Table (MC, RES)")
 
         local bitMax = "11"
         local numBits = string.len(bitMax)
@@ -157,8 +190,8 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
                     recipeData.baseItemAmount)
             end
 
-            combinationProfit = resultValue - craftingCosts
-            --print(table.concat(combination, "") .. ":" .. CraftSim.GUTIL:Round(combinationChance*100, 2) .. "% -> " .. CraftSim.UTIL:FormatMoney(combinationProfit, true))
+            combinationProfit = resultValue - craftingCosts - expectedDeposit
+            --Logger:LogDebug(table.concat(combination, "") .. ":" .. CraftSim.GUTIL:Round(combinationChance*100, 2) .. "% -> " .. CraftSim.UTIL:FormatMoney(combinationProfit, true))
             table.insert(probabilityTable, {
                 multicraft = MC,
                 resourcefulness = RES,
@@ -174,8 +207,8 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
             expectedProfit = expectedProfit + (entry.profit * entry.chance)
         end
 
-        print("Probability Sum: " .. tostring(probabilitySum))
-        print("ExpectedProfit: " .. CraftSim.UTIL:FormatMoney(expectedProfit, true))
+        Logger:LogDebug("Probability Sum: " .. tostring(probabilitySum))
+        Logger:LogDebug("ExpectedProfit: " .. CraftSim.UTIL:FormatMoney(expectedProfit, true))
 
         return expectedProfit, probabilityTable
     elseif not recipeData.supportsMulticraft and recipeData.supportsResourcefulness then
@@ -188,7 +221,7 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
 
         local probabilityTable = {}
 
-        print("Build Probability Table (RES)")
+        Logger:LogDebug("Build Probability Table (RES)")
 
         local bitMax = "1"
         local numBits = string.len(bitMax)
@@ -214,8 +247,8 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
             resultValue = adaptResultValue((priceData.qualityPriceList[recipeData.resultData.expectedQuality] or 0) *
                 recipeData.baseItemAmount)
 
-            combinationProfit = resultValue - craftingCosts
-            --print(table.concat(combination, "") .. ":" .. CraftSim.GUTIL:Round(combinationChance*100, 2) .. "% -> " .. CraftSim.UTIL:FormatMoney(combinationProfit, true))
+            combinationProfit = resultValue - craftingCosts - expectedDeposit
+            --Logger:LogDebug(table.concat(combination, "") .. ":" .. CraftSim.GUTIL:Round(combinationChance*100, 2) .. "% -> " .. CraftSim.UTIL:FormatMoney(combinationProfit, true))
             table.insert(probabilityTable, {
                 resourcefulness = RES,
                 chance = combinationChance,
@@ -230,17 +263,17 @@ function CraftSim.CALC:GetAverageProfit(recipeData)
             expectedProfit = expectedProfit + (entry.profit * entry.chance)
         end
 
-        print("Probability Sum: " .. tostring(probabilitySum))
-        print("ExpectedProfit: " .. CraftSim.UTIL:FormatMoney(expectedProfit, true))
+        Logger:LogDebug("Probability Sum: " .. tostring(probabilitySum))
+        Logger:LogDebug("ExpectedProfit: " .. CraftSim.UTIL:FormatMoney(expectedProfit, true))
 
         return expectedProfit, probabilityTable
     elseif not recipeData.supportsResourcefulness then
         -- before having a salvage item allocated in prospecting e.g.
-        print("recipe does not support anything?")
+        Logger:LogDebug("recipe does not support anything?")
         return 0, {}
     end
 
-    print(CraftSim.GUTIL:ColorizeText("Szenario not implemented yet", CraftSim.GUTIL.COLORS.RED), false, true)
+    Logger:LogDebug(CraftSim.GUTIL:ColorizeText("Szenario not implemented yet", CraftSim.GUTIL.COLORS.RED), false, true)
 
 
     return 0, {}

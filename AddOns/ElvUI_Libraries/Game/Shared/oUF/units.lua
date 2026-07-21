@@ -1,8 +1,5 @@
 local _, ns = ...
 local oUF = ns.oUF
-local Private = oUF.Private
-
-local unitExists = Private.unitExists
 
 local tonumber, next, unpack = tonumber, next, unpack
 local tremove, tinsert = tremove, tinsert
@@ -193,10 +190,10 @@ function oUF:HandleUnit(object, unit)
 		object:RegisterEvent('UPDATE_MOUSEOVER_UNIT', object.UpdateAllElements, true)
 	elseif(unit == 'focus') then
 		object:RegisterEvent('PLAYER_FOCUS_CHANGED', object.UpdateAllElements, true)
-	elseif(unit:match('boss%d?$')) then
+	elseif(unit:match('boss%d*$')) then
 		object:RegisterEvent('INSTANCE_ENCOUNTER_ENGAGE_UNIT', object.UpdateAllElements, true)
 		object:RegisterEvent('UNIT_TARGETABLE_CHANGED', object.UpdateAllElements)
-	elseif(unit:match('arena%d?$')) then
+	elseif(unit:match('arena%d*$')) then
 		object:RegisterEvent('ARENA_OPPONENT_UPDATE', object.UpdateAllElements, true)
 		if not (oUF.isClassic or oUF.isWrath) then
 			object:RegisterEvent('ARENA_PREP_OPPONENT_SPECIALIZATIONS', updateArenaPreparation, true)
@@ -218,9 +215,10 @@ local function createOnUpdate(timer)
 
 		frame:SetScript('OnUpdate', function(self, elapsed)
 			self.elapsed = (self.elapsed or 0) + elapsed
-			if(self.elapsed > timer) then
+
+			if self.elapsed > timer then
 				for _, object in next, objects do
-					if(object:IsVisible() and object.unit and unitExists(object.unit)) then
+					if object:IsVisible() and object.unit and oUF:UnitExists(object.unit) then
 						object:UpdateAllElements('OnUpdate')
 					end
 				end

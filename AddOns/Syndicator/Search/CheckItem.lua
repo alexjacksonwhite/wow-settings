@@ -677,6 +677,29 @@ local function UsableCheck(details)
   end
 end
 
+local UPGRADE_PATH_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING and "^" .. ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%s", ".*"):gsub("%%d", ".*")
+local currentSeasonBonusIDs = {
+  [13653] = true, -- Voidforged
+  [13654] = true, -- Voidforged
+  [13655] = true, -- Voidforged
+  [12066] = true, -- Radiance Crafted
+  [13786] = true, -- Sporefused: Myth
+}
+
+local function CheckBonusIDs(itemLink)
+  local _, main = LinkUtil.ExtractLink(itemLink)
+  local entries = {strsplit(":", main)}
+  local bonusIDCount = tonumber(entries[14])
+  if bonusIDCount and bonusIDCount > 0 then
+    for i = 15, 14 + bonusIDCount do
+      if currentSeasonBonusIDs[tonumber(entries[i])] then
+        return true
+      end
+    end
+  end
+  return false
+end
+
 local function ActiveSeasonCheck(details)
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
@@ -684,6 +707,9 @@ local function ActiveSeasonCheck(details)
   end
   if not addonTable.Utilities.IsEquipment(details.itemLink) then
     return false
+  end
+  if CheckBonusIDs(details.itemLink) then
+    return true
   end
   local upgradeInfo = C_Item.GetItemUpgradeInfo(details.itemLink)
   if not upgradeInfo or not upgradeInfo.trackString then
@@ -693,14 +719,16 @@ local function ActiveSeasonCheck(details)
   GetTooltipInfoSpell(details)
 
   if details.tooltipInfoSpell then
+    local seen = false
     for index = 1, math.min(#details.tooltipInfoSpell.lines, 4) do
       local row = details.tooltipInfoSpell.lines[index]
       local r, g, b = math.floor(row.leftColor.r * 100), math.floor(row.leftColor.g * 100), math.floor(row.leftColor.b * 100)
       if r == g and g == b and r < 60 then
         return false
       end
+      seen = seen or row.leftText:match(UPGRADE_PATH_PATTERN) ~= nil
     end
-    return true
+    return seen
   end
 end
 
@@ -1233,6 +1261,7 @@ local TextToExpansion = {
   ["the burning crusade"] = 1,
   ["wrath"] = 2,
   ["wotlk"] = 2,
+  ["cata"] = 3,
   ["cataclysm"] = 3,
   ["mop"] = 4,
   ["mists of pandaria"] = 4,
@@ -1703,7 +1732,6 @@ local EXCLUSIVE_KEYWORDS_NO_TOOLTIP_TEXT = {
   [SYNDICATOR_LOCALES.enUS["KEYWORD_EQUIPMENT"]] = true,
 }
 
-local UPGRADE_PATH_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING and "^" .. ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%s", ".*"):gsub("%%d", ".*")
 local REQUIRES_PATTERN = ITEM_REQ_SKILL:gsub("%s", "(.*)")
 
 local function GetTooltipSpecialTerms(details)

@@ -1,3 +1,90 @@
+v12.0.7.2
+---------
+- Added Nal/Vaigtal to world quest scanning.
+- Made various changes to quest scanning to try to work around whatever Blizzard broke
+  this time (the long delays when accepting quests).
+
+v12.0.7.1
+---------
+- Added workaround for new bug where every item slot claims to be empty on login.
+- Updated TOC for 12.0.7.
+
+v12.0.5.3
+---------
+- Added delve (bountiful/story) scanning.
+
+v12.0.5.2
+---------
+- Fixed transmog scanning not seeing many newer appearances.
+- Fixed reputation scanning saving extra useless data.
+- Fixed patron order scanning infinitely re-requesting when also using CraftSim.
+
+v12.0.5.1
+---------
+- Reworked reputation scanning.
+- Updated TOC for 12.0.5.
+
+v12.0.0.17
+----------
+- Fixed item bind type scanning.
+
+v12.0.0.16
+----------
+- Added mage portals/teleports to spell scanning.
+- Added midnight world bosses to lockout scanning.
+
+v12.0.0.15
+----------
+- Fixed gilded stash scanning.
+
+v12.0.0.14
+----------
+- Added vault activity scanning (delve/prey/etc levels).
+- Fixed gilded crest currency ID.
+- Removed delve scanning on completion.
+
+v12.0.0.13
+----------
+- Changed currency scanning to also occur after closing a profession
+  window, concentration is annoying.
+- Fixed Bouquet of Herbs spell ID.
+
+v12.0.0.12
+----------
+- Added Bouquet of Herbs alchemy cooldown.
+
+v12.0.0.11
+----------
+- Added find fish to spell scanning.
+- Added hunter pet taming to spell scanning.
+
+v12.0.0.10
+----------
+- Added Midnight tailoring cooldowns.
+- Added POI scanning for world quests.
+
+v12.0.0.9
+---------
+- Added Midnight zones to world quest scanning.
+- Added Midnight seasonal reputations that don't show up via API.
+- Added some Midnight profession cooldowns.
+
+v12.0.0.8
+---------
+- Added Midnight herbalism/mining overload cooldowns.
+- Added Midnight profession trait scanning.
+- Fixed housing errors when houses are missing.
+
+v12.0.0.7
+---------
+- Added housing endeavor scanning.
+- Fixed profession order scanning errors.
+
+v12.0.0.6
+---------
+- Added Find Lumber to spell scanning.
+- Fixed spell scanning using an old function.
+
 v12.0.0.5
 ---------
 - Change item scanning to use a method that actually returns correct item levels.

@@ -1,6 +1,6 @@
 # Immersion
 
-## [1.4.50](https://github.com/seblindfors/Immersion/tree/1.4.50) (2026-01-15)
-[Full Changelog](https://github.com/seblindfors/Immersion/compare/1.4.49...1.4.50) [Previous Releases](https://github.com/seblindfors/Immersion/releases)
+## [1.4.57](https://github.com/seblindfors/Immersion/tree/1.4.57) (2026-07-11)
+[Full Changelog](https://github.com/seblindfors/Immersion/compare/1.4.56...1.4.57) [Previous Releases](https://github.com/seblindfors/Immersion/releases)
 
-- Fix probably  
+- Fix API  

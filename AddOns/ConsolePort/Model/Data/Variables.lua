@@ -98,6 +98,18 @@ db:Register('Variables', CPAPI.Callable({
 		name = 'Turn Character With Camera';
 		desc = 'Turn your character facing when you turn your camera angle.';
 	};
+	mvmtStrafeAngleJumpEnable = _{Bool(false);
+		name = 'Enable Strafe Angle (Jump)';
+		desc = 'Enable separate strafe angle threshold for when your character is in the air.';
+		advd = true;
+	};
+	mvmtStrafeAngleJump = _{Range(0, 5, 0, 180);
+		name = 'Strafe Angle (Jump)';
+		desc = 'Controls when your character transitions from strafing to facing your movement stick direction while in the air. Expressed in degrees, from looking straight forward.';
+		note = 'When set to zero, always face your movement stick direction.\nWhen set to max, never face your movement stick direction.';
+		advd = true;
+		deps = { mvmtStrafeAngleJumpEnable = true };
+	};
 	mvmtStrafeAngleTravelMacro = _{String(nil);
 		name = 'Strafe Angle Macro Condition (Travel)';
 		desc = 'Macro condition to override the strafe angle threshold for travel.';
@@ -166,11 +178,14 @@ db:Register('Variables', CPAPI.Callable({
 		note = 'Explicit only matches hard locked targets through using a targeting binding, while implicit matches targets you attack.';
 		advd = true;
 	};
+	--------------------------------------------------------------------------------------------------------
+	_(UNIT_FRAME_DROPDOWN_SUBSECTION_TITLE_INTERACT, BINDING_HEADER_TARGETING);
+	--------------------------------------------------------------------------------------------------------
 	trgtShowInteractHint = _{Bool(true);
 		name = 'Show Interact Hint';
 		desc = 'Show interact binding hint on interactables.';
 	};
-	trgtShowInteractNameplate = _{Bool(true);
+	trgtShowInteractNameplate = _{Bool(not not CPAPI.IsRetailVersion);
 		name = 'Use Interact Nameplate Tooltip';
 		desc = 'Show interact tooltip on nameplates, when applicable.';
 		hide = not CPAPI.IsRetailVersion;
@@ -181,6 +196,10 @@ db:Register('Variables', CPAPI.Callable({
 		hide = not CPAPI.IsRetailVersion;
 		deps = { trgtShowInteractNameplate = true };
 		advd = true;
+	};
+	trgtEnablePlayerInteract = _{Bool(true);
+		name = 'Enable Player Interact';
+		desc = 'Open unit menu when interacting with other players.';
 	};
 	--------------------------------------------------------------------------------------------------------
 	_(MOUSE_LABEL, SETTING_GROUP_SYSTEM); -- Mouse
@@ -659,6 +678,11 @@ db:Register('Variables', CPAPI.Callable({
 	bindingAllowSticks = _{Bool(false);
 		name = 'Allow Radial Bindings';
 		desc = 'Allow binding discrete radial stick inputs.';
+		advd = true;
+	};
+	bindingCatchTime = _{Range(5, 1, 1, 10);
+		name = 'Binding Catch Timeframe';
+		desc = 'Timeframe to catch a binding in the configuration, in seconds.';
 		advd = true;
 	};
 	bindingAutomaticBackup = _{Bool(true);

@@ -23,7 +23,8 @@ L["Quick Slot Reposition"] = "调整位置";
 L["Quick Slot Layout"] = "布局";
 L["Quick Slot Layout Linear"] = "线性";
 L["Quick Slot Layout Radial"] = "环形";
-L["Restriction Combat"] = "战斗中不可用";    --Indicate a feature can only work when out of combat
+L["Restriction Combat"] = "战斗中不可用";
+L["Restriction Instance"] = "此功能在副本内无效。";
 L["Map Pin Change Size Method"] = "\n\n*如需更改标记大小，请打开 世界地图 - 地图筛选 - Plumber";
 L["Toggle Plumber UI"] = "Plumber界面可见性";
 L["Toggle Plumber UI Tooltip"] = "在编辑模式中显示以下Plumber界面：\n\n%s\n\n此选项仅控制它们在编辑模式下是否可见，并不会启用或禁用这些功能。";
@@ -43,6 +44,12 @@ L["New Feature Abbr"] = "新";
 L["Format Month Day"] = "%s%d日";
 L["Always On Module"] = "此模块将被一直启用。";
 L["Return To Module List"] = "返回模块列表";
+L["LootUI Addon Conflict"] = "此模块可能与以下功能类似的插件不兼容：";
+L["Work In Progress Tag"] = "[施工中]";
+L["Colon With Space"] = "：";
+L["Disabled Module Requires Reload Format"] = "你必须%s才能使改变生效。";	--We'll replace %s with a clickable "reload the UI"
+L["Reload The UI"] = "重载界面";
+L["Click To Reload UI"] = "左键单击以重载界面。";
 
 
 --Settings Category
@@ -268,6 +275,7 @@ L["ModuleName TooltipTransmogEnsemble"] = "团本外观套装";
 L["ModuleDescription TooltipTransmogEnsemble"] = "- 显示套装内可收集外观的数量。\n\n- 军团再临团本外观商人出售的大多数物品可以解锁所有难度的配色。在这些物品的鼠标提示上显示你的收藏进度。";
 L["Collected Appearances"] = "已收集外观";
 L["Collected Items"] = "已收集物品";
+L["Other Player Classes"] = "其他职业";
 
 
 --Tooltip Housing
@@ -275,6 +283,23 @@ L["ModuleName TooltipHousing"] = "房屋";
 L["ModuleDescription TooltipHousing"] = "房屋";
 L["Instruction View In Dressing Room"] = "<按住Ctrl点击在试衣间中查看>";
 L["Data Loading In Progress"] = "Plumber正在加载数据";
+
+
+--Tooltip RichSoil
+L["ModuleName TooltipRichSoil"] = "快捷按钮：坚韧之种";
+L["ModuleDescription TooltipRichSoil"] = "对采药专业生效：鼠标左键双击肥沃的土壤可显示坚韧之种快捷按钮。"..L["Quick Slot Generic Description"];
+L["Instruction Show Resilient Seeds"] = "<双击左键来显示坚韧之种>";
+L["No Resilient Seed"] = "你身上没有携带坚韧之种";
+
+
+--Tooltip VendorLocation
+L["ModuleName VendorLocation"] = "商人位置";
+L["ModuleDescription VendorLocation"] = "在某些可兑换物品的鼠标提示上显示商人位置，并允许你Ctrl点击此物品来创建地图标记。";
+L["Instruction Set Waypoint"] = "<按住Ctrl点击创建地图标记>";
+L["NPC Name Location Format"] = "%s，%s";
+L["Intruction Swtich Destinations"] = "按Alt键切换终点：";
+L["Location Note Inside Cave"] = "在洞穴内";
+L["Location Note Second Floor"] = "在楼上";
 
 
 --Plunderstore
@@ -337,6 +362,7 @@ L["ModuleName Delves_Automation"] = "地下堡: 自动选择特效";
 L["ModuleDescription Delves_Automation"] = "当你在地下堡内时，自动选择宝藏或稀有精英掉落的特效。";
 L["Delve Crest Stash No Info"] = "你所在区域无法获取该信息。";
 L["Delve Crest Stash Requirement"] = "仅在11层丰裕地下堡出现。";
+L["Delve Crest Stash Old Data"] = "此信息在你当前位置可能不准确，请以地下堡难度选择器上的鼠标提示为准。";
 L["Overcharged Delve"] = "超载地下堡";
 L["Delves History Requires AddOn"] = "地下堡记录由Plumber插件在本地保存。";
 L["Auto Select"] = "自动选择";
@@ -383,6 +409,25 @@ L["Click To Disable"] = "点击禁用";
 --NameplateWidget
 L["ModuleName NameplateWidget"] = "姓名板: 钥焰";
 L["ModuleDescription NameplateWidget"] = "在钥焰的姓名板进度条上显示你拥有的光耀残渣的数量。";
+
+
+--NameplateQuestIndicator
+L["ModuleName NameplateQuest"] = "姓名板: 任务标记";
+L["ModuleDescription NameplateQuest"] = "在姓名板上显示任务标记。\n\n-（可选）在目标姓名板上显示任务进度。\n\n-（可选）如果你的队友还没有完成任务，在姓名板上显示任务标记。";
+L["NameplateQuest ShowPartyQuest"] = "显示队友任务";
+L["NameplateQuest ShowPartyQuest Tooltip"] = "如果你的队友还没有完成任务目标，在姓名板上显示 %s 图标。";
+L["NameplateQuest ShowTargetProgress"] = "显示当前目标进度";
+L["NameplateQuest ShowTargetProgress Tooltip"] = "在当前目标姓名板上显示任务进度。";
+L["NameplateQuest ShowProgressOnHover"] = "显示鼠标经过的单位进度";
+L["NameplateQuest ShowProgressOnHover Tooltip"] = "在鼠标经过的单位姓名板上显示任务进度。";
+L["NameplateQuest ShowProgressOnKeyPress"] = "按键显示任务进度";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Title"] = "按键显示任务进度";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Format"] = "当你按下|cffffffff%s|r键时，在单位姓名板上显示任务进度。";
+L["NameplateQuest Instruction Find Nameplate"] = "请前往一个有NPC姓名板的地方来调整图标位置。";
+L["NameplateQuest Progress Format"] = "任务进度格式";
+L["Progress Show Icon"] = "显示任务图标";
+L["Progress Format Completed"] = "已完成数量/总数";
+L["Progress Format Remaining"] = "待完成数量";
 
 
 --PartyInviterInfo
@@ -567,6 +612,10 @@ L["LootUI Option Show Reputation"] = "显示声望变化";
 L["LootUI Option Show Reputation Tooltip"] = "在拾取窗口内显示获得的声望。\n\n在战斗中或是战场内获得的声望将在结束后合并显示。";
 L["LootUI Option Show All Money"] = "显示任何金钱变动";
 L["LootUI Option Show All Money Tooltip"] = "显示从任何来源获得的金钱，而不仅限于从战利品中拾取到的。";
+L["LootUI Option Show All Currency"] = "显示任何货币变动";
+L["LootUI Option Show All Currency Tooltip"] = "显示从任何来源获得的货币，而不仅限于从战利品中拾取到的。\n\n|cffff4800你可能偶尔会看到不在聊天窗口内显示的货币。|r";
+L["LootUI Option Hide Title"] = "隐藏“你获得了”标题";
+L["LootUI Option Hide Title Tooltip"] = "隐藏拾取窗口上方显示的“你获得了”标题。";
 
 
 --Quick Slot For Third-party Dev
@@ -613,12 +662,14 @@ L["No Slot For New Character Macro Alert"] = "需要一个空的角色专用宏�
 
 --New Expansion Landing Page
 L["ModuleName NewExpansionLandingPage"] = "资料片概要";
-L["ModuleDescription NewExpansionLandingPage"] = "一个显示声望、每周事件和团本进度的界面。你可从以下方式访问：\n\n- 点击小地图上的卡兹阿加概要按钮。\n\n- 在游戏设置-快捷键中设置一个快捷键。";
+L["ModuleDescription NewExpansionLandingPage"] = "一个显示声望、每周事件和团本进度的界面。你可从以下方式访问：\n\n- 启用小地图上的按钮。\n\n- 在游戏设置-快捷键中设置一个快捷键。";
+L["Abbr NewExpansionLandingPage"] = "资料片概要";
 L["Reward Available"] = "奖励待领取";  --As brief as possible
 L["Paragon Reward Available"] = "巅峰奖励待领取";
 L["Until Next Level Format"] = "离下一级还有 %d";   --Earn x reputation to reach the next level
 L["Until Paragon Reward Format"] = "离巅峰宝箱还有 %d";
 L["Instruction Click To View Renown"] = "<点击查看名望>";
+L["Instruction Click To View Companion"] = "<点击查看地下堡伙伴>";
 L["Not On Quest"] = "你没有接到该任务";
 L["Factions"] = "声望总览";
 L["Activities"] = "每周活动";
@@ -632,7 +683,8 @@ L["Great Vault"] = "宏伟宝库";
 L["Item Upgrade"] = "物品升级";
 L["Resources"] = "资源";
 L["Plumber Experimental Feature Tooltip"] = "Plumber插件中的实验性功能。";
-L["Bountiful Delves Rep Tooltip"] = "打开丰裕宝匣有几率奖励此阵营的声望。";
+L["Bountiful Delves Rep Label"] = "额外名望奖励";
+L["Bountiful Delves Rep Tooltip"] = "打开丰裕宝匣会奖励随机名望的声望，每个名望每周只能获得一次奖励。";
 L["Warband Weekly Reward Tooltip"] = "你的战团每周只能获取一次此奖励。";
 L["Completed"] = "已完成";
 L["Filter Hide Completed Format"] = "隐藏已完成的条目 (%d)";
@@ -650,6 +702,39 @@ L["Click To Switch"] = "点击以切换为|cffffffff%s|r";
 L["Click To Queue"] = "点击以加入|cffffffff%s|r";
 L["Click to Open Format"] = "点击以打开%s";
 L["List Is Empty"] = "暂无可显示内容";
+L["Prey No Data"] = "暂时无法获取狩猎信息";
+L["Abundance No Data"] = "暂无丰饶活动";
+L["Defeated Prey"] = "已击败的狩猎目标";
+L["Item Expire Alert Weekly"] = "这件物品将在每周服务器维护后消失。";
+L["Delves Completion Reward Cap"] = "通关奖励";
+L["Delves Completion Reward Cap Tooltip"] = "当你达到此战团上限后，完成丰裕地下堡将不再奖励旅程进度和伙伴经验。\n\n丰裕宝匣和宿敌宝箱不受此上限影响。\n\n每周上限为28次，可以累计。";
+L["Near Completion Tooltip"] = "你可以看见此条目是因为你即将达到上限。";
+L["Inactive Currencies Tooltip"] = "以下货币因为被你设为“未使用”而隐藏：";
+L["New Quest"] = "新任务";
+L["Trait Points Available"] = "可分配点数";
+
+
+--ExpansionSummaryMinimapButton
+L["LandingButton Settings Title"] = "资料片概要：小地图按钮";
+L["LandingButton Tooltip Format"] = "左键点击以打开%s。\n右键点击以显示更多选项。";
+L["LandingButton Customize"] = "自定义";
+L["LandingButton Reposition Tooltip"] = "按|cffffffffShift|r解锁";
+L["LandingButtonOption ShowButton"] = "启用小地图按钮";
+L["LandingButtonOption Unaffected"] = "不受小地图插件影响";
+L["LandingButtonOption Unaffected Tooltip"] = "让此按钮不受其他小地图插件影响，防止其外观或位置被修改。\n\n勾选后，此按钮将不再随小地图一起移动，也将不遵循小地图的界面缩放而是使用全局缩放。\n\n|cffff4800你可能需要重载界面来使改变生效。|r";
+L["LandingButtonOption UseLibDBIcon"] = "使用LibDBIcon";
+L["LandingButtonOption UseLibDBIcon Tooltip"] = "让LibDBIcon控制此按钮的外观和位置。";
+L["LandingButtonOption UseLibDBIcon NoBorder"] = "去除按钮边框";
+L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"] = "去除小地图按钮的金色边框。\n\n当你使用某些小地图按钮插件时，此选项可能不起作用。";
+L["LandingButtonOption PrimaryUI"] = "左键点击以打开";
+L["LandingButtonOption PrimaryUI Tooltip"] = "选择左键点击小地图按钮后打开的界面。";
+L["LandingButtonOption SmartExpansion"] = "自动选择资料片";
+L["LandingButtonOption SmartExpansion Tooltip 1"] = "勾选时：左键点击小地图按钮将自动打开适合当前游戏内容的界面。例如当你在暗影国度时打开圣所报告。";
+L["LandingButtonOption SmartExpansion Tooltip 2"] = "未勾选时：左键点击小地图按钮将仅打开%s。";
+L["LandingButtonOption ReduceSize"] = "缩小按钮";
+L["LandingButtonOption DarkColor"] = "深色模式";
+L["LandingButtonOption HideWhenIdle"] = "闲置时隐藏";
+L["LandingButtonOption HideWhenIdle Tooltip"] = "隐藏小地图按钮，除非鼠标移动到其附近或当你收到通知。\n\n此选项在你关闭设置界面后生效。";
 
 
 --RaidCheck
@@ -663,6 +748,9 @@ L["Instruction Alt Click To Reset Instance"] = "按住Alt并右键单击：|cfff
 L["Instruction Link Progress In Chat"] = "<按住Shift点击将副本进度链接到聊天框内>";
 L["Instance Name"] = "副本名称";
 L["EditMode Instruction InstanceDifficulty"] = "此窗口的实际宽度由选项数量决定。";
+L["Difficulty Locked To Format"] = "此副本难度被锁定为|cffffffff%s|r，因为你已击败了一个首领。";
+L["Difficulty Locked To Current Alert"] = "此副本难度被锁定为当前难度，因为你已击败了一个首领。";
+L["Shared Difficulty Alert"] = "击败任何一个首领将会使副本锁定至此难度。";
 
 
 --TransmogChatCommand
@@ -695,6 +783,7 @@ L["ModuleDescription CraftSearchExtended"] = "在搜索某些词语时显示更�
 --DecorModelScaleRef
 L["ModuleName DecorModelScaleRef"] = "装饰品: 参照物";
 L["ModuleDescription DecorModelScaleRef"] = "- 为装饰品预览窗口增加一个参照物（一根香蕉），帮助你理解物体的大小。\n\n- 允许你按住鼠标左键并在模型上上下拖动来改变镜头的俯仰角。";
+L["Toggle Banana"] = "勾选香蕉";
 
 
 --Player Housing
@@ -748,6 +837,64 @@ L["ModuleName SourceAchievementLink"] = "可交互的来源信息";
 L["ModuleDescription SourceAchievementLink"] = "将以下界面上的成就名称变为可点击的链接，允许你查看成就详情或追踪它。\n\n- 装饰类别\n\n- 坐骑手册";
 
 
+--BreakTime
+L["ModuleName BreakTime"] = "休息提示";
+L["ModuleDescription BreakTime"] = "提醒你定期休息。";
+L["BreakTime Title AllCaps"] = "休息时间";
+L["BreakTime Delay Button"] = "推迟";
+L["BreakTime Delay Button Tooltip Format"] = "在%d分钟后通知我。";
+L["BreakTime Cancel Button"] = "取消";
+L["BreakTime Cancel Button Tooltip Format 1"] = "单击左键：取消此周期的休息时间。下一个提示将在%d分钟后到来。";
+L["BreakTime Cancel Button Tooltip 2"] = "长按左键：取消本次游戏期间的所有休息提示。";
+L["BreakTime Announce Time Before Alert Format"] = "下一个提示将在|cffffffff%d|r分钟后到来。";
+L["BreakTime Announce Timer Cancelled"] = "你已取消本次游戏期间的所有休息提示。";
+L["BreakTime Current Schedule Format"] = "当前计划为每|cffffffff%2$d|r分钟休息|cffffffff%1$d|r分钟。";
+L["BreakTime Option Cycle"] = "周期时长";
+L["BreakTime Option Cycle Tooltip"] = "每个游戏/休息周期的分钟数。";
+L["BreakTime Option Rest"] = "休息时长";
+L["BreakTime Option Rest Tooltip"] = "每周期内休息的分钟数。";
+L["BreakTime Option Delay"] = "推迟时长";
+L["BreakTime Option Delay Tooltip"] = "按下推迟按钮推迟的分钟数。";
+L["BreakTime Option FlashTaskbar"] = "任务栏图标闪烁";
+L["BreakTime Option FlashTaskbar Tooltip"] = "到预定休息时间时让系统任务栏里的魔兽图标闪烁。";
+L["BreakTime Option DND"] = "以下情形时勿打扰";
+L["BreakTime Option DNDCombat"] = "战斗中或PvP";
+L["BreakTime Option DNDCombat Tooltip"] = "在战斗中、战场或竞技场内时不显示时钟界面。\n\n此功能将被一直启用";
+L["BreakTime Option DNDInstances"] = "副本内";
+L["BreakTime Option DNDInstances Tooltip"] = "在地下城、团本或地下堡内时不显示时钟界面。";
+L["BreakTime AFK Pause"] = "由于你处于暂离状态，倒计时已暂停。";
+L["BreakTime Reset Cancellation"] = "重置已取消的休息时间";
+L["BreakTime Annouce Timer Deferred Combat"] = "战斗过后请记得休息！";
+L["BreakTime Shared Countdown Tooltip Format"] = "计划休息将于|cffffffff%d|r分钟后开始。";
+
+
+--CatalystUI
+L["ModuleName CatalystUI"] = "化生充能：试衣间预览";
+L["ModuleDescription CatalystUI"] = "允许你按住Ctrl点击转化后的装备来在试衣间中预览它，或是按住Shift点击来插入到聊天窗口。";
+
+
+--HuntTable
+L["ModuleName HuntTable"] = "狩猎：狩猎地图";
+L["ModuleDescription HuntTable"] = "- 将狩猎地图上的蓝色任务图标替换为难度图标。\n\n- 若狩猎目标与某个未完成的成就相关，在其右上方显示特别标记。";
+L["Prey Target Has Achievement"] = "某个未完成的成就要求你击败此目标。";
+
+
+--PreyQuestSuperTrack
+L["ModuleName PreyQuestSuperTrack"] = "狩猎：目标最终位置追踪";
+L["ModuleDescription PreyQuestSuperTrack"] = "当你知晓狩猎目标的最终位置后，点击狩猎进度指示器会将追踪此位置以便于你导航。";
+
+
+--BlizzFixActionBarArt
+L["ModuleName BlizzFixActionBarArt"] = "动作条装饰修复";
+L["ModuleDescription BlizzFixActionBarArt"] = "修复被你隐藏的动作条装饰在隐藏/显示游戏界面或退出住宅编辑器后重现的问题。";
+
+
+--HouseList
+L["ModuleName Housing_HouseList"] = "房屋列表";
+L["ModuleDescription Housing_HouseList"] = "改进房屋列表界面：\n\n- 用图片展示房屋所属的阵营。\n\n- 如果玩家有两栋房子，直接显示两个“访问住宅”按钮。";
+L["View Houses In Combat Warning"] = "你无法在战斗中查看住宅。";
+
+
 --Generic
 L["Total Colon"] = "总计：";
 L["Reposition Button Horizontal"] = "水平方向移动";   --Move the window horizontally
@@ -757,6 +904,7 @@ L["Font Size"] = "字体大小";
 L["Icon Size"] = "图标大小";
 L["Reset To Default Position"] = "重置到默认位置";
 L["Renown Level Label"] = "名望 ";  --There is a space
+L["Progress Label"] = "进度 ";  --There is a space
 L["Paragon Reputation"] = "巅峰";
 L["Level Maxed"] = "已满级";   --Reached max level
 L["Current Colon"] = "当前：";
@@ -787,6 +935,7 @@ L["currency-2917"] = "鎏金";
 L["Scenario Delves"] = "地下堡";
 L["GameObject Door"] = "门";
 L["Delve Chest 1 Rare"] = "丰裕宝匣";
+L["GameObject Rich Soil"] = "肥沃的土壤";
 
 L["Season Maximum Colon"] = "赛季上限："
 L["Item Changed"] = "已被替换为";   --CHANGED_OWN_ITEM
@@ -796,6 +945,12 @@ L["Restored Coffer Key"] = "修复的宝匣钥匙";
 L["Coffer Key Shard"] = "宝匣钥匙碎片";
 L["Epoch Mementos"] = "纪元纪念品";
 L["Timeless Scrolls"] = "越时卷轴";
+L["QuestName Runestone"] = "加固符文石";    --4 Mutually exclusive quests: 90575
+L["QuestName HarandarRelic"] = "哈籁尼尔的传说";
+L["Prey System"] = "狩猎";
+L["Prey Difficulty Normal"] = "普通";
+L["Prey Difficulty Hard"] = "困难";
+L["Prey Difficulty Nightmare"] = "梦魇";
 
 L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "你确定要将%s兑换为下列物品吗？\n\n|cffff2020本次购买将无法退还。|r\n %s";
 
@@ -811,6 +966,13 @@ L["Match Pattern Copper"] = "([%d]+) 铜";
 
 L["Match Pattern Rep 1"] = "你的战团在(.+)中的声望值提高了([%d%,]+)点";   --FACTION_STANDING_INCREASED_ACCOUNT_WIDE
 L["Match Pattern Rep 2"] = "你在(.+)中的声望值提高了([%d%,]+)点";   --FACTION_STANDING_INCREASED
+
+L["Upgrade Track 1"] = "冒险者";
+L["Upgrade Track 2"] = "探险者";
+L["Upgrade Track 3"] = "老兵";
+L["Upgrade Track 4"] = "勇士";
+L["Upgrade Track 5"] = "英雄";
+L["Upgrade Track 6"] = "神话";
 
 L["Match Pattern Transmog Set Partially Known"] = "^包含(%d)";   --TRANSMOG_SET_PARTIALLY_KNOWN_CLASS
 

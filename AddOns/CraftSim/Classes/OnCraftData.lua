@@ -7,7 +7,7 @@ local GUTIL = CraftSim.GUTIL
 ---@overload fun(options: CraftSim.OnCraftData.Options): CraftSim.OnCraftData
 CraftSim.OnCraftData = CraftSim.CraftSimObject:extend()
 
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.OnCraftData")
+local Logger = CraftSim.DEBUG:RegisterLogger("OnCraftData")
 
 ---@class CraftSim.OnCraftData.Options
 ---@field recipeID RecipeID
@@ -55,8 +55,8 @@ function CraftSim.OnCraftData:CreateRecipeData()
 
     if recipeData.isSalvageRecipe then
         -- itemTargetLocation HAS to be set
+        CraftSim.DEBUG:InspectTable(self.itemTargetLocation or {}, "salvage - itemTargetLocation")
         local item = Item:CreateFromItemLocation(self.itemTargetLocation)
-        --CraftSim.DEBUG:InspectTable(item or {}, "salvage - itemTargetLocation item")
         if item then
             recipeData:SetSalvageItem(item:GetItemID())
         end

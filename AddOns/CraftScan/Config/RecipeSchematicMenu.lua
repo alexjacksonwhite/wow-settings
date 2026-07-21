@@ -288,6 +288,9 @@ local function ScanAllRecipes(OnScanComplete, forceScan)
             return
         end
         local recipes = profConfig.recipes
+        if not recipes then
+            return -- Someone hit this too somehow.
+        end
 
         professions[profInfo.professionID] = profConfig
 
@@ -357,27 +360,28 @@ local function ScanAllRecipes(OnScanComplete, forceScan)
 end
 CraftScan.Events:Register('TRADESKILL_OPENED', ScanAllRecipes)
 
+local attachButton = nil
 local function CreateMenuShownButton()
     local button = CreateFrame(
         'Button',
-        'CraftScanToggleScannerConfigButton',
+        nil,
         ProfessionsFrame.CraftingPage.SchematicForm,
         'CraftScan_ScannerConfigButtonTemplate'
     )
+    attachButton = button
 
     CraftScan.Events:Register({
         'RECIPE_SELECTED',
         'PROFESSION_SCAN_BEGIN',
         'PROFESSION_SCAN_COMPLETE',
         'CHARACTER_ENABLED',
-        'TETHER_CHANGED',
     }, function(...)
         button:Setup(...)
     end)
 
-    CraftScan.Events:Register('CONFIG_PAGE_MAXIMIZED', function(...)
-        button.tethered = false
-        button:Setup(...)
+    CraftScan.Events:Register('TETHER_CHANGED', function(tethered)
+        button.tethered = tethered
+        button:Setup()
     end)
 
     CraftScan.Events:Register('BUTTON_HEIGHT', function(...)
@@ -416,11 +420,21 @@ local function OpenRecipe()
     local profID = isDecor and ctxt.currentExpID or profession.professionID
     local profConfig = isDecor and ctxt.dbCurrentExp or ctxt.dbSelectedExp
     if profConfig.recipes[recipeInfo.recipeID] then
-        CraftScan.Events:Emit('OPEN_RECIPE', ctxt.name, profID, recipeInfo.recipeID)
+        CraftScan.Events:Emit('OPEN_RECIPE', ctxt.name, profID, recipeInfo.recipeID, attachButton)
     end
 end
 
 CraftScan_ScannerConfigButtonMixin = {}
+
+function CraftScan_ScannerConfigButtonMixin:AttachedMenuLoading()
+    self:SetEnabled(false)
+    self.Spinner:SetShown(true)
+end
+
+function CraftScan_ScannerConfigButtonMixin:AttachedMenuLoadComplete()
+    self:SetEnabled(true)
+    self.Spinner:SetShown(false)
+end
 
 function CraftScan_ScannerConfigButtonMixin:Setup(ctxt)
     ctxt = ctxt or GetParentContext()
@@ -540,7 +554,7 @@ function CraftScan_ScannerConfigButtonMixin:OnClick(button)
     if not self.tethered then
         CraftScanConfigPage:SetMenuCollapsed(false)
     end
-    CraftScan.Events:Emit('TETHER_CHANGED')
+    CraftScan.Events:Emit('TETHER_CHANGED', self.tethered)
 end
 
 local function OnRecipeSelected()

@@ -1,12 +1,23 @@
-## Interface: 120000
+## Interface: 120000, 120001, 120005, 120007
 ## DefaultState: enabled
 
 ## Title: CraftSim
 ## Category: Professions
 ## Category-deDE: Berufe
+## Category-esES: Profesiones
+## Category-esMX: Profesiones
+## Category-frFR: Métiers
+## Category-itIT: Professioni
+## Category-koKR: 전문 기술
+## Category-ptBR: Profissões
+## Category-ruRU: Профессии
+## Category-zhCN: 专业
+## Category-zhTW: 專業技能
 ## Notes: Calculates the average profit based on your profession stats and other tools for the war within gold making
+## Notes-zhCN: 根据您的专业统计数据和其他工具计算平均利润
+## Notes-zhTW: 根據您的專業技能統計資料和其他工具計算平均利潤
 ## Author: genju
-## Version: 20.3.8
+## Version: 26.1.10
 ## X-Curse-Project-ID: 705015
 ## X-Wago-ID: 0mNwaPKo
 ## X-WoWI-ID: 26519
@@ -14,7 +25,7 @@
 ## IconTexture: Interface\Icons\inv_misc_coin_02
 ## SavedVariables: CraftSimDB
 ## Dependencies: Blizzard_Professions
-## OptionalDeps: Auctionator, TradeSkillMaster, RECrystallize, OribosExchange
+## OptionalDeps: Auctionator, TradeSkillMaster, RECrystallize, OribosExchange, Syndicator
 
 embeds.xml
 
@@ -22,13 +33,15 @@ Init/GLibs.lua
 
 Util/Const.lua
 
-Modules/Debug/Debug.lua
-Modules/Debug/UI.lua
+Debug/Debug.lua
+Debug/UI.lua
 
 Util/Util.lua
 
 DB/DB.lua
 DB/optionsDB.lua
+DB/patronMoxieValuesDB.lua
+DB/optimizationOptionsDB.lua
 DB/itemCountDB.lua
 DB/craftQueueDB.lua
 DB/itemRecipeDB.lua
@@ -38,26 +51,44 @@ DB/multicraftPreloadDB.lua
 DB/customerHistoryDB.lua
 DB/crafterDB.lua
 DB/priceOverrideDB.lua
+DB/craftListsDB.lua
+DB/lastCraftingCostDB.lua
 
 Media/Media.lua
 
 Util/Frames.lua
-Util/Widgets.lua
-Util/Comm.lua
+Util/Widgets/ContextMenu.lua
+Util/Widgets/OptionsButton.lua
+Util/Widgets/OptimizationOptions.lua
+Util/Widgets/ReagentList.lua
+Util/Widgets/QualityMeter.lua
+
 Util/API.lua
+Util/ItemTooltips.lua
 
 Init/Init.lua
+Init/Slash.lua
 
 Pricing/ProfitCalculation.lua
-Pricing/PriceAPIs.lua
-Pricing/PriceSource.lua
+
+DataSource/PriceAPIs.lua
+DataSource/PriceSource.lua
+DataSource/InventorySource.lua
+
+Modules/Modules.lua
 
 Modules/ItemCount/ItemCount.lua
+
+Modules/PreCraftBuffGate/PreCraftBuffGate.lua
+
+Modules/Disenchant/Disenchant.lua
+Modules/Disenchant/UI.lua
 
 Modules/Explanations/Explanations.lua
 Modules/Explanations/UI.lua
 
 Modules/CraftQueue/CraftQueue.lua
+Modules/CraftQueue/CraftLists.lua
 Modules/CraftQueue/UI.lua
 
 Modules/Cooldowns/Cooldowns.lua
@@ -72,8 +103,8 @@ Modules/Statistics/UI.lua
 Modules/CraftLog/CraftLog.lua
 Modules/CraftLog/UI.lua
 
-Modules/PriceOverride/PriceOverride.lua
-Modules/PriceOverride/UI.lua
+Modules/Pricing/Pricing.lua
+Modules/Pricing/UI.lua
 
 Modules/ControlPanel/ControlPanel.lua
 Modules/ControlPanel/UI.lua
@@ -82,12 +113,13 @@ Modules/SpecializationInfo/SpecializationInfo.lua
 Modules/SpecializationInfo/UI.lua
 
 Modules/Options/Options.lua
+Modules/Options/CraftSimOptionsTsm.xml
 
 Modules/SimulationMode/SimulationMode.lua
 Modules/SimulationMode/UI.lua
 
-Modules/AverageProfit/AverageProfit.lua
-Modules/AverageProfit/UI.lua
+Modules/RecipeInfo/RecipeInfo.lua
+Modules/RecipeInfo/UI.lua
 
 Modules/ReagentOptimization/ReagentOptimization.lua
 Modules/ReagentOptimization/UI.lua
@@ -97,12 +129,6 @@ Modules/TopGear/UI.lua
 
 Modules/RecipeScan/RecipeScan.lua
 Modules/RecipeScan/UI.lua
-
-Modules/PriceDetails/PriceDetails.lua
-Modules/PriceDetails/UI.lua
-
-Modules/CostOptimization/CostOptimization.lua
-Modules/CostOptimization/UI.lua
 
 Modules/Supporters/Supporters.lua
 Modules/Supporters/UI.lua
@@ -127,10 +153,13 @@ Locals/zhTW.lua
 Locals/zhCN.lua
 
 Data/EnchantData.lua
+Data/ToolEnchantData.lua
 Data/ReagentWeightData.lua
 Data/ConcentrationCurveData.lua
 Data/OptionalReagentData.lua
+Data/OptionalCurrencyReagentData.lua
 Data/News.lua
+Data/PatronMoxieSurplusData.lua
 
 Data/SpecializationData/Dragonflight/Alchemy.lua
 Data/SpecializationData/Dragonflight/Blacksmithing.lua
@@ -149,6 +178,16 @@ Data/SpecializationData/The_War_Within/Jewelcrafting.lua
 Data/SpecializationData/The_War_Within/Leatherworking.lua
 Data/SpecializationData/The_War_Within/Tailoring.lua
 Data/SpecializationData/The_War_Within/Engineering.lua
+
+Data/SpecializationData/Midnight/Alchemy.lua
+Data/SpecializationData/Midnight/Blacksmithing.lua
+Data/SpecializationData/Midnight/Enchanting.lua
+Data/SpecializationData/Midnight/Inscription.lua
+Data/SpecializationData/Midnight/Jewelcrafting.lua
+Data/SpecializationData/Midnight/Leatherworking.lua
+Data/SpecializationData/Midnight/Tailoring.lua
+Data/SpecializationData/Midnight/Engineering.lua
+
 # needs to be last
 Data/SpecializationData/SpecializationData.lua
 

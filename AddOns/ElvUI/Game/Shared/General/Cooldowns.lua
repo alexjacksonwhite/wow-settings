@@ -27,14 +27,14 @@ function E:CooldownSwipe(cooldown) -- non retail
 	local db = E:CooldownData(cooldown)
 	if not db then return end
 
-	local c = db.colors[(cooldown.currentCooldownType == COOLDOWN_TYPE_LOSS_OF_CONTROL and 'swipeLOC') or 'swipe']
-	if c then
-		cooldown:SetSwipeColor(c.r, c.g, c.b, c.a)
+	local colors = db.colors[(cooldown.currentCooldownType == COOLDOWN_TYPE_LOSS_OF_CONTROL and 'swipeLOC') or 'swipe']
+	if colors then
+		cooldown:SetSwipeColor(colors.r, colors.g, colors.b, colors.a)
 	end
 end
 
-function E:CooldownTextures(cooldown, attach, texture, edge, swipe)
-	cooldown:SetInside(attach, attach and 0, attach and 0)
+function E:CooldownTextures(cooldown, texture, edge, swipe)
+	if not cooldown then return end
 
 	cooldown:SetDrawEdge(true)
 	cooldown:SetDrawSwipe(true)
@@ -43,60 +43,80 @@ function E:CooldownTextures(cooldown, attach, texture, edge, swipe)
 	cooldown:SetSwipeTexture(E.media.blankTex, swipe.r, swipe.g, swipe.b, swipe.a)
 end
 
-function E:CooldownUpdate(cooldown)
-	local db, data = E:CooldownData(cooldown)
-	if not db or not cooldown.Text then return end
+function E:CooldownText(cooldown, db, data, hide)
+	if not cooldown then return end
 
-	local which, colors = data.which, db.colors
-	cooldown.Text:ClearAllPoints()
-	cooldown.Text:SetTextColor(colors.text.r, colors.text.g, colors.text.b)
-	cooldown.Text:Point('CENTER', nil, db.position, db.offsetX, db.offsetY)
-	cooldown.Text:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
-
-	cooldown:SetHideCountdownNumbers(db.hideNumbers) -- hide text
+	cooldown:SetHideCountdownNumbers(hide)
 	cooldown:SetCountdownAbbrevThreshold(db.threshold)
 	cooldown:SetMinimumCountdownDuration(db.minDuration) -- minimum duration above which text will be shown
-	--cooldown:SetRotation(rad(db.rotation))
-	cooldown:SetReverse(db.reverse)
 
-	E:CooldownBling(cooldown)
+	local text = cooldown.Text
+	if text then
+		local colors = db.colors.text -- define the color before switching the db for font settings
+		local target = data.which == 'targetaura'
+		if target then -- use the ab settings for text
+			db = E.db.cooldown.actionbar
+		end
 
-	local aurabars = which == 'aurabars' and 0 or nil
-	cooldown:SetDrawBling(not aurabars and not db.hideBling)
-	cooldown:SetEdgeColor(colors.edge.r, colors.edge.g, colors.edge.b, aurabars or colors.edge.a)
-	cooldown:SetSwipeColor(colors.swipe.r, colors.swipe.g, colors.swipe.b, aurabars or colors.swipe.a)
-
-	local charge = data.chargeCooldown
-	if charge then
-		charge:SetEdgeColor(colors.edgeCharge.r, colors.edgeCharge.g, colors.edgeCharge.b, colors.edgeCharge.a)
-		charge:SetSwipeColor(colors.swipeCharge.r, colors.swipeCharge.g, colors.swipeCharge.b, colors.swipeCharge.a)
-	end
-
-	local lossControl = data.lossOfControl
-	if lossControl then
-		lossControl:SetEdgeColor(colors.edgeLOC.r, colors.edgeLOC.g, colors.edgeLOC.b, colors.edgeLOC.a)
-		lossControl:SetSwipeColor(colors.swipeLOC.r, colors.swipeLOC.g, colors.swipeLOC.b, colors.swipeLOC.a)
+		text:ClearAllPoints()
+		text:SetTextColor(colors.r, colors.g, colors.b)
+		text:Point('CENTER', nil, db.position, db.offsetX, db.offsetY)
+		text:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 	end
 end
 
-function E:CooldownInitialize(cooldown, attach)
+function E:CooldownColors(cooldown, edge, swipe, alpha)
+	if not cooldown then return end
+
+	cooldown:SetEdgeColor(edge.r, edge.g, edge.b, alpha or edge.a)
+	cooldown:SetSwipeColor(swipe.r, swipe.g, swipe.b, alpha or swipe.a)
+end
+
+function E:CooldownUpdate(cooldown)
 	local db, data = E:CooldownData(cooldown)
-	if not db or cooldown.Text then return end
+	if not db then return end
 
-	local c = db.colors
-	cooldown.Text = cooldown:GetRegions() -- extract the timer text
+	local colors = db.colors
+	local target = data.which == 'targetaura'
+	local aurabars = data.which == 'aurabars'
 
-	E:CooldownTextures(cooldown, attach, E.Media.Textures.Edge, c.edge, c.swipe)
+	local exclude = target or aurabars
+	local invisible = exclude and 0 or nil
 
-	local charge = data.chargeCooldown
-	if charge then
-		E:CooldownTextures(charge, attach, E.Media.Textures.Edge2, c.edgeCharge, c.swipeCharge)
+	E:CooldownBling(cooldown, invisible)
+
+	E:CooldownText(cooldown, db, data, db.hideNumbers)
+	E:CooldownText(data.chargeCooldown, db, data, not db.chargeText)
+	E:CooldownText(data.lossOfControl, db, data, not db.locText)
+
+	E:CooldownColors(cooldown, colors.edge, colors.swipe, invisible)
+	E:CooldownColors(data.chargeCooldown, colors.edgeCharge, colors.swipeCharge)
+	E:CooldownColors(data.lossOfControl, colors.edgeLOC, colors.swipeLOC)
+
+	--cooldown:SetRotation(rad(db.rotation))
+	cooldown:SetDrawBling(not exclude and not db.hideBling)
+	cooldown:SetReverse(db.reverse)
+end
+
+function E:CooldownRegion(cooldown)
+	if cooldown and not cooldown.Text then
+		cooldown.Text = cooldown:GetRegions()
 	end
+end
 
-	local lossControl = data.lossOfControl
-	if lossControl then
-		E:CooldownTextures(lossControl, attach, E.Media.Textures.Edge, c.edgeLOC, c.swipeLOC)
-	end
+function E:CooldownInitialize(cooldown)
+	local db, data = E:CooldownData(cooldown)
+	if not db then return end
+
+	-- extract the text region
+	E:CooldownRegion(cooldown)
+	E:CooldownRegion(data.chargeCooldown)
+	E:CooldownRegion(data.lossOfControl)
+
+	local colors = db.colors
+	E:CooldownTextures(cooldown, E.Media.Textures.Edge, colors.edge, colors.swipe)
+	E:CooldownTextures(data.chargeCooldown, E.Media.Textures.Edge2, colors.edgeCharge, colors.swipeCharge)
+	E:CooldownTextures(data.lossOfControl, E.Media.Textures.Edge, colors.edgeLOC, colors.swipeLOC)
 end
 
 function E:CooldownData(cooldown)
@@ -115,13 +135,13 @@ function E:CooldownSettings(which)
 	end
 end
 
-function E:RegisterCooldown(cooldown, which, attach)
+function E:RegisterCooldown(cooldown, which)
 	if not which then which = 'global' end
 	local db = E.db.cooldown.enable and E.db.cooldown[which]
 	if not db then return end -- verify the settings exist here
 
 	-- storage by cooldown (to grab a cooldowns data)
-	if not E.RegisteredCooldowns[cooldown] then -- data can include: charge = chargeCooldown
+	if not E.RegisteredCooldowns[cooldown] then
 		E.RegisteredCooldowns[cooldown] = { which = which }
 	else -- this cooldown was already added
 		return -- stop here
@@ -138,11 +158,11 @@ function E:RegisterCooldown(cooldown, which, attach)
 
 	-- reference the charge cooldown from LAB
 	local parent = which == 'actionbar' and cooldown:GetParent()
-	data.chargeCooldown = parent and parent.chargeCooldown or nil
+	data.chargeCooldown = parent and (parent.chargeCooldown or parent.ChargeCooldown) or nil -- ChargeCooldown is the zone ability
 	data.lossOfControl = parent and parent.lossOfControlCooldown or nil
 
 	-- extract the blizzard cooldown region
-	E:CooldownInitialize(cooldown, attach)
+	E:CooldownInitialize(cooldown)
 
 	-- init set for the settings
 	E:CooldownUpdate(cooldown)

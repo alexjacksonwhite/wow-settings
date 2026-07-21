@@ -10,8 +10,9 @@ local GetEclipseDirection = GetEclipseDirection
 local IsSpellInSpellBook = C_SpellBook.IsSpellInSpellBook or IsSpellKnownOrOverridesKnown
 local GetSpecialization = C_SpecializationInfo.GetSpecialization or GetSpecialization
 
-local SPEC_DRUID_BALANCE = SPEC_DRUID_BALANCE or 1
 local POWERTYPE_BALANCE = Enum.PowerType.Balance
+local SPEC_DRUID_BALANCE = SPEC_DRUID_BALANCE or 1
+
 local TREANT_GLYPH = 114282
 local AQUATIC_FORM = 1066
 

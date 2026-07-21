@@ -43,17 +43,31 @@ local OFFSET_GEM_ID_4 = 6
 local OFFSET_GEM_BASE = OFFSET_GEM_ID_1
 local OFFSET_SUFFIX_ID = 7
 -- local OFFSET_FLAGS = 11
--- local OFFSET_CONTEXT = 12
+local OFFSET_CONTEXT = 12
 local OFFSET_BONUS_ID = 13
 
 local OFFSET_GEM_BONUS_FROM_MODS = 2
 
+-- Item Modifiers: https://warcraft.wiki.gg/wiki/ItemLink#Item_Modifiers
+
 local ITEM_MOD_TYPE_DROP_LEVEL = 9
--- 28 shows frequently but is currently unknown
+-- ContentTuningID: clamps the drop-level scaling to the tuning's level-squish range
+local ITEM_MOD_TYPE_CONTENT_TUNING = 28
 local ITEM_MOD_TYPE_CRAFT_STATS_1 = 29
 local ITEM_MOD_TYPE_CRAFT_STATS_2 = 30
+-- 12.1: catalyst items inherit secondary stats from the source item
+-- We think this might be the mechanism to do it - it makes sense if this encodes the source item ID.
+-- Adding prospectively to see when the functionality shows up on the PTR
+local ITEM_MOD_TYPE_REDIRECTED_BASE_STATS = 64
 
 local SUPPORTED_LOADOUT_SERIALIZATION_VERSION = 2
+
+-- Extra C_Traits systems (beyond class talents) to export.
+-- Each entry pairs the SimC option name with its trait system ID
+-- (the value passed to C_Traits.SetConfigIDBySystemID by the matching Blizzard UI).
+local TRAIT_SYSTEMS = {
+  { name = 'omnium_talents',         systemID = 48 }, -- 12.0.7 player power
+}
 
 local WeeklyRewards         = _G.C_WeeklyRewards
 
@@ -106,7 +120,13 @@ function Simulationcraft:OnInitialize()
         height = 400,
       },
     },
+    char = {
+      -- array of { season, spec, currency, source, context, keyLevel, itemId, ts } (one per won roll)
+      bonusRolls = {},
+    },
   });
+  -- expose the db on the shared addon table so bonusrolls.lua can reach it
+  Simulationcraft.db = OptionsDB
   LibDBIcon:Register("SimulationCraft", SimcLDB, OptionsDB.profile.minimap)
   Simulationcraft:UpdateMinimapButton()
   Simulationcraft:RegisterChatCommand('simc', 'HandleChatCommand')
@@ -121,7 +141,7 @@ function Simulationcraft:OnInitialize()
 end
 
 function Simulationcraft:OnEnable()
-
+  self:SetupBonusRolls()
 end
 
 function Simulationcraft:OnDisable()
@@ -188,6 +208,10 @@ local function GetItemSplit(itemLink)
 
   return itemSplit
 end
+-- expose the item-string parser and its context field offset so bonusrolls.lua can reuse the
+-- single parser instead of re-implementing it
+Simulationcraft.GetItemSplit = GetItemSplit
+Simulationcraft.OFFSET_CONTEXT = OFFSET_CONTEXT
 
 local function Trim(str)
   return string.match(str, '^%s*(.-)%s*$')
@@ -411,6 +435,28 @@ local function GetExportString(configID)
   return str
 end
 
+-- Build a slash-delimited list of purchased traits from any C_Traits config.
+-- Format: <optionName>=<entryID>:<rank>/<entryID>:<rank>/...
+local function GetTraitString(optionName, configID)
+  if not configID then return nil end
+
+  local configInfo = Traits.GetConfigInfo(configID)
+  if not configInfo or not configInfo.treeIDs then return nil end
+
+  local entries = {}
+  for _, treeID in ipairs(configInfo.treeIDs) do
+    for _, nodeID in ipairs(Traits.GetTreeNodes(treeID)) do
+      local node = Traits.GetNodeInfo(configID, nodeID)
+      if node and node.ranksPurchased and node.ranksPurchased > 0 and node.activeEntry then
+        entries[#entries + 1] = node.activeEntry.entryID .. ':' .. node.activeEntry.rank
+      end
+    end
+  end
+
+  if #entries == 0 then return nil end
+  return optionName .. '=' .. table.concat(entries, '/')
+end
+
 -- function that translates between the game's role values and ours
 local function TranslateRole(spec_id, str)
   local spec_role = Simulationcraft.RoleTable[spec_id]
@@ -427,6 +473,45 @@ local function TranslateRole(spec_id, str)
   else
     return ''
   end
+end
+
+local function formatCosts(fmt, costs, idField)
+  local out = {}
+  for _, c in ipairs(costs) do
+    local disc = (c.discountInfo and c.discountInfo.isDiscounted) and 1 or 0
+    out[#out + 1] = string.format(fmt, c[idField], c.cost, disc)
+  end
+  return table.concat(out, ',')
+end
+
+-- get item upgrade info if possible
+local function getUpgradeComment(itemLoc)
+  if not (itemLoc and C_ItemUpgrade.CanUpgradeItem(itemLoc)) then return nil end
+  C_ItemUpgrade.SetItemUpgradeFromLocation(itemLoc)
+  local info = C_ItemUpgrade.GetItemUpgradeItemInfo()
+  C_ItemUpgrade.ClearItemUpgrade()
+  if not info or not info.itemUpgradeable then return nil end
+
+  local levelStrs = {}
+  for _, lvl in ipairs(info.upgradeLevelInfos) do
+    if lvl.upgradeLevel ~= info.currUpgrade then
+      levelStrs[#levelStrs + 1] = string.format(
+        '%d:%d:%s:%s',
+        lvl.upgradeLevel, lvl.itemLevelIncrement,
+        formatCosts('c#%d#%d#%d', lvl.currencyCostsToUpgrade, 'currencyID'),
+        formatCosts('i#%d#%d#%d', lvl.itemCostsToUpgrade, 'itemID')
+      )
+    end
+  end
+  if #levelStrs == 0 then return nil end
+  return 'upgrade_levels=' .. table.concat(levelStrs, '/')
+end
+
+local function isUpgradeVendorOpen()
+  if C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType then
+    return C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.ItemUpgrade)
+  end
+  return false
 end
 
 -- =================== Item Information =========================
@@ -496,8 +581,12 @@ local function GetItemStringFromItemLink(slotNum, itemLink, debugOutput)
     local pairValue = itemSplit[pairOffset + 1]
     if pairType == ITEM_MOD_TYPE_DROP_LEVEL then
       simcItemOptions[#simcItemOptions + 1] = 'drop_level=' .. pairValue
+    elseif pairType == ITEM_MOD_TYPE_CONTENT_TUNING then
+      simcItemOptions[#simcItemOptions + 1] = 'content_tuning=' .. pairValue
     elseif pairType == ITEM_MOD_TYPE_CRAFT_STATS_1 or pairType == ITEM_MOD_TYPE_CRAFT_STATS_2 then
       craftedStats[#craftedStats + 1] = pairValue
+    elseif pairType == ITEM_MOD_TYPE_REDIRECTED_BASE_STATS then
+      simcItemOptions[#simcItemOptions + 1] = 'redirected_base_stats=' .. pairValue
     end
   end
 
@@ -549,6 +638,7 @@ local function GetItemStringFromItemLink(slotNum, itemLink, debugOutput)
 end
 
 function Simulationcraft:GetItemStrings(debugOutput)
+  local includeUpgrade = debugOutput and isUpgradeVendorOpen()
   local items = {}
   for slotNum=1, #slotNames do
     local slotId = GetInventorySlotInfo(slotNames[slotNum])
@@ -567,9 +657,15 @@ function Simulationcraft:GetItemStrings(debugOutput)
         itemComment = name .. ' (' .. level .. ')'
       end
 
+      local upgrade
+      if includeUpgrade then
+        upgrade = getUpgradeComment(ItemLocation:CreateFromEquipmentSlot(slotId))
+      end
+
       items[slotNum] = {
         string = GetItemStringFromItemLink(slotNum, itemLink, debugOutput),
-        name = itemComment
+        name = itemComment,
+        upgrade = upgrade
       }
     end
   end
@@ -581,6 +677,7 @@ end
 -- Item name and item level may not be available if other addons are causing lookups to be throttled but
 -- item links and IDs should always be available
 function Simulationcraft:GetBagItemStrings(debugOutput)
+  local includeUpgrade = debugOutput and isUpgradeVendorOpen()
   local bagItems = {}
 
   -- https://warcraft.wiki.gg/wiki/InventorySlotID#Bags
@@ -623,9 +720,14 @@ function Simulationcraft:GetBagItemStrings(debugOutput)
         if slotNum then
           local info = C_Container.GetContainerItemInfo(bag, slot)
           local itemLink = C_Container.GetContainerItemLink(bag, slot)
+          local upgrade
+          if includeUpgrade then
+            upgrade = getUpgradeComment(ItemLocation:CreateFromBagAndSlot(bag, slot))
+          end
           bagItems[#bagItems + 1] = {
             string = GetItemStringFromItemLink(slotNum, itemLink, debugOutput),
-            slotNum = slotNum
+            slotNum = slotNum,
+            upgrade = upgrade
           }
           local itemName = GetItemName(itemLink)
           local level, _, _ = GetDetailedItemLevelInfo(itemLink)
@@ -650,6 +752,9 @@ function Simulationcraft:GetZandalariLoa()
     local auraData = C_UnitAuras.GetBuffDataByIndex("player", index)
     local spellId = auraData.spellId
     if spellId == nil then
+      break
+    end
+    if issecretvalue(spellId) then
       break
     end
     if zandalariLoaBuffs[spellId] then
@@ -711,7 +816,7 @@ function Simulationcraft:GetItemUpgradeAchievements()
   local achieves = {}
   for i=1, #Simulationcraft.upgradeAchievements do
     local achId = Simulationcraft.upgradeAchievements[i]
-    _, name, points, complete = GetAchievementInfo(achId)
+    local _, name, points, complete = GetAchievementInfo(achId)
     if complete then
       achieves[#achieves + 1] = achId
     end
@@ -724,7 +829,7 @@ local function LoadSpellsAsync(callback)
 
   -- Build up the SpellCache asynchronously
   local numLoaded = 0
-  function onLoad()
+  local function onLoad()
     numLoaded = numLoaded + 1
 
     if numLoaded == #spellIds then
@@ -1086,6 +1191,21 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
     simulationcraftProfile = simulationcraftProfile .. playerTalents .. '\n'
   end
 
+  if Traits and Traits.GetConfigIDBySystemID then
+    local firstTraitSystem = true
+    for _, system in ipairs(TRAIT_SYSTEMS) do
+      local configID = Traits.GetConfigIDBySystemID(system.systemID)
+      local traitStr = GetTraitString(system.name, configID)
+      if traitStr then
+        if firstTraitSystem then
+          simulationcraftProfile = simulationcraftProfile .. '\n'
+          firstTraitSystem = false
+        end
+        simulationcraftProfile = simulationcraftProfile .. traitStr .. '\n'
+      end
+    end
+  end
+
   simulationcraftProfile = simulationcraftProfile .. '\n'
 
   -- Method that gets gear information
@@ -1097,6 +1217,9 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
     if item then
       if item.name then
         simulationcraftProfile = simulationcraftProfile .. '# ' .. item.name .. '\n'
+      end
+      if item.upgrade then
+        simulationcraftProfile = simulationcraftProfile .. '# ' .. item.upgrade .. '\n'
       end
       simulationcraftProfile = simulationcraftProfile .. items[slotNum].string .. '\n'
     end
@@ -1113,6 +1236,9 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
         simulationcraftProfile = simulationcraftProfile .. '#\n'
         if bagItems[i].name and bagItems[i].name ~= '' then
           simulationcraftProfile = simulationcraftProfile .. '# ' .. bagItems[i].name .. '\n'
+        end
+        if bagItems[i].upgrade then
+          simulationcraftProfile = simulationcraftProfile .. '# ' .. bagItems[i].upgrade .. '\n'
         end
         simulationcraftProfile = simulationcraftProfile .. '# ' .. bagItems[i].string .. '\n'
       end
@@ -1136,7 +1262,7 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
             local level, _, _ = GetDetailedItemLevelInfo(itemLink)
             simulationcraftProfile = simulationcraftProfile .. '#\n'
             if itemName and level then
-              itemNameComment = itemName .. ' ' .. '(' .. level .. ')'
+              local itemNameComment = itemName .. ' ' .. '(' .. level .. ')'
               simulationcraftProfile = simulationcraftProfile .. '# ' .. itemNameComment .. '\n'
             end
             simulationcraftProfile = simulationcraftProfile .. '# ' .. itemStr .. "\n"
@@ -1211,6 +1337,12 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
   simulationcraftProfile = simulationcraftProfile .. '#\n'
   simulationcraftProfile = simulationcraftProfile .. '# upgrade_achievements=' .. upgradeAchievementsStr .. '\n'
 
+  local bonusRollStr = Simulationcraft:GetBonusRollItems()
+  if bonusRollStr and bonusRollStr ~= '' then
+    simulationcraftProfile = simulationcraftProfile .. '#\n'
+    simulationcraftProfile = simulationcraftProfile .. '# bonus_roll_items=' .. bonusRollStr .. '\n'
+  end
+
   -- sanity checks - if there's anything that makes the output completely invalid, punt!
   if specId==nil then
     simcPrintError = "Error: You need to pick a spec!"
@@ -1218,8 +1350,10 @@ function Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links
 
   simulationcraftProfile = simulationcraftProfile .. '\n'
 
-  -- Simple checksum to provide a lightweight verification that the input hasn't been edited/modified
-  local checksum = adler32(simulationcraftProfile)
+  -- Simple checksum to provide a lightweight verification that the input hasn't been edited/modified.
+  -- Pipes are doubled for EditBox display but the clipboard/consumer side sees them un-doubled,
+  -- so checksum the un-doubled form to match what a consumer would see
+  local checksum = adler32((simulationcraftProfile:gsub("||", "|")))
 
   simulationcraftProfile = simulationcraftProfile .. '# Checksum: ' .. string.format('%x', checksum)
 
@@ -1229,9 +1363,16 @@ end
 -- This is the workhorse function that constructs the profile
 function Simulationcraft:PrintSimcProfile(debugOutput, noBags, showMerchant, links)
   LoadSpellsAsync(function()
-    simulationcraftProfile, simcPrintError = Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links)
+    local simulationcraftProfile, simcPrintError = Simulationcraft:GetSimcProfile(debugOutput, noBags, showMerchant, links)
 
     local f = Simulationcraft:GetMainFrame(simcPrintError or simulationcraftProfile)
     f:Show()
   end)
 end
+
+LoadSpellsAsync()
+
+-- Expose GetSimcProfile so addons can fetch the profile without goin through awkward wordarounds, added inside a global table so its easier to add more things under it later on if needed
+SimulationcraftAPI = {
+  GetSimcProfile =  Simulationcraft.GetSimcProfile
+}

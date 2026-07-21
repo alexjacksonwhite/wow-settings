@@ -1,6 +1,6 @@
 local _, Data, env, db, name = CPAPI.LinkEnv(...);
 ---------------------------------------------------------------
-LibStub('RelaTable')(name, env, false);
+LibStub('RelaTable')(name, env);
 ---------------------------------------------------------------
 
 env.QMenuID = CreateCounter();
@@ -12,6 +12,18 @@ function env:GetTooltipPromptForClick(clickID, text)
 	if device and btnID then
 		return device:GetTooltipButtonPrompt(btnID, text)
 	end
+end
+
+function env:AddQMenuFactory(collectionID, factory)
+	self:RegisterSafeCallback('QMenu.Loaded', function(QMenu)
+		if db(collectionID) then return factory(QMenu) end
+		db:RegisterSafeCallback('Settings/'..collectionID, function()
+			if db(collectionID) then
+				db:UnregisterCallback('Settings/'..collectionID, self)
+				factory(QMenu)
+			end
+		end, self)
+	end)
 end
 
 ---------------------------------------------------------------
@@ -51,13 +63,30 @@ ConsolePort:AddVariables({
 		note = 'The quick menu binding can be used to close the menu as well.';
 	};
 	QMenuCollectionBuffs = _{Data.Bool(true);
-		name = 'Show Buffs';
+		name = SHOW_BUFFS or 'Show Buffs';
 		desc = 'Show active buffs in the quick menu.';
-		list = INTERFACE_LABEL;
+		list = SETTING_GROUP_GAMEPLAY;
 	};
 	QMenuCollectionDebuffs = _{Data.Bool(true);
-		name = 'Show Debuffs';
+		name = SHOW_DEBUFFS or 'Show Debuffs';
 		desc = 'Show active debuffs in the quick menu.';
-		list = INTERFACE_LABEL;
+		list = SETTING_GROUP_GAMEPLAY;
+	};
+	QMenuCollectionGroupLoot = _{Data.Bool(true);
+		name = LOOT;
+		desc = 'Show group loot rolls in the quick menu, allowing you to roll on items using gamepad buttons while in combat.';
+		list = SETTING_GROUP_GAMEPLAY;
+		hide = CPAPI.IsRetailVersion;
+	};
+	QMenuCollectionPet = _{Data.Bool(true);
+		name = PET;
+		desc = 'Show pet action bar in the quick menu.';
+		list = SETTING_GROUP_GAMEPLAY;
+	};
+	QMenuCollectionPing = _{Data.Bool(true);
+		name = PING_SYSTEM_LABEL or 'Ping';
+		desc = 'Show ping commands in the quick menu.';
+		list = SETTING_GROUP_GAMEPLAY;
+		hide = not CPAPI.IsRetailVersion;
 	};
 })

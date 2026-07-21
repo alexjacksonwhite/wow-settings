@@ -17,7 +17,7 @@ CraftSim.CRAFT_LOG.UI = {}
 CraftSim.CRAFT_LOG.UI.STAT_COMPARISON_GRAPH_OBSERVED_LINE_COLOR = { 0.93, 0.79, 0.0, 0.8 }
 CraftSim.CRAFT_LOG.UI.STAT_COMPARISON_GRAPH_EXPECTED_LINE_COLOR = { 0.0, 1.0, 0.0, 0.8 }
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.CraftLog.UI")
+local Logger = CraftSim.DEBUG:RegisterLogger("CraftLog.UI")
 
 function CraftSim.CRAFT_LOG.UI:Init()
     ---@class CraftSim.CRAFT_LOG.LOG_FRAME : GGUI.Frame
@@ -33,7 +33,7 @@ function CraftSim.CRAFT_LOG.UI:Init()
         closeable = true,
         moveable = true,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_CRAFT_LOG"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_CRAFT_LOG"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = "DIALOG",
@@ -86,149 +86,144 @@ function CraftSim.CRAFT_LOG.UI:InitLogFrame(frame)
     local craftLogX = 250
     local craftLogY = 150
 
-    frame.content.craftResultsOptionsButton = GGUI.Button {
+    frame.content.craftResultsOptionsButton = CraftSim.WIDGETS.OptionsButton {
         parent = frame.content,
         anchorPoints = { { anchorParent = frame.title.frame, anchorA = "LEFT", anchorB = "RIGHT", offsetX = 5 } },
-        cleanTemplate = true,
-        buttonTextureOptions = CraftSim.CONST.BUTTON_TEXTURE_OPTIONS.OPTIONS,
-        sizeX = 20, sizeY = 20,
-        clickCallback = function(_, _)
-            MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
-                local disableCB = rootDescription:CreateCheckbox(
-                    L("CRAFT_LOG_DISABLE_CHECKBOX"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_DISABLE")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_DISABLE")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_DISABLE",
-                            newValue)
-                    end)
+        menuUtilCallback = function(ownerRegion, rootDescription)
+            local disableCB = rootDescription:CreateCheckbox(
+                L("CRAFT_LOG_DISABLE_CHECKBOX"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_DISABLE")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_DISABLE")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_DISABLE",
+                        newValue)
+                end)
 
-                disableCB:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_AddInstructionLine(tooltip,
-                        L("CRAFT_LOG_DISABLE_CHECKBOX_TOOLTIP"))
-                end);
+            disableCB:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip,
+                    L("CRAFT_LOG_DISABLE_CHECKBOX_TOOLTIP"))
+            end);
 
-                local disableADVData = rootDescription:CreateCheckbox(
-                    f.r("Disable ") .. " Advanced Data Processing",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_DISABLE_ADV_DATA")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_DISABLE_ADV_DATA")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_DISABLE_ADV_DATA",
-                            newValue)
-                    end)
+            local disableADVData = rootDescription:CreateCheckbox(
+                f.r("Disable ") .. " Advanced Data Processing",
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_DISABLE_ADV_DATA")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_DISABLE_ADV_DATA")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_DISABLE_ADV_DATA",
+                        newValue)
+                end)
 
-                disableADVData:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_AddInstructionLine(tooltip,
-                        "Disables the recording of advanced log data to save RAM and CPU during crafting")
-                end);
+            disableADVData:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip,
+                    "Disables the recording of advanced log data to save RAM and CPU during crafting")
+            end);
 
-                local ignoreWorkOrdersCB = rootDescription:CreateCheckbox(
-                    f.r("Ignore ") .. "Work Orders",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_IGNORE_WORK_ORDERS")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_IGNORE_WORK_ORDERS")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_IGNORE_WORK_ORDERS",
-                            newValue)
-                    end)
+            local ignoreWorkOrdersCB = rootDescription:CreateCheckbox(
+                f.r("Ignore ") .. "Work Orders",
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_IGNORE_WORK_ORDERS")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_IGNORE_WORK_ORDERS")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_IGNORE_WORK_ORDERS",
+                        newValue)
+                end)
 
-                local showAdvancedLogCB = rootDescription:CreateCheckbox(
-                    "Show " .. f.l("Advanced Craft Log"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_SHOW_ADV_LOG")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_SHOW_ADV_LOG")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_SHOW_ADV_LOG",
-                            newValue)
+            local showAdvancedLogCB = rootDescription:CreateCheckbox(
+                "Show " .. f.l("Advanced Craft Log"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_SHOW_ADV_LOG")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_SHOW_ADV_LOG")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_SHOW_ADV_LOG",
+                        newValue)
 
-                        if newValue then
-                            CraftSim.CRAFT_LOG.advFrame:Show()
-                            -- also update
-                            local recipeData = CraftSim.INIT.currentRecipeData
-                            if recipeData then
-                                self:UpdateAdvancedCraftLogDisplay(recipeData.recipeID)
-                            end
-                        else
-                            CraftSim.CRAFT_LOG.advFrame:Hide()
+                    if newValue then
+                        CraftSim.CRAFT_LOG.advFrame:Show()
+                        -- also update
+                        local recipeData = CraftSim.MODULES.recipeData
+                        if recipeData then
+                            self:UpdateAdvancedCraftLogDisplay(recipeData.recipeID)
                         end
-                    end)
+                    else
+                        CraftSim.CRAFT_LOG.advFrame:Hide()
+                    end
+                end)
 
-                local hideBlizzardCraftingLog = rootDescription:CreateCheckbox(
-                    "Hide " .. f.bb("Blizzard Default Crafting Log"),
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG",
-                            newValue)
+            local hideBlizzardCraftingLog = rootDescription:CreateCheckbox(
+                "Hide " .. f.bb("Blizzard Default Crafting Log"),
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_HIDE_BLIZZARD_CRAFTING_LOG",
+                        newValue)
 
-                        if newValue then
-                            ProfessionsFrame.CraftingPage.CraftingOutputLog:UnregisterAllEvents()
-                            ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:UnregisterAllEvents()
-                            if ProfessionsFrame.CraftingPage.CraftingOutputLog:IsVisible() then
-                                ProfessionsFrame.CraftingPage.CraftingOutputLog:Hide()
-                            elseif ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:IsVisible() then
-                                ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:Hide()
-                            end
-                        else
-                            ProfessionsFrame.CraftingPage.CraftingOutputLog:RegisterEvent(
-                                "TRADE_SKILL_ITEM_CRAFTED_RESULT")
-                            ProfessionsFrame.CraftingPage.CraftingOutputLog:RegisterEvent(
-                                "TRADE_SKILL_CURRENCY_REWARD_RESULT")
-                            ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:RegisterEvent(
-                                "TRADE_SKILL_ITEM_CRAFTED_RESULT")
-                            ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:RegisterEvent(
-                                "TRADE_SKILL_CURRENCY_REWARD_RESULT")
+                    if newValue then
+                        ProfessionsFrame.CraftingPage.CraftingOutputLog:UnregisterAllEvents()
+                        ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:UnregisterAllEvents()
+                        if ProfessionsFrame.CraftingPage.CraftingOutputLog:IsVisible() then
+                            ProfessionsFrame.CraftingPage.CraftingOutputLog:Hide()
+                        elseif ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:IsVisible() then
+                            ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:Hide()
                         end
-                    end)
-
-                hideBlizzardCraftingLog:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_AddInstructionLine(tooltip,
-                        "Hides the default UI " .. f.bb("Crafting Output Log") .. " when crafting");
+                    else
+                        ProfessionsFrame.CraftingPage.CraftingOutputLog:RegisterEvent(
+                            "TRADE_SKILL_ITEM_CRAFTED_RESULT")
+                        ProfessionsFrame.CraftingPage.CraftingOutputLog:RegisterEvent(
+                            "TRADE_SKILL_CURRENCY_REWARD_RESULT")
+                        ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:RegisterEvent(
+                            "TRADE_SKILL_ITEM_CRAFTED_RESULT")
+                        ProfessionsFrame.OrdersPage.OrderView.CraftingOutputLog:RegisterEvent(
+                            "TRADE_SKILL_CURRENCY_REWARD_RESULT")
+                    end
                 end)
 
-                local autoShowCB = rootDescription:CreateCheckbox(
-                    f.g("Auto Show ") .. "on Craft",
-                    function()
-                        return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_AUTO_SHOW")
-                    end, function()
-                        local newValue = not CraftSim.DB.OPTIONS:Get(
-                            "CRAFT_LOG_AUTO_SHOW")
-                        CraftSim.DB.OPTIONS:Save("CRAFT_LOG_AUTO_SHOW",
-                            newValue)
-                    end)
-
-                hideBlizzardCraftingLog:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_AddInstructionLine(tooltip,
-                        "Hides the default UI " .. f.bb("Crafting Output Log") .. " when crafting");
-                end)
-
-
-                -- TODO: Fix/Refactor and Reimplement
-                local exportOptions = rootDescription:CreateButton(f.l("Export Data Feature - WIP"))
-                exportOptions:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_AddInstructionLine(tooltip,
-                        f.l("Feature will be reworked and reimplemented in a future update"));
-                end)
-                -- local exportOptions = rootDescription:CreateButton("Export Data")
-
-                -- exportOptions:CreateButton("as " .. f.bb("JSON"), function()
-                --     local json = CraftSim.CRAFT_LOG:ExportJSON()
-                --     CraftSim.UTIL:ShowTextCopyBox(json)
-                -- end)
-
-                local clearDataButton = rootDescription:CreateButton(f.r("Clear Data"), function()
-                    CraftSim.CRAFT_LOG:ClearData()
-                end)
+            hideBlizzardCraftingLog:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip,
+                    "Hides the default UI " .. f.bb("Crafting Output Log") .. " when crafting");
             end)
-        end
+
+            local autoShowCB = rootDescription:CreateCheckbox(
+                f.g("Auto Show ") .. "on Craft",
+                function()
+                    return CraftSim.DB.OPTIONS:Get("CRAFT_LOG_AUTO_SHOW")
+                end, function()
+                    local newValue = not CraftSim.DB.OPTIONS:Get(
+                        "CRAFT_LOG_AUTO_SHOW")
+                    CraftSim.DB.OPTIONS:Save("CRAFT_LOG_AUTO_SHOW",
+                        newValue)
+                end)
+
+            hideBlizzardCraftingLog:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip,
+                    "Hides the default UI " .. f.bb("Crafting Output Log") .. " when crafting");
+            end)
+
+
+            -- TODO: Fix/Refactor and Reimplement
+            local exportOptions = rootDescription:CreateButton(f.l("Export Data Feature - WIP"))
+            exportOptions:SetTooltip(function(tooltip, elementDescription)
+                GameTooltip_AddInstructionLine(tooltip,
+                    f.l("Feature will be reworked and reimplemented in a future update"));
+            end)
+            -- local exportOptions = rootDescription:CreateButton("Export Data")
+
+            -- exportOptions:CreateButton("as " .. f.bb("JSON"), function()
+            --     local json = CraftSim.CRAFT_LOG:ExportJSON()
+            --     CraftSim.UTIL:ShowTextCopyBox(json)
+            -- end)
+
+            local clearDataButton = rootDescription:CreateButton(f.r("Clear Data"), function()
+                CraftSim.CRAFT_LOG:ClearData()
+            end)
+        end,
     }
 
     frame.content.backgroundFrame = GGUI.Frame {
@@ -294,7 +289,7 @@ function CraftSim.CRAFT_LOG.UI:InitLogFrame(frame)
             row.itemCountColumn.text = GGUI.Text {
                 parent = row.itemCountColumn, anchorPoints = { { anchorParent = row.itemCountColumn } },
                 scale = 0.9,
-                fixedWidth = 25
+                fixedWidth = 30
             }
 
             row.itemLinkColumn.text = GGUI.Text {
@@ -338,7 +333,7 @@ function CraftSim.CRAFT_LOG.UI:InitAdvancedLogFrame(frame)
         parent = frame.content, anchorPoints = {
         { anchorParent = frame.content,     anchorA = "TOPRIGHT", anchorB = "TOPRIGHT", offsetY = -16, offsetX = -10 },
         { anchorParent = frame.title.frame, anchorA = "LEFT",     anchorB = "RIGHT" }, },
-        prefix = L(CraftSim.CONST.TEXT.CRAFT_LOG_CALCULATION_COMPARISON_NUM_CRAFTS_PREFIX),
+        prefix = L("CRAFT_LOG_CALCULATION_COMPARISON_NUM_CRAFTS_PREFIX"),
     }
 
     local reagentCombinationIDsSaveTable = CraftSim.DB.OPTIONS:Get(
@@ -351,7 +346,7 @@ function CraftSim.CRAFT_LOG.UI:InitAdvancedLogFrame(frame)
         label = "Crafting Reagents Filter",
         menuUtilCallback = function(ownerRegion, rootDescription)
             -- get currently viewed recipe craft data
-            local recipeData = CraftSim.INIT.currentRecipeData
+            local recipeData = CraftSim.MODULES.recipeData
             if not recipeData then return end
 
             local sessionData = CraftSim.CRAFT_LOG.currentSessionData
@@ -770,8 +765,8 @@ function CraftSim.CRAFT_LOG.UI:InitCalculationComparisonTab(calculationCompariso
             hoverRGBA = CraftSim.CONST.FRAME_LIST_SELECTION_COLORS.HOVER_LIGHT_WHITE,
             selectedRGBA = CraftSim.CONST.FRAME_LIST_SELECTION_COLORS.SELECTED_LIGHT_WHITE,
             selectionCallback = function(row, userInput)
-                if CraftSim.INIT.currentRecipeData and userInput then
-                    CraftSim.CRAFT_LOG.UI:UpdateAdvancedCraftLogDisplay(CraftSim.INIT.currentRecipeData.recipeID)
+                if CraftSim.MODULES.recipeData and userInput then
+                    CraftSim.CRAFT_LOG.UI:UpdateAdvancedCraftLogDisplay(CraftSim.MODULES.recipeData.recipeID)
                 end
             end
         },
@@ -923,8 +918,14 @@ function CraftSim.CRAFT_LOG.UI:UpdateCraftLogDisplay(craftResult, recipeData)
 
         if craftResult.triggeredResourcefulness then
             for _, savedReagent in pairs(craftResult.savedReagents) do
-                local itemLink = savedReagent.item:GetItemLink()
-                resourcesText = string.format("%s\n %dx %s", resourcesText, savedReagent.quantity, itemLink)
+                if savedReagent:IsCurrency() then
+                    local currencyLink = C_CurrencyInfo.GetCurrencyLink(savedReagent.currencyID) or
+                    savedReagent.currencyName
+                    resourcesText = string.format("%s\n %dx %s", resourcesText, savedReagent.quantity, currencyLink or "")
+                else
+                    local itemLink = savedReagent.item:GetItemLink()
+                    resourcesText = string.format("%s\n %dx %s", resourcesText, savedReagent.quantity, itemLink)
+                end
             end
 
             savedCostsText = CraftSim.UTIL:FormatMoney(craftResult.savedCosts, true)
@@ -959,17 +960,18 @@ function CraftSim.CRAFT_LOG.UI:UpdateCraftLogDisplay(craftResult, recipeData)
 
         local commissionText = ""
         if craftResult.isWorkOrder then
-            local commission = craftResult.orderData.tipAmount - craftResult.orderData.consortiumCut
+            local commission = (tonumber(craftResult.orderData.tipAmount) or 0) -
+            (tonumber(craftResult.orderData.consortiumCut) or 0)
             commissionText = CraftSim.UTIL:FormatMoney(commission, true)
         end
 
         local messageText =
             resultsText ..
-            L(CraftSim.CONST.TEXT.CRAFT_LOG_LOG_1) .. profitText .. "\n" ..
-            ((craftResult.triggeredIngenuity and (f.gold(L(CraftSim.CONST.TEXT.CRAFT_LOG_LOG_2)) .. savedConcentrationText .. "\n")) or "") ..
+            L("CRAFT_LOG_LOG_1") .. profitText .. "\n" ..
+            ((craftResult.triggeredIngenuity and (f.gold(L("CRAFT_LOG_LOG_2")) .. savedConcentrationText .. "\n")) or "") ..
             ((craftResult.isWorkOrder and (f.gold("Commission: ") .. commissionText .. "\n")) or "") ..
-            ((craftResult.triggeredMulticraft and (f.e(L(CraftSim.CONST.TEXT.CRAFT_LOG_LOG_3)) .. "\n" .. multicraftExtraItemsText)) or "") ..
-            ((craftResult.triggeredResourcefulness and (f.g(L(CraftSim.CONST.TEXT.CRAFT_LOG_LOG_4) .. savedCostsText) .. resourcesText)) or "")
+            ((craftResult.triggeredMulticraft and (f.e(L("CRAFT_LOG_LOG_3")) .. "\n" .. multicraftExtraItemsText)) or "") ..
+            ((craftResult.triggeredResourcefulness and (f.g(L("CRAFT_LOG_LOG_4") .. savedCostsText) .. resourcesText)) or "")
         craftLog:AddMessage("\n" .. messageText)
     end
     -- FrameList
@@ -1239,15 +1241,24 @@ function CraftSim.CRAFT_LOG.UI:UpdateReagentDetails(craftRecipeData)
             ---@param row CraftSim.CRAFT_LOG_ADV.SAVED_REAGENTS_LIST.ROW
                 function(row)
                     row.craftResultSavedReagent = craftResultReagent
-                    craftResultReagent.item:ContinueOnItemLoad(function ()
-                        row.itemColumn.text:SetText(craftResultReagent.item:GetItemLink())
+                    if craftResultReagent:IsCurrency() then
+                        local currencyLink = C_CurrencyInfo.GetCurrencyLink(craftResultReagent.currencyID)
+                        row.itemColumn.text:SetText(currencyLink or craftResultReagent.currencyName or
+                        ("Currency:" .. tostring(craftResultReagent.currencyID)))
                         row.countColumn.text:SetText(craftResultReagent.quantity or 0)
-                        row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(-craftResultReagent.costs, true))
-                        row.tooltipOptions = {
-                            anchor = "ANCHOR_CURSOR_RIGHT",
-                            itemID = craftResultReagent.item:GetItemID(),
-                        }
-                    end)
+                        row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(0, true))
+                        row.tooltipOptions = nil
+                    else
+                        craftResultReagent.item:ContinueOnItemLoad(function()
+                            row.itemColumn.text:SetText(craftResultReagent.item:GetItemLink())
+                            row.countColumn.text:SetText(craftResultReagent.quantity or 0)
+                            row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(-craftResultReagent.costs, true))
+                            row.tooltipOptions = {
+                                anchor = "ANCHOR_CURSOR_RIGHT",
+                                itemID = craftResultReagent.item:GetItemID(),
+                            }
+                        end)
+                    end
                 end)
         end
 
@@ -1267,17 +1278,26 @@ function CraftSim.CRAFT_LOG.UI:UpdateReagentDetails(craftRecipeData)
             ---@param row CraftSim.CRAFT_LOG_ADV.SAVED_REAGENTS_LIST.ROW
                 function(row)
                     row.craftResultSavedReagent = craftResultSavedReagent
-                    craftResultSavedReagent.item:ContinueOnItemLoad(
-                        function ()
-                            row.itemColumn.text:SetText(craftResultSavedReagent.item:GetItemLink())
-                            row.countColumn.text:SetText(craftResultSavedReagent.quantity or 0)
-                            row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(craftResultSavedReagent.costs, true))
-                            row.tooltipOptions = {
-                                anchor = "ANCHOR_CURSOR_RIGHT",
-                                itemID = craftResultSavedReagent.item:GetItemID(),
-                            }
-                        end
-                    )
+                    if craftResultSavedReagent:IsCurrency() then
+                        local currencyLink = C_CurrencyInfo.GetCurrencyLink(craftResultSavedReagent.currencyID)
+                        row.itemColumn.text:SetText(currencyLink or craftResultSavedReagent.currencyName or
+                        ("Currency:" .. tostring(craftResultSavedReagent.currencyID)))
+                        row.countColumn.text:SetText(craftResultSavedReagent.quantity or 0)
+                        row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(0, true))
+                        row.tooltipOptions = nil
+                    else
+                        craftResultSavedReagent.item:ContinueOnItemLoad(
+                            function()
+                                row.itemColumn.text:SetText(craftResultSavedReagent.item:GetItemLink())
+                                row.countColumn.text:SetText(craftResultSavedReagent.quantity or 0)
+                                row.costColumn.text:SetText(CraftSim.UTIL:FormatMoney(craftResultSavedReagent.costs, true))
+                                row.tooltipOptions = {
+                                    anchor = "ANCHOR_CURSOR_RIGHT",
+                                    itemID = craftResultSavedReagent.item:GetItemID(),
+                                }
+                            end
+                        )
+                    end
                 end)
         end
 
@@ -1409,7 +1429,14 @@ function CraftSim.CRAFT_LOG.UI:UpdateResultAnalysis(craftRecipeData)
         for _, craftResultItem in ipairs(craftResultItems.resultItems) do
             local itemLink = craftResultItem.item:GetItemLink()
             local count = craftResultItem.quantity
-            local value = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(itemLink) * CraftSim.CONST.AUCTION_HOUSE_CUT
+            local itemID = GUTIL:GetItemIDByLink(itemLink)
+            local value
+            if CraftSim.UTIL:IsGreyItem(itemID) then
+                -- Grey/junk items cannot be sold on the AH; use vendor sell price directly (no AH cut)
+                value = CraftSim.UTIL:GetVendorSellPriceByItemID(itemID)
+            else
+                value = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(itemLink) * CraftSim.CONST.AUCTION_HOUSE_CUT
+            end
             if isWorkOrder then
                 value = 0
             end
@@ -1444,7 +1471,7 @@ end
 ---@param recipeID RecipeID last crafted recipeID
 function CraftSim.CRAFT_LOG.UI:UpdateAdvancedCraftLogDisplay(recipeID)
     local advFrame = CraftSim.CRAFT_LOG.advFrame
-    local recipeData = CraftSim.INIT.currentRecipeData
+    local recipeData = CraftSim.MODULES.recipeData
 
     -- only update if its the shown recipeID otherwise no need
     if not recipeData or recipeData.recipeID ~= recipeID then return end

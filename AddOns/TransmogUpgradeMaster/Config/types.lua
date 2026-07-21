@@ -38,6 +38,26 @@
 --- @class NumyConfig_SoundSelectorMixin: SettingsDropdownControlTemplate
 --- @field PreviewIcon Button
 
+--- @class NumyConfig_ExpandSettingData
+--- @field name string
+--- @field nameGetter fun(): string
+--- @field tooltip string?
+--- @field checkboxTooltip string?
+--- @field expanded boolean
+--- @field setting AddOnSettingMixin?
+
+--- @class NumyConfig_ExpandMixin: EventFrame
+--- @field Button NumyConfig_Expand_Button
+--- @field Tooltip DefaultTooltipMixin
+
+--- @class NumyConfig_Expand_Button: Button
+--- @field Left Texture
+--- @field Right Texture
+--- @field Text FontString
+--- @field Checkbox NumyConfig_Expand_Checkbox
+
+--- @class NumyConfig_Expand_Checkbox: CheckButton, SettingsCheckboxMixin
+
 --- @class NumyConfig_TextMixin: Frame, DefaultTooltipMixin
 --- @field Text FontString
 
@@ -65,7 +85,7 @@
 --- @return NumyConfig_SliderOptions
 function Settings.CreateSliderOptions(minValue, maxValue, rate) end
 
---- @alias NumyConfig_DropDownOptions table<number, string|{ text: string, label: string?, tooltip: string?, value: any }>
+--- @alias NumyConfig_DropDownOptions table<number, string|{ text: string, label: string?, tooltip: string?, value: any, _actualValue: any? }>
 
 -------------------------------------------------------------
 --- @class NumyConfig_AceAddon: AceAddon
@@ -83,6 +103,9 @@ function NumyConfig_AceAddon:IterateModules() end
 --- @class NumyConfig_Module: AceAddon
 --- @field BuildConfig nil|fun(self: NumyConfig_Module, configBuilder: NumyConfigBuilder, db: table) # db = the module's private database
 local Module = {};
+
+Module.NewModule = NumyConfig_AceAddon.NewModule;
+Module.IterateModules = NumyConfig_AceAddon.IterateModules;
 
 --- @return string # The description of the module. Will be displayed in the options
 function Module:GetDescription() end

@@ -1,8 +1,8 @@
-## Interface: 120000
+## Interface: 120001
 ## Title: Silent World Quests
 ## Notes: Toggles World Quest popups and narration on or off.
 ## Author: Sharpedge-Gaming
-## Version: 1.6
+## Version: 1.7
 ## IconTexture: Interface\AddOns\SilentWorldQuests\Icon.png
 ## SavedVariables: SilentWorldQuestsDB
 

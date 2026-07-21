@@ -91,13 +91,12 @@ do -- TenSettingsFrame
 			revert:SetSize(110, 24)
 			revert:SetPoint("LEFT", defaults, "RIGHT", 4, 0)
 			revert:SetText(REVERT)
-			local drop = CreateFrame("Frame", nil, revert, "UIDropDownMenuTemplate")
+			local drop = XU:Create("DropDown", nil, revert)
+			drop:SetAllPoints()
+			drop:Hide()
+			drop.displayMode = "MENU"
 			UIDropDownMenu_SetAnchor(drop, 0, 2, "BOTTOM", revert, "TOP")
-			UIDropDownMenu_SetDisplayMode(drop, "MENU")
-			revert:SetScript("OnClick", function()
-				ToggleDropDownMenu(1, nil, drop)
-				PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
-			end)
+			revert:SetScript("OnClick", function() drop:Click() end)
 			function revert:HandlesGlobalMouseEvent(button, _ev)
 				return button == "LeftButton"
 			end
@@ -744,7 +743,12 @@ do -- M:Show{Prompt,Alert,Copy}Overlay(...)
 		promptInfo.prompt:SetWidth(380)
 		promptInfo.detail:SetWidth(380)
 
-		promptInfo.cancel:SetScript("OnClick", function() promptFrame:Hide() end)
+		promptInfo.cancel:SetScript("OnClick", function()
+			if promptInfo.callback and promptInfo.callbackOnCancel then
+				promptInfo.callback(promptInfo.editBox, false)
+			end
+			promptFrame:Hide()
+		end)
 		promptInfo.editBox:SetScript("OnTextChanged", function(self)
 			promptInfo.accept:SetEnabled(promptInfo.callback == nil or promptInfo.callback(self, self:GetText() or "", false, promptInfo.owner))
 		end)
@@ -761,6 +765,7 @@ do -- M:Show{Prompt,Alert,Copy}Overlay(...)
 		local showEditBox, editBox = editBoxWidth ~= false, promptInfo.editBox
 		editText = showEditBox and type(editText) == "string" and editText or ""
 		promptInfo.owner, promptInfo.callback, promptInfo.initEditText = frame, callback, nil
+		promptInfo.callbackOnCancel = acceptText == false
 		promptInfo.title:SetText(title or "")
 		promptInfo.prompt:SetText(prompt or "")
 		promptInfo.detail:SetText(explainText or "")
@@ -798,8 +803,8 @@ do -- M:Show{Prompt,Alert,Copy}Overlay(...)
 			self:SetCursorPosition(0)
 		end
 	end
-	function M:ShowAlertOverlay(frame, title, message, dismissText)
-		return M:ShowPromptOverlay(frame, title, message, nil, false, nil, false, dismissText)
+	function M:ShowAlertOverlay(frame, title, message, dismissText, callback)
+		return M:ShowPromptOverlay(frame, title, message, nil, false, callback, false, dismissText)
 	end
 	function M:ShowCopyOverlay(frame, title, message, copyText, explainText, cancelText, boxWidth)
 		M:ShowPromptOverlay(frame, title, message, explainText, false, false, boxWidth or nil, cancelText, copyText)

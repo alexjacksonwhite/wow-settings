@@ -29,21 +29,21 @@ CraftSim.CONCENTRATION_TRACKER.UI.FORMAT_MODE = {
 }
 
 CraftSim.CONCENTRATION_TRACKER.UI.SORT_MODE_LOCALIZATION_IDS = {
-    CHARACTER = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_SORT_MODE_CHARACTER,
-    CONCENTRATION = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_SORT_MODE_CONCENTRATION,
-    PROFESSION = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_SORT_MODE_PROFESSION,
+    CHARACTER = "CONCENTRATION_TRACKER_SORT_MODE_CHARACTER",
+    CONCENTRATION = "CONCENTRATION_TRACKER_SORT_MODE_CONCENTRATION",
+    PROFESSION = "CONCENTRATION_TRACKER_SORT_MODE_PROFESSION",
 }
 
 CraftSim.CONCENTRATION_TRACKER.UI.FORMAT_MODE_LOCALIZATION_IDS = {
-    EUROPE_MAX_DATE = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_FORMAT_MODE_EUROPE_MAX_DATE,
-    AMERICA_MAX_DATE = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_FORMAT_MODE_AMERICA_MAX_DATE,
-    HOURS_LEFT = CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_FORMAT_MODE_HOURS_LEFT,
+    EUROPE_MAX_DATE = "CONCENTRATION_TRACKER_FORMAT_MODE_EUROPE_MAX_DATE",
+    AMERICA_MAX_DATE = "CONCENTRATION_TRACKER_FORMAT_MODE_AMERICA_MAX_DATE",
+    HOURS_LEFT = "CONCENTRATION_TRACKER_FORMAT_MODE_HOURS_LEFT",
 }
 
 local f = GUTIL:GetFormatter()
 local L = CraftSim.UTIL:GetLocalizer()
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.ConcentrationTracker.UI")
+local Logger = CraftSim.DEBUG:RegisterLogger("ConcentrationTracker.UI")
 
 function CraftSim.CONCENTRATION_TRACKER.UI:Init()
     local sizeX = 220
@@ -117,7 +117,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI:Init()
             tooltipOptions = {
                 anchor = "ANCHOR_CURSOR_RIGHT",
                 owner = content,
-                text = "Pin Overview",
+                text = L("CONCENTRATION_TRACKER_PIN_TOOLTIP"),
             },
             clickCallback = function()
                 local nowPinned = not CraftSim.DB.OPTIONS:Get("CONCENTRATION_TRACKER_PINNED")
@@ -184,7 +184,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
             parent = content,
             anchorParent = content,
             offsetY = -2,
-            label = "List",
+            label = L("CONCENTRATION_TRACKER_LIST_TAB_LABEL"),
         },
         parent = content,
         anchorParent = content,
@@ -202,7 +202,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
             anchorParent = content.listTab.button,
             anchorA = "LEFT",
             anchorB = "RIGHT",
-            label = "Options",
+            label = L("CONCENTRATION_TRACKER_OPTIONS_TAB_LABEL"),
         },
         parent = content,
         anchorParent = content,
@@ -220,16 +220,16 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
     content.listTab.content.concentrationList = GGUI.FrameList {
         columnOptions = {
             {
-                label = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_LABEL_CRAFTER),
+                label = CraftSim.LOCAL:GetText("CONCENTRATION_TRACKER_LABEL_CRAFTER"),
                 width = 160,
             },
             {
-                label = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_LABEL_CURRENT),
+                label = CraftSim.LOCAL:GetText("CONCENTRATION_TRACKER_LABEL_CURRENT"),
                 width = 70,
                 justifyOptions = { type = "H", align = "CENTER" },
             },
             {
-                label = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_LABEL_MAX),
+                label = CraftSim.LOCAL:GetText("CONCENTRATION_TRACKER_LABEL_MAX"),
                 width = 90,
                 justifyOptions = { type = "H", align = "CENTER" },
             }
@@ -240,6 +240,13 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
             local crafterProfessionColumn = columns[1]
             local concentrationColumn = columns[2]
             local maxedColumn = columns[3]
+
+            local hlColor = CraftSim.CONST.FRAME_LIST_SELECTION_COLORS.CURRENT_PLAYER_LIGHT_YELLOW
+            row.characterHighlight = row.frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+            row.characterHighlight:SetDrawLayer("BACKGROUND", -8)
+            row.characterHighlight:SetAllPoints(row.frame)
+            row.characterHighlight:SetColorTexture(hlColor[1], hlColor[2], hlColor[3], hlColor[4])
+            row.characterHighlight:Hide()
 
             crafterProfessionColumn.text = GGUI.Text {
                 parent = crafterProfessionColumn, anchorPoints = { { anchorParent = crafterProfessionColumn, anchorA = "LEFT", anchorB = "LEFT" } },
@@ -267,9 +274,9 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
             noSelectionColor = true,
             selectionCallback = function(row, userInput)
                 if IsMouseButtonDown("RightButton") then
-                    MenuUtil.CreateContextMenu(UIParent, function(ownerRegion, rootDescription)
+                    CraftSim.WIDGETS.ContextMenu.Open(UIParent, function(ownerRegion, rootDescription)
                         rootDescription:CreateTitle(row.crafterProfessionText)
-                        rootDescription:CreateButton("Remove and Blacklist", function()
+                        rootDescription:CreateButton(L("CONCENTRATION_TRACKER_LIST_TAB_REMOVE_AND_BLACKLIST"), function()
                             CraftSim.CONCENTRATION_TRACKER:BlacklistData(row.crafterUID, row.profession)
                             CraftSim.CONCENTRATION_TRACKER.UI:UpdateTrackerDisplay()
                         end)
@@ -283,7 +290,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
     content.optionsTab.content.clearBlacklistButton = GGUI.Button {
         parent = content.optionsTab.content,
         anchorPoints = { { anchorParent = content.optionsTab.content, anchorA = "TOP", anchorB = "TOP", offsetY = -25 } },
-        label = "Clear Blacklist",
+        label = L("CONCENTRATION_TRACKER_OPTIONS_TAB_CLEAR_BLACKLIST"),
         adjustWidth = true,
         sizeX = 30,
         clickCallback = function()
@@ -317,7 +324,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
     content.optionsTab.content.sortModeLabel = GGUI.Text {
         parent = content.optionsTab.content,
         anchorPoints = { { anchorParent = content.optionsTab.content.sortModeDropdown, anchorA = "RIGHT", anchorB = "LEFT", offsetX = -10 } },
-        text = "Sort Mode: "
+        text = L("CONCENTRATION_TRACKER_OPTIONS_TAB_SORT_MODE")
     }
 
     local intialFormatModeValue = CraftSim.DB.OPTIONS:Get("CONCENTRATION_TRACKER_FORMAT_MODE")
@@ -339,6 +346,10 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
                 CraftSim.DB.OPTIONS:Save("CONCENTRATION_TRACKER_FORMAT_MODE", formatModeOption)
                 dropdown:SetDefaultText(formatModeLabel)
                 CraftSim.CONCENTRATION_TRACKER.UI:UpdateDisplay()
+                CraftSim.CRAFTQ.UI:UpdateDisplay()
+                if CraftSim.SIMULATION_MODE and CraftSim.SIMULATION_MODE.recipeData then
+                    CraftSim.SIMULATION_MODE.UI:UpdateCraftingDetailsPanel()
+                end
             end)
         end
     end)
@@ -346,7 +357,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI.InitTrackerFrame()
     content.optionsTab.content.formatModeLabel = GGUI.Text {
         parent = content.optionsTab.content,
         anchorPoints = { { anchorParent = content.optionsTab.content.formatModeDropdown, anchorA = "RIGHT", anchorB = "LEFT", offsetX = -10 } },
-        text = "Time Format: "
+        text = L("CONCENTRATION_TRACKER_OPTIONS_TAB_TIME_FORMAT")
     }
 end
 
@@ -395,6 +406,11 @@ function CraftSim.CONCENTRATION_TRACKER.UI:UpdateTrackerDisplay()
                 row.crafterProfessionText = crafterProfessionText
                 row.crafterUID = crafterUID
                 row.profession = professionConcentrationData.profession
+                if crafterUID == CraftSim.UTIL:GetPlayerCrafterUID() then
+                    row.characterHighlight:Show()
+                else
+                    row.characterHighlight:Hide()
+                end
                 crafterProfessionColumn.text:SetText(crafterProfessionText)
 
                 local concentrationData = CraftSim.ConcentrationData:Deserialize(professionConcentrationData
@@ -409,12 +425,27 @@ function CraftSim.CONCENTRATION_TRACKER.UI:UpdateTrackerDisplay()
                 local concentrationFull = currentConcentration >= concentrationData.maxQuantity
 
                 if concentrationFull then
-                    maxedColumnText = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_MAX)
+                    maxedColumnText = CraftSim.LOCAL:GetText("CONCENTRATION_TRACKER_MAX")
                 else
                     maxedColumnText = f.bb(CraftSim.CONCENTRATION_TRACKER:GetMaxFormatByFormatMode(concentrationData))
                 end
 
                 maxedColumn.text:SetText(maxedColumnText)
+
+                local moxieQty, hasMoxieCurrency = CraftSim.CONCENTRATION_TRACKER:GetListRowMoxieQuantity(crafterUID,
+                    professionConcentrationData.profession,
+                    professionConcentrationData.expansionID)
+                if hasMoxieCurrency then
+                    local moxieDisplay = moxieQty ~= nil and BreakUpLargeNumbers(moxieQty)
+                        or L("CONCENTRATION_TRACKER_LIST_ROW_MOXIE_UNKNOWN")
+                    row.tooltipOptions = {
+                        anchor = "ANCHOR_CURSOR",
+                        owner = row.frame,
+                        text = string.format(L("CONCENTRATION_TRACKER_LIST_ROW_MOXIE"), moxieDisplay),
+                    }
+                else
+                    row.tooltipOptions = nil
+                end
             end)
         end
     end
@@ -455,7 +486,7 @@ function CraftSim.CONCENTRATION_TRACKER.UI:UpdateDisplay()
     content.maxValue:SetText(concentrationData.maxQuantity)
 
     if currentConcentration >= concentrationData.maxQuantity then
-        content.maxTimer:SetText(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.CONCENTRATION_TRACKER_FULL))
+        content.maxTimer:SetText(CraftSim.LOCAL:GetText("CONCENTRATION_TRACKER_FULL"))
     else
         content.maxTimer:SetText(f.bb(CraftSim.CONCENTRATION_TRACKER:GetMaxFormatByFormatMode(concentrationData)))
     end

@@ -1,5 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <Frame name="LibEQOLa0dc638_SettingsListSectionHintTemplate" mixin="SettingsListSectionHeaderMixin" virtual="true">
+    <Frame name="LibEQOL1fe5271_SettingsListSectionHintTemplate" mixin="SettingsListSectionHeaderMixin" virtual="true">
         <Size x="30" y="29"/>
         <Layers>
         <Layer level="OVERLAY">
@@ -23,7 +23,7 @@
         </Scripts>
     </Frame>
 
-     <Button name="LibEQOLa0dc638_MultiDropdownTemplate"
+     <Button name="LibEQOL1fe5271_MultiDropdownTemplate"
         virtual="true"
         inherits="SettingsDropdownControlTemplate"
         mixin="LibEQOL_MultiDropdownMixin">
@@ -40,13 +40,23 @@
         </Layers>
     </Button>
 
-    <Button name="LibEQOLa0dc638_ScrollDropdownTemplate"
+    <Button name="LibEQOL1fe5271_ScrollDropdownTemplate"
         virtual="true"
         inherits="SettingsDropdownControlTemplate"
         mixin="LibEQOL_ScrollDropdownMixin">
     </Button>
 
-    <Frame name="LibEQOLa0dc638_ColorOverridesPanel" mixin="LibEQOL_ColorOverridesMixin" virtual="true">
+    <Frame name="LibEQOL1fe5271_InputControlTemplate"
+        virtual="true"
+        inherits="SettingsListElementTemplate"
+        mixin="LibEQOL_InputControlMixin">
+        <Size x="280" y="26"/>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+        </Scripts>
+    </Frame>
+
+    <Frame name="LibEQOL1fe5271_ColorOverridesPanel" mixin="LibEQOL_ColorOverridesMixin" virtual="true">
 		<Size x="200" y="60"/>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -78,7 +88,7 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="LibEQOLa0dc638_ColorOverridesPanelNoHead" 
+	<Frame name="LibEQOL1fe5271_ColorOverridesPanelNoHead" 
 		mixin="LibEQOL_ColorOverridesMixin" 
 		inherits="SettingsListElementTemplate"
 		virtual="true"
@@ -114,12 +124,23 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="LibEQOLa0dc638_SoundDropdownTemplate"
+	<Frame name="LibEQOL1fe5271_SoundDropdownTemplate"
 		inherits="SettingsListElementTemplate"
 		mixin="LibEQOL_SoundDropdownMixin"
 		virtual="true"
 	>
 	<Size x="200" y="25"/>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+		</Scripts>
+	</Frame>
+
+	<Frame name="LibEQOL1fe5271_SortableListTemplate"
+		inherits="SettingsListElementTemplate"
+		mixin="LibEQOL_SortableListMixin"
+		virtual="true"
+	>
+	<Size x="200" y="80"/>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
 		</Scripts>

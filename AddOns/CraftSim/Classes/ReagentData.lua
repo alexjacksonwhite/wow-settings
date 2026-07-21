@@ -9,20 +9,21 @@ local skillCacheStats = { hits = 0, misses = 0 }
 
 -- Helper function to generate cache key for GetSkillFromRequiredReagents
 local function generateSkillCacheKey(recipeData, requiredTbl)
-    local parts = {tostring(recipeData.recipeID)}
-    
+    local parts = { tostring(recipeData.recipeID) }
+
     -- Add reagent configuration to key
     for reagentID, quantity in pairs(requiredTbl) do
         -- Handle case where quantity might be a table
-        local quantityStr = (type(quantity) == "table") and tostring(quantity.quantity or quantity[1] or "0") or tostring(quantity)
+        local quantityStr = (type(quantity) == "table") and tostring(quantity.quantity or quantity[1] or "0") or
+        tostring(quantity)
         table.insert(parts, reagentID .. ":" .. quantityStr)
     end
-    
+
     -- Add allocation GUID if present
     if recipeData.allocationItemGUID then
         table.insert(parts, tostring(recipeData.allocationItemGUID))
     end
-    
+
     -- Add order ID if present
     if recipeData.orderData then
         table.insert(parts, "order:" .. tostring(recipeData.orderData.orderID))
@@ -38,11 +39,11 @@ local function generateSkillCacheKey(recipeData, requiredTbl)
             end
         end
     end
-    
+
     return table.concat(parts, "_")
 end
 
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ReagentData")
+local Logger = CraftSim.DEBUG:RegisterLogger("ReagentData")
 local f = GUTIL:GetFormatter()
 
 ---@class CraftSim.ReagentData : CraftSim.CraftSimObject
@@ -85,10 +86,12 @@ function CraftSim.ReagentData:new(recipeData, schematicInfo)
 
     for _, reagentSlotSchematic in pairs(schematicInfo.reagentSlotSchematics) do
         local reagentType = reagentSlotSchematic.reagentType
+        local hasCurrencyReagent = reagentSlotSchematic.reagents[1] and
+        reagentSlotSchematic.reagents[1].currencyID ~= nil
 
         if reagentType == CraftSim.CONST.REAGENT_TYPE.REQUIRED then
             table.insert(self.requiredReagents, CraftSim.Reagent(reagentSlotSchematic))
-        elseif reagentType == CraftSim.CONST.REAGENT_TYPE.OPTIONAL then
+        elseif reagentType == CraftSim.CONST.REAGENT_TYPE.OPTIONAL or hasCurrencyReagent then
             if reagentSlotSchematic.required then
                 self.requiredSelectableReagentSlot = CraftSim.OptionalReagentSlot(self.recipeData, reagentSlotSchematic)
             else
@@ -101,12 +104,24 @@ function CraftSim.ReagentData:new(recipeData, schematicInfo)
     end
 end
 
+--- Refreshes locked/lockedReason for all optional, finishing, and required-selectable slots from the current profession UI.
+--- Call when showing the edit recipe frame (or when the queue is displayed with profession open) so slot status is current.
+function CraftSim.ReagentData:RefreshSlotStatus()
+    if not self.recipeData then return end
+    for _, slot in pairs(GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })) do
+        slot:RefreshSlotStatus(self.recipeData)
+    end
+    if self:HasRequiredSelectableReagent() then
+        self.requiredSelectableReagentSlot:RefreshSlotStatus(self.recipeData)
+    end
+end
+
 ---@param itemID ItemID
 function CraftSim.ReagentData:IsOrderReagent(itemID)
     if not self.recipeData.orderData then return false end
 
     for _, reagentInfo in ipairs(self.recipeData.orderData.reagents or {}) do
-        local reagentItemID = CraftSim.RecipeData.GetItemIDFromReagentInfo(reagentInfo, self.recipeData)
+        local reagentItemID = self.recipeData:GetItemIDFromReagentInfo(reagentInfo)
         if reagentItemID == itemID then
             if reagentInfo.source == Enum.CraftingOrderReagentSource.Customer then
                 return true
@@ -129,6 +144,8 @@ function CraftSim.ReagentData:GetProfessionStatsByOptionals()
         function(slot)
             if slot.activeReagent then
                 return slot.activeReagent.professionStats
+            else
+                return nil
             end
         end)
 
@@ -210,28 +227,59 @@ function CraftSim.ReagentData:GetRequiredCraftingReagentInfoTbl()
     return craftingReagentInfoTbl
 end
 
+---@param itemID ItemID
+---@return number requiredQuantity
+function CraftSim.ReagentData:GetRequiredQuantityByItemID(itemID)
+    for _, reagent in pairs(self.requiredReagents) do
+        local reagentItem = GUTIL:Find(reagent.items, function(reagentItem)
+            return reagentItem.item:GetItemID() == itemID
+        end)
+        if reagentItem then
+            return reagent.requiredQuantity
+        end
+    end
+
+    return 0
+end
+
 ---@return CraftSim.OptionalReagent[] activeReagents
 function CraftSim.ReagentData:GetActiveOptionalReagents()
     local activeReagents = {}
 
     local allSlots = GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })
 
-    table.foreach(allSlots, function(_, slot)
+    for _, slot in pairs(allSlots) do
         if slot.activeReagent then
             table.insert(activeReagents, slot.activeReagent)
         end
-    end)
+    end
 
     return activeReagents
 end
 
---- Sets a optional Reagent active in a recipe if supported, if not does nothing
+-- Sets an optional Reagent active in a recipe if supported, if not does nothing
 ---@param itemID number
 function CraftSim.ReagentData:SetOptionalReagent(itemID)
     for _, slot in pairs(GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })) do
         local optionalReagent = GUTIL:Find(slot.possibleReagents,
             function(optionalReagent)
-                return optionalReagent.item:GetItemID() == itemID
+                return not optionalReagent:IsCurrency() and optionalReagent.item:GetItemID() == itemID
+            end)
+
+        if optionalReagent then
+            slot.activeReagent = optionalReagent
+            return
+        end
+    end
+end
+
+-- Sets an optional currency Reagent active in a recipe if supported, if not does nothing
+---@param currencyID number
+function CraftSim.ReagentData:SetOptionalCurrencyReagent(currencyID)
+    for _, slot in pairs(GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })) do
+        local optionalReagent = GUTIL:Find(slot.possibleReagents,
+            function(optionalReagent)
+                return optionalReagent:IsCurrency() and optionalReagent.currencyID == currencyID
             end)
 
         if optionalReagent then
@@ -266,6 +314,23 @@ function CraftSim.ReagentData:HasRequiredSelectableReagent()
     return self.requiredSelectableReagentSlot ~= nil
 end
 
+--- Returns optional reagent slots in the same order the order API typically reports them:
+--- required-selectable (if any), then optional, then finishing.
+---@return CraftSim.OptionalReagentSlot[] orderedSlots
+function CraftSim.ReagentData:GetOrderedOptionalSlots()
+    local orderedSlots = {}
+    if self:HasRequiredSelectableReagent() then
+        table.insert(orderedSlots, self.requiredSelectableReagentSlot)
+    end
+    for _, slot in ipairs(self.optionalReagentSlots) do
+        table.insert(orderedSlots, slot)
+    end
+    for _, slot in ipairs(self.finishingReagentSlots) do
+        table.insert(orderedSlots, slot)
+    end
+    return orderedSlots
+end
+
 ---@param itemID ItemID
 function CraftSim.ReagentData:SetRequiredSelectableReagent(itemID)
     if self:HasRequiredSelectableReagent() then
@@ -275,13 +340,12 @@ end
 
 function CraftSim.ReagentData:GetMaxSkillFactor()
     local maxQualityReagentsCraftingTbl = GUTIL:Map(self.requiredReagents, function(rr)
-        return rr:GetCraftingReagentInfoByQuality(3, true)
+        return rr:GetCraftingReagentInfoByQuality(self.recipeData:IsSimplifiedQualityRecipe() and 2 or 3, true)
     end)
 
     -- explicitly do not use concentration flag here
 
-    print("max quality reagents crafting tbl:")
-    print(maxQualityReagentsCraftingTbl, true)
+    Logger:LogDebug("max quality reagents crafting tbl:")
 
     local recipeID = self.recipeData.recipeID
     local baseOperationInfo = nil
@@ -310,22 +374,22 @@ function CraftSim.ReagentData:GetMaxSkillFactor()
         end
         local maxReagentIncreaseFactor = self.recipeData.baseProfessionStats.recipeDifficulty.value / maxSkill
 
-        print("ReagentData: maxReagentIncreaseFactor: " .. tostring(maxReagentIncreaseFactor))
+        Logger:LogDebug("ReagentData: maxReagentIncreaseFactor: " .. tostring(maxReagentIncreaseFactor))
 
         local percentFactor = (100 / maxReagentIncreaseFactor) / 100
 
-        print("ReagentData: maxReagentIncreaseFactor % of difficulty: " .. tostring(percentFactor) .. " %")
+        Logger:LogDebug("ReagentData: maxReagentIncreaseFactor % of difficulty: " .. tostring(percentFactor) .. " %")
 
         return percentFactor
     end
 
-    print("ReagentData: Could not determine max reagent skill factor: operationInfos nil")
+    Logger:LogDebug("ReagentData: Could not determine max reagent skill factor: operationInfos nil")
 end
 
 ---@return number skillWithReagents
 function CraftSim.ReagentData:GetSkillFromRequiredReagents()
     local requiredTbl = self:GetRequiredCraftingReagentInfoTbl()
-    
+
     -- Check cache first
     local cacheKey = generateSkillCacheKey(self.recipeData, requiredTbl)
     local cachedResult = skillFromReagentsCache[cacheKey]
@@ -333,7 +397,7 @@ function CraftSim.ReagentData:GetSkillFromRequiredReagents()
         skillCacheStats.hits = skillCacheStats.hits + 1
         return cachedResult
     end
-    
+
     skillCacheStats.misses = skillCacheStats.misses + 1
 
     local recipeID = self.recipeData.recipeID
@@ -342,7 +406,7 @@ function CraftSim.ReagentData:GetSkillFromRequiredReagents()
 
     local baseOperationInfo = nil
     local operationInfoWithReagents = nil
-    
+
     if self.recipeData.orderData then
         baseOperationInfo = C_TradeSkillUI.GetCraftingOperationInfoForOrder(recipeID, {},
             self.recipeData.orderData.orderID, false)
@@ -350,7 +414,7 @@ function CraftSim.ReagentData:GetSkillFromRequiredReagents()
         baseOperationInfo = C_TradeSkillUI.GetCraftingOperationInfo(recipeID, {}, self.recipeData.allocationItemGUID,
             false)
     end
-    
+
     if self.recipeData.orderData then
         operationInfoWithReagents = C_TradeSkillUI.GetCraftingOperationInfoForOrder(recipeID, requiredTbl,
             self.recipeData.orderData.orderID, false)
@@ -362,22 +426,21 @@ function CraftSim.ReagentData:GetSkillFromRequiredReagents()
     if baseOperationInfo and operationInfoWithReagents then
         local baseSkill = baseOperationInfo.baseSkill + baseOperationInfo.bonusSkill
         local skillWithReagents = operationInfoWithReagents.baseSkill + operationInfoWithReagents.bonusSkill
-        
+
         local result = skillWithReagents - baseSkill
-        
+
         -- Cache the result
         skillFromReagentsCache[cacheKey] = result
-        
+
         return result
     end
-    print("ReagentData: Could not determine required reagent skill: operationInfos nil")
+    Logger:LogDebug("ReagentData: Could not determine required reagent skill: operationInfos nil")
     return 0
 end
 
 ---@param reagents CraftSim.Reagent[]
 function CraftSim.ReagentData:EqualsQualityReagents(reagents)
-    print("EqualsQualityReagents ?")
-    print(reagents, true)
+    Logger:LogDebug("EqualsQualityReagents ?")
     -- order can be different?
     local qualityReagents = GUTIL:Filter(self.requiredReagents, function(reagent) return reagent.hasQuality end)
     for index, reagentA in pairs(qualityReagents) do
@@ -385,21 +448,21 @@ function CraftSim.ReagentData:EqualsQualityReagents(reagents)
         for itemIndex, reagentItemA in pairs(reagentA.items) do
             local reagentItemB = reagentB.items[itemIndex]
 
-            print("compare items: " ..
+            Logger:LogDebug("compare items: " ..
                 tostring(reagentItemA.item:GetItemLink()) .. " - " .. tostring(reagentItemB.item:GetItemLink()))
-            print("quantities: " .. tostring(reagentItemA.quantity) .. " - " .. tostring(reagentItemB.quantity))
+            Logger:LogDebug("quantities: " .. tostring(reagentItemA.quantity) .. " - " .. tostring(reagentItemB.quantity))
 
             if reagentItemA.item:GetItemID() ~= reagentItemB.item:GetItemID() then
-                print("different itemids...")
+                Logger:LogDebug("different itemids...")
                 return false
             elseif reagentItemA.quantity ~= reagentItemB.quantity then
-                print("different quantities")
+                Logger:LogDebug("different quantities")
                 return false
             end
         end
     end
 
-    print("equals!")
+    Logger:LogDebug("equals!")
     return true
 end
 
@@ -408,14 +471,31 @@ function CraftSim.ReagentData:SetReagentsMaxByQuality(qualityID)
     if not qualityID or qualityID < 1 or qualityID > 3 then
         error("CraftSim.ReagentData:SetReagentsMaxByQuality(qualityID) -> qualityID has to be between 1 and 3")
     end
-    table.foreach(self.requiredReagents, function(_, reagent)
+    if self.recipeData:IsSimplifiedQualityRecipe() and qualityID == 3 then
+        error("Recipes added in Midnight do not have reagents with 3 quality tiers")
+    end
+    for _, reagent in pairs(self.requiredReagents) do
         if reagent.hasQuality then
             reagent:Clear()
             reagent.items[qualityID].quantity = reagent.requiredQuantity
         else
             reagent.items[1].quantity = reagent.requiredQuantity
         end
-    end)
+    end
+end
+
+--- Fills required reagents that have no quantity allocated with requiredQuantity in the first quality tier.
+--- Used so simulation mode (and similar UIs) always show at least the required amounts instead of zeros.
+function CraftSim.ReagentData:FillUnallocatedRequiredReagents()
+    for _, reagent in pairs(self.requiredReagents) do
+        local total = 0
+        for _, reagentItem in pairs(reagent.items) do
+            total = total + reagentItem.quantity
+        end
+        if total == 0 and reagent.requiredQuantity > 0 then
+            reagent.items[1].quantity = reagent.requiredQuantity
+        end
+    end
 end
 
 ---@param optimizationResult? CraftSim.ReagentOptimizationResult
@@ -430,6 +510,29 @@ function CraftSim.ReagentData:SetReagentsByOptimizationResult(optimizationResult
     self.recipeData:SetNonQualityReagentsMax()
 end
 
+---@return boolean requiredQuantityFulfilled
+function CraftSim.ReagentData:SetRequiredReagent(itemID, quantity)
+    ---@type CraftSim.Reagent
+    local requiredReagent
+    for _, reagent in pairs(self.requiredReagents) do
+        local reagentItem = GUTIL:Find(reagent.items, function(reagentItem)
+            return reagentItem.item:GetItemID() == itemID
+        end)
+        if reagentItem then
+            reagentItem.quantity = quantity
+            requiredReagent = reagent --[[@as CraftSim.Reagent]]
+            break
+        end
+    end
+
+    local totalQualityCount = 0
+    for _, reagentItem in pairs(requiredReagent.items) do
+        totalQualityCount = totalQualityCount + reagentItem.quantity
+    end
+
+    return totalQualityCount == requiredReagent.requiredQuantity
+end
+
 ---comment
 ---@param multiplier number?
 ---@param crafterUID string
@@ -441,12 +544,25 @@ function CraftSim.ReagentData:HasEnough(multiplier, crafterUID)
     local hasRequiredReagents = GUTIL:Every(self.requiredReagents,
         ---@param requiredReagent CraftSim.Reagent
         function(requiredReagent)
+            if requiredReagent:IsOrderReagentIn(self.recipeData) then
+                if multiplier <= 1 then
+                    return true
+                end
+                return requiredReagent:HasItems(multiplier - 1, crafterUID)
+            end
             return requiredReagent:HasItems(multiplier, crafterUID)
         end)
 
     local hasOptionalReagents = GUTIL:Every(GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots }),
         ---@param optionalReagentSlot CraftSim.OptionalReagentSlot
         function(optionalReagentSlot)
+            -- Locked slots cannot be filled by the player; having an activeReagent there is invalid and blocks crafting
+            if optionalReagentSlot.locked then
+                return optionalReagentSlot.activeReagent == nil
+            end
+            if optionalReagentSlot:IsOrderReagentIn(self.recipeData) then
+                return true
+            end
             return optionalReagentSlot:HasItem(multiplier, crafterUID)
         end)
 
@@ -455,22 +571,33 @@ function CraftSim.ReagentData:HasEnough(multiplier, crafterUID)
     -- CraftSim.DEBUG:SystemPrint("hasOptionalReagents: " .. tostring(hasOptionalReagents))
     local hasrequiredSelectableReagent = true
     if self:HasRequiredSelectableReagent() then
-        hasrequiredSelectableReagent = self.requiredSelectableReagentSlot:HasItem(multiplier, crafterUID)
+        local slot = self.requiredSelectableReagentSlot
+        if slot.locked then
+            hasrequiredSelectableReagent = slot.activeReagent == nil
+        elseif slot.activeReagent and slot.activeReagent:IsOrderReagentIn(self.recipeData) then
+            hasrequiredSelectableReagent = true
+        else
+            hasrequiredSelectableReagent = slot:HasItem(multiplier, crafterUID)
+        end
     end
     -- update item cache for all possible optional reagents if I am the crafter
     if crafterUID == CraftSim.UTIL:GetPlayerCrafterUID() then
         for _, slot in pairs(GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })) do
-            ---@type CraftSim.OptionalReagentSlot
-            slot = slot
-            for _, possibleReagent in pairs(slot.possibleReagents) do
-                local itemID = possibleReagent.item:GetItemID()
-                CraftSim.ITEM_COUNT:UpdateAllCountsForItemID(itemID)
+            if not slot:IsCurrency() then
+                ---@type CraftSim.OptionalReagentSlot
+                slot = slot
+                for _, possibleReagent in pairs(slot.possibleReagents) do
+                    local itemID = possibleReagent.item:GetItemID()
+                    CraftSim.ITEM_COUNT:UpdateAllCountsForItemID(itemID)
+                end
             end
         end
-        if self:HasRequiredSelectableReagent() and hasrequiredSelectableReagent then
+        if self:HasRequiredSelectableReagent() and hasrequiredSelectableReagent and not self.requiredSelectableReagentSlot:IsCurrency() then
             for _, possiblerequiredSelectableReagent in pairs(self.requiredSelectableReagentSlot.possibleReagents or {}) do
-                local itemID = possiblerequiredSelectableReagent.item:GetItemID()
-                CraftSim.ITEM_COUNT:UpdateAllCountsForItemID(itemID)
+                if possiblerequiredSelectableReagent.item then
+                    local itemID = possiblerequiredSelectableReagent.item:GetItemID()
+                    CraftSim.ITEM_COUNT:UpdateAllCountsForItemID(itemID)
+                end
             end
         end
     end
@@ -490,9 +617,7 @@ end
 
 ---@param crafterUID CrafterUID
 function CraftSim.ReagentData:GetCraftableAmount(crafterUID)
-    local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ReagentData.GetCraftableAmount")
-
-    print("getCraftable amount", false, true)
+    Logger:LogDebug("getCraftable amount", false, true)
 
     local currentMinimumReagentFit = math.huge
     for _, requiredReagent in pairs(self.requiredReagents) do
@@ -506,23 +631,29 @@ function CraftSim.ReagentData:GetCraftableAmount(crafterUID)
     end
 
     if self:HasRequiredSelectableReagent() then
-        if self.requiredSelectableReagentSlot.activeReagent then
-            if not self.requiredSelectableReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData) then
-                currentMinimumReagentFit = math.min(
-                    self.requiredSelectableReagentSlot:HasQuantityXTimes(crafterUID),
-                    currentMinimumReagentFit)
+        local slot = self.requiredSelectableReagentSlot
+        if slot.locked and slot.activeReagent then
+            return 0
+        end
+        if slot.activeReagent then
+            if not slot.activeReagent:IsOrderReagentIn(self.recipeData) then
+                currentMinimumReagentFit = math.min(slot:HasQuantityXTimes(crafterUID), currentMinimumReagentFit)
             end
         else
             currentMinimumReagentFit = 0
         end
     end
 
-    print("minimum required fit: " .. tostring(currentMinimumReagentFit))
+    Logger:LogDebug("minimum required fit: " .. tostring(currentMinimumReagentFit))
 
     local currentMinimumReagentFitOptional = math.huge
     ---@type CraftSim.OptionalReagentSlot[]
     local optionalReagentSlots = GUTIL:Concat({ self.optionalReagentSlots, self.finishingReagentSlots })
     for _, optionalReagentSlot in pairs(optionalReagentSlots) do
+        -- Locked slots cannot be filled; selection in a locked slot makes the recipe uncraftable
+        if optionalReagentSlot.locked and optionalReagentSlot.activeReagent then
+            return 0
+        end
         if optionalReagentSlot.activeReagent and not optionalReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData) then
             if not optionalReagentSlot:HasItem(1, crafterUID) then
                 return 0
@@ -532,19 +663,19 @@ function CraftSim.ReagentData:GetCraftableAmount(crafterUID)
                 currentMinimumReagentFitOptional)
         end
     end
-    print("minimum optional fit: " .. tostring(currentMinimumReagentFitOptional))
+    Logger:LogDebug("minimum optional fit: " .. tostring(currentMinimumReagentFitOptional))
 
     local vellumMinimumFit = math.huge
     if self.recipeData.isEnchantingRecipe then
         local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, CraftSim.CONST
             .ENCHANTING_VELLUM_ID, true)
         vellumMinimumFit = itemCount
-        print("minimum vellum fit: " .. tostring(vellumMinimumFit))
+        Logger:LogDebug("minimum vellum fit: " .. tostring(vellumMinimumFit))
     end
 
     local minFit = math.min(currentMinimumReagentFit, currentMinimumReagentFitOptional, vellumMinimumFit)
 
-    print("minimum total fit: " .. tostring(minFit))
+    Logger:LogDebug("minimum total fit: " .. tostring(minFit))
     return minFit
 end
 
@@ -561,7 +692,6 @@ end
 --- convert required and finished reagents to string that is displayable in a tooltip
 ---@param multiplier number? default: 1
 function CraftSim.ReagentData:GetTooltipText(multiplier, crafterUID)
-    local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ReagentData.GetTooltipText")
     multiplier = multiplier or 1
     local iconSize = 25
     local text = ""
@@ -606,35 +736,50 @@ function CraftSim.ReagentData:GetTooltipText(multiplier, crafterUID)
         else
             local totalCount = requiredReagent:GetTotalQuantity()
             local totalCountOK = totalCount * multiplier >= requiredReagent.requiredQuantity * multiplier
+            local orderItemIDs = nil
+            if isOrderReagent and self.recipeData.orderData and self.recipeData.orderData.reagents then
+                orderItemIDs = GUTIL:ToSet(GUTIL:Map(self.recipeData.orderData.reagents, function(reagentInfo)
+                    local d = self.recipeData:GetOrderReagentDescriptor(reagentInfo)
+                    return d.itemID
+                end))
+            end
             for qualityID, reagentItem in pairs(requiredReagent.items) do
                 local itemID = reagentItem.item:GetItemID()
                 -- crafting tooltip should show original item
                 if reagentItem.originalItem then
                     itemID = reagentItem.originalItem:GetItemID()
                 end
-                local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, itemID)
-                local quantityText = f.r(
-                    tostring(reagentItem.quantity * multiplier) .. "(" .. tostring(itemCount) .. ")")
+                -- If this reagent is supplied by the order, only show the actually supplied quality to reduce noise
+                if not (isOrderReagent and orderItemIDs and not orderItemIDs[itemID] and reagentItem.quantity == 0) then
+                    local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, itemID)
+                    local quantityText = f.r(
+                        tostring(reagentItem.quantity * multiplier) .. "(" .. tostring(itemCount) .. ")")
 
-                if itemCount >= reagentItem.quantity * multiplier or (reagentItem.quantity == 0 and totalCountOK) or isOrderReagent then
-                    quantityText = f.g(tostring(reagentItem.quantity * multiplier))
-                end
-                local qualityIcon = GUTIL:GetQualityIconString(qualityID, 20, 20)
-                local crafterText = ""
-                -- add crafterInfo text if reagent is supposed to be crafted by the player
-                if not isOrderReagent and self.recipeData:IsSelfCraftedReagent(itemID) and reagentItem.quantity > 0 then
-                    local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes[itemID]
-                    if optimizedReagentRecipeData then
-                        crafterText = f.white(" (" ..
-                            optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
+                    if itemCount >= reagentItem.quantity * multiplier or (reagentItem.quantity == 0 and totalCountOK) or isOrderReagent then
+                        quantityText = f.g(tostring(reagentItem.quantity * multiplier))
                     end
-                end
+                    local qualityIcon
+                    if self.recipeData:IsSimplifiedQualityRecipe() then
+                        qualityIcon = GUTIL:GetQualityIconStringSimplified(qualityID, 20, 20)
+                    else
+                        qualityIcon = GUTIL:GetQualityIconString(qualityID, 20, 20)
+                    end
+                    local crafterText = ""
+                    -- add crafterInfo text if reagent is supposed to be crafted by the player
+                    if not isOrderReagent and self.recipeData:IsSelfCraftedReagent(itemID) and reagentItem.quantity > 0 then
+                        local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes[itemID]
+                        if optimizedReagentRecipeData then
+                            crafterText = f.white(" (" ..
+                                optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
+                        end
+                    end
 
-                if isOrderReagent and reagentItem.quantity > 0 then
-                    crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
-                end
+                    if isOrderReagent and reagentItem.quantity > 0 then
+                        crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
+                    end
 
-                text = text .. qualityIcon .. quantityText .. crafterText .. "   "
+                    text = text .. qualityIcon .. quantityText .. crafterText .. "   "
+                end
             end
             text = text .. "\n"
         end
@@ -642,31 +787,61 @@ function CraftSim.ReagentData:GetTooltipText(multiplier, crafterUID)
 
     if self:HasRequiredSelectableReagent() then
         if self.requiredSelectableReagentSlot.activeReagent then
-            local itemID = self.requiredSelectableReagentSlot.activeReagent.item:GetItemID()
-            local isOrderReagent = self.requiredSelectableReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData)
-            local reagentIcon = self.requiredSelectableReagentSlot.activeReagent.item:GetItemIcon()
-            local inlineIcon = GUTIL:IconToText(reagentIcon, iconSize, iconSize)
-            text = text .. inlineIcon
-            local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, itemID)
-            local requiredQuantity = self.requiredSelectableReagentSlot.maxQuantity * multiplier
-            local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(itemCount) .. ")")
-            if itemCount >= requiredQuantity or isOrderReagent then
-                quantityText = f.g(tostring(requiredQuantity))
-            end
-            local crafterText = ""
-            -- add crafterInfo text if reagent is supposed to be crafted by the player
-            local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes
-                [itemID]
-            if not isOrderReagent and optimizedReagentRecipeData then
-                crafterText = f.white(" (" ..
-                    optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
-            end
+            if self.requiredSelectableReagentSlot:IsCurrency() then
+                local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(self.requiredSelectableReagentSlot.activeReagent
+                .currencyID)
+                if currencyInfo then
+                    local currencyID = self.requiredSelectableReagentSlot.activeReagent.currencyID
+                    local currencyData = CraftSim.OPTIONAL_CURRENCY_REAGENT_DATA and
+                    CraftSim.OPTIONAL_CURRENCY_REAGENT_DATA[currencyID]
+                    local isCrestCurrency = (currencyData and currencyData.name and string.find(string.lower(currencyData.name), "crest", 1, true)) ~=
+                    nil
+                    local inlineIcon = GUTIL:IconToText(currencyInfo.iconFileID, iconSize, iconSize)
+                    text = text .. inlineIcon
+                    local requiredQuantity = self.requiredSelectableReagentSlot.maxQuantity * multiplier
+                    local isOrderReagent = self.requiredSelectableReagentSlot.activeReagent:IsOrderReagentIn(self
+                    .recipeData)
+                    local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(currencyInfo.quantity) .. ")")
+                    if currencyInfo.quantity >= requiredQuantity or isOrderReagent then
+                        quantityText = f.g(tostring(requiredQuantity))
+                    end
+                    local crafterText = ""
+                    if isOrderReagent then
+                        crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
+                    end
+                    -- Crest currencies should not show a quality marker; currency icon already communicates the reagent.
+                    local qualityIcon = isCrestCurrency and "" or
+                        GUTIL:GetQualityIconString(self.requiredSelectableReagentSlot.activeReagent.qualityID or 0, 20,
+                            20)
+                    local spacing = (qualityIcon ~= "" and " " or "")
+                    text = text .. qualityIcon .. spacing .. quantityText .. crafterText .. "   "
+                end
+            else
+                local itemID = self.requiredSelectableReagentSlot.activeReagent.item:GetItemID()
+                local isOrderReagent = self.requiredSelectableReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData)
+                local reagentIcon = self.requiredSelectableReagentSlot.activeReagent.item:GetItemIcon()
+                local inlineIcon = GUTIL:IconToText(reagentIcon, iconSize, iconSize)
+                text = text .. inlineIcon
+                local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, itemID)
+                local requiredQuantity = self.requiredSelectableReagentSlot.maxQuantity * multiplier
+                local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(itemCount) .. ")")
+                if itemCount >= requiredQuantity or isOrderReagent then
+                    quantityText = f.g(tostring(requiredQuantity))
+                end
+                local crafterText = ""
+                local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes
+                    [itemID]
+                if not isOrderReagent and optimizedReagentRecipeData then
+                    crafterText = f.white(" (" ..
+                        optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
+                end
 
-            if isOrderReagent then
-                crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
-            end
+                if isOrderReagent then
+                    crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
+                end
 
-            text = text .. " " .. quantityText .. crafterText .. "   "
+                text = text .. " " .. quantityText .. crafterText .. "   "
+            end
         end
     end
 
@@ -674,30 +849,86 @@ function CraftSim.ReagentData:GetTooltipText(multiplier, crafterUID)
         ---@type CraftSim.OptionalReagentSlot
         optionalReagentSlot = optionalReagentSlot
         if optionalReagentSlot.activeReagent then
-            local reagentIcon = optionalReagentSlot.activeReagent.item:GetItemIcon()
-            local inlineIcon = GUTIL:IconToText(reagentIcon, iconSize, iconSize)
-            text = text .. inlineIcon
-            local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID,
-                optionalReagentSlot.activeReagent.item:GetItemID())
-            local quantityText = f.r(tostring(multiplier) .. "(" .. tostring(itemCount) .. ")")
-            if itemCount >= multiplier then
-                quantityText = f.g(tostring(multiplier))
+            if optionalReagentSlot.activeReagent:IsCurrency() then
+                local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(optionalReagentSlot.activeReagent.currencyID)
+                if currencyInfo then
+                    local currencyID = optionalReagentSlot.activeReagent.currencyID
+                    local currencyData = CraftSim.OPTIONAL_CURRENCY_REAGENT_DATA and
+                    CraftSim.OPTIONAL_CURRENCY_REAGENT_DATA[currencyID]
+                    local isCrestCurrency = (currencyData and currencyData.name and string.find(string.lower(currencyData.name), "crest", 1, true)) ~=
+                    nil
+                    local inlineIcon = GUTIL:IconToText(currencyInfo.iconFileID, iconSize, iconSize)
+                    text = text .. inlineIcon
+                    local qualityID = optionalReagentSlot.activeReagent.qualityID or 0
+                    local qualityIcon
+                    if isCrestCurrency then
+                        qualityIcon = ""
+                    elseif self.recipeData:IsSimplifiedQualityRecipe() then
+                        qualityIcon = GUTIL:GetQualityIconStringSimplified(qualityID, 20, 20)
+                    else
+                        qualityIcon = GUTIL:GetQualityIconString(qualityID, 20, 20)
+                    end
+                    local requiredQuantity = (optionalReagentSlot.maxQuantity or 1) * multiplier
+                    local isOrderReagent = optionalReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData)
+                    local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(currencyInfo.quantity) .. ")")
+                    if currencyInfo.quantity >= requiredQuantity or isOrderReagent then
+                        quantityText = f.g(tostring(requiredQuantity))
+                    end
+                    local crafterText = ""
+                    if isOrderReagent then
+                        crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
+                    end
+                    local spacing = (qualityIcon ~= "" and " " or "")
+                    text = text .. qualityIcon .. spacing .. quantityText .. crafterText .. "   "
+                end
+            else
+                local reagentIcon = optionalReagentSlot.activeReagent.item:GetItemIcon()
+                local inlineIcon = GUTIL:IconToText(reagentIcon, iconSize, iconSize)
+                text = text .. inlineIcon
+                local isOrderReagent = optionalReagentSlot.activeReagent:IsOrderReagentIn(self.recipeData)
+                local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID,
+                    optionalReagentSlot.activeReagent.item:GetItemID())
+                local requiredQuantity = (optionalReagentSlot.maxQuantity or 1) * multiplier
+                local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(itemCount) .. ")")
+                if itemCount >= requiredQuantity or isOrderReagent then
+                    quantityText = f.g(tostring(requiredQuantity))
+                end
+                local qualityID = C_TradeSkillUI.GetItemReagentQualityByItemInfo(optionalReagentSlot.activeReagent.item
+                    :GetItemID())
+                qualityID = qualityID or 0
+                local qualityIcon
+                if self.recipeData:IsSimplifiedQualityRecipe() then
+                    qualityIcon = GUTIL:GetQualityIconStringSimplified(qualityID, 20, 20)
+                else
+                    qualityIcon = GUTIL:GetQualityIconString(qualityID, 20, 20)
+                end
+                local crafterText = ""
+                local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes
+                    [optionalReagentSlot.activeReagent.item:GetItemID()]
+                if optimizedReagentRecipeData then
+                    crafterText = f.white(" (" ..
+                        optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
+                end
+                if isOrderReagent then
+                    crafterText = " " .. CreateAtlasMarkup("UI-ChatIcon-App", 20, 20)
+                end
+                text = text .. qualityIcon .. quantityText .. crafterText .. "   "
             end
-            local qualityID = C_TradeSkillUI.GetItemReagentQualityByItemInfo(optionalReagentSlot.activeReagent.item
-                :GetItemID())
-            qualityID = qualityID or 0
-            local qualityIcon = GUTIL:GetQualityIconString(qualityID, 20, 20)
-            local crafterText = ""
-            -- add crafterInfo text if reagent is supposed to be crafted by the player
-            local optimizedReagentRecipeData = self.recipeData.optimizedSubRecipes
-                [optionalReagentSlot.activeReagent.item:GetItemID()]
-            if optimizedReagentRecipeData then
-                crafterText = f.white(" (" ..
-                    optimizedReagentRecipeData:GetFormattedCrafterText(false, true, 12, 12) .. ")")
-            end
-            text = text .. qualityIcon .. quantityText .. crafterText .. "   "
         end
     end
+    if self.recipeData.isEnchantingRecipe then
+        local vellumItemID = CraftSim.CONST.ENCHANTING_VELLUM_ID
+        local vellumIcon = C_Item.GetItemIconByID(vellumItemID)
+        local inlineIcon = GUTIL:IconToText(vellumIcon, iconSize, iconSize)
+        local itemCount = CraftSim.CRAFTQ:GetItemCountFromCraftQueueCache(crafterUID, vellumItemID, true)
+        local requiredQuantity = multiplier
+        local quantityText = f.r(tostring(requiredQuantity) .. "(" .. tostring(itemCount) .. ")")
+        if itemCount >= requiredQuantity then
+            quantityText = f.g(tostring(requiredQuantity))
+        end
+        text = text .. "\n" .. inlineIcon .. " x " .. quantityText
+    end
+
     if crafterUID ~= CraftSim.UTIL:GetPlayerCrafterUID() then
         local crafterName = self.recipeData:GetFormattedCrafterText(true)
         text = text .. f.white("\n(Inventory of " .. crafterName .. ")")
@@ -732,9 +963,11 @@ function CraftSim.ReagentData:UpdateItemCountCacheForAllocatedReagents()
     local craftingReagentInfoTbl = self:GetCraftingReagentInfoTbl()
 
     for _, craftingReagentInfo in pairs(craftingReagentInfoTbl) do
-        --- itemID now nested, remove comment when wow doc extension is caught up
-        local itemCount = C_Item.GetItemCount(craftingReagentInfo.reagent.itemID, true, false, true)
-        CraftSim.DB.ITEM_COUNT:Save(crafterUID, craftingReagentInfo.reagent.itemID, itemCount)
+        if craftingReagentInfo.reagent.itemID then
+            local itemCount = C_Item.GetItemCount(craftingReagentInfo.reagent.itemID, true, false, true)
+            -- TODO requires update: Save() doesn't exist, only per-location values exist but this is the sum of inventory and bank
+            CraftSim.DB.ITEM_COUNT:Save(crafterUID, craftingReagentInfo.reagent.itemID, itemCount)
+        end
     end
 end
 

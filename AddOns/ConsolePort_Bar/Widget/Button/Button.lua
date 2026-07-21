@@ -83,6 +83,7 @@ function SlotButton:OnLoad()
 	self:CreateEnvironment()
 	self:SetAttribute(env.Attributes.GUID, true)
 	env.LIB.Skin.SlotButton(self)
+	env.LIB.SkinUtility.SkinRotationHelper(self)
 end
 
 function SlotButton:OnTypeChanged(isAction)
@@ -324,7 +325,7 @@ function Button:CreateConfig()
 				color         = { env:GetColorRGBA('LABhotkeyColor') };
 				justifyH      = env('LABhotkeyJustifyH');
 				font          = {
-					size      = env('LABhotkeyFontSize');
+					size      = math.max(env('LABhotkeyFontSize'), 1);
 					flags     = env('LABhotkeyFontFlags');
 				};
 				position      = {
@@ -338,7 +339,7 @@ function Button:CreateConfig()
 				color         = { env:GetColorRGBA('LABcountColor') };
 				justifyH      = env('LABcountJustifyH');
 				font          = {
-					size      = env('LABcountFontSize');
+					size      = math.max(env('LABcountFontSize'), 1);
 					flags     = env('LABcountFontFlags');
 				};
 				position      = {
@@ -352,7 +353,7 @@ function Button:CreateConfig()
 				color         = { env:GetColorRGBA('LABmacroColor') };
 				justifyH      = env('LABmacroJustifyH');
 				font          = {
-					size      = env('LABmacroFontSize');
+					size      = math.max(env('LABmacroFontSize'), 1);
 					flags     = env('LABmacroFontFlags');
 				};
 				position      = {

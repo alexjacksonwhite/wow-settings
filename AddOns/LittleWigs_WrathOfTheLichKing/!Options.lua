@@ -268,11 +268,18 @@ BigWigs:AddSounds("Sjonnir The Ironshaper", {
 BigWigs:AddColors("Forgemaster Garfrost", {
 	[68789] = "red",
 	[70381] = {"blue","yellow"},
+	[1261299] = {"blue","yellow"},
+	[1261546] = {"blue","purple"},
+	[1261847] = "orange",
+	[1262029] = "red",
 })
 
 BigWigs:AddSounds("Forgemaster Garfrost", {
 	[68789] = "alarm",
 	[70381] = "alert",
+	[1261546] = "info",
+	[1261847] = "alert",
+	[1262029] = "long",
 })
 
 BigWigs:AddColors("Ick & Krick", {
@@ -280,22 +287,50 @@ BigWigs:AddColors("Ick & Krick", {
 	[68989] = "orange",
 	[69263] = "red",
 	[70274] = "blue",
+	[1264027] = "cyan",
+	[1264287] = "purple",
+	[1264336] = "orange",
+	[1264363] = "yellow",
+	[1264453] = "blue",
 })
 
 BigWigs:AddSounds("Ick & Krick", {
 	[68987] = "alert",
 	[70274] = "underyou",
+	[1264027] = "long",
+	[1264287] = {"info","warning"},
+	[1264336] = "alarm",
+	[1264363] = "alert",
 })
 
 BigWigs:AddColors("Scourgelord Tyrannus", {
 	[69167] = "red",
 	[69172] = {"blue","yellow"},
 	[69275] = {"blue","red"},
+	[1262582] = "purple",
+	[1262745] = {"blue","orange"},
+	[1263406] = "cyan",
+	[1263756] = "red",
+	[1276648] = "yellow",
+	[1276948] = "red",
 })
 
 BigWigs:AddSounds("Scourgelord Tyrannus", {
 	[69172] = "alert",
 	[69275] = "alarm",
+	[1262582] = "alert",
+	[1263406] = "long",
+	[1263756] = "alarm",
+	[1276648] = "long",
+	[1276948] = "alarm",
+})
+
+BigWigs:AddColors("Pit of Saron Trash", {
+	["quarry_camps_liberated"] = "green",
+})
+
+BigWigs:AddSounds("Pit of Saron Trash", {
+	["quarry_camps_liberated"] = "info",
 })
 
 BigWigs:AddColors("Meathook", {

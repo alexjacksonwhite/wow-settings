@@ -81,6 +81,7 @@ addon.defaults = {
 		sendHistory = true,
 		sendHistoryToGuildChannel = false,
 		savePersonalLoot = true,
+		saveBonusRolls = true,
 
 		-- ML - General - Usage
 		usage = { -- State of enabledness
@@ -103,6 +104,7 @@ addon.defaults = {
 		rejectTrade = false, -- Can candidates choose not to give loot to the council
 		awardLater = false, -- Auto check award later
 		autoGroupLoot = true,
+		autoGroupLootDecor = false,
 		-- ML - General - Voting
 		selfVote = true,
 		multiVote = true,

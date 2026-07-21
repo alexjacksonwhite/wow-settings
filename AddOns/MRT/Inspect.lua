@@ -755,10 +755,13 @@ end
 function module.main:PLAYER_SPECIALIZATION_CHANGED(arg)
 	if arg and UnitName(arg) then
 		local name = UnitCombatlogname(arg)
+		if not name then return end
 		module.db.inspectDB[name] = nil
 
 		--------> ExCD2
-		VMRT.ExCD2.gnGUIDs[name] = nil
+		if VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs then
+			VMRT.ExCD2.gnGUIDs[name] = nil
+		end
 
 		local _,class = UnitClass(name)
 		if cooldownsModule.db.spell_talentsList[class] then
@@ -784,13 +787,16 @@ end
 function module.main:UNIT_SPELLCAST_SUCCEEDED(unitID,castGUID,spellID)
 	if unitID and (not canaccessvalue or canaccessvalue(spellID)) and (spellID == 384255 or spellID == 200749) and UnitName(unitID) then
 		local name = UnitCombatlogname(unitID)
+		if not name then return end
 
 		module:AddToQueue(name) 
 
 		--spec change
 		if spellID == 200749 then
 			--------> ExCD2
-			VMRT.ExCD2.gnGUIDs[name] = nil
+			if VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs then
+				VMRT.ExCD2.gnGUIDs[name] = nil
+			end
 	
 			local _,class = UnitClass(name)
 			if cooldownsModule.db.spell_talentsList[class] then
@@ -898,8 +904,11 @@ do
 		if lastInspectTime[arg] and (currTime - lastInspectTime[arg]) < 0.2 then
 			return
 		end
-		lastInspectTime[arg] = currTime
 		local _,_,_,race,_,name,realm = GetPlayerInfoByGUID(arg)
+		if (canaccessvalue and not canaccessvalue(name)) then
+			return
+		end
+		lastInspectTime[arg] = currTime
 		if name then
 			if realm and realm ~= "" then name = name.."-"..realm end
 			local inspectedName = name
@@ -935,7 +944,7 @@ do
 			local data = module.db.inspectDB[name]
 
 			data.spec = floor( GetInspectSpecialization(inspectedName) + 0.5 )
-			if data.spec < 10000 then
+			if data.spec < 10000 and VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs then
 				VMRT.ExCD2.gnGUIDs[name] = data.spec
 			end
 			data.class = class
@@ -943,7 +952,8 @@ do
 			data.level = UnitLevel(inspectedName)
 			data.race = race
 			data.time = time()
-			data.GUID = UnitGUID(inspectedName)
+			--data.GUID = UnitGUID(inspectedName)
+			data.GUID = arg
 			data.lastUpdate = currTime
 			data.lastUpdateTime = time()
 

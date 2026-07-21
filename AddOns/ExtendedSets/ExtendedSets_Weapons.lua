@@ -1,6 +1,6 @@
 local app = select(2,...);
 
-local baseListEstSize = 140;
+local baseListEstSize = 180;
 
 local currToc = select(4,GetBuildInfo());
 local LINK_PIPE = "\124";
@@ -293,8 +293,10 @@ end
 ----
 --
 ----
-local function FindAndSetCollected(appID, isCollected, sourceID)
-  local setIDs, isArmor = app.FindSetIDByAppID(appID)
+local function FindAndSetCollected(appID, isCollected, sourceID, setIDs, isArmor)
+  if not setIDs then
+    setIDs, isArmor = app.FindSetIDByAppID(appID);
+  end
   
   if not isArmor and setIDs then
     for i=1,#setIDs do
@@ -1158,6 +1160,11 @@ local function OpenVariantSetsDropDown(owner, root)
 		end
     local setName = variantSets[i].difficulty;
     if not setName then setName = variantSets[i].name; end
+    if variantSets[i].requiredFaction then
+      setName = app.GetFactionColoredString(setName, variantSets[i].requiredFaction);
+    end
+    
+    
 		root:CreateRadio(setName.."  "..colorCode.."("..numSourcesCollected.."/"..numSourcesTotal..")",
         function() return variantSets[i].setID == WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet end,
         function()
@@ -1325,23 +1332,32 @@ local function OpenWeaponSetsFilterDropDown(owner, root)
   ----
   --  Settings
   ----  
-  
-  --Disable hide set button
-  button = root:CreateCheckbox(app.GetLocalizedString("DisableHideSetButton"),
-      function() return ExS_Settings.disableHideSetButton end,
-      function()
-          ExS_Settings.disableHideSetButton = not ExS_Settings.disableHideSetButton;
-          WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetDesaturated(ExS_Settings.disableHideSetButton);
-        end
-    )
-  button:SetResponse(MenuResponse.Refresh)
-  
   --Enable/Disable keeping on the same weapon type across sets
   button = root:CreateCheckbox(app.GetLocalizedString("StayOnWepType"),
       function() return ExS_Settings.stayOnWeaponType end,
       function() ExS_Settings.stayOnWeaponType = not ExS_Settings.stayOnWeaponType; end
     )
   button:SetResponse(MenuResponse.Refresh)
+  
+  --Dress player up in their clothes or not.
+  button = root:CreateCheckbox(app.GetLocalizedString("wepUndressModel"),
+      function() return ExS_Settings.wepUndressModel end,
+      function()
+          ExS_Settings.wepUndressModel = not ExS_Settings.wepUndressModel;
+          
+          if ExS_Settings.wepUndressModel then
+            WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+          else
+            WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+          end
+          WeaponSetsCollectionFrame.initUndress = true;
+            
+          WeaponSetsCollectionFrame.SelectWeapon()
+        end
+    )
+  button:SetResponse(MenuResponse.Close)
+  
+  root:CreateSpacer();
   
   --ProgressBar at top stays as all sets data or changes based on filter settings
   button = root:CreateCheckbox(app.GetLocalizedString("ProgressBarByFilter"),
@@ -1388,6 +1404,16 @@ local function OpenWeaponSetsFilterDropDown(owner, root)
       function()
           ExS_Settings.extraButtonToggles[4] = not ExS_Settings.extraButtonToggles[4];
           UpdateExtraButtons();
+        end
+    )
+  button:SetResponse(MenuResponse.Refresh)
+  
+  --Disable hide set button
+  button = root:CreateCheckbox(app.GetLocalizedString("DisableHideSetButton"),
+      function() return ExS_Settings.disableHideSetButton end,
+      function()
+          ExS_Settings.disableHideSetButton = not ExS_Settings.disableHideSetButton;
+          WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetDesaturated(ExS_Settings.disableHideSetButton);
         end
     )
   button:SetResponse(MenuResponse.Refresh)
@@ -1609,9 +1635,26 @@ local function EquipWeapon()
     aSource = 1;
   end
   local weaponSourceID = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][2];
-  WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
-  if ExS_Settings.showDualWielding and CanDualWield() then
-    WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
+  
+  if WeaponSetsCollectionFrame.initUndress then
+     WeaponSetsCollectionFrame.initUndress = false;
+     C_Timer.After(1, function()
+        if ExS_Settings.wepUndressModel then
+          WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+        else
+          WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(16);
+          WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(17);
+        end
+        WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
+        if ExS_Settings.showDualWielding and CanDualWield() then
+          WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
+        end
+      end)
+  else
+    WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
+    if ExS_Settings.showDualWielding and CanDualWield() then
+      WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
+    end
   end
   FillDetails(weaponSourceID, aSource);
   
@@ -1712,6 +1755,7 @@ local function SetWeapon()
   
   ResetWeapon();
 end
+WeaponSetsCollectionFrame.SetWeapon = SetWeapon;
 
 local function SelectWeapon()
   RefreshWeaponTypeButtons();
@@ -1740,7 +1784,17 @@ local function SwapPlayerItem()
   else
     --If not player, set up the player
     WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-    WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+    if ExS_Settings.wepUndressModel then
+      WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+    else
+      WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+    end
+    WeaponSetsCollectionFrame.initUndress = true;
+    
+    --C_Timer.After(.2, function()
+    --    WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(16);
+    --    WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(17);
+    --  end)
     ResetPlayerRotations(true);
     WeaponSetsCollectionFrame.RightFrame.Model:RefreshUnit();
     WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
@@ -1904,23 +1958,25 @@ local function ModelOnUpdate(self, elapsedTime)
 	end
 end
 
+
+
 ----
 -- Expansion of the Blizzard SetTab function to include the new 3rd Weapon Sets Tab.
 ----
 local function ExW_SetTab(self, tabID)
 	PanelTemplates_SetTab(self, tabID);
-	local atTransmogrifier = C_Transmog.IsAtTransmogNPC();
-	if atTransmogrifier then
-		self.selectedTransmogTab = tabID;
-    if WardrobeCollectionFrame.WeaponsTab then
-      WardrobeCollectionFrame.WeaponsTab:Hide();
-    end
-	else
-		self.selectedCollectionTab = tabID;
-    if WardrobeCollectionFrame.WeaponsTab then
-      WardrobeCollectionFrame.WeaponsTab:Show();
-    end
-	end
+	--local atTransmogrifier = C_Transmog.IsAtTransmogNPC();
+	--if atTransmogrifier then
+	--	self.selectedTransmogTab = tabID;
+  --  if WardrobeCollectionFrame.WeaponsTab then
+  --    WardrobeCollectionFrame.WeaponsTab:Hide();
+  --  end
+	--else
+	--	self.selectedCollectionTab = tabID;
+  --  if WardrobeCollectionFrame.WeaponsTab then
+  --    WardrobeCollectionFrame.WeaponsTab:Show();
+  --  end
+	--end
 	if tabID == 1 then --Items
 		self.activeFrame = self.ItemsCollectionFrame;
 		self.ItemsCollectionFrame:Show();
@@ -1950,26 +2006,27 @@ local function ExW_SetTab(self, tabID)
 		  self.WeaponSetsCollectionFrame:Hide();
     end
 		self.SearchBox:ClearAllPoints();
-		if ( atTransmogrifier )  then
-			self.SearchBox:SetPoint("TOPRIGHT", -107, -35);
-			self.SearchBox:SetWidth(115);
-      if (self.SetsCollectionFrame.FilterDropDownButton) then
-        self.SetsCollectionFrame.FilterDropDownButton:Hide();
-        self.SetsCollectionFrame.FilterDropDownButton:SetEnabled(false);
-      end
-		else
+		--if ( atTransmogrifier )  then
+		--	self.SearchBox:SetPoint("TOPRIGHT", -107, -35);
+		--	self.SearchBox:SetWidth(115);
+    --  if (self.SetsCollectionFrame.FilterDropDownButton) then
+    --    self.SetsCollectionFrame.FilterDropDownButton:Hide();
+    --    self.SetsCollectionFrame.FilterDropDownButton:SetEnabled(false);
+    --  end
+		--else
 			self.activeFrame = self.SetsCollectionFrame;
 			self.SearchBox:SetPoint("TOPLEFT", 19, -68);
 			self.SearchBox:SetWidth(145);
       self.SetsCollectionFrame.FilterDropDownButton:Show();
       self.SetsCollectionFrame.FilterDropDownButton:SetEnabled(true);
-		end
+		--end
     self.FilterButton:Hide();
     self.FilterButton:SetEnabled(false);
 		self.SearchBox:SetEnabled(true);
 		self.SearchBox:Show();
-		self.SetsCollectionFrame:SetShown(not atTransmogrifier);
+		self.SetsCollectionFrame:SetShown(true);
 	elseif tabID == 3 then --Weapons
+    WeaponSetsCollectionFrame:InitWeaponFrame();
     if self.ClassDropdown then self.ClassDropdown:Hide(); end
 		self.ItemsCollectionFrame:Hide();
 		self.SetsCollectionFrame:Hide();
@@ -2217,55 +2274,14 @@ local function FavoriteDropDown_Init(button)
   end)
 end
 
+----
+--
+----
 
-----
--- The frame setup.
-----
-WeaponSetsCollectionFrame:RegisterEvent("PLAYER_LOGIN");
-WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, arg2, arg3, arg4)
-  if pEvent == "PLAYER_LOGIN" then
-    WardrobeCollectionFrame.SetTab = ExW_SetTab;
-    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
-    if ExS_Settings.hideWeaponsTab then return; end
-    
-    if not ExS_Settings.weaponExpansionToggles then
-      ExS_Settings.weaponExpansionToggles = {}
-      for i = 1,ExpansionCount do ExS_Settings.weaponExpansionToggles[i] = true; end
-    end
-    if ExS_Settings.weaponExpansionToggles[ExpansionCount] == nil then ExS_Settings.weaponExpansionToggles[ExpansionCount] = true; end
-    if ExS_Settings.showDualWielding == nil then
-      ExS_Settings.showDualWielding = false;
-    end
-    if ExS_Settings.stayOnWeaponType == nil then
-      ExS_Settings.stayOnWeaponType = false;
-    end
-    if not ExS_Weapon_Favorites then
-      ExS_Weapon_Favorites = {}
-    end
-    if not ExS_Settings.progressBarByFilter then
-      ExS_Settings.progressBarByFilter = true;
-    end
-    if not ExS_Weapon_HiddenSets then
-      ExS_Weapon_HiddenSets = {}
-    end
-    
-    for i=1,#weaponType do
-        local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
-        weaponType[i][17] = main or off;
-    end
-    
-    EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
-        local linkType, addonName, linkData = strsplit(":", link)
-        if linkType == "addon" and addonName == "ExS" then
-            HandleWeaponSetLink(tonumber(linkData))
-        end
-    end)
-    WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
-    
-    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
-      C_AddOns.LoadAddOn("Blizzard_Collections")
-    end
-    
+WeaponSetsCollectionFrame.InitWeaponFrame = function()
+  if WeaponSetsCollectionFrame.isInit then return; end
+  
+    WeaponSetsCollectionFrame.isInit = true;
     _, factionNames.playerFaction = UnitFactionGroup('player');
     if factionNames.playerFaction == app.GetLocalizedString("Alliance") then
       factionNames.opposingFaction = app.GetLocalizedString("Horde");
@@ -2313,23 +2329,23 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
           return;
       end
     
-    WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
-    WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
-    WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
-    WardrobeCollectionFrame.WeaponsTab:SetID(3)
-    WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
-    WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
-    WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
-            WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
-      end)
-    WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
-    PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
-    PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
-    
-    WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
-    WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
-    WardrobeCollectionFrame.progressBar:ClearAllPoints()
-    WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
+    --WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
+    --WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
+    --WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
+    --WardrobeCollectionFrame.WeaponsTab:SetID(3)
+    --WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
+    --WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
+    --WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
+    --        WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
+    --  end)
+    --WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
+    --PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
+    --PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
+    --
+    --WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
+    --WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
+    --WardrobeCollectionFrame.progressBar:ClearAllPoints()
+    --WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
 
     --Left (Scroll) frame
     WeaponSetsCollectionFrame.LeftFrame = CreateFrame("Frame", nil, WeaponSetsCollectionFrame, "InsetFrameTemplate");
@@ -2560,7 +2576,7 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     WeaponSetsCollectionFrame.RightFrame.BGCornerTopLeft:Hide();
     WeaponSetsCollectionFrame.RightFrame.BGCornerBottomLeft:Hide();
     WeaponSetsCollectionFrame.RightFrame:ClearAllPoints();
-    WeaponSetsCollectionFrame.RightFrame:SetPoint("RIGHT", WeaponSetsCollectionFrame, "RIGHT");
+    WeaponSetsCollectionFrame.RightFrame:SetPoint("RIGHT", WeaponSetsCollectionFrame, "RIGHT",2,0);
     WeaponSetsCollectionFrame.RightFrame:SetSize(WeaponSetsCollectionFrame:GetWidth() - WeaponSetsCollectionFrame.LeftFrame:GetWidth(), WeaponSetsCollectionFrame:GetHeight());
 
     WeaponSetsCollectionFrame.RightFrame:Show();
@@ -2699,6 +2715,9 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
       else
         GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("HideSet"), NORMAL_FONT_COLOR, true);
       end
+      if ExS_Settings.disableHideSetButton then
+        GameTooltip_AddErrorLine(GameTooltip, ADDON_DISABLED);
+      end
       GameTooltip:Show();
     end);
     WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetScript("OnLeave", function(self)
@@ -2805,7 +2824,8 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
                   end
                   --help for filling in weapon db test
                   if app.devMode then
-                    print(self.sourceID);
+                    --print(self.sourceID);
+                    TmogItemSource(self.sourceID);
                   end
         end)
     WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetHyperlinksEnabled(true);
@@ -3131,6 +3151,1065 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
     --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player");
     WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
+    if ExS_Settings.wepUndressModel then
+      WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+    else
+      WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+    end
+    WeaponSetsCollectionFrame.initUndress = true;
+    
+    --C_Timer.After(0, function() WeaponSetsCollectionFrame.RightFrame.Model:Dress(); end)
+    
+    RemoveWeapons();
+    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnMouseWheel", function(self, delta, maxZoom, minZoom)
+        if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+          WeaponZoom(delta > 0);
+        else
+          maxZoom = maxZoom or WeaponSetsCollectionFrame.RightFrame.Model.maxZoom;
+          minZoom = minZoom or WeaponSetsCollectionFrame.RightFrame.Model.minZoom;
+          local zoomLevel = WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel or minZoom;
+          zoomLevel = zoomLevel + delta * MODELFRAME_ZOOM_STEP;
+          zoomLevel = min(zoomLevel, maxZoom);
+          zoomLevel = max(zoomLevel, minZoom);
+          WeaponSetsCollectionFrame.RightFrame.Model:SetPortraitZoom(zoomLevel);
+          WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel = zoomLevel;
+        end
+      end)
+    
+    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnShow", function()
+          C_Timer.After(0, function()
+            if WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet and WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet ~= 0 then
+              WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
+              if ExS_Settings.wepUndressModel then
+                WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+              else
+                WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+              end
+              WeaponSetsCollectionFrame.initUndress = true;
+    
+              SelectWeapon();
+            end
+          end)
+      end)  
+    
+    app.ExS_AH_Init_Wep();
+    WardrobeCollectionFrame.SetTab = ExW_SetTab;
+    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+    --WardrobeCollectionFrame.OnLoad = ExW_OnLoad;
+    
+    
+    
+    --WeaponSetsCollectionFrame.RightFrame.Model.animation = 1;
+    --WeaponSetsCollectionFrame.RightFrame.Model.frame = 1;
+    --WeaponSetsCollectionFrame.RightFrame.Model.playerText = WeaponSetsCollectionFrame.RightFrame.Model:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+    --WeaponSetsCollectionFrame.RightFrame.Model.playerText:SetPoint("BOTTOM", WeaponSetsCollectionFrame.RightFrame, "BOTTOM", 150, -30)
+    --WeaponSetsCollectionFrame.RightFrame.Model.playerFrameText = WeaponSetsCollectionFrame.RightFrame.Model:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+    --WeaponSetsCollectionFrame.RightFrame.Model.playerFrameText:SetPoint("BOTTOM", WeaponSetsCollectionFrame.RightFrame, "BOTTOM", 150, -50)
+    --
+    --WeaponSetsCollectionFrame.RightFrame.Model.play = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    --WeaponSetsCollectionFrame.RightFrame.Model.play:SetPoint("BOTTOM", WeaponSetsCollectionFrame.RightFrame, "BOTTOM", -10, -40);
+    --WeaponSetsCollectionFrame.RightFrame.Model.play:SetSize(35, 35);
+    --WeaponSetsCollectionFrame.RightFrame.Model.play.tex = WeaponSetsCollectionFrame.RightFrame.Model.play:CreateTexture();
+    --WeaponSetsCollectionFrame.RightFrame.Model.play.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.Model.play);
+    --WeaponSetsCollectionFrame.RightFrame.Model.play.tex:SetColorTexture(.1,1,.1,.5);
+    --WeaponSetsCollectionFrame.RightFrame.Model.play:SetScript("OnMouseDown", function(self)
+    --        if WeaponSetsCollectionFrame.RightFrame.Model:HasAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation) then
+    --          WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation);
+    --        end
+    --        WeaponSetsCollectionFrame.RightFrame.Model.playerText:SetText(WeaponSetsCollectionFrame.RightFrame.Model.animation);
+    --        WeaponSetsCollectionFrame.RightFrame.Model.frame = 1;
+    --  end) 
+    --  
+    --  
+    --WeaponSetsCollectionFrame.RightFrame.Model.next = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    --WeaponSetsCollectionFrame.RightFrame.Model.next:SetPoint("BOTTOM", WeaponSetsCollectionFrame.RightFrame, "BOTTOM", 30, -40);
+    --WeaponSetsCollectionFrame.RightFrame.Model.next:SetSize(35, 35);
+    --WeaponSetsCollectionFrame.RightFrame.Model.next.tex = WeaponSetsCollectionFrame.RightFrame.Model.next:CreateTexture();
+    --WeaponSetsCollectionFrame.RightFrame.Model.next.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.Model.next);
+    --WeaponSetsCollectionFrame.RightFrame.Model.next.tex:SetColorTexture(.1,.1,1,.5);
+    --WeaponSetsCollectionFrame.RightFrame.Model.next:SetScript("OnMouseDown", function(self, button)
+    --        if button == "LeftButton" then
+    --          WeaponSetsCollectionFrame.RightFrame.Model.animation = WeaponSetsCollectionFrame.RightFrame.Model.animation + 1;
+    --        else
+    --          WeaponSetsCollectionFrame.RightFrame.Model.animation = WeaponSetsCollectionFrame.RightFrame.Model.animation - 1;
+    --        end
+    --        local test = 0;
+    --        while not WeaponSetsCollectionFrame.RightFrame.Model:HasAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation) and test < 100 do
+    --          
+    --          if button == "LeftButton" then
+    --            WeaponSetsCollectionFrame.RightFrame.Model.animation = WeaponSetsCollectionFrame.RightFrame.Model.animation + 1;
+    --          else
+    --            WeaponSetsCollectionFrame.RightFrame.Model.animation = WeaponSetsCollectionFrame.RightFrame.Model.animation - 1;
+    --          end
+    --          test = test + 1;
+    --        end
+    --        if WeaponSetsCollectionFrame.RightFrame.Model:HasAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation) then
+    --          WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation);
+    --        end
+    --        WeaponSetsCollectionFrame.RightFrame.Model.playerText:SetText(WeaponSetsCollectionFrame.RightFrame.Model.animation);
+    --        WeaponSetsCollectionFrame.RightFrame.Model.frame = 1;
+    --  end) 
+    --
+    --  
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep:SetPoint("BOTTOM", WeaponSetsCollectionFrame.RightFrame, "BOTTOM", 70, -40);
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep:SetSize(35, 35);
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep.tex = WeaponSetsCollectionFrame.RightFrame.Model.prevStep:CreateTexture();
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.Model.prevStep);
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep.tex:SetColorTexture(1,.1,.1,.5);
+    --WeaponSetsCollectionFrame.RightFrame.Model.prevStep:SetScript("OnMouseDown", function(self, button)
+    --        if WeaponSetsCollectionFrame.RightFrame.Model:HasAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation) then
+    --          if button == "LeftButton" then
+    --            WeaponSetsCollectionFrame.RightFrame.Model.frame = WeaponSetsCollectionFrame.RightFrame.Model.frame + 1;
+    --          else
+    --            WeaponSetsCollectionFrame.RightFrame.Model.frame = WeaponSetsCollectionFrame.RightFrame.Model.frame - 1;
+    --          end
+    --          if WeaponSetsCollectionFrame.RightFrame.Model.frame == -2 then
+    --            WeaponSetsCollectionFrame.RightFrame.Model.frame = 0;
+    --          end
+    --          WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(WeaponSetsCollectionFrame.RightFrame.Model.animation, 0, WeaponSetsCollectionFrame.RightFrame.Model.frame);
+    --          WeaponSetsCollectionFrame.RightFrame.Model.playerText:SetText(WeaponSetsCollectionFrame.RightFrame.Model.animation);
+    --          WeaponSetsCollectionFrame.RightFrame.Model.playerFrameText:SetText(WeaponSetsCollectionFrame.RightFrame.Model.frame);
+    --        end
+    --  end) 
+    
+    if ElvUI then
+      local E = unpack(ElvUI);
+      local S = E:GetModule('Skins')
+      S:HandleTab(WardrobeCollectionFrame.WeaponsTab)
+      S:HandleButton(WeaponSetsCollectionFrame.LeftFrame.FilterButton)
+      S:HandleButton(WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton)
+      WeaponSetsCollectionFrame:SetTemplate('Transparent')
+      WeaponSetsCollectionFrame.RightFrame:StripTextures()
+      WeaponSetsCollectionFrame.LeftFrame:StripTextures()
+      WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name:FontTemplate(nil, 16)
+      
+      S:HandleEditBox(WeaponSetsCollectionFrame.LeftFrame.SearchBox)
+      
+      WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.60,0.6,0.6,0.45);
+      WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetVertexColor(0.60,0.6,0.6,0.45);
+      WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex:SetVertexColor(0.60,0.6,0.6,0.45);
+      WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.60,0.6,0.6,0.45);
+      
+      --WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -5, -5);
+    end
+end
+
+----
+-- The frame setup.
+----
+WeaponSetsCollectionFrame:RegisterEvent("PLAYER_LOGIN");
+WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, arg2, arg3, arg4)
+  if pEvent == "PLAYER_LOGIN" then
+    WardrobeCollectionFrame.SetTab = ExW_SetTab;
+    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+    if ExS_Settings.hideWeaponsTab then return; end
+    
+    if not ExS_Settings.weaponExpansionToggles then
+      ExS_Settings.weaponExpansionToggles = {}
+      for i = 1,ExpansionCount do ExS_Settings.weaponExpansionToggles[i] = true; end
+    end
+    if ExS_Settings.weaponExpansionToggles[ExpansionCount] == nil then ExS_Settings.weaponExpansionToggles[ExpansionCount] = true; end
+    if ExS_Settings.showDualWielding == nil then
+      ExS_Settings.showDualWielding = false;
+    end
+    if ExS_Settings.stayOnWeaponType == nil then
+      ExS_Settings.stayOnWeaponType = false;
+    end
+    if not ExS_Weapon_Favorites then
+      ExS_Weapon_Favorites = {}
+    end
+    if not ExS_Settings.progressBarByFilter then
+      ExS_Settings.progressBarByFilter = true;
+    end
+    if not ExS_Weapon_HiddenSets then
+      ExS_Weapon_HiddenSets = {}
+    end
+    
+    for i=1,#weaponType do
+        local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
+        weaponType[i][17] = main or off;
+    end
+    
+    EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
+        local linkType, addonName, linkData = strsplit(":", link)
+        if linkType == "addon" and addonName == "ExS" then
+            HandleWeaponSetLink(tonumber(linkData))
+        end
+    end)
+    WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
+    
+    --if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+    --  C_AddOns.LoadAddOn("Blizzard_Collections")
+    --end
+    
+    --_, factionNames.playerFaction = UnitFactionGroup('player');
+    --if factionNames.playerFaction == app.GetLocalizedString("Alliance") then
+    --  factionNames.opposingFaction = app.GetLocalizedString("Horde");
+    --else
+    --  factionNames.opposingFaction = app.GetLocalizedString("Alliance");
+    --end
+  
+   --[[ 
+    WardrobeCollectionFrame.WeaponSetsCollectionFrame = WeaponSetsCollectionFrame;
+    WeaponSetsCollectionFrame:SetParent(WardrobeCollectionFrame);
+    WeaponSetsCollectionFrame:SetPoint("BOTTOM", WardrobeCollectionFrame,"BOTTOM",0,5);
+    local width,height = WardrobeCollectionFrame.ItemsCollectionFrame:GetSize();
+    WeaponSetsCollectionFrame:SetSize(width,height);
+    WeaponSetsCollectionFrame.SetAppearanceTooltip = SetAppearanceTooltip;
+    WeaponSetsCollectionFrame.RefreshAppearanceTooltip = RefreshAppearanceTooltip;
+    WeaponSetsCollectionFrame.SelectWeapon = SelectWeapon;
+    WeaponSetsCollectionFrame.ScrollToOffset = ScrollToOffset;
+    WeaponSetsCollectionFrame.UpdateProgressBar = UpdateProgressBar
+    WeaponSetsCollectionFrame.GetCurrentSet = GetCurrentSet;
+    WeaponSetsCollectionFrame.NewVisualIDs = {};
+    WeaponSetsCollectionFrame:Hide();
+    WeaponSetsCollectionFrame:SetScript("OnShow", function()
+          FillWeaponSetMaps(false);
+          WeaponSetsCollectionFrame.UpdateProgressBar();
+          WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_ITEM_UPDATE");
+          WeaponSetsCollectionFrame:RegisterEvent("UNIT_FORM_CHANGED");
+          --WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
+          WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
+          if ExS_Settings.showHiddenSets then
+            WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexCoord(.5,1,0,1);
+          else
+            WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexCoord(0,.5,0,1);
+          end
+      end)
+    WeaponSetsCollectionFrame:SetScript("OnHide", function()
+          WeaponSetsCollectionFrame:UnregisterEvent("TRANSMOG_COLLECTION_ITEM_UPDATE");
+          WeaponSetsCollectionFrame:UnregisterEvent("UNIT_FORM_CHANGED");
+      end)
+    WardrobeCollectionFrame.WeaponSetsCollectionFrame.CanHandleKey = function(self,key)
+              if key == WARDROBE_UP_VISUAL_KEY or key == WARDROBE_DOWN_VISUAL_KEY or key == WARDROBE_PREV_VISUAL_KEY or key == WARDROBE_NEXT_VISUAL_KEY then
+                return true;
+              end
+              return false;
+        end;
+    WeaponSetsCollectionFrame.OnUnitModelChangedEvent = function()
+          return;
+      end
+    
+    WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
+    WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
+    WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
+    WardrobeCollectionFrame.WeaponsTab:SetID(3)
+    WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
+    WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
+    WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
+            WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
+      end)
+    WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
+    PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
+    PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
+    
+    WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar:ClearAllPoints()
+    WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
+
+    --Left (Scroll) frame
+    WeaponSetsCollectionFrame.LeftFrame = CreateFrame("Frame", nil, WeaponSetsCollectionFrame, "InsetFrameTemplate");
+    WeaponSetsCollectionFrame.LeftFrame:SetPoint("TOPLEFT", WeaponSetsCollectionFrame, "TOPLEFT");
+    WeaponSetsCollectionFrame.LeftFrame:SetSize(200,  WeaponSetsCollectionFrame:GetHeight());
+    
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame = CreateFrame("ScrollFrame", nil, WeaponSetsCollectionFrame.LeftFrame, "HybridScrollFrameTemplate");
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame, "TOPLEFT", 3, -36);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame:SetSize(WeaponSetsCollectionFrame.LeftFrame:GetWidth() - 5, 499);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet = 0;
+    
+    local scrollBarScalar = 0.65;
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar = CreateFrame("Slider", nil, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame, "HybridScrollBarTrimTemplate");
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetValueStep(1);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetObeyStepOnDrag(true);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.stepSize = 1;
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetWidth(20 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.Top:SetSize(24 * scrollBarScalar, 48 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.Top:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar, "TOPLEFT", -4 * scrollBarScalar, 17 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.Bottom:SetSize(24 * scrollBarScalar, 64 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.Bottom:SetPoint("BOTTOMLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar, "BOTTOMLEFT", -4 * scrollBarScalar, -15 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.UpButton:SetSize(18 * scrollBarScalar, 16 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.DownButton:SetSize(18 * scrollBarScalar, 16 * scrollBarScalar)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.thumbTexture:SetWidth(18 * scrollBarScalar);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.thumbTexture:SetPoint("TOP",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.trackBG,"TOP");
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.thumbTexture:Show();
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame, "TOPRIGHT", 0, -18 * scrollBarScalar);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame, "BOTTOMRIGHT", 0, 15 * scrollBarScalar);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.trackBG:Show();
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.trackBG:SetVertexColor(0, 0, 0, 0.75);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.doNotHide = true;
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.scrollValue = 1;
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetScript("OnValueChanged", function(self, val)
+                self.scrollValue = val;
+                
+                self:GetParent():SetVerticalScroll(val/select(2,self:GetMinMaxValues()));
+                local min,max = self:GetMinMaxValues()
+                if val >= max then
+                  self:GetParent().scrollDown:Disable();
+                else
+                  self:GetParent().scrollDown:Enable();
+                end
+                if val <= min then
+                  self:GetParent().scrollUp:Disable();
+                else
+                  self:GetParent().scrollUp:Enable();
+                end
+                WeaponSets_ScrollFrame_Update();
+              end);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetValue(1);
+    local mouseWheel = function(self, delta)
+              if delta > 0 then
+                if WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.scrollValue > 1 then
+                  WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetValue(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.scrollValue - 1);
+                end
+              else
+                if WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.scrollValue < select(2,WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:GetMinMaxValues()) then
+                  WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetValue(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.scrollValue + 1);
+                end
+              end
+        end
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar:SetScript("OnMouseWheel", mouseWheel);
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame:SetScript("OnMouseWheel", mouseWheel);
+    local buttonOnUpdate = function(self, elapsed) 
+                self.timeSinceLast = self.timeSinceLast + elapsed;
+                if ( self.timeSinceLast >= ( self.updateInterval or 0.08 ) ) then
+                  if ( not IsMouseButtonDown("LeftButton") ) then
+                    self:SetScript("OnUpdate", nil);
+                  elseif ( self:IsMouseOver() ) then
+                    mouseWheel(nil, self.direction);
+                    self.timeSinceLast = 0;
+                  end
+                end
+        end
+    local buttonOnClick = function(self,button,down)
+              if ( down ) then
+                self.timeSinceLast = (self.timeToStart or -0.2);
+                self:SetScript("OnUpdate", buttonOnUpdate);
+                mouseWheel(nil, self.direction);
+                PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON);
+              else
+                self:SetScript("OnUpdate", nil);
+              end
+        end
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.UpButton:SetScript("OnClick", buttonOnClick)
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.Scrollbar.DownButton:SetScript("OnClick", buttonOnClick)
+    --function to handle the up/down arrow keys to traverse the left list
+    --                   the left/right arrow keys to traverse the weapon type list
+    WardrobeCollectionFrame.WeaponSetsCollectionFrame.HandleKey = function(self,key)
+              local index = GetIndexInSetList(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet);
+              
+              if key == WARDROBE_UP_VISUAL_KEY then
+                if index > 1 then ScrollToOffset(index - 1, true, true) end
+              elseif key == WARDROBE_DOWN_VISUAL_KEY then
+                if index < #setList then ScrollToOffset(index + 1, true, true) end
+              elseif key == WARDROBE_PREV_VISUAL_KEY then
+                local i = WeaponSetsCollectionFrame.RightFrame.activeWeapon;
+                while i > 1 do
+                  i = i - 1;
+                  if not WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].disabled then
+                    WeaponSetsCollectionFrame.RightFrame.activeWeapon = i;
+                    SelectWeapon();
+                    return;
+                  end
+                end
+              elseif key == WARDROBE_NEXT_VISUAL_KEY then
+                local i = WeaponSetsCollectionFrame.RightFrame.activeWeapon;
+                while i < 17 do
+                  i = i + 1;
+                  if not WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i].disabled then
+                    WeaponSetsCollectionFrame.RightFrame.activeWeapon = i;
+                    SelectWeapon();
+                    return;
+                  end
+                end
+              end
+        end;
+
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons = {}
+    for i = 1, 12 do
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i] = CreateFrame("BUTTON", "WeaponSetsScroll_button"..i, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame, "WardrobeSetsScrollFrameButtonTemplate")
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:SetScript("OnClick", nil); --gets rid of an unwanted Blizzard interaction
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:SetSize(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame:GetWidth() - 40 - (22 * scrollBarScalar), WeaponSetsCollectionFrame.LeftFrame.ScrollFrame:GetHeight() / 12);
+      if i == 1 then
+        WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame, "TOPLEFT", 40, 0);
+      else
+        WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i-1], "BOTTOMLEFT", 0, 0);
+      end
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].IconFrame:SetPoint("LEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "LEFT", -38, 0);
+
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].ProgressBars = { WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].ProgressBar };
+      SET_PROGRESS_BAR_MAX_WIDTH = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:GetWidth() - 5;
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetAtlas("GarrMission_ListGlow-Select");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetVertexColor(1,1,1,0.6)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:ClearAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "TOPLEFT", -13, -1)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "TOPRIGHT", 13, -1)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetPoint("BOTTOMLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "LEFT", -13, -2)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].SelectedTexture:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "RIGHT", 13, -2)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetAtlas("GarrMission_ListGlow-Highlight");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetVertexColor(1,1,1,0.8)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:ClearAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "TOPLEFT", -10, -1)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "TOPRIGHT", 10, -1)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetPoint("BOTTOMLEFT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "LEFT", -10, -2)
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].HighlightTexture:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i], "RIGHT", 10, -2)
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets:SetAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets:CreateTexture(nil, "BACKGROUND");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon:SetPoint("TOPRIGHT",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets, "TOPRIGHT", -8,-8);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon:SetSize(10,10);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\multipleSymbol.tga] ]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon:SetVertexColor(.8,.7,.4,.65);
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.label = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.label:SetPoint("RIGHT",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.icon,"LEFT",-1,0);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.label:SetText("1");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].NumSets.label:SetTextColor(.8,.7,.4,.65);
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix:SetAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix.icon = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix:CreateTexture(nil, "BACKGROUND");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix.icon:SetPoint("BOTTOMRIGHT",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix, "BOTTOMRIGHT", -1,1);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix.icon:SetSize(20,20);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix.icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_icon.tga] ]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].Remix.icon:SetVertexColor(1,1,1,.3);
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix:SetAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix.icon = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix:CreateTexture(nil, "BACKGROUND");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix.icon:SetPoint("BOTTOMRIGHT",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix, "BOTTOMRIGHT", -1,1);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix.icon:SetSize(20,20);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix.icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_legion_icon.tga] ]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].LegionRemix.icon:SetVertexColor(1,1,1,.3);
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost:SetAllPoints();
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost:CreateTexture(nil, "BACKGROUND");
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetPoint("BOTTOMRIGHT",WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost, "BOTTOMRIGHT", -1,1);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetSize(12,12);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetTexture(4696085);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetDesaturation(.4);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetVertexColor(.9,.85,.1,.45);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetTexCoord(.2,.95,.1,.9);
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i].TradingPost.icon:SetRotation(math.pi);
+    
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:Show();
+      
+      WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.buttons[i]:SetScript("OnMouseUp", function(self, button)
+              if ( button == "LeftButton" ) then
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+                local setID = GetPrimarySet(self.setID);
+                SelectSet(setID);
+              elseif ( button == "RightButton" ) then
+                FavoriteDropDown_Init(self);
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              end
+        end)
+    end
+    WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.currTopIndex = 1;
+    
+    WeaponSetsCollectionFrame.LeftFrame.SearchBox = CreateFrame("EditBox", nil, WeaponSetsCollectionFrame.LeftFrame, "SearchBoxTemplate");
+    WeaponSetsCollectionFrame.LeftFrame.SearchBox:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame, "TOPLEFT", 13, -9);
+    WeaponSetsCollectionFrame.LeftFrame.SearchBox:SetSize(112, 20);
+    WeaponSetsCollectionFrame.LeftFrame.SearchBox:SetScript("OnTextChanged", function(self)
+                  if ( not self:HasFocus() and self:GetText() == "" ) then
+                    self.searchIcon:SetVertexColor(0.6, 0.6, 0.6);
+                    self.clearButton:Hide();
+                  else
+                    self.searchIcon:SetVertexColor(1.0, 1.0, 1.0);
+                    self.clearButton:Show();
+                  end
+                  InputBoxInstructions_OnTextChanged(self);
+                  OnSearchUpdate();
+      end)
+    
+    --Filter dropdown
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton = CreateFrame("DropdownButton", nil, WeaponSetsCollectionFrame.LeftFrame, "WowStyle1FilterDropdownTemplate");
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton:SetPoint("LEFT", WeaponSetsCollectionFrame.LeftFrame.SearchBox, "RIGHT", 2, -1);
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton:SetPoint("RIGHT", WeaponSetsCollectionFrame.LeftFrame.SearchBox, "RIGHT", 70, -1);
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WeaponSetsCollectionFrame.LeftFrame.FilterButton, "TOPRIGHT", 4, 3))
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton:SetText(FILTER)
+    WeaponSetsCollectionFrame.LeftFrame.FilterButton:SetupMenu(OpenWeaponSetsFilterDropDown)   
+    
+    WeaponSetsCollectionFrame.RightFrame = CreateFrame("Frame", nil, WeaponSetsCollectionFrame, "CollectionsBackgroundTemplate");
+    WeaponSetsCollectionFrame.RightFrame.BGCornerTopLeft:Hide();
+    WeaponSetsCollectionFrame.RightFrame.BGCornerBottomLeft:Hide();
+    WeaponSetsCollectionFrame.RightFrame:ClearAllPoints();
+    WeaponSetsCollectionFrame.RightFrame:SetPoint("RIGHT", WeaponSetsCollectionFrame, "RIGHT",2,0);
+    WeaponSetsCollectionFrame.RightFrame:SetSize(WeaponSetsCollectionFrame:GetWidth() - WeaponSetsCollectionFrame.LeftFrame:GetWidth(), WeaponSetsCollectionFrame:GetHeight());
+
+    WeaponSetsCollectionFrame.RightFrame:Show();
+    WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.SetAppearanceTooltip = SetAppearanceTooltip;
+    WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.RefreshAppearanceTooltip = RefreshAppearanceTooltip;
+    
+    WeaponSetsCollectionFrame.RightFrame.weaponTypeArray = {}
+    WeaponSetsCollectionFrame.RightFrame.activeWeapon = 1;
+    WeaponSetsCollectionFrame.RightFrame.preferredWeapon = 1;
+    
+    WeaponSetsCollectionFrame.RightFrame.buttonTopSpacer = 35;
+    WeaponSetsCollectionFrame.RightFrame.buttonHeight = (WeaponSetsCollectionFrame.RightFrame:GetHeight() - (10 + WeaponSetsCollectionFrame.RightFrame.buttonTopSpacer)) / (#weaponType + 2);
+    WeaponSetsCollectionFrame.RightFrame.buttonOffset = -WeaponSetsCollectionFrame.RightFrame.buttonHeight / #weaponType;
+    local buttonWidth = 175;
+    for i=1,#weaponType do
+      local button = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+      button:SetWidth(buttonWidth);
+      button:RegisterForMouse("LeftButtonDown", "RightButtonDown");
+      button.WeaponIcon = button:CreateTexture(nil, "ARTWORK");
+      button.WeaponIcon:SetPoint("CENTER", button, "LEFT", 5 + (WeaponSetsCollectionFrame.RightFrame.buttonHeight * .75), 0);
+      button.WeaponIcon:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+      button.WeaponIcon:SetTexCoord(weaponType[i][2],weaponType[i][3],weaponType[i][4],weaponType[i][5]);
+      button.Text = button:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+      button.Text:SetPoint("LEFT",button.WeaponIcon,"RIGHT",5,0);
+      button.Text:SetText(weaponType[i][1]);
+      button.index = i;
+      button:SetScript("OnMouseDown", function(self,button)
+          if self.disabled == true then return; end
+          WeaponSetsCollectionFrame.RightFrame.preferredWeapon = self.index;
+          if WeaponSetsCollectionFrame.RightFrame.activeWeapon ~= self.index then
+            WeaponSetsCollectionFrame.RightFrame.activeWeapon = self.index;
+            SelectWeapon();
+          else
+            if WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource > WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].num then
+              WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].num;
+            end
+            if (button == "LeftButton") then
+              WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource + 1;
+              if WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource > WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].num then
+                WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource = 1;
+              end
+            else
+              WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource - 1;
+              if WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource < 1 then
+                WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].activeSource = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[self.index].num;
+              end
+            end
+            SelectWeapon();
+          end
+        end)
+      button.NumSets = CreateFrame("Frame", nil, button);
+      button.NumSets:SetAllPoints();
+      button.NumSets.label = button.NumSets:CreateFontString(nil, "OVERLAY", "GameTooltipTextSmall")
+      button.NumSets.label:SetPoint("LEFT",button.Text,"RIGHT",5,-1);
+      button.NumSets.label:SetText("1");
+      button.NumSets.label:SetTextColor(.8,.7,.4,.65);
+      
+      button.NumSets.icon = button.NumSets:CreateTexture(nil, "BACKGROUND");
+      button.NumSets.icon:SetPoint("LEFT",button.NumSets.label, "RIGHT", 2,0);
+      button.NumSets.icon:SetSize(8,8);
+      button.NumSets.icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\multipleSymbol.tga] ]);
+      button.NumSets.icon:SetVertexColor(.8,.7,.4,.65);
+      
+      button.background = button:CreateTexture(nil, "BACKGROUND");
+      button.background:SetAtlas("BonusChest-OrangeSmoke-Wide");
+      button.background:SetPoint("TOPLEFT", button, "TOPLEFT", -5,-8);
+      button.background:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", -5,8);
+      button.background:SetPoint("TOPRIGHT", button.Text, "TOPRIGHT", 25,-8);
+      button.background:SetPoint("BOTTOMRIGHT", button.Text, "BOTTOMRIGHT", 25,8);
+      button.background:SetVertexColor(0.6,1,1,0.4);
+      
+      button:Show();
+      
+      WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[i] = button;
+    end
+    
+    ----Variant Drop Down
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton = CreateFrame("DropdownButton", nil, WeaponSetsCollectionFrame.RightFrame, "WowStyle2DropdownTemplate")
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame, "TOPLEFT", 10, -9);
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton:SetSize(108,22);
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton, "BOTTOMLEFT", -3, -1))
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton:SetupMenu(OpenVariantSetsDropDown)
+    WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton:SetSelectionText(function(selection)
+        if selection[1] then
+          return selection[1].data;
+        end
+      end)
+    
+    -- Favorite Set Button --
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton = CreateFrame("Frame", "ExS_Weapon_FavoriteSetButton", WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetSize(16,20);
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetPoint("LEFT", WeaponSetsCollectionFrame.RightFrame.VariantDropDownButton, "RIGHT", 2, 0);
+
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton.backgroundTexture = WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton.backgroundTexture:SetPoint("CENTER");
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton.backgroundTexture:SetSize(22,22);
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton.backgroundTexture:SetAtlas("PetJournal-FavoritesIcon");
+    --WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton.backgroundTexture:SetDesaturated(ExS_Settings.disableHideSetButton);
+
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+      if ExS_Weapon_Favorites[WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet] then
+        GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("MarkSetFav"), NORMAL_FONT_COLOR, true);
+      else
+        GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("MarkSetNotFav"), NORMAL_FONT_COLOR, true);
+      end
+      GameTooltip:Show();
+    end);
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetScript("OnLeave", function(self)
+      GameTooltip:Hide();
+    end);
+    
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetScript("OnMouseUp", function(pSelf, pButton, pDown)
+      if pButton == "LeftButton" then
+        local setID = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet;
+        MarkSetAsFavorite(setID, not ExS_Weapon_Favorites[setID]);
+      end
+    end);
+    WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton:SetShown(ExS_Settings.extraButtonToggles[3]);
+    
+    -- Hidden Set Button --
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton = CreateFrame("Frame", "ExS_Weapon_HiddenSetButton", WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetSize(16,20);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetPoint("LEFT", WeaponSetsCollectionFrame.RightFrame.FavoriteSetButton, "RIGHT", 2, 0);
+
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture = WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetAllPoints();
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetTexture([ [Interface\Addons\ExtendedSets\textures\ShowHideIcons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetTexCoord(0,.5,0,1);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton.backgroundTexture:SetDesaturated(ExS_Settings.disableHideSetButton);
+
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+      if ExS_Weapon_HiddenSets[WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet] then
+        GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("ShowSet"), NORMAL_FONT_COLOR, true);
+      else
+        GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("HideSet"), NORMAL_FONT_COLOR, true);
+      end
+      GameTooltip:Show();
+    end);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetScript("OnLeave", function(self)
+      GameTooltip:Hide();
+    end);
+    
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetScript("OnMouseUp", function(pSelf, pButton, pDown)
+      if pButton == "LeftButton" and not ExS_Settings.disableHideSetButton then
+        local setID = WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet;
+        HideSet(setID);
+        ExS_Weapon_HiddenSets[setID] = not ExS_Weapon_HiddenSets[setID] or nil;
+        local count = tonumber(WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:GetText());
+        if ExS_Weapon_HiddenSets[setID] then count = count + 1; else
+        count = count - 1; end
+        WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:SetText(count);
+      end
+    end);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetButton:SetShown(ExS_Settings.extraButtonToggles[4]);
+    
+    -- No Longer Obtainable warning --
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable = CreateFrame("Frame", "ExS_Weapon_NoLongerObtainable", WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:SetSize(70,14);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:SetPoint("LEFT", WeaponSetsCollectionFrame.RightFrame.HiddenSetButton, "RIGHT", 35, 0);
+
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Icon = WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Icon:SetSize(14,14);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Icon:SetPoint("LEFT");
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Icon:SetAtlas("transmog-icon-remove");
+    
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Text = WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:CreateFontString(nil, "OVERLAY", "GameFontRedSmall");
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Text:SetPoint("LEFT", WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Icon, "RIGHT", -2, 0);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Text:SetWidth(60);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable.Text:SetText(app.GetLocalizedString("NoLongerObtainable"));
+
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+      GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("NoLongerObtainable"), NORMAL_FONT_COLOR, true);
+      GameTooltip:Show();
+    end);
+    WeaponSetsCollectionFrame.RightFrame.NoLongerObtainable:SetScript("OnLeave", function(self)
+      GameTooltip:Hide();
+    end);
+    
+    -- Hidden Set Count --
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:SetSize(40,20);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", 0, 6);
+
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon = WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetPoint("RIGHT");
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetSize(16,16);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\ShowHideIcons.tga] ]);
+    if ExS_Settings.showHiddenSets then
+      WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexCoord(.5,1,0,1);
+    else
+      WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexCoord(0,.5,0,1);
+    end
+    
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text = WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:SetPoint("RIGHT", WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon, "LEFT", -2,0);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:SetJustifyH("RIGHT");
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:SetText("1");
+    
+    local function SetHiddenSetsTooltip()
+      local str = WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Text:GetText()..app.GetLocalizedString("CountSetsHidden")
+      GameTooltip_SetTitle(GameTooltip, str, NORMAL_FONT_COLOR, true);
+      if ExS_Settings.showHiddenSets then
+        str = app.GetLocalizedString("HideHiddenSetsTT")
+      else
+        str = app.GetLocalizedString("ShowHiddenSetsTT")
+      end
+      GameTooltip:AddLine(str,.55,.55,.7);
+      GameTooltip:Show();
+    end
+    
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+      SetHiddenSetsTooltip();
+    end);
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:SetScript("OnLeave", function(self)
+      GameTooltip:Hide();
+    end);
+    
+    WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount:SetScript("OnMouseUp", function(pSelf, pButton, pDown)
+      ShowHideSetsToggle();
+      SetHiddenSetsTooltip();
+    end);
+
+    
+    ----Details Frame (Icon, Name, Label)
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetSize(WeaponSetsCollectionFrame.RightFrame:GetWidth() - buttonWidth - 20, 100);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -20, -15);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame = CreateFrame("Frame", nil, WeaponSetsCollectionFrame.RightFrame.DetailsFrame, "WardrobeSetsDetailsItemFrameTemplate");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.DetailsFrame, "TOP", -25, 0);
+          WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame:SetScript("OnMouseDown", function(self)
+                  if ( IsModifiedClick("CHATLINK") ) then
+                    local link = C_TransmogCollection.GetAppearanceSourceInfo(self.sourceID).itemLink;
+                    if not ChatEdit_InsertLink(link) then
+                      ChatFrame_OpenChat(link);
+                    end
+                  elseif ( IsModifiedClick("DRESSUP") ) then
+                    DressUpVisual(self.sourceID);
+                  end
+                  --help for filling in weapon db test
+                  if app.devMode then
+                    --print(self.sourceID);
+                    TmogItemSource(self.sourceID);
+                  end
+        end)
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetHyperlinksEnabled(true);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetScript("OnHyperlinkClick", function(self, link, text, button)
+                SetItemRef(link, text, button, self)
+              end)
+    --WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetScript("OnHyperlinkEnter", function(self, link, text)
+    --            GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
+    --            GameTooltip:SetHyperlink(link);
+    --            GameTooltip:Show();
+    --          end)
+    --WeaponSetsCollectionFrame.RightFrame.DetailsFrame:SetScript("OnHyperlinkLeave", function(self, link, text)
+    --            GameTooltip:Hide();
+    --          end)
+    
+    --remix icon below the item icon
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon = CreateFrame("frame", nil, WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon:SetPoint("LEFT",WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame,"RIGHT",2,0);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon:SetSize(25,25);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Icon = WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon:CreateTexture(nil, "OVERLAY");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Icon:SetAllPoints();
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Icon:SetDrawLayer("OVERLAY", 2);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_icon_vert.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Icon:SetAlpha(0.5);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon.Text = app.GetLocalizedString("MoPRemixExclusive");
+    
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon:SetScript("OnEnter", function(self)
+              GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+              GameTooltip_SetTitle(GameTooltip, self.Text, NORMAL_FONT_COLOR, true);
+              GameTooltip:Show();
+        end);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.RemixIcon:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+        end);
+        
+    --legion remix icon below the item icon
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon = CreateFrame("frame", nil, WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon:SetPoint("LEFT",WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame,"RIGHT",2,0);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon:SetSize(25,25);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Icon = WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon:CreateTexture(nil, "OVERLAY");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Icon:SetAllPoints();
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Icon:SetDrawLayer("OVERLAY", 2);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_legion_icon_vert.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Icon:SetAlpha(0.5);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon.Text = app.GetLocalizedString("LegRemixExclusive");
+    
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon:SetScript("OnEnter", function(self)
+              GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+              GameTooltip_SetTitle(GameTooltip, self.Text, NORMAL_FONT_COLOR, true);
+              GameTooltip:Show();
+        end);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame.LegionRemixIcon:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+        end);
+    
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name = WeaponSetsCollectionFrame.RightFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "Fancy24Font");
+    Mixin(WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name,ShrinkUntilTruncateFontStringMixin);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name:SetFontObjectsToTry("Fancy24Font","Fancy16Font");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame, "BOTTOM", 0, -5);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name:SetWidth(WeaponSetsCollectionFrame.RightFrame.DetailsFrame:GetWidth());
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label = WeaponSetsCollectionFrame.RightFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Name, "BOTTOM", 0, -5);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label2 = WeaponSetsCollectionFrame.RightFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label2:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label, "BOTTOM", 0, -5);
+    WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label2:SetTextColor(.55,.55,.7);
+    
+    --large remix icon in bottom right corner of frame
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon = CreateFrame("frame", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon:SetPoint("BOTTOMRIGHT",WeaponSetsCollectionFrame.RightFrame,"BOTTOMRIGHT",-2,1);
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon:SetSize(200,200);
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon.Icon = WeaponSetsCollectionFrame.RightFrame.RemixIcon:CreateTexture(nil, "OVERLAY");
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon.Icon:SetAllPoints();
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon.Icon:SetDrawLayer("BACKGROUND", 2);
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon.Icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_icon_large.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.RemixIcon.Icon:SetAlpha(0.2);
+    
+    --large remix icon in bottom right corner of frame
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon = CreateFrame("frame", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon:SetPoint("BOTTOMRIGHT",WeaponSetsCollectionFrame.RightFrame,"BOTTOMRIGHT",-2,1);
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon:SetSize(200,200);
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon.Icon = WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon:CreateTexture(nil, "OVERLAY");
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon.Icon:SetAllPoints();
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon.Icon:SetDrawLayer("BACKGROUND", 2);
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon.Icon:SetTexture([ [Interface\Addons\ExtendedSets\textures\Remix_legion_icon_large.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon.Icon:SetAlpha(0.2);
+
+  --test temp
+  if app.devMode then
+      WeaponSetsCollectionFrame.RightFrame.indexText = WeaponSetsCollectionFrame.RightFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+      WeaponSetsCollectionFrame.RightFrame.indexText:SetPoint("RIGHT",WeaponSetsCollectionFrame.RightFrame.DetailsFrame.ItemFrame,"LEFT",-15,0);
+      WeaponSetsCollectionFrame.RightFrame.indexText:SetSize(75, 10);
+      WeaponSetsCollectionFrame.RightFrame.indexText:SetJustifyH("LEFT");
+      WeaponSetsCollectionFrame.RightFrame.indexText:SetText("Hi");
+      WeaponSetsCollectionFrame.RightFrame.itemTooltipTest = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+      WeaponSetsCollectionFrame.RightFrame.itemTooltipTest:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame, "BOTTOMRIGHT", -5, 50);
+      WeaponSetsCollectionFrame.RightFrame.itemTooltipTest:SetSize(26, 26);
+      WeaponSetsCollectionFrame.RightFrame.itemTooltipTest:SetScript("OnEnter", function(self)
+                  GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+                  
+      local aSource = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].activeSource;
+      if not WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource] then
+        GameTooltip:SetText("Nope.");
+      else
+      local weaponSourceID = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][2];
+      
+                    local appSource = C_TransmogCollection.GetAllAppearanceSources(app.AppID(weaponSourceID))[1]
+                    local appInfo = C_TransmogCollection.GetAppearanceSourceInfo(appSource);
+                    GameTooltip:SetHyperlink(appInfo.itemLink);
+                  end
+                  GameTooltip:Show();
+          end)
+        WeaponSetsCollectionFrame.RightFrame.itemTooltipTest:SetScript("OnLeave", function(self)
+                  GameTooltip:Hide();
+          end)
+        WeaponSetsCollectionFrame.RightFrame.itemTooltipTest.tex = WeaponSetsCollectionFrame.RightFrame.itemTooltipTest:CreateTexture();
+        WeaponSetsCollectionFrame.RightFrame.itemTooltipTest.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.itemTooltipTest);
+        WeaponSetsCollectionFrame.RightFrame.itemTooltipTest.tex:SetColorTexture(1,1,1,1);
+  end
+  --test
+    
+    
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.inPose = false;
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -5, -50);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetSize(26, 26);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetScript("OnMouseDown", function(self)
+              PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+                ResetPlayerRotations();
+              else
+                ResetWeapon();
+              end
+      end)
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetScript("OnEnter", function(self)
+              GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+              GameTooltip:SetText(app.GetLocalizedString("ResetPosAndRot"));
+              GameTooltip:Show();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.tex = WeaponSetsCollectionFrame.RightFrame.ResetRotation:CreateTexture();
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.ResetRotation, "TOPLEFT", 3,-3);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.ResetRotation, "BOTTOMRIGHT", -1,1);
+    
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.tex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.tex:SetTexCoord(200/256,250/256,200/256,250/256);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex = WeaponSetsCollectionFrame.RightFrame.ResetRotation:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.ResetRotation);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+    WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    
+    
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.ResetRotation, "BOTTOM", 0, -3);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetSize(26, 26);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetScript("OnMouseDown", function(self)
+              PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              SwapPlayerItem();
+              if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+                GameTooltip:SetText(app.GetLocalizedString("SwapToOnlyWep"));
+                
+                if not ElvUI then
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetVertexColor(1,1,1,1);
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+                  
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetVertexColor(1,1,1,1);
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+                else
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetVertexColor(1,1,1,1);
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.60,0.6,0.6,0.45);
+                  
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetVertexColor(1,1,1,1);
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.6,0.6,0.6,0.45);
+                end
+              else
+                GameTooltip:SetText(app.GetLocalizedString("SwapToPlayerWithWep"));
+                
+                if not ElvUI then
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetVertexColor(1,.9,.9,0.4);
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.80,0.68,0.25,0.20);
+                  
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetVertexColor(1,.9,.9,0.4);
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.80,0.68,0.25,0.20);
+                else
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetVertexColor(1,.9,.9,0.4);
+                  WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.6,0.6,0.6,0.20);
+                  
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetVertexColor(1,.9,.9,0.4);
+                  WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.6,0.6,0.6,0.20);
+                end
+              end
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetScript("OnEnter", function(self)
+              GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+              if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+                GameTooltip:SetText(app.GetLocalizedString("SwapToOnlyWep"));
+              else
+                GameTooltip:SetText(app.GetLocalizedString("SwapToPlayerWithWep"));
+              end
+              GameTooltip:Show();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex = WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:CreateTexture();
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem, "TOPLEFT", 4,-3);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem, "BOTTOMRIGHT", -1,2);
+    
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetTexCoord(100/256,150/256,200/256,250/256);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex = WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+    WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    
+      
+      
+    WeaponSetsCollectionFrame.RightFrame.SwapPose = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose = false;
+    WeaponSetsCollectionFrame.RightFrame.SwapPose:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem, "BOTTOM", 0, -3);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose:SetSize(26, 26);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose:SetScript("OnMouseDown", function(self)
+              if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then return; end
+              PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose = not WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose;
+              SetPose();
+              if WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose then
+                GameTooltip:SetText(app.GetLocalizedString("SetIdlePose"));
+              else
+                GameTooltip:SetText(app.GetLocalizedString("SetActionPose"));
+              end
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPose:SetScript("OnEnter", function(self)
+              if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then return; end
+              GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+              if WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose then
+                GameTooltip:SetText(app.GetLocalizedString("SetIdlePose"));
+              else
+                GameTooltip:SetText(app.GetLocalizedString("SetActionPose"));
+              end
+              GameTooltip:Show();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPose:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.tex = WeaponSetsCollectionFrame.RightFrame.SwapPose:CreateTexture();
+    --WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.SwapPose);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.SwapPose, "TOPLEFT", 3,-3);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.SwapPose, "BOTTOMRIGHT", -2,2);
+    
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.tex:SetTexCoord(150/256,200/256,200/256,250/256);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex = WeaponSetsCollectionFrame.RightFrame.SwapPose:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.SwapPose);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+    WeaponSetsCollectionFrame.RightFrame.SwapPose.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    
+    
+    WeaponSetsCollectionFrame.RightFrame.dualWield = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.inPose = false;
+    WeaponSetsCollectionFrame.RightFrame.dualWield:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.SwapPose, "BOTTOM", 0, -3);
+    WeaponSetsCollectionFrame.RightFrame.dualWield:SetSize(26, 26);
+    WeaponSetsCollectionFrame.RightFrame.dualWield:SetScript("OnMouseDown", function(self)
+              if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then return; end
+              PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              ExS_Settings.showDualWielding = not ExS_Settings.showDualWielding;
+              if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+                EquipWeapon();
+              end
+              if ExS_Settings.showDualWielding then
+                GameTooltip:SetText(app.GetLocalizedString("WepOnlyMainHand"));
+                WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetTexCoord(0,50/256,200/256,250/256);
+              else
+                GameTooltip:SetText(app.GetLocalizedString("WepInBothHands"));
+                WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetTexCoord(200/256,250/256,100/256,150/256);
+              end
+      end)
+    WeaponSetsCollectionFrame.RightFrame.dualWield:SetScript("OnEnter", function(self)
+              if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then return; end
+              GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+              if ExS_Settings.showDualWielding then
+                GameTooltip:SetText(app.GetLocalizedString("WepOnlyMainHand"));
+              else
+                GameTooltip:SetText(app.GetLocalizedString("WepInBothHands"));
+              end
+              GameTooltip:Show();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.dualWield:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+      end)
+      
+    WeaponSetsCollectionFrame.RightFrame.dualWield.tex = WeaponSetsCollectionFrame.RightFrame.dualWield:CreateTexture();
+    --WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.dualWield);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.dualWield, "TOPLEFT", 3,-3);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.dualWield, "BOTTOMRIGHT", -2,2);
+    
+    WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    if ExS_Settings.showDualWielding then
+      WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetTexCoord(0,50/256,200/256,250/256);
+    else
+      WeaponSetsCollectionFrame.RightFrame.dualWield.tex:SetTexCoord(200/256,250/256,100/256,150/256);
+    end
+    WeaponSetsCollectionFrame.RightFrame.dualWield.backTex = WeaponSetsCollectionFrame.RightFrame.dualWield:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.dualWield);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetTexture([ [Interface\Addons\ExtendedSets\textures\weapon_icons.tga] ]);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+    WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    
+    
+    ----Model
+    WeaponSetsCollectionFrame.RightFrame.Model = CreateFrame("DressUpModel", nil, WeaponSetsCollectionFrame.RightFrame, "ModelTemplate");
+    WeaponSetsCollectionFrame.RightFrame.Model:SetSize(WeaponSetsCollectionFrame.RightFrame.DetailsFrame:GetWidth() + 75, WeaponSetsCollectionFrame.RightFrame:GetHeight() - 50);
+    WeaponSetsCollectionFrame.RightFrame.Model:SetPoint("CENTER", WeaponSetsCollectionFrame.RightFrame.DetailsFrame, "CENTER", -25, -WeaponSetsCollectionFrame.RightFrame.Model:GetHeight() * 0.5 + 15);
+    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnUpdate", ModelOnUpdate);
+    WeaponSetsCollectionFrame.RightFrame.Model.PostMouseDown = ModelPostMouseDown;
+    --WeaponSetsCollectionFrame.RightFrame.Model.PostMouseUp = ModelPostMouseUp;
+    WeaponSetsCollectionFrame.RightFrame.Model.pitch = 0;
+    WeaponSetsCollectionFrame.RightFrame.Model.roll = 0;
+    WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
+    --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player");
+    WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
     WeaponSetsCollectionFrame.RightFrame.Model:Dress();
     
     RemoveWeapons();
@@ -3259,6 +4338,7 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
       
       --WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -5, -5);
     end
+    ]]
   elseif pEvent == "TRANSMOG_COLLECTION_ITEM_UPDATE" then
     if not expectingTransmogInfoUpdate then return; end
     SelectWeapon();
@@ -3270,14 +4350,43 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     local appID, notInTable = app.AppID(pUnit)
     
     if notInTable then return; end
-    local _,isArmor = app.FindSetIDByAppID(appID);
+    local setIDs, isArmor = app.FindSetIDByAppID(appID);
     if isArmor then return end
     
-    if app.wepSetsReady then
-      FindAndSetCollected(appID, true, pUnit)
+    if AllSets then
+      local updateCollection = true;
+      local sourceIDs = C_TransmogCollection.GetAllAppearanceSources(appID);
+      for i=1,#sourceIDs do
+        if sourceIDs[i] ~= pUnit then
+          if C_TransmogCollection.GetSourceInfo(sourceIDs[i]).isCollected then
+            updateCollection = false;
+            break;
+          end
+        end
+      end
+      
+      if updateCollection then
+        for i=1,#setIDs do
+          if AllSets[setIDs[i]] and AllSets[setIDs[i]].sources then
+            for j=1,#AllSets[setIDs[i]].sources do
+              if AllSets[setIDs[i]].sources[j][4] == appID then
+                AllSets[setIDs[i]].sources[j][3] = C_TransmogCollection.GetSourceInfo(pUnit).isCollected;
+                GetSetData(GetBaseSetID(setIDs[i]), true)
+                break;
+              end
+            end
+          end
+        end
+      end
     else
       CheckAndLinkWhileUnloaded(appID, pUnit)
     end
+    
+    --if app.wepSetsReady then
+    --  FindAndSetCollected(appID, true, pUnit, setIDs, isArmor)
+    --else
+    --  CheckAndLinkWhileUnloaded(appID, pUnit)
+    --end
   elseif pEvent == "TRANSMOG_COLLECTION_SOURCE_REMOVED" then
     local itemID = C_TransmogCollection.GetSourceItemID(pUnit)
     local appID, notInTable = app.AppID(pUnit)
@@ -3302,3 +4411,50 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     end)
   end
 end)
+if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+    WardrobeCollectionFrame.SetTab = ExW_SetTab;
+    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+    
+  WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
+  WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
+  WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
+  WardrobeCollectionFrame.WeaponsTab:SetID(3)
+  WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
+  WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
+  WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
+          WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
+    end)
+  WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
+  PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
+  PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
+    WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar:ClearAllPoints()
+    WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
+else
+  WeaponSetsCollectionFrame:RegisterEvent("ADDON_LOADED");
+  WeaponSetsCollectionFrame:SetScript("OnEvent", function(self,event,name)
+      if name == "Blizzard_Collections" then
+    WardrobeCollectionFrame.SetTab = ExW_SetTab;
+    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+    
+        WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
+        WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
+        WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
+        WardrobeCollectionFrame.WeaponsTab:SetID(3)
+        WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
+        WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
+        WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
+                WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
+          end)
+        WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
+        PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
+        PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
+    WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
+    WardrobeCollectionFrame.progressBar:ClearAllPoints()
+    WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
+        WeaponSetsCollectionFrame:UnregisterEvent("ADDON_LOADED");
+      end
+    end)
+end

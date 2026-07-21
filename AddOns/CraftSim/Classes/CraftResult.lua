@@ -70,7 +70,7 @@ function CraftSim.CraftResult:new(recipeData, craftingItemResultData, aNumCrafts
     local salvageItemId = nil;
     if recipeData.isSalvageRecipe then
         local slot = recipeData.reagentData.salvageReagentSlot
-        salvageItemId = slot.activeItem:GetItemID()
+        salvageItemId = slot and slot.activeItem and slot.activeItem:GetItemID()
     end
 
     -- multiple sets of results in one frame - make sure to capture all resourcefulness savings
@@ -117,27 +117,37 @@ function CraftSim.CraftResult:new(recipeData, craftingItemResultData, aNumCrafts
         local reagentItemIDs = {}
         if recipeData.isSalvageRecipe then
             local slot = recipeData.reagentData.salvageReagentSlot
-            local itemID = slot.activeItem:GetItemID()
-            local quantity = slot.requiredQuantity * aNumCrafts
-            local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
-            self.craftingCosts = self.craftingCosts + reagentCosts
-            tinsert(self.reagents, CraftSim.CraftResultReagent(recipeData, itemID, quantity)) -- how much we actually used
-            tinsert(reagentItemIDs, itemID .. "." .. slot.requiredQuantity )                  -- how much the recipe called for, used for reagentCombinationID
+            if slot and slot.activeItem then
+                local itemID = slot.activeItem:GetItemID()
+                local quantity = slot.requiredQuantity * aNumCrafts
+                local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
+                self.craftingCosts = self.craftingCosts + reagentCosts
+                tinsert(self.reagents, CraftSim.CraftResultReagent(recipeData, itemID, quantity)) -- how much we actually used
+                tinsert(reagentItemIDs, itemID .. "." .. slot.requiredQuantity )                  -- how much the recipe called for, used for reagentCombinationID
+            end
         end
 
         if recipeData:HasRequiredSelectableReagent() then
             local slot = recipeData.reagentData.requiredSelectableReagentSlot
             if slot and slot.activeReagent then
-                local itemID = slot.activeReagent.item:GetItemID()
-                local quantity = slot.maxQuantity * aNumCrafts
-                local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
-                local isOrderReagent = slot.activeReagent:IsOrderReagentIn(recipeData)
-                if not isOrderReagent then
-                    self.craftingCosts = self.craftingCosts + reagentCosts
+                if slot:IsCurrency() then
+                    local currencyID = slot.activeReagent.currencyID
+                    local quantity = slot.maxQuantity * aNumCrafts
+                    tinsert(self.reagents,
+                        CraftSim.CraftResultReagent(recipeData, nil, quantity, false, currencyID))
+                    tinsert(reagentItemIDs, "c" .. currencyID .. "." .. slot.maxQuantity)
+                else
+                    local itemID = slot.activeReagent.item:GetItemID()
+                    local quantity = slot.maxQuantity * aNumCrafts
+                    local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
+                    local isOrderReagent = slot.activeReagent:IsOrderReagentIn(recipeData)
+                    if not isOrderReagent then
+                        self.craftingCosts = self.craftingCosts + reagentCosts
+                    end
+                    tinsert(self.reagents,
+                        CraftSim.CraftResultReagent(recipeData, itemID, quantity, isOrderReagent))
+                    tinsert(reagentItemIDs, itemID .. "." .. slot.maxQuantity)
                 end
-                tinsert(self.reagents,
-                    CraftSim.CraftResultReagent(recipeData, itemID, quantity, isOrderReagent)) -- how much we actually used
-                tinsert(reagentItemIDs, itemID .. "." .. slot.maxQuantity)                     -- how much the recipe called for, used for reagentCombinationID
             end
         end
 
@@ -163,16 +173,24 @@ function CraftSim.CraftResult:new(recipeData, craftingItemResultData, aNumCrafts
 
         for _, optionalReagentSlot in ipairs(GUTIL:Concat { recipeData.reagentData.optionalReagentSlots, recipeData.reagentData.finishingReagentSlots }) do
             if optionalReagentSlot:IsAllocated() then
-                local itemID = optionalReagentSlot.activeReagent.item:GetItemID()
-                local quantity = optionalReagentSlot.maxQuantity * aNumCrafts
-                local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
-                local isOrderReagent = optionalReagentSlot.activeReagent:IsOrderReagentIn(recipeData)
-                if not isOrderReagent then
-                    self.craftingCosts = self.craftingCosts + reagentCosts
+                if optionalReagentSlot:IsCurrency() then
+                    local currencyID = optionalReagentSlot.activeReagent.currencyID
+                    local quantity = optionalReagentSlot.maxQuantity * aNumCrafts
+                    tinsert(self.reagents,
+                        CraftSim.CraftResultReagent(recipeData, nil, quantity, false, currencyID))
+                    tinsert(reagentItemIDs, "c" .. currencyID .. "." .. optionalReagentSlot.maxQuantity)
+                else
+                    local itemID = optionalReagentSlot.activeReagent.item:GetItemID()
+                    local quantity = optionalReagentSlot.maxQuantity * aNumCrafts
+                    local reagentCosts = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false, true) * quantity
+                    local isOrderReagent = optionalReagentSlot.activeReagent:IsOrderReagentIn(recipeData)
+                    if not isOrderReagent then
+                        self.craftingCosts = self.craftingCosts + reagentCosts
+                    end
+                    tinsert(self.reagents,
+                        CraftSim.CraftResultReagent(recipeData, itemID, quantity, isOrderReagent))
+                    tinsert(reagentItemIDs, itemID .. "." .. optionalReagentSlot.maxQuantity)
                 end
-                tinsert(self.reagents,
-                    CraftSim.CraftResultReagent(recipeData, itemID, quantity, isOrderReagent))  -- how much we actually used
-                tinsert(reagentItemIDs, itemID .. "." .. optionalReagentSlot.maxQuantity)       -- how much the recipe called for, used for reagentCombinationID
             end
         end
 
@@ -194,6 +212,14 @@ function CraftSim.CraftResult:new(recipeData, craftingItemResultData, aNumCrafts
     self.reagentCombinationID = self.reagentCombinationID ..
         ":" .. tostring(self.concentrating) .. ":" .. tostring(self.isWorkOrder)
 
+    if self.isWorkOrder then
+        self.workOrderPatronMoxieCurrencyID = CraftSim.UTIL:GetRecipeProfessionMoxieCurrencyID(recipeData)
+        self.workOrderFirstCraftForMoxie = recipeData.recipeInfo and recipeData.recipeInfo.firstCraft or false
+    else
+        self.workOrderPatronMoxieCurrencyID = nil
+        self.workOrderFirstCraftForMoxie = false
+    end
+
     self.profit = self:CalculateCraftProfit()
 end
 
@@ -202,25 +228,46 @@ function CraftSim.CraftResult:CalculateCraftProfit()
 
     local orderCommission = 0
     if self.isWorkOrder then
-        orderCommission = self.orderData.tipAmount - self.orderData.consortiumCut
+        orderCommission = (tonumber(self.orderData.tipAmount) or 0) - (tonumber(self.orderData.consortiumCut) or 0)
 
         -- check for npcOrderRewards
         if self.orderData.npcOrderRewards then
+            local includeMoxieInProfit = CraftSim.DB.OPTIONS:Get("CRAFTQUEUE_QUEUE_PATRON_ORDERS_INCLUDE_MOXIE_IN_PROFIT")
             for _, orderRewardInfo in ipairs(self.orderData.npcOrderRewards) do
-                local itemID = GUTIL:GetItemIDByLink(orderRewardInfo.itemLink)
-                local sellPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID) * CraftSim.CONST.AUCTION_HOUSE_CUT
-                orderCommission = orderCommission + sellPrice
+                if orderRewardInfo.currencyType then
+                    if includeMoxieInProfit and tContains(CraftSim.CONST.MOXIE_CURRENCY_IDS, orderRewardInfo.currencyType) then
+                        local count = tonumber(orderRewardInfo.count) or 0
+                        orderCommission = orderCommission +
+                            CraftSim.UTIL:GetPatronOrderMoxieCopperPerUnit(orderRewardInfo.currencyType) * count
+                    end
+                elseif orderRewardInfo.itemLink then
+                    local itemID = GUTIL:GetItemIDByLink(orderRewardInfo.itemLink)
+                    local sellPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID) * CraftSim.CONST.AUCTION_HOUSE_CUT
+                    orderCommission = orderCommission + sellPrice
+                end
             end
+        end
+        if CraftSim.DB.OPTIONS:Get("CRAFTQUEUE_QUEUE_PATRON_ORDERS_INCLUDE_MOXIE_IN_PROFIT") and self.workOrderFirstCraftForMoxie and
+            self.workOrderPatronMoxieCurrencyID and self.orderData.orderType == Enum.CraftingOrderType.Npc then
+            orderCommission = orderCommission +
+                CraftSim.UTIL:GetPatronOrderMoxieCopperPerUnit(self.workOrderPatronMoxieCurrencyID) *
+                CraftSim.CONST.PATRON_ORDER_FIRST_CRAFT_EXTRA_MOXIE
         end
     end
 
     local resultValue = 0
     if not self.isWorkOrder then
         for _, craftResultItem in pairs(self.craftResultItems) do
-            local itemLink = craftResultItem.item:GetItemLink()
             local quantity = craftResultItem.quantity + craftResultItem.quantityMulticraft
-            local resultItemPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(itemLink) or 0
-            resultValue = resultValue + resultItemPrice * quantity
+            local itemID = craftResultItem.item:GetItemID()
+            if CraftSim.UTIL:IsGreyItem(itemID) then
+                -- Grey/junk items are sold to vendor; no AH cut applied
+                resultValue = resultValue + CraftSim.UTIL:GetVendorSellPriceByItemID(itemID) * quantity
+            else
+                local itemLink = craftResultItem.item:GetItemLink()
+                local ahPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(itemLink) or 0
+                resultValue = resultValue + ahPrice * quantity * CraftSim.CONST.AUCTION_HOUSE_CUT
+            end
         end
     end
 
@@ -228,7 +275,7 @@ function CraftSim.CraftResult:CalculateCraftProfit()
     if self.isWorkOrder then
         craftProfit = orderCommission - craftingCosts
     else
-        craftProfit = (resultValue * CraftSim.CONST.AUCTION_HOUSE_CUT) - craftingCosts
+        craftProfit = resultValue - craftingCosts
     end
 
     return craftProfit
@@ -245,29 +292,26 @@ function CraftSim.CraftResult:Debug()
     local debugLines = {
         "recipeID: " .. tostring(self.recipeID),
         "profit: " .. CraftSim.UTIL:FormatMoney(self.profit, true),
-        "expectedAverageProfit: " .. CraftSim.UTIL:FormatMoney(self.expectedAverageProfit, true),
-        "expectedAverageSavedCosts: " .. CraftSim.UTIL:FormatMoney(self.expectedAverageSavedCosts, true),
         "expectedQuality: " .. tostring(self.expectedQuality),
-        "craftingChance: " .. tostring((self.craftingChance or 0) * 100) .. "%",
         "triggeredMulticraft: " .. tostring(self.triggeredMulticraft),
         "triggeredResourcefulness: " .. tostring(self.triggeredResourcefulness),
     }
     if #self.craftResultItems > 0 then
         table.insert(debugLines, "Items:")
-        table.foreach(self.craftResultItems, function(_, resultItem)
+        for _, resultItem in pairs(self.craftResultItems) do
             local lines = resultItem:Debug()
             lines = CraftSim.GUTIL:Map(lines, function(line) return "-" .. line end)
             debugLines = CraftSim.GUTIL:Concat({ debugLines, lines })
-        end)
+        end
     end
 
     if #self.savedReagents > 0 then
         table.insert(debugLines, "SavedReagents:")
-        table.foreach(self.savedReagents, function(_, savedReagent)
+        for _, savedReagent in pairs(self.savedReagents) do
             local lines = savedReagent:Debug()
             lines = CraftSim.GUTIL:Map(lines, function(line) return "-" .. line end)
             debugLines = CraftSim.GUTIL:Concat({ debugLines, lines })
-        end)
+        end
     end
 
 
@@ -280,10 +324,7 @@ function CraftSim.CraftResult:GetJSON(indent)
     jb:Begin()
     jb:Add("recipeID", self.recipeID)
     jb:Add("profit", self.profit)
-    jb:Add("expectedAverageProfit", self.expectedAverageProfit)
-    jb:Add("expectedAverageSavedCosts", self.expectedAverageSavedCosts)
     jb:Add("expectedQuality", self.expectedQuality)
-    jb:Add("craftingChance", self.craftingChance)
     jb:Add("triggeredMulticraft", self.triggeredMulticraft)
     jb:Add("triggeredResourcefulness", self.triggeredResourcefulness)
     jb:AddList("craftResultItems", self.craftResultItems)

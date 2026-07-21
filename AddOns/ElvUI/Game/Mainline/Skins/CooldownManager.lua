@@ -6,18 +6,18 @@ local _G = _G
 local next = next
 local hooksecurefunc = hooksecurefunc
 
-local function PositionCooldownViewerTab(tab, _, _, _, x, y)
+function S:CooldownManager_PositionViewerTab(_, _, _, x, y)
 	if x ~= 1 or y ~= -10 then
-		tab:ClearAllPoints()
-		tab:SetPoint('TOPLEFT', _G.CooldownViewerSettings, 'TOPRIGHT', 1, -10)
+		self:ClearAllPoints()
+		self:SetPoint('TOPLEFT', _G.CooldownViewerSettings, 'TOPRIGHT', 1, -10)
 	end
 end
 
-local function PositionTabIcons(icon, point)
-	if point ~= 'CENTER' then
-		icon:ClearAllPoints()
-		icon:SetPoint('CENTER')
-	end
+function S:CooldownManager_PositionTabIcons(point)
+	if point == 'CENTER' then return end
+
+	self:ClearAllPoints()
+	self:SetPoint('CENTER')
 end
 
 function S:CooldownManager_HandleHeaders(header)
@@ -72,7 +72,12 @@ function S:CooldownManager_CountText(text)
 end
 
 function S:CooldownManager_UpdateTextContainer(container)
-	local countText = container.Applications and container.Applications.Applications
+	local applicationText = container.Applications and container.Applications.Applications
+	if applicationText then
+		S:CooldownManager_CountText(applicationText)
+	end
+
+	local countText = container.Count
 	if countText then
 		S:CooldownManager_CountText(countText)
 	end
@@ -119,9 +124,9 @@ function S:CooldownManager_SkinIcon(container, icon)
 			local texture = region:GetTexture()
 			local atlas = region:GetAtlas()
 
-			if texture == 6707800 then
+			if E:NotSecretValue(texture) and texture == 6707800 then
 				region:SetTexture(E.media.blankTex)
-			elseif atlas == 'UI-HUD-CoolDownManager-IconOverlay' then -- 6704514
+			elseif E:NotSecretValue(atlas) and atlas == 'UI-HUD-CoolDownManager-IconOverlay' then -- 6704514
 				region:SetAlpha(0)
 			end
 		end
@@ -131,10 +136,18 @@ end
 function S:CooldownManager_SkinBar(frame, bar)
 	S:CooldownManager_UpdateTextBar(bar)
 
-	if frame.Icon then
-		bar:Point('LEFT', frame.Icon, 'RIGHT', 3, 0)
+	local icon = frame.Icon
+	if icon then
+		bar:Point('LEFT', icon, 'RIGHT', 3, 0)
 
-		S:CooldownManager_SkinIcon(frame.Icon, frame.Icon.Icon)
+		S:CooldownManager_SkinIcon(icon, icon.Icon)
+	end
+
+	local statusBarTex = bar:GetStatusBarTexture()
+	if statusBarTex then
+		statusBarTex:SetTexture(E.media.normTex)
+		statusBarTex:ClearTextureSlice()
+		statusBarTex:SetTextureSliceMode(0)
 	end
 
 	for _, region in next, { bar:GetRegions() } do
@@ -223,12 +236,63 @@ do
 	end
 end
 
+function S:CooldownManager_HandleAbilityTabs(viewer)
+	for i, tab in next, { viewer.SpellsTab, viewer.AurasTab } do
+		tab:CreateBackdrop()
+		tab:Size(30, 40)
+
+		if i == 1 then
+			tab:ClearAllPoints()
+			tab:SetPoint('TOPLEFT', viewer, 'TOPRIGHT', 1, -10)
+
+			hooksecurefunc(tab, 'SetPoint', S.CooldownManager_PositionViewerTab)
+		end
+
+		if tab.Icon then
+			tab.Icon:ClearAllPoints()
+			tab.Icon:SetPoint('CENTER')
+
+			hooksecurefunc(tab.Icon, 'SetPoint', S.CooldownManager_PositionTabIcons)
+		end
+
+		if tab.Background then
+			tab.Background:SetAlpha(0)
+		end
+
+		if tab.SelectedTexture then
+			tab.SelectedTexture:SetDrawLayer('ARTWORK')
+			tab.SelectedTexture:SetColorTexture(1, 0.82, 0, 0.3)
+			tab.SelectedTexture:SetAllPoints()
+		end
+
+		for _, region in next, { tab:GetRegions() } do
+			if region:IsObjectType('Texture') and region:GetAtlas() == 'QuestLog-Tab-side-Glow-hover' then
+				region:SetColorTexture(1, 1, 1, 0.3)
+				region:SetAllPoints()
+			end
+		end
+	end
+end
+
+function S:CooldownManager_HandleSettings(viewer)
+	if not viewer then return end
+
+	S:HandlePortraitFrame(viewer)
+	S:HandleEditBox(viewer.SearchBox)
+	S:HandleTrimScrollBar(viewer.CooldownScroll.ScrollBar)
+	S:HandleButton(viewer.UndoButton)
+	S:HandleDropDownBox(viewer.LayoutDropdown)
+
+	S:CooldownManager_HandleAbilityTabs(viewer)
+	S:CooldownManager_RefreshLayout()
+
+	hooksecurefunc(viewer, 'RefreshLayout', S.CooldownManager_RefreshLayout)
+end
+
 function S:Blizzard_CooldownViewer()
 	if not (E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
 
 	local db = E.db.general.cooldownManager
-	E:UpdateClassColor(db.swipeColorSpell)
-	E:UpdateClassColor(db.swipeColorAura)
 	E:UpdateClassColor(db.nameFontColor)
 	E:UpdateClassColor(db.durationFontColor)
 	E:UpdateClassColor(db.countFontColor)
@@ -237,54 +301,31 @@ function S:Blizzard_CooldownViewer()
 	S:CooldownManager_HandleViewer(_G.BuffBarCooldownViewer)
 	S:CooldownManager_HandleViewer(_G.BuffIconCooldownViewer)
 	S:CooldownManager_HandleViewer(_G.EssentialCooldownViewer)
+	S:CooldownManager_HandleSettings(_G.CooldownViewerSettings)
 
-	local CooldownViewer = _G.CooldownViewerSettings
-	if CooldownViewer then
-		S:HandlePortraitFrame(CooldownViewer)
-		S:HandleEditBox(CooldownViewer.SearchBox)
-		S:HandleTrimScrollBar(CooldownViewer.CooldownScroll.ScrollBar)
-		S:HandleButton(CooldownViewer.UndoButton)
-		S:HandleDropDownBox(CooldownViewer.LayoutDropdown)
+	local ImportLayoutDialog = _G.CooldownViewerImportLayoutDialog
+	if ImportLayoutDialog then
+		ImportLayoutDialog.Border:Hide()
+		ImportLayoutDialog:SetTemplate('Transparent')
 
-		for i, tab in next, { CooldownViewer.SpellsTab, CooldownViewer.AurasTab } do
-			tab:CreateBackdrop()
-			tab:Size(30, 40)
+		S:HandleButton(ImportLayoutDialog.AcceptButton)
+		S:HandleButton(ImportLayoutDialog.CancelButton)
+		S:HandleEditBox(ImportLayoutDialog.ImportBox)
+		S:HandleEditBox(ImportLayoutDialog.LayoutNameEditBox)
+		ImportLayoutDialog.LayoutNameEditBox.backdrop:NudgePoint(0, -3, nil, 'TOPLEFT')
+		ImportLayoutDialog.LayoutNameEditBox.backdrop:NudgePoint(10, 3, nil, 'BOTTOMRIGHT')
+	end
 
-			if i == 1 then
-				tab:ClearAllPoints()
-				tab:SetPoint('TOPLEFT', CooldownViewer, 'TOPRIGHT', 1, -10)
+	local LayoutDialog = _G.CooldownViewerLayoutDialog
+	if LayoutDialog then
+		LayoutDialog.Border:Hide()
+		LayoutDialog:SetTemplate('Transparent')
 
-				hooksecurefunc(tab, 'SetPoint', PositionCooldownViewerTab)
-			end
-
-			if tab.Icon then
-				tab.Icon:ClearAllPoints()
-				tab.Icon:SetPoint('CENTER')
-
-				hooksecurefunc(tab.Icon, 'SetPoint', PositionTabIcons)
-			end
-
-			if tab.Background then
-				tab.Background:SetAlpha(0)
-			end
-
-			if tab.SelectedTexture then
-				tab.SelectedTexture:SetDrawLayer('ARTWORK')
-				tab.SelectedTexture:SetColorTexture(1, 0.82, 0, 0.3)
-				tab.SelectedTexture:SetAllPoints()
-			end
-
-			for _, region in next, { tab:GetRegions() } do
-				if region:IsObjectType('Texture') and region:GetAtlas() == 'QuestLog-Tab-side-Glow-hover' then
-					region:SetColorTexture(1, 1, 1, 0.3)
-					region:SetAllPoints()
-				end
-			end
-		end
-
-		S:CooldownManager_RefreshLayout()
-
-		hooksecurefunc(CooldownViewer, 'RefreshLayout', S.CooldownManager_RefreshLayout)
+		S:HandleButton(LayoutDialog.AcceptButton)
+		S:HandleButton(LayoutDialog.CancelButton)
+		S:HandleEditBox(LayoutDialog.LayoutNameEditBox)
+		LayoutDialog.LayoutNameEditBox.backdrop:NudgePoint(0, -3, nil, 'TOPLEFT')
+		LayoutDialog.LayoutNameEditBox.backdrop:NudgePoint(0, 3, nil, 'BOTTOMRIGHT')
 	end
 end
 

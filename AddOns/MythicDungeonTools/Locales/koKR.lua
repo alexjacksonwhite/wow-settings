@@ -27,14 +27,14 @@ L["Abyssal Eel"] = "심연 장어"
 L["Achillite"] = "아칠라이트"
 L["Acidic Bile"] = "산성 위액괴물"
 L["Acolyte"] = "수행사제"
+--[[Translation missing --]]
+L["Action blocked: Restricted environment"] = "Action blocked: Restricted environment"
 L["Adderis"] = "애더리스"
 L["Addled Arcanomancer"] = "정신이상의 비전역술사"
 L["Addled Thug"] = "띨띨한 불량배"
 L["AddOn Conflict"] = "애드온 충돌"
---[[Translation missing --]]
-L["Adept of the Dawn"] = "Adept of the Dawn"
---[[Translation missing --]]
-L["Adorned Bladetalon"] = "Adorned Bladetalon"
+L["Adept of the Dawn"] = "여명의 숙련사제"
+L["Adorned Bladetalon"] = "화려한 칼날갈퀴"
 L["Adorned Starseer"] = "화려한 별예언가"
 L["Advent Nevermore"] = "강림자 네버모어"
 L["Advisor Melandrus"] = "조언가 멜란드루스"
@@ -73,6 +73,8 @@ L["Altairus"] = "알타이루스"
 L["AltarOfShadow"] = "어둠의 제단"
 L["altKeyDownStatusText"] = "그룹 번호 표시"
 L["altKeyGroupsTip"] = "모든 몹에서 그룹번호를 표시하려면 ALT를 누르세요."
+--[[Translation missing --]]
+L["Always overwrite matching routes on import"] = "Always overwrite matching routes on import"
 L["Amalgam of Souls"] = "영혼의 융합체"
 L["Amanitar"] = "아마니타르"
 L["Amarth"] = "아마스"
@@ -83,13 +85,16 @@ L["Anduin Lothar"] = "Anduin Lothar"
 L["Angerhoof Bull"] = "화난발굽 황소"
 L["Angry Hound"] = "사악한 개"
 L["Anima Fountain"] = "아니마의 분수"
---[[Translation missing --]]
-L["Animated Codex"] = "Animated Codex"
+L["Animated Codex"] = "살아 움직이는 전서"
 L["Animated Droplet"] = "움직이는 방울"
 L["Animated Guardian"] = "살아 움직이는 수호자"
 L["Animated Shadow"] = "살아 움직이는 어둠"
 L["Animated Storm"] = "살아난 폭풍"
 L["Animated Weapon"] = "살아 움직이는 무기"
+--[[Translation missing --]]
+L["Announce focus marker on ready check"] = "Announce my Focus Marker on ready check."
+--[[Translation missing --]]
+L["announceDungeonReset"] = "Announce dungeon resets to group"
 L["Anodized Coilbearer"] = "양극산화 코일지기"
 L["Anomalus"] = "아노말루스"
 L["Anub'ar Champion"] = "아눕아르 용사"
@@ -106,8 +111,7 @@ L["Anubikkaj"] = "아눕이카즈"
 L["Anub'Rekhan"] = "아눕레칸"
 L["Anubzekt"] = "아눕젝트"
 L["Apex Blazewing"] = "최정상 화염날개"
---[[Translation missing --]]
-L["Apex Lynx"] = "Apex Lynx"
+L["Apex Lynx"] = "최상위 스라소니"
 L["Apply to preset"] = "경로에 적용함"
 L["Aqua Rager"] = "물의 원령"
 L["Aqu'sirr"] = "아쿠시르"
@@ -115,10 +119,8 @@ L["Arachnopod Destroyer"] = "파괴자 거미로봇"
 L["AraKara"] = "아라카라"
 L["araKaraItemDescription"] = "카즈 알가르 재봉술(25)이 사용할 수 있습니다."
 L["araKaraShortName"] = "아라카라"
---[[Translation missing --]]
-L["Arakkoa Magnifying Glass"] = "Arakkoa Magnifying Glass"
---[[Translation missing --]]
-L["Araknath"] = "Araknath"
+L["Arakkoa Magnifying Glass"] = "아라코아 확대경"
+L["Araknath"] = "아라크나스"
 L["Aranasi Broodmother"] = "아라나시 무리어미"
 L["Arathi Footman"] = "아라시 보병"
 L["Arathi Knight"] = "아라시 기사"
@@ -128,26 +130,21 @@ L["Arcane Construct"] = "비전 피조물"
 L["Arcane Elemental"] = "비전의 정령"
 L["Arcane Eye"] = "비전의 눈"
 L["Arcane Forager"] = "비전 채집꾼"
---[[Translation missing --]]
-L["Arcane Magister"] = "Arcane Magister"
+L["Arcane Magister"] = "비전 마법학자"
 L["Arcane Manifestation"] = "비전 현신"
 L["Arcane Minion"] = "비전 하수인"
 L["Arcane Ravager"] = "비전 약탈자"
---[[Translation missing --]]
-L["Arcane Sentry"] = "Arcane Sentry"
+L["Arcane Sentry"] = "비전 파수병"
 L["Arcane Siphon"] = "비전 착취"
 L["Arcane Tender"] = "비전지기"
 L["Arcane Warden"] = "비전 감독관"
 L["Arcanid"] = "아르카니드"
---[[Translation missing --]]
-L["Arcanist Cadaver"] = "Arcanist Cadaver"
---[[Translation missing --]]
-L["Arcanotron Custos"] = "Arcanotron Custos"
+L["Arcanist Cadaver"] = "비전술사 시체"
+L["Arcanotron Custos"] = "비전골렘 쿠스토스"
 L["Archdruid Glaidalis"] = "대드루이드 글라이달리스"
 L["Archmage Sol"] = "대마법사 솔"
 L["arcwayShortName"] = "비전로"
---[[Translation missing --]]
-L["Ardent Cutthroat"] = "Ardent Cutthroat"
+L["Ardent Cutthroat"] = "열렬한 자객"
 L["Ardent Paladin"] = "열정적인 성기사"
 L["Ardenweald"] = "몽환숲"
 L["Armored Mistral"] = "무장한 광풍"
@@ -190,6 +187,8 @@ L["Atik"] = "아틱"
 L["Atrium of Sethraliss"] = "세스랄리스의 안뜰"
 L["Attumen the Huntsman"] = "사냥꾼 어튜멘"
 L["Auriaya"] = "아우리아야"
+--[[Translation missing --]]
+L["Auto Assign"] = "Auto Assign"
 L["Automatic Coloring"] = "자동채색"
 L["Automatically color pulls"] = "자동 색상 추출"
 L["Avanoxx"] = "아바녹스"
@@ -212,8 +211,7 @@ L["Azure Ley-Whelp"] = "하늘빛 지맥의 새끼용"
 L["Azure Magus"] = "하늘빛 학자"
 L["Azure Raider"] = "하늘빛 약탈자"
 L["Azure Scale-Binder"] = "하늘빛 비늘결속사"
---[[Translation missing --]]
-L["Azure Serpent"] = "Azure Serpent"
+L["Azure Serpent"] = "하늘색 운룡"
 L["Azure Sorcerer"] = "하늘빛 마술사"
 L["Azure Spellbinder"] = "하늘빛 주문술사"
 L["Azure Stalker"] = "하늘빛 추적자"
@@ -245,10 +243,8 @@ L["Battered"] = "Battered"
 L["Battle for Azeroth"] = "격전의 아제로스"
 L["Battle Scarab"] = "전투 딱정벌레"
 L["Battlefield Ritualist"] = "전장의 의식술사"
---[[Translation missing --]]
-L["Bazaar Overseer"] = "Bazaar Overseer"
---[[Translation missing --]]
-L["Bazaar Strongarm"] = "Bazaar Strongarm"
+L["Bazaar Overseer"] = "시장 감독관"
+L["Bazaar Strongarm"] = "시장 주먹꾼"
 L["Beast"] = "야수"
 L["Bee Wrangler"] = "벌 조련사"
 L["Bee-let"] = "나도는 벌"
@@ -299,8 +295,7 @@ L["Blazebound Firestorm"] = "화염결속 불꽃폭풍"
 L["Blazikon"] = "블레지콘"
 L["Blazing Fiend"] = "타오르는 마귀"
 L["Blazing Imp"] = "이글거리는 임프"
---[[Translation missing --]]
-L["Blazing Pyromancer"] = "Blazing Pyromancer"
+L["Blazing Pyromancer"] = "이글거리는 화염술사"
 L["Bleed"] = "출혈"
 L["Blight Bag"] = "역병자루"
 L["Blight Chunk"] = "역병의 덩어리"
@@ -310,11 +305,9 @@ L["Blightbone"] = "역병뼈닥이"
 L["Blighted Sludge-Spewer"] = "파멸의 오물분출자"
 L["Blighted Spinebreaker"] = "역병 걸린 척추파괴자"
 L["Blightshard Shaper"] = "역병수정 조물사"
---[[Translation missing --]]
-L["Blinding Sun Priestess"] = "Blinding Sun Priestess"
+L["Blinding Sun Priestess"] = "눈부신 태양 사제"
 L["Blistering Steamrager"] = "기포나는 분노의 증기"
---[[Translation missing --]]
-L["Bloated Brew Alemental"] = "Bloated Brew Alemental"
+L["Bloated Brew Alemental"] = "쌉쌀한 맥주 주령"
 --[[Translation missing --]]
 L["Bloated Lasher"] = "Bloated Lasher"
 L["Block Warden"] = "독방 간수"
@@ -367,14 +360,16 @@ after this pull]=] ] = ""
 --[[Translation missing --]]
 L[ [=[Bounty stacks
 after this pull]=] ] = ""
+--[[Translation missing --]]
+L[ [=[Bounty stacks
+after this pull]=] ] = ""
 L["Bracken Warscourge"] = "담쟁이 전쟁파멸자"
 L["Brackenhide Shaper"] = "담쟁이가죽 구체자"
 L["brackenhideCage"] = "고기 창고"
 L["BrackenhideHollow"] = "담쟁이가죽 골짜기"
 L["brackenhideShortName"] = "담쟁이"
 L["Brain of Yogg-Saron"] = "요그사론의 뇌"
---[[Translation missing --]]
-L["Bramblemaw Bear"] = "Bramblemaw Bear"
+L["Bramblemaw Bear"] = "가시덤불 곰"
 L["Brawling Patron"] = "난동 피우는 손님"
 L["Brew Drop"] = "맥주 방울"
 --[[Translation missing --]]
@@ -382,8 +377,7 @@ L["brewItemADescription"] = "Usable by Gnomes, Mechagnomes, Goblins or Khaz Alga
 --[[Translation missing --]]
 L["brewItemBDescription"] = "Usable by Khaz Algar Alchemists (25) or Khaz Algar Cooks (25)"
 L["Brewmaster Aldryr"] = "양조장인 알드리르"
---[[Translation missing --]]
-L["Brightscale Wyrm"] = "Brightscale Wyrm"
+L["Brightscale Wyrm"] = "밝은비늘 지룡"
 L["Brittlebone Crossbowman"] = "불완전뼈 석궁수"
 L["Brittlebone Mage"] = "불완전뼈 마법사"
 L["Brittlebone Warrior"] = "불완전뼈 전사"
@@ -420,6 +414,8 @@ L["Captain Dailcry"] = "대장 데일크라이"
 L["Captain Eudora"] = "선장 유도라"
 L["Captain Jolly"] = "선장 졸리"
 L["Captain Raoul"] = "선장 라울"
+--[[Translation missing --]]
+L["Captive"] = "Captive"
 L["Careless Hopgoblin"] = "부주의한 술고래블린"
 L["Carrion Spinner"] = "청소부 그물거미"
 L["Carrion Worm"] = "청소부 벌레"
@@ -446,6 +442,8 @@ L["ChamberOfFlames"] = "Chamber of Flames"
 L["Champion Druna"] = "용사 드루나"
 L["Champion of Hodir"] = "호디르의 용사"
 L["Change Language"] = "언어 변경"
+--[[Translation missing --]]
+L["Change Log"] = "Change Log"
 L["Channeler Varisz"] = "역술사 바리즈"
 L["Chaotic Rift"] = "혼돈의 균열"
 L["Chargath, Bane of Scales"] = "비늘의 파멸 차르가스"
@@ -500,13 +498,46 @@ L["Coldmist Stalker"] = "얼음안개 땅거미"
 L["Coldmist Widow"] = "얼음안개 과부거미"
 L["Color Blind Friendly"] = "색맹 모드"
 L["Colorpicker"] = "색 지정"
+--[[Translation missing --]]
+L["Colors"] = "Colors"
 L["Colossal Tentacle"] = "거대한 촉수"
+--[[Translation missing --]]
+L["Combat Logging"] = "Combat Logging"
 L["Combat Transparency"] = "전투 중 투명도"
+--[[Translation missing --]]
+L["combatLoggingAdvancedNote"] = "Advanced combat logging is enabled automatically while combat logging is enabled."
+--[[Translation missing --]]
+L["combatLoggingDungeons"] = "Dungeons"
+--[[Translation missing --]]
+L["combatLoggingEnable"] = "Enable combat logging"
+--[[Translation missing --]]
+L["combatLoggingHeroic"] = "Heroic"
+--[[Translation missing --]]
+L["combatLoggingLFR"] = "LFR"
+--[[Translation missing --]]
+L["combatLoggingMythic"] = "Mythic"
+--[[Translation missing --]]
+L["combatLoggingMythicDungeon"] = "Mythic Dungeon"
+--[[Translation missing --]]
+L["combatLoggingMythicPlus"] = "Mythic+"
+--[[Translation missing --]]
+L["combatLoggingNormal"] = "Normal"
+--[[Translation missing --]]
+L["combatLoggingOverview"] = "Automatically toggles combat logging in raids and dungeons based on selected difficulties."
+--[[Translation missing --]]
+L["combatLoggingRaid"] = "Raid"
+--[[Translation missing --]]
+L["combatLoggingStarted"] = "Started combat logging."
+--[[Translation missing --]]
+L["combatLoggingStatusActive"] = "Current status: logging."
+--[[Translation missing --]]
+L["combatLoggingStatusInactive"] = "Current status: not logging."
+--[[Translation missing --]]
+L["combatLoggingStopped"] = "Ended combat logging."
 --[[Translation missing --]]
 L["Commander Durand"] = "Commander Durand"
 L["Commander Kolurg"] = "사령관 콜루르그"
---[[Translation missing --]]
-L["Commander Kroluk"] = "Commander Kroluk"
+L["Commander Kroluk"] = "지휘관 크롤루크"
 --[[Translation missing --]]
 L["Commander Lindon"] = "Commander Lindon"
 --[[Translation missing --]]
@@ -542,8 +573,7 @@ L["Core Technician"] = "Core Technician"
 L["Corespark Conduit"] = "Corespark Conduit"
 --[[Translation missing --]]
 L["Corespark Pylon"] = "Corespark Pylon"
---[[Translation missing --]]
-L["Corewarden Nysarra"] = "Corewarden Nysarra"
+L["Corewarden Nysarra"] = "핵감시관 니사라"
 --[[Translation missing --]]
 L["Corewright Arcanist"] = "Corewright Arcanist"
 L["Corpse Collector"] = "시체 수집꾼"
@@ -714,8 +744,7 @@ L["Defier Draghar"] = "반항자 드라가르"
 L["Defiled Spire of Ny'alotha"] = "더럽혀진 나이알로사의 첨탑"
 L["Defiled Spirit"] = "더럽혀진 영혼"
 L["Defunct Dental Drill"] = "사용 중지된 치과용 천공기"
---[[Translation missing --]]
-L["Degentrius"] = "Degentrius"
+L["Degentrius"] = "디젠트리우스"
 L["Delete"] = "삭제"
 L["Delete %s?"] = "%s 삭제?"
 L["Delete ALL drawings"] = "그림 전부 삭제"
@@ -762,8 +791,7 @@ L["Devoted Accomplice"] = "헌신적인 동조자"
 L["Devoted Woebringer"] = "Devoted Woebringer"
 L["Devouring Ghoul"] = "게걸스러운 구울"
 L["Devouring Maggot"] = "탐욕스러운 구더기"
---[[Translation missing --]]
-L["Devouring Tyrant"] = "Devouring Tyrant"
+L["Devouring Tyrant"] = "포식하는 폭군"
 L["Devout Blood Priest"] = "기원의 혈사제"
 L["Devout Priest"] = "기원의 사제"
 --[[Translation missing --]]
@@ -792,6 +820,12 @@ L["Does not delete your drawings"] = "그림들을 삭제하지 않습니다"
 L["Dokigg the Brutalizer"] = "야만전사 도키그"
 L["Domatrax"] = "도마트락스"
 L["Domina Venomblade"] = "도미나 베놈블레이드"
+--[[Translation missing --]]
+L["Don't overwrite existing target markers"] = "Don't overwrite existing target markers"
+--[[Translation missing --]]
+L["Don't set target marker while in a raid group"] = "Don't set target marker while in a raid group"
+--[[Translation missing --]]
+L["Don't show again"] = "Don't show again"
 --[[Translation missing --]]
 L["dotiLowerSublevel1"] = "Sublevel 1"
 --[[Translation missing --]]
@@ -856,11 +890,9 @@ L["Dread Captain Lockwood"] = "공포의 선장 록우드"
 L["Dread Creeper"] = "공포의 암흑거미"
 --[[Translation missing --]]
 L["Dread Raven"] = "Dread Raven"
---[[Translation missing --]]
-L["Dread Souleater"] = "Dread Souleater"
+L["Dread Souleater"] = "공포의 영혼섭취자"
 L["Dreadborne Seer"] = "공포살이 선견자"
---[[Translation missing --]]
-L["Dreaded Voidwalker"] = "Dreaded Voidwalker"
+L["Dreaded Voidwalker"] = "섬뜩한 공허방랑자"
 L["Dreadfang"] = "공포송곳니"
 L["Dreadfire Imp"] = "공포화염 임프"
 --[[Translation missing --]]
@@ -898,6 +930,8 @@ L["Dul'zak"] = "둘자크"
 L["Dungeon Data Missing"] = "던전 데이터 없음"
 L["Dungeon Entrance"] = "던전 입구"
 L["Dungeon Level"] = "던전 레벨"
+--[[Translation missing --]]
+L["dungeonResetAnnouncement"] = "<Dungeons have been reset!>"
 --[[Translation missing --]]
 L["Duskfright Herald"] = "Duskfright Herald"
 L["Duskwatch Arcanist"] = "황혼감시대 비전술사"
@@ -950,8 +984,7 @@ L["Elemental"] = "정령"
 L["Elfyra"] = "엘피라"
 L["Embalming Fluid"] = "불변의 액체"
 L["Embalming Slime"] = "방부액 덩어리"
---[[Translation missing --]]
-L["Emberdawn"] = "Emberdawn"
+L["Emberdawn"] = "잿불여명"
 L["Emberhusk Dominator"] = "잿불껍질 통솔자"
 L["Emberon"] = "엠버론"
 L["Embershard Scorpion"] = "불씨조각 전갈"
@@ -970,6 +1003,8 @@ Click to view them.]=]
 --[[Translation missing --]]
 L["Encrypted"] = "Encrypted"
 L["Enemies related to seasonal affixes are currently hidden"] = "시즌 접두사와 관련된 적들이 숨겨지고 있습니다 "
+--[[Translation missing --]]
+L["Enemy forces in tooltips"] = "Enemy forces in tooltips"
 L["Enemy Info"] = "적의 정보"
 L["Enemy Info NPC Creature Type"] = "몬스터 유형"
 L["Enemy Info NPC Enemy Forces"] = "적 병력"
@@ -1124,7 +1159,33 @@ L["Fleshripper Vulture"] = "살점분리자 시체매"
 L["Flux Engineer"] = "Flux Engineer"
 --[[Translation missing --]]
 L["Flying Snow"] = "Flying Snow"
+--[[Translation missing --]]
+L["Focus Marker"] = "Focus Marker"
+--[[Translation missing --]]
+L["Focus Marker Assignments"] = "Focus Marker Assignments"
 L["Focused Ritualist"] = "몰두하는 의식술사"
+--[[Translation missing --]]
+L["focusMarkerAssignmentQueuedToast"] = "Focus marker will update to %s after combat from %s."
+--[[Translation missing --]]
+L["focusMarkerAssignmentsTooltip"] = "MDT provides a keybind or macro to set your focus target and mark it with a target marker. You can coordinate marks with your group and make sure everyone has their own personal target marker that they use."
+--[[Translation missing --]]
+L["focusMarkerAssignmentToast"] = "Focus marker set to %s. (Sent by %s)"
+--[[Translation missing --]]
+L["focusMarkerChatAnnouncement"] = "My Focus Marker is {rt%d}"
+--[[Translation missing --]]
+L["focusMarkerKeybindMissingToast"] = "No key bind is set. Set one now or disable these notifications."
+--[[Translation missing --]]
+L["focusMarkerMacroDragTooltip"] = "Drag this macro to your action bar."
+--[[Translation missing --]]
+L["focusMarkerMacroQueued"] = "Focus marker action will update after combat."
+--[[Translation missing --]]
+L["focusMarkerMacroUpdated"] = "Focus marker action updated."
+--[[Translation missing --]]
+L["focusMarkerMacroUpdateFailed"] = "Could not update focus marker action: %s"
+--[[Translation missing --]]
+L["focusMarkerNoMacroSlotsText"] = "Delete a macro, then try the MDT focus marker macro again."
+--[[Translation missing --]]
+L["focusMarkerNoMacroSlotsTitle"] = "No macro slot available."
 L["Font of Fealty"] = "충성의 샘"
 L["Footbomb Hooligan"] = "축구탄 난동꾼"
 L["Forces"] = "병력"
@@ -1137,8 +1198,7 @@ L["Forge Loader"] = "Forge Loader"
 L["Forge Master Damian"] = "제련장인 데미안"
 --[[Translation missing --]]
 L["Forgebound Mender"] = "Forgebound Mender"
---[[Translation missing --]]
-L["Forgemaster Garfrost"] = "Forgemaster Garfrost"
+L["Forgemaster Garfrost"] = "제련장인 가프로스트"
 L["Forgemaster Gorek"] = "제련장인 고렉"
 --[[Translation missing --]]
 L["Forgemaster Throngus"] = "Forgemaster Throngus"
@@ -1189,8 +1249,7 @@ L["freeholdGraveyardDescription2"] = "Unlocks after defeating Council o' Captain
 --[[Translation missing --]]
 L["freeholdShortName"] = "FH"
 L["Frenzied Bat"] = "광포한 박쥐"
---[[Translation missing --]]
-L["Frenzied Berserker"] = "Frenzied Berserker"
+L["Frenzied Berserker"] = "광포한 광전사"
 L["Frenzied Geist"] = "광포한 외눈깨비"
 L["Frenzied Ghoul"] = "광포한 구울"
 L["Frenzied Mite"] = "광포한 진드기"
@@ -1222,8 +1281,9 @@ L["Gazerax"] = "가제락스"
 L["Geezle Gigazap"] = "기즐 기가잽"
 --[[Translation missing --]]
 L["Gekkan"] = "Gekkan"
+L["Gemellus"] = "제멜루스"
 --[[Translation missing --]]
-L["Gemellus"] = "Gemellus"
+L["General"] = "General"
 L["General Bjarngrim"] = "장군 비야른그림"
 L["General Kaal"] = "장군 카알"
 --[[Translation missing --]]
@@ -1270,8 +1330,7 @@ L["Glintrok Scout"] = "Glintrok Scout"
 L["Glintrok Skulker"] = "Glintrok Skulker"
 L["Globgrog"] = "점액살거수"
 L["Gloom Horror"] = "어두운 공포"
---[[Translation missing --]]
-L["Gloombound Shadebringer"] = "Gloombound Shadebringer"
+L["Gloombound Shadebringer"] = "암영결속 그늘인도자"
 --[[Translation missing --]]
 L["Gloomwing Bat"] = "Gloomwing Bat"
 L["Gluth"] = "글루스"
@@ -1461,10 +1520,8 @@ L["Herald Of Ansurek"] = "Herald Of Ansurek"
 --[[Translation missing --]]
 L["Herald of Sunrise"] = "Herald of Sunrise"
 L["Herald Volazj"] = "사자 볼라즈"
---[[Translation missing --]]
-L["Hex Guardian"] = "Hex Guardian"
---[[Translation missing --]]
-L["Hexbound Eagle"] = "Hexbound Eagle"
+L["Hex Guardian"] = "사술 수호자"
+L["Hexbound Eagle"] = "사술속박 독수리"
 --[[Translation missing --]]
 L["Hibernate"] = "Hibernate"
 L["High Adjudicator Aleez"] = "대심판관 알리즈"
@@ -1473,8 +1530,7 @@ L["High Contrast"] = "고대비"
 --[[Translation missing --]]
 L["High Inquisitor Whitemane"] = "High Inquisitor Whitemane"
 L["High Priest Aemya"] = "대사제 에이므야"
---[[Translation missing --]]
-L["High Sage Viryx"] = "High Sage Viryx"
+L["High Sage Viryx"] = "대현자 비릭스"
 --[[Translation missing --]]
 L["High Speaker Eirich"] = "High Speaker Eirich"
 L["Hired Assassin"] = "고용된 암살자"
@@ -1489,8 +1545,7 @@ L["Hold SHIFT to delete all presets with the delete preset button."] = "SHIFT �
 L["Hollow Soulrender"] = "Hollow Soulrender"
 --[[Translation missing --]]
 L["Hollowsoul Scrounger"] = "Hollowsoul Scrounger"
---[[Translation missing --]]
-L["Hollowsoul Shredder"] = "Hollowsoul Shredder"
+L["Hollowsoul Shredder"] = "공허영혼 벌목기"
 L["Honored Raptor"] = "명예로운 랩터"
 L["Honor's Ascent"] = "명예의 승천길"
 L["Hoodoo Hexer"] = "어둠마법 사술사"
@@ -1510,8 +1565,7 @@ L["Howling Gale"] = "Howling Gale"
 L["Hozen Party Animal"] = "Hozen Party Animal"
 L["Hulking Berserker"] = "거대한 광전사"
 L["Hulking Bloodguard"] = "거구의 혈투사"
---[[Translation missing --]]
-L["Hulking Juggernaut"] = "Hulking Juggernaut"
+L["Hulking Juggernaut"] = "가공할 거대괴수"
 --[[Translation missing --]]
 L["Hulking Warshell"] = "Hulking Warshell"
 L["Humanoid"] = "인간형"
@@ -1540,8 +1594,7 @@ L["iccFloor8"] = "Frostmourne"
 --[[Translation missing --]]
 L["Iceborn Proto-Drake"] = "Iceborn Proto-Drake"
 L["Ichoron"] = "이코론"
---[[Translation missing --]]
-L["Ick"] = "Ick"
+L["Ick"] = "이크"
 L["Ickor Bileflesh"] = "이코르 바일플래시"
 L["If the Minimap Button is enabled"] = "미니맵 아이콘이 켜있으면"
 L["Ignis the Furnace Master"] = "용광로 군주 이그니스"
@@ -1680,8 +1733,7 @@ L["Join Live Session"] = "라이브 세션에 참여함:%s%s: %s - %s"
 L["Junkyard D.0.G."] = "고철장 개"
 L["Juvenile Runestag"] = "새끼 룬수사슴"
 L["K.U.-J.0."] = "쿠.조."
---[[Translation missing --]]
-L["Kalis"] = "Kalis"
+L["Kalis"] = "칼리스"
 --[[Translation missing --]]
 L["karaLowerShortName"] = "LOWER"
 --[[Translation missing --]]
@@ -1690,10 +1742,8 @@ L["karaUpperShortName"] = "UPPER"
 L["Kargesh Highguard"] = "Kargesh Highguard"
 --[[Translation missing --]]
 L["Kargesh Ribcrusher"] = "Kargesh Ribcrusher"
---[[Translation missing --]]
-L["Kasreth"] = "Kasreth"
---[[Translation missing --]]
-L["Keen Headhunter"] = "Keen Headhunter"
+L["Kasreth"] = "수석 핵장인 카스레스"
+L["Keen Headhunter"] = "예리한 인간사냥꾼"
 L["Keeza Quickfuse"] = "키자 퀵퓨즈"
 L["Kel'Thuzad"] = "켈투자드"
 L["Keristrasza"] = "케리스트라자"
@@ -1732,8 +1782,7 @@ L["Krastinovian Carver"] = "Krastinovian Carver"
 --[[Translation missing --]]
 L["krBrutePatrolNote"] = "This Brute will stop patrolling when he reaches Emissary of the Tides 7"
 L["krGraveyardNote1"] = "부족 의회를 패배시킬 후에 얻습니다"
---[[Translation missing --]]
-L["Krick"] = "Krick"
+L["Krick"] = "크리크"
 --[[Translation missing --]]
 L["Krik'thik Demolisher"] = "Krik'thik Demolisher"
 --[[Translation missing --]]
@@ -1774,8 +1823,7 @@ L["Lakesis"] = "라케시스"
 L["Language"] = "언어"
 L["LargePresetWarning"] = "매우 큰 경로를 공유하려고 합니다(전송 시간: %.1fs)%s내보내기 기능을 사용하여 외부 웹사이트를 통해 큰 경로를 공유하거나 경로에서 그림을 제거하는 것이 좋습니다.%s이 경로를 공유하시겠습니까?%s"
 L["Lashing Voidling"] = "채찍 공허괴물"
---[[Translation missing --]]
-L["Latch"] = "Latch"
+L["Latch"] = "내장걸쇠"
 L["Lava Flare"] = "용암 섬광"
 L["Lavanthor"] = "라반토르"
 --[[Translation missing --]]
@@ -1794,8 +1842,7 @@ L["Life Warden Gola"] = "생명 감시자 골라"
 L["Lightning Charged Iron Dwarf"] = "번개충전 무쇠 드워프"
 L["Lightning Construct"] = "번개 피조물"
 L["Lightspawn"] = "빛의 정령"
---[[Translation missing --]]
-L["Lightward Healer"] = "Lightward Healer"
+L["Lightward Healer"] = "빛수호 치유사"
 --[[Translation missing --]]
 L["Lightwrought"] = "Lightwrought"
 --[[Translation missing --]]
@@ -1828,8 +1875,7 @@ L["Lord Stormsong"] = "군주 스톰송"
 L["Lord Waycrest"] = "군주 웨이크레스트"
 L["Lost Soul"] = "길 잃은 영혼"
 L["Loszkeleth"] = "로스즈켈레스"
---[[Translation missing --]]
-L["Lothraxion"] = "Lothraxion"
+L["Lothraxion"] = "로스락시온"
 L["Lower Broken Stair"] = "부서진 계단 하층"
 --[[Translation missing --]]
 L["Lower Pinnacle"] = "Lower Pinnacle"
@@ -1846,6 +1892,10 @@ L["Ludwig Von Tortollan"] = "루드비히 폰 토르톨란"
 L["Lumbering Plaguehorror"] = "Lumbering Plaguehorror"
 L["L'ura"] = "르우라"
 L["Lurking Tempest"] = "숨어있는 폭풍우"
+--[[Translation missing --]]
+L["Macro Preview:"] = "Macro Preview:"
+--[[Translation missing --]]
+L["Macros"] = "Macros"
 L["Mad Scientist"] = "미치광이 과학자"
 L["Maddened Survivalist"] = "광기의 생존주의자"
 L["Maexxna"] = "맥스나"
@@ -1856,18 +1906,16 @@ L["Mage-Lord Urom"] = "마법사 군주 우롬"
 --[[Translation missing --]]
 L["MaggotNote"] = "Note on Devouring Maggots:%s%sDevouring Maggots with the buff 'Parasitic' will try to 'Infest' Players%sUpon successful cast of 'Infest' the Devouring Maggot will disappear and spawn 2x Devouring Maggots after a debuff on the infested player runs out.%sYou can only gain 1 count for killing the initial Infested Maggot - the 2 newly spawned Infested Maggots do not give count.%s%sInfected Peasants spawn 3x Devouring Maggots which do give 1 count each.%sThese Devouring Maggots are mapped next to the Infected Peasants"
 L["Magic"] = "마법"
---[[Translation missing --]]
-L["MagistersTerrace"] = "Magister's Terrace"
---[[Translation missing --]]
-L["MagistersTerraceShortName"] = "MAGI"
+L["MagistersTerrace"] = "마법학자의 정원"
+L["MagistersTerraceShortName"] = "정원"
 L["Magma Rager"] = "용암 광전사"
 L["Magmatusk"] = "용암엄니"
 L["Maiden of Grief"] = "고뇌의 마녀"
 L["Maiden of Virtue"] = "고결의 여신"
+L["MaisaraCaverns"] = "마이사라 동굴"
+L["MaisaraCavernsShortName"] = "동굴"
 --[[Translation missing --]]
-L["MaisaraCaverns"] = "Maisara Caverns"
---[[Translation missing --]]
-L["MaisaraCavernsShortName"] = "CAVNS"
+L["Make copy"] = "Make copy"
 L["Make this preset the live preset"] = "이 경로를 라이브 경로로 만들기"
 L["Make window transparent in combat"] = "전투 중 창을 투명하게 만들기"
 L["Makogg Emberblade"] = "잿불칼날 마코그"
@@ -1893,10 +1941,18 @@ L["Maniacal Soulbinder"] = "광기 어린 영혼결속사"
 L["Manifestation of Envy"] = "시기의 현신"
 L["Manifested Shadow"] = "실체화된 어둠"
 L["Manifested Timeways"] = "시간의 길 현신"
+--[[Translation missing --]]
+L["Maps"] = "Maps"
 L["Marauding Geist"] = "강탈자 외눈깨비"
 L["Margrave Stradama"] = "후작 스트라다마"
+--[[Translation missing --]]
+L["Mark as my route"] = "Mark as my route"
+--[[Translation missing --]]
+L["Mark Settings"] = "Mark Settings"
 L["Marked Sister"] = "징표 찍힌 자매"
 L["Market Peacekeeper"] = "시장 평화감시단"
+--[[Translation missing --]]
+L["Marks"] = "Marks"
 L["Maruuk"] = "마루크"
 --[[Translation missing --]]
 L["Master Archer"] = "Master Archer"
@@ -1915,6 +1971,10 @@ L["mawOfSoulsShortName"] = "MOS"
 L["Mchimba the Embalmer"] = "장의사 음침바"
 L["MDI Mode"] = "MDI 모드"
 L["MDT Error"] = "MDT 오류"
+--[[Translation missing --]]
+L["MDT Legacy maps"] = "MDT Legacy maps"
+--[[Translation missing --]]
+L["MDT Set Focus Macro"] = "MDT Set Focus Macro"
 L["MDT: Cannot add enemy - you are trying to add too many enemies of the same kind"] = "MDT: 적을 추가할 수 없습니다. 같은 종류의 적을 너무 많이 추가하려고 합니다."
 L["MDT: Error importing preset"] = "MDT: 경로 가져오기 오류 "
 L["MDT: Spells for %s:"] = "MDT: %s의 마법"
@@ -1972,8 +2032,7 @@ L["Minion of Doubt"] = "의심의 하수인"
 L["Minion of Ghur'sha"] = "구르샤의 하수인"
 L["Minion of Zul"] = "줄의 수하"
 L["Minister of Air"] = "바람의 대신"
---[[Translation missing --]]
-L["Mire Laborer"] = "Mire Laborer"
+L["Mire Laborer"] = "수렁 인부"
 L["Mire Soldier"] = "진창 병사"
 L["Misguided Nymph"] = "어리석은 요정"
 L["Mistcaller"] = "미스트콜러"
@@ -2023,11 +2082,12 @@ L["Murkbrine Scalebinder"] = "진흙소금 비늘결속자"
 L["Murkbrine Shellcrusher"] = "진흙소금 껍질분쇄자"
 L["Murkbrine Shorerunner"] = "진흙소금 해안길잡이"
 L["Murkbrine Wavejumper"] = "진흙소금 파도도약꾼"
---[[Translation missing --]]
-L["Muro'jin"] = "Muro'jin"
+L["Muro'jin"] = "무로진"
 --[[Translation missing --]]
 L["Mu'Shiba"] = "Mu'Shiba"
 L["Mutated Hatchling"] = "새끼 돌연변이"
+--[[Translation missing --]]
+L["Mute Xal'atath Voice Lines"] = "Mute Xal'atath Voice Lines"
 L["Mystic Ssa'veh"] = "비술사 샤브"
 L["Mythresh, Sky's Talons"] = "하늘의 발톱 미스레쉬"
 L["Naeno Megacrash"] = "네노 메가크래쉬"
@@ -2056,8 +2116,7 @@ L["Necrotic Spiderling"] = "괴저 새끼거미"
 L["necroticWakeShortName"] = "죽상"
 L["Neesa Nox"] = "니사 녹스"
 L["Nefarious Darkspeaker"] = "사악한 암흑예언자"
---[[Translation missing --]]
-L["Nekraxx"] = "Nekraxx"
+L["Nekraxx"] = "네크락스"
 L["Nekthara the Mangler"] = "분쇄자 네크타라"
 L["Neltharion's Lair"] = "넬타리온의 둥지"
 L["Neltharion's Lair Sublevel"] = "넬타리온의 둥지"
@@ -2068,6 +2127,8 @@ L["neltharusShortName"] = "넬타"
 L["Nerubian Hauler"] = "네루비안 운반꾼"
 L["Ner'zhul"] = "넬쥴"
 L["Netherspace"] = "황천의 영역"
+--[[Translation missing --]]
+L["Never show MDT focus marker notification."] = "Never show MDT focus marker notification."
 L["New"] = "신규 경로"
 L["New NPC at Cursor Position"] = "마우스 커서의 위치에서 새 NPC 추가"
 L["New Patrol Waypoint at Cursor Position"] = "마우스 커서 위치에서 새 로밍 웨이포인트 추가"
@@ -2075,10 +2136,8 @@ L["New Preset"] = "새 길"
 L["Next to the NPC"] = "NPC옆에서"
 --[[Translation missing --]]
 L["Nexus Adept"] = "Nexus Adept"
---[[Translation missing --]]
-L["NexusPointXenas"] = "Nexus Point Xenas"
---[[Translation missing --]]
-L["NexusPointXenasShortName"] = "XENAS"
+L["NexusPointXenas"] = "공결탑 제나스"
+L["NexusPointXenasShortName"] = "제나스"
 L["Nhallish"] = "날리쉬"
 L["Night Watch Mariner"] = "어둠의 순찰대 갑판원"
 L["Nightborne Reclaimer"] = "나이트본 수복병"
@@ -2096,6 +2155,10 @@ L["Nightmare Dweller"] = "악몽 외눈박이"
 L["Nitrogg Thundertower"] = "니트로그 썬더타워"
 --[[Translation missing --]]
 L["Njorndir Preparation"] = "Njorndir Preparation"
+--[[Translation missing --]]
+L["No changelog entries available."] = "No changelog entries available."
+--[[Translation missing --]]
+L["No player"] = "No player"
 L["Noble Skirmisher"] = "귀족 척후병"
 L["noDungeonData1"] = "당신은 아직 던전 데이터가 없는 것 같습니다."
 L["noDungeonData2"] = "/mdt devmode를 통해 나만의 데이터를 만들어 보세요"
@@ -2148,6 +2211,8 @@ L["Omega Buster"] = "오메가 섬멸로봇"
 L["Ook-Ook"] = "Ook-Ook"
 L["Oozing Leftovers"] = "진물 찌꺼기"
 L["Open an issue on GitHub"] = "GitHub에 이슈 열기"
+--[[Translation missing --]]
+L["Open changelog / version check"] = "Open changelog / version check"
 L["Open Enemy Info"] = "몹 정보 열기"
 L["Open MDI override options"] = "MDI 옵션을 재정의 열기"
 L["openSettingsTooltip"] = "클릭하여 설정 열기"
@@ -2177,6 +2242,8 @@ L["Overseer Korgus"] = "감독관 코르거스"
 L["Overseer Lahar"] = "감독관 라하르"
 L["Overseer's Redoubt"] = "감독관의 보루"
 L["Overseer's Summit"] = "감독관의 정점"
+--[[Translation missing --]]
+L["Overwrite"] = "Overwrite"
 L["Ozumat"] = "오주마트"
 L["P.O.S.T. Master"] = "우.정.국.장."
 L["P.O.S.T. Worker"] = "우.정.국. 직원"
@@ -2185,6 +2252,8 @@ L["Pack Mole"] = "무리 두더지"
 L["Paladin of the Silver Hand"] = "은빛 성기사단의 성기사"
 L["Pallid Gorger"] = "창백한 탐식자"
 L["Parts Recovery Technician"] = "부품 재생 기술자"
+--[[Translation missing --]]
+L["Party Versions"] = "Party Versions"
 L["Patchwerk"] = "패치워크"
 L["Patchwerk Soldier"] = "패치워크 병사"
 L["Patchwork Construct"] = "기워붙인 피조물"
@@ -2218,10 +2287,8 @@ L["Pile of Corpses"] = "Pile of Corpses"
 L["Pistonhead Blaster"] = "기계머리 사수"
 L["Pistonhead Mechanic"] = "기계머리 정비공"
 L["Pistonhead Scrapper"] = "기계머리 싸움꾼"
---[[Translation missing --]]
-L["PitOfSaron"] = "Pit of Saron"
---[[Translation missing --]]
-L["PitOfSaronShortName"] = "PIT"
+L["PitOfSaron"] = "사론의 구덩이"
+L["PitOfSaronShortName"] = "사론"
 L["Pitwarden Gwarnok"] = "구덩이감시자 그왈노크"
 L["Plague Beast"] = "역병 걸린 괴물"
 L["Plague Bomb"] = "역병 폭탄"
@@ -2256,6 +2323,8 @@ L["Portrait"] = "초상화"
 L["Posh Vacationer"] = "호화로운 행락객"
 --[[Translation missing --]]
 L["Potatoad"] = "Potatoad"
+--[[Translation missing --]]
+L["PREPATCH_LAUNCH_WARNING_TEXT"] = "The next expansion launches on March 3, 2026. Until then, MDT shows the next expansion dungeons by default. If you want the old dungeon maps, please install the MDT_Legacy AddOn:"
 L["Preset '%s' already exists"] = "'%s%'(이)라는 길이 이미 있습니다"
 L["Preset Export"] = "길 내보내기"
 L["Preset Name"] = "경로 이름"
@@ -2352,12 +2421,10 @@ L["Raging Squall"] = "Raging Squall"
 L["Raigonn"] = "Raigonn"
 L["Railmaster Rocketspark"] = "철도관리인 로켓스파크"
 L["Rainbow"] = "무지개"
---[[Translation missing --]]
-L["Rak'tul"] = "Rak'tul"
+L["Rak'tul"] = "영혼의 그릇 락툴"
 L["Rampaging Clefthoof"] = "광란의 갈래발굽"
 L["Rancid Gasbag"] = "썩은 가스주머니"
---[[Translation missing --]]
-L["Ranjit"] = "Ranjit"
+L["Ranjit"] = "란지트"
 --[[Translation missing --]]
 L["Rank Overseer"] = "Rank Overseer"
 L["Rashanan"] = "라샤난"
@@ -2420,8 +2487,7 @@ L["Residual Hatred"] = "Residual Hatred"
 L["Resin Flake"] = "Resin Flake"
 --[[Translation missing --]]
 L["Restless Gnarldin"] = "Restless Gnarldin"
---[[Translation missing --]]
-L["Restless Heart"] = "Restless Heart"
+L["Restless Heart"] = "잠 못 드는 심장"
 --[[Translation missing --]]
 L["Restless Steward"] = "Restless Steward"
 L["Restless Tides"] = "안식 없는 조류"
@@ -2470,8 +2536,7 @@ L["Risen Squire"] = "부활한 기사"
 L["Risen Swordsman"] = "되살아난 검사"
 L["Risen Warlord"] = "되살아난 장군"
 L["Risen Warrior"] = "되살아난 전사"
---[[Translation missing --]]
-L["Ritual Hexxer"] = "Ritual Hexxer"
+L["Ritual Hexxer"] = "의식 사술사"
 L["Ritual of Bones"] = "뼈의 의식"
 L["Ritualist Lesha"] = "의식술사 레샤"
 L["Rixxa Fluxflame"] = "릭사 플럭스플레임"
@@ -2504,8 +2569,7 @@ L["Rotling"] = "Rotling"
 L["Rotmarrow Slime"] = "부패골수 수액"
 L["Rotspew"] = "썩은토"
 L["Rotspew Leftovers"] = "썩은토 찌꺼기"
---[[Translation missing --]]
-L["Rotting Ghoul"] = "Rotting Ghoul"
+L["Rotting Ghoul"] = "썩어가는 구울"
 L["Rotting Maggot"] = "썩어가는 구더기"
 L["Rotting Slimeclaw"] = "썩어가는 끈적손톱"
 L["Rowdy Reveler"] = "난폭한 구경꾼"
@@ -2519,14 +2583,12 @@ L["RubyLifePools"] = "루비 생명의 웅덩이"
 L["rubyLifePoolsShortName"] = "루비"
 L["Ruin's Descent"] = "폐허 하강장치"
 L["Ruins Dweller"] = "폐허 골록"
---[[Translation missing --]]
-L["Rukhran"] = "Rukhran"
+L["Rukhran"] = "루크란"
 L["Rune Etched Sentry"] = "룬각인 파수병"
 L["Rune Seal Keeper"] = "룬 봉인 수호자"
 L["Runecarver Slave"] = "룬조각사 노예"
 L["Runecarver Sorn"] = "룬조각사 소른"
---[[Translation missing --]]
-L["Runed Spellbreaker"] = "Runed Spellbreaker"
+L["Runed Spellbreaker"] = "룬새김 주문파괴자"
 L["Runemaster Molgeim"] = "룬술사 몰가임"
 L["Runestag Elderhorn"] = "늙은뿔 룬수사슴"
 L["Runic Disciple"] = "룬 신도"
@@ -2624,8 +2686,7 @@ L["Scourge Hulk"] = "스컬지 괴물"
 --[[Translation missing --]]
 L["Scourge Plaguespreader"] = "Scourge Plaguespreader"
 L["Scourge Reanimator"] = "스컬지 생환술사"
---[[Translation missing --]]
-L["Scourgelord Tyrannus"] = "Scourgelord Tyrannus"
+L["Scourgelord Tyrannus"] = "스컬지군주 티라누스"
 --[[Translation missing --]]
 L["Scouting Trapper"] = "Scouting Trapper"
 L["Scrap Block"] = "고철 덩어리"
@@ -2651,18 +2712,21 @@ L["seatItemA"] = "Most enemies gain this buff when stepping into the Void area"
 L["seatOfTheTriumvirateShortName"] = "삼두정"
 L["Select all"] = "전부 선택"
 L["Select the dungeon level"] = "던전 레벨을 고르기"
+--[[Translation missing --]]
+L["Send versions to party chat"] = "Send versions to party chat"
 L["Sending: %.1f"] = "보내는중: %.1f"
 L["Seneschal M'bara"] = "사무장 음바라"
 L["Sentient Oil"] = "지각력 있는 석유"
 L["Sentinel Talondras"] = "파수꾼 탈론드라스"
 L["Sentry Stagshell"] = "파수꾼 가지뿔껍질"
 L["Separation Assistant"] = "분리 조수"
---[[Translation missing --]]
-L["Seranel Sunlash"] = "Seranel Sunlash"
+L["Seranel Sunlash"] = "사라넬 선래쉬"
 L["Sergeant Bainbridge"] = "하사관 베인브릿지"
 L["Sergeant Shaynemail"] = "하사관 셰인메일"
 L["Serpentrix"] = "서펜트릭스"
 L["Servant of Asaad"] = "아사드의 하수인"
+--[[Translation missing --]]
+L["Set Keybind"] = "Set Keybind"
 L["Set Target Marker"] = "징표 지정하기"
 L["Settings"] = "설정"
 L["Sewer Gate"] = "하수구 쇠살창"
@@ -2672,8 +2736,7 @@ L["Sha of Doubt"] = "의심의 샤"
 L["Sha of Violence"] = "Sha of Violence"
 L["Shackle Undead"] = "언데드 속박"
 L["Shackled Soul"] = "구속된 영혼"
---[[Translation missing --]]
-L["Shade of Krick"] = "Shade of Krick"
+L["Shade of Krick"] = "크리크의 망령"
 L["Shade of Medivh"] = "메디브의 망령"
 L["Shade of Naxxramas"] = "낙스라마스의 망령"
 L["Shade of Xavius"] = "자비우스의 망령"
@@ -2825,14 +2888,12 @@ L["Skulloc"] = "스컬록"
 L["Skycap'n Kragg"] = "하늘선장 크라그"
 L["Skyfall Star"] = "하늘붕괴 별"
 L["Skylord Tovra"] = "하늘군주 토브라"
---[[Translation missing --]]
-L["Skyreach"] = "Skyreach"
+L["Skyreach"] = "하늘탑"
 --[[Translation missing --]]
 L["Skyreach Sun Construct Prototype"] = "Skyreach Sun Construct Prototype"
 --[[Translation missing --]]
 L["Skyreach Sun Talon"] = "Skyreach Sun Talon"
---[[Translation missing --]]
-L["SkyreachShortName"] = "SKY"
+L["SkyreachShortName"] = "하늘탑"
 L["Slad'ran"] = "슬라드란"
 L["Slag"] = "화산바위"
 L["Sleep Walk"] = "몽유병"
@@ -2904,8 +2965,7 @@ L["Spellbound Battleaxe"] = "주문결속 전투도끼"
 L["Spellbound Scepter"] = "주문결속 홀"
 --[[Translation missing --]]
 L["Spellguard Magus"] = "Spellguard Magus"
---[[Translation missing --]]
-L["Spellwoven Familiar"] = "Spellwoven Familiar"
+L["Spellwoven Familiar"] = "주문매듭 전령"
 L["Spider"] = "거미"
 L["Spider Tank"] = "거미 전차"
 --[[Translation missing --]]
@@ -3013,8 +3073,7 @@ L["Subterranean Proto-Dragon"] = "지하의 원시용"
 L["Sudsy Brew Alemental"] = "Sudsy Brew Alemental"
 --[[Translation missing --]]
 L["Sun Talon Tamer"] = "Sun Talon Tamer"
---[[Translation missing --]]
-L["Sunblade Enforcer"] = "Sunblade Enforcer"
+L["Sunblade Enforcer"] = "태양칼날단 집행자"
 L["Sunken Denizen"] = "가라앉은 토착영혼"
 --[[Translation missing --]]
 L["Sunwings"] = "Sunwings"
@@ -3033,6 +3092,8 @@ L["Svala Sorrowgrave"] = "스발라 소로우그레이브"
 L["Swampface"] = "늪지면상"
 --[[Translation missing --]]
 L["Swiftshot Archer"] = "Swiftshot Archer"
+--[[Translation missing --]]
+L["Sync Marks"] = "Sync Marks"
 L["Taah'bat"] = "타바트"
 L["Taener Duelmal"] = "태너 듀얼말"
 L["Tainted Sentry"] = "타락한 파수병"
@@ -3363,8 +3424,7 @@ L["UldamanLegacyOfTyr"] = "Uldaman: Legacy of Tyr"
 L["uldamanShortName"] = "ULD"
 --[[Translation missing --]]
 L["Ulduar"] = "Ulduar"
---[[Translation missing --]]
-L["Umbral Shadowbinder"] = "Umbral Shadowbinder"
+L["Umbral Shadowbinder"] = "암영의 어둠결속사"
 --[[Translation missing --]]
 L["Umbral Tentacle"] = "Umbral Tentacle"
 L["Umbral War-Adept"] = "암영 전투 숙련가"
@@ -3405,18 +3465,18 @@ L["Unstable Corruption"] = "불안정한 타락정령"
 L["Unstable Curator"] = "불안정한 관리인"
 L["Unstable Darkness"] = "불안정한 어둠"
 L["Unstable Larva"] = "불안정한 애벌레"
---[[Translation missing --]]
-L["Unstable Phantom"] = "Unstable Phantom"
+L["Unstable Phantom"] = "불안정한 악령"
 L["Unstable Squall"] = "불안정한 돌풍"
 --[[Translation missing --]]
 L["Unstable Test Subject"] = "Unstable Test Subject"
---[[Translation missing --]]
-L["Unstable Voidling"] = "Unstable Voidling"
+L["Unstable Voidling"] = "불안정한 공허괴물"
 L["Unyielding Constrictor"] = "불굴의 뱀"
 L["Unyielding Contender"] = "불굴의 경쟁자"
 --[[Translation missing --]]
 L["Unyielding Garrison"] = "Unyielding Garrison"
 L["Update"] = "업데이트하기"
+--[[Translation missing --]]
+L["update available"] = "update available"
 L["updateNote"] = "이 AddOn을 최신 버전으로 업데이트하거나 제거해 주세요."
 L["Upper Broken Stair"] = "부서진 계단 상층"
 L["Upper Library"] = "도서관 상층"
@@ -3431,6 +3491,8 @@ L["Urh Relic"] = "우르 유물"
 L["Use /mdt reset to restore the default position and scale of MDT."] = "MDT의 위치와 스케일을 기본값으로 돌리려면 '/mdt reset' 를 입력 하시면 됩니다."
 L["Use as a starting point:"] = "출발점으로 사용하기"
 L["Use forces count"] = "사이드바에 병력 계산 표시"
+--[[Translation missing --]]
+L["Use macro instead of keybind"] = "Use macro instead of keybind."
 L["Utgarde Keep"] = "우트가드 성채"
 L["Utgarde Pinnacle"] = "우트가드 첨탑"
 L["Valarjar Aspirant"] = "발라리아르 지원자"
@@ -3477,6 +3539,8 @@ L["Venture Co. Surveyor"] = "투자개발회사 감독관"
 L["Venture Co. War Machine"] = "투자개발회사 전쟁 기계"
 L["Venza Goldfuse"] = "벤자 골드퓨즈"
 L["Vermin Trapper"] = "야생 덫사냥꾼"
+--[[Translation missing --]]
+L["Version Check / Change Log"] = "Version Check / Change Log"
 L["Vestige of Doubt"] = "의심의 잔재"
 L["Vestige of Hatred"] = "증오의 형적"
 L["Veteran Sparkcaster"] = "노련한 불꽃술사"
@@ -3489,8 +3553,7 @@ L["Vicious Manafang"] = "흉포한 마나송곳니"
 L["Vicious Mandragora"] = "흉포한 만드라고라"
 L["Vicious Snap Dragon"] = "흉포한 치악룡"
 L["Vigilant Duskwatch"] = "경계하는 황혼감시대원"
---[[Translation missing --]]
-L["Vigilant Librarian"] = "Vigilant Librarian"
+L["Vigilant Librarian"] = "경계하는 사서"
 L["Vigilant Watchman"] = "경계 중인 보초"
 L["Vile Lasher"] = "부정한 덩굴손"
 L["Vile Rothexer"] = "사악한 부식술사"
@@ -3512,8 +3575,7 @@ L["Void Bound Howler"] = "공허결속 포효자"
 L["Void Discharge"] = "공허 점액"
 L["Void Flayer"] = "공허 절단자"
 L["Void Fragment"] = "공허 조각"
---[[Translation missing --]]
-L["Void Infuser"] = "Void Infuser"
+L["Void Infuser"] = "공허의 괴물"
 L["Void Spawn"] = "공허의 피조물"
 L["Void Speaker Eirich"] = "공허 대변자 에리히"
 --[[Translation missing --]]
@@ -3526,8 +3588,7 @@ L["Void-Cursed Crusher"] = "공허의 저주를 받은 분쇄자"
 L["Void-Infused Brightscale"] = "Void-Infused Brightscale"
 --[[Translation missing --]]
 L["Void-Infused Destroyer"] = "Void-Infused Destroyer"
---[[Translation missing --]]
-L["Voidling"] = "Voidling"
+L["Voidling"] = "공허괴물"
 L["Voidrider"] = "공허기"
 L["Voidstone Awakened"] = "공허석 각성자"
 L["Voidstone Monstrosity"] = "공허석 괴수"
@@ -3541,8 +3602,7 @@ L["Vol'kaal"] = "볼카알"
 L["Volkhan"] = "볼칸"
 L["Vol'zith the Whisperer"] = "속삭임의 볼지스"
 L["Voracious Gorger"] = "게걸스러운 먹보"
---[[Translation missing --]]
-L["Vordaza"] = "Vordaza"
+L["Vordaza"] = "보르다자"
 L["VortexPinnacle"] = "소용돌이 누각"
 L["vortexPinnacleShortName"] = "누각"
 L["Vx"] = "븍스"
@@ -3554,8 +3614,7 @@ L["Wandering Shellback"] = "떠도는 등껍질거북"
 L["Wanton Sapper"] = "통제불가 공병"
 L["War Lynx"] = "전투용 스라소니"
 L["War Ohuna"] = "전쟁 오후나"
---[[Translation missing --]]
-L["Warding Mask"] = "Warding Mask"
+L["Warding Mask"] = "수호의 가면"
 L["Warlord Parjesh"] = "전쟁군주 파르제쉬"
 L["Warlord Sargha"] = "전쟁군주 사르가"
 L["Warning"] = "경고"
@@ -3593,10 +3652,8 @@ L["Wild Vortex"] = "거친 소용돌이"
 L["Wilted Oak"] = "시들어버린 떡갈나무"
 --[[Translation missing --]]
 L["Windrunner Soldier"] = "Windrunner Soldier"
---[[Translation missing --]]
-L["WindrunnerSpire"] = "Windrunner Spire"
---[[Translation missing --]]
-L["WindrunnerSpireShortName"] = "WIND"
+L["WindrunnerSpire"] = "윈드러너 첨탑"
+L["WindrunnerSpireShortName"] = "첨탑"
 L["Windspeaker Heldis"] = "바람예언자 헬디스"
 L["Wing Leader Ner'onok"] = "편대사령관 네르오노크"
 L["Winged Carrier"] = "날개 달린 운반자"
@@ -3606,6 +3663,8 @@ L["Wise Mari"] = "현명한 마리"
 L["Wither Biter"] = "메마른 이빨꾼"
 L["Wither Slasher"] = "새끼 난도질꾼"
 L["Witherbark"] = "마른껍질"
+--[[Translation missing --]]
+L["Witherbark Prisoner"] = "Witherbark Prisoner"
 L["Withered Fiend"] = "메마른 마귀"
 L["Withered Manawraith"] = "메마른 마나 망령"
 L["Witherling"] = "메마른 놀"
@@ -3645,8 +3704,7 @@ L["Yes Man"] = "아첨꾼"
 L["Ymirjar Berserker"] = "이미야르 광전사"
 L["Ymirjar Dusk Shaman"] = "이미야르 황혼의 주술사"
 L["Ymirjar Flesh Hunter"] = "이미야르 인간사냥꾼"
---[[Translation missing --]]
-L["Ymirjar Graveblade"] = "Ymirjar Graveblade"
+L["Ymirjar Graveblade"] = "이미르야르 그레이브블레이드"
 L["Ymirjar Harpooner"] = "이미야르 작살병"
 L["Ymirjar Necromancer"] = "이미야르 강령술사"
 L["Ymirjar Savage"] = "이미야르 야만전사"
@@ -3663,11 +3721,9 @@ L["Young Storm Dragon"] = "어린 폭풍 용"
 L["Yu'lon"] = "위론"
 L["Zanazal the Wise"] = "현자 자나잘"
 L["Zanchuli Witch-Doctor"] = "잔추리 의술사"
---[[Translation missing --]]
-L["Zealous Reaver"] = "Zealous Reaver"
+L["Zealous Reaver"] = "광신적인 파괴자"
 L["Zealous Templar"] = "광신적인 성전사"
---[[Translation missing --]]
-L["Zil'jan"] = "Zil'jan"
+L["Zil'jan"] = "줄잔"
 L["Zoggosh"] = "조고쉬"
 L["Zo'gron"] = "조그론"
 L["Zolramus Bonecarver"] = "조르라무스 뼈분리자"

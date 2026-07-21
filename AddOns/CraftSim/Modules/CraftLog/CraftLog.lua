@@ -4,7 +4,7 @@ local CraftSim = select(2, ...)
 local GUTIL = CraftSim.GUTIL
 
 local systemPrint = print
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.CraftLog")
+local Logger = CraftSim.DEBUG:RegisterLogger("CraftLog")
 ---@class CraftSim.CRAFT_LOG : Frame
 CraftSim.CRAFT_LOG = GUTIL:CreateRegistreeForEvents({ "TRADE_SKILL_ITEM_CRAFTED_RESULT", "TRADE_SKILL_CRAFT_BEGIN", "UNIT_SPELLCAST_SUCCEEDED" })
 
@@ -20,7 +20,7 @@ CraftSim.CRAFT_LOG.advFrame = nil
 
 ---@param recipeData CraftSim.RecipeData
 function CraftSim.CRAFT_LOG:SetCraftedRecipeData(recipeData)
-    print("OnCraftRecipe: " .. tostring(recipeData))
+    Logger:LogDebug("OnCraftRecipe: " .. tostring(recipeData))
     CraftSim.CRAFT_LOG.currentRecipeData = recipeData
 end
 
@@ -47,7 +47,7 @@ function CraftSim.CRAFT_LOG:UNIT_SPELLCAST_SUCCEEDED( aUnit, aCastGUID, aSpellId
     end
 end
 
-
+---@type CraftingItemResultData[]
 local accumulatingCraftingItemResultData = {}
 local isAccumulatingCraftingItemResultData = true
 --- Collects CraftingItemResultData tables after a recipe was crafted
@@ -80,12 +80,11 @@ function CraftSim.CRAFT_LOG:TRADE_SKILL_ITEM_CRAFTED_RESULT(craftingItemResultDa
 
     -- always update reagents of that craft
     GUTIL:WaitForEvent("PLAYERBANKSLOTS_CHANGED", function()
-        local print = CraftSim.DEBUG:RegisterDebugID("CACHE_ITEM_COUNT")
-        print("PLAYERBANKSLOTS_CHANGED After Craft")
+        Logger:LogDebug("PLAYERBANKSLOTS_CHANGED After Craft")
         -- update item count for each of the used reagents in this craft! (in next frame to batch results)
         RunNextFrame(function()
             local recipeData = CraftSim.CRAFT_LOG.currentRecipeData
-            print("Updating Reagents Count for: " .. tostring(recipeData.recipeName))
+            Logger:LogDebug("Updating Reagents Count for: " .. tostring(recipeData.recipeName))
             recipeData.reagentData:UpdateItemCountCacheForAllocatedReagents()
         end)
     end, 0.1)
@@ -103,7 +102,7 @@ function CraftSim.CRAFT_LOG:ClearData()
     CraftSim.CRAFT_LOG.logFrame.content.craftedItemsList:Remove()
     CraftSim.CRAFT_LOG.logFrame.content.craftedItemsList:UpdateDisplay()
     CraftSim.CRAFT_LOG.logFrame.content.sessionProfitValue:SetText(CraftSim.UTIL:FormatMoney(0, true))
-    CraftSim.CRAFT_LOG.UI:UpdateAdvancedCraftLogDisplay(CraftSim.INIT.currentRecipeData.recipeID)
+    CraftSim.CRAFT_LOG.UI:UpdateAdvancedCraftLogDisplay(CraftSim.MODULES.recipeData.recipeID)
 end
 
 ---Adds Results to the UI
@@ -124,7 +123,6 @@ end
 ---@param recipeData CraftSim.RecipeData
 ---@param enableAdvData boolean
 function CraftSim.CRAFT_LOG:UpdateCraftData(craftResult, recipeData, enableAdvData)
-    local print = CraftSim.DEBUG:RegisterDebugID("Modules.CraftLog.UpdateCraftData")
     local recipeID = recipeData.recipeID
 
     CraftSim.CRAFT_LOG.currentSessionData = CraftSim.CRAFT_LOG.currentSessionData or CraftSim.CraftSessionData()
@@ -145,7 +143,7 @@ end
 --- Also pairs the CraftResult with the relevant RecipeData object for further analysis
 function CraftSim.CRAFT_LOG:AccumulateCraftResults()
     isAccumulatingCraftingItemResultData = true
-    print("AccumulateCraftResults", false, true)
+    Logger:LogDebug("AccumulateCraftResults", false, true)
 
     CraftSim.DEBUG:StartProfiling("PROCESS_CRAFT_LOG")
 
@@ -163,6 +161,7 @@ function CraftSim.CRAFT_LOG:AccumulateCraftResults()
     local craftResult = CraftSim.CraftResult(recipeData, collectedCraftingItemResultData, craftCount )
 
     local itemsToLoad = GUTIL:Map(craftResult.savedReagents, function(savedReagent)
+        if savedReagent:IsCurrency() then return nil end
         return savedReagent.item
     end)
     CraftSim.DEBUG:StopProfiling("PROCESS_CRAFT_LOG")
@@ -210,6 +209,10 @@ end
 function CraftSim.CRAFT_LOG:MergeReagentsItemData(totalReagents, newReagents)
     for _, savedReagentNew in ipairs(newReagents) do
         local savedReagentOld = CraftSim.GUTIL:Find(totalReagents, function(savedReagentOld)
+            if savedReagentNew:IsCurrency() then
+                return savedReagentOld:IsCurrency() and savedReagentNew.currencyID == savedReagentOld.currencyID
+            end
+            if savedReagentOld:IsCurrency() then return false end
             return savedReagentNew.item:GetItemID() == savedReagentOld.item:GetItemID()
         end)
 

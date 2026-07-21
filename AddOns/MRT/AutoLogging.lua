@@ -5,8 +5,7 @@ local VMRT = nil
 local module = ExRT:New("AutoLogging",ExRT.L.Logging)
 local ELib,L = ExRT.lib,ExRT.L
 
-module.db.minRaidMapID = 2522
---module.db.minPartyMapID = 1754
+module.db.minRaidMapID = 2657
 module.db.minPartyMapID = 959	--Since stupid overuse old content for m+
 
 module.db.mapsToLog = {}
@@ -19,6 +18,9 @@ module.db.mapsToLog_5ppl = {
 	[643] = true,	-- Throne of the Tides
 	[670] = true,	-- Grim Batol
 	[658] = true,	-- Pit of Saron
+}
+module.db.mapsToLog_raid = {
+	[1592] = true,
 }
 
 module.db.mapsSoD = {	--Season of Discovery, Classic
@@ -38,7 +40,7 @@ function module.options:Load()
 		end
 	end)
 		
-	self.shtml1 = ELib:Text(self," -"..L.S_ZoneT34.."\n -"..L.S_ZoneT33.."\n -"..L.S_ZoneT32.."\n -"..L.S_ZoneT31.."\n -"..L.S_ZoneT30.."\n -"..L.S_ZoneT29VotI,12):Size(620,0):Point("TOP",0,-65):Top()
+	self.shtml1 = ELib:Text(self," -"..L.S_ZoneT35S.."\n -"..L.S_ZoneT35KD.."\n -"..L.S_ZoneT35D.."\n -"..L.S_ZoneT35A,12):Size(620,0):Point("TOP",0,-65):Top()
 
 	self.shtml2 = ELib:Text(self,L.LoggingHelp1,12):Size(650,0):Point("TOP",self.shtml1,"BOTTOM",0,-15):Top()
 	
@@ -173,7 +175,7 @@ local function GetCurrentMapForLogging()
 			return true 
 		elseif ExRT.isClassic and (zoneType == 'raid' or (C_Engraving and C_Engraving.IsEngravingEnabled() and module.db.mapsSoD[mapID]) or difficulty == 198) then
 			return true 
-		elseif zoneType == 'raid' and (tonumber(mapID) and mapID >= module.db.minRaidMapID) and ((difficulty == 16 and not VMRT.Logging.disableMythic) or (difficulty == 15 and not VMRT.Logging.disableHeroic) or (difficulty == 14 and not VMRT.Logging.disableNormal) or (difficulty ~= 14 and difficulty ~= 15 and difficulty ~= 16)) then
+		elseif zoneType == 'raid' and (tonumber(mapID) and (mapID >= module.db.minRaidMapID or module.db.mapsToLog_raid[mapID])) and (((difficulty == 16 or difficulty == 233) and not VMRT.Logging.disableMythic) or (difficulty == 15 and not VMRT.Logging.disableHeroic) or (difficulty == 14 and not VMRT.Logging.disableNormal) or (difficulty ~= 14 and difficulty ~= 15 and difficulty ~= 16 and difficulty ~= 233)) then
 			return true
 		elseif VMRT.Logging.enable5ppLegion and (difficulty == 8 or difficulty == 23) and (tonumber(mapID) and (mapID >= module.db.minPartyMapID or module.db.mapsToLog_5ppl[mapID])) then
 			return true

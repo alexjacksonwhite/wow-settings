@@ -15,6 +15,7 @@ local UnitName = UnitName
 local UnitReaction = UnitReaction
 local UnitSpellHaste = UnitSpellHaste
 
+local C_ClassColor_GetClassColor = C_ClassColor and C_ClassColor.GetClassColor
 local IsSpellInSpellBook = C_SpellBook.IsSpellInSpellBook or IsSpellKnownOrOverridesKnown
 local IsSpellKnown = C_SpellBook.IsSpellKnown or IsPlayerSpell
 local StatusBarInterpolation = Enum.StatusBarInterpolation
@@ -29,6 +30,8 @@ do
 
 	local pipMapAlpha = {2, 3, 4, 1, 5}
 	function UF:UpdatePipStep(stage) -- self is element
+		if not self.Pips then return end
+
 		local onlyThree = (stage == 3 and self.numStages == 3) and 4
 		local pip = self.Pips[pipMapAlpha[onlyThree or stage]]
 		if not pip then return end
@@ -39,19 +42,34 @@ do
 	end
 end
 
+function UF:PostUpdatePips(stages)
+	if not self.Pips or not self.setupPips then
+		return -- we only need this once
+	end
+
+	self.setupPips = nil -- clear this
+
+	for stage in next, stages do
+		local pip = self.Pips[stage]
+		if not pip then break end
+
+		UF.PostUpdatePip(self, pip, stage)
+	end
+end
+
 function UF:PostUpdatePip(pip, stage, stages) -- self is element
 	-- pip.texture:SetAlpha(pip.pipAlpha or 1)
 	-- currently UpdatePipStep is broken: pip.pipAlpha or 1
 
 	local reverse = self:GetReverseFill()
-	local nextPip = self.Pips[stage + 1]
+	local nextPip = self.Pips and self.Pips[stage + 1]
 	local anchor = nextPip or self
 	if reverse then
-		pip.texture:Point('RIGHT', -3, 0)
-		pip.texture:Point('LEFT', anchor, 3, 0)
+		pip.texture:Point('LEFT', anchor, 4, 0)
+		pip.texture:Point('RIGHT', -4, 0)
 	else
-		pip.texture:Point('LEFT', 3, 0)
-		pip.texture:Point('RIGHT', anchor, -3, 0)
+		pip.texture:Point('LEFT', 4, 0)
+		pip.texture:Point('RIGHT', anchor, -4, 0)
 	end
 end
 
@@ -59,7 +77,9 @@ function UF:CreatePip(stage)
 	local pip = CreateFrame('Frame', nil, self, 'CastingBarFrameStagePipTemplate')
 
 	-- clear the original art (the line)
-	pip.BasePip:SetAlpha(0)
+	if pip.BasePip then
+		pip.BasePip:SetAlpha(0)
+	end
 
 	-- create the texture
 	pip.texture = pip:CreateTexture(nil, 'ARTWORK', nil, 2)
@@ -85,7 +105,9 @@ end
 
 function UF:BuildPip(stage)
 	local pip = UF.CreatePip(self, stage)
+
 	UF:Update_StatusBar(pip.texture)
+
 	return pip
 end
 
@@ -101,12 +123,15 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar.PostCastStart = UF.PostCastStart
 	castbar.PostCastStop = UF.PostCastStop
 	castbar.PostCastInterruptible = UF.PostCastInterruptible
+	castbar.PostCastInterrupted = UF.PostCastInterrupted
 	castbar.PostCastFail = UF.PostCastFail
 	castbar.UpdatePipStep = UF.UpdatePipStep
 	castbar.PostUpdatePip = UF.PostUpdatePip
+	castbar.PostUpdatePips = UF.PostUpdatePips
 	castbar.CreatePip = UF.BuildPip
 	castbar.TickLines = {}
 
+	castbar.setupPips = true
 	castbar:SetClampedToScreen(true)
 	castbar:CreateBackdrop(nil, nil, nil, nil, true)
 
@@ -125,20 +150,21 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar.Text:SetWordWrap(false)
 	castbar.Text:FontTemplate()
 
+	castbar.Shield = castbar:CreateTexture(nil, 'OVERLAY', nil, 2)
+	castbar.Shield:SetTexture(E.media.blankTex)
+	castbar.Shield:SetAlpha(0) -- disable is so its hidden on classic
+
 	--Set to castbar.SafeZone
-	castbar.LatencyTexture = castbar:CreateTexture(nil, 'OVERLAY', nil, 2)
+	castbar.LatencyTexture = castbar:CreateTexture(nil, 'OVERLAY', nil, 3)
 	castbar.LatencyTexture:SetTexture(E.media.blankTex)
 	castbar.LatencyTexture:SetVertexColor(0.69, 0.31, 0.31, 0.75)
 
-	castbar.Spark_ = castbar:CreateTexture(nil, 'OVERLAY', nil, 3)
+	-- ticks are overlay 4 (under spark)
+	castbar.Spark_ = castbar:CreateTexture(nil, 'OVERLAY', nil, 5)
 	castbar.Spark_:SetTexture(E.media.blankTex)
 	castbar.Spark_:SetVertexColor(0.9, 0.9, 0.9, 0.6)
 	castbar.Spark_:SetBlendMode('ADD')
 	castbar.Spark_:Width(2)
-
-	castbar.Shield = castbar:CreateTexture(nil, 'OVERLAY', nil, 4)
-	castbar.Shield:SetTexture(E.media.blankTex)
-	castbar.Shield:SetAlpha(0) -- disable is so its hidden on classic
 
 	castbar.bg = castbar:CreateTexture(nil, 'BORDER')
 	castbar.bg:SetTexture(E.media.blankTex)
@@ -196,8 +222,11 @@ function UF:Configure_Castbar(frame)
 
 	--Empowered
 	castbar.pipColor = UF.db.colors.empoweredCast
-	for stage, pip in next, castbar.Pips do
-		UF:CastBar_UpdatePip(castbar, pip, stage)
+
+	if castbar.Pips then
+		for stage, pip in next, castbar.Pips do
+			UF:CastBar_UpdatePip(castbar, pip, stage)
+		end
 	end
 
 	--Latency
@@ -335,7 +364,10 @@ function UF:Configure_Castbar(frame)
 		E:UpdateClassColor(customColor.colorNoInterrupt)
 		E:UpdateClassColor(customColor.colorInterrupted)
 
-		castbar.Shield:SetVertexColor(customColor.colorNoInterrupt.r, customColor.colorNoInterrupt.g, customColor.colorNoInterrupt.b)
+		if E.Retail then
+			castbar.Shield:SetVertexColor(customColor.colorNoInterrupt.r, customColor.colorNoInterrupt.g, customColor.colorNoInterrupt.b, customColor.colorNoInterrupt.a)
+			castbar.Shield.alphaValue = customColor.colorNoInterrupt.a
+		end
 
 		castbar.custom_backdrop = customColor.useCustomBackdrop and E:UpdateClassColor(customColor.colorBackdrop)
 		UF:ToggleTransparentStatusBar(customColor.transparent, castbar, castbar.bg, nil, customColor.invertColors, db.reverse)
@@ -343,8 +375,10 @@ function UF:Configure_Castbar(frame)
 		castbar.custom_backdrop = UF.db.colors.customcastbarbackdrop and E:UpdateClassColor(UF.db.colors.castbar_backdrop)
 		UF:ToggleTransparentStatusBar(UF.db.colors.transparentCastbar, castbar, castbar.bg, nil, UF.db.colors.invertCastbar, db.reverse)
 
-
-		castbar.Shield:SetVertexColor(UF.db.colors.castNoInterrupt.r, UF.db.colors.castNoInterrupt.g, UF.db.colors.castNoInterrupt.b)
+		if E.Retail then
+			castbar.Shield:SetVertexColor(UF.db.colors.castNoInterrupt.r, UF.db.colors.castNoInterrupt.g, UF.db.colors.castNoInterrupt.b, UF.db.colors.castNoInterrupt.a)
+			castbar.Shield.alphaValue = UF.db.colors.castNoInterrupt.a
+		end
 	end
 
 	if castbar.Holder.mover then
@@ -362,78 +396,89 @@ function UF:Configure_Castbar(frame)
 	end
 end
 
-function UF:CustomCastDelayText(duration, durationObject)
-	if durationObject then
-		local remain = durationObject:GetRemainingDuration()
-		self.Time:SetFormattedText('%.1f', remain)
+function UF:SetCastDisplayDelay(frame, which, duration, maximum, remain, delay)
+	local text = frame.Time
+	if not text then return end
 
-		return
-	elseif not duration then
-		return
-	end
-
-	local db = self:GetParent().db
-	if not (db and db.castbar) then return end
-	db = db.castbar.format
-
-	if self.channeling then
-		if db == 'CURRENT' then
-			self.Time:SetFormattedText('%.1f |cffaf5050%.1f|r', abs(duration - self.max), self.delay)
-		elseif db == 'CURRENTMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', duration, self.max, self.delay)
-		elseif db == 'REMAINING' then
-			self.Time:SetFormattedText('%.1f |cffaf5050%.1f|r', duration, self.delay)
-		elseif db == 'REMAININGMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', abs(duration - self.max), self.max, self.delay)
+	if frame.channeling then
+		if which == 'CURRENT' then
+			text:SetFormattedText('%.1f |cffaf5050%.1f|r', remain, delay)
+		elseif which == 'CURRENTMAX' then
+			text:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', duration, maximum, delay)
+		elseif which == 'REMAINING' then
+			text:SetFormattedText('%.1f |cffaf5050%.1f|r', duration, delay)
+		elseif which == 'REMAININGMAX' then
+			text:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', remain, maximum, delay)
 		end
-	else
-		if db == 'CURRENT' then
-			self.Time:SetFormattedText('%.1f |cffaf5050%s %.1f|r', duration, '+', self.delay)
-		elseif db == 'CURRENTMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', duration, self.max, '+', self.delay)
-		elseif db == 'REMAINING' then
-			self.Time:SetFormattedText('%.1f |cffaf5050%s %.1f|r', abs(duration - self.max), '+', self.delay)
-		elseif db == 'REMAININGMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', abs(duration - self.max), self.max, '+', self.delay)
-		end
+	elseif which == 'CURRENT' then
+		text:SetFormattedText('%.1f |cffaf5050%s %.1f|r', duration, '+', delay)
+	elseif which == 'CURRENTMAX' then
+		text:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', duration, maximum, '+', delay)
+	elseif which == 'REMAINING' then
+		text:SetFormattedText('%.1f |cffaf5050%s %.1f|r', remain, '+', delay)
+	elseif which == 'REMAININGMAX' then
+		text:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', remain, maximum, '+', delay)
 	end
 end
 
-function UF:CustomTimeText(duration, durationObject)
-	if durationObject then
-		local remain = durationObject:GetRemainingDuration()
-		self.Time:SetFormattedText('%.1f', remain)
+function UF:SetCastDisplayCustom(frame, which, duration, maximum, remain)
+	local text = frame.Time
+	if not text then return end
 
-		return
-	elseif not duration then
+	if frame.channeling then
+		if which == 'CURRENT' then
+			text:SetFormattedText('%.1f', remain)
+		elseif which == 'CURRENTMAX' then
+			text:SetFormattedText('%.1f / %.1f', remain, maximum)
+		elseif which == 'REMAINING' then
+			text:SetFormattedText('%.1f', duration)
+		elseif which == 'REMAININGMAX' then
+			text:SetFormattedText('%.1f / %.1f', duration, maximum)
+		end
+	elseif which == 'CURRENT' then
+		text:SetFormattedText('%.1f', duration)
+	elseif which == 'CURRENTMAX' then
+		text:SetFormattedText('%.1f / %.1f', duration, maximum)
+	elseif which == 'REMAINING' then
+		text:SetFormattedText('%.1f', remain)
+	elseif which == 'REMAININGMAX' then
+		text:SetFormattedText('%.1f / %.1f', remain, maximum)
+	end
+end
+
+function UF:GetCastDurations(element, duration, durationObject)
+	local remain, maximum
+	if durationObject then
+		remain = durationObject:GetRemainingDuration()
+		maximum = durationObject:GetTotalDuration()
+	elseif duration then
+		maximum = element.max
+		remain = abs(duration - maximum)
+	else -- excuse me?
 		return
 	end
+
+	return remain, maximum
+end
+
+function UF:CustomCastDelayText(duration, durationObject)
+	local remain, maximum = UF:GetCastDurations(self, duration, durationObject)
+	if not remain then return end
 
 	local db = self:GetParent().db
 	if not (db and db.castbar) then return end
-	db = db.castbar.format
 
-	if self.channeling then
-		if db == 'CURRENT' then
-			self.Time:SetFormattedText('%.1f', abs(duration - self.max))
-		elseif db == 'CURRENTMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f', abs(duration - self.max), self.max)
-		elseif db == 'REMAINING' then
-			self.Time:SetFormattedText('%.1f', duration)
-		elseif db == 'REMAININGMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f', duration, self.max)
-		end
-	else
-		if db == 'CURRENT' then
-			self.Time:SetFormattedText('%.1f', duration)
-		elseif db == 'CURRENTMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f', duration, self.max)
-		elseif db == 'REMAINING' then
-			self.Time:SetFormattedText('%.1f', abs(duration - self.max))
-		elseif db == 'REMAININGMAX' then
-			self.Time:SetFormattedText('%.1f / %.1f', abs(duration - self.max), self.max)
-		end
-	end
+	UF:SetCastDisplayDelay(self, db.castbar.format, duration, maximum, remain, self.delay)
+end
+
+function UF:CustomTimeText(duration, durationObject)
+	local remain, maximum = UF:GetCastDurations(self, duration, durationObject)
+	if not remain then return end
+
+	local db = self:GetParent().db
+	if not (db and db.castbar) then return end
+
+	UF:SetCastDisplayCustom(self, db.castbar.format, duration, maximum, remain)
 end
 
 function UF:HideTicks(frame)
@@ -452,7 +497,7 @@ function UF:SetCastTicks(frame, numTicks)
 	for i = 1, numTicks - 1 do
 		local tick = frame.TickLines[i]
 		if not tick then
-			tick = frame:CreateTexture(nil, 'OVERLAY')
+			tick = frame:CreateTexture(nil, 'OVERLAY', nil, 4)
 			tick:SetTexture(E.media.blankTex)
 			tick:Width(frame.tickWidth)
 			frame.TickLines[i] = tick
@@ -494,13 +539,26 @@ function UF:GetInterruptColor(db, unit)
 	return r, g, b
 end
 
-function UF:GetCasterColor(unit)
-	if not unit then return end
+function UF:GetCasterColor(targetClass)
+	if E:IsSecretValue(targetClass) then
+		local color = targetClass and C_ClassColor_GetClassColor(targetClass)
+		if color then
+			return color:GenerateHexColor()
+		end
+	else
+		local color = targetClass and E:ClassColor(targetClass)
+		if color then
+			return color.colorStr
+		end
+	end
+end
 
-	local _, className = UnitClass(unit)
-	local classColor = className and E:ClassColor(className)
-	if classColor then
-		return classColor.colorStr
+function UF:SetCastText(castbar, db, changed, spellName, targetName, targetClass)
+	if targetName then
+		local color = db.displayTargetClass and UF:GetCasterColor(targetClass)
+		castbar.Text:SetFormattedText('%s: |c%s%s|r', spellName, color or 'FFdddddd', targetName)
+	elseif changed then -- always true when secret
+		castbar.Text:SetText(spellName)
 	end
 end
 
@@ -514,34 +572,26 @@ function UF:PostCastStart(unit)
 	self.unit = unit
 
 	if E:IsSecretValue(self.spellID) then
-		self.Text:SetText(self.spellName)
+		UF:SetCastText(self, db.castbar, true, self.spellName, db.castbar.displayTarget and self.targetCurrent, self.targetClass)
 
 		if self.channeling and db.castbar.ticks and parent.unitframeType == 'player' then
 			UF:HideTicks(self)
 		end
 	else
-		local spellRename = db.castbar.spellRename and E:GetSpellRename(self.spellID)
-		local spellName = spellRename or self.spellName
+		local spellName = self.spellName
 		local length = db.castbar.nameLength
 		local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
-		local changed = spellRename or (name ~= spellName)
+		local changed = name ~= spellName
 
 		if db.castbar.displayTarget then -- player or NPCs; if used on other players: the cast target doesn't match their target, can be misleading if they mouseover cast
-			if parent.unitframeType == 'player' then
-				if self.curTarget then
-					local color = db.castbar.displayTargetClass and UF:GetCasterColor(self.curTarget)
-					self.Text:SetFormattedText('%s: |c%s%s|r', name, color or 'FFdddddd', self.curTarget)
-				elseif changed then
-					self.Text:SetText(name)
-				end
-			elseif parent.unitframeType == 'pet' or parent.unitframeType == 'boss' then
-				local target = self.curTarget or UnitName(unit..'target')
-				if target and target ~= '' and target ~= UnitName(unit) then
-					local color = db.castbar.displayTargetClass and UF:GetCasterColor(target)
-					self.Text:SetFormattedText('%s: |c%s%s|r', name, color or 'FFdddddd', target)
-				elseif changed then
-					self.Text:SetText(name)
-				end
+			if self.targetCurrent then
+				UF:SetCastText(self, db.castbar, changed, name, self.targetCurrent, self.targetClass)
+			elseif not E.Retail and (parent.unitframeType == 'pet' or parent.unitframeType == 'boss') then
+				local unitName = UnitName(unit)
+				local targetName = UnitName(unit..'target')
+				local _, targetClass = UnitClass(unit..'target')
+				local allowText = E:NotSecretValue(targetName) and (targetName and targetName ~= '') and (E:NotSecretValue(unitName) and (targetName ~= unitName))
+				UF:SetCastText(self, db.castbar, changed, name, allowText and targetName, targetClass)
 			end
 		elseif changed then
 			self.Text:SetText(name)
@@ -651,6 +701,10 @@ function UF:PostCastFail()
 	if self.SafeZone then
 		self.SafeZone:Hide()
 	end
+end
+
+function UF:PostCastInterrupted()
+	UF.PostCastFail(self)
 end
 
 function UF:PostCastInterruptible(unit)

@@ -9,21 +9,16 @@ local AuraInfo = ElvUF.AuraInfo
 local AuraFiltered = ElvUF.AuraFiltered
 
 local _G = _G
-local unpack, ipairs = unpack, ipairs
+local unpack, ipairs, next = unpack, ipairs, next
 local tonumber, strlower, floor = tonumber, strlower, floor
-local wipe, next, tinsert, tconcat = wipe, next, tinsert, table.concat
 local strfind, format, strmatch, gmatch, gsub = strfind, format, strmatch, gmatch, gsub
 
 local CanInspect = CanInspect
+local CheckInteractDistance = CheckInteractDistance
 local CreateFrame = CreateFrame
-local GameTooltip_ClearMoney = GameTooltip_ClearMoney
-local GameTooltip_ClearProgressBars = GameTooltip_ClearProgressBars
-local GameTooltip_ClearStatusBars = GameTooltip_ClearStatusBars
-local GameTooltip_ClearWidgetSet = GameTooltip_ClearWidgetSet
 local GetCraftReagentItemLink = GetCraftReagentItemLink
 local GetCraftSelectionIndex = GetCraftSelectionIndex
 local GetCreatureDifficultyColor = GetCreatureDifficultyColor
-local CheckInteractDistance = CheckInteractDistance
 local GetGuildInfo = GetGuildInfo
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRelativeDifficultyColor = GetRelativeDifficultyColor
@@ -48,16 +43,14 @@ local UnitGUID = UnitGUID
 local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
+local UnitHealthPercent = UnitHealthPercent
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
-local UnitIsAFK = UnitIsAFK
 local UnitIsBattlePetCompanion = UnitIsBattlePetCompanion
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
-local UnitIsDND = UnitIsDND
 local UnitIsPlayer = UnitIsPlayer
 local UnitIsPVP = UnitIsPVP
 local UnitIsTapDenied = UnitIsTapDenied
-local UnitIsUnit = UnitIsUnit
 local UnitIsWildBattlePet = UnitIsWildBattlePet
 local UnitLevel = UnitLevel
 local UnitName = UnitName
@@ -65,11 +58,12 @@ local UnitPVPName = UnitPVPName
 local UnitRace = UnitRace
 local UnitReaction = UnitReaction
 local UnitRealmRelationship = UnitRealmRelationship
+local UnitTokenFromGUID = UnitTokenFromGUID
 local UnitSex = UnitSex
-local UnitHealthPercent = UnitHealthPercent
 
 local TooltipDataType = Enum.TooltipDataType
 local ScaleTo100 = CurveConstants and CurveConstants.ScaleTo100
+local AddLinePreCall = TooltipDataProcessor and TooltipDataProcessor.AddLinePreCall
 local AddTooltipPostCall = TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
 local GetDisplayedItem = TooltipUtil and TooltipUtil.GetDisplayedItem
 
@@ -85,19 +79,35 @@ local C_CurrencyInfo_GetBackpackCurrencyInfo = C_CurrencyInfo.GetBackpackCurrenc
 local C_PetJournal_GetPetTeamAverageLevel = C_PetJournal and C_PetJournal.GetPetTeamAverageLevel
 local C_PetBattles_IsInBattle = C_PetBattles and C_PetBattles.IsInBattle
 local C_PlayerInfo_GetPlayerMythicPlusRatingSummary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary
+local C_ClassColor_GetClassColor = C_ClassColor and C_ClassColor.GetClassColor
+local GetCoinTextureString = C_CurrencyInfo.GetCoinTextureString
+
+local TooltipDataLineType = Enum.TooltipDataLineType
+local LINETYPE_SELLPRICE = TooltipDataLineType.SellPrice
+
+local HIGHLIGHT_FONT_COLOR = HIGHLIGHT_FONT_COLOR
 local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
 local UNKNOWN = UNKNOWN
 
 -- Custom to find LEVEL string on tooltip
 local LEVEL1 = strlower(_G.TOOLTIP_UNIT_LEVEL:gsub('%s?%%s%s?%-?',''))
 local LEVEL2 = strlower((_G.TOOLTIP_UNIT_LEVEL_RACE or _G.TOOLTIP_UNIT_LEVEL_CLASS):gsub('^%%2$s%s?(.-)%s?%%1$s','%1'):gsub('^%-?г?о?%s?',''):gsub('%s?%%s%s?%-?',''))
-local IDLine = '|cFFCA3C3C%s:|r %d'
-local targetList, TAPPED_COLOR = {}, { r=0.6, g=0.6, b=0.6 }
+local TAPPED_COLOR = { r=0.6, g=0.6, b=0.6 }
+local IDNumber = '|cFFCA3C3C%s:|r %d'
+local IDString = '|cFFCA3C3C%s:|r %s'
 local AFK_LABEL = ' |cffFFFFFF[|r|cffFF9900'..L["AFK"]..'|r|cffFFFFFF]|r'
 local DND_LABEL = ' |cffFFFFFF[|r|cffFF3333'..L["DND"]..'|r|cffFFFFFF]|r'
 local genderTable = { _G.UNKNOWN..' ', _G.MALE..' ', _G.FEMALE..' ' }
 local blanchyFix = '|n%s*|n' -- thanks blizz -x- lol
 local whiteRGB = { r = 1, g = 1, b = 1, a = 1 }
+local FACTION_CUSTOM = Mixin({}, ColorMixin)
+
+local englishRaces = {
+	Pandaren = true,
+	Dracthyr = true,
+	EarthenDwarf = true,
+	Harronir = true
+}
 
 function TT:IsModKeyDown(db)
 	local k = db or TT.db.modifierID -- defaulted to 'HIDE' unless otherwise specified
@@ -182,12 +192,14 @@ function TT:RemoveTrashLines(tt)
 	local allowFaction = TT.db.allowTagFaction
 	for i, line in next, info.lines, 3 do
 		local text = line and line.leftText
-		if not text or text == '' then
-			break
-		elseif (not allowPVP and text == _G.PVP) or (not allowFaction and (text == _G.FACTION_ALLIANCE or text == _G.FACTION_HORDE)) then
-			local left = _G['GameTooltipTextLeft'..i]
-			left:SetText('')
-			left:Hide()
+		if E:NotSecretValue(text) then -- are only some lines secret?
+			if not text or text == '' then
+				break
+			elseif (not allowPVP and text == _G.PVP) or (not allowFaction and (text == _G.FACTION_ALLIANCE or text == _G.FACTION_HORDE)) then
+				local left = _G['GameTooltipTextLeft'..i]
+				left:SetText('')
+				left:Hide()
+			end
 		end
 	end
 end
@@ -218,9 +230,9 @@ end
 function TT:SetUnitText(tt, unit, isPlayerUnit)
 	local name, realm = UnitName(unit)
 
-	if isPlayerUnit then
-		local localeClass, class = UnitClass(unit)
-		if not localeClass or not class then return end
+	if isPlayerUnit and E:NotSecretUnit(unit) then
+		local localeClass, className = UnitClass(unit)
+		if not localeClass or not className then return end
 
 		local nameRealm = (realm and realm ~= '' and format('%s-%s', name, realm)) or name
 		local guildName, guildRankName, _, guildRealm = GetGuildInfo(unit)
@@ -229,7 +241,7 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 		local relationship = UnitRealmRelationship(unit)
 		local isShiftKeyDown = IsShiftKeyDown()
 
-		local nameColor = E:ClassColor(class) or PRIEST_COLOR
+		local nameColor = E:ClassColor(className) or PRIEST_COLOR
 
 		if TT.db.playerTitles and pvpName and pvpName ~= '' then
 			name = pvpName
@@ -245,8 +257,8 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 			end
 		end
 
-		local awayText = UnitIsAFK(unit) and AFK_LABEL or UnitIsDND(unit) and DND_LABEL or ''
-		_G.GameTooltipTextLeft1:SetFormattedText('|c%s%s%s|r', nameColor.colorStr, name or UNKNOWN, awayText)
+		local awayText = E:UnitIsAFK(unit) and AFK_LABEL or E:UnitIsDND(unit) and DND_LABEL or ''
+		_G.GameTooltipTextLeft1:SetFormattedText('%s%s', nameColor:WrapTextInColorCode(name or UNKNOWN), awayText)
 
 		local levelLine, specLine = TT:GetLevelLine(tt, (guildName and not E.Classic and 2) or 1)
 		if guildName then
@@ -263,14 +275,16 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 		end
 
 		if levelLine then
-			local diffColor = GetCreatureDifficultyColor(level)
 			local race, englishRace = UnitRace(unit)
 			local _, localizedFaction = E:GetUnitBattlefieldFaction(unit)
-			if localizedFaction and (englishRace == 'Pandaren' or englishRace == 'Dracthyr' or englishRace == 'EarthenDwarf') then race = localizedFaction..' '..race end
-			local hexColor = E:RGBToHex(diffColor.r, diffColor.g, diffColor.b)
-			local unitGender = TT.db.gender and genderTable[gender]
+			if localizedFaction and englishRaces[englishRace] then
+				race = localizedFaction..' '..race
+			end
 
 			local levelText
+			local diffColor = GetCreatureDifficultyColor(level)
+			local unitGender = TT.db.gender and genderTable[gender]
+			local hexColor = E:RGBToHex(diffColor.r, diffColor.g, diffColor.b)
 			if level < realLevel then
 				levelText = format('%s%s|r |cffFFFFFF(%s)|r %s%s', hexColor, level > 0 and level or '??', realLevel, unitGender or '', race or '')
 			else
@@ -280,13 +294,13 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 			if E.Retail then
 				local specText = specLine and specLine:GetText()
 				if specText then
-					specLine:SetFormattedText('|c%s%s|r', nameColor.colorStr, specText)
+					specLine:SetText(nameColor:WrapTextInColorCode(specText))
 				end
 			else -- put the class in classic
-				levelText = format('%s |c%s%s|r', levelText, nameColor.colorStr, localeClass)
+				levelText = format('%s %s', levelText, nameColor:WrapTextInColorCode(localeClass))
 			end
 
-			levelLine:SetFormattedText(levelText)
+			levelLine:SetText(levelText)
 		end
 
 		if TT.db.showElvUIUsers then
@@ -338,18 +352,24 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 
 			levelLine:SetFormattedText('|cff%02x%02x%02x%s|r%s %s%s', diffColor.r * 255, diffColor.g * 255, diffColor.b * 255, level > 0 and level or '??', classificationString, creatureType or '', pvpFlag)
 
-			local classText = creatureType and classLine and classLine:GetText()
-			if creatureType == classText then -- we dont want to show creatureType two times
-				classLine:SetText('') -- so just hide this one, we put it on the level line
-				classLine:Hide()
+			if classLine then
+				local classText = classLine:GetText()
+				if E:NotSecretValue(classText) and (classText == creatureType) then
+					classLine:SetText('') -- so just hide this one, we put it on the level line
+					classLine:Hide()
+				end
 			end
 		end
 
 		local unitReaction = UnitReaction(unit, 'player')
-		local nameColor = unitReaction and ((TT.db.useCustomFactionColors and TT.db.factionColors[unitReaction]) or _G.FACTION_BAR_COLORS[unitReaction]) or PRIEST_COLOR
+		local factionColor = TT.db.useCustomFactionColors and TT.db.factionColors[unitReaction]
+		if factionColor then
+			FACTION_CUSTOM:SetRGB(factionColor.r, factionColor.g, factionColor.b)
+		end
 
+		local nameColor = unitReaction and ((factionColor and FACTION_CUSTOM) or ElvUF.colors.reaction[unitReaction]) or PRIEST_COLOR
 		if not isPetCompanion then
-			_G.GameTooltipTextLeft1:SetFormattedText('|c%s%s|r', nameColor.colorStr or E:RGBToHex(nameColor.r, nameColor.g, nameColor.b, 'ff'), name or UNKNOWN)
+			_G.GameTooltipTextLeft1:SetText(nameColor:WrapTextInColorCode(name or UNKNOWN))
 		end
 
 		return (UnitIsTapDenied(unit) and TAPPED_COLOR) or nameColor
@@ -475,51 +495,71 @@ function TT:AddTargetInfo(tt, unit)
 	local unitTarget = unit..'target'
 	if unit ~= 'player' and UnitExists(unitTarget) then
 		local targetColor
-		if UnitIsPlayer(unitTarget) and (not E.Retail or not UnitHasVehicleUI(unitTarget)) then
-			local _, class = UnitClass(unitTarget)
-			targetColor = E:ClassColor(class) or PRIEST_COLOR
+		if E:IsSecretUnit(unitTarget) then
+			local _, className = UnitClass(unitTarget)
+			targetColor = C_ClassColor_GetClassColor(className) or PRIEST_COLOR
+		elseif UnitIsPlayer(unitTarget) and (not E.Retail or not UnitHasVehicleUI(unitTarget)) then
+			local _, className = UnitClass(unitTarget)
+			targetColor = E:ClassColor(className) or PRIEST_COLOR
 		else
-			local reaction = UnitReaction(unitTarget, 'player')
-			targetColor = (TT.db.useCustomFactionColors and TT.db.factionColors[reaction]) or _G.FACTION_BAR_COLORS[reaction] or PRIEST_COLOR
+			local unitReaction = UnitReaction(unitTarget, 'player')
+			local factionColor = TT.db.useCustomFactionColors and TT.db.factionColors[unitReaction]
+			if factionColor then
+				FACTION_CUSTOM:SetRGB(factionColor.r, factionColor.g, factionColor.b)
+			end
+
+			targetColor = (factionColor and FACTION_CUSTOM) or ElvUF.colors.reaction[unitReaction] or PRIEST_COLOR
 		end
 
-		tt:AddDoubleLine(format('%s:', _G.TARGET), format('|cff%02x%02x%02x%s|r', targetColor.r * 255, targetColor.g * 255, targetColor.b * 255, UnitName(unitTarget)))
+		local targetName = UnitName(unitTarget) or UNKNOWN
+		tt:AddDoubleLine(format('%s:', _G.TARGET), targetColor:WrapTextInColorCode(targetName))
 	end
 
-	if IsInGroup() then
-		local isInRaid = IsInRaid()
-		for i = 1, GetNumGroupMembers() do
-			local groupUnit = (isInRaid and 'raid' or 'party')..i
-			local unitIsTarget = UnitIsUnit(groupUnit..'target', unit)
-			local unitIsMe = UnitIsUnit(groupUnit, 'player')
-			if E:NotSecretValue(unitIsTarget) and unitIsTarget and not unitIsMe then
-				local _, class = UnitClass(groupUnit)
-				local classColor = E:ClassColor(class) or PRIEST_COLOR
-				tinsert(targetList, format('|c%s%s|r', classColor.colorStr, UnitName(groupUnit)))
-			end
-		end
+	-- even though technically this would work on retail it
+	-- we stop it because unitFound is always secret when we need it
+	if E.Retail or not IsInGroup() then return end
 
-		local numList = #targetList
-		if numList > 0 then
-			tt:AddLine(format('%s (|cffffffff%d|r): %s', L["Targeted By:"], numList, tconcat(targetList, ', ')), nil, nil, nil, true)
-			wipe(targetList)
+	local text, count = '', 0
+	local isInRaid = IsInRaid()
+	for i = 1, GetNumGroupMembers() do
+		local groupUnit = (isInRaid and 'raid' or 'party')..i
+		local unitFound = E:UnitNotUnit(groupUnit, 'player') and E:UnitIsUnit(groupUnit..'target', unit)
+		if E:NotSecretValue(unitFound) and unitFound then
+			local _, className = UnitClass(groupUnit)
+			local classColor
+			if E:IsSecretUnit(groupUnit) then
+				classColor = C_ClassColor_GetClassColor(className) or PRIEST_COLOR
+			else
+				classColor = E:ClassColor(className) or PRIEST_COLOR
+			end
+
+			local unitName = UnitName(groupUnit) or UNKNOWN
+			text = format('%s, %s', text, classColor:WrapTextInColorCode(unitName))
+			count = count + 1
 		end
+	end
+
+	if count > 0 then
+		tt:AddLine(format('%s (|cffffffff%d|r): %s', L["Targeted By:"], count, text), nil, nil, nil, true)
 	end
 end
 
 function TT:AddRoleInfo(tt, unit)
-	local r, g, b, role = 1, 1, 1, UnitGroupRolesAssigned(unit)
-	if IsInGroup() and (UnitInParty(unit) or UnitInRaid(unit)) and (role ~= 'NONE') then
-		if role == 'HEALER' then
-			role, r, g, b = L["Healer"], 0, 1, .59
-		elseif role == 'TANK' then
-			role, r, g, b = _G.TANK, .16, .31, .61
-		elseif role == 'DAMAGER' then
-			role, r, g, b = L["DPS"], .77, .12, .24
-		end
+	if not IsInGroup() or not (UnitInParty(unit) or UnitInRaid(unit)) then return end
 
-		tt:AddDoubleLine(format('%s:', _G.ROLE), role, nil, nil, nil, r, g, b)
+	local role = UnitGroupRolesAssigned(unit)
+	if not role or role == 'NONE' then return end
+
+	local r, g, b
+	if role == 'HEALER' then
+		role, r, g, b = L["Healer"], 0, 1, .59
+	elseif role == 'TANK' then
+		role, r, g, b = L["Tank"], .16, .31, .61
+	elseif role == 'DAMAGER' then
+		role, r, g, b = L["DPS"], .77, .12, .24
 	end
+
+	tt:AddDoubleLine(format('%s:', _G.ROLE), role, nil, nil, nil, r or 1, g or 1, b or 1)
 end
 
 function TT:AddMythicInfo(tt, unit)
@@ -547,6 +587,87 @@ function TT:AddMythicInfo(tt, unit)
 	end
 end
 
+function TT:SetUnitInfo(tt, unit, data)
+	local isShiftKeyDown = IsShiftKeyDown()
+	local isControlKeyDown = IsControlKeyDown()
+	local isInCombat = InCombatLockdown()
+
+	TT:RemoveTrashLines(tt) -- text here can be a secret
+
+	local isPlayerUnit = UnitIsPlayer(unit)
+	local color = TT:SetUnitText(tt, unit, isPlayerUnit)
+
+	if TT.db.targetInfo and not isShiftKeyDown and not isControlKeyDown then
+		TT:AddTargetInfo(tt, unit)
+	end
+
+	if TT.db.role and E.allowRoles then
+		TT:AddRoleInfo(tt, unit)
+	end
+
+	if (E.Retail or E.Mists) and not isInCombat then
+		if not isShiftKeyDown and (isPlayerUnit and unit ~= 'player') and TT.db.showMount then
+			TT:AddMountInfo(tt, unit)
+		end
+	end
+
+	if E.Retail and not isInCombat then
+		if TT.db.mythicDataEnable then
+			TT:AddMythicInfo(tt, unit)
+		end
+	end
+
+	if (E.Retail or E.Wrath or E.Mists) and not isInCombat and isShiftKeyDown and isPlayerUnit and TT.db.inspectDataEnable and not tt.ItemLevelShown then
+		if color then
+			TT:AddInspectInfo(tt, unit, 0, color.r, color.g, color.b)
+		else
+			TT:AddInspectInfo(tt, unit, 0, 0.9, 0.9, 0.9)
+		end
+	end
+
+	if not isPlayerUnit and TT:IsModKeyDown() and not ((E.Retail or E.Mists) and C_PetBattles_IsInBattle()) then
+		local guid = (data and data.guid) or UnitGUID(unit) or ''
+		local id = E:NotSecretValue(guid) and tonumber(strmatch(guid, '%-(%d-)%-%x-$'), 10)
+		if id then -- NPC ID's
+			tt:AddLine(format(IDNumber, _G.ID, id))
+		end
+	end
+
+	return color
+end
+
+function TT:GetDisplayedUnit(tt)
+	if not tt.GetPrimaryTooltipData then
+		local _, unit = tt:GetUnit()
+		return unit
+	end
+
+	if not tt:IsTooltipType(TooltipDataType.Unit) then
+		return -- tooltip not a unit
+	end
+
+	local data = tt:GetPrimaryTooltipData()
+	if not data or not data.guid then return end
+
+	return UnitTokenFromGUID(data.guid)
+end
+
+function TT:GetUnitToken(tt)
+	if not tt or tt:IsForbidden() then return end
+
+	local mouseover = UnitExists('mouseover') and 'mouseover'
+	local unit = TT:GetDisplayedUnit(tt)
+	if unit then
+		return (E:NotSecretValue(unit) and UnitExists(unit) and unit) or mouseover or nil
+	end
+
+	local focus = E:GetMouseFocus()
+	local focusUnit = focus and focus.GetAttribute and focus:GetAttribute('unit')
+	if focusUnit then
+		return (E:NotSecretValue(focusUnit) and UnitExists(focusUnit) and focusUnit) or mouseover or nil
+	end
+end
+
 function TT:GameTooltip_OnTooltipSetUnit(data)
 	if self:IsForbidden() or (self ~= GameTooltip) or not TT.db.visibility then return end
 
@@ -556,64 +677,8 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 		return
 	end
 
-	local color
-	local _, unit = self:GetUnit()
-	if E:NotSecretValue(unit) and not unit then
-		local GMF = E:GetMouseFocus()
-		local focusUnit = GMF and GMF.GetAttribute and GMF:GetAttribute('unit')
-		if focusUnit then unit = focusUnit end
-		if not unit or not UnitExists(unit) then
-			return
-		end
-	end
-
-	if E:NotSecretValue(unit) then
-		local isShiftKeyDown = IsShiftKeyDown()
-		local isControlKeyDown = IsControlKeyDown()
-		local isInCombat = InCombatLockdown()
-
-		TT:RemoveTrashLines(self) -- text here can be a secret
-
-		local isPlayerUnit = UnitIsPlayer(unit)
-		color = TT:SetUnitText(self, unit, isPlayerUnit)
-
-		if TT.db.targetInfo and not isShiftKeyDown and not isControlKeyDown then
-			TT:AddTargetInfo(self, unit)
-		end
-
-		if TT.db.role and E.allowRoles then
-			TT:AddRoleInfo(self, unit)
-		end
-
-		if (E.Retail or E.Mists) and not isInCombat then
-			if not isShiftKeyDown and (isPlayerUnit and unit ~= 'player') and TT.db.showMount then
-				TT:AddMountInfo(self, unit)
-			end
-		end
-
-		if E.Retail and not isInCombat then
-			if TT.db.mythicDataEnable then
-				TT:AddMythicInfo(self, unit)
-			end
-		end
-
-		if (E.Retail or E.Wrath or E.Mists) and not isInCombat and isShiftKeyDown and isPlayerUnit and TT.db.inspectDataEnable and not self.ItemLevelShown then
-			if color then
-				TT:AddInspectInfo(self, unit, 0, color.r, color.g, color.b)
-			else
-				TT:AddInspectInfo(self, unit, 0, 0.9, 0.9, 0.9)
-			end
-		end
-
-		if not isPlayerUnit and TT:IsModKeyDown() and not ((E.Retail or E.Mists) and C_PetBattles_IsInBattle()) then
-			local guid = (data and data.guid) or UnitGUID(unit) or ''
-			local id = tonumber(strmatch(guid, '%-(%d-)%-%x-$'), 10)
-			if id then -- NPC ID's
-				self:AddLine(format(IDLine, _G.ID, id))
-			end
-		end
-	end
-
+	local unit = TT:GetUnitToken(self)
+	local color = unit and TT:SetUnitInfo(self, unit, data)
 	if color then
 		GameTooltipStatusBar:SetStatusBarColor(color.r, color.g, color.b)
 	else
@@ -622,32 +687,43 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 end
 
 function TT:GameTooltipStatusBar_UpdateUnitHealth(bar)
-	if not bar.Text or not TT.db.healthBar.text then return end
+	local statusText = bar.Text
+	if not statusText or not TT.db.healthBar.text then return end
 
 	local tt = bar:GetParent()
-	local unit = tt and tt:GetUnit()
-	if E:NotSecretValue(unit) and unit and (UnitIsUnit(unit, 'player') or UnitInParty(unit) or UnitInRaid(unit)) then
-		bar.Text:SetFormattedText('%d', UnitHealthPercent(unit, true, ScaleTo100))
+	local unit = TT:GetUnitToken(tt)
+
+	if unit and TT.db.healthBar.short then
+		local current = UnitHealth(unit)
+		local maximum = UnitHealthMax(unit)
+		if current and maximum then
+			local currentAbbrev = E:AbbreviateNumbers(current, E.Abbreviate.short)
+			local maximumAbbrev = E:AbbreviateNumbers(maximum, E.Abbreviate.short)
+			statusText:SetFormattedText('%s / %s', currentAbbrev, maximumAbbrev)
+
+			return
+		end
+	end
+
+	-- fallback to percent if possible
+	local perc = unit and UnitHealthPercent(unit, true, ScaleTo100)
+	if perc then
+		statusText:SetFormattedText('%d%%', perc)
 	else
-		bar.Text:SetText('')
+		statusText:SetText('')
 	end
 end
 
 function TT:GameTooltipStatusBar_OnValueChanged(bar, current)
-	if not current or not bar.Text or not TT.db.healthBar.text then return end
+	local statusText = bar.Text
+	if not statusText or not current or not TT.db.healthBar.text then return end
 
-	-- try to get ahold of the unit token
-	local _, unit = bar:GetParent():GetUnit()
-	if not unit then
-		local frame = E:GetMouseFocus()
-		if frame and frame.GetAttribute then
-			unit = frame:GetAttribute('unit')
-		end
-	end
+	local tt = bar:GetParent()
+	local unit = TT:GetUnitToken(tt)
 
 	-- check if dead
 	if current == 0 or (unit and UnitIsDeadOrGhost(unit)) then
-		bar.Text:SetText(_G.DEAD)
+		statusText:SetText(_G.DEAD)
 	else
 		local maximum, _
 		if unit then -- try to get the real health values if possible
@@ -658,9 +734,11 @@ function TT:GameTooltipStatusBar_OnValueChanged(bar, current)
 
 		-- return what we got
 		if current > 0 and maximum == 1 then
-			bar.Text:SetFormattedText('%d%%', floor(current * 100))
+			statusText:SetFormattedText('%d%%', floor(current * 100))
 		else
-			bar.Text:SetFormattedText('%s / %s', E:ShortValue(current), E:ShortValue(maximum))
+			local currentShort = E:ShortValue(current)
+			local maximumShort = E:ShortValue(maximum)
+			statusText:SetFormattedText('%s / %s', currentShort, maximumShort)
 		end
 	end
 end
@@ -684,18 +762,12 @@ function TT:GameTooltip_OnTooltipCleared(tt)
 	if tt.ItemTooltip then
 		tt.ItemTooltip:Hide()
 	end
-
-	-- This code is to reset stuck widgets.
-	GameTooltip_ClearMoney(tt)
-	GameTooltip_ClearStatusBars(tt)
-	GameTooltip_ClearProgressBars(tt)
-	GameTooltip_ClearWidgetSet(tt)
 end
 
 function TT:EmbeddedItemTooltip_ID(tt, id)
 	if tt:IsForbidden() then return end
 	if tt.Tooltip:IsShown() and TT:IsModKeyDown() then
-		tt.Tooltip:AddLine(format(IDLine, _G.ID, id))
+		tt.Tooltip:AddLine(format(IDNumber, _G.ID, id))
 		tt.Tooltip:Show()
 	end
 end
@@ -703,7 +775,7 @@ end
 function TT:EmbeddedItemTooltip_QuestReward(tt)
 	if tt:IsForbidden() then return end
 	if tt.Tooltip:IsShown() and TT:IsModKeyDown() then
-		tt.Tooltip:AddLine(format(IDLine, _G.ID, tt.itemID or tt.spellID))
+		tt.Tooltip:AddLine(format(IDNumber, _G.ID, tt.itemID or tt.spellID))
 		tt.Tooltip:Show()
 	end
 end
@@ -732,47 +804,45 @@ function TT:GameTooltip_OnTooltipSetItem(data)
 
 		if not link then return end
 
-		if TT.db.itemQuality then
-			local quality = GetItemQualityByID(link)
-			if quality and quality > 1 then
-				local r, g, b = E:GetItemQualityColor(quality)
+		local quality = (self.SetBackdropBorderColor and TT.db.itemQuality) and GetItemQualityByID(link)
+		if quality and quality > 1 then
+			local r, g, b = E:GetItemQualityColor(quality)
 
-				self:SetBackdropBorderColor(r, g, b)
+			self:SetBackdropBorderColor(r, g, b)
 
-				self.qualityChanged = true
-			end
+			self.qualityChanged = true
 		end
 
 		if modKey then
-			itemID = format('|cFFCA3C3C%s|r %s', _G.ID, (data and data.id) or strmatch(link, ':(%w+)'))
+			itemID = format(IDString, _G.ID, (data and data.id) or strmatch(link, ':(%w+)'))
 		end
 
 		if not TT.db.modifierCount or modKey then
 			local count = GetItemCount(link)
 			local itemCount = TT.db.itemCount
 			if itemCount.bags then
-				bagCount = format(IDLine, L["Bags"], count)
+				bagCount = format(IDNumber, L["Bags"], count)
 			end
 
 			if itemCount.bank then
 				local bank = GetItemCount(link, true, nil, TT.db.includeReagents, TT.db.includeWarband)
 				local amount = bank and (bank - count)
 				if amount and amount > 0 then
-					bankCount = format(IDLine, L["Bank"], amount)
+					bankCount = format(IDNumber, L["Bank"], amount)
 				end
 			end
 
 			if itemCount.stack then
 				local _, _, _, _, _, _, _, stack = GetItemInfo(link)
 				if stack and stack > 1 then
-					stackSize = format(IDLine, L["Stack Size"], stack)
+					stackSize = format(IDNumber, L["Stack Size"], stack)
 				end
 			end
 		end
 	elseif modKey then
 		local id = data and data.id
 		if id then
-			itemID = format('|cFFCA3C3C%s|r %s', _G.ID, id)
+			itemID = format(IDString, _G.ID, id)
 		end
 	end
 
@@ -869,7 +939,7 @@ function TT:MODIFIER_STATE_CHANGED()
 end
 
 function TT:ShowAuraInfo(tt, source, spellID, aura)
-	local mountID, mountText = E.MountIDs[spellID]
+	local mountID, mountText = E:NotSecretValue(spellID) and E.MountIDs[spellID]
 	if mountID then
 		local sourceText = E.MountText[mountID]
 		mountText = sourceText and gsub(sourceText, blanchyFix, '|n')
@@ -887,13 +957,13 @@ function TT:ShowAuraInfo(tt, source, spellID, aura)
 
 		if aura and aura.unitClassFilename then
 			local color = E:ClassColor(aura.unitClassFilename) or PRIEST_COLOR
-			tt:AddDoubleLine(format(IDLine, _G.ID, spellID), format('|c%s%s|r', color.colorStr, aura.unitName or UNKNOWN))
-		elseif source then
-			local _, class = UnitClass(source)
-			local color = E:ClassColor(class) or PRIEST_COLOR
-			tt:AddDoubleLine(format(IDLine, _G.ID, spellID), format('|c%s%s|r', color.colorStr, UnitName(source) or UNKNOWN))
+			tt:AddDoubleLine(format(IDNumber, _G.ID, spellID), color:WrapTextInColorCode(aura.unitName or UNKNOWN))
+		elseif source and E:NotSecretValue(source) then
+			local _, className = UnitClass(source)
+			local color = E:ClassColor(className) or PRIEST_COLOR
+			tt:AddDoubleLine(format(IDNumber, _G.ID, spellID), color:WrapTextInColorCode(UnitName(source) or UNKNOWN))
 		else
-			tt:AddLine(format(IDLine, _G.ID, spellID))
+			tt:AddLine(format(IDNumber, _G.ID, spellID))
 		end
 	end
 
@@ -901,26 +971,22 @@ function TT:ShowAuraInfo(tt, source, spellID, aura)
 end
 
 function TT:SetUnitAuraByAuraInstanceID(tt, unit, auraInstanceID)
-	if not tt or tt:IsForbidden() then return end
+	if not tt or tt:IsForbidden() or tt:NumLines() < 1 then return end
 
 	local unitAuraInfo = AuraInfo[unit]
 	local aura = unitAuraInfo and unitAuraInfo[auraInstanceID]
 	if not aura then return end
 
-	if E:NotSecretValue(aura.spellId) then
-		TT:ShowAuraInfo(tt, aura.sourceUnit, aura.spellId, aura)
-	end
+	TT:ShowAuraInfo(tt, aura.sourceUnit, aura.spellId, aura)
 end
 
 function TT:SetUnitAura(tt, unit, index, filter)
-	if not tt or tt:IsForbidden() then return end
+	if not tt or tt:IsForbidden() or tt:NumLines() < 1 then return end
 
 	local name, _, _, _, _, _, source, _, _, spellID = E:GetAuraData(unit, index, filter)
 	if not name then return end
 
-	if E:NotSecretValue(spellID) then
-		TT:ShowAuraInfo(tt, source, spellID)
-	end
+	TT:ShowAuraInfo(tt, source, spellID)
 end
 
 function TT:GameTooltip_OnTooltipSetSpell(data)
@@ -942,7 +1008,7 @@ function TT:GameTooltip_OnTooltipSetSpell(data)
 	end
 
 	if spellID then
-		self:AddLine(format(IDLine, _G.ID, spellID))
+		self:AddLine(format(IDNumber, _G.ID, spellID))
 		self:Show()
 	end
 end
@@ -950,7 +1016,7 @@ end
 function TT:SetItemRef(link)
 	if IsModifierKeyDown() or not (link and strfind(link, '^spell:')) then return end
 
-	_G.ItemRefTooltip:AddLine(format(IDLine, _G.ID, strmatch(link, ':(%d+)')))
+	_G.ItemRefTooltip:AddLine(format(IDNumber, _G.ID, strmatch(link, ':(%d+)')))
 	_G.ItemRefTooltip:Show()
 end
 
@@ -958,7 +1024,7 @@ function TT:SetToyByItemID(tt, id)
 	if tt:IsForbidden() then return end
 	if id and TT:IsModKeyDown() then
 		tt:AddLine(' ')
-		tt:AddLine(format(IDLine, _G.ID, id))
+		tt:AddLine(format(IDNumber, _G.ID, id))
 		tt:Show()
 	end
 end
@@ -971,7 +1037,7 @@ function TT:SetCurrencyToken(tt, index)
 	if not id then return end
 
 	tt:AddLine(' ')
-	tt:AddLine(format(IDLine, _G.ID, id))
+	tt:AddLine(format(IDNumber, _G.ID, id))
 	tt:Show()
 end
 
@@ -980,7 +1046,7 @@ function TT:SetCurrencyByID(tt, id)
 
 	if id and TT:IsModKeyDown() then
 		tt:AddLine(' ')
-		tt:AddLine(format(IDLine, _G.ID, id))
+		tt:AddLine(format(IDNumber, _G.ID, id))
 		tt:Show()
 	end
 end
@@ -990,7 +1056,7 @@ function TT:AddBattlePetID()
 	if not tt or not tt.speciesID or not TT:IsModKeyDown() then return end
 
 	tt:AddLine(' ')
-	tt:AddLine(format(IDLine, _G.ID, tt.speciesID))
+	tt:AddLine(format(IDNumber, _G.ID, tt.speciesID))
 	tt:Show()
 end
 
@@ -1000,7 +1066,7 @@ function TT:AddQuestID(frame)
 	local questID = TT:IsModKeyDown() and (frame.questLogIndex and C_QuestLog_GetQuestIDForLogIndex(frame.questLogIndex) or frame.questID)
 	if not questID then return end
 
-	GameTooltip:AddLine(format(IDLine, _G.ID, questID))
+	GameTooltip:AddLine(format(IDNumber, _G.ID, questID))
 
 	if GameTooltip.ItemTooltip:IsShown() then
 		GameTooltip:AddLine(' ')
@@ -1014,10 +1080,17 @@ function TT:SetBackpackToken(tt, id)
 	if id and TT:IsModKeyDown() then
 		local info = C_CurrencyInfo_GetBackpackCurrencyInfo(id)
 		if info and info.currencyTypesID then
-			tt:AddLine(format(IDLine, _G.ID, info.currencyTypesID))
+			tt:AddLine(format(IDNumber, _G.ID, info.currencyTypesID))
 			tt:Show()
 		end
 	end
+end
+
+function TT:SetStatusBarFont()
+	local statusText = GameTooltipStatusBar.Text
+	if not statusText then return end
+
+	statusText:FontTemplate(LSM:Fetch('font', TT.db.healthBar.font), TT.db.healthBar.fontSize, TT.db.healthBar.fontOutline)
 end
 
 function TT:SetTooltipFonts()
@@ -1078,17 +1151,40 @@ function TT:WorldCursorTooltipUpdate(_, state)
 	end
 end
 
+function TT:AddMoneyInfo(lineData)
+	if self:IsForbidden() or self.isShopping or (lineData.type ~= LINETYPE_SELLPRICE) or not TT.db.moneyLines then return end
+
+	if TT.db.moneyHide then return true end
+
+	local price = lineData.price
+	if not price then return end
+
+	local r, g, b = HIGHLIGHT_FONT_COLOR:GetRGB()
+	local maxPrice = lineData.maxPrice
+	if maxPrice and maxPrice >= 1 then
+		self:AddLine(format('%s', _G.SELL_PRICE), r, g, b)
+		self:AddLine(format('    %s: %s', _G.MINIMUM, GetCoinTextureString(price)), r, g, b)
+		self:AddLine(format('    %s: %s', _G.MAXIMUM, GetCoinTextureString(maxPrice)), r, g, b)
+	else
+		self:AddLine(format('%s: %s', _G.SELL_PRICE, GetCoinTextureString(price)), r, g, b)
+	end
+
+	return true
+end
+
 function TT:Initialize()
 	if not E.private.tooltip.enable then return end
 	TT.Initialized = true
 
 	local statusText = GameTooltipStatusBar:CreateFontString(nil, 'OVERLAY')
-	statusText:FontTemplate(LSM:Fetch('font', TT.db.healthBar.font), TT.db.healthBar.fontSize, TT.db.healthBar.fontOutline)
 	statusText:Point('CENTER', GameTooltipStatusBar)
+
 	GameTooltipStatusBar.Text = statusText
 	GameTooltipStatusBar:Height(TT.db.healthBar.height)
+	GameTooltipStatusBar:SetScript('OnValueChanged', nil) -- keeps the health bar from flickering
 
 	TT:SetTooltipFonts()
+	TT:SetStatusBarFont()
 
 	local TooltipAnchor = CreateFrame('Frame', 'ElvUI_TooltipAnchor', E.UIParent)
 	if TooltipAnchor then
@@ -1121,6 +1217,10 @@ function TT:Initialize()
 		AddTooltipPostCall(TooltipDataType.Macro, TT.GameTooltip_OnTooltipSetSpell)
 		AddTooltipPostCall(TooltipDataType.Item, TT.GameTooltip_OnTooltipSetItem)
 		AddTooltipPostCall(TooltipDataType.Unit, TT.GameTooltip_OnTooltipSetUnit)
+
+		if E.Retail then -- MoneyFrame will error otherwise
+			AddLinePreCall(LINETYPE_SELLPRICE, TT.AddMoneyInfo)
+		end
 
 		TT:SecureHook(GameTooltip, 'Hide', 'GameTooltip_Hide') -- dont use OnHide use Hide directly
 	else

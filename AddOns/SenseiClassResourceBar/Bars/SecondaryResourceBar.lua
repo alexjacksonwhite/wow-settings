@@ -9,7 +9,6 @@ function SecondaryResourceBarMixin:OnLoad()
     addonTable.PowerBarMixin.OnLoad(self)
 
     -- Modules for the special cases requiring more work
-    addonTable.TipOfTheSpear:OnLoad(self)
     addonTable.Whirlwind:OnLoad(self)
 end
 
@@ -17,13 +16,12 @@ function SecondaryResourceBarMixin:OnEvent(event, ...)
     addonTable.PowerBarMixin.OnEvent(self, event, ...)
 
     -- Modules for the special cases requiring more work
-    addonTable.TipOfTheSpear:OnEvent(self, event, ...)
     addonTable.Whirlwind:OnEvent(self, event, ...)
 end
 
 function SecondaryResourceBarMixin:GetResource()
     local playerClass = select(2, UnitClass("player"))
-    local secondaryResources = {
+    self._resourceTable = self._resourceTable or {
         ["DEATHKNIGHT"] = Enum.PowerType.Runes,
         ["DEMONHUNTER"] = {
             [581] = "SOUL_FRAGMENTS_VENGEANCE", -- Vengeance
@@ -43,6 +41,7 @@ function SecondaryResourceBarMixin:GetResource()
         },
         ["MAGE"]        = {
             [62]   = Enum.PowerType.ArcaneCharges, -- Arcane
+            [64]   = "ICICLES", -- Frost
         },
         ["MONK"]        = {
             [268]  = "STAGGER", -- Brewmaster
@@ -59,14 +58,14 @@ function SecondaryResourceBarMixin:GetResource()
         },
         ["WARLOCK"]     = Enum.PowerType.SoulShards,
         ["WARRIOR"]     = {
-            [72] = "WHIRLWIND",
+            [72] = "WHIRLWIND", -- Fury
         },
     }
 
     local spec = C_SpecializationInfo.GetSpecialization()
     local specID = C_SpecializationInfo.GetSpecializationInfo(spec)
 
-    local resource = secondaryResources[playerClass]
+    local resource = self._resourceTable[playerClass]
 
     -- Druid: form-based
     if playerClass == "DRUID" then
@@ -89,6 +88,11 @@ function SecondaryResourceBarMixin:GetResourceValue(resource)
     if resource == "STAGGER" then
         local stagger = UnitStagger("player") or 0
         local maxHealth = UnitHealthMax("player") or 1
+
+        -- Sometimes the stagger is secret (even though Blizzard said it's not), so just skip the computation if secret
+        if issecretvalue(stagger) then
+            return maxHealth, stagger
+        end
 
         self._lastStaggerPercent = self._lastStaggerPercent or ((stagger / maxHealth) * 100)
         local staggerPercent = (stagger / maxHealth) * 100
@@ -132,7 +136,7 @@ function SecondaryResourceBarMixin:GetResourceValue(resource)
         if not self._runeCooldownCache then
             self._runeCooldownCache = {}
         end
-        
+
         for i = 1, max do
             local start, duration, runeReady = GetRuneCooldown(i)
             self._runeCooldownCache[i] = { start = start, duration = duration, runeReady = runeReady }
@@ -145,8 +149,14 @@ function SecondaryResourceBarMixin:GetResourceValue(resource)
     end
 
     if resource == Enum.PowerType.SoulShards then
-        local current = UnitPower("player", resource, true)
-        local max = UnitPowerMax("player", resource, true)
+        local spec = C_SpecializationInfo.GetSpecialization()
+        local specID = C_SpecializationInfo.GetSpecializationInfo(spec)
+
+        -- If true, current and max will be something like 14 for 1.4 shard, instead of 1
+        local preciseResourceCount = specID == 267
+
+        local current = UnitPower("player", resource, preciseResourceCount)
+        local max = UnitPowerMax("player", resource, preciseResourceCount)
         if max <= 0 then return nil, nil end
 
         return max, current
@@ -161,7 +171,19 @@ function SecondaryResourceBarMixin:GetResourceValue(resource)
     end
 
     if resource == "TIP_OF_THE_SPEAR" then
-        return addonTable.TipOfTheSpear:GetStacks()
+        local auraData = C_UnitAuras.GetPlayerAuraBySpellID(260286) -- Tip of the Spear
+        local current = auraData and auraData.applications or 0
+        local max = 3
+
+        return max, current
+    end
+
+    if resource == "ICICLES" then
+        local auraData = C_UnitAuras.GetPlayerAuraBySpellID(205473) -- Icicles
+        local current = auraData and auraData.applications or 0
+        local max = 5
+
+        return max, current
     end
 
     if resource == "WHIRLWIND" then
@@ -191,14 +213,18 @@ function SecondaryResourceBarMixin:GetTagValues(resource, max, current, precisio
     end
 
     if resource == Enum.PowerType.SoulShards then
-        local currentStr = string.format("%s", AbbreviateNumbers(current / 10))
-        local percentStr = string.format(pFormat, UnitPowerPercent("player", resource, true, CurveConstants.ScaleTo100))
-        local maxStr = string.format("%s", AbbreviateNumbers(max / 10))
-        tagValues = {
-            ["[current]"] = function() return currentStr end,
-            ["[percent]"] = function() return percentStr end,
-            ["[max]"] = function() return maxStr end,
-        }
+        local spec = C_SpecializationInfo.GetSpecialization()
+        local specID = C_SpecializationInfo.GetSpecializationInfo(spec)
+
+        if specID == 267 then
+            current = current / 10
+            max = max / 10
+        end
+
+        local currentStr = string.format("%s", AbbreviateNumbers(current))
+        local maxStr = string.format("%s", AbbreviateNumbers(max))
+        tagValues["[current]"] = function() return currentStr end
+        tagValues["[max]"] = function() return maxStr end
     end
 
     if resource == "MAELSTROM_WEAPON" then
@@ -211,47 +237,48 @@ function SecondaryResourceBarMixin:GetTagValues(resource, max, current, precisio
     return tagValues
 end
 
-function SecondaryResourceBarMixin:GetPoint(layoutName, ignorePositionMode)
+function SecondaryResourceBarMixin:ApplyVisibilitySettings(layoutName, inCombat)
     local data = self:GetData(layoutName)
+    if not data then return end
 
-    if not ignorePositionMode then
-        if data and data.positionMode == "Use Primary Resource Bar Position If Hidden" then
-            local primaryResource = addonTable.barInstances and addonTable.barInstances["PrimaryResourceBar"]
+    self:HideBlizzardSecondaryResource(layoutName, data)
 
-            if primaryResource then
-                primaryResource:ApplyVisibilitySettings(layoutName)
-                if not primaryResource:IsShown() then
-                    return primaryResource:GetPoint(layoutName, true)
+    addonTable.PowerBarMixin.ApplyVisibilitySettings(self, layoutName, inCombat)
+end
+
+function SecondaryResourceBarMixin:HideBlizzardSecondaryResource(layoutName, data)
+    data = data or self:GetData(layoutName)
+    if not data then return end
+
+    -- Blizzard Frames are protected in combat
+    if data.hideBlizzardSecondaryResourceUi == nil or InCombatLockdown() then return end
+
+    local playerClass = select(2, UnitClass("player"))
+    local blizzardResourceFrames = {
+        ["DEATHKNIGHT"] = RuneFrame,
+        ["DRUID"] = DruidComboPointBarFrame,
+        ["EVOKER"] = EssencePlayerFrame,
+        ["MAGE"] = MageArcaneChargesFrame,
+        ["MONK"] = MonkHarmonyBarFrame,
+        ["PALADIN"] = PaladinPowerBarFrame,
+        ["ROGUE"] = RogueComboPointBarFrame,
+        ["WARLOCK"] = WarlockPowerFrame,
+    }
+
+    for class, f in pairs(blizzardResourceFrames) do
+        if f and playerClass == class then
+            if data.hideBlizzardSecondaryResourceUi == true then
+                if LEM:IsInEditMode() then
+                    if class ~= "DRUID" or (class == "DRUID" and GetShapeshiftFormID() == DRUID_CAT_FORM) then
+                        f:Show()
+                    end
+                else
+                    f:Hide()
                 end
-            end
-        elseif data and data.positionMode == "Use Health Bar Position If Hidden" then
-            local health = addonTable.barInstances and addonTable.barInstances["HealthBar"]
-
-            if health then
-                health:ApplyVisibilitySettings(layoutName)
-                if not health:IsShown() then
-                    return health:GetPoint(layoutName, true)
-                end
+            elseif class ~= "DRUID" or (class == "DRUID" and GetShapeshiftFormID() == DRUID_CAT_FORM) then
+                f:Show()
             end
         end
-    end
-
-    return addonTable.PowerBarMixin.GetPoint(self, layoutName)
-end
-
-function SecondaryResourceBarMixin:OnShow()
-    local data = self:GetData()
-
-    if data and data.positionMode ~= nil and data.positionMode ~= "Self" then
-        self:ApplyLayout()
-    end
-end
-
-function SecondaryResourceBarMixin:OnHide()
-    local data = self:GetData()
-
-    if data and data.positionMode ~= nil and data.positionMode ~= "Self" then
-        self:ApplyLayout()
     end
 end
 
@@ -263,14 +290,14 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
     dbName = "SecondaryResourceBarDB",
     editModeName = L["SECONDARY_POWER_BAR_EDIT_MODE_NAME"],
     frameName = "SecondaryResourceBar",
-    frameLevel = 2,
+    frameLevel = 6,
     defaultValues = {
         point = "CENTER",
         x = 0,
         y = -40,
-        positionMode = "Self",
         hideBlizzardSecondaryResourceUi = false,
         hideManaOnRole = {},
+        hideCustomResources = {},
         showManaAsPercent = false,
         showTicks = true,
         tickColor = {r = 0, g = 0, b = 0, a = 1},
@@ -301,7 +328,24 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
             },
             {
                 parentId = L["CATEGORY_BAR_VISIBILITY"],
-                order = 105,
+                order = 104,
+                name = L["HIDE_CUSTOM_RESOURCES"],
+                kind = LEM.SettingType.MultiDropdown,
+                default = defaults.hideCustomResources,
+                values = addonTable.availableCustomResources,
+                hideSummary = true,
+                useOldStyle = true,
+                get = function(layoutName)
+                    return (SenseiClassResourceBarDB[dbName][layoutName] and SenseiClassResourceBarDB[dbName][layoutName].hideCustomResources) or defaults.hideCustomResources
+                end,
+                set = function(layoutName, value)
+                    SenseiClassResourceBarDB[dbName][layoutName] = SenseiClassResourceBarDB[dbName][layoutName] or CopyTable(defaults)
+                    SenseiClassResourceBarDB[dbName][layoutName].hideCustomResources = value
+                end,
+            },
+            {
+                parentId = L["CATEGORY_BAR_VISIBILITY"],
+                order = 106,
                 name = L["HIDE_BLIZZARD_UI"],
                 kind = LEM.SettingType.Checkbox,
                 default = defaults.hideBlizzardSecondaryResourceUi,
@@ -319,23 +363,6 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
                     bar:HideBlizzardSecondaryResource(layoutName)
                 end,
                 tooltip = L["HIDE_BLIZZARD_UI_SECONDARY_POWER_BAR_TOOLTIP"],
-            },
-            {
-                parentId = L["CATEGORY_POSITION_AND_SIZE"],
-                order = 201,
-                name = L["POSITION"],
-                kind = LEM.SettingType.Dropdown,
-                default = defaults.positionMode,
-                useOldStyle = true,
-                values = addonTable.availablePositionModeOptions(config),
-                get = function(layoutName)
-                    return (SenseiClassResourceBarDB[dbName][layoutName] and SenseiClassResourceBarDB[dbName][layoutName].positionMode) or defaults.positionMode
-                end,
-                set = function(layoutName, value)
-                    SenseiClassResourceBarDB[dbName][layoutName] = SenseiClassResourceBarDB[dbName][layoutName] or CopyTable(defaults)
-                    SenseiClassResourceBarDB[dbName][layoutName].positionMode = value
-                    bar:ApplyLayout(layoutName)
-                end,
             },
             {
                 parentId = L["CATEGORY_BAR_SETTINGS"],
@@ -383,16 +410,16 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
                 valueStep = 1,
                 get = function(layoutName)
                     local data = SenseiClassResourceBarDB[dbName][layoutName]
-                    return data and data.tickThickness or defaults.tickThickness
+                    return data and addonTable.rounded(data.tickThickness) or defaults.tickThickness
                 end,
                 set = function(layoutName, value)
                     SenseiClassResourceBarDB[dbName][layoutName] = SenseiClassResourceBarDB[dbName][layoutName] or CopyTable(defaults)
-                    SenseiClassResourceBarDB[dbName][layoutName].tickThickness = value
+                    SenseiClassResourceBarDB[dbName][layoutName].tickThickness = addonTable.rounded(value)
                     bar:UpdateTicksLayout(layoutName)
                 end,
                 isEnabled = function(layoutName)
                     local data = SenseiClassResourceBarDB[dbName][layoutName]
-                    return data.showTicks
+                    return data.showTicks == true
                 end,
             },
             {
@@ -417,7 +444,7 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
             },
             {
                 parentId = L["CATEGORY_TEXT_SETTINGS"],
-                order = 505,
+                order = 605,
                 name = L["SHOW_MANA_AS_PERCENT"],
                 kind = LEM.SettingType.Checkbox,
                 default = defaults.showManaAsPercent,
@@ -436,18 +463,18 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
                 end,
                 isEnabled = function(layoutName)
                     local data = SenseiClassResourceBarDB[dbName][layoutName]
-                    return data.showText
+                    return data.showText == true
                 end,
                 tooltip = L["SHOW_MANA_AS_PERCENT_TOOLTIP"],
             },
             {
                 parentId = L["CATEGORY_TEXT_SETTINGS"],
-                order = 506,
+                order = 606,
                 kind = LEM.SettingType.Divider,
             },
             {
                 parentId = L["CATEGORY_TEXT_SETTINGS"],
-                order = 507,
+                order = 607,
                 name = L["SHOW_RESOURCE_CHARGE_TIMER"],
                 kind = LEM.SettingType.CheckboxColor,
                 default = defaults.showFragmentedPowerBarText,
@@ -477,7 +504,7 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
             },
             {
                 parentId = L["CATEGORY_TEXT_SETTINGS"],
-                order = 508,
+                order = 608,
                 name = L["CHARGE_TIMER_PRECISION"],
                 kind = LEM.SettingType.Dropdown,
                 default = defaults.fragmentedPowerBarTextPrecision,
@@ -493,7 +520,7 @@ addonTable.RegisteredBar.SecondaryResourceBar = {
                 end,
                 isEnabled = function(layoutName)
                     local data = SenseiClassResourceBarDB[dbName][layoutName]
-                    return data.showFragmentedPowerBarText
+                    return data.showFragmentedPowerBarText == true
                 end,
             },
         }

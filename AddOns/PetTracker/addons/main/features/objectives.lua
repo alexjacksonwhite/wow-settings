@@ -4,7 +4,7 @@
 --]]
 
 local ADDON, Addon = ...
-local Objectives = Addon:NewModule('Objectives', Addon.Tracker(ObjectiveTrackerFrame or WatchFrame))
+local Objectives = Addon:NewModule('Objectives', Addon.Tracker(ObjectiveTrackerFrame or WatchFrame), 'MutexDelay-1.0')
 
 
 --[[ Classic ]]--
@@ -49,6 +49,7 @@ end
 function Objectives:OnLoad()
 	local header = CreateFrame('Frame', nil, self:GetParent(), 'ObjectiveTrackerModuleHeaderTemplate')
 	header.MinimizeButton:SetScript('OnClick', function() self:Toggle() end)
+	header:SetScript('OnShow', function() header:PlayAddAnimation() end)
 	header:SetScript('OnMouseDown', self.ToggleMenu)
 	header:SetPoint('TOPLEFT', self, -15, 35)
 	header.Text:SetText(PETS)
@@ -56,26 +57,20 @@ function Objectives:OnLoad()
 	self:RegisterSignal('OPTIONS_CHANGED', 'Layout')
 	self.Header = header
 
-	hooksecurefunc(self:GetParent(), 'Update', function()
+	hooksecurefunc(ObjectiveTrackerContainerMixin, 'Update', function()
 		self:Layout()
 	end)
 end
 
 function Objectives:Layout()
-	local new = not self.Header:IsShown()
 	local hasContent, offset = self:GetContent()
 	local isEnabled = hasContent and not self:GetParent().isCollapsed
-
-	if hasContent then
+	if isEnabled then
+		self:SetPoint('TOPLEFT', 15, -(offset or 0))
 		self:GetParent():Show()
 	end
 
-	if new then
-		self.Header:PlayAddAnimation()
-	end
-
 	self:SetShown(isEnabled and not self.collapsed)
-	self:SetPoint('TOPLEFT', 15, -(offset or 0))
 	self.Header:SetShown(isEnabled)
 end
 
@@ -93,8 +88,11 @@ function Objectives:GetContent()
 
 		local free = parent:GetAvailableHeight() - used
 		if free >= 103 then
-			self.MaxEntries = floor((free - 103) / 19)
-			self:Update()
+			local maxEntries = floor((free - 103) / 19)
+			if maxEntries ~= self.MaxEntries then
+				self.MaxEntries = maxEntries
+				self:Update()
+			end
 
 			return not self.Bar:IsMaximized(), used + 73
 		end

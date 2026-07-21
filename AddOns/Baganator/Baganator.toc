@@ -1,12 +1,11 @@
-## Interface: 120000, 110207, 50503, 38000, 20505, 11508
+## Interface: 120007, 50504, 38001, 20506, 11508, 11509
 ## Title: Baganator
-## Version: 783
+## Version: 814
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
 ## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE
 ## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
-## OptionalDependencies: WagoAnalytics
 
 ## Category-enUS: Inventory
 ## Category-deDE: Inventar
@@ -29,13 +28,13 @@ Core\Config.lua
 Core\Utilities.lua
 Core\SlashCmd.lua
 Core\Welcome.lua
-Core\Analytics.lua
 Core\Dialogs.lua
 Core\Initialize.lua
 
 Skins\Utilities.lua
 Skins\Initialize.lua
 Skins\Blizzard.lua
+Skins\BlizzardBlack.lua
 Skins\Dark.lua
 Skins\ElvUI.lua
 Skins\GW2.lua
@@ -148,7 +147,8 @@ CustomiseDialog\Categories\RecentEditor.lua
 CustomiseDialog\Categories\EmptyEditor.lua
 CustomiseDialog\Categories\Utilities.lua
 CustomiseDialog\Categories\ImportExport.lua
-CustomiseDialog\Categories\ImportDialog.lua
+CustomiseDialog\ImportDialog.lua
+CustomiseDialog\ImportExport.lua
 CustomiseDialog\Main.lua
 CustomiseDialog\Main.xml
 CustomiseDialog\Initialize.lua
@@ -170,4 +170,3 @@ Compatibility\Refunds.lua
 Compatibility\Contexts.lua
 Compatibility\ItemLevels.lua
 Compatibility\AuctionValue.lua
-Compatibility\Midnight.lua

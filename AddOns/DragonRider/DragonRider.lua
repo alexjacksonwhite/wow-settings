@@ -13,6 +13,7 @@ local LibAdvFlight = LibStub:GetLibrary("LibAdvFlight-1.1");
 DR.CurrencyToRaceMap = {}
 
 local defaultsTable = {
+	hasSeenChangelog = false,
 	toggleModels = true,
 	speedometerPosPoint = 1, -- deprecated
 	speedometerPosX = 0, -- deprecated, moved to position
@@ -34,7 +35,8 @@ local defaultsTable = {
 	speedometerWidth = 244,
 	speedometerHeight = 24,
 	speedometerScale = 1,
-	speedValUnits = 1,
+	speedValUnits = "Yards",
+	speedBarTexture = "Default",
 	speedBarColor = {
 		slow = {
 			r = 0.77,
@@ -84,12 +86,12 @@ local defaultsTable = {
 			b = 1.00,
 			a = 0.80,
 		},
-		--spark = { -- NYI
-		--	r=1.00,
-		--	g=1.00,
-		--	b=1.00,
-		--	a=0.90,
-		--},
+		spark = {
+			r=1.00,
+			g=1.00,
+			b=1.00,
+			a=0.90,
+		},
 	},
 	speedTextColor = {
 		slow = {
@@ -112,8 +114,15 @@ local defaultsTable = {
 		},
 	},
 	speedTextScale = 12,
+	speedTextFont = "FrizQuadrata",
+	speedTextJustify = "LEFT", -- "LEFT", "CENTER", or "RIGHT"
+	speedTextFlagOutline = false,
+	speedTextFlagThickOutline = false,
+	speedTextFlagMonochrome = false,
+	speedTextFlagSlug = false,
+	speedTextDecimals = 1,
 	glyphDetector = true, -- unused
-	vigorProgressStyle = 1, -- 1 = vertical, 2 = horizontal, 3 = cooldown
+	vigorProgressStyle = "Vertical", -- "Vertical", "Horizontal", or "Cooldown"
 	cooldownTimer = { -- unused
 		whirlingSurge = true,
 		bronzeTimelock = true,
@@ -123,7 +132,7 @@ local defaultsTable = {
 	statistics = {},
 	multiplayer = true,
 	sideArt = true,
-	sideArtStyle = 1,
+	sideArtStyle = "Default",
 	sideArtPosX = -15,
 	sideArtPosY = -10,
 	sideArtRot = 0,
@@ -132,7 +141,7 @@ local defaultsTable = {
 		hideVigor = true, -- this is now deprecated
 	},
 	showtooltip = true,  -- this is now deprecated
-	fadeVigor = false, -- this is now deprecated
+	fadeVigor = false, -- NO LONGER DEPRECATED BABY YEAAAAAAAAH
 	fadeSpeed = true,  -- this is now deprecated
 	lightningRush = true,
 	staticChargeOffset = -10,
@@ -140,23 +149,21 @@ local defaultsTable = {
 	staticChargeWidth = 36,
 	staticChargeHeight = 36,
 	muteVigorSound = false,
-	themeSpeed = 1, -- default
-	themeVigor = 1, -- default
+	themeSpeed = "Default", -- default
+	themeVigor = "Default", -- default
 	vigorPosX = 0, -- deprecated, moved to position
 	vigorPosY = -200, -- deprecated, moved to position
 	vigorBarWidth = 32,
 	vigorBarHeight = 32,
 	vigorBarSpacing = 10,
-	vigorBarOrientation = 2,		-- 1 for vertical (stacks up), 2 for horizontal (stacks right)
-	vigorBarDirection = 1,			-- 1 for top-to-bottom / left-to-right growth
-									-- 2 for bottom-to-top / right-to-left growth
+	vigorBarOrientation = "Horizontal",	-- "Vertical" or "Horizontal"
+	vigorBarDirection = "DownRight",	-- "DownRight" or "UpLeft"
 	vigorWrap = 6,					-- How many bubbles before wrapping to a new row/column
-	vigorBarFillDirection = 1,		-- 1 for vertical
-									-- 2 for horizontal
+	vigorBarFillDirection = "Vertical",	-- "Vertical" or "Horizontal"
 	vigorSparkThickness = 12,
 	toggleFlashFull = true,
 	toggleFlashProgress = true,
-	modelTheme = 1,
+	modelTheme = "Wind",
 	toggleSpeedometer = true,
 	toggleVigor = true,
 	toggleTopper = true,
@@ -209,6 +216,16 @@ local defaultsTable = {
 			g = 1.00,
 			b = 1.00,
 			a = 1.00,
+		},
+	},
+	toggleGroundSkimming = true, -- deprecated
+	showGroundSkimming = false,
+	groundSkimmingColor = {
+		main = {
+			r = 0.45,
+			g = 0.85,
+			b = 1.0,
+			a = 1.0,
 		},
 	},
 };
@@ -283,6 +300,10 @@ local function SaveFramePosition(frameName)
 			xOfs = xOfs,
 			yOfs = yOfs
 		}
+	end
+
+	if DR.AutoSaveActiveProfile then
+		DR.AutoSaveActiveProfile();
 	end
 end
 
@@ -382,6 +403,9 @@ local function CreateEditOverlay(targetFrame, frameName)
 	Dropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:CreateButton(L["LockFrame"], function()
 			DR.ToggleEditMode(false)
+			if not UnitAffectingCombat("player") then
+				Settings.OpenToCategory(DR.SettingsCategoryID);
+			end
 		end)
 		
 		rootDescription:CreateButton(RESET_TO_DEFAULT, function()
@@ -481,7 +505,7 @@ function DR.setPositions()
 		DR.statusbar:SetPoint("CENTER", UIParent, "CENTER", xOfs, yOfs)
 	end
 	
-	DR.glide:SetFont(STANDARD_TEXT_FONT, DragonRider_DB.speedTextScale)
+	DR.UpdateSpeedTextAppearance()
 	
 	DR.vigorBar:SetParent(UIParent)
 	DR.vigorBar:ClearAllPoints()
@@ -512,6 +536,7 @@ local function Print(...)
 	local prefix = string.format("|cFFFFF569"..L["DragonRider"] .. "|r:");
 	DEFAULT_CHAT_FRAME:AddMessage(string.join(" ", prefix, ...));
 end
+DR.Print = Print;
 
 DR.commands = {
 	[L["COMMAND_journal"]] = function()
@@ -637,7 +662,7 @@ end
 
 
 function DR.EventsList:PLAYER_LOGIN()
-	DR.mainFrame.DoPopulationStuff();
+	DR.mainFrame.UpdatePopulation();
 	local SeasonID = PlayerGetTimerunningSeasonID()
 	if SeasonID then -- needs to fire late to register any data
 		DR.mainFrame.CreateDragonRiderFlipbook()
@@ -651,7 +676,7 @@ end
 
 
 local function CreateColorPickerButtonForSetting(category, setting, tooltip)
-	local data = Settings.CreateSettingInitializerData(setting, {}, tooltip);
+	local data = Settings.CreateSettingInitializerData(setting, { hasOpacity = true }, tooltip);
 	local initializer = Settings.CreateSettingInitializer("DragonRiderColorSwatchSettingTemplate", data);
 	local layout = SettingsPanel:GetLayout(category);
 	layout:AddInitializer(initializer);
@@ -680,16 +705,12 @@ local function SettingsTempFunction(_, args)
 		DR.statusbar:SetFrameStrata("MEDIUM");
 		DR.vigorBar:SetFrameStrata("MEDIUM");
 
-		
+
 		DR.HideWithFadeBar();
 		DR.setPositions();
 		DR.UpdateSpeedometerTheme();
 
-		if DragonRider_DB.toggleVigor and LibAdvFlight.IsAdvFlyEnabled() then
-			DR.vigorBar:Show()
-		else
-			DR.vigorBar:Hide()
-		end
+		if DR.EvaluateVigorVisibility then DR.EvaluateVigorVisibility() end
 	end
 end
 
@@ -709,6 +730,29 @@ function DR.OnAddonLoaded()
 			DragonRider_DB = CopyTable(defaultsTable)
 		else
 			DR.MergeDefaults(DragonRider_DB, defaultsTable)
+		end
+
+		do
+			local db = DragonRider_DB
+			local speedValUnitsMap = { [1]="Yards", [2]="Miles", [3]="Meters", [4]="Kilometers", [5]="Percent", [6]="None" }
+			local justifyMap = { [1]="LEFT", [2]="CENTER", [3]="RIGHT" }
+			local orientationMap = { [1]="Vertical", [2]="Horizontal" }
+			local directionMap = { [1]="DownRight", [2]="UpLeft" }
+			local fillDirMap = { [1]="Vertical", [2]="Horizontal" }
+			local sideArtMap = { [1]="Default", [2]="AlgariBronze", [3]="Algari_Dark", [4]="Algari_Gold", [5]="Algari_Silver", [6]="Default_Desat", [7]="Algari_Desat", [8]="Gryphon_Desat", [9]="Wyvern_Desat", [10]="Dragon_Desat" }
+			local modelMap = { [1]="Wind", [2]="Lightning", [3]="FireForm", [4]="ArcaneForm", [5]="FrostForm", [6]="HolyForm", [7]="NatureForm", [8]="ShadowForm" }
+
+			if type(db.speedValUnits) == "number" then db.speedValUnits = speedValUnitsMap[db.speedValUnits] or "Yards" end
+			if type(db.speedTextJustify) == "number" then db.speedTextJustify = justifyMap[db.speedTextJustify] or "LEFT" end
+			if type(db.vigorBarOrientation) == "number" then db.vigorBarOrientation = orientationMap[db.vigorBarOrientation] or "Horizontal" end
+			if type(db.vigorBarDirection) == "number" then db.vigorBarDirection = directionMap[db.vigorBarDirection] or "DownRight" end
+			if type(db.vigorBarFillDirection)== "number" then db.vigorBarFillDirection= fillDirMap[db.vigorBarFillDirection] or "Vertical" end
+			if type(db.sideArtStyle) == "number" then db.sideArtStyle = sideArtMap[db.sideArtStyle] or "Default" end
+			if type(db.modelTheme) == "number" then db.modelTheme = modelMap[db.modelTheme] or "Wind" end
+			if type(db.themeSpeed) == "number" then db.themeSpeed = (DR.SpeedometerOptions[db.themeSpeed] and DR.SpeedometerOptions[db.themeSpeed].key) or "Default" end
+			if type(db.speedBarTexture)== "number" then db.speedBarTexture= (DR.SpeedometerBarOptions[db.speedBarTexture] and DR.SpeedometerBarOptions[db.speedBarTexture].key) or "Default" end
+			if type(db.speedTextFont) == "number" then db.speedTextFont = (DR.SpeedometerFontOptions[db.speedTextFont] and DR.SpeedometerFontOptions[db.speedTextFont].key) or "FrizQuadrata" end
+			if type(db.themeVigor) == "number" then db.themeVigor = (DR.VigorOptions[db.themeVigor] and DR.VigorOptions[db.themeVigor].key) or "Default" end
 		end
 
 		-- build the currency-to-race lookup map on addon load.
@@ -755,8 +799,6 @@ function DR.OnAddonLoaded()
 		end
 		if DragonRider_DB.useAccountData == nil then
 			DragonRider_DB.useAccountData = false;
-		else
-			DR.mainFrame.accountAll_Checkbox:SetChecked(DragonRider_DB.useAccountData)
 		end
 		if DragonRider_DB.raceData == nil then
 			DragonRider_DB.raceData = {};
@@ -780,16 +822,29 @@ function DR.OnAddonLoaded()
 			DR.vigorCounter();
 			DR.setPositions();
 			DR.UpdateSpeedometerTheme();
+			DR.UpdateSpeedTextAppearance();
 			DR.UpdateVigorLayout();
 			DR.UpdateVigorFillDirection();
 			DR.UpdateVigorTheme();
 			DR.modelSetup();
 			DR.ToggleDecor();
+			DR.UpdateChargeBars();
 			DR.UpdateChargePositions();
+			if DR.UpdateGroundSkimmingColor then
+				DR.UpdateGroundSkimmingColor();
+			end
+			if DR.EvaluateGroundSkimmingVisibility then
+				DR.EvaluateGroundSkimmingVisibility();
+			end
+
+			if DR.AutoSaveActiveProfile then
+				DR.AutoSaveActiveProfile();
+			end
 		end
 
-		local category, layout = Settings.RegisterVerticalLayoutCategory(L["DR_Title"])
-		DR.SettingsCategoryID = category.ID
+		local category, layout = Settings.RegisterVerticalLayoutCategory(L["DR_Title"]);
+		DR.SettingsCategoryID = category.ID;
+		DR.SettingsCategory = category;
 
 		local categorySpeedometer, layoutSpeedometer = Settings.RegisterVerticalLayoutSubcategory(category, L["Speedometer"]);
 
@@ -853,7 +908,10 @@ function DR.OnAddonLoaded()
 
 		do
 			local function OnButtonClick()
-				DR.ToggleEditMode(true);
+				if not UnitAffectingCombat("player") then
+					HideUIPanel(SettingsPanel);
+					DR.ToggleEditMode(true);
+				end
 			end
 			local btnText = L["UnlockFrame"]
 			local btnTT = L["UnlockFrame"]
@@ -1033,13 +1091,27 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-                for index, data in ipairs(DR.SpeedometerOptions) do
-                    if data.name then
-                        container:Add(index, data.name)
-                    else
-                        container:Add(index, "Theme " .. index)
-                    end
-                end
+				for _, data in ipairs(DR.SpeedometerOptions) do
+					container:Add(data.key, data.name or ("Theme " .. data.key))
+				end
+				return container:GetData()
+			end
+
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateDropdown(categorySpeedometer, setting, GetOptions, tooltip)
+		end
+
+		do
+			local variable = "speedBarTexture"
+			local defaultValue = defaultsTable[variable]
+			local name = L["SpeedometerTexture"]
+			local tooltip = L["SpeedometerTextureTT"]
+
+			local function GetOptions()
+				local container = Settings.CreateControlTextContainer()
+				for _, data in ipairs(DR.SpeedometerBarOptions) do
+					container:Add(data.key, data.name or ("Texture " .. data.key))
+				end
 				return container:GetData()
 			end
 
@@ -1113,6 +1185,8 @@ function DR.OnAddonLoaded()
 		--	Settings.CreateSlider(categorySpeedometer, setting, options, tooltip)
 		--end
 
+		layoutSpeedometer:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["SpeedometerText"]));
+
 		do
 			local variable = "speedValUnits"
 			local defaultValue = defaultsTable[variable]  -- Corresponds to "Option 1" below.
@@ -1121,17 +1195,32 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["Yards"] .. " - " .. L["UnitYards"])
-				container:Add(2, L["Miles"] .. " - " .. L["UnitMiles"])
-				container:Add(3, L["Meters"] .. " - " .. L["UnitMeters"])
-				container:Add(4, L["Kilometers"] .. " - " .. L["UnitKilometers"])
-				container:Add(5, L["Percent"] .. " - " .. L["UnitPercent"])
-				container:Add(6, NONE)
+				container:Add("Yards",			L["Yards"] .. " - " .. L["UnitYards"])
+				container:Add("Miles",			L["Miles"] .. " - " .. L["UnitMiles"])
+				container:Add("Meters",			L["Meters"] .. " - " .. L["UnitMeters"])
+				container:Add("Kilometers",		L["Kilometers"] .. " - " .. L["UnitKilometers"])
+				container:Add("Percent",		L["Percent"] .. " - " .. L["UnitPercent"])
+				container:Add("None",			NONE)
 				return container:GetData()
 			end
 
 			local setting = RegisterSetting(variable, defaultValue, name);
 			CreateDropdown(categorySpeedometer, setting, GetOptions, tooltip)
+		end
+
+		do
+			local variable = "speedTextDecimals"
+			local name = L["DecimalPlaces"]
+			local tooltip = L["DecimalPlacesTT"]
+			local defaultValue = defaultsTable[variable]
+			local minValue = 0
+			local maxValue = 2
+			local step = 1
+
+			local setting = RegisterSetting(variable, defaultValue, name);
+			local options = Settings.CreateSliderOptions(minValue, maxValue, step)
+			options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right);
+			Settings.CreateSlider(categorySpeedometer, setting, options, tooltip)
 		end
 
 		do
@@ -1147,6 +1236,80 @@ function DR.OnAddonLoaded()
 			local options = Settings.CreateSliderOptions(minValue, maxValue, step)
 			options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right);
 			Settings.CreateSlider(categorySpeedometer, setting, options, tooltip)
+		end
+
+		do
+			local variable = "speedTextFont"
+			local defaultValue = defaultsTable[variable]
+			local name = L["SpeedometerTextFont"]
+			local tooltip = L["SpeedometerTextFontTT"]
+
+			local function GetOptions()
+				local container = Settings.CreateControlTextContainer()
+				for _, data in ipairs(DR.SpeedometerFontOptions) do
+					container:Add(data.key, data.name)
+				end
+				return container:GetData()
+			end
+
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateDropdown(categorySpeedometer, setting, GetOptions, tooltip)
+		end
+
+		do
+			local variable = "speedTextJustify"
+			local defaultValue = defaultsTable[variable]
+			local name = L["SpeedometerTextPosition"]
+			local tooltip = L["SpeedometerTextPositionTT"]
+
+			local function GetOptions()
+				local container = Settings.CreateControlTextContainer()
+				container:Add("LEFT",		L["Left"])
+				container:Add("CENTER",		L["Center"])
+				container:Add("RIGHT",		L["Right"])
+				return container:GetData()
+			end
+
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateDropdown(categorySpeedometer, setting, GetOptions, tooltip)
+		end
+
+		layoutSpeedometer:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["SpeedometerTextFlags"]));
+
+		do
+			local variable = "speedTextFlagOutline"
+			local name = L["Outline"]
+			local tooltip = L["OutlineTT"]
+			local defaultValue = defaultsTable[variable]
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateCheckbox(categorySpeedometer, setting, tooltip)
+		end
+
+		do
+			local variable = "speedTextFlagThickOutline"
+			local name = L["ThickOutline"]
+			local tooltip = L["ThickOutlineTT"]
+			local defaultValue = defaultsTable[variable]
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateCheckbox(categorySpeedometer, setting, tooltip)
+		end
+
+		do
+			local variable = "speedTextFlagMonochrome"
+			local name = L["Monochrome"]
+			local tooltip = L["MonochromeTT"]
+			local defaultValue = defaultsTable[variable]
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateCheckbox(categorySpeedometer, setting, tooltip)
+		end
+
+		do
+			local variable = "speedTextFlagSlug"
+			local name = L["Slug"]
+			local tooltip = L["SlugTT"]
+			local defaultValue = defaultsTable[variable]
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateCheckbox(categorySpeedometer, setting, tooltip)
 		end
 
 		layoutSpeedometer:AddInitializer(CreateSettingsListSectionHeaderInitializer(COLOR_PICKER));
@@ -1241,13 +1404,13 @@ function DR.OnAddonLoaded()
 			CreateColorPickerButtonForSetting(categorySpeedometer, setting, tooltip)
 		end
 
-		--do -- Speedometer Spark Color (Frame Not Yet Implemented)
-		--	local key, subKey = "speedBarColor", "spark"
-		--	local name = "[PH]"..L["SpeedometerSparkColor"] .. " [NYI]"
-		--	local tooltip = "[PH]"..L["SpeedometerSparkColorTT"] .. " [NYI]"
-		--	local setting = RegisterSetting(key, defaultsTable[key][subKey], name, subKey)
-		--	CreateColorPickerButtonForSetting(categorySpeedometer, setting, tooltip)
-		--end
+		do -- Speedometer Spark Color
+			local key, subKey = "speedBarColor", "spark"
+			local name = L["SpeedometerSpark_ColorPicker"]
+			local tooltip = L["SpeedometerSpark_ColorPickerTT"]
+			local setting = RegisterSetting(key, defaultsTable[key][subKey], name, subKey)
+			CreateColorPickerButtonForSetting(categorySpeedometer, setting, tooltip)
+		end
 
 
 		Settings.RegisterAddOnCategory(categorySpeedometer)
@@ -1265,6 +1428,16 @@ function DR.OnAddonLoaded()
 		end
 
 		do
+			local variable = "fadeVigor"
+			local name = L["FadeVigor"]
+			local tooltip = L["FadeVigorTT"]
+			local defaultValue = defaultsTable[variable]
+
+			local setting = RegisterSetting(variable, defaultValue, name);
+			CreateCheckbox(categoryVigor, setting, tooltip)
+		end
+
+		do
 			local variable = "themeVigor"
 			local defaultValue = defaultsTable[variable]  -- Corresponds to "Option 1" below.
 			local name = L["VigorTheme"]
@@ -1272,14 +1445,9 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				for index, data in ipairs(DR.VigorOptions) do
-					if data.name then
-						container:Add(index, data.name)
-					else
-						container:Add(index, "Theme " .. index)
-					end
+				for _, data in ipairs(DR.VigorOptions) do
+					container:Add(data.key, data.name or ("Theme " .. data.key))
 				end
-
 				return container:GetData()
 			end
 
@@ -1340,8 +1508,8 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["Orientation_Vertical"])
-				container:Add(2, L["Orientation_Horizontal"])
+				container:Add("Vertical",		L["Orientation_Vertical"])
+				container:Add("Horizontal",		L["Orientation_Horizontal"])
 				return container:GetData()
 			end
 
@@ -1357,8 +1525,8 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["Direction_DownRight"])
-				container:Add(2, L["Direction_UpLeft"])
+				container:Add("DownRight",		L["Direction_DownRight"])
+				container:Add("UpLeft",			L["Direction_UpLeft"])
 				return container:GetData()
 			end
 
@@ -1389,8 +1557,8 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["Direction_Vertical"])
-				container:Add(2, L["Direction_Horizontal"])
+				container:Add("Vertical",		L["Direction_Vertical"])
+				container:Add("Horizontal",		L["Direction_Horizontal"])
 				return container:GetData()
 			end
 
@@ -1453,14 +1621,14 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["ModelTheme_Wind"])
-				container:Add(2, L["ModelTheme_Lightning"])
-				container:Add(3, L["ModelTheme_FireForm"])
-				container:Add(4, L["ModelTheme_ArcaneForm"])
-				container:Add(5, L["ModelTheme_FrostForm"])
-				container:Add(6, L["ModelTheme_HolyForm"])
-				container:Add(7, L["ModelTheme_NatureForm"])
-				container:Add(8, L["ModelTheme_ShadowForm"])
+				container:Add("Wind",			L["ModelTheme_Wind"])
+				container:Add("Lightning",		L["ModelTheme_Lightning"])
+				container:Add("FireForm",		L["ModelTheme_FireForm"])
+				container:Add("ArcaneForm",		L["ModelTheme_ArcaneForm"])
+				container:Add("FrostForm",		L["ModelTheme_FrostForm"])
+				container:Add("HolyForm",		L["ModelTheme_HolyForm"])
+				container:Add("NatureForm",		L["ModelTheme_NatureForm"])
+				container:Add("ShadowForm",		L["ModelTheme_ShadowForm"])
 				return container:GetData()
 			end
 
@@ -1486,16 +1654,16 @@ function DR.OnAddonLoaded()
 
 			local function GetOptions()
 				local container = Settings.CreateControlTextContainer()
-				container:Add(1, L["Default"])
-				container:Add(2, L["ThemeAlgari_Bronze"])
-				container:Add(3, L["ThemeAlgari_Dark"])
-				container:Add(4, L["ThemeAlgari_Gold"])
-				container:Add(5, L["ThemeAlgari_Silver"])
-				container:Add(6, L["ThemeDefault_Desaturated"])
-				container:Add(7, L["ThemeAlgari_Desaturated"])
-				container:Add(8, L["ThemeGryphon_Desaturated"])
-				container:Add(9, L["ThemeWyvern_Desaturated"])
-				container:Add(10, L["ThemeDragon_Desaturated"])
+				container:Add("Default",			L["Default"])
+				container:Add("AlgariBronze",		L["ThemeAlgari_Bronze"])
+				container:Add("Algari_Dark",		L["ThemeAlgari_Dark"])
+				container:Add("Algari_Gold",		L["ThemeAlgari_Gold"])
+				container:Add("Algari_Silver",		L["ThemeAlgari_Silver"])
+				container:Add("Default_Desat",		L["ThemeDefault_Desaturated"])
+				container:Add("Algari_Desat",		L["ThemeAlgari_Desaturated"])
+				container:Add("Gryphon_Desat",		L["ThemeGryphon_Desaturated"])
+				container:Add("Wyvern_Desat",		L["ThemeWyvern_Desaturated"])
+				container:Add("Dragon_Desat",		L["ThemeDragon_Desaturated"])
 				return container:GetData()
 			end
 
@@ -1650,47 +1818,170 @@ function DR.OnAddonLoaded()
 			CreateColorPickerButtonForSetting(categoryVigor, setting, tooltip)
 		end
 
+		layoutVigor:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["GroundSkimming"]));
+
+		do
+			local variable = "showGroundSkimming"
+			local name = L["GroundSkimming_Toggle"]
+			local tooltip = L["GroundSkimming_ToggleTT"]
+			local defaultValue = defaultsTable[variable]
+
+			local setting = RegisterSetting(variable, defaultValue, name)
+			CreateCheckbox(categoryVigor, setting, tooltip)
+		end
+
+		do
+			local key, subKey = "groundSkimmingColor", "main"
+			local name = L["GroundSkimming_ColorPicker"]
+			local tooltip = L["GroundSkimming_ColorPickerTT"]
+			local setting = RegisterSetting(key, defaultsTable[key][subKey], name, subKey)
+			CreateColorPickerButtonForSetting(categoryVigor, setting, tooltip)
+		end
+
 		Settings.RegisterAddOnCategory(categoryVigor)
 
 
 		function DragonRider_OnAddonCompartmentClick(addonName, buttonName, menuButtonFrame)
 			if buttonName == "RightButton" then
-				Settings.OpenToCategory(category.ID);
+				if not UnitAffectingCombat("player") then
+					Settings.OpenToCategory(category.ID);
+				end
 			else
 				DR.mainFrame:Show();
 			end
 		end
 
 		function DragonRider_OnAddonCompartmentEnter(addonName, menuButtonFrame)
-			local tooltipData = {
-				[1] = L["DragonRider"],
-				[2] = L["RightClick_TT_Line"],
-				[3] = L["LeftClick_TT_Line"],
-				[4] = L["SlashCommands_TT_Line"]
-			}
-			local concatenatedString
-			for k, v in ipairs(tooltipData) do
-				if concatenatedString == nil then
-					concatenatedString = v
-				else
-					concatenatedString = concatenatedString .. "\n".. v
-				end
-			end
-			DR.tooltip_OnEnter(menuButtonFrame, concatenatedString);
+			GameTooltip:SetOwner(menuButtonFrame, "ANCHOR_LEFT");
+			
+			GameTooltip:SetText(L["DragonRider"], 1, 0.82, 0);
+			GameTooltip:AddDoubleLine(L["RightClick"], L["RightClick_TT_Line"], 1, 1, 1, 1, 1, 1);
+			GameTooltip:AddDoubleLine(L["LeftClick"], L["LeftClick_TT_Line"], 1, 1, 1, 1, 1, 1);
+			GameTooltip:AddLine(" ");
+			GameTooltip:AddLine(L["SlashCommands_TT_Line"], 1, 0.82, 0, true);
+			
+			GameTooltip:Show();
 		end
 
 		function DragonRider_OnAddonCompartmentLeave(addonName, menuButtonFrame)
-			DR.tooltip_OnLeave();
+			GameTooltip:Hide();
+		end
+
+		if DR.InitializeProfileSettingsCanvas then
+			DR.InitializeProfileSettingsCanvas();
 		end
 
 		---------------------------------------------------------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------------------------------------------------------
 		---------------------------------------------------------------------------------------------------------------------------------
+
+		local speedTicker = nil
+
+		local function OnUpdate()
+			DR.updateSpeed();
+		end
+
+		local function StartSpeedTicker()
+			if not speedTicker then
+				speedTicker = C_Timer.NewTicker(0.1, OnUpdate)
+			end
+		end
+
+		local function StopSpeedTicker()
+			if speedTicker then
+				speedTicker:Cancel()
+				speedTicker = nil
+			end
+		end
+
+
+		local previewTicker = nil
+
+		local PREVIEW_VIGOR_MIN = 3
+		local PREVIEW_VIGOR_MAX = 5  -- charge 6 stays permanently empty
+
+		local PREVIEW_SPEED_MIN = 50
+		local PREVIEW_SPEED_MAX = 100
+
+		local PREVIEW_SPEED_PERIOD  = 15
+		local PREVIEW_VIGOR_PERIOD  = 24
+
+		local function UpdatePreviewValues()
+			local t = GetTime()
+
+			local speedMid   = (PREVIEW_SPEED_MIN + PREVIEW_SPEED_MAX) / 2
+			local speedRange = (PREVIEW_SPEED_MAX - PREVIEW_SPEED_MIN) / 2
+			DR.previewSpeed  = speedMid + math.sin(t * (2 * math.pi / PREVIEW_SPEED_PERIOD) - math.pi / 2) * speedRange
+
+			local vigorRange = PREVIEW_VIGOR_MAX - PREVIEW_VIGOR_MIN  -- = 2
+			local vigorPhase = (t % PREVIEW_VIGOR_PERIOD) / PREVIEW_VIGOR_PERIOD
+			local vigorWave
+			if vigorPhase < 0.5 then
+				vigorWave = vigorPhase * 2
+			else
+				vigorWave = (1 - vigorPhase) * 2
+			end
+			local vigorF       = PREVIEW_VIGOR_MIN + vigorWave * vigorRange
+			local vigorCurrent = math.floor(vigorF)
+			local vigorProgress = vigorF - vigorCurrent
+
+			local chargeDuration = (PREVIEW_VIGOR_PERIOD / 2) / vigorRange
+
+			if vigorCurrent >= PREVIEW_VIGOR_MAX then
+				DR.previewVigor = { current = PREVIEW_VIGOR_MAX, max = 6, start = 0, duration = 0 }
+			else
+				DR.previewVigor = {
+					current  = vigorCurrent,
+					max      = 6,
+					start    = t - vigorProgress * chargeDuration,
+					duration = chargeDuration,
+				}
+			end
+		end
+
+		local function StartPreviewMode()
+			if previewTicker then return end
+			DR.IsPreviewMode = true
+			DR.EvaluateGroundSkimmingVisibility()
+			previewTicker = C_Timer.NewTicker(0.05, function()
+				UpdatePreviewValues()
+				DR.updateSpeed()
+				DR.vigorCounter()
+				DR.UpdateChargeBars()
+			end)
+		end
+
+		local function StopPreviewMode()
+			DR.IsPreviewMode = false
+			DR.previewSpeed  = nil
+			DR.previewVigor  = nil
+			if previewTicker then
+				previewTicker:Cancel()
+				previewTicker = nil
+			end
+			DR.EvaluateGroundSkimmingVisibility()
+		end
+
+		EventRegistry:RegisterCallback('Settings.CategoryChanged', function(_, args)
+			if args and args.ID and
+			   (args.ID == DR.SettingsCategoryID or
+			   (args.parentCategory and args.parentCategory.ID == DR.SettingsCategoryID)) and
+			   SettingsPanel and SettingsPanel:IsShown() then
+				StartPreviewMode()
+			else
+				StopPreviewMode()
+			end
+		end)
+
+		EventRegistry:RegisterCallback('SettingsPanel.OnHide', function()
+			StopPreviewMode()
+		end)
 
 		-- when the player takes off and starts flying
 		local function OnAdvFlyStart()
 			DR.ShowWithFadeBar();
 			DR.setPositions();
+			if DR.EvaluateVigorVisibility then DR.EvaluateVigorVisibility() end
 		end
 
 		-- when the player mounts but isn't flying yet
@@ -1698,9 +1989,7 @@ function DR.OnAddonLoaded()
 		local function OnAdvFlyEnabled()
 			DR.HideWithFadeBar();
 			DR.setPositions();
-			if DragonRider_DB.toggleVigor then
-				DR.vigorBar:Show();
-			end
+			
 			DR.vigorCounter();
 			DR.modelSetup();
 			DR.ToggleDecor();
@@ -1708,19 +1997,30 @@ function DR.OnAddonLoaded()
 			DR.UpdateVigorFillDirection();
 			DR.UpdateVigorTheme();
 			DR.UpdateSpeedometerTheme();
-			DR.UpdateChargePositions()
+			DR.UpdateChargePositions();
+
+			StartSpeedTicker();
+			
+			if DR.EvaluateVigorVisibility then DR.EvaluateVigorVisibility() end
 		end
 
 		local function OnAdvFlyEnd()
 			DR.HideWithFadeBar();
 			DR.setPositions();
+			
+			if DR.EvaluateVigorVisibility then DR.EvaluateVigorVisibility() end
+			if DR.HideGroundSkimming then DR.HideGroundSkimming() end
 		end
 
 		-- when the player dismounts
 		local function OnAdvFlyDisabled()
 			DR.HideWithFadeBar();
 			DR.clearPositions();
-			DR.vigorBar:Hide();
+
+			StopSpeedTicker();
+			
+			if DR.EvaluateVigorVisibility then DR.EvaluateVigorVisibility() end
+			if DR.HideGroundSkimming then DR.HideGroundSkimming() end
 		end
 
 		LibAdvFlight.RegisterCallback(LibAdvFlight.Events.ADV_FLYING_START, OnAdvFlyStart);
@@ -1731,12 +2031,16 @@ function DR.OnAddonLoaded()
 		local function OnDriveStart()
 			if DR.DriveUtils.IsDriving() then
 				OnAdvFlyStart();
+				StartSpeedTicker();
 			end
 		end
 
 		local function OnDriveEnd()
 			if not DR.DriveUtils.IsDriving() then
 				OnAdvFlyEnd();
+				if not LibAdvFlight.IsAdvFlyEnabled() then
+					StopSpeedTicker();
+				end
 			end
 		end
 
@@ -1751,13 +2055,17 @@ function DR.OnAddonLoaded()
 		f:RegisterEvent("PLAYER_GAINS_VEHICLE_DATA");
 		f:RegisterEvent("PLAYER_LOSES_VEHICLE_DATA");
 
-		-- this will run every frame, forever :)
-		-- put anything that needs to run every frame in here
-		local function OnUpdate()
-			DR.updateSpeed();
-		end
+		DR.UpdateSpeedometerTheme();
+		DR.UpdateVigorLayout();
+		DR.UpdateVigorFillDirection();
+		DR.UpdateVigorTheme();
+		DR.modelSetup();
+		DR.ToggleDecor();
+		DR.UpdateChargePositions();
 
-		C_Timer.NewTicker(0.1, OnUpdate);
+		if LibAdvFlight.IsAdvFlyEnabled() then
+			OnAdvFlyEnabled();
+		end
 	end
 end
 

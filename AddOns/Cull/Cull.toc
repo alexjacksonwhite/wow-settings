@@ -1,0 +1,22 @@
+## Interface: 120000, 120001
+## Title: Cull
+## Author: Alex White
+## Version: 0.2
+## IconTexture: Interface\Icons\ability_rogue_smoke
+## SavedVariables: CullQuestDump, CullFontDebug
+
+main.lua
+cull-fonts.lua
+cull-actionbar.lua
+cull-sounds.lua
+cull-delves.lua
+cull-ah.lua
+cull-chathistory.lua
+cull-chat.lua
+cull-questlog.lua
+cull-cursor.lua
+cull-durability.lua
+cull-crafting.lua
+cull-naked.lua
+cull-teleport-items.lua
+cull-settings.lua

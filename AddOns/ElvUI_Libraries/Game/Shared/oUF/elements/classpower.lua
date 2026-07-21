@@ -42,13 +42,16 @@ local oUF = ns.oUF
 
 -- sourced from Blizzard_FrameXMLBase/Constants.lua
 local SPEC_MAGE_ARCANE = SPEC_MAGE_ARCANE or 1
+local SPEC_MAGE_FIRE = SPEC_MAGE_FIRE or 2
 local SPEC_MAGE_FROST = SPEC_MAGE_FROST or 3
 local SPEC_PRIEST_SHADOW = SPEC_PRIEST_SHADOW or 3
 local SPEC_MONK_WINDWALKER = SPEC_MONK_WINDWALKER or 3
+local SPEC_HUNTER_SURVIVAL = SPEC_HUNTER_SURVIVAL or 3
 local SPEC_SHAMAN_ELEMENTAL = SPEC_SHAMAN_ELEMENTAL or 1
 local SPEC_SHAMAN_ENHANCEMENT = SPEC_SHAMAN_ENHANCEMENT or 2
 local SPEC_WARLOCK_DEMONOLOGY = SPEC_WARLOCK_DEMONOLOGY or 2
 local SPEC_WARLOCK_DESTRUCTION = SPEC_WARLOCK_DESTRUCTION or 3
+local SPEC_DEMONHUNTER_VENGEANCE = SPEC_DEMONHUNTER_VENGEANCE or 2
 local SPEC_DEMONHUNTER_DEVOURER = SPEC_DEMONHUNTER_DEVOURER or 3
 local SPEC_EVOKER_AUGMENTATION = SPEC_EVOKER_AUGMENTATION or 3
 
@@ -64,14 +67,18 @@ local POWERTYPE_ARCANE_CHARGES = Enum.PowerType.ArcaneCharges or 16
 local POWERTYPE_ESSENCE = Enum.PowerType.Essence or 19
 local POWERTYPE_SHADOW_ORBS = Enum.PowerType.ShadowOrbs or 28
 
--- these are not real class powers: some removed because of Midnight
--- we used to have class mana bars for elemental and shadow
--- we also cant do fake icicles anymore either
+-- these are not real class powers
 local POWERTYPE_ICICLES = -1
 local POWERTYPE_MAELSTROM = -2
-local POWERTYPE_SOUL_FRAGMENTS = -3 -- wait this isnt fake kek
-local POWERTYPE_EBON_MIGHT = -4 -- wait this isnt fake either
+local POWERTYPE_FIREBLAST = -3
+local POWERTYPE_SPEAR_TIP = -4
+local POWERTYPE_SOUL_CLEAVE = -5
+local POWERTYPE_SOUL_FRAGMENTS = -6 -- wait this isnt fake kek
+local POWERTYPE_EBON_MIGHT = -7 -- wait this isnt fake either
 
+local SPELL_SPEAR_TIP = 260286
+local SPELL_SOUL_CLEAVE = 228477
+local SPELL_FIRE_BLAST = 108853 -- currently can be secret; so not allowing it
 local SPELL_EBON_MIGHT = 395296
 local SPELL_DARK_HEART = 1225789
 local SPELL_SILENCE_WHISPERS = 1227702
@@ -85,9 +92,9 @@ local SPELL_SHRED = 5221
 
 local next = next
 local floor = floor
+
 local GetTime = GetTime
 local UnitPower = UnitPower
-local UnitIsUnit = UnitIsUnit
 local UnitPowerMax = UnitPowerMax
 local UnitPowerType = UnitPowerType
 local UnitHasVehicleUI = UnitHasVehicleUI
@@ -97,6 +104,8 @@ local GetUnitChargedPowerPoints = GetUnitChargedPowerPoints
 local GetCollapsingStarCost = GetCollapsingStarCost
 local GetComboPoints = GetComboPoints
 
+local GetSpellCharges = C_Spell.GetSpellCharges
+local GetSpellCastCount = C_Spell.GetSpellCastCount
 local GetPlayerAuraBySpellID = C_UnitAuras.GetPlayerAuraBySpellID
 local GetSpellMaxCumulativeAuraApplications = C_Spell.GetSpellMaxCumulativeAuraApplications
 local GetSpecialization = C_SpecializationInfo.GetSpecialization or GetSpecialization
@@ -111,6 +120,9 @@ local ClassPowerType = {
 	[POWERTYPE_ARCANE_CHARGES] = 'ARCANE_CHARGES',
 	[POWERTYPE_ICICLES] = 'FROST_ICICLES',
 	[POWERTYPE_MAELSTROM] = 'MAELSTROM',
+	[POWERTYPE_FIREBLAST] = 'FIRE_BLAST',
+	[POWERTYPE_SOUL_CLEAVE] = 'SOUL_CLEAVE',
+	[POWERTYPE_SPEAR_TIP] = 'SPEAR_TIP',
 	[POWERTYPE_ESSENCE] = 'ESSENCE',
 	[POWERTYPE_HOLY_POWER] = 'HOLY_POWER',
 	[POWERTYPE_SOUL_SHARDS] = 'SOUL_SHARDS',
@@ -124,11 +136,20 @@ local ClassPowerMax = {
 	[POWERTYPE_EBON_MIGHT] = 20,
 	[POWERTYPE_DEMONIC_FURY] = 1,
 	[POWERTYPE_BURNING_EMBERS] = 4,
+	[POWERTYPE_SPEAR_TIP] = 3,
+	[POWERTYPE_SOUL_CLEAVE] = 6,
 	[POWERTYPE_MAELSTROM] = 10,
+	[POWERTYPE_FIREBLAST] = 3,
 	[POWERTYPE_ICICLES] = 5,
 }
 
-local UseFakePower = {
+local PoweredByCharges = {
+	[POWERTYPE_FIREBLAST] = oUF.isRetail
+}
+
+local PoweredByAuras = {
+	[POWERTYPE_SPEAR_TIP] = oUF.isRetail,
+	[POWERTYPE_SOUL_CLEAVE] = oUF.isRetail,
 	[POWERTYPE_EBON_MIGHT] = oUF.isRetail,
 	[POWERTYPE_SOUL_FRAGMENTS] = oUF.isRetail,
 	[POWERTYPE_ARCANE_CHARGES] = oUF.isMists,
@@ -177,6 +198,15 @@ local function GetDuration(spellID)
 	return (not expiration and 0) or (expiration - GetTime())
 end
 
+local function CheckSpellCharges(spellID)
+	local info = GetSpellCharges(spellID)
+	return (info and info.currentCharges) or 0
+end
+
+local function CheckCastCount(spellID)
+	return GetSpellCastCount(spellID) or 0
+end
+
 local watcher = CreateFrame('Frame')
 watcher.frames = {}
 watcher:Hide()
@@ -195,7 +225,10 @@ end)
 local function ThirdVisibility(element, enabled)
 	if not element then return end
 
-	if enabled == nil then
+	local classPowerID = element.classPowerID
+	if classPowerID ~= POWERTYPE_EBON_MIGHT then
+		enabled = false
+	elseif enabled == nil then
 		enabled = element.__allowPower
 	end
 
@@ -207,11 +240,11 @@ local function ThirdVisibility(element, enabled)
 end
 
 local function Update(self, element, event, unit, powerType)
-	if not unit or not UnitIsUnit(unit, 'player') then return end
+	if not unit or oUF:UnitNotUnit(unit, 'player') then return end
 
 	local classPowerID = element.classPowerID
 	local currentType = ClassPowerType[classPowerID]
-	if event == 'UNIT_AURA' then powerType = currentType end
+	if event == 'UNIT_AURA' or event == 'SPELL_UPDATE_CHARGES' then powerType = currentType end
 	if event ~= 'ClassPowerDisable' and event ~= 'ClassPowerEnable' and not powerType then return end
 
 	local myClass = oUF.myclass
@@ -250,6 +283,10 @@ local function Update(self, element, event, unit, powerType)
 			end
 		elseif oUF.isRetail and (myClass == 'WARLOCK' and element.currentSpec == SPEC_WARLOCK_DESTRUCTION) then -- destro locks are special
 			current = UnitPower(unit, powerID, true) / displayMod
+		elseif oUF.isRetail and classPowerID == POWERTYPE_FIREBLAST then
+			current = CheckSpellCharges(SPELL_FIRE_BLAST)
+		elseif oUF.isRetail and classPowerID == POWERTYPE_SOUL_CLEAVE then
+			current = CheckCastCount(SPELL_SOUL_CLEAVE)
 		elseif oUF.isRetail and classPowerID == POWERTYPE_EBON_MIGHT then
 			local duration = GetDuration(SPELL_EBON_MIGHT)
 
@@ -263,6 +300,8 @@ local function Update(self, element, event, unit, powerType)
 			current = GetApplications(SPELL_FROST_ICICLES, 'HELPFUL')
 		elseif classPowerID == POWERTYPE_MAELSTROM then
 			current = GetApplications(SPELL_MAELSTROM, 'HELPFUL')
+		elseif classPowerID == POWERTYPE_SPEAR_TIP then
+			current = GetApplications(SPELL_SPEAR_TIP)
 		else
 			local cur = classic and GetComboPoints(unit, 'target') or UnitPower(unit, powerID, warlockDest)
 			current = warlockDest and (cur * 0.1) or warlockDemo and (cur * 0.001) or cur
@@ -283,6 +322,9 @@ local function Update(self, element, event, unit, powerType)
 
 			if devourerDemon then
 				bar:SetValue(current / powerMax)
+			elseif (classPowerID == POWERTYPE_SOUL_CLEAVE) or (classPowerID == POWERTYPE_SPEAR_TIP) or (classPowerID == POWERTYPE_FIREBLAST) then
+				bar:SetValue(current)
+				bar:SetMinMaxValues(i - 1, i)
 			elseif classPowerID == POWERTYPE_MANA then
 				bar:SetValue(current)
 				bar:SetMinMaxValues(0, powerMax)
@@ -360,18 +402,20 @@ local function Visibility(self, element, event, unit)
 		classPowerID = POWERTYPE_COMBO_POINTS
 	elseif myClass == 'MONK' then
 		classPowerID = (oUF.isMists or currentSpec == SPEC_MONK_WINDWALKER) and POWERTYPE_CHI or nil
+	elseif myClass == 'HUNTER' then
+		classPowerID = (oUF.isRetail and currentSpec == SPEC_HUNTER_SURVIVAL) and POWERTYPE_SPEAR_TIP or nil
 	elseif myClass == 'SHAMAN' then
 		classPowerID = oUF.isRetail and (currentSpec == SPEC_SHAMAN_ENHANCEMENT and POWERTYPE_MAELSTROM or currentSpec == SPEC_SHAMAN_ELEMENTAL and POWERTYPE_MANA) or nil
 	elseif myClass == 'EVOKER' and not element.which then
 		classPowerID = POWERTYPE_ESSENCE
 	elseif myClass == 'EVOKER' and element.which then
-		classPowerID = oUF.isRetail and (currentSpec == SPEC_EVOKER_AUGMENTATION and POWERTYPE_EBON_MIGHT) or nil
+		classPowerID = (oUF.isRetail and currentSpec == SPEC_EVOKER_AUGMENTATION) and POWERTYPE_EBON_MIGHT or nil
 	elseif myClass == 'DEMONHUNTER' then
-		classPowerID = oUF.isRetail and (currentSpec == SPEC_DEMONHUNTER_DEVOURER and POWERTYPE_SOUL_FRAGMENTS) or nil
+		classPowerID = oUF.isRetail and ((currentSpec == SPEC_DEMONHUNTER_DEVOURER and POWERTYPE_SOUL_FRAGMENTS) or (currentSpec == SPEC_DEMONHUNTER_VENGEANCE and POWERTYPE_SOUL_CLEAVE)) or nil
 	elseif myClass == 'WARLOCK' then
 		classPowerID = (not oUF.isMists and POWERTYPE_SOUL_SHARDS) or (currentSpec == SPEC_WARLOCK_DEMONOLOGY and POWERTYPE_DEMONIC_FURY) or (currentSpec == SPEC_WARLOCK_DESTRUCTION and POWERTYPE_BURNING_EMBERS) or (IsPlayerSpell(SPELL_SOULBURN) and POWERTYPE_SOUL_SHARDS) or nil
 	elseif myClass == 'MAGE' then
-		classPowerID = (currentSpec == SPEC_MAGE_ARCANE and POWERTYPE_ARCANE_CHARGES) or nil
+		classPowerID = oUF.isRetail and ((currentSpec == SPEC_MAGE_FROST and POWERTYPE_ICICLES) or (currentSpec == SPEC_MAGE_FIRE and POWERTYPE_FIREBLAST)) or (currentSpec == SPEC_MAGE_ARCANE and POWERTYPE_ARCANE_CHARGES) or nil
 	elseif myClass == 'PRIEST' then
 		classPowerID = (oUF.isRetail and currentSpec == SPEC_PRIEST_SHADOW and POWERTYPE_MANA) or (oUF.isMists and currentSpec == SPEC_PRIEST_SHADOW and POWERTYPE_SHADOW_ORBS) or nil
 	end
@@ -454,18 +498,27 @@ local function ForceUpdate(element)
 	return VisibilityPath(element.__owner, 'ForceUpdate', element.__owner.unit)
 end
 
+local function CheckCharges(self, event)
+	Path(self, event, 'player')
+end
+
 local function ClassPowerEnable(element, owner)
-	owner:RegisterEvent('UNIT_POWER_FREQUENT', Path)
 	owner:RegisterEvent('UNIT_MAXPOWER', Path)
+	owner:RegisterEvent('UNIT_POWER_FREQUENT', Path)
+
+	local classPowerID = element.classPowerID
+	if PoweredByCharges[classPowerID] then
+		owner:RegisterEvent('SPELL_UPDATE_CHARGES', CheckCharges, true)
+	end
+
+	if PoweredByAuras[classPowerID] then
+		owner:RegisterEvent('UNIT_AURA', Path)
+	end
 
 	if oUF.isRetail then -- according to Blizz any class may receive this event due to specific spell auras
 		owner:RegisterEvent('UNIT_POWER_POINT_CHARGE', Path)
 	else
 		owner:RegisterEvent('PLAYER_TARGET_CHANGED', VisibilityPath, true)
-	end
-
-	if UseFakePower[element.classPowerID] then
-		owner:RegisterEvent('UNIT_AURA', Path)
 	end
 
 	ThirdVisibility(owner.ThirdPower, true)
@@ -475,22 +528,20 @@ local function ClassPowerEnable(element, owner)
 	if (oUF.isRetail or oUF.isWrath or oUF.isMists) and UnitHasVehicleUI('player') then
 		Path(owner, 'ClassPowerEnable', 'vehicle', 'COMBO_POINTS')
 	else
-		Path(owner, 'ClassPowerEnable', 'player', ClassPowerType[element.classPowerID])
+		Path(owner, 'ClassPowerEnable', 'player', ClassPowerType[classPowerID])
 	end
 end
 
 local function ClassPowerDisable(element, owner)
-	owner:UnregisterEvent('UNIT_POWER_FREQUENT', Path)
 	owner:UnregisterEvent('UNIT_MAXPOWER', Path)
+	owner:UnregisterEvent('UNIT_POWER_FREQUENT', Path)
+	owner:UnregisterEvent('SPELL_UPDATE_CHARGES', CheckCharges)
+	owner:UnregisterEvent('UNIT_AURA')
 
 	if oUF.isRetail then
 		owner:UnregisterEvent('UNIT_POWER_POINT_CHARGE', Path)
 	else
 		owner:UnregisterEvent('PLAYER_TARGET_CHANGED', VisibilityPath)
-	end
-
-	if UseFakePower[element.classPowerID] then
-		owner:UnregisterEvent('UNIT_AURA')
 	end
 
 	for i = 1, #element do
@@ -506,7 +557,7 @@ end
 
 local function Enable(self, unit)
 	local element = self.ClassPower
-	if(element and UnitIsUnit(unit, 'player')) then
+	if(element and oUF:UnitIsUnit(unit, 'player')) then
 		element.__owner = self
 		element.__max = #element
 		element.ForceUpdate = ForceUpdate

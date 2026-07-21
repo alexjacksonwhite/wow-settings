@@ -153,6 +153,8 @@ L["chat_commands_test"] = "Emula una sesión de botín con # objetos, 1 si se om
 L["chat_commands_trade"] = "Abre la interfaz de transferencias"
 L["chat_commands_version"] = "Abre el verificador de versión (alt. 'v' o 'ver')"
 L["chat_commands_whisper"] = "Muestra la ayuda de los comandos por susurro"
+--[[Translation missing --]]
+L["chat_restrictions_enabled"] = "Not currently possible due to Addon Restrictions."
 L["chatCommand_stop_error_notHandlingLoot"] = "No se puede detener: no se está administrando el botín."
 L["Check this to loot the items and distribute them later."] = "Marca esto para despojar los objetos y repartirlos más tarde."
 L["Check to append the realmname of a player from another realm"] = "Marca esto para añadir el nombre del reino de un jugador de otro reino"
@@ -297,6 +299,8 @@ L["No items to award later registered"] = "No se registran objetos para otorgar 
 L["No recipients available"] = "No hay destinatarios disponibles"
 L["No session running"] = "No hay sesión en ejecución"
 L["No winners registered"] = "No hay ganadores registrados"
+--[[Translation missing --]]
+L["non_tradeable_reason_bonus_roll"] = "Bonus Roll"
 L["non_tradeable_reason_nil"] = "Desconocido"
 L["non_tradeable_reason_not_tradeable"] = "No intercambiable"
 L["non_tradeable_reason_rejected_trade"] = "Quería conservar el objeto"
@@ -337,8 +341,14 @@ L["opt_autoAddPets_name"] = "Agregar mascotas"
 L["opt_autoAwardPrioList_desc"] = "Los objetos se otorgan al primer candidato que se encuentre en su grupo de acuerdo con esta lista de prioridades."
 L["opt_autoGroupLoot_desc"] = "Cuando está habilitado, RCLootCouncil hará clic automáticamente en los botones de pase y codicia para que todos los elementos lleguen a su inventario."
 L["opt_autoGroupLoot_name"] = "Botín de grupo automático"
+--[[Translation missing --]]
+L["opt_autoGroupLootDecor_desc"] = "Caution: Only enable this if you're certain decor items are tradeable."
+--[[Translation missing --]]
+L["opt_autoGroupLootDecor_name"] = "Loot Decor"
 L["opt_autoGroupLootGuildGroupOnly_desc"] = "Cuando está habilitado, RCLootCouncil solo hará un pase automático de botín grupal cuando estés en un grupo de hermandad."
 L["opt_autoGroupLootGuildGroupOnly_name"] = "Solo grupos de hermandad"
+--[[Translation missing --]]
+L["opt_autoPass_name"] = "Enable Auto Pass"
 L["opt_autoPassWeapons_desc"] = "Marque para habilitar el paso automático de armas que no tienen la estadística principal de tu clase."
 L["opt_autoPassWeapons_name"] = "Pasar automáticamente armas"
 L["opt_autoTrade_desc"] = "Marque para agregar automáticamente los objetos otorgados a la ventana de intercambio cuando intercambie con el ganador. Si está deshabilitado, verá una ventana emergente antes de agregar elementos."
@@ -362,6 +372,10 @@ L["opt_deletePatch_confirm"] = "¿Estás seguro de que quieres eliminar todo lo 
 L["opt_deletePatch_desc"] = "Elimine todas las entradas agregadas antes del parche seleccionado."
 L["opt_deleteRaid_confirm"] = "¿Está seguro de que desea eliminar todas las entradas de la instancia seleccionada? Esto no se puede deshacer."
 L["opt_deleteRaid_desc"] = "Eliminar todas las entradas de una instancia específica."
+--[[Translation missing --]]
+L["opt_lootDecor_desc"] = "Automatically add tradeable decor items to a session."
+--[[Translation missing --]]
+L["opt_lootDecor_name"] = "Add Decor"
 L["opt_moreButtons_desc"] = "Agrega un nuevo conjunto de botones para una ranura de equipo específica. Se usa el tipo más específico, es decir, agregar botones para 'Cabeza' y 'Elementos catalizadores' hará que la armadura de tipo cabeza use los botones de cabeza en lugar del catalizador."
 L["opt_moreInfo_onlyShowRaids_desc"] = "Si se selecciona alguna banda, la ventana \"Más información\" solo mostrará las recompensas de esas bandas. Si no hay nada seleccionado, se mostrarán todas las bandas. Nota: Esto no se aplica a la sección \"Ganadores de [objeto]\"."
 L["opt_moreInfo_onlyShowRaids_name"] = [=[Solo bandas específicas
@@ -375,6 +389,10 @@ L["opt_profileSharing_import_desc"] = "Importar un nuevo perfil de RCLootCouncil
 L["opt_profileSharing_profileExistsWarning"] = "Ya existe un perfil llamado \"%s\", ¿desea sobrescribirlo?"
 L["opt_rejectTrade_Desc"] = "Marque para permitir que los candidatos elijan si quieren \"dar\" el objeto al consejo o no. Si no está marcado, todos los artículos de BP intercambiables se agregan automáticamente."
 L["opt_rejectTrade_Name"] = "Permitir mantener"
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Desc"] = "Check to save all bonus rolls from candidates to the Loot History."
+--[[Translation missing --]]
+L["opt_saveBonusRolls_Name"] = "Record Bonus Rolls"
 L["opt_savePersonalLoot_desc"] = "Si está deshabilitado, el botín personal no se agregará al historial."
 L["opt_savePersonalLoot_name"] = "Registrar botín personal"
 L["opt_sharingProfile_success"] = "Perfil importado con éxito: \"%s\""
@@ -394,6 +412,8 @@ L["options_requireNotes_desc"] = "Si está habilitado, los candidatos no pueden 
 L["Original Owner"] = "Propietario original"
 L["Out of instance"] = "Fuera de instancia"
 L["Patch"] = "Parche"
+--[[Translation missing --]]
+L["PAUSED"] = "Paused"
 L["Personal Loot - Non tradeable"] = "Botín personal: no intercambiable"
 L["Personal Loot - Rejected Trade"] = "Botín personal - Comercio rechazado"
 L["'player' can't receive 'type'"] = "%s no puede recibir %s - ¿discrepancia de versión?"

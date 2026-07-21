@@ -20,7 +20,7 @@ local RSAchievementDB = private.ImportLib("RareScannerAchievementDB")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
-local RSProvider = private.ImportLib("RareScannerProvider")
+local RareScannerBlizzardMapProvider
 local RSMacro = private.ImportLib("RareScannerMacro")
 
 -- RareScanner internal libraries
@@ -60,7 +60,7 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 		end
 		
 		-- If its a supported NPC and its not killed
-		if ((RSGeneralDB.GetAlreadyFoundEntity(npcID) or RSNpcDB.GetInternalNpcInfo(npcID)) and not UnitIsDead(unitID)) then
+		if ((RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE) or RSNpcDB.GetInternalNpcInfo(npcID)) and not UnitIsDead(unitID)) then
 			local nameplateUnitName, _ = UnitName(unitID)
 			if (issecretvalue(nameplateUnitName) or not nameplateUnitName or nameplateUnitName == UNKNOWNOBJECT) then
 				nameplateUnitName = RSNpcDB.GetNpcName(npcID)
@@ -168,7 +168,12 @@ local function OnUnitDeath(attackerUnitguid, targetUnitdead)
 	if (not issecretvalue(targetUnitdead) and targetUnitdead) then
 		local _, _, _, _, _, id = strsplit("-", targetUnitdead)
 		local npcID = id and tonumber(id) or nil
-		RSEntityStateHandler.SetDeadNpc(npcID)
+		
+		local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
+		if (npcInfo) then
+			RSEntityStateHandler.SetDeadNpc(npcID)
+			RSNpcDB.IncreaseTimesKilled(targetUnitdead)
+		end
 	end
 end
 
@@ -192,7 +197,7 @@ local function OnPlayerTargetChanged(rareScannerButton)
 			local playerMapID = C_Map.GetBestMapForUnit("player")
 			
 			if (npcInfo and (RSMapDB.IsZoneWithoutVignette(playerMapID) or npcInfo.noVignette) and CheckInteractDistance("unit", 4)) then
-				RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(tonumber(npcID))
+				RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(tonumber(npcID), RSConstants.NPC_VIGNETTE)
 			end
 		end
 	end
@@ -202,6 +207,21 @@ end
 -- Event: LOOT_OPENED
 -- Fired when looting some entity
 ---============================================================================
+
+local function RecordLoot(i, entityID, isNpc, isContainer)
+	local itemLink = GetLootSlotLink(i)
+	if (itemLink) then
+		local _, _, _, lootType, id = string.find(itemLink, "|cnIQ?(%d*):|?H?([^:]*):?(%d+):?(%d*):?(%d*):?(%d*):?(%d*):?(%d*):?(%-?%d*):?(%-?%d*):?(%d*):?(%d*)|?h?%[?([^%[%]]*)%]?|?h?|?r?")
+		if (lootType == "item") then
+		local itemID = id and tonumber(id) or nil
+			if (isContainer) then
+				RSContainerDB.AddItemToContainerLootFound(entityID, itemID)
+			elseif (isNpc) then
+				RSNpcDB.AddItemToNpcLootFound(entityID, itemID)
+			end
+		end
+	end
+end
 
 local function OnLootOpened()
 	local numItems = GetNumLootItems()
@@ -221,54 +241,39 @@ local function OnLootOpened()
 				RSLogger:PrintDebugMessage(string.format("Abierto [%s].", containerID or ""))
 
 				-- We support all the containers with vignette plus those ones that are part of achievements (without vignette)
-				if (RSGeneralDB.GetAlreadyFoundEntity(containerID) or RSContainerDB.GetInternalContainerInfo(containerID)) then
-					-- Sets the container as opened
-					-- We are looping through all the items looted, we dont want to call this method with every item
+				if (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE) or RSContainerDB.GetInternalContainerInfo(containerID)) then
 					if (not looted) then
-				
 						-- Check if we have the Container in our database but the addon didnt detect it
 						-- This will happend in the case where the container doesnt have a vignette
-						if (not RSGeneralDB.GetAlreadyFoundEntity(containerID)) then
+						if (not RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE)) then
 							RSGeneralDB.AddAlreadyFoundContainerWithoutVignette(containerID)
 						else
-							RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(containerID)
+							RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(containerID, RSConstants.CONTAINER_VIGNETTE)
 						end
 					
 						RSEntityStateHandler.SetContainerOpen(containerID)
+						RSContainerDB.IncreaseTimesOpened(destGUID)
 						looted = true
 					end
 
 					-- Records the loot obtained
-					local itemLink = GetLootSlotLink(i)
-					if (itemLink) then
-						local _, _, _, lootType, id = string.find(itemLink, "|cnIQ?(%d*):|?H?([^:]*):?(%d+):?(%d*):?(%d*):?(%d*):?(%d*):?(%d*):?(%-?%d*):?(%-?%d*):?(%d*):?(%d*)|?h?%[?([^%[%]]*)%]?|?h?|?r?")
-						if (lootType == "item") then
-						local itemID = id and tonumber(id) or nil
-							RSContainerDB.AddItemToContainerLootFound(containerID, itemID)
-						end
-					end
+					RecordLoot(i, containerID, false, true)
 				end
 			-- If the loot comes from a creature that we support
 			elseif (unitType == "Creature") then
 				local npcID = id and tonumber(id) or nil
 				
 				-- If its a supported NPC
-				if (RSGeneralDB.GetAlreadyFoundEntity(npcID) or RSNpcDB.GetInternalNpcInfo(npcID)) then
-					local itemLink = GetLootSlotLink(i)
-					if (itemLink) then
-						local _, _, _, lootType, id = string.find(itemLink, "|cnIQ?(%d*):|?H?([^:]*):?(%d+):?(%d*):?(%d*):?(%d*):?(%d*):?(%d*):?(%-?%d*):?(%-?%d*):?(%d*):?(%d*)|?h?%[?([^%[%]]*)%]?|?h?|?r?")
-						if (lootType == "item") then
-							local itemID = id and tonumber(id) or nil
-							RSNpcDB.AddItemToNpcLootFound(npcID, itemID)
-						end
-					end
-					
-					-- Also update the position and set dead
+				if (RSGeneralDB.GetAlreadyFoundEntity(npcID, RSConstants.NPC_VIGNETTE) or RSNpcDB.GetInternalNpcInfo(npcID)) then
 					if (not looted) then
-						RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(npcID)
+						RSGeneralDB.UpdateAlreadyFoundEntityPlayerPosition(npcID, RSConstants.NPC_VIGNETTE)
 						RSEntityStateHandler.SetDeadNpc(npcID)
+						RSNpcDB.IncreaseTimesKilled(destGUID)
 						looted = true
 					end
+					
+					-- Records the loot obtained
+					RecordLoot(i, npcID, false, true)
 				end
 			end
 		end
@@ -613,41 +618,18 @@ local function OnPlayerLogin(rareScannerButton)
 		RSLogger:CreateChatFrame(RSConfigDB.GetChatWindowName())
 	end
 	
-	local vignetteProviderDeleted = false
-	local areaPOIProviderDeleted = false
-	C_Timer.NewTicker(2, function(self)
-		pcall(function()
+	if (RSConfigDB.IsSupportingMapIcons()) then
+		C_Timer.After(0, function(self)
 			-- Wait until all providers are added
 			if (WorldMapFrame:IsEventRegistered("WORLD_MAP_OPEN")) then
-				-- Remove original providers
-				for dp, loaded in pairs(WorldMapFrame.dataProviders) do	
-					if (not vignetteProviderDeleted and loaded and dp.GetDefaultPinTemplate and dp:GetDefaultPinTemplate() == "VignettePinTemplate") then
-						RSProvider.DropDataProvider(dp)
-						RSLogger:PrintDebugMessage("Eliminado proveedor VignetteDataProvider")
-						vignetteProviderDeleted = true
-				  	end
-				  	-- This provider could be extended by others, check what methods are unique in those providers
-				  	   -- dp.Init -> DelveEntranceDataProviderMixin
-				  	if (not areaPOIProviderDeleted and loaded and not dp.GetDefaultPinTemplate and not dp.Init and dp.GetPinTemplate and dp:GetPinTemplate() == "AreaPOIPinTemplate") then
-						RSProvider.DropDataProvider(dp)
-						RSLogger:PrintDebugMessage("Eliminado proveedor AreaPOIDataProvider")
-						areaPOIProviderDeleted = true
-				  	end
-				  	
-				  	if (vignetteProviderDeleted and areaPOIProviderDeleted) then
-						break;
-					end
+				if (not RareScannerBlizzardMapProvider) then
+					RareScannerBlizzardMapProvider = private.ImportLib("RareScannerBlizzardMapProvider")
 				end
-				
-				-- Add new providers
-				if (vignetteProviderDeleted and areaPOIProviderDeleted) then
-					RSProvider.AddDataProvider(CreateFromMixins(RSVignetteDataProviderMixin))
-					RSProvider.AddDataProvider(CreateFromMixins(RSAreaPOIDataProviderMixin))		
-					self:Cancel()
-				end
+				RareScannerBlizzardMapProvider:AddHooks()
+				RSLogger:PrintDebugMessage("Añadidos hooks en iconos del juego.")
 			end
-		end);
-	end)
+		end)
+	end
 	
 	-- Init macro
 	RSMacro.CreateMacro()
@@ -692,6 +674,75 @@ local function OnItemTextClose()
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context) end)
+end
+
+---============================================================================
+-- Event: PLAYER_ENTERING_WORLD
+-- Fired when a changing a zone
+---============================================================================
+
+local function OnPlayerEnteringWorld(rareScannerButton)
+	if (not RSConfigDB.IsAutohidingInIntances()) then
+		return
+	end
+	
+	local isInInstance, instanceType = IsInInstance()
+	if (isInInstance) then
+		rareScannerButton:HideButton()
+	end
+end
+
+---============================================================================
+-- Event: UNIT_AURA
+-- Fired when an aura is executed
+---============================================================================
+
+local function OnUnitAura(rareScannerButton, updateInfo)
+	if (not updateInfo or InCombatLockdown()) then
+		return
+	end
+	
+	local mapID = C_Map.GetBestMapForUnit("player")
+	if (not mapID) then
+		return
+	end
+	
+	local mapPosition = C_Map.GetPlayerMapPosition(mapID, "player")
+	local x, y
+	if (mapPosition) then
+		x, y = mapPosition:GetXY()
+	end
+	
+	if (not x or not y) then
+		return
+	end
+	
+	local added = updateInfo.addedAuras
+	if (added) then
+        for _, info in pairs(added) do
+            local spellID = select(1, scrubsecretvalues(info.spellId))
+            if (spellID) then
+            	RSLogger:PrintDebugMessage(string.format("Aura[%s].", spellID))
+
+			    local entityInfo = private.SPELL_IDS_ENTITY[spellID]
+			    if (not entityInfo) then 
+			    	return 
+			    end
+			
+			    if (entityInfo.isNpc) then
+			        local finalNpcID = RSNpcDB.GetFinalNpcID(entityInfo.id)
+			        if (finalNpcID) then
+			            rareScannerButton:SimulateRareFound(finalNpcID, nil, RSNpcDB.GetNpcName(finalNpcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+			        end
+			    elseif (entityInfo.isContainer) then
+			        local finalContainerID = RSContainerDB.GetFinalContainerID(entityInfo.id)
+			        if (finalContainerID) then
+			            rareScannerButton:SimulateRareFound(finalContainerID, nil, RSContainerDB.GetContainerName(finalContainerID), x, y, RSConstants.CONTAINER_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+			        end
+			    end
+            end
+        end
+    end
 end
 
 ---============================================================================
@@ -753,6 +804,14 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnItemTextClose()
 	elseif (event == "HOUSE_DECOR_ADDED_TO_CHEST") then
 		OnHouseDecorAddedToChest(...)
+	elseif (event == "PLAYER_ENTERING_WORLD") then
+		OnPlayerEnteringWorld(rareScannerButton)
+	elseif (event == "UNIT_AURA") then
+		local unitTarget, updateInfo = ...
+		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
+		if (unitTarget == "player" and cleanUpdateInfo) then
+			OnUnitAura(rareScannerButton, cleanUpdateInfo)
+		end
 	end
 end
 
@@ -782,6 +841,8 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("PET_BATTLE_CLOSE")
 	rareScannerButton:RegisterEvent("ITEM_TEXT_CLOSED")
 	rareScannerButton:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
+	rareScannerButton:RegisterEvent("PLAYER_ENTERING_WORLD")
+	rareScannerButton:RegisterEvent("UNIT_AURA")
 
 	-- Captures all events
 	rareScannerButton:SetScript("OnEvent", function(self, event, ...)

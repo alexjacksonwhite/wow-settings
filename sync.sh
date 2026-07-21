@@ -29,7 +29,7 @@ LOCAL_ADDONS="./AddOns"
 # ----------------------------
 # Windows (Git Bash) paths
 # ----------------------------
-WIN_ROOT="/e/games/World of Warcraft/_retail_"
+WIN_ROOT="/f/games/World of Warcraft/_retail_"
 WIN_ACCOUNT="IHATELALA"
 WIN_SV="$WIN_ROOT/WTF/Account/$WIN_ACCOUNT/SavedVariables"
 WIN_ADDONS="$WIN_ROOT/Interface/AddOns"
@@ -85,7 +85,15 @@ push() {
     exit 4
   fi
 
-  mkdir -p "$REMOTE_SV" 2>/dev/null || true
+  # Never create the destination tree. A missing game install means the paths
+  # above are wrong; silently building E:\games\... and reporting [OK] hides it.
+  if [[ ! -d "$(dirname "$REMOTE_SV")" ]]; then
+    echo "[ERROR] No game install at: $(dirname "$REMOTE_SV")"
+    echo "        Check WIN_ROOT / DECK_SV at the top of this script."
+    exit 6
+  fi
+
+  mkdir -p "$REMOTE_SV"
   cp -r "$LOCAL_SV"/. "$REMOTE_SV"/
 
   if [[ "$PLATFORM" == "deck" ]]; then
@@ -93,7 +101,7 @@ push() {
       echo "[ERROR] Missing local AddOns: $LOCAL_ADDONS"
       exit 5
     fi
-    mkdir -p "$REMOTE_ADDONS" 2>/dev/null || true
+    mkdir -p "$REMOTE_ADDONS"
     cp -r "$LOCAL_ADDONS"/. "$REMOTE_ADDONS"/
     echo "[OK] Pushed SavedVariables + AddOns (local -> deck)"
   else

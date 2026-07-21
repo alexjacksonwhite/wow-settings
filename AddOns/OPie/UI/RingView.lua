@@ -1,7 +1,9 @@
-local COMPAT, _, T = select(4, GetBuildInfo()), ...
-local PC, EV, api, iapi, configCache, vis = T.OPieCore, T.Evie, {}, {}, {}, {}
-local GameTooltip = T.NotGameTooltip or GameTooltip
+local COMPAT, ADDON, T = select(4, GetBuildInfo()), ...
+local PC, EV, XU, GameTooltip, L = T.OPieCore, T.Evie, T.exUI, T.NotGameTooltip or GameTooltip, T.L
+local api, iapi, configCache, vis = {}, {}, {}, {}
 local max, min, abs, floor, sin, cos = math.max, math.min, math.abs, math.floor, sin, cos
+local GetPartialHintRaw = PC.GetPartialHintRaw
+local MODERN, CI_ANNIVERSARY = COMPAT > 11e4, COMPAT > 2e4 and COMPAT < 3e4
 local MIN_ANIMATION_FPS, LOCKED_FRAMERATE = 20, 60 do
 	local ticks = 0
 	local function unlockTick()
@@ -14,9 +16,16 @@ local MIN_ANIMATION_FPS, LOCKED_FRAMERATE = 20, 60 do
 	end
 	EV.After(0, unlockTick)
 end
+local PROF_QUALITY_ATLAS = {} do
+	for i=1,5 do
+		PROF_QUALITY_ATLAS[i] = "Professions-Icon-Quality-Tier" .. i .. "-Small"
+	end
+	PROF_QUALITY_ATLAS[6] = "Professions-ChatIcon-Quality-12-Tier1"
+	PROF_QUALITY_ATLAS[7] = "Professions-ChatIcon-Quality-12-Tier2"
+end
 
 local Slices, GhostIndication, IndicatorFactories = {}, {}, {}
-local CreateIndicator, ActiveIndicatorFactory, LastRegisteredIndicatorFactory = T.Mirage.CreateIndicator
+local ActiveIndicatorFactory, LastRegisteredIndicatorFactory
 
 local function assert(condition, text, level)
 	return condition or error(text, (level or 1)+1)((0)[0])
@@ -50,6 +59,25 @@ end
 local function FramePool_IteratedReleaseAll(pool)
 	while pool:GetNextActive() do
 		pool:ReleaseAll()
+	end
+end
+local CreateIndicator do
+	local gx do
+		local b = ([[Interface\AddOns\%s\gfx\]]):format(ADDON)
+		gx = {
+			BorderLow = b .. "borderlo",
+			BorderHigh = b .. "borderhi",
+			OuterGlow = b .. "oglow",
+			InnerGlow = b .. "iglow",
+			Ribbon = b .. "ribbon",
+			CooldownStar = [[Interface\cooldown\star4]],
+			CooldownSpark = b .. "spark",
+			IconMask = b .. "iconmask",
+			White128 = b .. "white128",
+		}
+	end
+	function CreateIndicator(name, parent, size, nested)
+		return XU:Create("OPie:MirageIndicator", name, parent, size, nested, gx)
 	end
 end
 
@@ -116,6 +144,24 @@ end
 local function setIndicationShown(shown)
 	mainFrame:SetShown(shown)
 	proxyFrame:SetShown(shown)
+end
+if MODERN then
+	local s = CreateFrame("StatusBar", nil, mainFrame)
+	s:SetPoint("CENTER")
+	s:SetSize(100, 1)
+	s:SetStatusBarTexture("Interface/Buttons/White8x8")
+	s:SetAlpha(0)
+	s:SetMinMaxValues(-2^-20, 1)
+	s:SetValue(0)
+	local t, lastTarget = s:GetStatusBarTexture(), 0
+	function iapi.updateReadyGlowValue(target)
+		if target then
+			lastTarget = target
+			s:SetValue(target, 1)
+		end
+		local _, _, _, _, w = t:GetTexCoord()
+		centerGlow:SetAlpha(w or lastTarget)
+	end
 end
 
 local function setAngle(self, angle, radius)
@@ -258,15 +304,19 @@ do -- GhostIndication
 end
 
 local SwitchIndicatorFactory, ValidateIndicator do
-	local CURRENT_API_LEVEL, REQ_API_LEVEL, CURRENT_API_LEVEL_OOD = 3, 3, 3
+	local CURRENT_API_LEVEL, REQ_API_LEVEL, CURRENT_API_LEVEL_OOD = 4, 3, MODERN and 4 or 3
 	local RequiredIndicatorMethods = {
 		SetPoint=0, SetScale=0, GetScale=0, SetShown=0, SetParent=0,
 		SetIcon=0, SetIconTexCoord=0, SetIconAtlas=3, SetIconVertexColor=0, SetDominantColor=0,
 		SetOverlayIcon=0, SetOverlayIconVertexColor=1,
 		SetUsable=0, SetCount=0, SetBinding=0,
 		SetCooldown=0, SetCooldownTextShown="supportsCooldownNumbers", SetShortLabel="supportsShortLabels",
+		SetCooldownDuration=MODERN and 4 or nil, SetCooldownPH="supportsCooldownPH",
 		SetEquipState=0, SetHighlighted=0, SetActive=0, SetOuterGlow=0,
 		SetQualityOverlay=2,
+	}
+	local SkipMethodOption = {
+		SetCooldownDuration="supportsCooldownPH",
 	}
 	function ValidateIndicator(apiLevel, reqAPILevel, info)
 		if apiLevel < REQ_API_LEVEL or (reqAPILevel or apiLevel) > CURRENT_API_LEVEL then
@@ -274,8 +324,8 @@ local SwitchIndicatorFactory, ValidateIndicator do
 		end
 		local f = info.CreateIndicator(nil, mainFrame, 48)
 		for k,v in pairs(RequiredIndicatorMethods) do
-			local tv = type(v)
-			if type(f[k]) ~= "function" and ((tv == "number" and apiLevel >= v) or (tv == "string" and info[v])) then
+			local tv, ao = type(v), SkipMethodOption[k]
+			if type(f[k]) ~= "function" and ((tv == "number" and apiLevel >= v) or (tv == "string" and info[v])) and not (ao and info[ao]) then
 				return false, ("Expected a function for indicator key %q, got %s."):format(k, type(f[k]))
 			end
 		end
@@ -338,6 +388,14 @@ local atlasRatio = setmetatable({}, {__index=function(t,k)
 	end
 	return r
 end})
+local MOD_PREFIX = {[0] = ""} do
+	for i=1,15 do
+		MOD_PREFIX[i] = (i % 2 < 1 and "" or "ALT-") .. (i % 4 < 2 and "" or "CTRL-") .. (i % 8 < 4 and "" or "SHIFT-") .. (i < 8 and "" or "META-")
+	end
+end
+local function GetModifierKeyState()
+	return (IsAltKeyDown() and 1 or 0) + (IsControlKeyDown() and 2 or 0) + (IsShiftKeyDown() and 4 or 0) + (IsMetaKeyDown() and 8 or 0)
+end
 local IsControllerBinding do
 	local mem = {}
 	function IsControllerBinding(b)
@@ -348,6 +406,18 @@ local IsControllerBinding do
 		end
 		return r == true
 	end
+end
+local function IsSliceBindingConflicted(slice, bind, modState)
+	local bindKey, bindMod = bind and bind:match("[^-]*.?$"), modState
+	if bindKey and bindKey ~= bind then
+		local prefix = bind:sub(1, -#bindKey-1)
+		bindMod = MOD_PREFIX[prefix] or
+		          ((bind:match("ALT%-") and 1 or 0) + (bind:match("CTRL%-") and 2 or 0) +
+		           (bind:match("SHIFT%-") and 4 or 0) + (bind:match("META%-") and 8 or 0))
+		MOD_PREFIX[prefix], bindMod = bindMod, bit.bor(modState, bindMod)
+	end
+	local b = bindKey and C_KeyBindings.GetBindingByKey(MOD_PREFIX[bindMod] .. bindKey)
+	return b and not PC:IsOpenRingSliceBinding(slice, b) and tostring(_G["BINDING_NAME_" .. b] or b) or nil
 end
 
 local getSliceColor, setIconColorOverride do
@@ -408,8 +478,9 @@ local function anchorTooltip(tt, owner, at, angle)
 		tt:SetPoint(left and "LEFT" or "RIGHT", proxyFrame, "CENTER", (vis.radius+60)*(left and s or -s), 0)
 	end
 end
-local function updateCentralElements(_self, si, _, tok, usable, state, icon, caption, _, _, _, tipFunc, tipArg, _, stext)
+local function updateCentralElements(_self, si, _, tok, usable, state, icon, caption, _, cd, cd2, tipFunc, tipArg, _, stext)
 	local osi, time = vis.oldSlice, GetTime()
+	vis.oldSlice = si
 
 	if tok then
 		local r,g,b = getSliceColor(tok, tokenIcon[tok] or icon or "Interface/Icons/INV_Misc_QuestionMark")
@@ -428,9 +499,13 @@ local function updateCentralElements(_self, si, _, tok, usable, state, icon, cap
 			tipFunc, tipArg = text and GameTooltip.AddLine, text
 		end
 		if tipFunc then
+			local bindConflict = vis.sliceBindConflict[si]
 			if not checkTipThrottle(proxyFrame, tipFunc, tipArg, time) then
 				anchorTooltip(GameTooltip, proxyFrame, configCache.TooltipAnchor, vis.angle)
 				tipFunc(GameTooltip, tipArg)
+				if bindConflict then
+					GameTooltip:AddLine("\n|cffff0000" .. (L"Slice binding conflicts with %s."):format(bindConflict), 1, 0, 0, 1)
+				end
 				GameTooltip:Show()
 			end
 		elseif GameTooltip:IsOwned(proxyFrame) then
@@ -439,27 +514,33 @@ local function updateCentralElements(_self, si, _, tok, usable, state, icon, cap
 	end
 
 	local sm = state and (state % 4 > 1) and 0.625 or 1
+	local isPartiallyHinted = state and state % 1048576 >= 524288
+	local cdHintID = isPartiallyHinted and cd == nil and cd2
 	if vis.rotPeriod ~= sm then
 		vis.rotPeriod = sm
 		setRingRotationPeriod(configCache.XTRotationPeriod*sm)
 	end
-
-	local gAnim, gEnd, oIG, usable = vis.gAnim, vis.gEnd, vis.oldIsGlowing, usable or (state and usable ~= false) or false
-	if usable ~= oIG then
-		gAnim, gEnd = usable and "in" or "out",  time + 0.3 - (gEnd and gEnd > time and (gEnd-time) or 0)
-		vis.oldIsGlowing, vis.gAnim, vis.gEnd = usable, gAnim, gEnd
-		centerGlow:SetShown(true)
+	local sUsable = usable or (state and usable ~= false) or false
+	local cdDuration = sUsable and cdHintID and GetPartialHintRaw(cdHintID, "cooldownDuration")
+	local glowAlpha = cdDuration and C_CurveUtil.EvaluateColorValueFromBoolean(cdDuration:IsZero(), 0.75, 0) or sUsable and 0.75 or 0
+	if MODERN then
+		iapi.updateReadyGlowValue(glowAlpha)
+	else
+		local GLOW_FADE_TIME, gTarget, gEnd = 0.3, vis.glowTarget, vis.glowEnd
+		if gTarget ~= glowAlpha then
+			gTarget, gEnd = glowAlpha, time + GLOW_FADE_TIME - (gEnd and gEnd > time and (gEnd-time) or 0)
+			vis.glowTarget, vis.glowEnd = gTarget, gEnd
+		end
+		if not gEnd then
+		elseif gEnd > time then
+			local r = (gEnd-time)/GLOW_FADE_TIME
+			local a = gTarget > 0 and gTarget*(1-r) or (0.75*r)
+			centerGlow:SetAlpha(a > 0 and a or 0)
+		else
+			centerGlow:SetAlpha(gTarget)
+			vis.glowEnd = nil
+		end
 	end
-	if gAnim and gEnd <= time or oIG == nil then
-		vis.gAnim, vis.gEnd = nil, nil
-		centerGlow:SetShown(usable)
-		centerGlow:SetAlpha(0.75)
-	elseif gAnim then
-		local pg = (gEnd-time)/0.3*0.75
-		local a = usable and (pg > 0.75 and 0 or (0.75 - pg)) or pg
-		centerGlow:SetAlpha(a < 0 and 0 or a)
-	end
-	vis.oldSlice = si
 end
 local function updateSlice(self, originAngle, selected, tok, usable, state, icon, _, count, cd, cd2, _tf, _ta, ext, stext)
 	local isJump, origIcon, tokIcon, jumpOtherTok, isJumpIconOverlay, isAtlasIcon = false, icon, tokenIcon[tok]
@@ -469,12 +550,19 @@ local function updateSlice(self, originAngle, selected, tok, usable, state, icon
 	end
 	icon = tokIcon or icon or "Interface/Icons/INV_Misc_QuestionMark"
 	isJumpIconOverlay, isAtlasIcon = isJump and icon == 188515, icon == origIcon and state % 524288 >= 262144 or tokIcon and icon == tokIcon and iconIsAtlas[icon]
-	local active, overlay, faded, usableCharge = state % 2 >= 1, state % 4 >= 2, not usable, usable or (state % 128 >= 64)
+	local active, overlay, faded, isRecharge = state % 2 >= 1, state % 4 >= 2, not usable, state % 128 >= 64
 	local isInContainer, isInInventory, isQuestStartItem = state % 256 >= 128, state % 512 >= 256, tokenQuest[tok] or (state % 64 >= 32)
 	local isDisenchanting = state % 262144 >= 131072
+	local isPartiallyHinted = state % 1048576 >= 524288
+	local cdHintID, holdCount = isPartiallyHinted and cd == nil and cd2, isPartiallyHinted and state % 2097152 >= 1048576
 	local onCooldown, noMana, noRange, qual = cd and cd > 0, state % 16 >= 8, state % 32 >= 16, state % qualMod
+	local usableCharge = usable or isRecharge
+	cd2 = cd and cd2 or nil
 	qual = qual >= qualModLow and qualMap[qual - qual % qualModLow] or 0
 	self[isAtlasIcon and "SetIconAtlas" or "SetIcon"](self, icon, isAtlasIcon and atlasRatio[icon] or 1)
+	if isAtlasIcon and state % 4194304 >= 2097152 then
+		self:SetIconTexCoord(4/64, 60/64, 4/64, 60/64)
+	end
 	if ext then securecall(applyExtIconCoord, self, ext) end
 	if not (ext and securecall(applyExtIconVertexColor, self, ext)) then
 		self:SetIconVertexColor(1, 1, 1)
@@ -497,17 +585,32 @@ local function updateSlice(self, originAngle, selected, tok, usable, state, icon
 		self:SetOverlayIcon("Interface/Buttons/UI-GroupLoot-DE-Up", 20, 20)
 		self:SetOverlayIconVertexColor(1,1,1)
 	else
-		self:SetOverlayIcon(isQuestStartItem and "Interface\\MINIMAP\\TRACKING\\OBJECTICONS", 21, 28, 40/256, 64/256, 32/64, 1)
+		local o = CI_ANNIVERSARY and -32/256 or 0
+		self:SetOverlayIcon(isQuestStartItem and "Interface\\MINIMAP\\TRACKING\\OBJECTICONS", 21, 28, 40/256 + o, 64/256 + o, 32/64, 1)
 		self:SetOverlayIconVertexColor(1,1,1)
 	end
 	if ActiveIndicatorFactory.supportsShortLabels then
 		self:SetShortLabel(configCache.ShowShortLabels and (tokenLabel[tok] or stext) or "")
 	end
-	self:SetQualityOverlay(qual)
-	self:SetCooldown(cd, cd2, usableCharge)
+	self:SetQualityOverlay(qual, PROF_QUALITY_ATLAS[qual])
+	local hideCount = configCache.ShowOneCount and 0 or 1
+	local showCount = MODERN and issecretvalue(count) or ((count or 0) > hideCount)
+	self:SetCount(showCount and count, holdCount)
+	if not (cdHintID and not cd) then
+		self:SetCooldown(cd, cd2, usableCharge)
+	elseif ActiveIndicatorFactory.supportsCooldownPH then
+		self:SetCooldownPH(cdHintID, GetPartialHintRaw, holdCount)
+	elseif ActiveIndicatorFactory.apiLevel >= 4 then
+		local duration = GetPartialHintRaw(cdHintID, isRecharge and "chargeDuration" or "cooldownDuration")
+		if duration then
+			self:SetCooldownDuration(duration, isRecharge)
+		else
+			self:SetCooldown(0, 0, usableCharge)
+		end
+	else
+		self:SetCooldown(0, 0, usableCharge)
+	end
 	self:SetEquipState(isInContainer, isInInventory)
-	local ct = configCache.ShowOneCount and 0 or 1
-	self:SetCount((count or 0) > ct and count)
 	self:SetActive(active)
 	self:SetHighlighted(selected and not faded)
 end
@@ -528,26 +631,41 @@ end
 local function callElementUpdate(self, f, si, ni, a1, a2)
 	return true, f(self, a1, a2, ambiguateToken(PC:GetOpenRingSliceAction(si, ni)))
 end
-local function updateSliceBindings(imode)
-	local showSliceBinds, _, sliceBind, sliceBind2 = configCache.ShowKeys
+vis.sliceBindConflict = {}
+local function updateSliceBindings(imode, curModState)
+	local showSliceBinds, useSliceBinds = configCache.ShowKeys, configCache.SliceBinding
+	curModState = curModState or GetModifierKeyState()
 	imode = showSliceBinds and (imode or PC:GetCurrentInputs())
+	local _, sliceBind, sliceBind2, c1, c2
 	for i=1, vis.count do
-		if showSliceBinds then
+		if useSliceBinds then
 			_, _, sliceBind, sliceBind2 = PC:GetOpenRingSlice(i)
-			if sliceBind2 then
-				local c1, c2 = IsControllerBinding(sliceBind), IsControllerBinding(sliceBind2)
+			c1, c2 = IsSliceBindingConflicted(i, sliceBind, curModState), IsSliceBindingConflicted(i, sliceBind2, curModState)
+			if c2 then
+				sliceBind2 = nil
+			end
+			if c1 then
+				sliceBind, sliceBind2 = sliceBind2, nil
+			end
+			vis.sliceBindConflict[i] = (c1 and c2 and '"|cffffffff' .. c1 .. '|r", "|cffffffff' .. c2 .. '|r"')
+			                           or (c1 or c2) and ('"|cffffffff' .. (c1 or c2) .. '|r"') or nil
+			if showSliceBinds and sliceBind and sliceBind2 then
+				c1, c2 = IsControllerBinding(sliceBind), IsControllerBinding(sliceBind2)
 				if c1 ~= c2 and (imode == "stick") == c2 then
 					sliceBind = sliceBind2
-				else
-					sliceBind = sliceBind or sliceBind2
 				end
 			end
+		else
+			vis.sliceBindConflict[i] = nil
 		end
-		Slices[i]:SetBinding(sliceBind or nil)
+		Slices[i]:SetBinding(showSliceBinds and (sliceBind or sliceBind2) or nil)
 	end
 	configCache.lastBindingMode = imode
 end
 
+local function forceMultiUpdate()
+	vis.schedMultiUpdate = 0
+end
 local function OnUpdate_CheckAlpha(self, count)
 	local ea = self:GetEffectiveAlpha()
 	if vis.oldEA ~= ea then
@@ -582,6 +700,12 @@ local function OnUpdate_Main(self, elapsed)
 	vis.angle = (adiff < abound or frameRate < MIN_ANIMATION_FPS) and angle or (oangle + arotDirection * abound) % 360
 	centerPointer:SetRotation(vis.angle/180*3.1415926535898 - 90/180*3.1415926535898)
 
+	local modState = GetModifierKeyState()
+	local modStateChanged, mut = vis.omState ~= modState, vis.schedMultiUpdate or 0
+	if modStateChanged or lastBindingMode and lastBindingMode ~= imode then
+		updateSliceBindings(imode, modState)
+	end
+
 	local si = qaid or (count <= 0 and 0) or isActiveRadius and
 		(floor(((90-angle - offset) * count/360 + 0.5) % count) + 1) or 0
 	securecall(callElementUpdate, self, updateCentralElements, si, nil, si)
@@ -599,11 +723,8 @@ local function OnUpdate_Main(self, elapsed)
 	end
 	OnUpdate_CheckAlpha(self, count)
 
-	local cmState, mut = (IsShiftKeyDown() and 1 or 0) + (IsControlKeyDown() and 2 or 0) + (IsAltKeyDown() and 4 or 0) + (IsMetaKeyDown() and 8 or 0), vis.schedMultiUpdate or 0
-	if vis.omState == cmState and mut < 0  then
-		vis.schedMultiUpdate = mut + elapsed
-	else
-		vis.omState, vis.schedMultiUpdate = cmState, -0.05
+	if modStateChanged or mut >= 0 then
+		vis.omState, vis.schedMultiUpdate = modState, -0.05
 		for i=1,count do
 			local originAngle = 90 - (i-1)*360/count - offset
 			securecall(callElementUpdate, Slices[i], updateSlice, i, nil, originAngle, si == i)
@@ -622,9 +743,8 @@ local function OnUpdate_Main(self, elapsed)
 				end
 			end
 		end
-	end
-	if lastBindingMode and lastBindingMode ~= imode then
-		updateSliceBindings(imode)
+	else
+		vis.schedMultiUpdate = mut + elapsed
 	end
 	GhostIndication:OnUpdate(elapsed)
 end
@@ -712,9 +832,11 @@ function iapi:Show(_, _, fastOpen)
 	end
 	setupTransitionAnimation(fastOpen and "fast-in" or "in", OnUpdate_ZoomIn)
 	setIndicationShown(true)
-	if configCache.DeclutterOnOpen and COMPAT > 11e4 then
+	if configCache.DeclutterOnOpen and MODERN then
 		FramePool_IteratedReleaseAll(LootAlertSystem.alertFramePool)
 	end
+	EV.SPELL_UPDATE_CHARGES = forceMultiUpdate
+	EV.SPELL_UPDATE_COOLDOWN = forceMultiUpdate
 end
 function iapi:Hide()
 	setupTransitionAnimation("out", OnUpdate_ZoomOut)
@@ -723,6 +845,8 @@ function iapi:Hide()
 		GameTooltip:Hide()
 	end
 	wipeTokenCache()
+	EV.UnregisterEvent("SPELL_UPDATE_CHARGES", forceMultiUpdate)
+	EV.UnregisterEvent("SPELL_UPDATE_COOLDOWN", forceMultiUpdate)
 end
 
 function api:SetDisplayOptions(token, icon, label, r,g,b)
@@ -747,6 +871,8 @@ function api:SetIconDefaultColor(icon, r,g,b)
 	setIconColorOverride(icon, r,g,b)
 end
 
+api.GetPartialHint = PC.GetPartialHint -- ... <-- (_, hintID, aspect)
+
 function api:RegisterIndicatorConstructor(key, info)
 	assert(type(key) == "string" and type(info) == "table", 'Syntax: OPieUI:RegisterIndicatorConstructor("key", infoTable)', 2)
 	local func, apiLevel, iname, reqAPILevel = info.CreateIndicator, info.apiLevel, info.name, info.reqAPILevel
@@ -758,8 +884,11 @@ function api:RegisterIndicatorConstructor(key, info)
 	assert(type(reqAPILevel) == "number" or reqAPILevel == nil, 'RegisterIndicatorConstructor: info.reqAPILevel, if set, must be a number', 2)
 	assert(type(onPAC) == "function" or onPAC == nil, 'RegisterIndicatorConstructor: info.onParentAlphaChanged, if set, must be a function', 2)
 
+	if MODERN and key == "elvui" and apiLevel == 4 then
+		apiLevel = 3 -- Does not implement SetCooldownDuration; can't render cooldowns in combat
+	end
 	local mainPool, err = ValidateIndicator(apiLevel, reqAPILevel, info)
-	local fbKey = key == "elvui" and (COMPAT > 11e4 and "fixedFrameBuffering" or COMPAT > 2e4 and "fixedFrameBufferingClassic" or "fixedFrameBufferingEra")
+	local fbKey = key == "elvui" and (MODERN and "fixedFrameBuffering" or COMPAT > 2e4 and "fixedFrameBufferingClassic" or "fixedFrameBufferingEra")
 	if fbKey and not info[fbKey] then
 		-- BUG[2408/11.0.2,1.15.4,4.4.1]: Showing buffered frames while a model frame is visible can crash to desktop with an assertion failure (test builds)/restart the renderer in a loop/crash the client
 		mainPool, err = nil, 'Disabled to avoid triggering a client crash (missing flag: ' .. fbKey .. ').'
@@ -772,6 +901,7 @@ function api:RegisterIndicatorConstructor(key, info)
 		ghostPool = {},
 		supportsCooldownNumbers = not not info.supportsCooldownNumbers,
 		supportsShortLabels = not not info.supportsShortLabels,
+		supportsCooldownPH = not not info.supportsCooldownPH,
 		onParentAlphaChanged = onPAC,
 		err = err,
 	}
@@ -787,6 +917,13 @@ for k,v in pairs({IndicatorFactory="_",
 }) do
 	PC:RegisterOption(k,v)
 end
-api:RegisterIndicatorConstructor("mirage", T.Mirage)
+api:RegisterIndicatorConstructor("mirage", {
+	name="OPie",
+	apiLevel=4,
+	CreateIndicator=CreateIndicator,
+
+	supportsCooldownNumbers=true,
+	supportsShortLabels=true,
+})
 
 T.OPieUI, OPie.UI = iapi, api

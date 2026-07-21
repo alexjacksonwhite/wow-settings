@@ -1,7 +1,6 @@
 # Baganator
 
-## [783](https://github.com/TheMouseNest/Baganator/tree/783) (2026-01-27)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/782...783) 
+## [814](https://github.com/TheMouseNest/Baganator/tree/814) (2026-07-21)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/813...814) 
 
-- Fix Housing category triggering on classic  
-- Add in "Housing" category + section  
+- Vanilla: Update toc for 1.15.9  

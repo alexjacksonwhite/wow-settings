@@ -1,0 +1,12 @@
+commit b8668eb468e8d89a8892db6675a8b27e94e902a6
+Author: skogler <1032405+skogler@users.noreply.github.com>
+Date:   Sat Feb 28 00:13:36 2026 +0100
+
+    Improve README
+
+commit 554d03590a1715f7afcadd5d461a33fb84993b26
+Author: skogler <1032405+skogler@users.noreply.github.com>
+Date:   Fri Feb 27 23:05:54 2026 +0100
+
+    Add version 1.0.0
+

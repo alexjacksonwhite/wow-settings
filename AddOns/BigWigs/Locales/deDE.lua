@@ -2,9 +2,17 @@ local _, addonTbl = ...
 local L = addonTbl.API:NewLocale("BigWigs", "deDE")
 if not L then return end
 
+L.tempRenameFeat = "Du kannst alle Bossfähigkeiten nun |cFF436EEEUmbenennen|r in den erweiterten Einstellungen (>>) in der Umbenennen Registerkarte."
+
 -- API.lua
 L.showAddonBar = "Das Addon '|cFF436EEE%s|r' hat die Leiste '%s' erstellt."
-L.requestAddonProfile = "Das Addon '|cFF436EEE%s|r' hat gerade eine Kopie des Profil Export-Strings erstellt."
+L.requestAddonProfile = "Das Addon '|cFF436EEE%s|r' hat soeben eine Kopie des Exportstrings für das Profil |cFF33FF99'%s'|r erstellt."
+L.shortMinutesAndSeconds = "%d Min %d Sek" -- 1 Minute 2 Seconds
+L.shortSecondsOnly = "%d Sek" -- 28 Seconds
+L.shortSubTenSeconds = "%.1f Sek" -- 3.2 Seconds
+L.accept = "Annehmen"
+L.cancel = "Abbrechen"
+L.confirm_profile_swap = "Das Addon |cFF436EEE\"%s\"|r möchte das BigWigs Profil automatisch wechseln zu:\n\n|cFF33FF99\"%s\"|r\n\nBist Du sicher, dass dies geschehen soll?"
 
 -- Core.lua
 L.berserk = "Berserker"
@@ -58,7 +66,6 @@ L.outOfDateAddOnPopup = "Das |cFF436EEE%s|r Addon ist veraltet!"
 L.outOfDateAddOnRaidWarning = "Das |cFF436EEE%s|r Addon ist veraltet! Du nutzt v%d.%d.%d doch aktuell ist v%d.%d.%d!"
 L.disabledAddOn = "Du hast das Addon |cFF436EEE%s|r deaktiviert, Timer werden nicht angezeigt."
 L.removeAddOn = "Bitte entferne '|cFF436EEE%s|r', da es durch '|cFF436EEE%s|r' ersetzt wurde."
-L.alternativeName = "%s (|cFF436EEE%s|r)"
 L.outOfDateContentPopup = "WARNUNG!\nDu hast |cFF436EEE%s|r aktualisiert, aber Du musst auch das Haupt |cFF436EEEBigWigs|r Addon aktualisieren.\nAndernfalls wird die Funktionalität eingeschränkt sein."
 L.outOfDateContentRaidWarning = "|cFF436EEE%s|r benötigt Version %d des Haupt |cFF436EEEBigWigs|r Addons zur korrekten Funktion, allerdings hast Du Version %d."
 L.addOnLoadFailedWithReason = "BigWigs konnte das Addon |cFF436EEE%s|r nicht laden wegen %q. Bitte den Entwicklern melden!"
@@ -142,7 +149,7 @@ L.configure = "Einstellungen"
 L.resetPositions = "Positionen zurücksetzen"
 L.selectEncounter = "Wähle Begegnung"
 L.privateAuraSounds = "Private Aurasounds"
-L.privateAuraSounds_desc = "Private Auren können nicht normal verfolgt werden, aber es kann ein wiederzugebender Sound festgelegt werden, wenn Du von der Fähigkeit betroffen bist."
+L.privateAuraSounds_desc = "Private Auren können nicht normal verfolgt werden, aber es kann ein wiederzugebender Sound festgelegt werden, wenn der Debuff der Fähigkeit auf Dich angewandt wird."
 L.listAbilities = "Fähigkeiten im Chat auflisten"
 
 L.dbmFaker = "Täusche DBM Nutzung vor"
@@ -220,12 +227,20 @@ L.healer = "|cFFFF0000Warnungen nur für Heiler.|r "
 L.tankhealer = "|cFFFF0000Warnungen nur für Tanks und Heiler.|r "
 L.dispeller = "|cFFFF0000Warnungen nur für Banner.|r "
 
+L.renames = "Umbenennen"
+L.noteLabel = "%s (|cFFFFFF99%s|r)"
+L.renameLabel = "%s (|cFF3366FF%s|r)"
+L.renameHeader = "Einen benutzerdefinierten Namen für die Fähigkeit festlegen. Dieser Text wird an Stelle des Zaubernamens in allen Nachrichten und Leisten genutzt.\n\n"
+L.spellName = "Zaubername"
+L.spellNameResetDesc = "Diese Fähigkeit hat standardmäßig einen benutzerdefinierten Namen, auf die Schaltfläche klicken um den Originalnamen zu verwenden (normalerweise ein Zaubername)."
+
 -- Sharing.lua
 L.import = "Importieren"
-L.import_info = "Nach der Eingabe eines Strings kann gewählt werden welche Einstellungen importiert werden sollen.\nWenn Einstellungen im Import-String nicht verfügbar sind, sind diese nicht wählbar.\n\n|cffff4411Dieser Import betrifft nur allgemeine Einstellungen und keine Boss-spezifischen Einstellungen.|r"
+L.import_info = "Nach der Eingabe eines Strings kann gewählt werden welche Einstellungen importiert werden sollen.\nWenn Einstellungen im Import-String nicht verfügbar sind, sind diese nicht wählbar."
 L.import_info_active = "Zu importierende Teile auswählen und auf Importieren Button klicken."
 L.import_info_none = "|cFFFF0000Der Import-String ist inkompatibel oder veraltet.|r"
 L.export = "Exportieren"
+L.export_core = "Kern exportieren"
 L.export_info = "Zu exportierende und zu teilende Einstellungen wählen.\n\n|cffff4411Es können nur allgemeine Einstellungen geteilt werden und keine Boss-spezifischen Einstellungen.|r"
 L.export_string = "Export-String"
 L.export_string_desc = "BigWigs String kopieren zum Teilen der Einstellungen."
@@ -277,23 +292,38 @@ L.mythicplus_settings_export_desc = "Alle Mythisch+ Einstellungen exportieren."
 L.imported_battleres_settings = "Battle Res Einstellungen"
 L.battleres_settings_import_desc = "Alle Battle Res Einstellungen importieren."
 L.battleres_settings_export_desc = "Alle Battle Res Einstellungen exportieren."
+L.imported_privateAuras_settings = "Private Auren Einstellungen"
+L.privateAuras_settings_import_desc = "Alle Private Auren Einstellungen importieren."
+L.privateAuras_settings_export_desc = "Alle Private Auren Einstellungen exportieren."
+L.imported_combattimer_settings = "Kampf-Timer Einstellungen"
+L.combattimer_settings_import_desc = "Alle Kampf-Timer Einstellungen importieren."
+L.combattimer_settings_export_desc = "Alle Kampf-Timer Einstellungen exportieren."
+L.export_bosses = "Bosse exportieren"
+L.export_bosses_info = "Die Konfiguration aller Bosse in den unten gewählten Zonen wird exportiert."
+L.raids_section = "Schlachtzüge"
+L.expansion_dungeons_section = "Dungeons der Erweiterung"
+L.seasonal_dungeons_section = "Dungeons der Saison"
+L.confirm_import_addon_boss_settings = "Das Addon |cFF436EEE\"%s\"|r möchte automatisch die BigWigs Boss Einstellungen für alle Bosse in den folgenden Zonen ändern:\n\n|cFFFFFF99%s|r\n\nDies wird auf das folgende Profil angewandt:\n\n|cFF33FF99\"%s\"|r\n\nBist Du sicher, dass Du dies tun willst?"
 
 -- InstanceSharing.lua
---L.sharing_window_title = "Share Boss Settings"
---L.sharing_flags = "General Settings"
---L.sharing_flags_desc = "Import settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
---L.sharing_export_flags_desc = "Export settings which control things like 'show bar', 'play sound', 'show message' etc.\nThese cover most checkboxes in an abilities settings."
---L.sharing_sounds_desc = "Import which sounds to play for abilities."
---L.sharing_export_sounds_desc = "Export which sounds to play for abilities."
---L.sharing_private_auras = "Private Auras"
---L.sharing_private_auras_desc = "Import the configured Private Auras sounds."
---L.sharing_export_private_auras_desc = "Export the configured Private Auras sounds."
---L.sharing_colors_desc = "Import the color settings for bars and messages."
---L.sharing_export_colors_desc = "Export the color settings for bars and messages."
---L.confirm_instance_import = "The selected settings you are about to import will overwrite the settings in your currently selected profile:\n\n|cFF33FF99\"%s\"|r\n\nInstance:\n|cFFBB66FF\"%s\"|r\n\nAre you sure you want to do this?"
---L.status_text_paste_import = "Paste a valid import string"
---L.exporting_instance = "Exporting |cFFBB66FF%s|r" -- Exporting Molten Core
---L.importing_instance = "Importing |cFFBB66FF%s|r" -- Importing Molten Core
+L.sharing_window_title = "Boss Einstellungen teilen"
+L.sharing_flags = "Allgemeine Einstellungen"
+L.sharing_flags_desc = "Einstellungen wie 'Leiste anzeigen', 'Sound abspielen', 'Nachricht anzeigen' etc. importieren.\nDiese Decken die meisten Kontrollkästchen der Fähigkeiten ab."
+L.sharing_export_flags_desc = "Einstellungen wie 'Leiste anzeigen', 'Sound abspielen', 'Nachricht anzeigen' etc. exportieren.\nDiese Decken die meisten Kontrollkästchen der Fähigkeiten ab."
+L.sharing_renames_desc = "Importiert die benutzerdefinierten Umbenennungen."
+L.sharing_export_renames_desc = "Exportiert die benutzerdefinierten Umbenennungen."
+L.sharing_sounds_desc = "Importiert, welche Sounds für Fähigkeiten abgespielt werden."
+L.sharing_export_sounds_desc = "Exportiert, welche Sounds für Fähigkeiten abgespielt werden."
+L.sharing_private_auras = "Private Auren"
+L.sharing_private_auras_desc = "Die konfigurierten privaten Aura Sounds importieren."
+L.sharing_export_private_auras_desc = "Die konfigurierten privaten Aura Sounds exportieren."
+L.sharing_colors_desc = "Importiert die Farbeinstellungen für Leisten und Nachrichten."
+L.sharing_export_colors_desc = "Exportiert die Farbeinstellungen für Leisten und Nachrichten."
+L.confirm_instance_import = "Die zum Import gewählten Einstellungen überschreiben die Einstellungen im derzeit gewählten Profil:\n\n|cFF33FF99\"%s\"|r\n\nInstanz:\n|cFFBB66FF\"%s\"|r\n\nBist Du sicher?"
+L.status_text_paste_import = "Gültigen Importstring einfügen"
+L.exporting_instance = "Exportiere |cFFBB66FF%s|r" -- Exporting Molten Core
+L.importing_instance = "Importiere |cFFBB66FF%s|r" -- Importing Molten Core
+L.share = "Teilen"
 
 -- Statistics
 L.statistics = "Statistiken"
@@ -330,7 +360,8 @@ L.N10 = "Normal 10"
 L.N25 = "Normal 25"
 L.H10 = "Heroisch 10"
 L.H25 = "Heroisch 25"
---L.titan = "Titan" -- Chinese-only "Titan Reforged" servers
+L.titan = "Titan" -- Chinese-only "Titan Reforged" servers
+L.mythic_flex = "Mythisch (Flex)" -- Mythic (Flexible 15-25 player raids)
 
 -----------------------------------------------------------------------
 -- TOOLS
@@ -338,6 +369,25 @@ L.H25 = "Heroisch 25"
 
 L.tools = "Werkzeuge"
 L.toolsDesc = "BigWigs bietet verschiedene Werkzeuge oder Features der \"Lebensqualität\" zur Beschleunigung und Vereinfachung von Bossbegegnungen."
+
+L.reloadUIWarning = "Die Änderung dieser Funktion lädt das Interface neu und zeigt kurz den Ladebildschirm an. Bist Du sicher?"
+L.qualityOfLife = "Lebensqualität"
+L.notYetImplemented = "Noch nicht implementiert" -- When a feature hasn't been implemented yet
+
+-----------------------------------------------------------------------
+-- AutoInvite.lua
+--
+
+L.autoInviteTitle = "Automatische Einladung"
+L.autoInviteDesc = "Spieler automatisch in die Gruppe einladen, wenn sie eines der festgelegten Wörter aus der untenstehenden Liste flüstern."
+L.yes = "Ja"
+L.no = "Nein"
+L.addWords = "Wörter hinzufügen"
+L.removeWords = "Wörter entfernen (Klicken zum Entfernen)"
+L.invalidWordWarning = "Wort muss klein geschrieben und noch nicht in der Liste sein."
+L.groupIsFullConvertToRaid = "Gruppe ist voll. Zu Schlachtzug konvertieren?"
+L.whisperToPlayerMyGroupIsFull = "[BigWigs] Meine Gruppe ist jetzt voll."
+L.keywordDetectedInvitingPlayer = "Schlüsselwort erkannt, lade %s ein."
 
 -----------------------------------------------------------------------
 -- AutoRole.lua
@@ -352,7 +402,7 @@ L.autoRoleExplainer = "Jedes mal, wenn einer Gruppe beigetreten wird, oder die T
 
 L.battleResTitle = "Battle Res"
 L.battleResDesc = "Zeigt ein Symbol an, welches die Anzahl der verfügbaren Battle Res Aufladungen sowie die Zeit bis zur nächsten Aufladung anzeigt."
-L.battleResDesc2 = "\nDer |cFF33FF99Battle Res Verlauf|r wird im Tooltip beim Überfahren des Symbols mit der Maus angezeigt.\n\n"
+L.battleResDesc2 = "\nDer |cFF33FF99Battle Res Verlauf|r wird im Tooltip beim Überfahren des Symbols mit der Maus angezeigt.\nHinweis: Dieser Tooltip wird nur außerhalb des Kampfes angezeigt.\n\n"
 L.battleResHistory = "Battle Res Verlauf:"
 L.battleResResetAll = "Alle Battle Res Einstellungen auf ihre Standardwerte zurücksetzen."
 L.battleResDurationText = "Dauer Text"
@@ -365,11 +415,51 @@ L.iconTextureSpellIDError = "Es muss eine gültige Zauber ID zur Nutzung der Sym
 L.battleResModeIcon = "Modus: Symbol"
 L.battleResModeText = "Modus: Nur Text"
 L.battleResModeTextTooltip = "Es wird vorübergehend ein Hintergrund angezeigt, um beim Bewegen der Battle Res Funktion behilflich zu sein und den Mouseover Bereich anzuzeigen."
-L.battleResNoteTooltip = "Hinweis: Dieser Tooltip wird nur außerhalb des Kampfes angezeigt."
+
+-----------------------------------------------------------------------
+-- CombatTimer.lua
+--
+
+L.combatTimerTitle = "Kampf-Timer"
+L.anyCombatTimer = "Timer für jeden Kampf"
+L.anyCombatTimerDesc = "Ein Timer, welcher die Kampfdauer anzeigt, mit einem Tooltip des Kampfverlaufs."
+L.anyCombatTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tKampfverlauf"
+L.bossCombatTimer = "Timer für Bosskämpfe"
+L.bossCombatTimerDesc = "Ein Timer, welcher die Kampfdauer für Bossbegegnungen anzeigt, mit einem Tooltip des Kampfverlaufs für Bosse."
+L.bossCombatTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tBoss Kampfverlauf"
+L.bossStagesTimer = "Phasen-Timer für Bosskämpfe"
+L.bossStagesTimerDesc = "Ein Timer, welcher bei jeder neuen Phase einer Bossbegegnung zurückgesetzt wird, mit einem Tooltip des Phasenverlaufs für Bosse. Nur bei Bossen mit mehreren Phasen aktiv."
+L.bossStagesTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tBoss Phasenverlauf"
+L.instanceTimer = "Instanz-Timer"
+L.instanceTimerDesc = "Ein Timer, welcher die Dauer einer Instanz anzeigt (Dungeon/Schlachtzug/etc), mit einem Tooltip des Instanzverlaufs."
+L.instanceTimerTooltip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tInstanzverlauf"
+
+L.backgroundColor = "Hintergrundfarbe"
+L.inactive = "Inaktiv"
+L.whenInactive = "Bei Inaktivität"
+L.doNothing = "Nichts tun"
+L.hide = "Verstecken"
+L.colorFade = "Farbe/Verblassen"
+L.inProgress = "Im Gange"
+L.textFormat = "Textformat"
+L.tooltipHistoryMaxLines = "Verlauf: Max Zeilen"
+L.tooltipHistoryMaxLinesDesc = "Legt fest, wie viele Zeilen des Verlaufs im Tooltip dargestellt werden."
+L.tooltipHistoryResetConditions = "Verlauf: Rücksetzbedingungen"
+L.tooltipHistoryResetConditionsDesc = "Auswählen, unter welchen Bedingungen der Tooltip Verlauf zurückgesetzt wird."
+L.enteringRaid = "Betreten eines Schlachtzuges"
+L.enteringDungeon = "Betreten eines Dungeons"
+L.startingMythicKeystone = "Starten einer Mythic+"
+L.historyTimeFormat = "Verlauf: Zeitformat"
+L.twelveHour = "12 Stunden"
+L.twentyFourHour = "24 Stunden"
+L.hideTooltipInCombat = "Tooltip im Kampf verstecken"
+L.customText = "Angepasster Text (Muss %s enthalten)"
 
 -----------------------------------------------------------------------
 -- Keystones.lua
 --
+
+L.keys = "Schlüsselsteine"
 
 L.keystoneTitle = "BigWigs Schlüsselsteine"
 L.keystoneHeaderParty = "Gruppe"
@@ -417,7 +507,7 @@ L.keystoneViewerOpen = "Schlüsselstein Anzeige öffnen"
 L.keystoneViewerKeybindingExplainer = "\n\nEs kann eine Tastenbelegung zum Öffnen der Schlüsselstein Anzeige festgelegt werden:\n\n"
 L.keystoneViewerKeybindingDesc = "Tastenbelegung zum Öffnen der Schlüsselstein Anzeige wählen."
 L.keystoneClickToWhisper = "Zum Anflüstern klicken"
-L.keystoneClickToTeleportNow = "\nZum dorthin teleportieren klicken"
+L.keystoneClickToTeleportNow = "\nZum dorthin Teleportieren klicken"
 L.keystoneClickToTeleportCooldown = "\nTeleport nicht möglich, Zauber klingt ab"
 L.keystoneClickToTeleportNotLearned = "\nTeleport nicht möglich, Zauber nicht erlernt"
 L.keystoneHistoryRuns = "Gesamt: %d"
@@ -430,6 +520,9 @@ L.keystoneTimeUnder = "|cFF33FF99-%02d:%02d|r"
 L.keystoneTimeOver = "|cFFFF4411+%02d:%02d|r"
 L.keystoneTeleportTip = "Dungeonnamen unten anklicken um direkt zum Dungeoneingang zu |cFF33FF99TELEPORTIEREN|r."
 L.keystoneTimerunner = "|A:timerunning-glues-icon:14:14|aDies ist ein Zeitläufer Charakter." -- Note: Timerunning is a mode like "Legion Remix", it is NOT the same as Timewalking
+L.keystoneSlashKeys = "Den |cFF33FF99/keys|r Slash-Befehl registrieren"
+L.keystoneSlashKeystone = "Den |cFF33FF99/keystone|r Slash-Befehl registrieren"
+L.unavailableWhilstInCombat = "Im Kampf nicht verfügbar"
 
 -- It doesn't really matter what you call it as long as it's recognizable and limited to ~6 characters
 L.keystoneShortName_TheRookery = "ROOK"
@@ -458,7 +551,22 @@ L.keystoneShortName_VaultOfTheWardens = "VOTW"
 L.keystoneShortName_ReturnToKarazhanLower = "LKARA"
 L.keystoneShortName_ReturnToKarazhanUpper = "UKARA"
 L.keystoneShortName_CathedralOfEternalNight = "COEN"
-L.keystoneShortName_SeatOfTheTriumvirate = "SOTT"
+L.keystoneShortName_SeatOfTheTriumvirate = "SEAT"
+L.keystoneShortName_WindrunnerSpire = "SPIRE"
+L.keystoneShortName_MagistersTerrace = "MT"
+L.keystoneShortName_MaisaraCaverns = "CAVERN"
+L.keystoneShortName_NexusPointXenas = "XENAS"
+L.keystoneShortName_AlgetharAcademy = "AA"
+L.keystoneShortName_Skyreach = "SKY"
+L.keystoneShortName_PitOfSaron = "PIT"
+L.keystoneShortName_KingsRest = "REST"
+L.keystoneShortName_TempleOfSethraliss = "TEMPLE"
+L.keystoneShortName_RubyLifePools = "POOLS"
+L.keystoneShortName_TheBlindingVale = "VALE"
+L.keystoneShortName_VoidscarArena = "ARENA"
+L.keystoneShortName_DenOfNalorakk = "DEN"
+L.keystoneShortName_MurderRow = "MURDER"
+L.keystoneShortName_AltarOfFangs = "ALTAR"
 
 -- These short names are for the bar that shows during the Mythic+ countdown
 -- Use the real dungeon names but make them shorter to fit on the bar better
@@ -489,6 +597,21 @@ L.keystoneShortName_ReturnToKarazhanLower_Bar = "Unteres Kara"
 L.keystoneShortName_ReturnToKarazhanUpper_Bar = "Oberes Kara"
 L.keystoneShortName_CathedralOfEternalNight_Bar = "Kathedrale"
 L.keystoneShortName_SeatOfTheTriumvirate_Bar = "Triumvirat"
+L.keystoneShortName_WindrunnerSpire_Bar = "Turm"
+L.keystoneShortName_MagistersTerrace_Bar = "Terrasse"
+L.keystoneShortName_MaisaraCaverns_Bar = "Kavernen"
+L.keystoneShortName_NexusPointXenas_Bar = "Xenas"
+L.keystoneShortName_AlgetharAcademy_Bar = "Akademie"
+L.keystoneShortName_Skyreach_Bar = "Himmelsnadel"
+L.keystoneShortName_PitOfSaron_Bar = "Grube"
+L.keystoneShortName_KingsRest_Bar = "Königsruh"
+L.keystoneShortName_TempleOfSethraliss_Bar = "Tempel"
+L.keystoneShortName_RubyLifePools_Bar = "Becken"
+L.keystoneShortName_TheBlindingVale_Bar = "Tal"
+L.keystoneShortName_VoidscarArena_Bar = "Arena"
+L.keystoneShortName_DenOfNalorakk_Bar = "Bau"
+L.keystoneShortName_MurderRow_Bar = "Gasse"
+L.keystoneShortName_AltarOfFangs_Bar = "Altar"
 
 -- Instance Keys "Who has a key?"
 L.instanceKeysTitle = "Wer hat einen Schlüsselstein?"
@@ -504,6 +627,27 @@ L.instanceKeysOtherDungeonColorDesc = "Schriftfarbe für Spieler wählen, deren 
 L.instanceKeysEndOfRunDesc = "Standardmäßig wird die Liste nur beim Betreten eines mythischen Dungeons angezeigt. Durch Aktivierung dieser Option wird die Liste auch nach Abschluss von Mythisch+ Dungeons angezeigt."
 L.instanceKeysHideTitle = "Titel verstecken"
 L.instanceKeysHideTitleDesc = "Versteckt den \"Wer hat einen Schlüsselstein?\" Titel."
+
+-- Challenges UI Decoration
+L.partyRatingHeader = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tGruppenwertung"
+L.dungeonScoreString = "|c%s%03d|r |cFFFFFFFF+%02d|r |cFF%s%02d:%02d|r |c%s(%s)|r"
+L.dungeonScoreNoDataString = "|cFFFFFFFFKeine Daten|r |c%s(%s)|r"
+L.dungeonTeleportHeader = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tTeleport"
+
+-- Progress %
+L.progressPercent = "Fortschritt %"
+L.progressPercentDesc = "Werkzeuge zur Berechnung des Mythisch+ Fortschritts durch das Töten der einzelnen Gegner."
+L.progressPercentTooltip = "Beim Überfahren von Gegnern mit der Maus den Fortschritt in % im Tooltip anzeigen"
+L.progressPercentTooltipText = {
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tFortschritt: %s%%",
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tFortschritt: %s%% (%d)",
+	"|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tFortschritt: %s%% (%d/%d)",
+}
+L.progressPercentNameplate = "Fortschritt in % an Namensplaketten von Gegnern anzeigen"
+L.progressCurrentPull = "Aktueller Pull"
+L.progressCurrentPullDesc = "Gesamtfortschritt, der durch die im Kampf befindlichen Gegner erhalten wird, anzeigen.\n\nNOCH NICHT FUNKTIONSTÜCHTIG!"
+L.settingsForCurrentTarget = "Einstellungen für das aktuelle Ziel"
+L.settingsForOtherTargets = "Einstellungen für alle anderen Ziele"
 
 -----------------------------------------------------------------------
 -- LFGTimer.lua
@@ -533,6 +677,8 @@ L.positionX = "X-Position"
 L.positionY = "Y-Position"
 L.positionExact = "Exakte Positionierung"
 L.positionDesc = "Zur exakten Positionierung vom Ankerpunkt einen Wert in der Box eingeben oder den Schieberegler bewegen."
+L.copyCustomAnchorWidth = "Angepasste Ankerbreite kopieren"
+L.copyCustomAnchorWidthDesc = "Die Breiteneinstellung mit der Breite des angepassten Ankers überschreiben."
 L.width = "Breite"
 L.height = "Höhe"
 L.size = "Größe"
@@ -614,6 +760,7 @@ L.autoReplyLeftCombatAdvancedWipe = "Ich habe gegen '%s' verloren bei: %s"
 L.bars = "Leisten"
 L.style = "Stil"
 L.bigWigsBarStyleName_Default = "Standard"
+L.bigWigsBarStyleName_Blizzard = "Blizzard"
 L.resetBarsDesc = "Setzt alle Optionen im Zusammenhang mit Leisten zurück, inklusive der Position der Anker für Leisten."
 L.testBarsBtn = "Testleiste erstellen"
 L.testBarsBtn_desc = "Erstellt eine Leiste zum Testen der aktuellen Einstellungen an."
@@ -645,6 +792,8 @@ L.icon = "Symbol"
 L.iconDesc = "Zeigt oder versteckt die Symbole auf den Leisten."
 L.iconPosition = "Symbolposition"
 L.iconPositionDesc = "Wähle, wo sich das Symbol auf der Leiste befinden soll."
+L.iconTooltip = "Symbol Tooltip"
+L.iconTooltipDesc = "Zeigt beim Überfahren des Symbols mit der Maus einen Tooltip mit Informationen zur Bossfähigkeit."
 L.font = "Schriftart"
 L.restart = "Neu starten"
 L.restartDesc = "Startet die hervorgehobenen Leisten neu, sodass diese vom Start anfangen und von 10 herunterzählen."
@@ -674,7 +823,7 @@ L.breakMinutes = "Pause endet in %d |4Minute:Minuten;!"
 L.breakSeconds = "Pause endet in %d |4Sekunde:Sekunden;!"
 L.breakFinished = "Die Pause ist vorbei!"
 
---L.indicatorTitle = "Spell Indicators"
+L.indicatorTitle = "Zauberunterstützungssymbole"
 L.indicatorType_Deadly = "Tödlich"
 L.indicatorType_Bleed = "Blutung"
 L.indicatorType_Magic = "Magischer"
@@ -683,12 +832,15 @@ L.indicatorType_Tank = "Tank"
 L.indicatorType_Healer = "Heiler"
 L.indicatorType_Damager = "Schaden"
 
---L.spellIndicatorSize = "Spell Indicator Size"
---L.spellIndicatorSizeDropdown_Large1 = "Large (1 indicator)"
---L.spellIndicatorSizeDropdown_Large2 = "Large (2 indicators)"
---L.spellIndicatorSizeDropdown_Large3 = "Large (3 indicators)"
---L.spellIndicatorSizeDropdown_Small4 = "Small (4 indicators)"
---L.spellIndicatorSizeDropdown_Small2 = "Small (2 indicators)"
+L.spellIndicatorsPosition = "Position der Symbole"
+L.spellIndicatorsPositionDesc = "Auswählen, wo an der Leiste die Symbole positioniert werden sollen."
+L.spellIndicatorsOffset = "Versatz der Symbole"
+L.spellIndicatorSize = "Größe der Symbole"
+L.spellIndicatorSizeDropdown_Large1 = "Groß (1 Symbol)"
+L.spellIndicatorSizeDropdown_Large2 = "Groß (2 Symbole)"
+L.spellIndicatorSizeDropdown_Large3 = "Groß (3 Symbole)"
+L.spellIndicatorSizeDropdown_Small4 = "Klein (4 Symbole)"
+L.spellIndicatorSizeDropdown_Small2 = "Klein (2 Symbole)"
 
 -----------------------------------------------------------------------
 -- BossBlock.lua
@@ -836,6 +988,8 @@ L.outline = "Kontur"
 L.monochrome = "Monochrom"
 L.monochromeDesc = "Schaltet den Monochrom-Filter an/aus, der die Schriftenkantenglättung entfernt."
 L.fontColor = "Schriftfarbe"
+L.slugRendering = "Slug Rendering"
+L.slugRenderingDesc = "Schriftarten werden unter Nutzung der Slug Bibliothek gerendert. Dadurch können große Schriftarten teilweise schärfer dargestellt werden, aber es kann sich die Größe der Kontur ändern. |cFF33FF99Siehe sluglibrary.com für weitere Informationen.|r"
 
 L.displayTime = "Anzeigedauer"
 L.displayTimeDesc = "Bestimmt, wie lange (in Sekunden) Nachrichten angezeigt werden."
@@ -935,6 +1089,39 @@ L.nameplateOptInTitle = "Boss-Mod Namensplaketten 'Opt-in' Modus"
 L.nameplateOptInWarning = "|cffff4411WARNUNG!|r\n\nDurch Aktivierung des 'Opt-in' Modus werden die Namensplaketten ALLER Bossmodule deaktiviert. Zur Aktivierung müssen händisch in jeder gewünschten Bossfähigkeit die Namensplaketten aktiviert werden.\n\nDas UI wird jetzt neu geladen, bist Du sicher?"
 
 -----------------------------------------------------------------------
+-- PrivateAuras.lua
+--
+
+L.privateAuras = "Private Auren"
+L.privateAurasDesc1 = "'Private Auren' sind ein spezieller Debuff-Typ, welcher von Addons nicht erkannt oder zu Automatisierung genutzt werden kann. Diese Debuffs werden jetzt in allen aktuellen Bossbegegnungen verwendet.\n\n"
+L.privateAurasDesc2 = "BigWigs kann helfen, diese bei Anwendung auf Dich zu verfolgen, indem diese als Symbole angezeigt werden. |cFF33FF99Dies kann helfen, da diese kritischen Debuffs separat von den übrigen Debuffs angezeigt werden.|r\n\n"
+
+L.createTestAura = "Testaura erstellen"
+L.showDispelType = "Bannhinweise anzeigen"
+L.showDispelTypeDesc = "Zeigt ein Symbol auf der privaten Aura an, wenn ein Banntyp vorhanden ist.\n\n|cffffd200Hinweis: Dies ist eine globale Option für alle Aurafenster.|r"
+L.iconSize = "Symbolgröße"
+L.iconSpacing = "Symbolabstand"
+L.showCooldown = "Abklingzeit Zirkel anzeigen"
+L.showCooldownText = "Abklingzeit Text anzeigen"
+L.cooldownTextScale = "Abklingzeit Text Maßstab"
+L.growthDirection = "Richtung der Symbole"
+L.aurasOnYou = "Auren auf Dir"
+L.aurasOnYouDesc = "Passe die Symbole für Auren auf Dir an.\n\n"
+L.aurasOnAnother = "Auren auf anderen"
+L.aurasOnAnotherDesc = "Wählen einen bestimmten Spieler und passe die Symbole for Auren auf diesem an.\n\n"
+L.chooseAPlayer = "Spieler wählen"
+L.theOtherTank = "Automatisch einen Tank finden"
+L.theOtherTankDesc = "Private Auren auf dem ersten Tank in Deiner Gruppe neben Dir anzeigen. (Aktuell: %s)"
+L.onlyWhenYouAreTank = "Nur wenn Du auch ein Tank bist anzeigen"
+L.playerInYourGroup = "Ein Spieler in Deiner Gruppe"
+L.maxIcons = "Maximale Symbolanzahl"
+L.maxIconsDesc = "Die maximale Anzahl der angezeigten Symbole."
+L.privateAurasHelpTip = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|tBigWigs: Du kannst jetzt Deine privaten Aura Debuffs als Symbole sehen, oder sogar die privaten Auren eines anderen Spielers (z.B. eines Tanks)."
+
+L.privateAurasTestAnchorText = "Private\nAura\n(%d)"
+L.privateAurasTestTankAnchorText = "Tank\nAura\n(%d)"
+
+-----------------------------------------------------------------------
 -- Proximity.lua
 --
 
@@ -1021,6 +1208,7 @@ L.privateaura = "Immer wenn eine 'Private Aura' auf Dir ist"
 L.customSoundDesc = "Den speziell gewählten Sound anstatt des vom Modul bereitgestellten abspielen."
 L.resetSoundDesc = "Setzt die obigen Sounds auf ihren Standard zurück."
 L.resetAllCustomSound = "Wenn Du Sounds für Bossbegegnungen geändert hast, werden diese ALLE über diese Schaltfläche zurückgesetzt, sodass stattdessen die hier gewählten genutzt werden."
+L.soundResetPrint = "Das Modul '|cFF436EEE%s|r' nutzt einen benutzerdefinierten Sound namens '|cFF436EEE%s|r' welcher nicht mehr existiert. Zurücksetzen auf Standard erfolgt."
 
 -----------------------------------------------------------------------
 -- Statistics.lua
@@ -1045,20 +1233,18 @@ L.newFastestVictoryPrint = "Neuer schnellster Sieg: (-%s)" -- New fastest victor
 -- Timeline.lua
 --
 
---L.timeline = "Timeline"
---L.blizzTimersAsBigWigsBars = "Show Blizz timers (timeline) as BigWigs bars"
---L.blizzTimersAsBigWigsBarsDesc = "All Blizzard boss timers (timeline) will display as BigWigs bars instead."
---L.blizzWarningsAsBigWigsMessages = "Show Blizz boss warnings as BigWigs messages"
---L.blizzWarningsAsBigWigsMessagesDesc = "All Blizzard boss warnings will display as BigWigs messages instead."
---L.blizzAudioAsBigWigsAudio = "Convert Blizz sounds to BigWigs sounds"
---L.blizzAudioAsBigWigsAudioDesc = "Play your BigWigs sounds (Alert, Alarm & Warning) based on the encounter warning severity."
---L.blizzWarningSettings = "Blizzard Warnings Settings"
---L.blizzTimelineSettings = "Blizzard Timeline Settings"
---L.blizzTimelineSettingsNote = "|cffff4411These options just control the Blizzard settings and are here as a convenience.|r"
---L.enableBlizzTimeline = "Enable Blizz timeline"
---L.enableBlizzTimelineDesc = "This will show all boss encounter timers on the Blizzard timeline."
---L.enableBlizzWarnings = "Enable Blizz boss warnings"
---L.enableBlizzWarningsDesc = "When enabling the Blizzard boss warnings you should also disable showing them as BigWigs messages or you will see all messages twice."
+L.timeline = "Zeitlinie"
+L.blizzTimelineSettings = "Blizzard Zeitlinie Einstellungen"
+L.blizzTimelineSettingsNote = "|cffff4411Diese Optionen spiegeln lediglich die Blizzard Einstellungen und sind zum Komfort hier aufgeführt.|r"
+L.enableBlizzTimeline = "Blizz Zeitlinie aktivieren"
+L.enableBlizzTimelineDesc = "Diese Option zeigt alle Boss Timer in der Blizzard Zeitlinie."
+L.show_bars = "Zeige Leisten von"
+L.bigwigsEnhancedTimers = "Erweiterte BigWigs Timer als BigWigs Leisten anzeigen |cFF33FF99(empfohlen)|r"
+L.blizzBasicAsBars = "Blizzard Standardtimer als BigWigs Leisten anzeigen"
+L.blizzBasicAsBlizzTimeline = "Blizzard Standardtimer in der Blizzard Zeitlinie anzeigen"
+L.developerMode = "Entwicklermodus"
+L.enhancedModeWarning = "WARNUNG!\n\nDie Deaktivierung des erweiterten Modus deaktiviert viele BigWigs Funktionen, inklusive:\n\nLeistenfarben, Zauberumbenennung, Timer, angepasster Sound/Stimme, Countdowns, Leisten an/aus, Extra Nachrichten, etc."
+L.blizzTimelineEnhancedWarning = "WARNUNG!\n\nDie Blizzard Zeitlinie unterstützt nicht die erweiterten BigWigs Funktionen. Es werden KEINE umbenannten Zauber angezeigt und die Timer sind ungenau.\n\nSoll diese trotzdem aktiviert werden?"
 
 -----------------------------------------------------------------------
 -- Victory.lua

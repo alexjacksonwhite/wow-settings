@@ -8,7 +8,6 @@ local Private = oUF.Private
 
 local argcheck = Private.argcheck
 local print = Private.print -- luacheck: no unused
-local unitExists = Private.unitExists
 local nierror = Private.nierror
 
 local _G = _G
@@ -63,7 +62,7 @@ local function updateActiveUnit(self, event)
 		modUnit = 'vehicle'
 	end
 
-	if(not unitExists(modUnit)) then return end
+	if not oUF:UnitExists(modUnit) then return end
 
 	-- Change the active unit and run a full update.
 	if(Private.UpdateUnits(self, modUnit, realUnit)) then
@@ -221,7 +220,7 @@ for k, v in next, {
 	--]]
 	UpdateAllElements = function(self, event)
 		local unit = self.unit
-		if(not unitExists(unit)) then return end
+		if not oUF:UnitExists(unit) then return end
 
 		assert(type(event) == 'string', "Invalid argument 'event' in UpdateAllElements.")
 
@@ -275,7 +274,7 @@ end
 
 local function updateRaid(self, event)
 	local unitGUID = UnitGUID(self.unit)
-	if(unitGUID and unitGUID ~= self.unitGUID) then
+	if oUF:NotSecretValue(unitGUID) and (unitGUID and unitGUID ~= self.unitGUID) then
 		self.unitGUID = unitGUID
 
 		self:UpdateAllElements(event)
@@ -959,7 +958,7 @@ do
 			local nameplate = GetNamePlateForUnit(unit)
 			if(not nameplate) then return end
 
-			oUF:DisableBlizzardNamePlate(nameplate)
+			oUF:DisableBlizzard(unit)
 
 			if(not nameplate.unitFrame) then
 				nameplate.style = self.style
@@ -974,6 +973,11 @@ do
 				walkObject(nameplate.unitFrame, unit)
 			else
 				Private.UpdateUnits(nameplate.unitFrame, unit)
+			end
+
+			if nameplate.SetAllHitTestPoints then
+				nameplate:ClearAllHitTestPoints() -- to prevent lingering hit test points on default
+				nameplate:SetAllHitTestPoints(nameplate.unitFrame)
 			end
 
 			nameplate.unitFrame:SetAttribute('unit', unit)

@@ -36,7 +36,12 @@ function NameResolver:Resolve(link)
         local tooltipData = C_TooltipInfo.GetHyperlink(link)
         if tooltipData then
             local line = tooltipData.lines and tooltipData.lines[1]
-            if line then name = line.leftText or UNKNOWN end
+            if line then
+                name = line.leftText or UNKNOWN
+                -- 11.x+: NPC names from tooltips can be secret values;
+                -- these can't be compared or cached, fall back to UNKNOWN
+                if issecretvalue(name) then name = UNKNOWN end
+            end
         end
         if name == UNKNOWN then
             ns.Debug('NameResolver returned UNKNOWN')
@@ -61,7 +66,13 @@ local function UpdateActiveCalendarEvents()
     local day = current.monthDay
     for i = 1, C_Calendar.GetNumDayEvents(0, day) do
         local event = C_Calendar.GetDayEvent(0, day, i)
-        activeCalenderEvents[event.eventID] = true
+        -- 12.0+: C_Calendar event fields can be secret values; using them as
+        -- a table key raises "cannot be indexed with secret keys". Skip
+        -- those entries rather than aborting the whole scan.
+        local eventID = event and event.eventID
+        if eventID and not (issecretvalue and issecretvalue(eventID)) then
+            activeCalenderEvents[eventID] = true
+        end
     end
 
     -- hours until midnight + minutes unit midnight + 5 extra seconds

@@ -18,7 +18,8 @@ local IsAuraFilteredOutByInstanceID = C_UnitAuras.IsAuraFilteredOutByInstanceID
 local auraInfo = {}
 local auraFiltered = {
 	HELPFUL = {},
-	HARMFUL = {}
+	HARMFUL = {},
+	RAID = {}
 }
 
 oUF.AuraInfo = auraInfo -- export it, not filtered
@@ -51,20 +52,20 @@ local function InstanceFiltered(unit, aura, helpful, harmful)
 	return isHelpful or isHarmful
 end
 
-local function UpdateFilter(which, filter, filtered, allow, unit, auraInstanceID, aura)
-	local unitAuraFiltered = filtered[unit]
+-- These flags are per-aura and do NOT depend on the filter, so compute them
+-- once instead of recomputing identical values inside the 3x filter loop.
+local function ComputeAuraFlags(unit, aura)
+	aura.auraIsHarmful = not IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, 'HARMFUL')
+	aura.auraIsHelpful = not IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, 'HELPFUL')
 
-	local allowed = which ~= 'remove' and allow and aura
-	if allowed then
-		aura.auraIsHarmful = not IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, 'HARMFUL')
-		aura.auraIsHelpful = not IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, 'HELPFUL')
-		aura.auraIsDefensive = InstanceFiltered(unit, aura, 'HELPFUL|EXTERNAL_DEFENSIVE', 'HARMFUL|EXTERNAL_DEFENSIVE')
-		-- aura.auraIsNameplateOnly = InstanceFiltered(unit, aura, 'HELPFUL|INCLUDE_NAME_PLATE_ONLY', 'HARMFUL|INCLUDE_NAME_PLATE_ONLY')
-		aura.auraIsPlayer = InstanceFiltered(unit, aura, 'HELPFUL|PLAYER', 'HARMFUL|PLAYER')
-		aura.auraIsRaid = InstanceFiltered(unit, aura, 'HELPFUL|RAID', 'HARMFUL|RAID')
-	end
-
-	unitAuraFiltered[auraInstanceID] = not oUF:ShouldSkipAuraFilter(aura, filter) and allowed or nil
+	aura.auraIsCancelable = InstanceFiltered(unit, aura, 'HELPFUL|CANCELABLE', 'HARMFUL|CANCELABLE')
+	aura.auraIsCrowdControl = InstanceFiltered(unit, aura, 'HELPFUL|CROWD_CONTROL', 'HARMFUL|CROWD_CONTROL')
+	aura.auraIsBigDefensive = InstanceFiltered(unit, aura, 'HELPFUL|BIG_DEFENSIVE', 'HARMFUL|BIG_DEFENSIVE')
+	aura.auraIsExternalDefensive = InstanceFiltered(unit, aura, 'HELPFUL|EXTERNAL_DEFENSIVE', 'HARMFUL|EXTERNAL_DEFENSIVE')
+	aura.auraIsPlayer = InstanceFiltered(unit, aura, 'HELPFUL|PLAYER', 'HARMFUL|PLAYER')
+	aura.auraIsRaid = InstanceFiltered(unit, aura, 'HELPFUL|RAID', 'HARMFUL|RAID')
+	aura.auraIsRaidInCombat = InstanceFiltered(unit, aura, 'HELPFUL|RAID_IN_COMBAT', 'HARMFUL|RAID_IN_COMBAT') -- Auras flagged to show on raid frames in combat
+	aura.auraIsRaidPlayerDispellable = InstanceFiltered(unit, aura, 'HELPFUL|RAID_PLAYER_DISPELLABLE', 'HARMFUL|RAID_PLAYER_DISPELLABLE') -- Auras with a dispel type the player can dispel
 end
 
 local function UpdateAuraFilters(which, frame, event, unit, showFunc, auraInstanceID, aura)
@@ -89,9 +90,16 @@ local function UpdateAuraFilters(which, frame, event, unit, showFunc, auraInstan
 	unitAuraInfo[auraInstanceID] = (which ~= 'remove' and aura) or nil
 
 	local allow = (which == 'remove') or not aura or AllowAura(frame, aura)
+	local allowed = which ~= 'remove' and allow and aura
+	if allowed then -- irrelevant filters: IncludeNameplateOnly, Maw
+		ComputeAuraFlags(unit, aura)
+	end
 
 	for filter, filtered in next, auraFiltered do
-		UpdateFilter(which, filter, filtered, allow, unit, auraInstanceID, aura)
+		local unitAuraFiltered = filtered[unit]
+		if unitAuraFiltered then -- should always exist but to be safe
+			unitAuraFiltered[auraInstanceID] = not oUF:ShouldSkipAuraFilter(aura, filter) and allowed or nil
+		end
 	end
 
 	if showFunc then
@@ -130,7 +138,7 @@ local function ProcessAura(frame, event, unit, token, ...)
 	local numSlots = select('#', ...)
 	for i = 1, numSlots do
 		local slot = select(i, ...)
-		local aura = GetAuraDataBySlot(unit, slot)
+		local aura = GetAuraDataBySlot(unit, slot) -- unit verified by ProcessExisting
 		if aura then
 			TryAdded('add', frame, event, unit, nil, aura)
 		end
@@ -198,12 +206,26 @@ end
 function oUF:ShouldSkipAuraFilter(aura, filter)
 	if not aura then
 		return true
-	end
-
-	if filter == 'HELPFUL' then
-		return (oUF:NotSecretValue(aura.isHelpful) and not aura.isHelpful) or (not aura.auraIsHelpful)
-	else
-		return (oUF:NotSecretValue(aura.isHarmful) and not aura.isHarmful) or (not aura.auraIsHarmful)
+	elseif filter == 'HELPFUL' then
+		if oUF:NotSecretValue(aura.isHelpful) then
+			return not aura.isHelpful
+		else
+			return not aura.auraIsHelpful
+		end
+	elseif filter == 'HARMFUL' then
+		if oUF:NotSecretValue(aura.isHarmful) then
+			return not aura.isHarmful
+		else
+			return not aura.auraIsHarmful
+		end
+	elseif filter == 'RAID' then
+		if oUF:NotSecretValue(aura.isRaid) then
+			return not aura.isRaid
+		else
+			return not aura.auraIsRaid
+		end
+	else -- hello?
+		return true
 	end
 end
 

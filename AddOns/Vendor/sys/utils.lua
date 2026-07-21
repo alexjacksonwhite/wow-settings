@@ -9,7 +9,7 @@ end
 function Addon:GetVersion()
     local version = Addon:GetAddOnMetadata(AddonName, "version")
     if (Addon.IsDebug) then
-        if version == "6.1.2-87-g00f9fc1" then
+        if version == "6.1.2-88-g86893ad" then
             version = "Debug"
         else
             version = "Debug "..version

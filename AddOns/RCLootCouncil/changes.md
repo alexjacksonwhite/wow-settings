@@ -1,12 +1,12 @@
-Updated for Midnight pre-patch.
-
 ## Changes
 
-### Restrictions
+Updated for patch 12.0.7.
 
-Due to the restrictions added with Midnight, you can no longer do anything that results in sending addon messages during boss encounters. Everything *should* work as normal though.
+### BoEs
 
-### Loot History Export
+BoEs looted during a boss fight will now be sent to the group leader after the fight ends.
 
-The selected export option now defaults to the last selected option.
+## Bugfixes
+
+- *Award later now works with group loot*
 

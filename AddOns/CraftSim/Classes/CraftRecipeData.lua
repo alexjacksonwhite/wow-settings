@@ -167,7 +167,13 @@ function CraftSim.CraftRecipeData:GetReagentCombinationDisplayString(reagentComb
     local iconSize = 17
     local displayString = ""
     for index, craftResultReagent in ipairs(reagents) do
-        local itemIcon = GUTIL:IconToText(craftResultReagent.item:GetItemIcon(), iconSize, iconSize)
+        local itemIcon
+        if craftResultReagent:IsCurrency() then
+            local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(craftResultReagent.currencyID)
+            itemIcon = currencyInfo and GUTIL:IconToText(currencyInfo.iconFileID, iconSize, iconSize) or "?"
+        else
+            itemIcon = GUTIL:IconToText(craftResultReagent.item:GetItemIcon(), iconSize, iconSize)
+        end
         local qualityIcon = ""
         local quantityText = "x " .. craftResultReagent.quantity
         if craftResultReagent.qualityID and craftResultReagent.qualityID > 0 then
@@ -253,8 +259,9 @@ function CraftSim.CraftRecipeData:AddCraftResult(craftResult, recipeData, aNumCr
                 averageMulticraftExtraItems
             expectedStats.averageMulticraftExtraItems = expectedStats.totalMulticraftExtraItems / numCrafts
 
+            local numResourcefulnessReagents = recipeData.isSalvageRecipe and 1 or #recipeData.reagentData.requiredReagents
             expectedStats.numResourcefulness = expectedStats.numResourcefulness +
-                recipeData.professionStats.resourcefulness:GetPercent(true)
+                recipeData.professionStats.resourcefulness:GetPercent(true) * numResourcefulnessReagents
             local resourcefulnessChance = recipeData.professionStats.resourcefulness:GetPercent(true)
             local resourcefulnessSavedCosts = CraftSim.CALC:GetResourcefulnessSavedCosts(recipeData)
             local averageResourcefulnessSavedCosts = resourcefulnessChance * resourcefulnessSavedCosts

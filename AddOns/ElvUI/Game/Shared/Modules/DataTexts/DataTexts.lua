@@ -37,7 +37,7 @@ local InviteUnit = C_PartyInfo.InviteUnit
 local GetDisplayedInviteType = GetDisplayedInviteType
 local ChatFrame_SendBNetTell = (ChatFrameUtil and ChatFrameUtil.SendBNetTell) or ChatFrame_SendBNetTell
 local BNRequestInviteFriend = BNRequestInviteFriend
-local BNInviteFriend = BNInviteFriend
+local BNInviteFriend = C_BattleNet.InviteFriend or BNInviteFriend
 local SetItemRef = SetItemRef
 
 local MISCELLANEOUS = MISCELLANEOUS
@@ -593,7 +593,7 @@ function DT:UpdatePanelInfo(panelName, panel, ...)
 	end
 
 	--Note: some plugins dont have db.border, we need the nil checks
-	panel.forcedBorderColors = (db.border == false and {0,0,0,0}) or nil
+	E:ForceBorderColor(panel, db.border == false and 0 or nil, 0, 0, 0)
 	panel:SetTemplate(db.backdrop and (db.panelTransparency and 'Transparent' or 'Default') or 'NoBackdrop', true)
 
 	--Show Border option
@@ -607,9 +607,9 @@ function DT:UpdatePanelInfo(panelName, panel, ...)
 		local assigned = DT.AssignedDatatexts[dt]
 
 		dt:SetShown(i <= numPoints)
-		dt:SetSize(width, height)
+		dt:Size(width, height)
 		dt:ClearAllPoints()
-		dt:SetPoint(DT:GetDataPanelPoint(panel, i, numPoints, vertical))
+		dt:Point(DT:GetDataPanelPoint(panel, i, numPoints, vertical))
 		dt:UnregisterAllEvents()
 		dt:EnableMouseWheel(false)
 		dt:SetScript('OnUpdate', nil)
@@ -695,9 +695,9 @@ function DT:PanelSizeChanged()
 	local width, height, vertical, numPoints = DT:GetTextAttributes(self, db)
 
 	for i, dt in ipairs(self.dataPanels) do
-		dt:SetSize(width, height)
+		dt:Size(width, height)
 		dt:ClearAllPoints()
-		dt:SetPoint(DT:GetDataPanelPoint(self, i, numPoints, vertical))
+		dt:Point(DT:GetDataPanelPoint(self, i, numPoints, vertical))
 	end
 end
 
@@ -783,8 +783,8 @@ do
 			if not HasName(QuickList[category].menuList, info.localizedName or name) then
 				tinsert(QuickList[category].menuList, {
 					text = gsub(info.localizedName or name, '^LDB: ', ''),
-					checked = function() return E.EasyMenu.MenuGetItem(DT.SelectedDatatext, name) end,
-					func = function() E.EasyMenu.MenuSetItem(DT.SelectedDatatext, name) end
+					checked = function() return DT:MenuGetItem(DT.SelectedDatatext, name) end,
+					func = function() DT:MenuSetItem(DT.SelectedDatatext, name) end
 				})
 			end
 		end
@@ -792,8 +792,8 @@ do
 		tinsert(QuickList, { order = 99, text = ' ', notCheckable = true, isTitle = true })
 		tinsert(QuickList, {
 			order = 100, text = L["None"],
-			checked = function() return E.EasyMenu.MenuGetItem(DT.SelectedDatatext, '') end,
-			func = function() E.EasyMenu.MenuSetItem(DT.SelectedDatatext, '') end
+			checked = function() return DT:MenuGetItem(DT.SelectedDatatext, '') end,
+			func = function() DT:MenuSetItem(DT.SelectedDatatext, '') end
 		})
 
 		DT:SortMenuList(QuickList)
@@ -970,6 +970,32 @@ function DT:CloseMenus()
 	end
 end
 
+function DT:MenuGetIndex(dt)
+	local panelDB = (dt and dt.battlePanel and DT.db.battlePanel) or DT.db.panels
+	local options = panelDB and panelDB[dt and dt.parentName or nil]
+	if not options then return end
+
+	return dt.pointIndex, options
+end
+
+function DT:MenuSetItem(dt, value)
+	local index, options = DT:MenuGetIndex(dt)
+	if index then
+		options[index] = value
+
+		DT:UpdatePanelInfo(dt.parentName, dt.parent)
+	end
+
+	DT.SelectedDatatext = nil
+
+	DT:CloseMenus()
+end
+
+function DT:MenuGetItem(dt, value)
+	local index, options = DT:MenuGetIndex(dt)
+	return index and options[index] == value
+end
+
 function DT:Initialize()
 	DT.Initialized = true
 
@@ -977,21 +1003,6 @@ function DT:Initialize()
 
 	E.EasyMenu:SetClampedToScreen(true)
 	E.EasyMenu:EnableMouse(true)
-	E.EasyMenu.MenuSetItem = function(dt, value)
-		local panelDB = (dt and dt.battlePanel and DT.db.battlePanel) or DT.db.panels
-		if panelDB then
-			panelDB[dt.parentName][dt.pointIndex] = value
-			DT:UpdatePanelInfo(dt.parentName, dt.parent)
-		end
-
-		DT.SelectedDatatext = nil
-
-		DT:CloseMenus()
-	end
-	E.EasyMenu.MenuGetItem = function(dt, value)
-		local panelDB = (dt and dt.battlePanel and DT.db.battlePanel) or DT.db.panels
-		return dt and (panelDB[dt.parentName] and panelDB[dt.parentName][dt.pointIndex] == value)
-	end
 
 	if E.private.skins.blizzard.enable and E.private.skins.blizzard.tooltip then
 		TT:SetStyle(DT.tooltip)
@@ -1034,7 +1045,10 @@ function DT:Initialize()
 	DT:RegisterLDB() -- LibDataBroker
 	DT:UpdateQuickDT()
 
-	DT:RegisterEvent('UPDATE_BATTLEFIELD_SCORE')
+	if not E.Retail then
+		DT:RegisterEvent('UPDATE_BATTLEFIELD_SCORE') -- function added by the Battlegrounds file.
+	end
+
 	DT:RegisterEvent('MODIFIER_STATE_CHANGED', 'QuickDTMode')
 	DT:RegisterEvent('PLAYER_ENTERING_WORLD')
 end

@@ -1,8 +1,42 @@
 # TomTom
 
-## [v4.2.15-release](https://github.com/jnwhiteh/TomTom/tree/v4.2.15-release) (2026-01-25)
-[Full Changelog](https://github.com/jnwhiteh/TomTom/commits/v4.2.15-release) [Previous Releases](https://github.com/jnwhiteh/TomTom/releases)
+## [v4.3.6-release](https://github.com/jnwhiteh/TomTom/tree/v4.3.6-release) (2026-06-19)
+[Full Changelog](https://github.com/jnwhiteh/TomTom/commits/v4.3.6-release) [Previous Releases](https://github.com/jnwhiteh/TomTom/releases)
 
+- Update TomTom for 12.0.7  
+- Add new localization strings for TomTom (#16)  
+    * Update Localization.frFR.lua  
+- Update for MOP-Classic  
+- Update for retail  
+- Update TOC  
+- Revert Wrath interface version to 30403  
+- Update TOC interface versions  
+- Clean up paste window: remove dead code and redundant size calls  
+- Add auto-close option and fix Ctrl+Enter in paste window  
+- Update TOC  
+- Decouple distance-callback dispatch from minimap visibility  
+    bc040bd tied callbacks.distance dispatch to the minimap frame's  
+    OnUpdate, which stops firing when show\_minimap=false because the  
+    frame is never registered with HBDP. Breaks Routes integration and  
+    the default cleardistance/arrival callbacks for users with  
+    profile.minimap.enable=false. Move dispatch to a dedicated ticker  
+    frame that runs independent of HBDP registration.  
+    Also gate Minimap\_OnEvent's re-registration on data.show\_minimap so  
+    hidden waypoints don't leak onto the minimap after loading screens.  
+- Merge pull request #14 from jnwhiteh/frFR  
+- Update Localization.frFR.lua  
+- Update Localization.frFR.lua  
+- Refine French localization for clarity  
+    Updated French localization strings for clarity and accuracy.  
+- Update frFR locale (thanks Tolsow!)  
+- Guard set waypoint from objectives  
+- Fix some issues with the minimap button and compartment  
+    This should more reliably respect the users settings  
+- Remove CN from TOC  
+- Update TOC for Mists/Classic  
+- Add an Export Waypoints button to /ttpaste  
+- Add an option to print a /way command when right-clicking the coord block  
+- Update TOC for 12.0.1  
 - Add split configuration for addon compartment button  
 - Remove AceEvent so TomTom can't get blamed  
 - Update TOC for 12.0  
@@ -661,35 +695,3 @@
 - Added an option to disable the right-click menu on the crazy-arrow  
 - Added an option to clear a waypoint from the crazy arrow, shown on the crazy arrow context menu  
 - * Added a public API to allow for custom callbacks that work with the frontend  
-- * Bugfixes for certain reported bugs  
-    * Callbacks will now properly be fired when the minimap icon isn't enabled  
-- * Changed code for GetCursorPosition() thanks to ckknight  
-- Guard for an odd error when a waypoint's angle can't be determined  
-- Removed old property  
-- * Next time, make the change in PerfectRaid, not TomTom  
-- Set wowi-dirname so zips are generated properly  
-- * Added an arrow model courtesy of Guillotine to possibly be used later  
-- * Removed bad comment  
-- * Added a guard when removing waypoints to catch an error  
-    * Simplified the distance callbacks a bit so the outer distance makes more sense  
-    * Moved the arrow rotation function out of the OnUpdate  
-    * Use the arrow rotation function rather than the OnUpdate function to ensure things are displayd correctly on options change  
-    * Make the distance list local to the point, instead of the callbacks table  
-    * Release the callbacks table when the waypoint is cleared  
-- * Updated localization  
-- * Updated enUS localization file  
-- * Added deDE localization, courtesy of Elto  
-- * Fixed a bug that caused the crazy arrow to appear on zoning/death/etc  
-- * Expose TomTom:InitializeDropdown(uid) that can be used to init the dropdown  
-    * Fix a bug where checkboxes could be put in the wrong place on dropdown menus  
-- * Guarded the ColorGradient() function against specific odd cases  
-- * Added a comment clarifying that TomTom\_Waypoints API is private  
-    * When a duplicate waypoint is set, return the original uid  
-- * Stop duplicate waypoints from being set  
-- * Fix a bug where players were receiving their own messages  
-- * Fixed an issue where waypoint would appear out of nowhere when zoning  
-    * Fixed the slash command handler so it properly accepts multi word zone names  
-- * Reverted to a different version of Astrolabe for testing purposes  
-    * Added a "Send Waypoint" option, needs testing  
-    * Fixed an issue with the waypoint arrow when using minimap rotation  
-    * Added the waypoint removal (all, zone) options to the crazy arrow right-click  

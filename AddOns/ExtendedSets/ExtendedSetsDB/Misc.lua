@@ -7,7 +7,7 @@ local expansionID = 100;
 local db = {
 --Explorer's
 {100000013,"Misc_Excavators",nil,nil,"Misc_Explorers",0,100205,{194953,194955,194956,194957,194954,},9},
-{100000012,"Misc_RenownedExplorer",nil,"Misc_RecruitAFriend","Misc_Explorers",0,80370,{105946,105944,105945,105951,105949,105950,105959,105953,},7,nil,nil,1},
+{100000012,"Misc_RenownedExplorer",nil,"Misc_RecruitAFriend","Misc_Explorers",0,80370,{105946,105944,105945,105951,105949,105950,105959,{105953,105952}},7,nil,nil,1},
 {100000011,"Misc_Historian",nil,nil,"Misc_Explorers",0,100205,{194948,194950,194951,194952,194949,},9},
 
 --Holidays

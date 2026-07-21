@@ -22,6 +22,23 @@ GroupLoot.IgnoreList = {
 	[236687] = true, -- Explosive Hearthstone, Liberation of Undermine
 	[246565] = true, -- Cosmic Hearthstone, Manaforge Omega
 	[250104] = true, -- Soulbinder's Nethermantle
+	[264672] = true, -- Cosmic Ritual Stone, Voidspire (toy, becomes unwinnable for ML when learned)
+	[264313] = true, -- Madcap Redcap (Sporefall toy)
+	[264367] = true, -- Mycomancer's Hearthspore (Sporefall HS)
+	[268280] = true, -- Sporelord's Shroom Cap (Sporefall cosmetic - unsure)
+}
+
+---@alias GroupLootPredicate fun(rollID: integer, itemID: integer, status: integer, quality: Enum.ItemQuality): boolean
+
+--- Each of these should return true for an item to be group looted
+--- @type table<string, GroupLootPredicate>
+GroupLoot.Predicates = {
+	--- Items must not be on the ignore list.
+	ignored = function(_, itemID) return itemID and not GroupLoot.IgnoreList[itemID] end,
+	--- Not legendary quality or above.
+	qualityUpperBound = function (_, _, _, quality)
+		return not quality or quality < Enum.ItemQuality.Legendary
+	end,
 }
 
 function GroupLoot:OnInitialize()
@@ -46,17 +63,16 @@ function GroupLoot:OnStartLootRoll(_, rollID)
 		self.Log:d("No link!", rollID)
 		return
 	end
-	if quality and quality >= Enum.ItemQuality.Legendary then
-		self.Log:d("Ignoring legendary quality:", quality)
-		return
-	end
-	local id = ItemUtils:GetItemIDFromLink(link)
-	if self.IgnoreList[id] then
-		self.Log:d(link, "is ignored, bailing.")
-		return
-	end
+	local itemId = ItemUtils:GetItemIDFromLink(link)
 	local status = self:GetStatus()
 	self.Log:D("Status:", status, self:GetStatusHex(status), self:GetStatusBinary(status))
+	-- Predicate check
+	for name, predicate in pairs(GroupLoot.Predicates) do
+		if not predicate(rollID, itemId, status, quality) then
+			self.Log:d("Predicate failed:", name, rollID, itemId, status, quality)
+			return
+		end
+	end
 	if self:ShouldPassOnLoot(status) then
 		self.Log:d("Passing on loot", link)
 		self:RollOnLoot(rollID, 0)
@@ -201,25 +217,32 @@ local description = {
 ---@param status integer|string Integer or binary representation of [Status](lua://Status). See [GroupLoot:GetStatus()](lua://Utils.GroupLoot.GetStatus)
 ---@param target integer|string Integer or binary representation of the target status.
 function GroupLoot:StatusToDescription(status, target)
-	local binary = addon.Utils:Int2Bin(type(status) == "string" and tonumber(status, 2) or status)
+	status = type(status) == "string" and tonumber(status, 2) or status
+	target = type(target) == "string" and tonumber(target, 2) or target
 	local res = {}
-	local reversedBinary = binary:reverse()
-	for i = 1, #binary do
-		local statusBit = tonumber(reversedBinary:sub(i, i))
+	for i = 1, #description do
+		local lookAtBit = bit.lshift(1, i - 1)
+		local statusAtBit = bit.band(status, lookAtBit)
+		local bitState = statusAtBit > 0 and 1 or 0
 		if i == 7 then -- autoGroupLootGuildGroupOnly doesn't matter; but color green if enabled
-			if bit.band(status, bit.lshift(1, i - 1)) > 0 then
-				res[#res + 1] = WrapTextInColorCode(description[i][statusBit] or "", "FF00FF00")
+			if bitState == 1 then
+				res[#res + 1] = WrapTextInColorCode(description[i][bitState] or "", "FF00FF00")
 			else
-				res[#res + 1] = description[i][statusBit]
+				res[#res + 1] = description[i][bitState]
 			end
-		elseif bit.band(status, bit.lshift(1, i - 1)) == bit.band(target, bit.lshift(1, i - 1)) then
-			res[#res + 1] = WrapTextInColorCode(description[i][statusBit] or "", "FF00FF00")
+		elseif statusAtBit == bit.band(target, lookAtBit) then
+			res[#res + 1] = WrapTextInColorCode(description[i][bitState] or "", "FF00FF00")
 		else
-			res[#res + 1] = WrapTextInColorCode(description[i][statusBit] or "", "FFFF0000")
+			res[#res + 1] = WrapTextInColorCode(description[i][bitState] or "", "FFFF0000")
 		end
 	end
 	return res
 end
+
+local targetStatusML = tonumber("110111111", 2)
+local targetStatus   = tonumber("110101111", 2)
+function GroupLoot:GetTargetedStatus() return targetStatus end
+function GroupLoot:GetTargetedMLStatus() return targetStatusML end
 
 local NUM_LOOT_FRAMES = 4
 --- Hides any visible default group loot frames

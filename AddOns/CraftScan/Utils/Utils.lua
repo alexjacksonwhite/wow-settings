@@ -44,7 +44,7 @@ end
 
 function CraftScan.Utils.IsCurrentExpansion(profID)
     -- ExpansionUpdateTag
-    return profID > 2870 -- Lowest TWW profID is 2871, alchemy
+    return profID > 2905 -- Lowest Midnight profID is 2906, alchemy
 end
 
 -- Expecting AARRGGBB
@@ -83,6 +83,7 @@ function CraftScan.Utils.ColorizedProfessionNameByID(professionID)
 end
 
 function CraftScan.Utils.SendResponses(responses, customer)
+    RobotsDotTxtAPI.NotifyCustomer(customer, 'CraftScan')
     for _, response in pairs(responses) do
         SendChatMessage(response, 'WHISPER', select(2, GetDefaultLanguage()), customer)
     end
@@ -699,17 +700,6 @@ local function UpgradePersistentConfig()
         CraftScan.DB.settings.collapse_chat_context = false
     end
 
-    if
-        -- With the deprecation of WeakAuras, reset any ping_sounds still
-        -- referencing WeakAuras files. I named my replacement pack WeakAurasSounds,
-        -- so we allow that.
-        CraftScan.DB.settings.ping_sound
-        and string.find(CraftScan.DB.settings.ping_sound, 'WeakAuras')
-        and not string.find(CraftScan.DB.settings.ping_sound, 'WeakAurasSounds')
-    then
-        CraftScan.DB.settings.ping_sound = nil
-    end
-
     -- After changing placeholders in customer greetings from %s to {placeholder},
     -- existing configs must be updated to replace %s placeholders with the new ones.
 
@@ -941,7 +931,7 @@ CraftScan.Utils.GetCurrentProfessionIcon = function()
         -- If we have an active order, return the icon associated with the
         -- requested profession to give a good visual queue about the request.
         local response = CraftScan.OrderToResponse(CraftScan.State.activeOrder)
-        return CraftScan.CONST.TWW_PROFESSION_ICONS[response.professionID]
+        return CraftScan.CONST.MIDNIGHT_PROFESSION_ICONS[response.professionID]
             or CraftScan.CONST.PARENT_PROFESSION_ICONS[response.parentProfID]
     end
 

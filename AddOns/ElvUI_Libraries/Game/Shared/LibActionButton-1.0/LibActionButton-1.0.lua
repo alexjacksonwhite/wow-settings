@@ -1,7 +1,7 @@
 -- License: LICENSE.txt
 
 local MAJOR_VERSION = "LibActionButton-1.0-ElvUI"
-local MINOR_VERSION = 71 -- the real minor version is 143
+local MINOR_VERSION = 81 -- the real minor version is 147
 
 local LibStub = LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
@@ -10,7 +10,7 @@ local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
 local _G = _G
-local type, error, tostring, tonumber, assert, select = type, error, tostring, tonumber, assert, select
+local type, error, tostring, tonumber, assert, select, strsub = type, error, tostring, tonumber, assert, select, strsub
 local setmetatable, wipe, unpack, pairs, ipairs, next, pcall = setmetatable, wipe, unpack, pairs, ipairs, next, pcall
 local hooksecurefunc, strmatch, format, tinsert, tremove = hooksecurefunc, strmatch, format, tinsert, tremove
 
@@ -22,7 +22,6 @@ local WoWClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC)
 local WoWWrath = (WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC)
 local WoWCata = (WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC)
 local WoWMists = (WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC)
-local WoWMidnight = wowtoc >= 120000
 
 local DisableOverlayGlow = WoWClassic or WoWBCC or WoWWrath
 
@@ -33,23 +32,33 @@ local Masque = LibStub("Masque", true)
 
 local GetCVar = C_CVar.GetCVar
 local EnableActionRangeCheck = C_ActionBar.EnableActionRangeCheck
-local GetCooldownAuraBySpellID = C_UnitAuras.GetCooldownAuraBySpellID
-local GetItemActionOnEquipSpellID = C_ActionBar.GetItemActionOnEquipSpellID
 local IsAssistedCombatAction = C_ActionBar.IsAssistedCombatAction
 local IsConsumableSpell = C_Spell.IsConsumableSpell or IsConsumableSpell
 local IsSpellOverlayed = (C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed) or IsSpellOverlayed
 local GetSpellLossOfControlCooldown = C_Spell.GetSpellLossOfControlCooldown or GetSpellLossOfControlCooldown
 
-local GetPlayerAuraBySpellID = C_UnitAuras.GetPlayerAuraBySpellID
+local CopyTable = CopyTable
+local UnitIsFriend = UnitIsFriend
+local UnpackAuraData = AuraUtil.UnpackAuraData
+local GetAuraDataBySpellName = C_UnitAuras.GetAuraDataBySpellName
+local GetAuraDataByAuraInstanceID = C_UnitAuras.GetAuraDataByAuraInstanceID
 local GetActionDisplayCount = C_ActionBar.GetActionDisplayCount
+local IsEquippedGearOutfitAction = C_ActionBar.IsEquippedGearOutfitAction
+local GetActionChargeDuration = C_ActionBar.GetActionChargeDuration
+local GetActionCooldownDuration = C_ActionBar.GetActionCooldownDuration
+local GetActionLossOfControlCooldownDuration = C_ActionBar.GetActionLossOfControlCooldownDuration
 local C_Container_GetItemCooldown = C_Container.GetItemCooldown
 local C_EquipmentSet_PickupEquipmentSet = C_EquipmentSet.PickupEquipmentSet
 local C_LevelLink_IsActionLocked = C_LevelLink and C_LevelLink.IsActionLocked
+local C_TransmogOutfitInfo_IsLockedOutfit = C_TransmogOutfitInfo and C_TransmogOutfitInfo.IsLockedOutfit
+local C_TransmogOutfitInfo_IsEquippedGearOutfitLocked = C_TransmogOutfitInfo and C_TransmogOutfitInfo.IsEquippedGearOutfitLocked
+local CreateDuration = C_DurationUtil and C_DurationUtil.CreateDuration
 
 local SpellVFX_ClearReticle, SpellVFX_ClearInterruptDisplay, SpellVFX_PlaySpellCastAnim, SpellVFX_PlayTargettingReticleAnim, SpellVFX_StopTargettingReticleAnim, SpellVFX_StopSpellCastAnim, SpellVFX_PlaySpellInterruptedAnim
 local SpellVFX_CastingAnim_OnHide, SpellVFX_CastingAnim_Finish_OnFinished
 
 local UseCustomFlyout = FlyoutButtonMixin and not ActionButton_UpdateFlyout -- Enable custom flyouts
+local FontStringScaleAnimationMode = Enum.FontStringScaleAnimationMode
 
 -- GLOBALS: C_Item, C_Spell, C_ToyBox, UIParent
 -- GLOBALS: CooldownFrame_Clear, ClearActionButtonCooldowns, ClearCursor, CooldownFrame_Set, CreateFrame
@@ -134,6 +143,9 @@ local ShowOverlayGlow, HideOverlayGlow
 local ClearChargeCooldown
 local UpdateRange -- Sezz
 
+local UpdateTargetAuras -- Simpy
+local TARGETAURA_ENABLED = false
+
 local RangeFont
 do -- properly support range symbol when it's shown ~Simpy
 	local locale = GetLocale()
@@ -153,6 +165,7 @@ do -- properly support range symbol when it's shown ~Simpy
 			font = stockFont,
 			size = stockFontSize,
 			flags = stockFontOutline,
+			slug = false,
 		},
 		color = { 0.9, 0.9, 0.9 }
 	}
@@ -171,7 +184,8 @@ local DefaultConfig = {
 	tooltip = "enabled",
 	enabled = true,
 	showGrid = false,
-	targetReticle = true,
+	targetReticle = false,
+	spellCastVFX = false, -- enable cast vfx
 	useColoring = true,
 	colors = {
 		range = { 0.8, 0.1, 0.1 },
@@ -195,13 +209,13 @@ local DefaultConfig = {
 	flyoutDirection = "UP",
 	useDrawBling = true,
 	handleOverlay = true,
-	spellCastVFX = false, -- enable cast vfx
 	text = {
 		hotkey = {
 			font = {
 				font = false, -- "Fonts\\ARIALN.TTF",
 				size = 14,
 				flags = "OUTLINE",
+				slug = false
 			},
 			color = { 0.75, 0.75, 0.75 },
 			position = {
@@ -217,6 +231,7 @@ local DefaultConfig = {
 				font = false, -- "Fonts\\ARIALN.TTF",
 				size = 16,
 				flags = "OUTLINE",
+				slug = false
 			},
 			color = { 1, 1, 1 },
 			position = {
@@ -232,6 +247,7 @@ local DefaultConfig = {
 				font = false, -- "Fonts\\FRIZQT__.TTF",
 				size = 12,
 				flags = "OUTLINE",
+				slug = false
 			},
 			color = { 1, 1, 1 },
 			position = {
@@ -271,15 +287,30 @@ function lib:CreateButton(id, name, header, config)
 	local button = setmetatable(CreateFrame("CheckButton", name, header, "ActionButtonTemplate, SecureActionButtonTemplate"), Generic_MT)
 	button:RegisterForDrag("LeftButton", "RightButton")
 
-	if WoWRetail or WoWBCC then
+	if WoWRetail or WoWBCC or WoWMists or WoWWrath then
 		button:RegisterForClicks("AnyDown", "AnyUp")
 	else
 		button:RegisterForClicks("AnyUp")
 	end
 
+	button.cooldown:SetSwipeColor(0, 0, 0, 0.8)
 	button.cooldown:SetFrameStrata(button:GetFrameStrata())
 	button.cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.cooldown:SetAllPoints()
+	button.cooldown:SetAllPoints(button.icon)
+
+	local AuraCooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+	AuraCooldown:SetDrawBling(false)
+	AuraCooldown:SetDrawSwipe(false)
+	AuraCooldown:SetDrawEdge(false)
+	button.AuraCooldown = AuraCooldown
+
+	if button.chargeCooldown then
+		button.chargeCooldown:SetAllPoints(button.icon)
+	end
+
+	if button.lossOfControlCooldown then
+		button.lossOfControlCooldown:SetAllPoints(button.icon)
+	end
 
 	-- Frame Scripts
 	button:SetScript("OnEnter", Generic.OnEnter)
@@ -593,21 +624,21 @@ function WrapOnClick(button, unwrapheader)
 	]])
 end
 
--- reticle handling ~Simpy
-function Generic:OnButtonEvent(event, key, down, spellID)
-	if event == "UNIT_SPELLCAST_RETICLE_TARGET" then
-		if not WoWMidnight and (self.abilityID == spellID) and not self.TargetReticleAnimFrame:IsShown() then
-			self.TargetReticleAnimFrame.HighlightAnim:Play()
-			self.TargetReticleAnimFrame:Show()
-		end
-	elseif event == "UNIT_SPELLCAST_RETICLE_CLEAR" or event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_SUCCEEDED" or event == "UNIT_SPELLCAST_FAILED" then
-		if self.TargetReticleAnimFrame:IsShown() then
-			self.TargetReticleAnimFrame:Hide()
-		end
-	elseif event == "GLOBAL_MOUSE_UP" then
+function Generic:OnButtonEvent(event, ...)
+	if event == "GLOBAL_MOUSE_UP" then
 		self:UnregisterEvent(event)
 
 		UpdateFlyout(self)
+	end
+end
+
+-----------------------------------------------------------
+--- handle AutoCastOverlay ~Simpy
+local function UpdateAutoCastOverlay(button, shown)
+	button.AutoCastOverlay:SetShown(shown)
+
+	if button.AutoCastOverlay.ShowAutoCastEnabled then
+		button.AutoCastOverlay:ShowAutoCastEnabled(shown)
 	end
 end
 
@@ -1355,7 +1386,20 @@ local function UpdateTextElement(button, element, config, defaultFont, fromRange
 		element:SetShown(button.outOfRange)
 		element:SetFont(RangeFont.font.font, RangeFont.font.size, RangeFont.font.flags)
 	else
-		element:SetFont(config.font.font or defaultFont, config.font.size or 11, config.font.flags or "")
+		local opt = config.font
+		local style = opt.flags or ''
+
+		local shadow = strsub(style, 0, 6) == 'SHADOW'
+		if shadow then style = strsub(style, 7) end -- shadow isnt a real style
+
+		element:SetFont(opt.font or defaultFont, opt.size or 11, style)
+
+		-- normally the shadow would be set here but Blizzard broke it in 12.0.7 so we use a callback
+		lib.callbacks:Fire("OnUpdateTextElement", button, element, opt.font or defaultFont, opt.size or 11, style, shadow)
+	end
+
+	if element.SetScaleAnimationMode then
+		element:SetScaleAnimationMode((not rangeIndicator and config.font.slug) and FontStringScaleAnimationMode.Vertex or FontStringScaleAnimationMode.FontSize)
 	end
 
 	if fromRange and button.outOfRange then
@@ -1400,22 +1444,6 @@ function Generic:UpdateConfig(config)
 		self.Name:Show()
 	end
 
-	if WoWRetail then
-		if self.config.enabled and self.config.targetReticle then
-			self:RegisterUnitEvent('UNIT_SPELLCAST_STOP', 'player')
-			self:RegisterUnitEvent('UNIT_SPELLCAST_SUCCEEDED', 'player')
-			self:RegisterUnitEvent('UNIT_SPELLCAST_FAILED', 'player')
-			self:RegisterUnitEvent('UNIT_SPELLCAST_RETICLE_TARGET', 'player')
-			self:RegisterUnitEvent('UNIT_SPELLCAST_RETICLE_CLEAR', 'player')
-		else
-			self:UnregisterEvent('UNIT_SPELLCAST_STOP')
-			self:UnregisterEvent('UNIT_SPELLCAST_SUCCEEDED')
-			self:UnregisterEvent('UNIT_SPELLCAST_FAILED')
-			self:UnregisterEvent('UNIT_SPELLCAST_RETICLE_TARGET')
-			self:UnregisterEvent('UNIT_SPELLCAST_RETICLE_CLEAR')
-		end
-	end
-
 	UpdateTextElements(self)
 	UpdateHotkeys(self)
 	UpdateGrid(self)
@@ -1424,7 +1452,7 @@ function Generic:UpdateConfig(config)
 	self:SetAttribute('flyoutDirection', self.config.flyoutDirection)
 	self:SetAttribute('useOnKeyDown', self.config.clickOnDown)
 
-	if not (WoWRetail or WoWBCC) then
+	if not (WoWRetail or WoWBCC or WoWMists or WoWWrath) then
 		self:RegisterForClicks(self.config.clickOnDown and "AnyDown" or "AnyUp")
 	end
 end
@@ -1477,7 +1505,7 @@ function InitializeEventHandler()
 	lib.eventFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
 	lib.eventFrame:RegisterEvent("SPELL_UPDATE_ICON")
 
-	if WoWBCC or WoWMidnight then
+	if WoWRetail or WoWBCC or WoWWrath or WoWMists then -- hasEditMode
 		lib.eventFrame:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE")
 	else
 		lib.eventFrame:RegisterEvent("LEARNED_SPELL_IN_TAB")
@@ -1501,6 +1529,9 @@ function InitializeEventHandler()
 		lib.eventFrame:RegisterEvent("ACTION_USABLE_CHANGED")
 		lib.eventFrame:RegisterEvent("ACTION_RANGE_CHECK_UPDATE")
 	else
+		lib.eventFrame:RegisterUnitEvent("UNIT_AURA", "target")
+		lib.eventFrame:RegisterUnitEvent("UNIT_FACTION", "target")
+
 		lib.eventFrame:RegisterEvent("ACTIONBAR_UPDATE_USABLE")
 		lib.eventFrame:RegisterEvent("PET_BAR_HIDEGRID") -- Needed for classics show grid.. ACTIONBAR_SHOWGRID fires with PET_BAR_SHOWGRID but ACTIONBAR_HIDEGRID doesn't fire with PET_BAR_HIDEGRID
 	end
@@ -1513,8 +1544,7 @@ function InitializeEventHandler()
 	lib.eventFrame:RegisterEvent("LOSS_OF_CONTROL_ADDED")
 	lib.eventFrame:RegisterEvent("LOSS_OF_CONTROL_UPDATE")
 
-	local tempAllowVFX = false
-	if WoWRetail and tempAllowVFX then
+	if WoWRetail then
 		lib.eventFrame:RegisterEvent("UNIT_SPELLCAST_SENT")
 		lib.eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
 		lib.eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
@@ -1539,7 +1569,7 @@ function InitializeEventHandler()
 	end
 end
 
-function OnEvent(_, event, arg1, arg2, ...)
+function OnEvent(_, event, arg1, arg2, arg3, arg4)
 	if event == "PLAYER_LOGIN" then
 		if UseCustomFlyout then
 			DiscoverFlyoutSpells()
@@ -1559,6 +1589,10 @@ function OnEvent(_, event, arg1, arg2, ...)
 				button.icon:SetTexture(texture)
 			end
 		end
+
+		if TARGETAURA_ENABLED then
+			UpdateTargetAuras(event)
+		end
 	elseif event == "UNIT_INVENTORY_CHANGED" then
 		local tooltipOwner = GameTooltip_GetOwnerForbidden()
 		if tooltipOwner and ButtonRegistry[tooltipOwner] then
@@ -1571,6 +1605,10 @@ function OnEvent(_, event, arg1, arg2, ...)
 				Update(button, event)
 			end
 		end
+
+		if TARGETAURA_ENABLED then
+			UpdateTargetAuras(event)
+		end
 	elseif event == "PLAYER_ENTERING_WORLD" or event == "UPDATE_VEHICLE_ACTIONBAR" then
 		ForAllButtons(Update, nil, event)
 	elseif event == "ACTIONBAR_SHOWGRID" then
@@ -1580,10 +1618,22 @@ function OnEvent(_, event, arg1, arg2, ...)
 	elseif event == "UPDATE_BINDINGS" or event == "GAME_PAD_ACTIVE_CHANGED" then
 		ForAllButtons(UpdateHotkeys, nil, event)
 	elseif event == "PLAYER_TARGET_CHANGED" then
+		if TARGETAURA_ENABLED then
+			UpdateTargetAuras(event)
+		end
+
 		if not WoWRetail then
 			for button in next, ActiveButtons do
 				UpdateRangeTimer(button)
 			end
+		end
+	elseif event == "UNIT_FACTION" then
+		if TARGETAURA_ENABLED then
+			UpdateTargetAuras(event)
+		end
+	elseif event == "UNIT_AURA" then
+		if TARGETAURA_ENABLED then
+			UpdateTargetAuras(event, arg1, arg2)
 		end
 	elseif (event == "ACTIONBAR_UPDATE_STATE" or event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE")
 		or (event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_CLOSE"  or event == "ARCHAEOLOGY_CLOSED" or event == "TRADE_CLOSED") then
@@ -1592,7 +1642,7 @@ function OnEvent(_, event, arg1, arg2, ...)
 		local buttons = lib.buttonsBySlot[arg1]
 		if buttons then
 			for button in next, buttons do
-				UpdateRange(button, nil, arg2, ...) -- inRange, checksRange
+				UpdateRange(button, nil, arg2, arg3) -- inRange, checksRange
 			end
 		end
 	elseif event == "ACTION_USABLE_CHANGED" then
@@ -1734,50 +1784,37 @@ function OnEvent(_, event, arg1, arg2, ...)
 		end
 	elseif event == "SPELL_UPDATE_ICON" then
 		ForAllButtons(Update, true, event)
-
 	elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_PlaySpellInterruptedAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_PlaySpellInterruptedAnim)
 	elseif event == "UNIT_SPELLCAST_START" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Cast)
+		ForAllButtonsWithSpell(arg3, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Cast)
 	elseif event == "UNIT_SPELLCAST_STOP" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopSpellCastAnim, true, ActionButtonCastType.Cast)
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopSpellCastAnim, true, ActionButtonCastType.Cast)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopTargettingReticleAnim)
 	elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopSpellCastAnim, false, ActionButtonCastType.Cast)
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopSpellCastAnim, false, ActionButtonCastType.Cast)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopTargettingReticleAnim)
 	elseif event == "UNIT_SPELLCAST_SENT" then
-		local _, _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg4, SpellVFX_StopTargettingReticleAnim)
 	elseif event == "UNIT_SPELLCAST_FAILED" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopTargettingReticleAnim)
 	elseif event == "UNIT_SPELLCAST_EMPOWER_START" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Empowered)
+		ForAllButtonsWithSpell(arg3, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Empowered)
 	elseif event == "UNIT_SPELLCAST_EMPOWER_STOP" then
-		local _, spellID, castComplete = ...
-		local interrupted = not castComplete
+		local interrupted = not arg4
 		if interrupted then
-			ForAllButtonsWithSpell(spellID, SpellVFX_PlaySpellInterruptedAnim)
+			ForAllButtonsWithSpell(arg3, SpellVFX_PlaySpellInterruptedAnim)
 		else
-			ForAllButtonsWithSpell(spellID, SpellVFX_StopSpellCastAnim, interrupted, ActionButtonCastType.Empowered)
+			ForAllButtonsWithSpell(arg3, SpellVFX_StopSpellCastAnim, interrupted, ActionButtonCastType.Empowered)
 		end
 	elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Channel)
+		ForAllButtonsWithSpell(arg3, SpellVFX_PlaySpellCastAnim, ActionButtonCastType.Channel)
 	elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopSpellCastAnim, false, ActionButtonCastType.Channel)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopSpellCastAnim, false, ActionButtonCastType.Channel)
 	elseif event == "UNIT_SPELLCAST_RETICLE_TARGET" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_PlayTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_PlayTargettingReticleAnim)
 	elseif event == "UNIT_SPELLCAST_RETICLE_CLEAR" then
-		local _, spellID = ...
-		ForAllButtonsWithSpell(spellID, SpellVFX_StopTargettingReticleAnim)
+		ForAllButtonsWithSpell(arg3, SpellVFX_StopTargettingReticleAnim)
 	end
 end
 
@@ -1849,6 +1886,136 @@ function UpdateRange(button, force, inRange, checksRange) -- Sezz: moved from On
 
 		lib.callbacks:Fire("OnUpdateRange", button)
 	end
+end
+
+-----------------------------------------------------------
+--- Active Aura Cooldowns for Target ~ By Simpy
+
+do
+	local current = {}
+	local auraInstances = {}
+
+	local function CheckIsMine(sourceUnit)
+		return sourceUnit == 'player' or sourceUnit == 'pet' or sourceUnit == 'vehicle'
+	end
+
+	local function CheckAuraFilter(aura, filter)
+		if not filter then
+			return true -- already filtered by GetAuraDataBySpellName
+		elseif filter == 'HELPFUL' then
+			return aura.isHelpful
+		elseif filter == 'HARMFUL' then
+			return aura.isHarmful
+		end
+	end
+
+	local function GetTargetAuraCooldown(aura)
+		if not aura then return end
+
+		local _, _, _, _, duration, expiration = UnpackAuraData(aura)
+		local start = (duration and duration > 0) and (expiration - duration)
+		return start, duration, expiration
+	end
+
+	local GCD = 1.5
+	local function HasActiveCooldown(button)
+		local _, duration = button:GetCooldown()
+		if duration and duration > GCD then return true end
+
+		local _, _, _, chargeDuration = button:GetCharges()
+		if chargeDuration and chargeDuration > GCD then return true end
+	end
+
+	local function CheckTargetAuraCooldown(aura, filter, buttons, previous)
+		local allow = CheckAuraFilter(aura, filter)
+		if not allow then return end
+
+		local isMine = CheckIsMine(aura.sourceUnit)
+		if not isMine then return end
+
+		local start, duration = GetTargetAuraCooldown(aura)
+		if not start then return end
+
+		for _, button in next, buttons do
+			if not HasActiveCooldown(button) then
+				button.AuraCooldown:SetCooldown(start, duration, 1)
+
+				current[button] = true
+
+				if previous then
+					previous[button] = nil
+				end
+			end
+		end
+	end
+
+	local function ProcessTargetAuras(which, filter, auras)
+		if not auras then return end
+
+		for _, value in next, auras do
+			if which == 'add' then
+				auraInstances[value.auraInstanceID] = value
+
+				local buttons = AuraButtons.auras[value.name]
+				if buttons then
+					CheckTargetAuraCooldown(value, filter, buttons)
+				end
+			else
+				local aura
+				if which == 'update' then -- update it
+					aura = GetAuraDataByAuraInstanceID('target', value)
+					auraInstances[value] = aura
+				else
+					aura = auraInstances[value] -- use cache to remove
+					auraInstances[value] = nil -- clear the old one
+				end
+
+				local buttons = aura and AuraButtons.auras[aura.name]
+				if buttons then
+					CheckTargetAuraCooldown(aura, filter, buttons)
+				end
+			end
+		end
+	end
+
+	function UpdateTargetAuras(event, arg1, arg2)
+		local isFriend = UnitIsFriend('player', 'target')
+		if event == 'UNIT_AURA' and arg2 and not arg2.isFullUpdate then
+			local filter = isFriend and 'HELPFUL' or 'HARMFUL'
+			ProcessTargetAuras('add', filter, arg2.addedAuras)
+			ProcessTargetAuras('update', filter, arg2.updatedAuraInstanceIDs)
+			ProcessTargetAuras('remove', filter, arg2.removedAuraInstanceIDs)
+		else
+			local previous = CopyTable(current, true) -- shallow copy
+
+			wipe(current) -- clear the current ones
+			wipe(auraInstances) -- keep this clean
+
+			if event ~= 'SetTargetAuraCooldowns' or arg1 then
+				local filter = isFriend and 'PLAYER|HELPFUL' or 'PLAYER|HARMFUL'
+				for spellName, buttons in next, AuraButtons.auras do
+					local aura = GetAuraDataBySpellName('target', spellName, filter)
+					if aura then -- collect what we can
+						auraInstances[aura.auraInstanceID] = aura
+
+						CheckTargetAuraCooldown(aura, nil, buttons, previous)
+					end
+				end
+			end
+
+			for button in next, previous do
+				button.AuraCooldown:Clear()
+			end
+		end
+	end
+end
+
+function lib:SetTargetAuraCooldowns(enabled)
+	local activate = not WoWRetail and enabled
+
+	TARGETAURA_ENABLED = activate
+
+	UpdateTargetAuras('SetTargetAuraCooldowns', activate)
 end
 
 -----------------------------------------------------------
@@ -1979,6 +2146,10 @@ function Update(self, which)
 
 		if self.LevelLinkLockIcon then
 			self.LevelLinkLockIcon:SetShown(false)
+		end
+
+		if self.AutoCastOverlay then
+			UpdateAutoCastOverlay(self, false)
 		end
 	end
 
@@ -2184,7 +2355,7 @@ function UpdateUsable(self, isUsable, notEnoughMana)
 end
 
 function UpdateCount(self)
-	if not self:HasAction() then
+	if self.config.hideElements.count or not self:HasAction() then
 		self.Count:SetText("")
 		return
 	end
@@ -2206,6 +2377,8 @@ local function CreateChargeCooldownFrame(parent)
 	cooldown:SetHideCountdownNumbers(true)
 	cooldown:SetDrawSwipe(false)
 
+	lib.callbacks:Fire("OnChargeCreated", parent, cooldown)
+
 	return cooldown
 end
 
@@ -2215,7 +2388,9 @@ local function StartChargeCooldown(parent, chargeStart, chargeDuration, chargeMo
 		return
 	end
 
-	parent.chargeCooldown = parent.chargeCooldown or CreateChargeCooldownFrame(parent)
+	if not parent.chargeCooldown then
+		parent.chargeCooldown = CreateChargeCooldownFrame(parent)
+	end
 
 	CooldownFrame_Set(parent.chargeCooldown, chargeStart, chargeDuration, true, true, chargeModRate)
 
@@ -2226,76 +2401,65 @@ local function StartChargeCooldown(parent, chargeStart, chargeDuration, chargeMo
 end
 
 local function OnCooldownDone(self, requireCooldownUpdate)
+	local button = self:GetParent()
+
 	self:SetScript("OnCooldownDone", nil)
 
+	lib.callbacks:Fire("OnCooldownDone", button, self)
+
 	if requireCooldownUpdate then
-		UpdateCooldown(self:GetParent())
+		UpdateCooldown(button)
 	end
 end
 
-local defaultCooldownInfo = { startTime = 0; duration = 0; isEnabled = false; modRate = 0 }
-local defaultChargeInfo = { currentCharges = 0; maxCharges = 0; cooldownStartTime = 0; cooldownDuration = 0; chargeModRate = 0 }
-local defaultLossOfControlInfo = { startTime = 0; duration = 0; modRate = 0 }
+local defaultCooldownInfo = { startTime = 0; duration = 0; isEnabled = false; isActive = false; modRate = 0 }
+local defaultChargeInfo = { currentCharges = 0; maxCharges = 0; cooldownStartTime = 0; cooldownDuration = 0; chargeModRate = 0; isActive = false }
+local defaultLossOfControlInfo = { startTime = 0; duration = 0; modRate = 0; isActive = false; shouldReplaceNormalCooldown = false; }
 
-function UpdateCooldown(self)
-	local chargeInfo
-	local cooldownInfo
-	local lossOfControlInfo = {}
-
-	local auraData
-
-	local passiveCooldownSpellID = self:GetPassiveCooldownSpellID()
-	if passiveCooldownSpellID and passiveCooldownSpellID ~= 0 then
-		auraData = GetPlayerAuraBySpellID(passiveCooldownSpellID)
+if WoWRetail then
+	local function SetOrClearCooldown(cooldown, shouldShow, durationObject)
+		if not cooldown then return end
+		if not shouldShow or not durationObject then
+			cooldown:Clear()
+			return
+		end
+		cooldown:SetCooldownFromDurationObject(durationObject)
 	end
 
-	if auraData then
-		local currentTime = GetTime()
-		local timeUntilExpire = auraData.expirationTime - currentTime
-		local howMuchTimeHasPassed = auraData.duration - timeUntilExpire
+	function UpdateCooldown(self)
+		local cooldownInfo = self:GetCooldownInfo() or defaultCooldownInfo
+		local chargeInfo = self:GetChargeInfo() or defaultChargeInfo
+		local locInfo = self:GetLoCCooldownInfo() or defaultLossOfControlInfo
 
-		lossOfControlInfo.startTime =  currentTime - howMuchTimeHasPassed
-		lossOfControlInfo.duration = auraData.expirationTime - currentTime
-		lossOfControlInfo.modRate = auraData.timeMod
-		cooldownInfo = {}
-		cooldownInfo.startTime = currentTime - howMuchTimeHasPassed
-		cooldownInfo.duration =  auraData.duration
-		cooldownInfo.modRate = auraData.timeMod
-		cooldownInfo.isEnabled = 1
-		chargeInfo = {}
-		chargeInfo.currentCharges = auraData.charges
-		chargeInfo.maxCharges = auraData.maxCharges
-		chargeInfo.cooldownStartTime = currentTime * 0.001
-		chargeInfo.cooldownDuration = auraData.duration * 0.001
-		chargeInfo.chargeModRate = auraData.timeMod
-	else
-		cooldownInfo = self:GetCooldownInfo() or defaultCooldownInfo
-		chargeInfo = self:GetChargeInfo() or defaultChargeInfo
+		local locShouldReplaceCooldown = locInfo.shouldReplaceNormalCooldown and self.config.lossOfControlCooldown
+		local showLoC = locInfo.isActive and self.config.lossOfControlCooldown
+		local showCharge = not locShouldReplaceCooldown and chargeInfo.isActive
+		local showNormal = not locShouldReplaceCooldown and cooldownInfo.isActive
 
-		local locStart, locDuration = self:GetLossOfControlCooldown()
-		lossOfControlInfo.startTime = locStart
-		lossOfControlInfo.duration = locDuration
-		lossOfControlInfo.modRate = cooldownInfo.modRate
+		SetOrClearCooldown(self.cooldown, showNormal, self:GetCooldownDuration())
+		SetOrClearCooldown(self.chargeCooldown, showCharge, self:GetChargeDuration())
+		SetOrClearCooldown(self.lossOfControlCooldown, showLoC, self:GetLoCCooldownDuration())
+
+		lib.callbacks:Fire("OnCooldownUpdate", self, nil, nil, nil, cooldownInfo, chargeInfo, locInfo)
 	end
+else
+	function UpdateCooldown(self)
+		local cooldownInfo = self:GetCooldownInfo() or defaultCooldownInfo
+		local chargeInfo = self:GetChargeInfo() or defaultChargeInfo
+		local lossOfControlInfo = self:GetLoCCooldownInfo() or defaultLossOfControlInfo
 
-	if not self.config.lossOfControlCooldown or not lossOfControlInfo or not lossOfControlInfo.startTime or not lossOfControlInfo.duration then
-		lossOfControlInfo = defaultLossOfControlInfo
-	end
+		if not self.config.lossOfControlCooldown or not lossOfControlInfo or not lossOfControlInfo.startTime or not lossOfControlInfo.duration then
+			lossOfControlInfo = defaultLossOfControlInfo
+		end
 
-	if not cooldownInfo or not cooldownInfo.startTime or not cooldownInfo.duration then
-		cooldownInfo = defaultCooldownInfo
-	end
+		if not cooldownInfo.startTime or not cooldownInfo.duration then
+			cooldownInfo = defaultCooldownInfo
+		end
 
-	if not chargeInfo or not chargeInfo.maxCharges or not chargeInfo.currentCharges or not chargeInfo.cooldownStartTime or not chargeInfo.cooldownDuration then
-		chargeInfo = defaultChargeInfo
-	end
+		if not chargeInfo.maxCharges or not chargeInfo.currentCharges or not chargeInfo.cooldownStartTime or not chargeInfo.cooldownDuration then
+			chargeInfo = defaultChargeInfo
+		end
 
-	-- 12.0 helper function
-	if ActionButton_ApplyCooldown then
-		ActionButton_ApplyCooldown(self.cooldown, cooldownInfo, self.chargeCooldown, chargeInfo, self.lossOfControlCooldown, lossOfControlInfo)
-
-		lib.callbacks:Fire("OnCooldownUpdate", self, nil, nil, nil, cooldownInfo, chargeInfo, lossOfControlInfo)
-	else
 		local locStart, locDuration = lossOfControlInfo.startTime, lossOfControlInfo.duration
 		local start, duration, enable, modRate = cooldownInfo.startTime, cooldownInfo.duration, cooldownInfo.isEnabled, cooldownInfo.modRate
 		local charges, maxCharges, chargeStart, chargeDuration, chargeModRate = chargeInfo.currentCharges, chargeInfo.maxCharges, chargeInfo.cooldownStartTime, chargeInfo.cooldownDuration, chargeInfo.chargeModRate
@@ -2322,6 +2486,7 @@ function UpdateCooldown(self)
 			else
 				ClearChargeCooldown(self)
 			end
+
 			CooldownFrame_Set(self.cooldown, start, duration, enable, false, modRate)
 		end
 
@@ -2363,6 +2528,19 @@ function UpdateFlash(self)
 		StartFlash(self)
 	else
 		StopFlash(self)
+	end
+
+	-- ours does not include the pet checks
+	if C_TransmogOutfitInfo_IsLockedOutfit and self.AutoCastOverlay then
+		if self._state_type == 'action' then
+			local actionType, actionID = GetActionInfo(self._state_action)
+			local isLockedOutfit = actionType == 'outfit' and C_TransmogOutfitInfo_IsLockedOutfit(actionID)
+			local isLockedEquippedGear = IsEquippedGearOutfitAction(self._state_action) and C_TransmogOutfitInfo_IsEquippedGearOutfitLocked()
+
+			UpdateAutoCastOverlay(self, isLockedOutfit or isLockedEquippedGear)
+		else
+			UpdateAutoCastOverlay(self, false)
+		end
 	end
 end
 
@@ -2425,15 +2603,26 @@ end
 
 function SpellVFX_CastingAnim_OnHide(self)
 	local parent = self:GetParent()
+
 	SpellVFX_ClearReticle(parent)
-	parent.cooldown:SetSwipeColor(0, 0, 0, 1)
+
+	-- parent.cooldown:SetSwipeColor(0, 0, 0, 1)
+
 	UpdateCooldown(parent)
 end
 
 function SpellVFX_CastingAnim_Finish_OnFinished(self)
-	self:GetParent():GetParent():Hide()
-	local parentButton = self:GetParent():GetParent():GetParent()
-	SpellVFX_StopSpellCastAnim(parentButton, false, parentButton.actionButtonCastType)
+	local owner = self:GetParent()
+	local parent = owner and owner:GetParent()
+	local button = parent and parent:GetParent()
+
+	if parent then
+		parent:Hide()
+	end
+
+	if button then
+		SpellVFX_StopSpellCastAnim(button, false, button.actionButtonCastType)
+	end
 end
 
 function SpellVFX_ClearReticle(self)
@@ -2449,27 +2638,30 @@ function SpellVFX_ClearInterruptDisplay(self)
 end
 
 function SpellVFX_PlaySpellCastAnim(self, actionButtonCastType)
-	if not self.config.spellCastVFX then return end
+	if self.config.targetReticle then
+		SpellVFX_ClearReticle(self)
+	end
 
-	-- __Swipe_Hook is to stop Masque from re-setting it
-	self.cooldown.__Swipe_Hook = true
-	self.cooldown:SetSwipeColor(0, 0, 0, 0)
-	self.cooldown.__Swipe_Hook = nil
+	if self.config.spellCastVFX then
+		-- stop Masque from re-setting it
+		-- self.cooldown.__Swipe_Hook = true
+		-- self.cooldown:SetSwipeColor(0, 0, 0, 0)
+		-- self.cooldown.__Swipe_Hook = nil
 
-	SpellVFX_ClearInterruptDisplay(self)
-	SpellVFX_ClearReticle(self)
-	self.SpellCastAnimFrame:Setup(actionButtonCastType)
-	self.actionButtonCastType = actionButtonCastType
+		SpellVFX_ClearInterruptDisplay(self)
+
+		self.SpellCastAnimFrame:Setup(actionButtonCastType)
+		self.actionButtonCastType = actionButtonCastType
+	end
 end
 
 function SpellVFX_PlayTargettingReticleAnim(self)
-	if not self.config.spellCastVFX then return end
-
-	if self.InterruptDisplay:IsShown() then
-		self.InterruptDisplay:Hide()
-	end
-	if not self._state_type == "action" or not IsAssistedCombatAction(self._state_action) then
+	if self.config.targetReticle and (not self._state_type == "action" or not IsAssistedCombatAction(self._state_action)) then
 		self.TargetReticleAnimFrame:Setup()
+	end
+
+	if self.config.spellCastVFX and self.InterruptDisplay:IsShown() then
+		self.InterruptDisplay:Hide()
 	end
 end
 
@@ -2482,25 +2674,28 @@ end
 function SpellVFX_StopSpellCastAnim(self, forceStop, actionButtonCastType)
 	SpellVFX_StopTargettingReticleAnim(self)
 
-	if (self.actionButtonCastType == actionButtonCastType) then
-		if(forceStop) then
+	if self.config.spellCastVFX and self.actionButtonCastType == actionButtonCastType then
+		if forceStop then
 			self.SpellCastAnimFrame:Hide()
-		elseif(self.SpellCastAnimFrame.Fill.CastingAnim:IsPlaying()) then
+		elseif self.SpellCastAnimFrame.Fill.CastingAnim:IsPlaying() then
 			self.SpellCastAnimFrame:FinishAnimAndPlayBurst()
 		end
+
 		self.actionButtonCastType = nil
 	end
 end
 
 function SpellVFX_PlaySpellInterruptedAnim(self)
-	if not self.config.spellCastVFX then return end
-
 	SpellVFX_StopSpellCastAnim(self, true, self.actionButtonCastType)
-	--Hide if it's already showing to clear the anim.
-	if self.InterruptDisplay:IsShown() then
-		self.InterruptDisplay:Hide()
+
+	if self.config.spellCastVFX then
+		--Hide if it's already showing to clear the anim.
+		if self.InterruptDisplay:IsShown() then
+			self.InterruptDisplay:Hide()
+		end
+
+		self.InterruptDisplay:Show()
 	end
-	self.InterruptDisplay:Show()
 end
 
 function ClearNewActionHighlight(action, preventIdenticalActionsFromClearing, value)
@@ -2758,8 +2953,11 @@ Generic.GetActionText            = function(self) return "" end
 Generic.GetTexture               = function(self) return nil end
 Generic.GetCount                 = function(self) return 0 end
 Generic.GetChargeInfo            = function(self) return nil end
+Generic.GetChargeDuration        = function(self) return nil end
 Generic.GetCooldownInfo          = function(self) return nil end
-Generic.GetLossOfControlCooldown = function(self) return 0, 0 end
+Generic.GetCooldownDuration      = function(self) return nil end
+Generic.GetLoCCooldownInfo       = function(self) return nil end
+Generic.GetLoCCooldownDuration   = function(self) return nil end
 Generic.IsAttack                 = function(self) return nil end
 Generic.IsEquipped               = function(self) return nil end
 Generic.IsCurrentlyActive        = function(self) return nil end
@@ -2779,7 +2977,6 @@ Generic.IsInRange                = function(self)
 end
 Generic.SetTooltip               = function(self) return nil end
 Generic.GetSpellId               = function(self) return nil end
-Generic.GetPassiveCooldownSpellID = function(self) return nil end
 
 Generic.GetDisplayCount          = function(self)
 	if self:IsConsumableOrStackable() then
@@ -2814,15 +3011,22 @@ Generic.GetCooldown = function(self)
 	end
 end
 
+Generic.GetLossOfControlCooldown = function(self)
+	local cd = self:GetLoCCooldownInfo()
+	if cd then
+		return cd.startTime, cd.duration
+	end
+end
+
 -----------------------------------------------------------
 --- Action Button
 
 -- fallback for pre-12.0
 
-local GetActionCount = GetActionCount
+local GetActionCount = C_ActionBar.GetActionUseCount or GetActionCount
 
 -- the remaining uses of GetActionCount can't deal with secrets, so disable on Midnight
-if WoWMidnight then
+if WoWRetail then
 	GetActionCount = function() return 0 end
 end
 
@@ -2857,8 +3061,38 @@ else
 	GetActionCooldownInfoFallback = function() end
 end
 
+local GetActionLoCCooldownInfoFallback
+if GetActionLossOfControlCooldown then
+	GetActionLoCCooldownInfoFallback = function(action)
+		local start, duration = GetActionLossOfControlCooldown(action)
+		return {
+			startTime = start,
+			duration = duration,
+			isEnabled = true,
+			modRate = 1.0
+		}
+	end
+else
+	GetActionLoCCooldownInfoFallback = function() end
+end
+
 local GetActionCooldownInfo = C_ActionBar and C_ActionBar.GetActionCooldown or GetActionCooldownInfoFallback
 local GetActionChargeInfo = C_ActionBar and C_ActionBar.GetActionCharges or GetActionChargeInfoFallback
+local GetActionLoCCooldownInfo = C_ActionBar and C_ActionBar.GetActionLossOfControlCooldownInfo or GetActionLoCCooldownInfoFallback
+
+-- fallbacks
+local HasAction = C_ActionBar.HasAction or HasAction
+local GetActionText = C_ActionBar.GetActionText or GetActionText
+local GetActionTexture = C_ActionBar.GetActionTexture or GetActionTexture
+local IsAttackAction = C_ActionBar.IsAttackAction or IsAttackAction
+local IsEquippedAction = C_ActionBar.IsEquippedAction or IsEquippedAction
+local IsCurrentAction = C_ActionBar.IsCurrentAction or IsCurrentAction
+local IsAutoRepeatAction = C_ActionBar.IsAutoRepeatAction or IsAutoRepeatAction
+local IsUsableAction = C_ActionBar.IsUsableAction or IsUsableAction
+local IsConsumableAction = C_ActionBar.IsConsumableAction or IsConsumableAction
+local IsStackableAction = C_ActionBar.IsStackableAction or IsStackableAction
+local IsItemAction = C_ActionBar.IsItemAction or IsItemAction
+local IsActionInRange = C_ActionBar.IsActionInRange or IsActionInRange
 
 Action.HasAction                = function(self) return HasAction(self._state_action) end
 Action.GetActionText            = function(self) return GetActionText(self._state_action) end
@@ -2866,7 +3100,7 @@ Action.GetTexture               = function(self) return GetActionTexture(self._s
 Action.GetCount                 = function(self) return GetActionCount(self._state_action) end
 Action.GetChargeInfo            = function(self) return GetActionChargeInfo(self._state_action) end
 Action.GetCooldownInfo          = function(self) return GetActionCooldownInfo(self._state_action) end
-Action.GetLossOfControlCooldown = function(self) return GetActionLossOfControlCooldown(self._state_action) end
+Action.GetLoCCooldownInfo       = function(self) return GetActionLoCCooldownInfo(self._state_action) end
 Action.IsAttack                 = function(self) return IsAttackAction(self._state_action) end
 Action.IsEquipped               = function(self) return IsEquippedAction(self._state_action) end
 Action.IsCurrentlyActive        = function(self) return IsCurrentAction(self._state_action) end
@@ -2892,44 +3126,15 @@ if GetActionDisplayCount then
 	Action.GetDisplayCount      = function(self) return GetActionDisplayCount(self._state_action) end
 end
 
--- legacy cooldown functions, avoiding table creation on game versions that still have the old API
--- LAB does not call these, but external things might
-Action.GetCharges = function(self)
-	if GetActionCharges then
-		return GetActionCharges(self._state_action)
-	else
-		local charge = self:GetChargeInfo()
-		if charge then
-			return charge.currentCharges, charge.maxCharges, charge.cooldownStartTime, charge.cooldownDuration, charge.chargeModRate
-		end
-	end
+-- Cooldown duration objects from 12.0
+if GetActionChargeDuration then
+	Action.GetChargeDuration    = function(self) return GetActionChargeDuration(self._state_action) end
 end
-
-Action.GetCooldown = function(self)
-	if GetActionCooldown then
-		return GetActionCooldown(self._state_action)
-	else
-		local cd = self:GetCooldownInfo()
-		if cd then
-			return cd.startTime, cd.duration, cd.isEnabled, cd.modRate
-		end
-	end
+if GetActionCooldownDuration then
+	Action.GetCooldownDuration  = function(self) return GetActionCooldownDuration(self._state_action) end
 end
-
-Action.GetPassiveCooldownSpellID = function(self)
-	local _actionType, actionID = GetActionInfo(self._state_action)
-	local onEquipPassiveSpellID
-	if actionID and GetItemActionOnEquipSpellID then
-		onEquipPassiveSpellID = GetItemActionOnEquipSpellID(self._state_action)
-	end
-	if onEquipPassiveSpellID then
-		return GetCooldownAuraBySpellID(onEquipPassiveSpellID)
-	else
-		local spellID = self:GetSpellId()
-		if spellID then
-			return GetCooldownAuraBySpellID(spellID)
-		end
-	end
+if GetActionLossOfControlCooldownDuration then
+	Action.GetLoCCooldownDuration = function(self) return GetActionLossOfControlCooldownDuration(self._state_action) end
 end
 
 -- Classic overrides for item count breakage
@@ -2949,8 +3154,24 @@ end
 
 if not WoWRetail then
 	-- disable loss of control cooldown on classic
-	Action.GetLossOfControlCooldown = function(self) return 0,0 end
+	Action.GetLoCCooldownInfo = function(self) return nil end
 end
+
+local GetSpellLoCCooldownInfoFallback
+if GetSpellLossOfControlCooldown then
+	GetSpellLoCCooldownInfoFallback = function(action)
+		local start, duration = GetSpellLossOfControlCooldown(action)
+		return {
+			startTime = start,
+			duration = duration,
+			isEnabled = true,
+			modRate = 1.0
+		}
+	end
+else
+	GetSpellLoCCooldownInfoFallback = function() end
+end
+local GetSpellLossOfControlCooldownInfo = C_Spell and C_Spell.GetSpellLossOfControlCooldownInfo or GetSpellLoCCooldownInfoFallback
 
 -----------------------------------------------------------
 --- Spell Button
@@ -2960,7 +3181,7 @@ Spell.GetTexture               = function(self) return C_Spell.GetSpellTexture(s
 Spell.GetCount                 = function(self) return C_Spell.GetSpellCastCount(self._state_action) end
 Spell.GetChargeInfo            = function(self) return C_Spell.GetSpellCharges(self._state_action) end
 Spell.GetCooldownInfo          = function(self) return C_Spell.GetSpellCooldown(self._state_action) end
-Spell.GetLossOfControlCooldown = function(self) return GetSpellLossOfControlCooldown(self._state_action) end
+Spell.GetLoCCooldownInfo       = function(self) return GetSpellLossOfControlCooldownInfo(self._state_action) end
 Spell.IsAttack                = function(self) return C_Spell.IsAutoAttackSpell(self._state_action) or nil end
 Spell.IsEquipped               = function(self) return nil end
 Spell.IsCurrentlyActive        = function(self) return C_Spell.IsCurrentSpell(self._state_action) end
@@ -2975,10 +3196,15 @@ if C_Spell.GetSpellDisplayCount then
 	Spell.GetDisplayCount      = function(self) return C_Spell.GetSpellDisplayCount(self._state_action) end
 end
 
-Spell.GetPassiveCooldownSpellID = function(self)
-	if self._state_action then
-		return GetCooldownAuraBySpellID(self._state_action)
-	end
+-- Cooldown duration objects from 12.0
+if C_Spell and C_Spell.GetSpellChargeDuration then
+	Spell.GetChargeDuration    = function(self) return C_Spell.GetSpellChargeDuration(self._state_action) end
+end
+if C_Spell and C_Spell.GetSpellCooldownDuration then
+	Spell.GetCooldownDuration  = function(self) return C_Spell.GetSpellCooldownDuration(self._state_action) end
+end
+if C_Spell and C_Spell.GetSpellLossOfControlCooldownDuration then
+	Spell.GetLoCCooldownDuration = function(self) return C_Spell.GetSpellLossOfControlCooldownDuration(self._state_action) end
 end
 
 -----------------------------------------------------------
@@ -2992,7 +3218,7 @@ Item.GetActionText           = function(self) return "" end
 Item.GetTexture              = function(self) return C_Item.GetItemIconByID(self._state_action) end
 Item.GetCount                = function(self) return C_Item.GetItemCount(self._state_action, nil, true) end
 Item.GetChargeInfo           = function(self) return nil end
-Item.GetCooldownInfo         = function(self) local start, duration, enable = C_Container_GetItemCooldown(getItemId(self._state_action)) return { startTime = start, duration = duration, isEnabled = enable, modRate = 1.0 } end
+Item.GetCooldownInfo         = function(self) local start, duration, enable = C_Container_GetItemCooldown(getItemId(self._state_action)) return { startTime = start, duration = duration, isEnabled = enable, modRate = 1.0, isActive = (enable and start and start > 0 and duration and duration > 0) } end
 Item.IsAttack                = function(self) return nil end
 Item.IsEquipped              = function(self) return C_Item.IsEquippedItem(self._state_action) end
 Item.IsCurrentlyActive       = function(self) return C_Item.IsCurrentItem(self._state_action) end
@@ -3002,7 +3228,20 @@ Item.IsConsumableOrStackable = function(self) return C_Item.IsConsumableItem(sel
 --Item.IsUnitInRange           = function(self, unit) return IsItemInRange(self._state_action, unit) end
 Item.SetTooltip              = function(self) return GameTooltip:SetHyperlink(self._state_action) end
 Item.GetSpellId              = function(self) return nil end
-Item.GetPassiveCooldownSpellID = function(self) return nil end
+
+if CreateDuration then
+	Item.GetCooldownDuration = function(self)
+		local duration = CreateDuration()
+		if not duration then return nil end
+
+		local info = self:GetCooldownInfo()
+		if info and info.isActive then
+			duration:SetTimeFromStart(info.startTime, info.duration, info.modRate)
+		end
+
+		return duration
+	end
+end
 
 -----------------------------------------------------------
 --- Macro Button
@@ -3022,7 +3261,6 @@ Macro.IsConsumableOrStackable = function(self) return nil end
 Macro.IsUnitInRange           = function(self, unit) return nil end
 Macro.SetTooltip              = function(self) return nil end
 Macro.GetSpellId              = function(self) return nil end
-Macro.GetPassiveCooldownSpellID = function(self) return nil end
 
 -----------------------------------------------------------
 --- Toy Button
@@ -3060,7 +3298,6 @@ Custom.IsUnitInRange           = function(self, unit) return nil end
 Custom.SetTooltip              = function(self) return GameTooltip:SetText(self._state_action.tooltip) end
 Custom.GetSpellId              = function(self) return nil end
 Custom.RunCustom               = function(self, unit, button) return self._state_action.func(self, unit, button) end
-Custom.GetPassiveCooldownSpellID = function(self) return nil end
 
 --- WoW Classic overrides
 if DisableOverlayGlow then

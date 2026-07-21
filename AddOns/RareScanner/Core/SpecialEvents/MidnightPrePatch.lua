@@ -25,6 +25,7 @@ local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
 local RSCommandLine = private.ImportLib("RareScannerCommandLine")
 local RSProvider = private.ImportLib("RareScannerProvider")
+local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 
 local RARESCANNERS_CMD = "rs"
 
@@ -124,7 +125,14 @@ local function MidnightPrePatch_PrintNextSpawn(npcID)
 	if (nextSpawningNPC) then
 		local name = RSNpcDB.GetNpcName(nextSpawningNPC)
 		if (name) then
-			RSLogger:PrintMessage(string.format(AL["PRE_PATCH_NEXTSPAWN"], name))
+			local npcInfo = RSNpcDB.GetInternalNpcInfo(nextSpawningNPC)
+			if (npcInfo) then
+				local hyperlink = string.format("|cfff7dc6f|Haddon:RareScannerMidnight:%s:%s:%s|h[%s]|h|r", npcInfo.zoneID, npcInfo.x, npcInfo.y, AL["PRE_PATCH_ADD_WAYPOINT"])
+				RSLogger:PrintMessage(string.format("%s %s", hyperlink, string.format(AL["PRE_PATCH_NEXTSPAWN"], name)))
+			else
+				RSLogger:PrintMessage(string.format(AL["PRE_PATCH_NEXTSPAWN"], name))
+			end
+	
 			RSGeneralDB.SetRecentlySeen(nextSpawningNPC)
 			
 			-- Use the searcher to clear the map and animate only the next spawn icon
@@ -253,11 +261,18 @@ function RareScanner:MidnightPrePatch_Initialize()
 			original_SlashCommand(command, ...)
 		end
 	end
-	
+
 	hooksecurefunc(WorldMapFrame, "Show", function()
 		if (WorldMapFrame:IsShown()) then
 			RSGeneralDB.SetWorldMapTextFilter(nil)
 			RSConfigDB.SetClearingWorldMapSearcher(true)
+		end
+	end)
+	
+	hooksecurefunc("SetItemRef", function(link, text, button, chatFrame)
+		local linkType, addon, mapID, x, y = strsplit(":", link)
+		if (linkType == "addon" and addon == "RareScannerMidnight") then
+			 RSWaypoints.AddIngameWaypoint(mapID, x, y)
 		end
 	end)
 end

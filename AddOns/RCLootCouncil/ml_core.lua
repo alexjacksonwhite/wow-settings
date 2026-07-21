@@ -81,11 +81,7 @@ function RCLootCouncilML:OnEnable()
 	self:RegisterMessage("RCCouncilChanged", "CouncilChanged")
 	self:RegisterComms()
 
-	-- Subscribe after comms, as that will override the table
-	tinsert(subscriptions, addon.Require "Utils.GroupLoot".OnLootRoll:subscribe(
-		function (...)
-		self:OnGroupLootRoll(...)
-	end))
+	self:SetupGroupLootIntegration()
 end
 
 function RCLootCouncilML:GetItemInfo(item)
@@ -95,11 +91,16 @@ function RCLootCouncilML:GetItemInfo(item)
 		-- Most of these are kept for use in SessionFrame
 		return {
 			string 			= ItemUtils:GetTransmittableItemString(link),
-			["link"]		= link,
-			["ilvl"]		= addon:GetTokenIlvl(link) or ilvl, -- if the item is a token, ilvl is the min ilvl of the item it creates.
-			["texture"]		= texture,
-			["token"]		= itemID and RCTokenTable[itemID],
-			["classes"]		= addon:GetItemClassesAllowedFlag(link)
+			link		= link,
+			ilvl		= addon:GetTokenIlvl(link) or ilvl, -- if the item is a token, ilvl is the min ilvl of the item it creates.
+			texture		= texture,
+			token		= itemID and RCTokenTable[itemID],
+			classes		= addon:GetItemClassesAllowedFlag(link),
+			equipLoc	= equipLoc,
+			type 		= type,
+			subType 	= subType,
+			typeID 		= typeID,
+			subTypeID 	= subTypeID
 		}
 	else
 		return nil
@@ -140,12 +141,14 @@ function RCLootCouncilML:AddItem(item, bagged, slotIndex, owner, entry, boss)
 	entry.bagged = bagged
 	entry.lootSlot = slotIndex
 	entry.awarded = false
-	entry.owner = owner
+	entry.owner = owner or nil
 	entry.boss = boss or addon.bossName
 	entry.isSent = false
 	entry.typeCode = addon:GetTypeCodeForItem(item)
 	if addon:IsInstanceDataSnapshotValid() then
 		entry.instanceData = addon.instanceDataSnapshot
+	else
+		entry.instanceData = addon:SnapshotInstanceData()
 	end
 
 	local itemInfo = self:GetItemInfo(item)
@@ -288,7 +291,15 @@ end
 function RCLootCouncilML:AddUserItem(item, username)
 	if type(tonumber(item)) == "number" or string.find(item, "item:") then -- Ensure we can handle it
 		self:AddItem(item, false, nil, username) -- The item is neither bagged nor in the loot slot.
-		self:ShowSessionFrame()
+		if db.autoStart and addon.candidatesInGroup[addon.playerName] and Council:GetNum() > 0 then -- Auto start only if data is ready
+			if db.awardLater then
+				self:DoAwardLater(self.lootTable)
+			else
+				self:StartSession()
+			end
+		else
+			self:ShowSessionFrame(self.lootTable)
+		end
 	else
 		addon:Print(format(L["ML_ADD_INVALID_ITEM"], tostring(item)))
 	end
@@ -397,7 +408,7 @@ function RCLootCouncilML:ItemsInBagsLowTradeTimeRemainingReminder()
 		addon:Print(format(L["item_in_bags_low_trade_time_remaining_reminder"], "|cffff0000"..SecondsToTime(remindThreshold).."|r"))
 		for _, v in ipairs(entriesToRemind) do
 			addon:Print(v.index .. ". " .. ItemUtils:GetItemTextWithIcon(v.Item.link), "-->",
-			v.args.recipient and addon:GetClassIconAndColoredName(v.args.recipient) or L["Unawarded"],
+			v.Item.args.recipient and addon:GetClassIconAndColoredName(v.Item.args.recipient) or L["Unawarded"],
 				"(", _G.CLOSES_IN..":", SecondsToTime(v.remainingTime), ")")
 		end
 	end
@@ -429,6 +440,9 @@ function RCLootCouncilML:OnGroupRosterUpdate()
 		MLDB:Send("group")
 		self:UpdateGroupCouncil()
 		self:SendCouncil()
+		if addon.handleLoot then
+			Comms:SendGuaranteed { target = "group", command = "StartHandleLoot", }
+		end
 	end
 	self.groupSize = newGroupSize
 end
@@ -563,11 +577,10 @@ function RCLootCouncilML:OnEvent(event, ...)
 		wipe(self.combatQueue)
 
 	elseif event == "ENCOUNTER_START" then
-		-- FIXME: People joining after "StartHandleLoot" is sent naturally won't have it,
-		-- but they still need it for group loot auto pass to work. For now just send it everytime
-		-- we start an encounter.
+		-- People joining after "StartHandleLoot" is sent naturally won't have it,
+		-- This should be redundant with the status monitoring
 		if addon.handleLoot then
-			self:Send("group", "StartHandleLoot")
+			Comms:SendGuaranteed {target = "group", command = "StartHandleLoot"}
 		end
 	end
 end
@@ -750,6 +763,7 @@ end
 
 function RCLootCouncilML:UpdateLootSlots()
 	if not addon.lootOpen then return self.Log:d("ML:UpdateLootSlots() without loot window open!!") end
+	if addon.lootMethod ~= Enum.LootMethod.Masterlooter then return end
 	local updatedLootSlot = {}
 	for i = 1, GetNumLootItems() do
 		local item = GetLootSlotLink(i)
@@ -1242,7 +1256,7 @@ function RCLootCouncilML:TrackAndLogLoot(winner, link, responseID, boss, reason,
 	local typeCode = self.lootTable[session] and self.lootTable[session].typeCode
 	local response = addon:GetResponse(typeCode or equipLoc, responseID)
 	local instanceData
-	if (self.lootTable[session] and self.lootTable[session].instanceData) and addon:IsInstanceDataSnapshotValid(self.lootTable[session].instanceData) then
+	if (self.lootTable[session] and self.lootTable[session].instanceData) then
 		instanceData = self.lootTable[session].instanceData
 	else
 		instanceData = addon:GetInstanceData()
@@ -1611,13 +1625,42 @@ function RCLootCouncilML.LootTableCompare(a, b)
 	return ItemUtils:GetItemNameFromLink(a.link) < ItemUtils:GetItemNameFromLink(b.link)
 end
 
+function RCLootCouncilML:SetupGroupLootIntegration()
+	local GroupLoot = addon.Require "Utils.GroupLoot"
+	-- Subscribe after comms, as that will override the table
+	tinsert(subscriptions, GroupLoot.OnLootRoll:subscribe(
+		function(...)
+			self:OnGroupLootRoll(...)
+		end))
+
+	-- Monitor GroupLoot status to send "StartHandleLoot" at the right time.
+	-- Needed as we can no longer rely on just sending "StartHandleLoot" at ENCOUNTER_START
+	tinsert(subscriptions, Comms:Subscribe(addon.PREFIXES.VERSION, "f", function(data, sender, command, distri)
+		if addon.Utils:UnitIsUnit(sender, "player") then return end
+		local status = data[7]
+		local targetStatus = GroupLoot:GetTargetedStatus()
+		if bit.band(status, targetStatus) == targetStatus then
+			return -- Everythings fine
+		end
+		if addon.handleLoot then
+			self.Log:d("GroupLoot Status mismatch for:", sender, status, targetStatus)
+			if bit.band(status, 1) == 0 then -- 0000 0001 Missing mldb
+				MLDB:Send "group"
+			end
+			if bit.band(status, 4) == 0 then -- 0000 0100 Missing HandleLoot
+				Comms:SendGuaranteed { target = "group", command = "StartHandleLoot", }
+			end
+		end
+	end))
+end
+
 -------------------------------------------------------------
 -- Comm Handlers
 -------------------------------------------------------------
 function RCLootCouncilML:RegisterComms ()
 	subscriptions = Comms:BulkSubscribe(addon.PREFIXES.MAIN, {
-		MLdb_request = function(data)
-			MLDB:Send("group")
+		MLdb_request = function(_, sender)
+			self:OnMLDBRequestReceived(sender)
 		end,
 
 		council_request = function ()
@@ -1626,13 +1669,13 @@ function RCLootCouncilML:RegisterComms ()
 		end,
 
 		reconnect = function (_, sender)
-			if not addon:UnitIsUnit(sender, addon.player) then
+			if not addon:UnitIsUnit(sender, "player") then
 				self:OnReconnectReceived(sender)
 			end
 		end,
 
 		lootTable = function (_, sender)
-			if addon:UnitIsUnit(sender, addon.player) then
+			if addon:UnitIsUnit(sender, "player") then
 				self:ScheduleTimer("Timer", 11 + 0.5*#self.lootTable, "LootSend")
 			end
 		end,
@@ -1694,4 +1737,11 @@ function RCLootCouncilML:OnReconnectReceived (sender)
 		-- end
 	end
 	self.Log("Responded to reconnect from", sender)
+end
+
+function RCLootCouncilML:OnMLDBRequestReceived (sender)
+	MLDB:Send "group"
+	if addon.handleLoot then
+		self:Send("group", "StartHandleLoot")
+	end
 end

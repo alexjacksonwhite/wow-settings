@@ -7,7 +7,7 @@ local GUTIL = CraftSim.GUTIL
 ---@class CraftSim.PriceData : CraftSim.CraftSimObject
 CraftSim.PriceData = CraftSim.CraftSimObject:extend()
 
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.PriceData")
+local Logger = CraftSim.DEBUG:RegisterLogger("PriceData")
 local f = GUTIL:GetFormatter()
 
 ---@param recipeData CraftSim.RecipeData
@@ -78,10 +78,10 @@ function CraftSim.PriceData:Update()
 
     local useSubRecipes = self.recipeData.subRecipeCostsEnabled
 
-    print("Update PriceData: " .. tostring(self.recipeData.recipeName), false, true)
-    print("Using subrecipes: " .. tostring(useSubRecipes))
+    Logger:LogDebug("Update PriceData: " .. tostring(self.recipeData.recipeName), false, true)
+    Logger:LogDebug("Using subrecipes: " .. tostring(useSubRecipes))
 
-    print("Calculating Crafting Costs: ")
+    Logger:LogDebug("Calculating Crafting Costs: ")
 
     local isWorkOrder = self.recipeData.orderData ~= 0
 
@@ -100,7 +100,7 @@ function CraftSim.PriceData:Update()
         end
     end
 
-    print("Summing reagents:")
+    Logger:LogDebug("Summing reagents:")
     for _, reagent in pairs(reagentData.requiredReagents) do
         local isOrderReagent = isWorkOrder and reagent:IsOrderReagentIn(self.recipeData)
         if reagent.hasQuality then
@@ -121,12 +121,14 @@ function CraftSim.PriceData:Update()
                 -- assume cheapest
                 local itemIDQ1 = reagent.items[1].item:GetItemID()
                 local itemIDQ2 = reagent.items[2].item:GetItemID()
-                local itemIDQ3 = reagent.items[3].item:GetItemID()
+                -- Midnight reagents only have 2-tier quality
+                local itemIDQ3 = reagent.items[3] and reagent.items[3].item:GetItemID() or nil
                 local reagentPriceInfoQ1 = self.reagentPriceInfos[itemIDQ1]
                 local reagentPriceInfoQ2 = self.reagentPriceInfos[itemIDQ2]
-                local reagentPriceInfoQ3 = self.reagentPriceInfos[itemIDQ3]
-                local cheapestItemPrice = math.min(reagentPriceInfoQ1.itemPrice, reagentPriceInfoQ2.itemPrice,
-                    reagentPriceInfoQ3.itemPrice)
+                local reagentPriceInfoQ3 = itemIDQ3 and self.reagentPriceInfos[itemIDQ3] or nil
+                local cheapestItemPrice = reagentPriceInfoQ3 and
+                    math.min(reagentPriceInfoQ1.itemPrice, reagentPriceInfoQ2.itemPrice, reagentPriceInfoQ3.itemPrice) or
+                    math.min(reagentPriceInfoQ1.itemPrice, reagentPriceInfoQ2.itemPrice)
                 local reagentCosts = cheapestItemPrice * reagent.requiredQuantity
                 self.craftingCosts = self.craftingCosts + reagentCosts
                 if not isOrderReagent then
@@ -139,18 +141,20 @@ function CraftSim.PriceData:Update()
                 end
             end
         else
-            local itemID = reagent.items[1].item:GetItemID()
-            local reagentPriceInfo = self.reagentPriceInfos[itemID]
+            local itemID = reagent.items[1] and reagent.items[1].item:GetItemID()
+            if itemID then
+                local reagentPriceInfo = self.reagentPriceInfos[itemID]
 
-            local reagentCosts = reagentPriceInfo.itemPrice * reagent.requiredQuantity
+                local reagentCosts = reagentPriceInfo.itemPrice * reagent.requiredQuantity
 
-            self.craftingCosts = self.craftingCosts + reagentCosts
-            self.craftingCostsFixed = self.craftingCostsFixed + reagentCosts -- always max
+                self.craftingCosts = self.craftingCosts + reagentCosts
+                self.craftingCostsFixed = self.craftingCostsFixed + reagentCosts -- always max
 
-            if not isOrderReagent then
-                self.craftingCostsNoOrderReagents = self.craftingCostsNoOrderReagents + reagentCosts
-                if reagentPriceInfo.priceInfo.isExpectedCost then
-                    tinsert(self.selfCraftedReagents, itemID)
+                if not isOrderReagent then
+                    self.craftingCostsNoOrderReagents = self.craftingCostsNoOrderReagents + reagentCosts
+                    if reagentPriceInfo.priceInfo.isExpectedCost then
+                        tinsert(self.selfCraftedReagents, itemID)
+                    end
                 end
             end
         end
@@ -165,17 +169,18 @@ function CraftSim.PriceData:Update()
     })
     local quantityMap = {} -- ugly hack
     if self.recipeData.reagentData:HasRequiredSelectableReagent() then
-        if self.recipeData.reagentData.requiredSelectableReagentSlot.activeReagent then
-            tinsert(activeOptionalReagents, self.recipeData.reagentData.requiredSelectableReagentSlot.activeReagent)
-            quantityMap[self.recipeData.reagentData.requiredSelectableReagentSlot.activeReagent.item:GetItemID()] =
-                self.recipeData.reagentData.requiredSelectableReagentSlot.maxQuantity
+        local reqSlot = self.recipeData.reagentData.requiredSelectableReagentSlot
+        if reqSlot.activeReagent and not reqSlot:IsCurrency() then
+            tinsert(activeOptionalReagents, reqSlot.activeReagent)
+            quantityMap[reqSlot.activeReagent.item:GetItemID()] = reqSlot.maxQuantity
         end
     end
-    print("num active optionals: " .. #activeOptionalReagents)
+    Logger:LogDebug("num active optionals: " .. #activeOptionalReagents)
     for _, activeOptionalReagent in pairs(activeOptionalReagents) do
-        if activeOptionalReagent then
+        if activeOptionalReagent and not activeOptionalReagent:IsCurrency() then
             local isOrderReagent = isWorkOrder and activeOptionalReagent:IsOrderReagentIn(self.recipeData)
-            print("added optional reagent to crafting cost: " .. tostring(activeOptionalReagent.item:GetItemLink()))
+            Logger:LogDebug("added optional reagent to crafting cost: " ..
+            tostring(activeOptionalReagent.item:GetItemLink()))
             local itemID = activeOptionalReagent.item:GetItemID()
             local reagentPriceInfo = self.reagentPriceInfos[itemID]
 
@@ -194,13 +199,17 @@ function CraftSim.PriceData:Update()
     for i, item in pairs(resultData.itemsByQuality) do
         -- if its gear, it should have a loaded link as we created the item with it
         -- if its not gear we get the price by id
-        local itemPrice = 0
-        if self.recipeData.isGear then
-            itemPrice = CraftSim.DB.PRICE_OVERRIDE:GetResultOverridePrice(self.recipeData.recipeID, i) or
-                CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(item:GetItemLink())
-        else
-            itemPrice = CraftSim.DB.PRICE_OVERRIDE:GetResultOverridePrice(self.recipeData.recipeID, i) or
-                CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(item:GetItemID())
+        local itemID = item:GetItemID()
+        local itemPrice = CraftSim.DB.PRICE_OVERRIDE:GetResultOverridePrice(self.recipeData.recipeID, i)
+        if not itemPrice then
+            if CraftSim.UTIL:IsGreyItem(itemID) then
+                -- Grey/junk items cannot be sold on the AH; use vendor sell price directly.
+                itemPrice = CraftSim.UTIL:GetVendorSellPriceByItemID(itemID)
+            elseif self.recipeData.isGear then
+                itemPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemLink(item:GetItemLink())
+            else
+                itemPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID)
+            end
         end
         table.insert(self.qualityPriceList, itemPrice)
     end
@@ -215,9 +224,10 @@ function CraftSim.PriceData:Update()
 
     local expectedYieldPerCraft = self.recipeData.resultData.expectedYieldPerCraft
     self.averageCraftingCosts = self.craftingCosts - self.resourcefulnessSavedCostsAverage
-    self.expectedCostsPerItem = self.averageCraftingCosts / expectedYieldPerCraft
+    self.averageCraftingCostsNoOrderReagents = self.craftingCostsNoOrderReagents - self.resourcefulnessSavedCostsAverage
+    self.expectedCostsPerItem = self.averageCraftingCosts / (expectedYieldPerCraft > 0 and expectedYieldPerCraft or 1)
 
-    print("calculated crafting costs: " .. tostring(self.craftingCosts))
+    Logger:LogDebug("calculated crafting costs: " .. tostring(self.craftingCosts))
 end
 
 --- updates self.reagentPriceInfos map
@@ -260,13 +270,15 @@ function CraftSim.PriceData:UpdateReagentPriceInfos()
     end
 
     for _, optionalReagent in ipairs(possibleOptionals) do
-        local itemID = optionalReagent.item:GetItemID()
-        local itemPrice, priceInfo = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false,
-            useSubRecipes and self.recipeData.optimizedSubRecipes[itemID])
-        self.reagentPriceInfos[itemID] = {
-            itemPrice = itemPrice,
-            priceInfo = priceInfo,
-        }
+        if not optionalReagent:IsCurrency() then
+            local itemID = optionalReagent.item:GetItemID()
+            local itemPrice, priceInfo = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true, false,
+                useSubRecipes and self.recipeData.optimizedSubRecipes[itemID])
+            self.reagentPriceInfos[itemID] = {
+                itemPrice = itemPrice,
+                priceInfo = priceInfo,
+            }
+        end
     end
 end
 

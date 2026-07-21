@@ -1,0 +1,70 @@
+# Contributing
+
+This repo is a transfer buffer for World of Warcraft settings between the
+Windows desktop and the Steam Deck. Nothing here is built or tested; the work is
+keeping the copies accurate and the commits readable.
+
+| Path | Contents |
+|---|---|
+| `SavedVariables/` | Account-wide addon settings from `WTF/Account/<ACCOUNT>/SavedVariables` |
+| `AddOns/` | Addon folders from `Interface/AddOns` |
+| `sync.sh` | Copies both directories between a machine and this repo |
+
+## The sync script
+
+```
+./sync.sh pull {win|deck}    # game install -> repo
+./sync.sh push {win|deck}    # repo -> game install
+```
+
+`push win` copies `SavedVariables` only and never touches `AddOns`; `push deck`
+copies both. Windows addons are therefore owned outside this repo, the Deck's
+come from here. Paths are hardcoded at the top of `sync.sh` (`WIN_ROOT`,
+`WIN_ACCOUNT`, `DECK_SV`, `DECK_ADDONS`); edit those if an install moves.
+
+## What does not sync
+
+Only the account-wide `SavedVariables` directory moves. The per-character tree
+under `WTF/Account/<ACCOUNT>/<Realm>/<Character>/`, plus account-level
+`config-cache.wtf` and `bindings-cache.wtf`, is untouched. That tree holds
+keybinds, action bars, per-character addon profiles, and UI layout, so those do
+**not** follow you between machines. Expect to redo them per machine.
+
+Copies are also additive (`cp -r`, no deletion, no conflict check). An addon
+deleted on one machine lives on in the repo and on the other machine. And a
+`push` from a stale checkout silently overwrites newer settings on the target:
+always `pull` from the machine you last played on before pushing anywhere.
+
+## From Windows to Steam Deck
+
+Run after playing on the desktop, or after installing or updating addons there.
+
+- On Windows, use Git Bash so the `/f/...` paths in `sync.sh` resolve; they do
+  not work under WSL, where the drive is `/mnt/f`. Quit WoW first, as the client
+  writes `SavedVariables` on logout and exit.
+- `./sync.sh pull win`
+- Review `git status`, then commit and push.
+- On the Deck: `git pull`, quit WoW, then `./sync.sh push deck`.
+
+## From Steam Deck to Windows
+
+Run after playing on the Deck.
+
+- On the Deck: quit WoW, then `./sync.sh pull deck`.
+- Commit and push.
+- On Windows: `git pull`, quit WoW, then `./sync.sh push win`. Only
+  `SavedVariables` lands; `AddOns` is left alone by design.
+
+If addons were installed on the Deck and should exist on Windows too, install
+them the usual Windows way rather than pushing the folders across.
+
+## Commit hygiene
+
+- Quit the game before any `pull`. Settings captured mid-session are stale the
+  moment you log out.
+- Pull, commit, push, then sync the other machine. Editing on both machines
+  before pushing produces conflicts in generated Lua not worth resolving by hand.
+- Keep messages short and factual, for example
+  `pull deck: WeakAuras and Details config after raid night`.
+- These files are machine-generated. Do not hand-edit `SavedVariables/*.lua` to
+  fix a setting; change it in-game and pull.

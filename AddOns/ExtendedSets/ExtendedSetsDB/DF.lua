@@ -65,6 +65,13 @@ local altLabelDB = {
 [3306] = app.GetLocalizedString("DF_Wastewander"),--Wastewander Tracker's
 [2327] = app.GetLocalizedString("DF_DMHarlequin"),--Darkmoon Harlequin's
 [2339] = app.GetLocalizedString("DF_Bloodhunter"),--Bones of the Bloodhunter
+
+
+[2938] = app.GetLocalizedString("DF_DraconicMortalGemAttire"),--Azure Renewal
+[2912] = app.GetLocalizedString("DF_DraconicMortalGemAttire"),--Ornate Black
+[5409] = app.GetLocalizedString("DF_DraconicMortalGemAttire"),--Pristine Draconic Scholar's Finery
+[3302] = app.GetLocalizedString("DF_DraconicMortalFloralAttire"),--Elegant Green
+[5410] = app.GetLocalizedString("DF_DraconicMortalFloralAttire"),--Winter's Dreaming Garb
 }
 
 local altLabelAppendDB = {
@@ -97,8 +104,8 @@ local altNoteDB = {
 [3445] = app.GetTradingPostReleaseString("Apr",2024),--Spring Reveler's, Dandelion dress, TP release
 [3361] = app.GetTradingPostReleaseString("Apr",2024),--Spring Reveler's, Lavender pants, TP release
 [3444] = app.GetTradingPostReleaseString("Apr",2024),--Spring Reveler's, Dandelion pants, TP release
-[3447] = app.GetLocalizedString("Noblegarden"),--Spring Reveler's, Turqouoise dress
-[3446] = app.GetLocalizedString("Noblegarden"),--Spring Reveler's, Turqouoise pants
+[3447] = app.GetFormattedLabel("e:Noblegarden:2024"),--Spring Reveler's, Turqouoise dress
+[3446] = app.GetFormattedLabel("e:Noblegarden:2024"),--Spring Reveler's, Turqouoise pants
 [3190] = app.GetTradingPostReleaseString("Mar",2024),--Sky-Captain's Formal, TP release
 [3356] = app.GetTradingPostReleaseString("Feb",2024),--Love Witch's, TP release
 [3306] = app.GetTradingPostReleaseString("Jan",2024),--Wastewander Tracker's, TP release
@@ -115,13 +122,23 @@ local altNoteDB = {
 [3305] = {true,"a:17334"},--Burden of Unrelenting Justice (cycle)
 [3366] = {true,"a:17334"},--Burden of Unrelenting Justice (sun)
 [3367] = {true,"a:17334"},--Burden of Unrelenting Justice (moon)
+
+--[3651] = app.GetFormattedLabel("e:Midnight_AbyssAngler"),--Green Diver's, Depthdiver
+
+[3448] = app.GetFormattedLabel("e:Noblegarden:2026"),--Spring Reveler's Cornsilk
+[3449] = app.GetFormattedLabel("e:Noblegarden:2026"),--Spring Reveler's (Maiden) Cornsilk
+
+[5401] = app.GetLocalizedString("DF_Timewalking"),--Earthwarden's Battlegear
+[5404] = app.GetLocalizedString("DF_Timewalking"),--Druid of the Flame, robe/chest
+[5409] = app.GetLocalizedString("DF_Timewalking"),--Pristine Draconic Scholar's Finery
+[5410] = app.GetLocalizedString("DF_Timewalking"),--Winter's Dreaming Garb
 }
 
-local neverObtainDB = {
-  [3651] = true, --deep diver, green
-  [3448] = true, --Spring Reveler's Cornsilk Apparel
-  [3449] = true, --Spring Reveler's Cornsilk Collection
-}
+--local neverObtainDB = {
+--  --[3651] = true, --deep diver, green
+--  --[3448] = true, --Spring Reveler's Cornsilk Apparel
+--  --[3449] = true, --Spring Reveler's Cornsilk Collection
+--}
 
 local holidayDB = {
   [3887] = {9,10}, --Battered Harvest Golem(green)
@@ -156,6 +173,15 @@ local altPatchID = {
 [2327] = 100005;--Darkmoon Harlequin
 [5149] = 110207;--Void's Binding Swimwear
 [2339] = 100106,--Bones of the Bloodhunter
+
+[3448] = 120002.1,--Spring Reveler's Cornsilk, Noblegarden 2026
+[3449] = 120002.1,--Spring Reveler's (Maiden) Cornsilk, Noblegarden 2026
+
+--[3651] = 120005,--Green Diver's, Depthdiver
+[5404] = 120007,--Druid of the Flame, robe/chest
+[5401] = 100500,--Earthwarden's Battlegear
+[5409] = 100500,--Pristine Draconic Scholar's Finery
+[5410] = 100500,--Winter's Dreaming Garb
 }
 
 local addedAppearance = {
@@ -165,6 +191,8 @@ local addedAppearance = {
 [2491] = {182309},--Mail, Expedition Gear, Renown, cape
 [2490] = {182307},--Leather, Expedition Gear, Renown, cape
 [3658] = {224577},--Cloth, Hallowfall Gear, World Drops, cape
+
+[5404] = {302649},--Druid of the Flame, skirt
 }
 
 
@@ -331,6 +359,10 @@ local isRaidSet = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
+
+[5404] = {{302368,302648}},--Druid of the Flame, robe/chest
+
+[3306] = {{193996,194011}},--Wastewander Tracker's, cloak
 
 [3071]={{188621,288413},--Mail, Time Rifts, Hauberk of Discipline, robe/chest --Legion Remix
         {188625,289596},},--Mail, Time Rifts, Hauberk of Discipline, pant/skirt --Legion Remix
@@ -725,7 +757,7 @@ local altAppearancesDB = {
 [2928]={{187026,186089}, --S2 Elite Helm (less shiny)(hunter)
         {187034,186077},}, --S2 Elite Shoulders (less shiny)(hunter)
 [2927]={{187025,186088}, --S2 Glad Helm (more shiny)(hunter)
-        {187033,186088},}, --S2 Glad Shoulders (more shiny)(hunter)
+        {187033,186076},}, --S2 Glad Shoulders (more shiny)(hunter)
 [2890]={{186083,186087}, --Aberrus Mythic Helm (less shiny)(hunter)
         {186071,186075},}, --Aberrus Mythic Shoulders (less shiny)(hunter)
 [2889]={{186082,186086}, --Aberrus Heroic Helm (more shiny)(hunter)
@@ -1003,7 +1035,7 @@ app.altNoteDB[expansionID+1] = altNoteDB;
 app.altPatchID[expansionID+1] = altPatchID;
 app.addedAppearance[expansionID+1] = addedAppearance;
 app.isRaidSet[expansionID+1] = isRaidSet;
-app.neverObtainDB[expansionID+1] = neverObtainDB;
+--app.neverObtainDB[expansionID+1] = neverObtainDB;
 app.holidayDB[expansionID+1] = holidayDB;
 --do
 --  for i = 1, #altAppearancesDB do

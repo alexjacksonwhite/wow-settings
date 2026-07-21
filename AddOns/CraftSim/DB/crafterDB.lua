@@ -7,9 +7,9 @@ local GUTIL = CraftSim.GUTIL
 CraftSim.DB = CraftSim.DB
 
 ---@class CraftSim.DB.CRAFTER : CraftSim.DB.Repository
-CraftSim.DB.CRAFTER = CraftSim.DB:RegisterRepository()
+CraftSim.DB.CRAFTER = CraftSim.DB:RegisterRepository("CrafterDB")
 
-local print = CraftSim.DEBUG:RegisterDebugID("Database.crafterDB")
+local Logger = CraftSim.DEBUG:RegisterLogger("crafterDB")
 
 ---@class CraftSim.DB.CrafterDBData.ProfessionGearData
 ---@field cached boolean
@@ -21,12 +21,15 @@ local print = CraftSim.DEBUG:RegisterDebugID("Database.crafterDB")
 ---@field recipeInfos table<RecipeID, TradeSkillRecipeInfo>
 ---@field professionInfos table<RecipeID, ProfessionInfo>
 ---@field operationInfos table<RecipeID, CraftingOperationInfo>
----@field specializationData table<RecipeID, CraftSim.SpecializationData.Serialized>
+---@field specializationData table<CraftSim.EXPANSION_IDS, table<Enum.Profession, CraftSim.SpecializationData.Serialized>>
 ---@field professionGear table<Enum.Profession, CraftSim.DB.CrafterDBData.ProfessionGearData>
 ---@field class ClassFile
 ---@field cooldownData table<CooldownDataSerializationID, CraftSim.CooldownData.Serialized>
 ---@field concentrationData table<CraftSim.EXPANSION_IDS, table<Enum.Profession, CraftSim.ConcentrationData.Serialized>>
+---@field moxieData table<CraftSim.EXPANSION_IDS, table<Enum.Profession, number>> last-seen Manu Moxie currency amount per profession (player snapshot)
 ---@field favoriteRecipes table<Enum.Profession, RecipeID[]>
+---@field midnightShatterStaleAfterLogin boolean? legacy; migrated to preCraftBuffStale["midnight_enchant_shatter"]
+---@field preCraftBuffStale table<string, boolean>? pre-craft buff gate ids -> post-login stale until cast
 
 function CraftSim.DB.CRAFTER:Init()
     if not CraftSimDB.crafterDB then
@@ -37,107 +40,60 @@ function CraftSim.DB.CRAFTER:Init()
             data = {},
         }
     end
+    self.db = CraftSimDB.crafterDB
 
     CraftSimDB.crafterDB.data = CraftSimDB.crafterDB.data or {}
 end
 
-function CraftSim.DB.CRAFTER:Migrate()
-    -- 0 -> 1
-    if CraftSimDB.crafterDB.version == 0 then
-        local CraftSimRecipeDataCache = _G["CraftSimRecipeDataCache"]
-        if CraftSimRecipeDataCache then
-            for crafterUID, cachedProfessionRecipes in pairs(CraftSimRecipeDataCache["cachedRecipeIDs"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].cachedRecipeIDs = cachedProfessionRecipes
-            end
-
-            for crafterUID, recipeInfos in pairs(CraftSimRecipeDataCache["recipeInfoCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].recipeInfos = recipeInfos
-            end
-
-            for crafterUID, professionInfos in pairs(CraftSimRecipeDataCache["professionInfoCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].professionInfos = professionInfos
-            end
-
-            for crafterUID, operationInfos in pairs(CraftSimRecipeDataCache["operationInfoCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].operationInfos = operationInfos
-            end
-
-            for crafterUID, specializationData in pairs(CraftSimRecipeDataCache["specializationDataCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].specializationData = specializationData
-            end
-
-            for crafterUID, professionGear in pairs(CraftSimRecipeDataCache["professionGearCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].professionGear = professionGear
-            end
-
-            for crafterUID, class in pairs(CraftSimRecipeDataCache["altClassCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].class = class
-            end
-
-            for crafterUID, cooldownData in pairs(CraftSimRecipeDataCache["cooldownCache"] or {}) do
-                CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-                CraftSimDB.crafterDB.data[crafterUID].cooldownData = cooldownData
-            end
-        end
-        CraftSimDB.crafterDB.version = 1
+--- Migrates legacy midnightShatterStaleAfterLogin into preCraftBuffStale once per crafter row.
+---@param crafterUID CrafterUID
+local function MigrateLegacyMidnightShatterStale(crafterUID)
+    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID]
+    if crafterData.midnightShatterStaleAfterLogin == nil then
+        return
     end
-    -- 1 -> 2 (16.1.2 -> 16.1.3)
-    if CraftSimDB.crafterDB.version == 1 then
-        -- remove any crafter entries with colored names...
-        for crafterUID, _ in pairs(CraftSimDB.crafterDB.data or {}) do
-            if string.find(crafterUID, '\124c') then
-                CraftSimDB.crafterDB.data[crafterUID] = nil
-            end
-        end
-
-        CraftSimDB.crafterDB.version = 2
+    crafterData.preCraftBuffStale = crafterData.preCraftBuffStale or {}
+    local gateId = CraftSim.CONST.PRE_CRAFT_BUFF_GATE_ID.MIDNIGHT_ENCHANT_SHATTER
+    if crafterData.midnightShatterStaleAfterLogin == true then
+        crafterData.preCraftBuffStale[gateId] = true
     end
+    crafterData.midnightShatterStaleAfterLogin = nil
+end
 
-    -- 2 -> 3 remove fishing if in concentrationData
-    if CraftSimDB.crafterDB.version == 2 then
-        for crafterUID, data in pairs(CraftSimDB.crafterDB.data or {}) do
-            for expansionID, professionConDataList in pairs(data.concentrationData or {}) do
-                for profession, _ in pairs(professionConDataList) do
-                    if profession == Enum.Profession.Fishing then
-                        CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID][profession] = nil
-                    end
-                end
-            end
-        end
+---@param crafterUID CrafterUID
+---@param gateId string
+---@return boolean
+function CraftSim.DB.CRAFTER:GetPreCraftBuffStaleAfterLogin(crafterUID, gateId)
+    MigrateLegacyMidnightShatterStale(crafterUID)
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID]
+    return crafterData and crafterData.preCraftBuffStale and crafterData.preCraftBuffStale[gateId] == true
+end
 
-        CraftSimDB.crafterDB.version = 3
-    end
+---@param crafterUID CrafterUID
+---@param gateId string
+---@param stale boolean
+function CraftSim.DB.CRAFTER:SetPreCraftBuffStaleAfterLogin(crafterUID, gateId, stale)
+    MigrateLegacyMidnightShatterStale(crafterUID)
+    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+    CraftSimDB.crafterDB.data[crafterUID].preCraftBuffStale = CraftSimDB.crafterDB.data[crafterUID].preCraftBuffStale or
+        {}
+    CraftSimDB.crafterDB.data[crafterUID].preCraftBuffStale[gateId] = not not stale
+end
 
-    -- clear data
-    if CraftSimDB.crafterDB.version == 3 then
-        self:ClearAll()
+---@deprecated use GetPreCraftBuffStaleAfterLogin with CraftSim.CONST.PRE_CRAFT_BUFF_GATE_ID.MIDNIGHT_ENCHANT_SHATTER
+---@param crafterUID CrafterUID
+---@return boolean
+function CraftSim.DB.CRAFTER:GetMidnightShatterStaleAfterLogin(crafterUID)
+    return self:GetPreCraftBuffStaleAfterLogin(crafterUID, CraftSim.CONST.PRE_CRAFT_BUFF_GATE_ID
+        .MIDNIGHT_ENCHANT_SHATTER)
+end
 
-        CraftSimDB.crafterDB.version = 4
-    end
-
-    -- remove gathering conc data
-    if CraftSimDB.crafterDB.version == 4 then
-        for crafterUID, crafterData in pairs(CraftSimDB.crafterDB.data or {}) do
-            crafterData = crafterData --[[@as CraftSim.DB.CrafterDBData]]
-            for expansionID, concentrationData in pairs(crafterData.concentrationData or {}) do
-                for professionID, _ in pairs(concentrationData or {}) do
-                    if CraftSim.CONST.GATHERING_PROFESSIONS[professionID] then
-                        -- remove
-                        CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID][professionID] = nil
-                    end
-                end
-            end
-        end
-
-        CraftSimDB.crafterDB.version = 5
-    end
+---@deprecated use SetPreCraftBuffStaleAfterLogin
+---@param crafterUID CrafterUID
+---@param stale boolean
+function CraftSim.DB.CRAFTER:SetMidnightShatterStaleAfterLogin(crafterUID, stale)
+    self:SetPreCraftBuffStaleAfterLogin(crafterUID, CraftSim.CONST.PRE_CRAFT_BUFF_GATE_ID.MIDNIGHT_ENCHANT_SHATTER, stale)
 end
 
 ---@param crafterUID CrafterUID
@@ -229,26 +185,114 @@ end
 ---@param recipeData CraftSim.RecipeData
 ---@return CraftSim.SpecializationData?
 function CraftSim.DB.CRAFTER:GetSpecializationData(crafterUID, recipeData)
-    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-    CraftSimDB.crafterDB.data[crafterUID].specializationData = CraftSimDB.crafterDB.data[crafterUID].specializationData or
-        {}
-    local specializationDataSerialized = CraftSimDB.crafterDB.data[crafterUID].specializationData[recipeData.recipeID]
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID]
+    if not crafterData then return nil end
 
-    if specializationDataSerialized then
-        return CraftSim.SpecializationData:Deserialize(specializationDataSerialized, recipeData)
+    local expansionID = recipeData.professionData.expansionID
+    local professionID = recipeData.professionData.professionInfo.profession
+
+    local expansionData = (crafterData.specializationData or {})[expansionID]
+    local nodeRanks = expansionData and expansionData[professionID]
+
+    if nodeRanks then
+        return CraftSim.SpecializationData:Deserialize(nodeRanks, recipeData)
     end
 
     return nil
 end
 
+--- Write all CraftSim-mapped base nodes for this profession from C_Traits into the crafter DB.
+--- Recipe-scoped Serialize() only covered nodes tied to the open recipe; tooltips and alts need the full tree.
+---@param crafterUID CrafterUID
+---@param expansionID CraftSim.EXPANSION_IDS
+---@param professionID Enum.Profession
+---@param configID number
+function CraftSim.DB.CRAFTER:SaveProfessionSpecializationFromTraitAPI(crafterUID, expansionID, professionID, configID)
+    if not configID or configID == 0 then
+        return
+    end
+    local expansionSpecData = CraftSim.SPECIALIZATION_DATA.NODE_DATA[expansionID]
+    if not expansionSpecData then
+        return
+    end
+    local professionSpecData = expansionSpecData[professionID]
+    if not professionSpecData or not professionSpecData.nodeData then
+        return
+    end
+
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID] or {}
+    CraftSimDB.crafterDB.data[crafterUID] = crafterData
+    crafterData.specializationData = crafterData.specializationData or {}
+    crafterData.specializationData[expansionID] = crafterData.specializationData[expansionID] or {}
+    local existing = crafterData.specializationData[expansionID][professionID] or {}
+
+    for _, raw in pairs(professionSpecData.nodeData) do
+        if raw.maxRank and raw.maxRank > 1 and raw.nodeID then
+            local nodeInfo = C_Traits.GetNodeInfo(configID, raw.nodeID)
+            local rank = -1
+            if nodeInfo and nodeInfo.activeRank then
+                rank = nodeInfo.activeRank - 1
+            end
+            existing[raw.nodeID] = rank
+        end
+    end
+
+    crafterData.specializationData[expansionID][professionID] = existing
+end
+
 ---@param crafterUID CrafterUID
 ---@param specializationData CraftSim.SpecializationData
 function CraftSim.DB.CRAFTER:SaveSpecializationData(crafterUID, specializationData)
-    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
-    CraftSimDB.crafterDB.data[crafterUID].specializationData = CraftSimDB.crafterDB.data[crafterUID].specializationData or
-        {}
-    CraftSimDB.crafterDB.data[crafterUID].specializationData[specializationData.recipeData.recipeID] = specializationData
-        :Serialize()
+    local recipeData = specializationData.recipeData
+    local expansionID = recipeData.professionData.expansionID
+    local professionID = recipeData.professionData.professionInfo.profession
+    local configID = recipeData.professionData.configID
+
+    if expansionID and professionID and configID then
+        self:SaveProfessionSpecializationFromTraitAPI(crafterUID, expansionID, professionID, configID)
+        return
+    end
+
+    if not expansionID or not professionID then
+        return
+    end
+
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID] or {}
+    CraftSimDB.crafterDB.data[crafterUID] = crafterData
+    crafterData.specializationData = crafterData.specializationData or {}
+
+    crafterData.specializationData[expansionID] = crafterData.specializationData[expansionID] or {}
+    local existing = crafterData.specializationData[expansionID][professionID] or {}
+
+    local serialized = specializationData:Serialize()
+    for nodeID, rank in pairs(serialized) do
+        existing[nodeID] = rank
+    end
+    crafterData.specializationData[expansionID][professionID] = existing
+end
+
+---@param nodeID number
+---@param excludeCrafterUID CrafterUID
+---@return table<CrafterUID, number> crafterNodeRankMap
+function CraftSim.DB.CRAFTER:GetCrafterUIDsWithNodeActive(nodeID, excludeCrafterUID)
+    local crafterUIDs = {}
+    for crafterUID, crafterData in pairs(CraftSimDB.crafterDB.data or {}) do
+        if crafterUID ~= excludeCrafterUID then
+            local found = false
+            for _, expData in pairs(crafterData.specializationData or {}) do
+                if found then break end
+                for _, nodeRanks in pairs(expData) do
+                    local rank = nodeRanks[nodeID]
+                    if rank ~= nil and rank >= 0 then
+                        crafterUIDs[crafterUID] = rank
+                        found = true
+                        break
+                    end
+                end
+            end
+        end
+    end
+    return crafterUIDs
 end
 
 --- returns the data serialized
@@ -365,7 +409,18 @@ function CraftSim.DB.CRAFTER:SaveRecipeCooldownData(crafterUID, recipeID, cooldo
         recipeID
     CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
     CraftSimDB.crafterDB.data[crafterUID].cooldownData = CraftSimDB.crafterDB.data[crafterUID].cooldownData or {}
-    CraftSimDB.crafterDB.data[crafterUID].cooldownData[serializationID] = cooldownData:Serialize()
+    local cd = CraftSimDB.crafterDB.data[crafterUID].cooldownData
+    cd[serializationID] = cooldownData:Serialize()
+
+    local sharedKey = CraftSim.CONST.SHARED_PROFESSION_COOLDOWNS_RECIPE_ID_MAP[recipeID]
+    if sharedKey then
+        local grouped = CraftSim.CONST.SHARED_PROFESSION_COOLDOWNS_RECIPES[sharedKey]
+        if grouped then
+            for _, otherRecipeID in ipairs(grouped) do
+                cd[otherRecipeID] = nil
+            end
+        end
+    end
 end
 
 ---@param crafterUID CrafterUID
@@ -397,6 +452,34 @@ function CraftSim.DB.CRAFTER:SaveCrafterConcentrationData(crafterUID, profession
     CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID] = CraftSimDB.crafterDB.data[crafterUID]
         .concentrationData[expansionID] or {}
     CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID][profession] = concentrationData:Serialize()
+end
+
+---@param crafterUID CrafterUID
+---@param profession Enum.Profession
+---@param expansionID CraftSim.EXPANSION_IDS
+---@param quantity number
+function CraftSim.DB.CRAFTER:SaveCrafterMoxieData(crafterUID, profession, expansionID, quantity)
+    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData = CraftSimDB.crafterDB.data[crafterUID].moxieData or {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData[expansionID] = CraftSimDB.crafterDB.data[crafterUID]
+        .moxieData[expansionID] or {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData[expansionID][profession] = quantity
+end
+
+---@param crafterUID CrafterUID
+---@param profession Enum.Profession
+---@param expansionID CraftSim.EXPANSION_IDS
+---@return number?
+function CraftSim.DB.CRAFTER:GetCrafterMoxieData(crafterUID, profession, expansionID)
+    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData = CraftSimDB.crafterDB.data[crafterUID].moxieData or {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData[expansionID] = CraftSimDB.crafterDB.data[crafterUID]
+        .moxieData[expansionID] or {}
+    local amount = CraftSimDB.crafterDB.data[crafterUID].moxieData[expansionID][profession]
+    if amount == nil then
+        return nil
+    end
+    return amount
 end
 
 ---@param crafterUID CrafterUID
@@ -480,6 +563,16 @@ function CraftSim.DB.CRAFTER:UpdateFavoriteRecipe(crafterUID, profession, recipe
     end
 end
 
+---@param crafterUID CrafterUID
+---@return Enum.Profession[] professions
+function CraftSim.DB.CRAFTER:GetProfessions(crafterUID)
+    CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+    local crafterData = CraftSimDB.crafterDB.data[crafterUID]
+    return GUTIL:Map(crafterData.cachedRecipeIDs or {}, function(value, key)
+        return key
+    end)
+end
+
 function CraftSim.DB.CRAFTER:UpdateProfessionFavorites()
     if C_TradeSkillUI.IsTradeSkillReady() then
         local profession = C_TradeSkillUI.GetChildProfessionInfo().profession
@@ -517,6 +610,7 @@ function CraftSim.DB.CRAFTER:RemoveCrafterProfessionData(crafterUID, profession)
     CraftSimDB.crafterDB.data[crafterUID].cooldownData = CraftSimDB.crafterDB.data[crafterUID].cooldownData or {}
     CraftSimDB.crafterDB.data[crafterUID].concentrationData = CraftSimDB.crafterDB.data[crafterUID].concentrationData or
         {}
+    CraftSimDB.crafterDB.data[crafterUID].moxieData = CraftSimDB.crafterDB.data[crafterUID].moxieData or {}
     CraftSimDB.crafterDB.data[crafterUID].operationInfos = CraftSimDB.crafterDB.data[crafterUID].operationInfos or {}
     CraftSimDB.crafterDB.data[crafterUID].favoriteRecipes = CraftSimDB.crafterDB.data[crafterUID].favoriteRecipes or {}
     CraftSimDB.crafterDB.data[crafterUID].professionGear = CraftSimDB.crafterDB.data[crafterUID].professionGear or {}
@@ -531,6 +625,14 @@ function CraftSim.DB.CRAFTER:RemoveCrafterProfessionData(crafterUID, profession)
         expansionData[profession] = nil
     end
 
+    for _, expansionData in pairs(CraftSimDB.crafterDB.data[crafterUID].moxieData) do
+        expansionData[profession] = nil
+    end
+
+    -- Clear per-profession specialization data across all expansions
+    for _, expansionData in pairs(CraftSimDB.crafterDB.data[crafterUID].specializationData) do
+        expansionData[profession] = nil
+    end
 
     for _, recipeID in ipairs(cachedRecipeIDs or {}) do
         if tContains(cachedRecipeIDs, recipeID) then
@@ -538,7 +640,6 @@ function CraftSim.DB.CRAFTER:RemoveCrafterProfessionData(crafterUID, profession)
             CraftSimDB.crafterDB.data[crafterUID].operationInfos[recipeID] = nil
             CraftSimDB.crafterDB.data[crafterUID].professionInfos[recipeID] = nil
             CraftSimDB.crafterDB.data[crafterUID].recipeInfos[recipeID] = nil
-            CraftSimDB.crafterDB.data[crafterUID].specializationData[recipeID] = nil
         end
     end
 
@@ -567,5 +668,131 @@ function CraftSim.DB.CRAFTER:CleanUp()
         CraftSimRecipeDataCache["professionGearCache"] = nil
         CraftSimRecipeDataCache["altClassCache"] = nil
         CraftSimRecipeDataCache["cooldownCache"] = nil
+    end
+end
+
+--- Migrations
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_0_1_Import_from_CraftSimRecipeDataCache()
+    local CraftSimRecipeDataCache = _G["CraftSimRecipeDataCache"]
+    if CraftSimRecipeDataCache then
+        for crafterUID, cachedProfessionRecipes in pairs(CraftSimRecipeDataCache["cachedRecipeIDs"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].cachedRecipeIDs = cachedProfessionRecipes
+        end
+
+        for crafterUID, recipeInfos in pairs(CraftSimRecipeDataCache["recipeInfoCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].recipeInfos = recipeInfos
+        end
+
+        for crafterUID, professionInfos in pairs(CraftSimRecipeDataCache["professionInfoCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].professionInfos = professionInfos
+        end
+
+        for crafterUID, operationInfos in pairs(CraftSimRecipeDataCache["operationInfoCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].operationInfos = operationInfos
+        end
+
+        for crafterUID, specializationData in pairs(CraftSimRecipeDataCache["specializationDataCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].specializationData = specializationData
+        end
+
+        for crafterUID, professionGear in pairs(CraftSimRecipeDataCache["professionGearCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].professionGear = professionGear
+        end
+
+        for crafterUID, class in pairs(CraftSimRecipeDataCache["altClassCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].class = class
+        end
+
+        for crafterUID, cooldownData in pairs(CraftSimRecipeDataCache["cooldownCache"] or {}) do
+            CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+            CraftSimDB.crafterDB.data[crafterUID].cooldownData = cooldownData
+        end
+    end
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_1_2_Remove_colored_crafter_names()
+    -- remove any crafter entries with colored names...
+    for crafterUID, _ in pairs(CraftSimDB.crafterDB.data or {}) do
+        if string.find(crafterUID, '\124c') then
+            CraftSimDB.crafterDB.data[crafterUID] = nil
+        end
+    end
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_2_3_Remove_fishing_from_concentrationData()
+    -- remove fishing if in concentrationData
+    for crafterUID, data in pairs(CraftSimDB.crafterDB.data or {}) do
+        for expansionID, professionConDataList in pairs(data.concentrationData or {}) do
+            for profession, _ in pairs(professionConDataList) do
+                if profession == Enum.Profession.Fishing then
+                    CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID][profession] = nil
+                end
+            end
+        end
+    end
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_3_4_ClearAll()
+    CraftSim.DB.CRAFTER:ClearAll()
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_4_5_Remove_gathering_concentration_data()
+    -- remove gathering conc data
+    for crafterUID, crafterData in pairs(CraftSimDB.crafterDB.data or {}) do
+        crafterData = crafterData --[[@as CraftSim.DB.CrafterDBData]]
+        for expansionID, concentrationData in pairs(crafterData.concentrationData or {}) do
+            for professionID, _ in pairs(concentrationData or {}) do
+                if CraftSim.CONST.GATHERING_PROFESSIONS[professionID] then
+                    -- remove
+                    CraftSimDB.crafterDB.data[crafterUID].concentrationData[expansionID][professionID] = nil
+                end
+            end
+        end
+    end
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_5_6_Compact_specialization_data()
+    -- Clear all crafter data.  The new specializationData format is incompatible
+    -- with the old per-recipe format, and stale data without spec ranks would
+    -- produce incorrect profit values during alt scanning.  Everything repopulates
+    -- automatically the next time each character logs in and opens a profession.
+    CraftSim.DB.CRAFTER:ClearAll()
+end
+
+function CraftSim.DB.CRAFTER.MIGRATION.M_6_7_Normalize_shared_cooldown_storage()
+    -- Merges legacy per-recipe cooldown rows into shared serialization keys.
+    -- Removes duplicate per-recipe entries so Cooldowns show one shared row.
+    for crafterUID, crafterData in pairs(CraftSimDB.crafterDB.data or {}) do
+        CraftSimDB.crafterDB.data[crafterUID] = CraftSimDB.crafterDB.data[crafterUID] or {}
+        local cd = crafterData.cooldownData
+        if cd then
+            local toRemove = {}
+            for serializationID, serialized in pairs(cd) do
+                if type(serializationID) == "number" then
+                    local sharedKey = CraftSim.CONST.SHARED_PROFESSION_COOLDOWNS_RECIPE_ID_MAP[serializationID]
+                    if sharedKey then
+                        if cd[sharedKey] then
+                        else
+                            if type(serialized) == "table" then
+                                serialized.sharedCD = sharedKey
+                            end
+                            cd[sharedKey] = serialized
+                        end
+                        tinsert(toRemove, serializationID)
+                    end
+                end
+            end
+            for _, keyToRemove in ipairs(toRemove) do
+                cd[keyToRemove] = nil
+            end
+        end
     end
 end

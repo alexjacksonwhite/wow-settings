@@ -165,7 +165,7 @@ function PGF.PutEncounterNames(resultID, env)
     encounterToBoolMeta.__index = function (table, key) return false end
     setmetatable(encounterToBool, encounterToBoolMeta)
 
-    local encounterInfo = C_LFGList.GetSearchResultEncounterInfo(resultID); -- list of localized boss names
+    local encounterInfo = PGF.GetSearchResultEncounterInfo(resultID); -- list of localized boss names
     if encounterInfo then
         for _, val in pairs(encounterInfo) do
             encounterToBool[val] = true
@@ -179,9 +179,6 @@ end
 function PGF.DoFilterSearchResults(results)
     --print(debugstack())
     --print("filtering, size is "..#results)
-
-    if not PGF.Dialog:GetEnabled() then return results end
-    if not results or #results == 0 then return results end
 
     local exp = PGF.Dialog:GetFilterExpression()
     PGF.Logger:Debug("Main: exp = "..exp)
@@ -208,10 +205,11 @@ function PGF.DoFilterSearchResults(results)
             --                      └─▶ timedout
             -- pendingStatus flow (used for role check if in a group before transition of appStatus to applied):
             --   <nil> ◀──▶ applied ──▶ cancelled
-            local memberCounts = C_LFGList.GetSearchResultMemberCounts(resultID)
+            -- Copy to avoid tainting the original Blizzard data
+            local memberCounts = PGF.GetSearchResultMemberCounts(resultID)
             local numGroupDefeated, numPlayerDefeated, maxBosses,
             matching, groupAhead, groupBehind = PGF.GetLockoutInfo(searchResultInfo.activityID, resultID)
-            local activityInfo = C_LFGList.GetActivityInfoTable(searchResultInfo.activityID)
+            local activityInfo = PGF.GetActivityInfoTable(searchResultInfo.activityID)
 
             local difficulty = C.ACTIVITY[searchResultInfo.activityID].difficulty
 
@@ -263,11 +261,13 @@ function PGF.DoFilterSearchResults(results)
             env.declined = env.harddeclined or env.softdeclined
             env.canceled = PGF.IsCanceledGroup(searchResultInfo)
             env.warmode = searchResultInfo.isWarMode or false
-            env.playstyle   = searchResultInfo.generalPlaystyle
-            env.learning    = searchResultInfo.playstyle == Enum.LFGEntryGeneralPlaystyle.Learning   -- 1
-            env.relaxed     = searchResultInfo.playstyle == Enum.LFGEntryGeneralPlaystyle.FunRelaxed -- 2
-            env.competitive = searchResultInfo.playstyle == Enum.LFGEntryGeneralPlaystyle.FunSerious -- 3
-            env.carry       = searchResultInfo.playstyle == Enum.LFGEntryGeneralPlaystyle.Expert     -- 4
+            if Enum and Enum.LFGEntryGeneralPlaystyle then
+                env.playstyle   = searchResultInfo.generalPlaystyle
+                env.learning    = env.playstyle == Enum.LFGEntryGeneralPlaystyle.Learning   -- 1
+                env.relaxed     = env.playstyle == Enum.LFGEntryGeneralPlaystyle.FunRelaxed -- 2
+                env.competitive = env.playstyle == Enum.LFGEntryGeneralPlaystyle.FunSerious -- 3
+                env.carry       = env.playstyle == Enum.LFGEntryGeneralPlaystyle.Expert     -- 4
+            end
             env.mprating = searchResultInfo.leaderOverallDungeonScore or 0
             env.mpmaprating = 0
             env.mpmapname   = ""
@@ -372,6 +372,22 @@ function PGF.DoFilterSearchResults(results)
     return results
 end
 
+function PGF.GetDisplayedSearchResultCount(results, applications)
+    -- total displayed results are the number of regular results
+    -- plus the number of applications but without duplicates
+    local totalResults = #results
+    if applications then
+        local resultSet = PGF.Table_ValuesAsKeys(results)
+        -- add applications, but only if they're not already in the result list
+        for _, app in ipairs(applications) do
+            if not resultSet[app] then
+                totalResults = totalResults + 1
+            end
+        end
+    end
+    return totalResults
+end
+
 function PGF.ColorGroupTexts(self, searchResultInfo)
     if not PremadeGroupsFilterSettings.coloredGroupTexts then return end
     local groupKey = PGF.GetGroupKey(searchResultInfo)
@@ -422,10 +438,11 @@ end
 function PGF.OnLFGListSearchEntryUpdate(self)
     local searchResultInfo = PGF.GetSearchResultInfo(self.resultID)
     if not searchResultInfo then return end
-    --self.Name:SetText("r:"..self.resultID .. " a:"..select(2, C_LFGList.GetApplicationInfo(self.resultID)).." "..self.Name:GetText())
+
     PGF.ColorGroupTexts(self, searchResultInfo)
     PGF.AddRoleIndicators(self, searchResultInfo)
     PGF.AddRatingInfo(self, searchResultInfo)
+    PGF.AddGroupAge(self, searchResultInfo)
 end
 
 function PGF.OnLFGListSearchPanelUpdateResultList(self)
@@ -437,11 +454,16 @@ end
 
 function PGF.FilterSearchResults()
     PGF.Logger:Debug("PGF.FilterSearchResults")
+    -- exit early before tainting any variables if disabled or restricted
+    if not PGF.Dialog:GetEnabled() then return end
+    if not PGF.currentSearchResults or #PGF.currentSearchResults == 0 then return end
+
     local copy = PGF.Table_Copy_Shallow(PGF.currentSearchResults)
     local results = PGF.DoFilterSearchResults(copy)
     -- publish
     LFGListFrame.SearchPanel.results = results
-    LFGListFrame.SearchPanel.totalResults = #results
+    LFGListFrame.SearchPanel.totalResults = PGF.GetDisplayedSearchResultCount(
+        results, LFGListFrame.SearchPanel.applications)
     LFGListSearchPanel_UpdateResults(LFGListFrame.SearchPanel)
 end
 

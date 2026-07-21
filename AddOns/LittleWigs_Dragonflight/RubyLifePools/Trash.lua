@@ -4,7 +4,7 @@
 
 local mod, CL = BigWigs:NewBoss("Ruby Life Pools Trash", 2521)
 if not mod then return end
-mod.displayName = CL.trash
+mod:SetTrashModule(true)
 mod:RegisterEnableMob(
 	188244, -- Primal Juggernaut
 	187969, -- Flashfrost Earthshaper
@@ -148,6 +148,22 @@ function mod:OnBossEnable()
 
 	-- High Channeler Ryvati
 	self:Log("SPELL_CAST_START", "TempestStormshield", 391050)
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if mod:Retail() then -- Midnight+
+	function mod:GetOptions()
+		return {
+		}
+	end
+
+	function mod:OnBossEnable()
+		-- Warmups
+		self:RegisterEvent("CHAT_MSG_MONSTER_YELL")
+	end
 end
 
 --------------------------------------------------------------------------------

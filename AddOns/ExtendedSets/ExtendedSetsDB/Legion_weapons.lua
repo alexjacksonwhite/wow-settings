@@ -23,7 +23,9 @@ local expansionID = 7;
 --17) Warglaive
 
 local db = {
-{7020,"Fel","Legion_PrePatch",nil,69999,nil,nil,{{3,82869},{5,82868},{1,82862},{1,82870},{8,82865},{14,82863},{11,82867},{9,82871},{16,82883},{17,82872},},nil,1},
+{7021,"Legion_Krokul","Legion_Krokul",nil,69990,nil,nil,{{11,169046},{1,168277},{1,292456},{5,168052,-1},},2},
+
+{7020,"Legion_Fel","Legion_PrePatch",nil,69999,nil,nil,{{3,82869},{5,82868},{1,82862},{1,82870},{8,82865},{14,82863},{11,82867},{9,82871},{16,82883},{17,82872},},nil,1},
 
 {7019,"Legion_Praetor","Legion_Argus","TWW_WepSetDesc10",70300,nil,nil,{
 --green

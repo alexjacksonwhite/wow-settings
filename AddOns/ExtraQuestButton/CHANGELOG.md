@@ -1,5 +1,5 @@
-### Changes in 120000.66-Release:
+### Changes in 120000.69-Release:
 
 - Changed: Update Interface version
-- Changed: Update embeds
+- Fixed: Hotkey text escaping the button
 

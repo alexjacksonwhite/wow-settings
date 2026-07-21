@@ -1,6 +1,7 @@
 local app = select(2,...);
 
 local itemKeys = {};
+local AH_Search_String = nil;
 local AH_sorts = {
 	{sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false},
 	{sortOrder = Enum.AuctionHouseSortOrder.Name, reverseSort = false},
@@ -101,9 +102,10 @@ local function FillAHSearchList()
     setName = set.name;
   end
   itemKeys = {};
+  AH_Search_String = nil;
   searchCombo = nil;
   for sourceID,_ in pairs(sources) do
-    local appID = C_TransmogCollection.GetSourceInfo(sourceID).visualID;
+    local appID = app.AppID(sourceID);--C_TransmogCollection.GetSourceInfo(sourceID).visualID;
     --if IsSourceNotCollectedButBuyable(appID, WardrobeCollectionFrame.activeFrame == WardrobeCollectionFrame.SetsCollectionFrame) then
       --loop through all the sources of an appearance, if a source is BoE add it to the sources list
       local sourceIDs = C_TransmogCollection.GetAllAppearanceSources(appID)
@@ -118,13 +120,15 @@ local function FillAHSearchList()
             end
           end
           if notInList then
-            local itemLink = select(6, C_TransmogCollection.GetAppearanceSourceInfo(sourceInfo.sourceID));
-            local _,_,_,iLvl,_,_,_,_,equipLoc,_,_,_,_,bindType = C_Item.GetItemInfo(itemLink)
+            --local itemLink = select(6, C_TransmogCollection.GetAppearanceSourceInfo(sourceInfo.sourceID));
+            local _,_,_,iLvl,_,_,_,_,equipLoc,_,_,_,_,bindType = C_Item.GetItemInfo(C_TransmogCollection.GetAppearanceSourceInfo(sourceInfo.sourceID).itemLink)
             --local bindType = select(14,GetItemInfo(itemLink));
             if bindType == 2 then--LE_ITEM_BIND_ON_EQUIP
               --local itemKey = C_AuctionHouse.MakeItemKey(sourceInfo.itemID, iLvl)
               --tinsert(itemKeys, itemKey);
               tinsert(itemKeys, {sourceInfo.name,equipLoc})
+              if AH_Search_String == nil then AH_Search_String = "" else AH_Search_String = AH_Search_String.."|" end
+              AH_Search_String = AH_Search_String.."\""..sourceInfo.name.."\""
             end
           end
         end
@@ -168,14 +172,17 @@ local function StartAHSearch()
   --  end
   --end
   
-  index = index + 1;
-  if index > #itemKeys then index = 1; end
+  --index = index + 1;
+  --if index > #itemKeys then index = 1; end
   
   --AuctionHouseFrame:SendBrowseQuery(itemKeys[index][1], 0, 1000, {4,5,6,7,8,9,10});
   
-  --C_AuctionHouse.SendBrowseQuery({searchString = itemKeys[index][1], sorts = AH_sorts, filters={4,5,6,7,8,9,10}});
-  AuctionHouseFrame.SearchBar.SearchBox:SetText(itemKeys[index][1]);
-  AuctionHouseFrame.SearchBar.SearchButton:OnClick();
+  --C_AuctionHouse.SendBrowseQuery({searchString = itemKeys[index][1], sorts = AH_sorts})--AH_sorts, filters={4,5,6,7,8,9,10}});
+  --AuctionHouseFrame.SearchBar.SearchBox:SetText(itemKeys[index][1]);
+  --AuctionHouseFrame.SearchBar.SearchButton:OnClick();
+  local min1,max1 = AuctionHouseFrame.SearchBar:GetLevelFilterRange()
+  local filtersArray = AuctionHouseFrame.SearchBar.FilterButton:CalculateFiltersArray();
+  AuctionHouseFrame:SendBrowseQuery(AH_Search_String,min1,max1,filtersArray)
 end
 
 --Create the button in the AH window
@@ -201,18 +208,18 @@ local function SetupAHSearchButton()
         GameTooltip_SetTitle(GameTooltip, setName, titleColor, true);
       end
       for i=1,#itemKeys do
-        if i == index then
-          --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
-          GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
-        else
+        --if i == index then
+        --  --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
+        --  GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
+        --else
           --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
           GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
-        end
+        --end
       end
-      if #itemKeys > 1 then
-        GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(app.localized["AHFrameCycleTT"]--[["Click to cycle to next item."]], bottomColor.r,bottomColor.g,bottomColor.b);
-      end
+      --if #itemKeys > 1 then
+      --  GameTooltip:AddLine(" ")
+      --  GameTooltip:AddLine(app.localized["AHFrameCycleTT"]--[["Click to cycle to next item."]], bottomColor.r,bottomColor.g,bottomColor.b);
+      --end
       GameTooltip:Show();
     end);
   AHSearchButton:SetScript("OnLeave", function(self)
@@ -222,20 +229,20 @@ local function SetupAHSearchButton()
   local function AhSearchButtonClick(pSelf, pButton, pDown)
       if pButton == "LeftButton" then
         StartAHSearch();
-        GameTooltip_SetTitle(GameTooltip, setName, titleColor, true);
-        for i=1,#itemKeys do
-          if i == index then
-            --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
-            GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
-          else
-            --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
-            GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
-          end
-        end
-        if #itemKeys > 1 then
-          GameTooltip:AddLine(" ")
-          GameTooltip:AddLine(app.localized["AHFrameCycleTT"]--[["Click to cycle to next item."]], bottomColor.r,bottomColor.g,bottomColor.b);
-        end
+        --GameTooltip_SetTitle(GameTooltip, setName, titleColor, true);
+        --for i=1,#itemKeys do
+        --  if i == index then
+        --    --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
+        --    GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_ARROW_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
+        --  else
+        --    --GameTooltip:AddLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],bodyColor.r,bodyColor.g,bodyColor.b);
+        --    GameTooltip:AddDoubleLine(WARDROBE_TOOLTIP_CYCLE_SPACER_ICON..itemKeys[i][1],_G[itemKeys[i][2]],bodyColor.r,bodyColor.g,bodyColor.b,.8,.8,.8);
+        --  end
+        --end
+        --if #itemKeys > 1 then
+        --  GameTooltip:AddLine(" ")
+        --  GameTooltip:AddLine(app.localized["AHFrameCycleTT"]--[["Click to cycle to next item."]], bottomColor.r,bottomColor.g,bottomColor.b);
+        --end
       end
     end
   
@@ -278,7 +285,7 @@ local function InitializeAH()
     GameTooltip_SetTitle(GameTooltip, app.GetLocalizedString("AHDirectionsTitle")--[["Search for Missing Pieces on the Auction House"]], titleColor, true);
     GameTooltip:AddLine(app.GetLocalizedString("AHDirections1")--[["1. Click this button to add the current set to the search list."]],bodyColor.r,bodyColor.g,bodyColor.b);
     GameTooltip:AddLine(app.GetLocalizedString("AHDirections2")--[["2. Open the Auction House."]],bodyColor.r,bodyColor.g,bodyColor.b);
-    GameTooltip:AddLine(app.GetLocalizedString("AHDirections3")--[["3. Click the transmog icon in the upper right corner to cycle items."]],bodyColor.r,bodyColor.g,bodyColor.b);
+    GameTooltip:AddLine(app.GetLocalizedString("AHDirections3_v5.0.4")--[["3. Click the transmog icon in the upper right corner to search items."]],bodyColor.r,bodyColor.g,bodyColor.b);
     GameTooltip:Show();
   end);
   WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.AHButton:SetScript("OnLeave", function(self)
@@ -311,7 +318,7 @@ local function InitializeAH_wep()
     GameTooltip_SetTitle(GameTooltip, app.localized["AHDirectionsTitle"]--[["Search for Missing Pieces on the Auction House"]], titleColor, true);
     GameTooltip:AddLine(app.localized["AHDirections1"]--[["1. Click this button to add the current set to the search list."]],bodyColor.r,bodyColor.g,bodyColor.b);
     GameTooltip:AddLine(app.localized["AHDirections2"]--[["2. Open the Auction House."]],bodyColor.r,bodyColor.g,bodyColor.b);
-    GameTooltip:AddLine(app.localized["AHDirections3"]--[["3. Click the transmog icon in the upper right corner to cycle items."]],bodyColor.r,bodyColor.g,bodyColor.b);
+    GameTooltip:AddLine(app.localized["AHDirections3_v5.0.4"]--[["3. Click the transmog icon in the upper right corner to cycle items."]],bodyColor.r,bodyColor.g,bodyColor.b);
     GameTooltip:Show();
   end);
   WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.AHButton:SetScript("OnLeave", function(self)

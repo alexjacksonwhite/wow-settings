@@ -7,15 +7,15 @@ Module.db = {}
 local CQL_GetInfo = C_QuestLog.GetInfo
 local CQL_GetNumQuestLogEntries = C_QuestLog.GetNumQuestLogEntries
 local CQL_GetQuestObjectives = C_QuestLog.GetQuestObjectives
-local CQL_IsOnQuest = C_QuestLog.IsOnQuest
 local CQL_IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted
-local CTQ_GetQuestTimeLeftSeconds = C_TaskQuest.GetQuestTimeLeftSeconds
 
 local HALF_WEEK = 3.5 * 24 * 60 * 60
 local OPTIONAL_OBJECTIVE = OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION:gsub('%%s', '.+'):gsub('([%(%)])', '%%%1')
 
 function Module:OnEnable()
     Addon.charData.progressQuests = Addon.charData.progressQuests or {}
+
+    self.active = true
 
     self:RegisterBucketEvent(
         {
@@ -25,12 +25,31 @@ function Module:OnEnable()
             'SHOW_LOOT_TOAST',  -- tracking quests
         },
         2,
-        'UpdateQuests'
+        'StartUpdateQuestsTimer'
     )
+
+    self:RegisterEvent('GOSSIP_SHOW', 'StopScanning')
+    self:RegisterEvent('QUEST_DETAIL', 'StopScanning')
+
+    self:RegisterEvent('GOSSIP_CLOSED', 'StartScanning')
+    self:RegisterEvent('QUEST_ACCEPTED', 'StartScanning')
+    self:RegisterEvent('QUEST_FINISHED', 'StartScanning')
 end
 
 function Module:OnEnteringWorld()
-    self:UpdateQuests()
+    self:StartUpdateQuestsTimer()
+end
+
+function Module:StartScanning()
+    self.active = true
+end
+
+function Module:StopScanning()
+    self.active = false
+end
+
+function Module:StartUpdateQuestsTimer()
+    self:UniqueTimer('UpdateQuests', 2, 'UpdateQuests')
 end
 
 function Module:UpdateCompletedQuests()
@@ -43,6 +62,11 @@ function Module:UpdateCompletedQuests()
 end
 
 function Module:UpdateQuests()
+    if self.active == false then
+        self:StartUpdateQuestsTimer()
+        return
+    end
+
     wipe(Addon.charData.progressQuests)
 
     local now = time()
@@ -88,7 +112,6 @@ function Module:UpdateQuests()
         end
     end
 
-
     local questCount = CQL_GetNumQuestLogEntries()
     for i = 1, questCount do
         local info = CQL_GetInfo(i)
@@ -113,102 +136,6 @@ function Module:UpdateQuests()
                 0,
                 table.concat(prog.objectives, '_'),
             }, '|'))
-        end
-    end
-
-    for questKey, questData in pairs(self.db.progress) do
-        local index = 0
-        local prog = {
-            reset = 0,
-            status = 0,
-            objectives = {}
-        }
-
-        -- { weekly/biweekly/daily, { ids }, multi? }
-        if questData[1] == 'weekly' or questData[1] == 'weeklyWorldQuest' then
-            prog.reset = weeklyReset
-        elseif questData[1] == 'biweekly' then
-            prog.reset = biweeklyReset
-        elseif questData[1] == 'daily' then
-            prog.reset = dailyReset
-        end
-
-        local isWorldQuest = questData[1] == 'weeklyWorldQuest'
-
-        for _, questId in ipairs(questData[2]) do
-            if isWorldQuest and prog.reset == 0 then
-                local timeLeft = CTQ_GetQuestTimeLeftSeconds(questId)
-                if timeLeft ~= nil then
-                    prog.reset = now + timeLeft
-                end
-            end
-
-            -- Quest is completed
-            if CQL_IsQuestFlaggedCompleted(questId) then
-                prog.id = questId
-                prog.name = QuestUtils_GetQuestName(questId)
-                prog.status = 2
-
-            -- Quest is in progress, check progress
-            elseif CQL_IsOnQuest(questId) then
-                local objectives = CQL_GetQuestObjectives(questId)
-                if objectives ~= nil then
-                    self:AddData(prog, questId, objectives)
-                end
-            elseif isWorldQuest then
-                local altId = self.db.progressUnlock[questId]
-                local timeLeft = CTQ_GetQuestTimeLeftSeconds(questId)
-
-                if timeLeft == nil and altId ~= nil then
-                    timeLeft = CTQ_GetQuestTimeLeftSeconds(altId)
-                end
-
-                if timeLeft ~= nil then
-                    prog.reset = now + timeLeft
-
-                    local objectives
-
-                    -- If the unlock quest hasn't been completed we want to use
-                    -- the objectives from that instead
-                    if altId ~= nil and not CQL_IsQuestFlaggedCompleted(altId) then
-                        objectives = CQL_GetQuestObjectives(altId)
-                    else
-                        objectives = CQL_GetQuestObjectives(questId)
-                    end
-    
-                    if objectives ~= nil then
-                        self:AddData(prog, questId, objectives)
-                    end
-                end
-            end
-
-            if prog.status > 0 then
-                local actualKey = questKey
-                if questData[3] == true then
-                    index = index + 1
-                    actualKey = questKey..index
-                end
-
-                tinsert(progressQuests, table.concat({
-                    actualKey,
-                    prog.id,
-                    prog.name,
-                    prog.status,
-                    prog.reset,
-                    table.concat(prog.objectives, '_'),
-                }, '|'))
-
-                -- If it's not a multi-select we can bail now
-                if questData[3] ~= true then
-                    break
-                end
-            end
-
-            prog = {
-                reset = prog.reset,
-                status = 0,
-                objectives = {},
-            }
         end
     end
 
@@ -254,15 +181,17 @@ function Module:AddData(prog, questId, objectives)
     -- Backup plan for weird quests like Timewalking item turnins
     if #prog.objectives == 0 then
         local oldQuestId = C_QuestLog.GetSelectedQuest()
-        C_QuestLog.SetSelectedQuest(questId)
+        if oldQuestId ~= questId then
+            C_QuestLog.SetSelectedQuest(questId)
 
-        tinsert(prog.objectives, table.concat({
-            'object',
-            GetQuestLogCompletionText() or '',
-            1,
-            1,
-        }, ';'))
+            tinsert(prog.objectives, table.concat({
+                'object',
+                GetQuestLogCompletionText() or '',
+                1,
+                1,
+            }, ';'))
 
-        C_QuestLog.SetSelectedQuest(oldQuestId)
+            C_QuestLog.SetSelectedQuest(oldQuestId)
+        end
     end
 end

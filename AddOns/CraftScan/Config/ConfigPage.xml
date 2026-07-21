@@ -13,6 +13,7 @@
 		<Scripts>
 			<OnLoad method="OnLoad" />
 			<OnShow method="OnShow" />
+			<OnHide method="OnHide" />
 		</Scripts>
 
 		<Frames>
@@ -64,6 +65,11 @@
 						<Anchors>
 							<Anchor point="TOPLEFT" x="0" y="0" />
 							<Anchor point="BOTTOMRIGHT" x="0" y="0" />
+						</Anchors>
+					</Frame>
+					<Frame parentKey="Spinner" inherits="SpinnerTemplate" frameLevel="2200">
+						<Anchors>
+							<Anchor point="CENTER" />
 						</Anchors>
 					</Frame>
 					<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">

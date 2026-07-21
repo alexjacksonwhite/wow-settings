@@ -6,12 +6,15 @@ local GUTIL = CraftSim.GUTIL
 ---@class CraftSim.ReagentItem : CraftSim.CraftSimObject
 CraftSim.ReagentItem = CraftSim.CraftSimObject:extend()
 
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ReagentData.Reagent.ReagentItem")
+local Logger = CraftSim.DEBUG:RegisterLogger("ReagentItem")
 
 ---@param originalItemID ItemID
 ---@param qualityID QualityID?
 ---@param currencyID CurrencyID
 function CraftSim.ReagentItem:new(originalItemID, qualityID, currencyID)
+    if not originalItemID then
+        return
+    end
     -- consider possible exception mappings
     local alternativeItemID = CraftSim.CONST.REAGENT_ID_EXCEPTION_MAPPING[originalItemID]
     local itemID = alternativeItemID or originalItemID
@@ -118,7 +121,7 @@ function CraftSim.ReagentItem:IsOrderReagentIn(recipeData)
     if not recipeData.orderData then return false end
 
     local orderItemIDs = GUTIL:Map(recipeData.orderData.reagents or {}, function(reagentInfo)
-        return CraftSim.RecipeData.GetItemIDFromReagentInfo(reagentInfo, recipeData)
+        return recipeData:GetOrderReagentDescriptor(reagentInfo).itemID
     end)
 
     return tContains(orderItemIDs, self.item:GetItemID())

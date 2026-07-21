@@ -72,7 +72,6 @@ local UnitReaction = UnitReaction
 local UnitPowerMax = UnitPowerMax
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
-local UnitIsUnit = UnitIsUnit
 local UnitClass = UnitClass
 local UnitPower = UnitPower
 
@@ -117,9 +116,7 @@ local function UpdateColor(self, event, unit, powerType)
 		if(element.colorPowerSmooth) then
 			if oUF.isRetail then
 				local curve = color:GetCurve()
-				if curve then
-					color = UnitPowerPercent(unit, true, curve)
-				end
+				color = UnitPowerPercent(unit, nil, true, curve)
 			else
 				local adjust = 0 - (element.min or 0)
 				local curValue, maxValue = (element.cur or 1) + adjust, (element.max or 1) + adjust
@@ -232,7 +229,7 @@ local function Visibility(self, event, unit)
 	element.__barID = barID
 	element.__barInfo = barInfo
 
-	if(barInfo and (barInfo.showOnRaid and (UnitInParty(unit) or UnitInRaid(unit)) or not barInfo.hideFromOthers or UnitIsUnit(unit, 'player'))) then
+	if(barInfo and (barInfo.showOnRaid and (UnitInParty(unit) or UnitInRaid(unit)) or not barInfo.hideFromOthers or oUF:UnitIsUnit(unit, 'player'))) then
 		self:RegisterEvent('UNIT_POWER_UPDATE', Path)
 		self:RegisterEvent('UNIT_MAXPOWER', Path)
 
@@ -298,12 +295,6 @@ local function Enable(self, unit)
 			end
 		end
 
-		if(unit == 'player') then
-			_G.PlayerPowerBarAlt:UnregisterEvent('UNIT_POWER_BAR_SHOW')
-			_G.PlayerPowerBarAlt:UnregisterEvent('UNIT_POWER_BAR_HIDE')
-			_G.PlayerPowerBarAlt:UnregisterEvent('PLAYER_ENTERING_WORLD')
-		end
-
 		return true
 	end
 end
@@ -315,12 +306,6 @@ local function Disable(self, unit)
 
 		self:UnregisterEvent('UNIT_POWER_BAR_SHOW', VisibilityPath)
 		self:UnregisterEvent('UNIT_POWER_BAR_HIDE', VisibilityPath)
-
-		if(unit == 'player') then
-			_G.PlayerPowerBarAlt:RegisterEvent('UNIT_POWER_BAR_SHOW')
-			_G.PlayerPowerBarAlt:RegisterEvent('UNIT_POWER_BAR_HIDE')
-			_G.PlayerPowerBarAlt:RegisterEvent('PLAYER_ENTERING_WORLD')
-		end
 	end
 end
 

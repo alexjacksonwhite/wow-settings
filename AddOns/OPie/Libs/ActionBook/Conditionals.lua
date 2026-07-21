@@ -2,7 +2,8 @@ local COMPAT, _, T = select(4, GetBuildInfo()), ...
 if T.SkipLocalActionBook then return end
 if T.TenEnv then T.TenEnv() end
 
-local MODERN, CI_ERA, CF_CATA, CF_MISTS = COMPAT >= 11e4, COMPAT < 2e4, COMPAT > 4e4 and COMPAT < 11e4, COMPAT > 5e4 and COMPAT < 11e4
+local MODERN, CI_ERA, CF_CATA, CF_MISTS = COMPAT >= 11e4 or nil, COMPAT < 2e4, COMPAT > 4e4 and COMPAT < 11e4, COMPAT > 5e4 and COMPAT < 11e4
+local SECRETS, NO_SECRETS = MODERN, not MODERN
 local EV, WR = T.Evie, T.Ware
 local AB = T.ActionBook:compatible(2, 31)
 local KR = T.ActionBook:compatible("Kindred", 1,33)
@@ -28,6 +29,9 @@ local stringArgCache = {} do
 		end
 		return empty
 	end})
+end
+local function prependCountDelta(delta, ...)
+	return delta + select("#", ...), ...
 end
 
 securecall(function() -- zone:Zone/Sub Zone
@@ -134,6 +138,8 @@ securecall(function() -- instance:arena/bg/ratedbg/lfr/raid/scenario + outland/n
 		[2127]="world/siren isle/tww",
 		[2706]="world/undermine/tww",
 		[2738]="world/karesh/tww",
+		[0]=MODERN and "world/midnight", [2694]="world/midnight", [2771]="world/midnight",
+		[3047]="world/midnight/val", [3075]="world/midnight/naigtal",
 		[2662]="dungeon/dawnbreaker",
 		[2769]="raid/undermine",
 		[2827]="hvision", [2828]="hvision", [2212]="hvision", [2213]="hvision",
@@ -159,7 +165,7 @@ securecall(function() -- instance:arena/bg/ratedbg/lfr/raid/scenario + outland/n
 	}, true
 	local function syncInstance(e)
 		local _, itype, did, _, _, _, _, imid = GetInstanceInfo()
-		local stype = itype == "raid" and did == 7 and "/lfr"
+		local stype, itype0 = itype == "raid" and did == 7 and "/lfr", itype
 		if mapZoneCheck[imid] then
 			if e == "PLAYER_ENTERING_WORLD" and zoneChecked then
 				zoneChecked, EV.ZONE_CHANGED_NEW_AREA = false, syncInstance
@@ -170,13 +176,14 @@ securecall(function() -- instance:arena/bg/ratedbg/lfr/raid/scenario + outland/n
 			itype = mapTypes[imid]
 		elseif itype == "pvp" and MODERN and C_PvP.IsRatedBattleground() then
 			itype = "ratedbg"
-		elseif itype == "none" and MODERN and IsInActiveWorldPVP() then
-			itype = "worldpvp"
 		elseif itype == "scenario" and C_DelvesUI and C_DelvesUI.HasActiveDelve(imid) then
 			itype = "scenario/delve"
 		end
+		if itype0 == "none" and MODERN and IsInActiveWorldPVP() then
+			stype = (stype or "") .. "/worldpvp"
+		end
 		if C_Loot.IsLegacyLootModeEnabled() then
-			stype = stype and (stype .. "/legacy") or "/legacy"
+			stype = (stype or "") .. "/legacy"
 		end
 		itype = mapTypes[itype] or itype or "daze"
 		itype = stype and (itype .. stype) or itype
@@ -188,15 +195,10 @@ securecall(function() -- instance:arena/bg/ratedbg/lfr/raid/scenario + outland/n
 	end
 	EV.PLAYER_ENTERING_WORLD = syncInstance
 	EV.WALK_IN_DATA_UPDATE = syncInstance
+	EV.LEGACY_LOOT_RULES_CHANGED = syncInstance
 	function EV:PLAYER_MAP_CHANGED(_old, _new)
 		-- [11.0.2] Delve airlocks: PEW doesn't fire; GetInstanceInfo() returns stale data during PMC
 		EV.After(0, syncInstance)
-	end
-	function EV:CHAT_MSG_SYSTEM(m)
-		if m == LEGACY_LOOT_RULES_IN_EFFECT or m == LEGACY_LOOT_RULES_NOT_IN_EFFECT then
-			-- [11.2.5] ILLME returns stale data during CMS
-			EV.After(0, syncInstance)
-		end
 	end
 	KR:SetAliasConditional("instance", "in")
 	KR:SetStateConditionalValue("in", "daze")
@@ -257,7 +259,7 @@ securecall(function() -- horde/alliance
 end)
 securecall(function() -- moving
 	KR:SetNonSecureConditional("moving", function()
-		return GetUnitSpeed("player") > 0
+		return IsPlayerMoving()
 	end)
 end)
 securecall(function() -- falling
@@ -269,7 +271,7 @@ securecall(function() -- ready:spell name/spell id/item name/item id
 	KR:SetNonSecureConditional("ready", function(_name, args)
 		local gcS, gcL = GetSpellCooldown(61304)
 		if not args or args == "" then
-			return gcS == 0 and gcL == 0
+			return SECRETS and gcL and issecretvalue(gcL) and "lockdown" or (gcS == 0 and gcL == 0)
 		end
 		
 		local at = stringArgCache[args]
@@ -284,7 +286,9 @@ securecall(function() -- ready:spell name/spell id/item name/item id
 					cdS, cdL, _cdA = C_Container.GetItemCooldown(iid)
 				end
 			end
-			if cdL == 0 or (cdS and cdL and (cdS + cdL) <= gcE) then
+			if SECRETS and cdL and issecretvalue(cdL) then
+				return "lockdown"
+			elseif cdL == 0 or (cdS and cdL and (cdS + cdL) <= gcE) then
 				return true
 			end
 		end
@@ -314,23 +318,24 @@ securecall(function() -- self(de)buff:name, own(de)buff:name, (de)buff:name, cle
 		ownbuff="HELPFUL PLAYER", owndebuff="HARMFUL PLAYER",
 		buff="HELPFUL", debuff="HARMFUL",
 	}
-	local function countSlots(tk, ...)
-		return select("#", ...), tk, ...
-	end
 	local function checkAura(name, args, target)
+		if MODERN and C_Secrets.ShouldAurasBeSecret() then
+			return "lockdown"
+		end
 		target = (name == "selfbuff" or name == "selfdebuff") and "player" or target or "target"
 		if not args or args == "" or not UnitExists(target) then
 			return false
 		end
+		local issecretvalue = SECRETS and issecretvalue
 		local at, query, filter = stringArgCache[args], C_UnitAuras.GetAuraSlots, conditionalFilter[name]
 		local count, ctok, a,b,c,d,e
 		repeat
-			count, ctok, a,b,c,d,e = countSlots(query(target, filter, 5, ctok))
+			count, ctok, a,b,c,d,e = prependCountDelta(-1, query(target, filter, 5, ctok))
 			for i=1, count do
 				local dat = C_UnitAuras.GetAuraDataBySlot(target, a)
 				local name = dat and dat.name
 				for j=1, name and #at or 0 do
-					if strcmputf8i(name, at[j]) == 0 then
+					if (NO_SECRETS or not issecretvalue(name)) and strcmputf8i(name, at[j]) == 0 then
 						return true
 					end
 				end
@@ -347,14 +352,18 @@ securecall(function() -- self(de)buff:name, own(de)buff:name, (de)buff:name, cle
 	KR:SetNonSecureConditional("ownbuff", checkAura)
 	KR:SetNonSecureConditional("cleanse", function(_, _, target)
 		target = target or "target"
-		return UnitIsFriend("player", target) and select(2,C_UnitAuras.GetAuraSlots(target, "HARMFUL RAID", 1)) ~= nil
+		return UnitIsFriend("player", target) and select(2,C_UnitAuras.GetAuraSlots(target, MODERN and "HARMFUL RAID_PLAYER_DISPELLABLE" or "HARMFUL RAID", 1)) ~= nil
 	end)
 end)
 securecall(function() -- combo:count
 	local power, powerMap = 4, {[265]=7, [267]=14, [258]=13, PALADIN=9, MONK=12}
 	local defaultPower = powerMap[playerClass] or 4
 	KR:SetNonSecureConditional("combo", function(_name, args)
-		return UnitPower("player", power) >= (tonumber(args) or 1)
+		local pow = UnitPower("player", power)
+		if SECRETS and issecretvalue(pow) then
+			return "lockdown"
+		end
+		return pow >= (tonumber(args) or 1)
 	end)
 	local function syncComboPower()
 		local specid = MODERN and C_SpecializationInfo.GetSpecializationInfo(C_SpecializationInfo.GetSpecialization() or 0)
@@ -364,13 +373,15 @@ securecall(function() -- combo:count
 end)
 securecall(function() -- near:oid/cid
 	local argCache, nearValue, nearGroup, holdGroup, holdExpire = {}
-	local GROUP_HOLD_TIME = {["tww-herb-overload"]=5, ["tww-mine-overload"]=5}
+	local GROUP_HOLD_TIME = {["tww-herb-overload"]=5, ["tww-mine-overload"]=5, ["mid-herb-overload"]=5, ["mid-mine-overload"]=5}
 	local typePrefix, groups = {GameObject="o", Creature="c"}, {}
 	for k, v in pairs({
 		["herb-overload"] = "o375245/o381199/o381213/o356536/o381202/o381210/o381196/o381205/o375242/o375244/o381214/o381201/o381200/o381212/o375246/o381198/o381203/o381197/o381211/o375243/o381204/o390141/o390140/o390142/o390139/o398761/o398760/o398759/o398762/o398767/o398764/o398765/o398766/o407696/o407688/o407698/o407693",
 		["mine-overload"] = "o381516/o375235/o375234/o381515/o381517/o375238/o375239/o381518/o381519/o375240/o390137/o390138/o407669/o407668",
 		["tww-herb-overload"] = "o414327/o414329/o414326/o414328/o414325/o414337/o414339/o454053/o454008/o414338/o454084/o414336/o414335/o454066/o454079/o454069/o454074/o423363/o454082/o454067/o423368/o454077/o423364/o423366/o423367/o454072/o454064/o454006/o454050/o414332/o414331/o414330",
 		["tww-mine-overload"] = "o413886/o413895/o413905/o430351/o430335/o430352/o413900/o413883/o413890/o413902/o413892/o413884",
+		["mid-herb-overload"] = "o516967/o516966/o516965/o516964/o516963//o516979/o516980/o516981/o516982/o516983//o516973/o516974/o516975/o516976/o516977//o516968/o516969/o516970/o516971/o516972",
+		["mid-mine-overload"] = "o523284/o523294/o523303//o523287/o523293/o523301//o523285/o523291/o523299//o523286/o523292/o523300",
 	}) do
 		for e in v:gmatch("[^/]+") do
 			groups[e] = k
@@ -399,7 +410,7 @@ securecall(function() -- near:oid/cid
 	end)
 	function EV:PLAYER_SOFT_INTERACT_CHANGED(_, guid)
 		local ct, oid
-		if guid and not InCombatLockdown() then
+		if guid and not InCombatLockdown() and (NO_SECRETS or not issecretvalue(guid)) then
 			ct, oid = guid:match("^(%a+)%-[-%d]+%-(%d+)%-[^-]+$")
 			ct = typePrefix[ct]
 			oid = ct and ct .. oid or nil
@@ -426,16 +437,19 @@ securecall(function() -- race:token
 		ZandalariTroll="ZandalariTroll/Zandalari",
 		DarkIronDwarf="DarkIronDwarf/DarkIron",
 		EarthenDwarf="EarthenDwarf/Earthen",
+		Harronir="Harronir/Haranir",
 	}, UnitRace("player")
 	KR:SetStateConditionalValue("race", map[raceToken] or raceToken)
 end)
 securecall(function() -- professions
+	local MODERN_PROFS = MODERN or CF_MISTS
 	local ct, ot, syncProfInner = {}, {}
-	local map = MODERN and {
+	local map = MODERN_PROFS and {
 		[197]="tail", [165]="lw", [164]="bs",
 		[171]="alch", [202]="engi", [333]="ench", [755]="jc", [773]="scri",
 		[182]="herb", [186]="mine", [393]="skin",
 		[794]="arch", [185]="cook", [356]="fish",
+		[129]="faid",
 		[20219]="nomeng", [20222]="gobeng",
 	}
 	local GetSpellName = C_Spell.GetSpellName
@@ -446,8 +460,10 @@ securecall(function() -- professions
 		[GetSpellName(2259) or ""]="alch",
 		[GetSpellName(4036) or ""]="engi",
 		[GetSpellName(7411) or ""]="ench",
-		[GetSpellName(2366) or ""]="herb",
+		[GetSpellName(2366) or ""]="herb", -- Herb Gathering (skill line is Herbalism, oops)
+		[GetSpellName(2383) or ""]="herb", -- Find Herbs, in spellbook
 		[GetSpellName(2575) or ""]="mine",
+		[GetSpellName(2580) or ""]="mine", -- Find Minerals, in spellbook
 		[GetSpellName(8613) or ""]="skin",
 		[GetSpellName(2550) or ""]="cook",
 		[GetSpellName(3273) or ""]="faid",
@@ -466,7 +482,7 @@ securecall(function() -- professions
 		-- eng8 is in sync code, because factions
 	}
 	map[""]=nil
-	syncProfInner = MODERN and function(id, ...)
+	syncProfInner = MODERN_PROFS and function(n, id, ...)
 		if id then
 			local _1, _2, cur, _cap, ns, sofs, skid, _bonus, specIdx, _ = GetProfessionInfo(id)
 			local et, sid = GetSpellBookItemInfo(ns == 2 and sofs and specIdx > -1 and sofs+2 or 0, "spell")
@@ -474,37 +490,42 @@ securecall(function() -- professions
 			if e1 then ct[e1] = cur end
 			if e2 then ct[e2] = cur end
 		end
-		if select("#", ...) > 0 then
-			return syncProfInner(...)
+		if n > 1 then
+			return syncProfInner(n-1, ...)
 		end
 	end or function()
-		local idx, wasCollapsed
-		for i=1,GetNumSkillLines() do
-			local text, isHeader, isExpanded = GetSkillLineInfo(i)
-			if isHeader and text == TRADE_SKILLS then
-				idx, wasCollapsed = i, not isExpanded
-				ExpandSkillHeader(i)
-				break
+		local idx, nLines0 = 1, GetNumSkillLines()
+		while idx < nLines0 do
+			local hidx, text, isHeader, isExpanded = idx, GetSkillLineInfo(idx)
+			if text and isHeader then
+				ExpandSkillHeader(idx)
+				repeat
+					idx, text, isHeader, _, curSkill = idx + 1, GetSkillLineInfo(idx+1)
+					skey = map[text]
+					if skey and not isHeader then
+						ct[skey] = curSkill
+					end
+				until isHeader or not text
+				idx = idx - 1
+				if not isExpanded or isExpanded == 0 then
+					CollapseSkillHeader(hidx)
+					idx = hidx
+				end
 			end
+			idx = idx + 1
 		end
-		if not idx then return end
-		local j, text, isHeader, _, curSkill = idx+1
-		repeat
-			j, text, isHeader, _, curSkill = j+1, GetSkillLineInfo(j)
-			local skey = map[text]
-			if skey and not isHeader then
-				ct[skey] = curSkill
+		local GetSpellName = C_Spell.GetSpellName
+		for k,v in pairs(map) do
+			if ct[v] == nil and GetSpellName(k) then
+				ct[v] = 1
 			end
-		until isHeader or not text
-		if wasCollapsed then
-			CollapseSkillHeader(idx)
 		end
 	end
 	local function syncProf()
 		ct, ot = ot, ct
 		for k in pairs(ct) do ct[k] = nil end
-		if MODERN then
-			syncProfInner(GetProfessions())
+		if MODERN_PROFS then
+			syncProfInner(prependCountDelta(0, GetProfessions()))
 		else
 			syncProfInner()
 		end
@@ -584,7 +605,7 @@ securecall(function() -- pet:stable id; havepet:stable id
 	KR:SetStateConditionalValue("havepet", false)
 	EV.PLAYER_LOGIN, EV.PET_STABLE_UPDATE, EV.PET_INFO_UPDATE, EV.LOCALPLAYER_PET_RENAMED = syncPet, syncPet, syncPet, syncPet
 end)
-securecall(function() -- game:modern/remix/era/sod/cata + era/hc
+securecall(function() -- game:modern/remix/era/sod/classic + era/hc
 	KR:SetStateConditionalValue("game", "daze")
 	function EV.PLAYER_LOGIN()
 		local s
@@ -600,7 +621,7 @@ securecall(function() -- game:modern/remix/era/sod/cata + era/hc
 		elseif MODERN then
 			s = PlayerGetTimerunningSeasonID() and "remix" or "modern"
 		else
-			s = "cata"
+			s = "classic"
 		end
 		KR:SetStateConditionalValue("game", s)
 		return "remove"
@@ -989,6 +1010,15 @@ securecall(function() -- myth:token
 		[1501]="rook/brh",
 		[1492]="maw/mos",
 		[1516]="arcway/arc",
+		-- Midnight S1:
+		[2526]="academy/aca",
+		[2811]="magterr/mgt",
+		[2874]="maisara/mac",
+		[658]="saronpit/pos",
+		[1209]="skyreach/sky",
+		[1753]="sottrium/tri",
+		[2805]="windspire/wnd",
+		[2915]="xenas/npx",
 	}
 	local KEYSTONE_LINK_FRAGMENT = "|Hitem:180653:"
 	local KEYSTONE_ICON_ID = C_Item.GetItemIconByID(KEYSTONE_LINK_FRAGMENT)
@@ -1081,6 +1111,53 @@ securecall(function() -- myth:token
 		end
 		return "remove"
 	end
+end)
+securecall(function() -- prey:qid
+	KR:SetStateConditionalValue("prey", false)
+	if not MODERN then
+		return
+	end
+	local PREY_WIDGET_ID = 7663
+	local currentState, goalState, pendingCheck, checkWidget = false, false
+	local function syncPrey()
+		if pendingCheck then
+			return checkWidget()
+		elseif goalState ~= currentState then
+			KR:SetStateConditionalValue("prey", goalState)
+			currentState = goalState
+		end
+	end
+	function checkWidget()
+		if InCombatLockdown() then
+			pendingCheck = 1
+			return
+		end
+		local qid = C_QuestLog.GetActivePreyQuest()
+		local qidActive = qid and not C_QuestLog.IsComplete(qid) and qid
+		local viz = qidActive and C_UIWidgetManager.GetPreyHuntProgressWidgetVisualizationInfo(PREY_WIDGET_ID)
+		goalState, pendingCheck = viz and viz.shownState == 1 and tostring(qid) or false, nil
+		return syncPrey()
+	end
+	function EV:UPDATE_UI_WIDGET(winfo)
+		if winfo and winfo.widgetID == PREY_WIDGET_ID then
+			return checkWidget()
+		end
+	end
+	EV.UPDATE_ALL_UI_WIDGETS = checkWidget
+	EV.PLAYER_REGEN_ENABLED = syncPrey
+	EV.PLAYER_LOGIN = checkWidget
+end)
+securecall(function() -- Housing Return
+	KR:SetStateConditionalValue("housereturn", false)
+	if not MODERN then
+		return
+	end
+	local function syncReturn()
+		local v = not not C_HousingNeighborhood.CanReturnAfterVisitingHouse()
+		KR:SetStateConditionalValue("housereturn", v)
+	end
+	EV.PLAYER_ENTERING_WORLD = syncReturn
+	EV.UPDATE_UI_WIDGET = syncReturn
 end)
 
 securecall(function() -- Managed role units

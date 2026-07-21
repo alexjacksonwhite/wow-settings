@@ -12,19 +12,20 @@ local strfind = string.find
 -- Generate our version variables
 --
 
-local BIGWIGS_VERSION = 404
+local BIGWIGS_VERSION = 419
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 0, 4},
-	["BigWigs_Classic"] = {11, 2, 5},
-	["BigWigs_BurningCrusade"] = {12, 0, 0},
-	["BigWigs_WrathOfTheLichKing"] = {12, 0, 1},
-	["BigWigs_Cataclysm"] = {12, 0, 0},
-	["BigWigs_MistsOfPandaria"] = {12, 0, 0},
-	["BigWigs_WarlordsOfDraenor"] = {12, 0, 0},
-	["BigWigs_Legion"] = {12, 0, 0},
-	["BigWigs_BattleForAzeroth"] = {12, 0, 0},
-	["BigWigs_Shadowlands"] = {12, 0, 0},
-	["BigWigs_Dragonflight"] = {12, 0, 0},
+	["LittleWigs"] = {12, 0, 63},
+	["BigWigs_Classic"] = {12, 0, 21},
+	["BigWigs_BurningCrusade"] = {12, 0, 16},
+	["BigWigs_WrathOfTheLichKing"] = {12, 0, 10},
+	["BigWigs_Cataclysm"] = {12, 0, 5},
+	["BigWigs_MistsOfPandaria"] = {12, 0, 9},
+	["BigWigs_WarlordsOfDraenor"] = {12, 0, 3},
+	["BigWigs_Legion"] = {12, 0, 3},
+	["BigWigs_BattleForAzeroth"] = {12, 0, 5},
+	["BigWigs_Shadowlands"] = {12, 0, 4},
+	["BigWigs_Dragonflight"] = {12, 0, 6},
+	["BigWigs_TheWarWithin"] = {12, 0, 4},
 }
 local BIGWIGS_RELEASE_STRING
 local versionQueryString, versionResponseString = "Q^%d^%s^%d^%s", "V^%d^%s^%d^%s"
@@ -56,11 +57,12 @@ do
 	local ALPHA = "ALPHA"
 
 	local releaseType
-	local myGitHash = "329538a" -- The ZIP packager will replace this with the Git hash.
+	local myGitHash = "3fdc10f" -- The ZIP packager will replace this with the Git hash.
 	local releaseString
 	--[=[@alpha@
 	-- The following code will only be present in alpha ZIPs.
 	releaseType = ALPHA
+	public.usingBigWigsAlpha = true
 	--@end-alpha@]=]
 
 	-- If we find "@" then we're running from Git directly.
@@ -91,6 +93,7 @@ do
 		releaseString = L.guildRelease:format(BIGWIGS_GUILD_VERSION, BIGWIGS_VERSION)
 		versionQueryString = versionQueryString:format(BIGWIGS_VERSION, myGitHash, tbl.guildVersion, tbl.guildName)
 		versionResponseString = versionResponseString:format(BIGWIGS_VERSION, myGitHash, tbl.guildVersion, tbl.guildName)
+		public.usingBigWigsGuild = true
 	else
 		versionQueryString = versionQueryString:format(BIGWIGS_VERSION, myGitHash, 0, "")
 		versionResponseString = versionResponseString:format(BIGWIGS_VERSION, myGitHash, 0, "")
@@ -113,7 +116,7 @@ local myLocale = GetLocale()
 local myName = UnitNameUnmodified("player")
 local myGUID = UnitGUID("player")
 local function sysprint(msg)
-	print("|cFF33FF99BigWigs|r: "..msg)
+	print("|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t|cFF33FF99BigWigs|r: "..msg)
 end
 local GetInstanceInfoModified, ModifyInstanceInfo
 do
@@ -143,21 +146,23 @@ public.GetBestMapForUnit = GetBestMapForUnit
 public.GetInstanceInfo = GetInstanceInfoModified
 public.GetMapInfo = GetMapInfo
 public.GetPlayerAuraBySpellID = C_UnitAuras.GetPlayerAuraBySpellID
-public.GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID -- XXX [Mainline:✓ MoP:✗ Wrath:✗ Vanilla:✓]
+public.GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID -- XXX [Mainline:✓ MoP:✗ Wrath:✓ Vanilla:✓]
 public.GetSpellCooldown = C_Spell.GetSpellCooldown
 public.GetSpellDescription = C_Spell.GetSpellDescription
 public.GetSpellLink = C_Spell.GetSpellLink
 public.GetSpellName = C_Spell.GetSpellName
 public.GetSpellTexture = C_Spell.GetSpellTexture
+public.IsEncounterInProgress = C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress or IsEncounterInProgress -- XXX [Mainline:✓ MoP:✗ Wrath:✗ TBC:✗ Vanilla:✗]
 public.IsItemInRange = C_Item.IsItemInRange
-public.IsSpellKnownOrInSpellBook = C_SpellBook.IsSpellKnownOrInSpellBook -- XXX [Mainline:✓ MoP:✓ Wrath:✗ Vanilla:✓]
+public.IsSpellKnownOrInSpellBook = C_SpellBook.IsSpellKnownOrInSpellBook -- XXX [Mainline:✓ MoP:✓ Wrath:✓ Vanilla:✓]
 public.IsPlayerSpell = IsPlayerSpell or public.IsSpellKnownOrInSpellBook
 public.IsSpellKnown = IsSpellKnown or public.IsSpellKnownOrInSpellBook
 public.PlaySoundFile = PlaySoundFile
 public.RegisterAddonMessagePrefix = RegisterAddonMessagePrefix
 public.SendAddonMessage = SendAddonMessage
+public.SendBattleNetMessage = C_BattleNet and C_BattleNet.SendWhisper or BNSendWhisper -- XXX [Mainline:✓ MoP:✗ Wrath:✗ TBC:✗ Vanilla:✗]
+public.SendChatMessage = C_ChatInfo.SendChatMessage
 public.SetRaidTarget = SetRaidTarget
-public.SendChatMessage = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage -- XXX [Mainline:✓ MoP:✓ Wrath:✗ Vanilla:✓]
 public.UnitCanAttack = UnitCanAttack
 public.UnitDetailedThreatSituation = UnitDetailedThreatSituation
 public.UnitThreatSituation = UnitThreatSituation
@@ -174,9 +179,8 @@ public.Print = sysprint
 public.isTestBuild = IsPublicTestClient() -- PTR/beta
 do
 	local _, _, _, build = GetBuildInfo()
-	public.isMidnight = build >= 120000
-	public.isBeta = build >= 120001
-	public.isNext = build >= 120001
+	public.isBeta = public.isTestBuild and build >= 130000
+	public.isNext = build >= 120100
 end
 
 -- Version
@@ -206,6 +210,7 @@ local fakeZones = { -- Fake zones used as GUI menus
 	[-1647]=true, -- Shadowlands
 	[-1978]=true, -- Dragon Isles
 	[-2274]=true, -- Khaz Algar
+	[-2443]=true, -- Silvermoon City
 }
 
 do
@@ -240,7 +245,8 @@ do
 		public.currentExpansion = {
 			name = c,
 			bigWigsBundled = {},
-			littlewigsDefault = lw_c,
+			littleWigsName = lw_c,
+			littleWigsDefault = lw_c,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -249,7 +255,8 @@ do
 		public.currentExpansion = {
 			name = bc,
 			bigWigsBundled = {},
-			littlewigsDefault = lw_bc,
+			littleWigsName = lw_bc,
+			littleWigsDefault = lw_bc,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -258,7 +265,8 @@ do
 		public.currentExpansion = {
 			name = wotlk,
 			bigWigsBundled = {},
-			littlewigsDefault = lw_wotlk,
+			littleWigsName = lw_wotlk,
+			littleWigsDefault = lw_wotlk,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -267,7 +275,8 @@ do
 		public.currentExpansion = {
 			name = cata,
 			bigWigsBundled = {},
-			littlewigsDefault = lw_cata,
+			littleWigsName = lw_cata,
+			littleWigsDefault = lw_cata,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -276,7 +285,8 @@ do
 		public.currentExpansion = {
 			name = mists,
 			bigWigsBundled = {},
-			littlewigsDefault = lw_mists,
+			littleWigsName = lw_mists,
+			littleWigsDefault = lw_mists,
 			littleWigsBundled = {},
 			currentSeason = {},
 			zones = {},
@@ -287,10 +297,10 @@ do
 			bigWigsBundled = {
 				[mn] = true,
 			},
-			littlewigsDefault = lw_cs,
+			littleWigsName = lw_mn,
+			littleWigsDefault = lw_cs,
 			littleWigsBundled = {
 				[lw_mn] = true,
-				[lw_tww] = true,
 				[lw_delves] = true,
 				[lw_cs] = true,
 			},
@@ -312,17 +322,20 @@ do
 				[2939] = "BigWigs_TheDreamrift",
 				[2912] = "BigWigs_TheVoidspire",
 				[2913] = "BigWigs_MarchOnQuelDanas",
+				[1592] = "BigWigs_Sporefall",
+				[3004] = "BigWigs_TheVenomousAbyss",
 			}
 		}
 	else -- Retail
 		public.currentExpansion = { -- Change on new expansion releases
-			name = tww,
+			name = mn,
 			bigWigsBundled = {
-				[tww] = true,
+				[mn] = true,
 			},
-			littlewigsDefault = lw_cs,
+			littleWigsName = lw_mn,
+			littleWigsDefault = lw_cs,
 			littleWigsBundled = {
-				[lw_tww] = true,
+				[lw_mn] = true,
 				[lw_delves] = true,
 				[lw_cs] = true,
 			},
@@ -331,22 +344,29 @@ do
 				lw_cs,
 			},
 			currentSeason = {
-				[2212] = lw_cs, -- Horrific Vision of Orgrimmar
-				[2213] = lw_cs, -- Horrific Vision of Stormwind
-				[2287] = lw_cs, -- Halls of Atonement
-				[2441] = lw_cs, -- Tazavesh, the Veiled Market
-				[2649] = lw_cs, -- Priory of the Sacred Flame
-				[2660] = lw_cs, -- Ara-Kara, City of Echoes
-				[2662] = lw_cs, -- The Dawnbreaker
-				[2773] = lw_cs, -- Operation: Floodgate
-				[2830] = lw_cs, -- Eco-Dome Al'dani
-				[369] = UnitFactionGroup("player") == "Alliance" and lw_cs or nil, -- Deeprun Tram
-				[1043] = UnitFactionGroup("player") == "Horde" and lw_cs or nil, -- Brawl'gar Arena
+				[2805] = not public.isNext and lw_cs or nil, -- Windrunner Spire
+				[2811] = not public.isNext and lw_cs or nil, -- Magisters' Terrace
+				[2874] = not public.isNext and lw_cs or nil, -- Maisara Caverns
+				[2915] = not public.isNext and lw_cs or nil, -- Nexus-Point Xenas
+				[2526] = not public.isNext and lw_cs or nil, -- Algeth'ar Academy
+				[1753] = not public.isNext and lw_cs or nil, -- Seat of the Triumvirate
+				[1209] = not public.isNext and lw_cs or nil, -- Skyreach
+				[658] = not public.isNext and lw_cs or nil, -- Pit of Saron
+				[2813] = public.isNext and lw_cs or nil, -- Murder Row
+				[2825] = public.isNext and lw_cs or nil, -- Den of Nalorakk
+				[2859] = public.isNext and lw_cs or nil, -- The Blinding Vale
+				[2923] = public.isNext and lw_cs or nil, -- Voidscar Arena
+				[2993] = public.isNext and lw_cs or nil, -- Altar of Fangs
+				[2521] = public.isNext and lw_cs or nil, -- Ruby Life Pools
+				[1877] = public.isNext and lw_cs or nil, -- Temple of Sethraliss
+				[1762] = public.isNext and lw_cs or nil, -- Kings' Rest
 			},
 			zones = {
-				[2657] = "BigWigs_NerubarPalace",
-				[2769] = "BigWigs_LiberationOfUndermine",
-				[2810] = "BigWigs_ManaforgeOmega"
+				[2939] = "BigWigs_TheDreamrift",
+				[2912] = "BigWigs_TheVoidspire",
+				[2913] = "BigWigs_MarchOnQuelDanas",
+				[1592] = "BigWigs_Sporefall",
+				[3004] = public.isNext and "BigWigs_TheVenomousAbyss" or nil,
 			}
 		}
 	end
@@ -439,9 +459,12 @@ do
 		[2769] = tww, -- Liberation of Undermine
 		[2810] = tww, -- Manaforge Omega
 		--[[ BigWigs: Midnight ]]--
-		[2912] = public.isBeta and mn or nil, -- The Voidspire
-		[2913] = public.isBeta and mn or nil, -- March on Quel'Danas
-		[2939] = public.isBeta and mn or nil, -- The Dreamrift
+		[-2443] = mn, -- Silvermoon City (Fake Menu)
+		[2912] = mn, -- The Voidspire
+		[2913] = mn, -- March on Quel'Danas
+		[2939] = mn, -- The Dreamrift
+		[1592] = mn, -- Sporefall
+		[3004] = public.isNext and mn or nil, -- The Venomous Abyss
 
 
 		--[[ LittleWigs: Classic ]]--
@@ -550,7 +573,7 @@ do
 		--[[ LittleWigs: Battle for Azeroth ]]--
 		[1763] = lw_bfa, -- Atal'Dazar
 		[1754] = lw_bfa, -- Freehold
-		[1762] = lw_bfa, -- King's Rest
+		[1762] = lw_bfa, -- Kings' Rest
 		[1864] = lw_bfa, -- Shrine of the Storm
 		[1822] = lw_bfa, -- Siege of Boralus
 		[1877] = lw_bfa, -- Temple of Sethraliss
@@ -598,34 +621,50 @@ do
 		--[2849] = lw_tww, -- Dastardly Dome
 		[369] = (public.isRetail and UnitFactionGroup("player") == "Alliance") and lw_tww or nil, -- Deeprun Tram
 		[1043] = (public.isRetail and UnitFactionGroup("player") == "Horde") and lw_tww or nil, -- Brawl'gar Arena
-		--[[ LittleWigs: Delves ]]--
-		[2664] = lw_delves, -- Fungal Folly
-		[2679] = lw_delves, -- Mycomancer Cavern
-		[2680] = lw_delves, -- Earthcrawl Mines
-		[2681] = lw_delves, -- Kriegval's Rest
-		[2682] = lw_delves, -- Zekvir's Lair
-		[2683] = lw_delves, -- The Waterworks
-		[2684] = lw_delves, -- The Dread Pit
-		[2685] = lw_delves, -- Skittering Breach
-		[2686] = lw_delves, -- Nightfall Sanctum
-		[2687] = lw_delves, -- The Sinkhole
-		[2688] = lw_delves, -- The Spiral Weave
-		[2689] = lw_delves, -- Tak-Rethan Abyss
-		[2690] = lw_delves, -- The Underkeep
-		[2803] = lw_delves, -- Archival Assault
-		[2815] = lw_delves, -- Excavation Site 9
-		[2826] = lw_delves, -- Sidestreet Sluice
-		[2831] = lw_delves, -- Demolition Dome
-		[2951] = lw_delves, -- Voidrazor Sanctuary
+		--[[ LittleWigs: The War Within Delves ]]--
+		[2664] = lw_tww, -- Fungal Folly
+		[2679] = lw_tww, -- Mycomancer Cavern
+		[2680] = lw_tww, -- Earthcrawl Mines
+		[2681] = lw_tww, -- Kriegval's Rest
+		[2682] = lw_tww, -- Zekvir's Lair
+		[2683] = lw_tww, -- The Waterworks
+		[2684] = lw_tww, -- The Dread Pit
+		[2685] = lw_tww, -- Skittering Breach
+		[2686] = lw_tww, -- Nightfall Sanctum
+		[2687] = lw_tww, -- The Sinkhole
+		[2688] = lw_tww, -- The Spiral Weave
+		[2689] = lw_tww, -- Tak-Rethan Abyss
+		[2690] = lw_tww, -- The Underkeep
+		[2803] = lw_tww, -- Archival Assault
+		[2815] = lw_tww, -- Excavation Site 9
+		[2826] = lw_tww, -- Sidestreet Sluice
+		[2831] = lw_tww, -- Demolition Dome
+		[2951] = lw_tww, -- Voidrazor Sanctuary
 		--[[ LittleWigs: Midnight ]]--
-		[2805] = public.isBeta and lw_mn or nil, -- Windrunner Spire
-		[2811] = public.isBeta and lw_mn or nil, -- Magisters' Terrace
-		[2813] = public.isBeta and lw_mn or nil, -- Murder Row
-		[2825] = public.isBeta and lw_mn or nil, -- Den of Nalorakk
-		[2859] = public.isBeta and lw_mn or nil, -- The Blinding Vale
-		[2874] = public.isBeta and lw_mn or nil, -- Maisara Caverns
-		[2915] = public.isBeta and lw_mn or nil, -- Nexus-Point Xenas
-		[2923] = public.isBeta and lw_mn or nil, -- Voidscar Arena
+		[2805] = lw_mn, -- Windrunner Spire
+		[2811] = lw_mn, -- Magisters' Terrace
+		[2813] = lw_mn, -- Murder Row
+		[2825] = lw_mn, -- Den of Nalorakk
+		[2859] = lw_mn, -- The Blinding Vale
+		[2874] = lw_mn, -- Maisara Caverns
+		[2915] = lw_mn, -- Nexus-Point Xenas
+		[2923] = lw_mn, -- Voidscar Arena
+		[2993] = public.isNext and lw_mn or nil, -- Altar of Fangs
+		--[[ LittleWigs: Midnight Delves ]]--
+		[2933] = lw_delves, -- Collegiate Calamity
+		[2952] = lw_delves, -- The Shadow Enclave
+		[2953] = lw_delves, -- Parhelion Plaza
+		[2961] = lw_delves, -- Twilight Crypts
+		[2962] = lw_delves, -- Atal'Aman
+		[2963] = lw_delves, -- The Grudge Pit
+		[2964] = lw_delves, -- The Gulf of Memory
+		[2965] = lw_delves, -- Sunkiller Sanctum
+		[2966] = lw_delves, -- Torment's Rise
+		[2979] = lw_delves, -- Shadowguard Point
+		[3003] = lw_delves, -- The Darkway
+		[3038] = public.isNext and lw_delves or nil, -- Gnarldor Isle
+		[3077] = public.isNext and lw_delves or nil, -- The Ring of Glory
+		[3079] = public.isNext and lw_delves or nil, -- Venomfall Deeps
 	}
 	public.remappedZones = {
 		[2827] = 2213, -- Horrific Vision of Stormwind (Revisited) -> Horrific Vision of Stormwind
@@ -676,66 +715,100 @@ local reqFuncAddons = {
 local RaidWarningMessage
 do
 	local RaidNotice_AddMessage = RaidNotice_AddMessage
+	local RaidWarningUtilAddMessage = RaidWarningUtil and RaidWarningUtil.AddMessage
 	function RaidWarningMessage(msg, duration)
-		RaidNotice_AddMessage(RaidWarningFrame, msg, {r=1,g=1,b=1}, duration)
+		if RaidWarningUtilAddMessage then
+			RaidWarningUtilAddMessage(msg, {r=1,g=1,b=1}, duration)
+		else
+			RaidNotice_AddMessage(RaidWarningFrame, msg, {r=1,g=1,b=1}, duration)
+		end
 	end
 end
 
-local Popup = public.isRetail and function(msg, focus)
-	local frame = CreateFrame("Frame", nil, UIParent, focus and "PortraitFrameTexturedBaseTemplate" or "PortraitFrameFlatBaseTemplate")
-	frame:SetFrameStrata("DIALOG")
-	frame:SetToplevel(true)
-	frame:SetSize(400, 150)
-	frame:SetPoint("CENTER")
-	frame:SetTitle("BigWigs")
-	frame:SetTitleOffsets(0, 0)
-	frame:SetBorder("HeldBagLayout")
-	frame:SetPortraitTextureSizeAndOffset(38, -5, 0)
-	frame:SetPortraitTextureRaw("Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
+local Popup
+do
+	local popupDelay = {}
+	local isShowingPopup = false
+	Popup = public.isRetail and function(msg, focus, height)
+		local frame = CreateFrame("Frame", nil, UIParent, focus and "PortraitFrameTexturedBaseTemplate" or "PortraitFrameFlatBaseTemplate")
+		frame:SetFrameStrata("DIALOG")
+		frame:SetFrameLevel(300)
+		frame:SetSize(400, height or 150)
+		frame:SetPoint("CENTER")
+		frame:SetTitle("BigWigs")
+		frame:SetTitleOffsets(0, 0)
+		frame:SetBorder("HeldBagLayout")
+		frame:SetPortraitTextureSizeAndOffset(38, -5, 0)
+		frame:SetPortraitTextureRaw("Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
+		frame.GetTitleText = nil
 
-	local text = frame:CreateFontString(nil, nil, "GameFontRedLarge")
-	text:SetSize(380, 0)
-	text:SetJustifyH("CENTER")
-	text:SetJustifyV("TOP")
-	text:SetNonSpaceWrap(true)
-	text:SetPoint("TOP", 0, -40)
+		local text = frame:CreateFontString(nil, nil, "GameFontGreenLarge")
+		text:SetSize(380, 0)
+		text:SetJustifyH("CENTER")
+		text:SetJustifyV("TOP")
+		text:SetNonSpaceWrap(true)
+		text:SetPoint("TOP", 0, -40)
 
-	local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-	button:SetSize(128, 32)
-	button:SetPoint("BOTTOM", 0, 16)
-	button:SetScript("OnClick", function(self)
-		self:GetParent():Hide()
-	end)
-	button:SetText(L.okay)
+		local button = CreateFrame("Button", nil, frame, "SharedButtonTemplate")
+		button:SetSize(128, 32)
+		button:SetPoint("BOTTOM", 0, 16)
+		button:SetScript("OnClick", function(self)
+			self:GetParent():Hide()
+			local nextPopup = table.remove(popupDelay, 1)
+			if nextPopup then
+				nextPopup:Show()
+			else
+				isShowingPopup = false
+			end
+		end)
+		button:SetText(L.okay)
 
-	text:SetText(msg)
-	frame:Show()
-end or function(msg, focus)
-	local frame = CreateFrame("Frame", nil, UIParent)
-	frame:SetFrameStrata("DIALOG")
-	frame:SetToplevel(true)
-	frame:SetSize(400, 150)
-	frame:SetPoint("CENTER")
-	local text = frame:CreateFontString(nil, "ARTWORK", "GameFontRedLarge")
-	text:SetSize(380, 0)
-	text:SetJustifyH("CENTER")
-	text:SetJustifyV("TOP")
-	text:SetNonSpaceWrap(true)
-	text:SetPoint("TOP", 0, -16)
-	local border = CreateFrame("Frame", nil, frame, focus and "DialogBorderOpaqueTemplate" or "DialogBorderTemplate")
-	border:SetAllPoints(frame)
-	local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-	button:SetSize(128, 32)
-	button:SetPoint("BOTTOM", 0, 16)
-	button:SetScript("OnClick", function(self)
-		self:GetParent():Hide()
-	end)
-	button:SetText(L.okay)
+		text:SetText(msg)
+		if not isShowingPopup then
+			isShowingPopup = true
+			frame:Show()
+		else
+			frame:Hide()
+			popupDelay[#popupDelay+1] = frame
+		end
+	end or function(msg, focus)
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetFrameStrata("DIALOG")
+		frame:SetFrameLevel(300)
+		frame:SetSize(400, 150)
+		frame:SetPoint("CENTER")
+		local text = frame:CreateFontString(nil, "ARTWORK", "GameFontGreenLarge")
+		text:SetSize(380, 0)
+		text:SetJustifyH("CENTER")
+		text:SetJustifyV("TOP")
+		text:SetNonSpaceWrap(true)
+		text:SetPoint("TOP", 0, -16)
+		local border = CreateFrame("Frame", nil, frame, focus and "DialogBorderOpaqueTemplate" or "DialogBorderTemplate")
+		border:SetAllPoints(frame)
+		local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+		button:SetSize(128, 32)
+		button:SetPoint("BOTTOM", 0, 16)
+		button:SetScript("OnClick", function(self)
+			self:GetParent():Hide()
+			local nextPopup = table.remove(popupDelay, 1)
+			if nextPopup then
+				nextPopup:Show()
+			else
+				isShowingPopup = false
+			end
+		end)
+		button:SetText(L.okay)
 
-	text:SetText(msg)
-	frame:Show()
+		text:SetText(msg)
+		if not isShowingPopup then
+			isShowingPopup = true
+			frame:Show()
+		else
+			frame:Hide()
+			popupDelay[#popupDelay+1] = frame
+		end
+	end
 end
-public.Popup = Popup -- XXX temp
 
 local function load(index)
 	if IsAddOnLoaded(index) then return true end
@@ -1096,6 +1169,31 @@ do
 	end
 end
 
+-- XXX 12.0.5
+if public.isRetail and not BW_FEAT_RENAMES then
+	BW_FEAT_RENAMES = true
+	if BigWigs3DB then -- No popup for fresh users
+		Popup(L.tempRenameFeat, true, 180)
+	end
+end
+
+-- XXX 12.0.0
+--if (public.isRetail or public.isMists or public.isWrath) and not BW_FEAT_SHARE2 then
+--	BW_FEAT_SHARE2 = true
+--	if BigWigs3DB and not BW_FEAT_SHARE then -- No popup for fresh users
+--		local msg = "|cFFFFFFFF" .. L.newFeatures .. "|r\n"
+--		msg = msg .. "\n" .. L.parentheses:format(L.sharing_window_title, L.import .. "/" .. L.export)
+--		if public.isRetail then
+--			msg = msg .. "\n" .. L.parentheses:format(L.indicatorTitle, L.bars)
+--		end
+--		if public.isRetail or public.isMists then
+--			msg = msg .. "\n" .. L.parentheses:format(L.battleResTitle, L.icon)
+--		end
+--		msg = msg .. "\n"
+--		Popup(msg, true, 180)
+--	end
+--end
+
 if public.isRetail then
 	bwFrame:RegisterEvent("PLAYER_MAP_CHANGED")
 end
@@ -1138,6 +1236,24 @@ end
 ldbi:Register("BigWigs", dataBroker, BigWigsIconDB)
 
 do
+	-- XXX temp 12.0.5
+	if type(BigWigs3DB) == "table" and type(BigWigs3DB.namespaces) == "table" then
+		for moduleName, storage in next, BigWigs3DB.namespaces do
+			if moduleName:find("BigWigs_Bosses_", nil, true) and type(storage) == "table" and storage.profiles then
+				for profileName, moduleTable in next, storage.profiles do
+					if type(moduleTable) == "table" and not moduleTable.toggles and not moduleTable.renames then
+						local newTable = {}
+						for optionKeyForBossToggle, valueOfBossToggle in next, moduleTable do
+							newTable[optionKeyForBossToggle] = valueOfBossToggle
+						end
+						storage.profiles[profileName] = {toggles = newTable}
+					end
+				end
+			end
+		end
+	end
+	-- XXX end temp
+
 	-- Core DB setup
 	local defaults = {
 		profile = {
@@ -1270,6 +1386,8 @@ do
 		BigWigs_TrialOfValor = "BigWigs_Legion",
 		BigWigs_SiegeOfZuldazar = "BigWigs",
 		FS_Core = "Abandoned", -- abandoned addon breaking the load order
+		Fake_Keystones = "Abandoned", -- abandoned addon breaking LibKeystone
+		["!Fake_Keystones"] = "Abandoned", -- abandoned addon breaking LibKeystone
 		BigWigs_Azeroth = "BigWigs_BattleForAzeroth",
 		BigWigs_BattleOfDazaralor = "BigWigs_BattleForAzeroth",
 		BigWigs_CrucibleOfStorms = "BigWigs_BattleForAzeroth",
@@ -1284,6 +1402,10 @@ do
 		BigWigs_Amirdrassil = "BigWigs_Dragonflight",
 		BigWigs_DragonIsles = "BigWigs_Dragonflight",
 		BigWigs_VaultOfTheIncarnates = "BigWigs_Dragonflight",
+		BigWigs_NerubarPalace = "BigWigs_TheWarWithin",
+		BigWigs_LiberationOfUndermine = "BigWigs_TheWarWithin",
+		BigWigs_ManaforgeOmega = "BigWigs_TheWarWithin",
+		BigWigs_KhazAlgar = "BigWigs_TheWarWithin",
 	}
 	local DisableAddOn = C_AddOns.DisableAddOn
 	local delayedMessages = {}
@@ -1306,6 +1428,7 @@ do
 		BigWigs_BattleForAzeroth = true,
 		BigWigs_Shadowlands = true,
 		BigWigs_Dragonflight = true,
+		BigWigs_TheWarWithin = true,
 		LittleWigs = true,
 		LittleWigs_Classic = true,
 		LittleWigs_BurningCrusade = true,
@@ -1317,13 +1440,13 @@ do
 		LittleWigs_BattleForAzeroth = true,
 		LittleWigs_Shadowlands = true,
 		LittleWigs_Dragonflight = true,
+		LittleWigs_TheWarWithin = true,
 		-- Dynamic content
-		BigWigs_NerubarPalace = true,
-		BigWigs_LiberationOfUndermine = true,
-		BigWigs_ManaforgeOmega = true,
 		BigWigs_TheVoidspire = true,
 		BigWigs_TheDreamrift = true,
 		BigWigs_MarchOnQuelDanas = true,
+		BigWigs_Sporefall = true,
+		BigWigs_TheVenomousAbyss = true,
 	}
 	-- Try to teach people not to force load our modules.
 	for i = 1, GetNumAddOns() do
@@ -1414,9 +1537,9 @@ do
 		--ruRU = "Russian (ruRU)",
 		--zhCN = "Simplified Chinese (zhCN)",
 		--zhTW = "Traditional Chinese (zhTW)",
-		--itIT = "Italian (itIT)",
+		itIT = "Italian (itIT)",
 		--koKR = "Korean (koKR)",
-		--esES = "Spanish (esES)",
+		esES = "Spanish (esES)",
 		--esMX = "Spanish (esMX)",
 		--deDE = "German (deDE)",
 		--ptBR = "Portuguese (ptBR)",
@@ -1426,12 +1549,12 @@ do
 		--[542] = locales.frFR, -- frFR
 		--[3207] = locales.ptBR, [3208] = locales.ptBR, [3209] = locales.ptBR, [3210] = locales.ptBR, [3234] = locales.ptBR, -- ptBR
 		--[1425] = locales.esMX, [1427] = locales.esMX, [1428] = locales.esMX, -- esMX
-		--[1309] = locales.itIT, [1316] = locales.itIT, -- itIT
-		--[1378] = locales.esES, [1379] = locales.esES, [1380] = locales.esES, [1381] = locales.esES, [1382] = locales.esES, [1383] = locales.esES, -- esES
-		--[1384] = locales.esES, [1385] = locales.esES, [1386] = locales.esES, [1387] = locales.esES, [1395] = locales.esES, -- esES
+		[1309] = locales.itIT, [1316] = locales.itIT, -- itIT
+		[1378] = locales.esES, [1379] = locales.esES, [1380] = locales.esES, [1381] = locales.esES, [1382] = locales.esES, [1383] = locales.esES, -- esES
+		[1384] = locales.esES, [1385] = locales.esES, [1386] = locales.esES, [1387] = locales.esES, [1395] = locales.esES, -- esES
 	}
 	local criticalList = {
-		--[locales.itIT] = true,
+		[locales.itIT] = true,
 	}
 
 	local language = locales[myLocale]
@@ -1547,12 +1670,12 @@ end
 --
 
 do
-	local DBMdotRevision = "20260127000504" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
-	local DBMdotDisplayVersion = "12.0.16" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
-	local DBMdotReleaseRevision = "20260126000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
+	local DBMdotRevision = "20260714231042" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
+	local DBMdotDisplayVersion = "12.0.55" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
+	local DBMdotReleaseRevision = "20260714000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
 	local protocol = 3
 	local versionPrefix = "V"
-	local PForceDisable = public.isRetail and 21 or 20
+	local PForceDisable = 26
 
 	local timer = nil
 	local function sendDBMMsg()
@@ -1776,9 +1899,8 @@ do
 			CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"),
 			CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame"),
 		}
-		local IsInInstance, UnitIsPlayer = IsInInstance, UnitIsPlayer
-		local function UNIT_TARGET(frame, event, unit)
-			if public.isMidnight and IsInInstance() then return end
+		local UnitIsPlayer = UnitIsPlayer
+		local function UNIT_TARGET(_, _, unit)
 			local unitTarget = unit.."target"
 			local guid = UnitGUID(unitTarget)
 			if guid and not UnitIsPlayer(unitTarget) then
@@ -1857,8 +1979,19 @@ do
 				loadAndEnableCore()
 			end
 			loadZone(instanceID)
-			RegisterUnitTargetEvents()
+			if not public.isRetail then -- Not retail, register target events in instances
+				RegisterUnitTargetEvents()
+			elseif areEventsRegistered then -- Retail, make sure events weren't left registered as we enter the instance
+				UnregisterUnitTargetEvents()
+			end
 			bwFrame:UnregisterEvent("ZONE_CHANGED")
+			bwFrame:UnregisterEvent("ZONE_CHANGED_NEW_AREA")
+
+			-- XXX 12.0.5
+			--if public.isRetail and C_ScenarioInfo.GetUnitCriteriaProgressValues and public.currentExpansion.currentSeason[instanceID] and not BW_FEAT_M_PERCENT then
+			--	BW_FEAT_M_PERCENT = true
+			--	Popup(L.tempProgressAnnounce, true, 220)
+			--end
 		else
 			if disabledZones[instanceID] then -- We have a content addon for the this zone but it is disabled in the addons menu
 				local msg = L.disabledAddOn:format(disabledZones[instanceID])
@@ -1871,9 +2004,11 @@ do
 			end
 			if instanceType == "none" then
 				bwFrame:RegisterEvent("ZONE_CHANGED")
+				bwFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 				self:ZONE_CHANGED()
 			else
 				bwFrame:UnregisterEvent("ZONE_CHANGED")
+				bwFrame:UnregisterEvent("ZONE_CHANGED_NEW_AREA")
 				UnregisterUnitTargetEvents()
 			end
 		end
@@ -1924,6 +2059,7 @@ do
 			UnregisterUnitTargetEvents()
 		end
 	end
+	mod.ZONE_CHANGED_NEW_AREA = mod.ZONE_CHANGED
 end
 
 do
@@ -1956,15 +2092,11 @@ do
 end
 
 function mod:BigWigs_BossModuleRegistered(_, _, module)
-	if module.worldBoss then
+	if module:IsWorldModule() then
 		local id = -(module.mapId)
 		enableZones[id] = "world"
-		if type(module.worldBoss) == "table" then
-			for i = 1, #module.worldBoss do
-				worldBosses[module.worldBoss[i]] = id
-			end
-		else
-			worldBosses[module.worldBoss] = id
+		for mobId in next, module.enableMobs do
+			worldBosses[mobId] = id
 		end
 	elseif type(module.instanceId) == "table" then
 		for i = 1, #module.instanceId do
@@ -2040,9 +2172,6 @@ end
 -----------------------------------------------------------------------
 -- Slash commands
 --
-
--- XXX compat code
-SlashCmdList.BIGWIGSPULL = function() Popup("Use /pull to start pull timers.", true) error("Use /pull to start pull timers.") end
 
 SLASH_BigWigs1 = "/bw"
 SLASH_BigWigs2 = "/bigwigs"

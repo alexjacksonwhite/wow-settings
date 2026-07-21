@@ -14,6 +14,17 @@ ns.CLASSIC = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE
 ns.CLASSICERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC -- forever vanilla
 ns.WARBANDS_AVAILABLE = LE_EXPANSION_LEVEL_CURRENT >= (LE_EXPANSION_WAR_WITHIN or math.huge)
 
+local issecretvalue = _G.issecretvalue or function() return false end
+local issecretframe = function(frame, aspect)
+    if frame.IsAnchoringSecret then
+        if aspect then
+            return frame:HasSecretAspect(aspect)
+        end
+        return frame:IsAnchoringSecret()
+    end
+    return false
+end
+
 local ATLAS_CHECK, ATLAS_CROSS = "common-icon-checkmark", "common-icon-redx"
 
 local COSMETIC_COLOR = CreateColor(1, 0.5, 1)
@@ -144,18 +155,10 @@ do
         return loot
     end
 end
-function ns.RegisterPoints(zone, points, defaults)
-    if not ns.points[zone] then
-        ns.points[zone] = {}
-    end
-    if defaults then
-        local nodeType = ns.nodeMaker(defaults)
-        for coord, point in pairs(points) do
-            points[coord] = nodeType(point)
-        end
-    end
-    for coord, point in pairs(points) do
+do
+    local function registerPoint(zone, coord, point)
         upgradeloot(point.loot)
+        upgradeloot(point.loot_shared)
         if ns.DEBUG and ns.points[zone][coord] then
             print(myname, "point collision", zone, coord)
         end
@@ -203,12 +206,9 @@ function ns.RegisterPoints(zone, points, defaults)
                     minimap=true, worldmap=nearby.worldmap, scale=0.95,
                     note=nearby.note or false,
                     loot=upgradeloot(nearby.loot), active=nearby.active,
-                    _coord=ncoord, _uiMapID=zone,
+                    related=nearby.related or false, nearby=nearby.nearby or false,
                 }, proxy_meta)
-                if nearby.color then
-                    npoint.texture = ns.atlas_texture(npoint.atlas, nearby.color)
-                end
-                ns.points[zone][ncoord] = npoint
+                registerPoint(zone, ncoord, npoint)
             end
         end
         if point.related then
@@ -219,20 +219,14 @@ function ns.RegisterPoints(zone, points, defaults)
                 note=point.related.note or false,
                 loot=upgradeloot(point.related.loot),
                 active=point.related.active, requires=point.related.requires, hide_before=point.related.hide_before,
+                related=point.related.related or false, nearby=point.related.nearby or false,
                 route=coord,
-                _uiMapID=zone,
             }, proxy_meta))
             for rcoord, related in pairs(point.related) do
-                if type(rcoord) == "number" then
-                    local rpoint = relatedNode(related)
-                    upgradeloot(rpoint.loot)
-                    rpoint._coord = rcoord
-                    if related.color then
-                        rpoint.texture = ns.atlas_texture(rpoint.atlas, related.color)
-                    end
+                if type(rcoord) == "number" then -- defaults are mixed in on this table...
                     if not point.routes then point.routes = {} end
                     table.insert(point.routes, {rcoord, coord, highlightOnly=true})
-                    ns.points[zone][rcoord] = rpoint
+                    registerPoint(zone, rcoord, relatedNode(related))
                 end
             end 
         end
@@ -306,6 +300,20 @@ function ns.RegisterPoints(zone, points, defaults)
                 end
                 ns.points[zone][acoord] = point
             end
+        end
+    end
+    function ns.RegisterPoints(zone, points, defaults)
+        if not ns.points[zone] then
+            ns.points[zone] = {}
+        end
+        if defaults then
+            local nodeType = ns.nodeMaker(defaults)
+            for coord, point in pairs(points) do
+                points[coord] = nodeType(point)
+            end
+        end
+        for coord, point in pairs(points) do
+            registerPoint(zone, coord, point)
         end
     end
 end
@@ -456,166 +464,183 @@ end
 ns.quick_texture_markup = quick_texture_markup
 local completeColor = CreateColor(0, 1, 0, 1)
 local incompleteColor = CreateColor(1, 0, 0, 1)
+local function render_replacer(variant, id, fallback)
+    local mainid, subid = id:match("(%d+)%.(%d+)")
+    mainid, subid = mainid and tonumber(mainid), subid and tonumber(subid)
+    id = mainid or (id:match('^%d+$') and tonumber(id) or id)
+    -- TODO: multiple variants?
+    local mainvariant, subvariant = variant:match("(%l+)%.(%l+)")
+    if subvariant then
+        variant = mainvariant
+    end
+    if variant == "item" then
+        local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
+        if link and icon then
+            if subvariant == "plain" then return name end
+            return quick_texture_markup(icon) .. " " .. link:gsub("[%[%]]", "")
+        end
+    elseif variant == "spell" then
+        local name, icon, _
+        if C_Spell and C_Spell.GetSpellInfo then
+            local info = C_Spell.GetSpellInfo(id)
+            if info then
+                name, icon = info.name, info.iconID
+            end
+        else
+            name, _, icon = GetSpellInfo(id)
+        end
+        if name and icon then
+            if subvariant == "plain" then return name end
+            return quick_texture_markup(icon) .. " " .. name
+        end
+    elseif variant == "quest" or variant == "worldquest" or variant == "questname" then
+        local name = (C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo)(id)
+        if not (name and name ~= "") then
+            -- we bypass the normal fallback mechanism because we want the quest completion status
+            name = fallback ~= "" and fallback or (variant .. ':' .. id)
+        end
+        if variant == "questname" or subvariant == "plain" then return name end
+        local completed = C_QuestLog.IsQuestFlaggedCompleted(id)
+        return CreateAtlasMarkup(variant == "worldquest" and "worldquest-tracker-questmarker" or "questnormal") ..
+            (completed and completeColor or incompleteColor):WrapTextInColorCode(name)
+    elseif variant == "questid" then
+        if subvariant == "plain" then return id end
+        return CreateAtlasMarkup("questnormal") .. (C_QuestLog.IsQuestFlaggedCompleted(id) and completeColor or incompleteColor):WrapTextInColorCode(id)
+    elseif variant == "achievement" or variant == "achievementname" then
+        if mainid and subid then
+            local criteria, _, completed, _, _, completedBy = ns.GetCriteria(mainid, subid)
+            if criteria then
+                if variant == "achievementname" or subvariant == "plain" then return criteria end
+                if subvariant == "character" then
+                    completed = completedBy == ns.playerName
+                end
+                return (completed and completeColor or incompleteColor):WrapTextInColorCode(criteria)
+            end
+            id = 'achievement:'..mainid..'.'..subid
+        else
+            local _, name, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = GetAchievementInfo(id)
+            if name and name ~= "" then
+                if variant == "achievementname" or subvariant == "plain" then return name end
+                if subvariant == "character" then
+                    completed = wasEarnedByMe
+                end
+                return CreateAtlasMarkup("storyheader-cheevoicon") .. " " .. (completed and completeColor or incompleteColor):WrapTextInColorCode(name)
+            end
+        end
+    elseif variant == "npc" then
+        local name = mob_name(id)
+        if name then
+            return name
+        end
+    elseif variant == "currency" then
+        local info = C_CurrencyInfo.GetCurrencyInfo(id)
+        if info then
+            if subvariant == "plain" then return info.name end
+            return quick_texture_markup(info.iconFileID) .. " " .. info.name
+        end
+    elseif variant == "currencyicon" then
+        local info = C_CurrencyInfo.GetCurrencyInfo(id)
+        if info then
+            return quick_texture_markup(info.iconFileID)
+        end
+    elseif variant == "covenant" then
+        local data = C_Covenants.GetCovenantData(id)
+        local name = data and data.name or ns.covenants[id]
+        if subvariant == "plain" then return name end
+        return COVENANT_COLORS[id]:WrapTextInColorCode(name)
+    elseif variant == "majorfaction" then
+        local info = C_MajorFactions.GetMajorFactionData(id)
+        if info and info.name then
+            if subvariant == "plain" then return info.name end
+            return CreateAtlasMarkup(("majorFactions_icons_%s512"):format(info.textureKit)) .. " " .. info.name
+        end
+    elseif variant == "faction" then
+        local name
+        if C_Reputation and C_Reputation.GetFactionDataByID then
+            local info = C_Reputation.GetFactionDataByID(id)
+            if info and info.name then
+                name = info.name
+            end
+        elseif GetFactionInfoByID then
+            name = GetFactionInfoByID(id)
+        end
+        if name then
+            if subid then
+                return TEXT_MODE_A_STRING_VALUE_TYPE:format(name, GetText("FACTION_STANDING_LABEL"..subid, UnitSex("player")) or string(subid))
+            end
+            return name
+        end
+    elseif variant == "garrisontalent" then
+        local info = C_Garrison.GetTalentInfo(id)
+        if info then
+            if subvariant == "plain" then return info.name end
+            return quick_texture_markup(info.icon) .. " " .. (info.researched and completeColor or incompleteColor):WrapTextInColorCode(info.name)
+        end
+    elseif variant == "trait" then
+        local treeID, nodeID = mainid, subid
+        local configID = C_Traits.GetConfigIDByTreeID(treeID)
+        local nodeInfo = configID and C_Traits.GetNodeInfo(configID, nodeID)
+        if nodeInfo and nodeInfo.ID ~= 0 then
+            local known = nodeInfo.ranksPurchased > 0
+            local entryID = nodeInfo.activeEntry and nodeInfo.activeEntry.entryID
+            local entryInfo = entryID and C_Traits.GetEntryInfo(configID, entryID)
+            if entryInfo and entryInfo.definitionID then
+                local definitionInfo = C_Traits.GetDefinitionInfo(entryInfo.definitionID)
+                local name = TalentUtil.GetTalentNameFromInfo(definitionInfo)
+                if name and name ~= "" then
+                    if subvariant == "plain" then return name end
+                    name = (known and completeColor or incompleteColor):WrapTextInColorCode(name)
+                    local texture = TalentButtonUtil.CalculateIconTextureFromInfo(definitionInfo)
+                    if texture then
+                        return quick_texture_markup(texture) .. " " .. name
+                    end
+                    return name
+                end
+            end
+        end
+    elseif variant == "profession" then
+        local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
+        if (info and info.professionName and info.professionName ~= "") then
+            -- there's also info.parentProfessionName for the general case ("Dragon Isles Inscription" vs "Inscription")
+            return info.professionName
+        end
+    elseif variant == "zone" or variant == "map" then
+        local info = C_Map.GetMapInfo(id)
+        if info and info.name then
+            return info.name
+        end
+    elseif variant == "area" then
+        -- See: https://wago.tools/db2/AreaTable or C_MapExplorationInfo.GetExploredAreaIDsAtPosition
+        local name = C_Map.GetAreaInfo(id)
+        if name then
+            return name
+        end
+    elseif variant == "expansion" then
+        if _G["EXPANSION_NAME"..id] then
+            return _G["EXPANSION_NAME"..id]
+        end
+    elseif variant == "gc" and fallback then
+        if _G[strupper(id).."_FONT_COLOR"] then
+            return "|cn" .. strupper(id).."_FONT_COLOR:" .. fallback .. "|r"
+        end
+    elseif variant == "a" then
+        if id == "*" then
+            id = "PlayerPartyBlip"
+        end
+        return CreateAtlasMarkup(id)
+    end
+    return fallback ~= "" and fallback or (variant .. ':' .. id)
+end
+local function safe_render_replacer(...)
+    local replacement = render_replacer(...)
+    if issecretvalue(replacement) then
+        return "<secret>"
+    end
+    return replacement
+end
 local function render_string(s, context)
     if type(s) == "function" then s = s(context) end
-    return s:gsub("{([^:}]+):([^:}]+):?([^}]*)}", function(variant, id, fallback)
-        local mainid, subid = id:match("(%d+)%.(%d+)")
-        mainid, subid = mainid and tonumber(mainid), subid and tonumber(subid)
-        id = mainid or tonumber(id)
-        -- TODO: multiple variants?
-        local mainvariant, subvariant = variant:match("(%l+)%.(%l+)")
-        if subvariant then
-            variant = mainvariant
-        end
-        if variant == "item" then
-            local name, link, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
-            if link and icon then
-                if subvariant == "plain" then return name end
-                return quick_texture_markup(icon) .. " " .. link:gsub("[%[%]]", "")
-            end
-        elseif variant == "spell" then
-            local name, icon, _
-            if C_Spell and C_Spell.GetSpellInfo then
-                local info = C_Spell.GetSpellInfo(id)
-                if info then
-                    name, icon = info.name, info.iconID
-                end
-            else
-                name, _, icon = GetSpellInfo(id)
-            end
-            if name and icon then
-                if subvariant == "plain" then return name end
-                return quick_texture_markup(icon) .. " " .. name
-            end
-        elseif variant == "quest" or variant == "worldquest" or variant == "questname" then
-            local name = C_QuestLog.GetTitleForQuestID(id)
-            if not (name and name ~= "") then
-                -- we bypass the normal fallback mechanism because we want the quest completion status
-                name = fallback ~= "" and fallback or (variant .. ':' .. id)
-            end
-            if variant == "questname" or subvariant == "plain" then return name end
-            local completed = C_QuestLog.IsQuestFlaggedCompleted(id)
-            return CreateAtlasMarkup(variant == "worldquest" and "worldquest-tracker-questmarker" or "questnormal") ..
-                (completed and completeColor or incompleteColor):WrapTextInColorCode(name)
-        elseif variant == "questid" then
-            if subvariant == "plain" then return id end
-            return CreateAtlasMarkup("questnormal") .. (C_QuestLog.IsQuestFlaggedCompleted(id) and completeColor or incompleteColor):WrapTextInColorCode(id)
-        elseif variant == "achievement" or variant == "achievementname" then
-            if mainid and subid then
-                local criteria, _, completed, _, _, completedBy = ns.GetCriteria(mainid, subid)
-                if criteria then
-                    if variant == "achievementname" or subvariant == "plain" then return criteria end
-                    if subvariant == "character" then
-                        completed = completedBy == ns.playerName
-                    end
-                    return (completed and completeColor or incompleteColor):WrapTextInColorCode(criteria)
-                end
-                id = 'achievement:'..mainid..'.'..subid
-            else
-                local _, name, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = GetAchievementInfo(id)
-                if name and name ~= "" then
-                    if variant == "achievementname" or subvariant == "plain" then return name end
-                    if subvariant == "character" then
-                        completed = wasEarnedByMe
-                    end
-                    return CreateAtlasMarkup("storyheader-cheevoicon") .. " " .. (completed and completeColor or incompleteColor):WrapTextInColorCode(name)
-                end
-            end
-        elseif variant == "npc" then
-            local name = mob_name(id)
-            if name then
-                return name
-            end
-        elseif variant == "currency" then
-            local info = C_CurrencyInfo.GetCurrencyInfo(id)
-            if info then
-                if subvariant == "plain" then return info.name end
-                return quick_texture_markup(info.iconFileID) .. " " .. info.name
-            end
-        elseif variant == "currencyicon" then
-            local info = C_CurrencyInfo.GetCurrencyInfo(id)
-            if info then
-                return quick_texture_markup(info.iconFileID)
-            end
-        elseif variant == "covenant" then
-            local data = C_Covenants.GetCovenantData(id)
-            local name = data and data.name or ns.covenants[id]
-            if subvariant == "plain" then return name end
-            return COVENANT_COLORS[id]:WrapTextInColorCode(name)
-        elseif variant == "majorfaction" then
-            local info = C_MajorFactions.GetMajorFactionData(id)
-            if info and info.name then
-                if subvariant == "plain" then return info.name end
-                return CreateAtlasMarkup(("majorFactions_icons_%s512"):format(info.textureKit)) .. " " .. info.name
-            end
-        elseif variant == "faction" then
-            local name
-            if C_Reputation and C_Reputation.GetFactionDataByID then
-                local info = C_Reputation.GetFactionDataByID(id)
-                if info and info.name then
-                    name = info.name
-                end
-            elseif GetFactionInfoByID then
-                name = GetFactionInfoByID(id)
-            end
-            if name then
-                if subid then
-                    return TEXT_MODE_A_STRING_VALUE_TYPE:format(name, GetText("FACTION_STANDING_LABEL"..subid, UnitSex("player")) or string(subid))
-                end
-                return name
-            end
-        elseif variant == "garrisontalent" then
-            local info = C_Garrison.GetTalentInfo(id)
-            if info then
-                if subvariant == "plain" then return info.name end
-                return quick_texture_markup(info.icon) .. " " .. (info.researched and completeColor or incompleteColor):WrapTextInColorCode(info.name)
-            end
-        elseif variant == "trait" then
-            local treeID, nodeID = mainid, subid
-            local configID = C_Traits.GetConfigIDByTreeID(treeID)
-            local nodeInfo = configID and C_Traits.GetNodeInfo(configID, nodeID)
-            if nodeInfo and nodeInfo.ID ~= 0 then
-                local known = nodeInfo.ranksPurchased > 0
-                local entryID = nodeInfo.activeEntry and nodeInfo.activeEntry.entryID
-                local entryInfo = entryID and C_Traits.GetEntryInfo(configID, entryID)
-                if entryInfo and entryInfo.definitionID then
-                    local definitionInfo = C_Traits.GetDefinitionInfo(entryInfo.definitionID)
-                    local name = TalentUtil.GetTalentNameFromInfo(definitionInfo)
-                    if name and name ~= "" then
-                        if subvariant == "plain" then return name end
-                        name = (known and completeColor or incompleteColor):WrapTextInColorCode(name)
-                        local texture = TalentButtonUtil.CalculateIconTextureFromInfo(definitionInfo)
-                        if texture then
-                            return quick_texture_markup(texture) .. " " .. name
-                        end
-                        return name
-                    end
-                end
-            end
-        elseif variant == "profession" then
-            local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
-            if (info and info.professionName and info.professionName ~= "") then
-                -- there's also info.parentProfessionName for the general case ("Dragon Isles Inscription" vs "Inscription")
-                return info.professionName
-            end
-        elseif variant == "zone" then
-            local info = C_Map.GetMapInfo(id)
-            if info and info.name then
-                return info.name
-            end
-        elseif variant == "area" then
-            -- See: https://wago.tools/db2/AreaTable or C_MapExplorationInfo.GetExploredAreaIDsAtPosition
-            local name = C_Map.GetAreaInfo(id)
-            if name then
-                return name
-            end
-        elseif variant == "expansion" then
-            if _G["EXPANSION_NAME"..id] then
-                return _G["EXPANSION_NAME"..id]
-            end
-        end
-        return fallback ~= "" and fallback or (variant .. ':' .. id)
-    end)
+    return s:gsub("{([^:}]+):([^:}]+):?([^}]*)}", safe_render_replacer)
 end
 local function cache_string(s, context)
     if not s then return end
@@ -627,7 +652,10 @@ local function cache_string(s, context)
         elseif variant == "spell" then
             C_Spell.RequestLoadSpellData(id)
         elseif variant == "quest" or variant == "worldquest" or variant == "questname" then
-            C_QuestLog.RequestLoadQuestByID(id)
+            if C_QuestLog.RequestLoadQuestByID then
+                -- Not present in classic
+                C_QuestLog.RequestLoadQuestByID(id)
+            end
         elseif variant == "npc" then
             mob_name(id)
         end
@@ -932,6 +960,7 @@ local get_point_info = function(point, isMinimap)
             cache_string(point.label, point)
             cache_string(point.note, point)
             cache_loot(point.loot, point)
+            cache_loot(point.loot_shared, point)
         end
         return label, icon, category, point.quest, point.faction, point.scale, point.alpha or 1
     end
@@ -1038,7 +1067,7 @@ local function handle_tooltip(tooltip, point, skip_label)
     end
     -- major:
     if not skip_label and point.label ~= false then
-        tooltip:AddLine(work_out_label(point))
+        GameTooltip_SetTitle(tooltip, work_out_label(point))
     end
     if point.OnTooltipShow then
         point:OnTooltipShow(tooltip)
@@ -1083,6 +1112,13 @@ local function handle_tooltip(tooltip, point, skip_label)
         end
         if hidden then
             tooltip:AddLine("Items for other characters hidden", 0, 1, 1)
+        end
+    end
+    if ns.db.tooltip_sharedloot and point.loot_shared and #point.loot_shared > 0 then
+        -- This is loot flagged as being from a shared pool
+        tooltip:AddLine("Shared Loot", 1, 1, 1, false)
+        for _, item in ipairs(point.loot_shared) do
+            tooltip_loot(tooltip, item, true)
         end
     end
     if point.covenant then
@@ -1130,11 +1166,11 @@ local function handle_tooltip(tooltip, point, skip_label)
     end
 
     if point.quest then
-        local isAvailable = not ns.allQuestsComplete(point.quest)
-        local r, g, b = (isAvailable and GREEN_FONT_COLOR or RED_FONT_COLOR):GetRGB()
+        local isComplete = ns.allQuestsComplete(point.quest, point.accountquest)
+        local r, g, b = (isComplete and GREEN_FONT_COLOR or RED_FONT_COLOR):GetRGB()
         tooltip:AddDoubleLine(
-            " ",
-            isAvailable and AVAILABLE or GOAL_COMPLETED,
+            QUESTS_LABEL,
+            isComplete and GOAL_COMPLETED or INCOMPLETE,
             1, 1, 1, r, g, b, true
         )
         if ns.db.tooltip_questid then
@@ -1146,7 +1182,7 @@ local function handle_tooltip(tooltip, point, skip_label)
         tooltip:AddDoubleLine("Coord", point._coord)
     end
 
-    if (ns.db.tooltip_item or IsShiftKeyDown()) and (point.loot or point.npc or point.spell) then
+    if (ns.db.tooltip_item or IsShiftKeyDown()) and (point.loot or point.npc or point.spell) and not issecretframe(tooltip) then
         local comparison = _G[myname.."ComparisonTooltip"]
         if not comparison then
             comparison = CreateFrame("GameTooltip", myname.."ComparisonTooltip", UIParent, "ShoppingTooltipTemplate")
@@ -1181,8 +1217,8 @@ local function handle_tooltip(tooltip, point, skip_label)
                 end
             end
 
-            comparison:SetOwner(tooltip, "ANCHOR_NONE")
             comparison:ClearAllPoints()
+            comparison:SetOwner(tooltip, "ANCHOR_NONE")
 
             if ( side and side == "left" ) then
                 comparison:SetPoint("TOPRIGHT", tooltip, "TOPLEFT", 0, -10)
@@ -1245,19 +1281,11 @@ local HLHandler = {}
 
 function HLHandler:OnEnter(uiMapID, coord)
     local point = ns.points[uiMapID] and ns.points[uiMapID][coord]
-    if ns.RouteWorldMapDataProvider and (point.route or point.routes) then
-        if point.route and ns.points[uiMapID][point.route] then
-            point = ns.points[uiMapID][point.route]
-        end
-        if point._uiMapID == uiMapID then
-            -- Highlight the route only if it's on the original mapid for the point
-            ns.RouteWorldMapDataProvider:HighlightRoute(point, uiMapID, coord)
-        end
-    end
-    if ns.DecorationWorldMapDataProvider then
-        ns.DecorationWorldMapDataProvider:OnMouseEnter(point, uiMapID, coord)
+    if ns.MapSystem then
+        ns.MapSystem:ProxyEvent("Enter", point, uiMapID, coord)
     end
     local tooltip = GameTooltip
+    tooltip:ClearAllPoints()
     if ns.db.tooltip_pointanchor or self:GetParent() == Minimap then
         if self:GetCenter() > UIParent:GetCenter() then -- compare X coordinate
             tooltip:SetOwner(self, "ANCHOR_LEFT")
@@ -1414,7 +1442,9 @@ do
             rootDescription:CreateButton(COMMUNITIES_INVITE_MANAGER_LINK_TO_CHAT, function() sendToChat(uiMapID, coord) end)
         end
         -- Hide menu item
-        rootDescription:CreateButton("Hide this point", function() hideNode(uiMapID, coord) end)
+        if not ns.hiddenConfig.unhide then
+            rootDescription:CreateButton("Hide this point", function() hideNode(uiMapID, coord) end)
+        end
         if point.achievement then
             rootDescription:CreateButton(render_string("Hide {achievement:" .. point.achievement .. "}", point), hideAchievement, point.achievement)
         end
@@ -1427,7 +1457,7 @@ do
             end
             if not ns.hiddenConfig.groupsHidden then
                 rootDescription:CreateButton(
-                    render_string(("Hide %s in all zones"):format(ns.groups[point.group] or point.group), point),
+                    render_string((ns.hiddenConfig.groupsHiddenByZone and "Hide all %s" or "Hide %s in all zones"):format(ns.groups[point.group] or point.group), point),
                     function() hideGroup(uiMapID, coord) end
                 )
             end
@@ -1452,11 +1482,8 @@ do
             if point.OnClick then
                 point:OnClick(button, uiMapID, coord)
             end
-            if ns.RouteWorldMapDataProvider then
-                ns.RouteWorldMapDataProvider:OnMouseClick(point, uiMapID, coord)
-            end
-            if ns.DecorationWorldMapDataProvider then
-                ns.DecorationWorldMapDataProvider:OnMouseClick(point, uiMapID, coord)
+            if ns.MapSystem then
+                ns.MapSystem:ProxyEvent("Click", point, uiMapID, coord)
             end
         end
     end
@@ -1467,14 +1494,8 @@ function HLHandler:OnLeave(uiMapID, coord)
     if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
 
     local point = ns.points[uiMapID] and ns.points[uiMapID][coord]
-    if ns.RouteWorldMapDataProvider and (point.route or point.routes) then
-        if point.route and ns.points[uiMapID][point.route] then
-            point = ns.points[uiMapID][point.route]
-        end
-        ns.RouteWorldMapDataProvider:UnhighlightRoute(point, uiMapID, coord)
-    end
-    if ns.DecorationWorldMapDataProvider then
-        ns.DecorationWorldMapDataProvider:OnMouseLeave(point, uiMapID, coord)
+    if ns.MapSystem then
+        ns.MapSystem:ProxyEvent("Leave", point, uiMapID, coord)
     end
 end
 
@@ -1537,19 +1558,13 @@ function HL:OnInitialize()
         self:RegisterEvent("GARRISON_FOLLOWER_ADDED", "RefreshOnEvent")
         self:RegisterEvent("UNIT_ENTERING_VEHICLE", "RefreshOnUnitEvent", "player")
         self:RegisterEvent("UNIT_EXITED_VEHICLE", "RefreshOnUnitEvent", "player")
+        self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "RefreshIfUnrestricted")
     end
     -- This is sometimes spammy, but is the only thing that tends to get us casts:
     self:RegisterEvent("CRITERIA_UPDATE", "RefreshOnEvent")
 
     if ns.SetupMapOverlay then
         ns.SetupMapOverlay()
-    end
-
-    if ns.RouteWorldMapDataProvider then
-        WorldMapFrame:AddDataProvider(ns.RouteWorldMapDataProvider)
-    end
-    if ns.DecorationWorldMapDataProvider then
-        WorldMapFrame:AddDataProvider(ns.DecorationWorldMapDataProvider)
     end
 
     self:FillCaches()
@@ -1570,6 +1585,7 @@ do
         HL:SendMessage("HandyNotes_NotifyUpdate", myname:gsub("HandyNotes_", ""))
     end
     function HL:RefreshOnEvent(event)
+        self:FillCaches()
         bucket:Show()
     end
     function HL:RefreshOnUnitEvent(requiredUnit, event, unit)
@@ -1577,20 +1593,30 @@ do
             bucket:Show()
         end
     end
-    function HL:RefreshProviders()
-        if ns.RouteWorldMapDataProvider then
-            ns.RouteWorldMapDataProvider:RefreshAllData()
+    function HL:RefreshIfUnrestricted(event, restrictionType, restrictionState)
+        if restrictionState == Enum.AddOnRestrictionState.Activating then
+            -- "a restriction is about to become active, but won't be enforced
+            --  until event dispatch has completed" -- so getting valid data
+            --  right away seems good.
+            self:Refresh()
+        elseif restrictionState ~= Enum.AddOnRestrictionState.Inactive then
+            bucket:Show()
         end
+    end
+    function HL:RefreshProviders()
         if ns.RouteMiniMapDataProvider then
             ns.RouteMiniMapDataProvider:UpdateMinimapRoutes()
         end
-        if ns.DecorationWorldMapDataProvider then
-            ns.DecorationWorldMapDataProvider:RefreshAllData()
+        if ns.MapSystem then
+            ns.MapSystem:UpdateProviders()
         end
     end
 end
 
 function HL:FillCaches()
+    if self.cachingStarted then return end
+    if not (ns.points[C_Map.GetBestMapForUnit("player") or -1] or ns.points[WorldMapFrame and WorldMapFrame.mapID or -1]) then return end
+    self.cachingStarted = true
     local CacheWalker = coroutine.wrap(function()
         local count = 0
         for uiMapID, coords in pairs(ns.points) do
@@ -1619,39 +1645,50 @@ function HL:FillCaches()
     end)
 end
 
-hooksecurefunc(AreaPOIPinMixin, "TryShowTooltip", function(self)
-    -- if not self.db.profile.show_on_world then return end
-    if not self.areaPoiID then return end
-    if not ns.POIsToPoints[self.areaPoiID] then return end
-    local point = ns.POIsToPoints[self.areaPoiID]
-    -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-    handle_tooltip(GameTooltip, point, true)
-end)
-hooksecurefunc(AreaPOIPinMixin, "OnMouseLeave", function(self)
-    if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
-end)
+do
+    -- This is a "only do this update once a tick" gate
+    local already
+    local gateFrame = CreateFrame("Frame")
+    gateFrame:SetScript("OnShow", function() already = true end)
+    gateFrame:SetScript("OnHide", function() already = false end)
+    gateFrame:SetScript("OnUpdate", function(self) self:Hide() end)
 
-hooksecurefunc(VignettePinMixin, "OnMouseEnter", function(self)
-    local vignetteInfo = self.vignetteInfo
-    if not (vignetteInfo.vignetteID and ns.VignetteIDsToPoints[vignetteInfo.vignetteID]) then return end
-    local point = ns.VignetteIDsToPoints[vignetteInfo.vignetteID]
-    -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-    handle_tooltip(GameTooltip, point, true)
-end)
-hooksecurefunc(VignettePinMixin, "OnMouseLeave", function(self)
-    if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
-end)
-
-if _G.TaskPOI_OnEnter then
-    hooksecurefunc("TaskPOI_OnEnter", function(self)
-        if not self.questID then return end
-        if not ns.WorldQuestsToPoints[self.questID] then return end
-        local point = ns.WorldQuestsToPoints[self.questID]
-        -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-        handle_tooltip(GameTooltip, point, false)
-    end)
-    hooksecurefunc("TaskPOI_OnLeave", function(self)
+    local handleWorldMapPin = function(pin)
+        if not pin then return end
+        if already then return end
+        gateFrame:Show()
+        local point
+        if pin.vignetteID then
+            point = ns.VignetteIDsToPoints[pin.vignetteID]
+        elseif pin.worldQuest and pin.questID then
+            point = ns.WorldQuestsToPoints[pin.questID]
+        elseif pin.poiInfo and pin.poiInfo.areaPoiID then
+            point = ns.POIsToPoints[pin.poiInfo.areaPoiID]
+        end
+        if point then
+            handle_tooltip(GameTooltip, point, true)
+        end
+    end
+    local hideComparison = function()
         -- 10.0.2 doesn't hide this by default any more
         if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
+        gateFrame:Hide()
+    end
+
+    hooksecurefunc(AreaPOIPinMixin, "TryShowTooltip", handleWorldMapPin)
+    hooksecurefunc(AreaPOIPinMixin, "OnMouseLeave", hideComparison)
+    hooksecurefunc(VignettePinBaseMixin or VignettePinMixin, "OnMouseEnter", handleWorldMapPin)
+    hooksecurefunc(VignettePinBaseMixin or VignettePinMixin, "OnMouseLeave", hideComparison)
+    if _G.TaskPOI_OnEnter then
+        hooksecurefunc("TaskPOI_OnEnter", handleWorldMapPin)
+        hooksecurefunc("TaskPOI_OnLeave", function(self) hideComparison() end)
+    end
+    EventRegistry:RegisterCallback("MapLegendPinOnEnter", function(self, pin)
+        -- This wants to catch pins like the vignettes on the Dragon Isles,
+        -- which appear for events but which aren't a VignettePinMixin.
+        -- Regular VignettePinMixin will also trigger this, depending on
+        -- client branch, but the gate frame will avoid issues.
+        handleWorldMapPin(pin)
     end)
+    EventRegistry:RegisterCallback("MapLegendPinOnLeave", hideComparison)
 end

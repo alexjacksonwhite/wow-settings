@@ -15,7 +15,6 @@ local IsControlKeyDown = IsControlKeyDown
 local IsShiftKeyDown = IsShiftKeyDown
 local UnitCanAttack = UnitCanAttack
 local UnitIsFriend = UnitIsFriend
-local UnitIsUnit = UnitIsUnit
 
 local GetAuraDispelTypeColor = C_UnitAuras.GetAuraDispelTypeColor
 
@@ -250,6 +249,8 @@ function UF:Construct_AuraIcon(button)
 	button:RegisterForClicks('RightButtonUp')
 	button:SetScript('OnClick', UF.Aura_OnClick)
 
+	button.Cooldown:SetAllPoints(button.Icon)
+
 	E:RegisterCooldown(button.Cooldown, 'unitframe')
 
 	local auras = button:GetParent()
@@ -257,6 +258,65 @@ function UF:Construct_AuraIcon(button)
 	button.db = frame.db and frame.db[auras.type]
 
 	UF:UpdateAuraSettings(button)
+end
+
+function UF:UpdateFilters(button)
+	local db = button.db
+
+	if not button.auraFilters then
+		button.auraFilters = {}
+	end
+
+	local isPlayer = db and db.isAuraPlayer
+	local isRaidPlayerDispellable = db and db.isAuraRaidPlayerDispellable
+	local isCrowdControl = db and db.isAuraCrowdControl
+	local isCrowdControlPlayer = db and db.isAuraCrowdControlPlayer
+	local isBigDefensive = db and db.isAuraBigDefensive
+	local isBigDefensivePlayer = db and db.isAuraBigDefensivePlayer
+	local isRaidInCombat = db and db.isAuraRaidInCombat
+	local isRaidInCombatPlayer = db and db.isAuraRaidInCombatPlayer
+	local isExternalDefensive = db and db.isAuraExternalDefensive
+	local isExternalDefensivePlayer = db and db.isAuraExternalDefensivePlayer
+	local isCancelable = db and db.isAuraCancelable
+	local isCancelablePlayer = db and db.isAuraCancelablePlayer
+	local notCancelable = db and db.notAuraCancelable
+	local notCancelablePlayer = db and db.notAuraCancelablePlayer
+	local isRaid = db and db.isAuraRaid
+	local isRaidPlayer = db and db.isAuraRaidPlayer
+	local isPermanent = db and db.isAuraPermanent
+	local isPermanentPlayer = db and db.isAuraPermanentPlayer
+
+	local filters = button.auraFilters
+	local filterList = (db and db.useBlocklist) and E.global.unitframe.aurafilters
+	filters.Blocklist = filterList and filterList.Blocklist and filterList.Blocklist.spells or nil
+	filters.isPermanent = isPermanent
+	filters.isPermanentPlayer = isPermanentPlayer
+
+	filters.isPlayer = isPlayer
+	filters.isRaidPlayerDispellable = isRaidPlayerDispellable
+	filters.isCrowdControl = isCrowdControl
+	filters.isCrowdControlPlayer = isCrowdControlPlayer
+	filters.isBigDefensive = isBigDefensive
+	filters.isBigDefensivePlayer = isBigDefensivePlayer
+	filters.isRaidInCombat = isRaidInCombat
+	filters.isRaidInCombatPlayer = isRaidInCombatPlayer
+	filters.isExternalDefensive = isExternalDefensive
+	filters.isExternalDefensivePlayer = isExternalDefensivePlayer
+	filters.isCancelable = isCancelable
+	filters.isCancelablePlayer = isCancelablePlayer
+	filters.notCancelable = notCancelable
+	filters.notCancelablePlayer = notCancelablePlayer
+	filters.isRaid = isRaid
+	filters.isRaidPlayer = isRaidPlayer
+
+	button.useMidnight = db and db.useMidnight
+
+	local shared = isPlayer or isCancelable or isCancelablePlayer or notCancelable or notCancelablePlayer or isRaid or isRaidPlayer
+	if E.Retail then
+		button.noFilter = db and not (shared or isRaidPlayerDispellable or isCrowdControl or isCrowdControlPlayer or isBigDefensive or isBigDefensivePlayer or isRaidInCombat or isRaidInCombatPlayer or isExternalDefensive or isExternalDefensivePlayer)
+	else
+		button.noFilter = db and not shared
+	end
 end
 
 function UF:UpdateAuraSettings(button)
@@ -279,10 +339,9 @@ function UF:UpdateAuraSettings(button)
 		end
 	end
 
-	button.useMidnight = db and db.useMidnight
-	button.noFilter = db and not (db.isAuraPlayer or db.isAuraRaid or (E.Retail and db.isAuraDefensive))
-
 	button.needsButtonTrim = true
+
+	UF:UpdateFilters(button)
 end
 
 function UF:EnableDisable_Auras(frame)
@@ -318,7 +377,7 @@ end
 function UF:SetSmartPosition(frame, db)
 	if frame.isNamePlate then db = NP:PlateDB(frame) end
 
-	local position, fluid = db.smartAuraPosition
+	local position = db.smartAuraPosition
 	local buffs, debuffs = UF:GetAuraElements(frame)
 	local info = UF.SmartPosition[position]
 	if info then
@@ -334,8 +393,7 @@ function UF:SetSmartPosition(frame, db)
 			element:Point(element.initialAnchor, element.attachTo, element.anchorPoint, element.xOffset, element.yOffset)
 		end
 
-		fluid = info.fluid
-		info.func(db, buffs, debuffs, info.isFuild)
+		info.func(db, buffs, debuffs)
 	else
 		buffs.PostUpdate = nil
 		debuffs.PostUpdate = nil
@@ -346,7 +404,7 @@ function UF:SetSmartPosition(frame, db)
 		db.buffs.attachTo = 'FRAME'
 	end
 
-	return position, fluid
+	return position, info and info.fluid or nil
 end
 
 function UF:Configure_Auras(frame, which)
@@ -458,33 +516,27 @@ end
 function UF:GetAuraCurve(unit, button, allow)
 	if not unit or not allow then return end
 
-	local which = GetAuraDispelTypeColor and button.filter == 'HARMFUL' and 'debuffs'
-	if not which then return end
+	local curve = GetAuraDispelTypeColor and E.Curves.Color.Auras[button.filter == 'HARMFUL' and 'debuffs']
+	if not curve then return end
 
-	return GetAuraDispelTypeColor(unit, button.auraInstanceID, E.ColorCurves.Auras[which])
+	return GetAuraDispelTypeColor(unit, button.auraInstanceID, curve)
 end
 
 function UF:PostUpdateAura(unit, button)
 	local db, r, g, b = (self.isNameplate and NP.db.colors) or UF.db.colors
-	local enemyNPC = not button.isFriend and not button.isPlayer
 	local steal = DebuffColors.Stealable
 
-	local color = E.Retail and not self.forceShow and UF:GetAuraCurve(unit, button, db.auraByType)
-	if color then
-		r, g, b = color:GetRGB()
+	if E.Retail then
+		local color = not self.forceShow and UF:GetAuraCurve(unit, button, db.auraByType)
+		if color then
+			r, g, b = color:GetRGB()
+		end
 	elseif button.isDebuff then
-		local debuffType = E:NotSecretValue(button.debuffType) and button.debuffType or nil
-		local spellID = E:NotSecretValue(button.spellID) and button.spellID or nil
-		local bad, enemy = DebuffColors.BadDispel, DebuffColors.EnemyNPC
-
-		if enemyNPC then
-			if enemy and db.auraByType then
-				r, g, b = enemy.r, enemy.g, enemy.b
-			end
-		elseif bad and db.auraByDispels and (spellID and BadDispels[spellID]) and (debuffType and DispelTypes[debuffType]) then
+		local bad = DebuffColors.BadDispel
+		if bad and db.auraByDispels and (BadDispels[button.spellID] and DispelTypes[button.debuffType]) then
 			r, g, b = bad.r, bad.g, bad.b
-		elseif db.auraByType and debuffType then
-			local debuffColor = DebuffColors[debuffType or 'None']
+		elseif db.auraByType then
+			local debuffColor = DebuffColors[button.debuffType or 'None']
 			r, g, b = debuffColor.r * 0.6, debuffColor.g * 0.6, debuffColor.b * 0.6
 		end
 	elseif steal and db.auraByDispels and button.isStealable and not button.isFriend then
@@ -496,15 +548,15 @@ function UF:PostUpdateAura(unit, button)
 	end
 
 	button:SetBackdropBorderColor(r, g, b)
-	button.Icon:SetDesaturated(button.isDebuff and enemyNPC and button.canDesaturate)
+	button.Icon:SetDesaturated(button.canDesaturate and button.isDebuff and not button.isFriend and not button.isPlayer)
 
 	if button.Text then
 		local bdb = button.db
 		local aura = bdb and bdb.sourceText and bdb.sourceText.enable and button.aura
 		if aura then
 			local text = aura.unitName or UNKNOWN
-			local length = bdb.sourceText.length
-			local shortText = length and length > 0 and utf8sub(text, 1, length)
+			local shortLen = E:NotSecretValue(text) and bdb.sourceText.length
+			local shortText = (shortLen and shortLen > 0) and utf8sub(text, 1, shortLen)
 			local classColor = E:ClassColor(aura.unitClassFilename) or PRIEST_COLOR
 			button.Text:SetTextColor(classColor.r, classColor.g, classColor.b)
 			button.Text:SetText(shortText or text)
@@ -530,6 +582,7 @@ end
 
 function UF:UpdateAuraSmartPosition()
 	local element, other, visible = UF:GetSmartAuraElements(self)
+	if not element then return end
 
 	if visible == 0 then
 		if self.smartFluid then
@@ -630,9 +683,7 @@ function UF:CheckFilter(source, spellName, spellID, canDispel, isFriend, isPlaye
 end
 
 function UF:AuraDispellable(debuffType, spellID)
-	if debuffType then
-		return DispelTypes[debuffType]
-	end
+	return DispelTypes[debuffType]
 end
 
 function UF:AuraDuration(db, duration)
@@ -672,8 +723,7 @@ function UF:AuraPopulate(auras, db, unit, button, name, icon, count, debuffType,
 	local otherPet = source and source ~= 'pet' and strfind(source, 'pet')
 	local dispellable = UF:AuraDispellable(debuffType, spellID)
 	local canDispel = (auras.type == 'auras' and (isStealable or dispellable)) or (auras.type == 'buffs' and isStealable) or (auras.type == 'debuffs' and dispellable)
-	local isFriend = unit == 'player' or (UnitIsFriend('player', unit) and not UnitCanAttack('player', unit))
-	local unitIsCaster = source and ((unit == source) or UnitIsUnit(unit, source))
+	local unitIsCaster = source and ((unit == source) or E:UnitIsUnit(unit, source))
 
 	-- straight from the args
 	button.duration = duration
@@ -688,20 +738,73 @@ function UF:AuraPopulate(auras, db, unit, button, name, icon, count, debuffType,
 	button.myPet = myPet
 	button.otherPet = otherPet
 	button.canDispel = canDispel
-	button.isFriend = isFriend
 	button.unitIsCaster = unitIsCaster
 
-	-- used elsewhere
-	button.canDesaturate = db.desaturate
+	-- used by GetAuraSortTime
 	button.noTime = duration == 0 and expiration == 0
 
-	return myPet, otherPet, canDispel, isFriend, unitIsCaster
+	return myPet, otherPet, canDispel, unitIsCaster
 end
 
-function UF:AuraFilter(unit, button, aura, name, icon, count, debuffType, duration, expiration, source, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossAura, castByPlayer, nameplateShowAll)
-	if not name then return end -- checking for an aura that is not there, pass nil to break while loop
+function UF:VerifyFilter(button, aura)
+	local filters = button.auraFilters
+	if not filters then return true end
 
-	local db = self.db
+	local player, cancel = aura.auraIsPlayer, aura.auraIsCancelable
+	local other, noCancel = not player, not cancel
+
+	local checkPermanent = (filters.isPermanentPlayer and player) or (filters.isPermanent and other)
+	local cooldown = checkPermanent and button.Cooldown
+	if cooldown and not cooldown:IsShown() then
+		return false -- block no duration auras
+	end
+
+	local list = filters.Blocklist
+	if list and E:NotSecretValue(aura.spellId) then
+		local spell = list[aura.spellId] or list[aura.name]
+		if spell and spell.enable then
+			return false
+		end
+	end
+
+	if button.noFilter then
+		return true -- no allow boxes checked
+	elseif E.Retail then
+		return (filters.isPlayer and player)
+		or (filters.isRaidPlayerDispellable and aura.auraIsRaidPlayerDispellable)
+		or (filters.isCrowdControl and aura.auraIsCrowdControl and other)
+		or (filters.isCrowdControlPlayer and aura.auraIsCrowdControl and player)
+		or (filters.isBigDefensive and aura.auraIsBigDefensive and other)
+		or (filters.isBigDefensivePlayer and aura.auraIsBigDefensive and player)
+		or (filters.isRaidInCombat and aura.auraIsRaidInCombat and other)
+		or (filters.isRaidInCombatPlayer and aura.auraIsRaidInCombat and player)
+		or (filters.isExternalDefensive and aura.auraIsExternalDefensive and other)
+		or (filters.isExternalDefensivePlayer and aura.auraIsExternalDefensive and player)
+		or (filters.isCancelable and cancel and other)
+		or (filters.isCancelablePlayer and cancel and player)
+		or (filters.notCancelable and noCancel and other)
+		or (filters.notCancelablePlayer and noCancel and player)
+		or (filters.isRaid and aura.auraIsRaid and other)
+		or (filters.isRaidPlayer and aura.auraIsRaid and player)
+	else
+		return (filters.isPlayer and player)
+		or (filters.isCancelable and cancel and other)
+		or (filters.isCancelablePlayer and cancel and player)
+		or (filters.notCancelable and noCancel and other)
+		or (filters.notCancelablePlayer and noCancel and player)
+		or (filters.isRaid and aura.auraIsRaid and other)
+		or (filters.isRaidPlayer and aura.auraIsRaid and player)
+	end
+end
+
+function UF:AuraFilter(element, unit, button, aura, name, icon, count, debuffType, duration, expiration, source, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossAura, castByPlayer, nameplateShowAll)
+	if not name then return end -- checking for an aura that is not there, pass nil to break while loop
+	local db = element.db
+
+	-- this should be secret safe, rest are populated in oUF or AuraPopulate
+	button.isFriend = UnitIsFriend('player', unit) and not UnitCanAttack('player', unit)
+	button.canDesaturate = (db and db.desaturate) or false
+
 	if not db or not aura then
 		button.priority = 0
 
@@ -709,19 +812,19 @@ function UF:AuraFilter(unit, button, aura, name, icon, count, debuffType, durati
 	elseif E.Retail or button.useMidnight then
 		button.priority = 0
 
-		return button.noFilter or (db.isAuraPlayer and aura.auraIsPlayer) or (db.isAuraRaid and aura.auraIsRaid) or ((E.Retail and db.isAuraDefensive) and aura.auraIsDefensive)
-	elseif UF:AuraStacks(self, db, button, name, icon, count, spellID, source, castByPlayer) then
+		return UF:VerifyFilter(button, aura)
+	elseif UF:AuraStacks(element, db, button, name, icon, count, spellID, source, castByPlayer) then
 		return false -- stacking so dont allow it
 	end
 
 	local noDuration, allowDuration = UF:AuraDuration(db, duration)
-	if not allowDuration or not self.filterList then
+	if not allowDuration or not element.filterList then
 		button.priority = 0
 
 		return allowDuration -- Allow all auras to be shown when the filter list is empty, while obeying duration sliders
 	else
-		local myPet, otherPet, canDispel, isFriend, unitIsCaster = UF:AuraPopulate(self, db, unit, button, name, icon, count, debuffType, duration, expiration, source, isStealable, spellID)
-		local pass, priority = UF:CheckFilter(source, name, spellID, canDispel, isFriend, button.isPlayer, unitIsCaster, myPet, otherPet, isBossAura, noDuration, castByPlayer, nameplateShowAll or (nameplateShowPersonal and (button.isPlayer or myPet)), E.MountIDs[spellID], self.filterList)
+		local myPet, otherPet, canDispel, unitIsCaster = UF:AuraPopulate(element, db, unit, button, name, icon, count, debuffType, duration, expiration, source, isStealable, spellID)
+		local pass, priority = UF:CheckFilter(source, name, spellID, canDispel, button.isFriend, button.isPlayer, unitIsCaster, myPet, otherPet, isBossAura, noDuration, castByPlayer, nameplateShowAll or (nameplateShowPersonal and (button.isPlayer or myPet)), E.MountIDs[spellID], element.filterList)
 
 		button.priority = priority or 0 -- This is the only difference from auarbars code
 

@@ -15,10 +15,25 @@ local debug = false
 local L = {}
 
 local debugMode = false
+local debugTime = GetTime()
+local debugTexts = {}
+local cantStartUpdater = nil
+local updaterTicker
 
 local printDebug = function(...)
     if debugMode then
         print("|cFFFFFF22Details!Debug:", ...)
+    end
+end
+
+
+local CONST_MAX_DAMAGEMETER_TYPES = 0
+
+if Enum and Enum.DamageMeterType then
+    for k, v in pairs(Enum.DamageMeterType) do
+        if (v > CONST_MAX_DAMAGEMETER_TYPES) then
+            CONST_MAX_DAMAGEMETER_TYPES = v
+        end
     end
 end
 
@@ -29,7 +44,10 @@ local combatEndTime = 0 --GetTime()
 local storedSessionIds = {}
 --store information about a stored session
 ---@type table<number, sessioncache>
-local sessionCache
+local segmentInfoCache
+
+local arenaSessionIdStart = 0
+local battlegroundSessionIdStart = 0
 
 local spellContainerClass = Details.container_habilidades
 local containerUtilityType = Details.container_type.CONTAINER_MISC_CLASS
@@ -41,8 +59,34 @@ local targetGUID
 
 local restrictionFlag = 0x0
 
+local arenaElapsedTime = 0
+local arenaName = ""
+local arenaTicker
+local arenaPlayers = {}
+local currentArenaStr = ""
+local pvpLastStateChange = {}
 local onPvpMatch = false
 local sessionIdAtArenaStart = 0
+
+local latestEncounterSessionId = 0
+
+---@class encounterdata : table
+---@field encounterId number
+---@field encounterName string
+---@field difficultyId number
+---@field startTime number
+---@field zoneName string
+---@field zoneType string
+---@field zoneMapId number
+---@field sessionId number?
+---@field instanceType string
+---@field endTime number?
+---@field endStatus number?
+---@field kill boolean?
+---@field difficultyName string?
+
+Details.PvPPlayers = {}
+local id = "ID"
 
 ---@class sessionmythicplus : table
 ---@field startTime number
@@ -73,10 +117,12 @@ local mythicPlusInfo = {
 local currentZoneType = "none"
 
 ---@class bparser : table
+---@field lastEventTime number
+---@field guidCache table
 ---@field InSecretLockdown fun():boolean
 ---@field ShowTooltip fun(instance:instance, instanceLine:detailsline)
 ---@field IsDamageMeterSwapped fun():boolean
----@field GetDamageMeterTypeFromDisplay fun(mainDisplay:number, subDisplay:number):number
+---@field GetAttributeTypeFromDisplay fun(mainDisplay:number, subDisplay:number):number
 ---@field ToggleDamageMeterSwap fun() : boolean return value is true if swapped, false if not swapped
 ---@field UpdateDamageMeterSwap fun()
 ---@field ChangeSegment fun(blzWindow:blzwindow, sessionType:damagemeter_session_type|nil, sessionId:number|nil)
@@ -85,15 +131,26 @@ local currentZoneType = "none"
 ---@field UpdateDamageMeterAppearance fun(blzWindow:blzwindow)
 ---@field UpdateAllDamageMeterWindowsAppearance fun()
 ---@field SetSessionCache fun(t:table)
+---@field IsClean fun():boolean
 ---@field WipeStoredSessionIds fun()
+---@field IsServerSideSessionOpen fun(sessionId:number?):boolean if the sessionId is nil, checks the current session
+---@field WaitServerDropCombat fun(callback:function)
+---@field ResetServerDM fun()
+---@field GetSpells fun(sessionType:number, sessionID:number, damageMeterType:number, sourceGUID:string, isPlayer:boolean):damagemeter_unit_spells
+---@field GetSegmentHash fun(zoneName:string, newSegmentId:number):string
 
+local debugFrame = CreateFrame("frame", "DetailsParserDebugFrame2", UIParent)
+
+local _print = print
 local print = function(...)
     if debug then
-        Details:Msg(...)
+        _print(...)
     end
 end
 
-local print = _G.print
+print = _print
+
+--local print = _G.print
 
 local restrictionFlags
 
@@ -109,135 +166,362 @@ end
 
 ---@type bparser
 local bParser = Details222.BParser
+bParser.lastEventTime = 0
 
---tooltip settings
-local tooltipAmountOfLines = 20
-local tooltipLineHeight = 20
-local tooltipFontStringPadding = 6 --space between each font string horizontally
-local tooltipPadding = 1 --space between each line
+local segmentbyType = "Type"
 
 function bParser.InSecretLockdown()
     return bRegenIsDisabled
 end
 
+local isInEncounter = function()
+    return IsEncounterInProgress and IsEncounterInProgress()
+end
+
+local latestSessionOpened
+
 function bParser.GetPlayerTargetGUID()
     return targetGUID
 end
 
-local isSessionIdStored = function(sessionId)
-    return storedSessionIds[sessionId] == true
+local isSessionIdStored = function(segmentId)
+    return storedSessionIds[segmentId] == true
 end
-local storeSessionId = function(sessionId)
-    storedSessionIds[sessionId] = true
+local storeSessionId = function(segmentId)
+    storedSessionIds[segmentId] = true
 end
-local wipeStoredSessionIds = function()
+local wipeStoredSegmentsDataIds = function()
     if storedSessionIds then
         table.wipe(storedSessionIds)
     end
-    if sessionCache then
-        table.wipe(sessionCache)
+    if segmentInfoCache then
+        table.wipe(segmentInfoCache)
     end
 end
-bParser.WipeStoredSessionIds = wipeStoredSessionIds
+bParser.WipeStoredSessionIds = wipeStoredSegmentsDataIds
 
-local getSessionCombatTime = function(sessionId)
-    local session = sessionCache[sessionId]
-    if session then
-        local startTime = session.startTime
-        local endTime = session.endTime or GetTime()
+local getSegmentCombatTime = function(segmentId)
+    local segmentCache = segmentInfoCache[segmentId]
+    if segmentCache then
+        local startTime = segmentCache.startTime
+        local endTime = segmentCache.endTime or GetTime()
         return endTime - startTime
     end
     return 0
 end
+local removeSegmentInfoFromCache = function(segmentId)
+    segmentInfoCache[segmentId] = nil
+end
 
-local getSessionStartAndEndTime = function(sessionId)
-    local info = sessionCache[sessionId]
-    if info then
-        return info.startTime, info.endTime
+local getSessionStartAndEndTime = function(segmentId)
+    local segmentCache = segmentInfoCache[segmentId]
+    if segmentCache then
+        return segmentCache.startTime, segmentCache.endTime
     end
     return 0, 0
 end
 
-local getCurrentSessionId = function()
+local getAmountOfSegments = function()
+    return Details222.B.GetAmountOfSegments()
+end
+
+local getCurrentCombatIdentifier = function()
     ---@type damagemeter_availablecombat_session[]
-    local sessions = C_DamageMeter.GetAvailableCombatSessions()
-    if #sessions > 0 then
-        return sessions[#sessions].sessionID
+    local allSegments = Details222.B.GetAllSegments()
+    if #allSegments > 0 then
+        return allSegments[#allSegments].sessionID
     end
     return 0
 end
 
-local getSessionDetailsId = function(sessionId)
+local getDetailsSegmentIdFromSegment = function(sessionId)
     ---@type damagemeter_availablecombat_session[]
-    local sessions = C_DamageMeter.GetAvailableCombatSessions()
-    for i = 1, #sessions do
-        if sessions[i].sessionID == sessionId then
-           local thisSessionName = sessions[i].name
-           local thisSessionId = sessions[i].sessionID
+    local allSegments = Details222.B.GetAllSegments()
+    for i = 1, #allSegments do
+        if allSegments[i].sessionID == sessionId then
+           local thisSessionName = allSegments[i].name
+           local thisSessionId = allSegments[i].sessionID
            return thisSessionName .. thisSessionId
         end
     end
 end
 
+--debug function
+local showActiveRestrictions = function()
+    local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
+    local stateEncounter = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Encounter)
+    local stateChallengeMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.ChallengeMode)
+    local pvp = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.PvPMatch)
+    local map = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Map)
+    --print("(debug) Restrictions:", stateCombat, stateEncounter, stateChallengeMode, pvp, map)
+end
+
 local doesSessionExists = function(sessionId)
     ---@type damagemeter_availablecombat_session[]
-    local sessions = C_DamageMeter.GetAvailableCombatSessions()
-    for i = 1, #sessions do
-        if sessions[i].sessionID == sessionId then
+    local allSegments = Details222.B.GetAllSegments()
+    for i = 1, #allSegments do
+        if allSegments[i].sessionID == sessionId then
             return true
         end
     end
     return false
 end
 
----@class sessioncache : table
----@field startTime number
----@field endTime number?
----@field startUnixTime number
----@field endUnixTime number?
----@field startDate string
----@field endDate string?
----@field sessionId number
----@field added boolean?
----@field detailsId string?
-
-local getSession = function(sessionId)
-    return sessionCache[sessionId]
+local getSegmentInfoFromCache = function(sessionId)
+    return segmentInfoCache[sessionId]
 end
 
-local createAndAddSession = function(sessionId)
-    local session = getSession(sessionId)
-    if not session then
+local createAndAddSession = function(segmentId)
+    local thisCachedSegment = getSegmentInfoFromCache(segmentId)
+    if not thisCachedSegment then
         ---@type sessioncache
-        local newSession = {
+        local newCache = {
             startTime = GetTime(),
             startUnixTime = time(),
             startDate = date("%H:%M:%S"),
-            sessionId = sessionId,
+            sessionId = segmentId,
             added = false,
-            detailsId = getSessionDetailsId(sessionId),
+            detailsId = getDetailsSegmentIdFromSegment(segmentId),
+            playerAuras = {},
+            playerCasts = {},
+            alreadyAdded = false,
         }
-        sessionCache[sessionId] = newSession
+        segmentInfoCache[segmentId] = newCache
+        return newCache
     else
+        return thisCachedSegment
+        --[[
         local timeNow = time()
-        if session.startUnixTime+60 < timeNow then
+        if session.startUnixTime+15 < timeNow then
             session.startTime = GetTime()
             session.startUnixTime = timeNow
             session.startDate = date("%H:%M:%S")
             session.added = false
-            session.detailsId = getSessionDetailsId(sessionId)
+            session.detailsId = getDetailsSegmentIdFromSession(sessionId)
+            return true
         end
+        --]]
     end
 end
 
 local getSessions = function()
-    return sessionCache
+    return segmentInfoCache
 end
+
+local getArenaPlayers = function(damageContainer)
+    local theseArenaPlayers = {}
+    for i = 1, #damageContainer do
+        local actor = damageContainer[i]
+        if (not actor.specIconID) then
+            local className = actor.classFilename
+            --convert the first two letters of the class name to numbers in the ascii
+            local classNumber = 0
+            for j = 1, 2 do
+                classNumber = classNumber + string.byte(className, j)
+            end
+            detailsFramework.table.addunique(theseArenaPlayers, classNumber)
+        else
+            detailsFramework.table.addunique(theseArenaPlayers, actor.specIconID)
+        end
+    end
+    table.sort(theseArenaPlayers, function(a, b) return a < b end)
+    return theseArenaPlayers
+end
+
+local getPlayerHash = function(thisArenaPlayers)
+    return table.concat(thisArenaPlayers, "")
+end
+
+local getArenaHash = function(thisArenaName, thisArenaPlayers)
+    return thisArenaName .. getPlayerHash(thisArenaPlayers)
+end
+
+local getSegmentHash = function(zoneName, newSegmentId)
+    local segment
+
+    if (newSegmentId == 0) then
+        segment = Details222.B.GetSegment("Type", 1, 0)
+    else
+        segment = Details222.B.GetSegment("ID", newSegmentId, 0)
+    end
+
+    local actorContainer = Details222.B.GetSegmentInfo(segment)
+    local players = getArenaPlayers(actorContainer)
+    return getArenaHash(zoneName, players)
+end
+Details222.BParser.GetSegmentHash = getSegmentHash
+
+---@param sessionName string
+---@param damageContainer table
+local getSegmentInfoByHash = function(sessionName, damageContainer)
+    local thisSessionPlayers = getArenaPlayers(damageContainer) --table
+
+    for hash, sessionInfo in pairs(Details.apocalypse_hashes) do
+        ---@cast sessionInfo details_session_info
+        if sessionInfo.sessionName == sessionName then
+            if detailsFramework.table.isequal(thisSessionPlayers, thisSessionPlayers) then
+                return sessionInfo
+            end
+        end
+    end
+end
+
+Details222.BParser.GetSessionInfo = getSegmentInfoByHash
+
+local findLatestArenaSegment = function()
+    if not arenaElapsedTime then
+        return
+    end
+
+    local bFound = false
+
+    local allSegments = Details222.B.GetAllSegments()
+    for i = #allSegments, math.max(1, #allSegments-3), -1 do
+        ---@type damagemeter_availablecombat_session
+        local segmentInfo = allSegments[i]
+        local damageSegment = Details222.B.GetSegment("ID", segmentInfo.sessionID, 0)
+        local actorContainer = Details222.B.GetSegmentInfo(damageSegment)
+        local theseArenaPlayers = getArenaPlayers(actorContainer) --table
+
+        local str = getArenaHash(arenaName, theseArenaPlayers)
+        if (str == currentArenaStr) then
+            local sessionInfo = Details.apocalypse_hashes[str]
+            --print("|cff00FF00!!! FOUND SESSION INFO !!!")
+
+            ---@class details_session_info : table
+            ---@field sessionId number
+            ---@field zoneName string the actual zone name
+            ---@field sessionName string
+            ---@field playersList table
+            ---@field playersListHash string
+            ---@field elapsedTime number
+            ---@field combatSources table
+
+            sessionInfo.sessionName = segmentInfo.name
+            sessionInfo.playersList = theseArenaPlayers
+            sessionInfo.playersListHash = str
+
+            sessionInfo.combatSources = {
+                dps = {},
+                hps = {},
+            }
+
+            for j = 1, #damageSegment.combatSources do
+                local thisActor = damageSegment.combatSources[j]
+                sessionInfo.combatSources.dps[thisActor.name] = thisActor.amountPerSecond
+            end
+
+            local healingSegment = Details222.B.GetSegment("ID", segmentInfo.sessionID, 2)
+            for j = 1, #healingSegment.combatSources do
+                local thisActor = healingSegment.combatSources[j]
+                sessionInfo.combatSources.hps[thisActor.name] = thisActor.amountPerSecond
+            end
+
+            bFound = true
+            break
+        end
+    end
+
+    if not bFound then
+        ---@type damagemeter_availablecombat_session
+        local damageSegment = Details222.B.GetSegment("Type", 1, 0)
+        local actorContainer = Details222.B.GetSegmentInfo(damageSegment)
+        local theseArenaPlayers = getArenaPlayers(actorContainer)
+        local str = getArenaHash(arenaName, theseArenaPlayers)
+        if (str == currentArenaStr) then
+            local sessionInfo = Details.apocalypse_hashes[str]
+            sessionInfo.combatSources = {
+                dps = {},
+                hps = {},
+            }
+
+            for j = 1, #actorContainer do
+                local thisActor = actorContainer[j]
+                sessionInfo.combatSources.dps[thisActor.name] = thisActor.amountPerSecond
+            end
+
+            local healingSegment = Details222.B.GetSegment("Type", 1, 2)
+            for j = 1, #healingSegment.combatSources do
+                local thisActor = healingSegment.combatSources[j]
+                sessionInfo.combatSources.hps[thisActor.name] = thisActor.amountPerSecond
+            end
+        end
+    end
+end
+
+local StopUpdaterAndClearWindow
+
+---@type table<number, guid>
+local guidCache = {}
+bParser.guidCache = guidCache
 
 ---@class details222
 ---@field DLC12_Combat_Data table
 
+local lastReset = GetTime()
+local resetOriginal = C_DamageMeter and C_DamageMeter.ResetAllCombatSessions
+local ResetAllCombatSessions = function()
+    --print("(debug) reseting Damage Meter data", debugstack())
+    resetOriginal()
+    latestEncounterSessionId = 0
+    latestSessionOpened = nil
+end
 
+if C_DamageMeter then
+    C_DamageMeter.ResetAllCombatSessions = function()
+        --details reset its data first and than reset the blz data
+        if lastReset+1 < GetTime() then
+            Details:ResetSegmentData()
+            lastReset = GetTime()
+        end
+    end
+end
+
+local waitServerCallbacks = {}
+local waitServerTicker
+
+local tickerFunc = function(tickerObject)
+    if InCombatLockdown() then
+        return
+    end
+
+    local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
+    if stateCombat > 0 then
+        return
+    end
+
+    local isSessionOpen = bParser.IsServerSideSessionOpen()
+    if not isSessionOpen then
+        if waitServerTicker then
+            waitServerTicker:Cancel()
+            waitServerTicker = nil
+        end
+
+        for _, thisCallback in ipairs(waitServerCallbacks) do
+            thisCallback()
+        end
+
+        table.wipe(waitServerCallbacks)
+
+        return true
+    end
+end
+
+function bParser.WaitServerDropCombat(callback)
+    detailsFramework.table.addunique(waitServerCallbacks, callback)
+    debugTexts[#debugTexts+1] = {left = "WaitServerDropCombat", right = "add", time = GetTime(), date = date("%H:%M:%S")}
+
+    --immediately
+    local isSessionClosed = tickerFunc()
+    if isSessionClosed then
+        return
+    end
+
+    --start ticker
+    if not waitServerTicker then
+        waitServerTicker = C_Timer.NewTicker(.3, tickerFunc)
+    end
+end
 
 Details222.DLC12_Combat_Data = {
     nextSegment = 0,
@@ -267,7 +551,7 @@ local prototype = {
 local buildPlayerData = function(data, sessionID)
     for damageMeterType = 0, 7 do
         ---@type damagemeter_combat_session
-        local session = C_DamageMeter.GetCombatSessionFromID(sessionID, damageMeterType)
+        local session = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, sessionID, damageMeterType)
         local players = session.combatSources
 
         for i = 1, #players do
@@ -285,29 +569,29 @@ local buildPlayerData = function(data, sessionID)
             thisData.class = source.classFilename
             thisData.isPlayer = source.isLocalPlayer
 
-                if (damageMeterType == Enum.DamageMeterType.DamageDone) then
-                thisData.damage = source.totalAmount
-                thisData.dps = source.amountPerSecond
+                if (damageMeterType == 0) then
+                thisData.damage = source.total
+                thisData.dps = source.perSecond
 
-            elseif (damageMeterType == Enum.DamageMeterType.HealingDone) then
-                thisData.healing = source.totalAmount
-                thisData.hps = source.amountPerSecond
+            elseif (damageMeterType == 2) then
+                thisData.healing = source.total
+                thisData.hps = source.perSecond
 
-            elseif (damageMeterType == Enum.DamageMeterType.Absorbs) then
-                thisData.absorbs = source.totalAmount
-                thisData.aps = source.amountPerSecond
+            elseif (damageMeterType == 3) then
+                thisData.absorbs = source.total4
+                thisData.aps = source.perSecond
 
-            elseif (damageMeterType == Enum.DamageMeterType.Interrupts) then
-                thisData.interrupts = source.totalAmount
-                thisData.ips = source.amountPerSecond
+            elseif (damageMeterType == 4) then
+                thisData.interrupts = source.total
+                thisData.ips = source.perSecond
 
-            elseif (damageMeterType == Enum.DamageMeterType.Dispels) then
-                thisData.dispels = source.totalAmount
-                thisData.dips = source.amountPerSecond
+            elseif (damageMeterType == 5) then
+                thisData.dispels = source.total
+                thisData.dips = source.perSecond
 
-            elseif (damageMeterType == Enum.DamageMeterType.DamageTaken) then
-                thisData.damageTaken = source.totalAmount
-                thisData.dtps = source.amountPerSecond
+            elseif (damageMeterType == 6) then
+                thisData.damageTaken = source.total
+                thisData.dtps = source.perSecond
             end
         end
     end
@@ -323,15 +607,25 @@ end
 ---@param sessionID damagemeter_session_type|segmentid
 ---@param damageMeterType damagemeter_type
 ---@param sourceGUID guid
+---@param isPlayer boolean?
 ---@return damagemeter_unit_spells sourceSpells
-local getSourceSpells = function(sessionType, sessionID, damageMeterType, sourceGUID)
-    if (sessionType == DAMAGE_METER_SESSIONPARAMETER_TYPE) then
-        return C_DamageMeter.GetCombatSessionSourceFromType(sessionID, damageMeterType, sourceGUID)
-    elseif (sessionType == DAMAGE_METER_SESSIONPARAMETER_ID) then
-        return C_DamageMeter.GetCombatSessionSourceFromID(sessionID, damageMeterType, sourceGUID)
+local getSpells = function(sessionType, sessionID, damageMeterType, sourceGUID, isPlayer)
+    if (sessionType <= 1) then
+        if isPlayer then
+            return Details222.B.GetSpells(DETAILS_SEGMENTTYPE_TYPE, sessionType, damageMeterType, UnitGUID("player"))
+        else
+            return Details222.B.GetSpells(DETAILS_SEGMENTTYPE_TYPE, sessionType, damageMeterType, sourceGUID)
+        end
+    else
+        if isPlayer then
+            return Details222.B.GetSpells(DETAILS_SEGMENTTYPE_ID, sessionID, damageMeterType, UnitGUID("player"))
+        else
+            return Details222.B.GetSpells(DETAILS_SEGMENTTYPE_ID, sessionID, damageMeterType, sourceGUID)
+        end
     end
     return {maxAmount = 0, combatSpells = {}}
 end
+bParser.GetSpells = getSpells
 
 ---@param instance instance
 local doTrick = function(instance) --~trick
@@ -349,9 +643,15 @@ local doTrick = function(instance) --~trick
 end
 
 local doUpdate = function()
+    if Details:IsUsingBlizzardAPI() then
+        return
+    end
+
+    Details.no_fade_animation = true
     Details:InstanceCallDetailsFunc(Details.UpdateCombatObjectInUse)
     Details:RefreshMainWindow(-1, true)
     Details:InstanceCall(doTrick)
+    Details.no_fade_animation = false
 end
 
 local scheduledUpdateObject
@@ -363,360 +663,802 @@ end
 
 ---@param sessionId number
 ---@return boolean hasSources
-local hasSources = function(sessionId)
-    ---@type damagemeter_combat_session
-    local blzDamageContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageDone)
-    local damageActorList = blzDamageContainer.combatSources
-    return #damageActorList > 0
+---@return number amountOfSources
+local hasAnyActor = function(sessionId)
+    do
+        local thisSegment = Details222.B.GetSegment(id, sessionId, 0)
+        local listOfActors, actorAmount = Details:GetActorsFromSegment(thisSegment)
+        if actorAmount > 0 then
+            return true, actorAmount
+        end
+    end
+
+    do
+        local thisSegment = Details222.B.GetSegment(id, sessionId, 2)
+        local listOfActors, actorAmount = Details:GetActorsFromSegment(thisSegment)
+        if actorAmount > 0 then
+            return true, actorAmount
+        end
+    end
+
+    return false, 0
 end
 
----@return boolean
-local doYouHaveASecret = function()
-    local sessionId = getCurrentSessionId()
-    ---@type damagemeter_combat_session
-    local blzDamageContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageDone)
-    local damageActorList = blzDamageContainer.combatSources
+function bParser.IsClean()
+    local segment = Details222.B.GetSegment(segmentbyType, 1, 0)
+    if segment and segment.combatSources then
+        return #segment.combatSources < 1
+    end
+    return false
+end
 
-    if #damageActorList > 0 then
-        for i = 1, #damageActorList do
+local doesSessionHasSources = function(session)
+
+end
+
+local containerIsOpen = function(sessionId, combatType)
+    ---@type damagemeter_combat_session
+    local segment = Details222.B.GetSegment(id, sessionId, combatType)
+    local actorList, actorAmount = Details:GetActorsFromSegment(segment)
+    if actorAmount > 0 then
+        for i = 1, actorAmount do
             ---@type damagemeter_combat_source
-            local source = damageActorList[i]
+            local source = actorList[i]
             local sourceName = source.name
             local sourceGUID = source.sourceGUID
             local amountDone = source.totalAmount
             local classFile = source.classFilename
 
             if issecretvalue(sourceName) or issecretvalue(sourceGUID) or issecretvalue(amountDone) or issecretvalue(classFile) then
-                return true
+                return true, issecretvalue(sourceName) and "name " or " ", issecretvalue(sourceGUID) and "guid " or " ", issecretvalue(amountDone) and "amountDone " or " ", issecretvalue(classFile) and "class " or " "
+            end
+        end
+    end
+end
+
+local getcache = function(s)
+    wipe(guidCache)
+    local cache, result = {}, {}
+    for i = 1, #s do
+        local thisId = s[i].specIconID
+        if thisId then
+            result[thisId] = (not cache[thisId] and true) or false
+            cache[thisId] = true
+        end
+    end
+    return result
+end
+
+---@return boolean
+---@return string|nil nameField
+---@return string|nil guidField
+---@return string|nil amountDoneField
+---@return string|nil classField
+local isServerSideSessionOpen = function(segmentId)
+    if Details222.Apocalypse.IsServerInCombat(true, true) then
+        return true
+    end
+
+    if segmentId then
+        for combatType = 0, CONST_MAX_DAMAGEMETER_TYPES do
+            local isSecret, nameSecret, guidSecret, amountDoneSecret, classSecret = containerIsOpen(segmentId, combatType)
+            if isSecret then
+                return true, nameSecret, guidSecret, amountDoneSecret, classSecret
+            end
+        end
+    else
+        local currentSessionId = getCurrentCombatIdentifier()
+        for thisSession = currentSessionId, currentSessionId-2, -1 do
+            if thisSession > 0 then
+                for combatType = 0, CONST_MAX_DAMAGEMETER_TYPES do
+                    local isSecret, nameSecret, guidSecret, amountDoneSecret, classSecret = containerIsOpen(thisSession, combatType)
+                    if isSecret then
+                        return true, nameSecret, guidSecret, amountDoneSecret, classSecret
+                    end
+                end
             end
         end
     end
 
-    return false
+    return false, " ", " ", " ", " "
 end
+bParser.IsServerSideSessionOpen = isServerSideSessionOpen
+--isso = isServerSideSessionOpen
 
+
+local sessionsWithSecrets = {}
 local waitSecretDropTimer
-local startWaitSecretDropTimer = function()
-    if waitSecretDropTimer then
-        waitSecretDropTimer:Cancel()
-        waitSecretDropTimer = nil
-    end
-
-    if not waitSecretDropTimer then
-        waitSecretDropTimer = C_Timer.NewTicker(0.3, function(timerObject)
-            if InCombatLockdown() then
-                return
-            end
-
-            local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
-            if stateCombat > 0 then
-                return
-            end
-
-            local hasSecret = doYouHaveASecret()
-            local isFreeToGo = not hasSecret
-
-            if not isFreeToGo then
-                return
-            end
-
-            --local stateChallengeMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.ChallengeMode)
-            --!need to check for m+ plus restrictions
-
-            local _, instanceType = GetInstanceInfo()
-            if (instanceType == "arena") then
-                local pvpMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Map)
-                if pvpMode > 0 then
-                    printDebug("arena is restricted by map.")
-                    --isFreeToGo = false --!change to true in releases
-                end
-            end
-
-            if isFreeToGo then
-                timerObject:Cancel()
-                waitSecretDropTimer = nil
-                L.ParseSegments()
-            end
-        end)
-    end
-end
 
 local cancelWaitSecretDropTimer = function()
     if waitSecretDropTimer then
         waitSecretDropTimer:Cancel()
         waitSecretDropTimer = nil
+        wipe(sessionsWithSecrets)
     end
 end
 
----@param parameterType any
----@param session sessioncache
----@param bIsUpdate boolean|nil
-local addSegment = function(parameterType, session, bIsUpdate)
-    local sessionId = session.sessionId
-    if not sessionId then
-        dumpt(session)
+local removeSessionFromWaitList = function(sessionId)
+    sessionsWithSecrets[sessionId] = nil
+    if not next(sessionsWithSecrets) then
+        cancelWaitSecretDropTimer()
+    end
+end
+
+local startWaitSecretDropTimer = function(sessionId)
+    sessionsWithSecrets[sessionId] = true
+
+    if waitSecretDropTimer then
+        return
     end
 
-    --get all sessions
-    ---@type damagemeter_availablecombat_session[]
-    local sessions = C_DamageMeter.GetAvailableCombatSessions()
-    if #sessions > 0 then
-        for i = 1, #sessions do
-            local thisSession = sessions[i]
-            local thisSessionId = thisSession.sessionID
-            if thisSessionId == sessionId then
-                printDebug("adding segment name:", thisSession.name, GetTime(), thisSession.durationSeconds)
+    waitSecretDropTimer = C_Timer.NewTicker(1, function(timerObject)
+        if InCombatLockdown() then
+            return
+        end
+
+        local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
+        if stateCombat > 0 then
+            return
+        end
+
+        for sessionIdWithSecret in pairs(sessionsWithSecrets) do
+            local hasSecret = isServerSideSessionOpen(sessionIdWithSecret)
+            local isFreeToGo = not hasSecret
+
+            if isFreeToGo then
+                --showActiveRestrictions()
+
+                removeSessionFromWaitList(sessionIdWithSecret)
+                --local stateChallengeMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.ChallengeMode)
+                --!need to check for m+ plus restrictions
+                L.ParseSegments(sessionIdWithSecret)
+            else
+                --showActiveRestrictions()
+            end
+
+            if not next(sessionsWithSecrets) then
+                cancelWaitSecretDropTimer()
+            end
+        end
+    end)
+end
+
+
+local addOverallAsSegment = function()
+    ---@type combat
+    local currentCombat
+    local segments = Details222.B.GetAllCombatTypes(DETAILS_SEGMENTTYPE_TYPE, 0)
+    local damageContainer, healingContainer, utilityContainer
+
+    do
+        local damageActorList = Details222.B.GetSegmentInfo(segments[1])
+        Details222.StartCombat()
+        currentCombat = Details:GetCurrentCombat()
+        damageContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_DAMAGE)
+        healingContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_HEAL)
+        utilityContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_MISC)
+
+        Details222.MythicPlus.LogStep("addOverallAsSegment() -> start saving data: damage done.")
+
+        local canAddToCache = getcache(damageActorList)
+        for i = 1, #damageActorList do
+            local thisActor = damageActorList[i]
+            local actorName = thisActor.name
+            local actorSerial = thisActor.sourceGUID
+            local totalAmount = thisActor.totalAmount
+            local class = thisActor.classFilename
+            local icon = thisActor.specIconID
+
+            local actor = damageContainer:GetOrCreateActor(actorSerial, actorName, 0x512, true)
+            actor.nome = actorName
+            actor.total = totalAmount
+            actor.classe = class
+            actor.last_dps = thisActor.amountPerSecond
+            actor.specIcon = icon
+            actor.serial = actorSerial
+            actor.grupo = true
+            actor.displayName = actorName
+            if (icon and canAddToCache[icon]) then
+                guidCache[icon]= actorSerial
+            end
+
+            currentCombat.totals[1] = currentCombat.totals[1] + totalAmount
+            currentCombat.totals_grupo[1] = currentCombat.totals_grupo[1] + totalAmount
+
+            --spells
+            local spells = getSpells(0, nil, Enum.DamageMeterType.DamageDone, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DAMAGE")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                spellTable.counter = 1
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
             end
         end
     end
 
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[11])
+        for i = 1, #actorList do
+            local thisActor = actorList[i]
+            local actorName = thisActor.name
+
+            if issecretvalue(actorName) then
+                print("actorName is secret:", actorName)
+            end
+
+            local actorSerial = thisActor.sourceGUID
+            local totalAmount = thisActor.totalAmount
+            local class = thisActor.classFilename
+            local icon = thisActor.specIconID
+
+            local actor = damageContainer:GetOrCreateActor(actorSerial, actorName, 0x60, true)
+            actor.nome = actorName
+            actor.classe = class
+            actor.last_dps = thisActor.amountPerSecond
+            actor.specIcon = icon
+            actor.serial = actorSerial
+            actor.grupo = false
+            actor.displayName = actorName
+            actor.damage_taken = totalAmount
+
+            local damageFromPlayers = actor.damage_from_players
+
+            currentCombat.totals[1] = currentCombat.totals[1] + totalAmount
+            currentCombat.totals_grupo[1] = currentCombat.totals_grupo[1] + totalAmount
+
+            --spells
+            local spells = getSpells(0, nil, 10, thisActor.sourceGUID, thisActor.sourceCreatureID)
+            for j = 1, #spells.combatSpells do
+                --spell details
+                local spellDetails = spells.combatSpells[j]
+                local spellId = spellDetails.spellID
+                local spellAmount = spellDetails.totalAmount
+                local dps = spellDetails.amountPerSecond
+                local isDeadly = spellDetails.isDeadly
+                local creatureName = spellDetails.creatureName
+                local isAvoidable = spellDetails.isAvoidable
+                local overkillAmount = spellDetails.overkillAmount
+
+                --creature info
+                local isPet = spellDetails.combatSpellDetails.isPet
+                local unitClassFilename = spellDetails.combatSpellDetails.unitClassFilename
+                local amount = spellDetails.combatSpellDetails.amount
+                local unitName = spellDetails.combatSpellDetails.unitName
+                local isMob = spellDetails.combatSpellDetails.isMob
+                local classification = spellDetails.combatSpellDetails.classification
+                local specIconID = spellDetails.combatSpellDetails.specIconID
+
+                ---@class damage_from_player : table
+                ---@field name string
+                ---@field class string
+                ---@field amount number
+                ---@field dps number
+                ---@field icon number
+
+                --don't trust blizzard on enemy damage taken
+                local damageFromPlayer = {
+                    name = unitName or UNKNOWN,
+                    class = unitClassFilename or "PRIEST",
+                    amount = spellAmount or 0,
+                    dps = dps or 0,
+                    icon = specIconID or 0,
+                }
+
+                local damagerActor = damageContainer:GetOrCreateActor(nil, thisActor.name, 0x512, false)
+                if damagerActor then
+                    local targetsTable = damagerActor.targets
+                    targetsTable[actorName] = (targetsTable[actorName] or 0) + (spellAmount or 0)
+                end
+
+                damageFromPlayers[#damageFromPlayers+1] = damageFromPlayer
+            end
+        end
+    end
+
+    do
+        local damageActorList = Details222.B.GetSegmentInfo(segments[9])
+        for i = 1, #damageActorList do
+            local thisActor = damageActorList[i]
+            local actorName = thisActor.name
+            local actorSerial = thisActor.sourceGUID
+            local totalAmount = thisActor.totalAmount
+            local class = thisActor.classFilename
+            local icon = thisActor.specIconID
+
+            local actor = damageContainer:GetOrCreateActor(actorSerial, actorName, 0x512, true)
+            actor.nome = actorName
+            actor.classe = class
+            actor.specIcon = icon
+            actor.serial = actorSerial
+            actor.grupo = true
+            actor.displayName = actorName
+            actor.avoidable_damage_taken = totalAmount
+
+            --spells
+            local spells = getSpells(0, nil, 8, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.avoidable_damage_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DAMAGE")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                spellTable.counter = 1
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[8])
+        for i = 1, #actorList do
+            local thisActor = actorList[i]
+            local actor = damageContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.nome = thisActor.name
+            actor.damage_taken = thisActor.totalAmount
+            actor.damage_taken_ps = thisActor.amountPerSecond
+            actor.classe = thisActor.classFilename
+            actor.last_dps = thisActor.amountPerSecond
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[3])
+        for i = 1, #actorList do
+            local thisActor = actorList[i]
+            local actor = healingContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.nome = thisActor.name
+            actor.total = thisActor.totalAmount
+            actor.classe = thisActor.classFilename
+            actor.last_hps = thisActor.amountPerSecond
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+
+            currentCombat.totals[2] = currentCombat.totals[2] + thisActor.totalAmount
+            currentCombat.totals_grupo[2] = currentCombat.totals_grupo[2] + thisActor.totalAmount
+
+            --spells
+            local spells = getSpells(0, nil, Enum.DamageMeterType.HealingDone, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_HEAL")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
+
+            local t = Details222.B.GetSpells(DETAILS_SEGMENTTYPE_TYPE, 0, 2, actor.serial)
+            actor.healpotion = 0
+            for k, v in pairs(t.combatSpells) do
+                local spellId = v.spellID
+                if not issecretvalue(spellId) and (spellId == DETAILS_HEALTH_POTION1_ID or spellId == DETAILS_HEALTH_POTION2_ID or spellId == DETAILS_HEALTH_POTION3_ID or spellId == DETAILS_HEALTHSTONE_ID) then
+                    actor.healpotion = actor.healpotion + v.totalAmount
+                end
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[5])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+
+            ---@type actorheal
+            local actor = healingContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+
+            actor.nome = thisActor.name
+            actor.totalabsorb = thisActor.totalAmount
+            actor.totalabsorb_ps = thisActor.amountPerSecond
+            actor.classe = thisActor.classFilename
+            actor.last_hps = thisActor.amountPerSecond
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[6])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+
+            if issecretvalue(thisActor.name) then
+                thisActor.name = "Secret Pet " .. math.random(0000, 9999)
+            end
+
+            ---@type actorutility
+            local actor = utilityContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+
+            actor.interrupt_cast_overlap = 0
+            actor.interrupt_targets = {}
+            actor.interrupt_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
+            actor.interrompeu_oque = {}
+
+            actor.nome = thisActor.name
+            actor.interrupt = thisActor.totalAmount + Details:GetOrderNumber()
+            actor.classe = thisActor.classFilename
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+
+            currentCombat.totals[4].interrupt = currentCombat.totals[4].interrupt + 1
+            currentCombat.totals_grupo[4].interrupt = currentCombat.totals_grupo[4].interrupt + 1
+
+            --spells
+            local spells = getSpells(0, nil, Enum.DamageMeterType.Interrupts, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.interrupt_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_INTERRUPT")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[7])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+
+            ---@type actorutility
+            local actor = utilityContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.dispell_targets = {}
+            actor.dispell_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
+            actor.dispell_oque = {}
+
+            actor.nome = thisActor.name
+            actor.dispell = thisActor.totalAmount + Details:GetOrderNumber()
+            actor.classe = thisActor.classFilename
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+
+            currentCombat.totals[4].dispell = currentCombat.totals[4].dispell + 1
+            currentCombat.totals_grupo[4].dispell = currentCombat.totals_grupo[4].dispell + 1
+
+            --spells
+            local spells = getSpells(0, nil, Enum.DamageMeterType.Dispels, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.dispell_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DISPEL")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[10])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+            local hasDeathRecap, events, maxHealth, link = Details222.Recap.GetRecapInfo(thisActor.deathRecapID)
+            if hasDeathRecap then
+                local deathLog = Details:CreateDeathLogTable(thisActor.name, thisActor.classFilename, thisActor.specIconID, events, maxHealth)
+                table.insert(currentCombat.last_events_tables, #currentCombat.last_events_tables+1, deathLog)
+            end
+        end
+    end
+
+    Details222.MythicPlus.LogStep("addOverallAsSegment() -> done building the overall segment.")
+
+    currentCombat:SetDate("", "")
+    local elapsedTime = Details222.B.GetCombatTime(0) or 0
+    currentCombat:SetStartTime(GetTime() - elapsedTime)
+    currentCombat:SetEndTime(GetTime())
+
+    local _, instanceType = GetInstanceInfo()
+    if (instanceType == "arena") then
+        currentCombat.secretArena = true
+    end
+
+    currentCombat:SetEndTime(GetTime())
+    Details:SairDoCombate()
+
+    Details222.MythicPlus.LogStep("addOverallAsSegment() -> finished creating the overall data segment, returning currentCombat.")
+
+    return currentCombat
+end
+Details222.BParser.AddOverallAsSegment = addOverallAsSegment
+
+---@param parameterType any
+---@param session sessioncache
+---@param bIsUpdate boolean|nil
+local addSegment = function(parameterType, session, bIsUpdate, detailsId)
+    local identifier = session.sessionId
+    if not identifier then
+        dumpt(session)
+    end
+
     ---@type combat
     local currentCombat
+    local segments = Details222.B.GetAllCombatTypes(DETAILS_SEGMENTTYPE_ID, identifier)
+    local damageContainer, healingContainer, utilityContainer
 
-    -------DAMAGE DONE
-    ---@type damagemeter_combat_session
-    local blzDamageContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageDone)
-    local damageActorList = blzDamageContainer.combatSources
-
-    if not bIsUpdate then
-        Details222.StartCombat()
-        currentCombat = Details:GetCurrentCombat()
-
-    else
-        ---@diagnostic disable-next-line: cast-local-type
-        currentCombat = Details:GetCombatWithSessionId(sessionId)
-        if currentCombat then
-            currentCombat.totals[1] = 0
-            currentCombat.totals[2] = 0
-            currentCombat.totals_grupo[1] = 0
-            currentCombat.totals_grupo[2] = 0
-            currentCombat.totals[4].interrupt = 0
-            currentCombat.totals_grupo[4].interrupt = 0
-            currentCombat.totals[4].dispell = 0
-            currentCombat.totals_grupo[4].dispell = 0
-        else
+    do
+        local damageActorList = Details222.B.GetSegmentInfo(segments[1])
+        if not bIsUpdate then
             Details222.StartCombat()
             currentCombat = Details:GetCurrentCombat()
-            bIsUpdate = false
+        else
+            ---@diagnostic disable-next-line: cast-local-type
+            currentCombat = Details:GetCombatWithSessionId(detailsId)
+            if currentCombat then
+                currentCombat.totals[1] = 0
+                currentCombat.totals[2] = 0
+                currentCombat.totals_grupo[1] = 0
+                currentCombat.totals_grupo[2] = 0
+                currentCombat.totals[4].interrupt = 0
+                currentCombat.totals_grupo[4].interrupt = 0
+                currentCombat.totals[4].dispell = 0
+                currentCombat.totals_grupo[4].dispell = 0
+            else
+                Details222.StartCombat()
+                currentCombat = Details:GetCurrentCombat()
+                bIsUpdate = false
+            end
+        end
+
+        damageContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_DAMAGE)
+        healingContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_HEAL)
+        utilityContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_MISC)
+
+        local order = Details:GetOrderNumber()
+        local canAddToCache = getcache(damageActorList)
+        for i = 1, #damageActorList do
+            local thisActor = damageActorList[i]
+            local actorName = thisActor.name
+            local actorSerial = thisActor.sourceGUID
+            local totalAmount = thisActor.totalAmount
+            local class = thisActor.classFilename
+            local icon = thisActor.specIconID
+
+            if (issecretvalue(actorName)) then
+                return
+            end
+
+            local actor = damageContainer:GetOrCreateActor(actorSerial, actorName, 0x512, true)
+            actor.nome = actorName
+            actor.total = totalAmount
+            actor.classe = class
+            actor.last_dps = thisActor.amountPerSecond
+            actor.specIcon = icon
+            actor.serial = actorSerial
+            actor.grupo = true
+            actor.displayName = actorName
+            if (icon and canAddToCache[icon]) then
+                guidCache[icon]= actorSerial
+            end
+
+            currentCombat.totals[1] = currentCombat.totals[1] + totalAmount
+            currentCombat.totals_grupo[1] = currentCombat.totals_grupo[1] + totalAmount
+
+            --spells
+            local spells = getSpells(parameterType, identifier, Enum.DamageMeterType.DamageDone, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DAMAGE")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                spellTable.counter = 1
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+            end
         end
     end
 
-    local damageContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_DAMAGE)
-    local healingContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_HEAL)
-    local utilityContainer = currentCombat:GetContainer(DETAILS_ATTRIBUTE_MISC)
-
-    --pull deathlog data and parse it
-
-    local zoneName, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceMapID, instanceGroupSize = GetInstanceInfo()
-    local order = Details:GetOrderNumber()
-
-    for i = 1, #damageActorList do
-        ---@type damagemeter_combat_source
-        local source = damageActorList[i]
-
-        local sourceName = source.name
-        local sourceGUID = source.sourceGUID
-
-        if issecretvalue(sourceName) then
-            local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
-            local stateEncounter = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Encounter)
-            local stateChallengeMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.ChallengeMode)
-            local pvp = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.PvPMatch)
-            local map = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Map)
-
-            --PAREI AQUI, SOURCE.NAME IS SECRET, MAS NAO PEGOU O SECRET ALI EM CIMA QUANDO CHECOU O FIRST PLAYER?
-            --adicionei um iterator pra ver se todos os players estao sem segredos
-
-            Details:Msg("(2) Value is secret and an error will occur, Restrictions in place:", stateCombat, stateEncounter, stateChallengeMode, pvp, map)
-        end
-
-        ---@type actordamage
-        local actor = damageContainer:GetOrCreateActor(sourceGUID, sourceName, 0x512, true)
-
-        actor.nome = sourceName
-        actor.total = source.totalAmount
-        actor.classe = source.classFilename
-        actor.last_dps = source.amountPerSecond
-        actor.specIcon = source.specIconID
-        actor.serial = sourceGUID
-        actor.grupo = true
-
-        currentCombat.totals[1] = currentCombat.totals[1] + source.totalAmount
-        currentCombat.totals_grupo[1] = currentCombat.totals_grupo[1] + source.totalAmount
-
-        --spells
-        local spells = getSourceSpells(parameterType, sessionId, Enum.DamageMeterType.DamageDone, source.sourceGUID)
-        for j = 1, #spells.combatSpells do
-            local thisSpell = spells.combatSpells[j]
-            local bCanCreateSpellIfMissing = true
-            local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DAMAGE")
-            spellTable.total = thisSpell.totalAmount
-            spellTable.id = thisSpell.spellID
-            spellTable.counter = order
-            --thisSpell.creatureName
-            --thisSpell.combatSpellDetails
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[8])
+        for i = 1, #actorList do
+            local thisActor = actorList[i]
+            local actor = damageContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.nome = thisActor.name
+            actor.damage_taken = thisActor.totalAmount
+            actor.damage_taken_ps = thisActor.amountPerSecond
+            actor.classe = thisActor.classFilename
+            actor.last_dps = actor.last_dps
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
         end
     end
 
-    -------DAMAGE TAKEN
-    ---@type damagemeter_combat_session
-    local blzDamageTakenContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageTaken)
-    local damageTakenActorList = blzDamageTakenContainer.combatSources
-    for i = 1, #damageTakenActorList do
-        ---@type damagemeter_combat_source
-        local source = damageTakenActorList[i]
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[3])
+        for i = 1, #actorList do
+            local thisActor = actorList[i]
+            local actor = healingContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.nome = thisActor.name
+            actor.total = thisActor.totalAmount
+            actor.classe = thisActor.classFilename
+            actor.last_hps = thisActor.amountPerSecond
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.displayName = thisActor.name
+            actor.grupo = true
 
-        ---@type actordamage
-        local actor = damageContainer:GetOrCreateActor(source.sourceGUID, source.name, 0x512, true)
+            currentCombat.totals[2] = currentCombat.totals[2] + thisActor.totalAmount
+            currentCombat.totals_grupo[2] = currentCombat.totals_grupo[2] + thisActor.totalAmount
 
-        actor.nome = source.name
-        actor.damage_taken = source.totalAmount
-        actor.damage_taken_ps = source.amountPerSecond
-        actor.classe = source.classFilename
-        actor.last_dps = actor.last_dps
-        actor.specIcon = source.specIconID
-        actor.serial = source.sourceGUID
-        actor.grupo = true
-    end
+            --spells
+            local spells = getSpells(parameterType, identifier, Enum.DamageMeterType.HealingDone, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_HEAL")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
 
-    -------HEALING DONE
-    ---@type damagemeter_combat_session
-    local blzHealingContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.HealingDone)
-    local healingActorList = blzHealingContainer.combatSources
-    for i = 1, #healingActorList do
-        ---@type damagemeter_combat_source
-        local source = healingActorList[i]
-
-        ---@type actorheal
-        local actor = healingContainer:GetOrCreateActor(source.sourceGUID, source.name, 0x512, true)
-
-        actor.nome = source.name
-        actor.total = source.totalAmount
-        actor.classe = source.classFilename
-        actor.last_hps = source.amountPerSecond
-        actor.specIcon = source.specIconID
-        actor.serial = source.sourceGUID
-        actor.grupo = true
-
-        currentCombat.totals[2] = currentCombat.totals[2] + source.totalAmount
-        currentCombat.totals_grupo[2] = currentCombat.totals_grupo[2] + source.totalAmount
-
-        --spells
-        local spells = getSourceSpells(parameterType, sessionId, Enum.DamageMeterType.HealingDone, source.sourceGUID)
-        for j = 1, #spells.combatSpells do
-            local thisSpell = spells.combatSpells[j]
-            local bCanCreateSpellIfMissing = true
-            local spellTable = actor.spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_HEAL")
-            spellTable.total = thisSpell.totalAmount
-            spellTable.id = thisSpell.spellID
-            --thisSpell.creatureName
-            --thisSpell.combatSpellDetails
-            spellTable.counter = order
+            local t = Details222.B.GetSpells(DETAILS_SEGMENTTYPE_TYPE, 0, 2, actor.serial)
+            actor.healpotion = 0
+            for k, v in pairs(t.combatSpells) do
+                local spellId = v.spellID
+                if not issecretvalue(spellId) and (spellId == DETAILS_HEALTH_POTION1_ID or spellId == DETAILS_HEALTH_POTION2_ID or spellId == DETAILS_HEALTH_POTION3_ID or spellId == DETAILS_HEALTHSTONE_ID) then
+                    actor.healpotion = actor.healpotion + v.totalAmount
+                end
+            end
         end
     end
 
-    -------HEALING ABSORBS
-    ---@type damagemeter_combat_session
-    local blzHealingAbsorbsContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.Absorbs)
-    local healingAbsorbsActorList = blzHealingAbsorbsContainer.combatSources
-    for i = 1, #healingAbsorbsActorList do
-        ---@type damagemeter_combat_source
-        local source = healingAbsorbsActorList[i]
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[5])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
 
-        ---@type actorheal
-        local actor = healingContainer:GetOrCreateActor(source.sourceGUID, source.name, 0x512, true)
+            ---@type actorheal
+            local actor = healingContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
 
-        actor.nome = source.name
-        actor.totalabsorb = source.totalAmount
-        actor.totalabsorb_ps = source.amountPerSecond
-        actor.classe = source.classFilename
-        actor.last_hps = actor.last_hps
-        actor.specIcon = source.specIconID
-        actor.serial = source.sourceGUID
-        actor.grupo = true
-    end
-
-    -------INTERRUPTS
-    ---@type damagemeter_combat_session
-    local blzInterruptsContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.Interrupts)
-    local interruptsActorList = blzInterruptsContainer.combatSources
-    for i = 1, #interruptsActorList do
-        ---@type damagemeter_combat_source
-        local source = interruptsActorList[i]
-
-        ---@type actorutility
-        local actor = utilityContainer:GetOrCreateActor(source.sourceGUID, source.name, 0x512, true)
-
-        actor.interrupt_cast_overlap = 0
-        actor.interrupt_targets = {}
-        actor.interrupt_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
-        actor.interrompeu_oque = {}
-
-        actor.nome = source.name
-        actor.interrupt = source.totalAmount + Details:GetOrderNumber()
-        actor.classe = source.classFilename
-        actor.specIcon = source.specIconID
-        actor.serial = source.sourceGUID
-        actor.grupo = true
-
-        currentCombat.totals[4].interrupt = currentCombat.totals[4].interrupt + 1
-        currentCombat.totals_grupo[4].interrupt = currentCombat.totals_grupo[4].interrupt + 1
-
-        --spells
-        local spells = getSourceSpells(parameterType, sessionId, Enum.DamageMeterType.Interrupts, source.sourceGUID)
-        for j = 1, #spells.combatSpells do
-            local thisSpell = spells.combatSpells[j]
-            local bCanCreateSpellIfMissing = true
-            local spellTable = actor.interrupt_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_INTERRUPT")
-            spellTable.total = thisSpell.totalAmount
-            spellTable.id = thisSpell.spellID
-            --thisSpell.creatureName
-            --thisSpell.combatSpellDetails
-            spellTable.counter = order
+            actor.nome = thisActor.name
+            actor.totalabsorb = thisActor.totalAmount
+            actor.totalabsorb_ps = thisActor.amountPerSecond
+            actor.classe = thisActor.classFilename
+            actor.last_hps = actor.last_hps
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
         end
     end
 
-    -------DISPELS
-    ---@type damagemeter_combat_session
-    local blzDispelsContainer = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.Dispels)
-    local dispelsActorList = blzDispelsContainer.combatSources
-    for i = 1, #dispelsActorList do
-        ---@type damagemeter_combat_source
-        local source = dispelsActorList[i]
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[6])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
 
-        ---@type actorutility
-        local actor = utilityContainer:GetOrCreateActor(source.sourceGUID, source.name, 0x512, true)
-        actor.dispell_targets = {}
-        actor.dispell_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
-        actor.dispell_oque = {}
+            if issecretvalue(thisActor.name) then
+                thisActor.name = "Secret Pet " .. math.random(0000, 9999)
+            end
 
-        actor.nome = source.name
-        actor.dispell = source.totalAmount + Details:GetOrderNumber()
-        actor.classe = source.classFilename
-        actor.specIcon = source.specIconID
-        actor.serial = source.sourceGUID
-        actor.grupo = true
+            ---@type actorutility
+            local actor = utilityContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
 
-        currentCombat.totals[4].dispell = currentCombat.totals[4].dispell + 1
-        currentCombat.totals_grupo[4].dispell = currentCombat.totals_grupo[4].dispell + 1
+            actor.interrupt_cast_overlap = 0
+            actor.interrupt_targets = {}
+            actor.interrupt_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
+            actor.interrompeu_oque = {}
 
-        --spells
-        local spells = getSourceSpells(parameterType, Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.Dispels, source.sourceGUID)
-        for j = 1, #spells.combatSpells do
-            local thisSpell = spells.combatSpells[j]
-            local bCanCreateSpellIfMissing = true
-            local spellTable = actor.dispell_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DISPEL")
-            spellTable.total = thisSpell.totalAmount
-            spellTable.id = thisSpell.spellID
-            --thisSpell.creatureName
-            --thisSpell.combatSpellDetails
-            spellTable.counter = order
+            actor.nome = thisActor.name
+            actor.interrupt = thisActor.totalAmount + Details:GetOrderNumber()
+            actor.classe = thisActor.classFilename
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+
+            currentCombat.totals[4].interrupt = currentCombat.totals[4].interrupt + 1
+            currentCombat.totals_grupo[4].interrupt = currentCombat.totals_grupo[4].interrupt + 1
+
+            --spells
+            local spells = getSpells(parameterType, identifier, Enum.DamageMeterType.Interrupts, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.interrupt_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_INTERRUPT")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[6])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+
+            if issecretvalue(thisActor.name) then
+                thisActor.name = "Secret Pet " .. math.random(0000, 9999)
+            end
+
+            ---@type actorutility
+            local actor = utilityContainer:GetOrCreateActor(thisActor.sourceGUID, thisActor.name, 0x512, true)
+            actor.dispell_targets = {}
+            actor.dispell_spells = spellContainerClass:CreateSpellContainer(containerUtilityType)
+            actor.dispell_oque = {}
+
+            actor.nome = thisActor.name
+            actor.dispell = thisActor.totalAmount + Details:GetOrderNumber()
+            actor.classe = thisActor.classFilename
+            actor.specIcon = thisActor.specIconID
+            actor.serial = thisActor.sourceGUID
+            actor.grupo = true
+            actor.displayName = thisActor.name
+
+            currentCombat.totals[4].dispell = currentCombat.totals[4].dispell + 1
+            currentCombat.totals_grupo[4].dispell = currentCombat.totals_grupo[4].dispell + 1
+
+            --spells
+            local spells = getSpells(parameterType, Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.Dispels, thisActor.sourceGUID)
+            for j = 1, #spells.combatSpells do
+                local thisSpell = spells.combatSpells[j]
+                local bCanCreateSpellIfMissing = true
+                local spellTable = actor.dispell_spells:GetOrCreateSpell(thisSpell.spellID, bCanCreateSpellIfMissing, "SPELL_DISPEL")
+                spellTable.total = thisSpell.totalAmount
+                spellTable.id = thisSpell.spellID
+                --thisSpell.creatureName
+                --thisSpell.combatSpellDetails
+                spellTable.counter = 1
+            end
+        end
+    end
+
+    do
+        local actorList = Details222.B.GetSegmentInfo(segments[10])
+        for i = 1, #actorList do
+            ---@type damagemeter_combat_source
+            local thisActor = actorList[i]
+            local hasDeathRecap, events, maxHealth, link = Details222.Recap.GetRecapInfo(thisActor.deathRecapID)
+            if hasDeathRecap then
+                --attempt to index field '_NameIndexTable' (a nil value)
+                local deathLog = Details:CreateDeathLogTable(thisActor.name, thisActor.classFilename, thisActor.specIconID, events, maxHealth)
+                table.insert(currentCombat.last_events_tables, #currentCombat.last_events_tables+1, deathLog)
+            end
         end
     end
 
     currentCombat:SetDate(session.startDate, session.endDate)
     currentCombat:SetStartTime(session.startTime)
     currentCombat:SetEndTime(session.endTime)
+    currentCombat.twinIdentifier = identifier
+    currentCombat.combatSessionId = detailsId
 
     local encounterInfo = Details.encounter_table
     local encounterStartTime = encounterInfo and encounterInfo.start or 0 --GetTime()
@@ -743,71 +1485,359 @@ local addSegment = function(parameterType, session, bIsUpdate)
 
     if not bIsUpdate then
         if not bCombatEnded then
+            currentCombat:SetEndTime(GetTime())
             Details:SairDoCombate()
-
         end
-        currentCombat.combatSessionId = sessionId
-        storeSessionId(sessionId)
+        storeSessionId(identifier)
+        debugTexts[#debugTexts+1] = {left = "Segment Added:", right = identifier, time = GetTime(), date = date("%H:%M:%S")}
+    else
+        debugTexts[#debugTexts+1] = {left = "Segment Updated:", right = identifier, time = GetTime(), date = date("%H:%M:%S")}
     end
+
+    --encounterData
+    local thisEncounterData = session.encounterData
+    if thisEncounterData then
+        if not currentCombat.is_boss then
+            local ejid = DetailsFramework.EncounterJournal.EJ_GetInstanceForMap(thisEncounterData.zoneMapId)
+            if (ejid == 0) then
+                ejid = Details:GetInstanceEJID()
+            end
+
+            currentCombat.is_boss = {
+                index = 0,
+                name = thisEncounterData.encounterName,
+                encounter = thisEncounterData.encounterName,
+                zone = thisEncounterData.zoneName,
+                mapid = thisEncounterData.zoneMapId,
+                diff = thisEncounterData.difficultyId,
+                diff_string = thisEncounterData.difficultyName,
+                ej_instance_id = ejid or 0,
+                id = thisEncounterData.encounterId,
+                unixtime = time()
+            }
+
+            --encounter data debug:
+            --print("(debug) Added Encounter Data to Combat:", sessionId, thisEncounterData.encounterName)
+            --print("(debug) encounterData.endTime:", thisEncounterData.endTime)
+            --print("(debug) encounterData.endStatus = " .. tostring(thisEncounterData.endStatus))
+            --print("(debug) encounterData.kill = " .. tostring(thisEncounterData.kill))
+
+            currentCombat.is_boss.killed = thisEncounterData.kill
+        end
+    end
+
+    removeSessionFromWaitList(identifier)
 
     return true
 end
 
-local parseSegments = function()
-    if debug then
+local parseSegmentsAndUpdate = function()
+    debugTexts[#debugTexts+1] = {left = "|cFF00FF00Parse Segments!:", right = GetTime(), time = GetTime(), date = date("%H:%M:%S")}
 
-    end
+    local parameterType = DAMAGE_METER_SESSIONPARAMETER_ID
 
-    local hasSecret = doYouHaveASecret()
-    if hasSecret then
-        --debug restriction if there is secret values are found
-        --local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
-        --local stateEncounter = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Encounter)
-        --local stateChallengeMode = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.ChallengeMode)
-        --local pvp = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.PvPMatch)
-        --local map = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Map)
-        --Details:Msg("(1) parseSegments => secret found:", stateCombat, stateEncounter, stateChallengeMode, pvp, map)
-
-        startWaitSecretDropTimer()
+    --first check if there is any segment to add
+    local amountOfSegments = getAmountOfSegments()
+    if amountOfSegments == 0 then
+        StopUpdaterAndClearWindow()
         return
     end
 
-    cancelWaitSecretDropTimer()
+    local duplicatedSegments = {}
+    for segmentId = 1, amountOfSegments do
+        local segment = Details222.B.GetSegment("ID", segmentId, 0)
+        duplicatedSegments[segmentId] = {value = segment}
+        if segmentInfo and segmentInfo.alreadyAdded then
+            table.insert(duplicatedSegments, segmentId)
+        end
+    end
 
-    local parameterType = DAMAGE_METER_SESSIONPARAMETER_ID
-    local currentSessionId = getCurrentSessionId()
-    local needUpdate = false
+    --iterate to know if there is any segment to add and to not add duplicated segments from blizzard
 
-    local sessions = {}
-    for sessionId, session in pairs(sessionCache) do
-        local thisSession = C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageDone)
-        if thisSession then
-            local hasAtLeastOneSource = hasSources(sessionId)
-            if hasAtLeastOneSource then
-                table.insert(sessions, {sessionId = sessionId, session = session, detailsId = getSessionDetailsId(sessionId)})
+    local segments = {}
+    for segmentId = 1, amountOfSegments do
+        local segmentInfo = getSegmentInfoFromCache(segmentId)
+        --make sure to not add a duplicated segment from blizzard
+        if segmentInfo and not segmentInfo.added then
+            local doesExists = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, segmentId, 0)
+            if doesExists then
+                local hasActors = hasAnyActor(segmentId)
+                if hasActors then
+                    --for some reason segmentInfo was nil
+                    table.insert(segments, {segmentId = segmentId, session = segmentInfo, detailsId = getDetailsSegmentIdFromSegment(segmentId)})
+                end
+            end
+        else
+            if segmentInfo.alreadyAdded then
+                debugTexts[#debugTexts+1] = {left = "|cFFDD0000Duplicated sessions found in blizzard damage meter.", right = segmentId, time = GetTime(), date = date("%H:%M:%S")}
+            else
+                debugTexts[#debugTexts+1] = {left = "|cFFFF8888No Session Info in Cache:", right = segmentId, time = GetTime(), date = date("%H:%M:%S")}
             end
         end
     end
 
-    table.sort(sessions, function(a, b)
-        return a.sessionId < b.sessionId
+    table.sort(segments, function(a, b)
+        return a.segmentId < b.segmentId
     end)
 
+    local needUpdate = false
+
+    for i = 1, #segments do
+        local sessionInfo = segments[i].session
+        local thisSessionId = segments[i].segmentId
+        if not sessionInfo.added then
+            if (addSegment(parameterType, sessionInfo, false)) then
+                needUpdate = true
+                sessionInfo.added = true
+            else
+                debugTexts[#debugTexts+1] = {left = "|cFFFF8800Failed to Add Session:", right = thisSessionId, time = GetTime(), date = date("%H:%M:%S")}
+            end
+        end
+    end
+
+    StopUpdaterAndClearWindow()
+
+    if needUpdate then
+        if not scheduledUpdateObject then
+            scheduledUpdateObject = C_Timer.After(0, bParser.DoUpdateOnDetails)
+        end
+    end
+
+    local hasSessionInCache = false
+    for thisSessionId, session in pairs(segmentInfoCache) do
+        if not session.added then
+            debugTexts[#debugTexts+1] = {left = "|cFFFFFFFFHas Session in cache:", right = thisSessionId, time = GetTime(), date = date("%H:%M:%S")}
+            hasSessionInCache = true
+            break
+        else
+            removeSegmentInfoFromCache(thisSessionId)
+        end
+    end
+
+    --if not hasSessionInCache then
+        Details222.BParser.ResetServerDM()
+        wipeStoredSegmentsDataIds()
+    --end
+
+    C_Timer.After(2, function()
+        local checkEmpryBars = function(instance)
+            local bars = instance.barras
+            for i = 1, #bars do
+                local thisBar = bars[i]
+                if thisBar:IsShown() then
+
+                    return
+                end
+            end
+        end
+    end)
+
+    latestSessionOpened = nil
+end
+
+local parseSegments = function() --~parser
+    debugTexts[#debugTexts+1] = {left = "|cFF00FF00Parse Segments!:", right = GetTime(), time = GetTime(), date = date("%H:%M:%S")}
+
+    local isDeadOrGhost = UnitIsDeadOrGhost("player")
+    if isDeadOrGhost then
+        --print("(debug-note)|cFFFFDD00 parseSegments() player is dead or ghost.|r")
+    end
+
+    local parameterType = 2
+
+    ---@type damagemeter_availablecombat_session[]
+    local allSessions = Details222.B.GetAllSegments()
+
+    local amountOfSessions = #allSessions
+    if amountOfSessions == 0 then
+        --print("(debug-note)|cFFFF00FF no sessions to parse.|r")
+        debugTexts[#debugTexts+1] = {left = "|cFF00FF44No sessions to add:", right = GetTime(), time = GetTime(), date = date("%H:%M:%S")}
+        StopUpdaterAndClearWindow()
+        return
+    end
+
+    local sessions = {}
+    for i = amountOfSessions, 1, -1 do
+        local availableSessions = allSessions[i]
+        local sessionId = availableSessions.sessionID
+        local sessionName = availableSessions.name
+        local sessionInfo = getSegmentInfoFromCache(sessionId)
+        if sessionInfo and not sessionInfo.added then
+            sessionInfo.sessionName = sessionName
+            sessionInfo.detailsId = getDetailsSegmentIdFromSegment(sessionId)
+
+            if not sessionInfo.endTime then
+                sessionInfo.endTime = GetTime()
+                sessionInfo.endUnixTime = time()
+                sessionInfo.endDate = date("%H:%M:%S")
+                debugTexts[#debugTexts+1] = {left = "Previous session was open", right = "closed", time = GetTime(), date = date("%H:%M:%S")}
+            end
+
+            local hasAtLeastOneSource, amountOfSources = hasAnyActor(sessionId)
+            if hasAtLeastOneSource then
+                local numGroupMembers = GetNumGroupMembers()
+                local canAdd = true
+                if numGroupMembers >= 10 then
+                    if (amountOfSources <= 2) then
+                        canAdd = false
+                    end
+                end
+                if canAdd then
+                    local detailsId = getDetailsSegmentIdFromSegment(sessionId)
+                    if not Details:HasCombatWithSessionId(detailsId) then
+                        table.insert(sessions, {sessionId = sessionId, sessionInfo = sessionInfo, detailsId = detailsId, startUnixTime = sessionInfo.startUnixTime})
+                    else
+                        --session already added, just update the combat
+                        table.insert(sessions, {sessionId = sessionId, sessionInfo = sessionInfo, detailsId = detailsId, startUnixTime = sessionInfo.startUnixTime, isUpdate = true})
+                    end
+                end
+            else
+                --remove segmentInfo from cache
+                --removeFromSessionCache(sessionId)
+                debugTexts[#debugTexts+1] = {left = "|cffff4400Session with no sources", right = "discarded", time = GetTime(), date = date("%H:%M:%S")}
+            end
+
+        elseif sessionInfo and sessionInfo.added then
+            if sessionInfo.sessionId > sessionId-4 then
+                --get combat from details which has the detailsId
+                local combat = Details:GetCombatWithSessionId(sessionInfo.detailsId)
+                if combat then
+                    local firstPlayer = combat:GetContainer(DETAILS_ATTRIBUTE_DAMAGE)._ActorTable[1]
+                    if firstPlayer then
+                        --get combat from blz
+                        local blzCombat = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, sessionId, Enum.DamageMeterType.DamageDone)
+                        if blzCombat then
+                            local blzFirstPlayer = blzCombat.combatSources[1]
+                            if blzFirstPlayer then
+                                if floor(firstPlayer.total) ~= floor(blzFirstPlayer.totalAmount) then
+                                    --addSegment(parameterType, sessionInfo, true, sessionInfo.detailsId)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(sessions,
+    ---@param a sessioncache
+    ---@param b sessioncache
+    function(a, b)
+        return a.startUnixTime < b.startUnixTime
+    end)
+
+    local needUpdate = false
+
     for i = 1, #sessions do
-        local session = sessions[i].session
-        local sessionId = sessions[i].sessionId
+        local sessionInfo = sessions[i].sessionInfo
+        local thisSessionId = sessions[i].sessionId
+        local detailsId = sessions[i].detailsId
+        local encounterName = sessionInfo.encounterData and sessionInfo.encounterData.encounterName or ""
+        --print("(debug-note) adding session:", thisSessionId, "encounter:", encounterName)
+        if (addSegment(parameterType, sessionInfo, sessionInfo.isUpdate, detailsId)) then
+            --print("(debug-note) session added:", thisSessionId)
+            needUpdate = true
+            sessionInfo.added = true
+        else
+            debugTexts[#debugTexts+1] = {left = "|cFFFF8800Failed to Add Session:", right = thisSessionId, time = GetTime(), date = date("%H:%M:%S")}
+        end
+    end
+
+    StopUpdaterAndClearWindow()
+
+    if needUpdate then
+        if not scheduledUpdateObject then
+        end
+    end
+    scheduledUpdateObject = C_Timer.After(0, bParser.DoUpdateOnDetails)
+
+
+    debugTexts[#debugTexts+1] = {left = " ------------------------------", right = "", time = GetTime(), date = ""}
+
+    --wipe session cache
+    --wipeStoredSessionIds()
+
+    --[=[
+    local hasSessionInCache = false
+    for thisSessionId, session in pairs(sessionCache) do
+        if not session.added then
+            debugTexts[#debugTexts+1] = {left = "|cFFFFFFFFHas Session in cache:", right = thisSessionId, time = GetTime(), date = date("%H:%M:%S")}
+            hasSessionInCache = true
+            break
+        else
+            removeFromSessionCache(thisSessionId)
+        end
+    end
+
+    if not hasSessionInCache then
+        --Details222.BParser.ResetServerDM()
+    end
+    --]=]
+end
+
+--guarantee that the serser has no sessions open
+local parseSegments1 = function(sessionId)
+    local needUpdate = false
+    local parameterType = DAMAGE_METER_SESSIONPARAMETER_ID
+
+    --add a specific session, this is used when a session is waiting for secrets to drop
+    if sessionId then
+        local session = segmentInfoCache[sessionId]
         if not session.added then
             if (addSegment(parameterType, session, false)) then
-                --print("(debug) Segment added:", sessionId, sessions[i].detailsId)
                 needUpdate = true
                 session.added = true
+                --showActiveRestrictions()
+            else
+                debugTexts[#debugTexts+1] = {left = "|cFFFF8888Segment Already Added:", right = sessionId, time = GetTime(), date = date("%H:%M:%S")}
             end
         else
-            if currentSessionId-2 <= sessionId then
-                if C_DamageMeter.GetCombatSessionFromID(sessionId, Enum.DamageMeterType.DamageDone) then
-                    if Details:GetCombatWithSessionId(sessionId) then
-                        addSegment(parameterType, session, true)
-                        --print("(debug) Segment updated:", sessionId, sessions[i].detailsId)
+            if Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, sessionId, Enum.DamageMeterType.DamageDone) then
+                if Details:GetCombatWithSessionId(sessionId) then
+                    addSegment(parameterType, session, true)
+                end
+            end
+        end
+    else
+        local currentSessionId = getCurrentCombatIdentifier()
+        local sessions = {}
+        for thisSessionId, session in pairs(segmentInfoCache) do
+            local thisSession = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, thisSessionId, Enum.DamageMeterType.DamageDone)
+            if thisSession then
+                local hasAtLeastOneSource = hasAnyActor(thisSessionId)
+                if hasAtLeastOneSource then
+                    local hasSecret = isServerSideSessionOpen(thisSessionId)
+                    if not hasSecret then
+                        table.insert(sessions, {sessionId = thisSessionId, session = session, detailsId = getDetailsSegmentIdFromSegment(thisSessionId)})
+                    else
+                        startWaitSecretDropTimer(thisSessionId)
+                    end
+                end
+            end
+        end
+
+        table.sort(sessions, function(a, b)
+            return a.sessionId < b.sessionId
+        end)
+
+        for i = 1, #sessions do
+            local session = sessions[i].session
+            local thisSessionId = sessions[i].sessionId
+            if not session.added then
+                if (addSegment(parameterType, session, false)) then
+                    needUpdate = true
+                    session.added = true
+                    showActiveRestrictions()
+                else
+                    debugTexts[#debugTexts+1] = {left = "|cFFFF8888Failed to Add Session:", right = thisSessionId, time = GetTime(), date = date("%H:%M:%S")}
+                end
+            else
+                if currentSessionId-2 <= thisSessionId then
+                    if Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, thisSessionId, Enum.DamageMeterType.DamageDone) then
+                        if Details:GetCombatWithSessionId(thisSessionId) then
+                            addSegment(parameterType, session, true)
+                        end
                     end
                 end
             end
@@ -819,377 +1849,48 @@ local parseSegments = function()
             scheduledUpdateObject = C_Timer.After(0, bParser.DoUpdateOnDetails)
         end
     end
+
+    local hasSessionInCache = false
+    for thisSessionId, session in pairs(segmentInfoCache) do
+        if not session.added then
+            hasSessionInCache = true
+            break
+        else
+            removeSegmentInfoFromCache(thisSessionId)
+        end
+    end
+
+    if not hasSessionInCache then
+        Details222.BParser.ResetServerDM()
+    end
 end
+
+function bParser.ResetServerDM()
+    if detailsFramework.IsAddonApocalypseWow() then
+        pcall(function()
+            if C_DamageMeter and C_DamageMeter.ResetAllCombatSessions then
+                debugTexts[#debugTexts+1] = {left = "|cFFFFFF00Data Reset:", right = GetTime(), time = GetTime(), date = date("%H:%M:%S")}
+                ResetAllCombatSessions()
+            end
+        end)
+    end
+end
+
+--in regular dungeon, it does not show the boss segment or trash segment.
+--segments in the list keepo using the arena icon.
+
+--the number showing the combat time is also 00:00 the entire time.
+--left the battlegournd, it is flags as incombat yet. no player name is shown and the dps is modifying so it is running the updater yet.
+--it also gave the bar bug where it draws a line extra after the window height
+
+--in raid, it is still using the arena icon
+--but the combat time is working in the boss fight
+--at the end of the boss, the window is showing nothing and the combat time is still running
+--changing segments keep blinking a few bars, it look like it is updating the combat, but blizzard damage meter shows nothing in a new segment?
 
 L.ParseSegments = parseSegments
 
----@class detailstooltip : button
----@field maxAmount number
----@field ScrollBox df_scrollbox
----@field SetMaxAmount fun(self:detailstooltip, maxAmount:number)
 
-
-local getTooltipFrame = function() --~tooltip
-    ---@type detailstooltip
-    local tooltip = _G["DetailsDLC12TooltipFrame"]
-    if tooltip then
-        return tooltip
-    end
-
-    tooltip = CreateFrame("frame", "DetailsDLC12TooltipFrame", UIParent)
-    tooltip:Hide()
-
-    tooltip.Background = tooltip:CreateTexture("$parentBackground", "background", nil, -4)
-    tooltip.Background:SetColorTexture(.8, .8, .8, 1)
-    tooltip.Background:SetAllPoints()
-
-    tooltip.Background2 = tooltip:CreateTexture("$parentBackground2", "background", nil, -5)
-    tooltip.Background2:SetColorTexture(0, 0, 0, 0.7)
-    tooltip.Background2:SetAllPoints()
-
-
-    function tooltip:SetMaxAmount(maxAmount)
-        self.maxAmount = maxAmount
-    end
-
-    tooltip:SetHeight(50)
-
-    --refresh the scroll box lines
-    ---@param self df_scrollbox
-    ---@param data table an indexed table with subtables holding the data necessary to refresh each line
-    ---@param offset number used to know which line to start showing
-    ---@param totalLines number of lines shown in the scroll box
-    local refresFunc = function(self, data, offset, totalLines)
-        for i = 1, totalLines do
-            local index = i + offset
-            local thisData = data[index]
-            if (thisData) then
-                local line = self:GetLine(i)
-                ---@cast line detailstooltipline
-                --update the line with the data
-                line.SpellName:SetText(thisData.name)
-                line.SpellIcon:SetTexture(thisData.icon)
-                line.StatusBar:SetMinMaxValues(0, tooltip.maxAmount)
-                line.StatusBar:SetValue(thisData.amount)
-
-                --clear font strings
-                for j = 1, 6 do
-                    local fontString = line.dataFontStrings[j]
-                    fontString:SetText("")
-                end
-
-                for j = 1, #thisData.texts do
-                    local fontString = line.dataFontStrings[j]
-                    fontString:SetText(AbbreviateNumbers(thisData.texts[j]))
-                end
-
-                line:Show()
-            end
-        end
-    end
-
-    ---@class detailstooltipline : button
-    ---@field StatusBar statusbar
-    ---@field SpellIcon texture
-    ---@field SpellName fontstring
-    ---@field Background texture
-    ---@field dataFontStrings fontstring[]
-
-    ---this function creates a new line for the scroll box
-    ---@param self df_scrollbox
-    ---@param index number line index
-    ---@return detailstooltipline
-    local createLineFunc = function(self, index)
-        --create a new line
-        ---@type detailstooltipline
-        local line = CreateFrame("button", "$parentLine" .. index, self)
-
-        local yPosition = (tooltipLineHeight + tooltipPadding) * (index - 1) * -1
-        yPosition = yPosition - 3
-
-        line:SetPoint("topleft", self, "topleft", 2, yPosition)
-        line:SetPoint("topright", self, "topright", -2, yPosition)
-        line:SetHeight(tooltipLineHeight)
-
-        local statusBar = CreateFrame("statusbar", "$parentStatusBar", line)
-        statusBar:SetAllPoints()
-        statusBar:SetStatusBarTexture([[Interface\AddOns\Details\images\bar_background_dark_withline]])
-
-        local background = statusBar:CreateTexture("$parentBackground", "background")
-        background:SetAllPoints()
-        background:SetColorTexture(.5, .5, .5, 1)
-
-        local spellIcon = statusBar:CreateTexture("$parentIcon", "overlay")
-        spellIcon:SetPoint("left", statusBar, "left", 1, 0)
-        spellIcon:SetSize(tooltipLineHeight, tooltipLineHeight)
-        spellIcon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
-
-        --setup the line creating frames, texts and other widgets, they are refreshed in the refresFunc
-        local spellName = statusBar:CreateFontString("$parentSpellName", "overlay", "GameFontNormal")
-        spellName:SetPoint("left", spellIcon, "right", 2, 0)
-
-        line.dataFontStrings = {}
-
-        for i = 1, 6 do
-            local dataFontString = statusBar:CreateFontString("$parentDataFontString" .. i, "overlay", "GameFontNormal")
-
-            if i == 1 then
-                dataFontString:SetPoint("right", statusBar, "right", -2, 0)
-            else
-                dataFontString:SetPoint("right", line.dataFontStrings[i - 1], "left", -tooltipFontStringPadding, 0)
-            end
-
-            line.dataFontStrings[i] = dataFontString
-        end
-
-        line.StatusBar = statusBar
-        line.SpellIcon = spellIcon
-        line.SpellName = spellName
-        line.Background = background
-
-        return line
-    end
-
-    local dataPlaceholder = {}
-
-    local scrollBox = detailsFramework:CreateScrollBox(tooltip, "$parentScrollbox", refresFunc, dataPlaceholder, 1, 1, tooltipAmountOfLines, tooltipLineHeight)
-    --used 1 for width and height because we will set the size using anchors
-    scrollBox:SetPoint("topleft", tooltip, "topleft", 0, 0)
-    scrollBox:SetPoint("bottomright", tooltip, "bottomright", 0, 0)
-    --appearance
-    detailsFramework:ReskinSlider(scrollBox)
-
-    tooltip.ScrollBox = scrollBox
-
-    --manually create the lines when the createLineFunc is not provided
-    for i = 1, tooltipAmountOfLines do
-        scrollBox:CreateLine(createLineFunc)
-    end
-
-    --call a refresh in the scrollBox
-    scrollBox:Refresh()
-
-    local defaultColor = {r=0.5, g=0.5, b=0.5, a=1}
-
-    ---@param self df_scrollbox
-    ---@param data addonapoc_tooltipdata
-    function scrollBox:RefreshMe(data)
-        --refresh the line appearance
-        local classColor = RAID_CLASS_COLORS[data.class] or defaultColor
-        local r, g, b, a = unpack(Details.tooltip.bar_color)
-        local rBG, gBG, bBG, aBG = unpack(Details.tooltip.background)
-
-        local allTooltipLines = self:GetLines()
-        for i = 1, #allTooltipLines do
-            local line = allTooltipLines[i]
-            line.Background:SetColorTexture(0, 0, 0, 0.5) --class color
-
-            --right texts
-            for j = 1, #line.dataFontStrings do
-                local fontString = line.dataFontStrings[j]
-                fontString:SetTextColor(unpack(Details.tooltip.fontcolor_right)) --
-                detailsFramework:SetFontSize(fontString, Details.tooltip.fontsize) --
-                detailsFramework:SetFontFace(fontString, Details.tooltip.fontface) --
-                detailsFramework:SetFontOutline(fontString, Details.tooltip.fontshadow  and "OUTLINE") --
-            end
-
-            local fontString = line.SpellName
-            fontString:SetTextColor(unpack(Details.tooltip.fontcolor)) --
-            detailsFramework:SetFontSize(fontString, Details.tooltip.fontsize) --
-            detailsFramework:SetFontFace(fontString, Details.tooltip.fontface) --
-            detailsFramework:SetFontOutline(fontString, Details.tooltip.fontshadow  and "OUTLINE")
-
-            line.Background:SetVertexColor(classColor.r, classColor.g, classColor.b, aBG)
-            line.StatusBar:GetStatusBarTexture():SetVertexColor(r, g, b, a)
-        end
-
-        tooltip.Background:SetVertexColor(classColor.r, classColor.g, classColor.b, 1)
-
-        self:SetData(data)
-        self:Refresh()
-
-        self.ScrollBar:Hide()
-    end
-
-    return tooltip
-end
-
----@return detailstooltip
-function Details:GetTooltip()
-    return getTooltipFrame()
-end
-
-
---~tooltip
----@param instanceLine detailsline
-function bParser.ShowTooltip(instance, instanceLine)
-    ---@type attributeid, attributeid
-    local mainDisplay, subDisplay = instance:GetDisplay()
-
-    --fragile: Handle with care!
-    local sourceGUID = instanceLine.secret_SourceGUID
-    local actorName = instanceLine.secret_SourceName
-
-    ---@type damagemeter_type
-    local damageMeterType = bParser.GetDamageMeterTypeFromDisplay(mainDisplay, subDisplay)
-    --local sourceSpells = getSourceSpells(DAMAGE_METER_SESSIONPARAMETER_TYPE, Enum.DamageMeterSessionType.Current, damageMeterType, sourceGUID)
-
-    local blzDamageContainer = C_DamageMeter.GetCombatSessionFromType(Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.DamageDone)
-    local firstCombatant = blzDamageContainer.combatSources[1]
-    --local sourceSpells = C_DamageMeter.GetCombatSessionSourceFromType(Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.DamageDone, firstCombatant.sourceGUID)
-    local sourceSpells = C_DamageMeter.GetCombatSessionSourceFromType(Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.DamageDone, UnitGUID("player"))
-
-    local maxAmount = sourceSpells.maxAmount
-
-    for i = 1, #sourceSpells.combatSpells do
-        local spellDetails = sourceSpells.combatSpells[i]
-        local spellID = spellDetails.spellID
-        local spellAmount = spellDetails.totalAmount
-        --local spellPercent = (spellAmount / maxAmount) * 100 --nop
-
-        local spellInfo = C_Spell.GetSpellInfo(spellID)
-        GameCooltip:AddLine(spellInfo.name, spellAmount)
-
-        local iconSize = Details.DefaultTooltipIconSize
-        local icon_border = Details.tooltip.icon_border_texcoord
-
-        GameCooltip:SetOption("FixedWidth", 200)
-
-        GameCooltip:AddIcon(spellInfo.iconID, nil, nil, iconSize, iconSize, icon_border.L, icon_border.R, icon_border.T, icon_border.B)
-        Details:AddTooltipBackgroundStatusbar_Secret(spellAmount, maxAmount)
-    end
-end
-
-function bParser.HideTooltip_Hook(instanceLine, mouse)
-    if not detailsFramework.IsAddonApocalypseWow() then
-        return
-    end
-
-    local tooltip = Details:GetTooltip()
-    tooltip:Hide()
-end
-
---~tooltip
----@param instanceLine detailsline
-function bParser.ShowTooltip_Hook(instanceLine, mouse)
-    if not detailsFramework.IsAddonApocalypseWow() then
-        return
-    end
-
-    --[=[
-        local blizWindowSrcl = DamageMeterSessionWindow1.ScrollBox
-        local window1Src = DamageMeterSessionWindow1.SourceWindow
-
-        local children = {DamageMeterSessionWindow1.ScrollBox.ScrollTarget:GetChildren()}
-
-        local lineIndex = instanceLine.lineIndex
-
-        local blzLine = children[lineIndex]
-        blzLine:Click()
-        --DamageMeterSessionWindow1:ShowSourceWindow(instanceLine.sourceData)
-    --]=]
-
-    if not bParser.InSecretLockdown() then
-        return
-    end
-
-    local tooltip = Details:GetTooltip()
-    tooltip:ClearAllPoints()
-    tooltip:SetPoint("bottomleft", instanceLine, "topleft", 0, 3)
-    tooltip:SetPoint("bottomright", instanceLine, "topright", 0, 3)
-
-    ---@type attributeid, attributeid
-    --local mainDisplay, subDisplay = instance:GetDisplay()
-
-    --fragile: Handle with care!
-    --local sourceGUID = instanceLine.secret_SourceGUID
-    --local actorName = instanceLine.secret_SourceName
-
-    ---@type damagemeter_type
-    --local damageMeterType = bParser.GetDamageMeterTypeFromDisplay(mainDisplay, subDisplay)
-    --local sourceSpells = getSourceSpells(DAMAGE_METER_SESSIONPARAMETER_TYPE, Enum.DamageMeterSessionType.Current, damageMeterType, sourceGUID)
-
-    --local blzDamageContainer = C_DamageMeter.GetCombatSessionFromType(Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.DamageDone)
-    --local firstCombatant = blzDamageContainer.combatSources[1]
-    --local sourceSpells = C_DamageMeter.GetCombatSessionSourceFromType(Enum.DamageMeterSessionType.Current, Enum.DamageMeterType.DamageDone, UnitGUID("player"))
-
-    local sourceSpells
-
-    local sessionType = instanceLine.sessionType
-    local sessionNumber = instanceLine.sessionNumber
-    local sessionTypeParam = instanceLine.sessionTypeParam
-    local damageMeterType = instanceLine.damageMeterType
-
-    if sessionType == DAMAGE_METER_SESSIONPARAMETER_ID then
-        --local sourceSpells = C_DamageMeter.GetCombatSessionSourceFromID(sessionNumber, Enum.DamageMeterType.DamageDone, UnitGUID("player")) --waiting blizzard fix this
-        sourceSpells = C_DamageMeter.GetCombatSessionSourceFromID(sessionNumber, damageMeterType, UnitGUID("player"))
-
-    elseif (sessionType == DAMAGE_METER_SESSIONPARAMETER_TYPE) then
-        --local sourceSpells = C_DamageMeter.GetCombatSessionSourceFromID(sessionTypeParam, Enum.DamageMeterType.DamageDone, actorGUID) --waiting blizzard fix this
-        sourceSpells = C_DamageMeter.GetCombatSessionSourceFromType(sessionTypeParam, damageMeterType, UnitGUID("player"))
-    end
-
-    if not sourceSpells then
-
-        return
-    end
-
-    local spellAmount = #sourceSpells.combatSpells
-
-    local maxAmount = sourceSpells.maxAmount
-
-    tooltip:SetMaxAmount(maxAmount)
-    tooltip:SetHeight(spellAmount * (tooltipLineHeight+1) + 4)
-
-    ---@type addonapoc_tooltipdata[]
-    local tooltipData = {}
-
-    for i = 1, spellAmount do
-        local spellDetails = sourceSpells.combatSpells[i]
-        local spellID = spellDetails.spellID
-        local spellAmount = spellDetails.totalAmount
-        --local spellPercent = (spellAmount / maxAmount) * 100 --nop
-
-        local spellInfo = C_Spell.GetSpellInfo(spellID)
-        if not spellInfo then
-            ---@diagnostic disable-next-line: missing-fields
-            spellInfo = {
-                name = "Unknown Spell",
-                iconID = 136243, --question mark
-            }
-        end
-
-        ---@class addonapoc_tooltipdata
-        ---@field name string
-        ---@field icon number
-        ---@field texts number[]
-        ---@field amount number
-
-        ---@type addonapoc_tooltipdata
-        local data = {
-            name = spellInfo.name,
-            icon = spellInfo.iconID,
-            texts = {spellAmount},
-            amount = spellAmount,
-        }
-
-        tooltipData[#tooltipData + 1] = data
-
-        --GameCooltip:AddLine(spellInfo.name, spellAmount)
-
-        --local iconSize = Details.DefaultTooltipIconSize
-        --local icon_border = Details.tooltip.icon_border_texcoord
-
-        --GameCooltip:AddIcon(spellInfo.iconID, nil, nil, iconSize, iconSize, icon_border.L, icon_border.R, icon_border.T, icon_border.B)
-        --Details:AddTooltipBackgroundStatusbar_Secret(spellAmount, maxAmount)
-    end
-
-    tooltipData.class = instanceLine.sourceData.classFilename
-    tooltipData.specIcon = instanceLine.sourceData.specIconID
-
-    tooltip.ScrollBox:RefreshMe(tooltipData)
-    tooltip:Show()
-end
 
 local combatAcknowledgeListener = Details:CreateEventListener()
 combatAcknowledgeListener.InCombat = false
@@ -1201,10 +1902,15 @@ combatAcknowledgeListener.ParserFrame:SetScript("OnEvent", function(self, event,
     --when this event happen, update details! windows (or not)
 end)
 
+function bParser.IsNotADude(s)
+    return s.classFilename == "" and s.classification ~= "" and true
+end
+
 ---@class details
 ---@field GetFormattedTimeForTitleBar fun(self:instance):string return a formatted string containing the elapsed time of the combat shown in the instance
 ---@field InstanceCall fun(self:details, function:fun(instance:instance), ...:any?)
 ---@field GetAllLines fun(self:details):frame[]
+---@field IsUsingBlizzardAPI fun(self:details, instance:instance?):boolean
 
 ---hide all lines in the instance and clearup the secret strings
 local clearLineSecrets = function(instance)
@@ -1219,94 +1925,6 @@ local clearLineSecrets = function(instance)
     end
 end
 
-local abbreviateOptionsDamage =
-{
-    {
-        breakpoint = 1000000000,
-        abbreviation = "THIRD_NUMBER_CAP_NO_SPACE",
-        significandDivisor = 10000000,
-        fractionDivisor = 100,
-        --abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1000000,
-        --abbreviation = "SECOND_NUMBER_CAP_NO_SPACE",
-        abbreviation = "M",
-        significandDivisor = 10000,
-        fractionDivisor = 100,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 10000,
-        --abbreviation = "FIRST_NUMBER_CAP_NO_SPACE",
-        abbreviation = "K",
-        significandDivisor = 1000,
-        fractionDivisor = 1,
-        abbreviationIsGlobal = false,
-    },
-    {
-        breakpoint = 1000,
-        --abbreviation = "FIRST_NUMBER_CAP_NO_SPACE",
-        abbreviation = "K",
-        significandDivisor = 100,
-        fractionDivisor = 10,
-        abbreviationIsGlobal = false,
-    },
-    {
-        breakpoint = 1,
-        abbreviation = "",
-        significandDivisor = 1,
-        fractionDivisor = 1,
-        abbreviationIsGlobal = false
-    },
-}
-
-local abbreviateOptionsDPS =
-{
-    {
-        breakpoint = 1000000000,
-        abbreviation = "THIRD_NUMBER_CAP_NO_SPACE",
-        significandDivisor = 10000000,
-        fractionDivisor = 100,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1000000,
-        --abbreviation = "SECOND_NUMBER_CAP_NO_SPACE",
-        abbreviation = "M",
-        significandDivisor = 10000,
-        fractionDivisor = 100,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1000,
-        --abbreviation = "FIRST_NUMBER_CAP_NO_SPACE",
-        abbreviation = "K",
-        significandDivisor = 100,
-        fractionDivisor = 10,
-        abbreviationIsGlobal = false,
-    },
-    {
-        breakpoint = 1,
-        abbreviation = "",
-        significandDivisor = 1,
-        fractionDivisor = 1,
-        abbreviationIsGlobal = false
-    },
-}
-
-local abbreviateSettingsDamage
-local abbreviateSettingsDPS
-
-if CreateAbbreviateConfig then
-    abbreviateSettingsDamage = CreateAbbreviateConfig(abbreviateOptionsDamage)
-    abbreviateSettingsDamage = {config = abbreviateSettingsDamage}
-    Details.abbreviateOptionsDamage = abbreviateSettingsDamage
-
-    abbreviateSettingsDPS = CreateAbbreviateConfig(abbreviateOptionsDPS)
-    abbreviateSettingsDPS = {config = abbreviateSettingsDPS}
-    Details.abbreviateOptionsDPS = abbreviateSettingsDPS
-end
 
 local tt = GetTime()
 local createFakeSources = function()
@@ -1330,16 +1948,16 @@ end
 ---update the window in real time
 ---@param instance instance
 local updateWindow = function(instance) --~update
+    if Details:IsUsingBlizzardAPI() then
+        return
+    end
+
+    do return end
     ---@type attributeid, attributeid
     local mainDisplay, subDisplay = instance:GetDisplay()
 
-    --which data the line will show (total, dps, percent)
-    local barsShowData = instance.row_info.textR_show_data
-	local barsBrackets = instance:GetBarBracket()
-	local barsSeparator = instance:GetBarSeparator()
-
     ---@type damagemeter_type
-    local damageMeterType = bParser.GetDamageMeterTypeFromDisplay(mainDisplay, subDisplay)
+    local damageMeterType = bParser.GetAttributeTypeFromDisplay(mainDisplay, subDisplay)
 
     ---@type detailsline[]
     local allInstanceLines = instance.barras --instance:GetAllLines()
@@ -1363,41 +1981,54 @@ local updateWindow = function(instance) --~update
         ---@type damagemeter_combat_session
         local session
 
-        local sessionType, sessionNumber, sessionTypeParam
-        --/dump C_DamageMeter.GetCombatSessionFromType(1, 0)
+        local sessionType, sessionId
 
         if segmentId == -1 then
-            session = C_DamageMeter.GetCombatSessionFromType(Enum.DamageMeterSessionType.Overall, damageMeterType)
-            sessionType = DAMAGE_METER_SESSIONPARAMETER_TYPE
-            sessionTypeParam = Enum.DamageMeterSessionType.Overall
+            session = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_TYPE, Enum.DamageMeterSessionType.Overall, damageMeterType)
+            sessionType = Enum.DamageMeterSessionType.Overall
 
         elseif segmentId == 0 then
-            session = C_DamageMeter.GetCombatSessionFromType(Enum.DamageMeterSessionType.Current, damageMeterType)
-            sessionType = DAMAGE_METER_SESSIONPARAMETER_TYPE
-            sessionTypeParam = Enum.DamageMeterSessionType.Current
+            session = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_TYPE, Enum.DamageMeterSessionType.Current, damageMeterType)
+
+            --if #session.combatSources == 0 then
+
+            --else
+                sessionType = Enum.DamageMeterSessionType.Current
+            --end
 
         else
+            --stop the updater
+            --StopUpdaterAndClearWindow()
+            if (segmentId > 1) then
+                --[[
+                do return end
+                local instanceSegmentId = instance:GetSegmentId()
+                if instanceSegmentId ~= segmentId then
+                    instance:SetSegment(segmentId)
+                end
+                ---]]
+            end
+
             ---@type damagemeter_availablecombat_session[]
-            local sessions = C_DamageMeter.GetAvailableCombatSessions()
+            local sessions = Details222.B.GetAllSegments()
             ---@type number
             local sessionIndex = #sessions - (segmentId - 1)
             ---@type damagemeter_availablecombat_session
             session = sessions[sessionIndex]
-            sessionType = DAMAGE_METER_SESSIONPARAMETER_ID
-            sessionNumber = sessionIndex
+            sessionType = Enum.DamageMeterSessionType.Expired
+            sessionId = sessionIndex
         end
 
-        local SharedMedia = LibStub:GetLibrary("LibSharedMedia-3.0")
-        local textureFile = SharedMedia:Fetch("statusbar", instance.row_info.texture)
-        local textureFile2 = SharedMedia:Fetch("statusbar", instance.row_info.texture_background)
-        local overlayTexture = SharedMedia:Fetch("statusbar", instance.row_info.overlay_texture)
-        local overlayColor = instance.row_info.overlay_color
-
         if (session) then
+            if Details:IsUsingBlizzardAPI() then
+                local sessionTime = session.durationSeconds
+                Details:RefreshWindowAddOnApocalypse(instance, session, sessionTime)
+                return
+            end
+
             ---@type damagemeter_combat_source[]
             local combatSources = session.combatSources
             if not combatSources then
-
                 return
             end
 
@@ -1407,7 +2038,7 @@ local updateWindow = function(instance) --~update
             local amountOfSources = #combatSources
             local topValue = session.maxAmount
             local segmentName = session.name
-            local sessionId = session.sessionID
+            --local sessionId = session.sessionID
 
             for i = 1, amountOfSources do
                 ---@type detailsline
@@ -1417,13 +2048,6 @@ local updateWindow = function(instance) --~update
                     local source = combatSources[i]
                     local updateStatusbarColor = true
 
-                    instanceLine.lineIndex = i
-                    instanceLine.sourceData = source
-                    instanceLine.sessionType = sessionType
-                    instanceLine.sessionNumber = sessionNumber
-                    instanceLine.sessionTypeParam = sessionTypeParam
-                    instanceLine.damageMeterType = damageMeterType
-
                     local actorName = source.name --secret
                     local actorGUID = source.sourceGUID --secret
                     local value = source.totalAmount --secret
@@ -1432,12 +2056,18 @@ local updateWindow = function(instance) --~update
                     local specIcon = source.specIconID
                     local isPlayer = source.isLocalPlayer
 
+                    instanceLine.lineIndex = i
+                    instanceLine.sourceData = source
+                    instanceLine.sessionType = sessionType
+                    instanceLine.sessionId = sessionId
+                    instanceLine.damageMeterType = damageMeterType
+                    instanceLine.blzSpecIcon = source.specIconID
                     instanceLine.secret_SourceGUID = actorGUID
                     instanceLine.secret_SourceName = actorName
 
                     local _, instanceType = GetInstanceInfo()
                     if instanceType == "arena" then
-                        local okey, errortext = pcall(function()
+                        local okey, errortext = pcall(function() --Details.PvPPlayers
                             if UnitName(actorName) == nil then
                                 instanceLine.textura:SetVertexColor(detailsFramework:ParseColors(Details.class_colors.ARENA_YELLOW))
                                 updateStatusbarColor = false
@@ -1456,7 +2086,7 @@ local updateWindow = function(instance) --~update
 
                     local perCent = nil
                     local ruleToUse = 2 --total dps
-                    Details:SimpleFormat(instanceLine.lineText2, instanceLine.lineText3, instanceLine.lineText4, AbbreviateNumbers(value, abbreviateSettingsDamage), AbbreviateNumbers(totalAmountPerSecond, abbreviateSettingsDPS), perCent, ruleToUse)
+                    Details:SimpleFormat(instanceLine.lineText2, instanceLine.lineText3, instanceLine.lineText4, AbbreviateNumbers(value, Details.abbreviateOptionsDamage), AbbreviateNumbers(totalAmountPerSecond, Details.abbreviateOptionsDPS), perCent, ruleToUse)
 
                     instanceLine.statusbar:SetMinMaxValues(0, topValue, Enum.StatusBarInterpolation.ExponentialEaseOut)
                     instanceLine.statusbar:SetValue(value, Enum.StatusBarInterpolation.ExponentialEaseOut)
@@ -1499,6 +2129,9 @@ local updateWindow = function(instance) --~update
 end
 
 local updateOpenWindows = function()
+    if not Details:ArePlayersInCombat() then
+        StopUpdaterAndClearWindow()
+    end
     Details:InstanceCall(updateWindow)--update all opened details! windows with the new data from blizzard damage meter
 end
 
@@ -1524,6 +2157,19 @@ local showFontStringsForPrivateText = function(instance)
     end
 end
 
+local formatTime = function(elapsedTime)
+    if not elapsedTime then
+        return ""
+    end
+
+    local minutes = math.floor(elapsedTime / 60)
+    local seconds = math.floor(elapsedTime % 60)
+    local timeString = string.format("%02d:%02d", minutes, seconds)
+    return timeString
+end
+
+bParser.FormatTime = formatTime
+
 ---@param self instance
 function Details:GetFormattedTimeForTitleBar()
     local combat = self:GetCombat()
@@ -1532,12 +2178,12 @@ function Details:GetFormattedTimeForTitleBar()
     if not detailsFramework.IsAddonApocalypseWow() then
         elapsedTime = combat:GetCombatTime()
     else
-        local currentSessionId = getCurrentSessionId()
+        local currentSessionId = getCurrentCombatIdentifier()
         local segmentId = self:GetSegmentId()
 
         if segmentId == DETAILS_SEGMENTID_OVERALL then
             if bRegenIsDisabled then
-                local thisSessionTime = getSessionCombatTime(currentSessionId)
+                local thisSessionTime = getSegmentCombatTime(currentSessionId)
                 elapsedTime = combat:GetCombatTime() + thisSessionTime
             else
                 elapsedTime = combat:GetCombatTime()
@@ -1545,7 +2191,7 @@ function Details:GetFormattedTimeForTitleBar()
 
         elseif segmentId == DETAILS_SEGMENTID_CURRENT then
             if bRegenIsDisabled then
-                elapsedTime = getSessionCombatTime(currentSessionId)
+                elapsedTime = getSegmentCombatTime(currentSessionId)
             else
                 elapsedTime = combat:GetCombatTime()
             end
@@ -1555,28 +2201,154 @@ function Details:GetFormattedTimeForTitleBar()
     end
 
     if elapsedTime > 0 then
-        local minutes = math.floor(elapsedTime / 60)
-        local seconds = math.floor(elapsedTime % 60)
-        local timeString = string.format("%02d:%02d", minutes, seconds)
-        return timeString
+        return formatTime(elapsedTime)
     end
 
     return "00:00"
 end
 
-local timerUpdateInterval = 1 --time in seconds
-local timerUpdateObject = nil
-local updateTime = function(timerObject)
-    local instance = timerObject.instance
-    if instance.attribute_text.show_timer then
-        local timeString = instance:GetFormattedTimeForTitleBar()
-        if instance:GetSegmentId() ~= DETAILS_SEGMENTID_OVERALL then
-            local attributeText = instance:GetInstanceAttributeText() --this return 'damage done'
-            timeString = timeString .. " " .. attributeText
+local setTitleText = function(instance, timeString) --0 = overall 1 = current
+    local attributeText = instance:GetInstanceAttributeText() --this return the title, like 'damage done'
+    if instance:GetSegmentType() == 0 then
+        attributeText = _G["DAMAGE_METER_OVERALL_SESSION"] .. " " .. attributeText
+    end
+
+    local lowerInstanceId = Details:GetLowerInstanceNumber()
+    if lowerInstanceId and instance:GetId() == lowerInstanceId then
+        if instance.attribute_text.show_timer then
+            timeString = format("%s %s", timeString, attributeText)
             instance:SetTitleBarText(timeString)
+        else
+            instance:SetTitleBarText(attributeText)
+        end
+    else
+        instance:SetTitleBarText(attributeText)
+    end
+end
+
+bParser.SetTitleText = setTitleText
+
+
+local timerUpdateInterval = 1 --time in seconds
+local timerUpdateObject = nil --the C_Timer.NewTicker object that will update the time in the window every X seconds
+local updateTime = function(timerObject) --~update ~time
+    local elapsedTime = 0
+    ---@type instance
+    local instance = timerObject.instance
+    if Details:IsUsingBlizzardAPI() then
+        if Details222.IsPTR1205() then
+            local segmentType = instance:GetSegmentType()
+            if (segmentType <= 1) then
+                local thisElapsedTime = Details222.B.GetCombatTime(segmentType)
+
+                if thisElapsedTime == nil and segmentType == 0 then
+                    --get using older method
+                    thisElapsedTime = C_DamageMeter.GetSessionDurationSeconds(0)
+                end
+
+                if (thisElapsedTime and issecretvalue(thisElapsedTime) and segmentType == 1) then
+                    thisElapsedTime = C_DamageMeter.GetSessionDurationSeconds(1)
+                end
+
+                local formattedTime = formatTime(thisElapsedTime)
+                setTitleText(instance, formattedTime)
+                return
+            else
+                local s = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_ID, instance:GetNewSegmentId(), 0)
+                local thisElapsedTime = s.durationSeconds
+                if thisElapsedTime and issecretvalue(thisElapsedTime) then
+                    local allSegments = Details222.B.GetAllSegments()
+                    for i = 1, #allSegments do
+                        local thisSegment = allSegments[i]
+                        if thisSegment.sessionID == instance:GetNewSegmentId() then
+                            thisElapsedTime = thisSegment.durationSeconds
+                            break
+                        end
+                    end
+                end
+
+                local formattedTime = formatTime(thisElapsedTime)
+                setTitleText(instance, formattedTime)
+                return
+            end
+        else
+            local segmentType = instance:GetSegmentType()
+            if segmentType >= 1 then
+                local allSegments = Details222.B.GetAllSegments()
+                if segmentType == 1 then
+                    elapsedTime = allSegments[#allSegments] and allSegments[#allSegments].durationSeconds
+                else
+                    local segmentId = instance:GetNewSegmentId()
+                    for i = 1, #allSegments do
+                        local thisSegment = allSegments[i]
+                        if thisSegment.sessionID == segmentId then
+                            elapsedTime = thisSegment.durationSeconds
+                            break
+                        end
+                    end
+                end
+            else
+                elapsedTime = C_DamageMeter.GetSessionDurationSeconds(0)
+            end
+        end
+    else
+        local combat = instance:GetCombat()
+        elapsedTime = combat:GetCombatTime()
+    end
+
+    if issecretvalue(elapsedTime) then
+        setTitleText(instance, elapsedTime)
+    else
+        if elapsedTime == nil then
+            if instance:GetSegmentType() == 1 then
+                local combat = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_TYPE, 1, 0)
+                if combat then
+                    elapsedTime = combat.durationSeconds
+                    if elapsedTime then
+                        if issecretvalue(elapsedTime) then
+                            setTitleText(instance, elapsedTime)
+                            return
+                        end
+                    end
+                end
+            end
+        end
+
+        if elapsedTime == nil then
+            elapsedTime = 1
+        end
+
+        if (elapsedTime > 1800 and instance:GetSegmentType() > 0) then
+            local detailsCombat = Details:GetTwinCombat(instance:GetNewSegmentId())
+
+            if detailsCombat then
+                elapsedTime = detailsCombat:GetCombatTime()
+            else
+                local combatTime = getSegmentCombatTime(instance:GetNewSegmentId())
+                if combatTime then
+                    elapsedTime = combatTime
+                end
+            end
+        end
+
+        local timeFormatted = formatTime(elapsedTime)
+        setTitleText(instance, timeFormatted)
+    end
+end
+
+local updateTimeOnEvent = function(eventName, instance)
+    if detailsFramework.IsAddonApocalypseWow() then
+        local lowerInstanceId = Details:GetLowerInstanceNumber()
+        if lowerInstanceId then
+            if instance:GetId() == lowerInstanceId then
+                updateTime({instance=instance})
+            end
         end
     end
 end
+local changeSegmentListener = Details:CreateEventListener()
+changeSegmentListener:RegisterEvent("DETAILS_INSTANCE_CHANGESESSION", updateTimeOnEvent)
+changeSegmentListener:RegisterEvent("DETAILS_INSTANCE_OPEN", updateTimeOnEvent)
 
 --this function update the time in settings shown in the window
 local startElapsedTimeUpdate = function()
@@ -1594,10 +2366,10 @@ local startElapsedTimeUpdate = function()
     end
 end
 
-local updaterTicker = nil
+
 local startUpdater = function()
     --bParser.MakeAsOverlay()
-    if (bRegenIsDisabled) then
+    --if (bRegenIsDisabled) then
         Details:InstanceCall(showFontStringsForPrivateText)
 
         startElapsedTimeUpdate()
@@ -1608,10 +2380,10 @@ local startUpdater = function()
                 updateOpenWindows()
             end)
         end
-    end
+    --end
 end
 
-local stopUpdaterAndClearWindow = function()
+StopUpdaterAndClearWindow = function()
     if (updaterTicker) then
         updaterTicker:Cancel()
         updaterTicker = nil
@@ -1628,9 +2400,57 @@ local isUpdaterRunning = function()
     return updaterTicker ~= nil
 end
 
+local sessionClosureTimer
+
+local startSessionClosureTimer = function()
+    if sessionClosureTimer then
+        return
+    end
+
+    sessionClosureTimer = C_Timer.NewTicker(1, function()
+        local isOpen = isServerSideSessionOpen()
+        if not isOpen then
+            if updaterTicker then
+                updaterTicker:Cancel()
+                updaterTicker = nil
+                doUpdate()
+            end
+            sessionClosureTimer:Cancel()
+            sessionClosureTimer = nil
+        end
+    end)
+end
+
+local checkPlayerInCombatTicker
+
+local stopCheckingNoPlayerInCombat = function()
+    if checkPlayerInCombatTicker then
+        checkPlayerInCombatTicker:Cancel()
+        checkPlayerInCombatTicker = nil
+    end
+end
+
+local checkNoPlayerInCombat = function()
+    if not Details:ArePlayersInCombat() then
+        stopCheckingNoPlayerInCombat()
+        if not isInEncounter() then
+            --well, the combat might have gone
+            bParser.WaitServerDropCombat(parseSegments)
+        end
+    end
+end
+
+local startCheckingNoPlayerInCombat = function()
+    if checkPlayerInCombatTicker then
+        return
+    end
+    checkPlayerInCombatTicker = C_Timer.NewTicker(0.5, checkNoPlayerInCombat)
+end
+
 local combatEventFrame = CreateFrame("frame")
 local evTime
 
+--event registration
 if detailsFramework.IsAddonApocalypseWow() then
     combatEventFrame:RegisterEvent("PLAYER_IN_COMBAT_CHANGED")
     combatEventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -1643,37 +2463,102 @@ if detailsFramework.IsAddonApocalypseWow() then
     combatEventFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
     combatEventFrame:RegisterEvent("PVP_MATCH_COMPLETE")
     combatEventFrame:RegisterEvent("PVP_MATCH_ACTIVE")
+    combatEventFrame:RegisterEvent("PVP_MATCH_STATE_CHANGED")
     combatEventFrame:RegisterEvent("PLAYER_DEAD")
     combatEventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     combatEventFrame:RegisterEvent("CHALLENGE_MODE_START")
+    combatEventFrame:RegisterEvent("PLAYER_ALIVE")
 end
 
 local parserFrame = CreateFrame("frame")
 if detailsFramework.IsAddonApocalypseWow() then
     parserFrame:RegisterEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED")
-    parserFrame:RegisterEvent("DAMAGE_METER_CURRENT_SESSION_UPDATED")
+    --parserFrame:RegisterEvent("DAMAGE_METER_CURRENT_SESSION_UPDATED")
 end
 
-parserFrame:SetScript("OnEvent", function(self, event, ...)
-    if (event == "DAMAGE_METER_COMBAT_SESSION_UPDATED") then
-        local type, sessionId = ...
-        if sessionId ~= 0 then
-            local existingSession = getSession(sessionId)
-            if not existingSession then
-                --print("change session detected:", GetTime(), getSessionDetailsId(sessionId))
-                createAndAddSession(sessionId)
+local sessionIdFromDMCSU = 0
+local sessionIdFromDMCSU_Time = 0
 
-                if not isUpdaterRunning() then
-                    if Details:ArePlayersInCombat() then
+parserFrame:SetScript("OnEvent", function(self, event, ...) --~event
+    if (event == "DAMAGE_METER_COMBAT_SESSION_UPDATED") then
+        local damageMeterType, sessionId = ...
+        if sessionId ~= 0 and damageMeterType == Enum.DamageMeterType.DamageDone then
+            --sessionIdFromDMCSU = sessionId
+            --sessionIdFromDMCSU_Time = GetTime()
+            bParser.lastEventTime = GetTime()
+            if not latestSessionOpened or sessionId > latestSessionOpened then
+                local existingSession = getSegmentInfoFromCache(sessionId)
+                if not existingSession then
+                    local sessionCreated = createAndAddSession(sessionId)
+                    if sessionCreated then
+                        debugTexts[#debugTexts+1] = {left = "SESSION_UPDATED (by Combat Update)", right = sessionId, time = GetTime(), date = date("%H:%M:%S")}
+                        latestSessionOpened = sessionId
+                    end
+
+                    local previousSessionId = sessionId - 1
+                    local previousSession = getSegmentInfoFromCache(previousSessionId)
+                    if previousSession then
+                        if not previousSession.endTime then
+                            previousSession.endTime = GetTime()
+                            previousSession.endUnixTime = time()
+                            previousSession.endDate = date("%H:%M:%S")
+                        end
+                    else
+                        --no previous session found
+                    end --~update
+
+                    if not isUpdaterRunning() then
                         startUpdater()
+                        if Details:ArePlayersInCombat() then
+                        end
+                    end
+                end
+
+            elseif (latestSessionOpened and sessionId <= latestSessionOpened) then
+                bParser.lastEventTime = GetTime()
+                --if is the same session, verify if session was already added
+                local thisSession = getSegmentInfoFromCache(sessionId)
+
+                if not thisSession then
+                    local identifier = getCurrentCombatIdentifier()
+                    if identifier == 1 then
+                        if getAmountOfSegments() == 1 then
+                            wipeStoredSegmentsDataIds()
+                            local sessionCreated = createAndAddSession(sessionId)
+                            if sessionCreated then
+                                debugTexts[#debugTexts+1] = {left = "SESSION_UPDATED (WeirdID)", right = sessionId, time = GetTime(), date = date("%H:%M:%S")}
+                                latestSessionOpened = sessionId
+                                startUpdater()
+                            end
+                        end
+                    end
+                    return
+                end
+
+                local nextSession = getSegmentInfoFromCache(sessionId+1)
+                if (thisSession.added and not nextSession) then
+                    thisSession.added = false
+                    thisSession.endTime = nil
+                    startUpdater()
+
+                    latestSessionOpened = sessionId
+
+                    local combatObject, combatIndex = Details:GetCombatWithSessionId(thisSession.detailsId)
+                    if combatObject then
+                        Details:RemoveSegment(combatIndex)
                     end
                 end
             end
         end
 
     elseif (event == "DAMAGE_METER_CURRENT_SESSION_UPDATED") then
-        local sessionId = getCurrentSessionId()
-        createAndAddSession(sessionId)
+        local sessionId = getCurrentCombatIdentifier()
+        local sessionCreated = createAndAddSession(sessionId)
+
+        latestSessionOpened = sessionId
+        if sessionCreated then
+            debugTexts[#debugTexts + 1] = { left = "SESSION_UPDATED (By New Session)", right = sessionId, time = GetTime() }
+        end
 
         if onPvpMatch then
             if sessionIdAtArenaStart == 0 then
@@ -1681,22 +2566,20 @@ parserFrame:SetScript("OnEvent", function(self, event, ...)
             end
         end
 
-        --print("|cffff1111new session", GetTime(), getSessionDetailsId(sessionId))
-
         if not isUpdaterRunning() then
+            startUpdater()
+            startSessionClosureTimer()
             if Details:ArePlayersInCombat() then
-                startUpdater()
             end
         end
 
         local previousSessionId = sessionId - 1
-        local previousSession = getSession(previousSessionId)
+        local previousSession = getSegmentInfoFromCache(previousSessionId)
         if previousSession then
             if not previousSession.endTime then
                 previousSession.endTime = GetTime()
                 previousSession.endUnixTime = time()
                 previousSession.endDate = date("%H:%M:%S")
-
             end
         else
             --no previous session found
@@ -1704,11 +2587,18 @@ parserFrame:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
+local onEnterPvpArea = function()
+    --ResetAllCombatSessions()
+    --wipeStoredSessionIds()
+    --wipe(sessionsWithSecrets)
+    cancelWaitSecretDropTimer()
+end
+
 --called on DAMAGE_METER_RESET and DETAILS_DATA_RESET
 local onDataReset = function()
-    wipeStoredSessionIds()
+    wipeStoredSegmentsDataIds()
     if Details:ArePlayersInCombat() then
-        local sessionId = getCurrentSessionId()
+        local sessionId = getCurrentCombatIdentifier()
         if sessionId > 0 then
             createAndAddSession(sessionId)
         end
@@ -1724,213 +2614,12 @@ local updateAllRestrictionFlags = function()
                 restrictionFlag = restrictionFlag + bitToChange
             end
         end
-        --print("restrictionFlag", restrictionFlag)
     end)
 end
 
-combatEventFrame:SetScript("OnEvent", function(mySelf, ev, ...)
-    if (ev == "PLAYER_LOGIN") then
-
-    elseif (ev == "PLAYER_ENTERING_WORLD") then
-        --when the player enters the world, check if in combat
-        bRegenIsDisabled = UnitAffectingCombat("player")
-        C_Timer.After(1, function()
-            if not bRegenIsDisabled then
-
-            end
-        end)
-
-    elseif (ev == "ADDON_RESTRICTION_STATE_CHANGED") then
-        local restrictionType, state = ...
-
-        local bitToChange = restrictionFlags[restrictionType]
-        if bitToChange then
-            if state > 0 then
-                restrictionFlag = bit.bor(restrictionFlag, bitToChange)
-            else
-                restrictionFlag = bit.band(restrictionFlag, bit.bnot(bitToChange))
-            end
-        end
-
-    elseif (ev == "CHALLENGE_MODE_START") then
-        --print("CHALLENGE_MODE_START", GetTime())
-        mythicPlusInfo.startTime = GetTime()
-        mythicPlusInfo.startUnixTime = time()
-        mythicPlusInfo.startDate = date("%H:%M:%S")
-        mythicPlusInfo.sessionId = getCurrentSessionId()
-        mythicPlusInfo.level = C_ChallengeMode.GetActiveKeystoneInfo()
-        mythicPlusInfo.mapId = C_ChallengeMode.GetActiveChallengeMapID()
-        mythicPlusInfo.isActive = true
-
-    elseif (ev == "CHALLENGE_MODE_COMPLETED") then
-        --print("CHALLENGE_MODE_COMPLETED", GetTime())
-        mythicPlusInfo.endTime = GetTime()
-        mythicPlusInfo.endUnixTime = time()
-        mythicPlusInfo.endDate = date("%H:%M:%S")
-        mythicPlusInfo.isActive = false
-
-    elseif (ev == "PLAYER_DEAD") then
-        --print("PLAYER_DEAD", GetTime())
-
-    elseif (ev == "DAMAGE_METER_RESET") then
-        --if bRegenIsDisabled then
-        --    bHadDataResetInCombat = true
-        --end
-        --wipeStoredSessionIds()
-        --onDataReset()
-
-    elseif (ev == "PLAYER_IN_COMBAT_CHANGED") then --entered in combat
-        local inCombat = ...
-        if inCombat then
-            bPlayerInCombat = true
-
-            local now = GetTime()
-            if (now ~= evTime) then
-                if debug then
-
-                end
-            end
-            evTime = GetTime()
-        else
-            evTime = GetTime()
-            bPlayerInCombat = false
-
-        end
-
-        if debug then
-
-        end
-
-    elseif (ev == "ZONE_CHANGED_NEW_AREA") then
-        local _, newInstanceType = GetInstanceInfo()
-
-        if currentZoneType ~= "arena" and newInstanceType == "arena" then --joined arena
-            --sessionIdAtArenaStart = getCurrentSessionId()
-            --print("ENTERED ARENA, session at entry:", sessionIdAtArenaStart)
-
-        elseif currentZoneType == "arena" and newInstanceType ~= "arena" then --left arena
-            C_Timer.After(2, function()
-                onPvpMatch = false
-                --sessionIdAtArenaStart = 0
-            end)
-        end
-
-        currentZoneType = newInstanceType
-
-    elseif (ev == "PVP_MATCH_ACTIVE") then
-        --print("PVP_MATCH_ACTIVE", GetTime())
-        --sessionIdAtArenaStart = getCurrentSessionId()
-        onPvpMatch = true
-
-    elseif (ev == "PVP_MATCH_COMPLETE") then
-        --print("PVP_MATCH_COMPLETE", GetTime())
-
-        local _, instanceType = GetInstanceInfo()
-        if instanceType == "arena" then
-            C_Timer.After(1, function()
-                combatEventFrame:GetScript("OnEvent")(combatEventFrame, "PLAYER_REGEN_ENABLED")
-            end)
-        end
-
-    elseif (ev == "PLAYER_REGEN_ENABLED") then --left the combat ~regen
-        --print("PLAYER_REGEN_ENABLED", GetTime())
-
-        local hasSecret = doYouHaveASecret()
-        if not hasSecret then
-            if debug then
-                print("=> regen enabled, doYouHaveASecret() returned false.")
-            end
-        end
-
-        local _, instanceType = GetInstanceInfo()
-        if instanceType == "arena" then
-            if not C_PvP.IsMatchComplete() then
-                return
-            end
-        end
-
-        if IsEncounterInProgress and IsEncounterInProgress() then
-            return
-
-        elseif InCombatLockdown() then
-            return
-        end
-
-        if IsInInstance() then
-            local isDeadOrGhost = UnitIsDeadOrGhost("player")
-            if isDeadOrGhost then
-                if Details:ArePlayersInCombat() then
-                    return
-                end
-            end
-        end
-
-        local sessionId = getCurrentSessionId()
-        local session = getSession(sessionId)
-
-        if session then
-            session.endTime = GetTime()
-            session.endUnixTime = time()
-            session.endDate = date("%H:%M:%S")
-        else
-
-            --player left combat but no session found
-            local combatWithSessionId = Details:GetCombatWithSessionId(sessionId)
-            if combatWithSessionId then
-
-            else
-
-            end
-        end
-
-        bRegenIsDisabled = false
-
-        stopUpdaterAndClearWindow()
-
-        parseSegments()
-
-        local now = GetTime()
-        if (now ~= evTime) then
-            if debug then
-
-            end
-        end
-
-    elseif (ev == "PLAYER_REGEN_DISABLED") then --entered in combat
-        --print("PLAYER_REGEN_DISABLED", GetTime())
-
-        bRegenIsDisabled = true
-        combatStartTime = GetTime()
-        evTime = GetTime()
-
-        if not isUpdaterRunning() then
-            startUpdater()
-        end
-
-        targetGUID = nil
-        local currentPlayerTargetGUID = UnitGUID("target")
-        if currentPlayerTargetGUID then
-            targetGUID = currentPlayerTargetGUID
-        end
-
-        if debug then
-
-            if (bRegenIsDisabled) then
-
-            end
-        end
-
-    elseif (ev == "ENCOUNTER_START") then
-        if debug then
-
-        end
-
-    elseif (ev == "ENCOUNTER_END") then
-        if debug then
-
-        end
-    end
-end)
+local refreshWindowAfterSecretDrop = function()
+    Details:InstanceCall(Details222.BParser.UpdateAppocalypse, true)
+end
 
 local detailsListener = Details:CreateEventListener()
 
@@ -1949,26 +2638,516 @@ function bParser.SetSessionCache(t)
         return
     end
 
-    sessionCache = t
+    segmentInfoCache = t
 
-    local availableCombatSessions = C_DamageMeter.GetAvailableCombatSessions()
+    local availableCombatSessions = Details222.B.GetAllSegments()
 
     local latestSession = availableCombatSessions[#availableCombatSessions]
     if latestSession then
         local latestSessionId = latestSession.sessionID
-        for sessionId in pairs(sessionCache) do
+        for sessionId in pairs(segmentInfoCache) do
             if sessionId > latestSessionId then
-                sessionCache[sessionId] = nil
+                segmentInfoCache[sessionId] = nil
             end
         end
     else
-        wipeStoredSessionIds()
+        wipeStoredSegmentsDataIds()
+    end
+end
+
+---@class auratable : table
+---@field isActive boolean
+---@field startTime number|nil
+---@field totalTime number
+
+---@class playerauraparser : frame
+---@field playerAuraData table<number, auratable>
+---@field playerAuraTicker table|nil
+---@field StartTicker fun(self:playerauraparser)
+---@field StopTicker fun(self:playerauraparser)
+---@field ResetData fun(self:playerauraparser)
+---@field CreateAuraTable fun():auratable
+---@type playerauraparser
+local playerAuraParser = CreateFrame("frame")
+playerAuraParser.playerAuraData = {}
+playerAuraParser.playerAuraTicker = nil
+
+---@return auratable
+function playerAuraParser.CreateAuraTable()
+    local auraTable = {
+        isActive = true,
+        startTime = GetTime(),
+        totalTime = 0,
+    }
+    return auraTable
+end
+
+function playerAuraParser:StartTicker()
+    if self.playerAuraTicker then
+        return
     end
 
-    --for i = 1, #availableCombatSessions do
-    --    local thisSession = availableCombatSessions[i]
-    --    storeSessionId(thisSession.sessionID)
-    --end
+    do return end
+
+    self:ResetData()
+
+    self.playerAuraTicker = C_Timer.NewTicker(0.1, function()
+        ---@type aurainfo[]
+        local allBuffs = C_UnitAuras.GetUnitAuras("player", "HELPFUL")
+        local seenSpells = {}
+
+        for i = 1, #allBuffs do
+            local auraInfo = allBuffs[i]
+            if (not issecretvalue(auraInfo.spellId)) then
+                local spellId = auraInfo.spellId
+                seenSpells[spellId] = true
+
+                ---@type auratable?
+                local existingData = self.playerAuraData[spellId]
+                if existingData and existingData.isActive then
+                    --already up, do something?
+                else
+                    if not existingData then
+                        self.playerAuraData[spellId] = playerAuraParser.CreateAuraTable()
+                    else
+                        existingData.isActive = true
+                        existingData.startTime = GetTime()
+                    end
+                end
+            end
+        end
+
+        --check for auras that were UP but are no longer present this tick
+        for spellId, auraData in pairs(self.playerAuraData) do
+            if auraData.isActive and not seenSpells[spellId] then
+                auraData.isActive = false
+                auraData.totalTime = auraData.totalTime + (GetTime() - auraData.startTime)
+                auraData.startTime = nil
+            end
+        end
+    end)
 end
+
+function playerAuraParser:StopTicker()
+    if self.playerAuraTicker then
+        self.playerAuraTicker:Cancel()
+        self.playerAuraTicker = nil
+    end
+
+    local now = GetTime()
+    for spellId, auraData in pairs(self.playerAuraData) do
+        if auraData.isActive then
+            auraData.isActive = false
+            auraData.totalTime = auraData.totalTime + (now - auraData.startTime)
+            auraData.startTime = nil
+        end
+    end
+
+    --dumpt(self.playerAuraData)
+end
+
+function playerAuraParser:ResetData()
+    table.wipe(self.playerAuraData)
+end
+
+if detailsFramework.IsAddonApocalypseWow() then
+    playerAuraParser:RegisterEvent("PLAYER_REGEN_ENABLED")
+    playerAuraParser:RegisterEvent("PLAYER_REGEN_DISABLED")
+end
+
+playerAuraParser:SetScript("OnEvent", function(self, event, ...)
+    if (event == "PLAYER_REGEN_ENABLED") then
+        self:StopTicker()
+
+    elseif (event == "PLAYER_REGEN_DISABLED") then
+        self:ResetData()
+        self:StartTicker()
+
+    end
+end)
+
+
+combatEventFrame:SetScript("OnEvent", function(mySelf, ev, ...)
+    if (ev == "PLAYER_LOGIN") then
+
+    elseif (ev == "PLAYER_ENTERING_WORLD") then
+        --print("(debug-event) load screen end")
+        cantStartUpdater = true
+        --when the player enters the world, check if in combat
+        bRegenIsDisabled = UnitAffectingCombat("player")
+        C_Timer.After(1, function()
+            if not bRegenIsDisabled then
+            end
+        end)
+
+        local hasSecret = isServerSideSessionOpen()
+        if not hasSecret then
+            doUpdate()
+        end
+
+        if InCombatLockdown() then
+            return
+        end
+
+        Details:InstanceCall(function(instance)
+            local baseFrame = instance.baseframe
+            if baseFrame and baseFrame:IsShown() then
+                baseFrame.button_stretch:Click()
+                C_Timer.After(1, function()
+                    --note: revisit this code, why not just calling the functions the stretch button calls.
+                    baseFrame.button_stretch:GetScript("OnMouseDown")(baseFrame.button_stretch, "LeftButton")
+                    baseFrame.button_stretch:GetScript("OnMouseUp")(baseFrame.button_stretch, "LeftButton")
+                end)
+            end
+        end)
+
+    elseif (ev == "ADDON_RESTRICTION_STATE_CHANGED") then
+        local restrictionType, state = ...
+
+        local bitToChange = restrictionFlags[restrictionType]
+        if bitToChange then
+            if state > 0 then
+                restrictionFlag = bit.bor(restrictionFlag, bitToChange)
+            else
+                restrictionFlag = bit.band(restrictionFlag, bit.bnot(bitToChange))
+            end
+        end
+
+        if bit.band(restrictionFlag, Enum.AddOnRestrictionType.Combat) == 0 then
+            --bParser.WaitServerDropCombat(parseSegments)
+        end
+
+        --start-debug
+            --local hassecrets = isServerSideSessionOpen()
+            --print("(debug-note) |cFFFFBBBBRestriction changed:", hassecrets)
+            --showActiveRestrictions() --debug function
+        --end-debug
+
+    elseif (ev == "CHALLENGE_MODE_START") then
+        --print("(debug-event) CHALLENGE_MODE_START", GetTime())
+        mythicPlusInfo.startTime = GetTime()
+        mythicPlusInfo.startUnixTime = time()
+        mythicPlusInfo.startDate = date("%H:%M:%S")
+        mythicPlusInfo.sessionId = getCurrentCombatIdentifier()
+        mythicPlusInfo.level = C_ChallengeMode.GetActiveKeystoneInfo()
+        mythicPlusInfo.mapId = C_ChallengeMode.GetActiveChallengeMapID()
+        mythicPlusInfo.isActive = true
+
+    elseif (ev == "CHALLENGE_MODE_COMPLETED") then
+        --print("(debug-event) CHALLENGE_MODE_COMPLETED", GetTime())
+        mythicPlusInfo.endTime = GetTime()
+        mythicPlusInfo.endUnixTime = time()
+        mythicPlusInfo.endDate = date("%H:%M:%S")
+        mythicPlusInfo.isActive = false
+        cantStartUpdater = false
+
+    elseif (ev == "PLAYER_DEAD") then
+        local hassecrets = isServerSideSessionOpen()
+        --print("(debug-event) |cFFFFBBBBPlayer dead:", hassecrets)
+
+    elseif (ev == "DAMAGE_METER_RESET") then
+        wipe(sessionsWithSecrets)
+        cancelWaitSecretDropTimer()
+
+    elseif (ev == "PLAYER_IN_COMBAT_CHANGED") then --entered in combat
+        local inCombat = ...
+        if inCombat then
+            bPlayerInCombat = true
+            local now = GetTime()
+
+            if (now ~= evTime) then
+                if debug then
+                end
+            end
+            evTime = GetTime()
+        else
+            evTime = GetTime()
+            bPlayerInCombat = false
+        end
+
+        --start-debug
+            --debugTexts[#debugTexts+1] = {left = "PLAYER_IN_COMBAT_CHANGED", right = inCombat and "true" or "false", time = GetTime(), date = date("%H:%M:%S")}
+            --local hassecrets = isServerSideSessionOpen()
+            --print("(debug-event) |cFFFFBBBBPLAYER_IN_COMBAT_CHANGED:", hassecrets)
+        --end-debug
+
+    elseif (ev == "ZONE_CHANGED_NEW_AREA") then
+        --print("(debug-event) ZONE_CHANGED_NEW_AREA", GetTime())
+
+        local _, newInstanceType = GetInstanceInfo()
+
+        if newInstanceType ~= "arena" then
+            if (arenaTicker) then
+                arenaTicker:Cancel()
+            end
+        end
+
+        if currentZoneType ~= "arena" and newInstanceType == "arena" then --joined arena
+            arenaSessionIdStart = getCurrentCombatIdentifier()
+            onEnterPvpArea()
+
+        elseif currentZoneType == "arena" and newInstanceType ~= "arena" then --left arena
+            C_Timer.After(2, function()
+                onPvpMatch = false
+            end)
+
+        elseif (currentZoneType == "boss") then
+            if not InCombatLockdown() then
+                parseSegmentsAndUpdate()
+            end
+
+        elseif currentZoneType ~= "pvp" and newInstanceType == "pvp" then --joined battleground
+            onEnterPvpArea()
+        end
+
+        latestEncounterSessionId = 0
+
+        currentZoneType = newInstanceType
+
+    elseif (ev == "PVP_MATCH_STATE_CHANGED") then
+        pvpLastStateChange[#pvpLastStateChange+1] = GetTime()
+        --print("PVP MATCH STATE CHANGED:", GetTime())
+
+    elseif (ev == "PVP_MATCH_ACTIVE") then
+        table.wipe(pvpLastStateChange)
+        pvpLastStateChange[#pvpLastStateChange+1] = 0
+
+        --print("(debug-event) PVP_MATCH_ACTIVE", GetTime())
+        Details:CheckSwitchToCurrent()
+        onPvpMatch = true
+
+        arenaName = GetInstanceInfo()
+        debugTexts[#debugTexts+1] = {left = "PVP_MATCH_ACTIVE", right = "true", time = GetTime(), date = date("%H:%M:%S")}
+
+        table.wipe(arenaPlayers)
+
+        arenaTicker = C_Timer.NewTicker(1, function(ticker)
+            if InCombatLockdown() then
+                local currentCombat = Details222.B.GetSegment(DETAILS_SEGMENTTYPE_TYPE, 1, 0)
+                local actorContainer = Details222.B.GetSegmentInfo(currentCombat)
+                for i = 1, #actorContainer do
+                    local actor = actorContainer[i]
+                    detailsFramework.table.addunique(arenaPlayers, actor.specIconID)
+                end
+            end
+        end)
+
+    elseif (ev == "PVP_MATCH_COMPLETE") then
+        if (arenaTicker) then
+            arenaTicker:Cancel()
+        end
+
+        --print("(debug-event) PVP_MATCH_COMPLETE", GetTime())
+        cantStartUpdater = false
+        local _, instanceType = GetInstanceInfo()
+        if instanceType == "arena" then
+            C_Timer.After(1, function()
+                combatEventFrame:GetScript("OnEvent")(combatEventFrame, "PLAYER_REGEN_ENABLED")
+            end)
+        end
+
+        if (pvpLastStateChange[#pvpLastStateChange] ~= 0) then
+            arenaElapsedTime = pvpLastStateChange[#pvpLastStateChange] - pvpLastStateChange[#pvpLastStateChange-1]
+        end
+
+        arenaName = GetInstanceInfo()
+        table.sort(arenaPlayers, function(a, b) return a < b end)
+        local str = getArenaHash(arenaName, arenaPlayers)
+        local allSegments = Details222.B.GetAllSegments()
+        Details.apocalypse_hashes[str] = {zoneName = arenaName, sessionId = allSegments[#allSegments].sessionID, elapsedTime = arenaElapsedTime}
+        currentArenaStr = str
+
+        bParser.WaitServerDropCombat(findLatestArenaSegment)
+
+        debugTexts[#debugTexts+1] = {left = "PVP_MATCH_COMPLETE", right = "true", time = GetTime(), date = date("%H:%M:%S")}
+
+    elseif (ev == "PLAYER_ALIVE") then
+        --print("(debug-event) PLAYER_ALIVE", GetTime())
+        stopCheckingNoPlayerInCombat()
+
+    elseif (ev == "PLAYER_REGEN_ENABLED") then --left the combat ~regen
+        --print("(debug-event) PLAYER_REGEN_ENABLED", GetTime())
+
+        debugTexts[#debugTexts+1] = {left = "PLAYER_REGEN_ENABLED", right = "true", time = GetTime(), date = date("%H:%M:%S")}
+
+        local _, instanceType = GetInstanceInfo()
+
+        if Details:IsUsingBlizzardAPI() then
+            bParser.WaitServerDropCombat(refreshWindowAfterSecretDrop)
+        end
+
+        if isInEncounter() then
+            return
+        end
+
+        if instanceType == "arena" then
+            if not C_PvP.IsMatchComplete() then
+                return
+            end
+        end
+
+        if instanceType == "pvp" then
+            if Details:ArePlayersInCombat() then
+                return
+            end
+        end
+
+        if instanceType == "raid" or instanceType == "party" then
+            local isDeadOrGhost = UnitIsDeadOrGhost("player")
+            if isDeadOrGhost then
+                --note: encounter already hasbeen check
+                if Details:ArePlayersInCombat() then
+                    startCheckingNoPlayerInCombat()
+                    return
+                end
+            end
+        end
+
+        local hasSecret = isServerSideSessionOpen()
+        if hasSecret then
+            bParser.WaitServerDropCombat(parseSegments)
+            return
+        end
+
+        local sessionId = getCurrentCombatIdentifier()
+        local session = getSegmentInfoFromCache(sessionId)
+
+        if session then
+            session.endTime = GetTime()
+            session.endUnixTime = time()
+            session.endDate = date("%H:%M:%S")
+        else
+            --player left combat but no session found
+            local combatWithSessionId = Details:GetCombatWithSessionId(sessionId)
+            if combatWithSessionId then
+
+            else
+
+            end
+        end
+
+        bRegenIsDisabled = false
+
+        if isServerSideSessionOpen() then
+            bParser.WaitServerDropCombat(parseSegments)
+        else
+            if session and session.alreadyAdded then
+                parseSegmentsAndUpdate()
+            else
+                parseSegments()
+            end
+        end
+
+        local now = GetTime()
+        if (now ~= evTime) then
+            if debug then
+            end
+        end
+
+    elseif (ev == "PLAYER_REGEN_DISABLED") then --entered in combat ~regen
+        --print("(debug-event) PLAYER_REGEN_DISABLED", GetTime())
+        Details:StopTestBarUpdate()
+        Details:InstanceCallMethod("ResetTempSegment")
+
+        debugTexts[#debugTexts+1] = {left = "PLAYER_REGEN_DISABLED", right = "true", time = GetTime(), date = date("%H:%M:%S")}
+
+        bRegenIsDisabled = true
+        combatStartTime = GetTime()
+        evTime = GetTime()
+
+        if not isUpdaterRunning() then
+            startUpdater()
+        end
+
+        if Details:IsUsingBlizzardAPI() then
+            Details:CheckSwitchToCurrent()
+        end
+
+        targetGUID = nil
+        local currentPlayerTargetGUID = UnitGUID("target")
+        if currentPlayerTargetGUID then
+            targetGUID = currentPlayerTargetGUID
+        end
+        --debugTime = GetTime()
+        if debug then
+            if (bRegenIsDisabled) then
+            end
+        end
+
+    elseif (ev == "ENCOUNTER_START") then
+        --print("(debug-event) ENCOUNTER_START", GetTime())
+        local encounterId, encounterName, difficultyId, raidSize = select(1, ...)
+        local name, instanceType, _, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceId, instanceGroupSize, LfgDungeonID = GetInstanceInfo()
+
+        local thisEncounterData = {
+            encounterId = encounterId,
+            encounterName = encounterName,
+            difficultyId = difficultyId,
+            startTime = GetTime(),
+            unixtimeStart = time(),
+            zoneName = name,
+            zoneType = instanceType,
+            zoneMapId = instanceId,
+            difficultyName = difficultyName,
+            instanceType = instanceType,
+        }
+
+        C_Timer.After(1, function()
+            if InCombatLockdown() then
+                local sessionId = getCurrentCombatIdentifier()
+                local session = getSegmentInfoFromCache(sessionId)
+
+                if session then
+                    thisEncounterData.sessionId = sessionId
+                    latestEncounterSessionId = sessionId
+                    session.encounterData = thisEncounterData
+                    session.encounterId = encounterId
+                    session.encounterName = encounterName
+                else
+                    --print("|cFFFF2222Error: Encounter started but no segment found!", sessionId)
+                end
+            end
+        end)
+
+        if debug then
+
+        end
+
+    elseif (ev == "ENCOUNTER_END") then
+        --print("(debug-event) ENCOUNTER_END", GetTime())
+        local encounterId, encounterName, difficultyId, raidSize, endStatus = select(1, ...)
+
+        local isDeadOrGhost = UnitIsDeadOrGhost("player")
+        if isDeadOrGhost then
+            bParser.WaitServerDropCombat(parseSegments)
+        end
+
+        if Details:IsUsingBlizzardAPI() then
+            C_Timer.After(2, function()
+                if not InCombatLockdown() then
+                    Details:InstanceCall(Details.ShowLastBoss)
+                end
+            end)
+        end
+
+        local session = getSegmentInfoFromCache(latestEncounterSessionId)
+        latestEncounterSessionId = 0
+
+        if session and session.encounterData then
+            session.encounterData.endTime = GetTime()
+            session.encounterData.endStatus = endStatus
+
+            if endStatus == 1 then
+                session.encounterData.kill = true
+            else
+                session.encounterData.kill = false
+            end
+        else
+            if session and not session.encounterData then
+                --print("|cFFFF1111ENCOUNTER_END without session.encounterData.")
+            end
+        end
+    end
+end)
 
 

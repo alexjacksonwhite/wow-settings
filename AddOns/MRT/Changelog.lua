@@ -1,11 +1,53 @@
 local GlobalAddonName, ExRT = ...
 
 ExRT.Options.Changelog = [=[
-v.5250
+v.5315
+* Fixed Sporefall autologging
+* Minor updates
+
+v.5310
+* 12.0.7 update
+
+v.5300
+* Invite tools: you can set any custom guild rank for autopromote
+
+v.5300-MoP
+* Added SoO
+* Invite tools: you can set any custom guild rank for autopromote
+
+v.5295
+* Fixes
+
+v.5291
+* Fixes
+
+v.5290
+* Fixes
+
+v.5285
+* Reminder: fixed issues with "bw/dbm timer" not firing sometimes
+* Minor fixes
+
+v.5280
+* Data updates
+* Minor fixes
+
+v.5275
+* Raid check: flasks fix
+
+v.5270
+* Data updates
+* Minor fixes
+
+v.5260
+* Fixes
+* Timers: added font options
+
+v.5251
 * Midnight update
 * Minor fixes
 
-v.5250-MoP
+v.5251-MoP
 * Note: added ToT bosses autoload
 
 v.5240-MoP

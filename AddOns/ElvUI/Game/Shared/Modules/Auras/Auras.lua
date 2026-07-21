@@ -3,11 +3,10 @@ local A = E:GetModule('Auras')
 local LSM = E.Libs.LSM
 
 local _G = _G
-local next = next
-local ceil = ceil
-local strmatch = strmatch
-local tonumber = tonumber
+local next, ceil = next, ceil
+local strmatch, tonumber = strmatch, tonumber
 
+local GetAuraDispelTypeColor = C_UnitAuras.GetAuraDispelTypeColor
 local GetAuraApplicationDisplayCount = C_UnitAuras.GetAuraApplicationDisplayCount
 local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex
 local GetAuraDuration = C_UnitAuras.GetAuraDuration
@@ -118,17 +117,26 @@ function A:MasqueData(texture, highlight)
 	return data
 end
 
+function A:SetStatusBarColor(bar, r, g, b)
+	bar:GetStatusBarTexture():SetVertexColor(r, g, b)
+end
+
 function A:UpdateStatusBar(button)
+	local db = A.db[button.auraType]
 	if E.Retail and not button.enchantIndex then
+		local color = db.barColorGradient and button.auraDuration and button.auraDuration:EvaluateRemainingPercent(E.Curves.Color.Default)
+		if color then
+			A:SetStatusBarColor(button.statusBar, color.r, color.g, color.b)
+		end
+
 		local remaining = button.auraDuration and button.auraDuration:GetRemainingDuration()
 		if remaining then
 			button.statusBar:SetValue(remaining, button.statusBar.smoothing)
 		end
 	elseif button.timeLeft then
-		local db = A.db[button.auraType]
 		if db.barColorGradient then
 			local r, g, b = E:ColorGradient(button.duration == 0 and 0 or (button.timeLeft / button.duration), .8, 0, 0, .8, .8, 0, 0, .8, 0)
-			button.statusBar:SetStatusBarColor(r, g, b)
+			A:SetStatusBarColor(button.statusBar, r, g, b)
 		end
 
 		button.statusBar:SetValue(button.timeLeft, button.statusBar.smoothing)
@@ -181,6 +189,11 @@ function A:CreateIcon(button)
 	button:SetScript('OnHide', A.Button_OnHide)
 	button:SetScript('OnShow', A.Button_OnShow)
 
+	button.cooldown:SetDrawSwipe(false)
+	button.cooldown:SetDrawBling(false)
+	button.cooldown:SetEdgeTexture(E.Media.Textures.Invisible)
+	button.cooldown:SetAllPoints(button.texture)
+
 	E:RegisterCooldown(button.cooldown, 'auras')
 
 	A:UpdateIcon(button)
@@ -198,11 +211,11 @@ function A:UpdateTexture(button) -- self here can be the header from UpdateMasqu
 	end
 end
 
-function A:UpdateIcon(button, update)
+function A:UpdateIcon(button, index)
 	local db = A.db[button.auraType]
 
 	local width, height = db.size, (db.keepSizeRatio and db.size) or db.height
-	if update then
+	if index then
 		button:SetWidth(width)
 		button:SetHeight(height)
 	elseif button.header.MasqueGroup then
@@ -266,8 +279,8 @@ function A:UpdateAura(button, index)
 	local data = GetAuraDataByIndex(unitToken, index, button.filter)
 	if not data then return end
 
-	local duration = data.duration
 	local icon = data.icon
+	local duration = data.duration
 	local expiration = data.expirationTime
 	local debuffType = data.dispelName
 	local count = data.applications
@@ -276,6 +289,7 @@ function A:UpdateAura(button, index)
 	button.texture:SetTexture(icon)
 	button.auraInstanceID = data.auraInstanceID
 	button.unit = unitToken
+	button.aura = data
 
 	local minCount, maxCount = 2, 999 -- maybe do options for this
 	if E:IsSecretValue(count) then
@@ -285,7 +299,16 @@ function A:UpdateAura(button, index)
 		button.count:SetText(hideCount and '' or count)
 	end
 
-	local color = (E:NotSecretValue(debuffType) and (button.filter == 'HARMFUL' and A.db.colorDebuffs) and DebuffColors[debuffType or 'None']) or E.db.general.bordercolor
+	local colorDebuffs, color = button.filter == 'HARMFUL' and A.db.colorDebuffs
+	if not colorDebuffs then -- quick exit
+		color = E.db.general.bordercolor
+	elseif E.Retail then
+		local curve = GetAuraDispelTypeColor and E.Curves.Color.Auras.debuffs
+		color = (curve and GetAuraDispelTypeColor(unitToken, data.auraInstanceID, curve)) or E.db.general.bordercolor
+	else
+		color = (E:NotSecretValue(debuffType) and DebuffColors[debuffType or 'None']) or E.db.general.bordercolor
+	end
+
 	button:SetBackdropBorderColor(color.r, color.g, color.b)
 	button.statusBar.backdrop:SetBackdropBorderColor(color.r, color.g, color.b)
 
@@ -331,7 +354,7 @@ end
 
 function A:Button_OnEnter()
 	local db = A.db[self.auraType]
-	GameTooltip:SetOwner(self, db.tooltipAnchorType or 'ANCHOR_BOTTOMLEFT', db.tooltipAnchorX or -5, db.tooltipAnchorY or-5)
+	GameTooltip:SetOwner(self, db.tooltipAnchorType or 'ANCHOR_BOTTOMLEFT', db.tooltipAnchorX or -5, db.tooltipAnchorY or -5)
 
 	self.elapsed = 1 -- let the tooltip update next frame
 end
@@ -359,29 +382,38 @@ function A:UpdateButton(button, duration, expiration, modRate)
 	if E.Retail and not button.enchantIndex then -- midnight auras
 		local auraDuration = button.unit and GetAuraDuration(button.unit, button.auraInstanceID)
 		button.auraDuration = auraDuration or nil
-		button.statusBar:SetShown(db.barShow)
 
+		local showBar = db.barShow and (db.barNoDuration and 1)
 		if auraDuration then
+			if not showBar and (db.barShow and button.aura) then
+				showBar = auraDuration:EvaluateRemainingDuration(E.Curves.Float.Alpha)
+			end
+
 			button.cooldown:SetCooldownFromDurationObject(auraDuration)
 
 			button.statusBar:SetMinMaxValues(0, duration)
-			button.statusBar:SetStatusBarColor(db.barColor.r, db.barColor.g, db.barColor.b)
+
+			if not db.barColorGradient then
+				A:SetStatusBarColor(button.statusBar, db.barColor.r, db.barColor.g, db.barColor.b)
+			end
 		else
 			button.cooldown:Clear()
 		end
+
+		button.statusBar:SetAlpha(showBar or 0)
 	elseif not E.Retail or button.enchantIndex then
 		local hasCooldown = duration > 0
 		local barShown = db.barShow and (hasCooldown or (db.barNoDuration and duration == 0))
-		button.statusBar:SetShown(barShown)
+		button.statusBar:SetAlpha(barShown and 1 or 0)
 
 		if barShown then
 			button.statusBar:SetMinMaxValues(0, (hasCooldown and duration) or 1)
 
-			if E.Retail or not db.barColorGradient then
-				button.statusBar:SetStatusBarColor(db.barColor.r, db.barColor.g, db.barColor.b)
+			if not db.barColorGradient then
+				A:SetStatusBarColor(button.statusBar, db.barColor.r, db.barColor.g, db.barColor.b)
 			elseif not hasCooldown then
 				button.statusBar:SetValue(1, button.statusBar.smoothing)
-				button.statusBar:SetStatusBarColor(0, .8, 0)
+				A:SetStatusBarColor(button.statusBar, 0, 0.8, 0)
 			end
 		end
 
@@ -510,7 +542,7 @@ function A:UpdateChild(child, index, db) -- self here is the header
 	child.auraType = self.auraType
 	child.db = db
 
-	A:UpdateIcon(child, true)
+	A:UpdateIcon(child, index)
 
 	-- blizzard bug fix, icons arent being hidden when you reduce the amount of maximum buttons
 	if index > (db.maxWraps * db.wrapAfter) and child:IsShown() then
@@ -561,12 +593,22 @@ function A:UpdateHeader(header)
 	end
 end
 
+function A:LoopChildren(header, key, func, ...)
+	local index = 1
+	local child = header:GetAttribute(key..index)
+	while child do
+		func(header, child, index, ...)
+
+		index = index + 1
+		child = header:GetAttribute(key..index)
+	end
+end
+
 function A:ForEachChild(func, ...)
 	if not func then return end
 
-	for index, child in next, { self:GetChildren() } do
-		func(self, child, index, ...)
-	end
+	A:LoopChildren(self, 'child', func, ...)
+	A:LoopChildren(self, 'tempEnchant', func, ...)
 end
 
 function A:CreateAuraHeader(filter)
@@ -579,18 +621,22 @@ function A:CreateAuraHeader(filter)
 	header:SetAttribute('unit', 'player')
 	header:SetAttribute('filter', filter)
 	header:HookScript('OnEvent', A.Header_OnEvent)
+	header:Show() -- should trigger SecureAuraHeader_OnShow
+
 	header.ForEachChild = A.ForEachChild
+
 	header.enchantButtons = {}
 	header.enchants = {}
 	header.spells = {}
+
+	header.auraType = auraType
+	header.filter = filter
+	header.name = name
 
 	header.visibility = CreateFrame('Frame', nil, UIParent, 'SecureHandlerStateTemplate')
 	header.visibility:SetScript('OnUpdate', A.Visibility_OnUpdate) -- dont put this on the main frame
 	header.visibility:SetScript('OnEvent', A.Visibility_OnEvent) -- dont put this on the main frame
 	header.visibility.frame = header
-	header.auraType = auraType
-	header.filter = filter
-	header.name = name
 
 	if E.Retail then
 		header.visibility:RegisterEvent('WEAPON_ENCHANT_CHANGED')
@@ -612,8 +658,6 @@ function A:CreateAuraHeader(filter)
 		header.MasqueGroup = MasqueGroupDebuffs
 	end
 
-	header:Show()
-
 	return header
 end
 
@@ -629,12 +673,8 @@ function A:Initialize()
 			_G.DebuffFrame:Kill()
 		end
 
-		if E.Wrath or E.Mists or E.Classic then
+		if E.Classic then
 			_G.TemporaryEnchantFrame:Kill()
-		end
-
-		if E.Wrath or E.Mists then
-			_G.ConsolidatedBuffs:Kill()
 		end
 	end
 

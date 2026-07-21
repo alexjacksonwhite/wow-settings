@@ -182,6 +182,7 @@ function RCLootCouncil:OnInitialize()
 	}
 
 	-- List of item classes all auto looting should ignore
+	--! Note: OLD system, does not affect Group Loot!
 	-- see https://wow.gamepedia.com/ItemType
 	self.blacklistedItemClasses = {
 		[0] = { -- Consumables
@@ -201,6 +202,9 @@ function RCLootCouncil:OnInitialize()
 			[1] = true, -- Reagent
 			[4] = true, -- Other (Anima)
 		},
+		[20] = { -- Decor
+			all = true,
+		}
 	}
 
 	-- List of itemIds that should not be blacklisted
@@ -284,7 +288,9 @@ function RCLootCouncil:OnEnable()
 	end
 	self.player = Player:Get("player")
 	self.playerName = self.player:GetName() -- TODO Remove
-	self.Log(self.playerName, self.version, self.tVersion)
+	-- Fetch version again, as Classic will need to override it with its own version to handle its version checks.
+	local version = C_AddOns.GetAddOnMetadata("RCLootCouncil", "Version")
+	self.Log(self.playerName, version, self.tVersion)
 
 	self.EJLatestInstanceID = self:GetEJLatestInstanceID()
 	self:DoChatHook()
@@ -314,11 +320,11 @@ function RCLootCouncil:OnEnable()
 	self:ActivateSkin(db.currentSkin)
 
 	if self.db.global.version then -- Intentionally run before updating global.version
-		self.Compat:Run() -- Do compatibility changes
+		self.Compat:Run(version) -- Do compatibility changes
 	end
 
-	if self:VersionCompare(self.db.global.version, self.version) then self.db.global.oldVersion = self.db.global.version end
-	self.db.global.version = self.version
+	if self:VersionCompare(self.db.global.version, version) then self.db.global.oldVersion = self.db.global.version end
+	self.db.global.version = version
 
 	if self.db.global.tVersion and self.debug then -- recently ran a test version, so reset debugLog
 		self.db.global.log = {}
@@ -333,6 +339,15 @@ function RCLootCouncil:OnEnable()
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", filterFunc)
 	self:CouncilChanged() -- Call to initialize council
 	self:ModulesOnEnable()
+	-- Print unknown module versions
+	self:ScheduleTimer(function()
+		for name, module in self:IterateModules() do
+			if not tContains(defaultModules, name) then
+				local isAddon = C_AddOns.IsAddOnLoaded(module.baseName)
+				self.Log:D(name, isAddon and C_AddOns.GetAddOnMetadata(module.baseName, "Version") or module.version or "unknown version")
+			end
+		end
+	end, 1)
 end
 
 function RCLootCouncil:OnDisable()
@@ -367,10 +382,13 @@ function RCLootCouncil:DoChatHook()
 	if not validateChatFrame() then
 		self:Print("Warning: Your chat frame", db.chatFrameName, "doesn't exist. ChatFrame has been reset.")
 		self.Log:e("ChatFrameName validation failed, resetting...")
-		db.chatFrameName = self.defaults.profile.chatFrameName
+		db.chatFrameName = getglobal(self.defaults.profile.chatFrameName).name
 	end
 	-- Pass our channel to the original function and magic appears.
-	self:RawHook(self, "Print", function(_, ...) self.hooks[self].Print(self, getglobal(db.chatFrameName), ...) end, true)
+	self:RawHook(self, "Print", function(_, ...)
+		self.hooks[self].Print(self, getglobal(db.chatFrameName), ...)
+		self.Log:f("<PRINT>", ...)
+	end, true)
 end
 
 function RCLootCouncil:PrintMLChatHelp()
@@ -675,12 +693,12 @@ function RCLootCouncil:UpdateAndSendRecentTradableItem(info, count)
 				LibDialog:Spawn("RCLOOTCOUNCIL_KEEP_ITEM", info.link)
 				return
 			end
-			self:Send("group", "tradable", info.link, info.guid)
+			Comms:SendGuaranteed {target = "group", command = "tradable", info.link, info.guid}
 			return
 		end
 		-- We've searched every single bag space, and found at least 1 item that wasn't tradeable,
 		-- and none that was. We can now safely assume the item can't be traded.
-		self:Send("group", "n_t", info.link, info.guid)
+		Comms:SendGuaranteed {target = "group", command = "n_t", info.link, info.guid}
 		self.ItemStorage:RemoveItem(Item)
 	end, function() -- onFail
 		-- We haven't found it, maybe we just haven't received it yet, so try again in one second
@@ -1644,9 +1662,11 @@ function RCLootCouncil:OnEvent(event, ...)
 		self:UpdatePlayersData()
 		self:ScheduleTimer(CandidateAndNewMLCheck, 2)
 		self:ScheduleTimer(function() -- This needs some time to be ready
-			local instanceName, _, _, difficultyName = GetInstanceInfo()
+			local instanceName, instanceType, _, difficultyName = GetInstanceInfo()
 			self.currentInstanceName = instanceName .. (difficultyName ~= "" and "-" .. difficultyName or "")
-			if not isReload then self:SnapshotInstanceData() end -- Will be restored from cache
+			if instanceType ~= "none" and not isReload then
+				self:SnapshotInstanceData()
+			end
 		end, 5)
 
 		if isReload then
@@ -1657,6 +1677,11 @@ function RCLootCouncil:OnEvent(event, ...)
 				self:RestoreCachedData()
 			end
 			wipe(self.db.global.cache) -- No reason to store data forever
+
+			-- Send a version reply to the leader so they can check our status
+			if self.masterLooter then
+				self:GetActiveModule("version"):SendFullVersionReply(self.masterLooter, "RAID")
+			end
 
 			-- If we still haven't set masterLooter, try delaying a bit.
 			-- but we don't have to wait if we got it from cache.
@@ -1674,7 +1699,7 @@ function RCLootCouncil:OnEvent(event, ...)
 		if not self.db.global.cache then self.db.global.cache = {} end
 		self.db.global.cache.mldb = next(self.mldb) and MLDB:GetForTransmit(self.mldb) or nil
 		self.db.global.cache.council = Council:GetNum() > 0 and Council:GetForTransmit() or nil
-		self.db.global.cache.masterLooter = self.masterLooter and self.masterLooter:GetGUID()
+		self.db.global.cache.masterLooter = not self.Utils:IsSecretValue(self.masterLooter) and self.masterLooter and self.masterLooter.__type == "Player" and self.masterLooter:GetGUID()
 		self.db.global.cache.handleLoot = self.handleLoot
 		self.db.global.cache.instanceData = self.instanceDataSnapshot
 		self.db.global.cache.cachePlayer = self.player:GetName()
@@ -1811,7 +1836,7 @@ function RCLootCouncil:RestoreCachedData()
 		self:OnStartHandleLoot()
 	end
 
-	self.instanceDataSnapshot = self.db.global.cache.lastEncounterInstanceData
+	self.instanceDataSnapshot = self.db.global.cache.instanceData
 end
 
 function RCLootCouncil:OnBonusRoll(_, type, link, ...)
@@ -1891,6 +1916,7 @@ function RCLootCouncil:IsInGuildGroup()
 end
 
 function RCLootCouncil:HasValidMasterLooter()
+	if self.Utils:IsSecretValue(self.masterLooter) then return false end
 	if not self.masterLooter then return false end
 	if type(self.masterLooter) == "string" then
 		return not (self.masterLooter == "Unknown" or Ambiguate(self.masterLooter, "short"):lower() == _G.UNKNOWNOBJECT:lower())
@@ -1905,6 +1931,10 @@ function RCLootCouncil:NewMLCheck()
 	local old_ml = self.masterLooter
 	local old_lm = self.lootMethod
 	self.isMasterLooter, self.masterLooter = self:GetML()
+	if self.Utils:IsSecretValue(self.masterLooter) then
+		self.Log:W("ML is secret value")
+		return
+	end
 	self.lootMethod = self:GetLootMethod()
 	local instance_type = select(2, IsInInstance())
 	if instance_type == "pvp" or instance_type == "arena" or instance_type == "scenario" then return end -- Don't do anything here
@@ -1919,7 +1949,7 @@ function RCLootCouncil:NewMLCheck()
 		self:StopHandleLoot()
 	end
 	if self.Utils:IsPartyLFG() then return end -- We can't use in lfg/lfd so don't bother
-	if not self.masterLooter then return end -- Didn't find a leader or ML.
+	if self.Utils:IsSecretValue(self.masterLooter) or not self.masterLooter then return end -- Didn't find a leader or ML.
 	self.isInGuildGroup = self:IsInGuildGroup()
 	if self:UnitIsUnit(old_ml, self.masterLooter) then
 		if old_lm == self.lootMethod then
@@ -2013,17 +2043,19 @@ function RCLootCouncil:GetML()
 		return true, self.player
 	end
 	-- Set the Group leader as the ML
+	---@type string?
 	local name
 	for i = 1, GetNumGroupMembers() or 0 do
 		local name2, rank = GetRaidRosterInfo(i)
 		if not name2 then -- Group info is not completely ready
-			return false, "Unknown"
+			return false, name
 		end
 		if rank == 2 then -- Group leader. Btw, name2 can be nil when rank is 2.
 			name = self:UnitName(name2)
 			break
 		end
 	end
+	if self.Utils:IsSecretValue(name) then return UnitIsGroupLeader("player"), name end
 	if name then return UnitIsGroupLeader("player"), Player:Get(name) end
 	return false, nil;
 end
@@ -2368,7 +2400,7 @@ end
 -- #end Module support -----------------------------------------------------
 
 function RCLootCouncil:DumpDebugVariables()
-	self.Log:D("MasterLooter", self.masterLooter)
+	self.Log:D("MasterLooter", self.Utils:SecretsForPrint(self.masterLooter))
 	self.Log:D("LootMethod", self.lootMethod)
 	self.Log:D("HandleLoot", self.handleLoot)
 	self.Log:D("IsCouncil", self.isCouncil)
@@ -2845,6 +2877,7 @@ function RCLootCouncil:SubscribeToPermanentComms()
 
 		n_t = function(data, sender, command) self:OnTradeableStatusReceived(sender, "not_tradeable", unpack(data)) end,
 		r_t = function(data, sender, command) self:OnTradeableStatusReceived(sender, "rejected_trade", unpack(data)) end,
+		bonus_roll = function(data, sender, command) self:OnTradeableStatusReceived(sender, "bonus_roll", data[2]) end,
 
 		session_end = function(_, sender) self:OnSessionEndReceived(sender) end,
 
@@ -2894,8 +2927,8 @@ function RCLootCouncil:SubscribeToPermanentComms()
 		StartHandleLoot = function() self:OnStartHandleLoot() end,
 
 		StopHandleLoot = function() self.handleLoot = false end,
-		history = function (data, sender)
-			if not self.Utils:UnitIsUnit(sender, self.masterLooter) then
+		history = function (data, sender, _, distri)
+			if distri == "GUILD" or not self.Utils:UnitIsUnit(sender, self.masterLooter) then
 				return self.Log:E(tostring(sender), "sent 'history' but was not ML!")
 			end
 			self:OnHistoryReceived(unpack(data))

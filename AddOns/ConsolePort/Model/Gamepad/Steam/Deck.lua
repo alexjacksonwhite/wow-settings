@@ -15,6 +15,7 @@ local _, db = ...; db.Gamepad:AddGamepad({
 			gameMenuFontSize    = 16;
 			gameMenuScale       = 0.75;
 			keyboardEnable      = true;
+			keyboardAlwaysShow  = true;
 		};
 	};
 	Generator = {
@@ -66,7 +67,7 @@ local _, db = ...; db.Gamepad:AddGamepad({
 			PAD1 = {
 				['']            = 'JUMP';
 				['SHIFT-']      = 'MULTIACTIONBAR1BUTTON9';
-				['CTRL-']       = 'CLICK ConsolePortMenuTrigger:LeftButton';
+				['CTRL-']       = 'CLICK ConsolePortQuickMenu:LeftButton';
 				['CTRL-SHIFT-'] = 'CLICK ConsolePortUtilityToggle:LeftButton';
 			};
 			PAD2 = {

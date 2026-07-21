@@ -22,10 +22,10 @@ local INV_EQ_LOCATIONS = {
 	INVTYPE_2HWEAPON       = {'MAINHANDSLOT'};
 	INVTYPE_WEAPONOFFHAND  = {'SECONDARYHANDSLOT'};
 	INVTYPE_SHIELD         = {'SECONDARYHANDSLOT'};
-	INVTYPE_BAG            = {'BAG0SLOT', 'BAG1SLOT', 'BAG2SLOT', 'BAG3SLOT'};
+	INVTYPE_BAG            = {'BAG0SLOT', 'BAG1SLOT', 'BAG2SLOT', 'BAG3SLOT', CPAPI.IsRetailVersion and Enum.BagIndex.ReagentBag};
 }; for _, slots in pairs(INV_EQ_LOCATIONS) do
 	for i, slot in ipairs(slots) do
-		slots[i] = GetInventorySlotInfo(slot);
+		slots[i] = tonumber(slot) and C_Container.ContainerIDToInventoryID(slot) or GetInventorySlotInfo(slot);
 	end
 end
 ---------------------------------------------------------------
@@ -43,7 +43,7 @@ local BORDER_ATLAS = CPAPI.Proxy({
 	[QUALITY_GOOD]               = 'auctionhouse-itemicon-border-green';
 }, 'auctionhouse-itemicon-border-gray')
 ---------------------------------------------------------------
-local DEFAULT_BUTTON_INIT = function(self) self:SetAttribute('type', nil) end;
+local DEFAULT_BUTTON_INIT = function(self) self:SetAttribute(CPAPI.ActionTypeRelease, nil) end;
 
 function ItemMenu:SetItem(bagID, slotID)
 	self:SetBagAndSlot(bagID, slotID)
@@ -110,7 +110,8 @@ function ItemMenu:SetCommands()
 	if self:IsDisenchantableItem() then
 		self:AddCommand(ROLL_DISENCHANT or L'Disenchant', 'Disenchant', {self:GetBagAndSlot()}, nil, function(self)
 			local bagID, slotID = unpack(self.data)
-			self:SetAttribute('type', 'macro')
+			self:SetAttribute(CPAPI.ActionTypeRelease, 'macro')
+			self:SetAttribute(CPAPI.ActionPressAndHold, true)
 			self:SetAttribute('macrotext', '/cast Disenchant\n/use '..bagID..' '..slotID)
 		end)
 	end

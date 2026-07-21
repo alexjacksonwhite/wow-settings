@@ -4,7 +4,7 @@ local QTip = SI.Libs.QTip
 local db
 local maxdiff = 33 -- max number of instance difficulties
 local maxcol = 4 -- max columns per player+instance
-local maxid = 3000 -- highest possible value for an instanceID, current max (Battle of Dazar'alor) is 2070
+local maxid = 4000 -- highest possible value for an instanceID, current max (The Voidspire) is 3159
 
 local table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub =
   table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub
@@ -66,7 +66,7 @@ SI.Indicators = {
 
 SI.Categories = {}
 local maxExpansion
-for i = 0, 10 do
+for i = 0, GetExpansionLevel() do
   local ename = _G["EXPANSION_NAME" .. i]
   if ename then
     maxExpansion = i
@@ -380,22 +380,27 @@ SI.defaultDB = {
     TrackPlayed = true,
     AugmentBonus = true,
     CurrencyValueColor = true,
-    Currency2803 = true, -- Undercoin
-    Currency2815 = true, -- Resonance Crystals
+    Currency3363 = true, -- Community Coupons
+    Currency3316 = true, -- Voidlight Marl
+    Currency3376 = true, -- Shard of Dundun
+    Currency3377 = true, -- Unalloyed Abundance
+    Currency3379 = true, -- Brimming Arcana
+    Currency3385 = true, -- Luminous Dust
+    Currency3392 = true, -- Remnant of Anguish
+    Currency3400 = true, -- Uncontaminated Void Sample
+    Currency3373 = true, -- Angler Pearls
+    Currency3393 = true, -- Illusionary Coin
+    Currency3405 = true, -- Field Accolade
     Currency3028 = true, -- Restored Coffer Key
-    Currency3056 = true, -- Kej
-    Currency3008 = true, -- Valorstones
-    Currency3149 = true, -- Displaced Corrupted Mementos
-    Currency3278 = true, -- Ethereal Strands
-    Currency3303 = true, -- Untethered Coin
-    Currency3356 = true, -- Untainted Mana-Crystals
-    Currency3269 = true, -- Ethereal Voidsplinter
-    Currency3284 = true, -- Weathered Ethereal Crest
-    Currency3286 = true, -- Carved Ethereal Crest
-    Currency3288 = true, -- Runed Ethereal Crest
-    Currency3290 = true, -- Gilded Ethereal Crest
-    Currency3141 = true, -- Starlight Spark Dust
-    Currency3319 = true, -- Twilight's Blade Insignia
+    Currency3310 = true, -- Coffer Key Shards
+    Currency3212 = true, -- Radiant Spark Dust
+    Currency3378 = true, -- Dawnlight Manaflux
+    Currency3383 = true, -- Adventurer Dawncrest
+    Currency3341 = true, -- Veteran Dawncrest
+    Currency3343 = true, -- Champion Dawncrest
+    Currency3345 = true, -- Hero Dawncrest
+    Currency3347 = true, -- Myth Dawncrest
+    Currency3418 = true, -- Nebulous Voidcore
     CurrencyMax = false,
     CurrencyEarned = true,
     CurrencySortName = false,
@@ -1195,6 +1200,10 @@ function SI:UpdateInstance(id)
     -- lfr process can be attached to the other difficulty raid instance found by name
     return nil, nil, true
   end
+  if difficulty == 220 then
+    -- ignore Story difficulty, which has no save and has wrong infos (issue #1036)
+    return nil, nil, true
+  end
   if typeID == 1 and subtypeID == 5 and difficulty == 14 and maxPlayers == 25 then
     --print("ignoring "..id, GetLFGDungeonInfo(id))
     return nil, nil, true -- ignore old Flex entries
@@ -1313,6 +1322,7 @@ function SI:UpdateToonData()
           or id == 2274 -- Random Timewalking Dungeon (Legion)
           or id == 2634 -- Random Timewalking Dungeon (Classic)
           or id == 2874 -- Random Timewalking Dungeon (Battle for Azeroth)
+          or id == 3076 -- Random Timewalking Dungeon (Shadowlands)
           or id == 2714 -- The Codex of Chromie
         )
       then -- donetoday flag is falsely set for some level/dungeon combos where no daily incentive is available
@@ -2514,7 +2524,7 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   --[==[@debug@
-  if versionString == "12.0.1" then
+  if versionString == "12.0.5" then
     versionString = "Dev"
   end
   --@end-debug@]==]
@@ -2600,8 +2610,7 @@ function SI:OnInitialize()
           if InCombatLockdown() then
             return
           end
-          ToggleFriendsFrame(4) -- open Blizzard Raid window
-          RaidInfoFrame:Show()
+          ToggleRaidFrame()
         elseif button == "LeftButton" then
           Tooltip:ToggleDetached()
         else
@@ -2923,6 +2932,9 @@ function SI:histZoneKey()
     return nil
   end
   if C_Garrison.IsOnGarrisonMap() then -- Garrisons don't count
+    return nil
+  end
+  if C_Housing.IsOnNeighborhoodMap() then -- Housing Neighborhood doesn't count
     return nil
   end
   -- check if we're locked (using FindInstance so we don't complain about unsaved unknown instances)
@@ -3803,11 +3815,9 @@ function SI:ShowTooltip(anchorframe)
   if SI.db.Tooltip.MythicKey or showall then
     local show = false
     for toon, t in cpairs(SI.db.Toons, true) do
-      if t.MythicKey then
-        if t.MythicKey.link then
-          show = true
-          addColumns(columns, toon, tooltip)
-        end
+      if t.MythicKey and t.MythicKey.link and t.MythicKey.mapID then
+        show = true
+        addColumns(columns, toon, tooltip)
       end
     end
     if show then
@@ -3820,7 +3830,7 @@ function SI:ShowTooltip(anchorframe)
       tooltip:SetCellScript(show, 1, "OnMouseDown", ReportKeys, "MythicKey")
     end
     for toon, t in cpairs(SI.db.Toons, true) do
-      if t.MythicKey and t.MythicKey.link then
+      if t.MythicKey and t.MythicKey.link and t.MythicKey.mapID then
         local col = columns[toon .. 1]
         local mapName = C_ChallengeMode.GetMapUIInfo(t.MythicKey.mapID)
         if mapName then

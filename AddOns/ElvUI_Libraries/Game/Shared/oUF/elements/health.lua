@@ -105,7 +105,6 @@ local UnitInPartyIsAI = UnitInPartyIsAI
 local UnitIsConnected = UnitIsConnected
 local UnitIsPlayer = UnitIsPlayer
 local UnitIsTapDenied = UnitIsTapDenied
-local UnitIsUnit = UnitIsUnit
 local UnitPlayerControlled = UnitPlayerControlled
 local UnitReaction = UnitReaction
 local UnitThreatSituation = UnitThreatSituation
@@ -125,15 +124,18 @@ local function UpdateColor(self, event, unit)
 		color = self.colors.disconnected
 	elseif(element.colorTapping and not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)) then
 		color = self.colors.tapped
-	elseif(element.colorHappiness and (oUF.isClassic or oUF.isTBC) and oUF.myclass == "HUNTER" and UnitIsUnit(unit, "pet") and GetPetHappiness()) then
+	elseif(element.colorHappiness and (oUF.isClassic or oUF.isTBC) and oUF.myclass == "HUNTER" and oUF:UnitIsUnit(unit, "pet") and GetPetHappiness()) then
 		color = self.colors.happiness[GetPetHappiness()]
 	elseif(element.colorThreat and not UnitPlayerControlled(unit) and UnitThreatSituation('player', unit)) then
 		color =  self.colors.threat[UnitThreatSituation('player', unit)]
 	elseif(element.colorClass and isPlayer) or (element.colorClassNPC and not isPlayer)
-		or ((element.colorClassPet or element.colorPetByUnitClass) and UnitPlayerControlled(unit) and not isPlayer) then
-		if element.colorPetByUnitClass then unit = unit == 'pet' and 'player' or gsub(unit, 'pet', '') end
-		local _, class = UnitClass(unit)
-		color = self.colors.class[class]
+	or ((element.colorClassPet or element.colorPetByUnitClass) and UnitPlayerControlled(unit) and not isPlayer) then
+		if element.colorPetByUnitClass then
+			unit = (unit == 'pet' and 'player') or gsub(unit, 'pet', '')
+		end
+
+		local _, className = UnitClass(unit)
+		color = self.colors.class[className]
 	elseif(element.colorSelection and unitSelectionType(unit, element.considerSelectionInCombatHostile)) then
 		color = self.colors.selection[unitSelectionType(unit, element.considerSelectionInCombatHostile)]
 	elseif(element.colorReaction and UnitReaction(unit, 'player')) then
@@ -141,11 +143,9 @@ local function UpdateColor(self, event, unit)
 	elseif(element.colorSmooth) then
 		if oUF.isRetail then
 			local curve = self.colors.health:GetCurve()
-			if curve then
-				color = UnitHealthPercent(unit, true, curve)
-			end
+			color = UnitHealthPercent(unit, true, curve)
 		else
-				local curValue, maxValue = element.cur or 1, element.max or 1
+			local curValue, maxValue = element.cur or 1, element.max or 1
 			local r, g, b = oUF:ColorGradient(maxValue == 0 and 0 or (curValue / maxValue), unpack(element.smoothGradient or self.colors.smooth))
 			self.colors.smooth:SetRGB(r, g, b)
 
@@ -196,7 +196,9 @@ local function Update(self, event, unit)
 		element:PreUpdate(unit)
 	end
 
-	local cur, max = UnitHealth(unit), UnitHealthMax(unit)
+	local cur = UnitHealth(unit)
+	local max = UnitHealthMax(unit)
+
 	element:SetMinMaxValues(0, max)
 
 	if(UnitIsConnected(unit)) then

@@ -15,6 +15,7 @@ local IS_WOW_PROJECT_CLASSIC_TBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE
 local IS_WOW_PROJECT_CLASSIC_WRATH = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpansionAtLeast and LE_EXPANSION_WRATH_OF_THE_LICH_KING and ClassicExpansionAtLeast(LE_EXPANSION_WRATH_OF_THE_LICH_KING)
 --local IS_WOW_PROJECT_CLASSIC_CATACLYSM = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpansionAtLeast and LE_EXPANSION_CATACLYSM and ClassicExpansionAtLeast(LE_EXPANSION_CATACLYSM)
 local IS_WOW_PROJECT_MIDNIGHT = DF.IsAddonApocalypseWow()
+local IS_WOW_PROJECT_MIDNIGHT_API = DF.IsMidnightWowAPI()
 
 local PixelUtil = PixelUtil or DFPixelUtil
 
@@ -194,8 +195,8 @@ function Plater.ImportAndSwitchProfile(profileName, profile, bIsUpdate, bKeepMod
 
 	--check if parent to UIParent is enabled and calculate the new scale
 	if (Plater.db.profile.use_ui_parent) then
-		if (not bIsUpdate or not bWasUsingUIParent and not keepScaleTune) then --only update if necessary
-			Plater.db.profile.ui_parent_scale_tune = 1 / UIParent:GetEffectiveScale()
+		if ((not bIsUpdate or not bWasUsingUIParent) and not keepScaleTune) then --only update if necessary
+			Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT_API and 1 or UIParent:GetEffectiveScale())
 		end
 	else
 		Plater.db.profile.ui_parent_scale_tune = 0
@@ -511,7 +512,7 @@ function Plater.OpenOptionsPanel(pageNumber, bIgnoreLazyLoad)
 		{name = "CastColorManagement",		text = "OPTIONS_TABNAME_CASTCOLORS"},
 		{name = "DebuffLastEvent",			text = "OPTIONS_TABNAME_BUFF_LIST"},
 		{name = "AnimationPanel",			text = "OPTIONS_TABNAME_ANIMATIONS"},
-		{name = "Automation",				text = "OPTIONS_TABNAME_AUTO"},
+		{name = "Automation",				text = "OPTIONS_TABNAME_AUTO", createOnDemandFunc = platerInternal.CreateAutomationOptions},
 		{name = "ProfileManagement",		text = "OPTIONS_TABNAME_PROFILES"},
 		{name = "AdvancedConfig",			text = "OPTIONS_TABNAME_ADVANCED", createOnDemandFunc = platerInternal.CreateAdvancedOptions},
 		{name = "resourceFrame",			text = "OPTIONS_TABNAME_COMBOPOINTS"},
@@ -1411,8 +1412,8 @@ function Plater.OpenOptionsPanel(pageNumber, bIgnoreLazyLoad)
 	local textures = LibSharedMedia:HashTable ("statusbar")
 
 	--outline table
-	local outline_modes = {"NONE", "MONOCHROME", "OUTLINE", "THICKOUTLINE", "MONOCHROME, OUTLINE", "MONOCHROME, THICKOUTLINE"}
-	local outline_modes_names = {"None", "Monochrome", "Outline", "Thick Outline", "Monochrome Outline", "Monochrome Thick Outline"}
+	local outline_modes = {"NONE", "MONOCHROME", "OUTLINE", "THICKOUTLINE", "MONOCHROME, OUTLINE", "MONOCHROME, THICKOUTLINE", "Slug", "OUTLINE, SLUG" }
+	local outline_modes_names = {"None", "Monochrome", "Outline", "Thick Outline", "Monochrome Outline", "Monochrome Thick Outline", "Slug", "Slug Outline"}
 	local build_outline_modes_table = function (actorType, member)
 		local t = {}
 		for i = 1, #outline_modes do
@@ -1845,6 +1846,7 @@ local debuff_options = {
 		name = "OPTIONS_STACK_SIMILAR_AURAS",
 		desc = "OPTIONS_STACK_SIMILAR_AURAS_DESC",
 		id = "auras_general_stack_similar_aura",
+		hidden = IS_WOW_PROJECT_MIDNIGHT,
 	},
 	{
 		type = "toggle",
@@ -1857,6 +1859,7 @@ local debuff_options = {
 		name = "OPTIONS_STACK_AURATIME",
 		desc = "OPTIONS_STACK_AURATIME_DESC",
 		id = "auras_general_stack_auratime",
+		hidden = IS_WOW_PROJECT_MIDNIGHT,
 	},
 	
 	{type = "blank"},
@@ -1871,6 +1874,21 @@ local debuff_options = {
 		end,
 		name = "OPTIONS_AURAS_SORT",
 		desc = "OPTIONS_AURAS_SORT_DESC",
+	},
+	{
+		type = "range",
+		get = function() return Plater.db.profile.aura_max_shown_limit end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_max_shown_limit = value
+			Plater.RefreshDBUpvalues()
+		end,
+		min = -8,
+		max = 8,
+		step = 1,
+		usedecimals = false,
+		thumbscale = 1.8,
+		name = "Max auras shown",
+		desc = "Limit the amount of auras shown.\nNegative: filter shortest.\nPositive: filter longest.\n0 = no filtering",
 	},
 	
 	{type = "blank"},
@@ -1973,7 +1991,7 @@ local debuff_options = {
 	
 	{type = "blank"},
 
-	{type = "label", get = function() return "Automatic Aura Tracking:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE"), hidden = IS_WOW_PROJECT_MIDNIGHT},
+	{type = "label", get = function() return "Automatic Aura Tracking:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 
 	{
 		type = "toggle",
@@ -1986,7 +2004,49 @@ local debuff_options = {
 		end,
 		name = "Show Auras Casted by You",
 		desc = "Show Auras Casted by You and your pets.",
-		--hidden = IS_WOW_PROJECT_MIDNIGHT,
+		hidden = IS_WOW_PROJECT_MIDNIGHT,
+	},
+
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_debuff_as_blizzard_does end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_debuff_as_blizzard_does = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show Debuffs Blizzard Nameplates show",
+		desc = "Show Debuffs as they would be shown on blizzard nameplates.\nIt is advised to disable all other debuff auto-trackers for best experience.",
+		hidden = not IS_WOW_PROJECT_MIDNIGHT,
+	},
+
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_debuff_by_the_player end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_debuff_by_the_player = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show ALL Debuffs Casted by You",
+		desc = "Show ALL Debuffs Casted by You and your pets.",
+		hidden = not IS_WOW_PROJECT_MIDNIGHT,
+	},
+
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_buff_by_the_player end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_buff_by_the_player = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show Buffs Casted by You",
+		desc = "Show Buffs Casted by You and your pets.",
+		hidden = not IS_WOW_PROJECT_MIDNIGHT,
 	},
 	
 	{
@@ -2016,7 +2076,7 @@ local debuff_options = {
 		end,
 		name = "Show Important Auras",
 		desc = "Show buffs and debuffs which the game tag as important.",
-		--hidden = IS_WOW_PROJECT_MIDNIGHT,
+		hidden = IS_WOW_PROJECT_MIDNIGHT,
 	},
 	
 	{
@@ -2030,7 +2090,19 @@ local debuff_options = {
 		end,
 		name = "Show Dispellable Buffs",
 		desc = "Show auras which can be dispelled or stolen.",
-		hidden = IS_WOW_PROJECT_MIDNIGHT,
+	},
+
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_raid end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_raid = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show Raid Buffs/Debuffs",
+		desc = "Show auras which are flagged as 'RAID'.",
 	},
 	
 	{
@@ -2086,7 +2158,6 @@ local debuff_options = {
 		end,
 		name = "Show Crowd Control",
 		desc = "Show crowd control effects.",
-		hidden = IS_WOW_PROJECT_MIDNIGHT,
 	},
 	
 	{type = "blank"},
@@ -2103,6 +2174,32 @@ local debuff_options = {
 		name = "Show Buffs Casted by the NPC",
 		desc = "Show Buffs Casted by the NPC itself",
 		hidden = IS_WOW_PROJECT_MIDNIGHT,
+	},
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_buff_as_blizzard_does end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_buff_as_blizzard_does = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show Buffs Blizzard Nameplates show",
+		desc = "Show Buffs as they would be shown on blizzard nameplates.\nIt is advised to disable all other buff auto-trackers for best experience.",
+		hidden = not IS_WOW_PROJECT_MIDNIGHT,
+	},
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.aura_show_buff_on_enemy_npc end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.aura_show_buff_on_enemy_npc = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Show all Buffs on enemy NPCs",
+		desc = "Show all Buffs on enemy NPCs.",
+		hidden = not IS_WOW_PROJECT_MIDNIGHT,
 	},
 	{
 		type = "toggle",
@@ -2158,9 +2255,23 @@ local debuff_options = {
 		end,
 		name = "Show defensive player CDs",
 		desc = "Show defensive CDs on enemy/friendly players.",
-		hidden = IS_WOW_PROJECT_MIDNIGHT,
 	},
-	
+
+	{type = "break"},
+
+	{
+		type = "toggle",
+		boxfirst = true,
+		get = function() return Plater.db.profile.debuff_hide_permanent end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.debuff_hide_permanent = value
+			Plater.RefreshDBUpvalues()
+			Plater.UpdateAllPlates()
+		end,
+		name = "Hide permanent auras",
+		desc = "Hide auras with no duration.",
+	},
+
 	{type = "breakline"},
 	{type = "label", get = function() return "Aura Frame 1:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 	
@@ -2903,7 +3014,15 @@ Plater.CreateAuraTesting()
 	local auraConfigPanel = DF:CreateAuraConfigPanel (auraFilterFrame, "$parentAuraConfig", Plater.db.profile, method_change_callback, aura_options, debuff_panel_texts)
 	auraConfigPanel:SetPoint ("topleft", auraFilterFrame, "topleft", 10, startY)
 	auraConfigPanel:SetSize (f:GetWidth() - 20, f:GetHeight() + startY)
-	auraConfigPanel:Show()
+	if IS_WOW_PROJECT_MIDNIGHT then
+		auraConfigPanel:Hide()
+		local optionsTable = {
+            {type = "label", get = function() return "Not available in Midnight and onwards due to API limitations." end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
+        }
+        DF:BuildMenu(auraFilterFrame, optionsTable, startX, startY, 800, true, options_text_template, options_dropdown_template, options_switch_template, true, options_slider_template, options_button_template)
+	else
+		auraConfigPanel:Show()
+	end
 	auraFilterFrame.auraConfigPanel = auraConfigPanel
 	
 	--create bottom highlights
@@ -3454,7 +3573,7 @@ Plater.CreateAuraTesting()
 					Plater.UpdateAllPlates()
 				end,
 				name = "Show Caster Name",
-				desc = "Show Caster Name (if player)",
+				desc = "Show Caster Name (if player).\nWill not work in Midnight, unfortunately.",
 			},
 			{
 				type = "select",
@@ -3564,6 +3683,7 @@ Plater.CreateAuraTesting()
 				end,
 				name = "Enrage",
 				desc = "When the unit has an enrage effect on it, show it.",
+				hidden = IS_WOW_PROJECT_MIDNIGHT,
 			},
 			--show enrages
 			{
@@ -3576,6 +3696,7 @@ Plater.CreateAuraTesting()
 				end,
 				name = "Magic",
 				desc = "When the unit has a magic buff on it, show it.",
+				hidden = IS_WOW_PROJECT_MIDNIGHT,
 			},
 			--show offensive player CDs
 			{
@@ -3588,6 +3709,7 @@ Plater.CreateAuraTesting()
 				end,
 				name = "Offensive player CDs",
 				desc = "When the unit has an offensive effect on it, show it.",
+				hidden = IS_WOW_PROJECT_MIDNIGHT,
 			},
 			--show defensive CDs
 			{
@@ -3803,6 +3925,7 @@ do
 			nocombat = true,
 			name = "Always Show" .. CVarIcon,
 			desc = "If enabled, the personal health bar is always shown.\n\n|cFFFFFF00 Important |r: 'Personal Health and Mana Bars' (in the Main Menu tab) must be enabled." .. CVarDesc,
+			hidden = true,
 		},
 
 		{
@@ -3818,6 +3941,7 @@ do
 			nocombat = true,
 			name = "Show When you Have a Target" .. CVarIcon,
 			desc = "If enabled, show the personal bar when you have a target.\n\n|cFFFFFF00 Important |r: 'Personal Health and Mana Bars' (in the Main Menu tab) must be enabled." .. CVarDesc,
+			hidden = true,
 		},
 		{
 			type = "toggle",
@@ -3832,6 +3956,7 @@ do
 			nocombat = true,
 			name = "Show In Combat" .. CVarIcon,
 			desc = "If enabled, show the personal bar when you are in combat.\n\n|cFFFFFF00 Important |r: 'Personal Health and Mana Bars' (in the Main Menu tab) must be enabled." .. CVarDesc,
+			hidden = true,
 		},
 		{
 			type = "range",
@@ -3851,6 +3976,7 @@ do
 			name = L["OPTIONS_ALPHA"] .. CVarIcon,
 			desc = "Alpha" .. CVarDesc,
 			nocombat = true,
+			hidden = true,
 		},
 		{
 			type = "range",
@@ -3870,6 +3996,7 @@ do
 			name = "Scale" .. CVarIcon,
 			desc = "Scale" .. CVarDesc,
 			nocombat = true,
+			hidden = true,
 		},
 
 		{type = "blank"},
@@ -4000,7 +4127,7 @@ do
 			name = "Reset to Automatic Position" .. CVarIcon,
 			nocombat = true,
 			width = 140,
-			hidden = IS_WOW_PROJECT_MIDNIGHT,
+			hidden = true,
 		},
 		
 		{
@@ -4069,7 +4196,7 @@ do
 			nocombat = true,
 			name = "Fixed Position" .. CVarIcon,
 			desc = "With a fixed position, personal bar won't move.\n\nTo revert this, click the button above." .. CVarDesc,
-			hidden = IS_WOW_PROJECT_MIDNIGHT,
+			hidden = true,
 		},
 		
 		--{type = "blank"},
@@ -4371,6 +4498,16 @@ do
 			usedecimals = false,
 			name = "Max width",
 			desc = "Spell name text length limitation.\n 0 = no limitation",
+		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.player.spellname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.player.spellname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
 		},
 
 		
@@ -5199,6 +5336,7 @@ local targetOptions = {
 			name = "TARGET_CVAR_LOCKTOSCREEN",
 			desc = "TARGET_CVAR_LOCKTOSCREEN_DESC",
 			nocombat = true,
+			hidden = true,
 		},
 		
 		{
@@ -5227,6 +5365,7 @@ local targetOptions = {
 			name = "Lock to Screen (Bottom Side)|cFFFF7700*|r",
 			desc = "Min space between the nameplate and the bottom of the screen. Increase this if some part of the nameplate are going out of the screen.\n\n|cFFFFFFFFDefault: 0.065|r\n\n|cFFFFFF00 Important |r: if you're having issue, manually set using these macros:\n/run SetCVar ('nameplateOtherBottomInset', '0.1')\n/run SetCVar ('nameplateLargeBottomInset', '0.15')\n\n|cFFFFFF00 Important |r: setting to 0 disables this feature.\n\n|cFFFF7700[*]|r |cFFa0a0a0CVar, saved within Plater profile and restored when loading the profile.|r",
 			nocombat = true,
+			hidden = true,
 		},
 		
 		{
@@ -5275,8 +5414,11 @@ local targetOptions = {
 		{
 			type = "toggle",
 			get = function() return Plater.db.profile.focus_indicator_enabled end,
-			set = function (self, fixedparam, value) 
+			set = function (self, fixedparam, value)
 				Plater.db.profile.focus_indicator_enabled = value
+				if (not value) then
+					Plater.HideFocusIndicator()
+				end
 				Plater.OnPlayerTargetChanged()
 			end,
 			name = "Show Focus Overlay",
@@ -5380,7 +5522,7 @@ _G.C_Timer.After(1.20, function() --~delay
 	targetOptions.language_addonId = addonId
 	targetOptions.Name = "Target Options"
 	DF:BuildMenu (targetFrame, targetOptions, startX, startY, heightSize, false, options_text_template, options_dropdown_template, options_switch_template, true, options_slider_template, options_button_template, globalCallback)
-end)
+end) --~target
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 --coloca as op��es gerais no main menu logo abaixo dos 4 bot�es
@@ -5454,7 +5596,7 @@ local relevance_options = {
 			name = "OPTIONS_NAMEPLATE_SHOW_FRIENDLY", --show friendly nameplates
 			desc = "OPTIONS_NAMEPLATE_SHOW_FRIENDLY_DESC",
 			nocombat = true,
-			hidden = IS_WOW_PROJECT_MIDNIGHT,
+			hidden = IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		{
 			type = "toggle",
@@ -5471,7 +5613,7 @@ local relevance_options = {
 			name = "OPTIONS_NAMEPLATE_SHOW_FRIENDLY", --show friendly nameplates
 			desc = "OPTIONS_NAMEPLATE_SHOW_FRIENDLY_DESC",
 			nocombat = true,
-			hidden = not IS_WOW_PROJECT_MIDNIGHT,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		{
 			type = "toggle",
@@ -5486,7 +5628,7 @@ local relevance_options = {
 				end
 			end,
 			nocombat = true,
-			name = L["OPTIONS_ENABLED"] .. CVarIcon,
+			name = "Show Friendly NPCs" .. CVarIcon,
 			desc = string.format(L["Show nameplate for friendly npcs.\n\n|cFFFFFF00 Important |r: This option is dependent on the client`s nameplate state (on/off).\n\n|cFFFFFF00 Important |r: when disabled but enabled on the client through (%s), the healthbar isn't visible but the nameplate is still clickable."] .. CVarDesc,  (GetBindingKey ("FRIENDNAMEPLATES") or "")),
 		},
 
@@ -5502,10 +5644,37 @@ local relevance_options = {
 					self:SetValue (GetCVarBool ("nameplateShowOnlyNameForFriendlyPlayerUnits"))
 				end
 			end,
-			name = "Hide Friendly Health Bar|cFFFF7700*|r", --show friendly nameplates
-			desc = "Hide Friendly Health Bar\nCVar: nameplateShowOnlyNameForFriendlyPlayerUnits",
+			name = "OPTIONS_NAMEPLATE_HIDE_FRIENDLY_HEALTH",
+			desc = "OPTIONS_NAMEPLATE_HIDE_FRIENDLY_HEALTH_DESC",
 			nocombat = true,
-			hidden = not IS_WOW_PROJECT_MIDNIGHT,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
+		},
+
+		{
+			type = "toggle",
+			boxfirst = true,
+			get = function() return Plater.db.profile.hide_friendly_npc_healthbar end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.hide_friendly_npc_healthbar = value
+			end,
+			name = "Hide Friendly NPCs Health Bar", --show friendly nameplates
+			desc = "Hide Friendly NPCs Health Bar\nWill require the healthbars to be hidden and shown again to take effect after changing.",
+			nocombat = true,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
+		},
+
+		{
+			type = "toggle",
+			boxfirst = true,
+			get = function() return Plater.db.profile.hide_realm_name_on_blizzard end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.hide_realm_name_on_blizzard = value
+				Plater.UpdateBaseNameplateOptions()
+			end,
+			name = "Hide Realm Names",
+			desc = "Hide realm names on blizzard nameplates.",
+			nocombat = true,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5525,6 +5694,7 @@ local relevance_options = {
 			name = "OPTIONS_NAMEPLATE_HIDE_FRIENDLY_HEALTH",
 			desc = "OPTIONS_NAMEPLATE_HIDE_FRIENDLY_HEALTH_DESC",
 			nocombat = true,
+			hidden = IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5544,7 +5714,7 @@ local relevance_options = {
 			name = "Class-Color Blizzard Names|cFFFF7700*|r",
 			desc = "Class coloring for blizzard nameplate names",
 			nocombat = true,
-			hidden = not IS_WOW_PROJECT_MIDNIGHT,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5599,7 +5769,7 @@ local relevance_options = {
 			nocombat = true,
 		},
 		
-		{type = "blank"},
+		{type = "blank", hidden = IS_WOW_PROJECT_MIDNIGHT_API},
 		
 		{
 			type = "toggle",
@@ -5617,7 +5787,7 @@ local relevance_options = {
 			name = "OPTIONS_NAMEPLATES_STACKING",
 			desc = "OPTIONS_NAMEPLATES_STACKING_DESC",
 			nocombat = true,
-			hidden = IS_WOW_PROJECT_MIDNIGHT,
+			hidden = IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5636,7 +5806,7 @@ local relevance_options = {
 			name = "Stacking Enemy Nameplates",
 			desc = "OPTIONS_NAMEPLATES_STACKING_DESC",
 			nocombat = true,
-			hidden = not IS_WOW_PROJECT_MIDNIGHT,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5655,7 +5825,7 @@ local relevance_options = {
 			name = "Stacking Friendly Nameplates",
 			desc = "OPTIONS_NAMEPLATES_STACKING_DESC",
 			nocombat = true,
-			hidden = not IS_WOW_PROJECT_MIDNIGHT,
+			hidden = not IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
 		{
@@ -5676,10 +5846,10 @@ local relevance_options = {
 			name = "OPTIONS_NAMEPLATES_OVERLAP",
 			desc = "OPTIONS_NAMEPLATES_OVERLAP_DESC",
 			nocombat = true,
-			hidden = IS_WOW_PROJECT_MIDNIGHT,
+			hidden = IS_WOW_PROJECT_MIDNIGHT_API,
 		},
 		
-		{type = "blank", hidden = not IS_WOW_PROJECT_MIDNIGHT},
+		{type = "blank", hidden = not IS_WOW_PROJECT_MIDNIGHT_API},
 		
 		{
 			type = "range",
@@ -5691,8 +5861,8 @@ local relevance_options = {
 					Plater:Msg (L["OPTIONS_ERROR_CVARMODIFY"])
 				end
 			end,
-			min = IS_WOW_PROJECT_MAINLINE and 0 or 20, --20y for tbc and classic
-			max = (IS_WOW_PROJECT_MAINLINE and 60) or ((IS_WOW_PROJECT_CLASSIC_TBC or IS_WOW_PROJECT_CLASSIC_WRATH) and 41) or 20, --41y for tbc, 20y for classic era
+			min = IS_WOW_PROJECT_MIDNIGHT_API and 0 or 20, --20y for tbc and classic
+			max = (IS_WOW_PROJECT_MIDNIGHT_API and 60) or ((IS_WOW_PROJECT_CLASSIC_TBC or IS_WOW_PROJECT_CLASSIC_WRATH) and 41) or 20, --41y for tbc, 20y for classic era
 			step = 1,
 			name = "View Distance" .. CVarIcon,
 			desc = "How far you can see nameplates (in yards).\n\n|cFFFFFFFFCurrent limitations: Retail = 60y, TBC = 20-41y, Classic = 20y|r" .. CVarDesc,
@@ -5710,7 +5880,7 @@ local relevance_options = {
 				end
 			end,
 			min = 0,
-			max = (IS_WOW_PROJECT_MAINLINE and 60) or ((IS_WOW_PROJECT_CLASSIC_TBC or IS_WOW_PROJECT_CLASSIC_WRATH) and 0) or 0, --not available for classic/wrath
+			max = (IS_WOW_PROJECT_MIDNIGHT_API and 60) or ((IS_WOW_PROJECT_CLASSIC_TBC or IS_WOW_PROJECT_CLASSIC_WRATH) and 0) or 0, --not available for classic/wrath
 			step = 1,
 			name = "Player View Distance" .. CVarIcon,
 			desc = "How far you can see player nameplates (in yards).\n\n|cFFFFFFFFLimitations: Retail = 60y, TBC/Classic: not available|r" .. CVarDesc,
@@ -6045,6 +6215,7 @@ local relevance_options = {
 			name = "Occluded Alpha Multiplier" .. CVarIcon,
 			desc = "Alpha multiplyer for 'occluded' plates (when they are not in line of sight)." .. CVarDesc,
 			nocombat = true,
+			disableif = function() return not Plater.db.profile.honor_blizzard_plate_alpha end,
 		},		
 
 		{type = "blank"},
@@ -6100,6 +6271,7 @@ local relevance_options = {
 			name = "OPTIONS_AMOUNT", --No Combat Alpha Amount
 			desc = "OPTIONS_NOCOMBATALPHA_AMOUNT_DESC",
 			usedecimals = true,
+			disableif = function() return not Plater.db.profile.not_affecting_combat_enabled end,
 		},
 
 		{type = "blank"},
@@ -6674,6 +6846,25 @@ local relevance_options = {
 			name = "OPTIONS_YOFFSET",
 			desc = "OPTIONS_MOVE_VERTICAL",
 		},
+
+		{type = "blank"},
+
+		{
+		type = "range",
+		get = function() return Plater.db.profile.health_cutoff_alpha end,
+		set = function (self, fixedparam, value) 
+			Plater.db.profile.health_cutoff_alpha = value
+			Plater.RefreshDBUpvalues()
+			Plater.GetHealthCutoffValue()
+		end,
+		min = 0,
+		max = 1,
+		step = 0.01,
+		usedecimals = true,
+		thumbscale = 1.8,
+		name = "Execute Alpha",
+		desc = "Execute Alpha",
+	},
 	}
 
 	for _, t in ipairs (options_table1_continue2) do
@@ -6805,6 +6996,7 @@ end
 			end,
 			name = "Only Damaged Players",
 			desc = "Hide the health bar when a friendly character has full health.",
+			hidden = IS_WOW_PROJECT_MIDNIGHT,
 		},
 		{
 			type = "toggle",
@@ -7023,8 +7215,6 @@ end
 			desc = "Height of the health bar when in combat.",
 		},
 		
-		{type = "blank"},
-		
 		--cast bar size out of combat
 		{type = "label", get = function() return "Cast Bar Size out of Combat:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 		{
@@ -7186,6 +7376,16 @@ end
 			name = "Max width",
 			desc = "Name text length limitation.\n 0 = no limitation",
 		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.friendlyplayer.actorname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.friendlyplayer.actorname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
+		},
 		
 		--cast text size
 		{type = "breakline"},
@@ -7306,6 +7506,16 @@ end
 			usedecimals = false,
 			name = "Max width",
 			desc = "Spell name text length limitation.\n 0 = no limitation",
+		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.friendlyplayer.spellname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.friendlyplayer.spellname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
 		},
 		
 		
@@ -7957,8 +8167,6 @@ end
 			desc = "Height of the health bar when in combat.",
 		},
 		
-		{type = "blank"},
-		
 		--cast bar size out of combat
 		{type = "label", get = function() return "Cast Bar Size out of Combat:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 		{
@@ -8121,6 +8329,16 @@ end
 			name = "Max width",
 			desc = "Name text length limitation.\n 0 = no limitation",
 		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.enemyplayer.actorname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.enemyplayer.actorname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
+		},
 		
 		{type = "breakline"},
 		
@@ -8240,6 +8458,16 @@ end
 			usedecimals = false,
 			name = "Max width",
 			desc = "Spell name text length limitation.\n 0 = no limitation",
+		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.enemyplayer.spellname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.enemyplayer.spellname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
 		},
 		
 		--level text settings
@@ -8882,8 +9110,6 @@ end
 			desc = "Height of the health bar when in combat.",
 		},
 		
-		{type = "blank"},
-		
 		--cast bar size out of combat
 		{type = "label", get = function() return "Cast Bar Size out of Combat:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 		{
@@ -9061,6 +9287,16 @@ end
 			name = "Max width",
 			desc = "Name text length limitation.\n 0 = no limitation",
 		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.friendlynpc.actorname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.friendlynpc.actorname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
+		},
 		
 		{type = "breakline"},
 		
@@ -9180,6 +9416,16 @@ end
 			usedecimals = false,
 			name = "Max width",
 			desc = "Spell name text length limitation.\n 0 = no limitation",
+		},
+		{
+			type = "toggle",
+			get = function() return Plater.db.profile.plate_config.friendlynpc.spellname_text_wrap end,
+			set = function (self, fixedparam, value) 
+				Plater.db.profile.plate_config.friendlynpc.spellname_text_wrap = value
+				Plater.UpdateAllPlates()
+			end,
+			name = "Text wrap",
+			desc = "Enables/Disables text wrapping to multi-line.",
 		},
 
 		{type = "blank"},
@@ -10095,7 +10341,6 @@ end
 				name = "OPTIONS_HEIGHT",
 				desc = "Height of the health bar when in combat.",
 			},
-			{type = "blank"},
 			--cast bar size out of combat
 			{type = "label", get = function() return "Cast Bar Size out of Combat:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 			{
@@ -10272,6 +10517,16 @@ end
 				name = "Max width",
 				desc = "Name text length limitation.\n 0 = no limitation",
 			},
+			{
+				type = "toggle",
+				get = function() return Plater.db.profile.plate_config.enemynpc.actorname_text_wrap end,
+				set = function (self, fixedparam, value) 
+					Plater.db.profile.plate_config.enemynpc.actorname_text_wrap = value
+					Plater.UpdateAllPlates()
+				end,
+				name = "Text wrap",
+				desc = "Enables/Disables text wrapping to multi-line.",
+			},
 			
 			{type = "breakline"},
 			
@@ -10391,6 +10646,16 @@ end
 				usedecimals = false,
 				name = "Max width",
 				desc = "Spell name text length limitation.\n 0 = no limitation",
+			},
+			{
+				type = "toggle",
+				get = function() return Plater.db.profile.plate_config.enemynpc.spellname_text_wrap end,
+				set = function (self, fixedparam, value) 
+					Plater.db.profile.plate_config.enemynpc.spellname_text_wrap = value
+					Plater.UpdateAllPlates()
+				end,
+				name = "Text wrap",
+				desc = "Enables/Disables text wrapping to multi-line.",
 			},
 			
 			{type = "blank"},
@@ -11114,412 +11379,7 @@ end
 --> ~auto ãuto
 
 	--autoFrame
-		
-	local auto_options = {
-		{type = "label", get = function() return "Combat toggle:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat_enabled end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat_enabled = value
-				
-				Plater.RefreshDBUpvalues()
-				Plater.UpdateAllPlates()
-				Plater.RefreshAutoToggle()
-			end,
-			name = L["OPTIONS_ENABLED"],
-			desc = "When enabled, Plater will enable or disable nameplates and healthbars based on the settings below, when the player enters or leaves combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.enemy_ic end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.enemy_ic = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Enemy Nameplates in combat",
-			desc = "Automatically enable / disable enemy nameplates in combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.enemy_ooc end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.enemy_ooc = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Enemy Nameplates out of combat",
-			desc = "Automatically enable / disable enemy nameplates out of combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.friendly_ic end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.friendly_ic = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Friendly Nameplates in combat",
-			desc = "Automatically enable / disable friendly nameplates in combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.friendly_ooc end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.friendly_ooc = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Friendly Nameplates out of combat",
-			desc = "Automatically enable / disable friendly nameplates out of combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.blizz_healthbar_ic end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.blizz_healthbar_ic = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Hide Blizzard Healthbars in combat",
-			desc = "Automatically enable / disable showing blizzard nameplate healthbars in combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.blizz_healthbar_ooc end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.blizz_healthbar_ooc = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Hide Blizzard Healthbars out of combat",
-			desc = "Automatically enable / disable showing blizzard nameplate healthbars out of combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.always_show_ic end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.always_show_ic = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Enable 'Always Show Nameplates' in combat",
-			desc = "Automatically enable / disable the 'always show' option in combat.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_combat.always_show_ooc end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_combat.always_show_ooc = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Enable 'Always Show Nameplates' out of combat",
-			desc = "Automatically enable / disable the 'always show' option out of combat.",
-		},
-		
-		{type = "blank"},
-		
-		{type = "label", get = function() return "Raid and Party:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
 
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_inside_raid_dungeon.hide_enemy_player_pets end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_inside_raid_dungeon.hide_enemy_player_pets = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Hide Enemy Pets",
-			desc = "Disable show enemy pets within a raid or a dungeon.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_inside_raid_dungeon.hide_enemy_player_totems end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_inside_raid_dungeon.hide_enemy_player_totems = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "Hide Enemy Totems",
-			desc = "Disable show enemy totems within a raid or a dungeon.",
-		},
-		
-		{type = "breakline"},
-		{type = "breakline"},
-		
-		{type = "label", get = function() return "Friendly Nameplates:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly_enabled end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly_enabled = value
-				
-				Plater.RefreshDBUpvalues()
-				Plater.UpdateAllPlates()
-				Plater.RefreshAutoToggle()
-			end,
-			name = "OPTIONS_ENABLED",
-			desc = "When enabled, Plater will enable or disable friendly plates based on the settings below.",
-		},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly ["party"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly ["party"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Dungeons",
-			desc = "Show friendly nameplates when inside dungeons.",
-		},	
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly ["raid"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly ["raid"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Raid",
-			desc = "Show friendly nameplates when inside raids.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly ["arena"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly ["arena"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Arena / BG",
-			desc = "Show friendly nameplates when inside arena or battleground.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly ["cities"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly ["cities"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Major Cities",
-			desc = "Show friendly nameplates when inside a major city.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_friendly ["world"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_friendly ["world"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Open World",
-			desc = "Show friendly nameplates when at any place not listed on the other options.",
-		},
-		
-		{type = "blank"},
-		
-		{type = "label", get = function() return "Enemy Nameplates:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy_enabled end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy_enabled = value
-				
-				Plater.RefreshDBUpvalues()
-				Plater.UpdateAllPlates()
-				Plater.RefreshAutoToggle()
-			end,
-			name = L["OPTIONS_ENABLED"],
-			desc = "When enabled, Plater will enable or disable enemy plates based on the settings below.",
-		},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy ["party"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy ["party"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Dungeons",
-			desc = "Show enemy nameplates when inside dungeons.",
-		},	
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy ["raid"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy ["raid"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Raid",
-			desc = "Show enemy nameplates when inside raids.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy ["arena"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy ["arena"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Arena / BG",
-			desc = "Show enemy nameplates when inside arena or battleground.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy ["cities"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy ["cities"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Major Cities",
-			desc = "Show enemy nameplates when inside a major city.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_enemy ["world"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_enemy ["world"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Open World",
-			desc = "Show enemy nameplates when at any place not listed on the other options.",
-		},
-		
-		{type = "breakline"},
-		{type = "breakline"},
-		
-		{type = "label", get = function() return "Stacking Nameplates:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking_enabled end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking_enabled = value
-				
-				Plater.RefreshDBUpvalues()
-				Plater.UpdateAllPlates()
-				Plater.RefreshAutoToggle()
-			end,
-			name = "OPTIONS_ENABLED",
-			desc = "When enabled, Plater will enable or disable stacking nameplates based on the settings below.\n\n|cFFFFFF00 Important |r: only toggle on if 'Stacking Nameplates' is enabled in the General Settings tab.",
-		},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking ["party"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking ["party"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Dungeons",
-			desc = "Set stacking on when inside dungeons.",
-		},	
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking ["raid"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking ["raid"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Raid",
-			desc = "Set stacking on when inside raids.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking ["arena"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking ["arena"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Arena / BG",
-			desc = "Set stacking on when inside arena or battleground.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking ["cities"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking ["cities"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Major Cities",
-			desc = "Set stacking on when inside a major city.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_stacking ["world"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_stacking ["world"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Open World",
-			desc = "Set stacking on when at any place not listed on the other options.",
-		},
-		
-		{type = "blank"},
-		{type = "label", get = function() return "'Always Show Nameplates':" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE")},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show_enabled end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show_enabled = value
-				
-				Plater.RefreshDBUpvalues()
-				Plater.UpdateAllPlates()
-				Plater.RefreshAutoToggle()
-			end,
-			name = "OPTIONS_ENABLED",
-			desc = "When enabled, Plater will enable or disable 'always show nameplates' based on the settings below.",
-		},
-		
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show ["party"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show ["party"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Dungeons",
-			desc = "Set 'always show nameplates' on when inside dungeons.",
-		},	
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show ["raid"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show ["raid"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Raid",
-			desc = "Set 'always show nameplates' on when inside raids.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show ["arena"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show ["arena"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Arena / BG",
-			desc = "Set 'always show nameplates' on when inside arena or battleground.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show ["cities"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show ["cities"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Major Cities",
-			desc = "Set 'always show nameplates' on when inside a major city.",
-		},
-		{
-			type = "toggle",
-			get = function() return Plater.db.profile.auto_toggle_always_show ["world"] end,
-			set = function (self, fixedparam, value) 
-				Plater.db.profile.auto_toggle_always_show ["world"] = value
-				Plater.RefreshAutoToggle()
-			end,
-			name = "In Open World",
-			desc = "Set 'always show nameplates' on when at any place not listed on the other options.",
-		},
-	}
-	
-	_G.C_Timer.After(1.2, function() --~delay
-		auto_options.always_boxfirst = true
-		auto_options.language_addonId = addonId
-		auto_options.Name = "Auto Options"
-		DF:BuildMenu (autoFrame, auto_options, startX, startY, heightSize, false, options_text_template, options_dropdown_template, options_switch_template, true, options_slider_template, options_button_template, globalCallback)	
-	end)
 
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -11760,7 +11620,7 @@ end
 		
 		{type = "breakline"},
 	
-		{type = "label", get = function() return "Tank or DPS Colors:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE"), hidden = not IS_WOW_PROJECT_NOT_MAINLINE},
+		{type = "label", get = function() return "Tank or DPS Colors:" end, text_template = DF:GetTemplate ("font", "ORANGE_FONT_TEMPLATE"), hidden = IS_WOW_PROJECT_MAINLINE},
 			
 		{
 			type = "toggle",
@@ -11771,7 +11631,7 @@ end
 			end,
 			name = "OPTIONS_THREAT_CLASSIC_USE_TANK_COLORS",
 			desc = "OPTIONS_THREAT_CLASSIC_USE_TANK_COLORS",
-			hidden = not IS_WOW_PROJECT_NOT_MAINLINE
+			hidden = IS_WOW_PROJECT_MAINLINE
 		},
 	
 		{type = "blank", hidden = not IS_WOW_PROJECT_NOT_MAINLINE},
@@ -11877,6 +11737,7 @@ end
 			end,
 			name = "Don't override Threat colors",
 			desc = "Threat coloring will have priority over unit type colors.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 		
 		{type = "blank"},
@@ -11894,6 +11755,7 @@ end
 			end,
 			name = "Boss",
 			desc = "Color for raid or dungeon bosses.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 		{
 			type = "color",
@@ -11908,6 +11770,7 @@ end
 			end,
 			name = "Miniboss",
 			desc = "Color for minibosses.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 		{
 			type = "color",
@@ -11922,6 +11785,7 @@ end
 			end,
 			name = "Caster",
 			desc = "Color for caster units.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 
 		{type = "blank"},
@@ -11940,6 +11804,7 @@ end
 			end,
 			name = "Enable elite",
 			desc = "Will override non-elite colors as 'elite'.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 		{
 			type = "color",
@@ -11955,6 +11820,7 @@ end
 			name = "Elite",
 			desc = "Color for elite units.",
 			id = "UNIT_TYPE_ELITE_COLOR_PICKER",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 
 		{type = "blank"},
@@ -11973,6 +11839,7 @@ end
 			end,
 			name = "Enable trivial",
 			desc = "Will override non-elite colors as 'trivial'.",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 		{
 			type = "color",
@@ -11988,6 +11855,7 @@ end
 			name = "Trivial",
 			desc = "Color for non-elite/trivial units.",
 			id = "UNIT_TYPE_TRIVIAL_COLOR_PICKER",
+			disableif = function() return not Plater.db.profile.unit_type_coloring_enabled end,
 		},
 	}
 	

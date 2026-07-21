@@ -335,8 +335,14 @@ local function GetKeywordMenu(rootDescription, index, callbackRegistry, event)
   for _, group in ipairs(groups) do
     local root = rootDescription:CreateButton(group.label)
     for _, entry in ipairs(group.elements) do
-      root:CreateButton(entry, function()
+      local button = root:CreateButton(entry, function()
         callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.Keyword, entry), index)
+      end)
+      button:SetOnEnter(function()
+        callbackRegistry:TriggerEvent("OnMenuKeywordEnter", entry)
+      end)
+      button:SetOnLeave(function()
+        callbackRegistry:TriggerEvent("OnMenuKeywordLeave", entry)
       end)
       root:SetScrollMode(25 * 20)
     end
@@ -597,10 +603,10 @@ function TermButtonMixin:OnLoad()
   self.AuctionValueGoldInput:SetScript("OnTextChanged", function()
     local text = self.AuctionValueGoldInput:GetText()
     if not text:match("^%d+$") then
-      self.component.value[1] = self.component.value[1] - math.floor(self.component.value[1] / 10000) + self.component.value[1]%10000
-      self.AuctionValueGoldInput:SetText("0")
+      self.component.value[1] = self.component.value[1]%10000
+      self.AuctionValueGoldInput:SetText("")
     else
-      self.component.value[1] = self.component.value[1] - math.floor(self.component.value[1]) + self.component.value[1]%10000 + tonumber(text) * 10000
+      self.component.value[1] = self.component.value[1]%10000 + tonumber(text) * 10000
       self.AuctionValueGoldInput:SetText(math.floor(self.component.value[1]/10000))
     end
     if self.AuctionValueGoldInput:GetText() == "" or self.AuctionValueGoldInput:GetText() == "0" then
@@ -1260,6 +1266,7 @@ function Syndicator.Search.GetSearchBuilder(parent)
   cb:OnLoad()
   cb:GenerateCallbackEvents({
     "Insert", "Swap", "Delete", "Wrap", "Unwrap", "Copy", "Paste", "OnChange", "OnResize", "OnSkin",
+    "OnMenuKeywordEnter", "OnMenuKeywordLeave",
   })
 
   local root = CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Any, {})

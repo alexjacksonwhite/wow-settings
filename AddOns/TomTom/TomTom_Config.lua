@@ -1,6 +1,6 @@
 local addonName, addon = ...
 
-local L = TomTomLocals
+local L = addon.L
 
 local function createconfig()
 	local options = {}
@@ -86,17 +86,26 @@ local function createconfig()
 				width = "double",
 				arg = "block.lock",
 			},
-			accuracy = {
+			printwaycommand = {
 				order = 4,
+				type = "toggle",
+				name = L["Print a /way command when right-clicking the coordinate block"],
+				desc = L["Prints a version of the /way command that can be shared with others to your chat, when right-clicking the coordinate block"],
+				width = "double",
+				arg = "block.showWayCommand",
+			},
+			accuracy = {
+				order = 5,
 				type = "range",
 				name = L["Coordinate Accuracy"],
 				desc = L["Coordinates can be displayed as simple XX, YY coordinate, or as more precise XX.XX, YY.YY.  This setting allows you to control that precision"],
+				width = "double",
 				min = 0, max = 2, step = 1,
 				arg = "block.accuracy",
 			},
             coords_throttle = {
 				type = "range",
-				order = 5,
+				order = 6,
 				name = L["Update throttle"],
 				desc = L["Controls the frequency of updates for the coordinate block."],
 				width = "double",
@@ -104,7 +113,7 @@ local function createconfig()
 				arg = "block.throttle",
 			},
 			display = {
-				order = 5,
+				order = 7,
 				type = "group",
 				inline = true,
 				name = L["Display Settings"],
@@ -1022,7 +1031,11 @@ local function createconfig()
 				name = L["Show minimap button to open TomTom-Paste window"],
 				desc = L["Enables or disables the showing of a minimap button to toggle the paste window."],
 				width = "double",
-				arg = "paste.minimap_button",
+				get = function() return not TomTom.db.profile.paste.button.hide end,
+				set = function(info, value)
+					TomTom.db.profile.paste.button.hide = not value
+					TomTom:PasteConfigChanged()
+				end,
 			},
 			enableAddonCompartment = {
 				order = 3,
@@ -1030,7 +1043,19 @@ local function createconfig()
 				name = L["Show addon compartment button to open TomTom-Paste window"],
 				desc = L["Enables or disables the showing of an addon-compartment button to toggle the paste window."],
 				width = "double",
-				arg = "paste.addon_compartment_button",
+				get = function() return TomTom.db.profile.paste.addon_compartment end,
+				set = function(info, value)
+					TomTom.db.profile.paste.addon_compartment = value
+					TomTom:PasteConfigChanged()
+				end,
+			},
+			autoclose = {
+				order = 4,
+				type = "toggle",
+				name = L["Auto-close paste window after submitting"],
+				desc = L["Automatically hides the paste window after submitting"],
+				width = "double",
+				arg = "paste.autoclose",
 			},
 		}
 	}

@@ -1,3 +1,141 @@
+# 3.22.0
+
+## Changes
+
+Updated for patch 12.0.7.
+
+### BoEs
+
+BoEs looted during a boss fight will now be sent to the group leader after the fight ends.
+
+## Bugfixes
+
+- *Award later now works with group loot*
+
+# 3.21.1
+
+## Changes
+
+### Bonus rolls
+
+Bonus rolls now shows up beneath the Voting Frame.
+
+### History
+
+Added option for toggling the recording of bonus rolls.
+
+## Bugfixes
+
+- *Awards sent to guild wouldn't be properly recorded for non-raid members.*
+- *Fixed issue with award later trade timer warning.*
+- *"Disabled" status wouldn't show up in the Version Frame status.*
+
+# 3.21.0
+
+Updated for patch 12.0.5
+
+## Bugfixes
+
+- *Fixed occasional issue when trading caused by secrets.*
+- *Fixed issue in version checker causing guild members to show up multiple times.*
+- *Fixed issues storing instance data for the history (#274).*
+
+# 3.20.4
+
+## Changes
+
+More data sync improvements.
+
+### Cosmic Ritual Stone
+
+When the group leader acquires this toy it becomes unwinnable for them, which causes it to be destroyed when everyone else passes, thus it will now be completely ignored.
+
+
+# 3.20.3
+
+## Bugfixes
+
+- *Fixed issue with transmog autopass (#273) - thanks to peti446 for PR.*
+- *Fixed secret error introduced with weekly reset.*
+
+# 3.20.2
+
+## Bugfixes
+
+- *Demon Hunters no longer auto passes on intellect weapons they can equip (Devourer).*
+
+# 3.20.1
+
+## Changes
+
+### Decor/Housing items
+
+Decor items have been confirmed tradeable personal loot, so removed the option for group loot to ignore them.
+
+By default decor items are now ignored, but added an option to revert that if you so desire.
+
+### Data sync
+
+Added additional code that should help with data syncing after player reloads or joins after RCLootCouncil is enabled for the raid.
+
+# 3.20.0
+
+## Changes
+
+### Decor/Housing items
+
+Decor items are now ignored until confirmed tradeable.
+
+Added an option to enable group looting them - disabled by default.
+
+### Ignore options
+
+Removed ignore options for retail version as it haven't served a real purpose since the introduction of group loot. Let me know if you really require a group loot ignore option.
+
+# 3.19.6
+
+## Bugfixes
+
+- *More secret variable fixes - should be the last one.*
+
+# 3.19.5
+
+## Bugfixes
+
+- *More secret variable fixes - hopefully the last one.*
+
+# 3.19.4
+
+## Bugfixes
+
+- *More secret variable fixes.*
+
+# 3.19.3
+
+## Bugfixes
+
+- *Another secret variable fix.*
+
+# 3.19.2
+
+Fixed toc issue making v3.19.1 incompatible.
+
+## Changes
+
+Added Midnight trinkets and tokens data.
+
+### Auto pass
+
+Clarified Auto Pass options and descriptions.
+
+Disabling auto passing now disables the related options.
+
+## Bugfixes
+
+- *Fixed Session Frame item sorting being broken for 5 years.*
+- *No longer allows alt-click awarding when comms are restricted.*
+- *Fixed issues related to secret variables.*
+
 # 3.19.0
 
 Updated for Midnight pre-patch.

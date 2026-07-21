@@ -4,8 +4,31 @@ local CopyTable = CopyTable -- Our function doesn't exist yet.
 local next = next
 
 P.gridSize = 64
+P.gridLineWidth = 1
 P.hideTutorial = true
 P.dbConverted = nil -- use this to let DBConversions run once per profile
+
+E.AuraDefaults = {
+	useBlocklist = false,
+	isAuraCrowdControl = false,
+	isAuraCrowdControlPlayer = false,
+	isAuraBigDefensive = false,
+	isAuraBigDefensivePlayer = false,
+	isAuraRaidInCombat = false,
+	isAuraRaidInCombatPlayer = false,
+	isAuraRaidPlayerDispellable = false,
+	isAuraExternalDefensive = false,
+	isAuraExternalDefensivePlayer = false,
+	isAuraCancelable = false,
+	isAuraCancelablePlayer = false,
+	notAuraCancelable = false,
+	notAuraCancelablePlayer = false,
+	isAuraPlayer = false,
+	isAuraRaid = false,
+	isAuraRaidPlayer = false,
+	isAuraPermanent = false,
+	isAuraPermanentPlayer = false
+}
 
 --Core
 P.general = {
@@ -103,7 +126,6 @@ P.general = {
 
 		-- These dont exist in Blizzards color table
 		Bleed = { r = 1, g = 0.2, b = 0.6, a = 1 },
-		EnemyNPC = { r = 1, g = 0.85, b = 0.2, a = 1 },
 		BadDispel = { r = 0.05, g = 0.85, b = 0.94, a = 1 },
 		Stealable = { r = 0.93, g = 0.91, b = 0.55, a = 1 },
 	},
@@ -132,7 +154,22 @@ P.general = {
 	},
 	rotationAssist = {
 		nextcast = { r = 0.20, g = 0.60, b = 0.95, a = 0.9 },
-		alternative = { r = 0.40, g = 0.99, b = 0.20, a = 0.9 }
+		alternative = { r = 0.40, g = 0.99, b = 0.20, a = 0.9 },
+		spells = {
+			HUNTER = {},
+			WARRIOR = {},
+			ROGUE = {},
+			MAGE = {},
+			PRIEST = {},
+			EVOKER = {},
+			SHAMAN = {},
+			WARLOCK = {},
+			DEMONHUNTER = {},
+			DEATHKNIGHT = {},
+			DRUID = {},
+			MONK = {},
+			PALADIN = {}
+		}
 	},
 	customGlow = {
 		style = 'Pixel Glow',
@@ -263,8 +300,10 @@ P.general = {
 	},
 	privateAuras = {
 		enable = true,
+		clickThrough = false,
 		countdownFrame = true,
-		countdownNumbers = true,
+		countdownNumbers = false,
+		borderScale = 2,
 		icon = {
 			offset = 3,
 			point = 'LEFT',
@@ -278,6 +317,8 @@ P.general = {
 			offsetY = -1
 		},
 		parent = {
+			invertAnchor = true,
+			anchorPoint = 'CENTER',
 			point = 'TOP',
 			offsetX = 0,
 			offsetY = 0
@@ -316,8 +357,6 @@ P.general = {
 		countyOffset = 2,
 	},
 	cooldownManager = {
-		swipeColorSpell = { r = 0, g = 0, b = 0, a = 0.6 },
-		swipeColorAura = { r = 0, g = 1, b = 0.9, a = 0.6 },
 		nameFont = 'Expressway',
 		nameFontSize = 14,
 		nameFontOutline = 'OUTLINE',
@@ -601,10 +640,6 @@ local NP_Auras = {
 	growthX = 'RIGHT',
 	growthY = 'UP',
 	onlyShowPlayer = false,
-	isAuraPlayer = false,
-	isAuraRaid = false,
-	isAuraNameplate = false,
-	isAuraDefensive = false,
 	useMidnight = false,
 	stackAuras = true,
 	filter = 'HELPFUL',
@@ -632,6 +667,10 @@ local NP_Auras = {
 	priority = ''
 }
 
+for key, value in next, E.AuraDefaults do
+	NP_Auras[key] = value
+end
+
 local NP_Health = {
 	enable = true,
 	height = 10,
@@ -639,6 +678,7 @@ local NP_Health = {
 	healPrediction = true,
 	useClassColor = true,
 	useClassificationColor = false,
+	useClassificationColorInInstance = false,
 	smoothbars = false,
 	text = {
 		enable = true,
@@ -699,6 +739,7 @@ local NP_PvPClassificationIndicator = {
 local NP_Portrait = {
 	enable = false,
 	position = 'RIGHT',
+	classicon = true,
 	specicon = E.Retail,
 	keepSizeRatio = true,
 	height = 28,
@@ -757,7 +798,6 @@ local NP_Castbar = {
 	hideSpellName = false,
 	hideTime = false,
 	smoothbars = false,
-	spellRename = true,
 	sourceInterrupt = true,
 	sourceInterruptClassColor = true,
 	castTimeFormat = 'CURRENT',
@@ -819,10 +859,11 @@ local NP_QuestIcon = {
 
 local NP_PrivateAuras = CopyTable(P.general.privateAuras)
 NP_PrivateAuras.enable = false
+NP_PrivateAuras.borderScale = 1
 NP_PrivateAuras.icon.size = 20
+NP_PrivateAuras.clickThrough = true
 NP_PrivateAuras.parent.point = 'BOTTOM'
 NP_PrivateAuras.duration.enable = false
-NP_PrivateAuras.countdownNumbers = false
 
 --NamePlate
 P.nameplates = {
@@ -838,13 +879,14 @@ P.nameplates = {
 	nameColoredGlow = false,
 	overlapH = 0.8,
 	overlapV = 1.1,
-	persistentFriendlyNP = false,
+	classColorNames = false,
+	useBlizzardAuras = false,
 	showEnemyCombat = 'DISABLED',
 	showFriendlyCombat = 'DISABLED',
 	statusbar = 'ElvUI Norm',
 	thinBorders = true,
+	multiplier = 0.35,
 	clickThrough = {
-		personal = false,
 		friendly = false,
 		enemy = false,
 	},
@@ -864,9 +906,10 @@ P.nameplates = {
 		beingTankedByTank = true,
 		goodScale = 1,
 		badScale = 1,
-		useThreatColor = true,
 		indicator = false,
-		useSoloColor = false,
+		useThreatColor = true,
+		useThreatClassification = true,
+		useSoloColor = false
 	},
 	widgets = {
 		below = true,
@@ -881,9 +924,9 @@ P.nameplates = {
 		lowHealthColor = { r = 1, g = 1, b = 0.3, a = 1 },
 		lowHealthHalf = { r = 1, g = 0.3, b = 0.3, a = 1 },
 		tapped = { r = 0.6, g = 0.6, b = 0.6, a = 1 },
-		castColor = { r = 0.4, g = 0.4, b = 0.4, a = 1 },
-		castNoInterruptColor = { r = 0.78, g = 0.25, b = 0.25, a = 1 },
-		castInterruptedColor = { r = 0.20, g = 0.20, b = 0.20, a = 1 },
+		castColor = { r = 0.4, g = 0.4, b = 0.4, a = 0.9 },
+		castNoInterruptColor = { r = 0.78, g = 0.25, b = 0.25, a = 0.9 },
+		castInterruptedColor = { r = 0.20, g = 0.20, b = 0.20, a = 0.9 },
 		castbarDesaturate = true,
 		chargingRunes = true,
 		runeBySpec = true,
@@ -891,10 +934,10 @@ P.nameplates = {
 			worldboss = { r = 0.81, g = 0.69, b = 0, a = 1 },
 			rareelite = { r = 0, g = 0.74, b = 0.61, a = 1 },
 			rare = { r = 0.27, g = 0.72, b = 0, a = 1 },
-			eliteBoss = { r = 0.85, g = 0, b = 0.30, a = 1 },
+			eliteBoss = { r = 0.85, g = 0.25, b = 0.65, a = 1 },
 			eliteMini = { r = 0.47, g = 0.25, b = 0.76, a = 1 },
 			caster = { r = 0, g = 0.50, b = 0.78, a = 1 },
-			melee = { r = 0.82, g = 0.19, b = 0, a = 1 },
+			melee = { r = 0.8, g = 0.2, b = 0, a = 1 }, -- unused
 		},
 		reactions = {
 			[1] = { r = 0.80, g = 0.30, b = 0.21, a = 1 }, -- Hated
@@ -907,12 +950,12 @@ P.nameplates = {
 			[8] = { r = 0.00, g = 0.74, b = 0.95, a = 1 }, -- Exhalted
 		},
 		healPrediction = {
-			personal = { r = 0, g = 1, b = 0.5, a = 0.25 },
-			others = { r = 0, g = 1, b = 0, a = 0.25 },
-			absorbs = { r = 1, g = 1, b = 0, a = 0.25 },
-			healAbsorbs = { r = 1, g = 0, b = 0, a = 0.25 },
-			--overabsorbs = { r = 1, g = 1, b = 0, a = 0.25 },
-			--overhealabsorbs = { r = 1, g = 0, b = 0, a = 0.25 },
+			personal = { r = 0, g = 1, b = 0.5, a = 0.5 },
+			others = { r = 0, g = 1, b = 0, a = 0.5 },
+			absorbs = { r = 1, g = 1, b = 0, a = 0.5 },
+			healAbsorbs = { r = 1, g = 0, b = 0, a = 0.5 },
+			--overabsorbs = { r = 1, g = 1, b = 0, a = 0.5 },
+			--overhealabsorbs = { r = 1, g = 0, b = 0, a = 0.5 },
 		},
 		threat = {
 			goodColor = { r = 0.20, g = 0.86, b = 0.20, a = 1 },
@@ -978,8 +1021,13 @@ P.nameplates = {
 			PALADIN = { r = 0.89, g = 0.88, b = 0.06, a = 1 },
 			DEMONHUNTER = {
 				SOUL_FRAGMENTS = { r = 0.3, g = 0.15, b = 1, a = 1 },
+				SOUL_CLEAVE = { r = 0.45, g = 0.25, b = 1, a = 1 },
+			},
+			HUNTER =  {
+				SPEAR_TIP = { r = 0, g = 0.85, b = 0.85, a = 1 },
 			},
 			MAGE = {
+				FIRE_BLAST = { r = 1.00, g = 0.40, b = 0, a = 1 },
 				FROST_ICICLES = { r = 0, g = 0.80, b = 1.00, a = 1 },
 				ARCANE_CHARGES = { r = 0, g = 0.40, b = 1.00, a = 1 }
 			},
@@ -1013,7 +1061,7 @@ P.nameplates = {
 			},
 			PRIEST = { r = 0.40, g = 0.00, b = 0.80, a = 1 }, -- shadow orbs
 			WARLOCK = {
-				SOUL_SHARDS = { r = 0.58, g = 0.51, b = 0.79, a = 1 },
+				SOUL_SHARDS = { r = 0.50, g = 0.25, b = 0.80, a = 1 },
 				DEMONIC_FURY = { r = 0.788, g = 0.259, b = 0.992, a = 1 },
 				BURNING_EMBERS = {
 					{ r = 1.00, g = 0.60, b = 0.20, a = 1 },
@@ -1170,7 +1218,8 @@ for unit, data in next, P.nameplates.units do
 		data.auras.enable = useCCDebuffs -- enemy npc and players
 
 		if useCCDebuffs then
-			data.auras.isAuraDefensive = true
+			data.auras.isAuraCrowdControl = true
+			data.auras.isAuraCrowdControlPlayer = true
 			data.auras.priority = 'Blacklist,CCDebuffs'
 			data.auras.anchorPoint = 'RIGHT'
 			data.auras.filter = 'HARMFUL'
@@ -1189,30 +1238,30 @@ for unit, data in next, P.nameplates.units do
 end
 
 P.nameplates.units.PLAYER.buffs.maxDuration = 300
-P.nameplates.units.PLAYER.buffs.priority = 'Blacklist,Whitelist,blockNoDuration,Personal,TurtleBuffs'
+P.nameplates.units.PLAYER.buffs.priority = 'Blacklist,Whitelist,blockNoDuration,Personal,NonPersonal'
 P.nameplates.units.PLAYER.debuffs.anchorPoint = 'TOPRIGHT'
 P.nameplates.units.PLAYER.debuffs.growthX = 'LEFT'
 P.nameplates.units.PLAYER.debuffs.growthY = 'UP'
 P.nameplates.units.PLAYER.debuffs.yOffset = 35
-P.nameplates.units.PLAYER.debuffs.priority = 'Blacklist,Dispellable,blockNoDuration,CCDebuffs,RaidDebuffs'
+P.nameplates.units.PLAYER.debuffs.priority = 'Blacklist,Personal,NonPersonal'
 P.nameplates.units.PLAYER.name.enable = false
 P.nameplates.units.PLAYER.name.format = '[classcolor][name]'
 P.nameplates.units.PLAYER.level.enable = false
 P.nameplates.units.PLAYER.power.enable = true
 P.nameplates.units.PLAYER.castbar.yOffset = -20
 
-P.nameplates.units.FRIENDLY_PLAYER.buffs.isAuraRaid = true
-P.nameplates.units.FRIENDLY_PLAYER.buffs.isAuraDefensive = true
+P.nameplates.units.FRIENDLY_PLAYER.buffs.isAuraBigDefensive = true
+P.nameplates.units.FRIENDLY_PLAYER.buffs.isAuraRaidInCombatPlayer = true
 P.nameplates.units.FRIENDLY_PLAYER.buffs.priority = 'Blacklist,Whitelist,blockNoDuration,Personal,TurtleBuffs'
 P.nameplates.units.FRIENDLY_PLAYER.debuffs.anchorPoint = 'TOPRIGHT'
 P.nameplates.units.FRIENDLY_PLAYER.debuffs.growthX = 'LEFT'
 P.nameplates.units.FRIENDLY_PLAYER.debuffs.growthY = 'UP'
 P.nameplates.units.FRIENDLY_PLAYER.debuffs.yOffset = 35
-P.nameplates.units.FRIENDLY_PLAYER.debuffs.isAuraRaid = true
+P.nameplates.units.FRIENDLY_PLAYER.debuffs.isAuraRaidPlayerDispellable = true
 P.nameplates.units.FRIENDLY_PLAYER.debuffs.priority = 'Blacklist,Dispellable'
 
-P.nameplates.units.ENEMY_PLAYER.buffs.isAuraRaid = true
-P.nameplates.units.ENEMY_PLAYER.buffs.isAuraDefensive = true
+P.nameplates.units.ENEMY_PLAYER.buffs.isAuraBigDefensive = true
+P.nameplates.units.ENEMY_PLAYER.buffs.isAuraExternalDefensive = true
 P.nameplates.units.ENEMY_PLAYER.buffs.priority = 'Blacklist,Whitelist,Dispellable,TurtleBuffs'
 P.nameplates.units.ENEMY_PLAYER.buffs.maxDuration = 300
 P.nameplates.units.ENEMY_PLAYER.debuffs.anchorPoint = 'TOPRIGHT'
@@ -1220,24 +1269,25 @@ P.nameplates.units.ENEMY_PLAYER.debuffs.growthX = 'LEFT'
 P.nameplates.units.ENEMY_PLAYER.debuffs.growthY = 'UP'
 P.nameplates.units.ENEMY_PLAYER.debuffs.yOffset = 35
 P.nameplates.units.ENEMY_PLAYER.debuffs.isAuraPlayer = true
+P.nameplates.units.ENEMY_PLAYER.debuffs.isAuraCrowdControl = true
 P.nameplates.units.ENEMY_PLAYER.debuffs.priority = 'Blacklist,blockNoDuration,Personal'
 P.nameplates.units.ENEMY_PLAYER.name.format = E.Retail and '[classcolor][name]' or '[classcolor][name:abbrev:long]'
 
-P.nameplates.units.FRIENDLY_NPC.buffs.isAuraRaid = true
-P.nameplates.units.FRIENDLY_NPC.buffs.isAuraDefensive = true
+P.nameplates.units.FRIENDLY_NPC.buffs.isAuraExternalDefensive = true
+P.nameplates.units.FRIENDLY_NPC.buffs.isAuraExternalDefensivePlayer = true
 P.nameplates.units.FRIENDLY_NPC.buffs.priority = 'Blacklist,Whitelist,blockNoDuration,Personal'
 P.nameplates.units.FRIENDLY_NPC.debuffs.anchorPoint = 'TOPRIGHT'
 P.nameplates.units.FRIENDLY_NPC.debuffs.growthX = 'LEFT'
 P.nameplates.units.FRIENDLY_NPC.debuffs.growthY = 'UP'
 P.nameplates.units.FRIENDLY_NPC.debuffs.yOffset = 35
 P.nameplates.units.FRIENDLY_NPC.debuffs.isAuraRaid = true
+P.nameplates.units.FRIENDLY_NPC.debuffs.isAuraRaidPlayer = true
 P.nameplates.units.FRIENDLY_NPC.debuffs.priority = 'Blacklist,Dispellable,blockNoDuration,CCDebuffs'
 P.nameplates.units.FRIENDLY_NPC.level.format = '[difficultycolor][level][shortclassification]'
 P.nameplates.units.FRIENDLY_NPC.name.format = '[reactioncolor][name]'
 P.nameplates.units.FRIENDLY_NPC.title.format = '[npctitle]'
 
-P.nameplates.units.ENEMY_NPC.buffs.isAuraRaid = true
-P.nameplates.units.ENEMY_NPC.buffs.isAuraDefensive = true
+P.nameplates.units.ENEMY_NPC.buffs.isAuraRaidPlayerDispellable = true
 P.nameplates.units.ENEMY_NPC.buffs.priority = 'Blacklist,Whitelist,Dispellable,blockNoDuration,RaidBuffsElvUI'
 P.nameplates.units.ENEMY_NPC.debuffs.anchorPoint = 'TOPRIGHT'
 P.nameplates.units.ENEMY_NPC.debuffs.growthX = 'LEFT'
@@ -1464,6 +1514,8 @@ P.tooltip = {
 	includeReagents = true,
 	includeWarband = true,
 	modifierCount = true,
+	moneyLines = true,
+	moneyHide = false,
 	showMount = true,
 	modifierID = 'SHOW',
 	role = true,
@@ -1492,6 +1544,7 @@ P.tooltip = {
 	},
 	healthBar = {
 		text = true,
+		short = false,
 		height = 12,
 		font = 'PT Sans Narrow',
 		fontSize = 12,
@@ -1532,10 +1585,6 @@ local UF_Auras = {
 	stackAuras = true,
 	growthX = 'RIGHT',
 	growthY = 'UP',
-	isAuraPlayer = false,
-	isAuraRaid = false,
-	isAuraNameplate = false,
-	isAuraDefensive = false,
 	useMidnight = false,
 	durationPosition = 'CENTER',
 	enable = false,
@@ -1560,6 +1609,10 @@ local UF_Auras = {
 	sourceText = CopyTable(NP_AuraSourceText)
 }
 
+for key, value in next, E.AuraDefaults do
+	UF_Auras[key] = value
+end
+
 local UF_DebuffHighlight = {
 	enable = true,
 }
@@ -1575,10 +1628,6 @@ local UF_AuraBars = {
 	maxBars = 6,
 	maxDuration = 0,
 	minDuration = 0,
-	isAuraPlayer = false,
-	isAuraRaid = false,
-	isAuraNameplate = false,
-	isAuraDefensive = false,
 	sortDirection = 'DESCENDING',
 	sortMethod = 'TIME_REMAINING',
 	priority = '',
@@ -1587,11 +1636,16 @@ local UF_AuraBars = {
 	tooltipAnchorType = 'ANCHOR_BOTTOMRIGHT',
 	tooltipAnchorX = 5,
 	tooltipAnchorY = -5,
+	useMidnight = false,
 	clickThrough = false,
 	reverseFill = false,
 	abbrevName = false,
 	smoothbars = false,
 }
+
+for key, value in next, E.AuraDefaults do
+	UF_AuraBars[key] = value
+end
 
 local UF_AuraWatch = {
 	enable = false,
@@ -1640,7 +1694,6 @@ local UF_Castbar = {
 	iconSize = 42,
 	iconXOffset = -10,
 	iconYOffset = 0,
-	spellRename = true,
 	insideInfoPanel = true,
 	overlayOnFrame = 'None',
 	displayTarget = false,
@@ -1773,6 +1826,7 @@ local UF_Portrait = {
 	overlay = false,
 	overlayAlpha = 0.5,
 	camDistanceScale = 2,
+	keepSizeRatio = true,
 	desaturation = 0,
 	rotation = 0,
 	style = '3D',
@@ -1952,8 +2006,11 @@ local UF_ClassAdditional = {
 
 local UF_PrivateAuras = CopyTable(P.general.privateAuras)
 UF_PrivateAuras.enable = false
+UF_PrivateAuras.borderScale = 1
 UF_PrivateAuras.icon.size = 24
+UF_PrivateAuras.clickThrough = true
 UF_PrivateAuras.parent.point = 'BOTTOM'
+UF_PrivateAuras.countdownNumbers = true
 UF_PrivateAuras.duration.enable = false
 
 --UnitFrame
@@ -1965,12 +2022,15 @@ P.unitframe = {
 	debuffHighlighting = 'FILL',
 	targetOnMouseDown = false,
 	maxAllowedGroups = true,
+	multiplier = 0.35,
 	modifiers = {
 		SHIFT = 'NONE',
 		CTRL = 'NONE',
 		ALT = 'NONE',
 	},
 	altManaPowers = {
+		PRIEST = { Insanity = true },
+		SHAMAN = { Maelstrom = true },
 		EVOKER = { EbonMight = true },
 		DRUID = { Energy = true, Rage = true, LunarPower = true },
 		MONK = { Energy = true, Stagger = true }
@@ -2025,11 +2085,12 @@ P.unitframe = {
 		runeBySpec = true,
 		invertCastBar = false,
 		invertAurabars = false,
+		invertHealth = false,
 		invertPower = false,
 		invertClasspower = false,
-		castColor = { r = 0.40, g = 0.40, b = 0.40, a = 1 },
-		castNoInterrupt = { r = 0.78, g = 0.25, b = 0.25, a = 1 },
-		castInterruptedColor = { r = 0.20, g = 0.20, b = 0.20, a = 1 },
+		castColor = { r = 0.40, g = 0.40, b = 0.40, a = 0.9 },
+		castNoInterrupt = { r = 0.78, g = 0.25, b = 0.25, a = 0.9 },
+		castInterruptedColor = { r = 0.20, g = 0.20, b = 0.20, a = 0.9 },
 		castClassColor = false,
 		castReactionColor = false,
 		health = { r = 0.31, g = 0.31, b = 0.31, a = 1 },
@@ -2090,12 +2151,12 @@ P.unitframe = {
 			[13] = { r = 0.10, g = 0.58, b = 0.28, a = 1 }, -- BATTLEGROUND_FRIENDLY_PVP
 		},
 		healPrediction = {
-			personal = { r = 0, g = 1, b = 0.5, a = 0.25 },
-			others = { r = 0, g = 1, b = 0, a = 0.25 },
-			absorbs = { r = 1, g = 1, b = 0, a = 0.25 },
-			healAbsorbs = { r = 1, g = 0, b = 0, a = 0.25 },
-			overabsorbs = { r = 1, g = 1, b = 0, a = 0.25 },
-			overhealabsorbs = { r = 1, g = 0, b = 0, a = 0.25 },
+			personal = { r = 0, g = 1, b = 0.5, a = 0.5 },
+			others = { r = 0, g = 1, b = 0, a = 0.5 },
+			absorbs = { r = 1, g = 1, b = 0, a = 0.5 },
+			healAbsorbs = { r = 1, g = 0, b = 0, a = 0.5 },
+			overabsorbs = { r = 1, g = 1, b = 0, a = 0.5 },
+			overhealabsorbs = { r = 1, g = 0, b = 0, a = 0.5 },
 			maxOverflow = 0,
 		},
 		powerPrediction = {
@@ -2495,9 +2556,13 @@ P.unitframe.units.player.aurabar.enemyAuraType = 'HARMFUL'
 P.unitframe.units.player.aurabar.friendlyAuraType = 'HELPFUL'
 P.unitframe.units.player.aurabar.maxDuration = 120
 P.unitframe.units.player.aurabar.priority = 'Blacklist,blockNoDuration,Personal,RaidDebuffs'
-P.unitframe.units.player.aurabar.isAuraRaid = true
+P.unitframe.units.player.aurabar.isAuraBigDefensive = true
+P.unitframe.units.player.aurabar.isAuraExternalDefensive = true
+P.unitframe.units.player.aurabar.isAuraExternalDefensivePlayer = true
 P.unitframe.units.player.buffs.attachTo = 'DEBUFFS'
-P.unitframe.units.player.buffs.isAuraDefensive = true
+P.unitframe.units.player.buffs.isAuraExternalDefensive = true
+P.unitframe.units.player.buffs.isAuraExternalDefensivePlayer = true
+P.unitframe.units.player.buffs.isAuraBigDefensive = true
 P.unitframe.units.player.buffs.priority = 'Blacklist,Whitelist,blockNoDuration,Personal,NonPersonal'
 P.unitframe.units.player.debuffs.enable = true
 P.unitframe.units.player.debuffs.priority = 'Blacklist,Personal,NonPersonal'
@@ -2526,8 +2591,10 @@ P.unitframe.units.player.power.xOffset = -2
 P.unitframe.units.target.aurabar.maxDuration = 120
 P.unitframe.units.target.aurabar.priority = 'Blacklist,blockNoDuration,Personal,RaidDebuffs'
 P.unitframe.units.target.aurabar.isAuraRaid = true
+P.unitframe.units.target.aurabar.isAuraRaidPlayer = true
 P.unitframe.units.target.auras.enable = true
-P.unitframe.units.target.auras.isAuraDefensive = true
+P.unitframe.units.target.auras.isAuraCrowdControl = true
+P.unitframe.units.target.auras.isAuraCrowdControlPlayer = true
 P.unitframe.units.target.auras.priority = 'Blacklist,CCDebuffs'
 P.unitframe.units.target.auras.filter = 'HARMFUL'
 P.unitframe.units.target.auras.xOffset = 2
@@ -2536,8 +2603,6 @@ P.unitframe.units.target.auras.sizeOverride = 48
 P.unitframe.units.target.auras.perrow = 4
 P.unitframe.units.target.auras.numRows = 1
 P.unitframe.units.target.buffs.enable = true
-P.unitframe.units.target.buffs.isAuraPlayer = true
-P.unitframe.units.target.buffs.isAuraRaid = true
 P.unitframe.units.target.buffs.anchorPoint = 'TOPRIGHT'
 P.unitframe.units.target.buffs.growthX = 'LEFT'
 P.unitframe.units.target.buffs.growthY = 'UP'
@@ -2562,6 +2627,7 @@ P.unitframe.units.targettarget.buffs.perrow = 7
 P.unitframe.units.targettarget.buffs.priority = 'Blacklist,Personal,Dispellable'
 P.unitframe.units.targettarget.debuffs.enable = true
 P.unitframe.units.targettarget.debuffs.isAuraRaid = true
+P.unitframe.units.targettarget.debuffs.isAuraRaidPlayer = true
 P.unitframe.units.targettarget.debuffs.anchorPoint = 'BOTTOMRIGHT'
 P.unitframe.units.targettarget.debuffs.growthX = 'LEFT'
 P.unitframe.units.targettarget.debuffs.attachTo = 'BUFFS'
@@ -2586,8 +2652,10 @@ P.unitframe.units.focus.aurabar.maxBars = 3
 P.unitframe.units.focus.aurabar.maxDuration = 120
 P.unitframe.units.focus.aurabar.priority = 'Blacklist,blockNoDuration,Personal,RaidDebuffs'
 P.unitframe.units.focus.aurabar.isAuraRaid = true
-P.unitframe.units.focus.buffs.isAuraRaid = true
-P.unitframe.units.focus.buffs.isAuraDefensive = true
+P.unitframe.units.focus.aurabar.isAuraRaidPlayer = true
+P.unitframe.units.focus.buffs.isAuraBigDefensive = true
+P.unitframe.units.focus.buffs.isAuraExternalDefensive = true
+P.unitframe.units.focus.buffs.isAuraExternalDefensivePlayer = true
 P.unitframe.units.focus.buffs.anchorPoint = 'BOTTOMLEFT'
 P.unitframe.units.focus.buffs.maxDuration = 300
 P.unitframe.units.focus.buffs.numrows = 1
@@ -2597,7 +2665,8 @@ P.unitframe.units.focus.castbar.width = 190
 P.unitframe.units.focus.debuffs.enable = true
 P.unitframe.units.focus.debuffs.isAuraPlayer = true
 P.unitframe.units.focus.debuffs.isAuraRaid = true
-P.unitframe.units.focus.debuffs.isAuraDefensive = true
+P.unitframe.units.focus.debuffs.isAuraBigDefensive = true
+P.unitframe.units.focus.debuffs.isAuraExternalDefensive = true
 P.unitframe.units.focus.debuffs.anchorPoint = 'TOPRIGHT'
 P.unitframe.units.focus.debuffs.growthX = 'LEFT'
 P.unitframe.units.focus.debuffs.growthY = 'UP'
@@ -2633,7 +2702,9 @@ P.unitframe.units.pet.aurabar.detachedWidth = 130
 P.unitframe.units.pet.aurabar.yOffset = 2
 P.unitframe.units.pet.aurabar.spacing = 2
 P.unitframe.units.pet.buffs.isAuraRaid = true
-P.unitframe.units.pet.buffs.isAuraDefensive = true
+P.unitframe.units.pet.buffs.isAuraRaidPlayer = true
+P.unitframe.units.pet.buffs.isAuraExternalDefensive = true
+P.unitframe.units.pet.buffs.isAuraExternalDefensivePlayer = true
 P.unitframe.units.pet.buffs.anchorPoint = 'BOTTOMLEFT'
 P.unitframe.units.pet.buffs.maxDuration = 300
 P.unitframe.units.pet.buffs.numrows = 1
@@ -2666,13 +2737,12 @@ P.unitframe.units.pettarget.debuffHighlight = nil
 
 P.unitframe.units.boss.buffs.enable = true
 P.unitframe.units.boss.buffs.anchorPoint = 'LEFT'
+P.unitframe.units.boss.buffs.isAuraRaidPlayerDispellable = true
 P.unitframe.units.boss.buffs.numrows = 1
 P.unitframe.units.boss.buffs.perrow = 3
 P.unitframe.units.boss.buffs.priority = 'Blacklist,Dispellable,RaidBuffsElvUI'
 P.unitframe.units.boss.buffs.sizeOverride = 22
 P.unitframe.units.boss.buffs.yOffset = 20
-P.unitframe.units.boss.buffIndicator.enable = true
-P.unitframe.units.boss.privateAuras.enable = true
 P.unitframe.units.boss.privateAuras.countdownNumbers = false
 P.unitframe.units.boss.privateAuras.icon.size = 20
 P.unitframe.units.boss.privateAuras.parent.point = 'CENTER'
@@ -2696,7 +2766,9 @@ P.unitframe.units.boss.power.text_format = E.Retail and '||cFF007ACC[perpp<%]||r
 P.unitframe.units.boss.power.xOffset = -2
 
 P.unitframe.units.arena.buffs.enable = true
-P.unitframe.units.arena.buffs.isAuraDefensive = true
+P.unitframe.units.arena.buffs.isAuraBigDefensive = true
+P.unitframe.units.arena.buffs.isAuraExternalDefensive = true
+P.unitframe.units.arena.buffs.isAuraExternalDefensivePlayer = true
 P.unitframe.units.arena.buffs.anchorPoint = 'LEFT'
 P.unitframe.units.arena.buffs.maxDuration = 300
 P.unitframe.units.arena.buffs.numrows = 1
@@ -2707,6 +2779,7 @@ P.unitframe.units.arena.buffs.yOffset = 16
 P.unitframe.units.arena.castbar.width = 256
 P.unitframe.units.arena.castbar.positionsGroup = {anchorPoint = 'BOTTOM', xOffset = 0, yOffset = 0 }
 P.unitframe.units.arena.debuffs.enable = true
+P.unitframe.units.arena.debuffs.isAuraCrowdControl = true
 P.unitframe.units.arena.debuffs.isAuraPlayer = true
 P.unitframe.units.arena.debuffs.anchorPoint = 'LEFT'
 P.unitframe.units.arena.debuffs.maxDuration = 300
@@ -2728,7 +2801,11 @@ P.unitframe.units.arena.power.xOffset = -2
 
 P.unitframe.units.party.health.position = 'LEFT'
 P.unitframe.units.party.health.xOffset = 2
-P.unitframe.units.party.buffs.isAuraRaid = true
+P.unitframe.units.party.buffs.isAuraBigDefensive = true
+P.unitframe.units.party.buffs.isAuraBigDefensivePlayer = true
+P.unitframe.units.party.buffs.isAuraRaidInCombatPlayer = true
+P.unitframe.units.party.buffs.isAuraExternalDefensive = true
+P.unitframe.units.party.buffs.isAuraExternalDefensivePlayer = true
 P.unitframe.units.party.buffs.anchorPoint = 'LEFT'
 P.unitframe.units.party.buffs.maxDuration = 300
 P.unitframe.units.party.buffs.priority = 'Blacklist,TurtleBuffs'
@@ -2743,6 +2820,7 @@ P.unitframe.units.party.castbar.positionsGroup = {anchorPoint = 'BOTTOM', xOffse
 P.unitframe.units.party.CombatIcon.enable = false
 P.unitframe.units.party.debuffs.enable = true
 P.unitframe.units.party.debuffs.anchorPoint = 'RIGHT'
+P.unitframe.units.party.debuffs.useBlocklist = true
 P.unitframe.units.party.debuffs.maxDuration = 300
 P.unitframe.units.party.debuffs.priority = 'Blacklist,Dispellable,RaidDebuffs,CCDebuffs'
 P.unitframe.units.party.debuffs.sizeOverride = 52
@@ -2766,7 +2844,11 @@ P.unitframe.units.raid1 = CopyTable(P.unitframe.units.party)
 P.unitframe.units.raid1.customName = ''
 P.unitframe.units.raid1.groupsPerRowCol = 1
 P.unitframe.units.raid1.groupBy = 'GROUP'
-P.unitframe.units.raid1.buffs.isAuraRaid = true
+P.unitframe.units.raid1.buffs.isAuraBigDefensive = true
+P.unitframe.units.raid1.buffs.isAuraBigDefensivePlayer = true
+P.unitframe.units.raid1.buffs.isAuraRaidInCombatPlayer = true
+P.unitframe.units.raid1.buffs.isAuraExternalDefensive = true
+P.unitframe.units.raid1.buffs.isAuraExternalDefensivePlayer = true
 P.unitframe.units.raid1.buffs.numrows = 1
 P.unitframe.units.raid1.buffs.perrow = 3
 P.unitframe.units.raid1.buffIndicator.enable = true
@@ -2777,6 +2859,7 @@ P.unitframe.units.raid1.privateAuras.parent.point = 'CENTER'
 P.unitframe.units.raid1.castbar = nil
 P.unitframe.units.raid1.CombatIcon.enable = false
 P.unitframe.units.raid1.debuffs.enable = false
+P.unitframe.units.raid1.debuffs.useBlocklist = true
 P.unitframe.units.raid1.debuffs.numrows = 1
 P.unitframe.units.raid1.debuffs.perrow = 3
 P.unitframe.units.raid1.debuffs.priority = 'Blacklist,Dispellable,RaidDebuffs'
@@ -2815,7 +2898,6 @@ P.unitframe.units.raid3.visibility = E.Retail and '[@raid31,noexists] hide;show'
 
 P.unitframe.units.raidpet = CopyTable(P.unitframe.units.raid1)
 P.unitframe.units.raidpet.pvpclassificationindicator = nil
-P.unitframe.units.raidpet.buffIndicator.enable = false
 P.unitframe.units.raidpet.enable = false
 P.unitframe.units.raidpet.raidWideSorting = true
 P.unitframe.units.raidpet.buffs.numrows = 1
@@ -2882,6 +2964,8 @@ do
 		hideBling = false,
 		hideNumbers = false,
 		altBling = false,
+		chargeText = true,
+		locText = true,
 
 		rotation = 0,
 		threshold = 0, -- seconds
@@ -2907,7 +2991,7 @@ do
 	}
 
 	local useAltBling = not E.Classic and not E.TBC and not E.Wrath
-	for _, key in next, { 'global', 'actionbar', 'auras', 'bags', 'nameplates', 'unitframe', 'aurabars', 'auraindicator', 'cdmanager', 'totemtracker', 'bossbutton', 'zonebutton' } do
+	for _, key in next, { 'global', 'actionbar', 'auras', 'bags', 'nameplates', 'unitframe', 'aurabars', 'auraindicator', 'cdmanager', 'totemtracker', 'bossbutton', 'zonebutton', 'targetaura' } do
 		local object = CopyTable(defaults)
 
 		if key == 'global' then
@@ -2916,15 +3000,27 @@ do
 			object.position = 'RIGHT'
 			object.offsetX = -10
 		elseif key == 'auraindicator' then
+			object.reverse = true
 			object.hideNumbers = true
 			object.fontSize = 10
 		elseif key == 'auras' then
 			object.reverse = true
 			object.position = 'BOTTOM'
 			object.offsetY = -3
+		elseif key == 'unitframe' then
+			object.reverse = true
+		elseif key == 'nameplates' then
+			object.reverse = true
 		elseif key == 'actionbar' then
 			object.threshold = 300
 			object.altBling = useAltBling
+		elseif key == 'targetaura' then
+			object.threshold = 300
+
+			local color = object.colors.text
+			if color then
+				color.r, color.g, color.b = 1, 0.6, 0
+			end
 		end
 
 		P.cooldown[key] = object
@@ -3018,14 +3114,13 @@ P.actionbar = {
 		mouseover = false,
 		visibility = '[vehicleui] hide;show',
 		frameStrata = 'LOW',
-		frameLevel = 5,
-		author = "Barney",
+		frameLevel = 5
 	},
 	microbar = {
 		enabled = false,
 		mouseover = false,
 		useIcons = true,
-		buttonsPerRow = 12,
+		buttonsPerRow = E.Mists and 13 or 12,
 		buttonSize = 20,
 		keepSizeRatio = false,
 		point = 'TOPLEFT',
@@ -3094,6 +3189,7 @@ local AB_Bar = {
 	inheritGlobalFade = false,
 	showGrid = true,
 	targetReticle = true,
+	spellCastVFX = true,
 	flyoutDirection = 'AUTOMATIC',
 	paging = {},
 	countColor = { r = 1, g = 1, b = 1, a = 1 },
@@ -3135,8 +3231,8 @@ local AB_Bar = {
 	},
 }
 
-for i = 1, 15 do
-	if i ~= 11 and i ~= 12 then
+for i = 1, 15 do -- if this indexing changes
+	if i ~= 11 and i ~= 12 then -- also update in distributor
 		local barN = 'bar'..i
 		P.actionbar[barN] = CopyTable(AB_Bar)
 
@@ -3183,11 +3279,11 @@ end
 P.actionbar.bar1.enabled = true
 P.actionbar.bar1.visibility = (E.Retail or E.Mists) and '[petbattle] hide; show' or 'show'
 
-P.actionbar.bar1.paging.ROGUE = '[bonusbar:1] 7;' .. ((E.Wrath or E.Mists) and ' [bonusbar:2] 8;' or '') .. (E.TBC and ' [possessbar] 16;' or '')
-P.actionbar.bar1.paging.WARLOCK = ((E.Wrath or E.Mists) and '[form:1] 7;') or (E.TBC and '[possessbar] 16;') or ''
-P.actionbar.bar1.paging.DRUID = '[bonusbar:1,nostealth] 7; [bonusbar:1,stealth] 8; [bonusbar:2] 10; [bonusbar:3] 9; [bonusbar:4] 10;' .. (E.TBC and ' [possessbar] 16;' or '')
-P.actionbar.bar1.paging.PRIEST = (E.Retail and '[form:1, spec:3] 7;') or (E.Classic and '[form:1] 7;') or (E.TBC and '[possessbar] 16; [bonusbar:1] 7;') or '[bonusbar:1] 7;'
-P.actionbar.bar1.paging.WARRIOR = '[bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9;' .. (E.TBC and ' [possessbar] 16;' or '')
+P.actionbar.bar1.paging.ROGUE = (E.TBC and '[possessbar] 16; ' or '') .. '[bonusbar:1] 7;' .. ((E.Wrath or E.Mists) and ' [bonusbar:2] 8;' or '')
+P.actionbar.bar1.paging.WARLOCK = (E.TBC and '[possessbar] 16; ' or '') .. ((E.Wrath or E.Mists) and '[form:1] 7;' or '')
+P.actionbar.bar1.paging.DRUID = (E.TBC and '[possessbar] 16; ' or '') .. '[bonusbar:1,nostealth] 7; [bonusbar:1,stealth] 8; [bonusbar:2] 10; [bonusbar:3] 9; [bonusbar:4] 10;'
+P.actionbar.bar1.paging.PRIEST = (E.TBC and '[possessbar] 16; [bonusbar:1] 7;') or (E.Retail and '[form:1, spec:3] 7;') or (E.Classic and '[form:1] 7;') or '[bonusbar:1] 7;'
+P.actionbar.bar1.paging.WARRIOR = (E.TBC and '[possessbar] 16; ' or '') .. ((E.Classic or E.TBC or E.Wrath) and '[bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9;' or '')
 P.actionbar.bar1.paging.EVOKER = '[bonusbar:1] 7;'
 
 if E.Mists then

@@ -6,6 +6,8 @@ do
 ------------------------------------------------------------
 L["A /reload may be required to take effect."] = "적용하려면 /reload가 필요할 수 있습니다."
 L["CVar, saved within Plater profile and restored when loading the profile."] = "Plater 프로필에 저장된 CVar는 프로필을 로드할 때 복원됩니다."
+--[[Translation missing --]]
+L["DISABLE_TESTING_AURAS"] = ""
 L["EXPORT"] = "내보내기"
 L["EXPORT_CAST_COLORS"] = "시전바 색상 내보내기"
 L["EXPORT_CAST_SOUNDS"] = "시전바 소리 내보내기"
@@ -57,6 +59,126 @@ L["OPTIONS_AURA_WIDTH"] = "디버프 아이콘 너비"
 L["OPTIONS_AURAS_ENABLETEST"] = "설정할 때 보이는 테스트 오라를 숨기려면 체크하세요."
 L["OPTIONS_AURAS_SORT"] = "오라 정렬"
 L["OPTIONS_AURAS_SORT_DESC"] = "오라를 남은 시간(기본값) 기준으로 정렬합니다."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_ARENA_BG"] = "In Arena / BG"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_ARENA_BG_DESC"] = "Set 'always show nameplates' on when inside arena or battleground."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_DUNGEONS"] = "In Dungeons"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_DUNGEONS_DESC"] = "Set 'always show nameplates' on when inside dungeons."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_MAJOR_CITIES"] = "In Major Cities"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_MAJOR_CITIES_DESC"] = "Set 'always show nameplates' on when inside a major city."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_OPEN_WORLD"] = "In Open World"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_OPEN_WORLD_DESC"] = "Set 'always show nameplates' on when at any place not listed on the other options."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_RAID"] = "In Raid"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ALWAYS_SHOW_IN_RAID_DESC"] = "Set 'always show nameplates' on when inside raids."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_ARENA_BG"] = "In Arena / BG"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_ARENA_BG_DESC"] = "Show enemy nameplates when inside arena or battleground."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_DUNGEONS"] = "In Dungeons"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_DUNGEONS_DESC"] = "Show enemy nameplates when inside dungeons."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_MAJOR_CITIES"] = "In Major Cities"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_MAJOR_CITIES_DESC"] = "Show enemy nameplates when inside a major city."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_OPEN_WORLD"] = "In Open World"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_OPEN_WORLD_DESC"] = "Show enemy nameplates when at any place not listed on the other options."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_RAID"] = "In Raid"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_IN_RAID_DESC"] = "Show enemy nameplates when inside raids."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_NAMEPLATES_IC"] = "Enemy Nameplates in combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_NAMEPLATES_IC_DESC"] = "Automatically enable / disable enemy nameplates in combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_NAMEPLATES_OOC"] = "Enemy Nameplates out of combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_ENEMY_NAMEPLATES_OOC_DESC"] = "Automatically enable / disable enemy nameplates out of combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_ARENA_BG"] = "In Arena / BG"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_ARENA_BG_DESC"] = "Show friendly nameplates when inside arena or battleground."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_DUNGEONS"] = "In Dungeons"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_DUNGEONS_DESC"] = "Show friendly nameplates when inside dungeons."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_MAJOR_CITIES"] = "In Major Cities"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_MAJOR_CITIES_DESC"] = "Show friendly nameplates when inside a major city."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_OPEN_WORLD"] = "In Open World"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_OPEN_WORLD_DESC"] = "Show friendly nameplates when at any place not listed on the other options."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_RAID"] = "In Raid"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_IN_RAID_DESC"] = "Show friendly nameplates when inside raids."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_NAMEPLATES_IC"] = "Friendly Nameplates in combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_NAMEPLATES_IC_DESC"] = "Automatically enable / disable friendly nameplates in combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_NAMEPLATES_OOC"] = "Friendly Nameplates out of combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_FRIENDLY_NAMEPLATES_OOC_DESC"] = "Automatically enable / disable friendly nameplates out of combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_BLIZZARD_HEALTHBARS_IC"] = "Hide Blizzard Healthbars in combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_BLIZZARD_HEALTHBARS_IC_DESC"] = "Automatically enable / disable showing blizzard nameplate healthbars in combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_BLIZZARD_HEALTHBARS_OOC"] = "Hide Blizzard Healthbars out of combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_BLIZZARD_HEALTHBARS_OOC_DESC"] = "Automatically enable / disable showing blizzard nameplate healthbars out of combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_ENEMY_PETS"] = "Hide Enemy Pets"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_ENEMY_PETS_DESC"] = "Disable show enemy pets within a raid or a dungeon."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_ENEMY_TOTEMS"] = "Hide Enemy Totems"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_HIDE_ENEMY_TOTEMS_DESC"] = "Disable show enemy totems within a raid or a dungeon."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_SHOWNAMEPLATE_INCOMBAT"] = "Enable 'Always Show Nameplates' in combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_SHOWNAMEPLATE_INCOMBAT_DESC"] = "Automatically enable / disable the 'always show' option in combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_SHOWNAMEPLATE_OUTOFCOMBAT"] = "Enable 'Always Show Nameplates' out of combat"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_SHOWNAMEPLATE_OUTOFCOMBAT_DESC"] = "Automatically enable / disable the 'always show' option out of combat."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_ARENA_BG"] = "In Arena / BG"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_ARENA_BG_DESC"] = "Set stacking on when inside arena or battleground."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_DUNGEONS"] = "In Dungeons"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_DUNGEONS_DESC"] = "Set stacking on when inside dungeons."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_MAJOR_CITIES"] = "In Major Cities"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_MAJOR_CITIES_DESC"] = "Set stacking on when inside a major city."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_OPEN_WORLD"] = "In Open World"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_OPEN_WORLD_DESC"] = "Set stacking on when at any place not listed on the other options."
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_RAID"] = "In Raid"
+--[[Translation missing --]]
+L["OPTIONS_AUTO_STACKING_IN_RAID_DESC"] = "Set stacking on when inside raids."
 L["OPTIONS_BACKGROUND_ALWAYSSHOW"] = "배경 항상 보기"
 L["OPTIONS_BACKGROUND_ALWAYSSHOW_DESC"] = "클릭 가능한 오라 영역을 보여주는 배경을 보여줍니다."
 L["OPTIONS_BORDER_COLOR"] = "테두리 색상"
@@ -356,6 +478,12 @@ L[ [=[Show nameplate for friendly npcs.
 |cFFFFFF00 Important |r: This option is dependent on the client`s nameplate state (on/off).
 
 |cFFFFFF00 Important |r: when disabled but enabled on the client through (%s), the healthbar isn't visible but the nameplate is still clickable.]=] ] = "아군 NPC의 이름표를 표시합니다. |cFFFFFF00 중요 |r: 이 옵션은 클라이언트의 이름표 상태(켜짐/꺼짐)에 따라 달라집니다. |cFFFFFF00 중요 |r: 비활성화되어 있지만 클라이언트에서 (%s)를 통해 활성화된 경우, 체력바는 보이지 않지만 이름표는 여전히 클릭할 수 있습니다."
+--[[Translation missing --]]
+L[ [=[Show nameplate for friendly npcs.
+
+|cFFFFFF00 Important |r: This option is dependent on the client`s nameplate state (on/off).
+
+|cFFFFFF00 Important |r: when disabled but enabled on the client through (%s), the healthbar isn't visible but the nameplate is still clickable.]=] ] = ""
 L["TARGET_CVAR_ALWAYSONSCREEN"] = "대상을 항상 화면안에 표시|cFFFF7700*|r"
 L["TARGET_CVAR_ALWAYSONSCREEN_DESC"] = [=[체크하면 대상이 화면밖일 때에도 이름표가 항상 화면안에 보이도록 합니다.
 

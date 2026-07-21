@@ -198,6 +198,8 @@ do local key = CPAPI.ActionButtonGUID;
 	end end
 
 	function AssistedCombatManager:SetAssistedHighlightFrameShown(actionButton, shown)
+		-- If the button supports overlay glows (e.g. cluster bars), they will not look
+		-- good with the assisted combat glow, so use the button highlight texture instead.
 		if actionButton.ShowOverlayGlow and shown then
 			return actionButton:LockHighlight()
 		elseif actionButton.HideOverlayGlow then
@@ -326,7 +328,9 @@ function AssistedCombatManager:OnUpdate(elapsed)
 		local checkForVisibleButton = false;
 		local spellID = C_AssistedCombat.GetNextCastSpell(checkForVisibleButton);
 
-		if spellID ~= self.lastNextCastSpellID then
+		-- As of Midnight, spellID is intermittently nil, so we only track updates
+		-- when the assisted highlight spell changes to an actual spellID.
+		if spellID and spellID ~= self.lastNextCastSpellID then
 			self.lastNextCastSpellID = spellID;
 			if self.trackAssistedCombat then
 				self:UpdateAllAssistedHighlightFramesForSpell(spellID);

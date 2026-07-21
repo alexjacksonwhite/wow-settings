@@ -7,13 +7,19 @@ local hooksecurefunc = hooksecurefunc
 
 local function MacroSelectorScrollUpdateChild(button)
 	if button.Icon and not button.IsSkinned then
-		S:HandleItemButton(button, true)
+		S:HandleItemButton(button, true, true)
 	end
 end
 
 local function MacroSelectorScrollUpdate(frame)
 	if frame.view then
 		frame:ForEachFrame(MacroSelectorScrollUpdateChild)
+	end
+end
+
+local function MacroPopup_OnShow(frame)
+	if not frame.IsSkinned then -- set by HandleIconSelectionFrame
+		S:HandleIconSelectionFrame(frame, nil, nil, 'MacroPopup')
 	end
 end
 
@@ -73,12 +79,9 @@ function S:Blizzard_MacroUI()
 	-- handle the macro buttons
 	hooksecurefunc(MacroFrame.MacroSelector.ScrollBox, 'Update', MacroSelectorScrollUpdate)
 
-	-- New icon selection
-	_G.MacroPopupFrame:HookScript('OnShow', function(frame)
-		if frame.IsSkinned then return end -- set by HandleIconSelectionFrame
-
-		S:HandleIconSelectionFrame(frame, nil, nil, 'MacroPopup')
-	end)
+	if _G.MacroPopupFrame then -- New icon selection
+		_G.MacroPopupFrame:HookScript('OnShow', MacroPopup_OnShow)
+	end
 end
 
 S:AddCallbackForAddon('Blizzard_MacroUI')

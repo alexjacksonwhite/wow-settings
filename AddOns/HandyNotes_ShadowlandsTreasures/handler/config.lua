@@ -31,7 +31,8 @@ ns.defaults = {
         icon_alpha = 1.0,
         icon_item = false,
         tooltip_charloot = true,
-        tooltip_pointanchor = false,
+        tooltip_sharedloot = true,
+        tooltip_pointanchor = true,
         tooltip_item = true,
         tooltip_questid = false,
         groupsHidden = {},
@@ -252,6 +253,12 @@ ns.options = {
                             desc = "Only show loot that should drop for the current character",
                             order = 12,
                         },
+                        tooltip_sharedloot = {
+                            type = "toggle",
+                            name = "Shared loot",
+                            desc = "Some rares have a common pool of drops that're shared between them",
+                            order = 12,
+                        },
                         tooltip_pointanchor = {
                             type = "toggle",
                             name = "Anchor tooltips to points",
@@ -340,8 +347,8 @@ ns.options = {
                         show_routes = {
                             type = "toggle",
                             name = "Show routes",
-                            desc = "Show relevant routes between points ",
-                            disabled = function() return not ns.RouteWorldMapDataProvider end,
+                            desc = "Show relevant routes between points",
+                            disabled = function() return not ns.MapSystem end,
                             order = 37,
                         },
                         transmog_specific = {
@@ -514,7 +521,9 @@ local function testMaker(test, override)
 end
 
 local itemInBags = testMaker(function(item) return C_Item.GetItemCount(item, true) > 0 end)
-local allQuestsComplete = testMaker(function(quest) return C_QuestLog.IsQuestFlaggedCompleted(quest) end)
+local allQuestsComplete = testMaker(function(quest, isAccount)
+    return C_QuestLog[isAccount and "IsQuestFlaggedCompletedOnAccount" or "IsQuestFlaggedCompleted"](quest)
+end)
 ns.allQuestsComplete = allQuestsComplete
 
 local temp_criteria = {}
@@ -573,7 +582,7 @@ end
 local function isNotable(point, lootable)
     -- A point is notable if it has loot you can use, or is tied to an
     -- achievement you can still earn
-    if lootable and point.quest and allQuestsComplete(point.quest) then
+    if lootable and point.quest and allQuestsComplete(point.quest, point.accountquest) then
         -- asked for only notable points that are currently lootable, which
         -- means questless or quest-incomplete
         return false
@@ -642,7 +651,14 @@ local checkArt = testMaker(function(artid, uiMapID) return artid == C_Map.GetMap
 local function showOnMapType(point, uiMapID, isMinimap)
     -- nil means to respect the preferences, but points can override
     if isMinimap then
-        if point.minimap ~= nil then return point.minimap end
+        if point.minimap ~= nil then
+            if type(point.minimap) == "boolean" then
+                return point.minimap
+            elseif type(point.minimap) == "function" then
+                return point.minimap(point, uiMapID)
+            end
+            return ns.conditions.check(point.minimap)
+        end
         if ns.map_spellids[uiMapID] then
             if ns.map_spellids[uiMapID] == true or GetPlayerAuraBySpellID(ns.map_spellids[uiMapID]) then
                 return false
@@ -693,7 +709,7 @@ local function PointIsFound(point)
         found = true
     end
     if point.quest then
-        if not allQuestsComplete(point.quest) then
+        if not allQuestsComplete(point.quest, point.accountquest) then
             return false
         end
         found = true
@@ -762,7 +778,7 @@ ns.should_show_point = function(coord, point, currentZone, isMinimap)
         if
             (ns.db.show_npcs_filter == "lootable" or ns.db.show_npcs_filter == "notable")
             -- rewarding npcs either have no affiliated quest, or their quest is incomplete
-            and point.quest and allQuestsComplete(point.quest) and not ns.db.found
+            and point.quest and allQuestsComplete(point.quest, point.accountquest) and not ns.db.found
         then
             return point.always
         end
@@ -778,7 +794,7 @@ ns.should_show_point = function(coord, point, currentZone, isMinimap)
         if
             (ns.db.show_treasure_filter == "lootable" or ns.db.show_treasure_filter == "notable")
             -- rewarding treasure either has no affiliated quest, or their quest is incomplete
-            and point.quest and allQuestsComplete(point.quest) and not ns.db.found
+            and point.quest and allQuestsComplete(point.quest, point.accountquest) and not ns.db.found
         then
             return point.always
         end

@@ -19,7 +19,7 @@ local api = {};
 app.Modules.Symlink = api;
 
 -- Module locals
-local ResolveSymbolicLink, FinalizeModID, PruneFinalized, FillFinalized, SelectMod, CreateObject, NestObject, NestObjects, MergeProperties, ExpandGroupsRecursively, MergeObjects, PriorityNestObjects, GetGroupItemIDWithModID, GetItemIDAndModID, FillGroups, NPCExpandHeaders
+local ResolveSymbolicLink, FinalizeModID, PruneFinalized, FillFinalized, SelectMod, CreateObject, NestObject, NestObjects, MergeProperties, MergeObjects, PriorityNestObjects, GetGroupItemIDWithModID, GetItemIDAndModID, FillGroups, NPCExpandHeaders
 
 app.AddEventHandler("OnLoad", function()
 	CreateObject = app.__CreateObject
@@ -46,10 +46,6 @@ app.AddEventHandler("OnLoad", function()
 	MergeProperties = app.MergeProperties
 	if not MergeProperties then
 		error("Symlink Module requires app.MergeProperties definition!")
-	end
-	ExpandGroupsRecursively = app.ExpandGroupsRecursively
-	if not ExpandGroupsRecursively then
-		error("Symlink Module requires app.ExpandGroupsRecursively definition!")
 	end
 	GetGroupItemIDWithModID = app.GetGroupItemIDWithModID
 	if not GetGroupItemIDWithModID then
@@ -162,11 +158,6 @@ local ResolveFunctions = {
 			end
 		end
 		app.print("'selectparent' failed for",o.hash);
-	end,
-	-- Instruction to find all content marked with the specified 'requireSkill'
-	selectprofession = function(finalized, searchResults, o, cmd, requireSkill)
-		local search = app:BuildSearchResponse("requireSkill", requireSkill);
-		ArrayAppend(searchResults, search);
 	end,
 	-- Instruction to fill with identical content Sourced elsewhere for this group (no symlinks)
 	fill = function(finalized, searchResults, o)
@@ -820,7 +811,7 @@ ResolveFunctions.sub = function(finalized, searchResults, o, cmd, sub, ...)
 		ResolveFunctions.finalize(finalized, searchResults);
 		return;
 	end
-	app.print("Could not find subroutine", sub);
+	app.report("Could not find subroutine", sub);
 end;
 local NonSelectCommands = {
 	finalize = true,
@@ -847,7 +838,7 @@ local HandleCommands = app.Debugging and function(finalized, searchResults, o, o
 				debug = false
 			end
 		else
-			app.print("Unknown symlink command",cmd);
+			app.report("Unknown symlink command",cmd);
 		end
 		-- app.PrintDebug("Finalized",#finalized,"Results",#searchResults,"from",o.hash,"with:",unpack(sym))
 	end
@@ -860,7 +851,7 @@ end or function(finalized, searchResults, o, oSym)
 		if cmdFunc then
 			cmdFunc(finalized, searchResults, o, unpack(sym));
 		else
-			app.print("Unknown symlink command",cmd);
+			app.report("Unknown symlink command",cmd);
 		end
 	end
 end
@@ -905,7 +896,7 @@ ResolveSymbolicLink = function(o, refonly)
 		-- if somehow the symlink pulls in the same item as used as the source of the symlink, notify in chat and clear any symlink on it
 		sHash = clone.hash;
 		if clone == o or (sHash and sHash == oHash) then
-			app.print("Symlink group pulled itself into finalized results!",oHash,o.key,o.modItemID,o.link or o.text,i,FinalizeModID)
+			app.report("Symlink group pulled itself into finalized results!",oHash,o.key,o.modItemID,o.link or o.text,i,FinalizeModID)
 		else
 			clone = CreateObject(clone)
 			cloned[#cloned + 1] = clone
@@ -964,7 +955,7 @@ local function ResolveSymlinkGroupAsync(group)
 		app.FillGroups(group);
 		AssignChildren(group);
 		-- auto-expand the symlink group
-		ExpandGroupsRecursively(group, true);
+		app.ExpandGroupsRecursively(group, true);
 		app.DirectGroupUpdate(group);
 	end
 end
@@ -1103,6 +1094,9 @@ app.AddEventHandler("OnLoad", function()
 	{
 		-- SettingsIcon = ,
 		SettingsTooltip = app.L.FILL_NPC_DATA_CHECKBOX_TOOLTIP,
+		SettingsDefaults = {
+			["LIST:NPC"] = false,
+		}
 	})
 
 	-- Pulls in Common drop content for specific Objects if any exists (e.g. mining/herbing/fishing nodes)

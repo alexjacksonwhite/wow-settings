@@ -101,13 +101,14 @@ local next = next
 local GetTime = GetTime
 local CreateFrame = CreateFrame
 local GetNetStats = GetNetStats
-local UnitIsUnit = UnitIsUnit
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
 local UnitChannelDuration = UnitChannelDuration
 local UnitCastingDuration = UnitCastingDuration
+local UnitSpellTargetName = UnitSpellTargetName
+local UnitSpellTargetClass = UnitSpellTargetClass
 local UnitEmpoweredChannelDuration = UnitEmpoweredChannelDuration
 local UnitEmpoweredStagePercentages = UnitEmpoweredStagePercentages
 local GetUnitEmpowerHoldAtMaxTime = GetUnitEmpowerHoldAtMaxTime
@@ -187,8 +188,13 @@ local function resetAttributes(self)
 	end
 end
 
-local function UpdateCurrentTarget(element, target)
-	element.curTarget = (oUF:NotSecretValue(target) and (target and target ~= "") and target) or nil
+local function UpdateCurrentTarget(element, unit, target)
+	if UnitSpellTargetName then
+		element.targetCurrent = UnitSpellTargetName(unit)
+		element.targetClass = UnitSpellTargetClass(unit)
+	else
+		element.targetCurrent = target
+	end
 end
 
 local function CreatePip(element)
@@ -287,11 +293,10 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 		return
 	end
 
-	local real, castDuration = event
-	local name, text, texture, startTime, endTime, isTradeSkill, isEmpowered, castID, barID, notInterruptible, _
+	local real, casting, channeling = event, true, false
+	local name, text, texture, startTime, endTime, isTradeSkill, empowering, castID, barID, notInterruptible, castDuration, _
 	if spellID and event == 'UNIT_SPELLCAST_SENT' then
 		name, _, texture, castDuration = oUF:GetSpellInfo(spellID)
-		event = 'UNIT_SPELLCAST_START'
 
 		if name then
 			if castDuration and castDuration ~= 0 then
@@ -307,20 +312,7 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 			startTime = GetTime() * 1000
 			endTime = startTime + castTime
 		end
-	elseif event == 'UNIT_SPELLCAST_START' then
-		if oUF.isRetail then
-			name, text, texture, startTime, endTime, isTradeSkill, _, notInterruptible, spellID, barID = UnitCastingInfo(unit)
-			castID = barID -- because of secrets
-		else
-			name, text, texture, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unit)
-		end
-	elseif event == 'UNIT_SPELLCAST_EMPOWER_START' or event == 'UNIT_SPELLCAST_CHANNEL_START' then
-		name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID, isEmpowered, _, castID = UnitChannelInfo(unit)
-
-		-- if castID == castTime then
-		----- BUG: Dream Breath maybe others have double start events (?)
-		-- end
-	else -- try both API when its forced
+	else
 		if oUF.isRetail then
 			name, text, texture, startTime, endTime, isTradeSkill, _, notInterruptible, spellID, barID = UnitCastingInfo(unit)
 
@@ -328,11 +320,10 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 		else
 			name, text, texture, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID = UnitCastingInfo(unit)
 		end
-
-		event = 'UNIT_SPELLCAST_START'
 
 		if not name then
-			name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID, isEmpowered, _, castID = UnitChannelInfo(unit)
+			name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellID, empowering, _, castID = UnitChannelInfo(unit)
+			casting, channeling = false, not empowering
 		end
 	end
 
@@ -345,13 +336,13 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 		return
 	end
 
-	element.casting = event == 'UNIT_SPELLCAST_START'
-	element.channeling = event == 'UNIT_SPELLCAST_CHANNEL_START'
-	element.empowering = isEmpowered
+	element.casting = casting
+	element.channeling = channeling
+	element.empowering = empowering
 
-	local isPlayer = UnitIsUnit(unit, 'player')
-	if not isPlayer or (real ~= 'UNIT_SPELLCAST_SENT' and real ~= 'UNIT_SPELLCAST_START' and real ~= 'UNIT_SPELLCAST_CHANNEL_START') then
-		UpdateCurrentTarget(element) -- we want to ignore the start events on player unit because sent adds the target info
+	local isPlayer = oUF:UnitIsUnit(unit, 'player')
+	if not isPlayer or (oUF.isRetail or (real ~= 'UNIT_SPELLCAST_SENT' and real ~= 'UNIT_SPELLCAST_START' and real ~= 'UNIT_SPELLCAST_CHANNEL_START')) then
+		UpdateCurrentTarget(element, unit) -- we want to ignore the start events on player unit because sent adds the target info
 	end
 
 	element.delay = 0
@@ -362,7 +353,7 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 	element.spellName = name
 
 	-- ElvUI block
-	local stages = isEmpowered and UnitEmpoweredStagePercentages(unit) or nil
+	local stages = empowering and UnitEmpoweredStagePercentages(unit) or nil
 
 	element.isTradeSkill = isTradeSkill
 	element.tradeSkillCastID = (isTradeSkill and castID) or nil
@@ -431,7 +422,7 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 
 	if(element.Shield and oUF.isRetail) then
 		if(element.Shield.SetAlphaFromBoolean) then
-			element.Shield:SetAlphaFromBoolean(notInterruptible, 1, 0)
+			element.Shield:SetAlphaFromBoolean(notInterruptible, element.Shield.alphaValue or 1, 0)
 		else
 			element.Shield:SetShown(notInterruptible)
 		end
@@ -491,22 +482,13 @@ local function CastStart(self, event, unit, castGUID, spellID, castTime)
 	element:Show()
 end
 
-local function CastUpdate(self, event, unit, ...)
+local function CastUpdate(self, event, unit)
 	local element = self.Castbar
 	if not (element.ShouldShow or ShouldShow) (element, unit) then
 		return
 	end
 
-	local castID, _
-	if oUF.isRetail then
-		_, _, castID = ...
-	else
-		castID = ...
-	end
-
-	if not element:IsShown() or not CastMatch(element, castID) then
-		return
-	end
+	if not element:IsShown() then return end
 
 	local name, startTime, endTime, _
 	if(event == 'UNIT_SPELLCAST_DELAYED') then
@@ -596,24 +578,20 @@ local function CastStop(self, event, unit, ...)
 		return
 	end
 
-	local castID, spellID, interruptedBy, empowerComplete, _
+	local spellID, interruptedBy, empowerComplete, _
 	if oUF.isRetail then
-		if(event == 'UNIT_SPELLCAST_STOP') then
-			_, _, castID = ...
-		elseif(event == 'UNIT_SPELLCAST_EMPOWER_STOP') then
-			_, _, empowerComplete, interruptedBy, castID = ...
+		if(event == 'UNIT_SPELLCAST_EMPOWER_STOP') then
+			_, _, empowerComplete, interruptedBy = ...
 		elseif(event == 'UNIT_SPELLCAST_CHANNEL_STOP') then
-			_, _, interruptedBy, castID = ...
+			_, _, interruptedBy = ...
 		end
 	else
-		castID, spellID = ...
+		_, spellID = ...
 	end
 
-	if not element:IsShown() or not CastMatch(element, castID) then
-		return
-	end
+	if not element:IsShown() then return end
 
-	local isPlayer = UnitIsUnit(unit, 'player')
+	local isPlayer = oUF:UnitIsUnit(unit, 'player')
 	if mergeTradeskill and isPlayer and (tradeskillCurrent == tradeskillTotal) then
 		mergeTradeskill = false
 	end
@@ -672,9 +650,7 @@ local function CastFail(self, event, unit, ...)
 		castID = ...
 	end
 
-	if not element:IsShown() or not CastMatch(element, castID) then
-		return
-	end
+	if not element:IsShown() or not CastMatch(element, castID) then return end
 
 	if(element.Text) then
 		element.Text:SetText(event == 'UNIT_SPELLCAST_FAILED' and FAILED or INTERRUPTED)
@@ -684,7 +660,7 @@ local function CastFail(self, event, unit, ...)
 
 	element.holdTime = element.timeToHold or 0
 
-	local isPlayer = UnitIsUnit(unit, 'player')
+	local isPlayer = oUF:UnitIsUnit(unit, 'player')
 	if mergeTradeskill and isPlayer then
 		mergeTradeskill = false
 	end
@@ -726,7 +702,7 @@ local function CastInterruptible(self, event, unit)
 
 	if(element.Shield and oUF.isRetail) then
 		if(element.Shield.SetAlphaFromBoolean) then
-			element.Shield:SetAlphaFromBoolean(element.notInterruptible, 1, 0)
+			element.Shield:SetAlphaFromBoolean(element.notInterruptible, element.Shield.alphaValue or 1, 0)
 		else
 			element.Shield:SetShown(element.notInterruptible)
 		end
@@ -745,7 +721,9 @@ end
 
 -- ElvUI block
 local UNIT_SPELLCAST_SENT = function (self, event, unit, target, castID, spellID)
-	UpdateCurrentTarget(self.Castbar, target)
+	if not oUF.isRetail then
+		UpdateCurrentTarget(self.Castbar, unit, target)
+	end
 
 	local castTime = specialCast[spellID]
 	if castTime then

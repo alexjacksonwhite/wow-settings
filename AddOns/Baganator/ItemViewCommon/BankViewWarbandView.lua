@@ -150,7 +150,7 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ApplySearch(text)
 end
 
 function BaganatorItemViewCommonBankViewWarbandViewMixin:ApplyTabButtonSearch(text)
-  if not self:IsShown() then
+  if not self:IsShown() or not self.Tabs then
     return
   end
 
@@ -532,10 +532,8 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:ShowTab(tabIndex, isLiv
     end
   end
 
-  local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
-
-  self.IncludeReagentsCheckbox:SetShown(self.isLive and not self.isLocked)
-  self.DepositItemsButton:SetShown(self.isLive and not self.isLocked)
+  self.IncludeReagentsCheckbox:SetShown(self.isLive and not self.isLocked and isWarbandData)
+  self.DepositItemsButton:SetShown(self.isLive and not self.isLocked and isWarbandData)
 
   self.DepositMoneyButton:SetShown(self.isLive and not self.isLocked)
   self.WithdrawMoneyButton:SetShown(self.isLive and not self.isLocked)
@@ -631,4 +629,8 @@ function BaganatorItemViewCommonBankViewWarbandViewMixin:WithdrawMoney()
   addonTable.Dialogs.ShowMoneyBox(BANK_MONEY_WITHDRAW_PROMPT, ACCEPT, CANCEL, function(value)
     C_Bank.WithdrawMoney(Enum.BankType.Account, value)
   end)
+end
+
+if table.freeze then
+  table.freeze(BaganatorItemViewCommonBankViewWarbandViewMixin)
 end

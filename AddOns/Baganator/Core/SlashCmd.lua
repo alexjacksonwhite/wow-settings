@@ -55,6 +55,14 @@ function addonTable.SlashCmd.Reset()
   ReloadUI()
 end
 
+function addonTable.SlashCmd.Version()
+  addonTable.Utilities.Message(
+    BLUE_FONT_COLOR:WrapTextInColorCode("Version: ") .. C_AddOns.GetAddOnMetadata("Baganator", "Version") ..
+    LIGHTGRAY_FONT_COLOR:WrapTextInColorCode(", " .. date() .. ", ") ..
+    BLUE_FONT_COLOR:WrapTextInColorCode("WoW: ") .. select(4, GetBuildInfo())
+  )
+end
+
 function addonTable.SlashCmd.ResetCategories()
   addonTable.Config.ResetOne(addonTable.Config.Options.CUSTOM_CATEGORIES)
   addonTable.Config.ResetOne(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
@@ -67,6 +75,8 @@ function addonTable.SlashCmd.ResetCategories()
   addonTable.Config.ResetOne(addonTable.Config.Options.RECENT_TIMEOUT)
   addonTable.Config.ResetOne(addonTable.Config.Options.CATEGORY_DEFAULT_IMPORT)
   addonTable.Core.MigrateSettings()
+
+  addonTable.Utilities.Message(addonTable.Locales.CATEGORY_SETTINGS_HAVE_BEEN_RESET)
 end
 
 function addonTable.SlashCmd.RemoveUnusedCategories()
@@ -88,8 +98,8 @@ function addonTable.SlashCmd.RemoveUnusedCategories()
   addonTable.Utilities.Message(addonTable.Locales.REMOVED_UNUSED_CATEGORIES)
 end
 
-function addonTable.SlashCmd.Search(text)
-  addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", text)
+function addonTable.SlashCmd.Search(...)
+  addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", table.concat({...}, " "))
   addonTable.CallbackRegistry:TriggerEvent("BagShow")
 end
 
@@ -121,6 +131,8 @@ function addonTable.SlashCmd.SwapLayouts()
 end
 
 local COMMANDS = {
+  ["v"] = addonTable.SlashCmd.Version,
+  ["version"] = addonTable.SlashCmd.Version,
   ["c"] = addonTable.SlashCmd.Config,
   ["config"] = addonTable.SlashCmd.Config,
   ["timers"] = addonTable.SlashCmd.Timers,
@@ -148,7 +160,7 @@ local HELP = {
   {addonTable.Locales.SLASH_SEARCH_EXTENDED, addonTable.Locales.SLASH_SEARCH_HELP},
   {addonTable.Locales.SLASH_REMOVEUNUSEDCATEGORIES, addonTable.Locales.SLASH_REMOVEUNUSEDCATEGORIES_HELP},
   {addonTable.Locales.SLASH_RESET, addonTable.Locales.SLASH_RESET_HELP},
-  {addonTable.Locales.SLASH_RESETCATEGORIES, addonTable.Locales.SLASH_RESETCATEGORIES_HELP},
+  {addonTable.Locales.SLASH_RESETCATEGORIES, addonTable.Locales.SLASH_RESETCATEGORIES_HELP_2},
 }
 
 function addonTable.SlashCmd.Handler(input)

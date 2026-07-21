@@ -1,8 +1,8 @@
 # Details! Damage Meter
 
-## [Details.20260128.14357.168](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260128.14357.168) (2026-01-28)
-[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260128.14356.168...Details.20260128.14357.168) 
+## [Details.20260707.15250.172](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260707.15250.172) (2026-07-07)
+[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260623.15239.172...Details.20260707.15250.172) 
 
-- Version Up for Release  
-- Disable evoker tracker  
-- Fix more bugs  
+- Bug fixes and TBC Anni updates  
+- Framework Update, stop errors on 12.1.0 PTR  
+- Comment out leftover debug print  

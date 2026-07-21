@@ -23,6 +23,44 @@ function CraftSim.CONCENTRATION_TRACKER:ClearBlacklist()
     wipe(concentrationTrackerBlacklist)
 end
 
+---@param crafterUID CrafterUID
+---@param profession Enum.Profession?
+---@param expansionID CraftSim.EXPANSION_IDS?
+function CraftSim.CONCENTRATION_TRACKER:SnapshotMoxieForProfession(crafterUID, profession, expansionID)
+    if not profession or not expansionID then
+        return
+    end
+    local moxieCurrencyID = CraftSim.CONST.MOXIE_CURRENCY_ID_BY_PROFESSION[profession]
+    if not moxieCurrencyID then
+        return
+    end
+    local info = C_CurrencyInfo.GetCurrencyInfo(moxieCurrencyID)
+    local quantity = (info and info.quantity) or 0
+    CraftSim.DB.CRAFTER:SaveCrafterMoxieData(crafterUID, profession, expansionID, quantity)
+end
+
+---@param crafterUID CrafterUID
+---@param profession Enum.Profession
+---@param expansionID CraftSim.EXPANSION_IDS
+---@return number? quantity nil when unknown for other characters
+---@return boolean hasProfessionMoxie false when this profession has no Manu Moxie currency
+function CraftSim.CONCENTRATION_TRACKER:GetListRowMoxieQuantity(crafterUID, profession, expansionID)
+    local moxieCurrencyID = CraftSim.CONST.MOXIE_CURRENCY_ID_BY_PROFESSION[profession]
+    if not moxieCurrencyID then
+        return nil, false
+    end
+    if crafterUID == CraftSim.UTIL:GetPlayerCrafterUID() then
+        local info = C_CurrencyInfo.GetCurrencyInfo(moxieCurrencyID)
+        local liveQuantity = (info and info.quantity) or 0
+        local storedQuantity = CraftSim.DB.CRAFTER:GetCrafterMoxieData(crafterUID, profession, expansionID)
+        if storedQuantity ~= liveQuantity then
+            CraftSim.DB.CRAFTER:SaveCrafterMoxieData(crafterUID, profession, expansionID, liveQuantity)
+        end
+        return liveQuantity, true
+    end
+    return CraftSim.DB.CRAFTER:GetCrafterMoxieData(crafterUID, profession, expansionID), true
+end
+
 ---@return CraftSim.ConcentrationData?
 function CraftSim.CONCENTRATION_TRACKER:GetCurrentConcentrationData()
     local skillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
@@ -45,6 +83,7 @@ function CraftSim.CONCENTRATION_TRACKER:GetCurrentConcentrationData()
             profession,
             CraftSim.UTIL:GetExpansionIDBySkillLineID(skillLineID),
             cached)
+        CraftSim.CONCENTRATION_TRACKER:SnapshotMoxieForProfession(playerCrafterUID, profession, expansionID)
 
         return cached
     end
@@ -61,6 +100,7 @@ function CraftSim.CONCENTRATION_TRACKER:GetCurrentConcentrationData()
             profession,
             CraftSim.UTIL:GetExpansionIDBySkillLineID(skillLineID),
             concentrationData)
+        CraftSim.CONCENTRATION_TRACKER:SnapshotMoxieForProfession(playerCrafterUID, profession, expansionID)
         CraftSim.CONCENTRATION_TRACKER.ConcentrationDataCache[skillLineID] = concentrationData
         return concentrationData
     end
@@ -71,24 +111,6 @@ end
 ---@param concentrationData CraftSim.ConcentrationData
 ---@return string formattedDate
 function CraftSim.CONCENTRATION_TRACKER:GetMaxFormatByFormatMode(concentrationData)
-    local formatMode = CraftSim.DB.OPTIONS:Get("CONCENTRATION_TRACKER_FORMAT_MODE")
-
-    if formatMode == CraftSim.CONCENTRATION_TRACKER.UI.FORMAT_MODE.HOURS_LEFT then
-        local restTime = concentrationData:GetTimeUntilMax()
-        local restTimeDate = date("!*t", restTime)
-        local restHours = ((restTimeDate.day - 1) * 24) + restTimeDate.hour
-        return f.bb(string.format("%dh", restHours))
-    elseif formatMode == CraftSim.CONCENTRATION_TRACKER.UI.FORMAT_MODE.EUROPE_MAX_DATE then
-        local maxDate = concentrationData:GetTimestampMax()
-        local date = date("*t", maxDate) -- with local time support
-
-        return f.bb(string.format("%02d.%02d %02d:%02d", date.day, date.month, date.hour, date
-            .min))
-    elseif formatMode == CraftSim.CONCENTRATION_TRACKER.UI.FORMAT_MODE.AMERICA_MAX_DATE then
-        local maxDate = concentrationData:GetTimestampMax()
-        local date = date("*t", maxDate) -- with local time support
-
-        return f.bb(string.format("%02d/%02d %02d:%02d", date.month, date.day, date.hour, date
-            .min))
-    end
+    local formatted = concentrationData:GetFormattedDateMax()
+    return f.bb(formatted)
 end

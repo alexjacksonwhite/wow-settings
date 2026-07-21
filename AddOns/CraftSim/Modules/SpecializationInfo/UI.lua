@@ -4,10 +4,12 @@ local CraftSim = select(2, ...)
 local GGUI = CraftSim.GGUI
 local GUTIL = CraftSim.GUTIL
 
+local f = GUTIL:GetFormatter()
+
 ---@class CraftSim.SPECIALIZATION_INFO.UI
 CraftSim.SPECIALIZATION_INFO.UI = {}
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.SpecializationInfo.UI")
+local Logger = CraftSim.DEBUG:RegisterLogger("SpecializationInfo.UI")
 
 function CraftSim.SPECIALIZATION_INFO.UI:Init()
     local sizeX = 290
@@ -24,7 +26,7 @@ function CraftSim.SPECIALIZATION_INFO.UI:Init()
         sizeX = sizeX,
         sizeY = sizeY,
         frameID = CraftSim.CONST.FRAMES.SPEC_INFO,
-        title = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.SPEC_INFO_TITLE),
+        title = CraftSim.LOCAL:GetText("SPEC_INFO_TITLE"),
         collapseable = true,
         closeable = true,
         moveable = true,
@@ -33,7 +35,7 @@ function CraftSim.SPECIALIZATION_INFO.UI:Init()
         offsetX = offsetX,
         offsetY = offsetY,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_SPEC_INFO"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_SPEC_INFO"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = CraftSim.CONST.MODULES_FRAME_STRATA,
@@ -48,7 +50,7 @@ function CraftSim.SPECIALIZATION_INFO.UI:Init()
         sizeX = sizeX,
         sizeY = sizeY,
         frameID = CraftSim.CONST.FRAMES.SPEC_INFO_WO,
-        title = CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.SPEC_INFO_TITLE),
+        title = CraftSim.LOCAL:GetText("SPEC_INFO_TITLE"),
         collapseable = true,
         closeable = true,
         moveable = true,
@@ -57,7 +59,7 @@ function CraftSim.SPECIALIZATION_INFO.UI:Init()
         offsetX = offsetX,
         offsetY = offsetY,
         backdropOptions = CraftSim.CONST.DEFAULT_BACKDROP_OPTIONS,
-        onCloseCallback = CraftSim.CONTROL_PANEL:HandleModuleClose("MODULE_SPEC_INFO"),
+        onCloseCallback = CraftSim.MODULES:HandleModuleClose("MODULE_SPEC_INFO"),
         frameTable = CraftSim.INIT.FRAMES,
         frameConfigTable = CraftSim.DB.OPTIONS:Get("GGUI_CONFIG"),
         frameStrata = CraftSim.CONST.MODULES_FRAME_STRATA,
@@ -74,7 +76,7 @@ function CraftSim.SPECIALIZATION_INFO.UI:Init()
         frame:Hide()
 
         frame.content.notImplementedText = CraftSim.FRAME:CreateText(
-            GUTIL:ColorizeText(CraftSim.LOCAL:GetText(CraftSim.CONST.TEXT.SPEC_INFO_WORK_IN_PROGRESS),
+            GUTIL:ColorizeText(CraftSim.LOCAL:GetText("SPEC_INFO_WORK_IN_PROGRESS"),
                 GUTIL.COLORS.LEGENDARY),
             frame.content, frame.content, "CENTER", "CENTER", 0, 0)
 
@@ -211,54 +213,56 @@ function CraftSim.SPECIALIZATION_INFO.UI:UpdateInfo(recipeData)
     local nodeDataList = specializationData.nodeData
 
     for _, nodeData in pairs(nodeDataList) do
-        content.nodeList:Add(function(row)
-            local columns = row.columns
-            ---@class CraftSim.SPEC_INFO.NODE_LIST.NAME_COLUMN : Frame
-            local nameColumn = columns[1]
+        if nodeData:HasRelevantStats(recipeData) then
+            content.nodeList:Add(function(row)
+                local columns = row.columns
+                ---@class CraftSim.SPEC_INFO.NODE_LIST.NAME_COLUMN : Frame
+                local nameColumn = columns[1]
 
-            ---@class CraftSim.SPEC_INFO.NODE_LIST.RANK_COLUMN : Frame
-            local rankColumn = columns[2]
+                ---@class CraftSim.SPEC_INFO.NODE_LIST.RANK_COLUMN : Frame
+                local rankColumn = columns[2]
 
-            nameColumn.iconTexture:SetTexture(nodeData.icon)
-            rankColumn.text:SetVisible(not CraftSim.SIMULATION_MODE.isActive)
-            rankColumn.simText:SetVisible(CraftSim.SIMULATION_MODE.isActive)
-            rankColumn.simInput:SetVisible(CraftSim.SIMULATION_MODE.isActive)
-            if CraftSim.SIMULATION_MODE.isActive then
-                rankColumn.simInput.nodeData = nodeData
-                rankColumn.simInput.textInput:SetText(nodeData.rank)
-                if nodeData.active then
-                    nameColumn.text:SetText(nodeData.name)
-                    rankColumn.simText:SetText(" / " .. tostring(nodeData.maxRank))
+                nameColumn.iconTexture:SetTexture(nodeData:GetIcon())
+                rankColumn.text:SetVisible(not CraftSim.SIMULATION_MODE.isActive)
+                rankColumn.simText:SetVisible(CraftSim.SIMULATION_MODE.isActive)
+                rankColumn.simInput:SetVisible(CraftSim.SIMULATION_MODE.isActive)
+                if CraftSim.SIMULATION_MODE.isActive then
+                    rankColumn.simInput.nodeData = nodeData
+                    rankColumn.simInput.textInput:SetText(nodeData.rank)
+                    if nodeData.active then
+                        nameColumn.text:SetText(nodeData.name)
+                        rankColumn.simText:SetText(" / " .. tostring(nodeData.maxRank))
+                    else
+                        nameColumn.text:SetText(GUTIL:ColorizeText(nodeData.name, GUTIL.COLORS.GREY))
+                        rankColumn.simText:SetText(GUTIL:ColorizeText(" / " .. tostring(nodeData.maxRank),
+                            GUTIL.COLORS.GREY))
+                    end
                 else
-                    nameColumn.text:SetText(GUTIL:ColorizeText(nodeData.name, GUTIL.COLORS.GREY))
-                    rankColumn.simText:SetText(GUTIL:ColorizeText(" / " .. tostring(nodeData.maxRank),
-                        GUTIL.COLORS.GREY))
+                    if nodeData.active then
+                        nameColumn.text:SetText(nodeData.name)
+                        rankColumn.text:SetText("(" ..
+                            tostring(nodeData.rank) .. "/" .. tostring(nodeData.maxRank) .. ")")
+                    else
+                        nameColumn.text:SetText(GUTIL:ColorizeText(nodeData.name, GUTIL.COLORS.GREY))
+                        rankColumn.text:SetText(GUTIL:ColorizeText("(-/" .. tostring(nodeData.maxRank) .. ")",
+                            GUTIL.COLORS.GREY))
+                    end
                 end
-            else
-                if nodeData.active then
-                    nameColumn.text:SetText(nodeData.name)
-                    rankColumn.text:SetText("(" ..
-                        tostring(nodeData.rank) .. "/" .. tostring(nodeData.maxRank) .. ")")
-                else
-                    nameColumn.text:SetText(GUTIL:ColorizeText(nodeData.name, GUTIL.COLORS.GREY))
-                    rankColumn.text:SetText(GUTIL:ColorizeText("(-/" .. tostring(nodeData.maxRank) .. ")",
-                        GUTIL.COLORS.GREY))
-                end
-            end
 
 
-            row.tooltipOptions = {
-                text = nodeData:GetTooltipText(),
-                textWrap = true,
-                owner = row.frame,
-                anchor = "ANCHOR_RIGHT",
-            }
+                row.tooltipOptions = {
+                    text = nodeData:GetTooltipText(),
+                    textWrap = true,
+                    owner = row.frame,
+                    anchor = "ANCHOR_RIGHT",
+                }
 
-            -- used to sort
-            row.active = nodeData.active
-            row.rank = nodeData.rank
-            row.isMax = nodeData.maxRank == nodeData.rank
-        end)
+                -- used to sort
+                row.active = nodeData.active
+                row.rank = nodeData.rank
+                row.isMax = nodeData.maxRank == nodeData.rank
+            end)
+        end
     end
 
     -- sort only if sim mode not active
@@ -282,6 +286,53 @@ function CraftSim.SPECIALIZATION_INFO.UI:UpdateInfo(recipeData)
         content.nodeList:UpdateDisplay()
     end
 
-    specInfoFrame.content.statsText:SetText(specializationData.professionStats:GetTooltipText(specializationData
-        .maxProfessionStats))
+    local filteredStats = specializationData.professionStats:Copy()
+    local filteredMaxStats = specializationData.maxProfessionStats:Copy()
+    if not recipeData.supportsMulticraft then
+        filteredStats.multicraft:Clear()
+        filteredMaxStats.multicraft:Clear()
+    end
+    if not recipeData.supportsResourcefulness then
+        filteredStats.resourcefulness:Clear()
+        filteredMaxStats.resourcefulness:Clear()
+    end
+    if not recipeData.supportsIngenuity then
+        filteredStats.ingenuity:Clear()
+        filteredMaxStats.ingenuity:Clear()
+    end
+    specInfoFrame.content.statsText:SetText(filteredStats:GetTooltipText(filteredMaxStats))
+end
+
+local specNodeTooltipHooked = false
+
+function CraftSim.SPECIALIZATION_INFO.UI:HookSpecNodeTooltips()
+    if specNodeTooltipHooked then return end
+    specNodeTooltipHooked = true
+
+    EventRegistry:RegisterCallback("ProfessionSpecs.SpecPathEntered", function(configID, pathID)
+        local nodeID = pathID
+
+        local playerUID = CraftSim.UTIL:GetPlayerCrafterUID()
+
+        local label = CraftSim.LOCAL:GetText("SPECIALIZATION_INFO_TOOLTIP_LABEL")
+        local crafterUIDRankMap = CraftSim.DB.CRAFTER:GetCrafterUIDsWithNodeActive(nodeID, playerUID)
+        if next(crafterUIDRankMap) then
+            ---@type CrafterUID[]
+            local orderedUIDs = {}
+            for crafterUID in pairs(crafterUIDRankMap) do
+                tinsert(orderedUIDs, crafterUID)
+            end
+            table.sort(orderedUIDs)
+            local nameCounts = CraftSim.UTIL:CountCrafterNamesByUIDList(orderedUIDs)
+
+            GameTooltip:AddLine("\n" .. f.white(label) .. "\n")
+            for _, crafterUID in ipairs(orderedUIDs) do
+                local rank = crafterUIDRankMap[crafterUID]
+                local display = CraftSim.UTIL:FormatCrafterUIDForPeerList(crafterUID, nameCounts)
+                GameTooltip:AddLine(CraftSim.UTIL:ColorizeCrafterNameByUID(crafterUID, display) .. ": " .. rank)
+            end
+
+            GameTooltip:Show()
+        end
+    end)
 end

@@ -1,5 +1,5 @@
 local name, env = ...;
-local env = LibStub('RelaTable')(name, env, false)
+env            = LibStub('RelaTable')(name, env);
 env.db         = ConsolePort:DB();
 env.Const      = {};
 env.Attributes = { GUID = CPAPI.ActionButtonGUID };
@@ -56,7 +56,7 @@ do -- Data handler
 		env:Save('Presets', VAR_PRESETS)
 
 		if not _G[VAR_LAYOUT] then _G[VAR_LAYOUT] = env:GetDefaultLayout() end;
-		local layout = env.UpgradeLayout(_G[VAR_LAYOUT]);
+		local layout = env.BuildLayout(_G[VAR_LAYOUT]);
 		env:Register('Layout', layout, true)
 		env:Save('Layout', VAR_LAYOUT)
 	end
@@ -368,6 +368,33 @@ function env.MakeMacroDriverDesc(text, outcome, condition, state, simple, argume
 		text = ('%s\n\n%s\n%s'):format(text, baseColor:WrapTextInColorCode(L'Outcome'..':'), L(outcome));
 	end
 	return text;
+end
+
+---------------------------------------------------------------
+-- Runtime evaluation
+---------------------------------------------------------------
+function env.RunTimeFilter(conditions, default)
+	-- Accepts: { { condtional, response, cond1, ..., condN }, ... }
+	-- Returns: closure that evaluates the conditions and returns the appropriate response.
+	return function()
+		local result = {};
+		for _, cond in ipairs(conditions) do
+			local insert = true;
+			for i = 3, #cond do
+				if not cond[i]() then
+					 insert = false;
+					 break;
+				end
+			end
+			if insert then
+				tinsert(result, ('[%s] %s'):format(cond[1], cond[2]))
+			end
+		end
+		if default then
+			tinsert(result, default)
+		end
+		return table.concat(result, '; ')
+	end;
 end
 
 ---------------------------------------------------------------

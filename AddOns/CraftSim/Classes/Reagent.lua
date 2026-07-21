@@ -1,6 +1,6 @@
 ---@class CraftSim
 local CraftSim = select(2, ...)
-local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.Reagent")
+local Logger = CraftSim.DEBUG:RegisterLogger("Reagent")
 
 local GUTIL = CraftSim.GUTIL
 
@@ -22,8 +22,10 @@ function CraftSim.Reagent:new(reagentSlotSchematic)
     ---@type CraftSim.ReagentItem[]
     self.items = {}
     for qualityID, itemInfo in pairs(reagentSlotSchematic.reagents) do
-        local reagentItem = CraftSim.ReagentItem(itemInfo.itemID, qualityID)
-        table.insert(self.items, reagentItem)
+        if itemInfo.itemID then
+            local reagentItem = CraftSim.ReagentItem(itemInfo.itemID, qualityID)
+            table.insert(self.items, reagentItem)
+        end
     end
 end
 
@@ -114,9 +116,9 @@ function CraftSim.Reagent:Debug()
     }
 
     if self.hasQuality then
-        table.foreach(self.items, function(_, reagentItem)
+        for _, reagentItem in ipairs(self.items) do
             debugLines = CraftSim.GUTIL:Concat({ debugLines, reagentItem:Debug() })
-        end)
+        end
     else
         debugLines = CraftSim.GUTIL:Concat({ debugLines, self.items[1]:Debug() })
     end
@@ -125,9 +127,9 @@ function CraftSim.Reagent:Debug()
 end
 
 function CraftSim.Reagent:Clear()
-    table.foreach(self.items, function(_, reagentItem)
+    for _, reagentItem in pairs(self.items) do
         reagentItem:Clear()
-    end)
+    end
 end
 
 --- returns the total quantity of all qualities
@@ -168,8 +170,6 @@ end
 ---@param crafterUID CrafterUID
 function CraftSim.Reagent:HasQuantityXTimes(crafterUID)
     local currentMinTimes = math.huge
-
-    local print = CraftSim.DEBUG:RegisterDebugID("Classes.RecipeData.ReagentData.Reagent.HasQuantityXTimes")
     for q, reagentItem in pairs(self.items) do
         if reagentItem.quantity > 0 then
             -- use original item if available
@@ -187,24 +187,24 @@ end
 ---@param considerSubCrafts boolean?
 function CraftSim.Reagent:SetCheapestQualityMax(considerSubCrafts)
     if self.hasQuality then
-        local itemPriceQ1 = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(self.items[1].item:GetItemID(), true, false,
-            considerSubCrafts)
-        local itemPriceQ2 = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(self.items[2].item:GetItemID(), true, false,
-            considerSubCrafts)
-        local itemPriceQ3 = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(self.items[3].item:GetItemID(), true, false,
-            considerSubCrafts)
+        local itemPrices = {}
+        local cheapestQuality = 1
+        local cheapest = math.huge
+        for i = 1, 3 do
+            if self.items[i] then
+                itemPrices[i] = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(self.items[i].item:GetItemID(), true, false,
+                    considerSubCrafts)
+                if itemPrices[i] < cheapest then
+                    cheapest = itemPrices[i]
+                    cheapestQuality = i
+                end
+            end
+        end
 
-        local cheapest = math.min(itemPriceQ1, itemPriceQ2, itemPriceQ3)
 
         self:Clear()
 
-        if itemPriceQ3 == cheapest then
-            self.items[3].quantity = self.requiredQuantity
-        elseif itemPriceQ2 == cheapest then
-            self.items[2].quantity = self.requiredQuantity
-        elseif itemPriceQ1 == cheapest then
-            self.items[1].quantity = self.requiredQuantity
-        end
+        self.items[cheapestQuality].quantity = self.requiredQuantity
     else
         self.items[1].quantity = self.requiredQuantity
     end
@@ -259,7 +259,7 @@ function CraftSim.Reagent:IsOrderReagentIn(recipeData)
     if not recipeData.orderData then return false end
 
     local orderItemIDs = GUTIL:Map(recipeData.orderData.reagents or {}, function(reagentInfo)
-        return CraftSim.RecipeData.GetItemIDFromReagentInfo(reagentInfo, recipeData)
+        return recipeData:GetItemIDFromReagentInfo(reagentInfo)
     end)
 
     local isOrderReagent = GUTIL:Some(self.items, function(reagentItem)

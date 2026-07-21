@@ -4,13 +4,39 @@ local S = E:GetModule('Skins')
 local _G = _G
 local next = next
 
-local UnitIsUnit = UnitIsUnit
 local CreateFrame = CreateFrame
 local hooksecurefunc = hooksecurefunc
 
 local function FixReadyCheckFrame(frame)
-	if frame.initiator and UnitIsUnit('player', frame.initiator) then
+	if frame.initiator and E:UnitIsUnit('player', frame.initiator) then
 		frame:Hide() -- bug fix, don't show it if player is initiator
+	end
+end
+
+local function ClearedHooks(button, script)
+	if script == 'OnEnter' then
+		button:HookScript('OnEnter', S.SetModifiedBackdrop)
+	elseif script == 'OnLeave' then
+		button:HookScript('OnLeave', S.SetOriginalBackdrop)
+	elseif script == 'OnDisable' then
+		button:HookScript('OnDisable', S.SetDisabledBackdrop)
+	end
+end
+
+local function GameMenuInitButtons(menu)
+	if not menu.buttonPool then return end
+
+	for button in menu.buttonPool:EnumerateActive() do
+		if not button.IsSkinned then
+			S:HandleButton(button, nil, nil, nil, true)
+			button.backdrop:SetInside(nil, 1, 1)
+			hooksecurefunc(button, 'SetScript', ClearedHooks)
+		end
+	end
+
+	if menu.ElvUI and not menu.ElvUI.IsSkinned then
+		S:HandleButton(menu.ElvUI, nil, nil, nil, true)
+		menu.ElvUI.backdrop:SetInside(nil, 1, 1)
 	end
 end
 
@@ -45,39 +71,43 @@ function S:BlizzardMiscFrames()
 
 	S:HandleButton(_G.StaticPopup1ExtraButton)
 
+	-- reskin all esc/menu buttons
 	if not E.OtherAddons.ConsolePort then
-		-- Reskin all esc/menu buttons
-		for _, button in next, { _G.GameMenuFrame:GetChildren() } do
-			if button.IsObjectType and button:IsObjectType('Button') then
-				S:HandleButton(button)
-			end
+		local GameMenuFrame = _G.GameMenuFrame
+		GameMenuFrame:StripTextures()
+		GameMenuFrame:CreateBackdrop('Transparent')
+
+		local header = GameMenuFrame.Header
+		if header then
+			header:StripTextures()
+			header:ClearAllPoints()
+			header:Point('TOP', GameMenuFrame, 0, -7)
 		end
 
-		_G.GameMenuFrame:StripTextures()
-		_G.GameMenuFrame:SetTemplate('Transparent')
-		_G.GameMenuFrameHeader:SetTexture()
-		_G.GameMenuFrameHeader:ClearAllPoints()
-		_G.GameMenuFrameHeader:Point('TOP', _G.GameMenuFrame, 0, 7)
-	end
-
-	if E.OtherAddons.OptionHouse then
-		S:HandleButton(_G.GameMenuButtonOptionHouse)
+		hooksecurefunc(GameMenuFrame, 'InitButtons', GameMenuInitButtons)
 	end
 
 	-- since we cant hook `CinematicFrame_OnShow` or `CinematicFrame_OnEvent` directly
 	-- we can just hook onto this function so that we can get the correct `self`
 	-- this is called through `CinematicFrame_OnShow` so the result would still happen where we want
 	hooksecurefunc('CinematicFrame_UpdateLettboxForAspectRatio', function(frame)
-		if frame and frame.closeDialog and not frame.closeDialog.template then
-			frame.closeDialog:StripTextures()
-			frame.closeDialog:SetTemplate('Transparent')
-			frame:SetScale(E.uiscale)
+		frame:SetScale(E.uiscale)
 
-			local dialogName = frame.closeDialog.GetName and frame.closeDialog:GetName()
-			local closeButton = frame.closeDialog.ConfirmButton or (dialogName and _G[dialogName..'ConfirmButton'])
-			local resumeButton = frame.closeDialog.ResumeButton or (dialogName and _G[dialogName..'ResumeButton'])
-			if closeButton then S:HandleButton(closeButton) end
-			if resumeButton then S:HandleButton(resumeButton) end
+		local closeDialog = frame.closeDialog
+		if closeDialog and not closeDialog.template then
+			closeDialog:StripTextures()
+			closeDialog:SetTemplate('Transparent')
+
+			local dialogName = closeDialog.GetName and closeDialog:GetName()
+			local closeButton = closeDialog.ConfirmButton or (dialogName and _G[dialogName..'ConfirmButton'])
+			if closeButton then
+				S:HandleButton(closeButton, nil, nil, nil, true)
+			end
+
+			local resumeButton = closeDialog.ResumeButton or (dialogName and _G[dialogName..'ResumeButton'])
+			if resumeButton then
+				S:HandleButton(resumeButton, nil, nil, nil, true)
+			end
 		end
 	end)
 
@@ -85,12 +115,15 @@ function S:BlizzardMiscFrames()
 	-- Cant be hooked directly so we can just use this
 	-- This is called through 'MovieFrame_OnEvent' on the event 'PLAY_MOVIE'
 	hooksecurefunc('MovieFrame_PlayMovie', function(frame)
-		if frame and frame.CloseDialog and not frame.CloseDialog.template then
-			frame:SetScale(E.uiscale)
-			frame.CloseDialog:StripTextures()
-			frame.CloseDialog:SetTemplate('Transparent')
-			S:HandleButton(frame.CloseDialog.ConfirmButton)
-			S:HandleButton(frame.CloseDialog.ResumeButton)
+		frame:SetScale(E.uiscale)
+
+		local closeDialog = frame.CloseDialog
+		if closeDialog and not closeDialog.template then
+			closeDialog:StripTextures()
+			closeDialog:SetTemplate('Transparent')
+
+			S:HandleButton(closeDialog.ConfirmButton)
+			S:HandleButton(closeDialog.ResumeButton)
 		end
 	end)
 

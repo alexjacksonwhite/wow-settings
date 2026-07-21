@@ -5,6 +5,7 @@ local titles = frame.TitleButtons
 local inspector = frame.Inspector
 local elements = talkbox.Elements
 L.frame = frame
+L.___ttsDelayedStart = true  -- flag for delaying TTS when first interacting with a unit (to give them time to say their Blizzard-recorded snippet)
 
 ----------------------------------
 -- Prepare propagation, so that we
@@ -74,7 +75,7 @@ for _, event in pairs({
 	'GOSSIP_SHOW',		-- Show gossip options, can be a mix of gossip/quests
 	'QUEST_COMPLETE',	-- Hide when going from gossip -> complete
 	'QUEST_DETAIL',		-- Hide when going from gossip -> detail
-	'QUEST_FINISHED',	-- Hide when going from gossip -> finished 
+	'QUEST_FINISHED',	-- Hide when going from gossip -> finished
 	'QUEST_GREETING',	-- Show quest options, why is this a thing again?
 --	'QUEST_IGNORED',	-- Hide when using ignore binding?
 	'QUEST_PROGRESS',	-- Hide when going from gossip -> active quest
@@ -111,7 +112,7 @@ function frame:ADDON_LOADED(name)
 			L.cfg.anidivisor = 1
 		end
 
-		-- Hide portrait 
+		-- Hide portrait
 		talkbox.PortraitFrame:SetShown(not L('disableportrait'))
 		talkbox.MainFrame.Model.PortraitBG:SetShown(not L('disableportrait'))
 
@@ -161,7 +162,7 @@ function frame:ADDON_LOADED(name)
 	end
 
 	-- The L.compat table is empty -> all addons are loaded, disabled or missing.
-	-- Garbage collect the table. 
+	-- Garbage collect the table.
 	if not next(L.compat) then
 		L.compat = nil
 	end
@@ -231,7 +232,7 @@ function text:OnDisplayLineCallback(text)
 		model:PrepareAnimation(text, isEmote)
 		model:RunSequence(self:GetModifiedTime(), self:IsSequence())
 	end
-	
+
 	counter:Hide()
 	if self:IsSequence() then
 		if not self:IsFinished() then
@@ -247,17 +248,26 @@ function text:OnDisplayLineCallback(text)
 		if L('disableprogression') then
 			self:PauseTimer()
 		end
-		
+
 		if ( text and L('ttsenabled') ) then
 			C_VoiceChat.StopSpeakingText()
-			C_Timer.After(0, function()
+
+			-- If text is flagged for TTS delay (i.e., first phrase), wait 3 seconds to allow time for the unit to speak its Blizzard-recorded snippet that occurs when clicking on it
+			local delay = L.___ttsDelayedStart and 3 or 0
+
+			C_Timer.After(delay, function()
 				C_VoiceChat.SpeakText(
 					(model:GetVoice() or 1) -1,
 					text,
-					Enum.VoiceTtsDestination.LocalPlayback,
 					L('ttsrate'),
-					L('ttsvolume')) 
+					L('ttsvolume')
+				) 
 			end)
+
+			-- After the delay is applied to the first TTS phrase, set the flag to false so that the remaining phrases will play without delay
+			if delay == 3 then
+				L.___ttsDelayedStart = false
+			end
 		end
 	end
 end
@@ -277,6 +287,9 @@ talkbox:RegisterForDrag('LeftButton')
 talkbox.TextFrame.SpeechProgress:SetFont('Fonts\\MORPHEUS.ttf', 16, '')
 talkbox.TextFrame.SpeechProgress:SetShadowColor(0, 0, 0, 1)
 talkbox.TextFrame.SpeechProgress:SetShadowOffset(0, -1)
+
+-- rearm the TTS delay at the start of each interaction
+talkbox:HookScript('OnShow', function() L.___ttsDelayedStart = true end)
 
 ----------------------------------
 -- Set movable frames
@@ -302,7 +315,7 @@ frame.gossipHandlers = CustomGossipFrameManager and CustomGossipFrameManager.han
 
 -- Anchor the real talking head to the fake talking head,
 -- make it appear IN PLACE of the fake one if the fake one isn't shown.
-do 
+do
 	local function HookTalkingHead()
 		-- use this as assertion. if something else beat Immersion to it and manipulated the frame,
 		-- it shouldn't be moved, even if enabled by user. in essence, dummy protection.
@@ -330,7 +343,7 @@ do
 				if L('movetalkinghead') then
 					self:ClearAllPoints(self)
 					self:RegisterForDrag('LeftButton')
-					
+
 					if not isTalkingHeadMoved then
 						-- Need this to keep it from resetting position
 						self.ignoreFramePositionManager = true

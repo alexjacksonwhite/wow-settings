@@ -7,6 +7,12 @@ local expansionID = 8;
 local db = {
 --69749
 
+--Old Night fae mail beta set.
+{9000081,"SL_ArdenCovMail","SL_WepSetName14","SL_ArdenCovMailDesc","SL_ArdenCovMail",68,89900,{112637,112635,112640,112634,112636,112639,112633,112638,112415,},nil,2},
+{9000080,"SL_ArdenCovMail","SL_WepSetName15","SL_ArdenCovMailDesc","SL_ArdenCovMail",68,89900,{112619,112624,112618,112620,112623,112617,112622,112413,112612},nil,2},
+{9000079,"SL_ArdenCovMail","SL_WepSetName16","SL_ArdenCovMailDesc","SL_ArdenCovMail",68,89900,{112612,112614,112609,112615,112613,112610,112616,112611,112404,},nil,2},
+{9000078,"SL_ArdenCovMail","SL_WepSetName17","SL_ArdenCovMailDesc","SL_ArdenCovMail",68,89900,{112629,112627,112632,112626,112628,112631,112630,112414,112625,},nil,2},
+
 --Zereth Mortis Sets (Plate) --57140
 {9000077,"SL_SetName78",nil,nil,"SL_SetLabel5",35,90200,{168135,168139,168129,168141,168137,168131,168143,168133,168116}},
 {9000076,"SL_SetName77",nil,nil,"SL_SetLabel5",35,90200,{168449,168454,168451,168456,168499,168455,168452,168450,168453}},
@@ -27,12 +33,6 @@ local db = {
 {9000064,"SL_SetName67",nil,nil,"SL_SetLabel5",400,90200,{168085,168089,168079,168091,168087,168081,168093,168115,168083}},
 {9000063,"SL_SetName77",nil,nil,"SL_SetLabel5",400,90200,{168811,168815,168808,168813,168812,168809,168814,168810,169130,}},
 {9000062,"SL_SetName66",nil,nil,"SL_SetLabel5",400,90200,{168420,168422,168417,168423,168421,168418,168424,168419,169127}},
-
---Old Night fae mail beta set.
---{"Ardenweald Covenant Mail 1","Old Shadowlands Beta Set that was never used.","Unused Night Fae Mail Set",68,90001,{112637,112635,112640,112634,112636,112639,112633,112638,112415,},nil,true},
---{"Ardenweald Covenant Mail 2","Old Shadowlands Beta Set that was never used.","Unused Night Fae Mail Set",68,90001,{112619,112624,112618,112620,112623,112617,112622,112413,112612},nil,true},
---{"Ardenweald Covenant Mail 3","Old Shadowlands Beta Set that was never used.","Unused Night Fae Mail Set",68,90001,{112629,112627,112632,112626,112628,112631,112630,112414,112625,},nil,true},
---{"Ardenweald Covenant Mail 4","Old Shadowlands Beta Set that was never used.","Unused Night Fae Mail Set",68,90001,{112612,112614,112609,112615,112613,112610,112616,112611,112404,},nil,true},
 
 --9.1.5 New Starter (Non-Transmoggable) Sets (Plate)
 {9000061,"SL_SetName65",nil,app.GetLocalizedString("SL_SetDesc0")..app.ClassNameMask[2]..app.GetLocalizedString("SL_SetDesc1"),app.GetLocalizedString("SL_SetLabel4"),35,90105,{165330,165334,165331,165335,165333,165332,},nil,true},

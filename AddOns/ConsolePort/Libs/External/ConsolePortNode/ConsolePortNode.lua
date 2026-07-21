@@ -35,11 +35,10 @@
 --  nodepass         : (boolean) include children, skip node
 ---------------------------------------------------------------
 local LibStub = _G.LibStub
-local NODE = LibStub:NewLibrary('ConsolePortNode', 5)
+local NODE = LibStub:NewLibrary('ConsolePortNode', 8)
 if not NODE then return end
 
 -- Eligibility
-local IsMouseResponsive
 local IsUsable
 local IsInteractive
 local IsRelevant
@@ -59,10 +58,8 @@ local ScrubCache
 local CacheItem
 local CacheRect
 local Insert
-local RemoveCacheItem
 local ClearCache
 local HasItems
-local GetNextCacheItem
 local GetFirstEligibleCacheItem
 local GetRectLevelIndex
 local IterateCache
@@ -75,12 +72,10 @@ local GetCenterScaled
 local DoNodesIntersect
 local GetAbsFrameLevel
 local PointInRange
-local XInRange
-local YInRange
 local CanLevelsIntersect
-local DoNodeAndRectIntersect
 local GetOffsetPointInfo
 -- Vector calculations
+local AcquireCandidate
 local GetAngleBetween
 local GetAngleDistance
 local GetDistance
@@ -112,6 +107,8 @@ local NavigateToArbitraryCandidate
 -- LEVELS : frame level quantifiers (each strata has 10k levels)
 ---------------------------------------------------------------
 local CACHE, RECTS = {}, {};
+local POOL, POOL_N = setmetatable({}, {__mode = 'v'}), 0;
+local THIS   = {x = 0; y = 0; h = math.huge; v = math.huge; a = 0; o = nil};
 local BOUNDS = CreateVector3D(GetScreenWidth(), GetScreenHeight(), UIParent:GetEffectiveScale());
 local DEBUG  = false;
 local SCALAR = 3;
@@ -177,7 +174,7 @@ local NODE = setmetatable(Mixin(NODE, {
 	__call = function(_, ...)
 		ClearCache()
 		Scan(nil, ...)
-		ScrubCache(GetNextCacheItem(nil))
+		ScrubCache()
 		return CACHE
 	end;
 })
@@ -200,11 +197,12 @@ end
 ---------------------------------------------------------------
 -- Upvalues
 ---------------------------------------------------------------
-local issecretvalue = issecretvalue or nop;
-local tinsert, tremove, pairs, ipairs, next, wipe =
-	tinsert, tremove, pairs, ipairs, next, wipe;
-local vlen, huge, abs, deg, atan2, max, ceil =
-	Vector2D_GetLength, math.huge, math.abs, math.deg, math.atan2, math.max, math.ceil;
+local issecret, scrubsecret =
+	issecretvalue or nop, scrubsecretvalues or function(...)return...end;
+local select, tinsert, tremove, pairs, ipairs, next, wipe =
+	select, tinsert, tremove, pairs, ipairs, next, wipe;
+local huge, abs, deg, atan2, max, ceil, floor =
+	math.huge, math.abs, math.deg, math.atan2, math.max, math.ceil, math.floor;
 
 if DEBUG then
 	DEBUG = Mixin(CreateFrame('Frame', nil, UIParent), ColorMixin)
@@ -222,7 +220,6 @@ if DEBUG then
 		IsCandidate       = IsCandidate(node);
 		IsDrawn           = IsDrawn(node, FindSuperNode(node));
 		IsInteractive     = IsInteractive(node, node:GetObjectType());
-		IsMouseResponsive = IsMouseResponsive(node);
 		IsRelevant        = IsRelevant(node);
 		IsTree            = IsTree(node);
 		IsUsable          = IsUsable(node:GetObjectType());
@@ -237,11 +234,6 @@ setfenv(1, GetFrameMetatable().__index)
 ---------------------------------------------------------------
 -- Eligibility
 ---------------------------------------------------------------
-
-function IsMouseResponsive(node)
-	return ( GetScript(node, 'OnEnter') or GetScript(node, 'OnMouseDown') ) and true
-end
-
 function IsUsable(object)
 	return USABLE[object]
 end
@@ -250,15 +242,18 @@ function IsInteractive(node, object)
 	return 	not IsObjectType(node, 'ScrollFrame')
 			and IsMouseEnabled(node)
 			and not GetAttribute(node, 'nodepass')
-			and ( IsUsable(object) or IsMouseResponsive(node) )
+			and ( IsUsable(object) or IsMouseMotionEnabled(node) )
 end
 
 function IsRelevant(node)
 	return node
 		and not IsForbidden(node)
+		and scrubsecret(IsVisible(node))
 		and not IsAnchoringRestricted(node)
-		and IsVisible(node)
-		and not GetAttribute(node, 'nodeignore')
+		and not scrubsecret(GetAttribute(node, 'nodeignore'))
+		and scrubsecret(GetFrameStrata(node))
+		and scrubsecret(GetFrameLevel(node))
+		and true
 end
 
 function IsTree(node)
@@ -341,22 +336,22 @@ end
 ---------------------------------------------------------------
 -- Recursive scanner
 ---------------------------------------------------------------
-function Scan(super, node, sibling, ...)
-	if IsRelevant(node) then
-		local object, level = GetObjectType(node), GetAbsFrameLevel(node)
-		if IsDrawn(node, super) then
-			if IsInteractive(node, object) then
-				CacheItem(node, object, super, level)
-			elseif IsMouseEnabled(node) then
-				CacheRect(node, level)
+function Scan(super, ...)
+	for i = 1, select('#', ...) do
+		local node = select(i, ...)
+		if IsRelevant(node) then
+			if IsDrawn(node, super) then
+				local object, level = GetObjectType(node), GetAbsFrameLevel(node)
+				if IsInteractive(node, object) then
+					CacheItem(node, object, super, level)
+				elseif IsMouseEnabled(node) then
+					CacheRect(node, level)
+				end
+			end
+			if IsTree(node) then
+				Scan(GetSuperNode(super, node), GetChildren(node))
 			end
 		end
-		if IsTree(node) then
-			Scan(GetSuperNode(super, node), GetChildren(node))
-		end
-	end
-	if sibling then
-		Scan(super, sibling, ...)
 	end
 end
 
@@ -366,27 +361,28 @@ function ScanLocal(node)
 		ClearCache()
 		Scan(super, node)
 		local object = GetObjectType(node)
-		if IsInteractive(node, object) then
+		if IsInteractive(node, object) and IsDrawn(node, super) then
 			CacheItem(node, object, super, GetAbsFrameLevel(node))
 		end
-		ScrubCache(GetNextCacheItem(nil))
+		ScrubCache()
 	end
 	return CACHE
 end
 
-function ScrubCache(i, item)
-	while item do
-		local node, level = item.node, item.level
-		for l, rect in IterateRects() do
+function ScrubCache()
+	for i = #CACHE, 1, -1 do
+		local item = CACHE[i]
+		local cx, cy, level = item.cx, item.cy, item.level
+		for _, rect in IterateRects() do
 			if not CanLevelsIntersect(level, rect.level) then
 				break
 			end
-			if DoNodeAndRectIntersect(node, rect.node) then
-				i = RemoveCacheItem(i)
+			if cx and PointInRange(cx, rect.left, rect.right)
+				and PointInRange(cy, rect.bottom, rect.top) then
+				tremove(CACHE, i)
 				break
 			end
 		end
-		i, item = GetNextCacheItem(i)
 	end
 end
 
@@ -396,18 +392,31 @@ end
 
 function CacheItem(node, object, super, level)
 	CacheRect(node, level)
+	local cx, cy = GetCenterScaled(node)
+	local rx, ry, rw, rh = GetHitRectScaled(node)
 	Insert(CACHE, GetAttribute(node, 'nodepriority'), {
 		node   = node;
 		object = object;
 		super  = super;
 		level  = level;
+		cx     = cx;
+		cy     = cy;
+		rx     = rx;
+		ry     = ry;
+		rw     = rw;
+		rh     = rh;
 	})
 end
 
 function CacheRect(node, level)
+	local s = GetEffectiveScale(node) / BOUNDS.z;
 	Insert(RECTS, GetRectLevelIndex(level), {
-		node  = node;
-		level = level;
+		node   = node;
+		level  = level;
+		left   = GetLeft(node) * s;
+		right  = GetRight(node) * s;
+		bottom = GetBottom(node) * s;
+		top    = GetTop(node) * s;
 	})
 end
 
@@ -418,22 +427,14 @@ function Insert(t, k, v)
 	t[#t+1] = v
 end
 
-function RemoveCacheItem(cacheIndex)
-	tremove(CACHE, cacheIndex)
-	return cacheIndex - 1
-end
-
 function ClearCache()
 	wipe(CACHE)
 	wipe(RECTS)
+	POOL_N = 0;
 end
 
 function HasItems()
 	return #CACHE > 0
-end
-
-function GetNextCacheItem(i)
-	return next(CACHE, i and i > 0 and i or nil)
 end
 
 function GetFirstEligibleCacheItem()
@@ -446,12 +447,15 @@ function GetFirstEligibleCacheItem()
 end
 
 function GetRectLevelIndex(level)
-	for index, item in IterateRects() do
-		if (item.level < level) then
-			return index
+	local lo, hi = 1, #RECTS
+	while lo <= hi do
+		local mid = lo + floor((hi - lo)*.5)
+		if RECTS[mid].level < level
+		then hi = mid - 1
+		else lo = mid + 1
 		end
 	end
-	return #RECTS+1
+	return lo
 end
 
 function IterateCache()
@@ -465,27 +469,18 @@ end
 ---------------------------------------------------------------
 -- Rect calculations
 ---------------------------------------------------------------
-local function div2(arg, ...)
-	if arg then return arg * 0.5, div2(...) end
-end
-local function nrmlz(node, effScale, cmpScale, func, ...)
-	if func then
-		return func(node) * (effScale/cmpScale),
-			nrmlz(node, effScale, cmpScale, ...)
-	end
-end
----------------------------------------------------------------
 
 function GetHitRectCenter(node)
 	local x, y, w, h = GetRect(node)
-	if issecretvalue(x) or not x then return end
-	local l, r, t, b = div2(GetHitRectInsets(node))
-	return (x+l) + div2(w-r), (y+b) + div2(h-t)
+	if issecret(x) or not x then return end
+	local l, r, t, b = GetHitRectInsets(node)
+	l, r, t, b = l*.5, r*.5, t*.5, b*.5
+	return (x+l) + (w-r)*.5, (y+b) + (h-t)*.5
 end
 
 function GetHitRectScaled(node)
 	local x, y, w, h = GetRect(node)
-	if issecretvalue(x) or not x then return end
+	if issecret(x) or not x then return end
 	local l, r, t, b = GetHitRectInsets(node)
 	local s = GetEffectiveScale(node) / BOUNDS.z;
 	return (x+l) * s, (y+b) * s, (w-r) * s, (h-t) * s;
@@ -493,29 +488,25 @@ end
 
 function GetCenterScaled(node)
 	local x, y = GetHitRectCenter(node)
-	if issecretvalue(x) or not x then return end
+	if issecret(x) or not x then return end
 	local scale = GetEffectiveScale(node) / BOUNDS.z;
 	return x * scale, y * scale
 end
 
 function GetCenterPos(node)
 	local x, y = GetCenter(node)
-	if issecretvalue(x) or not x then return end
+	if issecret(x) or not x then return end
 	local l, b = GetHitRectCenter(node)
 	return (l-x), (b-y)
 end
 
 function DoNodesIntersect(n1, n2)
-	local left1, right1, top1, bottom1 = nrmlz(
-		n1, GetEffectiveScale(n1), BOUNDS.z,
-		GetLeft, GetRight, GetTop, GetBottom);
-	local left2, right2, top2, bottom2 = nrmlz(
-		n2, GetEffectiveScale(n2), BOUNDS.z,
-		GetLeft, GetRight, GetTop, GetBottom);
-	return  (left1   <  right2)
-		and (right1  >   left2)
-		and (bottom1 <    top2)
-		and (top1    > bottom2)
+	local s1 = GetEffectiveScale(n1) / BOUNDS.z
+	local s2 = GetEffectiveScale(n2) / BOUNDS.z
+	return  (GetLeft(n1)*s1   <  GetRight(n2)*s2)
+		and (GetRight(n1)*s1  >   GetLeft(n2)*s2)
+		and (GetBottom(n1)*s1 <    GetTop(n2)*s2)
+		and (GetTop(n1)*s1    > GetBottom(n2)*s2)
 end
 
 function GetAbsFrameLevel(node)
@@ -526,23 +517,8 @@ function PointInRange(pt, min, max)
 	return pt and pt >= min and pt <= max
 end
 
-function XInRange(pt, rect, scale, limit)
-	return PointInRange(pt, nrmlz(rect, scale, limit, GetLeft, GetRight))
-end
-
-function YInRange(pt, rect, scale, limit)
-	return PointInRange(pt, nrmlz(rect, scale, limit, GetBottom, GetTop))
-end
-
 function CanLevelsIntersect(level1, level2)
 	return level1 < level2
-end
-
-function DoNodeAndRectIntersect(node, rect)
-	local x, y = GetCenterScaled(node)
-	local scale, limit = GetEffectiveScale(rect), BOUNDS.z;
-	return XInRange(x, rect, scale, limit) and
-		   YInRange(y, rect, scale, limit)
 end
 
 function GetOffsetPointInfo(w, h)
@@ -550,13 +526,13 @@ function GetOffsetPointInfo(w, h)
 	if aspectRatio >= 2 then -- > 2:1 valid for extra points
 		local isWide = w > h;
 		local length = isWide and w or h;
-		local points = ceil(aspectRatio / 2) * 2 - 1; -- odd
+		local points = ceil(aspectRatio*.5) * 2 - 1; -- odd
 		local delta  = max(length / points, MDELTA);
-		local offset = div2(delta);
+		local offset = delta*.5;
 		points = max(ceil(length / delta), 1);
 		return points, delta, offset, isWide;
 	else
-		return 1, w, div2(w), true; -- single point
+		return 1, w, w*.5, true; -- single point
 	end
 end
 
@@ -573,7 +549,7 @@ function GetDistanceSum(...)
 end
 
 function IsCloser(hz1, vt1, hz2, vt2)
-	return vlen(hz1, vt1) < vlen(hz2, vt2)
+	return (hz1*hz1 + vt1*vt1) < (hz2*hz2 + vt2*vt2)
 end
 
 function GetAngleBetween(x1, y1, x2, y2)
@@ -584,38 +560,53 @@ function GetAngleDistance(a1, a2)
 	return (180 - abs(abs(deg(a1) - deg(a2)) - 180));
 end
 
+function AcquireCandidate(x, y, h, v, a, o)
+	POOL_N = POOL_N + 1;
+	local c = POOL[POOL_N];
+	if not c then
+		c = {};
+		POOL[POOL_N] = c;
+	end
+	c.x, c.y, c.h, c.v, c.a, c.o = x, y, h, v, a, o;
+	return c;
+end
+
 function GetCandidateVectorForCurrent(cur)
-	local x, y = GetCenterScaled(cur.node)
-	return {x = x; y = y; h = huge; v = huge; a = 0; o = cur}
+	local cx, cy = GetCenterScaled(cur.node);
+	THIS.x, THIS.y = cx or cur.cx, cy or cur.cy;
+	THIS.h, THIS.v = huge, huge;
+	THIS.a, THIS.o = 0, cur;
+	return THIS;
 end
 
 function GetCandidatesForVectorV1(vector, comparator, candidates)
 	local thisX, thisY = vector.x, vector.y
 	for _, destination in IterateCache() do
-		local candidate = destination.node
-		local destX, destY = GetCenterScaled(candidate)
+		local destX, destY = destination.cx, destination.cy
 		local distX, distY = GetDistance(thisX, thisY, destX, destY)
 
 		if comparator(destX, destY, distX, distY, thisX, thisY) then
-			candidates[destination] = {
-				x = destX; y = destY; h = distX; v = distY;
-				a = GetAngleBetween(thisX, thisY, destX, destY);
-			}
+			candidates[#candidates+1] = AcquireCandidate(
+				destX, destY, distX, distY,
+				GetAngleBetween(thisX, thisY, destX, destY),
+				destination
+			)
 		end
 	end
 	return candidates
 end
 
 function GetCandidatesForVectorV2(vector, comparator, candidates)
-	local thisX, thisY, node = vector.x, vector.y, vector.o.node;
+	local thisX, thisY, cur = vector.x, vector.y, vector.o;
 
-	local x, y, w, h = GetHitRectScaled(node)
+	local x, y, w, h = GetHitRectScaled(cur.node);
+	if not x then x, y, w, h = cur.rx, cur.ry, cur.rw, cur.rh end;
 	local points, delta, offset, isWide = GetOffsetPointInfo(w, h)
 	local destX, destY, distX, distY;
 
 	for i = 1, points do
-		destX = isWide and x + (i * delta) - offset or x + div2(w);
-		destY = isWide and y + div2(h) or y + (i * delta) - offset;
+		destX = isWide and x + (i * delta) - offset or x + w*.5;
+		destY = isWide and y + h*.5 or y + (i * delta) - offset;
 		distX, distY = GetDistance(thisX, thisY, destX, destY)
 		if comparator(destX, destY, distX, distY, thisX, thisY) then
 			thisX, thisY = destX, destY;
@@ -623,10 +614,9 @@ function GetCandidatesForVectorV2(vector, comparator, candidates)
 	end
 
 	for _, destination in IterateCache() do
-		local candidate = destination.node;
-		if node ~= candidate then
-			x, y, w, h = GetHitRectScaled(candidate)
-			destX, destY = x + div2(w), y + div2(h); -- center
+		if cur.node ~= destination.node then
+			x, y, w, h = destination.rx, destination.ry, destination.rw, destination.rh;
+			destX, destY = x + w*.5, y + h*.5; -- center
 			distX, distY = GetDistance(thisX, thisY, destX, destY)
 
 			if comparator(destX, destY, distX, distY, thisX, thisY) then
@@ -635,11 +625,11 @@ function GetCandidatesForVectorV2(vector, comparator, candidates)
 					destX = isWide and x + (i * delta) - offset or destX;
 					destY = isWide and destY or y + (i * delta) - offset;
 					distX, distY = GetDistance(thisX, thisY, destX, destY)
-					tinsert(candidates, {
-						x = destX; y = destY; h = distX; v = distY;
-						a = GetAngleBetween(thisX, thisY, destX, destY);
-						o = destination;
-					})
+					tinsert(candidates, AcquireCandidate(
+						destX, destY, distX, distY,
+						GetAngleBetween(thisX, thisY, destX, destY),
+						destination
+					))
 				end
 			end
 		end
@@ -679,9 +669,9 @@ function NavigateToBestCandidateV1(cur, key, curNodeChanged) key = GetNavigation
 		local hMult = (key == 'UP' or key == 'DOWN') and SCALAR or 1
 		local vMult = (key == 'LEFT' or key == 'RIGHT') and SCALAR or 1
 
-		for candidate, vector in pairs(candidates) do
+		for _, vector in ipairs(candidates) do
 			if IsCloser(vector.h * hMult, vector.v * vMult, this.h, this.v) then
-				this, cur, curNodeChanged = vector, candidate, curNodeChanged;
+				this, cur, curNodeChanged = vector, vector.o, curNodeChanged;
 				this.h, this.v = (this.h * hMult), (this.v * vMult);
 			end
 		end
@@ -705,11 +695,11 @@ function NavigateToBestCandidateV2(cur, key, curNodeChanged) key = GetNavigation
 		local optimalAngle = NODE.angles[key];
 		local candidates = GetCandidatesForVectorV1(this, NODE.balanced[key], {})
 
-		for candidate, vector in pairs(candidates) do
+		for _, vector in ipairs(candidates) do
 			local offset = GetAngleDistance(optimalAngle, vector.a)
 			local weight = 1 + (offset / DIVDEG)
 			if IsCloser(vector.h * weight, vector.v * weight, this.h, this.v) then
-				this, cur, curNodeChanged = vector, candidate, true;
+				this, cur, curNodeChanged = vector, vector.o, true;
 				this.h, this.v = (this.h * weight), (this.v * weight);
 			end
 		end
@@ -758,9 +748,9 @@ function NavigateToClosestCandidate(cur, key, curNodeChanged) key = GetNavigatio
 		local this = GetCandidateVectorForCurrent(cur)
 		local candidates = GetCandidatesForVectorV1(this, NODE.permissive[key], {})
 
-		for candidate, vector in pairs(candidates) do
+		for _, vector in ipairs(candidates) do
 			if IsCloser(vector.h, vector.v, this.h, this.v) then
-				this, cur, curNodeChanged = vector, candidate, true;
+				this, cur, curNodeChanged = vector, vector.o, true;
 			end
 		end
 		return cur, curNodeChanged;
@@ -783,7 +773,7 @@ end
 
 function GetPriorityCandidate(x, y, targNode, targDist, targPrio)
 	for _, this in IterateCache() do
-		local thisDist = GetDistanceSum(x, y, GetCenterScaled(this.node))
+		local thisDist = GetDistanceSum(x, y, this.cx, this.cy)
 		local thisPrio = GetAttribute(this.node, 'nodepriority')
 
 		if thisPrio and not targPrio then
@@ -809,7 +799,7 @@ if DEBUG then
 	local _GetCandidatesForVectorV1 = GetCandidatesForVectorV1;
 	function GetCandidatesForVectorV1(...)
 		local candidates = _GetCandidatesForVectorV1(...)
-		for _, vector in pairs(candidates) do
+		for _, vector in ipairs(candidates) do
 			DEBUG:draw(vector.x, vector.y, DEBUG.g)
 		end
 		return candidates;

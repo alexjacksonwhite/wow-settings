@@ -34,12 +34,17 @@ local expansionID = 11;
 
 --Start of SL: 82432(raid 2h mace), 83206, 83606
 local db = {
+{11129,"TWW_Seawashed","TWW_BygoneRiches",nil,110007,"li:232372","SirenIsle",{{5,231274},{10,231276},{10,231270},{8,231269},{13,231263},{13,231263},{2,231363},}},
+
+{11041,"TWW_Sindorei","TWW_Sunfury",nil  ,110208,app.GetTradingPostReleaseString("Feb",2026),nil,{{13,302327},{3,302320},{6,302319},{16,302324}}},
+{11128,"TWW_Queldorei","TWW_Sunfury",nil ,110208,app.GetTradingPostReleaseString("Feb",2026),nil,{{13,302322},{11,302323}}},
+
 {11127,"TWW_SCRAP","TWW_SCRAPPiles",nil,110100,nil,nil,{{8,284665},{3,284653},{7,284638},{14,284656}}},
 
-{11126,"TWW_Sorrow","TWW_UndendingTorment",nil,110207,nil,nil,{{12,298259},{15,301181},{14,301307},},2},--blue
-{11125,"TWW_Grief","TWW_UndendingTorment",nil,110207,nil,nil,{ {12,298260},{15,301178},{14,301304},},2},--green
-{11124,"TWW_Pain","TWW_UndendingTorment",nil,110207,nil,nil,{  {12,298261},{15,301179},{14,301305},},2},--purple
-{11123,"TWW_Woe","TWW_UndendingTorment",nil,110207,nil,nil,{   {12,298262},{15,301180},{14,301306},},2},--yellow
+{11126,"TWW_Ethereal","TWW_Anubisath",nil,110207,nil,nil,{--[[{12,298259},]]{15,301181},{14,301307},},2},--blue
+{11125,"TWW_Lifesurged","TWW_Anubisath",nil,110207,nil,nil,{ --[[{12,298260},]]{15,301178},{14,301304},},2},--green
+{11124,"TWW_Sunscorched","TWW_Anubisath",nil,110207,nil,nil,{  --[[{12,298261},]]{15,301179},{14,301305},},2},--purple
+{11123,"TWW_WepSetDesc13","TWW_Anubisath",nil,110207,app.GetTradingPostReleaseString("Feb",2026),nil,{   --[[{12,298262},]]{15,301180},{14,301306},},2},--yellow
 
 {11122,"TWW_Emerald","TWW_CrusadersGemblades",nil,110207,nil,nil,{ {14,298600},{15,298604},{9,298772},{8,298776},},2},
 {11121,"TWW_Amethyst","TWW_CrusadersGemblades",nil,110207,nil,nil,{{14,298601},{15,298605},{9,298773},{8,298777},},2},
@@ -105,7 +110,7 @@ local db = {
 
 {11082,"TWW_WepSetName54","TWW_WepSetLabel20",nil,110105,nil,nil,{{17,108344},{12,108332},{10,108338},{15,108329},{13,108377},{11,108353},{7,108380},{3,108347},{2,108368},{16,108335},{14,108365},{8,108326},{6,108359},{5,108323},{1,108350},}},
 
-{11073,"TWW_WepSetName46","TWW_WepSetLabel17",nil,110105,"TWW_WepSetNote7",nil,{{14,219537,"SL_WepSetNote8"},{5,289431},{11,289428},{8,289423},{10,266805,"SirenIsle"},{8,231272,"SirenIsle"}}},
+{11073,"TWW_WepSetName46","TWW_WepSetLabel17",nil,110105,"TWW_WepSetNote7",nil,{{14,219537,"SL_WepSetNote8"},{5,289431},{11,289428},{8,289423},{10,266805,"SirenIsle"},{8,231272,"SirenIsle"},{5,231285,"SirenIsle"},{10,231284,"SirenIsle"},{10,231277,"SirenIsle"},}},
 
 {11072,"TWW_WepSetName45","TWW_WepSetName45",nil,110105,nil,nil,{{17,287060},{16,287061},{15,287049},{13,287054},{11,287047},{8,287051},{8,287050},{7,287057},{5,287052},{1,287046},{10,287056},{12,287048}}},
 {11071,"TWW_WepSetName44","TWW_WepSetName45",nil,110105,nil,nil,{{1,287030},{17,287044},{8,287034},{10,287040},{13,287038},{5,287036},{16,287045},{7,287041},{8,287035},{11,287031},{15,287033},{12,287032}}},
@@ -118,7 +123,7 @@ local db = {
 {11066,"TWW_WepSetName39","TWW_WepSetLabel15","Alliance",110105,"TWW_WepSetNote4","i:242260:2:"..app.GetLocalizedString("Arsenal")..app.GetLocalizedString("TWW_WepSetNote4"),{{10,289544},{14,289545},{5,289546},{12,290172},}},
 {11065,"TWW_WepSetName39","TWW_WepSetLabel15","Horde",110105,"TWW_WepSetNote4","i:242265:2:"..app.GetLocalizedString("Arsenal")..app.GetLocalizedString("TWW_WepSetNote5"),{{1,290174},{10,290173},{5,290175},{12,290176},}},
 
-{11064,"TWW_WepSetName38","TWW_WepSetLabel14",nil,110100,nil,nil,{{5,285223},{8,285224},{14,285225},{10,287409},{15,287420},},2},
+{11064,"TWW_WepSetLabel14","TWW_WepSetName38",nil,110100,nil,nil,{{5,285223},{8,285224},{14,285225},{10,287409},{15,287420},},2},
 
 --[[green]]{11063,"TWW_WepSetName37","TWW_WepSetLabel13",nil,110100,nil,nil,{{15,287859},{10,285119},{6,285115},{14,284789},{13,284785},},2},
 --[[purple]]{11062,"TWW_WepSetName36","TWW_WepSetLabel13",nil,110100,nil,nil,{{15,287860},{10,285120},{6,285116},{14,284790},{13,284786},},2},
@@ -150,23 +155,23 @@ local db = {
 
 --Monarch tp sets
 {11044,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc18",110100,nil,nil,{{3,267053},{11,266802},{16,266771},{14,266767},{8,266760},},2},
-{11043,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc17",110100,nil,nil,{{3,267056},{11,266801},{16,266772},{14,266768},{8,266762},},2},
-{11042,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc16",110100,nil,nil,{{3,267054},{11,266800},{16,266770},{14,266766},{8,266759},},2},
-{11041,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc15",110100,nil,nil,{{3,267055},{11,266799},{16,266773},{14,266769},{8,266761},},2},
+{11043,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc17",110100,app.GetTradingPostReleaseString("Mar",2025),nil,{{3,267056},{11,266801},{16,266772},{14,266768},{8,266762},},2},
+{11042,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc16",110100,app.GetLocalizedString("LoveIsInTheAir").." 2026",nil,{{3,267054},{11,266799},{16,266770},{14,266766},{8,266759},},},
+--{11041,"TWW_WepSetName25","TWW_WepSetLabel9","TWW_WepSetDesc15",110100,nil,nil,{{3,267055},{11,266800},{16,266773},{14,266769},{8,266761},},2},--Removed Midnight??
 
-{11040,"TWW_WepSetName24","Plunderstorm","TWW_WepSetDesc14",110007,nil,nil,{{1,230320},{13,230323},{14,230321},{15,230322},{7,230324},},nil,2},
+{11040,"TWW_WepSetName24","Plunderstorm","TWW_WepSetDesc14",110007.3,nil,nil,{{1,230320},{13,230323},{14,230321},{15,230322},{7,230324},},nil,2},
 
 --clockwork
-{11039,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc13",110007,nil,nil,{{9,230844},{6,230849},{7,230862},{12,230868},},2},
-{11038,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc12",110007,nil,nil,{{9,230845},{6,230851},{7,230860},{12,230871},},2},
-{11037,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc11",110007,nil,nil,{{9,230846},{6,230848},{7,230861},{12,230869},},2},
-{11036,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc10",110007,nil,nil,{{9,230847},{6,230850},{7,230863},{12,230870},},2},
+{11039,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc13",110007.2,nil,nil,{{9,230844},{6,230849},{7,230862},{12,230868},},2},
+{11038,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc12",110007.2,nil,nil,{{9,230845},{6,230851},{7,230860},{12,230871},},2},
+{11037,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc11",110007.2,nil,nil,{{9,230846},{6,230848},{7,230861},{12,230869},},2},
+{11036,"TWW_WepSetName23","TWW_WepSetName23","TWW_WepSetDesc10",110007.2,nil,nil,{{9,230847},{6,230850},{7,230863},{12,230870},},2},
 
 --lunar weapons starting at 98809
-{11035,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc9",110007,nil,nil,{{10,230823},{5,230827},{11,230831},{8,230835},},2},
-{11034,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc8",110007,nil,nil,{{10,230824},{5,230829},{11,230832},{8,230836},},2},
-{11033,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc7",110007,nil,nil,{{10,230825},{5,230830},{11,230833},{8,230837},},2},
-{11032,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc12",110007,nil,nil,{{10,230826},{5,230828},{11,230834},{8,230838},},2},
+{11035,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc9",110007.1,nil,nil,{{10,230823},{5,230827},{11,230831},{8,230835},},2},
+{11034,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc8",110007.1,nil,nil,{{10,230824},{5,230829},{11,230832},{8,230836},},2},
+{11033,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc7",110007.1,nil,nil,{{10,230825},{5,230830},{11,230833},{8,230837},},2},
+{11032,"TWW_WepSetName22","TWW_WepSetLabel8","TWW_WepSetDesc12",110007.1,app.GetLocalizedString("TWW_WepSetLabel8").." 2026",nil,{{10,230826},{5,230828},{11,230834},{8,230838},},},
 
 --Siren isle
 {11031,"TWW_WepSetName21","SirenIsle","TWW_WepSetDesc6",110007,nil,"TWW_WepSetNote2",{{13,231266},{13,231265},{12,231411},{11,231423},{14,231259},{5,231281},{6,231279},{14,231258},}},
@@ -190,10 +195,10 @@ local db = {
 
 --dungeon (all 3 difficulties use Somber Fate(red) appearances)
 {11019,"TWW_WepSetName14","TWW_WepSetLabel5","TWW_WepSetDesc4",110007,nil,nil,{{13,219031},{14,219101},{5,219061},{17,219028},{13,218970},{8,218986},{1,218971},{5,218984},{10,218997},{12,219016},{11,219093},{11,219062},{11,219021},{12,218985},{15,219081},{8,219075},{4,219036},{9,218433},{9,218425},{3,218978},{14,219038},{6,219037},{7,219017},}},
-{11018,"TWW_WepSetName13","TWW_WepSetLabel5","TWW_WepSetDesc3",110007,nil,nil,{{8,220545},{15,219540},{9,220549},{11,220552},{11,220551},{1,220343},{2,219536},{14,220547},{17,220557},{10,220555},{9,219542},{7,220548},{14,220546},{12,220556},{5,220542},{13,220554},{13,220553},{8,220544},{5,220543},}},--{4,223029}, invisible crossbow
-{11017,"TWW_WepSetName12","TWW_WepSetLabel5","TWW_WepSetDesc2",110007,nil,nil,{{9,219559},{14,219557},{9,225161},}},
-{11016,"TWW_WepSetName11","TWW_WepSetLabel5","TWW_WepSetDesc1",110007,nil,nil,{{8,225136},{5,225114},{13,225125},{15,225133},{9,225121},{11,225124},{2,225138},{14,225119},{17,225129},{10,225127},{11,225123},{9,225122},{7,225120},{14,225118},{12,225128},{5,225137},{13,225126},{8,225116},}},
-{11015,"TWW_SetName16","TWW_WepSetLabel5","TWW_WepSetDesc0",110007,"SirenIsle",nil,{{7,225170},{4,223029},{3,225169},{15,225156},{11,225151},{2,225157},{9,225160},{11,225153},{11,225152},{13,225166},{13,225167},{17,225165},{14,225149},{14,225150},{8,225158},{8,225159},{6,225164},{5,225163},{5,225162},{1,225147},{12,225154},{12,225155},{10,225168},}},
+{11018,"TWW_WepSetName13","TWW_WepSetLabel5","TWW_WepSetDesc3",110007,nil,nil,{{8,220545},{15,219540},{9,220549},{11,220552},{11,220551},{2,219536},{14,220547},{17,220557},{10,220555},{9,219542},{7,220548},{14,220546},{12,220556},{5,220542},{13,220554},{13,220553},{8,220544},{5,220543},}},--{4,223029}, invisible crossbow
+{11017,"TWW_AscensionArrestor","TWW_WepSetLabel5","TWW_Copper",119999,"Midnight_Prepatch",nil,{{9,219559,""},{14,219557,""},{1,293111},{8,293112},{8,293113},{11,293114},{13,293115},{15,293116},{10,293117},{12,293118},{17,293119},{5,293248},{4,304839}}},
+{11016,"TWW_WepSetName11","TWW_WepSetLabel5","TWW_WepSetDesc1",110007,nil,nil,{{8,225136},{5,225114},{13,225125},{15,225133},{9,225121},{11,225124},{2,225138},{1,220343},{14,225119},{17,225129},{10,225127},{11,225123},{9,225122},{7,225120},{14,225118},{12,225128},{5,225137},{13,225126},{8,225116},}},
+{11015,"TWW_SetName16","TWW_WepSetLabel5","TWW_WepSetDesc0",110007,"SirenIsle",nil,{{7,225170},{4,225171},{3,225169},{15,225156},{11,225151},{2,225157},{9,225160},{11,225153},{11,225152},{13,225166},{13,225167},{17,225165},{14,225149},{14,225150},{8,225158},{8,225159},{6,225164},{5,225163},{5,225162},{1,225147},{12,225154},{12,225155},{10,225168},{9,225161},}},
 
 --nerubian
 {11014,"TWW_SetName10","TWW_WepSetLabel4",nil,110005,"TWW_WepSetNote1","TWW_WepSetNote0",{{13,222891},{10,222892},{5,222880},{8,222886},{1,222949},{14,219552},{11,222888},{14,222883},{13,222890},{11,222889},{1,222950},{8,222881},{2,222887},{12,222893},{7,222885},{4,222946},{5,222948},{5,222879},},nil,2},
@@ -205,7 +210,7 @@ local db = {
 --{8,218584},{8,218583}, torch unlit and lit, doesn't really match anything else
 
 --earthen
-{11009,"TWW_SetName0","TWW_SetName0",nil,110000,nil,nil,{{1,220327},{5,220328},{13,220329},{2,220332},{14,220331},{12,220330},}},
+{11009,"TWW_SetName0","TWW_SetName0",nil,110000,nil,nil,{{1,220327},{5,220328},{13,220329},{2,220332},{14,220331},{12,220330},{8,220334},{7,65599},{13,220326},}},
 
 --farm
 {11008,"TWW_WepSetName7","TWW_WepSetLabel3",nil,110000,nil,nil,{{8,222830},{10,222831},{9,222944},{9,222845},{8,222945},}},

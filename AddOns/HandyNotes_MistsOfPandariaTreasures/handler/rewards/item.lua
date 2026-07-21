@@ -80,8 +80,43 @@ function ns.rewards.Item:MightDrop()
     -- parent catches covenants / classes / etc
     return self:super("MightDrop")
 end
-function ns.rewards.Item:SetTooltip(tooltip)
-    tooltip:SetItemByID(self.id)
+do
+    local function copperToPrettyMoney(c, coins)
+        local G, S, C = GOLD_AMOUNT_SYMBOL, SILVER_AMOUNT_SYMBOL, COPPER_AMOUNT_SYMBOL
+        if c >= 10000 then
+            return ("|cffffffff%s|r|cffffd700%s|r |cffffffff%d|r|cffc7c7cf%s|r |cffffffff%d|r|cffeda55f%s|r"):format(
+                BreakUpLargeNumbers(math.floor(c/10000)), G, math.floor(c/100)%100, S, c%100, C
+            )
+        elseif c >= 100 then
+            return ("|cffffffff%d|r|cffc7c7cf%s|r |cffffffff%d|r|cffeda55f%s|r"):format((c/100)%100, S, c%100, C)
+        else
+            return ("|cffffffff%d|r|cffeda55f%s|r"):format(c%100, C)
+        end
+    end
+    local function cleanTooltipMoney(tooltip, lineData)
+        -- see: TooltipDataRules.SellPrice and GameTooltip_OnTooltipAddMoney
+        if lineData.type == Enum.TooltipDataLineType.SellPrice and lineData.price then
+            if lineData.maxPrice and lineData.maxPrice >= 1 then
+                GameTooltip_AddColoredLine(tooltip, ("%s:"):format(SELL_PRICE), HIGHLIGHT_FONT_COLOR)
+                local indent = string.rep(" ", 4)
+                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s", MINIMUM, copperToPrettyMoney(lineData.price)))
+                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s", MAXIMUM, copperToPrettyMoney(lineData.maxPrice)))
+            else
+                GameTooltip_AddHighlightLine(tooltip, string.format("%s: %s", SELL_PRICE, copperToPrettyMoney(lineData.price)))
+            end
+            return true
+        end
+    end
+    function ns.rewards.Item:SetTooltip(tooltip)
+        if C_TooltipInfo then
+            -- secrets are enough of a problem that I feel this has become necessary...
+            local tooltipInfo = CreateBaseTooltipInfo("GetItemByID", self.id)
+            tooltipInfo.linePreCall = cleanTooltipMoney
+            tooltip:ProcessInfo(tooltipInfo)
+            return
+        end
+        tooltip:SetItemByID(self.id)
+    end
 end
 function ns.rewards.Item:AddToItemButton(button)
     button:SetItem(self.id)
@@ -96,6 +131,8 @@ end
 do
     local brokenItems = {
         -- itemid : {appearanceid, sourceid}
+        [253520] = {21670, 298859}, -- Enclave Aspirant's Hatchet
+        [153267] = {21670, 90806}, -- Enclave Aspirant's Hatchet
         [153268] = {25124, 90807}, -- Enclave Aspirant's Axe
         [153316] = {25123, 90885}, -- Praetor's Ornamental Edge
     }
@@ -133,17 +170,22 @@ do
                 local canBeChanged, noChangeReason, canBeSource, noSourceReason = C_Transmog.CanTransmogItem(itemID)
                 return canBeSource, noSourceReason
             else
-                -- Midnight
-                local appearanceID, sourceID = C_TransmogCollection.GetItemInfo(itemLink)
-                if sourceID then
-                    local info = C_TransmogCollection.GetSourceInfo(sourceID)
-                    if info then
-                        -- info.isValidSourceForPlayer also exists, seems to be whether the current character could actually transmog it
-                        return info.playerCanCollect or info.isCollected or info.canDisplayOnPlayer, info.useErrorType
-                    end
+                -- Midnight; it *seems* that anything which this function returns
+                -- data for is usable as a transmog source now. Checked on
+                -- Warglaive of Azzinoth (32837) which returns nil.
+                -- 2026/1/23: Apart from Legion artifacts, but they've always been
+                -- weird and might be bugged at the moment anyway.
+                if GetAppearanceAndSource(itemLink) then
+                    return true
+                end
+                -- sometimes this doesn't return info for valid items, but
+                -- anything you have the transmog for *must* be transmoggable...
+                if PlayerHasTransmogByItemInfo(itemLink) then
+                    return true
                 end
             end
         end
+        return nil, 'NO_ITEM'
     end
 
     local canLearnCache = {}
@@ -170,8 +212,7 @@ do
             return false
         end
         if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
-            -- Retail made it so everything is learnable, and *Midnight*
-            -- specifically breaks the XCanCollectSource functions...
+            -- Retail made it so everything is learnable
             canLearnCache[itemID] = true
         else
             local hasData, canCollect = C_TransmogCollection.PlayerCanCollectSource(sourceID)
@@ -376,7 +417,7 @@ function ns.rewards.Set:ObtainedTag()
                     numKnown = numKnown + 1
                 end
             end
-            return RED_FONT_COLOR:WrapTextInColorCode(GENERIC_FRACTION_STRING:format(numKnown, #sources))
+            return " "..RED_FONT_COLOR:WrapTextInColorCode(GENERIC_FRACTION_STRING:format(numKnown, #sources))
         end
     end
     return self:super("ObtainedTag")

@@ -1,27 +1,19 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule('NamePlates')
 
-local UnitGUID = UnitGUID
-local UnitIsUnit = UnitIsUnit
 local UnitIsTapDenied = UnitIsTapDenied
 
 function NP:ThreatIndicator_PreUpdate(unit, pass)
 	local targetUnit, db = unit..'target', NP.db.threat
-	local targetGUID = E:UnitExists(targetUnit) and not UnitIsUnit(targetUnit, 'player') and UnitGUID(targetUnit)
-	local targetRole = E.GroupRoles[targetGUID] or 'NONE'
-	local targetTank = targetRole == 'TANK' or (db.beingTankedByPet and E.ThreatPets[NP:UnitNPCID(targetUnit)])
-
-	local isTank = E.myrole == 'TANK' or E.GroupRoles[E.myguid] == 'TANK'
-	local offTank = isTank and (targetTank or E:UnitTankedByGroup(unit)) and db.beingTankedByTank
+	local isTank = E.myrole == 'TANK' or E.GroupRoles.player == 'TANK'
+	local offTank = isTank and (E:UnitExists(targetUnit) and E:UnitNotUnit(targetUnit, 'player')) and ((db.beingTankedByPet and E.ThreatPets[NP:UnitNPCID(targetUnit)]) or (db.beingTankedByTank and E:UnitTankedByGroup(unit)))
 	local useSolo = not E.IsInGroup and db.useSoloColor
 
 	if pass then
-		return isTank, offTank, useSolo, targetGUID, targetRole
+		return isTank, offTank, useSolo
 	else
 		self.__owner.threatScale = nil
 
-		self.threatRole = targetRole
-		self.threatGUID = targetGUID
 		self.useSolo = useSolo
 		self.offTank = offTank
 		self.isTank = isTank
@@ -29,38 +21,17 @@ function NP:ThreatIndicator_PreUpdate(unit, pass)
 end
 
 function NP:ThreatIndicator_PostUpdate(unit, status)
-	local nameplate, colors, db = self.__owner, NP.db.colors.threat, NP.db.threat
+	local nameplate, db = self.__owner, NP.db.threat
 
 	nameplate.threatStatus = status -- export for plugins
 
 	if not status then
 		nameplate.threatScale = 1
 		NP:ScalePlate(nameplate, 1)
-	elseif status and db.enable and db.useThreatColor and not UnitIsTapDenied(unit) then
-		NP:Health_SetColors(nameplate, true)
-
-		local Color, Scale
-		if status == 3 then -- securely tanking
-			Color = (self.useSolo and colors.soloColor) or (self.isTank and colors.goodColor) or colors.badColor
-			Scale = (self.useSolo and db.goodScale) or (self.isTank and db.goodScale) or db.badScale
-		elseif status == 2 then -- insecurely tanking
-			Color = (self.offTank and colors.offTankColorBadTransition) or (self.isTank and colors.badTransition) or colors.goodTransition
-			Scale = 1
-		elseif status == 1 then -- not tanking but threat higher than tank
-			Color = (self.offTank and colors.offTankColorGoodTransition) or (self.isTank and colors.goodTransition) or colors.badTransition
-			Scale = 1
-		else -- not tanking at all
-			Color = (self.offTank and colors.offTankColor) or (self.isTank and colors.badColor) or colors.goodColor
-			Scale = (self.offTank and db.goodScale) or (self.isTank and db.badScale) or db.goodScale
-		end
-
-		nameplate.Health:SetStatusBarColor(Color.r, Color.g, Color.b)
-
-		if Scale then
-			nameplate.threatScale = Scale
-
-			NP:ScalePlate(nameplate, Scale)
-		end
+	elseif db.enable and db.useThreatColor and not UnitIsTapDenied(unit) then
+		local scale = NP:GetThreatSituationScale(self, db, status)
+		nameplate.threatScale = scale
+		NP:ScalePlate(nameplate, scale)
 	end
 end
 
@@ -84,11 +55,7 @@ function NP:Update_ThreatIndicator(nameplate)
 			nameplate:EnableElement('ThreatIndicator')
 		end
 
-		if db.indicator then
-			nameplate.ThreatIndicator:SetAlpha(1)
-		else
-			nameplate.ThreatIndicator:SetAlpha(0)
-		end
+		nameplate.ThreatIndicator:SetAlpha(db.indicator and 1 or 0)
 	elseif nameplate:IsElementEnabled('ThreatIndicator') then
 		nameplate:DisableElement('ThreatIndicator')
 	end

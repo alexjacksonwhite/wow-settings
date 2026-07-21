@@ -12,11 +12,9 @@ do -- /opie
 		end
 	end
 	local function showVersionText()
-		local sx, m, ok, m2 = ""
+		local sx = ""
 		if not PC then
-			m = "Restart World of Warcraft. If this message continues to appear, delete and re-install OPie."
-			ok, m2 = pcall(L, m)
-			sx = "\n  |cffe82020" .. (ok and m2 or m)
+			sx = ": |cfff03030" .. (T.BadCore or "Restart World of Warcraft. If this message continues to appear, delete and re-install OPie.")
 		end
 		print("|cff0080ffOPie|r |cffffffff" .. (C_AddOns.GetAddOnMetadata(ADDON, "Version") or "??") .. "|r" .. sx)
 	end
@@ -52,8 +50,12 @@ end
 do -- config.ui
 	config.ui = {}
 	function config.ui.HideTooltip(self)
+		local GGameTooltip = _G.GameTooltip
 		if GameTooltip:IsOwned(self) then
 			GameTooltip:Hide()
+		end
+		if GGameTooltip ~= GameTooltip and GGameTooltip:IsOwned(self) then
+			GGameTooltip:Hide()
 		end
 	end
 	function config.ui.ShowControlTooltip(self)
@@ -341,8 +343,20 @@ config.undo = TS:CreateUndoHandle() do
 	end
 end
 
-function config.checkSVState(frame)
-	if not PC:GetSVState() then
-		TS:ShowAlertOverlay(frame, L"Changes will not be saved", L"World of Warcraft could not load OPie's saved variables due to a lack of memory. Try disabling other addons.\n\nAny changes you make now will not be saved.", L"Understood; edit anyway")
+local svWarningAcknowledged
+local function ackSVWarning()
+	svWarningAcknowledged = 1
+end
+function config.checkSVState(frame, forceAlert)
+	local svOk, state = PC:GetSVState()
+	if svOk or (svWarningAcknowledged and not forceAlert) then
+		return svOk
 	end
+	local msg
+	if not state then
+		msg = L"World of Warcraft could not load OPie's saved variables due to a lack of memory. Try disabling other addons."
+	else
+		msg = L"An error occurred while loading OPie." .. " (Code " .. tostring(state) .. ")"
+	end
+	TS:ShowAlertOverlay(frame, L"Changes will not be saved", msg .. "\n\n" .. L"Any changes you make now will not be saved.", L"Understood; edit anyway", ackSVWarning)
 end

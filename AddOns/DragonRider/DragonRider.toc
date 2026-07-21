@@ -1,12 +1,13 @@
-## Interface: 110207, 120000, 120001
+## Interface: 120005, 120007
 ## Author: Keyboardturner
-## Version: 1.0.9
+## Version: 1.2.0a
 ## Title: Dragon Rider
 ## Notes: Displays a speedometer paired with the vigor bar and some other dragonriding-related options.
 ## AddonCompartmentFunc: DragonRider_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: DragonRider_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: DragonRider_OnAddonCompartmentLeave
 ## IconTexture: Interface/Icons/ability_dragonriding_glyph01.blp
+## LoadWith: Narcissus
 ## X-Curse-Project-ID: 893295
 ## X-WoWI-ID: 26618
 ## X-Wago-ID: XKq9EDKy
@@ -60,4 +61,7 @@ DRJournal.lua
 Vigor.lua
 Speedometer.lua
 Charges.lua
+GroundSkimming.lua
 DragonRider.lua
+ProfileManager.lua
+DRChangelog.lua

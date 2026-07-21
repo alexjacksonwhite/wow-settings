@@ -25,9 +25,9 @@ local CreateFrame = CreateFrame
 local GetTime = GetTime
 local _GetCursorPosition = GetCursorPosition
 local UIParent = UIParent
-local _IsAltKeyDown = IsAltKeyDown
-local _IsShiftKeyDown = IsShiftKeyDown
-local _IsControlKeyDown = IsControlKeyDown
+local IsAltKeyDown = IsAltKeyDown
+local IsShiftKeyDown = IsShiftKeyDown
+local IsControlKeyDown = IsControlKeyDown
 local modo_raid = Details._detalhes_props["MODO_RAID"]
 local modo_alone = Details._detalhes_props["MODO_ALONE"]
 local IsInInstance = _G.IsInInstance
@@ -144,7 +144,7 @@ function Details:RefreshScrollBar(x) --x = amount of bars being refreshed
 			local nao_mostradas = self.rows_showing - self.rows_fit_in_window
 			local slider_height = nao_mostradas * self.row_height
 			self.scroll.scrollMax = slider_height
-			self.scroll:SetMinMaxValues(0, slider_height)
+			self.scroll:SetMinMaxValues(0, max(slider_height, 0))
 
 		else	--diminuiu a quantidade, acontece depois de uma coleta de lixo
 			self.rows_showing = x
@@ -1022,11 +1022,15 @@ local BGFrame_scripts_onmousedown = function(self, button)
 		move_janela(self._instance.baseframe, true, self._instance)
 		if (self.is_toolbar) then
 			if (self._instance.attribute_text.enabled and self._instance.attribute_text.side == 1 and self._instance.toolbar_side == 1) then
-				self._instance.menu_attribute_string:SetPoint("bottomleft", self._instance.baseframe.cabecalho.ball, "bottomright", self._instance.attribute_text.anchor [1]+1, self._instance.attribute_text.anchor [2]-1)
+				local titleBarFontString = self._instance:GetTitleBarFontString()
+				titleBarFontString:SetPoint("bottomleft", self._instance.baseframe.cabecalho.ball, "bottomright", self._instance.attribute_text.anchor [1]+1, self._instance.attribute_text.anchor [2]-1)
 			end
 		end
 
 	elseif (button == "RightButton") then
+		if not Details.__initialized then
+			return
+		end
 		if (self.is_toolbar and not Details.disable_alldisplays_window) then
 			self._instance:ShowAllSwitch()
 		else
@@ -1052,7 +1056,8 @@ local BGFrame_scripts_onmouseup = function(self, button)
 		self._instance:SaveMainWindowPosition()
 		if (self.is_toolbar) then
 			if (self._instance.attribute_text.enabled and self._instance.attribute_text.side == 1 and self._instance.toolbar_side == 1) then
-				self._instance.menu_attribute_string:SetPoint("bottomleft", self._instance.baseframe.cabecalho.ball, "bottomright", self._instance.attribute_text.anchor [1], self._instance.attribute_text.anchor [2])
+				local titleBarFontString = self._instance:GetTitleBarFontString()
+				titleBarFontString:SetPoint("bottomleft", self._instance.baseframe.cabecalho.ball, "bottomright", self._instance.attribute_text.anchor [1], self._instance.attribute_text.anchor [2])
 			end
 		end
 	end
@@ -1439,15 +1444,15 @@ local resize_scripts_onmousedown = function(self, button)
 		end
 
 		if (self._myside == "<") then
-			if (_IsShiftKeyDown()) then
+			if (IsShiftKeyDown()) then
 				self._instance.baseframe:StartSizing("left")
 				self._instance.eh_horizontal = true
 
-			elseif (_IsAltKeyDown()) then
+			elseif (IsAltKeyDown()) then
 				self._instance.baseframe:StartSizing("top")
 				self._instance.eh_vertical = true
 
-			elseif (_IsControlKeyDown()) then
+			elseif (IsControlKeyDown()) then
 				self._instance.baseframe:StartSizing("bottomleft")
 				self._instance.eh_tudo = true
 
@@ -1459,15 +1464,15 @@ local resize_scripts_onmousedown = function(self, button)
 			self.afundado = true
 
 		elseif (self._myside == ">") then
-			if (_IsShiftKeyDown()) then
+			if (IsShiftKeyDown()) then
 				self._instance.baseframe:StartSizing("right")
 				self._instance.eh_horizontal = true
 
-			elseif (_IsAltKeyDown()) then
+			elseif (IsAltKeyDown()) then
 				self._instance.baseframe:StartSizing("top")
 				self._instance.eh_vertical = true
 
-			elseif (_IsControlKeyDown()) then
+			elseif (IsControlKeyDown()) then
 				self._instance.baseframe:StartSizing("bottomright")
 				self._instance.eh_tudo = true
 
@@ -1809,7 +1814,7 @@ local shiftMonitor = function(self)
 		return
 	end
 
-	if (_IsShiftKeyDown()) then
+	if (IsShiftKeyDown()) then
 		if (not self.showing_allspells) then
 			self.showing_allspells = true
 			local instancia = Details:GetInstance(self.instance_id)
@@ -1822,7 +1827,7 @@ local shiftMonitor = function(self)
 		instancia:MontaTooltip(self, self.row_id)
 	end
 
-	if (_IsControlKeyDown()) then
+	if (IsControlKeyDown()) then
 		if (not self.showing_alltargets) then
 			self.showing_alltargets = true
 			local instancia = Details:GetInstance(self.instance_id)
@@ -1835,7 +1840,7 @@ local shiftMonitor = function(self)
 		instancia:MontaTooltip(self, self.row_id)
 	end
 
-	if (_IsAltKeyDown()) then
+	if (IsAltKeyDown()) then
 		if (not self.showing_allpets) then
 			self.showing_allpets = true
 			local instancia = Details:GetInstance(self.instance_id)
@@ -1871,6 +1876,10 @@ local barra_backdrop_onleave = {
 
 --@self: instance line (row)
 local lineScript_Onenter = function(self)
+	if self._instance.line_no_tooltip then
+		return
+	end
+
 	self.mouse_over = true
 	OnEnterMainWindow(self._instance, self)
 
@@ -1921,6 +1930,10 @@ local lineScript_Onenter = function(self)
 end
 
 local lineScript_Onleave = function(self)
+	if self._instance.line_no_tooltip then
+		return
+	end
+
 	self.mouse_over = false
 	OnLeaveMainWindow(self._instance, self)
 
@@ -1950,10 +1963,22 @@ local lineScript_Onmousedown = function(self, button)
 		return
 	end
 
-	if detailsFramework.IsAddonApocalypseWow() then
+	if (button == "RightButton") then
+		if not Details.__initialized then
+			return
+		end
+		return Details.switch:ShowMe(self._instance)
+
+	elseif (button == "LeftButton") then
+
+	end
+
+	local isAddonApocalypseWow = detailsFramework.IsAddonApocalypseWow()
+
+	if isAddonApocalypseWow then
 		if Details222.BParser.InSecretLockdown() then
 			if button == "LeftButton" then
-				return
+				--return
 			end
 		end
 	end
@@ -1964,14 +1989,9 @@ local lineScript_Onmousedown = function(self, button)
 		Details.left_anti_truncate:Hide()
 	end
 
-	if (button == "RightButton") then
-		return Details.switch:ShowMe(self._instance)
-
-	elseif (button == "LeftButton") then
-
+	if not isAddonApocalypseWow then
+		self._instance:HandleTextsOnMouseClick (self, "down")
 	end
-
-	self._instance:HandleTextsOnMouseClick (self, "down")
 
 	self.mouse_down = GetTime()
 	self.button = button
@@ -1985,9 +2005,10 @@ local lineScript_Onmousedown = function(self, button)
 	end
 end
 
+---@param self detailsline (row)
 local lineScript_Onmouseup = function(self, button)
-	local bIsShiftDown = _IsShiftKeyDown()
-	local bIsControlDown = _IsControlKeyDown()
+	local bIsShiftDown = IsShiftKeyDown()
+	local bIsControlDown = IsControlKeyDown()
 
 	---@type instance
 	local instanceObject = self._instance
@@ -2007,44 +2028,65 @@ local lineScript_Onmouseup = function(self, button)
 	x = floor(x)
 	y = floor(y)
 
-	if detailsFramework.IsAddonApocalypseWow() then
-		if Details222.BParser.InSecretLockdown() then
-			return
-		end
-	end
-
 	if (self.mouse_down and (self.mouse_down+0.4 > GetTime() and (x == self.x and y == self.y)) or (x == self.x and y == self.y)) then
 		if (self.button == "LeftButton" or self.button == "MiddleButton") then
             --Temporary disabling of Resource breakdowns since not implemented
-			if (instanceObject.atributo == 5 or instanceObject.atributo == 3 or bIsShiftDown) then
-				--report
-				if (instanceObject.atributo == 5 and bIsShiftDown) then
-					local custom = instanceObject:GetCustomObject()
-					if (custom and custom.on_shift_click) then
-						local func = loadstring(custom.on_shift_click)
-						if (func) then
-							local successful, errortext = pcall(func, self, self.minha_tabela, instanceObject)
-							if (not successful) then
-								Details:Msg("error occurred custom script shift+click:", errortext)
+			if not detailsFramework.IsAddonApocalypseWow() then
+				if (instanceObject.atributo == 5 or instanceObject.atributo == 3 or bIsShiftDown) then
+					--report
+					if (instanceObject.atributo == 5 and bIsShiftDown) then
+						local custom = instanceObject:GetCustomObject()
+						if (custom and custom.on_shift_click) then
+							local func = loadstring(custom.on_shift_click)
+							if (func) then
+								local successful, errortext = pcall(func, self, self.minha_tabela, instanceObject)
+								if (not successful) then
+									Details:Msg("error occurred custom script shift+click:", errortext)
+								end
+								return
 							end
-							return
 						end
 					end
-				end
 
-				--if there's a function to overwrite the default behavior
-				if (Details.row_singleclick_overwrite[instanceObject.atributo] and type(Details.row_singleclick_overwrite[instanceObject.atributo][instanceObject.sub_atributo]) == "function") then
-					return Details.row_singleclick_overwrite[instanceObject.atributo][instanceObject.sub_atributo](_, self.minha_tabela, instanceObject, bIsShiftDown, bIsControlDown)
-				end
+					--if there's a function to overwrite the default behavior
+					if (Details.row_singleclick_overwrite[instanceObject.atributo] and type(Details.row_singleclick_overwrite[instanceObject.atributo][instanceObject.sub_atributo]) == "function") then
+						return Details.row_singleclick_overwrite[instanceObject.atributo][instanceObject.sub_atributo](_, self.minha_tabela, instanceObject, bIsShiftDown, bIsControlDown)
+					end
 
-				return Details:ReportSingleLine(instanceObject, self)
+					return Details:ReportSingleLine(instanceObject, self)
+				end
 			end
 
-			if (not self.minha_tabela) then
-				return Details:Msg("this bar is waiting update.")
+			if (instanceObject:GetApocalypseSourceType() == Details222.Apocalypse.TypeGame) then
+				if Details:IsUsingBlizzardAPI(instanceObject) then
+					local instanceLine = self
+
+					if instanceLine.isTotalBar then
+						return
+					end
+
+					local newSegmentId = instanceObject:GetNewSegmentId()
+					local segmentType = instanceObject:GetSegmentType()
+					local damageMeterType = Details222.BParser.GetAttributeTypeFromDisplay(instanceLine.mainDisplay, instanceLine.subDisplay)
+
+					if instanceObject:IsShowingDeathLog() then
+						Details.ShowDeathTooltip2(instanceObject, self)
+						return
+					end
+
+					--open apocalypse breakdown at window index 1
+					local windowIndex = 1
+					Details.OpenApocalypseBreakdown(windowIndex, instanceObject, segmentType, newSegmentId, damageMeterType, instanceLine.sourceData)
+					return
+				else
+					return Details:Msg("this bar is waiting update.")
+				end
+
+				return
 			end
 
-			Details:OpenBreakdownWindow(instanceObject, self.minha_tabela, nil, nil, bIsShiftDown, bIsControlDown)
+			--details data
+			Details:OpenBreakdownWindow(instanceObject, self.minha_tabela, nil, nil, bIsShiftDown, bIsControlDown, nil, nil, nil, self)
 		end
 	end
 end
@@ -2121,7 +2163,23 @@ end
 -- ~talent ~icon
 --code for when hovering over the class/spec icon in the player bar
 local iconFrame_OnEnter = function(self)
-	local actor = self.row.minha_tabela
+	---@type detailsline
+	local instanceLine = self.row
+	local actor = instanceLine.minha_tabela
+
+	if not actor then
+		if instanceLine.sourceData and not Details222.Apocalypse.IsServerInCombat() then
+			if issecretvalue(instanceLine.sourceData.name) then
+				--print("instanceLine.sourceData.name is secret, not showing tooltip")
+				return
+			end
+			local instance = Details:GetInstance(instanceLine.instance_id)
+			local settingsTable = Details:MakeSettingsForAdapter(instance, nil, instanceLine.sourceData)
+			local adapter = Details:MakeActorAdapter(settingsTable)
+			actor = adapter
+		end
+	end
+
 	if (actor) then
 		if (actor.frags) then
 
@@ -2259,7 +2317,7 @@ local iconFrame_OnEnter = function(self)
 				end
 			end
 
-			local actorName = actor:GetName()
+			local actorName = actor.nome
 			local RaiderIO = _G.RaiderIO
 
 			local lineHeight = 21
@@ -2347,6 +2405,13 @@ local iconFrame_OnEnter = function(self)
 					Details:AddTooltipBackgroundStatusbar()
 					height = height + lineHeight
 				end
+			end
+
+			if actor.spec then
+				GameCooltip:AddLine("SpecID:", actor.spec)
+				GameCooltip:AddIcon([[]], 1, 1, 1, 20)
+				Details:AddTooltipBackgroundStatusbar()
+				height = height + lineHeight
 			end
 
 			GameCooltip:SetOption("StatusBarTexture", [[Interface\AddOns\Details\images\bar_skyline]])
@@ -2502,7 +2567,7 @@ local icon_frame_on_click_up = function(self, button)
 
 	if (self.showing == "actor") then
 
-		if (Details.ilevel.core:HasQueuedInspec (self.unitname)) then
+		if (Details.ilevel.core:HasQueuedInspect (self.unitname)) then
 
 			--icon animation
 			local anim = table.remove(Details.icon_animations.load.available)
@@ -2958,31 +3023,34 @@ function DetailsKeyBindScrollDown() --[[GLOBAL]]
 	end
 end
 
-local function iterate_scroll_scripts(backgrounddisplay, backgroundframe, baseframe, scrollbar, instancia)
+local function iterate_scroll_scripts(backgrounddisplay, backgroundframe, baseframe, scrollbar, instance)
+	---@cast instance instance
 	baseframe:SetScript("OnMouseWheel", function(self, delta)
 		if (delta > 0) then --rolou pra cima
-			local A = instancia.barraS[1]
+			local A = instance.barraS[1]
 			if (A) then
 				if (A > 1) then
-					scrollbar:SetValue(scrollbar:GetValue() - instancia.row_height * Details.scroll_speed)
+					scrollbar:SetValue(scrollbar:GetValue() - instance.row_height * Details.scroll_speed)
 				else
 					scrollbar:SetValue(0)
 					scrollbar.ultimo = 0
 					baseframe.button_up:Disable()
 				end
+				instance.lastEventTime = 0
 			end
 
 		elseif (delta < 0) then --rolou pra baixo
-			local B = instancia.barraS[2]
+			local B = instance.barraS[2]
 			if (B) then
-				if (B < (instancia.rows_showing or 0)) then
-					scrollbar:SetValue(scrollbar:GetValue() + instancia.row_height * Details.scroll_speed)
+				if (B < (instance.rows_showing or 0)) then
+					scrollbar:SetValue(scrollbar:GetValue() + instance.row_height * Details.scroll_speed)
 				else
 					local _, maxValue = scrollbar:GetMinMaxValues()
 					scrollbar:SetValue(maxValue)
 					scrollbar.ultimo = maxValue
 					baseframe.button_down:Disable()
 				end
+				instance.lastEventTime = 0
 			end
 		end
 	end)
@@ -2997,23 +3065,23 @@ local function iterate_scroll_scripts(backgrounddisplay, backgroundframe, basefr
 		--shortcut
 		local minValue, maxValue = scrollbar:GetMinMaxValues()
 		if (minValue == currentScrollValue) then
-			instancia.barraS[1] = 1
-			instancia.barraS[2] = instancia.rows_fit_in_window
-			instancia:RefreshMainWindow(instancia, true)
+			instance.barraS[1] = 1
+			instance.barraS[2] = instance.rows_fit_in_window
+			instance:RefreshMainWindow(instance, true)
 			self.ultimo = currentScrollValue
 			baseframe.button_up:Disable()
 			return
 
 		elseif (maxValue == currentScrollValue) then
-			local min = (instancia.rows_showing or 0) -instancia.rows_fit_in_window
+			local min = (instance.rows_showing or 0) -instance.rows_fit_in_window
 			min = min+1
 			if (min < 1) then
 				min = 1
 			end
 
-			instancia.barraS[1] = min
-			instancia.barraS[2] = (instancia.rows_showing or 0)
-			instancia:RefreshMainWindow(instancia, true)
+			instance.barraS[1] = min
+			instance.barraS[2] = (instance.rows_showing or 0)
+			instance:RefreshMainWindow(instance, true)
 			self.ultimo = currentScrollValue
 			baseframe.button_down:Disable()
 			return
@@ -3028,42 +3096,42 @@ local function iterate_scroll_scripts(backgrounddisplay, backgroundframe, basefr
 		end
 
 		if (currentScrollValue > ultimo) then --scroll down
-			local B = instancia.barraS[2]
-			if (B < (instancia.rows_showing or 0)) then --se o valor maximo n�o for o m�ximo de barras a serem mostradas
+			local B = instance.barraS[2]
+			if (B < (instance.rows_showing or 0)) then --se o valor maximo n�o for o m�ximo de barras a serem mostradas
 				if (true) then --testing by pass row check - test completed, it is working!
 					local diff = currentScrollValue - ultimo --pega a diferen�a de H
-					diff = diff / instancia.row_height --calcula quantas barras ele pulou
+					diff = diff / instance.row_height --calcula quantas barras ele pulou
 					diff = ceil(diff) --arredonda para cima
 
-					if (instancia.barraS[2]+diff > (instancia.rows_showing or 0) and ultimo > 0) then
-						instancia.barraS[1] = (instancia.rows_showing or 0) - (instancia.rows_fit_in_window-1)
-						instancia.barraS[2] = (instancia.rows_showing or 0)
+					if (instance.barraS[2]+diff > (instance.rows_showing or 0) and ultimo > 0) then
+						instance.barraS[1] = (instance.rows_showing or 0) - (instance.rows_fit_in_window-1)
+						instance.barraS[2] = (instance.rows_showing or 0)
 					else
-						instancia.barraS[2] = instancia.barraS[2]+diff
-						instancia.barraS[1] = instancia.barraS[1]+diff
+						instance.barraS[2] = instance.barraS[2]+diff
+						instance.barraS[1] = instance.barraS[1]+diff
 					end
-					instancia:RefreshMainWindow(instancia, true)
+					instance:RefreshMainWindow(instance, true)
 				end
 			end
 
 		else --scroll up
-			local A = instancia.barraS[1]
+			local A = instance.barraS[1]
 			if (A > 1) then
 				if (true) then --testing by pass row check
 					--calcula quantas barras passou - test completed, it is working!
 					local diff = ultimo - currentScrollValue
-					diff = diff / instancia.row_height
+					diff = diff / instance.row_height
 					diff = ceil(diff)
 
-					if (instancia.barraS[1]-diff < 1) then
-						instancia.barraS[2] = instancia.rows_fit_in_window
-						instancia.barraS[1] = 1
+					if (instance.barraS[1]-diff < 1) then
+						instance.barraS[2] = instance.rows_fit_in_window
+						instance.barraS[1] = 1
 					else
-						instancia.barraS[2] = instancia.barraS[2]-diff
-						instancia.barraS[1] = instancia.barraS[1]-diff
+						instance.barraS[2] = instance.barraS[2]-diff
+						instance.barraS[1] = instance.barraS[1]-diff
 					end
 
-					instancia:RefreshMainWindow(instancia, true)
+					instance:RefreshMainWindow(instance, true)
 				end
 			end
 		end
@@ -3696,7 +3764,10 @@ function gump:CriaJanelaPrincipal(ID, instancia, criando)
 	instancia.overall_data_warning:SetPoint("center", backgrounddisplay, "center")
 	instancia.overall_data_warning:SetTextColor(.8, .8, .8, .5)
 	instancia.overall_data_warning:Hide()
-	instancia.overall_data_warning:SetText(Loc["STRING_TUTORIAL_OVERALL1"])
+
+	if not detailsFramework.IsAddonApocalypseWow() then
+		instancia.overall_data_warning:SetText(Loc["STRING_TUTORIAL_OVERALL1"])
+	end
 
 	--freeze icon
 	instancia.freeze_icon = backgrounddisplay:CreateTexture(nil, "overlay")
@@ -3711,35 +3782,19 @@ function gump:CriaJanelaPrincipal(ID, instancia, criando)
 	instancia.freeze_texto:SetPoint("left", instancia.freeze_icon, "right", -18, 0)
 	instancia.freeze_texto:SetTextColor(1, 1, 1)
 	instancia.freeze_texto:Hide()
-
 	--details version
-		instancia._version = baseframe:CreateFontString(nil, "overlay", "GameFontHighlightSmall")
-		instancia._version:SetTextColor(1, 1, 1)
-		instancia._version:SetText("this is a alpha version of Details\nyou can help us sending bug reports\nuse the blue button.") --deprecated
-		instancia._version:Hide()
-		if (not Details222.PrivateInstanceText) then
-			local f = CreateFrame("frame")
-			Details222.PrivateInstanceText = f:CreateFontString(nil, "overlay", "GameFontNormal")
-			Details222.PrivateInstanceText:SetFont("Interface\\AddOns\\Details\\Fonts\\Accidental Presidency.ttf", 10, "NONE")
-			Details222.PrivateInstanceText:SetTextColor(1, 1, 1, 0.5)
-			Details222.PrivateInstanceText:SetText("")
-			--Details222.PrivateInstanceText:SetText(authorInfo.Support..("/"..authorInfo.Name..""):gsub("^%s$", ""))
-			Details222.PrivateInstanceText:SetPoint("bottomleft", baseframe, "bottomleft", 2, 2)
-			Details222.PrivateInstanceText:Hide()hooksecurefunc(commentador, "FollowUnit", function()
-				C_Timer.After(180, function()Details222.PrivateInstanceText:Show()end)
-			end)hooksecurefunc(commentador, "FollowPlayer", function()
-				C_Timer.After(180, function()Details222.PrivateInstanceText:Show()end)
-			end)
-		end
+	instancia._version = baseframe:CreateFontString(nil, "overlay", "GameFontHighlightSmall")
+	instancia._version:SetTextColor(1, 1, 1)
+	instancia._version:SetText("this is a alpha version of Details\nyou can help us sending bug reports\nuse the blue button.") --deprecated
+	instancia._version:Hide()
 
 	--wallpaper
 	baseframe.wallpaper = baseframe:CreateTexture(nil, "overlay")
 	baseframe.wallpaper:Hide()
-
 	--alert frame
 	baseframe.alert = CreateAlertFrame(baseframe, instancia)
 
--- resizers & lock button ~lock ------------------------------------------------------------------------------------------------------------------------------------------------------------
+	-- resizers & lock button ~lock ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	--right resizer
 		baseframe.resize_direita = CreateFrame("button", "Details_Resize_Direita"..ID, baseframe)
@@ -4095,6 +4150,10 @@ local windowLineMixin = {
 		return self.instance_id
 	end,
 
+	GetInstance = function(self)
+		return Details:GetInstance(self:GetInstanceId())
+	end,
+
 	GetLineId = function(self)
 		return self.row_id
 	end,
@@ -4137,7 +4196,7 @@ function gump:NewRow(instancia, index)
 	return gump:CreateNewLine(instancia, index)
 end
 
---search key: ~row ~barra  ~newbar ~createbar ~createrow
+--search key: ~row ~barra  ~newbar ~createbar ~createrow ~bar ~line
 function gump:CreateNewLine(instance, index)
 	--instance = window object, index = row number
 	local baseframe = instance.baseframe
@@ -4236,16 +4295,25 @@ function gump:CreateNewLine(instance, index)
 	---@field instance_id number
 	---@field animacao_fim number
 	---@field animacao_fim2 number
+	---@field blzSpecIcon number
 	---@field isInstanceLine boolean
 	---@field maxindex_size number
 	---@field sourceData damagemeter_combat_source
 	---@field sourceSpells damagemeter_unit_spells
-	---@field sessionType string
-	---@field sessionNumber number
-	---@field sessionTypeParam number
+	---@field sessionType number
+	---@field sessionId number
+	---@field isPlayer boolean?
+	---@field isTotalBar boolean?
+	---@field mainDisplay number
+	---@field subDisplay number
+	---@field actorName string can be secret while in combat
+	---@field actorGUID string can be secret while in combat
+	---@field classFilename string
+	---@field deathTime number
 	---@field damageMeterType number
 	---@field lineIndex number
 	---@field statusbar statusbar
+	---@field deathRecapId number
 	---@field extraStatusbar statusbar
 	---@field textura texture statusbar texture
 	---@field lineBorder frame border frame
@@ -4270,6 +4338,7 @@ function gump:CreateNewLine(instance, index)
 	---@field SetLineTexture fun(self: detailsline, texture: string, coords: number[], vertexColor: string)
 	---@field SetLineIconTexture fun(self: detailsline, texture: string, coords: number[], vertexColor: string)
 	---@field GetActor fun(self: detailsline): table
+	---@field GetInstance fun(self: detailsline): instance
 	---@field GetInstanceId fun(self: detailsline): number
 	---@field GetLineId fun(self: detailsline): number
 	---@field GetClassIcon fun(self: detailsline): texture
@@ -4338,6 +4407,54 @@ function gump:CreateNewLine(instance, index)
 	Details:SendEvent("DETAILS_INSTANCE_NEWROW", nil, instance, newLine)
 
 	return newLine
+end
+
+function Details:SetSimpleFormattingSettings(showPercent)
+	if showPercent ~= nil then
+		self.row_info.show_percent = showPercent
+		self:InstanceReset()
+		self:InstanceRefreshRows()
+	end
+end
+
+function Details:SetBarOutlineSettings(side, outlineMode, shadowColor, shadowXOffset, shadowYOffset)
+	if (outlineMode) then
+		if side == "left" then
+			self.row_info.textL_outline_mode = outlineMode
+		elseif side == "right" then
+			self.row_info.textR_outline_mode = outlineMode
+		end
+	end
+
+	if (shadowColor) then
+		local red, green, blue, alpha = detailsFramework:ParseColors(shadowColor)
+		local c
+		if side == "left" then
+			c = self.row_info.textL_shadow_color
+		elseif side == "right" then
+			c = self.row_info.textR_shadow_color
+		end
+		c[1], c[2], c[3], c[4] = red, green, blue, alpha
+	end
+
+	if (shadowXOffset) then
+		if side == "left" then
+			self.row_info.textL_shadow_offset[1] = shadowXOffset
+		elseif side == "right" then
+			self.row_info.textR_shadow_offset[1] = shadowXOffset
+		end
+	end
+
+	if (shadowYOffset) then
+		if side == "left" then
+			self.row_info.textL_shadow_offset[2] = shadowYOffset
+		elseif side == "right" then
+			self.row_info.textR_shadow_offset[2] = shadowYOffset
+		end
+	end
+
+	self:InstanceReset()
+	self:InstanceRefreshRows()
 end
 
 function Details:SetBarTextSettings(size, font, fixedcolor, leftcolorbyclass, rightcolorbyclass, leftoutline, rightoutline, customrighttextenabled, customrighttext, percentage_type, showposition, customlefttextenabled, customlefttext, smalloutline_left, smalloutlinecolor_left, smalloutline_right, smalloutlinecolor_right, translittext, yoffset, leftoffset)
@@ -4501,8 +4618,8 @@ function Details:RefreshTitleBar()
 	local titleBar = self.baseframe.titleBar
 	titleBar:SetShown(shown)
 
-	--menu_attribute_string is nil in tbc (20 jun 2022)
-	if (not self.menu_attribute_string) then
+	local titleBarFontString = self:GetTitleBarFontString()
+	if (not titleBarFontString) then
 		return
 	end
 
@@ -4511,9 +4628,12 @@ function Details:RefreshTitleBar()
 		titleBar.texture:SetTexture(texturePath)
 		titleBar.texture:SetVertexColor(DetailsFramework:ParseColors(color))
 
-		self.menu_attribute_string:SetParent(titleBar)
+		titleBarFontString:SetParent(titleBar)
 	else
-		self.menu_attribute_string:SetParent(self.baseframe)
+		local titleBarFontString = self:GetTitleBarFontString()
+		if (titleBarFontString) then
+			titleBarFontString:SetParent(self.baseframe)
+		end
 	end
 end
 
@@ -4931,6 +5051,13 @@ function Details:InstanceRefreshRows(instance)
 	local textR_outline_small = self.row_info.textR_outline_small
 	local textR_outline_small_color = self.row_info.textR_outline_small_color
 
+	local leftTextOutline = self.row_info.textL_outline_mode
+	local rightTextOutline = self.row_info.textR_outline_mode
+	local leftTextShadowColor = self.row_info.textL_shadow_color
+	local rightTextShadowColor = self.row_info.textR_shadow_color
+	local leftTextShadowOffset = self.row_info.textL_shadow_offset
+	local rightTextShadowOffset = self.row_info.textR_shadow_offset
+
 	--texture color values
 	local bUseClassColor = self.row_info.texture_class_colors
 	local texture_r, texture_g, texture_b
@@ -5161,64 +5288,82 @@ function Details:InstanceRefreshRows(instance)
 		end
 
 		--outline
-		if (left_text_outline) then
-			Details:SetFontOutline(row.lineText1, left_text_outline)
-			Details:SetFontOutline(row.lineText11, left_text_outline)
+		if (leftTextOutline) then
+			detailsFramework:SetFontOutline(row.lineText1, leftTextOutline)
+			detailsFramework:SetFontOutline(row.lineText11, leftTextOutline)
 		else
-			Details:SetFontOutline(row.lineText1, nil)
-			Details:SetFontOutline(row.lineText11, nil)
+			detailsFramework:SetFontOutline(row.lineText1, "")
+			detailsFramework:SetFontOutline(row.lineText11, "")
 		end
 
-		if (right_text_outline) then
-			self:SetFontOutline(row.lineText2, right_text_outline)
-			self:SetFontOutline(row.lineText3, right_text_outline)
-			self:SetFontOutline(row.lineText4, right_text_outline)
-			self:SetFontOutline(row.lineText12, right_text_outline)
-			self:SetFontOutline(row.lineText13, right_text_outline)
-			self:SetFontOutline(row.lineText14, right_text_outline)
+		if (rightTextOutline) then
+			detailsFramework:SetFontOutline(row.lineText2, rightTextOutline)
+			detailsFramework:SetFontOutline(row.lineText3, rightTextOutline)
+			detailsFramework:SetFontOutline(row.lineText4, rightTextOutline)
+			detailsFramework:SetFontOutline(row.lineText12, rightTextOutline)
+			detailsFramework:SetFontOutline(row.lineText13, rightTextOutline)
+			detailsFramework:SetFontOutline(row.lineText14, rightTextOutline)
 		else
-			self:SetFontOutline(row.lineText2, nil)
-			self:SetFontOutline(row.lineText3, nil)
-			self:SetFontOutline(row.lineText4, nil)
-			self:SetFontOutline(row.lineText12, nil)
-			self:SetFontOutline(row.lineText13, nil)
-			self:SetFontOutline(row.lineText14, nil)
+			detailsFramework:SetFontOutline(row.lineText2, "")
+			detailsFramework:SetFontOutline(row.lineText3, "")
+			detailsFramework:SetFontOutline(row.lineText4, "")
+			detailsFramework:SetFontOutline(row.lineText12, "")
+			detailsFramework:SetFontOutline(row.lineText13, "")
+			detailsFramework:SetFontOutline(row.lineText14, "")
 		end
+
+		row.lineText1:SetShadowColor(unpack(leftTextShadowColor))
+		row.lineText11:SetShadowColor(unpack(leftTextShadowColor))
+		row.lineText2:SetShadowColor(unpack(rightTextShadowColor))
+		row.lineText3:SetShadowColor(unpack(rightTextShadowColor))
+		row.lineText4:SetShadowColor(unpack(rightTextShadowColor))
+		row.lineText12:SetShadowColor(unpack(rightTextShadowColor))
+		row.lineText13:SetShadowColor(unpack(rightTextShadowColor))
+		row.lineText14:SetShadowColor(unpack(rightTextShadowColor))
+
+		row.lineText1:SetShadowOffset(unpack(leftTextShadowOffset))
+		row.lineText11:SetShadowOffset(unpack(leftTextShadowOffset))
+		row.lineText2:SetShadowOffset(unpack(rightTextShadowOffset))
+		row.lineText3:SetShadowOffset(unpack(rightTextShadowOffset))
+		row.lineText4:SetShadowOffset(unpack(rightTextShadowOffset))
+		row.lineText12:SetShadowOffset(unpack(rightTextShadowOffset))
+		row.lineText13:SetShadowOffset(unpack(rightTextShadowOffset))
+		row.lineText14:SetShadowOffset(unpack(rightTextShadowOffset))
 
 		--small outline
-		if (textL_outline_small) then
-			local color = textL_outline_small_color
-			row.lineText1:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText1:SetShadowOffset(1, -1)
-			row.lineText11:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText11:SetShadowOffset(1, -1)
-		else
-			row.lineText1:SetShadowColor(0, 0, 0, 0)
-			row.lineText11:SetShadowColor(0, 0, 0, 0)
-		end
+		--if (textL_outline_small) then
+		--	local color = textL_outline_small_color
+		--	row.lineText1:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText1:SetShadowOffset(1, -1)
+		--	row.lineText11:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText11:SetShadowOffset(1, -1)
+		--else
+		--	row.lineText1:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText11:SetShadowColor(0, 0, 0, 0)
+		--end
 
-		if (textR_outline_small) then
-			local color = textR_outline_small_color
-			row.lineText4:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText4:SetShadowOffset(1, -1)
-			row.lineText3:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText3:SetShadowOffset(1, -1)
-			row.lineText2:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText2:SetShadowOffset(1, -1)
-			row.lineText14:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText14:SetShadowOffset(1, -1)
-			row.lineText13:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText13:SetShadowOffset(1, -1)
-			row.lineText12:SetShadowColor(color[1], color[2], color[3], color[4])
-			row.lineText12:SetShadowOffset(1, -1)
-		else
-			row.lineText4:SetShadowColor(0, 0, 0, 0)
-			row.lineText3:SetShadowColor(0, 0, 0, 0)
-			row.lineText2:SetShadowColor(0, 0, 0, 0)
-			row.lineText14:SetShadowColor(0, 0, 0, 0)
-			row.lineText13:SetShadowColor(0, 0, 0, 0)
-			row.lineText12:SetShadowColor(0, 0, 0, 0)
-		end
+		--if (textR_outline_small) then
+		--	local color = textR_outline_small_color
+		--	row.lineText4:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText4:SetShadowOffset(1, -1)
+		--	row.lineText3:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText3:SetShadowOffset(1, -1)
+		--	row.lineText2:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText2:SetShadowOffset(1, -1)
+		--	row.lineText14:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText14:SetShadowOffset(1, -1)
+		--	row.lineText13:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText13:SetShadowOffset(1, -1)
+		--	row.lineText12:SetShadowColor(color[1], color[2], color[3], color[4])
+		--	row.lineText12:SetShadowOffset(1, -1)
+		--else
+		--	row.lineText4:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText3:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText2:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText14:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText13:SetShadowColor(0, 0, 0, 0)
+		--	row.lineText12:SetShadowColor(0, 0, 0, 0)
+		--end
 
 		--texture
 		row.textura:SetTexture(textureFile)
@@ -5299,6 +5444,10 @@ function Details:InstanceRefreshRows(instance)
 			row.modelbox_low:Hide()
 		end
 
+		if detailsFramework.IsAddonApocalypseWow() then
+			local forceUpdate = true
+			Details222.Apocalypse.UpdatePlayerNameLength(self, row, forceUpdate)
+		end
 	end
 
 	self:SetBarGrowDirection()
@@ -5565,10 +5714,15 @@ function Details:SetWindowAlphaForCombat(enteringInCombat, trueHide, alphaAmount
 	else
 		self.baseframe:Show()
 		self.baseframe:SetAlpha(maxAlpha)
+		self.rowframe:Show()
+		self.rowframe:SetAlpha(maxAlpha)
 
 		self:InstanceAlpha(min(amount, self.color[4]))
-		Details.FadeHandler.Fader(self.rowframe, "ALPHAANIM", parseRowFrameAlpha(rowsamount))
-		Details.FadeHandler.Fader(self.baseframe, "ALPHAANIM", rowsamount)
+		--this function is passing the same value as the current alpha in the row, so the fader does not pass the alpha > currentValue and hide the bar
+		if not Details:IsUsingBlizzardAPI() then
+			Details.FadeHandler.Fader(self.rowframe, "ALPHAANIM", parseRowFrameAlpha(rowsamount))
+			Details.FadeHandler.Fader(self.baseframe, "ALPHAANIM", rowsamount)
+		end
 	end
 
 	if (self.show_statusbar) then
@@ -5890,18 +6044,19 @@ end
 local SetIconAlphaCacheButtonsTable = {}
 function Details:SetIconAlpha(alpha, hide, noAnimations)
 	if (self.attribute_text.enabled) then
-		if (not self.menu_attribute_string) then
+		local titleBarFontString = self:GetTitleBarFontString()
+		if (not titleBarFontString) then
 			--created on demand
 			self:AttributeMenu()
 		end
 
 		if (hide) then
-			Details.FadeHandler.Fader(self.menu_attribute_string.widget, unpack(Details.windows_fade_in))
+			Details.FadeHandler.Fader(titleBarFontString.widget, unpack(Details.windows_fade_in))
 		else
 			if (noAnimations) then
-				self.menu_attribute_string:SetAlpha(alpha)
+				titleBarFontString:SetAlpha(alpha)
 			else
-				Details.FadeHandler.Fader(self.menu_attribute_string.widget, "ALPHAANIM", alpha)
+				Details.FadeHandler.Fader(titleBarFontString.widget, "ALPHAANIM", alpha)
 			end
 		end
 	end
@@ -6643,11 +6798,13 @@ local iconLoreCoords = {30/512, 355/512, 45/512, 290/512}
 --overlay color for the encounter journal "icon lore" image of the instance
 local wallpaperColor = {1, 1, 1, 0.5}
 
--- search key: ~segments
+-- search key: ~segments ~segment
 local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
+	---@type instance
+	local instance = allInOneWindowFrame or parameters_table[1]
+
 	local gameCooltip = GameCooltip
 
-	local instance = allInOneWindowFrame or parameters_table[1]
 	parameters_table[2] = parameters_table[2] or 0
 	parameters_table[2] = parameters_table[2] + deltaTime
 
@@ -6659,6 +6816,17 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 	if (parameters_table[2] > 0.15) then
 		self:SetScript("OnUpdate", nil)
 
+		--
+		if false and detailsFramework.IsAddonApocalypseWow() then --false and
+			local frame = Details222.SegmentSelectionMidnight.Show(instance)
+			frame:ClearAllPoints()
+			frame:SetPoint("bottom", self, "top", 0, 5)
+			local x, y = detailsFramework:ClampToScreen(frame)
+			frame:SetPoint("bottom", self, "top", x, y+5)
+			return
+		end
+		--
+
 		gameCooltip:Reset()
 		gameCooltip:SetType("menu")
 		gameCooltip:SetFixedParameter(instance)
@@ -6669,30 +6837,71 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 
 		Details:AddRoundedCornerToTooltip()
 
-		if Details222.BParser.IsDamageMeterSwapped() then
+		if detailsFramework.IsAddonApocalypseWow() then -- and Details:IsUsingBlizzardAPI()
+			local bForceRefresh = true
+			local afterSetSession = function()
+				instance:RefreshWindow(bForceRefresh)
+			end
+
+			local bByUser = true
+
 			local selectExpired = function(_, _, sessionId)
-				Details222.BParser.ChangeSegment(instance.blzWindow, nil, sessionId)
+				instance:SetNewSegmentId(sessionId)
+				instance:SetSegmentType(2, bForceRefresh, bByUser)
+				afterSetSession()
 			end
 			local selectCurrent = function()
-				Details222.BParser.ChangeSegment(instance.blzWindow, Enum.DamageMeterSessionType.Current)
+				--instance:SetNewSegmentId(1)
+				instance:SetSegmentType(1, bForceRefresh, bByUser)
+				afterSetSession()
 			end
 			local selectOverall = function()
-				Details222.BParser.ChangeSegment(instance.blzWindow, Enum.DamageMeterSessionType.Overall)
+				--instance:SetNewSegmentId(1)
+				instance:SetSegmentType(0, bForceRefresh, bByUser)
+				afterSetSession()
 			end
 
 			local amountLinesAdded = 0
 
-			---@type damagemeter_combat_session[]
-			local blzSegments = C_DamageMeter.GetAvailableCombatSessions()
+			---@type damagemeter_availablecombat_session[]
+			local blzSegments = Details222.B.GetAllSegments()
 			for i, combatSession in ipairs(blzSegments) do
+				local sessionId = combatSession.sessionID
 				local sessionName = combatSession.name
 				if not combatSession.name or combatSession.name == "" then
-					sessionName = DAMAGE_METER_COMBAT_NUMBER:format(combatSession.sessionID)
+					sessionName = DAMAGE_METER_COMBAT_NUMBER:format(sessionId)
 				end
 
-				gameCooltip:AddLine(sessionName, _, 1, "white")
-				gameCooltip:AddMenu(1, selectExpired, combatSession.sessionID)
-				gameCooltip:AddIcon(Details:GetTextureAtlas("segment-icon-current"), "main", "left")
+				local icon, combatTime
+				local combatObject = Details:GetTwinCombat(sessionId)
+				if combatObject then
+					combatTime = combatObject:GetCombatTime()
+					local segmentIcon, zoneIcon = combatObject:GetCombatIcon()
+					if segmentIcon then
+						icon = segmentIcon
+					end
+				end
+
+				local tm = combatSession.durationSeconds or combatTime
+				if tm and tm > 600 and combatTime then
+					tm = combatTime
+				end
+
+				local segment
+				if (sessionId == 0) then
+					segment = Details222.B.GetSegment("Type", 1, 0)
+				else
+					segment = Details222.B.GetSegment("ID", sessionId, 0)
+				end
+				local sessionInfo = Details222.BParser.GetSessionInfo(sessionName, Details222.B.GetSegmentInfo(segment))
+				if (sessionInfo) then
+					--print(sessionInfo.zoneName, sessionInfo.elapsedTime)
+					--dumpt(sessionInfo)
+				end
+
+				gameCooltip:AddLine(sessionInfo and sessionInfo.zoneName or sessionName, (sessionInfo and detailsFramework:IntegerToTimer(sessionInfo.elapsedTime)) or (tm and detailsFramework:IntegerToTimer(tm)) or "nil", 1, "white")
+				gameCooltip:AddMenu(1, selectExpired, sessionId)
+				gameCooltip:AddIcon(icon or Details:GetTextureAtlas("segment-icon-current"), "main", "left")
 
 				amountLinesAdded = amountLinesAdded + 1
 			end
@@ -6708,14 +6917,12 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 			gameCooltip:AddMenu(1, selectOverall, -1)
 			gameCooltip:AddIcon(Details:GetTextureAtlas("segment-icon-current"), "main", "left")
 
-			---@type blzwindow
-			local blzWindow = instance.blzWindow
-			local sessionId = blzWindow.sessionID
-			local sessionType = blzWindow.sessionType
+			local sessionId = instance:GetNewSegmentId()
+			local sessionType = instance:GetSegmentType()
 
-			if sessionType == Enum.DamageMeterSessionType.Current then
+			if sessionType == 1 then
 				gameCooltip:SetLastSelected("main", amountLinesAdded + 1)
-			elseif sessionType == Enum.DamageMeterSessionType.Overall then
+			elseif sessionType == 0 then
 				gameCooltip:SetLastSelected("main", amountLinesAdded + 2)
 			else
 				for i, combatSession in ipairs(blzSegments) do
@@ -6725,8 +6932,6 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 					end
 				end
 			end
-
-
 		else
 			local menuIndex = 0
 			Details.segments_amount = floor(Details.segments_amount)
@@ -6830,6 +7035,10 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 								gameCooltip:AddStatusBar(100, 2, 0, 0, 0, 0.25, false, false, statusBarTexture)
 
 								gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
+								gameCooltip:AddIcon(Details:GetTextureAtlas("small-pin-yellow"), 2, 1)
+								gameCooltip:AddStatusBar(100, 2, 0, 0, 0, 0.25, false, false, statusBarTexture)
+
+								gameCooltip:AddLine("Session:", thisCombat.combatSessionId, 2, "white", "white")
 								gameCooltip:AddIcon(Details:GetTextureAtlas("small-pin-yellow"), 2, 1)
 								gameCooltip:AddStatusBar(100, 2, 0, 0, 0, 0.25, false, false, statusBarTexture)
 
@@ -7112,289 +7321,287 @@ local buildSegmentTooltip = function(self, deltaTime, allInOneWindowFrame)
 
 			---------------------------------------------------------------------------------------------------------------------------------------------------
 			--> current combat
-				local thisCombat = Details:GetCurrentCombat()
-				local dateStart, dateEnd = thisCombat:GetDate()
-				local bSegmentInfoAdded
+			local thisCombat = Details:GetCurrentCombat()
+			local dateStart, dateEnd = thisCombat:GetDate()
+			local bSegmentInfoAdded
 
-				local enemy = thisCombat.is_boss and thisCombat.is_boss.name or thisCombat.enemy or "--x--x--"
-				local file, coords
+			local enemy = thisCombat.is_boss and thisCombat.is_boss.name or thisCombat.enemy or "--x--x--"
+			local file, coords
 
-				--add the new line
-				gameCooltip:AddLine(segmentos.current_standard, _, 1, "white")
-				gameCooltip:AddMenu(1, instance.SetSegmentFromCooltip, 0)
-				gameCooltip:AddIcon(Details:GetTextureAtlas("segment-icon-current"), "main", "left")
+			--add the new line
+			gameCooltip:AddLine(segmentos.current_standard, _, 1, "white")
+			gameCooltip:AddMenu(1, instance.SetSegmentFromCooltip, 0)
+			gameCooltip:AddIcon(Details:GetTextureAtlas("segment-icon-current"), "main", "left")
 
-				--current segment is a dungeon mythic+?
-				if (thisCombat.is_mythic_dungeon_segment) then
-					local mythicDungeonInfo = thisCombat:GetMythicDungeonInfo()
+			--current segment is a dungeon mythic+?
+			if (thisCombat.is_mythic_dungeon_segment) then
+				local mythicDungeonInfo = thisCombat:GetMythicDungeonInfo()
 
-					if (mythicDungeonInfo) then
-						--is a boss, trash overall or run overall segment
-						local bossInfo = thisCombat.is_boss
-						local isMythicOverallSegment, segmentID, mythicLevel, EJID, mapID, zoneName, encounterID, encounterName, startedAt, endedAt, runID = Details:UnpackMythicDungeonInfo(mythicDungeonInfo)
-						local combatElapsedTime = thisCombat:GetCombatTime()
-						local combatName = thisCombat:GetCombatName()
+				if (mythicDungeonInfo) then
+					--is a boss, trash overall or run overall segment
+					local bossInfo = thisCombat.is_boss
+					local isMythicOverallSegment, segmentID, mythicLevel, EJID, mapID, zoneName, encounterID, encounterName, startedAt, endedAt, runID = Details:UnpackMythicDungeonInfo(mythicDungeonInfo)
+					local combatElapsedTime = thisCombat:GetCombatTime()
+					local combatName = thisCombat:GetCombatName()
 
-						--is mythic overall
-						if (isMythicOverallSegment) then
-							--mostrar o tempo da dungeon
-							local totalTime = combatElapsedTime
-							--CoolTip:AddLine(zoneName .. " +" .. mythicLevel .. " (overall)", _detalhes.gump:IntegerToTimer(totalTime), 1, dungeon_color)
-							--CoolTip:AddLine(zoneName .. " +" .. mythicLevel .. " (overall)", _detalhes.gump:IntegerToTimer(endedAt - startedAt), 1, dungeon_color)
-							--CoolTip:AddIcon([[Interface\AddOns\Details\images\icons]], "main", "left", 14, 10, 479/512, 510/512, 24/512, 51/512)
-							gameCooltip:AddLine(zoneName .. " +" .. mythicLevel .. " (" .. Loc["STRING_SEGMENTS_LIST_OVERALL"] .. ")", nil, 2, "white", "white")
+					--is mythic overall
+					if (isMythicOverallSegment) then
+						--mostrar o tempo da dungeon
+						local totalTime = combatElapsedTime
+						--CoolTip:AddLine(zoneName .. " +" .. mythicLevel .. " (overall)", _detalhes.gump:IntegerToTimer(totalTime), 1, dungeon_color)
+						--CoolTip:AddLine(zoneName .. " +" .. mythicLevel .. " (overall)", _detalhes.gump:IntegerToTimer(endedAt - startedAt), 1, dungeon_color)
+						--CoolTip:AddIcon([[Interface\AddOns\Details\images\icons]], "main", "left", 14, 10, 479/512, 510/512, 24/512, 51/512)
+						gameCooltip:AddLine(zoneName .. " +" .. mythicLevel .. " (" .. Loc["STRING_SEGMENTS_LIST_OVERALL"] .. ")", nil, 2, "white", "white")
 
-						else
-							if (segmentID == "trashoverall") then
-								--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", _detalhes.gump:IntegerToTimer(combat_time), 1, dungeon_color, "gray")
-								--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", _detalhes.gump:IntegerToTimer(endedAt - startedAt), 1, dungeon_color, "gray")
-								gameCooltip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", nil, 2, "white", "white")
-							else
-								--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_BOSS"] .. ")", _detalhes.gump:IntegerToTimer(combat_time), 1, dungeon_color, "gray")
-								gameCooltip:AddLine(combatName, nil, 2, "white", "white")
-							end
-							--CoolTip:AddIcon([[Interface\AddOns\Details\images\icons]], "main", "left", 14, 10, 479/512, 510/512, 24/512, 51/512)
-						end
-
-						local portrait = (thisCombat.is_boss and thisCombat.is_boss.bossimage) or Details:GetBossPortrait(nil, nil, encounterName, EJID)
-						if (portrait) then
-							gameCooltip:AddIcon(portrait, 2, "top", 128, 64, 0, 1, 0, 0.96)
-						end
-
-						local backgroundImage = Details:GetRaidIcon (mapID, EJID, "party")
-						if (backgroundImage and bCanUseBackgroundImage) then
-							gameCooltip:SetWallpaper (2, backgroundImage, {0.070, 0.695, 0.087, 0.566}, {1, 1, 1, 0.5}, true) -- party_wallpaper_tex -- {0.09, 0.698125, .17, 0.833984375}
-						end
-
-						--sub menu
-						local decorrido = thisCombat:GetCombatTime()
-						local minutos, segundos = floor(decorrido/60), floor(decorrido%60)
-						--CoolTip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
-
+					else
 						if (segmentID == "trashoverall") then
-							local totalRealTime = endedAt - startedAt
-							local wasted = totalRealTime - decorrido
-
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TIMEINCOMBAT"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
-
-							--wasted time
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_WASTED_TIME"] .. ":", "|cFFFF3300" .. detailsFramework:IntegerToTimer(wasted) .. " (" .. floor(wasted / totalRealTime * 100) .. "%)|r", 2, "white", "white")
-							gameCooltip:AddStatusBar (100, 2, 0, 0, 0, 0.35, false, false, statusBarTexture)
-
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TOTALTIME"] .. ":", detailsFramework:IntegerToTimer(endedAt - startedAt) .. " [|cFFFF3300" .. detailsFramework:IntegerToTimer(totalRealTime - decorrido) .. "|r]", 2, "white", "white")
-
-						elseif (isMythicOverallSegment) then
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TIMEINCOMBAT"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
-							local totalRealTime = endedAt - startedAt
-							local wasted = totalRealTime - decorrido
-
-
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TOTALTIME"] .. ":", detailsFramework:IntegerToTimer(totalRealTime), 2, "white", "white")
-
-							--wasted time
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_WASTED_TIME"] .. ":", "|cFFFF3300" .. detailsFramework:IntegerToTimer(wasted) .. " (" .. floor(wasted / totalRealTime * 100) .. "%)|r", 2, "white", "white")
-							gameCooltip:AddStatusBar (100, 2, 0, 0, 0, 0.35, false, false, statusBarTexture)
-
+							--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", _detalhes.gump:IntegerToTimer(combat_time), 1, dungeon_color, "gray")
+							--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", _detalhes.gump:IntegerToTimer(endedAt - startedAt), 1, dungeon_color, "gray")
+							gameCooltip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_TRASH"] .. ")", nil, 2, "white", "white")
 						else
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
+							--CoolTip:AddLine(encounterName .. " (" .. Loc["STRING_SEGMENTS_LIST_BOSS"] .. ")", _detalhes.gump:IntegerToTimer(combat_time), 1, dungeon_color, "gray")
+							gameCooltip:AddLine(combatName, nil, 2, "white", "white")
 						end
-
-						if (thisCombat.is_boss) then
-							gameCooltip:AddLine("", "", 2, "white", "white")
-						end
-
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", thisCombat:GetDate(), 2, "white", "white")
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
-
-					else
-						--the combat has mythic dungeon tag but doesn't have a mythic dungeon table information
-						--so this is a trash cleanup segment
-
-						--submenu
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_TRASH"], nil, 2, "white", "white")
-						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":",  detailsFramework:IntegerToTimer(thisCombat:GetCombatTime()), 2, "white", "white")
-						gameCooltip:AddLine("", "", 2, "white", "white")
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", thisCombat:GetDate(), 2, "white", "white")
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
-
-						if (mythicDungeonInfo) then
-							local backgroundImage = Details:GetRaidIcon(mythicDungeonInfo.MapID, mythicDungeonInfo.EJID, "party")
-							if (backgroundImage and bCanUseBackgroundImage) then
-								gameCooltip:SetWallpaper(2, backgroundImage, {0.070, 0.695, 0.087, 0.566}, {1, 1, 1, 0.5}, true)
-							end
-						end
+						--CoolTip:AddIcon([[Interface\AddOns\Details\images\icons]], "main", "left", 14, 10, 479/512, 510/512, 24/512, 51/512)
 					end
 
-					bSegmentInfoAdded = true
-
-				elseif (thisCombat.is_boss and thisCombat.is_boss.name) then
-					local portrait = Details:GetBossPortrait(thisCombat.is_boss.mapid, thisCombat.is_boss.index) or thisCombat.is_boss.bossimage
+					local portrait = (thisCombat.is_boss and thisCombat.is_boss.bossimage) or Details:GetBossPortrait(nil, nil, encounterName, EJID)
 					if (portrait) then
-						gameCooltip:AddIcon(portrait, 2, "top", 128, 64)
+						gameCooltip:AddIcon(portrait, 2, "top", 128, 64, 0, 1, 0, 0.96)
+					end
+
+					local backgroundImage = Details:GetRaidIcon (mapID, EJID, "party")
+					if (backgroundImage and bCanUseBackgroundImage) then
+						gameCooltip:SetWallpaper (2, backgroundImage, {0.070, 0.695, 0.087, 0.566}, {1, 1, 1, 0.5}, true) -- party_wallpaper_tex -- {0.09, 0.698125, .17, 0.833984375}
+					end
+
+					--sub menu
+					local decorrido = thisCombat:GetCombatTime()
+					local minutos, segundos = floor(decorrido/60), floor(decorrido%60)
+					--CoolTip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
+
+					if (segmentID == "trashoverall") then
+						local totalRealTime = endedAt - startedAt
+						local wasted = totalRealTime - decorrido
+
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TIMEINCOMBAT"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
+
+						--wasted time
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_WASTED_TIME"] .. ":", "|cFFFF3300" .. detailsFramework:IntegerToTimer(wasted) .. " (" .. floor(wasted / totalRealTime * 100) .. "%)|r", 2, "white", "white")
+						gameCooltip:AddStatusBar (100, 2, 0, 0, 0, 0.35, false, false, statusBarTexture)
+
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TOTALTIME"] .. ":", detailsFramework:IntegerToTimer(endedAt - startedAt) .. " [|cFFFF3300" .. detailsFramework:IntegerToTimer(totalRealTime - decorrido) .. "|r]", 2, "white", "white")
+
+					elseif (isMythicOverallSegment) then
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TIMEINCOMBAT"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
+						local totalRealTime = endedAt - startedAt
+						local wasted = totalRealTime - decorrido
+
+
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_TOTALTIME"] .. ":", detailsFramework:IntegerToTimer(totalRealTime), 2, "white", "white")
+
+						--wasted time
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_WASTED_TIME"] .. ":", "|cFFFF3300" .. detailsFramework:IntegerToTimer(wasted) .. " (" .. floor(wasted / totalRealTime * 100) .. "%)|r", 2, "white", "white")
+						gameCooltip:AddStatusBar (100, 2, 0, 0, 0, 0.35, false, false, statusBarTexture)
+
 					else
-						local encounter_name = thisCombat.is_boss.encounter
-						local instanceID = thisCombat.is_boss.ej_instance_id
-						instanceID = tonumber(instanceID)
-						if (encounter_name and instanceID and instanceID ~= 0) then
-							local index, name, description, encounterID, rootSectionID, link = Details:GetEncounterInfoFromEncounterName (instanceID, encounter_name)
-							if (index and name and encounterID) then
-								local id, name, description, displayInfo, iconImage = DetailsFramework.EncounterJournal.EJ_GetCreatureInfo (index, encounterID)
-								if (iconImage) then
-									gameCooltip:AddIcon(iconImage, 2, "top", 128, 64)
-								end
-							end
-						end
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":",  detailsFramework:IntegerToTimer(decorrido), 2, "white", "white")
 					end
 
-					if (Details.tooltip.submenu_wallpaper) then
-						local background = Details:GetRaidIcon (thisCombat.is_boss.mapid)
-						if (background and bCanUseBackgroundImage) then
-							gameCooltip:SetWallpaper (2, background, nil, segments_wallpaper_color, true)
-						else
-							local ej_id = thisCombat.is_boss.ej_instance_id
-							if (ej_id and ej_id ~= 0) then
-								local name, description, bgImage, buttonImage, loreImage, dungeonAreaMapID, link = DetailsFramework.EncounterJournal.EJ_GetInstanceInfo (ej_id)
-								if (name and bCanUseBackgroundImage) then
-									if (thisCombat.instance_type == "party") then
-										gameCooltip:SetWallpaper (2, bgImage, party_wallpaper_tex, party_wallpaper_color, true)
-									else
-										gameCooltip:SetWallpaper (2, loreImage, raid_wallpaper_tex, party_wallpaper_color, true)
-									end
-								end
-							end
-						end
+					if (thisCombat.is_boss) then
+						gameCooltip:AddLine("", "", 2, "white", "white")
 					end
 
-				elseif (thisCombat.is_pvp) then
-					enemy = thisCombat.is_pvp.name
-					file, coords = Details:GetBattlegroundInfo(thisCombat.is_pvp.mapid)
-
-				elseif (thisCombat.is_arena) then
-					enemy = thisCombat.is_arena.name
-					file, coords = Details:GetArenaInfo(thisCombat.is_arena.mapid)
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", thisCombat:GetDate(), 2, "white", "white")
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
 
 				else
-					if (Details.tooltip.submenu_wallpaper and bCanUseBackgroundImage) then
-						gameCooltip:SetWallpaper(2, [[Interface\ACHIEVEMENTFRAME\UI-Achievement-StatsBackground]], segments_common_tex, {1, 1, 1, 0.5}, true)
-					end
-				end
+					--the combat has mythic dungeon tag but doesn't have a mythic dungeon table information
+					--so this is a trash cleanup segment
 
-				if (Details.tooltip.submenu_wallpaper and bCanUseBackgroundImage) then
-					if (file) then
-						gameCooltip:SetWallpaper(2, "Interface\\Glues\\LOADINGSCREENS\\" .. file, coords, empty_segment_color, true)
-					end
-				end
+					--submenu
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_TRASH"], nil, 2, "white", "white")
+					gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":",  detailsFramework:IntegerToTimer(thisCombat:GetCombatTime()), 2, "white", "white")
+					gameCooltip:AddLine("", "", 2, "white", "white")
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", thisCombat:GetDate(), 2, "white", "white")
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
 
-				if (not bSegmentInfoAdded) then
-					if (thisCombat.combat_type == DETAILS_SEGMENTTYPE_DUNGEON_OVERALL) then
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", thisCombat:GetCombatName(), 2, "white", "white")
-					else
-						gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", enemy, 2, "white", "white")
-					end
-
-					if (not thisCombat:GetEndTime()) then
-						if (Details.in_combat) then
-							local decorrido = thisCombat:GetCombatTime()
-							local minutos, segundos = floor(decorrido/60), floor(decorrido%60)
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
-						else
-							gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", "--x--x--", 2, "white", "white")
+					if (mythicDungeonInfo) then
+						local backgroundImage = Details:GetRaidIcon(mythicDungeonInfo.MapID, mythicDungeonInfo.EJID, "party")
+						if (backgroundImage and bCanUseBackgroundImage) then
+							gameCooltip:SetWallpaper(2, backgroundImage, {0.070, 0.695, 0.087, 0.566}, {1, 1, 1, 0.5}, true)
 						end
+					end
+				end
+
+				bSegmentInfoAdded = true
+
+			elseif (thisCombat.is_boss and thisCombat.is_boss.name) then
+				local portrait = Details:GetBossPortrait(thisCombat.is_boss.mapid, thisCombat.is_boss.index) or thisCombat.is_boss.bossimage
+				if (portrait) then
+					gameCooltip:AddIcon(portrait, 2, "top", 128, 64)
+				else
+					local encounter_name = thisCombat.is_boss.encounter
+					local instanceID = thisCombat.is_boss.ej_instance_id
+					instanceID = tonumber(instanceID)
+					if (encounter_name and instanceID and instanceID ~= 0) then
+						local index, name, description, encounterID, rootSectionID, link = Details:GetEncounterInfoFromEncounterName (instanceID, encounter_name)
+						if (index and name and encounterID) then
+							local id, name, description, displayInfo, iconImage = DetailsFramework.EncounterJournal.EJ_GetCreatureInfo (index, encounterID)
+							if (iconImage) then
+								gameCooltip:AddIcon(iconImage, 2, "top", 128, 64)
+							end
+						end
+					end
+				end
+
+				if (Details.tooltip.submenu_wallpaper) then
+					local background = Details:GetRaidIcon (thisCombat.is_boss.mapid)
+					if (background and bCanUseBackgroundImage) then
+						gameCooltip:SetWallpaper (2, background, nil, segments_wallpaper_color, true)
 					else
+						local ej_id = thisCombat.is_boss.ej_instance_id
+						if (ej_id and ej_id ~= 0) then
+							local name, description, bgImage, buttonImage, loreImage, dungeonAreaMapID, link = DetailsFramework.EncounterJournal.EJ_GetInstanceInfo (ej_id)
+							if (name and bCanUseBackgroundImage) then
+								if (thisCombat.instance_type == "party") then
+									gameCooltip:SetWallpaper (2, bgImage, party_wallpaper_tex, party_wallpaper_color, true)
+								else
+									gameCooltip:SetWallpaper (2, loreImage, raid_wallpaper_tex, party_wallpaper_color, true)
+								end
+							end
+						end
+					end
+				end
+
+			elseif (thisCombat.is_pvp) then
+				enemy = thisCombat.is_pvp.name
+				file, coords = Details:GetBattlegroundInfo(thisCombat.is_pvp.mapid)
+
+			elseif (thisCombat.is_arena) then
+				enemy = thisCombat.is_arena.name
+				file, coords = Details:GetArenaInfo(thisCombat.is_arena.mapid)
+
+			else
+				if (Details.tooltip.submenu_wallpaper and bCanUseBackgroundImage) then
+					gameCooltip:SetWallpaper(2, [[Interface\ACHIEVEMENTFRAME\UI-Achievement-StatsBackground]], segments_common_tex, {1, 1, 1, 0.5}, true)
+				end
+			end
+
+			if (Details.tooltip.submenu_wallpaper and bCanUseBackgroundImage) then
+				if (file) then
+					gameCooltip:SetWallpaper(2, "Interface\\Glues\\LOADINGSCREENS\\" .. file, coords, empty_segment_color, true)
+				end
+			end
+
+			if (not bSegmentInfoAdded) then
+				if (thisCombat.combat_type == DETAILS_SEGMENTTYPE_DUNGEON_OVERALL) then
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", thisCombat:GetCombatName(), 2, "white", "white")
+				else
+					gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", enemy, 2, "white", "white")
+				end
+
+				if (not thisCombat:GetEndTime()) then
+					if (Details.in_combat) then
 						local decorrido = thisCombat:GetCombatTime()
 						local minutos, segundos = floor(decorrido/60), floor(decorrido%60)
 						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
-					end
-
-					gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", dateStart, 2, "white", "white")
-					gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
-				end
-
-				--fill � a quantidade de menu que esta sendo mostrada
-				if (instance.segmento == 0) then
-					if (fill - 2 == menuIndex) then
-						gameCooltip:SetLastSelected ("main", fill + 0)
-					elseif (fill - 1 == menuIndex) then
-						gameCooltip:SetLastSelected ("main", fill + 1)
 					else
-						gameCooltip:SetLastSelected ("main", fill + 2)
+						gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", "--x--x--", 2, "white", "white")
 					end
-
-					menuIndex = nil
+				else
+					local decorrido = thisCombat:GetCombatTime()
+					local minutos, segundos = floor(decorrido/60), floor(decorrido%60)
+					gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
 				end
+
+				gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", dateStart, 2, "white", "white")
+				gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd or "in progress", 2, "white", "white")
+			end
+
+			--fill � a quantidade de menu que esta sendo mostrada
+			if (instance.segmento == 0) then
+				if (fill - 2 == menuIndex) then
+					gameCooltip:SetLastSelected ("main", fill + 0)
+				elseif (fill - 1 == menuIndex) then
+					gameCooltip:SetLastSelected ("main", fill + 1)
+				else
+					gameCooltip:SetLastSelected ("main", fill + 2)
+				end
+
+				menuIndex = nil
+			end
 
 			--> overall
-				---@type combat
-				local overallCombat = Details:GetOverallCombat()
+			---@type combat
+			local overallCombat = Details:GetOverallCombat()
 
-				--CoolTip:AddLine(segmentos.overall_standard, _, 1, "white") Loc["STRING_REPORT_LAST"] .. " " .. fight_amount .. " " .. Loc["STRING_REPORT_FIGHTS"]
-				gameCooltip:AddLine(overallCombat:GetCombatName(), _, 1, "white")
-				gameCooltip:AddMenu(1, instance.SetSegmentFromCooltip, -1)
-				gameCooltip:AddIcon(overallCombat:GetCombatIcon(), "main", "left")
+			--CoolTip:AddLine(segmentos.overall_standard, _, 1, "white") Loc["STRING_REPORT_LAST"] .. " " .. fight_amount .. " " .. Loc["STRING_REPORT_FIGHTS"]
+			gameCooltip:AddLine(overallCombat:GetCombatName(), _, 1, "white")
+			gameCooltip:AddMenu(1, instance.SetSegmentFromCooltip, -1)
+			gameCooltip:AddIcon(overallCombat:GetCombatIcon(), "main", "left")
 
-				local dateStart, dateEnd = overallCombat:GetDate()
+			local dateStart, dateEnd = overallCombat:GetDate()
 
-				local enemyName = overallCombat.overall_enemy_name
+			local enemyName = overallCombat.overall_enemy_name
 
-				gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", enemyName, 2, "white", "white")
+			gameCooltip:AddLine(Loc["STRING_SEGMENT_ENEMY"] .. ":", enemyName, 2, "white", "white")
 
-				local combat_time = overallCombat:GetCombatTime()
-				local minutos, segundos = floor(combat_time / 60), floor(combat_time % 60)
+			local combat_time = overallCombat:GetCombatTime()
+			local minutos, segundos = floor(combat_time / 60), floor(combat_time % 60)
 
-				gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
-				gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", overallCombat:GetDate(), 2, "white", "white")
-				gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd, 2, "white", "white")
+			gameCooltip:AddLine(Loc["STRING_SEGMENTS_LIST_COMBATTIME"] .. ":", minutos.."m "..segundos.."s", 2, "white", "white")
+			gameCooltip:AddLine(Loc["STRING_SEGMENT_START"] .. ":", overallCombat:GetDate(), 2, "white", "white")
+			gameCooltip:AddLine(Loc["STRING_SEGMENT_END"] .. ":", dateEnd, 2, "white", "white")
 
-				-- combats added
-				local combats_added = overallCombat.segments_added or Details.empty_table
-				gameCooltip:AddLine(Loc["STRING_SEGMENTS"] .. ":", #combats_added, 2, "white", "white")
+			-- combats added
+			local combats_added = overallCombat.segments_added or Details.empty_table
+			gameCooltip:AddLine(Loc["STRING_SEGMENTS"] .. ":", #combats_added, 2, "white", "white")
 
-				if (#combats_added > 0) then
-					gameCooltip:AddLine("", "", 2, "white", "white")
+			if (#combats_added > 0) then
+				gameCooltip:AddLine("", "", 2, "white", "white")
+			end
+
+			for i, segment in ipairs(combats_added) do
+				local minutos, segundos = floor(segment.elapsed/60), floor(segment.elapsed%60)
+
+				local name = segment.name
+				if (name:len() > 20) then
+					name = string.sub (name, 1, #name - (#name - 20))
 				end
 
-				for i, segment in ipairs(combats_added) do
-					local minutos, segundos = floor(segment.elapsed/60), floor(segment.elapsed%60)
+				gameCooltip:AddLine("" .. name, minutos.."m "..segundos.."s", 2, "white", "white")
 
-					local name = segment.name
-					if (name:len() > 20) then
-						name = string.sub (name, 1, #name - (#name - 20))
-					end
+				local segmentType = segment.type
+				if (segmentType == DETAILS_SEGMENTTYPE_MYTHICDUNGEON_TRASH) then
+					gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-mythicplus"], 2, 1, 12, 8,  nil, nil,  nil, nil, nil, nil, true)
 
-					gameCooltip:AddLine("" .. name, minutos.."m "..segundos.."s", 2, "white", "white")
+				elseif (segmentType == DETAILS_SEGMENTTYPE_MYTHICDUNGEON_BOSS) then
+					gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-skull"], 2, 1, 12, 12, nil, nil,  nil, nil, party_line_color)
 
-					local segmentType = segment.type
-					if (segmentType == DETAILS_SEGMENTTYPE_MYTHICDUNGEON_TRASH) then
-						gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-mythicplus"], 2, 1, 12, 8,  nil, nil,  nil, nil, nil, nil, true)
+				elseif (segmentType == DETAILS_SEGMENTTYPE_RAID_TRASH or segmentType == DETAILS_SEGMENTTYPE_DUNGEON_TRASH) then
+					gameCooltip:AddIcon(Details.TextureAtlas["broom-icon"], 2, 1, 10, 8)
 
-					elseif (segmentType == DETAILS_SEGMENTTYPE_MYTHICDUNGEON_BOSS) then
-						gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-skull"], 2, 1, 12, 12, nil, nil,  nil, nil, party_line_color)
-
-					elseif (segmentType == DETAILS_SEGMENTTYPE_RAID_TRASH or segmentType == DETAILS_SEGMENTTYPE_DUNGEON_TRASH) then
-						gameCooltip:AddIcon(Details.TextureAtlas["broom-icon"], 2, 1, 10, 8)
-
-					elseif (segmentType == DETAILS_SEGMENTTYPE_RAID_BOSS) then
-						gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-skull"], 2, 1, 12, 12)
-					end
-
-					--CoolTip:AddStatusBar (100, 2, 0, 0, 0, 0.2, false, false, statusBarTexture)
+				elseif (segmentType == DETAILS_SEGMENTTYPE_RAID_BOSS) then
+					gameCooltip:AddIcon(Details.TextureAtlas["segment-icon-skull"], 2, 1, 12, 12)
 				end
 
-				--fill � a quantidade de menu que esta sendo mostrada
-				if (instance.segmento == -1) then
-					if (fill - 2 == menuIndex) then
-						gameCooltip:SetLastSelected ("main", fill + 1)
-					elseif (fill - 1 == menuIndex) then
-						gameCooltip:SetLastSelected ("main", fill + 2)
-					else
-						gameCooltip:SetLastSelected ("main", fill + 3)
-					end
-					menuIndex = nil
+				--CoolTip:AddStatusBar (100, 2, 0, 0, 0, 0.2, false, false, statusBarTexture)
+			end
+
+			--fill � a quantidade de menu que esta sendo mostrada
+			if (instance.segmento == -1) then
+				if (fill - 2 == menuIndex) then
+					gameCooltip:SetLastSelected ("main", fill + 1)
+				elseif (fill - 1 == menuIndex) then
+					gameCooltip:SetLastSelected ("main", fill + 2)
+				else
+					gameCooltip:SetLastSelected ("main", fill + 3)
 				end
-
-			---------------------------------------------
-
+				menuIndex = nil
+			end
 		end
+		---------------------------------------------
 
 		if (not allInOneWindowFrame) then
 			show_anti_overlap (instance, self, "top")
@@ -7787,11 +7994,17 @@ function Details:ChangeSkin(skin_name)
 			fullWindowFrame:EnableRoundedCorners()
 		end
 
-		self.menu_attribute_string:SetParent(fullWindowFrame)
+		local titleBarFontString = self:GetTitleBarFontString()
+		if (titleBarFontString) then
+			titleBarFontString:SetParent(fullWindowFrame)
+		end
 	else
 		if (fullWindowFrame.__rcorners) then
 			fullWindowFrame:DisableRoundedCorners()
-			self.menu_attribute_string:SetParent(baseFrame)
+			local titleBarFontString = self:GetTitleBarFontString()
+			if (titleBarFontString) then
+				titleBarFontString:SetParent(baseFrame)
+			end
 		end
 	end
 
@@ -8159,7 +8372,8 @@ function Details:AdjustAlphaByContext(interacting)
 	end
 
 	--mythic+
-	if (self.hide_on_context[8].enabled) then
+	if (self.hide_on_context[8].enabled) then --DetailsRowFrame1 visibility is false, DetailsRowFrame1 is the parent of lines
+		--if ((_G.DetailsMythicPlusFrame and _G.DetailsMythicPlusFrame.IsDoingMythicDungeon) or select(4, GetInstanceInfo()) == "Follower") then
 		if (_G.DetailsMythicPlusFrame and _G.DetailsMythicPlusFrame.IsDoingMythicDungeon) then
 			--player is inside a dungeon mythic+
 			if (not self.hide_on_context[8].inverse) then
@@ -8311,13 +8525,14 @@ end
 
 -- ~attributemenu (text with attribute name)
 function Details:RefreshAttributeTextSize()
-	if (self.attribute_text.enabled and self.total_buttons_shown and self.baseframe and self.menu_attribute_string) then
+	local titleBarFontString = self:GetTitleBarFontString()
+	if (self.attribute_text.enabled and self.total_buttons_shown and self.baseframe and titleBarFontString) then
 
 		local window_width = self:GetSize()
 
 		if (self.auto_hide_menu.left and not self.is_interacting) then
-			self.menu_attribute_string:SetWidth(window_width)
-			self.menu_attribute_string:SetHeight(self.attribute_text.text_size + 2)
+			titleBarFontString:SetWidth(window_width)
+			titleBarFontString:SetHeight(self.attribute_text.text_size + 2)
 			return
 		end
 
@@ -8327,8 +8542,8 @@ function Details:RefreshAttributeTextSize()
 		local width_by_buttons = (buttons_shown * buttons_width) + (buttons_spacement * (buttons_shown - 1))
 
 		local text_size = window_width - width_by_buttons - 6
-		self.menu_attribute_string:SetWidth(text_size)
-		self.menu_attribute_string:SetHeight(self.attribute_text.text_size + 2)
+		titleBarFontString:SetWidth(text_size)
+		titleBarFontString:SetHeight(self.attribute_text.text_size + 2)
 	end
 end
 
@@ -8358,7 +8573,8 @@ function Details:CheckForTextTimeCounter(combatStart) --called from combat start
 		--end
 	else
 		for instanceId, instance in Details:ListInstances() do
-			if (Details.instance_title_text_timer[instance:GetId()] and instance.baseframe and instance:IsEnabled() and instance.menu_attribute_string) then --check if the instance is initialized
+			local titleBarFontString = instance:GetTitleBarFontString()
+			if (Details.instance_title_text_timer[instance:GetId()] and instance.baseframe and instance:IsEnabled() and titleBarFontString) then --check if the instance is initialized
 				Details.Schedules.Cancel(Details.instance_title_text_timer[instance:GetId()])
 				local currentText = instance:GetTitleBarText()
 				if (currentText) then
@@ -8385,7 +8601,8 @@ local formatTime = function(t)
 end
 
 local updateTimerInTheTitleBarText = function(instance, timer)
-	local originalText = instance.menu_attribute_string.originalText
+	local titleBarFontString = instance:GetTitleBarFontString()
+	local originalText = titleBarFontString.originalText
 	if (originalText) then
 		local formattedTime = formatTime(timer)
 		instance:SetTitleBarText(formattedTime .. " " .. originalText)
@@ -8457,22 +8674,37 @@ function Details:TitleTextTickTimer(instance)
 end
 
 function Details:RefreshTitleBarText()
-	local titleBarText = self.menu_attribute_string
+	local titleBarFontString = self:GetTitleBarFontString()
 
-	if (titleBarText and self == titleBarText.owner_instance) then
+	if (titleBarFontString and self == titleBarFontString.owner_instance) then
 		local sName = self:GetInstanceAttributeText()
 		local instanceMode = self:GetMode()
 
+		local segmentId
+		if detailsFramework.IsAddonApocalypseWow() then
+			if self:GetApocalypseSourceType() == Details222.Apocalypse.TypeGame then
+				segmentId = self:GetSegmentType()
+			else
+				segmentId = self:GetSegment()
+			end
+		else
+			segmentId = self:GetSegment()
+		end
+
 		if (instanceMode == DETAILS_MODE_GROUP or instanceMode == DETAILS_MODE_ALL) then
-			local segment = self:GetSegment()
-			if (segment == DETAILS_SEGMENTID_OVERALL) then
+			if (segmentId == DETAILS_SEGMENTID_OVERALL) then
 				local dynamicOverallDataCustomID = Details222.GetCustomDisplayIDByName(Loc["STRING_CUSTOM_DYNAMICOVERAL"])
 				if ((dynamicOverallDataCustomID ~= self.sub_atributo) and self.atributo ~= 5) then
 					sName = sName .. " " .. Loc["STRING_OVERALL"]
 				end
 
-			elseif (segment >= 2) then
-				sName = sName .. " [" .. segment .. "]"
+			elseif (segmentId >= 2) then
+				sName = sName .. " [" .. segmentId .. "]"
+
+			elseif self:GetApocalypseSourceType() == Details222.Apocalypse.TypeGame then
+				if self:GetSegmentType() == 0 then
+					sName = sName .. " " .. Loc["STRING_OVERALL"]
+				end
 			end
 		end
 
@@ -8480,29 +8712,38 @@ function Details:RefreshTitleBarText()
 			local timer = false --self:GetShowingCombat().hasTimer
 			if (timer) then
 				local timeFormatted = formatTime(timer)
-				titleBarText.originalText = sName
+				titleBarFontString.originalText = sName
 				sName = timeFormatted .. " " .. sName
-				titleBarText:SetText(sName)
+				self:SetTitleBarText(sName)
 			else
-				titleBarText:SetText(sName)
-				titleBarText.originalText = sName
+				self:SetTitleBarText(sName)
+				titleBarFontString.originalText = sName
 			end
 		else
-			titleBarText:SetText(sName)
-			titleBarText.originalText = sName
+			self:SetTitleBarText(sName)
+			titleBarFontString.originalText = sName
 		end
 	end
 end
 
 function Details:SetTitleBarText(text)
-	if (self.menu_attribute_string) then
-		self.menu_attribute_string:SetText(text)
+	local titleBarFontString = self:GetTitleBarFontString()
+	if (titleBarFontString) then
+		titleBarFontString:SetText(text)
+		--print(debugstack())
 	end
 end
 
 function Details:GetTitleBarText()
+	local titleBarFontString = self:GetTitleBarFontString()
+	if (titleBarFontString) then
+		return titleBarFontString:GetText()
+	end
+end
+
+function Details:GetTitleBarFontString()
 	if (self.menu_attribute_string) then
-		return self.menu_attribute_string:GetText()
+		return self.menu_attribute_string
 	end
 end
 
@@ -8567,84 +8808,88 @@ function Details:AttributeMenu(enabled, pos_x, pos_y, font, size, color, side, s
 	self.attribute_text.show_timer_bg = timer_bg
 	self.attribute_text.show_timer_arena = timer_arena
 
+	local titleBarFontString = self:GetTitleBarFontString()
+
 	--enabled
-	if (not enabled and self.menu_attribute_string) then
-		return self.menu_attribute_string:Hide()
+	if (not enabled and titleBarFontString) then
+		return titleBarFontString:Hide()
 	elseif (not enabled) then
 		return
 	end
 
 	--protection against failed clean up framework table
-	if (self.menu_attribute_string and not getmetatable(self.menu_attribute_string)) then
-		self.menu_attribute_string = nil
+	if (titleBarFontString and not getmetatable(titleBarFontString)) then
+		titleBarFontString = nil
 	end
 
-	if (not self.menu_attribute_string) then
+	if (not titleBarFontString) then
 		--local label = gump:NewLabel(self.floatingframe, nil, "DetailsAttributeStringInstance" .. self.meu_id, nil, "", "GameFontHighlightSmall")
 		local label = gump:NewLabel(self.baseframe, nil, "DetailsAttributeStringInstance" .. self.meu_id, nil, "", "GameFontHighlightSmall")
 		self.baseframe.titleText = label
 		self.menu_attribute_string = label
-		self.menu_attribute_string.owner_instance = self
-		self.menu_attribute_string.Enabled = true
-		self.menu_attribute_string.__enabled = true
 
-		function self.menu_attribute_string:OnEvent(instance, attribute, subAttribute)
+		titleBarFontString = label
+		titleBarFontString.owner_instance = self
+		titleBarFontString.Enabled = true
+		titleBarFontString.__enabled = true
+
+		function titleBarFontString:OnEvent(instance, attribute, subAttribute)
 			instance:RefreshTitleBarText()
 		end
 
-		Details:RegisterEvent(self.menu_attribute_string, "DETAILS_INSTANCE_CHANGEATTRIBUTE", self.menu_attribute_string.OnEvent)
-		Details:RegisterEvent(self.menu_attribute_string, "DETAILS_INSTANCE_CHANGEMODE", self.menu_attribute_string.OnEvent)
-		Details:RegisterEvent(self.menu_attribute_string, "DETAILS_INSTANCE_CHANGESEGMENT", self.menu_attribute_string.OnEvent)
+		Details:RegisterEvent(titleBarFontString, "DETAILS_INSTANCE_CHANGEATTRIBUTE", titleBarFontString.OnEvent)
+		Details:RegisterEvent(titleBarFontString, "DETAILS_INSTANCE_CHANGEMODE", titleBarFontString.OnEvent)
+		Details:RegisterEvent(titleBarFontString, "DETAILS_INSTANCE_CHANGESEGMENT", titleBarFontString.OnEvent)
 
 		self:RefreshTitleBarText()
 	end
 
-	self.menu_attribute_string:Show()
+	titleBarFontString:Show()
 
 	--anchor
 	if (side == 1) then --a string esta no lado de cima
 		if (self.toolbar_side == 1) then -- a toolbar esta em cima
-			self.menu_attribute_string:ClearAllPoints()
-			self.menu_attribute_string:SetPoint("bottomleft", self.baseframe.cabecalho.ball, "bottomright", self.attribute_text.anchor [1], self.attribute_text.anchor [2])
+			titleBarFontString:ClearAllPoints()
+			titleBarFontString:SetPoint("bottomleft", self.baseframe.cabecalho.ball, "bottomright", self.attribute_text.anchor [1], self.attribute_text.anchor [2])
 
 		elseif (self.toolbar_side == 2) then --a toolbar esta em baixo
-			self.menu_attribute_string:ClearAllPoints()
-			self.menu_attribute_string:SetPoint("bottomleft", self.baseframe, "topleft", self.attribute_text.anchor [1] + 21, self.attribute_text.anchor [2])
+			titleBarFontString:ClearAllPoints()
+			titleBarFontString:SetPoint("bottomleft", self.baseframe, "topleft", self.attribute_text.anchor [1] + 21, self.attribute_text.anchor [2])
 
 		end
 
 	elseif (side == 2) then --a string esta no lado de baixo
 		if (self.toolbar_side == 1) then --toolbar esta em cima
-			self.menu_attribute_string:ClearAllPoints()
-			self.menu_attribute_string:SetPoint("left", self.baseframe.rodape.StatusBarLeftAnchor, "left", self.attribute_text.anchor [1] + 16, self.attribute_text.anchor [2] - 6)
+			titleBarFontString:ClearAllPoints()
+			titleBarFontString:SetPoint("left", self.baseframe.rodape.StatusBarLeftAnchor, "left", self.attribute_text.anchor [1] + 16, self.attribute_text.anchor [2] - 6)
 
 		elseif (self.toolbar_side == 2) then --toolbar esta em baixo
-			self.menu_attribute_string:SetPoint("bottomleft", self.baseframe.cabecalho.ball, "topright", self.attribute_text.anchor [1], self.attribute_text.anchor [2] - 19)
+			titleBarFontString:SetPoint("bottomleft", self.baseframe.cabecalho.ball, "topright", self.attribute_text.anchor [1], self.attribute_text.anchor [2] - 19)
 
 		end
 	end
 
 	--font face
 	local fontPath = SharedMedia:Fetch("font", font)
-	Details:SetFontFace(self.menu_attribute_string, fontPath)
+	Details:SetFontFace(titleBarFontString, fontPath)
 	if fontPath:find("FRIZQT__.TTF") then
 		C_Timer.After(1, function()
 			fontPath = SharedMedia:Fetch("font", font)
-			Details:SetFontFace(self.menu_attribute_string, fontPath)
+			Details:SetFontFace(titleBarFontString, fontPath)
 		end)
 	end
 
 	--font size
-	Details:SetFontSize(self.menu_attribute_string, size)
+	Details:SetFontSize(titleBarFontString, size)
 
 	--color
-	Details:SetFontColor(self.menu_attribute_string, color)
+	Details:SetFontColor(titleBarFontString, color)
 	C_Timer.After(1, function()
-		Details:SetFontColor(self.menu_attribute_string, color)
+		Details:SetFontColor(titleBarFontString, color)
 	end)
 
 	--shadow
-	Details:SetFontOutline(self.menu_attribute_string, shadow)
+	Details:SetFontOutline(titleBarFontString, shadow)
 
 	--refresh size
 	self:RefreshAttributeTextSize()

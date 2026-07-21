@@ -14,6 +14,17 @@ ns.CLASSIC = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE
 ns.CLASSICERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC -- forever vanilla
 ns.WARBANDS_AVAILABLE = LE_EXPANSION_LEVEL_CURRENT >= (LE_EXPANSION_WAR_WITHIN or math.huge)
 
+local issecretvalue = _G.issecretvalue or function() return false end
+local issecretframe = function(frame, aspect)
+    if frame.IsAnchoringSecret then
+        if aspect then
+            return frame:HasSecretAspect(aspect)
+        end
+        return frame:IsAnchoringSecret()
+    end
+    return false
+end
+
 local ATLAS_CHECK, ATLAS_CROSS = "common-icon-checkmark", "common-icon-redx"
 
 local COSMETIC_COLOR = CreateColor(1, 0.5, 1)
@@ -144,17 +155,8 @@ do
         return loot
     end
 end
-function ns.RegisterPoints(zone, points, defaults)
-    if not ns.points[zone] then
-        ns.points[zone] = {}
-    end
-    if defaults then
-        local nodeType = ns.nodeMaker(defaults)
-        for coord, point in pairs(points) do
-            points[coord] = nodeType(point)
-        end
-    end
-    for coord, point in pairs(points) do
+do
+    local function registerPoint(zone, coord, point)
         upgradeloot(point.loot)
         if ns.DEBUG and ns.points[zone][coord] then
             print(myname, "point collision", zone, coord)
@@ -203,12 +205,9 @@ function ns.RegisterPoints(zone, points, defaults)
                     minimap=true, worldmap=nearby.worldmap, scale=0.95,
                     note=nearby.note or false,
                     loot=upgradeloot(nearby.loot), active=nearby.active,
-                    _coord=ncoord, _uiMapID=zone,
+                    related=nearby.related or false, nearby=nearby.nearby or false,
                 }, proxy_meta)
-                if nearby.color then
-                    npoint.texture = ns.atlas_texture(npoint.atlas, nearby.color)
-                end
-                ns.points[zone][ncoord] = npoint
+                registerPoint(zone, ncoord, npoint)
             end
         end
         if point.related then
@@ -219,20 +218,14 @@ function ns.RegisterPoints(zone, points, defaults)
                 note=point.related.note or false,
                 loot=upgradeloot(point.related.loot),
                 active=point.related.active, requires=point.related.requires, hide_before=point.related.hide_before,
+                related=point.related.related or false, nearby=point.related.nearby or false,
                 route=coord,
-                _uiMapID=zone,
             }, proxy_meta))
             for rcoord, related in pairs(point.related) do
-                if type(rcoord) == "number" then
-                    local rpoint = relatedNode(related)
-                    upgradeloot(rpoint.loot)
-                    rpoint._coord = rcoord
-                    if related.color then
-                        rpoint.texture = ns.atlas_texture(rpoint.atlas, related.color)
-                    end
+                if type(rcoord) == "number" then -- defaults are mixed in on this table...
                     if not point.routes then point.routes = {} end
                     table.insert(point.routes, {rcoord, coord, highlightOnly=true})
-                    ns.points[zone][rcoord] = rpoint
+                    registerPoint(zone, rcoord, relatedNode(related))
                 end
             end 
         end
@@ -306,6 +299,20 @@ function ns.RegisterPoints(zone, points, defaults)
                 end
                 ns.points[zone][acoord] = point
             end
+        end
+    end
+    function ns.RegisterPoints(zone, points, defaults)
+        if not ns.points[zone] then
+            ns.points[zone] = {}
+        end
+        if defaults then
+            local nodeType = ns.nodeMaker(defaults)
+            for coord, point in pairs(points) do
+                points[coord] = nodeType(point)
+            end
+        end
+        for coord, point in pairs(points) do
+            registerPoint(zone, coord, point)
         end
     end
 end
@@ -1038,7 +1045,7 @@ local function handle_tooltip(tooltip, point, skip_label)
     end
     -- major:
     if not skip_label and point.label ~= false then
-        tooltip:AddLine(work_out_label(point))
+        GameTooltip_SetTitle(tooltip, work_out_label(point))
     end
     if point.OnTooltipShow then
         point:OnTooltipShow(tooltip)
@@ -1146,7 +1153,7 @@ local function handle_tooltip(tooltip, point, skip_label)
         tooltip:AddDoubleLine("Coord", point._coord)
     end
 
-    if (ns.db.tooltip_item or IsShiftKeyDown()) and (point.loot or point.npc or point.spell) then
+    if (ns.db.tooltip_item or IsShiftKeyDown()) and (point.loot or point.npc or point.spell) and not issecretframe(tooltip) then
         local comparison = _G[myname.."ComparisonTooltip"]
         if not comparison then
             comparison = CreateFrame("GameTooltip", myname.."ComparisonTooltip", UIParent, "ShoppingTooltipTemplate")
@@ -1181,8 +1188,8 @@ local function handle_tooltip(tooltip, point, skip_label)
                 end
             end
 
-            comparison:SetOwner(tooltip, "ANCHOR_NONE")
             comparison:ClearAllPoints()
+            comparison:SetOwner(tooltip, "ANCHOR_NONE")
 
             if ( side and side == "left" ) then
                 comparison:SetPoint("TOPRIGHT", tooltip, "TOPLEFT", 0, -10)
@@ -1258,6 +1265,7 @@ function HLHandler:OnEnter(uiMapID, coord)
         ns.DecorationWorldMapDataProvider:OnMouseEnter(point, uiMapID, coord)
     end
     local tooltip = GameTooltip
+    tooltip:ClearAllPoints()
     if ns.db.tooltip_pointanchor or self:GetParent() == Minimap then
         if self:GetCenter() > UIParent:GetCenter() then -- compare X coordinate
             tooltip:SetOwner(self, "ANCHOR_LEFT")
@@ -1414,7 +1422,9 @@ do
             rootDescription:CreateButton(COMMUNITIES_INVITE_MANAGER_LINK_TO_CHAT, function() sendToChat(uiMapID, coord) end)
         end
         -- Hide menu item
-        rootDescription:CreateButton("Hide this point", function() hideNode(uiMapID, coord) end)
+        if not ns.hiddenConfig.unhide then
+            rootDescription:CreateButton("Hide this point", function() hideNode(uiMapID, coord) end)
+        end
         if point.achievement then
             rootDescription:CreateButton(render_string("Hide {achievement:" .. point.achievement .. "}", point), hideAchievement, point.achievement)
         end
@@ -1427,7 +1437,7 @@ do
             end
             if not ns.hiddenConfig.groupsHidden then
                 rootDescription:CreateButton(
-                    render_string(("Hide %s in all zones"):format(ns.groups[point.group] or point.group), point),
+                    render_string((ns.hiddenConfig.groupsHiddenByZone and "Hide all %s" or "Hide %s in all zones"):format(ns.groups[point.group] or point.group), point),
                     function() hideGroup(uiMapID, coord) end
                 )
             end
@@ -1537,6 +1547,7 @@ function HL:OnInitialize()
         self:RegisterEvent("GARRISON_FOLLOWER_ADDED", "RefreshOnEvent")
         self:RegisterEvent("UNIT_ENTERING_VEHICLE", "RefreshOnUnitEvent", "player")
         self:RegisterEvent("UNIT_EXITED_VEHICLE", "RefreshOnUnitEvent", "player")
+        self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "RefreshIfUnrestricted")
     end
     -- This is sometimes spammy, but is the only thing that tends to get us casts:
     self:RegisterEvent("CRITERIA_UPDATE", "RefreshOnEvent")
@@ -1570,10 +1581,21 @@ do
         HL:SendMessage("HandyNotes_NotifyUpdate", myname:gsub("HandyNotes_", ""))
     end
     function HL:RefreshOnEvent(event)
+        self:FillCaches()
         bucket:Show()
     end
     function HL:RefreshOnUnitEvent(requiredUnit, event, unit)
         if unit == requiredUnit then
+            bucket:Show()
+        end
+    end
+    function HL:RefreshIfUnrestricted(event, restrictionType, restrictionState)
+        if restrictionState == Enum.AddOnRestrictionState.Activating then
+            -- "a restriction is about to become active, but won't be enforced
+            --  until event dispatch has completed" -- so getting valid data
+            --  right away seems good.
+            self:Refresh()
+        elseif restrictionState ~= Enum.AddOnRestrictionState.Inactive then
             bucket:Show()
         end
     end
@@ -1591,6 +1613,9 @@ do
 end
 
 function HL:FillCaches()
+    if self.cachingStarted then return end
+    if not (ns.points[C_Map.GetBestMapForUnit("player") or -1] or ns.points[WorldMapFrame and WorldMapFrame.mapID or -1]) then return end
+    self.cachingStarted = true
     local CacheWalker = coroutine.wrap(function()
         local count = 0
         for uiMapID, coords in pairs(ns.points) do
@@ -1619,39 +1644,50 @@ function HL:FillCaches()
     end)
 end
 
-hooksecurefunc(AreaPOIPinMixin, "TryShowTooltip", function(self)
-    -- if not self.db.profile.show_on_world then return end
-    if not self.areaPoiID then return end
-    if not ns.POIsToPoints[self.areaPoiID] then return end
-    local point = ns.POIsToPoints[self.areaPoiID]
-    -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-    handle_tooltip(GameTooltip, point, true)
-end)
-hooksecurefunc(AreaPOIPinMixin, "OnMouseLeave", function(self)
-    if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
-end)
+do
+    -- This is a "only do this update once a tick" gate
+    local already
+    local gateFrame = CreateFrame("Frame")
+    gateFrame:SetScript("OnShow", function() already = true end)
+    gateFrame:SetScript("OnHide", function() already = false end)
+    gateFrame:SetScript("OnUpdate", function(self) self:Hide() end)
 
-hooksecurefunc(VignettePinMixin, "OnMouseEnter", function(self)
-    local vignetteInfo = self.vignetteInfo
-    if not (vignetteInfo.vignetteID and ns.VignetteIDsToPoints[vignetteInfo.vignetteID]) then return end
-    local point = ns.VignetteIDsToPoints[vignetteInfo.vignetteID]
-    -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-    handle_tooltip(GameTooltip, point, true)
-end)
-hooksecurefunc(VignettePinMixin, "OnMouseLeave", function(self)
-    if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
-end)
-
-if _G.TaskPOI_OnEnter then
-    hooksecurefunc("TaskPOI_OnEnter", function(self)
-        if not self.questID then return end
-        if not ns.WorldQuestsToPoints[self.questID] then return end
-        local point = ns.WorldQuestsToPoints[self.questID]
-        -- if not ns.should_show_point(point._coord, point, point._uiMapID, false) then return end
-        handle_tooltip(GameTooltip, point, false)
-    end)
-    hooksecurefunc("TaskPOI_OnLeave", function(self)
+    local handleWorldMapPin = function(pin)
+        if not pin then return end
+        if already then return end
+        gateFrame:Show()
+        local point
+        if pin.vignetteID then
+            point = ns.VignetteIDsToPoints[pin.vignetteID]
+        elseif pin.worldQuest and pin.questID then
+            point = ns.WorldQuestsToPoints[pin.questID]
+        elseif pin.poiInfo and pin.poiInfo.areaPoiID then
+            point = ns.POIsToPoints[pin.poiInfo.areaPoiID]
+        end
+        if point then
+            handle_tooltip(GameTooltip, point, true)
+        end
+    end
+    local hideComparison = function()
         -- 10.0.2 doesn't hide this by default any more
         if _G[myname.."ComparisonTooltip"] then _G[myname.."ComparisonTooltip"]:Hide() end
+        gateFrame:Hide()
+    end
+
+    hooksecurefunc(AreaPOIPinMixin, "TryShowTooltip", handleWorldMapPin)
+    hooksecurefunc(AreaPOIPinMixin, "OnMouseLeave", hideComparison)
+    hooksecurefunc(VignettePinBaseMixin or VignettePinMixin, "OnMouseEnter", handleWorldMapPin)
+    hooksecurefunc(VignettePinBaseMixin or VignettePinMixin, "OnMouseLeave", hideComparison)
+    if _G.TaskPOI_OnEnter then
+        hooksecurefunc("TaskPOI_OnEnter", handleWorldMapPin)
+        hooksecurefunc("TaskPOI_OnLeave", function(self) hideComparison() end)
+    end
+    EventRegistry:RegisterCallback("MapLegendPinOnEnter", function(self, pin)
+        -- This wants to catch pins like the vignettes on the Dragon Isles,
+        -- which appear for events but which aren't a VignettePinMixin.
+        -- Regular VignettePinMixin will also trigger this, depending on
+        -- client branch, but the gate frame will avoid issues.
+        handleWorldMapPin(pin)
     end)
+    EventRegistry:RegisterCallback("MapLegendPinOnLeave", hideComparison)
 end

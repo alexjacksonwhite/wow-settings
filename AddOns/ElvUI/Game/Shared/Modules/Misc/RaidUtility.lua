@@ -7,30 +7,28 @@ local unpack, next, mod, floor = unpack, next, mod, floor
 local strsub, format, gsub, type = strsub, format, gsub, type
 local strfind, tinsert, wipe, sort = strfind, tinsert, wipe, sort
 
-local IsInRaid = IsInRaid
 local CreateFrame = CreateFrame
-local DoReadyCheck = DoReadyCheck
 local GameTooltip_Hide = GameTooltip_Hide
-local GetInstanceInfo = GetInstanceInfo
+local GetDungeonDifficultyID = GetDungeonDifficultyID
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local GetTexCoordsByGrid = GetTexCoordsByGrid
 local InCombatLockdown = InCombatLockdown
 local InitiateRolePoll = InitiateRolePoll
-local SecureHandlerSetFrameRef = SecureHandlerSetFrameRef
+local IsEveryoneAssistant = IsEveryoneAssistant
+local IsInGroup = IsInGroup
+local IsInInstance = IsInInstance
+local IsInRaid = IsInRaid
+local PlaySound = PlaySound
 local SecureHandler_OnClick = SecureHandler_OnClick
+local SecureHandlerSetFrameRef = SecureHandlerSetFrameRef
+local SetDungeonDifficultyID = SetDungeonDifficultyID
 local ToggleFriendsFrame = ToggleFriendsFrame
+local UnitClass = UnitClass
+local UnitExists = UnitExists
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitIsGroupLeader = UnitIsGroupLeader
-local IsEveryoneAssistant = IsEveryoneAssistant
-local SetEveryoneIsAssistant = SetEveryoneIsAssistant
-local SetDungeonDifficultyID = SetDungeonDifficultyID
-local GetDungeonDifficultyID = GetDungeonDifficultyID
-local IsInGroup = IsInGroup
-local PlaySound = PlaySound
-local UnitClass = UnitClass
-local UnitExists = UnitExists
 local UnitName = UnitName
 
 local ConvertToRaid = C_PartyInfo.ConvertToRaid
@@ -38,6 +36,8 @@ local ConvertToParty = C_PartyInfo.ConvertToParty
 local SetRestrictPings = C_PartyInfo.SetRestrictPings
 local GetRestrictPings = C_PartyInfo.GetRestrictPings
 local RestrictPingsTo = Enum.RestrictPingsTo
+local SetEveryoneIsAssistant = C_PartyInfo.SetEveryoneIsAssistant or SetEveryoneIsAssistant
+local DoReadyCheck = C_PartyInfo.DoReadyCheck or DoReadyCheck
 
 local IG_MAINMENU_OPTION_CHECKBOX_ON = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
 local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
@@ -82,6 +82,10 @@ ShowButton:SetClampedToScreen(true)
 ShowButton:SetClampRectInsets(0, 0, -1, 1)
 ShowButton:Hide()
 
+function RU:InLockdown()
+	return E.Retail and InCombatLockdown()
+end
+
 function RU:SetEnabled(button, enabled, isLeader)
 	if button.SetChecked then
 		button:SetChecked(enabled)
@@ -110,7 +114,7 @@ function RU:CleanButton(button)
 end
 
 function RU:NotInPVP()
-	local _, instanceType = GetInstanceInfo()
+	local _, instanceType = IsInInstance()
 	return instanceType ~= 'pvp' and instanceType ~= 'arena'
 end
 
@@ -524,7 +528,7 @@ function RU:OnEvent_ReadyCheckButton()
 end
 
 function RU:OnClick_ReadyCheckButton()
-	if self.enabled and RU:InGroup() then
+	if self.enabled and RU:InGroup() and not RU:InLockdown() then
 		DoReadyCheck()
 	end
 end
@@ -540,13 +544,13 @@ function RU:OnClick_RoleCheckButton()
 end
 
 function RU:OnClick_RaidCountdownButton()
-	if RU:InGroup() then
+	if RU:InGroup() and not RU:InLockdown() then
 		C_PartyInfo.DoCountdown(10)
 	end
 end
 
 function RU:OnClick_RaidControlButton()
-	ToggleFriendsFrame(3)
+	ToggleFriendsFrame(not E.Retail and 3 or nil)
 end
 
 function RU:OnEvent_MainTankButton()
@@ -559,8 +563,10 @@ end
 
 function RU:OnClick_EveryoneAssist()
 	if RU:IsLeader() then
-		PlaySound(IG_MAINMENU_OPTION_CHECKBOX_ON)
-		SetEveryoneIsAssistant(self:GetChecked())
+		if not RU:InLockdown() then
+			PlaySound(IG_MAINMENU_OPTION_CHECKBOX_ON)
+			SetEveryoneIsAssistant(self:GetChecked())
+		end
 	else
 		self:SetChecked(IsEveryoneAssistant())
 	end
@@ -576,6 +582,8 @@ do
 	end
 
 	local function SetSelected(restrictEnum)
+		if RU:InLockdown() then return end
+
 		SetRestrictPings(IsSelected(restrictEnum) and RestrictPingsTo.None or restrictEnum)
 	end
 
@@ -627,6 +635,8 @@ do
 	end
 
 	local function SetSelected(isRaid)
+		if RU:InLockdown() then return end
+
 		if isRaid then
 			ConvertToRaid()
 		else
@@ -787,7 +797,7 @@ function RU:Initialize()
 	RaidUtilityPanel:SetFrameLevel(3)
 	RaidUtilityPanel.toggled = false
 	RaidUtilityPanel:SetFrameStrata('HIGH')
-	E.FrameLocks.RaidUtilityPanel = true
+	E.FrameLocks[RaidUtilityPanel] = true
 
 	RU:CreateUtilButton(ShowButton, nil, nil, 136, BUTTON_HEIGHT, 'TOP', E.UIParent, 'TOP', -400, E.Border, _G.RAID_CONTROL, nil, nil, nil, RU.OnClick_ShowButton)
 	SecureHandlerSetFrameRef(ShowButton, 'RaidUtilityPanel', RaidUtilityPanel)
@@ -824,7 +834,7 @@ function RU:Initialize()
 	]=], E.allowRoles and E:Scale(1) or 0, E:Scale(30), E.allowRoles and 0 or 1))
 	ShowButton:SetScript('OnDragStart', RU.DragStart_ShowButton)
 	ShowButton:SetScript('OnDragStop', RU.DragStop_ShowButton)
-	E.FrameLocks.RaidUtility_ShowButton = true
+	E.FrameLocks[ShowButton] = true
 
 	RU:CreateTargetIcons()
 

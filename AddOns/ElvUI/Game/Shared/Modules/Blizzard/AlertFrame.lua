@@ -97,7 +97,7 @@ end
 function BL:HandleGroupLootContainer()
 	_G.GroupLootContainer:EnableMouse(false) -- Prevent this weird non-clickable area stuff since 8.1; Monitor this, as it may cause addon compatibility.
 
-	if E.Retail or E.TBC then
+	if E.hasEditMode then
 		_G.GroupLootContainer.ignoreInLayout = true
 	elseif _G.UIPARENT_MANAGED_FRAME_POSITIONS then
 		_G.UIPARENT_MANAGED_FRAME_POSITIONS.GroupLootContainer = nil
@@ -141,6 +141,7 @@ function BL:AlertMovers()
 		/run LootUpgradeAlertSystem:AddAlert('|cffa335ee|Hitem:18832::::::::::|h[Brutality Blade]|h|r', 1, 1, 1, nil, nil, false)
 		/run MoneyWonAlertSystem:AddAlert(81500)
 		/run NewRecipeLearnedAlertSystem:AddAlert(204)
+		/run SkillLineSpecsUnlockedAlertSystem:AddAlert(2912, 182)
 		/run NewCosmeticAlertFrameSystem:AddAlert(204)
 		/run NewWarbandSceneAlertSystem:AddAlert(1)
 
@@ -158,6 +159,7 @@ function BL:AlertMovers()
 		/run RafRewardDeliveredAlertSystem:AddAlert('', [[Interface\Icons\Ability_pvp_gladiatormedallion]], TRINKET0SLOT, 214)
 		/run DigsiteCompleteAlertSystem:AddAlert('Human')
 		/run HousingItemEarnedAlertFrameSystem:AddAlert({ itemType = Enum.HousingItemToastType.Decor, icon = 7423477, itemName = 'Covered Square Suramar Table' })
+		/run InitiativeTaskCompleteAlertFrameSystem:AddAlert("Test Initiative Task")
 
 		--Bonus Rolls
 		/run BonusRollFrame_CloseBonusRoll()

@@ -1,6 +1,8 @@
 ---@class CraftSim
 local CraftSim = select(2, ...)
 
+local GUTIL = CraftSim.GUTIL
+
 ---@class CraftSim.SalvageReagentSlot : CraftSim.CraftSimObject
 ---@overload fun(recipeData: CraftSim.RecipeData): CraftSim.SalvageReagentSlot
 CraftSim.SalvageReagentSlot = CraftSim.CraftSimObject:extend()
@@ -17,6 +19,49 @@ function CraftSim.SalvageReagentSlot:new(recipeData)
 
     self.activeItem = nil
     self.recipeData = recipeData
+end
+
+---@return ItemMixin activeItem
+function CraftSim.SalvageReagentSlot:SetCheapestItem()
+    local cheapestItem = GUTIL:Fold(self.possibleItems, self.possibleItems[1], function(cheapest, item)
+        local cheapestItemID = cheapest:GetItemID()
+        local itemID = item:GetItemID()
+        local cheapestPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(cheapestItemID, true)
+        local itemPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true)
+        if itemPrice < cheapestPrice then
+            return item
+        else
+            return cheapest
+        end
+    end)
+    self.activeItem = cheapestItem
+    return self.activeItem
+end
+
+---@return ItemMixin activeItem
+function CraftSim.SalvageReagentSlot:SetCheapestOwnedItem()
+    local ownedItems = GUTIL:Filter(self.possibleItems, function(item)
+        return C_Item.GetItemCount(item:GetItemID(), true, false, true, true) > 0
+    end)
+
+    if #ownedItems == 0 then
+        return self:SetCheapestItem()
+    end
+
+    local cheapestOwnedItem = GUTIL:Fold(ownedItems, ownedItems[1], function(cheapest, item)
+        local cheapestItemID = cheapest:GetItemID()
+        local itemID = item:GetItemID()
+        local cheapestPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(cheapestItemID, true)
+        local itemPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(itemID, true)
+        if itemPrice < cheapestPrice then
+            return item
+        else
+            return cheapest
+        end
+    end)
+
+    self.activeItem = cheapestOwnedItem
+    return self.activeItem
 end
 
 ---@param itemID number
@@ -48,12 +93,12 @@ function CraftSim.SalvageReagentSlot:GetJSON(indent)
     local jb = CraftSim.JSONBuilder(indent)
     jb:Begin()
     local itemList = {}
-    table.foreach(self.possibleItems, function(_, item)
+    for _, item in pairs(self.possibleItems) do
         table.insert(itemList, {
             itemID = item:GetItemID(),
             itemLink = item:GetItemLink()
         })
-    end)
+    end
     jb:AddList("possibleReagents", itemList)
     if self.activeItem then
         jb:Add("activeItemID", self.activeItem:GetItemID())

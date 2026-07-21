@@ -1,6 +1,6 @@
-## Interface: 120000
+## Interface: 120005, 120007
 ## Author: Keyboardturner
-## Version: 0.2.0
+## Version: 0.2.5
 ## Title: TokenTransmogs
 ## Notes: Adds a "collected" indicator on tier token tooltips associated with each class to see which appearances you can collect.
 ## IconTexture: Interface/Icons/inv_shoulder_22.blp
@@ -20,4 +20,6 @@
 ## Category-zhCN: 战团藏品
 ## Category-zhTW: 戰隊收藏
 
+Data.lua
+Browser.lua
 TokenTransmogs.lua

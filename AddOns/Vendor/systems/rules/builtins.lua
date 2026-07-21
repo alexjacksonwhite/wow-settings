@@ -60,6 +60,7 @@ local EXPANSION  = {
     ["tww"] = LE_EXPANSION_WAR_WITHIN,
     ["thewarwithin"] = LE_EXPANSION_WAR_WITHIN,
     ["warwithin"] = LE_EXPANSION_WAR_WITHIN,
+    ["midnight"] = LE_EXPANSION_MIDNIGHT,
 }
 
 --*****************************************************************************
@@ -202,11 +203,7 @@ end
 
 local function getEnvironmentVariables()
     local RuleEnvironmentVariables = {}
-    if Addon.Systems.Info.IsRetailEra then
-        RuleEnvironmentVariables.CURRENT_EXPANSION = LE_EXPANSION_WAR_WITHIN
-    else
-        RuleEnvironmentVariables.CURRENT_EXPANSION = LE_EXPANSION_MISTS_OF_PANDARIA
-    end
+    RuleEnvironmentVariables.CURRENT_EXPANSION = LE_EXPANSION_LEVEL_CURRENT                 -- Maps to whatever it is
     RuleEnvironmentVariables.CLASSIC = LE_EXPANSION_CLASSIC                                 -- 0
     RuleEnvironmentVariables.BURNING_CRUSADE = LE_EXPANSION_BURNING_CRUSADE                 -- 1
     RuleEnvironmentVariables.WRATH_OF_THE_LICH_KING = LE_EXPANSION_WRATH_OF_THE_LICH_KING   -- 2
@@ -218,6 +215,7 @@ local function getEnvironmentVariables()
     RuleEnvironmentVariables.SHADOWLANDS = LE_EXPANSION_SHADOWLANDS                         -- 8
     RuleEnvironmentVariables.DRAGONFLIGHT = LE_EXPANSION_DRAGONFLIGHT                       -- 9
     RuleEnvironmentVariables.WAR_WITHIN = LE_EXPANSION_WAR_WITHIN                           -- 10
+    RuleEnvironmentVariables.MIDNIGHT = LE_EXPANSION_MIDNIGHT                               -- 11
     RuleEnvironmentVariables.POOR = 0
     RuleEnvironmentVariables.COMMON = 1
     RuleEnvironmentVariables.UNCOMMON = 2
@@ -262,6 +260,24 @@ local RuleFunctions = {
     Supported={ Retail=true, Classic=true, RetailNext=true, ClassicNext=true },
     Function = function()
         return tonumber(UnitLevel("player"))
+    end,
+},
+
+{
+    Name = "PlayerMaxLevel",
+    Documentation = locale["HELP_PLAYERMAXLEVEL"],
+    Supported={ Retail=true, Classic=true, RetailNext=true, ClassicNext=true },
+    Function = function()
+        return GetMaxLevelForLatestExpansion()
+    end,
+},
+
+{
+    Name = "IsPlayerMaxLevel",
+    Documentation = locale["HELP_ISPLAYERMAXLEVEL"],
+    Supported={ Retail=true, Classic=true, RetailNext=true, ClassicNext=true },
+    Function = function()
+        return GetMaxLevelForLatestExpansion() == tonumber(UnitLevel("player"))
     end,
 },
 

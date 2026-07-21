@@ -13,7 +13,7 @@ local OPC_Options = {
 		{"twof", tag="OnRight", caption=L"On right click:"},
 		{"twof", "QuickAction", caption=L"Quick action repeat trigger:", depOn="InteractionMode", depValueSet=REQ_POINTER, otherwise=DISABLED_TEXT},
 		{"twof", "PadSupportMode", caption=L"Controller directional input:", reqFeature="GamePad", depOn="InteractionMode", depValueSet=REQ_POINTER, otherwise=DISABLED_TEXT, globalOnly=true, menu={"freelook", "freelook1", "cursor", "none", freelook=L"Camera analog stick", freelook1=L"Movement analog stick", cursor=L"Virtual mouse cursor", none=L"None"}},
-		{"twof", "SliceBinding", caption="Per-slice bindings:", depOn="InteractionMode"},
+		{"twof", "SliceBinding", caption=L"Per-slice bindings:", depOn="InteractionMode"},
 		{"bool", "ClickPriority", caption=L"Prevent other UI interactions", captionTop=L"While a ring is open:", depOn="InteractionMode", depValueSet=REQ_POINTER, otherwise=false},
 		{"navi", tag="InRingBindingNav", caption=L"Customize in-ring bindings"},
 	{ "section", caption=L"Behavior" },
@@ -36,7 +36,7 @@ local OPC_Options = {
 		{"bool", "MIScale", caption=L"Enlarge selected slice"},
 }
 
-frame = TS:CreateOptionsPanel("Options", "OPie")
+frame = TS:CreateOptionsPanel(L"Options", "OPie")
 	frame.version:SetFormattedText("%s", PC:GetVersion() or "")
 	frame.desc:SetText(L"Customize OPie's appearance and behavior. Right clicking a checkbox restores it to its default state."
 		.. (MODERN and "\n" .. L"Profiles activate automatically when you switch character specializations." or ""))
@@ -66,7 +66,8 @@ local widgetControl, optionControl = {}, {} do -- Widget construction
 	optionsScrollBar:SetScript("OnValueChanged", function(_, nv)
 		controlContainer:SetPoint("TOPLEFT", 0, nv)
 	end)
-	local sharedDrop = CreateFrame("Frame", "OPC_SharedDropDown", nil, "UIDropDownMenuTemplate")
+	local sharedDrop = XU:Create("DropDown")
+	sharedDrop.xOffset, sharedDrop.yOffset = -6, 6
 	sharedDrop:Hide()
 
 	local function onCheckboxClick(self, btn)
@@ -100,8 +101,10 @@ local widgetControl, optionControl = {}, {} do -- Widget construction
 		local menuInit = c.menuInitializer or c.menu and twofMenuInitializer
 		if menuInit then
 			config.ui.HideTooltip(self)
+			sharedDrop:ClearAllPoints()
+			sharedDrop:SetAllPoints(self)
 			sharedDrop.initialize, sharedDrop.owner = menuInit, self
-			ToggleDropDownMenu(1, nil, sharedDrop, self, -6, 6)
+			sharedDrop:Click()
 		end
 	end
 	local function onTwofRefresh(c, v)
@@ -766,7 +769,7 @@ end
 function OPC_AppearanceFactory:formatText(key, outOfDate, name, disabled)
 	name = name or T.OPieUI:GetIndicatorConstructorName(key)
 	if not name then
-		name = "|cffa0a0a0*[" .. T.OPieUI:GetIndicatorConstructorName() .. "]|r"
+		name = "|cffa0a0a0*[" .. (T.OPieUI:GetIndicatorConstructorName() or "??") .. "]|r"
 	end
 	if disabled then
 		name = "|cff909090" .. name .. "|r"

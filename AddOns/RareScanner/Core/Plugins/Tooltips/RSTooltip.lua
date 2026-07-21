@@ -36,8 +36,7 @@ local RSLoot = private.ImportLib("RareScannerLoot")
 -- Shared tooltip
 --=====================================================
 
-RSTooltip.Tooltip = CreateFrame("GameTooltip", "RSSharedTooltip", nil, "GameTooltipTemplate")
-RSTooltip.Tooltip:SetScale(RSConstants.TOOLTIPS_SCALE)
+RSTooltip.Tooltip = RSGameTooltip
 
 --=====================================================
 -- LibQtip provider for groups
@@ -444,7 +443,26 @@ local function AddStateTooltip(tooltip, pin)
 	end
 end
 
-local function AddGuideTooltip(tooltip, pin, addSeparator)
+local function AddCounterTooltip(tooltip, pin)
+	if (not RSConfigDB.IsShowingTooltipsCounters()) then
+		return
+	end
+	
+	local counter = 0
+	if (pin.POI.isNpc) then
+		counter = RSNpcDB.GetTimesKilled(pin.POI.entityID)
+	elseif (pin.POI.isContainer) then
+		counter = RSContainerDB.GetTimesOpened(pin.POI.entityID)
+	elseif (pin.POI.isEvent) then
+		return
+	end
+	
+	local line = tooltip:AddLine()
+	local localizedString = pin.POI.isNpc and AL["MAP_TOOLTIP_NPC_COUNTER"] or AL["MAP_TOOLTIP_CONTAINER_COUNTER"]
+	tooltip:SetCell(line, 1, RSUtils.TextColor(string.format(localizedString, RSUtils.TextColor(counter, "FFD100")), "CFDEE3"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+end
+
+local function AddGuideTooltip(tooltip, pin, addSeparator, isBlizzardPin)
 	if (not RSConfigDB.IsShowingTooltipsCommands()) then
 		return false
 	end
@@ -464,8 +482,12 @@ local function AddGuideTooltip(tooltip, pin, addSeparator)
 			tooltip:AddSeparator(1)
 		end
 		
-		local line = tooltip:AddLine()	
-		tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:64:96|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_SHOW_GUIDE"], "05DFDC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+		local line = tooltip:AddLine()
+		if (isBlizzardPin) then
+			tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:160:192|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_SHOW_GUIDE"], "05DFDC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+		else
+			tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:64:96|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_SHOW_GUIDE"], "05DFDC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+		end
 		return true
 	end
 	
@@ -486,8 +508,8 @@ local function AddShareTooltip(tooltip, pin, addSeparator)
 	return true
 end
 
-local function AddOverlayTooltip(tooltip, pin, addSeparator)
-	if (not RSConfigDB.IsShowingTooltipsCommands()) then
+local function AddOverlayTooltip(tooltip, pin, addSeparator, isBlizzardPin)
+	if (not RSConfigDB.IsShowingTooltipsCommands() or isBlizzardPin) then
 		return false
 	end
 	
@@ -602,16 +624,16 @@ local function AddFilterTooltip(tooltip, pin, addSeparator)
 	return true
 end
 
-local function AddWaypointsTooltip(tooltip, pin, onShift, addSeparator, isLink)
+local function AddWaypointsTooltip(tooltip, pin, onShift, addSeparator, isLink, isBlizzardPin)
 	if (isLink) then
 		if (not RSConfigDB.IsShowingChatTooltipsCommands()) then
 			return false
-		elseif (not RSConfigDB.IsAddingchatTomtomWaypoints() and not RSConfigDB.IsAddingchatIngameWaypoints()) then
+		elseif (not RSConfigDB.IsAddingchatTomtomWaypoints() and not RSConfigDB.IsAddingchatIngameWaypoints() and not RSConfigDB.IsAddingchatWaypointUIWaypoints()) then
 			return false
 		end
 	elseif (not RSConfigDB.IsShowingTooltipsCommands()) then
 		return false
-	elseif (not RSConfigDB.IsAddingWorldMapTomtomWaypoints() and not RSConfigDB.IsAddingWorldMapIngameWaypoints()) then
+	elseif (not isBlizzardPin and not RSConfigDB.IsAddingWorldMapTomtomWaypoints() and not RSConfigDB.IsAddingWorldMapIngameWaypoints() and not RSConfigDB.IsAddingWorldMapWaypointUIWaypoints()) then
 		return false
 	end
 	
@@ -620,7 +642,9 @@ local function AddWaypointsTooltip(tooltip, pin, onShift, addSeparator, isLink)
 	end
 	
 	local line = tooltip:AddLine()
-	if (onShift) then
+	if (isBlizzardPin) then
+		tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:96:128|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_ADD_WAYPOINT"], "FFFF00"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+	elseif (onShift) then
 		tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:32:64|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_ADD_WAYPOINT"], "FFFF00"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
 	else
 		tooltip:SetCell(line, 1, "|TInterface\\AddOns\\RareScanner\\Media\\Textures\\tooltip_shortcuts:18:60:::256:256:0:96:64:96|t "..RSUtils.TextColor(AL["MAP_TOOLTIP_ADD_WAYPOINT"], "FFFF00"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
@@ -671,7 +695,11 @@ function RSTooltip.ShowGroupTooltip(pin)
 	groupTooltip:Show()
 end
 
-function RSTooltip.ShowSimpleTooltip(pin, parentTooltip)
+function RSTooltip.ShowSimpleBlizzardPinTooltip(pin)
+	RSTooltip.ShowSimpleTooltip(pin, nil, true)
+end
+
+function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 	-- If a tooltip is already being displayed, dont add another one
 	if (pin.tooltip and not RSTooltip.HideTooltip(pin.tooltip)) then
 		return
@@ -727,6 +755,9 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip)
 
 	-- State
 	AddStateTooltip(tooltip, pin)
+
+	-- Times completed
+	AddCounterTooltip(tooltip, pin)
 	
 	-- Extra information added in world map ingame tooltips
 	AddExtraInfoTooltip(tooltip, pin)
@@ -747,13 +778,13 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip)
 	local filterAdded = AddFilterTooltip(tooltip, pin, not lootAdded and not achievementAdded)
 
 	-- Waypoints
-	local waypointAdded = AddWaypointsTooltip(tooltip, pin, true, not filterAdded)
+	local waypointAdded = AddWaypointsTooltip(tooltip, pin, true, not filterAdded, false, isBlizzardPin)
 
 	-- Guide
-	local guideAdded = AddGuideTooltip(tooltip, pin, not filterAdded and not waypointAdded)
+	local guideAdded = AddGuideTooltip(tooltip, pin, not filterAdded and not waypointAdded, isBlizzardPin)
 
 	-- Overlay
-	local overlayAdded = AddOverlayTooltip(tooltip, pin, not filterAdded and not waypointAdded and not guideAdded)
+	local overlayAdded = AddOverlayTooltip(tooltip, pin, not filterAdded and not waypointAdded and not guideAdded, isBlizzardPin)
 
 	-- Filtered state
 	AddFilterStateTooltip(tooltip, pin, true)

@@ -73,7 +73,8 @@ E.physicalWidth, E.physicalHeight = GetPhysicalScreenSize()
 E.screenWidth, E.screenHeight = GetScreenWidth(), GetScreenHeight()
 E.resolution = format('%dx%d', E.physicalWidth, E.physicalHeight)
 E.perfect = 768 / E.physicalHeight
-E.allowRoles = E.Retail or E.TBC or E.Mists or E.Wrath or E.ClassicAnniv or E.ClassicAnnivHC or E.ClassicSOD
+E.hasEditMode = E.Retail or E.TBC or E.Wrath or E.Mists
+E.allowRoles = E.Retail or E.TBC or E.Wrath or E.Mists or E.ClassicAnniv or E.ClassicAnnivHC or E.ClassicSOD
 E.NewSign = [[|TInterface\OptionsFrame\UI-OptionsFrame-NewFeatureIcon:14:14|t]]
 E.NewSignNoWhatsNew = [[|TInterface\OptionsFrame\UI-OptionsFrame-NewFeatureIcon:14:14:0:0|t]]
 E.TexturePath = [[Interface\AddOns\ElvUI\Media\Textures\]] -- for plugins?
@@ -156,10 +157,23 @@ E.GemTypeInfo = {
 	Fiber			= { r = 0.90, g = 0.80, b = 0.50, a = 1 },
 }
 
--- Midnight Color Curves
-E.ColorCurves = {} -- also has a Dispel object (which has a curve for IsDispellableByMe)
-E.ColorCurves.Auras = { auras = false, buffs = false, debuffs = false }
-ElvUF.ColorCurves = E.ColorCurves -- reference to oUF
+E.Curves = { -- Midnight Color Curves (nil values created later)
+	Duration = nil, -- duration object for SetTimeFromStart
+	Float = {
+		Alpha = nil, -- float for hiding at Zero
+		Desaturate = nil, -- float curve for SetDesaturation
+	},
+	Color = {
+		Default = nil, -- simple red, yellow, green curve for various places
+		Dispel = nil, -- color curve for IsDispellableByMe; updated by ListUpdated in LibDispel
+		Auras = { -- color curves created and updated by UpdateAuraCurves
+			auras = false,		-- these all
+			buffs = false,		-- stay false
+			debuffs = false,	-- on classics
+			highlight = false
+		}
+	}
+}
 
 -- This frame everything in ElvUI should be anchored to for Eyefinity support.
 E.UIParent = CreateFrame('Frame', 'ElvUIParent', UIParent)
@@ -261,54 +275,65 @@ function E:UpdateClassColor(db)
 	return db
 end
 
-function E:SetColorTable(t, data)
-	if t and (type(t) == 'table') then
-		local r, g, b, a = E:UpdateColorTable(data)
-
-		t.r, t.g, t.b, t.a = r, g, b, a
-		t[1], t[2], t[3], t[4] = r, g, b, a
-	else
-		t = E:GetColorTable(data)
-	end
-
-	if not t.GetRGB then
-		Mixin(t, ColorMixin)
-	end
-
-	return t
-end
-
-function E:VerifyColorTable(data)
+function E:VerifyColorTable(color, shouldMixin, shouldIndex)
 	-- we just need to verify all the values exist or assume they are meant to be one
-	if not data.r or (data.r > 1 or data.r < 0) then data.r = 1 end
-	if not data.g or (data.g > 1 or data.g < 0) then data.g = 1 end
-	if not data.b or (data.b > 1 or data.b < 0) then data.b = 1 end
-	if not data.a or (data.a > 1 or data.a < 0) then data.a = 1 end
+	if not color.r or (color.r > 1 or color.r < 0) then color.r = 1 end
+	if not color.g or (color.g > 1 or color.g < 0) then color.g = 1 end
+	if not color.b or (color.b > 1 or color.b < 0) then color.b = 1 end
+	if not color.a or (color.a > 1 or color.a < 0) then color.a = 1 end
+
+	-- this is old compatibility. we should use RGBA instead
+	-- note: several places still unpack the color table
+	if shouldIndex then
+		if color[1] ~= color.r then color[1] = color.r end
+		if color[2] ~= color.g then color[2] = color.g end
+		if color[3] ~= color.b then color[3] = color.b end
+		if color[4] ~= color.a then color[4] = color.a end
+	end
+
+	-- verify if we need the object to be mixed
+	if shouldMixin and not color.GetRGB then
+		Mixin(color, ColorMixin)
+	end
+
+	return color
 end
 
-function E:NewColorTable(r, g, b, a)
-	-- this function doesnt update the color to a mixin (unlike SetColorTable)
-	-- that makes it safe to use it for creating new colors for the db
-	-- dont upgrade the table to a mixin here
-
-	local data = { r = r, g = g, b = b, a = a }
-
-	E:VerifyColorTable(data)
-
-	return data
+function E:SetColorTable(color, data) -- this function does update the color to a mixin
+	return E:UpdateColorTable(type(color) == 'table' and color or {}, data)
 end
 
-function E:UpdateColorTable(data)
-	E:VerifyColorTable(data)
-
-	return data.r, data.g, data.b, data.a
+function E:NewColorTable(r, g, b, a) -- this function doesnt update the color to a mixin
+	return E:VerifyColorTable({ r = r, g = g, b = b, a = a })
 end
 
-function E:GetColorTable(data)
-	E:VerifyColorTable(data)
+function E:UpdateColorTable(color, data)
+	local r, g, b, a
 
-	local r, g, b, a = data.r, data.g, data.b, data.a
-	return { r, g, b, a, r = r, g = g, b = b, a = a }
+	if data then
+		r, g, b, a = data.r, data.g, data.b, data.a
+	end
+
+	if r or g or b or a then
+		color.r, color.g, color.b, color.a = r, g, b, a
+	end
+
+	return E:VerifyColorTable(color, true, true)
+end
+
+function E:ForceBorderColor(frame, r, g, b, a)
+	local colors = frame.forcedBorderColors or {}
+
+	if r then
+		colors[1], colors[2], colors[3], colors[4] = r, g, b, a
+	else
+		colors = nil
+	end
+
+	-- refrence when changed
+	if frame.forcedBorderColors ~= colors then
+		frame.forcedBorderColors = colors
+	end
 end
 
 function E:UpdateMedia(mediaType)
@@ -343,8 +368,8 @@ function E:UpdateMedia(mediaType)
 
 	if E.db.cooldown.enable then
 		for key in next, P.cooldown do
-			local db = type(key) == 'table' and E.db.cooldown[key]
-			if db then
+			local db = E.db.cooldown[key]
+			if type(db) == 'table' and db.colors then
 				E:UpdateClassColor(db.colors.text)
 				E:UpdateClassColor(db.colors.edge)
 				E:UpdateClassColor(db.colors.edgeCharge)
@@ -478,7 +503,7 @@ function E:UpdateBorderColors()
 end
 
 function E:UpdateBackdropColors()
-	local r, g, b = unpack(E.media.backdropcolor)
+	local r, g, b, a = unpack(E.media.backdropcolor)
 	local r2, g2, b2, a2 = unpack(E.media.backdropfadecolor)
 
 	for frame in pairs(E.frames) do
@@ -487,7 +512,7 @@ function E:UpdateBackdropColors()
 				if frame.callbackBackdropColor then
 					frame:callbackBackdropColor()
 				elseif frame.template == 'Default' then
-					frame:SetBackdropColor(r, g, b)
+					frame:SetBackdropColor(r, g, b, frame.customBackdropAlpha or a)
 				elseif frame.template == 'Transparent' then
 					frame:SetBackdropColor(r2, g2, b2, frame.customBackdropAlpha or a2)
 				end
@@ -503,7 +528,7 @@ function E:UpdateBackdropColors()
 				if frame.callbackBackdropColor then
 					frame:callbackBackdropColor()
 				elseif frame.template == 'Default' then
-					frame:SetBackdropColor(r, g, b)
+					frame:SetBackdropColor(r, g, b, frame.customBackdropAlpha or a)
 				elseif frame.template == 'Transparent' then
 					frame:SetBackdropColor(r2, g2, b2, frame.customBackdropAlpha or a2)
 				end
@@ -515,12 +540,8 @@ function E:UpdateBackdropColors()
 end
 
 function E:UpdateFontTemplates()
-	for text in pairs(E.texts) do
-		if text then
-			text:FontTemplate(text.font, text.fontSize, text.fontStyle, true)
-		else
-			E.texts[text] = nil
-		end
+	for fs, data in pairs(E.texts) do
+		fs:FontTemplate(data.font, data.fontSize, data.fontStyle, true)
 	end
 end
 
@@ -612,6 +633,14 @@ do
 			'Chatter',
 			'Chattynator',
 			'Glass'
+		},
+		Cooldown = {
+			info = {
+				enabled = function() return E.db.cooldown.enable end,
+				accept = function() E.db.cooldown.enable = false; ReloadUI() end,
+				name = 'ElvUI Cooldown Text'
+			},
+			'OmniCC'
 		},
 		NamePlates = {
 			info = {
@@ -1013,7 +1042,7 @@ function E:UpdateStart(skipCallback, skipUpdateDB)
 	E:UpdateUnitFrames()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1532,13 +1561,14 @@ end
 
 function E:UpdateMediaItems(skipCallback)
 	E:UpdateMedia()
+	E:UpdateAuraCurves()
 	E:UpdateDispelColors()
 	E:UpdateCustomClassColors()
 	E:UpdateFrameTemplates()
 	E:UpdateStatusBars()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1549,7 +1579,7 @@ function E:UpdateLayout(skipCallback)
 	Layout:SetDataPanelStyle()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1563,7 +1593,7 @@ function E:UpdateActionBars(skipCallback)
 	end
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1571,7 +1601,7 @@ function E:UpdateNamePlates(skipCallback)
 	NamePlates:ConfigureAll()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1585,7 +1615,7 @@ function E:UpdateBags(skipCallback)
 	Bags:UpdateLayouts()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1594,7 +1624,7 @@ function E:UpdateChat(skipCallback)
 	Chat:UpdateEditboxAnchors()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1603,7 +1633,7 @@ function E:UpdateDataBars(skipCallback)
 	DataBars:UpdateAll()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1611,7 +1641,7 @@ function E:UpdateDataTexts(skipCallback)
 	DataTexts:LoadDataTexts()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1619,7 +1649,7 @@ function E:UpdateMinimap(skipCallback)
 	Minimap:UpdateSettings()
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1628,7 +1658,7 @@ function E:UpdateAuras(skipCallback)
 	if Auras.DebuffFrame then Auras:UpdateHeader(Auras.DebuffFrame) end
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1642,7 +1672,7 @@ function E:UpdateMisc(skipCallback)
 	end
 
 	if not skipCallback then
-		E.callbacks:Fire('StaggeredUpdate')
+		E:StaggeredUpdate()
 	end
 end
 
@@ -1668,7 +1698,7 @@ end
 do
 	local staggerDelay = 0.02
 	local staggerTable = {}
-	local function CallStaggeredUpdate()
+	function E:StaggeredUpdate()
 		local nextUpdate, nextDelay = staggerTable[1]
 		if nextUpdate then
 			tremove(staggerTable, 1)
@@ -1677,10 +1707,9 @@ do
 				nextDelay = 0.05
 			end
 
-			E:Delay(nextDelay or staggerDelay, E[nextUpdate])
+			E:Delay(nextDelay or staggerDelay, E[nextUpdate], E)
 		end
 	end
-	E:RegisterCallback('StaggeredUpdate', CallStaggeredUpdate)
 
 	function E:StaggeredUpdateAll(event)
 		if not E.initialized then
@@ -1690,29 +1719,38 @@ do
 
 		if (not event or event == 'OnProfileChanged' or event == 'OnProfileCopied') and not E.staggerUpdateRunning then
 			tinsert(staggerTable, 'UpdateLayout')
+
 			if ActionBars.Initialized then
 				tinsert(staggerTable, 'UpdateActionBars')
 			end
+
 			if NamePlates.Initialized then
 				tinsert(staggerTable, 'UpdateNamePlates')
 			end
+
 			if Bags.Initialized then
 				tinsert(staggerTable, 'UpdateBags')
 			end
+
 			if Chat.Initialized then
 				tinsert(staggerTable, 'UpdateChat')
 			end
+
 			if Tooltip.Initialized then
 				tinsert(staggerTable, 'UpdateTooltip')
 			end
+
 			tinsert(staggerTable, 'UpdateDataBars')
 			tinsert(staggerTable, 'UpdateDataTexts')
+
 			if Minimap.Initialized then
 				tinsert(staggerTable, 'UpdateMinimap')
 			end
+
 			if Auras.BuffFrame or Auras.DebuffFrame then
 				tinsert(staggerTable, 'UpdateAuras')
 			end
+
 			tinsert(staggerTable, 'UpdateMisc')
 			tinsert(staggerTable, 'UpdateEnd')
 
@@ -1757,6 +1795,17 @@ function E:UpdateAll(doUpdates)
 		E:UpdateMisc()
 		E:UpdateEnd()
 	end
+end
+
+function E:CreateFonts()
+	local big = E:GenerateFontFamily('ElvUIFontBig', E.Media.Fonts.Expressway, 15)
+	local normal = E:GenerateFontFamily('ElvUIFontNormal', E.Media.Fonts.Expressway, 13)
+	local small = E:GenerateFontFamily('ElvUIFontSmall', E.Media.Fonts.Expressway, 11)
+
+	local style = '' -- empty string is alpha 1
+	E:SetFontShadow(big, style, true)
+	E:SetFontShadow(normal, style, true)
+	E:SetFontShadow(small, style, true)
 end
 
 do
@@ -2025,6 +2074,7 @@ function E:Initialize()
 	E.charSettings.RegisterCallback(E, 'OnProfileCopied', ReloadUI)
 	E.charSettings.RegisterCallback(E, 'OnProfileReset', 'OnPrivateProfileReset')
 
+	E:CreateFonts()
 	E:UpdateDB()
 	E:UIScale()
 	E:LoadStaticPopups()
@@ -2036,12 +2086,15 @@ function E:Initialize()
 	if E.OtherAddons.Tukui then
 		E:StaticPopup_Show('TUKUI_ELVUI_INCOMPATIBLE')
 	else
+		E:UpdateCurves()
 		E:BuildPrefixValues()
+		E:BuildAbbreviateConfigs()
 		E:LoadAPI()
 		E:LoadCommands()
 		E:InitializeModules()
 		E:LoadMovers()
 		E:UpdateMedia()
+		E:UpdateAuraCurves()
 		E:UpdateDispelColors()
 		E:UpdateCustomClassColors()
 

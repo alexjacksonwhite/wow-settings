@@ -31,11 +31,11 @@ do
 					local faction = colorid == "colorHorde" and _G.FACTION_HORDE or colorid == "colorAlliance" and _G.FACTION_ALLIANCE or ""
 					local timeLeft = bar.candyBarDuration:GetText()
 					if not timeLeft:find("[:%.]") then timeLeft = "0:"..timeLeft end
-					SendChatMessage(format("Capping: %s - %s %s", bar:GetLabel(), timeLeft, faction == "" and faction or "("..faction..")"), channel)
+					C_ChatInfo.SendChatMessage(format("Capping: %s - %s %s", bar:GetLabel(), timeLeft, faction == "" and faction or "("..faction..")"), channel)
 				else
 					local msg = custom(bar)
 					if msg then
-						SendChatMessage(format("Capping: %s", msg), channel)
+						C_ChatInfo.SendChatMessage(format("Capping: %s", msg), channel)
 					end
 				end
 			end
@@ -901,8 +901,8 @@ do
 end
 
 function core:Test(locale)
-	core:StartBar(locale.queueBars, 100, 132147, "colorQueue") -- Interface/Icons/Ability_dualwield
-	core:StartBar(locale.otherBars, 75, 132089, "colorOther") -- Interface/Icons/Ability_ambush
+	core:StartBar(locale.queueBars, 100, 136106, "colorQueue") -- Interface/Icons/Spell_nature_timestop
+	core:StartBar(locale.otherBars, 75, 132333, "colorOther") -- Interface/Icons/Ability_warrior_battleshout
 	core:StartBar(locale.allianceBars, 45, 132486, "colorAlliance") -- Interface/Icons/INV_BannerPVP_02
 	core:StartBar(locale.hordeBars, 25, 132485, "colorHorde") -- Interface/Icons/INV_BannerPVP_01
 end

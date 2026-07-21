@@ -1,5 +1,5 @@
 <Ui xmlns='http://www.blizzard.com/wow/ui/'>
-	<Button name='ElvUIAuraTemplate' inherits='ElvUIAuraIconTemplate' virtual='true' framelevel='4' registerForClicks='RightButtonUp'></Button> <!-- framelevel 4 for Masque support -->
+	<Button name='ElvUIAuraTemplate' inherits='ElvUIAuraIconTemplate' virtual='true' framelevel='4' registerForClicks='RightButtonUp, RightButtonDown'></Button> <!-- framelevel 4 for Masque support -->
 
 	<Script file='Shared\General\Initialize.lua'/>
 
@@ -20,7 +20,6 @@
 	<Script file='Shared\Developer\Frame.lua'/>
 	<Script file='Shared\Developer\TInspect.lua'/>
 	<Script file='Shared\Media\SharedMedia.lua'/>
-	<Include file ='Shared\Modules\load_fonts.xml'/> <!-- Dynamic Fonts -->
 	<Script file='Shared\Defaults\Profile.lua'/>
 	<Script file='Shared\Defaults\Global.lua'/>
 	<Script file='Shared\Defaults\Private.lua'/>
@@ -60,6 +59,7 @@
 	<Script file='Shared\Modules\DataTexts\Ammo.lua'/>
 	<Script file='Shared\Modules\DataTexts\ArmorPenetration.lua'/>
 	<Script file='Shared\Modules\DataTexts\Avoidance.lua'/>
+	<Script file='Shared\Modules\DataTexts\Battlegrounds.lua'/>
 	<Script file='Shared\Modules\DataTexts\Block.lua'/>
 	<Script file='Shared\Modules\DataTexts\Currencies.lua'/>
 	<Script file='Shared\Modules\DataTexts\Defense.lua'/>
@@ -101,6 +101,7 @@
 	<Script file='Wrath\Skins\Communities.lua'/>
 	<Script file='Wrath\Skins\Debug.lua'/>
 	<Script file='Wrath\Skins\DressingRoom.lua'/>
+	<Script file='Wrath\Skins\EditorManager.lua'/>
 	<Script file='Wrath\Skins\EventTrace.lua'/>
 	<Script file='Wrath\Skins\Friends.lua'/>
 	<Script file='Wrath\Skins\Gossip.lua'/>

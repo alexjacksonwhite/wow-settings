@@ -41,6 +41,14 @@ if L then
 	L.victory = "승리"
 end
 
+-- Pit of Saron
+
+L = BigWigs:NewBossLocale("Pit of Saron Trash", "koKR")
+if L then
+	L.quarry_camps_liberated = "채석장 야영지 해방"
+	L.quarry_camps_liberated_desc = "채석장 야영지가 해방되었을 때 알림을 표시합니다."
+end
+
 -- The Culling of Stratholme
 
 L = BigWigs:NewBossLocale("The Culling of Stratholme Trash", "koKR")

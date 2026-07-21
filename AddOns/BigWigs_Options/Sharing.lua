@@ -55,7 +55,9 @@ end
 
 local L = BigWigsAPI:GetLocale("BigWigs")
 local BigWigs = BigWigs
+local importingInstances = false
 local sharingVersion = "BW2"
+local bossSharingVersion = "BWB1"
 
 -- Position Args
 local barPositionsToExport = {
@@ -95,13 +97,19 @@ local barSettingsToExport = {
 	"emphasizeRestart",
 	"emphasizeTime",
 	"emphasizeMultiplier",
+	"spacing",
+	"visibleBarLimit",
+	"visibleBarLimitEmph",
 	"normalWidth",
 	"normalHeight",
 	"expWidth",
 	"expHeight",
-	"spacing",
-	"visibleBarLimit",
-	"visibleBarLimitEmph",
+	"spellIndicators",
+	"spellIndicatorsSize",
+	"spellIndicatorsPosition",
+	"spellIndicatorsOffset",
+	"normalCopyCustomAnchorWidth",
+	"expCopyCustomAnchorWidth",
 }
 
 local messageSettingsToExport = {
@@ -109,6 +117,8 @@ local messageSettingsToExport = {
 	"emphFontName",
 	"monochrome",
 	"emphMonochrome",
+	"slugRendering",
+	"emphSlugRendering",
 	"outline",
 	"emphOutline",
 	"align",
@@ -124,9 +134,10 @@ local messageSettingsToExport = {
 }
 
 local countdownSettingsToExport = {
+	"textEnabled",
 	"fontName",
-	"fontSize",
 	"outline",
+	"fontSize",
 	"monochrome",
 	"voice",
 	"countdownTime",
@@ -244,6 +255,21 @@ local mythicPlusSettingsToExport = {
 	"instanceKeysShowAllPlayers",
 	"instanceKeysShowDungeonEnd",
 	"instanceKeysHideTitle",
+	-- Progress %
+	"progressTooltipFormat",
+	"progressNameplate",
+	"progressNameplateFormat",
+	"progressNameplateTargetOffsetX",
+	"progressNameplateTargetOffsetY",
+	"progressNameplateOtherOffsetX",
+	"progressNameplateOtherOffsetY",
+	"progressNameplateFontName",
+	"progressNameplateFontSize",
+	"progressNameplateFontColorTarget",
+	"progressNameplateFontColorOther",
+	"progressNameplateOutline",
+	"progressNameplateMonochrome",
+	"progressNameplateSlugRendering",
 }
 
 -- BattleRes
@@ -282,9 +308,104 @@ local battleResSettingsToExport = {
 	"cooldownEdge",
 	"cooldownSwipe",
 	"cooldownInverse",
+	"durationCustomText",
+	"chargesCustomText",
+}
+
+-- PrivateAuras
+local privateAurasSettingsToExport = {
+	"showDispelType",
+	"player",
+	"other",
+	"otherPlayerType",
+	"onlyWhenYouAreTank",
+}
+
+-- CombatTimer
+local combatTimerSettingsToExport = {
+	-- Any Combat
+	"anyCombatDisabled",
+	"anyCombatLocked",
+	"anyCombatWidth",
+	"anyCombatHeight",
+	"anyCombatPosition",
+	"anyCombatFontName",
+	"anyCombatFontSize",
+	"anyCombatMonochrome",
+	"anyCombatOutline",
+	"anyCombatAlign",
+	"anyCombatColor",
+	"anyCombatColorInactive",
+	"anyCombatBackgroundColor",
+	"anyCombatBackgroundColorInactive",
+	"anyCombatBorderColor",
+	"anyCombatBorderColorInactive",
+	"anyCombatBorderSize",
+	"anyCombatBorderOffset",
+	"anyCombatBorderName",
+	"anyCombatInactive",
+	"anyCombatTextFormat",
+	"anyCombatHistoryAmount",
+	"anyCombatHistoryResetConditions",
+	"anyCombatHistoryTimeFormat",
+	"anyCombatHistoryHiddenInCombat",
+	"anyCombatCustomText",
+
+	-- Boss Combat
+	"bossCombatDisabled",
+	"bossCombatLocked",
+	"bossCombatWidth",
+	"bossCombatHeight",
+	"bossCombatPosition",
+	"bossCombatFontName",
+	"bossCombatFontSize",
+	"bossCombatMonochrome",
+	"bossCombatOutline",
+	"bossCombatAlign",
+	"bossCombatColor",
+	"bossCombatColorInactive",
+	"bossCombatBackgroundColor",
+	"bossCombatBackgroundColorInactive",
+	"bossCombatBorderColor",
+	"bossCombatBorderColorInactive",
+	"bossCombatBorderSize",
+	"bossCombatBorderOffset",
+	"bossCombatBorderName",
+	"bossCombatInactive",
+	"bossCombatTextFormat",
+	"bossCombatHistoryAmount",
+	"bossCombatHistoryResetConditions",
+	"bossCombatHistoryTimeFormat",
+	"bossCombatCustomText",
+
+	-- Boss Stages
+	"bossStagesDisabled",
+	"bossStagesLocked",
+	"bossStagesWidth",
+	"bossStagesHeight",
+	"bossStagesPosition",
+	"bossStagesFontName",
+	"bossStagesFontSize",
+	"bossStagesMonochrome",
+	"bossStagesOutline",
+	"bossStagesAlign",
+	"bossStagesColor",
+	"bossStagesColorInactive",
+	"bossStagesBackgroundColor",
+	"bossStagesBackgroundColorInactive",
+	"bossStagesBorderColor",
+	"bossStagesBorderColorInactive",
+	"bossStagesBorderSize",
+	"bossStagesBorderOffset",
+	"bossStagesBorderName",
+	"bossStagesInactive",
+	"bossStagesTextFormat",
+	"bossStagesHistoryTimeFormat",
+	"bossStagesCustomText",
 }
 
 -- Default Options
+local encounterExportOptionsSettings = {}
 local sharingExportOptionsSettings = {
 	exportBarPositions = true,
 	exportMessagePositions = true,
@@ -298,6 +419,8 @@ local sharingExportOptionsSettings = {
 	exportNameplateSettings = true,
 	exportMythicPlusSettings = true,
 	exportBattleResSettings = true,
+	exportPrivateAurasSettings = true,
+	exportCombatTimerSettings = true,
 }
 
 local sharingImportOptionsSettings = {}
@@ -309,6 +432,27 @@ local importedTableData = nil
 -------------------------------------------------------------------------------
 -- Functions
 --
+
+local function getInstanceLabel(id)
+	local raidName = GetRealZoneText(id)
+	if raidName and raidName ~= "" then
+		return raidName
+	end
+	BigWigs:Error('Missing instance name for ID: '..id..', Please report this to the BigWigs authors.')
+    return tostring(id)
+end
+
+local function CopyTable(tbl)
+	local copy = {}
+	for key, value in next, tbl do
+		if type(value) == "table" then
+			copy[key] = CopyTable(value)
+		else
+			copy[key] = value
+		end
+	end
+	return copy
+end
 
 local function exportProfileColorSettings(argsToExport)
 	local export = {}
@@ -394,13 +538,163 @@ do
 			end
 		end
 
+		if requestAll or sharingExportOptionsSettings.exportPrivateAurasSettings then
+			local plugin = BigWigs:GetPlugin("PrivateAuras", true)
+			if plugin then
+				exportOptions["privateAurasSettings"] = exportProfileSettings(privateAurasSettingsToExport, plugin.db.profile)
+			end
+		end
+
+		if requestAll or sharingExportOptionsSettings.exportCombatTimerSettings then
+			local db = BigWigsLoader.db:GetNamespace("CombatTimer", true)
+			if db then
+				exportOptions["combatTimerSettings"] = exportProfileSettings(combatTimerSettingsToExport, db.profile)
+			end
+		end
+
 		local serialized = C_EncodingUtil.SerializeCBOR(exportOptions)
-		local compressed = C_EncodingUtil.CompressString(serialized, Enum.CompressionMethod.Deflate)
+		local compressed = C_EncodingUtil.CompressString(serialized, 0) -- Enum.CompressionMethod.Deflate = 0
 		local encoded = C_EncodingUtil.EncodeBase64(compressed)
 		return sharingVersion..":"..encoded
 	end
 	local _, addonTable = ...
 	addonTable.GetExportString = function(requestAll) return GetExportString(requestAll) end
+end
+
+do
+	local function GetSelectedEncounterExportsFromOptions()
+		local exportSelections = {}
+		for key, value in pairs(encounterExportOptionsSettings) do
+			if value == true then
+				exportSelections[key] = true
+			end
+		end
+		return exportSelections
+	end
+
+	local function GetSelectedEncounterExports(includeRaids, includeSeasonalDungeons, includeExpansionDungeons)
+		local exportSelections = {}
+
+		if includeRaids then
+			for key, value in pairs(BigWigsLoader.zoneTbl) do
+				if key > 0 and value == BigWigsLoader.currentExpansion.name then
+					exportSelections[key] = true
+				end
+			end
+		end
+
+		if includeSeasonalDungeons then
+			for key in pairs(BigWigsLoader.currentExpansion.currentSeason) do
+				exportSelections[key] = true
+			end
+		end
+
+		if includeExpansionDungeons then
+			for key, value in pairs(BigWigsLoader.zoneTbl) do
+				if value == BigWigsLoader.currentExpansion.littleWigsName then
+					exportSelections[key] = true
+				end
+			end
+		end
+
+		return exportSelections
+	end
+
+	local function GetEncounterExportString(selectedEncounters)
+		local exportOptions = {
+			version = bossSharingVersion,
+			bossExport = true,
+			exportTable = {}
+		}
+
+		local colorModule = BigWigs:GetPlugin("Colors")
+		local soundModule = BigWigs:GetPlugin("Sounds")
+
+		for k in pairs(selectedEncounters) do
+			BigWigsLoader:LoadZone(k)
+			local modules = BigWigs:GetBossModulesForInstanceID(k)
+			if modules then
+				exportOptions.exportTable[k] = {}
+				local instanceSettings = exportOptions.exportTable[k]
+				for _, module in ipairs(modules) do
+					if module.SetupOptions then module:SetupOptions() end
+
+					-- Flags
+					if module.db and module.db.profile and module.db.profile.toggles then
+						instanceSettings[module.name] = CopyTable(instanceSettings[module.name] or {})
+						instanceSettings[module.name].flags = module.db.profile.toggles
+					else
+						error(("Module %s does not have a db.profile table."):format(module.name))
+					end
+
+					-- Renames
+					if module.db and module.db.profile and module.db.profile.renames then
+						instanceSettings[module.name] = CopyTable(instanceSettings[module.name] or {})
+						instanceSettings[module.name].renames = module.db.profile.renames
+					end
+
+					-- Colors
+					for colorSettingName, savedModules in pairs(colorModule.db.profile) do
+						for colorSettingsModuleName, settings in pairs(savedModules) do
+							if colorSettingsModuleName == module.name then
+								instanceSettings[module.name].colors = CopyTable(instanceSettings[module.name].colors or {})
+								instanceSettings[module.name].colors[colorSettingName] = settings
+								break
+							end
+						end
+					end
+
+					-- Sounds
+					for soundSettingName, savedSoundModules in pairs(soundModule.db.profile) do
+						for soundSettingsModuleName, settings in pairs(savedSoundModules) do
+							if soundSettingsModuleName == module.name then
+								instanceSettings[module.name].sounds = CopyTable(instanceSettings[module.name].sounds or {})
+								instanceSettings[module.name].sounds[soundSettingName] = settings
+								break
+							end
+						end
+					end
+				end
+			end
+		end
+
+		local serialized = C_EncodingUtil.SerializeCBOR(exportOptions)
+		local compressed = C_EncodingUtil.CompressString(serialized, 0) -- Enum.CompressionMethod.Deflate = 0
+		local encoded = C_EncodingUtil.EncodeBase64(compressed)
+		return bossSharingVersion..":"..encoded
+	end
+	local _, addonTable = ...
+	addonTable.GetSelectedEncounterExportString = function()
+		return GetEncounterExportString(GetSelectedEncounterExportsFromOptions())
+	end
+	addonTable.RequestEncounterExportString = function(includeRaids, includeSeasonalDungeons, includeExpansionDungeons, callback)
+		local selectedEncounters = GetSelectedEncounterExports(includeRaids, includeSeasonalDungeons, includeExpansionDungeons)
+		local exportInstanceQueue = {}
+		for instanceID in pairs(selectedEncounters) do
+			table.insert(exportInstanceQueue, instanceID)
+		end
+
+		local timer
+		local function finalizeRequest()
+			if timer then
+				timer:Cancel()
+			end
+			callback(GetEncounterExportString(selectedEncounters))
+		end
+
+		local function LoadExportInstanceLoop()
+			local nextInstanceID = table.remove(exportInstanceQueue)
+			if not nextInstanceID then
+				return finalizeRequest()
+			end
+			BigWigsLoader:LoadZone(nextInstanceID)
+		end
+
+		timer = BigWigsLoader.CTimerNewTicker(0, LoadExportInstanceLoop)
+	end
+	addonTable.GetEncounterExportString = function(includeRaids, includeSeasonalDungeons, includeExpansionDungeons)
+		return GetEncounterExportString(GetSelectedEncounterExports(includeRaids, includeSeasonalDungeons, includeExpansionDungeons))
+	end
 end
 
 local function isImportStringAvailable()
@@ -412,6 +706,10 @@ local function IsOptionInString(key)
 		return true
 	end
 	return false
+end
+
+local function IsBossImport()
+	return importStringOptions.bossExport
 end
 
 local function IsOptionGroupAvailable(group)
@@ -431,7 +729,8 @@ local function IsOptionGroupAvailable(group)
 		end
 	end
 	if group == "other" then
-		if IsOptionInString("nameplateSettings") or IsOptionInString("mythicPlusSettings") or IsOptionInString("battleResSettings") then
+		if IsOptionInString("nameplateSettings") or IsOptionInString("mythicPlusSettings") or IsOptionInString("battleResSettings") or
+		IsOptionInString("privateAurasSettings") or IsOptionInString("combatTimerSettings") then
 			return true
 		end
 	end
@@ -444,11 +743,63 @@ local function IsOptionGroupAvailable(group)
 end
 
 do
+	local _, addonTable = ...
+
+	local function setupBossOptions(exportOptions)
+		sharingImportOptionsSettings = {}
+
+		local instances = {}
+		for instanceID, modules in pairs(exportOptions.exportTable) do
+			instances[instanceID] = getInstanceLabel(instanceID)
+		end
+
+		local options = {}
+		for k, v in pairs(BigWigsLoader.zoneTbl) do
+			if v == BigWigsLoader.currentExpansion.name and instances[k] then
+				options.raids = options.raids or {
+					type = "multiselect",
+					name = L.raids_section,
+					values = {},
+					order = 10,
+				}
+				options.raids.values[k] = instances[k]
+			end
+		end
+
+		for k, v in pairs(BigWigsLoader.currentExpansion.currentSeason) do
+			if instances[k] then
+				options.seasonaldungeons = options.seasonaldungeons or {
+					type = "multiselect",
+					name = L.seasonal_dungeons_section,
+					values = {},
+					order = 20,
+				}
+				options.seasonaldungeons.values[k] = instances[k]
+			end
+		end
+
+		for k, v in pairs(BigWigsLoader.zoneTbl) do
+			if v == BigWigsLoader.currentExpansion.littleWigsName and instances[k] then
+				options.expansiondungeons = options.expansiondungeons or {
+					type = "multiselect",
+					name = L.expansion_dungeons_section,
+					values = {},
+					order = 30,
+				}
+				options.expansiondungeons.values[k] = instances[k]
+			end
+		end
+
+		addonTable.sharingOptions.importSection.args.bossSettings.args = options
+	end
 
 	local function PreProcess(data)
 		importedTableData = data
-		for k, _ in pairs(data) do
+		for k in next, data do
 			importStringOptions[k] = true
+		end
+		if data.bossExport then
+			setupBossOptions(data)
 		end
 		return true
 	end
@@ -465,14 +816,16 @@ do
 		importedTableData = nil
 
 		local versionPlain, importData = string:match("^(%w+):(.+)$")
-		if versionPlain ~= sharingVersion then return end
-        local decodedForPrint = C_EncodingUtil.DecodeBase64(importData)
-        if not decodedForPrint then return end
-        local decompressed = C_EncodingUtil.DecompressString(decodedForPrint, Enum.CompressionMethod.Deflate)
-        if not decompressed then return end
-        local data = C_EncodingUtil.DeserializeCBOR(decompressed)
+		if (versionPlain ~= sharingVersion and versionPlain ~= bossSharingVersion) then return end
+		local decodedForPrint = C_EncodingUtil.DecodeBase64(importData)
+		if not decodedForPrint then return end
+		local decompressed = C_EncodingUtil.DecompressString(decodedForPrint, 0) -- Enum.CompressionMethod.Deflate = 0
+		if not decompressed then return end
+		local data = C_EncodingUtil.DeserializeCBOR(decompressed)
 		if not data then return end
-		if data.version ~= sharingVersion then return end -- encoded version does not match expected version
+		local expectedVersion = data.bossExport and bossSharingVersion or sharingVersion
+		if versionPlain ~= expectedVersion then return end -- version prefix does not match expected version
+		if data.version ~= expectedVersion then return end -- encoded version does not match expected version
 		local importSucceeded = PreProcess(data)
 		return importSucceeded
 	end
@@ -481,7 +834,7 @@ end
 
 do
 	local comma = (GetLocale() == "zhTW" or GetLocale() == "zhCN") and "，" or ", "
-	local function SaveImportedTable(tableData)
+	local function SaveImportedGeneralSettings(tableData, successCallback)
 		local data = tableData
 		local chatMessages = {}
 		local barPlugin = BigWigs:GetPlugin("Bars")
@@ -543,30 +896,182 @@ do
 				importSettings("importBattleResSettings", "battleResSettings", battleResSettingsToExport, plugin, L.imported_battleres_settings)
 			end
 		end
+		do
+			local plugin = BigWigs:GetPlugin("PrivateAuras", true)
+			if plugin then
+				importSettings("importPrivateAurasSettings", "privateAurasSettings", privateAurasSettingsToExport, plugin, L.imported_privateAuras_settings)
+			end
+		end
+		do
+			local db = BigWigsLoader.db:GetNamespace("CombatTimer", true)
+			if db then
+				importSettings("importCombatTimerSettings", "combatTimerSettings", combatTimerSettingsToExport, {db = db}, L.imported_combattimer_settings)
+			end
+		end
 
 		if #chatMessages == 0 then
 			BigWigs:Print(L.no_import_message)
+			if successCallback then
+				successCallback(true)
+			end
 			return
 		end
 
 		BigWigs:SendMessage("BigWigs_ProfileUpdate")
 		local importMessage = L.import_success:format(table.concat(chatMessages, comma))
 		BigWigs:Print(importMessage)
+		if successCallback then
+			successCallback(true)
+		end
+	end
+
+	local function SaveImportedBossSettings(tableData, successCallback)
+		local data = tableData
+		local chatMessages = {}
+		local soundModule = BigWigs:GetPlugin("Sounds", true)
+		local colorModule = BigWigs:GetPlugin("Colors", true)
+
+		local function ImportSounds(soundSettings, moduleName)
+			if not soundModule then return end
+
+			local sDB = soundModule.db.profile
+			for soundSettingName in next, sDB do
+				if soundSettingName ~= "privateaura" then -- private auras are handled separately inside ImportPrivateAuras
+					if soundSettings and soundSettings[soundSettingName] then
+						sDB[soundSettingName][moduleName] = CopyTable(soundSettings[soundSettingName])
+					else -- wipe to set default
+						sDB[soundSettingName][moduleName] = nil
+					end
+				end
+			end
+		end
+
+		local function ImportPrivateAuras(privateAuraSettings, moduleName)
+			if not soundModule or not privateAuraSettings then return end
+			local sDB = soundModule.db.profile["privateaura"]
+			sDB[moduleName] = CopyTable(privateAuraSettings)
+		end
+
+		local function ImportFlags(flagSettings, module)
+			if module then
+				if module.SetupOptions then module:SetupOptions() end
+				if module.db and module.db.profile and module.db.profile.toggles then
+					for key, value in pairs(module.db.profile.toggles) do
+						if flagSettings and flagSettings[key] then
+							module.db.profile.toggles[key] = flagSettings[key]
+						else -- wipe to set default
+							module.db.profile.toggles[key] = nil
+						end
+					end
+				end
+			end
+		end
+
+		local function ImportRenames(renameSettings, module)
+			if module then
+				if module.SetupOptions then module:SetupOptions() end
+				if module.db and module.db.profile and module.db.profile.renames then
+					for renamesKey, renamesTable in next, renameSettings do
+						if module:IsRenameAvailable(renamesKey) and type(renamesTable) == "table" and #renamesTable == module:GetRenameCount(renamesKey) then
+							for renameCount = 1, module:GetRenameCount(renamesKey) do
+								local renameType = type(renamesTable[renameCount])
+								if renameType == "string" or renameType == "number" then
+									module.db.profile.renames[renamesKey][renameCount] = renamesTable[renameCount]
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+
+		local function ImportColors(colorSettings, moduleName)
+			if not colorModule then return end
+			local cDB = colorModule.db.profile
+			for colorSettingName in next, cDB do
+				for k in next, cDB[colorSettingName][moduleName] do
+					if colorSettings and colorSettings[colorSettingName] and colorSettings[colorSettingName][k] then
+						cDB[colorSettingName][moduleName][k] = CopyTable(colorSettings[colorSettingName][k])
+					else -- wipe to set default
+						cDB[colorSettingName][moduleName][k] = nil
+					end
+				end
+			end
+		end
+
+		local importInstanceQueue = {}
+		for instanceID, modules in pairs(data.exportTable) do
+			if sharingImportOptionsSettings[instanceID] then
+				table.insert(importInstanceQueue, instanceID)
+			end
+		end
+
+		local timer
+		local finalizeImport = function()
+			if timer then
+				timer:Cancel()
+			end
+			importingInstances = false
+			if #chatMessages == 0 then
+				BigWigs:Print(L.no_import_message)
+				if successCallback then
+					successCallback(true)
+				end
+				return
+			end
+
+			BigWigs:SendMessage("BigWigs_ProfileUpdate")
+			local importMessage = L.import_success:format(table.concat(chatMessages, comma))
+			BigWigs:Print(importMessage)
+			if successCallback then
+				successCallback(true)
+			end
+		end
+
+		local function ImportInstanceLoop()
+			local nextInstanceID = table.remove(importInstanceQueue)
+			if not nextInstanceID then
+				return finalizeImport()
+			end
+			BigWigsLoader:LoadZone(nextInstanceID)
+			local modules = data.exportTable[nextInstanceID]
+			for moduleName, settings in pairs(modules) do
+				local module = BigWigs:GetBossModule(moduleName:sub(16))
+				if module and module:IsZoneID(nextInstanceID) then
+					ImportFlags(settings.flags, module)
+					ImportRenames(settings.renames, module)
+
+					ImportColors(settings.colors, moduleName)
+					ImportSounds(settings.sounds, moduleName)
+					ImportPrivateAuras(settings.privateAuras, moduleName)
+				end
+			end
+			table.insert(chatMessages, getInstanceLabel(nextInstanceID))
+		end
+		importingInstances = true
+		timer = BigWigsLoader.CTimerNewTicker(0, ImportInstanceLoop)
 	end
 
 	--- Saves the currently loaded import string to the BigWigs profile.
 	-- After importing a string with :DecodeImportString, this function
 	-- will save the data to the BigWigs profile.
-	function sharingModule:SaveData()
+	function sharingModule:SaveData(successCallback)
 		if not importedTableData then
 			BigWigs:Print(L.no_string_available)
+			if successCallback then
+				successCallback(true)
+			end
 			return
 		end
-		-- Custom Popup to confirm import?
-		SaveImportedTable(importedTableData)
+
+		if IsBossImport() then
+			SaveImportedBossSettings(importedTableData, successCallback)
+		else
+			SaveImportedGeneralSettings(importedTableData, successCallback)
+		end
 	end
 
-	local function ImportStringFromAddOn(string)
+	local function ImportStringFromAddOn(string, successCallback)
 		sharingModule:DecodeImportString(string)
 		sharingImportOptionsSettings.importString = string
 		if IsOptionInString("barPositions") then
@@ -585,7 +1090,7 @@ do
 			sharingImportOptionsSettings.importMessageSettings = true
 		end
 		if IsOptionInString("messageColors") then
-			sharingImportOptionsSettings.messageColors = true
+			sharingImportOptionsSettings.importMessageColors = true
 		end
 		if IsOptionInString("countdownPositions") then
 			sharingImportOptionsSettings.importCountdownPositions = true
@@ -605,7 +1110,18 @@ do
 		if IsOptionInString("battleResSettings") then
 			sharingImportOptionsSettings.importBattleResSettings = true
 		end
-		sharingModule:SaveData()
+		if IsOptionInString("privateAurasSettings") then
+			sharingImportOptionsSettings.importPrivateAurasSettings = true
+		end
+		if IsOptionInString("combatTimerSettings") then
+			sharingImportOptionsSettings.importCombatTimerSettings = true
+		end
+		if IsBossImport() then
+			for instanceID in next, importedTableData.exportTable do
+				sharingImportOptionsSettings[instanceID] = true
+			end
+		end
+		sharingModule:SaveData(successCallback)
 	end
 	local _, addonTable = ...
 	addonTable.SaveImportStringDataFromAddOn = ImportStringFromAddOn
@@ -651,7 +1167,7 @@ local sharingOptions = {
 			},
 			importInfo = {
 				type = "description",
-				name = function() return IsOptionGroupAvailable("any") and L.import_info_active or L.import_info_none end,
+				name = function() return (IsOptionGroupAvailable("any") or IsBossImport()) and L.import_info_active or L.import_info_none end,
 				order = 4.5,
 				hidden = function() return not isImportStringAvailable() and not sharingImportOptionsSettings["importString"] end,
 				width = "full",
@@ -786,6 +1302,35 @@ local sharingOptions = {
 						width = 1,
 						disabled = function() return not IsOptionInString("battleResSettings") or not BigWigs:GetPlugin("BattleRes", true) end,
 					},
+					importPrivateAurasSettings = {
+						type = "toggle",
+						name = L.privateAuras,
+						desc = L.privateAuras_settings_import_desc,
+						order = 4,
+						width = 1,
+						disabled = function() return not IsOptionInString("privateAurasSettings") or not BigWigs:GetPlugin("PrivateAuras", true) end,
+					},
+					importCombatTimerSettings = {
+						type = "toggle",
+						name = L.combatTimerTitle,
+						desc = L.combattimer_settings_import_desc,
+						order = 5,
+						width = 1,
+						disabled = function() return not IsOptionInString("combatTimerSettings") or not BigWigsLoader.db:GetNamespace("CombatTimer", true) end,
+					},
+				},
+			},
+			bossSettings = {
+				type = "group",
+				name = L.encounter_settings,
+				inline = true,
+				order = 25,
+				hidden = function() return (not isImportStringAvailable() or not IsBossImport()) end,
+
+				get = function(i, key) return sharingImportOptionsSettings[key] end,
+				set = function(i, key, value) sharingImportOptionsSettings[key] = value end,
+				args = {
+					-- Filled up with boss settings by the import field
 				},
 			},
 			acceptImportButton = {
@@ -800,6 +1345,7 @@ local sharingOptions = {
 					return (not isImportStringAvailable() and not IsOptionGroupAvailable("any"))
 				end,
 				disabled = function()
+					if importingInstances then return true end
 					local isSomethingSelected = false
 					for k, v in pairs(sharingImportOptionsSettings) do
 						if k ~= "importString" and v then
@@ -816,9 +1362,9 @@ local sharingOptions = {
 			},
 		},
 	},
-	exportSection = {
+	exportCoreSection = {
 		type="group",
-		name = L.export,
+		name = L.export_core,
 		order = 10,
 		get = function(i) return sharingExportOptionsSettings[i[#i]] end,
 		set = function(i, value) sharingExportOptionsSettings[i[#i]] = value end,
@@ -928,8 +1474,8 @@ local sharingOptions = {
 						desc = L.nameplate_settings_export_desc,
 						order = 1,
 						width = 1,
-						get = function(i) return sharingExportOptionsSettings[i[#i]] and BigWigs:GetPlugin("Nameplates", true) end,
-						disabled = function() return not BigWigs:GetPlugin("Nameplates", true) end,
+						get = function(i) return BigWigs:GetPlugin("Nameplates", true) and sharingExportOptionsSettings[i[#i]] end,
+						hidden = function() return not BigWigs:GetPlugin("Nameplates", true) end,
 					},
 					exportMythicPlusSettings = {
 						type = "toggle",
@@ -937,8 +1483,8 @@ local sharingOptions = {
 						desc = L.mythicplus_settings_export_desc,
 						order = 2,
 						width = 1,
-						get = function(i) return sharingExportOptionsSettings[i[#i]] and BigWigsLoader.db:GetNamespace("MythicPlus", true) end,
-						disabled = function() return not BigWigsLoader.db:GetNamespace("MythicPlus", true) end,
+						get = function(i) return BigWigsLoader.db:GetNamespace("MythicPlus", true) and sharingExportOptionsSettings[i[#i]] end,
+						hidden = function() return not BigWigsLoader.db:GetNamespace("MythicPlus", true) end,
 					},
 					exportBattleResSettings = {
 						type = "toggle",
@@ -946,8 +1492,59 @@ local sharingOptions = {
 						desc = L.battleres_settings_export_desc,
 						order = 3,
 						width = 1,
-						get = function(i) return sharingExportOptionsSettings[i[#i]] and BigWigs:GetPlugin("BattleRes", true) end,
-						disabled = function() return not BigWigs:GetPlugin("BattleRes", true) end,
+						get = function(i)
+							local plugin = BigWigs:GetPlugin("BattleRes", true)
+							if plugin and not plugin.db.profile.disabled then
+								return sharingExportOptionsSettings[i[#i]]
+							end
+						end,
+						disabled = function()
+							local plugin = BigWigs:GetPlugin("BattleRes", true)
+							if not plugin or plugin.db.profile.disabled then
+								return true
+							end
+						end,
+						hidden = function() return not BigWigs:GetPlugin("BattleRes", true) end,
+					},
+					exportPrivateAurasSettings = {
+						type = "toggle",
+						name = L.privateAuras,
+						desc = L.privateAuras_settings_export_desc,
+						order = 4,
+						width = 1,
+						get = function(i)
+							local plugin = BigWigs:GetPlugin("PrivateAuras", true)
+							if plugin and (not plugin.db.profile.player.disabled or not plugin.db.profile.other.disabled) then
+								return sharingExportOptionsSettings[i[#i]]
+							end
+						end,
+						disabled = function()
+							local plugin = BigWigs:GetPlugin("PrivateAuras", true)
+							if not plugin or (plugin.db.profile.player.disabled and plugin.db.profile.other.disabled) then
+								return true
+							end
+						end,
+						hidden = function() return not BigWigs:GetPlugin("PrivateAuras", true) end,
+					},
+					exportCombatTimerSettings = {
+						type = "toggle",
+						name = L.combatTimerTitle,
+						desc = L.combattimer_settings_export_desc,
+						order = 5,
+						width = 1,
+						get = function(i)
+							local db = BigWigsLoader.db:GetNamespace("CombatTimer", true)
+							if db and (not db.profile.anyCombatDisabled or not db.profile.bossCombatDisabled or not db.profile.bossStagesDisabled) then
+								return sharingExportOptionsSettings[i[#i]]
+							end
+						end,
+						disabled = function()
+							local db = BigWigsLoader.db:GetNamespace("CombatTimer", true)
+							if not db or (db.profile.anyCombatDisabled and db.profile.bossCombatDisabled and db.profile.bossStagesDisabled) then
+								return true
+							end
+						end,
+						hidden = function() return not BigWigsLoader.db:GetNamespace("CombatTimer", true) end,
 					},
 				},
 			},
@@ -966,7 +1563,78 @@ local sharingOptions = {
 			},
 		},
 	},
+	exportBossSection = {
+		type="group",
+		name = L.export_bosses,
+		order = 20,
+		get = function(i, key) return encounterExportOptionsSettings[key] end,
+		set = function(i, key, value) encounterExportOptionsSettings[key] = value end,
+		args = {
+			exportInfo = {
+				type = "description",
+				name = L.export_bosses_info,
+				order = 1,
+				width = "full",
+			},
+			raidExport = {
+				type = "multiselect",
+				name = L.raids_section,
+				values = function ()
+					local options = {}
+					for k, v in pairs(BigWigsLoader.zoneTbl) do
+						if k > 0 then -- skip world zones
+							if v == BigWigsLoader.currentExpansion.name then
+								options[k] = getInstanceLabel(k)
+							end
+						end
+					end
+					return options
+				end,
+				order = 10,
+			},
+			seasonalDungeonsExport = {
+				type = "multiselect",
+				name = L.seasonal_dungeons_section,
+				values = function ()
+					local options = {}
+					for k, v in pairs(BigWigsLoader.currentExpansion.currentSeason) do
+						options[k] = getInstanceLabel(k)
+					end
+					return options
+				end,
+				order = 20,
+			},
+			expansionDungeonsExport = {
+				type = "multiselect",
+				name = L.expansion_dungeons_section,
+				values = function ()
+					local options = {}
+					for k, v in pairs(BigWigsLoader.zoneTbl) do
+						if v == BigWigsLoader.currentExpansion.littleWigsName then
+							options[k] = getInstanceLabel(k)
+						end
+					end
+					return options
+				end,
+				order = 30,
+			},
+			exportString = {
+				type = "input",
+				multiline = 5,
+				name = L.export_string,
+				desc = L.export_string_desc,
+				order = 100,
+				width = "full",
+				get = function()
+					return addonTable.GetSelectedEncounterExportString()
+				end,
+				set = function() end,
+				control = "NoAcceptMultiline",
+			},
+		},
+	}
 }
 
 addonTable.sharingOptions = sharingOptions
 addonTable.sharingVersion = sharingVersion
+addonTable.bossSharingVersion = bossSharingVersion

@@ -1,0 +1,9 @@
+## Interface: 120000, 120001
+## Title: Bulldoze
+## Notes: Bulldoze default settings on new characters via /bulldoze
+## Author: Alex White
+## Version: 0.1.0
+## IconTexture: Interface\Icons\Ability_Warrior_ShieldCharge
+
+settings.lua
+bulldoze.lua

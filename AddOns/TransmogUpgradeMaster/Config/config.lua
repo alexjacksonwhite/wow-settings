@@ -21,6 +21,7 @@ local GITHUB_TEXTURE = ([[|T%s\github.tga:0|t]]):format(mediaPath);
 local DISCORD_TEXTURE = ([[|T%s\discord.tga:0|t]]):format(mediaPath);
 
 --- @private
+--- @return number
 function Config:GetModuleOrder(moduleName)
     local map = tInvert(self.moduleOrder);
 
@@ -67,9 +68,12 @@ function Config:Init(prettyAddonName, githubRepo, db, defaults, localeTable, mod
     ):AddShownPredicate(function() return not self.isPopoutPanelRefresh; end);
 
     if moduleParent then
+        --- @type NumyConfig_ModuleInfo[]
         local modulesWithConfig = {};
+        --- @type NumyConfig_ModuleInfo[]
         local modulesWithoutConfig = {};
         for moduleName, module in moduleParent:IterateModules() do
+            --- @class NumyConfig_ModuleInfo
             local moduleInfo = { module = module, moduleName = moduleName, order = self:GetModuleOrder(moduleName) };
             if module.BuildConfig then
                 table.insert(modulesWithConfig, moduleInfo);
@@ -112,8 +116,39 @@ function Config:Init(prettyAddonName, githubRepo, db, defaults, localeTable, mod
         table.sort(modulesWithConfig, function(a, b) return a.order < b.order; end);
         for _, moduleInfo in ipairs(modulesWithConfig) do
             local moduleName, module = moduleInfo.moduleName, moduleInfo.module;
-            local expandInitializer, isExpanded = self:MakeExpandableSection(function() return formatModuleName(module:GetName(), self.db.modules[moduleName]); end);
+
+            local variable = self:GetUniqueVariable();
+            local setting = Settings.RegisterAddOnSetting(
+                self.category,
+                variable,
+                moduleName,
+                self.db.modules,
+                Settings.VarType.Boolean,
+                ENABLE,
+                true
+            );
             local changingExpandText = false;
+            local function onChange(_, value)
+                if value then
+                    module:Enable();
+                else
+                    module:Disable();
+                end
+
+                changingExpandText = true;
+                self:NotifyChange();
+                changingExpandText = false;
+                self:NotifyChange();
+            end
+
+            setting:SetValueChangedCallback(onChange)
+            local expandInitializer, isExpanded = self:MakeExpandableSection(
+                function() return formatModuleName(module:GetName(), self.db.modules[moduleName]); end,
+                module:GetDescription(),
+                setting,
+                onChange,
+                L['Enable this module']
+            );
             expandInitializer:AddShownPredicate(function() return not changingExpandText; end);
 
             self.db.moduleDb[moduleName] = self.db.moduleDb[moduleName] or {};
@@ -125,21 +160,11 @@ function Config:Init(prettyAddonName, githubRepo, db, defaults, localeTable, mod
                 ENABLE,
                 moduleName,
                 L['Enable this module'],
-                function(_, value)
-                    if value then
-                        module:Enable();
-                    else
-                        module:Disable();
-                    end
-
-                    changingExpandText = true;
-                    self:NotifyChange();
-                    changingExpandText = false;
-                    self:NotifyChange();
-                end,
+                onChange,
                 true,
                 self.db.modules
             );
+            enableInitializer:AddShownPredicate(function() return not changingExpandText; end);
             configBuilder:SetEnableInitializer(enableInitializer);
 
             securecallfunction(module.BuildConfig, module, configBuilder, moduleDb);
@@ -350,19 +375,30 @@ function Config:ResolveDefaultValue(settingKey, defaultValue)
     return defaultValue;
 end
 
+--- @param options NumyConfig_DropDownOptions|fun(): NumyConfig_DropDownOptions
+--- @param controlType Settings.ControlType?
+--- @param useProxy boolean?
+--- @return fun(): NumyConfig_DropDownOptions
 --- @private
-function Config:FormatOptions(options)
+function Config:FormatOptions(options, controlType, useProxy)
     return function()
         local opts = options;
         if type(opts) == "function" then
             opts = opts()
         end
         local container = Settings.CreateControlTextContainer();
-        for _, option in pairs(opts) do
+        for i, option in ipairs(opts) do
             if type(option) == "string" then
                 option = { text = option, value = option };
             end
-            local added = container:Add(option.value, option.label or option.text, option.tooltip);
+            local added;
+            if controlType == Settings.ControlType.Checkbox then
+                local value = useProxy and i or option.value;
+                added = container:AddCheckbox(value, option.label or option.text, option.tooltip);
+                added._actualValue = option.value;
+            else
+                added = container:Add(option.value, option.label or option.text, option.tooltip);
+            end
             added.text = option.text;
         end
 
@@ -555,13 +591,15 @@ do
     --- @param callback fun(setting: AddOnSettingMixin, value: any)?
     --- @param defaultValue any?
     --- @param overrideTable table?
+    --- @param controlType Settings.ControlType?
+    --- @param useProxy boolean?
     --- @return SettingsListElementInitializer initializer
     --- @return AddOnSettingMixin setting
-    function ConfigBuilderMixin:MakeDropdown(label, settingKey, tooltip, options, callback, defaultValue, overrideTable)
+    function ConfigBuilderMixin:MakeDropdown(label, settingKey, tooltip, options, callback, defaultValue, overrideTable, controlType, useProxy)
         if defaultValue == nil then
             defaultValue = self.defaults[settingKey];
         end
-        local initializer, setting = Config:MakeDropdown(label, settingKey, tooltip, options, defaultValue, overrideTable or self.db);
+        local initializer, setting = Config:MakeDropdown(label, settingKey, tooltip, options, defaultValue, overrideTable or self.db, controlType, useProxy);
         initializer:AddShownPredicate(self.isExpanded);
         if self.defaultCallback then
             setting:SetValueChangedCallback(self.defaultCallback);
@@ -779,15 +817,52 @@ do
     --- @param options NumyConfig_DropDownOptions|fun(): NumyConfig_DropDownOptions
     --- @param defaultValue any?
     --- @param dbTableOverride table?
+    --- @param controlType Settings.ControlType?
+    --- @param useProxy boolean?
     --- @return SettingsListElementInitializer initializer
     --- @return AddOnSettingMixin setting
-    function Config:MakeDropdown(label, settingKey, tooltip, options, defaultValue, dbTableOverride)
+    function Config:MakeDropdown(label, settingKey, tooltip, options, defaultValue, dbTableOverride, controlType, useProxy)
         local variable = self:GetUniqueVariable();
         defaultValue = self:ResolveDefaultValue(settingKey, defaultValue);
 
-        local setting = Settings.RegisterAddOnSetting(self.category, variable, settingKey, dbTableOverride or self.db, type(defaultValue), label, defaultValue);
+        if type(defaultValue) == 'table' and controlType == Settings.ControlType.Checkbox and not useProxy then
+            error("Default value for checkbox dropdowns must be a number value or useProxy must be true.");
+        end
 
-        return Settings.CreateDropdown(self.category, setting, self:FormatOptions(options), tooltip), setting;
+        local dbTable = dbTableOverride or self.db;
+        local opts = self:FormatOptions(options, controlType, useProxy);
+        if controlType == Settings.ControlType.Checkbox and useProxy then
+            local proxy = {};
+            local valueMap = {};
+            for i, option in ipairs(opts()) do
+                valueMap[i] = option._actualValue;
+            end
+            local orig = dbTable
+            setmetatable(proxy, {
+                __index = function()
+                    local value = orig[settingKey];
+                    local mask = 0;
+                    for i, optionValue in pairs(valueMap) do
+                        if value[optionValue] then
+                            mask = bit.bor(mask, bit.lshift(1, i - 1));
+                        end
+                    end
+
+                    return mask;
+                end,
+                __newindex = function(_, _, v)
+                    for i, optionValue in pairs(valueMap) do
+                        orig[settingKey][optionValue] = bit.band(v, bit.lshift(1, i - 1)) > 0;
+                    end
+                end
+            });
+            dbTable = proxy;
+            defaultValue = proxy[settingKey];
+        end
+
+        local setting = Settings.RegisterAddOnSetting(self.category, variable, settingKey, dbTable, type(defaultValue), label, defaultValue);
+
+        return Settings.CreateDropdown(self.category, setting, opts, tooltip), setting;
     end
 
     --- @param label string
@@ -864,16 +939,20 @@ do
     end
 
     --- @param sectionName string|fun(): string
+    --- @param tooltip string?
+    --- @param setting AddOnSettingMixin? # If provided, it'll add a checkbox to the expand box to enable/disable the setting
+    --- @param checkboxTooltip string? # Tooltip for the checkbox; only applies if a setting is provided
     --- @return SettingsExpandableSectionInitializer initializer
     --- @return fun(): boolean isExpanded
-    function Config:MakeExpandableSection(sectionName)
+    function Config:MakeExpandableSection(sectionName, tooltip, setting, onChange, checkboxTooltip)
         local nameGetter = sectionName;
         if type(sectionName) == "string" then
             nameGetter = function() return sectionName; end
         end
         local expandInitializer = CreateFromMixins(SettingsExpandableSectionInitializer);
 
-        local data = { name = nameGetter(), nameGetter = nameGetter, expanded = false };
+        --- @type NumyConfig_ExpandSettingData
+        local data = { name = nameGetter(), nameGetter = nameGetter, expanded = false, setting = setting, tooltip = tooltip, checkboxTooltip = checkboxTooltip };
         expandInitializer:Init("TransmogUpgradeMaster_SettingsExpandTemplate", data);
 
         expandInitializer.GetExtent = ScrollBoxFactoryInitializerMixin.GetExtent
@@ -1198,14 +1277,44 @@ do
 
     TransmogUpgradeMaster_SettingsExpandMixin = CreateFromMixins(SettingsExpandableSectionMixin);
     do
-        --- @class NumyConfig_ExpandMixin: SettingsExpandableSectionTemplate
+        --- @class NumyConfig_ExpandMixin: SettingsExpandableSectionMixin
         local mixin = TransmogUpgradeMaster_SettingsExpandMixin;
 
         --- @param initializer SettingsExpandableSectionInitializer
         function mixin:Init(initializer)
             SettingsExpandableSectionMixin.Init(self, initializer);
+            --- @type NumyConfig_ExpandSettingData
             self.data = initializer.data;
             self:EvaluateVisibility(self.data.expanded);
+
+            local setting = self.data.setting;
+            self.Button.Checkbox:SetShown(setting ~= nil);
+            if setting then
+                self.Button.Checkbox:Init(setting:GetValue());
+                self.Button.Checkbox:SetScript("OnClick", function(checkbox)
+                    local value = checkbox:GetChecked();
+                    setting:SetValue(value);
+                end);
+
+                if self.data.checkboxTooltip then
+                    self.Button.Checkbox:SetTooltipFunc(function()
+                        GameTooltip_AddHighlightLine(SettingsTooltip, self.data.nameGetter());
+                        if self.data.tooltip then
+                            GameTooltip_AddNormalLine(SettingsTooltip, self.data.tooltip);
+                        end
+                        GameTooltip_AddInstructionLine(SettingsTooltip, self.data.checkboxTooltip);
+                    end);
+                end
+            end
+
+            if self.data.tooltip then
+                --self.Tooltip.tooltipXOffset = -800;
+                self.Tooltip.tooltipAnchoring = "ANCHOR_TOP";
+                self.Tooltip:SetTooltipFunc(function()
+                    GameTooltip_AddHighlightLine(SettingsTooltip, self.data.nameGetter());
+                    GameTooltip_AddNormalLine(SettingsTooltip, self.data.tooltip);
+                end);
+            end
         end
 
         function mixin:OnExpandedChanged(expanded)

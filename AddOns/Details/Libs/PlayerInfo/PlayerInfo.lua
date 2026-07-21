@@ -449,16 +449,16 @@ local registerComm = function()
             local encodedData = text
 
             --decode
-            local dataDecoded = C_EncodingUtil.DecodeBase64(encodedData)
-            if (not dataDecoded) then
-                print(red("problem decoding base64 from player:"), sender, "data:", text)
+            local okay, dataDecoded = pcall(C_EncodingUtil.DecodeBase64, encodedData)
+            if (not okay) then
+                --print(red("problem decoding base64 from player:"), sender, "data:", text)
                 return nil
             end
 
             --decompress
-            local dataString = C_EncodingUtil.DecompressString(dataDecoded, Enum.CompressionMethod.Deflate)
-            if (not dataString) then
-                print(red("UncompressedRun(dataDecoded): C_EncodingUtil.DecompressString failed"), "from player:", sender, "data:", text)
+            local okay, dataString = pcall(C_EncodingUtil.DecompressString, dataDecoded, Enum.CompressionMethod.Deflate)
+            if (not okay) then
+                --print(red("UncompressedRun(dataDecoded): C_EncodingUtil.DecompressString failed"), "from player:", sender, "data:", text)
                 return nil
             end
 
@@ -757,9 +757,34 @@ for i = 1, 4 do
     partyUnitIdStringCache[i] = "party" .. i
 end
 
+local refreshCacheUnitId
+local waitSecretDropTicker
+local startWaitSecretDrop = function()
+    if not waitSecretDropTicker then
+        waitSecretDropTicker = C_Timer.NewTicker(1, function(ticker)
+            local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
+            if stateCombat == 0 then
+                refreshCacheUnitId()
+                waitSecretDropTicker:Cancel()
+                waitSecretDropTicker = nil
+            end
+        end)
+    end
+end
+
+--/dump "" .. (issecretvalue(UnitName("player")) and "true" or "false") .. (issecretvalue(UnitName("party1")) and " true" or " false")
+
 ---@type table<string, string> [unitId] = playerName
 local cacheUnitId = {}
-local refreshCacheUnitId = function()
+refreshCacheUnitId = function()
+    if issecretvalue and IsInGroup() then
+        local stateCombat = C_RestrictedActions.GetAddOnRestrictionState(Enum.AddOnRestrictionType.Combat)
+        if stateCombat > 0 then
+            startWaitSecretDrop()
+            return
+        end
+    end
+
     wipe(cacheUnitId)
 
     local amountPlayersInGroup = GetNumGroupMembers()
@@ -810,6 +835,11 @@ local getPlayerInfo = function(playerName)
 
         if (gameVersionHasMythicPlus()) then
             thisPlayerInfo.keystoneInfo = CopyTable(keystoneTablePrototype)
+
+            local summary = C_PlayerInfo.GetPlayerMythicPlusRatingSummary(playerName)
+            if (summary and summary.currentSeasonScore) then
+            	thisPlayerInfo.keystoneInfo.rating = summary.currentSeasonScore
+            end
         end
 
         playerInfoDatabase[playerName] = thisPlayerInfo
@@ -1112,7 +1142,7 @@ do
         for backpackId = 0, 4 do
             for slotId = 1, GetContainerNumSlots(backpackId) do
                 local itemId = GetContainerItemID(backpackId, slotId)
-                if (itemId == LIB_OPEN_RAID_MYTHICKEYSTONE_ITEMID or itemId == 180653) then
+                if (itemId == 151086 or itemId == 180653) then
                     local itemLink = GetContainerItemLink(backpackId, slotId)
                     local destroyedItemLink = itemLink:gsub("|", "")
                     local _, _, _, mythicPlusMapID = strsplit(":", destroyedItemLink)

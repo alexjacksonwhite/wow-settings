@@ -1,8 +1,9 @@
 # Vendor
 
-## [6.1.2-87-g00f9fc1](https://github.com/typicalzergling/vendor/tree/00f9fc18e01a8b5611b1a263b2047fbbbf90b909) (2026-01-19)
-[Full Changelog](https://github.com/typicalzergling/vendor/compare/6.1.2...00f9fc18e01a8b5611b1a263b2047fbbbf90b909) 
+## [6.1.2-88-g86893ad](https://github.com/typicalzergling/vendor/tree/86893ad3ebc92f5c8008bb250c142f5326a37b94) (2026-07-18)
+[Full Changelog](https://github.com/typicalzergling/vendor/compare/6.1.2...86893ad3ebc92f5c8008bb250c142f5326a37b94) 
 
+- Recover latest version  
 - Midnight update and perf improvements  
 - Classic fixes  
 - update for 6.10.1  

@@ -17,6 +17,7 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 
 -- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
+local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 
 local options
 
@@ -53,8 +54,21 @@ function RSMapOptions.GetMapOptions()
 					end,
 					width = "full",
 				},
-				scale = {
+				ignoreWmOnMinimap = {
 					order = 1,
+					type = "toggle",
+					name = string.format(AL["IGNORE_WORLDMAP_SHOW_ON_MINIMAP"], AL["MAP_MENU_SHOW"]),
+					desc = string.format(AL["IGNORE_WORLDMAP_SHOW_ON_MINIMAP_DESC"], AL["MAP_MENU_SHOW"]),
+					get = function() return RSConfigDB.IsIgnoringWorldMapFiltersOnMinimap() end,
+					set = function(_, value)
+						RSConfigDB.SetIgnoringWorldMapFiltersOnMinimap(value)
+						RSMinimap.RefreshAllData(true)
+					end,
+					width = "full",
+					disabled = function() return not RSConfigDB.IsShowingMinimapIcons() end,
+				},
+				scale = {
+					order = 2,
 					type = "range",
 					name = AL["MAP_SCALE_ICONS"],
 					desc = AL["MAP_SCALE_ICONS_DESC"],
@@ -70,7 +84,7 @@ function RSMapOptions.GetMapOptions()
 					disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) end,
 				},
 				minimapscale = {
-					order = 2,
+					order = 3,
 					type = "range",
 					name = AL["MINIMAP_SCALE_ICONS"],
 					desc = AL["MINIMAP_SCALE_ICONS_DESC"],
@@ -88,7 +102,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				icons = {
 					type = "group",
-					order = 3,
+					order = 4,
 					name = AL["MAP_ICONS"],
 					handler = RareScanner,
 					desc = AL["MAP_ICONS_DESC"],
@@ -289,8 +303,19 @@ function RSMapOptions.GetMapOptions()
 							type = "header",
 							name = AL["MAP_INGAME_ICONS"],
 						},
-						displayFilteredIngameIcons = {
+						supportIngameIcons = {
 							order = 19,
+							type = "toggle",
+							name = AL["MAP_SUPPORT_INGAME_ICONS"],
+							desc = AL["MAP_SUPPORT_INGAME_ICONS_DESC"],
+							get = function() return RSConfigDB.IsSupportingMapIcons() end,
+							set = function(_, value)
+								RSConfigDB.SetSupportingMapIcons(value)
+							end,
+							width = "full",
+						},
+						displayFilteredIngameIcons = {
+							order = 20,
 							type = "toggle",
 							name = AL["DISPLAY_MAP_FILTERED_INGAME_ICONS"],
 							desc = AL["DISPLAY_MAP_FILTERED_INGAME_ICONS_DESC"],
@@ -299,12 +324,29 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingFilteredIngameMapIcons(value)
 							end,
 							width = "full",
+							disabled = function() return not RSConfigDB.IsSupportingMapIcons() end,
+						},
+						playerPin = {
+							order = 21,
+							type = "toggle",
+							name = AL["MAP_PLAYER_KEEP_PLAYER_ONTOP"],
+							desc = AL["MAP_PLAYER_KEEP_PLAYER_ONTOP_DESC"],
+							get = function() return RSConfigDB.IsShowingPlayerPinOnTop() end,
+							set = function(_, value)
+								RSConfigDB.SetShowingPlayerPinOnTop(value)
+								if (value) then
+									RSWorldMap:CreatePlayerPin()
+								else
+									RSWorldMap:DisablePlayerPin()
+								end
+							end,
+							width = "full"
 						},
 					},
 				},
 				timers = {
 					type = "group",
-					order = 4,
+					order = 5,
 					name = AL["MAP_TIMERS"],
 					handler = RareScanner,
 					desc = AL["MAP_TIMERS_DESC"],
@@ -364,7 +406,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				searcher = {
 					type = "group",
-					order = 5,
+					order = 6,
 					name = AL["MAP_SEARCHER"],
 					handler = RareScanner,
 					desc = AL["MAP_SEARCHER_DESC"],
@@ -395,13 +437,24 @@ function RSMapOptions.GetMapOptions()
 				}, 
 				waypoints = {
 					type = "group",
-					order = 6,
+					order = 7,
 					name = AL["MAP_WAYPOINTS"],
 					handler = RareScanner,
 					desc = AL["MAP_WAYPOINTS_DESC"],
 					args = {
-						tomtom = {
+						ingame = {
 							order = 0,
+							type = "toggle",
+							name = AL["MAP_WAYPOINT_INGAME"],
+							desc = AL["MAP_WAYPOINT_INGAME_DESC"],
+							get = function() return RSConfigDB.IsAddingWorldMapIngameWaypoints() end,
+							set = function(_, value)
+								RSConfigDB.SetAddingWorldMapIngameWaypoints(value)
+							end,
+							width = "double",
+						},
+						tomtom = {
+							order = 1,
 							type = "toggle",
 							name = AL["MAP_WAYPOINT_TOMTOM"],
 							desc = AL["MAP_WAYPOINT_TOMTOM_DESC"],
@@ -412,22 +465,23 @@ function RSMapOptions.GetMapOptions()
 							width = "double",
 							disabled = function() return not TomTom end,
 						},
-						ingame = {
-							order = 1,
+						waypointUI = {
+							order = 2,
 							type = "toggle",
-							name = AL["MAP_WAYPOINT_INGAME"],
-							desc = AL["MAP_WAYPOINT_INGAME_DESC"],
-							get = function() return RSConfigDB.IsAddingWorldMapIngameWaypoints() end,
+							name = AL["MAP_WAYPOINT_WAYPOINTUI"],
+							desc = AL["MAP_WAYPOINT_WAYPOINTUI_DESC"],
+							get = function() return RSConfigDB.IsAddingWorldMapWaypointUIWaypoints() end,
 							set = function(_, value)
-								RSConfigDB.SetAddingWorldMapIngameWaypoints(value)
+								RSConfigDB.SetAddingWorldMapWaypointUIWaypoints(value)
 							end,
 							width = "double",
-						},
+							disabled = function() return not WaypointUIAPI end,
+						}
 					}
 				},
 				tooltips = {
 					type = "group",
-					order = 7,
+					order = 8,
 					name = AL["MAP_TOOLTIPS"],
 					handler = RareScanner,
 					desc = AL["MAP_TOOLTIPS_DESC"],
@@ -456,6 +510,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingTooltipsOnIngameIcons(value)
 							end,
 							width = "full",
+							disabled = function() return not RSConfigDB.IsSupportingMapIcons() end,
 						},
 						tooltipsExtraInfo = {
 							order = 2,
@@ -524,8 +579,19 @@ function RSMapOptions.GetMapOptions()
 							end,
 							width = "full",
 						},
-						commands = {
+						counters = {
 							order = 8,
+							type = "toggle",
+							name = AL["MAP_TOOLTIPS_COUNTER"],
+							desc = AL["MAP_TOOLTIPS_COUNTER_DESC"],
+							get = function() return RSConfigDB.IsShowingTooltipsCounters() end,
+							set = function(_, value)
+								RSConfigDB.SetShowingTooltipsCounters(value)
+							end,
+							width = "full",
+						},
+						commands = {
+							order = 9,
 							type = "toggle",
 							name = AL["MAP_TOOLTIPS_COMMANDS"],
 							desc = AL["MAP_TOOLTIPS_COMMANDS_DESC"],
@@ -536,7 +602,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						filterState = {
-							order = 9,
+							order = 10,
 							type = "toggle",
 							name = AL["MAP_TOOLTIPS_FILTER_STATE"],
 							desc = AL["MAP_TOOLTIPS_FILTER_STATE_DESC"],
@@ -547,12 +613,12 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						separatorLootAchievements = {
-							order = 10,
+							order = 11,
 							type = "header",
 							name = AL["MAP_TOOLTIPS_LOOT_ACHIEVEMENT"],
 						},
 						lootAchievementsScale = {
-							order = 11,
+							order = 12,
 							type = "range",
 							name = AL["MAP_TOOLTIPS_LOOT_ACHIEVEMENT_SCALE"],
 							desc = AL["MAP_TOOLTIPS_LOOT_ACHIEVEMENT_SCALE_DESC"],
@@ -566,7 +632,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full"
 						},
 						lootAchievementsPosition = {
-							order = 12,
+							order = 13,
 							type = "select",
 							name = AL["MAP_TOOLTIPS_LOOT_ACHIEVEMENT_POSITION"],
 							desc = AL["MAP_TOOLTIPS_LOOT_ACHIEVEMENT_POSITION_DESC"],
@@ -581,7 +647,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				spawnSpots = {
 					type = "group",
-					order = 8,
+					order = 9,
 					name = AL["MAP_SPAWN_SPOTS"],
 					handler = RareScanner,
 					desc = AL["MAP_SPAWN_SPOTS_DESC"],
@@ -590,7 +656,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				animations = {
 					type = "group",
-					order = 9,
+					order = 10,
 					name = AL["MAP_ANIMATIONS"],
 					handler = RareScanner,
 					desc = AL["MAP_ANIMATIONS_DESC"],
@@ -709,7 +775,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				reputation = {
 					type = "group",
-					order = 10,
+					order = 11,
 					name = AL["MAP_REPUTATION"],
 					handler = RareScanner,
 					desc = AL["MAP_REPUTATION_DESC"],
@@ -729,7 +795,7 @@ function RSMapOptions.GetMapOptions()
 				},
 				guidance = {
 					type = "group",
-					order = 11,
+					order = 12,
 					name = AL["MAP_GUIDE"],
 					handler = RareScanner,
 					desc = AL["MAP_GUIDE_DESC"],

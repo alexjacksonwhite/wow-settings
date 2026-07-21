@@ -9,11 +9,23 @@ if not plugin then return end
 -- Locals
 --
 
-local GetInstanceInfo = BigWigsLoader.GetInstanceInfo
 local DoCountdown = BigWigsLoader.DoCountdown
-local zoneTable = BigWigsLoader.zoneTbl
 local isLogging = false
-local IsEncounterInProgress = C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress or IsEncounterInProgress -- XXX 12.0 compat
+local pendingLogStopTimer
+local function cancelLogStop()
+	if pendingLogStopTimer then
+		plugin:CancelTimer(pendingLogStopTimer)
+		pendingLogStopTimer = nil
+	end
+end
+local function scheduleLogStop(delay)
+	cancelLogStop()
+	pendingLogStopTimer = plugin:ScheduleTimer(function()
+		pendingLogStopTimer = nil
+		isLogging = false
+		LoggingCombat(false)
+	end, delay)
+end
 local LibSharedMedia = LibStub("LibSharedMedia-3.0")
 local SOUND = LibSharedMedia.MediaType and LibSharedMedia.MediaType.SOUND or "sound"
 
@@ -93,7 +105,7 @@ do
 		childGroups = "tab",
 		get = function(i) return plugin.db.profile[i[#i]] end,
 		set = function(i, value) plugin.db.profile[i[#i]] = value end,
-		order = 8,
+		order = 10,
 		args = {
 			countType = {
 				type = "select",
@@ -192,7 +204,7 @@ do
 				name = L.keybinding,
 				desc = L.pullKeybindingDesc,
 				order = 13,
-				set = function(a, key)
+				set = function(_, key)
 					plugin.db.profile.keybind = key
 					if not InCombatLockdown() then
 						ClearOverrideBindings(BWPull)
@@ -294,22 +306,58 @@ do
 		self:RegisterMessage("Blizz_StartCountdown")
 		self:RegisterMessage("Blizz_StopCountdown")
 
-		if BigWigsLoader.isRetail then
+		if BigWigsLoader.isRetail or BigWigsLoader.isMists then
 			self:RegisterEvent("CHALLENGE_MODE_START")
+			self:RegisterEvent("CHALLENGE_MODE_COMPLETED")
+			self:RegisterEvent("CHALLENGE_MODE_RESET")
 		end
 	end
 end
 
 function plugin:OnPluginDisable()
+	cancelLogStop()
 	if isLogging then
 		isLogging = false
-		LoggingCombat(isLogging)
+		LoggingCombat(false)
 	end
 end
 
 -------------------------------------------------------------------------------
 -- Event Handlers
 --
+
+local IsEncounterInProgress
+local GetInstanceInfo = BigWigsLoader.GetInstanceInfo
+do
+	local OrigIsEncounterInProgress = BigWigsLoader.IsEncounterInProgress
+	if not BigWigsLoader.isMists then
+		IsEncounterInProgress = OrigIsEncounterInProgress
+	else
+		function IsEncounterInProgress()
+			local _, _, difficulty = GetInstanceInfo()
+			-- During a Mists challenge mode, you can choose to reset it during an active boss encounter.
+			-- Doing so permanently marks you as being in encounter combat until you leave the instance.
+			-- Blizz doesn't seem interested in fixing this, so we'll handle it ourselves by always allowing pull timers in challenge modes.
+			if difficulty == 8 then
+				return false
+			else
+				return OrigIsEncounterInProgress()
+			end
+		end
+	end
+end
+
+local IsChallengeModeActive
+if BigWigsLoader.isRetail or BigWigsLoader.isMists then
+	local GetActiveChallengeMapID = C_ChallengeMode.GetActiveChallengeMapID
+	function IsChallengeModeActive()
+		return GetActiveChallengeMapID() ~= nil
+	end
+else
+	function IsChallengeModeActive()
+		return false
+	end
+end
 
 do
 	local timer, timeLeft = nil, 0
@@ -340,8 +388,9 @@ do
 		end
 	end
 
-	function plugin:Blizz_StartCountdown(_, initiatedBy, timeSeconds, totalTime)
-		if IsEncounterInProgress() then return end -- Doesn't make sense to allow this in combat
+	local zoneTable = BigWigsLoader.zoneTbl
+	function plugin:Blizz_StartCountdown(_, initiatedBy, timeSeconds)
+		if IsEncounterInProgress() or self:IsSecret(initiatedBy) then return end -- We don't want pull timers during encounters or when secret (encounters and M+)
 		local unitToken
 		local _, instanceType, _, _, _, _, _, instanceId = GetInstanceInfo()
 		for unit in self:IterateGroup(true) do
@@ -366,6 +415,7 @@ do
 		BigWigs:Print(L.pullStartedBy:format(name))
 		timer = self:ScheduleRepeatingTimer(printPull, 1)
 		if self.db.profile.combatLog then
+			cancelLogStop()
 			isLogging = true
 			LoggingCombat(isLogging)
 		end
@@ -415,15 +465,27 @@ do
 			self:SendMessage("BigWigs_StopCountdown", self, "pulling time")
 		end
 	end
-	function plugin:CHALLENGE_MODE_START()
-		self:Blizz_StopCountdown() -- Stop any active pull timers when a Mythic+ countdown is started
+end
+
+function plugin:CHALLENGE_MODE_START()
+	self:Blizz_StopCountdown() -- Stop any active pull timers when a Mythic+ countdown is started
+	cancelLogStop() -- A new key starting shouldn't be cut short by a pending stop from the previous one
+	if self.db.profile.combatLog then
+		isLogging = true
+		LoggingCombat(true)
 	end
 end
 
-function plugin:BigWigs_OnBossWin()
+function plugin:CHALLENGE_MODE_COMPLETED()
 	if isLogging then
-		isLogging = false
-		self:SimpleTimer(function() LoggingCombat(false) end, 2) -- Delay to prevent any death events being cut out the log
+		scheduleLogStop(5) -- Delay to prevent any events after the final blow being cut out of the log
+	end
+end
+plugin.CHALLENGE_MODE_RESET = plugin.CHALLENGE_MODE_COMPLETED
+
+function plugin:BigWigs_OnBossWin()
+	if isLogging and not IsChallengeModeActive() then -- Don't stop per-boss during an active Mythic+ key, only when the key itself ends
+		scheduleLogStop(2) -- Delay to prevent any death events being cut out the log
 	end
 end
 
@@ -443,8 +505,12 @@ end
 -- Slash Handler
 --
 
+local InChatMessagingLockdown = C_ChatInfo.InChatMessagingLockdown or function() end -- XXX 12.0 compat
 BigWigsAPI.RegisterSlashCommand("/pull", function(input)
-	if IsEncounterInProgress() then BigWigs:Print(L.encounterRestricted) return end -- Doesn't make sense to allow this in combat
+	if IsEncounterInProgress() or InChatMessagingLockdown() then -- Doesn't make sense to allow this during encounters/M+
+		BigWigs:Print(L.encounterRestricted)
+		return
+	end
 
 	if not IsInGroup() or (IsInGroup(2) and UnitGroupRolesAssigned("player") == "TANK") or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") or (IsInGroup(1) and not IsInRaid()) then -- Solo, tank in LFG, leader, assist, anyone in 5m
 		if not plugin:IsEnabled() then BigWigs:Enable() end

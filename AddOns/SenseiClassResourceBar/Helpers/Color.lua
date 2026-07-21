@@ -62,14 +62,19 @@ function addonTable:GetResourceColor(resource)
             local stagger = UnitStagger("player") or 0
             local maxHealth = UnitHealthMax("player") or 1
 
-            local staggerPercent = (stagger / maxHealth) * 100
-
-            if staggerPercent < 30 then
+            -- Sometimes the stagger is secret (even though Blizzard said it's not), so just skip the computation if secret
+            if issecretvalue(stagger) then
                 resource = "STAGGER_LOW"
-            elseif staggerPercent < 60 then
-                resource = "STAGGER_MEDIUM"
             else
-                resource = "STAGGER_HEAVY"
+                local staggerPercent = (stagger / maxHealth) * 100
+
+                if staggerPercent < 30 then
+                    resource = "STAGGER_LOW"
+                elseif staggerPercent < 60 then
+                    resource = "STAGGER_MEDIUM"
+                else
+                    resource = "STAGGER_HEAVY"
+                end
             end
         end
 
@@ -124,6 +129,10 @@ function addonTable:GetResourceColor(resource)
         color = { r = 0.6, g = 0.8, b = 0.2 }
     elseif resource == "WHIRLWIND" then
         color = { r = 0.2, b = 0.8, g = 0.2 }
+    elseif resource == "ICICLES" then
+        color = { r = 0.020, g = 0.714, b = 0.910 }
+    elseif resource == "FREEZE" then
+        color = { r = 0.100, g = 0.600, b = 0.950 }
     end
 
     -- If not custom, try with power name or id

@@ -1066,6 +1066,56 @@ local localized = {
 ["xmogAltAppearances"] = "Apariencias alternativas",--Alternate Appearances
 ["xmogNoAltAppearances"] = "Sin apariencias alternativas",--No Alternate Appearances
 ["xmogApplySpecificSlots"] = "Aplicar ranuras específicas",--Apply Specific Slots
+
+--v5.0.2
+["TWW_ScorchingConqueror"] = "Scorching Conqueror",--Scorching Conqueror
+["sourceRowModifiedClickSettings"] = "Comportamiento del click en la fila del item",--Item Row Click Operations
+["sourceRowModifiedClickSettingsTT"] = "Cambia lo que hacen los clicks en la fila del item cuando se pulsan diferentes modificadores de teclas.",--Changes what Left-Clicks on the Item Row do when different key modifiers are pressed.
+["sourceRowModifiedClickSettingsTT2"] = "Click derecho siempre abrirá el menú desplegable de Apariencias alternativas para los items que dispongan de una.",--Right-Clicks will always open the Alt Appearances dropdown for items with an Alt Appearance.
+["sourceRowModifiedClickSettings_DoNothing"] = "No hacer nada",--Do Nothing
+["sourceRowModifiedClickSettings_LinkItem"] = "Enlazar el item en el chat",--Link Item in Chat
+["sourceRowModifiedClickSettings_DressUp"] = "Ver en el probador",--View in Dressing Room
+["sourceRowModifiedClickSettings_AltApps"] = "Pasar a la siguiente apariencia alternativa",--Cycle to Next Alt Appearance
+["sourceRowModifiedClickSettings_None"] = "Sin modificador",--No Modifier
+["sourceRowModifiedClickSettings_Ctrl"] = CTRL_KEY_TEXT,--Ctrl (blizz)
+["sourceRowModifiedClickSettings_Shift"] = SHIFT_KEY_TEXT,--Shift (blizz)
+["sourceRowModifiedClickSettings_Alt"] = ALT_KEY_TEXT,--Alt (blizz)
+["Midnight_Dunecloth"] = "Dunecloth",--Dunecloth
+["Midnight_PreyseekerRegalia"] = "Preyseeker's Regalia",--Preyseeker's Regalia
+["Midnight_CollapsedStarRegalia"] = "Collapsed Star Regalia",--Collapsed Star Regalia
+["Midnight_CollapsedStar"] = "Collapsed Star",--Collapsed Star
+["Midnight_LoaBlessedRegalia"] = "Loa-Blessed Regalia",--Loa-Blessed Regalia
+["Midnight_LoaBlessed"] = "Loa-Blessed",--Loa-Blessed
+["Midnight_TwilightRegalia"] = "Twilight Regalia",--Twilight Regalia
+["Midnight_Season1Attire"] = "Midnight Season 1 Attire",--Midnight Season 1 Attire
+["Midnight_Famed"] = "Famed",--Famed
+["Midnight_Skilled"] = "Skilled",--Skilled
+["Midnight_Vaunted"] = "Vaunted",--Vaunted
+["Midnight_Bladed"] = "Bladed",--Bladed
+["Midnight_Abundance"] = "Abundance",--Abundance
+["Midnight_Depthdiver"] = "Depthdiver",--Depthdiver
+["Midnight_Darkened"] = "Darkened",--Darkened
+["Midnight_Nebulous"] = "Nebulous",--Nebulous
+
+--5.0.4
+["TWW_Copper"] = "Copper",--Copper
+["TWW_AscensionArrestor"] = "Ascension Arrestor",--Ascension Arrestor
+["AHDirections3_v5.0.4"] = "3. Haz click en el icono de transfiguración situado en la esquina superior derecha para buscar items.",--3. Click the transmog icon in the upper right corner to search items.
+["TWW_Ethereal"] = "Ethereal",--Ethereal
+["TWW_Lifesurged"] = "Lifesurged",--Lifesurged
+["TWW_Sunscorched"] = "Sunscorched",--Sunscorched
+["TWW_Anubisath"] = "Anubisath",--Anubisath
+["TWW_Sunfury"] = "Sunfury",--Sunfury
+["TWW_Sindorei"] = "Sin'dorei",--Sin'dorei
+["TWW_Queldorei"] = "Quel'dorei",--Quel'dorei
+
+--5.0.5
+["transmogrifierNotFullyUsable"] = "No utilizable totalmente:",--Not Fully Usable:   --used on transmogrifier tooltip
+["transmogrifierMinUsablePerc"] = "Porcentaje mínimo utilizable",--Minimum Percent Usable
+["transmogrifierMinUsablePercTT"] = "Permitir incluir conjuntos que no son totalmente utilizables en este personaje.",--Allows including sets that are not fully usable on this character.
+["transmogrifierMinUsablePercTT2"] = "Los conjuntos que no sean totalmente utilizables aparecerán atenuados y su descripción emergente mostrará información de usabilidad.",--Not Fully Usable sets will be appear dimmed and their tooltip will display usability info.
+["transmogrifierHideNonusableSlots"] = "Ocultar ranuras inutilizables en la vista previa",--Hide Unusable Slots in Preview
+["transmogrifierSortNotFullyUsableLast"] = "Ordenar conjuntos no utilizables totalmente al final",--Sort Not Fully Usable Sets Last
 }
 
 if GetLocale() == "esES" or GetLocale() == "esMX" then

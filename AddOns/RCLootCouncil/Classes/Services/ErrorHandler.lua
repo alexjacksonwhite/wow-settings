@@ -9,6 +9,8 @@ LibStub("AceEvent-3.0"):Embed(ErrorHandler)
 
 local Log = addon.Require("Utils.Log"):Get()
 
+local issecretvalue = issecretvalue or function() return false end -- Classic protection
+
 local private = {
    MAX_STACK_DEPTH = 10,
 }
@@ -113,14 +115,16 @@ function private:IncrementErrorCount (errObj)
 end
 
 function private:SanitizeLine (line)
-   return line and line:gsub("Interface\\AddOns\\", "") or ""
+	if issecretvalue(line) then return line end
+   	return line and line:gsub("Interface\\AddOns\\", "") or ""
 end
 
 function private:DoesErrorExist (err)
-   for _, v in ipairs(self.log or {}) do
-      if v.msg == err then return v end
-   end
-   return false
+	if issecretvalue(err) then return false	end
+	for _, v in ipairs(self.log or {}) do
+		if v.msg == err then return v end
+	end
+	return false
 end
 
 function private:IsRCLootCouncilError (line)

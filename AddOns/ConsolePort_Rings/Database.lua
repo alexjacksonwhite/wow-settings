@@ -1,6 +1,6 @@
 local _, Data, env, db, name = CPAPI.LinkEnv(...);
 ---------------------------------------------------------------
-LibStub('RelaTable')(name, env, false);
+LibStub('RelaTable')(name, env);
 ---------------------------------------------------------------
 -- Add variables to config
 ---------------------------------------------------------------
@@ -9,6 +9,10 @@ env.Variables = {
 	ringAutoExtra = _{Data.Bool(true);
 		name = 'Automatically Bind Extra Items';
 		desc = 'Automatically add tracked quest items and extra spells to main utility ring.';
+	};
+	ringBindCursorItem = _{Data.Bool(true);
+		name = 'Bind Cursor Items';
+		desc = 'Press a ring binding to place a cursor item into the bound ring.';
 	};
 	ringPressAndHold = _{Data.Bool(true);
 		name = 'Press and Hold';

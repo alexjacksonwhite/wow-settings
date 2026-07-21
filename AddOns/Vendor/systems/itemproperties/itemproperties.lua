@@ -65,6 +65,33 @@ local transmog_invtypes = {
     INVTYPE_RANGEDRIGHT = true,
 }
 
+-- Calculate the projected item level after upgrading from currentUpgradeLevel to maxUpgradeLevel
+local function getMaxItemLevelForUpgradeInfo(level, currentUpgradeLevel, maxUpgradeLevel)
+    local steps = maxUpgradeLevel - currentUpgradeLevel
+    if (currentUpgradeLevel == 0) or (steps <= 0) then
+        return level
+    end
+
+    local baseGain = steps * 3
+    local r = level % 13
+
+    local bonuses = 0
+    if r == 6 then
+        bonuses = math.floor((steps + 1) / 4)
+    elseif r == 9 then
+        bonuses = math.floor((steps + 2) / 4)
+    elseif r == 12 then
+        bonuses = math.floor((steps + 3) / 4)
+    elseif r == 3 then
+        bonuses = math.floor(steps / 4)
+    else
+        -- Fallback for unexpected remainders
+        bonuses = math.floor((steps + 1) / 4)
+    end
+
+    return level + baseGain + bonuses
+end
+
 local function isTransmogEquipment(invtype)
     if not invtype then return false end
     return transmog_invtypes[invtype] or false
@@ -187,11 +214,34 @@ local function doGetItemProperties(itemObj, guidOverride, tooltipDataOverride)
             -- upgradeInfo should always have a value, check the track string to see if it is upgradeable.
             if upgradeInfo.trackString then
                 item.IsUpgradeable = true
-                item.MaxLevel = upgradeInfo.maxItemLevel
                 item.UpgradeTrack = upgradeInfo.trackString
-                item.UpgradeLevel = upgradeInfo.currentLevel
+                item.UpgradeLevel = upgradeInfo.currentLevel or 0
                 item.UpgradeMax = upgradeInfo.maxLevel
                 item.IsFullyUpgraded = item.UpgradeLevel == item.UpgradeMax
+                item.MaxLevel = upgradeInfo.maxItemLevel
+
+                -- It is very dumb we have to do this, but Blizzard can't get this right.
+                if (item.MaxLevel == 0) then
+                    item.MaxLevel = getMaxItemLevelForUpgradeInfo(item.Level, item.UpgradeLevel, item.UpgradeMax)
+
+                else
+                    -- Dirty Hack for ItemLevel squish bug. Blizzard did not properly reduce maxItemLevel
+                    -- for upgradeable items. To account for this, we will adjust MaxLevel and apply
+                    -- the squish curve if the diff of item level and max level is higher than it should be.
+                    --[[ Removing this shim - it seems blizzard realized the error and instead made everything 0.
+                    if (item.MaxLevel - item.Level > 50) then
+
+                        -- This is the Midnight Item Squish Curve - 92181
+                        item.MaxLevel = C_CurveUtil.EvaluateGameCurve(92181, item.MaxLevel)
+                    end
+                    ]]
+                end
+
+                if (item.MaxLevel < item.Level) then
+                    -- Something went wrong, leave MaxLevel at a sane value.
+
+                    item.MaxLevel = item.Level
+                end
             end
         end
     end
@@ -225,6 +275,15 @@ local function doGetItemProperties(itemObj, guidOverride, tooltipDataOverride)
             end
         elseif item.BindType == 3 then
             item.IsBindOnUse = true
+        end
+    end
+
+    if IS_RETAIL then
+        -- Dealing with Blizzard not lowering all itemlevels: grey boes.
+        if item.Quality == 0 and item.IsBindOnEquip and item.Level > 200 then
+            -- Apply the curve to items that appear to be obviously not downranked appropriately
+            item.Level = C_CurveUtil.EvaluateGameCurve(92181, item.Level)
+            item.MaxLevel = item.Level
         end
     end
 

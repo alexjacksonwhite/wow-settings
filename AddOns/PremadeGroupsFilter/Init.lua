@@ -199,13 +199,14 @@ C.SETTINGS_DEFAULT = {
     coloredGroupTexts = true,
     compactListEntries = false,
     ratingInfo = true,
+    groupAge = false,
     specIcon = false,
     classCircle = false,
     classBar = false,
     leaderCrown = false,
     missingRoles = false,
     oneClickSignUp = true,
-    persistSignUpNote = true,
+    persistSignUpNote = false,
     signupOnEnter = false,
     skipSignUpDialog = false,
     cancelOldestApp = false,
@@ -359,7 +360,10 @@ function PGF.OnAddonLoaded(name)
 end
 
 function PGF.OnPlayerLogin()
-    PGF.PersistSignUpNote()
+    PGF.InitPersistSignUpNote()
+    if PGF.IsRetail() then
+        PGF.InitCompactListEntries()
+    end
 end
 
 function PGF.OnEvent(self, event, ...)

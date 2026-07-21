@@ -171,7 +171,7 @@ securecall(function() -- Classic Paladin mounts
 		EV.NEW_MOUNT_ADDED = cueMountCheck
 	end
 end)
-securecall(function() -- failing ability rank disambiguation
+securecall(function() -- failing ability disambiguation
 	if not MODERN then
 		return
 	end
@@ -181,6 +181,10 @@ securecall(function() -- failing ability rank disambiguation
 		783, -- druid
 		126892, -- monk
 		372048, -- evoker
+		467553, 467555, -- motherlode teleport
+		439871, 1221172, -- herbalism: green thumb
+		440977, 1223388, -- skinning: sharpen your knife
+		442615, 1226037, -- skinning: carve meat
 	}
 	local function checkForcedIDCastable(id)
 		return not not FindSpellBookSlotBySpellID(id), "forced-id-cast"
@@ -506,6 +510,11 @@ securecall(function() -- K'aresh Phase Diving flight restriction
 		KR:RegisterStateDriver(FLIGHT_BLOCKER, "phasedive", "[in:karesh,noflyable] 1;0")
 	end
 end)
+securecall(function() -- Shadowlands/Maw: require [flyable]
+	if MODERN then
+		KR:RegisterStateDriver(FLIGHT_BLOCKER, "shadowlands", "[in:shadowlands,noflyable] 1;0")
+	end
+end)
 securecall(function() -- TWW dungeon/delve flight restriction
 	if not MODERN then
 		return
@@ -607,9 +616,9 @@ securecall(function() -- Modern: G-99 Breakneck is a fake mount
 	KR:RegisterStateDriver(wf, 'um', '[in:undermine] 1; 0')
 	RW:SetSpellCastableChecker(G99_SPELL_ID, function()
 		if hasUnlockedG99() and inUndermine then
-			return true, "g99-quirk"
+			return true, "q-g99"
 		end
-		return false, "g99-quirk"
+		return false, "q-g99"
 	end)
 	AB:AugmentCategory(AB.L"Mounts", function(_, add)
 		if hasUnlockedG99() then
@@ -647,17 +656,43 @@ securecall(function() -- Classic Mists: [spec:1] is stuck
 	end
 	EV.PLAYER_LOGIN = syncSpec
 end)
-securecall(function() -- Legion Remix: Unraveling Sands gets stuck
-	if not MODERN then
-		return
+securecall(function() -- Modern [12.0]: Nether[-Swept] Drake spell is not castable
+	if not MODERN then return end
+	local NETHER_DRAKE_SID = 3363
+	local NETHER_DRAKE_MID = C_MountJournal.GetMountFromSpell(NETHER_DRAKE_SID)
+	if not NETHER_DRAKE_MID then return end
+	local HAVE_NETHER_DRAKE
+	local function addDrakeEscape()
+		local sn = C_Spell.GetSpellName(NETHER_DRAKE_SID)
+		local abSlot = sn and AB:GetActionSlot("mount", NETHER_DRAKE_MID)
+		if abSlot then
+			RW:SetCastEscapeAction(sn, abSlot, false)
+		end
 	end
-	local GOOD_UNRAVEL_SID, BAD_UNRAVEL_SID = 1232808, 436524
-	function EV:PLAYER_LOGIN()
-		if PlayerGetTimerunningSeasonID() == 2 then
-			local good_cast, bad_cast = "spell:" .. GOOD_UNRAVEL_SID, "spell:" .. BAD_UNRAVEL_SID
-			RW:SetCastAlias(GetSpellInfo(BAD_UNRAVEL_SID) or bad_cast, good_cast)
-			RW:SetCastAlias(bad_cast, good_cast)
+	local function checkDrake()
+		local _,_,_,_,_5, _,_,_,_,_0, isCollected = C_MountJournal.GetMountInfoByID(NETHER_DRAKE_MID)
+		HAVE_NETHER_DRAKE = not not isCollected
+		if HAVE_NETHER_DRAKE then
+			addDrakeEscape()
 		end
 		return "remove"
 	end
+	RW:SetSpellCastableChecker(NETHER_DRAKE_SID, function(_sid, context, _lax)
+		if HAVE_NETHER_DRAKE == nil then
+			checkDrake()
+		end
+		if not HAVE_NETHER_DRAKE then
+			return false, "q-nether-drake-uncold"
+		end
+		local isMountSummonAction = context == 2 or (type(context) == "number" and context % 4 > 1)
+		return isMountSummonAction, "q-nether-drake", not isMountSummonAction
+	end)
+	function EV:NEW_MOUNT_ADDED(mid)
+		if mid == NETHER_DRAKE_MID then
+			HAVE_NETHER_DRAKE = true
+			addDrakeEscape()
+		end
+		return HAVE_NETHER_DRAKE and "remove"
+	end
+	EV.PLAYER_ENTERING_WORLD = checkDrake
 end)

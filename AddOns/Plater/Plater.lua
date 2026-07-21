@@ -87,6 +87,7 @@ local IS_WOW_PROJECT_CLASSIC_WRATH = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpa
 --local IS_WOW_PROJECT_CLASSIC_CATACLYSM = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpansionAtLeast and LE_EXPANSION_CATACLYSM and ClassicExpansionAtLeast(LE_EXPANSION_CATACLYSM)
 local IS_WOW_PROJECT_CLASSIC_MOP = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpansionAtLeast and LE_EXPANSION_MISTS_OF_PANDARIA and ClassicExpansionAtLeast(LE_EXPANSION_MISTS_OF_PANDARIA)
 local IS_WOW_PROJECT_MIDNIGHT = DF.IsAddonApocalypseWow()
+local IS_WOW_PROJECT_MIDNIGHT_API = DF.IsMidnightWowAPI()
 
 local PixelUtil = PixelUtil or DFPixelUtil
 
@@ -741,6 +742,9 @@ Plater.AnchorNamesByPhraseId = {
 					if IsPlayerSpell(328085) then --Blindside
 						lowExecute = 0.35
 					end
+					if IsPlayerSpell(381798) then --Zoldyck Recipe
+						lowExecute = 0.35
+					end
 				
 				elseif (class == "DEATHKNIGHT") then
 					if IsPlayerSpell(343294) then --Soul Reaper
@@ -1182,7 +1186,20 @@ Plater.AnchorNamesByPhraseId = {
 			
 			return playerIsTank
 		else
+			if UnitGroupRolesAssigned then
+				local assignedRole = UnitGroupRolesAssigned ("player")
+				local playerIsTank = assignedRole == "TANK"
+				if not playerIsTank and GetPartyAssignment then
+					playerIsTank = GetPartyAssignment("MAINTANK", "player") or false
+				end
+				if not playerIsTank and IS_WOW_PROJECT_CLASSIC_MOP and GetSpecialization and GetSpecializationRole then
+					local spec = GetSpecialization()
+					playerIsTank = spec and GetSpecializationRole (spec) == "TANK"
+				end
+				return playerIsTank
+			end
 		
+			--fallback
 			local playerIsTank = hasTankAura or false
 		
 			if not hasTankAura then
@@ -1245,6 +1262,14 @@ Plater.AnchorNamesByPhraseId = {
 				return UnitGroupRolesAssigned (unit) == "TANK"
 			end
 		else
+			if UnitGroupRolesAssigned then
+				local assignedRole = UnitGroupRolesAssigned (unit)
+				local unitIsTank = assignedRole == "TANK"
+				if not unitIsTank and GetPartyAssignment then
+					unitIsTank = GetPartyAssignment("MAINTANK", unit) or false
+				end
+				return unitIsTank
+			end
 			return GetPartyAssignment("MAINTANK", unit)
 		end
 	end
@@ -1265,15 +1290,19 @@ Plater.AnchorNamesByPhraseId = {
 	
 	local function UpdatePlayerTankState(hasAura)
 		if (IsPlayerEffectivelyTank(hasAura)) then
-			if not IS_WOW_PROJECT_MIDNIGHT or not issecretvalue(UnitName ("player")) then --MIDNIGHT!!
+			if not IS_WOW_PROJECT_MIDNIGHT then
 				TANK_CACHE [UnitName ("player")] = true
+			else
+				TANK_CACHE ["player"] = true
 			end
 			Plater.PlayerIsTank = true
 		else
-			if not IS_WOW_PROJECT_MIDNIGHT or not issecretvalue(UnitName ("player")) then
+			if not IS_WOW_PROJECT_MIDNIGHT then
 				TANK_CACHE [UnitName ("player")] = false
+			else
+				TANK_CACHE ["player"] = false
 			end
-			if IS_WOW_PROJECT_MAINLINE or IS_WOW_PROJECT_CLASSIC_WRATH or IS_WOW_PROJECT_CLASSIC_MOP then
+			if IS_WOW_PROJECT_MAINLINE then
 				Plater.PlayerIsTank = false
 			else
 				Plater.PlayerIsTank = false or Plater.db.profile.tank_threat_colors
@@ -1295,11 +1324,16 @@ Plater.AnchorNamesByPhraseId = {
 		--search for tanks in the raid
 		if (IsInRaid()) then
 			for i = 1, GetNumGroupMembers() do
-				if (IsUnitEffectivelyTank ("raid" .. i)) then
-					if (not UnitIsUnit ("raid" .. i, "player")) then
-						local unitName = UnitName ("raid" .. i)
-						if unitName ~= UNKNOWN then
-							TANK_CACHE [unitName] = true
+				local unit = "raid" .. i
+				if (IsUnitEffectivelyTank (unit)) then
+					if (not UnitIsUnit (unit, "player")) then
+						if IS_WOW_PROJECT_MIDNIGHT then
+							TANK_CACHE [unit] = true
+						else
+							local unitName = UnitName (unit)
+							if unitName ~= UNKNOWN then
+								TANK_CACHE [unitName] = true
+							end
 						end
 					end
 				end
@@ -1309,11 +1343,16 @@ Plater.AnchorNamesByPhraseId = {
 		--there's only one tank on dungeon but dps may see if a unit is not in the tank aggro
 		elseif (IsInGroup() and Plater.ZoneInstanceType == "party") then
 			for i = 1, GetNumGroupMembers() -1 do
-				if (IsUnitEffectivelyTank ("party" .. i)) then
-					if (not UnitIsUnit ("party" .. i, "player")) then
-						local unitName = UnitName ("party" .. i)
-						if unitName ~= UNKNOWN then
-							TANK_CACHE [unitName] = true
+				local unit = "party" .. i
+				if (IsUnitEffectivelyTank (unit)) then
+					if (not UnitIsUnit (unit, "player")) then
+						if IS_WOW_PROJECT_MIDNIGHT then
+							TANK_CACHE [unit] = true
+						else
+							local unitName = UnitName (unit)
+							if unitName ~= UNKNOWN then
+								TANK_CACHE [unitName] = true
+							end
 						end
 					end
 				end
@@ -1473,7 +1512,7 @@ Plater.AnchorNamesByPhraseId = {
 		
 		Plater.db.profile.use_ui_parent = true
 		Plater.db.profile.use_ui_parent_just_enabled = false
-		Plater.db.profile.ui_parent_scale_tune = 1 / UIParent:GetEffectiveScale()
+		Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT_API and 1 or UIParent:GetEffectiveScale())
 		
 		--call the user to /reload his UI
 		DF:ShowPromptPanel ("Plater profile reset, do you want /reload now (recommended)?", function() ReloadUI() end, function() end, true, 500)
@@ -1489,37 +1528,37 @@ Plater.AnchorNamesByPhraseId = {
 	--~save ~cvar
 	local cvars_to_store = {
 		["NamePlateClassificationScale"] = true,
-		["NamePlateHorizontalScale"] = true,
-		["NamePlateVerticalScale"] = true,
+		["NamePlateHorizontalScale"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["NamePlateVerticalScale"] = not IS_WOW_PROJECT_MIDNIGHT_API,
 		["ShowClassColorInNameplate"] = true,
 		["ShowNamePlateLoseAggroFlash"] = true,
-		["nameplateGlobalScale"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateLargerScale"] = true,
-		["nameplateLargeTopInset"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateLargeBottomInset"] = not IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateGlobalScale"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateLargerScale"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateLargeTopInset"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateLargeBottomInset"] = not IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateMaxDistance"] = true,
 		["nameplatePlayerMaxDistance"] = true,
 		["nameplateMinScale"] = true,
-		["nameplateMotion"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateStackingTypes"] = IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateMotionSpeed"] = not IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateMotion"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateStackingTypes"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateMotionSpeed"] = not IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateOccludedAlphaMult"] = true,
 		["nameplateOtherAtBase"] = true,
-		["nameplateOtherTopInset"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateOtherBottomInset"] = not IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateOtherTopInset"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateOtherBottomInset"] = not IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateOverlapV"] = true,
 		["nameplateOverlapH"] = true,
-		["nameplatePersonalHideDelaySeconds"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplatePersonalShowAlways"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplatePersonalShowInCombat"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplatePersonalShowWithTarget"] = not IS_WOW_PROJECT_MIDNIGHT,
+		["nameplatePersonalHideDelaySeconds"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplatePersonalShowAlways"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplatePersonalShowInCombat"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplatePersonalShowWithTarget"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
 		["nameplateResourceOnTarget"] = (IS_WOW_PROJECT_MAINLINE),
 		["nameplateSelectedScale"] = true,
-		["nameplateSelfAlpha"] = (IS_WOW_PROJECT_MAINLINE),
-		["nameplateSelfBottomInset"] = (IS_WOW_PROJECT_MAINLINE),
-		["nameplateSelfScale"] = (IS_WOW_PROJECT_MAINLINE),
-		["nameplateSelfTopInset"] = (IS_WOW_PROJECT_MAINLINE),
-		["nameplateSimplifiedTypes"] = IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateSelfAlpha"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplateSelfBottomInset"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplateSelfScale"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplateSelfTopInset"] = (IS_WOW_PROJECT_MAINLINE and not IS_WOW_PROJECT_MIDNIGHT_API),
+		["nameplateSimplifiedTypes"] = IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateShowAll"] = true,
 		["nameplateShowEnemies"] = true,
 		["nameplateShowEnemyGuardians"] = true,
@@ -1529,17 +1568,20 @@ Plater.AnchorNamesByPhraseId = {
 		["nameplateShowEnemyTotems"] = true,
 		["nameplateShowFriends"] = true,
 		["nameplateShowFriendlyNPCs"] = true,
-		["nameplateShowFriendlyMinions"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyPets"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyGuardians"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyTotems"] = not IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyPlayerMinions"] = IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyPlayerPets"] = IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyPlayerGuardians"] = IS_WOW_PROJECT_MIDNIGHT,
-		["nameplateShowFriendlyPlayerTotems"] = IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateShowFriendlyMinions"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPets"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyGuardians"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyTotems"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPlayers"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPlayerMinions"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPlayerPets"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPlayerGuardians"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowFriendlyPlayerTotems"] = IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateShowFriendlyBuffs"] = true,
-		["nameplateShowOnlyNames"] = true,
-		["nameplateShowOnlyNameForFriendlyPlayerUnits"] = IS_WOW_PROJECT_MIDNIGHT,
+		["nameplateShowOffscreen"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowOnlyNames"] = not IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateShowOnlyNameForFriendlyPlayerUnits"] = IS_WOW_PROJECT_MIDNIGHT_API,
+		["nameplateUseClassColorForFriendlyPlayerUnitNames"] = IS_WOW_PROJECT_MIDNIGHT_API,
 		["nameplateShowPersonalCooldowns"] = true,
 		["nameplateShowSelf"] = (IS_WOW_PROJECT_MAINLINE),
 		["nameplateTargetBehindMaxDistance"] = true,
@@ -1611,8 +1653,11 @@ Plater.AnchorNamesByPhraseId = {
 	
 	local canSaveCVars = false --only allow storing after plater has restored
 	--on logout or on profile change, or when they are actually set, save some important cvars inside the profile
-	function Plater.SaveConsoleVariables(cvar, value) --private
+	function Plater.SaveConsoleVariables(cvar, value, enumValue) --private
 		if not canSaveCVars then return end
+		if cvar and value and enumValue ~= nil then
+			value = C_CVar.GetCVar(cvar)
+		end
 		
 		--print("save cvars", cvar, value, debugstack())
 		local cvarTable = Plater.db.profile.saved_cvars
@@ -1635,7 +1680,7 @@ Plater.AnchorNamesByPhraseId = {
 			cvar = cvars_to_store_lower[lower(cvar) or "N/A"] -- get right case for storage
 			if cvars_to_store[cvar] then
 				cvarTable [cvar] = Plater.ParseCVarValue(value)
-				local callstack = IS_WOW_PROJECT_MIDNIGHT and debugstack(2) or debugstack() -- starts at "SetCVar" or caller
+				local callstack = IS_WOW_PROJECT_MIDNIGHT_API and debugstack(2) or debugstack() -- starts at "SetCVar" or caller
 				if callstack then
 					local caller, line = callstack:match("\"@([^\"]+)\"%]:(%d+)")
 					if not caller then
@@ -1668,8 +1713,8 @@ Plater.AnchorNamesByPhraseId = {
 			table.sort(orderKeys, cvar_restore_order)
 			
 			for _, CVarName in pairs (orderKeys) do
-				local CVarValue = cvars_to_store[CVarName] and savedCVars [CVarName]
-				if CVarValue then --only restore what we want to store/restore!
+				local CVarValue = savedCVars [CVarName]
+				if cvars_to_store[CVarName] and CVarValue ~= nil then --only restore what we want to store/restore!
 					SetCVar (CVarName, Plater.ParseCVarValue(CVarValue))
 				end
 			end
@@ -1733,6 +1778,7 @@ Plater.AnchorNamesByPhraseId = {
 		DB_AURA_SEPARATE_BUFFS = profile.buffs_on_aura2
 
 		DB_NUMBER_REGION_EAST_ASIA = Plater.db.profile.number_region == "eastasia"
+		platerInternal.ReBuildAbbreviateConfig()
 		
 		DB_TICK_THROTTLE = profile.update_throttle
 		DB_LERP_COLOR = not IS_WOW_PROJECT_MIDNIGHT and profile.use_color_lerp or false
@@ -1942,10 +1988,9 @@ Plater.AnchorNamesByPhraseId = {
 		if (unitFrame and unitFrame.PlaterOnScreen) then
 			--local defaultScale = self:GetEffectiveScale() / self:GetScale()
 			local defaultScale = self:GetEffectiveScale()
-			if IS_WOW_PROJECT_MIDNIGHT then
+			if IS_WOW_PROJECT_MIDNIGHT_API then
 				defaultScale = defaultScale / UIParent:GetEffectiveScale() --MIDNIGHT!! normalize for now
 			end
-			--local defaultScale = UIParent:GetEffectiveScale()
 			
 			if (defaultScale < 0.4) then
 				--assuming the nameplate is in process of being removed from the screen if the scale if lower than .4
@@ -2068,6 +2113,114 @@ Plater.AnchorNamesByPhraseId = {
 			
 		else
 			eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B = "천", "만", "억"
+		end
+
+		platerInternal.abbreviateConfig = C_StringUtil and C_StringUtil.GetDefaultAbbreviationBreakpoints and C_StringUtil.GetDefaultAbbreviationBreakpoints(GetLocale()) -- default it
+		platerInternal.ReBuildAbbreviateConfig = function()
+			if not platerInternal.abbreviateConfig then return end -- if it could not be defaulted, skip this.
+			local myriadK, myriadM, myriadB, myriadT
+			if DB_NUMBER_REGION_EAST_ASIA then
+				-- use the easter locale
+				myriadM, myriadB = eastAsiaMyriads_10k, eastAsiaMyriads_1B
+				platerInternal.abbreviateConfig = {
+					breakpointData = {
+						{
+							breakpoint=1000000000,
+							significandDivisor=100000000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadB
+						}, 
+						{
+							breakpoint=100000000, 
+							significandDivisor=10000000,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadB
+						}, 
+						{
+							breakpoint=100000,
+							significandDivisor=10000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadM
+						}, 
+						{
+							breakpoint=10000,
+							significandDivisor=1000,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadM
+						}
+					}
+				}
+			else
+				-- default to eastern locale
+				myriadK, myriadM, myriadB, myriadT = "K", "M", "B", "T"
+				platerInternal.abbreviateConfig = {
+					breakpointData = {
+						{ 
+							breakpoint=10000000000000,
+							significandDivisor=1000000000000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadT
+						},
+						{
+							breakpoint=1000000000000,
+							significandDivisor=100000000000,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadT
+						},
+						{
+							breakpoint=10000000000,
+							significandDivisor=1000000000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadB
+						},
+						{
+							breakpoint=1000000000,
+							significandDivisor=100000000,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadB 
+						}, 
+						{
+							breakpoint=10000000,
+							significandDivisor=1000000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadM
+						}, 
+						{
+							breakpoint=1000000,
+							significandDivisor=100000,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadM
+						}, 
+						{
+							breakpoint=10000,
+							significandDivisor=1000,
+							fractionDivisor=1,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadK
+						}, 
+						{
+							breakpoint=1000,
+							significandDivisor=100,
+							fractionDivisor=10,
+							abbreviationIsGlobal=false,
+							abbreviation=myriadK
+						}
+					}
+				}
+			end
+		end
+		Plater.GetAbbreviateConfig = function ()
+			return platerInternal.abbreviateConfig
 		end
 
 		function Plater.FormatNumber (number)
@@ -2216,6 +2369,7 @@ Plater.AnchorNamesByPhraseId = {
 			--end
 			
 			--fires when somebody changes faction near the player
+			if IS_WOW_PROJECT_MIDNIGHT and not string.match(unit, "nameplate%d%d?$") then return end
 			---@type plateframe
 			local plateFrame = C_NamePlate.GetNamePlateForUnit (unit, issecure())
 			if (plateFrame) then
@@ -2445,6 +2599,7 @@ Plater.AnchorNamesByPhraseId = {
 		--update the unit name, triggered when the client receives the rest of the information about an unit
 		UNIT_NAME_UPDATE = function (_, unitID)
 			if (unitID) then
+				if IS_WOW_PROJECT_MIDNIGHT and not string.match(unitID, "nameplate%d%d?$") then return end
 				---@type plateframe
 				local plateFrame = C_NamePlate.GetNamePlateForUnit (unitID)
 				if (plateFrame and plateFrame.unitFrame.PlaterOnScreen) then
@@ -2605,6 +2760,9 @@ Plater.AnchorNamesByPhraseId = {
 			if C_CVar and C_CVar.SetCVar then
 				hooksecurefunc(C_CVar, 'SetCVar', Plater.SaveConsoleVariables)
 			end
+			if C_CVar and C_CVar.SetCVarBitfield then
+				hooksecurefunc(C_CVar, 'SetCVarBitfield', Plater.SaveConsoleVariables)
+			end
 			hooksecurefunc('ConsoleExec', function(console)
 				local par1, par2, par3 = console:match('^(%S+)%s+(%S+)%s*(%S*)')
 				if par1 then
@@ -2652,7 +2810,7 @@ Plater.AnchorNamesByPhraseId = {
 			if (Plater.db.profile.use_ui_parent_just_enabled) then
 				Plater.db.profile.use_ui_parent_just_enabled = false
 				if (Plater.db.profile.ui_parent_scale_tune == 0) then
-					Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT and 1 or UIParent:GetEffectiveScale())
+					Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT_API and 1 or UIParent:GetEffectiveScale())
 					Plater.RefreshDBUpvalues()
 					Plater.UpdateAllPlates()
 				end
@@ -2732,7 +2890,9 @@ Plater.AnchorNamesByPhraseId = {
 				---@cast plateFrame plateframe
 				if plateFrame.unitFrame.PlaterOnScreen then
 					local guid
-					if IS_WOW_PROJECT_MIDNIGHT and not issecretvalue(plateFrame [MEMBER_GUID]) then
+					if IS_WOW_PROJECT_MIDNIGHT and (issecretvalue(arg1) or issecretvalue(arg2)) then
+						Plater.UpdateSoftInteractTarget(plateFrame, true) -- just update if any secret...
+					elseif IS_WOW_PROJECT_MIDNIGHT and not issecretvalue(plateFrame [MEMBER_GUID]) then
 						guid = plateFrame [MEMBER_GUID]
 					elseif IS_WOW_PROJECT_MIDNIGHT and not issecretvalue(plateFrame.unitFrame [MEMBER_GUID]) then
 						guid = plateFrame.unitFrame [MEMBER_GUID]
@@ -2834,7 +2994,7 @@ Plater.AnchorNamesByPhraseId = {
 					newUnitFrame:SetAllPoints()
 					newUnitFrame:SetFrameStrata ("BACKGROUND")
 
-					if IS_WOW_PROJECT_MIDNIGHT then
+					if IS_WOW_PROJECT_MIDNIGHT_API then
 						plateFrame:HookScript("OnSizeChanged", Plater.UpdateUIParentScale)
 					end
 					
@@ -2871,11 +3031,23 @@ Plater.AnchorNamesByPhraseId = {
 				
 				-- stacking size for midnight
 				if plateFrame.SetStackingBoundsFrame then
+					unitFrame.hitTestFrame = CreateFrame("Frame", newUnitFrame:GetName() .. "HitTestFrame", unitFrame)
+					unitFrame.hitTestFrame:SetPoint("CENTER", unitFrame, "CENTER", 0, 0)
+
 					unitFrame.stackSizeFrame = CreateFrame("Frame", nil, unitFrame, "BackdropTemplate")
 					local tex = unitFrame.stackSizeFrame:CreateTexture()
 					tex:SetColorTexture(1, 0, 0, 0)
 					tex:SetAllPoints(unitFrame.stackSizeFrame)
 					
+					plateFrame.debugAreaTextureStacking = plateFrame:CreateTexture (nil, "background")
+					plateFrame.debugAreaTextureStacking:SetColorTexture (.1, .7, .1, .5)
+					plateFrame.debugAreaTextureStacking:SetAllPoints(unitFrame.stackSizeFrame)
+					plateFrame.debugAreaTextureStacking:Hide()
+					plateFrame.debugAreaTextStacking = plateFrame:CreateFontString (nil, "artwork", "GameFontNormal")
+					plateFrame.debugAreaTextStacking:SetPoint ("top", plateFrame.debugAreaTextureStacking, "bottom", 0, 1)
+					plateFrame.debugAreaTextStacking:SetText ("valid area for stacking")
+					plateFrame.debugAreaTextStacking:SetTextColor (.1, .7, .1)
+					plateFrame.debugAreaTextStacking:Hide()
 					--unitFrame.stackSizeFrame:SetBackdrop ({bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", tile = true, tileSize = 16, edgeFile = [[Interface\Buttons\WHITE8X8]], edgeSize = 1})
 					--unitFrame.stackSizeFrame:SetBackdropColor (0, 0, 0, 0.5)
 					--unitFrame.stackSizeFrame:SetBackdropBorderColor (0, 0, 0, 1)
@@ -2982,11 +3154,16 @@ Plater.AnchorNamesByPhraseId = {
 			unitFrame.CustomIndicators = {}
 			
 			--> cliclable area debug
-				plateFrame.debugAreaTexture = plateFrame:CreateTexture (nil, "background")
-				plateFrame.debugAreaTexture:SetColorTexture (.1, .1, .1, .834)
+				if IS_WOW_PROJECT_MIDNIGHT_API then
+					plateFrame.debugAreaTexture = plateFrame.unitFrame.hitTestFrame:CreateTexture (nil, "background")
+					plateFrame.debugAreaText = plateFrame.unitFrame.hitTestFrame:CreateFontString (nil, "artwork", "GameFontNormal")
+				else
+					plateFrame.debugAreaTexture = plateFrame:CreateTexture (nil, "background")
+					plateFrame.debugAreaText = plateFrame:CreateFontString (nil, "artwork", "GameFontNormal")
+				end
+				plateFrame.debugAreaTexture:SetColorTexture (.1, .1, .1, .5)
 				plateFrame.debugAreaTexture:SetAllPoints()
 				plateFrame.debugAreaTexture:Hide()
-				plateFrame.debugAreaText = plateFrame:CreateFontString (nil, "artwork", "GameFontNormal")
 				plateFrame.debugAreaText:SetPoint ("bottom", plateFrame.debugAreaTexture, "top", 0, 1)
 				plateFrame.debugAreaText:SetText ("valid area for clicks")
 				plateFrame.debugAreaText:SetTextColor (.7, .7, .7)
@@ -3254,6 +3431,9 @@ Plater.AnchorNamesByPhraseId = {
 				plateFrame.ActorNameSpecial:Hide()
 				
 				local ActorTitleSpecial = unitFrame:CreateFontString (nil, "artwork", "GameFontNormal")
+				if ActorTitleSpecial.SetSmoothScaling then
+					--ActorTitleSpecial:SetSmoothScaling(true)
+				end
 				unitFrame.ActorTitleSpecial = ActorTitleSpecial --alias for scripts
 				plateFrame.ActorTitleSpecial = ActorTitleSpecial
 				PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", ActorNameSpecial, "bottom", 0, -2)
@@ -3262,10 +3442,16 @@ Plater.AnchorNamesByPhraseId = {
 				
 			--> level text
 				local actorLevel = healthBar:CreateFontString (nil, "overlay", "GameFontNormal")
+				if actorLevel.SetSmoothScaling then
+					--actorLevel:SetSmoothScaling(true)
+				end
 				healthBar.actorLevel = actorLevel
 			
 			--> life percent text
 				local lifePercent = healthBar:CreateFontString (nil, "overlay", "GameFontNormal")
+				if lifePercent.SetSmoothScaling then
+					--lifePercent:SetSmoothScaling(true)
+				end
 				lifePercent:SetDrawLayer ("overlay", 5)
 				healthBar.lifePercent = lifePercent
 				
@@ -3415,6 +3601,9 @@ Plater.AnchorNamesByPhraseId = {
 				castBar.FrameOverlay:SetBackdropBorderColor (1, 1, 1, 0)
 				--creates the target name overlay which shows who the unit is targetting while casting (this is disabled by default)
 				castBar.FrameOverlay.TargetName = castBar.FrameOverlay:CreateFontString (nil, "overlay", "GameFontNormal")
+				if castBar.FrameOverlay.TargetName.SetSmoothScaling then
+					--castBar.FrameOverlay.TargetName:SetSmoothScaling(true)
+				end
 				castBar.TargetName = castBar.FrameOverlay.TargetName --alias for scripts
 			
 				--> create the spell color texture
@@ -3529,7 +3718,9 @@ Plater.AnchorNamesByPhraseId = {
 		
 			local plateFrame = C_NamePlate.GetNamePlateForUnit (unitID, true)
 			if (plateFrame) then -- and plateFrame.template == "ForbiddenNamePlateUnitFrameTemplate"
-			
+				if IS_WOW_PROJECT_MIDNIGHT_API then -- don't simplify
+					--C_NamePlateManager.SetNamePlateSimplified(unitID, false) -- some people like them
+				end
 				if (not IS_WOW_PROJECT_MAINLINE) then
 					-- this is for classic cast bars on blizzard default nameplates
 					if GetCVarBool ("nameplateShowOnlyNames") or Plater.db.profile.saved_cvars.nameplateShowOnlyNames == "1" then
@@ -3606,11 +3797,7 @@ Plater.AnchorNamesByPhraseId = {
 			
 			plateFrame [MEMBER_NPCID] = nil
 			plateFrame.unitFrame [MEMBER_NPCID] = nil
-			if IS_WOW_PROJECT_MIDNIGHT then
-				plateFrame [MEMBER_GUID] = UnitGUID (unitID)
-			else
-				plateFrame [MEMBER_GUID] = UnitGUID (unitID) or ""
-			end
+			plateFrame [MEMBER_GUID] = UnitGUID (unitID) or ""
 			plateFrame.unitFrame [MEMBER_GUID] = plateFrame [MEMBER_GUID]
 			
 			if (not isPlayer) then
@@ -3666,16 +3853,6 @@ Plater.AnchorNamesByPhraseId = {
 				--hook the retail nameplate
 				--plateFrame.UnitFrame:HookScript("OnShow", Plater.OnRetailNamePlateShow)
 				hooksecurefunc(plateFrame.UnitFrame, "Show", Plater.OnRetailNamePlateShow)
-				local locked = false
-				hooksecurefunc(plateFrame.UnitFrame, "SetAlpha", function(self)
-					if locked or self:IsForbidden() then
-						return
-					end
-					if ENABLED_BLIZZARD_PLATEFRAMES[tostring(self)] then return end
-					locked = true
-					self:SetAlpha(0)
-					locked = false
-				end)
 				
 				--plateFrame.UnitFrame.HasPlaterHooksRegistered = true
 				HOOKED_BLIZZARD_PLATEFRAMES[blizzardPlateFrameID] = true
@@ -3683,9 +3860,19 @@ Plater.AnchorNamesByPhraseId = {
 			end
 			
 			--MIDNIGHT TESTING
-			if IS_WOW_PROJECT_MIDNIGHT then
+			if IS_WOW_PROJECT_MIDNIGHT_API then
 				--TextureLoadingGroupMixin.AddTexture({ textures = plateFrame.UnitFrame.healthBar }, "capNumericDisplay") -- this is, luckily, baseline now.
 				C_NamePlateManager.SetNamePlateSimplified(unitID, false)
+
+				local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
+				plateFrame.unitFrame.hitTestFrame:SetSize(width, height)
+				plateFrame.unitFrame.hitTestFrame:ClearAllPoints()
+				plateFrame.unitFrame.hitTestFrame:SetPoint("CENTER", plateFrame.unitFrame, "CENTER")
+				if plateFrame:CanChangeHitTestPoints() then
+					plateFrame:ClearAllHitTestPoints()
+					plateFrame:SetAllHitTestPoints(plateFrame.unitFrame.hitTestFrame)
+				end
+
 				
 				local isPlayer = UnitIsPlayer (unitID)
 				local reaction = UnitReaction (unitID, "player")
@@ -3700,31 +3887,6 @@ Plater.AnchorNamesByPhraseId = {
 				reaction = Plater.UnitReaction.UNITREACTION_HOSTILE
 			end
 			
-			if plateFrame.unitFrame.stackSizeFrame then --TODO: MIDNIGHT!!
-				plateFrame.unitFrame.stackSizeFrame:ClearAllPoints()
-				plateFrame.unitFrame.stackSizeFrame:SetParent(isPlateEnabled and plateFrame.unitFrame or plateFrame)
-				plateFrame:SetStackingBoundsFrame(plateFrame.unitFrame.stackSizeFrame)
-				plateFrame.unitFrame.stackSizeFrame:SetAllPoints()
-				
-				--local width, height
-				--local widthScale, heightScale
-				--if actorType == ACTORTYPE_FRIENDLY_PLAYER or actorType == ACTORTYPE_FRIENDLY_NPC then
-				--	width, height = Plater.db.profile.click_space_friendly[1], Plater.db.profile.click_space_friendly[2]
-				--	widthScale, heightScale = Plater.db.profile.click_space_scale_friendly[1], Plater.db.profile.click_space_scale_friendly[2]
-				--else
-				--	width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
-				--	widthScale, heightScale = Plater.db.profile.click_space_scale[1], Plater.db.profile.click_space_scale[2]
-				--end
-				
-				--local offsetW, offsetH = (width - width * widthScale), (height - height * heightScale)
-				
-				--plateFrame.unitFrame.stackSizeFrame:SetPoint("CENTER", isPlateEnabled and plateFrame.unitFrame or plateFrame.UnitFrame, "CENTER", 0, 0)
-				--plateFrame.unitFrame.stackSizeFrame:SetSize(width * widthScale, height * heightScale)
-				--plateFrame.unitFrame.stackSizeFrame:ClearAllPoints()
-				--plateFrame.unitFrame.stackSizeFrame:SetPoint("TOPLEFT", isPlateEnabled and plateFrame.unitFrame or plateFrame, "TOPLEFT", offsetW, -offsetH)
-				--plateFrame.unitFrame.stackSizeFrame:SetPoint("BOTTOMRIGHT", isPlateEnabled and plateFrame.unitFrame or plateFrame, "BOTTOMRIGHT", -offsetW, offsetH)
-			end
-			
 			-- we should clear stuff here, tbh...
 			
 			if isPlateEnabled then
@@ -3734,6 +3896,8 @@ Plater.AnchorNamesByPhraseId = {
 				plateFrame.unitFrame.PlaterOnScreen = false
 				ENABLED_BLIZZARD_PLATEFRAMES[blizzardPlateFrameID] = true
 				plateFrame.unitFrame:Hide()
+				
+				Plater.UpdateStackingSize(plateFrame)
 				
 				local onlyNames = GetCVarBool ("nameplateShowOnlyNames") or Plater.db.profile.saved_cvars.nameplateShowOnlyNames == "1" or GetCVarBool("nameplateShowOnlyNameForFriendlyPlayerUnits") or Plater.db.profile.saved_cvars.nameplateShowOnlyNameForFriendlyPlayerUnits == "1"
 				
@@ -3815,7 +3979,7 @@ Plater.AnchorNamesByPhraseId = {
 			unitFrame.nameplateScaleAdjust = 1
 			
 			if (DB_USE_UIPARENT) then
-				if not IS_WOW_PROJECT_MIDNIGHT then
+				if not IS_WOW_PROJECT_MIDNIGHT_API then
 					plateFrame:HookScript("OnSizeChanged", Plater.UpdateUIParentScale)
 				end
 				Plater.UpdateUIParentScale(plateFrame)
@@ -3839,7 +4003,11 @@ Plater.AnchorNamesByPhraseId = {
 			--ensure castBar is enabled properly when switching actorType or unit (with unit changing, it will be properly enabled)
 			local castBarWasEnabled = (unitFrame.Settings.ShowCastBar and (plateFrame.PreviousUnitType == actorType)) or (unitFrame.unit ~= unitID)
 			unitFrame.Settings.ShowCastBar = true -- reset to default, clearing later.
-		
+			
+			plateFrame.actorType = actorType
+			unitFrame.actorType = actorType
+			unitFrame.ActorType = actorType --exposed to scripts
+			
 			--set the unit
 			unitFrame:SetUnit (unitID)
 			
@@ -3902,7 +4070,7 @@ Plater.AnchorNamesByPhraseId = {
 			unitFrame.IsSelf = nil --value exposed to scripts
 			castBar.IsSelf = nil --value exposed to scripts
 
-			unitFrame.unitName.isRenamed = nil
+			unitFrame.isRenamed = nil
 			
 			plateFrame.PlayerCannotAttack = nil
 			plateFrame.playerGuildName = nil
@@ -3945,10 +4113,7 @@ Plater.AnchorNamesByPhraseId = {
 			end
 			
 			--cache values
-			local unitName = UnitName (unitID)
-			if not IS_WOW_PROJECT_MIDNIGHT then
-				unitName = unitName or ""
-			end
+			local unitName = UnitName (unitID) or ""
 			local unitNameTranslit = unitName
 			if DB_USE_NAME_TRANSLIT and (not IS_WOW_PROJECT_MIDNIGHT or (IS_WOW_PROJECT_MIDNIGHT and not issecretvalue(unitName))) then
 				unitNameTranslit = LibTranslit:Transliterate(unitName, TRANSLIT_MARK)
@@ -4047,7 +4212,7 @@ Plater.AnchorNamesByPhraseId = {
 					plateFrame.PlateConfig = DB_PLATE_CONFIG.player
 					Plater.UpdatePlateFrame (plateFrame, ACTORTYPE_PLAYER, nil, true)
 					--Plater.QuickHealthUpdate (unitFrame) -- ensure up to date, for good measure
-					Plater.OnUpdateHealth (healthBar)
+					Plater.OnUpdateHealth (healthBar, true)
 
 				else
 					--> regular nameplate
@@ -4142,6 +4307,10 @@ Plater.AnchorNamesByPhraseId = {
 							
 							--get threat situation to expose it to scripts already in the nameplate added hook
 							local isTanking, threatStatus, threatpct, threatrawpct, threatValue = UnitDetailedThreatSituation ("player", unitID)
+							if IS_WOW_PROJECT_MIDNIGHT then
+								threatStatus = UnitThreatSituation ("player", unitID)
+								isTanking = (threatStatus or 0) >= 2
+							end
 							unitFrame.namePlateThreatIsTanking = isTanking
 							unitFrame.namePlateThreatStatus = threatStatus
 							unitFrame.namePlateThreatPercent = threatpct or 0
@@ -4153,10 +4322,6 @@ Plater.AnchorNamesByPhraseId = {
 					end
 				end
 			end
-			
-			plateFrame.actorType = actorType
-			unitFrame.actorType = actorType
-			unitFrame.ActorType = actorType --exposed to scripts
 			
 			--sending true to force the color update when the color overrider is enabled
 			Plater.FindAndSetNameplateColor (unitFrame, true)
@@ -4219,7 +4384,7 @@ Plater.AnchorNamesByPhraseId = {
 			unitFrame.PlaterOnScreen = true
 			
 			-- add private aura anchors
-			Plater.HandlePrivateAuraAnchors(plateFrame.unitFrame) -- requires namePlateUnitToken, PlaterOnScreen and IsSelf to be set
+			Plater.HandlePrivateAuraAnchors(plateFrame) -- requires namePlateUnitToken, PlaterOnScreen and IsSelf to be set
 
 			--check if the cast bar test is enabled
 			if (Plater.IsShowingCastBarTest) then
@@ -4333,13 +4498,13 @@ Plater.AnchorNamesByPhraseId = {
 			end
 			
 			plateFrame.unitFrame.PlaterOnScreen = nil
+
+			--remove private aura anchors
+			Plater.HandlePrivateAuraAnchors(plateFrame)
 			
 			--reset auras
 			Plater.ResetAuraContainer (plateFrame.unitFrame.BuffFrame, true, true)
 			Plater.HideNonUsedAuraIcons (plateFrame.unitFrame.BuffFrame)
-			
-			--remove private aura anchors
-			Plater.HandlePrivateAuraAnchors(plateFrame.unitFrame)
 			
 			--tell the framework to execute a cleanup on the unit frame, this is required since Plater set .ClearUnitOnHide to false
 			plateFrame.unitFrame:SetUnit (nil)
@@ -4492,22 +4657,26 @@ Plater.AnchorNamesByPhraseId = {
 			elseif DevTool then
 				DevTool:AddData(self, "protected nameplate...")
 			end
-		elseif IS_WOW_PROJECT_MIDNIGHT then
-			self:SetAlpha(0)
 		else
 			self:Hide()
 		end
 		
 		
-		if not SUPPORT_BLIZZARD_PLATEFRAMES then
+		if not SUPPORT_BLIZZARD_PLATEFRAMES then -- due to aura tracking currently not advised in midnight...
 			-- should be done if events are not needed
 			-- CompactUnitFrame_UnregisterEvents only removes event hanlder functions
-			self:UnregisterAllEvents()
+			if not Plater.db.profile.aura_show_debuff_as_blizzard_does then
+				self:UnregisterAllEvents()
+			end
+			if self.HealthBarsContainer and self.HealthBarsContainer.healthBar then self.HealthBarsContainer.healthBar:UnregisterAllEvents() end
 			if self.castBar then self.castBar:UnregisterAllEvents() end
 		end
 		
 		if (CompactUnitFrame_UnregisterEvents) then
-			CompactUnitFrame_UnregisterEvents (self)
+			if not Plater.db.profile.aura_show_debuff_as_blizzard_does then
+				CompactUnitFrame_UnregisterEvents (self)
+			end
+			if self.HealthBarsContainer and self.HealthBarsContainer.healthBar then CompactUnitFrame_UnregisterEvents(self.HealthBarsContainer.healthBar) end
 			if self.castBar then CompactUnitFrame_UnregisterEvents (self.castBar) end
 		end
 	end
@@ -4550,6 +4719,33 @@ end
 function Plater.OnInit() --private --~oninit ~init
 	LibStub ("AceDBOptions-3.0"):GetOptionsTable (Plater.db, true) -- register this now, to ensure no default "realm", "char - realm" profiles are shown in profiles management
 	
+	-- Inspired by and mostly copied from https://github.com/Cidan/BetterBags/pull/934/, thanks Cidan
+	-- PatchWerk breaks WoW addons by patching _G functions and overwriting addon code.
+	-- Detect it early and force the user to disable it.
+	C_Timer.After(5, function()
+		if C_AddOns.IsAddOnLoaded("PatchWerk") then
+		StaticPopupDialogs["PLATER_PATCHWERK_CONFLICT"] = {
+			text = "Plater has detected that the addon |cFFFF4400PatchWerk|r is loaded.\n\nPatchWerk potentially breaks every WoW addon, even addons it is not configured to patch, by modifying available WoW base API.\nYou must disable PatchWerk entirely for Plater and other addons to work correctly.\n\nYou may ignore this warning at your own risk, in which case Plater will be disabled for compatibility issues with PatchWerk.\nYou may re-enable Plater in your Addons once you have disable PatchWerk.\n\nClick 'Disable & Reload' to disable PatchWerk and reload your UI or 'Ignore' to disable Plater.",
+			button1 = "Disable & Reload",
+			button2 = "Ignore",
+			timeout = 0,
+			whileDead = true,
+			hideOnEscape = false,
+			preferredIndex = 3,
+			OnAccept = function()
+				C_AddOns.DisableAddOn("!PatchWerk")
+				C_AddOns.DisableAddOn("PatchWerk")
+				ReloadUI()
+			end,
+			OnCancel = function()
+				C_AddOns.DisableAddOn("Plater")
+				ReloadUI()
+			end,
+		}
+		StaticPopup_Show("PLATER_PATCHWERK_CONFLICT")
+		end
+	end)
+
 	do
 		local languageCurrentVersion = 1
 		if (not PlaterLanguage) then
@@ -4580,7 +4776,7 @@ function Plater.OnInit() --private --~oninit ~init
 	hooksecurefunc(LibSharedMedia, 'Register', function(_, mediaType, key, data)
 		if not mediaType or type(mediaType) ~= 'string' then return end
 		if mediaType:lower() == 'font' then
-			Plater.UpdateBlizzardNameplateFonts(key)
+			Plater.UpdateBlizzardNameplateFonts(key, true)
 		end
 	end)
 	
@@ -4775,7 +4971,7 @@ function Plater.OnInit() --private --~oninit ~init
 				if not Plater.db.profile.use_ui_parent or Plater.db.profile.ui_parent_scale_tune == 0 then
 					Plater.db.profile.use_ui_parent = true
 					--adjust the fine tune to player's screen scale
-					Plater.db.profile.ui_parent_scale_tune = 1 / UIParent:GetEffectiveScale()
+					Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT_API and 1 or UIParent:GetEffectiveScale())
 					Plater.db.profile.use_ui_parent_just_enabled = false
 					Plater.RefreshDBUpvalues()
 					Plater.UpdateAllPlates()
@@ -4922,9 +5118,8 @@ function Plater.OnInit() --private --~oninit ~init
 		--self if the nameplate driver frame: _G.NamePlateDriverFrame
 		--at the moment self isn't being used ~personal
 		function Plater.UpdatePersonalBar (self)
-			if IS_WOW_PROJECT_MIDNIGHT then return end
 			local showSelf = GetCVarBool ("nameplateShowSelf") and Plater.db.profile.plate_config.player.module_enabled
-			if (not showSelf) then
+			if (not showSelf or IS_WOW_PROJECT_MIDNIGHT) then
 				if PlaterDBChr.resources_on_target then
 					Plater.UpdateResourceFrame()
 				end
@@ -5009,33 +5204,78 @@ function Plater.OnInit() --private --~oninit ~init
 				return Plater.UpdatePersonalBar (self)
 			end)
 			
-			--[[ -- fuck things up a bit...
-			hooksecurefunc (NamePlateBaseMixin, "OnAdded", function(self, namePlateUnitToken, driverFrame)
-				local plateFrame = C_NamePlate.GetNamePlateForUnit (namePlateUnitToken)
-				Plater.OnRetailNamePlateShow(plateFrame.UnitFrame)
-			end)
-			
-			hooksecurefunc (NamePlateDriverFrame, "OnNamePlateAdded", function(self, namePlateUnitToken)
-				if not ENABLED_BLIZZARD_PLATEFRAMES[tostring(frame)] then
-					local plateFrame = C_NamePlate.GetNamePlateForUnit (namePlateUnitToken)
-					DevTool:AddData(plateFrame, "OnNamePlateAdded")
-					C_Timer.After(0, function() Plater.OnRetailNamePlateShow(plateFrame.UnitFrame) end)
-				end
-			end)
-			hooksecurefunc ("DefaultCompactNamePlateFrameSetupInternal", function(frame)
-				DevTool:AddData(frame, "DefaultCompactNamePlateFrameSetupInternal")
-				if not ENABLED_BLIZZARD_PLATEFRAMES[tostring(frame)] then
-					
-					--Plater.OnRetailNamePlateShow (frame)
-				end
-			end)
-			--]]
+			if IS_WOW_PROJECT_MIDNIGHT_API then
+				
+				--Nameplate base options tables: NamePlateFriendlyFrameOptions / NamePlateEnemyFrameOptions
+				hooksecurefunc(NamePlateDriverFrame, "OnNamePlateAdded", function(_, unit)
+					if not unit:match("^nameplate") then return end
+					local profile = Plater.db.profile
+					if not profile.blizzard_nameplate_font_override_enabled then return end
+					local plateFrame = C_NamePlate.GetNamePlateForUnit(unit, issecure())
+					if not plateFrame then
+						Plater.UpdateBlizzardNameplateFonts(true)
+					else
+						DF:SetFontFace (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font)
+						DF:SetFontOutline (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_outline)
+						DF:SetFontSize (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_size)
+					end
+				end)
+				hooksecurefunc(NamePlatePreviewMixin, "ShowPreviewNamePlateCastBar", function()
+					if not Plater.db.profile.blizzard_nameplate_font_override_enabled then return end
+					Plater.UpdateBlizzardNameplateFonts(true)
+					C_Timer.After(0.1, function ()
+						Plater.UpdateBlizzardNameplateFonts(true)
+					end)
+				end)
+				hooksecurefunc(NamePlateDriverFrame, "UpdateNamePlateSize", function()
+					if not Plater.db.profile.blizzard_nameplate_font_override_enabled then return end
+					Plater.UpdateBlizzardNameplateFonts(true)
+					C_Timer.After(0.1, function ()
+						Plater.UpdateBlizzardNameplateFonts(true)
+					end)
+				end)
+				hooksecurefunc(NamePlateUnitFrameMixin, "UpdateNameClassColor", function(self)
+					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
+					if not plateFrame then -- secure in dungeon
+						--local onlyNamesEnabled = GetCVarBool("nameplateShowOnlyNames") or GetCVarBool("nameplateShowOnlyNameForFriendlyPlayerUnits")
+
+						if not UnitIsPlayer(self.unit) then
+							if Plater.db.profile.hide_friendly_npc_healthbar then
+								TextureLoadingGroupMixin.AddTexture({ textures = self.HealthBarsContainer.healthBar }, "showOnlyName")
+								TextureLoadingGroupMixin.AddTexture({ textures = self.castBar }, "showOnlyName")
+								TextureLoadingGroupMixin.AddTexture({ textures = self.castBar }, "widgetsOnly")
+							else
+								TextureLoadingGroupMixin.RemoveTexture({ textures = self.HealthBarsContainer.healthBar }, "showOnlyName")
+								TextureLoadingGroupMixin.RemoveTexture({ textures = self.castBar }, "showOnlyName")
+								TextureLoadingGroupMixin.RemoveTexture({ textures = self.castBar }, "widgetsOnly")
+								--TextureLoadingGroupMixin.RemoveTexture({ textures = self }, "explicitIsPlayer")
+							end
+							--TextureLoadingGroupMixin.AddTexture({ textures = self }, "explicitIsPlayer")
+						end
+						TextureLoadingGroupMixin.AddTexture({ textures = self.optionTable }, "colorNameBySelection")
+					end
+				end)
+				hooksecurefunc(NamePlateUnitFrameMixin, "UpdateIsFriend", function(self)
+					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
+					if not plateFrame and not self:IsFriend() then
+						TextureLoadingGroupMixin.RemoveTexture({ textures = self }, "isPlayer")
+					end
+				end)
+				hooksecurefunc(NamePlateUnitFrameMixin, "OnUnitSet", function(self)
+					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
+					if not plateFrame then -- secure in dungeon
+						local onlyNamesEnabled = GetCVarBool("nameplateShowOnlyNames") or GetCVarBool("nameplateShowOnlyNameForFriendlyPlayerUnits")
+						if onlyNamesEnabled then
+							TextureLoadingGroupMixin.AddTexture({ textures = self }, "showOnlyName")
+						end
+					end
+				end)
+			end
 			
 		end
 
 		--update the resource location and anchor
 		function Plater.UpdateResourceFrame()
-			if IS_WOW_PROJECT_NOT_MAINLINE then return end
 			--this holds a reference of the current resource frame anchored into the 'target' namepate
 			--it is used when checking if the unit has auras to move the resources up to make room for the auras
 			Plater.CurrentTargetResourceFrame = nil
@@ -5043,7 +5283,7 @@ function Plater.OnInit() --private --~oninit ~init
 			local showSelf = GetCVarBool ("nameplateShowSelf") and Plater.db.profile.plate_config.player.module_enabled
 			local onCurrentTarget = PlaterDBChr.resources_on_target
 			
-			if (not showSelf) then
+			if (not showSelf or IS_WOW_PROJECT_MIDNIGHT) then
 				if (not onCurrentTarget) then
 					return
 				end
@@ -5166,11 +5406,16 @@ function Plater.OnInit() --private --~oninit ~init
 		Plater.UpdateBaseNameplateOptions()
 		
 		--this function is declared inside 'NamePlateDriverMixin' at Blizzard_NamePlates.lua
-		hooksecurefunc (NamePlateDriverFrame, "UpdateNamePlateOptions", function()
-			Plater.UpdateSelfPlate()
-			Plater.UpdateBaseNameplateOptions()
-			Plater.UpdatePlateClickSpace()
-		end)
+		if NamePlateDriverFrame and NamePlateDriverFrame.UpdateNamePlateOptions then
+			hooksecurefunc (NamePlateDriverFrame, "UpdateNamePlateOptions", function()
+				Plater.UpdateSelfPlate()
+				Plater.UpdateBaseNameplateOptions()
+				Plater.UpdatePlateClickSpace()
+				C_Timer.After(0.1, function ()
+					Plater.UpdateBlizzardNameplateFonts(true)
+				end)
+			end)
+		end
 		
 		--this might come in useful
 		function Plater.SetNamePlatePreferredClickInsets(nameplateType, left, right, top, bottom)
@@ -5179,14 +5424,12 @@ function Plater.OnInit() --private --~oninit ~init
 					C_NamePlate.SetNamePlateFriendlyPreferredClickInsets (left or 0, right or 0, top or 0, bottom or 0)
 				elseif nameplateType == "enemy" then
 					C_NamePlate.SetNamePlateEnemyPreferredClickInsets (left or 0, right or 0, top or 0, bottom or 0)
-				elseif nameplateType == "player" then
-					C_NamePlate.SetNamePlateSelfPreferredClickInsets (left or 0, right or 0, top or 0, bottom or 0)
 				end
 			else
 				C_Timer.After(1, function() Plater.SetNamePlatePreferredClickInsets(nameplateType, left, right, top, bottom) end)
 			end
 		end
-		if not IS_WOW_PROJECT_MIDNIGHT then
+		if not IS_WOW_PROJECT_MIDNIGHT_API and NamePlateDriverFrame and NamePlateDriverFrame.namePlateSetInsetFunctions then
 			hooksecurefunc(NamePlateDriverFrame.namePlateSetInsetFunctions, "friendly", function()
 				--C_NamePlate.SetNamePlateFriendlyPreferredClickInsets (0, 0, 0, 0)
 				Plater.SetNamePlatePreferredClickInsets("friendly", 0, 0, 0, 0)
@@ -5195,12 +5438,6 @@ function Plater.OnInit() --private --~oninit ~init
 				--C_NamePlate.SetNamePlateEnemyPreferredClickInsets (0, 0, 0, 0)
 				Plater.SetNamePlatePreferredClickInsets("enemy", 0, 0, 0, 0)
 			end)
-			if IS_WOW_PROJECT_MAINLINE then
-				hooksecurefunc(NamePlateDriverFrame.namePlateSetInsetFunctions, "player", function()
-					--C_NamePlate.SetNamePlateSelfPreferredClickInsets (0, 0, 0, 0)
-					Plater.SetNamePlatePreferredClickInsets("player", 0, 0, 0, 0)
-				end)
-			end
 		end
 		
 
@@ -5267,7 +5504,7 @@ function Plater.OnInit() --private --~oninit ~init
 				
 				castBar.playedFinishedTest = nil
 				
-				if IS_WOW_PROJECT_MIDNIGHT then
+				if IS_WOW_PROJECT_MIDNIGHT_API then
 					local durationObject = C_DurationUtil.CreateDuration()
 					durationObject:SetTimeFromEnd(castBar.spellEndTime , castBar.maxValue, 1)
 					castBar.durationObject = durationObject
@@ -5303,6 +5540,9 @@ function Plater.OnInit() --private --~oninit ~init
 				local textString = castBar.FrameOverlay.TargetName
 				textString:Show()
 				textString:SetText("Target Name")
+
+				--attempt to stop designer from restarting the cast bar
+				castBar.castID = "PLATER_TEST_" .. GetTime()
 			end
 		end
 		
@@ -5430,10 +5670,7 @@ function Plater.OnInit() --private --~oninit ~init
 			local icon = castBar.Icon
 			local unitFrame = castBar.unitFrame
 			local borderShield = castBar.BorderShield
-			
-			castBar:UpdateInterruptState() -- ensure icon is shown as appropriate
-			borderShield:Show()
-			
+
 			--icon:SetDrawLayer ("OVERLAY", 5)
 			--borderShield:SetDrawLayer ("OVERLAY", 6)
 			local castBarHeight = castBar:GetHeight()
@@ -5448,6 +5685,14 @@ function Plater.OnInit() --private --~oninit ~init
 					borderShield:SetDesaturated (true)
 					PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
 
+					local actorType = unitFrame.actorType
+					local plateConfigs = DB_PLATE_CONFIG [actorType]
+					local isInCombat = profile.use_player_combat_state and PLAYER_IN_COMBAT or unitFrame.InCombat
+					local castBarConfigKey, healthBarConfigKey = Plater.GetHashKey (isInCombat)
+					local healthBarHeight = unitFrame.customHealthBarHeight or (plateConfigs and plateConfigs [healthBarConfigKey][2]) or 0
+					castBarHeight = unitFrame.customCastBarHeight or (plateConfigs and plateConfigs [castBarConfigKey][2]) or 0
+					local castBarOffSetY = plateConfigs and plateConfigs.castbar_offset or 0
+
 					local height
 					if (profile.castbar_icon_attach_to_side == "left") then
 						if (profile.castbar_icon_size == "same as castbar") then
@@ -5456,26 +5701,18 @@ function Plater.OnInit() --private --~oninit ~init
 							
 							PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
 							
-							height = castBar:GetHeight()
+							height = castBarHeight
 
 						elseif (profile.castbar_icon_size == "same as castbar plus healthbar") then
-							local actorType = unitFrame.actorType
-							local plateConfigs = DB_PLATE_CONFIG [actorType]
-							local isInCombat = profile.use_player_combat_state and PLAYER_IN_COMBAT or unitFrame.InCombat
-							local castBarConfigKey, healthBarConfigKey, manaConfigKey = Plater.GetHashKey (isInCombat)
-
-							local healthBarHeight = unitFrame.customHealthBarHeight or (plateConfigs and plateConfigs [healthBarConfigKey][2]) or 0
-							local castBarOffSetY = plateConfigs and plateConfigs.castbar_offset or 0
-							
 							if castBarOffSetY > healthBarHeight then
 								icon:SetPoint("topright", castBar, "topleft", profile.castbar_icon_x_offset, 0)
 								icon:SetPoint("bottomright", unitFrame.healthBar, "bottomleft", profile.castbar_icon_x_offset, 0)
+								height = castBarHeight + healthBarHeight - castBarOffSetY
 							else
 								icon:SetPoint("topright", unitFrame.healthBar, "topleft", profile.castbar_icon_x_offset, 0)
 								icon:SetPoint("bottomright", castBar, "bottomleft", profile.castbar_icon_x_offset, 0)
+								height = castBarHeight + healthBarHeight + castBarOffSetY
 							end
-							
-							height = castBar:GetHeight() + unitFrame.healthBar:GetHeight()
 							
 							PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
 						end
@@ -5487,26 +5724,18 @@ function Plater.OnInit() --private --~oninit ~init
 							
 							PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
 							
-							height = castBar:GetHeight()
+							height = castBarHeight
 
 						elseif (profile.castbar_icon_size == "same as castbar plus healthbar") then
-							local actorType = unitFrame.actorType
-							local plateConfigs = DB_PLATE_CONFIG [actorType]
-							local isInCombat = profile.use_player_combat_state and PLAYER_IN_COMBAT or unitFrame.InCombat
-							local castBarConfigKey, healthBarConfigKey, manaConfigKey = Plater.GetHashKey (isInCombat)
-
-							local healthBarHeight = unitFrame.customHealthBarHeight or (plateConfigs and plateConfigs [healthBarConfigKey][2]) or 0
-							local castBarOffSetY = plateConfigs and plateConfigs.castbar_offset or 0
-							
 							if castBarOffSetY > healthBarHeight then
 								icon:SetPoint("topleft", castBar, "topright", profile.castbar_icon_x_offset, 0)
 								icon:SetPoint("bottomleft", unitFrame.healthBar, "bottomright", profile.castbar_icon_x_offset, 0)
+								height = castBarHeight + healthBarHeight - castBarOffSetY
 							else
 								icon:SetPoint("topleft", unitFrame.healthBar, "topright", profile.castbar_icon_x_offset, 0)
 								icon:SetPoint("bottomleft", castBar, "bottomright", profile.castbar_icon_x_offset, 0)
+								height = castBarHeight + healthBarHeight + castBarOffSetY
 							end
-							
-							height = castBar:GetHeight() + unitFrame.healthBar:GetHeight()
 							
 							PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
 						end
@@ -5518,8 +5747,11 @@ function Plater.OnInit() --private --~oninit ~init
 					else
 						icon:SetWidth(height)
 					end
+
+					castBar:UpdateInterruptState() -- ensure icon is shown as appropriate
 				else
 					icon:Hide()
+					borderShield:SetTexture (nil)
 					borderShield:Hide()
 				end
 			else
@@ -5528,13 +5760,23 @@ function Plater.OnInit() --private --~oninit ~init
 				PixelUtil.SetSize (icon, castBarHeight, castBarHeight)
 				
 				--setup non interruptible cast shield
-				borderShield:SetTexture ([[Interface\ACHIEVEMENTFRAME\UI-Achievement-Progressive-IconBorder]])
-				borderShield:SetTexCoord (5/64, 37/64, 1/64, 36/64)
+				--borderShield:SetTexture ([[Interface\ACHIEVEMENTFRAME\UI-Achievement-Progressive-IconBorder]])
+				--borderShield:SetTexCoord (5/64, 37/64, 1/64, 36/64)
+				--borderShield:ClearAllPoints()
+				--borderShield:SetPoint ("center", castBar.Icon, "center")
+				--PixelUtil.SetSize (borderShield, castBarHeight * 1.4, castBarHeight * 1.4)
+				--borderShield:SetDesaturated (false)
+
 				borderShield:ClearAllPoints()
-				borderShield:SetPoint ("center", castBar.Icon, "center")
-				PixelUtil.SetSize (borderShield, castBarHeight * 1.4, castBarHeight * 1.4)
-				borderShield:SetDesaturated (false)
+				borderShield:SetTexture ([[Interface\GROUPFRAME\UI-GROUP-MAINTANKICON]])
+				borderShield:SetTexCoord (0, 1, 0, 1)
+				borderShield:SetDesaturated (true)
+				PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
+				PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+
+				castBar:UpdateInterruptState() -- ensure icon is shown as appropriate
 			end
+
 			if castBar.Icon.Masqued then
 				Plater.Masque.CastIcon:ReSkin(castBar.Icon)
 			end
@@ -5714,19 +5956,13 @@ function Plater.OnInit() --private --~oninit ~init
 					self.ReUpdateNextTick = true
 					self.ThrottleUpdate = -1
 					
+					--castbar icon
+					Plater.UpdateCastbarIcon(self)
+
 					if IS_WOW_PROJECT_MIDNIGHT then
-						--self.BorderShield:Show()
-						--self.BorderShield:SetAlphaFromBoolean(self.notInterruptible, 1, 0)
 						self.CanInterrupt = nil
-						--print(self.SpellName, self.notInterruptible, self.BorderShield:IsShown(), self.BorderShield:IsVisible(), self.BorderShield:GetAlpha())
 					else
-						if (self.notInterruptible) then
-							self.BorderShield:Show()
-							self.CanInterrupt = false
-						else
-							self.BorderShield:Hide()
-							self.CanInterrupt = true
-						end
+						self.CanInterrupt = not self.notInterruptible
 					end
 					
 					self.FrameOverlay:SetBackdropBorderColor (0, 0, 0, 0)
@@ -5740,9 +5976,6 @@ function Plater.OnInit() --private --~oninit ~init
 					PixelUtil.SetSize(self.Spark, profile.cast_statusbar_spark_width, self:GetHeight())
 
 					Plater.UpdateCastbarTargetText (self)
-
-					--castbar icon
-					Plater.UpdateCastbarIcon(self)
 
 					shouldRunCastStartHook = true
 
@@ -5795,13 +6028,12 @@ function Plater.OnInit() --private --~oninit ~init
 						platerInternal.Audio.PlaySoundForCastStart(self.spellID) --fallback for edge cases. should not double play
 					end
 					
-					--self.Text:SetText(self.SpellNameRenamed)
 					--cut the spell name text to fit within the castbar
-					--Plater.UpdateSpellNameSize (self.Text, unitFrame.ActorType, nil, isInCombat)
-					Plater.UpdateTextSize (self.SpellNameRenamed or "", self.Text, DB_PLATE_CONFIG [unitFrame.actorType].spellname_text_max_width or 0, nil)
+					local plateConfig = DB_PLATE_CONFIG [unitFrame.ActorType] or {}
+					Plater.UpdateTextSize (self.SpellNameRenamed or "", self.Text, plateConfig.spellname_text_max_width or 0, nil, plateConfig.spellname_text_wrap)
 					
 					-- in some occasions channeled casts don't have a CLEU entry... check this here
-					if (unitFrame.ActorType == "enemynpc" and event == "UNIT_SPELLCAST_CHANNEL_START" and (not DB_CAPTURED_SPELLS[spellID] or DB_CAPTURED_SPELLS[spellID].isChanneled == nil or not DB_CAPTURED_CASTS[spellID] or DB_CAPTURED_CASTS[spellID].isChanneled == nil)) then
+					if not IS_WOW_PROJECT_MIDNIGHT and (unitFrame.ActorType == "enemynpc" and event == "UNIT_SPELLCAST_CHANNEL_START" and (not DB_CAPTURED_SPELLS[self.spellID] or DB_CAPTURED_SPELLS[self.spellID].isChanneled == nil or not DB_CAPTURED_CASTS[self.spellID] or DB_CAPTURED_CASTS[self.spellID].isChanneled == nil)) then
 						parserFunctions.SPELL_CAST_SUCCESS (nil, "SPELL_CAST_SUCCESS", nil, unitFrame[MEMBER_GUID], unitFrame.unitNameInternal, 0x00000040, nil, nil, nil, nil, nil, self.spellID, nil, nil, nil, nil, nil, nil, nil, nil, nil)
 					end
 
@@ -5864,6 +6096,7 @@ function Plater.OnInit() --private --~oninit ~init
 		end
 		
 		Plater.CastBarOnTick_Hook = function (self, deltaTime) --private
+			---@cast self castbar
 			if (self.percentText) then --check if is a plater cast bar
 			
 				Plater.StartLogPerformanceCore("Plater-Core", "Update", "CastBarOnTick")
@@ -5882,18 +6115,20 @@ function Plater.OnInit() --private --~oninit ~init
 						if IS_WOW_PROJECT_MIDNIGHT then
 							local targetName = UnitSpellTargetName(self.unit)
 							if targetName then
-								local targetNameShort = UnitName(targetName)
-								if targetNameShort then
-									targetName = targetNameShort
-								end
+								--local targetNameShort = Ambiguate(targetName, "short")
+								--if targetNameShort then
+								--	targetName = targetNameShort
+								--end
 								local classFilename = UnitSpellTargetClass(self.unit)
 								if classFilename then
 									local color = C_ClassColor.GetClassColor(classFilename)
 									targetName = C_ColorUtil.WrapTextInColor(targetName, color)
 								end
 								
-								targetName = Plater.UpdateTextSize (targetName or "", self.FrameOverlay.TargetName, Plater.db.profile.castbar_target_text_max_width or 0, nil)
+								targetName = Plater.UpdateTextSize (targetName or "", self.FrameOverlay.TargetName, Plater.db.profile.castbar_target_text_max_width or 0, nil, Plater.db.profile.castbar_target_text_wrap)
 								
+							elseif Plater.IsShowingCastBarTest then
+								self.FrameOverlay.TargetName:SetText("Target Name")
 							else
 								self.FrameOverlay.TargetName:SetText(nil)
 							end
@@ -5914,12 +6149,12 @@ function Plater.OnInit() --private --~oninit ~init
 										targetName = LibTranslit:Transliterate(targetName, TRANSLIT_MARK)
 									end
 									
+									targetName = Plater.UpdateTextSize (targetName or "", self.FrameOverlay.TargetName, Plater.db.profile.castbar_target_text_max_width or 0, nil, Plater.db.profile.castbar_target_text_wrap)
+
 									local _, class = UnitClass (self.unit .. "target")
 									if (class) then 
-										self.FrameOverlay.TargetName:SetText (targetName)
 										self.FrameOverlay.TargetName:SetTextColor (DF:ParseColors (class))
 									else
-										self.FrameOverlay.TargetName:SetText (targetName)
 										DF:SetFontColor (self.FrameOverlay.TargetName, Plater.db.profile.castbar_target_color)
 									end
 								else
@@ -6015,19 +6250,17 @@ function Plater.OnInit() --private --~oninit ~init
 
 	function Plater.QuickHealthUpdate (unitFrame)
 		Plater.StartLogPerformanceCore("Plater-Core", "Health", "QuickHealthUpdate")
-		local unitHealth = UnitHealth (unitFrame.unit)
-		local unitHealthMax = UnitHealthMax (unitFrame.unit)
-		unitFrame.healthBar:SetMinMaxValues (0, unitHealthMax, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut)
-		unitFrame.healthBar:SetValue (unitHealth, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut)
-		
-		unitFrame.healthBar.CurrentHealth = unitHealth
-		unitFrame.healthBar.CurrentHealthMax = unitHealthMax
-		unitFrame.healthBar.currentHealth = unitHealth
-		unitFrame.healthBar.currentHealthMax = unitHealthMax
 		if IS_WOW_PROJECT_MIDNIGHT then
-			unitFrame.healthBar.currentHealthMissing = UnitHealthMissing(unitFrame.unit, true)
-			unitFrame.healthBar.currentHealthPercent = UnitHealthPercent(unitFrame.unit, true, CurveConstants.ScaleTo100)
+			--unitFrame.healthBar.currentHealthMissing = UnitHealthMissing(unitFrame.unit, true)
+			--unitFrame.healthBar.currentHealthPercent = UnitHealthPercent(unitFrame.unit, true, CurveConstants.ScaleTo100)
 		else
+			local unitHealth = UnitHealth (unitFrame.unit)
+			local unitHealthMax = UnitHealthMax (unitFrame.unit)
+			unitFrame.healthBar:SetMinMaxValues (0, unitHealthMax, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
+			unitFrame.healthBar:SetValue (unitHealth, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
+		
+			unitFrame.healthBar.currentHealth = unitHealth
+			unitFrame.healthBar.currentHealthMax = unitHealthMax
 			unitFrame.healthBar.currentHealthMissing = unitHealthMax - unitHealth
 			unitFrame.healthBar.currentHealthPercent = unitHealth / unitHealthMax * 100
 		end
@@ -6045,11 +6278,12 @@ function Plater.OnInit() --private --~oninit ~init
 		end
 	end
 	
-	function Plater.OnUpdateHealth (self) --self is unitFrame.healthBar
+	function Plater.OnUpdateHealth (self, forceUpdate) --self is unitFrame.healthBar
 		if (not self.isNamePlate) then
 			--this is not a nameplate, perhaps another frame from the framework
 			return
 		end
+		if (not forceUpdate and not self.healthChanged) then return end
 		
 		Plater.StartLogPerformanceCore("Plater-Core", "Health", "OnUpdateHealth")
 
@@ -6080,9 +6314,9 @@ function Plater.OnInit() --private --~oninit ~init
 			self.currentHealthPercent = currentHealth / currentHealthMax * 100
 		end
 		
-		--> exposed values to scripts
-		self.CurrentHealth = currentHealth
-		self.CurrentHealthMax = currentHealthMax
+		-- some backwards compatibility for older mods/scripts
+		self.CurrentHealth = self.currentHealth
+		self.CurrentHealthMax = self.currentHealthMax
 	
 		if (plateFrame.IsSelf) then
 		
@@ -6114,7 +6348,7 @@ function Plater.OnInit() --private --~oninit ~init
 
 			--quick hide the nameplate if the unit doesn't exists or if the unit died
 			if (DB_USE_QUICK_HIDE and (IS_WOW_PROJECT_MAINLINE)) then
-				if ((not UnitExists (unitFrame.unit) and not UnitIsVisible(unitFrame.unit)) or (not IS_WOW_PROJECT_MIDNIGHT and self.CurrentHealth < 1)) then
+				if ((not UnitExists (unitFrame.unit) and not UnitIsVisible(unitFrame.unit)) or (not IS_WOW_PROJECT_MIDNIGHT and self.currentHealth < 1)) then
 					--the unit died!
 					unitFrame:Hide()
 					Plater.EndLogPerformanceCore("Plater-Core", "Health", "OnUpdateHealth")
@@ -6162,27 +6396,35 @@ function Plater.OnInit() --private --~oninit ~init
 		-- ensure updated values...
 		--Plater.QuickHealthUpdate (self.unitFrame)
 		
+		-- some backwards compatibility for older mods/scripts
+		self.CurrentHealth = self.currentHealth
+		self.CurrentHealthMax = self.currentHealthMax
+		
 		Plater.CheckLifePercentText (self.unitFrame)
 		
 		Plater.EndLogPerformanceCore("Plater-Core", "Health", "OnUpdateHealthMax")
 	end
 
 	function Plater.OnHealthChange (self, unitId) --~health
+		self.healthChanged = true
 		Plater.OnUpdateHealth (self)
 		
 		--> run on health changed hook
 		if (HOOK_HEALTH_UPDATE.ScriptAmount > 0) then
 			return run_on_health_change_hook (self.unitFrame)
 		end
+		self.healthChanged = false
 	end
 	
 	function Plater.OnHealthMaxChange (self, unitId)
+		self.healthChanged = true
 		Plater.OnUpdateHealthMax (self)
 		
 		--> run on health changed hook
 		if (HOOK_HEALTH_UPDATE.ScriptAmount > 0) then
 			return run_on_health_change_hook (self.unitFrame)
 		end
+		self.healthChanged = false
 	end
 	
 	--> profile changes and refreshes ~db
@@ -6201,7 +6443,7 @@ function Plater.OnInit() --private --~oninit ~init
 					--enable UIParent nameplates for new installs of Plater
 					Plater.db.profile.use_ui_parent = true
 					--adjust the fine tune to player's screen scale
-					Plater.db.profile.ui_parent_scale_tune = 1 / UIParent:GetEffectiveScale()
+					Plater.db.profile.ui_parent_scale_tune = 1 / (IS_WOW_PROJECT_MIDNIGHT_API and 1 or UIParent:GetEffectiveScale())
 					Plater.RefreshDBUpvalues()
 					Plater.UpdateAllPlates()
 				end
@@ -6239,9 +6481,20 @@ function Plater.OnInit() --private --~oninit ~init
 			end
 		end)
 	elseif PlayerCastingBarFrame then
+        hooksecurefunc(PlayerCastingBarFrame, "SetAlpha", function(self, alpha)
+			if (Plater.db.profile.hide_blizzard_castbar) then
+				if alpha ~= 0 and self:IsProtected() then
+					self:SetAlpha(0)
+				end
+			end
+        end)
 		PlayerCastingBarFrame:HookScript ("OnShow", function (self)
 			if (Plater.db.profile.hide_blizzard_castbar) then
-				self:Hide()
+				if self:IsProtected() then
+					self:SetAlpha(0)
+				else
+					self:Hide()
+				end
 			end
 		end)		
 	end
@@ -6263,8 +6516,30 @@ function Plater.OnInit() --private --~oninit ~init
 	
 	-- hook to the InterfaceOptionsFrame and VideoOptionsFrame to update the nameplate sizes, as blizzard somehow messes things up there on hide...
 	if InterfaceOptionsFrame then
-		InterfaceOptionsFrame:HookScript('OnHide',Plater.UpdatePlateClickSpace)
-		VideoOptionsFrame:HookScript('OnHide',Plater.UpdatePlateClickSpace)
+		InterfaceOptionsFrame:HookScript('OnHide', function()
+			Plater.UpdatePlateClickSpace()
+			C_Timer.After(0.1, function ()
+				Plater.UpdateBlizzardNameplateFonts(true)
+			end)
+		end)
+		VideoOptionsFrame:HookScript('OnHide', function()
+			Plater.UpdatePlateClickSpace()
+			C_Timer.After(0.1, function ()
+				Plater.UpdateBlizzardNameplateFonts(true)
+			end)
+		end)
+		InterfaceOptionsFrame:HookScript('OnShow', function()
+			Plater.UpdatePlateClickSpace()
+			C_Timer.After(0.1, function ()
+				Plater.UpdateBlizzardNameplateFonts(true)
+			end)
+		end)
+		VideoOptionsFrame:HookScript('OnShow', function()
+			Plater.UpdatePlateClickSpace()
+			C_Timer.After(0.1, function ()
+				Plater.UpdateBlizzardNameplateFonts(true)
+			end)
+		end)
 	elseif SettingsPanel then
 		SettingsPanel:HookScript('OnHide',Plater.UpdatePlateClickSpace)
 	end
@@ -6556,10 +6831,6 @@ end
 		if (InCombatLockdown()) then
 			return C_Timer.After (.3, re_update_self_plate)
 		end
-		C_NamePlate.SetNamePlateSelfClickThrough (DB_PLATE_CONFIG.player.click_through)
-		
-		--disabled due to modifying the player personal nameplate makes it be a little offset in the Y anchor making it to be in front of the player
-	--	C_NamePlate.SetNamePlateSelfSize (unpack (DB_PLATE_CONFIG.player.health))
 	end
 	
 	-- ~size ~updatesize
@@ -6744,17 +7015,32 @@ end
 
 	--debug to show the clickable area when adjusting the click space
 	function Plater.ShowClickSpace (plateFrame)
+		if plateFrame.debugAreaTextStacking then
+			plateFrame.debugAreaTextStacking:Show()
+			plateFrame.debugAreaTextureStacking:Show()
+		end
 		plateFrame.debugAreaText:Show()
 		plateFrame.debugAreaTexture:Show()
 	end
 	function Plater.HideClickSpace (plateFrame)
+		if plateFrame.debugAreaTextStacking then
+			plateFrame.debugAreaTextStacking:Hide()
+			plateFrame.debugAreaTextureStacking:Hide()
+		end
 		plateFrame.debugAreaText:Hide()
 		plateFrame.debugAreaTexture:Hide()
 	end
 	
 	-- default blizzard plate shenanigans
 	function Plater.UpdateBaseNameplateOptions()
-		if IS_WOW_PROJECT_MIDNIGHT then return end -- well, no longer...
+		if IS_WOW_PROJECT_MIDNIGHT_API then
+			if Plater.db.profile.hide_realm_name_on_blizzard then
+				TextureLoadingGroupMixin.RemoveTexture({ textures = NamePlateFriendlyFrameOptions }, "updateNameUsesGetUnitName")
+			else
+				TextureLoadingGroupMixin.AddTexture({ textures = NamePlateFriendlyFrameOptions }, "updateNameUsesGetUnitName")
+			end
+			return 
+		end
 		if GetCVarBool ("nameplateShowOnlyNames") or Plater.db.profile.saved_cvars.nameplateShowOnlyNames == "1" then
 			TextureLoadingGroupMixin.AddTexture({ textures = DefaultCompactNamePlateFrameSetUpOptions }, "hideHealthbar")
 			TextureLoadingGroupMixin.AddTexture({ textures = DefaultCompactNamePlateFrameSetUpOptions }, "hideCastbar")
@@ -6798,7 +7084,7 @@ end
 		end
 		if not IS_WOW_PROJECT_MAINLINE then
 			for _, plateFrame in pairs(C_NamePlate.GetNamePlates(true)) do
-				if (plateFrame) then
+				if (plateFrame and plateFrame.UnitFrame and plateFrame.UnitFrame.CastBar) then
 					if GetCVarBool ("nameplateShowOnlyNames") or Plater.db.profile.saved_cvars.nameplateShowOnlyNames == "1" then
 						TextureLoadingGroupMixin.RemoveTexture({ textures = plateFrame.UnitFrame.CastBar }, "showCastbar")
 					else
@@ -6817,35 +7103,36 @@ end
 		
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdatePlateClickSpace")
 		
-		if IS_WOW_PROJECT_MIDNIGHT then
+		if IS_WOW_PROJECT_MIDNIGHT_API or C_NamePlate.SetNamePlateSize then
 			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
-			C_NamePlate.SetNamePlateSize(width, height)
+			local scale = Plater.db.profile.use_ui_parent and Plater.db.profile.ui_parent_scale_tune or 1
+			C_NamePlate.SetNamePlateSize(width*scale, height*scale)
 			
-			local widthScale, heightScale = Plater.db.profile.click_space_scale[1], Plater.db.profile.click_space_scale[2]
-			local hS, vS = widthScale < 1 and 1 or -1, heightScale < 1 and 1 or -1
-			local offsetW, offsetH = hS * (width * widthScale - width), vS * (height * heightScale - height)
-			C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Enemy, offsetW, offsetW, offsetH, offsetH)
-			
-			
-			width, height = Plater.db.profile.click_space_friendly[1], Plater.db.profile.click_space_friendly[2]
-			widthScale, heightScale = Plater.db.profile.click_space_scale_friendly[1], Plater.db.profile.click_space_scale_friendly[2]
-			hS, vS = widthScale < 1 and 1 or -1, heightScale < 1 and 1 or -1
-			offsetW, offsetH = hS * (width * widthScale - width), vS * (height * heightScale - height)
-			C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Friendly, offsetW, offsetW, offsetH, offsetH)
+			--local widthScale, heightScale = Plater.db.profile.click_space_scale[1], Plater.db.profile.click_space_scale[2]
+			--local hS, vS = widthScale < 1 and 1 or -1, heightScale < 1 and 1 or -1
+			--local offsetW, offsetH = hS * (width * widthScale - width), vS * (height * heightScale - height)
+			--C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Enemy, offsetW, offsetW, offsetH, offsetH)
+			--
+			--
+			--width, height = Plater.db.profile.click_space_friendly[1], Plater.db.profile.click_space_friendly[2]
+			--widthScale, heightScale = Plater.db.profile.click_space_scale_friendly[1], Plater.db.profile.click_space_scale_friendly[2]
+			--hS, vS = widthScale < 1 and 1 or -1, heightScale < 1 and 1 or -1
+			--offsetW, offsetH = hS * (width * widthScale - width), vS * (height * heightScale - height)
+			--C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Friendly, offsetW, offsetW, offsetH, offsetH)
 			
 			if Plater.db.profile.plate_config.friendlyplayer.click_through then
 				C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Friendly, 10000, 10000, 10000, 10000)
 			else
 				C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Friendly, -10000, -10000, -10000, -10000)
 			end
-			C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Enemy, -10000, -10000, -10000, -10000)
+			--C_NamePlateManager.SetNamePlateHitTestInsets(Enum.NamePlateType.Enemy, -10000, -10000, -10000, -10000)
 			
 		else
 			-- ensure we support the "large nameplate" setting properly
 			local namePlateVerticalScale = GetCVarNumberOrDefault("NamePlateVerticalScale")
+			local horizontalScale = GetCVarNumberOrDefault("NamePlateHorizontalScale")
 			local zeroBasedScale = namePlateVerticalScale - 1.0
 			local clampedZeroBasedScale = Saturate(zeroBasedScale)
-			local horizontalScale = GetCVarNumberOrDefault("NamePlateHorizontalScale")
 
 			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
 			C_NamePlate.SetNamePlateEnemySize (width * horizontalScale, height * Lerp(1.0, 1.25, zeroBasedScale)) --classic: {132, 32}, retail: {110, 45},
@@ -6853,7 +7140,6 @@ end
 			width, height = Plater.db.profile.click_space_friendly[1], Plater.db.profile.click_space_friendly[2]
 			C_NamePlate.SetNamePlateFriendlySize (width * horizontalScale, height * Lerp(1.0, 1.25, zeroBasedScale)) --classic: {132, 32}, retail: {110, 45},
 			
-			--C_NamePlate.SetNamePlateSelfPreferredClickInsets (0, 0, 0, 0)
 			--C_NamePlate.SetNamePlateFriendlyPreferredClickInsets (0, 0, 0, 0)
 			--C_NamePlate.SetNamePlateEnemyPreferredClickInsets (0, 0, 0, 0)
 			
@@ -6902,8 +7188,8 @@ end
 		curFPS = 1,
 	}
 	
-	function Plater.EveryFrameFPSCheck()
-		-- calculate every .25sec
+	platerInternal.EveryFrameFPSCheck = CreateFrame("Frame")
+	platerInternal.EveryFrameFPSCheck:SetScript("OnUpdate", function()
 		local curTime = GetTime()
 		local curFPSData = Plater.FPSData
 		if (curFPSData.startTime + 0.25) < curTime then
@@ -6920,10 +7206,7 @@ end
 		
 		--ViragDevTool_AddData(curFPSData.platesUpdatedThisFrame, "platesUpdatedThisFrame")
 		curFPSData.platesUpdatedThisFrame = 0
-		
-		C_Timer.After( 0, Plater.EveryFrameFPSCheck )
-	end
-	C_Timer.After( 0, Plater.EveryFrameFPSCheck )
+	end)
 	
 	-- ~ontick ~onupdate ~tick
 	function Plater.NameplateTick (tickFrame, deltaTime) --private
@@ -6960,7 +7243,7 @@ end
 					healthBar.healthCutOff:SetPoint ("center", healthBar, "left", healthBar:GetWidth() * HEALTHCUTOFF_AT_DATA.healthCutOffValue, 0)
 					
 					healthBar.executeRange:SetTexCoord (0, HEALTHCUTOFF_AT_DATA.healthCutOffValue, 0, 1)
-					healthBar.executeRange:SetAlpha (0.2)
+					healthBar.executeRange:SetAlpha (Plater.db.profile.health_cutoff_alpha or 0.3)
 					healthBar.executeRange:SetVertexColor (.3, .3, .3)
 					healthBar.executeRange:SetHeight (healthBar:GetHeight())
 					healthBar.executeRange:SetPoint ("right", healthBar.healthCutOff, "center")
@@ -6974,7 +7257,7 @@ end
 					healthBar.healthCutOffUpper:SetPoint ("center", healthBar, "right", - (healthBar:GetWidth() * (1-HEALTHCUTOFF_AT_DATA.healthCutOffUpperValue)), 0)
 					
 					healthBar.executeRangeUpper:SetTexCoord (0, 1-HEALTHCUTOFF_AT_DATA.healthCutOffUpperValue, 0, 1)
-					healthBar.executeRangeUpper:SetAlpha (0.2)
+					healthBar.executeRangeUpper:SetAlpha (Plater.db.profile.health_cutoff_alpha or 0.3)
 					healthBar.executeRangeUpper:SetVertexColor (.3, .3, .3)
 					healthBar.executeRangeUpper:SetHeight (healthBar:GetHeight())
 					healthBar.executeRangeUpper:SetPoint ("left", healthBar.healthCutOffUpper, "center")
@@ -7048,13 +7331,12 @@ end
 				else
 					local healthPercent = (healthBar.currentHealth or 1) / (healthBar.currentHealthMax or 1)
 					if (healthPercent <= HEALTHCUTOFF_AT_DATA.healthCutOffValue) then
-						if (not healthBar.healthCutOff:IsShown()) then
+						if (not healthBar.executeRange:IsShown()) then
 							if (not profile.health_cutoff_hide_divisor) then
 								healthBar.healthCutOff:Show()
 								healthBar.healthCutOff.ShowAnimation:Play()
 							else
-								healthBar.healthCutOff:Show()
-								healthBar.healthCutOff:SetAlpha (0)
+								healthBar.healthCutOff:Hide()
 							end
 
 							healthBar.executeRange:Show()
@@ -7067,13 +7349,12 @@ end
 						
 						unitFrame.InExecuteRange = true
 					elseif (healthPercent > HEALTHCUTOFF_AT_DATA.healthCutOffUpperValue and healthPercent < 0.999) then
-						if (not healthBar.healthCutOff:IsShown()) then
+						if (not healthBar.executeRangeUpper:IsShown()) then
 							if (not profile.health_cutoff_hide_divisor) then
 								healthBar.healthCutOffUpper:Show()
 								healthBar.healthCutOffUpper.ShowAnimation:Play()
 							else
-								healthBar.healthCutOffUpper:Show()
-								healthBar.healthCutOffUpper:SetAlpha (0)
+								healthBar.healthCutOffUpper:Hide()
 							end
 
 							healthBar.executeRangeUpper:Show()
@@ -7192,10 +7473,10 @@ end
 				platerInternal.ExtraAuras.Show(tickFrame.BuffFrame)
 				
 				--align icons in the aura frame
-				Plater.AlignAuraFrames (tickFrame.BuffFrame)
+				platerInternal.AlignAuraFrames (tickFrame.BuffFrame)
 				--update the alignment on the second aura frame as well if enabled
 				if (DB_AURA_SEPARATE_BUFFS) then
-					Plater.AlignAuraFrames (tickFrame.BuffFrame.BuffFrame2)
+					platerInternal.AlignAuraFrames (tickFrame.BuffFrame.BuffFrame2)
 				end
 				
 				Plater.RunScriptTriggersForAuraIcons (unitFrame)
@@ -7227,7 +7508,7 @@ end
 					scriptEnv._NpcID = tickFrame.PlateFrame [MEMBER_NPCID]
 					scriptEnv._UnitName = tickFrame.PlateFrame [MEMBER_NAME]
 					scriptEnv._UnitGUID = tickFrame.PlateFrame [MEMBER_GUID]
-					scriptEnv._HealthPercent = healthBar.CurrentHealth / healthBar.CurrentHealthMax * 100
+					scriptEnv._HealthPercent = healthBar.currentHealth / healthBar.currentHealthMax * 100
 			
 					--run onupdate script
 					unitFrame:ScriptRunOnUpdate(scriptInfo)
@@ -7378,14 +7659,17 @@ end
 					Plater.ChangeHealthBarColor_Internal (self.healthBar, r, g, b, a) -- fallback, just in case
 				end
 			end
+		--elseif Plater.db.profile.unit_type_coloring_enabled and (Plater.ZoneInstanceType == "party" or Plater.ZoneInstanceType == "raid") then
+		--	-- reset
+		--	Plater.FindAndSetNameplateColor (self)
 		end
 		
 		if (DB_AGGRO_CHANGE_BORDER_COLOR) then
-			Plater.ForceChangeBorderColor (self, r, g, b)
+			Plater.ForceChangeBorderColor (self, r, g, b, a)
 		end
 		
 		if (DB_AGGRO_CHANGE_NAME_COLOR) then
-			self.unitName:SetTextColor (r, g, b)
+			self.unitName:SetTextColor (r, g, b, a)
 		end
 	end
 
@@ -7402,6 +7686,10 @@ end
 		local profile = Plater.db.profile
 		
 		local isTanking, threatStatus, threatpct, threatrawpct, threatValue = UnitDetailedThreatSituation ("player", self.displayedUnit)
+		if IS_WOW_PROJECT_MIDNIGHT then
+			threatStatus = UnitThreatSituation ("player", self.displayedUnit)
+			isTanking = (threatStatus or 0) >= 2
+		end
 		
 		--expose all threat situation to scripts
 		self.namePlateThreatIsTanking = isTanking
@@ -7431,8 +7719,17 @@ end
 						local otherIsTanking, otherThreatStatus, otherThreatpct
 						--loop on all tanks in the group (tank_cache is updated on entering combat or when group roster is updated) 
 						for tank, _ in pairs(TANK_CACHE) do
-							if UnitExists(tank) and not UnitIsUnit("player", tank) then
+							if UnitExists(tank) and UnitIsVisible(tank) and not UnitIsUnit("player", tank) then
 								otherIsTanking, otherThreatStatus, otherThreatpct = UnitDetailedThreatSituation (tank, self.displayedUnit)
+								if IS_WOW_PROJECT_MIDNIGHT then
+									local tmpOtherThreatStatus = UnitThreatSituation (tank, self.displayedUnit)
+									if not issecretvalue (tmpOtherThreatStatus) then
+										otherThreatStatus = tmpOtherThreatStatus
+										otherIsTanking = (otherThreatStatus or 0) >= 2
+									else
+										otherIsTanking = false -- well, shame
+									end
+								end
 								if otherIsTanking then
 									unitOffTank = tank
 									break
@@ -7443,7 +7740,7 @@ end
 						--another tank is tanking the unit
 						if (unitOffTank) then
 							self.namePlateThreatOffTankIsTanking = true
-							self.namePlateThreatOffTankName = unitOffTank
+							self.namePlateThreatOffTankName = UnitName(unitOffTank)
 							--as the unit is being tanked by the off-tank, check if the player it self which is the other tank is about to accidently pull aggro just by hitting the mob
 							if (threatStatus and otherThreatStatus) then
 								if (threatStatus == 1 and otherThreatStatus >= 2) then
@@ -7617,34 +7914,53 @@ end
 						if (Plater.ZoneInstanceType == "party" or Plater.ZoneInstanceType == "raid") then
 							--check if can check for no tank aggro
 							if (DB_AGGRO_CAN_CHECK_NOTANKAGGRO) then
-								local unitTarget = UnitName (self.targetUnitID)
-								if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(unitTarget) then unitTarget = "N/A" end --MIDNIGHT!!
-								--check if the unit isn't attacking a tank comparing the target name with tank names
-								if (not TANK_CACHE [unitTarget]) then
-								
-									--check if this isn't a false positive where the mob target another unit to cast a spell
+								if IS_WOW_PROJECT_MIDNIGHT then
 									local hasTankAggro = false
-									for tankName, _ in pairs (TANK_CACHE) do
-										if UnitExists(tankName) then
-											local threatStatus = UnitThreatSituation (tankName, self.displayedUnit)
-											if (threatStatus and threatStatus >= 2) then
-												--a tank has aggro on this unit, it is a false positive
+									local inRaid = IsInRaid()
+									for unit in pairs(TANK_CACHE or {}) do
+										if UnitIsVisible(unit) and not UnitIsUnit (unit, "player") then
+											local unitThreatLevel = UnitThreatSituation(unit, unitId)
+            								if unitThreatLevel and unitThreatLevel >= 2 then
 												hasTankAggro = true
 												break
 											end
 										end
 									end
-									
-									if (not hasTankAggro) then
-										--the unit isn't targeting a tank and no tank in the group has threat status of 2 or more, the unit might be attacking a dps or healer
-										set_aggro_color (self, unpack (DB_AGGRO_DPS_COLORS.notontank))
+									if hasTankAggro then
+										set_aggro_color (self, unpack (colorToUse))
 									else
-										--the unit isn't targeting a tank but a tank in the group has aggro on this unit
+										set_aggro_color (self, unpack (DB_AGGRO_DPS_COLORS.notontank))
+									end			
+								else
+									local unitTarget = UnitName (self.targetUnitID)
+									--check if the unit isn't attacking a tank comparing the target name with tank names
+									if (not TANK_CACHE [unitTarget]) then
+									
+										--check if this isn't a false positive where the mob target another unit to cast a spell
+										local hasTankAggro = false
+										for tankUnit, _ in pairs (TANK_CACHE) do
+											if UnitExists(tankUnit) then
+												local threatStatus = UnitThreatSituation (tankUnit, self.displayedUnit)
+												if (threatStatus and threatStatus >= 2) then
+													--a tank has aggro on this unit, it is a false positive
+													hasTankAggro = true
+													break
+												end
+											end
+										end
+										
+										if (not hasTankAggro) then
+											--the unit isn't targeting a tank and no tank in the group has threat status of 2 or more, the unit might be attacking a dps or healer
+											self.isGoodAggroState = false
+											set_aggro_color (self, unpack (DB_AGGRO_DPS_COLORS.notontank))
+										else
+											--the unit isn't targeting a tank but a tank in the group has aggro on this unit
+											set_aggro_color (self, unpack (colorToUse))
+										end
+									else
+										--the unit is targeting a tank
 										set_aggro_color (self, unpack (colorToUse))
 									end
-								else
-									--the unit is targeting a tank
-									set_aggro_color (self, unpack (colorToUse))
 								end
 							else
 								--isn't checking for 'no tank aggro'
@@ -7719,7 +8035,17 @@ end
 			unitFrame.softInteractIconFrame:Hide()
 		end
 	end
-	
+
+	--iterate all shown nameplates and hide the focus indicator on the first plate where it is visible
+	function Plater.HideFocusIndicator()
+		for index, plateFrame in ipairs(Plater.GetAllShownPlates()) do
+			if (plateFrame.FocusIndicator:IsShown()) then
+				plateFrame.FocusIndicator:Hide()
+				return
+			end
+		end
+	end
+
 	-- ~target ~selection
 	function Plater.UpdateTarget (plateFrame) --private
 
@@ -8046,13 +8372,6 @@ end
 			--DF:SetFontOutline (nameFontString, plateConfigs.actorname_text_shadow)
 			Plater.SetFontOutlineAndShadow (nameFontString, plateConfigs.actorname_text_outline, plateConfigs.actorname_text_shadow_color, plateConfigs.actorname_text_shadow_color_offset[1], plateConfigs.actorname_text_shadow_color_offset[2])
 			
-			--check if the player has a guild, this check is done when the nameplate is added
-			if (plateFrame.playerGuildName) then
-				if (plateConfigs.show_guild_name) then
-					Plater.AddGuildNameToPlayerName (plateFrame)
-				end
-			end
-			
 			--set the point of the name and guild texts
 			nameFontString:ClearAllPoints()
 			PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame.unitFrame, "center", 0, 10)
@@ -8249,12 +8568,6 @@ end
 			--PixelUtil.SetHeight (nameString, nameString:GetLineHeight())
 		end
 		
-		if (plateFrame.playerGuildName) then
-			if (plateConfigs.show_guild_name) then
-				Plater.AddGuildNameToPlayerName (plateFrame)
-			end
-		end
-		
 		if (Plater.db.profile.plate_config [ACTORTYPE_FRIENDLY_PLAYER].actorname_use_guild_color and plateFrame.playerGuildName == Plater.PlayerGuildName) then
 			--is a guild friend?
 			DF:SetFontColor (nameString, unpack(Plater.db.profile.plate_config [ACTORTYPE_FRIENDLY_PLAYER].actorname_guild_color))
@@ -8382,17 +8695,17 @@ end
 	end
 	
 	function Plater.UpdateLifePercentText (healthBar, unitId, showHealthAmount, showPercentAmount, showDecimals) -- ~health
-		
+		Plater.StartLogPerformanceCore("Plater-Core", "Health", "UpdateLifePercentText")
+
 		--get the cached health amount for performance
 		local currentHealth, maxHealth, currentHealthMissing, currentHealthPercent = healthBar.currentHealth, healthBar.currentHealthMax, healthBar.currentHealthMissing, healthBar.currentHealthPercent
 		
 		
-		if IS_WOW_PROJECT_MIDNIGHT then
+		if IS_WOW_PROJECT_MIDNIGHT_API then
 			--TODO: MIDNIGHT!!
-			--local currentAbsorb, currentAbsorbMaxHealth, currentAbsorbClamped, currentAbsorbIsClamped = healthBar.currentAbsorb, healthBar.currentAbsorbMaxHealth, healthBar.currentAbsorbClamped, healthBar.currentAbsorbIsClamped
+			--local currentAbsorb, currentAbsorbMax, currentAbsorbIsClamped = healthBar.currentAbsorb, healthBar.currentAbsorbMax, healthBar.currentAbsorbIsClamped
 			
-			--currentHealth = string.format("%.7s", BreakUpLargeNumbers(currentHealth, true))
-			currentHealth = AbbreviateNumbers(currentHealth)
+			currentHealth = AbbreviateNumbers(currentHealth, Plater.GetAbbreviateConfig())
 			if (showHealthAmount or showPercentAmount) then
 				healthBar.lifePercent:SetText(currentHealth)
 			else
@@ -8462,11 +8775,15 @@ end
 				healthBar.lifePercent:SetText ("")
 			end
 		end
+		Plater.EndLogPerformanceCore("Plater-Core", "Health", "UpdateLifePercentText")
 	end
 
 	-- this test if the percent life text can updated
-	function Plater.CheckLifePercentText (unitFrame) --private
+	function Plater.CheckLifePercentText (unitFrame, forceUpdate) --private
 		if (not unitFrame.actorType) then
+			return
+		end
+		if (not forceUpdate and not unitFrame.healthBar.healthChanged) then
 			return
 		end
 		
@@ -8506,9 +8823,8 @@ end
 					plateFrame.NameAnchor = DB_NAME_NPCENEMY_ANCHOR
 					
 				end
+				Plater.UpdateUnitName (plateFrame)
 			end
-		
-			Plater.UpdateUnitName (plateFrame)
 		end
 	end
 
@@ -8530,8 +8846,8 @@ end
 			end
 		end
 		
-		if IS_WOW_PROJECT_MIDNIGHT then
-			Plater.UpdateTextSize (spellName, nameString, maxWidth, nil)
+		if IS_WOW_PROJECT_MIDNIGHT_API then
+			Plater.UpdateTextSize (spellName, nameString, maxLength, nil)
 		else		
 			while (nameString:GetUnboundedStringWidth() > maxLength) do
 				spellName = strsub (spellName, 1, #spellName - 1)
@@ -8549,7 +8865,7 @@ end
 
 	function Plater.AddGuildNameToPlayerName (plateFrame)
 		local currentText = plateFrame.CurrentUnitNameString:GetText()
-		if (not currentText:find ("<")) then
+		if ((IS_WOW_PROJECT_MIDNIGHT and not issecretvalue(currentText) or not IS_WOW_PROJECT_MIDNIGHT) and not currentText:find ("<")) then -- this might add more ofthen than needed
 			plateFrame.CurrentUnitNameString:SetText (currentText .. "\n" .. "<" .. plateFrame.playerGuildName .. ">")
 		end
 	end
@@ -8557,11 +8873,22 @@ end
 	function Plater.UpdateUnitName (plateFrame)
 		local nameString = plateFrame.CurrentUnitNameString
 
-		local maxWidth = DB_PLATE_CONFIG [plateFrame.actorType].actorname_text_max_width or 0
-		if plateFrame.IsFriendlyPlayerWithoutHealthBar or plateFrame.IsNpcWithoutHealthBar then
-			maxWidth = 0
+		local plateConfig = DB_PLATE_CONFIG [plateFrame.actorType]
+		local maxWidth = plateConfig.actorname_text_max_width or 0
+		local wrap = plateConfig.actorname_text_wrap
+		if plateFrame.IsFriendlyPlayerWithoutHealthBar or plateFrame.IsNpcWithoutHealthBar or plateConfig.show_guild_name then
+			--maxWidth = 0
+			wrap = true -- force wrapping
 		end
-		Plater.UpdateTextSize (plateFrame [MEMBER_NAME] or plateFrame.unitFrame [MEMBER_NAME] or "", nameString, maxWidth, nil)
+		local name = plateFrame [MEMBER_NAME] or plateFrame.unitFrame [MEMBER_NAME] or ""
+		if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(name) then
+			-- do we try to refresh? is it worth?
+			plateFrame.unitFrame.isRenamed = true -- force it
+			nameString:ClearText()
+			Plater.UpdateNameOnRenamedUnit(plateFrame)
+			name = plateFrame [MEMBER_NAME] or plateFrame.unitFrame [MEMBER_NAME] or ""
+		end
+		Plater.UpdateTextSize (name, nameString, maxWidth, nil, wrap)
 		
 		--check if the player has a guild, this check is done when the nameplate is added
 		if (plateFrame.playerGuildName) then
@@ -8571,7 +8898,7 @@ end
 		end
 	end
 
-	function Plater.UpdateTextSize (text, fontString, maxWidth, maxLength)
+	function Plater.UpdateTextSize (text, fontString, maxWidth, maxLength, wordWrap)
 		if not text then return end
 		--if maxWidth and type(fontSize) == "number" then
 		--	local textLength = floor(maxWidth / fontSize * 2)
@@ -8593,12 +8920,12 @@ end
 		--else
 		if fontString and maxWidth then
 			if maxWidth == 0 then
-				fontString:SetWordWrap(true)
-				fontString:SetNonSpaceWrap(true)
+				fontString:SetWordWrap(wordWrap == nil or wordWrap)
+				fontString:SetNonSpaceWrap(wordWrap == nil or wordWrap)
 				fontString:SetSpacing(0)
 			else
-				fontString:SetWordWrap(false)
-				fontString:SetNonSpaceWrap(false)
+				fontString:SetWordWrap(wordWrap or false)
+				fontString:SetNonSpaceWrap(wordWrap or false)
 				fontString:SetSpacing(0)
 			end
 			fontString:SetWidth(maxWidth)
@@ -8645,24 +8972,57 @@ end
 			unitFrame [MEMBER_NAME] = newNpcName
 			unitFrame [MEMBER_NAMELOWER] = plateFrame [MEMBER_NAMELOWER]
 			unitFrame.unitName:SetText(newNpcName)
-			unitFrame.unitName.isRenamed = true
-		else
-			if (unitFrame.unitName.isRenamed) then
-				newNpcName = UnitName(plateFrame [MEMBER_UNITID] or unitFrame [MEMBER_UNITID])
-				plateFrame [MEMBER_NAME] = newNpcName
-				plateFrame [MEMBER_NAMELOWER] = (IS_WOW_PROJECT_MIDNIGHT and newNpcName or "") or lower (newNpcName)
-				unitFrame [MEMBER_NAME] = newNpcName
-				unitFrame [MEMBER_NAMELOWER] = plateFrame [MEMBER_NAMELOWER]
-				unitFrame.unitName:SetText(newNpcName)
-				unitFrame.unitName.isRenamed = nil
-			end
+			unitFrame.isRenamed = true
+		elseif (unitFrame.isRenamed) then
+			newNpcName = UnitName(plateFrame [MEMBER_UNITID] or unitFrame [MEMBER_UNITID])
+			plateFrame [MEMBER_NAME] = newNpcName
+			plateFrame [MEMBER_NAMELOWER] = (IS_WOW_PROJECT_MIDNIGHT and newNpcName or "") or lower (newNpcName)
+			unitFrame [MEMBER_NAME] = newNpcName
+			unitFrame [MEMBER_NAMELOWER] = plateFrame [MEMBER_NAMELOWER]
+			unitFrame.unitName:SetText(newNpcName)
+			unitFrame.isRenamed = nil
 		end
 	end
 	
 	--Blizzard default font settings
-	function Plater.UpdateBlizzardNameplateFonts(updateFont)
+	function Plater.UpdateBlizzardNameplateFonts(updateFont, skipSmall)
 		local profile = Plater.db.profile
 		if profile.blizzard_nameplate_font_override_enabled and (updateFont == true or profile.blizzard_nameplate_font == updateFont or profile.blizzard_nameplate_large_font == updateFont)then
+			if IS_WOW_PROJECT_MIDNIGHT_API then
+				for _, plateFrame in ipairs (Plater.GetAllShownPlates()) do
+					DF:SetFontFace (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font)
+					DF:SetFontOutline (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_outline)
+					DF:SetFontSize (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_size)
+				end
+
+				--set fonts once with smaller to update
+				if not skipSmall then
+					local font = LibSharedMedia:Fetch("font", profile.blizzard_nameplate_font, true)
+					DF:SetFontFace (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font)
+					DF:SetFontOutline (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font_outline)
+					DF:SetFontSize (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font_size - 1)
+					
+					DF:SetFontFace (_G.SystemFont_NamePlateFixed, profile.blizzard_nameplate_font)
+					DF:SetFontOutline (_G.SystemFont_NamePlateFixed, profile.blizzard_nameplate_font_outline)
+					DF:SetFontSize (_G.SystemFont_NamePlateFixed, profile.blizzard_nameplate_font_size - 1)
+					
+					DF:SetFontFace (_G.SystemFont_LargeNamePlate, profile.blizzard_nameplate_large_font)
+					DF:SetFontOutline (_G.SystemFont_LargeNamePlate, profile.blizzard_nameplate_large_font_outline)
+					DF:SetFontSize (_G.SystemFont_LargeNamePlate, profile.blizzard_nameplate_large_font_size - 1)
+					
+					DF:SetFontFace (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font)
+					DF:SetFontOutline (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font_outline)
+					DF:SetFontSize (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font_size - 1)
+
+					DF:SetFontFace (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font)
+					DF:SetFontOutline (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_outline)
+					DF:SetFontSize (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_size - 1)
+					
+					C_Timer.After(0, function() Plater.UpdateBlizzardNameplateFonts(true, true) end)
+					return
+				end
+			end
+
 			DF:SetFontFace (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font)
 			DF:SetFontOutline (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font_outline)
 			DF:SetFontSize (_G.SystemFont_NamePlate, profile.blizzard_nameplate_font_size)
@@ -8678,9 +9038,47 @@ end
 			DF:SetFontFace (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font)
 			DF:SetFontOutline (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font_outline)
 			DF:SetFontSize (_G.SystemFont_LargeNamePlateFixed, profile.blizzard_nameplate_large_font_size)
+
+			if IS_WOW_PROJECT_MIDNIGHT_API then
+				DF:SetFontFace (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font)
+				DF:SetFontOutline (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_outline)
+				DF:SetFontSize (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_size)
+			end
 		end
 	end
 
+	function Plater.UpdateStackingSize(plateFrame, customWScale, customHScale)
+		if not plateFrame then return end
+		local unitFrame = plateFrame.unitFrame
+		if unitFrame.stackSizeFrame then --TODO: MIDNIGHT!!
+			unitFrame.stackSizeFrame:ClearAllPoints()
+			unitFrame.stackSizeFrame:SetParent(unitFrame.PlaterOnScreen and unitFrame or plateFrame)
+			plateFrame:SetStackingBoundsFrame(unitFrame.stackSizeFrame)
+			--unitFrame.stackSizeFrame:SetAllPoints()
+			
+			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
+			local widthScale, heightScale
+			if actorType == ACTORTYPE_FRIENDLY_PLAYER or actorType == ACTORTYPE_FRIENDLY_NPC then
+				widthScale, heightScale = Plater.db.profile.overlap_space_scale_friendly[1], Plater.db.profile.overlap_space_scale_friendly[2]
+			else
+				widthScale, heightScale = Plater.db.profile.overlap_space_scale[1], Plater.db.profile.overlap_space_scale[2]
+			end
+			
+			--local offsetW, offsetH = (width - width * widthScale), (height - height * heightScale)
+			
+			unitFrame.stackSizeFrame:SetPoint("CENTER", isPlateEnabled and unitFrame or plateFrame, "CENTER", 0, 0)
+			unitFrame.stackSizeFrame:SetSize(width * (customWScale or widthScale), height * (customHScale or heightScale))
+			--unitFrame.stackSizeFrame:ClearAllPoints()
+			--unitFrame.stackSizeFrame:SetPoint("TOPLEFT", unitFrame.PlaterOnScreen and unitFrame or plateFrame, "TOPLEFT", offsetW, -offsetH)
+			--unitFrame.stackSizeFrame:SetPoint("BOTTOMRIGHT", unitFrame.PlaterOnScreen and unitFrame or plateFrame, "BOTTOMRIGHT", -offsetW, offsetH)
+		end
+		if unitFrame.hitTestFrame then
+			--unitFrame.hitTestFrame:SetPoint("CENTER", isPlateEnabled and unitFrame or plateFrame, "CENTER", 0, 0)
+			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
+			unitFrame.hitTestFrame:SetSize(width, height)
+		end
+	end
+	
 	-- ~updateplate ~update ~updatenameplate
 	function Plater.UpdatePlateFrame (plateFrame, actorType, forceUpdate, justAdded, regenDisabled)
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdatePlateFrame")
@@ -8703,6 +9101,7 @@ end
 		
 		castBar.Settings.FillOnInterrupt = Plater.db.profile.cast_statusbar_spark_filloninterrupt
 		castBar.Settings.HideSparkOnInterrupt = Plater.db.profile.cast_statusbar_spark_hideoninterrupt
+		castBar.Settings.ShowShield = Plater.db.profile.castbar_icon_showshield
 
 		plateFrame.actorType = actorType
 		unitFrame.actorType = actorType
@@ -8764,12 +9163,12 @@ end
 		
 			if IS_WOW_PROJECT_MIDNIGHT then
 				if not issecretvalue(plateFrame [MEMBER_GUID]) then
-					Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID])
+					Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 				elseif not issecretvalue(unitFrame [MEMBER_GUID]) then
-					Plater.ForceFindPetOwner (unitFrame [MEMBER_GUID])
+					Plater.ForceFindPetOwner (unitFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 				end
 			else
-				Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID])
+				Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 			end
 		
 			-- handle own pets separately, including nazjatar guardians
@@ -8906,12 +9305,12 @@ end
 					-- could be a pet
 					if IS_WOW_PROJECT_MIDNIGHT then
 						if not issecretvalue(plateFrame [MEMBER_GUID]) then
-							Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID])
+							Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 						elseif not issecretvalue(unitFrame [MEMBER_GUID]) then
-							Plater.ForceFindPetOwner (unitFrame [MEMBER_GUID])
+							Plater.ForceFindPetOwner (unitFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 						end
 					else
-						Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID])
+						Plater.ForceFindPetOwner (plateFrame [MEMBER_GUID], unitFrame [MEMBER_UNITID])
 					end
 				end
 			end
@@ -8950,6 +9349,7 @@ end
 			local colors = castBar.Colors
 			colors.Casting:SetColor (profile.cast_statusbar_color)
 			colors.Channeling:SetColor (profile.cast_statusbar_color_channeling)
+			colors.Empowered:SetColor (profile.cast_statusbar_color_empowered)
 			colors.NonInterruptible:SetColor (profile.cast_statusbar_color_nointerrupt)
 			colors.Interrupted:SetColor (profile.cast_statusbar_color_interrupted)
 			colors.Finished:SetColor (profile.cast_statusbar_color_finished)
@@ -8982,6 +9382,8 @@ end
 			end
 
 			castBar.Settings.SparkOffset = profile.cast_statusbar_spark_offset
+			castBar.Spark:SetPoint("CENTER", castBar.barTexture, "RIGHT", castBar.Settings.SparkOffset, 0)
+			
 			
 			--setup power bar
 			unitFrame.powerBar:SetTexture (DB_TEXTURE_HEALTHBAR)
@@ -9025,10 +9427,13 @@ end
 		--update the visibility of the health text
 		Plater.UpdateLifePercentVisibility (plateFrame)
 		--update the health text
-		Plater.CheckLifePercentText (unitFrame)
+		Plater.CheckLifePercentText (unitFrame, true)
 		
 		--target indicator
 		Plater.UpdateTarget (plateFrame)
+		
+		--stacking
+		Plater.UpdateStackingSize(plateFrame)
 		
 		--personal player bar
 		if (plateFrame.IsSelf) then
@@ -9070,7 +9475,7 @@ end
 			unitFrame.ExtraIconFrame:SetOption ("stack_text_size", Plater.db.profile.extra_icon_stack_size)
 			unitFrame.ExtraIconFrame:SetOption ("stack_text_outline", Plater.db.profile.extra_icon_stack_outline)
 			unitFrame.ExtraIconFrame:SetOption ("surpress_tulla_omni_cc", Plater.db.profile.disable_omnicc_on_auras)
-			unitFrame.ExtraIconFrame:SetOption ("surpress_blizzard_cd_timer", true)
+			unitFrame.ExtraIconFrame:SetOption ("surpress_blizzard_cd_timer", not IS_WOW_PROJECT_MIDNIGHT_API)
 			unitFrame.ExtraIconFrame:SetOption ("decimal_timer", Plater.db.profile.extra_icon_timer_decimals)
 			unitFrame.ExtraIconFrame:SetOption ("cooldown_reverse", Plater.db.profile.extra_icon_cooldown_reverse)
 			unitFrame.ExtraIconFrame:SetOption ("cooldown_swipe_enabled", Plater.db.profile.extra_icon_show_swipe)
@@ -9128,10 +9533,10 @@ end
 	--changes the border color, this call is used internally on Plater
 	--see Plater.SetBorderColor for scripting calls
 	--currently this is called for threat color changes (if enabled at the options panel)
-	function Plater.ForceChangeBorderColor (self, r, g, b) --private --self = unitFrame
+	function Plater.ForceChangeBorderColor (self, r, g, b, a) --private --self = unitFrame
 		--this call is from the retail game, file: blizzard_nameplates.lua
 		if (not self.customBorderColor) then
-			self.healthBar.border:SetVertexColor (r, g, b)
+			self.healthBar.border:SetVertexColor (r, g, b, a)
 			self.BorderIsAggroIndicator = true
 		end
 	end
@@ -9506,7 +9911,7 @@ end
 			--NamePlateDriverFrame:UnregisterEvent("CVAR_UPDATE")
 			if combat or InCombatLockdown() then -- update this separately and only if needed
 				if onlyNamesEnabled ~= profile.auto_toggle_combat.blizz_healthbar_ic then
-					if IS_WOW_PROJECT_MIDNIGHT then
+					if IS_WOW_PROJECT_MIDNIGHT_API then
 						SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", profile.auto_toggle_combat.blizz_healthbar_ic and CVAR_ENABLED or CVAR_DISABLED)
 					else
 						SetCVar("nameplateShowOnlyNames", profile.auto_toggle_combat.blizz_healthbar_ic and CVAR_ENABLED or CVAR_DISABLED)
@@ -9518,7 +9923,7 @@ end
 				end
 			else
 				if onlyNamesEnabled ~= profile.auto_toggle_combat.blizz_healthbar_ooc then
-					if IS_WOW_PROJECT_MIDNIGHT then
+					if IS_WOW_PROJECT_MIDNIGHT_API then
 						SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", profile.auto_toggle_combat.blizz_healthbar_ooc and CVAR_ENABLED or CVAR_DISABLED)
 					else
 						SetCVar("nameplateShowOnlyNames", profile.auto_toggle_combat.blizz_healthbar_ooc and CVAR_ENABLED or CVAR_DISABLED)
@@ -9532,7 +9937,7 @@ end
 			--NamePlateDriverFrame:RegisterEvent("CVAR_UPDATE")
 			
 			if combat then
-				if IS_WOW_PROJECT_MIDNIGHT then
+				if IS_WOW_PROJECT_MIDNIGHT_API then
 					SetCVar ("nameplateShowFriendlyPlayers",profile.auto_toggle_combat.friendly_ic and CVAR_ENABLED or CVAR_DISABLED)
 				else
 					SetCVar("nameplateShowFriends", profile.auto_toggle_combat.friendly_ic and CVAR_ENABLED or CVAR_DISABLED)
@@ -9540,7 +9945,7 @@ end
 				SetCVar("nameplateShowEnemies", profile.auto_toggle_combat.enemy_ic and CVAR_ENABLED or CVAR_DISABLED)
 				return
 			else
-				if IS_WOW_PROJECT_MIDNIGHT then
+				if IS_WOW_PROJECT_MIDNIGHT_API then
 					SetCVar("nameplateShowFriendlyPlayers", profile.auto_toggle_combat.friendly_ooc and CVAR_ENABLED or CVAR_DISABLED)
 				else
 					SetCVar("nameplateShowFriends", profile.auto_toggle_combat.friendly_ooc and CVAR_ENABLED or CVAR_DISABLED)
@@ -9581,7 +9986,7 @@ end
 		if (profile.auto_toggle_stacking_enabled and profile.stacking_nameplates_enabled) then
 			--discover which is the map type the player is in
 			local function setStacking(state, stateFriendly)
-				if not IS_WOW_PROJECT_MIDNIGHT then
+				if not IS_WOW_PROJECT_MIDNIGHT_API then
 					SetCVar ("nameplateMotion", state and CVAR_ENABLED or CVAR_DISABLED)
 				else
 					if stateFriendly == nil then
@@ -9639,20 +10044,40 @@ end
 		if (profile.auto_toggle_friendly_enabled) then
 			--discover which is the map type the player is in
 			if (zoneType == "party") then
-				SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["party"] and CVAR_ENABLED or CVAR_DISABLED)
+				if IS_WOW_PROJECT_MIDNIGHT_API then
+					SetCVar ("nameplateShowFriendlyPlayers", profile.auto_toggle_friendly ["party"] and CVAR_ENABLED or CVAR_DISABLED)
+				else
+					SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["party"] and CVAR_ENABLED or CVAR_DISABLED)
+				end
 				
 			elseif (zoneType == "raid") then
-				SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["raid"] and CVAR_ENABLED or CVAR_DISABLED)
+				if IS_WOW_PROJECT_MIDNIGHT_API then
+					SetCVar ("nameplateShowFriendlyPlayers", profile.auto_toggle_friendly ["raid"] and CVAR_ENABLED or CVAR_DISABLED)
+				else
+					SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["raid"] and CVAR_ENABLED or CVAR_DISABLED)
+				end
 				
 			elseif (zoneType == "arena" or zoneType == "pvp") then
-				SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["arena"] and CVAR_ENABLED or CVAR_DISABLED)
+				if IS_WOW_PROJECT_MIDNIGHT_API then
+					SetCVar ("nameplateShowFriendlyPlayers", profile.auto_toggle_friendly ["arena"] and CVAR_ENABLED or CVAR_DISABLED)
+				else
+					SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["arena"] and CVAR_ENABLED or CVAR_DISABLED)
+				end
 				
 			else
 				--if the player is resting, consider inside a major city
 				if (IsResting()) then
-					SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["cities"] and CVAR_ENABLED or CVAR_DISABLED)
+					if IS_WOW_PROJECT_MIDNIGHT_API then
+						SetCVar ("nameplateShowFriendlyPlayers", profile.auto_toggle_friendly ["cities"] and CVAR_ENABLED or CVAR_DISABLED)
+					else
+						SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["cities"] and CVAR_ENABLED or CVAR_DISABLED)
+					end
 				else
-					SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["world"] and CVAR_ENABLED or CVAR_DISABLED)
+					if IS_WOW_PROJECT_MIDNIGHT_API then
+						SetCVar ("nameplateShowFriendlyPlayers", profile.auto_toggle_friendly ["world"] and CVAR_ENABLED or CVAR_DISABLED)
+					else
+						SetCVar ("nameplateShowFriends", profile.auto_toggle_friendly ["world"] and CVAR_ENABLED or CVAR_DISABLED)
+					end
 				end
 			end
 		end
@@ -9829,12 +10254,13 @@ end
 	--check the setting 'only_damaged' and 'only_thename' for player characters. not critical code, can run slow
 	function Plater.ParseHealthSettingForPlayer (plateFrame, force) --private
 		local isFriendlyPlayerWithoutHealthBar = plateFrame.IsFriendlyPlayerWithoutHealthBar
-		if (DB_PLATE_CONFIG [ACTORTYPE_FRIENDLY_PLAYER].only_thename and not DB_PLATE_CONFIG [ACTORTYPE_FRIENDLY_PLAYER].only_damaged) then
+		local onlyDamaged = (not IS_WOW_PROJECT_MIDNIGHT and DB_PLATE_CONFIG [ACTORTYPE_FRIENDLY_PLAYER].only_damaged) or false
+		if (DB_PLATE_CONFIG [ACTORTYPE_FRIENDLY_PLAYER].only_thename and not onlyDamaged) then
 			if (not isFriendlyPlayerWithoutHealthBar) or force then
 				Plater.HideHealthBar (plateFrame.unitFrame, true)
 			end
 			
-		elseif (DB_PLATE_CONFIG [ACTORTYPE_FRIENDLY_PLAYER].only_damaged) then
+		elseif (onlyDamaged) then
 			local healthBar = plateFrame.unitFrame.healthBar
 			if IS_WOW_PROJECT_MIDNIGHT or ((healthBar.currentHealth or 1) < (healthBar.currentHealthMax or 1)) then
 				if isFriendlyPlayerWithoutHealthBar or force then
@@ -9923,6 +10349,9 @@ end
 	function Plater.EnableHighlight (unitFrame)
 		unitFrame.HighlightFrame:Show()
 		unitFrame.HighlightFrame.HighlightTexture:Show()
+		unitFrame.HighlightFrame.HighlightTexture:SetTexture (DB_TEXTURE_HEALTHBAR)
+		unitFrame.HighlightFrame.HighlightTexture:SetBlendMode ("ADD")
+		unitFrame.HighlightFrame.HighlightTexture:SetAlpha (Plater.db.profile.hover_highlight_alpha)
 
 		unitFrame.HighlightFrame.unit = unitFrame [MEMBER_UNITID]
 		unitFrame.HighlightFrame:SetScript ("OnUpdate", Plater.CheckHighlight)
@@ -10058,16 +10487,15 @@ end
 
 	--> animation with acceleration ~animation ~healthbaranimation
 	function Plater.AnimateLeftWithAccel (self, deltaTime)
-		local distance = max((self.AnimationStart - self.AnimationEnd) / self.CurrentHealthMax, 0.01) -- % travel, with min of 1%
+		local distance = max((self.AnimationStart - self.AnimationEnd) / self.currentHealthMax, 0.01) -- % travel, with min of 1%
 		local fps = Plater.FPSData.curFPS or 60
 		local calcAnimationSpeed = (distance / fps * 2 * DB_ANIMATION_TIME_DILATATION) --scale with fps
 		
-		self.AnimationStart = self.CurrentHealthMax == 0 and 1 or self.AnimationStart - (self.CurrentHealthMax * calcAnimationSpeed)
+		self.AnimationStart = self.currentHealthMax == 0 and 1 or self.AnimationStart - (self.currentHealthMax * calcAnimationSpeed)
 		
 		if (self.AnimationStart-1 <= self.AnimationEnd) then
 			self.AnimationStart = self.AnimationEnd
 			self:SetValue (self.AnimationEnd)
-			--self.CurrentHealth = self.AnimationEnd
 			self.IsAnimating = false
 			if (self.Spark) then
 				self.Spark:Hide()
@@ -10076,32 +10504,32 @@ end
 		end
 		
 		self:SetValue (self.AnimationStart)
-		--self.CurrentHealth = self.AnimationStart
+		--self.currentHealth = self.AnimationStart
 		
 		if (self.Spark) then
-			self.Spark:SetPoint ("center", self, "left", self.AnimationStart / self.CurrentHealthMax * self:GetWidth(), 0)
+			self.Spark:SetPoint ("center", self, "left", self.AnimationStart / self.currentHealthMax * self:GetWidth(), 0)
 			self.Spark:Show()
 		end
 	end
 
 	function Plater.AnimateRightWithAccel (self, deltaTime)
-		if self.AnimationEnd > self.CurrentHealthMax then self.AnimationEnd = self.CurrentHealthMax end
-		local distance = max((self.AnimationEnd - self.AnimationStart) / self.CurrentHealthMax, 0.01) -- % travel, with min of 1%
+		if self.AnimationEnd > self.currentHealthMax then self.AnimationEnd = self.currentHealthMax end
+		local distance = max((self.AnimationEnd - self.AnimationStart) / self.currentHealthMax, 0.01) -- % travel, with min of 1%
 		local fps = Plater.FPSData.curFPS or 60
 		local calcAnimationSpeed = (distance / fps * 2 * DB_ANIMATION_TIME_DILATATION) --scale with fps
 		
-		self.AnimationStart = self.AnimationStart + (self.CurrentHealthMax * calcAnimationSpeed)
+		self.AnimationStart = self.AnimationStart + (self.currentHealthMax * calcAnimationSpeed)
 		
 		if (self.AnimationStart+1 >= self.AnimationEnd) then
 			self.AnimationStart = self.AnimationEnd
 			self:SetValue (self.AnimationEnd)
-			--self.CurrentHealth = self.AnimationEnd
+			--self.currentHealth = self.AnimationEnd
 			self.IsAnimating = false
 			return
 		end
 		
 		self:SetValue (self.AnimationStart)
-		--self.CurrentHealth = self.AnimationStart
+		--self.currentHealth = self.AnimationStart
 	end	
 
 	function Plater.CreateScaleAnimation (plateFrame) --private
@@ -10477,7 +10905,7 @@ end
 		end,
 		
 		SPELL_CAST_SUCCESS = function (time, token, hidding, sourceGUID, sourceName, sourceFlag, sourceFlag2, targetGUID, targetName, targetFlag, targetFlag2, spellID, spellName, spellType, amount, overKill, school, resisted, blocked, absorbed, isCritical)
-			if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(spellID) then return end --MIDNIGHT!!
+			if IS_WOW_PROJECT_MIDNIGHT and (issecretvalue(spellID) or issecretvalue(sourceGUID)) then return end --MIDNIGHT!!
 			if ((tonumber(spellID) or 0) > 0 and (not DB_CAPTURED_SPELLS[spellID] or DB_CAPTURED_SPELLS[spellID].isChanneled == nil or not DB_CAPTURED_CASTS[spellID] or DB_CAPTURED_CASTS[spellID].isChanneled == nil)) then -- check isChanneled to ensure update of already existing data
 				if (not platerInternal.HasFriendlyAffiliation[sourceGUID]) then
 					if (not sourceFlag or bit.band(sourceFlag, 0x60) ~= 0) then --is neutral or hostile
@@ -10643,7 +11071,7 @@ end
 	end)
 
 	Plater.NpcBlackList = {} 
-	function Plater.ForceFindPetOwner (serial) --private
+	function Plater.ForceFindPetOwner (serial, unitID) --private
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "ForceFindPetOwner")
 		
 		local petName,text1
@@ -10671,7 +11099,7 @@ end
 		
 		local isPlayerPet = false
 		local isOtherPet = false
-		local ownerName = ""
+		local ownerName
 		
 		if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(text1) then return end
 		if (text1 and text1 ~= "") then
@@ -10690,7 +11118,7 @@ end
 		
 		if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(petName) then return end
 		if (isPlayerPet or isOtherPet) and petName then
-			local entry = {ownerGUID = UnitGUID(ownerName), ownerName = ownerName, petName = petName, time = time()}
+			local entry = {ownerGUID = IS_WOW_PROJECT_MIDNIGHT and UnitOwnerGUID(unitID) or isPlayerPet and UnitGUID("player") or ownerName and UnitExists(ownerName) and UnitGUID(ownerName) or nil, ownerName = ownerName, petName = petName, time = time()}
 			
 			if (isPlayerPet) then
 				PET_CACHE [serial] = entry
@@ -10759,8 +11187,10 @@ function Plater.SetCVarsOnFirstRun()
 	
 	--scale when it is too far away from the camera
 	SetCVar ("nameplateMinScale", 1)
-	--scale of the nameplate for important units, default is 1.2 which makes the nameplate be too big with the 1.15 target scale
-	SetCVar ("nameplateLargerScale", 1.10)
+	if not IS_WOW_PROJECT_MIDNIGHT_API then
+		--scale of the nameplate for important units, default is 1.2 which makes the nameplate be too big with the 1.15 target scale
+		SetCVar ("nameplateLargerScale", 1.10)
+	end
 	
 	--enable enemy minus nameplates
 	SetCVar ("nameplateShowEnemyMinions", CVAR_ENABLED)
@@ -10768,25 +11198,38 @@ function Plater.SetCVarsOnFirstRun()
 	
 	--don't show friendly npcs
 	SetCVar ("nameplateShowFriendlyNPCs", 0)
-	--disable friendly minius nameplates
-	SetCVar ("nameplateShowFriendlyGuardians", CVAR_DISABLED)
-	SetCVar ("nameplateShowFriendlyPets", CVAR_DISABLED)
-	SetCVar ("nameplateShowFriendlyTotems", CVAR_DISABLED)
-	SetCVar ("nameplateShowFriendlyMinions", CVAR_DISABLED)
+
+	if IS_WOW_PROJECT_MIDNIGHT_API then
+		--disable friendly minius nameplates
+		SetCVar ("nameplateShowFriendlyPlayerGuardians", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyPlayerPets", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyPlayerTotems", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyPlayerMinions", CVAR_DISABLED)
+	else
+		--disable friendly minius nameplates
+		SetCVar ("nameplateShowFriendlyGuardians", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyPets", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyTotems", CVAR_DISABLED)
+		SetCVar ("nameplateShowFriendlyMinions", CVAR_DISABLED)
+	end
 	
 	--> make it show the class color of players
 	SetCVar ("ShowClassColorInNameplate", CVAR_ENABLED)
 	
 	--> lock nameplates to screen
-	SetCVar ("nameplateOtherTopInset", "0.085")
-	SetCVar ("nameplateLargeTopInset", "0.085")
+	if not IS_WOW_PROJECT_MIDNIGHT_API then
+		SetCVar ("nameplateOtherTopInset", "0.085")
+		SetCVar ("nameplateLargeTopInset", "0.085")
+	end
 	SetCVar ("clampTargetNameplateToScreen", "1")
 	SetCVar ("nameplateTargetRadialPosition", "1")
 	SetCVar ("nameplateTargetBehindMaxDistance", "30")
 
-	--> reset the horizontal and vertical scale
-	SetCVar ("NamePlateHorizontalScale", CVAR_ENABLED)
-	SetCVar ("NamePlateVerticalScale", CVAR_ENABLED)
+	if not IS_WOW_PROJECT_MIDNIGHT_API then
+		--> reset the horizontal and vertical scale
+		SetCVar ("NamePlateHorizontalScale", CVAR_ENABLED)
+		SetCVar ("NamePlateVerticalScale", CVAR_ENABLED)
+	end
 	if IS_WOW_PROJECT_MAINLINE then
 		SetCVar ("NamePlateClassificationScale", CVAR_ENABLED)
 	end
@@ -10794,11 +11237,11 @@ function Plater.SetCVarsOnFirstRun()
 	--> make the selection be a little bigger
 	SetCVar ("nameplateSelectedScale", "1.15")
 
-	--> movement speed of nameplates when using stacking, going above 0.5 this isn't recommended
-	SetCVar ("nameplateMotionSpeed", "0.025")
+	if not IS_WOW_PROJECT_MIDNIGHT_API then
+		--> movement speed of nameplates when using stacking, going above 0.5 this isn't recommended
+		SetCVar ("nameplateMotionSpeed", "0.025")
+	end
 
-	--> make the personal bar hide very fast
-	SetCVar ("nameplatePersonalHideDelaySeconds", 0.2)
 	
 	--> don't show debuffs on blizzard healthbars
 	SetCVar ("nameplateShowDebuffsOnFriendly", CVAR_DISABLED)
@@ -10897,8 +11340,8 @@ end
 		
 		local ScanQuestTextCache = {}
 		local useQuestie = false
-		local QuestieTooltips = QuestieLoader and QuestieLoader._modules["QuestieTooltips"]
-		if QuestieTooltips then
+		local QuestieTooltips = QuestieLoader and QuestieLoader._modules and QuestieLoader._modules["QuestieTooltips"]
+		if QuestieTooltips and QuestieTooltips.GetTooltip then --quick fix
 			ScanQuestTextCache = QuestieTooltips.GetTooltip("m_"..(plateFrame [MEMBER_NPCID] or "N/A"))
 			if not ScanQuestTextCache then
 				ScanQuestTextCache = {}
@@ -11191,6 +11634,8 @@ end
 	local BG_PLAYER_CACHE = {}
 	function Plater.UpdateBgPlayerRoleCache()
 		wipe(BG_PLAYER_CACHE)
+
+		if IS_WOW_PROJECT_MIDNIGHT then return end -- secret...
 	
 		if IS_WOW_PROJECT_MAINLINE then
 			if Plater.ZoneInstanceType == "pvp" then
@@ -11392,13 +11837,13 @@ end
 			HEALTHCUTOFF_AT_DATA.healthCutOffValue = tonumber (healthAmountLower) or -0.1
 			HEALTHCUTOFF_AT_DATA.healthCutOffValueCurve = C_CurveUtil.CreateColorCurve()
 			HEALTHCUTOFF_AT_DATA.healthCutOffValueCurve:SetType(Enum.LuaCurveType.Step)
-			HEALTHCUTOFF_AT_DATA.healthCutOffValueCurve:AddPoint(0  , CreateColor(0, 0, 0, 1)) -- Visible    0% -  19%
+			HEALTHCUTOFF_AT_DATA.healthCutOffValueCurve:AddPoint(0  , CreateColor(0, 0, 0, Plater.db.profile.health_cutoff_alpha or 0.3)) -- Visible    0% -  19%
 			HEALTHCUTOFF_AT_DATA.healthCutOffValueCurve:AddPoint(tonumber (healthAmountLower) or -0.1, CreateColor(0, 0, 0, 0)) -- Invisible 20% - 100%
 			
 			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValue = tonumber (healthAmountUpper) or 1.1
 			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValueCurve = C_CurveUtil.CreateColorCurve()
 			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValueCurve:SetType(Enum.LuaCurveType.Step)
-			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValueCurve:AddPoint(1  , CreateColor(0, 0, 0, 1)) -- Visible    90% -  100%
+			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValueCurve:AddPoint(1  , CreateColor(0, 0, 0, Plater.db.profile.health_cutoff_alpha or 0.3)) -- Visible    90% -  100%
 			HEALTHCUTOFF_AT_DATA.healthCutOffUpperValueCurve:AddPoint(tonumber (healthAmountUpper) or 1.1, CreateColor(0, 0, 0, 0)) -- Invisible 0% - 89%
 		else
 			HEALTHCUTOFF_AT_DATA.healthCutOffValue = tonumber (healthAmountLower) or -0.1
@@ -11518,12 +11963,12 @@ end
 		
 		--update the buff layout and alpha
 		buffFrame.unit = self.unit
-		Plater.AlignAuraFrames (buffFrame)
+		platerInternal.AlignAuraFrames (buffFrame)
 		--buffFrame:SetAlpha (DB_AURA_ALPHA)
 		
 		if (DB_AURA_SEPARATE_BUFFS) then
 			buffFrame2.unit = self.unit
-			Plater.AlignAuraFrames (buffFrame2)
+			platerInternal.AlignAuraFrames (buffFrame2)
 			--buffFrame2:SetAlpha (DB_AURA_ALPHA)
 		end
 		Plater.RunScriptTriggersForAuraIcons (self)
@@ -11560,11 +12005,11 @@ end
 				if (InCombatLockdown()) then
 					local unitReaction = unitFrame.PlateFrame [MEMBER_REACTION]
 					if (unitReaction == 4 and not unitFrame.InCombat) then
-						if (DB_AGGRO_CHANGE_HEALTHBAR_COLOR and unitFrame.CanCheckAggro and unitReaction <= 4) then
-							Plater.UpdateNameplateThread (unitFrame, dungeonColored)
-						else
-							Plater.FindAndSetNameplateColor (unitFrame, true)
-						end
+						Plater.FindAndSetNameplateColor (unitFrame, true)
+					elseif (DB_AGGRO_CHANGE_HEALTHBAR_COLOR and unitFrame.CanCheckAggro and unitReaction <= 4) then
+						Plater.UpdateNameplateThread (unitFrame)
+					else
+						Plater.FindAndSetNameplateColor (unitFrame, true)
 					end
 				else
 					
@@ -12343,6 +12788,7 @@ end
 			["UpdateAllPlates"] = true,
 			["FullRefreshAllPlates"] = true,
 			["UpdatePlateClickSpace"] = true,
+			["UpdateStackingSize"] = false,
 			["SetNamePlatePreferredClickInsets"] = true,
 			["EveryFrameFPSCheck"] = true,
 			["NameplateTick"] = true,
@@ -12595,7 +13041,16 @@ end
 	--this allows full shadowing on 'Plater' global with the filter above
 	local function buildShadowTable(privateFunctionsTable, tableKey, shadowTable)
 		if not privateFunctionsTable then return end
-		shadowTable = shadowTable or {}
+		shadowTable = shadowTable or {
+			ColorMixin = ColorMixin,
+			Vector2DMixin = Vector2DMixin,
+			Vector3DMixin = Vector3DMixin,
+			ItemLocationMixin = ItemLocationMixin,
+			ItemTransmogInfoMixin = ItemTransmogInfoMixin,
+			TransmogPendingInfoMixin = TransmogPendingInfoMixin,
+			TransmogLocationMixin = TransmogLocationMixin,
+			PlayerLocationMixin = PlayerLocationMixin,
+		}
 		
 		--ViragDevTool_AddData({privateFunctionsTable, tableKey, shadowTable}, "buildShadowTable")
 		local shadowValuesTable = {}
@@ -12798,11 +13253,12 @@ end
 			else
 				--store the function to execute
 				--setfenv (compiledScript, functionFilter)
-				if (Plater.db.profile.shadowMode and Plater.db.profile.shadowMode == 0) then -- legacy mode
-					DF:SetEnvironment(compiledScript, nil, platerModEnvironment)
-				elseif (not Plater.db.profile.shadowMode or Plater.db.profile.shadowMode == 1) then
-					SetPlaterEnvironment(compiledScript)
-				end
+				--if (Plater.db.profile.shadowMode and Plater.db.profile.shadowMode == 0) then -- legacy mode
+				--	DF:SetEnvironment(compiledScript, nil, platerModEnvironment)
+				--elseif (not Plater.db.profile.shadowMode or Plater.db.profile.shadowMode == 1) then
+				--	SetPlaterEnvironment(compiledScript)
+				--end
+				SetPlaterEnvironment(compiledScript)
 				
 				local func = compiledScript()
 				
@@ -13389,7 +13845,6 @@ end
 			end
 		end
 	end	
-
 
 
 

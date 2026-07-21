@@ -17,6 +17,7 @@ plugin.displayName = L.bars
 local currentBarStyler = nil
 local SetBarStyle
 
+local bwTooltip = BigWigsAPI.GetTooltip()
 local colors = nil
 local candy = LibStub("LibCandyBar-3.0")
 local LibSharedMedia = LibStub("LibSharedMedia-3.0")
@@ -33,275 +34,364 @@ local minBarWidth, minBarHeight, maxBarWidth, maxBarHeight = 120, 10, 550, 100
 -- Profile
 --
 
-plugin.defaultDB = {
-	fontName = plugin:GetDefaultFont(),
-	fontSize = 10,
-	fontSizeEmph = 13,
-	texture = "BantoBar",
-	monochrome = false,
-	outline = "NONE",
-	growup = false,
-	text = true,
-	time = true,
-	alignText = "LEFT",
-	alignTime = "RIGHT",
-	icon = true,
-	iconPosition = "LEFT",
-	fill = false,
-	barStyle = "Default",
-	emphasize = true,
-	emphasizeMove = true,
-	emphasizeGrowup = false,
-	emphasizeRestart = true,
-	emphasizeTime = 11,
-	emphasizeMultiplier = 1.1,
-	spacing = 1,
-	visibleBarLimit = 100,
-	visibleBarLimitEmph = 100,
-	normalWidth = 180,
-	normalHeight = 18,
-	expWidth = 260,
-	expHeight = 22,
-	spellIndicators = 1023, -- Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons = 1023
-	spellIndicatorsSize = 4,
-	normalPosition = {"CENTER", "CENTER", 450, 200, "UIParent"},
-	expPosition = {"CENTER", "CENTER", 0, -100, "UIParent"},
-}
+local updateProfile
+do
+	plugin.defaultDB = {
+		fontName = plugin:GetDefaultFont(),
+		fontSize = 10,
+		fontSizeEmph = 13,
+		texture = "BantoBar",
+		monochrome = false,
+		outline = "NONE",
+		growup = false,
+		text = true,
+		time = true,
+		alignText = "LEFT",
+		alignTime = "RIGHT",
+		icon = true,
+		iconTooltip = true,
+		iconPosition = "LEFT",
+		fill = false,
+		barStyle = "Default",
+		emphasize = true,
+		emphasizeMove = true,
+		emphasizeGrowup = false,
+		emphasizeRestart = true,
+		emphasizeTime = 11,
+		emphasizeMultiplier = 1.1,
+		spacing = 1,
+		visibleBarLimit = 100,
+		visibleBarLimitEmph = 100,
+		normalWidth = 180,
+		normalHeight = 18,
+		expWidth = 260,
+		expHeight = 22,
+		spellIndicators = 1023, -- Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons = 1023
+		spellIndicatorsSize = 4,
+		spellIndicatorsPosition = "LEFT",
+		spellIndicatorsOffset = 2,
+		normalPosition = {"CENTER", "CENTER", 450, 200, "UIParent"},
+		expPosition = {"CENTER", "CENTER", 0, -100, "UIParent"},
+		normalCopyCustomAnchorWidth = false,
+		expCopyCustomAnchorWidth = false,
+	}
 
-local function updateProfile()
-	db = plugin.db.profile
-
-	for k, v in next, db do
-		local defaultType = type(plugin.defaultDB[k])
-		if defaultType == "nil" then
-			db[k] = nil
-		elseif type(v) ~= defaultType then
-			db[k] = plugin.defaultDB[k]
+	local activeFrameNormal = nil
+	local function HookScriptNormal(self, width)
+		if self == activeFrameNormal then
+			if width < minBarWidth then
+				width = minBarWidth
+			elseif width > maxBarWidth then
+				width = maxBarWidth
+			end
+			db.normalWidth = width
+			normalAnchor:SetWidth(width)
 		end
 	end
-
-	SetBarStyle(db.barStyle)
-
-	if not LibSharedMedia:IsValid(FONT, db.fontName) then
-		db.fontName = plugin.defaultDB.fontName
-	end
-	if not LibSharedMedia:IsValid(STATUSBAR, db.texture) then
-		db.texture = plugin.defaultDB.texture
-	end
-	if db.fontSize < 10 or db.fontSize > 200 then
-		db.fontSize = plugin.defaultDB.fontSize
-	end
-	if db.fontSizeEmph < 10 or db.fontSizeEmph > 200 then
-		db.fontSizeEmph = plugin.defaultDB.fontSizeEmph
-	end
-	if db.outline ~= "NONE" and db.outline ~= "OUTLINE" and db.outline ~= "THICKOUTLINE" then
-		db.outline = plugin.defaultDB.outline
-	end
-	if db.alignText ~= "LEFT" and db.alignText ~= "CENTER" and db.alignText ~= "RIGHT" then
-		db.alignText = plugin.defaultDB.alignText
-	end
-	if db.alignTime ~= "LEFT" and db.alignTime ~= "CENTER" and db.alignTime ~= "RIGHT" then
-		db.alignTime = plugin.defaultDB.alignTime
-	end
-	if db.iconPosition ~= "LEFT" and db.iconPosition ~= "RIGHT" then
-		db.iconPosition = plugin.defaultDB.iconPosition
-	end
-	if db.emphasizeTime < 6 or db.emphasizeTime > 60 then
-		db.emphasizeTime = plugin.defaultDB.emphasizeTime
-	end
-	if db.emphasizeMultiplier < 1 or db.emphasizeMultiplier > 3 then
-		db.emphasizeMultiplier = plugin.defaultDB.emphasizeMultiplier
-	end
-	if db.spacing < 0 or db.spacing > 20 then
-		db.spacing = plugin.defaultDB.spacing
-	end
-	if db.visibleBarLimit < 1 or db.visibleBarLimit > 100 then
-		db.visibleBarLimit = plugin.defaultDB.visibleBarLimit
-	end
-	if db.visibleBarLimitEmph < 1 or db.visibleBarLimitEmph > 100 then
-		db.visibleBarLimitEmph = plugin.defaultDB.visibleBarLimitEmph
-	end
-	if db.normalWidth < minBarWidth or db.normalWidth > maxBarWidth then
-		db.normalWidth = plugin.defaultDB.normalWidth
-	end
-	if db.normalHeight < minBarHeight or db.normalHeight > maxBarHeight then
-		db.normalHeight = plugin.defaultDB.normalHeight
-	end
-	if db.expWidth < minBarWidth or db.expWidth > maxBarWidth then
-		db.expWidth = plugin.defaultDB.expWidth
-	end
-	if db.expHeight < minBarHeight or db.expHeight > maxBarHeight then
-		db.expHeight = plugin.defaultDB.expHeight
-	end
-
-	if db.spellIndicators < 0 or db.spellIndicators > plugin.defaultDB.spellIndicators then
-		db.spellIndicators = plugin.defaultDB.spellIndicators
-	end
-	if db.spellIndicatorsSize < 0 or db.spellIndicatorsSize > 5 then
-		db.spellIndicatorsSize = plugin.defaultDB.spellIndicatorsSize
-	end
-
-	if type(db.normalPosition[1]) ~= "string" or type(db.normalPosition[2]) ~= "string"
-	or type(db.normalPosition[3]) ~= "number" or type(db.normalPosition[4]) ~= "number"
-	or not BigWigsAPI.IsValidFramePoint(db.normalPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.normalPosition[2]) then
-		db.normalPosition[1] = plugin.defaultDB.normalPosition[1]
-		db.normalPosition[2] = plugin.defaultDB.normalPosition[2]
-		db.normalPosition[3] = plugin.defaultDB.normalPosition[3]
-		db.normalPosition[4] = plugin.defaultDB.normalPosition[4]
-		db.normalPosition[5] = plugin.defaultDB.normalPosition[5]
-	else
-		local x = math.floor(db.normalPosition[3]+0.5)
-		if x ~= db.normalPosition[3] then
-			db.normalPosition[3] = x
-		end
-		local y = math.floor(db.normalPosition[4]+0.5)
-		if y ~= db.normalPosition[4] then
-			db.normalPosition[4] = y
+	local activeFrameExp = nil
+	local function HookScriptExp(self, width)
+		if self == activeFrameExp then
+			if width < minBarWidth then
+				width = minBarWidth
+			elseif width > maxBarWidth then
+				width = maxBarWidth
+			end
+			db.expWidth = width
+			emphasizeAnchor:SetWidth(width)
 		end
 	end
-	if db.normalPosition[5] ~= plugin.defaultDB.normalPosition[5] then
-		local frame = _G[db.normalPosition[5]]
-		if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+	local hookedFrameNormal, hookedFrameExp = {}, {}
+	function updateProfile()
+		db = plugin.db.profile
+
+		for k, v in next, db do
+			local defaultType = type(plugin.defaultDB[k])
+			if defaultType == "nil" then
+				db[k] = nil
+			elseif type(v) ~= defaultType then
+				db[k] = plugin.defaultDB[k]
+			end
+		end
+
+		SetBarStyle(db.barStyle)
+
+		if not LibSharedMedia:IsValid(FONT, db.fontName) or not BigWigsAPI.IsValidMediaPath(LibSharedMedia:Fetch("font", db.fontName)) then
+			db.fontName = plugin.defaultDB.fontName
+		end
+		if not LibSharedMedia:IsValid(STATUSBAR, db.texture) then
+			db.texture = plugin.defaultDB.texture
+		end
+		if db.fontSize < 10 or db.fontSize > 200 then
+			db.fontSize = plugin.defaultDB.fontSize
+		end
+		if db.fontSizeEmph < 10 or db.fontSizeEmph > 200 then
+			db.fontSizeEmph = plugin.defaultDB.fontSizeEmph
+		end
+		if db.outline ~= "NONE" and db.outline ~= "OUTLINE" and db.outline ~= "THICKOUTLINE" then
+			db.outline = plugin.defaultDB.outline
+		end
+		if db.alignText ~= "LEFT" and db.alignText ~= "CENTER" and db.alignText ~= "RIGHT" then
+			db.alignText = plugin.defaultDB.alignText
+		end
+		if db.alignTime ~= "LEFT" and db.alignTime ~= "CENTER" and db.alignTime ~= "RIGHT" then
+			db.alignTime = plugin.defaultDB.alignTime
+		end
+		if db.iconPosition ~= "LEFT" and db.iconPosition ~= "RIGHT" then
+			db.iconPosition = plugin.defaultDB.iconPosition
+		end
+		if db.emphasizeTime < 6 or db.emphasizeTime > 60 then
+			db.emphasizeTime = plugin.defaultDB.emphasizeTime
+		end
+		if db.emphasizeMultiplier < 1 or db.emphasizeMultiplier > 3 then
+			db.emphasizeMultiplier = plugin.defaultDB.emphasizeMultiplier
+		end
+		if db.spacing < 0 or db.spacing > 20 then
+			db.spacing = plugin.defaultDB.spacing
+		end
+		if db.visibleBarLimit < 1 or db.visibleBarLimit > 100 then
+			db.visibleBarLimit = plugin.defaultDB.visibleBarLimit
+		end
+		if db.visibleBarLimitEmph < 1 or db.visibleBarLimitEmph > 100 then
+			db.visibleBarLimitEmph = plugin.defaultDB.visibleBarLimitEmph
+		end
+		if db.normalWidth < minBarWidth or db.normalWidth > maxBarWidth then
+			db.normalWidth = plugin.defaultDB.normalWidth
+		end
+		if db.normalHeight < minBarHeight or db.normalHeight > maxBarHeight then
+			db.normalHeight = plugin.defaultDB.normalHeight
+		end
+		if db.expWidth < minBarWidth or db.expWidth > maxBarWidth then
+			db.expWidth = plugin.defaultDB.expWidth
+		end
+		if db.expHeight < minBarHeight or db.expHeight > maxBarHeight then
+			db.expHeight = plugin.defaultDB.expHeight
+		end
+
+		if db.spellIndicators < 0 or db.spellIndicators > plugin.defaultDB.spellIndicators then
+			db.spellIndicators = plugin.defaultDB.spellIndicators
+		end
+		if db.spellIndicatorsSize < 0 or db.spellIndicatorsSize > 5 then
+			db.spellIndicatorsSize = plugin.defaultDB.spellIndicatorsSize
+		end
+		if db.spellIndicatorsPosition ~= "LEFT" and db.spellIndicatorsPosition ~= "RIGHT" then
+			db.spellIndicatorsPosition = plugin.defaultDB.spellIndicatorsPosition
+		end
+		if db.spellIndicatorsOffset < 0 or db.spellIndicatorsOffset > 100 then
+			db.spellIndicatorsOffset = plugin.defaultDB.spellIndicatorsOffset
+		end
+
+		if type(db.normalPosition[1]) ~= "string" or type(db.normalPosition[2]) ~= "string"
+		or type(db.normalPosition[3]) ~= "number" or type(db.normalPosition[4]) ~= "number"
+		or not BigWigsAPI.IsValidFramePoint(db.normalPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.normalPosition[2]) then
 			db.normalPosition[1] = plugin.defaultDB.normalPosition[1]
 			db.normalPosition[2] = plugin.defaultDB.normalPosition[2]
 			db.normalPosition[3] = plugin.defaultDB.normalPosition[3]
 			db.normalPosition[4] = plugin.defaultDB.normalPosition[4]
 			db.normalPosition[5] = plugin.defaultDB.normalPosition[5]
+			db.normalCopyCustomAnchorWidth = plugin.defaultDB.normalCopyCustomAnchorWidth
+		else
+			local x = math.floor(db.normalPosition[3]+0.5)
+			if x ~= db.normalPosition[3] then
+				db.normalPosition[3] = x
+			end
+			local y = math.floor(db.normalPosition[4]+0.5)
+			if y ~= db.normalPosition[4] then
+				db.normalPosition[4] = y
+			end
 		end
-	end
+		activeFrameNormal = nil
+		if db.normalPosition[5] ~= plugin.defaultDB.normalPosition[5] then
+			local frame = _G[db.normalPosition[5]]
+			if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+				db.normalPosition[1] = plugin.defaultDB.normalPosition[1]
+				db.normalPosition[2] = plugin.defaultDB.normalPosition[2]
+				db.normalPosition[3] = plugin.defaultDB.normalPosition[3]
+				db.normalPosition[4] = plugin.defaultDB.normalPosition[4]
+				db.normalPosition[5] = plugin.defaultDB.normalPosition[5]
+				db.normalCopyCustomAnchorWidth = plugin.defaultDB.normalCopyCustomAnchorWidth
+				db.normalWidth = plugin.defaultDB.normalWidth
+			else
+				if db.normalCopyCustomAnchorWidth and type(frame.GetWidth) == "function" and type(frame:GetWidth()) == "number" then
+					activeFrameNormal = frame
+					if not hookedFrameNormal[frame] then
+						hookedFrameNormal[frame] = true
+						normalAnchor.HookScript(frame, "OnSizeChanged", HookScriptNormal)
+					end
 
-	if type(db.expPosition[1]) ~= "string" or type(db.expPosition[2]) ~= "string"
-	or type(db.expPosition[3]) ~= "number" or type(db.expPosition[4]) ~= "number"
-	or not BigWigsAPI.IsValidFramePoint(db.expPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.expPosition[2]) then
-		db.expPosition[1] = plugin.defaultDB.expPosition[1]
-		db.expPosition[2] = plugin.defaultDB.expPosition[2]
-		db.expPosition[3] = plugin.defaultDB.expPosition[3]
-		db.expPosition[4] = plugin.defaultDB.expPosition[4]
-		db.expPosition[5] = plugin.defaultDB.expPosition[5]
-	else
-		local x = math.floor(db.expPosition[3]+0.5)
-		if x ~= db.expPosition[3] then
-			db.expPosition[3] = x
+					local width = frame:GetWidth()
+					if width < minBarWidth then
+						width = minBarWidth
+					elseif width > maxBarWidth then
+						width = maxBarWidth
+					end
+					db.normalWidth = width
+				end
+			end
+		else
+			if db.normalCopyCustomAnchorWidth then
+				db.normalCopyCustomAnchorWidth = plugin.defaultDB.normalCopyCustomAnchorWidth
+				db.normalWidth = plugin.defaultDB.normalWidth
+			end
 		end
-		local y = math.floor(db.expPosition[4]+0.5)
-		if y ~= db.expPosition[4] then
-			db.expPosition[4] = y
-		end
-	end
-	if db.expPosition[5] ~= plugin.defaultDB.expPosition[5] then
-		local frame = _G[db.expPosition[5]]
-		if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+
+		if type(db.expPosition[1]) ~= "string" or type(db.expPosition[2]) ~= "string"
+		or type(db.expPosition[3]) ~= "number" or type(db.expPosition[4]) ~= "number"
+		or not BigWigsAPI.IsValidFramePoint(db.expPosition[1]) or not BigWigsAPI.IsValidFramePoint(db.expPosition[2]) then
 			db.expPosition[1] = plugin.defaultDB.expPosition[1]
 			db.expPosition[2] = plugin.defaultDB.expPosition[2]
 			db.expPosition[3] = plugin.defaultDB.expPosition[3]
 			db.expPosition[4] = plugin.defaultDB.expPosition[4]
 			db.expPosition[5] = plugin.defaultDB.expPosition[5]
+			db.expCopyCustomAnchorWidth = plugin.defaultDB.expCopyCustomAnchorWidth
+		else
+			local x = math.floor(db.expPosition[3]+0.5)
+			if x ~= db.expPosition[3] then
+				db.expPosition[3] = x
+			end
+			local y = math.floor(db.expPosition[4]+0.5)
+			if y ~= db.expPosition[4] then
+				db.expPosition[4] = y
+			end
 		end
-	end
+		activeFrameExp = nil
+		if db.expPosition[5] ~= plugin.defaultDB.expPosition[5] then
+			local frame = _G[db.expPosition[5]]
+			if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+				db.expPosition[1] = plugin.defaultDB.expPosition[1]
+				db.expPosition[2] = plugin.defaultDB.expPosition[2]
+				db.expPosition[3] = plugin.defaultDB.expPosition[3]
+				db.expPosition[4] = plugin.defaultDB.expPosition[4]
+				db.expPosition[5] = plugin.defaultDB.expPosition[5]
+				db.expCopyCustomAnchorWidth = plugin.defaultDB.expCopyCustomAnchorWidth
+				db.expWidth = plugin.defaultDB.expWidth
+			else
+				if db.expCopyCustomAnchorWidth and type(frame.GetWidth) == "function" and type(frame:GetWidth()) == "number" then
+					activeFrameExp = frame
+					if not hookedFrameExp[frame] then
+						hookedFrameExp[frame] = true
+						emphasizeAnchor.HookScript(frame, "OnSizeChanged", HookScriptExp)
+					end
 
-	normalAnchor:SetWidth(db.normalWidth)
-	normalAnchor:SetHeight(db.normalHeight)
-	emphasizeAnchor:SetWidth(db.expWidth)
-	emphasizeAnchor:SetHeight(db.expHeight)
-	normalAnchor:RefixPosition()
-	emphasizeAnchor:RefixPosition()
-
-	local flags = nil
-	if db.monochrome and db.outline ~= "NONE" then
-		flags = "MONOCHROME," .. db.outline
-	elseif db.monochrome then
-		flags = "MONOCHROME"
-	elseif db.outline ~= "NONE" then
-		flags = db.outline
-	end
-	local font = LibSharedMedia:Fetch(FONT, db.fontName)
-	local texture = LibSharedMedia:Fetch(STATUSBAR, db.texture)
-
-	local lastIndicatorFrame = nil
-	for bar in next, normalAnchor.bars do
-		currentBarStyler.BarStopped(bar)
-		local height
-		if bar:Get("bigwigs:emphasized") then
-			height = db.normalHeight * db.emphasizeMultiplier
-			bar:SetHeight(height)
-			bar:SetWidth(db.normalWidth * db.emphasizeMultiplier)
-			bar:SetFont(font, db.fontSizeEmph, flags)
-			if db.emphasizeMove then
-				normalAnchor.bars[bar] = nil
-				emphasizeAnchor.bars[bar] = true
-				bar:Set("bigwigs:anchor", "expPosition")
+					local width = frame:GetWidth()
+					if width < minBarWidth then
+						width = minBarWidth
+					elseif width > maxBarWidth then
+						width = maxBarWidth
+					end
+					db.expWidth = width
+				end
 			end
 		else
-			height = db.normalHeight
-			bar:SetHeight(height)
-			bar:SetWidth(db.normalWidth)
-			bar:SetFont(font, db.fontSize, flags)
+			if db.expCopyCustomAnchorWidth then
+				db.expCopyCustomAnchorWidth = plugin.defaultDB.expCopyCustomAnchorWidth
+				db.expWidth = plugin.defaultDB.expWidth
+			end
 		end
-		bar:SetTexture(texture)
-		bar:SetFill(db.fill)
-		bar:SetLabelVisibility(db.text)
-		bar.candyBarLabel:SetJustifyH(db.alignText)
-		bar:SetTimeVisibility(db.time)
-		bar.candyBarDuration:SetJustifyH(db.alignTime)
-		if not db.icon then
-			bar:SetIcon(nil)
-		else
-			bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
-		end
-		bar:SetIconPosition(db.iconPosition)
-		local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
-		if indicatorFrame then
-			lastIndicatorFrame = indicatorFrame
-			indicatorFrame:ClearTextures()
-			indicatorFrame:SetIndicatorSize(height)
-			indicatorFrame:AddIndicators(bar:Get("bigwigs:eventId"))
-		end
-		currentBarStyler.ApplyStyle(bar)
-	end
 
-	local rerun = false
-	for bar in next, emphasizeAnchor.bars do
-		currentBarStyler.BarStopped(bar)
-		bar:SetHeight(db.expHeight)
-		bar:SetWidth(db.expWidth)
-		bar:SetTexture(texture)
-		bar:SetFill(db.fill)
-		bar:SetFont(font, db.fontSizeEmph, flags)
-		bar:SetLabelVisibility(db.text)
-		bar.candyBarLabel:SetJustifyH(db.alignText)
-		bar:SetTimeVisibility(db.time)
-		bar.candyBarDuration:SetJustifyH(db.alignTime)
-		if not db.emphasizeMove then
-			rerun = true
-			normalAnchor.bars[bar] = true
-			emphasizeAnchor.bars[bar] = nil
-			bar:Set("bigwigs:anchor", "normalPosition")
-		end
-		if not db.icon then
-			bar:SetIcon(nil)
-		else
-			bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
-		end
-		bar:SetIconPosition(db.iconPosition)
-		local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
-		if indicatorFrame then
-			lastIndicatorFrame = indicatorFrame
-			indicatorFrame:ClearTextures()
-			indicatorFrame:SetIndicatorSize(db.expHeight)
-			indicatorFrame:AddIndicators(bar:Get("bigwigs:eventId"))
-		end
-		currentBarStyler.ApplyStyle(bar)
-	end
+		normalAnchor:SetWidth(db.normalWidth)
+		normalAnchor:SetHeight(db.normalHeight)
+		emphasizeAnchor:SetWidth(db.expWidth)
+		emphasizeAnchor:SetHeight(db.expHeight)
+		normalAnchor:RefixPosition()
+		emphasizeAnchor:RefixPosition()
 
-	if lastIndicatorFrame then
-		lastIndicatorFrame:UpdateAllIndicatorPoints()
-	end
+		local flags = nil
+		if db.monochrome and db.outline ~= "NONE" then
+			flags = "MONOCHROME," .. db.outline
+		elseif db.monochrome then
+			flags = "MONOCHROME"
+		elseif db.outline ~= "NONE" then
+			flags = db.outline
+		end
+		local font = LibSharedMedia:Fetch(FONT, db.fontName)
+		local texture = LibSharedMedia:Fetch(STATUSBAR, db.texture)
 
-	rearrangeBars(normalAnchor)
-	rearrangeBars(emphasizeAnchor)
+		local lastIndicatorFrame = nil
+		for bar in next, normalAnchor.bars do
+			currentBarStyler.BarStopped(bar)
+			local height
+			if bar:Get("bigwigs:emphasized") then
+				height = db.normalHeight * db.emphasizeMultiplier
+				bar:SetHeight(height)
+				bar:SetWidth(db.normalWidth * db.emphasizeMultiplier)
+				bar:SetFont(font, db.fontSizeEmph, flags)
+				if db.emphasizeMove then
+					normalAnchor.bars[bar] = nil
+					emphasizeAnchor.bars[bar] = true
+					bar:Set("bigwigs:anchor", "expPosition")
+				end
+			else
+				height = db.normalHeight
+				bar:SetHeight(height)
+				bar:SetWidth(db.normalWidth)
+				bar:SetFont(font, db.fontSize, flags)
+			end
+			bar:SetTexture(texture)
+			bar:SetFill(db.fill)
+			bar:SetLabelVisibility(db.text)
+			bar.candyBarLabel:SetJustifyH(db.alignText)
+			bar:SetTimeVisibility(db.time)
+			bar.candyBarDuration:SetJustifyH(db.alignTime)
+			if not db.icon then
+				bar:SetIcon(nil)
+			else
+				bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
+			end
+			bar:SetIconPosition(db.iconPosition)
+			local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
+			if indicatorFrame then
+				lastIndicatorFrame = indicatorFrame
+				indicatorFrame:ClearTextures()
+				indicatorFrame:SetIndicatorSize(height)
+				indicatorFrame:AddIndicators(bar:Get("bigwigs:indicators"))
+			end
+			currentBarStyler.ApplyStyle(bar)
+		end
 
-	if rerun then
-		updateProfile()
+		local rerun = false
+		for bar in next, emphasizeAnchor.bars do
+			currentBarStyler.BarStopped(bar)
+			bar:SetHeight(db.expHeight)
+			bar:SetWidth(db.expWidth)
+			bar:SetTexture(texture)
+			bar:SetFill(db.fill)
+			bar:SetFont(font, db.fontSizeEmph, flags)
+			bar:SetLabelVisibility(db.text)
+			bar.candyBarLabel:SetJustifyH(db.alignText)
+			bar:SetTimeVisibility(db.time)
+			bar.candyBarDuration:SetJustifyH(db.alignTime)
+			if not db.emphasizeMove then
+				rerun = true
+				normalAnchor.bars[bar] = true
+				emphasizeAnchor.bars[bar] = nil
+				bar:Set("bigwigs:anchor", "normalPosition")
+			end
+			if not db.icon then
+				bar:SetIcon(nil)
+			else
+				bar:SetIcon(bar:GetIcon() or "Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga")
+			end
+			bar:SetIconPosition(db.iconPosition)
+			local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
+			if indicatorFrame then
+				lastIndicatorFrame = indicatorFrame
+				indicatorFrame:ClearTextures()
+				indicatorFrame:SetIndicatorSize(db.expHeight)
+				indicatorFrame:AddIndicators(bar:Get("bigwigs:indicators"))
+			end
+			currentBarStyler.ApplyStyle(bar)
+		end
+
+		if lastIndicatorFrame then
+			lastIndicatorFrame:UpdateAllIndicatorPoints()
+		end
+
+		rearrangeBars(normalAnchor)
+		rearrangeBars(emphasizeAnchor)
+
+		if rerun then
+			updateProfile()
+		end
 	end
 end
 
@@ -317,6 +407,36 @@ do
 		"Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid.tga",
 		"Interface\\AddOns\\BigWigs\\Media\\Icons\\minimap_party.tga",
 	}
+	local function HiddenOnRetail() return not BigWigsLoader.isRetail end
+	local function IsNormalAnchorPointDefault() return db.normalPosition[5] == plugin.defaultDB.normalPosition[5] end
+	local function IsExpAnchorPointDefault() return db.expPosition[5] == plugin.defaultDB.expPosition[5] end
+
+	local inTestMode = false
+	local StartTest, StopTest
+	do
+		local timer = nil
+		local function QueueEditModeEvents()
+			local duration = C_EncounterTimeline.AddEditModeEvents()
+			timer = plugin:ScheduleTimer(QueueEditModeEvents, duration)
+		end
+
+		function StartTest()
+			inTestMode = true
+			if not timer then
+				QueueEditModeEvents()
+			end
+		end
+
+		function StopTest()
+			inTestMode = false
+			if timer then
+				plugin:CancelTimer(timer)
+				timer = nil
+				C_EncounterTimeline.CancelEditModeEvents()
+			end
+		end
+	end
+
 	plugin.pluginOptions = {
 		type = "group",
 		name = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\Menus\\Bars:20|t ".. L.bars,
@@ -356,7 +476,25 @@ do
 				width = 1.5,
 				order = 0.2,
 			},
-			testButton = {
+			testButton = BigWigsLoader.isRetail and {
+				type = "execute",
+				name = function()
+					if inTestMode then
+						return L.stopTest
+					else
+						return L.startTest
+					end
+				end,
+				func = function()
+					if inTestMode then
+						StopTest()
+					else
+						StartTest()
+					end
+				end,
+				width = 1.5,
+				order = 0.4,
+			} or {
 				type = "execute",
 				name = L.testBarsBtn,
 				desc = L.testBarsBtn_desc,
@@ -452,6 +590,27 @@ do
 									db.outline = style.fontOutline
 								else
 									db.outline = plugin.defaultDB.outline
+								end
+								if type(style.spellIndicatorsOffset) == "number" and db.spellIndicatorsOffset > 0 and db.spellIndicatorsOffset <= 100 then
+									db.spellIndicatorsOffset = style.spellIndicatorsOffset
+								else
+									db.spellIndicatorsOffset = plugin.defaultDB.spellIndicatorsOffset
+								end
+								if style.iconPosition == "RIGHT" then
+									db.iconPosition = style.iconPosition
+								else
+									db.iconPosition = plugin.defaultDB.iconPosition
+								end
+								if style.spellIndicatorsPosition == "RIGHT" then
+									db.spellIndicatorsPosition = style.spellIndicatorsPosition
+								else
+									db.spellIndicatorsPosition = plugin.defaultDB.spellIndicatorsPosition
+								end
+								if type(style.fontName) == "string" and LibSharedMedia:IsValid(FONT, style.fontName) and BigWigsAPI.IsValidMediaPath(LibSharedMedia:Fetch("font", style.fontName)) then
+									db.fontName = style.fontName
+								end
+								if type(style.texture) == "string" and LibSharedMedia:IsValid(STATUSBAR, style.texture) then
+									db.texture = style.texture
 								end
 
 								plugin:UpdateGUI()
@@ -562,10 +721,17 @@ do
 						},
 						disabled = function() return not db.icon end,
 					},
+					iconTooltip = {
+						type = "toggle",
+						name = L.iconTooltip,
+						desc = L.iconTooltipDesc,
+						order = 18,
+						disabled = function() return not db.icon end,
+					},
 					spellIndicators = {
 						type = "multiselect",
 						name = L.indicatorTitle,
-						order = 18,
+						order = 19,
 						width = 2,
 						control = "Dropdown",
 						values = {
@@ -591,13 +757,12 @@ do
 							end
 							updateProfile()
 						end,
-						disabled = function() return not db.icon end,
-						hidden = function() return not BigWigsLoader.isRetail end,
+						hidden = HiddenOnRetail,
 					},
 					spellIndicatorsSize = {
 						type = "select",
 						name = L.spellIndicatorSize,
-						order = 19,
+						order = 20,
 						values = {
 							L.spellIndicatorSizeDropdown_Large1,
 							L.spellIndicatorSizeDropdown_Large2,
@@ -605,20 +770,41 @@ do
 							L.spellIndicatorSizeDropdown_Small4,
 							L.spellIndicatorSizeDropdown_Small2,
 						},
-						disabled = function() return not db.icon end,
-						hidden = function() return not BigWigsLoader.isRetail end,
+						hidden = HiddenOnRetail,
 					},
-					header3 = {
+					spellIndicatorsPosition = {
+						type = "select",
+						name = L.spellIndicatorsPosition,
+						desc = L.spellIndicatorsPositionDesc,
+						order = 21,
+						width = 2,
+						values = {
+							LEFT = L.LEFT,
+							RIGHT = L.RIGHT,
+						},
+						hidden = HiddenOnRetail,
+					},
+					spellIndicatorsOffset = {
+						type = "range",
+						name = L.spellIndicatorsOffset,
+						desc = L.positionDesc,
+						order = 22,
+						max = 100,
+						min = 0,
+						step = 1,
+						hidden = HiddenOnRetail,
+					},
+					resetHeader = {
 						type = "header",
 						name = "",
-						order = 20,
+						order = 23,
 					},
 					reset = {
 						type = "execute",
 						name = L.resetAll,
 						desc = L.resetBarsDesc,
 						func = function() plugin.db:ResetProfile() updateProfile() end,
-						order = 21,
+						order = 24,
 					},
 				},
 			},
@@ -742,7 +928,7 @@ do
 								max = 2048,
 								step = 1,
 								order = 1,
-								width = 3.2,
+								width = 3,
 								get = function()
 									return db.normalPosition[3]
 								end,
@@ -759,7 +945,7 @@ do
 								max = 2048,
 								step = 1,
 								order = 2,
-								width = 3.2,
+								width = 3,
 								get = function()
 									return db.normalPosition[4]
 								end,
@@ -776,7 +962,7 @@ do
 								max = maxBarWidth,
 								step = 1,
 								order = 3,
-								width = 1.6,
+								width = 1.5,
 							},
 							normalHeight = {
 								type = "range",
@@ -786,7 +972,7 @@ do
 								max = maxBarHeight,
 								step = 1,
 								order = 4,
-								width = 1.6,
+								width = 1.5,
 							},
 							normalCustomAnchorPoint = {
 								type = "input",
@@ -794,10 +980,6 @@ do
 									return db.normalPosition[5]
 								end,
 								set = function(_, value)
-									local frame = _G[value]
-									if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
-										return
-									end
 									if value ~= plugin.defaultDB.normalPosition[5] then
 										db.normalPosition[1] = "CENTER"
 										db.normalPosition[2] = "CENTER"
@@ -810,12 +992,23 @@ do
 										db.normalPosition[3] = plugin.defaultDB.normalPosition[3]
 										db.normalPosition[4] = plugin.defaultDB.normalPosition[4]
 										db.normalPosition[5] = plugin.defaultDB.normalPosition[5]
+										if db.normalCopyCustomAnchorWidth then
+											db.normalCopyCustomAnchorWidth = plugin.defaultDB.normalCopyCustomAnchorWidth
+											db.normalWidth = plugin.defaultDB.normalWidth
+										end
 									end
 									updateProfile()
 								end,
+								validate = function(_, value)
+									local frame = _G[value]
+									if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+										return false
+									end
+									return true
+								end,
 								name = L.customAnchorPoint,
 								order = 5,
-								width = 3.2,
+								width = 3,
 							},
 							normalCustomAnchorPointSource = {
 								type = "select",
@@ -831,8 +1024,8 @@ do
 								values = BigWigsAPI.GetFramePointList(),
 								name = L.sourcePoint,
 								order = 6,
-								width = 1.6,
-								hidden = function() return db.normalPosition[5] == plugin.defaultDB.normalPosition[5] end,
+								width = 1.5,
+								disabled = IsNormalAnchorPointDefault,
 							},
 							normalCustomAnchorPointDestination = {
 								type = "select",
@@ -848,8 +1041,23 @@ do
 								values = BigWigsAPI.GetFramePointList(),
 								name = L.destinationPoint,
 								order = 7,
-								width = 1.6,
-								hidden = function() return db.normalPosition[5] == plugin.defaultDB.normalPosition[5] end,
+								width = 1.5,
+								disabled = IsNormalAnchorPointDefault,
+							},
+							normalCopyCustomAnchorWidth = {
+								type = "toggle",
+								name = L.copyCustomAnchorWidth,
+								desc = L.copyCustomAnchorWidthDesc,
+								width = "full",
+								set = function(_, value)
+									if not value then
+										db.normalWidth = plugin.defaultDB.normalWidth
+									end
+									db.normalCopyCustomAnchorWidth = value
+									updateProfile()
+								end,
+								order = 8,
+								disabled = IsNormalAnchorPointDefault,
 							},
 						},
 					},
@@ -866,7 +1074,7 @@ do
 								max = 2048,
 								step = 1,
 								order = 1,
-								width = 3.2,
+								width = 3,
 								get = function()
 									return plugin.db.profile.expPosition[3]
 								end,
@@ -883,7 +1091,7 @@ do
 								max = 2048,
 								step = 1,
 								order = 2,
-								width = 3.2,
+								width = 3,
 								get = function()
 									return plugin.db.profile.expPosition[4]
 								end,
@@ -900,7 +1108,7 @@ do
 								max = maxBarWidth,
 								step = 1,
 								order = 3,
-								width = 1.6,
+								width = 1.5,
 							},
 							expHeight = {
 								type = "range",
@@ -910,7 +1118,7 @@ do
 								max = maxBarHeight,
 								step = 1,
 								order = 4,
-								width = 1.6,
+								width = 1.5,
 							},
 							expCustomAnchorPoint = {
 								type = "input",
@@ -918,10 +1126,6 @@ do
 									return db.expPosition[5]
 								end,
 								set = function(_, value)
-									local frame = _G[value]
-									if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
-										return
-									end
 									if value ~= plugin.defaultDB.expPosition[5] then
 										db.expPosition[1] = "CENTER"
 										db.expPosition[2] = "CENTER"
@@ -934,12 +1138,23 @@ do
 										db.expPosition[3] = plugin.defaultDB.expPosition[3]
 										db.expPosition[4] = plugin.defaultDB.expPosition[4]
 										db.expPosition[5] = plugin.defaultDB.expPosition[5]
+										if db.expCopyCustomAnchorWidth then
+											db.expCopyCustomAnchorWidth = plugin.defaultDB.expCopyCustomAnchorWidth
+											db.expWidth = plugin.defaultDB.expWidth
+										end
 									end
 									updateProfile()
 								end,
+								validate = function(_, value)
+									local frame = _G[value]
+									if type(frame) ~= "table" or type(frame.GetObjectType) ~= "function" or type(frame.IsForbidden) ~= "function" or frame:IsForbidden() then
+										return false
+									end
+									return true
+								end,
 								name = L.customAnchorPoint,
 								order = 5,
-								width = 3.2,
+								width = 3,
 							},
 							expCustomAnchorPointSource = {
 								type = "select",
@@ -955,8 +1170,8 @@ do
 								values = BigWigsAPI.GetFramePointList(),
 								name = L.sourcePoint,
 								order = 6,
-								width = 1.6,
-								hidden = function() return db.expPosition[5] == plugin.defaultDB.expPosition[5] end,
+								width = 1.5,
+								disabled = IsExpAnchorPointDefault,
 							},
 							expCustomAnchorPointDestination = {
 								type = "select",
@@ -972,8 +1187,23 @@ do
 								values = BigWigsAPI.GetFramePointList(),
 								name = L.destinationPoint,
 								order = 7,
-								width = 1.6,
-								hidden = function() return db.expPosition[5] == plugin.defaultDB.expPosition[5] end,
+								width = 1.5,
+								disabled = IsExpAnchorPointDefault,
+							},
+							expCopyCustomAnchorWidth = {
+								type = "toggle",
+								name = L.copyCustomAnchorWidth,
+								desc = L.copyCustomAnchorWidthDesc,
+								order = 8,
+								width = "full",
+								set = function(_, value)
+									if not value then
+										db.expWidth = plugin.defaultDB.expWidth
+									end
+									db.expCopyCustomAnchorWidth = value
+									updateProfile()
+								end,
+								disabled = IsExpAnchorPointDefault,
 							},
 						},
 					},
@@ -1012,9 +1242,16 @@ do
 			local bar = tmp[i]
 			if i > barLimit then
 				bar:SetAlpha(0)
-				bar:EnableMouse(false)
-			elseif barLimit ~= 100 then
+				if bar:Get("bigwigs:tooltip") then -- Icon tooltips are enabled and one exists for this bar
+					bar.candyBarIconFrame:EnableMouse(false)
+				end
+				bar:Set("bigwigs:notvisible", true)
+			elseif bar:Get("bigwigs:notvisible") then
 				bar:SetAlpha(1)
+				if bar:Get("bigwigs:tooltip") then
+					bar.candyBarIconFrame:EnableMouse(true)
+				end
+				bar:Set("bigwigs:notvisible", nil)
 			end
 			local spacing = currentBarStyler.GetSpacing(bar) or db.spacing
 			bar:ClearAllPoints()
@@ -1037,7 +1274,8 @@ do
 	end
 end
 
-local function barStopped(event, bar)
+local function barStopped(_, bar)
+	bar.candyBarIconFrame.bwID = nil
 	local indicatorFrame = bar:Get("bigwigs:indicatorFrame")
 	if indicatorFrame then
 		indicatorFrame:RemoveIndicators()
@@ -1059,6 +1297,7 @@ end
 
 do
 	local function OnSizeChanged(self, width, height)
+		if not self:IsShown() then return end
 		width = math.floor(width+0.5)
 		height = math.floor(height+0.5)
 		if self == normalAnchor then
@@ -1130,7 +1369,7 @@ do
 	end
 	local function OnMouseDown(self)
 		self:GetParent():StartSizing("BOTTOMRIGHT")
-		GameTooltip_Hide()
+		bwTooltip:Hide()
 	end
 	local function OnMouseUp(self)
 		self:GetParent():StopMovingOrSizing()
@@ -1139,9 +1378,9 @@ do
 		end
 	end
 	local function OnEnter(self)
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(L.dragToResize)
-		GameTooltip:Show()
+		bwTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		bwTooltip:AddLine(L.dragToResize)
+		bwTooltip:Show()
 	end
 
 	local function createAnchor(position, title, frameLevel, width, height)
@@ -1179,7 +1418,7 @@ do
 		drag:SetScript("OnMouseDown", OnMouseDown)
 		drag:SetScript("OnMouseUp", OnMouseUp)
 		drag:SetScript("OnEnter", OnEnter)
-		drag:SetScript("OnLeave", GameTooltip_Hide)
+		drag:SetScript("OnLeave", function() bwTooltip:Hide() end)
 		local tex = drag:CreateTexture(nil, "OVERLAY")
 		tex:SetTexture("Interface\\AddOns\\BigWigs\\Media\\Icons\\draghandle")
 		tex:SetAllPoints(drag)
@@ -1413,7 +1652,7 @@ do
 		end
 
 		local function SetIndicatorSize(self, size)
-			self:SetSize(size+2, size+2)
+			self:SetSize(size, size)
 			if db.spellIndicatorsSize >= 4 then
 				size = size / 2
 			end
@@ -1425,10 +1664,10 @@ do
 
 		local function AddIndicators(self, eventId)
 			self:ClearAllPoints()
-			if db.iconPosition == "LEFT" then
-				self:SetPoint("RIGHT", self.bar.candyBarIconFrame, "LEFT", -4, 0)
+			if db.spellIndicatorsPosition == "LEFT" then
+				self:SetPoint("BOTTOMRIGHT", self.bar, "BOTTOMLEFT", -db.spellIndicatorsOffset, 0)
 			else
-				self:SetPoint("LEFT", self.bar.candyBarIconFrame, "RIGHT", 4, 0)
+				self:SetPoint("BOTTOMLEFT", self.bar, "BOTTOMRIGHT", db.spellIndicatorsOffset, 0)
 			end
 			C_EncounterTimeline.SetEventIconTextures(eventId, bit.band(1023, db.spellIndicators), self.textureLists[db.spellIndicatorsSize])
 		end
@@ -1436,7 +1675,7 @@ do
 		local indicatorList = {}
 		local function UpdateAllIndicatorPoints()
 			if db.spellIndicatorsSize >= 4 then
-				if db.iconPosition == "LEFT" then
+				if db.spellIndicatorsPosition == "LEFT" then
 					for indicatorCount = 1, #indicatorList do
 						local indicatorFrame = indicatorList[indicatorCount]
 						indicatorFrame.textureLists[4][1]:ClearAllPoints()
@@ -1462,7 +1701,7 @@ do
 					end
 				end
 			else
-				if db.iconPosition == "LEFT" then
+				if db.spellIndicatorsPosition == "LEFT" then
 					for indicatorCount = 1, #indicatorList do
 						local indicatorFrame = indicatorList[indicatorCount]
 						indicatorFrame.textureLists[4][1]:ClearAllPoints()
@@ -1545,7 +1784,7 @@ do
 				}
 
 				if db.spellIndicatorsSize >= 4 then
-					if db.iconPosition == "LEFT" then
+					if db.spellIndicatorsPosition == "LEFT" then
 						indicatorTexture1:SetPoint("TOPRIGHT")
 						indicatorTexture2:SetPoint("BOTTOMRIGHT")
 						indicatorTexture3:SetPoint("TOPLEFT")
@@ -1557,7 +1796,7 @@ do
 						indicatorTexture4:SetPoint("BOTTOMRIGHT")
 					end
 				else
-					if db.iconPosition == "LEFT" then
+					if db.spellIndicatorsPosition == "LEFT" then
 						indicatorTexture1:SetPoint("CENTER")
 						indicatorTexture2:SetPoint("RIGHT", indicatorTexture1, "LEFT", -2, 0)
 						indicatorTexture3:SetPoint("RIGHT", indicatorTexture2, "LEFT", -2, 0)
@@ -1576,11 +1815,12 @@ do
 	end
 
 	local initial = true
-	function plugin:CreateBar(module, key, text, time, icon, isApprox, eventId)
+	function plugin:CreateBar(module, key, text, time, icon, isApprox, eventId, spellIndicators)
 		local width, height
 		width = db.normalWidth
 		height = db.normalHeight
 		local bar = candy:New(LibSharedMedia:Fetch(STATUSBAR, db.texture), width, height)
+		bar:SetDuration(time, not eventId and isApprox) -- isApprox is maxQueueDuration for timeline bars
 		local flags = nil
 		if db.monochrome and db.outline ~= "NONE" then
 			flags = "MONOCHROME," .. db.outline
@@ -1597,22 +1837,11 @@ do
 			bar:Set("bigwigs:eventId", eventId)
 		end
 		bar:Set("bigwigs:anchor", "normalPosition")
-		normalAnchor.bars[bar] = true
 		if db.icon then
 			bar:SetIcon(icon)
-			if eventId then
-				local indicatorFrame = GetBarIndicatorFrame()
-				indicatorFrame:SetParent(bar)
-				indicatorFrame:Show()
-				indicatorFrame.bar = bar
-				indicatorFrame:SetIndicatorSize(height)
-				indicatorFrame:AddIndicators(eventId)
-				bar:Set("bigwigs:indicatorFrame", indicatorFrame)
-			end
 		else
 			bar:SetIcon(nil)
 		end
-		bar:SetDuration(time, not eventId and isApprox) -- isApprox is maxQueueDuration for timeline bars
 		bar:SetColor(colors:GetColor("barColor", module, key))
 		bar:SetBackgroundColor(colors:GetColor("barBackground", module, key))
 		bar:SetTextColor(colors:GetColor("barText", module, key))
@@ -1625,11 +1854,23 @@ do
 		bar:SetIconPosition(db.iconPosition)
 		bar:SetFill(db.fill)
 		bar:SetLabel(text)
+		local indicators = spellIndicators or eventId
+		if indicators then
+			local indicatorFrame = GetBarIndicatorFrame()
+			indicatorFrame:SetParent(bar)
+			indicatorFrame:Show()
+			indicatorFrame.bar = bar
+			indicatorFrame:SetIndicatorSize(height)
+			indicatorFrame:AddIndicators(indicators)
+			bar:Set("bigwigs:indicatorFrame", indicatorFrame)
+			bar:Set("bigwigs:indicators", indicators)
+		end
+		normalAnchor.bars[bar] = true
 		if initial then
 			-- Workaround for wow custom font loading issues
 			self:SimpleTimer(function()
 				initial = false
-				if (not eventId and bar:GetLabel() == text) or (eventId and bar:Get("bigwigs:eventId") == eventId) then
+				if (not self:IsSecret(text) and not self:IsSecret(bar:GetLabel()) and bar:GetLabel() == text) or (eventId and bar:Get("bigwigs:eventId") == eventId) then
 					bar:SetLabel("-1")
 					bar:SetLabel(text)
 				end
@@ -1648,10 +1889,27 @@ do
 		rearrangeBars(emphasizeAnchor)
 	end
 
-	function plugin:BigWigs_StartBar(_, module, key, text, time, icon, isApprox, maxTime, eventId)
-		if (issecretvalue == nil or not issecretvalue(text)) and not text then text = "" end
+	local function OnEnterIcon(self)
+		if self.bwID then
+			bwTooltip:SetOwner(self, "ANCHOR_TOP")
+			bwTooltip:SetSpellByID(self.bwID, false, true)
+			bwTooltip:Show()
+		end
+	end
+	local function OnLeaveIcon(self)
+		bwTooltip:Hide()
+	end
+
+	function plugin:BigWigs_StartBar(_, module, key, text, time, icon, isApprox, maxTime, eventId, spellIndicators)
+		if not text then text = "" end
 		self:StopSpecificBar(nil, module, text, eventId)
-		local bar = self:CreateBar(module, key, text, time, icon, isApprox, eventId)
+		local bar = self:CreateBar(module, key, text, time, icon, isApprox, eventId, spellIndicators)
+		if db.iconTooltip and type(key) == "number" and key > 0 then
+			bar.candyBarIconFrame.bwID = key
+			bar:Set("bigwigs:tooltip", key)
+			bar.candyBarIconFrame:SetScript("OnEnter", OnEnterIcon)
+			bar.candyBarIconFrame:SetScript("OnLeave", OnLeaveIcon)
+		end
 		bar:SetPauseWhenDone(isApprox)
 		if db.emphasize and time < db.emphasizeTime then
 			if db.emphasizeRestart and maxTime and maxTime > db.emphasizeTime then

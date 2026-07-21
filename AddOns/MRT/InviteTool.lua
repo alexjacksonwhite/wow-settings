@@ -239,6 +239,10 @@ local function createPromoteArray()
 end
 
 local function demoteRaid()
+	if ExRT.isMN and InCombatLockdown() then
+		print("Not possible to demote in combat.")
+		return
+	end
 	for i = 1, GetNumGroupMembers() do
 		local name, rank = GetRaidRosterInfo(i)
 		if name and rank == 1 then
@@ -267,8 +271,8 @@ function module.options:Load()
 
 	self.dropDown = ELib:DropDown(self,205,10):Point(15,-30):Size(220)
 
-	function self.dropDown:SetValue(newValue)
-		VMRT.InviteTool.Ranks[newValue] = self.checkButton:GetChecked()
+	function self.dropDown:SetValue(arg1)
+		VMRT.InviteTool.Ranks[arg1] = self.checkButton:GetChecked()
 		module.options.dropDown:SetText( L.inviterank )
 		for i=1,#module.options.dropDown.List do
 			module.options.dropDown.List[i].checkState = VMRT.InviteTool.Ranks[ module.options.dropDown.List[i].arg1 ]
@@ -289,6 +293,7 @@ function module.options:Load()
 		end
 		self.dropDown.Lines = #self.dropDown.List
 	end
+
 
 	self.butInv = ELib:Button(self,L.inviteinv):Size(200,20):Point(245,-30):OnClick(function() InviteBut() end)
 	self.butInv.txt = ELib:Text(self,"/rt inv",11):Size(100,20):Point("LEFT",self.butInv,"RIGHT",5,0)
@@ -379,34 +384,27 @@ function module.options:Load()
 	end)
 
 	self.dropDownAutoPromote = ELib:DropDown(self,205,10):Point("TOPLEFT",self.chkAutoPromote,"BOTTOMLEFT",0,-5):Size(430)
-	function self.dropDownAutoPromote:SetValue(newValue)
-		VMRT.InviteTool.PromoteRank = newValue
-		module.options.dropDownAutoPromote:SetText( L.inviterank.." " .. (newValue == 0 and L.inviteAutoPromoteDontUseGuild or GuildControlGetRankName(newValue) or ""))
-		ELib:DropDownClose()
+	function self.dropDownAutoPromote:SetValue(arg1)
+		VMRT.InviteTool.PromoteRanks[arg1] = self.checkButton:GetChecked()
+		module.options.dropDownAutoPromote:SetText( L.inviterank )
 		for i=1,#module.options.dropDownAutoPromote.List do
-			module.options.dropDownAutoPromote.List[i].checkState = VMRT.InviteTool.PromoteRank == module.options.dropDownAutoPromote.List[i].arg1
+			module.options.dropDownAutoPromote.List[i].checkState = VMRT.InviteTool.PromoteRanks[ module.options.dropDownAutoPromote.List[i].arg1 ]
 		end
+		module.options.dropDownAutoPromote:UpdateText()
 	end
 	if IsInGuild() then
 		local granks = GuildControlGetNumRanks()
 		for i=granks,1,-1 do
 			self.dropDownAutoPromote.List[#self.dropDownAutoPromote.List + 1] = {
 				text = GuildControlGetRankName(i) or "",
-				checkState = VMRT.InviteTool.PromoteRank == i,
-				radio = true,
+				checkState = VMRT.InviteTool.PromoteRanks[i],
+				checkable = true,
 				func = self.dropDownAutoPromote.SetValue,
 				arg1 = i,
 			}
 		end
+		self.dropDownAutoPromote.Lines = #self.dropDownAutoPromote.List
 	end
-	self.dropDownAutoPromote.List[#self.dropDownAutoPromote.List + 1] = {
-		text = L.inviteAutoPromoteDontUseGuild,
-		checkState = VMRT.InviteTool.PromoteRank == 0,
-		radio = true,
-		func = self.dropDownAutoPromote.SetValue,
-		arg1 = 0,
-	}
-	self.dropDownAutoPromote.Lines = #self.dropDownAutoPromote.List
 
 
 	self.autoPromoteInput = ELib:Edit(self):Size(650,20):Point("TOPLEFT",self.dropDownAutoPromote,"BOTTOMLEFT",0,-5):Tooltip(L.inviteAutoPromoteTooltip):Text(VMRT.InviteTool.PromoteNames):OnChange(function(self)
@@ -586,7 +584,7 @@ function module.options:Load()
 	end
 
 	self.dropDown:SetText( L.inviterank )
-	self.dropDownAutoPromote:SetText( L.inviterank.." " .. (VMRT.InviteTool.PromoteRank == 0 and L.inviteAutoPromoteDontUseGuild or GuildControlGetRankName(VMRT.InviteTool.PromoteRank) or ""))
+	self.dropDownAutoPromote:SetText( L.inviterank )
 
 	function self.dropDown:UpdateText()
 		if IsInGuild() and VMRT.InviteTool.Ranks then
@@ -600,6 +598,19 @@ function module.options:Load()
 		end
 	end
 	self.dropDown:UpdateText()
+
+	function self.dropDownAutoPromote:UpdateText()
+		if IsInGuild() and VMRT.InviteTool.PromoteRanks then
+			local r = ""
+			for rank,v in pairs(VMRT.InviteTool.PromoteRanks) do
+				if v then
+					r = r .. (GuildControlGetRankName(rank) or "") .. ","
+				end
+			end
+			self:SetText( L.inviterank .. r:sub(1,-2) )
+		end
+	end
+	self.dropDownAutoPromote:UpdateText()
 end
 
 
@@ -607,6 +618,7 @@ local promoteRosterUpdate
 do
 	local promotes,scheduledPromotes={},nil
 	local guildmembers = nil
+	local combatPromotes = {}
 
 	local function GuildReview()
 		guildmembers = {}
@@ -616,26 +628,28 @@ do
 		for j=1,GetNumGuildMembers() do
 			local guild_name,_,rankIndex = GetGuildRosterInfo(j)
 			if guild_name then
-				guildmembers[ExRT.F.delUnitNameServer(guild_name)] = rankIndex
+				guildmembers[ExRT.F.delUnitNameServer(guild_name)] = rankIndex + 1
 			end
 		end
 	end
 
-	function promoteRosterUpdate()
-		if not VMRT.InviteTool.AutoPromote then
-			return
-		end
-		for i = 1, GetNumGroupMembers() do
+	local ticker_main = nil
+	local function ticker_func(self)
+		if ExRT.isMN and InCombatLockdown() then return end
+		ticker_main = nil
+		if self then self:Cancel() end
+
+		for i=1, GetNumGroupMembers() do
 			local name, rank = GetRaidRosterInfo(i)
 			if name and rank == 0 then
 				local sName = ExRT.F.delUnitNameServer(name)
-				if module.db.promoteWordsArray[sName:lower()] then
+				if module.db.promoteWordsArray[sName:lower()] or (name:find("%-") and module.db.promoteWordsArray[name:lower()]) then
 					promotes[name] = true
 				elseif IsInGuild() and UnitInGuild(sName) then
 					if not guildmembers then
 						GuildReview()
 					end
-					if (guildmembers[sName] or 99) < VMRT.InviteTool.PromoteRank then
+					if  VMRT.InviteTool.PromoteRanks[ (guildmembers[sName] or 99) ] then
 						promotes[name] = true
 					end
 				end
@@ -646,11 +660,36 @@ do
 				scheduledPromotes = nil
 				for name in pairs(promotes) do
 					if not module.db.demotedPlayers[ ExRT.F.delUnitNameServer(name) ] then
-						PromoteToAssistant(name, true)
+						if ExRT.isMN and InCombatLockdown() then
+							if not combatPromotes[name] then
+								local name1 = name
+								combatPromotes[name] = C_Timer.NewTicker(1,function(self)
+									if InCombatLockdown() then return end
+									PromoteToAssistant(name1, true)
+									combatPromotes[name1] = nil
+									self:Cancel()
+								end)
+							end
+						else
+							PromoteToAssistant(name, true)
+						end
 					end
 					promotes[name] = nil
 				end
 			end, 2)
+		end
+
+		return true
+	end
+
+	function promoteRosterUpdate()
+		if not VMRT.InviteTool.AutoPromote then
+			return
+		end
+		if not ticker_func() then
+			if not ticker_main then
+				ticker_main = C_Timer.NewTicker(1,ticker_func)
+			end
 		end
 	end
 end
@@ -658,7 +697,6 @@ end
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
 	VMRT.InviteTool = VMRT.InviteTool or {OnlyGuild=true,InvByChat=true}
-	VMRT.InviteTool.Rank = VMRT.InviteTool.Rank or 1
 
 	if not VMRT.InviteTool.Ranks then
 		VMRT.InviteTool.Ranks = {}
@@ -666,6 +704,7 @@ function module.main:ADDON_LOADED()
 			for i=1,VMRT.InviteTool.Rank do
 				VMRT.InviteTool.Ranks[i] = true
 			end
+			VMRT.InviteTool.Rank = nil
 		end
 	end
 
@@ -673,8 +712,16 @@ function module.main:ADDON_LOADED()
 	createInvWordsArray()
 
 	VMRT.InviteTool.PromoteNames = VMRT.InviteTool.PromoteNames or ""
-	VMRT.InviteTool.PromoteRank = VMRT.InviteTool.PromoteRank or 2
 	createPromoteArray()
+	if not VMRT.InviteTool.PromoteRanks then
+		VMRT.InviteTool.PromoteRanks = {}
+		if type(VMRT.InviteTool.PromoteRank)=='number' then
+			for i=1,VMRT.InviteTool.PromoteRank do
+				VMRT.InviteTool.PromoteRanks[i] = true
+			end
+			VMRT.InviteTool.PromoteRank = nil
+		end
+	end
 
 	VMRT.InviteTool.RaidDiff = VMRT.InviteTool.RaidDiff or 16
 	VMRT.InviteTool.LootMethod = VMRT.InviteTool.LootMethod or "group"
@@ -699,13 +746,15 @@ function module.main:ADDON_LOADED()
 end
 
 function module.main:CHAT_MSG_WHISPER(msg, user, special)
-	if user == ExRT.SDB.charKey then
+	if (issecretvalue and issecretvalue(user)) or user == ExRT.SDB.charKey then
 		return
 	end
 	msg = string.lower(msg):trim()
 	if ((msg and module.db.invWordsArray[msg]) or (module.db.invWordsArray["ANYKEYWORD"] and not UnitName(user))) and (not VMRT.InviteTool.OnlyGuild or UnitInGuild(user)) then
-		if not IsInRaid() and GetNumGroupMembers() == 5 then 
-			C_PartyInfo_ConvertToRaid()
+		if not IsInRaid() and GetNumGroupMembers() == 5 then
+			if not ExRT.isMN or not InCombatLockdown() then
+				C_PartyInfo_ConvertToRaid()
+			end
 		end
 		InviteUnit(user)
 	elseif ((msg and module.db.invWordsArray[msg]) or (module.db.invWordsArray["ANYKEYWORD"] and not UnitName(user))) and VMRT.InviteTool.OnlyGuild and (GetNumGuildMembers() or 0) == 0 and special ~= -578 then
@@ -720,12 +769,17 @@ module.main.CHAT_MSG_YELL = module.main.CHAT_MSG_WHISPER
 
 
 function module.main:CHAT_MSG_BN_WHISPER(msg,sender,_,_,_,_,_,_,_,_,_,_,senderBnetIDAccount)
+	if (issecretvalue and issecretvalue(sender)) then
+		return
+	end
 	msg = string.lower(msg):trim()
 	if not ((msg and module.db.invWordsArray[msg]) or module.db.invWordsArray["ANYKEYWORD"]) then
 		return
 	end
 	if not IsInRaid() and GetNumGroupMembers() == 5 then 
-		C_PartyInfo_ConvertToRaid()
+		if not ExRT.isMN or not InCombatLockdown() then
+			C_PartyInfo_ConvertToRaid()
+		end
 	end
 
 	if not ExRT.isClassic then
@@ -843,7 +897,9 @@ function module.main:GROUP_ROSTER_UPDATE()
 	if inRaid then
 		module.db.converttoraid = false
 	elseif module.db.converttoraid then
-		C_PartyInfo_ConvertToRaid()
+		if not ExRT.isMN or not InCombatLockdown() then
+			C_PartyInfo_ConvertToRaid()
+		end
 	end
 	if module.db.reInviteR and inRaid then
 		module.db.reInviteR = nil

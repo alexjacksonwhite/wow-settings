@@ -1,9 +1,8 @@
 local _, addon = ...
-local L = TomTomLocals
+local L = addon.L
 
 local ldb = LibStub("LibDataBroker-1.1")
 local ldbicon = LibStub("LibDBIcon-1.0")
-
 
 local function initPasteWindow()
 	if addon.pasteWindow then
@@ -13,7 +12,7 @@ local function initPasteWindow()
 	addon.pasteWindow = CreateFrame("Frame", "TomTomPaste", UIParent, "DefaultPanelTemplate,ClickToDragTemplate")
 
 	local frame = addon.pasteWindow
-	frame:SetHeight(450)
+	frame:SetHeight(475)
 	frame:SetWidth(465)
 	frame:SetFrameStrata("HIGH")
 	frame:ClearAllPoints()
@@ -26,12 +25,9 @@ local function initPasteWindow()
 	local editBox = frame.EditBox
 
 	editBox:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -80)
-	editBox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -10, 40)
+	editBox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -10, 65)
 
-	editBox:SetWidth(435)
-	editBox:SetHeight(85)
-
-	local label = L["Add several /way commands here and click Paste"]
+	local label = L["Add several /way commands here and click Paste or press Ctrl+Enter"]
 	editBox.Label = editBox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	editBox.Label:SetPoint("BOTTOMLEFT", editBox, "TOPLEFT", 0, 5)
 	editBox.Label:SetPoint("BOTTOMRIGHT", editBox, "TOPRIGHT", 0, 5)
@@ -41,8 +37,20 @@ local function initPasteWindow()
 	editBox.Label:SetJustifyH("LEFT")
 	editBox.Label:SetText(label)
 
-	local function OnTextChanged(o, editBox, userChanged)
-		local text = editBox:GetText()
+	local function executePaste()
+		local text = frame.EditBox.ScrollingEditBox:GetText()
+		local lines = {string.split("\n", text)}
+
+		for idx, line in ipairs(lines) do
+			line = line:gsub("^%S+", "")
+			if line:match("%S+") then
+				addon.SlashWayCommand(line)
+			end
+		end
+
+		if addon.db.profile.paste.autoclose then
+			frame:Hide()
+		end
 	end
 
 	local function OnEscapePressed(o, editBox)
@@ -52,7 +60,7 @@ local function initPasteWindow()
 	local function OnEnterPressed(o, editBox)
 		if IsControlKeyDown() then
 			editBox:ClearFocus()
-			frame.PasteButton:Click()
+			executePaste()
 			return
 		end
 
@@ -61,7 +69,6 @@ local function initPasteWindow()
 		editBox:SetText(text)
 	end
 
-	editBox.ScrollingEditBox:RegisterCallback("OnTextChanged", OnTextChanged, editBox)
 	editBox.ScrollingEditBox:RegisterCallback("OnEscapePressed", OnEscapePressed, editBox)
 	editBox.ScrollingEditBox:RegisterCallback("OnEnterPressed", OnEnterPressed, editBox)
 
@@ -77,6 +84,17 @@ local function initPasteWindow()
 		CreateAnchor("BOTTOMRIGHT", editBox.ScrollingEditBox, "BOTTOMRIGHT", -2, -1),
 	}
 	ScrollUtil.AddManagedScrollBarVisibilityBehavior(scrollBox, editBox.ScrollBar, scrollBoxAnchorsWithBar, scrollBoxAnchorsWithoutBar)
+
+	frame.ExportButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	frame.ExportButton:SetText(L["Export waypoints"])
+	frame.ExportButton:SetHeight(23)
+	frame.ExportButton:SetWidth(165)
+	frame.ExportButton:ClearAllPoints()
+	frame.ExportButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 5)
+	frame.ExportButton:SetScript("OnClick", function(button)
+		local text = addon:GetWaypointsExportString()
+		frame.EditBox.ScrollingEditBox:SetText(text)
+	end)
 
 	frame.CloseButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 	frame.CloseButton:SetText(L["Close"])
@@ -94,18 +112,19 @@ local function initPasteWindow()
 	frame.PasteButton:SetWidth(100)
 	frame.PasteButton:ClearAllPoints()
 	frame.PasteButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", 0, 0)
-	frame.PasteButton:SetScript("OnClick", function(button)
-		local text = frame.EditBox.ScrollingEditBox:GetText()
-		local lines = {string.split("\n", text)}
+	frame.PasteButton:SetScript("OnClick", executePaste)
 
-		for idx, line in ipairs(lines) do
-			-- remove the first token from the commands
-			line = line:gsub("^%S+", "")
-			if line:match("%S+") then
-				addon.SlashWayCommand(line)
-			end
-		end
+	frame.AutoCloseCheck = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+	frame.AutoCloseCheck:SetSize(24, 24)
+	frame.AutoCloseCheck:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 33)
+	frame.AutoCloseCheck:SetChecked(addon.db.profile.paste.autoclose)
+	frame.AutoCloseCheck:SetScript("OnClick", function(btn)
+		addon.db.profile.paste.autoclose = btn:GetChecked()
 	end)
+
+	local autoCloseLabel = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	autoCloseLabel:SetPoint("LEFT", frame.AutoCloseCheck, "RIGHT", 4, 0)
+	autoCloseLabel:SetText(L["Auto-close after paste"])
 
 	return addon.pasteWindow
 end
@@ -116,6 +135,7 @@ end
 
 local ldb_feed
 local iconName = "TomTom-Paste"
+local compartmentShown
 
 local function getMinimapPasteButton()
     if not ldb_feed then
@@ -130,62 +150,51 @@ local function getMinimapPasteButton()
                 local window = initPasteWindow()
                 window:SetShown(not window:IsShown())
             end,
-            showInCompartment = false,
         })
 
-        ldbicon:Register(iconName, ldb_feed, addon.db.profile.paste)
+        ldbicon:Register(iconName, ldb_feed, addon.db.profile.paste.button)
     end
 end
 
-addon.compartmentButtonObject = {
-    text = L["TomTom Paste"],
-    icon = "interface/icons/inv_misc_note_03",
-    notCheckable = true,
-    func = function(button, menuInputData, menu)
-        local window = initPasteWindow()
-        window:SetShown(not window:IsShown())
-    end,
-    funcOnEnter = function(button)
-        MenuUtil.ShowTooltip(button, function(tooltip)
-            tooltip:SetText(L["Open the TomTom Paste window"])
-        end)
-    end,
-    funcOnLeave = function(button)
-        MenuUtil.HideTooltip(button)
-    end,
-}
+--[[--------------------------------------------------------------------------
+--  Convert all waypoints to /way commands that can be pasted
+----------------------------------------------------------------------------]]
+function addon:GetWaypointsExportString()
+	local bits = {}
 
-local function updateCompartmentButton(show)
-    if not AddonCompartmentFrame then return end
-
-    if show then
-        AddonCompartmentFrame:RegisterAddon(addon.compartmentButtonObject)
-    else
-        for idx, obj in ipairs(AddonCompartmentFrame.registeredAddons) do
-            if obj == addon.compartmentButtonObject then
-                table.remove(AddonCompartmentFrame.registeredAddons, idx)
-                AddonCompartmentFrame:UpdateDisplay()
-                return
-            end
+	for mapId, data in pairs(self.waypointprofile) do
+		for key, waypoint in pairs(data) do
+			local m, x, y = unpack(waypoint)
+			local title = waypoint.title
+			bits[#bits+1] = string.format("/way #%d %0.2f %0.2f %s", m, x*100, y*100, title)
 		end
-    end
+	end
+
+	return table.concat(bits, "\n")
 end
+
 
 --[[--------------------------------------------------------------------------
 --  Config Handler for /ttpaste
 ----------------------------------------------------------------------------]]
 
 function addon:PasteConfigChanged()
-    if addon.profile.paste.minimap_button then
-        getMinimapPasteButton()
-        ldbicon:Show(iconName)
-    else
-        getMinimapPasteButton()
-        ldbicon:Hide(iconName)
+    getMinimapPasteButton()
+    ldbicon:Refresh(iconName, addon.db.profile.paste.button)
+
+    local wantCompartment = addon.db.profile.paste.addon_compartment
+    if wantCompartment ~= compartmentShown then
+        compartmentShown = wantCompartment
+        if wantCompartment then
+            ldbicon:AddButtonToCompartment(iconName)
+        else
+            ldbicon:RemoveButtonFromCompartment(iconName)
+        end
     end
 
-    local showCompartment = addon.profile.paste.addon_compartment_button
-    updateCompartmentButton(showCompartment)
+    if addon.pasteWindow then
+        addon.pasteWindow.AutoCloseCheck:SetChecked(addon.db.profile.paste.autoclose)
+    end
 end
 
 --[[--------------------------------------------------------------------------
@@ -298,27 +307,23 @@ function slashModule:RemovePage(title)
 end
 
 function slashModule:ToggleMinimap(action)
-    local current = addon.db.profile.paste.minimap_button
-
-    -- Coerce to boolean just in case something silly happens :)
-    current = not not current
-    local shown = current
+    local hidden = addon.db.profile.paste.button.hide
 
     if action == "show" then
-        shown = true
+        hidden = false
     elseif action == "hide" then
-        shown = false
+        hidden = true
     else
-        shown = not shown
+        hidden = not hidden
     end
 
-    if shown then
-        addon:Printf(L["Showing the TomTom-Paste minimap button"])
-    else
+    if hidden then
         addon:Printf(L["Hiding the TomTom-Paste minimap button"])
+    else
+        addon:Printf(L["Showing the TomTom-Paste minimap button"])
     end
 
-    addon.db.profile.paste.minimap_button = shown
+    addon.db.profile.paste.button.hide = hidden
     addon:PasteConfigChanged()
 end
 

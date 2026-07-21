@@ -11,13 +11,17 @@ CraftSim.SIMULATION_MODE.isActive = false
 CraftSim.SIMULATION_MODE.recipeData = nil
 ---@type CraftSim.SpecializationData?
 CraftSim.SIMULATION_MODE.specializationData = nil
+--- Stores only the user's raw stat modifier inputs (without spec diff contribution)
+--- so recreated modInput widgets are initialized with the correct value each update.
+---@type {skill: number, multicraft: number, resourcefulness: number, ingenuity: number, recipeDifficulty: number}?
+CraftSim.SIMULATION_MODE.userStatModifiers = nil
 
-local print = CraftSim.DEBUG:RegisterDebugID("Modules.SimulationMode")
+local Logger = CraftSim.DEBUG:RegisterLogger("SimulationMode")
 
 function CraftSim.SIMULATION_MODE:ResetSpecData()
     CraftSim.SIMULATION_MODE.specializationData = CraftSim.SIMULATION_MODE.recipeData.specializationData:Copy()
 
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 function CraftSim.SIMULATION_MODE:MaxSpecData()
@@ -29,7 +33,7 @@ function CraftSim.SIMULATION_MODE:MaxSpecData()
     end
 
     CraftSim.SIMULATION_MODE.specializationData:UpdateProfessionStats()
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 ---@param userInput boolean
@@ -51,7 +55,7 @@ function CraftSim.SIMULATION_MODE:OnSpecModified(userInput, numericInput)
         numericInput.textInput:SetText(tonumber(inputNumber), false)
     end
 
-    print("startinput after validation: " .. inputNumber)
+    Logger:LogDebug("startinput after validation: " .. inputNumber)
 
     -- update specdata
     ---@type CraftSim.NodeData
@@ -63,19 +67,19 @@ function CraftSim.SIMULATION_MODE:OnSpecModified(userInput, numericInput)
     end
     nodeData.rank = inputNumber
 
-    print("new rank: " .. nodeData.rank)
-    print("new active: " .. tostring(nodeData.active))
+    Logger:LogDebug("new rank: " .. nodeData.rank)
+    Logger:LogDebug("new active: " .. tostring(nodeData.active))
 
     CraftSim.SIMULATION_MODE.specializationData:UpdateProfessionStats()
 
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 function CraftSim.SIMULATION_MODE:OnStatModifierChanged(userInput)
     if not userInput then
         return
     end
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 function CraftSim.SIMULATION_MODE:OnInputAllocationChanged(inputBox, userInput)
@@ -98,29 +102,15 @@ function CraftSim.SIMULATION_MODE:OnInputAllocationChanged(inputBox, userInput)
         inputBox:SetText(inputNumber)
     end
 
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 function CraftSim.SIMULATION_MODE:AllocateAllByQuality(qualityID)
-    local simulationModeFrames = CraftSim.SIMULATION_MODE.UI:GetSimulationModeFramesByVisibility()
-    local reagentOverwriteFrame = simulationModeFrames.reagentOverwriteFrame
+    self.recipeData.reagentData:SetReagentsMaxByQuality(qualityID)
 
-    for _, currentInput in pairs(reagentOverwriteFrame.reagentOverwriteInputs) do
-        if currentInput.isActive then
-            for i = 1, 3, 1 do
-                local allocationForQuality = 0
-                if i == qualityID then
-                    allocationForQuality = currentInput["inputq" .. i].requiredQuantityValue
-                elseif qualityID == 0 then
-                    allocationForQuality = 0
-                end
+    self:InitializeReagentList()
 
-                currentInput["inputq" .. i]:SetText(allocationForQuality)
-            end
-        end
-    end
-
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 function CraftSim.SIMULATION_MODE:UpdateProfessionStatModifiersByInputs()
@@ -138,8 +128,8 @@ function CraftSim.SIMULATION_MODE:UpdateProfessionStatModifiersByInputs()
         baseProfessionStatsSpec = CraftSim.SIMULATION_MODE.specializationData.professionStats
         professionStatsSpec = recipeData.specializationData.professionStats
 
-        print("base stats spec multi: " .. baseProfessionStatsSpec.multicraft.value)
-        print("profession stats spec multi: " .. professionStatsSpec.multicraft.value)
+        Logger:LogDebug("base stats spec multi: " .. baseProfessionStatsSpec.multicraft.value)
+        Logger:LogDebug("profession stats spec multi: " .. professionStatsSpec.multicraft.value)
 
         professionStatsSpecDiff = baseProfessionStatsSpec:Copy()
         professionStatsSpecDiff:subtract(professionStatsSpec)
@@ -149,26 +139,48 @@ function CraftSim.SIMULATION_MODE:UpdateProfessionStatModifiersByInputs()
 
     local simulationModeFrames = CraftSim.SIMULATION_MODE.UI:GetSimulationModeFramesByVisibility()
 
+    -- Read raw user inputs from modInput widgets (these widgets are recreated each update
+    -- and must be initialized from userStatModifiers, not from professionStatModifiers which
+    -- also includes spec diff -- otherwise spec diff gets double-counted each update cycle)
+
     -- update difficulty based on input
-    local recipeDifficultyMod = CraftSim.UTIL:ValidateNumberInput(simulationModeFrames.recipeDifficultyMod, true)
+    local recipeDifficultyMod = simulationModeFrames.recipeDifficultyMod and simulationModeFrames.recipeDifficultyMod.currentValue or 0
     recipeData.professionStatModifiers.recipeDifficulty:addValue(recipeDifficultyMod)
 
     -- update skill based on input
-    local skillMod = simulationModeFrames.baseSkillMod.currentValue
+    local skillMod = simulationModeFrames.baseSkillMod and simulationModeFrames.baseSkillMod.currentValue or 0
     recipeData.professionStatModifiers.skill:addValue(skillMod)
 
     -- update other stats
+    local multicraftMod = 0
     if recipeData.supportsMulticraft then
-        local multicraftMod = CraftSim.UTIL:ValidateNumberInput(simulationModeFrames.multicraftMod, true)
+        multicraftMod = simulationModeFrames.multicraftMod and simulationModeFrames.multicraftMod.currentValue or 0
         recipeData.professionStatModifiers.multicraft:addValue(multicraftMod)
     end
 
+    local resourcefulnessMod = 0
     if recipeData.supportsResourcefulness then
-        local resourcefulnessMod = CraftSim.UTIL:ValidateNumberInput(simulationModeFrames.resourcefulnessMod, true)
+        resourcefulnessMod = simulationModeFrames.resourcefulnessMod and simulationModeFrames.resourcefulnessMod.currentValue or 0
         recipeData.professionStatModifiers.resourcefulness:addValue(resourcefulnessMod)
     end
 
-    recipeData.concentrating = simulationModeFrames.concentrationToggleMod:GetChecked()
+    local ingenuityMod = 0
+    if recipeData.supportsIngenuity then
+        ingenuityMod = simulationModeFrames.ingenuityMod and simulationModeFrames.ingenuityMod.currentValue or 0
+        recipeData.professionStatModifiers.ingenuity:addValue(ingenuityMod)
+    end
+
+    -- Save the raw user inputs so UpdateCraftingDetailsPanel can initialize the
+    -- recreated modInput widgets with the correct (non-spec-diff-contaminated) values
+    if CraftSim.SIMULATION_MODE.userStatModifiers then
+        CraftSim.SIMULATION_MODE.userStatModifiers.recipeDifficulty = recipeDifficultyMod
+        CraftSim.SIMULATION_MODE.userStatModifiers.skill = skillMod
+        CraftSim.SIMULATION_MODE.userStatModifiers.multicraft = multicraftMod
+        CraftSim.SIMULATION_MODE.userStatModifiers.resourcefulness = resourcefulnessMod
+        CraftSim.SIMULATION_MODE.userStatModifiers.ingenuity = ingenuityMod
+    end
+
+    recipeData.concentrating = simulationModeFrames.concentrationToggleMod.isOn
 end
 
 function CraftSim.SIMULATION_MODE:UpdateRequiredReagentsByInputs()
@@ -177,53 +189,38 @@ function CraftSim.SIMULATION_MODE:UpdateRequiredReagentsByInputs()
     if not recipeData then
         return
     end
-    print("Update Reagent Input Frames:")
+    Logger:LogDebug("Update Reagent Input Frames:")
 
-    local simulationModeFrames = CraftSim.SIMULATION_MODE.UI:GetSimulationModeFramesByVisibility()
-
-    ---@type CraftSim.SimulationMode.ReagentOverwriteFrame
-    local reagentOverwriteFrame = simulationModeFrames.reagentOverwriteFrame
-
-    reagentOverwriteFrame:SetStatus(tostring(GUTIL:Count(recipeData.reagentData.requiredReagents,
-        function(r) return r.hasQuality end)))
-
-    --required
-    local reagentList = {}
-    -- update item allocations based on inputfields
-    for _, overwriteInput in pairs(reagentOverwriteFrame.reagentOverwriteInputs) do
-        if overwriteInput.isActive then
-            table.insert(reagentList,
-                CraftSim.ReagentListItem(overwriteInput.inputq1.itemID, overwriteInput.inputq1:GetNumber()))
-            table.insert(reagentList,
-                CraftSim.ReagentListItem(overwriteInput.inputq2.itemID, overwriteInput.inputq2:GetNumber()))
-            table.insert(reagentList,
-                CraftSim.ReagentListItem(overwriteInput.inputq3.itemID, overwriteInput.inputq3:GetNumber()))
-        end
-    end
-
-    recipeData:SetReagents(reagentList)
+    local exportMode = CraftSim.UTIL:GetExportModeByVisibility()
+    local frame = exportMode == CraftSim.CONST.EXPORT_MODE.WORK_ORDER and CraftSim.SIMULATION_MODE.frameWO or CraftSim.SIMULATION_MODE.frame
 
     -- optional/finishing
     recipeData.reagentData:ClearOptionalReagents()
 
     local possibleRequiredSelectableItemIDs = {}
-    if recipeData.reagentData:HasRequiredSelectableReagent() then
+    if recipeData.reagentData:HasRequiredSelectableReagent() and not recipeData.reagentData.requiredSelectableReagentSlot:IsCurrency() then
         possibleRequiredSelectableItemIDs = GUTIL:Map(
             recipeData.reagentData.requiredSelectableReagentSlot.possibleReagents,
             function(reagent)
-                return reagent.item:GetItemID()
+                return reagent.item and reagent.item:GetItemID()
             end)
     end
 
+    local optionalReagentItemSelectors = frame.optionalReagentItemSelectors --[[@as GGUI.ItemSelector[] ]]
+
     local itemIDs = {}
-    for _, optionalReagentItemSelector in pairs(reagentOverwriteFrame.optionalReagentItemSelectors) do
-        local itemID = optionalReagentItemSelector.selectedItem and optionalReagentItemSelector.selectedItem:GetItemID()
-        if itemID then
-            -- try to set required selectable if available else put to optional/finishing
-            if tContains(possibleRequiredSelectableItemIDs, itemID) then
-                recipeData.reagentData.requiredSelectableReagentSlot:SetReagent(itemID)
-            else
-                table.insert(itemIDs, itemID)
+    for _, optionalReagentItemSelector in pairs(optionalReagentItemSelectors) do
+        if optionalReagentItemSelector.isCurrencySlot and optionalReagentItemSelector.selectedCurrencyID then
+            recipeData.reagentData:SetOptionalCurrencyReagent(optionalReagentItemSelector.selectedCurrencyID)
+        else
+            local itemID = optionalReagentItemSelector.selectedItem and optionalReagentItemSelector.selectedItem:GetItemID()
+            if itemID then
+                -- try to set required selectable if available else put to optional/finishing
+                if tContains(possibleRequiredSelectableItemIDs, itemID) then
+                    recipeData.reagentData.requiredSelectableReagentSlot:SetReagent(itemID)
+                else
+                    table.insert(itemIDs, itemID)
+                end
             end
         end
     end
@@ -240,7 +237,6 @@ function CraftSim.SIMULATION_MODE:UpdateSimulationMode()
 end
 
 function CraftSim.SIMULATION_MODE:UpdateRecipeDataBuffsBySimulatedBuffs()
-    local print = CraftSim.DEBUG:RegisterDebugID("Modules.SimulationMode.UpdateRecipeDataBuffsBySimulatedBuffs")
     local recipeData = CraftSim.SIMULATION_MODE.recipeData
 
     if not recipeData then return end
@@ -263,22 +259,32 @@ function CraftSim.SIMULATION_MODE:UpdateRecipeDataBuffsBySimulatedBuffs()
 end
 
 function CraftSim.SIMULATION_MODE:InitializeSimulationMode(recipeData)
-    CraftSim.SIMULATION_MODE.recipeData = recipeData
+    ---@type CraftSim.SIMULATION_MODE.UI
+    local UI = self.UI
+    self.recipeData = recipeData
 
     if recipeData.specializationData then
-        CraftSim.SIMULATION_MODE.specializationData = recipeData.specializationData:Copy()
+        self.specializationData = recipeData.specializationData:Copy()
     end
 
+    -- Reset user stat modifier inputs for the new simulation session
+    self.userStatModifiers = {
+        skill = 0,
+        multicraft = 0,
+        resourcefulness = 0,
+        ingenuity = 0,
+        recipeDifficulty = 0,
+    }
+
     -- update frame visiblity and initialize the input fields
-    CraftSim.SIMULATION_MODE.UI:UpdateVisibility()
-    CraftSim.SIMULATION_MODE.UI:InitReagentOverwriteFrames(CraftSim.SIMULATION_MODE.recipeData)
-    CraftSim.SIMULATION_MODE.UI:InitOptionalReagentItemSelectors(CraftSim.SIMULATION_MODE.recipeData)
+    UI:UpdateVisibility()
+    self:InitializeReagentList()
+    UI:InitOptionalReagentItemSelectors(self.recipeData)
 
-    -- -- update simulation recipe data and frontend
-    CraftSim.SIMULATION_MODE:UpdateSimulationMode()
+    -- update simulation recipe data and UI
+    self:UpdateSimulationMode()
 
-    -- recalculate modules
-    CraftSim.INIT:TriggerModuleUpdate()
+    CraftSim.MODULES:UpdateUI()
 end
 
 --- used by allocate button in reagent optimization module
@@ -287,35 +293,67 @@ function CraftSim.SIMULATION_MODE:AllocateReagents(recipeData)
     if not CraftSim.SIMULATION_MODE.isActive then return end
     if not CraftSim.SIMULATION_MODE.recipeData then return end
 
-    local simulationModeFrames = CraftSim.SIMULATION_MODE.UI:GetSimulationModeFramesByVisibility()
-    local reagentOverwriteFrame = simulationModeFrames.reagentOverwriteFrame
-
-    for _, currentInput in pairs(reagentOverwriteFrame.reagentOverwriteInputs) do
-        if currentInput.isActive then
-            for i = 1, 3, 1 do
-                local input = currentInput["inputq" .. i]
-                input:SetText(recipeData.reagentData:GetReagentQuantityByItemID(input.itemID))
-            end
-        end
+    if not CraftSim.SIMULATION_MODE.recipeData.recipeID == recipeData.recipeID then
+        return
     end
 
-    for _, finishingSlot in ipairs(recipeData.reagentData.finishingReagentSlots) do
-        for _, optionalReagentItemSelector in pairs(reagentOverwriteFrame.optionalReagentItemSelectors) do
-            ---@type GGUI.ItemSelector
-            local optionalReagentItemSelector = optionalReagentItemSelector
+    -- set simulation reagents to recipeData reagents
+    CraftSim.SIMULATION_MODE.recipeData:SetReagentsByCraftingReagentInfoTbl(recipeData.reagentData:GetCraftingReagentInfoTbl())
+    CraftSim.SIMULATION_MODE:InitializeReagentList()
+    CraftSim.MODULES:UpdateUI()
+end
 
-            if #optionalReagentItemSelector.selectionFrame.itemSlots > 0 then
-                -- if same slot
-                local sameSlot = optionalReagentItemSelector.selectionFrame.itemSlots[1].item:GetItemID() ==
-                    finishingSlot.possibleReagents[1].item:GetItemID()
 
-                if sameSlot then
-                    optionalReagentItemSelector:SetSelectedItem(finishingSlot.activeReagent and
-                        finishingSlot.activeReagent.item)
-                end
-            end
-        end
+--- Overhaul
+
+function CraftSim.SIMULATION_MODE:InitializeReagentList()
+    local recipeData = CraftSim.SIMULATION_MODE.recipeData
+    if not recipeData then return end
+    local content
+    local exportMode = CraftSim.UTIL:GetExportModeByVisibility()
+    if exportMode == CraftSim.CONST.EXPORT_MODE.WORK_ORDER then
+        content = CraftSim.SIMULATION_MODE.frameWO.content
+    else
+        content = CraftSim.SIMULATION_MODE.frame.content
     end
 
-    CraftSim.INIT:TriggerModuleUpdate()
+    if not recipeData then return end
+
+    content.reagentList:Populate(recipeData)
+end
+
+---@param itemID ItemID
+---@param quantity number
+---@param row GGUI.FrameList.Row
+function CraftSim.SIMULATION_MODE:UpdateRequiredReagent(itemID, quantity, row)
+    local recipeData = self.recipeData
+    if not recipeData then return end
+
+    local columns = row.columns
+    if not recipeData:IsSimplifiedQualityRecipe() then
+        local requiredQuantity = recipeData.reagentData:GetRequiredQuantityByItemID(itemID)
+        local q1Input = columns[2].input --[[@as GGUI.NumericInput]]
+        local q2Input = columns[3].input --[[@as GGUI.NumericInput]]
+        local q3Input = columns[4].input --[[@as GGUI.NumericInput]]
+
+        local newMax = math.max(requiredQuantity - (q1Input.currentValue + q2Input.currentValue + q3Input.currentValue), 0)
+        q1Input.maxValue = q1Input.currentValue + newMax
+        q2Input.maxValue = q2Input.currentValue + newMax
+        q3Input.maxValue = q3Input.currentValue + newMax
+
+    else
+        local requiredQuantity = recipeData.reagentData:GetRequiredQuantityByItemID(itemID)
+        local q1Input = columns[2].input --[[@as GGUI.NumericInput]]
+        local q2Input = columns[3].input --[[@as GGUI.NumericInput]]
+
+        local newMax = math.max(requiredQuantity - (q1Input.currentValue + q2Input.currentValue), 0)
+        q1Input.maxValue = q1Input.currentValue + newMax
+        q2Input.maxValue = q2Input.currentValue + newMax
+    end
+
+    local quantityFulfilled = recipeData.reagentData:SetRequiredReagent(itemID, quantity)
+
+    if quantityFulfilled then
+        CraftSim.MODULES:UpdateUI()
+    end
 end

@@ -103,7 +103,11 @@ function GamepadAPI:SetActiveDevice(name)
 		data.Active = nil;
 	end
 	self:SetActiveIconsFromDevice(activeDevice)
-	activeDevice:ApplyHotkeyStrings()
+	if self.UseAtlasIcons then
+		activeDevice:ApplyLabelStyle()
+	else
+		activeDevice:ApplyHotkeyStrings()
+	end
 	db(('Gamepad/Template/Gamepads/%s/Active'):format(name), true)
 	db('Gamepad/Active', activeDevice)
 	db:TriggerEvent('OnIconsChanged', db('useAtlasIcons'))
@@ -288,6 +292,24 @@ db:RegisterCallback('Settings/useAtlasIcons', function(self, value)
 	self.UseAtlasIcons = value;
 	db:TriggerEvent('OnIconsChanged', value)
 end, GamepadAPI)
+
+db:RegisterSafeCallback('Settings/bindingAllowSticks', function(self, value)
+	db:SetCVar('GamePadStickAxisButtons', value)
+end, GamepadAPI)
+
+do local emulations = tInvert(CreateFromMixins(GamepadAPI.Index.Modifier.Cvars, GamepadAPI.Mouse.Cvars))
+	-- Handle emulation conflicts; we do not allow overlapping emulations since they can cause
+	-- unintended consequences, and only serve to confuse users.
+	for emulation in pairs(emulations) do
+		db:RegisterSafeCallback(emulation, function(this, value)
+			for other in pairs(emulations) do
+				if other ~= this and db:GetCVar(other) == value then
+					db:SetCVar(other, 'none')
+				end
+			end
+		end, emulation)
+	end
+end
 
 ---------------------------------------------------------------
 -- Data: state
@@ -717,6 +739,15 @@ function GamepadMixin:ApplyHotkeyStrings()
 		_G[('KEY_ABBR_%s'):format(button)] = hotkey;
 		_G[('KEY_ABBR_%s_%s'):format(button, label)] = hotkey;
 	end
+end
+
+function GamepadMixin:ApplyLabelStyle()
+	local style = self.LabelStyle;
+	if not style then return end;
+	local config = db.Mapper:GetConfig({ vendorID = 0x0, productID = 0x0 })
+	config.labelStyle = style;
+	C_GamePad.SetConfig(config)
+	C_GamePad.ApplyConfigs()
 end
 
 function GamepadMixin:IsButtonValidForBinding(button)

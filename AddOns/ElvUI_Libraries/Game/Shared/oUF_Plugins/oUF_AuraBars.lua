@@ -44,26 +44,20 @@ end
 
 local function UpdateValue(bar, start)
 	if oUF.isRetail then
-		if bar.auraDuration then
-			bar.cooldown:SetCooldownFromDurationObject(bar.auraDuration)
-
-			local remain = bar.auraDuration:GetRemainingDuration()
-			if remain then
-				bar:SetMinMaxValues(0, bar.aura.duration)
-				bar:SetValue(remain, bar.smoothing)
-			end
+		local remain = bar.auraDuration and bar.auraDuration:GetRemainingDuration()
+		if remain then
+			bar:SetMinMaxValues(0, bar.aura.duration)
+			bar:SetValue(remain, bar.smoothing)
 		end
 	else
+		bar:SetMinMaxValues(0, bar.duration)
+
 		local remain = (bar.expiration - GetTime()) / (bar.modRate or 1)
-		local value = remain / bar.duration
-
 		if start and bar.SetValue_ then
-			bar:SetValue_(value)
+			bar:SetValue_(remain)
 		else
-			bar:SetValue(value)
+			bar:SetValue(remain)
 		end
-
-		bar.timeText:SetFormattedText(oUF:GetTime(remain))
 	end
 end
 
@@ -95,19 +89,15 @@ local function CreateAuraBar(element, index)
 	icon:SetPoint('RIGHT', bar, 'LEFT', -element.barSpacing, 0)
 	icon:SetSize(element.height, element.height)
 
-	local cooldown = CreateFrame('Cooldown', '$parentCooldown', bar, 'CooldownFrameTemplate')
+	local Cooldown = CreateFrame('Cooldown', '$parentCooldown', bar, 'CooldownFrameTemplate')
 
 	local nameText = bar:CreateFontString(nil, 'OVERLAY', 'NumberFontNormal')
 	nameText:SetPoint('LEFT', bar, 'LEFT', 2, 0)
 
-	local timeText = bar:CreateFontString(nil, 'OVERLAY', 'NumberFontNormal')
-	timeText:SetPoint('RIGHT', bar, 'RIGHT', -2, 0)
-
 	bar.icon = icon
 	bar.spark = spark
-	bar.cooldown = cooldown
+	bar.Cooldown = Cooldown
 	bar.nameText = nameText
-	bar.timeText = timeText
 	bar.__owner = element
 
 	if(element.PostCreateBar) then element:PostCreateBar(bar) end
@@ -115,8 +105,8 @@ local function CreateAuraBar(element, index)
 	return bar
 end
 
-local function CustomFilter(element, unit, bar, aura, name)
-	if (element.onlyShowPlayer and bar.isPlayer) or (not element.onlyShowPlayer and name) then
+local function CustomFilter(frame, element, unit, bar, aura)
+	if (element.onlyShowPlayer and bar.isPlayer) or (not element.onlyShowPlayer and aura.auraInstanceID) then
 		return true
 	end
 end
@@ -170,7 +160,7 @@ local function UpdateBar(element, bar)
 	end
 end
 
-local function AuraUpdate(element, unit, aura, index, offset, filter, isDebuff, visible)
+local function AuraUpdate(frame, element, unit, aura, index, offset, filter, isDebuff, visible)
 	local name, texture, count, debuffType, duration, expiration, source, isStealable, nameplateShowPersonal, spellID, canApplyAura, isBossDebuff, castByPlayer, nameplateShowAll, modRate, effect1, effect2, effect3 = oUF:UnpackAuraData(aura)
 	if not name then return end
 
@@ -200,11 +190,25 @@ local function AuraUpdate(element, unit, aura, index, offset, filter, isDebuff, 
 	bar.modRate = modRate
 	bar.spellID = spellID
 	bar.spell = name
-	bar.auraInstanceID = aura.auraInstanceID
+	bar.auraInstanceID = aura and aura.auraInstanceID or nil
 	bar.auraDuration = aura and GetAuraDuration and GetAuraDuration(unit, aura.auraInstanceID) or nil
 	bar.noTime = oUF:NotSecretValue(duration) and (duration == 0 and expiration == 0)
 
-	local show = (element.CustomFilter or CustomFilter) (element, unit, bar, aura, name, texture,
+	if bar.Cooldown then -- same as what is in the auras file
+		if bar.Cooldown.SetCooldownFromDurationObject then
+			if bar.auraDuration then
+				bar.Cooldown:SetCooldownFromDurationObject(bar.auraDuration)
+			else
+				bar.Cooldown:Clear()
+			end
+		elseif(duration and duration > 0) then
+			bar.Cooldown:SetCooldown(expiration - duration, duration, modRate)
+		else
+			bar.Cooldown:Clear()
+		end
+	end
+
+	local show = (element.CustomFilter or CustomFilter) (frame, element, unit, bar, aura, name, texture,
 		count, debuffType, duration, expiration, source, isStealable, nameplateShowPersonal, spellID,
 		canApplyAura, isBossDebuff, castByPlayer, nameplateShowAll, modRate, effect1, effect2, effect3)
 
@@ -237,12 +241,11 @@ local function SetPosition(element, from, to)
 
 		if bar.noTime then
 			bar:SetValue(1, bar.smoothing)
-			bar.timeText:SetText('')
 		end
 	end
 end
 
-local function FilterBars(element, unit, filter, limit, isDebuff, offset, dontHide)
+local function FilterBars(frame, element, unit, filter, limit, isDebuff, offset, dontHide)
 	if(not offset) then offset = 0 end
 	local visible = 0
 	local hidden = 0
@@ -251,7 +254,7 @@ local function FilterBars(element, unit, filter, limit, isDebuff, offset, dontHi
 	local unitAuraFiltered = AuraFiltered[filter][unit]
 	local auraInstanceID, aura = next(unitAuraFiltered)
 	while aura and (visible < limit) do
-		local result = AuraUpdate(element, unit, aura, index, offset, filter, isDebuff, visible)
+		local result = AuraUpdate(frame, element, unit, aura, index, offset, filter, isDebuff, visible)
 		if result == VISIBLE then
 			visible = visible + 1
 		elseif result == HIDDEN then
@@ -284,7 +287,7 @@ local function UpdateAuras(self, event, unit, updateInfo)
 	local isEnemy = UnitIsEnemy(unit, 'player')
 	local reaction = UnitReaction(unit, 'player')
 	local filter = (not isEnemy and (not reaction or reaction > 4) and (element.friendlyAuraType or 'HELPFUL')) or element.enemyAuraType or 'HARMFUL'
-	local visibleAuras = FilterBars(element, unit, filter, element.maxBars, filter == 'HARMFUL', 0)
+	local visibleAuras = FilterBars(self, element, unit, filter, element.maxBars, filter == 'HARMFUL', 0)
 
 	element.visibleAuras = visibleAuras
 

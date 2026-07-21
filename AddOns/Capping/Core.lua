@@ -21,35 +21,35 @@ do
 	local API = {}
 	local public = {}
 	do
-		local BarOnClick
-		do
-			local function ReportBar(bar, channel)
-				if not activeBars[bar] then return end
-				if channel == "INSTANCE_CHAT" and not IsInGroup(2) then channel = "RAID" end -- LE_PARTY_CATEGORY_INSTANCE = 2
-				local custom = bar:Get("capping:customchat")
-				if not custom then
-					local colorid = bar:Get("capping:colorid")
-					local faction = colorid == "colorHorde" and _G.FACTION_HORDE or colorid == "colorAlliance" and _G.FACTION_ALLIANCE or ""
-					local timeLeft = bar.candyBarDuration:GetText()
-					if not timeLeft:find("[:%.]") then timeLeft = "0:"..timeLeft end
-					SendChatMessage(format("Capping: %s - %s %s", bar:GetLabel(), timeLeft, faction == "" and faction or "("..faction..")"), channel)
-				else
-					local msg = custom(bar)
-					if msg then
-						SendChatMessage(format("Capping: %s", msg), channel)
-					end
-				end
-			end
-			function BarOnClick(bar)
-				if IsShiftKeyDown() and db.profile.barOnShift ~= "NONE" then
-					ReportBar(bar, db.profile.barOnShift)
-				elseif IsControlKeyDown() and db.profile.barOnControl ~= "NONE" then
-					ReportBar(bar, db.profile.barOnControl)
-				elseif IsAltKeyDown() and db.profile.barOnAlt ~= "NONE" then
-					ReportBar(bar, db.profile.barOnAlt)
-				end
-			end
-		end
+		--local BarOnClick
+		--do
+		--	local function ReportBar(bar, channel)
+		--		if not activeBars[bar] then return end
+		--		if channel == "INSTANCE_CHAT" and not IsInGroup(2) then channel = "RAID" end -- LE_PARTY_CATEGORY_INSTANCE = 2
+		--		local custom = bar:Get("capping:customchat")
+		--		if not custom then
+		--			local colorid = bar:Get("capping:colorid")
+		--			local faction = colorid == "colorHorde" and _G.FACTION_HORDE or colorid == "colorAlliance" and _G.FACTION_ALLIANCE or ""
+		--			local timeLeft = bar.candyBarDuration:GetText()
+		--			if not timeLeft:find("[:%.]") then timeLeft = "0:"..timeLeft end
+		--			C_ChatInfo.SendChatMessage(format("Capping: %s - %s %s", bar:GetLabel(), timeLeft, faction == "" and faction or "("..faction..")"), channel)
+		--		else
+		--			local msg = custom(bar)
+		--			if msg then
+		--				C_ChatInfo.SendChatMessage(format("Capping: %s", msg), channel)
+		--			end
+		--		end
+		--	end
+		--	function BarOnClick(bar)
+		--		if IsShiftKeyDown() and db.profile.barOnShift ~= "NONE" then
+		--			ReportBar(bar, db.profile.barOnShift)
+		--		elseif IsControlKeyDown() and db.profile.barOnControl ~= "NONE" then
+		--			ReportBar(bar, db.profile.barOnControl)
+		--		elseif IsAltKeyDown() and db.profile.barOnAlt ~= "NONE" then
+		--			ReportBar(bar, db.profile.barOnAlt)
+		--		end
+		--	end
+		--end
 
 		local RearrangeBars
 		do
@@ -137,12 +137,12 @@ do
 			end
 			bar.candyBarLabel:SetFont(media:Fetch("font", db.profile.font), db.profile.fontSize, flags)
 			bar.candyBarDuration:SetFont(media:Fetch("font", db.profile.font), db.profile.fontSize, flags)
-			bar:SetScript("OnMouseUp", BarOnClick)
-			if db.profile.barOnShift ~= "NONE" or db.profile.barOnControl ~= "NONE" or db.profile.barOnAlt ~= "NONE" then
-				bar:EnableMouse(true)
-			else
+			--bar:SetScript("OnMouseUp", BarOnClick)
+			--if db.profile.barOnShift ~= "NONE" or db.profile.barOnControl ~= "NONE" or db.profile.barOnAlt ~= "NONE" then
+			--	bar:EnableMouse(true)
+			--else
 				bar:EnableMouse(false)
-			end
+			--end
 			bar:Start(maxBarTime)
 			RearrangeBars()
 			return bar
@@ -425,8 +425,8 @@ do
 		local GetDoubleStatusBarWidgetVisualizationInfo = C_UIWidgetManager.GetDoubleStatusBarWidgetVisualizationInfo
 		local ceil, floor = math.ceil, math.floor
 		local function ScorePredictor(widgetInfo)
-			 -- The 1671 widget is used for most BGs with score predictors, but DG uses 2074, and DR uses 5153
-			if widgetInfo and (widgetInfo.widgetID == 1671 or widgetInfo.widgetID == 2074 or widgetInfo.widgetID == 5153) then
+			 -- 1671 is used for most BGs with score predictors, but Deep Gorge uses 2074, Deephaul Ravine uses 5153, and Temple of Kotmogu uses 1689
+			if widgetInfo and (widgetInfo.widgetID == 1671 or widgetInfo.widgetID == 2074 or widgetInfo.widgetID == 5153 or widgetInfo.widgetID == 1689) then
 				local dataTbl = GetDoubleStatusBarWidgetVisualizationInfo(widgetInfo.widgetID)
 				if not dataTbl or not dataTbl.leftBarMax then return end
 				if prevTime == 0 then
@@ -591,6 +591,13 @@ do
 		local function UpdatePOI()
 			local curMapID = GetBestMapForUnit("player")
 			if not curMapID then return end
+			if type(capTime) == "table" then
+				if IsRatedSoloRBG() then
+					capTime = capTime[1]
+				else
+					capTime = capTime[2]
+				end
+			end
 			local pois = GetAreaPOIForMap(curMapID)
 			for i = 1, #pois do
 				local tbl = GetAreaPOIInfo(curMapID, pois[i])
@@ -599,7 +606,7 @@ do
 					if landmarkCache[name] ~= icon then
 						landmarkCache[name] = icon
 						if iconDataConflict[icon] then
-							local bar = curMod:StartBar(name, IsRatedSoloRBG() and 30 or capTime, GetIconData(icon), iconDataConflict[icon])
+							local bar = curMod:StartBar(name, capTime, GetIconData(icon), iconDataConflict[icon])
 							bar:Set("capping:poiid", areaPoiID)
 							if icon == 137 or icon == 139 then -- Workshop in IoC
 								curMod:StopBar((GetSpellName(56661))) -- Build Siege Engine
@@ -628,7 +635,7 @@ do
 						if atlasColors[atlasName] then
 							local bar = curMod:StartBar(
 								name,
-								IsRatedSoloRBG() and 30 or capTime,
+								capTime,
 								{ -- Begin Icon Texture
 									atlasTbl.file,
 									atlasTbl.leftTexCoord,

@@ -22,6 +22,7 @@
 		reconnectData 		T - ML sends reconnectData.
 		n_t					T - Candidate received "non-tradeable" loot.
 		r_t					T - Candidate "rejected_trade" of loot.
+		bonus_roll			T - Candidate sends bonus roll info.
 		request_votes		T - ML requests votes from council members.
 ]]
 
@@ -228,6 +229,10 @@ function RCVotingFrame:RegisterComms ()
 		r_t = function (data, sender)
 			self:AddNonTradeable(sender, "rejected_trade", unpack(data))
 		end,
+		bonus_roll = function (data, sender)
+			local _, item = unpack(data)
+			self:AddNonTradeable(sender, "bonus_roll", item)
+		end,
 		request_votes = function (data, sender)
 			if addon:IsMasterLooter(sender) then
 				self:OnRequestVotesReceived(unpack(data))
@@ -238,6 +243,7 @@ end
 
 function RCVotingFrame:Hide()
 	addon.Log("Hide VotingFrame")
+	needUpdate = false
 	self.frame.moreInfo:Hide()
 	self.frame:Hide()
 end
@@ -1195,6 +1201,7 @@ end
 
 function RCVotingFrame:GetFrame()
 	if self.frame then return self.frame end
+	addon.Log:D("Creating RCVotingFrame")
 	-- Container and title
 	---@class DefaultRCLootCouncilFrame : RCFrame
 	local f = addon.UI:NewNamed("RCFrame", UIParent, "DefaultRCLootCouncilFrame", L["RCLootCouncil Voting Frame"], 250, 410)
@@ -1214,6 +1221,9 @@ function RCVotingFrame:GetFrame()
 				elseif button == "LeftButton" and row then -- Update more info
 					self:UpdateMoreInfo(realrow, data)
 					if IsAltKeyDown() then
+						if CommsRestrictions:IsRestricted() then
+							return addon:Print(L.chat_restrictions_enabled)
+						end
 						local name = data[realrow].name
 						LibDialog:Spawn("RCLOOTCOUNCIL_CONFIRM_AWARD", self:GetAwardPopupData(session, name, lootTable[session].candidates[name]))
 					end
@@ -1426,6 +1436,7 @@ function RCVotingFrame:GetFrame()
 
 	-- Set a proper width
 	f:SetWidth(f.st.frame:GetWidth() + 20)
+	self.frame = f
 	return f;
 end
 
@@ -1535,7 +1546,7 @@ function RCVotingFrame:AddNonTradeable(owner, reason, link)
 		b:SetPoint("TOPLEFT", self.frame.content, "BOTTOMLEFT", 0, -2)
 	else
 		b:SetPoint("LEFT", self.nonTradeablesButtons[self.numNonTradeables - 1], "RIGHT", 5)
-	end
+	end 
 	b:SetScript("OnEnter", function()
 		addon:CreateHypertip(link)
 		GameTooltip:AddLine(" ")
@@ -1545,6 +1556,8 @@ function RCVotingFrame:AddNonTradeable(owner, reason, link)
 	end)
 	if reason == "rejected_trade" then
 		b:SetBorderColor("purple")
+	elseif reason == "bonus_roll" then
+		b:SetBorderColor("yellow")
 	else
 		b:SetBorderColor("grey")
 	end
@@ -2531,6 +2544,12 @@ end
 function RCVotingFrame:GetItemStatus(item)
 	-- addon.Log:D("GetitemStatus", item)
 	if not item then return "" end
+	-- Retail has C_TooltipInfo
+	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+		local tip = C_TooltipInfo.GetHyperlink(item)
+		return tip and tip.lines and tip.lines[2] and tip.lines[2].leftText or ""
+	end
+
 	GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
 	GameTooltip:SetHyperlink(item)
 	local text = ""

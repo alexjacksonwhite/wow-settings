@@ -32,11 +32,26 @@ local function PageControlsPositionUpdate(frame)
 	end
 end
 
+local function OutfitPopup_OnShow(frame)
+	if not frame.IsSkinned then -- set by HandleIconSelectionFrame
+		S:HandleIconSelectionFrame(frame, nil, nil, 'TransmogFrame')
+	end
+end
+
 function S:Blizzard_Transmog()
 	if not E.private.skins.blizzard.transmogrify then return end
 
 	local TransmogFrame = _G.TransmogFrame
 	S:HandlePortraitFrame(TransmogFrame)
+
+	local HelpPlateButton = TransmogFrame.HelpPlateButton
+	if HelpPlateButton then
+		HelpPlateButton:Kill()
+
+		if HelpPlateButton.Ring then
+			HelpPlateButton.Ring:Hide()
+		end
+	end
 
 	local OutfitCollection = TransmogFrame.OutfitCollection
 	if OutfitCollection then
@@ -75,7 +90,13 @@ function S:Blizzard_Transmog()
 			end
 		end
 
-		S:HandleCheckBox(CharacterPreview.HideIgnoredToggle.Checkbox)
+		local ToggleOptions = CharacterPreview.ToggleOptions
+		if ToggleOptions then
+			S:HandleCheckBox(ToggleOptions.HideIgnoredToggle.Checkbox)
+			S:HandleCheckBox(ToggleOptions.PreviewedWeaponToggle.Checkbox)
+			S:HandleCheckBox(ToggleOptions.SheatheWeaponToggle.Checkbox)
+		end
+
 		S:HandleButton(CharacterPreview.ClearAllPendingButton)
 		S:HandleModelSceneControlButtons(CharacterPreview.ModelScene.ControlFrame)
 	end
@@ -100,15 +121,17 @@ function S:Blizzard_Transmog()
 		if ItemsFrame then
 			S:HandleEditBox(ItemsFrame.SearchBox)
 			S:HandleButton(ItemsFrame.FilterButton, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, true, 'right')
-			--[[
-				S:HandleButton(ItemsFrame.DisplayTypeUnassignedButton) -- Leave it or change it (unskinned it fits really good tbh)
-				S:HandleButton(ItemsFrame.DisplayTypeEquippedButton) -- Leave it or change it (unskinned it fits really good tbh)
-			]]
 			S:HandleDropDownBox(ItemsFrame.WeaponDropdown)
+			S:HandleDropDownBox(ItemsFrame.WeaponSheatheDropdown)
 
 			S:HandleNextPrevButton(ItemsFrame.PagedContent.PagingControls.PrevPageButton)
 			S:HandleNextPrevButton(ItemsFrame.PagedContent.PagingControls.NextPageButton)
 			hooksecurefunc(ItemsFrame.PagedContent.PagingControls, 'ShouldClearOnUpdateAfterClean', PageControlsPositionUpdate)
+
+			local SecondaryAppearanceToggle = ItemsFrame.SecondaryAppearanceToggle
+			if SecondaryAppearanceToggle then
+				S:HandleCheckBox(SecondaryAppearanceToggle.Checkbox)
+			end
 		end
 
 		local SetsFrame = WardrobeCollection.TabContent.SetsFrame
@@ -148,6 +171,10 @@ function S:Blizzard_Transmog()
 			hooksecurefunc(SituationsFrame, 'Init', SkinSituationsDropdowns)
 			hooksecurefunc(SituationsFrame, 'Refresh', SkinSituationsDropdowns)
 		end
+	end
+
+	if TransmogFrame.OutfitPopup then -- New icon selection
+		TransmogFrame.OutfitPopup:HookScript('OnShow', OutfitPopup_OnShow)
 	end
 end
 

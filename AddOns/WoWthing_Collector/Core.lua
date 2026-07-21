@@ -16,9 +16,6 @@ local ModulePrototype = {
 Addon:SetDefaultModulePrototype(ModulePrototype)
 
 local mfloor = math.floor
-local CCU_EvaluateGameCurve = C_CurveUtil.EvaluateGameCurve
-local CI_GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo
-local CI_GetItemInfo = C_Item.GetItemInfo
 local CT_After = C_Timer.After
 local CTI_GetHyperlink = C_TooltipInfo.GetHyperlink
 
@@ -45,6 +42,7 @@ function Addon:OnInitialize()
 
     Addon:Cleanup()
 
+    WWTCSaved.delves = WWTCSaved.delves or {}
     WWTCSaved.heirloomsV2 = WWTCSaved.heirloomsV2 or {}
     WWTCSaved.questsV2 = WWTCSaved.questsV2 or {}
     WWTCSaved.scanTimes = WWTCSaved.scanTimes or {}
@@ -110,6 +108,7 @@ function Addon:Cleanup()
             charData.balanceMythic15 = nil
             charData.balanceUnleashedMonstrosities = nil
             charData.biggerFishToFry = nil
+            charData.delves = nil
             charData.equipment = nil
             charData.hiddenDungeons = nil
             charData.hiddenKills = nil
@@ -117,6 +116,7 @@ function Addon:Cleanup()
             charData.illusions = nil
             charData.mythicPlus = nil
             charData.name = nil
+            charData.reputations = nil
             charData.transmog = nil
             charData.transmogSquish = nil
             charData.weeklyQuests = nil
@@ -327,7 +327,7 @@ function Addon:ParseItemLink(link, quality, count, bound)
     local tooltipData = CTI_GetHyperlink(link)
     if tooltipData ~= nil and tooltipData.lines ~= nil then
         for _, lineData in ipairs(tooltipData.lines) do
-            if lineData.type == Enum.TooltipDataType.ItemBinding then
+            if lineData.type == Enum.TooltipDataLineType.ItemBinding then
                 item.bindType = lineData.bonding
             elseif lineData.type == Enum.TooltipDataLineType.ItemLevel then
                 item.itemLevel = lineData.itemLevel

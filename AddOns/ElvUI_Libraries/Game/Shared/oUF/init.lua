@@ -6,6 +6,14 @@ local mod = mod
 local unpack = unpack
 local issecretvalue = issecretvalue
 local issecrettable = issecrettable
+local canaccessvalue = canaccessvalue
+
+local UnitExists = UnitExists
+local UnitIsUnit = UnitIsUnit
+local UnitIsVisible = UnitIsVisible
+local UnitThreatSituation = UnitThreatSituation
+local ShouldUnitIdentityBeSecret = C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret
+local CanCompareUnitTokens = C_Secrets and C_Secrets.CanCompareUnitTokens
 
 local _, _, _, wowtoc = GetBuildInfo()
 oUF.wowtoc = wowtoc
@@ -48,28 +56,74 @@ do -- Time function by Simpy
 end
 
 do -- API for secrets by Simpy
+	function oUF:IsSecretUnit(unit)
+		return ShouldUnitIdentityBeSecret and ShouldUnitIdentityBeSecret(unit)
+	end
+
+	function oUF:NotSecretUnit(unit)
+		return not oUF:IsSecretUnit(unit)
+	end
+
 	function oUF:IsSecretValue(value)
-		if issecretvalue and issecretvalue(value) then
-			return true
-		end
+		return issecretvalue and issecretvalue(value)
 	end
 
 	function oUF:NotSecretValue(value)
-		if not issecretvalue or not issecretvalue(value) then
-			return true
-		end
+		return not oUF:IsSecretValue(value)
 	end
 
 	function oUF:IsSecretTable(object)
-		if issecrettable and issecrettable(object) then
-			return true
-		end
+		return issecrettable and issecrettable(object)
 	end
 
 	function oUF:NotSecretTable(object)
-		if not issecrettable or not issecrettable(object) then
-			return true
-		end
+		return not oUF:IsSecretTable(object)
+	end
+
+	function oUF:CanAccessValue(value)
+		return not canaccessvalue or canaccessvalue(value)
+	end
+
+	function oUF:CanNotAccessValue(value)
+		return not oUF:CanAccessValue(value)
+	end
+
+	function oUF:HasSecretValues(object)
+		return object.HasSecretValues and object:HasSecretValues()
+	end
+
+	function oUF:NoSecretValues(object)
+		return not oUF:HasSecretValues(object)
+	end
+end
+
+function oUF:UnitIsUnit(unit1, unit2)
+	if CanCompareUnitTokens and not CanCompareUnitTokens(unit1, unit2) then
+		return
+	end
+
+	local isUnit = UnitIsUnit(unit1, unit2)
+	if oUF:NotSecretValue(isUnit) then
+		return isUnit
+	end
+end
+
+function oUF:UnitNotUnit(unit1, unit2) -- nil means blocked
+	return oUF:UnitIsUnit(unit1, unit2) == false
+end
+
+function oUF:UnitExists(unit)
+	return unit and (UnitExists(unit) or UnitIsVisible(unit))
+end
+
+-- BUG: Non-existent '*target' or '*pet' units cause UnitThreatSituation() errors
+function oUF:GetThreatSituation(unit, feedbackUnit)
+	if not unit or not oUF:UnitExists(unit) then return end
+
+	if feedbackUnit and feedbackUnit ~= unit and oUF:UnitExists(feedbackUnit) then
+		return UnitThreatSituation(feedbackUnit, unit)
+	else
+		return UnitThreatSituation(unit)
 	end
 end
 

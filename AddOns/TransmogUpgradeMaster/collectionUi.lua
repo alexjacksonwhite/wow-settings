@@ -360,11 +360,12 @@ function UI:BuildUI()
                     local inspectButton = CreateFrame('Button', nil, header, 'InsecureActionButtonTemplate');
                     header.InspectButton = inspectButton;
                     do
+                        inspectButton.tier = COLUMN_INFO[index].tier;
                         inspectButton:SetPoint('LEFT', text, 'RIGHT', 5, 0);
                         inspectButton:SetSize(14, 14);
                         inspectButton:SetNormalTexture(magnifyingGlassAtlas);
                         inspectButton:SetAttribute('type', 'macro');
-                        inspectButton:SetAttribute('useOnKeyDown ', true);
+                        inspectButton:SetAttribute('useOnKeyDown', true);
                         inspectButton:RegisterForClicks('AnyDown');
                         inspectButton:SetScript('OnEnter', function()
                             GameTooltip:SetOwner(inspectButton, 'ANCHOR_CURSOR_RIGHT');
@@ -388,8 +389,7 @@ function UI:BuildUI()
                                 inspectButton:SetAttribute('macrotext', '');
                                 return;
                             end
-                            local tier = COLUMN_INFO[index].tier;
-                            inspectButton:SetAttribute('macrotext', UI:CreateOutfitSlashCommand(tier));
+                            inspectButton:SetAttribute('macrotext', UI:CreateOutfitSlashCommand(inspectButton.tier));
                         end);
                     end
                 end
@@ -498,6 +498,9 @@ function UI:BuildUI()
         currency:SetPoint('BOTTOMLEFT', self, 'BOTTOMLEFT', 15, 5);
         currency:SetSize(200, 20);
         currency:RegisterEvent('CURRENCY_DISPLAY_UPDATE');
+        currency:SetScript('OnShow', function()
+            currency:UpdateText();
+        end);
         currency:SetScript('OnEvent', function(_, event, currencyID)
             if event == 'CURRENCY_DISPLAY_UPDATE' and currencyID == self.currentCurrencyID then
                 currency:UpdateText();
@@ -720,9 +723,7 @@ function UI:CreateOutfitSlashCommand(tier)
     end
     itemTransmogInfoList[INVSLOT_MAINHAND] = ItemUtil.CreateItemTransmogInfo(4231); -- Knuckleduster, smallest I could find
 
-    local func = TransmogUtil.CreateCustomSetSlashCommand or TransmogUtil.CreateOutfitSlashCommand;
-
-    return func(itemTransmogInfoList);
+    return TransmogUtil.CreateCustomSetSlashCommand(itemTransmogInfoList);
 end
 
 function UI:DeferUpdateItems()

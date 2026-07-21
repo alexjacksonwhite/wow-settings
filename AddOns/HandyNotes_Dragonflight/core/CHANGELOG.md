@@ -1,3 +1,15 @@
+# v143
+
+* Updated tooltip item function to avoid potential taint issue.
+
+# v137
+
+* Updated primary TOC interface version to 12.0.1
+
+# v132
+
+* Update Krowi's world map button.
+
 # v131
 
 * Updated all plugins for compatibility with 12.0.0 UI changes.

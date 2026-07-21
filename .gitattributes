@@ -1,0 +1,6 @@
+# Machine-generated Lua/WTF data: store bytes as-is, never let git rewrite
+# line endings (whole-file CRLF churn otherwise swamps every diff).
+* -text
+
+# Shell scripts must stay LF or they will not run on the Steam Deck.
+*.sh text eol=lf

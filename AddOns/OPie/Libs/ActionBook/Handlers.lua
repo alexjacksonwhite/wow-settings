@@ -2,8 +2,9 @@ local COMPAT, _, T = select(4,GetBuildInfo()), ...
 if T.SkipLocalActionBook then return end
 if T.TenEnv then T.TenEnv() end
 
-local MODERN, CF_CLASSIC, CI_ERA, TWELVE = COMPAT >= 10e4 or nil, COMPAT < 10e4 or nil, COMPAT < 2e4 or nil, COMPAT >= 12e4
-local CF_WRATH, CF_CATA, CF_MISTS = COMPAT < 10e4 and COMPAT > 3e4 or nil, COMPAT < 10e4 and COMPAT > 4e4 or nil, COMPAT < 10e4 and COMPAT > 5e4 or nil
+local MODERN, CI_ERA = COMPAT >= 10e4 or nil, COMPAT < 2e4 or nil
+local CF_CLASSIC = not MODERN or nil
+local CF_WRATH, CF_CATA, CF_MISTS = CF_CLASSIC and COMPAT > 3e4 or nil, CF_CLASSIC and COMPAT > 4e4 or nil, CF_CLASSIC and COMPAT > 5e4 or nil
 local MODERN_MOUNTS, MODERN_BATTLEPETS = MODERN or CF_WRATH, MODERN or CF_MISTS
 local EV = T.Evie
 local AB = T.ActionBook:compatible(2,43)
@@ -40,14 +41,14 @@ end
 local function getSpellMountID(sid)
 	return sid and (FORCED_MOUNT_SPELLS[sid] or MODERN_MOUNTS and C_MountJournal.GetMountFromSpell(sid)) or false
 end
-local GetCachedItemName, PeekCachedItemName do
+local getCachedItemName, peekCachedItemName do
 	local itemNames = {}
 	function EV:GET_ITEM_INFO_RECEIVED(iid, ok)
 		if itemNames[iid] == false and ok then
 			itemNames[iid] = C_Item.GetItemInfo(iid) or false
 		end
 	end
-	function GetCachedItemName(ident)
+	function getCachedItemName(ident)
 		local iid = tonumber(ident) or tonumber(type(ident) == "string" and ident:match("item:(%d+)"))
 		if iid then
 			local c, f = itemNames[iid], C_Item.GetItemInfo(iid)
@@ -55,16 +56,97 @@ local GetCachedItemName, PeekCachedItemName do
 			return f or c or nil
 		end
 	end
-	function PeekCachedItemName(ident)
+	function peekCachedItemName(ident)
 		return itemNames[tonumber(ident) or tonumber(type(ident) == "string" and ident:match("item:(%d+)"))]
+	end
+end
+local getTradeSkillItemQuality, pQualityAtlasOverride if MODERN then
+	pQualityAtlasOverride = {
+		[6]="Professions-ChatIcon-Quality-12-Tier1", ["Professions-ChatIcon-Quality-12-Tier1"]=6,
+		[7]="Professions-ChatIcon-Quality-12-Tier2", ["Professions-ChatIcon-Quality-12-Tier2"]=7,
+	}
+	local c = {}
+	function getTradeSkillItemQuality(ident, iid, noStore)
+		local C_TSUI = C_TradeSkillUI
+		local cq, cqi = C_TSUI.GetItemReagentQualityByItemInfo(ident), "GetItemReagentQualityInfo"
+		if not cq then
+			cq, cqi = C_TSUI.GetItemCraftedQualityByItemInfo(ident), "GetItemCraftedQualityInfo"
+		end
+		local r = c[iid]
+		if cq and r == nil then
+			cqi = C_TSUI[cqi](ident)
+			r = pQualityAtlasOverride[cqi and cqi.iconChat] ~= nil
+			if iid and not noStore then
+				c[iid] = r
+			end
+		end
+		return (cq and r and 5+cq or cq)
 	end
 end
 local function toCooldown(now, start, duration, enabled)
 	if start and start > now then
 		start = start - 2^32/1000
 	end
-	duration = duration or 0
+	duration, enabled = duration or 0, enabled and enabled ~= 0 and 1 or 0
 	return duration > 0 and enabled ~= 0 and start+duration-now or 0, duration, enabled
+end
+
+local spellPHS, actionPHS if MODERN then
+	local phSpell = {
+		count = C_Spell.GetSpellDisplayCount,
+		cooldownInfo = GetSpellCooldown,
+		cooldownDuration = C_Spell.GetSpellCooldownDuration,
+		chargeInfo = GetSpellCharges,
+		chargeDuration = C_Spell.GetSpellChargeDuration,
+	}
+	local phAction = {
+		count = C_ActionBar.GetActionDisplayCount,
+		cooldownInfo = GetActionCooldown,
+		cooldownDuration = C_ActionBar.GetActionCooldownDuration,
+		chargeInfo = GetActionCharges,
+		chargeDuration = C_ActionBar.GetActionChargeDuration,
+	}
+
+	spellPHS = AB:ReservePartialHintSuffix(phSpell)
+	actionPHS = AB:ReservePartialHintSuffix(phAction)
+end
+
+local function actionHint(slot)
+	local at, aid = GetActionInfo(slot)
+	if at == nil then
+		return false, 0, "Interface/Icons/inv_misc_questionmark", "", 0, 0, 0
+	end
+	local now, state = GetTime(), 0
+	local inRange, usable, nomana, hasRange = NormalizeInRange[IsActionInRange(slot)], IsUsableAction(slot)
+	inRange, hasRange = inRange ~= 0, inRange ~= nil
+	local cdUsable, overCount
+	local cdLeft, cdLength, cdEnabled, _cdModRate, cdActive = GetActionCooldown(slot)
+	local count, charges, maxCharges, ccdStart, ccdLength
+	local hasUsableCharge, retChargeCooldown
+	if MODERN and issecretvalue(cdLeft) then
+		hasUsableCharge = cdEnabled and not cdActive
+		cdUsable, cdLeft, cdEnabled, charges, maxCharges, ccdStart, ccdLength = hasUsableCharge, nil
+		state, cdLength = state + 524288, actionPHS + slot
+		overCount, count = C_ActionBar.GetActionDisplayCount(slot), 1
+	else
+		count, charges, maxCharges, ccdStart, ccdLength = GetActionCount(slot), GetActionCharges(slot)
+		cdLeft, cdLength, cdEnabled = toCooldown(now, cdLeft, cdLength, cdEnabled)
+		hasUsableCharge = charges and charges > 0
+		if charges and maxCharges and charges < maxCharges and cdLeft == 0 then
+			retChargeCooldown = 1
+		end
+		cdUsable = cdLeft == 0 or cdEnabled == 0
+	end
+	state = state + ((IsCurrentAction(slot) or cdEnabled == 0) and 1 or 0)
+	      + (at == "spell" and C_SpellActivationOverlay.IsSpellOverlayed(aid) and 2 or 0)
+	      + (nomana and 8 or 0) + (inRange and 0 or 16) + (hasUsableCharge and 64 or 0) + (hasRange and 512 or 0)
+	      + (usable and 0 or 1024) + (cdEnabled == 0 and 2048 or 0)
+	usable = not not (usable and inRange and cdUsable)
+	if retChargeCooldown then
+		cdLeft, cdLength = toCooldown(now, ccdStart, ccdLength, 1)
+	end
+	overCount = overCount or count <= 1 and charges or count
+	return usable, state, GetActionTexture(slot), GetActionText(slot) or (at == "spell" and GetSpellInfo(aid)), overCount, cdLeft, cdLength, callMethod.SetAction, slot
 end
 
 securecall(function() -- mount: mount ID
@@ -103,13 +185,24 @@ securecall(function() -- mount: mount ID
 		local _1, sid, _3, _4, _5, _6, _7, factionLocked, factionId, hide, have = C_MountJournal.GetMountInfoByID(mid)
 		return (have and sid ~= 0 and not hide
 		        and (not factionLocked or factionId == (UnitFactionGroup("player") == "Horde" and 0 or 1)) and sid ~= 0
-		        and RW:IsSpellCastable(sid, 2)) and mid or nil, sid
+		        and RW:IsSpellCastable(sid, 2) -- checks some unlock conditions
+		       ) and mid or nil, sid
 	end
 	function mountHint(id)
 		local usable = (not (InCombatLockdown() or IsIndoors())) and HasFullControl() and not UnitIsDeadOrGhost("player")
 		local cname, sid, icon, active, usable2 = C_MountJournal.GetMountInfoByID(id)
-		local cdLeft, cdLength = toCooldown(GetTime(), GetSpellCooldown(sid))
-		return usable and cdLeft == 0 and usable2, active and 1 or 0, icon, cname, 0, cdLeft, cdLength, callMethod.SetMountBySpellID, sid
+		local state, cdUsable = (active and 1 or 0), nil
+		local cdLeft, cdLength, cdEnabled, _cdModRate, cdActive = GetSpellCooldown(sid)
+		if MODERN and issecretvalue(cdLeft) then
+			if sid then
+				cdUsable, cdLeft = not cdActive
+				state, cdLength = state + 524288, spellPHS + sid
+			end
+		else
+			cdLeft, cdLength, cdEnabled = toCooldown(GetTime(), cdLeft, cdLength, cdEnabled)
+			cdUsable = cdLeft == 0
+		end
+		return usable and cdUsable and usable2, state, icon, cname, 0, cdLeft, cdLength, callMethod.SetMountBySpellID, sid
 	end
 	local actionMap = {}
 	local function createMount(id)
@@ -220,16 +313,39 @@ securecall(function() -- spell: spell ID + mount spell ID
 		local mjID = sid and getSpellMountID(sid)
 		if mjID then return mountHint(mjID) end
 		if not sname then return end
-		local now, msid = GetTime(), sid or spellMap[lowered[n]]
+		local state, now, msid = 0, GetTime(), sid or spellMap[lowered[n]]
 		local inRange, usable, nomana, hasRange = NormalizeInRange[IsSpellInRange(sid and RUNE_BASESPELL_CACHE[sid] or n, target or "target")], IsUsableSpell(n)
 		inRange, hasRange = inRange ~= 0, inRange ~= nil
-		local cdLeft, cdLength, enabled = toCooldown(now, GetSpellCooldown(n))
-		local count, charges, maxCharges, ccdStart, ccdLength = GetSpellCount(n), GetSpellCharges(n)
-		local state = ((IsSelectedSpellBookItem(n) or IsCurrentSpell(n) or isCurrentForm(n, sid) or enabled == 0) and 1 or 0) +
-		              (MODERN and IsSpellOverlayed(msid or 0) and 2 or 0) + (nomana and 8 or 0) + (inRange and 0 or 16) + (charges and charges > 0 and 64 or 0) +
-		              (hasRange and 512 or 0) + (usable and 0 or 1024) + (enabled == 0 and 2048 or 0)
-		usable = not not (usable and inRange and (cdLeft == 0 or enabled == 0))
-		if charges and maxCharges and charges < maxCharges and cdLeft == 0 then
+		local cdUsable, overCount
+		local cdLeft, cdLength, cdEnabled, _cdMod, cdActive = GetSpellCooldown(n)
+		local count, charges, maxCharges, ccdStart, ccdLength, _ccdMod, _ccdActive
+		local hasUsableCharge, retChargeCooldown
+		if MODERN and issecretvalue(cdLeft) then
+			hasUsableCharge = cdEnabled and not cdActive
+			cdUsable, count, cdLeft, cdLength, cdEnabled = hasUsableCharge, 1
+			if msid then
+				state, cdLength = state + 524288, spellPHS + msid
+				overCount = C_Spell.GetSpellDisplayCount(msid)
+			end
+			usable = usable and hasUsableCharge
+		else
+			count, charges, maxCharges, ccdStart, ccdLength, _ccdMod, _ccdActive = GetSpellCount(n), GetSpellCharges(n)
+			cdLeft, cdLength, cdEnabled = toCooldown(now, cdLeft, cdLength, cdEnabled)
+			hasUsableCharge = charges and charges > 0
+			if charges and maxCharges and charges < maxCharges and cdLeft == 0 then
+				retChargeCooldown = 1
+			end
+			cdUsable = cdLeft == 0 or cdEnabled == 0
+			if MODERN and issecretvalue(count) then
+				-- 12.0.5: spell:1249752 from the SBA trips on count while lacking a cooldown
+				count, overCount = 1, C_Spell.GetSpellDisplayCount(msid)
+			end
+		end
+		state = state + ((IsSelectedSpellBookItem(n) or IsCurrentSpell(n) or isCurrentForm(n, sid) or cdEnabled == 0) and 1 or 0)
+		      + (MODERN and C_SpellActivationOverlay.IsSpellOverlayed(msid or 0) and 2 or 0) + (nomana and 8 or 0) + (inRange and 0 or 16) + (hasUsableCharge and 64 or 0)
+		      + (hasRange and 512 or 0) + (usable and 0 or 1024) + (cdEnabled == 0 and 2048 or 0)
+		usable = not not (usable and inRange and cdUsable)
+		if retChargeCooldown then
 			cdLeft, cdLength = toCooldown(now, ccdStart, ccdLength, 1)
 		end
 		local ih, ico, ohUsable = iconOverrideHandlers[msid], nil
@@ -240,7 +356,8 @@ securecall(function() -- spell: spell ID + mount spell ID
 			end
 		end
 		local sbslot = msid and msid ~= 161691 and FindSpellBookSlotBySpellID(msid)
-		return usable, state, ico or GetSpellTexture(n), sname, count <= 1 and charges or count, cdLeft, cdLength, sbslot and SetSpellBookItem or msid and SetSpellByID, sbslot or msid
+		overCount = overCount or count <= 1 and charges or count
+		return usable, state, ico or GetSpellTexture(n), sname, overCount, cdLeft, cdLength, sbslot and SetSpellBookItem or msid and SetSpellByID, sbslot or msid
 	end
 	function spellFeedback(sname, target, spellId)
 		spellMap[sname] = spellId or spellMap[sname] or getSpellIDFromName(sname)
@@ -379,11 +496,11 @@ securecall(function() -- item: items ID/inventory slot
 		else
 			return
 		end
-		local iid, cdLeft, cdLength, enabled = (link and tonumber(link:match("item:([x%x]+)"))) or itemIdMap[ident]
+		local iid, cdLeft, cdLength, cdEnabled = (link and tonumber(link:match("item:([x%x]+)"))) or itemIdMap[ident]
 		if MODERN and iid and PlayerHasToy(iid) and C_Item.GetItemCount(iid) == 0 then
 			return toyHint(iid, nil, target)
 		elseif iid then
-			cdLeft, cdLength, enabled = toCooldown(GetTime(), C_Container.GetItemCooldown(iid))
+			cdLeft, cdLength, cdEnabled = toCooldown(GetTime(), C_Container.GetItemCooldown(iid))
 		end
 		target = target or "target"
 		local canRange = not (InCombatLockdown() and (UnitIsFriend("player", target) or not UnitExists(target))) or nil
@@ -403,9 +520,9 @@ securecall(function() -- item: items ID/inventory slot
 		end
 		local nCharge = C_Item.GetItemCount(ident, false, true) or 0
 		local usable = nCharge > 0 and (C_Item.GetItemSpell(ident) == nil or C_Item.IsUsableItem(ident))
-		local qual = MODERN and ident and (C_TradeSkillUI.GetItemReagentQualityByItemInfo(ident) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(ident))
+		local qual = MODERN and ident and getTradeSkillItemQuality(ident, iid)
 		qual = qual and qual > 0 and qual < 8 and (qual * 16384) or 0
-		local state = (C_Item.IsCurrentItem(ident) and 1 or 0) + (inRange and 0 or 16) + (slot and C_Item.IsEquippableItem(ident) and (bag and (purpose == "equip" and 128 or 0) or (slot and 256 or 0)) or 0) + (hasRange and 512 or 0) + (usable and 0 or 1024) + (enabled == 0 and 2048 or 0) + qual
+		local state = (C_Item.IsCurrentItem(ident) and 1 or 0) + (inRange and 0 or 16) + (slot and C_Item.IsEquippableItem(ident) and (bag and (purpose == "equip" and 128 or 0) or (slot and 256 or 0)) or 0) + (hasRange and 512 or 0) + (usable and 0 or 1024) + (cdEnabled == 0 and 2048 or 0) + qual
 		usable = not not (usable and inRange and cdLeft == 0)
 		icon = icon or C_Item.GetItemIconByID(ident)
 		local oh = countOverrideHandlers[iid]
@@ -424,7 +541,7 @@ securecall(function() -- item: items ID/inventory slot
 		if type(flags) == "number" then
 			byName, forceShow, onlyEquipped = flags % 4 >= 2, flags % 2 >= 1, flags % 8 >= 4
 		end
-		local name = id <= LAST_EQUIP_SLOT and id or (byName and GetCachedItemName(id) or ("item:" .. id))
+		local name = id <= LAST_EQUIP_SLOT and id or (byName and getCachedItemName(id) or ("item:" .. id))
 		if not forceShow and onlyEquipped and not ((id > LAST_EQUIP_SLOT and C_Item.IsEquippedItem(name)) or (id <= LAST_EQUIP_SLOT and GetInventoryItemLink("player", id))) then return end
 		if not forceShow and C_Item.GetItemCount(name) == 0 then return end
 		if not actionMap[name] then
@@ -433,9 +550,10 @@ securecall(function() -- item: items ID/inventory slot
 		return actionMap[name]
 	end
 	local function describeItem(id, _flags)
-		local cat, cq = L"Item", MODERN and id and (C_TradeSkillUI.GetItemReagentQualityByItemInfo(id) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(id))
-		cat = cq and cat .. "|A:Professions-Icon-Quality-Tier" .. cq .. "-Small:0:0:2:0|a" or cat
-		return cat, C_Item.GetItemNameByID(id) or PeekCachedItemName(id), C_Item.GetItemIconByID(id), nil, callMethod.SetItemByID, tonumber(id)
+		local cat, cq = L"Item", MODERN and id and getTradeSkillItemQuality(id, id, true)
+		local cqa = cq and (pQualityAtlasOverride[cq] or ("Professions-Icon-Quality-Tier" .. cq .. "-Small"))
+		cat = cq and cat .. "|A:" .. cqa .. ":0:0:2:0|a" or cat
+		return cat, C_Item.GetItemNameByID(id) or peekCachedItemName(id), C_Item.GetItemIconByID(id), nil, callMethod.SetItemByID, tonumber(id)
 	end
 	AB:RegisterActionType("item", createItem, describeItem, 2)
 	function EV.BAG_UPDATE()
@@ -659,7 +777,7 @@ securecall(function() -- macro: name
 					notify, sm[k] = RW:SetNamedMacroText(k, nil, owner, true) or notify, nil
 				end
 			end
-			local ofs = MAX_ACCOUNT_MACROS - numGlobal
+			local ofs = (MAX_ACCOUNT_MACROS or 120) - numGlobal
 			for i=1,numGlobal + numChar do
 				local k, _, text = GetMacroInfo((i > numGlobal and ofs or 0)+i)
 				if k and text ~= sm[k] then
@@ -742,9 +860,9 @@ securecall(function() -- battlepet: pet ID, species ID
 	end
 	local function battlepetHint(pid)
 		local sid, cn, _, _, _, _, _, n, tex = C_PetJournal.GetPetInfoByPetID(pid)
-		local cdLeft, cdLength, enabled = toCooldown(GetTime(), C_PetJournal.GetPetCooldownByGUID(pid))
+		local cdLeft, cdLength, cdEnabled = toCooldown(GetTime(), C_PetJournal.GetPetCooldownByGUID(pid))
 		local state = (CF_WRATH and (C_PetJournal.IsCurrentlySummoned(pid) and 1 or 0) or strcmputf8i(C_PetJournal.GetSummonedPetGUID() or "", pid) == 0 and 1 or 0)
-		            + (enabled == 0 and 2048 or 0)
+		            + (cdEnabled == 0 and 2048 or 0)
 		return sid and cdLeft == 0 and C_PetJournal.PetIsSummonable(pid), state, tex, cn or n or "", 0, cdLeft, cdLength, SetBattlePetByID, pid
 	end
 	if MODERN_BATTLEPETS then -- random favorite pet
@@ -865,7 +983,7 @@ securecall(function() -- equipmentset: equipment sets by name
 end)
 securecall(function() -- raidmark
 	local map, waitingToClearSelf = {}
-	local SABT_RAIDMARK = TWELVE
+	local SABT_RAIDMARK = not CI_ERA
 	local function CanChangeRaidTargets(unit)
 		return not not ((not IsInRaid() or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) and not (unit and UnitIsPlayer(unit) and UnitIsEnemy("player", unit)))
 	end
@@ -874,7 +992,8 @@ securecall(function() -- raidmark
 	end
 	local function raidmarkHint(i, _, target)
 		local target = target or "target"
-		return CanChangeRaidTargets(target), GetRaidTargetIndex(target) == i and 1 or 0, "Interface/TargetingFrame/UI-RaidTargetingIcon_" .. i, _G["RAID_TARGET_" .. i], 0, 0, 0
+		local state = MODERN and 0 or GetRaidTargetIndex(target) == i and 1 or 0
+		return CanChangeRaidTargets(target), state, "Interface/TargetingFrame/UI-RaidTargetingIcon_" .. i, _G["RAID_TARGET_" .. i], 0, 0, 0
 	end
 	local function removeHint()
 		return CanChangeRaidTargets(), 0, "Interface/Icons/INV_Gauntlets_02", REMOVE_WORLD_MARKERS, 0, 0, 0
@@ -964,25 +1083,30 @@ securecall(function() -- worldmarker
 		end
 	end)
 end)
+securecall(function() -- action
+	local amap = {}
+	local function createAction(id, _flags)
+		if type(id) ~= "number" or id < 0 or id % 1 ~= 0 then return end
+		local aid = amap[id]
+		if aid == nil then
+			aid = AB:CreateActionSlot(actionHint, id, "attribute", "type","action", "action",id)
+			amap[id] = aid
+		end
+		return aid
+	end
+	local function describeAction(id)
+		if type(id) ~= "number" or id < 0 or id % 1 ~= 0 then return end
+		return L"Action", id, GetActionTexture(id)
+	end
+	AB:RegisterActionType("action", createAction, describeAction, 2)
+end)
 securecall(function() -- extrabutton
 	local slot = (MODERN or CF_CATA) and GetExtraBarIndex and (GetExtraBarIndex()*12 - 11)
 	local function extrabuttonHint()
 		if not HasExtraActionBar() then
 			return false, 0, "Interface/Icons/temp", "", 0, 0, 0
 		end
-		local now, at, aid = GetTime(), GetActionInfo(slot)
-		local inRange, usable, nomana, hasRange = NormalizeInRange[IsActionInRange(slot)], IsUsableAction(slot)
-		inRange, hasRange = inRange ~= 0, inRange ~= nil
-		local cdLeft, cdLength, enabled = toCooldown(now, GetActionCooldown(slot))
-		local count, charges, maxCharges, ccdStart, ccdLength = GetActionCount(slot), GetActionCharges(slot)
-		local state = ((IsCurrentAction(slot) or enabled == 0) and 1 or 0) +
-		              (at == "spell" and IsSpellOverlayed(aid) and 2 or 0) +
-		              (nomana and 8 or 0) + (inRange and 0 or 16) + (charges and charges > 0 and 64 or 0) + (hasRange and 512 or 0) + (usable and 0 or 1024) + (enabled == 0 and 2048 or 0)
-		if charges and maxCharges and charges < maxCharges and cdLeft == 0 then
-			cdLeft, cdLength = toCooldown(now, ccdStart, ccdLength, 1)
-		end
-		usable = not not (usable and inRange and (cdLeft == 0 or enabled == 0 or charges > 0))
-		return usable, state, GetActionTexture(slot), GetActionText(slot) or (at == "spell" and GetSpellInfo(aid)), count <= 1 and charges or count, cdLeft, cdLength, callMethod.SetAction, slot
+		return actionHint(slot)
 	end
 	local aid = slot and AB:CreateActionSlot(extrabuttonHint, nil, "conditional", "[extrabar]", "attribute", "type","action", "action",slot)
 	local aid2 = slot and AB:CreateActionSlot(extrabuttonHint, nil, "attribute", "type","action", "action",slot)
@@ -1171,7 +1295,7 @@ securecall(function() -- toy: item ID, flags[FORCE_SHOW]
 		[89222]=1, [63141]="[alliance]", [64997]="[horde]", [66888]=1, [89869]=1, [90175]=1,
 		[103685]=1, [115468]="[horde]", [115472]="[alliance]", [119160]="[horde]", [119182]="[alliance]",
 		[122283]=1, [142531]=1, [142532]=1, [163211]=1,
-		[85500]=MODERN and "[fish5]",
+		[85500]=MODERN and "[fish5]" or CF_MISTS and "[fish:525]",
 		[182773]="[coven:necro][acoven80:necro]", [184353]="[coven:kyrian][acoven80:kyrian]", [180290]="[coven:fae][acoven80:fae]", [183716]="[coven:venthyr][acoven80:venthyr]", [190237] = 1,
 	}
 	local function playerHasToy(id)
@@ -1184,7 +1308,7 @@ securecall(function() -- toy: item ID, flags[FORCE_SHOW]
 	function toyHint(iid, _modState, target)
 		local state, count, hasUsableCharge, now = 0, 0, false, GetTime()
 		local _, name, icon = C_ToyBox.GetToyInfo(iid)
-		local cdLeft, cdLength, enabled = toCooldown(now, C_Container.GetItemCooldown(iid))
+		local cdLeft, cdLength, cdEnabled = toCooldown(now, C_Container.GetItemCooldown(iid))
 		local ignUse, usable = IGNORE_TOY_USABILITY[iid]
 		local _, sid = C_Item.GetItemSpell(iid)
 		if not playerHasToy(iid) then
@@ -1198,9 +1322,13 @@ securecall(function() -- toy: item ID, flags[FORCE_SHOW]
 		local canRange = not (InCombatLockdown() and (UnitIsFriend("player", target) or not UnitExists(target))) or nil
 		local inRange, hasRange = canRange and NormalizeInRange[C_Item.IsItemInRange(iid, target)]
 		inRange, hasRange = inRange ~= 0, inRange ~= nil
-		state = state + (inRange and 0 or 16) + (hasRange and 512 or 0) + (enabled == 0 and 2048 or 0)
+		state = state + (inRange and 0 or 16) + (hasRange and 512 or 0) + (cdEnabled == 0 and 2048 or 0)
 		if sid then
-			local charges, maxCharges, ccdStart, ccdLength = GetSpellCharges(sid)
+			local charges, maxCharges, ccdStart, ccdLength, _ccdMod, _ccdActive = GetSpellCharges(sid)
+			if MODERN and issecretvalue(charges) then
+				charges, maxCharges, ccdStart, ccdLength = nil
+				--FIXME: BUG[12.0.0/2601]: this breaks Humans' hearthstone bonus charge recharge visualization while in combat
+			end
 			-- BUG[11.0.2/2409]: GetSpellCharges[The Innkeeper's Daughter] returns the unified hearthstone state,
 			-- but the *item cooldown* is actually enforced (longer + no second charge for Humans).
 			count = charges and charges > 0 and cdLength == 0 and charges or count
@@ -1314,10 +1442,18 @@ securecall(function() -- disenchant: iid
 		local name = C_Item.GetItemNameByID(ident)
 		local qual = MODERN and ident and (C_TradeSkillUI.GetItemReagentQualityByItemInfo(ident) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(ident))
 		qual = qual and qual > 0 and qual < 8 and (qual * 16384) or 0
-		local cdLeft, cdLength, enabled = toCooldown(GetTime(), GetSpellCooldown(DISENCHANT_SID))
-		local state = (C_Item.IsCurrentItem(ident) and 1 or 0) + (usable and 0 or 1024) + qual + 131072 + (enabled == 0 and 2048 or 0)
+		local state, cdUsable = 0, nil
+		local cdLeft, cdLength, cdEnabled, _cdMod, cdActive = GetSpellCooldown(DISENCHANT_SID)
+		if MODERN and issecretvalue(cdLeft) then
+			cdUsable, cdLeft, cdEnabled = not cdActive
+			state, cdLength = state + 524288, DISENCHANT_SID + spellPHS
+		else
+			cdLeft, cdLength, cdEnabled = toCooldown(GetTime(), cdLeft, cdLength, cdEnabled)
+			cdUsable = cdLeft == 0
+		end
+		state = state + qual + 131072 + (C_Item.IsCurrentItem(ident) and 1 or 0) + (usable and 0 or 1024) + (cdEnabled == 0 and 2048 or 0)
 		local disName = ICON_PREFIX .. (name or ("item:" .. ident))
-		return not not (usable and cdLeft == 0), state, C_Item.GetItemIconByID(ident), disName, count,
+		return not not (usable and cdUsable), state, C_Item.GetItemIconByID(ident), disName, count,
 			cdLeft or 0, cdLength or 0, disenchantTip, ident
 	end
 	local function createDisenchant(iid)
@@ -1359,7 +1495,15 @@ securecall(function() -- /ping
 	RW:SetCommandHint(SLASH_PING1, 40, function(_, _, clause, target)
 		if clause then
 			clause = lowered[clause]
-			local ci = INFO[TOKENS[clause] or clause] or INFO[C_Ping.GetContextualPingTypeForUnit(UnitGUID(target ~= "cursor" and target or "mouseover") or nil) == 4 and 2 or 1]
+			local ci = INFO[TOKENS[clause] or clause]
+			if not ci then
+				local unit = target ~= "cursor" and target or "mouseover"
+				local guid = UnitGUID(unit)
+				local pingType = guid and issecretvalue(guid)
+				             and (UnitCanAttack("player", unit) and UnitIsEnemy("player", unit) and 4 or 5)
+				              or C_Ping.GetContextualPingTypeForUnit(guid)
+				ci = INFO[pingType == 4 and 2 or 1]
+			end
 			local perm = (not IsInRaid() or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") or not C_PartyInfo.GetRestrictPings())
 			local cdInfo, nowMs = C_Ping.GetCooldownInfo(), GetTime()*1000
 			local cd = cdInfo.endTimeMs > nowMs and (cdInfo.endTimeMs-nowMs)/1000 or 0
@@ -1371,6 +1515,15 @@ securecall(function() -- uipanel: token
 	local CLICK, pyCLICK, widgetClickCommand, closeButton = SLASH_CLICK1 .. " " do
 		local pyName = newWidgetName("AB:PY!")
 		local py = CreateFrame("Button", pyName, nil, "SecureActionButtonTemplate")
+		local cInfo = {}
+		local function setPanelParent(self)
+			local p = cInfo[self].gw
+			if p then
+				self:SetParent(p)
+				cInfo[self] = nil
+				self:SetScript("PreClick", nil)
+			end
+		end
 		py:SetAttribute("type", "click")
 		py:SetAttribute("pressAndHoldAction", 1)
 		pyCLICK = CLICK .. pyName .. " "
@@ -1385,17 +1538,26 @@ securecall(function() -- uipanel: token
 			end
 			return CLICK .. tn .. " 1\n"
 		end
-		function closeButton(p, reg)
-			local r = CreateFrame("Button", nil, p, "UIPanelCloseButton")
+		function closeButton(p, reg, panelInfo)
+			local r = CreateFrame("Button", nil, p or py, "UIPanelCloseButton")
 			r:Hide()
+			if not p and panelInfo then
+				cInfo[r] = panelInfo
+				r:SetScript("PreClick", setPanelParent)
+			end
 			return r, reg and widgetClickCommand(reg, r)
 		end
 	end
 	local ShowVaultTip
 	if MODERN then
+		local IGNORE_VAULT_REWARD_ID = 265039 -- Silvermoon Splendor [12.0]
 		local unlockedRewards, needRefresh
 		function EV:WEEKLY_REWARDS_UPDATE()
 			unlockedRewards = nil
+		end
+		local function pickReward(ar)
+			local a1, a2 = ar[1], ar[2]
+			return a1 and a1.id ~= IGNORE_VAULT_REWARD_ID and a1 or a2 and a2.id ~= IGNORE_VAULT_REWARD_ID and a2 or nil
 		end
 		local function genRewardPreview()
 			needRefresh = nil
@@ -1404,8 +1566,9 @@ securecall(function() -- uipanel: token
 				local getRewardLink, getItemLevel = C_WeeklyRewards.GetItemHyperlink, C_Item.GetDetailedItemLevelInfo
 				for i=1, a and #a or 0 do
 					local ai = a[i]
-					if ai and ai.rewards and ai.rewards[1] then
-						local ilink, q = getRewardLink(ai.rewards[1].itemDBID), ai.rewards[1].quantity
+					local ar = ai and ai.rewards and pickReward(ai.rewards)
+					if ar then
+						local ilink, q = getRewardLink(ar.itemDBID), ar.quantity
 						local ilvl = (ilink and getItemLevel(ilink) or -1)
 						local suf = (q or 1) > 1 and " (x" .. q .. ")" or (" (" .. ITEM_LEVEL_ABBR .. " " .. ilvl .. ")")
 						a[ni], ni, needRefresh = ilink .. suf, ni + 1, needRefresh or ilvl == -1
@@ -1453,7 +1616,7 @@ securecall(function() -- uipanel: token
 			else
 				GameTooltip:AddLine(WEEKLY_REWARDS_ADD_ITEMS, 0.75, 0.75, 0.75, 1)
 			end
-			if InCombatLockdown() and not WeeklyRewardsFrame:IsShown() then
+			if InCombatLockdown() and not (WeeklyRewardsFrame and WeeklyRewardsFrame:IsShown()) then
 				GameTooltip:AddLine("|A:gmchat-icon-blizz:0:0|a " .. ERR_NOT_IN_COMBAT, 1, 0, 0, 1)
 			end
 			GameTooltip:Show()
@@ -1482,7 +1645,7 @@ securecall(function() -- uipanel: token
 		macro={MACROS, icon="Interface/Icons/INV_Misc_Note_06", gn="MacroFrame", tmt=SLASH_MACRO1, cw=closeButton(MacroFrame), postmt=pyCLICK .. "csp 1\n" .. pyCLICK .. "cgm 1"},
 		profs=MODERN and {TRADE_SKILLS, icon="interface/icons/inv_pick_02", tw=ProfessionMicroButton},
 		gamemenu={L"Game Menu", icon=CF_CLASSIC and "Interface/Icons/INV_Misc_PunchCards_Red", atlas="UI-HUD-MicroMenu-GameMenu-Up", gw=GameMenuFrame, noduck=1, pre=function() return not GameMenuFrame:IsShown() or nil end, post=function() RatingMenuFrame:Show() RatingMenuFrame:Hide() PlaySound(SOUNDKIT.IG_MAINMENU_OPEN) end},
-		vault=MODERN and {DELVES_GREAT_VAULT_LABEL, icon="Interface/Icons/INV_Cape_Special_Treasure_C_01", gn="WeeklyRewardsFrame", skipCloseSound=169062, req=function() return UnitLevel("player") == 80 end, tip=ShowVaultTip, open=openPanelFallback},
+		vault=MODERN and {DELVES_GREAT_VAULT_LABEL, icon="Interface/Icons/INV_Cape_Special_Treasure_C_01", gn="WeeklyRewardsFrame", skipCloseSound=169062, req=function() return UnitLevel("player") == 90 end, tip=ShowVaultTip, open=openPanelFallback, preload="Blizzard_WeeklyRewards"},
 		csp={gw=SettingsPanel, cpreamble=true, cw=closeButton(SettingsPanel, "csp")},
 		cgm={gw=GameMenuFrame, cpreamble=true, cw=closeButton(GameMenuFrame, "cgm")},
 		csf={pre=function() return StoreFrame_IsShown and StoreFrame_SetShown and StoreFrame_IsShown() and StoreFrame_SetShown(false) end, cpreamble=true},
@@ -1497,6 +1660,13 @@ securecall(function() -- uipanel: token
 		ex:SetAttribute("pressAndHoldAction", 1)
 		local function prerun(k)
 			local i, r = panels[k], 0
+			local pl = i.preload
+			if pl and not InCombatLockdown() then
+				if not C_AddOns.IsAddOnLoaded(pl) then
+					C_AddOns.LoadAddOn(pl)
+				end
+				i.preload = nil
+			end
 			local tw, gw, cw, cw2, ow, ofun, scs = i.tw, i.gw, i.cw, i.cw2, i.ow, i.open, i.skipCloseSound
 			if tw and not tw:IsEnabled() then
 				r = i.tcr and r + 1 or r; tw:Enable()
@@ -1624,8 +1794,7 @@ securecall(function() -- uipanel: token
 				end
 				return "remove"
 			end
-			pcall(C_AddOns.LoadAddOn, "Blizzard_WeeklyRewards")
-			panels.vault.cw = closeButton(panels.vault.gw)
+			panels.vault.cw = closeButton(nil, nil, panels.vault)
 		elseif CF_WRATH then
 			panels.achievements.icon = "Interface/PvPFrame/Icons/prestige-icon-4"
 			local gfp = panels.groupfinder
@@ -1677,4 +1846,303 @@ securecall(function() -- uipanel: token
 		return L"Interface Panel"
 	end
 	AB:RegisterActionType("uipanel", createPanel, describePanel, 1)
+end)
+securecall(function() -- outfit: id
+	if not MODERN then return end
+	local CTO_SID, UTO_SID = 1247917, 1247613
+	local SF_PICKUP_FID, SF_DROP_FID, SF_OPICKUP_FID = 567489, 567524, 567565
+	local CTO_NAME, CTO_ICON = C_Spell.GetSpellName(CTO_SID), C_Spell.GetSpellTexture(CTO_SID)
+	local CLOBBER_SLOT = (CLASS == "DRUID" and 120 or 108) + 10
+	local unlockedOutfits = {[0]=true}
+	local outfitAction, outfitName, outfitIcon = {}, {}, {}
+	local SLASH_USEOUTFIT = "/ab:useoutfit" do
+		local outfitButton = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
+		outfitButton:SetAttribute("action", CLOBBER_SLOT)
+		outfitButton:SetAttribute("useOnKeyDown", false)
+		SecureHandlerWrapScript(outfitButton, "OnClick", outfitButton, 'return self:GetAttribute("click-button")');
+		outfitButton:SetAttribute("RunSlashCmd", [=[--AB:Outfit_RunSlash 
+			local _cmd, v = ...
+			return nil, "notified-click", tonumber(v)
+		]=])
+		outfitButton:SetAttribute("RunSlashCmd-PreClick", [=[--AB:Outfit_PreClick 
+			local _cmd, v = ...
+			self:SetAttribute("type", nil)
+			self:SetAttribute("outfit-id", v)
+		]=])
+		local function IsCursorOutfit(oid, ct, id, _, id2)
+			return ct == "outfit" and id == oid or oid == 0 and ct == "spell" and CTO_SID == id2
+		end
+		local function IsActionOutfit(oid, at, id)
+			return at == "outfit" and id == oid or oid == 0 and at == "spell" and CTO_SID == id
+		end
+		local DuckCursorSounds do
+			local s
+			local function RestoreCursorSounds(_)
+				if s then
+					_ = (s % 2 > 0) and UnmuteSoundFile(SF_PICKUP_FID)
+					_ = (s % 4 > 1) and UnmuteSoundFile(SF_DROP_FID)
+					_ = (s % 8 > 3) and UnmuteSoundFile(SF_OPICKUP_FID)
+					s = nil
+				end
+			end
+			function DuckCursorSounds(_)
+				if s ~= nil then
+					EV.After(0, RestoreCursorSounds)
+					return
+				end
+				local wp1, h1 = PlaySoundFile(SF_PICKUP_FID)
+				local wp2, h2 = PlaySoundFile(SF_DROP_FID)
+				local wp3, h3 = PlaySoundFile(SF_OPICKUP_FID)
+				if not (wp1 or wp2 or wp3) then
+					return
+				end
+				s = (wp1 and 1 or 0) + (wp2 and 2 or 0) + (wp3 and 4 or 0)
+				_ = wp1 and StopSound(h1) and nil or wp2 and StopSound(h2) and nil or wp3 and StopSound(h3)
+				_ = wp1 and MuteSoundFile(SF_PICKUP_FID) and nil
+				 or wp2 and MuteSoundFile(SF_DROP_FID) and nil
+				 or wp3 and MuteSoundFile(SF_OPICKUP_FID)
+				EV.After(0, RestoreCursorSounds)
+			end
+		end
+		local csEmpty
+		outfitButton:SetScript("PreClick", function()
+			local oid, oid0 = outfitButton:GetAttribute("outfit-id")
+			if InCombatLockdown() or not oid then
+				return oid and UIErrorsFrame:AddExternalErrorMessage(ERR_NOT_IN_COMBAT) and nil
+			end
+			oid0, oid = oid, oid % 1e5
+			DuckCursorSounds()
+			ClearCursor() -- going to happen anyway
+			C_TransmogOutfitInfo.PickupOutfit(oid)
+			if IsCursorOutfit(oid, GetCursorInfo()) then
+				csEmpty = nil == GetActionInfo(CLOBBER_SLOT)
+				PlaceAction(CLOBBER_SLOT)
+				if IsActionOutfit(oid, GetActionInfo(CLOBBER_SLOT)) then
+					local b = oid == oid0 or C_TransmogOutfitInfo.GetActiveOutfitID() == oid
+					outfitButton:SetAttribute("type", "action")
+					outfitButton:SetAttribute("click-button", b and "RightButton" or "LeftButton")
+				end
+			else
+				ClearCursor()
+			end
+		end)
+		outfitButton:SetScript("PostClick", function()
+			if InCombatLockdown() or csEmpty == nil then
+				return
+			end
+			if csEmpty == true then
+				ClearCursor()
+				PickupAction(CLOBBER_SLOT)
+				ClearCursor()
+			elseif csEmpty == false then
+				PlaceAction(CLOBBER_SLOT)
+				ClearCursor()
+			end
+			outfitButton:SetAttribute("type", nil)
+			csEmpty = nil
+		end)
+		RW:RegisterCommandEx(SLASH_USEOUTFIT, 3 + 2^5*2 + 2^8*5, outfitButton)
+	end
+	local function getOutfitName(id)
+		if id == 0 then
+			outfitName[id], outfitIcon[id] = CTO_NAME, CTO_ICON
+			return CTO_NAME
+		end
+		local info, name = C_TransmogOutfitInfo.GetOutfitInfo(id)
+		if info then
+			name = info.name
+			name = name == TRANSMOG_OUTFIT_NAME_DEFAULT and (name .. " #" .. id) or name
+			outfitName[id], outfitIcon[id] = name, info.icon
+			return name
+		end
+	end
+	local function setOutfitTooltip(tip, id)
+		local name = id == 0 and CTO_NAME or outfitName[id] or getOutfitName(id)
+		tip:SetText(HIGHLIGHT_FONT_COLOR_CODE .. (name or ""))
+		tip:AddLine(HIGHLIGHT_FONT_COLOR_CODE .. SPELL_CAST_TIME_INSTANT)
+		local dt = C_Spell.GetSpellDescription(id == 0 and CTO_SID or UTO_SID)
+		dt = dt and dt:match("^[^\r\n]+")
+		if dt then
+			tip:AddLine(dt, nil, nil, nil, true)
+		end
+		local ncs = "|r\n" .. NORMAL_FONT_COLOR_CODE
+		if C_TransmogOutfitInfo.GetActiveOutfitID() ~= id then
+			-- No extra hint
+		elseif C_TransmogOutfitInfo.IsLockedOutfit(id) then
+			tip:AddLine("\n|cffffffff" .. L"Appearance locked" .. ncs .. L"Use again to allow this apperance to be replaced by a Situation.", nil,nil,nil,1)
+		else
+			tip:AddLine("\n|cffffffff" .. L"Appearance unlocked" .. ncs .. L"Use again to prevent this apperance from being replaced by a Situation.", nil,nil,nil,1)
+		end
+	end
+	local function hintOutfit(id)
+		local cdsid, now = id == 0 and CTO_SID or UTO_SID, GetTime()
+		local name = outfitName[id] or getOutfitName(id)
+		local icon = outfitIcon[id]
+		local usable = not InCombatLockdown()
+		local state = C_TransmogOutfitInfo.GetActiveOutfitID() == id and 1 or 0
+		local cdLeft, cdLength, cdEnabled, _cdMod, _cdActive = GetSpellCooldown(cdsid)
+		if issecretvalue(cdLeft) then
+			cdLeft, cdEnabled = nil
+			state, cdLength = state + 524288, spellPHS + cdsid
+		else
+			cdLeft, cdLength, cdEnabled = toCooldown(now, cdLeft, cdLength, cdEnabled)
+			usable = usable and cdLeft == 0
+		end
+		return usable, state, icon, name, 0, cdLeft, cdLength, setOutfitTooltip, id
+	end
+	local function createOutfit(id, flags)
+		if not (unlockedOutfits[id] or type(id) == "number" and C_TransmogOutfitInfo.GetOutfitInfo(id)) then
+			return
+		end
+		local sid = (flags == 1 and id > 0 and 1e5+id or id)
+		local aid = outfitAction[sid] or AB:CreateActionSlot(hintOutfit, id, "retext",SLASH_USEOUTFIT .. " " .. sid)
+		outfitAction[sid], unlockedOutfits[id] = aid, true
+		return aid
+	end
+	local function describeOutfit(id)
+		if type(id) ~= "number" or id < 0 or id % 1 > 0 then return end
+		local name = outfitName[id] or getOutfitName(id)
+		local icon = outfitIcon[id]
+		return L"Outfit", name ~= "" and name or ("#" .. id), icon
+	end
+	AB:RegisterActionType("outfit", createOutfit, describeOutfit, 2)
+	function EV:TRANSMOG_OUTFITS_CHANGED(newID)
+		if next(outfitName) then
+			wipe(outfitName)
+			wipe(outfitIcon)
+		end
+		if newID then
+			unlockedOutfits[newID] = true
+		end
+		AB:NotifyObservers("outfit")
+	end
+end)
+securecall(function() -- housing: token
+	if not MODERN then
+		return
+	end
+	local porter, housingTokens, needSync = CreateFrame("Button", nil, nil, "SecureActionButtonTemplate")
+	porter:SetAttribute("useOnKeyDown", false)
+	porter:Hide()
+	local function pushPortInfo(info)
+		if InCombatLockdown() then
+			needSync, info.dirty = 1, 1
+			return
+		end
+		local aid = info.aid
+		porter:SetAttribute("*type-" .. aid, "visithouse")
+		porter:SetAttribute("*house-neighborhood-guid-" .. aid, info.nid)
+		porter:SetAttribute("*house-guid-" .. aid, info.hid)
+		porter:SetAttribute("*house-plot-id-" .. aid, info.pid)
+		info.dirty = nil
+	end
+	local function setPortInfo(info, inLockdown, nid, hid, pid, hname)
+		info.hname = hname
+		if info.nid ~= nid or info.hid ~= hid or info.pid ~= pid then
+			info.nid, info.hid, info.pid = nid, hid, pid
+			pushPortInfo(info, inLockdown)
+			return true
+		end
+	end
+	local function setPortTip(tip, tk)
+		local it, nc = housingTokens[tk], NORMAL_FONT_COLOR
+		local suf = it.suf
+		if suf then
+			tip:AddDoubleLine(it[1], suf, 1,1,1, 0.5,0.5,0.5)
+		else
+			tip:AddLine(it[1], 1,1,1)
+		end
+		if tk == "return" then
+			tip:AddLine(SPELL_CAST_TIME_SEC:format(10), 1,1,1)
+		else
+			tip:AddDoubleLine(SPELL_CAST_TIME_SEC:format(10), SPELL_RECAST_TIME_MIN:format(15), 1,1,1, 1,1,1)
+		end
+		local d = C_Spell.GetSpellDescription(it.sid)
+		if d then
+			tip:AddLine(d, nc.r, nc.g, nc.b, 1)
+		end
+		if it.hname then
+			tip:AddLine('"' .. it.hname .. '"', 0.4, 0.73, 1, 1)
+		end
+	end
+	local function housingHint(tk)
+		local info = housingTokens[tk]
+		local state, req, sid = 262144+2097152, info.req, info.sid
+		local usable, cdUsable = HasFullControl() and (req == nil or not not req())
+		local cdLeft, cdLength, cdEnabled, _cdModRate, cdActive
+		if tk == "return" and false then
+			cdLeft, cdLength, cdEnabled, cdActive, cdUsable = 0, 0, 1, false, true
+		else
+			cdLeft, cdLength, cdEnabled, _cdModRate, cdActive = GetSpellCooldown(sid)
+			if issecretvalue(cdLeft) then
+				cdUsable, cdLeft = not cdActive
+				state, cdLength = state + 524288, spellPHS + sid
+			else
+				cdLeft, cdLength = toCooldown(GetTime(), cdLeft, cdLength, cdEnabled)
+				cdUsable = cdLeft == 0
+			end
+		end
+		return usable and cdUsable, state, info[2], info[1], 0, cdLeft, cdLength, setPortTip, tk
+	end
+	housingTokens = {
+		["return"]= {0, "dashboard-panel-homestone-teleport-out-button", sid=1270311,
+		            req=C_HousingNeighborhood.CanReturnAfterVisitingHouse, at="returnhome"},
+		["match"]=  {0, "dashboard-panel-homestone-teleport-button", sid=1233637},
+		["cross"]=  {0, "dashboard-panel-homestone-teleport-button", sid=1233637, suf=L"Cross-Faction"},
+		["elwynn"]= {0, "dashboard-panel-homestone-teleport-button", sid=1233637, suf=L"Founder's Point"},
+		["durotar"]={0, "dashboard-panel-homestone-teleport-button", sid=1233637, suf=L"Razorwind Shores"},
+	}
+	for k, i in pairs(housingTokens) do
+		i[1] = C_Spell.GetSpellName(i.sid)
+		i.aid = AB:CreateActionSlot(housingHint, k, "attribute", "type",i.at or "click", "clickbutton",porter)
+	end
+	
+	local function createHousePort(tk)
+		local info = housingTokens[tk]
+		return info and (tk == "return" or info.nid and info.hid and info.pid) and info.aid or nil
+	end
+	local function describeHousePort(tk)
+		local info = housingTokens[tk]
+		if not info then return end
+		local suf = info.suf
+		suf = suf and " (" .. suf .. ")" or ""
+		return L"Housing", info[1] .. suf, info[2], nil, setPortTip, tk
+	end
+	function EV:PLAYER_HOUSE_LIST_UPDATED(hl)
+		local anyChanged, inLockdown = nil, InCombatLockdown()
+		for i=1, hl and #hl or 0 do
+			local hi = hl[i]
+			local nk = C_Housing.GetNeighborhoodTextureSuffix(hi.neighborhoodGUID)
+			local info = nk ~= "return" and housingTokens[nk]
+			if info then
+				anyChanged = setPortInfo(info, inLockdown, hi.neighborhoodGUID, hi.houseGUID, hi.plotID, hi.houseName) or anyChanged
+			end
+		end
+		local horde = UnitFactionGroup("player") == "Horde"
+		local i1 = housingTokens[horde and "durotar" or "elwynn"]
+		local i2 = housingTokens[horde and "elwynn" or "durotar"]
+		if i2.nid and not i2.nid then
+			i1, i2 = i2, i1
+		end
+		setPortInfo(housingTokens.match, inLockdown, i1.nid, i1.hid, i1.pid, i1.hname)
+		setPortInfo(housingTokens.cross, inLockdown, i2.nid, i2.hid, i2.pid, i2.hname)
+		if anyChanged then
+			AB:NotifyObservers("housing")
+		end
+	end
+	function EV:PLAYER_ENTERING_WORLD()
+		C_Housing.GetPlayerOwnedHouses()
+		return "remove"
+	end
+	function EV:PLAYER_REGEN_ENABLED()
+		if needSync then
+			for _, info in pairs(housingTokens) do
+				if info.aid and info.dirty then
+					pushPortInfo(info)
+				end
+			end
+			needSync = nil
+		end
+	end
+	AB:RegisterActionType("housing", createHousePort, describeHousePort, 1)
 end)

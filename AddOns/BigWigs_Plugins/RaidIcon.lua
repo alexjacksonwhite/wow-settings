@@ -1,4 +1,4 @@
-if BigWigsLoader.isMidnight then return end -- XXX needs updating for 12.0
+if BigWigsLoader.isRetail then return end -- Classic only module
 
 -------------------------------------------------------------------------------
 -- Module Declaration
@@ -47,7 +47,7 @@ do
 	plugin.pluginOptions = {
 		type = "group",
 		name = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\Menus\\Markers:20|t ".. L.icons,
-		order = 14,
+		order = 15,
 		get = get,
 		set = set,
 		args = {

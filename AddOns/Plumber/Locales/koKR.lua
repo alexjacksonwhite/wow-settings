@@ -24,6 +24,7 @@ L["Quick Slot Layout"] = "배치 방식";
 L["Quick Slot Layout Linear"] = "직선형";
 L["Quick Slot Layout Radial"] = "원형";
 L["Restriction Combat"] = "전투 중에는 작동하지 않습니다.";  --Indicate a feature can only work when out of combat
+L["Restriction Instance"] = "이 기능은 인스턴스에서는 작동하지 않습니다.";
 L["Map Pin Change Size Method"] = "\n\n*세계 지도 > 지도 필터 > Plumber에서 핀 크기를 변경";
 L["Toggle Plumber UI"] = "Plumber UI 전환";
 L["Toggle Plumber UI Tooltip"] = "편집 모드에서 다음 Plumber UI를 표시합니다:\n\n%s\n\n이 체크박스는 편집 모드에서의 UI 표시 여부만 제어합니다.\n이 모듈들을 활성화하거나 비활성화하지는 않습니다.";
@@ -43,6 +44,9 @@ L["New Feature Abbr"] = "신규";
 L["Format Month Day"] = EVENT_SCHEDULER_DAY_FORMAT or "%s %d";
 L["Always On Module"] = "이 모듈은 항상 활성화되어 있습니다.";
 L["Return To Module List"] = "목록으로 돌아가기";
+L["Generic Addon Conflict"] = "이 모듈은 유사한 기능을 가진 다른 애드온과 호환되지 않을 수 있습니다.";
+L["Work In Progress Tag"] = "[작업 진행 중]";
+L["Colon With Space"] = ": ";
 
 
 --Settings Category
@@ -268,6 +272,7 @@ L["ModuleName TooltipTransmogEnsemble"] = "형상변환 세트";
 L["ModuleDescription TooltipTransmogEnsemble"] = "- 세트에서 수집 가능한 외형 수를 표시합니다.\n\n- 툴팁에 \"이미 알고 있음\"이라고 표시되지만 여전히 새로운 외형을 잠금 해제할 수 있는 문제를 수정했습니다.";
 L["Collected Appearances"] = "수집한 외형";
 L["Collected Items"] = "수집한 아이템";
+L["Other Player Classes"] = "다른 플레이어 직업";
 
 
 --Tooltip Housing
@@ -275,6 +280,23 @@ L["ModuleName TooltipHousing"] = "하우징";
 L["ModuleDescription TooltipHousing"] = "하우징";
 L["Instruction View In Dressing Room"] = "<Ctrl 클릭으로 외형 보기>";  --VIEW_IN_DRESSUP_FRAME
 L["Data Loading In Progress"] = "Plumber 데이터 로딩 중";
+
+
+--Tooltip RichSoil
+L["ModuleName TooltipRichSoil"] = "빠른 슬롯: 회복력 있는 씨앗";
+L["ModuleDescription TooltipRichSoil"] = "약초 채집가용: 풍요로운 토양을 더블 클릭하면 회복력 있는 씨앗 목록을 표시합니다."..L["Quick Slot Generic Description"];
+L["Instruction Show Resilient Seeds"] = "<더블 클릭하여 회복력 있는 씨앗 표시>";
+L["No Resilient Seed"] = "회복력 있는 씨앗 없음";
+
+
+--Tooltip VendorLocation
+L["ModuleName TooltipVendorLocation"] = "상인 위치"
+L["ModuleDescription TooltipVendorLocation"] = "아이템 툴팁에 특정 토큰을 교환할 수 있는 상인 위치를 표시하고, Ctrl-클릭으로 해당 상인에게 지도 핀을 설정할 수 있습니다."
+L["Instruction Set Waypoint"] = "<Ctrl 클릭으로 지도 핀 설정>"
+L["NPC Name Location Format"] = "%s, %s"
+L["Intruction Swtich Destinations"] = "Alt 키를 눌러 목적지를 전환:"
+L["Location Note Inside Cave"] = "동굴 내부"
+L["Location Note Second Floor"] = "위층"
 
 
 --Plunderstore
@@ -337,6 +359,7 @@ L["ModuleName Delves_Automation"] = "구렁: 능력 자동 선택";
 L["ModuleDescription Delves_Automation"] = "보물이나 희귀 몬스터가 드롭한 능력을 자동으로 선택합니다.";
 L["Delve Crest Stash No Info"] = "현재 위치에서는 이 정보를 확인할 수 없습니다.";
 L["Delve Crest Stash Requirement"] = "11단계 풍요로운 구렁에서 나타납니다.";
+L["Delve Crest Stash Old Data"] = "현재 위치에서는 이 정보가 정확하지 않을 수 있습니다. Delves 난이도 선택기를 참고하세요.";
 L["Overcharged Delve"] = "과충전된 구렁";
 L["Delves History Requires AddOn"] = "구렁 기록은 Plumber 애드온에 의해 로컬에 저장.";
 L["Auto Select"] = "자동 선택";
@@ -383,6 +406,25 @@ L["Click To Disable"] = "클릭하여 비활성화";
 --NameplateWidget
 L["ModuleName NameplateWidget"] = "이름표: 열쇠창";
 L["ModuleDescription NameplateWidget"] = "광휘의 잔재 보유 수 이름표에 표시.";
+
+
+--NameplateQuestIndicator
+L["ModuleName NameplateQuest"] = "이름표: 퀘스트 표시기";
+L["ModuleDescription NameplateQuest"] = "이름표에 퀘스트 표시기 표시\n\n- (선택 사항) 대상의 퀘스트 목표 진행도 표시\n\n- (선택 사항) 파티원이 목표를 완료하지 않은 경우 퀘스트 표시기 표시";
+L["NameplateQuest ShowPartyQuest"] = "파티원 퀘스트 표시";
+L["NameplateQuest ShowPartyQuest Tooltip"] = "파티원 중 퀘스트 목표를 완료하지 않은 사람이 있을 경우 %s 표시기 표시.";
+L["NameplateQuest ShowTargetProgress"] = "목표 진행 상황 표시";
+L["NameplateQuest ShowTargetProgress Tooltip"] = "대상 이름표에 퀘스트 목표 진행 상황을 표시합니다.";
+L["NameplateQuest ShowProgressOnHover"] = "마우스 오버 시 진행도 표시";
+L["NameplateQuest ShowProgressOnHover Tooltip"] = "이름표나 유닛에 마우스 커서를 올렸을 때 퀘스트 목표 진행도를 표시합니다.";
+L["NameplateQuest ShowProgressOnKeyPress"] = "키 입력 시 진행 상황 표시";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Title"] = "키 입력 시 진행 상황 표시";
+L["NameplateQuest ShowProgressOnKeyPress Tooltip Format"] = "|cffffffff%s|r 키를 누를 때 퀘스트 목표 진행 상황을 표시합니다.";
+L["NameplateQuest Instruction Find Nameplate"] = "아이콘 위치를 조정하려면 NPC 이름표가 보이는 장소로 이동하세요.";
+L["NameplateQuest Progress Format"] = "진행도 형식";
+L["Progress Show Icon"] = "아이콘 표시";
+L["Progress Format Completed"] = "완료/요구량";
+L["Progress Format Remaining"] = "남은 양";
 
 
 --PartyInviterInfo
@@ -533,7 +575,7 @@ L["Sample Item 2"] = "고급 아이템";
 L["Sample Item 1"] = "일반 아이템";
 L["Manual Loot Instruction Format"] = "특정 아이템을 획득할 때 자동 전리품을 일시적으로 취소하려면 전리품 창이 나타날 때까지 |cffffffff%s|r 키를 길게 누르세요.";
 L["LootUI Option Hide Window"] = "Plumber 전리품 창 숨기기";
-L["LootUI Option Hide Window Tooltip"] = "Plumber 전리품 알림 창을 숨기되, 강제 자동 획득 등 기능은 백그라운드에서 계속 작동합니다.";
+L["LootUI Option Hide Window Tooltip"] = "Plumber 전리품 알림창을 숨깁니다. 창을 숨겨도 백그라운드에서 강제 자동 획득과 같은 기능은 계속 작동합니다.";
 L["LootUI Option Hide Window Tooltip 2"] = "이 옵션은 블리자드 전리품 창에는 영향을 미치지 않습니다.";
 L["LootUI Option Force Auto Loot"] = "자동 전리품 획득을 강제 적용";
 L["LootUI Option Force Auto Loot Tooltip"] = "자동 전리품 기능을 항상 켜 두어 간헐적인 오류를 방지.";
@@ -564,7 +606,13 @@ L["LootUI Option Combine Items Tooltip"] = "유사한 아이템을 하나의 행
 L["LootUI Option Low Frame Strata"] = "뒤로 보내기";
 L["LootUI Option Low Frame Strata Tooltip"] = "전리품 알림 모드에서 전리품 창을 다른 UI 뒤로 배치합니다.\n\n이 옵션은 수동 전리품 모드에는 영향을 주지 않습니다.";
 L["LootUI Option Show Reputation"] = "평판 변화 표시";
-L["LootUI Option Show Reputation Tooltip"] = "전리품 창에 평판 증가량을 표시합니다.\n\n전투 중 또는 PvP에서 획득한 평판은 이후에 표시됩니다.";
+L["LootUI Option Show Reputation Tooltip"] = "전리품 창에 평판 획득 정보를 표시합니다.\n\n전투 중이나 PvP 인스턴스에서 획득한 평판은 전투 종료 후 한꺼번에 표시됩니다.";
+L["LootUI Option Show All Money"] = "모든 화폐 변동 사항 표시";
+L["LootUI Option Show All Money Tooltip"] = "전리품뿐만 아니라 모든 출처에서 얻은 화폐를 표시해줍니다.";
+L["LootUI Option Show All Currency"] = "모든 화폐 변동 표시";
+L["LootUI Option Show All Currency Tooltip"] = "전리품뿐만 아니라 모든 출처에서 얻은 화폐를 표시합니다.\n\n|cffff4800채팅창에 표시되지 않는 화폐가 표시될 수 있습니다.|r";
+L["LootUI Option Hide Title"] = "\"획득했습니다\" 텍스트 숨기기";
+L["LootUI Option Hide Title Tooltip"] = "전리품 창 상단의 \"획득함\" 텍스트를 숨깁니다.";
 
 
 --Quick Slot For Third-party Dev
@@ -612,11 +660,13 @@ L["No Slot For New Character Macro Alert"] = "이 작업을 완료하려면 여�
 --New Expansion Landing Page
 L["ModuleName NewExpansionLandingPage"] = "확장팩 개요";
 L["ModuleDescription NewExpansionLandingPage"] = "진영, 주간 활동, 공격대 귀속 정보를 표시하는 UI입니다. 다음 방법으로 열 수 있습니다:\n\n- 게임 설정 > 단축키 > Plumber 애드온에서 단축키를 설정하세요.\n\n- 달력 버튼 아래에 있는 애드온 항목을 사용하세요.";
-L["Reward Available"] = "보상 가능";
+L["Abbr NewExpansionLandingPage"] = "확장팩 개요";
+L["Reward Available"] = "보상 가능";  --As brief as possible
 L["Paragon Reward Available"] = "불멸의 동맹 평판 보상 가능";
 L["Until Next Level Format"] = "%d 다음 레벨까지";   --Earn x reputation to reach the next level
 L["Until Paragon Reward Format"] = "%d 불멸의 동맹 평판 보상까지";
 L["Instruction Click To View Renown"] = REPUTATION_BUTTON_TOOLTIP_VIEW_RENOWN_INSTRUCTION or "<클릭하여 평판 보기>";
+L["Instruction Click To View Companion"] = "<탐험 동료 보기 클릭>";
 L["Not On Quest"] = "이 퀘스트를 진행 중이지 않음";
 L["Factions"] = "평판";
 L["Activities"] = MAP_LEGEND_CATEGORY_ACTIVITIES or "활동";
@@ -631,6 +681,7 @@ L["Item Upgrade"] = ITEM_UPGRADE or "아이템 업그레이드";
 L["Resources"] = WORLD_QUEST_REWARD_FILTERS_RESOURCES or "자원";
 L["Plumber Experimental Feature Tooltip"] = "Plumber 애드온의 실험적 기능입니다.";
 L["Bountiful Delves Rep Tooltip"] = "풍성한 상자를 열면 이 진영의 평판이 오를 수도 있어요.";
+L["Bountiful Delves Rep Tooltip"] = "풍요로운 탐험을 완료한 후 풍요로운 상자를 열면 무작위 영예와의 평판이 증가하며, 각 영예당 한 번만 적용됩니다.";
 L["Warband Weekly Reward Tooltip"] = "이 보상은 전투부대 기준으로 주간 1회만 획득 가능합니다.";
 L["Completed"] = CRITERIA_COMPLETED or "완료";
 L["Filter Hide Completed Format"] = "완료한 항목 숨기기 (%d)";
@@ -679,6 +730,37 @@ L["Click To Switch"] = "전환하려면 클릭 |cffffffff%s|r";
 L["Click To Queue"] = "대기열에 참여하려면 클릭 |cffffffff%s|r";
 L["Click to Open Format"] = "%s 클릭 열기";
 L["List Is Empty"] = "목록이 비어 있습니다.";
+L["Prey No Data"] = "사냥 진행 불가";
+L["Abundance No Data"] = "활성화된 풍요 이벤트 없음";
+L["Defeated Prey"] = "처치된 사냥감 대상";
+L["Item Expire Alert Weekly"] = "이 아이템은 주간 초기화 후 사라집니다.";
+L["Delves Completion Reward Cap"] = "탐험 완료 보상 한도";
+L["Delves Completion Reward Cap Tooltip"] = "이 계정 전체 한도에 도달하면, 풍성한 탐험을 완료해도 탐험가의 여정이나 동료 경험치를 더 이상 얻을 수 없습니다.\n\n풍성한 상자와 네메시스 캐시에서 얻는 보상은 이 한도의 영향을 받지 않습니다.\n\n이 한도는 매주 28씩 증가합니다.";
+L["Near Completion Tooltip"] = "이번 항목은 주간 한도에 곧 도달하기 때문에 표시됩니다.";
+L["Inactive Currencies Tooltip"] = "다음 화폐들은 사용하지 않음으로 설정했기 때문에 숨겨져 있습니다:";
+
+
+--ExpansionSummaryMinimapButton
+L["LandingButton Settings Title"] = "확장 요약: 미니맵 버튼";
+L["LandingButton Tooltip Format"] = "좌클릭: %s 전환\n우클릭: 추가 옵션";
+L["LandingButton Customize"] = "사용자 설정";
+L["LandingButton Reposition Tooltip"] = "|cffffffffShift|r 키를 눌러 잠금 해제";
+L["LandingButtonOption ShowButton"] = "미니맵 버튼 활성화";
+L["LandingButtonOption Unaffected"] = "미니맵 애드온에 영향 없음";
+L["LandingButtonOption Unaffected Tooltip"] = "이 버튼이 다른 미니맵 애드온의 영향을 받지 않도록 하여, 다시 스킨 적용되거나 위치가 변경되지 않게 합니다.\n\n활성화하면 이 버튼은 더 이상 미니맵과 함께 움직이지 않으며 미니맵의 배율을 따르지 않고, 대신 전역 UI 배율을 사용합니다.\n\n|cffff4800이 옵션을 변경한 후에는 UI를 다시 불러와야 할 수 있습니다.|r";
+L["LandingButtonOption UseLibDBIcon"] = "LibDBIcon 사용";
+L["LandingButtonOption UseLibDBIcon Tooltip"] = "LibDBIcon이 이 버튼의 외형과 위치를 관리하도록 합니다.";
+L["LandingButtonOption UseLibDBIcon NoBorder"] = "버튼 테두리 제거";
+L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"] = "버튼의 금색 테두리를 제거합니다.\n\n일부 미니맵 버튼 관리 애드온을 사용할 경우 이 옵션은 효과가 없을 수 있습니다.";
+L["LandingButtonOption PrimaryUI"] = "좌클릭으로 열기";   --좌클릭 시 열 UI 제어
+L["LandingButtonOption PrimaryUI Tooltip"] = "미니맵 버튼을 좌클릭했을 때 열릴 UI를 선택하세요.";
+L["LandingButtonOption SmartExpansion"] = "확장 자동 선택";
+L["LandingButtonOption SmartExpansion Tooltip 1"] = "활성화 시: 미니맵 버튼을 왼쪽 클릭하면 현재 위치에 맞는 게임 UI가 열립니다. 예를 들어, 어둠땅에 있을 때는 성약의 성소 보고서가 열립니다.";
+L["LandingButtonOption SmartExpansion Tooltip 2"] = "비활성화 시: 미니맵 버튼을 좌클릭하면 항상 %s가 열립니다.";
+L["LandingButtonOption ReduceSize"] = "버튼 크기 줄이기";
+L["LandingButtonOption DarkColor"] = "어두운 테마 사용";
+L["LandingButtonOption HideWhenIdle"] = "대기 시 숨기기";
+L["LandingButtonOption HideWhenIdle Tooltip"] = "커서를 버튼 근처로 이동하거나 알림을 받을 때까지 미니맵 버튼이 보이지 않습니다.\n\n이 옵션은 설정을 닫은 후 적용됩니다.";
 
 
 --RaidCheck
@@ -692,6 +774,9 @@ L["Instruction Alt Click To Reset Instance"] = "Alt+우클릭: |cffffffff모든 
 L["Instruction Link Progress In Chat"] = "<채팅에 진행 상황을 공유하려면 Shift 키를 누른 상태로 클릭하세요>";
 L["Instance Name"] = "인스턴스 이름";   --Dungeon/Raid Name
 L["EditMode Instruction InstanceDifficulty"] = "프레임 너비는 사용 가능한 옵션의 수에 따라 달라집니다.";
+L["Difficulty Locked To Format"] = "보스를 처치했기 때문에 인스턴스가 |cffffffff%s|r 난이도로 잠겼습니다.";
+L["Difficulty Locked To Current Alert"] = "보스를 처치했기 때문에 인스턴스가 현재 난이도로 잠겼습니다.";
+L["Shared Difficulty Alert"] = "보스를 처치하면 인스턴스가 해당 난이도로 잠깁니다.";
 
 
 --TransmogChatCommand
@@ -713,8 +798,8 @@ L["Quick Access Outfit Button Tooltip"] = "의상을 어디서나 변경할 수 
 
 
 --QuestWatchCycle
-L["ModuleName QuestWatchCycle"] = "단축키: 퀘스트 포커스";
-L["ModuleDescription QuestWatchCycle"] = "단축키로 목표 추적기에서 다음/이전 퀘스트에 포커스를 이동할 수 있습니다.\n\n|cffd4641c단축키 설정: 설정 > 단축키 > Plumber 애드온.|r";
+L["ModuleName QuestWatchCycle"] = "단축키: 퀘스트 추적 대상 지정";
+L["ModuleDescription QuestWatchCycle"] = "단축키를 눌러 목표 추적기에서 다음/이전 퀘스트를 대상으로 지정할 수 있습니다.\n\n|cffd4641c단축키 설정은 단축키 > Plumber 애드온에서 하세요.|r";
 
 
 --CraftSearchExtended
@@ -725,6 +810,7 @@ L["ModuleDescription CraftSearchExtended"] = "특정 단어를 검색할 때 더
 --DecorModelScaleRef
 L["ModuleName DecorModelScaleRef"] = "장식품: 크기 비교용 바나나"; --See HOUSING_DASHBOARD_CATALOG_TOOLTIP
 L["ModuleDescription DecorModelScaleRef"] = "- 장식 미리보기 창에 크기 참조용 바나나를 추가하여 오브젝트의 크기를 가늠할 수 있습니다.\n\n- 또한 왼쪽 버튼을 누른 채 수직으로 이동하여 카메라 각도를 변경할 수 있습니다.";
+L["Toggle Banana"] = "바나나 전환";
 
 
 --Player Housing
@@ -778,15 +864,68 @@ L["ModuleName SourceAchievementLink"] = "상호작용 가능한 출처 정보";
 L["ModuleDescription SourceAchievementLink"] = "다음 UI의 업적 이름이 상호작용 가능해져 세부 정보 확인 또는 추적이 가능합니다.\n\n- 탈것 사전\n\n- 장식 카탈로그";
 
 
+--BreakTime
+L["ModuleName BreakTime"] = "휴식 시간 알림";
+L["ModuleDescription BreakTime"] = "일정 시간 후 짧은 휴식을 취하도록 알림.";
+L["BreakTime Title AllCaps"] = "휴식 시간";
+L["BreakTime Delay Button"] = "지연";
+L["BreakTime Delay Button Tooltip Format"] = "%d분 후에 다시 알림.";
+L["BreakTime Cancel Button"] = "취소";
+L["BreakTime Cancel Button Tooltip Format 1"] = "좌클릭: 이번 주기의 타이머를 취소합니다. 다음 타이머는 %d분 후에 작동합니다.";
+L["BreakTime Cancel Button Tooltip 2"] = "클릭 후 길게 누르기: 이번 게임 세션 동안 알림 취소.";
+L["BreakTime Announce Time Before Alert Format"] = "다음 타이머는 |cffffffff%d|r분 후에 울립니다.";
+L["BreakTime Announce Timer Cancelled"] = "이번 게임 세션 동안 타이머가 취소되었습니다.";
+L["BreakTime Current Schedule Format"] = "현재 일정은 |cffffffff%1$d|r분 휴식을 |cffffffff%2$d|r분마다 취하는 것입니다.";
+L["BreakTime Option Cycle"] = "주기 시간";
+L["BreakTime Option Cycle Tooltip"] = "플레이/휴식 주기의 길이.";
+L["BreakTime Option Rest"] = "휴식 시간";
+L["BreakTime Option Rest Tooltip"] = "각 주기마다 휴식하는 시간.";
+L["BreakTime Option Delay"] = "지연 시간";
+L["BreakTime Option Delay Tooltip"] = "지연 버튼 클릭 시 타이머를 이 분량만큼 지연.";
+L["BreakTime Option FlashTaskbar"] = "작업 표시줄 아이콘 깜박임";
+L["BreakTime Option FlashTaskbar Tooltip"] = "타이머가 울릴 때 WoW 작업 표시줄 아이콘을 깜박입니다.";
+L["BreakTime Option DND"] = "방해 금지";
+L["BreakTime Option DNDCombat"] = "전투 또는 PvP";
+L["BreakTime Option DNDCombat Tooltip"] = "전투, 전장, 투기장에 있을 때 시계 UI를 표시하지 않습니다.\n\n이 옵션은 항상 활성화되어 있습니다.";
+L["BreakTime Option DNDInstances"] = "인스턴스";
+L["BreakTime Option DNDInstances Tooltip"] = "던전, 공격대, 탐험 중에는 시계 UI를 표시하지 않습니다.";
+L["BreakTime AFK Pause"] = "당신이 자리 비움 상태이므로 카운트다운이 일시 중지되었습니다.";
+L["BreakTime Reset Cancellation"] = "취소된 휴식 초기화";
+L["BreakTime Annouce Timer Deferred Combat"] = "전투 후 휴식을 잊지 마세요!";
+L["BreakTime Shared Countdown Tooltip Format"] = "|cffffffff%d|r분 후 예정된 휴식.";
+
+
+--CatalystUI
+L["ModuleName CatalystUI"] = "촉매: 아이템 미리보기";
+L["ModuleDescription CatalystUI"] = "Ctrl-클릭으로 결과 아이템을 드레스룸에서 확인하거나, Shift-클릭으로 채팅에 링크할 수 있습니다.";
+
+
+--HuntTable
+L["ModuleName HuntTable"] = "사냥감: 사냥 목록";
+L["ModuleDescription HuntTable"] = "- 일반적인 파란색 퀘스트 아이콘을 난이도 표시로 교체합니다.\n\n- Prey 대상이 아직 획득하지 못한 업적의 조건일 경우 표시기를 보여줍니다.";
+L["Prey Target Has Achievement"] = "이 사냥감 대상은 아직 획득하지 못한 업적의 조건입니다.";
+
+
+--PreyQuestSuperTrack
+L["ModuleName PreyQuestSuperTrack"] = "사냥감: 목표 위치 표시";
+L["ModuleDescription PreyQuestSuperTrack"] = "사냥감 대상의 위치가 드러나면, 사냥 진행 위젯을 클릭할 때 해당 위치로 웨이포인트가 설정됩니다.";
+
+
+--BlizzFixActionBarArt
+L["ModuleName BlizzFixActionBarArt"] = "블리자드 수정: 행동 단축바 아트";
+L["ModuleDescription BlizzFixActionBarArt"] = "UI 숨기기/표시 또는 하우스 에디터 종료 후, 행동 단축바 아트(그리핀과 와이번)가 예상치 못하게 다시 나타나는 문제를 수정했습니다.";
+
+
 --Generic
 L["Total Colon"] = FROM_TOTAL or "합계:";
-L["Reposition Button Horizontal"] = "수평 이동";
+L["Reposition Button Horizontal"] = "수평 이동";  --Move the window horizontally
 L["Reposition Button Vertical"] = "수직 이동";
 L["Reposition Button Tooltip"] = "창을 이동하려면 왼쪽 클릭 후 드래그하세요";
 L["Font Size"] = FONT_SIZE or "글꼴 크기";
 L["Icon Size"] = "아이콘 크기";
 L["Reset To Default Position"] = HUD_EDIT_MODE_RESET_POSITION or "기본 위치로 초기화";
 L["Renown Level Label"] = "평판 ";  --There is a space
+L["Progress Label"] = "진행 상황 ";  --There is a space
 L["Paragon Reputation"] = "불멸의 동맹 평판";
 L["Level Maxed"] = "(최대)";   --Reached max level
 L["Current Colon"] = ITEM_UPGRADE_CURRENT or "현재:";
@@ -835,6 +974,7 @@ L["currency-2917"] = "금빛";
 L["Scenario Delves"] = "구렁";
 L["GameObject Door"] = "문";
 L["Delve Chest 1 Rare"] = "풍요로운 금고";   --We'll use the GameObjectID once it shows up in the database
+L["GameObject Rich Soil"] = "비옥한 토양";
 
 L["Season Maximum Colon"] = "시즌 상한선:";  --CURRENCY_SEASON_TOTAL_MAXIMUM
 L["Item Changed"] = "다음으로 변경됨:";--CHANGED_OWN_ITEM
@@ -844,6 +984,12 @@ L["Restored Coffer Key"] = "복원된 보관함 열쇠";
 L["Coffer Key Shard"] = "보관함 열쇠 파편";
 L["Epoch Mementos"] = "시대의 기념품";     --See currency:3293
 L["Timeless Scrolls"] = "영원 두루마리"; --item: 217605
+L["QuestName Runestone"] = "룬석을 강화하라";    --[MISSING] 4 Mutually exclusive quests: 90575
+L["QuestName HarandarRelic"] = "하라니르의 전설";
+L["Prey System"] = "사냥감";
+L["Prey Difficulty Normal"] = "일반";
+L["Prey Difficulty Hard"] = "어려움";
+L["Prey Difficulty Nightmare"] = "악몽";
 
 L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "%s : 정말로 다음 아이템으로 교환하시겠습니까?\n\n|cffff2020아이템은 환불받을 수 없습니다.|r\n %s";
 

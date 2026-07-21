@@ -2,8 +2,8 @@ local _, app = ...;
 local L, settings = app.L, app.Settings;
 
 -- Global locals
-local pairs, ipairs, tonumber, math_floor, select, type, tostring, tinsert, tremove, RETRIEVING_DATA
-	= pairs, ipairs, tonumber, math.floor, select, type, tostring, tinsert, tremove, RETRIEVING_DATA;
+local pairs, ipairs, tonumber, math_floor, math_min, select, type, tostring, tinsert, tremove, RETRIEVING_DATA
+	= pairs, ipairs, tonumber, math.floor, math.min, select, type, tostring, tinsert, tremove, RETRIEVING_DATA;
 local Colorize = app.Modules.Color.Colorize;
 local GetCoordString = app.Modules.Color.GetCoordString;
 local GetPatchString = app.Modules.Color.GetPatchString;
@@ -29,7 +29,7 @@ local DefaultConversionMethod = function(value)
 end
 -- Handles checking the 'text' and assigning 'reference.working' if the text is in a 'retrieving' state
 local function IsRetrievingConversionMethod(text, reference)
-	if IsRetrieving(text) then
+	if IsRetrieving(text, true) then
 		reference.working = true
 		text = RETRIEVING_DATA
 	end
@@ -214,7 +214,7 @@ local CreateInformationType = app.CreateClass("InformationType", "informationTyp
 -- Known By / Completed By
 -- Types which have an ID which can be 'known' or 'completed' but is typically spammy to show when account-wide
 local KnownByIgnoredTypes = {
-	Achievement = app.IsRetail,
+	Achievement = true,
 	BattlePet = true,
 	BattlePetWithItem = true,
 	Illusion = true,
@@ -240,7 +240,11 @@ local function ProcessForCompletedBy(t, reference, tooltipInfo)
 	if reference.objectiveID then return end
 
 	-- Completed By for Quests
-	local id = reference.questID;
+	local id =
+		-- we now have Recipes which are linked to QuestID, so let's ignore showing questID completion for those since
+		-- the Recipe is shown in 'Known by'
+		not reference.recipeID
+		and reference.questID
 	if id and (not KnownByIgnoredTypes[reference.__type] or reference.perCharacter) then
 		-- Account-Wide Quests
 		if app.AccountWideQuestsDB[id] then
@@ -249,7 +253,9 @@ local function ProcessForCompletedBy(t, reference, tooltipInfo)
 			end
 		else
 			for _,character in pairs(ATTCharacterData) do
-				if character.Quests and character.Quests[id] then
+				if (character.Quests and character.Quests[id])
+					-- perhaps expand into a separate information type instead for previously-completed quests
+					or (character.PriorQuests and character.PriorQuests[id]) then
 					tinsert(knownBy, character);
 				end
 			end
@@ -258,6 +264,7 @@ local function ProcessForCompletedBy(t, reference, tooltipInfo)
 			end
 		end
 		BuildKnownByInfoForKind(tooltipInfo, L.COMPLETED_BY);
+		return
 	end
 
 	-- Completed By for Exploration
@@ -269,6 +276,31 @@ local function ProcessForCompletedBy(t, reference, tooltipInfo)
 			end
 		end
 		BuildKnownByInfoForKind(tooltipInfo, L.COMPLETED_BY);
+		return
+	end
+
+	-- Completed By for FirstCrafts
+	local id = reference.firstcraftID;
+	if id then
+		for _,character in pairs(ATTCharacterData) do
+			if character.FirstCrafts and character.FirstCrafts[id] then
+				tinsert(knownBy, character);
+			end
+		end
+		BuildKnownByInfoForKind(tooltipInfo, L.COMPLETED_BY);
+		return
+	end
+
+	-- Completed By for ProfessionNodes
+	local id = reference.professionnodeID;
+	if id then
+		for _,character in pairs(ATTCharacterData) do
+			if character.ProfessionNodes and character.ProfessionNodes[id] then
+				tinsert(knownBy, character);
+			end
+		end
+		BuildKnownByInfoForKind(tooltipInfo, L.COMPLETED_BY);
+		return
 	end
 
 	-- Pre-WOD Known By types
@@ -555,9 +587,9 @@ local InformationTypes = {
 	-- Progress Fields (top most)
 	CreateInformationType("Progress", { text = L.SOCIAL_PROGRESS, priority = 1, HideCheckBox = true,
 		Process = function(t, reference, tooltipInfo)
-			local progressText = app.GetProgressTextForTooltip(reference);
-			if progressText then
-				tinsert(tooltipInfo, { progress = progressText });
+			local summaryText = app.GetProgressTextForTooltip(reference);
+			if summaryText then
+				tinsert(tooltipInfo, { summaryText = summaryText });
 				--[[
 				-- I don't remember what the original conditions for showing this were.
 				-- For now just disable it.
@@ -581,6 +613,31 @@ local InformationTypes = {
 		end,
 	}),
 	CreateInformationType("SocialProgress", { text = L.SOCIAL_PROGRESS, priority = 1, IsStandaloneProperty = false }),
+
+	CreateInformationType("title", {
+		text = "Title",
+		priority = 1.01,
+		HideCheckBox = true,
+		ForceActive = true,
+		Process = function(t, reference, tooltipInfo)
+			local title = reference.title;
+			if title then
+				local left, right = app.DESCRIPTION_SEPARATOR:split(title);
+				if right then
+					tooltipInfo[#tooltipInfo + 1] = {
+						left = left,
+						right = right,
+						r = 1, g = 1, b = 1
+					};
+				else
+					tooltipInfo[#tooltipInfo + 1] = {
+						left = title,
+						r = 1, g = 1, b = 1
+					};
+				end
+			end
+		end,
+	}),
 
 	-- Contextual fields
 	CreateInformationType("parent", { text = "Parent", priority = 1.1, ShouldDisplayInExternalTooltips = false,
@@ -670,73 +727,47 @@ local InformationTypes = {
 			end
 		end,
 	}),
-	CreateInformationType("coords", { text = L.COORDINATES, priority = 2.1, ShouldDisplayInExternalTooltips = false,
+	CreateInformationType("coords", { text = L.COORDINATES, priority = 2.1, maxcoords = 10, ShouldDisplayInExternalTooltips = false,
 		Process = function(t, reference, tooltipInfo)
 			local coords = reference.coords;
-			if not coords then
-				coords = reference.coord;
-				if not coords then return; end
-				coords = { coords };
-			end
-
-			local coordCount = #coords;
-			if coordCount < 1 then return; end
-
-			local maxCoords = 10;
-			local currentMapID, j = app.CurrentMapID, 0
-			local othercoords
-			for i,coord in ipairs(coords) do
-				local mapID = coord[3] or currentMapID;
-				if mapID ~= currentMapID then
-					if not othercoords then othercoords = { coord }
-					else othercoords[#othercoords + 1] = coord end
-				else
-					local x, y = coord[1], coord[2];
-					tinsert(tooltipInfo, {
-						left = j == 0 and t.text,
-						right = GetCoordString(x, y),
-						r = 1, g = 1, b = 1
-					});
-					j = j + 1;
-					if j >= maxCoords then
-						local remainingCoords = coordCount - maxCoords
-						if remainingCoords > 0 then
-							tinsert(tooltipInfo, {
-								right = (L.AND_MORE):format(remainingCoords),
-								r = 1, g = 1, b = 1
-							});
-						end
-						break;
+			if coords then
+				local coordList = {};
+				local currentMapID = app.CurrentMapID;
+				if coords[currentMapID] then
+					for i,coord in ipairs(coords[currentMapID]) do
+						tinsert(coordList, { right = GetCoordString(coord[1], coord[2]) });
 					end
 				end
-			end
-			-- include coords from other maps if any and not at the limit
-			if othercoords and j < maxCoords then
-				local str
 				local showMapID = app.Settings:GetTooltipSetting("mapID");
-				for i,coord in ipairs(othercoords) do
-					local x, y = coord[1], coord[2];
-					local mapID = coord[3] or currentMapID;
-					str = app.GetMapName(mapID);
-					if showMapID then
-						str = str .. " (" .. mapID .. ")";
-					end
-					str = str .. ": ";
-					tinsert(tooltipInfo, {
-						left = j == 0 and t.text,
-						right = str .. GetCoordString(x, y),
-						r = 1, g = 1, b = 1
-					});
-					j = j + 1;
-					if j >= maxCoords then
-						local remainingCoords = coordCount - maxCoords
-						if remainingCoords > 0 then
-							tinsert(tooltipInfo, {
-								right = (L.AND_MORE):format(remainingCoords),
-								r = 1, g = 1, b = 1
-							});
+				for mapID,coordsForMap in pairs(coords) do
+					if mapID ~= currentMapID then
+						for i,coord in ipairs(coordsForMap) do
+							local str = app.GetMapName(mapID);
+							if showMapID then str = str .. " (" .. mapID .. ")"; end
+							tinsert(coordList, { right = str .. ": " .. GetCoordString(coord[1], coord[2]) });
 						end
-						break;
+					end
+				end
+
+				local count = #coordList;
+				if count > 0 then
+					coordList[1].left = t.text;
+
+					-- Force white string entries.
+					for i=1,math_min(t.maxcoords, count) do
+						local coord = coordList[i];
+						coord.r = 1;
+						coord.g = 1;
+						coord.b = 1;
+						tinsert(tooltipInfo, coord);
+					end
+
+					local remainingCoords = count - t.maxcoords;
+					if remainingCoords > 0 then
+						tinsert(tooltipInfo, {
+							right = (L.AND_MORE):format(remainingCoords),
+							r = 1, g = 1, b = 1
+						});
 					end
 				end
 			end
@@ -744,11 +775,11 @@ local InformationTypes = {
 	}),
 	CreateInformationType("playerCoord", { text = L.PLAYER_COORDINATES, priority = 2.1, ShouldDisplayInExternalTooltips = false,
 		Process = function(t, reference, tooltipInfo)
-			local coord = reference.playerCoord;
-			if coord then
+			local playerCoord = reference.playerCoord;
+			if playerCoord then
 				tinsert(tooltipInfo, {
 					left = t.text,
-					right = GetCoordString(coord[1], coord[2]),
+					right = GetCoordString(playerCoord[1], playerCoord[2]),
 					r = 1, g = 1, b = 1
 				});
 			end
@@ -798,15 +829,17 @@ local InformationTypes = {
 			end
 		end,
 	}),
-	CreateInformationType("maps", { text = L.MAPS, priority = 2.6,
+	CreateInformationType("maps", {
+		text = L.MAPS,
+		priority = 2.6,
+		ShouldDisplayInExternalTooltips = false,
 		Process = function(t, reference, tooltipInfo)
 			local maps = reference.maps or reference.maps_disp
 			if not maps or #maps == 0 then
-				local coords = reference.coords
-				if coords and #coords > 0 then
+				if reference.coords then
 					maps = {}
-					for _,coord in ipairs(coords) do
-						maps[#maps + 1] = coord[3]
+					for mapID,_ in pairs(reference.coords) do
+						maps[#maps + 1] = mapID;
 					end
 				end
 			end
@@ -882,6 +915,37 @@ local InformationTypes = {
 			end
 		end,
 	});
+	CreateInformationType("customCollect", {
+		text = "Custom Collect Requirements",
+		HideCheckBox = true,
+		ForceActive = true,
+		priority = 2.7,
+		Process = function(t, reference, tooltipInfo)
+			-- Show info about if this Thing cannot be collected due to a custom collectibility
+			-- restriction on the Thing which this character does not meet
+			local customCollect = reference.customCollect
+			if customCollect then
+				local customCollectEx, c
+				local requires = L.REQUIRES;
+				for i=1,#customCollect do
+					c = customCollect[i]
+					customCollectEx = L.CUSTOM_COLLECTS_REASONS[c];
+					local icon_color_str = customCollectEx.icon.." |c"..customCollectEx.color..(customCollectEx.text or "[MISSING_LOCALE_KEY]");
+					if not app.CurrentCharacter.CustomCollects[c] then
+						tooltipInfo[#tooltipInfo + 1] = {
+							left = Colorize(requires, app.Colors.LockedWarning) .. "  " .. icon_color_str,
+							right = customCollectEx.desc or "",
+						}
+					else
+						tooltipInfo[#tooltipInfo + 1] = {
+							left = Colorize(requires, app.Colors.Time) .. "  " .. icon_color_str,
+							right = customCollectEx.desc or "",
+						}
+					end
+				end
+			end
+		end,
+	}),
 	CreateInformationType("u", {
 		priority = 2.7,
 		isRecursive = true,
@@ -941,7 +1005,7 @@ local InformationTypes = {
 	CreateInformationType("rwp", { text = L.REMOVED_WITH_PATCH, isRecursive = true, priority = 3,
 		-- CRIEVE NOTE: Recursive is actually not true, some items get new sources later. The distinction for pre-Cata being non-recursive might be necessary, but since we're overriding the process function it should be fine this way.
 		Process = app.IsRetail and ProcessInformationType or function(t, reference, tooltipInfo)
-			local rwp = reference.rwp;	-- NOTE: For Retail, namely pre-Cata, this can't be recursive!
+			local rwp = t.GetValue(t, reference);
 			if rwp then
 				if app.GameBuildVersion < rwp then
 					tinsert(tooltipInfo, { left = Colorize(L.REMOVED_WITH_PATCH_CLASSIC_FORMAT:format(GetPatchString(rwp)), app.Colors.RemovedWithPatch)});
@@ -978,6 +1042,7 @@ local InformationTypes = {
 	CreateInformationType("artID", { text = L.ART_ID, priority = 7 }),
 	CreateInformationType("campsiteID", { text = L.CAMPSITE_ID, priority = 7 }),
 	CreateInformationType("decorID", { text = L.DECOR_ID, priority = 7 }),
+	CreateInformationType("professionnodeID", { text = L.PROFESSION_NODE_ID, priority = 7 }),
 	CreateInformationType("iconPath", { text = L.ICON_PATH, ShouldDisplayInExternalTooltips = false, priority = 7 }),
 	CreateInformationType("visualID", { text = L.VISUAL_ID, priority = 7 }),
 
@@ -1077,6 +1142,7 @@ local InformationTypes = {
 	CreateInformationType("instanceID", { text = L.INSTANCE_ID }),
 	CreateInformationType("mapID", { text = L.MAP_ID }),
 	CreateInformationType("objectID", { text = L.OBJECT_ID }),
+	CreateInformationType("raceID", { text = L.RACE_ID }),
 	CreateInformationType("runeforgepowerID", { text = L.RUNEFORGE_POWER_ID }),
 	CreateInformationType("savedInstanceID", { text = L.SAVED_INSTANCE_ID }),
 	CreateInformationType("setID", { text = L.SET_ID }),
@@ -1209,7 +1275,7 @@ local InformationTypes = {
 							end
 							name = (icon and ("|T" .. icon .. ":0|t") or "") .. name;
 							_ = (v[3] or 1);
-							if _ > 1 then
+							if _ > 0 then
 								name = _ .. "x  " .. name;
 							end
 							tooltipInfo[#tooltipInfo + 1] = {
@@ -1352,6 +1418,20 @@ local InformationTypes = {
 };
 settings.InformationTypes = InformationTypes;
 
+--[[
+-- CreateInformationType stub for use in external calls
+app.Settings.CreateInformationType("UniqueInformationTypeName", {
+	text = "VisibleInformationTypeText", -- only used if HideCheck = false / using default Process
+	priority = 9999,	-- default 100
+	HideCheckBox = true,	-- false default
+	ForceActive = true,	-- false default
+	ShouldDisplayInExternalTooltips = false, -- true default
+	IsStandaloneProperty = false, -- true default
+	Process = function(t, reference, tooltipInfo)
+	end,
+})
+]]
+
 local ActiveInformationTypes, ActiveInformationTypesForExternalTooltips = {}, {};
 local SortedInformationTypes, SortedInformationTypesByName, priorityA, priorityB = {}, {}, nil, nil;
 local function SortInformationTypesByLocalizedName(a,b)
@@ -1407,8 +1487,13 @@ app.ProcessInformationTypes = function(tooltipInfo, reference)
 end
 app.ProcessInformationTypesForExternalTooltips = function(tooltipInfo, reference)
 	-- app.PrintDebug("PITFET",#tooltipInfo,app.ActiveRowReference and true)
+	-- local workingChanged
 	for _,informationType in ipairs(app.ActiveRowReference and ActiveInformationTypes or ActiveInformationTypesForExternalTooltips) do
 		informationType:Process(reference, tooltipInfo);
+		-- if not workingChanged and reference.working then
+		-- 	app.PrintDebug("PITFET.working.set",informationType.textLower)
+		-- 	workingChanged = true
+		-- end
 	end
 	-- app.PrintDebug("PITFET.Done",#tooltipInfo)
 end
@@ -1531,7 +1616,7 @@ settings.CreateInformationType("LinkSourceID", {
 	text = "DEBUG: Link SourceID",
 	HideCheckBox = not app.Debugging,
 	Process = function(t, data, tooltipInfo)
-		local link, source = data.link or data.silentLink, data.sourceID
+		local link, source = data.link or data.silentLink or data.rawlink, data.sourceID
 		local rowSource = app.ActiveRowReference and app.ActiveRowReference.sourceID
 		if not link then return; end
 		local itemName = GetItemInfo(link)

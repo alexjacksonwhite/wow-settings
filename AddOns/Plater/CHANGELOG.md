@@ -1,5 +1,10 @@
 @cont1nuity:
-- Fixed aura sorting for Midnight.
-- Added option for health bar animation in Midnight.
-- Switched to 'Max width' for certain texts to cut off at the set width of the text.
+- Removing IMPORTANT aura filter for Midnight, as it has been removed from the game.
+- Fixing some issues with restoring CVars correctly.
+- Fixing some issues for MoP.
+- Fixing an error around renaming functionality.
+- Fixing execute for rogue on retail.
+
+@Terciob:
+- Additions and fixes for the Designer.
 

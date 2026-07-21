@@ -1,4 +1,4 @@
-## Interface: 20505
+## Interface: 20506
 ## Title: Plater
 ## Notes: Nameplate addon designed for advanced users.
 ## Notes-esES: Addon de placa de nombre diseñado para usuarios avanzados
@@ -10,7 +10,7 @@
 ## OptionalDeps: Masque
 ## IconTexture-blank: 982414
 ## IconTexture: Interface\AddOns\Plater\images\cast_bar
-## Version: Plater-v630-TBC
+## Version: Plater-v647-TBC
 ## X-Curse-Project-ID: 100547
 ## X-Wago-ID: kRNLep6o
 
@@ -76,10 +76,12 @@ options/Plater_O_Search.lua
 options/Plater_O_CastBar.lua
 options/Plater_O_Advanced.lua
 options/Plater_O_BossMod.lua
+options/Plater_O_Automation.lua
 
 
 
 Plater_LoadFinished.lua
 
 #Plater_SpellPrediction.lua
+
 

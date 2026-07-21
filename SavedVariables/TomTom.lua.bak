@@ -36,69 +36,71 @@ TomTomDB = {
 ["Schmidtyy - Turalyon"] = "Default",
 ["Umknowm - Sargeras"] = "Default",
 ["Hagdrad - Sargeras"] = "Default",
-["Flexxican - Sargeras"] = "Default",
 ["Rahylan - Sargeras"] = "Default",
 ["Rxkoto - Sargeras"] = "Default",
+["Flexxican - Sargeras"] = "Default",
+["Auraeaa - Sargeras"] = "Default",
+["Rxflexican - Turalyon"] = "Default",
 ["Swogranka - Sargeras"] = "Default",
 ["Yojimbosun - Turalyon"] = "Default",
 ["Testaddon - Sargeras"] = "Default",
-["Auraeaa - Sargeras"] = "Default",
-["Rxflexican - Turalyon"] = "Default",
 ["Rxrelena - Sargeras"] = "Default",
-["Gimmemounta - Sargeras"] = "Default",
-["Rxforkebomb - Sargeras"] = "Default",
 ["Edgedrad - Turalyon"] = "Default",
-["Danebank - Sargeras"] = "Default",
+["Mephfeelies - Hyjal"] = "Default",
+["Gimmemounta - Sargeras"] = "Default",
+["Claudeform - Turalyon"] = "Default",
 ["Edgemasters - Sargeras"] = "Default",
+["Danebank - Sargeras"] = "Default",
 ["Supadane - Turalyon"] = "Default",
-["Dotemupdane - Turalyon"] = "Default",
 ["Danedrad - Area 52"] = "Default",
-["Automaton - Sargeras"] = "Default",
+["Dotemupdane - Turalyon"] = "Default",
 ["Kahunnaa - Sargeras"] = "Default",
-["Flexican - Turalyon"] = "Default",
+["Automaton - Sargeras"] = "Default",
 ["Landfall - Mal'Ganis"] = "Default",
+["Flexican - Turalyon"] = "Default",
+["Hellobabby - Area 52"] = "Default",
 ["Danedrad - Illidan"] = "Default",
 ["Daneling - Hyjal"] = "Default",
 ["Skullslapper - Sargeras"] = "Default",
-["Rxdotemupdan - Sargeras"] = "Default",
+["Danedred - Sargeras"] = "Default",
 ["Noodler - Turalyon"] = "Default",
 ["Furdrad - Sargeras"] = "Default",
-["Meatballdrad - Sargeras"] = "Default",
+["Careits - Area 52"] = "Default",
 ["Daneyellsun - Hyjal"] = "Default",
 ["Daneyellsun - Area 52"] = "Default",
 ["Dotemupdane - Dalaran"] = "Default",
 ["Danebankgear - Sargeras"] = "Default",
 ["Trawpclawp - Hyjal"] = "Default",
-["Danedred - Sargeras"] = "Default",
-["Alayinde - Dalaran"] = "Default",
+["Rxflex - Sargeras"] = "Default",
+["Legendane - Area 52"] = "Default",
 ["Ratdrad - Sargeras"] = "Default",
 ["Rxyojimbo - Sargeras"] = "Default",
 ["Releyna - Turalyon"] = "Default",
-["Hellobabby - Area 52"] = "Default",
-["Legendane - Area 52"] = "Default",
-["Forkebomb - Sargeras"] = "Default",
 ["Hoofboy - Turalyon"] = "Default",
-["Anakin - Sargeras"] = "Default",
+["Rxnacho - Sargeras"] = "Default",
+["Forkebomb - Sargeras"] = "Default",
 ["Toenisdrad - Sargeras"] = "Default",
+["Anakin - Sargeras"] = "Default",
+["Euclid - Sargeras"] = "Default",
 ["Barcaner - Sargeras"] = "Default",
 ["Dabelas - Turalyon"] = "Default",
-["Euclid - Sargeras"] = "Default",
+["Ragtime - Moon Guard"] = "Default",
 ["Beardlotion - Sargeras"] = "Default",
 ["Buyrecipe - Caelestrasz"] = "Default",
 ["Danerecipes - Sargeras"] = "Default",
 ["Daneyellsun - Turalyon"] = "Default",
 ["Drtotemman - Sargeras"] = "Default",
 ["Andaryyn - Turalyon"] = "Default",
-["Rxnacho - Sargeras"] = "Default",
-["Rxflex - Sargeras"] = "Default",
-["Careits - Area 52"] = "Default",
+["Alayinde - Dalaran"] = "Default",
+["Meatballdrad - Sargeras"] = "Default",
+["Rxdotemupdan - Sargeras"] = "Default",
 ["Yesitisi - Sargeras"] = "Default",
 ["Dracodrad - Sargeras"] = "Default",
 ["Daneyellsun - Illidan"] = "Default",
 ["Tahlro - Mal'Ganis"] = "Default",
 ["Dayyne - Area 52"] = "Default",
 ["Rxdaddyo - Sargeras"] = "Default",
-["Mephfeelies - Hyjal"] = "Default",
+["Rxforkebomb - Sargeras"] = "Default",
 ["Rxdaneyelsun - Sargeras"] = "Default",
 ["Rxdanedrad - Sargeras"] = "Default",
 ["Reppanda - Sargeras"] = "Default",
@@ -108,15 +110,20 @@ TomTomDB = {
 ["Default"] = {
 ["arrow"] = {
 ["position"] = {
-"BOTTOM",
+"TOPLEFT",
 nil,
-"BOTTOM",
--18.83359146118164,
-103.7776870727539,
+"TOPLEFT",
+68.66666412353516,
+-120.3889770507813,
 },
 },
 ["block"] = {
 ["enable"] = false,
+},
+["paste"] = {
+["button"] = {
+["showInCompartment"] = true,
+},
 },
 },
 },
@@ -162,49 +169,51 @@ TomTomWaypointsM = {
 ["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
 ["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
 ["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Flexican - Turalyon"] = "Flexican - Turalyon",
 ["Rahylan - Sargeras"] = "Rahylan - Sargeras",
-["Danedrad - Illidan"] = "Danedrad - Illidan",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
 ["Rxkoto - Sargeras"] = "Rxkoto - Sargeras",
-["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
 ["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Danedrad - Illidan"] = "Danedrad - Illidan",
+["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
+["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
+["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
 ["Noodler - Turalyon"] = "Noodler - Turalyon",
 ["Furdrad - Sargeras"] = "Furdrad - Sargeras",
-["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
-["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
 ["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Claudeform - Turalyon"] = "Claudeform - Turalyon",
 ["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
 ["Rxflex - Sargeras"] = "Rxflex - Sargeras",
-["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Rxnacho - Sargeras"] = "Rxnacho - Sargeras",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
 ["Rxyojimbo - Sargeras"] = "Rxyojimbo - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
 ["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
 ["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
 ["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
 ["Dabelas - Turalyon"] = "Dabelas - Turalyon",
 ["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
 ["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
 ["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
 ["Legendane - Area 52"] = "Legendane - Area 52",
-["Danebank - Sargeras"] = "Danebank - Sargeras",
-["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
 ["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
-["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Ragtime - Moon Guard"] = "Ragtime - Moon Guard",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
 ["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
 ["Rxdaddyo - Sargeras"] = "Rxdaddyo - Sargeras",
 ["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
 ["Rxdanedrad - Sargeras"] = "Rxdanedrad - Sargeras",
@@ -317,29 +326,33 @@ TomTomWaypointsM = {
 },
 ["Dotemupdane - Turalyon"] = {
 },
-["Automaton - Sargeras"] = {
-},
-["Flexican - Turalyon"] = {
-},
 ["Rahylan - Sargeras"] = {
 },
-["Danedrad - Illidan"] = {
+["Automaton - Sargeras"] = {
 },
 ["Rxkoto - Sargeras"] = {
 },
-["Skullslapper - Sargeras"] = {
+["Flexican - Turalyon"] = {
 },
 ["Auraeaa - Sargeras"] = {
+},
+["Danedrad - Illidan"] = {
+},
+["Rxflexican - Turalyon"] = {
+},
+["Skullslapper - Sargeras"] = {
+},
+["Rxrelena - Sargeras"] = {
 },
 ["Noodler - Turalyon"] = {
 },
 ["Furdrad - Sargeras"] = {
 },
-["Rxflexican - Turalyon"] = {
-},
-["Rxrelena - Sargeras"] = {
-},
 ["Rxdaneyelsun - Sargeras"] = {
+},
+["Rxdotemupdan - Sargeras"] = {
+},
+["Claudeform - Turalyon"] = {
 },
 ["Dotemupdane - Dalaran"] = {
 },
@@ -347,7 +360,7 @@ TomTomWaypointsM = {
 },
 ["Rxflex - Sargeras"] = {
 },
-["Rxdotemupdan - Sargeras"] = {
+["Danedred - Sargeras"] = {
 },
 ["Rxnacho - Sargeras"] = {
 },
@@ -357,13 +370,253 @@ TomTomWaypointsM = {
 },
 ["Releyna - Turalyon"] = {
 },
-["Rxforkebomb - Sargeras"] = {
-},
 ["Flexxican - Sargeras"] = {
 },
-["Forkebomb - Sargeras"] = {
+["Supadane - Turalyon"] = {
+},
+["Toenisdrad - Sargeras"] = {
 },
 ["Anakin - Sargeras"] = {
+[539] = {
+["539:460000000:315000000:TomTom waypoint"] = {
+539,
+0.46,
+0.315,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
+[550] = {
+["550:560000000:700000000:TomTom waypoint"] = {
+550,
+0.56,
+0.7,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["550:350000000:480000000:TomTom waypoint"] = {
+550,
+0.35,
+0.48,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["550:589700000:384400000:TomTom waypoint"] = {
+550,
+0.5897,
+0.3844,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
+[542] = {
+["542:549000000:797400000:TomTom waypoint"] = {
+542,
+0.5489999999999999,
+0.7974,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["542:365200000:429900000:TomTom waypoint"] = {
+542,
+0.3652,
+0.4299,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
+[535] = {
+["535:730000000:280000000:close to a small waterfall"] = {
+535,
+0.73,
+0.28,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "close to a small waterfall",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "close to a small waterfall",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["535:590000000:290000000:TomTom waypoint"] = {
+535,
+0.59,
+0.29,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["535:730000000:280000000:TomTom waypoint"] = {
+535,
+0.73,
+0.28,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
+[543] = {
+["543:455300000:663000000:TomTom waypoint"] = {
+543,
+0.4553,
+0.6629999999999999,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "TomTom waypoint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "TomTom waypoint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+},
+["world"] = {
+},
+["minimap"] = {
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
 },
 ["Drtotemman - Sargeras"] = {
 },
@@ -375,7 +628,7 @@ TomTomWaypointsM = {
 },
 ["Euclid - Sargeras"] = {
 },
-["Supadane - Turalyon"] = {
+["Danebank - Sargeras"] = {
 },
 ["Hoofboy - Turalyon"] = {
 },
@@ -383,25 +636,89 @@ TomTomWaypointsM = {
 },
 ["Legendane - Area 52"] = {
 },
-["Danebank - Sargeras"] = {
+["Daneyellsun - Turalyon"] = {
 },
 ["Meatballdrad - Sargeras"] = {
 },
-["Daneyellsun - Turalyon"] = {
-},
-["Toenisdrad - Sargeras"] = {
+["Ragtime - Moon Guard"] = {
 },
 ["Barcaner - Sargeras"] = {
+},
+["Forkebomb - Sargeras"] = {
 },
 ["Yesitisi - Sargeras"] = {
 },
 ["Dracodrad - Sargeras"] = {
 },
 ["Daneyellsun - Illidan"] = {
+[2248] = {
+["2248:486200000:139500000:Archivist Coppermoss"] = {
+2248,
+0.4862,
+0.1395,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "Archivist Coppermoss",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "Archivist Coppermoss",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+[10] = nil --[[ skipped inline function ]],
+[15] = nil --[[ skipped inline function ]],
+},
+["world"] = {
+["onclick"] = nil --[[ skipped inline function ]],
+["tooltip_update"] = nil --[[ skipped inline function ]],
+["tooltip_show"] = nil --[[ skipped inline function ]],
+},
+["minimap"] = {
+["onclick"] = nil --[[ skipped inline function ]],
+["tooltip_update"] = nil --[[ skipped inline function ]],
+["tooltip_show"] = nil --[[ skipped inline function ]],
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+["2248:409100000:873500000:Archivist Rubbleglint"] = {
+2248,
+0.4091,
+0.8734999999999999,
+["arrivaldistance"] = 15,
+["crazy"] = true,
+["persistent"] = true,
+["desc"] = "Archivist Rubbleglint",
+["silent"] = true,
+["cleardistance"] = 10,
+["title"] = "Archivist Rubbleglint",
+["from"] = "TomTom/way",
+["callbacks"] = {
+["distance"] = {
+[10] = nil --[[ skipped inline function ]],
+[15] = nil --[[ skipped inline function ]],
+},
+["world"] = {
+["onclick"] = nil --[[ skipped inline function ]],
+["tooltip_update"] = nil --[[ skipped inline function ]],
+["tooltip_show"] = nil --[[ skipped inline function ]],
+},
+["minimap"] = {
+["onclick"] = nil --[[ skipped inline function ]],
+["tooltip_update"] = nil --[[ skipped inline function ]],
+["tooltip_show"] = nil --[[ skipped inline function ]],
+},
+},
+["minimap"] = true,
+["world"] = true,
+},
+},
 },
 ["Tahlro - Mal'Ganis"] = {
 },
-["Danedred - Sargeras"] = {
+["Rxforkebomb - Sargeras"] = {
 },
 ["Rxdaddyo - Sargeras"] = {
 },

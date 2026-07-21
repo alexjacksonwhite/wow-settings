@@ -52,10 +52,6 @@ local toggles = {
 	worldmap = L["WORLD_MAP"]
 }
 
-if E.Mists or E.Retail or E.Wrath then
-	toggles.achievement = L["ACHIEVEMENTS"]
-end
-
 if E.Mists or E.Retail then
 	toggles.alertframes = L["Alert Frames"]
 	toggles.archaeology = L["Archaeology Frame"]
@@ -72,8 +68,28 @@ if E.Mists or E.Retail then
 	toggles.guild = L["Guild"]
 end
 
-if E.Retail or E.TBC then
+if E.hasEditMode then
 	toggles.editor = L["Editor Manager"]
+end
+
+if E.Retail or E.Mists or E.TBC then
+	toggles.catalogShop = L["BLIZZARD_STORE"]
+end
+
+if E.Retail or E.Mists or E.Wrath then
+	toggles.achievement = L["ACHIEVEMENTS"]
+end
+
+if E.Wrath or E.TBC then
+	toggles.arena = L["Arena"]
+end
+
+if E.Mists or E.Wrath or E.TBC then
+	toggles.arenaRegistrar = L["Arena Registrar"]
+end
+
+if E.Classic or E.TBC then
+	toggles.craft = L["Craft"]
 end
 
 if not E.Retail then
@@ -91,13 +107,13 @@ if E.Retail then
 	toggles.azeriteEssence = L["Azerite Essence"]
 	toggles.azeriteRespec = L["AZERITE_RESPEC_TITLE"]
 	toggles.campsites = L["Campsite"]
-	toggles.catalogShop = L["BLIZZARD_STORE"]
 	toggles.chromieTime = L["Chromie Time Frame"]
 	toggles.cooldownManager = L["Cooldown Manager"]
 	toggles.contribution = L["Contribution"]
 	toggles.covenantPreview = L["Covenant Preview"]
 	toggles.covenantRenown = L["Covenant Renown"]
 	toggles.covenantSanctum = L["Covenant Sanctum"]
+	toggles.damageMeter = L["Damage Meter"]
 	toggles.deathRecap = L["DEATH_RECAP_TITLE"]
 	toggles.expansionLanding = L["Expansion Landing Page"]
 	toggles.garrison = L["GARRISON_LOCATION_TOOLTIP"]
@@ -123,12 +139,10 @@ if E.Retail then
 	toggles.torghastLevelPicker = L["Torghast Level Picker"]
 	toggles.weeklyRewards = L["Weekly Rewards"]
 elseif E.Mists then
-	toggles.arenaRegistrar = L["Arena Registrar"]
 	toggles.reforge = L["Reforge"]
 elseif E.Classic then
 	toggles.engraving = L["Engraving"]
 	toggles.battlefield = L["Battlefield"]
-	toggles.craft = L["Craft"]
 end
 
 local function ToggleSkins(value)

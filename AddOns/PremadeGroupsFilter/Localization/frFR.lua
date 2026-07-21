@@ -32,6 +32,7 @@ L["error.semantic.protected"] = "|cffff0000Erreur sémantique dans le filtre d�
 L["message.settingsupgraded"] = "Premade Groups Filter : paramètres migrés vers la version %s"
 L["message.sortingoverwritten"] = "Premade Groups Filter : l’ordre de tri des groupes prédéfinis par défaut a été remplacé par l’addon %s."
 L["message.sortingrestored"] = "Premade Groups Filter : l’ordre de tri des groupes prédéfinis par défaut a été restauré par l’addon %s."
+L["message.taint"] = "Premade Groups Filter: Les restrictions d’addons sont maintenant actives. Le chercheur de groupes a été modifié, ce qui peut provoquer des erreurs Lua. Un /reload est recommandé pour corriger cela."
 
 L["dialog.settings"] = GAMEMENU_OPTIONS
 L["dialog.reset"] = "Réinitialiser"
@@ -158,3 +159,10 @@ L["settings.cancelOldestApp.title"] = "Annuler la plus ancienne candidature"
 L["settings.cancelOldestApp.tooltip"] = "Si vous avez atteint le nombre maximal de candidatures en attente, cliquez sur un groupe pour annuler la candidature la plus ancienne, puis cliquez à nouveau pour postuler."
 L["settings.compactListEntries.title"] = "Entrées de liste compactes"
 L["settings.compactListEntries.tooltip"] = "Masque le style de jeu afin que les entrées de la liste des groupes prennent moins d’espace vertical (comme avant la mise à jour de prélancement de Midnight)."
+L["settings.groupAge.title"] = "Âge du groupe"
+L["settings.groupAge.tooltip"] = "Affiche l’âge d’un groupe à gauche du style de jeu. Ne peut pas être utilisé avec les entrées de liste compactes."
+L["settings.info.reload"] = "* Les modifications de ces options déclencheront un rechargement automatique de l’interface après la fermeture des paramètres."
+L["settings.warning.taint"] = "Cette option peut provoquer des erreurs Lua dans des situations restreintes comme les raids ou en combat."
+
+L["dialog.restriction.text"] = "Les restrictions de l'addon sont actives. Le filtrage peut provoquer des erreurs Lua."
+L["dialog.restriction.ok"] = "Filtrer quand même"

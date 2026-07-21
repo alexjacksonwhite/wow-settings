@@ -26,7 +26,6 @@ local format, gsub, ipairs, pairs, type = format, gsub, ipairs, pairs, type
 
 local UnitName = UnitName
 local UnitExists = UnitExists
-local UnitIsUnit = UnitIsUnit
 local UnitIsFriend = UnitIsFriend
 local UnitIsPlayer = UnitIsPlayer
 
@@ -249,47 +248,131 @@ local TESTERS = {
 	'|T134297:15:15:0:0:64:64:5:59:5:59|t |cffFF7D0ABladesdruid|r - AKA SUPERBEAR',
 }
 
+-- Automated by Discord Bot
 local DONATORS = {
-	'Dandruff',
-	'Tobur/Tarilya',
-	'Netu',
-	'Alluren',
-	'Thorgnir',
-	'Emalal',
-	'Bendmeova',
-	'Curl',
-	'Zarac',
-	'Emmo',
-	'Oz',
-	'Hawké',
-	'Aynya',
-	'Tahira',
-	'Karsten Lumbye Thomsen',
-	'Thomas B. aka Pitschiqüü',
-	'Sea Garnet',
-	'Paul Storry',
-	'Azagar',
-	'Archury',
-	'Donhorn',
-	'Woodson Harmon',
-	'Phoenyx',
-	'Feat',
-	'Konungr',
-	'Leyrin',
-	'Dragonsys',
-	'Tkalec',
-	'Paavi',
-	'Giorgio',
-	'Bearscantank',
-	'Eidolic',
-	'Cosmo',
-	'Adorno',
-	'Domoaligato',
-	'Smorg',
-	'Pyrokee',
-	'Portable',
-	'Ithilyn'
+	'A.L.K',
+	'Admiral Adonis',
+	'agaeon',
+	'agirun',
+	'Alebringer',
+	'Amenitra',
+	'Amialla',
+	'Arganox',
+	'Axiom / Mac',
+	'Azcath',
+	'Azoth',
+	'Baraius',
+	'Barbs / Cheresnish',
+	'Baturios',
+	'Big_Neil',
+	'Bigity',
+	'Blackbriar',
+	'boots',
+	'Boroak',
+	'Brian',
+	'Bryan',
+	'bugX3D',
+	'Busi',
+	'Caedis',
+	'Celd',
+	'Chay',
+	'chomptrelle',
+	'Churi',
+	'Clack',
+	'Daldis',
+	'dalla',
+	'Darken',
+	'Deb Null',
+	'Demona',
+	'Dodgen',
+	'Dwake',
+	'Eazi',
+	'enny',
+	'Exuperjun',
+	'eXxe',
+	'Fafnyir',
+	'Fleathulhu',
+	'Fliipsy',
+	'Garrek_',
+	'Gelb',
+	'Gina',
+	'Hauke',
+	'Helleron',
+	'Hurtrus',
+	'Hyakume',
+	'IHealDrunk',
+	'Ivikatasha',
+	'Jiberish',
+	'Jimfro',
+	'Kaadan',
+	'Kaizers',
+	'Kathelylaise',
+	'knetik',
+	'Knowledge',
+	'Laevy',
+	'LeThumper',
+	'Lis',
+	'Liue',
+	'Lufifi',
+	'Lyfa',
+	'Malus',
+	'mental1082',
+	'Method',
+	'MollyRazor',
+	'Moranir',
+	'mrkhaglund',
+	'Mynty',
+	'Naerstie',
+	'Naina',
+	'Navallax',
+	'Nec',
+	'nKr',
+	'Ogion',
+	'Ohno',
+	'Papi Grande',
+	'Paulus',
+	'peppermint',
+	'pk',
+	'Praeses',
+	'Rage',
+	'Raven',
+	'Rhyster',
+	'riccochet',
+	'Rolfrudiger',
+	'Saisen',
+	'Seajay',
+	'Sean',
+	'Seanability',
+	'Sentox',
+	'Shak',
+	'Sherrie',
+	'Shikarr',
+	'Skewter the Tooter',
+	'Slabic',
+	'Smazo',
+	'Smilezhi',
+	'Smoxx',
+	'Spectre',
+	'Stoned',
+	'Tergl',
+	'Tieglin / Konstantina',
+	'Tinowar',
+	'Trenchy',
+	'ultramatt',
+	'Vdera',
+	'Verex',
+	'Vex',
+	'Vuhnylla',
+	'Vyn',
+	'Wonder',
+	'Wulfsie',
+	'Xengeance',
+	'Xiang yama',
+	'Zeek',
+	'zetsubou',
+	'zodiAken',
 }
+-- End of automation
 
 local CREDITS_OVERRIDE = {
 	['Simpy but my name needs to be longer.'] = 'Simpy',
@@ -305,7 +388,6 @@ end
 
 sort(DEVELOPERS, SortList)
 sort(TESTERS, SortList)
-sort(DONATORS, SortList)
 
 local DEVELOPER_STRING = tconcat(DEVELOPERS, '|n')
 local TESTER_STRING = tconcat(TESTERS, '|n')
@@ -342,7 +424,7 @@ for index, data in next, {
 	E.Options.args.info.args.main.args[data.key].focusSelect = true
 end
 
-local credits = ('*%s|r|cFFffffff below.  Made with|r |cFFff75dd<3|r |cFFffffffby the Tukui Community.|r'):gsub('*', E.InfoColor)
+local credits = (L["*%s|r|cFFffffff below.  Made with|r |cFFff75dd<3|r |cFFffffffby the Tukui Community.|r"]):gsub('*', E.InfoColor)
 E.Options.args.info.args.credits = ACH:Group(format(credits, L["Credits"]), nil, 10)
 E.Options.args.info.args.credits.inline = true
 E.Options.args.info.args.credits.args.string = ACH:Description(L["ELVUI_CREDITS"], 1, 'medium')
@@ -362,9 +444,9 @@ E.Options.args.info.args.credits.args.donators.args.string = ACH:Description(DON
 --Create Profiles Table
 E.Options.args.profiles = ACH:Group(L["Profiles"], nil, 4, 'tab')
 E.Options.args.profiles.args.desc = ACH:Description(L["This feature will allow you to transfer settings to other characters."], 0)
-E.Options.args.profiles.args.distributeProfile = ACH:Execute(L["Share Profile"], L["Sends your current profile to your target."], 1, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name) elseif server then D:Distribute(name, true) end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
-E.Options.args.profiles.args.distributePrivate = ACH:Execute(L["Share Private"], nil, 2, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name, false, 'private') elseif server then D:Distribute(name, true, 'private') end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
-E.Options.args.profiles.args.distributeGlobal = ACH:Execute(L["Share Global"], nil, 3, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name, false, 'global') elseif server then D:Distribute(name, true, 'global') end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
+E.Options.args.profiles.args.distributeProfile = ACH:Execute(L["Share Profile"], L["Sends your current profile to your target."], 1, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or E:UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name) elseif server then D:Distribute(name, true) end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
+E.Options.args.profiles.args.distributePrivate = ACH:Execute(L["Share Private"], nil, 2, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or E:UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name, false, 'private') elseif server then D:Distribute(name, true, 'private') end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
+E.Options.args.profiles.args.distributeGlobal = ACH:Execute(L["Share Global"], nil, 3, function() if not UnitExists('target') or not UnitIsPlayer('target') or not UnitIsFriend('player', 'target') or E:UnitIsUnit('player', 'target') then E:Print(L["You must be targeting a player."]) return end local name, server = UnitName('target') if name and (not server or server == '') then D:Distribute(name, false, 'global') elseif server then D:Distribute(name, true, 'global') end end, nil, nil, nil, nil, nil, function() return not E.global.general.allowDistributor end)
 E.Options.args.profiles.args.allowDistributor = ACH:Toggle(L["Allow Sharing"], L["Both users will need this option enabled."], 4, nil, nil, nil, function() return E.global.general.allowDistributor end, function(_, value) E.global.general.allowDistributor = value; D:UpdateSettings() end)
 E.Options.args.profiles.args.spacer = ACH:Spacer(10)
 
@@ -601,6 +683,7 @@ do -- Module Copy
 		config.args.barPet.name = L["Pet Bar"]
 		config.args.stanceBar.name = L["Stance Bar"]
 		config.args.microbar.name = L["Micro Bar"]
+		config.args.totemBar.name = L["Totem Bar"]
 		config.args.extraActionButton.name = L["Boss Button"]
 		config.args.vehicleExitButton.name = L["Vehicle Exit"]
 		config.args.zoneActionButton.name = L["Zone Ability"]
@@ -627,9 +710,13 @@ do -- Module Copy
 		MC:AddConfigOptions(P.bags, config, 'bags')
 
 		config.args.ignoredItems = nil
+		config.args.shownBags = nil
+
 		config.args.colors.name = L["Colors"]
 		config.args.bagBar.name = L["Bag Bar"]
 		config.args.split.name = L["Split"]
+		config.args.spinner.name = L["Sort Spinner"]
+		config.args.autoToggle.name = L["Auto Toggle"]
 		config.args.vendorGrays.name = L["Vendor Grays"]
 
 		return config
@@ -641,14 +728,30 @@ do -- Module Copy
 
 		MC:AddConfigOptions(P.chat, config, 'chat')
 
+		config.args.channelAlerts.name = L["Channel Alerts"]
+		config.args.showHistory.name = L["Display Types"]
+
 		return config
 	end
 
 	--Cooldowns
 	local function CreateCooldownConfig()
-		local config = MC:CreateModuleConfigGroup(L["Cooldown Text"], 'cooldown')
+		local config = MC:CreateModuleConfigGroup(L["Cooldown & Duration"], 'cooldown')
 
 		MC:AddConfigOptions(P.cooldown, config, 'cooldown')
+
+		config.args.global.name = L["Global"]
+		config.args.auras.name = L["BUFFOPTIONS_LABEL"]
+		config.args.actionbar.name = L["ActionBars"]
+		config.args.bags.name = L["Bags"]
+		config.args.nameplates.name = L["Nameplates"]
+		config.args.unitframe.name = L["UnitFrames"]
+		config.args.aurabars.name = L["Aura Bars"]
+		config.args.auraindicator.name = L["Aura Indicator"]
+		config.args.cdmanager.name = L["Cooldown Manager"]
+		config.args.totemtracker.name = L["Totem Tracker"]
+		config.args.bossbutton.name = L["Boss Button"]
+		config.args.zonebutton.name = L["Zone Button"]
 
 		return config
 	end
@@ -665,6 +768,7 @@ do -- Module Copy
 		config.args.honor.name = L["Honor"]
 		config.args.threat.name = L["Threat"]
 		config.args.azerite.name = L["Azerite"]
+		config.args.petExperience.name = L["Pet Experience"]
 
 		return config
 	end
@@ -676,6 +780,7 @@ do -- Module Copy
 		MC:AddConfigOptions(P.datatexts, config, 'datatexts')
 
 		config.args.panels = ACH:Toggle(L["Panels"], nil, 2)
+		config.args.battlePanel.name = L["Battlegrounds"]
 
 		return config
 	end
@@ -690,6 +795,23 @@ do -- Module Copy
 		config.args.minimap.name = L["Minimap"]
 		config.args.totems.name = L["Class Totems"]
 		config.args.itemLevel.name = L["Item Level"]
+		config.args.addonCompartment.name = L["Addon Compartment"]
+		config.args.bottomPanelSettings.name = L["Bottom Panel"]
+		config.args.classColors.name = L["Custom Class Colors"]
+		config.args.cooldownManager.name = L["Cooldown Manager"]
+		config.args.customGlow.name = L["Custom Glow"]
+		config.args.fonts.name = L["Fonts"]
+		config.args.guildBank.name = L["Guild Bank"]
+		config.args.lootRoll.name = L["Loot Roll"]
+		config.args.privateRaidWarning.name = L["Raid Warning"]
+		config.args.queueStatus.name = L["Queue Status"]
+		config.args.raidUtility.name = L["RAID_CONTROL"]
+		config.args.rotationAssist.name = L["Rotation Assist"]
+		config.args.topPanelSettings.name = L["Top Panel"]
+
+		-- these are acutally in Auras section
+		config.args.privateAuras.name = L["Private Auras"]
+		config.args.debuffColors.name = L["Debuff Colors"]
 
 		return config
 	end
@@ -707,6 +829,8 @@ do -- Module Copy
 		config.args.clickSize.name = L["Clickable Size"]
 		config.args.colors.name = L["Colors"]
 		config.args.visibility.name = L["Visibility"]
+		config.args.enviromentConditions.name = L["Environment Conditions"]
+		config.args.widgets.name = L["Widget"]
 
 		-- Modify Tables
 		config.args.filters = nil
@@ -735,6 +859,7 @@ do -- Module Copy
 		config.args.visibility.name = L["Visibility"]
 		config.args.healthBar.name = L["Health Bar"]
 		config.args.factionColors.name = L["Custom Faction Colors"]
+		config.args.itemCount.name = L["Item Count"]
 
 		return config
 	end
@@ -744,6 +869,10 @@ do -- Module Copy
 		local config = MC:CreateModuleConfigGroup(L["UnitFrames"], 'unitframe')
 
 		MC:AddConfigOptions(P.unitframe, config, 'unitframe')
+
+		config.args.altManaPowers.name = L["Additional Power"]
+		config.args.modifiers.name = L["Filter Modifiers"]
+		config.args.filters.name = L["Filters"]
 
 		config.args.colors = ACH:Group(L["Colors"], nil, -9, nil, function(info) return E.global.profileCopy.unitframe[info[#info-1]][info[#info]] end, function(info, value) E.global.profileCopy.unitframe[info[#info-1]][info[#info]] = value; end)
 		config.args.colors.inline = true
@@ -757,6 +886,9 @@ do -- Module Copy
 		config.args.colors.args.frameGlow.name = L["Frame Glow"]
 		config.args.colors.args.debuffHighlight.name = L["Debuff Highlighting"]
 		config.args.colors.args.powerPrediction.name = L["Power Prediction"]
+		config.args.colors.args.empoweredCast.name = L["Empower Stages"]
+		config.args.colors.args.happiness.name = L["Pet Happiness"]
+		config.args.colors.args.healthBreak.name = L["Health Breakpoint"]
 		config.args.colors.args.selection.name = L["Selection"]
 		config.args.colors.args.threat.name = L["Threat"]
 
@@ -815,14 +947,14 @@ do -- Module Copy
 	E.Options.args.profiles.args.modulecopy.args.movers.args = MC:CreateMoversConfigGroup()
 
 	E.Options.args.profiles.args.modulereset = ACH:Group(L["Module Reset"], nil, 6, 'tab', nil, nil, nil, nil, function(info) E:CopyTable(E.db[info[#info]], P[info[#info]]) end)
-	E.Options.args.profiles.args.modulereset.args.intro = ACH:Description(L["This section will help reset specfic settings back to default."], 1)
+	E.Options.args.profiles.args.modulereset.args.intro = ACH:Description(L["This section will help reset specific settings back to default."], 1)
 	E.Options.args.profiles.args.modulereset.args.space1 = ACH:Spacer(2)
 	E.Options.args.profiles.args.modulereset.args.general = ACH:Execute(L["General"], nil, 3, nil, nil, L["Are you sure you want to reset General settings?"])
 	E.Options.args.profiles.args.modulereset.args.actionbar = ACH:Execute(L["ActionBars"], nil, 4, nil, nil, L["Are you sure you want to reset ActionBars settings?"])
 	E.Options.args.profiles.args.modulereset.args.bags = ACH:Execute(L["Bags"], nil, 5, nil, nil, L["Are you sure you want to reset Bags settings?"])
 	E.Options.args.profiles.args.modulereset.args.auras = ACH:Execute(L["Auras"], nil, 6, nil, nil, L["Are you sure you want to reset Auras settings?"])
 	E.Options.args.profiles.args.modulereset.args.chat = ACH:Execute(L["Chat"], nil, 7, nil, nil, L["Are you sure you want to reset Chat settings?"])
-	E.Options.args.profiles.args.modulereset.args.cooldown = ACH:Execute(L["Cooldown Text"], nil, 8, nil, nil, L["Are you sure you want to reset Cooldown settings?"])
+	E.Options.args.profiles.args.modulereset.args.cooldown = ACH:Execute(L["Cooldown & Duration"], nil, 8, nil, nil, L["Are you sure you want to reset Cooldown settings?"])
 	E.Options.args.profiles.args.modulereset.args.databars = ACH:Execute(L["DataBars"], nil, 9, nil, nil, L["Are you sure you want to reset DataBars settings?"])
 	E.Options.args.profiles.args.modulereset.args.datatexts = ACH:Execute(L["DataTexts"], nil, 10, nil, nil, L["Are you sure you want to reset DataTexts settings?"])
 	E.Options.args.profiles.args.modulereset.args.nameplates = ACH:Execute(L["Nameplates"], nil, 11, nil, nil, L["Are you sure you want to reset NamePlates settings?"])

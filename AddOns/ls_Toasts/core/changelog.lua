@@ -6,7 +6,10 @@ local _G = getfenv(0)
 
 -- Mine
 E.CHANGELOG = [[
-### Transmogrification
+- Added 12.0.7 support.
+- Updated Traditional Chinese translation. Translated by BNS333@Curse.
 
-- Fixed an issue that prevented transmog toasts from working altogether.
+### Loot (Currency)
+
+- Fixed the Ritual Site scoreboard spam.
 ]]

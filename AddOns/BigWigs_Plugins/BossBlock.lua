@@ -33,6 +33,10 @@ plugin.defaultDB = {
 	toastsColor = {0.2, 1, 1},
 	blockZoneInToasts = true,
 }
+plugin.defaultGlobalDB = {
+	watchedMovies = {},
+	tableNeedsCopied = true,
+}
 
 --------------------------------------------------------------------------------
 -- Locals
@@ -47,16 +51,14 @@ local isTestBuild = loader.isTestBuild
 local isClassic = loader.isClassic
 local isVanilla = loader.isVanilla
 local GetSubZoneText = GetSubZoneText
-local TalkingHeadLineInfo = C_TalkingHead and C_TalkingHead.GetCurrentLineInfo
-local GetNextToastToDisplay = C_EventToastManager and C_EventToastManager.GetNextToastToDisplay
-local RemoveCurrentToast = C_EventToastManager and C_EventToastManager.RemoveCurrentToast
-local IsEncounterInProgress = C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress or IsEncounterInProgress -- XXX 12.0 compat
+local IsEncounterInProgress = BigWigsLoader.IsEncounterInProgress
 local SetCVar = C_CVar.SetCVar
 local GetCVar = C_CVar.GetCVar
 local GetTime = GetTime
 local RestoreAll
 local hideQuestTrackingTooltips = false
 local activatedModules = {}
+local modulesBlockingEmotes = {}
 local latestKill = {}
 local bbFrame = CreateFrame("Frame")
 bbFrame:Hide()
@@ -72,7 +74,7 @@ plugin.pluginOptions = {
 	desc = L.bossBlockDesc,
 	type = "group",
 	childGroups = "tab",
-	order = 13,
+	order = 14,
 	get = function(info)
 		return plugin.db.profile[info[#info]]
 	end,
@@ -317,6 +319,18 @@ do
 end
 
 do
+	local function CopyTable(settingsTable)
+		local copy = {}
+		for key, value in next, settingsTable do
+			if type(value) == "table" then
+				copy[key] = CopyTable(value)
+			else
+				copy[key] = value
+			end
+		end
+		return copy
+	end
+
 	local function updateProfile()
 		local db = plugin.db.profile
 
@@ -325,7 +339,25 @@ do
 			if defaultType == "nil" then
 				db[k] = nil
 			elseif type(v) ~= defaultType then
-				db[k] = plugin.defaultDB[k]
+				if defaultType == "table" then
+					db[k] = CopyTable(plugin.defaultDB[k])
+				else
+					db[k] = plugin.defaultDB[k]
+				end
+			end
+		end
+
+		local globalDB = plugin.db.global
+		for k, v in next, globalDB do
+			local defaultType = type(plugin.defaultGlobalDB[k])
+			if defaultType == "nil" then
+				globalDB[k] = nil
+			elseif type(v) ~= defaultType then
+				if defaultType == "table" then
+					globalDB[k] = CopyTable(plugin.defaultGlobalDB[k])
+				else
+					globalDB[k] = plugin.defaultGlobalDB[k]
+				end
 			end
 		end
 
@@ -349,9 +381,16 @@ do
 	function plugin:OnPluginEnable()
 		self:RegisterMessage("BigWigs_OnBossEngage", "OnEngage")
 		self:RegisterMessage("BigWigs_OnBossEngageMidEncounter", "OnEngage")
+		self:RegisterMessage("BigWigs_BlockBossEmotes", "BlockEmotes")
+		self:RegisterMessage("BigWigs_AllowBossEmotes", "AllowEmotes")
 		self:RegisterMessage("BigWigs_OnBossDisable")
 		self:RegisterMessage("BigWigs_OnBossWipe", "BigWigs_OnBossDisable")
 		self:RegisterMessage("BigWigs_ProfileUpdate", updateProfile)
+		if self.db.global.tableNeedsCopied then -- XXX temp 12.0.1
+			self.db.global.tableNeedsCopied = false
+			self.db.global.watchedMovies = CopyTable(loader.db.global.watchedMovies)
+			loader.db.global.watchedMovies = nil
+		end
 		updateProfile()
 
 		nemesisBoxes = 0
@@ -418,6 +457,7 @@ end
 
 function plugin:OnPluginDisable()
 	activatedModules = {}
+	modulesBlockingEmotes = {}
 	latestKill = {}
 	RestoreAll(self)
 
@@ -470,12 +510,19 @@ do
 		end
 	end
 	local branSkills = {
-		[222]=true,[217]=true,[212]=true,[260]=true,[220]=true,[219]=true,[218]=true,[221]=true,[223]=true,
-		[213]=true,[215]=true,[178]=true,[209]=true,[214]=true,[216]=true,
-		[208]=true,[211]=true,[224]=true,[225]=true,[210]=true,
-		[279]=true,[280]=true,[281]=true,[282]=true,[283]=true,[284]=true,[285]=true,[286]=true,
+		[178]=true,[208]=true,[209]=true,[210]=true,[211]=true,[212]=true,[213]=true,[214]=true,[215]=true,
+		[216]=true,[217]=true,[218]=true,[219]=true,[220]=true,[221]=true,[222]=true,[223]=true,[224]=true,
+		[225]=true,[260]=true,[279]=true,[280]=true,[281]=true,[282]=true,[283]=true,[284]=true,[285]=true,
+		[286]=true,
+	}
+	local valeeraSkills = {
+		[343]=true,[344]=true,[345]=true,[346]=true,[347]=true,[348]=true,[349]=true,[350]=true,[351]=true,
+		[352]=true,[353]=true,[354]=true,[355]=true,[356]=true,[357]=true,[358]=true,[359]=true,[360]=true,
+		[361]=true,[362]=true,[363]=true,[364]=true,[365]=true,[366]=true,[367]=true,[368]=true,[369]=true,
 	}
 	local nemesisBoxCounts = {0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4}
+	local GetNextToastToDisplay = C_EventToastManager and C_EventToastManager.GetNextToastToDisplay
+	local RemoveCurrentToast = C_EventToastManager and C_EventToastManager.RemoveCurrentToast
 	function plugin:DISPLAY_EVENT_TOASTS()
 		local tbl = GetNextToastToDisplay()
 		if tbl then
@@ -492,7 +539,7 @@ do
 					tbl.subtitle = CL.other:format(tbl.title, tbl.subtitle) -- Combine, without uppercase
 					tbl.title = nil
 					tbl.bwDuration = 4
-					self:SimpleTimer(function() printMessage(self, tbl) end, 5) -- Delay a little bit after the boss dies
+					self:SimpleTimer(function() printMessage(self, tbl) end, 6) -- Delay a little bit after the boss dies
 				elseif tbl.eventToastID == 185 then -- Vault upgraded
 					-- tbl.title is "GREAT VAULT SLOT UPGRADED"
 					-- tbl.subtitle is a random item to fetch ilvl info from "[Leggings of the Greatlynx]"
@@ -567,9 +614,13 @@ do
 					tbl.title = nil
 					tbl.bwDuration = 3
 					printMessage(self, tbl)
-				elseif branSkills[tbl.eventToastID] then -- Brann Ability, Brann power increase
+				elseif branSkills[tbl.eventToastID] or valeeraSkills[tbl.eventToastID] then -- Ability / power increase
+					-- Brann
 					-- tbl.title is "Combat Curios" / "Explorer's Ammunition Journal"
 					-- tbl.subtitle is "Brann Ability Unlocked!" / "Brann's power increased!"
+					-- Valeera
+					-- tbl.title is "Unrelenting" / "Uncrowned's Alchemical Codex"
+					-- tbl.subtitle is "Valeera Ability Unlocked!" / "Valeera's power increased!"
 					tbl.subtitle = CL.other:format(tbl.subtitle, tbl.title) -- Combine, without uppercase
 					tbl.title = nil
 					tbl.bwDuration = 3
@@ -610,21 +661,34 @@ do
 						printMessage(self, tbl)
 					else -- After a boss kill
 						tbl.subtitle = CL.other:format(L.newRespawnPoint, latestKill[3]) -- New Respawn Point: Boss Name
-						self:SimpleTimer(function() printMessage(self, tbl) end, 1) -- Delay a little after the boss kill
+						self:SimpleTimer(function() printMessage(self, tbl) end, 3) -- Delay a little after the boss kill
 					end
-				elseif tbl.eventToastID == 339 then -- A Flickergate Has Manifested Within
+				elseif tbl.eventToastID == 339 or tbl.eventToastID == 370 then -- Delve Spoils Within
+					-- 339: A Flickergate Has Manifested Within
+					-- 370: A Sanctified Banner Has Manifested Within
 					tbl.subtitle = tbl.title
 					tbl.title = nil
 					tbl.bwDuration = 3
 					printMessage(self, tbl)
-				elseif tbl.eventToastID == 337 or tbl.eventToastID == 338 then -- Flickering Spoils
-					-- 337 tbl.title is "Flickering Spoils Will Manifest Upon Delve Completion"
-					-- 338 tbl.title is "Shadowed Flickering Spoils Will Manifest Upon Delve Completion"
+				elseif tbl.eventToastID == 337 or tbl.eventToastID == 338 or tbl.eventToastID == 371 or tbl.eventToastID == 372 then -- Delve Spoils Found
+					-- 337: Flickering Spoils Will Manifest Upon Delve Completion
+					-- 338: Shadowed Flickering Spoils Will Manifest Upon Delve Completion
+					-- 371: Grand Sanctified Spoils Will Manifest Upon Delve Completion
+					-- 372: Sanctified Spoils Will Manifest Upon Delve Completion
 					tbl.subtitle = tbl.title
 					tbl.title = nil
 					tbl.bwDuration = 3
 					printMessage(self, tbl)
 				else -- Something we don't support, pass to Blizz to process
+					local msgTable = {"eventToastID", tbl.eventToastID, "title", tbl.title}
+					for k, v in next, tbl do
+						if k ~= "eventToastID" and k ~= "title" then
+							msgTable[#msgTable+1] = k
+							msgTable[#msgTable+1] = tostring(v)
+						end
+					end
+					local msg = table.concat(msgTable, "#")
+					self:Debug("Toast", msg)
 					return
 				end
 				RemoveCurrentToast()
@@ -641,7 +705,7 @@ do
 					tbl.bwDone = true
 					if not delayedTbl.bwTimer then
 						delayedTbl.bwTimer = true
-						self:SimpleTimer(function() printMessage(self, delayedTbl) end, 5)
+						self:SimpleTimer(function() printMessage(self, delayedTbl) end, 6)
 					end
 					local itemLevel = success and GetDetailedItemLevelInfo(tbl.title) or 0
 					tbl.subtitle = L.itemLevel:format(itemLevel)
@@ -676,12 +740,20 @@ do
 	do
 		local function EditEmotesOnPTR(event, msg, playerName, _, ...)
 			msg = "BigWigs PTR [E]: ".. msg
-			RaidBossEmoteFrame_OnEvent(RaidBossEmoteFrame, event, msg, playerName, 3, ...) -- We don't need emotes lasting 10 sec, reduce to 3
+			if RaidBossEmoteFrame_OnEvent then
+				RaidBossEmoteFrame_OnEvent(RaidBossEmoteFrame, event, msg, playerName, 3, ...) -- We don't need emotes lasting 10 sec, reduce to 3
+			else
+				RaidWarningFrame:OnEvent(event, msg, playerName, 3, ...) -- We don't need emotes lasting 10 sec, reduce to 3
+			end
 		end
 
 		local function EditWhispersOnPTR(event, msg, playerName, _, ...)
 			msg = "BigWigs PTR [W]: ".. msg
-			RaidBossEmoteFrame_OnEvent(RaidBossEmoteFrame, event, msg, playerName, 3, ...)
+			if RaidBossEmoteFrame_OnEvent then
+				RaidBossEmoteFrame_OnEvent(RaidBossEmoteFrame, event, msg, playerName, 3, ...) -- We don't need emotes lasting 10 sec, reduce to 3
+			else
+				RaidWarningFrame:OnEvent(event, msg, playerName, 3, ...) -- We don't need emotes lasting 10 sec, reduce to 3
+			end
 		end
 
 		local riskyAchievementCategories = {
@@ -689,22 +761,35 @@ do
 			[15522] = true, -- Delves
 		}
 		function plugin:OnEngage(_, module)
-			if not module or (not module:GetJournalID() and not module:GetAllowWin()) or module.worldBoss then return end
+			if module:IsWorldModule() or module:IsTrashModule() or (not module:GetJournalID() and not module:GetAllowWin()) then return end
 			if next(activatedModules) then
 				activatedModules[module] = true
 				return
 			else
+				for storedModule in next, modulesBlockingEmotes do
+					self:AllowEmotes(nil, storedModule)
+				end
 				activatedModules[module] = true
 			end
 
 			if isTestBuild then -- Don't block emotes on WoW PTR
-				KillEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
-				KillEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				if RaidBossEmoteFrame then
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				else
+					KillEvent(RaidWarningFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
+				end
 				self:RegisterEvent("RAID_BOSS_EMOTE", EditEmotesOnPTR)
 				self:RegisterEvent("RAID_BOSS_WHISPER", EditWhispersOnPTR)
 			elseif self.db.profile.blockEmotes then
-				KillEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
-				KillEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				if RaidBossEmoteFrame then
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				else
+					KillEvent(RaidWarningFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
+				end
 			end
 			if self.db.profile.blockGarrison and not isClassic then
 				KillEvent(AlertFrame, "GARRISON_MISSION_FINISHED")
@@ -771,23 +856,11 @@ do
 						frame:SetAlpha(0) -- XXX FIXME
 					end
 				end
-			elseif not isVanilla then
-				local frame = Questie_BaseFrame or WatchFrame
+			else
+				local frame = Questie_BaseFrame or WatchFrame or QuestWatchFrame -- Questie, Vanilla/TBC, Wrath+
 				if type(frame) == "table" and type(frame.GetObjectType) == "function" then
-					local trackedAchievements = GetTrackedAchievements and GetTrackedAchievements()
+					local trackedAchievements = type(GetTrackedAchievements) == "function" and GetTrackedAchievements()
 					if not restoreObjectiveTracker and self.db.profile.blockObjectiveTracker and not trackedAchievements and not bbFrame.IsProtected(frame) then
-						restoreObjectiveTracker = bbFrame.GetParent(frame)
-						if restoreObjectiveTracker then
-							bbFrame.SetFixedFrameStrata(frame, true) -- Changing parent would change the strata & level, lock it first
-							bbFrame.SetFixedFrameLevel(frame, true)
-							bbFrame.SetParent(frame, bbFrame)
-						end
-					end
-				end
-			elseif isVanilla then
-				local frame = Questie_BaseFrame or QuestWatchFrame
-				if type(frame) == "table" and type(frame.GetObjectType) == "function" then
-					if not restoreObjectiveTracker and self.db.profile.blockObjectiveTracker and not bbFrame.IsProtected(frame) then
 						restoreObjectiveTracker = bbFrame.GetParent(frame)
 						if restoreObjectiveTracker then
 							bbFrame.SetFixedFrameStrata(frame, true) -- Changing parent would change the strata & level, lock it first
@@ -802,8 +875,13 @@ do
 
 	function RestoreAll(self)
 		-- blockEmotes
-		RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
-		RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+		if RaidBossEmoteFrame then
+			RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
+			RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+		else
+			RestoreEvent(RaidWarningFrame, "RAID_BOSS_EMOTE")
+			RestoreEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
+		end
 		if isTestBuild then
 			self:UnregisterEvent("RAID_BOSS_EMOTE")
 			self:UnregisterEvent("RAID_BOSS_WHISPER")
@@ -850,14 +928,47 @@ do
 			restoreObjectiveTracker = nil
 		end
 	end
+
+	function plugin:BlockEmotes(_, module)
+		if self.db.profile.blockEmotes and (module:IsWorldModule() or module:IsTrashModule()) and not next(activatedModules) then
+			if not next(modulesBlockingEmotes) then
+				if RaidBossEmoteFrame then
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				else
+					KillEvent(RaidWarningFrame, "RAID_BOSS_EMOTE")
+					KillEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
+				end
+			end
+			modulesBlockingEmotes[module] = true
+		end
+	end
+
+	function plugin:AllowEmotes(_, module)
+		if modulesBlockingEmotes[module] and (module:IsWorldModule() or module:IsTrashModule()) and not next(activatedModules) then
+			modulesBlockingEmotes[module] = nil
+			if not next(modulesBlockingEmotes) then
+				if RaidBossEmoteFrame then
+					RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_EMOTE")
+					RestoreEvent(RaidBossEmoteFrame, "RAID_BOSS_WHISPER")
+				else
+					RestoreEvent(RaidWarningFrame, "RAID_BOSS_EMOTE")
+					RestoreEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
+				end
+			end
+		end
+	end
 end
 
 function plugin:BigWigs_OnBossDisable(_, module)
-	if not module or (not module:GetJournalID() and not module:GetAllowWin()) or module.worldBoss then return end
-	activatedModules[module] = nil
-	if not next(activatedModules) then
-		activatedModules = {}
-		RestoreAll(self)
+	if activatedModules[module] then
+		activatedModules[module] = nil
+		if not next(activatedModules) then
+			activatedModules = {}
+			RestoreAll(self)
+		end
+	else
+		self:AllowEmotes(nil, module)
 	end
 end
 
@@ -868,19 +979,21 @@ end
 do
 	-- Talking Head blocking
 	local known = {
-		-- Black Rook Hold
+		-- Legion/Seat of the Triumvirate [Dungeon]
+		[87083]=true,
+		-- Legion/Black Rook Hold
 		[54567]=true,[54552]=true,[54566]=true,[54511]=true,[57890]=true,[54540]=true,
 		[54527]=true,[70619]=true,[70621]=true,[70623]=true,[70625]=true,[70627]=true,
-		-- Court of Stars
+		-- Legion/Court of Stars
 		[70615]=true,[70199]=true,[70198]=true,[70197]=true,[70193]=true,
 		[70195]=true,[70196]=true,[70192]=true,[70194]=true,
-		-- Darkheart Thicket
+		-- Legion/Darkheart Thicket
 		[54459]=true,[54460]=true,[54461]=true,[54462]=true,[54463]=true,
 		[54464]=true,[54465]=true,[54466]=true,[54467]=true,[70601]=true,
 		[70603]=true,[70607]=true,
-		-- Halls of Valor
+		-- Legion/Halls of Valor
 		[57160]=true,[57159]=true,[57162]=true,[68701]=true,[57161]=true,
-		-- Neltharion's Lair
+		-- Legion/Neltharion's Lair
 		[54610]=true,[54608]=true,[54697]=true,[54708]=true,[54709]=true,
 		[54718]=true,[54719]=true,[54720]=true,[58102]=true,[58104]=true,
 
@@ -976,6 +1089,25 @@ do
 		-- Operation: Floodgate
 		[269139]=true,[269140]=true,[269141]=true,[269142]=true,[269143]=true,[269144]=true,[269145]=true,[269146]=true,
 		[269150]=true,[269152]=true,
+
+		-- Midnight/Den of Nalorakk [Dungeon]
+		[307905]=true,[307906]=true,[307907]=true,[307909]=true,[307910]=true,[307908]=true,[307900]=true,[307902]=true,
+		-- Midnight/Maisara Caverns [Dungeon]
+		[301692]=true,[301694]=true,[301695]=true,[301697]=true,[301732]=true,[301734]=true,[301735]=true,[301635]=true,
+		[301636]=true,[301637]=true,[301641]=true,
+		-- Midnight/The Blinding Vale [Dungeon]
+		[300142]=true,[300143]=true,[300145]=true,[300148]=true,[300152]=true,
+		-- Midnight/Nexus-Point Xenas [Dungeon]
+		[308122]=true,[308123]=true,
+		-- Midnight/Voidscar Arena [Dungeon]
+		[308433]=true,[308351]=true,
+		-- Midnight/Altar of Fangs [Dungeon]
+		[345108]=true,[344783]=true,[345112]=true,[344971]=true,[344862]=true,[344910]=true,[344908]=true,[344609]=true,[344660]=true,
+		[344969]=true,[345031]=true,[344973]=true,[344615]=true,[344896]=true,[345003]=true,[344719]=true,[344808]=true,
+		-- Midnight/The Voidspire [Raid]
+		[316005]=true,[316006]=true,[316007]=true,[316008]=true,[316009]=true,[316010]=true,[303419]=true,[303420]=true,[303421]=true,
+		-- Midnight/The Dreamrift [Raid]
+		[299649]=true,[299650]=true,[299651]=true,[299652]=true,[299653]=true,[299655]=true,[299656]=true,
 	}
 
 	local lookup = {
@@ -991,13 +1123,19 @@ do
 		[152] = 5, -- Visions of N'Zoth
 		[205] = 1, -- Follower Dungeon
 	}
+	local TalkingHeadLineInfo = C_TalkingHead and C_TalkingHead.GetCurrentLineInfo
 	function plugin:TALKINGHEAD_REQUESTED()
 		local _, _, diff = GetInstanceInfo()
 		local entry = lookup[diff]
-		if entry and self.db.profile.blockTalkingHeads[entry] then
+		if entry then
 			local _, _, soundKitId = TalkingHeadLineInfo()
-			if known[soundKitId] and TalkingHeadFrame and TalkingHeadFrame:IsShown() then
-				TalkingHeadFrame:Hide()
+			if known[soundKitId] then
+				if self.db.profile.blockTalkingHeads[entry] and TalkingHeadFrame and TalkingHeadFrame:IsShown() then
+					TalkingHeadFrame:Hide()
+				end
+				self:Debug("BlockedTalkingHead", soundKitId)
+			else
+				self:Debug("NewTalkingHead", TalkingHeadLineInfo())
 			end
 		end
 	end
@@ -1032,16 +1170,21 @@ do
 		[991] = true, -- Iridikron (DotI) defeat
 		[992] = true, -- Chrono-Lord Deios (DotI) defeat
 		[1003] = true, -- Amirdrassil, Fyrakk defeat
-		[1034] = true, -- [The War Within/Manaforge Omega] clicking the portal after Dimensius defeat
+		[1034] = true, -- [The War Within/Manaforge Omega][Raid] clicking the portal after Dimensius defeat
+		[1049] = function() return latestKill[2] == 3181 and GetTime()-latestKill[1] < 8 end, -- [Midnight/The Voidspire][Raid] Crown of the Cosmos defeat, exclude manual activation
+		[1050] = function() return latestKill[2] == 3183 and GetTime()-latestKill[1] < 8 end, -- [Midnight/March on Quel'Danas][Raid] Midnight Falls defeat, exclude manual activation
 	}
 
 	function plugin:PLAY_MOVIE(_, id)
 		if knownMovies[id] and self.db.profile.blockMovies then
-			if loader.db.global.watchedMovies[id] then
-				BigWigs:Print(L.movieBlocked)
-				MovieFrame:Hide()
-			else
-				loader.db.global.watchedMovies[id] = true
+			local checkType = type(knownMovies[id])
+			if checkType == "boolean" or (checkType == "function" and knownMovies[id]()) then
+				if self.db.global.watchedMovies[id] then
+					BigWigs:Print(L.movieBlocked)
+					MovieFrame:Hide()
+				else
+					self.db.global.watchedMovies[id] = true
+				end
 			end
 		end
 	end
@@ -1099,6 +1242,8 @@ do
 		[-2296] = true, -- Nerub-ar Palace, Ansurek defeat
 		[-2406] = true, -- Liberation of Undermine, entering the Gallagio
 		[-2409] = true, -- Liberation of Undermine, Gallywix defeat
+		[-2516] = true, -- [Midnight/Magisters' Terrace][Dungeon] clicking to drain the shield after defeating Seranel Sunlash
+		[-2529] = function() return latestKill[2] == 3181 and GetTime()-latestKill[1] < 10 end, -- [Midnight/The Voidspire][Raid] Crown of the Cosmos defeat
 	}
 
 	-- Cinematic skipping hack to workaround an item (Vision of Time) that creates cinematics in Siege of Orgrimmar.
@@ -1151,26 +1296,27 @@ do
 			local id = -(GetBestMapForUnit("player") or 0)
 
 			if cinematicZones[id] then
-				if type(cinematicZones[id]) == "table" then -- For zones with more than 1 cinematic per map id
-					if type(loader.db.global.watchedMovies[id]) ~= "table" then loader.db.global.watchedMovies[id] = {} end
+				local checkType = type(cinematicZones[id])
+				if checkType == "table" then -- For zones with more than 1 cinematic per map id
+					if type(self.db.global.watchedMovies[id]) ~= "table" then self.db.global.watchedMovies[id] = {} end
 					for i = 1, #cinematicZones[id] do
 						local func = cinematicZones[id][i]
 						if func() then
-							if loader.db.global.watchedMovies[id][i] then
+							if self.db.global.watchedMovies[id][i] then
 								BigWigs:Print(L.movieBlocked)
 								CinematicFrame_CancelCinematic()
 							else
-								loader.db.global.watchedMovies[id][i] = true
+								self.db.global.watchedMovies[id][i] = true
 							end
 							return
 						end
 					end
-				else
-					if loader.db.global.watchedMovies[id] then
+				elseif checkType == "boolean" or (checkType == "function" and cinematicZones[id]()) then
+					if self.db.global.watchedMovies[id] then
 						BigWigs:Print(L.movieBlocked)
 						CinematicFrame_CancelCinematic()
 					else
-						loader.db.global.watchedMovies[id] = true
+						self.db.global.watchedMovies[id] = true
 					end
 				end
 			end
