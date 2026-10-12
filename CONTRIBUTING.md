@@ -13,8 +13,8 @@ keeping the copies accurate and the commits readable.
 The repo mirrors the game directory: one top-level folder per client flavor,
 named exactly like the folder in the WoW install (`_retail_`, `_classic_beta_`,
 and so on), holding the same `WTF` and `Interface` subpaths. A flavor folder is
-added when it has data to store. `sync.sh` handles `_retail_` only (`FLAVOR` at
-the top of the script).
+added when it has data to store. `sync.sh` syncs every flavor folder and every
+account it finds, and is POSIX `sh`.
 
 ## The sync script
 
@@ -26,7 +26,7 @@ the top of the script).
 `push win` copies `SavedVariables` only and never touches `AddOns`; `push deck`
 copies both. Windows addons are therefore owned outside this repo, the Deck's
 come from here. Paths are hardcoded at the top of `sync.sh` (`WIN_ROOT`,
-`WIN_ACCOUNT`, `DECK_SV`, `DECK_ADDONS`); edit those if an install moves.
+`DECK_ROOT`); edit those if an install moves.
 
 ## What does not sync
 
