@@ -1,0 +1,2 @@
+
+CraftScan_DB = nil

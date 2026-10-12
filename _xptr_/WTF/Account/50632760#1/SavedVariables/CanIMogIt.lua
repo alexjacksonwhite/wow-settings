@@ -1,0 +1,3 @@
+
+CanIMogItOptions = nil
+CanIMogItDatabase = nil
