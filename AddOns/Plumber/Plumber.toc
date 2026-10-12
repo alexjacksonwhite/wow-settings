@@ -1,12 +1,13 @@
 ## X-Flavor: retail
 ## X-Expansion: TWW
-## Interface: 120007, 120100
-## Version: 1.9.3
+## Interface: 120100, 120105
+## Version: 1.9.5
 
 ## Title: Plumber
 
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
+## Notes-frFR: Fournit diverses améliorations d'ergonomie.|n|nOuvrez les paramètres avec la commande :|n/plumber
 
 ## Author: Peterodox
 ## SavedVariables: PlumberDB, PlumberDevData, PlumberStorage
@@ -64,7 +65,6 @@ Modules\ExpansionLandingPage.xml
 Modules\GameTooltipExtension.xml
 Modules\LootUI.xml
 Modules\UnderlightAngler.lua
-Modules\SpellcastInfo.lua
 Modules\ChatOptions.lua
 Modules\NameplateResources.lua
 Modules\NameplateQuestIndicator.lua
@@ -75,19 +75,18 @@ Modules\ItemUpgradeUI.xml
 Modules\Macros.lua
 Modules\ProfessionsBook.lua
 Modules\ExpansionLandingPage\ExpansionLandingPage_Retail.xml
-Modules\BlizzFix_ModelLoading.lua
 Modules\HolidayDungeon.lua
 Modules\QueueStatus.lua
 Modules\RaidCheck\RaidCheck.xml
 Modules\TransmogUtil.lua
 Modules\QuestWatchCycle.lua
-Modules\CraftSearchExtended.lua
 Modules\SourceAchievementLink.lua
 Modules\OutfitSelect.xml
 Modules\BreakTime.xml
 Modules\CatalystUI.lua
 Modules\HuntTable.lua
 Modules\PreyQuestSuperTrack.lua
+Modules\TransmogRestorePending.lua
 
 
 #Modules\MerchantUI\MerchantUI.xml
@@ -104,3 +103,6 @@ Modules\PreyQuestSuperTrack.lua
 #Modules\ObjectiveTrackerModule.xml
 #Modules\BlizzFix_EndCaps.lua
 #Modules\Timerunning\LegionRemix.xml
+#Modules\SpellcastInfo.lua
+#Modules\BlizzFix_ModelLoading.lua
+#Modules\CraftSearchExtended.lua

@@ -248,6 +248,8 @@ end
 -- The Initial setup to hookup/replace the default functionality with the ExS functionality
 ----
 local function ReplaceBlizzardFunctions()
+  app.InitSavedVar()
+  
   if not ExS_Settings.disableExSItems then
     WardrobeCollectionFrame.InitItemsFilterButton = InitItemsFilterButton;
     WardrobeCollectionFrame.ItemsCollectionFrame.WeaponDropdown:SetWidth(177);
@@ -289,23 +291,31 @@ end
 ----
 --Handling the Addon Loaded/Player Login events.
 ----
-local frame = CreateFrame("frame")
-frame:RegisterEvent("PLAYER_LOGIN");
-if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
-  ReplaceBlizzardFunctions();
-else
-  frame:RegisterEvent("ADDON_LOADED");
-end
-frame:SetScript("OnEvent", function(self,event,name)
-    if event == "ADDON_LOADED" and name == "Blizzard_Collections" then
-      ReplaceBlizzardFunctions();
-      frame:UnregisterEvent("ADDON_LOADED");
-    elseif event == "PLAYER_LOGIN" then
-      if not ExS_Settings.itemHiddenAppIDs then
-        ExS_Settings.itemHiddenAppIDs = {}
-        ExS_Settings.itemsShowHidden = true;
-        ExS_Settings.disableExSItems = false;
-      end
-      frame:UnregisterEvent("PLAYER_LOGIN");
-    end
-  end)
+--local frame = CreateFrame("frame")
+--frame:RegisterEvent("PLAYER_LOGIN");
+--if C_AddOns.IsAddOnLoaded("Blizzard_Collections") and C_AddOns.IsAddOnLoaded("ExtendedSets") then
+--  ReplaceBlizzardFunctions();
+--else
+--frame:RegisterEvent("ADDON_LOADED");
+----end
+--frame:SetScript("OnEvent", function(self,event,name)
+--    if event == "ADDON_LOADED" and name == "Blizzard_Collections" then
+--      if C_AddOns.IsAddOnLoaded("ExtendedSets") then
+--        ReplaceBlizzardFunctions();
+--        frame:UnregisterEvent("ADDON_LOADED");
+--      end
+--    elseif event == "ADDON_LOADED" and name == "ExtendedSets" then
+--      if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+--        ReplaceBlizzardFunctions();
+--        frame:UnregisterEvent("ADDON_LOADED");
+--      end
+--    end
+--    --elseif event == "PLAYER_LOGIN" then
+--    --  if not ExS_Settings.itemHiddenAppIDs then
+--    --    ExS_Settings.itemHiddenAppIDs = {}
+--    --    ExS_Settings.itemsShowHidden = true;
+--    --    ExS_Settings.disableExSItems = false;
+--    --  end
+--    --  frame:UnregisterEvent("PLAYER_LOGIN");
+--    --end
+--  end)

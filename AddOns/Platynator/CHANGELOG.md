@@ -1,8 +1,8 @@
 # Platynator
 
-## [446](https://github.com/TheMouseNest/Platynator/tree/446) (2026-07-21)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/445...446) 
+## [490](https://github.com/TheMouseNest/Platynator/tree/490) (2026-09-22)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/489...490) 
 
-- Vanilla: Update toc for 1.15.9  
-- Forgot to tag star for rares in addition to elites  
-- Add new "Star" asset for elites. Inspired by Tidy Plates (MIT License)  
+- Forever: Fix quest marker/colours not applying when grouped  
+- Add "Threat Percentage" widget  
+- Designer: Highlight widgets currently selected in selection context menu  

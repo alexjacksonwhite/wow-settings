@@ -33,7 +33,7 @@ function UMC:CreateSettingsPanel()
     scrollFrame:SetPoint("BOTTOMRIGHT", -27, 4)
     
     local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(600, 800)
+    content:SetSize(600, 2050)
     scrollFrame:SetScrollChild(content)
     
     local function CreateSeparator(parent, text, anchor, relativeFrame, xOffset, yOffset)
@@ -999,7 +999,7 @@ function UMC:CreateSettingsPanel()
 
     -- Combat Visibility Dropdown
     local combatDropdown = CreateFrame("Frame", "UMC_CombatDropdown", content, "UIDropDownMenuTemplate")
-    combatDropdown:SetPoint("TOPLEFT", positionDropdown, "BOTTOMLEFT", 0, -20)
+    combatDropdown:SetPoint("TOPLEFT", positionDropdown, "BOTTOMLEFT", 0, -25)
     UIDropDownMenu_SetWidth(combatDropdown, 160)
     
     local combatLabel = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -1033,9 +1033,42 @@ function UMC:CreateSettingsPanel()
     -- Set initial text
     UIDropDownMenu_SetText(combatDropdown, UMC_Config.showOnlyInCombat and "In combat" or "Always")
     
+    -- ===================== ACTIVITY VISIBILITY SUBSECTION =====================
+    local activityLabel = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    activityLabel:SetPoint("TOPLEFT", combatDropdown, "BOTTOMLEFT", 20, -20)
+    activityLabel:SetText("Show In:")
+
+    local function CreateActivityCheckbox(name, labelText, configKey, anchorFrame, point, relPoint, x, y)
+        local cb = CreateFrame("CheckButton", name, content, "InterfaceOptionsCheckButtonTemplate")
+        cb:SetPoint(point, anchorFrame, relPoint, x, y)
+        _G[cb:GetName() .. "Text"]:SetText(labelText)
+        cb:SetChecked(UMC_Config[configKey] ~= false)
+        cb:SetScript("OnClick", function(self)
+            UMC_Config[configKey] = self:GetChecked()
+            UMC:UpdateVisibility()
+        end)
+        return cb
+    end
+
+    -- Column 1
+    local visibilityWorldCheckbox = CreateActivityCheckbox("UMC_VisibilityWorldCheckbox", "Open World", "visibilityWorld", activityLabel, "TOPLEFT", "BOTTOMLEFT", -2, -8)
+    local visibilityDungeonCheckbox = CreateActivityCheckbox("UMC_VisibilityDungeonCheckbox", "Dungeons / M+", "visibilityDungeon", visibilityWorldCheckbox, "TOPLEFT", "BOTTOMLEFT", 0, -6)
+    local visibilityRaidCheckbox = CreateActivityCheckbox("UMC_VisibilityRaidCheckbox", "Raids & World Boss Lairs", "visibilityRaid", visibilityDungeonCheckbox, "TOPLEFT", "BOTTOMLEFT", 0, -6)
+
+    -- Column 2
+    local visibilityDelveCheckbox = CreateActivityCheckbox("UMC_VisibilityDelveCheckbox", "Delves & Nemesis Lairs", "visibilityDelve", visibilityWorldCheckbox, "TOPLEFT", "TOPLEFT", 220, 0)
+    local visibilityBattlegroundCheckbox = CreateActivityCheckbox("UMC_VisibilityBattlegroundCheckbox", "Battlegrounds", "visibilityBattleground", visibilityDelveCheckbox, "TOPLEFT", "BOTTOMLEFT", 0, -6)
+    local visibilityArenaCheckbox = CreateActivityCheckbox("UMC_VisibilityArenaCheckbox", "Arenas", "visibilityArena", visibilityBattlegroundCheckbox, "TOPLEFT", "BOTTOMLEFT", 0, -6)
+
+    -- ===================== MODIFIERS & TRIGGERS SUBSECTION =====================
+    local modifierLabel = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    modifierLabel:SetPoint("TOPLEFT", visibilityRaidCheckbox, "BOTTOMLEFT", 2, -25)
+    modifierLabel:SetText("Modifier Keys & Mouse Shake")
+    modifierLabel:SetTextColor(1.0, 0.82, 0, 1)
+
     -- Modifier Actions
     local shiftDropdown = CreateDropdown("UMC_ShiftDropdown", "When Shift is pressed:", 0, UMC_Config.shiftAction)
-    shiftDropdown:SetPoint("TOPLEFT", combatDropdown, "BOTTOMLEFT", 0, -20)
+    shiftDropdown:SetPoint("TOPLEFT", modifierLabel, "BOTTOMLEFT", -20, -25)
     UIDropDownMenu_SetWidth(shiftDropdown, 160)
     
     UIDropDownMenu_Initialize(shiftDropdown, function(self, level)
@@ -1078,14 +1111,32 @@ function UMC:CreateSettingsPanel()
             UIDropDownMenu_AddButton(info)
         end
     end)
+
+    local shakeDropdown = CreateDropdown("UMC_ShakeDropdown", "When Mouse is shaken:", 0, UMC_Config.shakeAction)
+    shakeDropdown:SetPoint("TOPLEFT", altDropdown, "BOTTOMLEFT", 0, -20)
+    UIDropDownMenu_SetWidth(shakeDropdown, 160)
     
+    UIDropDownMenu_Initialize(shakeDropdown, function(self, level)
+        for _, option in ipairs(UMC.shakeOptions) do
+            local info = UIDropDownMenu_CreateInfo()
+            info.text = option
+            info.value = option
+            info.func = function(self) OnDropdownClick(self, shakeDropdown, "shakeAction") end
+            info.checked = (UMC_Config.shakeAction == option)
+            UIDropDownMenu_AddButton(info)
+        end
+    end)
+    
+    -- ===================== APPEARANCE & SCALE SECTION =====================
+    local appearanceSeparator = CreateSeparator(content, "Appearance & Scale", "TOPLEFT", shakeDropdown, 0, -40)
+
     -- Transparency Slider
     local transparencyLabel = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    transparencyLabel:SetPoint("TOPLEFT", altDropdown, "BOTTOMLEFT", 0, -20)
+    transparencyLabel:SetPoint("TOPLEFT", appearanceSeparator, "BOTTOMLEFT", 20, -25)
     transparencyLabel:SetText("Transparency:")
     
     local transparencySlider = CreateFrame("Slider", "UMC_TransparencySlider", content, "OptionsSliderTemplate")
-    transparencySlider:SetPoint("LEFT", transparencyLabel, "RIGHT", 10, 0)
+    transparencySlider:SetPoint("LEFT", transparencyLabel, "RIGHT", 15, 0)
     transparencySlider:SetMinMaxValues(0.1, 1.0)
     transparencySlider:SetValue(UMC_Config.transparency or 1.0)
     transparencySlider:SetValueStep(0.05)
@@ -1104,19 +1155,18 @@ function UMC:CreateSettingsPanel()
         UMC:ApplySettings()
     end)
 
-    -- 5. Scale
+    -- Scale
     local scaleLabel = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     scaleLabel:SetPoint("TOPLEFT", transparencyLabel, "BOTTOMLEFT", 0, -40)
     scaleLabel:SetText("Scale:")
 
     local scaleSlider = CreateFrame("Slider", "UMC_ScaleSlider", content, "OptionsSliderTemplate")
-    scaleSlider:SetPoint("LEFT", scaleLabel, "RIGHT", 55, 0)
+    scaleSlider:SetPoint("LEFT", scaleLabel, "RIGHT", 60, 0)
     scaleSlider:SetMinMaxValues(0.5, 4.0)
     scaleSlider:SetValueStep(0.1)
     scaleSlider:SetObeyStepOnDrag(true)
     scaleSlider:SetValue(UMC_Config.scale)
     scaleSlider:SetWidth(150)
-    --_G["UMC_ScaleSliderText"]:SetText("Cursor Ring Scale")
     _G["UMC_ScaleSliderLow"]:SetText("0.5")
     _G["UMC_ScaleSliderHigh"]:SetText("4.0")
     
@@ -1131,52 +1181,147 @@ function UMC:CreateSettingsPanel()
         UMC:ApplySettings()
     end)
 
-    -- 6. Reset
-    local resetSeparator = CreateSeparator(content, "Reset to default values", "TOPLEFT", scaleLabel, -16, -40)
+    -- Frame Strata Dropdown
+    local strataDropdown = CreateDropdown("UMC_StrataDropdown", "Frame Strata:", 0, UMC_Config.frameStrata or "HIGH")
+    strataDropdown:SetPoint("TOPLEFT", scaleLabel, "BOTTOMLEFT", -20, -35)
+    UIDropDownMenu_SetWidth(strataDropdown, 160)
     
+    UIDropDownMenu_Initialize(strataDropdown, function(self, level)
+        for _, option in ipairs(UMC.strataOptions) do
+            local info = UIDropDownMenu_CreateInfo()
+            local text = (option == "HIGH") and "HIGH (Default)" or option
+            info.text = text
+            info.value = option
+            info.func = function(self)
+                UMC_Config.frameStrata = self.value
+                UIDropDownMenu_SetText(strataDropdown, text)
+                UMC:ApplySettings()
+                CloseDropDownMenus()
+            end
+            info.checked = (UMC_Config.frameStrata == option)
+            UIDropDownMenu_AddButton(info)
+        end
+    end)
+    UIDropDownMenu_SetText(strataDropdown, (UMC_Config.frameStrata == "HIGH" or not UMC_Config.frameStrata) and "HIGH (Default)" or UMC_Config.frameStrata)
+
+    -- 6. Reset
+    local resetSeparator = CreateSeparator(content, "Reset to default values", "TOPLEFT", strataDropdown, 0, -40)
+
+    local ui = {
+        innerDropdown = innerDropdown,
+        mainDropdown = mainDropdown,
+        outerDropdown = outerDropdown,
+        reticleDropdown = reticleDropdown,
+        reticleColorDropdown = reticleColorDropdown,
+        reticleColorButton = reticleColorButton,
+        reticleScaleSlider = reticleScaleSlider,
+        reticleScaleValue = reticleScaleValue,
+        mainRingTextureDropdown = mainRingTextureDropdown,
+        mainRingColorDropdown = mainRingColorDropdown,
+        mainRingColorButton = mainRingColorButton,
+        combatColorCheckbox = combatColorCheckbox,
+        gcdTextureDropdown = gcdTextureDropdown,
+        gcdColorDropdown = gcdColorDropdown,
+        gcdColorButton = gcdColorButton,
+        gcdFillDrainDropdown = gcdFillDrainDropdown,
+        gcdRotationSlider = gcdRotationSlider,
+        gcdRotationValue = gcdRotationValue,
+        castTextureDropdown = castTextureDropdown,
+        castColorDropdown = castColorDropdown,
+        castColorButton = castColorButton,
+        castFillDrainDropdown = castFillDrainDropdown,
+        castRotationSlider = castRotationSlider,
+        castRotationValue = castRotationValue,
+        hcOuterTextureDropdown = hcOuterTextureDropdown,
+        hcOuterColorDropdown = hcOuterColorDropdown,
+        hcOuterColorButton = hcOuterColorButton,
+        hcOuterThicknessSlider = hcOuterThicknessSlider,
+        hcOuterThicknessValue = hcOuterThicknessValue,
+        hcInnerTextureDropdown = hcInnerTextureDropdown,
+        hcInnerColorDropdown = hcInnerColorDropdown,
+        hcInnerColorButton = hcInnerColorButton,
+        hcInnerThicknessSlider = hcInnerThicknessSlider,
+        hcInnerThicknessValue = hcInnerThicknessValue,
+        enableTrailCheckbox = enableTrailCheckbox,
+        trailColorDropdown = trailColorDropdown,
+        trailColorButton = trailColorButton,
+        seasonalStyleDropdown = seasonalStyleDropdown,
+        seasonalParticleDropdown = seasonalParticleDropdown,
+        UpdateSeasonalControlsVisibility = UpdateSeasonalControlsVisibility,
+        trailDurationSlider = trailDurationSlider,
+        trailDurationValue = trailDurationValue,
+        trailDensitySlider = trailDensitySlider,
+        trailDensityValue = trailDensityValue,
+        trailScaleSlider = trailScaleSlider,
+        trailScaleValue = trailScaleValue,
+        positionDropdown = positionDropdown,
+        posXSlider = posXSlider,
+        posXValue = posXValue,
+        posYSlider = posYSlider,
+        posYValue = posYValue,
+        UpdatePositionControls = UpdatePositionControls,
+        combatDropdown = combatDropdown,
+        shiftDropdown = shiftDropdown,
+        ctrlDropdown = ctrlDropdown,
+        altDropdown = altDropdown,
+        shakeDropdown = shakeDropdown,
+        transparencySlider = transparencySlider,
+        transparencyValue = transparencyValue,
+        scaleSlider = scaleSlider,
+        scaleValue = scaleValue,
+        visibilityWorldCheckbox = visibilityWorldCheckbox,
+        visibilityDungeonCheckbox = visibilityDungeonCheckbox,
+        visibilityRaidCheckbox = visibilityRaidCheckbox,
+        visibilityDelveCheckbox = visibilityDelveCheckbox,
+        visibilityBattlegroundCheckbox = visibilityBattlegroundCheckbox,
+        visibilityArenaCheckbox = visibilityArenaCheckbox,
+        strataDropdown = strataDropdown,
+    }
+    panel.controls = ui
+
     local resetButton = CreateFrame("Button", "UMC_ResetButton", content, "UIPanelButtonTemplate")
     resetButton:SetSize(160, 25)
-    resetButton:SetPoint("TOPLEFT", resetSeparator, "BOTTOMLEFT", 0, -10)
+    resetButton:SetPoint("TOPLEFT", resetSeparator, "BOTTOMLEFT", 20, -15)
     resetButton:SetText("Reset to Default Values")
     resetButton:SetScript("OnClick", function(self)
         for key, value in pairs(UMC.defaults) do
             UMC_Config[key] = value
         end
-        scaleSlider:SetValue(UMC_Config.scale)
-        scaleValue:SetText(string.format("%.1f", UMC_Config.scale))
-        UIDropDownMenu_SetText(innerDropdown, UMC_Config.innerRing)
-        UIDropDownMenu_SetText(mainDropdown, UMC_Config.mainRing)
-        UIDropDownMenu_SetText(outerDropdown, UMC_Config.outerRing)
+        ui.scaleSlider:SetValue(UMC_Config.scale)
+        ui.scaleValue:SetText(string.format("%.1f", UMC_Config.scale))
+        UIDropDownMenu_SetText(ui.innerDropdown, UMC_Config.innerRing)
+        UIDropDownMenu_SetText(ui.mainDropdown, UMC_Config.mainRing)
+        UIDropDownMenu_SetText(ui.outerDropdown, UMC_Config.outerRing)
         
         -- Update color dropdowns
         local reticleMode = UMC_Config.reticleColorMode or "default"
         local reticleModeText = reticleMode == "default" and "Default (White)" or 
                                reticleMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(reticleColorDropdown, reticleModeText)
-        reticleColorButton:UpdateColor()
-        reticleColorButton:Hide()
+        UIDropDownMenu_SetText(ui.reticleColorDropdown, reticleModeText)
+        ui.reticleColorButton:UpdateColor()
+        ui.reticleColorButton:Hide()
         
         local mainRingMode = UMC_Config.mainRingColorMode or "default"
         local mainRingModeText = mainRingMode == "default" and "Default (White)" or 
                                 mainRingMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(mainRingColorDropdown, mainRingModeText)
-        mainRingColorButton:UpdateColor()
-        mainRingColorButton:Hide()
-        combatColorCheckbox:SetChecked(UMC_Config.mainRingCombatColorEnabled or false)
+        UIDropDownMenu_SetText(ui.mainRingColorDropdown, mainRingModeText)
+        ui.mainRingColorButton:UpdateColor()
+        ui.mainRingColorButton:Hide()
+        ui.combatColorCheckbox:SetChecked(UMC_Config.mainRingCombatColorEnabled or false)
         
         local gcdMode = UMC_Config.gcdColorMode or "default"
         local gcdModeText = gcdMode == "default" and "Default (White)" or 
                            gcdMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(gcdColorDropdown, gcdModeText)
-        gcdColorButton:UpdateColor()
-        gcdColorButton:Hide()
+        UIDropDownMenu_SetText(ui.gcdColorDropdown, gcdModeText)
+        ui.gcdColorButton:UpdateColor()
+        ui.gcdColorButton:Hide()
         
         local castMode = UMC_Config.castColorMode or "default"
         local castModeText = castMode == "default" and "Default (White)" or 
                             castMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(castColorDropdown, castModeText)
-        castColorButton:UpdateColor()
-        castColorButton:Hide()
+        UIDropDownMenu_SetText(ui.castColorDropdown, castModeText)
+        ui.castColorButton:UpdateColor()
+        ui.castColorButton:Hide()
         
         -- Health and Power color sections were removed/commented out from UMC_Settings.lua
         
@@ -1185,71 +1330,82 @@ function UMC:CreateSettingsPanel()
         local trailModeText = trailMode == "default" and "Default (White)" or 
                              trailMode == "class" and "Class Color" or 
                              trailMode == "custom" and "Custom Color" or "Winter Veil"
-        UIDropDownMenu_SetText(trailColorDropdown, trailModeText)
-        trailColorButton:UpdateColor()
+        UIDropDownMenu_SetText(ui.trailColorDropdown, trailModeText)
+        ui.trailColorButton:UpdateColor()
         
         -- Update seasonal controls
-        UIDropDownMenu_SetText(seasonalStyleDropdown, UMC_Config.seasonalEffectStyle or "Candy Cane")
-        UIDropDownMenu_SetText(seasonalParticleDropdown, UMC_Config.seasonalParticleType or "Snowflakes")
-        UpdateSeasonalControlsVisibility()
+        UIDropDownMenu_SetText(ui.seasonalStyleDropdown, UMC_Config.seasonalEffectStyle or "Candy Cane")
+        UIDropDownMenu_SetText(ui.seasonalParticleDropdown, UMC_Config.seasonalParticleType or "Snowflakes")
+        ui.UpdateSeasonalControlsVisibility()
         
-        enableTrailCheckbox:SetChecked(UMC_Config.enableTrail)
-        trailDurationSlider:SetValue(UMC_Config.trailDuration)
-        trailDurationValue:SetText(string.format("%.2fs", UMC_Config.trailDuration))
-        trailDensitySlider:SetValue(UMC_Config.trailDensity)
-        trailDensityValue:SetText(string.format("%.3fs", UMC_Config.trailDensity))
-        trailScaleSlider:SetValue(UMC_Config.trailScale)
-        trailScaleValue:SetText(string.format("%.1fx", UMC_Config.trailScale))
-        UIDropDownMenu_SetText(combatDropdown, UMC_Config.showOnlyInCombat and "In combat" or "Always")
-        UIDropDownMenu_SetText(positionDropdown, "Attached to Cursor (Default)")
-        posXSlider:SetValue(0)
-        posYSlider:SetValue(0)
-        UpdatePositionControls()
-        UIDropDownMenu_SetText(shiftDropdown, UMC_Config.shiftAction)
-        UIDropDownMenu_SetText(ctrlDropdown, UMC_Config.ctrlAction)
-        UIDropDownMenu_SetText(altDropdown, UMC_Config.altAction)
-        UIDropDownMenu_SetText(reticleDropdown, UMC_Config.reticle)
-        reticleScaleSlider:SetValue(UMC_Config.reticleScale)
-        reticleScaleValue:SetText(string.format("%.1f", UMC_Config.reticleScale))
-        transparencySlider:SetValue(UMC_Config.transparency)
-        transparencyValue:SetText(string.format("%.0f%%", UMC_Config.transparency * 100))
+        ui.enableTrailCheckbox:SetChecked(UMC_Config.enableTrail)
+        ui.trailDurationSlider:SetValue(UMC_Config.trailDuration)
+        ui.trailDurationValue:SetText(string.format("%.2fs", UMC_Config.trailDuration))
+        ui.trailDensitySlider:SetValue(UMC_Config.trailDensity)
+        ui.trailDensityValue:SetText(string.format("%.3fs", UMC_Config.trailDensity))
+        ui.trailScaleSlider:SetValue(UMC_Config.trailScale)
+        ui.trailScaleValue:SetText(string.format("%.1fx", UMC_Config.trailScale))
+        UIDropDownMenu_SetText(ui.combatDropdown, UMC_Config.showOnlyInCombat and "In combat" or "Always")
+        
+        -- Activity checkboxes reset
+        ui.visibilityWorldCheckbox:SetChecked(UMC_Config.visibilityWorld ~= false)
+        ui.visibilityDungeonCheckbox:SetChecked(UMC_Config.visibilityDungeon ~= false)
+        ui.visibilityRaidCheckbox:SetChecked(UMC_Config.visibilityRaid ~= false)
+        ui.visibilityDelveCheckbox:SetChecked(UMC_Config.visibilityDelve ~= false)
+        ui.visibilityBattlegroundCheckbox:SetChecked(UMC_Config.visibilityBattleground ~= false)
+        ui.visibilityArenaCheckbox:SetChecked(UMC_Config.visibilityArena ~= false)
+        
+        UIDropDownMenu_SetText(ui.positionDropdown, "Attached to Cursor (Default)")
+        ui.posXSlider:SetValue(0)
+        ui.posYSlider:SetValue(0)
+        ui.UpdatePositionControls()
+        UIDropDownMenu_SetText(ui.shiftDropdown, UMC_Config.shiftAction)
+        UIDropDownMenu_SetText(ui.ctrlDropdown, UMC_Config.ctrlAction)
+        UIDropDownMenu_SetText(ui.altDropdown, UMC_Config.altAction)
+        UIDropDownMenu_SetText(ui.shakeDropdown, UMC_Config.shakeAction or "None")
+        UIDropDownMenu_SetText(ui.reticleDropdown, UMC_Config.reticle)
+        ui.reticleScaleSlider:SetValue(UMC_Config.reticleScale)
+        ui.reticleScaleValue:SetText(string.format("%.1f", UMC_Config.reticleScale))
+        ui.transparencySlider:SetValue(UMC_Config.transparency)
+        ui.transparencyValue:SetText(string.format("%.0f%%", UMC_Config.transparency * 100))
         
         -- Update High Contrast Ring settings
-        hcOuterThicknessSlider:SetValue((UMC_Config.highContrastOuterThickness or 2) - 2)
+        ui.hcOuterThicknessSlider:SetValue((UMC_Config.highContrastOuterThickness or 2) - 2)
         local outerDisplayValue = (UMC_Config.highContrastOuterThickness or 2) - 2
-        hcOuterThicknessValue:SetText(string.format("%+d", outerDisplayValue))
-        hcInnerThicknessSlider:SetValue((UMC_Config.highContrastInnerThickness or -4) + 4)
+        ui.hcOuterThicknessValue:SetText(string.format("%+d", outerDisplayValue))
+        ui.hcInnerThicknessSlider:SetValue((UMC_Config.highContrastInnerThickness or -4) + 4)
         local innerDisplayValue = (UMC_Config.highContrastInnerThickness or -4) + 4
-        hcInnerThicknessValue:SetText(string.format("%+d", innerDisplayValue))
+        ui.hcInnerThicknessValue:SetText(string.format("%+d", innerDisplayValue))
         
         -- Update High Contrast color dropdowns
         local hcOuterMode = UMC_Config.highContrastOuterColorMode or "default"
         local hcOuterModeText = hcOuterMode == "default" and "Default (Black)" or 
                                 hcOuterMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(hcOuterColorDropdown, hcOuterModeText)
-        hcOuterColorButton:UpdateColor()
-        hcOuterColorButton:Hide()
+        UIDropDownMenu_SetText(ui.hcOuterColorDropdown, hcOuterModeText)
+        ui.hcOuterColorButton:UpdateColor()
+        ui.hcOuterColorButton:Hide()
         
         local hcInnerMode = UMC_Config.highContrastInnerColorMode or "default"
         local hcInnerModeText = hcInnerMode == "default" and "Default (White)" or 
                                 hcInnerMode == "class" and "Class Color" or "Custom Color"
-        UIDropDownMenu_SetText(hcInnerColorDropdown, hcInnerModeText)
-        hcInnerColorButton:UpdateColor()
-        hcInnerColorButton:Hide()
+        UIDropDownMenu_SetText(ui.hcInnerColorDropdown, hcInnerModeText)
+        ui.hcInnerColorButton:UpdateColor()
+        ui.hcInnerColorButton:Hide()
         
         -- Update Cast/GCD Animation settings
-        UIDropDownMenu_SetText(gcdFillDrainDropdown, (UMC_Config.gcdFillDrain == "fill") and "Fill (Default)" or "Drain")
-        UIDropDownMenu_SetText(castFillDrainDropdown, (UMC_Config.castFillDrain == "fill") and "Fill (Default)" or "Drain")
-        gcdRotationSlider:SetValue(UMC_Config.gcdRotation or 12)
-        gcdRotationValue:SetText(GetClockLabel(UMC_Config.gcdRotation or 12))
-        castRotationSlider:SetValue(UMC_Config.castRotation or 12)
-        castRotationValue:SetText(GetClockLabel(UMC_Config.castRotation or 12))
+        UIDropDownMenu_SetText(ui.gcdFillDrainDropdown, (UMC_Config.gcdFillDrain == "fill") and "Fill (Default)" or "Drain")
+        UIDropDownMenu_SetText(ui.castFillDrainDropdown, (UMC_Config.castFillDrain == "fill") and "Fill (Default)" or "Drain")
+        ui.gcdRotationSlider:SetValue(UMC_Config.gcdRotation or 12)
+        ui.gcdRotationValue:SetText(GetClockLabel(UMC_Config.gcdRotation or 12))
+        ui.castRotationSlider:SetValue(UMC_Config.castRotation or 12)
+        ui.castRotationValue:SetText(GetClockLabel(UMC_Config.castRotation or 12))
         
-        UIDropDownMenu_SetText(mainRingTextureDropdown, UMC_Config.mainRingTexture)
-        UIDropDownMenu_SetText(gcdTextureDropdown, UMC_Config.gcdTexture)
-        UIDropDownMenu_SetText(castTextureDropdown, UMC_Config.castTexture)
-        UIDropDownMenu_SetText(hcOuterTextureDropdown, UMC_Config.hcOuterTexture)
-        UIDropDownMenu_SetText(hcInnerTextureDropdown, UMC_Config.hcInnerTexture)
+        UIDropDownMenu_SetText(ui.mainRingTextureDropdown, UMC_Config.mainRingTexture)
+        UIDropDownMenu_SetText(ui.gcdTextureDropdown, UMC_Config.gcdTexture)
+        UIDropDownMenu_SetText(ui.castTextureDropdown, UMC_Config.castTexture)
+        UIDropDownMenu_SetText(ui.hcOuterTextureDropdown, UMC_Config.hcOuterTexture)
+        UIDropDownMenu_SetText(ui.hcInnerTextureDropdown, UMC_Config.hcInnerTexture)
+        UIDropDownMenu_SetText(ui.strataDropdown, (UMC_Config.frameStrata == "HIGH" or not UMC_Config.frameStrata) and "HIGH (Default)" or UMC_Config.frameStrata)
         
         UMC:UpdateRingTextures()
         UMC:ResetCooldownFrames()
@@ -1282,6 +1438,7 @@ function UMC:ApplySettings()
     if UMC_CursorFrame then
         local transparency = UMC_Config.transparency or 1.0
         UMC_CursorFrame:SetAlpha(transparency)
+        UMC_CursorFrame:SetFrameStrata(UMC_Config.frameStrata or "HIGH")
         
         if UMC_Config.positionMode == "fixed" then
             UMC_CursorFrame:ClearAllPoints()

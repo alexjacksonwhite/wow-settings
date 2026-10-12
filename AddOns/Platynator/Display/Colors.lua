@@ -23,11 +23,8 @@ local roleMap = {
 
 local inRelevantThreatInstance, inRelevantEliteInstance, inRelevantDelveInstance = false, false, false
 
--- Checking for party members below the player's level which indicates the mobs will be shifted down one
--- Except when the dungeon is already at its minimum level, in which case the level won't shift.
 local instanceTracker = CreateFrame("Frame")
 instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
-instanceTracker:RegisterEvent("PLAYER_LEVEL_UP")
 instanceTracker:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 instanceTracker:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
 instanceTracker:SetScript("OnEvent", function(_, event)
@@ -51,6 +48,7 @@ local kindToCallback = {
 }
 local kindToCache = {
   threat = {"combat", "threat"},
+  threatIgnoreRole = {"combat", "threat"},
   inCombat = {"combat"},
   interruptReady = {"cast"},
   interruptNotReady = {"cast"},
@@ -70,14 +68,19 @@ local kindToCache = {
   focus = {"focus"},
 }
 
+local forcedUpdates = table.create(0, 40)
+C_Timer.NewTicker(0.1, function()
+  for frame in pairs(forcedUpdates) do
+    frame:ColorEventHandler("FORCED")
+  end
+end)
+
 function addonTable.Display.UnregisterForColorEvents(frame)
   if frame.colorState then
     for _, e in ipairs(frame.colorState.callbacks) do
       addonTable.CallbackRegistry:UnregisterCallback(e, frame.colorState)
     end
-    if frame.colorState.timer then
-      frame.colorState.timer:Cancel()
-    end
+    forcedUpdates[frame] = nil
   end
 
   frame.ColorEventHandler = nil
@@ -136,14 +139,9 @@ function addonTable.Display.RegisterForColorEvents(frame, settings, defaultColor
     if events[eventName] then
       self:SetColor(addonTable.Display.GetColor(settings, self.colorState, self.unit))
       if next(self.colorState.frequentUpdater) then
-        if not self.colorState.timer then
-          self.colorState.timer = C_Timer.NewTicker(0.1, function()
-            self:ColorEventHandler("FORCED")
-          end)
-        end
-      elseif self.colorState.timer then
-        self.colorState.timer:Cancel()
-        self.colorState.timer = nil
+        forcedUpdates[self] = true
+      else
+        forcedUpdates[self] = nil
       end
     end
   end
@@ -218,6 +216,26 @@ function addonTable.Display.GetColor(settings, state, unit)
           break
         end
       end
+    elseif s.kind == "threatIgnoreRole" then
+      local threatDetails = addonTable.Cache:Get(unit, "threat")
+      local threat = threatDetails.situation
+      local doesOtherTankHaveAggro = threatDetails.otherTankAggro
+      local hostile = state.hostile
+      if not state.isPlayer and (inRelevantThreatInstance or not s.instancesOnly) and (threat or (hostile and not s.combatOnly) or IsInCombatWith(unit)) and (not s.tanksOnly or isTank) then
+        if s.useOffTankColor and doesOtherTankHaveAggro then
+          table.insert(colorQueue, {color = s.colors.offtank})
+          break
+        elseif threat == 3 then
+          table.insert(colorQueue, {color = s.colors.hasThreat})
+          break
+        elseif threat == 1 or threat == 2 then
+          table.insert(colorQueue, {color = s.colors.transition})
+          break
+        elseif s.useNoThreatColor then
+          table.insert(colorQueue, {color = s.colors.noThreat})
+          break
+        end
+      end
     elseif s.kind == "rarity" then
       local classification = UnitClassification(unit)
 
@@ -267,7 +285,15 @@ function addonTable.Display.GetColor(settings, state, unit)
     elseif s.kind == "classColors" then
       if state.isPlayer then
         local _, class = UnitClass(unit)
-        table.insert(colorQueue, {color = s.colors[class] or RAID_CLASS_COLORS[class]})
+        if issecretvalue(class) then
+          local color = C_ClassColor.GetClassColor(class)
+          if s.colors.class then
+            color.a = s.colors.class.a
+          end
+          table.insert(colorQueue, {color = color})
+        else
+          table.insert(colorQueue, {color = s.colors[class] or RAID_CLASS_COLORS[class]})
+        end
         break
       end
     elseif s.kind == "reaction" then
@@ -299,24 +325,9 @@ function addonTable.Display.GetColor(settings, state, unit)
         end
         local interruptSpells = GetInterruptSpells()
         state.frequentUpdater.interruptReady = true
-        if C_Spell.GetSpellCooldownDuration then
-          for _, spellID in ipairs(interruptSpells) do
-            local duration = C_Spell.GetSpellCooldownDuration(spellID)
-            table.insert(colorQueue, {state = {{value = duration:IsZero()}, {value = notInterruptible, invert = true}}, color = s.colors.ready})
-          end
-        elseif notInterruptible ~= true then
-          local any = false
-          for _, spellID in ipairs(interruptSpells) do
-            local cooldownInfo = C_Spell.GetSpellCooldown(spellID)
-            if cooldownInfo.startTime == 0 then
-              any = true
-              table.insert(colorQueue, {color = s.colors.ready})
-              break
-            end
-          end
-          if any then
-            break
-          end
+        for _, spellID in ipairs(interruptSpells) do
+          local duration = C_Spell.GetSpellCooldownDuration(spellID, true)
+          table.insert(colorQueue, {state = {{value = duration:IsZero()}, {value = notInterruptible, invert = true}}, color = s.colors.ready})
         end
       end
     elseif s.kind == "interruptNotReady" then
@@ -335,27 +346,12 @@ function addonTable.Display.GetColor(settings, state, unit)
         local spells = GetInterruptSpells()
         if #spells > 0 then
           state.frequentUpdater.interruptNotReady = true
-          if C_Spell.GetSpellCooldownDuration then
-            local conditions = {{value = notInterruptible, invert = true}}
-            for _, spellID in ipairs(spells) do
-              local duration = C_Spell.GetSpellCooldownDuration(spellID)
-              table.insert(conditions, {value = duration:IsZero(), invert = true})
-            end
-            table.insert(colorQueue, {state = conditions, color = s.colors.notReady})
-          elseif notInterruptible ~= true then
-            local any = false
-            for _, spellID in ipairs(spells) do
-              local cooldownInfo = C_Spell.GetSpellCooldown(spellID)
-              if cooldownInfo.startTime == 0 then
-                any = true
-                break
-              end
-            end
-            if not any then
-              table.insert(colorQueue, {color = s.colors.notReady})
-              break
-            end
+          local conditions = {{value = notInterruptible, invert = true}}
+          for _, spellID in ipairs(spells) do
+            local duration = C_Spell.GetSpellCooldownDuration(spellID, true)
+            table.insert(conditions, {value = duration:IsZero(), invert = true})
           end
+          table.insert(colorQueue, {state = conditions, color = s.colors.notReady})
         end
       end
     elseif s.kind == "castTargetsYou" then
@@ -445,23 +441,13 @@ function addonTable.Display.GetColor(settings, state, unit)
     elseif s.kind == "execute" then
       local executeRange = addonTable.Display.Utilities.GetExecuteRange()
       if executeRange > 0 and IsInCombatWith(unit) then
-        if UnitHealthPercent then
-          local curve = addonTable.Display.Utilities.GetExecuteCurve()
-          curve:ClearPoints()
-          curve:AddPoint(0, CreateColor(s.colors.execute.r ,s.colors.execute.g, s.colors.execute.b, s.colors.execute.a))
-          curve:AddPoint(executeRange, CreateColor(s.colors.inCombat.r ,s.colors.inCombat.g, s.colors.inCombat.b, s.colors.inCombat.a))
-          local color = UnitHealthPercent(unit, nil, curve)
-          table.insert(colorQueue, {color = color})
-          break
-        else
-          local percent = UnitHealth(unit) / UnitHealthMax(unit)
-          if percent <= executeRange then
-            table.insert(colorQueue, {color = s.colors.execute})
-            break
-          else
-            table.insert(colorQueue, {color = s.colors.inCombat})
-          end
-        end
+        local curve = addonTable.Display.Utilities.GetExecuteCurve()
+        curve:ClearPoints()
+        curve:AddPoint(0, CreateColor(s.colors.execute.r ,s.colors.execute.g, s.colors.execute.b, s.colors.execute.a))
+        curve:AddPoint(executeRange, CreateColor(s.colors.inCombat.r ,s.colors.inCombat.g, s.colors.inCombat.b, s.colors.inCombat.a))
+        local color = UnitHealthPercent(unit, nil, curve)
+        table.insert(colorQueue, {color = color})
+        break
       end
     elseif s.kind == "inCombat" then
       if IsInCombatWith(unit) then
@@ -511,45 +497,23 @@ function addonTable.Display.GetColor(settings, state, unit)
   end
 
   local defaultColor = state.defaultColor
-  if C_CurveUtil then
-    local r, g, b, a = defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a or 1
-    for index = #colorQueue, 1, -1 do
-      local details = colorQueue[index]
-      local c = details.color
-      if details.state == nil then
-        r, g, b, a = c.r, c.g, c.b, c.a or 1
-      else
-        local r0, g0, b0, a0 = c.r, c.g, c.b, c.a
-        for _, s in ipairs(details.state) do
-          if s.invert then
-            r0, g0, b0, a0 = SplitEvaluate(s.value, r, g, b, a, r0, g0, b0, a0)
-          else
-            r0, g0, b0, a0 = SplitEvaluate(s.value, r0, g0, b0, a0, r, g, b, a)
-          end
+  local r, g, b, a = defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a or 1
+  for index = #colorQueue, 1, -1 do
+    local details = colorQueue[index]
+    local c = details.color
+    if details.state == nil then
+      r, g, b, a = c.r, c.g, c.b, c.a or 1
+    else
+      local r0, g0, b0, a0 = c.r, c.g, c.b, c.a
+      for _, s in ipairs(details.state) do
+        if s.invert then
+          r0, g0, b0, a0 = SplitEvaluate(s.value, r, g, b, a, r0, g0, b0, a0)
+        else
+          r0, g0, b0, a0 = SplitEvaluate(s.value, r0, g0, b0, a0, r, g, b, a)
         end
-        r, g, b, a = r0, g0, b0, a0
       end
+      r, g, b, a = r0, g0, b0, a0
     end
-    return r, g, b, a
-  else
-    local color = defaultColor
-    for index = #colorQueue, 1, -1 do
-      local details = colorQueue[index]
-      if details.state == nil then
-        color = details.color
-      else
-        local color0 = details.color
-        for _, s in ipairs(details.state) do
-          if s.invert then
-            color0 = s.value and color or color0
-          else
-            color0 = s.value and color0 or color
-          end
-        end
-        color = color0
-      end
-    end
-
-    return color.r, color.g, color.b, color.a or 1
   end
+  return r, g, b, a
 end

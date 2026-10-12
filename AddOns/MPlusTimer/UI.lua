@@ -49,6 +49,23 @@ function MPT:GetAllFonts()
     return fontTable
 end
 
+function MPT:GetAllOutlines()
+    return {
+        [""] = "None",
+        ["OUTLINE"] = "Outline",
+        ["THICKOUTLINE"] = "Thick Outline",
+        ["MONOCHROME"] = "Monochrome",
+        ["OUTLINE, MONOCHROME"] = "Outline + Monochrome",
+        ["THICKOUTLINE, MONOCHROME"] = "Thick Outline + Monochrome",
+        ["SLUG"] = "Slug",
+        ["SLUG, OUTLINE"] = "Slug + Outline",
+        ["SLUG, THICKOUTLINE"] = "Slug + Thick Outline",
+        ["SLUG, MONOCHROME"] = "Slug + Monochrome",
+        ["SLUG, OUTLINE, MONOCHROME"] = "Slug + Outline + Monochrome",
+        ["SLUG, THICKOUTLINE, MONOCHROME"] = "Slug + Thick Outline + Monochrome",
+    }
+end
+
 function MPT:GetAllTextures()
     local texturelist = MPT.LSM:List("statusbar")
     local textureTable = {}
@@ -81,7 +98,7 @@ function MPT:CreateTextSetting(name, key, order, Color)
     settings.args.yOffset = self:CreateRange(5, "Y Offset", "Y Offset of the Text", -200, 200, 1, {key, "yOffset"}, true)
     settings.args.Font = self:CreateDropDown(6, "fonts", "Font", "", {key, "Font"}, true)
     settings.args.FontSize = self:CreateRange(7, "Font Size", "Size of the Font", 6, 40, 1, {key, "FontSize"}, true)
-    settings.args.Outline = self:CreateDropDown(8, {[""] = "None", ["OUTLINE"] = "Outline", ["THICKOUTLINE"] = "Thick Outline", ["MONOCHROME"] = "Monochrome"}, "Font Outline", "", {key, "Outline"}, true)
+    settings.args.Outline = self:CreateDropDown(8, self:GetAllOutlines(), "Font Outline", "", {key, "Outline"}, true)
     if Color then settings.args.Color = self:CreateColor(9, "Color", "", {key, "Color"}, true) end
     settings.args.ShadowGap = self:CreateSpace(20)
     settings.args.ShadowXOffset = self:CreateRange(21, "Shadow X Offset", "Shadow X Offset of the Text", -5, 5, 1, {key, "ShadowOffset", 1}, true)
@@ -267,11 +284,11 @@ local MainOptions = {
             values = function()
                 return {
                     ["Auto"]  = L["Automatic"],
-                    ["enUS"]  = L["English (enUS)"],
-                    ["deDE"]  = L["German (deDE)"],
-                    ["koKR"]  = L["Korean (koKR)"],
-                    ["ruRU"]  = L["Russian (ruRU)"],
-                    ["zhCN"]  = L["Chinese Simplified (zhCN)"],
+                    ["enUS"]  = "English (enUS)",
+                    ["deDE"]  = "Deutsch (deDE)",
+                    ["koKR"]  = "한국어 (koKR)",
+                    ["ruRU"]  = "Русский (ruRU)",
+                    ["zhCN"]  = "简体中文 (zhCN)",
                 }
             end,
             set = function(_, value)
@@ -342,11 +359,38 @@ local GeneralOptions = {
             end,
             get = function() return "" end,
         },
-        HideTracker = MPT:CreateToggle(6, "Hide Objective Tracker", "Hides Blizzard's Objective Tracker during an active M+", "HideTracker"),
-        Spacing = MPT:CreateRange(7, "Bar Spacing", "Spacing for each Bar", -5, 10, 1, "Spacing", true),
+        AllOutlines = {
+            type = "select",
+            order = 6,
+            name = function() return L["Change All Outlines"] end,
+            desc = function() return L["Change All Outlines Desc"] end,
+            values = function() return MPT:GetAllOutlines() end,
+            set = function(_, value)
+                MPT:SetSV({"KeyLevel", "Outline"}, value, false)
+                MPT:SetSV({"DungeonName", "Outline"}, value, false)
+                MPT:SetSV({"DeathCounter", "Outline"}, value, false)
+                MPT:SetSV({"TimerText", "Outline"}, value, false)
+                MPT:SetSV({"ChestTimer1", "Outline"}, value, false)
+                MPT:SetSV({"ChestTimer2", "Outline"}, value, false)
+                MPT:SetSV({"ChestTimer3", "Outline"}, value, false)
+                MPT:SetSV({"ComparisonTimer", "Outline"}, value, false)
+                MPT:SetSV({"BossName", "Outline"}, value, false)
+                MPT:SetSV({"BossSplit", "Outline"}, value, false)
+                MPT:SetSV({"BossTimer", "Outline"}, value, false)
+                MPT:SetSV({"PercentCount", "Outline"}, value, false)
+                MPT:SetSV({"RealCount", "Outline"}, value, false)
+                MPT:SetSV({"ForcesSplits", "Outline"}, value, false)
+                MPT:SetSV({"ForcesCompletion", "Outline"}, value, false)
+                MPT:SetSV({"PBInfo", "Outline"}, value, false)
+                MPT:UpdateDisplay()
+            end,
+            get = function() return "" end,
+        },
+        HideTracker = MPT:CreateToggle(7, "Hide Objective Tracker", "Hides Blizzard's Objective Tracker during an active M+", "HideTracker"),
+        Spacing = MPT:CreateRange(8, "Bar Spacing", "Spacing for each Bar", -5, 10, 1, "Spacing", true),
         AllTextures = {
             type = "select",
-            order = 8,
+            order = 9,
             name = function() return L["Change All Textures"] end,
             desc = function() return L["Changes all bar textures at once"] end,
             values = function() return MPT:GetAllTextures() end,
@@ -360,14 +404,14 @@ local GeneralOptions = {
         },
         Desc = {
             type = "header",
-            order = 9,
+            order = 10,
             name = function() return L["Main Frame Positioning"] end,
         },
-        Anchor = MPT:CreateDropDown(10, {["CENTER"] = "CENTER", ["TOP"] = "TOP", ["BOTTOM"] = "BOTTOM", ["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Anchor", "", {"Position", "Anchor"}, true),
-        relativeTo = MPT:CreateDropDown(11, {["CENTER"] = "CENTER", ["TOP"] = "TOP", ["BOTTOM"] = "BOTTOM", ["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Relative To", "", {"Position", "relativeTo"}, true),
-        Gap = MPT:CreateSpace(12),
-        xOffset = MPT:CreateRange(13, "X Offset", "X Offset", -4000, 4000, 0.1, {"Position", "xOffset"}, true),
-        yOffset = MPT:CreateRange(14, "Y Offset", "Y Offset", -4000, 4000, 0.1, {"Position", "yOffset"}, true),
+        Anchor = MPT:CreateDropDown(11, {["CENTER"] = "CENTER", ["TOP"] = "TOP", ["BOTTOM"] = "BOTTOM", ["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Anchor", "", {"Position", "Anchor"}, true),
+        relativeTo = MPT:CreateDropDown(12, {["CENTER"] = "CENTER", ["TOP"] = "TOP", ["BOTTOM"] = "BOTTOM", ["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Relative To", "", {"Position", "relativeTo"}, true),
+        Gap = MPT:CreateSpace(13),
+        xOffset = MPT:CreateRange(14, "X Offset", "X Offset", -4000, 4000, 0.1, {"Position", "xOffset"}, true),
+        yOffset = MPT:CreateRange(15, "Y Offset", "Y Offset", -4000, 4000, 0.1, {"Position", "yOffset"}, true),
     }
 }
 local General = {
@@ -397,11 +441,11 @@ local KeyInfoBar = {
         yOffset = MPT:CreateRange(8, "Y Offset", "Y Offset of the Key Info Bar", -300, 300, 0.1, {"KeyInfo", "yOffset"}, true),
     }
 }
-local KeyLevel = MPT:CreateTextSetting(L["Key Level"], "KeyLevel", 2, true)
-local DungeonName = MPT:CreateTextSetting(L["Dungeon Name"], "DungeonName", 3, true)
+local KeyLevel = MPT:CreateTextSetting("Key Level", "KeyLevel", 2, true)
+local DungeonName = MPT:CreateTextSetting("Dungeon Name", "DungeonName", 3, true)
 DungeonName.args.Shorten = MPT:CreateRange(11, "Shorten", "Shorten Dungeon Name after X Characters", 5, 30, 1, {"DungeonName", "Shorten"}, true)
-local Affixes = MPT:CreateTextSetting(L["Affixes"], "AffixIcons", 4, true)
-local Deaths = MPT:CreateTextSetting(L["Deaths"], "DeathCounter", 5, true)
+local Affixes = MPT:CreateTextSetting("Affixes", "AffixIcons", 4, true)
+local Deaths = MPT:CreateTextSetting("Deaths", "DeathCounter", 5, true)
 Deaths.args.ShowTime = MPT:CreateToggle(11, "Show Time of Deaths", "Show the total time lost from deaths", {"DeathCounter", "ShowTimer"}, true)
 Deaths.args.DeathBrackets = MPT:CreateToggle(12, "Square Brackets", "Show Death Count in Square Brackets instead of Round Brackets", {"DeathCounter", "SquareBrackets"}, true)
 local DeathIcon = {
@@ -431,7 +475,7 @@ local KeyInfo = {
     },
 }
 
-local TimerStatusBar = MPT:CreateStatusBarSettings(L["Timer Bar"], "TimerBar", 1)
+local TimerStatusBar = MPT:CreateStatusBarSettings("Timer Bar", "TimerBar", 1)
 TimerStatusBar.args.AnchoredTo = MPT:CreateDropDown(1, {["MainFrame"] = L["Main Frame"], ["KeyInfo"] = L["Key Info Bar"], ["Bosses"] = L["Bosses"], ["ForcesBar"] = L["Forces Bar"]}, "Anchored To", "What the Timer Bar is anchored to", {"TimerBar", "AnchoredTo"}, true)
 TimerStatusBar.args.Anchor = MPT:CreateDropDown(2, {["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["CENTER"] = "CENTER", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Anchor", "", {"TimerBar", "Anchor"}, true)
 TimerStatusBar.args.RelativeTo = MPT:CreateDropDown(3, {["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["CENTER"] = "CENTER", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Relative To", "", {"TimerBar", "RelativeTo"}, true)
@@ -440,7 +484,7 @@ TimerStatusBar.args.TwoChestColor = MPT:CreateColor(14, "Two Chest Color", "Colo
 TimerStatusBar.args.ThreeChestColor = MPT:CreateColor(15, "Three Chest Color", "Color of the Timer Bar when you are in the three chest range", {"TimerBar", "Color", 4})
 TimerStatusBar.args.DepleteColor = MPT:CreateColor(16, "Deplete Color", "Color of the Timer Bar when the timer is depleted", {"TimerBar", "Color", 1})
 TimerStatusBar.args.ChestTimerDisplay = MPT:CreateDropDown(17, {[1] = L["Relevant Chest Timer"], [2] = L["All Chest Timers"], [3] = L["No Chest Timer"]}, "Chest Timer Display", "Which Chest Timers are to be displayed", {"TimerBar", "ChestTimerDisplay"}, true)
-local TimerText = MPT:CreateTextSetting(L["Main Timer"], "TimerText", 2, true)
+local TimerText = MPT:CreateTextSetting("Main Timer", "TimerText", 2, true)
 TimerText.args.Decimals = MPT:CreateDropDown(11, {[0] = "0", [1] = "1", [2] = "2", [3] = "3"}, "Final Time Decimals", "Number of decimal places on the Final Timer", {"TimerText", "Decimals"}, true)
 TimerText.args.SuccessColor = MPT:CreateColor(12, "Intime Color", "Color of the Timer Text on timing the key", {"TimerText", "SuccessColor"}, true)
 TimerText.args.FailColor = MPT:CreateColor(13, "Deplete Color", "Color of the Timer Text on deplete", {"TimerText", "FailColor"}, true)
@@ -448,13 +492,13 @@ TimerText.args.Space = MPT:CreateToggle(14, "Add Spacing", "Adds a space before 
 
 
 
-local ChestTimer1 = MPT:CreateTextSetting(L["Chest Timer 1"], "ChestTimer1", 1, true)
+local ChestTimer1 = MPT:CreateTextSetting("Chest Timer 1", "ChestTimer1", 1, true)
 ChestTimer1.args.AheadColor = MPT:CreateColor(11, "Ahead Color", "Color of the 1 Chest Timer when ahead of the timer", {"ChestTimer1", "AheadColor"}, true)
 ChestTimer1.args.BehindColor = MPT:CreateColor(12, "Behind Color", "Color of the 1 Chest Timer when behind the timer", {"ChestTimer1", "BehindColor"}, true)
-local ChestTimer2 = MPT:CreateTextSetting(L["Chest Timer 2"], "ChestTimer2", 2, true)
+local ChestTimer2 = MPT:CreateTextSetting("Chest Timer 2", "ChestTimer2", 2, true)
 ChestTimer2.args.AheadColor = MPT:CreateColor(11, "Ahead Color", "Color of the 2 Chest Timer when ahead of the timer", {"ChestTimer2", "AheadColor"}, true)
 ChestTimer2.args.BehindColor = MPT:CreateColor(12, "Behind Color", "Color of the 2 Chest Timer when behind the timer", {"ChestTimer2", "BehindColor"}, true)
-local ChestTimer3 = MPT:CreateTextSetting(L["Chest Timer 3"], "ChestTimer3", 3, true)
+local ChestTimer3 = MPT:CreateTextSetting("Chest Timer 3", "ChestTimer3", 3, true)
 ChestTimer3.args.AheadColor = MPT:CreateColor(11, "Ahead Color", "Color of the 3 Chest Timer when ahead of the timer", {"ChestTimer3", "AheadColor"}, true)
 ChestTimer3.args.BehindColor = MPT:CreateColor(12, "Behind Color", "Color of the 3 Chest Timer when behind the timer", {"ChestTimer3", "BehindColor"}, true)
 local ChestTimer = {
@@ -468,7 +512,7 @@ local ChestTimer = {
         ChestTimer3 = ChestTimer3,
     }
 }
-local ComparisonTimer = MPT:CreateTextSetting(L["Comparison Timer"], "ComparisonTimer", 4)
+local ComparisonTimer = MPT:CreateTextSetting("Comparison Timer", "ComparisonTimer", 4)
 ComparisonTimer.args.Gap = MPT:CreateSpace(11)
 ComparisonTimer.args.SuccessColor = MPT:CreateColor(12, "Success Color", "Color of the Comparison Timer when a new PB was achieved", {"ComparisonTimer", "SuccessColor"}, true)
 ComparisonTimer.args.FailureColor = MPT:CreateColor(13, "Failure Color", "Color of the Comparison Timer on slower Runs", {"ComparisonTimer", "FailColor"}, true)
@@ -533,14 +577,14 @@ local BossesBar = {
         YOffset = MPT:CreateRange(8, "Bosses Bar Y Offset", "Y Offset of the Bosses Bar", -300, 300, 0.1, {"Bosses", "yOffset"}, true),
     }
 }
-local BossName = MPT:CreateTextSetting(L["Boss Name"], "BossName", 2, true)
+local BossName = MPT:CreateTextSetting("Boss Name", "BossName", 2, true)
 BossName.args.MaxLength = MPT:CreateRange(11, "Max Length", "Maximum Length of the Boss Name", 5, 40, 1, {"BossName", "MaxLength"}, true)
 BossName.args.CompletionColor = MPT:CreateColor(12, "Completion Color", "Color of the Boss Name after the boss was defeated", {"BossName", "CompletionColor"}, true)
-local BossSplit = MPT:CreateTextSetting(L["Boss Split"], "BossSplit", 3, true)
+local BossSplit = MPT:CreateTextSetting("Boss Split", "BossSplit", 3, true)
 BossSplit.args.SuccessColor = MPT:CreateColor(12, "Success Color", "Color of the Boss Split if the timer is faster than the previous best", {"BossSplit", "SuccessColor"}, true)
 BossSplit.args.FailColor = MPT:CreateColor(13, "Fail Color", "Color of the Boss Split if the timer is slower than the previous best", {"BossSplit", "FailColor"}, true)
 BossSplit.args.EqualColor = MPT:CreateColor(14, "Equal Color", "Color of the Boss Split if the timer is equal to the previous best", {"BossSplit", "EqualColor"}, true)
-local BossTimer = MPT:CreateTextSetting(L["Boss Timer"], "BossTimer", 4, true)
+local BossTimer = MPT:CreateTextSetting("Boss Timer", "BossTimer", 4, true)
 BossTimer.args.SuccessColor = MPT:CreateColor(12, "Success Color", "Color of the Boss Timer if the timer is faster than the previous best", {"BossTimer", "SuccessColor"}, true)
 BossTimer.args.FailColor = MPT:CreateColor(13, "Fail Color", "Color of the Boss Timer if the timer is slower than the previous best", {"BossTimer", "FailColor"}, true)
 BossTimer.args.EqualColor = MPT:CreateColor(14, "Equal Color", "Color of the Boss Timer if the timer is equal to the previous best", {"BossTimer", "EqualColor"}, true)
@@ -559,7 +603,7 @@ local Bosses = {
     }
 }
 
-local ForcesBar = MPT:CreateStatusBarSettings(L["Forces Bar"], "ForcesBar", 1)
+local ForcesBar = MPT:CreateStatusBarSettings("Forces Bar", "ForcesBar", 1)
 ForcesBar.args.AnchoredTo = MPT:CreateDropDown(1, {["MainFrame"] = L["Main Frame"], ["KeyInfo"] = L["Key Info Bar"], ["TimerBar"] = L["Timer Bar"], ["Bosses"] = L["Bosses"]}, "Anchored To", "What the Forces Bar is anchored to", {"ForcesBar", "AnchoredTo"}, true)
 ForcesBar.args.Anchor = MPT:CreateDropDown(2, {["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["CENTER"] = "CENTER", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Anchor", "", {"ForcesBar", "Anchor"}, true)
 ForcesBar.args.RelativeTo = MPT:CreateDropDown(3, {["LEFT"] = "LEFT", ["RIGHT"] = "RIGHT", ["CENTER"] = "CENTER", ["TOPLEFT"] = "TOPLEFT", ["TOPRIGHT"] = "TOPRIGHT", ["BOTTOMLEFT"] = "BOTTOMLEFT", ["BOTTOMRIGHT"] = "BOTTOMRIGHT"}, "Relative To", "", {"ForcesBar", "RelativeTo"}, true)
@@ -569,17 +613,17 @@ ForcesBar.args.Forty = MPT:CreateColor(15, "41-60 Color", "Color of the Forces B
 ForcesBar.args.Sixty = MPT:CreateColor(16, "61-80 Color", "Color of the Forces Bar from 61 to 80%", {"ForcesBar", "Color", 4}, true)
 ForcesBar.args.Eighty = MPT:CreateColor(17, "81-99 Color", "Color of the Forces Bar from 81 to 99%", {"ForcesBar", "Color", 5}, true)
 ForcesBar.args.Completion = MPT:CreateColor(18, "100% Color", "Color of the Forces Bar at 100%", {"ForcesBar", "CompletionColor"}, true)
-local PercentText = MPT:CreateTextSetting(L["Percent Text"], "PercentCount", 2, true)
+local PercentText = MPT:CreateTextSetting("Percent Text", "PercentCount", 2, true)
 PercentText.args.remaining = MPT:CreateToggle(11, "Show Remaining", "Show Remaining Percent instead of current Percent", {"PercentCount", "remaining"}, true)
-local CurrentText = MPT:CreateTextSetting(L["Count Text"], "RealCount", 3, true)
+local CurrentText = MPT:CreateTextSetting("Count Text", "RealCount", 3, true)
 CurrentText.args.remaining = MPT:CreateToggle(11, "Show Remaining", "Show Remaining Count instead of current Count", {"RealCount", "remaining"}, true)
 CurrentText.args.total = MPT:CreateToggle(12, "Show Total", "Show Total Count", {"RealCount", "total"}, true)
-local ForcesSplits = MPT:CreateTextSetting(L["Split Text"], "ForcesSplits", 4, false)
+local ForcesSplits = MPT:CreateTextSetting("Split Text", "ForcesSplits", 4, false)
 ForcesSplits.args.Gap = MPT:CreateSpace(11)
 ForcesSplits.args.SuccessColor = MPT:CreateColor(12, "Success Color", "Color of the Split if the timer is faster than the previous best", {"ForcesSplits", "SuccessColor"}, true)
 ForcesSplits.args.FailColor = MPT:CreateColor(13, "Fail Color", "Color of the Split if the timer is slower than the previous best", {"ForcesSplits", "FailColor"}, true)
 ForcesSplits.args.EqualColor = MPT:CreateColor(14, "Equal Color", "Color of the Split if the timer is equal to the previous best", {"ForcesSplits", "EqualColor"}, true)
-local ForcesCompletion = MPT:CreateTextSetting(L["Completion Time"], "ForcesCompletion", 5, true)
+local ForcesCompletion = MPT:CreateTextSetting("Completion Time", "ForcesCompletion", 5, true)
 local CurrentPullBar = {
     type = "group",
     name = function() return L["Current Pull"] end,
@@ -617,7 +661,7 @@ local EnemyForces = {
         ForcesSplits = ForcesSplits,
     }
 }
-local PBInfo = MPT:CreateTextSetting(L["PB Info"], "PBInfo", 6, true)
+local PBInfo = MPT:CreateTextSetting("PB Info", "PBInfo", 6, true)
 PBInfo.args.Format = MPT:CreateDropDown(11, {[1] = "DD/MM/YY", [2] = "MM/DD/YY"}, "Date Format", "Format in which the date is displayed", {"PBInfo", "Format"}, true)
 PBInfo.args.AnchoredTo = MPT:CreateDropDown(12, {["MainFrame"] = L["Main Frame"], ["KeyInfo"] = L["Key Info Bar"], ["TimerBar"] = L["Timer Bar"], ["Bosses"] = L["Bosses"], ["ForcesBar"] = L["Forces Bar"]}, "Anchored To", "What the PB Info is anchored to", {"PBInfo", "AnchoredTo"}, true)
 

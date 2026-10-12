@@ -7,18 +7,6 @@ local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 
 local defaults = {
     char = {
-        EssentialCooldownViewerSpellIDs = {
-            ["*"] = {},
-        },
-        UtilityCooldownViewerSpellIDs = {
-            ["*"] = {},
-        },
-        BuffIconCooldownViewerSpellIDs = {
-            ["*"] = {},
-        },
-        BuffBarCooldownViewerSpellIDs = {
-            ["*"] = {},
-        },
         AutoLayoutSwitching = {},
     },
     global = {
@@ -27,11 +15,9 @@ local defaults = {
             holyPower = true,
             totem = true,
             soulShards = true,
-            achievementAlert = true, -- alertFrame, using the name acheivement for backward compatibility
+            achievementAlert = true, -- alertFrame, using the name acheievement for backward compatibility
             targetOfTarget = true,
-            targetCast = true,
             focusTargetOfTarget = true,
-            focusCast = true,
             compactRaidFrameContainer = false,
             talkingHead = true,
             minimap = true,
@@ -81,6 +67,9 @@ local defaults = {
             chatFrame = false,
             battlefieldMap = false,
             anchorToEnabled = false,
+            reparentEnabled = false,
+            targetCast = true,
+            focusCast = true,
         },
         QueueStatusButton = {},
         TotemFrame = {},
@@ -90,7 +79,6 @@ local defaults = {
         ToT = {},
         TargetSpellBar = {},
         FocusToT = {},
-        FocusSpellBar = {},
         UIWidgetTopCenterContainerFrame = {},
         UIWidgetBelowMinimapContainerFrame = {},
         ArenaEnemyFramesContainer = {},
@@ -124,9 +112,6 @@ local defaults = {
         ContainerFrameCombinedBags = {},
         MinimapZoneName = {},
         MinimapSeparated = {},
-        TargetDebuffs = {},
-        TargetBuffs = {},
-        FocusBuffs = {},
         GameMenuFrame = {},
         LOC = {},
         PetFrame = {},
@@ -145,6 +130,9 @@ local defaults = {
         ChatFrame1EditBox = {},
         GeneralDockManager = {},
         BattlefieldMapFrame = {},
+        TargetBuffs = {},
+        FocusSpellBar = {},
+        FocusBuffs = {},
     }
 }
 
@@ -219,11 +207,6 @@ local options = {
                     desc = string.format(L["TOGGLE_SUPPORT_STRING"], L["Focus ToT"]),
                     type = "toggle",
                 },
-                focusCast = {
-                    name = L["Focus Cast Bar"],
-                    desc = string.format(L["TOGGLE_SUPPORT_STRING"], L["Focus Cast Bar"]),
-                    type = "toggle",
-                },
                 targetFrame = {
                     name = TARGET,
                     desc = string.format(L["TOGGLE_ADDITIONAL_OPTIONS_SUPPORT_STRING"], TARGET),
@@ -239,14 +222,19 @@ local options = {
                     desc = string.format(L["TOGGLE_ADDITIONAL_OPTIONS_SUPPORT_STRING"], BINDING_NAME_FOCUSTARGET),
                     type = "toggle",
                 },
-                focusFrameBuffs = {
-                    name = BINDING_NAME_FOCUSTARGET.." "..BUFFOPTIONS_LABEL,
-                    desc = string.format(L["TOGGLE_SUPPORT_STRING"], BINDING_NAME_FOCUSTARGET.." "..BUFFOPTIONS_LABEL),
-                    type = "toggle",
-                },
                 targetFrameResize = {
                     name = L["Resize Target Frame"],
                     desc = L["RESIZE_TARGET_FRAME_DESCRIPTION"],
+                    type = "toggle",
+                },
+                focusCast = {
+                    name = L["Focus Cast Bar"],
+                    desc = string.format(L["TOGGLE_SUPPORT_STRING"], L["Focus Cast Bar"]),
+                    type = "toggle",
+                },
+                focusFrameBuffs = {
+                    name = BINDING_NAME_FOCUSTARGET.." "..BUFFOPTIONS_LABEL,
+                    desc = string.format(L["TOGGLE_SUPPORT_STRING"], BINDING_NAME_FOCUSTARGET.." "..BUFFOPTIONS_LABEL),
                     type = "toggle",
                 },
             },
@@ -320,6 +308,11 @@ local options = {
         anchorToEnabled = {
             name = L["OPTION_ANCHOR_TO_NAME"],
             desc = L["OPTION_ANCHOR_TO_DESC"],
+            type = "toggle",
+        },
+        reparentEnabled = {
+            name = "Reparent Frame",
+            desc = "Allows frames to be reparented to other frames. Use at your own risk. May cause errors if not properly used.",
             type = "toggle",
         },
         playerFrame = {
@@ -461,6 +454,11 @@ local options = {
         battlefieldMap = {
             name = BATTLEFIELD_MINIMAP,
             desc = string.format(L["TOGGLE_SUPPORT_STRING"], BATTLEFIELD_MINIMAP),
+            type = "toggle",
+        },
+        objectiveTrackerFrame = {
+            name = HUD_EDIT_MODE_OBJECTIVE_TRACKER_LABEL,
+            desc = string.format(L["TOGGLE_SUPPORT_STRING"], HUD_EDIT_MODE_OBJECTIVE_TRACKER_LABEL),
             type = "toggle",
         },
     },

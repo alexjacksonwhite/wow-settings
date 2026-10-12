@@ -47,6 +47,9 @@ L["Return To Module List"] = "목록으로 돌아가기";
 L["Generic Addon Conflict"] = "이 모듈은 유사한 기능을 가진 다른 애드온과 호환되지 않을 수 있습니다.";
 L["Work In Progress Tag"] = "[작업 진행 중]";
 L["Colon With Space"] = ": ";
+L["Disabled Module Requires Reload Format"] = "변경 사항을 적용하려면 %s해야 합니다.";	--We'll replace %s with a clickable "reload the UI"
+L["Reload The UI"] = "UI를 재제작";
+L["Click To Reload UI"] = "클릭하여 UI를 재제작합니다.";
 
 
 --Settings Category
@@ -655,6 +658,7 @@ L["Drawer Option Update Frequently Tooltip"] = "가방이나 주문책에 변경
 L["ModuleName DrawerMacro"] = "패널 매크로";
 L["ModuleDescription DrawerMacro"] = "아이템, 주문, 애완동물, 탈것, 장난감을 관리할 수 있는 맞춤형 확장 메뉴를 생성하세요.\n\n패널 매크로를 만들려면 먼저 새 매크로를 생성한 후 명령어 편집창에 |cffd7c0a3#plumber:drawer|r 입력하세요.";
 L["No Slot For New Character Macro Alert"] = "이 작업을 완료하려면 여분의 캐릭터 전용 매크로 슬롯이 필요합니다.";
+L["Unknown Pet"] = "알 수 없는 소환수";
 
 
 --New Expansion Landing Page
@@ -671,6 +675,7 @@ L["Not On Quest"] = "이 퀘스트를 진행 중이지 않음";
 L["Factions"] = "평판";
 L["Activities"] = MAP_LEGEND_CATEGORY_ACTIVITIES or "활동";
 L["Raids"] = RAIDS or "공격대";
+L["Player Power"] = "자원";
 L["Instruction Track Achievement"] = "<Shift 클릭하여 이 업적 추적>";
 L["Instruction Untrack Achievement"] = CONTENT_TRACKING_UNTRACK_TOOLTIP_PROMPT or "<Shift 클릭으로 추적 중지>";
 L["No Data"] = "데이터 없음";
@@ -738,6 +743,9 @@ L["Delves Completion Reward Cap"] = "탐험 완료 보상 한도";
 L["Delves Completion Reward Cap Tooltip"] = "이 계정 전체 한도에 도달하면, 풍성한 탐험을 완료해도 탐험가의 여정이나 동료 경험치를 더 이상 얻을 수 없습니다.\n\n풍성한 상자와 네메시스 캐시에서 얻는 보상은 이 한도의 영향을 받지 않습니다.\n\n이 한도는 매주 28씩 증가합니다.";
 L["Near Completion Tooltip"] = "이번 항목은 주간 한도에 곧 도달하기 때문에 표시됩니다.";
 L["Inactive Currencies Tooltip"] = "다음 화폐들은 사용하지 않음으로 설정했기 때문에 숨겨져 있습니다:";
+L["New Quest"] = "새로운 퀘스트";
+L["Trait Points Available"] = "사용 가능한 포인트";
+L["Unspent Points"] = "미사용 특성 포인트";
 
 
 --ExpansionSummaryMinimapButton
@@ -755,7 +763,7 @@ L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"] = "버튼의 금색 테�
 L["LandingButtonOption PrimaryUI"] = "좌클릭으로 열기";   --좌클릭 시 열 UI 제어
 L["LandingButtonOption PrimaryUI Tooltip"] = "미니맵 버튼을 좌클릭했을 때 열릴 UI를 선택하세요.";
 L["LandingButtonOption SmartExpansion"] = "확장 자동 선택";
-L["LandingButtonOption SmartExpansion Tooltip 1"] = "활성화 시: 미니맵 버튼을 왼쪽 클릭하면 현재 위치에 맞는 게임 UI가 열립니다. 예를 들어, 어둠땅에 있을 때는 성약의 성소 보고서가 열립니다.";
+L["LandingButtonOption SmartExpansion Tooltip 1"] = "활성화 시: 미니맵 버튼을 좌클릭하면 어둠땅에 있을 때 성소 보고서가 열리는 등 현재 위치에 알맞은 게임 UI가 열립니다.";
 L["LandingButtonOption SmartExpansion Tooltip 2"] = "비활성화 시: 미니맵 버튼을 좌클릭하면 항상 %s가 열립니다.";
 L["LandingButtonOption ReduceSize"] = "버튼 크기 줄이기";
 L["LandingButtonOption DarkColor"] = "어두운 테마 사용";
@@ -795,6 +803,18 @@ L["ModuleDescription2 TransmogOutfitSelect"] = "사용법: 형상변환 UI를 �
 L["Outfit Collection"] = "의상 컬렉션";
 L["Quick Access Outfit Button"] = "빠른 접근";
 L["Quick Access Outfit Button Tooltip"] = "의상을 어디서나 변경할 수 있도록 이 버튼을 행동 단축바로 클릭하여 드래그하세요.";
+
+
+--TransmogRaestorePending
+L["ModuleName TransmogRaestorePending"] = "형상변환 UI: 대기 중인 변경 사항 복원";
+L["ModuleDescription TransmogRaestorePending"] = "형상변환 창을 다시 열면 대기 중인 변경 사항이 자동으로 복원됩니다.\n\n대기 중인 변경 사항을 다른 의상으로 옮길 수 있습니다.";
+L["Outfit Popup Warning"] = "현재 의상에 대기 중인 변경 사항이 있습니다.\n\n이 변경 사항을 새 의상으로 옮기시겠습니까, 아니면 폐기하시겠습니까?";
+L["Outfit Popup Move Changes"] = "이동";
+L["Outfit Popup Move Changes Tooltip"] = "대기 중인 변경 사항을 새로 선택한 의상으로 옮깁니다.";
+L["Outfit Popup Always Move Changes Over"] = "항상 변경 사항 이동";
+L["Outfit Popup Always Move Changes Over Tooltip"] = "대기 중인 변경 사항을 항상 새로 선택한 의상으로 옮깁니다.\n\n이 창이 더 이상 표시되지 않습니다.";
+L["Outfit Popup Discard Changes"] = "폐기";
+L["Outfit Popup Discard Changes Tooltip"] = "대기 중인 변경 사항을 폐기합니다.";
 
 
 --QuestWatchCycle
@@ -916,6 +936,12 @@ L["ModuleName BlizzFixActionBarArt"] = "블리자드 수정: 행동 단축바 �
 L["ModuleDescription BlizzFixActionBarArt"] = "UI 숨기기/표시 또는 하우스 에디터 종료 후, 행동 단축바 아트(그리핀과 와이번)가 예상치 못하게 다시 나타나는 문제를 수정했습니다.";
 
 
+--HouseList
+L["ModuleName Housing_HouseList"] = "주택 목록";
+L["ModuleDescription Housing_HouseList"] = "주택 목록 UI를 개선합니다:\n\n- 오른쪽에 이미지로 주택의 진영을 표시합니다.\n\n- 플레이어가 주택을 두 개 보유한 경우 두 방문 버튼을 모두 표시합니다.";
+L["View Houses In Combat Warning"] = "전투 중에는 주택을 볼 수 없습니다.";
+
+
 --Generic
 L["Total Colon"] = FROM_TOTAL or "합계:";
 L["Reposition Button Horizontal"] = "수평 이동";  --Move the window horizontally
@@ -991,7 +1017,7 @@ L["Prey Difficulty Normal"] = "일반";
 L["Prey Difficulty Hard"] = "어려움";
 L["Prey Difficulty Nightmare"] = "악몽";
 
-L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "%s : 정말로 다음 아이템으로 교환하시겠습니까?\n\n|cffff2020아이템은 환불받을 수 없습니다.|r\n %s";
+L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "정말로 %s을(를) 다음 아이템으로 교환하시겠습니까?\n\n|cffff2020구매 후에는 환불할 수 없습니다.|r\n %s";  --Base: CONFIRM_PURCHASE_NONREFUNDABLE_ITEM Change the warning's color and added a new line.
 
 
 --Map Pin Filter Name (name should be plural)

@@ -1,7 +1,6 @@
-do
 -- App locals
 local _,app = ...;
-local L, contains, containsValue, GetRelativeValue = app.L, app.contains, app.containsValue, app.GetRelativeValue;
+local L, GetRelativeValue = app.L, app.GetRelativeValue;
 
 -- Global locals
 local date, pairs, select, GetDifficultyInfo, IsInInstance, GetInstanceInfo, UNKNOWN
@@ -277,10 +276,19 @@ local CurrentDifficultyRemapper ={
 	[205] = 1,	-- Follower Dungeon -> Normal Dungeon
 	[220] = 220,	-- Story -> Story (currently only available to defeat during a quest and provides no loot...)
 }
+local IgnoredInstanceIDs = {
+	[1152] = true,	-- FW Horde Garrison Level 1
+	[1153] = true,	-- FW Horde Garrison Level 2
+	[1154] = true,	-- FW Horde Garrison Level 3
+	[1158] = true,	-- SMV Alliance Garrison Level 1
+	[1159] = true,	-- SMV Alliance Garrison Level 2
+	[1160] = true,	-- SMV Alliance Garrison Level 3
+}
 app.GetCurrentDifficultyID = function()
 	if not IsInInstance() then return 0 end
-	local diff = select(3, GetInstanceInfo()) or 0
-	return CurrentDifficultyRemapper[diff] or diff
+	local diff, _, _, _, _, instanceID = select(3, GetInstanceInfo())
+	if IgnoredInstanceIDs[instanceID] then return 0 end
+	return CurrentDifficultyRemapper[diff] or diff or 0
 end
 app.GetRelativeDifficultyIcon = function(t)
 	return DifficultyIcons[GetRelativeValue(t, "difficultyID") or 1];
@@ -290,7 +298,6 @@ end
 local GetDungeonDifficultyID, GetRaidDifficultyID, GetLegacyRaidDifficultyID
 	= GetDungeonDifficultyID, GetRaidDifficultyID, GetLegacyRaidDifficultyID;
 local CurrentDifficulties, BuildCurrentDifficulties;
-local CacheCooldownCurrentDifficulties, time = 0, time;
 if app.GameBuildVersion >= 20000 then
 	if app.GameBuildVersion >= 30000 then
 		BuildCurrentDifficulties = function()
@@ -337,14 +344,6 @@ else
 	end
 end
 local function GetCurrentDifficulties()
-	-- Check to see if at least 1 second has passed
-	local now = time();
-	if CacheCooldownCurrentDifficulties > now then
-		-- Return the cached value instead of building the cache again.
-		return CurrentDifficulties;
-	end
-	CacheCooldownCurrentDifficulties = now + 1;
-
 	-- Compare and Cache the Current Difficulties
 	local difficulties = BuildCurrentDifficulties()
 	if not CurrentDifficulties or app.TableKeyDiff(CurrentDifficulties, difficulties) then
@@ -353,15 +352,18 @@ local function GetCurrentDifficulties()
 	end
 	return difficulties;
 end
+-- Event driven check includes 1-sec/combat delay
+local function CallbackGetCurrentDifficulties()
+	app.CallbackHandlers.AfterCombatOrDelayedCallback(GetCurrentDifficulties, 1)
+end
 app.GetCurrentDifficulties = GetCurrentDifficulties;
-app.AddEventRegistration("CHAT_MSG_SYSTEM", GetCurrentDifficulties);
+app.AddEventRegistration("CHAT_MSG_SYSTEM", CallbackGetCurrentDifficulties)
 if app.IsClassic then
-	app.AddEventRegistration("PLAYER_DIFFICULTY_CHANGED", GetCurrentDifficulties);
+	app.AddEventRegistration("PLAYER_DIFFICULTY_CHANGED", CallbackGetCurrentDifficulties)
 end
 --[[
 app.AddEventHandler("OnCurrentDifficultiesChanged", function(diff)
-	print("OnCurrentDifficultiesChanged", diff);
-end);
-]]--
-GetCurrentDifficulties();
-end
+	app.PrintDebug("OnCurrentDifficultiesChanged", app.StringifyTable(diff))
+end)
+--]]
+app.AddEventHandlerOnce("OnStartup", GetCurrentDifficulties)

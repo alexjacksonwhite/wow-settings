@@ -41,21 +41,33 @@ local drainFluidsCount = 1
 local burnCorruptionCount = 1
 local awakeningSlamCount = 1
 local entombCount = 1
-local count30 = 1
-local count32 = 1
 local activeBars = {}
 local backupBars = {}
+local initialEvents = true
 
 --------------------------------------------------------------------------------
 -- Midnight Renames
 --
 
-if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
+if mod:Retail() then -- Midnight+
 	mod:SetRenames({
 		[267618] = {267618}, -- Drain Fluids
-		[267639] = {267639}, -- Burn Corruption
+		[1311956] = {1311956, CL.you:format(mod:SpellName(1311956)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1311956, CL.you:format(mod:SpellName(1311956))}}, -- Burn Corruption
 		[1312146] = {1312146}, -- Awakening Slam
 		[267702] = {267702}, -- Entomb
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if mod:Retail() then -- Midnight+
+	mod:SetAuraData({
+		{267618, duration = 6, tip = CL.debuffDotAfterCastNote:format(mod:SpellName(267618))}, -- Drain Fluids
+		{267626, tip = CL.postDebuffNote:format(mod:SpellName(267618))}, -- Desiccation
+		{267874, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Burning Ground
+		{267702, tip = CL.debuffPossibleAfterCastNote:format(mod:SpellName(267702))}, -- Entomb
 	})
 end
 
@@ -63,11 +75,11 @@ end
 -- Midnight Initialization
 --
 
-if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
+if mod:Retail() then -- Midnight+
 	function mod:GetOptions()
 		return {
 			267618, -- Drain Fluids
-			267639, -- Burn Corruption
+			1311956, -- Burn Corruption
 			1312146, -- Awakening Slam
 			267702, -- Entomb
 		}
@@ -82,10 +94,9 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
 		burnCorruptionCount = 1
 		awakeningSlamCount = 1
 		entombCount = 1
-		count30 = 1
-		count32 = 1
 		activeBars = {}
 		backupBars = {}
+		initialEvents = true
 		if self:ShouldShowBars() then
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
@@ -108,20 +119,16 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	if duration > 90 then -- filter placeholder bars (Awakening Slam, Entomb)
+	-- on pull and after each Entomb: DF=5, BC=20, AS=30, ET=60
+	-- follow-ups: DF=32, BC=30, AS=102
+	-- can't skip timers based on Entomb time left because if Entomb is skipped they will be cast as scheduled
+	if duration == 63 then -- Entomb placeholder
 		return
-	elseif duration == 30 and count30 % 3 == 0 then -- filter Burn Corruption -> canceled by Entomb
-		count30 = count30 + 1
-		return
-	elseif duration == 32 and count32 % 2 == 0 then -- filter Drain Fluids -> canceled by Entomb
-		count32 = count32 + 1
-		return
-	end
-	if duration == 5 or duration == 32 then -- Drain Fluids
+	elseif (initialEvents and duration == 5) or (not initialEvents and duration == 32) then -- Drain Fluids
 		barInfo = self:DrainFluidsTimeline(eventInfo)
-	elseif duration == 20 or (duration == 30 and count30 % 3 == 2) then -- Burn Corruption
+	elseif (initialEvents and duration == 20) or (not initialEvents and not self:IsWiping() and duration == 30) then -- Burn Corruption
 		barInfo = self:BurnCorruptionTimeline(eventInfo)
-	elseif duration == 30 and count30 % 3 == 1 then -- Awakening Slam
+	elseif (initialEvents and not self:IsWiping() and duration == 30) or (not initialEvents and duration == 102) then -- Awakening Slam
 		barInfo = self:AwakeningSlamTimeline(eventInfo)
 	elseif duration == 60 then -- Entomb
 		barInfo = self:EntombTimeline(eventInfo)
@@ -133,11 +140,6 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
 			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
 		end
-	end
-	if duration == 30 then
-		count30 = count30 + 1
-	elseif duration == 32 then
-		count32 = count32 + 1
 	end
 	if barInfo then
 		activeBars[eventInfo.id] = barInfo
@@ -160,6 +162,9 @@ function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
 			activeBars[eventID] = nil
 		elseif state == 3 then -- Canceled
 			self:StopBar(barInfo.msg)
+			if barInfo.cancelCallback then
+				barInfo.cancelCallback()
+			end
 			activeBars[eventID] = nil
 		end
 	elseif backupBars[eventID] then
@@ -204,15 +209,16 @@ function mod:DrainFluidsTimeline(eventInfo) -- Drain Fluids
 end
 
 function mod:BurnCorruptionTimeline(eventInfo) -- Burn Corruption
-	local barText = CL.count:format(self:GetRename(267639), burnCorruptionCount)
-	self:CDBar(267639, eventInfo.duration, barText, nil, eventInfo.id)
+	local barText = CL.count:format(self:GetRename(1311956), burnCorruptionCount)
+	self:CDBar(1311956, eventInfo.duration, barText, nil, eventInfo.id)
 	burnCorruptionCount = burnCorruptionCount + 1
 	return {
 		msg = barText,
-		key = 267639,
+		key = 1311956,
 		callback = function()
-			self:Message(267639, "orange", barText)
-			self:PlaySound(267639, "alarm")
+			self:PersonalMessageFromBlizzMessage(1311956, 1, false, self:GetRename(1311956, 2))
+			self:Message(1311956, "orange", barText)
+			self:PlaySound(1311956, "alarm")
 		end
 	}
 end
@@ -235,12 +241,22 @@ function mod:EntombTimeline(eventInfo) -- Entomb
 	local barText = CL.count:format(self:GetRename(267702), entombCount)
 	self:CDBar(267702, eventInfo.duration, barText, nil, eventInfo.id)
 	entombCount = entombCount + 1
+	local initialEventsTimer = self:ScheduleTimer(function()
+		initialEvents = false
+	end, 1)
 	return {
 		msg = barText,
 		key = 267702,
 		callback = function()
-			self:TargetMessageFromBlizzMessage(267702, 1, "yellow", false)
+			initialEvents = true
+			self:TargetMessageFromBlizzMessage(267702, 1, "yellow")
 			self:PlaySound(267702, "long")
+		end,
+		cancelCallback = function()
+			if initialEventsTimer then
+				self:CancelTimer(initialEventsTimer)
+				initialEventsTimer = nil
+			end
 		end
 	}
 end

@@ -10,7 +10,7 @@ Manager.Env = {
 	_onshow = [[
 		self::ApplyBindings()
 		mouse::OnBindingsChanged()
-		cursor::ActionPageChanged()
+		if cursor then cursor::ActionPageChanged() end
 	]];
 	RefreshBindings = [[
 		local owner = ...;
@@ -18,7 +18,7 @@ Manager.Env = {
 		self::ApplyBindings()
 		if owner then
 			mouse::OnBindingsChanged()
-			cursor::OwnerChanged(owner)
+			if cursor then cursor::OwnerChanged(owner) end
 		end
 	]];
 	ApplyBindings = [[
@@ -119,7 +119,6 @@ function Manager:UnregisterOverrides(owner) self:Parse([[
 ---------------------------------------------------------------
 -- Initialize manager
 ---------------------------------------------------------------
-Manager:SetFrameRef('Cursor', db.Raid)
 Manager:SetFrameRef('Mouse', db.Interact)
 Manager:SetFrameRef('Pager', db.Pager)
 Manager:Run([[
@@ -127,8 +126,94 @@ Manager:Run([[
 	owners   = {};
 	manager  = self;
 	mouse    = self:GetFrameRef('Mouse');
-	cursor   = self:GetFrameRef('Cursor');
+	pager    = self:GetFrameRef('Pager');
 ]])
+
+---------------------------------------------------------------
+-- Targeting module
+---------------------------------------------------------------
+local PendingBars = {};
+
+function Manager:CacheActionBar(bar)
+	if db.Raid then
+		return db.Raid:CacheActionBar(bar)
+	end
+	PendingBars[bar] = true;
+end
+
+EventUtil.ContinueOnAddOnLoaded(CPAPI.TargetAddOn, function()
+	db:RunSafe(function()
+		Manager:SetFrameRef('Cursor', db.Raid)
+		Manager:SetFrameRef('Ring', db.TargetRing)
+		Manager:Run([[
+			cursor = self:GetFrameRef('Cursor');
+			ring   = self:GetFrameRef('Ring');
+		]])
+		for bar in pairs(PendingBars) do
+			db.Raid:CacheActionBar(bar)
+		end
+		PendingBars = nil;
+	end)
+end)
+
+---------------------------------------------------------------
+-- Unit rerouting
+---------------------------------------------------------------
+-- While the target ring is held open, route clicks to the unit
+-- under the radial stick without committing the target.
+function Manager:RegisterReroute(button)
+	self:Hook(button, 'OnClick', [[
+		if not ring then return end;
+		if ( down and not ring:IsShown() ) then
+			-- Assist spell pressed with no assistable target: block the press
+			-- and bring up the ring, so the release casts on the hovered unit.
+			if ( button == 'ControllerInput'
+				and not ( cursor and cursor:IsShown() )
+				and not PlayerCanAssist('target')
+				and self:GetAttribute('type') == 'action' ) then
+				local spellID = pager::GetSpellID(self:GetAttribute('action'))
+				if ( spellID and ring::OpenAssist(spellID) ) then
+					assist = self;
+					self:SetAttribute('backup-pressAndHold', self:GetAttribute('pressAndHoldAction'))
+					self:SetAttribute('pressAndHoldAction', true)
+					return false, 'assist';
+				end
+			end
+			return
+		end
+		if not ring:IsShown() then return end;
+		local unit = ring::GetHoveredUnit()
+		if unit then
+			self:SetAttribute('backup-unit', self:GetAttribute('unit'))
+			self:SetAttribute('unit', unit)
+			if ( not down and assist == self ) then
+				-- The press was blocked, so there is no held action to
+				-- release; perform the full action instead.
+				self:SetAttribute('backup-typerelease', self:GetAttribute('typerelease'))
+				self:SetAttribute('typerelease', 'action')
+			end
+			return nil, 'reroute';
+		end
+		if ( not down and assist == self ) then
+			return nil, 'assist';
+		end
+	]], [[
+		if ( message == 'reroute' ) then
+			self:SetAttribute('unit', self:GetAttribute('backup-unit'))
+			self:SetAttribute('backup-unit', nil)
+			if ( assist == self ) then
+				self:SetAttribute('typerelease', self:GetAttribute('backup-typerelease'))
+				self:SetAttribute('backup-typerelease', nil)
+			end
+		end
+		if ( not down and assist == self ) then
+			assist = nil;
+			self:SetAttribute('pressAndHoldAction', self:GetAttribute('backup-pressAndHold'))
+			self:SetAttribute('backup-pressAndHold', nil)
+			ring::CloseAssist()
+		end
+	]])
+end
 
 ---------------------------------------------------------------
 -- Frontend

@@ -1,5 +1,8 @@
 local addonName, DF = ...
 
+-- Header tracing -> debug console HEADERS category (see Frames/Headers.lua).
+local headerDebug = DF:MakeDebugPrinter("HEADERS")
+
 -- ============================================================
 -- FRAMES INIT MODULE
 -- Contains frame initialization and raid frame setup
@@ -7,15 +10,12 @@ local addonName, DF = ...
 
 -- Local caching of frequently used globals for performance
 local pairs, ipairs, type, wipe = pairs, ipairs, type, wipe
-local floor, ceil, min, max, abs = math.floor, math.ceil, math.min, math.max, math.abs
+local ceil, max = math.ceil, math.max
 local CreateFrame = CreateFrame
 local InCombatLockdown = InCombatLockdown
 local IsInRaid = IsInRaid
-local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local UnitExists = UnitExists
-local UnitIsUnit = UnitIsUnit
-local C_Timer = C_Timer
 
 -- PERFORMANCE FIX: Reusable tables for layout calculations (avoid GC during roster updates)
 local reusableGroupPlayerCounts = {}
@@ -23,8 +23,6 @@ local reusableActiveGroups = {}
 local reusableActiveGroupList = {}
 local reusableFrameToGroup = {}
 local reusableGroupCurrentPos = {}
-local reusableVisibleFrames = {}
-local reusableVisibleSet = {}
 
 -- ============================================================
 -- MOVER SYNC HELPER
@@ -68,9 +66,7 @@ function DF:InitializeFrames()
     -- Legacy frame creation has been removed
     -- All frames are now managed by SecureGroupHeaderTemplate in Headers.lua
     -- ============================================================
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Init]|r Header mode - creating container and mover only")
-    end
+    headerDebug("Header mode - creating container and mover only")
     
     -- Create container (needed for headers and movers)
     DF.container = CreateFrame("Frame", "DandersFramesContainer", UIParent)
@@ -118,7 +114,7 @@ function DF:InitializeRaidFrames()
     DF.raidContainer:Hide()  -- Hidden by default, shown when in raid
     
     -- Raid frames are children of SecureGroupHeaderTemplate headers
-    -- Access via DF:GetRaidFrame(index) or DF:GetAllRaidFrames()
+    -- Access via DF:GetRaidFrame(index) or DF:IterateRaidFrames(callback)
     
     -- Create raid mover frame
     DF:CreateRaidMoverFrame()
@@ -129,12 +125,6 @@ function DF:InitializeRaidFrames()
     end
 end
 
-function DF:CreateRaidFrame(unit, index)
-    local frame = DF:CreateUnitFrame(unit, index, true)
-    -- Apply initial layout
-    DF:ApplyFrameLayout(frame)
-    return frame
-end
 
 function DF:UpdateRaidLayout()
     local db = DF:GetRaidDB()
@@ -168,12 +158,32 @@ end
 -- via secure attributes) so the unit-frame positioner agrees with the headers.
 function DF:GetEffectiveRaidGroupOrder(db)
     db = db or DF:GetRaidDB()
-    local displayOrder = db.raidGroupDisplayOrder
-    if type(displayOrder) ~= "table" or #displayOrder ~= 8 then
+    -- ☠ VALIDATE EVERY ENTRY, not just the count. Headers.lua carried a second copy of
+    -- this builder that did the full check; the two were merged here, and the length-only
+    -- test was the weaker of the pair. A table of the right length holding a duplicate,
+    -- a nil, an out-of-range number or a non-number produces a rank map with holes, and
+    -- every consumer then silently falls back to raw group number for the affected group.
+    local displayOrder = db and db.raidGroupDisplayOrder
+    local isValid = type(displayOrder) == "table"
+    if isValid then
+        local seen = {}
+        for i = 1, 8 do
+            local v = displayOrder[i]
+            if type(v) ~= "number" or v < 1 or v > 8 or seen[v] then
+                isValid = false
+                break
+            end
+            seen[v] = true
+        end
+    end
+    if not isValid then
+        if DF.DebugWarn then
+            DF:DebugWarn("ROSTER", "GetEffectiveRaidGroupOrder: raidGroupDisplayOrder is invalid or missing, using default order")
+        end
         displayOrder = {1, 2, 3, 4, 5, 6, 7, 8}
     end
     local effectiveOrder = {}
-    if db.raidPlayerGroupFirst and DF.cachedPlayerGroup then
+    if db and db.raidPlayerGroupFirst and DF.cachedPlayerGroup then
         effectiveOrder[1] = DF.cachedPlayerGroup
         for _, g in ipairs(displayOrder) do
             if g ~= DF.cachedPlayerGroup then effectiveOrder[#effectiveOrder + 1] = g end
@@ -232,67 +242,17 @@ function DF:UpdateRaidGroupedLayout()
         return
     end
     
-    -- LEGACY MODE: If sorting is enabled AND we're not in test mode, let secure code handle positioning
-    -- Test mode must use Lua positioning because there's no real raid roster for secure code to query
-    if db.sortEnabled and SecureSort.raidFramesRegistered and not DF.raidTestMode then
-        -- Just trigger secure sort which will handle everything
-        SecureSort:UpdateRaidGroupLayoutParams()
-        local lp = SecureSort.raidGroupLayoutParams
-        
-        -- Count active groups for container sizing
-        -- PERFORMANCE FIX: Reuse tables instead of creating new ones
-        wipe(reusableActiveGroupList)
-        wipe(reusableActiveGroups)
-        local activeGroupList = reusableActiveGroupList
-        local activeGroups = reusableActiveGroups
-        local isTestMode = DF.raidTestMode
-        local visibleCount = 0
-        
-        for i = 1, 40 do
-            local frame = DF.raidFrames[i]
-            if frame and frame:IsShown() then
-                visibleCount = visibleCount + 1
-                local groupNum
-                if isTestMode then
-                    groupNum = math.ceil(visibleCount / 5)
-                else
-                    local unit = frame:GetAttribute("unit") or frame.unit
-                    if unit and UnitExists(unit) then
-                        local name, rank, subgroup = GetRaidRosterInfo(UnitInRaid(unit) or 0)
-                        groupNum = subgroup or 1
-                    else
-                        groupNum = math.ceil(i / 5)
-                    end
-                end
-                if not activeGroups[groupNum] then
-                    activeGroups[groupNum] = true
-                    table.insert(activeGroupList, groupNum)
-                end
-            end
-        end
-        DF:SortActiveGroupListByDisplayOrder(activeGroupList, db)
+    -- ☠ A ~60-line "LEGACY MODE" block sat here, gated on
+    -- `SecureSort.raidFramesRegistered`. That flag is never set -- it is written only
+    -- by SecureSort:RegisterRaidFrames, which runs only after SecureSort:Initialize,
+    -- which has no reachable caller. The block counted active groups, sized the
+    -- container and handed positioning to a secure sort that was never armed.
+    --
+    -- Everything it did is done by the live path below and by PositionRaidHeaders.
+    -- Note the container sizing and group ordering it performed are NOT lost: the
+    -- surviving path calls the same CalculateRaidGroupContainerSize and
+    -- SortActiveGroupListByDisplayOrder a few lines down.
 
-        -- Set container size
-        local totalWidth, totalHeight = SecureSort:CalculateRaidGroupContainerSize(#activeGroupList, lp)
-        DF.raidContainer:SetSize(totalWidth, totalHeight)
-        DF:SyncRaidMoverToContainer()
-
-        -- Set frame sizes only (secure code handles positions)
-        for i = 1, 40 do
-            local frame = DF.raidFrames[i]
-            if frame and frame:IsShown() then
-                frame:SetSize(lp.frameWidth, lp.frameHeight)
-            end
-        end
-        
-        -- Trigger secure sort to handle actual positioning
-        SecureSort:TriggerSecureRaidSort("UpdateRaidGroupedLayout")
-        
-        -- Update group labels (not secure, can be done anytime)
-        DF:UpdateRaidGroupLabels()
-        return
-    end
-    
     -- DOOR-SHUT (live frames are never Lua-driven): in header mode the live unit
     -- frames are children of the secure group headers and are positioned ONLY by
     -- the secure header path. DF.raidFrames is a PROXY that resolves to those live
@@ -319,8 +279,8 @@ function DF:UpdateRaidGroupedLayout()
     -- [LEAK-TEST] Instrumentation: does the live Lua path run, and what's lp.testMode?
     -- Toggle: /run DandersFrames.debugLeakTest = true (or false to silence)
     if DF.debugLeakTest then
-        print(string.format(
-            "|cffffa500[DF LEAK-TEST]|r UpdateRaidGroupedLayout -> Lua fallback  raidTestMode=%s  lp.testMode=%s  db.sortEnabled=%s",
+        DF:Say(string.format(
+            "LEAK-TEST: UpdateRaidGroupedLayout -> Lua fallback  raidTestMode=%s  lp.testMode=%s  db.sortEnabled=%s",
             tostring(DF.raidTestMode),
             tostring(lp and lp.testMode),
             tostring(db and db.sortEnabled)
@@ -633,7 +593,13 @@ function DF:UpdateRaidGroupLabels(activeGroupsTable, db, horizontal)
                 -- Determine anchor frame and points based on mode and layout
                 local anchorFrame
                 if isTestMode then
-                    anchorFrame = groupFirstFrame[g]
+                    -- The group's EXTENT (first..last), not its first frame -- live
+                    -- anchors to the separated header, which spans the group, so END
+                    -- and CENTER only agree if the preview anchors to a span too.
+                    -- Falls back to the first frame for the one pass before
+                    -- UpdateTestGroupExtents has run. (Audit, 2026-08-07.)
+                    anchorFrame = (DF.testGroupExtent and DF.testGroupExtent[g])
+                        or groupFirstFrame[g]
                 else
                     anchorFrame = DF.raidSeparatedHeaders and DF.raidSeparatedHeaders[g]
                 end
@@ -701,7 +667,7 @@ function DF:CreateRaidMoverFrame()
     
     -- CRITICAL: Ensure raidContainer exists before creating mover
     if not DF.raidContainer then
-        print("|cFFFF0000[DF Init]|r Cannot create raid mover - DF.raidContainer doesn't exist!")
+        DF:Err("Cannot create raid mover - DF.raidContainer doesn't exist!")
         return
     end
     
@@ -709,7 +675,9 @@ function DF:CreateRaidMoverFrame()
     -- Position over the container
     local mover = CreateFrame("Frame", "DandersRaidFramesMover", UIParent, "BackdropTemplate")
     mover:SetFrameStrata("MEDIUM")  -- Same strata as unit frames; SetFrameLevel(100) puts us above them
-    mover:SetFrameLevel(100)        -- Unit frame children are level 1-4; 100 renders above them
+                                    -- NOTE: an AuraDesigner indicator set to an explicit Frame Strata
+                                    -- escapes this band entirely and will draw over the mover.
+    mover:SetFrameLevel(100)        -- Unit frame children reach ~parent+70 (AD Frame Level max); 100 clears them
 
     -- Set initial size from container
     local cWidth, cHeight = DF.raidContainer:GetSize()
@@ -721,13 +689,14 @@ function DF:CreateRaidMoverFrame()
     mover:SetScale(raidMoverScale)
     mover:SetPoint("CENTER", UIParent, "CENTER", (raidDb.raidAnchorX or 0) / raidMoverScale, (raidDb.raidAnchorY or 0) / raidMoverScale)
     
-    mover:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
+    -- Raid orange now comes from the theme. Keeps its own louder alphas (the
+    -- original "-- More visible"): the raid container is large, so the shared
+    -- 0.30/0.80 default reads too faint stretched across it.
+    DF.GUI:CreateMoverBackdrop(mover, {
+        isRaid      = true,
+        fillAlpha   = 0.4,
+        borderAlpha = 1.0,
     })
-    mover:SetBackdropColor(1.0, 0.5, 0.2, 0.4)  -- More visible
-    mover:SetBackdropBorderColor(1.0, 0.5, 0.2, 1.0)
     mover:EnableMouse(true)
     mover:SetMovable(true)
     mover:RegisterForDrag("LeftButton")
@@ -802,8 +771,13 @@ function DF:CreateRaidMoverFrame()
                 DF.testRaidContainer:SetPoint("CENTER", UIParent, "CENTER", raidDragOffsetX / scale, raidDragOffsetY / scale)
             end
 
-            -- Snap preview if enabled
-            local snapDb = DF:GetRaidDB()
+            -- Snap preview if enabled.
+            -- ⚠ THE PARTY DB. Grid settings are party-wide: the writer in
+            -- Frames/Position.lua stores snapToGrid via DF:GetDB() for exactly that
+            -- reason. Reading GetRaidDB() here re-opened the split it closed -- a
+            -- profile carrying a stale raid.snapToGrid=false showed the box ticked
+            -- while the raid mover never snapped.
+            local snapDb = DF:GetDB()
             if snapDb.snapToGrid and DF.gridFrame and DF.gridFrame:IsShown() then
                 DF:UpdateSnapPreview(self, raidDragOffsetX, raidDragOffsetY)
             end
@@ -820,9 +794,10 @@ function DF:CreateRaidMoverFrame()
         -- Use the last computed offset from OnUpdate
         local x, y = raidDragOffsetX, raidDragOffsetY
 
-        -- Snap to grid if enabled
+        -- Snap to grid if enabled. Snap flag from the PARTY db (party-wide, same as
+        -- the writer); `db` below stays the RAID db for the anchor writes.
         local db = DF:GetRaidDB()
-        if db.snapToGrid and DF.gridFrame and DF.gridFrame:IsShown() then
+        if DF:GetDB().snapToGrid and DF.gridFrame and DF.gridFrame:IsShown() then
             x, y = DF:SnapToGrid(x, y)
         end
 
@@ -841,19 +816,16 @@ function DF:CreateRaidMoverFrame()
             end
         end
 
-        -- Apply final position to mover, container, and test container
-        local scale = self:GetScale() or 1
-        self:ClearAllPoints()
-        self:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
+        -- ☠ ONE WRITER for the final position, and it is UpdateRaidContainerPosition.
+        -- The CENTER compensation (Position.lua) lives ON the containers and the
+        -- mover; the drag OnUpdate moves all three rigidly in raw-anchor space, so the
+        -- rest position has to be re-derived through the function that owns the comp
+        -- -- which is exactly what its comment says happens here. Hand-setting the raw
+        -- anchor on all three (what this used to do) dropped the comp at every release:
+        -- with Center alignment and 2+ group rows, box and content sat at the raw
+        -- anchor until the next reposition, then jumped by half a group-row.
+        DF:UpdateRaidContainerPosition()
 
-        DF.raidContainer:ClearAllPoints()
-        DF.raidContainer:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
-
-        if DF.testRaidContainer then
-            DF.testRaidContainer:ClearAllPoints()
-            DF.testRaidContainer:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
-        end
-        
         -- Update position panel
         DF:UpdatePositionPanel()
     end)
@@ -869,12 +841,20 @@ end
 
 function DF:UnlockRaidFrames()
     if InCombatLockdown() then
-        print("|cffff0000DandersFrames:|r Cannot unlock raid frames during combat.")
+        DF:Err("Cannot unlock raid frames during combat.")
         return
     end
-    
+
+    -- Unlocking shows raid test frames, which live in the load-on-demand
+    -- companion. Deliberate user action (/df raidunlock, mover button), so
+    -- load it -- without this, ShowRaidTestFrames was a nil call and the
+    -- unlock aborted halfway: grid shown, movers never set up.
+    if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then
+        return
+    end
+
     if not DF.raidContainer then
-        print("|cffff0000DandersFrames:|r Cannot unlock - raid container doesn't exist!")
+        DF:Err("Cannot unlock - raid container doesn't exist!")
         return
     end
     
@@ -887,7 +867,7 @@ function DF:UnlockRaidFrames()
     
     -- Safety check - if mover still doesn't exist, abort
     if not DF.raidMoverFrame then
-        print("|cffff0000DandersFrames:|r Cannot unlock - failed to create raid mover frame!")
+        DF:Err("Cannot unlock - failed to create raid mover frame!")
         return
     end
     
@@ -912,9 +892,13 @@ function DF:UnlockRaidFrames()
     local cWidth, cHeight = DF.raidContainer:GetWidth(), DF.raidContainer:GetHeight()
     if cWidth < 50 or cHeight < 50 then
         -- Use fallback size based on settings
-        local frameWidth = db.raidFrameWidth or 80
-        local frameHeight = db.raidFrameHeight or 40
-        local spacing = db.raidFrameSpacing or 2
+        -- frameWidth / frameHeight / frameSpacing are the real keys. The
+        -- raidFrame* spellings have no default anywhere in the addon, so these
+        -- three reads always yielded nil and the fallback container was sized
+        -- 80/40/2 regardless of the user's actual frame dimensions.
+        local frameWidth = db.frameWidth or 80
+        local frameHeight = db.frameHeight or 40
+        local spacing = db.frameSpacing or 2
         
         -- Default to 8 groups x 5 members layout
         DF.raidContainer:SetSize(
@@ -922,9 +906,7 @@ function DF:UnlockRaidFrames()
             5 * (frameHeight + spacing)
         )
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Init]|r Raid container size was too small, set fallback size")
-        end
+        headerDebug("Raid container size was too small, set fallback size")
     end
     
     -- In flat mode, ensure container size is correct before reading it
@@ -952,7 +934,7 @@ function DF:UnlockRaidFrames()
     DF.raidMoverFrame:ClearAllPoints()
     DF.raidMoverFrame:SetPoint("CENTER", UIParent, "CENTER", (db.raidAnchorX or 0) / scale, (db.raidAnchorY or 0) / scale)
     DF.raidMoverFrame:SetFrameStrata("MEDIUM")  -- Keeps mover below DIALOG settings GUI
-    DF.raidMoverFrame:SetFrameLevel(100)        -- Above unit frame children (level 1-4)
+    DF.raidMoverFrame:SetFrameLevel(100)        -- Above unit frame children (which reach ~parent+70)
     DF.raidMoverFrame:SetAlpha(1)
     DF.raidMoverFrame:Show()
 
@@ -966,19 +948,30 @@ function DF:UnlockRaidFrames()
             DF.testRaidContainer:SetSize(DF.raidContainer:GetSize())
         end
     end
-    
+
+    -- ★ CONVERGE THROUGH THE ONE POSITIONER. The hand-positioning above sets raw
+    -- anchors; UpdateRaidContainerPosition is the single owner of the CENTER
+    -- compensation (container + test container + mover, one number), so run it last
+    -- or the unlock path shows the box at the uncompensated anchor until the next
+    -- reposition happens by — the exact overlay drift this block otherwise
+    -- reintroduces. (Core.lua already routes its callers through it for the same
+    -- reason.) Safe here: unlock is OOC by construction (combat guard at the top).
+    if DF.UpdateRaidContainerPosition then DF:UpdateRaidContainerPosition() end
+
     -- Debug info
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Init]|r Raid unlock - container size:", DF.raidContainer:GetWidth(), "x", DF.raidContainer:GetHeight())
-        print("|cFF00FF00[DF Init]|r Raid unlock - mover size:", DF.raidMoverFrame:GetWidth(), "x", DF.raidMoverFrame:GetHeight())
-        print("|cFF00FF00[DF Init]|r Raid unlock - mover shown:", DF.raidMoverFrame:IsShown() and "yes" or "no")
-        print("|cFF00FF00[DF Init]|r Raid unlock - mover strata:", DF.raidMoverFrame:GetFrameStrata())
-        print("|cFF00FF00[DF Init]|r Raid unlock - mover parent:", DF.raidMoverFrame:GetParent():GetName() or "unnamed")
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Raid unlock - container size:", DF.raidContainer:GetWidth(), "x", DF.raidContainer:GetHeight())
+        headerDebug("Raid unlock - mover size:", DF.raidMoverFrame:GetWidth(), "x", DF.raidMoverFrame:GetHeight())
+        headerDebug("Raid unlock - mover shown:", DF.raidMoverFrame:IsShown() and "yes" or "no")
+        headerDebug("Raid unlock - mover strata:", DF.raidMoverFrame:GetFrameStrata())
+        headerDebug("Raid unlock - mover parent:", DF.raidMoverFrame:GetParent():GetName() or "unnamed")
     end
     
-    -- Always refresh grid state from db when unlocking
+    -- Always refresh grid state when unlocking. Snap flag from the PARTY db
+    -- (party-wide, same as the writer in Frames/Position.lua); `db` here is the
+    -- raid db and stays authoritative for the anchors above.
     if DF.gridFrame then
-        if db.snapToGrid then
+        if DF:GetDB().snapToGrid then
             -- Refresh grid lines to ensure they match current settings
             if DF.gridFrame.RefreshLines then
                 DF.gridFrame:Show()
@@ -991,12 +984,12 @@ function DF:UnlockRaidFrames()
         end
     end
     
-    -- Remember whether raid test mode was already active before this unlock cycle.
-    -- LockRaidFrames reads this to decide whether to keep or hide test frames.
-    DF.raidTestModeBeforeUnlock = DF.raidTestMode
-
-    -- Enable raid test mode using the proper function
-    DF:ShowRaidTestFrames()
+    -- Unlock claims test frames for as long as it stays unlocked: you need frames
+    -- on screen to have something to drag. It deliberately does NOT snapshot what
+    -- the user had -- that is the user's own claim, tracked separately. The old
+    -- snapshot went stale whenever test mode changed mid-session, in both
+    -- directions (see TestMode/Shim.lua).
+    DF:SetTestModeOwner("raid", "unlock", true, true)   -- silent: unlock announces itself
 
     -- Pinned frames ride the global lock: show their drag chrome too. No mode
     -- gate — SetMoversShown shows the right handles (live movers for the current
@@ -1031,23 +1024,42 @@ function DF:UnlockRaidFrames()
     -- Hide permanent mover while full overlay is active
     if DF.permanentRaidMover then DF.permanentRaidMover:Hide() end
 
-    print("|cff00ff00DandersFrames:|r Raid frames unlocked. Drag to move, right-click to lock.")
+    DF:Say("Raid frames unlocked. Drag to move, right-click to lock.")
 end
 
 function DF:LockRaidFrames()
     if not DF.raidContainer then return end
-    
+
+    -- ☠ COMBAT GUARD, mirroring UnlockRaidFrames. DF.raidContainer is created from
+    -- SecureFrameTemplate, so :Hide() on it further down -- and the SetMovable calls in
+    -- UpdatePermanentMoverVisibility -- are PROTECTED actions. Unlock has always refused
+    -- in combat; Lock had no guard at all, so unlocking out of combat and then locking
+    -- (right-click the mover, or the position panel's Lock button) after a pull raised a
+    -- blocked action.
+    if InCombatLockdown() then
+        DF:Err("Cannot lock raid frames during combat.")
+        return
+    end
+
     local db = DF:GetRaidDB()
     db.raidLocked = true
     DF.positionPanelMode = nil  -- Clear mode
-    
-    DF.raidMoverFrame:Hide()
+
+    -- ⚠ Guarded like DF.raidContainer above. CreateRaidMoverFrame early-returns on
+    -- InCombatLockdown and on a missing container, so this field can legitimately be nil.
+    -- UnlockRaidFrames handles exactly that case; the lock path indexed it blind, here and
+    -- again at the SetScript below.
+    if DF.raidMoverFrame then
+        DF.raidMoverFrame:Hide()
+    end
 
     -- Restore permanent mover visibility (keeps container movable if enabled)
     DF:UpdatePermanentMoverVisibility()
 
     -- Stop any OnUpdate for snap preview
-    DF.raidMoverFrame:SetScript("OnUpdate", nil)
+    if DF.raidMoverFrame then
+        DF.raidMoverFrame:SetScript("OnUpdate", nil)
+    end
     
     -- Hide snap preview lines
     DF:HideSnapPreview()
@@ -1067,12 +1079,9 @@ function DF:LockRaidFrames()
         DF.PinnedFrames:SetMoversShown(false)
     end
 
-    -- Only disable raid test mode if it was not already active before the last unlock.
-    -- Preserves the user's test mode state across the lock/unlock cycle.
-    if not DF.raidTestModeBeforeUnlock then
-        DF:HideRaidTestFrames()
-    end
-    DF.raidTestModeBeforeUnlock = nil
+    -- Release unlock's claim. If the user still wants a preview it stays up; if
+    -- nobody does, this is what hides it. Nothing to go stale either way.
+    DF:SetTestModeOwner("raid", "unlock", false, true)  -- silent: lock announces itself
     
     -- Hide container if not in raid
     if not IsInRaid() then
@@ -1105,7 +1114,7 @@ function DF:LockRaidFrames()
         if DF.GUI.UpdateTestButtonState then DF.GUI.UpdateTestButtonState() end
     end
     
-    print("|cff00ff00DandersFrames:|r Raid frames locked.")
+    DF:Say("Raid frames locked.")
 end
 
 -- ============================================================
@@ -1141,6 +1150,13 @@ function DF:RegisterFrameWithClickCast(frame)
 
     if DF.clickCastReady and ClickCastFrames then
         ClickCastFrames[frame] = true
+        -- Do not rely on the table write alone. __newindex fires only for keys the
+        -- table does not already hold, so a frame that has been through here before
+        -- (or was rawset while ineligible) gets no metamethod at all and would be
+        -- silently skipped -- while the flag below claims success. Go direct.
+        if DF.ClickCast and DF.ClickCast.EnsureRegistered then
+            DF.ClickCast:EnsureRegistered(frame)
+        end
         frame.dfClickCastRegistered = true
     else
         -- Mark for deferred registration
@@ -1161,7 +1177,7 @@ end
 -- after Clique's metatable is in place.
 --
 -- Iterates ALL header children directly (not via unit-based lookups like
--- IteratePartyFrames/GetAllRaidFrames) because at commit time some frames
+-- IteratePartyFrames/IterateRaidFrames) because at commit time some frames
 -- may not have units assigned yet (e.g., party frames when solo-queuing
 -- for a dungeon — the header pre-creates children but units aren't set
 -- until group members actually appear).
@@ -1227,7 +1243,7 @@ function DF:CommitAllClickCastRegistrations()
 
     -- Pinned frames headers
     if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.headers then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local header = DF.PinnedFrames.headers[setIndex]
             if header then
                 for i = 1, 40 do
@@ -1239,7 +1255,7 @@ function DF:CommitAllClickCastRegistrations()
 
     -- Pinned boss frames
     if DF.PinnedFrames and DF.PinnedFrames.bossFrames then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
             if frames then
                 for i = 1, 8 do
@@ -1263,10 +1279,8 @@ end
 -- UPDATE LIVE RAID FRAMES (when actually in a raid)
 -- ============================================================
 function DF:UpdateLiveRaidFrames()
-    -- Debug: Track what's calling UpdateLiveRaidFrames
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r UpdateLiveRaidFrames() called!")
-        print("  Full stack: " .. (debugstack(2, 10, 0) or "unknown"))
+    if DF:DebugActive("FLATRAID") then
+        DF:Debug("FLATRAID", "UpdateLiveRaidFrames: called from\n%s", debugstack(2, 10, 0) or "unknown")
     end
     
     -- Don't show live frames while in test mode
@@ -1291,9 +1305,21 @@ function DF:UpdateLiveRaidFrames()
         end
         
         local db = DF:GetRaidDB()
-        
+
         -- Check if raid frames are enabled
-        if not db.raidEnabled then
+        -- ☠ PROFILE ROOT, NOT THE RAID TABLE, and `~= false`, not `not`.
+        --
+        -- The Enable Raid Frames checkbox binds to DF.db (Options/GUI/Pages/Options.lua),
+        -- so the flag lives at the PROFILE ROOT. This read used DF:GetRaidDB(), whose
+        -- raidEnabled is a separate key inherited from PartyDefaults (Core/Config.lua)
+        -- that nothing ever writes -- so the test was permanently true and unticking the
+        -- box did nothing here. Headers.lua's CreateHeaderFrames reads the right key, so
+        -- headers were correctly skipped while this path still showed the raid container
+        -- and hid the party one.
+        --
+        -- `~= false` because absence must mean ENABLED: a profile predating the key has
+        -- no value, and `not nil` would read that as "off" -- the fail-dangerous shape.
+        if DF.db and DF.db.raidEnabled == false then
             if DF.raidContainer then
                 DF.raidContainer:Hide()
             end
@@ -1353,9 +1379,11 @@ function DF:UpdateLiveRaidFrames()
     end
     
     local db = DF:GetRaidDB()
-    
+
     -- Check if raid frames are enabled
-    if not db.raidEnabled then
+    -- ☠ Same fix as the sibling above: the flag is at the PROFILE ROOT (the checkbox
+    -- binds to DF.db), not in the raid table, and absence must mean ENABLED.
+    if DF.db and DF.db.raidEnabled == false then
         DF.raidContainer:Hide()
         return
     end
@@ -1398,6 +1426,7 @@ function DF:UpdateLiveRaidFrames()
                     if DF.UpdateLeaderIcon then DF:UpdateLeaderIcon(frame) end
                     if DF.UpdateRaidTargetIcon then DF:UpdateRaidTargetIcon(frame) end
                     if DF.UpdateReadyCheckIcon then DF:UpdateReadyCheckIcon(frame) end
+                    if DF.UpdatePingIcon then DF:UpdatePingIcon(frame) end
                     if DF.UpdateCenterStatusIcon then DF:UpdateCenterStatusIcon(frame) end
                     if DF.UpdateMissingBuffIcon and not InCombatLockdown() then DF:UpdateMissingBuffIcon(frame) end
                     if DF.UpdateExternalDefIcon then DF:UpdateExternalDefIcon(frame) end
@@ -1431,10 +1460,25 @@ function DF:UpdateLiveRaidFrames()
 end
 
 function DF:UpdateAllFrames()
-    -- Debug: Track what's calling UpdateAllFrames
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r UpdateAllFrames() called!")
-        print("  Full stack: " .. (debugstack(2, 10, 0) or "unknown"))
+    if DF:DebugActive("FLATRAID") then
+        DF:Debug("FLATRAID", "UpdateAllFrames: called from\n%s", debugstack(2, 10, 0) or "unknown")
+    end
+
+    -- 12.1 factory rows: GUI callbacks that end in a full update (checkboxes,
+    -- dropdowns) must also re-drive the standing aura containers, or the change
+    -- applies one aura event late. Bump the layout version so the (debounced)
+    -- drive re-applies; placed before the early-return branches so every path is
+    -- covered. Gated on factory ownership so pre-12.1 / legacy paths pay nothing.
+    -- ⚠ Asks "is the container era live at all", NOT "is a specific row active".
+    -- This used to call the two RENDER gates (UseFactoryForBuffs /
+    -- UseFactoryForDefensive), which then grew a perf-test term — so switching
+    -- Auras and Defensive off in the perf panel silently stopped the version
+    -- bump that the dispel overlay, missing-buff strip and Aura Designer also
+    -- ride, and their settings changes started applying one aura event late.
+    -- IsSupported is the question this gate actually means.
+    if DF.InvalidateAuraLayout
+        and DF.AuraContainer and DF.AuraContainer.IsSupported and DF.AuraContainer.IsSupported() then
+        DF:InvalidateAuraLayout()
     end
     
     -- Header mode: party frames are managed by SecureGroupHeaderTemplate
@@ -1531,15 +1575,10 @@ function DF:UpdateAllFrames()
     local inGroup = IsInGroup()
     local numPartyMembers = GetNumSubgroupMembers()
     
-    -- DEBUG
-    if DF.debugEnabled then
-        print("|cffff00ffDF DEBUG:|r UpdateAllFrames called")
-        print("  inGroup:", inGroup)
-        print("  numPartyMembers:", numPartyMembers)
-        print("  testMode:", DF.testMode)
-        print("  db.soloMode:", db.soloMode)
-        print("  db.soloMode == true:", db.soloMode == true)
-    end
+    -- Was a DF:Out block printing to CHAT behind DF.debugEnabled. These are
+    -- visibility inputs, so they belong in the console under VISIBILITY.
+    DF:Debug("VISIBILITY", "UpdateAllFrames: inGroup=%s party=%d testMode=%s soloMode=%s",
+        tostring(inGroup), numPartyMembers or 0, tostring(DF.testMode), tostring(db.soloMode))
     
     -- Determine what to show:
     -- Test Mode: show everything (player + 4 party frames)
@@ -1553,12 +1592,9 @@ function DF:UpdateAllFrames()
     local showPlayerFrame = (DF.testMode and not DF.raidTestMode) or ((inGroup or (db.soloMode == true)) and not db.hidePlayerFrame and not DF.raidTestMode)
     local showPartyFrames = (DF.testMode and not DF.raidTestMode) or (inGroup and not DF.raidTestMode)
     
-    if DF.debugEnabled then
-        print("  showPlayerFrame:", showPlayerFrame)
-        print("  showPartyFrames:", showPartyFrames)
-        print("  hidePlayerFrame:", db.hidePlayerFrame)
-        print("  raidTestMode:", DF.raidTestMode)
-    end
+    DF:Debug("VISIBILITY", "UpdateAllFrames: showPlayer=%s showParty=%s hidePlayer=%s raidTest=%s",
+        tostring(showPlayerFrame), tostring(showPartyFrames),
+        tostring(db.hidePlayerFrame), tostring(DF.raidTestMode))
     
     -- Update container position (always use CENTER for consistency with position panel)
     local partyScale = db.frameScale or 1.0
@@ -1619,17 +1655,8 @@ function DF:UpdateAllFrames()
         end
     end
     
-    -- TODO: CLEANUP - Old sorting commented out
-    -- SecureSort now handles all party frame sorting/positioning
-    -- This was only used to determine iteration order for visibility setup,
-    -- which doesn't depend on sort order.
-    --[[
-    -- Apply sorting if enabled
-    if db.sortEnabled and DF.Sort then
-        visibleFrames = DF.Sort:SortFrameList(visibleFrames, db, DF.testMode)
-    end
-    --]]
-    
+    -- No sort pass here: SecureSort owns party sorting/positioning, and this list
+    -- only drives visibility setup, which does not depend on order.
     local frameCount = #visibleFrames
     
     -- Calculate sizes (use pixel-perfect values)
@@ -1693,52 +1720,6 @@ function DF:UpdateAllFrames()
             DF.partyGroupContainer:SetPoint("BOTTOM", DF.container, "BOTTOM", 0, 0)
         end
     end
-    
-    -- Position each frame within the party group container
-    -- TODO: CLEANUP - This old positioning code is commented out.
-    -- SecureSort now handles ALL party frame positioning via secure code.
-    -- Remove this block entirely once we confirm SecureSort works in all cases.
-    --[[
-    -- LEGACY POSITIONING CODE - COMMENTED OUT
-    local secureSortActive = DF.SecureSort and DF.SecureSort.initialized and DF.SecureSort.framesRegistered
-    
-    for idx, frameData in ipairs(visibleFrames) do
-        local frame = frameData.frame
-        local slotIndex = idx - 1  -- 0-based slot index
-        
-        -- Reparent to party group container
-        frame:SetParent(DF.partyGroupContainer)
-        
-        -- Only position frames if SecureSort is NOT active
-        -- SecureSort handles all positioning via TriggerSecureSort
-        if not secureSortActive then
-            frame:ClearAllPoints()
-            
-            -- Use SecureSort positioning functions (handles all growth modes: START/CENTER/END)
-            if DF.SecureSort and DF.SecureSort.CalculateSlotPosition then
-                local layoutParams = {
-                    frameWidth = ppFrameWidth,
-                    frameHeight = ppFrameHeight,
-                    spacing = ppSpacing,
-                    horizontal = horizontal,
-                    growthAnchor = growthAnchor,
-                }
-                local x, y = DF.SecureSort:CalculateSlotPosition(slotIndex, frameCount, layoutParams)
-                local anchor, relAnchor = DF.SecureSort:GetSlotAnchors(layoutParams)
-                frame:SetPoint(anchor, DF.partyGroupContainer, relAnchor, x, y)
-            else
-                -- Fallback: Simple START-only positioning (legacy behavior)
-                if horizontal then
-                    local x = slotIndex * (ppFrameWidth + ppSpacing)
-                    frame:SetPoint("LEFT", DF.partyGroupContainer, "LEFT", x, 0)
-                else
-                    local y = -slotIndex * (ppFrameHeight + ppSpacing)
-                    frame:SetPoint("TOP", DF.partyGroupContainer, "TOP", 0, y)
-                end
-            end
-        end
-    end
-    --]]
     
     -- SecureSort handles positioning - we just need to set up visibility and content
     for idx, frameData in ipairs(visibleFrames) do
@@ -1829,8 +1810,14 @@ function DF:UpdateAllFrames()
         end
     end
     
-    -- Handle test mode player frame visibility
-    if DF.testMode and not (testFrameCount >= 1) then
+    -- Handle test mode player frame visibility.
+    --
+    -- DF.playerFrame is legitimately nil at times -- the OnAttributeChanged
+    -- handler clears it when the frame holding unit=player gives it up, and with
+    -- "hide self from party frames" the header may never assign a main-frame
+    -- child that unit at all. The two lines below dereference it unguarded, so
+    -- this could throw. The sibling block above already tests it first.
+    if DF.testMode and not (testFrameCount >= 1) and DF.playerFrame then
         UnregisterUnitWatch(DF.playerFrame)
         DF.playerFrame:Hide()
         DF:UnregisterFrameWithClickCast(DF.playerFrame)
@@ -1887,68 +1874,18 @@ function DF:UpdateAllFrames()
         DF:UpdateAllPetFrames()
     end
     
-    -- Update SecureSort layout params when layout changes (Phase 2.5)
-    -- This ensures combat buttons use the correct layout settings
-    if DF.SecureSort and not InCombatLockdown() then
-        -- Try to initialize SecureSort if not done yet
-        if not DF.SecureSort.initialized and DF.initialized then
-            DF.SecureSort:Initialize()
-        end
-        
-        if DF.SecureSort.initialized then
-            DF.SecureSort:UpdateLayoutParams("party")
-            
-            -- Auto-register frames if not done yet (catches early initialization)
-            if not DF.SecureSort.framesRegistered and DF.playerFrame then
-                DF.SecureSort:RegisterPartyFrames()
-            end
-            
-            -- In test mode, use Sort module with test data for positioning
-            -- (SecureSort can't access test data, only real unit roles)
-            if DF.testMode and DF.Sort and DF.Sort.SortFrameList then
-                local lp = DF.SecureSort.layoutParams
-                
-                -- Build frame list with test data
-                local frameList = {}
-                if DF.playerFrame and testFrameCount >= 1 then
-                    local testData = DF:GetTestUnitData(0, false)
-                    table.insert(frameList, {
-                        frame = DF.playerFrame,
-                        index = 0,
-                        isPlayer = true,
-                        testData = testData
-                    })
-                end
-                if DF.partyFrames then
-                    for i = 1, 4 do
-                        local frame = DF.partyFrames[i]
-                        if frame and (i + 1) <= testFrameCount then
-                            local testData = DF:GetTestUnitData(i, false)
-                            table.insert(frameList, {
-                                frame = frame,
-                                index = i,
-                                isPlayer = false,
-                                testData = testData
-                            })
-                        end
-                    end
-                end
-                
-                -- Apply sorting if enabled
-                if db.sortEnabled then
-                    frameList = DF.Sort:SortFrameList(frameList, db, true)
-                end
-                
-                -- Position frames in sorted order
-                for slotIndex, entry in ipairs(frameList) do
-                    local slot = slotIndex - 1
-                    DF.SecureSort:PositionFrameToSlot(entry.frame, slot, #frameList, lp, DF.partyGroupContainer)
-                end
-            elseif DF.SecureSort.framesRegistered then
-                -- Not in test mode - use SecureSort for real unit positioning
-                DF.SecureSort:TriggerSecureSort("UpdateAllFrames")
-            end
-        end
-    end
+    -- ☠ The SecureSort init/positioning block that closed this function is gone, and
+    -- it is worth recording WHY it could never run, because the reasoning is not local.
+    --
+    -- It began `if not DF.SecureSort.initialized and DF.initialized then Initialize()`.
+    -- Reaching it at all requires falling past `if DF.headersCreated then ... return end`
+    -- above, i.e. headersCreated == false. But `DF.initialized = true` is written in
+    -- exactly one place -- DF:FinalizeHeaderInit in Frames/Headers.lua -- and that
+    -- function's second line is `if not DF.headersCreated then return end`.
+    --
+    -- So the two conditions are mutually exclusive: the only state that reaches this
+    -- code is the one state in which DF.initialized can never have been set. Everything
+    -- downstream of Initialize() -- RegisterPartyFrames, the test-mode frameList build,
+    -- PositionFrameToSlot, TriggerSecureSort -- was unreachable with it.
 end
 

@@ -113,7 +113,47 @@ function CraftSim.ProfessionGearSet:GetProfessionGearListOrderedRight()
     end
 end
 
-function CraftSim.ProfessionGearSet:Equals(professionGearSet)
+--- Whether the expected tool slot is satisfied by equipped gear (multicraft-aware).
+---@param equippedSet CraftSim.ProfessionGearSet
+---@return boolean
+function CraftSim.ProfessionGearSet:ToolSlotMatchesEquipped(equippedSet)
+    local expected = self.tool
+    local equipped = equippedSet.tool
+    local recipeData = self.recipeData
+
+    if not equipped.item then
+        return expected.item == nil
+    end
+
+    -- Identity match: the equipped tool is exactly the expected one, regardless of its stats.
+    if expected.item and equipped:Equals(expected) then
+        return true
+    end
+
+    if recipeData:ShouldAvoidMulticraftOnlyTools() then
+        if not expected.item then
+            -- No non-multicraft tool available to recommend; accept whatever tool is currently
+            -- equipped instead of demanding an empty tool slot (which would mean unequipping it).
+            return true
+        end
+        if expected:IsMulticraftOnlyTool() then
+            if equipped:GetResourcefulnessValue() > 0 then
+                return equipped.professionStats.skill.value >= expected.professionStats.skill.value
+            end
+            return false
+        end
+        if equipped:IsMulticraftOnlyTool() then
+            -- A different, non-multicraft tool is expected and available: prompt to swap.
+            return false
+        end
+    end
+
+    return equipped:Equals(expected)
+end
+
+---@param professionGearSet CraftSim.ProfessionGearSet
+---@param equippedAware? boolean when true, tool slot uses ToolSlotMatchesEquipped (expected vs equipped)
+function CraftSim.ProfessionGearSet:Equals(professionGearSet, equippedAware)
     if self.recipeData.recipeID ~= professionGearSet.recipeData.recipeID then
         return false
     end
@@ -141,7 +181,11 @@ function CraftSim.ProfessionGearSet:Equals(professionGearSet)
 
         local existsTool = toolA.item == nil and toolB.item == nil
         if not existsTool then
-            existsTool = toolB.item and toolB:Equals(toolA)
+            if equippedAware then
+                existsTool = self:ToolSlotMatchesEquipped(professionGearSet)
+            else
+                existsTool = toolB.item and toolB:Equals(toolA)
+            end
         end
 
         if existsGear1 and existsGear2 and existsTool then
@@ -162,7 +206,11 @@ function CraftSim.ProfessionGearSet:Equals(professionGearSet)
 
         local existsTool = toolA.item == nil and toolB.item == nil
         if not existsTool then
-            existsTool = toolB.item and toolB:Equals(toolA)
+            if equippedAware then
+                existsTool = self:ToolSlotMatchesEquipped(professionGearSet)
+            else
+                existsTool = toolB.item and toolB:Equals(toolA)
+            end
         end
 
         if existsGear and existsTool then
@@ -177,7 +225,7 @@ function CraftSim.ProfessionGearSet:IsEquipped()
     local equippedSet = CraftSim.ProfessionGearSet(self.recipeData)
     equippedSet:LoadCurrentEquippedSet()
 
-    return self:Equals(equippedSet)
+    return self:Equals(equippedSet, true)
 end
 
 --- Whether the expected item for this logical slot is satisfied by what is equipped (same rules as Equals).
@@ -189,25 +237,19 @@ function CraftSim.ProfessionGearSet:ExpectedSlotMatchesEquipped(slot, equippedSe
         if slot == "gear1" then
             return true
         end
-        local expected = slot == "gear2" and self.gear2 or self.tool
+        if slot == "tool" then
+            return self:ToolSlotMatchesEquipped(equippedSet)
+        end
+        local expected = self.gear2
         if not expected.item then
-            if slot == "gear2" then
-                return equippedSet.gear2.item == nil
-            end
-            return equippedSet.tool.item == nil
+            return equippedSet.gear2.item == nil
         end
-        if slot == "gear2" then
-            return equippedSet.gear2.item ~= nil and equippedSet.gear2:Equals(expected)
-        end
-        return equippedSet.tool.item ~= nil and equippedSet.tool:Equals(expected)
+        return equippedSet.gear2.item ~= nil and equippedSet.gear2:Equals(expected)
     end
 
     local expected = self[slot] ---@type CraftSim.ProfessionGear
     if slot == "tool" then
-        if not expected.item then
-            return equippedSet.tool.item == nil
-        end
-        return equippedSet.tool.item ~= nil and equippedSet.tool:Equals(expected)
+        return self:ToolSlotMatchesEquipped(equippedSet)
     end
 
     -- gear1 / gear2: either jewelry slot may hold the piece
@@ -234,8 +276,14 @@ function CraftSim.ProfessionGearSet:Equip()
             EquipPendingItem(0)
         end
     elseif equippedSet.tool.item then
-        PickupInventoryItem(self.professionGearSlots[1])
-        PutItemInBackpack()
+        -- Target has no tool because work-order optimization filtered out multicraft-only tools
+        -- and found nothing better to recommend; keep the equipped tool rather than unequipping it.
+        local keepEquipped = self.recipeData:ShouldAvoidMulticraftOnlyTools() and
+            equippedSet.tool:IsMulticraftOnlyTool()
+        if not keepEquipped then
+            PickupInventoryItem(self.professionGearSlots[1])
+            PutItemInBackpack()
+        end
     end
 
     if self.isCooking then
@@ -297,7 +345,7 @@ function CraftSim.ProfessionGearSet:Equip()
 
     CraftSim.TOPGEAR.IsEquipping = false
     RunNextFrame(function()
-        CraftSim.CRAFTQ.UI:UpdateDisplay()
+        CraftSim.CRAFTQ.UI:Update()
     end)
 end
 

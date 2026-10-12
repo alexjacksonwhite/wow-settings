@@ -12,14 +12,13 @@ local strlower, strsub, strlen, strupper, strtrim, strmatch = strlower, strsub, 
 local tostring, tinsert, tremove, tconcat = tostring, tinsert, tremove, table.concat
 
 local Ambiguate = Ambiguate
-local BetterDate = BetterDate
+local BetterDate = TimeUtil and TimeUtil.BetterDate or BetterDate
 local BNGetNumFriendInvites = BNGetNumFriendInvites
 local BNGetNumFriends = BNGetNumFriends
 local CreateFrame = CreateFrame
 local FlashClientIcon = FlashClientIcon
 local GetBNPlayerCommunityLink = GetBNPlayerCommunityLink
 local GetChannelName = GetChannelName
-local GetChatWindowInfo = GetChatWindowInfo
 local GetCursorPosition = GetCursorPosition
 local GetNumGroupMembers = GetNumGroupMembers
 local GetPlayerCommunityLink = GetPlayerCommunityLink
@@ -44,6 +43,8 @@ local ToggleQuickJoinPanel = ToggleQuickJoinPanel
 local UIParent = UIParent
 local UnitName = UnitName
 
+local EncodeBase64 = C_EncodingUtil.EncodeBase64
+local DecodeBase64 = C_EncodingUtil.DecodeBase64
 local C_BattleNet_GetAccountInfoByID = C_BattleNet.GetAccountInfoByID
 local C_BattleNet_GetFriendAccountInfo = C_BattleNet.GetFriendAccountInfo
 local C_BattleNet_GetFriendGameAccountInfo = C_BattleNet.GetFriendGameAccountInfo
@@ -67,8 +68,8 @@ local GetGroupQueues = C_SocialQueue and C_SocialQueue.GetGroupQueues
 local GetCVar = C_CVar.GetCVar
 local GetCVarBool = C_CVar.GetCVarBool
 
+local C_ClassColor_GetClassColor = C_ClassColor.GetClassColor
 local GetGuildRosterMOTD = C_GuildInfo.GetMOTD or GetGuildRosterMOTD
-local C_ClassColor_GetClassColor = C_ClassColor and C_ClassColor.GetClassColor
 local IsTimerunningPlayer = C_ChatInfo.IsTimerunningPlayer
 local IsChatLineCensored = C_ChatInfo.IsChatLineCensored
 local GetChannelRuleset = C_ChatInfo.GetChannelRuleset
@@ -80,14 +81,23 @@ local GetTitleIconTexture = C_Texture.GetTitleIconTexture
 local IsRecentAllyByGUID = C_RecentAllies and C_RecentAllies.IsRecentAllyByGUID
 local GetClientTexture = BNet_GetClientEmbeddedAtlas or BNet_GetClientEmbeddedTexture
 
-local ChatEditSetLastTellTarget = (ChatFrameUtil and ChatFrameUtil.SetLastTellTarget) or ChatEdit_SetLastTellTarget
-local ChatEditSetLastActiveWindow = (ChatFrameUtil and ChatFrameUtil.SetLastActiveWindow) or ChatEdit_SetLastActiveWindow
-local GetMobileEmbeddedTexture = (ChatFrameUtil and ChatFrameUtil.GetMobileEmbeddedTexture) or ChatFrame_GetMobileEmbeddedTexture
-local ResolvePrefixedChannelName = (ChatFrameUtil and ChatFrameUtil.ResolvePrefixedChannelName) or ChatFrame_ResolvePrefixedChannelName
-local ShouldColorChatByClass = (ChatFrameUtil and ChatFrameUtil.ShouldColorChatByClass) or Chat_ShouldColorChatByClass
-local GetMentorChannelStatus = (ChatFrameUtil and ChatFrameUtil.GetMentorChannelStatus) or ChatFrame_GetMentorChannelStatus
-local GetChatCategory = (ChatFrameUtil and ChatFrameUtil.GetChatCategory) or Chat_GetChatCategory
-local ChooseBoxForSend = (ChatFrameUtil and ChatFrameUtil.ChooseBoxForSend) or ChatEdit_ChooseBoxForSend
+local AddMessageEventFilter = ChatFrameUtil.AddMessageEventFilter
+local CanChatGroupPerformExpressionExpansion = ChatFrameUtil.CanChatGroupPerformExpressionExpansion
+local ChatEditSetLastActiveWindow = ChatFrameUtil.SetLastActiveWindow
+local ChatEditSetLastTellTarget = ChatFrameUtil.SetLastTellTarget
+local ChooseBoxForSend = ChatFrameUtil.ChooseBoxForSend
+local DiscordNameColorize = ChatFrameUtil.DiscordNameColorize
+local FormatDiscordMessage = ChatFrameUtil.FormatDiscordMessage
+local GetChatCategory = ChatFrameUtil.GetChatCategory
+local GetMentorChannelStatus = ChatFrameUtil.GetMentorChannelStatus
+local GetMobileEmbeddedTexture = ChatFrameUtil.GetMobileEmbeddedTexture
+local HandleCautionaryChatMessage = ChatFrameUtil.HandleCautionaryChatMessage
+local ProcessMessageEventFilters = ChatFrameUtil.ProcessMessageEventFilters
+local ResolvePrefixedChannelName = ChatFrameUtil.ResolvePrefixedChannelName
+local ShouldColorChatByClass = ChatFrameUtil.ShouldColorChatByClass
+local SendTell = ChatFrameUtil.SendTell
+
+local DiscordDisplayNameType = Enum.DiscordDisplayNameType
 local TitleIconVersion_Small = Enum.TitleIconVersion and Enum.TitleIconVersion.Small
 local CHATCHANNELRULESET_MENTOR = Enum.ChatChannelRuleset and Enum.ChatChannelRuleset.Mentor
 local PLAYERMENTORSHIPSTATUS_NEWCOMER = Enum.PlayerMentorshipStatus and Enum.PlayerMentorshipStatus.Newcomer
@@ -149,13 +159,6 @@ local hyperlinkTypes = {
 	spell = true,
 	talent = true,
 	unit = true
-}
-
-local tabTexs = {
-	'',
-	'Selected',
-	'Active',
-	'Highlight'
 }
 
 local historyTypes = { -- most of these events are set in FindURL_Events, this is mainly used to ignore types
@@ -250,6 +253,10 @@ do
 		end
 	end
 
+	function CH:GetDiscordLink(linkDisplayText, bnetIDAccount, discordUserID, lineID, chatGroup, chatTarget)
+		return GetLink(_G.LinkTypes.DiscordUser, linkDisplayText, bnetIDAccount, discordUserID, lineID or 0, chatGroup, chatTarget or '')
+	end
+
 	function CH:GetBNPlayerLink(name, displayText, bnetIDAccount, lineID, chatType, chatTarget)
 		return GetLink(_G.LinkTypes.BNPlayer, displayText, name, bnetIDAccount, lineID or 0, chatType, chatTarget)
 	end
@@ -259,10 +266,10 @@ local canChangeMessage = function(arg1, id)
 	if id and arg1 == '' then return id end
 end
 
-function CH:MessageIsProtected(message)
-	if E:IsSecretValue(message) then return true end
+function CH:MessageIsProtected(msg)
+	if E:IsSecretValue(msg) then return true end
 
-	return message and (message ~= gsub(message, '(:?|?)|K(.-)|k', canChangeMessage))
+	return msg and (msg ~= gsub(msg, '(:?|?)|K(.-)|k', canChangeMessage))
 end
 
 function CH:RemoveSmiley(key)
@@ -660,7 +667,7 @@ function CH:InsertEmotions(msg)
 		local pattern = E:EscapeString(word)
 		local emoji = CH.Smileys[pattern]
 		if emoji and strmatch(msg, '[%s%p]-'..pattern..'[%s%p]*') then
-			local encode = E.Libs.Deflate:EncodeForPrint(word) -- btw keep `|h|cFFffffff|r|h` as it is
+			local encode = EncodeBase64(word) -- btw keep `|h|cFFffffff|r|h` as it is
 			msg = gsub(msg, '([%s%p]-)'..pattern..'([%s%p]*)', (encode and ('%1|Helvmoji:%%'..encode..'|h|cFFffffff|r|h') or '%1')..emoji..'%2')
 		end
 	end
@@ -781,11 +788,7 @@ do
 					end
 
 					if Name then
-						if _G.ChatFrameUtil and _G.ChatFrameUtil.SendTell then
-							_G.ChatFrameUtil.SendTell(Name, self.chatFrame)
-						else
-							_G.ChatFrame_SendTell(Name, self.chatFrame)
-						end
+						SendTell(Name, self.chatFrame)
 					else
 						_G.UIErrorsFrame:AddMessage(L["Invalid Target"], 1.0, 0.2, 0.2, 1.0)
 					end
@@ -825,7 +828,10 @@ function CH:ChatEdit_UpdateHeader(editbox)
 
 	--Increase inset on right side to make room for character count text
 	local insetLeft, insetRight, insetTop, insetBottom = editbox:GetTextInsets()
-	editbox:SetTextInsets(insetLeft, insetRight + 30, insetTop, insetBottom)
+	if E:NotSecretValue(insetRight) then -- we cant always do this
+		editbox:SetTextInsets(insetLeft, insetRight + 30, insetTop, insetBottom)
+	end
+
 	editbox:SetTemplate(nil, true)
 
 	if chanIndex and (chatType == 'CHANNEL') then
@@ -846,7 +852,7 @@ function CH:EditBoxOnKeyDown(key)
 
 	-- Override to allow using default editbox history for secure commands
 	-- Require holding alt when restricted: will use default editbox history
-	if IsAltKeyDown() or E:IsChatRestricted() then return end
+	if IsAltKeyDown() or E:IsRestrictedInstance() then return end
 
 	local maxLines = #lines
 	if maxLines == 0 then return end
@@ -909,7 +915,7 @@ function CH:UpdateEditboxFont(chatFrame)
 	end
 
 	local id = chatFrame:GetID()
-	local font, outline = LSM:Fetch('font', CH.db.font), CH.db.fontOutline
+	local font, outline = CH.db.font, CH.db.fontOutline
 	local _, fontSize = _G.FCF_GetChatWindowInfo(id)
 
 	local editbox = ChooseBoxForSend(chatFrame)
@@ -937,22 +943,37 @@ function CH:PositionButtonFrame(chat)
 	chat.buttonFrame:SetClipsChildren(true)
 end
 
+do
+	local tabTexs = { '', 'Selected', 'Active', 'Highlight' }
+	function CH:ClearTabTextures(name)
+		for _, tex in next, tabTexs do
+			local t, l, m, r = name..'Tab', tex..'Left', tex..'Middle', tex..'Right'
+			local main = _G[t]
+			local left = _G[t..l] or (main and main[l])
+			local middle = _G[t..m] or (main and main[m])
+			local right = _G[t..r] or (main and main[r])
+
+			if left then left:SetTexture() end
+			if middle then middle:SetTexture() end
+			if right then right:SetTexture() end
+		end
+	end
+end
+
 function CH:StyleChat(frame)
 	local name = frame:GetName()
 	local tab = CH:GetTab(frame)
 
 	local id = frame:GetID()
 	local _, fontSize = _G.FCF_GetChatWindowInfo(id)
-	local font, size, outline = LSM:Fetch('font', CH.db.font), fontSize, CH.db.fontOutline
+	local font, size, outline = CH.db.font, fontSize, CH.db.fontOutline
 	frame:FontTemplate(font, size, outline)
 
 	frame:SetTimeVisible(CH.db.inactivityTimer)
 	frame:SetMaxLines(CH.db.maxLines)
 	frame:SetFading(CH.db.fade)
 
-	if tab.Text then
-		tab:SetScript('OnUpdate', CH.Tab_OnUpdate)
-	end
+	tab.Text:FontTemplate(CH.db.tabFont, CH.db.tabFontSize, CH.db.tabFontOutline)
 
 	if not IsCombatLog(frame) then -- setting this script to log is problematic on retail
 		tab:SetScript('OnClick', CH.Tab_OnClick)
@@ -992,24 +1013,11 @@ function CH:StyleChat(frame)
 	charCount:Width(40)
 	editbox.characterCount = charCount
 
-	for _, texName in pairs(tabTexs) do
-		local t, l, m, r = name..'Tab', texName..'Left', texName..'Middle', texName..'Right'
-		local main = _G[t]
-		local left = _G[t..l] or (main and main[l])
-		local middle = _G[t..m] or (main and main[m])
-		local right = _G[t..r] or (main and main[r])
-
-		if left then left:SetTexture() end
-		if middle then middle:SetTexture() end
-		if right then right:SetTexture() end
-	end
+	hooksecurefunc(tab, 'SetAlpha', CH.ChatFrameTab_SetAlpha)
+	tab:Height(22)
 
 	tab.Text:ClearAllPoints()
 	tab.Text:Point('CENTER', tab, 0, -1)
-
-	hooksecurefunc(tab, 'SetAlpha', CH.ChatFrameTab_SetAlpha)
-
-	tab:Height(22)
 
 	if tab.conversationIcon then
 		tab.conversationIcon:ClearAllPoints()
@@ -1022,7 +1030,7 @@ function CH:StyleChat(frame)
 		editbox.focusMid:SetAlpha(0)
 	end
 
-	-- stuff to hide
+	CH:ClearTabTextures(name)
 	CH:PositionButtonFrame(frame)
 
 	local scrollBar = frame.ScrollBar
@@ -1098,8 +1106,8 @@ function CH:StyleChat(frame)
 end
 
 function CH:AddMessageEdits(frame, msg, isHistory, historyTime)
-	local isProtected = CH:MessageIsProtected(msg)
-	if not isProtected and (strmatch(msg, '^%s*$') or strmatch(msg, '^|Helvtime|h') or strmatch(msg, '^|Hcpl:')) then
+	local msgProtected = CH:MessageIsProtected(msg)
+	if not msgProtected and (strmatch(msg, '^%s*$') or strmatch(msg, '^|Helvtime|h') or strmatch(msg, '^|Hcpl:')) then
 		return msg
 	end
 
@@ -1149,7 +1157,7 @@ do
 	local stripTextureFunc = function(w, x, y) if x=='' then return (w~='' and w) or (y~='' and y) or '' end end
 	local hyperLinkFunc = function(w, x, y) if w~='' then return end
 		local emoji = (x~='' and x) and strmatch(x, 'elvmoji:%%(.+)')
-		return (emoji and E.Libs.Deflate:DecodeForPrint(emoji)) or y
+		return (emoji and DecodeBase64(emoji)) or y
 	end
 	local fourString = function(v, w, x, y)
 		return format('%s%s%s', v, w, (v and v == '1' and x) or y)
@@ -1172,18 +1180,12 @@ local copyLines = {}
 function CH:GetLines(frame)
 	local index = 1
 	for i = 1, frame:GetNumMessages() do
-		local message, r, g, b = frame:GetMessageInfo(i)
-		if message and not CH:MessageIsProtected(message) then
-			--Set fallback color values
-			r, g, b = r or 1, g or 1, b or 1
-
-			--Remove icons
-			message = removeIconFromLine(message)
-
-			--Add text color
-			message = ColorizeLine(message, r, g, b)
-
-			copyLines[index] = message
+		local msg, r, g, b = frame:GetMessageInfo(i)
+		if msg and not CH:MessageIsProtected(msg) then
+			r, g, b = r or 1, g or 1, b or 1	-- Set fallback color values
+			msg = removeIconFromLine(msg)		-- Remove icons
+			msg = ColorizeLine(msg, r, g, b)	-- Add text color
+			copyLines[index] = msg
 			index = index + 1
 		end
 	end
@@ -1702,7 +1704,7 @@ function CH:FindURL(event, msg, author, ...)
 	return false, msg, author, ...
 end
 
-function CH:SetChatEditBoxMessage(message)
+function CH:SetChatEditBoxMessage(msg)
 	local ChatFrameEditBox = ChooseBoxForSend()
 	local editBoxShown = ChatFrameEditBox:IsShown()
 	local editBoxText = ChatFrameEditBox:GetText()
@@ -1714,7 +1716,7 @@ function CH:SetChatEditBoxMessage(message)
 		ChatFrameEditBox:SetText('')
 	end
 
-	ChatFrameEditBox:Insert(message)
+	ChatFrameEditBox:Insert(msg)
 	ChatFrameEditBox:HighlightText()
 end
 
@@ -1875,7 +1877,7 @@ function CH:GetBNFriendColor(name, id, useBTag)
 	end
 
 	local info = C_BattleNet_GetAccountInfoByID(id)
-	local BNET_TAG = info and info.isBattleTagFriend and info.battleTag and strmatch(info.battleTag,'([^#]+)')
+	local BNET_TAG = info and info.battleTag and strmatch(info.battleTag,'([^#]+)')
 	local TAG = (useBTag or CH.db.useBTagName) and BNET_TAG
 
 	local Class
@@ -1918,7 +1920,7 @@ function CH:AddPluginMessageFilter(func, position)
 end
 
 --Modified copy from FrameXML ChatFrame.lua to add CUSTOM_CLASS_COLORS (args were changed)
-function CH:GetColoredName(event, _, arg2, _, _, _, _, _, arg8, _, _, _, arg12)
+function CH:GetColoredName(event, _, arg2, _, _, _, _, _, arg8, _, _, _, arg12, _, _, arg18) -- arg12, arg13, arg14, arg18
 	if E:IsSecretValue(arg12) then -- guid is blocked so use uncached
 		local _, englishClass = GetPlayerInfoByGUID(arg12)
 		local classColor = C_ClassColor_GetClassColor(englishClass)
@@ -1941,6 +1943,18 @@ function CH:GetColoredName(event, _, arg2, _, _, _, _, _, arg8, _, _, _, arg12)
 	-- ambiguate guild chat names
 	local name = Ambiguate(arg2, (chatType == 'GUILD' and 'guild') or 'none')
 
+	-- handle discord colors
+	local discordInfo, isFromDiscord = CH:GetDiscordInfo(arg18)
+	if isFromDiscord then
+		local shouldShowGlobalName = discordInfo.type == DiscordDisplayNameType.GlobalName
+		if discordInfo.globalName and shouldShowGlobalName then -- Names of user from Discord have a fixed color
+			return DiscordNameColorize(discordInfo.globalName)
+		end
+
+		name = discordInfo.lastOnlineName
+		arg12 = discordInfo.lastOnlineGUID
+	end
+
 	-- handle the class color
 	local info = name and arg12 and _G.ChatTypeInfo[chatType]
 	if info and ShouldColorChatByClass(info) then
@@ -1956,14 +1970,14 @@ end
 
 --Copied from FrameXML ChatFrame.lua and modified to add CUSTOM_CLASS_COLORS
 local seenGroups = {}
-function CH:ChatFrame_ReplaceIconAndGroupExpressions(message, noIconReplacement, noGroupReplacement)
+function CH:ChatFrame_ReplaceIconAndGroupExpressions(msg, noIconReplacement, noGroupReplacement)
 	wipe(seenGroups)
 
 	local ICON_LIST, ICON_TAG_LIST, GROUP_TAG_LIST = _G.ICON_LIST, _G.ICON_TAG_LIST, _G.GROUP_TAG_LIST
-	for tag in gmatch(message, '%b{}') do
+	for tag in gmatch(msg, '%b{}') do
 		local term = strlower(gsub(tag, '[{}]', ''))
 		if not noIconReplacement and ICON_TAG_LIST[term] and ICON_LIST[ICON_TAG_LIST[term]] then
-			message = gsub(message, tag, ICON_LIST[ICON_TAG_LIST[term]] .. '0|t')
+			msg = gsub(msg, tag, ICON_LIST[ICON_TAG_LIST[term]] .. '0|t')
 		elseif not noGroupReplacement and GROUP_TAG_LIST[term] then
 			local groupIndex = GROUP_TAG_LIST[term]
 			if not seenGroups[groupIndex] then
@@ -1983,13 +1997,13 @@ function CH:ChatFrame_ReplaceIconAndGroupExpressions(message, noIconReplacement,
 
 				if groupList ~= '[' then
 					groupList = groupList..']'
-					message = gsub(message, tag, groupList, 1)
+					msg = gsub(msg, tag, groupList, 1)
 				end
 			end
 		end
 	end
 
-	return message
+	return msg
 end
 
 function CH:GetPFlag(specialFlag, zoneChannelID, unitGUID)
@@ -2007,6 +2021,8 @@ function CH:GetPFlag(specialFlag, zoneChannelID, unitGUID)
 			if CH.db.mentorshipIcon and GetMentorChannelStatus(PLAYERMENTORSHIPSTATUS_NEWCOMER, GetChannelRulesetForChannelID(zoneChannelID)) == PLAYERMENTORSHIPSTATUS_NEWCOMER then
 				flag = _G.NPEV2_CHAT_USER_TAG_NEWCOMER
 			end
+		elseif specialFlag == 'DISCORD' then -- UI-ChatIcon-Discord
+			flag = [[|A:UI-ChatIcon-Discord:0:0:0:0|a ]]
 		else
 			flag = _G['CHAT_FLAG_'..specialFlag]
 		end
@@ -2075,14 +2091,14 @@ local function FlashTabIfNotShown(frame, info, chatType, chatGroup, chatTarget)
 	end
 end
 
-function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, isHistory, historyTime, historyName, historyBTag)
-	if chatType == 'WHISPER_INFORM' and GMChatFrame_IsGM and GMChatFrame_IsGM(arg2) then
+function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, isHistory, historyTime, historyName, historyBTag)
+	if chatType == 'WHISPER_INFORM' and (GMChatFrame_IsGM and GMChatFrame_IsGM(arg2)) then
 		return
 	end
 
-	local isProtected = CH:MessageIsProtected(arg1)
+	local msgProtected = CH:MessageIsProtected(arg1)
 	local bossMonster = strsub(chatType, 1, 9) == 'RAID_BOSS' or strsub(chatType, 1, 7) == 'MONSTER'
-	if not isProtected then
+	if not msgProtected then
 		if bossMonster then -- Blizzard Formatting Errors: escape any special characters when non-secret
 			arg1 = gsub(arg1, '(%d%s?%%)([^%%%a])', '%1%%%2') -- escape percentages that need it [broken since SL?]
 			arg1 = gsub(arg1, '(%d%s?%%)$', '%1%%') -- escape percentages on the end
@@ -2092,13 +2108,8 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 
 		arg1 = RemoveExtraSpaces(arg1) -- Replace all instances of 5+ spaces with only 4 spaces
 
-		-- Search for icon links and replace them with texture links.
-		-- If arg17 is true, don't convert to raid icons
-		if _G.ChatFrameUtil and _G.ChatFrameUtil.CanChatGroupPerformExpressionExpansion then
-			arg1 = CH:ChatFrame_ReplaceIconAndGroupExpressions(arg1, arg17, not _G.ChatFrameUtil.CanChatGroupPerformExpressionExpansion(chatGroup))
-		else
-			arg1 = CH:ChatFrame_ReplaceIconAndGroupExpressions(arg1, arg17, not _G.ChatFrame_CanChatGroupPerformExpressionExpansion(chatGroup))
-		end
+		-- Search for icon links and replace them with texture links. If arg17 is true, don't convert to raid icons
+		arg1 = CH:ChatFrame_ReplaceIconAndGroupExpressions(arg1, arg17, not CanChatGroupPerformExpressionExpansion(chatGroup))
 	end
 
 	-- ElvUI: Get class colored name for BattleNet friend
@@ -2127,6 +2138,7 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 		playerLinkDisplayText = format('[%s]', coloredName)
 	end
 
+	local discordInfo, isFromDiscord = CH:GetDiscordInfo(arg18)
 	local playerName = (nameWithRealm ~= arg2 and nameWithRealm) or arg2
 	if chatType == 'COMMUNITIES_CHANNEL' then -- isCommunityType
 		local messageInfo, clubId, streamId = C_Club_GetInfoFromLastCommunityChatLine()
@@ -2141,12 +2153,18 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 		end
 	elseif chatType == 'BN_WHISPER' or chatType == 'BN_WHISPER_INFORM' then -- arg11: lineID
 		playerLink = CH:GetBNPlayerLink(playerName, playerLinkDisplayText, arg13, arg11, chatGroup, chatTarget)
+	elseif (chatType == 'GUILD_DISCORD' or chatType == 'GUILD') and isFromDiscord then
+		playerLink = CH:GetDiscordLink(playerLinkDisplayText, arg13, discordInfo.userID, arg11, chatGroup, chatTarget);
 	else
 		playerLink = CH:GetPlayerLink(playerName, playerLinkDisplayText, arg11, chatGroup, chatTarget)
 	end
 
 	local isMobile = arg14 and GetMobileEmbeddedTexture(info.r, info.g, info.b)
-	local message = format('%s%s', isMobile or '', arg1)
+	local msg = format('%s%s', isMobile or '', arg1)
+
+	if isFromDiscord then
+		msg = FormatDiscordMessage(discordInfo, msg)
+	end
 
 	-- Player Flags
 	local pflag = CH:GetPFlag(arg6, arg7, arg12)
@@ -2154,18 +2172,18 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 		local chatIcon, pluginChatIcon = specialChatIcons[arg12] or specialChatIcons[playerName], CH:GetPluginIcon(arg12, playerName)
 		if type(chatIcon) == 'function' then
 			local icon, prettify, var1, var2, var3 = chatIcon()
-			if prettify and chatType ~= 'GUILD_ITEM_LOOTED' and not isProtected then
+			if prettify and chatType ~= 'GUILD_ITEM_LOOTED' and not msgProtected then
 				if not usingDifferentLanguage and (chatType == 'TEXT_EMOTE' and arg2 ~= '') then
-					var1, var2, var3 = strmatch(message, '^(.-)('..arg2..(realm and '%-'..realm or '')..')(.-)$')
+					var1, var2, var3 = strmatch(msg, '^(.-)('..arg2..(realm and '%-'..realm or '')..')(.-)$')
 				end
 
 				if var2 then
 					if var1 ~= '' then var1 = prettify(var1) end
 					if var3 ~= '' then var3 = prettify(var3) end
 
-					message = var1..var2..var3
+					msg = var1..var2..var3
 				else
-					message = prettify(message)
+					msg = prettify(msg)
 				end
 			end
 
@@ -2193,23 +2211,25 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 	local sender = (not bossMonster and playerLink) or arg2
 	local specialType = bossMonster or (chatType == 'PET_BATTLE_INFO' or chatType == 'PET_BATTLE_COMBAT_LOG')
 	if usingDifferentLanguage then
-		body = format(header..'[%s] %s', pflag..sender, arg3, message) -- arg3 is language
+		body = format(header..'[%s] %s', pflag..sender, arg3, msg) -- arg3 is language
 	elseif chatType == 'GUILD_ITEM_LOOTED' then
-		body = not isProtected and gsub(message, '$s', sender, 1) or message
+		body = not msgProtected and gsub(msg, '$s', sender, 1) or msg
+	elseif chatType == 'GUILD_DISCORD' and isFromDiscord then
+		body = format(header..msg, pflag..' '..playerLink)
 	elseif chatType == 'TEXT_EMOTE' then
-		local classLink = realm and playerLink and not isProtected and (info.colorNameByClass and gsub(playerLink, '(|h|c.-)|r|h$','%1-'..realm..'|r|h') or gsub(playerLink, '(|h.-)|h$','%1-'..realm..'|h'))
-		body = (classLink and gsub(message, arg2..'%-'..realm, pflag..classLink, 1)) or ((E:NotSecretValue(arg2) and arg2 ~= sender) and gsub(message, arg2, sender, 1)) or message
+		local classLink = realm and playerLink and not msgProtected and (info.colorNameByClass and gsub(playerLink, '(|h|c.-)|r|h$','%1-'..realm..'|r|h') or gsub(playerLink, '(|h.-)|h$','%1-'..realm..'|h'))
+		body = (classLink and gsub(msg, arg2..'%-'..realm, pflag..classLink, 1)) or ((E:NotSecretValue(arg2) and arg2 ~= sender) and gsub(msg, arg2, sender, 1)) or msg
 	elseif specialType then -- contains special formatting
-		body = format(header..message, pflag..sender)
+		body = format(header..msg, pflag..sender)
 	else -- ignore special characters from players
-		body = format(header..'%s', pflag..sender, message)
+		body = format(header..'%s', pflag..sender, msg)
 	end
 
 	if not specialType and (channelLength > 0) then -- Add Channel
 		body = '|Hchannel:channel:'..arg8..'|h['..ResolvePrefixedChannelName(arg4)..']|h '..body
 	end
 
-	if not specialType and not isProtected and (chatType ~= 'EMOTE' and chatType ~= 'TEXT_EMOTE') and (CH.db.shortChannels or CH.db.hideChannels) then
+	if not specialType and not msgProtected and (chatType ~= 'EMOTE' and chatType ~= 'TEXT_EMOTE') and (CH.db.shortChannels or CH.db.hideChannels) then
 		body = CH:HandleShortChannels(body, CH.db.hideChannels)
 	end
 
@@ -2220,12 +2240,16 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 	return body
 end
 
+function CH:GetDiscordInfo(info)
+	return info, info and E:NotSecretValue(info.userID) and info.userID and info.userID ~= 0
+end
+
 -- we dont have a good way to check: attempted to index a forbidden table
 function CH:ChatFrame_GetZoneChannel(frame, index)
 	return frame.zoneChannelList[index]
 end
 
-function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, isHistory, historyTime, historyName, historyBTag)
+function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, isHistory, historyTime, historyName, historyBTag)
 	-- ElvUI Chat History Note: isHistory, historyTime, historyName, and historyBTag are passed from CH:DisplayChatHistory() and need to be on the end to prevent issues in other addons that listen on ChatFrame_MessageEventHandler.
 	-- we also send isHistory and historyTime into CH:AddMessage so that we don't have to override the timestamp.
 
@@ -2237,54 +2261,43 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 		notChatHistory = true
 	end
 
-	local isProtected = E:IsSecretValue(arg2)
-
-	if _G.TextToSpeechFrame_MessageEventHandler and notChatHistory then
+	local msgNotSecret = E:NotSecretValue(arg1)
+	if _G.TextToSpeechFrame_MessageEventHandler and (notChatHistory and msgNotSecret) then
 		_G.TextToSpeechFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)
 	end
 
-	if strsub(event, 1, 8) == 'CHAT_MSG' then
+	local nameProtected = E:IsSecretValue(arg2)
+	if event == 'CAUTIONARY_CHAT_MESSAGE' then -- hyperlinkLineID, confirmNumber
+		HandleCautionaryChatMessage(arg1, arg2)
+	elseif strsub(event, 1, 8) == 'CHAT_MSG' then
 		if arg16 then return true end -- hiding sender in letterbox: do NOT even show in chat window (only shows in cinematic frame)
 
 		local chatType = strsub(event, 10)
 		local info = _G.ChatTypeInfo[chatType]
+		local header = _G['CHAT_'..chatType..'_GET']
 
 		--If it was a GM whisper, dispatch it to the GMChat addon.
 		if arg6 == 'GM' and chatType == 'WHISPER' then
 			return
 		end
 
-		if _G.ChatFrameUtil and _G.ChatFrameUtil.ProcessMessageEventFilters then
-			local filtered, new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17 = _G.ChatFrameUtil.ProcessMessageEventFilters(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)
-			if filtered then
-				return true
-			else
-				arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17 = new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17
-			end
+		local filtered, new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17 = ProcessMessageEventFilters(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)
+		if filtered then
+			return true
 		else
-			local chatFilters = _G.ChatFrame_GetMessageEventFilters(event)
-			if chatFilters then
-				for _, filterFunc in next, chatFilters do
-					local filtered, new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17 = filterFunc(frame, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)
-					if filtered then
-						return true
-					elseif new1 then
-						arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17 = new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17
-					end
-				end
-			end
+			arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17 = new1, new2, new3, new4, new5, new6, new7, new8, new9, new10, new11, new12, new13, new14, new15, new16, new17
 		end
 
 		-- fetch the name color to use
-		local coloredName = historySavedName or CH:GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
+		local coloredName = historySavedName or CH:GetColoredName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg18)
 
 		local channelLength = strlen(arg4)
 		local infoType = chatType
 
 		if chatType == 'VOICE_TEXT' and not GetCVarBool('speechToText') then
 			return
-		elseif chatType == 'COMMUNITIES_CHANNEL' or ((strsub(chatType, 1, 7) == 'CHANNEL') and (chatType ~= 'CHANNEL_LIST') and ((E:NotSecretValue(arg1) and arg1 ~= 'INVITE') or (chatType ~= 'CHANNEL_NOTICE_USER'))) then
-			if E:NotSecretValue(arg1) and arg1 == 'WRONG_PASSWORD' then
+		elseif chatType == 'COMMUNITIES_CHANNEL' or ((strsub(chatType, 1, 7) == 'CHANNEL') and (chatType ~= 'CHANNEL_LIST') and ((msgNotSecret and arg1 ~= 'INVITE') or (chatType ~= 'CHANNEL_NOTICE_USER'))) then
+			if msgNotSecret and arg1 == 'WRONG_PASSWORD' then
 				local _, popup = _G.StaticPopup_Visible('CHAT_CHANNEL_PASSWORD')
 				if popup and strupper(popup.data) == strupper(arg9) then
 					return -- Don't display invalid password messages if we're going to prompt for a password (bug 102312)
@@ -2306,7 +2319,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 						infoType = 'CHANNEL'..arg8
 						info = _G.ChatTypeInfo[infoType]
 
-						if chatType == 'CHANNEL_NOTICE' and E:NotSecretValue(arg1) and arg1 == 'YOU_LEFT' then
+						if chatType == 'CHANNEL_NOTICE' and msgNotSecret and arg1 == 'YOU_LEFT' then
 							frame.channelList[index] = nil
 							frame.zoneChannelList[index] = nil
 						end
@@ -2331,7 +2344,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			return true
 		end
 
-		if not isProtected and (chatGroup == 'WHISPER' or chatGroup == 'BN_WHISPER') then
+		if not nameProtected and (chatGroup == 'WHISPER' or chatGroup == 'BN_WHISPER') then
 			local nameLower = strlower(arg2)
 			if frame.privateMessageList and not frame.privateMessageList[nameLower] then
 				return true
@@ -2344,7 +2357,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 
 		if frame.privateMessageList then
 			if chatGroup == 'SYSTEM' then -- HACK to put certain system messages into dedicated whisper windows
-				local msg = E:NotSecretValue(arg1) and strlower(arg1)
+				local msg = msgNotSecret and strlower(arg1)
 				local found = false
 				if msg then
 					for playerName in pairs(frame.privateMessageList) do
@@ -2361,7 +2374,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 				if not found then
 					return true
 				end
-			elseif not isProtected and (chatGroup == 'BN_INLINE_TOAST_ALERT' or chatGroup == 'BN_WHISPER_PLAYER_OFFLINE') then
+			elseif not nameProtected and (chatGroup == 'BN_INLINE_TOAST_ALERT' or chatGroup == 'BN_WHISPER_PLAYER_OFFLINE') then
 				local nameLower = strlower(arg2)
 				if not frame.privateMessageList[nameLower] then
 					return true -- Dedicated BN whisper windows need online/offline messages for only that player
@@ -2386,7 +2399,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 		elseif strsub(chatType,1,18) == 'GUILD_ACHIEVEMENT' then
 			frame:AddMessage(format(arg1, CH:GetPlayerLink(arg2, format('[%s]', coloredName))), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 		elseif chatType == 'PING' then
-			frame:AddMessage(arg1, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
+			frame:AddMessage(format('%s: %s', coloredName, arg1), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 		elseif chatType == 'IGNORED' then
 			frame:AddMessage(format(_G.CHAT_IGNORED, arg2), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 		elseif chatType == 'FILTERED' then
@@ -2395,12 +2408,12 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			frame:AddMessage(_G.CHAT_RESTRICTED_TRIAL, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 		elseif chatType == 'CHANNEL_LIST' then
 			if channelLength > 0 then
-				frame:AddMessage(format(_G['CHAT_'..chatType..'_GET']..arg1, tonumber(arg8), arg4), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
+				frame:AddMessage(format(header..arg1, tonumber(arg8), arg4), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 			else
 				frame:AddMessage(arg1, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 			end
 		elseif chatType == 'CHANNEL_NOTICE_USER' then
-			local globalstring = E:NotSecretValue(arg1) and (_G['CHAT_'..arg1..'_NOTICE_BN'] or _G['CHAT_'..arg1..'_NOTICE'])
+			local globalstring = msgNotSecret and (_G['CHAT_'..arg1..'_NOTICE_BN'] or _G['CHAT_'..arg1..'_NOTICE'])
 			if not globalstring then return end
 
 			if arg5 ~= '' then -- TWO users in this notice (E.G. x kicked y)
@@ -2438,16 +2451,16 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 				frame:AddMessage(format(globalstring, arg8, ResolvePrefixedChannelName(arg4)), info.r, info.g, info.b, info.id, accessID, typeID, nil, nil, nil, isHistory, historyTime)
 			end
 		elseif chatType == 'BN_INLINE_TOAST_ALERT' then
-			local globalstring = E:NotSecretValue(arg1) and _G['BN_INLINE_TOAST_'..arg1]
+			local globalstring = msgNotSecret and _G['BN_INLINE_TOAST_'..arg1]
 			if not globalstring then return end
 
-			local message
+			local msg
 			if arg1 == 'FRIEND_REQUEST' then
-				message = globalstring
+				msg = globalstring
 			elseif arg1 == 'FRIEND_PENDING' then
-				message = format(_G.BN_INLINE_TOAST_FRIEND_PENDING, BNGetNumFriendInvites())
+				msg = format(_G.BN_INLINE_TOAST_FRIEND_PENDING, BNGetNumFriendInvites())
 			elseif arg1 == 'FRIEND_REMOVED' or arg1 == 'BATTLETAG_FRIEND_REMOVED' then
-				message = format(globalstring, arg2)
+				msg = format(globalstring, arg2)
 			elseif arg1 == 'FRIEND_ONLINE' or arg1 == 'FRIEND_OFFLINE' then
 				local accountInfo = C_BattleNet_GetAccountInfoByID(arg13)
 				local gameInfo = accountInfo and accountInfo.gameAccountInfo
@@ -2472,22 +2485,22 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 						local charName = _G.BNet_GetValidatedCharacterName(gameInfo.characterName, accountInfo.battleTag, gameInfo.clientProgram) or ''
 						local linkDisplayText = format('[%s] (%s%s)', arg2, clientTexture, charName)
 						local playerLink = CH:GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, chatGroup, 0)
-						message = format(globalstring, playerLink)
+						msg = format(globalstring, playerLink)
 					end
 				else
 					local linkDisplayText = format('[%s]', arg2)
 					local playerLink = CH:GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, chatGroup, 0)
-					message = format(globalstring, playerLink)
+					msg = format(globalstring, playerLink)
 				end
 			else
 				local linkDisplayText = format('[%s]', arg2)
 				local playerLink = CH:GetBNPlayerLink(arg2, linkDisplayText, arg13, arg11, chatGroup, 0)
-				message = format(globalstring, playerLink)
+				msg = format(globalstring, playerLink)
 			end
 
-			frame:AddMessage(message, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
+			frame:AddMessage(msg, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 		elseif chatType == 'BN_INLINE_TOAST_BROADCAST' then
-			if E:NotSecretValue(arg1) and arg1 ~= '' then
+			if msgNotSecret and arg1 ~= '' then
 				arg1 = RemoveNewlines(RemoveExtraSpaces(arg1))
 
 				local linkDisplayText = format('[%s]', arg2)
@@ -2495,7 +2508,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 				frame:AddMessage(format(_G.BN_INLINE_TOAST_BROADCAST, playerLink, arg1), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 			end
 		elseif chatType == 'BN_INLINE_TOAST_BROADCAST_INFORM' then
-			if E:NotSecretValue(arg1) and arg1 ~= '' then
+			if msgNotSecret and arg1 ~= '' then
 				frame:AddMessage(_G.BN_INLINE_TOAST_BROADCAST_INFORM, info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
 			end
 		else
@@ -2504,17 +2517,17 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			-- step is the only code that needs these arguments. See ItemRef.lua "censoredmessage".
 			local isChatLineCensored, eventArgs, msgFormatter = IsChatLineCensored and IsChatLineCensored(arg11) -- arg11: lineID
 			if isChatLineCensored then
-				eventArgs = _G.SafePack(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)
+				eventArgs = _G.SafePack(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18)
 
 				msgFormatter = function(msg) -- to translate the message on click [Show Message]
-					local body = CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, msg, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, isHistory, historyTime, historyName, historyBTag)
+					local body = CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, msg, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, isHistory, historyTime, historyName, historyBTag)
 					return CH:AddMessageEdits(frame, body, isHistory, historyTime)
 				end
 			end
 
 			-- beep boops
 			local historyType = notChatHistory and not CH.SoundTimer and not strfind(event, '_INFORM') and historyTypes[event]
-			local alertAllow = isProtected or arg2 ~= PLAYER_NAME
+			local alertAllow = nameProtected or arg2 ~= PLAYER_NAME
 			local alertType = (historyType ~= 'CHANNEL' and CH.db.channelAlerts[historyType]) or (historyType == 'CHANNEL' and CH.db.channelAlerts.CHANNEL[arg9])
 			if alertType and alertType ~= 'None' and alertAllow and (not CH.db.noAlertInCombat or not InCombatLockdown()) then
 				CH.SoundTimer = E:Delay(5, CH.ThrottleSound)
@@ -2523,13 +2536,13 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 
 			local accessID = CH:GetAccessID(chatGroup, chatTarget)
 			local typeID = CH:GetAccessID(infoType, chatTarget, arg12 or arg13)
-			local body = isChatLineCensored and arg1 or CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, isHistory, historyTime, historyName, historyBTag)
+			local body = isChatLineCensored and arg1 or CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, isHistory, historyTime, historyName, historyBTag)
 
 			frame:AddMessage(body, info.r, info.g, info.b, info.id, accessID, typeID, event, eventArgs, msgFormatter, isHistory, historyTime)
 		end
 
 		if notChatHistory and (chatType == 'WHISPER' or chatType == 'BN_WHISPER') then
-			if not isProtected then
+			if not nameProtected then
 				ChatEditSetLastTellTarget(arg2, chatType)
 			end
 
@@ -2571,11 +2584,27 @@ function CH:ChatFrame_OnEvent(frame, ...)
 	if CH:ChatFrame_MessageEventHandler(frame, ...) then return end
 end
 
-function CH:FloatingChatFrame_OnEvent(...)
-	CH:ChatFrame_OnEvent(...)
+function CH:FloatingChatFrame_OnEvent(frame, event, ...)
+	CH:ChatFrame_OnEvent(frame, event, ...)
 
-	if _G.FloatingChatFrame_OnEvent then
-		_G.FloatingChatFrame_OnEvent(...)
+	-- copy of FloatingChatFrameMixin:OnEvent without `ChatFrameMixin.OnEvent`
+	if event == 'UPDATE_CHAT_WINDOWS' or event == 'UPDATE_FLOATING_CHAT_WINDOWS' then
+		_G.FloatingChatFrame_Update(frame:GetID(), 1)
+
+		frame.isInitialized = 1 -- set but not used for a check, shouldnt be an issue with tainting
+	elseif event == 'UPDATE_CHAT_COLOR' then
+		local chatType, r, g, b = ...
+		if not (frame.isTemporary and frame.chatType == chatType) then return end
+
+		local tab = CH:GetTab(frame)
+		if not tab then return end
+
+		local selected = tab.selectedColorTable
+		if selected then
+			selected.r, selected.g, selected.b = r, g, b
+		end
+
+		_G.FCFTab_UpdateColors(tab, not frame.isDocked or frame == _G.FCFDock_GetSelectedWindow(_G.GeneralDockManager))
 	end
 end
 
@@ -2709,11 +2738,11 @@ function CH:SetupChat()
 	end
 end
 
-local function PrepareMessage(author, message)
-	if E:IsSecretValue(message) then return end
+local function PrepareMessage(author, msg)
+	if E:IsSecretValue(msg) then return end
 
-	if author and author ~= '' and author ~= PLAYER_NAME and message and message ~= '' then
-		return strupper(author) .. message
+	if author and author ~= '' and author ~= PLAYER_NAME and msg and msg ~= '' then
+		return strupper(author) .. msg
 	end
 end
 
@@ -2721,9 +2750,9 @@ function CH:ChatThrottleHandler(arg1, arg2, when)
 	local msg = PrepareMessage(arg1, arg2)
 	if not msg then return end
 
-	for message, object in pairs(throttle) do
+	for text, object in pairs(throttle) do
 		if difftime(when, object.time) >= CH.db.throttleInterval then
-			throttle[message] = nil
+			throttle[text] = nil
 		end
 	end
 
@@ -2734,34 +2763,34 @@ function CH:ChatThrottleHandler(arg1, arg2, when)
 	end
 end
 
-function CH:ChatThrottleBlockFlag(author, message, when)
-	local msg = CH.db.throttleInterval ~= 0 and PrepareMessage(author, message)
+function CH:ChatThrottleBlockFlag(author, text, when)
+	local msg = CH.db.throttleInterval ~= 0 and PrepareMessage(author, text)
 	local object = msg and throttle[msg]
 
 	return object and object.time and object.count and object.count > 1 and (difftime(when, object.time) <= CH.db.throttleInterval), object
 end
 
-function CH:ChatThrottleIntervalHandler(event, message, author, ...)
-	local blockFlag, blockObject = CH:ChatThrottleBlockFlag(author, message, time())
+function CH:ChatThrottleIntervalHandler(event, text, author, ...)
+	local blockFlag, blockObject = CH:ChatThrottleBlockFlag(author, text, time())
 
 	if blockFlag then
 		return true
 	else
 		if blockObject then blockObject.time = time() end
-		return CH:FindURL(event, message, author, ...)
+		return CH:FindURL(event, text, author, ...)
 	end
 end
 
-function CH:CHAT_MSG_CHANNEL(event, message, author, ...)
-	return CH:ChatThrottleIntervalHandler(event, message, author, ...)
+function CH:CHAT_MSG_CHANNEL(event, msg, author, ...)
+	return CH:ChatThrottleIntervalHandler(event, msg, author, ...)
 end
 
-function CH:CHAT_MSG_YELL(event, message, author, ...)
-	return CH:ChatThrottleIntervalHandler(event, message, author, ...)
+function CH:CHAT_MSG_YELL(event, msg, author, ...)
+	return CH:ChatThrottleIntervalHandler(event, msg, author, ...)
 end
 
-function CH:CHAT_MSG_SAY(event, message, author, ...)
-	return CH:ChatThrottleIntervalHandler(event, message, author, ...)
+function CH:CHAT_MSG_SAY(event, msg, author, ...)
+	return CH:ChatThrottleIntervalHandler(event, msg, author, ...)
 end
 
 function CH:ThrottleSound()
@@ -2769,11 +2798,11 @@ function CH:ThrottleSound()
 end
 
 local protectLinks = {}
-function CH:CheckKeyword(message, author)
+function CH:CheckKeyword(msg, author)
 	local letInCombat = not CH.db.noAlertInCombat or not InCombatLockdown()
 	local letSound = not CH.SoundTimer and (CH.db.keywordSound ~= 'None' and author ~= PLAYER_NAME) and letInCombat
 
-	for hyperLink in gmatch(message, '|c%x-|H.-|h.-|h|r') do
+	for hyperLink in gmatch(msg, '|c%x-|H.-|h.-|h|r') do
 		protectLinks[hyperLink] = gsub(hyperLink,'%s','|s')
 
 		if letSound then
@@ -2789,12 +2818,12 @@ function CH:CheckKeyword(message, author)
 	end
 
 	for hyperLink, tempLink in pairs(protectLinks) do
-		message = gsub(message, E:EscapeString(hyperLink), tempLink)
+		msg = gsub(msg, E:EscapeString(hyperLink), tempLink)
 	end
 
 	local rebuiltString
 	local isFirstWord = true
-	for word in gmatch(message, '%s-%S+%s*') do
+	for word in gmatch(msg, '%s-%S+%s*') do
 		if not next(protectLinks) or not protectLinks[gsub(gsub(word,'%s',''),'|s',' ')] then
 			local tempWord = gsub(word, '[%s%p]', '')
 			local lowerCaseWord = strlower(tempWord)
@@ -2846,7 +2875,7 @@ end
 
 function CH:AddLines(lines, ...)
 	for i = select('#', ...), 1, -1 do
-	local x = select(i, ...)
+		local x = select(i, ...)
 		if x:IsObjectType('FontString') and not x:GetName() then
 			tinsert(lines, x:GetText())
 		end
@@ -2867,7 +2896,7 @@ function CH:SetChatFont(dropDown, chatFrame, fontSize)
 	if not chatFrame then chatFrame = _G.FCF_GetCurrentChatFrame() end
 	if not fontSize then fontSize = dropDown.value end
 
-	chatFrame:FontTemplate(LSM:Fetch('font', CH.db.font), fontSize, CH.db.fontOutline)
+	chatFrame:FontTemplate(CH.db.font, fontSize, CH.db.fontOutline)
 
 	CH:UpdateEditboxFont(chatFrame)
 end
@@ -2958,7 +2987,7 @@ function CH:DisplayChatHistory()
 						end
 						if not skip and gsub(strsub(d[50],10),'_INFORM','') == messageType then
 							if d[1] and not CH:MessageIsProtected(d[1]) then
-								CH:ChatFrame_MessageEventHandler(chat,d[50],d[1],d[2],d[3],d[4],d[5],d[6],d[7],d[8],d[9],d[10],d[11],d[12],d[13],d[14],d[15],d[16],d[17],'ElvUI_ChatHistory',d[51],d[52],d[53])
+								CH:ChatFrame_MessageEventHandler(chat,d[50],d[1],d[2],d[3],d[4],d[5],d[6],d[7],d[8],d[9],d[10],d[11],d[12],d[13],d[14],d[15],d[16],d[17],d[18],'ElvUI_ChatHistory',d[51],d[52],d[53])
 							end
 						end
 					end
@@ -3008,12 +3037,12 @@ function CH:SaveChatHistory(event, ...)
 	end
 
 	if CH.db.throttleInterval ~= 0 and (event == 'CHAT_MSG_SAY' or event == 'CHAT_MSG_YELL' or event == 'CHAT_MSG_CHANNEL') then
-		local message, author = ...
+		local msg, author = ...
 		local when = time()
 
-		CH:ChatThrottleHandler(author, message, when)
+		CH:ChatThrottleHandler(author, msg, when)
 
-		if CH:ChatThrottleBlockFlag(author, message, when) then
+		if CH:ChatThrottleBlockFlag(author, msg, when) then
 			return
 		end
 	end
@@ -3122,19 +3151,19 @@ do
 		return previous
 	end
 
-	function CH:SocialQueueMessage(guid, message)
-		if E:IsSecretValue(message) or not (guid and message) then return end
+	function CH:SocialQueueMessage(guid, msg)
+		if E:IsSecretValue(msg) or not (guid and msg) then return end
 		-- `guid` is something like `Party-1147-000011202574` and appears to update each time for solo requeue, otherwise on new group creation.
-		-- `message` is something like `|cff82c5ff|Kf58|k000000000000|k|r queued for: |cff00CCFFRandom Legion Heroic|r `
+		-- `msg` is something like `|cff82c5ff|Kf58|k000000000000|k|r queued for: |cff00CCFFRandom Legion Heroic|r `
 
 		local TIME = time() -- prevent duplicate messages within 5 minutes
-		if RecentSocialQueue(TIME, message) then return end
-		queueCache[guid] = {TIME, message}
+		if RecentSocialQueue(TIME, msg) then return end
+		queueCache[guid] = {TIME, msg}
 
 		-- UI_71_SOCIAL_QUEUEING_TOAST = 79739; appears to have no sound?
 		PlaySound(SOUND_TUTORIAL_POPUP)
 
-		E:Print(format('|Hsqu:%s|h%s|h', guid, strtrim(message)))
+		E:Print(format('|Hsqu:%s|h%s|h', guid, strtrim(msg)))
 	end
 end
 
@@ -3162,17 +3191,20 @@ function CH:SocialQueueEvent(_, guid, numAddedItems) -- event, guid, numAddedIte
 
 	local firstData = firstQueue.queueData
 	if firstQueue.eligible and (firstData and firstData.queueType == 'lfglist') then
-		local activityID, activityInfo, name, leaderName, isLeader
-		if firstData.lfgListID then
-			local searchInfo = C_LFGList_GetSearchResultInfo(firstData.lfgListID)
-			if searchInfo then
-				activityID, name, leaderName = searchInfo.activityID, searchInfo.name, searchInfo.leaderName
-				isLeader = CH:SocialQueueIsLeader(playerName, leaderName)
-			end
+		local listID, activityID, activityInfo, name, leaderName, isLeader = firstData.lfgListID
+		local searchInfo = listID and C_LFGList_GetSearchResultInfo(listID)
+		if searchInfo then
+			activityID = searchInfo.activityIDs and searchInfo.activityIDs[1]
+			name, leaderName = searchInfo.name, searchInfo.leaderName
+			isLeader = CH:SocialQueueIsLeader(playerName, leaderName)
 		end
 
-		if activityID or firstData.activityID then
-			activityInfo = C_LFGList_GetActivityInfoTable(activityID or firstData.activityID)
+		if not activityID then
+			activityID = firstData.activityID
+		end
+
+		if activityID then
+			activityInfo = C_LFGList_GetActivityInfoTable(activityID)
 		end
 
 		CH:SocialQueueMessage(guid, format(name and '%s %s: [%s] |cff00CCFF%s|r' or '%s %s: |cff00CCFF%s|r', coloredName, (isLeader and L["is looking for members"]) or L["joined a group"], activityInfo and activityInfo.fullName or UNKNOWN, name))
@@ -3675,7 +3707,7 @@ function CH:FCFTab_UpdateColors(tab, selected)
 			tab.Text:SetTextColor(1, 1, 1)
 		end
 
-		local name = GetChatWindowInfo(tab:GetID())
+		local name = _G.FCF_GetChatWindowInfo(tab:GetID())
 		if name and E:NotSecretValue(name) then
 			tab.Text:SetText(name)
 		end
@@ -3972,14 +4004,6 @@ function CH:Tab_OnClick(button)
 	PlaySound(SOUND_U_CHAT_SCROLL_BUTTON)
 end
 
-function CH:Tab_OnUpdate(elapsed)
-	self.lastUpdate = (self.lastUpdate or 0) + elapsed
-
-	if self.lastUpdate > 0.1 and self.Text:GetFontObject() == _G.GameFontNormalSmall then
-		self.Text:FontTemplate(LSM:Fetch('font', CH.db.tabFont), CH.db.tabFontSize, CH.db.tabFontOutline)
-	end
-end
-
 do
 	local closeButtons = {
 		[_G.CLOSE_CHAT_CONVERSATION_WINDOW] = true,
@@ -4044,29 +4068,25 @@ function CH:Initialize()
 	CH:UpdateEditboxAnchors()
 	CH:HandleChatVoiceIcons()
 
-	if _G.ChatFrameUtil and _G.ChatFrameUtil.ActivateChat then
-		CH:SecureHook(_G.ChatFrameUtil, 'ActivateChat', 'ChatEdit_ActivateChat')
-		CH:SecureHook(_G.ChatFrameUtil, 'DeactivateChat', 'ChatEdit_DeactivateChat')
-		CH:SecureHook(_G.ChatFrameUtil, 'SetLastActiveWindow', 'ChatEdit_SetLastActiveWindow')
-	else
-		CH:SecureHook('ChatEdit_ActivateChat')
-		CH:SecureHook('ChatEdit_DeactivateChat')
-		CH:SecureHook('ChatEdit_SetLastActiveWindow')
-	end
+	CH:SecureHook(_G.EditModeManagerFrame, 'UpdateLayoutInfo', 'ResnapDock')
+
+	CH:SecureHook(_G.ChatFrameUtil, 'ActivateChat', 'ChatEdit_ActivateChat')
+	CH:SecureHook(_G.ChatFrameUtil, 'DeactivateChat', 'ChatEdit_DeactivateChat')
+	CH:SecureHook(_G.ChatFrameUtil, 'SetLastActiveWindow', 'ChatEdit_SetLastActiveWindow')
 
 	CH:SecureHook('FCFTab_UpdateColors')
 	CH:SecureHook('FCFDock_SelectWindow')
 	CH:SecureHook('FCFDock_ScrollToSelectedTab')
-	CH:SecureHook('FCF_SetWindowAlpha')
-	CH:SecureHook('FCF_SetButtonSide', 'PositionButtonFrame')
+	CH:SecureHook('FCFDockOverflowButton_UpdatePulseState')
 	CH:SecureHook('FCF_Close', 'PostChatClose')
 	CH:SecureHook('FCF_DockFrame', 'SnappingChanged')
 	CH:SecureHook('FCF_ResetChatWindows', 'ClearSnapping')
 	CH:SecureHook('FCF_SavePositionAndDimensions', 'SnappingChanged')
+	CH:SecureHook('FCF_SetButtonSide', 'PositionButtonFrame')
 	CH:SecureHook('FCF_SetChatWindowFontSize', 'SetChatFont')
 	CH:SecureHook('FCF_UnDockFrame', 'SnappingChanged')
+	CH:SecureHook('FCF_SetWindowAlpha')
 	CH:SecureHook('RedockChatWindows', 'ClearSnapping')
-	CH:SecureHook('FCFDockOverflowButton_UpdatePulseState')
 	CH:SecureHook('UIDropDownMenu_AddButton')
 	CH:SecureHook('GetPlayerInfoByGUID')
 
@@ -4083,10 +4103,6 @@ function CH:Initialize()
 	CH:RegisterEvent('GROUP_ROSTER_UPDATE', 'CheckLFGRoles')
 	CH:RegisterEvent('PET_BATTLE_CLOSE')
 	CH:RegisterEvent('CVAR_UPDATE')
-
-	if E.hasEditMode then
-		CH:SecureHook(_G.EditModeManagerFrame, 'UpdateLayoutInfo', 'ResnapDock')
-	end
 
 	if E.Retail then
 		CH:RegisterEvent('SOCIAL_QUEUE_UPDATE', 'SocialQueueEvent')
@@ -4117,11 +4133,7 @@ function CH:Initialize()
 	end
 
 	for _, event in pairs(FindURL_Events) do
-		if _G.ChatFrameUtil and _G.ChatFrameUtil.AddMessageEventFilter then
-			_G.ChatFrameUtil.AddMessageEventFilter(event, CH[event] or CH.FindURL)
-		else
-			_G.ChatFrame_AddMessageEventFilter(event, CH[event] or CH.FindURL)
-		end
+		AddMessageEventFilter(event, CH[event] or CH.FindURL)
 
 		local nType = strsub(event, 10)
 		if nType ~= 'AFK' and nType ~= 'DND' and nType ~= 'COMMUNITIES_CHANNEL' then

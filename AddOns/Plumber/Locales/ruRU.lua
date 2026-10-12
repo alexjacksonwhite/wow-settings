@@ -1,4 +1,4 @@
---Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.9.2 d
+--Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.9.4 c
 
 if not (GetLocale() == "ruRU") then return end;
 
@@ -47,6 +47,9 @@ L["Return To Module List"] = "Вернуться к списку";
 L["Generic Addon Conflict"] = "Этот модуль может быть несовместим с аддонами, обладающими аналогичными функциональными возможностями:";
 L["Work In Progress Tag"] = "[ВТЗ]";
 L["Colon With Space"] = ": ";
+L["Disabled Module Requires Reload Format"] = "Вы должны %s, чтобы применить изменения.";	--We'll replace %s with a clickable "reload the UI"
+L["Reload The UI"] = "перезагрузить интерфейс";
+L["Click To Reload UI"] = "Нажмите, чтобы перезагрузить интерфейс.";
 
 
 --Settings Category
@@ -654,7 +657,8 @@ L["Drawer Option Update Frequently"] = "Часто обновляйте";
 L["Drawer Option Update Frequently Tooltip"] = "Попробуйте обновить состояние кнопок всякий раз, когда в ваших сумках или книгах заклинаний происходят изменения. Включение этой опции может немного увеличить использование ресурсов.";
 L["ModuleName DrawerMacro"] = "Макрос ящика";
 L["ModuleDescription DrawerMacro"] = "Создайте пользовательское всплывающее меню для управления вашими предметами, заклинаниями, питомцами, маунтами и игрушками.\n\nЧтобы создать макрос Ящика, сначала создайте новый макрос, затем введите |cffd7c0a3#plumber:drawer|r в поле редактирования команд.";
-L["No Slot For New Character Macro Alert"] = "You need to have a spare Character Specific Macro slot to complete this action.";
+L["No Slot For New Character Macro Alert"] = "Для завершения этого действия у вас должна быть свободная ячейка в макросах персонажа.";
+L["Unknown Pet"] = "Неизвестный питомец";
 
 
 --New Expansion Landing Page
@@ -671,6 +675,7 @@ L["Not On Quest"] = "Вы не выполняете это задание";
 L["Factions"] = "Фракции";
 L["Activities"] = MAP_LEGEND_CATEGORY_ACTIVITIES or "Активности";
 L["Raids"] = RAIDS or "Рейды";
+L["Player Power"] = "Силы";
 L["Instruction Track Achievement"] = "<Shift + клик, чтобы отслеживать это достижение>";
 L["Instruction Untrack Achievement"] = CONTENT_TRACKING_UNTRACK_TOOLTIP_PROMPT or "<Shift + клик, чтобы прекратить отслеживание>";
 L["No Data"] = "Нет данных";
@@ -739,6 +744,8 @@ L["Delves Completion Reward Cap Tooltip"] = "Как только вы дости
 L["Near Completion Tooltip"] = "Эта запись видна вам, так как вы почти достигли еженедельного лимита.";
 L["Inactive Currencies Tooltip"] = "Эти валюты скрыты, так как вы пометили их как «Неиспользуемые»:";
 L["New Quest"] = "Новое задание";
+L["Trait Points Available"] = "Доступно очков";
+L["Unspent Points"] = "Нераспределенные очки";
 
 
 --ExpansionSummaryMinimapButton
@@ -796,6 +803,18 @@ L["ModuleDescription2 TransmogOutfitSelect"] = "Для этого: открой�
 L["Outfit Collection"] = "Коллекция образов";
 L["Quick Access Outfit Button"] = "Быстрый доступ";
 L["Quick Access Outfit Button Tooltip"] = "Нажмите и перетащите эту кнопку на панель действий, чтобы менять образы в любом месте.";
+
+
+--TransmogRaestorePending
+L["ModuleName TransmogRaestorePending"] = "Интерфейс трансмогрификации: восстановление несохранённых изменений";
+L["ModuleDescription TransmogRaestorePending"] = "Несохранённые изменения трансмогрификации автоматически восстанавливаются при повторном открытии окна.\n\nНесохранённые изменения можно перенести на другой образ.";
+L["Outfit Popup Warning"] = "В текущем образе есть несохранённые изменения.\n\nХотите перенести эти изменения на новый образ или отклонить их?";
+L["Outfit Popup Move Changes"] = "Перенести";
+L["Outfit Popup Move Changes Tooltip"] = "Переносит несохранённые изменения на новый выбранный образ.";
+L["Outfit Popup Always Move Changes Over"] = "Всегда переносить изменения";
+L["Outfit Popup Always Move Changes Over Tooltip"] = "Всегда переносит несохранённые изменения на новый выбранный образ.\n\nЭто окно больше не будет отображаться.";
+L["Outfit Popup Discard Changes"] = "Отклонить";
+L["Outfit Popup Discard Changes Tooltip"] = "Отклоняет несохранённые изменения.";
 
 
 --QuestWatchCycle
@@ -905,6 +924,7 @@ L["ModuleDescription CatalystUI"] = "Позволяет нажать Ctrl+кли
 L["ModuleName HuntTable"] = "Добыча: Таблица охоты";
 L["ModuleDescription HuntTable"] = "- Заменяет стандартные синие значки заданий на значки с указанием сложности.\n\n- Показывает индикатор, если цель охоты необходима для получения еще не выполненного достижения.";
 L["Prey Target Has Achievement"] = "Эта цель охоты необходима для получения еще не выполненного достижения.";
+L["Quest Objective Entry Format"] = "Задача задания для: %s";
 
 
 --PreyQuestSuperTrack
@@ -915,6 +935,12 @@ L["ModuleDescription PreyQuestSuperTrack"] = "Как только местопо
 --BlizzFixActionBarArt
 L["ModuleName BlizzFixActionBarArt"] = "Blitz Fix: Оформление панелей команд";
 L["ModuleDescription BlizzFixActionBarArt"] = "Исправляет ошибку, из-за которой художественное оформление панелей команд (грифоны и виверны) неожиданно появлялось снова после скрытия/показа интерфейса или выхода из режима редактирования дома.";
+
+
+--HouseList
+L["ModuleName Housing_HouseList"] = "Список домов";
+L["ModuleDescription Housing_HouseList"] = "Улучшение интерфейса списка домов:\n\n- Отображение фракции дома с помощью изображения справа.\n\n- Показ обеих кнопок «Посетить дом», если у игрока два дома.";
+L["View Houses In Combat Warning"] = "Вы не можете просматривать дома в бою.";
 
 
 --Generic

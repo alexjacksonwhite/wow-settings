@@ -560,7 +560,7 @@ function MCB.InstantiateSettings()
                     },
                     linebreakpost0 = {
                         type = "description",
-                        name = "Only relevant for buffs that have been whitelisted by Blizzard (covers most buffs tracked in settings). Blizzard will be removing this functionality in a future update.",
+                        name = "Only relevant for buffs that have been whitelisted by Blizzard (covers most raid buffs tracked in settings). Can only check self, will not look at party member buffs. Blizzard will be removing this functionality in a future update.",
                         order = 4.2
                     },
                     showInCombat = {

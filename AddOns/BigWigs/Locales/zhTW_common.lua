@@ -211,6 +211,11 @@ L.autotalk_boss_desc = "自動選擇開始首領戰鬥的對話選項。"
 L.autotalk_generic_desc = "自動選擇使地城進入下一階段的對話選項。"
 L.autotalk_notice = "自動與 NPC %s互動。"
 
+-- Auto Player Choice
+--L.autoPlayerChoice = "Automatic Player Choice"
+--L.autoPlayerChoice_delve_power_desc = "Automatically select player powerups when they are dropped by creatures in the Delve."
+--L.autoPlayerChoice_notice = "Automatically selecting: %s"
+
 -- GUI notes
 L.intermissionOnly = "僅限階段轉換"
 L.stage1Only = "僅限第一階段"
@@ -227,8 +232,8 @@ L.messageBeforeCastStartNote = "施法即將開始的訊息文本"
 L.messageDuringCastNote = "施法期間顯示的訊息文本"
 L.messageNote = "訊息文本"
 L.messageOnYouNote = "中了技能的訊息文本"
---L.messageOnOtherNote = "The message shown when this ability is on other people"
---L.messageTauntNowNote = "The message shown when you're a tank and you need to taunt"
+L.messageOnOtherNote = "別人中了技能的訊息文本"
+L.messageTauntNowNote = "你是坦克並且需要嘲諷時顯示的訊息文本"
 L.messageSpecificHealth = "首領生命值降至 %d%% 時顯示的訊息文本"
 L.timerOnYouNote = "中了技能的計時條文本"
 L.mythicOnlyNote = "只在傳奇難度使用的文本"
@@ -238,16 +243,23 @@ L.otherDifficultiesNote = "其他難度使用的文本"
 L.debuffFailureNote = "失誤時受到的減益效果"
 L.debuffFailureMoveFromExplosionNote = "未遠離爆炸時，受到的減益效果"
 L.debuffFailureInterruptNote = "沒有打斷|cFFFFFFFF%s|r會受到的減益效果" -- This debuff will apply to you if you fail to interrupt the cast of SPELL_NAME
+L.debuffFailureMoveFromCastNote = "未躲開|cFFFFFFFF%s|r時受到的減益效果" -- This debuff will apply to you if you fail to move out of the SPELL_NAME cast
+L.debuffFailureGroupSoakNote = "團隊未成功分攤|cFFFFFFFF%s|r時受到的減益效果" -- This debuff will apply to you if your group fails to soak SPELL_NAME
+L.debuffFailureSafeZoneNote = "未進入安全區域時受到的減益效果"
+L.debuffHitByOtherPlayerNote = "被其他玩家的|cFFFFFFFF%s|r擊中時受到的減益效果" -- This debuff will apply to you if you are hit by another player's SPELL_NAME
+L.debuffTargetedNote = "被|cFFFFFFFF%s|r點名時受到的減益效果" -- This debuff will apply to you if you are being targeted for SPELL_NAME
 L.preDebuffNote = "主要效果生效前的前置減益效果"
 L.mainDebuffNote = "產生實際作用的主要減益效果"
 L.postDebuffNote = "|cFFFFFFFF%s|r消失後，受到的減益效果" -- This debuff will apply to you after OTHER_DEBUFF expires
 L.debuffUnderYouNote = "站在危險區域時，受到的減益效果" -- Usually when a player is standing in a pool of something bad, a debuff will apply to them
-L.debuffDotAfterCastNote = "首領施放|cFFFFFFFF%s|r後，受到的週期性傷害" -- This debuff is a damage over time effect after the boss finishes casting SPELL_NAME
-L.debuffPossibleAfterCastNote = "首領施放|cFFFFFFFF%s|r後，可能得到的減益效果" -- This debuff might apply to you after the boss finishes casting SPELL_NAME
-L.debuffTankAfterCastNote = "首領施放|cFFFFFFFF%s|r後，坦克受到的減益效果" -- This debuff will apply to the tank after the boss finishes casting SPELL_NAME
+L.debuffDotAfterCastNote = "|cFFFFFFFF%s|r施放後留下的持續傷害效果" -- This debuff is a damage over time effect after the SPELL_NAME cast
+L.debuffPossibleAfterCastNote = "|cFFFFFFFF%s|r施放後可能受到的減益效果" -- This debuff might apply to you after the SPELL_NAME cast
+L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r施放後，坦克會受到的減益效果" -- This debuff will apply to the tank after the SPELL_NAME cast
+L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r施放後，全團會受到的減益效果" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "踩到|cFFFFFFFF%s|r會受到的減益效果" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
 L.debuffHitByCastNote = "|cFFFFFFFF%s|r命中後，受到的減益效果" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
 L.debuffAddsCast = "|cFFFFFFFF%s|r對你施加的減益效果" -- This debuff is applied to you by NPC_NAME
+L.debuffPickupNote = "拾取|cFFFFFFFF%s|r後獲得的減益效果" -- This debuff will apply to you if you pick up the OBJECT_NAME
 
 -- Common ability name replacements
 L.laser = "雷射" -- Used for abilities that act like a laser. Usually from the boss to a player, or, from the boss to a specific area
@@ -334,6 +346,7 @@ L.tentacle = "觸手" -- Used for bosses that summon tentacles
 L.tentacles = "觸手" -- Plural of L.tentacle
 L.vines = "藤蔓" -- Short for any ability with the name "Vines" in it e.g. "Festering Vines" (1222088) or "Choking Vines" (238593)
 L.waves = "波浪" -- Multiple waves of a bad ability coming from a boss, like waves in the ocean
+L.winds = "風" -- Short for any ability with the name "Winds" in it e.g. "Winds of Change" (381517)
 L.whelp = "幼龍" -- Short for Whelpling, a baby dragonkin (Dragon Whelp)
 L.whelps = "幼龍" -- Plural of L.whelp
 
@@ -356,7 +369,7 @@ L.curses = "詛咒" -- Plural of L.curse
 L.disease = "疾病" -- Any disease-type dispellable debuff, or debuffs called "Disease of XYZ", etc.
 L.dispel = "驅散" -- General term for any debuff that is dispellable
 L.dispels = "驅散" -- Plural of L.dispel
---L.dispel_boss = "Dispel Boss" -- When the boss gains a buff (magic or enrage) that you need to dispel
+L.dispel_boss = "驅散首領" -- When the boss gains a buff (magic or enrage) that you need to dispel
 L.poison = "毒" -- Any poison-type dispellable debuff, or debuffs called "Poison of XYZ", etc.
 L.bleed = "流血" -- Any bleed-type debuff
 L.bleeds = "流血" -- Plural of L.bleed
@@ -379,3 +392,7 @@ L.tank_hit = "坦克尖刺" -- An attack that will only target the tank, usually
 L.tank_knockback = "坦克擊退" -- Similar to L.knockback but only applies to tanks"
 L.tank_soak = "坦克分攤" -- Similar to L.soak but only applies to tanks
 L.tank_grip = "坦克被抓" -- 坦克被抓/被拉 When a boss grapples the tank towards them. We use "Grip" because of the Death Knight ability "Death Grip" (49576) but you can use "Grapple" if it makes more sense
+
+-- Aura Sections
+L.important = "重要" -- High priority debuffs
+L.achievement = "成就：「%s」" -- Debuff related to an achievement

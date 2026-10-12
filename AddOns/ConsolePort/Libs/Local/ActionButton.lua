@@ -63,6 +63,42 @@ function Pet:UpdateLocal()
 end
 
 ---------------------------------------------------------------
+-- Autocast overlay
+---------------------------------------------------------------
+-- Classic clients route ShowAutoCastEnabled through a global manager,
+-- where insecurely registered shines taint the shared state and spread
+-- to the pet action bar and spell book. A private manager keeps addon
+-- overlays out of the shared one. Mainline overlays are self-contained.
+do	local OverlayManager;
+	local function GetOverlayManager()
+		if not OverlayManager then
+			OverlayManager = Mixin(CreateFrame('Frame'), AutoCastOverlayManagerMixin)
+			OverlayManager:OnLoad()
+			OverlayManager:SetScript('OnUpdate', OverlayManager.OnUpdate)
+		end
+		return OverlayManager;
+	end
+	if not AutoCastOverlayManagerMixin then
+		GetOverlayManager = nop;
+	end
+
+	function Lib.ShowAutoCastEnabled(overlay, isEnabled)
+		local manager = GetOverlayManager()
+		if not manager then
+			return overlay:ShowAutoCastEnabled(isEnabled)
+		end
+		if isEnabled then
+			manager:AddActiveShine(overlay)
+		else
+			manager:RemoveActiveShine(overlay)
+		end
+		for _, sparkle in ipairs(overlay.sparkles) do
+			sparkle:SetShown(isEnabled)
+		end
+	end
+end
+
+---------------------------------------------------------------
 Lib.Skin, Lib.SkinUtility = {}, {};
 ---------------------------------------------------------------
 
@@ -504,7 +540,7 @@ Lib.RoundGlow.unusedOverlays = Lib.RoundGlow.unusedOverlays or {}
 Lib.RoundGlow.numOverlays = Lib.RoundGlow.numOverlays or 0
 
 local tinsert, tremove, tostring = table.insert, table.remove, tostring
-local AnimateTexCoords = AnimateTexCoords
+local AnimateTexCoords = TextureUtil and TextureUtil.AnimateTexCoords or AnimateTexCoords;
 
 local function OverlayGlowAnimOutFinished(animGroup)
 	local overlay = animGroup:GetParent()

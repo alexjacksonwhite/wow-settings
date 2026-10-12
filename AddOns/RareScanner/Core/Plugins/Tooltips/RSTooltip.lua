@@ -73,7 +73,7 @@ function cellPrototype:SetupCell(cell, args)
 	end)
 	self.pin:SetScript("OnLeave", function()
 		local _, _, relativePoint = GetTipAnchor(groupTooltip)
-		if (RSUtils.Contains(relativePoint, "TOP") and not MouseIsOver(self.pin, 10) or RSUtils.Contains(relativePoint, "BOTTOM") and not MouseIsOver(self.pin, nil, -10)) then
+		if (RSUtils.Contains(relativePoint, "TOP") and not self.pin:IsMouseOver(10) or RSUtils.Contains(relativePoint, "BOTTOM") and not self.pin:IsMouseOver(nil, -10)) then
 			RSTooltip.HideTooltip(self.pin.tooltip)
 			groupTooltip.tooltip = nil
 		end
@@ -443,8 +443,10 @@ local function AddStateTooltip(tooltip, pin)
 	end
 end
 
-local function AddCounterTooltip(tooltip, pin)
-	if (not RSConfigDB.IsShowingTooltipsCounters()) then
+local function AddCounterTooltip(tooltip, pin, isLink)
+	if (isLink and not RSConfigDB.IsShowingChatTooltipsCounters()) then
+		return false
+	elseif (not RSConfigDB.IsShowingTooltipsCounters()) then
 		return
 	end
 	
@@ -714,7 +716,7 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 	tooltip:SetClampedToScreen(true)
 	tooltip:SetScript("OnLeave", function()
 		RSTooltip.HideTooltip(pin.tooltip)
-		if (parentTooltip and not MouseIsOver(parentTooltip)) then
+		if (parentTooltip and not parentTooltip:IsMouseOver()) then
 			RSTooltip.HideGroupTooltip(parentTooltip)
 		end
 	end)
@@ -804,15 +806,11 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	tooltip:SetClampedToScreen(true)
 	tooltip:RegisterForDrag("LeftButton")
 	tooltip:SetScript("OnDragStart", function(self)
-		if (not InCombatLockdown()) then 
-			self:StartMoving()
-		end
+		self:StartMoving()
 	end)
 	tooltip:SetScript("OnDragStop", function(self)
-		if (not InCombatLockdown()) then 
-			self:StopMovingOrSizing()
-			RSGeneralDB.SetChatTooltipPositionCoordinates(self:GetLeft(), self:GetBottom())
-		end
+		self:StopMovingOrSizing()
+		RSGeneralDB.SetChatTooltipPositionCoordinates(self:GetLeft(), self:GetBottom())
 	end)
 	
 	--tooltip:SetClampedToScreen(true)
@@ -839,6 +837,9 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	
 	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin, true)
+
+	-- Times completed
+	AddCounterTooltip(tooltip, pin, true)
 
 	-- Loot
 	local lootAdded = AddLootTooltip(tooltip, pin, true)
@@ -876,7 +877,7 @@ end
 
 function RSTooltip.HideTooltip(tooltip, isLinkTooltip)
 	if (tooltip) then
-		if (not isLinkTooltip and MouseIsOver(tooltip)) then
+		if (not isLinkTooltip and tooltip:IsMouseOver()) then
 			return false
 		end
 		RareScannerMapTooltip:Release(tooltip)

@@ -85,72 +85,6 @@ CraftScan_DB = {
 ["customers"] = {
 },
 },
-["Mal'Ganis"] = {
-["characters"] = {
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["_6"] = {
-["characters"] = {
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["_7"] = {
-["characters"] = {
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["_5"] = {
-["characters"] = {
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["Turalyon"] = {
-["characters"] = {
-["Daneling-Turalyon"] = {
-["professions"] = {
-[2509] = {
-["parentProfID"] = 773,
-["recipes"] = {
-},
-},
-},
-["parent_professions"] = {
-[773] = {
-["sound_alert_enabled"] = false,
-["visual_alert_enabled"] = true,
-["scanning_enabled"] = true,
-},
-},
-},
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
 ["_9"] = {
 ["characters"] = {
 },
@@ -181,43 +115,7 @@ CraftScan_DB = {
 ["customers"] = {
 },
 },
-["Illidan"] = {
-["characters"] = {
-["Daneyellsun-Illidan"] = {
-["professions"] = {
-[2883] = {
-["parentProfID"] = 197,
-["recipes"] = {
-},
-},
-[2874] = {
-["parentProfID"] = 333,
-["recipes"] = {
-},
-},
-},
-["parent_professions"] = {
-[197] = {
-["sound_alert_enabled"] = false,
-["visual_alert_enabled"] = true,
-["scanning_enabled"] = true,
-},
-[333] = {
-["sound_alert_enabled"] = false,
-["visual_alert_enabled"] = true,
-["scanning_enabled"] = true,
-},
-},
-},
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["_3"] = {
+["_7"] = {
 ["characters"] = {
 },
 ["listed_orders"] = {
@@ -227,7 +125,7 @@ CraftScan_DB = {
 ["customers"] = {
 },
 },
-["_2"] = {
+["_4"] = {
 ["characters"] = {
 },
 ["listed_orders"] = {
@@ -238,16 +136,6 @@ CraftScan_DB = {
 },
 },
 ["Tichondrius"] = {
-["characters"] = {
-},
-["listed_orders"] = {
-},
-["analytics"] = {
-},
-["customers"] = {
-},
-},
-["Quel'Thalas"] = {
 ["characters"] = {
 },
 ["listed_orders"] = {
@@ -1794,6 +1682,15 @@ CraftScan_DB = {
 [1229668] = {
 ["scan_state"] = 4,
 },
+[1296495] = {
+["scan_state"] = 4,
+},
+[1296496] = {
+["scan_state"] = 4,
+},
+[1296497] = {
+["scan_state"] = 4,
+},
 [1261499] = {
 ["scan_state"] = 4,
 },
@@ -1863,8 +1760,8 @@ CraftScan_DB = {
 },
 ["concentration"] = {
 ["maxQuantity"] = 1000,
-["lastUpdated"] = 1777207996,
-["amount"] = 46,
+["lastUpdated"] = 1788607238,
+["amount"] = 376,
 ["rechargeTimePerPoint"] = 345600,
 ["currencyID"] = 3162,
 },
@@ -2217,8 +2114,8 @@ CraftScan_DB = {
 [447335] = {
 ["override"] = false,
 ["greeting"] = "",
-["keywords"] = "",
 ["scan_state"] = 2,
+["keywords"] = "",
 },
 [447367] = {
 ["scan_state"] = 2,
@@ -2299,8 +2196,8 @@ CraftScan_DB = {
 ["scan_state"] = 2,
 },
 [447313] = {
-["keywords"] = "",
 ["scan_state"] = 2,
+["keywords"] = "",
 },
 [447378] = {
 ["scan_state"] = 2,
@@ -4566,7 +4463,129 @@ CraftScan_DB = {
 },
 },
 },
-["_4"] = {
+["Mal'Ganis"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["Turalyon"] = {
+["characters"] = {
+["Daneling-Turalyon"] = {
+["professions"] = {
+[2509] = {
+["parentProfID"] = 773,
+["recipes"] = {
+},
+},
+},
+["parent_professions"] = {
+[773] = {
+["sound_alert_enabled"] = false,
+["visual_alert_enabled"] = true,
+["scanning_enabled"] = true,
+},
+},
+},
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["Illidan"] = {
+["characters"] = {
+["Daneyellsun-Illidan"] = {
+["professions"] = {
+[2883] = {
+["parentProfID"] = 197,
+["recipes"] = {
+},
+},
+[2874] = {
+["parentProfID"] = 333,
+["recipes"] = {
+},
+},
+},
+["parent_professions"] = {
+[197] = {
+["sound_alert_enabled"] = false,
+["visual_alert_enabled"] = true,
+["scanning_enabled"] = true,
+},
+[333] = {
+["sound_alert_enabled"] = false,
+["visual_alert_enabled"] = true,
+["scanning_enabled"] = true,
+},
+},
+},
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["_5"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["_6"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["Barthilas"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["_3"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["_2"] = {
+["characters"] = {
+},
+["listed_orders"] = {
+},
+["analytics"] = {
+},
+["customers"] = {
+},
+},
+["Quel'Thalas"] = {
 ["characters"] = {
 },
 ["listed_orders"] = {

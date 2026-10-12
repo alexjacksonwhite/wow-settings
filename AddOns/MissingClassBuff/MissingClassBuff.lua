@@ -408,8 +408,17 @@ function MCB.handleEventUnitAura(unit, updateInfo)
 end
 
 function MCB.shouldSkipUpdate(updateInfo)
-    -- if no updateInfo (old API) or full update, do not skip.
-    if not updateInfo or updateInfo.isFullUpdate then
+     -- if no updateInfo (old API), do not skip.
+    if not updateInfo then
+        return false
+    end
+
+    -- if isFullUpdate is secret, we can't safely evaluate it -- treat as "don't skip" (full check)
+    if MCB.ISSECRETVALUE_AVAILABLE and issecretvalue(updateInfo.isFullUpdate) then
+        return false
+    end
+
+    if updateInfo.isFullUpdate then
         return false
     end
 
@@ -730,7 +739,6 @@ function MCB.releaseTableToPool(auraTable)
 end
 
 function MCB.handleCreatingAuraCache(unitName, auraCache)
-    --consider trying to handle this with a table pool
     auraCache[unitName] = auraCache[unitName] or {}
     auraCache.arrays = auraCache.arrays or {}
     auraCache.arrays[unitName] = auraCache.arrays[unitName] or {}
@@ -740,32 +748,33 @@ function MCB.handleCreatingAuraCache(unitName, auraCache)
     wipe(auraCache.arrays[unitName])
 
     local hasSecretValueIssues = false
-    -- MyAddon:Print("-------" .. unitName)
-    AuraUtil.ForEachAura(unitName, "HELPFUL", nil, function(auraInfo)
-        if not auraInfo or (MCB.ISSECRETVALUE_AVAILABLE and issecretvalue(auraInfo.spellId))  then
-            -- MyAddon:Print("aurasecret")
-            -- MyAddon:Print(tostring(auraInfo))
-            -- MyAddon:Print(tostring(issecretvalue(auraInfo.spellId)))
-            hasSecretValueIssues = true
-            MCB.FOUND_SECRET_VALUE_ISSUE = true
-            if MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES then
+
+    local ok, err = pcall(function()
+        AuraUtil.ForEachAura(unitName, "HELPFUL", nil, function(auraInfo)
+            if not auraInfo or (MCB.ISSECRETVALUE_AVAILABLE and issecretvalue(auraInfo.spellId)) then
+                hasSecretValueIssues = true
+                MCB.FOUND_SECRET_VALUE_ISSUE = true
+                if MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES then
+                    return true
+                end
+                return false
+            end
+
+            local cacheEntry = MCB.getTableFromPool()
+            for k, v in pairs(auraInfo) do cacheEntry[k] = v end
+            table.insert(auraCache.arrays[unitName], cacheEntry)
+            auraCache[unitName][cacheEntry.spellId] = cacheEntry
+            if MCB.FOUND_SECRET_VALUE_ISSUE and MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES then
                 return true
             end
-            return false
-        end
+        end, true)
+    end)
 
-        -- copy data into a table from our table of pools
-        local cacheEntry = MCB.getTableFromPool()
-        for k, v in pairs(auraInfo) do cacheEntry[k] = v end
-        
-        -- MyAddon:Print(tostring(cacheEntry.spellId) .. " " .. tostring(cacheEntry.name))
-        table.insert(auraCache.arrays[unitName], cacheEntry)
-        auraCache[unitName][cacheEntry.spellId] = cacheEntry
-        if MCB.FOUND_SECRET_VALUE_ISSUE and MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES then
-            return true
-        end
-    end, true)
-    -- MyAddon:Print("end-------" .. unitName)
+    if not ok then
+        hasSecretValueIssues = true
+        MCB.FOUND_SECRET_VALUE_ISSUE = true
+    end
+
     if hasSecretValueIssues and auraCache.hasSecretValueIssues then
         auraCache.hasSecretValueIssues[unitName] = true
     end
@@ -1195,7 +1204,7 @@ function MCB.handleOnlyOnePerGroupBuff(buffWeNeed, auraInfoCache)
 
     --if we are in combat, depending on settings we don't want to check, so immediately return false
     local shouldShowInCombat = buffWeNeed.showInCombat or MCB.showBuffsInCombatCheck()
-    local canDetectInCombat = buffWeNeed.spellOverlayCompatible or buffWeNeed.whitelist
+    local canDetectInCombat = buffWeNeed.spellOverlayCompatible
      if (InCombatLockdown() or IsEncounterInProgress()) and not (shouldShowInCombat and canDetectInCombat) then
         return false, false
     end
@@ -1251,7 +1260,7 @@ function MCB.handleOnlyOnePerGroupBuff(buffWeNeed, auraInfoCache)
     end
 
     --now that all other validity checking is done, we want to do a spell overlay check if it's what we should be doing:
-    if buffWeNeed.spellOverlayCompatible and ((MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES and MCB.FOUND_SECRET_VALUE_ISSUE) or ((InCombatLockdown() or IsEncounterInProgress()) and (not buffWeNeed.whitelist))) then
+    if buffWeNeed.spellOverlayCompatible and ((MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES and MCB.FOUND_SECRET_VALUE_ISSUE) or ((InCombatLockdown() or IsEncounterInProgress()))) then
         return MCB.checkSpellOverlay(buffWeNeed)
     end
 
@@ -1308,7 +1317,7 @@ function MCB.handleOnlyOnePerGroupBuff(buffWeNeed, auraInfoCache)
             foundValidTarget = foundValidTarget or isThisPlayerAValidTarget
         end
     end
-    if secretValueIssuesOccurred and (not buffWeNeed.whitelist) then
+    if secretValueIssuesOccurred then
         if buffWeNeed.spellOverlayCompatible then
             return MCB.checkSpellOverlay(buffWeNeed)
         else
@@ -1364,7 +1373,7 @@ function MCB.CheckUnit(unit, buffWeNeed, auraInfoCache)
     end
 
     --now that all other validity checking is done, we want to do a spell overlay check if it's what we should be doing:
-    if buffWeNeed.spellOverlayCompatible and not buffWeNeed.whitelist and ((MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES and MCB.FOUND_SECRET_VALUE_ISSUE) or (InCombatLockdown() or IsEncounterInProgress())) then
+    if buffWeNeed.spellOverlayCompatible and ((MCB.IGNORE_BUFF_CHECKING_IMMEDIATELY_ON_SECRET_ISSUES and MCB.FOUND_SECRET_VALUE_ISSUE) or (InCombatLockdown() or IsEncounterInProgress())) then
         return MCB.checkSpellOverlay(buffWeNeed)
     end
 
@@ -1401,9 +1410,17 @@ function MCB.CheckUnit(unit, buffWeNeed, auraInfoCache)
                         end
                     end
                 end
-                if not (hasBuff or needsNotifying) and (hasSecretValueIssues and not buffWeNeed.whitelist) then
+                if not (hasBuff or needsNotifying) and hasSecretValueIssues then
                     if buffWeNeed.spellOverlayCompatible then
                         return MCB.checkSpellOverlay(buffWeNeed)
+                    elseif unit == "player" and buffWeNeed.whitelist then
+                        local playerAura = C_UnitAuras.GetPlayerAuraBySpellID(buffWeNeed.spellId)
+                        if playerAura then
+                            hasBuff = true
+                            if not buffWeNeed.ignoreDuration and MCB.doesDurationNeedNotifyingSec(playerAura.expirationTime) then
+                                needsNotifying = true
+                            end
+                        end
                     else
                         return false, false
                     end
@@ -1929,7 +1946,7 @@ function MCB.checkIfHealerInGroupInZoneWithoutBuff(cantHaveBuff, auraInfoCache)
         return false, false
     end
     local shouldShowInCombat = cantHaveBuff.showInCombat or MCB.showBuffsInCombatCheck()
-    local canDetectInCombat = cantHaveBuff.spellOverlayCompatible or cantHaveBuff.whitelist
+    local canDetectInCombat = cantHaveBuff.spellOverlayCompatible
      if (InCombatLockdown() or IsEncounterInProgress()) and not (shouldShowInCombat and canDetectInCombat) then
         return false, false
     end
@@ -2003,7 +2020,7 @@ function MCB.checkIfHealerInGroupInZoneWithoutBuff(cantHaveBuff, auraInfoCache)
             end
         end
     end
-    if secretValueIssuesOccurred and not cantHaveBuff.whitelist then
+    if secretValueIssuesOccurred then
         return false, false
     end
     return healerExistsWithoutBuffInMyZone, false

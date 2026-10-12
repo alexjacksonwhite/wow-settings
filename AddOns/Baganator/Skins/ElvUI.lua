@@ -147,9 +147,13 @@ local skinners = {
   end,
   CheckBox = function(frame)
     S:HandleCheckBox(frame)
+    frame:SetSize(20, 20)
   end,
   Slider = function(frame)
-    S:HandleStepSlider(frame)
+    frame:SetHeight(12)
+    S:HandleSliderFrame(frame.Slider)
+    S:HandleNextPrevButton(frame.Back)
+    S:HandleNextPrevButton(frame.Forward)
   end,
   InsetFrame = function(frame)
     if frame.NineSlice then
@@ -160,7 +164,7 @@ local skinners = {
   end,
   CornerWidget = function(frame)
     if frame:IsObjectType("FontString") and addonTable.Config.Get("skins.elvui.use_bag_font") then
-      frame:FontTemplate(LSM:Fetch('font', E.db.bags.countFont), 14, E.db.bags.countFontOutline)
+      frame:FontTemplate(E.db.bags.countFont, 14, E.db.bags.countFontOutline)
     end
   end,
   Dropdown = function(button)
@@ -188,6 +192,7 @@ end
 
 local function SetConstants()
   addonTable.Constants.ButtonFrameOffset = 0
+  addonTable.Constants.ButtonFrameOffsetTop = 0
 end
 
 local function LoadSkin()

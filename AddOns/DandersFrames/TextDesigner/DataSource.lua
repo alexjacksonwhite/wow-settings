@@ -147,6 +147,13 @@ end
 
 function LiveSource:GetClassToken()
     local _, token = UnitClass(self.unit)
+    -- ☠ SECRET class token (boss/hostile units on 12.1): both consumers index
+    -- RAID_CLASS_COLORS with the return, which throws on a secret — and a
+    -- secret is truthy, so the "or WARRIOR" fallback would pass it through.
+    -- nil is the contract for "no class colour": both call sites (Render.lua's
+    -- updateOne, Resolver.lua's per-item colour) skip the override on nil and
+    -- keep the element's configured colour.
+    if issecretvalue and issecretvalue(token) then return nil end
     return token or "WARRIOR"  -- fallback so RAID_CLASS_COLORS lookup never returns nil
 end
 
@@ -329,8 +336,22 @@ function LiveSource:IsInRange()
     return getMS().SafeBoolean(UnitInRange(self.unit), true)
 end
 
+-- Cached per frame. This wrapper carries nothing but the frame and its unit, and every
+-- LiveSource method is a pure read -- none of them write to self -- so a fresh table
+-- plus setmetatable on each call was pure churn. It ran once per frame per Text
+-- Designer update and accounted for 100% of DataSource.Live's allocation (520 KB in a
+-- boss trace). The instance never outlives the update either: Render:UpdateFrame only
+-- calls methods on it and never stores it.
+--
+-- Both fields are re-stamped every call, so a retargeted or recycled frame still gets
+-- the correct unit rather than a stale one.
 function DataSource.Live(frame)
-    local instance = setmetatable({}, LiveSource)
+    local instance = frame and frame._tdLiveSource
+    if not instance then
+        instance = setmetatable({}, LiveSource)
+        -- No frame means nothing to hang the cache off; fall back to a one-off.
+        if frame then frame._tdLiveSource = instance end
+    end
     instance.frame = frame
     instance.unit = frame and frame.unit or nil
     return instance

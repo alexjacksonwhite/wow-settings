@@ -1,5 +1,5 @@
-local addonName = ...
-local MDT = MDT
+local _, MDT = ...
+local addonName = MDT.AddonName
 local L = MDT.L
 local dungeonIndex = 11
 MDT.dungeonList[dungeonIndex] = L["Seat of the Triumvirate"]
@@ -10,10 +10,10 @@ MDT.mapInfo[dungeonIndex] = {
   mapID = 239
 };
 
-local zones = { 903 }
-for _, zone in ipairs(zones) do
-  MDT.zoneIdToDungeonIdx[zone] = dungeonIndex
-end
+MDT:RegisterDungeonLocation(dungeonIndex, {
+  zoneIds = { 882, 903 },
+  subzoneAreaIDs = { 8703 }, -- The Seat of the Triumvirate
+})
 
 
 

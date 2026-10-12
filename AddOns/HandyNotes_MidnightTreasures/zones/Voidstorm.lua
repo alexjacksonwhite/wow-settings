@@ -11,14 +11,15 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 		criteria=111863, quest=93237,
 		loot={{257446, mount=true}, SINGULARITY}, -- Reins of the Insatiable Shredclaw
 		vignette=7355, path=48927833,
-		atlas="VignetteLootElite", scale=1.1,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 	[25766728] = { -- Void-Shielded Tomb
 		criteria=111864, quest=92414,
-		loot={246951, SINGULARITY}, -- Stormarion Core x20
+		loot={ns.rewards.Item(246951, 20), SINGULARITY}, -- Stormarion Core x20
 		note="Drink the potion, then fetch {item:251519:Key of Fused Darkness} from the adjacent building",
 		nearby={25976863, worldmap=false, label="{item:251519:Key of Fused Darkness}"},
 		vignette=7498,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 	[64537547] = { -- Bloody Sack
 		criteria=111866, quest=93431,
@@ -37,7 +38,7 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 			[53234271] = {quest=93815, hide_before=ns.conditions.QuestComplete(93814)}, -- 4
 			texture=ns.atlas_texture("playerpartyblip", {r=0.4, g=0, b=1}), worldmap=false, minimap=true,
 		},
-		atlas="VignetteLootElite", scale=1.1,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 	[46927989] = {criteria=111869, quest=94454, loot={{250319, toy=true}, SINGULARITY}, vignette=7455, path=47987850}, -- Forgotten Researcher's Cache, Researcher's Shadowgraft
 	[55367542] = {criteria=111871, quest=93553, loot={266075, SINGULARITY}, vignette=7397}, -- Embedded Spear, Harpoon of Extirpation
@@ -60,6 +61,7 @@ ns.RegisterPoints(ns.SLAYERSRISE, {
 		loot={{262467, decor=true}, SINGULARITY}, -- Void Elf Round Table
 		note="Inside the building; drag objects out 3x",
 		vignette=7441,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 	[49052013] = {criteria=111870, quest=94387, loot={266101, SINGULARITY}, vignette=7447}, -- Scout's Pack, Unused Initiate's Bulwark
 }, {
@@ -71,7 +73,7 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 	[24837001] = {
 		quest=94742,
 		label="Stormarion Cache", -- or "Void-hoarder's Corpse"
-		loot={246951}, -- Stormarion Core x10
+		loot={ns.rewards.Item(246951, 10)}, -- Stormarion Core x10
 		vignette=7497,
 	},
 	[39306383] = {
@@ -80,12 +82,18 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 		loot={208856}, -- Pocket Lint
 		vignette=7000,
 	},
+	[53406801] = {
+		quest=91699,
+		label="Unpublished Manuscript",
+		loot={246268}, -- A Steamy Romance Novel: Voidlust
+		texture=ns.atlas_texture("profession", {r=0.6, g=0, b=1}),
+	},
 })
 
 -- Rares
 
 local loot_shared = {
-	246951, -- Stormarion Core
+	-- 246951, -- Stormarion Core
 	251786, -- Ever-Collapsing Void Fissure
 	264694, -- Ultradon Cuirass
 	264701, -- Cosmic Bell
@@ -216,7 +224,7 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 		npc=256821,
 		loot={
 			264912, -- Void-Channeler's Spire
-	    264913, -- Focused Netherslicer
+			264913, -- Focused Netherslicer
 			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94755}),
 		},
 		vignette=7428,
@@ -254,53 +262,57 @@ ns.RegisterPoints(ns.SLAYERSRISE, {
 })
 
 ns.RegisterPoints(ns.VOIDSTORM, {
-	[30576661] = { -- Voidseer Orivane
-		quest=94459, -- v
+	[30066921] = { -- Voidseer Orivane
+		quest=94459,
 		npc=248791,
 		loot={
 			264556, -- Voidforged Cinch
 			264628, -- Spear of Nothingness
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94765}),
 		},
 		vignette=7140,
 	},
 	[28827024] = { -- The Many-Broken
-		quest=94458, -- v
+		quest=94458,
 		npc=248459, -- 248461, 248462
 		loot={
 			264577, -- Crystalforged Boots
 			264651, -- Resonating Traumatizer
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94764}),
 		},
 		vignette=7133,
 	},
 	[28156593] = { -- Abysslick
-		quest=94462, -- v
+		quest=94462,
 		npc=248700,
 		loot={
 			264596, -- Voidthread Veil
 			264634, -- Spire of Flowing Void
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94750}),
 		},
 		vignette=7138,
 	},
-	[29806787] = { -- Nullspiral
-		quest=94460, -- v
+	[29796799] = { -- Nullspiral
+		quest=94460,
 		npc=248068,
 		loot={
 			264531, -- Shadowthread Slippers
 			264588, -- Shawl of Cosmic Whispers
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94760}),
 		},
 		vignette=7129,
 	},
-	[24806780] = { -- Blackcore
-		quest=94463, -- v
+	[24736793] = { -- Blackcore
+		quest=94463,
 		npc=248823,
 		loot={
 			264519, -- Repurposed Voidwalker's Chestplate
 			264606, -- Netherlocus Amulet
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94753}),
+		},
+		note="Gather 3x {item:248680:Unstable Focusing Crystal} from chests and {npc:248483:Crystal Fragment} to the east",
+		related={
+			[28257044]={label="{npc:248483:Crystal Fragment}", loot={248680}},
 		},
 		vignette=7142,
 	},
@@ -310,25 +322,25 @@ ns.RegisterPoints(ns.VOIDSTORM, {
 
 ns.RegisterPoints(ns.SLAYERSRISE, {
 	[28465684] = { -- Hardin Steellock
-		quest=94461, -- v
+		quest=94461,
 		npc=257199,
 		loot={
 			-- 264364, -- Hardin Steellock's Head
 			264599, -- Kul'Tiran Signet Ring
 			264615, -- Hardin's Backup Blade
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94757}),
 		},
 		faction="Horde",
 		vignette=7442,
 	},
 	[69687730] = { -- Gar'chak Skullcleave
-		quest=94461, -- v
+		quest=94461,
 		npc=257231,
 		loot={
 			-- 264363, -- Gar'chak Skullcleave's Head
 			264609, -- Gar'chak's Mark of Honor
 			264641, -- Sharpened Skullcleaver
-			-- ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=}),
+			ns.rewards.Currency(ns.CURRENCY_SINGULARITY, 50, {quest=94756}),
 		},
 		faction="Alliance",
 		vignette=7445,
@@ -340,10 +352,12 @@ ns.RegisterPoints(ns.SLAYERSRISE, {
 
 -- Invasions
 
+-- Naigtal
+
 ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
-	[29106290] = { -- Auredar's Chassis
+	[29216389] = { -- Auredar's Chassis
 		criteria=114009,
-		quest=96316, -- v
+		quest=96316,
 		npc=264569,
 		loot={
 			274873, -- Funeral Attendant's Spire
@@ -354,10 +368,12 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 			-- 278116, -- Player Experience
 		},
 		vignette=7668,
+		path=28155061,
+		note="In {map:2646:Vilaldoun}",
 	},
-	[76203960] = { -- Swalewing Matriarch
+	[77813839] = { -- Swalewing Matriarch
 		criteria=114007,
-		quest=96207, -- v
+		quest=96207,
 		npc=263954,
 		loot={
 			274874, -- Flickering Wing Separator
@@ -369,10 +385,9 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7660,
 	},
-	[39904270] = { -- Broxion
-		-- [39904270, 41304680, 42004830, 42604800, 44905440, 45505340, 45805370, 46205600]
+	[45155545] = { -- Broxion
 		criteria=114006,
-		quest=96206, -- v
+		quest=96206,
 		npc=263950,
 		loot={
 			275138, -- Spore-Handler's Handwraps
@@ -385,9 +400,9 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7659,
 	},
-	[37606240] = { -- Interminable Uarn
+	[39516103] = { -- Interminable Uarn
 		criteria=114005,
-		quest=96205, -- v
+		quest=96205,
 		npc=263947,
 		loot={
 			274862, -- Corrupted Draenei Priest's Kris
@@ -399,9 +414,9 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7658,
 	},
-	[65906210] = { -- Lomelith
+	[68546229] = { -- Lomelith
 		criteria=114008,
-		quest=96208, -- v
+		quest=96208,
 		npc=263955,
 		loot={
 			274860, -- Ancient Spore-Coated Axe
@@ -411,9 +426,9 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7661,
 	},
-	[69407720] = { -- Warp Agent Xi'grivr
+	[70327633] = { -- Warp Agent Xi'grivr
 		criteria=114010,
-		quest=96319, -- v
+		quest=96319,
 		npc=264574,
 		loot={
 			274870, -- Assassin's Void-String Bow
@@ -422,9 +437,9 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7670,
 	},
-	[54206240] = { -- Slaipaan
+	[55256199] = { -- Slaipaan
 		criteria=114012,
-		quest=96320, -- v
+		quest=96320,
 		npc=264576,
 		loot={
 			274871, -- Giant Worm Piercer
@@ -436,7 +451,7 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7671,
 	},
-	[48006880] = { -- Indomitable Mk XII
+	[54604299] = { -- Indomitable Mk XII
 		criteria=114011,
 		quest=96317, -- v
 		npc=264571,
@@ -450,7 +465,7 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 			-- 276288, -- Forgotten Sword of Vilaldoun
 			-- 278116, -- Player Experience
 		},
-		route={48006880, 49006576, 49005920, 52425751, 53215440, 53534842, 54254436},
+		routes={{48006880, 49006576, 49005920, 52425751, 53215440, 53534842, 54254436}},
 		vignette=7669,
 	},
 }, {
@@ -475,8 +490,8 @@ ns.RegisterPoints(2646, { -- Naigral (Vilaldoun)
 	achievement=62883, -- Showdown Slugger: Naigtal
 })
 ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
-	[29201840] = { -- Warbringer Thal'kuur
-		quest=97014, -- v
+	[29751928] = { -- Warbringer Thal'kuur
+		quest=97014,
 		npc=267422,
 		loot={
 			276298, -- Forgotten Fel-Shard Talon
@@ -488,8 +503,8 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7744,
 	},
-	[48404760] = { -- Voidwarped Sporebat
-		quest=96566, -- v
+	[50654792] = { -- Voidwarped Sporebat
+		quest=96566,
 		npc=265698,
 		loot={
 			274866, -- Voidwarped Edge
@@ -501,7 +516,7 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 		},
 		vignette=7699,
 	},
-	[68255161] = { -- Sleepy Mandrake
+	[68235161] = { -- Sleepy Mandrake
 		label="{npc:267910:Sleepy Mandrake}",
 		loot={
 			{262768, pet=true}, -- Sleepy Mandrake
@@ -516,23 +531,92 @@ ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
 				done(97095).." {item:276369:Airy Redcap}"
 		end,
 		related={
-			[28906176] = {quest=97091, loot={276365}, label="{item:276365}", path=33405970}, -- Highland Redcap
+			[28906176] = { -- Highland Redcap
+				quest=97091, loot={276365}, label="{item:276365}",
+				path={28906176, 29786262, 30156525, 30426609, 32676921, 33417072, 36217266, 36637216, 36407136, 31146332, 31316254, 31816023, 33475950},
+			},
 			[27914996] = {quest=97092, loot={276366}, label="{item:276366}", note="In the crypts"}, -- Dusty Redcap
-			[71423705] = {quest=97093, loot={276367}, label="{item:276367}", path=75643814}, -- Marshy Redcap
+			[71423705] = {quest=97093, loot={276367}, label="{item:276367}", note="In cave", path=74713809}, -- Marshy Redcap
 			-- [] = {quest=97094, loot={276368}}, -- Partially-Digested Redcap
-			[95092667] = {quest=97095, loot={276369}, label="{item:276369}", path=88812597, note="On top of the tallest mushroom, bounce up"}, -- Airy Redcap
+			[95082667] = {quest=97095, loot={276369}, label="{item:276369}", path=89152516, note="On top of the tallest mushroom, bounce up. It will be extremely helpful to have {spell:1303597:Lightforge Hookshot} unlocked."}, -- Airy Redcap
 			atlas="TeleportationNetwork-Ardenweald-32x32", minimap=true,
 		},
+		path=67505416,
+		atlas="VignetteLootElite", scale=1.3, minimap=true,
 	},
 })
-ns.RegisterPoints(2646, { -- Naigral (Vilaldoun)
-	[22726130] = {
+ns.RegisterPoints(2646, { -- Naigtal (Vilaldoun)
+	[22626135] = {
 		quest=97092,
 		loot={276366}, -- Dusty Redcap
 		-- translate={[ns.VOIDSTORM_NAIGTAL]=true}, -- confusing
 		atlas="TeleportationNetwork-Ardenweald-32x32", minimap=true,
 	},
+	[55702670] = {
+		label="Ancient Crypt Reliquary",
+		loot={
+			276285, -- Elonath's Defender's Sword
+			276292, -- Ancient Anchorite's Beacon
+			276302, -- Taalvilor Crystalsmith's Mace
+			276303, -- Blessed Blade of Taalvilor
+		},
+		additional={59701650, 65503710, 60404870, 66706900, 71506270, 76708040, 70208330, 49606350, 44405870, 32707950, 23706500},
+		note="Random spawn, doesn't show on your minimap",
+	}
 })
+
+ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
+	[46678290] = {}, -- Umbral Base Camp
+	[55064695] = {}, -- Nexus Port
+	[77294291] = {}, -- Sporeforge
+	[32274604] = {}, -- Extraction Coast
+}, {
+	label="{spell:1244638:Manaforge Translocator}",
+	hide_before=ns.conditions.QuestComplete(96809),
+	atlas="FlightMaster_Argus-TaxiNode_Neutral", scale=1.3,
+	minimap=true, -- They are on the minimap, but only when you're incredibly close to them
+	group=TUTORIAL_TITLE35, -- Travel
+})
+
+-- Unfazed Diver
+local UNFAZED = {
+	backdrop=ns.atlas_texture("CircleMaskScalable", {r=0.7, g=0, b=1, a=0.75}),
+	border=ns.atlas_texture("Adventures-Buff-Heal-Ring", {r=1, g=0, b=1}),
+	minimap=true,
+}
+ns.RegisterPoints(2472, { -- K'aresh, Tazavesh
+	[46905856] = {
+		quest=97098,
+		label="{item:275670:Bill of Lading}",
+		loot={
+			275670, -- Bill of Lading
+			275665, -- Phase-Displaced Toy
+		},
+		active=ns.conditions.AuraActive(1214374), -- Phase Diving
+		note="Unlocks {item:246723:Unfazed Diver} in {map:2600:Naigtal}. Next step is in {map:2405:Voidstorm}.\n\nRemember you need your {item:235499:Reshii Wraps} for {spell:1214374:Phase Diving}; you might need to relog before it works after putting it on.",
+		atlas="poi-workorders",
+		parent=true,
+	},
+}, UNFAZED)
+ns.RegisterPoints(ns.VOIDSTORM, {
+	[48187032] = {
+		quest=97099,
+		label="Odd Smelling Crate",
+		hide_before=ns.conditions.QuestComplete(97098),
+		note="Use, then move on to {map:2600:Naigtal}.\n\nUnlocks {item:246723:Unfazed Diver} in {map:2600:Naigtal}. First step was in {map:2472:Tazavesh}.",
+		atlas="mechagon-projects",
+	},
+}, UNFAZED)
+ns.RegisterPoints(ns.VOIDSTORM_NAIGTAL, {
+	[71474531] = {
+		label="Specimen Container",
+		loot={{246723, pet=true}}, -- Unfazed Diver
+		hide_before=ns.conditions.QuestComplete(97099),
+		note="Kill {npc:265891:Hal'hadar Manatech} nearby for the {item:276465:Specimen Container Key}.\n\nFirst step was in {map:2472:Tazavesh}.",
+	}
+}, UNFAZED)
+
+-- Val
 
 ns.RegisterPoints(ns.VOIDSTORM_VAL, {
 	[33005700] = { -- Nelgothar

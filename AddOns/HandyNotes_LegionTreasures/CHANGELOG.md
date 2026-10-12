@@ -1,5 +1,44 @@
 # Changelog
 
+## Changes in v56
+
+* Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures), notably:
+    * When Blizzard's own map pin already shows extra content, the plugin now attaches its tooltip below instead of showing nothing
+
+## Changes in v55
+
+* Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures), notably:
+    * Timed world-event points show their timing in tooltips, and glow on the map while active or about to start
+    * Cosmetic set loot wasn't properly counting as knowable, so points could vanish too early
+    * Shared loot now respects the "this character only" setting
+    * Try to avoid widget-related taint when inserting on world map pins
+
+## Changes in v54
+
+* Updated for 12.1.0
+* Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures)
+
+## Changes in v53
+
+* Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures), notably:
+    * Turning on "Transmog exact items" didn't take effect until you reloaded
+
+## Changes in v52
+
+* Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures), notably:
+    * Points you can't reach yet because of your level or your covenant now show as inaccessible with an explanation, rather than being hidden outright
+    * Fixed an error that happened every time you entered a dungeon
+    * Points that only appear while you have a particular buff vanished the moment you entered combat
+    * Creature names could stay stuck at "Unknown" for the rest of the session
+    * Fixed errors when checking points of interest, both across zones and on maps that have none
+    * Routes to nearby and related points could corrupt the route of the point they belong to
+    * Tooltips no longer list requirements that have nothing useful to say
+    * Hovering a treasure could show none of its routes, or draw them to points that aren't shown
+    * Treasures could stay visible after you'd collected everything, if one of the items had an appearance the game can't track
+    * Shift-left-click to send a link to chat was broken
+    * Transmog set rewards only counted as collected if you'd also finished the attached quest
+    * Fixed several errors showing faction, calendar event and transmog set names
+
 ## Changes in v51
 
 * Update for 12.0.7

@@ -18,6 +18,7 @@ local GetItemCount = app.WOWAPI.GetItemCount;
 local GetItemSpecInfo = app.WOWAPI.GetItemSpecInfo;
 local GetSpellName = app.WOWAPI.GetSpellName;
 local GetSpellIcon = app.WOWAPI.GetSpellIcon;
+local GetTradeSkillDisplayName = app.WOWAPI.GetTradeSkillDisplayName;
 local IsQuestFlaggedCompletedOnAccount = app.WOWAPI.IsQuestFlaggedCompletedOnAccount;
 
 -- Settings: Interface Page
@@ -61,18 +62,22 @@ local ConversionMethods = setmetatable({
 	spellID = function(spellID, reference)
 		local name = tostring(spellID);
 		if app.Settings:GetTooltipSetting("spellName") then
-			name = name .. " (" .. (app.GetSpellName(spellID, reference.rank) or "??") .. ")";
+			name = name .. " (" .. (GetSpellName(spellID) or "??");
+			if reference.rank then name = name .. " (" .. RANK .. " " .. reference.rank .. ")"; end
+			name = name .. ")";
 		end
 		return name;
 	end,
 	spellIDAndIcon = function(spellID, reference)
 		local name = tostring(spellID);
 		if app.Settings:GetTooltipSetting("spellName") then
-			name = name .. " (" .. (app.GetSpellName(spellID, reference.rank) or "??") .. ")";
+			name = name .. " (" .. (GetSpellName(spellID) or "??");
+			if reference.rank then name = name .. " (" .. RANK .. " " .. reference.rank .. ")"; end
+			name = name .. ")";
 		end
 		local icon = GetSpellIcon(spellID);
 		if icon then
-			name = "|T" .. icon .. ":0|t" .. name;
+			name = "|T" .. icon .. ":0|t " .. name;
 		end
 		return name;
 	end,
@@ -105,7 +110,7 @@ local ConversionMethods = setmetatable({
 		end
 		local icon = item and item.icon
 		if icon then
-			link = "|T" .. icon .. ":0|t" .. link
+			link = "|T" .. icon .. ":0|t " .. link
 		end
 		if app.Settings:GetTooltipSetting("itemID") then
 			return link .. " (" .. itemID .. ")"
@@ -121,11 +126,16 @@ local ConversionMethods = setmetatable({
 		end
 	end,
 	professionName = function(skillID, reference)
-		local skillName = app.WOWAPI.GetTradeSkillDisplayName(skillID)
+		local skillName = GetTradeSkillDisplayName(skillID)
 		if skillName then
 			return skillName
 		end
 		return IsRetrievingConversionMethod(GetSpellName(app.SkillDB.SkillToSpell[skillID] or 0), reference)
+	end,
+	difficultyID = function(difficultyID, reference)
+		if difficultyID and difficultyID > 0 then
+			return difficultyID
+		end
 	end,
 }, {
 	__index = function(t, key)
@@ -146,6 +156,7 @@ ConversionMethods.provider = function(provider, reference)
 	end
 	return UNKNOWN;
 end;
+ConversionMethods.qs = ConversionMethods.itemNameAndIcon
 settings.InformationTypeConversionMethods = ConversionMethods;
 
 -- Class Template for creating an Information Type instance.
@@ -1017,13 +1028,13 @@ local InformationTypes = {
 	}),
 	CreateInformationType("filterID", { text = L.FILTER_ID, priority = 4,
 		Process = function(t, reference, tooltipInfo)
-			local f = reference.filterID or reference.f;
+			local f = reference.f
 			if f then
-				local filterForRWP = reference.filterForRWP;
-				if filterForRWP then
+				local locName = ConversionMethods.filterID(reference.loc, reference)
+				if locName then
 					tinsert(tooltipInfo, {
 						left = t.text,
-						right = ConversionMethods.filterID(f, reference) .. " -> " .. ConversionMethods.filterID(filterForRWP, reference),
+						right = ConversionMethods.filterID(f, reference) .. " / " .. locName,
 					});
 				else
 					tinsert(tooltipInfo, {
@@ -1119,7 +1130,25 @@ local InformationTypes = {
 					limit = limit - 1
 					if limit <= 0 then
 						tinsert(tooltipInfo, {
-							right =  LFG_LIST_AND_MORE:format(#reference.providers - t.limit),
+							right =  LFG_LIST_AND_MORE:format(#providers - limit),
+						});
+						break
+					end
+				end
+				return
+			end
+			local qss = reference.qss
+			if qss then
+				local limit = t.limit
+				for i,qs in ipairs(qss) do
+					tinsert(tooltipInfo, {
+						left = (i == 1 and L.PROVIDERS),
+						right = ConversionMethods.qs(qs, reference),
+					});
+					limit = limit - 1
+					if limit <= 0 then
+						tinsert(tooltipInfo, {
+							right =  LFG_LIST_AND_MORE:format(#qss - limit),
 						});
 						break
 					end
@@ -1313,8 +1342,9 @@ local InformationTypes = {
 			if itemID then
 				-- an item used for a faction which is repeatable
 				if reference.factionID and reference.repeatable then
+					local faction = app.LookupFactionData(reference.factionID)
 					tinsert(tooltipInfo, {
-						left = L.ITEM_GIVES_REP .. (app.WOWAPI.GetFactionName(reference.factionID) or ("Faction #" .. tostring(reference.factionID))) .. "'",
+						left = L.ITEM_GIVES_REP .. faction.name.."'",
 						wrap = true,
 						color = app.Colors.TooltipDescription });
 				end
@@ -1673,28 +1703,42 @@ settings.CreateInformationType("rawfields", {
 	text = "DEBUG: Raw Fields",
 	HideCheckBox = not app.Debugging,
 	Process = function(t, data, tooltipInfo)
+			tinsert(tooltipInfo, {
+				left = "---------- Tooltip Data ----------",
+			});
 		tinsert(tooltipInfo, {
 			left = "Self:",
 			right = tostring(data)
 		});
+		local link
 		for k, v in pairs(data) do
+			link = app:SearchLink(v)
 			tinsert(tooltipInfo, {
 				left = tostring(k),
-				right = tostring(v)
+				right = link and (link.." "..tostring(v)) or tostring(v)
 			});
 		end
+	end
+})
+settings.CreateInformationType("rawfields-row", {
+	priority = 99999,
+	text = "DEBUG: Raw Row Fields",
+	HideCheckBox = not app.Debugging,
+	Process = function(t, data, tooltipInfo)
 		if app.ActiveRowReference then
 			tinsert(tooltipInfo, {
-				left = "----"
+				left = "---------- Row Data ----------",
 			});
 			tinsert(tooltipInfo, {
 				left = "Row:",
 				right = tostring(app.ActiveRowReference)
 			});
+			local link
 			for k, v in pairs(app.ActiveRowReference) do
+				link = app:SearchLink(v)
 				tinsert(tooltipInfo, {
 					left = tostring(k),
-					right = tostring(v)
+					right = link and (link.." "..tostring(v)) or tostring(v)
 				});
 			end
 		end

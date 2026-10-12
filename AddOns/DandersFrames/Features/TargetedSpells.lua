@@ -1,27 +1,115 @@
 local addonName, DF = ...
 
+-- ############################################################
+-- ⚰ DEPRECATED-TARGETED-SPELLS — GROUP HALF REMOVED FROM THIS FILE 2026-07-29
+-- ############################################################
+-- Grep DEPRECATED-TARGETED-SPELLS to find every site. THIS comment is the
+-- canonical one; the others are signposts back to here.
+--
+-- ☠ THREE THINGS THIS CHECKLIST GOT WRONG — it was written as a plan and never
+-- checked against the code. Following it literally breaks LIVE features:
+--   1. `activeCasters` is NOT group state. It is the shared "which enemies are
+--      casting" registry: HandleTargetChange gates the PERSONAL display on it,
+--      and the history interrupt marking reads its startTime. It STAYS.
+--   2. `RegisterTargetedSpellEvents` is NOT group code — it registers the event
+--      frame that Personal AND the Targeted List both run on. It STAYS.
+--   3. `DF:UpdateTargetedSpellEventRegistration` is shared infrastructure, called
+--      by the personal toggle, the list toggle and InitTargetedSpells. It STAYS.
+-- The general trap: a function whose body names no personal/list symbol can still
+-- be infrastructure both depend on. Symbol counting cannot see that — read the
+-- callers. Everything else below held up.
+--
+-- DONE in this file: the icons, pool, layout, PositionIcons, Show/Hide/HideAll,
+-- ShowInterruptedVisual, the whole roster-fingerprint resolver, GetFrameForUnit,
+-- ShouldShow(Raid)TargetedSpells, Enable/Disable/ToggleTargetedSpells, the
+-- write-only DF.targetedSpellsEnabled flag, and the group branches inside
+-- ProcessCastInternal / HandleCastStop / OnEvent / NeedsCastEvents.
+--
+-- WHAT WENT: the GROUP-FRAME (on-frame) targeted-spell icons — the Indicators >
+-- Targeted Spells page, and the icon pool / cast tracking / roster-fingerprint
+-- machinery that fed them. Saved `targetedSpell*` keys were deliberately left on
+-- existing profiles (see the note at the end of this block).
+--
+-- WHAT IS NOT: the PERSONAL display (`personalTargetedSpell*`, Indicators >
+-- Personal Targeted) and the Targeted List. Both are live, both are supported,
+-- and BOTH SHARE THIS FILE — the personal path compares against "player", which
+-- is in UnitIsUnit's always-allowed list, so Blizzard's change never touched it.
+-- ⚠ Do not delete this file. Deleting the feature means deleting the group half
+-- OUT of it.
+--
+-- WHY: Blizzard's 2026-04-07 UnitIsUnit hotfix (detailed in the API
+-- COMPATIBILITY block below) removed the only way to answer "is this enemy
+-- casting at THIS group member". The feature has been force-disabled
+-- unconditionally at load ever since — every setting on its page configured
+-- something that could not render.
+--
+-- STATUS: the page was pulled from the sidebar 2026-07-27, and the group code was
+-- DELETED 2026-07-29/30. This is no longer reversible by flipping a flag — the API
+-- never came back across the remaining PTR builds. Restoring the feature means
+-- restoring it from history, and it would still need an answer to UnitIsUnit.
+--
+-- The checklist below is kept as a RECORD, not a plan: it is what the removal
+-- worked from, and the four places it was wrong are listed at the top of this
+-- block. Read those before trusting any similar list.
+--
+-- DELETION CHECKLIST — what the removal covered:
+--   Features\TargetedSpells.lua   the group half of this file: activeCasters,
+--                                 the icon pool, PositionIcons,
+--                                 Show/HideTargetedSpellIcon, the roster
+--                                 fingerprint resolver, the cast/roster event
+--                                 handlers, the setup wizard.
+--                                 ⚠ NOT a contiguous block — the personal
+--                                 helpers (ShouldShowPersonalTargetedSpells,
+--                                 GetPersonalDB, the Show/Hide/Update Personal*
+--                                 functions) are interleaved with them, and the
+--                                 unit/content-type helpers near the top are
+--                                 shared by both. Cut by function, not by range.
+--   Options\Options.lua           the Indicators > Targeted Spells page,
+--                                 GUI.RefreshTargetedSpellsOverlay, the
+--                                 apiBlockedOverlay
+--   Config.lua                    the targetedSpell* defaults (party + raid)
+--   ExportCategories.lua          the targetedSpell export category
+--   TestMode\TestMode.lua         the on-frame test painter + its panel checkbox
+--                                 (⚠ shared with Personal Targeted — check
+--                                 UpdateAllTestTargetedSpell before cutting)
+--   Core.lua                      migrations + the wizard auto-fire (already out)
+--   Features\ElementAppearance.lua, Frames\Position.lua (mover),
+--   Frames\Headers.lua, Options\AutoProfiles.lua (override→page map),
+--   Profile.lua, Debug\Profiler.lua, Debug\MemoryTest.lua
+--   Locales\enUS.lua              the page's strings, once nothing else uses them
+--   DandersFrames.toc             only if the file itself ever goes, which it
+--                                 does not — Personal Targeted lives here
+--
+-- ⚠ Saved profiles keep their targetedSpell* keys either way. Stripping them is
+-- a separate call (see the change-the-baseline rule) — do NOT fold it in.
+-- ############################################################
+
 -- ============================================================
 -- TARGETED SPELLS SYSTEM
--- Shows incoming spell casts targeting party/raid members
--- 
--- When an enemy casts a spell targeting a party member, this
--- displays an icon with cast bar on that member's frame to
--- warn healers of incoming damage.
+-- Shows incoming enemy casts, so healers get warning of incoming damage.
 --
--- Supports multiple simultaneous incoming spells with stacking.
--- Features:
---   - Highlight important spells (C_Spell.IsSpellImportant)
---   - Sort by cast time (newest/oldest first)
---   - Max icons limit
---   - Interrupted visual feedback
---   - Off-screen nameplate support
+-- ⚠ THIS BANNER USED TO DESCRIBE THE GROUP DISPLAY, WHICH IS GONE. It advertised
+-- per-member frame icons with stacking, a max-icon limit and sort-by-cast-time --
+-- all of which belonged to the on-frame group feature deleted 2026-07-29/30 (see
+-- the deprecation block below). A reader who skipped that block got the
+-- pre-removal description of the file.
+--
+-- What actually lives here now, both maintained:
+--   * Personal Targeted -- the player-only icon; compares against "player", which
+--     survived the UnitIsUnit lockdown.
+--   * The Targeted List -- the party-only replacement for the per-frame use case,
+--     in its own section at the bottom of this file.
+--
+-- Shared by both: nameplate-only caster detection (and therefore the
+-- nameplateShowOffscreen dependency), and C_Spell.IsSpellImportant highlighting.
 -- ============================================================
 
 local pairs, ipairs, wipe = pairs, ipairs, wipe
 local GetTime = GetTime
 local UnitExists = UnitExists
 local UnitIsUnit = UnitIsUnit
-local UnitGUID = UnitGUID
+-- (Removed) the UnitGUID upvalue -- unused since dedup moved from GUIDs to unit
+-- tokens. Nothing in this file has called it since.
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
 local UnitCastingDuration = UnitCastingDuration
@@ -54,26 +142,21 @@ local activeCasters = {}
 -- path (compares against "player") still works and is unaffected,
 -- since "player" is in the always-allowed list of UnitIsUnit args.
 --
--- A "Targeted List" feature is being designed as a replacement for
--- the per-frame icon use case (see _Reference/targeted-list-mockup.html).
+-- The "Targeted List" feature replaced the per-frame icon use case. It is built and
+-- shipped -- it lives in this same file, in the Targeted List section below.
 -- ============================================================
 
--- Permanent in-memory flag — not persisted, not detected, just on.
-DF.GroupTargetedSpellsAPIBlocked = true
-
--- The party path uses fingerprinting (live), not the dead relay. This
--- flag stays false so the party group-frame display is enabled.
-DF.GroupTargetedSpellsAPIBlockedParty = false
-
--- Force-disables the group-frame targetedSpellEnabled setting on both
--- party and raid profiles for the current profile. Called from Init,
--- so the GUI reflects the disabled state on every load.
-local function ForceDisableGroupTargetedSpellSettings()
-    if not DF.db then return end
-    -- Raid group-frame display is permanently API-blocked (relay is dead).
-    if DF.db.raid then DF.db.raid.targetedSpellEnabled = false end
-    -- party.targetedSpellEnabled is now user-controlled (fingerprint path).
-end
+-- (Removed) DF.GroupTargetedSpellsAPIBlocked and
+-- DF.GroupTargetedSpellsAPIBlockedParty. Both were write-only: their last reader
+-- was the Options page that went with the group display.
+--
+-- (Removed) ForceDisableGroupTargetedSpellSettings, which wrote
+-- DF.db.raid.targetedSpellEnabled = false on every Init so "the GUI reflects the
+-- disabled state". There is no GUI left to reflect it and the key has ZERO readers
+-- addon-wide, so this was worse than dead: it CREATED a key nothing reads in every
+-- raid profile, on every login. Removing a write is not covered by the
+-- change-the-baseline rule — that rule preserves user data, and this manufactured
+-- data no user set.
 
 -- Personal display variables (declared early for HandleTargetChange access)
 local personalContainer = nil
@@ -96,33 +179,10 @@ eventFrame:Hide()
 -- HELPER FUNCTIONS
 -- ============================================================
 
--- Get all party/raid units to check
-local function GetGroupUnits()
-    local units = {}
-    
-    -- Always include player
-    table.insert(units, "player")
-    
-    if IsInRaid() then
-        for i = 1, 40 do
-            local unit = "raid" .. i
-            -- Note: "raidN" tokens never equal "player" string, so simple ~= check is safe
-            -- (avoids potential secret value issues with UnitIsUnit)
-            if UnitExists(unit) and unit ~= "player" then
-                table.insert(units, unit)
-            end
-        end
-    else
-        for i = 1, 4 do
-            local unit = "party" .. i
-            if UnitExists(unit) then
-                table.insert(units, unit)
-            end
-        end
-    end
-    
-    return units
-end
+-- (Removed) GetGroupUnits — enumerated the player plus every party/raid member so the
+-- group display could ask "is this cast aimed at any of them". Its callers were the
+-- on-frame group loop and the roster resolver. Personal only ever looks at "player",
+-- and the Targeted List walks the party itself, so it has no callers left.
 
 -- Get current content type
 -- Returns: "openworld", "dungeon", "raid", "arena", "battleground"
@@ -148,72 +208,60 @@ local function GetContentType()
     return "openworld"
 end
 
--- Check if targeted spells should be shown for party/player frames based on content type
-local function ShouldShowTargetedSpells(db)
-    if not db.targetedSpellEnabled then return false end
-    
-    local contentType = GetContentType()
-    
-    if contentType == "openworld" then
-        return db.targetedSpellInOpenWorld ~= false
-    elseif contentType == "dungeon" then
-        return db.targetedSpellInDungeons ~= false
-    elseif contentType == "arena" then
-        return db.targetedSpellInArena ~= false
-    end
-    
-    return true  -- Default to showing
-end
-
--- Check if targeted spells should be shown for raid frames based on content type
-local function ShouldShowRaidTargetedSpells(db)
-    if not db.targetedSpellEnabled then return false end
-    
-    local contentType = GetContentType()
-    
-    if contentType == "openworld" then
-        return db.targetedSpellInOpenWorld ~= false
-    elseif contentType == "raid" then
-        return db.targetedSpellInRaids ~= false
-    elseif contentType == "battleground" then
-        return db.targetedSpellInBattlegrounds ~= false
-    end
-    
-    return true  -- Default to showing
-end
-
 -- Check if personal targeted spells should be shown based on content type
+-- Returns ok, reason. The reason feeds the PERSONALTARGET trace so a missing personal
+-- icon is diagnosable; existing callers use it as a plain boolean and ignore it.
 local function ShouldShowPersonalTargetedSpells(db)
-    if not db.personalTargetedSpellEnabled then return false end
-    
-    local contentType = GetContentType()
-    
-    if contentType == "openworld" then
-        return db.personalTargetedSpellInOpenWorld ~= false
-    elseif contentType == "dungeon" then
-        return db.personalTargetedSpellInDungeons ~= false
-    elseif contentType == "raid" then
-        return db.personalTargetedSpellInRaids ~= false
-    elseif contentType == "arena" then
-        return db.personalTargetedSpellInArena ~= false
-    elseif contentType == "battleground" then
-        return db.personalTargetedSpellInBattlegrounds ~= false
+    if not db.personalTargetedSpellEnabled then
+        return false, "Personal Targeted Spells is off in settings"
     end
-    
-    return true  -- Default to showing
+
+    local contentType = GetContentType()
+
+    local allowed, key
+    if contentType == "openworld" then
+        allowed, key = db.personalTargetedSpellInOpenWorld ~= false, "Open World"
+    elseif contentType == "dungeon" then
+        allowed, key = db.personalTargetedSpellInDungeons ~= false, "Dungeons"
+    elseif contentType == "raid" then
+        allowed, key = db.personalTargetedSpellInRaids ~= false, "Raids"
+    elseif contentType == "arena" then
+        allowed, key = db.personalTargetedSpellInArena ~= false, "Arena"
+    elseif contentType == "battleground" then
+        allowed, key = db.personalTargetedSpellInBattlegrounds ~= false, "Battlegrounds"
+    else
+        return true  -- unknown content type → default to showing
+    end
+    if not allowed then
+        return false, "content-type checkbox for " .. key .. " is off"
+    end
+    return true
 end
 
 -- Personal Targeted Spells is a player-screen overlay with per-mode settings, so
 -- resolve the ACTIVE mode's DB (raid while in a raid, else party). Without this the
 -- whole personal path read DF:GetDB() (party) and ignored the raid toggle/size/pos.
 -- The group-frame and Targeted List paths stay party-resolved by design.
+-- raidTestMode counts as raid: a raid PREVIEW is not a real raid, so IsInRaid() is
+-- false there and the preview would otherwise resolve the PARTY profile and render
+-- with its enable/size/position/style — exactly the bug this resolver exists to
+-- prevent, just in test mode instead of live.
 local function GetPersonalDB()
-    return IsInRaid() and DF:GetRaidDB() or DF:GetDB()
+    return (IsInRaid() or DF.raidTestMode) and DF:GetRaidDB() or DF:GetDB()
 end
 
--- Check if a unit is valid for targeted spell tracking
--- We ONLY track nameplate units - boss/arena/target/focus all have nameplates too
--- so tracking them separately would cause duplicates
+-- Check if a unit is valid for targeted spell tracking.
+-- We ONLY track nameplate units: the same caster also fires on target/softenemy/
+-- boss/arena, and dedup is keyed on the unit-token STRING, so accepting those
+-- would put the same cast in the list twice.
+--
+-- ⚠ That reasoning assumes every caster we care about HAS a nameplate, which is
+-- only true while the nameplateShowOffscreen CVar is on. With it off, an enemy
+-- outside your view gets no nameplate — so a mob you have targeted and can watch
+-- casting arrives here as "target" only, and is rejected. Confirmed in game
+-- 2026-07-30. Hence the checkbox on the Targeted List / Personal Targeted pages;
+-- see DF:SetNameplateOffscreen. Accepting target/softenemy as a fallback would
+-- need GUID-based dedup instead of token-string dedup, which is a bigger change.
 local function IsValidCasterUnit(unit)
     if not unit then return false end
     
@@ -241,1001 +289,18 @@ local function GetEnemyUnits()
     return units
 end
 
--- Get the frame for a unit
-local function GetFrameForUnit(unit)
-    -- Fast path: use unitFrameMap
-    if DF.unitFrameMap and DF.unitFrameMap[unit] then
-        return DF.unitFrameMap[unit]
-    end
-    
-    local foundFrame = nil
-    
-    DF:IterateAllFrames(function(frame)
-        if frame and frame.unit and frame.unit == unit then
-            foundFrame = frame
-            return true  -- Stop iteration
-        end
-    end)
-    
-    return foundFrame
-end
-
-
 -- ============================================================
--- ICON CREATION AND POOLING
+-- (Removed) THE GROUP-FRAME TARGETED-SPELL DISPLAY
 -- ============================================================
-
--- Create a single targeted spell icon
-local function CreateSingleIcon(parent, index)
-    local container = CreateFrame("Frame", nil, parent)
-    container:SetFrameLevel(parent:GetFrameLevel() + 30 + index)
-    container:Hide()
-    container.index = index
-    
-    -- Disable mouse completely - these should be click-through
-    container:EnableMouse(false)
-    -- Make hitbox zero so clicks pass through
-    container:SetHitRectInsets(10000, 10000, 10000, 10000)
-    
-    -- Importance filter frame - nested inside container
-    -- This allows us to filter by importance using SetAlphaFromBoolean
-    -- when importantOnly is enabled, without affecting the targeting logic
-    local importanceFilterFrame = CreateFrame("Frame", nil, container)
-    importanceFilterFrame:SetAllPoints()
-    importanceFilterFrame:EnableMouse(false)
-    importanceFilterFrame:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.importanceFilterFrame = importanceFilterFrame
-    
-    -- Icon container (with border) - now parented to importanceFilterFrame
-    local iconFrame = CreateFrame("Frame", nil, importanceFilterFrame)
-    iconFrame:SetSize(28, 28)
-    iconFrame:EnableMouse(false)
-    iconFrame:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.iconFrame = iconFrame
-    
-    -- Icon border via the unified DF.Border backend (iconMode). The per-update
-    -- ApplyIconSettings drives BuildSpec + Apply; here we just allocate it.
-    local defBorderSize = 2
-    iconFrame.border = DF.Border:New(iconFrame)
-    container.border = iconFrame.border
-    
-    -- Important spell highlight frame - use a frame so we can SetAlphaFromBoolean
-    -- Set frame level ABOVE iconFrame so it renders on top when inset
-    local highlightFrame = CreateFrame("Frame", nil, iconFrame)
-    highlightFrame:SetPoint("TOPLEFT", -4, 4)
-    highlightFrame:SetPoint("BOTTOMRIGHT", 4, -4)
-    highlightFrame:SetFrameLevel(iconFrame:GetFrameLevel() + 5)
-    highlightFrame:Hide()
-    highlightFrame:EnableMouse(false)
-    highlightFrame:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.highlightFrame = highlightFrame
-    
-    iconFrame.highlightFrame = highlightFrame
-    -- DF.Border overlay for the important-spell highlight (Stage 2). highlightFrame
-    -- stays the secret-safe alpha gate; this DF.Border child draws the highlight.
-    container.highlightBorder = DF.Border:New(highlightFrame)
-    iconFrame.highlightBorder = container.highlightBorder
-
-    -- Icon texture - positioned with inset for border, with TexCoord cropping
-    local icon = iconFrame:CreateTexture(nil, "ARTWORK")
-    icon:SetPoint("TOPLEFT", defBorderSize, -defBorderSize)
-    icon:SetPoint("BOTTOMRIGHT", -defBorderSize, defBorderSize)
-    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    container.icon = icon
-    iconFrame.icon = icon
-    
-    -- Cooldown frame for swipe animation on icon
-    local cooldown = CreateFrame("Cooldown", nil, iconFrame, "CooldownFrameTemplate")
-    cooldown:SetAllPoints(icon)
-    cooldown:SetDrawEdge(false)
-    cooldown:SetDrawBling(false)
-    cooldown:SetDrawSwipe(true)
-    cooldown:SetReverse(true)
-    cooldown:SetHideCountdownNumbers(true)  -- We use our own duration text
-    cooldown:EnableMouse(false)
-    cooldown:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.cooldown = cooldown
-    iconFrame.cooldown = cooldown
-    
-    -- Overlay frame for duration text (sits above cooldown swipe)
-    local textOverlay = CreateFrame("Frame", nil, iconFrame)
-    textOverlay:SetAllPoints()
-    textOverlay:SetFrameLevel(cooldown:GetFrameLevel() + 5)
-    textOverlay:EnableMouse(false)
-    textOverlay:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.textOverlay = textOverlay
-    
-    -- Custom duration text (on overlay so it's above the swipe)
-    local durationText = textOverlay:CreateFontString(nil, "OVERLAY")
-    DF.GUI:SetSettingsFont(durationText, 10, "OUTLINE")
-    durationText:SetPoint("CENTER", iconFrame, "CENTER", 0, 0)
-    durationText:SetTextColor(1, 1, 1, 1)
-    container.durationText = durationText
-    iconFrame.durationText = durationText
-    
-    -- Interrupted overlay (X mark)
-    local interruptOverlay = CreateFrame("Frame", nil, iconFrame)
-    interruptOverlay:SetAllPoints()
-    interruptOverlay:SetFrameLevel(cooldown:GetFrameLevel() + 10)
-    interruptOverlay:Hide()
-    interruptOverlay:EnableMouse(false)
-    interruptOverlay:SetHitRectInsets(10000, 10000, 10000, 10000)
-    container.interruptOverlay = interruptOverlay
-    
-    -- Red tint for interrupted
-    local interruptTint = interruptOverlay:CreateTexture(nil, "OVERLAY")
-    interruptTint:SetAllPoints()
-    interruptTint:SetColorTexture(1, 0, 0, 0.5)
-    container.interruptTint = interruptTint
-    
-    -- X mark for interrupted
-    local interruptX = interruptOverlay:CreateFontString(nil, "OVERLAY")
-    DF.GUI:SetSettingsFont(interruptX, 16, "OUTLINE")
-    interruptX:SetPoint("CENTER", iconFrame, "CENTER", 0, 0)
-    interruptX:SetText("X")
-    interruptX:SetTextColor(1, 0, 0, 1)
-    container.interruptX = interruptX
-    
-    -- OnUpdate for cleanup checking and duration text
-    local durationThrottle = 0
-    container:SetScript("OnUpdate", function(self, elapsed)
-        -- Test mode: live timers come from durationObject (a secret aura value)
-        -- which test icons don't have, so drive a looping fake countdown here so
-        -- the preview animates instead of sitting static.
-        if self.dfTestTimer and (DF.testMode or DF.raidTestMode) then
-            local t = self.dfTestTimer
-            local cyc = (GetTime() + (t.offset or 0)) % t.duration
-            -- Re-arm the cooldown swipe whenever the cycle wraps, so it loops.
-            if self.cooldown and (not t.last or cyc < t.last) then
-                self.cooldown:SetCooldown(GetTime() - cyc, t.duration)
-            end
-            t.last = cyc
-            durationThrottle = durationThrottle + elapsed
-            if durationThrottle >= 0.1 then
-                durationThrottle = 0
-                if self.durationText and self.durationText:IsShown() then
-                    self.durationText:SetFormattedText("%.1f", t.duration - cyc)
-                    if self.durationColor then
-                        self.durationText:SetTextColor(self.durationColor.r, self.durationColor.g, self.durationColor.b, 1)
-                    end
-                end
-            end
-            return
-        end
-
-        -- Skip if not active (alpha is controlled by SetAlphaFromBoolean, can't read it)
-        if not self.isActive then return end
-        
-        -- Handle interrupted animation (needs to run every frame for smooth animation)
-        if self.isInterrupted then
-            self.interruptTimer = (self.interruptTimer or 0) + elapsed
-            local db = self.unitFrame and DF:GetFrameDB(self.unitFrame) or DF:GetDB()
-            local duration = db.targetedSpellInterruptedDuration or 0.5
-            
-            if self.interruptTimer >= duration then
-                -- Animation complete, hide icon
-                if self.unitFrame and self.casterKey then
-                    DF:HideTargetedSpellIcon(self.unitFrame, self.casterKey, true)
-                end
-            end
-            return
-        end
-        
-        -- Throttle duration text updates to ~10 FPS for performance
-        durationThrottle = durationThrottle + elapsed
-        if durationThrottle < 0.1 then return end
-        durationThrottle = 0
-        
-        -- Update duration text from duration object
-        -- Note: GetRemainingDuration returns a secret value so we can't compare it
-        -- Just display it and use a fixed color from settings
-        -- TODO: Can use durationObject:EvaluateRemainingPercent(colorCurve) for dynamic color-by-time
-        -- similar to how aura icons do it in Frames/Create.lua
-        if self.durationObject and self.durationText then
-            local ok, remaining = pcall(self.durationObject.GetRemainingDuration, self.durationObject)
-            if ok and remaining then
-                -- Use SetFormattedText which handles secret values
-                self.durationText:SetFormattedText("%.1f", remaining)
-                
-                -- Apply the configured color (can't do color-by-time with secret values)
-                if self.durationColor then
-                    self.durationText:SetTextColor(self.durationColor.r, self.durationColor.g, self.durationColor.b, 1)
-                end
-            end
-        end
-        
-        -- Note: We DON'T check if cast is still active here anymore
-        -- Events (UNIT_SPELLCAST_STOP, INTERRUPTED, etc.) handle all cleanup
-        -- This prevents race conditions with interrupt visuals
-    end)
-    
-    return container
-end
-
--- Ensure icon pool exists for a frame
-local function EnsureIconPool(frame, count)
-    -- Create OOR container if it doesn't exist
-    -- This container receives out-of-range alpha, so individual icons
-    -- can use SetAlphaFromBoolean for targeting without conflict
-    if not frame.targetedSpellContainer then
-        local container = CreateFrame("Frame", nil, frame)
-        container:SetAllPoints()
-        container:SetFrameLevel(frame:GetFrameLevel() + 29)
-        container:EnableMouse(false)
-        container:SetHitRectInsets(10000, 10000, 10000, 10000)
-        frame.targetedSpellContainer = container
-    end
-    
-    if not frame.targetedSpellIcons then
-        frame.targetedSpellIcons = {}
-    end
-    if not frame.dfActiveTargetedSpells then
-        frame.dfActiveTargetedSpells = {}
-    end
-    
-    count = count or 5  -- Default pool size
-
-    local existing = #frame.targetedSpellIcons
-    if existing >= count then return end
-
-    -- Raid frames: create only 1 icon now, stagger the rest to avoid
-    -- "script ran too long" when 40 frames each create 5 icons simultaneously
-    if frame.isRaidFrame and existing == 0 then
-        frame.targetedSpellIcons[1] = CreateSingleIcon(frame.targetedSpellContainer, 1)
-        frame.targetedSpellIcons[1].unitFrame = frame
-        -- Schedule remaining icons one-per-timer-tick
-        if not frame.dfIconPoolStaggered then
-            frame.dfIconPoolStaggered = true
-            for i = 2, count do
-                C_Timer.After(0.05 * (i - 1), function()
-                    if not frame.targetedSpellIcons then return end
-                    if #frame.targetedSpellIcons >= i then return end
-                    frame.targetedSpellIcons[i] = CreateSingleIcon(frame.targetedSpellContainer, i)
-                    frame.targetedSpellIcons[i].unitFrame = frame
-                end)
-            end
-        end
-        return
-    end
-
-    for i = existing + 1, count do
-        -- Parent icons to the OOR container, not directly to frame
-        frame.targetedSpellIcons[i] = CreateSingleIcon(frame.targetedSpellContainer, i)
-        frame.targetedSpellIcons[i].unitFrame = frame
-    end
-end
-
--- Expose EnsureIconPool for test mode
-function DF:EnsureTargetedSpellIconPool(frame, count)
-    EnsureIconPool(frame, count)
-end
-
--- Get an available icon from the pool
-local function GetAvailableIcon(frame)
-    EnsureIconPool(frame, 5)
-    
-    for i, icon in ipairs(frame.targetedSpellIcons) do
-        if not icon:IsShown() or not icon.isActive then
-            return icon, i
-        end
-    end
-    
-    -- All icons in use, create a new one - parent to container
-    local newIndex = #frame.targetedSpellIcons + 1
-    frame.targetedSpellIcons[newIndex] = CreateSingleIcon(frame.targetedSpellContainer, newIndex)
-    frame.targetedSpellIcons[newIndex].unitFrame = frame
-    return frame.targetedSpellIcons[newIndex], newIndex
-end
-
+-- The on-frame icons, their pool and layout, and the roster-fingerprint
+-- machinery that resolved which party member an enemy was casting at.
+-- Blizzard's 2026-04-07 UnitIsUnit hotfix removed the only way to answer that
+-- question, and the feature had been force-disabled at load ever since.
+--
+-- Personal Targeted Spells and the Targeted List are UNAFFECTED and live: both
+-- share this file, and the personal path compares against "player", which the
+-- hotfix left alone. GetFrameForUnit went too - its only caller was in here.
 -- ============================================================
--- LAYOUT AND POSITIONING
--- ============================================================
-
--- Position all icons based on growth direction
--- Sorts by cast start time for consistent ordering
-local function PositionIcons(frame)
-    if not frame or not frame.targetedSpellIcons or not frame.dfActiveTargetedSpells then return end
-    
-    local db = DF:GetFrameDB(frame)
-    
-    local iconSize = db.targetedSpellSize or 28
-    local scale = db.targetedSpellScale or 1.0
-    local anchor = db.targetedSpellAnchor or "LEFT"
-    local x = db.targetedSpellX or -30
-    local y = db.targetedSpellY or 0
-    local growthDirection = db.targetedSpellGrowth or "DOWN"
-    local spacing = db.targetedSpellSpacing or 2
-    local frameLevel = db.targetedSpellFrameLevel or 0
-    local maxIcons = db.targetedSpellMaxIcons or 5
-    -- local sortByTime = db.targetedSpellSortByTime ~= false  -- Keep for future use
-    -- local newestFirst = db.targetedSpellSortNewestFirst ~= false  -- Keep for future use
-    
-    -- Apply pixel perfect to icon size
-    if db.pixelPerfect then
-        iconSize = DF:PixelPerfect(iconSize)
-        spacing = DF:PixelPerfect(spacing)
-    end
-    
-    -- Apply scale to size for positioning calculations
-    local scaledSize = iconSize * scale
-    local scaledSpacing = spacing * scale
-    
-    -- Collect active casters with their data
-    local casterData = {}
-    for casterKey, iconIndex in pairs(frame.dfActiveTargetedSpells) do
-        local icon = frame.targetedSpellIcons[iconIndex]
-        if icon and icon.isActive then
-            table.insert(casterData, {
-                casterKey = casterKey,
-                iconIndex = iconIndex,
-                startTime = icon.startTime or 0
-            })
-        end
-    end
-    
-    -- Sort by caster key (unit token) for deterministic order
-    -- This ensures icons don't jump around as casts end
-    table.sort(casterData, function(a, b)
-        return a.casterKey < b.casterKey
-    end)
-    
-    --[[ ALTERNATIVE: Sort by time (uncomment to use)
-    if sortByTime then
-        table.sort(casterData, function(a, b)
-            if newestFirst then
-                return a.startTime > b.startTime
-            else
-                return a.startTime < b.startTime
-            end
-        end)
-    end
-    --]]
-    
-    -- Limit to max icons
-    local numIcons = math.min(#casterData, maxIcons)
-    
-    -- Position each icon based on its sorted position
-    for i = 1, #casterData do
-        local data = casterData[i]
-        local icon = frame.targetedSpellIcons[data.iconIndex]
-        
-        if icon then
-            if i <= maxIcons then
-                local offsetX, offsetY = 0, 0
-                local index = i - 1  -- 0-based for calculation
-                
-                if growthDirection == "UP" then
-                    offsetY = index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "DOWN" then
-                    offsetY = -index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "LEFT" then
-                    offsetX = -index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "RIGHT" then
-                    offsetX = index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "CENTER_H" then
-                    -- Grow horizontally from center
-                    local centerOffset = (numIcons - 1) * (scaledSize + scaledSpacing) / 2
-                    offsetX = index * (scaledSize + scaledSpacing) - centerOffset
-                elseif growthDirection == "CENTER_V" then
-                    -- Grow vertically from center
-                    local centerOffset = (numIcons - 1) * (scaledSize + scaledSpacing) / 2
-                    offsetY = index * (scaledSize + scaledSpacing) - centerOffset
-                end
-                
-                icon:ClearAllPoints()
-                icon:SetPoint(anchor, frame, anchor, x + offsetX, y + offsetY)
-                DF:SnapPointToPixelGrid(icon, (DF:GetFrameDB(frame) or {}).pixelPerfect)
-                icon:SetSize(scaledSize, scaledSize)
-                
-                -- Set frame level
-                icon:SetFrameLevel(frame:GetFrameLevel() + 30 + frameLevel + data.iconIndex)
-                
-                -- Position icon frame within container
-                icon.iconFrame:SetSize(scaledSize, scaledSize)
-                icon.iconFrame:ClearAllPoints()
-                icon.iconFrame:SetPoint("CENTER", icon, "CENTER", 0, 0)
-                
-                icon:Show()
-            else
-                -- Hide icons beyond max limit
-                icon:Hide()
-            end
-        end
-    end
-end
-
--- Apply settings to a single icon
-local function ApplyIconSettings(icon, db, spellID)
-    local borderColor = db.targetedSpellBorderColor or {r = 1, g = 0.3, b = 0}
-    local borderSize = db.targetedSpellBorderSize or 2
-    local showBorder = db.targetedSpellShowBorder ~= false
-    local showSwipe = not db.targetedSpellHideSwipe
-    local showDuration = db.targetedSpellShowDuration ~= false
-    local durationFont = db.targetedSpellDurationFont or "Fonts\\FRIZQT__.TTF"
-    local durationScale = db.targetedSpellDurationScale or 1.0
-    local durationOutline = db.targetedSpellDurationOutline or "OUTLINE"
-    local durationX = db.targetedSpellDurationX or 0
-    local durationY = db.targetedSpellDurationY or 0
-    local durationColor = db.targetedSpellDurationColor or {r = 1, g = 1, b = 1}
-    local alpha = db.targetedSpellAlpha or 1.0
-    local highlightImportant = db.targetedSpellHighlightImportant ~= false
-    -- Important-spell highlight now reads the targetedSpellImportant* border keys
-    -- directly via BuildSpec (see the highlight block below); the old
-    -- targetedSpellHighlightStyle/Color/Size/Inset locals are retired here.
-    local importantOnly = db.targetedSpellImportantOnly
-    if durationOutline == "NONE" then durationOutline = "" end
-    
-    -- Apply pixel perfect to border size
-    if db.pixelPerfect then
-        borderSize = DF:PixelPerfect(borderSize)
-    end
-    
-    -- Store settings on icon for OnUpdate to use
-    icon.durationColor = durationColor
-    icon.baseAlpha = alpha
-    
-    -- Important spell filter (nested frame approach)
-    -- When importantOnly is enabled, use SetAlphaFromBoolean to hide non-important spells
-    if icon.importanceFilterFrame then
-        if importantOnly and spellID then
-            local isImportant = C_Spell.IsSpellImportant(spellID)
-            icon.importanceFilterFrame:SetAlphaFromBoolean(isImportant)
-        else
-            -- Not filtering, show everything
-            icon.importanceFilterFrame:SetAlpha(1)
-        end
-    end
-    
-    -- Important spell highlight
-    if icon.highlightFrame then
-        -- Important Spell Border: a second DF.Border (full toolkit via BuildSpec),
-        -- shown on important spells, gated by the Highlight-Important toggle + the
-        -- secret-safe isImportant alpha. Positioned just outside the base border;
-        -- sized/inset from the targetedSpellImportantBorder* keys.
-        -- Frame offset is inset-INDEPENDENT: it just clears the base border + the
-        -- highlight band. The Border Inset is owned by the engine (BuildSpec sets
-        -- spec.inset), which nudges the band symmetrically on all four edges, so it
-        -- stays centred as the slider moves. (The old `- hlInset` double-applied it.)
-        local hlSize  = db.targetedSpellImportantBorderSize or 3
-        local offset  = borderSize + hlSize
-        icon.highlightFrame:ClearAllPoints()
-        icon.highlightFrame:SetPoint("TOPLEFT", icon.iconFrame, "TOPLEFT", -offset, offset)
-        icon.highlightFrame:SetPoint("BOTTOMRIGHT", icon.iconFrame, "BOTTOMRIGHT", offset, -offset)
-        if highlightImportant and spellID and icon.highlightBorder then
-            local isImportant = C_Spell.IsSpellImportant(spellID)
-            local spec = DF.Border:BuildSpec(db, "targetedSpellImportant", { iconMode = true })
-            spec.enabled = true
-            DF.Border:Apply(icon.highlightBorder, spec)
-            icon.highlightFrame:Show()
-            icon.highlightFrame:SetAlphaFromBoolean(isImportant)
-        else
-            if icon.highlightBorder then DF.Border:Apply(icon.highlightBorder, { enabled = false }) end
-            icon.highlightFrame:Hide()
-        end
-    end
-
-    -- Border via the unified DF.Border backend (iconMode) — parity with Personal
-    -- Targeted Spell / Targeted List. BuildSpec reads the targetedSpell* keys;
-    -- spec.size carries the (pixel-perfect-adjusted) thickness, and the art +
-    -- cooldown inset by that thickness when the border is shown.
-    if icon.border then
-        local spec = DF.Border:BuildSpec(db, "targetedSpell", { iconMode = true })
-        spec.enabled = showBorder
-        spec.size = borderSize
-        DF.Border:Apply(icon.border, spec)
-    end
-    do
-        local ai = showBorder and borderSize or 0
-        if icon.icon then
-            icon.icon:ClearAllPoints()
-            icon.icon:SetPoint("TOPLEFT", icon.iconFrame, "TOPLEFT", ai, -ai)
-            icon.icon:SetPoint("BOTTOMRIGHT", icon.iconFrame, "BOTTOMRIGHT", -ai, ai)
-        end
-        if icon.cooldown then
-            icon.cooldown:ClearAllPoints()
-            icon.cooldown:SetPoint("TOPLEFT", icon.iconFrame, "TOPLEFT", ai, -ai)
-            icon.cooldown:SetPoint("BOTTOMRIGHT", icon.iconFrame, "BOTTOMRIGHT", -ai, ai)
-        end
-    end
-    
-    -- Cooldown on icon (hide native countdown, we use custom)
-    if icon.cooldown then
-        icon.cooldown:SetDrawSwipe(showSwipe)
-        icon.cooldown:SetHideCountdownNumbers(true)
-    end
-    
-    -- Custom duration text
-    if icon.durationText then
-        if showDuration then
-            icon.durationText:Show()
-            local fontSize = 10 * durationScale
-            DF:SafeSetFont(icon.durationText, durationFont, fontSize, durationOutline)
-            icon.durationText:ClearAllPoints()
-            icon.durationText:SetPoint("CENTER", icon.iconFrame, "CENTER", durationX, durationY)
-            icon.durationText:SetTextColor(durationColor.r, durationColor.g, durationColor.b, 1)
-        else
-            icon.durationText:Hide()
-        end
-    end
-end
-
--- ============================================================
--- SHOW/HIDE FUNCTIONS
--- ============================================================
-
--- Show a targeted spell icon for a specific caster on a frame
--- casterKey is the unit token (e.g. "nameplate7") used as table key
-function DF:ShowTargetedSpellIcon(frame, casterKey, casterUnit, texture, spellName, durationObject, isChannel, spellID, startTime)
-    if not frame then return end
-    
-    -- PERF TEST: Skip if disabled
-    if DF.PerfTest and not DF.PerfTest.enableTargetedSpells then return end
-    
-    local db = DF:GetFrameDB(frame)
-    if not db.targetedSpellEnabled then return end
-    
-    EnsureIconPool(frame, 5)
-    
-    -- Check if we already have an icon for this caster (using unit token as key)
-    local existingIndex = frame.dfActiveTargetedSpells[casterKey]
-    local icon
-    
-    if existingIndex and frame.targetedSpellIcons[existingIndex] then
-        icon = frame.targetedSpellIcons[existingIndex]
-    else
-        -- Get a new icon
-        icon, existingIndex = GetAvailableIcon(frame)
-        frame.dfActiveTargetedSpells[casterKey] = existingIndex
-    end
-    
-    if not icon then return end
-    
-    -- Store tracking data
-    icon.casterKey = casterKey  -- Unit token used as table key
-    icon.casterUnit = casterUnit
-    icon.spellName = spellName
-    icon.spellID = spellID
-    icon.isChannel = isChannel
-    icon.durationObject = durationObject  -- Store for OnUpdate to get remaining time
-    icon.startTime = startTime or GetTime()
-    icon.isInterrupted = false
-    icon.interruptTimer = nil
-    
-    -- Hide interrupt overlay
-    if icon.interruptOverlay then
-        icon.interruptOverlay:Hide()
-    end
-    
-    -- Set icon texture
-    if texture and icon.icon then
-        icon.icon:SetTexture(texture)
-        icon.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        icon.icon:SetDesaturated(false)
-    end
-    
-    -- Apply settings (including important spell highlight)
-    ApplyIconSettings(icon, db, spellID)
-    
-    -- Set up cooldown on icon
-    if icon.cooldown and durationObject then
-        icon.cooldown:SetCooldownFromDurationObject(durationObject)
-    end
-    
-    -- Mark as active (for OnUpdate cleanup checks)
-    icon.isActive = true
-    
-    -- Show the icon (alpha will be set by caller via SetAlphaFromBoolean)
-    icon:Show()
-    
-    return icon
-end
-
--- Show interrupted visual on an icon
-local function ShowInterruptedVisual(icon, db)
-    if not icon or not db.targetedSpellShowInterrupted then return end
-    
-    icon.isInterrupted = true
-    icon.interruptTimer = 0
-    
-    -- Desaturate the icon
-    if icon.icon then
-        icon.icon:SetDesaturated(true)
-    end
-    
-    -- Hide duration text
-    if icon.durationText then
-        icon.durationText:Hide()
-    end
-    
-    -- Stop cooldown
-    if icon.cooldown then
-        icon.cooldown:Clear()
-    end
-    
-    -- Apply interrupted visual settings
-    local tintColor = db.targetedSpellInterruptedTintColor or {r = 1, g = 0, b = 0}
-    local tintAlpha = db.targetedSpellInterruptedTintAlpha or 0.5
-    local showX = db.targetedSpellInterruptedShowX ~= false
-    local xColor = db.targetedSpellInterruptedXColor or {r = 1, g = 0, b = 0}
-    local xSize = db.targetedSpellInterruptedXSize or 16
-    
-    -- Apply tint
-    if icon.interruptTint then
-        icon.interruptTint:SetColorTexture(tintColor.r, tintColor.g, tintColor.b, tintAlpha)
-    end
-    
-    -- Apply X mark settings
-    if icon.interruptX then
-        if showX then
-            icon.interruptX:Show()
-            icon.interruptX:SetTextColor(xColor.r, xColor.g, xColor.b, 1)
-            DF.GUI:SetSettingsFont(icon.interruptX, xSize, "OUTLINE")
-        else
-            icon.interruptX:Hide()
-        end
-    end
-    
-    -- Show interrupt overlay
-    if icon.interruptOverlay then
-        icon.interruptOverlay:Show()
-    end
-end
-
--- Hide a specific targeted spell icon by caster key (unit token)
-function DF:HideTargetedSpellIcon(frame, casterKey, skipInterruptAnim)
-    if not frame or not frame.dfActiveTargetedSpells then return end
-    
-    local iconIndex = frame.dfActiveTargetedSpells[casterKey]
-    if not iconIndex then return end
-    
-    local icon = frame.targetedSpellIcons and frame.targetedSpellIcons[iconIndex]
-    if icon then
-        -- If already showing interrupt animation, let it finish
-        if icon.isInterrupted and not skipInterruptAnim then
-            return
-        end
-        
-        icon:Hide()
-        icon.isActive = nil
-        icon.casterKey = nil
-        icon.casterUnit = nil
-        icon.spellName = nil
-        icon.spellID = nil
-        icon.isChannel = nil
-        icon.durationObject = nil
-        icon.startTime = nil
-        icon.isInterrupted = nil
-        icon.interruptTimer = nil
-        icon.isImportant = nil
-        
-        if icon.cooldown then
-            icon.cooldown:Clear()
-        end
-        if icon.durationText then
-            icon.durationText:SetText("")
-        end
-        if icon.interruptOverlay then
-            icon.interruptOverlay:Hide()
-        end
-        if icon.highlightFrame then
-            icon.highlightFrame:Hide()
-            if icon.highlightBorder then DF.Border:Apply(icon.highlightBorder, { enabled = false }) end
-        end
-        if icon.icon then
-            icon.icon:SetDesaturated(false)
-        end
-    end
-    
-    frame.dfActiveTargetedSpells[casterKey] = nil
-    
-    -- Reposition remaining icons
-    PositionIcons(frame)
-end
-
--- Hide all targeted spell icons on a frame
-function DF:HideAllTargetedSpells(frame)
-    if not frame then return end
-    
-    if frame.targetedSpellIcons then
-        for _, icon in ipairs(frame.targetedSpellIcons) do
-            icon:Hide()
-            icon.isActive = nil
-            icon.casterKey = nil
-            icon.casterUnit = nil
-            icon.spellName = nil
-            icon.spellID = nil
-            icon.isChannel = nil
-            icon.durationObject = nil
-            icon.startTime = nil
-            icon.isInterrupted = nil
-            icon.interruptTimer = nil
-            icon.isImportant = nil
-            
-            if icon.cooldown then
-                icon.cooldown:Clear()
-            end
-            if icon.durationText then
-                icon.durationText:SetText("")
-            end
-            if icon.interruptOverlay then
-                icon.interruptOverlay:Hide()
-            end
-            if icon.highlightFrame then
-                icon.highlightFrame:Hide()
-                if icon.highlightBorder then DF.Border:Apply(icon.highlightBorder, { enabled = false }) end
-            end
-            if icon.icon then
-                icon.icon:SetDesaturated(false)
-            end
-        end
-    end
-    
-    if frame.dfActiveTargetedSpells then
-        wipe(frame.dfActiveTargetedSpells)
-    end
-end
-
--- ============================================================
--- LAYOUT UPDATE FUNCTIONS
--- ============================================================
-
--- Update layout for all icons on a frame
-function DF:UpdateTargetedSpellLayout(frame)
-    if not frame or not frame.targetedSpellIcons then return end
-    
-    local db = DF:GetFrameDB(frame)
-    
-    -- Apply settings to all active icons
-    for _, icon in ipairs(frame.targetedSpellIcons) do
-        if icon.isActive then
-            ApplyIconSettings(icon, db, icon.spellID)
-        end
-    end
-    
-    -- Reposition
-    PositionIcons(frame)
-end
-
--- Update all frames
-function DF:UpdateAllTargetedSpellLayouts()
-    DF:IterateAllFrames(function(frame)
-        if frame then
-            DF:UpdateTargetedSpellLayout(frame)
-        end
-    end)
-end
-
--- ============================================================
--- FINGERPRINT DETECTION (party-only group Targeted Spells)
--- Infers which party member an enemy is targeting by matching
--- the target's class/role/race/sex against a roster fingerprint.
--- Ellesmere's technique (used with permission, June 2026).
--- ============================================================
-
--- Two fingerprints are indistinguishable when every dimension BOTH
--- have is equal. A dimension missing on either side cannot be used
--- to tell them apart, so it does not count as a difference.
-local function FingerprintsCollide(a, b)
-    if not a or not b then return false end
-    if a.class ~= b.class then return false end        -- class is the hard key
-    if a.role and b.role and a.role ~= b.role then return false end
-    if a.race and b.race and a.race ~= b.race then return false end
-    if a.sex  and b.sex  and a.sex  ~= b.sex  then return false end
-    return true
-end
-
--- Given [unit]=fingerprint, return [unit]=true for members that
--- collide with at least one OTHER member (i.e. untrackable this run).
-local function ComputeUntrackable(fps)
-    local out = {}
-    for u1, f1 in pairs(fps) do
-        for u2, f2 in pairs(fps) do
-            if u1 ~= u2 and FingerprintsCollide(f1, f2) then
-                out[u1] = true
-                break
-            end
-        end
-    end
-    return out
-end
-
--- Return a list of units whose fingerprint matches the target's.
--- targetFP may have missing dimensions (secret reads); we match on
--- whatever is present, class required.
-local function MatchFingerprint(targetFP, fps)
-    local matches = {}
-    if not targetFP or not targetFP.class then return matches end
-    for u, f in pairs(fps) do
-        if f.class == targetFP.class
-            and (not targetFP.role or not f.role or f.role == targetFP.role)
-            and (not targetFP.race or not f.race or f.race == targetFP.race)
-            and (not targetFP.sex  or not f.sex  or f.sex  == targetFP.sex) then
-            matches[#matches + 1] = u
-        end
-    end
-    return matches
-end
-
--- Self-test for the pure matching logic. Run in-game:
---   /dump DandersFrames.TargetedSpells_RunFingerprintTests()
-function DF.TargetedSpells_RunFingerprintTests()
-    local function fp(c, r, ra, s) return { class = c, role = r, race = ra, sex = s } end
-    local pass, fail = 0, 0
-    local function check(name, cond)
-        if cond then pass = pass + 1 else fail = fail + 1; print("FAIL: " .. name) end
-    end
-
-    -- Distinct classes -> no collisions, unique match
-    local roster = {
-        player = fp("PRIEST", "HEALER", "Human", 2),
-        party1 = fp("WARRIOR", "TANK", "Orc", 1),
-        party2 = fp("MAGE", "DAMAGER", "Gnome", 1),
-    }
-    local untrackable = ComputeUntrackable(roster)
-    check("no collisions when classes differ", next(untrackable) == nil)
-    check("unique match by class", #MatchFingerprint(fp("MAGE"), roster) == 1)
-
-    -- Two identical DPS -> both untrackable, ambiguous match
-    roster.party3 = fp("MAGE", "DAMAGER", "Gnome", 1)
-    untrackable = ComputeUntrackable(roster)
-    check("identical members untrackable", untrackable.party2 and untrackable.party3)
-    check("ambiguous match returns 2", #MatchFingerprint(fp("MAGE", "DAMAGER", "Gnome", 1), roster) == 2)
-
-    -- Same class, different race -> distinguishable
-    roster.party3 = fp("MAGE", "DAMAGER", "Troll", 1)
-    untrackable = ComputeUntrackable(roster)
-    check("race distinguishes same class", not untrackable.party2 and not untrackable.party3)
-
-    -- Target with secret race (missing dim) -> falls back to class+role+sex
-    check("missing target dim still narrows",
-        #MatchFingerprint(fp("MAGE", "DAMAGER", nil, 1), roster) == 2)
-
-    print(string.format("Fingerprint tests: %d passed, %d failed", pass, fail))
-    return fail == 0
-end
-
--- Live caches, rebuilt on roster/role change.
-local rosterFingerprints = {}   -- [unit] = fingerprint
-local untrackableUnits   = {}   -- [unit] = true (collides with another member)
-local lastCompositionKey = nil
-
--- Read one party member's fingerprint. Own-party tokens (player/partyN)
--- are not identity-restricted, so all four reads are normally available.
--- IMPORTANT: read the class/race TOKEN (2nd return), never the localized
--- 1st return (which is ConditionalSecret and goes secret in M+).
-local function ReadMemberFingerprint(unit)
-    local _, classToken = UnitClass(unit)            -- 2nd return = "WARRIOR" token
-    if issecretvalue(classToken) or type(classToken) ~= "string" then return nil end
-    local f = { class = classToken }
-    local role = UnitGroupRolesAssigned(unit)
-    if not issecretvalue(role) and type(role) == "string" and role ~= "NONE" then f.role = role end
-    local okR, _, raceToken = pcall(UnitRace, unit)  -- 2nd return = englishRaceName
-    if okR and not issecretvalue(raceToken) and type(raceToken) == "string" then f.race = raceToken end
-    local okS, sex = pcall(UnitSex, unit)
-    if okS and not issecretvalue(sex) and type(sex) == "number" then f.sex = sex end
-    return f
-end
-
--- Cheap composition key so repeated roster events don't re-fire work.
-local function BuildCompositionKey()
-    local parts = {}
-    for i = 1, 4 do
-        local u = "party" .. i
-        if UnitExists(u) then
-            local _, c = UnitClass(u)
-            local role = UnitGroupRolesAssigned(u)
-            local cPart = (not issecretvalue(c) and type(c) == "string") and c or "?"
-            local rPart = (not issecretvalue(role) and type(role) == "string") and role or "?"
-            parts[#parts + 1] = cPart .. ":" .. rPart
-        end
-    end
-    return table.concat(parts, "|")
-end
-
--- Rebuild fingerprints + untrackable set for player + party1-4.
--- Returns true if the composition actually changed.
-local function BuildRosterFingerprints(force)
-    local key = BuildCompositionKey()
-    if not force and key == lastCompositionKey then return false end
-    lastCompositionKey = key
-    wipe(rosterFingerprints)
-    local units = { "player", "party1", "party2", "party3", "party4" }
-    for _, u in ipairs(units) do
-        if UnitExists(u) then
-            local f = ReadMemberFingerprint(u)
-            if f then rosterFingerprints[u] = f end
-        end
-    end
-    untrackableUnits = ComputeUntrackable(rosterFingerprints)
-    return true
-end
-DF.TargetedSpells_BuildRosterFingerprints = BuildRosterFingerprints
-
--- Per-caster generation counter so a mid-cast retarget invalidates
--- stale deferred resolves (prevents flashing the wrong frame).
-local resolveGen = {}
--- Which frame currently shows each caster's icon (for retarget cleanup).
-local casterShownFrame = {}
-
--- Clear a caster's icon from whatever frame it was last shown on.
-local function ClearCasterShown(casterUnit)
-    local prev = casterShownFrame[casterUnit]
-    if prev then
-        DF:HideTargetedSpellIcon(prev, casterUnit)
-        casterShownFrame[casterUnit] = nil
-    end
-end
-
--- Read the enemy target's fingerprint, gated by party membership.
--- Returns a fingerprint table, or nil if the target isn't a party member
--- (pets/NPCs excluded) or its class is unreadable.
-local function ReadTargetFingerprint(casterUnit)
-    local target = casterUnit .. "target"
-    if not UnitExists(target) then return nil end
-    -- Party gate: non-secret boolean post-hotfix. Excludes pets/NPCs.
-    if IsInGroup() and not UnitInParty(target) then return nil end
-    local _, classToken = UnitClass(target)
-    if issecretvalue(classToken) or type(classToken) ~= "string" then return nil end
-    local f = { class = classToken }
-    local role = UnitGroupRolesAssigned(target)
-    if not issecretvalue(role) and type(role) == "string" and role ~= "NONE" then f.role = role end
-    local okR, _, raceToken = pcall(UnitRace, target)
-    if okR and not issecretvalue(raceToken) and type(raceToken) == "string" then f.race = raceToken end
-    local okS, sex = pcall(UnitSex, target)
-    if okS and not issecretvalue(sex) and type(sex) == "number" then f.sex = sex end
-    return f
-end
-
--- Resolve which single party member this caster is targeting and show
--- the icon there. Ambiguous / no-match / non-party -> show nothing.
-local function ResolveFingerprintTarget(casterUnit, texture, spellName, durationObject, isChannel, spellID, startTime, myGen)
-    if resolveGen[casterUnit] ~= myGen then return end       -- stale resolve
-    local targetFP = ReadTargetFingerprint(casterUnit)
-    if not targetFP then ClearCasterShown(casterUnit); return end   -- target left party / unreadable -> clear stale icon
-    local matches = MatchFingerprint(targetFP, rosterFingerprints)
-    if #matches ~= 1 then ClearCasterShown(casterUnit); return end  -- now ambiguous / no match -> clear stale icon
-    local unit = matches[1]
-    local frame = GetFrameForUnit(unit)
-    if not frame then return end
-    -- If this caster was showing on a different frame, clear the old one.
-    local prev = casterShownFrame[casterUnit]
-    if prev and prev ~= frame then
-        DF:HideTargetedSpellIcon(prev, casterUnit)
-    end
-    local db = DF:GetFrameDB(frame)
-    local icon = DF:ShowTargetedSpellIcon(frame, casterUnit, casterUnit, texture, spellName, durationObject, isChannel, spellID, startTime)
-    if icon then
-        casterShownFrame[casterUnit] = frame
-        PositionIcons(frame)                                  -- size + anchor the icon (Show alone leaves it 0-size/unanchored)
-        icon:SetAlpha(db.targetedSpellAlpha or 1)             -- our path doesn't use SetAlphaFromBoolean
-    end
-end
-DF.TargetedSpells_ResolveFingerprintTarget = ResolveFingerprintTarget
-
--- Names of party members that can't be distinguished this run.
-function DF:TargetedSpells_GetUntrackableNames()
-    local names = {}
-    for unit in pairs(untrackableUnits) do
-        local n = UnitName(unit)
-        if n then names[#names + 1] = n end
-    end
-    table.sort(names)
-    return names
-end
-
--- Fired when the roster fingerprint composition changes (the OnEvent
--- GROUP_ROSTER_UPDATE / PLAYER_ROLES_ASSIGNED branch calls this).
-function DF:TargetedSpells_OnRosterFingerprintChanged()
-    -- Refresh the settings-page readout if it exists (defined in a later task).
-    if DF.RefreshTargetedSpellUntrackable then DF:RefreshTargetedSpellUntrackable() end
-    local db = DF:GetDB("party")
-    if not db or not db.targetedSpellEnabled or db.targetedSpellWarnDuplicates == false then return end
-    local names = DF:TargetedSpells_GetUntrackableNames()
-    if #names < 2 then return end
-    local L = DF.L
-    print("|cff00ff00DandersFrames|r " .. string.format(L["Targeted Spells can't tell %s apart (identical class/race/sex/role) — their casts won't show on frames."], table.concat(names, ", ")))
-end
-
 -- ============================================================
 -- CAST EVENT HANDLING
 -- ============================================================
@@ -1244,7 +309,10 @@ end
 local function ProcessCastInternal(casterUnit, isChannel)
     if not casterUnit or not UnitExists(casterUnit) then return end
     
-    -- Only process valid unit types (nameplate, boss, arena)
+    -- Only process valid unit types -- NAMEPLATES ONLY. boss/arena/target are
+    -- deliberately rejected; see the note on IsValidCasterUnit for why (token-string
+    -- dedup would double-count the same cast) and for the nameplateShowOffscreen
+    -- dependency that follows from it.
     -- This prevents duplicates from "target"/"focus" which reference other units
     if not IsValidCasterUnit(casterUnit) then return end
     
@@ -1269,20 +337,9 @@ local function ProcessCastInternal(casterUnit, isChannel)
     -- Use GetTime() for start time - we can't do arithmetic on secret values from UnitCastingInfo
     local startTime = GetTime()
     
-    -- Clean up any existing icons for this caster before creating new ones
-    -- This prevents duplicate icons from multiple events
-    if activeCasters[casterUnit] then
-        -- Already tracking this caster, update instead of duplicate
-        local groupUnits = GetGroupUnits()
-        for _, targetUnit in ipairs(groupUnits) do
-            local frame = GetFrameForUnit(targetUnit)
-            if frame then
-                DF:HideTargetedSpellIcon(frame, casterUnit)
-            end
-        end
-        resolveGen[casterUnit] = (resolveGen[casterUnit] or 0) + 1
-        casterShownFrame[casterUnit] = nil
-    end
+    -- A re-entry for a caster already in the table just overwrites it below. The
+    -- group-icon cleanup that used to run here (hide every on-frame icon, bump
+    -- resolveGen, clear casterShownFrame) went with the on-frame feature.
     
     -- Track this caster by unit token (not GUID - GUIDs are secret values)
     activeCasters[casterUnit] = {
@@ -1291,31 +348,40 @@ local function ProcessCastInternal(casterUnit, isChannel)
         isChannel = isChannel
     }
     
-    -- For each group member, create icon with visibility controlled by SetAlphaFromBoolean
-    local groupUnits = GetGroupUnits()
-    local db = DF:GetDB()
-    local raidDb = DF:GetRaidDB()
-    
-    -- Check content type for party frames
-    local showOnPartyFrames = ShouldShowTargetedSpells(db)
-    -- Check content type for raid frames
-    local showOnRaidFrames = ShouldShowRaidTargetedSpells(raidDb)
-    
-    -- Party-only fingerprint detection (replaces the dead relay loop).
-    -- Raid is intentionally unsupported (collisions are near-total).
-    if not DF.GroupTargetedSpellsAPIBlockedParty and showOnPartyFrames and db.targetedSpellEnabled and not IsInRaid() then
-        if not lastCompositionKey then BuildRosterFingerprints(true) end
-        resolveGen[casterUnit] = (resolveGen[casterUnit] or 0) + 1
-        local myGen = resolveGen[casterUnit]
-        ResolveFingerprintTarget(casterUnit, texture, name, durationObject, isChannel, spellID, startTime, myGen)
-        C_Timer.After(0.1,  function() ResolveFingerprintTarget(casterUnit, texture, name, durationObject, isChannel, spellID, startTime, myGen) end)
-        C_Timer.After(0.25, function() ResolveFingerprintTarget(casterUnit, texture, name, durationObject, isChannel, spellID, startTime, myGen) end)
-    end
+    -- (Removed) the on-frame path: the group-unit loop, the party/raid content-type
+    -- checks, and the party fingerprint resolution that fed them. The locals they
+    -- needed (groupUnits, db, raidDb) went with it — the personal display resolves
+    -- its own DB below, and the cast-history block needs none of them.
 
     -- Create personal display icon (always, for every cast - use SetAlphaFromBoolean for visibility)
-    if ShouldShowPersonalTargetedSpells(GetPersonalDB()) then
+    --
+    -- Only casterUnit and the channel flag are clean enough to log here; spellID,
+    -- texture and durationObject are secret-tainted on nameplates (see the gotcha #0
+    -- note in the Targeted List section) and must never reach a format string.
+    -- ★ PLAIN PRE-FILTER: a cast with NO target cannot be aimed at the player, so
+    -- it never needs an icon. UnitShouldDisplaySpellTargetName is the one readable
+    -- question in this area -- no SecretReturns, documented as "returns false if
+    -- the unit is not casting a spell or the spell has no target". Every icon we
+    -- skip here is one fewer invisible frame holding a rank in the row.
+    -- ☠ UnitInParty(casterUnit.."target") is NOT usable as a second filter even
+    -- though it is plain and the Targeted List uses it: UnitInParty is FALSE when
+    -- you are solo, so it would drop every cast aimed at you outside a group.
+    -- The list can afford it because it only ever displays party members.
+    -- ⚠ Guarded on the API existing: absence must mean "keep the cast", never
+    -- "drop it" -- a missing probe should not silently disable the feature.
+    local personalOk, personalWhy = ShouldShowPersonalTargetedSpells(GetPersonalDB())
+    if personalOk and UnitShouldDisplaySpellTargetName
+        and not UnitShouldDisplaySpellTargetName(casterUnit) then
+        personalOk, personalWhy = false, "cast has no target"
+    end
+    if personalOk then
+        if DF.DebugActive and DF:DebugActive("PERSONALTARGET") then
+            DF:Debug("PERSONALTARGET", "pickup %s (channel=%s)", casterUnit, isChannel and "y" or "n")
+        end
         -- Always show icon, let SetAlphaFromBoolean control visibility based on targeting
         DF:ShowPersonalTargetedSpellIcon(casterUnit, casterUnit, spellID, texture, durationObject, isChannel, startTime)
+    elseif DF.DebugActive and DF:DebugActive("PERSONALTARGET") then
+        DF:Debug("PERSONALTARGET", "skip %s: %s", casterUnit, personalWhy)
     end
     
     -- Log cast to history for review
@@ -1399,13 +465,21 @@ local function ProcessCast(casterUnit, isChannel)
     
     C_Timer.After(CAST_PROCESS_DELAY, function()
         -- Validate the cast is still active after the delay
-        -- If it finished/was interrupted during the delay, don't show anything
-        if isChannel then
-            if not UnitChannelInfo(casterUnit) then return end
-        else
-            if not UnitCastingInfo(casterUnit) then return end
+        -- If it finished/was interrupted during the delay, don't show anything.
+        -- ⚠ This silently eats any cast shorter than CAST_PROCESS_DELAY (0.2s). Traced
+        -- so "fast casts never show" is visible rather than guessed at. Instants are a
+        -- separate matter: they never fire UNIT_SPELLCAST_START at all.
+        local function endedEarly()
+            if DF.DebugActive and DF:DebugActive("PERSONALTARGET") then
+                DF:Debug("PERSONALTARGET", "drop %s: cast ended inside the 0.2s pickup delay", casterUnit)
+            end
         end
-        
+        if isChannel then
+            if not UnitChannelInfo(casterUnit) then endedEarly() return end
+        else
+            if not UnitCastingInfo(casterUnit) then endedEarly() return end
+        end
+
         ProcessCastInternal(casterUnit, isChannel)
     end)
 end
@@ -1458,41 +532,18 @@ local function HandleCastStop(casterUnit, wasInterrupted)
         end
     end
     
-    -- Remove from active casters (using unit token, not GUID)
+    -- Remove from active casters (using unit token, not GUID).
+    -- ⚠ The REGISTRY ITSELF STAYS. HandleTargetChange gates the PERSONAL display
+    -- on activeCasters[casterUnit], and the history interrupt marking just above
+    -- reads its startTime — so this is shared infrastructure, not group state,
+    -- despite what the deletion checklist at the top of this file used to say.
+    -- Only the group's own resolveGen / casterShownFrame bookkeeping went.
     activeCasters[casterUnit] = nil
-    resolveGen[casterUnit] = (resolveGen[casterUnit] or 0) + 1
-    casterShownFrame[casterUnit] = nil
 
-    -- Get db for interrupt setting
-    local db = DF:GetDB()
-    
-    -- Process icons on all frames
-    local function ProcessFrame(frame)
-        if not frame or not frame.dfActiveTargetedSpells then return end
-        
-        local iconIndex = frame.dfActiveTargetedSpells[casterUnit]
-        if not iconIndex then return end
-        
-        local icon = frame.targetedSpellIcons and frame.targetedSpellIcons[iconIndex]
-        if not icon or not icon.isActive then return end
-        
-        -- Check frame-specific db for raid frames
-        local frameDb = DF:IsRaidFrame(frame) and DF:GetRaidDB() or db
-        
-        if wasInterrupted and frameDb.targetedSpellShowInterrupted then
-            -- Show interrupted visual
-            ShowInterruptedVisual(icon, frameDb)
-        else
-            -- Just hide immediately
-            DF:HideTargetedSpellIcon(frame, casterUnit)
-        end
-    end
-    
-    -- Process icons on all frames using iterators
-    DF:IterateAllFrames(function(frame)
-        ProcessFrame(frame)
-    end)
-    
+    -- (Removed) the on-frame teardown: the ProcessFrame closure, the
+    -- IterateAllFrames walk it drove, the interrupted visual, and the local db
+    -- they needed. The personal hide below resolves its own DB.
+
     -- Also hide personal targeted spell icon for this caster
     if GetPersonalDB().personalTargetedSpellEnabled then
         if wasInterrupted and GetPersonalDB().personalTargetedSpellShowInterrupted then
@@ -1549,22 +600,10 @@ local function OnEvent(self, event, unit, ...)
            event == "UNIT_SPELLCAST_CHANNEL_STOP" or event == "UNIT_SPELLCAST_EMPOWER_STOP" then
         HandleCastStop(unit, false)  -- Normal end
     elseif event == "UNIT_TARGET" then
-        -- Enemy changed target mid-cast
+        -- Enemy changed target mid-cast. Updates the PERSONAL display; the
+        -- group-frame fingerprint re-resolve that also ran here went with the
+        -- on-frame feature.
         HandleTargetChange(unit)
-        -- Fingerprint re-resolve on retarget (party only)
-        if not IsInRaid() and activeCasters[unit] then
-            resolveGen[unit] = (resolveGen[unit] or 0) + 1
-            local myGen = resolveGen[unit]
-            local c = activeCasters[unit]
-            C_Timer.After(0.05, function()
-                local nm, _, tex = UnitCastingInfo(unit)
-                if not nm then nm, _, tex = UnitChannelInfo(unit) end
-                if nm then
-                    local dur = UnitCastingDuration(unit) or UnitChannelDuration(unit)
-                    ResolveFingerprintTarget(unit, tex, nm, dur, c.isChannel, c.spellID, c.startTime, myGen)
-                end
-            end)
-        end
     elseif event == "NAME_PLATE_UNIT_ADDED" then
         -- New nameplate, check if casting
         local castName = UnitCastingInfo(unit)
@@ -1580,31 +619,38 @@ local function OnEvent(self, event, unit, ...)
         HandleCastStop(unit, false)
     elseif event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_FOCUS_CHANGED" then
         ScanAllEnemyCasts()
-    elseif event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ROLES_ASSIGNED" then
-        if BuildRosterFingerprints(false) then
-            if DF.TargetedSpells_OnRosterFingerprintChanged then
-                DF:TargetedSpells_OnRosterFingerprintChanged()
-            end
-        end
     end
+    -- (Removed) the GROUP_ROSTER_UPDATE / PLAYER_ROLES_ASSIGNED branch: it existed
+    -- only to rebuild the group-frame roster fingerprints. Both events stay
+    -- registered — the Targeted List branch below and other consumers still want
+    -- the rest of the stream.
 
     -- ============================================================
-    -- Targeted List branch (alpha/beta only, stubs until commit #4)
+    -- Targeted List branch
     -- ============================================================
     -- Routing through DF._TargetedList* shims so the handlers defined
     -- in the Targeted List section at the bottom of this file don't
-    -- need to be forward-declared. Each handler is gated internally —
-    -- calls are effectively free on stable builds.
+    -- need to be forward-declared.
     --
-    -- The full event-to-handler wiring (castId unpacking, empower
-    -- spellId offset, varargs forwarding, mob-death guards) is
-    -- implemented in commit #4. This scaffold only needs to invoke
-    -- the stubs so the file loads and the gating plumbing is exercised.
+    -- ⚠ These are NOT stubs, and this is not alpha-only. The full wiring (castId
+    -- unpacking, empower spellId offset, varargs forwarding, mob-death guards) is
+    -- implemented and live -- TargetedList_ProcessCastStart and friends are real
+    -- handlers further down. Each one gates itself on the user's targetedListEnabled
+    -- setting via TargetedList_IsActive, so the calls are cheap when it is off.
     if event == "UNIT_SPELLCAST_START"
        or event == "UNIT_SPELLCAST_CHANNEL_START"
        or event == "UNIT_SPELLCAST_EMPOWER_START" then
         if DF._TargetedListProcessCastStart then
             DF._TargetedListProcessCastStart(unit, event, ...)
+        end
+    elseif event == "NAME_PLATE_UNIT_ADDED" then
+        -- A nameplate can appear while its owner is ALREADY casting — walking into
+        -- range, turning the camera, a mob streaming into a pull. The *_START events
+        -- above already fired (or never will for us), so without this the bar only
+        -- shows on that mob's NEXT cast. The Personal branch above has always done
+        -- this; the list did not. Confirmed missing in game 2026-07-30.
+        if DF._TargetedListPickupInProgressCast then
+            DF._TargetedListPickupInProgressCast(unit)
         end
     elseif event == "UNIT_SPELLCAST_STOP"
            or event == "UNIT_SPELLCAST_FAILED"
@@ -1672,10 +718,29 @@ eventFrame:SetScript("OnEvent", OnEvent)
 -- NAMEPLATE OFFSCREEN CVAR
 -- ============================================================
 
+-- nameplateShowOffscreen is a GAME setting, not a DF profile setting: it is
+-- account-wide and affects every nameplate, not just ours. So the CVar itself is
+-- the source of truth — there is deliberately no saved key mirroring it. The
+-- Targeted List / Personal Targeted checkboxes read and write it directly via
+-- these two, and re-read on OnShow so a change made in the game menu shows up.
+--
+-- Why the features care (confirmed in game 2026-07-30, on 12.1): with this OFF,
+-- an enemy outside your view gets NO nameplate at all, so there is no
+-- nameplateN unit token — and IsValidCasterUnit accepts nameplate tokens only.
+-- A mob casting behind you is invisible to both features until you turn to face
+-- it, even when you have it targeted and can see the cast on its frame.
+-- Not combat-protected, so the write is safe mid-fight.
 function DF:SetNameplateOffscreen(enabled)
     if C_CVar and C_CVar.SetCVar then
         C_CVar.SetCVar("nameplateShowOffscreen", enabled and "1" or "0")
     end
+end
+
+function DF:GetNameplateOffscreen()
+    if C_CVar and C_CVar.GetCVarBool then
+        return C_CVar.GetCVarBool("nameplateShowOffscreen")
+    end
+    return false
 end
 
 -- ============================================================
@@ -1717,26 +782,23 @@ local function RegisterTargetedSpellEvents()
     eventFrame:RegisterEvent("UPDATE_INSTANCE_INFO")
     -- CVAR changes that affect nameplate visibility.
     eventFrame:RegisterEvent("CVAR_UPDATE")
-    -- Roster composition changes: rebuild fingerprint cache.
-    eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
-    eventFrame:RegisterEvent("PLAYER_ROLES_ASSIGNED")
+    -- (Removed) GROUP_ROSTER_UPDATE and PLAYER_ROLES_ASSIGNED. They were registered
+    -- to "rebuild the fingerprint cache", which went with the group display — OnEvent
+    -- has no branch for either, so both woke the handler and fell through every
+    -- chain. Neither Personal nor the Targeted List asks about roster composition.
     eventFrame:Show()
 end
 
 -- Returns true if any consumer of the shared cast-event stream needs it
--- registered right now. Consumers: personal Targeted Spells display, the
--- (permanently-disabled) group-frame display, and the new Targeted List.
--- Checks both party and raid mode profiles because the addon may switch
--- modes based on group composition without us re-running this check.
+-- registered right now. Consumers are now the Personal Targeted Spells display
+-- and the Targeted List; the group-frame display was removed, so its API-blocked
+-- checks went with it. Checks both party and raid mode profiles because the addon
+-- may switch modes based on group composition without us re-running this check.
 local function NeedsCastEvents()
     if not DF.db then return false end
     local function modeNeeds(modeDb)
         if not modeDb then return false end
-        local blocked = (modeDb == DF.db.raid) and DF.GroupTargetedSpellsAPIBlocked
-            or (modeDb == DF.db.party) and DF.GroupTargetedSpellsAPIBlockedParty
-        local groupOn = (not blocked) and modeDb.targetedSpellEnabled
-        local personalOn = modeDb.personalTargetedSpellEnabled
-        return groupOn or personalOn
+        return modeDb.personalTargetedSpellEnabled and true or false
     end
     if modeNeeds(DF.db.party) or modeNeeds(DF.db.raid) then return true end
     -- Targeted List is party-only
@@ -1749,8 +811,27 @@ end
 -- Public: re-evaluate whether eventFrame should be registered. Call this
 -- whenever any of the gating settings change (group toggle, personal toggle,
 -- API block trip).
+-- ⚠ THIS IS ONLY RE-EVALUATED FROM THREE PLACES: DF:InitTargetedSpells (once, from
+-- Frames/Headers.lua) and the two feature toggles. It is NOT re-run on
+-- PLAYER_ENTERING_WORLD or on a profile switch.
+--
+-- That matters because NeedsCastEvents() returns false when DF.db is not resolved
+-- yet, and a false result UNREGISTERS EVERYTHING. So if Init ever wins the race
+-- against profile load, both Personal Targeted and the Targeted List are silently
+-- dead for the whole session until the user toggles a setting or reloads — which is
+-- exactly what "it worked better after a /reload" looks like. Traced so that
+-- condition is visible at login instead of being invisible.
 function DF:UpdateTargetedSpellEventRegistration()
-    if NeedsCastEvents() then
+    local needed = NeedsCastEvents()
+    if DF.DebugActive and DF:DebugActive("PERSONALTARGET") then
+        DF:Debug("PERSONALTARGET", "cast events %s (db=%s, personal party=%s raid=%s, list=%s)",
+            needed and "REGISTERED" or "unregistered",
+            DF.db and "y" or "NO",
+            (DF.db and DF.db.party and DF.db.party.personalTargetedSpellEnabled) and "y" or "n",
+            (DF.db and DF.db.raid and DF.db.raid.personalTargetedSpellEnabled) and "y" or "n",
+            (DF.db and DF.db.party and DF.db.party.targetedListEnabled) and "y" or "n")
+    end
+    if needed then
         RegisterTargetedSpellEvents()
     else
         eventFrame:UnregisterAllEvents()
@@ -1759,104 +840,26 @@ function DF:UpdateTargetedSpellEventRegistration()
     end
 end
 
-function DF:EnableTargetedSpells()
-    -- Raid group-frame display is permanently API-blocked; force it off.
-    -- The party fingerprint path is live, so still register events + scan.
-    ForceDisableGroupTargetedSpellSettings()
-    DF.targetedSpellsEnabled = true
-    DF:UpdateTargetedSpellEventRegistration()
-    ScanAllEnemyCasts()
-end
+-- (Removed) DF:EnableTargetedSpells / DisableTargetedSpells / ToggleTargetedSpells
+-- and the DF.targetedSpellsEnabled flag they maintained — the flag was written in
+-- two places and read in none. These were the group feature's public API; the only
+-- external caller was the Indicators > Targeted Spells page, removed with it.
+--
+-- ⚠ Deleting them does NOT orphan event registration, which was the risk worth
+-- checking: DF:UpdateTargetedSpellEventRegistration is still called by the personal
+-- toggle, the Targeted List toggle, and DF:InitTargetedSpells.
 
-function DF:DisableTargetedSpells()
-    -- Track enabled state
-    DF.targetedSpellsEnabled = false
+-- (Removed) DF:ScanAllEnemyCasts — a one-line export "for unified roster handler".
+-- That handler was the GROUP_ROSTER_UPDATE branch cut from OnEvent, so the wrapper
+-- has no callers.
+--
+-- ⚠ The file-local ScanAllEnemyCasts of the same name is LIVE — OnEvent's
+-- PLAYER_TARGET_CHANGED / PLAYER_FOCUS_CHANGED branch calls it. Only the DF: export
+-- is gone.
 
-    -- Hide all group-frame icons
-    DF:IterateAllFrames(function(frame)
-        if frame then
-            DF:HideAllTargetedSpells(frame)
-        end
-    end)
-
-    -- Re-evaluate whether events still need to be registered for personal display.
-    -- If personal display is off too, this unregisters everything.
-    DF:UpdateTargetedSpellEventRegistration()
-end
-
--- Export scan function for unified roster handler
-function DF:ScanAllEnemyCasts()
-    ScanAllEnemyCasts()
-end
-
-function DF:ToggleTargetedSpells(enabled)
-    if enabled then
-        DF:EnableTargetedSpells()
-    else
-        DF:DisableTargetedSpells()
-    end
-end
-
--- ============================================================
--- SETUP WIZARD
--- Opt-in flow shown once on first login (and re-runnable from the
--- settings page). Explains what the feature does, its limitations,
--- and that it relies on unsupported Blizzard behaviour that could
--- break at any time. Selecting "Enable Targeted Spells" turns it on.
--- ============================================================
-function DF:ShowTargetedSpellSetupWizard()
-    local L = DF.L
-    if not DF.ShowPopupWizard then
-        DF:DebugWarn("ShowTargetedSpellSetupWizard: Popup module not loaded")
-        return
-    end
-
-    DF:ShowPopupWizard({
-        title = L["Targeted Spells"],
-        steps = {
-            {
-                id = "intro",
-                question = L["Targeted Spells is back"],
-                description = L["Puts an icon on the party member an enemy is about to hit, so you can react to incoming danger. It works by matching the enemy's target to your group by class, role, race, and sex."],
-                type = "multi",
-                options = {},
-                next = "choice",
-            },
-            {
-                id = "choice",
-                question = L["Before you turn it on"],
-                description = L["A few things to know:\n\n- Party only — raid frames aren't supported.\n\n- If two members share the same class, role, race and sex, they can't be told apart and won't show an icon (you'll be warned by name).\n\n- This relies on Blizzard behaviour that isn't officially supported. Blizzard could change it at any time — if they do, the feature simply stops working and there's no fix. There's no guarantee it stays."],
-                type = "single",
-                options = {
-                    { label = L["Enable Targeted Spells"], value = "enable" },
-                    { label = L["Not Now"], value = "no" },
-                },
-                next = nil,
-            },
-        },
-        onComplete = function(answers)
-            if answers and answers.choice == "enable" then
-                local pdb = DF:GetDB("party")
-                if pdb then pdb.targetedSpellEnabled = true end
-                if DF.ToggleTargetedSpells then DF:ToggleTargetedSpells(true) end
-                -- Open the settings window to the Targeted Spells page so the
-                -- user lands on the controls right after enabling. Delayed so it
-                -- runs after the wizard popup closes and the GUI can build.
-                C_Timer.After(0.1, function()
-                    if not DF.GUIFrame or not DF.GUIFrame:IsShown() then
-                        if DF.ToggleGUI then DF:ToggleGUI() end
-                    end
-                    if DF.GUI and DF.GUI.SelectTab then
-                        DF.GUI.SelectTab("indicators_targetedspells")
-                    end
-                end)
-            end
-        end,
-        onCancel = function()
-            -- User closed/cancelled: feature stays off. No-op.
-        end,
-    })
-end
+-- (Removed) SETUP WIZARD — DF:ShowTargetedSpellSetupWizard. It existed to opt the
+-- user in to the group-frame display, which is gone. This was also the ONLY caller
+-- of the DF:ShowPopupWizard runtime in Popup.lua, so that runtime is now dead too.
 
 -- ============================================================
 -- PERSONAL TARGETED SPELLS DISPLAY
@@ -1939,8 +942,11 @@ local function CreatePersonalContainer()
     container:SetHitRectInsets(10000, 10000, 10000, 10000)
     
     personalContainer = container
-    DF.personalTargetedSpellsContainer = container
-    
+    -- ☠ (Removed) the DF.personalTargetedSpellsContainer export. Write-only: the file
+    -- local above is what everything here uses, and no reader existed in either addon.
+    -- Not to be confused with DF.personalTargetedSpellsMover, which IS read (four
+    -- sites in Frames/Position.lua).
+
     return container
 end
 
@@ -2088,8 +1094,23 @@ local function CreatePersonalIcon(index)
         -- Update duration text from duration object
         -- TODO: Can use durationObject:EvaluateRemainingPercent(colorCurve) for dynamic color-by-time
         if self.durationObject and self.durationText and self.durationText:IsShown() then
+            -- ★ SAME GATE AS THE TARGETED LIST'S BAR COUNTDOWN, and the same hard-won
+            -- shape twice over: the returned boolean is SECRET, so it is spent into
+            -- SetAlphaFromBoolean and never tested; and it is IsActive, not IsZero,
+            -- because the broken clocks in the wild are NON-zero garbage spans (parked
+            -- at endTime 0, remaining = minus-uptime), which only "is a real span
+            -- running right now" excludes. See the long note at the list site.
+            if self.durationObject.IsActive and self.durationText.SetAlphaFromBoolean then
+                self.durationText:SetAlphaFromBoolean(self.durationObject:IsActive(), 1, 0)
+            end
             local ok, remaining = pcall(self.durationObject.GetRemainingDuration, self.durationObject)
-            if ok and remaining then
+            -- ⚠ `ok` ONLY. The old test was `ok and remaining`, which truth-tests the
+            -- returned value -- and that value is secret on a nameplate, where using it
+            -- in a condition is the exact thing that throws. It was also pointless:
+            -- GetRemainingDuration is documented Nilable = false, so a successful call
+            -- never returns nil and the second half of the test could only ever fail by
+            -- erroring. Outside the pcall, so the pcall would not have caught it either.
+            if ok then
                 self.durationText:SetFormattedText("%.1f", remaining)
                 if self.durationColor then
                     self.durationText:SetTextColor(self.durationColor.r, self.durationColor.g, self.durationColor.b, 1)
@@ -2113,8 +1134,20 @@ local function GetPersonalIcon(index)
 end
 
 -- Apply settings to a personal icon
-local function ApplyPersonalIconSettings(icon, db, spellID)
-    local borderColor = db.personalTargetedSpellBorderColor or {r = 1, g = 0.3, b = 0}
+-- ★ `importantOverride` is the ONE value a preview cannot get from the game and the
+-- only fork this function permits: true/false forces the importance answer, nil means
+-- ask C_Spell.IsSpellImportant as live does. It exists because the preview MUST be able
+-- to show the important-spell border -- none of the three demo spell IDs is flagged
+-- important, so without it that border could never be seen while configuring it.
+--
+-- ☠ The preview used to get there by calling this function and then re-deciding
+-- Show/Hide/SetAlpha(1) on icon.highlightFrame two lines later: two computations of one
+-- visual with the second silently winning, which is the shape the live-pathway rule
+-- exists to prevent. The fabricated flag is DATA and belongs here, in the live decision.
+
+local function ApplyPersonalIconSettings(icon, db, spellID, importantOverride)
+    -- No borderColor read here: the colour comes from DF.Border:BuildSpec via the
+    -- canonical personalTargetedSpell* keys, so a second local read went unused.
     local borderSize = db.personalTargetedSpellBorderSize or 2
     local showBorder = db.personalTargetedSpellShowBorder ~= false
     local showSwipe = db.personalTargetedSpellShowSwipe ~= false
@@ -2143,8 +1176,11 @@ local function ApplyPersonalIconSettings(icon, db, spellID)
     -- Important spell filter
     if icon.importanceFilterFrame then
         if importantOnly and spellID then
-            local isImportant = C_Spell.IsSpellImportant(spellID)
-            icon.importanceFilterFrame:SetAlphaFromBoolean(isImportant)
+            if importantOverride ~= nil then
+                icon.importanceFilterFrame:SetAlpha(importantOverride and 1 or 0)
+            else
+                icon.importanceFilterFrame:SetAlphaFromBoolean(C_Spell.IsSpellImportant(spellID))
+            end
         else
             icon.importanceFilterFrame:SetAlpha(1)
         end
@@ -2161,12 +1197,15 @@ local function ApplyPersonalIconSettings(icon, db, spellID)
         icon.highlightFrame:SetPoint("TOPLEFT", icon.iconFrame, "TOPLEFT", -offset, offset)
         icon.highlightFrame:SetPoint("BOTTOMRIGHT", icon.iconFrame, "BOTTOMRIGHT", offset, -offset)
         if highlightImportant and spellID and icon.highlightBorder then
-            local isImportant = C_Spell.IsSpellImportant(spellID)
             local spec = DF.Border:BuildSpec(db, "personalTargetedSpellImportant", { iconMode = true })
             spec.enabled = true
             DF.Border:Apply(icon.highlightBorder, spec)
             icon.highlightFrame:Show()
-            icon.highlightFrame:SetAlphaFromBoolean(isImportant)
+            if importantOverride ~= nil then
+                icon.highlightFrame:SetAlpha(importantOverride and 1 or 0)
+            else
+                icon.highlightFrame:SetAlphaFromBoolean(C_Spell.IsSpellImportant(spellID))
+            end
         else
             if icon.highlightBorder then DF.Border:Apply(icon.highlightBorder, { enabled = false }) end
             icon.highlightFrame:Hide()
@@ -2241,6 +1280,20 @@ local function ApplyPersonalIconSettings(icon, db, spellID)
     end
 end
 
+-- Row order: OLDEST CAST FIRST, so a new cast can only ever append to the end
+-- and never insert between icons already on screen. casterKey is the tiebreak
+-- only -- two casts starting in the same frame still need a total order, but it
+-- must not be the primary key (see the note in PositionPersonalIcons for what
+-- ordering by it did).
+local function PersonalIconOrder(a, b)
+    local sa, sb = a.startTime or 0, b.startTime or 0
+    if sa ~= sb then return sa < sb end
+    return (a.casterKey or "") < (b.casterKey or "")
+end
+
+-- Scratch, reused: this runs on every add and every expiry.
+local personalOrderBuf = {}
+
 -- Position personal icons
 local function PositionPersonalIcons()
     local db = GetPersonalDB()
@@ -2250,8 +1303,9 @@ local function PositionPersonalIcons()
     local scale = db.personalTargetedSpellScale or 1.0
     local growthDirection = db.personalTargetedSpellGrowth or "RIGHT"
     local spacing = db.personalTargetedSpellSpacing or 4
-    local maxIcons = db.personalTargetedSpellMaxIcons or 5
-    
+    -- (Removed) the maxIcons local: nothing in this function reads it any more now
+    -- that the row is not trimmed by rank. See the note above the layout loop.
+
     -- Apply pixel perfect
     if db.pixelPerfect then
         iconSize = DF:PixelPerfect(iconSize)
@@ -2261,62 +1315,77 @@ local function PositionPersonalIcons()
     local scaledSize = iconSize * scale
     local scaledSpacing = spacing * scale
     
-    -- Collect active spells
-    local casterData = {}
-    for casterKey, iconIndex in pairs(personalActiveSpells) do
+    -- ★ THE ROW IS ALWAYS PACKED AND ALWAYS CENTRED ON WHAT IS ACTUALLY SHOWING.
+    -- Two requirements that sound opposed and are not:
+    --   1. "the icons jump around as they add/expire" (Krathe, 2026-08-22)
+    --   2. "I really wanted it to recenter icons if there are only 1-2" (same day)
+    -- (2) REQUIRES the group to re-measure as membership changes, so a
+    -- fixed-slot layout that leaves holes cannot satisfy it -- one icon left
+    -- alive in slot 3 would sit off to the right of centre with two gaps beside
+    -- it. An earlier cut of this function did exactly that and had to be undone.
+    --
+    -- ☠ SO THE FIX FOR (1) IS THE SORT KEY, NOT THE PACKING. The original bug was
+    -- ordering by casterKey: "nameplate3" sorts BETWEEN "nameplate1" and
+    -- "nameplate5", so a new cast could appear in the MIDDLE of the row and shove
+    -- every icon after it sideways -- unpredictable, and unrelated to anything the
+    -- player did. Ordering by startTime instead means a new cast can only ever
+    -- APPEND: existing icons never reorder among themselves, whatever the unit
+    -- tokens happen to be. (casterKey survives only as the tiebreak for two casts
+    -- that start in the same frame, so the order is still total and stable.)
+    --
+    -- What still moves, by design: an expiry packs the survivors up one place, and
+    -- in the CENTER modes the group re-centres on the new count. That is the
+    -- behaviour (2) asks for, and it is the same shape every peer ships.
+    --
+    -- ☠☠ AND THE ROW CANNOT BE TRIMMED BY RANK -- Max Icons used to Hide() anything
+    -- past its count, which is a CORRECTNESS bug, not a cosmetic one. Every cast
+    -- gets an icon and visibility is decided by SetAlphaFromBoolean against
+    -- "is this aimed at the player" -- a SECRET boolean, so we cannot know which
+    -- icons are the visible ones. Rank is therefore unrelated to visibility, and
+    -- capping by rank could hide the ONE icon aimed at the player behind five
+    -- invisible ones. Hiding costs nothing to remove: an icon not aimed at you is
+    -- already alpha 0, so an "uncapped" row is exactly as clean on screen and can
+    -- no longer suppress the cast that matters.
+    -- ⚠ Max Icons still bounds the icon POOL in ShowPersonalTargetedSpellIcon; it
+    -- just no longer decides what renders. Fixing the label is a separate call.
+    wipe(personalOrderBuf)
+    for _, iconIndex in pairs(personalActiveSpells) do
         local icon = personalIcons[iconIndex]
         if icon and icon.isActive then
-            table.insert(casterData, {
-                casterKey = casterKey,
-                iconIndex = iconIndex,
-                startTime = icon.startTime or 0
-            })
+            personalOrderBuf[#personalOrderBuf + 1] = icon
         end
     end
-    
-    -- Sort for consistent order
-    table.sort(casterData, function(a, b)
-        return a.casterKey < b.casterKey
-    end)
-    
-    local numIcons = math.min(#casterData, maxIcons)
-    
-    for i = 1, #casterData do
-        local data = casterData[i]
-        local icon = personalIcons[data.iconIndex]
-        
-        if icon then
-            if i <= maxIcons then
-                local offsetX, offsetY = 0, 0
-                local index = i - 1
-                
-                if growthDirection == "UP" then
-                    offsetY = index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "DOWN" then
-                    offsetY = -index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "LEFT" then
-                    offsetX = -index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "RIGHT" then
-                    offsetX = index * (scaledSize + scaledSpacing)
-                elseif growthDirection == "CENTER_H" then
-                    local centerOffset = (numIcons - 1) * (scaledSize + scaledSpacing) / 2
-                    offsetX = index * (scaledSize + scaledSpacing) - centerOffset
-                elseif growthDirection == "CENTER_V" then
-                    local centerOffset = (numIcons - 1) * (scaledSize + scaledSpacing) / 2
-                    offsetY = index * (scaledSize + scaledSpacing) - centerOffset
-                end
-                
-                icon:ClearAllPoints()
-                icon:SetPoint("CENTER", personalContainer, "CENTER", offsetX, offsetY)
-                DF:SnapPointToPixelGrid(icon, db.pixelPerfect)
-                icon:SetSize(scaledSize, scaledSize)
-                icon.iconFrame:SetAllPoints(icon)
-                
-                icon:Show()
-            else
-                icon:Hide()
-            end
+    table.sort(personalOrderBuf, PersonalIconOrder)
+
+    local step = scaledSize + scaledSpacing
+    local centerOffset = (#personalOrderBuf - 1) * step / 2
+
+    for i = 1, #personalOrderBuf do
+        local icon = personalOrderBuf[i]
+        local offsetX, offsetY = 0, 0
+        local index = i - 1
+
+        if growthDirection == "UP" then
+            offsetY = index * step
+        elseif growthDirection == "DOWN" then
+            offsetY = -index * step
+        elseif growthDirection == "LEFT" then
+            offsetX = -index * step
+        elseif growthDirection == "RIGHT" then
+            offsetX = index * step
+        elseif growthDirection == "CENTER_H" then
+            offsetX = index * step - centerOffset
+        elseif growthDirection == "CENTER_V" then
+            offsetY = index * step - centerOffset
         end
+
+        icon:ClearAllPoints()
+        icon:SetPoint("CENTER", personalContainer, "CENTER", offsetX, offsetY)
+        DF:SnapPointToPixelGrid(icon, db.pixelPerfect)
+        icon:SetSize(scaledSize, scaledSize)
+        icon.iconFrame:SetAllPoints(icon)
+
+        icon:Show()
     end
 end
 
@@ -2349,13 +1418,15 @@ function DF:ShowPersonalTargetedSpellIcon(casterUnit, casterKey, spellID, textur
     
     local icon = personalIcons[iconIndex]
     personalActiveSpells[casterKey] = iconIndex
-    
+
     -- Setup icon
     icon.casterUnit = casterUnit
     icon.casterKey = casterKey
     icon.spellID = spellID
     icon.isChannel = isChannel
     icon.durationObject = durationObject
+    -- ⚠ Row ORDER is keyed off this (PersonalIconOrder), so a caller passing a
+    -- stale startTime would place the icon mid-row instead of appending.
     icon.startTime = startTime or GetTime()
     icon.isActive = true
     icon.isInterrupted = false
@@ -2434,9 +1505,9 @@ function DF:HidePersonalTargetedSpellIcon(casterKey, immediate, fromTimer)
     end
     
     personalActiveSpells[casterKey] = nil
-    
+
     PositionPersonalIcons()
-    
+
     -- Hide container if no active spells
     local hasActive = false
     for _ in pairs(personalActiveSpells) do
@@ -2519,13 +1590,9 @@ function DF:CreatePersonalTargetedSpellsMover()
     local mover = CreateFrame("Frame", "DandersFramesPersonalTargetedSpellsMover", UIParent, "BackdropTemplate")
     mover:SetSize(w, h)
     mover:SetFrameStrata("DIALOG")
-    mover:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
-    })
-    mover:SetBackdropColor(1.0, 0.5, 0.2, 0.3)
-    mover:SetBackdropBorderColor(1.0, 0.5, 0.2, 0.8)
+    -- No mode of its own (this display is not party- or raid-specific), so the
+    -- mover follows whichever mode the options window is showing.
+    DF.GUI:CreateMoverBackdrop(mover)
     mover:EnableMouse(true)
     mover:SetMovable(true)
     mover:RegisterForDrag("LeftButton")
@@ -2636,6 +1703,13 @@ function DF:HidePersonalTargetedSpellsMover()
     DF:HideTestPersonalTargetedSpells()
 end
 
+-- Mover only — same contract as HideTargetedListMoverOnly; see the note there.
+function DF:HidePersonalTargetedSpellsMoverOnly()
+    if DF.personalTargetedSpellsMover then
+        DF.personalTargetedSpellsMover:Hide()
+    end
+end
+
 -- Test mode support for personal targeted spells
 function DF:ShowTestPersonalTargetedSpells()
     local db = GetPersonalDB()
@@ -2676,7 +1750,11 @@ function DF:ShowTestPersonalTargetedSpells()
             icon.spellID = testData.id
             icon.isChannel = false
             icon.durationObject = nil
-            icon.startTime = GetTime()
+            -- Stagger by loop index so the preview row orders 1..N deterministically:
+            -- these all start in the same frame, and the live path's tiebreak would
+            -- otherwise sort "test-personal-10" before "test-personal-2". Same layout
+            -- code as live -- only the DATA differs.
+            icon.startTime = GetTime() + i * 0.001
             icon.isActive = true
             icon.isInterrupted = false
             icon.interruptTimer = 0
@@ -2690,18 +1768,13 @@ function DF:ShowTestPersonalTargetedSpells()
                 icon.icon:SetDesaturated(testData.isInterrupted)
             end
             
-            -- Apply settings (use real spellID for importance check in test)
-            ApplyPersonalIconSettings(icon, db, testData.isImportant and testData.id or nil)
-            
-            -- For test mode, manually set highlight visibility based on test data
-            if icon.highlightFrame then
-                if db.personalTargetedSpellHighlightImportant and testData.isImportant and not testData.isInterrupted then
-                    icon.highlightFrame:Show()
-                    icon.highlightFrame:SetAlpha(1)
-                else
-                    icon.highlightFrame:Hide()
-                end
-            end
+            -- Real spellID so every geometry/border read is live; the importance ANSWER
+            -- is the one fabricated value (none of the demo IDs is flagged important, so
+            -- the highlight border would otherwise be invisible in the preview). An
+            -- interrupted cast is not highlighted, matching the live read.
+            ApplyPersonalIconSettings(icon, db,
+                testData.isImportant and testData.id or nil,
+                testData.isImportant and not testData.isInterrupted)
             
             -- Show interrupt overlay for the test interrupted icon
             if icon.interruptOverlay then
@@ -2750,7 +1823,10 @@ function DF:UpdateTestPersonalTargetedSpells()
     -- Update if mover is shown OR if in test mode with personal enabled
     local db = GetPersonalDB()
     local moverShown = DF.personalTargetedSpellsMover and DF.personalTargetedSpellsMover:IsShown()
-    -- Show personal targeted spells in test mode if personal is enabled (don't require testShowTargetedSpell)
+    -- Show personal targeted spells in test mode whenever personal is enabled. This
+    -- deliberately does NOT consult a test-panel toggle: the group feature's
+    -- testShowTargetedSpell key is gone, and Personal's own testShowPersonalTargeted
+    -- is checked by DF:UpdateAllTestTargetedSpell before it reaches here.
     local inTestMode = (DF.testMode or DF.raidTestMode) and db.personalTargetedSpellEnabled
     
     if moverShown or inTestMode then
@@ -2783,7 +1859,7 @@ function DF:ClearCastHistory()
     if DF.castHistorySecrets then
         wipe(DF.castHistorySecrets)
     end
-    print("|cff00ff00DandersFrames:|r Cast history cleared")
+    DF:Say("Cast history cleared")
     -- Refresh UI if open
     if DF.castHistoryFrame and DF.castHistoryFrame:IsShown() then
         DF:RefreshCastHistoryUI()
@@ -3392,14 +2468,10 @@ end
 --
 -- Party-mode only by design. We will not add raid support.
 --
--- Implementation is split across commits:
---   * commit #3 (this one): scaffold — state tables, frame pool,
---     roster name cache, event hookup, empty lifecycle stubs
---   * commit #4: cast lifecycle (0.2s delay + all 13 gotchas from
---     the TS3 cross-reference in _Reference/targeted-spells-findings.md)
---   * commit #5: render pipeline + layout (bar build, LayoutBars,
---     Dispel-style skip-rebuild in the apply path)
---   * commit #6: settings sub-tab in Options.lua
+-- ⚠ ALL OF THIS SHIPPED. The build plan that used to sit here ("commit #3: scaffold
+-- ... #6: settings sub-tab") described work finished long ago, and reading it as
+-- current made the whole section look like unfinished scaffolding. The cast
+-- lifecycle, the render pipeline, the layout and the settings tab are all live below.
 --
 -- The user-facing name "Targeted List" is intentionally decoupled
 -- from the internal `targetedList*` db prefix. Renaming the feature
@@ -3411,6 +2483,14 @@ end
 -- commits; caching them here keeps the hot path zero-lookup.
 local TL_UnitSpellTargetName = UnitSpellTargetName
 local TL_UnitSpellTargetClass = UnitSpellTargetClass
+-- ☠ THE GATE FOR THE TWO ABOVE. Both of those are `SecretReturns = true` in
+-- Blizzard_APIDocumentationGenerated/UnitDocumentation.lua, so their results can never be
+-- truth-tested, compared or concatenated -- only forwarded to a sink.
+-- UnitShouldDisplaySpellTargetName is the API that exists to answer "is there a target
+-- name to show?" WITHOUT touching the secret: it has no SecretReturns and returns a plain
+-- bool. Blizzard's own CastingBarFrame (Blizzard_UIPanels_Game/Shared/CastingBarFrame.lua)
+-- gates on it and then hands the secrets straight to SetText / GetClassColor.
+local TL_UnitShouldDisplaySpellTargetName = UnitShouldDisplaySpellTargetName
 local TL_UnitCastingInfo = UnitCastingInfo
 local TL_UnitChannelInfo = UnitChannelInfo
 local TL_UnitCastingDuration = UnitCastingDuration
@@ -3420,8 +2500,10 @@ local TL_UnitClassFromGUID = UnitClassFromGUID
 local TL_UnitInParty = UnitInParty
 local TL_UnitCanAttack = UnitCanAttack
 local TL_UnitExists = UnitExists
-local TL_UnitName = UnitName
-local TL_UnitClass = UnitClass
+local TL_UnitIsDead = UnitIsDead
+-- (Removed) TL_UnitName / TL_UnitClass upvalue caches — unused. The list resolves
+-- both through TL_UnitNameFromGUID / TL_UnitClassFromGUID, which is what made these
+-- two look used to a substring search.
 local TL_IsInGroup = IsInGroup
 local TL_IsInRaid = IsInRaid
 local TL_GetTime = GetTime
@@ -3458,16 +2540,26 @@ local targetedListContainer = nil
 -- rather than creating a stray global.
 local TargetedList_StartFadeTicker
 
+-- Forward declaration, same reason as the fade ticker above: the record-creation
+-- path arms the liveness backstop, but the ticker itself is assigned down beside
+-- TargetedList_ValidateTrackedBars (the predicate it drives) and TargetedList_Render.
+-- Hoisted so the reference up there resolves to the eventual assignment instead of
+-- silently becoming a global read that is always nil.
+local TargetedList_StartLivenessTicker
+
 -- ------------------------------------------------------------
 -- Runtime gate
 -- ------------------------------------------------------------
 
--- Single source of truth for "is this feature allowed to run at all".
--- Every public entry point calls this; any time it returns false, the
--- caller must be a no-op.
-local function TargetedList_IsGateOpen()
-    return true
-end
+-- ☠ (Removed) TargetedList_IsGateOpen and its 15 call-site guards. It was the DEV
+-- gate that hid this feature from release builds while it was being built -- hence
+-- the "dev gate closed (release build)" reason string, which was already
+-- unreachable. The feature shipped: it has a settings toggle, a GUI page and profile
+-- export, so the gate had been `return true` with no way to close it.
+--
+-- ⚠ It was never the USER-facing gate and must not be confused with one. That is
+-- `party.targetedListEnabled`, checked in TargetedList_IsActive immediately below,
+-- and it is untouched.
 
 -- Map the current content type (from the shared GetContentType
 -- helper above in this file) to the corresponding db toggle key.
@@ -3499,13 +2591,17 @@ end
 -- so that stop events still clear tracked state even if the user
 -- toggles content-type checkboxes mid-cast. Otherwise stale bars
 -- would get stuck on screen until the next reload.
+-- Returns ok, reason. The reason is a plain literal for the TARGETEDLIST log — every
+-- caller uses `if not TargetedList_IsActive() then`, so the extra return is inert
+-- for them. Reasons exist because a missing bar used to be completely silent: the
+-- pickup path logged only successes, so there was no way to tell which gate ate a
+-- cast. Never put a secret value in one of these strings.
 local function TargetedList_IsActive()
-    if not TargetedList_IsGateOpen() then return false end
-    if not DF.db then return false end
+    if not DF.db then return false, "no profile loaded yet" end
     local party = DF.db.party
-    if not party or not party.targetedListEnabled then return false end
-    if not TL_IsInGroup() then return false end
-    if TL_IsInRaid() then return false end
+    if not party or not party.targetedListEnabled then return false, "Targeted List is off in settings" end
+    if not TL_IsInGroup() then return false, "not in a group (party-only feature)" end
+    if TL_IsInRaid() then return false, "in a raid (party-only feature)" end
     return true
 end
 
@@ -3514,15 +2610,18 @@ end
 -- interruptibility-change handlers use IsActive alone so they can
 -- clean up existing state regardless of content-type settings.
 local function TargetedList_ShouldPickup()
-    if not TargetedList_IsActive() then return false end
+    local ok, why = TargetedList_IsActive()
+    if not ok then return false, why end
     local party = DF.db.party
-    return TargetedList_ContentTypeAllowed(party)
+    if not TargetedList_ContentTypeAllowed(party) then
+        return false, "content-type filter excludes this instance type"
+    end
+    return true
 end
 
 -- Exposed for NeedsCastEvents below, so the shared event frame stays
 -- registered when the Targeted List is the only active consumer.
 function DF:TargetedListNeedsCastEvents()
-    if not TargetedList_IsGateOpen() then return false end
     if not DF.db then return false end
     -- Party-only feature, but the raid profile may also toggle it on
     -- even though it won't actually render. Still register events so
@@ -3548,17 +2647,27 @@ end
 -- usable boolean for this specific shape.
 --
 -- We don't return WHICH party member is targeted — we don't need to.
--- The render pipeline (commit #5) will fetch the target name via
+-- The render pipeline fetches the target name via
 -- UnitSpellTargetName and feed it directly into a FontString:SetText
 -- secret-safe sink, which doesn't require comparing or indexing.
+-- Returns ok, reason (see TargetedList_IsActive for why).
+--
+-- ⚠ The last check is the one to distrust if bars go missing in a group. The comment
+-- block above claims UnitInParty on a compound token is "empirically NOT blocked" by
+-- the 2026-04-07 hotfix. That is an ASSERTION, not something we have measured on this
+-- build. If 12.1 did seal it, this returns false for every real party target and the
+-- only bars you'd ever see are untargeted casts — which looks exactly like "the list
+-- misses a lot". The trace below distinguishes the two cases.
 local function TargetedList_CastTargetIsPartyMember(casterUnit)
     local target = casterUnit .. "target"
-    if not TL_UnitExists(target) then return false end
+    if not TL_UnitExists(target) then return false, "cast has no target" end
     -- Reject mob-targeting-mob casts (we'd never care about those)
-    if TL_UnitCanAttack("player", target) then return false end
+    if TL_UnitCanAttack("player", target) then return false, "target is an enemy (mob vs mob)" end
     -- The actual filter: is the targeted unit a party member?
     -- TS3 uses this exact compound-vs-party check post-hotfix.
-    if TL_IsInGroup() and not TL_UnitInParty(target) then return false end
+    if TL_IsInGroup() and not TL_UnitInParty(target) then
+        return false, "UnitInParty(<caster>target) false — not a party member, OR the API is sealed"
+    end
     return true
 end
 
@@ -3578,13 +2687,21 @@ local TARGETEDLIST_PICKUP_DELAY = 0.2
 -- Is this unit a nameplate we're willing to look at? Filters out
 -- friendly nameplates, party-member nameplates (wargames/mercenary),
 -- and anything that isn't a valid enemy unit token.
+-- Returns ok, reason (see TargetedList_IsActive for why).
+--
+-- ⚠ THE NAMEPLATE REQUIREMENT IS THE FEATURE'S HARD CEILING. Only `nameplateN`
+-- tokens are accepted, so an enemy with no nameplate is invisible to this feature no
+-- matter what it casts. That makes the list sensitive to the nameplate CVars —
+-- nameplateShowEnemies (off = nothing at all), nameplateShowOffscreen (off = casters
+-- behind you or off-screen never appear), nameplateMaxDistance — and to WoW's own
+-- cap on simultaneous nameplates.
 local function TargetedList_IsRelevantCaster(casterUnit)
-    if type(casterUnit) ~= "string" then return false end
-    if string.sub(casterUnit, 1, 9) ~= "nameplate" then return false end
-    if not TL_UnitExists(casterUnit) then return false end
-    if not TL_UnitCanAttack("player", casterUnit) then return false end
+    if type(casterUnit) ~= "string" then return false, "not a unit token" end
+    if string.sub(casterUnit, 1, 9) ~= "nameplate" then return false, "not a nameplate unit" end
+    if not TL_UnitExists(casterUnit) then return false, "nameplate gone (died / out of range)" end
+    if not TL_UnitCanAttack("player", casterUnit) then return false, "caster not attackable" end
     -- Exclude own party members that have nameplates (rare but real)
-    if TL_UnitInParty(casterUnit) then return false end
+    if TL_UnitInParty(casterUnit) then return false, "caster is a party member" end
     return true
 end
 
@@ -3621,33 +2738,71 @@ local TL_C_Spell_IsSpellImportant = C_Spell and C_Spell.IsSpellImportant
 -- equality compare on a secret-tainted castID errors. We accept rare
 -- flicker on rapid same-spell restart in exchange for not crashing.
 local function TargetedList_DelayedPickup(casterUnit, isChannel, eventSpellId)
-    if not TargetedList_ShouldPickup() then return end
-    if not TargetedList_IsRelevantCaster(casterUnit) then return end
-
-    -- Combat filter: skip casters not in combat (idle mobs casting nearby)
-    local party = DF.db and DF.db.party
-    if party and party.targetedListHideOutOfCombat then
-        if not TL_UnitAffectingCombat(casterUnit) then return end
+    -- One local so the whole gate chain below can report why it dropped a cast.
+    -- Every reason is a literal; nothing secret is ever formatted here (see the
+    -- gotcha #0 note further down — casterUnit and the channel flag are the only
+    -- clean values available at this point).
+    local trace = DF.DebugActive and DF:DebugActive("TARGETEDLIST")
+    local function drop(why)
+        if trace then DF:Debug("TARGETEDLIST", "drop %s at pickup: %s", casterUnit, why) end
     end
+
+    local pickupOk, pickupWhy = TargetedList_ShouldPickup()
+    if not pickupOk then drop(pickupWhy) return end
+
+    -- Re-checked after the 0.2s delay: a caster can die or leave nameplate range
+    -- inside the window. Worth tracing here (unlike at START) because it passed once.
+    local relevantOk, relevantWhy = TargetedList_IsRelevantCaster(casterUnit)
+    if not relevantOk then drop(relevantWhy .. " (during the 0.2s pickup delay)") return end
 
     -- Targeting filter: check if the cast targets a party member.
     -- If "Show Untargeted" is on, also accept casts that have no
     -- target at all (ground AoEs, self-buffs, untargeted channels).
+    --
+    -- This runs BEFORE the combat filter on purpose — see the note there.
+    local party = DF.db and DF.db.party
     local showUntargeted = party and party.targetedListShowUntargeted
     local target = casterUnit .. "target"
     local hasTarget = TL_UnitExists(target)
+    local targetsPartyMember = false
 
     if hasTarget then
         -- Has a target — check if it's a party member
-        if not TargetedList_CastTargetIsPartyMember(casterUnit) then
+        local targetOk, targetWhy = TargetedList_CastTargetIsPartyMember(casterUnit)
+        if not targetOk then
+            drop(targetWhy)
             return
         end
+        targetsPartyMember = true
     elseif not showUntargeted then
         -- No target and untargeted display is off — skip
+        drop("cast has no target and Show Untargeted is off")
         return
     end
     -- If hasTarget is false and showUntargeted is true, we fall through
     -- and show the bar with no target name.
+
+    -- Combat filter: suppress ambient casts from idle NPCs standing around.
+    --
+    -- ⚠ ONLY applies to casts with no party-member target. This used to run before
+    -- the targeting filter and gate EVERY cast on the caster's combat flag, which
+    -- silently ate the pull-opener: a mob whose opening move is a cast is not
+    -- flagged in combat yet, so the one cast you most want to see was dropped —
+    -- and targetedListHideOutOfCombat DEFAULTS TO TRUE, so it happened out of the
+    -- box. (Measured: 10 such drops in one 19-minute session.)
+    --
+    -- Ordering it after the target check makes the two cases separable, because
+    -- they genuinely look different:
+    --   * pull-opener   — out of combat, but aimed AT a party member -> keep
+    --   * ambient noise — out of combat, aimed at nothing            -> drop
+    -- Casts aimed at another NPC or a non-party unit never reach here at all;
+    -- TargetedList_CastTargetIsPartyMember already rejected them above.
+    if not targetsPartyMember and party and party.targetedListHideOutOfCombat then
+        if not TL_UnitAffectingCombat(casterUnit) then
+            drop("untargeted cast from a caster not in combat (Hide Out of Combat is on)")
+            return
+        end
+    end
 
     -- IMPORTANT — gotcha #0 update: spellId from the event payload is
     -- ALSO secret-tainted on nameplates. We can pass it through
@@ -3658,7 +2813,7 @@ local function TargetedList_DelayedPickup(casterUnit, isChannel, eventSpellId)
     --
     -- Practical consequences:
     --   * Important-spells filter is DROPPED here. The render pipeline
-    --     in commit #5 will implement it via SetShownFromBoolean using
+    --     implements it via SetShownFromBoolean using
     --     the secret-tainted IsSpellImportant return.
     --   * Spell name / texture are NOT read here. The render pipeline
     --     will fetch them at render time and feed them straight into
@@ -3666,7 +2821,10 @@ local function TargetedList_DelayedPickup(casterUnit, isChannel, eventSpellId)
     --   * The debug log can only print clean values (casterUnit, the
     --     channel flag, the event name). No spell name.
     local spellId = eventSpellId
-    if spellId == nil then return end
+    if spellId == nil then
+        drop("no spellId in the event payload")
+        return
+    end
 
     -- Re-detect cast vs channel at pickup time. The 0.2s delay means
     -- a cast may have transitioned to a channel since the START event.
@@ -3702,45 +2860,29 @@ local function TargetedList_DelayedPickup(casterUnit, isChannel, eventSpellId)
         -- (SetText, SetTexture, SetTextColor via C_ClassColor).
     }
 
-    -- Safety timer: if the cast stop event never fires (CC, LOS,
-    -- mob death, etc.), force-remove the record after a generous
-    -- timeout. TS3 uses OnCooldownDone for this but that requires a
-    -- Cooldown frame per bar — our simpler approach uses C_Timer.
-    -- 15 seconds covers the longest enemy casts in WoW.
-    -- Safety timer: force-remove the record if no stop event fires
-    -- within 15 seconds. Uses DF._TargetedListRender to trigger a
-    -- render pass which handles the cleanup (bar release + slot free)
-    -- through the normal expiry path by marking as fading with 0 dur.
-    -- Safety timer: periodically check if the unit is still casting.
-    -- If not, force-remove the record. This catches cases where the
-    -- cast stop event doesn't fire (CC, LOS, mob death, etc.).
-    -- Unlike the previous fixed-timeout approach, this reschedules
-    -- as long as the unit is still casting — so long channels (20s+)
-    -- aren't prematurely removed.
-    local SAFETY_CHECK_INTERVAL = 5
-    if TL_C_Timer_After then
-        local function safetyCheck()
-            local rec = activeTargetedListCasts[casterUnit]
-            if not rec or rec.fadingStartedAt or rec.isTestCast then
-                return  -- already handled or test record
-            end
-            -- Check if the unit is still actually casting/channeling
-            local stillCasting = TL_UnitExists(casterUnit)
-                and (TL_UnitCastingInfo(casterUnit) ~= nil
-                     or TL_UnitChannelInfo(casterUnit) ~= nil)
-            if stillCasting then
-                -- Still casting — reschedule another check
-                TL_C_Timer_After(SAFETY_CHECK_INTERVAL, safetyCheck)
-            else
-                -- Not casting anymore — force-remove
-                rec.fadingStartedAt = TL_GetTime()
-                rec.fadingDuration = 0
-                if DF._TargetedListRender then
-                    DF._TargetedListRender()
-                end
-            end
-        end
-        TL_C_Timer_After(SAFETY_CHECK_INTERVAL, safetyCheck)
+    -- ☠ THE BACKSTOP THAT CATCHES A CAST WHOSE STOP EVENT NEVER ARRIVES -- CC, LOS,
+    -- and above all the caster DYING mid-cast, where the stop may never fire for a
+    -- despawning unit and the nameplate removal can arrive late, not at all, or
+    -- against a token the engine has already recycled onto a different mob.
+    --
+    -- ⚠ THIS REPLACED A PER-RECORD SELF-RESCHEDULING TIMER, and the reason is latency,
+    -- not correctness: that one had the right predicate and named mob death in its own
+    -- comment, but ran every 5 SECONDS. So a mob killed mid-cast left its row on screen
+    -- for up to five seconds with every read behind it returning empty -- "if a mob dies
+    -- whilst casting the bar will stay on screen but go blank ... lots of blank bars"
+    -- (Krathe, 2026-08-22). The bug was never that nothing cleaned up; it was that
+    -- cleanup arrived long after the player had seen the hole.
+    --
+    -- ★ ONE SHARED TICKER, NOT ONE TIMER PER RECORD. Same predicate for every bar
+    -- (TargetedList_ValidateTrackedBars, which the zone-change path already used), one
+    -- timer no matter how many mobs are casting, and it stops itself when the list
+    -- empties. Adding a second parallel mechanism beside the old one was the obvious
+    -- move and the wrong one -- two cleanup paths for one record is how they drift.
+    -- Long channels are safe for the same reason they were before: the check removes a
+    -- record only when the unit has stopped casting, so a 20s channel simply keeps
+    -- passing it.
+    if TargetedList_StartLivenessTicker then
+        TargetedList_StartLivenessTicker()
     end
 
     -- Debug log: only clean values. spellId / spellName / texture are
@@ -3763,8 +2905,36 @@ end
 -- visible cost is missing a bar when a nameplate enters range while
 -- the mob is mid-cast (gap bounded by the cast remaining duration).
 local function TargetedList_ProcessCastStart(casterUnit, event, ...)
-    if not TargetedList_ShouldPickup() then return end
-    if not TargetedList_IsRelevantCaster(casterUnit) then return end
+    -- Structural check FIRST, and MOSTLY silent: it fires for every cast event in the
+    -- game — the player's, party members' — and tracing all of that would bury the
+    -- useful lines.
+    --
+    -- The one case worth surfacing is an ENEMY casting under a token that is not a
+    -- nameplate ("target", "focus", "boss1", "arena2"...). Blizzard registers nameplate
+    -- castbars per-unit (Blizzard_UnitFrame/UnitFrame.lua:97 RegisterUnitEvent with the
+    -- nameplate token), so nameplateN should receive these events — but this feature is
+    -- nameplate-ONLY, so if events ever arrive under a different token for the same mob
+    -- the cast is dropped here with no other symptom. Low volume (enemies only, once
+    -- per cast) and it directly answers "I watched it cast and got nothing".
+    local relevant, relevantWhy = TargetedList_IsRelevantCaster(casterUnit)
+    if not relevant then
+        if relevantWhy == "not a nameplate unit"
+           and type(casterUnit) == "string"
+           and TL_UnitExists(casterUnit)
+           and TL_UnitCanAttack("player", casterUnit)
+           and DF.DebugActive and DF:DebugActive("TARGETEDLIST") then
+            DF:Debug("TARGETEDLIST", "ignored %s: enemy cast arrived on a non-nameplate token", casterUnit)
+        end
+        return
+    end
+
+    local pickupOk, pickupWhy = TargetedList_ShouldPickup()
+    if not pickupOk then
+        if DF.DebugActive and DF:DebugActive("TARGETEDLIST") then
+            DF:Debug("TARGETEDLIST", "skip %s at START: %s", casterUnit, pickupWhy)
+        end
+        return
+    end
     if not TL_C_Timer_After then return end
 
     local isChannel
@@ -3808,6 +2978,59 @@ local function TargetedList_ProcessCastStart(casterUnit, event, ...)
     end)
 end
 
+-- Pick up a cast that was ALREADY IN PROGRESS when its nameplate appeared.
+--
+-- Why this exists: everything above is driven by UNIT_SPELLCAST_*_START, so the
+-- nameplate has to already exist at the moment the cast begins. Walk into range, turn
+-- the camera, or have a mob stream into a pull mid-cast and the bar never appears for
+-- that cast at all — it only shows up on the mob's NEXT cast. The Personal Targeted
+-- branch has always handled this (OnEvent's NAME_PLATE_UNIT_ADDED case); the Targeted
+-- List never did. Confirmed in game 2026-07-30.
+--
+-- There is no event payload here, so spellId comes from the unit APIs by positional
+-- discard. Positions verified against Blizzard_APIDocumentationGenerated/
+-- UnitDocumentation.lua, not memory:
+--   UnitCastingInfo  -> name, displayName, textureID, startTimeMs, endTimeMs,
+--                       isTradeskill, castID, notInterruptible, castingSpellID  (9th)
+--   UnitChannelInfo  -> name, displayName, textureID, startTimeMs, endTimeMs,
+--                       isTradeskill, notInterruptible, spellID                 (8th)
+-- Deliberately NOT touching startTimeMs / endTimeMs — those are the secret-tainted
+-- fields that gotcha #0 is about. Duration comes from Unit*Duration inside
+-- DelayedPickup as usual.
+--
+-- No 0.2s delay: that delay exists because target/duration data is not populated at
+-- the instant START fires. A cast already in flight has long since settled, so we go
+-- straight to the shared pickup, which re-derives cast-vs-channel and re-runs every
+-- gate itself.
+local function TargetedList_PickupInProgressCast(casterUnit)
+    -- Cheap structural gate first; the shared pickup re-checks everything anyway.
+    if not TargetedList_IsRelevantCaster(casterUnit) then return end
+
+    -- Already tracked: a nameplate can be removed and re-added while one cast runs
+    -- (range flicker, LOS). Re-picking up would reset startTime and visibly restart
+    -- the bar mid-cast, so leave a live record alone.
+    local existing = activeTargetedListCasts[casterUnit]
+    if existing and not existing.fadingStartedAt then return end
+
+    local spellId, isChannel
+    if TL_UnitCastingInfo(casterUnit) ~= nil then
+        isChannel = false
+        spellId = select(9, TL_UnitCastingInfo(casterUnit))
+    elseif TL_UnitChannelInfo(casterUnit) ~= nil then
+        isChannel = true
+        spellId = select(8, TL_UnitChannelInfo(casterUnit))
+    else
+        return  -- not casting; nothing to recover
+    end
+    if spellId == nil then return end
+
+    if DF.DebugActive and DF:DebugActive("TARGETEDLIST") then
+        DF:Debug("TARGETEDLIST", "recover %s: nameplate appeared mid-cast (channel=%s)",
+            casterUnit, isChannel and "y" or "n")
+    end
+    TargetedList_DelayedPickup(casterUnit, isChannel, spellId)
+end
+
 -- Called for every "cast stopped" shaped event. Handles cast-ID
 -- matching, SUCCEEDED-during-channel suppression, mob-death guards,
 -- and interrupter lookup.
@@ -3816,6 +3039,30 @@ local function TargetedList_OnCastStop(casterUnit, event, ...)
 
     local active = activeTargetedListCasts[casterUnit]
     if not active then return end
+
+    -- ☠☠ NAMEPLATE REMOVAL IS UNCONDITIONAL AND BEATS EVERY GUARD BELOW -- including
+    -- the wasInterrupted+fading early-return, which is exactly where the "slow to
+    -- remove dead bars" report survived my first fix. The real death sequence, read
+    -- from Krathe's 19:24-19:52 log (77 INTERRUPTED events, ZERO dead-drops): the
+    -- engine fires INTERRUPTED while the unit still READS alive -- UnitIsDead lags
+    -- the event, so the event-time check below never fires -- the record enters the
+    -- 1.0s interrupted flash, the nameplate is removed a frame later, and this event
+    -- arrived here only to be swallowed by the fading guard. The sweep couldn't save
+    -- it either: once the token unmaps, UnitIsDead(token) is false forever.
+    --
+    -- ★ A removed nameplate is terminal no matter why it was removed: the token no
+    -- longer refers to this mob (and can be RECYCLED to a different one, at which
+    -- point a lingering record would eat the new mob's events). Any fade or flash
+    -- tied to it is painting a dead token. Drop now, render now.
+    if event == "NAME_PLATE_UNIT_REMOVED" then
+        activeTargetedListCasts[casterUnit] = nil
+        if DF._TargetedListRender then DF._TargetedListRender() end
+        if DF.Debug then
+            DF:Debug("TARGETEDLIST", "-cast %s: nameplate removed - dropped%s", casterUnit,
+                active.fadingStartedAt and " (was fading)" or "")
+        end
+        return
+    end
 
     -- Gotcha #3: some channel spells (pulse DoTs, ground-effect zones)
     -- emit SUCCEEDED once per tick while still channeling. Also covers
@@ -3839,6 +3086,38 @@ local function TargetedList_OnCastStop(casterUnit, event, ...)
     local active = activeTargetedListCasts[casterUnit]
     if not active then return end
 
+    -- ☠ A DEAD CASTER GETS NO FADE AND NO FLASH -- IT IS DROPPED IN THIS FRAME.
+    -- Death is itself a "cast stopped" event: the mob is killed mid-cast, the engine
+    -- fires INTERRUPTED, and the branch below hands the record the interrupted-flash
+    -- duration -- 1.0s by default and configurable higher. So the row outlived its
+    -- caster by a whole second wearing an "Interrupted:" state with no interrupter
+    -- behind it and every read empty: "it does now seem to hide when a mob dies mid
+    -- cast but it seems to take 1-2s to fade out ... it still shows blank bars for a
+    -- few seconds" (Krathe, 2026-08-22).
+    --
+    -- ⚠ THE LIVENESS BACKSTOP CANNOT COVER THIS ONE, BY DESIGN. It skips any record
+    -- that is already fading -- deliberately, because a fade in progress is a bar on
+    -- its way out and re-testing it every tick would cut legitimate fades short. So
+    -- once death routed the record into the fade, nothing could take it back, and the
+    -- 0.25s deadline that backstop promises never applied to the very case it was
+    -- added for. The gap is HERE, at the fork -- which is why the fix is here. The
+    -- sweep gained a death check for fading records too, but only as a race-cover for
+    -- a stop event that beats UnitIsDead by a tick; it is not the primary path.
+    --
+    -- ★ The flash exists to say "a PLAYER kicked this" -- worth a second of screen
+    -- time because someone did something and wants to see it land. Death is not that.
+    -- The bar's whole job is to describe an incoming cast you might react to, and once
+    -- the caster is dead there is nothing left to react to; the honest move is to give
+    -- the slot back to a cast that still matters.
+    -- ☠ (Removed) the event-time death check. It tested UnitExists/UnitIsDead right
+    -- here and fired ZERO times in 576 tracked casts across three logged sessions --
+    -- the instrumented fade line proved why: every one of 384 fade starts recorded
+    -- `dead=n`, because the death state LAGS the cast-stop event without exception.
+    -- It was never a weak check, it was an impossible one, and removing it costs
+    -- nothing measurable. The two paths that actually do the work stay: the
+    -- NAME_PLATE_UNIT_REMOVED drop above (11 culls) and the sweep's fading arm
+    -- (11 culls, landing 0.01s-0.22s into the fade).
+
     -- Store interrupter GUID for display. The GUID is secret-tainted
     -- on nameplates but UnitNameFromGUID → SetText is a secret-safe
     -- sink chain — we never inspect the value in Lua. For non-
@@ -3853,6 +3132,9 @@ local function TargetedList_OnCastStop(casterUnit, event, ...)
         fadeDuration = (party and party.targetedListFadeOutDuration) or 0.25
     end
 
+    -- (Removed) the per-fade debug line. It answered its question -- 384 samples,
+    -- every one `dead=n` -- and then it was 384 lines of noise per session. The
+    -- sweep's cull line stays: that one fires ~11 times and reports an outcome.
     if fadeDuration and fadeDuration > 0 then
         active.fadingStartedAt = TL_GetTime()
         active.fadingDuration  = fadeDuration
@@ -3888,6 +3170,18 @@ local function TargetedList_OnInterruptibilityChange(casterUnit, isInterruptible
     end
     -- Commit #5: apply to the bar via SetVertexColorFromBoolean.
 end
+
+-- ☠ FORWARD DECLARATIONS -- both are defined MUCH further down (casterToBar at ~3183,
+-- TargetedList_ApplyBarContent at ~3682) and are used by the handler immediately below.
+-- Without these the handler compiled them as nil GLOBALS: `casterToBar and
+-- casterToBar[unit]` silently yielded nil, so `if bar then` never ran and mid-cast
+-- re-sync did nothing on every pushback, channel extension and empower stage. It parses
+-- clean and never errors, which is why it survived.
+--
+-- ⚠ The declarations below must stay `casterToBar = {}` / `function TargetedList_...`
+-- (no `local`), or they mint new locals and re-orphan these.
+local casterToBar
+local TargetedList_ApplyBarContent
 
 -- Mid-cast update handler: UNIT_SPELLCAST_DELAYED, CHANNEL_UPDATE,
 -- EMPOWER_UPDATE. The cast duration may have changed (pushback,
@@ -3963,12 +3257,47 @@ end
 -- (e.g. missed NAME_PLATE_UNIT_REMOVED during heavy nameplate
 -- recycling, or zone changes that don't fire proper stop events).
 local function TargetedList_ValidateTrackedBars()
-    if not TargetedList_IsGateOpen() then return end
     local anyRemoved = false
     for unit, rec in pairs(activeTargetedListCasts) do
-        if not rec.isTestCast and not rec.fadingStartedAt then
+        -- ★ DEATH IS THE ONE THING THAT CAN CUT A FADE SHORT. Every other check below
+        -- is skipped for a fading record on purpose: a fade is a bar already on its way
+        -- out, and re-testing "is it still casting" against one would end every fade on
+        -- the first tick. Death is different because it is not a symptom -- it is the
+        -- terminal answer, and a bar that outlives its caster is exactly the blank row
+        -- being reported. OnCastStop drops these in the same frame; this only covers
+        -- the ordering race where the stop event beats UnitIsDead by a tick or two.
+        if rec.isTestCast then
+            -- Test bars are driven by the preview, never by the game. Skip entirely.
+        elseif rec.fadingStartedAt then
+            -- ☠ `not TL_UnitExists` is the half that actually fires: once a dead mob's
+            -- nameplate unmaps, UnitIsDead(token) is false FOREVER, so an IsDead-only
+            -- check here was armed for a state the token can no longer report. A fade
+            -- whose token has vanished is painting nothing real -- cull it. Cost to a
+            -- legit interrupt flash: none while the mob lives (its nameplate stays).
+            if not TL_UnitExists(unit) or TL_UnitIsDead(unit) then
+                activeTargetedListCasts[unit] = nil
+                anyRemoved = true
+                if DF.Debug then
+                    DF:Debug("TARGETEDLIST", "sweep %s: fading + %s - culled after %.2fs of a %.2fs fade",
+                        unit, TL_UnitExists(unit) and "dead" or "gone",
+                        TL_GetTime() - (rec.fadingStartedAt or 0), rec.fadingDuration or 0)
+                end
+            end
+        else
             -- Check: does the nameplate still exist?
             if not TL_UnitExists(unit) then
+                activeTargetedListCasts[unit] = nil
+                anyRemoved = true
+            -- ★ Check: is the caster DEAD? A mob killed mid-cast keeps its nameplate
+            -- for the death animation, so it still "exists" -- but it is not casting
+            -- any more and never will be, and the record was rendering a bar with no
+            -- spell behind it. That is the blank bar: the row survives because the
+            -- entry survives, and every read behind it comes back empty ("if a mob
+            -- dies whilst casting the bar will stay on screen but go blank", Krathe,
+            -- 2026-08-22). Tested BEFORE the casting-info check because it is the
+            -- specific, certain answer -- the cast is over because the caster is --
+            -- where a nil cast is merely the symptom shared with several other causes.
+            elseif TL_UnitIsDead(unit) then
                 activeTargetedListCasts[unit] = nil
                 anyRemoved = true
             -- Check: is the unit still casting/channeling?
@@ -3984,11 +3313,71 @@ local function TargetedList_ValidateTrackedBars()
     end
 end
 
+-- ☠☠ AND IT HAS TO ACTUALLY RUN. The predicate above was already right; it was only
+-- ever called on zone transitions and loading screens, so a bar orphaned mid-fight
+-- sat there until the next zone change. Every routine cleanup path is EVENT-driven
+-- (UNIT_SPELLCAST_STOP and friends, NAME_PLATE_UNIT_REMOVED) and a mob dying mid-cast
+-- is exactly the case where those events are unreliable: the stop may never fire for
+-- a despawning unit, and the nameplate removal can arrive late, not at all, or against
+-- a token the engine has already recycled to a different mob.
+--
+-- ★ So this is a BACKSTOP, not the primary path. The events above stay the fast route
+-- -- they clear a bar in the same frame and give it its fade -- and this only bounds
+-- how long a bar the events missed can linger. Same shape as the identity gate's
+-- safety-net sweep, and for the same reason: the failures here have always been a
+-- missed EDGE rather than a wrong verdict.
+--
+-- ⚠ Cheap by construction and self-stopping. It runs ONLY while there is at least one
+-- non-test record -- fading ones included, see the note at the anyLive scan -- costs a
+-- handful of unit reads per record per tick, and cancels itself the moment the list
+-- empties, so the steady state with no enemy casting is no timer at all. 0.25s rather
+-- than the fade ticker's 0.05s: this is
+-- a cleanup deadline, not an animation, and a blank bar surviving a quarter second is
+-- not what anyone reported.
+local targetedListLivenessTicker
+local function TargetedList_StopLivenessTicker()
+    if targetedListLivenessTicker then
+        targetedListLivenessTicker:Cancel()
+        targetedListLivenessTicker = nil
+    end
+end
+
+-- Assigns the forward-declared local above; a `local function` here would shadow it
+-- and leave the record-creation path calling nil.
+TargetedList_StartLivenessTicker = function()
+    if targetedListLivenessTicker then return end
+    if not C_Timer or not C_Timer.NewTicker then return end
+    targetedListLivenessTicker = C_Timer.NewTicker(0.25, function()
+        -- Stop as soon as nothing needs watching. Checked BEFORE validating so an
+        -- empty list costs one next() and cancels, rather than a full sweep.
+        --
+        -- ⚠ A FADING RECORD COUNTS AS LIVE HERE, even though the sweep below now has
+        -- exactly one question to ask about it (is the caster dead?). Without that, a
+        -- list whose last record had just entered its fade would cancel the ticker and
+        -- the death check would never get its tick -- the sweep would be armed for
+        -- precisely the state it can no longer observe. The cost is bounded and tiny:
+        -- a fade lasts at most the interrupted-flash duration, so this is a handful of
+        -- extra ticks at the tail of a fight, not a timer that outlives the pull.
+        local anyLive = false
+        for _, rec in pairs(activeTargetedListCasts) do
+            if not rec.isTestCast then anyLive = true break end
+        end
+        if not anyLive then
+            TargetedList_StopLivenessTicker()
+            return
+        end
+        TargetedList_ValidateTrackedBars()
+    end)
+end
+
 -- Gotcha #11: nameplate removal events don't reliably fire on zone
 -- transitions. Also used on feature disable and on explicit cleanup.
 local function TargetedList_ReleaseAllBars()
-    if not TargetedList_IsGateOpen() then return end
     wipe(activeTargetedListCasts)
+    -- The liveness backstop self-cancels on its next tick once the list is empty, but
+    -- this path is the deliberate teardown (feature disabled, nameplates turned off,
+    -- zone change) -- leave nothing running behind it rather than one more tick.
+    if TargetedList_StopLivenessTicker then TargetedList_StopLivenessTicker() end
     -- Commit #5: release every pooled bar back to the framepool.
     if DF.Debug then
         DF:Debug("TARGETEDLIST", "release all bars")
@@ -3997,6 +3386,7 @@ end
 
 -- Expose internal hooks for the shared OnEvent dispatcher above.
 DF._TargetedListProcessCastStart = TargetedList_ProcessCastStart
+DF._TargetedListPickupInProgressCast = TargetedList_PickupInProgressCast
 DF._TargetedListOnCastStop = TargetedList_OnCastStop
 DF._TargetedListOnCastUpdate = TargetedList_OnCastUpdate
 DF._TargetedListOnInterruptibilityChange = TargetedList_OnInterruptibilityChange
@@ -4040,7 +3430,9 @@ local activeBars = {}  -- ordered list of currently-displayed bars
 -- This is the incremental tracking table — bars persist until their
 -- cast record is removed, avoiding the teardown-all/rebuild-all
 -- pattern that caused performance issues.
-local casterToBar = {}
+-- ⚠ NO `local` -- assigns the forward declaration made above TargetedList_OnCastUpdate.
+-- Re-adding `local` here mints a second upvalue and silently breaks the mid-cast handler.
+casterToBar = {}
 
 -- Slot tracking for STATIC sort order. Each record gets a fixed slot
 -- index at acquisition time. The slot persists until the record is
@@ -4191,11 +3583,55 @@ local function TargetedList_BuildBar(parent)
             else
                 self.duration:SetText("")
             end
+        elseif not self._hasTimerDuration then
+            -- ☠ NOTHING VALID IS BOUND TO THIS BAR'S TIMER -- PRINT NOTHING.
+            -- UnitCastingDuration / UnitChannelDuration are both MayReturnNothing: a
+            -- cast the engine reports no cast time for hands back no duration object
+            -- at all, so the record's `duration` is nil and ApplyBarContent's
+            -- SetTimerDuration branch never runs. The bar, however, came out of the
+            -- pool still carrying the PREVIOUS occupant's timer -- SetValue(0) on
+            -- release resets the fill but does not touch the timer channel -- and this
+            -- OnUpdate re-reads GetTimerDuration() every tick, so it found that stale
+            -- object and printed its long-expired remaining time. That is the
+            -- "9999999s" (Krathe, 2026-08-22): not a huge cast, a dead clock.
+            self.duration:SetText("")
         else
             -- Live bar: read duration fresh from the StatusBar each tick
             local durationObj = self.progress:GetTimerDuration()
             if durationObj == nil then return end
             self.duration:SetFormattedText("%.1f", durationObj:GetRemainingDuration())
+            -- ☠☠ A ZERO-SPAN DURATION HAS NO COUNTDOWN -- AND IsZero() IS ITSELF SECRET,
+            -- so the answer can only ever be SPENT INTO A SINK, never read. Testing it
+            -- threw "attempt to perform boolean test on a secret boolean value" at this
+            -- line in game (Krathe, 2026-08-22).
+            --
+            -- ⚠ THE MISREAD THAT CAUSED IT, recorded so it is not repeated: Blizzard's
+            -- Blizzard_CustomAuraButton.lua:528 is
+            -- `binding:SetEnabled(not auraDuration:IsZero())`, and I read that as a
+            -- truth test proving the return was plain. It is not one. That line NEGATES
+            -- and FORWARDS -- SetEnabled is the sink and the value is never branched on.
+            -- ☠ A secret value appearing in an expression is not evidence it can be
+            -- tested; only an `if` / `and` / `or` on it is, and Blizzard writes none.
+            --
+            -- ★ So take the same route Blizzard did: hand the secret straight to a sink.
+            -- Alpha rather than SetText because the text has already been written above
+            -- and the sink can only choose between two prepared values, not suppress a
+            -- call.
+            --
+            -- ☠ IsActive, NOT IsZero. IsZero only catches a span measuring nothing; the
+            -- clock Krathe photographed ("6047947.9...", the minus clipped off-screen)
+            -- is a NON-zero garbage state -- an object parked at endTime 0, whose
+            -- remaining is minus-GetTime(), i.e. minus his system uptime (~70 days).
+            -- IsActive ("at or after start AND before end") is false for every bad
+            -- shape at once -- zero span, expired/garbage, not started -- and true only
+            -- while a real cast is actually running, which is the only time this text
+            -- has anything worth saying. Direct argument order, no `not`, so nothing
+            -- rests on anything beyond SetAlphaFromBoolean itself -- the same
+            -- secret-safe sink this file already uses for importance borders and
+            -- self-target overlays.
+            if durationObj.IsActive and self.duration.SetAlphaFromBoolean then
+                self.duration:SetAlphaFromBoolean(durationObj:IsActive(), 1, 0)
+            end
         end
     end)
 
@@ -4291,8 +3727,26 @@ end
 -- Called per bar during render (both real and test paths), and again
 -- from UpdateTargetedListLayout when settings change. The function
 -- runs at drag-tick rate during slider interaction so keep it cheap.
+-- Everything this function writes derives from `db` alone -- never from the spell, the
+-- bar's state or the clock -- so it is pure config and does not belong on the render
+-- path. TargetedList_LayoutBars called it for every active bar on EVERY render, which
+-- made it 86% of all Border:Apply allocation in a combat trace (BuildSpec + Apply +
+-- three or four SafeSetFont calls, per bar, per tick).
+--
+-- Gated on targetedListLayoutVersion, which already existed at the top of this file and
+-- was incremented by DF:UpdateTargetedListLayout but never read by anything. That hook
+-- is the single funnel for every settings change: the Options pages call it, preset
+-- application calls it, and a profile switch reaches it via Position.lua. So a bumped
+-- version is exactly "the config changed", which is exactly when this work is needed.
+--
+-- ☠ TargetedList_ResetBar clears the stamp on release, next to the _lastTexturePath it
+-- already cleared for the same reason. Without that, a recycled bar would skip this
+-- function entirely and lose the SetStatusBarTexture that clearing _lastTexturePath
+-- exists to force.
 local function TargetedList_ApplyBarAppearance(bar, db)
     if not bar or not db then return end
+    if bar._appearanceVersion == targetedListLayoutVersion then return end
+    bar._appearanceVersion = targetedListLayoutVersion
     local barH = db.targetedListHeight or 22
     local showIcon = db.targetedListShowIcon ~= false
     local iconPos = db.targetedListIconPosition or "LEFT"
@@ -4336,7 +3790,7 @@ local function TargetedList_ApplyBarAppearance(bar, db)
     -- Only call SetStatusBarTexture if the path changed — calling it
     -- unconditionally resets the StatusBar's internal value/fill state,
     -- which clobbers the progress fill set by ApplyBarContent.
-    local texturePath = db.targetedListTexture or "Interface\\TargetingFrame\\UI-StatusBar"
+    local texturePath = db.targetedListTexture or DF.STOCK_BAR_TEXTURE
     if bar._lastTexturePath ~= texturePath then
         DF:SafeSetStatusBarTexture(bar.progress, texturePath)
         bar._lastTexturePath = texturePath
@@ -4402,10 +3856,26 @@ local function TargetedList_ResetBar(pool, bar)
     bar.targetName:SetText("")
     if bar.duration then
         bar.duration:SetText("")
+        -- The countdown's alpha is driven by SetAlphaFromBoolean off the duration's
+        -- zero-ness, so a bar released while showing a zero-span cast carries alpha 0
+        -- into its next owner. The OnUpdate re-applies it every tick and would correct
+        -- itself, but only for a cast that HAS a duration object -- clear it here so a
+        -- recycled bar never starts invisible.
+        bar.duration:SetAlpha(1)
     end
     bar._testDuration = nil
+    -- ☠ THE TIMER CHANNEL SURVIVES RELEASE AND CANNOT BE CLEARED. SetValue(0) above
+    -- resets the fill, but SetTimerDuration is a separate channel with no nil overload,
+    -- so GetTimerDuration() on a recycled bar still hands back the previous cast's
+    -- object. Same reason _lastTexturePath and _appearanceVersion are cleared here:
+    -- what a pooled bar remembers between owners is exactly what goes wrong.
+    bar._hasTimerDuration = nil
     bar.icon:SetTexture(nil)
     bar._lastTexturePath = nil
+    -- Same reason as _lastTexturePath above: drop the cached appearance stamp so a
+    -- recycled bar re-runs TargetedList_ApplyBarAppearance on acquire. Without this the
+    -- version gate would skip it and the bar would never get its status-bar texture back.
+    bar._appearanceVersion = nil
     if bar.highlightFrame then
         bar.highlightFrame:Hide()
     end
@@ -4447,6 +3917,29 @@ local targetedListBarPool = {
     Acquire = function(self) return TargetedList_AcquireBar() end,
     Release = function(self, bar) return TargetedList_ReleaseBar(bar) end,
 }
+
+-- ☠ The ONLY way a Targeted List bar may be made visible.
+--
+-- "Important Spells Only" is driven by a SECRET boolean: C_Spell.IsSpellImportant on a
+-- secret spellId returns a secret, which Lua may never read, so the verdict can only be
+-- piped into SetShownFromBoolean and consumed inside the engine. That means a plain
+-- bar:Show() elsewhere silently OVERRIDES the filter -- and three of them did (the
+-- layout pass and both sort branches), which is why the filter has never worked for
+-- anyone who enabled it.
+--
+-- Every show must therefore re-assert the secret verdict rather than force-showing.
+-- With the filter off this is just bar:Show().
+local function TargetedList_ShowBar(bar, db)
+    if not bar then return end
+    if db and db.targetedListImportantOnly
+       and TL_C_Spell_IsSpellImportant
+       and bar.SetShownFromBoolean
+       and bar.spellId ~= nil then
+        bar:SetShownFromBoolean(TL_C_Spell_IsSpellImportant(bar.spellId), true, false)
+    else
+        bar:Show()
+    end
+end
 
 local function TargetedList_EnsureBarPool()
     TargetedList_EnsureContainer()
@@ -4494,7 +3987,8 @@ end
 -- or inspected in Lua. If you need to add a new rendered field, do
 -- it here and make sure every call goes through a sink.
 
-local function TargetedList_ApplyBarContent(bar, activeRec)
+-- ⚠ NO `local` -- assigns the forward declaration above TargetedList_OnCastUpdate.
+function TargetedList_ApplyBarContent(bar, activeRec)
     local casterUnit = activeRec.casterUnit
     local spellId = activeRec.spellId
     local isTest = activeRec.isTestCast
@@ -4502,6 +3996,10 @@ local function TargetedList_ApplyBarContent(bar, activeRec)
     -- Store casterUnit on the bar for lightweight progress lookups
     -- (the test ticker reads this to find the matching record).
     bar.casterUnit = casterUnit
+    -- And the spellId, so TargetedList_ShowBar can re-assert the secret
+    -- important-only verdict on every later show. The release path already
+    -- cleared this field; nothing had ever assigned it.
+    bar.spellId = spellId
 
     -- Spell name: test records store a clean string; live records
     -- pipe the (possibly secret) result through SetText.
@@ -4526,8 +4024,17 @@ local function TargetedList_ApplyBarContent(bar, activeRec)
     if isTest and activeRec.testTargetName then
         bar.targetName:SetText(arrowPrefix .. activeRec.testTargetName .. arrowSuffix)
     else
-        local targetName = TL_UnitSpellTargetName(casterUnit)
-        if targetName then
+        -- ☠ ASK THE GATE, NEVER THE VALUE. This used to read the name and then do
+        -- `if targetName then` -- a truth test on a SecretReturns value, which throws in
+        -- restricted content. It sits inside the render pass, so the throw would abort the
+        -- whole list mid-pull and repeat on every cast. It has not bitten because the value
+        -- only actually goes secret in the contexts this gate exists to describe; outside
+        -- them it comes back plain and the test worked by luck.
+        --
+        -- UnitShouldDisplaySpellTargetName returns a plain bool, so it is safe to test. The
+        -- name is then forwarded to a FontString sink without ever being inspected.
+        if TL_UnitShouldDisplaySpellTargetName and TL_UnitShouldDisplaySpellTargetName(casterUnit) then
+            local targetName = TL_UnitSpellTargetName(casterUnit)
             if arrowPrefix ~= "" or arrowSuffix ~= "" then
                 bar.targetName:SetFormattedText("%s%s%s", arrowPrefix, targetName, arrowSuffix)
             else
@@ -4542,17 +4049,21 @@ local function TargetedList_ApplyBarContent(bar, activeRec)
     -- records use UnitSpellTargetClass (secret, through Blizzard sink).
     local useClassColor = party and party.targetedListTargetNameClassColor
     if useClassColor and TL_C_ClassColor and TL_C_ClassColor.GetClassColor then
-        local targetClass
+        -- Same rule as the name above: UnitSpellTargetClass is SecretReturns, so it is
+        -- gated rather than tested, and handed straight to GetClassColor -- which is what
+        -- Blizzard's cast bar does with it. A TEST record carries a plain string, so that
+        -- branch keeps its ordinary nil check.
+        local color
         if isTest then
-            targetClass = activeRec.testTargetClass
-        else
-            targetClass = TL_UnitSpellTargetClass(casterUnit)
-        end
-        if targetClass then
-            local color = TL_C_ClassColor.GetClassColor(targetClass)
-            if color then
-                bar.targetName:SetTextColor(color.r, color.g, color.b, 1)
+            local targetClass = activeRec.testTargetClass
+            if targetClass then
+                color = TL_C_ClassColor.GetClassColor(targetClass)
             end
+        elseif TL_UnitShouldDisplaySpellTargetName and TL_UnitShouldDisplaySpellTargetName(casterUnit) then
+            color = TL_C_ClassColor.GetClassColor(TL_UnitSpellTargetClass(casterUnit))
+        end
+        if color then
+            bar.targetName:SetTextColor(color.r, color.g, color.b, 1)
         else
             bar.targetName:SetTextColor(1, 1, 1, 1)
         end
@@ -4585,6 +4096,18 @@ local function TargetedList_ApplyBarContent(bar, activeRec)
         bar.progress:SetTimerDuration(activeRec.duration,
             Enum.StatusBarInterpolation.Immediate, direction)
         bar._testDuration = nil
+        -- ★ The ONE place a real timer gets bound, so the one place that may claim it.
+        -- The OnUpdate countdown reads this rather than GetTimerDuration()'s nil-ness,
+        -- because a pooled bar's timer channel cannot be cleared on release --
+        -- SetTimerDuration's duration argument is Nilable = false, so there is no
+        -- "unbind" call to make. The flag is the unbind.
+        bar._hasTimerDuration = true
+    else
+        -- No duration object on the record (an instant / no-cast-time cast), or no
+        -- SetTimerDuration on this build. Either way the bar keeps whatever its
+        -- previous occupant bound, so say so explicitly rather than falling through
+        -- and letting the countdown trust a stale clock.
+        bar._hasTimerDuration = nil
     end
 
     -- Interruptible color: test records have a clean bool so we can
@@ -4621,6 +4144,18 @@ local function TargetedList_ApplyBarContent(bar, activeRec)
     if party and party.targetedListImportantOnly
        and TL_C_Spell_IsSpellImportant
        and bar.SetShownFromBoolean then
+        -- ⚠ THE LOG CANNOT TELL YOU WHETHER THIS BAR ENDED UP VISIBLE. isImportant is
+        -- a SECRET value: SetShownFromBoolean consumes it inside the engine and Lua may
+        -- never inspect it. So with this filter on, a cast logs a normal "+cast" and
+        -- then silently renders invisible if the spell is not flagged important.
+        --
+        -- That combination — accepted in the log, absent on screen, no drop reason
+        -- anywhere — is exactly what made "the Targeted List misses casts" hard to
+        -- pin down. Trace the fact that the filter is deciding, since we cannot trace
+        -- its verdict.
+        if DF.DebugActive and DF:DebugActive("TARGETEDLIST") then
+            DF:Debug("TARGETEDLIST", "  ^ important-only filter is ON: visibility set from a secret value we cannot read")
+        end
         local isImportant = TL_C_Spell_IsSpellImportant(spellId)
         bar:SetShownFromBoolean(isImportant, true, false)
     else
@@ -4734,7 +4269,7 @@ local function TargetedList_LayoutBars()
             end
             TargetedList_ApplyBarAppearance(bar, db)
             TargetedList_ApplyTextLayout(bar, db)
-            bar:Show()
+            TargetedList_ShowBar(bar, db)
         end
     end
 end
@@ -4829,7 +4364,6 @@ local TARGETEDLIST_STYLE_PRESETS = {
 }
 
 function DF:ApplyTargetedListPreset(presetName)
-    if not TargetedList_IsGateOpen() then return end
     local preset = TARGETEDLIST_STYLE_PRESETS[presetName]
     if not preset then return end
     local party = DF.db and DF.db.party
@@ -4912,7 +4446,6 @@ end
 -- positions via LayoutBars.
 
 local function TargetedList_Render()
-    if not TargetedList_IsGateOpen() then return end
     TargetedList_EnsureBarPool()
 
     local db = DF.db and DF.db.party
@@ -4994,7 +4527,8 @@ local function TargetedList_Render()
                         bar.targetName:Hide()
                         if bar.duration then bar.duration:Hide() end
                         if rec.isTestCast and rec.testInterrupterName then
-                            bar.interruptText:SetText("Interrupted: " .. rec.testInterrupterName)
+                            bar.interruptText:SetFormattedText(DF.L["Interrupted: %s"],
+                                rec.testInterrupterName)
                             -- Class-color the test interrupter name
                             if rec.testInterrupterClass and TL_C_ClassColor
                                and TL_C_ClassColor.GetClassColor then
@@ -5006,7 +4540,7 @@ local function TargetedList_Render()
                         elseif rec.interrupterGuid and TL_UnitNameFromGUID then
                             -- UnitNameFromGUID returns a secret-tainted string,
                             -- piped through SetFormattedText (secret-safe sink)
-                            bar.interruptText:SetFormattedText("Interrupted: %s",
+                            bar.interruptText:SetFormattedText(DF.L["Interrupted: %s"],
                                 TL_UnitNameFromGUID(rec.interrupterGuid) or "")
                             if TL_UnitClassFromGUID and TL_C_ClassColor
                                and TL_C_ClassColor.GetClassColor then
@@ -5056,7 +4590,7 @@ local function TargetedList_Render()
             local bar = casterToBar[unit]
             if bar and slot and slot <= maxBars then
                 activeBars[slot] = bar
-                bar:Show()
+                TargetedList_ShowBar(bar, db)
                 if slot > count then count = slot end
             elseif bar then
                 bar:Hide()
@@ -5082,7 +4616,7 @@ local function TargetedList_Render()
                 count = count + 1
                 if count <= maxBars then
                     activeBars[count] = bar
-                    bar:Show()
+                    TargetedList_ShowBar(bar, db)
                 else
                     bar:Hide()
                 end
@@ -5129,13 +4663,9 @@ local function TargetedList_CreateMover()
 
     local mover = CreateFrame("Frame", "DandersFramesTargetedListMover", UIParent, "BackdropTemplate")
     mover:SetFrameStrata("DIALOG")
-    mover:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
-    })
-    mover:SetBackdropColor(1.0, 0.5, 0.2, 0.3)
-    mover:SetBackdropBorderColor(1.0, 0.5, 0.2, 0.8)
+    -- No mode of its own (this display is not party- or raid-specific), so the
+    -- mover follows whichever mode the options window is showing.
+    DF.GUI:CreateMoverBackdrop(mover)
     mover:EnableMouse(true)
     mover:SetMovable(true)
     mover:RegisterForDrag("LeftButton")
@@ -5221,7 +4751,6 @@ local function TargetedList_CreateMover()
 end
 
 function DF:ShowTargetedListMover()
-    if not TargetedList_IsGateOpen() then return end
     TargetedList_CreateMover()
     local db = DF.db and DF.db.party
     if not db then return end
@@ -5241,6 +4770,20 @@ function DF:HideTargetedListMover()
         targetedListMover:Hide()
     end
     DF:HideTestTargetedList()
+end
+
+-- ☠ MOVER ONLY — for callers that must not touch the demo bars.
+-- The compound hide above also tears down the test display. That is right for
+-- lock/unlock, where the bars exist so you can see what you are positioning, and
+-- WRONG for the enable sync: in test mode those bars belong to TEST MODE, and
+-- hiding a mover must not tear down somebody else's preview. Ticking Enable with
+-- frames locked and test mode on made the preview flash up and vanish.
+-- The SHOW side stays compound: while unlocked the bars ARE the positioning aid,
+-- and in test mode they are already up, so showing them again costs nothing.
+function DF:HideTargetedListMoverOnly()
+    if targetedListMover then
+        targetedListMover:Hide()
+    end
 end
 
 -- ------------------------------------------------------------
@@ -5404,7 +4947,6 @@ local function TargetedList_UpdateTestCasts()
 end
 
 function DF:ShowTestTargetedList()
-    if not TargetedList_IsGateOpen() then return end
 
     -- FIRST: cancel any running ticker from a previous mode. This
     -- prevents animated-mode tickers from interfering with static mode.
@@ -5568,7 +5110,6 @@ end
 -- down the visible bars including any test records.
 local _TargetedList_ReleaseAllBars_Prev = TargetedList_ReleaseAllBars
 TargetedList_ReleaseAllBars = function()
-    if not TargetedList_IsGateOpen() then return end
     _TargetedList_ReleaseAllBars_Prev()
     TargetedList_ReleaseAllActiveBars()
     if targetedListContainer then
@@ -5604,6 +5145,7 @@ TargetedList_OnInterruptibilityChange = function(...)
 end
 
 DF._TargetedListProcessCastStart = TargetedList_ProcessCastStart
+DF._TargetedListPickupInProgressCast = TargetedList_PickupInProgressCast
 DF._TargetedListOnCastStop = TargetedList_OnCastStop
 DF._TargetedListOnCastUpdate = TargetedList_OnCastUpdate
 DF._TargetedListOnInterruptibilityChange = TargetedList_OnInterruptibilityChange
@@ -5614,10 +5156,15 @@ DF._TargetedListValidateAll = TargetedList_ValidateTrackedBars
 -- Public entry points
 -- ------------------------------------------------------------
 
--- Called from DF:InitTargetedSpells() at addon init and from the
--- settings toggle callback. Safe to call on stable (no-op via gate).
+-- Called from DF:InitTargetedSpells() at addon init and from the settings toggle
+-- callback.
+--
+-- ⚠ DELIBERATELY UNCONDITIONAL -- it does NOT check targetedListEnabled. The
+-- container is created eagerly so the mover and test mode always have something to
+-- anchor to; everything expensive (the bar pool, the event work) stays gated on the
+-- setting further in. Do not "fix" this by adding a gate here: the mover would then
+-- have nothing to attach to when the user first enables the feature.
 function DF:InitTargetedList()
-    if not TargetedList_IsGateOpen() then return end
     -- Create the container early so the mover / test mode have
     -- something to anchor to. Bar pool stays lazy.
     TargetedList_EnsureContainer()
@@ -5626,13 +5173,11 @@ end
 -- Called from the settings-apply path. Bumps the layout version and
 -- triggers a re-layout. Safe to call on every callback.
 function DF:UpdateTargetedListLayout()
-    if not TargetedList_IsGateOpen() then return end
     targetedListLayoutVersion = targetedListLayoutVersion + 1
     -- Re-apply appearance + content to all existing bars so settings
     -- changes (font, texture, border, etc.) take effect on bars that
     -- are already acquired (the incremental render only applies
     -- content at acquisition time, not on every render tick).
-    local db = DF.db and DF.db.party
     for unit, bar in pairs(casterToBar) do
         local rec = activeTargetedListCasts[unit]
         if rec then
@@ -5656,7 +5201,6 @@ end
 -- picker drag-tick rate without lag.
 
 function DF:LightweightUpdateTargetedListBarColor()
-    if not TargetedList_IsGateOpen() then return end
     local db = DF.db and DF.db.party
     if not db then return end
     local interColor = db.targetedListInterruptibleColor or {r=1, g=0.2, b=0.2, a=1}
@@ -5679,7 +5223,6 @@ function DF:LightweightUpdateTargetedListBarColor()
 end
 
 function DF:LightweightUpdateTargetedListBorderColor()
-    if not TargetedList_IsGateOpen() then return end
     local db = DF.db and DF.db.party
     if not db then return end
     -- Route through BuildSpec + Apply (Stage 4.5) so the live drag-update
@@ -5692,7 +5235,6 @@ function DF:LightweightUpdateTargetedListBorderColor()
 end
 
 function DF:LightweightUpdateTargetedListHighlightColor()
-    if not TargetedList_IsGateOpen() then return end
     local db = DF.db and DF.db.party
     if not db then return end
     local hc = db.targetedListHighlightColor or {r=1, g=0.8, b=0}
@@ -5711,7 +5253,6 @@ end
 
 -- Called from the settings-apply path when the enable checkbox flips.
 function DF:ToggleTargetedList(enabled)
-    if not TargetedList_IsGateOpen() then return end
     if enabled then
         DF:InitTargetedList()
         TargetedList_Render()
@@ -5728,22 +5269,17 @@ end
 -- ============================================================
 
 function DF:InitTargetedSpells()
-    local db = DF:GetDB()
-
-    -- Raid group-frame Targeted Spells stays disabled (Blizzard's 2026-04-07
-    -- UnitIsUnit hotfix killed the relay). Force only the raid setting off so
-    -- the GUI reflects reality every load. The PARTY path is live via
-    -- fingerprinting (DF.GroupTargetedSpellsAPIBlockedParty = false).
-    ForceDisableGroupTargetedSpellSettings()
-
     -- Cast events register for whatever is live (party fingerprint group
     -- display, personal display, and/or the Targeted List), handled by
     -- UpdateTargetedSpellEventRegistration below.
 
-    -- Apply nameplate offscreen setting if enabled
-    if db.targetedSpellNameplateOffscreen then
-        DF:SetNameplateOffscreen(true)
-    end
+    -- No nameplateShowOffscreen write here. This used to force the CVar ON at
+    -- every login from a saved key that no surviving control could clear, so a
+    -- user who ticked it once in the old Targeted Spells page had it forced on
+    -- forever with no way off. The CVar is now owned outright by the checkboxes
+    -- on the Targeted List / Personal Targeted pages (DF:GetNameplateOffscreen /
+    -- DF:SetNameplateOffscreen) and the targetedSpellNameplateOffscreen key is
+    -- retired — stale copies in saved profiles are simply never read.
 
     -- Initialize personal targeted spells. Note: TogglePersonalTargetedSpells
     -- only manages the container/icons; the events that drive cast tracking
@@ -5753,8 +5289,10 @@ function DF:InitTargetedSpells()
         DF:TogglePersonalTargetedSpells(true)
     end
 
-    -- Initialize the Targeted List. Safe to call unconditionally — the
-    -- function is gated internally on the user's targetedListEnabled setting.
+    -- Initialize the Targeted List. Safe to call unconditionally, but NOT because the
+    -- function checks targetedListEnabled -- it does not. All it does is create the
+    -- container, which is cheap and is wanted either way so the mover has an anchor.
+    -- The setting gates the actual work further in (see TargetedList_IsActive).
     if DF.InitTargetedList then
         DF:InitTargetedList()
     end

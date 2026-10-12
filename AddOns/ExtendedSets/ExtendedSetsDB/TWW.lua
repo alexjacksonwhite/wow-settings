@@ -13,11 +13,11 @@ local db = {
 
 {11000099,"TWW_SkymastersBlood",nil,nil,"TWW_RacingCup",0,119999.2,{302760,302759,{302758,302762},302761},nil,nil,nil,true},
 
-{11000098,"TWW_SweatsMidnight",nil,nil,"TWW_Sorcerers",0,110207,{301308,301326},nil,2,nil,true,1},
+{11000098,"TWW_SweatsMidnight",nil,app.GetTradingPostReleaseString("Aug",2026),"TWW_Sorcerers",0,110207,{301308,301326},nil,nil,nil,true,1},
 {11000097,"TWW_WepSetDesc8",nil,nil,"TWW_Sorcerers",0,110207,   {301309,301327},nil,2,nil,true,1},--Azure
 {11000096,"TWW_SweatsSepia",nil,"e:TrialOfStyle","TWW_Sorcerers",0,110207,   {301310,301328},nil,nil,nil,true,nil},
-{11000095,"TWW_SweatsGrassy",nil,nil,"TWW_Sorcerers",0,110207,  {301311,301329},nil,2,nil,true,1},
-{11000094,"TWW_SweatsCloudy",nil,nil,"TWW_Sorcerers",0,110207,  {301312,301330},nil,2,nil,true,1},
+{11000095,"TWW_SweatsGrassy",nil,app.GetTwitchDropReleaseString("Aug",2026),"TWW_Sorcerers",0,110207,  {301311,301329},nil,nil,nil,true,3},
+{11000094,"TWW_SweatsCloudy",nil,app.GetTradingPostReleaseString("Jul",2026),"TWW_Sorcerers",0,110207,  {301312,301330},nil,nil,nil,true,1},
 {11000093,"TWW_SweatsDeep",nil,nil,"TWW_Sorcerers",0,110207,    {301313,301331},nil,2,nil,true,1},
 {11000092,"TWW_SweatsCamo",nil,nil,"TWW_Sorcerers",0,110207,    {301314,301332},nil,2,nil,true,1},
 {11000091,"TWW_SweatsBrick",nil,app.GetTradingPostReleaseString("Jan",2026),"TWW_Sorcerers",0,110207,   {301315,301333},nil,nil,nil,true,1},
@@ -29,8 +29,8 @@ local db = {
 {11000085,"TWW_WepSetDesc9",nil,nil,"TWW_Sorcerers",0,110207,   {301321,301339},nil,2,nil,true,1},--crimson
 {11000084,"TWW_WepSetDesc12",nil,app.GetTradingPostReleaseString("Mar",2026),"TWW_Sorcerers",0,110207,  {301322,301340},nil,nil,nil,true,1},--violet
 {11000083,"TWW_SweatsAquatic",nil,nil,"TWW_Sorcerers",0,110207, {301323,301341},nil,2,nil,true,1},
-{11000082,"TWW_SweatsSnowy",nil,nil,"TWW_Sorcerers",0,110207,   {301324,301342},nil,2,nil,true,1},
-{11000081,"TWW_SweatsSunny",nil,nil,"TWW_Sorcerers",0,110207,   {301325,301343},nil,2,nil,true,1},
+{11000082,"TWW_SweatsSnowy",nil,app.GetTradingPostReleaseString("Aug",2026),"TWW_Sorcerers",0,110207,   {301324,301342},nil,nil,nil,true,1},
+{11000081,"TWW_SweatsSunny",nil,app.GetTradingPostReleaseString("Jun",2026),"TWW_Sorcerers",0,120006,   {301325,301343},nil,nil,nil,true,1},
 
 
 {11000080,"TWW_FeatheredGuardian",nil,app.GetTradingPostReleaseString("Oct",2023)..app.GetLocalizedString("TWW_FeatheredGuardianNoMantle"),"LabelWingsAndWisdom",0,110105,{168316,168332,287882},nil,nil,nil,true,1},
@@ -50,7 +50,7 @@ local db = {
 {11000063,"TWW_WepSetDesc8",nil,nil,"TWW_Sweats",0,110106,{290252,290229},nil,2,nil,true,1},
 {11000062,"TWW_SweatsSepia",nil,"e:TrialOfStyle","TWW_Sweats",0,110106,{290253,290230},nil,nil,nil,true,nil},
 {11000061,"TWW_SweatsGrassy",nil,nil,"TWW_Sweats",0,110106,{290254,290231},nil,2,nil,true,1},
-{11000060,"TWW_SweatsCloudy",nil,nil,"TWW_Sweats",0,110106,{290255,290232},nil,2,nil,true,1},
+{11000060,"TWW_SweatsCloudy",nil,app.GetTradingPostReleaseString("Jul",2026),"TWW_Sweats",0,110106,{290255,290232},nil,nil,nil,true,1},
 {11000059,"TWW_SweatsDeep",nil,nil,"TWW_Sweats",0,110106,{290256,290233},nil,2,nil,true,1},
 {11000058,"TWW_SweatsCamo",nil,app.GetTradingPostReleaseString("Apr",2026),"TWW_Sweats",0,120002,{290257,290234},nil,nil,nil,true,1},
 {11000057,"TWW_SweatsBrick",nil,nil,"TWW_Sweats",0,110106,{290258,290235},nil,2,nil,true,1},
@@ -60,10 +60,10 @@ local db = {
 {11000053,"TWW_SweatsRosy",nil,app.GetTradingPostReleaseString("Feb",2026),"TWW_Sweats",0,110106,{290262,290239},nil,nil,nil,true,1},
 {11000052,"TWW_SweatsPlum",nil,nil,"TWW_Sweats",0,110106,{290263,290240},nil,2,nil,true,1},
 {11000051,"DF_WepSetName24",nil,app.GetTradingPostReleaseString("Jan",2026),"TWW_Sweats",0,110106,{290264,290241},nil,nil,nil,true,1},
-{11000050,"TWW_WepSetDesc12",nil,app.GetTwitchDropReleaseString("Nov",2025),"TWW_Sweats",0,110106,{290265,290242},nil,nil,nil,true,2},
+{11000050,"TWW_WepSetDesc12",nil,app.GetTwitchDropReleaseString("Nov",2025),"TWW_Sweats",0,110106,{290265,290242},nil,nil,nil,true,3},
 {11000049,"TWW_SweatsAquatic",nil,nil,"TWW_Sweats",0,110106,{290266,290243},nil,2,nil,true,1},
 {11000048,"TWW_SweatsSnowy",nil,app.GetTradingPostReleaseString("Aug",2025),"TWW_Sweats",0,110106,{290267,290244},nil,nil,nil,true,1},
-{11000047,"TWW_SweatsSunny",nil,nil,"TWW_Sweats",0,110106,{290245,290268},nil,2,nil,true,1},
+{11000047,"TWW_SweatsSunny",nil,app.GetTradingPostReleaseString("Jun",2026),"TWW_Sweats",0,120006,{290245,290268},nil,nil,nil,true,1},
 
 --Siren Isle set
 --4454{11000046,"TWW_SetName34",nil,nil,"SirenIsle",35,110007,{231312,231314,231288,231309,231313,231310,231315,231311,231654,}},
@@ -297,19 +297,22 @@ local altNoteDB = {
 [5251] = app.GetTradingPostReleaseString("Apr",2026), --The Villager Collection (Maiden, green)
 [4272] = app.GetTradingPostReleaseString("Apr",2026), --The Villager Collection (Maiden, green)
 [4369] = app.GetTradingPostReleaseString("May",2026), --Woodland Attire (silver)
+[5241] = app.GetFormattedLabel("i:278027"), --The Winter Collection (purple)
+[5252] = app.GetTradingPostReleaseString("Jul",2026), --The Villager Collection (Maiden, blue)
+[5243] = app.GetTradingPostReleaseString("Jul",2026), --The Villager Collection (blue)
 }
 
 local neverObtainDB = {
   [5153] = true,--Felreaver, Orange
-  [5241] = true, --The Winter Collection (purple)
+  --[5241] = true, --The Winter Collection (purple)
   --[5238] = true, --The Winter Collection (blue)
   --[5240] = true, --The Winter Collection (orange)
   [5239] = true, --The Winter Collection (teal)
   --[5242] = true, --The Villager Collection (green)
-  [5243] = true, --The Villager Collection (blue)
+  --[5243] = true, --The Villager Collection (blue)
   --[5245] = true, --The Villager Collection (red)
   --[5251] = true, --The Villager Collection (Maiden, green)
-  [5252] = true, --The Villager Collection (Maiden, blue)
+  --[5252] = true, --The Villager Collection (Maiden, blue)
   --[5254] = true, --The Villager Collection (Maiden, red)
   [5377] = true, --Raiment of the South Guardian, Silver
   --[5379] = true, --Raiment of the South Guardian, Copper
@@ -621,6 +624,10 @@ local altPatchID = {
 [5251] = 120002, --The Villager Collection (Maiden, green), TP release
 [4272] = 120002, --The Villager Collection (Maiden, green), TP release
 [4369] = 120005.1, --Woodland Attire (silver), TP Release
+[5241] = 120007, --The Winter Collection (purple), TP release
+
+[5252] = 120008, --The Villager Collection (Maiden, blue), TP release
+[5243] = 120008, --The Villager Collection (blue), TP release
 }
 
 local addedAppearance = {

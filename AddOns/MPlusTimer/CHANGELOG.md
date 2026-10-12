@@ -1,9 +1,16 @@
 # MPlusTimer
 
-## [1.0.39](https://github.com/Reloe/MPlusTimer/tree/1.0.39) (2026-06-27)
-[Full Changelog](https://github.com/Reloe/MPlusTimer/compare/1.0.38...1.0.39) [Previous Releases](https://github.com/Reloe/MPlusTimer/releases)
+## [1.0.43](https://github.com/Reloe/MPlusTimer/tree/1.0.43) (2026-09-07)
+[Full Changelog](https://github.com/Reloe/MPlusTimer/compare/1.0.42...1.0.43) [Previous Releases](https://github.com/Reloe/MPlusTimer/releases)
 
-- Update Data.lua  
-- Merge pull request #23 from Hollicsh/main  
-    Upd RU locale  
-- Upd RU locale  
+- add option to change all outlines at once  
+- update default to use slug  
+- attempt to workaround a blizzard bug  
+- add slug options  
+- Merge pull request #26 from Elnarfim/main  
+    Update koKR.lua  
+- Update koKR.lua  
+- Update koKR.lua  
+- Update EventHandler.lua  
+- remove old toc number  
+- Create .gitignore  

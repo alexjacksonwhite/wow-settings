@@ -5,6 +5,10 @@ local addonName, DF = ...
 -- Contains frame update and layout functions
 -- ============================================================
 
+-- Core.lua sets DF.L and is listed well before this file in the .toc, so grabbing
+-- it at file scope is safe -- the same thing TextDesigner/Resolver.lua does.
+local L = DF.L
+
 -- Local caching of frequently used globals and WoW API for performance.
 -- Audit finding #3 (2026-04-06): UpdateHealthFast and UpdatePower are
 -- called once per unit per UNIT_HEALTH / UNIT_POWER event, and each
@@ -13,45 +17,73 @@ local addonName, DF = ...
 -- per second that compile to nothing with these locals in scope.
 -- Matching pattern: Frames/Bars.lua:8-19 already uses this pattern
 -- for its own unit API calls.
-local pairs, ipairs, type, tonumber, tostring = pairs, ipairs, type, tonumber, tostring
-local floor, ceil, min, max = math.floor, math.ceil, math.min, math.max
-local format = string.format
-local issecretvalue = issecretvalue
+local pairs, type = pairs, type
+local pcall = pcall
 local InCombatLockdown = InCombatLockdown
 -- Unit health / power / state APIs (hot path in UpdateHealthFast + UpdatePower)
 local UnitExists = UnitExists
-local UnitClass = UnitClass
 local UnitIsConnected = UnitIsConnected
+local UnitIsPlayer = UnitIsPlayer
 local UnitIsDead = UnitIsDead
 local UnitIsGhost = UnitIsGhost
-local UnitHealth = UnitHealth
-local UnitHealthMax = UnitHealthMax
-local UnitHealthMissing = UnitHealthMissing
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
-local UnitPowerType = UnitPowerType
+local UnitIsUnit = UnitIsUnit
+local UnitIsVisible = UnitIsVisible
+-- ⚠ Localised like its neighbours: the visibility-latch edge below reads it twice per
+-- full update per unit, and this file's header calls that out as a per-tick path.
+local UnitGUID = UnitGUID
+-- The player's own GUID never changes within a session: read it once (guarded), then
+-- the visibility-latch edge below compares against the cached string.
+local playerGUID
+-- ★ LATCH REGISTRIES, cached as upvalues. Frames\AuraContainer.lua is line 96 of the
+-- .toc and this file is line 99, so both tables exist by now; each is created once with
+-- `X = X or {}` and never replaced, so holding the reference is safe.
+-- ⚠ THIS IS A PER-TICK PATH. Reading DF.AuraContainer._deathLatchedUnits inline cost
+-- three table lookups on every UNIT_HEALTH for every unit; an upvalue makes the live-path
+-- check one hash lookup — the same as the frame flag it replaced, so keying the latch
+-- edge on the UNIT (which is what makes it correct) costs nothing over the old code.
+-- The SetUnit*Latched lookups stay inline at the call sites: those run only on a real
+-- transition, where a lookup is free.
+local deathLatchedUnits = DF.AuraContainer and DF.AuraContainer._deathLatchedUnits
+local invisibleUnits    = DF.AuraContainer and DF.AuraContainer._invisibleUnits
+-- ⚠ May be nil on a client without it; every call site guards with
+-- `issecretvalue and issecretvalue(x)`, so the alias being nil is fine.
+local issecretvalue = issecretvalue
 
--- Growth direction helper (file-scope, no closure allocation)
-local function GetGrowthOffset(direction, iconSize, pad)
-    if direction == "LEFT" then
-        return -(iconSize + pad), 0
-    elseif direction == "RIGHT" then
-        return iconSize + pad, 0
-    elseif direction == "UP" then
-        return 0, iconSize + pad
-    elseif direction == "DOWN" then
-        return 0, -(iconSize + pad)
+-- (Removed) a "shared default tables (avoid per-call allocation)" banner with no
+-- tables under it -- whatever it introduced is long gone, and it read as a promise
+-- the file does not keep.
+
+-- ★ THE ONE PLACE THE HEALTH BARS ARE INSET BY THE FRAME PADDING.
+-- The rule ("both bars sit `framePadding` inside the frame rect, re-applied on every
+-- update because a padding change must move them") was written out longhand in three
+-- places: here, the resize path in Core.lua, and the TEST-mode update — whose comment
+-- said it was "matching what UpdateUnitFrame does unconditionally for live frames",
+-- which is the tell. A preview restating live's geometry is the divergence class this
+-- addon keeps paying for; it differs in DATA, never in rendering.
+-- (ReducedMaxHealth.lua insets its own bar by the same padding and then re-clips the
+-- right edge — that one is a different widget with an extra step, deliberately not
+-- folded in here.)
+function DF:AnchorHealthBarsToPadding(frame, db)
+    if not (frame and frame.healthBar) then return end
+    db = db or DF:GetFrameDB(frame)
+    local padding = (db and db.framePadding) or 0
+    frame.healthBar:ClearAllPoints()
+    frame.healthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
+    frame.healthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
+    -- Keep the missing-health overlay inside the padding too (anchored once
+    -- at creation, so it would otherwise sit over the padding after a change).
+    if frame.missingHealthBar then
+        frame.missingHealthBar:ClearAllPoints()
+        frame.missingHealthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
+        frame.missingHealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
     end
-    return 0, 0
 end
-
--- Shared default tables (avoid per-call allocation)
-local DEFAULT_EXPIRING_BORDER_COLOR = {r = 1, g = 0.5, b = 0, a = 1}
-local DEFAULT_EXPIRING_TINT_COLOR = {r = 1, g = 0.3, b = 0.3, a = 0.3}
 
 function DF:ApplyFrameLayout(frame)
     if not frame then return end
-    
+
     -- Skip SetSize operations on secure header children during combat
     -- These frames are protected and cannot be resized in combat
     local isSecureChild = frame.dfIsHeaderChild
@@ -80,31 +112,82 @@ function DF:ApplyFrameLayout(frame)
     local healthBar = frame.healthBar
     if healthBar then
         -- Texture
-        local healthTex = db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar"
+        local healthTex = db.healthTexture or DF.STOCK_BAR_TEXTURE
         -- Safe setter: falls back to the stock texture when the configured path
         -- is missing (imported profiles referencing another addon's media render
         -- solid green otherwise). Frame CREATION already used the safe setter,
         -- but this per-update raw call immediately clobbered its fallback.
+        local prevFill = healthBar:GetStatusBarTexture()
         DF:SafeSetStatusBarTexture(healthBar, healthTex)
+        -- ☠☠ SETTING THE TEXTURE CAN REPLACE THE FILL TEXTURE OBJECT, and three bars
+        -- anchor to that object: the heal prediction, the heal absorb, and the attached
+        -- absorb (which chains off the prediction's segment). A swap orphans their
+        -- anchors -- they keep rendering against a dead rect, usually invisibly, which
+        -- is exactly "the bar is on but nothing shows until I toggle something".
+        -- The rule is "re-anchor whenever SetStatusBarTexture replaces the fill object",
+        -- and this is that rule placed AT the swap, so no ordering between styling and
+        -- painting can strand a bar.
+        -- Prediction first, absorb LAST -- it chains onto the prediction's segment.
+        -- ⚠ On a test frame the drives re-run with that frame's OWN test data; painting
+        -- them from live values is the poisoning the guards in Frames/Bars.lua stop, so
+        -- when test data cannot be resolved the bars are left alone (their own test
+        -- drive owns them).
+        local newFill = healthBar:GetStatusBarTexture()
+        if newFill ~= prevFill then
+            local isTest = (DF.testMode or DF.raidTestMode) and frame.dfIsTestFrame
+            local ti = nil
+            if isTest and DF.GetTestUnitData and frame.index ~= nil then
+                -- ☠ A PINNED test frame is NOT a pool slot, and asking with pool arguments
+                -- answers about the wrong unit. The party/raid pools are 0- and 1-based
+                -- respectively and carry no boss flag; a pinned set is 1-based and may be
+                -- in BOSS mode, where the data comes from a different branch entirely. This
+                -- passed frame.index straight through with only isRaidFrame, so a pinned
+                -- slot got some other scenario's absorbs and heals on any texture swap --
+                -- intermittently, because it only fires when the fill object is replaced.
+                -- dfTestIndex is what the pinned pools stamp; fall back to frame.index for
+                -- the main pools, which is what it has always meant there.
+                if frame.isPinnedFrame then
+                    local pIdx = frame.dfTestIndex or frame.index
+                    ti = DF:GetTestUnitData(pIdx, false, frame.isPinnedBossFrame)
+                else
+                    ti = DF:GetTestUnitData(frame.index, frame.isRaidFrame)
+                end
+            end
+            if not isTest or ti then
+                -- Heal absorb, prediction, absorb LAST (it chains onto the prediction).
+                if DF.UpdateHealAbsorb then DF:UpdateHealAbsorb(frame, ti) end
+                if DF.UpdateHealPrediction then DF:UpdateHealPrediction(frame, ti) end
+                if DF.UpdateAbsorb then DF:UpdateAbsorb(frame, ti) end
+            end
+        end
         
         -- Orientation
+        --
+        -- ⚠ NO `else` ARM, AND THAT IS A REAL GAP -- reasoning carried here from the
+        -- duplicate copy in Frames/Colors.lua, which held it and was itself dead.
+        -- `or "HORIZONTAL"` covers a NIL key but not an unrecognised STRING: a stale
+        -- or imported value, or a mode added to the dropdown without being added
+        -- here. Such a value matches none of the four branches, so the health bar AND
+        -- the missing-health bar below keep whatever orientation they last had --
+        -- silently, per frame, with no error. Add a mode here and to the dropdown in
+        -- the same change.
         local orientation = db.healthOrientation or "HORIZONTAL"
         if orientation == "HORIZONTAL" then
             healthBar:SetOrientation("HORIZONTAL")
             healthBar:SetReverseFill(false)
-            healthBar:SetRotatesTexture(false)
+            DF:ApplyBarFillOrientation(healthBar, false)
         elseif orientation == "HORIZONTAL_INV" then
             healthBar:SetOrientation("HORIZONTAL")
             healthBar:SetReverseFill(true)
-            healthBar:SetRotatesTexture(false)
+            DF:ApplyBarFillOrientation(healthBar, false)
         elseif orientation == "VERTICAL" then
             healthBar:SetOrientation("VERTICAL")
             healthBar:SetReverseFill(false)
-            healthBar:SetRotatesTexture(true)
+            DF:ApplyBarFillOrientation(healthBar, true)
         elseif orientation == "VERTICAL_INV" then
             healthBar:SetOrientation("VERTICAL")
             healthBar:SetReverseFill(true)
-            healthBar:SetRotatesTexture(true)
+            DF:ApplyBarFillOrientation(healthBar, true)
         end
         
         -- Also apply to missing health bar (opposite fill direction)
@@ -112,19 +195,19 @@ function DF:ApplyFrameLayout(frame)
             if orientation == "HORIZONTAL" then
                 frame.missingHealthBar:SetOrientation("HORIZONTAL")
                 frame.missingHealthBar:SetReverseFill(true)  -- Opposite of health bar
-                frame.missingHealthBar:SetRotatesTexture(false)
+                DF:ApplyBarFillOrientation(frame.missingHealthBar, false)
             elseif orientation == "HORIZONTAL_INV" then
                 frame.missingHealthBar:SetOrientation("HORIZONTAL")
                 frame.missingHealthBar:SetReverseFill(false)  -- Opposite of health bar
-                frame.missingHealthBar:SetRotatesTexture(false)
+                DF:ApplyBarFillOrientation(frame.missingHealthBar, false)
             elseif orientation == "VERTICAL" then
                 frame.missingHealthBar:SetOrientation("VERTICAL")
                 frame.missingHealthBar:SetReverseFill(true)  -- Opposite of health bar
-                frame.missingHealthBar:SetRotatesTexture(true)
+                DF:ApplyBarFillOrientation(frame.missingHealthBar, true)
             elseif orientation == "VERTICAL_INV" then
                 frame.missingHealthBar:SetOrientation("VERTICAL")
                 frame.missingHealthBar:SetReverseFill(false)  -- Opposite of health bar
-                frame.missingHealthBar:SetRotatesTexture(true)
+                DF:ApplyBarFillOrientation(frame.missingHealthBar, true)
             end
         end
     end
@@ -142,9 +225,12 @@ function DF:ApplyFrameLayout(frame)
     local absorbBar = frame.dfAbsorbBar
     if absorbBar then
         local absorbMode = db.absorbBarMode or "OVERLAY"
-        local absorbTex = db.absorbBarTexture or "Interface\\Buttons\\WHITE8x8"
+        -- Same resolution UpdateAbsorb performs. Both run in the same pass, so if
+        -- only one resolved the tiled variant the other would overwrite it.
+        local absorbTex = DF:ResolveBarTextureForFill(db,
+            db.absorbBarTexture or DF.STOCK_BAR_TEXTURE, absorbMode, "absorbBarOrientation")
         local absorbColor = db.absorbBarColor or {r = 0, g = 0.835, b = 1, a = 0.7}
-        
+
         DF:SafeSetStatusBarTexture(absorbBar, absorbTex)
         absorbBar:SetStatusBarColor(absorbColor.r, absorbColor.g, absorbColor.b, absorbColor.a)
         
@@ -166,6 +252,7 @@ function DF:ApplyFrameLayout(frame)
             local orient = db.absorbBarOrientation or "HORIZONTAL"
             absorbBar:SetOrientation(orient)
             absorbBar:SetReverseFill(db.absorbBarReverse or false)
+            DF:ApplyBarFillOrientation(absorbBar, orient == "VERTICAL")
             
             if absorbBar.bg then
                 local bgC = db.absorbBarBackgroundColor or {r = 0, g = 0, b = 0, a = 0.5}
@@ -180,7 +267,7 @@ function DF:ApplyFrameLayout(frame)
     local healAbsorbBar = frame.dfHealAbsorbBar
     if healAbsorbBar then
         local healAbsorbMode = db.healAbsorbBarMode or "OVERLAY"
-        local healAbsorbTex = db.healAbsorbBarTexture or "Interface\\Buttons\\WHITE8x8"
+        local healAbsorbTex = db.healAbsorbBarTexture or DF.STOCK_BAR_TEXTURE
         local healAbsorbColor = db.healAbsorbBarColor or {r = 0.4, g = 0.1, b = 0.1, a = 0.7}
         
         DF:SafeSetStatusBarTexture(healAbsorbBar, healAbsorbTex)
@@ -357,17 +444,6 @@ function DF:ApplyFrameLayout(frame)
     end
     
     -- ========================================
-    -- CENTER STATUS ICON
-    -- ========================================
-    if frame.centerStatusIcon then
-        local centerStatusSize = 16
-        if db.pixelPerfect then
-            centerStatusSize = DF:PixelPerfect(centerStatusSize)
-        end
-        frame.centerStatusIcon:SetSize(centerStatusSize, centerStatusSize)
-    end
-    
-    -- ========================================
     -- RESTED INDICATOR
     -- ========================================
     if frame.restedIndicator then
@@ -389,17 +465,6 @@ function DF:ApplyFrameLayout(frame)
     end
     
     -- ========================================
-    -- MISSING BUFF ICON
-    -- ========================================
-    if frame.missingBuffFrame then
-        local missingBuffSize = db.missingBuffIconSize or 24
-        if db.pixelPerfect then
-            missingBuffSize = DF:PixelPerfect(missingBuffSize)
-        end
-        frame.missingBuffFrame:SetSize(missingBuffSize, missingBuffSize)
-    end
-    
-    -- ========================================
     -- BACKGROUND COLOR & TEXTURE
     -- ========================================
     if frame.background then
@@ -412,11 +477,8 @@ function DF:ApplyFrameLayout(frame)
         else
             -- Textured background - only call SetTexture if texture path changed
             if frame.dfCurrentBgTexture ~= bgTexture then
-                DF:SafeSetTexture(frame.background, bgTexture)
-                frame.background:SetHorizTile(false)
-                frame.background:SetVertTile(false)
+                DF:SafeSetTexture(frame.background, bgTexture)  -- also sets tiling
                 frame.dfCurrentBgTexture = bgTexture
-                frame.dfCurrentBgKey = nil  -- Clear key when switching to textured
             end
             
             -- Ensure SetAlpha is 1.0 for textured backgrounds (alpha controlled via vertex color)
@@ -425,78 +487,27 @@ function DF:ApplyFrameLayout(frame)
         
         -- Delegate color to ElementAppearance for centralized handling
         DF:UpdateBackgroundAppearance(frame)
-        
-        --[[ TODO CLEANUP: Old background color code - now handled by ElementAppearance
-        local bgMode = db.backgroundColorMode or "CUSTOM"
-        
-        -- For BLACK/BLIZZARD mode, treat as CUSTOM with black color
-        -- This ensures identical code path to avoid any flickering differences
-        local effectiveBgMode = bgMode
-        local effectiveBgColor
-        if bgMode == "BLIZZARD" or bgMode == "BLACK" then
-            effectiveBgMode = "CUSTOM"
-            effectiveBgColor = {r = 0, g = 0, b = 0, a = 0.8}
-        end
-        
-        -- Apply texture (use Solid as fallback for ColorTexture behavior)
-        if bgTexture == "Solid" or bgTexture == "" then
-            -- Solid color mode - update cache and use key tracking to prevent flickering
-            frame.dfCurrentBgTexture = "Solid"
-            if effectiveBgMode == "CUSTOM" then
-                local c = effectiveBgColor or db.backgroundColor or {r = 0.1, g = 0.1, b = 0.1, a = 0.8}
-                local key = string.format("CUSTOM:%.2f:%.2f:%.2f:%.2f", c.r, c.g, c.b, c.a or 0.8)
-                if frame.dfCurrentBgKey ~= key then
-                    frame.background:SetColorTexture(c.r, c.g, c.b, c.a or 0.8)
-                    frame.dfCurrentBgKey = key
-                end
-            elseif effectiveBgMode == "CLASS" then
-                local unit = frame.unit
-                local classColor = {r = 0, g = 0, b = 0}
-                if unit and UnitExists(unit) then
-                    local _, class = UnitClass(unit)
-                    classColor = DF:GetClassColor(class)
-                end
-                local bgAlpha = db.backgroundClassAlpha or 0.3
-                local key = string.format("CLASS:%.2f:%.2f:%.2f:%.2f", classColor.r, classColor.g, classColor.b, bgAlpha)
-                if frame.dfCurrentBgKey ~= key then
-                    frame.background:SetColorTexture(classColor.r, classColor.g, classColor.b, bgAlpha)
-                    frame.dfCurrentBgKey = key
-                end
-            end
-        else
-            -- Textured background - only call SetTexture if texture path changed
-            if frame.dfCurrentBgTexture ~= bgTexture then
-                DF:SafeSetTexture(frame.background, bgTexture)
-                frame.background:SetHorizTile(false)
-                frame.background:SetVertTile(false)
-                frame.dfCurrentBgTexture = bgTexture
-                frame.dfCurrentBgKey = nil  -- Clear key when switching to textured
-            end
-            
-            -- Ensure SetAlpha is 1.0 for textured backgrounds (alpha controlled via vertex color)
-            frame.background:SetAlpha(1.0)
-            
-            -- Always update vertex color (includes alpha)
-            if effectiveBgMode == "CUSTOM" then
-                local c = effectiveBgColor or db.backgroundColor or {r = 0.1, g = 0.1, b = 0.1, a = 0.8}
-                frame.background:SetVertexColor(c.r, c.g, c.b, c.a or 0.8)
-            elseif effectiveBgMode == "CLASS" then
-                local unit = frame.unit
-                local classColor = {r = 0, g = 0, b = 0}
-                if unit and UnitExists(unit) then
-                    local _, class = UnitClass(unit)
-                    classColor = DF:GetClassColor(class)
-                end
-                local bgAlpha = db.backgroundClassAlpha or 0.3
-                frame.background:SetVertexColor(classColor.r, classColor.g, classColor.b, bgAlpha)
-            end
-        end
-        --]]
     end
-    
-    -- Apply aura layout
-    DF:ApplyAuraLayout(frame, "BUFF")
-    DF:ApplyAuraLayout(frame, "DEBUFF")
+
+    -- ☠ THE BAR TRIGGER LIVES HERE, NOT ONLY IN DF:UpdateFrame -- and putting it only
+    -- there was a fix that could never run. DF:UpdateAllFrames takes the `headersCreated`
+    -- branch on every modern client and RETURNS out of it (Frames/Init.lua); the
+    -- DF:UpdateFrame calls it was added beside are in the LEGACY arm below that return,
+    -- reachable only on a client with no headers. So a Display Mode change still sat
+    -- unapplied on every party, raid and arena frame until that unit's next
+    -- UNIT_ABSORB / UNIT_HEAL_PREDICTION wandered by -- the exact reported bug, "fixed"
+    -- against a code path the user does not run. (Danders's review, PR #236 B2.)
+    -- ApplyFrameLayout is what the header branch DOES call, per child, so the trigger
+    -- belongs at the end of it: after the fill-swap re-drive above (which is a different
+    -- job -- it re-anchors at the swap so ordering cannot strand a bar) and after the
+    -- geometry those bars anchor to has settled.
+    -- Heal absorb, prediction, absorb LAST -- it chains onto the prediction's segment.
+    -- Cheap on the no-change path: each updater's layout cache short-circuits. Test
+    -- frames are no-ops here by the test-data guards in Frames/Bars.lua; the preview is
+    -- repainted through RefreshTestFramesWithLayout instead.
+    if DF.UpdateHealAbsorb then DF:UpdateHealAbsorb(frame) end
+    if DF.UpdateHealPrediction then DF:UpdateHealPrediction(frame) end
+    if DF.UpdateAbsorb then DF:UpdateAbsorb(frame) end
 end
 
 -- ============================================================
@@ -529,8 +540,89 @@ function DF:UpdateUnitFrame(frame, source)
     -- ========================================
     -- OFFLINE CHECK
     -- ========================================
+    -- ☠ PLAYERS ONLY. An NPC has no connection, so UnitIsConnected reads false
+    -- for it — and a pinned NPC (Lura's healable crystals) rendered as an
+    -- offline player: "Offline" status text, forced-full grey bar. Worse, no
+    -- UNIT_CONNECTION ever fires for an NPC, so nothing but a roster refresh
+    -- re-evaluated the frame. Only a player can be offline.
+
+    -- ★★ VISIBILITY LATCH EDGE (restored 2026-08-30 — see
+    -- AuraContainer.SetUnitVisibilityLatched for the whole story). Sits ABOVE the
+    -- offline and dead branches on purpose: both return early, and a unit in another
+    -- instance can be alive, dead or offline — gating the probe behind either branch
+    -- would miss most of the cases it exists for.
+    --
+    -- ⚠ FULL-UPDATE PATH ONLY, deliberately NOT UpdateHealthFast's twin (where the death
+    -- latch does have a belt). An instance crossing is not a health event; it arrives
+    -- with roster/zone traffic, which drives this path. Probing UnitIsVisible on every
+    -- UNIT_HEALTH tick for up to 40 units would be a real per-tick cost for a state that
+    -- changes a handful of times per session. Cost of that choice: the latch can be one
+    -- full-update cycle late, which is acceptable for a persistent condition.
+    --
+    -- ☠ FAIL-SAFE, WHICH IS THE OPPOSITE OF THE ASSIST GATE'S RULE: latch ONLY on a
+    -- definite, non-secret FALSE. Any doubt — pcall failure, a secret value, the API
+    -- missing — leaves the unit SHOWN. Blanking a healthy player's auras on a bad read
+    -- is far worse than the leak this closes.
+    -- ⚠ issecretvalue FIRST, as its own statement: `okv and not vis` would boolean-test a
+    -- secret before the guard could run — the exact bug fixed in AuraContainer.lua:844.
+    -- ⚠ You are always visible to yourself, so the own-unit case never latches. UnitIsUnit,
+    -- not a string compare: in raid layouts your own token is "raidN", so `unit ==
+    -- "player"` silently never matched your own frame.
+    if DF.AuraContainer and DF.AuraContainer.SetUnitVisibilityLatched and UnitExists(unit) then
+        local invisible = false
+        -- ☠☠ THE SELF-EXEMPTION WAS A STATE TEST, AND IT RACED. `UnitIsUnit(unit,
+        -- "player")` answers FALSE for your OWN raidN token in the window after a reload
+        -- where UnitExists is already true and the roster has not resolved — so the
+        -- branch ran on yourself and latched you. Field, Krathe 2026-09-07: "--- UI
+        -- Reload ---" at 19:19:57, "visibility latch ON unit=raid9" — his own token — at
+        -- 19:19:58, one second later. Joining a raid is exactly when this window opens.
+        -- ⚠ Review note (2026-09-09): the same trail also reads as raid9 being a DIFFERENT,
+        -- out-of-range player at 19:19:58 who became him after the shuffle — in which case
+        -- a plain GUID that differs latches exactly as UnitIsUnit did. This gate is a
+        -- fail-safe, not a proven cure; the derive-not-store actuation in AuraContainer is
+        -- what heals a stranded latch either way.
+        -- ⇒ Require the identity to have RESOLVED before trusting any answer, and treat
+        -- unresolved as "not latchable". Two GUIDs that both read back as plain strings
+        -- are settled; anything else (nil during roster build, a secret under identity
+        -- restriction, a pcall failure) leaves the unit SHOWN, which is this latch's
+        -- standing rule — blanking a healthy player is worse than the leak it closes.
+        -- ⚠ issecretvalue FIRST and as its own statement, on BOTH values: UnitGUID is
+        -- SecretWhenUnitIdentityRestricted, so comparing two of them unguarded throws.
+        if not playerGUID then
+            local okMine, g = pcall(UnitGUID, "player")
+            local gSecret = issecretvalue and issecretvalue(g) or false
+            if okMine and not gSecret and type(g) == "string" then playerGUID = g end
+        end
+        local myGUID = playerGUID
+        local okThem, uGUID = pcall(UnitGUID, unit)
+        local themSecret = issecretvalue and issecretvalue(uGUID) or false
+        local settled = myGUID and okThem and not themSecret and type(uGUID) == "string"
+        if settled and uGUID ~= myGUID then
+            local okv, vis = pcall(UnitIsVisible, unit)
+            local secret = issecretvalue and issecretvalue(vis) or false
+            if okv and not secret and not vis then invisible = true end
+        end
+        -- ☠☠ THE EDGE IS KEYED ON THE UNIT, NOT ON THE FRAME. This first shipped
+        -- comparing against a per-FRAME `frame.dfLastKnownInvisible`, and frames are
+        -- REUSED: a roster shuffle or a sort moves a frame from one unit to another and
+        -- the edge state travels with the FRAME while the latch registry is keyed by
+        -- UNIT. The two desynchronise immediately, and the failure is one-way fatal —
+        -- a unit latched ON by a frame that then moved away has NO edge left to clear
+        -- it, because the frame now showing it already reads "not invisible" and so
+        -- never fires a transition. That unit's rows stay parked until a reload.
+        -- ☠ Caught in the field within one session (Krathe, 2026-08-30): the gate trail
+        -- shows "latch ON unit=party3" with no matching OFF, plus an "OFF unit=party4"
+        -- that never had an ON — the same desync in both directions.
+        -- Comparing against the registry makes the state single-sourced and
+        -- self-healing: whichever frame asks next reaches the same answer.
+        local wasLatched = (invisibleUnits and invisibleUnits[unit]) and true or false
+        if invisible ~= wasLatched then
+            DF.AuraContainer.SetUnitVisibilityLatched(unit, invisible or nil)
+        end
+    end
+
     local isConnected = UnitIsConnected(unit)
-    if not isConnected then
+    if not isConnected and UnitIsPlayer(unit) then
         -- Show offline state
         if frame.healthBar then
             -- FIX: Use SetMinMaxValues(0, 100) + SetValue(100) to match UpdateHealthFast.
@@ -538,8 +630,6 @@ function DF:UpdateUnitFrame(frame, source)
             -- 1% health if the bar range was 0-100 from a prior SetHealthBarValue call.
             frame.healthBar:SetMinMaxValues(0, 100)
             frame.healthBar:SetValue(100)
-            -- TODO CLEANUP: Color now handled by ElementAppearance via ApplyDeadFade
-            -- frame.healthBar:SetStatusBarColor(0.5, 0.5, 0.5, 1)
         end
         if frame.nameText then
             if hideLegacyText then
@@ -557,15 +647,13 @@ function DF:UpdateUnitFrame(frame, source)
                 end
                 frame.nameText:SetText(name)
                 frame.nameText:Show()
-                -- TODO CLEANUP: Color now handled by ElementAppearance via ApplyDeadFade
-                -- frame.nameText:SetTextColor(0.5, 0.5, 0.5, 1)
             end
         end
         if frame.statusText then
             if hideLegacyText or db.statusTextEnabled == false then
                 frame.statusText:Hide()
             else
-                frame.statusText:SetText("Offline")
+                frame.statusText:SetText(L["Offline"])
                 frame.statusText:Show()
             end
         end
@@ -588,6 +676,14 @@ function DF:UpdateUnitFrame(frame, source)
         -- Apply dead fade for offline units
         DF:ApplyDeadFade(frame, "Offline")
         frame.dfLastKnownConnected = false
+        -- ☠ This branch RETURNS, so the Text Designer render and the
+        -- missing-buff visibility gate further down this function are never
+        -- reached. Without them the TD keeps painting the last ALIVE state
+        -- (a blank status) and the badge keeps claiming "missing" on a unit
+        -- that can no longer be buffed — the field-reported follower-dungeon
+        -- bug. Both are no-ops when nothing changed.
+        if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "all") end
+        if DF.RefreshMissingBuffVisibility then DF:RefreshMissingBuffVisibility(frame) end
         return
     end
 
@@ -601,8 +697,6 @@ function DF:UpdateUnitFrame(frame, source)
         if frame.healthBar then
             frame.healthBar:SetMinMaxValues(0, 100)
             frame.healthBar:SetValue(0)
-            -- TODO CLEANUP: Color now handled by ElementAppearance via ApplyDeadFade
-            -- frame.healthBar:SetStatusBarColor(0.3, 0.3, 0.3, 1)
         end
         if frame.nameText then
             if hideLegacyText then
@@ -620,15 +714,13 @@ function DF:UpdateUnitFrame(frame, source)
                 end
                 frame.nameText:SetText(name)
                 frame.nameText:Show()
-                -- TODO CLEANUP: Color now handled by ElementAppearance via ApplyDeadFade
-                -- frame.nameText:SetTextColor(0.5, 0.5, 0.5, 1)
             end
         end
         if frame.statusText then
             if hideLegacyText or db.statusTextEnabled == false then
                 frame.statusText:Hide()
             else
-                frame.statusText:SetText(isGhost and "Ghost" or "Dead")
+                frame.statusText:SetText(isGhost and L["Ghost"] or L["Dead"])
                 frame.statusText:Show()
             end
         end
@@ -654,12 +746,45 @@ function DF:UpdateUnitFrame(frame, source)
         DF:UpdateRaidTargetIcon(frame)
         -- Apply dead fade for dead/ghost units
         DF:ApplyDeadFade(frame, "Dead")
+        -- ☠ DEATH LATCH belt (#1043): a frame can be handed an already-dead
+        -- unit by a roster shuffle before any UNIT_HEALTH tick reaches the
+        -- fast path — edge-detect here too so the corpse never shows the
+        -- previous occupant's (or pre-death) icon set. Same flag as the fast
+        -- path, so the alive edge there clears both.
+        frame.dfLastKnownDead = true
+        -- ☠ THE LATCH EDGE IS KEYED ON THE UNIT, the frame flag only on the FRAME.
+        -- See the fast path's alive edge for the failure this prevents.
+        if deathLatchedUnits and not deathLatchedUnits[unit] then
+            local set = DF.AuraContainer.SetUnitDeathLatched
+            if set then set(unit, true) end
+        end
+        -- See the note on the offline branch above: this return skips the TD
+        -- render and the missing-buff gate, which is why "Dead" never appeared
+        -- while the Text Designer owned the text.
+        if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "all") end
+        if DF.RefreshMissingBuffVisibility then DF:RefreshMissingBuffVisibility(frame) end
         return
     end
-    
+
     -- Unit is alive and connected - reset dead fade if it was applied
     DF:ResetDeadFade(frame)
+    -- Alive edge (full-update twin of the fast path's): clear the death latch so the
+    -- rows come back re-parsed. ☠ Gated on the REGISTRY, not on frame.dfLastKnownDead —
+    -- see the fast path's alive edge for why the frame flag cannot decide this.
+    if deathLatchedUnits and deathLatchedUnits[unit] then
+        local set = DF.AuraContainer.SetUnitDeathLatched
+        if set then set(unit, nil) end
+    end
+    frame.dfLastKnownDead = nil
     frame.dfLastKnownConnected = true
+    -- ☠ RE-ASK THE MISSING-BUFF GATE ON THE ALIVE PATH — see the fast path's alive
+    -- edge for the wipe mechanism (rez with no buffs = no aura event = nothing else
+    -- re-shows the strip). Unconditional here on purpose: this path is event-driven
+    -- (roster/PEW), the function no-ops when nothing changed, and an unconditional
+    -- call also heals the OBSERVER-side case — strips hidden because YOU were a
+    -- ghost (UnitCanAssist false for everyone) on frames that never had a dead edge
+    -- of their own.
+    if DF.RefreshMissingBuffVisibility then DF:RefreshMissingBuffVisibility(frame) end
 
     -- Clear status text for alive units
     if frame.statusText then
@@ -673,45 +798,11 @@ function DF:UpdateUnitFrame(frame, source)
     if frame.healthBar then
         -- Use helper function that handles CurveConstants fallback
         DF.SetHealthBarValue(frame.healthBar, unit, frame)
-        
+        -- Feed the Aura Designer filled health-mirror bar (render-side passthrough only)
+
         -- Delegate color to ElementAppearance for centralized handling
         -- This prevents conflicts between multiple code paths trying to set color
         DF:UpdateHealthBarAppearance(frame)
-        
-        --[[ TODO CLEANUP: Old color code - now handled by ElementAppearance
-        -- Skip color setting if aggro color override is active
-        if not (frame.dfAggroActive and frame.dfAggroColor) then
-            -- Health color based on mode
-            local colorMode = db.healthColorMode or "CLASS"
-            local _, class = UnitClass(unit)
-            local classColor = DF:GetClassColor(class)
-            local alpha = db.classColorAlpha or 1.0
-            
-            if colorMode == "CLASS" then
-                frame.healthBar:SetStatusBarColor(classColor.r, classColor.g, classColor.b, alpha)
-            elseif colorMode == "PERCENT" then
-                -- Use UnitHealthPercent with a curve as 3rd arg - returns color directly
-                local curve = DF:GetCurveForUnit(unit, db)
-                if curve and UnitHealthPercent then
-                    local color = UnitHealthPercent(unit, true, curve)
-                    if color then
-                        local tex = frame.healthBar:GetStatusBarTexture()
-                        if tex then
-                            tex:SetVertexColor(color:GetRGB())
-                            tex:SetAlpha(alpha)
-                        end
-                    else
-                        frame.healthBar:SetStatusBarColor(classColor.r, classColor.g, classColor.b, alpha)
-                    end
-                else
-                    frame.healthBar:SetStatusBarColor(classColor.r, classColor.g, classColor.b, alpha)
-                end
-            elseif colorMode == "CUSTOM" then
-                local c = db.healthColor or {r = 0.2, g = 0.8, b = 0.2, a = 1}
-                frame.healthBar:SetStatusBarColor(c.r, c.g, c.b, c.a or 1)
-            end
-        end
-        --]]
     end
     
     -- ========================================
@@ -727,73 +818,7 @@ function DF:UpdateUnitFrame(frame, source)
     -- Delegate to ElementAppearance for centralized handling
     -- This prevents conflicts between Update.lua, Colors.lua, and Range.lua
     DF:UpdateBackgroundAppearance(frame)
-    
-    --[[ TODO CLEANUP: Old background color code - now handled by ElementAppearance
-    if frame.background then
-        local bgMode = db.backgroundColorMode or "CUSTOM"
-        local bgTexture = db.backgroundTexture or "Solid"
-        
-        -- For BLACK/BLIZZARD mode, treat as CUSTOM with black color
-        -- This ensures identical code path to avoid any flickering differences
-        local effectiveBgMode = bgMode
-        local effectiveBgColor
-        if bgMode == "BLIZZARD" or bgMode == "BLACK" then
-            effectiveBgMode = "CUSTOM"
-            effectiveBgColor = {r = 0, g = 0, b = 0, a = 0.8}
-        end
-        
-        -- Apply texture (use Solid as fallback for ColorTexture behavior)
-        if bgTexture == "Solid" or bgTexture == "" then
-            -- Solid color mode - only update if texture type changed
-            if frame.dfCurrentBgTexture ~= "Solid" then
-                frame.dfCurrentBgTexture = "Solid"
-            end
-            -- Use key tracking to prevent flickering from repeated SetColorTexture calls
-            if effectiveBgMode == "CUSTOM" then
-                local c = effectiveBgColor or db.backgroundColor or {r = 0.1, g = 0.1, b = 0.1, a = 0.8}
-                local key = string.format("CUSTOM:%.2f:%.2f:%.2f:%.2f", c.r, c.g, c.b, c.a or 0.8)
-                if frame.dfCurrentBgKey ~= key then
-                    frame.background:SetColorTexture(c.r, c.g, c.b, c.a or 0.8)
-                    frame.dfCurrentBgKey = key
-                end
-            elseif effectiveBgMode == "CLASS" then
-                local _, class = UnitClass(unit)
-                local classColor = DF:GetClassColor(class)
-                local bgAlpha = db.backgroundClassAlpha or 0.3
-                local key = string.format("CLASS:%.2f:%.2f:%.2f:%.2f", classColor.r, classColor.g, classColor.b, bgAlpha)
-                if frame.dfCurrentBgKey ~= key then
-                    frame.background:SetColorTexture(classColor.r, classColor.g, classColor.b, bgAlpha)
-                    frame.dfCurrentBgKey = key
-                end
-            end
-        else
-            -- Textured background - only call SetTexture if texture path changed
-            -- This prevents flickering on every health update
-            if frame.dfCurrentBgTexture ~= bgTexture then
-                DF:SafeSetTexture(frame.background, bgTexture)
-                frame.background:SetHorizTile(false)
-                frame.background:SetVertTile(false)
-                frame.dfCurrentBgTexture = bgTexture
-                frame.dfCurrentBgKey = nil  -- Clear key when switching to textured
-                -- Reset SetAlpha to 1.0 when texture changes so only vertex color controls alpha
-                frame.background:SetAlpha(1.0)
-            end
-            
-            -- Always update vertex color (this doesn't cause flicker)
-            -- Alpha is controlled entirely through vertex color for textured backgrounds
-            if effectiveBgMode == "CUSTOM" then
-                local c = effectiveBgColor or db.backgroundColor or {r = 0.1, g = 0.1, b = 0.1, a = 0.8}
-                frame.background:SetVertexColor(c.r, c.g, c.b, c.a or 0.8)
-            elseif effectiveBgMode == "CLASS" then
-                local _, class = UnitClass(unit)
-                local classColor = DF:GetClassColor(class)
-                local bgAlpha = db.backgroundClassAlpha or 0.3
-                frame.background:SetVertexColor(classColor.r, classColor.g, classColor.b, bgAlpha)
-            end
-        end
-    end
-    --]]
-    
+
     -- ========================================
     -- NAME
     -- ========================================
@@ -802,73 +827,17 @@ function DF:UpdateUnitFrame(frame, source)
     -- ========================================
     -- HEALTH TEXT
     -- ========================================
-    if frame.healthText then
-        local format = db.healthTextFormat or "PERCENT"
-        if hideLegacyText or format == "NONE" then
-            frame.healthText:Hide()
-        else
-            if format == "PERCENT" then
-                local pct = DF.GetSafeHealthPercent(unit)
-                local pctFmt = db.healthTextHidePercent and "%.0f" or "%.0f%%"
-                frame.healthText:SetFormattedText(pctFmt, pct)
-            elseif format == "CURRENT" then
-                local curr = UnitHealth(unit, true)
-                if curr then
-                    if db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetText(AbbreviateNumbers(curr))
-                    else
-                        frame.healthText:SetFormattedText("%s", curr)
-                    end
-                end
-            elseif format == "DEFICIT" then
-                local deficit = UnitHealthMissing(unit, true)
-                if deficit then
-                    if C_StringUtil and C_StringUtil.TruncateWhenZero and C_StringUtil.WrapString then
-                        frame.healthText:SetText(C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(deficit), "-"))
-                        if db.healthTextAbbreviate and AbbreviateNumbers and frame.healthText:GetText() then
-                            frame.healthText:SetFormattedText("-%s", AbbreviateNumbers(deficit))
-                        end
-                    elseif db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetFormattedText("-%s", AbbreviateNumbers(deficit))
-                    else
-                        frame.healthText:SetFormattedText("-%s", deficit)
-                    end
-                end
-            elseif format == "CURRENTMAX" then
-                local curr = UnitHealth(unit, true)
-                local max = UnitHealthMax(unit, true)
-                if curr and max then
-                    if db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetFormattedText("%s/%s", AbbreviateNumbers(curr), AbbreviateNumbers(max))
-                    else
-                        frame.healthText:SetFormattedText("%s/%s", curr, max)
-                    end
-                end
-            end
-            frame.healthText:Show()
-        end
-    end
+    DF:ApplyHealthText(frame, db, hideLegacyText)
 
     -- ========================================
     -- POWER BAR
     -- ========================================
-    local showPower = DF:ShouldShowResourceBar(unit, db)
+    -- `frame` last: the gate reads isPinnedFrame off it for the solo-bypass scope.
+    local showPower = DF:ShouldShowResourceBar(unit, db, nil, nil, nil, frame)
 
     -- Health bar positioning (resource bar is floating, doesn't affect health bar size)
-    if frame.healthBar then
-        local padding = db.framePadding or 0
-        frame.healthBar:ClearAllPoints()
-        frame.healthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-        frame.healthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-        -- Keep the missing-health overlay inside the padding too (anchored once
-        -- at creation, so it would otherwise sit over the padding after a change).
-        if frame.missingHealthBar then
-            frame.missingHealthBar:ClearAllPoints()
-            frame.missingHealthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-            frame.missingHealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-        end
-    end
-    
+    DF:AnchorHealthBarsToPadding(frame, db)
+
     if frame.dfPowerBar then
         if showPower then
             local power = UnitPower(unit)
@@ -938,15 +907,6 @@ function DF:UpdateUnitFrame(frame, source)
         DF:UpdateDispelGradientHealth(frame)
     end
     
-    -- Update my buff gradient if it's tracking current health
-    if DF.UpdateMyBuffGradientHealth then
-        DF:UpdateMyBuffGradientHealth(frame)
-    end
-
-    -- Update AD tint overlay if it's tracking current health
-    if DF.UpdateADTintHealth then
-        DF:UpdateADTintHealth(frame)
-    end
 
     -- ========================================
     -- RANGE CHECK
@@ -997,8 +957,10 @@ function DF:UpdateHealthFast(frame)
     -- ========================================
     -- OFFLINE CHECK
     -- ========================================
+    -- ☠ PLAYERS ONLY — see the twin branch in UpdateUnitFrame. An NPC has no
+    -- connection and never fires UNIT_CONNECTION, so this branch would stick.
     local isConnected = UnitIsConnected(unit)
-    if not isConnected then
+    if not isConnected and UnitIsPlayer(unit) then
         if frame.healthBar then
             frame.healthBar:SetMinMaxValues(0, 100)
             frame.healthBar:SetValue(100)
@@ -1007,7 +969,7 @@ function DF:UpdateHealthFast(frame)
             if hideLegacyText or db.statusTextEnabled == false then
                 frame.statusText:Hide()
             else
-                frame.statusText:SetText("Offline")
+                frame.statusText:SetText(L["Offline"])
                 frame.statusText:Show()
             end
         end
@@ -1029,6 +991,9 @@ function DF:UpdateHealthFast(frame)
         end
         DF:ApplyDeadFade(frame, "Offline")
         frame.dfLastKnownConnected = false
+        -- Same early-return gap as UpdateUnitFrame (see the note there).
+        if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "all") end
+        if DF.RefreshMissingBuffVisibility then DF:RefreshMissingBuffVisibility(frame) end
         return
     end
 
@@ -1047,7 +1012,7 @@ function DF:UpdateHealthFast(frame)
             if hideLegacyText or db.statusTextEnabled == false then
                 frame.statusText:Hide()
             else
-                frame.statusText:SetText(isGhost and "Ghost" or "Dead")
+                frame.statusText:SetText(isGhost and L["Ghost"] or L["Dead"])
                 frame.statusText:Show()
             end
         end
@@ -1072,17 +1037,67 @@ function DF:UpdateHealthFast(frame)
         -- UNIT_AURA on death so the cache stays stale; flushing once is enough.
         -- The edge-detect flag prevents re-running the full AD engine on every
         -- subsequent UNIT_HEALTH tick while the unit stays dead (e.g. wipe spam).
+        -- ⚠ TWO DIFFERENT JOBS, TWO DIFFERENT KEYS. The frame flag stays FRAME-local:
+        -- it throttles the full AD engine to the first dead tick (wipe spam would
+        -- otherwise re-run it every UNIT_HEALTH). The LATCH is unit state and is keyed
+        -- on the unit — see the alive edge below.
         if not frame.dfLastKnownDead then
             frame.dfLastKnownDead = true
             if DF.UpdateAuras_Enhanced then DF:UpdateAuras_Enhanced(frame) end
         end
+        -- ☠ DEATH LATCH (#1043): death strips auras with NO aura event, so
+        -- the native containers keep painting the pre-death icon set on the
+        -- corpse. Latch this unit's aura handles hidden; the alive edge
+        -- below clears the latch and re-parses.
+        if deathLatchedUnits and not deathLatchedUnits[unit] then
+            local set = DF.AuraContainer.SetUnitDeathLatched
+            if set then set(unit, true) end
+        end
+        -- Same early-return gap as UpdateUnitFrame. Note the comment above: WoW
+        -- does not fire UNIT_AURA on death, which is exactly why the aura-driven
+        -- missing-buff gate never re-ran on its own. Both calls are no-ops when
+        -- the state is unchanged, so they are safe on this per-tick path.
+        if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "all") end
+        if DF.RefreshMissingBuffVisibility then DF:RefreshMissingBuffVisibility(frame) end
         return
     end
 
     -- Unit is alive and connected - reset dead fade if it was applied
     DF:ResetDeadFade(frame)
+    -- ☠ THE ALIVE/RECONNECT EDGE MUST RE-ASK THE MISSING-BUFF GATE. The dead and
+    -- offline branches above both call RefreshMissingBuffVisibility (hide), and no
+    -- alive path anywhere did — the only other re-show route is the factory drive,
+    -- which runs on UNIT_AURA. A player rezzing after a wipe has NO buffs and nobody
+    -- buffing yet, so the very state the badge exists to report produces no aura
+    -- event to wake it: every strip stayed hidden until /reload. A mid-fight battle
+    -- rez worked by accident — the rez lands auras, and that event re-drove it.
+    -- Edge-gated HERE because this is the per-tick path; the full-update twin calls
+    -- it unconditionally (event-driven, and the function no-ops when unchanged).
+    local wasGone = frame.dfLastKnownDead or frame.dfLastKnownConnected == false
+    -- Alive edge: clear the death latch — the rows come back re-parsed (the latch
+    -- clear bounces the containers; see _setDeathLatch).
+    --
+    -- ☠☠ GATED ON THE REGISTRY, NOT ON frame.dfLastKnownDead. The latch is UNIT state
+    -- and the frame flag is FRAME state, and frames are REUSED — a roster shuffle or a
+    -- sort hands a frame to a different unit and the two desynchronise. The dying half
+    -- self-heals (any frame seeing a dead unit re-latches), but reviving did NOT: a unit
+    -- latched while on frame A, then moved to frame B, revives with frame B's flag
+    -- never having been set, so the old `if frame.dfLastKnownDead` never fired and the
+    -- unit stayed latched — its auras hidden after the rez until a reload.
+    -- ⚠ Found by analogy, not in the field: the VISIBILITY latch shipped with the exact
+    -- same two-source defect and was caught in one session by an orphaned "latch ON" in
+    -- the gate trail (party3, 2026-08-30). This is the same shape, one branch over.
+    -- ⚠ One table lookup per tick on the live path. Cheap, and the alternative is a
+    -- class of bug that only a reload clears.
+    if deathLatchedUnits and deathLatchedUnits[unit] then
+        local set = DF.AuraContainer.SetUnitDeathLatched
+        if set then set(unit, nil) end
+    end
     frame.dfLastKnownDead = nil
     frame.dfLastKnownConnected = true
+    if wasGone and DF.RefreshMissingBuffVisibility then
+        DF:RefreshMissingBuffVisibility(frame)
+    end
 
     -- Clear resurrection icon if unit was pending a res and is now alive
     if DF.HasPendingResurrection and DF:HasPendingResurrection(unit) then
@@ -1115,52 +1130,7 @@ function DF:UpdateHealthFast(frame)
     -- ========================================
     -- HEALTH TEXT
     -- ========================================
-    if frame.healthText then
-        local fmt = db.healthTextFormat or "PERCENT"
-        if hideLegacyText or fmt == "NONE" then
-            frame.healthText:Hide()
-        else
-            if fmt == "PERCENT" then
-                local pct = DF.GetSafeHealthPercent(unit)
-                local pctFmt = db.healthTextHidePercent and "%.0f" or "%.0f%%"
-                frame.healthText:SetFormattedText(pctFmt, pct)
-            elseif fmt == "CURRENT" then
-                local curr = UnitHealth(unit, true)
-                if curr then
-                    if db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetText(AbbreviateNumbers(curr))
-                    else
-                        frame.healthText:SetFormattedText("%s", curr)
-                    end
-                end
-            elseif fmt == "DEFICIT" then
-                local deficit = UnitHealthMissing(unit, true)
-                if deficit then
-                    if C_StringUtil and C_StringUtil.TruncateWhenZero and C_StringUtil.WrapString then
-                        frame.healthText:SetText(C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(deficit), "-"))
-                        if db.healthTextAbbreviate and AbbreviateNumbers and frame.healthText:GetText() then
-                            frame.healthText:SetFormattedText("-%s", AbbreviateNumbers(deficit))
-                        end
-                    elseif db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetFormattedText("-%s", AbbreviateNumbers(deficit))
-                    else
-                        frame.healthText:SetFormattedText("-%s", deficit)
-                    end
-                end
-            elseif fmt == "CURRENTMAX" then
-                local curr = UnitHealth(unit, true)
-                local maxHp = UnitHealthMax(unit, true)
-                if curr and maxHp then
-                    if db.healthTextAbbreviate and AbbreviateNumbers then
-                        frame.healthText:SetFormattedText("%s/%s", AbbreviateNumbers(curr), AbbreviateNumbers(maxHp))
-                    else
-                        frame.healthText:SetFormattedText("%s/%s", curr, maxHp)
-                    end
-                end
-            end
-            frame.healthText:Show()
-        end
-    end
+    DF:ApplyHealthText(frame, db, hideLegacyText)
 
     -- ========================================
     -- ABSORB / HEAL ABSORB / HEAL PREDICTION
@@ -1201,15 +1171,6 @@ function DF:UpdateHealthFast(frame)
         DF:UpdateDispelGradientHealth(frame)
     end
     
-    -- Update my buff gradient if it's tracking current health
-    if DF.UpdateMyBuffGradientHealth then
-        DF:UpdateMyBuffGradientHealth(frame)
-    end
-
-    -- Update AD tint overlay if it's tracking current health
-    if DF.UpdateADTintHealth then
-        DF:UpdateADTintHealth(frame)
-    end
     -- NOTE: the TextDesigner "health" refresh is driven from the central
     -- event dispatcher (Frames/Headers.lua), not here. UpdateHealthFast has
     -- fast-path early returns (e.g. lines ~1024/1071) that a tail hook would
@@ -1234,8 +1195,9 @@ function DF:UpdatePower(frame)
     local unit = frame.unit
     local db = DF:GetFrameDB(frame)
     
-    -- Check if power bar should be shown (uses centralized role filter)
-    local showPower = DF:ShouldShowResourceBar(unit, db)
+    -- Check if power bar should be shown (uses centralized role filter).
+    -- `frame` last: the gate reads isPinnedFrame off it for the solo-bypass scope.
+    local showPower = DF:ShouldShowResourceBar(unit, db, nil, nil, nil, frame)
 
     if not showPower then
         frame.dfPowerBar:Hide()
@@ -1281,676 +1243,43 @@ function DF:UpdateFrame(frame)
         -- Also call aura update and other party-specific updates
         DF:UpdateAuras(frame)
         DF:UpdateReadyCheckIcon(frame)
+        if DF.UpdatePingIcon then DF:UpdatePingIcon(frame) end
         DF:UpdateCenterStatusIcon(frame)
         -- Explicit power bar update (in case UpdateUnitFrame early-exited)
         if DF.UpdatePower then
             DF:UpdatePower(frame)
         end
     end
+
+    -- ☠ THE HEALTH-ATTACHED BARS WERE MISSING FROM THIS PASS. This is the per-frame
+    -- worker behind DF:UpdateAllFrames -- the callback every absorb / heal-absorb /
+    -- heal-prediction OPTION runs -- and without these calls a Display Mode change sat
+    -- unapplied on live frames until each unit's next UNIT_ABSORB / UNIT_HEAL_PREDICTION
+    -- event wandered by, which for a unit with a static shield is "a while" (reported
+    -- 2026-08-14). The absorb's layout cache invalidates on the mode change and its
+    -- fast path makes the no-change case cheap; what was missing was any TRIGGER.
+    -- Heal absorb, prediction, absorb LAST (it chains onto the prediction). On test
+    -- frames these are no-ops by the test-data guards -- the test branch of
+    -- UpdateAllFrames repaints those through RefreshTestFramesWithLayout.
+    if DF.UpdateHealAbsorb then DF:UpdateHealAbsorb(frame) end
+    if DF.UpdateHealPrediction then DF:UpdateHealPrediction(frame) end
+    if DF.UpdateAbsorb then DF:UpdateAbsorb(frame) end
 end
 
-function DF:UpdateHealth(frame)
-    if not frame or not frame.unit then return end
-    
-    local unit = frame.unit
-
-    -- Only process player and party units
-    if unit ~= "player" and not unit:match("^party%d$") then
-        return
-    end
-
-    local db = DF:GetDB()
-
-    -- TD legacy-text suppression: force statusText/healthText hidden when ON.
-    local hideLegacyText = DF:IsLegacyTextHidden(frame)
-
-    -- Check for status conditions (Dead, Offline, AFK)
-    local isDead = UnitIsDeadOrGhost(unit)
-    local isOffline = not UnitIsConnected(unit)
-
-    if isDead or isOffline then
-        -- Determine status type for dead-specific styling
-        local statusType = isOffline and "Offline" or "Dead"
-
-        -- Show status text if enabled
-        if db.statusTextEnabled and frame.statusText then
-            if hideLegacyText then
-                frame.statusText:Hide()
-                if frame.healthText then frame.healthText:Hide() end
-            else
-                DF:StyleStatusText(frame)
-                if isOffline then
-                    frame.statusText:SetText("Offline")
-                elseif isDead then
-                    frame.statusText:SetText("Dead")
-                end
-                frame.statusText:Show()
-                frame.healthText:Hide()
-            end
-        end
-
-        -- Update health bar for dead/offline unit using helper
-        DF.SetHealthBarValue(frame.healthBar, unit, frame)
-        DF:ApplyHealthColors(frame)
-
-        -- Update missing health bar for dead/offline unit
-        if frame.missingHealthBar then
-            DF.SetMissingHealthBarValue(frame.missingHealthBar, unit, frame)
-        end
-
-        -- Apply dead fade with status type
-        DF:ApplyDeadFade(frame, statusType)
-        return
-    end
-
-    -- Unit is alive - reset dead fade if it was applied
-    DF:ResetDeadFade(frame)
-
-    -- Hide status text, show health text
-    if frame.statusText then
-        frame.statusText:SetText("")
-        frame.statusText:Hide()
-    end
-    if hideLegacyText then
-        if frame.healthText then frame.healthText:Hide() end
-    else
-        frame.healthText:Show()
-    end
-    
-    -- Update health bar using helper
-    DF.SetHealthBarValue(frame.healthBar, unit, frame)
-    
-    -- Update missing health bar
-    if frame.missingHealthBar then
-        DF.SetMissingHealthBarValue(frame.missingHealthBar, unit, frame)
-    end
-    
-    -- Update health text
-    local format = db.healthTextFormat or "PERCENT"
-
-    if hideLegacyText or format == "NONE" then
-        frame.healthText:SetText("")
-    else
-        -- Helper for abbreviation - uses Blizzard APIs which handle secret values
-        local function FormatValue(val)
-            if not val then return val end
-            if db.healthTextAbbreviate then
-                if AbbreviateNumbers then
-                    return AbbreviateNumbers(val)
-                elseif AbbreviateLargeNumbers then
-                    return AbbreviateLargeNumbers(val)
-                end
-            end
-            return val
-        end
-        
-        -- Health text formatting
-        if format == "PERCENT" then
-            local p = DF.GetSafeHealthPercent(unit)
-            local pctFmt = db.healthTextHidePercent and "%.0f" or "%.0f%%"
-            frame.healthText:SetFormattedText(pctFmt, p)
-        elseif format == "DEFICIT" then
-            local miss = UnitHealthMissing(unit, true)
-            
-            if miss then
-                if C_StringUtil and C_StringUtil.TruncateWhenZero and C_StringUtil.WrapString then
-                    frame.healthText:SetText(C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(miss), "-"))
-                    if db.healthTextAbbreviate and frame.healthText:GetText() then
-                        frame.healthText:SetFormattedText("-%s", FormatValue(miss))
-                    end
-                elseif db.healthTextAbbreviate then
-                    frame.healthText:SetFormattedText("-%s", FormatValue(miss))
-                else
-                    frame.healthText:SetFormattedText("-%s", miss)
-                end
-            end
-        elseif format == "CURRENT" then
-            local curr = UnitHealth(unit, true)
-            if curr then
-                frame.healthText:SetFormattedText("%s", FormatValue(curr))
-            end
-        elseif format == "CURRENTMAX" then
-            local curr = UnitHealth(unit, true)
-            local max = UnitHealthMax(unit, true)
-            if curr and max then
-                frame.healthText:SetFormattedText("%s / %s", FormatValue(curr), FormatValue(max))
-            end
-        end
-    end
-    
-    -- Update dispel gradient if it's tracking health
-    if DF.UpdateDispelGradientHealth then
-        DF:UpdateDispelGradientHealth(frame)
-    end
-    
-    -- Update my buff gradient if it's tracking current health
-    if DF.UpdateMyBuffGradientHealth then
-        DF:UpdateMyBuffGradientHealth(frame)
-    end
-
-    -- Update AD tint overlay if it's tracking current health
-    if DF.UpdateADTintHealth then
-        DF:UpdateADTintHealth(frame)
-    end
-
-    -- Apply colors
-    DF:ApplyHealthColors(frame)
-
-    if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "health") end
-end
+-- (Removed 2026-08-04) DF:UpdateHealth -- 142 lines, ZERO callers anywhere in either
+-- addon: only its own definition, a Profiler wrap-array string and two comments that
+-- named it as the health driver. The live driver is DF:UpdateHealthFast, dispatched
+-- from Frames/Headers.lua. It also owned two of the four (now removed) health-mirror
+-- feed calls, which made the mirror look better wired than it was.
 
 -- ============================================================
--- Apply all visual styles to a frame (called when settings change)
--- Apply all visual styles to a frame (DEPRECATED - use ApplyFrameLayout instead)
+-- Apply all visual styles to a frame (called when settings change).
+-- A thin alias for ApplyFrameLayout, and the name most call sites use — 14 of them
+-- across Core, Init, PinnedFrames, TestFramePool and TestMode. It carried a
+-- "DEPRECATED - use ApplyFrameLayout instead" label that was simply untrue.
 function DF:ApplyFrameStyle(frame)
     if not frame then return end
-    -- Use unified layout function
     DF:ApplyFrameLayout(frame)
-end
-
--- Apply layout settings to buff or debuff icons
--- ============================================================================
--- Aura icon border (DF.Border) geometry — configure-once.
--- icon.border is a solidOnly DF.Border lazily created here on first enable.
--- This sets its band geometry + the icon-art inset; the aura hot path recolours
--- (icon.border:SetColor, secret-safe).  Called from layout and the lightweight
--- slider path — never per aura update.
---
--- Geometry mirrors the Aura Designer icon (AuraDesigner/Indicators.lua): the art
--- is inset by the border thickness and the band frames that ring, nudged outward
--- by BorderInset (spec.size = thickness, spec.inset = -inset, texture inset =
--- thickness).  Identical model, so aura icons and AD icons read the same.
--- ============================================================================
-function DF:ConfigureAuraIconBorder(icon, db, prefix, enabled)
-    if not icon then return end
-    if not enabled then
-        -- Border off: full-size art; drop any existing border.  Lazy — a disabled
-        -- icon never allocates a DF.Border.
-        DF.Border:SetIconArtInset(icon.texture, 0, false)
-        if icon.border and icon.border.SetColor then
-            DF.Border:Apply(icon.border, { enabled = false })
-        end
-        return
-    end
-    local thickness = math.max(1, db[prefix .. "BorderSize"] or 1)
-    -- Debuff colour-by-type recolours per-update with a SECRET (dispel-type)
-    -- colour, which needs a solidOnly border (SOLID, no gradient) + the
-    -- per-update SetColor path.  Everything else (buffs, debuffs with
-    -- colour-by-type OFF) is a STATIC-colour border: full toolkit, configure
-    -- once via BuildSpec, never recoloured.
-    local dynamic = (prefix == "debuff") and (db.debuffBorderColorByType ~= false)
-    -- (Re)create the border if its solidOnly mode no longer matches (the flag is
-    -- fixed at New; toggling colour-by-type flips the mode).
-    local border = icon.border
-    if not border or not border.SetColor or border._solidOnly ~= dynamic then
-        if border and border.Hide then border:Hide() end
-        border = DF.Border:New(icon, { solidOnly = dynamic, frameLevelOffset = 3 })
-        icon.border = border
-    end
-    DF.Border:SetIconArtInset(icon.texture, thickness, true)
-    -- Full toolkit via BuildSpec (iconMode = outward geometry); style/gradient/
-    -- texture/animation/colour/shadow all honoured for static borders.
-    local spec = DF.Border:BuildSpec(db, prefix, { iconMode = true })
-    spec.enabled = true
-    spec.size = thickness
-    if dynamic then
-        -- A gradient/animation can't carry a per-tick secret colour — force SOLID;
-        -- the per-update recolour supplies the dispel-type colour.
-        spec.style = "SOLID"; spec.gradient = nil; spec.animation = nil
-    end
-    DF.Border:Apply(border, spec)
-end
-
--- Configure the unified expiring border overlay (BUFFS only) from the
--- `<prefix>` key set (prefix = "buffExpiring": buffExpiringBorderEnabled /
--- Thickness / Inset / Color / ColorByTime / AnimationType / …).  Configure-once
--- at layout: paints the static colour + geometry and STARTS the configured
--- animation; the aura timer then only raises/lowers the gate alpha (threshold
--- visibility) and, in Color-by-Time mode, recolours per-tick.  The animation
--- runs continuously while configured (gate alpha hides it above threshold) —
--- same model the legacy pulse used.
-function DF:ConfigureExpiringBorder(icon, db, prefix)
-    if not icon then return end
-    local gate = icon.expiringBorderGate
-    local eb = icon.expiringBorder
-    if not gate or not eb then return end
-
-    -- The master "Enable Expiring Indicators" (<prefix>Enabled, e.g.
-    -- buffExpiringEnabled) gates the WHOLE feature — the border only shows when
-    -- BOTH it and "Show Expiring Border" (<prefix>BorderEnabled) are on.  Mirrors
-    -- AD's expiringFeatureEnabled master.  (nil = on, matching the default.)
-    local enabled = db[prefix .. "Enabled"] ~= false and db[prefix .. "BorderEnabled"]
-    icon.expiringBorderEnabled = enabled and true or false
-    local colorByTime = db[prefix .. "BorderColorByTime"] and true or false
-    icon.expiringBorderColorByTime = colorByTime
-
-    if not enabled then
-        DF.Border:Apply(eb, { enabled = false })  -- hides edges + stops animation
-        if eb.Hide then eb:Hide() end
-        gate:SetAlpha(0)
-        -- Drop any live engine registration so the shared ticker stops driving
-        -- this icon's gate (the per-aura hot path re-registers when re-enabled).
-        if DF.Expiring then DF.Expiring:Unregister(icon) end
-        icon.expiringEntry = nil
-        return
-    end
-
-    -- Color-by-Time recolours per-tick with a SECRET colour, which needs a
-    -- solidOnly border (bare SetColorTexture, no CreateColor/gradient).  When
-    -- it's off the colour is static, so the full style toolkit is available.
-    -- The flag is fixed at New, so re-create when the mode flips.
-    if eb._solidOnly ~= colorByTime then
-        if eb.Hide then eb:Hide() end
-        eb = DF.Border:New(gate, { solidOnly = colorByTime, frameLevelOffset = 0 })
-        icon.expiringBorder = eb
-    end
-
-    local thickness = math.max(1, db[prefix .. "BorderThickness"] or 2)
-    if db.pixelPerfect then thickness = DF:PixelPerfect(thickness) end
-    -- Expiring inset already uses the outward-negative convention (matches
-    -- DF.Border spec.inset directly), so pass it through WITHOUT the iconMode
-    -- sign flip the normal aura border uses.
-    local inset = db[prefix .. "BorderInset"] or -1
-
-    -- Full toolkit (style/gradient/texture/animation) from the expiring keys.
-    local spec = DF.Border:BuildSpec(db, prefix)
-    spec.enabled = true
-    spec.size = thickness
-    spec.inset = inset
-    spec.color = db[prefix .. "BorderColor"]
-    if colorByTime then
-        -- Per-tick secret recolour can't be a two-stop gradient — force a SOLID
-        -- base; the timer supplies the duration-curve colour.
-        spec.style = "SOLID"; spec.gradient = nil
-    end
-    -- The inner border frame is created Hidden (Create.lua); show it so its edges
-    -- render and the animation driver runs.  Visibility is governed by the GATE
-    -- alpha, not the frame's shown state, so this stays Shown while configured.
-    if eb.Show then eb:Show() end
-    DF.Border:Apply(eb, spec)  -- paints edges + starts the configured animation
-
-    -- Start hidden (gate alpha 0); the timer raises it when expiring so a
-    -- freshly-laid-out icon never flashes the expiring border.
-    gate:SetAlpha(0)
-end
-
-function DF:ApplyAuraLayout(frame, auraType)
-    if not frame then return end
-    -- When AD is enabled: skip buff layout only if showBuffs is off (AD replaces them).
-    -- When showBuffs is on, standard buffs coexist with AD and need layout applied.
-    -- Debuff layout always runs.
-    if auraType == "BUFF" and DF.IsAuraDesignerEnabled and DF:IsAuraDesignerEnabled(frame) then
-        local frameDB = DF:GetFrameDB(frame)
-        if not (frameDB and frameDB.showBuffs) then return end
-    end
-
-    local db = DF:GetFrameDB(frame)
-    local icons, prefix
-    
-    if auraType == "BUFF" then
-        icons = frame.buffIcons
-        prefix = "buff"
-    else
-        icons = frame.debuffIcons
-        prefix = "debuff"
-    end
-    
-    if not icons then return end
-    
-    -- Get settings with prefix
-    local size = db[prefix .. "Size"] or 18
-    local scale = db[prefix .. "Scale"] or 1.0
-    local alpha = db[prefix .. "Alpha"] or 1.0
-    local anchor = db[prefix .. "Anchor"] or (auraType == "BUFF" and "BOTTOMRIGHT" or "BOTTOMLEFT")
-    local growth = db[prefix .. "Growth"] or (auraType == "BUFF" and "LEFT_UP" or "RIGHT_UP")
-    local wrap = db[prefix .. "Wrap"] or 3
-    local maxIcons = db[prefix .. "Max"] or 4
-    local offsetX = db[prefix .. "OffsetX"] or 0
-    local offsetY = db[prefix .. "OffsetY"] or 0
-    local paddingX = db[prefix .. "PaddingX"] or 2
-    local paddingY = db[prefix .. "PaddingY"] or 2
-    
-    -- Get border thickness for this aura type (needed for pixel-perfect size calculation).
-    -- Canonical key is <prefix>BorderSize; <prefix>BorderThickness is a legacy fallback only.
-    local borderThickness = db[prefix .. "BorderSize"] or db[prefix .. "BorderThickness"] or 1
-    
-    -- Apply pixel-perfect sizing to aura size and scale together, adjusting for border
-    if db.pixelPerfect then
-        size, scale, borderThickness = DF:PixelPerfectSizeAndScaleForBorder(size, scale, borderThickness)
-    end
-    
-    -- Stack text settings
-    local stackScale = db[prefix .. "StackScale"] or 1.0
-    local stackFont = db[prefix .. "StackFont"] or "Fonts\\FRIZQT__.TTF"
-    local stackAnchor = db[prefix .. "StackAnchor"] or "BOTTOMRIGHT"
-    local stackX = db[prefix .. "StackX"] or 0
-    local stackY = db[prefix .. "StackY"] or 0
-    local stackOutline = db[prefix .. "StackOutline"] or "OUTLINE"
-    if stackOutline == "NONE" then stackOutline = "" end
-    local stackMinimum = db[prefix .. "StackMinimum"] or 2
-    
-    -- Duration text settings (renamed from countdown)
-    local showDuration = db[prefix .. "ShowDuration"] or false
-    local durationScale = db[prefix .. "DurationScale"] or 1.0
-    local durationFont = db[prefix .. "DurationFont"] or "Fonts\\FRIZQT__.TTF"
-    local durationOutline = db[prefix .. "DurationOutline"] or "OUTLINE"
-    if durationOutline == "NONE" then durationOutline = "" end
-    local durationAnchor = db[prefix .. "DurationAnchor"] or "CENTER"
-    local durationX = db[prefix .. "DurationX"] or 0
-    local durationY = db[prefix .. "DurationY"] or 0
-    local durationColorByTime = db[prefix .. "DurationColorByTime"] or false
-    local durationHideAboveEnabled = db[prefix .. "DurationHideAboveEnabled"] or false
-    local durationHideAboveThreshold = db[prefix .. "DurationHideAboveThreshold"] or 10
-    local hideSwipe = db[prefix .. "HideSwipe"] or false
-    
-    -- Expiring indicator settings (buffs only)
-    local expiringEnabled = false
-    local expiringThreshold = 30
-    local expiringThresholdMode = "PERCENT"
-    local expiringBorderEnabled = false
-    local expiringBorderColorByTime = false
-    local expiringTintEnabled = false
-    local expiringTintColor = DEFAULT_EXPIRING_TINT_COLOR
-    
-    if auraType == "BUFF" then
-        expiringEnabled = db.buffExpiringEnabled or false
-        expiringThreshold = db.buffExpiringThreshold or 30
-        expiringThresholdMode = db.buffExpiringThresholdMode or "PERCENT"
-        expiringBorderEnabled = db.buffExpiringBorderEnabled or false
-        expiringBorderColorByTime = db.buffExpiringBorderColorByTime or false
-        expiringTintEnabled = db.buffExpiringTintEnabled or false
-        expiringTintColor = db.buffExpiringTintColor or DEFAULT_EXPIRING_TINT_COLOR
-    end
-    -- Note: Debuffs don't use expiring indicators - their borders are used for debuff types
-    -- (Expiring border pixel-perfect sizing is handled inside ConfigureExpiringBorder.)
-
-    -- Debuff border settings (use pre-calculated borderThickness if this is debuff type)
-    local debuffBorderSize = auraType == "DEBUFF" and borderThickness or (db.debuffBorderSize or 1)
-    local debuffBorderInset = db.debuffBorderInset or 1
-    
-    -- Buff border settings (use pre-calculated borderThickness if this is buff type)
-    local buffBorderSize = auraType == "BUFF" and borderThickness or (db.buffBorderSize or 1)
-    local buffBorderInset = db.buffBorderInset or 1
-    
-    -- Apply pixel-perfect sizing to the other type's border thickness (the current type was already done)
-    if db.pixelPerfect then
-        if auraType == "BUFF" then
-            debuffBorderSize = DF:PixelPerfect(debuffBorderSize)
-        else
-            buffBorderSize = DF:PixelPerfect(buffBorderSize)
-        end
-    end
-    
-    -- Parse growth direction (PRIMARY_SECONDARY)
-    local primary, secondary = strsplit("_", growth)
-    primary = primary or "LEFT"
-    secondary = secondary or "UP"
-    
-    -- Calculate growth offsets using scaled size (final rendered size)
-    local scaledSize = size * scale
-    
-    local primaryX, primaryY = GetGrowthOffset(primary, scaledSize, paddingX)
-    local secondaryX, secondaryY = GetGrowthOffset(secondary, scaledSize, paddingY)
-    
-    -- Get range state for this frame (may be secret boolean from UnitInRange fallback)
-    local inRange = frame.dfInRange
-    if not (issecretvalue and issecretvalue(inRange)) and inRange == nil then inRange = true end
-    local oorAurasAlpha = db.oorAurasAlpha or 0.55
-    local oorEnabled = db.oorEnabled
-    
-    -- Apply to each icon
-    for i, icon in ipairs(icons) do
-        -- ALWAYS set fonts on all icons to prevent "Font not set" errors
-        -- even if the icon will be hidden
-        if icon.count then
-            local stackSize = 10 * stackScale
-            DF:SafeSetFont(icon.count, stackFont, stackSize, stackOutline)
-            icon.count:ClearAllPoints()
-            icon.count:SetPoint(stackAnchor, icon, stackAnchor, stackX, stackY)
-        end
-        
-        -- Store settings on icon for use in update function
-        icon.stackMinimum = stackMinimum
-        icon.showDuration = showDuration
-        icon.durationColorByTime = durationColorByTime
-        icon.durationHideAboveEnabled = durationHideAboveEnabled
-        icon.durationHideAboveThreshold = durationHideAboveThreshold
-        icon.durationAnchor = durationAnchor
-        icon.durationX = durationX
-        icon.durationY = durationY
-        icon.expiringEnabled = expiringEnabled
-        icon.expiringThreshold = expiringThreshold
-        icon.expiringThresholdMode = expiringThresholdMode
-        icon.expiringBorderEnabled = expiringBorderEnabled
-        icon.expiringBorderColorByTime = expiringBorderColorByTime
-        icon.expiringTintEnabled = expiringTintEnabled
-        icon.expiringTintColor = expiringTintColor
-        
-        -- Duration text settings - native cooldown text stays as child of cooldown frame
-        -- Cooldown Show/Hide controls both swipe and text visibility for permanent vs timed buffs
-        if icon.nativeCooldownText then
-            local durationSize = 10 * durationScale
-            DF:SafeSetFont(icon.nativeCooldownText, durationFont, durationSize, durationOutline)
-            -- Update position with current offsets
-            icon.nativeCooldownText:ClearAllPoints()
-            icon.nativeCooldownText:SetPoint(durationAnchor, icon, durationAnchor, durationX, durationY)
-        end
-
-        -- Tell Blizzard to show/hide countdown numbers based on user setting
-        if icon.cooldown and icon.cooldown.SetHideCountdownNumbers then
-            icon.cooldown:SetHideCountdownNumbers(not icon.showDuration)
-        end
-        
-        if i > maxIcons then
-            icon:Hide()
-        else
-            -- Calculate position (0-indexed)
-            local idx = i - 1
-            local row = math.floor(idx / wrap)
-            local col = idx % wrap
-            
-            local x = offsetX + (col * primaryX) + (row * secondaryX)
-            local y = offsetY + (col * primaryY) + (row * secondaryY)
-            
-            -- Size and position
-            icon:SetSize(size, size)
-            icon:SetScale(scale)
-            
-            -- Apply alpha with range consideration using SetAlphaFromBoolean
-            if oorEnabled and icon.SetAlphaFromBoolean then
-                icon:SetAlphaFromBoolean(inRange, alpha, oorAurasAlpha)
-            else
-                icon:SetAlpha(alpha)
-            end
-            
-            icon:ClearAllPoints()
-            icon:SetPoint(anchor, frame, anchor, x, y)
-            DF:SnapPointToPixelGrid(icon, (DF:GetFrameDB(frame) or {}).pixelPerfect)
-
-            -- Use SetMouseClickEnabled(false) to allow tooltips while passing clicks through
-            -- This is Cell's approach for click-casting compatibility with tooltips
-            if not InCombatLockdown() then
-                if icon.SetMouseClickEnabled then
-                    icon:SetMouseClickEnabled(false)
-                end
-            end
-            
-            -- Check if Masque is available and if user wants Masque to control borders
-            local masqueGroup = auraType == "BUFF" and DF.MasqueGroup_Buffs or DF.MasqueGroup_Debuffs
-            local masqueBorderControl = db.masqueBorderControl
-            
-            -- Register with Masque if enabled and not already registered
-            -- We do this here (after sizing) to ensure the icon has proper dimensions
-            if DF.Masque and masqueBorderControl and masqueGroup and not icon.masqueRegistered then
-                -- Create FloatingBG for Masque's Backdrop feature if not exists
-                if not icon.FloatingBG then
-                    icon.FloatingBG = icon:CreateTexture(nil, "BACKGROUND", nil, -1)
-                    icon.FloatingBG:SetAllPoints()
-                    icon.FloatingBG:SetColorTexture(0, 0, 0, 0)
-                end
-                
-                local buttonData = {
-                    Icon = icon.texture,
-                    Cooldown = icon.cooldown,
-                    Count = icon.count,
-                    Normal = icon.Normal,
-                    Border = icon.masqueBorder,
-                    FloatingBG = icon.FloatingBG,
-                }
-                
-                local buttonType = (auraType == "DEBUFF") and "Debuff" or "Aura"
-                masqueGroup:AddButton(icon, buttonData, buttonType)
-                icon.masqueRegistered = true
-            end
-            
-            -- Check if Masque is actively skinning
-            local masqueActive = masqueGroup and masqueGroup.IsDisabled and not masqueGroup:IsDisabled()
-            
-            -- Handle border visibility based on Masque settings
-            if icon.border then
-                if masqueActive and masqueBorderControl then
-                    -- Masque controls borders - hide our border, show Masque border
-                    icon.border:Hide()
-                    if icon.masqueBorder then
-                        icon.masqueBorder:Show()
-                    end
-                else
-                    -- We control borders - show our border, hide Masque border
-                    icon.border:Show()
-                    if icon.masqueBorder then
-                        icon.masqueBorder:Hide()
-                    end
-                    -- Also hide FloatingBG (Masque backdrop) when we control borders
-                    if icon.FloatingBG then
-                        icon.FloatingBG:Hide()
-                    end
-                end
-            end
-            
-            -- Texture and layer reset (skip if Masque is actively skinning and controlling borders)
-            if not (masqueActive and masqueBorderControl) then
-                -- Get border thickness for icon texture inset calculation
-                local borderThickness = auraType == "DEBUFF" and debuffBorderSize or buffBorderSize
-                -- Ensure at least 1 pixel inset for visibility
-                local textureInset = math.max(1, borderThickness)
-                
-                -- Reset icon texture position and layer - inset matches border thickness
-                icon.texture:ClearAllPoints()
-                icon.texture:SetPoint("TOPLEFT", textureInset, -textureInset)
-                icon.texture:SetPoint("BOTTOMRIGHT", -textureInset, textureInset)
-                -- Reset draw layer to ARTWORK - Masque moves it to BACKGROUND which causes dimming
-                icon.texture:SetDrawLayer("ARTWORK", 0)
-                -- Ensure full opacity and no vertex color tinting
-                icon.texture:SetVertexColor(1, 1, 1, 1)
-                
-                -- Reset Normal texture if it exists (Masque might have modified it)
-                if icon.Normal then
-                    icon.Normal:SetDrawLayer("BORDER", 0)
-                    icon.Normal:SetAlpha(0)  -- Keep it invisible
-                end
-            end
-            
-            -- Configure the border geometry via the shared helper (only if we
-            -- control borders).  Lazy: the helper creates the DF.Border when the
-            -- border is enabled and restores full-size art when it's off.
-            if not (masqueActive and masqueBorderControl) then
-                local prefix = (auraType == "DEBUFF") and "debuff" or "buff"
-                -- MUST match the Auras hot-path borderEnabled expression exactly,
-                -- or the colour path could try to show a border we never created.
-                local borderEnabled = (auraType == "DEBUFF" and db.debuffShowBorder ~= false)
-                    or (auraType ~= "DEBUFF" and db.buffShowBorder ~= false)
-                DF:ConfigureAuraIconBorder(icon, db, prefix, borderEnabled)
-            end
-            
-            -- Expiring tint overlay
-            if icon.expiringTint then
-                icon.expiringTint:SetColorTexture(expiringTintColor.r, expiringTintColor.g, expiringTintColor.b, expiringTintColor.a)
-                -- The master "Enable Expiring Indicators" gates the tint too.  The
-                -- aura timer only DRIVES the tint while the master is on, so hide
-                -- it here on layout (runs on the master toggle via UpdateAllFrames)
-                -- — otherwise a tint shown before the toggle would linger.
-                if not expiringEnabled then icon.expiringTint:Hide() end
-            end
-            
-            -- Expiring border (BUFFS only) — unified DF.Border overlay, configured
-            -- once here (geometry/colour/style/animation).  The aura timer drives
-            -- the gate alpha (threshold visibility) and Color-by-Time recolour.
-            if auraType == "BUFF" then
-                DF:ConfigureExpiringBorder(icon, db, "buffExpiring")
-            end
-            
-            -- Cooldown swipe settings
-            if icon.cooldown then
-                icon.cooldown:SetDrawSwipe(not hideSwipe)
-                -- Enable native countdown numbers when duration is enabled
-                icon.cooldown:SetHideCountdownNumbers(not showDuration)
-            end
-        end
-    end
-    
-    -- Stamp this frame with the current layout version so UpdateAuras can skip
-    -- redundant layout passes until settings change again
-    frame.dfAuraLayoutVersion = DF.auraLayoutVersion or 0
-end
-
--- Refresh duration text color settings on existing icons (for live updates when checkbox changes)
-function DF:RefreshDurationColorSettings()
-    local function UpdateFrameIcons(frame)
-        if not frame then return end
-        local db = DF:GetFrameDB(frame)
-        
-        -- Update buff icons
-        if frame.buffIcons then
-            local colorByTime = db.buffDurationColorByTime or false
-            local hideAboveEnabled = db.buffDurationHideAboveEnabled or false
-            local hideAboveThreshold = db.buffDurationHideAboveThreshold or 10
-            for _, icon in ipairs(frame.buffIcons) do
-                icon.durationColorByTime = colorByTime
-                icon.durationHideAboveEnabled = hideAboveEnabled
-                icon.durationHideAboveThreshold = hideAboveThreshold
-                -- If turning off color, reset to default color
-                if not colorByTime and icon.nativeCooldownText then
-                    local durationColor = db.buffDurationColor or {r=1, g=1, b=1}
-                    icon.nativeCooldownText:SetTextColor(durationColor.r, durationColor.g, durationColor.b, 1)
-                end
-                -- If turning off hide, reset wrapper alpha to 1
-                if not hideAboveEnabled and icon.durationHideWrapper then
-                    icon.durationHideWrapper:SetAlpha(1)
-                end
-            end
-        end
-
-        -- Update debuff icons
-        if frame.debuffIcons then
-            local colorByTime = db.debuffDurationColorByTime or false
-            local hideAboveEnabled = db.debuffDurationHideAboveEnabled or false
-            local hideAboveThreshold = db.debuffDurationHideAboveThreshold or 10
-            for _, icon in ipairs(frame.debuffIcons) do
-                icon.durationColorByTime = colorByTime
-                icon.durationHideAboveEnabled = hideAboveEnabled
-                icon.durationHideAboveThreshold = hideAboveThreshold
-                -- If turning off color, reset to default color
-                if not colorByTime and icon.nativeCooldownText then
-                    local durationColor = db.debuffDurationColor or {r=1, g=1, b=1}
-                    icon.nativeCooldownText:SetTextColor(durationColor.r, durationColor.g, durationColor.b, 1)
-                end
-                -- If turning off hide, reset wrapper alpha to 1
-                if not hideAboveEnabled and icon.durationHideWrapper then
-                    icon.durationHideWrapper:SetAlpha(1)
-                end
-            end
-        end
-    end
-    
-    -- Party frames via iterator
-    if DF.IteratePartyFrames then
-        DF:IteratePartyFrames(UpdateFrameIcons)
-    end
-    
-    -- Raid frames via iterator
-    if DF.IterateRaidFrames then
-        DF:IterateRaidFrames(UpdateFrameIcons)
-    end
 end
 
 -- ============================================================

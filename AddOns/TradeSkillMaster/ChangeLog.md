@@ -1,5 +1,5 @@
-## v4.14.71 Changes
+## v4.14.77 Changes
 
-[Classic] Update for 2.5.6
+* [Retail] Updated to support latest bonus IDs
 
 [Known Issues](https://support.tradeskillmaster.com/en_US/known_issues)

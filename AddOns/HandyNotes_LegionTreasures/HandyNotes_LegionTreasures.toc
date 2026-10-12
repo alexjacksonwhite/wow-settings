@@ -1,8 +1,8 @@
-## Interface: 120007
+## Interface: 120100, 120007
 ## Title: HandyNotes: Legion Treasures and Rares
 ## Notes: Where are the hidden treasures in Legion?
 ## Author: Kemayo
-## Version: v51
+## Version: v56
 ## IconTexture: Interface\Icons\Ability_Spy
 ## DefaultState: enabled
 ## X-Category: Map

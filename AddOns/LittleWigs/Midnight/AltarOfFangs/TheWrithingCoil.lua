@@ -1,4 +1,3 @@
-if not BigWigsLoader.isNext then return end -- 12.1
 --------------------------------------------------------------------------------
 -- Module Declaration
 --
@@ -7,10 +6,6 @@ local mod, CL = BigWigs:NewBoss("The Writhing Coil", 2993, 2879)
 if not mod then return end
 mod:SetEncounterID(3457)
 mod:SetRespawnTime(30)
-mod:SetPrivateAuraSounds({
-	{1299080, sound = "none"}, -- Death Rattle
-	{1300503, sound = "warning"}, -- Spiteful Hunt
-})
 mod:SetStage(1)
 
 --------------------------------------------------------------------------------
@@ -50,6 +45,17 @@ mod:SetRenames({
 })
 
 --------------------------------------------------------------------------------
+-- Auras
+--
+
+mod:SetAuraData({
+	{1299080, duration = 60, soundOnAppliedDose = "none", tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1299080))}, -- Death Rattle
+	{1300503, duration = 20, tip = CL.debuffTargetedNote:format(mod:SpellName(1300503))}, -- Spiteful Hunt
+	{1310974, duration = 60, soundOnAppliedDose = "none", tip = CL.debuffFailureInterruptNote:format(mod:SpellName(1310974))}, -- Toxic Atrophy
+	{1299189, duration = 35, tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1299154))}, -- Synchronized Venom
+})
+
+--------------------------------------------------------------------------------
 -- Initialization
 --
 
@@ -57,7 +63,7 @@ function mod:GetOptions()
 	return {
 		-- The Writhing Coil (Stage 1)
 		1299154, -- Synchronized Venom
-		{1298949, "TANK"}, -- Tail Scythe
+		{1298949, "TANK_HEALER"}, -- Tail Scythe
 		1310357, -- Preparing Toxin
 		1310547, -- Toxic Atrophy
 		1299940, -- Vindictive Onslaught
@@ -265,6 +271,7 @@ function mod:PreparingToxinTimeline(eventInfo) -- Preparing Toxin
 		msg = barText,
 		key = 1310357,
 		callback = function()
+			self:StopBlizzMessages(1)
 			toxicAtrophyRemaining = 3
 			self:RegisterUnitEvent("UNIT_SPELLCAST_START", "PreparingToxinCasts", "boss1")
 			self:ScheduleTimer(function()

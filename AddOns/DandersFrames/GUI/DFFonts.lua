@@ -73,15 +73,30 @@ CreateDFFontObjects()
 -- any subsequent change via GUI:RefreshSettingsFont().
 --
 -- Implementation: for each DFFont object, read its current size
--- (from the Blizzard copy), then use CreateFontFamily via the
--- existing DF:SafeSetFont path so multi-alphabet fallbacks work.
--- We call SetFont directly on the DFFont object using the
--- resolved family path so inheritance propagates to all
--- FontStrings that use it.
+-- (from the Blizzard copy), build the multi-alphabet FAMILY for the
+-- chosen font at that size through Config.lua's family builder, and
+-- make the DFFont inherit it — the same relationship Blizzard's own
+-- GameFont* objects have with their SystemFont_* families. Every
+-- FontString inheriting the DFFont then gets the fallback per alphabet.
+--
+-- ☠ THIS USED TO CALL dfFont:SetFont(fontPath, ...) DIRECTLY — one file, no
+-- family — while the header comment above described the family path. So the
+-- fallback the header promised never existed for DFFont inheritors: on a
+-- zhTW / zhCN / koKR client, any Settings Font without CJK glyphs rendered
+-- those widgets as boxes (#1054, Click Casting tab labels), and the DEFAULT
+-- font ("DF Roboto SemiBold") is exactly such a font — so every CJK user hit
+-- it out of the box. Widgets routed through GUI:SetSettingsFont were fine
+-- because SafeSetFont already builds the family; only direct inheritors broke.
+--
+-- Colour is re-applied after the inherit: SetFontObject takes everything
+-- from the parent, and the family is white, but the templates carry their
+-- own colours (yellow headers, grey disabled). Falls back to the old direct
+-- SetFont if the family cannot be built or the inherit is refused, so this
+-- can only ever be an improvement over what shipped.
 function DF.GUI:ApplySettingsFont()
     if not DF.db then return end
 
-    local fontName = DF.db.settingsFont or "Friz Quadrata TT"
+    local fontName = DF.db.settingsFont or "DF Roboto SemiBold"
     local outline  = DF.db.settingsFontOutline or ""
     if outline == "NONE" then outline = "" end
 
@@ -104,9 +119,22 @@ function DF.GUI:ApplySettingsFont()
             -- on every DFFont, including templates that originally had an
             -- outline (e.g. GameFontHighlightSmallOutline). Users expect
             -- the dropdown to directly control the outline state.
-            pcall(function()
-                dfFont:SetFont(fontPath, size, outline)
-            end)
+            local r, g, b, a = dfFont:GetTextColor()
+            local applied = false
+            local familyName = DF.GetSettingsFontFamilyName
+                and DF:GetSettingsFontFamilyName(fontPath, outline, size)
+            local family = familyName and _G[familyName]
+            if family then
+                applied = pcall(dfFont.SetFontObject, dfFont, family)
+                if applied then
+                    pcall(dfFont.SetTextColor, dfFont, r or 1, g or 1, b or 1, a or 1)
+                end
+            end
+            if not applied then
+                pcall(function()
+                    dfFont:SetFont(fontPath, size, outline)
+                end)
+            end
         end
     end
 end
@@ -123,10 +151,18 @@ end
 -- RefreshSettingsFont can re-apply the new font later.
 -- ============================================================
 
--- List of {fontString, size, outline} tuples to re-apply on refresh.
--- Entries with a garbage-collected FontString become nil and are
--- skipped naturally.
-DF.GUI._settingsFontStrings = DF.GUI._settingsFontStrings or {}
+-- fontString -> { size, outline }, to re-apply on refresh.
+--
+-- ☠ WEAK KEYS, and that is the whole point. This was an ARRAY of {fs, size, outline}
+-- tuples holding STRONG references, under a comment claiming "entries with a
+-- garbage-collected FontString become nil and are skipped naturally" -- which could never
+-- happen, because the registry itself was the thing keeping them alive. The cleanup arm in
+-- RefreshSettingsFont was unreachable, the table only ever grew as settings pages rebuilt
+-- their widgets, and every font change re-applied to fontstrings long gone from the screen.
+--
+-- Keying by the fontstring also retires the linear scan that used to run on every
+-- SetSettingsFont call to find an existing entry.
+DF.GUI._settingsFontStrings = DF.GUI._settingsFontStrings or setmetatable({}, { __mode = "k" })
 
 -- Apply the user's settings font to a FontString with the given
 -- size and outline, then register it for future refreshes.
@@ -142,7 +178,7 @@ function DF.GUI:SetSettingsFont(fontString, size, outline)
     size = size or DEFAULT_FONT_SIZE
     local explicitOutline = outline  -- nil means "follow user"
 
-    local fontName = (DF.db and DF.db.settingsFont) or "Friz Quadrata TT"
+    local fontName = (DF.db and DF.db.settingsFont) or "DF Roboto SemiBold"
     local userOutline = (DF.db and DF.db.settingsFontOutline) or ""
     if userOutline == "NONE" then userOutline = "" end
 
@@ -163,15 +199,8 @@ function DF.GUI:SetSettingsFont(fontString, size, outline)
     end
 
     -- Register for future refreshes (only once per fontString)
-    local registry = self._settingsFontStrings
-    for _, entry in ipairs(registry) do
-        if entry.fs == fontString then
-            entry.size = size
-            entry.outline = explicitOutline
-            return
-        end
-    end
-    registry[#registry + 1] = { fs = fontString, size = size, outline = explicitOutline }
+    -- Keyed, so a re-registration overwrites in place and no scan is needed.
+    self._settingsFontStrings[fontString] = { size = size, outline = explicitOutline }
 end
 
 -- ============================================================
@@ -187,15 +216,13 @@ function DF.GUI:RefreshSettingsFont()
     -- Re-apply settings font to every registered inline-SetFont FontString
     local registry = self._settingsFontStrings
     if registry then
-        for i = #registry, 1, -1 do
-            local entry = registry[i]
-            local fs = entry and entry.fs
-            if fs and fs.GetObjectType then
+        -- No removal arm: the table is weak-keyed, so a collected FontString drops out on
+        -- its own. Safe to call SetSettingsFont from inside pairs() -- it OVERWRITES the
+        -- key it is handed and never inserts a new one during the traversal.
+        for fs, entry in pairs(registry) do
+            if fs.GetObjectType then
                 -- Re-apply with the same explicit outline semantics
                 self:SetSettingsFont(fs, entry.size, entry.outline)
-            else
-                -- FontString was garbage-collected; drop the entry
-                table.remove(registry, i)
             end
         end
     end

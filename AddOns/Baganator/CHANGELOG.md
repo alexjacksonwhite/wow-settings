@@ -1,6 +1,7 @@
 # Baganator
 
-## [814](https://github.com/TheMouseNest/Baganator/tree/814) (2026-07-21)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/813...814) 
+## [829](https://github.com/TheMouseNest/Baganator/tree/829) (2026-09-21)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/828...829) 
 
-- Vanilla: Update toc for 1.15.9  
+- Forever: Fix reagent bags not being separated  
+- Forever: Fix sorting into reagent bags  

@@ -6,11 +6,6 @@ local mod, CL = BigWigs:NewBoss("Zaen Bladesorrow", 2813, 2680)
 if not mod then return end
 mod:SetEncounterID(3102)
 mod:SetRespawnTime(30)
-mod:SetPrivateAuraSounds({
-	{474515, sound = "alert"}, -- Heartstop Poison
-	{474545, sound = "warning"}, -- Murder in a Row
-	{1214352, sound = "alarm"}, -- Fire Bomb
-})
 
 --------------------------------------------------------------------------------
 -- Locals
@@ -37,6 +32,18 @@ mod:SetRenames({
 })
 
 --------------------------------------------------------------------------------
+-- Auras
+--
+
+mod:SetAuraData({
+	{1219631, soundOnAppliedDose = "none", tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1219631))}, -- Fel-Infused Freight
+	{1214352, duration = 6, tip = CL.debuffPossibleAfterCastNote:format(mod:SpellName(1214357))}, -- Fire Bomb
+	{474515, duration = 15, dispel = "poison", soundOnApplied = "alert", tip = CL.debuffTankAfterCastNote:format(mod:SpellName(1222795))}, -- Heartstop Poison
+	{474545, soundOnRemoved = "info", tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1218347))}, -- Murder in a Row
+	{474740, duration = 15, dispel = "bleed", mechanic = "bleeding", soundOnApplied = "warning", tip = CL.debuffFailureSafeZoneNote}, -- Murder in a Row
+})
+
+--------------------------------------------------------------------------------
 -- Initialization
 --
 
@@ -46,7 +53,7 @@ function mod:GetOptions()
 		474765, -- Same-Day Delivery
 		1214357, -- Fire Bomb
 		1222795, -- Envenom
-		1218347, -- Murder in a Row
+		{1218347, "CASTBAR", "CASTBAR_COUNTDOWN"}, -- Murder in a Row
 	}
 end
 
@@ -185,7 +192,7 @@ function mod:FireBombTimeline(eventInfo) -- Fire Bomb
 		msg = barText,
 		key = 1214357,
 		callback = function()
-			self:PersonalMessageFromBlizzMessage(1214357, 1, false, self:GetRename(1214357, 2))
+			self:PersonalMessageFromBlizzMessage(1214357, 2, false, self:GetRename(1214357, 2))
 			self:Message(1214357, "orange", barText)
 			self:PlaySound(1214357, "alarm")
 		end
@@ -216,7 +223,8 @@ function mod:MurderInARowTimeline(eventInfo) -- Murder in a Row
 		callback = function() -- has Blizzard alert
 			self:StopBlizzMessages(1)
 			self:Message(1218347, "cyan", barText)
-			-- private aura sound
+			self:CastBar(1218347, 5.5)
+			self:PlaySound(1218347, "warning")
 		end
 	}
 end

@@ -36,8 +36,10 @@ local expansionID = 10;
 
 --floral weapons, noblegarden wep sourceIDs: 195192,195194,195183,195189,195186
 local db = {
-{10085,"DF_Found","DF_PlunderKeys",nil,100500,"DF_Timewalking",nil,{{11,302481},{8,302480},{10,302479},{13,302478}}},
-{10084,"DF_Lost","DF_PlunderKeys",nil,100500,"DF_Timewalking",nil,{{11,302476},{8,302477},{10,302475},{13,302474}}},
+{10086,"DF_Timeslicer","DF_Timewalking",nil,100500,"DF_Timewalking",nil,{{13,302299},{4,302302},{14,302303},{12,302317},},},
+
+{10085,"DF_Found","DF_PlunderKeys",nil,100500,"DF_Timewalking","i:260915",{{11,302481},{8,302480},{10,302479},{13,302478}}},
+{10084,"DF_Lost","DF_PlunderKeys",nil,100500,"DF_Timewalking","i:260914",{{11,302476},{8,302477},{10,302475},{13,302474}}},
 
 {10083,"TWW_SweatsRosy","DFwep_Lovely",nil,100205,nil,nil,{{3,194723},{13,194727},{16,194725},},2},
 {10082,"DFwep_LovelyAiry","DFwep_Lovely",nil,100205,nil,nil,{{3,227683},{13,227681},{16,227682},},2},

@@ -226,13 +226,14 @@ do  -- Slice Frame
 		end
 	end
 
-	function SliceFrameMixin:CoverParent(padding)
-		padding = padding or 0;
+	function SliceFrameMixin:CoverParent(paddingH, paddingV)
+		paddingH = paddingH or 0;
+		paddingV = paddingV or paddingH;
 		local parent = self:GetParent();
 		if parent then
 			self:ClearAllPoints();
-			self:SetPoint("TOPLEFT", parent, "TOPLEFT", -padding, padding);
-			self:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", padding, -padding);
+			self:SetPoint("TOPLEFT", parent, "TOPLEFT", -paddingH, paddingV);
+			self:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", paddingH, -paddingV);
 		end
 	end
 
@@ -350,7 +351,7 @@ do  -- Checkbox
 		local newState;
 
 		if self.dbKey then
-			newState = not addon.GetDBValue(self.dbKey)
+			newState = not addon.GetDBBool(self.dbKey)
 			addon.SetDBValue(self.dbKey, newState, true);
 			self:SetChecked(newState);
 		else
@@ -404,6 +405,12 @@ do  -- Checkbox
 		self.checked = state;
 	end
 
+	function CheckboxMixin:UpdateChecked()
+		if self.dbKey then
+			self:SetChecked(addon.GetDBBool(self.dbKey));
+		end
+	end
+
 	function CheckboxMixin:SetFixedWidth(width)
 		self.fixedWidth = width;
 		self:SetWidth(width);
@@ -452,6 +459,8 @@ do  -- Checkbox
 		self.restrictionInstance = data.restrictionInstance;
 		self.parentDBKey = data.parentDBKey;
 		self.shouldEnableOption = data.shouldEnableOption;
+
+		self:UpdateChecked();
 
 		if data.label then
 			return self:SetLabel(data.label)

@@ -13,6 +13,7 @@ L.ABBREVIATIONS[L.UNSORTED .. " %> " .. L.UNSORTED] = "|T" .. app.asset("WindowI
 -- Binding Localizations
 BINDING_HEADER_ALLTHETHINGS = L.TITLE
 BINDING_NAME_ALLTHETHINGS_TOGGLEACCOUNTMODE = L.TOGGLE_ACCOUNT_MODE
+BINDING_NAME_ALLTHETHINGS_TOGGLEFILTERS = L.TOGGLE_FILTERS
 BINDING_NAME_ALLTHETHINGS_TOGGLECOMPLETIONISTMODE = L.TOGGLE_COMPLETIONIST_MODE
 BINDING_NAME_ALLTHETHINGS_TOGGLEDEBUGMODE = L.TOGGLE_DEBUG_MODE
 BINDING_NAME_ALLTHETHINGS_TOGGLEFACTIONMODE = L.TOGGLE_FACTION_MODE
@@ -24,6 +25,7 @@ BINDING_NAME_ALLTHETHINGS_TOGGLECOMPLETEDGROUPS = L.TOGGLE_COMPLETEDGROUPS
 BINDING_NAME_ALLTHETHINGS_TOGGLECOLLECTEDTHINGS = L.TOGGLE_COLLECTEDTHINGS
 BINDING_NAME_ALLTHETHINGS_TOGGLEBOEITEMS = L.TOGGLE_BOEITEMS
 BINDING_NAME_ALLTHETHINGS_TOGGLESOURCETEXT = L.TOGGLE_SOURCETEXT
+BINDING_NAME_ALLTHETHINGS_ACTIVATENEXTPROFILE = L.ACTIVATE_NEXT_PROFILE
 
 BINDING_HEADER_ALLTHETHINGS_MODULES = L.MODULES
 BINDING_NAME_ALLTHETHINGS_TOGGLEMAINLIST = L.TOGGLE_MAINLIST
@@ -374,7 +376,7 @@ do
 		-- app.PrintDebug("abbrevs",count,rep)
 	until full == rep or count > 4
 	if count > 4 then
-		app.report("Recursive Abbreviations detected! Check locale: "..GetLocale())
+		app.report("Recursive Abbreviations detected!",GetLocale())
 	end
 end
 
@@ -397,12 +399,14 @@ local function AddSourceLinesForTooltip(tooltipInfo, paramA, paramB)
 	-- TODO: Rings from raid showing all difficulties, need fallback matching for items... modItemID, modID, itemID
 	-- using a second return, directSources, to indicate the SourceSearcher has returned the Sources rather than the Things
 	local allReferences, directSources = SourceSearcher[paramA](paramA,paramB)
-	-- app.PrintDebug(directSources and "Source count" or "Search count",#allReferences,paramA,paramB,GetItemIDAndModID(paramB))
-	for _,j in ipairs(allReferences or app.EmptyTable) do
+	allReferences = allReferences or app.EmptyTable
+	local j
+	-- app.PrintDebug(directSources and "Source count" or "Search count",#allReferences,paramA,paramB,app.GetItemIDAndModID(paramB))
+	for i=1,#allReferences do
+		j = allReferences[i]
 		parent = directSources and j or j.parent
 		-- app.PrintDebug("source:",app:SearchLink(j),parent and parent.parent,showCompleted or not app.IsComplete(j))
-		if parent and parent.parent
-			and (showCompleted or not app.IsComplete(j))
+		if parent and parent.parent and (showCompleted or not app.IsComplete(j))
 		then
 			text = GenerateSourcePath(parent, parent.objectiveID and 0 or 1);
 			-- app.PrintDebug("SourceLocation",text,FilterInGame(j),FilterSettings(parent),FilterCharacter(parent))
@@ -956,11 +960,14 @@ app.ThingKeys = {
 	pvprankID = 1,
 };
 local SpecificSources = {
-	headerID = {
-		[app.HeaderConstants.COMMON_BOSS_DROPS] = true,
-		[app.HeaderConstants.COMMON_VENDOR_ITEMS] = true,
-	},
+	headerID = {},
 }
+if rawget(app.HeaderConstants, "COMMON_BOSS_DROPS") then
+	SpecificSources.headerID[app.HeaderConstants.COMMON_BOSS_DROPS] = true
+end
+if rawget(app.HeaderConstants, "COMMON_VENDOR_ITEMS") then
+	SpecificSources.headerID[app.HeaderConstants.COMMON_VENDOR_ITEMS] = true
+end
 if rawget(app.HeaderConstants, "DROPS") then
 	SpecificSources.headerID[app.HeaderConstants.DROPS] = true
 end
@@ -1147,6 +1154,20 @@ local function BuildSourceParent(group)
 						end
 					end
 				end
+				-- Things tagged with qss should show the quest starters as a Source
+				if thing.qss then
+					for _,id in ipairs(thing.qss) do
+						-- app.PrintDebug("Root Provider",type,id);
+						local pRef = SearchForObject("itemID", id, "field");
+						if pRef then
+							pRef = CreateObject(pRef, true);
+							parents[#parents + 1] = pRef
+						else
+							pRef = app.CreateNPC(id);
+							parents[#parents + 1] = pRef
+						end
+					end
+				end
 				-- Things which are a Item output of one or more Crafting Recipes should show those Recipes as a Source
 				if thing.itemID then
 					local recipes = GetCraftingOutputRecipes(thing)
@@ -1212,22 +1233,30 @@ end)();
 
 
 do	-- Main Data
--- Returns {name,icon} for a known HeaderConstants NPCID
-local function SimpleHeaderGroup(npcID, t)
-	if t then
-		t.name = L.HEADER_NAMES[npcID]
-		t.icon = L.HEADER_ICONS[npcID]
-		if t.suffix then
-			t.name = t.name .. " (".. t.suffix ..")"
-			t.suffix = nil
+
+do -- Initial Data Loading Events
+	-- TODO: with Progressive loading, these cache events might also need to be per-frame spread...
+	app.AddEventHandler("OnHiddenDataCached", function(categories)
+		for key,category in pairs(categories) do
+			--print("Found Hidden Category:", key);
+			category.RootCategory = key;
+			-- hidden data fields are only cached when hooked to a Window
 		end
-	else
-		t = {
-				name = L.HEADER_NAMES[npcID],
-				icon = L.HEADER_ICONS[npcID]
-			}
-	end
-	return t
+	end)
+	app.AddEventHandler("OnDataCached", function(categories, rootData)
+		for key,category in pairs(categories) do
+			--print("Found Category:", key);
+			category.RootCategory = key;
+			NestObject(rootData, category)
+		end
+
+		-- app.PrintMemoryUsage()
+		-- app.PrintDebug("Begin Cache Prime")
+		app.AssignChildren(rootData);
+		app.CacheFields(rootData);
+		-- app.PrintDebugPrior("Ended Cache Prime")
+		-- app.PrintMemoryUsage()
+	end)
 end
 
 function app:GetDatabaseRoot()
@@ -1265,17 +1294,17 @@ function app:GetDatabaseRoot()
 	app.CloneDictionary(app.BaseClass.__class, DefaultRootKeys)
 
 	-- Update the Row Data by filtering raw data (this function only runs once)
-	local g = {};
 	local rootData = setmetatable({
 		key = "ROOT",
 		text = L.TITLE,
 		icon = app.asset("logo_32x32"),
 		preview = app.asset("Discord_2_128"),
+		awp = app.IsForever and 16000 or 10000,
 		description = L.DESCRIPTION,
 		font = "GameFontNormalLarge",
 		SortType = "Global",
 		expanded = true,
-		g = g,
+		g = {},
 	}, {
 		__index = function(t, key)
 			local defaultKeyFunc = DefaultRootKeys[key]
@@ -1297,258 +1326,16 @@ function app:GetDatabaseRoot()
 		end
 	});
 
-	-- Build the Categories and assign them to temporary tables.
-	local AllCategories, AllHiddenCategories = {}, {};
-	app.HandleEvent("OnBuildHiddenDataCache", AllHiddenCategories);
-	app.HandleEvent("OnBuildDataCache", AllCategories);
-	app.RemoveAllEventHandlers("OnBuildHiddenDataCache");
-	app.RemoveAllEventHandlers("OnBuildDataCache");
-	for key,category in pairs(AllCategories) do
-		--print("Found Category:", key);
-		category.RootCategory = key;
-		tinsert(g, category);
-	end
-	for key,category in pairs(AllHiddenCategories) do
-		--print("Found Hidden Category:", key);
-		category.RootCategory = key;
-	end
-
-	-- app.PrintMemoryUsage()
-	-- app.PrintDebug("Begin Cache Prime")
-	app.AssignChildren(rootData);
-	app.CacheFields(rootData);
-	-- app.PrintDebugPrior("Ended Cache Prime")
-	-- app.PrintMemoryUsage()
-
-	if app.IsRetail then
-		-- CRIEVE NOTE: This needs to be versioned at the very least before it can be enabled in classic land
-		-- Create Dynamic Groups Button
-		local dynamicHeader = app.CreateRawText(L.CLICK_TO_CREATE_FORMAT:format(L.DYNAMIC_CATEGORY_LABEL), {
-			icon = app.asset("Interface_CreateDynamic"),
-			OnUpdate = app.AlwaysShowUpdate,
-			SortPriority = 1000,
-			sourceIgnored = true,
-			-- ["OnClick"] = function(row, button)
-				-- could implement logic to auto-populate all dynamic groups like before... will see if people complain about individual generation
-			-- end,
-			-- Top-Level Dynamic Categories
-			g = {
-				-- Future Unobtainable
-				app.CreateDynamicHeader("rwp", {
-					dynamic_withsubgroups = true,
-					dynamic_value = app.GameBuildVersion,
-					dynamic_searchcriteria = {
-						SearchValueCriteria = {
-							-- only include 'rwp' search results where the value is >= the current game version
-							function(o,field,value)
-								local rwp = o[field]
-								if not rwp then return end
-								return rwp >= value
-							end
-						}
-					},
-					name = L.FUTURE_UNOBTAINABLE,
-					description = L.FUTURE_UNOBTAINABLE_TOOLTIP,
-					icon = app.asset("Interface_Future_Unobtainable")
-				}),
-
-				-- Recently Added
-				app.CreateDynamicHeader("awp", {
-					dynamic_value = app.GameBuildVersion,
-					dynamic_withsubgroups = true,
-					name = L.NEW_WITH_PATCH,
-					description = L.NEW_WITH_PATCH_TOOLTIP,
-					icon = app.asset("Interface_Newly_Added")
-				}),
-
-				-- Achievements
-				app.CreateDynamicHeader("achievementID", SimpleHeaderGroup(app.HeaderConstants.ACHIEVEMENTS, {
-					dynamic_searchcriteria = {
-						SearchCriteria = {
-							-- don't include Criteria
-							function(o) return not o.criteriaID end
-						}
-					},
-				})),
-
-				-- Artifacts
-				app.CreateDynamicHeader("artifactID", SimpleHeaderGroup(app.HeaderConstants.ARTIFACTS)),
-
-				-- Azerite Essences
-				app.CreateDynamicHeader("azeriteessenceID", SimpleHeaderGroup(app.HeaderConstants.AZERITE_ESSENCES)),
-
-				-- Battle Pets
-				app.CreateDynamicHeader("speciesID", {
-					name = AUCTION_CATEGORY_BATTLE_PETS,
-					icon = app.asset("Category_PetJournal")
-				}),
-
-				-- Buildings
-				app.CreateDynamicHeader("garrisonbuildingID", SimpleHeaderGroup(app.HeaderConstants.BUILDINGS)),
-
-				-- Campsites
-				app.CreateDynamicHeader("campsiteID", {
-					name = WARBAND_SCENES,
-					icon = app.asset("Category_Campsites")
-				}),
-
-				-- Character Unlocks
-				app.CreateDynamicHeader("characterUnlock", {
-					name = L.CHARACTERUNLOCKS_CHECKBOX,
-					icon = app.asset("Category_ItemSets")
-				}),
-
-				-- Conduits
-				app.CreateDynamicHeader("conduitID", SimpleHeaderGroup(app.HeaderConstants.CONDUITS, {suffix=EXPANSION_NAME8})),
-
-				-- Currencies
-				app.CreateDynamicHeaderByValue("currencyID", {
-					dynamic_withsubgroups = true,
-					name = CURRENCY,
-					icon = app.asset("Interface_Vendor")
-				}),
-
-				-- Decor
-				app.CreateDynamicHeader("decorID", {
-					name = CATALOG_SHOP_TYPE_DECOR,
-					icon = app.asset("Category_Housing")
-				}),
-
-				-- Factions
-				app.CreateDynamicHeaderByValue("factionID", {
-					dynamic_withsubgroups = true,
-					name = L.FACTIONS,
-					icon = app.asset("Category_Factions")
-				}),
-
-				-- First Crafts
-				app.CreateDynamicHeader("firstcraftID", {
-					name = L.FIRST_CRAFTS_CHECKBOX,
-					icon = app.asset("Category_Professions")	-- TODO: Make a new icon
-				}),
-
-				-- Flight Paths
-				app.CreateDynamicHeader("flightpathID", {
-					name = L.FLIGHT_PATHS,
-					icon = app.asset("Category_FlightPaths")
-				}),
-
-				-- Followers
-				app.CreateDynamicHeader("followerID", SimpleHeaderGroup(app.HeaderConstants.FOLLOWERS)),
-
-				-- Heirlooms
-				app.CreateDynamicHeader("heirloomID", SimpleHeaderGroup(app.HeaderConstants.HEIRLOOMS)),
-
-				-- Illusions
-				app.CreateDynamicHeader("illusionID", {
-					name = L.FILTER_ID_TYPES[103],
-					icon = app.asset("Category_Illusions")
-				}),
-
-				-- Mounts
-				app.CreateDynamicHeader("mountID", {
-					name = MOUNTS,
-					icon = app.asset("Category_Mounts")
-				}),
-
-				-- Mount Mods
-				app.CreateDynamicHeader("mountmodID", SimpleHeaderGroup(app.HeaderConstants.MOUNT_MODS)),
-
-				-- Pet Battles
-				app.CreateDynamicHeader("pb", SimpleHeaderGroup(app.HeaderConstants.PET_BATTLES, {dynamic_withsubgroups = true})),
-
-				-- Professions
-				app.CreateDynamicHeaderByValue("professionID", {
-					dynamic_withsubgroups = true,
-					dynamic_valueField = "requireSkill",
-					name = TRADE_SKILLS,
-					icon = app.asset("Category_Professions")
-				}),
-
-				-- Profession Nodes
-				app.CreateDynamicHeader("professionnodeID", {
-					name = L.PROFESSION_NODES_CHECKBOX,
-					icon = app.asset("Category_Professions")	-- TODO: Make a new icon
-				}),
-
-				-- Runeforge Powers
-				app.CreateDynamicHeader("runeforgepowerID", SimpleHeaderGroup(app.HeaderConstants.LEGENDARIES, {suffix=EXPANSION_NAME8})),
-
-				-- Titles
-				app.CreateDynamicHeader("titleID", {
-					name = PAPERDOLL_SIDEBAR_TITLES,
-					icon = app.asset("Category_Titles")
-				}),
-
-				-- Toys
-				app.CreateDynamicHeader("toyID", {
-					name = TOY_BOX,
-					icon = app.asset("Category_ToyBox")
-				}),
-
-				-- Various Quest groups
-				app.CreateCustomHeader(app.HeaderConstants.QUESTS, {
-					visible = true,
-					OnUpdate = app.AlwaysShowUpdate,
-					g = {
-						-- Breadcrumbs
-						app.CreateDynamicHeader("isBreadcrumb", {
-							name = L.BREADCRUMBS,
-							icon = 134051
-						}),
-
-						-- Dailies
-						app.CreateDynamicHeader("isDaily", {
-							name = DAILY,
-							icon = app.asset("Interface_Questd")
-						}),
-
-						-- Weeklies
-						app.CreateDynamicHeader("isWeekly", {
-							name = CALENDAR_REPEAT_WEEKLY,
-							icon = app.asset("Interface_Questw")
-						}),
-
-						-- HQTs
-						app.CreateDynamicHeader("isHQT", {
-							name = MINIMAP_TRACKING_HIDDEN_QUESTS,
-							icon = app.asset("Interface_Quest"),
-						}),
-
-						-- All Quests
-						-- this works but..... bad idea instead use /att list type=quest limit=79000
-						-- app.CreateDynamicHeaderByValue("questID", {
-						-- 	dynamic_withsubgroups = true,
-						-- 	name = QUESTS_LABEL,
-						-- 	icon = app.asset("Interface_Quest_header")
-						-- }),
-					}
-				}),
-
-			},
-		});
-		tinsert(g, dynamicHeader);
-		dynamicHeader.parent = rootData;
-		app.AssignChildren(dynamicHeader);
-	end
-
 	-- app.PrintMemoryUsage("Finished loading data cache")
-	-- app.PrintMemoryUsage()
 	app.GetDatabaseRoot = function()
 		-- app.PrintDebug("Cached data cache")
 		return rootData;
 	end
-	app.HandleEvent("OnHiddenDataCached", AllHiddenCategories);
-	app.HandleEvent("OnDataCached", AllCategories, rootData);
-	app.RemoveAllEventHandlers("OnHiddenDataCached");
-	app.RemoveAllEventHandlers("OnDataCached");
-	AllHiddenCategories = nil;
-	AllCategories = nil;
 	return rootData;
 end
 
 end	-- Dynamic/Main Data
-
+--[[ -- achievement_criteria symlink is obsolete
 local function PrePopulateAchievementSymlinks()
 	local achCache = app.GetRawFieldContainer("achievementID")
 	-- app.PrintDebug("FillAchSym")
@@ -1568,10 +1355,9 @@ local function PrePopulateAchievementSymlinks()
 		end
 		app.FillRunner.SetPerFrame(25)
 	end
-	app.FunctionRunner.Run(app.RemoveEventHandler, PrePopulateAchievementSymlinks)
 	-- app.PrintDebug("Done:FillAchSym")
 end
-app.AddEventHandler("OnRefreshCollectionsDone", PrePopulateAchievementSymlinks)
+app.AddEventHandlerOnce("OnRefreshCollectionsDone", PrePopulateAchievementSymlinks)--]]
 
 app.AddEventHandler("OnReady", function()
 	-- warning about debug logging in case it sneaks in we can realize quicker
@@ -1739,10 +1525,36 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	-- Event handlers which need Saved Variable data which is added by OnSavedVariablesAvailable handlers into saved variables
 	app.HandleEvent("OnAfterSavedVariablesAvailable", currentCharacter, accountWideData);
 
-	-- Cache the data for the first time
-	-- TODO: Move the logic here rather than in GetDatabaseRoot itself. (this will prevent windows from killing things)
-	app:GetDatabaseRoot();
+	-- Determine the load style for ATT data
+	if AllTheThingsSavedVariables.LoadStyle == 1 then
+		app.DesignateRunnerEvent("OnBuildDataCache")
+		app.DesignateRunnerEvent("OnBuildHiddenDataCache")
+		app.DesignateRunnerEvent("OnDataCached")
+		app.DesignateRunnerEvent("OnHiddenDataCached")
+		app.AddEventHandler("OnStartup", function()
+			app.print((LFG_LIST_LOADING or "Loading..."),DONE)
+		end)
+		-- reminder in chat if using progressive loading
+		app.print((UNIT_NAMEPLATES_THREAT_DISPLAY_PROGRESSIVE or "Progressive"),(LFG_LIST_LOADING or "Loading..."),"Toggle via /att use-progressive-loading")
+	end
 
-	-- OnLoad events (saved variables are now available)
-	app.HandleEvent("OnLoad")
+	-- OnLoad events can fire once all data is loaded & cached
+	app.AddEventHandler("OnLoad", function()
+		app.RemoveAllEventHandlers("OnBuildHiddenDataCache")
+		app.RemoveAllEventHandlers("OnBuildDataCache")
+		app.RemoveAllEventHandlers("OnHiddenDataCached")
+		app.RemoveAllEventHandlers("OnDataCached")
+	end)
+	-- app.DesignateAwaitedEvent("OnLoad", "OnBuildHiddenDataCache", "OnBuildDataCache", "OnHiddenDataCached", "OnDataCached")
+	app.LinkEventSequence("OnDataCached", "OnLoad")
+
+	-- Build the Categories and assign them to temporary tables.
+	local AllCategories, AllHiddenCategories = {}, {}
+	app.HandleEvent("OnBuildHiddenDataCache", AllHiddenCategories)
+	app.HandleEvent("OnBuildDataCache", AllCategories)
+	-- Cache the data for the first time
+	app.HandleEvent("OnHiddenDataCached", AllHiddenCategories)
+	app.HandleEvent("OnDataCached", AllCategories, app:GetDatabaseRoot())
+	AllHiddenCategories = nil
+	AllCategories = nil
 end)

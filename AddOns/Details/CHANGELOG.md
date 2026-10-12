@@ -1,8 +1,10 @@
 # Details! Damage Meter
 
-## [Details.20260707.15250.172](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260707.15250.172) (2026-07-07)
-[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260623.15239.172...Details.20260707.15250.172) 
+## [Details.20260918.15280.172](https://github.com/Tercioo/Details-Damage-Meter/tree/Details.20260918.15280.172) (2026-09-18)
+[Full Changelog](https://github.com/Tercioo/Details-Damage-Meter/compare/Details.20260811.15275.172...Details.20260918.15280.172) 
 
-- Bug fixes and TBC Anni updates  
-- Framework Update, stop errors on 12.1.0 PTR  
-- Comment out leftover debug print  
+- A release before the big changes.  
+- Merge pull request #1128 from Hollicsh/master  
+    Update the .toc files  
+- Update the .toc files  
+- Show note for the user when it is not in group  

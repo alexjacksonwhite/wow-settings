@@ -287,10 +287,14 @@ end
 ---============================================================================
 local function SimulateRareFound(rareScannerButton, npcID, mapID, name)
 	if (RSNpcDB.GetInternalNpcInfo(npcID)) then
-		local x, y = RSNpcDB.GetInternalNpcCoordinates(npcID, mapID)
+		local x, y = RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 		if (not x or not y) then
-			x, y = RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
+			x, y = RSNpcDB.GetInternalNpcCoordinates(npcID, mapID)
 		end
+		if (not x or not y) then
+			return
+		end
+		
 		rareScannerButton:SimulateRareFound(npcID, nil, name, x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.CHAT_EMOTE)
 	end
 end
@@ -395,7 +399,6 @@ end
 local function OnCinematicStop(rareScannerButton)
 	RSGeneralDB.SetCinematicPlaying(false)
 	
-	local routines = {}
 	local mapID = C_Map.GetBestMapForUnit("player")
 	if (not mapID) then
 		return
@@ -403,7 +406,8 @@ local function OnCinematicStop(rareScannerButton)
 	
 	-- High peaks reproduce a video when you interact with them
 	local achievementCriteriaRoutine = RSRoutines.LoopRoutineNew()
-	achievementCriteriaRoutine:Init(function() return private.ACHIEVEMENT_HIGH_PEAKS end, 10,
+	achievementCriteriaRoutine:Init(
+		function() return private.ACHIEVEMENT_HIGH_PEAKS end,
 		function(context, _, achievementID)
 			local parentMapID = mapID
 			while (not private.ACHIEVEMENT_ZONE_IDS[parentMapID] and parentMapID) do
@@ -438,12 +442,8 @@ local function OnCinematicStop(rareScannerButton)
 			RSLogger:PrintDebugMessage("OnCinematicStop ejecutado")
 		end
 	)
-	table.insert(routines, achievementCriteriaRoutine)
 	
-	-- Launch all the routines in order
-	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
-	chainRoutines:Init(routines)
-	chainRoutines:Run(function(context) end)
+	achievementCriteriaRoutine:Run()
 end
 
 ---============================================================================
@@ -653,12 +653,12 @@ end
 ---============================================================================
 
 local function OnItemTextClose()
-	local routines = {}
 	local mapID = C_Map.GetBestMapForUnit("player")
 	
 	-- Many achievements require reading an object in the world, so check if the text closed belongs to any of these tracked achievements
 	local achievementCriteriaRoutine = RSRoutines.LoopRoutineNew()
-	achievementCriteriaRoutine:Init(function() return private.ACHIEVEMENT_WITH_CRITERIA end, 10,
+	achievementCriteriaRoutine:Init(
+		function() return private.ACHIEVEMENT_WITH_CRITERIA end,
 		function(context, _, achievementID)
 			if (not mapID or (mapID and private.ACHIEVEMENT_ZONE_IDS[mapID] and RSUtils.Contains(private.ACHIEVEMENT_ZONE_IDS[mapID], achievementID))) then
 				OnAchievementCriteriaEarned(achievementID)
@@ -668,12 +668,8 @@ local function OnItemTextClose()
 			RSLogger:PrintDebugMessage("OnItemTextClose ejecutado")
 		end
 	)
-	table.insert(routines, achievementCriteriaRoutine)
 	
-	-- Launch all the routines in order
-	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
-	chainRoutines:Init(routines)
-	chainRoutines:Run(function(context) end)
+	achievementCriteriaRoutine:Run()
 end
 
 ---============================================================================
@@ -718,31 +714,108 @@ local function OnUnitAura(rareScannerButton, updateInfo)
 	end
 	
 	local added = updateInfo.addedAuras
-	if (added) then
-        for _, info in pairs(added) do
-            local spellID = select(1, scrubsecretvalues(info.spellId))
-            if (spellID) then
-            	RSLogger:PrintDebugMessage(string.format("Aura[%s].", spellID))
+	if (not added or issecretvalue(added)) then
+		return
+	end
+	
+    for _, info in pairs(added) do
+        local spellID = select(1, scrubsecretvalues(info.spellId))
+        if (spellID) then
+        	RSLogger:PrintDebugMessage(string.format("Aura[%s].", spellID))
 
-			    local entityInfo = private.SPELL_IDS_ENTITY[spellID]
-			    if (not entityInfo) then 
-			    	return 
-			    end
-			
-			    if (entityInfo.isNpc) then
-			        local finalNpcID = RSNpcDB.GetFinalNpcID(entityInfo.id)
-			        if (finalNpcID) then
-			            rareScannerButton:SimulateRareFound(finalNpcID, nil, RSNpcDB.GetNpcName(finalNpcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
-			        end
-			    elseif (entityInfo.isContainer) then
-			        local finalContainerID = RSContainerDB.GetFinalContainerID(entityInfo.id)
-			        if (finalContainerID) then
-			            rareScannerButton:SimulateRareFound(finalContainerID, nil, RSContainerDB.GetContainerName(finalContainerID), x, y, RSConstants.CONTAINER_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
-			        end
-			    end
-            end
+		    local entityInfo = private.SPELL_IDS_ENTITY[spellID]
+		    if (not entityInfo) then 
+		    	return 
+		    end
+		
+		    if (entityInfo.isNpc) then
+		        local finalNpcID = RSNpcDB.GetFinalNpcID(entityInfo.id)
+		        if (finalNpcID) then
+		            rareScannerButton:SimulateRareFound(finalNpcID, nil, RSNpcDB.GetNpcName(finalNpcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+		        end
+		    elseif (entityInfo.isContainer) then
+		        local finalContainerID = RSContainerDB.GetFinalContainerID(entityInfo.id)
+		        if (finalContainerID) then
+		            rareScannerButton:SimulateRareFound(finalContainerID, nil, RSContainerDB.GetContainerName(finalContainerID), x, y, RSConstants.CONTAINER_VIGNETTE, RSConstants.TRACKING_SYSTEM.AURA)
+		        end
+		    end
         end
     end
+end
+
+
+---============================================================================
+-- Event: DISPLAY_EVENT_TOASTS
+-- Fired when an event message is displayed
+---============================================================================
+
+local function OnDisplayEventToasts(rareScannerButton)
+	-- Only take into account in delves
+	if (not C_PartyInfo.IsDelveInProgress()) then
+		return
+	end
+	
+	local toastInfo = C_EventToastManager.GetNextToastToDisplay()
+	if (toastInfo) then
+		if (toastInfo.iconFileID == RSConstants.DUNDUN_EVENT_ICON) then
+			local mapID = C_Map.GetBestMapForUnit("player")
+			if (not mapID) then
+				return
+			end
+	
+			local npcID = RSConstants.DUNDUN_DELVES
+			local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
+			local x, y
+			if (not npcInfo.zoneID[mapID]) then
+				x = 0
+				y = 0
+			else
+				x = npcInfo.zoneID[mapID].x
+				y = npcInfo.zoneID[mapID].y
+			end
+	
+            rareScannerButton:SimulateRareFound(npcID, nil, RSNpcDB.GetNpcName(npcID), x, y, RSConstants.NPC_VIGNETTE, RSConstants.TRACKING_SYSTEM.TOAST_EVENT)
+		end
+	end
+end
+
+---============================================================================
+-- Event: PLAYER_STARTED_MOVING
+-- Fired when the player starts moving
+---============================================================================
+
+local movingTimer
+
+local function OnPlayerStartedMoving()
+	if (not RSConfigDB.IsScanningWithMacro()) then
+		return
+	end
+	
+	RSMacro.SetIsMoving(true)
+		
+	if (not movingTimer or movingTimer:IsCancelled()) then
+        movingTimer = C_Timer.NewTicker(RSConstants.RARESCANNER_MACRO_REFRESH_TIMER, function()
+            RSMacro.UpdateMacro()
+        end)
+        
+        RSMacro.UpdateMacro()
+    end
+end
+
+---============================================================================
+-- Event: PLAYER_STOPPED_MOVING
+-- Fired when the player stops moving
+---============================================================================
+
+local function OnPlayerStopsMoving()
+	RSMacro.SetIsMoving(false)
+
+    if (movingTimer) then
+        movingTimer:Cancel()
+        movingTimer = nil
+    end
+    
+    RSMacro.UpdateMacro()
 end
 
 ---============================================================================
@@ -778,6 +851,9 @@ local function HandleEvent(rareScannerButton, event, ...)
 	elseif (event == "CHAT_MSG_MONSTER_EMOTE") then
 		local message, name, _, _, _, _, _, _, _, _, _, guid = ...
 		OnChatMsgMonster(rareScannerButton, message, name, guid)
+	elseif (event == "CHAT_MSG_MONSTER_SAY") then
+		local message, name, _, _, _, _, _, _, _, _, _, guid = ...
+		OnChatMsgMonster(rareScannerButton, message, name, guid)
 	elseif (event == "QUEST_TURNED_IN") then
 		OnQuestTurnedIn(rareScannerButton, ...)
 	elseif (event == "CINEMATIC_START") then
@@ -806,6 +882,14 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnHouseDecorAddedToChest(...)
 	elseif (event == "PLAYER_ENTERING_WORLD") then
 		OnPlayerEnteringWorld(rareScannerButton)
+	elseif (event == "PLAYER_STARTED_MOVING") then
+		OnPlayerStartedMoving()
+	elseif (event == "PLAYER_STOPPED_MOVING") then
+		OnPlayerStopsMoving()
+	elseif (event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS") then
+		RSMacro.UpdateMacro(true)
+	elseif (event == "DISPLAY_EVENT_TOASTS") then
+		OnDisplayEventToasts(rareScannerButton)
 	elseif (event == "UNIT_AURA") then
 		local unitTarget, updateInfo = ...
 		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
@@ -830,6 +914,7 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("CINEMATIC_STOP")
 	rareScannerButton:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 	rareScannerButton:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
+	rareScannerButton:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 	rareScannerButton:RegisterEvent("QUEST_TURNED_IN")
 	rareScannerButton:RegisterEvent("NEW_MOUNT_ADDED")
 	rareScannerButton:RegisterEvent("NEW_PET_ADDED")
@@ -843,6 +928,12 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("HOUSE_DECOR_ADDED_TO_CHEST")
 	rareScannerButton:RegisterEvent("PLAYER_ENTERING_WORLD")
 	rareScannerButton:RegisterEvent("UNIT_AURA")
+	rareScannerButton:RegisterEvent("DISPLAY_EVENT_TOASTS")
+	rareScannerButton:RegisterEvent("PLAYER_STARTED_MOVING")
+	rareScannerButton:RegisterEvent("PLAYER_STOPPED_MOVING")
+	rareScannerButton:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+	rareScannerButton:RegisterEvent("ZONE_CHANGED")
+	rareScannerButton:RegisterEvent("ZONE_CHANGED_INDOORS")
 
 	-- Captures all events
 	rareScannerButton:SetScript("OnEvent", function(self, event, ...)

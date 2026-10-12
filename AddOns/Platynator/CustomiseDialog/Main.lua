@@ -14,7 +14,7 @@ local function SetupGeneral(parent)
     infoInset:SetPoint("LEFT", 20, 0)
     infoInset:SetPoint("RIGHT", -20, 0)
     infoInset:SetHeight(75)
-    --addonTable.Skins.AddFrame("InsetFrame", infoInset)
+    addonTable.Skins.AddFrame("InsetFrame", infoInset)
 
     local logo = infoInset:CreateTexture(nil, "ARTWORK")
     logo:SetTexture("Interface\\AddOns\\Platynator\\Assets\\logo.png")
@@ -36,7 +36,7 @@ local function SetupGeneral(parent)
     discordButton:SetScript("OnClick", function()
       addonTable.Dialogs.ShowCopy("https://discord.gg/cUvDQT9JqK")
     end)
-    --addonTable.Skins.AddFrame("Button", discordButton)
+    addonTable.Skins.AddFrame("Button", discordButton)
     local discordText = infoInset:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     discordText:SetPoint("LEFT", discordButton, "RIGHT", 10, 0)
     discordText:SetText(addonTable.Locales.DISCORD_DESCRIPTION)
@@ -64,7 +64,7 @@ local function SetupGeneral(parent)
     button:SetScript("OnClick", function()
       addonTable.Dialogs.ShowCopy("https://linktr.ee/plusmouse")
     end)
-    --addonTable.Skins.AddFrame("Button", button)
+    addonTable.Skins.AddFrame("Button", button)
     table.insert(allFrames, donateFrame)
   end
 
@@ -175,7 +175,7 @@ local function SetupGeneral(parent)
         end
       )
     end)
-    --addonTable.Skins.AddFrame("Button", exportButton)
+    addonTable.Skins.AddFrame("Button", exportButton)
 
     local importButton = CreateFrame("Button", nil, container, "UIPanelDynamicResizeButtonTemplate")
     importButton:SetPoint("TOPRIGHT", allFrames[#allFrames], "BOTTOM", -45, -10)
@@ -243,7 +243,7 @@ local function SetupGeneral(parent)
         end
       end)
     end)
-    --addonTable.Skins.AddFrame("Button", importButton)
+    addonTable.Skins.AddFrame("Button", importButton)
   end
 
   local blizzardWidgetScale = addonTable.CustomiseDialog.Components.GetSlider(container, addonTable.Locales.BLIZZARD_EXTRA_WIDGETS_SCALE, 1, 300, function(val) return ("%d%%"):format(val) end, function(value)
@@ -504,12 +504,15 @@ function addonTable.CustomiseDialog.GetCurrentDesign()
 end
 
 local TabSetups = {
-  {callback = SetupGeneral, name = addonTable.Locales.GENERAL},
-  {callback = addonTable.CustomiseDialog.GetMainDesigner, name = addonTable.Locales.DESIGNER},
-  {callback = addonTable.CustomiseDialog.GetStyleSelection, name = addonTable.Locales.STYLE_SELECT, restricted = true},
-  {callback = addonTable.CustomiseDialog.GetBehaviour, name = addonTable.Locales.BEHAVIOUR},
-  {callback = SetupFont, name = addonTable.Locales.FONT},
+  {callback = SetupGeneral, name = addonTable.Locales.GENERAL, include = true},
+  {callback = addonTable.CustomiseDialog.GetMainDesigner, name = addonTable.Locales.DESIGNER, include = true},
+  {callback = addonTable.CustomiseDialog.GetStyleSelection, name = addonTable.Locales.STYLE_SELECT, restricted = true, include = true},
+  {callback = addonTable.CustomiseDialog.GetBehaviour, name = addonTable.Locales.BEHAVIOUR, include = true},
+  {callback = addonTable.CustomiseDialog.GetAuraFilters, name = addonTable.Locales.AURAS, include = true},
+  {callback = SetupFont, name = addonTable.Locales.FONT, include = true},
 }
+
+TabSetups = tFilter(TabSetups, function(a) return a.include end,  true)
 
 function addonTable.CustomiseDialog.Toggle()
   if customisers[addonTable.Config.Get(addonTable.Config.Options.CURRENT_SKIN)] then
@@ -649,5 +652,5 @@ function addonTable.CustomiseDialog.Toggle()
 
   frame:Show()
 
-  --addonTable.Skins.AddFrame("ButtonFrame", frame, {"customise"})
+  addonTable.Skins.AddFrame("ButtonFrame", frame, {"customise"})
 end

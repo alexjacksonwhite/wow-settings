@@ -17,6 +17,8 @@ local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
+local Section = ns.reward.Section
+local Spacer = ns.reward.Spacer
 
 local Circle = ns.poi.Circle
 local Entrance = ns.poi.Entrance
@@ -93,8 +95,8 @@ map.nodes[45992076] = Collectible({
                 70798, -- Gunnlod the Sea-Drinker
                 70795 -- Shardsong
             }
-        }), Toy({item = 235017}), -- Glittering Vault Shard
-        Mount({item = 232639, id = 2322}) -- Thrayir, Eyes of the Siren
+        }), Mount({item = 232639, id = 2322}), -- Thrayir, Eyes of the Siren
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     storm = 3
 }) -- The Forgotten Vault
@@ -103,7 +105,7 @@ map.nodes[45992076] = Collectible({
 ------------------------------------ RARES ------------------------------------
 -------------------------------------------------------------------------------
 
---------------------------------- EXCAVATION ----------------------------------
+---------------------------------- EXCAVATION ---------------------------------
 
 map.nodes[26206546] = Rare({
     id = 229982,
@@ -195,7 +197,7 @@ tfv.nodes[66465635] = Rare({
     quest = 84797, -- hidden, also 85956 (on kill)
     rewards = {
         Achievement({id = 41046, criteria = 70798}), --
-        Toy({item = 235017}) -- Glittering Vault Shard
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     vignette = 6527
 }) -- Gunnlod the Sea-Drinker
@@ -205,12 +207,12 @@ tfv.nodes[28072475] = Rare({
     quest = 86779, -- hidden
     rewards = {
         Achievement({id = 41046, criteria = 70795}), --
-        Toy({item = 235017}) -- Glittering Vault Shard
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     vignette = 6666
 }) -- Shardsong
 
------------------------------------ VYKRUL ------------------------------------
+------------------------------------ VYKRUL -----------------------------------
 
 map.nodes[32457405] = Rare({
     id = 227545,
@@ -228,7 +230,7 @@ map.nodes[63948729] = Rare({
     vignette = 6590
 }) -- Asbjorn the Bloodsoaked
 
------------------------------------- NAGA -------------------------------------
+------------------------------------- NAGA ------------------------------------
 
 map.nodes[36147261] = Rare({
     id = 228154,
@@ -300,8 +302,8 @@ tfv.nodes[37967648] = Rare({
     id = 231368,
     quest = 85406, -- hidden
     rewards = {
-        Toy({item = 235017}), -- Glittering Vault Shard
-        Item({item = 232571}) -- Whirling Runekey
+        Item({item = 232571}), -- Whirling Runekey
+        Spacer(), Section(L['shared_drops']), Toy({item = 235017}) -- Glittering Vault Shard
     },
     storm = 1,
     vignette = 6619
@@ -338,7 +340,7 @@ map.nodes[50005000] = Rare({
 ---------------------------------- TREASURES ----------------------------------
 -------------------------------------------------------------------------------
 
----------------------- TRANSMOG (PURPLE ITEMS IN WORLD) -----------------------
+----------------------- TRANSMOG (PURPLE ITEMS IN WORLD) ----------------------
 
 map.nodes[36925304] = Treasure({
     label = '{item:233955}',
@@ -379,7 +381,7 @@ tfv.nodes[26502340] = Treasure({
     }
 }) -- Stone Carver's Scramseax
 
------------- FLAME-BLESSED IRON QUEST ITEMS (GOLD ITEMS IN WORLD) -------------
+------------- FLAME-BLESSED IRON QUEST ITEMS (GOLD ITEMS IN WORLD) ------------
 
 map.nodes[57937837] = Treasure({
     label = '{item:232439}',
@@ -395,7 +397,7 @@ map.nodes[60726280] = Treasure({
     rewards = {Item({item = 228665, quest = 84547})}
 }) -- Empty Kaja'Cola
 
-------------------------------- MISC TREASURES --------------------------------
+-------------------------------- MISC TREASURES -------------------------------
 
 map.nodes[67557351] = Treasure({
     label = L['unsolved_amethyst_runelock'],
@@ -432,7 +434,7 @@ map.nodes[68409440] = Treasure({
 }) -- Pilfered Earthen Chest
 
 -------------------------------------------------------------------------------
------------------------------------ VENDOR ------------------------------------
+------------------------------------ VENDOR -----------------------------------
 -------------------------------------------------------------------------------
 
 map.nodes[69984855] = Vendor({
@@ -608,7 +610,7 @@ map.nodes[52393859] = TurbulentFragment({
     quest = 86435 -- hidden
 })
 
------------------------- MOUNT: PRISTMATIC SNAPDRAGON -------------------------
+------------------------- MOUNT: PRISTMATIC SNAPDRAGON ------------------------
 
 local PristmaticSnapdragon = Class('PristmaticSnapdragon', Collectible, {
     icon = 2027958,
@@ -663,7 +665,7 @@ end
 
 map.nodes[71004862] = PristmaticSnapdragon()
 
-------------------------------- PET: MARMADUKE --------------------------------
+-------------------------------- PET: MARMADUKE -------------------------------
 
 map.nodes[39305424] = Collectible({
     fgroup = 'marmaduke',

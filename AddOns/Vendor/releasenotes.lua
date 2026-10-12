@@ -2,6 +2,18 @@ local _, Addon = ...
 
 Addon.ReleaseNotes = {
 {
+Release = "6.12.0 (September 21, 2026)",
+Notes = [[
+# Forever Beta support
+Added support for WoW Forever beta. It is possible some things do not work, this is a first cut at
+figuring out what rules and properties make sense for Forever, it will probably require some
+tuning but it should at least function.
+
+# Chat Lockdown fix take 2
+Additional lockdown chat checking to ensure Vendor doesn't try to write when in chat lockdown.
+]]
+},
+{
 Release = "6.11.6 (July 18, 2026)",
 Notes = [[
 # PTR 12.1 Support

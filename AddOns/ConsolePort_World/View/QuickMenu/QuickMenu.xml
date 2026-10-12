@@ -65,6 +65,8 @@
 		</Layers>
 	</Button>
 
+	<Button name="CPQMenuStaticAura" inherits="CPWorldSecureButtonBaseTemplate" registerForClicks="AnyUp" virtual="true"/>
+
 	<Button name="CPQMenuAura" inherits="SecureHandlerShowHideTemplate, CPWorldSecureButtonBaseTemplate" registerForClicks="AnyDown" virtual="true">
 		<Attributes>
 			<Attribute name="type2" value="cancelaura"/>
@@ -94,7 +96,7 @@
 		</Attributes>
 	</Frame>
 
-	<Frame name="CPQMenuAuraHeader" inherits="QMenuRowAttributes, SecureAuraHeaderTemplate" hidden="false" virtual="true">
+	<Frame name="CPQMenuAuraHeader" inherits="QMenuRowAttributes" hidden="false" virtual="true">
 		<Attributes>
 			<Attribute name="skipHeightCalc" value="true" type="boolean"/>
 			<Attribute name="sortDirection" value="+" type="string"/>

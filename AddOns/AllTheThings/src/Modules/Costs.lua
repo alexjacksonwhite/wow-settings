@@ -18,7 +18,6 @@ local GetCurrencyInfo = app.WOWAPI.GetCurrencyInfo;
 -- App locals
 local GetRawField, GetRelativeByFunc, GetRelativeRawWithField, SearchForObject, IsComplete
 	= app.GetRawField, app.GetRelativeByFunc, app.GetRelativeRawWithField, app.SearchForObject, app.IsComplete
-local OneTimeQuests = app.EmptyTable
 local GetItemCount = app.WOWAPI.GetItemCount
 local IsSpellKnownHelper, CreateObject, FillGroups
 
@@ -55,6 +54,8 @@ local CostDebugIDs = {
 	-- [24368] = true,	-- Coilfang Armaments
 	-- [9766] = true,	-- Coilfang Armaments (quest)
 	-- [3160] = true,	-- MID Tailoring Knowledge
+	-- [273000] = true,	-- Corrosive Soul
+	-- [167698] = true,	-- Secret Fish Goggles
 }
 local function PrintDebug(id, ...)
 	if CostDebugIDs.ALL then
@@ -76,7 +77,7 @@ end
 -- 2 - Available to collect based on only Unobtainable Filtering
 -- 3 - Available to collect without Filtering
 local function CheckCollectible(ref, costid)
-	-- local RefSearch = app:RawSearchLink(ref.key,ref.keyval)
+	-- local RefSearch = CostDebugIDs[costid] and app:RawSearchLink(ref.key,ref.keyval)
 	-- Depth = Depth + 1
 	-- Only track Costs through Things which are Available
 	if not IsAvailable(ref) then
@@ -148,9 +149,9 @@ local function CacheFilters()
 end
 app.AddEventHandler("OnLoad", CacheFilters)
 local function BlockedParent(group)
-	if group.questID and (group.saved or group.locked or OneTimeQuests[group.questID]) then
-		return group
-	end
+	if not group.questID or app.IsQuestAvailable(group) then return end
+
+	return group
 end
 local CurrencyAmounts = setmetatable({}, { __index = function(t, key)
 	local currencyInfo = GetCurrencyInfo(key)
@@ -201,32 +202,34 @@ do
 	end
 end
 local function SetCostTotals(costs, isCost, refresh, costID, isOwnedCost)
-	-- Iterate on the search result of the entry key
+	-- Intent:
+	-- isCost 		= you should see this Thing as a Cost because it's needed for Purchases
+	-- isOwnedCost 	= you own enough to complete all Purchases (according to ATT)
+
 	local parent, blockedBy
 	-- PrintDebug(costID, "SetCostTotals",#costs,isCost)
 	local c
 	for i=1,#costs do
 		c = costs[i]
 		-- Mark the group with a costTotal
-		-- PrintDebug(costID, "Force Cost",app:SearchLink(c),isCost,c.hash,c.modItemID or c.currencyID)
-		c._SettingsRefresh = refresh;
-		c.isOwnedCost = isOwnedCost
+		-- PrintDebug(costID,"Force Cost",app:SearchLink(c),c.hash,c.modItemID or c.currencyID)
+		c._SettingsRefresh = refresh
 		-- only mark cost on visible content
 		if isCost and RecursiveGroupRequirementsFilter(c, ExtraFilters) then
 			parent = c.parent
 			blockedBy = GetRelativeByFunc(parent, BlockedParent)
-			if not blockedBy then
-				c.isCost = isCost
-				-- PrintDebug(costID, "Unblocked Cost",app:SearchLink(c))
-			else
-				c.isCost = nil;
-				-- PrintDebug(costID, "Skipped cost under locked/saved parent"
-				-- 	,app:SearchLink(c)
-				-- 	,app:SearchLink(blockedBy))
-			end
+			-- PrintDebug(costID, "Cost"
+			-- 	,app:SearchLink(c)
+			-- 	,"Parent"
+			-- 	,app:SearchLink(parent)
+			-- 	,"BlockedBy"
+			-- 	,app:SearchLink(blockedBy))
+			c.isCost = not blockedBy and isCost or nil
+			c.isOwnedCost = isOwnedCost
 		else
 			-- PrintDebug(costID, "Not a cost",app:SearchLink(c))
-			c.isCost = nil;
+			c.isCost = nil
+			c.isOwnedCost = nil
 		end
 		-- regardless of the Cost state, make sure to update this specific cost group for visibility
 		DGU(c)
@@ -270,6 +273,18 @@ local function DoCollectibleCheckForItemRef(ref, itemID, itemUnbound)
 			if c[1] == "i" and c[2] == itemID then
 				-- add the total item cost amount from this ref to our tracker
 				CostTotals.AddItem(itemID, c[3], ref)
+				break
+			end
+		end
+	end
+	local refqss = ref.qss
+	if refqss and type(refqss) == "table" then
+		local c
+		for i=1,#refqss do
+			c = refqss[i]
+			if c == itemID then
+				-- add the total item cost amount from this ref to our tracker
+				CostTotals.AddItem(itemID, c, ref)
 				break
 			end
 		end
@@ -335,6 +350,9 @@ local function DoCollectibleCheckForSpellRef(ref, spellID, itemUnbound)
 		end
 	end
 end
+local function PlayerIsMissingProviderSpell(spellID)
+	return not IsSpellKnownHelper(spellID)
+end
 local function PlayerIsMissingProviderItem(itemID)
 	return not PlayerHasToy(itemID) and GetItemCount(itemID, true, nil, true, true) == 0
 end
@@ -344,26 +362,39 @@ local function FinishCostAssignmentsForItem(itemID, costs, refresh)
 	local owned = 0
 	local isCost
 	if total > 0 or not isProv then
-		owned = total > 0 and GetItemCount(itemID, true, nil, true, true) or 0
-		isCost = total > owned
+		isCost = total > 0
+		owned = isCost and GetItemCount(itemID, true, nil, true, true) or 0
 		-- PrintDebug(itemID, app:SearchLink(costs[1]),isCost and "IS COST" or "NOT COST","requiring",total,"minus owned:",owned)
 	else
-		isProv = PlayerIsMissingProviderItem(itemID)
-		-- PrintDebug(itemID, app:SearchLink(costs[1]),isProv and "IS PROV" or "NOT PROV")
+		owned = PlayerIsMissingProviderItem(itemID) and 0 or 1
+		if owned == 0 then
+			-- if this provider Item is also a spell, check if the player knows that spell
+			local item = SearchForObject("itemID", itemID, "field")
+			local spellID = item and item.spellID
+			if spellID then
+				owned = item.saved and 1 or 0
+				-- PrintDebug(itemID, owned == 1 and "PROV IS KNOWN SPELL" or "PROV IS UNKNOWN SPELL")
+			end
+		else
+			-- provider-only Toy costs no longer show as a cost once you own the item as a toy
+			if PlayerHasToy(itemID) then
+				isCost = nil
+				isProv = nil
+			end
+		end
+		-- PrintDebug(itemID, app:SearchLink(costs[1]),owned == 1 and "PROV OWNED" or "PROV MISSING")
 	end
-	local isOwnedCost = (not isCost and owned > 0) or nil
-	SetCostTotals(costs, isCost or isProv, refresh, itemID, isOwnedCost)
+	isCost = isCost or isProv
+	local isOwnedCost = (isCost and owned >= total) or nil
+	SetCostTotals(costs, isCost, refresh, itemID, isOwnedCost)
 end
 local function FinishCostAssignmentsForCurr(currencyID, costs, refresh)
 	local total = CostTotals.c[currencyID] or 0
-	-- temporary until currency costs are accurate?
-	-- local owned = CurrencyAmounts[currencyID]
-	local isCost = total > 0 -- owned
+	local owned = CurrencyAmounts[currencyID]
+	local isCost = total > 0
+	local isOwnedCost = (isCost and owned >= total) or nil
 	-- PrintDebug(currencyID, app:SearchLink(costs[1]),isCost and "IS COST" or "NOT COST","requiring",total,"minus owned:",owned)
-	SetCostTotals(costs, isCost, refresh, currencyID)
-end
-local function PlayerIsMissingProviderSpell(spellID)
-	return not IsSpellKnownHelper(spellID)
+	SetCostTotals(costs, isCost, refresh, currencyID, isOwnedCost)
 end
 local function FinishCostAssignmentsForSpell(spellID, costs, refresh)
 	local isProv = CostTotals.sp[spellID]
@@ -453,18 +484,10 @@ local function CostCalcComplete()
 	if app.Debugging then
 		app.print("Cost Updates Done")
 	end
-	if app.IsClassic then
-		-- There isn't a lot of data, LET 'ER RIP!
-		for suffix,window in pairs(app.Windows) do
+	for suffix,window in pairs(app.Windows) do
+		if suffix ~= "Prime" then
+			-- app.PrintDebug("Refresh after Costs",window.Suffix)
 			app.UpdateRunner.Run(window.Update, window, true)
-		end
-	else
-		for suffix,window in pairs(app.Windows) do
-			if suffix ~= "Prime" then
-				-- TODO: I don't like this, find a way to make it not necessary when Cost updates are performed
-				-- app.PrintDebug("Refresh after Costs",window.Suffix)
-				app.UpdateRunner.Run(window.Update, window, true)
-			end
 		end
 	end
 end
@@ -504,6 +527,7 @@ local UpdateCostTypeFunc = setmetatable({
 	s = UpdateCostsBySpellID,
 	o = app.EmptyFunction,	-- objects are not costs, but can be providers
 	n = app.EmptyFunction,	-- NPCs are not costs but can be providers
+	g = app.EmptyFunction,	-- gold sometimes defined as a cost type
 }, { __index = function(t, key)
 	app.report("Unhandled Cost Update Type",key)
 	return app.EmptyFunction
@@ -562,10 +586,7 @@ UpdateCostGroup = function(c)
 	end
 	-- app.PrintDebug("UCG:Done",c.hash,app._SettingsRefresh)
 end
-local function OnSearchResultUpdate(group)
-	UpdateCostGroup(group)
-end
-app.AddEventHandler("OnSearchResultUpdate", OnSearchResultUpdate)
+app.AddEventHandler("OnSearchResultUpdate", UpdateCostGroup)
 
 local CACChain = {}
 -- Returns whether 't' should be considered collectible based on the set of costCollectibles already assigned to this 't'
@@ -691,7 +712,6 @@ app.AddEventHandler("OnLoad", function()
 end)
 app.AddEventHandler("OnAfterSavedVariablesAvailable", function(currentCharacter, accountWideData)
 	ExtraFilters = app.Settings:GetTooltipSetting("Filter:MiniList:Timerunning") and { Timerunning = true } or nil
-	OneTimeQuests = accountWideData.OneTimeQuests
 end)
 app.AddEventHandler("OnRecalculate_NewSettings", UpdateCosts)
 -- Information Types
@@ -707,7 +727,11 @@ app.AddEventHandler("OnLoad", function()
 			local id = reference[reference.key]
 			local currencyCount = CalculateTotalCosts(reference, id)
 			if currencyCount > 0 then
-				tooltipInfo[#tooltipInfo + 1] = { left = L.CURRENCY_NEEDED_TO_BUY, right = app.formatNumericWithCommas(currencyCount) }
+				local needed = app.formatNumericWithCommas(currencyCount)
+				if reference.isOwnedCost then
+					needed = app.Modules.Color.Colorize(needed, app.Colors.Time).." |T"..app.asset("known_green")..":0|t"
+				end
+				tooltipInfo[#tooltipInfo + 1] = { left = L.CURRENCY_NEEDED_TO_BUY, right = needed }
 			end
 		end
 	})
@@ -731,7 +755,7 @@ do
 		return k
 	end}
 
-	local function AddGroupCosts(o, Collector, amount)
+	local function AddGroupCosts(Collector, o, amount)
 		-- app.PrintDebug("AGC",app:SearchLink(o),o.visible,amount)
 		-- if we're adding a specific amount, then we ignore the duplicate prevention
 		if not amount then
@@ -798,8 +822,8 @@ do
 		local groupType = group.__type
 		-- app.PrintDebug("AGC:Run",app:SearchLink(group),IgnoredTypes[groupType],IgnoredTypesForNested[groupType],group.filledCost)
 		-- don't include NonCollectible or VisualHeaders
-		if not IgnoredTypes[groupType] then
-			runner.Run(AddGroupCosts, group, Collector)
+		if not IgnoredTypes[groupType] and not group.window then
+			runner.Run(AddGroupCosts, Collector, group)
 		end
 		local g = group.g
 		if not g then return end
@@ -879,6 +903,10 @@ do
 	end
 	local function ScanSubCosts(Collector)
 		-- app.PrintDebug("SSC:Start",Collector,Collector.WindowGroup.text)
+		-- if cost data has been gathered, then include the Cost of the window group as well
+		if next(Collector.Data) then
+			Collector:AddGroupCosts(Collector.WindowGroup)
+		end
 		local costThing
 		local anyNewCost
 		local CurCostData = app.CloneDictionary(Collector.Data)
@@ -894,7 +922,7 @@ do
 							costType.Amounts[id] = amount
 							costThing = app.SearchForObject("currencyID", id, "key") or app.CreateCurrencyClass(id)
 							anyNewCost = true
-							AddGroupCosts(costThing, Collector, amount)
+							Collector:AddGroupCosts(costThing, amount)
 						end
 					end
 				elseif costKey == "i" then
@@ -905,7 +933,7 @@ do
 							costType.Amounts[id] = amount
 							costThing = app.SearchForObject("itemID", id, "field") or app.CreateItem(id)
 							anyNewCost = true
-							AddGroupCosts(costThing, Collector, amount)
+							Collector:AddGroupCosts(costThing, amount)
 						end
 					end
 				end
@@ -959,6 +987,7 @@ do
 		Reset = Reset,
 		CheckStatusForScan = CheckStatusForScan,
 		UpdateStatus = UpdateStatus,
+		AddGroupCosts = AddGroupCosts,
 	}
 
 	api.GetCostCollector = function(group, infoGroup)
@@ -982,7 +1011,8 @@ local function BuildCost(group)
 	local cost = group.cost;
 	cost = cost and type(cost) == "table" and cost;
 	local providers = group.providers;
-	if not cost and not providers then return; end
+	local qss = group.qss
+	if not cost and not providers and not qss then return end
 
 	-- Pop out the cost objects into their own sub-groups for accessibility
 	local costGroup = app.CreateRawText(L.COST, {
@@ -1027,6 +1057,17 @@ local function BuildCost(group)
 			end
 			if costItem then
 				app.NestObject(costGroup, costItem);
+			end
+		end
+	end
+	if qss then
+		local costItem, c
+		for i=1,#qss do
+			c = qss[i]
+			-- print("Cost",c[1],c[2],c[3]);
+			costItem = app.CreateCostItem(SearchForObject("itemID", c, "field") or app.CreateItem(c), 1)
+			if costItem then
+				app.NestObject(costGroup, costItem)
 			end
 		end
 	end
@@ -1138,10 +1179,15 @@ app.AddEventHandler("OnLoad", function()
 		-- do not fill purchases on certain items, can skip the skip though based on a level
 		if not ShouldFillPurchases(group, FillData) then return end
 
-		-- Certain Collected Types which are NOT the Root of the Fill should not be filled
-		if SkipPurchases.LearnedTypes[group.__type] and group ~= FillData.Root and app.IsComplete(group) then
-			-- app.PrintDebug("Don't Fill purchases for non-Root collected Toy",app:SearchLink(group))
-			return
+		if group ~= FillData.Root then
+			-- Certain Collected Types which are NOT the Root of the Fill should not be filled
+			if SkipPurchases.LearnedTypes[group.__type] and app.IsComplete(group) then
+				-- app.PrintDebug("Don't Fill purchases for non-Root collected Toy",app:SearchLink(group))
+				return
+			end
+
+			-- don't fill Costs if they're owned and not the root of the Fill
+			if group.isOwnedCost then return end
 		end
 
 		local collectibles = group.costCollectibles;

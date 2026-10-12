@@ -543,6 +543,14 @@ local function UpgradeDesignv1(design)
   end
 end
 
+local function UpgradeDesignv2(design)
+  local click, stack = addonTable.Utilities.GenerateRects(design)
+  design.regions = {
+    click = addonTable.Utilities.ConvertRectToWidget(click),
+    stack = addonTable.Utilities.ConvertRectToWidget(stack)
+  }
+end
+
 local function UpgradeDesignv6(design)
   for _, text in ipairs(design.texts) do
     if text.kind == "level" and text.showModifiers == nil then
@@ -625,49 +633,118 @@ local function UpgradeDesignv13(design)
   end
 end
 
+local function UpgradeDesignv14(design)
+  for _, bar in ipairs(design.specialBars) do
+    if bar.kind == "power" then
+      bar.useSpecColors = true
+      bar.fixedColor = GetColor("f0c900")
+    end
+  end
+end
+
+local function UpgradeDesignv15(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "buffs" then
+      auras.filters.enrage = false
+    end
+  end
+end
+
+local function UpgradeDesignv16(design)
+  local function UpdateAutoColorsv16(autoColors)
+    for _, ac in ipairs(autoColors) do
+      if ac.kind == "threatIgnoreRole" then
+        ac.colors.offtank = GetColor("0FAAC8")
+        ac.useOffTankColor = false
+      end
+    end
+  end
+
+  for _, b in ipairs(design.bars) do
+    if b.autoColors then
+      UpdateAutoColorsv16(b.autoColors)
+    end
+  end
+
+  for _, h in ipairs(design.highlights) do
+    if h.autoColors then
+      UpdateAutoColorsv16(h.autoColors)
+    end
+  end
+
+  for _, t in ipairs(design.texts) do
+    if t.autoColors then
+      UpdateAutoColorsv16(t.autoColors)
+    end
+  end
+end
+
+local function UpgradeDesignv17(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "buffs" then
+      auras.filters.friendlyFromYou = true
+    end
+  end
+end
+
+local function UpgradeDesignv18(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "buffs" then
+      auras.filters.dispelable = nil
+      auras.filters.dispellable = true
+    end
+  end
+end
+
+local function UpgradeDesignv19(design)
+  for _, bar in ipairs(design.specialBars) do
+    if bar.kind == "power" then
+      bar.useSpecColors = bar.useSpecColors ~= nil and bar.useSpecColors or true
+      bar.fixedColor = bar.fixedColor or GetColor("f0c900")
+    end
+  end
+end
+
+local function UpgradeDesignv20(design)
+  for _, bar in ipairs(design.specialBars) do
+    if bar.kind == "healthFillText" then
+      bar.absorb.applyColor = true
+      bar.showWhenWowDoes = false
+    end
+  end
+end
+
+local designUpgrades = {
+  UpgradeDesignv1,
+  UpgradeDesignv2,
+  UpgradeDesignv2,
+  UpgradeDesignv2,
+  UpgradeDesignv2,
+  UpgradeDesignv6,
+  UpgradeDesignv2,
+  UpgradeDesignv2,
+  UpgradeDesignv9,
+  UpgradeDesignv10,
+  UpgradeDesignv11,
+  UpgradeDesignv12,
+  UpgradeDesignv13,
+  UpgradeDesignv14,
+  UpgradeDesignv15,
+  UpgradeDesignv16,
+  UpgradeDesignv17,
+  UpgradeDesignv18,
+  UpgradeDesignv19,
+  UpgradeDesignv20,
+}
+
 function addonTable.Core.UpgradeDesign(design)
-  if design.version == 1 or design.version == nil then
-    UpgradeDesignv1(design)
-    design.version = 2
-  end
-  if design.version == 2 or design.version == 3 or design.version == 4 or design.version == 5 then
-    local click, stack = addonTable.Utilities.GenerateRects(design)
-    design.regions = {
-      click = addonTable.Utilities.ConvertRectToWidget(click),
-      stack = addonTable.Utilities.ConvertRectToWidget(stack)
-    }
-    design.version = 6
-  end
-  if design.version == 6 then
-    UpgradeDesignv6(design)
-  end
-  if design.version == 6 or design.version == 7 or design.version == 8 then
-    local click, stack = addonTable.Utilities.GenerateRects(design)
-    design.regions = {
-      click = addonTable.Utilities.ConvertRectToWidget(click),
-      stack = addonTable.Utilities.ConvertRectToWidget(stack)
-    }
-    design.version = 9
-  end
-  if design.version == 9 then
-    UpgradeDesignv9(design)
-    design.version = 10
-  end
-  if design.version == 10 then
-    UpgradeDesignv10(design)
-    design.version = 11
-  end
-  if design.version == 11 then
-    UpgradeDesignv11(design)
-    design.version = 12
-  end
-  if design.version == 12 then
-    UpgradeDesignv12(design)
-    design.version = 13
-  end
-  if design.version == 13 then
-    UpgradeDesignv13(design)
-    design.version = 14
+  if #designUpgrades + 1 ~= design.version then
+
+    for i = design.version or 1, #designUpgrades do
+      designUpgrades[i](design)
+    end
+
+    design.version = #designUpgrades + 1
   end
 end
 
@@ -803,31 +880,45 @@ local function MigrateSettingsv5()
   currentShow.enemyMinionGuardian = true
 end
 
+local function MigrateSettingsv6()
+  -- Removed as this was the wrong place
+end
+
+local function MigrateSettingsv7()
+  local filters = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)
+  local globalCrowdControl = {include = {}, exclude = {}}
+
+  for key, val in pairs(filters) do
+    if val.crowdControl then
+      Mixin(globalCrowdControl.include, val.crowdControl.include)
+      Mixin(globalCrowdControl.exclude, val.crowdControl.exclude)
+      val.crowdControl = nil
+    end
+  end
+
+  filters.crowdControl = globalCrowdControl
+end
+
+local settingUpgrades = {
+  MigrateSettingsv1,
+  MigrateSettingsv2,
+  MigrateSettingsv3,
+  MigrateSettingsv4,
+  MigrateSettingsv5,
+  MigrateSettingsv6,
+  MigrateSettingsv6,
+  MigrateSettingsv7,
+}
 function addonTable.Core.MigrateSettings()
-  if addonTable.Config.Get(addonTable.Config.Options.MIGRATION) == 1 then
-    MigrateSettingsv1()
-    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, 2)
+  if #settingUpgrades + 1 ~= addonTable.Config.Get(addonTable.Config.Options.MIGRATION) then
+    for i = addonTable.Config.Get(addonTable.Config.Options.MIGRATION), #settingUpgrades do
+      settingUpgrades[i]()
+    end
+
+    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, #settingUpgrades + 1)
   end
 
-  if addonTable.Config.Get(addonTable.Config.Options.MIGRATION) == 2 then
-    MigrateSettingsv2()
-    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, 3)
-  end
-
-  if addonTable.Config.Get(addonTable.Config.Options.MIGRATION) == 3 then
-    MigrateSettingsv3()
-    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, 4)
-  end
-
-  if addonTable.Config.Get(addonTable.Config.Options.MIGRATION) == 4 then
-    MigrateSettingsv4()
-    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, 5)
-  end
-
-  if addonTable.Config.Get(addonTable.Config.Options.MIGRATION) == 5 then
-    MigrateSettingsv5()
-    addonTable.Config.Set(addonTable.Config.Options.MIGRATION, 6)
-  end
+  addonTable.Display.Utilities.MigrateAuraFilters()
 
   for _, design in pairs(addonTable.Config.Get(addonTable.Config.Options.DESIGNS)) do
     addonTable.Core.UpgradeDesign(design)

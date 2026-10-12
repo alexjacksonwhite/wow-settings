@@ -104,12 +104,25 @@ specializationMonitor:SetScript("OnEvent", function()
   powerColor = specializationToColor[specID]
   powerDivisor = specializationToDivisor[specID]
   chargedColor = CreateColorFromRGBHexString("00aaff")
+
+  addonTable.CallbackRegistry:TriggerEvent("PowerChange")
 end)
 
 addonTable.Display.PowerBarMixin = {}
 
+function addonTable.Display.PowerBarMixin:PostInit()
+  if not self.details.useSpecColors then
+    self.fixedColor = self.details.fixedColor
+  else
+    self.fixedColor = nil
+  end
+end
+
 function addonTable.Display.PowerBarMixin:Strip()
   self.asset = nil
+  self.registered = nil
+  self:UnregisterAllEvents()
+  addonTable.CallbackRegistry:UnregisterCallback("PowerChange", self)
 end
 
 function addonTable.Display.PowerBarMixin:SetUnit(unit)
@@ -121,15 +134,29 @@ function addonTable.Display.PowerBarMixin:SetUnit(unit)
     end)
   else
     self:UnregisterAllEvents()
+    addonTable.CallbackRegistry:UnregisterCallback("PowerChange", self)
+    self.registered = nil
   end
 end
 
 function addonTable.Display.PowerBarMixin:ApplyTarget()
-  if powerKind and addonTable.Cache:Get(self.unit, "target") and addonTable.Cache:Get(self.unit, "canAttack") then
-    self:RegisterEvent("UNIT_POWER_UPDATE")
-    self:RegisterEvent("RUNE_POWER_UPDATE")
-    if addonTable.Constants.IsRetail then
-      self:RegisterEvent("UNIT_POWER_POINT_CHARGE")
+  local isTarget = addonTable.Cache:Get(self.unit, "target")
+  local canAttack = addonTable.Cache:Get(self.unit, "canAttack")
+  if isTarget and canAttack and not self.registeredForPower then
+    self.registeredForPower = true
+    addonTable.CallbackRegistry:RegisterCallback("PowerChange", self.ApplyTarget, self)
+  elseif not isTarget and self.registeredForPower then
+    self.registeredForPower = nil
+    addonTable.CallbackRegistry:UnregisterCallback("PowerChange", self)
+  end
+
+  if powerKind and isTarget and canAttack then
+    if not self.registered then
+      self:RegisterEvent("UNIT_POWER_UPDATE")
+      self:RegisterEvent("RUNE_POWER_UPDATE")
+      if addonTable.Constants.IsRetail then
+        self:RegisterEvent("UNIT_POWER_POINT_CHARGE")
+      end
     end
 
     local maxPower
@@ -142,7 +169,7 @@ function addonTable.Display.PowerBarMixin:ApplyTarget()
           currentPower = currentPower + 1
         end
       end
-    elseif addonTable.Constants.IsClassic and powerKind == Enum.PowerType.ComboPoints then
+    elseif (addonTable.Constants.IsClassic or addonTable.Constants.IsForever) and powerKind == Enum.PowerType.ComboPoints then
       maxPower = UnitPowerMax("player", powerKind)
       currentPower = GetComboPoints("player", "target")
     else
@@ -156,26 +183,32 @@ function addonTable.Display.PowerBarMixin:ApplyTarget()
     if maxPower == 0 then
       self:Hide()
       return
-    end
+    elseif addonTable.Constants.IsForever then
+      self:Show()
+      self:SetValueSecret(currentPower, maxPower, self.fixedColor or powerColor)
+      return
+    else
+      self:Show()
 
-    self:Show()
+      local points = {}
+      local color = self.fixedColor or powerColor
+      for i = 1, maxPower do
+        table.insert(points, {set = i <= currentPower, color = color})
+      end
 
-    local points = {}
-    for i = 1, maxPower do
-      table.insert(points, {set = i <= currentPower, color = powerColor})
-    end
-
-    if addonTable.Constants.IsRetail then
-      local charged = GetUnitChargedPowerPoints("player")
-      if charged then
-        for _, i in ipairs(charged) do
-          points[i].color = chargedColor
+      if addonTable.Constants.IsRetail then
+        local charged = GetUnitChargedPowerPoints("player")
+        if charged then
+          for _, i in ipairs(charged) do
+            points[i].color = chargedColor
+          end
         end
       end
-    end
 
-    self:SetValue(points)
+      self:SetValue(points, currentPower)
+    end
   else
+    self.registered = nil
     self:UnregisterAllEvents()
     self:Hide()
   end

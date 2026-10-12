@@ -10,6 +10,7 @@ HandyNotesDB = {
 ["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
 ["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
 ["Alderson - Turalyon"] = "Alderson - Turalyon",
+["Tmpah - Barthilas"] = "Tmpah - Barthilas",
 ["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
 ["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
@@ -47,39 +48,40 @@ HandyNotesDB = {
 ["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
 ["Kotaur - Turalyon"] = "Kotaur - Turalyon",
 ["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
 ["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Bowdelete - Illidan"] = "Bowdelete - Illidan",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Edgemasters - Sargeras"] = "Default",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
 ["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
-["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
 ["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Claudeform - Turalyon"] = "Claudeform - Turalyon",
 ["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
 ["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
 ["Legendane - Area 52"] = "Legendane - Area 52",
 ["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
 ["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
 ["Forkebomb - Sargeras"] = "Default",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Dabelas - Turalyon"] = "Dabelas - Turalyon",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Default",
-["Claudeform - Turalyon"] = "Claudeform - Turalyon",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
-["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
-["Danebank - Sargeras"] = "Danebank - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Edgemasters - Sargeras"] = "Default",
+["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Reppanda - Sargeras"] = "Reppanda - Sargeras",
-["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
 },
 ["profiles"] = {
 ["Danedrad - Sargeras"] = {
@@ -103,6 +105,8 @@ HandyNotesDB = {
 ["Awwuugaa - Sargeras"] = {
 },
 ["Alderson - Turalyon"] = {
+},
+["Tmpah - Barthilas"] = {
 },
 ["Wafflestomp - Sargeras"] = {
 },
@@ -181,7 +185,9 @@ HandyNotesDB = {
 },
 ["Meatballdrad - Sargeras"] = {
 },
-["Auraeaa - Sargeras"] = {
+["Rxdotemupdan - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
 },
 ["Ratdrad - Sargeras"] = {
 },
@@ -189,17 +195,17 @@ HandyNotesDB = {
 },
 ["Releyna - Turalyon"] = {
 },
-["Bowdelete - Illidan"] = {
+["Edgemasters - Sargeras"] = {
 },
-["Daneling - Turalyon"] = {
+["Supadane - Turalyon"] = {
 },
 ["Toenisdrad - Sargeras"] = {
 },
-["Drtotemman - Sargeras"] = {
+["Danebank - Sargeras"] = {
 },
 ["Anakin - Sargeras"] = {
 },
-["Landfall - Mal'Ganis"] = {
+["Kahunnaa - Sargeras"] = {
 },
 ["Barcaner - Sargeras"] = {
 },
@@ -207,9 +213,9 @@ HandyNotesDB = {
 },
 ["Euclid - Sargeras"] = {
 },
-["Danerecipes - Sargeras"] = {
+["Claudeform - Turalyon"] = {
 },
-["Tahlro - Mal'Ganis"] = {
+["Danerecipes - Sargeras"] = {
 },
 ["Hoofboy - Turalyon"] = {
 },
@@ -221,9 +227,9 @@ HandyNotesDB = {
 },
 ["Forkebomb - Sargeras"] = {
 },
-["Danedred - Sargeras"] = {
-},
 ["Dabelas - Turalyon"] = {
+},
+["Danedred - Sargeras"] = {
 },
 ["Yesitisi - Sargeras"] = {
 },
@@ -231,21 +237,21 @@ HandyNotesDB = {
 },
 ["Daneyellsun - Illidan"] = {
 },
-["Claudeform - Turalyon"] = {
+["Tahlro - Mal'Ganis"] = {
 },
 ["Danebankgear - Sargeras"] = {
 },
-["Kahunnaa - Sargeras"] = {
+["Drtotemman - Sargeras"] = {
 },
-["Danebank - Sargeras"] = {
+["Landfall - Mal'Ganis"] = {
 },
-["Supadane - Turalyon"] = {
+["Daneling - Turalyon"] = {
 },
-["Edgemasters - Sargeras"] = {
+["Bowdelete - Illidan"] = {
 },
 ["Reppanda - Sargeras"] = {
 },
-["Edgedrad - Turalyon"] = {
+["Auraeaa - Sargeras"] = {
 },
 },
 }
@@ -260,6 +266,7 @@ HandyNotes_HandyNotesDB = {
 ["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
 ["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
 ["Alderson - Turalyon"] = "Alderson - Turalyon",
+["Tmpah - Barthilas"] = "Tmpah - Barthilas",
 ["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
 ["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
@@ -297,39 +304,40 @@ HandyNotes_HandyNotesDB = {
 ["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
 ["Kotaur - Turalyon"] = "Kotaur - Turalyon",
 ["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
 ["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Bowdelete - Illidan"] = "Bowdelete - Illidan",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
 ["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
-["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
 ["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Claudeform - Turalyon"] = "Claudeform - Turalyon",
 ["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
 ["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
 ["Legendane - Area 52"] = "Legendane - Area 52",
 ["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
 ["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
 ["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Dabelas - Turalyon"] = "Dabelas - Turalyon",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
-["Claudeform - Turalyon"] = "Claudeform - Turalyon",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
-["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
-["Danebank - Sargeras"] = "Danebank - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Reppanda - Sargeras"] = "Reppanda - Sargeras",
-["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
 },
 ["profiles"] = {
 ["Danedrad - Sargeras"] = {
@@ -349,6 +357,8 @@ HandyNotes_HandyNotesDB = {
 ["Awwuugaa - Sargeras"] = {
 },
 ["Alderson - Turalyon"] = {
+},
+["Tmpah - Barthilas"] = {
 },
 ["Wafflestomp - Sargeras"] = {
 },
@@ -424,7 +434,9 @@ HandyNotes_HandyNotesDB = {
 },
 ["Meatballdrad - Sargeras"] = {
 },
-["Auraeaa - Sargeras"] = {
+["Rxdotemupdan - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
 },
 ["Ratdrad - Sargeras"] = {
 },
@@ -432,17 +444,17 @@ HandyNotes_HandyNotesDB = {
 },
 ["Releyna - Turalyon"] = {
 },
-["Bowdelete - Illidan"] = {
+["Edgemasters - Sargeras"] = {
 },
-["Daneling - Turalyon"] = {
+["Supadane - Turalyon"] = {
 },
 ["Toenisdrad - Sargeras"] = {
 },
-["Drtotemman - Sargeras"] = {
+["Danebank - Sargeras"] = {
 },
 ["Anakin - Sargeras"] = {
 },
-["Landfall - Mal'Ganis"] = {
+["Kahunnaa - Sargeras"] = {
 },
 ["Barcaner - Sargeras"] = {
 },
@@ -450,9 +462,9 @@ HandyNotes_HandyNotesDB = {
 },
 ["Euclid - Sargeras"] = {
 },
-["Danerecipes - Sargeras"] = {
+["Claudeform - Turalyon"] = {
 },
-["Tahlro - Mal'Ganis"] = {
+["Danerecipes - Sargeras"] = {
 },
 ["Hoofboy - Turalyon"] = {
 },
@@ -464,9 +476,9 @@ HandyNotes_HandyNotesDB = {
 },
 ["Forkebomb - Sargeras"] = {
 },
-["Danedred - Sargeras"] = {
-},
 ["Dabelas - Turalyon"] = {
+},
+["Danedred - Sargeras"] = {
 },
 ["Yesitisi - Sargeras"] = {
 },
@@ -474,21 +486,21 @@ HandyNotes_HandyNotesDB = {
 },
 ["Daneyellsun - Illidan"] = {
 },
-["Claudeform - Turalyon"] = {
+["Tahlro - Mal'Ganis"] = {
 },
 ["Danebankgear - Sargeras"] = {
 },
-["Kahunnaa - Sargeras"] = {
+["Drtotemman - Sargeras"] = {
 },
-["Danebank - Sargeras"] = {
+["Landfall - Mal'Ganis"] = {
 },
-["Supadane - Turalyon"] = {
+["Daneling - Turalyon"] = {
 },
-["Edgemasters - Sargeras"] = {
+["Bowdelete - Illidan"] = {
 },
 ["Reppanda - Sargeras"] = {
 },
-["Edgedrad - Turalyon"] = {
+["Auraeaa - Sargeras"] = {
 },
 },
 }

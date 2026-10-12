@@ -1,9 +1,9 @@
-## Interface: 120005, 120007
+## Interface: 120007, 120100
 ## Title: HandyNotes_NaxxFrozenRunes
 ## Notes: Frozen Rune locations in Naxxramas
 ## IconTexture: Interface/Addons/HandyNotes_NaxxFrozenRunes/HandyNotes_NaxxFrozenRunes.blp
 ## Author: Keyboardturner
-## Version: 21
+## Version: 22
 ## DefaultState: enabled
 ## SavedVariables: HandyNotes_NaxxFrozenRunesDB
 ## RequiredDeps: HandyNotes

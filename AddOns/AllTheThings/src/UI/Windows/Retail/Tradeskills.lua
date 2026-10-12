@@ -211,7 +211,7 @@ app:CreateWindow("Tradeskills", {
 			return true
 		end, {
 			"Usage : /att harvest-reagents",
-			"Intended for contributor use to harvest Recipe reagent information",
+			L.TRADESKILLS_HARVEST_REAGENTS_DESC,
 		})
 		local function UpdateLocalizedCategories(self, updates)
 			if not updates.Categories then
@@ -330,7 +330,7 @@ app:CreateWindow("Tradeskills", {
 				-- In Debugging, pop a dialog of all found missing recipes
 				if app.Debugging then
 					if #MissingRecipes > 0 then
-						app:ShowPopupDialogWithMultiLineEditBox(app.TableConcat(MissingRecipes, nil, nil, "\n"), nil, "Missing Recipes")
+						app:ShowPopupDialogWithMultiLineEditBox(app.TableConcat(MissingRecipes, nil, nil, "\n"), nil, L.TRADESKILLS_MISSING_RECIPES_TITLE)
 					else
 						app.PrintDebug("No Missing Recipes!")
 					end
@@ -341,10 +341,10 @@ app:CreateWindow("Tradeskills", {
 		local criteria = {
 			SearchValueCriteria = {
 				-- Include if the field of the group matches the desired value (or via translated requireSkill value matches)
-				-- and if it filters for the current character
+				-- and is not a Quest Objective and if it filters for the current character
 				function(o, field, value)
 					local v = o[field]
-					return v and (v == value or app.SkillDB.SpellToSkill[app.SkillDB.SpecializationSpells[v] or 0] == value)
+					return o.__type ~= "Objective" and v and (v == value or app.SkillDB.SpellToSkill[app.SkillDB.SpecializationSpells[v] or 0] == value)
 						and app.CurrentCharacterFilters(o)
 				end
 			}

@@ -21,6 +21,7 @@ f:SetScript("OnEvent", function(self, e, ...)
 end)
 
 function MPT:ToggleEventRegister(On)
+    self.TimerEnabled = On
     if On then
         if not self.Timer then
             self.Timer = C_Timer.NewTimer(self.UpdateRate, function()
@@ -30,9 +31,31 @@ function MPT:ToggleEventRegister(On)
         end
         f:RegisterEvent("UNIT_DIED")
     else
+        if self.Timer then
+            self.Timer:Cancel()
+            self.Timer = nil
+        end
         f:UnregisterEvent("UNIT_DIED")
     end
 end
+
+local function StorePlayerGUIDs()
+    MPT.PlayerGUIDs = {}
+
+    local playerGUID = UnitGUID("player")
+    if playerGUID then
+        MPT.PlayerGUIDs.player = playerGUID
+    end
+
+    for i = 1, 4 do
+        local unit = "party"..i
+        local GUID = UnitGUID(unit)
+        if GUID then
+            MPT.PlayerGUIDs[unit] = GUID
+        end
+    end
+end
+
 function MPT:EventHandler(e, ...) -- internal checks whether the event comes from addon comms. We don't want to allow blizzard events to be fired manually
     if e == "INSTANCE_ABANDON_VOTE_FINISHED" and C_ChallengeMode.IsChallengeModeActive() then
         local success = ...
@@ -86,6 +109,7 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
             end)
         end
         if C_ChallengeMode.IsChallengeModeActive() then
+            StorePlayerGUIDs()
             self:Init(false)
             self:ToggleEventRegister(true)
         else
@@ -96,6 +120,7 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
         self:UpdateKeyInfo(false, true)
     elseif e == "CHALLENGE_MODE_START" then
         self.PlayerDeaths = {}
+        StorePlayerGUIDs()
         self:Init()
         self:ToggleEventRegister(true)
     elseif e == "CHALLENGE_MODE_COMPLETED" then
@@ -117,12 +142,15 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
             end)
             self:UpdateTimerBar()
         end
-    elseif e == "FRAME_UPDATE" and C_ChallengeMode.IsChallengeModeActive() then
+    elseif e == "FRAME_UPDATE" and self.TimerEnabled then
+        local challengeActive = C_ChallengeMode.IsChallengeModeActive()
         if not self.Timer then
             self.Timer = C_Timer.NewTimer(self.UpdateRate, function()
                 self.Timer = nil
                 self:EventHandler("FRAME_UPDATE")
             end)
+        end
+        if challengeActive then
             self:UpdateTimerBar()
         end
 
@@ -149,11 +177,15 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
     elseif e == "UNIT_DIED" then
         local G = ...
         if issecretvalue(G) then return end -- likely to be an enemy
-        local unit = UnitTokenFromGUID(G)
-        if UnitIsPlayer(unit) and not UnitIsFeignDeath(unit) then -- only count non-pets and ignore feign death
-            self.PlayerDeaths = self.PlayerDeaths or {}
-            local name = UnitName(unit)
-            self.PlayerDeaths[name] = self.PlayerDeaths[name] and self.PlayerDeaths[name]+1 or 1
+        if self.PlayerGUIDs then
+            for unit, GUID in pairs(self.PlayerGUIDs) do
+                if GUID == G and UnitIsPlayer(unit) and not UnitIsFeignDeath(unit) then -- only count non-pets and ignore feign death
+                    self.PlayerDeaths = self.PlayerDeaths or {}
+                    local name = UnitName(unit)
+                    self.PlayerDeaths[name] = self.PlayerDeaths[name] and self.PlayerDeaths[name]+1 or 1
+                    break
+                end
+            end
         end
     elseif e == "GOSSIP_SHOW" and C_ChallengeMode.IsChallengeModeActive() and MPTSV.AutoGossip then
         if UnitExists("npc") and not IsControlKeyDown() then

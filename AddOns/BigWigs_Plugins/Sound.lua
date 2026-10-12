@@ -6,6 +6,7 @@ local plugin, L = BigWigs:NewPlugin("Sounds", {
 	"db",
 	"soundOptions",
 	"SetSoundOptions",
+	"GetSoundFile",
 	"GetDefaultSound",
 	"GetDefaultSoundFile",
 })
@@ -29,7 +30,12 @@ local sounds = {
 	underyou = L.spell_under_you,
 	privateaura = "BigWigs: Raid Warning",
 }
+local validGlobalSounds = {
+	[L.spell_under_you] = "underyou",
+}
 local allowBlizzMessages = true
+local registeredAuraModules = {}
+local cachedSounds = {}
 
 --------------------------------------------------------------------------------
 -- Profile
@@ -124,6 +130,8 @@ plugin.pluginOptions = {
 	set = function(info, value)
 		local sound = info[#info]
 		db.media[sound] = soundList[value]
+		plugin:UnregisterAllAuraSounds()
+		plugin:CheckAllBossModulesForAuraSounds()
 		plugin:PlaySoundFile(LibSharedMedia:Fetch(SOUND, soundList[value]))
 	end,
 	order = 7,
@@ -142,6 +150,7 @@ plugin.pluginOptions = {
 		--	order = 2,
 		--	values = function() return soundList end,
 		--	width = "full",
+		--	dialogControl = "BigWigsSharedDropdown",
 		--	itemControl = "DDI-Sound",
 		--},
 		underyou = {
@@ -150,17 +159,18 @@ plugin.pluginOptions = {
 			order = 3,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
-		privateaura = {
-			type = "select",
-			name = L.privateaura,
-			order = 4,
-			values = function() return soundList end,
-			width = "full",
-			itemControl = "DDI-Sound",
-			hidden = BigWigsLoader.isClassic,
-		},
+		--privateaura = {
+		--	type = "select",
+		--	name = L.privateaura,
+		--	order = 4,
+		--	values = function() return soundList end,
+		--	width = "full",
+		--	itemControl = "DDI-Sound",
+		--	hidden = BigWigsLoader.isClassic,
+		--},
 		newline2 = {
 			type = "description",
 			name = "\n\n",
@@ -177,6 +187,7 @@ plugin.pluginOptions = {
 			order = 22,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
 		Alert = {
@@ -185,6 +196,7 @@ plugin.pluginOptions = {
 			order = 23,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
 		Info = {
@@ -193,6 +205,7 @@ plugin.pluginOptions = {
 			order = 24,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
 		Long = {
@@ -201,6 +214,7 @@ plugin.pluginOptions = {
 			order = 25,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
 		Warning = {
@@ -209,6 +223,7 @@ plugin.pluginOptions = {
 			order = 26,
 			values = function() return soundList end,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		},
 		-- End sound dropdowns
@@ -220,6 +235,8 @@ plugin.pluginOptions = {
 				for k in next, plugin.db.profile.media do
 					plugin.db.profile.media[k] = sounds[k]
 				end
+				plugin:UnregisterAllAuraSounds()
+				plugin:CheckAllBossModulesForAuraSounds()
 			end,
 			order = 27,
 		},
@@ -227,7 +244,12 @@ plugin.pluginOptions = {
 			type = "execute",
 			name = L.resetAll,
 			desc = L.resetAllCustomSound,
-			func = function() plugin.db:ResetProfile() updateProfile() end,
+			func = function()
+				plugin.db:ResetProfile()
+				updateProfile()
+				plugin:UnregisterAllAuraSounds()
+				plugin:CheckAllBossModulesForAuraSounds()
+			end,
 			order = 28,
 		},
 	}
@@ -334,50 +356,243 @@ function plugin:OnPluginEnable()
 			values = soundList,
 			order = 2,
 			width = "full",
+			dialogControl = "BigWigsSharedDropdown",
 			itemControl = "DDI-Sound",
 		}
 	end
 
-	local soundsPlayedTable = {}
+	cachedSounds = {}
 	for optionKey, soundName in next, db.media do
-		if sounds[optionKey] and soundName ~= "None" and not soundsPlayedTable[soundName] then
-			soundsPlayedTable[soundName] = true
+		if sounds[optionKey] and soundName ~= "None" and not cachedSounds[soundName] then
+			cachedSounds[soundName] = 0
 		end
 	end
 	for k, v in next, db do
 		if sounds[k] then
 			for _, soundTbl in next, v do
 				for _, soundName in next, soundTbl do
-					if soundName ~= "None" and not soundsPlayedTable[soundName] then
-						soundsPlayedTable[soundName] = true
+					if soundName ~= "None" and not cachedSounds[soundName] then
+						cachedSounds[soundName] = 0
 					end
 				end
 			end
 		end
 	end
-	local timer
-	local function Loop()
-		local soundName = next(soundsPlayedTable)
-		if not soundName then timer:Cancel() return end
-		soundsPlayedTable[soundName] = nil
-		local played, id = self:PlaySoundFile(LibSharedMedia:Fetch(SOUND, soundName))
-		if played then StopSound(id) end
+
+	-- Register aura sounds
+	if self:IsAuraSoundRestrictionsActive() then
+		self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+	else
+		self:CheckAllBossModulesForAuraSounds()
 	end
-	timer = BigWigsLoader.CTimerNewTicker(0, Loop)
 
 	self:RegisterMessage("BigWigs_Sound")
 	self:RegisterMessage("BigWigs_ProfileUpdate", updateProfile)
+	self:RegisterMessage("BigWigs_BossModuleRegistered")
+	self:RegisterMessage("BigWigs_RefreshAuraSounds")
 	if BigWigsLoader.isRetail then
 		self:RegisterEvent("ENCOUNTER_WARNING")
 		self:RegisterMessage("BigWigs_BlockBlizzMessages")
 		self:RegisterMessage("BigWigs_AllowBlizzMessages")
 	end
+
+	self:CacheSounds() -- Begin caching normal boss module sounds
+end
+
+function plugin:OnPluginDisable()
+	cachedSounds = {}
+	self:UnregisterAllAuraSounds()
 end
 
 -------------------------------------------------------------------------------
 -- Event Handlers
 --
 
+do
+	local timer = nil
+	local StopSound = StopSound
+	local function Loop()
+		for soundName, status in next, cachedSounds do
+			if status == 0 then
+				cachedSounds[soundName] = true
+				local played, id = plugin:PlaySoundFile(LibSharedMedia:Fetch(SOUND, soundName))
+				if played then StopSound(id) end
+				return
+			end
+		end
+		timer:Cancel()
+		timer = nil
+	end
+	function plugin:CacheSounds()
+		if not timer then
+			timer = BigWigsLoader.CTimerNewTicker(0, Loop)
+		end
+	end
+end
+
+-- Functions for Aura Sounds
+function plugin:BigWigs_BossModuleRegistered(_, bossModule, currentInstanceID)
+	if bossModule:IsZoneID(currentInstanceID) and bossModule:HasAuraData() and not registeredAuraModules[bossModule] then
+		self:RegisterAuraSounds(bossModule)
+	end
+end
+
+function plugin:BigWigs_RefreshAuraSounds(_, bossModule)
+	if registeredAuraModules[bossModule] then
+		self:UnregisterAuraSounds(bossModule)
+		self:RegisterAuraSounds(bossModule)
+	end
+end
+
+do
+	local IsAddOnRestrictionActive = C_RestrictedActions.IsAddOnRestrictionActive
+	function plugin:IsAuraSoundRestrictionsActive()
+		if IsAddOnRestrictionActive(1) or (IsAddOnRestrictionActive(0) and IsAddOnRestrictionActive(2)) then
+			return true -- Encounter, or Combat+ChallengeMode
+		end
+	end
+end
+
+do
+	local GetInstanceInfo = BigWigsLoader.GetInstanceInfo
+	function plugin:CheckAllBossModulesForAuraSounds()
+		local _, _, _, _, _, _, _, instanceID = GetInstanceInfo()
+		for _, bossModule in BigWigs:IterateBossModules() do
+			if bossModule:IsZoneID(instanceID) and bossModule:HasAuraData() and not registeredAuraModules[bossModule] then
+				self:RegisterAuraSounds(bossModule)
+			end
+		end
+	end
+end
+
+function plugin:ADDON_RESTRICTION_STATE_CHANGED(event)
+	if self:IsAuraSoundRestrictionsActive() then
+		return
+	end
+	self:UnregisterEvent(event)
+	self:CheckAllBossModulesForAuraSounds()
+end
+
+do
+	local function getCountdownSoundFile(duration)
+		if duration and duration > 0 and duration <= 30 then
+			local path = [[Interface\AddOns\BigWigs\Media\Sounds\AuraCountdowns\Amy\Amy_Countdown%d.ogg]]
+			return path:format(duration)
+		end
+	end
+
+	local auraEventToID = {
+		-- These are the enum values for UnitAuraSoundTrigger
+		onApplied = 0,
+		onStack = 1,
+		onRemoved = 2,
+		onCountdown = 0,
+	}
+	local AddAuraSound = C_UnitAuras.AddAuraSound
+	function plugin:RegisterAuraSounds(bossModule)
+		if bossModule:HasAuraData() and not registeredAuraModules[bossModule] then
+			if self:IsAuraSoundRestrictionsActive() then
+				self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+				return
+			end
+
+			local soundsRegistedForThisModule = {}
+			registeredAuraModules[bossModule] = soundsRegistedForThisModule
+			local spellIDList = bossModule:GetAuraSpellIDToIndexList()
+			for spellId in next, spellIDList do
+				local soundsToRegister = {}
+				local onAppliedSound = bossModule:GetAuraAppliedSound(spellId)
+				if not onAppliedSound then
+					onAppliedSound = bossModule:GetAuraAppliedSoundDefault(spellId)
+					local hasGlobalSound = validGlobalSounds[onAppliedSound]
+					if hasGlobalSound then
+						onAppliedSound = db.media[hasGlobalSound]
+					end
+				end
+				local onStackSound = bossModule:GetAuraAppliedDoseSound(spellId)
+				if not onStackSound then
+					onStackSound = bossModule:GetAuraAppliedDoseSoundDefault(spellId)
+					if onStackSound then
+						local hasGlobalSound = validGlobalSounds[onStackSound]
+						if hasGlobalSound then
+							onStackSound = db.media[hasGlobalSound]
+						end
+					end
+				end
+				local onRemovedSound = bossModule:GetAuraRemovedSound(spellId)
+				if not onRemovedSound then
+					onRemovedSound = bossModule:GetAuraRemovedSoundDefault(spellId)
+					local hasGlobalSound = validGlobalSounds[onRemovedSound]
+					if hasGlobalSound then
+						onRemovedSound = db.media[hasGlobalSound]
+					end
+				end
+				if onAppliedSound and onAppliedSound ~= "None" then
+					if not cachedSounds[onAppliedSound] then
+						cachedSounds[onAppliedSound] = 0
+					end
+					soundsToRegister.onApplied = self:GetSoundFile(nil, nil, onAppliedSound)
+				end
+				if onStackSound and onStackSound ~= "None" then
+					if not cachedSounds[onStackSound] then
+						cachedSounds[onStackSound] = 0
+					end
+					soundsToRegister.onStack = self:GetSoundFile(nil, nil, onStackSound)
+				end
+				if onRemovedSound and onRemovedSound ~= "None" then
+					if not cachedSounds[onRemovedSound] then
+						cachedSounds[onRemovedSound] = 0
+					end
+					soundsToRegister.onRemoved = self:GetSoundFile(nil, nil, onRemovedSound)
+				end
+				if bossModule:GetAuraCountdownVoice(spellId) then
+					soundsToRegister.onCountdown = getCountdownSoundFile(bossModule:GetAuraDuration(spellId))
+				end
+
+				local throttle = bossModule:GetAuraSoundThrottle(spellId) or 1
+				for event, sound in next, soundsToRegister do
+					local auraSoundInfoTable = {
+						spellID = spellId,
+						unitToken = "player",
+						outputChannel = "master",
+						throttleSeconds = event == "onRemoved" and 0 or throttle
+					}
+					if type(sound) == "string" then
+						auraSoundInfoTable.soundFileName = sound
+					else
+						auraSoundInfoTable.soundFileID = sound
+					end
+					local auraSoundID = AddAuraSound(auraEventToID[event], auraSoundInfoTable)
+					if auraSoundID ~= nil then
+						soundsRegistedForThisModule[#soundsRegistedForThisModule + 1] = auraSoundID
+					end
+				end
+			end
+			self:CacheSounds() -- Begin caching aura sounds
+		end
+	end
+end
+
+do
+	local RemoveAuraSound = C_UnitAuras.RemoveAuraSound
+	function plugin:UnregisterAuraSounds(bossModule)
+		if registeredAuraModules[bossModule] then
+			for i = 1, #registeredAuraModules[bossModule] do
+				local auraSoundID = registeredAuraModules[bossModule][i]
+				RemoveAuraSound(auraSoundID)
+			end
+			registeredAuraModules[bossModule] = nil
+		end
+	end
+end
+
+function plugin:UnregisterAllAuraSounds()
+	for bossModule in next, registeredAuraModules do
+		self:UnregisterAuraSounds(bossModule)
+	end
+end
+
+-- Functions for regular sounds
 do
 	local tmp = { -- XXX temp
 		["long"] = "Long",

@@ -70,8 +70,9 @@ CPAPI.SecureEnvironmentMixin = {
 	Wrap = function(self, scriptHandler, body)
 		return self:WrapScript(self, scriptHandler, CPAPI.ConvertSecureBody(body))
 	end;
-	Hook = function(self, target, scriptHandler, body)
-		return self:WrapScript(target, scriptHandler, CPAPI.ConvertSecureBody(body))
+	Hook = function(self, target, scriptHandler, body, postBody)
+		return self:WrapScript(target, scriptHandler, CPAPI.ConvertSecureBody(body),
+			postBody and CPAPI.ConvertSecureBody(postBody) or nil)
 	end;
 }
 
@@ -262,13 +263,17 @@ do local function ModifyMetatable(owner, key, value)
 	end
 end
 
-function CPAPI.Purge(t, k)
-	t[k] = nil;
-	local c = 42;
-	repeat -- credit: foxlit
-		if t[c] == nil then t[c] = nil end;
-		c = c + 1;
-	until issecurevariable(t, k)
+do local PROBE = '__purge';
+	function CPAPI.Purge(t, k)
+		t[k] = nil;
+		local probe = type(k) == 'string' and k or PROBE;
+		if ( probe ~= k ) then t[probe] = nil end;
+		local c = 42;
+		repeat -- credit: foxlit
+			if t[c] == nil then t[c] = nil end;
+			c = c + 1;
+		until issecurevariable(t, probe)
+	end
 end
 
 ---------------------------------------------------------------
@@ -395,7 +400,10 @@ end
 -- Debounce
 ---------------------------------------------------------------
 do local __tCount, __tID, __tTime = 0, 'task', '__time_';
-	local function Execute(self, task, callback)
+	local function Execute(self, task, timer, callback)
+		if self[timer] and self[timer] > GetTime() then
+			self[timer] = nil;
+		end
 		if not self[task] then
 			self[task] = true;
 			RunNextFrame(callback)
@@ -418,7 +426,7 @@ do local __tCount, __tID, __tTime = 0, 'task', '__time_';
 		local task    = __tID .. __tCount;
 		local timer   = task  .. __tTime;
 		local handler = GenerateClosure(Handler, owner, task, timer, callback, {...})
-		local execute = GenerateClosure(Execute, owner, task, handler)
+		local execute = GenerateClosure(Execute, owner, task, timer, handler)
 		local cancel  = GenerateClosure(Cancel,  owner, task, timer)
 		return setmetatable({
 			Execute = execute;

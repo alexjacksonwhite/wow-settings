@@ -346,6 +346,7 @@ CPAPI.IsEquippedItem                 = C_Item          and C_Item.IsEquippedItem
 CPAPI.IsFactionParagon               = C_Reputation    and C_Reputation.IsFactionParagonForCurrentPlayer or nop;
 CPAPI.IsMajorFaction                 = C_Reputation    and C_Reputation.IsMajorFaction                   or nop;
 CPAPI.IsPassiveSpell                 = C_Spell         and C_Spell.IsSpellPassive                        or IsPassiveSpell;
+CPAPI.IsPlayerAtEffectiveMaxLevel    = GameRulesUtil   and GameRulesUtil.IsPlayerAtEffectiveMaxLevel     or IsPlayerAtEffectiveMaxLevel;
 CPAPI.IsSpellBookItemPassive         = C_SpellBook     and C_SpellBook.IsSpellBookItemPassive            or IsPassiveSpell;
 CPAPI.IsSpellHarmful                 = C_Spell         and C_Spell.IsSpellHarmful                        or IsHarmfulSpell;
 CPAPI.IsSpellHelpful                 = C_Spell         and C_Spell.IsSpellHelpful                        or IsHelpfulSpell;
@@ -369,10 +370,32 @@ CPAPI.GetSpecializationInfoByID      = GetSpecializationInfoByID or nop;
 CPAPI.IsInLFDBattlefield             = IsInLFDBattlefield or nop;
 CPAPI.IsInLFGDungeon                 = IsInLFGDungeon     or nop;
 CPAPI.IsPartyLFG                     = IsPartyLFG         or nop;
+CPAPI.IsSecret                       = issecretvalue      or nop;
 CPAPI.IsSpellOverlayed               = IsSpellOverlayed   or nop;
 CPAPI.IsXPUserDisabled               = IsXPUserDisabled   or nop;
 CPAPI.PlayerHasToy                   = PlayerHasToy       or nop;
 CPAPI.Scrub                          = scrubsecretvalues  or function(...)return...end;
+
+do -- Object accessibility
+	local Widget = GetFrameMetatable().__index;
+	local Scrub, IsForbidden, HasAccessConstraints, HasAnyForbiddenAspects =
+		CPAPI.Scrub, Widget.IsForbidden, Widget.HasAccessConstraints, Widget.HasAnyForbiddenAspects;
+
+	-- Restricted objects may pass an IsForbidden check, but have forbidden
+	-- aspects that disallow the use of certain APIs. Accessibility queries
+	-- return secrets for objects carrying the ObjectSecurity aspect, which
+	-- scrub to nil; only an explicit false means the object is accessible.
+	if ( HasAccessConstraints and HasAnyForbiddenAspects ) then
+		function CPAPI.IsObjectRestricted(object)
+			return Scrub(HasAccessConstraints(object)) ~= false
+				or Scrub(HasAnyForbiddenAspects(object)) ~= false;
+		end
+	else
+		function CPAPI.IsObjectRestricted(object)
+			return Scrub(IsForbidden(object)) ~= false;
+		end
+	end
+end
 
 -- Complex wrappers
 CPAPI.GetContainerItemInfo = function(...)
@@ -599,7 +622,7 @@ end
 
 CPAPI.GetAllMacroInfo = function()
 	local info = {};
-	for i = 1, MAX_ACCOUNT_MACROS + MAX_CHARACTER_MACROS do
+	for i = 1, CPAPI.MAX_ACCOUNT_MACROS + CPAPI.MAX_CHARACTER_MACROS do
 		info[i] = CPAPI.GetMacroInfo(i);
 	end
 	return info;
@@ -643,22 +666,25 @@ function CPAPI.SetModelLight(self, enabled, lightValues)
 	))
 end
 
-function CPAPI.AutoCastStart(self, autoCastAllowed, ...)
-	if (self.Shine or self.AutoCastShine) and AutoCastShine_AutoCastStart then
-		return AutoCastShine_AutoCastStart(self.Shine or self.AutoCastShine, ...)
-	end
-	if self.AutoCastOverlay and self.AutoCastOverlay.ShowAutoCastEnabled then
-		self.AutoCastOverlay:SetShown(autoCastAllowed)
-		return self.AutoCastOverlay:ShowAutoCastEnabled(true)
-	end
-end
+do	local Lib = LibStub('ConsolePortActionButton');
 
-function CPAPI.AutoCastStop(self, autoCastAllowed)
-	if (self.Shine or self.AutoCastShine) and AutoCastShine_AutoCastStop then
-		return AutoCastShine_AutoCastStop(self.Shine or self.AutoCastShine)
+	function CPAPI.AutoCastStart(self, autoCastAllowed, ...)
+		if (self.Shine or self.AutoCastShine) and AutoCastShine_AutoCastStart then
+			return AutoCastShine_AutoCastStart(self.Shine or self.AutoCastShine, ...)
+		end
+		if self.AutoCastOverlay and self.AutoCastOverlay.ShowAutoCastEnabled then
+			self.AutoCastOverlay:SetShown(autoCastAllowed)
+			return Lib.ShowAutoCastEnabled(self.AutoCastOverlay, true)
+		end
 	end
-	if self.AutoCastOverlay and self.AutoCastOverlay.ShowAutoCastEnabled then
-		self.AutoCastOverlay:SetShown(autoCastAllowed)
-		return self.AutoCastOverlay:ShowAutoCastEnabled(false)
+
+	function CPAPI.AutoCastStop(self, autoCastAllowed)
+		if (self.Shine or self.AutoCastShine) and AutoCastShine_AutoCastStop then
+			return AutoCastShine_AutoCastStop(self.Shine or self.AutoCastShine)
+		end
+		if self.AutoCastOverlay and self.AutoCastOverlay.ShowAutoCastEnabled then
+			self.AutoCastOverlay:SetShown(autoCastAllowed)
+			return Lib.ShowAutoCastEnabled(self.AutoCastOverlay, false)
+		end
 	end
 end

@@ -23,26 +23,85 @@ db:Register('Radial', Radial):Execute([[
 local DEFAULT_ANGLE_OFFSET = 90;
 local DEFAULT_ITEM_SIZE    = 64;
 local DEFAULT_ITEM_PADDING = 32;
+local RAW_ORDER     = { 'Left', 'Right', 'Gyro' };
+local VIRTUAL_STICK = { Left = 'Movement', Right = 'Camera', Gyro = 'Look' };
+local RAW_STICK     = tInvert(VIRTUAL_STICK);
 
 ---------------------------------------------------------------
-Dispatcher.tracker = {};
+-- Stick input
 ---------------------------------------------------------------
--- This frame is necessary to intercept the stick input, and
--- needs to be insecure to propagate input based on stickID.
+-- Observed, not documented: each frame delivers raw stick events
+-- in order (Left > Right > Gyro), then their virtual twins in the
+-- same order, and a twin fires only if its raw stick fired that
+-- frame. The game acts on the twins. Propagation flags cannot
+-- change in combat; show/hide can.
+local Blocker = CreateFrame('Frame');
+Dispatcher.tracker, Dispatcher.pending, Dispatcher.seen = {}, {}, {};
 
-function Dispatcher:OnGamePadStick(stick, x, y, len)
-	local this = self.focusFrame;
-	if this and this.interrupt and this.interrupt[stick] then
-		local canDisable = self:CheckDeadzone(stick, len)
-		if self.disabled then
-			if canDisable then
-				return self:ClearFocusInstantly(this)
-			end
-		elseif this.intercept[stick] then
-			this:OnInput(x, y, len, stick)
+function Dispatcher:RaiseBlocker(this, stick)
+	self.pending[VIRTUAL_STICK[stick]] = true;
+	local waitFor;
+	for _, raw in ipairs(RAW_ORDER) do
+		if ( raw == stick ) then break end;
+		if ( self.seen[raw] and not this.sticks[raw] ) then
+			waitFor = VIRTUAL_STICK[raw];
 		end
 	end
+	if waitFor then
+		self.armed = waitFor;
+	else
+		Blocker:Show()
+	end
 end
+
+function Dispatcher:OnGamePadStick(stick, x, y, len)
+	local this, virtual = self.focusFrame, VIRTUAL_STICK[stick];
+	if not this then return end;
+	if not virtual then
+		if ( stick == self.armed ) then
+			self.armed = nil;
+			Blocker:Show()
+		end
+		return
+	end
+	self.seen[stick] = true;
+	if not ( this.sticks and this.sticks[stick] ) then return end;
+	if ( len > 0 ) then
+		self:RaiseBlocker(this, stick)
+	end
+	self.tracker[stick] = len;
+	local canDisable = self:CheckDeadzone(stick, len)
+	if self.disabled then
+		if canDisable then
+			return self:ClearFocusInstantly(this)
+		end
+	elseif this:IsDominantStick(stick, self.tracker) then
+		this:OnInput(x, y, len, stick)
+	end
+end
+
+function Dispatcher:LowerBlocker()
+	wipe(self.pending)
+	Blocker:Hide()
+end
+
+function Dispatcher:OnFrameEnd()
+	wipe(self.seen)
+	self.armed = nil;
+	if Blocker:IsShown() then
+		self:LowerBlocker()
+	end
+end
+
+Blocker:SetScript('OnGamePadStick', function(_, stick, ...)
+	if VIRTUAL_STICK[stick] then
+		return Dispatcher:OnGamePadStick(stick, ...)
+	end
+	Dispatcher.pending[stick] = nil;
+	if not next(Dispatcher.pending) then
+		Blocker:Hide()
+	end
+end)
 
 function Dispatcher:CheckDeadzone(stick, len)
 	if not self.enableDeadzone then return end;
@@ -62,6 +121,8 @@ end
 function Dispatcher:SetFocus(frame)
 	self.focusFrame = frame;
 	self:EnableGamePadStick(true)
+	SetGamePadCursorControl(false)
+	self:SetScript('OnUpdate', self.OnFrameEnd)
 	if self:ClearTimer() then
 		self.disabled = nil;
 	end
@@ -105,13 +166,19 @@ function Dispatcher.Disable() -- callback
 	Dispatcher.disabled = nil;
 	Dispatcher.focusFrame = nil;
 	Dispatcher.focusTimer = nil;
-	Dispatcher:EnableGamePadStick(false);
+	Dispatcher:LowerBlocker()
+	Dispatcher:SetScript('OnUpdate', nil)
+	Dispatcher:EnableGamePadStick(false)
 end
 
 CPAPI.Start(Dispatcher)
-Dispatcher:SetPropagateKeyboardInput(false)
+Dispatcher:SetFrameStrata('BACKGROUND')
+Dispatcher:SetPropagateKeyboardInput(true)
 Dispatcher:EnableGamePadStick(false)
-
+Blocker:SetFrameStrata('TOOLTIP')
+Blocker:SetPropagateKeyboardInput(false)
+Blocker:EnableGamePadStick(true)
+Blocker:Hide()
 
 ---------------------------------------------------------------
 -- RadialMixin, for headers registered as radials
@@ -119,11 +186,17 @@ Dispatcher:EnableGamePadStick(false)
 RadialMixin.Env = {
 	GetIndex = [[
 		local stickID, size = ...;
-		return radial::GetIndexForStickPosition(
-			stickID or self:GetAttribute('stick'),
-			size or UpdateSize and self::UpdateSize() or
-			self:GetAttribute('size')
-		);
+		size = size or UpdateSize and self::UpdateSize() or self:GetAttribute('size');
+		if stickID then
+			return radial::GetIndexForStickPosition(stickID, size);
+		end
+		local index, i = nil, 1;
+		repeat
+			local stick = self:GetAttribute('stick'..i)
+			if not stick then break end;
+			index, i = radial::GetIndexForStickPosition(stick, size), i + 1;
+		until index
+		return index;
 	]];
 	IsButtonHeld = [[
 		local id = ...;
@@ -145,14 +218,18 @@ RadialMixin.Env = {
 		local id = ...;
 		return radial::GetStickPosition(stickID or self:GetAttribute('stick'))
 	]];
-	SetDynamicRadius = ([[
+	SetDynamicRadius = [[
 		local numItems, itemSize, padding = ...;
-		local preferSize = self:GetAttribute('preferSize')
-		local minSize = radial::CalculateMinimumDiameter(numItems, itemSize or %d, padding or %d)
-		local size = math.max(preferSize, minSize)
+		local size = self:GetAttribute('preferSize')
 		self:SetWidth(size)
 		self:SetHeight(size)
-		return self::GetRadius()
+		return self::GetRadius(), self::GetItemSize(numItems, itemSize, padding);
+	]];
+	GetItemSize = ([[
+		local numItems, itemSize, padding = ...;
+		itemSize, padding = itemSize or %d, padding or %d;
+		local available = (math.pi * self:GetAttribute('preferSize')) / math.max(numItems or 1, 1) - padding;
+		return math.max(math.min(available, itemSize), itemSize * 0.35);
 	]]):format(DEFAULT_ITEM_SIZE, DEFAULT_ITEM_PADDING);
 	SpaceEvenly = [[
 		local children = { self:GetChildren() };
@@ -248,17 +325,22 @@ end
 function RadialCalc:SetDynamicRadius(numItems, itemSize, padding)
 	if self:IsProtected() then
 		assert(not InCombatLockdown(), 'Cannot set dynamic radius from insecure code in combat.')
-		return self:Execute(([[
+		self:Execute(([[
 			self:RunAttribute('SetDynamicRadius', %d, %d, %d)
 		]]):format(numItems, itemSize or DEFAULT_ITEM_SIZE, padding or DEFAULT_ITEM_PADDING))
+		return self:GetRadius(), self:GetItemSizeForCount(numItems, itemSize, padding);
 	end
 
 	local preferSize = self:GetAttribute('preferSize')
 	assert(preferSize, 'Prefer size not set.')
-	local minSize = Radial:CalculateMinimumDiameter(numItems, itemSize or DEFAULT_ITEM_SIZE, padding or DEFAULT_ITEM_PADDING)
-	local size = math.max(preferSize, minSize)
-	self:SetSize(size, size)
-	return self:GetRadius()
+	self:SetSize(preferSize, preferSize)
+	return self:GetRadius(), self:GetItemSizeForCount(numItems, itemSize, padding);
+end
+
+function RadialCalc:GetItemSizeForCount(numItems, itemSize, padding)
+	itemSize, padding = itemSize or DEFAULT_ITEM_SIZE, padding or DEFAULT_ITEM_PADDING;
+	local available = (math.pi * self:GetAttribute('preferSize')) / math.max(numItems or 1, 1) - padding;
+	return math.max(math.min(available, itemSize), itemSize * 0.35);
 end
 
 function RadialCalc:GetRadius()
@@ -273,16 +355,33 @@ end
 Mixin(RadialMixin, RadialCalc); Radial.CalcMixin = RadialCalc;
 ---------------------------------------------------------------
 
-function RadialMixin:SetInterrupt(sticks)
-	-- sets the sticks that should be interrupted
-	self.interrupt = sticks and tInvert(sticks) or {}
+function RadialMixin:SetSticks(sticks)
+	-- Sticks drive the radial in dominance order, which is
+	-- mirrored to the secure env as numbered attributes.
+	local order, consumed = {}, {};
+	for _, stick in ipairs(sticks) do
+		local raw = RAW_STICK[stick] or stick;
+		if not consumed[raw] then
+			consumed[raw] = true;
+			order[#order + 1] = raw;
+		end
+	end
+	for i = 1, math.max(#(self.stickOrder or {}), #order) do
+		self:SetAttribute('stick'..i, order[i])
+	end
+	self:SetAttribute('stick', order[1])
+	self.sticks, self.stickOrder = consumed, order;
 end
 
-function RadialMixin:SetIntercept(sticks)
-	-- sets the stick(s) that should be processed,
-	-- 1st argument is used implicitly in secure env
-	self.intercept = sticks and tInvert(sticks) or {}
-	self:SetAttribute('stick', sticks and sticks[1])
+function RadialMixin:IsDominantStick(stick, tracker)
+	for _, name in ipairs(self.stickOrder) do
+		if ( name == stick ) then
+			return true;
+		end
+		if ( (tracker[name] or 0) >= self:GetValidThreshold() ) then
+			return false;
+		end
+	end
 end
 
 function RadialMixin:SetDynamicSizeFunction(body)
@@ -295,8 +394,7 @@ end
 
 function RadialMixin:OnLoad(data)
 	self:CreateEnvironment()
-	self:SetInterrupt(data.sticks)
-	self:SetIntercept(data.target)
+	self:SetSticks(data.sticks)
 	self:SetDynamicSizeFunction(data.sizer)
 	if data.clicks then
 		self:RegisterForClicks(data.clicks)
@@ -377,13 +475,6 @@ Radial:CreateEnvironment({
 		return COS_DELTA * (radius * cos(angle)), (radius * sin(angle))
 	]];
 	-- @param  items    : number, how many items
-	-- @param  size     : number, size of each item
-	-- @param  padding  : number, padding between items
-	-- @return diameter : number, minimum diameter for items
-	CalculateMinimumDiameter = [[
-        local items, size, padding = ...;
-        return (items * (size + (padding or 0))) / math.pi;
-    ]];
 	-- @param  id  : numberID or name
 	-- @return x   : number [-1,1], X-position
 	-- @return y   : number [-1,1], Y-position
@@ -536,13 +627,15 @@ function Radial:OnActiveDeviceChanged()
 end
 
 function Radial:GetStickStruct(type)
+	if ( not type or type == DEFAULT ) then
+		type = db('radialPrimaryStick');
+	end
 	return ({
 		Movement = {'Left', 'Movement'};
 		Camera   = {'Right', 'Camera'};
-		Gyro     = {'Gyro'};
+		Gyro     = {'Gyro', 'Look'};
 	})[type]
 end
-
 
 ---------------------------------------------------------------
 -- Unrestricted data access
@@ -592,10 +685,6 @@ function Radial:GetIndexForStickPosition(x, y, len, size)
 		end
 	end
 	return len and len >= self.VALID_VEC_LEN and index or nil, index;
-end
-
-function Radial:CalculateMinimumDiameter(itemCount, itemSize, padding)
-	return (itemCount * (itemSize + (padding or 0))) / math.pi
 end
 
 function Radial:ToggleFocusFrame(frame, enabled)

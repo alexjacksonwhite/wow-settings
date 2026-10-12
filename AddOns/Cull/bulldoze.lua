@@ -1,0 +1,498 @@
+-- Cull: Bulldoze
+-- Ports Bulldoze's curated CVar defaults into a /cull bulldoze subcommand.
+-- Manual and repeatable (not forced every event like the CVARS table in main.lua) -
+-- these are settings the player can freely change afterward.
+
+local PREFIX = "|cff88ff88Cull:|r "
+
+local function Print(msg)
+    if DEFAULT_CHAT_FRAME then
+        DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
+    end
+end
+
+local function ToStr(v)
+    if v == nil then return "nil" end
+    if type(v) == "boolean" then return v and "true" or "false" end
+    return tostring(v)
+end
+
+-- ============
+-- CVar data (keyed by cvar name, same shape as main.lua's CVARS table:
+-- force = value bulldoze applies; default = WoW's out-of-box value, for
+-- docs/reference only; desc = human description; possible_values = the
+-- legal value domain, not validated at runtime)
+-- ============
+local BULLDOZE_CVARS = {
+    comboPointLocation = {
+        force   = "0",
+        desc    = "Location of combo point display (0=hidden, 1=target frame, 2=player frame)",
+        possible_values = { "0", "1", "2" },
+    },
+    UnitNameFriendlyPetName = {
+        force   = "0",
+        default = "1",
+        desc    = "Show persistent friendly pet names (hunter pets, warlock demons, DK ghoul); no UI checkbox",
+        possible_values = { "0", "1" },
+    },
+    UnitNameFriendlyGuardianName = {
+        force   = "0",
+        default = "0",
+        desc    = "Show temporary guardian names (short-lived summons); no UI checkbox",
+        possible_values = { "0", "1" },
+    },
+    UnitNameFriendlyTotemName = {
+        force   = "0",
+        default = "0",
+        desc    = "Show friendly totem and ground object names; no UI checkbox",
+        possible_values = { "0", "1" },
+    },
+    UnitNameFriendlyMinionName = {
+        force   = "0",
+        default = "0",
+        desc    = "Show bulk minion names (Army of the Dead ghouls, demonology wild imps)",
+        possible_values = { "0", "1" },
+    },
+    UnitNamePlayerGuild = {
+        force   = "0",
+        desc    = "Show guild name under player nameplates",
+        possible_values = { "0", "1" },
+    },
+    UnitNamePlayerPVPTitle = {
+        force   = "0",
+        desc    = "Show PvP title under player nameplates",
+        possible_values = { "0", "1" },
+    },
+    UnitNameGuildTitle = {
+        force   = "0",
+        desc    = "Show guild title under player nameplates",
+        possible_values = { "0", "1" },
+    },
+    deselectOnClick = {
+        force   = "1",
+        default = "0",
+        desc    = "Sticky Targeting; UI checkbox is inverted from this CVar (checked = sticky on = \"0\")",
+        possible_values = { "0", "1" },
+    },
+    cameraSmoothStyle = {
+        force   = "0",
+        default = "1",
+        desc    = "Camera Following Style (0=never adjust, 1=smart, 2=always, 4=smarter)",
+        possible_values = { "0", "1", "2", "4" },
+    },
+    cameraDistanceMaxZoomFactor = {
+        force   = "2",
+        default = "1",
+        desc    = "Max Camera Distance factor; no UI checkbox today, engine CVar only",
+        possible_values = { "1", "2" },
+    },
+    autoLootDefault = {
+        force   = "1",
+        default = "0",
+        desc    = "Auto Loot",
+        possible_values = { "0", "1" },
+    },
+    ReplaceOtherPlayerPortraits = {
+        force   = "1",
+        default = "0",
+        desc    = "Replace Player Frame Portraits (party/raid/target frames use a class icon instead of a 3D portrait)",
+        possible_values = { "0", "1" },
+    },
+    ReplaceMyPlayerPortrait = {
+        force   = "1",
+        default = "0",
+        desc    = "Replace My Frame Portrait (player frame uses a class icon instead of a 3D portrait)",
+        possible_values = { "0", "1" },
+    },
+    SoftTargetInteract = {
+        force   = "3",
+        default = "0",
+        desc    = "Enable Interact Key (soft-target interact key behavior)",
+        possible_values = { "0", "1", "3" },
+    },
+    raidFramesDisplayPowerBars = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Power Bars (Raid)",
+        possible_values = { "0", "1" },
+    },
+    raidFramesDisplayOnlyHealerPowerBars = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Only Healer Power Bars (Raid)",
+        possible_values = { "0", "1" },
+    },
+    raidFramesDisplayClassColor = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Class Colors (Raid)",
+        possible_values = { "0", "1" },
+    },
+    raidOptionDisplayMainTankAndAssist = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Main Tank and Assist",
+        possible_values = { "0", "1" },
+    },
+    pvpFramesDisplayPowerBars = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Power Bars (Arena)",
+        possible_values = { "0", "1" },
+    },
+    pvpFramesDisplayOnlyHealerPowerBars = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Only Healer Power Bars (Arena)",
+        possible_values = { "0", "1" },
+    },
+    pvpFramesDisplayClassColor = {
+        force   = "1",
+        default = "0",
+        desc    = "Display Class Colors (Arena)",
+        possible_values = { "0", "1" },
+    },
+    showTargetOfTarget = {
+        force   = "1",
+        default = "0",
+        desc    = "Target of Target",
+        possible_values = { "0", "1" },
+    },
+    showToastBroadcast = {
+        force   = "1",
+        default = "1",
+        desc    = "Broadcast Updates",
+        possible_values = { "0", "1" },
+    },
+    showTimestamps = {
+        force   = "%H:%M:%S",
+        default = "none",
+        desc    = "Chat Timestamps (24h HH:MM:SS)",
+        possible_values = { "none", "%H:%M", "%H:%M:%S", "%I:%M", "%I:%M:%S" },
+    },
+    movieSubtitle = {
+        force   = "1",
+        default = "0",
+        desc    = "Cinematic Subtitles",
+        possible_values = { "0", "1" },
+    },
+    maxFPSBk = {
+        force   = "30",
+        default = "8",
+        desc    = "Max Background FPS",
+        possible_values = { "any non-negative number" },
+    },
+    Sound_MasterVolume = {
+        force   = "0.3",
+        default = "1.0",
+        desc    = "Master Volume",
+        possible_values = { "0.0-1.0" },
+    },
+    Sound_MusicVolume = {
+        force   = "0.3",
+        default = "0.4",
+        desc    = "Music Volume",
+        possible_values = { "0.0-1.0" },
+    },
+    Sound_SFXVolume = {
+        force   = "0.3",
+        default = "1.0",
+        desc    = "Effects Volume",
+        possible_values = { "0.0-1.0" },
+    },
+    Sound_AmbienceVolume = {
+        force   = "0.3",
+        default = "0.6",
+        desc    = "Ambience Volume",
+        possible_values = { "0.0-1.0" },
+    },
+    Sound_DialogVolume = {
+        force   = "0.3",
+        default = "1.0",
+        desc    = "Dialog Volume",
+        possible_values = { "0.0-1.0" },
+    },
+    alwaysCompareItems = {
+        force   = "0",
+        default = "0",
+        desc    = "Always Compare Items",
+        possible_values = { "0", "1" },
+    },
+    profanityFilter = {
+        force   = "0",
+        desc    = "Mature Language Filter",
+        possible_values = { "0", "1" },
+    },
+    lootUnderMouse = {
+        force   = "0",
+        desc    = "Loot Window At Mouse",
+        possible_values = { "0", "1" },
+    },
+}
+
+-- ============
+-- Keybind data (keyed by the key being bound; desc is the action alone,
+-- the key itself is shown separately in the report)
+-- ============
+local BULLDOZE_KEYBINDS = {
+    ["MOUSEWHEELUP"] = { command = "INTERACTTARGET", desc = "Interact With Target" },
+    ["`"] = { command = "TOGGLEAUTORUN", desc = "Toggle Autorun" },
+    ["SHIFT-MOUSEWHEELUP"] = { command = "CAMERAZOOMIN", desc = "Camera Zoom In" },
+    ["SHIFT-MOUSEWHEELDOWN"] = { command = "CAMERAZOOMOUT", desc = "Camera Zoom Out" },
+}
+
+-- ============
+-- Unbind data (keyed by the command being cleared)
+-- ============
+local BULLDOZE_UNBINDS = {
+    ["PREVIOUSACTIONPAGE"] = { desc = "Unbind Previous Action Page" },
+    ["NEXTACTIONPAGE"] = { desc = "Unbind Next Action Page" },
+}
+
+-- ============
+-- Apply / dry-run
+-- ============
+-- Sorted so report output has a stable order; pairs() over a keyed table
+-- (like BULLDOZE_CVARS) makes no ordering guarantee.
+local function SortedKeys(t)
+    local keys = {}
+    for k in pairs(t) do
+        keys[#keys + 1] = k
+    end
+    table.sort(keys)
+    return keys
+end
+
+local function EvaluateCVars(dryRun)
+    local results = {}
+    local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
+
+    for _, cvar in ipairs(SortedKeys(BULLDOZE_CVARS)) do
+        local entry = BULLDOZE_CVARS[cvar]
+        local value, label = entry.force, entry.desc
+        local r = { label = label, cvar = cvar }
+
+        local ok, before = pcall(C_CVar.GetCVar, cvar)
+        r.before = ok and before or nil
+
+        if ok and before == value then
+            r.status = "UNCHANGED"
+            r.after = before
+        elseif dryRun then
+            r.status = "CHANGED"
+            r.after = value
+        else
+            local wok, ret = pcall(C_CVar.SetCVar, cvar, value)
+            if wok and ret ~= false then
+                local aok, after = pcall(C_CVar.GetCVar, cvar)
+                r.after = aok and after or nil
+                r.status = "CHANGED"
+            else
+                r.status = "FAILED"
+                r.reason = not wok and ToStr(ret) or "SetCVar returned false"
+            end
+        end
+
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+
+    return results, counts
+end
+
+-- Clears whatever key(s) a command currently has, so rebinding a key to it
+-- doesn't leave a stale duplicate binding on some other key.
+local function ClearCommandBinding(command)
+    local key1, key2 = GetBindingKey(command)
+    if key1 then SetBinding(key1) end
+    if key2 then SetBinding(key2) end
+end
+
+local function EvaluateKeybinds(dryRun)
+    local results = {}
+    local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
+    local changed = false
+
+    for _, key in ipairs(SortedKeys(BULLDOZE_KEYBINDS)) do
+        local entry = BULLDOZE_KEYBINDS[key]
+        local command, label = entry.command, entry.desc
+        local r = { label = label, key = key }
+
+        local ok, action = pcall(GetBindingAction, key)
+        if ok and action == command then
+            r.status = "UNCHANGED"
+        elseif dryRun then
+            r.status = "CHANGED"
+        else
+            local sok = pcall(function()
+                SetBinding(key)
+                ClearCommandBinding(command)
+                SetBinding(key, command)
+            end)
+            if sok then
+                r.status = "CHANGED"
+                changed = true
+            else
+                r.status = "FAILED"
+                r.reason = "SetBinding failed"
+            end
+        end
+
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+
+    if changed then
+        local bindingSet = GetCurrentBindingSet and GetCurrentBindingSet()
+        if bindingSet == 1 or bindingSet == 2 then
+            SaveBindings(bindingSet)
+        end
+    end
+
+    return results, counts
+end
+
+local function EvaluateUnbinds(dryRun)
+    local results = {}
+    local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
+    local changed = false
+
+    for _, command in ipairs(SortedKeys(BULLDOZE_UNBINDS)) do
+        local entry = BULLDOZE_UNBINDS[command]
+        local label = entry.desc
+        local r = { label = label }
+
+        local ok, key1, key2 = pcall(GetBindingKey, command)
+        if ok and not key1 and not key2 then
+            r.status = "UNCHANGED"
+        elseif dryRun then
+            r.status = "CHANGED"
+        else
+            local sok = pcall(ClearCommandBinding, command)
+            if sok then
+                r.status = "CHANGED"
+                changed = true
+            else
+                r.status = "FAILED"
+                r.reason = "SetBinding failed"
+            end
+        end
+
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+
+    if changed then
+        local bindingSet = GetCurrentBindingSet and GetCurrentBindingSet()
+        if bindingSet == 1 or bindingSet == 2 then
+            SaveBindings(bindingSet)
+        end
+    end
+
+    return results, counts
+end
+
+local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, dryRun)
+    local counts = {
+        CHANGED = cvarCounts.CHANGED + keybindCounts.CHANGED + unbindCounts.CHANGED,
+        UNCHANGED = cvarCounts.UNCHANGED + keybindCounts.UNCHANGED + unbindCounts.UNCHANGED,
+        FAILED = cvarCounts.FAILED + keybindCounts.FAILED + unbindCounts.FAILED,
+    }
+
+    Print(dryRun and "bulldoze (dry run)" or "bulldoze")
+    Print("  Changed   " .. counts.CHANGED)
+    Print("  Unchanged " .. counts.UNCHANGED)
+    Print("  Failed    " .. counts.FAILED)
+
+    for _, r in ipairs(cvarResults) do
+        if r.status == "CHANGED" then
+            local afterVal = r.after
+        if r.label == "Chat Timestamps (24h HH:MM:SS)" and afterVal:sub(-1) == " " then
+            afterVal = afterVal .. "[SPACE]"
+        end
+        Print(string.format("  CHANGED  %s: %s -> %s", r.label, ToStr(r.before), ToStr(afterVal)))
+        end
+    end
+    for _, r in ipairs(keybindResults) do
+        if r.status == "CHANGED" then
+            Print(string.format("  CHANGED  %s: bound to %s", r.label, r.key))
+        end
+    end
+    for _, r in ipairs(unbindResults) do
+        if r.status == "CHANGED" then
+            Print(string.format("  CHANGED  %s", r.label))
+        end
+    end
+    for _, r in ipairs(cvarResults) do
+        if r.status == "FAILED" then
+            Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
+        end
+    end
+    for _, r in ipairs(keybindResults) do
+        if r.status == "FAILED" then
+            Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
+        end
+    end
+    for _, r in ipairs(unbindResults) do
+        if r.status == "FAILED" then
+            Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
+        end
+    end
+end
+
+local function RunBulldoze(dryRun)
+    local cvarResults, cvarCounts = EvaluateCVars(dryRun)
+    local keybindResults, keybindCounts = EvaluateKeybinds(dryRun)
+    local unbindResults, unbindCounts = EvaluateUnbinds(dryRun)
+    PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, dryRun)
+end
+
+-- ============
+-- /cull bulldoze subcommand
+-- ============
+local function PrintBulldozeHelp()
+    Print("Usage: /cull bulldoze --dry - preview changes without applying")
+    Print("       /cull bulldoze --force - apply all settings")
+end
+
+local function HandleBulldoze(args)
+    if args["--force"] then
+        RunBulldoze(false)
+    elseif args["--dry"] then
+        RunBulldoze(true)
+    else
+        PrintBulldozeHelp()
+    end
+end
+
+-- ============
+-- /cull command dispatcher (new; other subcommands register into CullCommands)
+-- ============
+CullCommands = CullCommands or {}
+CullCommands["bulldoze"] = HandleBulldoze
+
+SLASH_CULL1 = "/cull"
+SlashCmdList["CULL"] = function(msg)
+    local words = {}
+    for word in tostring(msg or ""):gmatch("%S+") do
+        table.insert(words, word)
+    end
+
+    local handler = words[1] and CullCommands[words[1]:lower()]
+    if not handler then
+        Print("Usage: /cull <command> [options]")
+        Print("  bulldoze --dry|--force - preview or apply a curated set of CVar defaults")
+        return
+    end
+
+    local args = {}
+    for i = 2, #words do
+        args[words[i]:lower()] = true
+    end
+    handler(args)
+end
+
+-- ============
+-- Feature Registry
+-- ============
+table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom keybinds, action page unbinds) on demand via --dry or --force" })

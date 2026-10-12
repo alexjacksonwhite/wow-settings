@@ -10,6 +10,7 @@ local IS_WOW_PROJECT_CLASSIC_ERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IS_WOW_PROJECT_MIDNIGHT = DF.IsAddonApocalypseWow()
 --local IS_WOW_PROJECT_MIDNIGHT = DF.IsMidnightWowAPI()
 local IS_WOW_PROJECT_MIDNIGHT_API = DF.IsMidnightWowAPI()
+local IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS = C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
 
 --stop yellow lines on my editor
 local tinsert = _G.tinsert
@@ -46,8 +47,6 @@ local GetAuraSlots = _G.C_UnitAuras and _G.C_UnitAuras.GetAuraSlots
 local GetAuraDataByAuraInstanceID = _G.C_UnitAuras and _G.C_UnitAuras.GetAuraDataByAuraInstanceID
 local BackdropTemplateMixin = _G.BackdropTemplateMixin
 local BUFF_MAX_DISPLAY_PLATER = nil -- don't limit.
-local HARM_BUFF_FILTER = "HARMFUL|PLAYER|INCLUDE_NAME_PLATE_ONLY"
-local HELP_BUFF_FILTER = "HELPFUL|PLAYER|INCLUDE_NAME_PLATE_ONLY|RAID"
 
 local DB_AURA_GROW_DIRECTION
 local DB_AURA_GROW_DIRECTION2
@@ -56,7 +55,6 @@ local DB_AURA_SEPARATE_BUFFS
 local DB_SHOW_PURGE_IN_EXTRA_ICONS
 local DB_SHOW_ENRAGE_IN_EXTRA_ICONS
 local DB_SHOW_MAGIC_IN_EXTRA_ICONS
-local DB_DEBUFF_BANNED
 local DB_AURA_SHOW_IMPORTANT
 local DB_AURA_SHOW_RAID
 local DB_AURA_SHOW_BYPLAYER
@@ -66,13 +64,13 @@ local DB_AURA_SHOW_BUFFS_AS_BLIZZARD
 local DB_AURA_SHOW_BUFF_BYPLAYER
 local DB_AURA_SHOW_BYOTHERPLAYERS
 local DB_AURA_SHOW_BYOTHERNPCS
-local DB_BUFF_BANNED
 local DB_AURA_SHOW_DISPELLABLE
 local DB_AURA_SHOW_ONLY_SHORT_DISPELLABLE_ON_PLAYERS
 local DB_AURA_SHOW_ENRAGE
 local DB_AURA_SHOW_MAGIC
 local DB_AURA_SHOW_BUFFBYUNIT
 local DB_AURA_SHOW_DEBUFFBYUNIT
+local DB_AURA_SHOW_BUFFENEMYNPC
 local DB_AURA_ALPHA
 local DB_AURA_ENABLED
 local DB_AURA_GHOSTAURA_ENABLED
@@ -109,18 +107,66 @@ local DEBUFF_DISPLAY_COLOR_INFO = {
 	[11] = DEBUFF_TYPE_BLEED_COLOR,
 }
 local dispelColorCurve = C_CurveUtil and C_CurveUtil.CreateColorCurve() --TODO: correct colors! MIDNIGHT!!
-if dispelColorCurve then
-	dispelColorCurve:SetType(Enum.LuaCurveType.Step)
-	for i, c in pairs(DEBUFF_DISPLAY_COLOR_INFO) do
-		dispelColorCurve:AddPoint(i, c)
-	end
-end
 local pandemicColorCurve = C_CurveUtil and C_CurveUtil.CreateColorCurve()
-if pandemicColorCurve then
-	pandemicColorCurve:SetType(Enum.LuaCurveType.Step)
-	pandemicColorCurve:AddPoint(0, CreateColor(1, 0, 0, 1))
-	pandemicColorCurve:AddPoint(.15, CreateColor(1, 0.5, 0, 1))
-	pandemicColorCurve:AddPoint(.3, CreateColor(1, 1, 1, 1))
+local timeFormatter = C_StringUtil.CreateNumericRuleFormatter()
+function Plater.RefreshAuarasCurves()
+
+	if dispelColorCurve then
+		dispelColorCurve:SetType(Enum.LuaCurveType.Step)
+		for i, c in pairs(DEBUFF_DISPLAY_COLOR_INFO) do
+			dispelColorCurve:AddPoint(i, c)
+		end
+	end
+
+	if pandemicColorCurve then
+		pandemicColorCurve:SetType(Enum.LuaCurveType.Step)
+		pandemicColorCurve:AddPoint(0, CreateColor(1, 0, 0, 1))
+		pandemicColorCurve:AddPoint(15, CreateColor(1, 0.5, 0, 1))
+		pandemicColorCurve:AddPoint(30, CreateColor(1, 1, 1, 1))
+	end
+
+	if timeFormatter then
+		if Plater.db.profile.aura_timer_decimals then
+			timeFormatter:AddBreakpoint({
+			threshold = 0,
+			step = 0.1,
+			format = "%.1f",
+			})
+			timeFormatter:AddBreakpoint({
+				threshold = 5,
+				step = 1,
+				format = "%d",
+			})
+		else
+			timeFormatter:AddBreakpoint({
+				threshold = 0,
+				step = 1,
+				format = "%d",
+			})
+		end
+		timeFormatter:AddBreakpoint({
+			threshold = 60,
+			format = "%d:%02d",
+			components = {
+				{
+					div = 60,
+				},
+				{
+					mod = 60,
+				},
+			}
+		})
+		timeFormatter:AddBreakpoint({
+			threshold = 180,
+			format = "%dm",
+			components = {
+				{
+					div = 60,
+					step = 1,
+				},
+			}
+		})
+	end
 end
 
 --> Aura types for usage in AddAura / AddExtraIcon checks
@@ -156,6 +202,13 @@ local MANUAL_TRACKING_DEBUFFS = {}
 local AUTO_TRACKING_EXTRA_BUFFS = {}
 local AUTO_TRACKING_EXTRA_DEBUFFS = {}
 
+--blacklists
+local DB_DEBUFF_BANNED
+local DB_BUFF_BANNED
+
+--cache
+local DB_AURA_NAME_CACHE
+
 --Cache for ghost auras
 --Updated on function: Plater.UpdateGhostAurasCache()
 local GHOSTAURAS = {}
@@ -167,6 +220,135 @@ platerInternal.ExtraAuras = {
 	--only store unitFrames whith an extra aura
 	unitFramesToGUID = {}
 }
+
+platerInternal.Auras = {
+	spellCaches = {
+		allIDsByName = {},
+	},
+	spellCachesLoaded = false,
+	spellCachesLoading = false,
+}
+Plater.SpellCaches = platerInternal.Auras.spellCaches
+
+local spellBlacklist = { -- some spells just crash PTR clients... add them here
+	[1251678] = true,
+	[1251535] = true,
+}
+
+-- Spell Caches
+local expandAuraCaches
+local lazyBuildSpellCache
+-- Spell Cache init
+lazyBuildSpellCache = function(start)
+	platerInternal.Auras.spellCachesLoading = true
+	platerInternal.Auras.spellCachesLoaded = false
+	local startPoint = start or 1
+	local endPoint = startPoint + 1500
+	local i = startPoint
+
+	local toLowerCase = string.lower
+	local GetSpellInfo = GetSpellInfo
+
+	local allSpellsSameName = platerInternal.Auras.spellCaches.allIDsByName
+
+	local curTime = debugprofilestop()
+	local endTime = curTime + 25
+
+	--while (i < endPoint) do
+	while (curTime < endTime) do
+		local spellName = (not spellBlacklist[i]) and GetSpellInfo(i)
+
+		if (spellName) then
+			spellName = toLowerCase(spellName)
+
+			local spellNameTable = allSpellsSameName[spellName]
+			if (not spellNameTable) then
+				spellNameTable = {}
+				allSpellsSameName[spellName] = spellNameTable
+			end
+			spellNameTable[#spellNameTable+1] = i
+		end
+
+		i = i + 1
+
+		curTime = debugprofilestop()
+	end
+	if i < 1500000 then
+		C_Timer.After(0, function() lazyBuildSpellCache(i) end)
+	else
+		--if DevTool then DevTool:AddData(platerInternal.Auras.spellCaches) end
+		platerInternal.Auras.spellCachesLoaded = true
+		platerInternal.Auras.spellCachesLoading = false
+		expandAuraCaches()
+	end
+end
+--lazyBuildSpellCache()
+
+function expandAuraCaches()
+	--if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS or not platerInternal.Auras.spellCachesLoaded then return end
+	if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
+	local toLowerCase = string.lower
+	local allIDsByName = platerInternal.Auras.spellCaches.allIDsByName
+	local missing = {}
+	local containersToExtend = DB_TRACK_METHOD == 0x1 and {DB_DEBUFF_BANNED, DB_BUFF_BANNED, SPECIAL_AURAS_AUTO_ADDED, SPECIAL_AURAS_USER_LIST, SPECIAL_AURAS_USER_LIST_MINE, AUTO_TRACKING_EXTRA_BUFFS, AUTO_TRACKING_EXTRA_DEBUFFS} or {SPECIAL_AURAS_AUTO_ADDED, SPECIAL_AURAS_USER_LIST, SPECIAL_AURAS_USER_LIST_MINE, MANUAL_TRACKING_BUFFS, MANUAL_TRACKING_DEBUFFS}
+	for _, container in pairs (containersToExtend) do
+		local containerCopy = DF.table.copy({}, container or {})
+		for id, val in pairs(containerCopy) do
+			local lowerID = toLowerCase(id)
+			local isNumber = tonumber(id) and true or false
+			local addIDs = Plater.SpellSameNameTable[lowerID] or DB_AURA_NAME_CACHE[lowerID] or allIDsByName[lowerID] -- just expand names and refresh automatically
+			if addIDs and not isNumber then
+				DB_AURA_NAME_CACHE[lowerID] = addIDs
+				for _, addID in pairs(addIDs) do
+					container[addID] = val
+				end
+			elseif not isNumber and not platerInternal.Auras.spellCachesLoaded then -- if that's a miss, even in the cache, then ignore it.
+				table.insert(missing, lowerID)
+			end
+		end
+	end
+
+	if next(missing) and not platerInternal.Auras.spellCachesLoading then
+		C_Timer.After(0, lazyBuildSpellCache)
+	elseif not platerInternal.Auras.spellCachesLoading then
+		C_Timer.After(0, function()
+			--clean spell cache
+			local copy = DF.table.copy({}, DB_AURA_NAME_CACHE)
+			local toCheck = {DB_DEBUFF_BANNED, DB_BUFF_BANNED, SPECIAL_AURAS_AUTO_ADDED, SPECIAL_AURAS_USER_LIST, SPECIAL_AURAS_USER_LIST_MINE, AUTO_TRACKING_EXTRA_BUFFS, AUTO_TRACKING_EXTRA_DEBUFFS, MANUAL_TRACKING_BUFFS, MANUAL_TRACKING_DEBUFFS}
+			local fullList = {}
+			for _, cache in pairs (toCheck) do
+				for id in pairs(cache) do
+					if not tonumber(id) then
+						fullList[toLowerCase(id)] = true
+					end
+				end
+			end
+			for name in pairs (copy) do
+				local contained = false
+				if fullList[name] then
+					contained = true
+				end
+				if not contained then
+					DB_AURA_NAME_CACHE[name] = nil
+				end
+			end
+		end)
+	end
+
+	-- update filters
+	Plater.Auras.SetContainerFiltersOutdated()
+	--if DevTool then DevTool:AddData(containersToExtend, "containers") end
+	for _, plateFrame in ipairs (Plater.GetAllShownPlates()) do
+		if plateFrame.unitFrame and plateFrame.unitFrame.PlaterOnScreen then
+			if not plateFrame.unitFrame.isPerformanceUnitAura then
+				Plater.AddToAuraUpdate(plateFrame.unitFrame.namePlateUnitToken, plateFrame.unitFrame) -- force aura update
+			end
+		end
+	end
+end
+-- End Spell Caches
+
+
 
 local extraAuraGUIDtoUnitFrameCache = platerInternal.ExtraAuras.unitFramesToGUID
 
@@ -600,23 +782,1449 @@ local UnitAuraEventHandler = function (_, event, arg1, arg2, arg3, ...)
 	Plater.EndLogPerformanceCore("Plater-Core", "Events", event)
 end
 
+
+--[[
+	New aura container code - MIDNIGHT 12.1!
+]]--
+
+local AURA_CONTAINER_CACHE = {}
+
+local auraFramesSetup = {
+	{
+		frameName = "BuffFrame1",
+		key = "BuffFrame",
+		name = "Main",
+	},
+	{
+		frameName = "BuffFrame2",
+		key = "BuffFrame2",
+		name = "Secondary",
+	},
+	{
+		frameName = "ExtraIconRow",
+		key = "ExtraIconFrame",
+		name = "ExtraIconFrame",
+	},
+}
+
+-- TODO: filter by buffs/debuffs
+local containerConfigCache = {
+	containerConfigIndex = 0,
+	candidateFilterIndex = 0,
+	candidateFilters = {},
+	auraFilterIndex = 1,
+	auraFilters = {
+		enemynpc = {},
+		friendlynpc = {},
+		enemyplayer = {},
+		friendlyplayer = {},
+	},
+	containerLayoutIndex = 0,
+	containerLayouts = {},
+	containerFullOptionIndex = 0,
+	containerFullOptions = {
+		enemynpc = {},
+		friendlynpc = {},
+		enemyplayer = {},
+		friendlyplayer = {},
+	},
+	auraFrameOptionIndex = 0,
+	auraFrameOptions = {},
+	auraFrameLayoutIndex = 0,
+	auraFrameLayouts = {},
+	auraBorderOptionIndex = 0,
+	auraBorderOptions = {},
+}
+function Plater.Auras.SetIconConfigOutdated()
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "SetIconConfigOutdated")
+	containerConfigCache.containerConfigIndex = containerConfigCache.containerConfigIndex + 1
+	containerConfigCache.containerLayoutIndex = containerConfigCache.containerLayoutIndex + 1
+	containerConfigCache.containerFullOptionIndex = containerConfigCache.containerFullOptionIndex + 1
+	containerConfigCache.auraBorderOptionIndex = containerConfigCache.auraBorderOptionIndex + 1
+	containerConfigCache.auraFrameLayoutIndex = containerConfigCache.auraFrameLayoutIndex + 1
+	containerConfigCache.auraFrameOptionIndex = containerConfigCache.auraFrameOptionIndex + 1
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "SetIconConfigOutdated")
+end
+function Plater.Auras.SetContainerFiltersOutdated()
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "SetContainerFiltersOutdated")
+	containerConfigCache.candidateFilterIndex = containerConfigCache.candidateFilterIndex + 1
+	containerConfigCache.auraFilterIndex = containerConfigCache.auraFilterIndex + 1
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "SetContainerFiltersOutdated")
+end
+local function getCandidateFilters(frameName, force)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getCandidateFilters")
+	local profile = Plater.db.profile
+
+	local cachedFilter = containerConfigCache.candidateFilters[frameName]
+	if not force and cachedFilter and cachedFilter.filterIndex == containerConfigCache.candidateFilterIndex then
+		cachedFilter = DF.table.copy({}, cachedFilter)
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getCandidateFilters")
+		return cachedFilter
+	end
+
+	local filters = {
+		mainFilter = {
+			includeSpellIDs = DB_TRACK_METHOD ~= 1 and {} or nil, -- for automatic, this should be nil, for manual this will filter everything with an empty table
+			excludeSpellIDs = {}, -- needs to exclude anything on the additionalInclude, due to second include group!
+			--includeDispelTypes -- AuraUtil.DispellableDebuffTypes
+			--excludeDispelTypes -- AuraUtil.DispellableDebuffTypes
+			--maxDuration = nil --profile.debuff_hide_permanent and math.huge or nil,
+			--processedAuraType --AuraUtil.AuraUpdateChangedType
+			--isFromPlayerOrPlayerPet
+			--isRoleAura
+			--isPriorityAura
+			--isStealable
+			--nameplateShowAll
+			--nameplateShowPersonal
+			--canApplyAura
+			--isBossAura
+			--isBossOrRoleAura
+		},
+		additionalInclude = {
+			includeSpellIDs = {},
+		},
+		filterIndex = containerConfigCache.candidateFilterIndex
+	}
+
+	if frameName == "Main" then
+		if DB_AURA_SEPARATE_BUFFS then
+			if DB_TRACK_METHOD == 1 then 
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_DEBUFF_BANNED)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_AUTO_ADDED)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST_MINE)
+			else
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+			end
+		else
+			if DB_TRACK_METHOD == 1 then
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_BUFF_BANNED)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_DEBUFF_BANNED)
+
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_AUTO_ADDED)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST_MINE)
+			else
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, MANUAL_TRACKING_BUFFS)
+				DF.table.copy(filters.additionalInclude.includeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_BUFFS)
+				DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+			end
+		end
+	elseif frameName == "Secondary" then
+		if DB_TRACK_METHOD == 1 then
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_BUFF_BANNED)
+
+			DF.table.copy(filters.additionalInclude.includeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+		else
+			DF.table.copy(filters.additionalInclude.includeSpellIDs, MANUAL_TRACKING_BUFFS)
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_BUFFS)
+		end
+	elseif frameName == "ExtraIconFrame" then
+		filters.mainFilter.includeSpellIDs = nil
+		filters.additionalInclude.excludeSpellIDs = {}
+
+		DF.table.copy(filters.additionalInclude.includeSpellIDs, SPECIAL_AURAS_AUTO_ADDED)
+		DF.table.copy(filters.additionalInclude.includeSpellIDs, SPECIAL_AURAS_USER_LIST)
+		DF.table.copy(filters.additionalInclude.excludeSpellIDs, SPECIAL_AURAS_USER_LIST_MINE) -- explicitly
+
+		DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_AUTO_ADDED)
+		DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST)
+		DF.table.copy(filters.mainFilter.excludeSpellIDs, SPECIAL_AURAS_USER_LIST_MINE)
+
+		if DB_TRACK_METHOD == 1 then
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_BUFF_BANNED)
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, DB_DEBUFF_BANNED)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, DB_BUFF_BANNED)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, DB_DEBUFF_BANNED)
+
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, AUTO_TRACKING_EXTRA_BUFFS)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, AUTO_TRACKING_EXTRA_DEBUFFS)
+		else
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_BUFFS)
+			DF.table.copy(filters.mainFilter.excludeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, MANUAL_TRACKING_BUFFS)
+			DF.table.copy(filters.additionalInclude.excludeSpellIDs, MANUAL_TRACKING_DEBUFFS)
+		end
+	end
+
+	containerConfigCache.candidateFilters[frameName] = filters
+
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getCandidateFilters")
+	return filters
+end
+
+local function getAuraFilters(frameName, actorType, force)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getAuraFilters")
+
+	if not actorType then return {} end
+
+	local isPlayer = actorType == "enemyplayer" or actorType == "friendlyplayer"
+	local canAssist = actorType == "friendlynpc" or actorType == "friendlyplayer"
+	--local unitReaction = unit and UnitReaction (unit, "player")
+	--local isFriend = unit and UnitIsFriend("player", unit)
+
+	local cachedFilterInfo = containerConfigCache.auraFilters[actorType]
+	if not cachedFilterInfo[frameName] then
+		cachedFilterInfo[frameName] = {}
+	end
+	cachedFilterInfo = cachedFilterInfo[frameName]
+	if not force and cachedFilterInfo.filters and cachedFilterInfo.filterIndex == containerConfigCache.auraFilterIndex then
+		cachedFilterInfo = DF.table.copy({}, cachedFilterInfo)
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFilters")
+		return cachedFilterInfo.filters
+	end
+
+	local filters = {}
+
+	for _, type in pairs({"debuffs", "buffs"}) do
+		local allCandidates = getCandidateFilters(frameName, force) -- fetch a fresh copy
+
+		local pFilters = {}
+		local nFilters = {}
+		local mainFilterString = nil
+		if DB_TRACK_METHOD == 0x2 and frameName ~= "ExtraIconFrame" then
+			--manual tracking shortcut.
+			if frameName == "Main" and type == "debuffs" and not canAssist then
+				table.insert(filters, {
+					filterString = "HARMFUL|PLAYER",
+					candidateFilters = allCandidates.additionalInclude
+				})
+			elseif ((frameName == "Main" and not DB_AURA_SEPARATE_BUFFS) or (frameName == "Secondary" and DB_AURA_SEPARATE_BUFFS)) and type == "buffs" and canAssist then
+				table.insert(filters, {
+					filterString = "HELPFUL",
+					candidateFilters = allCandidates.additionalInclude
+				})
+			end
+		elseif DB_TRACK_METHOD == 0x1 and frameName == "Main" and type == "debuffs" then
+			mainFilterString = "HARMFUL"
+
+			allCandidates.mainFilter.maxDuration = Plater.db.profile.aura_hide_permanent_debuffs and math.huge or nil
+
+			--additional filters
+			if canAssist == false then
+				table.insert(filters, {
+					filterString = "HARMFUL",
+					candidateFilters = allCandidates.additionalInclude
+				})
+			end
+
+			if canAssist then
+				if DB_AURA_SHOW_DISPELLABLE and not DB_SHOW_PURGE_IN_EXTRA_ICONS then
+					table.insert(pFilters, "RAID_PLAYER_DISPELLABLE")
+				elseif DB_SHOW_PURGE_IN_EXTRA_ICONS then
+					table.insert(nFilters, "!RAID_PLAYER_DISPELLABLE")
+				end
+			end
+			if DB_AURA_SHOW_RAID then
+				table.insert(pFilters, "RAID_IN_COMBAT")
+				--table.insert(pFilters, "RAID")
+			end
+			
+			if Plater.db.profile.aura_show_crowdcontrol and not Plater.db.profile.debuff_show_cc then
+				table.insert(pFilters, "CROWD_CONTROL")
+			elseif Plater.db.profile.debuff_show_cc then
+				table.insert(nFilters, "!CROWD_CONTROL")
+			end
+
+			if DB_AURA_SHOW_DEBUFF_BYPLAYER then
+				table.insert(filters, {
+					filterString = "HARMFUL|PLAYER" .. (canAssist and DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or "") .. (DB_AURA_SHOW_RAID and "|!RAID_IN_COMBAT" or "") .. (Plater.db.profile.aura_show_crowdcontrol and "|!CROWD_CONTROL" or ""),
+					candidateFilters = allCandidates.mainFilter,
+				})
+			end
+			if DB_AURA_SHOW_AS_BLIZZARD and not DB_AURA_SHOW_DEBUFF_BYPLAYER then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.nameplateShowPersonal = true
+				table.insert(filters, {
+					filterString = "HARMFUL|IMPORTANT|PLAYER|!CROWD_CONTROL" .. (canAssist and DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or ""),
+					candidateFilters = candidate,
+				})
+				table.insert(filters, {
+					filterString = "HARMFUL|!IMPORTANT|PLAYER|!CROWD_CONTROL" .. (canAssist and DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or ""),
+					candidateFilters = candidate,
+				})
+				pFilters = {}
+			end
+
+		elseif DB_TRACK_METHOD == 0x1 and ((frameName == "Main" and not DB_AURA_SEPARATE_BUFFS) or (frameName == "Secondary" and DB_AURA_SEPARATE_BUFFS)) and type == "buffs" then
+			mainFilterString = "HELPFUL"
+
+			allCandidates.mainFilter.maxDuration = Plater.db.profile.aura_hide_permanent_buffs and math.huge or nil
+
+			--additional filters
+			if canAssist == true then
+				table.insert(filters, {
+					filterString = "HELPFUL",
+					candidateFilters = allCandidates.additionalInclude
+				})
+			end
+
+			if DB_AURA_SHOW_ENRAGE and not DB_SHOW_ENRAGE_IN_EXTRA_ICONS and not canAssist then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				candidate.includeDispelTypes = candidate.includeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				candidate.includeDispelTypes["Enrage"] = true
+				table.insert(filters, {
+					filterString = "HELPFUL" .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+				})
+
+				-- remaining exclude enrage
+				allCandidates.mainFilter.excludeDispelTypes["Enrage"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Enrage"] = true
+			elseif DB_SHOW_ENRAGE_IN_EXTRA_ICONS and not canAssist then
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes["Enrage"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Enrage"] = true
+			end
+
+			if DB_AURA_SHOW_MAGIC and not DB_SHOW_MAGIC_IN_EXTRA_ICONS and not canAssist then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				candidate.includeDispelTypes = candidate.includeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				candidate.includeDispelTypes["Magic"] = true
+				table.insert(filters, {
+					filterString = "HELPFUL" .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+				})
+
+				-- remaining exclude magic
+				allCandidates.mainFilter.excludeDispelTypes["Magic"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Magic"] = true
+			elseif DB_SHOW_MAGIC_IN_EXTRA_ICONS and not canAssist then
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes["Magic"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Magic"] = true
+			end
+
+			if Plater.db.profile.aura_show_defensive_cd and not Plater.db.profile.extra_icon_show_defensive  then
+				if isPlayer then
+					table.insert(pFilters, "BIG_DEFENSIVE")
+					table.insert(pFilters, "EXTERNAL_DEFENSIVE")
+				end
+			elseif Plater.db.profile.extra_icon_show_defensive then
+				table.insert(nFilters, "!BIG_DEFENSIVE")
+				table.insert(nFilters, "!EXTERNAL_DEFENSIVE")
+			end
+			if not canAssist and not isPlayer then
+				if DB_AURA_SHOW_DISPELLABLE and not DB_SHOW_PURGE_IN_EXTRA_ICONS then
+					table.insert(pFilters, "RAID_PLAYER_DISPELLABLE")
+				elseif DB_SHOW_PURGE_IN_EXTRA_ICONS then
+					table.insert(nFilters, "!RAID_PLAYER_DISPELLABLE")
+				end
+			end
+			if DB_AURA_SHOW_BUFF_BYPLAYER then
+				table.insert(pFilters, "PLAYER")
+			elseif DB_AURA_SHOW_RAID then
+				table.insert(pFilters, "PLAYER")
+				table.insert(pFilters, "RAID_IN_COMBAT")
+				table.insert(pFilters, "RAID")
+			end
+
+			if DB_AURA_SHOW_BUFFENEMYNPC and not canAssist and not isPlayer then -- special treatment...
+				local candidateFilter = DF.table.copy({}, allCandidates.mainFilter)
+				candidateFilter.includeSpellIDs = nil
+				table.insert(filters, {
+					filterString = "HELPFUL" .. (DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or "") .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidateFilter
+				})
+				pFilters = {}
+			end
+
+			if DB_AURA_SHOW_BUFFS_AS_BLIZZARD and not DB_AURA_SHOW_BUFFENEMYNPC and not canAssist then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				--candidate.nameplateShowPersonal = true
+				--candidate.nameplateShowAll = true
+				candidate.isStealable = true
+				table.insert(filters, {
+					filterString = "HELPFUL|INCLUDE_NAME_PLATE_ONLY" .. (DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or "") .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+					--candidateFilters = allCandidates.mainFilter,
+				})
+				candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				candidate.isStealable = false
+				table.insert(filters, {
+					filterString = "HELPFUL|IMPORTANT" .. (DB_SHOW_PURGE_IN_EXTRA_ICONS and "|!RAID_PLAYER_DISPELLABLE" or "") .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+					--candidateFilters = allCandidates.mainFilter,
+				})
+				pFilters = {}
+			end
+			
+		elseif frameName == "ExtraIconFrame" and type == "debuffs" then
+			mainFilterString = "HARMFUL"
+
+			if not canAssist then
+				table.insert(filters, {
+					filterString = "HARMFUL",
+					candidateFilters = allCandidates.additionalInclude
+				})
+				-- the "only mine"
+				table.insert(filters, {
+					filterString = "HARMFUL|PLAYER",
+					candidateFilters = {
+						includeSpellIDs = SPECIAL_AURAS_USER_LIST_MINE,
+						--excludeSpellIDs = SPECIAL_AURAS_USER_LIST,
+					}
+				})
+			end
+			
+			if Plater.db.profile.debuff_show_cc then
+				table.insert(pFilters, "CROWD_CONTROL")
+			end
+			
+		elseif frameName == "ExtraIconFrame" and type == "buffs" then
+			mainFilterString = "HELPFUL"
+			
+			if canAssist then
+				table.insert(filters, {
+					filterString = "HELPFUL",
+					candidateFilters = allCandidates.additionalInclude
+				})
+				-- the "only mine"
+				table.insert(filters, {
+					filterString = "HELPFUL|PLAYER",
+					candidateFilters = {
+						includeSpellIDs = SPECIAL_AURAS_USER_LIST_MINE,
+						--excludeSpellIDs = SPECIAL_AURAS_USER_LIST,
+					}
+				})
+			end
+
+			if DB_SHOW_ENRAGE_IN_EXTRA_ICONS and not canAssist then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				candidate.includeDispelTypes = candidate.includeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				candidate.includeDispelTypes["Enrage"] = true
+				table.insert(filters, {
+					filterString = "HELPFUL" .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+				})
+
+				-- remaining exclude enrage
+				allCandidates.mainFilter.excludeDispelTypes["Enrage"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Enrage"] = true
+			end
+
+			if DB_SHOW_MAGIC_IN_EXTRA_ICONS and not canAssist then
+				local candidate = DF.table.copy({}, allCandidates.mainFilter)
+				candidate.includeSpellIDs = nil
+				candidate.includeDispelTypes = candidate.includeDispelTypes or {}
+				allCandidates.mainFilter.excludeDispelTypes = allCandidates.mainFilter.excludeDispelTypes or {}
+				allCandidates.additionalInclude.excludeDispelTypes = allCandidates.additionalInclude.excludeDispelTypes or {}
+				candidate.includeDispelTypes["Magic"] = true
+				table.insert(filters, {
+					filterString = "HELPFUL" .. (Plater.db.profile.extra_icon_show_defensive and "|!BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE" or ""),
+					candidateFilters = candidate,
+				})
+
+				-- remaining exclude magic
+				allCandidates.mainFilter.excludeDispelTypes["Magic"] = true
+				allCandidates.additionalInclude.excludeDispelTypes["Magic"] = true
+			end
+
+			if Plater.db.profile.extra_icon_show_defensive then
+				table.insert(pFilters, "BIG_DEFENSIVE")
+				table.insert(pFilters, "EXTERNAL_DEFENSIVE")
+			end
+			if DB_SHOW_PURGE_IN_EXTRA_ICONS then
+				table.insert(pFilters, "RAID_PLAYER_DISPELLABLE")
+			end
+			
+		end
+		
+		for i, filter in pairs(pFilters) do
+
+			local negFilters = {}
+			for j, negFilter in pairs(pFilters) do
+				if j ~= i then table.insert(negFilters, "!" .. negFilter) end
+			end
+
+			local filterString = mainFilterString and string.join("|", mainFilterString, filter, unpack(negFilters)) or string.join("|", filter, unpack(negFilters))
+
+			if #nFilters > 0 then
+				filterString = string.join("|", filterString, unpack(nFilters))
+			end
+			table.insert(filters, {
+				filterString = filterString,
+				candidateFilters = allCandidates.mainFilter
+			})
+		end
+		--if DevTool then DevTool:AddData({pFilters = pFilters, nFilters = nFilters, mainFilterString = mainFilterString, allCandidates = allCandidates}, frameName .. " - filters") end
+	end
+
+	--if DevTool then DevTool:AddData(filters, frameName) end
+
+	if actorType then
+		cachedFilterInfo.filters = filters
+		cachedFilterInfo.filterIndex = containerConfigCache.auraFilterIndex
+	end
+	
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFilters")
+	return filters
+end
+
+--TODO: by container group as well. requires larger rework of the whole current setup. support separate sizes for "own" debuffs/buffs
+local function getAuraFrameLayout(frameName)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getAuraFrameLayout")
+	if not Plater.MaxAurasPerRow then Plater.RefreshAuraCache() end -- security check
+
+	local cachedFrameLayout = containerConfigCache.auraFrameLayouts[frameName]
+	if cachedFrameLayout and cachedFrameLayout.optionIndex == containerConfigCache.auraFrameLayoutIndex then
+		cachedFrameLayout = DF.table.copy({}, cachedFrameLayout)
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFrameLayout")
+		return cachedFrameLayout
+	end
+
+	local profile = Plater.db.profile
+	local layout = {
+		elementSpacing = profile.aura_padding,
+		lineSpacing = profile.aura_breakline_space,
+		--groupSpacing = profile.aura_padding, -- element spacing is for groups as well
+		groupLineSpacing = profile.aura_breakline_space,
+		--forceNewLine = false,
+		elementWidth = 26,
+		elementHeight = 16,
+		--layoutIndex
+		maximumLineSize = math.huge,
+		optionIndex = containerConfigCache.auraFrameLayoutIndex,
+	}
+
+	if frameName == "Main" then
+		layout.elementWidth = profile.aura_width
+		layout.elementHeight = profile.aura_height
+		layout.maximumLineSize = (profile.auras_per_row_auto and Plater.MaxAurasPerRow or profile.auras_per_row_amount or 10) * (layout.elementWidth + layout.elementSpacing) + 1
+	elseif frameName == "Secondary" then
+		layout.elementWidth = profile.aura_width2
+		layout.elementHeight = profile.aura_height2
+		layout.maximumLineSize = (profile.auras_per_row_auto and Plater.MaxAurasPerRow or profile.auras_per_row_amount2 or 10) * (layout.elementWidth + layout.elementSpacing) + 1
+	elseif frameName == "ExtraIconFrame" then
+		layout.elementWidth = profile.extra_icon_width
+		layout.elementHeight = profile.extra_icon_height
+	end
+
+	containerConfigCache.auraFrameLayouts[frameName] = layout
+
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFrameLayout")
+	return layout
+end
+
+local function getLayoutGrowthDirection(frameName)
+	local profile = Plater.db.profile
+	local horizontalDirection, verticalDirection, anchorPoint = AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Up, "TOPLEFT"
+	if frameName == "Main" then
+		horizontalDirection = (profile.aura_grow_direction == 1) and AnchorUtil.FlowDirection.Left or AnchorUtil.FlowDirection.Right -- default to right
+		local anchorSide = profile.aura_frame1_anchor.side
+		verticalDirection = (anchorSide < 3 or anchorSide > 5) and AnchorUtil.FlowDirection.Up or AnchorUtil.FlowDirection.Down
+		anchorPoint = (anchorSide < 3 or anchorSide > 5) and ((profile.aura_grow_direction == 1) and "BOTTOMRIGHT" or "BOTTOMLEFT") or ((profile.aura_grow_direction == 1) and "TOPRIGHT" or "TOPLEFT")
+
+	elseif frameName == "Secondary" then
+		horizontalDirection = (profile.aura2_grow_direction == 1) and AnchorUtil.FlowDirection.Left or AnchorUtil.FlowDirection.Right -- default to right
+		local anchorSide = profile.aura_frame2_anchor.side
+		verticalDirection = (anchorSide < 3 or anchorSide > 5) and AnchorUtil.FlowDirection.Up or AnchorUtil.FlowDirection.Down
+		anchorPoint = (anchorSide < 3 or anchorSide > 5) and ((profile.aura2_grow_direction == 1) and "BOTTOMRIGHT" or "BOTTOMLEFT") or ((profile.aura2_grow_direction == 1) and "TOPRIGHT" or "TOPLEFT")
+
+	elseif frameName == "ExtraIconFrame" then
+		horizontalDirection = (DF.GrowDirectionBySide[profile.extra_icon_anchor.side] == 2) and AnchorUtil.FlowDirection.Left or AnchorUtil.FlowDirection.Right -- default to right
+		anchorPoint = (DF.GrowDirectionBySide[profile.extra_icon_anchor.side] == 2) and "RIGHT" or "LEFT"
+	end
+
+	return horizontalDirection, verticalDirection, anchorPoint
+end
+
+local function getAuraProcessingPolicy(frameName)
+	local policy = CustomAuraContainerAuraProcessingPolicy.ProcessAura --none
+	local options = {
+		displayOnlyDispellableDebuffs = false,
+		ignoreBuffs = false,
+		ignoreDebuffs = false,
+		ignoreDispelDebuffs = false
+	}
+
+	if frameName == "Main" then
+
+	elseif frameName == "Secondary" then
+
+	elseif frameName == "ExtraIconFrame" then
+		
+	end
+	return policy, options
+end
+
+-- allow for override in aura creation and update
+platerInternal.Auras.initAndUpdateAuraFrameOverrides = {}
+platerInternal.Auras.AuraFrameUpdateCallbackTypes = {
+	["Icon"] = true,
+	["Cooldown"] = true,
+	["Count"] = true,
+	["Timer"] = true,
+	["Border"] = true,
+}
+Plater.Auras.AuraFrameUpdateCallbackTypes = {
+	"Icon",
+	"Cooldown",
+	"Count",
+	"Timer",
+	"Border",
+}
+function Plater.Auras.SetAuraFrameUpdateCallback(callbackType, callbackFunc)
+	assert(callbackType and platerInternal.Auras.AuraFrameUpdateCallbackTypes[callbackType], "The aura frame update callback 'type' needs to be 'Icon', 'Cooldown', 'Count', 'Timer' or 'Border'.")
+	assert(type(callbackFunc) == "function", "The aura frame update callback function needs to be a function.")
+
+	platerInternal.Auras.initAndUpdateAuraFrameOverrides[callbackType] = callbackFunc
+end
+function Plater.Auras.ClearAuraFrameUpdateCallback(callbackType)
+	assert(callbackType and platerInternal.Auras.AuraFrameUpdateCallbackTypes[callbackType], "The aura frame update callback 'type' needs to be 'Icon', 'Cooldown', 'Count', 'Timer' or 'Border'.")
+	platerInternal.Auras.initAndUpdateAuraFrameOverrides[callbackType] = nil
+end
+
+local function initAuraFrame(auraButton, frameName, frameKey, auraContainer)
+	--DevTool:AddData(newIcon, "initAuraFrame")
+	local profile = Plater.db.profile
+
+	auraButton:SetMouseMotionEnabled(profile.aura_show_tooltip)
+	--auraButton:SetHideTooltipInCombat(true)
+
+	-- create stuff
+	local iconOffset = 0
+	auraButton.Icon = auraButton:CreateTexture (nil, "artwork")
+	--PixelUtil.SetPoint (auraButton.Icon, "TOPLEFT", auraButton, "TOPLEFT", -iconOffset, iconOffset)
+	--PixelUtil.SetPoint (auraButton.Icon, "TOPRIGHT", auraButton, "TOPRIGHT", iconOffset, iconOffset)
+	--PixelUtil.SetPoint (auraButton.Icon, "BOTTOMLEFT", auraButton, "BOTTOMLEFT", -iconOffset, -iconOffset)
+	--PixelUtil.SetPoint (auraButton.Icon, "BOTTOMRIGHT", auraButton, "BOTTOMRIGHT", iconOffset, -iconOffset)
+	auraButton.Icon:SetPoint("Center")
+	auraButton.Icon:SetTexCoord (.05, .95, .1, .6)
+	auraButton.Icon:SetTexelSnappingBias(0.0)
+	auraButton.Icon:SetSnapToPixelGrid(false)
+
+	auraButton:SetIcon(auraButton.Icon)
+	
+	auraButton.Cooldown = CreateFrame ("cooldown", "$parentCooldown", auraButton, "CooldownFrameTemplate")
+	--PixelUtil.SetPoint (auraButton.Cooldown, "TOPLEFT", auraButton, "TOPLEFT", -iconOffset, iconOffset)
+	--PixelUtil.SetPoint (auraButton.Cooldown, "TOPRIGHT", auraButton, "TOPRIGHT", iconOffset, iconOffset)
+	--PixelUtil.SetPoint (auraButton.Cooldown, "BOTTOMLEFT", auraButton, "BOTTOMLEFT", -iconOffset, -iconOffset)
+	--PixelUtil.SetPoint (auraButton.Cooldown, "BOTTOMRIGHT", auraButton, "BOTTOMRIGHT", iconOffset, -iconOffset)
+	auraButton.Cooldown:SetPoint("Center")
+	auraButton.Cooldown:EnableMouse (false)
+	if auraButton.Cooldown.EnableMouseMotion then
+		auraButton.Cooldown:EnableMouseMotion (false)
+	end
+	auraButton.Cooldown:SetHideCountdownNumbers (true)
+	auraButton.Cooldown:SetDrawBling(false)
+	--auraButton.Cooldown:SetCountdownAbbrevThreshold(60)
+	--auraButton.Cooldown:SetMinimumCountdownDuration(0)
+	--auraButton.Cooldown:Hide()
+
+	auraButton.Cooldown:SetEdgeTexture (profile.aura_cooldown_edge_texture)
+	auraButton.Cooldown:SetReverse (profile.aura_cooldown_reverse)
+	auraButton.Cooldown:SetDrawSwipe (profile.aura_cooldown_show_swipe)
+
+	auraButton:SetDurationCooldown(auraButton.Cooldown)
+
+	
+	auraButton.CountFrame = CreateFrame ("frame", "$parentCountFrame", auraButton)--, BackdropTemplateMixin and "BackdropTemplate")
+	auraButton.CountFrame:SetPoint("CENTER")
+	auraButton.CountFrame:EnableMouse (false)
+	if auraButton.CountFrame.EnableMouseMotion then
+		auraButton.CountFrame:EnableMouseMotion (false)
+	end
+	auraButton.CountFrame.Count = auraButton.CountFrame:CreateFontString (nil, "artwork", "NumberFontNormalSmall")
+	auraButton.Count = auraButton.CountFrame.Count
+	auraButton.CountFrame.Count:SetJustifyH ("right")
+	auraButton.CountFrame.Count:SetPoint ("bottomright", 3, -2)
+	
+	auraButton:SetApplicationCount(auraButton.Count)
+
+	
+	auraButton.TimerText = auraButton.Cooldown:CreateFontString (nil, "overlay", "NumberFontNormal")
+	auraButton.TimerText:SetPoint ("center")
+	--auraButton.TimerText = auraButton.Cooldown:GetRegions()
+
+	if profile.aura_timer then
+		local durationTextOptions = {
+			textFormatter = timeFormatter,
+			textColor = Plater.db.profile.aura_timer_pandemic_color and {
+				curve = pandemicColorCurve,
+				property = Enum.DurationTextBindingProperty.RemainingPercent,
+			} or nil
+		}
+		auraButton:SetDurationText(auraButton.TimerText, durationTextOptions)
+		auraButton.TimerText:Show()
+	else
+		auraButton.TimerText:Hide()
+		auraButton:ClearDurationText()
+	end
+
+	if auraButton.SetCasterName and frameName == "ExtraIconFrame" then
+		auraButton.Desc = auraButton:CreateFontString(nil, "overlay", "GameFontNormal")
+        auraButton.Desc:SetPoint("bottom", auraButton, "top", 0, 2)
+        auraButton.Desc:SetText("")
+		DF:SetFontSize(auraButton.Desc, Plater.db.profile.extra_icon_caster_size)
+		DF:SetFontFace(auraButton.Desc, Plater.db.profile.extra_icon_caster_font)
+		DF:SetFontOutline(auraButton.Desc, "SLUG")
+		auraButton.SetCasterName(auraButton.Desc, false, true)
+	end
+
+
+	--sizes and position:
+	local auraWidth
+	local auraHeight
+	local borderThickness
+	if frameName == "Main" then
+		auraWidth = profile.aura_width
+		auraHeight = profile.aura_height
+		borderThickness = profile.aura_border_thickness
+
+		local stackLabel = auraButton.Count
+		DF:SetFontSize (stackLabel, profile.aura_stack_size)
+		Plater.SetFontOutlineAndShadow (stackLabel, profile.aura_stack_outline, profile.aura_stack_shadow_color, profile.aura_stack_shadow_color_offset[1], profile.aura_stack_shadow_color_offset[2])
+		DF:SetFontColor (stackLabel, profile.aura_stack_color)
+		DF:SetFontFace (stackLabel, profile.aura_stack_font)
+		Plater.SetAnchor (stackLabel, profile.aura_stack_anchor)
+		
+		--timer
+		local timerLabel = auraButton.TimerText
+		DF:SetFontSize (timerLabel, profile.aura_timer_text_size)
+		Plater.SetFontOutlineAndShadow (timerLabel, profile.aura_timer_text_outline, profile.aura_timer_text_shadow_color, profile.aura_timer_text_shadow_color_offset[1], profile.aura_timer_text_shadow_color_offset[2])
+		DF:SetFontFace (timerLabel, profile.aura_timer_text_font)
+		DF:SetFontColor (timerLabel, profile.aura_timer_text_color)
+		Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor)
+
+
+	elseif frameName == "Secondary" then
+		auraWidth = profile.aura_width2
+		auraHeight = profile.aura_height2
+		borderThickness = profile.aura_border_thickness2
+
+		local stackLabel = auraButton.Count
+		DF:SetFontSize (stackLabel, profile.aura_stack_size)
+		Plater.SetFontOutlineAndShadow (stackLabel, profile.aura_stack_outline, profile.aura_stack_shadow_color, profile.aura_stack_shadow_color_offset[1], profile.aura_stack_shadow_color_offset[2])
+		DF:SetFontColor (stackLabel, profile.aura_stack_color)
+		DF:SetFontFace (stackLabel, profile.aura_stack_font)
+		Plater.SetAnchor (stackLabel, profile.aura_stack_anchor)
+		
+		--timer
+		local timerLabel = auraButton.TimerText
+		DF:SetFontSize (timerLabel, profile.aura_timer_text_size)
+		Plater.SetFontOutlineAndShadow (timerLabel, profile.aura_timer_text_outline, profile.aura_timer_text_shadow_color, profile.aura_timer_text_shadow_color_offset[1], profile.aura_timer_text_shadow_color_offset[2])
+		DF:SetFontFace (timerLabel, profile.aura_timer_text_font)
+		DF:SetFontColor (timerLabel, profile.aura_timer_text_color)
+		Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor)
+
+
+	elseif frameName == "ExtraIconFrame" then
+		auraWidth = profile.extra_icon_width
+		auraHeight = profile.extra_icon_height
+		borderThickness = 1
+
+		local stackLabel = auraButton.Count
+		DF:SetFontSize (stackLabel, profile.extra_icon_stack_size)
+		Plater.SetFontOutlineAndShadow (stackLabel, profile.extra_icon_stack_outline)
+		DF:SetFontFace (stackLabel, profile.extra_icon_stack_font)
+		Plater.SetAnchor (stackLabel, profile.aura_stack_anchor) --TODO
+		
+		
+		--timer
+		local timerLabel = auraButton.TimerText
+		DF:SetFontSize (timerLabel, profile.extra_icon_timer_size)
+		Plater.SetFontOutlineAndShadow (timerLabel, profile.extra_icon_timer_outline)
+		DF:SetFontFace (timerLabel, profile.extra_icon_timer_font)
+		Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor) --TODO
+	end
+
+	-- switch to proper border, keep compatibility
+	auraButton.Border = auraButton:CreateTexture(nil, "overlay")
+	--auraButton.Border:SetAllPoints()
+	auraButton.Border:SetTexture([[Interface\AddOns\Plater\images\IconBorderWhite]])
+	local band = 8
+	local offset = 0
+	auraButton.Border:SetTextureSliceMargins(band, band, band, band)
+	--auraButton.Border:SetPoint("TOPLEFT",     auraButton.Icon, "TOPLEFT",     -band * offset,  band * offset)
+	--auraButton.Border:SetPoint("BOTTOMRIGHT", auraButton.Icon, "BOTTOMRIGHT",  band * offset, -band * offset)
+	auraButton.Border:SetAllPoints()
+	if borderThickness > 0 then
+		auraButton.Border:SetScale(borderThickness / band)
+		auraButton.Border:Show()
+	else
+		auraButton.Border:Hide()
+	end
+	local defaultColor = frameName ~= "ExtraIconFrame" and Plater.db.profile.aura_border_colors.default or Plater.db.profile.extra_icon_dispel_type_colors.default
+    auraButton.Border:SetVertexColor(defaultColor[1], defaultColor[2], defaultColor[3], defaultColor[4])
+
+	if frameName ~= "ExtraIconFrame" and Plater.db.profile.aura_border_colors_by_type or frameName == "ExtraIconFrame" and Plater.db.profile.extra_icon_aura_border_colors_by_type then
+		local borderOptions = {
+			showIcon = false,
+			showWhenHarmful = true,
+			showWhenHelpful = true,
+			showWithoutDispelType = true,
+			style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
+			customDispelColorMap = frameName ~= "ExtraIconFrame" and {
+				["None"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.none)),
+				["Magic"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.magic)),
+				["Curse"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.curse)),
+				["Disease"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.disease)),
+				["Poison"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.poison)),
+				["Bleed"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.bleed)),
+				["Enrage"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.enrage)),
+			} or {
+				["None"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.none)),
+				["Magic"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.magic)),
+				["Curse"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.curse)),
+				["Disease"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.disease)),
+				["Poison"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.poison)),
+				["Bleed"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.bleed)),
+				["Enrage"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.enrage)),
+			}
+		}
+		--C_AuraContainerUtil.ProcessCustomAuraButtonDispelTypeTextureOptions(borderOptions)
+		if auraButton.SetAuraBorder then
+			auraButton:SetAuraBorder(auraButton.Border, borderOptions)
+		else
+			auraButton:AddDispelTypeTexture(auraButton.Border, borderOptions)
+		end
+	end
+
+
+	--PixelUtil.SetSize(auraButton.Border, auraWidth, auraHeight)
+	--PixelUtil.SetSize(auraButton, auraWidth, auraHeight)
+	auraButton:SetSize(auraWidth, auraHeight)
+	auraButton.Border:SetSize(auraWidth, auraHeight)
+	auraButton.Icon:SetSize(auraWidth, auraHeight)
+	auraButton.Cooldown:SetSize(auraWidth, auraHeight)
+	auraButton.CountFrame:SetSize(auraWidth, auraHeight)
+	auraButton:SetScale(1)
+
+	Plater.UpdateIconAspecRatio (auraButton)
+
+	auraButton.frameName = frameName
+	auraButton.frameKey = frameKey
+	auraButton.auraContainer = auraContainer
+
+	tinsert(auraContainer.auraButtons, auraButton)
+
+	return auraButton
+end
+
+platerInternal.Auras.reSkinAuraButtonsTimer = nil
+platerInternal.Auras.reSkinAuraButtonsObjects = {}
+local reSkinAuraButtons
+local function runScheduledUpdateAuraButtons()
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "runScheduledUpdateAuraButtons")
+	if C_Secrets.ShouldAurasBeSecret() or InCombatLockdown() then
+		if platerInternal.Auras.reSkinAuraButtonsTimer then
+			platerInternal.Auras.reSkinAuraButtonsTimer:Cancel()
+		end
+		platerInternal.Auras.reSkinAuraButtonsTimer = C_Timer.NewTimer(1, runScheduledUpdateAuraButtons)
+		return
+	end
+	local curTime = debugprofilestop()
+	local endTime = curTime + 100
+	local doneItems = {}
+	for auraButton, options in pairs(platerInternal.Auras.reSkinAuraButtonsObjects) do
+		reSkinAuraButtons(auraButton, options)
+		table.insert(doneItems, auraButton)
+		curTime = debugprofilestop()
+		if curTime > endTime then break end
+	end
+	for _, auraButtons in pairs (doneItems) do
+		platerInternal.Auras.reSkinAuraButtonsObjects[auraButtons] = nil
+	end
+	for _ in pairs(platerInternal.Auras.reSkinAuraButtonsObjects) do
+		-- has something..
+		if platerInternal.Auras.reSkinAuraButtonsTimer then
+			platerInternal.Auras.reSkinAuraButtonsTimer:Cancel()
+		end
+		platerInternal.Auras.reSkinAuraButtonsTimer = C_Timer.NewTimer(0, runScheduledUpdateAuraButtons)
+		break
+	end
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "runScheduledUpdateAuraButtons")
+end
+local function scheduleReSkinAurButtons(auraButtons, options)
+	if platerInternal.Auras.reSkinAuraButtonsTimer then
+		platerInternal.Auras.reSkinAuraButtonsTimer:Cancel()
+	end
+	platerInternal.Auras.reSkinAuraButtonsObjects[auraButtons] = options
+	platerInternal.Auras.reSkinAuraButtonsTimer = C_Timer.NewTimer(1, runScheduledUpdateAuraButtons)
+end
+function reSkinAuraButtons(auraButtons, options)
+
+	local profile = Plater.db.profile
+
+	if C_Secrets.ShouldAurasBeSecret() or InCombatLockdown() then
+		--if DevTool then DevTool:AddData(auraButtons, "schedule - " .. tostring(auraButtons)) end
+		scheduleReSkinAurButtons(auraButtons, options)
+		return
+	end
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "reSkinAuraButtons")
+	
+	--if DevTool then DevTool:AddData(auraButtons, "updating - " .. tostring(auraButtons)) end
+	for _, auraButton in pairs(auraButtons) do
+		
+		auraButton:SetMouseMotionEnabled(profile.aura_show_tooltip)
+
+		local auraWidth
+		local auraHeight
+		local borderThickness
+		local frameName = auraButton.frameName
+		if frameName == "Main" then
+			auraWidth = profile.aura_width
+			auraHeight = profile.aura_height
+			borderThickness = profile.aura_border_thickness
+
+			local stackLabel = auraButton.Count
+			DF:SetFontSize (stackLabel, profile.aura_stack_size)
+			Plater.SetFontOutlineAndShadow (stackLabel, profile.aura_stack_outline, profile.aura_stack_shadow_color, profile.aura_stack_shadow_color_offset[1], profile.aura_stack_shadow_color_offset[2])
+			DF:SetFontColor (stackLabel, profile.aura_stack_color)
+			DF:SetFontFace (stackLabel, profile.aura_stack_font)
+			Plater.SetAnchor (stackLabel, profile.aura_stack_anchor)
+			
+			--timer
+			local timerLabel = auraButton.TimerText
+			DF:SetFontSize (timerLabel, profile.aura_timer_text_size)
+			Plater.SetFontOutlineAndShadow (timerLabel, profile.aura_timer_text_outline, profile.aura_timer_text_shadow_color, profile.aura_timer_text_shadow_color_offset[1], profile.aura_timer_text_shadow_color_offset[2])
+			DF:SetFontFace (timerLabel, profile.aura_timer_text_font)
+			DF:SetFontColor (timerLabel, profile.aura_timer_text_color)
+			Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor)
+
+
+		elseif frameName == "Secondary" then
+			auraWidth = profile.aura_width2
+			auraHeight = profile.aura_height2
+			borderThickness = profile.aura_border_thickness2
+
+			local stackLabel = auraButton.Count
+			DF:SetFontSize (stackLabel, profile.aura_stack_size)
+			Plater.SetFontOutlineAndShadow (stackLabel, profile.aura_stack_outline, profile.aura_stack_shadow_color, profile.aura_stack_shadow_color_offset[1], profile.aura_stack_shadow_color_offset[2])
+			DF:SetFontColor (stackLabel, profile.aura_stack_color)
+			DF:SetFontFace (stackLabel, profile.aura_stack_font)
+			Plater.SetAnchor (stackLabel, profile.aura_stack_anchor)
+			
+			--timer
+			local timerLabel = auraButton.TimerText
+			DF:SetFontSize (timerLabel, profile.aura_timer_text_size)
+			Plater.SetFontOutlineAndShadow (timerLabel, profile.aura_timer_text_outline, profile.aura_timer_text_shadow_color, profile.aura_timer_text_shadow_color_offset[1], profile.aura_timer_text_shadow_color_offset[2])
+			DF:SetFontFace (timerLabel, profile.aura_timer_text_font)
+			DF:SetFontColor (timerLabel, profile.aura_timer_text_color)
+			Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor)
+
+
+		elseif frameName == "ExtraIconFrame" then
+			auraWidth = profile.extra_icon_width
+			auraHeight = profile.extra_icon_height
+			borderThickness = 1
+
+			local stackLabel = auraButton.Count
+			DF:SetFontSize (stackLabel, profile.extra_icon_stack_size)
+			Plater.SetFontOutlineAndShadow (stackLabel, profile.extra_icon_stack_outline)
+			DF:SetFontFace (stackLabel, profile.extra_icon_stack_font)
+			Plater.SetAnchor (stackLabel, profile.aura_stack_anchor) --TODO
+			
+			
+			--timer
+			local timerLabel = auraButton.TimerText
+			DF:SetFontSize (timerLabel, profile.extra_icon_timer_size)
+			Plater.SetFontOutlineAndShadow (timerLabel, profile.extra_icon_timer_outline)
+			DF:SetFontFace (timerLabel, profile.extra_icon_timer_font)
+			Plater.SetAnchor (timerLabel, profile.aura_timer_text_anchor) --TODO
+		end
+
+		--PixelUtil.SetSize(auraButton.Border, auraWidth, auraHeight)
+		--PixelUtil.SetSize(auraButton, auraWidth, auraHeight)
+		auraButton:SetSize(auraWidth, auraHeight)
+		auraButton.Border:SetSize(auraWidth, auraHeight)
+		auraButton.Icon:SetSize(auraWidth, auraHeight)
+		auraButton.Cooldown:SetSize(auraWidth, auraHeight)
+		auraButton.CountFrame:SetSize(auraWidth, auraHeight)
+		auraButton:SetScale(1)
+
+		local band = 8
+		if borderThickness > 0 then
+			auraButton.Border:SetScale(borderThickness / band)
+			auraButton.Border:Show()
+		else
+			auraButton.Border:Hide()
+		end
+
+		local defaultColor = frameName ~= "ExtraIconFrame" and Plater.db.profile.aura_border_colors.default or Plater.db.profile.extra_icon_dispel_type_colors.default
+    	auraButton.Border:SetVertexColor(defaultColor[1], defaultColor[2], defaultColor[3], defaultColor[4])
+
+		if frameName ~= "ExtraIconFrame" and Plater.db.profile.aura_border_colors_by_type or frameName == "ExtraIconFrame" and Plater.db.profile.extra_icon_aura_border_colors_by_type then
+			if auraButton.SetAuraBorder then
+				auraButton:SetAuraBorder(auraButton.Border, options.borderOptions)
+			else
+				auraButton:AddDispelTypeTexture(auraButton.Border, options.borderOptions)
+			end
+		else
+			if auraButton.ClearAuraBorder then
+				auraButton:ClearDispelTypeTextures()
+			else
+			end
+		end
+
+		auraButton.Cooldown:SetEdgeTexture (profile.aura_cooldown_edge_texture)
+		auraButton.Cooldown:SetReverse (profile.aura_cooldown_reverse)
+		auraButton.Cooldown:SetDrawSwipe (profile.aura_cooldown_show_swipe)
+
+		if profile.aura_timer then
+			local durationTextOptions = {
+				textFormatter = timeFormatter,
+				textColor = Plater.db.profile.aura_timer_pandemic_color and {
+					curve = pandemicColorCurve,
+					property = Enum.DurationTextBindingProperty.RemainingPercent,
+				} or nil
+			}
+			auraButton:SetDurationText(auraButton.TimerText, durationTextOptions)
+			auraButton.TimerText:Show()
+		else
+			auraButton.TimerText:Hide()
+			auraButton:ClearDurationText()
+		end
+
+	end
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "reSkinAuraButtons")
+end
+
+local function getAuraFrameOptions(frameName, key, auraContainer)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getAuraFrameOptions")
+	local cachedAuraOptions = containerConfigCache.auraFrameOptions[frameName]
+	if cachedAuraOptions and cachedAuraOptions.optionIndex == containerConfigCache.auraFrameOptionIndex then
+		cachedAuraOptions = DF.table.copy({}, cachedAuraOptions)
+		cachedAuraOptions.initializeFrame = function(auraButton) initAuraFrame(auraButton, frameName, key, auraContainer) end -- this needs to be up to date!
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFrameOptions")
+		return cachedAuraOptions
+	end
+	
+	local auraFrameOptions = {
+		-- Maximum number of aura frames this filter group may display.
+		maxFrameCount = (Plater.db.profile.aura_max_shown_limit and (Plater.db.profile.aura_max_shown_limit <= 0))and math.huge or Plater.db.profile.aura_max_shown_limit or math.huge,
+		-- Sort method used to order auras accepted by this filter group.
+		sortMethod = Plater.db.profile.aura_sort and AuraContainerSortMethod.Expiration or AuraContainerSortMethod.Default,
+		-- Sort direction applied to the selected sort method.
+		sortDirection = AuraContainerSortDirection.Normal,
+		-- Additional templates inherited by frames created for this filter group. CustomAuraButtonTemplate is always inherited first.
+		templateNames = nil,
+		-- Optional candidate filters applied after the aura filter string.
+		candidateFilters = nil,
+		-- Optional callback invoked after each frame is created.
+		initializeFrame = function(auraButton) initAuraFrame(auraButton, frameName, key, auraContainer) end,
+		-- Optional flow layout settings for this filter group's visible frames.
+		layout = getAuraFrameLayout(frameName),
+		optionIndex = containerConfigCache.auraFrameOptionIndex,
+	}
+
+	if frameName == "ExtraIconFrame" then
+		auraFrameOptions.maxFrameCount = math.huge
+	end
+
+	containerConfigCache.auraFrameOptions[frameName] = auraFrameOptions
+
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraFrameOptions")
+	return auraFrameOptions
+end
+
+local function getAuraBorderOptions(frameName)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getAuraBorderOptions")
+	local cachedAuraBorderOptions = containerConfigCache.auraBorderOptions[frameName]
+	if cachedAuraBorderOptions and cachedAuraBorderOptions.optionIndex == containerConfigCache.containerFullOptionIndex then
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraBorderOptions")
+		return cachedAuraBorderOptions
+	end
+	local borderOptions = {
+		showIcon = false,
+		showWhenHarmful = true,
+		showWhenHelpful = true,
+		showWithoutDispelType = true,
+		style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
+		customDispelColorMap = frameName ~= "ExtraIconFrame" and {
+			["None"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.none)),
+			["Magic"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.magic)),
+			["Curse"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.curse)),
+			["Disease"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.disease)),
+			["Poison"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.poison)),
+			["Bleed"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.bleed)),
+			["Enrage"] = CreateColor(unpack(Plater.db.profile.aura_border_colors.enrage)),
+		} or {
+			["None"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.none)),
+			["Magic"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.magic)),
+			["Curse"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.curse)),
+			["Disease"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.disease)),
+			["Poison"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.poison)),
+			["Bleed"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.bleed)),
+			["Enrage"] = CreateColor(unpack(Plater.db.profile.extra_icon_dispel_type_colors.enrage)),
+		},
+		optionIndex = containerConfigCache.auraBorderOptionIndex,
+	}
+
+	containerConfigCache.auraBorderOptions[frameName] = borderOptions
+
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getAuraBorderOptions")
+	return borderOptions
+end
+
+local function getFullAuraOptions(frameName, key, auraContainer, actorType, force)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "getFullAuraOptions")
+	local cachedAuraOptions = actorType and containerConfigCache.containerFullOptions[actorType][frameName]
+	if not force and cachedAuraOptions and cachedAuraOptions.optionIndex == containerConfigCache.containerFullOptionIndex then
+		cachedAuraOptions.initializeFrame = function(auraButton) initAuraFrame(auraButton, frameName, key, auraContainer) end -- this needs to be up to date!
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "getFullAuraOptions")
+		return cachedAuraOptions
+	end
+	local fullOptions = {
+		auraFrameOptions = getAuraFrameOptions(frameName, key, auraContainer),
+		--processingPolicy = {},
+		layoutGrowth = {},
+		auraFilters = getAuraFilters(frameName, actorType, force),
+		borderOptions = getAuraBorderOptions(frameName),
+		optionsIndex = actorType and containerConfigCache.containerFullOptionIndex or -1,
+		actorType = actorType,
+	}
+
+	local horizontalDirection, verticalDirection, anchorPoint = getLayoutGrowthDirection(frameName)
+	fullOptions.layoutGrowth.horizontalDirection = horizontalDirection
+	fullOptions.layoutGrowth.verticalDirection = verticalDirection
+	fullOptions.layoutGrowth.anchorPoint = anchorPoint
+
+	--local policy, policyOptions = getAuraProcessingPolicy(frameName)
+	--fullOptions.processingPolicy.policy = policy
+	--fullOptions.processingPolicy.policyOptions = policyOptions
+
+	if actorType then
+		containerConfigCache.containerFullOptions[actorType][frameName] = fullOptions
+	end
+
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "getFullAuraOptions")
+	return fullOptions
+end
+
+local allocIndex = 1
+local function createAuraContainers(unitFrame)
+	if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
+	if not unitFrame and allocIndex > 121 then return end
+	for _, frameInfo in pairs (auraFramesSetup) do
+		local auraContainer = CreateFrame("AuraContainer", "PlaterAuraContainer" .. allocIndex .. frameInfo.frameName, unitFrame or UIParent, "CustomAuraContainerTemplate")
+		auraContainer:SetSize(1, 1)
+		if unitFrame then
+			unitFrame[frameInfo.key] = auraContainer
+		end
+		-- skip ahead and store
+		while AURA_CONTAINER_CACHE[allocIndex] and AURA_CONTAINER_CACHE[allocIndex][frameInfo.key] do
+			allocIndex = allocIndex + 1
+		end
+		AURA_CONTAINER_CACHE[allocIndex] = AURA_CONTAINER_CACHE[allocIndex] or {}
+		AURA_CONTAINER_CACHE[allocIndex][frameInfo.key] = auraContainer
+
+		auraContainer.frameInfo = frameInfo
+		auraContainer.Name = frameInfo.name
+		auraContainer.index = allocIndex
+
+		local options = getFullAuraOptions(frameInfo.name, frameInfo.key, auraContainer, nil)
+		auraContainer.activeOptions = options
+		auraContainer.groups = {}
+		auraContainer.auraButtons = {}
+
+		--TODO:GROUPS
+		local index = 0
+		for _, filter in pairs(options.auraFilters) do
+			--if DevTool then DevTool:AddData(filter) end
+			index = index + 1
+			local groupName = "group"..index
+			options.auraFrameOptions.candidateFilters = filter.candidateFilters
+			auraContainer:AddAuraGroup(groupName, filter.filterString, options.auraFrameOptions)
+			auraContainer.groups[groupName] = true
+			auraContainer:SetAuraGroupLayout(groupName, options.auraFrameOptions.layout)
+		end
+		auraContainer:SetFlowLayoutAnchorPoint(options.layoutGrowth.anchorPoint)
+		auraContainer:SetFlowLayoutGrowthDirection(options.layoutGrowth.horizontalDirection, options.layoutGrowth.verticalDirection)
+		auraContainer:SetFlowLayoutMaximumLineSize(options.auraFrameOptions.layout.maximumLineSize)
+		--auraContainer:SetAuraProcessingPolicy(options.processingPolicy.policy, options.processingPolicy.policyOptions)
+		--SetAuraLayoutPadding
+
+		auraContainer:SetEnabled(false)
+
+		--DevTool:AddData(auraContainer, "create - "..allocIndex)
+	end
+	allocIndex = allocIndex + 1
+end
+
+local nextAuraIndex = 1
+local function createOrAllocateAuraContainers(unitFrame)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "createOrAllocateAuraContainers")
+	if nextAuraIndex > allocIndex or not AURA_CONTAINER_CACHE[nextAuraIndex] then
+		--if DevTool then DevTool:AddData(unitFrame, "allocate direct create") end
+		createAuraContainers(unitFrame)
+	else
+		--if DevTool then DevTool:AddData(unitFrame, "allocate from cache") end
+		local auraContainers = AURA_CONTAINER_CACHE[nextAuraIndex]
+		for _, frameInfo in pairs (auraFramesSetup) do
+			local container = auraContainers[frameInfo.key]
+			unitFrame[frameInfo.key] = container
+			container:SetParent(unitFrame)
+		end
+	end
+	nextAuraIndex = nextAuraIndex + 1
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "createOrAllocateAuraContainers")
+end
+
+local function preCreateAuraContainers()
+	if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
+	if allocIndex > 121 then return end
+	local curTime = debugprofilestop()
+	local endTime = curTime + 100
+	while curTime < endTime and allocIndex <= 121 do
+		createAuraContainers()
+		curTime = debugprofilestop()
+	end
+	C_Timer.After(0, preCreateAuraContainers)
+end
+function Plater.StartPreCreateAuraContainers()
+	if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
+	C_Timer.After(0, preCreateAuraContainers)
+end
+
+function platerInternal.Auras.CreateOldAuraContainers(unitFrame)
+	--main buff frames
+	local buffFrame = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame1", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
+	buffFrame.amountAurasShown = 0
+	buffFrame.PlaterBuffList = {}
+	buffFrame.isNameplate = true
+	buffFrame.unitFrame = unitFrame --used on resource frame anchor update
+	buffFrame.healthBar = unitFrame.healthBar
+	buffFrame.AuraCache = {}
+	unitFrame.BuffFrame = buffFrame
+
+	--secondary buff frame
+	local buffFrame2 = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame2", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
+	buffFrame2 = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame2", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
+	buffFrame2.amountAurasShown = 0
+	buffFrame2.PlaterBuffList = {}
+	buffFrame2.isNameplate = true
+	buffFrame2.unitFrame = unitFrame
+	buffFrame2.healthBar = unitFrame.healthBar
+	buffFrame2.AuraCache = {}
+	unitFrame.BuffFrame2 = buffFrame2
+
+--> identify aura containers
+	buffFrame.Name = "Main" --aura frame 1
+	buffFrame2.Name = "Secondary" --aura frame 2
+
+	--> store the secondary anchor inside the regular buff container for speed
+	buffFrame.BuffFrame2 = buffFrame2
+	buffFrame2.BuffFrame1 = buffFrame
+
+	--> unit aura cache
+	unitFrame.AuraCache = {}
+	unitFrame.GhostAuraCache = {}
+	unitFrame.ExtraAuraCache = {}
+
+	--> create the extra icon frame (used for the special aura)
+	local options = {
+		icon_width = 20, 
+		icon_height = 20, 
+		texcoord = {.1, .9, .1, .9},
+		show_text = true,
+	}
+	
+	unitFrame.ExtraIconFrame = DF:CreateIconRow (unitFrame, "$parentExtraIconRow", options)
+	unitFrame.ExtraIconFrame:ClearIcons()
+	unitFrame.ExtraIconFrame.RefreshID = 0
+	unitFrame.ExtraIconFrame.AuraCache = {}
+	unitFrame.ExtraIconFrame.Name = "ExtraIconFrame"
+	--> cache the extra icon frame inside the buff frame for speed
+	unitFrame.BuffFrame.ExtraIconFrame = unitFrame.ExtraIconFrame
+end
+
+function Plater.CreateOrUpdateAuraContainers(unitFrame, unit, forceFull, forceFilters, forceLayout)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers")
+	if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS and unit ~= "player" then
+		
+		if not unitFrame.BuffFrame then
+			Plater.StartLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - createallocate")
+			createOrAllocateAuraContainers(unitFrame)
+
+			for _, frameInfo in pairs (auraFramesSetup) do
+				
+				local auraContainer = unitFrame[frameInfo.key]
+				-- some standard plater stuff for compatibility
+				auraContainer.unitFrame = unitFrame
+				auraContainer.healthBar = unitFrame.healthBar
+				auraContainer.PlaterBuffList = {}
+				auraContainer.AuraCache = {}
+				auraContainer.isNameplate = true
+
+				--DevTool:AddData(auraContainer, "create")
+			end
+
+			--> unit aura cache dummy compat
+			unitFrame.BuffFrame.amountAurasShown = 0
+			unitFrame.BuffFrame2.amountAurasShown = 0
+			unitFrame.AuraCache = {}
+			unitFrame.GhostAuraCache = {}
+			unitFrame.ExtraAuraCache = {}
+			unitFrame.BuffFrame.BuffFrame2 = unitFrame.BuffFrame2
+			unitFrame.BuffFrame.ExtraIconFrame = unitFrame.ExtraIconFrame
+			Plater.EndLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - createallocate")
+		end
+
+		-- update
+		for _, frameInfo in pairs (auraFramesSetup) do
+			local auraContainer = unitFrame[frameInfo.key]
+			if DB_AURA_ENABLED and unit then
+				local options = getFullAuraOptions(frameInfo.name, frameInfo.key, auraContainer, unitFrame.ActorType, forceFull)
+				if forceFull then
+					forceLayout = true
+					forceFilters = true
+				end
+				--if force or auraContainer.activeUnit ~= unit or (auraContainer.activeOptionsType ~= unitFrame.ActorType) or (auraContainer.activeOptionsIndex ~= options.optionsIndex) then
+				local shouldUpdate = (auraContainer.activeOptionsType ~= unitFrame.ActorType) or (auraContainer.activeOptionsIndex ~= options.optionsIndex)
+				if forceFilters or shouldUpdate or forceLayout then
+					--if DevTool then DevTool:AddData({stack = debugstack(), force = force, shouldUpdate = shouldUpdate, forceLayout = forceLayout, forceFull = forceFull, active = auraContainer.activeOptionsType, current = unitFrame.ActorType, activeIndex = auraContainer.activeOptionsIndex, currentIndex = options.optionsIndex, options = options}, "Updating: " .. unit .. " - " .. frameInfo.key) end
+					if shouldUpdate or forceLayout then
+						Plater.StartLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - updatelayout")
+						--auraContainer:SetAuraProcessingPolicy(options.processingPolicy.policy, options.processingPolicy.policyOptions) -- currently unused
+						auraContainer:SetFlowLayoutMaximumLineSize(options.auraFrameOptions.layout.maximumLineSize)
+						auraContainer:SetFlowLayoutAnchorPoint(options.layoutGrowth.anchorPoint)
+						auraContainer:SetFlowLayoutGrowthDirection(options.layoutGrowth.horizontalDirection, options.layoutGrowth.verticalDirection)
+						Plater.EndLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - updatelayout")
+					end
+
+					if shouldUpdate or forceFilters then
+						Plater.StartLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - updatefilters")
+						local index = 1
+						for _, filter in pairs(options.auraFilters) do
+							local groupName = "group"..index
+							--if DevTool then DevTool:AddData({hasGroup = auraContainer:HasAuraGroup(groupName), auraContainer = auraContainer, unitFrame = unitFrame}, "update-" .. frameInfo.key .. "-" .. (unit or "nil") .. "-" .. groupName) end
+							if not auraContainer.groups[groupName] then
+								options.auraFrameOptions.candidateFilters = filter.candidateFilters
+								auraContainer:AddAuraGroup(groupName, filter.filterString, options.auraFrameOptions)
+								auraContainer.groups[groupName] = true
+							end
+
+							if filter.filterString then
+								auraContainer:SetAuraGroupCandidateFilters(groupName, filter.candidateFilters)
+								auraContainer:SetAuraGroupFilterString(groupName, filter.filterString)
+
+								if shouldUpdate or forceLayout then
+									auraContainer:SetAuraGroupMaxFrameCount(groupName, options.auraFrameOptions.maxFrameCount)
+									auraContainer:SetAuraGroupSortMethod(groupName, options.auraFrameOptions.sortMethod, options.auraFrameOptions.sortDirection)
+									auraContainer:SetAuraGroupLayout(groupName, options.auraFrameOptions.layout)
+								end
+							else
+								auraContainer:SetAuraGroupFilterString(groupName, "")
+								auraContainer:SetAuraGroupMaxFrameCount(groupName, 0)
+							end
+
+							index = index + 1
+						end
+
+						while (auraContainer.groups["group"..index]) do
+							--disable surplus
+							--if DevTool then DevTool:AddData({hasGroup = auraContainer:HasAuraGroup(groupName), auraContainer = auraContainer, unitFrame = unitFrame}, "disable-" .. frameInfo.key .. "-" .. (unit or "nil") .. "-" .. "group"..index) end
+							auraContainer:SetAuraGroupMaxFrameCount("group"..index, 0)
+							auraContainer:SetAuraGroupFilterString("group"..index, "")
+							index = index + 1
+						end
+						Plater.EndLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - updatefilters")
+					end
+					
+					if auraContainer.configIndex ~= containerConfigCache.containerConfigIndex then
+						reSkinAuraButtons(auraContainer.auraButtons, options)
+						auraContainer.configIndex = containerConfigCache.containerConfigIndex
+					end
+
+					if unitFrame.ActorType then
+						auraContainer.activeOptionsType = unitFrame.ActorType
+						auraContainer.activeOptions = options
+						auraContainer.activeOptionsIndex = options.optionsIndex
+						auraContainer.activeUnit = unit
+					end
+				end
+
+				if auraContainer.enabled and auraContainer.unitToken and auraContainer.unitToken == unit then
+					Plater.StartLogPerformanceCore("Plater-Core", "Update", "createOrAllocateAuraContainers - rebuildupdate")
+					--auraContainer:RebuildAuraParseFilters()
+					auraContainer:UpdateAllAuras()
+					--C_Timer.After(0, auraContainer.UpdateAllAuras)
+					--auraContainer:Hide()
+					auraContainer:Show()
+					Plater.EndLogPerformanceCore("Plater-Core", "Update", "createOrAllocateAuraContainers - rebuildupdate")
+				else 
+					auraContainer:SetEnabled(true)
+					auraContainer:SetUnit(unit)
+					auraContainer:Show()
+				end
+			else
+				--auraContainer:SetUnit("player") -- dummy
+				auraContainer:SetEnabled(false)
+				auraContainer:Hide()
+			end
+
+			--auraContainer:SetEnabled(DB_AURA_ENABLED and unit and true or false)
+
+			--if DevTool then DevTool:AddData({auraContainer = auraContainer, unitFrame = unitFrame, debugstack = debugstack()}, "update - " .. (unit or "nil")) end
+		end
+
+	elseif not unitFrame.BuffFrame then -- old API
+		platerInternal.Auras.CreateOldAuraContainers(unitFrame)
+	end
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers")
+end
+
 function Plater.RemoveFromAuraUpdate (unit, unitFrame)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "RemoveFromAuraUpdate")
+	if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+		Plater.CreateOrUpdateAuraContainers(unitFrame, nil)
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "RemoveFromAuraUpdate")
+		return
+	end
 	if not unit or not unitFrame then return end
 	unitFrame.UnitAuraEventHandlerFrame = unitFrame.UnitAuraEventHandlerFrame or CreateFrame ("frame")
 	unitFrame.UnitAuraEventHandlerFrame:UnregisterEvent("UNIT_AURA")
 	unitFrame.UnitAuraEventHandlerFrame:SetScript ("OnEvent", nil)
 	UnitAuraCacheData[unit] = nil
 	UnitAuraEventHandlerData[unit] = nil
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "RemoveFromAuraUpdate")
 end
 
 function Plater.AddToAuraUpdate (unit, unitFrame)
+	Plater.StartLogPerformanceCore("Plater-Core", "Update", "AddToAuraUpdate")
 	if not unit or not unitFrame then return end
+	if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+		Plater.CreateOrUpdateAuraContainers(unitFrame, unit)
+		--Plater.CreateOrUpdateAuraContainers(unitFrame, unit, false, true)
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "AddToAuraUpdate")
+		return
+	end
 	unitFrame.UnitAuraEventHandlerFrame = unitFrame.UnitAuraEventHandlerFrame or CreateFrame ("frame")
 	unitFrame.UnitAuraEventHandlerFrame:SetScript ("OnEvent", UnitAuraEventHandler)
 	unitFrame.UnitAuraEventHandlerFrame:RegisterUnitEvent("UNIT_AURA", unit)
 	UnitAuraEventHandlerData[unit] = { hasBuff = true, hasDebuff = true } --update at least once
 	--UpdateUnitAuraCacheData(unit, {isFullUpdate = true})
 	UpdateUnitAuraCacheData(unit, nil)
+	Plater.EndLogPerformanceCore("Plater-Core", "Update", "AddToAuraUpdate")
 end
 
 
@@ -666,8 +2274,6 @@ UpdateUnitAuraCacheData = function (unit, updatedAuras)
 			setAdditionalAuraFields(aura, unit)
 			
 			if IS_WOW_PROJECT_MIDNIGHT then
-				--aura.isHarmful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, HARM_BUFF_FILTER)
-				--aura.isHelpful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, HELP_BUFF_FILTER)
 				aura.isHarmful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, "HARMFUL")
 				aura.isHelpful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, "HELPFUL")
 				--print(aura.isHarmful, aura.isHelpful)
@@ -714,8 +2320,6 @@ UpdateUnitAuraCacheData = function (unit, updatedAuras)
 			local aura = GetAuraDataByAuraInstanceID(unit, index)
 			if aura then
 				if IS_WOW_PROJECT_MIDNIGHT then
-					--aura.isHarmful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, HARM_BUFF_FILTER)
-					--aura.isHelpful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, HELP_BUFF_FILTER)
 					aura.isHarmful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, "HARMFUL")
 					aura.isHelpful = not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, "HELPFUL")
 					--print(aura.isHarmful, aura.isHelpful)
@@ -747,7 +2351,6 @@ local function getUnitAuras(unit, filter)
 	local isHarmful = string.find(filter or "HARMFUL", "HARMFUL") and true or false
 	local isHelpful = string.find(filter or "HELPFUL", "HELPFUL") and true or false
 	
-	--if IS_WOW_PROJECT_MIDNIGHT then filter = (isHarmful and HARM_BUFF_FILTER or isHelpful and HELP_BUFF_FILTER or "") end
 	--if IS_WOW_PROJECT_MIDNIGHT then filter = "INCLUDE_NAME_PLATE_ONLY" end
 	--if IS_WOW_PROJECT_MIDNIGHT then filter = filter and (filter .. "|PLAYER") or "PLAYER" end
 	--print (filter)
@@ -938,10 +2541,12 @@ end
 	
 	--called from the options panel, request a refresh on all auras shown
 	function Plater.RefreshAuras() --private
-		for _, plateFrame in ipairs (Plater.GetAllShownPlates()) do
-			if plateFrame.unitFrame.PlaterOnScreen then -- only for visible
-				UnitAuraEventHandlerData[plateFrame.unitFrame.unit] = { hasBuff = true, hasDebuff = true } -- ensure aura update
-				Plater.NameplateTick (plateFrame.OnTickFrame, 1)
+		if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+			for _, plateFrame in ipairs (Plater.GetAllShownPlates()) do
+				if plateFrame.unitFrame.PlaterOnScreen then -- only for visible
+					UnitAuraEventHandlerData[plateFrame.unitFrame.unit] = { hasBuff = true, hasDebuff = true } -- ensure aura update
+					Plater.NameplateTick (plateFrame.OnTickFrame, 1)
+				end
 			end
 		end
 		if Plater.Masque then
@@ -1400,7 +3005,7 @@ end
 		--newIcon.BorderMask:Hide()
 
 		newIcon.Icon = newIcon:CreateTexture (nil, "artwork")
-		iconOffset = 0
+		local iconOffset = 0
 		PixelUtil.SetPoint (newIcon.Icon, "TOPLEFT", newIcon, "TOPLEFT", -iconOffset, iconOffset)
 		PixelUtil.SetPoint (newIcon.Icon, "TOPRIGHT", newIcon, "TOPRIGHT", iconOffset, iconOffset)
 		PixelUtil.SetPoint (newIcon.Icon, "BOTTOMLEFT", newIcon, "BOTTOMLEFT", -iconOffset, -iconOffset)
@@ -2237,6 +3842,7 @@ end
 
 	--> check both buff frames for aura icons which aren't in use and hide them
 	Plater.HideNonUsedAuraIcons = function (self)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 	
 		--aura frame 1
 		local nextAuraIndex = self.NextAuraIcon
@@ -2532,6 +4138,7 @@ end
 	
 	--> reset both buff frames to make them ready to receive an aura update
 	function Plater.ResetAuraContainer (self, resetBuffs, resetDebuffs)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateAuras - ResetAuraContainer")
 		--DevTool:AddData({resetBuffs, resetDebuffs}, "ResetAuraContainer")
 		-- ensure reset is happening if nil
@@ -2579,6 +4186,7 @@ end
 	--receives a hash table with spell names keys and true as the value
 	--used when the user selects manual aura tracking
 	function Plater.TrackSpecificAuras (self, unit, isBuff, aurasToCheck, isPersonal, noSpecial)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 		local unitAuraCache = self.unitFrame.AuraCache
 		local show_debuffs_personal = Plater.db.profile.aura_show_debuffs_personal
 		local show_buffs_personal = Plater.db.profile.aura_show_buffs_personal
@@ -2694,6 +4302,7 @@ end
 	end
 	
 	function Plater.UpdateAuras_Manual (self, unit, isPersonal)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateAuras_Manual")
 		
 		if UnitAuraEventHandlerData[unit] then
@@ -2721,6 +4330,7 @@ end
 
 	--> track auras automatically when the user has automatic aura tracking selected in the options panel
 	function Plater.UpdateAuras_Automatic (self, unit)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateAuras_Automatic")
 		
 		local unitAuraEventData = UnitAuraEventHandlerData[unit]
@@ -3043,6 +4653,7 @@ end
 	end
 
 	function Plater.UpdateAuras_Self_Automatic (self, unit)
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then return end
 		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateAuras_Self_Automatic")
 		
 		local unitAuraEventData = UnitAuraEventHandlerData[self.unit] or UnitAuraEventHandlerData["player"]
@@ -3289,6 +4900,10 @@ end
 		end
 
 		auraOptionsFrame.EnableAuraTest = function()
+			if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+				C_UnitAuras.SwitchAuraDataProvider()
+				return
+			end
 			DB_AURA_ENABLED = false
 			Plater.DisableAuraTrackingForAuraTest()
 			Plater.RefreshAuras()
@@ -3296,6 +4911,10 @@ end
 			auraOptionsFrame:SetScript ("OnUpdate", auraOptionsFrame.OnUpdateFunc)
 		end
 		auraOptionsFrame.DisableAuraTest = function()
+			if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+				C_UnitAuras.ResetAuraDataProvider()
+				return
+			end
 			Plater.RefreshDBUpvalues()
 			Plater.RefreshAuras()
 			auraOptionsFrame:SetScript ("OnUpdate", nil)
@@ -3343,7 +4962,9 @@ end
 				for spellId, _ in pairs (ccList) do
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
-						SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						end
 						CROWDCONTROL_AURA_IDS [spellId] = true
 					end
 				end
@@ -3351,7 +4972,9 @@ end
 				for spellId, _ in pairs (DF.CrowdControlSpells) do
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
-						SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						end
 						CROWDCONTROL_AURA_IDS [spellId] = true
 					end
 				end
@@ -3365,7 +4988,9 @@ end
 			if (cooldownList) then
 				for spellId, cooldownInfo in pairs(cooldownList) do
 					if (cooldownInfo.type == 1) then --offense cooldown
-						SPECIAL_AURAS_AUTO_ADDED[spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED[spellId] = true
+						end
 						OFFENSIVE_AURA_IDS[spellId] = true
 					end
 				end
@@ -3373,7 +4998,9 @@ end
 				for spellId, _ in pairs (DF.CooldownsAttack) do
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
-						SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						end
 						OFFENSIVE_AURA_IDS [spellId] = true
 					end
 				end
@@ -3387,7 +5014,9 @@ end
 			if (cooldownList) then
 				for spellId, cooldownInfo in pairs(cooldownList) do
 					if (cooldownInfo.type == 2 or cooldownInfo.type == 3 or cooldownInfo.type == 4) then --personal, targeted or raidwide defense cooldown
-						SPECIAL_AURAS_AUTO_ADDED[spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED[spellId] = true
+						end
 						DEFENSIVE_AURA_IDS[spellId] = true
 					end
 				end
@@ -3395,7 +5024,9 @@ end
 				for spellId, _ in pairs (DF.CooldownsAllDeffensive) do
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
-						SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							SPECIAL_AURAS_AUTO_ADDED [spellId] = true
+						end
 						DEFENSIVE_AURA_IDS [spellId] = true
 					end
 				end
@@ -3418,6 +5049,7 @@ end
 					--> if the user remove the spell, that spell isn't removed from the 'only mine' list
 					--> so need to check if the spell on 'only mine' list is included in the special aura list
 					if (SPECIAL_AURAS_USER_LIST [spellId]) then
+						--SPECIAL_AURAS_USER_LIST [spellId] = nil --TODO is thi safe?
 						SPECIAL_AURAS_USER_LIST_MINE [spellId] = true
 					end
 				end
@@ -3426,6 +5058,8 @@ end
     end
 
 	function Plater.RefreshAuraCache()
+		Plater.StartLogPerformanceCore("Plater-Core", "Update", "RefreshAuraCache")
+
 		local profile = Plater.db.profile
 
 		DB_AURA_ENABLED = profile.aura_enabled
@@ -3458,7 +5092,13 @@ end
 		
 		DB_TRACK_METHOD = profile.aura_tracker.track_method
 
+		DB_AURA_NAME_CACHE = profile.aura_tracker.spell_name_cache
+
 		Plater.MaxAurasPerRow = floor(profile.plate_config.enemynpc.health_incombat[1] / (profile.aura_width + DB_AURA_PADDING))
+		Plater.Auras.SetContainerFiltersOutdated()
+		Plater.Auras.SetIconConfigOutdated()
+
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "RefreshAuraCache")
     end
 
 	local function re_UpdateGhostAurasCache()
@@ -3495,7 +5135,8 @@ end
 			wipe(MANUAL_TRACKING_BUFFS)
 
 			for i = 1, #manualDebuffsToTrack do
-				local spellName = GetSpellInfo (tonumber(manualDebuffsToTrack [i]) or manualDebuffsToTrack [i])
+				local spellIDNum = tonumber(manualDebuffsToTrack [i])
+				local spellName = GetSpellInfo (spellIDNum or manualDebuffsToTrack [i])
 				if (spellName) then
 					MANUAL_TRACKING_DEBUFFS [spellName] = true
 				else
@@ -3505,7 +5146,8 @@ end
 			end
 
 			for i = 1, #manualBuffsToTrack do
-				local spellName = GetSpellInfo (tonumber(manualBuffsToTrack [i]) or manualBuffsToTrack [i])
+				local spellIDNum = tonumber(manualBuffsToTrack [i])
+				local spellName = GetSpellInfo (spellIDNum or manualBuffsToTrack [i])
 				if (spellName) then
 					MANUAL_TRACKING_BUFFS [spellName] = true
 				else
@@ -3550,7 +5192,9 @@ end
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
 						--AUTO_TRACKING_EXTRA_DEBUFFS [spellName] = true
-						AUTO_TRACKING_EXTRA_DEBUFFS [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							AUTO_TRACKING_EXTRA_DEBUFFS [spellId] = true
+						end
 						CROWDCONTROL_AURA_IDS [spellId] = true
 					end
 				end
@@ -3561,7 +5205,9 @@ end
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
 						--AUTO_TRACKING_EXTRA_BUFFS [spellName] = true
-						AUTO_TRACKING_EXTRA_BUFFS [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							AUTO_TRACKING_EXTRA_BUFFS [spellId] = true
+						end
 						OFFENSIVE_AURA_IDS [spellId] = true
 					end
 				end
@@ -3572,7 +5218,9 @@ end
 					local spellName = GetSpellInfo (spellId)
 					if (spellName) then
 						--AUTO_TRACKING_EXTRA_BUFFS [spellName] = true
-						AUTO_TRACKING_EXTRA_BUFFS [spellId] = true
+						if not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+							AUTO_TRACKING_EXTRA_BUFFS [spellId] = true
+						end
 						DEFENSIVE_AURA_IDS [spellId] = true
 					end
 				end
@@ -3613,4 +5261,7 @@ end
 
 		--> ghost aura cache
 		Plater.UpdateGhostAurasCache()
+		if IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS then
+			expandAuraCaches()
+		end
 	end

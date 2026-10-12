@@ -5,12 +5,18 @@ local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_ENTERING_WORLD", function()
     addon:registerSecureFrameHideable(BossTargetFrameContainer)
     
-    if addon.db.global.EMEOptions.showCoordinates then 
+    if addon.db.global.EMEOptions.showCoordinates then
         hooksecurefunc(EditModeExpandedSystemSettingsDialog, "AttachToSystemFrame", function(self, frame)
-            self.Title:SetText(frame:GetSystemName().." ("..math.floor(frame:GetLeft())..","..math.floor(frame:GetBottom())..")")
+            local left, bottom = frame:GetLeft(), frame:GetBottom()
+            if not (issecretvalue(left) or issecretvalue(bottom)) then
+                self.Title:SetText(frame:GetSystemName().." ("..math.floor(frame:GetLeft())..","..math.floor(frame:GetBottom())..")")
+            end
         end)
         hooksecurefunc(EditModeExpandedSystemSettingsDialog, "UpdateSettings", function(self, frame)
-            self.Title:SetText(frame:GetSystemName().." ("..math.floor(frame:GetLeft())..","..math.floor(frame:GetBottom())..")")
+            local left, bottom = frame:GetLeft(), frame:GetBottom()
+            if not (issecretvalue(left) or issecretvalue(bottom)) then
+                self.Title:SetText(frame:GetSystemName().." ("..math.floor(frame:GetLeft())..","..math.floor(frame:GetBottom())..")")
+            end
         end)
     end
 
@@ -18,9 +24,7 @@ EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_ENTERING_WORLD", function()
     addon:initTargetFrame()    
     addon:initFocusFrame()
     addon:initTargetOfTarget()
-    addon:initTargetCastBar()
-    addon:initFocusToT()
-    addon:initFocusCastBar()    
+    addon:initFocusToT()    
     addon:initLFG()
     addon:initMinimap()
     addon:initTopCenterContainer()
@@ -79,22 +83,6 @@ EventUtil.RegisterOnceFrameEventAndCallback("EDIT_MODE_LAYOUTS_UPDATED", functio
     local layoutInfo = EditModeManagerFrame:GetActiveLayoutInfo()
     if layoutInfo.layoutType == 0 then return end
     addon:initRaidFrames()
-    
-    if EditModeManagerExpandedFrame then
-        EditModeExpandedWarningFrame:SetParent(EditModeManagerExpandedFrame)
-        EditModeExpandedWarningFrame:SetPoint("TOPLEFT", EditModeManagerExpandedFrame, "BOTTOMLEFT", 0, -2)
-        EditModeExpandedWarningFrame.ScrollingFont:SetText(L["WARNING_FRAME_TEXT"])
-        if EditModeManagerFrame.EnableSnapCheckButton:IsControlChecked() then
-            EditModeExpandedWarningFrame:Show()
-        end
-        hooksecurefunc(EditModeManagerFrame, "SetEnableSnap", function(self, enableSnap)
-            if enableSnap then
-                EditModeExpandedWarningFrame:Show()
-            else
-                EditModeExpandedWarningFrame:Hide()
-            end
-        end)
-    end
 end)
 
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
@@ -109,7 +97,7 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_AuctionHouseUI", function()
     if db.EMEOptions.auctionMultisell then
         addon.hookScriptOnce(AuctionHouseMultisellProgressFrame, "OnShow", function()
             addon:registerFrame(AuctionHouseMultisellProgressFrame, L["Auction Multisell"], db.AuctionHouseMultisellProgressFrame)
-            hooksecurefunc(UIParentBottomManagedFrameContainer, "Layout", function()
+            hooksecurefunc(BottomManagedFrameContainer, "Layout", function()
                 addon.ResetFrame(AuctionHouseMultisellProgressFrame)
             end)
             AuctionHouseMultisellProgressFrame:HookScript("OnShow", function()

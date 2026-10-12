@@ -8,7 +8,6 @@ local pairs = pairs
 local ipairs = ipairs
 local format = format
 
-local CopyTable = CopyTable
 local GameTooltip = GameTooltip
 local GetModifiedClick = GetModifiedClick
 local SetModifiedClick = SetModifiedClick
@@ -26,11 +25,12 @@ local SharedBarOptions = {
 	restorePosition = ACH:Execute(L["Restore Bar"], L["Restore the actionbars default settings"], 1),
 	generalOptions = ACH:MultiSelect('', nil, 3, { backdrop = L["Backdrop"], mouseover = L["Mouseover"], clickThrough = L["Click Through"], inheritGlobalFade = L["Inherit Global Fade"] }),
 	buttonGroup = ACH:Group(L["Button Settings"], nil, 4),
-	backdropGroup = ACH:Group(L["Backdrop Settings"], nil, 5),
-	barGroup = ACH:Group(L["Bar Settings"], nil, 6),
+	barGroup = ACH:Group(L["Bar Settings"], nil, 5),
+	backdropGroup = ACH:Group(L["Backdrop Settings"], nil, 6),
 	strataAndLevel = ACH:Group(L["Strata and Level"], nil, 7),
 	visibilityGroup = ACH:Group(L["Visibility State"], nil, 8),
-	pagingGroup = ACH:Group(L["Action Paging"], nil, 9)
+	pagingGroup = ACH:Group(L["Action Paging"], nil, 9),
+	cooldownGroup = ACH:Group(L["Cooldown Override"], nil, 10, 'tab')
 }
 
 SharedBarOptions.pagingGroup.args.defaults = ACH:Execute(L["Restore Defaults"], nil, 1, nil, nil, L["You are about to reset paging. Are you sure?"])
@@ -44,14 +44,12 @@ local castKeyValues = { NONE = L["None"], SHIFT = L["SHIFT_KEY_TEXT"], CTRL = L[
 local getTextColor = function(info) local t = E.db.actionbar[info[#info-2]][info[#info]] local d = P.actionbar[info[#info-2]][info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a end
 local setTextColor = function(info, r, g, b, a) local t = E.db.actionbar[info[#info-2]][info[#info]] t.r, t.g, t.b, t.a = r, g, b, a AB:UpdateButtonSettings(info[#info-2]) end
 
-SharedBarOptions.buttonGroup.inline = true
 SharedBarOptions.buttonGroup.args.buttons = ACH:Range(L["Buttons"], L["The amount of buttons to display."], 1, { min = 1, max = _G.NUM_ACTIONBAR_BUTTONS, step = 1 })
 SharedBarOptions.buttonGroup.args.buttonsPerRow = ACH:Range(L["Buttons Per Row"], L["The amount of buttons to display per row."], 2, { min = 1, max = _G.NUM_ACTIONBAR_BUTTONS, step = 1 })
 SharedBarOptions.buttonGroup.args.buttonSpacing = ACH:Range(L["Button Spacing"], L["The spacing between buttons."], 3, { min = -3, max = 20, step = 1 })
 SharedBarOptions.buttonGroup.args.buttonSize = ACH:Range('', nil, 4, { softMin = 14, softMax = 64, min = 12, max = 128, step = 1 })
 SharedBarOptions.buttonGroup.args.buttonHeight = ACH:Range(L["Button Height"], L["The height of the action buttons."], 5, { softMin = 14, softMax = 64, min = 12, max = 128, step = 1 })
 
-SharedBarOptions.barGroup.inline = true
 SharedBarOptions.barGroup.args.point = ACH:Select(L["Anchor Point"], L["The first button anchors itself to this point on the bar."], 1, { TOPLEFT = L["TOPLEFT"], TOPRIGHT = L["TOPRIGHT"], BOTTOMLEFT = L["BOTTOMLEFT"], BOTTOMRIGHT = L["BOTTOMRIGHT"] })
 SharedBarOptions.barGroup.args.alpha = ACH:Range(L["Alpha"], nil, 2, { min = 0, max = 1, step = 0.01, isPercent = true })
 
@@ -190,7 +188,7 @@ general.args.applyGroup.args.macroTextGroup.args.macroTextXOffset = ACH:Range(L[
 general.args.applyGroup.args.macroTextGroup.args.macroTextYOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -24, max = 24, step = 1 })
 
 ActionBar.args.barPet = ACH:Group(L["Pet Bar"], nil, 14, nil, function(info) return E.db.actionbar.barPet[info[#info]] end, function(info, value) E.db.actionbar.barPet[info[#info]] = value AB:PositionAndSizeBarPet() end, function() return not E.ActionBars.Initialized end)
-ActionBar.args.barPet.args = CopyTable(SharedBarOptions)
+ActionBar.args.barPet.args = E:CopyTable({}, SharedBarOptions)
 ActionBar.args.barPet.args.restorePosition.func = function() E:CopyTable(E.db.actionbar.barPet, P.actionbar.barPet) E:ResetMovers('Pet Bar') AB:PositionAndSizeBarPet() end
 ActionBar.args.barPet.args.generalOptions = ACH:MultiSelect('', nil, 3, { backdrop = L["Backdrop"], mouseover = L["Mouseover"], clickThrough = L["Click Through"], inheritGlobalFade = L["Inherit Global Fade"], keepSizeRatio = L["Keep Size Ratio"] }, nil, nil, function(_, key) return E.db.actionbar.barPet[key] end, function(_, key, value) E.db.actionbar.barPet[key] = value AB:PositionAndSizeBarPet() end)
 ActionBar.args.barPet.args.buttonGroup.args.buttonSize.name = function() return E.db.actionbar.barPet.keepSizeRatio and L["Button Size"] or L["Button Width"] end
@@ -203,7 +201,7 @@ ActionBar.args.barPet.args.visibilityGroup.args.defaults.func = function() E.db.
 ActionBar.args.barPet.args.visibilityGroup.args.defaults.desc = function() return P.actionbar.barPet.visibility end
 
 ActionBar.args.stanceBar = ACH:Group(L["Stance Bar"], nil, 15, nil, function(info) return E.db.actionbar.stanceBar[info[#info]] end, function(info, value) E.db.actionbar.stanceBar[info[#info]] = value AB:PositionAndSizeBarShapeShift() end, function() return not E.ActionBars.Initialized end)
-ActionBar.args.stanceBar.args = CopyTable(SharedBarOptions)
+ActionBar.args.stanceBar.args = E:CopyTable({}, SharedBarOptions)
 ActionBar.args.stanceBar.args.restorePosition.func = function() E:CopyTable(E.db.actionbar.stanceBar, P.actionbar.stanceBar) E:ResetMovers('Stance Bar') AB:PositionAndSizeBarShapeShift() end
 ActionBar.args.stanceBar.args.generalOptions = ACH:MultiSelect('', nil, 3, { backdrop = L["Backdrop"], mouseover = L["Mouseover"], clickThrough = L["Click Through"], inheritGlobalFade = L["Inherit Global Fade"], keepSizeRatio = L["Keep Size Ratio"] }, nil, nil, function(_, key) return E.db.actionbar.stanceBar[key] end, function(_, key, value) E.db.actionbar.stanceBar[key] = value AB:PositionAndSizeBarShapeShift() end)
 ActionBar.args.stanceBar.args.buttonGroup.args.buttonSize.name = function() return E.db.actionbar.stanceBar.keepSizeRatio and L["Button Size"] or L["Button Width"] end
@@ -217,7 +215,7 @@ ActionBar.args.stanceBar.args.visibilityGroup.args.defaults.func = function() E.
 ActionBar.args.stanceBar.args.visibilityGroup.args.defaults.desc = function() return P.actionbar.stanceBar.visibility end
 
 ActionBar.args.microbar = ACH:Group(L["Micro Bar"], nil, 16, nil, function(info) return E.db.actionbar.microbar[info[#info]] end, function(info, value) E.db.actionbar.microbar[info[#info]] = value AB:UpdateMicroButtons() end, function() return not E.ActionBars.Initialized end)
-ActionBar.args.microbar.args = CopyTable(SharedBarOptions)
+ActionBar.args.microbar.args = E:CopyTable({}, SharedBarOptions)
 ActionBar.args.microbar.args.restorePosition.func = function() E:CopyTable(E.db.actionbar.microbar, P.actionbar.microbar) E:ResetMovers('Micro Bar') AB:UpdateMicroButtons() end
 ActionBar.args.microbar.args.generalOptions = ACH:MultiSelect('', nil, 3, { useIcons = L["Use Icons"], backdrop = L["Backdrop"], mouseover = L["Mouseover"], keepSizeRatio = L["Keep Size Ratio"] }, nil, nil, function(_, key) return E.db.actionbar.microbar[key] end, function(_, key, value) E.db.actionbar.microbar[key] = value AB:UpdateMicroButtons() if key == 'useIcons' then AB:UpdateMicroBarTextures() end end)
 ActionBar.args.microbar.args.buttonGroup.args.buttons = nil
@@ -273,6 +271,7 @@ for _, name in ipairs({'microbar', 'barPet', 'stanceBar'}) do
 		options.macroTextGroup = nil
 		options.professionQuality = nil
 		options.pagingGroup = nil
+		options.cooldownGroup = nil
 	elseif name == 'stanceBar' then
 		options.countTextGroup = nil
 		options.hotkeyTextGroup.set = function(info, value) E.db.actionbar[name][info[#info]] = value AB:UpdateStanceBindings() end
@@ -280,6 +279,8 @@ for _, name in ipairs({'microbar', 'barPet', 'stanceBar'}) do
 		options.macroTextGroup = nil
 		options.professionQuality = nil
 		options.pagingGroup = nil
+
+		options.cooldownGroup.args.enable, options.cooldownGroup.args.textGroup, options.cooldownGroup.args.thresholdGroup = C:GetCooldownConfig('actionbar', E.db.cooldown.actionbar.override.stanceBar, P.cooldown.actionbar.override.stanceBar)
 	elseif name == 'barPet' then
 		options.countTextGroup = nil
 		options.hotkeyTextGroup.set = function(info, value) E.db.actionbar[name][info[#info]] = value AB:UpdatePetBindings() end
@@ -287,6 +288,8 @@ for _, name in ipairs({'microbar', 'barPet', 'stanceBar'}) do
 		options.macroTextGroup = nil
 		options.professionQuality = nil
 		options.pagingGroup = nil
+
+		options.cooldownGroup.args.enable, options.cooldownGroup.args.textGroup, options.cooldownGroup.args.thresholdGroup = C:GetCooldownConfig('actionbar', E.db.cooldown.actionbar.override.barPet, P.cooldown.actionbar.override.barPet)
 	end
 end
 
@@ -303,7 +306,7 @@ ActionBar.args.masqueGroup.args.masque = ACH:MultiSelect(L["Masque Support"], L[
 ActionBar.args.extraButtons = ACH:Group(L["Extra Buttons"], nil, 18, nil, nil, nil, function() return not E.ActionBars.Initialized end)
 ActionBar.args.extraButtons.args.extraActionButton = ACH:Group(L["Boss Button"], nil, 1, nil, function(info) return E.db.actionbar.extraActionButton[info[#info]] end, function(info, value) local key = info[#info] E.db.actionbar.extraActionButton[key] = value if key == 'inheritGlobalFade' then AB:ExtraButtons_GlobalFade() elseif key == 'scale' then AB:ExtraButtons_UpdateScale() else AB:ExtraButtons_UpdateAlpha() end end, nil, E.Classic)
 ActionBar.args.extraButtons.args.extraActionButton.inline = true
-ActionBar.args.extraButtons.args.extraActionButton.args = CopyTable(SharedButtonOptions)
+ActionBar.args.extraButtons.args.extraActionButton.args = E:CopyTable({}, SharedButtonOptions)
 
 ActionBar.args.extraButtons.args.extraActionButton.args.hotkeyTextGroup = ACH:Group(L["Keybind Text"], nil, 40, nil, function(info) return E.db.actionbar[info[#info-2]][info[#info]] end, function(info, value) E.db.actionbar[info[#info-2]][info[#info]] = value AB:UpdateExtraBindings() end)
 ActionBar.args.extraButtons.args.extraActionButton.args.hotkeyTextGroup.inline = true
@@ -321,7 +324,7 @@ ActionBar.args.extraButtons.args.extraActionButton.args.hotkeyTextGroup.args.hot
 
 ActionBar.args.extraButtons.args.zoneActionButton = ACH:Group(L["Zone Button"], nil, 2, nil, function(info) return E.db.actionbar.zoneActionButton[info[#info]] end, function(info, value) local key = info[#info] E.db.actionbar.zoneActionButton[key] = value if key == 'inheritGlobalFade' then AB:ExtraButtons_GlobalFade() elseif key == 'scale' then AB:ExtraButtons_UpdateScale() else AB:ExtraButtons_UpdateAlpha() end end, nil, not E.Retail)
 ActionBar.args.extraButtons.args.zoneActionButton.inline = true
-ActionBar.args.extraButtons.args.zoneActionButton.args = CopyTable(SharedButtonOptions)
+ActionBar.args.extraButtons.args.zoneActionButton.args = E:CopyTable({}, SharedButtonOptions)
 
 ActionBar.args.extraButtons.args.vehicleExitButton = ACH:Group(L["Vehicle Exit"], nil, 3, nil, function(info) return E.db.actionbar.vehicleExitButton[info[#info]] end, function(info, value) E.db.actionbar.vehicleExitButton[info[#info]] = value AB:UpdateVehicleLeave() end)
 ActionBar.args.extraButtons.args.vehicleExitButton.inline = true
@@ -338,7 +341,7 @@ local function CreateBarOptions(num)
 	local bar = ACH:Group(''..num, nil, num, 'group', function(info) return E.db.actionbar[barNumber][info[#info]] end, function(info, value) E.db.actionbar[barNumber][info[#info]] = value AB:PositionAndSizeBar(barNumber) end)
 	ActionBar.args.playerBars.args[barNumber] = bar
 
-	bar.args = CopyTable(SharedBarOptions)
+	bar.args = E:CopyTable({}, SharedBarOptions)
 
 	bar.args.enabled.set = function(info, value) E.db.actionbar[barNumber][info[#info]] = value AB:PositionAndSizeBar(barNumber) end
 	bar.args.restorePosition.func = function() E:CopyTable(E.db.actionbar[barNumber], P.actionbar[barNumber]) E:ResetMovers('Bar '..barNumber) AB:PositionAndSizeBar(barNumber) end
@@ -369,6 +372,8 @@ local function CreateBarOptions(num)
 	bar.args.buttonGroup.args.buttonHeight.hidden = function() return E.db.actionbar[barNumber].keepSizeRatio end
 
 	bar.args.backdropGroup.hidden = function() return not E.db.actionbar[barNumber].backdrop end
+
+	bar.args.cooldownGroup.args.enable, bar.args.cooldownGroup.args.textGroup, bar.args.cooldownGroup.args.thresholdGroup = C:GetCooldownConfig('actionbar', E.db.cooldown.actionbar.override[barNumber], P.cooldown.actionbar.override[barNumber])
 
 	for group, func in pairs({
 		countTextGroup = function() return not E.db.actionbar[barNumber].counttext end,

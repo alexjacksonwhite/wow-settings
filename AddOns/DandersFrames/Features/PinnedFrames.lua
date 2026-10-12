@@ -7,6 +7,13 @@ local addonName, DF = ...
 
 local format = string.format
 
+-- ☠ Secret-value guard. This file reads roster names and unit GUIDs, both of which
+-- go secret in instanced content on 12.1, and it had NO guard anywhere -- the only
+-- feature file in that state. A secret passes `if x then` and `type(x) == "string"`
+-- and then throws when used as a table KEY, concatenated, or compared. Defensive
+-- form (same as Features/FlatRaidFrames.lua) so a client without the API still loads.
+local issecretvalue = issecretvalue or function() return false end
+
 local PinnedFrames = {}
 DF.PinnedFrames = PinnedFrames
 
@@ -25,25 +32,41 @@ PinnedFrames.currentMode = nil  -- Track what mode we initialized for
 -- retired per-set `set.locked`. Default false = locked (no drag handles).
 PinnedFrames.moversShown = false
 
--- Color palette per mode (raid = orange, party = purple-blue)
--- Matches C_RAID / C_ACCENT used across the GUI
+-- Mover palette per mode (raid = orange, party = purple-blue).
+--
+-- All five roles are DERIVED from the GUI theme constant for the mode rather than
+-- hand-picked, so retheming the addon carries the pinned movers with it and the
+-- shades cannot drift apart from each other again. (They had: the old literals
+-- claimed to match C_RAID / C_ACCENT but were a third, separately-tuned family.)
+--
+-- Keyed off IsInRaid() -- REAL group state, not the options window's selected mode
+-- -- because a pinned container's identity is the group you are actually in. That
+-- is why this resolves through GetThemeColorFor(isRaid) and not GetThemeColor().
+--
+-- The four plate roles are the base hue at descending brightness; the label is the
+-- base mixed toward white so it stays readable on moverBg.
+local MODE_TINTS = {
+    containerBg     = { mul = 0.30, alpha = 0.30 },   -- faintest: the unlocked wash
+    containerBorder = { mul = 0.80, alpha = 0.80 },
+    moverBg         = { mul = 0.40, alpha = 0.90 },
+    moverBorder     = { mul = 1.00, alpha = 1.00 },   -- the full accent
+}
+local MOVER_TEXT_WHITE_MIX = 0.60
+
 local function GetModeColors(isRaid)
-    if isRaid then
-        return {
-            containerBg     = { 0.30, 0.15, 0.05, 0.30 },
-            containerBorder = { 0.80, 0.40, 0.15, 0.80 },
-            moverBg         = { 0.40, 0.20, 0.05, 0.90 },
-            moverBorder     = { 1.00, 0.50, 0.20, 1.00 },
-            moverText       = { 1.00, 0.80, 0.50 },
-        }
+    local base = DF.GUI.GetThemeColorFor(isRaid)
+    local colors = {}
+    for role, tint in pairs(MODE_TINTS) do
+        colors[role] = { base.r * tint.mul, base.g * tint.mul, base.b * tint.mul, tint.alpha }
     end
-    return {
-        containerBg     = { 0.10, 0.10, 0.30, 0.30 },
-        containerBorder = { 0.40, 0.40, 0.80, 0.80 },
-        moverBg         = { 0.20, 0.20, 0.40, 0.90 },
-        moverBorder     = { 0.50, 0.50, 0.90, 1.00 },
-        moverText       = { 0.80, 0.80, 1.00 },
+    -- Three components only: this is unpacked straight into SetTextColor.
+    local m = MOVER_TEXT_WHITE_MIX
+    colors.moverText = {
+        base.r + (1 - base.r) * m,
+        base.g + (1 - base.g) * m,
+        base.b + (1 - base.b) * m,
     }
+    return colors
 end
 
 -- Make a pinned drag handle read as clickable and show which set the position
@@ -102,7 +125,6 @@ local function StylePinnedHandle(mover, borderTex, innerTex, textFS, colors)
         self.dfHovered = true
         restyle()
         DF.GUI:ShowTooltip(self, {
-            anchor = "ANCHOR_TOP",
             title = textFS and textFS:GetText() or DF.L["Pinned"],
             lines = {
                 DF.L["Drag to move"],
@@ -145,14 +167,41 @@ end
 -- 4 keeps the editor tab strip on one row and the active-header count sane.
 PinnedFrames.MAX_SETS = 4
 
--- Count of sets defined in this mode's pinned config, clamped to MAX_SETS.
-local function NumSets(hlDB)
-    hlDB = hlDB or GetPinnedDB()
-    if not hlDB or not hlDB.sets then return 0 end
-    local n = #hlDB.sets
-    if n > PinnedFrames.MAX_SETS then n = PinnedFrames.MAX_SETS end
-    return n
+-- Visit every ACTIVE pinned unit frame — player-mode header children and
+-- boss-mode standalone frames — mirroring FindPinnedFrameForUnit's walk
+-- (Frames/Headers.lua) as a callback sweep. Added for #1046: the GUI's
+-- immediate factory-row drive iterated only party+raid frames, so a settings
+-- edit reached pinned frames "one aura event late" — which for a quiet unit
+-- means minutes late, and mid-fight not at all.
+function PinnedFrames:ForEachActiveFrame(callback)
+    if not self.initialized then return end
+    local CHILD_ATTR = DF.CHILD_ATTR
+    if self.headers and CHILD_ATTR then
+        for setIndex = 1, (self.MAX_SETS or 4) do
+            local header = self.headers[setIndex]
+            if header and header:IsShown() then
+                for i = 1, 40 do
+                    local child = header:GetAttribute(CHILD_ATTR[i])
+                    if child and child:IsVisible() and child.unit then
+                        callback(child)
+                    end
+                end
+            end
+        end
+    end
+    if self.bossFrames then
+        for setIndex = 1, (self.MAX_SETS or 4) do
+            local frames = self.bossFrames[setIndex]
+            if frames then
+                for i = 1, 8 do
+                    local f = frames[i]
+                    if f and f:IsShown() and f.unit then callback(f) end
+                end
+            end
+        end
+    end
 end
+
 
 -- Get the current actual mode (not cached)
 local function GetActualMode()
@@ -175,8 +224,8 @@ end
 -- "Pinned N" when unnamed) tagged with the mode it belongs to, e.g. "NPC (Raid)".
 local function PinnedSetLabel(set, setIndex, isRaidMode)
     local name = set and set.name
-    if not name or name == "" then name = "Pinned " .. (setIndex or 1) end
-    return name .. " (" .. (isRaidMode and "Raid" or "Party") .. ")"
+    if not name or name == "" then name = format(DF.L["Pinned %d"], setIndex or 1) end
+    return name .. " (" .. (isRaidMode and DF.L["Raid"] or DF.L["Party"]) .. ")"
 end
 
 -- True when instanced PvP has pinned processing disabled (the live default —
@@ -414,7 +463,11 @@ local function GetGroupRoster()
         -- Use GetRaidRosterInfo which returns exact name format for nameList
         for i = 1, numMembers do
             local name = GetRaidRosterInfo(i)
-            if name then
+            -- ☠ Must be secret-checked BEFORE the truthiness test: `roster[name]` below
+            -- indexes with it, and a secret table key throws. Dropping an unnameable
+            -- member is correct here -- the roster event that fills the name in
+            -- re-runs this build.
+            if not issecretvalue(name) and name then
                 -- Store both the full name and short name for lookup. Exact names
                 -- always win; a short-name ALIAS must never overwrite an existing
                 -- entry — a same-realm member's exact name IS their short name, so
@@ -534,8 +587,21 @@ function PinnedFrames:AutoPopulateSet(set, roster)
         return changed
     end
 
-    -- Build name → role map for the removal pass
-    local rosterRoles = {}  -- shortName -> role
+    -- Build name → role map for the removal pass.
+    --
+    -- TWO maps, deliberately. rosterRoles carries the NONE→DAMAGER coercion and
+    -- drives the auto-ADD pass (an unassigned player counts as DPS for adding —
+    -- long-standing behaviour). assignedRoles carries ONLY roles the game has
+    -- actually assigned, and is the one the auto-REMOVE pass reads.
+    --
+    -- Removing on a coerced role is destructive: during zone-in / role assignment
+    -- UnitGroupRolesAssigned returns "NONE" for members whose role data has not
+    -- arrived yet, so a pinned TANK momentarily reads as DAMAGER and a set with
+    -- only autoAddTanks on would drop them from set.players — which is saved
+    -- config, so the pin is gone until something re-adds it. Never remove on
+    -- unknown data (same principle as Fix A/Fix B in CleanOfflinePlayers).
+    local rosterRoles = {}    -- name -> role, NONE coerced to DAMAGER (add pass)
+    local assignedRoles = {}  -- name -> role, only when actually assigned (remove pass)
     local isRaid = IsInRaid()
 
     -- Identify the player for the Exclude Self option (gates auto-add/remove of self).
@@ -551,7 +617,12 @@ function PinnedFrames:AutoPopulateSet(set, roster)
 
         if fullName then
             local shortName = fullName:match("([^%-]+)") or fullName
-            local role = UnitGroupRolesAssigned(unit)
+            local rawRole = UnitGroupRolesAssigned(unit)
+            if rawRole and rawRole ~= "NONE" then
+                assignedRoles[shortName] = rawRole
+                assignedRoles[fullName] = rawRole
+            end
+            local role = rawRole
             if role == "NONE" then role = "DAMAGER" end
             rosterRoles[shortName] = role
             rosterRoles[fullName] = role
@@ -591,9 +662,11 @@ function PinnedFrames:AutoPopulateSet(set, roster)
             if set.manualPlayers[playerName] then
                 -- skip
             else
-                -- Only evaluate players still in the group
-                -- (offline/left players are handled by CleanOfflinePlayers)
-                local role = rosterRoles[playerName]
+                -- Only evaluate players still in the group whose role the game
+                -- has actually assigned (offline/left players are handled by
+                -- CleanOfflinePlayers; unassigned roles are left alone until
+                -- they resolve — see the assignedRoles note above).
+                local role = assignedRoles[playerName]
                 if role then
                     local matchesFilter = false
                     if set.autoAddTanks and role == "TANK" then
@@ -631,9 +704,40 @@ function PinnedFrames:CleanOfflinePlayers(set, roster)
     -- / just-left-the-group — keep the pins for next time rather than wiping them the
     -- instant the group disbands. Real leavers are pruned on the next update once the
     -- roster is non-empty.
-    if GetNumGroupMembers() == 0 then return false end
+    local numMembers = GetNumGroupMembers()
+    if numMembers == 0 then return false end
 
     roster = roster or GetGroupRoster()
+
+    -- Fix C — Fix A's count check is not enough. On a party→raid transition (and
+    -- on zone-in) GetNumGroupMembers() goes live BEFORE GetRaidRosterInfo(i)
+    -- resolves, and the raid branch of GetGroupRoster builds the table purely
+    -- from GetRaidRosterInfo with no player fallback — so the count passes while
+    -- the roster is still completely empty, and every auto-added pin gets pruned
+    -- against it. manualPlayers survives (Fix B), which is why this only ever
+    -- reproduced for people using the auto-add role filters.
+    --
+    -- Field log (2026-08-01 15:37:26, v4.9.0-alpha.1): "Mode changed from party
+    -- to raid — reinitializing" logged "2 players in set, 0 valid" — the 0 valid
+    -- IS the empty roster — and one second later the same set logged "0 players
+    -- in set". The tanks came back 21s later once the roster arrived and the
+    -- auto-add pass re-added them.
+    --
+    -- roster carries a short-name ALIAS per cross-realm member on top of one
+    -- exact entry each, so its size is between numMembers and 2*numMembers when
+    -- healthy; fewer entries than members therefore means "not populated yet"
+    -- with no false positives. Partial population is treated as incomplete too —
+    -- pruning 15 of 20 raiders because only 5 have loaded is the same bug.
+    local rosterCount = 0
+    for _ in pairs(roster) do
+        rosterCount = rosterCount + 1
+    end
+    if rosterCount < numMembers then
+        DF:Debug("PINNED", "CleanOfflinePlayers skipped — roster not populated (%d entries for %d members)",
+            rosterCount, numMembers)
+        return false
+    end
+
     local manual = set.manualPlayers
     local changed = false
 
@@ -702,6 +806,8 @@ function PinnedFrames:ProcessAllSets()
                 if self.labels[i] then self.labels[i]:Hide() end
             end
             self.pvpHidden = true
+            -- Every set just went away: drop Headers' pinned-unit memo.
+            if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
         end
         return false
     end
@@ -759,6 +865,10 @@ function PinnedFrames:UpdateBossFrameMapEntries(setIndex)
     local frames = self.bossFrames[setIndex]
     if not frames then return end
 
+    -- Boss frames come and go on a secure state driver, so nothing else tells
+    -- Headers their visibility changed — this sweep is the notification point.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
     for i = 1, 8 do
         local f = frames[i]
         if f then
@@ -779,6 +889,10 @@ end
 -- Called when boss units change (appear, die, change faction)
 function PinnedFrames:OnBossFramesChanged()
     if not self.initialized then return end
+
+    -- A boss appeared/died/changed faction: which units resolve to a pinned
+    -- boss frame just changed.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 
     for setIndex = 1, PinnedFrames.MAX_SETS do
         local set = GetSetDB(setIndex)
@@ -1027,10 +1141,15 @@ function PinnedFrames:CreateBossSecureHandler(setIndex, container, bossFrames)
         for i = 1, 8 do
             local f = frames[i]
             if f and f:IsShown() and f.unit then
+                -- ☠ UnitGUID is secret while tainted. The `~=` below is the hazard:
+                -- comparing a secret throws. Guard the fresh read AND the stored
+                -- value -- the stamp at :1101 could have been written before this
+                -- guard existed, so a stale secret can still be sitting on the frame.
+                -- Skipping the refresh is safe: the boss unit event fires again.
                 local guid = UnitGUID(f.unit)
-                if guid and guid ~= f.dfLastBossGUID then
+                if not issecretvalue(guid) and not issecretvalue(f.dfLastBossGUID)
+                   and guid and guid ~= f.dfLastBossGUID then
                     f.dfLastBossGUID = guid
-                    if DF.ScanUnitFull then DF:ScanUnitFull(f.unit) end
                     if DF.FullFrameRefresh then DF:FullFrameRefresh(f) end
                 end
             end
@@ -1076,8 +1195,13 @@ function PinnedFrames:UpdateBossHandlerConfig(setIndex)
             if f then
                 f.dfPinnedWidth, f.dfPinnedHeight = frameWidth, frameHeight
                 f.dfPinnedBorderDB = borderDB
+                -- ☠ `dfPinnedEffDB` IS the Hide Auras / Hide Icons mechanism — BuildPinnedEffDB
+                -- forces showBuffs/showDebuffs/defensiveIconEnabled/missingBuffIconEnabled
+                -- false on it and every updater reads it through DF:GetFrameDB. A
+                -- `dfPinnedHideAuras` stamp used to sit beside this on all four sites and was
+                -- READ NOWHERE — dead state that reads exactly like the implementation, so the
+                -- next person to "fix Hide Auras" would have edited it and changed nothing.
                 f.dfPinnedEffDB = effDB
-                f.dfPinnedHideAuras = set.hideAuras
                 -- Per-set Aura/Text Designer preset (nil = inherit the mode's preset;
                 -- the resolver falls back to FrameMode when the stamp is nil).
                 f.dfAuraPresetOverride = set.auraDesignerPreset
@@ -1197,22 +1321,13 @@ function PinnedFrames:CreateBossFrames(setIndex, container)
                 if DF.UpdatePower then DF:UpdatePower(self) end
 
             elseif event == "UNIT_AURA" then
-                -- Populate aura cache (same logic as directModeSubscriber)
-                local cache = DF.AuraCache and DF.AuraCache[unit]
-                local needsFull = not updateInfo or updateInfo.isFullUpdate
-                    or not cache or not cache.hasFullScan
-                if needsFull then
-                    if DF.ScanUnitFull then DF:ScanUnitFull(unit) end
-                else
-                    if DF.ApplyAuraDelta and not DF:ApplyAuraDelta(unit, updateInfo) then
-                        if DF.ScanUnitFull then DF:ScanUnitFull(unit) end
-                    end
-                end
-                -- Trigger the full filtered aura update pipeline (same path as
-                -- party/raid frames — applies filters, limits, dedup, etc.)
-                if DF.TriggerAuraUpdateForUnit then
-                    DF:TriggerAuraUpdateForUnit(unit)
-                end
+                -- 12.1: the containers render aura content themselves; this
+                -- keeps the frame's factory configs + drives current (sig-gated,
+                -- cheap when nothing changed). Boss frames aren't in unitFrameMap,
+                -- so their own event handler is the drive cadence.
+                if DF.UpdateAuras then DF:UpdateAuras(self) end
+                if DF.UpdateDefensiveBar then DF:UpdateDefensiveBar(self) end
+                if DF.UpdateDispelOverlay then DF:UpdateDispelOverlay(self) end
 
             elseif event == "UNIT_NAME_UPDATE" then
                 if DF.UpdateName then DF:UpdateName(self) end
@@ -1246,7 +1361,6 @@ function PinnedFrames:CreateBossFrames(setIndex, container)
             C_Timer.After(0.1, function()
                 if self and self.unit and self:IsVisible() then
                     -- Populate aura cache for this unit if not yet done
-                    if DF.ScanUnitFull then DF:ScanUnitFull(self.unit) end
                     -- Full refresh ensures Aura Designer BeginFrame/EnsureFrameState runs
                     if DF.FullFrameRefresh then DF:FullFrameRefresh(self) end
                     self.dfLastBossGUID = UnitGUID(self.unit)
@@ -1264,20 +1378,6 @@ function PinnedFrames:CreateBossFrames(setIndex, container)
             end
             self.dfEventsEnabled = false
 
-            -- Hide all AD indicator widgets before releasing the pool tables.
-            -- Without this, icons/squares/bars stay parented to the frame with
-            -- IsShown() == true, and reappear from the previous NPC when the
-            -- boss slot re-fills with a new unit.
-            if DF.AuraDesigner and DF.AuraDesigner.Indicators then
-                DF.AuraDesigner.Indicators:HideAll(self)
-            end
-
-            self.dfAD = nil
-            self.dfAD_icons = nil
-            self.dfAD_squares = nil
-            self.dfAD_bars = nil
-            self.dfAD_configVersion = nil
-            self.dfAD_activeInstanceIDs = nil
             self.dfLastBossGUID = nil
         end)
 
@@ -1376,11 +1476,12 @@ function PinnedFrames:CreateSetFrames(setIndex)
     -- Border when unlocked
     container.border = CreateFrame("Frame", nil, container, "BackdropTemplate")
     container.border:SetAllPoints()
-    container.border:SetBackdrop({
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
+    -- Outline only -- container.bg above already paints the interior wash.
+    DF.GUI:CreateElementBackdrop(container.border, {
+        fill        = false,
+        edgeSize    = 1,
+        borderColor = colors.containerBorder,
     })
-    container.border:SetBackdropBorderColor(unpack(colors.containerBorder))
     container.border:SetShown(self.moversShown)
 
     -- Mover frame (parented to UIParent for scale independence)
@@ -1559,7 +1660,7 @@ function PinnedFrames:CreateSetFrames(setIndex)
     label:SetPoint("BOTTOM", container, "TOP", 0, 2)
     local labelText = set.name
     if not labelText or labelText == "" then
-        labelText = "Pinned " .. setIndex
+        labelText = format(DF.L["Pinned %d"], setIndex)
     end
     label:SetText(labelText)
     label:SetTextColor(0.8, 0.8, 1.0)
@@ -1584,6 +1685,8 @@ function PinnedFrames:CreateSetFrames(setIndex)
             if label then label:Hide() end
             if container.mover then container.mover:Hide() end
         end
+        -- New boss frames exist (and are now shown/hidden): re-scan on next lookup.
+        if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
         return
     end
 
@@ -1599,13 +1702,25 @@ function PinnedFrames:CreateSetFrames(setIndex)
     -- Use same template as main frames
     header:SetAttribute("template", "DandersUnitButtonTemplate")
     
-    -- Initial layout
-    self:ApplyLayoutSettings(setIndex)
-    
     -- Anchor header to container
     header:SetPoint("TOPLEFT", container, "TOPLEFT", 0, 0)
-    
+
     self.headers[setIndex] = header
+
+    -- Initial layout
+    -- ☠ MUST COME AFTER self.headers[setIndex] IS SET. ApplyLayoutSettings opens with
+    -- `local header = self.headers[setIndex]; if not header then return end`, so calling
+    -- it above that assignment was a guaranteed no-op -- point, offsets, spacing, column
+    -- config, per-child sizes and border/effect stamps were never written, and a
+    -- SecureGroupHeaderTemplate with no layout attributes stacks every child at its
+    -- default point.
+    --
+    -- Only the LOGIN path hid it: Initialize re-applies at the end of its second loop.
+    -- The on-demand path -- which the ☠ note above calls "the normal way a set gets its
+    -- frames" now -- returns from SetEnabled before ever reaching that second call, so a
+    -- set enabled from the options panel came up as one overlapping column until the user
+    -- nudged a slider or reloaded. FlatRaidFrames does this in the right order.
+    self:ApplyLayoutSettings(setIndex)
     
     -- STARTINGINDEX TRICK - Force create frames upfront
     -- Must happen BEFORE setting nameList/sortMethod
@@ -1655,6 +1770,10 @@ function PinnedFrames:CreateSetFrames(setIndex)
             DF:SetHeaderChildrenEventsEnabled(header, false)
         end
     end
+
+    -- A whole set's worth of children just came into existence and was
+    -- shown or hidden — every cached "not pinned" answer may now be wrong.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 end
 
 -- ============================================================
@@ -1711,7 +1830,11 @@ function PinnedFrames:UpdateHeaderNameList(setIndex)
         header:Hide()
         header:Show()
     end
-    
+
+    -- Membership changed: which units this set's children answer for changed
+    -- with it, so Headers' memoized lookups must be re-scanned.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
     -- Resize container after layout change
     self:ResizeContainer(setIndex)
     
@@ -1868,8 +1991,7 @@ function PinnedFrames:ApplyLayoutSettings(setIndex)
             -- sizes from the shared per-mode db) keeps this set's Match/Custom size.
             child.dfPinnedWidth, child.dfPinnedHeight = frameWidth, frameHeight
             child.dfPinnedBorderDB = borderDB
-            child.dfPinnedEffDB = effDB
-            child.dfPinnedHideAuras = set.hideAuras
+            child.dfPinnedEffDB = effDB   -- the Hide Auras/Icons mechanism; see the note at the boss site
             -- Per-set Aura/Text Designer preset (nil = inherit the mode's preset).
             child.dfAuraPresetOverride = set.auraDesignerPreset
             child.dfTextPresetOverride = set.textDesignerPreset
@@ -2007,6 +2129,10 @@ function PinnedFrames:ApplyLayoutSettings(setIndex)
         if currentNameList and currentNameList ~= "" then
             header:SetAttribute("nameList", currentNameList)
         end
+
+        -- The clear/restore cycle above unassigns and re-assigns every child,
+        -- so any memoized unit -> pinned frame answer is stale.
+        if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
     end
     
     -- Resize container after layout change
@@ -2220,6 +2346,20 @@ function PinnedFrames:SetEnabled(setIndex, enabled)
 
     if not container or (not isBoss and not header) then
         if visible then
+            -- ☠ COMBAT GUARD. This on-demand build used to be the rare path — Initialize
+            -- pre-created every defined set, so by the time anyone toggled a set the
+            -- frames already existed and this branch was near-dead. Initialize now
+            -- builds only enabled sets, which makes THIS the normal way a set gets its
+            -- frames, and creating a secure header child under lockdown is blocked.
+            -- CreateSetFrames does check combat itself, but it only warns and returns —
+            -- nothing retried, so the set would silently never appear. Defer instead:
+            -- the PLAYER_REGEN_ENABLED drain re-runs SetEnabled and takes this path again.
+            if InCombatLockdown() then
+                DF:DebugWarn("PINNED", "SetEnabled: in combat, deferring build of set %d", setIndex)
+                self.pendingVisibilityUpdate = self.pendingVisibilityUpdate or {}
+                self.pendingVisibilityUpdate[setIndex] = enabled
+                return
+            end
             self:CreateSetFrames(setIndex)
         end
         return
@@ -2290,6 +2430,10 @@ function PinnedFrames:SetEnabled(setIndex, enabled)
             DF:RefreshMainFrameSorting()
         end
     end
+
+    -- Either branch above changed what is on screen for this set, so the
+    -- memoized unit -> pinned frame answers have to be re-scanned.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 end
 
 -- Re-sync every set's show/hide state against the CURRENT profile + mode
@@ -2504,7 +2648,7 @@ function PinnedFrames:UpdateLabel(setIndex)
     
     local labelText = set.name
     if not labelText or labelText == "" then
-        labelText = "Pinned " .. setIndex
+        labelText = format(DF.L["Pinned %d"], setIndex)
     end
     label:SetText(labelText)
 end
@@ -2549,16 +2693,32 @@ function PinnedFrames:Initialize()
     end
 
     DF:Debug("PINNED", "Initializing pinned frames (mode=%s)", tostring(self.currentMode))
-    
-    -- Create frames for every defined set (CreateSetFrames no-ops past the last
-    -- defined set, so iterating the cap is safe and also rebuilds correctly when
-    -- the set count changed).
+
+    -- ☠ ENABLED sets only, NOT every defined set. CreateSetFrames force-creates up to
+    -- 40 secure header children per set via the startingIndex trick, and building them
+    -- for sets that are switched off is pure cost — measured on the retail lane at
+    -- 270ms in a single frame for two sets that were empty AND disabled (80 children).
+    -- Arena entry IS a party<->raid transition (IsInRaid() is true there), so every
+    -- arena start paid it; with another addon sorting in the same frame it tipped over
+    -- the "script ran too long" watchdog, which is why it reproduced for some players
+    -- and not others on identical builds.
+    --
+    -- Nothing is lost by deferring: SetEnabled already builds on demand when it finds
+    -- no container/header, it simply was never the normal way in before. Enabling a set
+    -- now goes through that path instead.
     for i = 1, PinnedFrames.MAX_SETS do
-        self:CreateSetFrames(i)
+        local set = GetSetDB(i)
+        if set and set.enabled then
+            self:CreateSetFrames(i)
+        end
     end
     
     self.initialized = true
-    
+
+    -- Pinned lookups were hard-off until this flip; nothing cached before it
+    -- can be trusted now that sets exist.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
     -- Apply layout settings immediately (no delays for combat safety)
     -- Note: ApplyLayoutSettings is also called in CreateSetFrames, but we do it
     -- again here to ensure all settings are applied after headers are fully set up
@@ -2579,10 +2739,120 @@ function PinnedFrames:Initialize()
         if set then self:SetEnabled(i, set.enabled) end
     end
 
+    -- Enforce the visibility invariant over ALL pinned frames — including
+    -- untracked strays from before this init (profile-switch orphans, frames
+    -- from a previous session's state). Runs on every init so login itself
+    -- cleans a stuck frame no matter how it was stranded.
+    self:PruneOrphanedSets()
+
     DF:Debug("PINNED", "Initialized pinned frames")
 end
 
--- Reinitialize for mode change (party <-> raid)
+-- Enforce the pinned visibility invariant: nothing pinned may be visible unless
+-- the CURRENT profile/mode justifies it. Pinned containers/movers/labels are
+-- parented to UIParent under fixed global names and can outlive the module's
+-- self.containers references (profile switch to a fewer-set profile is the
+-- confirmed case: the extra index's frames stay live but untracked, and every
+-- hide path gates on GetSetDB — so nothing ever hides them; the "stuck orange
+-- box that survives everything" reports). Rather than only reaping known
+-- orphans, this asserts the full invariant by global name so ANY stranded or
+-- wrongly-shown frame is cleaned regardless of how it got that way:
+--   1. inactive-mode containers: never legitimate — always hidden
+--   2. set missing at an index: everything for that index hidden + untracked
+--   3. set disabled / solo-gated: container+label hidden; mover also requires
+--      the global unlock (moversShown)
+-- Runs at the end of Initialize (login + every rebuild) and on profile switch
+-- (FullProfileRefresh). Skips live-frame writes during test mode (live frames
+-- are hidden then; ExitTestMode re-asserts state on the way out). Combat-safe:
+-- movers/labels are genuinely non-secure and hide immediately, but the
+-- CONTAINERS are implicitly protected (the secure header is a child), so —
+-- like SetEnabled's pendingVisibilityUpdate — container and header hides are
+-- deferred to PLAYER_REGEN_ENABLED (pendingPrune re-runs the whole prune).
+local PRUNE_MODE_SUFFIXES = { "Party", "Raid" }
+
+-- Hide a frame from the container tree. The secure header is parented to the
+-- container, which makes the container implicitly protected — Hide() from
+-- insecure code in lockdown is a blocked action. In combat: leave it, flag
+-- the re-run at regen instead.
+local function hideContainerSafe(self, f)
+    if not f then return end
+    if InCombatLockdown() then
+        if f:IsShown() then self.pendingPrune = true end
+        return
+    end
+    f:Hide()
+end
+
+function PinnedFrames:PruneOrphanedSets()
+    if self.testModeActive then return end
+    local inCombat = InCombatLockdown()
+    local activeSuffix = (GetActualMode() == "raid") and "Raid" or "Party"
+
+    for i = 1, PinnedFrames.MAX_SETS do
+        -- 1) Inactive-mode containers are never legitimate (runtime frames only
+        --    exist for the active mode) — hide by name, tracked or not.
+        for _, suffix in ipairs(PRUNE_MODE_SUFFIXES) do
+            if suffix ~= activeSuffix then
+                hideContainerSafe(self, _G["DandersPinned" .. i .. suffix .. "Container"])
+            end
+        end
+
+        local set = GetSetDB(i)
+        local mover = _G["DandersPinned" .. i .. "Mover"]
+        local label = _G["DandersPinned" .. i .. "Label"]
+        local activeC = _G["DandersPinned" .. i .. activeSuffix .. "Container"]
+
+        if not set then
+            -- 2) No set at this index in the current profile/mode: hide + untrack
+            --    everything. Header/container hides are combat-protected; in
+            --    lockdown the tracking is left intact too, so the pendingPrune
+            --    re-run at regen repeats the full teardown.
+            -- ★ THE ORPHAN CASE, AND IT USED TO BE COMPLETELY SILENT. This whole function
+            -- exists for "a pinned frame stuck on screen after leaving a raid", and it
+            -- logged nothing at all -- not when it found an orphan, not when combat stopped
+            -- it from hiding one. So the exact report it was written to answer produced no
+            -- evidence that it had even run, let alone what it did.
+            if self.headers[i] or self.containers[i] or self.labels[i] then
+                DF:Debug("PINNED", "prune: set %d has no config in this mode%s - hiding and untracking",
+                    i, inCombat and " (in combat: hide deferred, tracking kept)" or "")
+            end
+            if self.headers[i] then
+                if inCombat then
+                    self.pendingPrune = true
+                else
+                    self.headers[i]:Hide()
+                    self.headers[i] = nil
+                end
+            end
+            if self.containers[i] then
+                if self.containers[i].mover then self.containers[i].mover:Hide() end
+                if inCombat then
+                    self.pendingPrune = true
+                else
+                    self.containers[i]:Hide()
+                    self.containers[i] = nil
+                end
+            end
+            if self.labels[i] then self.labels[i]:Hide() end
+            if not inCombat then self.labels[i] = nil end
+            if mover then mover:Hide() end
+            if label then label:Hide() end
+            hideContainerSafe(self, activeC)
+        else
+            -- 3) Set exists: chrome may only show when the set is effectively
+            --    visible; the mover additionally requires the global unlock.
+            local visible = set.enabled and PinnedSoloAllowed(set)
+            if mover and (not visible or not self.moversShown) then mover:Hide() end
+            if label and (not visible or not set.showLabel) then label:Hide() end
+            if activeC and not visible then hideContainerSafe(self, activeC) end
+        end
+    end
+
+    -- The prune hides and untracks headers/containers, so anything the memo
+    -- still points at may have just gone away.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+end
+
 function PinnedFrames:Reinitialize()
     -- Cannot reinitialize during combat
     if InCombatLockdown() then
@@ -2590,7 +2860,46 @@ function PinnedFrames:Reinitialize()
         self.pendingReinitialize = true
         return
     end
-    
+
+    -- ☠ NOTHING ENABLED => NOTHING TO REBUILD. Bail BEFORE the teardown below, not
+    -- after: with Initialize now building only enabled sets, tearing down and calling
+    -- Initialize would walk MAX_SETS twice to arrive back at zero frames. This is the
+    -- other half of the 270ms-per-arena-entry fix.
+    --
+    -- ⚠ currentMode MUST still advance. The mode-change check that called us compares
+    -- against it, so leaving it stale keeps that check true and re-fires Reinitialize
+    -- on every subsequent roster update — a quiet loop instead of a single hitch. The
+    -- log firing once per transition rather than continuously is what proves this line
+    -- is doing its job.
+    --
+    -- A set that was enabled, built, then disabled keeps its (hidden) frames rather
+    -- than having them destroyed here. SetEnabled(false) already hid them, so this
+    -- costs retained hidden frames, not a visual artefact.
+    local anyEnabled = false
+    for i = 1, PinnedFrames.MAX_SETS do
+        local set = GetSetDB(i)
+        if set and set.enabled then
+            anyEnabled = true
+            break
+        end
+    end
+    if not anyEnabled then
+        self.currentMode = GetActualMode()
+        -- ☠ SKIP THE REBUILD, NEVER THE TEARDOWN. anyEnabled is answered from the NEW
+        -- mode's sets, so the one case it is false in a mode CHANGE is precisely the one
+        -- where old-mode frames are on screen with nothing left to hide them: a raid-only
+        -- set enabled, you leave the raid, the party side has nothing enabled, and this
+        -- returned before any cleanup -- leaving the raid container up until a reload
+        -- ("Raid - Pinned Frame still can get stuck on screen after exiting a raid",
+        -- Aphoex, 5.2.0-alpha.1). The bail exists to skip WORK (the 270ms-per-arena-entry
+        -- fix), and pruning is not that work: it walks MAX_SETS once, hides by name, and
+        -- defers its protected writes to regen on its own.
+        self:PruneOrphanedSets()
+        DF:Debug("PINNED", "Reinitialize: skipped - no set enabled (mode now %s), pruned",
+            tostring(self.currentMode))
+        return
+    end
+
     -- Clean up old frames
     for i = 1, PinnedFrames.MAX_SETS do
         if self.bossHandlers[i] then
@@ -2641,9 +2950,14 @@ function PinnedFrames:Reinitialize()
         end
         self.labels[i] = nil
     end
-    
+
     self.initialized = false
-    self:Initialize()
+
+    -- Every header, container and boss frame above was just destroyed; the
+    -- memo must not outlive the frames it points at.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
+    self:Initialize()  -- ends with PruneOrphanedSets: reaps untracked strays too
 
     -- If Test Mode was active before Reinitialize (e.g. user changed
     -- frame type in the settings panel while test mode was on), re-enter
@@ -2745,14 +3059,26 @@ function PinnedFrames:RemoveSet(setIndex, mode)
 
     if mode ~= GetActualMode() then return true end  -- inactive mode: DB only
     if InCombatLockdown() then
+        -- ☠ THE CONTAINER AND HEADER ARE PROTECTED -- this used to :Hide() them directly.
+        -- hideContainerSafe exists precisely for this: the containers are implicitly
+        -- protected because the SecureGroupHeaderTemplate is a child, so container and
+        -- header hides must be deferred to PLAYER_REGEN_ENABLED. Clicking the x on a
+        -- pinned set tab mid-pull (the settings window is usable in combat, and DoRemoveSet
+        -- in Pages/Frames.lua has no combat guard of its own) raised a blocked-action error.
+        --
+        -- The mover and the label are plain frames parented to UIParent, so those two hides
+        -- were always fine and stay direct. pendingReinitialize already covers the recovery
+        -- at combat end -- the defect was the error, not stuck state.
         local c = self.containers[setIndex]
         if c then
             if c.mover then c.mover:Hide() end
-            c:Hide()
+            hideContainerSafe(self, c)
         end
-        if self.headers[setIndex] then self.headers[setIndex]:Hide() end
+        hideContainerSafe(self, self.headers[setIndex])
         if self.labels[setIndex] then self.labels[setIndex]:Hide() end
         self.pendingReinitialize = true
+        -- The set's chrome is on its way out (now, or at regen): re-scan.
+        if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
         return true
     end
 
@@ -2965,36 +3291,60 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             return  -- Reinitialize handles everything
         end
         
+        -- ★ EVERY DEFERRAL IN THIS FILE WARNS AND NOTHING LOGGED THE RESUME. Six sites say
+        -- "in combat, deferring"; none of the drains below said anything, so a log ending
+        -- at "deferring" could not tell you whether the work ever happened -- which is the
+        -- difference between "combat delayed it" and "it never came back", and those get
+        -- reported identically. One line per drain closes it.
         -- Process pending initialization after combat
         if PinnedFrames.pendingInitialize then
             PinnedFrames.pendingInitialize = nil
+            DF:Debug("PINNED", "regen: resuming deferred Initialize")
             PinnedFrames:Initialize()
             PinnedFrames:ProcessAllSets()
         end
-        
+
         -- Process pending updates after combat
         if PinnedFrames.pendingNameListUpdate then
+            local n = 0
             for setIndex, _ in pairs(PinnedFrames.pendingNameListUpdate) do
+                n = n + 1
                 PinnedFrames:UpdateHeaderNameList(setIndex)
             end
             PinnedFrames.pendingNameListUpdate = nil
+            DF:Debug("PINNED", "regen: resumed %d deferred name-list update(s)", n)
         end
-        
+
         if PinnedFrames.pendingVisibilityUpdate then
+            local n = 0
             for setIndex, enabled in pairs(PinnedFrames.pendingVisibilityUpdate) do
+                n = n + 1
                 PinnedFrames:SetEnabled(setIndex, enabled)
             end
             PinnedFrames.pendingVisibilityUpdate = nil
+            DF:Debug("PINNED", "regen: resumed %d deferred visibility change(s)", n)
+        end
+
+        -- Replay a prune whose container/header hides were blocked by combat
+        -- (PruneOrphanedSets defers protected-frame writes; see hideContainerSafe).
+        -- After the SetEnabled replays above, so the re-run sees final state.
+        if PinnedFrames.pendingPrune then
+            PinnedFrames.pendingPrune = nil
+            DF:Debug("PINNED", "regen: replaying deferred prune")
+            PinnedFrames:PruneOrphanedSets()
         end
 
         -- Replay layout changes (Direction/spacing/size/anchor) that were attempted
         -- in combat. Skipped harmlessly when pendingReinitialize already ran above
         -- (it returns early and re-applies every set's layout via ProcessAllSets).
         if PinnedFrames.pendingLayoutUpdate then
+            local n = 0
             for idx in pairs(PinnedFrames.pendingLayoutUpdate) do
+                n = n + 1
                 PinnedFrames:ApplyLayoutSettings(idx)
             end
             PinnedFrames.pendingLayoutUpdate = nil
+            DF:Debug("PINNED", "regen: resumed %d deferred layout update(s)", n)
         end
 
         -- Reset slot allocator + reapply layout now that we're out of combat.
@@ -3054,6 +3404,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
                         local set = GetSetDB(i)
                         if set then PinnedFrames:SetEnabled(i, set.enabled) end
                     end
+                    -- And the hide side of the invariant: reap strays/disabled
+                    -- chrome on every zone-in, not just logins and mode changes.
+                    PinnedFrames:PruneOrphanedSets()
                     PinnedFrames:RequestProcessAllSets()
                 end
             end
@@ -3121,56 +3474,65 @@ end)
 -- ============================================================
 
 function PinnedFrames:DebugPrint()
-    print("|cFF00FFFF[DF Pinned]|r === Debug Info ===")
-    print("  Initialized:", tostring(self.initialized))
-    print("  Current mode:", self.currentMode or "unknown")
-    print("  Actual mode:", GetActualMode())
-    print("  DF.db exists:", tostring(DF.db ~= nil))
-    
+    local o = DF:Out("Pinned Frames")
+
+    o:Section("Module state")
+    o:Field("initialized", self.initialized, self.initialized and "GOOD" or "BAD")
+    o:Field("current mode", self.currentMode or "unknown", self.currentMode and "NEUTRAL" or "WARN")
+    o:Field("actual mode", GetActualMode(), "NEUTRAL")
+    -- Both DBs missing is a real fault, so they are BAD rather than plain false.
+    o:Field("profile DB", DF.db ~= nil, DF.db and "GOOD" or "BAD")
     local hlDB = GetPinnedDB()
-    print("  pinnedFrames DB exists:", tostring(hlDB ~= nil))
-    
-    -- Show current group roster
+    o:Field("pinnedFrames DB", hlDB ~= nil, hlDB and "GOOD" or "BAD")
+
     local roster = GetGroupRoster()
-    local rosterCount = 0
-    for _ in pairs(roster) do rosterCount = rosterCount + 1 end
-    print("  Group roster count:", rosterCount)
-    for name, _ in pairs(roster) do
-        print("    -", name)
-    end
-    
+    local names = {}
+    for name in pairs(roster) do names[#names + 1] = name end
+    table.sort(names)
+    o:Section("Group roster", #names == 0 and "solo" or (#names .. " members"))
+    o:More(names, 8, "/who")
+
     for i = 1, PinnedFrames.MAX_SETS do
         local set = GetSetDB(i)
-        print(" ")
-        print("  === Set " .. i .. " ===")
-        if set then
-            print("    Enabled:", tostring(set.enabled))
-            print("    ShowLabel:", tostring(set.showLabel))
-            print("    Name:", set.name or "(nil)")
-            print("    Players in set:", #set.players)
+        if not set then
+            o:Section("Set " .. i)
+            o:Line("(no config)", "NEUTRAL")
+        else
+            o:Section("Set " .. i .. (set.name and (" — " .. set.name) or ""),
+                set.enabled and "enabled" or "disabled")
+            o:Field("show label", set.showLabel, "NEUTRAL")
+            local players = {}
             for j, p in ipairs(set.players) do
-                local inGroup = IsPlayerInGroup(p, roster)
-                print("      [" .. j .. "]", p, inGroup and "(IN GROUP)" or "(not in group)")
+                -- A pinned player who is not in the group is the single most common
+                -- cause of "my pinned frame is empty", so it is called out in WARN
+                -- rather than left for the reader to spot.
+                players[j] = IsPlayerInGroup(p, roster) and p or (p .. " " .. DF.OUT.WARN .. "(not in group)|r")
             end
-            
+            o:Field("players", #set.players, #set.players > 0 and "GOOD" or "NEUTRAL")
+            o:More(players, 6, "/df debug pinned info")
+
             local container = self.containers[i]
             local header = self.headers[i]
             local label = self.labels[i]
             
-            print("    Container exists:", tostring(container ~= nil))
-            if container then
-                print("      Shown:", tostring(container:IsShown()))
-                print("      Size:", container:GetWidth(), "x", container:GetHeight())
+            if not container then
+                o:Field("container", "missing", "BAD")
+            else
+                o:Field("container", string.format("%s, %.0f x %.0f",
+                    container:IsShown() and "shown" or "hidden",
+                    container:GetWidth(), container:GetHeight()),
+                    container:IsShown() and "GOOD" or "NEUTRAL")
             end
-            
-            print("    Header exists:", tostring(header ~= nil))
-            if header then
-                print("      Shown:", tostring(header:IsShown()))
-                local nameListAttr = header:GetAttribute("nameList") or "(nil)"
-                print("      nameList attr:", nameListAttr)
-                print("      sortMethod:", header:GetAttribute("sortMethod") or "(nil)")
-                print("      template:", header:GetAttribute("template") or "(nil)")
-                
+
+            if not header then
+                o:Field("header", "missing", "BAD")
+            else
+                o:Field("header", header:IsShown() and "shown" or "hidden",
+                    header:IsShown() and "GOOD" or "NEUTRAL")
+                o:Field("nameList", header:GetAttribute("nameList") or "(none)", "NEUTRAL")
+                o:Field("sortMethod", header:GetAttribute("sortMethod") or "(none)", "NEUTRAL")
+                o:Field("template", header:GetAttribute("template") or "(none)", "NEUTRAL")
+
                 -- Count children
                 local childCount = 0
                 local shownChildren = 0
@@ -3183,35 +3545,40 @@ function PinnedFrames:DebugPrint()
                         end
                     end
                 end
-                print("      Children (total):", childCount)
-                print("      Children (shown):", shownChildren)
-                
-                -- List first few children
-                for j = 1, math.min(5, childCount) do
+                o:Field("children", childCount .. " total, " .. shownChildren .. " shown",
+                    childCount > 0 and (shownChildren > 0 and "GOOD" or "WARN") or "NEUTRAL")
+
+                local kids = {}
+                for j = 1, childCount do
                     local child = header:GetAttribute("child" .. j)
                     if child then
-                        local unit = child:GetAttribute("unit") or "none"
-                        print("        child" .. j .. ":", child:GetName() or "unnamed", "unit=" .. unit, child:IsShown() and "SHOWN" or "hidden")
+                        kids[#kids + 1] = string.format("child%d  %s %s— unit=%s, %s|r", j,
+                            child:GetName() or "unnamed", DF.OUT.NEUTRAL,
+                            child:GetAttribute("unit") or "none",
+                            child:IsShown() and "shown" or "hidden")
                     end
                 end
+                o:More(kids, 5, "/df debug headers map")
             end
-            
-            print("    Label exists:", tostring(label ~= nil))
-            if label then
-                print("      Shown:", tostring(label:IsShown()))
-                print("      Text:", label:GetText() or "(nil)")
+
+            if not label then
+                o:Field("label", "none", "NEUTRAL")
+            else
+                o:Field("label", (label:IsShown() and "shown" or "hidden")
+                    .. ": " .. (label:GetText() or "(no text)"),
+                    label:IsShown() and "GOOD" or "NEUTRAL")
             end
-        else
-            print("    (set config is nil)")
         end
     end
+
+    o:Siblings("pinned")
 end
 
 -- Test function - adds player to set 1 and enables it
 function PinnedFrames:Test()
     local set = GetSetDB(1)
     if not set then
-        print("|cFF00FFFF[DF Pinned]|r Test: No set 1 config found!")
+        DF:Err("Pinned test: no set 1 config found")
         return
     end
     
@@ -3228,9 +3595,9 @@ function PinnedFrames:Test()
     
     if not found then
         table.insert(set.players, fullName)
-        print("|cFF00FFFF[DF Pinned]|r Test: Added", fullName, "to set 1")
+        DF:Say("Pinned test: added " .. fullName .. " to set 1")
     else
-        print("|cFF00FFFF[DF Pinned]|r Test:", fullName, "already in set 1")
+        DF:Say("Pinned test: " .. fullName .. " is already in set 1", nil, "NEUTRAL")
     end
     
     -- Enable set 1
@@ -3240,8 +3607,9 @@ function PinnedFrames:Test()
     -- Update nameList
     self:UpdateHeaderNameList(1)
     
-    print("|cFF00FFFF[DF Pinned]|r Test: Set 1 enabled with player")
-    print("|cFF00FFFF[DF Pinned]|r Run /dfpinned info to see details")
+    local o = DF:Out("Pinned Frames", "test")
+    o:Line("Set 1 enabled with the player added.", "GOOD")
+    o:Hints("/df debug pinned info")
 end
 
 -- ============================================================
@@ -3297,6 +3665,21 @@ local function CreatePlayerTestFrame(setIndex, index, container, isRaidMode, isB
     frame.dfIsTestFrame = true
     frame.dfIsDandersFrame = true
     frame.dfIsPinnedTestFrame = true  -- distinguish from testPartyFrames/testRaidFrames
+    -- ☠ THIS IS A PINNED FRAME, AND TWO LIVE GUARDS ALREADY ASSUME IT SAYS SO. The pool
+    -- stamped dfIsPinnedTestFrame and isPinnedBossFrame but never this one, so both of
+    -- them silently took their non-pinned branch on every preview slot:
+    --   * Frames/Update.lua:126 picks the preview's test data by it. Its own ☠ note
+    --     describes the bug it was written to fix — party pools are 0-based, pinned
+    --     pools 1-based, and the boss flag has to be passed — and the fix never ran,
+    --     because the flag it tests was nil. A pinned slot kept taking another
+    --     scenario's absorbs and heals whenever the fill object was replaced.
+    --   * Frames/Bars.lua:65 gives pinned frames the resource bar's solo-mode bypass;
+    --     TestMode.lua:1773 mirrors it for the preview. Without the stamp the preview
+    --     drew a bar the live frame would not (or the reverse).
+    -- Every other reader wants preview slots included too, so this is a plain fix
+    -- rather than a scope widening: Features/Auras.lua:3136's players-only missing-buff
+    -- term is bypassed wholesale in test mode, and the rest are debug.
+    frame.isPinnedFrame = true
     frame.isPinnedBossFrame = isBossSet or false
     frame.pinnedSetIndex = setIndex
 
@@ -3318,10 +3701,6 @@ local function CreatePlayerTestFrame(setIndex, index, container, isRaidMode, isB
     end
     if DF.ApplyFrameStyle then
         DF:ApplyFrameStyle(frame)
-    end
-    if DF.ApplyAuraLayout then
-        DF:ApplyAuraLayout(frame, "BUFF")
-        DF:ApplyAuraLayout(frame, "DEBUFF")
     end
 
     frame:Hide()
@@ -3527,7 +3906,7 @@ function PinnedFrames:EnsureTestContainer(setIndex, set, isRaidMode)
     testLabel:SetPoint("BOTTOM", container, "TOP", 0, 2)
     local labelText = set.name
     if not labelText or labelText == "" then
-        labelText = "Pinned " .. setIndex
+        labelText = format(DF.L["Pinned %d"], setIndex)
     end
     testLabel:SetText(labelText)
     testLabel:SetShown(set.showLabel)
@@ -3563,7 +3942,6 @@ function PinnedFrames:EnsurePlayerTestFramePool(setIndex, count, isRaidMode, isB
             pool[i].dfPinnedWidth, pool[i].dfPinnedHeight = fw, fh
             pool[i].dfPinnedBorderDB = GetSetBorderDB(setDB, GetSetBaselineDB(setDB, db))
             pool[i].dfPinnedEffDB = setDB and BuildPinnedEffDB(db, setDB.hideAuras, setDB.hideIcons) or nil
-            pool[i].dfPinnedHideAuras = setDB and setDB.hideAuras
             pool[i].dfAuraPresetOverride = setDB and setDB.auraDesignerPreset
             pool[i].dfTextPresetOverride = setDB and setDB.textDesignerPreset
             pool[i]:SetSize(fw, fh)
@@ -3621,7 +3999,6 @@ function PinnedFrames:ApplyPlayerTestLayout(setIndex, set, isRaidMode)
                 f.dfPinnedWidth, f.dfPinnedHeight = frameWidth, frameHeight
                 f.dfPinnedBorderDB = borderDB
                 f.dfPinnedEffDB = effDB
-                f.dfPinnedHideAuras = set.hideAuras
                 f.dfAuraPresetOverride = set.auraDesignerPreset
                 f.dfTextPresetOverride = set.textDesignerPreset
                 f:SetSize(frameWidth, frameHeight)
@@ -3712,6 +4089,9 @@ function PinnedFrames:EnterTestMode()
         if self.labels[setIndex] then self.labels[setIndex]:Hide() end
     end
 
+    -- Every live pinned header just went dark for the preview.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
     for setIndex = 1, PinnedFrames.MAX_SETS do
         local set = GetSetDBForMode(setIndex, isRaidMode)
         if set and set.enabled then
@@ -3763,8 +4143,73 @@ function PinnedFrames:EnterTestMode()
             if pool then
                 for i = 1, n do
                     if pool[i] and DF.UpdateTestFrame then
+                        -- ☠ RE-RUN THE LAYOUT, as every main-pool call site does.
+                        -- The pinned pool only ever got ApplyFrameStyle once, at
+                        -- creation: EnsurePlayerTestFramePool's REUSE branch skips
+                        -- it, and pinned test frames are excluded from
+                        -- FullProfileRefresh (which walks PinnedFrames.headers).
+                        -- So changing Health Bar Orientation or Texture updated the
+                        -- main preview and left the pinned preview frozen until a
+                        -- reload. ApplyFrameLayout, NOT ApplyTestFrameLayout: the
+                        -- latter reads db.frameWidth where live reads
+                        -- frame.dfPinnedWidth or db.frameWidth, which is exactly the
+                        -- override a pinned frame carries. (Audit, 2026-08-07.)
+                        if DF.ApplyFrameLayout then DF:ApplyFrameLayout(pool[i]) end
                         DF:UpdateTestFrame(pool[i], i, true)
                     end
+                end
+            end
+        end
+    end
+end
+
+-- Re-render the pinned test frames when settings change WHILE Test Mode is
+-- already active. EnterTestMode stands the pools/containers up on entry; this is
+-- the lighter in-place refresh the settings paths call so pinned previews track
+-- edits live instead of only updating on /reload. Mirrors the party/raid split
+-- in DF:RefreshTestFrames / DF:RefreshTestFramesWithLayout: withLayout re-applies
+-- geometry (ApplyPlayerTestLayout) before the per-frame render; the data-only
+-- path just re-renders. No container/pool setup and no real-frame hiding here —
+-- those are entry-only concerns.
+function PinnedFrames:RefreshTestMode(withLayout)
+    if not self.testModeActive then return end
+    -- ☠ NO COMBAT GUARD, DELIBERATELY. There was one, and it bought nothing while costing
+    -- the feature: every frame this touches is a plain non-secure Button under UIParent,
+    -- and BOTH callers — DF:RefreshTestFrames and DF:RefreshTestFramesWithLayout — refresh
+    -- the main party/raid pools in combat with no guard at all. Nothing in the regen drain
+    -- replayed it either, so a settings edit made with test mode up in combat froze the
+    -- pinned previews while the main ones tracked it, and they stayed frozen until test
+    -- mode was toggled out of combat. (Audit, 2026-08-17.)
+
+    local isRaidMode
+    if DF.raidTestMode then
+        isRaidMode = true
+    elseif DF.testMode then
+        isRaidMode = false
+    else
+        return
+    end
+
+    for setIndex = 1, PinnedFrames.MAX_SETS do
+        local set = GetSetDBForMode(setIndex, isRaidMode)
+        local pool = set and set.enabled and self.testFrames[setIndex]
+        if pool then
+            if withLayout then
+                self:ApplyPlayerTestLayout(setIndex, set, isRaidMode)
+            end
+            local n = set.testCount or 3
+            local cap = IsBossSet(set) and 8 or (isRaidMode and 40 or 5)
+            if n < 1 then n = 1 end
+            if n > cap then n = cap end
+            for i = 1, n do
+                if pool[i] and DF.UpdateTestFrame then
+                    -- Same reason as EnterTestMode: the pinned pool never re-runs
+                    -- the frame layout otherwise. `withLayout` gates it because a
+                    -- pure data refresh does not need the geometry pass.
+                    if withLayout and DF.ApplyFrameLayout then
+                        DF:ApplyFrameLayout(pool[i])
+                    end
+                    DF:UpdateTestFrame(pool[i], i, withLayout and true or false)
                 end
             end
         end
@@ -3777,6 +4222,22 @@ end
 -- manipulation needed — Test Mode never touched them.
 function PinnedFrames:ExitTestMode()
     if InCombatLockdown() then
+        -- ☠☠ HIDE THE PREVIEW *NOW*; ONLY THE SECURE HALF MAY BE DEFERRED. This used to
+        -- return outright, and the one thing in this function that actually needs lockdown
+        -- protection is `self.headers[setIndex]:Show()` on a secure group header. The test
+        -- frames and their containers are plain CreateFrame Buttons/Frames under UIParent
+        -- (see CreatePlayerTestFrame / EnsureTestContainer) — hiding them in combat is
+        -- legal, and the main party/raid pools are hidden inline on this very path.
+        -- The consequence of the blanket return: combat ends test mode, the main preview
+        -- vanishes, and the FAKE PINNED FRAMES STAY ON SCREEN OVER THE LIVE UI for the
+        -- whole fight. (Audit, 2026-08-17.)
+        for setIndex = 1, PinnedFrames.MAX_SETS do
+            self:HidePlayerTestFrames(setIndex)
+        end
+        -- ⚠ Hiding is not enough on its own: the Aura Designer parents its indicators to
+        -- UIParent, so they outlive the frame. TeardownTestFrameVisuals owns that teardown
+        -- for every pool including these, and its own header says it is combat-safe.
+        if DF.TeardownTestFrameVisuals then DF:TeardownTestFrameVisuals() end
         -- The global test flags may already be off (HideTestFrames runs in
         -- combat) — if we just drop this, testModeActive sticks true and
         -- Hide-from-Main + the solo gate stay disabled until /reload. Queue a
@@ -3833,6 +4294,10 @@ function PinnedFrames:ExitTestMode()
             end
         end
     end
+
+    -- The live headers are back: the negatives cached while the preview owned
+    -- the screen would otherwise keep them dark for up to the TTL.
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 
     -- Legacy: no-op in the new design, but other code paths may still have
     -- cleared flags on real boss frames. Defensively clear to avoid stale
@@ -3921,6 +4386,7 @@ local function ForceBossFrameVisible(setIndex, bossIndex, show)
     local f = frames[bossIndex]
     if not f then return end
     RegisterStateDriver(f, "visibility", show and "show" or "hide")
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 end
 
 -- Restore real `[@bossN,help]show;hide` drivers on all boss-mode sets.
@@ -3940,6 +4406,7 @@ local function RestoreBossFrameDrivers()
             end
         end
     end
+    if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
 end
 
 -- Schedule each step via C_Timer.After, keyed to a captured generation.
@@ -3984,9 +4451,9 @@ function PinnedFrames:StopBossSpawn(auto)
     self.bossSpawnGeneration = self.bossSpawnGeneration + 1
     RestoreBossFrameDrivers()
     if auto then
-        print("|cFF00FFFF[DF Pinned]|r bossspawn script finished; real drivers restored")
+        DF:Say("bossspawn script finished", "real drivers restored")
     else
-        print("|cFF00FFFF[DF Pinned]|r bossspawn OFF; real drivers restored")
+        DF:Say("bossspawn cancelled", "real drivers restored")
     end
 end
 
@@ -4009,7 +4476,7 @@ function PinnedFrames:SetBossSpawnTest(arg)
         end
     end
     if not anyBossSet then
-        print("|cFF00FFFF[DF Pinned]|r No enabled boss-mode sets found. Enable a pinned set and set Frame Type to 'Friendly Boss NPCs' first.")
+        DF:Err("No enabled boss-mode sets. Enable a pinned set and set its Frame Type to 'Friendly Boss NPCs' first.")
         return
     end
 
@@ -4019,14 +4486,15 @@ function PinnedFrames:SetBossSpawnTest(arg)
     else
         local parsed, err = ParseBossSpawnScript(arg)
         if not parsed then
-            print("|cFF00FFFF[DF Pinned]|r bossspawn parse error: " .. err)
-            print("|cFF00FFFF[DF Pinned]|r expected: '1+:0,3+:2,1-:5' (idx <+|->:<seconds>)")
+            local o = DF:Out("Pinned Frames", "bossspawn")
+            o:Line("Parse error: " .. err, "BAD")
+            o:Line("Expected: 1+:0,3+:2,1-:5   (index <+|->:<seconds>)", "NEUTRAL")
             return
         end
         steps = parsed
     end
 
-    print(format("|cFF00FFFF[DF Pinned]|r bossspawn running %d steps", #steps))
+    DF:Say("bossspawn running", #steps .. " steps")
     self:RunBossSpawnScript(steps)
 end
 
@@ -4040,7 +4508,7 @@ end
 -- verify the secure reposition snippet runs correctly).
 function PinnedFrames:SetBossTestMode(visibleCount)
     if InCombatLockdown() then
-        print("|cFF00FFFF[DF Pinned]|r Boss test mode cannot toggle during combat")
+        DF:Err("Boss test mode cannot toggle during combat")
         return
     end
 
@@ -4111,14 +4579,24 @@ function PinnedFrames:SetBossTestMode(visibleCount)
         end
     end
 
+    -- Boss visibility was just forced: re-scan rather than answer from the
+    -- pre-test picture.
+    if anyToggled and DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+
     if not anyToggled then
-        print("|cFF00FFFF[DF Pinned]|r No enabled boss-mode sets found. Enable a pinned set and set Frame Type to 'Friendly Boss NPCs' first.")
+        DF:Err("No enabled boss-mode sets. Enable a pinned set and set its Frame Type to 'Friendly Boss NPCs' first.")
     elseif isDyn then
-        print("|cFF00FFFF[DF Pinned]|r Boss test mode ON (dynamic): boss1 always; +2,3 with SHIFT; +4,5 with CTRL; +6,7,8 with ALT. Works in combat. Run '/dfpinned bosstest off' to exit.")
+        local o = DF:Out("Pinned Frames", "boss test — dynamic")
+        o:Line("boss1 always shown", "GOOD")
+        o:Line("hold SHIFT for +2,3   CTRL for +4,5   ALT for +6,7,8", "NEUTRAL")
+        o:Line("works in combat", "NEUTRAL")
+        o:Hints("/df debug pinned bosstest off")
     elseif visibleCount > 0 then
-        print(format("|cFF00FFFF[DF Pinned]|r Boss test mode ON: showing %d boss frames. Run '/dfpinned bosstest off' to exit.", visibleCount))
+        local o = DF:Out("Pinned Frames", "boss test")
+        o:Line(format("Showing %d boss frames.", visibleCount), "GOOD")
+        o:Hints("/df debug pinned bosstest off")
     else
-        print("|cFF00FFFF[DF Pinned]|r Boss test mode OFF: restored real state drivers")
+        DF:Say("Boss test mode off", "real state drivers restored")
     end
 end
 
@@ -4129,7 +4607,7 @@ SlashCmdList["DFPINNED"] = function(msg)
         PinnedFrames:DebugPrint()
     elseif msg == "reinit" then
         PinnedFrames:Reinitialize()
-        print("|cFF00FFFF[DF Pinned]|r Reinitialized")
+        DF:Say("Pinned frames reinitialised")
     elseif msg == "test" then
         PinnedFrames:Test()
     elseif msg and msg:match("^bosstest") then
@@ -4146,15 +4624,21 @@ SlashCmdList["DFPINNED"] = function(msg)
         local arg = msg:match("^bossspawn%s+(.+)$")
         PinnedFrames:SetBossSpawnTest(arg)
     else
-        print("|cFF00FFFF[DF Pinned]|r Commands:")
-        print("  info - Show detailed debug info (one-shot; pinned frame state dump)")
-        print("  test - Add player to set 1 and enable")
-        print("  bosstest <N> - Show N boss frames to test secure positioning (1-8, 'off' to exit)")
-        print("  bosstest dyn - Modifier-driven test: boss1 always, +2,3 SHIFT, +4,5 CTRL, +6,7,8 ALT (works in combat)")
-        print("  bossspawn demo - Run a 20s simulated spawn/despawn sequence for layout testing")
-        print("  bossspawn <script> - Custom timed script, e.g. '1+:0,3+:2,1-:5'")
-        print("  bossspawn off - Cancel any running bossspawn script")
-        print("  reinit - Reinitialize frames")
-        print("  (Continuous debug output is routed through the Debug Console under the 'PINNED' category — use /df console)")
+        local o = DF:Out("Pinned Frames")
+        o:Section("Commands")
+        o:Item("info", "detailed state dump")
+        o:Item("test", "add the player to set 1 and enable")
+        o:Item("reinit", "reinitialise frames")
+        o:Section("Boss frame testing")
+        o:Item("bosstest <1-8>", "show N boss frames to test secure positioning")
+        o:Item("bosstest dyn", "boss1 always, +2,3 SHIFT, +4,5 CTRL, +6,7,8 ALT", "GOOD")
+        o:Line("works in combat", "NEUTRAL")
+        o:Item("bosstest off", "leave boss test mode")
+        o:Section("Spawn scripting")
+        o:Item("bossspawn demo", "20s simulated spawn/despawn sequence")
+        o:Item("bossspawn <script>", "custom timed script, e.g. 1+:0,3+:2,1-:5")
+        o:Item("bossspawn off", "cancel a running script")
+        o:Line("Ongoing tracing is in the debug console — enable the PINNED category.", "NEUTRAL")
+        o:Hints("/df debug pinned info", "/df console")
     end
 end

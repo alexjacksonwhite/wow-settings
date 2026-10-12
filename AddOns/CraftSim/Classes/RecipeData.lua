@@ -19,7 +19,7 @@ local function generateConcentrationCacheKey(recipeData)
     for reagentID, quantity in pairs(requiredTbl) do
         -- Handle case where quantity might be a table
         local quantityStr = (type(quantity) == "table") and tostring(quantity.quantity or quantity[1] or "0") or
-        tostring(quantity)
+            tostring(quantity)
         table.insert(parts, reagentID .. ":" .. quantityStr)
     end
 
@@ -237,8 +237,10 @@ function CraftSim.RecipeData:new(options)
 
     self.isOldWorldRecipe = self:IsOldWorldRecipe()
     self.isRecraft = isRecraft or false
-    if self.orderData then
-        self.isRecraft = self.orderData.isRecraft
+    -- orderData is assigned later via SetOrder; recraft schematics (and slot indices)
+    -- must be loaded before ReagentData is created.
+    if pendingOrderData and pendingOrderData.isRecraft then
+        self.isRecraft = true
     end
     self.isSimulationModeData = false
     self.learned = self.recipeInfo.learned or false
@@ -267,6 +269,9 @@ function CraftSim.RecipeData:new(options)
         return
     end
 
+    ---@type CraftingRecipeSchematic
+    self.recipeSchematic = schematicInfo
+
     ---@type CraftSim.ReagentData
     self.reagentData = CraftSim.ReagentData(self, schematicInfo)
 
@@ -282,9 +287,10 @@ function CraftSim.RecipeData:new(options)
 
     self.hasReagents = #self.reagentData.requiredReagents > 0
 
-    self.baseItemAmount = (schematicInfo.quantityMin + schematicInfo.quantityMax) / 2
-    self.minItemAmount = schematicInfo.quantityMin
-    self.maxItemAmount = schematicInfo.quantityMax
+    local amountSchematic = self.recipeSchematic or schematicInfo
+    self.baseItemAmount = (amountSchematic.quantityMin + amountSchematic.quantityMax) / 2
+    self.minItemAmount = amountSchematic.quantityMin
+    self.maxItemAmount = amountSchematic.quantityMax
 
     -- needs to load before spec data
     ---@type CraftSim.BuffData
@@ -402,13 +408,99 @@ function CraftSim.RecipeData:ApplyBaseProfessionStatsFromOperationInfo(forceCach
     if self.orderData then
         self.supportsMulticraft = false
         self.baseProfessionStats.multicraft:Clear()
+        self:RefreshWorkOrderProcStatSupport()
     end
+end
+
+--- Order operation info omits proc stats; infer resourcefulness from the personal recipe (multicraft never applies).
+function CraftSim.RecipeData:RefreshWorkOrderProcStatSupport()
+    if not self.orderData or not self.supportsCraftingStats then
+        return
+    end
+
+    self.supportsMulticraft = false
+
+    if not self.supportsResourcefulness then
+        local reagentTbl = self.reagentData and self.reagentData:GetCraftingReagentInfoTbl() or {}
+        local refOpInfo = C_TradeSkillUI.GetCraftingOperationInfo(self.recipeID, reagentTbl, self.allocationItemGUID,
+                false)
+            or C_TradeSkillUI.GetCraftingOperationInfo(self.recipeID, {}, self.allocationItemGUID, false)
+        local resourcefulness = string.lower(CraftSim.LOCAL:GetText("STAT_RESOURCEFULNESS"))
+        for _, statInfo in pairs((refOpInfo and refOpInfo.bonusStats) or {}) do
+            if string.lower(statInfo.bonusStatName or "") == resourcefulness then
+                self.supportsResourcefulness = true
+                break
+            end
+        end
+    end
+
+    -- Work orders never benefit from multicraft; default crafting-stat orders to resourcefulness.
+    if not self.supportsResourcefulness then
+        self.supportsResourcefulness = true
+    end
+end
+
+--- True when multicraft-only tools should be excluded (work orders or recipes without multicraft).
+---@return boolean
+function CraftSim.RecipeData:ShouldAvoidMulticraftOnlyTools()
+    return self.orderData ~= nil or not self.supportsMulticraft
+end
+
+---@return string topGearMode localized mode string for CraftSim.TOPGEAR:OptimizeTopGear
+function CraftSim.RecipeData:GetOptimizeGearMode()
+    if self.orderData then
+        self:RefreshWorkOrderProcStatSupport()
+    end
+    if self:ShouldAvoidMulticraftOnlyTools() and self.supportsResourcefulness and self.supportsCraftingStats then
+        return CraftSim.TOPGEAR:GetSimMode(CraftSim.TOPGEAR.SIM_MODES.RESOURCEFULNESS)
+    end
+    return CraftSim.TOPGEAR:GetSimMode(CraftSim.TOPGEAR.SIM_MODES.PROFIT)
+end
+
+--- Work orders should pick tools after reagents/finishing so resourcefulness savings reflect real costs.
+---@param options CraftSim.RecipeData.Optimize.Options
+---@return string[]
+function CraftSim.RecipeData:BuildOptimizationTaskList(options)
+    options = options or {}
+    -- When using permutation-based finishing reagent optimisation, reagent and concentration
+    -- optimisation run per-permutation inside OptimizeFinishingReagentsPermutation, so we
+    -- must skip them here to avoid running them twice.
+    local usePermutation = options.optimizeFinishingReagentsOptions and
+        options.optimizeFinishingReagentsOptions.permutationBased
+    local gearLast = self.orderData ~= nil and options.optimizeGear
+
+    local tasks = {}
+    local function add(task)
+        if task then
+            tinsert(tasks, task)
+        end
+    end
+
+    if not gearLast then
+        add(options.optimizeGear and "GEAR")
+    end
+    add((not usePermutation) and options.optimizeReagentOptions and "REAGENTS")
+    add((not usePermutation) and self.concentrating and self.supportsQualities and options.optimizeConcentration and
+        "CONCENTRATION")
+    add(options.optimizeFinishingReagentsOptions and "FINISHING_REAGENTS")
+    add(options.optimizeSubRecipesOptions and "SUB_RECIPES")
+    if gearLast then
+        add("GEAR")
+    end
+
+    return tasks
 end
 
 ---@param orderData CraftingOrderInfo
 function CraftSim.RecipeData:SetOrder(orderData)
     self.orderData = GUTIL:CopyTableDeep(orderData or {}) -- avoid taint
+    local wasRecraft = self.isRecraft
     self.isRecraft = self.orderData.isRecraft
+    -- Recraft orders use a different schematic (slot indices / modifying optionals).
+    -- Queueing typically constructs RecipeData without isRecraft, then calls SetOrder.
+    if self.isRecraft ~= wasRecraft then
+        self:RebuildReagentDataFromSchematic()
+    end
     self.baseOperationInfo = C_TradeSkillUI.GetCraftingOperationInfoForOrder(self.recipeID, {},
         self.orderData.orderID, self.concentrating)
     self:ApplyOrderReagentsToSlots()
@@ -416,6 +508,26 @@ function CraftSim.RecipeData:SetOrder(orderData)
         self:ApplyBaseProfessionStatsFromOperationInfo(false)
         self:Update()
     end
+end
+
+--- Rebuilds reagent slots from GetRecipeSchematic using the current isRecraft flag.
+function CraftSim.RecipeData:RebuildReagentDataFromSchematic()
+    local schematicInfo = C_TradeSkillUI.GetRecipeSchematic(self.recipeID, self.isRecraft)
+    if not schematicInfo then
+        return
+    end
+
+    self.recipeSchematic = schematicInfo
+    self.reagentData = CraftSim.ReagentData(self, schematicInfo)
+
+    local qualityReagents = GUTIL:Count(self.reagentData.requiredReagents, function(reagent)
+        return reagent.hasQuality
+    end)
+    self.hasQualityReagents = qualityReagents > 0
+    self.hasReagents = #self.reagentData.requiredReagents > 0
+    self.baseItemAmount = (schematicInfo.quantityMin + schematicInfo.quantityMax) / 2
+    self.minItemAmount = schematicInfo.quantityMin
+    self.maxItemAmount = schematicInfo.quantityMax
 end
 
 ---@param reagentInfo table
@@ -430,7 +542,7 @@ end
 --- Applies optional/finishing/required-selectable reagents from `orderData.reagents` to the recipe's slots.
 --- This ensures queued orders always reflect customer-provided optionals (guild/personal/work orders).
 function CraftSim.RecipeData:ApplyOrderReagentsToSlots()
-    if not (self.orderData and self.orderData.reagents and #self.orderData.reagents > 0) then
+    if not self.orderData then
         return
     end
 
@@ -452,12 +564,88 @@ function CraftSim.RecipeData:ApplyOrderReagentsToSlots()
         end
     end
 
-    for i, reagentInfo in ipairs(self.orderData.reagents) do
-        local dataSlotIndex, itemID, currencyID = self:ExtractOrderReagentInfo(reagentInfo)
+    local function applyToBestSlot(itemID, currencyID, dataSlotIndex)
+        if not itemID and not currencyID then
+            return false
+        end
+        local preferred = dataSlotIndex and slotsByDataSlotIndex[dataSlotIndex]
+        if preferred and preferred:TryApplyOrderReagent(itemID, currencyID) then
+            return true
+        end
+        for _, slot in ipairs(orderedSlots) do
+            if slot ~= preferred and slot:TryApplyOrderReagent(itemID, currencyID) then
+                return true
+            end
+        end
+        return false
+    end
 
-        local slot = (dataSlotIndex and slotsByDataSlotIndex[dataSlotIndex]) or orderedSlots[i]
-        if slot then
-            slot:TryApplyOrderReagent(itemID, currencyID)
+    -- Recraft linings/embellishments are stored on the recrafted item, not always in order.reagents.
+    self:AppendRecraftOrderModifications()
+
+    for _, reagentInfo in ipairs(self.orderData.reagents or {}) do
+        local d = self:GetOrderReagentDescriptor(reagentInfo)
+        applyToBestSlot(d.itemID, d.currencyID, d.dataSlotIndex)
+    end
+end
+
+---@param dataSlotIndex number
+---@return number? slotIndex
+function CraftSim.RecipeData:GetSchematicSlotIndexForDataSlotIndex(dataSlotIndex)
+    if not dataSlotIndex or not self.recipeSchematic then
+        return nil
+    end
+    for slotIndex, schematicSlot in ipairs(self.recipeSchematic.reagentSlotSchematics) do
+        if schematicSlot.dataSlotIndex == dataSlotIndex then
+            return slotIndex
+        end
+    end
+end
+
+--- Pulls recraft item modifications (e.g. Arcanoweave Lining) into `orderData.reagents`
+--- so they are treated as customer-provided, matching Blizzard's order view.
+function CraftSim.RecipeData:AppendRecraftOrderModifications()
+    if not (self.orderData and self.orderData.isRecraft and self.orderData.orderID) then
+        return
+    end
+    if not C_TradeSkillUI.GetItemSlotModificationsForOrder then
+        return
+    end
+
+    local slotMods = C_TradeSkillUI.GetItemSlotModificationsForOrder(self.orderData.orderID)
+    if not slotMods then
+        return
+    end
+
+    self.orderData.reagents = self.orderData.reagents or {}
+
+    for dataSlotIndex, modification in pairs(slotMods) do
+        if type(dataSlotIndex) == "number" then
+            local reagent = modification and modification.reagent
+            if reagent then
+                local itemID = reagent.itemID
+                local currencyID = reagent.currencyID
+                if itemID == 0 then itemID = nil end
+                if currencyID == 0 then currencyID = nil end
+                if itemID or currencyID then
+                    local alreadyListed = GUTIL:Some(self.orderData.reagents, function(reagentInfo)
+                        local d = self:GetOrderReagentDescriptor(reagentInfo)
+                        return (itemID and d.itemID == itemID) or (currencyID and d.currencyID == currencyID)
+                    end)
+                    if not alreadyListed then
+                        local resolvedDataSlotIndex = modification.dataSlotIndex or dataSlotIndex
+                        table.insert(self.orderData.reagents, {
+                            slotIndex = self:GetSchematicSlotIndexForDataSlotIndex(resolvedDataSlotIndex),
+                            source = Enum.CraftingOrderReagentSource.Customer,
+                            reagentInfo = {
+                                reagent = { itemID = itemID, currencyID = currencyID },
+                                quantity = 1,
+                                dataSlotIndex = resolvedDataSlotIndex,
+                            },
+                        })
+                    end
+                end
+            end
         end
     end
 end
@@ -543,7 +731,7 @@ end
 
 function CraftSim.RecipeData:SetAllReagentsBySchematicForm()
     local schematicInfo = C_TradeSkillUI.GetRecipeSchematic(self.recipeID, self.isRecraft)
-    local schematicForm = CraftSim.UTIL:GetSchematicFormByVisibility()
+    local schematicForm = CraftSim.UTIL:GetSchematicFormByContext()
 
     if not schematicForm then
         return
@@ -653,13 +841,22 @@ function CraftSim.RecipeData:SetAllReagentsBySchematicForm()
 end
 
 function CraftSim.RecipeData:SetConcentrationBySchematicForm()
-    local schematicForm = CraftSim.UTIL:GetSchematicFormByVisibility()
+    local schematicForm = CraftSim.UTIL:GetSchematicFormByContext()
     if not schematicForm then
         return
     end
 
     local currentTransaction = schematicForm:GetTransaction()
     self.concentrating = currentTransaction:IsApplyingConcentration()
+end
+
+--- Refresh concentrating from the visible schematic and recompute derived profit/cost state.
+function CraftSim.RecipeData:SyncConcentrationFromSchematicForm()
+    self:SetConcentrationBySchematicForm()
+    if self.concentrating and not self.concentrationData then
+        self.concentrationData = self:GetConcentrationDataForCrafter()
+    end
+    self:Update()
 end
 
 ---@param itemID number
@@ -686,54 +883,56 @@ function CraftSim.RecipeData:SetNonQualityReagentsMax()
 
     if self.reagentData:HasRequiredSelectableReagent() then
         Logger:LogDebug("- HasRequiredSelectableReagent", false, false)
-        if not self.reagentData.requiredSelectableReagentSlot.activeReagent then
+        local slot = self.reagentData.requiredSelectableReagentSlot
+        if not slot.activeReagent then
             Logger:LogDebug("- No active reagent", false, false)
-            if self.reagentData.requiredSelectableReagentSlot:IsCurrency() then
-                local firstReagent = self.reagentData.requiredSelectableReagentSlot.possibleReagents[1]
+            local orderReagent = GUTIL:Find(slot.possibleReagents or {}, function(possibleOrderReagent)
+                return possibleOrderReagent:IsOrderReagentIn(self)
+            end)
+            if orderReagent then
+                if orderReagent:IsCurrency() then
+                    slot:SetCurrencyReagent(orderReagent.currencyID)
+                else
+                    slot:SetReagent(orderReagent.item:GetItemID())
+                end
+            elseif slot:IsCurrency() then
+                local firstReagent = slot.possibleReagents[1]
                 if firstReagent then
-                    self.reagentData.requiredSelectableReagentSlot:SetCurrencyReagent(firstReagent.currencyID)
+                    slot:SetCurrencyReagent(firstReagent.currencyID)
                 end
             else
-                local orderReagent = GUTIL:Find(self.reagentData.requiredSelectableReagentSlot.possibleReagents or {},
-                    function(possibleOrderReagent)
-                        if possibleOrderReagent:IsCurrency() then return false end
-                        if possibleOrderReagent:IsOrderReagentIn(self) then
-                            return true
-                        end
-                        return false
+                local cheapestReagent
+                local cheapestPrice
+                local possibleReagents = GUTIL:Filter(
+                    slot.possibleReagents or {}, function(optionalReagent)
+                        if optionalReagent:IsCurrency() then return false end
+                        return not GUTIL:isItemSoulbound(optionalReagent.item:GetItemID())
                     end)
-                if orderReagent then
-                    self.reagentData.requiredSelectableReagentSlot:SetReagent(orderReagent.item:GetItemID())
-                else
-                    local cheapestReagent
-                    local cheapestPrice
-                    local possibleReagents = GUTIL:Filter(
-                        self.reagentData.requiredSelectableReagentSlot.possibleReagents or {}, function(optionalReagent)
-                            if optionalReagent:IsCurrency() then return false end
-                            return not GUTIL:isItemSoulbound(optionalReagent.item:GetItemID())
-                        end)
-                    -- if every possible reagent is soulbound, enforce first one
-                    if #possibleReagents == 0 then
-                        cheapestReagent = self.reagentData.requiredSelectableReagentSlot.possibleReagents[1]
-                    else -- else search for cheapest
-                        for _, optionalReagent in ipairs(possibleReagents) do
-                            local reagentPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(
-                                optionalReagent.item:GetItemID(),
-                                true, false, true)
-                            if not cheapestReagent then
-                                cheapestReagent = optionalReagent
+                -- if every possible reagent is soulbound, enforce first one
+                if #possibleReagents == 0 then
+                    cheapestReagent = slot.possibleReagents[1]
+                else -- else search for cheapest
+                    for _, optionalReagent in ipairs(possibleReagents) do
+                        local reagentPrice = CraftSim.PRICE_SOURCE:GetMinBuyoutByItemID(
+                            optionalReagent.item:GetItemID(),
+                            true, false, true)
+                        if not cheapestReagent then
+                            cheapestReagent = optionalReagent
+                            cheapestPrice = reagentPrice
+                        else
+                            if reagentPrice < cheapestPrice then
                                 cheapestPrice = reagentPrice
-                            else
-                                if reagentPrice < cheapestPrice then
-                                    cheapestPrice = reagentPrice
-                                    cheapestReagent = optionalReagent
-                                end
+                                cheapestReagent = optionalReagent
                             end
                         end
                     end
+                end
 
-                    if cheapestReagent then
-                        self.reagentData.requiredSelectableReagentSlot:SetReagent(cheapestReagent.item:GetItemID())
+                if cheapestReagent then
+                    if cheapestReagent:IsCurrency() then
+                        slot:SetCurrencyReagent(cheapestReagent.currencyID)
+                    else
+                        slot:SetReagent(cheapestReagent.item:GetItemID())
                     end
                 end
             end
@@ -772,6 +971,13 @@ end
 ---@param playerSkill number
 ---@param noRounding boolean?
 function CraftSim.RecipeData:GetConcentrationCostForSkill(playerSkill, noRounding)
+    if not self.concentrationCurveData and self.baseOperationInfo then
+        self.concentrationCurveData = CraftSim.CONCENTRATION_CURVE_DATA[self.baseOperationInfo.craftingDataID]
+    end
+    if not self.concentrationCurveData then
+        return self.concentrationCost or 0
+    end
+
     -- get skill bracket and associated start and end skillCurveValues
     local recipeDifficulty = self.professionStats.recipeDifficulty.value
     playerSkill = math.min(playerSkill, recipeDifficulty) -- cap skill at max difficulty
@@ -1272,8 +1478,8 @@ function CraftSim.RecipeData:OptimizeConcentration(options)
                 local units = 1
 
                 Logger:LogDebug("- Converting " ..
-                math.min(best.available, units) ..
-                " x " .. best.reagent.items[1].item:GetItemLink() .. " It: #" .. currentIteration)
+                    math.min(best.available, units) ..
+                    " x " .. best.reagent.items[1].item:GetItemLink() .. " It: #" .. currentIteration)
                 applyConversion(best, units)
                 -- update recipe stats based on new skill from reagent allocation after conversion
                 -- so concentration costs are updated
@@ -1323,7 +1529,7 @@ function CraftSim.RecipeData:OptimizeConcentration(options)
                     frameDistributor:Continue()
                 else
                     Logger:LogDebug(
-                    "- Upgrade crossed a concentration bracket boundary but did not improve concentration value, rolling back")
+                        "- Upgrade crossed a concentration bracket boundary but did not improve concentration value, rolling back")
                     Rollback()
                     frameDistributor:Break()
                 end
@@ -1335,7 +1541,7 @@ function CraftSim.RecipeData:OptimizeConcentration(options)
             -- or if the last possible upgrades are not enough to lessen concentration costs by at least 1
             if boughtConcentration < 1 then
                 Logger:LogDebug("- Upgrade did not decrease concentration cost, rolling back (Bought: " ..
-                boughtConcentration .. ")")
+                    boughtConcentration .. ")")
                 Rollback()
                 frameDistributor:Break()
                 return
@@ -1344,7 +1550,7 @@ function CraftSim.RecipeData:OptimizeConcentration(options)
             -- if we did not increase the value, roll back
             if concentrationValue <= lastConcentrationValue then
                 Logger:LogDebug("- Upgrade did not increase concentration value, rolling back (Value: " ..
-                concentrationValue .. ", Last: " .. lastConcentrationValue .. ")")
+                    concentrationValue .. ", Last: " .. lastConcentrationValue .. ")")
                 Rollback()
                 frameDistributor:Break()
                 return
@@ -1919,6 +2125,9 @@ end
 ---Optimizes the recipeData's professionGearSet by the given mode.
 ---@param topGearMode string
 function CraftSim.RecipeData:OptimizeGear(topGearMode)
+    if self.orderData then
+        topGearMode = self:GetOptimizeGearMode()
+    end
     local optimizedGear = CraftSim.TOPGEAR:OptimizeTopGear(self, topGearMode)
     local bestResult = optimizedGear[1]
     if bestResult then
@@ -1951,7 +2160,7 @@ end
 function CraftSim.RecipeData:OptimizeProfit(options)
     options = options or {}
     if options.optimizeGear then
-        self:OptimizeGear(CraftSim.TOPGEAR:GetSimMode(CraftSim.TOPGEAR.SIM_MODES.PROFIT))
+        self:OptimizeGear(self:GetOptimizeGearMode())
     end
     if options.optimizeReagentOptions then
         self:OptimizeReagents(options.optimizeReagentOptions)
@@ -1976,30 +2185,23 @@ end
 function CraftSim.RecipeData:Optimize(options)
     options = options or {}
 
-    -- When using permutation-based finishing reagent optimisation, reagent and concentration
-    -- optimisation run per-permutation inside OptimizeFinishingReagentsPermutation, so we
-    -- must skip them here to avoid running them twice.
+    local optimizationTaskList = self:BuildOptimizationTaskList(options)
+    -- Must match BuildOptimizationTaskList: permutation mode skips the outer REAGENTS /
+    -- CONCENTRATION tasks and runs them per combination inside OptimizeFinishingReagentsPermutation.
     local usePermutation = options.optimizeFinishingReagentsOptions and
         options.optimizeFinishingReagentsOptions.permutationBased
-
-    local optimizationTaskList = {
-        options.optimizeGear and "GEAR",
-        (not usePermutation) and options.optimizeReagentOptions and "REAGENTS",
-        (not usePermutation) and self.concentrating and self.supportsQualities and options.optimizeConcentration and
-        "CONCENTRATION",
-        options.optimizeFinishingReagentsOptions and "FINISHING_REAGENTS",
-        options.optimizeSubRecipesOptions and "SUB_RECIPES",
-    }
 
     GUTIL.FrameDistributor {
         iterationTable = optimizationTaskList,
         finally = function()
-            options.finally()
+            if options.finally then
+                options.finally()
+            end
         end,
         continue = function(frameDistributorTasks, _, optimizationTask, _, _)
             if optimizationTask == "GEAR" then
                 Logger:LogDebug("Optimizing Gear..")
-                self:OptimizeGear(CraftSim.TOPGEAR:GetSimMode(CraftSim.TOPGEAR.SIM_MODES.PROFIT))
+                self:OptimizeGear(self:GetOptimizeGearMode())
                 frameDistributorTasks:Continue()
             elseif optimizationTask == "REAGENTS" then
                 Logger:LogDebug("Optimizing Reagents..")
@@ -2021,7 +2223,7 @@ function CraftSim.RecipeData:Optimize(options)
             elseif optimizationTask == "FINISHING_REAGENTS" then
                 local finOpts = options.optimizeFinishingReagentsOptions
                 Logger:LogDebug("Optimizing Finishing Reagents.. (permutation: " ..
-                tostring(finOpts.permutationBased) .. ")")
+                    tostring(finOpts.permutationBased) .. ")")
                 Logger:LogDebug("- includeLocked: " .. tostring(finOpts.includeLocked))
                 Logger:LogDebug("- includeSoulbound: " .. tostring(finOpts.includeSoulbound))
                 Logger:LogDebug("- onlyHighestQualitySoulbound: " .. tostring(finOpts.onlyHighestQualitySoulbound))
@@ -2271,75 +2473,70 @@ end
 
 --- Helper function to safely extract itemID from reagentInfo (handles both basic and quality reagents)
 ---@param reagentInfo table The reagent info from orderData.reagents
----@param recipeData CraftSim.RecipeData The recipe data containing reagentData
 ---@return number? itemID The itemID if found, nil otherwise
 function CraftSim.RecipeData:GetItemIDFromReagentInfo(reagentInfo)
+    return self:GetOrderReagentDescriptor(reagentInfo).itemID
+end
+
+--- Canonical CraftingReagent on a Blizzard `CraftingOrderReagentInfo` entry.
+---@param reagentInfo table
+---@return CraftingReagent?
+function CraftSim.RecipeData:GetOrderCraftingReagent(reagentInfo)
     if not reagentInfo then
         return nil
     end
-
-    -- Try various possible paths for quality reagents (handles different API structures)
+    -- Blizzard order view: reagentInfo.reagentInfo.reagent
+    if reagentInfo.reagentInfo and reagentInfo.reagentInfo.reagent then
+        return reagentInfo.reagentInfo.reagent
+    end
     if reagentInfo.reagent then
-        if reagentInfo.reagent.reagent and reagentInfo.reagent.reagent.itemID then
-            return reagentInfo.reagent.reagent.itemID
-        elseif reagentInfo.reagent.itemID then
-            return reagentInfo.reagent.itemID
+        if reagentInfo.reagent.reagent and (reagentInfo.reagent.reagent.itemID or reagentInfo.reagent.reagent.currencyID) then
+            return reagentInfo.reagent.reagent
+        end
+        if reagentInfo.reagent.itemID or reagentInfo.reagent.currencyID then
+            return reagentInfo.reagent
         end
     end
-
-    if reagentInfo.reagentInfo and reagentInfo.reagentInfo.reagent and reagentInfo.reagentInfo.reagent.itemID then
-        return reagentInfo.reagentInfo.reagent.itemID
-    end
-
-    -- Basic reagents (or any reagent without reagent field) use slotIndex to find the reagent in requiredReagents
-    if reagentInfo.slotIndex and self.reagentData then
-        local matchingReagent = CraftSim.GUTIL:Find(self.reagentData.requiredReagents, function(reagent)
-            return reagent.dataSlotIndex == reagentInfo.slotIndex
-        end)
-
-        if matchingReagent and matchingReagent.items and #matchingReagent.items > 0 then
-            return matchingReagent.items[1].item:GetItemID()
-        end
-    end
-
     return nil
 end
 
 --- Normalizes an order reagent entry into a simple descriptor.
 --- Blizzard's `orderData.reagents` shape differs between contexts; keep all extraction logic in one place.
 ---@param reagentInfo table The reagent info from orderData.reagents
----@return { dataSlotIndex: number?, itemID: number?, currencyID: number? } descriptor
+---@return { dataSlotIndex: number?, itemID: number?, currencyID: number?, slotIndex: number? } descriptor
 function CraftSim.RecipeData:GetOrderReagentDescriptor(reagentInfo)
     if not reagentInfo then
-        return { dataSlotIndex = nil, itemID = nil, currencyID = nil }
+        return { dataSlotIndex = nil, itemID = nil, currencyID = nil, slotIndex = nil }
     end
 
-    local dataSlotIndex = nil
-    if reagentInfo.reagent and reagentInfo.reagent.dataSlotIndex then
-        dataSlotIndex = reagentInfo.reagent.dataSlotIndex
-    elseif reagentInfo.reagentInfo and reagentInfo.reagentInfo.dataSlotIndex then
-        dataSlotIndex = reagentInfo.reagentInfo.dataSlotIndex
-    elseif reagentInfo.dataSlotIndex then
-        dataSlotIndex = reagentInfo.dataSlotIndex
-    elseif reagentInfo.slotIndex then
-        dataSlotIndex = reagentInfo.slotIndex
+    local slotIndex = reagentInfo.slotIndex
+    local craftingReagent = self:GetOrderCraftingReagent(reagentInfo)
+    local itemID = craftingReagent and craftingReagent.itemID
+    local currencyID = craftingReagent and craftingReagent.currencyID
+    if itemID == 0 then itemID = nil end
+    if currencyID == 0 then currencyID = nil end
+
+    local dataSlotIndex = reagentInfo.dataSlotIndex
+        or (reagentInfo.reagentInfo and reagentInfo.reagentInfo.dataSlotIndex)
+        or (reagentInfo.reagent and reagentInfo.reagent.dataSlotIndex)
+
+    -- slotIndex is the lua index into reagentSlotSchematics, not dataSlotIndex
+    if not dataSlotIndex and slotIndex and self.recipeSchematic then
+        local schematicSlot = self.recipeSchematic.reagentSlotSchematics[slotIndex]
+        dataSlotIndex = schematicSlot and schematicSlot.dataSlotIndex
     end
 
-    local currencyID = nil
-    if reagentInfo.reagent then
-        if reagentInfo.reagent.reagent and reagentInfo.reagent.reagent.currencyID then
-            currencyID = reagentInfo.reagent.reagent.currencyID
-        elseif reagentInfo.reagent.currencyID then
-            currencyID = reagentInfo.reagent.currencyID
+    if not itemID and not currencyID and dataSlotIndex and self.reagentData then
+        local matchingReagent = CraftSim.GUTIL:Find(self.reagentData.requiredReagents, function(reagent)
+            return reagent.dataSlotIndex == dataSlotIndex
+        end)
+
+        if matchingReagent and matchingReagent.items and #matchingReagent.items > 0 then
+            itemID = matchingReagent.items[1].item:GetItemID()
         end
     end
-    if not currencyID and reagentInfo.reagentInfo and reagentInfo.reagentInfo.reagent and reagentInfo.reagentInfo.reagent.currencyID then
-        currencyID = reagentInfo.reagentInfo.reagent.currencyID
-    end
 
-    local itemID = self:GetItemIDFromReagentInfo(reagentInfo)
-
-    return { dataSlotIndex = dataSlotIndex, itemID = itemID, currencyID = currencyID }
+    return { dataSlotIndex = dataSlotIndex, itemID = itemID, currencyID = currencyID, slotIndex = slotIndex }
 end
 
 --- Requires a hardware event
@@ -2404,8 +2601,9 @@ function CraftSim.RecipeData:CanCraft(amount)
     local isChargeRecipe = self.cooldownData.maxCharges > 0
 
     local concentrationAmount = math.huge
-    if self.concentrating and self.concentrationCost > 0 then
-        concentrationAmount = math.floor(self.concentrationData:GetCurrentAmount() / (self.concentrationCost * amount))
+    if self.concentrating and self.concentrationCost > 0 and self.concentrationData then
+        local cost = self.concentrationCost * amount
+        concentrationAmount = self.concentrationData:GetQueueableAmount(cost)
     end
 
     craftAbleAmount = math.min(craftAbleAmount, concentrationAmount)

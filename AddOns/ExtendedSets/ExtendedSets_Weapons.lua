@@ -6,25 +6,25 @@ local currToc = select(4,GetBuildInfo());
 local LINK_PIPE = "\124";
 
 --Name, (2,3,4,5)texleft, texright, textop, texbottom, (6)catID (for C_TransmogCollection.GetCategoryInfo), (7,8,9)default rotation, roll, pitch for weapon only, (10)default rotation for player,
---      (11,12)camSqDist Max(default),Min(nearer), (13,14) camDist Max,Min, (15,16) default pan y,z, (17, filled in during init) true/false if char can use weapontype
+--      (11,12)camSqDist Max(default),Min(nearer), (13) isMainHand, (14) UNUSED, (15,16) default pan y,z, (17, filled in during init) true/false if char can use weapontype
 local weaponType = {
-        {app.GetLocalizedString("Axe"),         0,50/256,0,50/256,               13,  3.14159,1.65332,1.17932,   --[[0.83756]]"rotMain",          9.8,3,     0,0,  0.0125,-0.0292 , nil},--, 0.83756},--
-        {app.GetLocalizedString("2hAxe"),       150/256,200/256,50/256,100/256,  20,  0.02999,4.80124,1.91959,   --[[0.83756]]"rotMain",          8.3,2.5,   0,0,  -0.0125,-0.0458, nil},--, 0.83756},--
-        {app.GetLocalizedString("Bow"),         50/256,100/256,0,50/256,         25,  3.19337,1.78959,1.18131,   --[[4.90207]]"rotBowOffShield",  10.75,2,   0,0,  -0.1292,-0.0583, nil},--, 4.90207},--
-        {app.GetLocalizedString("Xbow"),        100/256,150/256,0,50/256,        27,  0.44089,6.27829,6.26204,   --[[0.83756]]"rotXbow",          6,1.5,     0,0,  -0.0292,-0.3500, nil},--, 0.83756},--
-        {app.GetLocalizedString("Dagger"),      150/256,200/256,0,50/256,        16,  0.02999,4.80124,1.91959,   --[[0.83756]]"rotMain",          8.5,1.5,   0,0,  -0.0542,-0.0167, nil},--, 0.83756},--
-        {app.GetLocalizedString("Fist"),        0,50/256,50/256,100/256,         17,  1.60859,0.49721,0,         --[[1.20734]]"rotFistGlaive",    5.5,1,     0,0,  -0.0083,-0.0333, nil},--, 1.20734},--
-        {app.GetLocalizedString("Gun"),         50/256,100/256,50/256,100/256,   26,  1.51614,0.36139,0.02974,   --[[0.83756]]"rotMain",          10,2.5,    0,0,  0.0083,-0.0417 , nil},--, 0.83756},--
-        {app.GetLocalizedString("Mace"),        100/256,150/256,50/256,100/256,  15,  0.03400,1.49480,1.99144,   --[[0.83756]]"rotMain",          8.5,1.5,   0,0,  0.0667,0.1458  , nil},--, 0.83756},--
-        {app.GetLocalizedString("2hMace"),      100/256,150/256,150/256,200/256, 22,  PI,1.72046,1.17676,        --[[0.83756]]"rotMain",          10,2,      0,0,  -0.0542,-0.0375, nil},--, 0.83756},--
-        {app.GetLocalizedString("Off-hand"),    0,50/256,150/256,200/256,        19,  1.55363,0.36428,0.03324,   --[[4.90207]]"rotBowOffShield",  3.5,1.5,   0,0,  -0.0083,-0.0042, nil},--, 4.90207},--
-        {app.GetLocalizedString("Polearm"),     0,50/256,100/256,150/256,        24,  3.16159,1.56622,1.18920,   --[[0.83756]]"rotMain",          25,3,      0,0,  0.0125,-0.0875 , nil},--, 0.83756},--
-        {app.GetLocalizedString("Shield"),      200/256,250/256,0,50/256,        18,  3.55800,5.08359,1.12371,   --[[4.68874]]"rotBowOffShield",  9,2,       0,0,  0.0417,-0.0708 , nil},--, 4.68874},--
-        {app.GetLocalizedString("Staff"),       50/256,100/256,100/256,150/256,  23,  0,1.62987,1.99370,         --[[0.83756]]"rotMain",          19,2,      0,0,  -0.0208,0.0458 , nil},--, 0.83756},--
-        {app.GetLocalizedString("Sword"),       100/256,150/256,100/256,150/256, 14,  0.02134,4.79049,1.89257,   --[[0.83756]]"rotMain",          9.2,1.5,   0,0,  -0.0167,-0.0625, nil},--, 0.83756},--
-        {app.GetLocalizedString("2hSword"),     150/256,200/256,100/256,150/256, 21,  PI,4.77407,1.06717,        --[[0.83756]]"rotMain",          19,2,      0,0,  -0.0958,0.1875 , nil},--, 0.83756},--
-        {app.GetLocalizedString("Wand"),        50/256,100/256,150/256,200/256,  12,  3.20711,1.68403,1.18196,   --[[0.83756]]"rotMain",          5,1,       0,0,  0.0458,-0.0458 , nil},--, 0.83756},--
-        {app.GetLocalizedString("Warglaive"),   150/256,200/256,150/256,200/256, 28,  1.55045,0.49080,0.02431,   --[[1.20734]]"rotFistGlaive",    22,2,      0,0,  0.0083,0.0792  , nil},--, 1.20734},--
+        {app.GetLocalizedString("Axe"),         0,50/256,0,50/256,               13,  3.14159,1.65332,1.17932,   --[[0.83756]]"rotMain",          6*9.8,  3,     true, 0,  0.0125,-0.0292 , nil},--, 0.83756},--
+        {app.GetLocalizedString("2hAxe"),       150/256,200/256,50/256,100/256,  20,  0.02999,4.80124,1.91959,   --[[0.83756]]"rotMain",          6*8.3,  2.5,   true, 0,  -0.0125,-0.0458, nil},--, 0.83756},--
+        {app.GetLocalizedString("Bow"),         50/256,100/256,0,50/256,         25,  3.19337,1.78959,1.18131,   --[[4.90207]]"rotBowOffShield",  6*10.75,2,     false,0,  -0.1292,-0.0583, nil},--, 4.90207},--
+        {app.GetLocalizedString("Xbow"),        100/256,150/256,0,50/256,        27,  0.44089,6.27829,6.26204,   --[[0.83756]]"rotXbow",          6*6,    1.5,   true, 0,  -0.0292,-0.3500, nil},--, 0.83756},--
+        {app.GetLocalizedString("Dagger"),      150/256,200/256,0,50/256,        16,  0.02999,4.80124,1.91959,   --[[0.83756]]"rotMain",          6*8.5,  1.5,   true, 0,  -0.0542,-0.0167, nil},--, 0.83756},--
+        {app.GetLocalizedString("Fist"),        0,50/256,50/256,100/256,         17,  1.60859,0.49721,0,         --[[1.20734]]"rotFistGlaive",    6*5.5,  1,     true, 0,  -0.0083,-0.0333, nil},--, 1.20734},--
+        {app.GetLocalizedString("Gun"),         50/256,100/256,50/256,100/256,   26,  1.51614,0.36139,0.02974,   --[[0.83756]]"rotMain",          6*10,   2.5,   true, 0,  0.0083,-0.0417 , nil},--, 0.83756},--
+        {app.GetLocalizedString("Mace"),        100/256,150/256,50/256,100/256,  15,  0.03400,1.49480,1.99144,   --[[0.83756]]"rotMain",          6*8.5,  1.5,   true, 0,  0.0667,0.1458  , nil},--, 0.83756},--
+        {app.GetLocalizedString("2hMace"),      100/256,150/256,150/256,200/256, 22,  PI,1.72046,1.17676,        --[[0.83756]]"rotMain",          6*10,   2,     true, 0,  -0.0542,-0.0375, nil},--, 0.83756},--
+        {app.GetLocalizedString("Off-hand"),    0,50/256,150/256,200/256,        19,  1.55363,0.36428,0.03324,   --[[4.90207]]"rotBowOffShield",  6*3.5,  1.5,   false,0,  -0.0083,-0.0042, nil},--, 4.90207},--
+        {app.GetLocalizedString("Polearm"),     0,50/256,100/256,150/256,        24,  3.16159,1.56622,1.18920,   --[[0.83756]]"rotMain",          6*25,   3,     true, 0,  0.0125,-0.0875 , nil},--, 0.83756},--
+        {app.GetLocalizedString("Shield"),      200/256,250/256,0,50/256,        18,  3.55800,5.08359,1.12371,   --[[4.68874]]"rotBowOffShield",  6*9,    2,     false,0,  0.0417,-0.0708 , nil},--, 4.68874},--
+        {app.GetLocalizedString("Staff"),       50/256,100/256,100/256,150/256,  23,  0,1.62987,1.99370,         --[[0.83756]]"rotMain",          6*19,   2,     true, 0,  -0.0208,0.0458 , nil},--, 0.83756},--
+        {app.GetLocalizedString("Sword"),       100/256,150/256,100/256,150/256, 14,  0.02134,4.79049,1.89257,   --[[0.83756]]"rotMain",          6*9.2,  1.5,   true, 0,  -0.0167,-0.0625, nil},--, 0.83756},--
+        {app.GetLocalizedString("2hSword"),     150/256,200/256,100/256,150/256, 21,  PI,4.77407,1.06717,        --[[0.83756]]"rotMain",          6*19,   2,     true, 0,  -0.0958,0.1875 , nil},--, 0.83756},--
+        {app.GetLocalizedString("Wand"),        50/256,100/256,150/256,200/256,  12,  3.20711,1.68403,1.18196,   --[[0.83756]]"rotMain",          6*5,    1,     true, 0,  0.0458,-0.0458 , nil},--, 0.83756},--
+        {app.GetLocalizedString("Warglaive"),   150/256,200/256,150/256,200/256, 28,  1.55045,0.49080,0.02431,   --[[1.20734]]"rotFistGlaive",    6*22,   2,     true, 0,  0.0083,0.0792  , nil},--, 1.20734},--
   }
 
 local WeaponSetsCollectionFrame = CreateFrame("Frame", WeaponSetsCollectionFrame);
@@ -48,78 +48,80 @@ local expectingTransmogInfoUpdate = false;
 --Top of ModelFrameMixin.lua
 --Pan Limits, panValue is how quickly it pans.
 local ModelSettings = {
-	[1] =  { panMaxLeft = -0.25,  panMaxRight = 0.25,  panMaxTop = 0.3, panMaxBottom = -0.3, panValue = 15 },--Axe
-	[2] =  { panMaxLeft = -0.2,  panMaxRight = 0.2,  panMaxTop = 0.55, panMaxBottom = -0.4, panValue = 20 },--2hAxe
-	[3] =  { panMaxLeft = -0.4,  panMaxRight = 0.35,  panMaxTop = 0.8, panMaxBottom = -0.8, panValue = 30 },--Bow
-	[4] =  { panMaxLeft = -0.4,  panMaxRight = 0.4,  panMaxTop = 0.3, panMaxBottom = -1.0, panValue = 60 },--XBow
-	[5] =  { panMaxLeft = -0.4,  panMaxRight = 0.3, panMaxTop = 0.7, panMaxBottom = -0.7, panValue = 40 },--Dagger
-	[6] =  { panMaxLeft = -0.1,  panMaxRight = 0.1,  panMaxTop = 0.5, panMaxBottom = -0.6, panValue = 25 },--Fist
-	[7] =  { panMaxLeft = -0.7,  panMaxRight = 0.7,  panMaxTop = 0.2, panMaxBottom = -0.8, panValue = 70 },--Gun
-	[8] =  { panMaxLeft = -0.2,  panMaxRight = 0.35,  panMaxTop = 1.1, panMaxBottom = -0.5, panValue = 50 },--Mace
-	[9] =  { panMaxLeft = -0.4,  panMaxRight = 0.4,  panMaxTop = 0.8, panMaxBottom = -0.8, panValue = 55 },--2hMace
-	[10] = { panMaxLeft = -0.3,  panMaxRight = 0.3,  panMaxTop = 0.25, panMaxBottom = -0.4, panValue = 60 },--Off-hand
-	[11] = { panMaxLeft = -0.4,  panMaxRight = 0.45,  panMaxTop = 1.5, panMaxBottom = -1.5, panValue = 80 },--Polearm
-	[12] = { panMaxLeft = -0.45,  panMaxRight = 0.4,  panMaxTop = 0.6, panMaxBottom = -0.6, panValue = 70 },--Shield
-	[13] = { panMaxLeft = -0.3,  panMaxRight = 0.3,  panMaxTop = 1.0, panMaxBottom = -1.1, panValue = 60 },--Staff
-	[14] = { panMaxLeft = -0.3,  panMaxRight = 0.3,  panMaxTop = 0.7, panMaxBottom = -0.9, panValue = 60 },--Sword
-	[15] = { panMaxLeft = -0.3,  panMaxRight = 0.3,  panMaxTop = 1.6, panMaxBottom = -0.9, panValue = 60 },--2hSword
-	[16] = { panMaxLeft = -0.3,  panMaxRight = 0.3,  panMaxTop = 0.7, panMaxBottom = -0.7, panValue = 40 },--Wand
-	[17] = { panMaxLeft = -1.0,  panMaxRight = 1.0,  panMaxTop = 0.7, panMaxBottom = -0.7, panValue = 50 },--Warglaive
+	[1] =  { panMaxLeft = -0.25,  panMaxRight = 0.25,  panMaxTop = 0.3,  panMaxBottom = -0.3, panValue = 15 },--Axe
+	[2] =  { panMaxLeft = -0.2,   panMaxRight = 0.2,   panMaxTop = 0.55, panMaxBottom = -0.4, panValue = 20 },--2hAxe
+	[3] =  { panMaxLeft = -0.4,   panMaxRight = 0.35,  panMaxTop = 0.8,  panMaxBottom = -0.8, panValue = 30 },--Bow
+	[4] =  { panMaxLeft = -0.4,   panMaxRight = 0.4,   panMaxTop = 0.3,  panMaxBottom = -1.0, panValue = 60 },--XBow
+	[5] =  { panMaxLeft = -0.4,   panMaxRight = 0.3,   panMaxTop = 0.7,  panMaxBottom = -0.7, panValue = 40 },--Dagger
+	[6] =  { panMaxLeft = -0.1,   panMaxRight = 0.1,   panMaxTop = 0.5,  panMaxBottom = -0.6, panValue = 25 },--Fist
+	[7] =  { panMaxLeft = -0.7,   panMaxRight = 0.7,   panMaxTop = 0.2,  panMaxBottom = -0.8, panValue = 70 },--Gun
+	[8] =  { panMaxLeft = -0.2,   panMaxRight = 0.35,  panMaxTop = 1.1,  panMaxBottom = -0.5, panValue = 50 },--Mace
+	[9] =  { panMaxLeft = -0.4,   panMaxRight = 0.4,   panMaxTop = 0.8,  panMaxBottom = -0.8, panValue = 55 },--2hMace
+	[10] = { panMaxLeft = -0.3,   panMaxRight = 0.3,   panMaxTop = 0.25, panMaxBottom = -0.4, panValue = 60 },--Off-hand
+	[11] = { panMaxLeft = -0.4,   panMaxRight = 0.45,  panMaxTop = 1.5,  panMaxBottom = -1.5, panValue = 80 },--Polearm
+	[12] = { panMaxLeft = -0.45,  panMaxRight = 0.4,   panMaxTop = 0.6,  panMaxBottom = -0.6, panValue = 70 },--Shield
+	[13] = { panMaxLeft = -0.3,   panMaxRight = 0.3,   panMaxTop = 1.0,  panMaxBottom = -1.1, panValue = 60 },--Staff
+	[14] = { panMaxLeft = -0.3,   panMaxRight = 0.3,   panMaxTop = 0.7,  panMaxBottom = -0.9, panValue = 60 },--Sword
+	[15] = { panMaxLeft = -0.3,   panMaxRight = 0.3,   panMaxTop = 1.6,  panMaxBottom = -0.9, panValue = 60 },--2hSword
+	[16] = { panMaxLeft = -0.3,   panMaxRight = 0.3,   panMaxTop = 0.7,  panMaxBottom = -0.7, panValue = 40 },--Wand
+	[17] = { panMaxLeft = -1.0,   panMaxRight = 1.0,   panMaxTop = 0.7,  panMaxBottom = -0.7, panValue = 50 },--Warglaive
   
-	["HumanMale"] =       { panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 38, rotMain = 1.15, rotBowOffShield = 4.95, rotXbow = 0.82, rotFistGlaive = 1.32 },
-	["HumanFemale"] =     { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.2, panValue = 45, rotMain = 1.18, rotBowOffShield = 4.84, rotXbow = 1.01, rotFistGlaive = 1.47 },
-	["OrcMale"] =         { panMaxLeft = -0.7, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 30, rotMain = 0.90, rotBowOffShield = 4.72, rotXbow = 0.86, rotFistGlaive = 1.20 },
-	["OrcFemale"] =       { panMaxLeft = -0.4, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 37, rotMain = 1.02, rotBowOffShield = 4.73, rotXbow = 0.83, rotFistGlaive = 1.24 },
-	["DwarfMale"] =       { panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 44, rotMain = 1.10, rotBowOffShield = 4.90, rotXbow = 1.03, rotFistGlaive = 1.30 },
-	["DwarfFemale"] =     { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
-	["NightElfMale"] =    { panMaxLeft = -0.5, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 30, rotMain = 1.27, rotBowOffShield = 4.84, rotXbow = 1.12, rotFistGlaive = 1.52 },
-	["NightElfFemale"] =  { panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.4, panMaxBottom = -0.4, panValue = 33, rotMain = 1.38, rotBowOffShield = 4.82, rotXbow = 1.23, rotFistGlaive = 1.53 },
-	["ScourgeMale"] =     { panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.1, panMaxBottom = -0.3, panValue = 35, rotMain = 1.47, rotBowOffShield = 5.34, rotXbow = 1.33, rotFistGlaive = 1.73 },
-	["ScourgeFemale"] =   { panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 1.1, panMaxBottom = -0.3, panValue = 36, rotMain = 1.15, rotBowOffShield = 4.92, rotXbow = 1.07, rotFistGlaive = 1.42 },
-	["TaurenMale"] =      { panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, panValue = 31, rotMain = 1.01, rotBowOffShield = 4.98, rotXbow = 0.98, rotFistGlaive = 1.30 },
-	["TaurenFemale"] =    { panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 32, rotMain = 1.00, rotBowOffShield = 5.05, rotXbow = 0.85, rotFistGlaive = 1.31 },
-	["GnomeMale"] =       { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, panValue = 52, rotMain = 1.18, rotBowOffShield = 4.82, rotXbow = 0.99, rotFistGlaive = 1.41 },
-	["GnomeFemale"] =     { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, panValue = 60, rotMain = 1.02, rotBowOffShield = 4.89, rotXbow = 0.85, rotFistGlaive = 1.35 },
-	["TrollMale"] =       { panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 27, rotMain = 1.05, rotBowOffShield = 4.90, rotXbow = 0.94, rotFistGlaive = 1.37 },
-	["TrollFemale"] =     { panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 31, rotMain = 1.08, rotBowOffShield = 4.90, rotXbow = 0.95, rotFistGlaive = 1.38 },
-	["GoblinMale"] =      { panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 0.7, panMaxBottom = -0.2, panValue = 43, rotMain = 1.42, rotBowOffShield = 4.80, rotXbow = 1.27, rotFistGlaive = 1.59 },
-	["GoblinFemale"] =    { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.7, panMaxBottom = -0.3, panValue = 43, rotMain = 1.15, rotBowOffShield = 5.05, rotXbow = 0.97, rotFistGlaive = 1.52 },
-	["BloodElfMale"] =    { panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, panValue = 36, rotMain = 1.39, rotBowOffShield = 5.05, rotXbow = 1.29, rotFistGlaive = 1.61 },
-	["BloodElfFemale"] =  { panMaxLeft = -0.3, panMaxRight = 0.2, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 38, rotMain = 1.05, rotBowOffShield = 4.66, rotXbow = 0.82, rotFistGlaive = 1.30 },
-	["DraeneiMale"] =     { panMaxLeft = -0.6, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, panValue = 28, rotMain = 1.01, rotBowOffShield = 4.83, rotXbow = 0.97, rotFistGlaive = 1.27 },
-	["DraeneiFemale"] =   { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.4, panMaxBottom = -0.3, panValue = 31, rotMain = 1.22, rotBowOffShield = 5.03, rotXbow = 1.07, rotFistGlaive = 1.52 },
-	["WorgenMale"] =      { panMaxLeft = -0.6, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.4, panValue = 25, rotMain = 1.14, rotBowOffShield = 4.82, rotXbow = 1.10, rotFistGlaive = 1.34 },
-	["WorgenMaleAlt"] =   { panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, panValue = 37, rotMain = 1.10, rotBowOffShield = 4.88, rotXbow = 0.85, rotFistGlaive = 1.34 },
-	["WorgenFemale"] =    { panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, panValue = 25, rotMain = 1.67, rotBowOffShield = 5.00, rotXbow = 1.46, rotFistGlaive = 1.77 },
-	["WorgenFemaleAlt"] = { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.2, panValue = 45, rotMain = 1.12, rotBowOffShield = 4.85, rotXbow = 1.14, rotFistGlaive = 1.45 },
-	["PandarenMale"] =    { panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, panValue = 31, rotMain = 1.03, rotBowOffShield = 4.82, rotXbow = 0.97, rotFistGlaive = 1.32 },
-	["PandarenFemale"] =  { panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 32, rotMain = 1.12, rotBowOffShield = 5.18, rotXbow = 0.95, rotFistGlaive = 1.52 },	
-	["NightborneMale"] =  { panMaxLeft = -0.5, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 30, rotMain = 1.18, rotBowOffShield = 4.82, rotXbow = 1.04, rotFistGlaive = 1.44 },
-	["NightborneFemale"] ={ panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.4, panMaxBottom = -0.4, panValue = 33, rotMain = 1.55, rotBowOffShield = 4.80, rotXbow = 1.42, rotFistGlaive = 1.85 },
-	["HighmountainTaurenMale"] =   { panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, panValue = 31, rotMain = 1.05, rotBowOffShield = 4.86, rotXbow = 0.95, rotFistGlaive = 1.32 },
-	["HighmountainTaurenFemale"] = { panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 32, rotMain = 1.02, rotBowOffShield = 5.00, rotXbow = 0.88, rotFistGlaive = 1.27 },
-	["VoidElfMale"] =     { panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, panValue = 36, rotMain = 1.42, rotBowOffShield = 5.05, rotXbow = 1.30, rotFistGlaive = 1.60 },
-	["VoidElfFemale"] =   { panMaxLeft = -0.3, panMaxRight = 0.2, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 38, rotMain = 0.95, rotBowOffShield = 4.80, rotXbow = 1.07, rotFistGlaive = 1.47 },
-	["LightforgedDraeneiMale"] =   { panMaxLeft = -0.6, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, panValue = 28, rotMain = 1.10, rotBowOffShield = 4.78, rotXbow = 0.94, rotFistGlaive = 1.27 },
-	["LightforgedDraeneiFemale"] = { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.4, panMaxBottom = -0.3, panValue = 31, rotMain = 1.27, rotBowOffShield = 4.93, rotXbow = 1.12, rotFistGlaive = 1.49 },
-	["MagharOrcMale"] =   { panMaxLeft = -0.7, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 30, rotMain = 0.97, rotBowOffShield = 4.53, rotXbow = 0.87, rotFistGlaive = 1.20 },
-	["MagharOrcFemale"] = { panMaxLeft = -0.4, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 37, rotMain = 1.04, rotBowOffShield = 4.74, rotXbow = 0.80, rotFistGlaive = 1.20 },
-	["DarkIronDwarfMale"] =   { panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 44, rotMain = 0.96, rotBowOffShield = 4.85, rotXbow = 0.94, rotFistGlaive = 1.28 },
-	["DarkIronDwarfFemale"] = { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 47, rotMain = 1.25, rotBowOffShield = 4.70, rotXbow = 1.01, rotFistGlaive = 1.53 },
-	["KulTiranMale"] =    { panMaxLeft = -0.6, panMaxRight = 0.7, panMaxTop = 1.5, panMaxBottom = -0.6, panValue = 38, rotMain = 1.39, rotBowOffShield = 5.23, rotXbow = 1.42, rotFistGlaive = 1.62 },
-	["KulTiranFemale"] =  { panMaxLeft = -0.6, panMaxRight = 0.7, panMaxTop = 1.5, panMaxBottom = -0.6, panValue = 38, rotMain = 1.15, rotBowOffShield = 4.90, rotXbow = 1.21, rotFistGlaive = 1.44 },
-	["ZandalariTrollMale"] =  { panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 27, rotMain = 1.42, rotBowOffShield = 5.22, rotXbow = 1.36, rotFistGlaive = 1.67 },
-	["ZandalariTrollFemale"] ={ panMaxLeft = -0.4, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 31, rotMain = 1.60, rotBowOffShield = 4.91, rotXbow = 5.11, rotFistGlaive = 1.90 },
-	["VulperaMale"] =     { panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 0.7, panMaxBottom = -0.2, panValue = 43, rotMain = 1.21, rotBowOffShield = 5.10, rotXbow = 1.11, rotFistGlaive = 1.42 },
-	["VulperaFemale"] =   { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.7, panMaxBottom = -0.3, panValue = 43, rotMain = 1.25, rotBowOffShield = 5.02, rotXbow = 1.04, rotFistGlaive = 1.50 },
-	["MechagnomeMale"] =  { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, panValue = 52, rotMain = 1.10, rotBowOffShield = 4.85, rotXbow = 0.91, rotFistGlaive = 1.42 },
-	["MechagnomeFemale"] ={ panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, panValue = 60, rotMain = 0.95, rotBowOffShield = 4.90, rotXbow = 0.83, rotFistGlaive = 1.42 },
-	["DracthyrMale"] =    { panMaxLeft = 0, panMaxRight = 0, panMaxTop = 0, panMaxBottom = 0, panValue = 52, rotMain = 0.98, rotBowOffShield = 5.14, rotXbow = 0.78, rotFistGlaive = 1.07 },
-	["DracthyrFemale"] =  { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, panValue = 60, rotMain = 0.87, rotBowOffShield = 4.96, rotXbow = 0.93, rotFistGlaive = 1.15 },
-	["DracthyrMaleAlt"] = { panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, panValue = 36, rotMain = 1.40, rotBowOffShield = 4.92, rotXbow = 1.43, rotFistGlaive = 1.65 },
-	["DracthyrFemaleAlt"]={ panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.2, panValue = 45, rotMain = 1.17, rotBowOffShield = 4.68, rotXbow = 1.06, rotFistGlaive = 1.47 },
-	["EarthenDwarfMale"] =       { panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 44, rotMain = 1.10, rotBowOffShield = 4.90, rotXbow = 1.03, rotFistGlaive = 1.30 },
-	["EarthenDwarfFemale"] =     { panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
+	["HumanMale"] =                { initX = 4.05, initY = -0.27, initZ = 1.25, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 38, rotMain = 1.15, rotBowOffShield = 4.95, rotXbow = 0.82, rotFistGlaive = 1.32 },
+	["HumanFemale"] =              { initX = 3.50, initY = -0.25, initZ = 1.15, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.2, ]]panValue = 45, rotMain = 1.18, rotBowOffShield = 4.84, rotXbow = 1.01, rotFistGlaive = 1.47 },
+	["OrcMale"] =                  { initX = 5.00, initY = -0.38, initZ = 1.50, --[[panMaxLeft = -0.7, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 30, rotMain = 0.90, rotBowOffShield = 4.72, rotXbow = 0.86, rotFistGlaive = 1.20 },
+	["OrcFemale"] =                { initX = 4.00, initY = -0.30, initZ = 1.25, --[[panMaxLeft = -0.4, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 37, rotMain = 1.02, rotBowOffShield = 4.73, rotXbow = 0.83, rotFistGlaive = 1.24 },
+	["DwarfMale"] =                { initX = 3.15, initY = -0.21, initZ = 0.95, --[[panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 44, rotMain = 1.10, rotBowOffShield = 4.90, rotXbow = 1.03, rotFistGlaive = 1.30 },
+	["DwarfFemale"] =              { initX = 3.15, initY = -0.22, initZ = 0.95, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
+	["NightElfMale"] =             { initX = 4.50, initY = -0.33, initZ = 1.47, --[[panMaxLeft = -0.5, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, ]]panValue = 30, rotMain = 1.27, rotBowOffShield = 4.84, rotXbow = 1.12, rotFistGlaive = 1.52 },
+	["NightElfFemale"] =           { initX = 4.50, initY = -0.30, initZ = 1.35, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.4, panMaxBottom = -0.4, ]]panValue = 33, rotMain = 1.38, rotBowOffShield = 4.82, rotXbow = 1.23, rotFistGlaive = 1.53 },
+	["ScourgeMale"] =              { initX = 3.50, initY = -0.40, initZ = 1.12, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.1, panMaxBottom = -0.3, ]]panValue = 35, rotMain = 1.47, rotBowOffShield = 5.34, rotXbow = 1.33, rotFistGlaive = 1.73 },
+	["ScourgeFemale"] =            { initX = 3.60, initY = -0.27, initZ = 1.12, --[[panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 1.1, panMaxBottom = -0.3, ]]panValue = 36, rotMain = 1.15, rotBowOffShield = 4.92, rotXbow = 1.07, rotFistGlaive = 1.42 },
+	["TaurenMale"] =               { initX = 6.20, initY = -0.45, initZ = 1.92, --[[panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, ]]panValue = 31, rotMain = 1.01, rotBowOffShield = 4.98, rotXbow = 0.98, rotFistGlaive = 1.30 },
+	["TaurenFemale"] =             { initX = 5.60, initY = -0.39, initZ = 1.77, --[[panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, ]]panValue = 32, rotMain = 1.00, rotBowOffShield = 5.05, rotXbow = 0.85, rotFistGlaive = 1.31 },
+	["GnomeMale"] =                { initX = 2.75, initY = -0.20, initZ = 0.85, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, ]]panValue = 52, rotMain = 1.18, rotBowOffShield = 4.82, rotXbow = 0.99, rotFistGlaive = 1.41 },
+	["GnomeFemale"] =              { initX = 2.75, initY = -0.21, initZ = 0.85, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, ]]panValue = 60, rotMain = 1.02, rotBowOffShield = 4.89, rotXbow = 0.85, rotFistGlaive = 1.35 },
+	["TrollMale"] =                { initX = 4.70, initY = -0.26, initZ = 1.44, --[[panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, ]]panValue = 27, rotMain = 1.05, rotBowOffShield = 4.90, rotXbow = 0.94, rotFistGlaive = 1.37 },
+	["TrollFemale"] =              { initX = 4.50, initY = -0.39, initZ = 1.45, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.5, panMaxBottom = -0.4, ]]panValue = 31, rotMain = 1.08, rotBowOffShield = 4.90, rotXbow = 0.95, rotFistGlaive = 1.38 },
+	["GoblinMale"] =               { initX = 3.05, initY = -0.24, initZ = 0.85, --[[panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 0.7, panMaxBottom = -0.2, ]]panValue = 43, rotMain = 1.42, rotBowOffShield = 4.80, rotXbow = 1.27, rotFistGlaive = 1.59 },
+	["GoblinFemale"] =             { initX = 3.15, initY = -0.23, initZ = 0.95, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.7, panMaxBottom = -0.3, ]]panValue = 43, rotMain = 1.15, rotBowOffShield = 5.05, rotXbow = 0.97, rotFistGlaive = 1.52 },
+	["BloodElfMale"] =             { initX = 4.20, initY = -0.39, initZ = 1.30, --[[panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, ]]panValue = 36, rotMain = 1.39, rotBowOffShield = 5.05, rotXbow = 1.29, rotFistGlaive = 1.61 },
+	["BloodElfFemale"] =           { initX = 3.70, initY = -0.27, initZ = 1.15, --[[panMaxLeft = -0.3, panMaxRight = 0.2, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 38, rotMain = 1.05, rotBowOffShield = 4.66, rotXbow = 0.82, rotFistGlaive = 1.30 },
+	["DraeneiMale"] =              { initX = 5.00, initY = -0.38, initZ = 1.50, --[[panMaxLeft = -0.6, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, ]]panValue = 28, rotMain = 1.01, rotBowOffShield = 4.83, rotXbow = 0.97, rotFistGlaive = 1.27 },
+	["DraeneiFemale"] =            { initX = 4.60, initY = -0.30, initZ = 1.40, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.4, panMaxBottom = -0.3, ]]panValue = 31, rotMain = 1.22, rotBowOffShield = 5.03, rotXbow = 1.07, rotFistGlaive = 1.52 },
+	["WorgenMale"] =               { initX = 5.20, initY = -0.35, initZ = 1.55, --[[panMaxLeft = -0.6, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.4, ]]panValue = 25, rotMain = 1.14, rotBowOffShield = 4.82, rotXbow = 1.10, rotFistGlaive = 1.34 },
+	["WorgenMaleAlt"] =            { initX = 4.00, initY = -0.28, initZ = 1.25, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, ]]panValue = 37, rotMain = 1.10, rotBowOffShield = 4.88, rotXbow = 0.85, rotFistGlaive = 1.34 },
+	["WorgenFemale"] =             { initX = 4.50, initY = -0.36, initZ = 1.45, --[[panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, ]]panValue = 25, rotMain = 1.67, rotBowOffShield = 5.00, rotXbow = 1.46, rotFistGlaive = 1.77 },
+	["WorgenFemaleAlt"] =          { initX = 3.50, initY = -0.25, initZ = 1.15, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.2, ]]panValue = 45, rotMain = 1.12, rotBowOffShield = 4.85, rotXbow = 1.14, rotFistGlaive = 1.45 },
+	["PandarenMale"] =             { initX = 4.55, initY = -0.34, initZ = 1.45, --[[panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, ]]panValue = 31, rotMain = 1.03, rotBowOffShield = 4.82, rotXbow = 0.97, rotFistGlaive = 1.32 },
+	["PandarenFemale"] =           { initX = 4.60, initY = -0.33, initZ = 1.40, --[[panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, ]]panValue = 32, rotMain = 1.12, rotBowOffShield = 5.18, rotXbow = 0.95, rotFistGlaive = 1.52 },	
+	["NightborneMale"] =           { initX = 4.60, initY = -0.33, initZ = 1.42, --[[panMaxLeft = -0.5, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, ]]panValue = 30, rotMain = 1.18, rotBowOffShield = 4.82, rotXbow = 1.04, rotFistGlaive = 1.44 },
+	["NightborneFemale"] =         { initX = 4.35, initY = -0.37, initZ = 1.35, --[[panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.4, panMaxBottom = -0.4, ]]panValue = 33, rotMain = 1.55, rotBowOffShield = 4.80, rotXbow = 1.42, rotFistGlaive = 1.85 },
+	["HighmountainTaurenMale"] =   { initX = 6.20, initY = -0.43, initZ = 1.92, --[[panMaxLeft = -0.7, panMaxRight = 0.9, panMaxTop = 1.1, panMaxBottom = -0.5, ]]panValue = 31, rotMain = 1.05, rotBowOffShield = 4.86, rotXbow = 0.95, rotFistGlaive = 1.32 },
+	["HighmountainTaurenFemale"] = { initX = 5.60, initY = -0.39, initZ = 1.77, --[[panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, ]]panValue = 32, rotMain = 1.02, rotBowOffShield = 5.00, rotXbow = 0.88, rotFistGlaive = 1.27 },
+	["VoidElfMale"] =              { initX = 3.85, initY = -0.37, initZ = 1.24, --[[panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, ]]panValue = 36, rotMain = 1.42, rotBowOffShield = 5.05, rotXbow = 1.30, rotFistGlaive = 1.60 },
+	["VoidElfFemale"] =            { initX = 4.00, initY = -0.28, initZ = 1.30, --[[panMaxLeft = -0.3, panMaxRight = 0.2, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 38, rotMain = 0.95, rotBowOffShield = 4.80, rotXbow = 1.07, rotFistGlaive = 1.47 },
+	["LightforgedDraeneiMale"] =   { initX = 5.00, initY = -0.35, initZ = 1.55, --[[panMaxLeft = -0.6, panMaxRight = 0.6, panMaxTop = 1.4, panMaxBottom = -0.4, ]]panValue = 28, rotMain = 1.10, rotBowOffShield = 4.78, rotXbow = 0.94, rotFistGlaive = 1.27 },
+	["LightforgedDraeneiFemale"] = { initX = 4.60, initY = -0.29, initZ = 1.40, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 1.4, panMaxBottom = -0.3, ]]panValue = 31, rotMain = 1.27, rotBowOffShield = 4.93, rotXbow = 1.12, rotFistGlaive = 1.49 },
+	["MagharOrcMale"] =            { initX = 4.60, initY = -0.36, initZ = 1.40, --[[panMaxLeft = -0.7, panMaxRight = 0.8, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 30, rotMain = 0.97, rotBowOffShield = 4.53, rotXbow = 0.87, rotFistGlaive = 1.20 },
+	["MagharOrcFemale"] =          { initX = 3.85, initY = -0.28, initZ = 1.24, --[[panMaxLeft = -0.4, panMaxRight = 0.3, panMaxTop = 1.2, panMaxBottom = -0.3, ]]panValue = 37, rotMain = 1.04, rotBowOffShield = 4.74, rotXbow = 0.80, rotFistGlaive = 1.20 },
+	["DarkIronDwarfMale"] =        { initX = 3.35, initY = -0.22, initZ = 0.99, --[[panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 44, rotMain = 0.96, rotBowOffShield = 4.85, rotXbow = 0.94, rotFistGlaive = 1.28 },
+	["DarkIronDwarfFemale"] =      { initX = 3.05, initY = -0.23, initZ = 0.95, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 47, rotMain = 1.25, rotBowOffShield = 4.70, rotXbow = 1.01, rotFistGlaive = 1.53 },
+	["KulTiranMale"] =             { initX = 5.00, initY = -0.35, initZ = 1.49, --[[panMaxLeft = -0.6, panMaxRight = 0.7, panMaxTop = 1.5, panMaxBottom = -0.6, ]]panValue = 38, rotMain = 1.39, rotBowOffShield = 5.23, rotXbow = 1.42, rotFistGlaive = 1.62 },
+	["KulTiranFemale"] =           { initX = 4.50, initY = -0.30, initZ = 1.45, --[[panMaxLeft = -0.6, panMaxRight = 0.7, panMaxTop = 1.5, panMaxBottom = -0.6, ]]panValue = 38, rotMain = 1.15, rotBowOffShield = 4.90, rotXbow = 1.21, rotFistGlaive = 1.44 },
+	["ZandalariTrollMale"] =       { initX = 5.50, initY = -0.47, initZ = 1.72, --[[panMaxLeft = -0.5, panMaxRight = 0.6, panMaxTop = 1.3, panMaxBottom = -0.4, ]]panValue = 27, rotMain = 1.42, rotBowOffShield = 5.22, rotXbow = 1.36, rotFistGlaive = 1.67 },
+	["ZandalariTrollFemale"] =     { initX = 5.20, initY = -0.47, initZ = 1.60, --[[panMaxLeft = -0.4, panMaxRight = 0.5, panMaxTop = 1.5, panMaxBottom = -0.4, ]]panValue = 31, rotMain = 1.60, rotBowOffShield = 4.91, rotXbow = 5.11, rotFistGlaive = 1.90 },
+	["VulperaMale"] =              { initX = 3.00, initY = -0.23, initZ = 0.95, --[[panMaxLeft = -0.3, panMaxRight = 0.4, panMaxTop = 0.7, panMaxBottom = -0.2, ]]panValue = 43, rotMain = 1.21, rotBowOffShield = 5.10, rotXbow = 1.11, rotFistGlaive = 1.42 },
+	["VulperaFemale"] =            { initX = 3.00, initY = -0.27, initZ = 0.95, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.7, panMaxBottom = -0.3, ]]panValue = 43, rotMain = 1.25, rotBowOffShield = 5.02, rotXbow = 1.04, rotFistGlaive = 1.50 },
+	["MechagnomeMale"] =           { initX = 2.65, initY = -0.20, initZ = 0.75, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, ]]panValue = 52, rotMain = 1.10, rotBowOffShield = 4.85, rotXbow = 0.91, rotFistGlaive = 1.42 },
+	["MechagnomeFemale"] =         { initX = 2.75, initY = -0.21, initZ = 0.85, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.5, panMaxBottom = -0.2, ]]panValue = 60, rotMain = 0.95, rotBowOffShield = 4.90, rotXbow = 0.83, rotFistGlaive = 1.42 },
+	["DracthyrMale"] =             { initX = 6.00, initY = -0.43, initZ = 1.70, --[[panMaxLeft = -1.8, panMaxRight = 3.0, panMaxTop = 1.0, panMaxBottom = -1.0, ]]panValue = 36, rotMain = 0.98, rotBowOffShield = 5.14, rotXbow = 0.78, rotFistGlaive = 1.07 },
+	["DracthyrFemale"] =           { initX = 6.00, initY = -0.42, initZ = 1.70, --[[panMaxLeft = -0.8, panMaxRight = 0.8, panMaxTop = 1.85, panMaxBottom = 0,   ]]panValue = 53, rotMain = 0.93, rotBowOffShield = 4.96, rotXbow = 0.93, rotFistGlaive = 1.15 },
+	["DracthyrMaleAlt"] =          { initX = 4.00, initY = -0.40, initZ = 1.25, --[[panMaxLeft = -1.8, panMaxRight = 3.0, panMaxTop = 1.3, panMaxBottom = -0.3, ]]panValue = 36, rotMain = 1.40, rotBowOffShield = 4.92, rotXbow = 1.43, rotFistGlaive = 1.65 },
+	["DracthyrFemaleAlt"]=         { initX = 4.00, initY = -0.28, initZ = 1.20, --[[panMaxLeft = -0.8, panMaxRight = 0.8, panMaxTop = 1.25, panMaxBottom = 0,   ]]panValue = 45, rotMain = 1.17, rotBowOffShield = 4.68, rotXbow = 1.06, rotFistGlaive = 1.47 },
+	["EarthenDwarfMale"] =         { initX = 3.85, initY = -0.27, initZ = 1.15, --[[panMaxLeft = -0.4, panMaxRight = 0.6, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 44, rotMain = 1.10, rotBowOffShield = 4.90, rotXbow = 1.03, rotFistGlaive = 1.30 },
+	["EarthenDwarfFemale"] =       { initX = 3.40, initY = -0.25, initZ = 1.05, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
+	["HarronirMale"] =             { initX = 4.50, initY = -0.32, initZ = 1.40, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
+	["HarronirFemale"] =           { initX = 4.50, initY = -0.34, initZ = 1.35, --[[panMaxLeft = -0.3, panMaxRight = 0.3, panMaxTop = 0.9, panMaxBottom = -0.2, ]]panValue = 47, rotMain = 1.12, rotBowOffShield = 4.80, rotXbow = 1.06, rotFistGlaive = 1.45 },
 }
 local _,playerRaceSex = UnitRace("player");
 if ( UnitSex("player") == 2 ) then
@@ -670,7 +672,6 @@ local function SetButtonData(button, set)
   
   button.IconFrame:Show();
   button.IconFrame:SetIconTexture(GetIconForSet(set.setID));
-  button.IconFrame:SetIconCoverShown(not setIsShown);
   button.IconFrame:SetIconDesaturation((setInfo.bestCompleted == 0) and 1 or 0);
   button.IconFrame:SetFavoriteIconShown(set.favoriteSetID);
 
@@ -681,7 +682,15 @@ local function SetButtonData(button, set)
   --Setting if special apperance needed for newness or selectedness.
   
   button.New:SetShown(IsBaseSetNew(set.setID));
+  
+  --yellow glow above set name
   button.SelectedTexture:SetShown(setIsShown);
+  --dimming the icon
+  if ExS_Settings.wepInvertSelectionDimming then
+    button.IconFrame:SetIconCoverShown(setIsShown);
+  else
+    button.IconFrame:SetIconCoverShown(not setIsShown);
+  end
   
   
   local setProgWidth = SET_PROGRESS_BAR_MAX_WIDTH / (1.1 * setInfo.numSets - 0.1);
@@ -1143,6 +1152,7 @@ end
 --Variants Drop Down
 local function OpenVariantSetsDropDown(owner, root)
   if not (WeaponSetsCollectionFrame:IsShown() and AllSets) then return; end
+  if not WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet or WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet == 0 then return; end
   
 	local variantSets = VariantSets[AllSets[WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet].label];
   local comp = function(a,b) if a.setID > b.setID then return true; else return false; end end
@@ -1350,7 +1360,7 @@ local function OpenWeaponSetsFilterDropDown(owner, root)
           else
             WeaponSetsCollectionFrame.RightFrame.Model:Dress();
           end
-          WeaponSetsCollectionFrame.initUndress = true;
+          --WeaponSetsCollectionFrame.initUndress = true;
             
           WeaponSetsCollectionFrame.SelectWeapon()
         end
@@ -1381,6 +1391,16 @@ local function OpenWeaponSetsFilterDropDown(owner, root)
       function() return ExS_Settings.flipNameAndLabel end,
       function()
           ExS_Settings.flipNameAndLabel = not ExS_Settings.flipNameAndLabel;
+          SelectSet(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet);
+        end
+    )
+  button:SetResponse(MenuResponse.Refresh)
+  
+    --Invert the dimming for the set's icon in the left list
+  button = root:CreateCheckbox(app.GetLocalizedString("Wep_InvertSetSelectionDimming"),
+      function() return ExS_Settings.wepInvertSelectionDimming end,
+      function()
+          ExS_Settings.wepInvertSelectionDimming = not ExS_Settings.wepInvertSelectionDimming;
           SelectSet(WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet);
         end
     )
@@ -1510,55 +1530,88 @@ local function SetPose()
   if WeaponSetsCollectionFrame.RightFrame.SwapPose.inPose then
     local actWep = WeaponSetsCollectionFrame.RightFrame.activeWeapon;
     if actWep == 3 then --bow
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(105, 0, 0);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(105, 0, 0);
     elseif actWep == 4 then --xbow
-      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(48);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(48,0,0);
     elseif actWep == 7 then --gun
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(49, 0, 0);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(49, 0, 0);
     elseif actWep == 2 or actWep == 9 then --2h mace and axe
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(656,0,650);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(656,0,650);
     elseif actWep == 6 then --fist
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(118,0,0);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(118,0,0);
     elseif actWep == 11 then --polearm
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(86,2,390);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(86,2,390);
     else
-      WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(120, 0, 0);
+      --WeaponSetsCollectionFrame.RightFrame.Model:FreezeAnimation(120, 0, 0);
+      WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(120, 0, 0);
     end
   else
     WeaponSetsCollectionFrame.RightFrame.Model:SetAnimation(0);
   end
 end
 
-local mainHandSlotID = GetInventorySlotInfo("MAINHANDSLOT");
-local offHandSlotID = GetInventorySlotInfo("SECONDARYHANDSLOT");
-local function RemoveWeapons()
-  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(mainHandSlotID);
-  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(offHandSlotID);
+--local mainHandSlotID = GetInventorySlotInfo("MAINHANDSLOT");
+--local offHandSlotID = GetInventorySlotInfo("SECONDARYHANDSLOT");
+--local function RemoveWeapons()
+--  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(mainHandSlotID);
+--  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(offHandSlotID);
+--end
+
+local function SetCameraPos(x, y, z)
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camX = x;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camY = y;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ = z;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(x,y,z);
+end
+
+local function OffsetCameraPos(dX, dY, dZ)
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camX = WeaponSetsCollectionFrame.RightFrame.ModelScene.camX + dX;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camY = WeaponSetsCollectionFrame.RightFrame.ModelScene.camY + dY;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ = WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ + dZ;
+  WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(WeaponSetsCollectionFrame.RightFrame.ModelScene.camX,WeaponSetsCollectionFrame.RightFrame.ModelScene.camY,WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ);
 end
 
 --Resets the player's rotation, pitch and roll
-local function ResetPlayerRotations(resetAll)
+local function ResetPlayerRotations()
   local pRS = playerRaceSex;
-  local hasAlt, inAlt = C_PlayerInfo.GetAlternateFormInfo();
-  if hasAlt and inAlt then pRS = pRS.."Alt"; end
+  local inAlt = WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2;
+  if inAlt then pRS = pRS.."Alt"; end
   local settings = ModelSettings[pRS];
   if not settings then settings = ModelSettings["HumanMale"] end
   local rotationAmt = settings[weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][10]];
   --if not rotationAmt then
   --  rotationAmt = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][18];
   --end
-  WeaponSetsCollectionFrame.RightFrame.Model:SetRotation(rotationAmt);
-  WeaponSetsCollectionFrame.RightFrame.Model.rotation = rotationAmt;
-  WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(0,0,0);
+  WeaponSetsCollectionFrame.SetPlayerRot(rotationAmt)
+  --WeaponSetsCollectionFrame.RightFrame.Model:SetRotation(rotationAmt);
+  --WeaponSetsCollectionFrame.RightFrame.Model.rotation = rotationAmt;
   
-  WeaponSetsCollectionFrame.RightFrame.Model:SetPortraitZoom(MODELFRAME_MIN_ZOOM);
-  WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel = MODELFRAME_MIN_ZOOM;
-  if resetAll then
-    WeaponSetsCollectionFrame.RightFrame.Model:SetPitch(0);
-    WeaponSetsCollectionFrame.RightFrame.Model:SetRoll(0);
-    WeaponSetsCollectionFrame.RightFrame.Model.roll = 0;
-    WeaponSetsCollectionFrame.RightFrame.Model.pitch = 0;
-  end
+  --WeaponSetsCollectionFrame.RightFrame.Model:SetPortraitZoom(MODELFRAME_MIN_ZOOM);
+  --WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel = MODELFRAME_MIN_ZOOM;
+  
+  --if (playerRaceSex == "DracthyrFemale" or playerRaceSex == "DracthyrMale") then
+  --  if not inAlt then
+  --    local x,y,z = WeaponSetsCollectionFrame.RightFrame.Model:GetPosition();
+  --    if WeaponSetsCollectionFrame.RightFrame.activeWeapon == 3 or WeaponSetsCollectionFrame.RightFrame.activeWeapon == 10 or WeaponSetsCollectionFrame.RightFrame.activeWeapon == 12 then--Bow,Offhand,Shield
+  --      WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(x, 1.3, z);-- 1.5
+  --    else
+  --      WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(x, -0.5, z);-- -0.55
+  --    end
+  --  else
+  --    WeaponSetsCollectionFrame.RightFrame.Model:ClearTransform()
+  --    local x,y,z = WeaponSetsCollectionFrame.RightFrame.Model:GetPosition();
+  --    WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(x,0,z);
+  --  end
+  --else
+  --  WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(0,0,0);
+  --end
+  
+  --if resetAll then
+  --  WeaponSetsCollectionFrame.RightFrame.Model:SetPitch(0);
+  --  WeaponSetsCollectionFrame.RightFrame.Model:SetRoll(0);
+  --  WeaponSetsCollectionFrame.RightFrame.Model.roll = 0;
+  --  WeaponSetsCollectionFrame.RightFrame.Model.pitch = 0;
+  --end
 end
 
 local classInd = select(3,UnitClass('player'));
@@ -1594,7 +1647,11 @@ local function FillDetails(weaponSourceID, aSource)
   local label = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][5];
   if type(label) == "table" then
     label = app.GetFormattedLabel(label[2]);
-    if type(label) == "table" then label = "" end
+    if type(label) == "table" then
+      label = ""
+    else
+      WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][5] = label;
+    end
   elseif label == -1 then
     label = app.GetLocalizedString("NeverObtainable");
     WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetTextColor(app.colors.RED_FONT_COLOR.r, app.colors.RED_FONT_COLOR.g, app.colors.RED_FONT_COLOR.b);
@@ -1607,8 +1664,12 @@ local function FillDetails(weaponSourceID, aSource)
   WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetText(label);
   local label2 = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][6]
   if type(label2) == "table" then
-    label = app.GetFormattedLabel(label2[2]);
-    if type(label2) == "table" then label2 = "" end
+    label2 = app.GetFormattedLabel(label2[2]);
+    if type(label2) == "table" then
+      label2 = ""
+    else
+      WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][6] = label;
+    end
   end
   WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label2:SetText(label2);
   
@@ -1627,6 +1688,12 @@ local function FillDetails(weaponSourceID, aSource)
   WeaponSetsCollectionFrame.RightFrame.LegionRemixIcon:SetShown(isLegionRemix);
 end
 
+local mainHandSlotID = GetInventorySlotInfo("MAINHANDSLOT");
+local offHandSlotID = GetInventorySlotInfo("SECONDARYHANDSLOT");
+--local function RemoveWeapons()
+--  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(mainHandSlotID);
+--  WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(offHandSlotID);
+--end
 --Equip a weapon, if the current model is the player
 local function EquipWeapon()
     --Get the active weapon's source ID
@@ -1636,26 +1703,32 @@ local function EquipWeapon()
   end
   local weaponSourceID = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][2];
   
-  if WeaponSetsCollectionFrame.initUndress then
-     WeaponSetsCollectionFrame.initUndress = false;
-     C_Timer.After(1, function()
-        if ExS_Settings.wepUndressModel then
-          WeaponSetsCollectionFrame.RightFrame.Model:Undress();
-        else
-          WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(16);
-          WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(17);
-        end
-        WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
-        if ExS_Settings.showDualWielding and CanDualWield() then
-          WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
-        end
-      end)
-  else
+  --if WeaponSetsCollectionFrame.initUndress then
+  --   WeaponSetsCollectionFrame.initUndress = false;
+  --   C_Timer.After(1, function()
+  --      if ExS_Settings.wepUndressModel then
+  --        WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+  --      else
+  --        WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(16);
+  --        WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(17);
+  --      end
+  --      WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
+  --      if ExS_Settings.showDualWielding and CanDualWield() then
+  --        WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
+  --      end
+  --    end)
+  --else
     WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID);
     if ExS_Settings.showDualWielding and CanDualWield() then
       WeaponSetsCollectionFrame.RightFrame.Model:TryOn(weaponSourceID, "SECONDARYHANDSLOT");
+    else
+      if weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][13] then
+        WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(offHandSlotID);
+      else
+        WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(mainHandSlotID);
+      end
     end
-  end
+  --end
   FillDetails(weaponSourceID, aSource);
   
   ResetPlayerRotations();
@@ -1675,13 +1748,9 @@ function WeaponZoom(isZoomIn, isDefault)
     
   local vecDist = sqrt((cx-tx)*(cx-tx) + (cy-ty)*(cy-ty) + (cz-tz)*(cz-tz));
   if vecDist ~= 0 then
-    local nx = 0;
-    local ny = 0;
-    local nz = 0;
-  
-    nx = (cx - tx) / vecDist
-    ny = (cy - ty) / vecDist
-    nz = (cz - tz) / vecDist
+    local nx = (cx - tx) / vecDist;
+    local ny = (cy - ty) / vecDist;
+    local nz = (cz - tz) / vecDist;
     
     if not isDefault then
       if isZoomIn then
@@ -1707,7 +1776,7 @@ function WeaponZoom(isZoomIn, isDefault)
         cz = tz + nz * sqrtMin;
       end
     else
-      local dist = sqrt(weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][11])
+      local dist = sqrt((weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][11]+weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][12])/2.5)
       cx = tx + nx * dist;
       cy = ty + ny * dist;
       cz = tz + nz * dist;
@@ -1715,6 +1784,246 @@ function WeaponZoom(isZoomIn, isDefault)
     
     WeaponSetsCollectionFrame.RightFrame.Model:SetCameraPosition(cx,cy,cz)
   end
+end
+
+----
+-- Handles zooming the new player models
+----
+WeaponSetsCollectionFrame.PlayerZoom = function(isZoomIn)
+  local cx,cy,cz = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetCameraPosition();--WeaponSetsCollectionFrame.RightFrame.ModelScene.camX, WeaponSetsCollectionFrame.RightFrame.ModelScene.camY, WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ;
+  
+  --local minZoom, maxZoom;
+  --get the min/max zooms for the current race/sex/alt model
+  --if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+    local raceAlt = playerRaceSex;
+    if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2 then raceAlt = raceAlt.."Alt" end
+    if not ModelSettings[raceAlt].minZoom then
+      ModelSettings[raceAlt].minZoom = ModelSettings[raceAlt].initX * 0.80;
+      ModelSettings[raceAlt].maxZoom = ModelSettings[raceAlt].initX * 1.35;
+    end
+    
+    local minZoom = ModelSettings[raceAlt].minZoom;
+    local maxZoom = ModelSettings[raceAlt].maxZoom;
+  --else
+  --  minZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][13];
+  --  maxZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][14];
+  --end
+    
+  local vecDist = sqrt(cx*cx + cy*cy + cz*cz);
+  if vecDist ~= 0 then
+    local nx = 0;
+    local ny = 0;
+    local nz = 0;
+  
+    nx = cx / vecDist
+    ny = cy / vecDist
+    nz = cz / vecDist
+    
+    if isZoomIn then
+      cx = cx - nx * MODELFRAME_ZOOM_STEP;
+      cy = cy - ny * MODELFRAME_ZOOM_STEP;
+      cz = cz - nz * MODELFRAME_ZOOM_STEP;
+    else
+      cx = cx + nx * MODELFRAME_ZOOM_STEP;
+      cy = cy + ny * MODELFRAME_ZOOM_STEP;
+      cz = cz + nz * MODELFRAME_ZOOM_STEP;
+    end
+    
+    local vecSqDist = cx*cx + cy*cy + cz*cz;
+    if vecSqDist > maxZoom*maxZoom then
+      cx = nx * maxZoom;
+      cy = ny * maxZoom;
+      cz = nz * maxZoom;
+    elseif vecSqDist < minZoom*minZoom then
+      cx = nx * minZoom;
+      cy = ny * minZoom;
+      cz = nz * minZoom;
+    end
+    
+    SetCameraPos(cx,cy,cz)
+  end
+end
+
+WeaponSetsCollectionFrame.ResetPlayerZoom = function()
+  local raceAlt = playerRaceSex;
+  if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2 then raceAlt = raceAlt.."Alt" end
+  SetCameraPos(ModelSettings[raceAlt].initX,ModelSettings[raceAlt].initY,ModelSettings[raceAlt].initZ)
+end
+
+----
+-- Handles rotating the new player models, incrementally
+----
+WeaponSetsCollectionFrame.PlayerRot = function(rotAmt)
+  --local amt = math.pi/4
+  ----set the rotation direction
+  --if isClockwise then
+  --  rotAmt = -amount;
+  --else
+  --  rotAmt = amount;
+  --end
+  
+  --check for if this is a dracthyr in draconoid form, if so we need to do a more complex rotation
+  local raceAlt = playerRaceSex;
+  if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2 then raceAlt = raceAlt.."Alt" end
+  if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer and (raceAlt == "DracthyrMale" or raceAlt == "DracthyrFemale") then
+    --since the draconoid form isn't properly centered for rotation, need to offset, rotate, then undo the offset
+    local offset = 1.02;
+    local posx,posy,posz = WeaponSetsCollectionFrame.RightFrame.Model:GetPosition()
+    
+    local preYaw = WeaponSetsCollectionFrame.RightFrame.Model:GetYaw();
+    
+    local angle = preYaw + rotAmt;
+    WeaponSetsCollectionFrame.RightFrame.Model:SetYaw(0)
+    WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(offset,0,0);
+    local cos = math.cos(angle)
+    local sin = math.sin(angle)
+    WeaponSetsCollectionFrame.RightFrame.Model:SetYaw(angle)
+    
+    WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(-cos*offset+offset,-sin*offset,0);
+  else
+    --if not a dracthyr in draconoid, just do a simple rotation
+    --if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+      local preYaw = WeaponSetsCollectionFrame.RightFrame.Model:GetYaw();
+      WeaponSetsCollectionFrame.RightFrame.Model:SetYaw(preYaw + rotAmt);
+    --else
+    --  local preYaw = WeaponSetsCollectionFrame.RightFrame.Model.rotation;
+    --  WeaponSetsCollectionFrame.RightFrame.Model:SetRotation(preYaw + rotAmt);
+    --end
+  end
+end
+
+----
+-- Handles rotating the new player models, to the given value
+----
+WeaponSetsCollectionFrame.SetPlayerRot = function(val)
+  local rot;
+    --if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+      rot = WeaponSetsCollectionFrame.RightFrame.Model:GetYaw();
+    --else
+    --  rot = WeaponSetsCollectionFrame.RightFrame.Model.rotation;
+    --end
+  WeaponSetsCollectionFrame.PlayerRot(val-rot);
+end
+
+----
+--
+----
+WeaponSetsCollectionFrame.UpdatePlayerModel = function(self, elapsedTime)
+  if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 3 then return; end
+  if IsMouseButtonDown("LeftButton") then
+    local yaw;
+    --if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+      yaw = WeaponSetsCollectionFrame.RightFrame.Model:GetYaw();
+    --else
+    --  yaw = WeaponSetsCollectionFrame.RightFrame.Model.rotation;
+    --end
+  
+    if WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX then
+      local x,y = GetCursorPosition();
+      local diffX = x - WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX;
+      
+      if diffX ~= 0 then
+        local diff = diffX * MODELFRAME_DRAG_ROTATION_CONSTANT;
+        
+        local rot = yaw--WeaponSetsCollectionFrame.RightFrame.Model:GetYaw();      
+        rot = rot + diff;
+        
+        if ( rot < 0 ) then
+          rot = rot + (2 * PI);
+        elseif ( rot > (2 * PI) ) then
+          rot = rot - (2 * PI);
+        end
+        
+        WeaponSetsCollectionFrame.SetPlayerRot(rot);
+        WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = x,y;
+      end
+    end
+  elseif IsMouseButtonDown("RightButton") then
+    if WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX then
+      -- settings, player, player alt, weapon, default
+      local settings;      
+      if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 1 then
+        settings = ModelSettings[playerRaceSex];
+      else--if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2 then
+        settings = ModelSettings[playerRaceSex.."Alt"];
+      --else
+      --  settings = ModelSettings[WeaponSetsCollectionFrame.RightFrame.activeWeapon];
+      end
+      if not settings then
+        settings = ModelSettings["HumanMale"];
+      end
+      if not settings.minZoom then
+        --if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 3 then
+        --  settings.minZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][12]-- * 0.80;
+        --  --print("A: ",weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][12],"   B: ",weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][14])
+        --  settings.maxZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][11]-- * 1.35;
+        --  settings.initX = 0;
+        --  settings.initY = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][15];
+        --  settings.initZ = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][16];
+        --else
+          settings.minZoom = settings.initX * 0.80;
+          settings.maxZoom = settings.initX * 1.35;
+        --end
+      end
+      
+      local x,y = GetCursorPosition();
+      local diffX = x - WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX;
+      local diffY = y - WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY;
+      local camZ, camInvX, camY = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetCameraPosition();
+      
+      --create a coversion from screen x,y coords to modelscene z=0 x,y coords
+      ---sceneWidth * arctan(0.5*GetFOV())*camZ*2 / dxdy
+      local fovScale = math.atan(0.5*WeaponSetsCollectionFrame.RightFrame.ModelScene:GetCameraFieldOfView()) * camZ * 1.5 / WeaponSetsCollectionFrame.RightFrame.ModelScene:GetWidth();
+      --apply the coversion to the cursor offset values
+      local dx = -diffX * fovScale;
+      local dy = -diffY * fovScale;
+      
+      --apply the conversion to the size of the modelscene to get the pan extents, taking care to adjust for the initial model offset values
+      ---sceneWidth / 2 * fovScale
+      local extentX = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetWidth() / 2 * fovScale * 0.83 + settings.initY;
+      local extentY = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetHeight() / 2 * fovScale * 0.6;
+      --the Y init offsets has to be delayed to account for sign mismatch
+      local settingsY = settings.initZ * 0.8;
+      
+      --clamp to the extents
+      local finalX = camInvX + dx;
+      local finalY = camY + dy;
+      finalX = min(finalX,extentX)
+      finalX = max(finalX,-extentX)
+      finalY = min(finalY,extentY+settingsY)
+      finalY = max(finalY,-extentY+settingsY)
+      
+      --set the camera to the new spot
+      WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(camZ, finalX, finalY);
+      
+      --set the cursor position for the next frame
+      WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = x,y;
+    end
+  end
+end
+
+----
+--Change Active Model
+----
+WeaponSetsCollectionFrame.SwapActiveModel = function(index)
+  if index == 2 and not C_PlayerInfo.GetAlternateFormInfo() then return; end
+  WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel = index;
+  
+  WeaponSetsCollectionFrame.RightFrame.Model:SetShown(false);
+  if index < 3 then
+    WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(index)
+    WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
+    
+    local raceAlt = playerRaceSex;
+    if index == 2 then raceAlt = raceAlt.."Alt" end
+    SetCameraPos(ModelSettings[raceAlt].initX,ModelSettings[raceAlt].initY,ModelSettings[raceAlt].initZ);
+  else
+    WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel;
+    WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = false;
+  end
+  
+  WeaponSetsCollectionFrame.RightFrame.Model:SetShown(true);
+  WeaponSetsCollectionFrame.SelectWeapon();
 end
 
 local callbackCount = 0;
@@ -1728,6 +2037,7 @@ end
 
 --Resets the default Rotation, Roll and Pitch of the weapon (only for the weapon only model)
 local function ResetWeapon()
+  
   WeaponSetsCollectionFrame.RightFrame.Model:SetRotation(weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]);
   WeaponSetsCollectionFrame.RightFrame.Model:SetRoll(-weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]);
   WeaponSetsCollectionFrame.RightFrame.Model:SetPitch(-weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]);
@@ -1735,10 +2045,15 @@ local function ResetWeapon()
   WeaponSetsCollectionFrame.RightFrame.Model.roll = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8];
   WeaponSetsCollectionFrame.RightFrame.Model.pitch = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9];
   
-  WeaponZoom(nil, true);
+  WeaponSetsCollectionFrame.RightFrame.Model.maxZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][11];
+  WeaponSetsCollectionFrame.RightFrame.Model.minZoom = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][12];
   
-  local x = WeaponSetsCollectionFrame.RightFrame.Model:GetPosition()
-  WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(x, weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][15], weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][16])
+  --??
+  WeaponZoom(nil, true);
+  --WeaponSetsCollectionFrame.PlayerZoom();
+  --/script m=WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.Model;x,y,z=m:GetPosition();m:SetPosition(1,y,z)
+  --local x = 5--WeaponSetsCollectionFrame.RightFrame.Model:GetPosition()
+  WeaponSetsCollectionFrame.RightFrame.Model:SetPosition(0, weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][15], weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][16])
 end
 
 --Set a weapon, if the current model is just the weapon
@@ -1751,6 +2066,17 @@ local function SetWeapon()
   local weaponSourceID = WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].sources[aSource][2];
   local sourceInfo = C_TransmogCollection.GetSourceInfo(weaponSourceID);
   WeaponSetsCollectionFrame.RightFrame.Model:SetItem(sourceInfo.itemID,sourceInfo.itemModID,sourceInfo.visualID);
+  
+  --WeaponSetsCollectionFrame.RightFrame.Model:SetItemTransmogInfo(ItemUtil.CreateItemTransmogInfo(sourceInfo.visualID--[[,sourceInfo.itemModID]]));
+  --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.Model:SetItemTransmogInfo(ItemUtil.CreateItemTransmogInfo(132413))
+  --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:SetC
+  --WeaponSetsCollectionFrame.RightFrame.Model:SetModelByHyperlink(C_TransmogCollection.GetAppearanceSourceInfo(weaponSourceID).itemLink)
+  --/script print(WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.Model:SetModelByHyperlink(C_TransmogCollection.GetAppearanceSourceInfo(309651).itemLink))
+  --/script print(C_TransmogCollection.GetAppearanceSourceInfo(309651).itemLink)
+  --/script print(WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.Model:SetItem(C_TransmogCollection.GetAppearanceSourceInfo(309651).itemLink))
+  --/script print(WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.Model:SetItemAppearance(132413))
+
+  
   FillDetails(weaponSourceID, aSource);
   
   ResetWeapon();
@@ -1763,52 +2089,67 @@ local function SelectWeapon()
   if app.devMode then
     WeaponSetsCollectionFrame.RightFrame.indexText:SetText(WeaponSetsCollectionFrame.RightFrame.weaponTypeArray[WeaponSetsCollectionFrame.RightFrame.activeWeapon].activeSource);
   end
-  RemoveWeapons();
-  if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+  if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel < 3 then
+    --RemoveWeapons();
     EquipWeapon();
   else
     SetWeapon();
-    callbackCount = 0;
-    C_Timer.After(0, WeaponZoomCallback);
+    --callbackCount = 0;
+    C_Timer.After(0, function() WeaponZoom(nil, true); end);
   end
 end
 
-
+--local lastSwapCall = 0;
 local function SwapPlayerItem()
+  --prevent swapping between character and item models too quickly
+  --swapping between default and alt characters doesn't cause issue, item uses a different model type than can throw an error if swapped too frequently
+  --if GetTime() <= lastSwapCall+1 then return false; end
+  --lastSwapCall = GetTime();
+  
   --Get item here
-  if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+  if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel < 3 then
+    local oldModel = WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel;
+    WeaponSetsCollectionFrame.SwapActiveModel(3);
     --If player set the model to the item
     SetWeapon();
+    WeaponSetsCollectionFrame.RightFrame.Model.oldModel = oldModel;
     WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = false;
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetTexCoord(50/256,100/256,200/256,250/256);
   else
-    --If not player, set up the player
-    WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-    if ExS_Settings.wepUndressModel then
-      WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+    if WeaponSetsCollectionFrame.RightFrame.Model.oldModel then
+      WeaponSetsCollectionFrame.SwapActiveModel(WeaponSetsCollectionFrame.RightFrame.Model.oldModel);
     else
-      WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+      WeaponSetsCollectionFrame.SwapActiveModel(1);
     end
-    WeaponSetsCollectionFrame.initUndress = true;
+    --If not player, set up the player
+    --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
+    --if ExS_Settings.wepUndressModel then
+    --  WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+    --else
+    --  WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+    --end
+    --WeaponSetsCollectionFrame.initUndress = true;
     
     --C_Timer.After(.2, function()
     --    WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(16);
     --    WeaponSetsCollectionFrame.RightFrame.Model:UndressSlot(17);
     --  end)
     ResetPlayerRotations(true);
-    WeaponSetsCollectionFrame.RightFrame.Model:RefreshUnit();
-    WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-    RemoveWeapons();
+    --WeaponSetsCollectionFrame.RightFrame.Model:RefreshUnit();
+    --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
+    --RemoveWeapons();
     EquipWeapon();
     WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem.tex:SetTexCoord(100/256,150/256,200/256,250/256);
   end
+  --return true;
 end
 
 local function ModelPostMouseDown(self, button)
-  if ( button == "LeftButton" ) then
-    _,self.pitchCursorStart = GetCursorPosition();
-  end
+  WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = GetCursorPosition();
+end
+local function ModelPostMouseUp(self, button)
+  WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = nil,nil;
 end
 
 --local function ModelPostMouseUp(self, button)
@@ -1828,7 +2169,9 @@ local function ModelOnUpdate(self, elapsedTime)
 	if (self.mouseDown) then
 		if ( self.rotationCursorStart ) then
 			local x, y = GetCursorPosition();
-			local diff = (x - self.rotationCursorStart) * MODELFRAME_DRAG_ROTATION_CONSTANT;
+			--local diff = (x - self.rotationCursorStart) * MODELFRAME_DRAG_ROTATION_CONSTANT;
+			local diff = (x - self.cursorStartX) * MODELFRAME_DRAG_ROTATION_CONSTANT;
+      
       local oldRotation = self.rotation;
       
 			self.rotation = self.rotation + diff;
@@ -1840,41 +2183,44 @@ local function ModelOnUpdate(self, elapsedTime)
 			end
       
       --only do pitch/roll for the weapon only
-      if not self.isPlayer then
+      --if not self.isPlayer then
         --setting the rotation for the item version to allow for the default rotation
         self:SetRotation(self.rotation)-- + weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]);
         
-        local diffPitch = (y - self.pitchCursorStart) * MODELFRAME_DRAG_ROTATION_CONSTANT;
         
-        local pitchCoef = math.cos(oldRotation);
-        self.pitch = self.pitch + (diffPitch * pitchCoef);
-        if ( self.pitch < 0 ) then
-          self.pitch = self.pitch + (2 * PI);
-        end
-        if ( self.pitch > (2 * PI) ) then
-          self.pitch = self.pitch - (2 * PI);
-        end
-        self:SetPitch(-self.pitch)-- - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]);
-        
-        local rollCoef = math.sin(oldRotation);
-        self.roll = self.roll + (diffPitch * rollCoef);
-        if ( self.roll < 0 ) then
-          self.roll = self.roll + (2 * PI);
-        end
-        if ( self.roll > (2 * PI) ) then
-          self.roll = self.roll - (2 * PI);
-        end
-        self:SetRoll(-self.roll)-- - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]);
+        --local diffPitch = (y - WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY) * MODELFRAME_DRAG_ROTATION_CONSTANT;
+        --
+        --local pitchCoef = math.cos(oldRotation);
+        --self.pitch = self.pitch + (diffPitch * pitchCoef);
+        --if ( self.pitch < 0 ) then
+        --  self.pitch = self.pitch + (2 * PI);
+        --end
+        --if ( self.pitch > (2 * PI) ) then
+        --  self.pitch = self.pitch - (2 * PI);
+        --end
+        --self:SetPitch(-self.pitch)-- - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]);
+        --
+        --local rollCoef = math.sin(oldRotation);
+        --self.roll = self.roll + (diffPitch * rollCoef);
+        --if ( self.roll < 0 ) then
+        --  self.roll = self.roll + (2 * PI);
+        --end
+        --if ( self.roll > (2 * PI) ) then
+        --  self.roll = self.roll - (2 * PI);
+        --end
+        --self:SetRoll(-self.roll)-- - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]);
         
         --local x,y,z = WeaponSetsCollectionFrame.RightFrame.Model:GetPosition()
         --WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetText("Y: "..y.."   Z: "..z);
         --WeaponSetsCollectionFrame.RightFrame.DetailsFrame.Label:SetText("Rotation: "..self.rotation.."  Roll: "..self.roll.."  Pitch: "..self.pitch);
-      else
-        --setting the rotation for the player version
-        self:SetRotation(self.rotation);
-      end
+      --else
+      --  --setting the rotation for the player version
+      --  --self:SetRotation(self.rotation);
+      --  WeaponSetsCollectionFrame.PlayerRot(self.rotation);
+      --end
       
-			self.rotationCursorStart, self.pitchCursorStart = GetCursorPosition();
+			--self.rotationCursorStart, self.pitchCursorStart = GetCursorPosition();
+      WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = GetCursorPosition();
 		end
 	elseif ( self.panning ) then
 		local modelScale = self:GetModelScale();
@@ -1884,21 +2230,21 @@ local function ModelOnUpdate(self, elapsedTime)
 			self.panningFrame:SetPoint("BOTTOMLEFT", cursorX / scale - 16, cursorY / scale - 16);	-- half the texture size to center it on the cursor
 		end
 		-- settings
-		local settings;
-		local hasAlternateForm, inAlternateForm = C_PlayerInfo.GetAlternateFormInfo();
-    if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
-      if ( hasAlternateForm and inAlternateForm ) then
-        settings = ModelSettings[playerRaceSex.."Alt"];
-      else
-        settings = ModelSettings[playerRaceSex];
-      end
-      if not settings then
-        settings = ModelSettings["HumanMale"];
-      end
-    else
-      
-      settings = ModelSettings[WeaponSetsCollectionFrame.RightFrame.activeWeapon];
-    end
+		local settings = ModelSettings[WeaponSetsCollectionFrame.RightFrame.activeWeapon];
+		--local hasAlternateForm, inAlternateForm = C_PlayerInfo.GetAlternateFormInfo();
+    --if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+    --  if ( hasAlternateForm and inAlternateForm ) then
+    --    settings = ModelSettings[playerRaceSex.."Alt"];
+    --  else
+    --    settings = ModelSettings[playerRaceSex];
+    --  end
+    --  if not settings then
+    --    settings = ModelSettings["HumanMale"];
+    --  end
+    --else
+    --  
+    --  settings 
+    --end
 		
 		local zoom = self.zoomLevel or self.minZoom;
 		zoom = 1 + zoom - self.minZoom;	-- want 1 at minimum zoom
@@ -1910,7 +2256,7 @@ local function ModelOnUpdate(self, elapsedTime)
 		local cameraY = self.cameraY + dx;
 		local cameraZ = self.cameraZ + dy;
 		-- bounds
-		scale = scale * modelScale;
+		scale = scale * modelScale * 1.5;
 		local maxCameraY = settings.panMaxRight * scale;
 		cameraY = min(cameraY, maxCameraY);
 		local minCameraY = settings.panMaxLeft * scale;
@@ -1919,42 +2265,44 @@ local function ModelOnUpdate(self, elapsedTime)
 		cameraZ = min(cameraZ, maxCameraZ);
 		local minCameraZ = settings.panMaxBottom * scale;
 		cameraZ = max(cameraZ, minCameraZ);
-		self:SetPosition(self.cameraX, cameraY, cameraZ);	
-  elseif not self.isPlayer and (self.roll ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8] or self.pitch ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]
-                                  or self.rotation ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]) then
-    if self.rotation ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7] then
-      local dir = 1;
-      local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]) + self.rotation;
-      if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = offset + 2*PI; end
-      if offset > PI then dir = -1 end
-      self.rotation = self.rotation + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      if dir > 0 and offset > PI then self.rotation = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7];
-      elseif dir < 0 and offset < PI then self.rotation = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]; end
-      self:SetRotation(self.rotation);
-    end
-    if self.roll ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8] then
-      local dir = 1;
-      local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]) + self.roll;
-      if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = 2*PI + offset; end
-      if offset > PI then dir = -1 end
-      self.roll = self.roll + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      if dir > 0 and offset > PI then self.roll = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8];
-      elseif dir < 0 and offset < PI then self.roll = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]; end
-      self:SetRoll(-self.roll);
-    end
-    if self.pitch ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9] then
-      local dir = 1;
-      local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]) + self.pitch;
-      if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = 2*PI + offset; end
-      if offset > PI then dir = -1 end
-      self.pitch = self.pitch + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
-      if dir > 0 and offset > PI then self.pitch = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9];
-      elseif dir < 0 and offset < PI then self.pitch = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]; end
-      self:SetPitch(-self.pitch);
-    end
+		self:SetPosition(self.cameraX, cameraY, cameraZ);
+    
+    WeaponSetsCollectionFrame.RightFrame.Model.cursorStartX, WeaponSetsCollectionFrame.RightFrame.Model.cursorStartY = GetCursorPosition();
+  --elseif (self.roll ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8] or self.pitch ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]
+  --                                or self.rotation ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]) then
+  --  if self.rotation ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7] then
+  --    local dir = 1;
+  --    local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]) + self.rotation;
+  --    if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = offset + 2*PI; end
+  --    if offset > PI then dir = -1 end
+  --    self.rotation = self.rotation + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    if dir > 0 and offset > PI then self.rotation = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7];
+  --    elseif dir < 0 and offset < PI then self.rotation = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][7]; end
+  --    self:SetRotation(self.rotation);
+  --  end
+  --  if self.roll ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8] then
+  --    local dir = 1;
+  --    local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]) + self.roll;
+  --    if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = 2*PI + offset; end
+  --    if offset > PI then dir = -1 end
+  --    self.roll = self.roll + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    if dir > 0 and offset > PI then self.roll = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8];
+  --    elseif dir < 0 and offset < PI then self.roll = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][8]; end
+  --    self:SetRoll(-self.roll);
+  --  end
+  --  if self.pitch ~= weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9] then
+  --    local dir = 1;
+  --    local offset = (PI - weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]) + self.pitch;
+  --    if offset > 2*PI then offset = offset - 2*PI; elseif offset < 0 then offset = 2*PI + offset; end
+  --    if offset > PI then dir = -1 end
+  --    self.pitch = self.pitch + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    offset = offset + (elapsedTime * 2 * PI * rotationsPerSecond * dir);
+  --    if dir > 0 and offset > PI then self.pitch = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9];
+  --    elseif dir < 0 and offset < PI then self.pitch = weaponType[WeaponSetsCollectionFrame.RightFrame.activeWeapon][9]; end
+  --    self:SetPitch(-self.pitch);
+  --  end
 	end
 end
 
@@ -2314,10 +2662,12 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
           else
             WeaponSetsCollectionFrame.RightFrame.HiddenSetsCount.Icon:SetTexCoord(0,.5,0,1);
           end
+          WeaponSetsCollectionFrame.RightFrame.ModelScene:SetShown(true);
       end)
     WeaponSetsCollectionFrame:SetScript("OnHide", function()
           WeaponSetsCollectionFrame:UnregisterEvent("TRANSMOG_COLLECTION_ITEM_UPDATE");
           WeaponSetsCollectionFrame:UnregisterEvent("UNIT_FORM_CHANGED");
+          WeaponSetsCollectionFrame.RightFrame.ModelScene:SetShown(false);
       end)
     WardrobeCollectionFrame.WeaponSetsCollectionFrame.CanHandleKey = function(self,key)
               if key == WARDROBE_UP_VISUAL_KEY or key == WARDROBE_DOWN_VISUAL_KEY or key == WARDROBE_PREV_VISUAL_KEY or key == WARDROBE_NEXT_VISUAL_KEY then
@@ -2948,7 +3298,6 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
     
     
     WeaponSetsCollectionFrame.RightFrame.ResetRotation = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
-    WeaponSetsCollectionFrame.RightFrame.ResetRotation.inPose = false;
     WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -5, -50);
     WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetSize(26, 26);
     WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetScript("OnMouseDown", function(self)
@@ -2958,6 +3307,10 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
               else
                 ResetWeapon();
               end
+              --if WeaponSetsCollectionFrame.RightFrame.ModelScene.hasAlt then
+              --  local inAlt = WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 3;
+              --  WeaponSetsCollectionFrame.SwapActiveModel(inAlt and 1 or 3);
+              --end
       end)
     WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetScript("OnEnter", function(self)
               GameTooltip:SetOwner(self, "ANCHOR_LEFT");
@@ -2979,14 +3332,14 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
     WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
     WeaponSetsCollectionFrame.RightFrame.ResetRotation.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
     
-    
+    --swap player and item models
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.ResetRotation, "BOTTOM", 0, -3);
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetSize(26, 26);
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetScript("OnMouseDown", function(self)
               PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-              SwapPlayerItem();
-              if WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+              SwapPlayerItem()
+              if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel < 3 then
                 GameTooltip:SetText(app.GetLocalizedString("SwapToOnlyWep"));
                 
                 if not ElvUI then
@@ -3019,6 +3372,7 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
                   WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.6,0.6,0.6,0.20);
                 end
               end
+              
       end)
     WeaponSetsCollectionFrame.RightFrame.SwapPlayerItem:SetScript("OnEnter", function(self)
               GameTooltip:SetOwner(self, "ANCHOR_LEFT");
@@ -3060,6 +3414,9 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
               else
                 GameTooltip:SetText(app.GetLocalizedString("SetActionPose"));
               end
+              
+              --WeaponSetsCollectionFrame.RightFrame.Model.roll = WeaponSetsCollectionFrame.RightFrame.Model.roll+PI/2
+              --WeaponSetsCollectionFrame.RightFrame.Model:SetRoll(WeaponSetsCollectionFrame.RightFrame.Model.roll)
       end)
     WeaponSetsCollectionFrame.RightFrame.SwapPose:SetScript("OnEnter", function(self)
               if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then return; end
@@ -3139,65 +3496,246 @@ WeaponSetsCollectionFrame.InitWeaponFrame = function()
     WeaponSetsCollectionFrame.RightFrame.dualWield.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
     
     
-    ----Model
-    WeaponSetsCollectionFrame.RightFrame.Model = CreateFrame("DressUpModel", nil, WeaponSetsCollectionFrame.RightFrame, "ModelTemplate");
-    WeaponSetsCollectionFrame.RightFrame.Model:SetSize(WeaponSetsCollectionFrame.RightFrame.DetailsFrame:GetWidth() + 75, WeaponSetsCollectionFrame.RightFrame:GetHeight() - 50);
-    WeaponSetsCollectionFrame.RightFrame.Model:SetPoint("CENTER", WeaponSetsCollectionFrame.RightFrame.DetailsFrame, "CENTER", -25, -WeaponSetsCollectionFrame.RightFrame.Model:GetHeight() * 0.5 + 15);
-    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnUpdate", ModelOnUpdate);
-    WeaponSetsCollectionFrame.RightFrame.Model.PostMouseDown = ModelPostMouseDown;
-    --WeaponSetsCollectionFrame.RightFrame.Model.PostMouseUp = ModelPostMouseUp;
-    WeaponSetsCollectionFrame.RightFrame.Model.pitch = 0;
-    WeaponSetsCollectionFrame.RightFrame.Model.roll = 0;
-    WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
-    --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player");
-    WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-    if ExS_Settings.wepUndressModel then
-      WeaponSetsCollectionFrame.RightFrame.Model:Undress();
-    else
-      WeaponSetsCollectionFrame.RightFrame.Model:Dress();
-    end
-    WeaponSetsCollectionFrame.initUndress = true;
-    
-    --C_Timer.After(0, function() WeaponSetsCollectionFrame.RightFrame.Model:Dress(); end)
-    
-    RemoveWeapons();
-    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnMouseWheel", function(self, delta, maxZoom, minZoom)
-        if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
-          WeaponZoom(delta > 0);
-        else
-          maxZoom = maxZoom or WeaponSetsCollectionFrame.RightFrame.Model.maxZoom;
-          minZoom = minZoom or WeaponSetsCollectionFrame.RightFrame.Model.minZoom;
-          local zoomLevel = WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel or minZoom;
-          zoomLevel = zoomLevel + delta * MODELFRAME_ZOOM_STEP;
-          zoomLevel = min(zoomLevel, maxZoom);
-          zoomLevel = max(zoomLevel, minZoom);
-          WeaponSetsCollectionFrame.RightFrame.Model:SetPortraitZoom(zoomLevel);
-          WeaponSetsCollectionFrame.RightFrame.Model.zoomLevel = zoomLevel;
-        end
-      end)
-    
-    WeaponSetsCollectionFrame.RightFrame.Model:SetScript("OnShow", function()
-          C_Timer.After(0, function()
-            if WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet and WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet ~= 0 then
-              WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-              if ExS_Settings.wepUndressModel then
-                WeaponSetsCollectionFrame.RightFrame.Model:Undress();
+    --redress button
+    WeaponSetsCollectionFrame.RightFrame.RedressButton = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.dualWield, "BOTTOM", 0, -3);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton:SetSize(26, 26);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton:SetScript("OnMouseDown", function(self)
+              PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+              --local slots = {1,3,4,5,6,7,8,9,10,15,19}
+              --local tmogLoc = {slotID=1,type=0,modification=0}
+              --local actor = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1)
+              --local actor2 = nil;
+              --if hasAlt then actor2 = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2) end
+              --for i=1,#slots do
+              --  tmogLoc.slotID = slots[i];
+              --  local slotInfo = C_Transmog.GetSlotVisualInfo(tmogLoc)
+              --  actor:TryOn(slotInfo.appliedSourceID);
+              --  if actor2 then
+              --    actor2:TryOn(slotInfo.appliedSourceID);
+              --  end
+              --end
+              if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 3 then return end
+              if not ExS_Settings.wepUndressModel then
+                WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Dress()
+                if hasAlt then WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Dress() end
               else
-                WeaponSetsCollectionFrame.RightFrame.Model:Dress();
+                WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Undress()
+                if hasAlt then aWeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Undress() end
               end
-              WeaponSetsCollectionFrame.initUndress = true;
+              EquipWeapon()
+      end)
+    WeaponSetsCollectionFrame.RightFrame.RedressButton:SetScript("OnEnter", function(self)
+              GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+              GameTooltip:SetText(app.GetLocalizedString("RedressModel"));
+              GameTooltip:Show();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.RedressButton:SetScript("OnLeave", function(self)
+              GameTooltip:Hide();
+      end)
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.tex = WeaponSetsCollectionFrame.RightFrame.RedressButton:CreateTexture();
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.RedressButton, "TOPLEFT", 3,-3);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.RedressButton, "BOTTOMRIGHT", -1,1);
     
-              SelectWeapon();
-            end
-          end)
-      end)  
+    --WeaponSetsCollectionFrame.RightFrame.RedressButton.tex:SetTexture([[Interface\Addons\ExtendedSets\textures\weapon_icons.tga]]);
+    --WeaponSetsCollectionFrame.RightFrame.RedressButton.tex:SetTexCoord(200/256,250/256,200/256,250/256);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.tex:SetAtlas("poi-traveldirections-arrow");
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex = WeaponSetsCollectionFrame.RightFrame.RedressButton:CreateTexture(nil, "BACKGROUND");
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.RedressButton);
+    --WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex:SetTexture([[Interface\Addons\ExtendedSets\textures\weapon_icons.tga]]);
+    --WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex:SetAtlas("poi-traveldirections-arrow");
+    WeaponSetsCollectionFrame.RightFrame.RedressButton.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    
+    --swap form button
+    local hasAlt, inAlt = C_PlayerInfo.GetAlternateFormInfo();
+    if hasAlt then
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton = CreateFrame("Button", nil, WeaponSetsCollectionFrame.RightFrame);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton:SetPoint("TOP", WeaponSetsCollectionFrame.RightFrame.RedressButton, "BOTTOM", 0, -3);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton:SetSize(26, 26);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton:SetScript("OnMouseDown", function(self)
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+                if WeaponSetsCollectionFrame.RightFrame.ModelScene.hasAlt then
+                  local inAlt = WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 2;
+                  WeaponSetsCollectionFrame.SwapActiveModel(inAlt and 1 or 2);
+                end
+        end)
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_LEFT");
+                GameTooltip:SetText(app.GetLocalizedString("SwapPlayerForm"));
+                GameTooltip:Show();
+        end)
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton:SetScript("OnLeave", function(self)
+                GameTooltip:Hide();
+        end)
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex = WeaponSetsCollectionFrame.RightFrame.SwapFormButton:CreateTexture();
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex:SetPoint("TOPLEFT", WeaponSetsCollectionFrame.RightFrame.SwapFormButton, "TOPLEFT", 3,-3);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex:SetPoint("BOTTOMRIGHT", WeaponSetsCollectionFrame.RightFrame.SwapFormButton, "BOTTOMRIGHT", -1,1);
+      
+      --WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex:SetTexture([[Interface\Addons\ExtendedSets\textures\weapon_icons.tga]]);
+      --WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex:SetTexCoord(200/256,250/256,200/256,250/256);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.tex:SetAtlas("squad_size_solo");
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex = WeaponSetsCollectionFrame.RightFrame.SwapFormButton:CreateTexture(nil, "BACKGROUND");
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.SwapFormButton);
+      --WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex:SetTexture([[Interface\Addons\ExtendedSets\textures\weapon_icons.tga]]);
+      --WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex:SetTexCoord(.78125,.9765625,.5859375,.78125);
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex:SetAtlas("squad_size_solo");
+      WeaponSetsCollectionFrame.RightFrame.SwapFormButton.backTex:SetVertexColor(0.80,0.78,0.35,0.45);
+    end
+    
+    
     
     app.ExS_AH_Init_Wep();
     WardrobeCollectionFrame.SetTab = ExW_SetTab;
     WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
     --WardrobeCollectionFrame.OnLoad = ExW_OnLoad;
     
+    WeaponSetsCollectionFrame.RightFrame.ModelScene = CreateFrame("ModelScene")
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:SetDrawLayer("OVERLAY",10)
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetFrameStrata("DIALOG")
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:SetFrameLevel(4)
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetAllPoints(WeaponSetsCollectionFrame.RightFrame)
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraOrientationByYawPitchRoll(180,0,0)
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:CreateActor()
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetModelByUnit("player", false, true, false, true);
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetAutoDress(not ExS_Settings.wepUndressModel);
     
+    --/script print(C_Item.GetAppliedItemTransmogInfo({equipmentSlotIndex = 1}))
+    --/script printTable(C_Transmog.GetSlotVisualInfo({slotID=3,type=0,modification=0}))
+    --if ExS_Settings.wepUndressModel then
+    --  WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Undress();
+    --else
+    --  WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Dress();
+    --end
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetPosition(-16,2,-1);--z,x(inv),y
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetPosition(0,0,0);--z,x(inv),y
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(ModelSettings[playerRaceSex].initX,ModelSettings[playerRaceSex].initY,ModelSettings[playerRaceSex].initZ);--z,x(inv),y
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene.camX = ModelSettings[playerRaceSex].initX;
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene.camY = ModelSettings[playerRaceSex].initY;
+    --WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ = ModelSettings[playerRaceSex].initZ;
+    SetCameraPos(ModelSettings[playerRaceSex].initX,ModelSettings[playerRaceSex].initY,ModelSettings[playerRaceSex].initZ);
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraOrientationByAxisVectors(-1,0,0,0,-1,0,0,0,1);
+    
+    WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel = 1;
+    WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1);
+    local hasAlt, inAlt = C_PlayerInfo.GetAlternateFormInfo();
+    if (hasAlt) then
+      WeaponSetsCollectionFrame.RightFrame.ModelScene:CreateActor()
+      WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetModelByUnit("player", false, true, false, false);
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetAutoDress(not ExS_Settings.wepUndressModel);
+      --if ExS_Settings.wepUndressModel then
+      --  WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Undress();
+      --else
+      --  WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Dress();
+      --end
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetPosition(-13,0,-1);
+      
+      --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetPosition(-13,0,-1);
+      --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraOrientationByAxisVectors(-1,0,0,0,-1,0,0,0,1);
+      --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(4,-0.4,1.25);
+      --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetYaw(1)
+      --/script WardrobeCollectionFrame.WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetUseCenterForOrigin(0.5,0,0)
+      --/script printTable({UnitRace("player")})
+      
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.hasAlt = true;
+      if inAlt then
+        WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel = 2;
+        WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetShown(true)
+        WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetShown(false)
+        WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2);
+   --    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(ModelSettings[playerRaceSex.."Alt"].initX,ModelSettings[playerRaceSex.."Alt"].initY,ModelSettings[playerRaceSex.."Alt"].initZ);
+   --WeaponSetsCollectionFrame.RightFrame.ModelScene.camX = ModelSettings[playerRaceSex.."Alt"].initX;
+   --WeaponSetsCollectionFrame.RightFrame.ModelScene.camY = ModelSettings[playerRaceSex.."Alt"].initY;
+   --WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ = ModelSettings[playerRaceSex.."Alt"].initZ;
+        SetCameraPos(ModelSettings[playerRaceSex.."Alt"].initX,ModelSettings[playerRaceSex.."Alt"].initY,ModelSettings[playerRaceSex.."Alt"].initZ);
+      else
+        WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetShown(false)
+        WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetShown(true)
+        WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1);
+      end
+    end
+    WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true
+    
+    --if not ExS_Settings.wepUndressModel then
+    --  local slots = {1,3,4,5,6,7,8,9,10,15,19}
+    --  local tmogLoc = {slotID=1,type=0,modification=0}
+    --  local actor = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1)
+    --  local actor2 = nil;
+    --  if hasAlt then actor2 = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2) end
+    --  for i=1,#slots do
+    --    tmogLoc.slotID = slots[i];
+    --    local slotInfo = C_Transmog.GetSlotVisualInfo(tmogLoc)
+    --    actor:TryOn(slotInfo.appliedSourceID);
+    --    if actor2 then
+    --      actor2:TryOn(slotInfo.appliedSourceID);
+    --    end
+    --  end
+    --else
+    --  WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Undress()
+    --  if hasAlt then aWeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Undress() end
+    --end
+    if not ExS_Settings.wepUndressModel then
+      WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Dress()
+      if hasAlt then WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Dress() end
+    else
+      WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):Undress()
+      if hasAlt then aWeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):Undress() end
+    end
+    
+    WeaponSetsCollectionFrame.RightFrame:SetScript("OnMouseWheel", function(self, delta, maxZoom, minZoom)
+        --if not WeaponSetsCollectionFrame.RightFrame.Model.isPlayer then
+        if WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel == 3 then
+          WeaponZoom(delta > 0);
+        else
+          WeaponSetsCollectionFrame.PlayerZoom(delta > 0);
+        --  maxZoom = maxZoom or WeaponSetsCollectionFrame.RightFrame[ModelName].maxZoom;
+        --  minZoom = minZoom or WeaponSetsCollectionFrame.RightFrame[ModelName].minZoom;
+        --  local zoomLevel = WeaponSetsCollectionFrame.RightFrame[ModelName].zoomLevel or minZoom;
+        --  zoomLevel = zoomLevel + delta * MODELFRAME_ZOOM_STEP;
+        --  zoomLevel = min(zoomLevel, maxZoom);
+        --  zoomLevel = max(zoomLevel, minZoom);
+        --  WeaponSetsCollectionFrame.RightFrame[ModelName]:SetPortraitZoom(zoomLevel);
+        --  WeaponSetsCollectionFrame.RightFrame[ModelName].zoomLevel = zoomLevel;
+        end
+      end)
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetScript("OnUpdate", WeaponSetsCollectionFrame.UpdatePlayerModel);
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:HookScript("OnMouseDown", ModelPostMouseDown);
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:HookScript("OnMouseUp", ModelPostMouseUp);
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetPropagateMouseClicks(true)
+    WeaponSetsCollectionFrame.RightFrame.ModelScene:SetPropagateMouseMotion(true)
+    
+    
+      ----Item Model
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel = CreateFrame("PlayerModel", nil, WeaponSetsCollectionFrame.RightFrame, "ModelTemplate");
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetSize(WeaponSetsCollectionFrame.RightFrame.ModelScene:GetWidth() - 50, WeaponSetsCollectionFrame.RightFrame:GetHeight() - 50);
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetPoint("CENTER", WeaponSetsCollectionFrame.RightFrame.ModelScene, "CENTER", -25, -WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:GetHeight() * 0.5 + 15);
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetPoint("CENTER", WeaponSetsCollectionFrame.RightFrame.ModelScene, "CENTER", 50,-20);
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetAllPoints(WeaponSetsCollectionFrame.RightFrame.ModelScene);
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetScript("OnUpdate", ModelOnUpdate);
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.PostMouseDown = ModelPostMouseDown;
+      --WeaponSetsCollectionFrame.RightFrame.Model.PostMouseUp = ModelPostMouseUp;
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.pitch = 0;
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.roll = 0;
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetShown(false);
+      
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetScript("OnMouseWheel", function(self, delta, maxZoom, minZoom)
+      --      maxZoom = maxZoom or WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.maxZoom;
+      --      minZoom = minZoom or WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.minZoom;
+      --      local zoomLevel = WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.zoomLevel or minZoom;
+      --      zoomLevel = zoomLevel + delta * MODELFRAME_ZOOM_STEP;
+      --      zoomLevel = min(zoomLevel, maxZoom);
+      --      zoomLevel = max(zoomLevel, minZoom);
+      --      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetPortraitZoom(zoomLevel);
+      --      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel.zoomLevel = zoomLevel;
+      --  end)
+      
+      WeaponSetsCollectionFrame.RightFrame.ModelScene.itemModel:SetScript("OnShow", function()
+            --C_Timer.After(0, function()
+            --  if WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet and WeaponSetsCollectionFrame.LeftFrame.ScrollFrame.selectedSet ~= 0 then
+                SelectWeapon();
+            --  end
+            --end)
+        end)
     
     --WeaponSetsCollectionFrame.RightFrame.Model.animation = 1;
     --WeaponSetsCollectionFrame.RightFrame.Model.frame = 1;
@@ -3298,46 +3836,54 @@ end
 ----
 -- The frame setup.
 ----
-WeaponSetsCollectionFrame:RegisterEvent("PLAYER_LOGIN");
+WeaponSetsCollectionFrame:RegisterEvent("UNIT_FORM_CHANGED");
 WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, arg2, arg3, arg4)
-  if pEvent == "PLAYER_LOGIN" then
-    WardrobeCollectionFrame.SetTab = ExW_SetTab;
-    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
-    if ExS_Settings.hideWeaponsTab then return; end
-    
-    if not ExS_Settings.weaponExpansionToggles then
-      ExS_Settings.weaponExpansionToggles = {}
-      for i = 1,ExpansionCount do ExS_Settings.weaponExpansionToggles[i] = true; end
-    end
-    if ExS_Settings.weaponExpansionToggles[ExpansionCount] == nil then ExS_Settings.weaponExpansionToggles[ExpansionCount] = true; end
-    if ExS_Settings.showDualWielding == nil then
-      ExS_Settings.showDualWielding = false;
-    end
-    if ExS_Settings.stayOnWeaponType == nil then
-      ExS_Settings.stayOnWeaponType = false;
-    end
-    if not ExS_Weapon_Favorites then
-      ExS_Weapon_Favorites = {}
-    end
-    if not ExS_Settings.progressBarByFilter then
-      ExS_Settings.progressBarByFilter = true;
-    end
-    if not ExS_Weapon_HiddenSets then
-      ExS_Weapon_HiddenSets = {}
-    end
-    
-    for i=1,#weaponType do
-        local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
-        weaponType[i][17] = main or off;
-    end
-    
-    EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
-        local linkType, addonName, linkData = strsplit(":", link)
-        if linkType == "addon" and addonName == "ExS" then
-            HandleWeaponSetLink(tonumber(linkData))
-        end
-    end)
-    WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
+  --if pEvent == "ADDON_LOADED" and pUnit == "ExtendedSets" then
+  --  if not ExS_Weapon_Favorites then
+  --    ExS_Weapon_Favorites = {}
+  --  end
+  --  WeaponSetsCollectionFrame:UnregisterEvent("ADDON_LOADED");
+  --elseif pEvent == "PLAYER_LOGIN" then
+  --  WardrobeCollectionFrame.SetTab = ExW_SetTab;
+  --  WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+  --  if ExS_Settings.hideWeaponsTab then return; end
+  --  
+  --  if not ExS_Settings.weaponExpansionToggles then
+  --    ExS_Settings.weaponExpansionToggles = {}
+  --    for i = 1,ExpansionCount do ExS_Settings.weaponExpansionToggles[i] = true; end
+  --  end
+  --  if ExS_Settings.weaponExpansionToggles[ExpansionCount] == nil then ExS_Settings.weaponExpansionToggles[ExpansionCount] = true; end
+  --  if ExS_Settings.showDualWielding == nil then
+  --    ExS_Settings.showDualWielding = false;
+  --  end
+  --  if ExS_Settings.stayOnWeaponType == nil then
+  --    ExS_Settings.stayOnWeaponType = false;
+  --  end
+  --  if not ExS_Weapon_Favorites then
+  --    ExS_Weapon_Favorites = {}
+  --  end
+  --  if not ExS_Settings.progressBarByFilter then
+  --    ExS_Settings.progressBarByFilter = true;
+  --  end
+  --  if not ExS_Weapon_HiddenSets then
+  --    ExS_Weapon_HiddenSets = {}
+  --  end
+  --  if not ExS_Settings.wepInvertSelectionDimming then
+  --    ExS_Settings.wepInvertSelectionDimming = false;
+  --  end
+  --  
+  --  for i=1,#weaponType do
+  --      local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
+  --      weaponType[i][17] = main or off;
+  --  end
+  --  
+  --  EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
+  --      local linkType, addonName, linkData = strsplit(":", link)
+  --      if linkType == "addon" and addonName == "ExS" then
+  --          HandleWeaponSetLink(tonumber(linkData))
+  --      end
+  --  end)
+  --  WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
     
     --if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
     --  C_AddOns.LoadAddOn("Blizzard_Collections")
@@ -4339,12 +4885,40 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
       --WeaponSetsCollectionFrame.RightFrame.ResetRotation:SetPoint("TOPRIGHT", WeaponSetsCollectionFrame.RightFrame, "TOPRIGHT", -5, -5);
     end
     ]]
-  elseif pEvent == "TRANSMOG_COLLECTION_ITEM_UPDATE" then
+  if pEvent == "TRANSMOG_COLLECTION_ITEM_UPDATE" then
     if not expectingTransmogInfoUpdate then return; end
     SelectWeapon();
-  elseif ( pEvent == "UNIT_FORM_CHANGED" and pUnit == "player" ) then
-    WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
-    SelectWeapon();
+  elseif pEvent == "UNIT_FORM_CHANGED" then
+    if not WeaponSetsCollectionFrame.RightFrame then return end
+    if pUnit == "player" then
+      --WeaponSetsCollectionFrame.RightFrame.Model:SetUnit("player", false, not select(2,C_PlayerInfo.GetAlternateFormInfo()));
+      local _,inAlt = C_PlayerInfo.GetAlternateFormInfo();
+      WeaponSetsCollectionFrame.SwapActiveModel(inAlt and 2 or 1);
+      --WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(inAlt and 2 or 1)
+      --WeaponSetsCollectionFrame.RightFrame.Model.isPlayer = true;
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.activeModel = inAlt and 2 or 1;
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(2):SetShown(inAlt)
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene:GetActorAtIndex(1):SetShown(not inAlt)
+      --local raceAlt = playerRaceSex;
+      --if inAlt then raceAlt = raceAlt.."Alt" end
+      --SetCameraPos(ModelSettings[raceAlt].initX,ModelSettings[raceAlt].initY,ModelSettings[raceAlt].initZ);
+      --SelectWeapon();
+      
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene:SetCameraPosition(ModelSettings[raceAlt].initX,ModelSettings[raceAlt].initY,ModelSettings[raceAlt].initZ);
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.camX = ModelSettings[raceAlt].initX;
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.camY = ModelSettings[raceAlt].initY;
+      --WeaponSetsCollectionFrame.RightFrame.ModelScene.camZ = ModelSettings[raceAlt].initZ;
+      --if select(2,C_PlayerInfo.GetAlternateFormInfo()) then
+      --  WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame["AltModel"];
+      --  WeaponSetsCollectionFrame.RightFrame["AltModel"]:SetShown(true);
+      --  WeaponSetsCollectionFrame.RightFrame["DefaultModel"]:SetShown(false);
+      --else
+      --  WeaponSetsCollectionFrame.RightFrame.Model = WeaponSetsCollectionFrame.RightFrame["DefaultModel"];
+      --  WeaponSetsCollectionFrame.RightFrame["AltModel"]:SetShown(false);
+      --  WeaponSetsCollectionFrame.RightFrame["DefaultModel"]:SetShown(true);
+      --end
+      --SelectWeapon();
+    end
   elseif pEvent == "TRANSMOG_COLLECTION_SOURCE_ADDED" then
     local itemID = C_TransmogCollection.GetSourceItemID(pUnit)
     local appID, notInTable = app.AppID(pUnit)
@@ -4411,50 +4985,85 @@ WeaponSetsCollectionFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit, ar
     end)
   end
 end)
-if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+
+app.WepPostBlizzCollectionLoad = function()
     WardrobeCollectionFrame.SetTab = ExW_SetTab;
     WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
+    if ExS_Settings.hideWeaponsTab then return; end
     
-  WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
-  WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
-  WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
-  WardrobeCollectionFrame.WeaponsTab:SetID(3)
-  WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
-  WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
-  WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
-          WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
-    end)
-  WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
-  PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
-  PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
+    
+    WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
+    WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
+    WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
+    WardrobeCollectionFrame.WeaponsTab:SetID(3)
+    WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
+    WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
+    WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
+            WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
+      end)
+    WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
+    PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
+    PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
     WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
     WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
     WardrobeCollectionFrame.progressBar:ClearAllPoints()
     WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
-else
-  WeaponSetsCollectionFrame:RegisterEvent("ADDON_LOADED");
-  WeaponSetsCollectionFrame:SetScript("OnEvent", function(self,event,name)
-      if name == "Blizzard_Collections" then
-    WardrobeCollectionFrame.SetTab = ExW_SetTab;
-    WardrobeCollectionFrame.ClickTab = ExW_ClickTab;
     
-        WardrobeCollectionFrame.WeaponsTab = CreateFrame("Button", "WardrobeCollectionFrameTab3", WardrobeCollectionFrame, "PanelTopTabButtonTemplate");
-        WardrobeCollectionFrame.WeaponsTab:SetText(app.GetLocalizedString("WepSets"));
-        WardrobeCollectionFrame.WeaponsTab:SetPoint("LEFT", WardrobeCollectionFrameTab2, "RIGHT",0,0)
-        WardrobeCollectionFrame.WeaponsTab:SetID(3)
-        WardrobeCollectionFrame.WeaponsTab:SetAttribute("frameLevel",4)
-        WardrobeCollectionFrame.WeaponsTab.minWidth = 57;
-        WardrobeCollectionFrame.WeaponsTab:SetScript("OnClick", function()
-                WardrobeCollectionFrame:ClickTab(WardrobeCollectionFrame.WeaponsTab);
-          end)
-        WardrobeCollectionFrame.Tabs[3] = WardrobeCollectionFrame.WeaponsTab;
-        PanelTemplates_SetNumTabs(WardrobeCollectionFrame, 3)
-        PanelTemplates_TabResize(WardrobeCollectionFrame.WeaponsTab, 0)
-    WardrobeCollectionFrame.progressBar:SetWidth(WardrobeCollectionFrame.progressBar:GetWidth() * 0.6);
-    WardrobeCollectionFrame.progressBar.border:SetWidth(WardrobeCollectionFrame.progressBar.border:GetWidth() * 0.6);
-    WardrobeCollectionFrame.progressBar:ClearAllPoints()
-    WardrobeCollectionFrame.progressBar:SetPoint("LEFT", "WardrobeCollectionFrameTab3", "RIGHT",15,-2)
-        WeaponSetsCollectionFrame:UnregisterEvent("ADDON_LOADED");
-      end
+    EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
+        local linkType, addonName, linkData = strsplit(":", link)
+        if linkType == "addon" and addonName == "ExS" then
+            HandleWeaponSetLink(tonumber(linkData))
+        end
     end)
+    WeaponSetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
 end
+
+app.InitWepVars = function()
+  if not ExS_Settings.weaponExpansionToggles then
+    ExS_Settings.weaponExpansionToggles = {}
+    for i = 1,ExpansionCount do ExS_Settings.weaponExpansionToggles[i] = true; end
+  end
+  if ExS_Settings.weaponExpansionToggles[ExpansionCount] == nil then ExS_Settings.weaponExpansionToggles[ExpansionCount] = true; end
+  if ExS_Settings.showDualWielding == nil then
+    ExS_Settings.showDualWielding = false;
+  end
+  if ExS_Settings.stayOnWeaponType == nil then
+    ExS_Settings.stayOnWeaponType = false;
+  end
+  if not ExS_Weapon_Favorites then
+    ExS_Weapon_Favorites = {}
+  end
+  if not ExS_Settings.progressBarByFilter then
+    ExS_Settings.progressBarByFilter = true;
+  end
+  if not ExS_Weapon_HiddenSets then
+    ExS_Weapon_HiddenSets = {}
+  end
+  if not ExS_Settings.wepInvertSelectionDimming then
+    ExS_Settings.wepInvertSelectionDimming = false;
+  end
+  
+  for i=1,#weaponType do
+      local _,_,_,main,off = C_TransmogCollection.GetCategoryInfo(weaponType[i][6])
+      weaponType[i][17] = main or off;
+  end
+end
+
+
+--if C_AddOns.IsAddOnLoaded("Blizzard_Collections") and C_AddOns.IsAddOnLoaded("ExtendedSets") then
+--    app.InitSavedVar()
+--    InitVars()
+--else
+--  WeaponSetsCollectionFrame:RegisterEvent("ADDON_LOADED");
+--  WeaponSetsCollectionFrame:HookScript("OnEvent", function(self,event,name)
+--      if event == "ADDON_LOADED" and name == "Blizzard_Collections" and C_AddOns.IsAddOnLoaded("ExtendedSets") then
+--        app.InitSavedVar()
+--        InitVars()
+--        WeaponSetsCollectionFrame:UnregisterEvent("ADDON_LOADED");
+--      elseif event == "ADDON_LOADED" and name == "ExtendedSets" and C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+--        app.InitSavedVar()
+--        InitVars()
+--        WeaponSetsCollectionFrame:UnregisterEvent("ADDON_LOADED");
+--      end
+--    end)
+--end

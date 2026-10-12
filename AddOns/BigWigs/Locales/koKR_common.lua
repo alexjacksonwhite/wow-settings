@@ -211,6 +211,11 @@ L.autotalk_boss_desc = "보스 전투 시작 NPC 대화를 자동 선택합니�
 L.autotalk_generic_desc = "던전 다음 단계 진행에 필요한 NPC 대화를 자동 선택합니다."
 L.autotalk_notice = "NPC %s와 자동으로 상호 작용합니다."
 
+-- Auto Player Choice
+L.autoPlayerChoice = "자동 플레이어 선택"
+L.autoPlayerChoice_delve_power_desc = "구렁에서 몹이 떨군 플레이어 추가 능력을 자동으로 선택합니다."
+L.autoPlayerChoice_notice = "자동 선택 중: %s"
+
 -- GUI notes
 L.intermissionOnly = "사잇단계 전용" -- A note to explain that a specific ability only happens during the intermission stage of a boss fight
 L.stage1Only = "1단계 전용" -- A note to explain that a specific ability only happens during stage 1 of a boss fight
@@ -238,16 +243,23 @@ L.otherDifficultiesNote = "이 텍스트는 다른 모든 난이도에서 사용
 L.debuffFailureNote = "실패할 경우 이 디버프가 적용됨"
 L.debuffFailureMoveFromExplosionNote = "폭발 지점에서 벗어나지 못하면 이 디버프가 적용됨"
 L.debuffFailureInterruptNote = "|cFFFFFFFF%s|r 시전을 방해하는 데 실패하면 이 디버프가 적용됨" -- This debuff will apply to you if you fail to interrupt the cast of SPELL_NAME
+L.debuffFailureMoveFromCastNote = "|cFFFFFFFF%s|r 시전 범위에서 벗어나지 못하면 이 디버프가 적용됨" -- This debuff will apply to you if you fail to move out of the SPELL_NAME cast
+L.debuffFailureGroupSoakNote = "당신의 파티가 |cFFFFFFFF%s|r 흡수하는 데 실패하면 이 디버프가 적용됨" -- This debuff will apply to you if your group fails to soak SPELL_NAME
+L.debuffFailureSafeZoneNote = "안전 구역에 서 있지 못하면 이 디버프가 적용됨"
+L.debuffHitByOtherPlayerNote = "다른 플레이어의 |cFFFFFFFF%s|r 맞으면 이 디버프가 적용됨" -- This debuff will apply to you if you are hit by another player's SPELL_NAME
+L.debuffTargetedNote = "|cFFFFFFFF%s|r 표적이 되면 이 디버프가 적용됨" -- This debuff will apply to you if you are being targeted for SPELL_NAME
 L.preDebuffNote = "이것은 주요 디버프가 적용되기 전의 사전 디버프"
 L.mainDebuffNote = "이것은 당신에게 적용되는 주요 디버프"
 L.postDebuffNote = "|cFFFFFFFF%s|r 효과가 종료되면 이 디버프가 적용됨" -- This debuff will apply to you after OTHER_DEBUFF expires
 L.debuffUnderYouNote = "위험한 위치에 서 있으면 이 디버프가 적용됨" -- Usually when a player is standing in a pool of something bad, a debuff will apply to them
-L.debuffDotAfterCastNote = "이 디버프는 보스가 |cFFFFFFFF%s|r 시전을 완료한 후 지속 피해를 주는 효과" -- This debuff is a damage over time effect after the boss finishes casting SPELL_NAME
-L.debuffPossibleAfterCastNote = "이 디버프는 보스가 |cFFFFFFFF%s|r 시전을 마친 후에 적용될 수 있음" -- This debuff might apply to you after the boss finishes casting SPELL_NAME
-L.debuffTankAfterCastNote = "보스가 |cFFFFFFFF%s|r 시전을 완료하면 탱커에게 이 디버프가 적용됩" -- This debuff will apply to the tank after the boss finishes casting SPELL_NAME
+L.debuffDotAfterCastNote = "이 디버프는 |cFFFFFFFF%s|r 시전 후 지속 피해를 주는 효과" -- This debuff is a damage over time effect after the SPELL_NAME cast
+L.debuffPossibleAfterCastNote = "이 디버프는 |cFFFFFFFF%s|r 시전 후 당신에게 적용될 수 있음" -- This debuff might apply to you after the SPELL_NAME cast
+L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r 시전 후 이 디버프가 탱커에게 적용" -- This debuff will apply to the tank after the SPELL_NAME cast
+L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r 시전 후 파티 전체에 이 디버프가 적용" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "|cFFFFFFFF%s|r 범위 안으로 의도적으로 걸어 들어갈 때 이 디버프가 적용됨" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
 L.debuffHitByCastNote = "|cFFFFFFFF%s|r 주문 시전에 맞으면 이 디버프가 적용됩니다" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
 L.debuffAddsCast = "이 디버프는 |cFFFFFFFF%s|r 의해 적용됨" -- This debuff is applied to you by NPC_NAME
+L.debuffPickupNote = "|cFFFFFFFF%s|r” 주우면 이 디버프가 적용됨" -- This debuff will apply to you if you pick up the OBJECT_NAME
 
 -- Common ability name replacements
 L.laser = "레이저" -- Used for abilities that act like a laser. Usually from the boss to a player, or, from the boss to a specific area
@@ -334,6 +346,7 @@ L.tentacle = "촉수" -- Used for bosses that summon tentacles
 L.tentacles = "촉수" -- Plural of L.tentacle
 L.vines = "덩굴" -- Short for any ability with the name "Vines" in it e.g. "Festering Vines" (1222088) or "Choking Vines" (238593)
 L.waves = "웨이브" -- Multiple waves of a bad ability coming from a boss, like waves in the ocean
+L.winds = "바람" -- Short for any ability with the name "Winds" in it e.g. "Winds of Change" (381517)
 L.whelp = "새끼용" -- Short for Whelpling, a baby dragonkin (Dragon Whelp)
 L.whelps = "새끼용" -- Plural of L.whelp
 
@@ -379,3 +392,7 @@ L.tank_hit = "탱커 피해" -- An attack that will only target the tank, usuall
 L.tank_knockback = "탱커 넉백" -- Similar to L.knockback but only applies to tanks"
 L.tank_soak = "탱커 맞아주기" -- Similar to L.soak but only applies to tanks
 L.tank_grip = "탱커 당기기" -- When a boss grapples the tank towards them. We use "Grip" because of the Death Knight ability "Death Grip" (49576) but you can use "Grapple" if it makes more sense
+
+-- Aura Sections
+L.important = "중요" -- High priority debuffs
+L.achievement = "업적: \"%s\"" -- Debuff related to an achievement

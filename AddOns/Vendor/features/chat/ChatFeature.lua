@@ -91,6 +91,7 @@ function ChatFeature:Output(type, message)
         function(frame)
             local name, _, _, _, _, _, shown, _, docked = FCF_GetChatWindowInfo(frame:GetID())
             if (shown or docked) then
+                if issecretvalue(name) then return end
                 local bits = options[name] or 0
                 if (bit.band(bits, type) == type) then
                     -- If in chat lockdown we cannot write to most channels, skip.

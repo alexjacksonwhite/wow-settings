@@ -7,6 +7,256 @@ local _, addon = ...
 local L = addon.L;
 local changelogs = addon.ControlCenter.changelogs;
 
+changelogs[10905] = {
+	{
+		type = "date",
+		versionText = "1.9.5 b",
+		timestamp = 1788800000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName TransmogRaestorePending"],
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Pending changes can now be moved over to another outfit.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Pending situations are also stored now.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Closing the Transmog UI with pending changes and then reopening it will automatically select the outfit you were editing, instead of jumping to the active one.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "The \"World\" difficulty for The Tidebound Grotto now correctly appears on the Instance Difficulty Selector and the Raids tab in the Expansion Summary UI.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary Minimap Button: You can access Blizzard's Omnium Folio UI from the right-click menu once unlocked.",
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
+	{
+		type = "date",
+		versionText = "1.9.5",
+		timestamp = 1788400000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName TransmogRaestorePending"],
+		dbKey = "TransmogRaestorePending",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "TransmogRaestorePending",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Pending Transmog changes are automatically restored when reopening the window.",
+	},
+
+	{
+		type = "img",
+		fileName = "Changelog_TransmogRaestorePending",
+		canvasWidth = 512,
+		canvasHeight = 256,
+		imageRight = 512,
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Skyriding Race Medal: Fixed an error that occurred when interacting with Skyriding NPCs during combat.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Plumber Housing Macro: You can now rename this macro. Clicking Save will no longer reset its name.",
+	},
+};
+
+changelogs[10904] = {
+	{
+		type = "date",
+		versionText = "1.9.4 c",
+		timestamp = 1787500000,
+	},
+
+	{
+		type = "h1",
+		text = "Bug Fixes",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary UI: Fixed the wrong item level in the World activity's tooltip.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Nameplate: Soft Target: Fixed an issue that caused rare/elite icons on the nameplate to disappear.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Hunt Table: The extra tooltip for the Prey Season 2 intro quest should no longer appear if you are not on the quest.",
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
+	{
+		type = "date",
+		versionText = "1.9.4 b",
+		timestamp = 1786800000,
+	},
+
+	{
+		type = "h1",
+		text = "Bug Fixes",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Housing Dashboard: Fixed an issue where the House Information tab was sometimes empty.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Housing Editor, Customize Mode: Fixed an error that appeared when changing dyes.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary UI: Added Captain Tokka to Factions.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary UI: Added Community Coupons and Coiled Filament to the resource list.",
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
+	{
+		type = "date",
+		versionText = "1.9.4",
+		timestamp = 1786300000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName NewExpansionLandingPage"],
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "The Omnium Folio has been moved to a separate tab named Powers.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "New content will appear once patch 12.1 goes live.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Plumber Macros: Fixed an error that occurred if the macro contained an invalid pet.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Hunt Table: Show a quest mark next to the pin if the Prey target is a quest objective.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "The module that alleviated the graphics crash by reducing the number of models shown on the Appearance tab has been removed, since a recent NVIDIA driver seems to have fixed it.",
+	},
+};
+
 changelogs[10903] = {
 	{
 		type = "date",
@@ -2190,6 +2440,7 @@ changelogs[10801] = {
 };
 
 
+--[[
 changelogs[10800] = {
 	{
 		type = "date",
@@ -2278,142 +2529,4 @@ changelogs[10800] = {
 		text = "Loot Window, Link Item: You can link an item in chat by Shift + clicking an item in Manual Loot mode.",
 	},
 };
-
-
-changelogs[10709] = {
-	{
-		type = "date",
-		versionText = "1.7.9",
-		timestamp = 1761400000,
-	},
-
-	{
-		type = "h1",
-		text = L["ModuleName QueueStatus"],
-		dbKey = "QueueStatus",
-	},
-
-	{
-		type = "Checkbox",
-		dbKey = "QueueStatus",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "Add a progress bar to the Group Finder Eye that shows the percentage of teammates found. Tanks and Healers weigh more.",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "(Optional) Show the delta between Average Wait Time and your Time In Queue.",
-	},
-
-	{
-		type = "img",
-		dbKey = "QueueStatus",
-	},
-
-	{
-		type = "br",
-	},
-
-	--{
-	--	type = "h1",
-	--	text = L["ModuleName PlayerPing"],
-	--	dbKey = "WorldMapPin_PlayerPing",
-	--},
-
-	--{
-	--	type = "Checkbox",
-	--	dbKey = "WorldMapPin_PlayerPing",
-	--},
-
-	--{
-	--	type = "p",
-	--	text = "By default, WoW only shows the player ping when you change maps or the first time you open the World Map. Whereas this module highlights the player's location with a ping effect when you:",
-	--},
-
-	--{
-	--	type = "p",
-	--	bullet = true,
-	--	text = "Open World Map.",
-	--},
-
-	--{
-	--	type = "p",
-	--	bullet = true,
-	--	text = "Press the ALT key.",
-	--},
-
-	--{
-	--	type = "p",
-	--	bullet = true,
-	--	text = "Click the Maximize button.",
-	--},
-
-	--{
-	--	type = "p",
-	--	text = "Updated the ping texture",
-	--},
-
-	--{
-	--	type = "img",
-	--	dbKey = "WorldMapPin_PlayerPing",
-	--},
-
-	--{
-	--	type = "br",
-	--},
-
-	{
-		type = "h1",
-		text = L["ModuleName HolidayDungeon"],
-		dbKey = "HolidayDungeon",
-	},
-
-	{
-		type = "Checkbox",
-		dbKey = "HolidayDungeon",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "Automatically select holiday and timewalking dungeons when you open Dungeon Finder for the first time.",
-	},
-
-	{
-		type = "br",
-	},
-
-	{
-		type = "h1",
-		text = L["New Features"],
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "Tooltip: Quest Starting Items: If an item in your bag starts a quest, show the quest details. You can Ctrl Left Click the item to view it in the quest log if you are already on the quest.",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "Non-refundable Purchase Alert: Adjust the confirmation dialog that appears when buying a non-refundable item, adding a brief lockdown to the 'Yes' button and highlighting the keywords in red. This module also reduces the class set conversion delay by half.",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "Legion Remix: Auto-set Adventure Guide expansion to Legion.",
-	},
-
-	{
-		type = "p",
-		bullet = true,
-		text = "This module should now support addons that modify the max number of items per page. It also shows thousands separator on alt currencies like Bronze.",
-	},
-};
+--]]

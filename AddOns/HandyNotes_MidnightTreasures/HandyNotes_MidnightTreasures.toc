@@ -1,8 +1,8 @@
-## Interface: 120007
+## Interface: 120100, 120007
 ## Title: HandyNotes: Midnight Treasures and Rares
 ## Notes: Where are the hidden treasures in Midnight?
 ## Author: Kemayo
-## Version: v49
+## Version: v67
 ## IconTexture: Interface\Icons\Ability_Spy
 ## DefaultState: enabled
 ## X-Category: Map
@@ -11,9 +11,11 @@
 ## X-Wago-ID: kGr0me6y
 ## SavedVariables: HandyNotes_MidnightTreasuresDB
 ## RequiredDeps: HandyNotes
+## AllowLoadGameType: standard
 
 handler\handler.xml
 
+constants.lua
 midnight.lua
 
 zones\Quelthalas.lua
@@ -24,6 +26,7 @@ zones\Voidstorm.lua
 zones\Harandar.lua
 zones\IsleOfQueldanas.lua
 zones\Arcantina.lua
+zones\CoiledIsle.lua
 
 achievements\DustEmOff.lua
 achievements\GlyphHunter.lua

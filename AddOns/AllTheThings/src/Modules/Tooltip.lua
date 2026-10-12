@@ -12,8 +12,8 @@ local issecretvalue = app.WOWAPI.issecretvalue;
 -- Encapsulates the functionality for interacting with and hooking into game Tooltips
 
 -- Global locals
-local ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math_sqrt, GameTooltip
-	= ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math.sqrt, GameTooltip
+local ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math_sqrt, GameTooltip, table_concat
+	= ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math.sqrt, GameTooltip, table.concat
 
 local timeFormatter = CreateFromMixins(SecondsFormatterMixin);
 timeFormatter:Init(1, SecondsFormatter.Abbreviation.Truncate);
@@ -268,31 +268,31 @@ for i,guid in ipairs({
 	"Player-5825-01FD365B",	-- Anysil-Wild Growth (SoD)
 	-- Tag
 	"Player-1091-04F6F553",	-- Tag-Bloodscalp EU
-	"Player-1091-0A44C31D", -- Potentag-Bloodscalp EU
+	"Player-1091-0A44C31D",	-- Potentag-Bloodscalp EU
 	"Player-1091-04FEE79B",	-- Tagalong-Bloodscalp EU
-	"Player-1091-08D91860", -- Twilightag-Bloodscalp EU
-	"Player-1091-0772987D", -- Afflictag-Bloodscalp EU
-	"Player-1091-0B36F363", -- Tagoat-Bloodscalp EU
+	"Player-1091-08D91860",	-- Twilightag-Bloodscalp EU
+	"Player-1091-0772987D",	-- Afflictag-Bloodscalp EU
+	"Player-1091-0B36F363",	-- Tagoat-Bloodscalp EU
 	"Player-1091-079A210A",	-- Tageras-Bloodscalp EU
-	"Player-1091-0A464A3E", -- Frightag-Bloodscalp EU
-	"Player-1091-091A259B", -- Ptag-Bloodscalp EU
+	"Player-1091-0A464A3E",	-- Frightag-Bloodscalp EU
+	"Player-1091-091A259B",	-- Ptag-Bloodscalp EU
 	"Player-1091-06DA8328",	-- Taggles-Bloodscalp EU
 	"Player-1091-06D4E2FB",	-- Tagsenpai-Bloodscalp EU
-	"Player-1091-0A352BA7", -- Aratag-Bloodscalp EU
+	"Player-1091-0A352BA7",	-- Aratag-Bloodscalp EU
 	"Player-1091-04F9E1C9",	-- Tagu-Bloodscalp EU
-	"Player-1091-0A69D4B1", -- Abductag-Bloodscalp EU
+	"Player-1091-0A69D4B1",	-- Abductag-Bloodscalp EU
 	"Player-1091-0A81CBF8",	-- Taguise-Bloodscalp EU
-	"Player-1091-0ADC8628", -- Adamantag-Bloodscalp EU
+	"Player-1091-0ADC8628",	-- Adamantag-Bloodscalp EU
 	"Player-1091-04FEE745",	-- Tagarang-Bloodscalp EU
-	"Player-1091-09912A29", -- Huntag-Bloodscalp EU
+	"Player-1091-09912A29",	-- Huntag-Bloodscalp EU
 	"Player-1091-04FC9C87",	-- Tagelicious-Bloodscalp EU
-	"Player-1091-0A30D372", -- Goatag-Bloodscalp EU
-	"Player-1091-06D4E4E5", -- Tagov-Bloodscalp EU
-	"Player-1091-099137B0", -- Frostag-Bloodscalp EU
+	"Player-1091-0A30D372",	-- Goatag-Bloodscalp EU
+	"Player-1091-06D4E4E5",	-- Tagov-Bloodscalp EU
+	"Player-1091-099137B0",	-- Frostag-Bloodscalp EU
 	"Player-1091-04F9A20C",	-- Taggie-Bloodscalp EU
-	"Player-1091-08D77F91", -- Lightag-Bloodscalp EU
-	"Player-1091-04FEE76F", -- Tagrond-Bloodscalp EU
-	"Player-1091-0ADDA19E", -- Gutentag-Bloodscalp EU
+	"Player-1091-08D77F91",	-- Lightag-Bloodscalp EU
+	"Player-1091-04FEE76F",	-- Tagrond-Bloodscalp EU
+	"Player-1091-0ADDA19E",	-- Gutentag-Bloodscalp EU
 	-- Darkal
 	"Player-3391-0A512DEB",	-- Claella-Silvermoon EU
 	"Player-3391-07DAA0FA",	-- Cresaida-Silvermoon EU
@@ -562,6 +562,26 @@ for i,guid in ipairs({
 	PLAYER_TOOLTIPS[guid] = tooltipFunction;
 end
 
+-- Brazier of Invocation AskMe GUIDs
+tooltipFunction = function(self, locClass, engClass, locRace, engRace, gender, name, server)
+	local leftSide = _G[SafeGetName(self) .. "TextLeft1"];
+	local rightSide = _G[SafeGetName(self) .. "TextRight2"];
+	leftSide = _G[SafeGetName(self) .. "TextLeft2"];
+	if leftSide and rightSide and not ElvUI then
+		leftSide:SetText(L.TITLE);
+		leftSide:Show();
+		rightSide:SetText(L.PLAYER_TOOLTIP_INVOCATOR);
+		rightSide:Show();
+	else
+		self:AddDoubleLine(L.TITLE, L.PLAYER_TOOLTIP_INVOCATOR);
+	end
+end
+for i,guid in ipairs({
+	"Player-3675-0801D13E",	-- Sagarol-MoonGuard
+}) do
+	PLAYER_TOOLTIPS[guid] = tooltipFunction;
+end
+
 -- We need to whitelist the actual in-game tooltips that ATT is allowed to hook
 -- because all kinds of addons create their own tooltips and use them to do weird stuff behind the scenes
 -- and there's no reason for ATT to care when it's not even visible to a player
@@ -596,6 +616,11 @@ local HookableTooltips = {
 	-- WorldQuestList
 	WQLTooltip = 1,
 	WQLAreaPOITooltipTooltip = 1,
+	-- Titan Panel
+	TitanPanelTooltip = 1,
+	-- World Quest Tracker
+	WorldQuestTrackerGameTooltipItemTooltipTooltip = 1
+
 };
 
 -- Shared Tooltip Functions
@@ -623,8 +648,8 @@ local function FindCommandEnd(txt, i, l)
 	return true, j;
 end
 local function StripColorAndTextureData(txt)
-	local str, l, c = "", txt:len()
-	local i = 1;
+	local parts, n, l = {}, 0, txt:len()
+	local i, c = 1;
 	while i < l do
 		c = txt:sub(i,i);
 		if c == "|" then
@@ -632,14 +657,16 @@ local function StripColorAndTextureData(txt)
 			if foundCommand and j then
 				i = j;
 			else
-				str = str .. "\\" .. c;
+				n = n + 1;
+				parts[n] = "\\" .. c;
 			end
 		else
-			str = str .. c;
+			n = n + 1;
+			parts[n] = c;
 		end
 		i = i + 1;
 	end;
-	return str;
+	return table_concat(parts, "");
 end
 --[[
 app.StripColorAndTextureData = function()
@@ -754,7 +781,7 @@ end);
 -- when needing to re-render a tooltip for an existing Group
 -- but otherwise, Search cache would only need to be cleared when changing something that affects Search
 -- outcome, and Tooltip cache cleared when changing Tooltip-related settings
-local TooltipInfoCache = setmetatable({}, { __mode = "kv", __index = function(t,group)
+local TooltipInfoCache = setmetatable({}, { __mode = "k", __index = function(t,group)
 	-- Blizzard tries accessing ToDebugString on every table randomly because no one knows why
 	if group == "ToDebugString" then return end
 
@@ -876,7 +903,7 @@ local function TryShowUnitTooltipInfo(self, guid)
 end
 
 -- Tooltip API Differences between Modern and Legacy APIs.
-if TooltipDataProcessor and app.GameBuildVersion > 60000 then
+if TooltipDataProcessor and (app.GameBuildVersion > 60000 or app.IsForever) then
 	-- 10.0.2
 	-- https://wowpedia.fandom.com/wiki/Patch_10.0.2/API_changes#Tooltip_Changes
 	-- many of these don't include an ID in-game so they don't attach results. maybe someday they will...
@@ -987,6 +1014,7 @@ if TooltipDataProcessor and app.GameBuildVersion > 60000 then
 			or owner.Caster			-- Retail Death recap spell tooltips
 			or owner.numericValue	-- character 'Mastery' tooltip
 			or owner.spendTextShadows	-- Retail Talents UI tooltips
+			or owner.IsEditing	-- Retail Cooldown Manager tooltips (maybe anything else in EditMode UI as well)
 			then
 				return true;
 			end

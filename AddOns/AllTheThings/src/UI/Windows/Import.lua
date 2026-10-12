@@ -9,9 +9,46 @@ if not app.IsRetail then return; end
 local ipairs, setmetatable, tonumber, tinsert, wipe
 	= ipairs, setmetatable, tonumber, tinsert, wipe
 
+-- Local functions
+local IMPORT_TYPES = {}
+
+local function ParseCommand(self, cmd)
+	if not cmd or cmd == "" then
+		return
+	end
+
+	local typeName, input = cmd:match("^(%S+)%s+(.+)$")
+	if not typeName or not input then
+		return
+	end
+
+	local typeKey = IMPORT_TYPES[typeName:lower()]
+	if not typeKey then
+		app.print("Unknown import type: "..typeName)
+		return
+	end
+
+	self:Import(typeKey, input)
+	self:ShowResetButton()
+	self:Rebuild()
+
+	return true
+end
+
 -- Implementation
 app:CreateWindow("Import", {
+	Commands = { "attimport" },
 	RootCommands = { "import" },
+	OnCommand = function(self, args)
+		local cmd = table.concat(args, " ")
+
+		if ParseCommand(self, cmd) then
+			if not self:IsShown() then
+				self:Show()
+			end
+			return true
+		end
+	end,
 	OnInit = function(self, handlers)
 		local SearchForObject = app.SearchForObject
 
@@ -92,7 +129,7 @@ app:CreateWindow("Import", {
 			{ id = "campsiteID", name = WARBAND_SCENES, icon = app.asset("Category_Campsites") },
 			{ id = "currencyID", name = CURRENCY, icon = app.asset("Interface_Vendor") },
 			{ id = "decorID", name = CATALOG_SHOP_TYPE_DECOR, icon = app.asset("Category_Housing") },
-			{ id = "explorationID", name = "Exploration", icon = app.asset("Category_Exploration") },
+			{ id = "explorationID", name = L.EXPLORATION, icon = app.asset("Category_Exploration") },
 			{ id = "factionID", name = L.FACTIONS, icon = app.asset("Category_Factions") },
 			{ id = "flightpathID", name = L.FLIGHT_PATHS, icon = app.asset("Category_FlightPaths") },
 			{ id = "followerID", name = GARRISON_FOLLOWERS, icon = app.asset("Category_Followers") },
@@ -103,6 +140,10 @@ app:CreateWindow("Import", {
 			{ id = "titleID", name = PAPERDOLL_SIDEBAR_TITLES, icon = app.asset("Category_Titles") },
 		}
 
+		for _, info in ipairs(initialButtons) do
+			IMPORT_TYPES[info.id:lower()] = info.id
+		end
+
 		local function ImportButton(typeKey, label, icon)
 			return app.CreateRawText(label, {
 				icon = icon,
@@ -111,7 +152,7 @@ app:CreateWindow("Import", {
 				OnUpdate = app.AlwaysShowUpdate,
 				OnClick = function()
 					app:ShowPopupDialogWithEditBox(
-						"Paste " .. label .. " IDs or Global Reference [ATTC.CurrentCharacter.Quests] etc.",
+						L.IMPORT_PASTE_HINT:format(label),
 						"",
 						function(input)
 							if not input or input:match("^%s*$") then
@@ -145,7 +186,7 @@ app:CreateWindow("Import", {
 			end
 			wipe(self.data.g)
 
-			local resetButton = app.CreateRawText("Reset Import", {
+			local resetButton = app.CreateRawText(L.IMPORT_RESET, {
 				icon = app.asset("unknown"),
 				visible = true,
 				isButton = true,
@@ -161,9 +202,9 @@ app:CreateWindow("Import", {
 			self:Rebuild()
 		end
 
-		self:SetData(app.CreateRawText("Import", {
+		self:SetData(app.CreateRawText(L.IMPORT, {
 			icon = app.asset("logo_32x32"),
-			description = "Import objects using their IDs, separated by commas.",
+			description = L.IMPORT_TOOLTIP,
 			visible = true,
 			back = 1,
 			g = {}

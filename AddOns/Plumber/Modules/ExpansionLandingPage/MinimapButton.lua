@@ -2,7 +2,7 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local GetDBBool = addon.GetDBBool;
 
 
@@ -14,7 +14,7 @@ local EL = CreateFrame("Frame");
 local DragController = CreateFrame("Frame", nil, UIParent);
 local UIParentContainer = CreateFrame("Frame", nil, UIParent);
 local MiniButton;
-local MenuSchematc;
+local MenuSchematic;
 
 
 local Def = {
@@ -566,6 +566,18 @@ do  --Order Hall, RightClickMenu
 		return false
 	end
 
+	function OrderHallUtil.ToggleNativeLandingPage()
+		if API.CheckAndDisplayErrorIfInCombat() then return; end
+
+		local f = ExpansionLandingPage;
+		if f:IsShown() then
+			HideUIPanel(f);
+		else
+			f:RefreshExpansionOverlay();
+			ShowUIPanel(f);
+		end
+	end
+
 	local OrderHallButtons = {
 		--WoD Garrison
 		{type = "Button", name = GARRISON_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_6_0_Garrison},
@@ -608,9 +620,9 @@ do  --Order Hall, RightClickMenu
 	end
 
 	local function InitMenuSchematic()
-		if MenuSchematc then return end;
+		if MenuSchematic then return end;
 
-		MenuSchematc = {
+		MenuSchematic = {
 			tag = "PlumberLandingButtonMenu",
 			objects = {};
 			onMenuClosedCallback = function()
@@ -620,45 +632,50 @@ do  --Order Hall, RightClickMenu
 		};
 
 		if GetDBBool("LandingButton_SmartExpansion") then
-			table.insert(MenuSchematc.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
+			table.insert(MenuSchematic.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
 				OnClick = function()
 					LandingPageUtil.ToggleUI();
 				end,
 			});
 
-			table.insert(MenuSchematc.objects, {type = "Button", name = JOURNEYS_LABEL,
+			table.insert(MenuSchematic.objects, {type = "Button", name = JOURNEYS_LABEL,
 				OnClick = function()
 					OrderHallUtil.ToggleBlizzardJourneys();
 				end,
 			});
 
-			table.insert(MenuSchematc.objects, {type = "Divider"});
+			table.insert(MenuSchematic.objects, {type = "Divider"});
 		else
 			--Add a button to open the other UI
 			if Options.GetChoice_PrimaryUI() == 2 then
-				table.insert(MenuSchematc.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
+				table.insert(MenuSchematic.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
 					OnClick = function()
 						LandingPageUtil.ToggleUI();
 					end,
 				});
 			else
-				table.insert(MenuSchematc.objects, {type = "Button", name = JOURNEYS_LABEL,
+				table.insert(MenuSchematic.objects, {type = "Button", name = JOURNEYS_LABEL,
 					OnClick = function()
 						OrderHallUtil.ToggleBlizzardJourneys();
 					end,
 				});
 			end
 
-			table.insert(MenuSchematc.objects, {type = "Divider"});
+			table.insert(MenuSchematic.objects, {type = "Divider"});
 		end
 
 		for k, v in ipairs(OrderHallButtons) do
-			table.insert(MenuSchematc.objects, v);
+			table.insert(MenuSchematic.objects, v);
 		end
 
-		table.insert(MenuSchematc.objects, {type = "Divider"});
+		if C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer(11) then -- LE_EXPANSION_MIDNIGHT
+			local name = RUNES_OF_POWER .. " (Blizzard)";
+			table.insert(MenuSchematic.objects, {type = "Button", name = name, OnClick = OrderHallUtil.ToggleNativeLandingPage});
+		end
 
-		table.insert(MenuSchematc.objects, {type = "Button", name = L["LandingButton Customize"],
+		table.insert(MenuSchematic.objects, {type = "Divider"});
+
+		table.insert(MenuSchematic.objects, {type = "Button", name = L["LandingButton Customize"],
 			OnClick = function()
 				MiniButton:ToggleSettings();
 			end,
@@ -756,7 +773,7 @@ do  --Order Hall, RightClickMenu
 		GameTooltip:Hide();
 		InitMenuSchematic();
 		local contextData = {};
-		local menu = addon.API.ShowBlizzardMenu(self, MenuSchematc, contextData);
+		local menu = addon.API.ShowBlizzardMenu(self, MenuSchematic, contextData);
 		self.shownMenu = menu;
 		menu:ClearAllPoints();
 		menu:SetPoint("TOPLEFT", self, "BOTTOMRIGHT", 0, 4);
@@ -774,7 +791,7 @@ do  --Order Hall, RightClickMenu
 	function ButtonManager.OpenContextMenu(widget)
 		InitMenuSchematic();
 		local contextData = {};
-		local menu = addon.API.ShowBlizzardMenu(widget, MenuSchematc, contextData);
+		local menu = addon.API.ShowBlizzardMenu(widget, MenuSchematic, contextData);
 		menu:ClearAllPoints();
 		menu:SetPoint("TOPLEFT", widget, "BOTTOMRIGHT", 2, -2);
 	end
@@ -790,7 +807,7 @@ do	--Notification / Alert / Banner
 		end},
 
 		TraitSystem = {autoHide = false, onClickFunc = function()
-			PlumberExpansionLandingPage:ShowTraitTab();
+			PlumberExpansionLandingPage:ShowPlayerPowerTab();
 		end},
 	};
 
@@ -895,18 +912,27 @@ do	--Notification / Alert / Banner
 	end
 
 
-	function LandingPageUtil.HideMinimapButtonAlert()
+	function LandingPageUtil.HideMinimapButtonAlert(alertType)
 		if MiniButton then
-			MiniButton.AlertFrame:Hide();
+			if (not alertType) or (alertType == MiniButton.alertType) then
+				MiniButton.AlertFrame:Hide();
+			end
 		end
 	end
 
-	function LandingPageUtil.ShowMinimapButtonAlert(text, alertType)
+	function LandingPageUtil.ShowMinimapButtonAlert(text, alertType, prioritized)
 		if text and text ~= "" then
-			if MiniButton and MiniButton:IsVisible() and (not MiniButton.AlertFrame:IsShown()) then
-				if not (alertType and MinimapAlertType[alertType]) then
-					alertType = "Generic";
+			if not (alertType and MinimapAlertType[alertType]) then
+				alertType = "Generic";
+			end
+
+			if prioritized then
+				if alertType == MiniButton.alertType then
+					prioritized = false;
 				end
+			end
+
+			if MiniButton and MiniButton:IsVisible() and (prioritized or (not MiniButton.AlertFrame:IsShown())) then
 				MiniButton.alertType = alertType;
 				MiniButton.alertInfo = MinimapAlertType[alertType];
 
@@ -917,19 +943,6 @@ do	--Notification / Alert / Banner
 			LandingPageUtil.HideMinimapButtonAlert();
 		end
 	end
-
-
-	CallbackRegistry:RegisterCallback("LandingPage.HasPurchasableTrait", function(hasPurchasableTrait)
-		if hasPurchasableTrait and (not InCombatLockdown()) then
-			if not PlumberExpansionLandingPage:IsShown() then
-				LandingPageUtil.ShowMinimapButtonAlert(OMNIUM_FOLIO_UNSPENT_POINTS, "TraitSystem");
-			end
-		else
-			if MiniButton and MiniButton.MiniButton and MiniButton.MiniButton == "TraitSystem" then
-				LandingPageUtil.HideMinimapButtonAlert();
-			end
-		end
-	end);
 end
 
 
@@ -1108,7 +1121,7 @@ do  --Button Settings/Customize
 	end
 
 	function ButtonMixin:LoadSettings()
-		MenuSchematc = nil;
+		MenuSchematic = nil;
 
 		self.darkMode = GetDBBool("LandingButton_DarkColor");
 
@@ -1137,6 +1150,7 @@ do  --Button Settings/Customize
 		end
 	end
 
+	---@diagnostic disable-next-line: duplicate-set-field
 	LandingPageUtil.UpdateMinimapButtonVisibility = function()
 		ButtonManager:UpdateVisibility();
 	end

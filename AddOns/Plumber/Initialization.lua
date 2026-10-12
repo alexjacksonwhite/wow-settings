@@ -1,5 +1,5 @@
-local VERSION_TEXT = "1.9.3 c";
-local VERSION_DATE = 1783000000;
+local VERSION_TEXT = "1.9.5 b";
+local VERSION_DATE = 1788800000;
 
 
 local addonName, addon = ...
@@ -246,8 +246,8 @@ local DefaultValues = {
 	CatalystUI = true,					--Allow Ctrl-Click to preview items in Dressing Room for UIs that don't natively support this action
 	HuntTable = true,					--Replace generic quest icons with difficulties and add achievement indicators.
 	PreyQuestSuperTrack = true,			--During the final stage, clicking the Prey widget also super track the target location.
-	BlizzFixActionBarArt = true,		--Fix Action Bar Art Reappears After Hide/Show UI
-
+	TransmogRaestorePending = true,		--Restore unsaved transmog changes
+		TransmogRaestorePending_AlwaysMoveChanges = false,
 
 	--Tooltip
 	TooltipChestKeys = true,            --Show keys that unlocked the current chest or door
@@ -417,6 +417,7 @@ local DefaultValues = {
 	--BlizzFixWardrobeTrackingTip = true,   --Hide Wardrobe tip that cannot be disabled   --Tip removed by Blizzard
 	--MinimapMouseover = false,             --Ridden with compatibility issue
 	--LandingPageSwitch = true,             --Right click on ExpansionLandingPageMinimapButton to open a menu to access mission report  --Merged into NewExpansionLandingPage
+	--BlizzFixActionBarArt = true,			--Fix Action Bar Art Reappears After Hide/Show UI
 };
 
 
@@ -572,6 +573,7 @@ do
 	addon.IS_MOP = C_AddOns.GetAddOnMetadata(addonName, "X-Expansion") == "MOP";
 
 	addon.IS_12_0_7 = IsToCVersionEqualOrNewerThan(120007);
+	addon.IS_12_1_0 = IsToCVersionEqualOrNewerThan(120100);
 
 
 	function addon.GetLastLoginTime()

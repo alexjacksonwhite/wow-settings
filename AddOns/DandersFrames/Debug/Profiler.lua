@@ -8,9 +8,19 @@ local addonName, DF = ...
 -- original functions are fully restored — no runtime checks,
 -- no wrappers, no cost.
 --
+-- Two things make the numbers trustworthy rather than merely indicative:
+--   * Self time. Profiled functions call other profiled functions, so every
+--     Total contains its children. Self strips them back out, and it is what
+--     the % column ranks — see the CALL STACK block below.
+--   * Overhead subtraction. The wrapper's own in-window cost is measured on
+--     the machine at Start and removed from every figure, so a function
+--     called 200,000 times is not penalised against one called 200.
+-- Both are corrections, not guarantees; the residuals are documented at
+-- CalibrateOverhead.
+--
 -- Usage:
---   /df profiler             Toggle the profiler UI
---   /df profile [seconds]    Quick run for N seconds (default 10)
+--   /df debug profiler             Toggle the profiler UI
+--   /df debug profile [seconds]    Quick run for N seconds (default 10)
 -- ============================================================
 
 local debugprofilestop = debugprofilestop
@@ -31,6 +41,32 @@ local CreateFrame = CreateFrame
 local tickRef = { 0 }
 
 -- ============================================================
+-- CALL STACK (for exclusive / "self" time)
+-- ----------------------------------------------------------
+-- Every wrapper is a stack frame. On the way in it pushes a slot; on the
+-- way out it adds its own inclusive time and call count into its PARENT's
+-- slot. Self time is then just `elapsed - childMs[myDepth]`.
+--
+-- Why this matters: wrapped functions call other wrapped functions —
+-- UpdateAllAuras -> UpdateAuras_Enhanced, and UpdateTextDesigner ->
+-- Render.UpdateFrame -> Resolver.Resolve three deep by design. Every level's
+-- `total` contains its children, so summing the rows counted the same
+-- microsecond two and three times and the % column was a share of an
+-- invented denominator. Self time sums correctly; inclusive time does not.
+--
+-- Only WRAPPED children are subtracted, which is exactly right: time in an
+-- unwrapped local helper genuinely belongs to the function that called it.
+--
+-- ☠ callDepth must never be allowed to ratchet. A Lua error inside a
+-- profiled function unwinds past the decrement, leaving the counter high
+-- forever and every subsequent call recorded as somebody's child. The tick
+-- driver below resets it every frame, which is safe because nothing here
+-- yields: no DF call is ever still on the stack when a new frame starts.
+local callDepth = 0
+local childMs = {}   -- [depth] = inclusive ms of wrapped children at that depth
+local childN  = {}   -- [depth] = count of wrapped calls beneath that depth
+
+-- ============================================================
 -- STATE
 -- ============================================================
 
@@ -41,7 +77,8 @@ local Profiler = {
     combatAuto = false,     -- auto start/stop on combat enter/leave
     splitByFrame = false,   -- show per-frame-type breakdown
     viewMode = "functions", -- "functions" | "events"
-    data = {},              -- [funcName|type] = { calls, total, max, mem }
+    overheadMs = 0,         -- measured cost the wrapper adds to each call (ms)
+    data = {},              -- [funcName|type] = { calls, total, selfMs, descN, max, mem }
     tickStats = {},         -- [funcName] = { lastTick, calls, maxPerTick }
     originals = {},         -- [funcPath] = { table, key, original }
     eventData = {},         -- [eventName] = { calls, total, max, mem, source }
@@ -53,11 +90,13 @@ local Profiler = {
 
 DF.Profiler = Profiler
 
--- Forward declarations (referenced by combat handler before defined below)
-local profilerFrame = nil
-local dataRows = {}
-local headerTexts = {}
-local UpdateUI  -- assigned later when UI functions are defined
+-- The profiler WINDOW lives in the load-on-demand companion
+-- (Debug/ProfilerUI.lua); this file keeps the hooks, recording engine and the
+-- chat reports, which must be resident. The window publishes two things back:
+--   Profiler.frame     the window frame (nil until first opened)
+--   Profiler.UpdateUI  its refresh function (nil until the companion loads)
+-- Every read below is nil-guarded, and nil means the honest thing: no window
+-- exists, so there is nothing to refresh or exclude.
 
 -- Combat auto-profile event frame (created once, persists)
 local combatFrame = CreateFrame("Frame")
@@ -70,6 +109,9 @@ local tickFrame = CreateFrame("Frame")
 tickFrame:Hide()
 tickFrame:SetScript("OnUpdate", function()
     tickRef[1] = tickRef[1] + 1
+    -- Self-heal the call-stack depth (see the ☠ note on callDepth). A clean
+    -- frame always ends at 0, so this is a no-op except after an error.
+    callDepth = 0
 end)
 
 -- ============================================================
@@ -179,49 +221,91 @@ end
 -- closure scope and needs to share state with this hook).
 local WrapFrameOnUpdate
 
--- OnUpdate hook toggle. Stored in the global SavedVariables table so it
--- persists across sessions and can be read at file-load time (before
--- DF.db / profiles are initialized). The hook can only be installed at
--- load time — toggling requires a /rl.
-local onUpdateHookEnabled = DandersFramesDB_v2
-    and DandersFramesDB_v2.profilerOnUpdateHook == true
+-- ============================================================
+-- ONUPDATE TRACKING HOOK
+-- ============================================================
+-- ☠ SAVEDVARIABLES ARE NOT LOADED WHEN THIS FILE EXECUTES.
+-- This used to read DandersFramesDB_v2.profilerOnUpdateHook right here, at file
+-- scope, and install the hook only if it was true. The global does not exist
+-- yet at that point — it is populated before ADDON_LOADED, which is AFTER every
+-- addon file has run — so the read was always nil and the hook was NEVER
+-- installed, no matter what the saved file said. Ticking the box, reloading,
+-- and finding it still off was that, exactly: the value saved correctly and was
+-- then read a frame too early, forever.
+-- Every other consumer of this table in the addon reads it inside a function
+-- (DF:GetGlobalDB and friends) and so never hit this.
+--
+-- ⚠ The install CANNOT simply move to ADDON_LOADED either: this file sits at
+-- TOC line 68 deliberately (see the "Profiler.lua is loaded earlier" note in
+-- the TOC) so the hook is in place before the files that install an OnUpdate at
+-- THEIR file scope — five ticker/throttle singletons across Headers, StatusIcons
+-- and AutoProfiles, all of which load later. (A sixth lived in Performance.lua,
+-- since deleted.) Installing at
+-- ADDON_LOADED would miss every one of them.
+--
+-- So: install unconditionally and record from the first moment, then resolve the
+-- user's setting at ADDON_LOADED and drop everything if they had it off. The
+-- cost of being wrong for that one window is a table of a few dozen entries;
+-- the cost of the hook itself when latched off is the two comparisons below,
+-- since scriptType ~= "OnUpdate" rejects almost every SetScript call in the game
+-- before anything else happens.
+local onUpdateHookEnabled = nil   -- nil = undecided (still loading); resolved below
 Profiler.onUpdateHookEnabled = onUpdateHookEnabled
 
--- The hook itself. Runs after every Frame:SetScript call in the game.
--- Only installed when the user has opted in via /df profiler hook.
-if onUpdateHookEnabled then
-    local frameMeta = getmetatable(CreateFrame("Frame")).__index
-    hooksecurefunc(frameMeta, "SetScript", function(frame, scriptType, handler)
-        if installingOnUpdate then return end
-        if scriptType ~= "OnUpdate" then return end
-        if not IsDFFrame(frame) then return end  -- skip non-DF frames (taint safety)
+local frameMeta = getmetatable(CreateFrame("Frame")).__index
+hooksecurefunc(frameMeta, "SetScript", function(frame, scriptType, handler)
+    if onUpdateHookEnabled == false then return end   -- latched off at ADDON_LOADED
+    if installingOnUpdate then return end
+    if scriptType ~= "OnUpdate" then return end
+    if not IsDFFrame(frame) then return end  -- skip non-DF frames (taint safety)
 
-        if handler then
-            onUpdateRegistry[frame] = handler
-            ResolveFrameLabel(frame)
-            -- If profiler is currently recording, wrap the new handler
-            -- right now so this newly added OnUpdate is visible from its
-            -- first frame.
-            if Profiler.active and WrapFrameOnUpdate then
-                WrapFrameOnUpdate(frame, handler)
-            end
-        else
-            -- nil handler = OnUpdate removed; drop bookkeeping.
-            onUpdateRegistry[frame] = nil
-            if onUpdateWrapped[frame] then
-                onUpdateWrapped[frame] = nil
-            end
+    if handler then
+        onUpdateRegistry[frame] = handler
+        ResolveFrameLabel(frame)
+        -- If profiler is currently recording, wrap the new handler
+        -- right now so this newly added OnUpdate is visible from its
+        -- first frame. ⚠ Except our own window: opening the profiler UI
+        -- mid-recording installs its refresh handler through this hook, and
+        -- Profiler:Start's exclusion list only covers frames that already
+        -- existed. Both doors need the same guard.
+        if Profiler.active and WrapFrameOnUpdate
+            and frame ~= tickFrame and frame ~= Profiler.frame then
+            WrapFrameOnUpdate(frame, handler)
         end
-    end)
-end
+    else
+        -- nil handler = OnUpdate removed; drop bookkeeping.
+        onUpdateRegistry[frame] = nil
+        if onUpdateWrapped[frame] then
+            onUpdateWrapped[frame] = nil
+        end
+    end
+end)
+
+-- Resolve the setting at the first moment SavedVariables actually exist.
+local hookSettingFrame = CreateFrame("Frame")
+hookSettingFrame:RegisterEvent("ADDON_LOADED")
+hookSettingFrame:SetScript("OnEvent", function(self, _, loadedAddon)
+    if loadedAddon ~= addonName then return end
+    self:UnregisterEvent("ADDON_LOADED")
+    onUpdateHookEnabled = (DandersFramesDB_v2
+        and DandersFramesDB_v2.profilerOnUpdateHook == true) or false
+    Profiler.onUpdateHookEnabled = onUpdateHookEnabled
+    if not onUpdateHookEnabled then
+        -- Opted out: throw away what the load window collected and latch the
+        -- hook off. Nothing else in the profiler reads these while disabled.
+        wipe(onUpdateRegistry)
+        wipe(onUpdateLabels)
+        wipe(onUpdateDFCheck)
+    end
+end)
 
 combatFrame:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_REGEN_DISABLED" then
         -- Entering combat
         if not Profiler.active then
             Profiler:Start()
-            if profilerFrame and profilerFrame:IsShown() and UpdateUI then
-                UpdateUI()
+            if Profiler.frame and Profiler.frame:IsShown() and Profiler.UpdateUI then
+                Profiler.UpdateUI()
             end
         end
     elseif event == "PLAYER_REGEN_ENABLED" then
@@ -229,8 +313,8 @@ combatFrame:SetScript("OnEvent", function(self, event)
         if Profiler.active then
             Profiler:Stop()
             Profiler:PrintResults()
-            if profilerFrame and profilerFrame:IsShown() and UpdateUI then
-                UpdateUI()
+            if Profiler.frame and Profiler.frame:IsShown() and Profiler.UpdateUI then
+                Profiler.UpdateUI()
             end
         end
     end
@@ -241,11 +325,11 @@ function Profiler:SetCombatAuto(enabled)
     if enabled then
         combatFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
         combatFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-        print("|cff00ff00DF Profiler:|r Combat auto-profile |cff00ff00ON|r — will start on combat, stop + print on combat end.")
+        DF:Say("Combat auto-profile |cff00ff00ON|r — will start on combat, stop + print on combat end.")
     else
         combatFrame:UnregisterEvent("PLAYER_REGEN_DISABLED")
         combatFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-        print("|cff00ff00DF Profiler:|r Combat auto-profile |cffff4444OFF|r")
+        DF:Say("Combat auto-profile |cffff4444OFF|r")
     end
 end
 
@@ -261,25 +345,27 @@ local PROFILED_FUNCTIONS = {
     -- Core per-unit updates (event hot path)
     -- ----------------------------------------------------------
     "UpdateUnitFrame",
-    "UpdateHealthFast",        -- Lean UNIT_HEALTH hot path
-    "UpdateHealth",
+    "UpdateHealthFast",        -- Lean UNIT_HEALTH hot path; the ONLY health driver
     "UpdatePower",
     "UpdateName",
     "UpdateFrame",
     "UpdateResourceBar",
 
     -- ----------------------------------------------------------
-    -- Aura pipeline
+    -- Aura pipeline (12.1 factory: per-event cost is the sig-compare
+    -- walk in the Drive* functions; Blizzard renders the icons)
     -- ----------------------------------------------------------
-    "UpdateAuras",                  -- Entry point (alias for Enhanced)
     "UpdateAuras_Enhanced",
-    "UpdateAuraIcons",              -- Legacy path (kept for comparison)
-    "UpdateAuraIconsDirect",        -- Merged collect+display (Tier 3)
-    "CollectBuffs",
-    "CollectDebuffs",
-    "RepositionCenterGrowthIcons",
-    "DirectModeRosterUpdate",
     "RebuildDirectFilterStrings",
+    "DriveBuffFactory",
+    "DriveDebuffFactory",
+    "DriveDefensiveFactory",
+    "DriveMissingBuffFactory",
+    "RefreshFactoryRows",
+    "BuildAuraRowConfig",
+    "BuildDebuffFilterRecords",
+    "FilterRegistry.ResolveSelection",
+    "FilterRegistry.SelectionSignature",
 
     -- ----------------------------------------------------------
     -- Dispel
@@ -309,7 +395,6 @@ local PROFILED_FUNCTIONS = {
     "UpdateAnimatedBorder",
     "ApplyDeadFade",
     "ApplyHealthColors",
-    "ApplyBarOrientation",
     "ApplyHealthFadeAlpha",
     "UpdateHealthFade",
     "UpdatePetHealthFade",
@@ -339,20 +424,47 @@ local PROFILED_FUNCTIONS = {
     "UpdateDefensiveBar",
 
     -- ----------------------------------------------------------
-    -- My-Buff Indicators
-    -- ----------------------------------------------------------
-    "UpdateMyBuffIndicator",
-    "UpdateMyBuffGradientHealth",
-
-    -- ----------------------------------------------------------
     -- Aura Designer (per-frame)
     -- ----------------------------------------------------------
-    "UpdateADTintHealth",
+    "GetADTrackedSpellIDs",
+    "GetClaimedDebuffCategories",
+    "BuildADIdentityFilters",
+    "AuraDesigner.Factory.SyncFrame",
+    "AuraDesigner.Factory.ClearFrame",
 
     -- ----------------------------------------------------------
-    -- Targeted Spells
+    -- Text Designer
+    -- Driven from the central header dispatcher (tdRefresh, Frames/Headers.lua)
+    -- once per event per frame — plus the pinned mirror — and "health" is one of
+    -- the hints. On 12.1 the aura rows render game-side, so this is plausibly
+    -- the largest per-frame consumer LEFT IN LUA. It was absent from this table
+    -- entirely, which made the system most worth measuring invisible.
+    --
+    -- Three levels on purpose: the DF: entry gives the total, UpdateFrame is the
+    -- per-frame worker, and Resolve is per ELEMENT — the multiplier that turns a
+    -- cheap frame into an expensive one.
+    --
+    -- ⚠ Resolve is the highest-CALL-COUNT target in this table (elements ×
+    -- frames × ticks), which is exactly the shape the overhead correction
+    -- exists for: a per-call tax lands hardest on the row with the most calls.
+    -- Its figure is now overhead-corrected rather than an upper bound. (The
+    -- two collectgarbage("count") calls the wrapper makes never inflated it —
+    -- they sit outside the timed window. They cost the GAME time while
+    -- profiling, but they were never charged to the function.)
+    --
+    -- ⚠ Resolve lands in the UNCLASSIFIED ("?") bucket, and that is correct, not
+    -- a bug: the bucket is picked from the first argument's .unit, and Resolve
+    -- takes (elem, source) — an element config, not a frame. The other two are
+    -- frame-first and split party/raid/pinned normally.
     -- ----------------------------------------------------------
-    "UpdateTargetedSpellLayout",
+    "UpdateTextDesigner",
+    "TextDesigner.Render.UpdateFrame",
+    "TextDesigner.Resolver.Resolve",
+
+    -- (Removed) the Targeted Spells entry "UpdateTargetedSpellLayout" — that function
+    -- went with the group-frame display. Not a silent stale entry: Profiler:Start
+    -- reports targets it cannot resolve, so this printed an unresolved-target line on
+    -- every profiler start.
 
     -- ----------------------------------------------------------
     -- Pets
@@ -367,7 +479,6 @@ local PROFILED_FUNCTIONS = {
     -- ----------------------------------------------------------
     "ApplyFrameLayout",
     "ApplyFrameStyle",
-    "ApplyAuraLayout",
     "FullFrameRefresh",
 
     -- ----------------------------------------------------------
@@ -381,17 +492,12 @@ local PROFILED_FUNCTIONS = {
     "UpdateAllMissingBuffIcons",
     "UpdateAllFramesStatusIcons",
     "UpdateAllRoleIcons",
-    "UpdateAllMyBuffIndicators",
     "UpdateAllDefensiveBars",
-    "UpdateAllExternalDefIcons",
     "UpdateAllElementAppearances",
     "UpdateAllFrameAppearances",
     "RefreshLiveFrames",
     "RefreshAllVisibleFrames",
-    "RefreshRaidGroupFrames",
-    "RefreshPartyFrames",
     "RefreshAllHeaderChildFrames",
-    "RefreshRaidFlatFrames",
     "UpdateLiveRaidFrames",
 
     -- ----------------------------------------------------------
@@ -400,7 +506,6 @@ local PROFILED_FUNCTIONS = {
     "ProcessRosterUpdate",
     "ProcessRoleUpdate",
     "RebuildUnitFrameMap",
-    "UpdateHeaderFrameCount",
     "UpdateRaidGroupOrderAttributes",
     "ApplyRaidGroupSorting",
     "ApplyPartyGroupSorting",
@@ -489,6 +594,103 @@ local function FormatElapsed(seconds)
 end
 
 -- ============================================================
+-- OVERHEAD CALIBRATION
+-- ============================================================
+-- The wrapper cannot measure a function without also measuring a little of
+-- itself. What lands INSIDE the timed window is the tail of the opening
+-- debugprofilestop, the vararg pack and 5-return dispatch into the original,
+-- and the head of the closing debugprofilestop. Small — but it is charged
+-- once per call, so it scales with call COUNT, not with cost. Left
+-- uncorrected it quietly taxes the hot-and-cheap functions (Resolver.Resolve
+-- runs elements x frames x ticks) and barely touches the cold-and-expensive
+-- ones, which is precisely backwards from what you want when ranking.
+--
+-- So measure it: run the identical pattern around a function that does
+-- nothing, and whatever it reports IS the overhead.
+--
+-- ⚠ THE ESTIMATOR IS THE MINIMUM OF BATCH MEANS, and the batches are kept
+-- SHORT on purpose. Averaging within a batch is what defeats timer
+-- quantisation — individual samples of a do-nothing call frequently read 0,
+-- so a minimum over raw samples would report ~0 and under-subtract, which is
+-- worse than not correcting at all. Taking the minimum ACROSS batches is what
+-- discards contamination: a batch that caught a GC step reads high, and only
+-- the cleanest batch is kept. Long batches break that, because with enough
+-- iterations every batch catches a GC step and the "clean" floor is a floor
+-- of dirty numbers. Hence many short batches rather than a few long ones.
+--
+-- ⚠ KEEP THIS LOOP SHAPED LIKE THE REAL WRAPPER. It mimics the call form
+-- deliberately: two args plus varargs in, five returns captured out. Change
+-- the wrappers' call form and this stops measuring the same thing, and the
+-- correction silently becomes wrong rather than absent.
+--
+-- What this does NOT remove: the rest of the wrapper (the two
+-- collectgarbage("count") calls, the bucket writes, the stack push/pop) sits
+-- outside the window and so never enters this row's own numbers — but for a
+-- NESTED call it does land inside its parent's window, where nothing can
+-- separate it from real work. Deeply-nested rows therefore keep a small
+-- residual. It is bounded by (wrapped calls beneath) x (a fraction of a
+-- microsecond) and is the reason the legend says "corrected", not "exact".
+-- 25 x 80 = the same 2000 samples as the original 5 x 500, redistributed so a
+-- GC-free batch is likely to exist. See the estimator note above before changing
+-- these: raising ITERS while lowering BATCHES quietly re-breaks the correction.
+local CAL_BATCHES = 25
+local CAL_ITERS = 80
+
+local function CalibrateOverhead()
+    local noop = function() end
+    local dummy = {}
+
+    -- One wrapper-shaped measurement. Returns what the wrapper would have
+    -- recorded for a call that costs nothing.
+    local function measureOnce(selfArg, a1, ...)
+        local t0 = debugprofilestop()
+        local r1, r2, r3, r4, r5 = noop(selfArg, a1, ...)
+        return debugprofilestop() - t0
+    end
+
+    -- Warm-up: first calls through a fresh closure are not representative.
+    for _ = 1, CAL_ITERS do measureOnce(dummy, 1) end
+
+    local best
+    for _ = 1, CAL_BATCHES do
+        local sum = 0
+        for _ = 1, CAL_ITERS do
+            sum = sum + measureOnce(dummy, 1)
+        end
+        local mean = sum / CAL_ITERS
+        if not best or mean < best then best = mean end
+    end
+
+    return best or 0
+end
+
+-- Strip the instrumentation's own cost out of one row.
+--   ownCalls  invocations of this row itself
+--   deepCalls wrapped invocations nested beneath it — their in-window
+--             overhead is sitting inside this row's INCLUSIVE total, so it
+--             comes off the total but not off self time.
+-- Clamped: a function genuinely cheaper than the wrapper reads as 0 rather
+-- than negative, and self can never exceed the corrected inclusive total.
+local function Corrected(totalMs, selfMs, ownCalls, deepCalls)
+    local oh = Profiler.overheadMs
+    if oh <= 0 then return totalMs, selfMs end
+    local t = totalMs - oh * (ownCalls + (deepCalls or 0))
+    local s = selfMs - oh * ownCalls
+    if t < 0 then t = 0 end
+    if s < 0 then s = 0 end
+    if s > t then s = t end
+    return t, s
+end
+
+-- (Removed) SumCorrected. It walked the raw buckets and corrected each one, while
+-- GetSortedResults aggregates a function's per-frame-type buckets FIRST and corrects
+-- the total once. Those are not the same number: Corrected clamps at zero, so
+-- correcting five buckets independently and adding them loses the negative headroom
+-- that a single combined correction keeps. The status line and the % denominator
+-- could therefore disagree. GetGrandTotalMs now asks GetSortedResults instead, so
+-- there is one aggregation and they cannot drift apart.
+
+-- ============================================================
 -- CORE PROFILING
 -- ============================================================
 
@@ -521,19 +723,41 @@ WrapFrameOnUpdate = function(frame, original)
     local label = ResolveFrameLabel(frame)
     local stats = Profiler.updateData[label]
     if not stats then
-        stats = { calls = 0, total = 0, max = 0, mem = 0 }
+        stats = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
         Profiler.updateData[label] = stats
     end
 
     local wrapped = function(self, elapsed, ...)
+        -- OnUpdate handlers are stack ROOTS in practice (the C layer calls
+        -- them sequentially, never nested) but they call plenty of wrapped DF
+        -- methods, so they push a frame like everything else — that is what
+        -- keeps "time in the handler itself" separate from "time in the
+        -- functions it drove".
+        local d = callDepth + 1
+        callDepth = d
+        childMs[d] = 0
+        childN[d] = 0
+
         local m0 = collectgarbage("count")
         local t0 = debugprofilestop()
         original(self, elapsed, ...)
         local elapsedMs = debugprofilestop() - t0
         local mDelta = collectgarbage("count") - m0
         if mDelta < 0 then mDelta = 0 end
+
+        local ct, cn = childMs[d], childN[d]
+        callDepth = d - 1
+        if d > 1 then
+            childMs[d - 1] = childMs[d - 1] + elapsedMs
+            childN[d - 1] = childN[d - 1] + cn + 1
+        end
+        local selfDelta = elapsedMs - ct
+        if selfDelta < 0 then selfDelta = 0 end
+
         stats.calls = stats.calls + 1
         stats.total = stats.total + elapsedMs
+        stats.selfMs = stats.selfMs + selfDelta
+        stats.descN = stats.descN + cn
         stats.mem = stats.mem + mDelta
         if elapsedMs > stats.max then stats.max = elapsedMs end
     end
@@ -547,13 +771,21 @@ end
 
 function Profiler:Start()
     if self.active then
-        print("|cff00ff00DF Profiler:|r Already recording.")
+        DF:Say("Already recording.")
         return
     end
+
+    -- Measure the wrapper's own in-window cost before anything is wrapped, so
+    -- the correction reflects THIS machine under THESE conditions rather than
+    -- a constant baked in at authoring time. Taken before startTime so the
+    -- calibration loop itself never lands inside the profiled window.
+    self.overheadMs = CalibrateOverhead()
 
     self.active = true
     self.startTime = debugprofilestop()
     self.stopTime = 0
+    self:_SnapshotContainerStats()
+    self.containerDelta = nil
     wipe(self.data)
     wipe(self.tickStats)
     wipe(self.originals)
@@ -561,23 +793,34 @@ function Profiler:Start()
     wipe(self.eventOriginals)
     wipe(self.updateData)
     tickRef[1] = 0
+    callDepth = 0
 
     local wrapped = 0
+    -- ☠ An unresolved target used to vanish without a trace: the branch below
+    -- just skips it, and the "N functions instrumented" line gives no clue that
+    -- N is short. Rename or delete a profiled function and it silently stops
+    -- being measured — you read a clean profile and conclude the system is
+    -- cheap. Collect the misses and name them.
+    local missing = {}
     local typeCheck = type  -- cache as upvalue
 
     for _, path in ipairs(PROFILED_FUNCTIONS) do
         local container, key, original = ResolveFunctionPath(path)
-        if container and type(original) == "function" then
+        local resolved = container and type(original) == "function"
+        if not resolved then missing[#missing + 1] = path end
+        if resolved then
             -- Save originals so Stop() can fully restore.
             self.originals[path] = { container = container, key = key, original = original }
 
-            -- Per-frame-type buckets. Each entry tracks: calls, total ms,
-            -- max single-call ms, and total memory delta (KB).
-            local dP  = { calls = 0, total = 0, max = 0, mem = 0 }
-            local dR  = { calls = 0, total = 0, max = 0, mem = 0 }
-            local dHP = { calls = 0, total = 0, max = 0, mem = 0 }
-            local dHR = { calls = 0, total = 0, max = 0, mem = 0 }
-            local dU  = { calls = 0, total = 0, max = 0, mem = 0 }
+            -- Per-frame-type buckets. Each entry tracks: calls, total
+            -- (inclusive) ms, selfMs (exclusive of wrapped children), descN
+            -- (wrapped calls beneath, for the overhead correction), max
+            -- single-call ms, and total memory delta (KB).
+            local dP  = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
+            local dR  = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
+            local dHP = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
+            local dHR = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
+            local dU  = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
 
             self.data[path .. "|P"]  = dP
             self.data[path .. "|R"]  = dR
@@ -605,6 +848,15 @@ function Profiler:Start()
                     ts.maxPerTick = ts.calls
                 end
 
+                -- Push a call-stack frame. Deliberately OUTSIDE the timed
+                -- window below: this bookkeeping is instrumentation, not the
+                -- function's cost, and charging it here would defeat the
+                -- correction it exists to enable.
+                local d = callDepth + 1
+                callDepth = d
+                childMs[d] = 0
+                childN[d] = 0
+
                 -- Time + memory delta around the call.
                 -- collectgarbage("count") returns kilobytes; deltas are exact
                 -- between calls, but a GC cycle running mid-call shows as
@@ -615,6 +867,17 @@ function Profiler:Start()
                 local elapsed = debugprofilestop() - t0
                 local mDelta = collectgarbage("count") - m0
                 if mDelta < 0 then mDelta = 0 end
+
+                -- Pop: hand our inclusive time and call count up to whoever
+                -- called us, so THEIR self time excludes us.
+                local ct, cn = childMs[d], childN[d]
+                callDepth = d - 1
+                if d > 1 then
+                    childMs[d - 1] = childMs[d - 1] + elapsed
+                    childN[d - 1] = childN[d - 1] + cn + 1
+                end
+                local selfDelta = elapsed - ct
+                if selfDelta < 0 then selfDelta = 0 end
 
                 -- Classify: 2-3 field lookups on the first argument
                 local bucket
@@ -629,6 +892,8 @@ function Profiler:Start()
                 end
                 bucket.calls = bucket.calls + 1
                 bucket.total = bucket.total + elapsed
+                bucket.selfMs = bucket.selfMs + selfDelta
+                bucket.descN = bucket.descN + cn
                 bucket.mem = bucket.mem + mDelta
                 if elapsed > bucket.max then bucket.max = elapsed end
 
@@ -657,6 +922,15 @@ function Profiler:Start()
             local source = dispatcher.source
 
             container[key] = function(selfArg, event, ...)
+                -- Dispatchers sit at the root of nearly every call chain DF
+                -- runs, so their self time — the dispatch and routing work,
+                -- with the profiled methods they drive taken back out — is
+                -- the number that says whether routing itself is expensive.
+                local d = callDepth + 1
+                callDepth = d
+                childMs[d] = 0
+                childN[d] = 0
+
                 local m0 = collectgarbage("count")
                 local t0 = debugprofilestop()
                 local r1, r2, r3, r4, r5 = orig(selfArg, event, ...)
@@ -664,13 +938,25 @@ function Profiler:Start()
                 local mDelta = collectgarbage("count") - m0
                 if mDelta < 0 then mDelta = 0 end
 
+                local ct, cn = childMs[d], childN[d]
+                callDepth = d - 1
+                if d > 1 then
+                    childMs[d - 1] = childMs[d - 1] + elapsed
+                    childN[d - 1] = childN[d - 1] + cn + 1
+                end
+                local selfDelta = elapsed - ct
+                if selfDelta < 0 then selfDelta = 0 end
+
                 local bucket = eventData[event]
                 if not bucket then
-                    bucket = { calls = 0, total = 0, max = 0, mem = 0, source = source }
+                    bucket = { calls = 0, total = 0, selfMs = 0, descN = 0,
+                               max = 0, mem = 0, source = source }
                     eventData[event] = bucket
                 end
                 bucket.calls = bucket.calls + 1
                 bucket.total = bucket.total + elapsed
+                bucket.selfMs = bucket.selfMs + selfDelta
+                bucket.descN = bucket.descN + cn
                 bucket.mem = bucket.mem + mDelta
                 if elapsed > bucket.max then bucket.max = elapsed end
 
@@ -695,8 +981,12 @@ function Profiler:Start()
     local updatesWrapped = 0
     local toRemove
     for frame, handler in pairs(onUpdateRegistry) do
-        if frame == tickFrame then
-            -- don't profile our own tick driver
+        if frame == tickFrame or frame == Profiler.frame then
+            -- Don't profile our own machinery. tickFrame drives the spike counter;
+            -- Profiler.frame is the window's own half-second refresh, and it is named
+            -- "DFProfilerFrame" so IsDFFrame matches it like any other DF frame. Left
+            -- in, the profiler's own UI showed up in its own OnUpdate table — and it
+            -- got busier the longer you watched, because the table it renders grows.
         elseif not IsDFFrame(frame) then
             -- Stale non-DF entry (recorded pre-filter). Drop it.
             toRemove = toRemove or {}
@@ -715,14 +1005,24 @@ function Profiler:Start()
     -- Start the per-tick OnUpdate that drives spike detection.
     tickFrame:Show()
 
-    print(format("|cff00ff00DF Profiler:|r Recording. %d functions, %d events, %d OnUpdate handlers instrumented.",
-        wrapped, eventsWrapped, updatesWrapped))
+    DF:Say(format("Recording — %d/%d functions, %d events, %d OnUpdate handlers instrumented (wrapper overhead %sus/call, subtracted)",
+        wrapped, #PROFILED_FUNCTIONS, eventsWrapped, updatesWrapped, FormatUs(self.overheadMs)))
+    -- Naming them matters more than counting them: "91/94" tells you something
+    -- broke, the list tells you WHAT. A target goes missing when the function is
+    -- renamed or deleted and this table is not updated with it.
+    if #missing > 0 then
+        DF:Say("Profiler targets that did NOT resolve (not measured)", tostring(#missing), "BAD")
+        for _, path in ipairs(missing) do
+            print("    " .. DF.OUT.BAD .. path .. "|r")
+        end
+    end
 end
 
 function Profiler:Stop()
     if not self.active then return end
     self.stopTime = debugprofilestop()
     self.active = false
+    self.containerDelta = self:_ContainerStatsDelta()
 
     -- Restore originals on their actual container tables (supports dotted paths)
     for _, entry in pairs(self.originals) do
@@ -742,15 +1042,20 @@ function Profiler:Stop()
     wipe(onUpdateWrapped)
 
     -- Stop the per-tick OnUpdate so profiler has zero idle cost when stopped.
+    -- That also stops the per-frame callDepth reset, so clear it here — the
+    -- next Start would otherwise inherit whatever an error left behind.
     tickFrame:Hide()
+    callDepth = 0
 
-    print(format("|cff00ff00DF Profiler:|r Stopped after %s.", FormatElapsed(self:GetElapsedSeconds())))
+    DF:Say("Profiler stopped", FormatElapsed(self:GetElapsedSeconds()), "NEUTRAL")
 end
 
 function Profiler:Reset()
     for _, d in pairs(self.data) do
         d.calls = 0
         d.total = 0
+        d.selfMs = 0
+        d.descN = 0
         d.max = 0
         d.mem = 0
     end
@@ -764,12 +1069,53 @@ function Profiler:Reset()
     for _, d in pairs(self.updateData) do
         d.calls = 0
         d.total = 0
+        d.selfMs = 0
+        d.descN = 0
         d.max = 0
         d.mem = 0
     end
+    callDepth = 0
     if self.active then
         self.startTime = debugprofilestop()
+        self:_SnapshotContainerStats()
+        self.containerDelta = nil
     end
+end
+
+-- ============================================================
+-- CONTAINER LIFECYCLE COUNTERS
+-- DF.AuraContainer.stats counts builds / teardowns / combat-deferred
+-- rebuilds for the whole session. The profiler snapshots it on Start and
+-- reports the delta: on 12.1 the per-update aura cost lives game-side, so
+-- the number that matters is how often we RECREATE containers. Nonzero
+-- builds during steady-state combat = a structural-signature bug
+-- (rebuild storm), not normal operation.
+-- ============================================================
+
+function Profiler:_SnapshotContainerStats()
+    local s = DF.AuraContainer and DF.AuraContainer.stats
+    if s then
+        self.containerStats0 = { builds = s.builds, teardowns = s.teardowns, defers = s.defers }
+    else
+        self.containerStats0 = nil
+    end
+end
+
+function Profiler:_ContainerStatsDelta()
+    local s = DF.AuraContainer and DF.AuraContainer.stats
+    local s0 = self.containerStats0
+    if not (s and s0) then return nil end
+    return {
+        builds    = s.builds - s0.builds,
+        teardowns = s.teardowns - s0.teardowns,
+        defers    = s.defers - s0.defers,
+    }
+end
+
+-- Delta for the current window: live while recording, frozen at Stop.
+function Profiler:GetContainerDelta()
+    if self.active then return self:_ContainerStatsDelta() end
+    return self.containerDelta
 end
 
 function Profiler:Toggle()
@@ -794,10 +1140,30 @@ function Profiler:GetTotalCalls()
     return total
 end
 
+-- ============================================================
+-- WHICH TOTAL IS A LEGITIMATE SUM
+-- ----------------------------------------------------------
+-- ☠ Functions view: these rows NEST inside each other by design, so adding
+-- their inclusive times counts the same microsecond once per level. It is not
+-- a total of anything. Self time is the only honest sum here, and it is what
+-- the % column is a share of.
+--
+-- Events / OnUpdate views: those rows do not nest — one event dispatch never
+-- runs inside another, and the C layer calls OnUpdate handlers one after the
+-- other rather than within each other. Inclusive is both a valid sum and the
+-- more useful reading there ("what did this event cost me, all in"), so those
+-- two views keep it.
+local function ViewUsesSelf(mode)
+    return mode == "functions"
+end
+
+-- ⚠ Deliberately delegates rather than summing the buckets itself. A second
+-- aggregation is a second chance to disagree with the table the user is reading,
+-- and the two DID disagree. The extra sort costs nothing worth counting: this is a
+-- debug window refreshing twice a second, and UpdateUI calls GetSortedResults anyway.
 function Profiler:GetGrandTotalMs()
-    local total = 0
-    for _, d in pairs(GetActiveSource(self)) do total = total + d.total end
-    return total
+    local _, grand = self:GetSortedResults()
+    return grand or 0
 end
 
 -- Display name suffixes for frame types
@@ -818,14 +1184,24 @@ function Profiler:GetSortedResults()
     end
 
     local results = {}
-    local grandTotal = 0
+    local grandSelf = 0
     local tickStats = self.tickStats
+    local oh = self.overheadMs
+
+    -- Max is a single-call inclusive figure, so exactly one wrapper's worth of
+    -- overhead is in it. Children nested under that one call carry theirs too
+    -- and cannot be separated out — this corrects what is knowable.
+    local function CorrectedMax(m)
+        local v = m - oh
+        return v > 0 and v or 0
+    end
 
     if self.splitByFrame then
         -- Split mode: one row per function+type combination (only those with calls)
         for key, d in pairs(self.data) do
             if d.calls > 0 then
-                grandTotal = grandTotal + d.total
+                local total, selfMs = Corrected(d.total, d.selfMs, d.calls, d.descN)
+                grandSelf = grandSelf + selfMs
                 -- Parse "funcName|type" into base name + suffix
                 local baseName, suffix = key:match("^(.+)(|.+)$")
                 if not baseName then
@@ -837,9 +1213,10 @@ function Profiler:GetSortedResults()
                 results[#results + 1] = {
                     name = displayName,
                     calls = d.calls,
-                    total = d.total,
-                    avg = d.total / d.calls,
-                    max = d.max,
+                    total = total,
+                    selfMs = selfMs,
+                    avg = total / d.calls,
+                    max = CorrectedMax(d.max),
                     -- Memory: bytes per call (KB delta * 1024 / calls)
                     mem = d.calls > 0 and (d.mem * 1024 / d.calls) or 0,
                     -- Peak/tick is per-function, not per-bucket; show the same
@@ -849,19 +1226,25 @@ function Profiler:GetSortedResults()
             end
         end
     else
-        -- Aggregate mode: combine all frame types into one row per function
+        -- Aggregate mode: combine all frame types into one row per function.
+        -- ⚠ Sum the RAW fields and correct once at the end. Correcting each
+        -- bucket first and then adding would clamp each partial at zero
+        -- independently, so a function that is cheap in party and expensive in
+        -- raid would lose the party rows' negative headroom and read high.
         local aggregated = {}
         local aggOrder = {}  -- preserve insertion order for deterministic iteration
         for key, d in pairs(self.data) do
             if d.calls > 0 then
                 local baseName = key:match("^(.+)|") or key
                 if not aggregated[baseName] then
-                    aggregated[baseName] = { calls = 0, total = 0, max = 0, mem = 0 }
+                    aggregated[baseName] = { calls = 0, total = 0, selfMs = 0, descN = 0, max = 0, mem = 0 }
                     aggOrder[#aggOrder + 1] = baseName
                 end
                 local agg = aggregated[baseName]
                 agg.calls = agg.calls + d.calls
                 agg.total = agg.total + d.total
+                agg.selfMs = agg.selfMs + d.selfMs
+                agg.descN = agg.descN + d.descN
                 agg.mem = agg.mem + d.mem
                 if d.max > agg.max then agg.max = d.max end
             end
@@ -869,23 +1252,28 @@ function Profiler:GetSortedResults()
 
         for _, baseName in ipairs(aggOrder) do
             local agg = aggregated[baseName]
-            grandTotal = grandTotal + agg.total
+            local total, selfMs = Corrected(agg.total, agg.selfMs, agg.calls, agg.descN)
+            grandSelf = grandSelf + selfMs
             local ts = tickStats[baseName]
             results[#results + 1] = {
                 name = baseName,
                 calls = agg.calls,
-                total = agg.total,
-                avg = agg.total / agg.calls,
-                max = agg.max,
+                total = total,
+                selfMs = selfMs,
+                avg = total / agg.calls,
+                max = CorrectedMax(agg.max),
                 mem = agg.calls > 0 and (agg.mem * 1024 / agg.calls) or 0,
                 peak = ts and ts.maxPerTick or 0,
             }
         end
     end
 
+    -- Share of SELF time, not of the inclusive sum — see the ViewUsesSelf note.
+    -- These add up to 100%; the old inclusive shares did not add up to anything.
     for _, r in ipairs(results) do
-        r.pct = grandTotal > 0 and (r.total / grandTotal * 100) or 0
+        r.pct = grandSelf > 0 and (r.selfMs / grandSelf * 100) or 0
     end
+    local grandTotal = grandSelf
 
     local col = self.sortColumn
     local desc = self.sortDesc
@@ -906,21 +1294,26 @@ function Profiler:GetSortedUpdateResults()
     local results = {}
     local grandTotal = 0
 
+    local oh = self.overheadMs
+
     for label, d in pairs(self.updateData) do
         if d.calls > 0 then
-            grandTotal = grandTotal + d.total
+            local total, selfMs = Corrected(d.total, d.selfMs, d.calls, d.descN)
+            grandTotal = grandTotal + total
             -- Trim very long parent-chain labels: keep the last segment.
             local short = label
             if #label > 36 then
                 local tail = label:match("([^%.]+)$")
                 short = tail and ("…" .. tail) or label:sub(-36)
             end
+            local mx = d.max - oh
             results[#results + 1] = {
                 name = short,
                 calls = d.calls,
-                total = d.total,
-                avg = d.total / d.calls,
-                max = d.max,
+                total = total,
+                selfMs = selfMs,
+                avg = total / d.calls,
+                max = mx > 0 and mx or 0,
                 mem = d.calls > 0 and (d.mem * 1024 / d.calls) or 0,
                 peak = 0,
             }
@@ -951,15 +1344,24 @@ function Profiler:GetSortedEventResults()
     local results = {}
     local grandTotal = 0
 
+    local oh = self.overheadMs
+
     for eventName, d in pairs(self.eventData) do
         if d.calls > 0 then
-            grandTotal = grandTotal + d.total
+            local total, selfMs = Corrected(d.total, d.selfMs, d.calls, d.descN)
+            grandTotal = grandTotal + total
+            local mx = d.max - oh
             results[#results + 1] = {
                 name = eventName .. (d.source and ("  [" .. d.source .. "]") or ""),
                 calls = d.calls,
-                total = d.total,
-                avg = d.total / d.calls,
-                max = d.max,
+                total = total,
+                -- Self here = dispatch and routing only, with the profiled DF
+                -- methods this event drove subtracted back out. A big Total
+                -- next to a tiny Self means the event is expensive because of
+                -- what it triggers, not because routing it costs anything.
+                selfMs = selfMs,
+                avg = total / d.calls,
+                max = mx > 0 and mx or 0,
                 mem = d.calls > 0 and (d.mem * 1024 / d.calls) or 0,
                 peak = 0,
             }
@@ -991,14 +1393,14 @@ function Profiler:QuickProfile(duration)
     if self.active then self:Stop() end
 
     self:Start()
-    print(format("|cff00ff00DF Profiler:|r Auto-stopping in %ds...", duration))
+    DF:Say("Profiler auto-stopping", duration .. "s", "NEUTRAL")
 
     C_Timer.After(duration, function()
         if self.active then
             self:Stop()
             self:PrintResults()
-            if profilerFrame and profilerFrame:IsShown() then
-                UpdateUI()
+            if Profiler.frame and Profiler.frame:IsShown() and Profiler.UpdateUI then
+                Profiler.UpdateUI()
             end
         end
     end)
@@ -1014,14 +1416,25 @@ function Profiler:PrintResults()
     local totalCalls = self:GetTotalCalls()
 
     if #results == 0 then
-        print("|cff00ff00DF Profiler:|r No data collected.")
+        DF:Say("No data collected.")
         return
     end
 
     print(" ")
-    print(format("|cff00ff00DF Profiler:|r [%s] %s | %s calls | %sms profiled CPU",
-        self.viewMode, FormatElapsed(elapsed), CommaNumber(totalCalls), FormatMs(grandTotal)))
-    print("|cffaaaaaa------------------------------------------------------------|r")
+    -- Name the denominator. In the functions view it is the sum of SELF times
+    -- (the only sum that doesn't count nested calls twice); in the other two,
+    -- where rows don't nest, it is the inclusive sum.
+    DF:Say(format("[%s] %s | %s calls | %sms %s CPU",
+        self.viewMode, FormatElapsed(elapsed), CommaNumber(totalCalls), FormatMs(grandTotal),
+        ViewUsesSelf(self.viewMode) and "self" or "inclusive"))
+    local cd = self:GetContainerDelta()
+    if cd then
+        -- Builds during steady-state combat = rebuild storm; see counter block above.
+        local warn = (cd.builds > 0) and "|cffffff88" or "|cff88ff88"
+        print(format("  %sAura containers: %d built, %d torn down, %d rebuilds deferred to combat end|r",
+            warn, cd.builds, cd.teardowns, cd.defers))
+    end
+    print("  " .. DF.OUT.NEUTRAL .. ("—"):rep(14) .. "|r")
 
     for i, r in ipairs(results) do
         local color
@@ -1029,10 +1442,11 @@ function Profiler:PrintResults()
         elseif r.pct >= 10 then color = "|cffffff88"
         else color = "|cff88ff88" end
 
-        print(format("  %s%2d. %-36s|r  %s calls  %sms  %sus avg  %sus max  pk %s  %sB  %s%5.1f%%|r",
+        print(format("  %s%2d. %-36s|r  %s calls  %sms  %sms self  %sus avg  %sus max  pk %s  %sB  %s%5.1f%%|r",
             color, i, r.name,
             CommaNumber(r.calls),
             FormatMs(r.total),
+            FormatMs(r.selfMs or 0),
             FormatUs(r.avg),
             FormatUs(r.max),
             FormatPeak(r.peak),
@@ -1041,7 +1455,7 @@ function Profiler:PrintResults()
         ))
     end
 
-    print("|cffaaaaaa------------------------------------------------------------|r")
+    print("  " .. DF.OUT.NEUTRAL .. ("—"):rep(14) .. "|r")
     print(" ")
 end
 
@@ -1067,7 +1481,7 @@ end
 function Profiler:PrintSummary()
     local elapsed = self:GetElapsedSeconds()
     if elapsed <= 0 then
-        print("|cff00ff00DF Profiler:|r No data collected.")
+        DF:Say("No data collected.")
         return
     end
 
@@ -1080,10 +1494,10 @@ function Profiler:PrintSummary()
 
     print(" ")
     print(format("|cff00ff00DF Profiler Summary:|r %s elapsed", FormatElapsed(elapsed)))
-    print(format("  Functions: %sms total CPU across wrapped DF methods", FormatMs(funcGrand)))
-    print(format("  Events:    %sms total CPU across event handlers", FormatMs(evtGrand)))
-    print(format("  OnUpdate:  %sms total CPU across every-frame handlers", FormatMs(updGrand)))
-    print("|cffaaaaaa------------------------------------------------------------|r")
+    print(format("  Functions: %sms SELF CPU across wrapped DF methods (nested calls counted once)", FormatMs(funcGrand)))
+    print(format("  Events:    %sms inclusive CPU across event handlers", FormatMs(evtGrand)))
+    print(format("  OnUpdate:  %sms inclusive CPU across every-frame handlers", FormatMs(updGrand)))
+    print("  " .. DF.OUT.NEUTRAL .. ("—"):rep(14) .. "|r")
 
     local function dump(label, mode)
         local rows = TopN(self, mode, 5)
@@ -1093,10 +1507,11 @@ function Profiler:PrintSummary()
         end
         print(format("  |cffffd700Top 5 %s:|r", label))
         for i, r in ipairs(rows) do
-            print(format("    %d. %-34s  %s calls  %sms  %sus avg  %s%%",
+            print(format("    %d. %-34s  %s calls  %sms  %sms self  %sus avg  %s%%",
                 i, r.name,
                 CommaNumber(r.calls),
                 FormatMs(r.total),
+                FormatMs(r.selfMs or 0),
                 FormatUs(r.avg),
                 format("%.1f", r.pct)))
         end
@@ -1105,573 +1520,32 @@ function Profiler:PrintSummary()
     dump("Events (by total ms)",    "events")
     dump("OnUpdate (by total ms)",  "updates")
 
-    print("|cffaaaaaa------------------------------------------------------------|r")
+    print("  " .. DF.OUT.NEUTRAL .. ("—"):rep(14) .. "|r")
     print(" ")
 end
 
 -- ============================================================
--- UI
+-- SHARED WITH THE WINDOW (Debug/ProfilerUI.lua, load-on-demand)
 -- ============================================================
+-- The window renders numbers with the same formatters the chat reports use,
+-- so one change shows everywhere. It is a separate addon and cannot see this
+-- file's locals; none is reassigned after this point.
+Profiler.CommaNumber   = CommaNumber
+Profiler.FormatMs      = FormatMs
+Profiler.FormatUs      = FormatUs
+Profiler.FormatBytes   = FormatBytes
+Profiler.FormatPeak    = FormatPeak
+Profiler.FormatElapsed = FormatElapsed
 
-local ROW_HEIGHT = 18
-local MAX_ROWS = 30
-local FRAME_WIDTH = 720
-local CONTENT_LEFT = 10
-local CONTENT_RIGHT = -10
-local HEADER_Y = -66
-local DATA_START_Y = -86
-
--- Column layout
-local COLUMNS = {
-    { key = "name",  label = "Function",  width = 210, align = "LEFT" },
-    { key = "calls", label = "Calls",     width = 54,  align = "RIGHT" },
-    { key = "total", label = "Total ms",  width = 60,  align = "RIGHT" },
-    { key = "avg",   label = "Avg us",    width = 52,  align = "RIGHT" },
-    { key = "max",   label = "Max us",    width = 52,  align = "RIGHT" },
-    { key = "peak",  label = "Peak/tk",   width = 52,  align = "RIGHT" },
-    { key = "mem",   label = "Bytes",     width = 56,  align = "RIGHT" },
-    { key = "pct",   label = "%",         width = 46,  align = "RIGHT" },
-}
-
-local CONTENT_WIDTH = 0
-for _, col in ipairs(COLUMNS) do
-    CONTENT_WIDTH = CONTENT_WIDTH + col.width + 4
-end
-
-local function UpdateColumnHeaders()
-    for _, col in ipairs(COLUMNS) do
-        local label = col.label
-        if Profiler.sortColumn == col.key then
-            label = label .. (Profiler.sortDesc and " v" or " ^")
-        end
-        if headerTexts[col.key] then
-            headerTexts[col.key]:SetText(label)
-        end
-    end
-end
-
-local function CreateRow(parent, index)
-    local row = CreateFrame("Frame", nil, parent)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("LEFT", parent, "LEFT", CONTENT_LEFT, 0)
-    row:SetPoint("RIGHT", parent, "RIGHT", CONTENT_RIGHT, 0)
-
-    -- Alternating background
-    row.bg = row:CreateTexture(nil, "BACKGROUND", nil, 0)
-    row.bg:SetAllPoints()
-    row.bg:SetColorTexture(index % 2 == 0 and 0.13 or 0.08, index % 2 == 0 and 0.13 or 0.08, index % 2 == 0 and 0.13 or 0.08, 1)
-
-    -- Percentage bar (visual indicator behind text)
-    row.pctBar = row:CreateTexture(nil, "BACKGROUND", nil, 1)
-    row.pctBar:SetPoint("LEFT")
-    row.pctBar:SetHeight(ROW_HEIGHT)
-    row.pctBar:SetWidth(1)
-    row.pctBar:Hide()
-
-    -- Column font strings
-    row.cols = {}
-    local xOffset = 2
-    for _, col in ipairs(COLUMNS) do
-        local fs = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-        fs:SetJustifyH(col.align)
-        fs:SetPoint("LEFT", row, "LEFT", xOffset, 0)
-        fs:SetWidth(col.width)
-        row.cols[col.key] = fs
-        xOffset = xOffset + col.width + 4
-    end
-
-    row:Hide()
-    return row
-end
-
--- Assign to the forward-declared upvalue so the combat handler can call it
-UpdateUI = function()
-    if not profilerFrame or not profilerFrame:IsShown() then return end
-
-    local elapsed = Profiler:GetElapsedSeconds()
-    local totalCalls = Profiler:GetTotalCalls()
-    local grandTotal = Profiler:GetGrandTotalMs()
-
-    -- Status line
-    if Profiler.active then
-        profilerFrame.statusText:SetText(format(
-            "|cff00ff00Recording|r  %s  |  %s calls  |  %sms CPU",
-            FormatElapsed(elapsed), CommaNumber(totalCalls), FormatMs(grandTotal)
-        ))
-        profilerFrame.toggleBtn:SetText("Stop")
-    else
-        if totalCalls > 0 then
-            local combatTag = Profiler.combatAuto and "  |  |cff00ff00Combat Armed|r" or ""
-            profilerFrame.statusText:SetText(format(
-                "|cffff4444Stopped|r  %s  |  %s calls  |  %sms CPU%s",
-                FormatElapsed(elapsed), CommaNumber(totalCalls), FormatMs(grandTotal), combatTag
-            ))
-        else
-            local combatTag = Profiler.combatAuto and "|cff00ff00Combat Armed|r  Waiting for combat..." or "|cff888888Ready|r  Press Start to begin profiling"
-            profilerFrame.statusText:SetText(combatTag)
-        end
-        profilerFrame.toggleBtn:SetText("Start")
-    end
-
-    -- Data rows
-    local results = Profiler:GetSortedResults()
-
-    for i = 1, MAX_ROWS do
-        local row = dataRows[i]
-        if not row then break end
-
-        local r = results[i]
-        if r then
-            -- Color based on cost share
-            local cr, cg, cb
-            local barR, barG, barB
-            if r.pct >= 25 then
-                cr, cg, cb = 1, 0.5, 0.5
-                barR, barG, barB = 0.5, 0.15, 0.15
-            elseif r.pct >= 10 then
-                cr, cg, cb = 1, 1, 0.6
-                barR, barG, barB = 0.4, 0.4, 0.1
-            else
-                cr, cg, cb = 0.7, 0.9, 0.7
-                barR, barG, barB = 0.15, 0.35, 0.15
-            end
-
-            -- Percentage bar width
-            local barWidth = max(1, (CONTENT_WIDTH - 4) * (r.pct / 100))
-            row.pctBar:SetWidth(barWidth)
-            row.pctBar:SetColorTexture(barR, barG, barB, 0.35)
-            row.pctBar:Show()
-
-            row.cols.name:SetText(r.name)
-            row.cols.name:SetTextColor(cr, cg, cb)
-
-            row.cols.calls:SetText(CommaNumber(r.calls))
-            row.cols.calls:SetTextColor(0.8, 0.8, 0.8)
-
-            row.cols.total:SetText(FormatMs(r.total))
-            row.cols.total:SetTextColor(0.8, 0.8, 0.8)
-
-            row.cols.avg:SetText(FormatUs(r.avg))
-            row.cols.avg:SetTextColor(0.7, 0.7, 0.7)
-
-            row.cols.max:SetText(FormatUs(r.max))
-            row.cols.max:SetTextColor(0.7, 0.7, 0.7)
-
-            row.cols.peak:SetText(FormatPeak(r.peak))
-            -- Tint Peak/tick yellow when it's high (>=20 calls in one frame)
-            -- — that's the cascade signal we're hunting.
-            if r.peak >= 20 then
-                row.cols.peak:SetTextColor(1, 0.85, 0.4)
-            else
-                row.cols.peak:SetTextColor(0.7, 0.7, 0.7)
-            end
-
-            row.cols.mem:SetText(FormatBytes(r.mem))
-            -- Tint Mem yellow when bytes/call >= 256, red when >= 1024
-            if r.mem >= 1024 then
-                row.cols.mem:SetTextColor(1, 0.5, 0.5)
-            elseif r.mem >= 256 then
-                row.cols.mem:SetTextColor(1, 0.85, 0.4)
-            else
-                row.cols.mem:SetTextColor(0.7, 0.7, 0.7)
-            end
-
-            row.cols.pct:SetText(format("%.1f%%", r.pct))
-            row.cols.pct:SetTextColor(cr, cg, cb)
-
-            row:Show()
-        else
-            row:Hide()
-        end
-    end
-
-    -- Keep combat button text in sync
-    if profilerFrame.combatBtn then
-        if Profiler.combatAuto then
-            profilerFrame.combatBtn:SetText("|cff00ff00Combat|r")
-        else
-            profilerFrame.combatBtn:SetText("Combat")
-        end
-    end
-
-    -- Keep split button text in sync
-    if profilerFrame.splitBtn then
-        if Profiler.splitByFrame then
-            profilerFrame.splitBtn:SetText("|cff00ff00Split|r")
-        else
-            profilerFrame.splitBtn:SetText("Split")
-        end
-    end
-
-    -- Keep view button text in sync
-    if profilerFrame.viewBtn then
-        if Profiler.viewMode == "events" then
-            profilerFrame.viewBtn:SetText("|cff00ff00Events|r")
-        elseif Profiler.viewMode == "updates" then
-            profilerFrame.viewBtn:SetText("|cff00ff00OnUpdate|r")
-        else
-            profilerFrame.viewBtn:SetText("Functions")
-        end
-    end
-end
-
-function Profiler:CreateUI()
-    if profilerFrame then
-        profilerFrame:Show()
+-- ☠ REPLACED by the real ToggleUI when the companion loads. Same pattern and
+-- same loop guard as DF.ToggleGUI in GUI/LoadOptions.lua.
+local toggleStub
+toggleStub = function(self)
+    if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then return end
+    if Profiler.ToggleUI == toggleStub then
+        DF:Err("profiler window unavailable -- companion loaded without ProfilerUI")
         return
     end
-
-    -- Main frame
-    local f = CreateFrame("Frame", "DFProfilerFrame", UIParent, "BackdropTemplate")
-    f:SetSize(FRAME_WIDTH, DATA_START_Y * -1 + MAX_ROWS * ROW_HEIGHT + 30)
-    f:SetPoint("CENTER", 0, 50)
-    f:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
-    })
-    f:SetBackdropColor(0.06, 0.06, 0.06, 0.98)
-    f:SetBackdropBorderColor(0.25, 0.25, 0.25, 1)
-    f:SetFrameStrata("HIGH")
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    f:SetClampedToScreen(true)
-    profilerFrame = f
-
-    -- Title
-    local title = f:CreateFontString(nil, "OVERLAY", "DFFontNormalLarge")
-    title:SetPoint("TOPLEFT", 12, -10)
-    title:SetText("|cff00ff00DF|r Profiler")
-
-    -- Close button
-    local closeBtn = CreateFrame("Button", nil, f)
-    closeBtn:SetSize(18, 18)
-    closeBtn:SetPoint("TOPRIGHT", -6, -6)
-    closeBtn:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-    closeBtn:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-    closeBtn:SetScript("OnClick", function() f:Hide() end)
-
-    -- Status line
-    f.statusText = f:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    f.statusText:SetPoint("TOPLEFT", 12, -32)
-    f.statusText:SetJustifyH("LEFT")
-    f.statusText:SetText("|cff888888Ready|r  Press Start to begin profiling")
-
-    -- Buttons
-    local btnY = -46
-    local btnH = 20
-    local btnW = 68
-
-    f.toggleBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    f.toggleBtn:SetSize(btnW, btnH)
-    f.toggleBtn:SetPoint("TOPLEFT", 10, btnY)
-    f.toggleBtn:SetText("Start")
-    f.toggleBtn:SetScript("OnClick", function()
-        Profiler:Toggle()
-        UpdateUI()
-        UpdateColumnHeaders()
-    end)
-
-    local resetBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    resetBtn:SetSize(btnW, btnH)
-    resetBtn:SetPoint("LEFT", f.toggleBtn, "RIGHT", 4, 0)
-    resetBtn:SetText("Reset")
-    resetBtn:SetScript("OnClick", function()
-        Profiler:Reset()
-        UpdateUI()
-    end)
-
-    local printBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    printBtn:SetSize(88, btnH)
-    printBtn:SetPoint("LEFT", resetBtn, "RIGHT", 4, 0)
-    printBtn:SetText("Print to Chat")
-    printBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    printBtn:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then
-            Profiler:PrintSummary()
-        else
-            Profiler:PrintResults()
-        end
-    end)
-    printBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Print to Chat", 1, 1, 1)
-        GameTooltip:AddLine("Left-click: dump the current view (functions/events/onupdate)", 0.7, 0.7, 0.7, true)
-        GameTooltip:AddLine("Right-click: print Top 5 across all categories (summary)", 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
-    end)
-    printBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-    -- Custom duration input box
-    local durationInput = CreateFrame("EditBox", nil, f, "BackdropTemplate")
-    durationInput:SetSize(36, btnH)
-    durationInput:SetPoint("LEFT", printBtn, "RIGHT", 12, 0)
-    durationInput:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    durationInput:SetBackdropColor(0.1, 0.1, 0.1, 1)
-    durationInput:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
-    durationInput:SetFontObject(DFFontHighlightSmall)
-    durationInput:SetJustifyH("CENTER")
-    durationInput:SetAutoFocus(false)
-    durationInput:SetNumeric(true)
-    durationInput:SetMaxLetters(4)
-    durationInput:SetText("30")
-    -- Allow clicking away to clear focus
-    durationInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    durationInput:SetScript("OnEnterPressed", function(self)
-        self:ClearFocus()
-        local dur = tonumber(self:GetText()) or 30
-        if dur < 1 then dur = 1 end
-        Profiler:QuickProfile(dur)
-        UpdateUI()
-        UpdateColumnHeaders()
-    end)
-    f.durationInput = durationInput
-
-    -- "s Run" button (triggers timed profile with input value)
-    local runBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    runBtn:SetSize(48, btnH)
-    runBtn:SetPoint("LEFT", durationInput, "RIGHT", 2, 0)
-    runBtn:SetText("s Run")
-    runBtn:SetScript("OnClick", function()
-        durationInput:ClearFocus()
-        local dur = tonumber(durationInput:GetText()) or 30
-        if dur < 1 then dur = 1 end
-        Profiler:QuickProfile(dur)
-        UpdateUI()
-        UpdateColumnHeaders()
-    end)
-
-    -- Combat Auto toggle button
-    f.combatBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    f.combatBtn:SetSize(78, btnH)
-    f.combatBtn:SetPoint("LEFT", runBtn, "RIGHT", 8, 0)
-    local function UpdateCombatBtnText()
-        if Profiler.combatAuto then
-            f.combatBtn:SetText("|cff00ff00Combat|r")
-        else
-            f.combatBtn:SetText("Combat")
-        end
-    end
-    f.combatBtn:SetScript("OnClick", function()
-        Profiler:SetCombatAuto(not Profiler.combatAuto)
-        UpdateCombatBtnText()
-        UpdateUI()
-    end)
-    f.combatBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Combat Auto-Profile", 1, 1, 1)
-        if Profiler.combatAuto then
-            GameTooltip:AddLine("ON: Profiling starts on combat, stops + prints on combat end.", 0, 1, 0, true)
-        else
-            GameTooltip:AddLine("OFF: Click to enable automatic combat profiling.", 0.7, 0.7, 0.7, true)
-        end
-        GameTooltip:Show()
-    end)
-    f.combatBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    UpdateCombatBtnText()
-
-    -- View cycle button (Functions / Events / OnUpdate). Top-right, left of Split.
-    f.viewBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    f.viewBtn:SetSize(82, btnH)
-    f.viewBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -84, btnY)
-    local VIEW_LABELS = {
-        functions = "Functions",
-        events    = "|cff00ff00Events|r",
-        updates   = "|cff00ff00OnUpdate|r",
-    }
-    local VIEW_NEXT = {
-        functions = "events",
-        events    = "updates",
-        updates   = "functions",
-    }
-    local function UpdateViewBtnText()
-        f.viewBtn:SetText(VIEW_LABELS[Profiler.viewMode] or "Functions")
-    end
-    f.viewBtn:SetScript("OnClick", function()
-        Profiler.viewMode = VIEW_NEXT[Profiler.viewMode] or "functions"
-        UpdateViewBtnText()
-        UpdateUI()
-        UpdateColumnHeaders()
-    end)
-    f.viewBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("View Mode", 1, 1, 1)
-        GameTooltip:AddLine("Click to cycle: Functions → Events → OnUpdate.", 0.7, 0.7, 0.7, true)
-        GameTooltip:AddLine("Functions: time per DF method", 0.7, 0.7, 0.7, true)
-        GameTooltip:AddLine("Events: time per WoW event (UNIT_AURA, etc.)", 0.7, 0.7, 0.7, true)
-        GameTooltip:AddLine("OnUpdate: time per OnUpdate handler (every-frame ticks)", 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
-    end)
-    f.viewBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    UpdateViewBtnText()
-
-    -- Split by Frame Type toggle button
-    f.splitBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    f.splitBtn:SetSize(50, btnH)
-    f.splitBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -28, btnY)
-    local function UpdateSplitBtnText()
-        if Profiler.splitByFrame then
-            f.splitBtn:SetText("|cff00ff00Split|r")
-        else
-            f.splitBtn:SetText("Split")
-        end
-    end
-    f.splitBtn:SetScript("OnClick", function()
-        Profiler.splitByFrame = not Profiler.splitByFrame
-        UpdateSplitBtnText()
-        UpdateUI()
-    end)
-    f.splitBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("Split by Frame Type", 1, 1, 1)
-        if Profiler.splitByFrame then
-            GameTooltip:AddLine("ON: Showing per-type breakdown (Party, Raid, HL-Party, HL-Raid).", 0, 1, 0, true)
-        else
-            GameTooltip:AddLine("OFF: Click to split results by frame type.", 0.7, 0.7, 0.7, true)
-        end
-        GameTooltip:Show()
-    end)
-    f.splitBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    UpdateSplitBtnText()
-
-    -- OnUpdate Hook warning banner (shown when hook is disabled)
-    -- Positioned at the bottom of the profiler window, above the data rows
-    local hookBanner = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    hookBanner:SetHeight(28)
-    hookBanner:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 10, 6)
-    hookBanner:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -10, 6)
-    hookBanner:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
-    hookBanner:SetBackdropColor(0.3, 0.15, 0, 0.9)
-    hookBanner:SetBackdropBorderColor(0.8, 0.5, 0, 1)
-    f.hookBanner = hookBanner
-
-    local hookText = hookBanner:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    hookText:SetPoint("LEFT", 8, 0)
-    hookText:SetTextColor(1, 0.8, 0.2)
-    f.hookBannerText = hookText
-
-    local hookCheckbox = CreateFrame("CheckButton", nil, hookBanner, "BackdropTemplate")
-    hookCheckbox:SetPoint("RIGHT", -6, 0)
-    DF.GUI:StyleCheckButton(hookCheckbox)
-    hookCheckbox:SetChecked(self.onUpdateHookEnabled)
-    hookCheckbox:SetScript("OnClick", function(cb)
-        if not DandersFramesDB_v2 then DandersFramesDB_v2 = {} end
-        local newState = cb:GetChecked()
-        DandersFramesDB_v2.profilerOnUpdateHook = newState
-        -- Update banner to show pending state
-        if newState == self.onUpdateHookEnabled then
-            -- Back to current state, no reload needed
-            UpdateHookBanner()
-        else
-            hookText:SetText(newState
-                and "OnUpdate hook enabled — type /rl to apply"
-                or "OnUpdate hook disabled — type /rl to apply")
-        end
-    end)
-    f.hookCheckbox = hookCheckbox
-
-    local hookLabel = hookBanner:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    hookLabel:SetPoint("RIGHT", hookCheckbox, "LEFT", -2, 0)
-    hookLabel:SetText("Enable")
-    hookLabel:SetTextColor(1, 0.8, 0.2)
-
-    local function UpdateHookBanner()
-        if self.onUpdateHookEnabled then
-            hookBanner:Hide()
-        else
-            hookText:SetText("OnUpdate tracking is disabled. Enable and /rl to use the OnUpdate tab.")
-            hookCheckbox:SetChecked(DandersFramesDB_v2 and DandersFramesDB_v2.profilerOnUpdateHook or false)
-            hookBanner:Show()
-        end
-    end
-    f.UpdateHookBanner = UpdateHookBanner
-    UpdateHookBanner()
-
-    -- Column headers
-    local xOffset = CONTENT_LEFT + 2
-    for _, col in ipairs(COLUMNS) do
-        local hdr = CreateFrame("Button", nil, f)
-        hdr:SetHeight(18)
-        hdr:SetPoint("TOPLEFT", f, "TOPLEFT", xOffset, HEADER_Y)
-        hdr:SetWidth(col.width)
-
-        local text = hdr:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
-        text:SetAllPoints()
-        text:SetJustifyH(col.align)
-        text:SetTextColor(0.5, 0.75, 1.0)
-
-        local label = col.label
-        if Profiler.sortColumn == col.key then
-            label = label .. (Profiler.sortDesc and " v" or " ^")
-        end
-        text:SetText(label)
-        headerTexts[col.key] = text
-
-        -- Click to sort
-        local colKey = col.key
-        hdr:SetScript("OnClick", function()
-            if Profiler.sortColumn == colKey then
-                Profiler.sortDesc = not Profiler.sortDesc
-            else
-                Profiler.sortColumn = colKey
-                Profiler.sortDesc = true
-            end
-            UpdateColumnHeaders()
-            UpdateUI()
-        end)
-        hdr:SetScript("OnEnter", function() text:SetTextColor(0.8, 1.0, 1.0) end)
-        hdr:SetScript("OnLeave", function() text:SetTextColor(0.5, 0.75, 1.0) end)
-
-        xOffset = xOffset + col.width + 4
-    end
-
-    -- Header divider
-    local divider = f:CreateTexture(nil, "ARTWORK")
-    divider:SetColorTexture(0.3, 0.3, 0.3, 0.6)
-    divider:SetHeight(1)
-    divider:SetPoint("TOPLEFT", f, "TOPLEFT", CONTENT_LEFT, HEADER_Y - 18)
-    divider:SetPoint("TOPRIGHT", f, "TOPRIGHT", CONTENT_RIGHT, HEADER_Y - 18)
-
-    -- Data rows
-    for i = 1, MAX_ROWS do
-        local row = CreateRow(f, i)
-        row:SetPoint("TOP", f, "TOP", 0, DATA_START_Y - (i - 1) * ROW_HEIGHT)
-        dataRows[i] = row
-    end
-
-    -- Info label at bottom
-    local infoLabel = f:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    infoLabel:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12, 8)
-    infoLabel:SetTextColor(0.4, 0.4, 0.4)
-    infoLabel:SetText("Inclusive times  |  Peak/tk = max calls in one frame  |  Bytes = avg alloc per call")
-
-    -- Live refresh via OnUpdate
-    f.elapsed = 0
-    f:SetScript("OnUpdate", function(self, elapsed)
-        self.elapsed = self.elapsed + elapsed
-        if self.elapsed < 0.5 then return end
-        self.elapsed = 0
-        UpdateUI()
-    end)
-
-    UpdateUI()
+    return Profiler:ToggleUI()
 end
-
-function Profiler:ToggleUI()
-    if profilerFrame and profilerFrame:IsShown() then
-        profilerFrame:Hide()
-    else
-        self:CreateUI()
-    end
-end
+Profiler.ToggleUI = toggleStub

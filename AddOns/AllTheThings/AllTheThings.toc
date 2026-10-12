@@ -2,8 +2,8 @@
 ## IconTexture: Interface/Addons/AllTheThings/assets/logo_32x32
 ## Name: AllTheThings
 ## Author: Crieve
-## Version: 5.2.11
-## Interface: 11508, 11509, 20506, 30405, 38001, 40402, 50504, 120007, 120100
+## Version: 5.3.13
+## Interface: 11509, 16001, 20506, 30405, 38002, 40402, 50504, 120100, 120105
 ## X-Wago-ID: yQKyY5K7
 ## X-Curse-Project-ID: 267285
 ## Category-enUS: Collections
@@ -73,6 +73,7 @@ src\Modules\RetrievingData.lua
 src\Modules\Catalyst.lua
 src\Modules\Collection.lua
 src\Modules\CustomCollect.lua
+src\Modules\DynamicCategories.lua
 src\Modules\FactionData.lua
 src\Modules\Fill.lua
 src\Modules\Color.lua

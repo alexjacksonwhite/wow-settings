@@ -141,7 +141,7 @@ L["Catalyst Charges"] = "充能层数";
 
 
 --GossipFrameMedal
-L["ModuleName GossipFrameMedal"] = "驭龙竞速评级";
+L["ModuleName GossipFrameMedal"] = "驭空术竞速评级";
 L["ModuleDescription GossipFrameMedal Format"] = "将默认图标 %s 替换为你获得的奖章 %s。\n\n在你与青铜时光守护者对话后，可能需要短暂的时间来从服务器获取记录。";
 
 
@@ -658,6 +658,7 @@ L["Drawer Option Update Frequently Tooltip"] = "在你背包或法术书发生�
 L["ModuleName DrawerMacro"] = "技能收纳宏";
 L["ModuleDescription DrawerMacro"] = "创建自定义弹出菜单来整理你的物品、法术、宠物、坐骑、玩具。\n\n要创建技能收纳宏, 请先创建一个新宏，然后在宏编辑框中输入 |cffd7c0a3#plumber:drawer|r";
 L["No Slot For New Character Macro Alert"] = "需要一个空的角色专用宏栏位来完成此操作。";
+L["Unknown Pet"] = "未知小宠物";
 
 
 --New Expansion Landing Page
@@ -674,6 +675,7 @@ L["Not On Quest"] = "你没有接到该任务";
 L["Factions"] = "声望总览";
 L["Activities"] = "每周活动";
 L["Raids"] = "团队副本";
+L["Player Power"] = "战力系统";
 L["Instruction Track Achievement"] = "<按住Shift点击追踪此成就>";
 L["Instruction Untrack Achievement"] = "<按住Shift点击取消追踪>";
 L["No Data"] = "没有数据";
@@ -712,6 +714,7 @@ L["Near Completion Tooltip"] = "你可以看见此条目是因为你即将达到
 L["Inactive Currencies Tooltip"] = "以下货币因为被你设为“未使用”而隐藏：";
 L["New Quest"] = "新任务";
 L["Trait Points Available"] = "可分配点数";
+L["Unspent Points"] = "你有待分配的点数";
 
 
 --ExpansionSummaryMinimapButton
@@ -751,6 +754,7 @@ L["EditMode Instruction InstanceDifficulty"] = "此窗口的实际宽度由选�
 L["Difficulty Locked To Format"] = "此副本难度被锁定为|cffffffff%s|r，因为你已击败了一个首领。";
 L["Difficulty Locked To Current Alert"] = "此副本难度被锁定为当前难度，因为你已击败了一个首领。";
 L["Shared Difficulty Alert"] = "击败任何一个首领将会使副本锁定至此难度。";
+L["Can Only Change Difficulty Via Native UI"] = "你必须与副本入口交互才能选择此难度。";
 
 
 --TransmogChatCommand
@@ -768,6 +772,18 @@ L["ModuleDescription TransmogOutfitSelect"] = "允许你随时随地打开外观
 L["Outfit Collection"] = "外观列表";
 L["Quick Access Outfit Button"] = "快捷访问";
 L["Quick Access Outfit Button Tooltip"] = "点击并拖动此按钮到技能栏上，以便随时随地访问外观列表。";
+
+
+--TransmogRaestorePending
+L["ModuleName TransmogRaestorePending"] = "幻化界面: 恢复未保存的改动";
+L["ModuleDescription TransmogRaestorePending"] = "未保存的改动将在你重新打开幻化界面时自动恢复。\n\n未保存的改动可以转移至另一个外观方案。";
+L["Outfit Popup Warning"] = "当前外观方案有未保存的改动。\n\n你想将这些改动转移至新的外观方案，还是要舍弃它们？";
+L["Outfit Popup Move Changes"] = "转移";
+L["Outfit Popup Move Changes Tooltip"] = "将未保存的改动转移至新选择的外观方案。";
+L["Outfit Popup Always Move Changes Over"] = "永远转移改动";
+L["Outfit Popup Always Move Changes Over Tooltip"] = "永远将未保存的改动转移至新选择的外观方案。\n\n你将不会再看到这个弹出窗口。";
+L["Outfit Popup Discard Changes"] = "舍弃";
+L["Outfit Popup Discard Changes Tooltip"] = "舍弃未保存的改动。";
 
 
 --QuestWatchCycle
@@ -877,6 +893,7 @@ L["ModuleDescription CatalystUI"] = "允许你按住Ctrl点击转化后的装备
 L["ModuleName HuntTable"] = "狩猎：狩猎地图";
 L["ModuleDescription HuntTable"] = "- 将狩猎地图上的蓝色任务图标替换为难度图标。\n\n- 若狩猎目标与某个未完成的成就相关，在其右上方显示特别标记。";
 L["Prey Target Has Achievement"] = "某个未完成的成就要求你击败此目标。";
+L["Quest Objective Entry Format"] = "属于此任务的目标：%s";
 
 
 --PreyQuestSuperTrack

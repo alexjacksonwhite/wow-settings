@@ -25,13 +25,14 @@ Secure:CreateEnvironment({
 		end
 
 		local numActive = #RING;
-		local radius    = self::SetDynamicRadius(numActive)
-		local invertY   = self:GetAttribute('axisInversion')
+		local radius, itemSize = self::SetDynamicRadius(numActive)
+		local invertY = self:GetAttribute('axisInversion')
 
 		self:SetAttribute(%q, self::GetButtonsHeld())
 		self:SetAttribute('state', set)
 		control:ChildUpdate('state', set)
 
+		local itemScale = itemSize / 64;
 		for i, action in ipairs(RING) do
 			local x, y = radial::GetPointForIndex(i, numActive, radius)
 			local widget = self:GetFrameRef(self::GetButtonRef(set, i))
@@ -39,7 +40,8 @@ Secure:CreateEnvironment({
 			widget:::SetRotation(-math.atan2(x, y))
 			widget:Show()
 			widget:ClearAllPoints()
-			widget:SetPoint('CENTER', '$parent', 'CENTER', x, invertY * y)
+			widget:SetScale(itemScale)
+			widget:SetPoint('CENTER', '$parent', 'CENTER', x / itemScale, invertY * y / itemScale)
 		end
 		for i=numActive+1, self:GetAttribute('numButtons') do
 			self:GetFrameRef(tostring(i)):Hide()
@@ -402,9 +404,13 @@ function Secure:OnAxisInversionChanged()
 end
 
 function Secure:OnPrimaryStickChanged()
-	local sticks = db.Radial:GetStickStruct(db('radialPrimaryStick'))
-	self:SetInterrupt(sticks)
-	self:SetIntercept({sticks[1]})
+	self:SetSticks(db.Radial:GetStickStruct(db('ringPrimaryStick')))
+end
+
+function Secure:OnPositionChanged()
+	local pos = db('ringPosition')
+	self:ClearAllPoints()
+	self:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
 end
 
 function Secure:OnAcceptButtonChanged()
@@ -426,7 +432,11 @@ function Secure:OnStickySelectChanged()
 end
 
 db:RegisterSafeCallback('Settings/radialCosineDelta',  Secure.OnAxisInversionChanged, Secure)
-db:RegisterSafeCallback('Settings/radialPrimaryStick', Secure.OnPrimaryStickChanged,  Secure)
+db:RegisterSafeCallbacks(Secure.OnPrimaryStickChanged, Secure,
+	'Settings/radialPrimaryStick',
+	'Settings/ringPrimaryStick'
+);
+db:RegisterSafeCallback('Settings/ringPosition', Secure.OnPositionChanged, Secure)
 db:RegisterSafeCallback('Settings/ringRemoveButton',   Secure.OnRemoveButtonChanged,  Secure)
 db:RegisterSafeCallback('Settings/ringAcceptButton',   Secure.OnAcceptButtonChanged,  Secure)
 db:RegisterSafeCallback('Settings/ringPressAndHold',   Secure.OnPressAndHoldChanged,  Secure)
@@ -447,16 +457,16 @@ env:AddLoader(function(self)
 		config = env.LABConfig;
 	}))
 
-	local sticks = db.Radial:GetStickStruct(db('radialPrimaryStick'))
+	local sticks = db.Radial:GetStickStruct(db('ringPrimaryStick'))
 	db.Radial:Register(self, 'UtilityRing', {
 		sticks = sticks;
-		target = {sticks[1]};
 		sizer  = [[
 			local size = self:GetAttribute('size');
 		]];
 	});
 
 	self:OnAcceptButtonChanged()
+	self:OnPositionChanged()
 	self:OnRemoveButtonChanged()
 	self:OnAxisInversionChanged()
 	self:OnStickySelectChanged()

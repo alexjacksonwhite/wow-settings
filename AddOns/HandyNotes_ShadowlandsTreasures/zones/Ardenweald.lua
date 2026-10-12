@@ -72,11 +72,11 @@ ns.RegisterPoints(1565, { -- Ardenweald
         minimap=true,
         note="Locate 5 tools scattered around the Garden of Night (southeast of Root-Home), combine them into {item:180753:Twinklestar's Gardening Toolkit} and bring them to {npc:171360:Twinklestar} in Tirna Vaal.\nAfter this is done, talk to Twinklestar to receive the {spell:334353:Moonsight} buff",
         routes={
-            {63903750, 38995696, highlightOnly=true,},
-            {63903750, 39755440, highlightOnly=true,},
-            {63903750, 40315262, highlightOnly=true,},
-            {63903750, 38495808, highlightOnly=true,},
-            {63903750, 38856010, highlightOnly=true,},
+            {63903750, 38995696, highlightOnly=true, _related=38995696,},
+            {63903750, 39755440, highlightOnly=true, _related=39755440,},
+            {63903750, 40315262, highlightOnly=true, _related=40315262,},
+            {63903750, 38495808, highlightOnly=true, _related=38495808,},
+            {63903750, 38856010, highlightOnly=true, _related=38856010,},
         },
     },
     [38995696] = {quest=61074,achievement=14313, criteria=50039,label="{item:180759:Diary of the Night}",inbag={180759,180753,any=true},atlas="DruidEclipse-LunarMoon",minimap=true,route=63903750},
@@ -177,9 +177,9 @@ ns.RegisterPoints(1565, { -- Ardenweald
         minimap=true,
         note="Loot {item:180654:Fae Ornament}, {item:180656:Enchanted Bough} and {item:180655:Raw Dream Fibers} scattered around Ardenweald to create the {item:180652:Fae Dreamcatcher}, which will let you reach the treasure. You might need to relog if you can't see it once you're there",
         routes={
-            {36006650, 42414672, highlightOnly=true,},
-            {36006650, 51556160, highlightOnly=true,},
-            {36006650, 36982983, highlightOnly=true,},
+            {36006650, 42414672, highlightOnly=true, _related=42414672,},
+            {36006650, 51556160, highlightOnly=true, _related=51556160,},
+            {36006650, 36982983, highlightOnly=true, _related=36982983,},
         },
     },
     [42414672] = {quest=61110,achievement=14313,criteria=50044,label="{item:180656:Enchanted Bough}",inbag=180656,atlas="covenantchoice-offering-sigil-nightfae",minimap=true,note="Combine to unlock the Cache of the Night at 36,66",route=36006650},
@@ -277,7 +277,7 @@ ns.RegisterPoints(1565, {
         },
     },
     [51405040] = meandering{
-        route={51405040, 52405140, 53605100, 55005360, 56805240},
+        routes={{51405040, 52405140, 53605100, 55005360, 56805240}},
     },
     [30004480] = wandering,
     [35602680] = wandering,
@@ -300,7 +300,7 @@ ns.RegisterPoints(1565, {
     achievement=14788,
     atlas="Campaign-QuestLog-LoreBook",
     minimap=true,
-    level=60,
+    --level=60,
 })
 
 -- ns.RegisterPoints(1565, {
@@ -371,7 +371,7 @@ ns.RegisterPoints(1565, {
         quest=59226,
         npc=164477,
         loot={180166}, -- Deathbinder's Staff
-        level=60, -- assumed
+        --level=60, -- assumed
     },
     [47502845] = { -- Deifir the Untamed
         achievement=14309, criteria=48784,
@@ -380,7 +380,7 @@ ns.RegisterPoints(1565, {
         loot={
             {180631, pet=2920}, -- Gorm Needler
         },
-        level=60, -- assumed
+        --level=60, -- assumed
         note="Runs in circles around the area. Ride and use {spell:319566} and {spell:319575} to slow and stun it",
     },
     [48407715] = { -- Dustbrawl
@@ -428,7 +428,7 @@ ns.RegisterPoints(1565, {
         loot={
             {180725, mount=1362}, -- Spinemaw Gladechewer
         },
-        level=60, -- assumed
+        --level=60, -- assumed
         note="Kill {npc:166736} until it spawns",
     },
     [32403025] = { -- Humon'gozz
@@ -488,7 +488,7 @@ ns.RegisterPoints(1565, {
         loot={
             179603, -- Nettlehusk Barrier
         },
-        level=60,
+        --level=60,
         note="Hit all the flowers",
     },
     [65702430] = { -- Rotbriar Boggart (but the criteria is called Rotbriar Changeling)
@@ -544,7 +544,7 @@ ns.RegisterPoints(1565, {
             180154, -- Greataxe of Unrelenting Pursuit
             {182176, quest=62431, covenant=Enum.CovenantType.NightFae}, -- Shadowstalker Soul (quest=62431)
         },
-        level=60, -- assumed
+        --level=60, -- assumed
         -- covenant=Enum.CovenantType.NightFae,
         note="A Night Fae player channeling the Tirna Scithe must:\n"..
             "* Pick up a {spell:338045}\n"..
@@ -667,5 +667,5 @@ ns.RegisterPoints(1565, {
 }, {
     achievement=14309, criteria=48793,
     quest=60306,
-    level=60, -- assumed
+    --level=60, -- assumed
 })

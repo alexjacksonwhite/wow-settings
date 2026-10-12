@@ -46,11 +46,11 @@ function ns.rewards.Item:TooltipLabel()
     end
     return label
 end
-function ns.rewards.Item:TooltipLabelColor()
-    if ns.db.show_npcs_emphasizeNotable and self:Notable() and self.CanLearnAppearance(self.id) then
+function ns.rewards.Item:NotableColor()
+    if self.CanLearnAppearance(self.id) then
         return self.NOTABLE_TRANSMOG_COLOR
     end
-    return self:super('TooltipLabelColor')
+    return self:super("NotableColor")
 end
 function ns.rewards.Item:Icon() return (select(5, C_Item.GetItemInfoInstant(self.id))) end
 function ns.rewards.Item:Obtained(ignore_notable, ...)
@@ -99,8 +99,8 @@ do
             if lineData.maxPrice and lineData.maxPrice >= 1 then
                 GameTooltip_AddColoredLine(tooltip, ("%s:"):format(SELL_PRICE), HIGHLIGHT_FONT_COLOR)
                 local indent = string.rep(" ", 4)
-                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s", MINIMUM, copperToPrettyMoney(lineData.price)))
-                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s", MAXIMUM, copperToPrettyMoney(lineData.maxPrice)))
+                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s: %s", indent, MINIMUM, copperToPrettyMoney(lineData.price)))
+                GameTooltip_AddHighlightLine(tooltip, string.format("%s%s: %s", indent, MAXIMUM, copperToPrettyMoney(lineData.maxPrice)))
             else
                 GameTooltip_AddHighlightLine(tooltip, string.format("%s: %s", SELL_PRICE, copperToPrettyMoney(lineData.price)))
             end
@@ -223,6 +223,8 @@ do
         return canLearnCache[itemID]
     end
 
+    -- Distinct from `false`, which means "knowable, but you don't know it":
+    local NOT_KNOWABLE = {}
     local hasAppearanceCache = {}
     ns.run_caches.appearances = {}
     function ns.rewards.Item.HasAppearance(itemLinkOrID, specific)
@@ -231,11 +233,15 @@ do
         if ns.run_caches.appearances[itemID] ~= nil then
             return ns.run_caches.appearances[itemID]
         end
-        if hasAppearanceCache[itemID] ~= nil then
-            -- We cache unchanging things: true or false-because-not-knowable
+        local cached = hasAppearanceCache[itemID]
+        if cached ~= nil then
+            -- We cache unchanging things: known from this very item, or
+            -- not-knowable-at-all. Anything that depends on the `specific`
+            -- argument has to stay in the per-run cache instead.
             -- *Technically* this could persist a false-positive if you obtain something and then trade/refund it
-            ns.run_caches.appearances[itemID] = hasAppearanceCache[itemID]
-            return hasAppearanceCache[itemID]
+            if cached == NOT_KNOWABLE then return end
+            ns.run_caches.appearances[itemID] = cached
+            return cached
         end
         if PlayerHasTransmogByItemInfo(itemLinkOrID) then
             -- short-circuit further checks because this specific item is known
@@ -245,7 +251,7 @@ do
         local appearanceID, sourceID = GetAppearanceAndSource(itemLinkOrID)
         if not appearanceID then
             -- This just isn't knowable according to the API
-            hasAppearanceCache[itemID] = false
+            hasAppearanceCache[itemID] = NOT_KNOWABLE
             return
         end
         local fromCurrentItem = C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(sourceID)
@@ -263,7 +269,10 @@ do
         if not sources then return end
         for _, otherSourceID in ipairs(sources) do
             if C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(otherSourceID) then
-                hasAppearanceCache[itemID] = true
+                -- Only true while `specific` is off, so it can't go in the lasting
+                -- cache: turning that option on would keep reading this as known
+                -- until a reload
+                ns.run_caches.appearances[itemID] = true
                 return true
             end
         end
@@ -298,7 +307,8 @@ function ns.rewards.Mount:MountID()
     end
     return self.mountid
 end
-function ns.rewards.Mount:TooltipLabel() return MOUNT end
+-- MOUNT is "Mount" but is localized as the verb not the noun; the PERKS_ isn't in classic; just let the super happen
+-- function ns.rewards.Mount:TooltipLabel() return PERKS_VENDOR_CATEGORY_MOUNT or MOUNTS end
 function ns.rewards.Mount:Obtained(...)
     if self:super("Obtained", ...) == false then return false end
     if ns.CLASSICERA then return GetItemCount(self.id, true) > 0 end
@@ -392,15 +402,16 @@ function ns.rewards.Set:Name()
     if info then
         return info.name
     end
-    return self:Super("Name")
+    return self:super("Name")
 end
 function ns.rewards.Set:TooltipLabel() return WARDROBE_SETS end
 function ns.rewards.Set:Obtained(...)
-    if not self:super("Obtained", ...) then return false end
+    if self:super("Obtained", ...) == false then return false end
     if ns.CLASSIC then return GetItemCount(self.id, true) > 0 end
     local info = C_TransmogSets.GetSetInfo(self.setid)
     if info then
         if info.collected then return true end
+        if info.validForCharacter then return false end
         -- we want to fall through and return nil for sets the current class can't learn:
         if info.classMask and bit.band(info.classMask, ns.playerClassMask) == ns.playerClassMask then return false end
     end

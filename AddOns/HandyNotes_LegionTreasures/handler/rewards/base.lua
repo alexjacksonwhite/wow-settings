@@ -55,8 +55,13 @@ function Reward:Obtained(ignore_notable)
     return result
 end
 function Reward:Notable()
-    -- Is it knowable and not obtained?
-    return self:MightDrop() and (self:Obtained() == false)
+    -- Is it knowable and not obtained? Whether loot that can't drop for you counts
+    -- is the same question the loot lists ask, so it takes the same answer rather
+    -- than quietly being stricter than they are.
+    if ns.db.charloot and not self:MightDrop() then
+        return false
+    end
+    return self:Obtained() == false
 end
 function Reward:Available()
     if self.requires and not ns.conditions.check(self.requires) then
@@ -86,8 +91,9 @@ function Reward:TooltipName()
     if not name then
         name = SEARCH_LOADING_TEXT
     end
-    if self.requires then
-        name = TEXT_MODE_A_STRING_VALUE_TYPE:format(name, ns.conditions.summarize(self.requires, true))
+    local requires = self.requires and ns.conditions.summarize(self.requires, true)
+    if requires then
+        name = TEXT_MODE_A_STRING_VALUE_TYPE:format(name, requires)
     end
     if self.note then
         name = TEXT_MODE_A_STRING_VALUE_TYPE:format(name, self.note)
@@ -105,9 +111,15 @@ function Reward:TooltipNameColor()
     return NORMAL_FONT_COLOR
 end
 function Reward:TooltipLabel() return UNKNOWN end
+-- What colour says "you want this". Split out from the tooltip label so that
+-- anything else marking a reward as wanted uses the same one, rather than the
+-- two drifting apart and reading as different things.
+function Reward:NotableColor()
+    return self.NOTABLE_COLOR
+end
 function Reward:TooltipLabelColor()
     if ns.db.show_npcs_emphasizeNotable and self:Notable() then
-        return self.NOTABLE_COLOR
+        return self:NotableColor()
     end
     return NORMAL_FONT_COLOR
 end
@@ -182,9 +194,10 @@ function ns.rewards.Currency:AddToItemButton(button, ...)
 end
 
 ns.rewards.Achievement = Reward:extends{classname="Achievement"}
-function ns.rewards.Achievement:init(id, criteria, ...)
+function ns.rewards.Achievement:init(id, criteria, currentCharacter, ...)
     self:super("init", id, ...)
     self.criteria = criteria
+    self.currentCharacter = currentCharacter
 
     self.name = string.format("{achievementname:%d%s%s}", id, criteria and "." or "", criteria or "")
 end
@@ -196,7 +209,12 @@ function ns.rewards.Achievement:Icon()
 end
 function ns.rewards.Achievement:Obtained(...)
     if self:super("Obtained", ...) == false then return false end
-    return (select(4, GetAchievementInfo(self.id))) -- 13 is for this character
+    if self.criteria then
+        local _, _, completed, _, _, completedBy = ns.GetCriteria(self.id, self.criteria)
+        if self.currentCharacter then return completedBy == ns.playerName end
+        return completed
+    end
+    return (select(self.currentCharacter and 13 or 4, GetAchievementInfo(self.id)))
 end
 function ns.rewards.Achievement:TooltipLabel()
     return BATTLE_PET_SOURCE_6 -- "Achievement"
@@ -268,4 +286,58 @@ end
 function ns.rewards.BattlePet:Cache()
     self:super("Cache")
     if C_PetJournal then C_PetJournal.GetPetInfoBySpeciesID(self.id) end
+end
+
+ns.rewards.GarrisonFollower = Reward:extends({classname="Follower"})
+function ns.rewards.GarrisonFollower:Name(color)
+    local follower = C_Garrison.GetFollowerInfo(self.id)
+    if follower then
+        local name = follower.name
+        if color then
+            local qualityColor = BAG_ITEM_QUALITY_COLORS[follower.quality]
+            name = qualityColor:WrapTextInColorCode(follower.name)
+        end
+        return name
+    end
+    return self:super("Name", color)
+end
+function ns.rewards.GarrisonFollower:Icon()
+    local follower = C_Garrison.GetFollowerInfo(self.id)
+    if follower then
+        return follower.portraitIconID
+    end
+    return self:super("Icon")
+end
+function ns.rewards.GarrisonFollower:TooltipLabel() return REWARD_FOLLOWER end
+function ns.rewards.GarrisonFollower:AddToTooltip(tooltip)
+    self:super("AddToTooltip", tooltip)
+    local follower = C_Garrison.GetFollowerInfo(self.id)
+    if follower then
+        tooltip:AddDoubleLine(
+            " ",
+            PARENS_TEMPLATE:format(
+                TEXT_MODE_A_STRING_VALUE_SCHOOL:format(
+                    follower.className,
+                    UNIT_LEVEL_TEMPLATE:format(follower.level)
+                )
+            )
+        )
+    end
+end
+--[[
+-- If SetHyperlink ever starts to accept garrfollower tooltips...
+function ns.rewards.GarrisonFollower:SetTooltip(tooltip)
+    tooltip:SetHyperlink("garrfollower:"..self.id)
+end
+--]]
+function ns.rewards.GarrisonFollower:Obtained(...)
+    if self:super("Obtained", ...) == false then return false end
+    local follower = C_Garrison.GetFollowerInfo(self.id)
+    if follower then
+        return follower.isCollected or false
+    end
+end
+function ns.rewards.GarrisonFollower:Cache()
+    self:super("Cache")
+    C_Garrison.GetFollowerInfo(self.id)
 end

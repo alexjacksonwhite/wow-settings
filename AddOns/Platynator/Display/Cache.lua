@@ -8,9 +8,9 @@ local GetRangeChecker = addonTable.Display.Utilities.GetRangeSpell
 local function IsInCombatWith(unit)
   return UnitAffectingCombat(unit) and
     (
-      UnitIsFriend("player", unit) and (UnitInParty(unit) == true or UnitInRaid(unit)== true) or
+      UnitIsFriend("player", unit) and UnitInParty(unit) == true or
       addonTable.Cache:Get(unit, "threat").situation ~= nil or
-      UnitInParty(unit .. "target") == true or UnitInRaid(unit .. "target") == true
+      UnitInParty(unit .. "target") == true
     )
 end
 
@@ -52,15 +52,13 @@ local getter = {
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
-    if addonTable.Constants.IsSecretsActive then
-      if new.cast[1] then
-        new.castDuration = UnitCastingDuration(unit)
-      end
-      if new.channel[9] then
-        new.empoweredDuration = UnitEmpoweredChannelDuration(unit, true)
-      elseif new.channel[1] then
-        new.channelDuration = UnitChannelDuration(unit)
-      end
+    if new.cast[1] then
+      new.castDuration = UnitCastingDuration(unit)
+    end
+    if new.channel[9] then
+      new.empoweredDuration = UnitEmpoweredChannelDuration(unit, true)
+    elseif new.channel[1] then
+      new.channelDuration = UnitChannelDuration(unit)
     end
     return new, state
   end,

@@ -1,10 +1,10 @@
-lightweight tag 40b26475b25d04a95b7d1a598dc553791a71e195 v1.5.3
+lightweight tag 3e98c1affb9969aaf2b83ef011282a8ec5f84e9f v1.6.0
 Author:	GitHub <noreply@github.com>
-Date:	Tue Jun 16 16:53:04 2026 -0400
+Date:	Sat Sep 19 01:03:49 2026 -0400
 
-commit 40b26475b25d04a95b7d1a598dc553791a71e195
+commit 3e98c1affb9969aaf2b83ef011282a8ec5f84e9f
 Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Tue Jun 16 16:53:04 2026 -0400
+Date:   Sat Sep 19 01:03:49 2026 -0400
 
-    Update version from 1.5.3-beta to 1.5.3
+    Update version to 1.6.0
 

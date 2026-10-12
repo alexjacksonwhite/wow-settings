@@ -44,7 +44,7 @@ local map = Map({id = 2200, settings = true})
 local bor = Map({id = 2254, settings = false}) -- Barrows of Reverie
 
 -------------------------------------------------------------------------------
--------------------------------- DRUID GLYPHS ---------------------------------
+--------------------------------- DRUID GLYPHS --------------------------------
 -------------------------------------------------------------------------------
 
 local DRUID_GLYPH = Class('DRUID_GLYPH', Item, {class = 'DRUID'})
@@ -239,9 +239,9 @@ map.nodes[40685084] = Rare({
     quest = 78211,
     rewards = {
         Achievement({id = 19316, criteria = 62943}), -- Adventurer of the Emerald Dream
-        Transmog({item = 208363, slot = L['warglaive']}), -- Twinfang of the  Clan
         Transmog({item = 208342, slot = L['plate']}), -- Girdle of Nature's Fury
         Transmog({item = 208336, slot = L['mail']}), -- Legguards of the Dreamsaber
+        Transmog({item = 208363, slot = L['warglaive']}), -- Twinfang of the  Clan
         DG.Feral.KeenEyedDreamsaber -- Mark of the Keen-Eyed Dreamsaber
     },
     pois = {
@@ -259,9 +259,9 @@ map.nodes[41107328] = Rare({
     location = L['in_small_cave'],
     rewards = {
         -- Achievement({id = 19316, criteria = 62946}), -- Adventurer of the Emerald Dream
-        Transmog({item = 208379, slot = L['1h_axe']}), -- Keevah's Extended Claw
         Transmog({item = 208339, slot = L['plate']}), -- Saber's Stone Pauldrons
         Transmog({item = 208343, slot = L['cloth']}), -- Matriarch's Flowery Band
+        Transmog({item = 208379, slot = L['1h_axe']}), -- Keevah's Extended Claw
         DG.Travel.DreamtalonMatriarch -- Mark of the Dreamtalon Matriarch
     }
 }) -- Matriarch Keevah
@@ -292,8 +292,8 @@ map.nodes[40467258] = Rare({
     location = L['in_cave'],
     rewards = {
         Achievement({id = 19316, criteria = 62942}), -- Adventurer of the Emerald Dream
-        Transmog({item = 208380, slot = L['1h_axe']}), -- Moragh's Kneading Claw
         Transmog({item = 208329, slot = L['cloth']}), -- Warm Grasp of the Dream
+        Transmog({item = 208380, slot = L['1h_axe']}), -- Moragh's Kneading Claw
         DG.Guardian.VerdantBristlebruin -- Mark of the Verdant Bristlebruin
     },
     pois = {POI({38817158})} -- Entrance
@@ -328,8 +328,8 @@ map.nodes[44473929] = Rare({
     location = L['in_cave'],
     rewards = {
         Achievement({id = 19316, criteria = 62951}), -- Adventurer of the Emerald Dream
-        Transmog({item = 208359, slot = L['offhand']}), -- Nightclaw's Bauble
         Transmog({item = 208322, slot = L['plate']}), -- Treads of the Nightclaw
+        Transmog({item = 208359, slot = L['offhand']}), -- Nightclaw's Bauble
         DG.Travel.SableDreamtalon -- Mark of the Sable Dreamtalon
     },
     pois = {
@@ -933,7 +933,7 @@ map.nodes[37777028] = MoonkinHatchling({
 }) -- Wingnut
 
 -------------------------------------------------------------------------------
-------------------------------- DREAMSEED SOIL --------------------------------
+-------------------------------- DREAMSEED SOIL -------------------------------
 -------------------------------------------------------------------------------
 
 local AgelessBlossom = Class('AgelessBlossom', Collectible, {
@@ -1023,7 +1023,7 @@ ns.hook.Vignette({
 })
 
 -------------------------------------------------------------------------------
---------------------------------- SUPERBLOOM ----------------------------------
+---------------------------------- SUPERBLOOM ---------------------------------
 -------------------------------------------------------------------------------
 
 map.nodes[51555972] = Collectible({
@@ -1075,7 +1075,7 @@ map.nodes[51555972] = Collectible({
 })
 
 -------------------------------------------------------------------------------
------------------------------ FRUIT OF THE BLOOM ------------------------------
+------------------------------ FRUIT OF THE BLOOM -----------------------------
 -------------------------------------------------------------------------------
 
 local Dreamfruit = Class('Dreamfruit', Collectible, {
@@ -1190,7 +1190,7 @@ map.nodes[46276304] = Dreamfruit({
 })
 
 -------------------------------------------------------------------------------
--------------------------------- DRUID GLYPHS ---------------------------------
+--------------------------------- DRUID GLYPHS --------------------------------
 -------------------------------------------------------------------------------
 
 local DruidGlyph = Class('DruidGlyph', Collectible, {
@@ -1379,7 +1379,7 @@ map.nodes[54507698] = SlumberingSomnowl({
     }
 })
 
--------------------- DRUID GLYPH: MOON-BLESSED DREAMSABER ---------------------
+--------------------- DRUID GLYPH: MOON-BLESSED DREAMSABER --------------------
 
 local Dragonblight = ns.maps[115] or Map({id = 115, settings = true})
 local Valsharah = ns.maps[641] or Map({id = 641, settings = true})
@@ -1610,7 +1610,7 @@ map.nodes[62206172] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[47984506] = WarSupply({fgroup = 'supply_emerald_dream'})
 
 -------------------------------------------------------------------------------
----------------------------- EMERALD DREAM SAFARI -----------------------------
+----------------------------- EMERALD DREAM SAFARI ----------------------------
 -------------------------------------------------------------------------------
 
 local EmeraldDream_Safari = Class('EmeraldDream_Safari', ns.node.Safari,
@@ -1886,7 +1886,7 @@ end
 
 map.nodes[48676789] = OchreDreamtalon()
 
--------------------------- HUNTER PET: THORN BEAST --------------------------
+--------------------------- HUNTER PET: THORN BEAST ---------------------------
 
 -- STEP 1
 
@@ -2017,7 +2017,7 @@ map.nodes[36596203] = NPC({
         L['thorn_bear_note']
 }) -- Astera
 
----------------------------- SPIRIT BEAST: NAH'QI -----------------------------
+----------------------------- SPIRIT BEAST: NAH'QI ----------------------------
 
 map.nodes[45507220] = NPC({
     id = 210908,
@@ -2035,7 +2035,7 @@ map.nodes[45507220] = NPC({
     }
 }) -- Nah'qi
 
---------------------------- SPIRIT BEAST: SUL'RAKA ----------------------------
+---------------------------- SPIRIT BEAST: SUL'RAKA ---------------------------
 
 map.nodes[58305820] = NPC({
     id = 210868,

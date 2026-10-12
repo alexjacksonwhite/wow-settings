@@ -44,8 +44,19 @@ UMC.isCrosshairAnimating = false
 UMC.crosshairDuration = 1.5
 UMC.crosshairGap = 35 -- Radius of the ring (70/2)
 
+UMC.shakeTimer = 0
+UMC.shakeCooldown = 0
+UMC.shakeReversals = 0
+UMC.shakeAccumDist = 0
+UMC.shakeLastDirX = 0
+UMC.shakeLastDirY = 0
+UMC.shakeLastX = nil
+UMC.shakeLastY = nil
+UMC.shakeShowRingsTimer = 0
+
 UMC.defaults = {
     scale = 1.0,
+    frameStrata = "HIGH",
     positionMode = "cursor",
     positionX = 0,
     positionY = 0,
@@ -86,9 +97,19 @@ UMC.defaults = {
     trailScale = 1.0,
     trailMinMovement = 0.5,
     showOnlyInCombat = false,
+    
+    -- Activity Visibility
+    visibilityWorld = true,
+    visibilityDungeon = true,
+    visibilityRaid = true,
+    visibilityDelve = true,
+    visibilityBattleground = true,
+    visibilityArena = true,
+    
     shiftAction = "None",
     ctrlAction = "None",
     altAction = "None",
+    shakeAction = "None",
     reticle = "Dot",
     reticleScale = 1.5,
     transparency = 1.0,
@@ -159,6 +180,25 @@ UMC.modifierOptions = {
     "Ping with area",
     "Ping with crosshair",
     "Show Crosshair",
+}
+
+UMC.shakeOptions = {
+    "None",
+    "Ping with ring",
+    "Ping with area",
+    "Ping with crosshair",
+    "Show rings if hidden",
+}
+
+UMC.strataOptions = {
+    "BACKGROUND",
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "DIALOG",
+    "FULLSCREEN",
+    "FULLSCREEN_DIALOG",
+    "TOOLTIP",
 }
 
 UMC.reticleOptions = {
@@ -838,6 +878,7 @@ function UMC:OnUpdate(elapsed)
     end
 
     UMC:UpdateTrail(elapsed)
+    UMC:UpdateShake(elapsed)
 
     -- Modifier Key Logic
     local shiftDown = IsShiftKeyDown()
@@ -982,6 +1023,122 @@ function UMC:PlayCrosshairAnimation()
     UMC.crosshairTimer = 0
     UMC.CrosshairFrame:SetAlpha(1.0)
     UMC.CrosshairFrame:Show()
+end
+
+function UMC:UpdateShake(elapsed)
+    if UMC.shakeCooldown and UMC.shakeCooldown > 0 then
+        UMC.shakeCooldown = UMC.shakeCooldown - elapsed
+    end
+
+    if UMC.shakeShowRingsTimer and UMC.shakeShowRingsTimer > 0 then
+        UMC.shakeShowRingsTimer = UMC.shakeShowRingsTimer - elapsed
+        if UMC.shakeShowRingsTimer <= 0 then
+            UMC.shakeShowRingsTimer = 0
+            UMC:UpdateVisibility()
+        end
+    end
+
+    if not UMC_Config.shakeAction or UMC_Config.shakeAction == "None" then
+        UMC.shakeReversals = 0
+        UMC.shakeAccumDist = 0
+        UMC.shakeTimer = 0
+        UMC.shakeLastX = nil
+        UMC.shakeLastY = nil
+        return
+    end
+
+    if IsMouselooking and IsMouselooking() then
+        UMC.shakeReversals = 0
+        UMC.shakeAccumDist = 0
+        UMC.shakeTimer = 0
+        UMC.shakeLastX = nil
+        UMC.shakeLastY = nil
+        return
+    end
+
+    local cx, cy = GetCursorPosition()
+    if not UMC.shakeLastX then
+        UMC.shakeLastX, UMC.shakeLastY = cx, cy
+        return
+    end
+
+    local dx = cx - UMC.shakeLastX
+    local dy = cy - UMC.shakeLastY
+    UMC.shakeLastX, UMC.shakeLastY = cx, cy
+
+    local frameDist = math.sqrt(dx * dx + dy * dy)
+
+    -- Ignore tiny sub-pixel jitters or micro-movements (< 8 px)
+    if frameDist > 8 then
+        local dirX = 0
+        if math.abs(dx) > 6 then
+            dirX = dx > 0 and 1 or -1
+        end
+        local dirY = 0
+        if math.abs(dy) > 6 then
+            dirY = dy > 0 and 1 or -1
+        end
+
+        local reversed = false
+        if dirX ~= 0 and UMC.shakeLastDirX ~= 0 and dirX ~= UMC.shakeLastDirX then
+            reversed = true
+            UMC.shakeLastDirX = dirX
+        elseif dirX ~= 0 then
+            UMC.shakeLastDirX = dirX
+        end
+
+        if dirY ~= 0 and UMC.shakeLastDirY ~= 0 and dirY ~= UMC.shakeLastDirY then
+            reversed = true
+            UMC.shakeLastDirY = dirY
+        elseif dirY ~= 0 then
+            UMC.shakeLastDirY = dirY
+        end
+
+        if reversed then
+            UMC.shakeReversals = (UMC.shakeReversals or 0) + 1
+        end
+
+        UMC.shakeAccumDist = (UMC.shakeAccumDist or 0) + frameDist
+        UMC.shakeTimer = (UMC.shakeTimer or 0) + elapsed
+
+        -- Trigger condition: At least 3 directional reversals and >= 250px accumulated distance in < 0.45s
+        if (UMC.shakeReversals or 0) >= 3 and (UMC.shakeAccumDist or 0) >= 250 and (UMC.shakeCooldown or 0) <= 0 then
+            UMC:TriggerShakeAction()
+            UMC.shakeReversals = 0
+            UMC.shakeAccumDist = 0
+            UMC.shakeTimer = 0
+            UMC.shakeLastDirX = 0
+            UMC.shakeLastDirY = 0
+            UMC.shakeCooldown = 1.0
+        end
+    else
+        UMC.shakeTimer = (UMC.shakeTimer or 0) + elapsed
+    end
+
+    -- Reset detection window if exceeded
+    if (UMC.shakeTimer or 0) > 0.45 then
+        UMC.shakeReversals = 0
+        UMC.shakeAccumDist = 0
+        UMC.shakeTimer = 0
+        UMC.shakeLastDirX = 0
+        UMC.shakeLastDirY = 0
+    end
+end
+
+function UMC:TriggerShakeAction()
+    local action = UMC_Config.shakeAction
+    if not action or action == "None" then return end
+
+    if action == "Ping with ring" then
+        UMC:PlayPingAnimation("Interface\\Addons\\UltimateMouseCursor\\media\\Ring_Main")
+    elseif action == "Ping with area" then
+        UMC:PlayPingAnimation("Interface\\Addons\\UltimateMouseCursor\\media\\Reticle_Dot")
+    elseif action == "Ping with crosshair" then
+        UMC:PlayCrosshairAnimation()
+    elseif action == "Show rings if hidden" then
+        UMC.shakeShowRingsTimer = 2.0
+        UMC:UpdateVisibility()
+    end
 end
 
 
@@ -1230,8 +1387,75 @@ function UMC:CastEventHandler(self, event, unit)
     end
 end
 
+function UMC:GetCurrentActivity()
+    local inInstance, instanceType = IsInInstance()
+    
+    if not inInstance or instanceType == "none" then
+        return "world"
+    elseif instanceType == "party" then
+        return "dungeon"
+    elseif instanceType == "raid" then
+        return "raid"
+    elseif instanceType == "arena" then
+        return "arena"
+    elseif instanceType == "pvp" then
+        return "battleground"
+    elseif instanceType == "scenario" then
+        if (C_PartyInfo and C_PartyInfo.IsDelve and C_PartyInfo.IsDelve()) or
+           (C_DelvesUI and C_DelvesUI.HasActiveDelve and C_DelvesUI.HasActiveDelve()) then
+            return "delve"
+        end
+        local _, _, difficultyID = GetInstanceInfo()
+        if difficultyID == 208 or difficultyID == 218 then
+            return "delve"
+        end
+        return "delve"
+    end
+    
+    -- Additional check for Delves
+    if C_PartyInfo and C_PartyInfo.IsDelve and C_PartyInfo.IsDelve() then
+        return "delve"
+    end
+    local _, _, difficultyID = GetInstanceInfo()
+    if difficultyID == 208 or difficultyID == 218 then
+        return "delve"
+    end
+
+    return "world"
+end
+
+function UMC:IsActivityVisible()
+    local activity = UMC:GetCurrentActivity()
+    if activity == "world" then
+        return UMC_Config.visibilityWorld ~= false
+    elseif activity == "dungeon" then
+        return UMC_Config.visibilityDungeon ~= false
+    elseif activity == "raid" then
+        return UMC_Config.visibilityRaid ~= false
+    elseif activity == "delve" then
+        return UMC_Config.visibilityDelve ~= false
+    elseif activity == "battleground" then
+        return UMC_Config.visibilityBattleground ~= false
+    elseif activity == "arena" then
+        return UMC_Config.visibilityArena ~= false
+    end
+    return true
+end
+
 function UMC:UpdateVisibility(forceState)
     if not UMC_CursorFrame then return end
+
+    -- Check Activity Visibility
+    if not UMC:IsActivityVisible() then
+        UMC_CursorFrame:Hide()
+        return
+    end
+
+    -- Check Temporary Shake Show (Override)
+    if UMC.shakeShowRingsTimer and UMC.shakeShowRingsTimer > 0 then
+        UMC_CursorFrame:Show()
+        return
+    end
 
     -- Check Modifiers first (Override - Always Show)
     local shiftDown = IsShiftKeyDown()
@@ -1395,7 +1619,7 @@ function UMC:SetupUI()
             UMC_CursorFrame:SetPoint("CENTER", UIParent, "CENTER", (UMC_Config.positionX or 0) / UMC.currentGroupScale, (UMC_Config.positionY or 0) / UMC.currentGroupScale)
         end
     end
-    UMC_CursorFrame:SetFrameStrata("HIGH")
+    UMC_CursorFrame:SetFrameStrata(UMC_Config.frameStrata or "HIGH")
     UMC_CursorFrame:SetToplevel(false)
     UMC_CursorFrame:Show()
     UMC:SetGroupScale(UMC.currentGroupScale)
@@ -1544,22 +1768,30 @@ function UMC:SetupUI()
         UMC:ApplySettings()
     end
 
-    TrackerFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    UMC.isUISetup = true
 end
 
 function UMC:OnInitialize()
     UMC.TrackerFrame = TrackerFrame
 
     TrackerFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+    TrackerFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    TrackerFrame:RegisterEvent("ZONE_CHANGED")
+    TrackerFrame:RegisterEvent("PLAYER_DIFFICULTY_CHANGED")
     TrackerFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
     TrackerFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 
     TrackerFrame:SetScript("OnEvent", function(self, event, ...)
         if event == "PLAYER_ENTERING_WORLD" then
-            if UMC_CursorFrame then
+            if not UMC.isUISetup and UMC_CursorFrame then
                 UMC:SetupUI()
+            else
+                UMC:UpdateVisibility()
             end
+
+        elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "PLAYER_DIFFICULTY_CHANGED" then
+            UMC:UpdateVisibility()
 
         elseif event:match("UNIT_SPELLCAST_") then 
             UMC:GCDCastHandler(self, event, ...)

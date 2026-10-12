@@ -1,4 +1,4 @@
-## Interface: 120007, 50504, 38010, 20506, 11508
+## Interface: 120100, 50504, 38010, 20506, 11509
 ## IconTexture: Interface\AddOns\ConsolePort\Assets\Textures\Logo\CP_Thumb
 ## Title: Console Port |cff69ccf0Config|r
 ## Notes: Configuration module
@@ -22,6 +22,7 @@ Widget\Templates\Templates.xml
 
 Widget\Button\Button.xml
 Widget\Scroll\Scroll.xml
+Widget\Mover\Mover.xml
 
 View\Config\Config.xml
 

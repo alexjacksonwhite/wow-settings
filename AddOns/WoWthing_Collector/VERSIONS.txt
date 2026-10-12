@@ -1,3 +1,27 @@
+v12.1.0.5
+---------
+- Disable pre-Midnight world quest scanning to see if that helps with quest lag.
+
+v12.1.0.4
+---------
+- Added The Coiled Isle delves to delve scanning.
+
+v12.1.0.3
+---------
+- Fixed initialization error. Don't publish while angry.
+
+v12.1.0.2
+---------
+- Added The Coiled Isle/Vaults of Atal'Utek to world quest scanning.
+- Changed aura scanning to maybe avoid the hot mess that is the 12.1 aura changes 😤
+
+v12.1.0.1
+---------
+- Added black market auction house scanning.
+- Fixed aura scanning error.
+- Fixed paragon reputation error.
+- Updated TOC for 12.1.0.
+
 v12.0.7.2
 ---------
 - Added Nal/Vaigtal to world quest scanning.

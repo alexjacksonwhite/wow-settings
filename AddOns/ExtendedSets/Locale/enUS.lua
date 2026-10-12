@@ -1455,6 +1455,56 @@ local localized = {
 ["Midnight_DaggerspineLost"] = "Daggerspine Lost",--Daggerspine Lost
 ["Midnight_SindoreiLost"] = "Sin'dorei Lost",--Sin'dorei Lost
 ["Midnight_AmaniLost"] = "Amani Lost",--Amani Lost
+
+--5.3.0
+["Midnight_LostArmsLight"] = "Lost Arms of the Light",--Lost Arms of the Light
+["Midnight_Lightveil"] = "Lightveil",--Lightveil
+["Midnight_Vilaldoun"] = "Vilaldoun",--Vilaldoun
+["Midnight_Taalvilor"] = "Taalvilor",--Taalvilor
+["Midnight_ResponseTeam"] = "Response Team",--Response Team
+["DF_Timeslicer"] = "Timeslicer",--Timeslicer
+["Wep_InvertSetSelectionDimming"] = "Invert Set Icon's Selection Dimming",--Invert Set Icon's Selection Dimming
+["Midnight_TreasureNaigtal"] = "Treasure in Naigtal",--Treasure in Naigtal
+["Blizzcon2026"] = "Blizzcon 2026",--Blizzcon 2019
+["Midnight_DawnfirePhoenix"] = "Dawnfire Phoenix",--Dawnfire Phoenix
+["Midnight_Nullbeacon"] = "Nullbeacon",--Nullbeacon
+["Midnight_Badlands"] = "Badlands",--Badlands
+["Midnight_VarianDragon"] = "Varian's Dragon",--Varian's Dragon
+["SwapPlayerForm"] = "Swap Model to the character's Alternate Form.",--Swap Model to the character's Alternate Form.
+["RedressModel"] = "Redress the model. Use if the model failed to dress itself.",--Redress the model. Use if the model failed to dress itself.
+["Midnight_AmaniGear"] = "Amani Gear",--Amani Gear   --Blizz
+["Midnight_SireOrnate"] = "Sire's Ornate",--Sire's Ornate
+["Midnight_Scout"] = "Scout",--Scout
+["Midnight_HissingAbyss"] = "Hissing Abyss",--Hissing Abyss
+["Midnight_VenomousAbyss"] = "Venomous Abyss",--Venomous Abyss
+["Midnight_VenomEtched"] = "Venom-Etched",--Venom-Etched
+["Midnight_AncestralAmani"] = "Ancestral Amani",--Ancestral Amani
+["Midnight_TideboundGrotto"] = "Tidebound Grotto",--Tidebound Grotto
+["Midnight_Armageddon"] = "Armageddon",--Armageddon
+["Midnight_PlayBlade"] = "Play-Blade",--Play-Blade
+["Midnight_VenomCursed"] = "Venom-Cursed",--Venom-Cursed
+["Midnight_CursedAmani"] = "Cursed Amani",--Cursed Amani
+["Midnight_DraeniteWar"] = "Draenite War",--Draenite War
+["Midnight_Draenite"] = "Draenite",--Draenite
+["Midnight_Talasite"] = "Talasite",--Talasite
+["Midnight_Pyrestone"] = "Pyrestone",--Pyrestone
+["Midnight_Rainbow"] = "Rainbow",--Rainbow
+["Midnight_Hashura"] = "Hashura",--Hashura
+["Midnight_HashuraRegalia"] = "Hashura Regalia",--Hashura Regalia
+["Midnight_VenomousGladiator"] = "Venomous Gladiator",--Venomous Gladiator
+["Midnight_Season2Attire"] = "Midnight Season 2 Attire",--Midnight Season 2 Attire
+["Midnight_Preyhunter"] = "Preyhunter",--Preyhunter
+["Midnight_Chosen"] = "Chosen",--Chosen
+["Midnight_Spiritbound"] = "Spiritbound",--Spiritbound
+["Midnight_LoaInfused"] = "Loa-Infused",--Loa-Infused
+["Midnight_Venomous"] = "Venomous",--Venomous
+
+--5.3.1
+["Midnight_VulzahnsSmuggledTreasure"] = "Vulzahn's Smuggled Treasure",--Vulzahn's Smuggled Treasure  ---wowhead.com/object=648564/vulzahns-smuggled-treasure
+["Midnight_ZuljansStash"] = "Zul'jan's Stash",--Zul'jan's Stash    ---wowhead.com/object=642786/zuljans-stash
+["Midnight_SmolderingIncense"] = "Smoldering Incense",--Smoldering Incense    ---wowhead.com/object=644813/smoldering-incense
+["Midnight_ProfaneRitualSpoils"] = "Profane Ritual Spoils",--Profane Ritual Spoils    ---wowhead.com/ptr/object=645422/profane-ritual-spoils
+
 }
 
 local app = select(2,...);

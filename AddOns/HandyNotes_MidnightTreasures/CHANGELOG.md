@@ -1,5 +1,146 @@
 # Changelog
 
+## Changed in v67
+
+* Comment out the Arcantina "junk" points, rather than just hide them by default, since they seem to be actually gone since 12.1
+
+## Changed in v66
+
+* Eversong Woods: hide the runestones by default; Blizzard shows the active one, and I add the completion data onto that when it's present anyway
+* Rares with *only* shared loot would hide when their achievement was completed rather than respecting the notable-loot setting
+* Avoid a secret taint issue when showing the tooltip for a mob that has no loot
+
+## Changed in v65
+
+* Silvermoon City: J'imothy
+* Naigtal:
+	* Explain the Unfazed Diver
+	* Show the translocator points
+	* Add the Ancient Crypt Reliquary in Vilaldoun
+	* Assorted small coordinate adjustments
+* Eversong Woods: restore the shared loot to Bloated Snapdragon
+* Arcantina: change visibility of flavor items
+
+## Changed in v64
+
+* When Blizzard's own map pin already shows extra content, the plugin now attaches its tooltip below instead of showing nothing
+* Noted that one of the "Dust Em Off" collectibles in Harandar is inside a cave
+
+## Changed in v63
+
+* New setting: shared loot can count toward whether a rare counts as "notable" (on by default)
+* Elite treasures now show a slightly larger map icon
+* The "Requires" line in tooltips now colors each condition green or red, showing whether you've already met it
+* Voidstorm: Star Metal Deposit moved to Slayer's Rise
+* Further attempt to fix a source of taint from tooltips
+
+## Changed in v62
+
+* Coiled Isle: show a link from Vaults to the Underbelly
+* Eversong Woods: during void invasions, show Bloated Snapdragon in its new location
+* Harandar: a few minor adjustments to Dust 'Em Off moths
+* Try to avoid widget-related taint when inserting on world map pins
+
+## Changed in v61
+
+* Coiled Isle:
+	* Nymrissa Wavecaller now behaves like the other world bosses: hidden by default, and affected by the "World Boss" visibility toggle
+	* Gnarldor Isle and Ring of Glory now show their Discoveries progress in their map tooltip, like the other delves already did
+* Hovering Blizzard's own map pin for a treasure with related points nearby could show a different treasure's info instead
+* A point tied to more than one timed event could fail to show its countdown or glow if only one of those events had timing information available
+* Delve entrance markers could occasionally be drawn at the wrong location
+* Harandar: minor coordinate tweak for a Dust 'Em Off moth
+
+## Changed in v60
+
+* Coiled Isle: fixed Nymrissa Wavecaller's map location
+* Voidstorm:
+	* Hardin Steellock and Gar'chak Skullcleave now correctly list their currency reward
+	* Removed Stormarion Cores from the shared loot list
+* The glow and tooltip countdown for timed events could show up on event-related points that weren't timed
+* Cosmetic set loot wasn't properly counting as knowable. This manifested as Andra in Silvermoon City not showing up on your map after you'd obtained one set from her, rather than all sets.
+
+## Changed in v59
+
+* Coiled Isle:
+	* Tweaked the map locations for Looming Mutagenitor and Vassti the Exalted Broodmother
+	* Grave of Someone Forgotten: added Zan'ja's location, since they seem to actually be needed off-PTR
+* Timers on points tied to a world event now keep counting down while you have the tooltip open, instead of freezing at whatever they said when you first hovered
+* Added a "notice period" option for how many minutes before a timed event starts its point gets marked as imminent
+
+## Changed in v58
+
+* Points that belong to a timed world event now show its timing in their tooltip: how long it has left if it's running, or how long until it starts
+	* They also glow on the world map while the event is running, or is about to
+	* Coiled Isle: the Surge rares are hooked up to their events
+* Harandar: tweak a few coordinates
+* Minimap routes no longer glitch when you zoom the minimap
+* Map pins could flicker after the map refreshed
+
+## Changed in v57
+
+* Coiled Isle:
+	* Show *all* the shared loot (there's a lot)
+	* Add combination information for Mysterious Mix Master
+* Silvermoon City: show Andra on the minimap
+* Shared loot now respects the "this character only" setting
+* Use the correct translation of "mount" in the notability settings as well
+* Route lines on the map look better, don't get weird when you zoom in
+
+## Changed in v56
+
+* Coiled Isle: updated rare loot, add the shared mounts
+
+## Changed in v55
+
+* Voidstorm Invasion Naigtal:
+	* The Sleepy Mandrake shows on the minimap now, and the entrance to its cave is shown
+	* The route to the Highland Redcap follows the ground instead of cutting across it
+	* Better coordinates for Interminable Uarn, Lomelith and Warbringer Thal'kuur
+* A related point with a route of its own, like that Highland Redcap, didn't draw it on the world map
+* Tooltips could label mount rewards with the verb "mount" instead of the noun "mount", in languages where the two differ
+
+## Changed in v54
+
+* 12.1:
+	* Added Delves data for Gnarldor Isle and Ring of Glory
+	* World boss data for Nymrissa Wavecaller
+* Voidstorm: add currency quests to the Stormarion Assault rares
+
+## Changed in v53
+
+* Updated for 12.1.0
+* Coiled Isle: treasures, rares and the Honored Dead, plus the Glyph Hunter and Student of Hissstory achievements
+* Achievement rewards that name a single criteria now count as earned once that criteria is done, rather than waiting for the whole achievement
+
+## Changed in v52
+
+* Zul'Aman: note that Baz'wa isn't available until the temple's restored
+* Herbalism: corrected the position of Peculiar Lotus in Voidstorm
+* Minor coordinate tweaks
+* Turning on "Transmog exact items" didn't take effect until you reloaded
+* Points placed near another one ignored the colour and scale asked for in the data
+
+## Changed in v51
+
+* Points you can't reach yet because of your level or your covenant now show as inaccessible with an explanation of what's missing, rather than being hidden outright -- the "show inaccessible" option reveals them
+* Fixed an error that happened every time you entered a dungeon, caused by creature names the game now keeps hidden
+* Points that only appear while you have a particular buff, like Mechagon's mechanized chests or Korthia's rift portals, vanished the moment you entered combat
+* Creature names could stay stuck at "Unknown" for the rest of the session
+* Fixed errors when checking points of interest, both once a second zone was involved and on maps that have none at all
+* Routes to nearby and related points could corrupt the route of the point they belong to
+* A point with a criteria but no achievement could error while working out its label
+* Tooltips no longer list requirements that have nothing useful to say
+* Less work per frame: the same requirement isn't asked about twice in a frame, and caching loot no longer spends its time on points that have none
+
+## Changed in v50
+
+* Routes to the parts of a multi-step treasure now hide as you collect them
+* Delves: fix the "Sturdy Chest" label not showing
+* Treasures could stay visible after you'd collected everything, if one of the items had an appearance the game can't track
+* Hovering a treasure could show none of its routes, or leave the wrong one highlighted
+* Small tooltip and menu fixes
+
 ## Changed in v49
 
 * Zul'Aman: show the Amani Warrior's Spear in the shared loot

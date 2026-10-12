@@ -3,56 +3,6 @@ local ADDON_NAME = ...
 CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 
 -- ============
--- CVars managed by Cull (forced on every apply; retried after combat via PLAYER_REGEN_ENABLED)
--- ============
-local CVARS = {
-  comboPointLocation = {
-    force   = "0",
-    desc    = "Location of combo point display (0=hidden, 1=target frame, 2=player frame)",
-    possible_values = { "0", "1", "2" },
-  },
-  UnitNameFriendlyPetName = {
-    force   = "0",
-    default = "1",
-    desc    = "Show persistent friendly pet names (hunter pets, warlock demons, DK ghoul); no UI checkbox",
-    possible_values = { "0", "1" },
-  },
-  UnitNameFriendlyGuardianName = {
-    force   = "0",
-    default = "0",
-    desc    = "Show temporary guardian names (short-lived summons); no UI checkbox",
-    possible_values = { "0", "1" },
-  },
-  UnitNameFriendlyTotemName = {
-    force   = "0",
-    default = "0",
-    desc    = "Show friendly totem and ground object names; no UI checkbox",
-    possible_values = { "0", "1" },
-  },
-  UnitNameFriendlyMinionName = {
-    force   = "0",
-    default = "0",
-    desc    = "Show bulk minion names (Army of the Dead ghouls, demonology wild imps)",
-    possible_values = { "0", "1" },
-  },
-  UnitNamePlayerGuild = {
-    force   = "0",
-    desc    = "Show guild name under player nameplates",
-    possible_values = { "0", "1" },
-  },
-  UnitNamePlayerPVPTitle = {
-    force   = "0",
-    desc    = "Show PvP title under player nameplates",
-    possible_values = { "0", "1" },
-  },
-  UnitNameGuildTitle = {
-    force   = "0",
-    desc    = "Show guild title under player nameplates",
-    possible_values = { "0", "1" },
-  },
-}
-
--- ============
 -- Frame lists Cull hides
 -- ============
 local classResourceFrames = {
@@ -84,9 +34,11 @@ local EVENTS = {
   PLAYER_SPECIALIZATION_CHANGED = "spec change",
   EDIT_MODE_LAYOUTS_UPDATED     = "edit mode change",
   UI_SCALE_CHANGED              = "scale change",
-  CVAR_UPDATE                   = "cvar flipped",
   GROUP_ROSTER_UPDATE           = "party change",
   PLAYER_UPDATE_RESTING         = "rested area change",
+  PLAYER_XP_UPDATE             = "xp gained",
+  PLAYER_LEVEL_UP              = "level up",
+  UPDATE_EXHAUSTION            = "rested xp banked/consumed",
 }
 
 -- ============
@@ -210,7 +162,7 @@ local COMBAT_NOTICE = {
   enterGlyphs      = { "››", "‹‹" },
   leaveGlyphs      = { "‹‹", "››" },
   enterColor       = { 0.9, 0.3, 0.3 },
-  leaveColor       = { 0.4, 0.8, 0.5 },
+  leaveColor       = { 1.0, 0.85, 0.55 },
 }
 
 -- Rested-area notices: slower, softer, smaller than combat notices.
@@ -363,26 +315,6 @@ local function ShowRestedLeave()
   ShowCombatNotice(RESTED_LEAVE_NOTICE.glyphs, RESTED_LEAVE_NOTICE.color, RESTED_LEAVE_NOTICE)
 end
 
--- ============
--- CVar helpers (SetCVar is protected — never call during combat lockdown)
--- ============
--- Silently skips if called during combat lockdown. This is intentional —
--- PLAYER_REGEN_ENABLED triggers ApplySafe() -> ApplyCVars() after combat ends,
--- so any skipped writes are retried automatically.
-local function SetCVarSafe(name, value)
-  if not SetCVar then return end
-  C_Timer.After(0, function()
-    if InCombatLockdown() then return end
-    SetCVar(name, value)
-  end)
-end
-
-local function ApplyCVars()
-  for name, cvar in pairs(CVARS) do
-    SetCVarSafe(name, cvar.force)
-  end
-end
-
 local function HideTargetComboPoints()
   local tf = TargetFrame
   if not tf then return end
@@ -404,15 +336,19 @@ local function HideTargetComboPoints()
   end)
 end
 
+-- Shared accessor for the health bar / mana bar / hit indicator container.
+local function GetPlayerFrameContentMain()
+  return PlayerFrame
+    and PlayerFrame.PlayerFrameContent
+    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
+end
+
 -- ============
 -- Power bar visuals (energy fill) + feedback flash
 -- ============
 local function GetPlayerManaBar()
-  return PlayerFrame
-    and PlayerFrame.PlayerFrameContent
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.ManaBarArea.ManaBar
+  local main = GetPlayerFrameContentMain()
+  return main and main.ManaBarArea and main.ManaBarArea.ManaBar
 end
 
 -- Permanently kill a texture by hiding it and neutering the methods Blizzard
@@ -425,6 +361,142 @@ local function KillTexture(tex)
   tex.Show = function() end
   tex.SetShown = function() end
   tex.__cullKilled = true
+end
+
+-- ============
+-- Custom XP bar under player portrait (replaces Blizzard's MainMenuExpBar).
+-- Anchored to the health bar container, not PlayerFrame's outer bounds,
+-- since PlayerFrame is sized for its widest chrome variant regardless of
+-- current state and overshoots the visible art.
+-- ============
+-- Anchored from the bottom so growing XP_BAR_HEIGHT eats into the gap above
+-- instead of pushing the bar down; keep BOTTOM_OFFSET at -8 when tuning height.
+local XP_BAR_BOTTOM_OFFSET = -8
+local XP_BAR_HEIGHT         = 8
+-- Must stay >= 0 or the fill overlaps the portrait's gold ring.
+local XP_BAR_LEFT_INSET   = 0
+local XP_BAR_RIGHT_INSET  = 0
+local XP_BAR_FRAME_LEVEL_BOOST = 20 -- keeps the bar drawn above PlayerFrame's ornate border art
+local XP_BAR_COLOR        = { 0.62, 0.2, 0.86 } -- purple
+local XP_BAR_RESTED_COLOR = { 0.2, 0.55, 0.95 } -- blue
+local XP_BAR_BG_COLOR     = { 0, 0, 0, 0.6 }
+local XP_BAR_BORDER_COLOR = { 0, 0, 0, 1 }
+local XP_BAR_BORDER_SIZE  = 1
+local XP_BAR_BORDER_FILE  = "Interface\\Buttons\\WHITE8x8"
+local XP_BAR_STRATA       = "MEDIUM"
+
+-- Same fill texture Blizzard's own tracking bars use, so this reads as game chrome.
+local XP_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
+
+local XP_TOOLTIP_TITLE          = "Experience"
+local XP_TOOLTIP_RESTED_FORMAT  = "Rested bonus: %d"
+local XP_TOOLTIP_ANCHOR         = "ANCHOR_BOTTOM"
+
+local cullXPBar
+
+local function CreateCullXPBar()
+  if cullXPBar then return cullXPBar end
+  if not PlayerFrame then return end
+
+  local f = CreateFrame("StatusBar", "CullXPBar", PlayerFrame, "BackdropTemplate")
+  f:SetHeight(XP_BAR_HEIGHT)
+  f:SetStatusBarTexture(XP_BAR_TEXTURE)
+  f:SetStatusBarColor(unpack(XP_BAR_COLOR))
+  f:SetMinMaxValues(0, 1)
+  f:SetFrameStrata(XP_BAR_STRATA)
+
+  local bg = f:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints(f)
+  bg:SetColorTexture(unpack(XP_BAR_BG_COLOR))
+
+  f:SetBackdrop({
+    edgeFile = XP_BAR_BORDER_FILE,
+    edgeSize = XP_BAR_BORDER_SIZE,
+  })
+  f:SetBackdropBorderColor(unpack(XP_BAR_BORDER_COLOR))
+
+  f:EnableMouse(true)
+  f:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, XP_TOOLTIP_ANCHOR)
+    GameTooltip:AddLine(XP_TOOLTIP_TITLE, 1, 1, 1)
+
+    local xp = UnitXP("player")
+    local xpMax = UnitXPMax("player")
+    local pct = xpMax > 0 and (xp / xpMax * 100) or 0
+    GameTooltip:AddLine(string.format("%d / %d (%.1f%%)", xp, xpMax, pct), 1, 1, 1)
+
+    local rested = GetXPExhaustion and GetXPExhaustion()
+    if rested and rested > 0 then
+      GameTooltip:AddLine(string.format(XP_TOOLTIP_RESTED_FORMAT, rested), unpack(XP_BAR_RESTED_COLOR))
+    end
+
+    GameTooltip:Show()
+  end)
+  f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+  cullXPBar = f
+  return f
+end
+
+-- Re-anchors to the health bar container's current bottom edge, so the bar
+-- tracks it live through chrome swaps, edit mode, and scale changes.
+local function AnchorCullXPBar(hbc)
+  local f = CreateCullXPBar()
+  if not f or not PlayerFrame then return end
+
+  local main = GetPlayerFrameContentMain()
+  local anchor = hbc or (main and main.HealthBarsContainer) or PlayerFrame
+
+  f:ClearAllPoints()
+  f:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", XP_BAR_LEFT_INSET, XP_BAR_BOTTOM_OFFSET)
+  f:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", -XP_BAR_RIGHT_INSET, XP_BAR_BOTTOM_OFFSET)
+  f:SetFrameLevel(PlayerFrame:GetFrameLevel() + XP_BAR_FRAME_LEVEL_BOOST)
+end
+
+-- Purple normally, blue while resting or banking rested XP (GetXPExhaustion).
+local function UpdateCullXPBar()
+  if not UnitXPMax then return end
+  local f = CreateCullXPBar()
+  if not f then return end
+  AnchorCullXPBar()
+
+  local maxXP = UnitXPMax("player")
+  -- UnitXPMax stays nonzero at the level cap, so also check level directly.
+  local atLevelCap = GetMaxPlayerLevel and UnitLevel("player") >= GetMaxPlayerLevel()
+  local disabled = (IsXPUserDisabled and IsXPUserDisabled()) or not maxXP or maxXP == 0 or atLevelCap
+  if disabled then
+    f:Hide()
+    return
+  end
+
+  f:Show()
+  f:SetMinMaxValues(0, maxXP)
+  f:SetValue(UnitXP("player"))
+
+  local resting = IsResting and IsResting()
+  local exhaustion = GetXPExhaustion and GetXPExhaustion()
+  if resting or (exhaustion and exhaustion > 0) then
+    f:SetStatusBarColor(unpack(XP_BAR_RESTED_COLOR))
+  else
+    f:SetStatusBarColor(unpack(XP_BAR_COLOR))
+  end
+end
+
+-- MainMenuExpBar no longer exists; hides the two StatusTrackingBarManager
+-- containers by name instead. This also hides reputation/honor bars whenever
+-- they'd take the slot instead of XP, since the container is shared.
+local function HideStatusTrackingContainer(name)
+  local frame = _G[name]
+  if not frame or frame.__cullTicker then return end
+
+  frame.__cullTicker = C_Timer.NewTicker(0.2, function()
+    if frame then ForceAlpha0(frame) end
+  end)
+end
+
+local function HideDefaultXPBar()
+  HideStatusTrackingContainer("MainStatusTrackingBarContainer")
+  HideStatusTrackingContainer("SecondaryStatusTrackingBarContainer")
 end
 
 -- Health-only player frame dimensions (default: 19px bar, 31px mask, mask offset +6)
@@ -444,10 +516,12 @@ local HEALTH_BACKDROP_INSET_BOTTOM = 1.5
 
 -- Resize health bar to fill the power bar slot (health-only look).
 local function EnlargeHealthBar()
-  local hbc = PlayerFrame
-    and PlayerFrame.PlayerFrameContent
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer
+  -- PlayerFrame is protected, and the PlayerFrame_ToPlayerArt hook fires in
+  -- combat. PLAYER_REGEN_ENABLED falls through to ApplySafe, which reapplies.
+  if InCombatLockdown() then return end
+
+  local main = GetPlayerFrameContentMain()
+  local hbc = main and main.HealthBarsContainer
   if not hbc then return end
 
   local hb = hbc.HealthBar
@@ -468,6 +542,8 @@ local function EnlargeHealthBar()
     bd:SetPoint("BOTTOMRIGHT", hb, "BOTTOMRIGHT", HEALTH_BACKDROP_INSET_RIGHT, HEALTH_BACKDROP_INSET_BOTTOM)
     hbc.__cullBackdrop = bd
   end
+
+  AnchorCullXPBar(hbc)
 end
 
 -- Hides the power bar and frame chrome for a health-only player frame.
@@ -533,10 +609,8 @@ local function HideHitIndicator(h)
 end
 
 local function HidePlayerHitIndicator()
-  HideHitIndicator(PlayerFrame
-    and PlayerFrame.PlayerFrameContent
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain
-    and PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HitIndicator)
+  local main = GetPlayerFrameContentMain()
+  HideHitIndicator(main and main.HitIndicator)
 end
 
 local function HidePetHitIndicator()
@@ -628,10 +702,32 @@ local function HideExtraActionButtonArt()
 end
 
 -- ============
+-- PTR/Beta feedback prompt (PTR_IssueReporter). Its own SetFrameLocation
+-- re-anchors it on every OnShow, so we HookScript to re-apply ours after.
+-- ============
+local PTR_FEEDBACK_X_PADDING = 8
+local PTR_FEEDBACK_Y_PADDING = 8
+
+local function RepositionPTRFeedback()
+  local f = _G.PTR_IssueReporter
+  if not f then return end
+
+  local function reposition()
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", PTR_FEEDBACK_X_PADDING, -PTR_FEEDBACK_Y_PADDING)
+  end
+
+  reposition()
+  if not f.__cullOnShowHooked then
+    f:HookScript("OnShow", reposition)
+    f.__cullOnShowHooked = true
+  end
+end
+
+-- ============
 -- Apply (combat-safe)
 -- ============
 local function ApplyImpl()
-  ApplyCVars()
   HideClassResourceBars()
   HideAlternatePowerBars()
   HidePetPowerBar()
@@ -647,6 +743,9 @@ local function ApplyImpl()
   HidePetHitIndicator()
   HidePvpArt()
   HideExtraActionButtonArt()
+  HideDefaultXPBar()
+  UpdateCullXPBar()
+  RepositionPTRFeedback()
 end
 
 local function ApplySafe()
@@ -661,23 +760,21 @@ local ev = CreateFrame("Frame")
 for event in pairs(EVENTS) do
   ev:RegisterEvent(event)
 end
-ev:SetScript("OnEvent", function(_, event, arg1)
+ev:SetScript("OnEvent", function(_, event)
   if event == "PLAYER_REGEN_DISABLED" then
     ShowCombatEnter()
     return
   elseif event == "PLAYER_REGEN_ENABLED" then
     ShowCombatLeave()
-    -- fall through to ApplySafe() so CVars reapply after combat
+    -- fall through to ApplySafe()
   elseif event == "PLAYER_UPDATE_RESTING" then
     if IsResting and IsResting() then
       ShowRestedEnter()
     else
       ShowRestedLeave()
     end
+    UpdateCullXPBar()
     return
-  elseif event == "CVAR_UPDATE" then
-    if not CVARS[arg1] then return end
-    -- fall through to ApplySafe() to re-enforce the forced value
   end
 
   ApplySafe()
@@ -700,8 +797,7 @@ local mainFeatures = {
   { module = "Core", label = "Class Resource Bars", description = "Hides combo points, runes, shards, insanity, etc. below player portrait" },
   { module = "Core", label = "Alternate Power Bars", description = "Hides stagger, soul fragments, ebon might bars and swaps frame chrome to 1-bar variant" },
   { module = "Core", label = "Pet Power Bar", description = "Hides pet mana bar" },
-  { module = "Core", label = "Target Combo Points", description = "Hides combo points on target frame and disables CVar" },
-  { module = "Core", label = "Friendly Unit Names", description = "Disables floating name text above friendly pets, guardians, totems, and minions" },
+  { module = "Core", label = "Target Combo Points", description = "Hides combo points on target frame" },
   { module = "Core", label = "Player Power Bar", description = "Hides energy/mana bar via alpha" },
   { module = "Core", label = "Power Feedback Flash", description = "Hides mana/energy feedback overlay" },
   { module = "Core", label = "Player Hit Indicator", description = "Hides hit/heal numbers on player portrait" },
@@ -709,6 +805,8 @@ local mainFeatures = {
   { module = "Core", label = "UI Error Messages", description = "Suppresses \"Out of range\", \"Not enough mana\", etc." },
   { module = "Core", label = "PvP Art", description = "Hides faction icons, prestige badges on player and target frames" },
   { module = "Core", label = "Extra Action Button Art", description = "Hides ornamental frame around extra action button" },
+  { module = "Core", label = "Custom XP Bar", description = "Replaces the default experience bar with a purple bar (blue while rested) under the player portrait" },
+  { module = "Core", label = "PTR Feedback Position", description = "Moves the PTR/Beta feedback prompt to the top-left corner" },
   { module = "Core", label = "Combat Notice", description = "Shows red/green text on combat enter/leave" },
   { module = "Core", label = "/rl", description = "Reload UI shortcut" },
 }

@@ -1,9 +1,9 @@
-## Interface: 120000, 120001, 120005, 120007
+## Interface: 120000, 120001, 120005, 120007, 120100
 ## Title: Extended Transmog Sets
 ## Notes: Extends the transmogrify and collection windows to show sets that you can transmog but that are not shown by default.
 ## IconTexture: Interface\Addons\ExtendedSets\textures\ExS_icon
 ## Author: Mattsta
-## Version: 5.2.1
+## Version: 5.3.1
 ## SavedVariables: ExS_Settings, ExS_HiddenSets, ExS_Weapon_HiddenSets
 ## SavedVariablesPerCharacter: ExS_Favorites, ExS_Weapon_Favorites, ExS_TmogFavorites
 ## Category-enUS: Collections

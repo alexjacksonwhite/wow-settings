@@ -18,8 +18,8 @@ ns.RegisterPoints(373, { -- Greenstone Quarry, cave in Jade Forest
     [32606270] = {}, -- Ancient Pandaren Mining Pick
     [38231394] = {}, -- Ancient Pandaren Mining Pick
 }, ns.treasure{
-	quest=31399,
-	loot={85777},
+    quest=31399,
+    loot={85777},
 })
 
 ns.RegisterPoints(371, { -- The Jade Forest
@@ -41,52 +41,80 @@ ns.RegisterPoints(371, { -- The Jade Forest
         quest=nil,
         criteria=21055,
         npc=50750,
+        loot={
+            87649, -- Pool-Stirrer
+        },
     },
     [52004460] = { -- Ferdinand
         quest=nil,
         criteria=21097,
         npc=51078,
+        loot={
+            87652, -- Ook-Breaker Mace
+        },
     },
     [43407640] = { -- Kor'nas Nightsavage
         quest=nil,
         criteria=21069,
         npc=50338,
+        loot={
+            87642, -- Darkstaff of Annihilation
+        },
     },
     [39406240] = { -- Krax'ik
         quest=nil,
         criteria=21062,
         npc=50363,
+        loot={
+            87646, -- Needlefang Throatripper
+        },
     },
     [42403880] = { -- Mister Ferocious
         quest=nil,
         criteria=21048,
         npc=50823,
+        loot={
+            87652, -- Ook-Breaker Mace
+        },
     },
-    [40801520] = { -- Morgrinn Crackfang +2
+    [40801520] = { -- Morgrinn Crackfang
         quest=nil,
         criteria=21076,
         npc=50350,
-    },
-    [32206500] = { -- Nasra Spothide
-        quest=nil,
-        criteria=21084,
-        npc=50811,
         loot={
-            86587, -- Seed of Tranquil Growth
+            87643, -- Fangcracker Battlemace
         },
     },
     [64407400] = { -- Sarnak
         quest=nil,
         criteria=21090,
         npc=50782,
+        loot={
+            87650, -- Fishsticker Crossbow
+        },
     },
     [57207160] = { -- Urobi the Walker
         quest=nil,
         criteria=21083,
         npc=50808,
+        loot={
+            87651, -- Pathwalker Greatstaff
+        },
     },
 }, {
     achievement=7439, -- Glorious!
+    loot_shared={
+        87217, -- Small Bag of Goods
+        87586, -- Forest Trickster's Leggings
+        87587, -- Orchard Tender's Leggings
+        87588, -- Leggings of Spiritsong Melody
+        87589, -- Leggings of Fractured Reflection
+        87590, -- Jade Heart Leggings
+        87591, -- Tian Trainee Leggings
+        87592, -- Grookin' Grookin' Trousers
+        87593, -- Gan Shi Warlord Legguards
+        87594, -- Leggings of Forgotten War
+    },
 })
 ns.RegisterPoints(371, { -- The Jade Forest
     [52401880] = { -- Zandalari Warbringer
@@ -97,22 +125,20 @@ ns.RegisterPoints(371, { -- The Jade Forest
             {94229,mount=535,}, -- Reins of the Slate Primordial Direhorn
             {94231,mount=536,}, -- Reins of the Jade Primordial Direhorn
         },
+        loot_shared=ns.zandalari_loot,
         atlas="VignetteKillElite", scale=1.2,
         vignette=163,
     },
     [50803680] = { -- Zandalari Warscout
         quest=nil,
         npc=69768,
-        loot={
-            94159, -- Small Bag of Zandalari Supplies
-            94158, -- Big Bag of Zandalari Supplies
-        },
+        loot_shared=ns.zandalari_loot,
         routes={
             {50803680, 53003460, 52603260, 54202760, 52802380, 53001960, 47602100, 45401740, 43201720},
         },
         vignette=98,
     },
-    [51002080] = { -- Krakkanon +2
+    [51002080] = { -- Krakkanon
         quest=nil,
         npc=70323,
         loot={

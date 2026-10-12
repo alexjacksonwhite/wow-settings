@@ -88,6 +88,7 @@ local IS_WOW_PROJECT_CLASSIC_WRATH = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpa
 local IS_WOW_PROJECT_CLASSIC_MOP = IS_WOW_PROJECT_NOT_MAINLINE and ClassicExpansionAtLeast and LE_EXPANSION_MISTS_OF_PANDARIA and ClassicExpansionAtLeast(LE_EXPANSION_MISTS_OF_PANDARIA)
 local IS_WOW_PROJECT_MIDNIGHT = DF.IsAddonApocalypseWow()
 local IS_WOW_PROJECT_MIDNIGHT_API = DF.IsMidnightWowAPI()
+local IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS = C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
 
 local PixelUtil = PixelUtil or DFPixelUtil
 
@@ -382,7 +383,6 @@ Plater.AnchorNamesByPhraseId = {
 --Plater allocate several values in memory to save performance (cpu), this may increase memory usage
 --example: intead of querying Plater.db.profile.tank it just hold a pointer to that table in the variable DB_AGGRO_TANK_COLORS, and this pointer is updated when the user changes something in the options panel
 
-	local DB_NUMBER_REGION_EAST_ASIA
 	local DB_TICK_THROTTLE
 	local DB_LERP_COLOR
 	local DB_LERP_COLOR_SPEED
@@ -1501,7 +1501,7 @@ Plater.AnchorNamesByPhraseId = {
 		Plater.UpdateAllPlates()
 		
 		if (PlaterOptionsPanelFrame) then
-			PlaterOptionsPanelFrame.RefreshOptionsFrame()
+			--C_Timer.After(1, PlaterOptionsPanelFrame.RefreshOptionsFrame) -- runs through "too long" executes... should be fine
 		end
 		
 		Plater.UpdateSettingsCache()
@@ -1596,6 +1596,7 @@ Plater.AnchorNamesByPhraseId = {
 		["SoftTargetIconGameObject"] = true,
 		["SoftTargetInteract"] = true,
 		["SoftTargetNameplateInteract"] = true,
+		--["tooltipShowAuraSpellIDs"] = IS_WOW_PROJECT_MIDNIGHT_API,
 	}
 	
 	local cvars_to_store_lower = {}
@@ -1768,6 +1769,14 @@ Plater.AnchorNamesByPhraseId = {
 		DB_AURA_ENABLED = false
 	end
 
+	function platerInternal.GetClassColor(class)
+		if IS_WOW_PROJECT_MIDNIGHT then
+			return class and C_ClassColor.GetClassColor(class) or nil
+		else
+			return DB_CLASS_COLORS and DB_CLASS_COLORS[class or ""] or nil
+		end
+	end
+
 	--> place most used data into local upvalues to save process time
 	--> scripts need to call this function if they change something in the profile ~refresh ~db ~upvalues
 	function Plater.RefreshDBUpvalues()
@@ -1777,7 +1786,6 @@ Plater.AnchorNamesByPhraseId = {
 		DB_AURA_ALPHA = profile.aura_alpha
 		DB_AURA_SEPARATE_BUFFS = profile.buffs_on_aura2
 
-		DB_NUMBER_REGION_EAST_ASIA = Plater.db.profile.number_region == "eastasia"
 		platerInternal.ReBuildAbbreviateConfig()
 		
 		DB_TICK_THROTTLE = profile.update_throttle
@@ -1792,7 +1800,7 @@ Plater.AnchorNamesByPhraseId = {
 
 		DB_LERP_COLOR_SPEED = profile.color_lerp_speed
 		DB_PLATE_CONFIG = profile.plate_config
-		DB_TRACK_METHOD = IS_WOW_PROJECT_MIDNIGHT and 1 or profile.aura_tracker.track_method
+		DB_TRACK_METHOD = IS_WOW_PROJECT_MIDNIGHT and not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS and 1 or profile.aura_tracker.track_method
 		
 		DB_DO_ANIMATIONS = not IS_WOW_PROJECT_MIDNIGHT and profile.use_health_animation or false -- done implicit in midnight
 		DB_ANIMATION_TIME_DILATATION = profile.health_animation_time_dilatation
@@ -2099,172 +2107,6 @@ Plater.AnchorNamesByPhraseId = {
 		unitFrame.PlaterRaidTargetFrame:SetFrameLevel(unitFrame.healthBar:GetFrameLevel() + 25)
 	end
 	
-	--> regional format numbers
-	do
-		local eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B
-		if (GetLocale() == "koKR") then
-			eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B = "천", "만", "억"
-			
-		elseif (GetLocale() == "zhCN") then
-			eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B = "千", "万", "亿"
-			
-		elseif (GetLocale() == "zhTW") then
-			eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B = "千", "萬", "億"
-			
-		else
-			eastAsiaMyriads_1k, eastAsiaMyriads_10k, eastAsiaMyriads_1B = "천", "만", "억"
-		end
-
-		platerInternal.abbreviateConfig = C_StringUtil and C_StringUtil.GetDefaultAbbreviationBreakpoints and C_StringUtil.GetDefaultAbbreviationBreakpoints(GetLocale()) -- default it
-		platerInternal.ReBuildAbbreviateConfig = function()
-			if not platerInternal.abbreviateConfig then return end -- if it could not be defaulted, skip this.
-			local myriadK, myriadM, myriadB, myriadT
-			if DB_NUMBER_REGION_EAST_ASIA then
-				-- use the easter locale
-				myriadM, myriadB = eastAsiaMyriads_10k, eastAsiaMyriads_1B
-				platerInternal.abbreviateConfig = {
-					breakpointData = {
-						{
-							breakpoint=1000000000,
-							significandDivisor=100000000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadB
-						}, 
-						{
-							breakpoint=100000000, 
-							significandDivisor=10000000,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadB
-						}, 
-						{
-							breakpoint=100000,
-							significandDivisor=10000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadM
-						}, 
-						{
-							breakpoint=10000,
-							significandDivisor=1000,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadM
-						}
-					}
-				}
-			else
-				-- default to eastern locale
-				myriadK, myriadM, myriadB, myriadT = "K", "M", "B", "T"
-				platerInternal.abbreviateConfig = {
-					breakpointData = {
-						{ 
-							breakpoint=10000000000000,
-							significandDivisor=1000000000000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadT
-						},
-						{
-							breakpoint=1000000000000,
-							significandDivisor=100000000000,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadT
-						},
-						{
-							breakpoint=10000000000,
-							significandDivisor=1000000000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadB
-						},
-						{
-							breakpoint=1000000000,
-							significandDivisor=100000000,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadB 
-						}, 
-						{
-							breakpoint=10000000,
-							significandDivisor=1000000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadM
-						}, 
-						{
-							breakpoint=1000000,
-							significandDivisor=100000,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadM
-						}, 
-						{
-							breakpoint=10000,
-							significandDivisor=1000,
-							fractionDivisor=1,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadK
-						}, 
-						{
-							breakpoint=1000,
-							significandDivisor=100,
-							fractionDivisor=10,
-							abbreviationIsGlobal=false,
-							abbreviation=myriadK
-						}
-					}
-				}
-			end
-		end
-		Plater.GetAbbreviateConfig = function ()
-			return platerInternal.abbreviateConfig
-		end
-
-		function Plater.FormatNumber (number)
-			if (DB_NUMBER_REGION_EAST_ASIA) then
-				if (number > 99999999) then
-					return format ("%.2f", number/100000000) .. eastAsiaMyriads_1B
-					
-				elseif (number > 999999) then
-					return format ("%.2f", number/10000) .. eastAsiaMyriads_10k
-					
-				elseif (number > 99999) then
-					return floor (number/10000) .. eastAsiaMyriads_10k
-					
-				elseif (number > 9999) then
-					return format ("%.1f", (number/10000)) .. eastAsiaMyriads_10k
-					
-				elseif (number > 999) then
-					return format ("%.1f", (number/1000)) .. eastAsiaMyriads_1k
-					
-				end
-				
-				return format ("%.1f", number)
-			else
-				if (number > 999999999) then
-					return format ("%.2fB", number/1000000000)
-					
-				elseif (number > 999999) then
-					return format ("%.2fM", number/1000000)
-					
-				elseif (number > 99999) then
-					return floor (number/1000) .. "K"
-					
-				elseif (number > 999) then
-					return format ("%.1fK", (number/1000))
-					
-				end
-				
-				return floor (number)			
-			end
-		end
-
-	end
-	
-
 	
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --> event handler
@@ -2359,7 +2201,20 @@ Plater.AnchorNamesByPhraseId = {
 					--Plater.ScheduleUpdateForNameplate (plateFrame, unit)
 					
 					Plater.RunScheduledUpdate({unitId = unit}) -- do this now
+					if plateFrame.unitFrame.PlaterOnScreen then -- should no longer be needed
+						Plater.CreateOrUpdateAuraContainers(plateFrame.unitFrame, unit, true) -- maybe still need this
+					end
 				end
+			elseif NAMEPLATES_ON_SCREEN_CACHE[unit] then
+				-- no nameplate anymore, hide it
+				Plater.RunFunctionForEvent ("NAME_PLATE_UNIT_REMOVED", unit)
+			end
+		end,
+
+		UNIT_CLASSIFICATION_CHANGED = function (_, unit)
+			if NAMEPLATES_ON_SCREEN_CACHE[unit] then -- this is on screen, refresh it.
+				Plater.RunFunctionForEvent ("NAME_PLATE_UNIT_REMOVED", unit)
+				Plater.RunFunctionForEvent ("NAME_PLATE_UNIT_ADDED", unit)
 			end
 		end,
 		
@@ -2374,6 +2229,9 @@ Plater.AnchorNamesByPhraseId = {
 			local plateFrame = C_NamePlate.GetNamePlateForUnit (unit, issecure())
 			if (plateFrame) then
 				Plater.ScheduleUpdateForNameplate (plateFrame)
+				if plateFrame.unitFrame.PlaterOnScreen then
+					Plater.CreateOrUpdateAuraContainers(plateFrame.unitFrame, unit) -- might still need this
+				end
 			end
 		end,
 
@@ -3105,39 +2963,7 @@ Plater.AnchorNamesByPhraseId = {
 			---@field BuffFrame1 buffframe
 
 			--> buff frames
-				--main buff frame
-				local buffFrame = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame1", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
-				buffFrame.amountAurasShown = 0
-				buffFrame.PlaterBuffList = {}
-				buffFrame.isNameplate = true
-				buffFrame.unitFrame = unitFrame --used on resource frame anchor update
-				buffFrame.healthBar = unitFrame.healthBar
-				buffFrame.AuraCache = {}
-				unitFrame.BuffFrame = buffFrame
-
-				--secondary buff frame
-				local buffFrame2 = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame2", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
-				buffFrame2 = CreateFrame ("frame", unitFrame:GetName() .. "BuffFrame2", unitFrame, BackdropTemplateMixin and "BackdropTemplate")
-				buffFrame2.amountAurasShown = 0
-				buffFrame2.PlaterBuffList = {}
-				buffFrame2.isNameplate = true
-				buffFrame2.unitFrame = unitFrame
-				buffFrame2.healthBar = unitFrame.healthBar
-				buffFrame2.AuraCache = {}
-				unitFrame.BuffFrame2 = buffFrame2
-			
-			--> identify aura containers
-				buffFrame.Name = "Main" --aura frame 1
-				buffFrame2.Name = "Secondary" --aura frame 2
-			
-			--> store the secondary anchor inside the regular buff container for speed
-			buffFrame.BuffFrame2 = buffFrame2
-			buffFrame2.BuffFrame1 = buffFrame
-			
-			--> unit aura cache
-			unitFrame.AuraCache = {}
-			unitFrame.GhostAuraCache = {}
-			unitFrame.ExtraAuraCache = {}
+			Plater.CreateOrUpdateAuraContainers(unitFrame)
 			
 			local healthBar = unitFrame.healthBar
 			
@@ -3278,14 +3104,16 @@ Plater.AnchorNamesByPhraseId = {
 				--overlay for the healthbar showing the healthbar of the execute (shown when the unit is on execute range)
 				local executeRange = healthBar:CreateTexture (nil, "border")
 				executeRange:SetTexture ([[Interface\AddOns\Plater\images\execute_bar]])
-				PixelUtil.SetPoint (executeRange, "left", healthBar, "left", 0, 0)
+				--PixelUtil.SetPoint (executeRange, "left", healthBar, "left", 0, 0)
+				executeRange:SetPoint ("left", healthBar, "left", 0, 0)
 				healthBar.executeRange = executeRange
 				healthBar.ExecuteRangeBar = executeRange --alias for scripting
 				executeRange:Hide()
 				
 				local executeRangeUpper = healthBar:CreateTexture (nil, "border")
 				executeRangeUpper:SetTexture ([[Interface\AddOns\Plater\images\execute_bar]])
-				PixelUtil.SetPoint (executeRangeUpper, "left", healthBar, "left", 0, 0)
+				--PixelUtil.SetPoint (executeRangeUpper, "left", healthBar, "left", 0, 0)
+				executeRangeUpper:SetPoint ("left", healthBar, "left", 0, 0)
 				healthBar.executeRangeUpper = executeRangeUpper
 				healthBar.ExecuteRangeUpperBar = executeRangeUpper --alias for scripting
 				executeRangeUpper:Hide()
@@ -3297,8 +3125,10 @@ Plater.AnchorNamesByPhraseId = {
 				executeGlowUp:SetHeight (32)		
 				executeGlowUp:SetBlendMode ("ADD")
 				executeGlowUp:Hide()
-				PixelUtil.SetPoint (executeGlowUp, "bottomright", healthBar, "topright", 0, 0)
-				PixelUtil.SetPoint (executeGlowUp, "bottomleft", healthBar, "topleft", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUp, "bottomright", healthBar, "topright", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUp, "bottomleft", healthBar, "topleft", 0, 0)
+				executeGlowUp:SetPoint ("bottomright", healthBar, "topright", 0, 0)
+				executeGlowUp:SetPoint ("bottomleft", healthBar, "topleft", 0, 0)
 				healthBar.ExecuteGlowUp = executeGlowUp
 				
 				local executeGlowDown = healthBar:CreateTexture (nil, "overlay")
@@ -3307,8 +3137,10 @@ Plater.AnchorNamesByPhraseId = {
 				executeGlowDown:SetHeight (32)
 				executeGlowDown:SetBlendMode ("ADD")
 				executeGlowDown:Hide()
-				PixelUtil.SetPoint (executeGlowDown, "topright", healthBar, "bottomright", 0, 0)
-				PixelUtil.SetPoint (executeGlowDown, "topleft", healthBar, "bottomleft", 0, 0)
+				--PixelUtil.SetPoint (executeGlowDown, "topright", healthBar, "bottomright", 0, 0)
+				--PixelUtil.SetPoint (executeGlowDown, "topleft", healthBar, "bottomleft", 0, 0)
+				executeGlowDown:SetPoint ("topright", healthBar, "bottomright", 0, 0)
+				executeGlowDown:SetPoint ("topleft", healthBar, "bottomleft", 0, 0)
 				healthBar.ExecuteGlowDown = executeGlowDown
 				
 				local executeGlowUpperUp = healthBar:CreateTexture (nil, "overlay")
@@ -3317,8 +3149,10 @@ Plater.AnchorNamesByPhraseId = {
 				executeGlowUpperUp:SetHeight (32)		
 				executeGlowUpperUp:SetBlendMode ("ADD")
 				executeGlowUpperUp:Hide()
-				PixelUtil.SetPoint (executeGlowUpperUp, "bottomright", healthBar, "topright", 0, 0)
-				PixelUtil.SetPoint (executeGlowUpperUp, "bottomleft", healthBar, "topleft", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUpperUp, "bottomright", healthBar, "topright", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUpperUp, "bottomleft", healthBar, "topleft", 0, 0)
+				executeGlowUpperUp:SetPoint ("bottomright", healthBar, "topright", 0, 0)
+				executeGlowUpperUp:SetPoint ("bottomleft", healthBar, "topleft", 0, 0)
 				healthBar.ExecuteGlowUpperUp = executeGlowUpperUp
 				
 				local executeGlowUpperDown = healthBar:CreateTexture (nil, "overlay")
@@ -3327,8 +3161,10 @@ Plater.AnchorNamesByPhraseId = {
 				executeGlowUpperDown:SetHeight (32)
 				executeGlowUpperDown:SetBlendMode ("ADD")
 				executeGlowUpperDown:Hide()
-				PixelUtil.SetPoint (executeGlowUpperDown, "topright", healthBar, "bottomright", 0, 0)
-				PixelUtil.SetPoint (executeGlowUpperDown, "topleft", healthBar, "bottomleft", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUpperDown, "topright", healthBar, "bottomright", 0, 0)
+				--PixelUtil.SetPoint (executeGlowUpperDown, "topleft", healthBar, "bottomleft", 0, 0)
+				executeGlowUpperDown:SetPoint ("topright", healthBar, "bottomright", 0, 0)
+				executeGlowUpperDown:SetPoint ("topleft", healthBar, "bottomleft", 0, 0)
 				healthBar.ExecuteGlowUpperDown = executeGlowUpperDown
 				
 				local executeGlowAnimationOnPlay = function (self)
@@ -3357,7 +3193,8 @@ Plater.AnchorNamesByPhraseId = {
 			--> create the raid target widgets
 				--raid target inside the health bar
 				local raidTarget = healthBar:CreateTexture (nil, "overlay")
-				PixelUtil.SetPoint (raidTarget, "right", raidTarget:GetParent(), "right", -2, 0)
+				--PixelUtil.SetPoint (raidTarget, "right", raidTarget:GetParent(), "right", -2, 0)
+				raidTarget:SetPoint ("right", raidTarget:GetParent(), "right", -2, 0)
 				plateFrame.RaidTarget = raidTarget
 				healthBar.ExtraRaidMark = raidTarget --alias for scripting
 
@@ -3366,7 +3203,8 @@ Plater.AnchorNamesByPhraseId = {
 				--unitFrame.PlaterRaidTargetFrame = CreateFrame ("frame", nil, unitFrame.healthBar, BackdropTemplateMixin and "BackdropTemplate")
 				local targetFrame = unitFrame.PlaterRaidTargetFrame
 				targetFrame:SetSize (22, 22)
-				PixelUtil.SetPoint (targetFrame, "right", healthBar, "left", -15, 0)
+				--PixelUtil.SetPoint (targetFrame, "right", healthBar, "left", -15, 0)
+				targetFrame:SetPoint ("right", healthBar, "left", -15, 0)
 				
 				--icon
 				targetFrame.RaidTargetIcon = targetFrame:CreateTexture (nil, "artwork")
@@ -3427,7 +3265,8 @@ Plater.AnchorNamesByPhraseId = {
 				local ActorNameSpecial = unitFrame:CreateFontString (nil, "artwork", "GameFontNormal")
 				unitFrame.ActorNameSpecial = ActorNameSpecial --alias for scripts
 				plateFrame.ActorNameSpecial = ActorNameSpecial
-				PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame, "center", 0, 0)
+				--PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame, "center", 0, 0)
+				plateFrame.ActorNameSpecial:SetPoint ("center", plateFrame, "center", 0, 0)
 				plateFrame.ActorNameSpecial:Hide()
 				
 				local ActorTitleSpecial = unitFrame:CreateFontString (nil, "artwork", "GameFontNormal")
@@ -3436,7 +3275,8 @@ Plater.AnchorNamesByPhraseId = {
 				end
 				unitFrame.ActorTitleSpecial = ActorTitleSpecial --alias for scripts
 				plateFrame.ActorTitleSpecial = ActorTitleSpecial
-				PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", ActorNameSpecial, "bottom", 0, -2)
+				--PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", ActorNameSpecial, "bottom", 0, -2)
+				plateFrame.ActorTitleSpecial:SetPoint ("top", ActorNameSpecial, "bottom", 0, -2)
 				plateFrame.ActorTitleSpecial:Hide()
 				
 				
@@ -3470,20 +3310,6 @@ Plater.AnchorNamesByPhraseId = {
 				obscuredTexture.Mask:Hide()
 				obscuredTexture:AddMaskTexture(obscuredTexture.Mask)
 
-			--> create the extra icon frame (used for the special aura)
-				local options = {
-					icon_width = 20, 
-					icon_height = 20, 
-					texcoord = {.1, .9, .1, .9},
-					show_text = true,
-				}
-				
-				unitFrame.ExtraIconFrame = DF:CreateIconRow (unitFrame, "$parentExtraIconRow", options)
-				unitFrame.ExtraIconFrame:ClearIcons()
-				unitFrame.ExtraIconFrame.RefreshID = 0
-				unitFrame.ExtraIconFrame.AuraCache = {}
-				--> cache the extra icon frame inside the buff frame for speed
-				unitFrame.BuffFrame.ExtraIconFrame = unitFrame.ExtraIconFrame
 			
 			--> Support for DBM and BigWigs Nameplate Auras
 				Plater.CreateBossModAuraFrame(unitFrame)
@@ -3618,10 +3444,14 @@ Plater.AnchorNamesByPhraseId = {
 				--create a border using default borders from the retail game
 				local healthBarBorder = DF:CreateFullBorder(nil, unitFrame.healthBar)
 				local borderOffset = 0 -- -1 * (Plater.db.profile.use_ui_parent and (UIParent:GetEffectiveScale() * Plater.db.profile.ui_parent_scale_tune)) or 1
-				PixelUtil.SetPoint (healthBarBorder, "TOPLEFT", unitFrame.healthBar, "TOPLEFT", -borderOffset, borderOffset)
-				PixelUtil.SetPoint (healthBarBorder, "TOPRIGHT", unitFrame.healthBar, "TOPRIGHT", borderOffset, borderOffset)
-				PixelUtil.SetPoint (healthBarBorder, "BOTTOMLEFT", unitFrame.healthBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
-				PixelUtil.SetPoint (healthBarBorder, "BOTTOMRIGHT", unitFrame.healthBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
+				--PixelUtil.SetPoint (healthBarBorder, "TOPLEFT", unitFrame.healthBar, "TOPLEFT", -borderOffset, borderOffset)
+				--PixelUtil.SetPoint (healthBarBorder, "TOPRIGHT", unitFrame.healthBar, "TOPRIGHT", borderOffset, borderOffset)
+				--PixelUtil.SetPoint (healthBarBorder, "BOTTOMLEFT", unitFrame.healthBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
+				--PixelUtil.SetPoint (healthBarBorder, "BOTTOMRIGHT", unitFrame.healthBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
+				healthBarBorder:SetPoint ("TOPLEFT", unitFrame.healthBar, "TOPLEFT", -borderOffset, borderOffset)
+				healthBarBorder:SetPoint ("TOPRIGHT", unitFrame.healthBar, "TOPRIGHT", borderOffset, borderOffset)
+				healthBarBorder:SetPoint ("BOTTOMLEFT", unitFrame.healthBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
+				healthBarBorder:SetPoint ("BOTTOMRIGHT", unitFrame.healthBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
 				healthBarBorder.Left:SetDrawLayer("OVERLAY", 6)
 				healthBarBorder.Right:SetDrawLayer("OVERLAY", 6)
 				healthBarBorder.Top:SetDrawLayer("OVERLAY", 6)
@@ -3629,10 +3459,14 @@ Plater.AnchorNamesByPhraseId = {
 				unitFrame.healthBar.border = healthBarBorder
 				
 				local powerBarBorder = DF:CreateFullBorder(nil, unitFrame.powerBar)
-				PixelUtil.SetPoint (powerBarBorder, "TOPLEFT", unitFrame.powerBar, "TOPLEFT", -borderOffset, borderOffset)
-				PixelUtil.SetPoint (powerBarBorder, "TOPRIGHT", unitFrame.powerBar, "TOPRIGHT", borderOffset, borderOffset)
-				PixelUtil.SetPoint (powerBarBorder, "BOTTOMLEFT", unitFrame.powerBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
-				PixelUtil.SetPoint (powerBarBorder, "BOTTOMRIGHT", unitFrame.powerBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
+				--PixelUtil.SetPoint (powerBarBorder, "TOPLEFT", unitFrame.powerBar, "TOPLEFT", -borderOffset, borderOffset)
+				--PixelUtil.SetPoint (powerBarBorder, "TOPRIGHT", unitFrame.powerBar, "TOPRIGHT", borderOffset, borderOffset)
+				--PixelUtil.SetPoint (powerBarBorder, "BOTTOMLEFT", unitFrame.powerBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
+				--PixelUtil.SetPoint (powerBarBorder, "BOTTOMRIGHT", unitFrame.powerBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
+				powerBarBorder:SetPoint ("TOPLEFT", unitFrame.powerBar, "TOPLEFT", -borderOffset, borderOffset)
+				powerBarBorder:SetPoint ("TOPRIGHT", unitFrame.powerBar, "TOPRIGHT", borderOffset, borderOffset)
+				powerBarBorder:SetPoint ("BOTTOMLEFT", unitFrame.powerBar, "BOTTOMLEFT", -borderOffset, -borderOffset)
+				powerBarBorder:SetPoint ("BOTTOMRIGHT", unitFrame.powerBar, "BOTTOMRIGHT", borderOffset, -borderOffset)
 				powerBarBorder.Left:SetDrawLayer("OVERLAY", 6)
 				powerBarBorder.Right:SetDrawLayer("OVERLAY", 6)
 				powerBarBorder.Top:SetDrawLayer("OVERLAY", 6)
@@ -3653,8 +3487,10 @@ Plater.AnchorNamesByPhraseId = {
 			--> focus indicator
 				local focusIndicator = healthBar:CreateTexture(nil, "overlay")
 				focusIndicator:SetDrawLayer("overlay", 2)
-				PixelUtil.SetPoint(focusIndicator, "topleft", healthBar, "topleft", 0, 0)
-				PixelUtil.SetPoint(focusIndicator, "bottomright", healthBar, "bottomright", 0, 0)
+				--PixelUtil.SetPoint(focusIndicator, "topleft", healthBar, "topleft", 0, 0)
+				--PixelUtil.SetPoint(focusIndicator, "bottomright", healthBar, "bottomright", 0, 0)
+				focusIndicator:SetPoint("topleft", healthBar, "topleft", 0, 0)
+				focusIndicator:SetPoint("bottomright", healthBar, "bottomright", 0, 0)
 				focusIndicator:Hide()
 				healthBar.FocusIndicator = focusIndicator
 				plateFrame.FocusIndicator = focusIndicator
@@ -3662,8 +3498,10 @@ Plater.AnchorNamesByPhraseId = {
 			
 			--> low aggro warning
 				unitFrame.aggroGlowUpper = plateFrame:CreateTexture (nil, "background", nil, -4)
-				PixelUtil.SetPoint (unitFrame.aggroGlowUpper, "bottomleft", unitFrame.healthBar, "topleft", -3, 0)
-				PixelUtil.SetPoint (unitFrame.aggroGlowUpper, "bottomright", unitFrame.healthBar, "topright", 3, 0)
+				--PixelUtil.SetPoint (unitFrame.aggroGlowUpper, "bottomleft", unitFrame.healthBar, "topleft", -3, 0)
+				--PixelUtil.SetPoint (unitFrame.aggroGlowUpper, "bottomright", unitFrame.healthBar, "topright", 3, 0)
+				unitFrame.aggroGlowUpper:SetPoint ("bottomleft", unitFrame.healthBar, "topleft", -3, 0)
+				unitFrame.aggroGlowUpper:SetPoint ("bottomright", unitFrame.healthBar, "topright", 3, 0)
 				unitFrame.aggroGlowUpper:SetTexture ([[Interface\BUTTONS\UI-Panel-Button-Glow]])
 				unitFrame.aggroGlowUpper:SetTexCoord (0, 95/128, 0, 9/64)
 				unitFrame.aggroGlowUpper:SetBlendMode ("ADD")
@@ -3671,8 +3509,10 @@ Plater.AnchorNamesByPhraseId = {
 				unitFrame.aggroGlowUpper:Hide()
 				
 				unitFrame.aggroGlowLower = plateFrame:CreateTexture (nil, "background", nil, -4)
-				PixelUtil.SetPoint (unitFrame.aggroGlowLower, "topleft", unitFrame.healthBar, "bottomleft", -3, 0)
-				PixelUtil.SetPoint (unitFrame.aggroGlowLower, "topright", unitFrame.healthBar, "bottomright", 3, 0)
+				--PixelUtil.SetPoint (unitFrame.aggroGlowLower, "topleft", unitFrame.healthBar, "bottomleft", -3, 0)
+				--PixelUtil.SetPoint (unitFrame.aggroGlowLower, "topright", unitFrame.healthBar, "bottomright", 3, 0)
+				unitFrame.aggroGlowLower:SetPoint ("topleft", unitFrame.healthBar, "bottomleft", -3, 0)
+				unitFrame.aggroGlowLower:SetPoint ("topright", unitFrame.healthBar, "bottomright", 3, 0)
 				unitFrame.aggroGlowLower:SetTexture ([[Interface\BUTTONS\UI-Panel-Button-Glow]])
 				unitFrame.aggroGlowLower:SetTexCoord (0, 95/128, 30/64, 38/64)
 				unitFrame.aggroGlowLower:SetBlendMode ("ADD")
@@ -3692,7 +3532,8 @@ Plater.AnchorNamesByPhraseId = {
 				--unitFrame.softInteractIconFrame.Mask:SetScale(1)
 				unitFrame.softInteractIcon:AddMaskTexture(unitFrame.softInteractIconFrame.Mask)
 				unitFrame.softInteractIconFrame.Mask:ClearAllPoints()
-				PixelUtil.SetPoint(unitFrame.softInteractIconFrame.Mask, "CENTER", unitFrame.softInteractIconFrame, "CENTER", 0, 0)
+				--PixelUtil.SetPoint(unitFrame.softInteractIconFrame.Mask, "CENTER", unitFrame.softInteractIconFrame, "CENTER", 0, 0)
+				unitFrame.softInteractIconFrame.Mask:SetPoint("CENTER", unitFrame.softInteractIconFrame, "CENTER", 0, 0)
 				unitFrame.softInteractIconFrame.Mask:SetAllPoints(unitFrame.softInteractIcon)
 				unitFrame.softInteractIconFrame:Hide()
 				unitFrame.softInteractIcon.anchor = { side = 8, x = 0, y = 18, }
@@ -3700,6 +3541,11 @@ Plater.AnchorNamesByPhraseId = {
 				--Plater.SetAnchor(unitFrame.softInteractIconFrame, unitFrame.softInteractIcon.anchor or { side = 8, x = 0, y = 18, }, unitFrame.healthBar)
 				--Plater.SetAnchor(unitFrame.softInteractIconFrame, unitFrame.softInteractIcon.anchor or { side = 8, x = 0, y = 18, }, unitFrame.PlateFrame)
 			
+
+				if PixelUtil.SetRoundLayoutToNearestPixelRecursively then
+					PixelUtil.SetRoundLayoutToNearestPixelRecursively(unitFrame, true)
+				end
+
 			--> name plate created hook
 				if (HOOK_NAMEPLATE_CREATED.ScriptAmount > 0) then
 					for i = 1, HOOK_NAMEPLATE_CREATED.ScriptAmount do
@@ -3886,6 +3732,9 @@ Plater.AnchorNamesByPhraseId = {
 			if (nameplateIsEditor) then
 				reaction = Plater.UnitReaction.UNITREACTION_HOSTILE
 			end
+
+			plateFrame.unitFrame.softInteractIcon:SetParent(plateFrame)
+			plateFrame.unitFrame.softInteractIconFrame:SetParent(plateFrame)
 			
 			-- we should clear stuff here, tbh...
 			
@@ -3949,7 +3798,6 @@ Plater.AnchorNamesByPhraseId = {
 			
 			plateFrame.unitFrame.PlaterOnScreen = true
 			
-			Plater.AddToAuraUpdate(unitID, plateFrame.unitFrame)
 			-- update DBM and BigWigs nameplate auras
 			Plater.EnsureUpdateBossModAuras(plateFrame [MEMBER_GUID])
 			
@@ -4007,6 +3855,8 @@ Plater.AnchorNamesByPhraseId = {
 			plateFrame.actorType = actorType
 			unitFrame.actorType = actorType
 			unitFrame.ActorType = actorType --exposed to scripts
+
+			Plater.AddToAuraUpdate(unitID, plateFrame.unitFrame)
 			
 			--set the unit
 			unitFrame:SetUnit (unitID)
@@ -4337,8 +4187,8 @@ Plater.AnchorNamesByPhraseId = {
 			if IS_WOW_PROJECT_MAINLINE then
 				plateFrame.unitFrame.WidgetContainer = plateFrame.UnitFrame.WidgetContainer
 				if plateFrame.unitFrame.WidgetContainer then
-					plateFrame.unitFrame.WidgetContainer:SetParent(plateFrame)
 					plateFrame.unitFrame.WidgetContainer:ClearAllPoints()
+					plateFrame.unitFrame.WidgetContainer:SetParent(plateFrame)
 					plateFrame.unitFrame.WidgetContainer:SetIgnoreParentScale(true)
 					plateFrame.unitFrame.WidgetContainer:SetScale(Plater.db.profile.widget_bar_scale)
 					Plater.SetAnchor (plateFrame.unitFrame.WidgetContainer, Plater.db.profile.widget_bar_anchor, plateFrame.unitFrame)
@@ -4399,14 +4249,19 @@ Plater.AnchorNamesByPhraseId = {
 		NAME_PLATE_UNIT_REMOVED = function (event, unitBarId)
 			--ViragDevTool_AddData({ctime = GetTime(), unit = unitBarId or "nil", stack = debugstack()}, "NAME_PLATE_UNIT_REMOVED - " .. (unitBarId or "nil"))
 			---@type plateframe
-			local plateFrame = C_NamePlate.GetNamePlateForUnit (unitBarId)
+			local plateFrame = C_NamePlate.GetNamePlateForUnit (unitBarId) or (NAMEPLATES_ON_SCREEN_CACHE[unitBarId] and NAMEPLATES_ON_SCREEN_CACHE[unitBarId].PlateFrame) -- we had one that requires unloading.
 			
 			Plater.RemoveFromAuraUpdate (unitBarId, plateFrame.unitFrame) -- ensure no updates
 			
 			plateFrame.PlaterAnchorFrame:ClearAllPoints()
-			plateFrame.PlaterAnchorFrame:SetParent(plateFrame)
+			plateFrame.PlaterAnchorFrame:SetParent(UIParent)
 			local enemyHealthSize = Plater.db.profile.plate_config.enemynpc and Plater.db.profile.plate_config.enemynpc.health or {112, 12}
 			plateFrame.PlaterAnchorFrame:SetSize(enemyHealthSize[1] or 112, enemyHealthSize[2] or 12)
+			
+			plateFrame.unitFrame.softInteractIcon:ClearAllPoints()
+			plateFrame.unitFrame.softInteractIcon:SetParent(UIParent)
+			plateFrame.unitFrame.softInteractIconFrame:ClearAllPoints()
+			plateFrame.unitFrame.softInteractIconFrame:SetParent(UIParent)
 			
 			ENABLED_BLIZZARD_PLATEFRAMES[plateFrame.unitFrame.blizzardPlateFrameID] = true -- OnRetailNamePlateShow is called first. ensure the plate might show!
 			if not plateFrame.unitFrame.PlaterOnScreen then
@@ -4528,6 +4383,8 @@ Plater.AnchorNamesByPhraseId = {
 			--March 3rd, 2019
 			if (DB_USE_UIPARENT) then
 				-- need to explicitly hide the frame now, as it is not tethered to the blizz nameplate
+				plateFrame.unitFrame:ClearAllPoints()
+				--plateFrame.unitFrame:SetParent(UIParent)
 				plateFrame.unitFrame:Hide()
 			end
 			--end of patch
@@ -4718,6 +4575,8 @@ end
 
 function Plater.OnInit() --private --~oninit ~init
 	LibStub ("AceDBOptions-3.0"):GetOptionsTable (Plater.db, true) -- register this now, to ensure no default "realm", "char - realm" profiles are shown in profiles management
+
+	Plater.StartPreCreateAuraContainers()
 	
 	-- Inspired by and mostly copied from https://github.com/Cidan/BetterBags/pull/934/, thanks Cidan
 	-- PatchWerk breaks WoW addons by patching _G functions and overwriting addon code.
@@ -4767,6 +4626,7 @@ function Plater.OnInit() --private --~oninit ~init
 
 	Plater.InitializeSavedVariables()
 	Plater.RefreshDBUpvalues()
+	Plater.RefreshAuarasCurves()
 
 	C_Timer.After(0, function()
 		platerInternal.CreatePerformanceUnits(Plater)
@@ -4925,7 +4785,7 @@ function Plater.OnInit() --private --~oninit ~init
 			SetCVar ("nameplateRemovalAnimation", DB_USE_QUICK_HIDE and 0 or 1)
 			SetCVar ("nameplateShowFriendlyBuffs", 0)
 			SetCVar ("nameplateShowPersonalCooldowns", 0)
-			if IS_WOW_PROJECT_MAINLINE and not GetCVar("nameplatePlayerMaxDistance") then -- this is 10.1 workaround.
+			if IS_WOW_PROJECT_MIDNIGHT_API and not GetCVar("nameplatePlayerMaxDistance") then -- this is 10.1 workaround.
 				SetCVar ("nameplatePlayerMaxDistance", 60)
 			end
 		end
@@ -5048,6 +4908,7 @@ function Plater.OnInit() --private --~oninit ~init
 		
 		Plater.EventHandlerFrame:RegisterEvent ("UNIT_FLAGS")
 		Plater.EventHandlerFrame:RegisterEvent ("UNIT_FACTION")
+		Plater.EventHandlerFrame:RegisterEvent ("UNIT_CLASSIFICATION_CHANGED")
 		
 		Plater.EventHandlerFrame:RegisterEvent ("DISPLAY_SIZE_CHANGED")
 		Plater.EventHandlerFrame:RegisterEvent ("UI_SCALE_CHANGED")
@@ -5199,34 +5060,36 @@ function Plater.OnInit() --private --~oninit ~init
 		end
 		
 		--can also hook 'ClassNameplateBar:ShowNameplateBar()' which will show and call NamePlateDriverFrame:SetClassNameplateBar(self); which will call SetupClassNameplateBars()
-		if IS_WOW_PROJECT_MAINLINE then
+		if NamePlateDriverFrame.SetupClassNameplateBars then
 			hooksecurefunc (NamePlateDriverFrame, "SetupClassNameplateBars", function (self)
 				return Plater.UpdatePersonalBar (self)
 			end)
+		end
+		
+		if IS_WOW_PROJECT_MIDNIGHT_API then
 			
-			if IS_WOW_PROJECT_MIDNIGHT_API then
-				
-				--Nameplate base options tables: NamePlateFriendlyFrameOptions / NamePlateEnemyFrameOptions
-				hooksecurefunc(NamePlateDriverFrame, "OnNamePlateAdded", function(_, unit)
-					if not unit:match("^nameplate") then return end
-					local profile = Plater.db.profile
-					if not profile.blizzard_nameplate_font_override_enabled then return end
-					local plateFrame = C_NamePlate.GetNamePlateForUnit(unit, issecure())
-					if not plateFrame then
-						Plater.UpdateBlizzardNameplateFonts(true)
-					else
-						DF:SetFontFace (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font)
-						DF:SetFontOutline (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_outline)
-						DF:SetFontSize (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_size)
-					end
-				end)
-				hooksecurefunc(NamePlatePreviewMixin, "ShowPreviewNamePlateCastBar", function()
-					if not Plater.db.profile.blizzard_nameplate_font_override_enabled then return end
+			--Nameplate base options tables: NamePlateFriendlyFrameOptions / NamePlateEnemyFrameOptions
+			hooksecurefunc(NamePlateDriverFrame, "OnNamePlateAdded", function(_, unit)
+				if not unit:match("^nameplate") then return end
+				local profile = Plater.db.profile
+				if not profile.blizzard_nameplate_font_override_enabled then return end
+				local plateFrame = C_NamePlate.GetNamePlateForUnit(unit, issecure())
+				if not plateFrame then
 					Plater.UpdateBlizzardNameplateFonts(true)
-					C_Timer.After(0.1, function ()
-						Plater.UpdateBlizzardNameplateFonts(true)
-					end)
+				else
+					DF:SetFontFace (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font)
+					DF:SetFontOutline (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_outline)
+					DF:SetFontSize (plateFrame.UnitFrame.name, profile.blizzard_nameplate_font_size)
+				end
+			end)
+			hooksecurefunc(NamePlatePreviewMixin, "ShowPreviewNamePlateCastBar", function()
+				if not Plater.db.profile.blizzard_nameplate_font_override_enabled then return end
+				Plater.UpdateBlizzardNameplateFonts(true)
+				C_Timer.After(0.1, function ()
+					Plater.UpdateBlizzardNameplateFonts(true)
 				end)
+			end)
+			if NamePlateDriverFrame.UpdateNamePlateSize then
 				hooksecurefunc(NamePlateDriverFrame, "UpdateNamePlateSize", function()
 					if not Plater.db.profile.blizzard_nameplate_font_override_enabled then return end
 					Plater.UpdateBlizzardNameplateFonts(true)
@@ -5234,9 +5097,11 @@ function Plater.OnInit() --private --~oninit ~init
 						Plater.UpdateBlizzardNameplateFonts(true)
 					end)
 				end)
+			end
+			if NamePlateUnitFrameMixin then
 				hooksecurefunc(NamePlateUnitFrameMixin, "UpdateNameClassColor", function(self)
 					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
-					if not plateFrame then -- secure in dungeon
+					--if not plateFrame then -- secure in dungeon
 						--local onlyNamesEnabled = GetCVarBool("nameplateShowOnlyNames") or GetCVarBool("nameplateShowOnlyNameForFriendlyPlayerUnits")
 
 						if not UnitIsPlayer(self.unit) then
@@ -5253,14 +5118,16 @@ function Plater.OnInit() --private --~oninit ~init
 							--TextureLoadingGroupMixin.AddTexture({ textures = self }, "explicitIsPlayer")
 						end
 						TextureLoadingGroupMixin.AddTexture({ textures = self.optionTable }, "colorNameBySelection")
-					end
+					--end
 				end)
+
 				hooksecurefunc(NamePlateUnitFrameMixin, "UpdateIsFriend", function(self)
 					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
 					if not plateFrame and not self:IsFriend() then
 						TextureLoadingGroupMixin.RemoveTexture({ textures = self }, "isPlayer")
 					end
 				end)
+
 				hooksecurefunc(NamePlateUnitFrameMixin, "OnUnitSet", function(self)
 					local plateFrame = C_NamePlate.GetNamePlateForUnit(self.unit)
 					if not plateFrame then -- secure in dungeon
@@ -5271,7 +5138,6 @@ function Plater.OnInit() --private --~oninit ~init
 					end
 				end)
 			end
-			
 		end
 
 		--update the resource location and anchor
@@ -5683,7 +5549,8 @@ function Plater.OnInit() --private --~oninit ~init
 					borderShield:SetTexture ([[Interface\GROUPFRAME\UI-GROUP-MAINTANKICON]])
 					borderShield:SetTexCoord (0, 1, 0, 1)
 					borderShield:SetDesaturated (true)
-					PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
+					--PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
+					borderShield:SetSize (castBarHeight * 0.8, castBarHeight)
 
 					local actorType = unitFrame.actorType
 					local plateConfigs = DB_PLATE_CONFIG [actorType]
@@ -5699,7 +5566,8 @@ function Plater.OnInit() --private --~oninit ~init
 							icon:SetPoint("topright", castBar, "topleft", profile.castbar_icon_x_offset, 0)
 							icon:SetPoint("bottomright", castBar, "bottomleft", profile.castbar_icon_x_offset, 0)
 							
-							PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+							--PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+							borderShield:SetPoint ("center", castBar, "left", 0, 0)
 							
 							height = castBarHeight
 
@@ -5714,7 +5582,8 @@ function Plater.OnInit() --private --~oninit ~init
 								height = castBarHeight + healthBarHeight + castBarOffSetY
 							end
 							
-							PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+							--PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+							borderShield:SetPoint ("center", castBar, "left", 0, 0)
 						end
 
 					elseif (profile.castbar_icon_attach_to_side == "right") then
@@ -5722,7 +5591,8 @@ function Plater.OnInit() --private --~oninit ~init
 							icon:SetPoint("topleft", castBar, "topright", profile.castbar_icon_x_offset, 0)
 							icon:SetPoint("bottomleft", castBar, "bottomright", profile.castbar_icon_x_offset, 0)
 							
-							PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
+							--PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
+							borderShield:SetPoint ("center", castBar, "right", 0, 0)
 							
 							height = castBarHeight
 
@@ -5737,7 +5607,8 @@ function Plater.OnInit() --private --~oninit ~init
 								height = castBarHeight + healthBarHeight + castBarOffSetY
 							end
 							
-							PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
+							--PixelUtil.SetPoint (borderShield, "center", castBar, "right", 0, 0)
+							borderShield:SetPoint ("center", castBar, "right", 0, 0)
 						end
 					end
 
@@ -5756,8 +5627,9 @@ function Plater.OnInit() --private --~oninit ~init
 				end
 			else
 				icon:ClearAllPoints()
-				PixelUtil.SetPoint (icon, "left", castBar, "left", 0, 0)
-				PixelUtil.SetSize (icon, castBarHeight, castBarHeight)
+				icon:SetPoint("left", castBar, "left")
+				--PixelUtil.SetSize (icon, castBarHeight, castBarHeight)
+				icon:SetSize (castBarHeight, castBarHeight)
 				
 				--setup non interruptible cast shield
 				--borderShield:SetTexture ([[Interface\ACHIEVEMENTFRAME\UI-Achievement-Progressive-IconBorder]])
@@ -5771,8 +5643,10 @@ function Plater.OnInit() --private --~oninit ~init
 				borderShield:SetTexture ([[Interface\GROUPFRAME\UI-GROUP-MAINTANKICON]])
 				borderShield:SetTexCoord (0, 1, 0, 1)
 				borderShield:SetDesaturated (true)
-				PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
-				PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+				--PixelUtil.SetSize (borderShield, castBarHeight * 0.8, castBarHeight)
+				--PixelUtil.SetPoint (borderShield, "center", castBar, "left", 0, 0)
+				borderShield:SetSize (castBarHeight * 0.8, castBarHeight)
+				borderShield:SetPoint ("center", castBar, "left", 0, 0)
 
 				castBar:UpdateInterruptState() -- ensure icon is shown as appropriate
 			end
@@ -5815,13 +5689,13 @@ function Plater.OnInit() --private --~oninit ~init
 			return PlaterDB.InterruptableSpells[spellId]
 		end
 
-		function Plater.SetCastBarInterruptedState(unitFrame, sourceGUID, name)
+		function Plater.SetCastBarInterruptedState(unitFrame, sourceGUID, sourceName)
 			if not Plater.db.profile.show_interrupt_author then return end
 			if not unitFrame or not sourceGUID then return end
 			local castBar = unitFrame.castBar
 			
 			local coloredName
-			if IS_WOW_PROJECT_MIDNIGHT or not name then
+			if IS_WOW_PROJECT_MIDNIGHT or not sourceName then
 				local _, class, _, race, _, name, realm = GetPlayerInfoByGUID(sourceGUID)
 				local classColor
 				if class then
@@ -5836,7 +5710,7 @@ function Plater.OnInit() --private --~oninit ~init
 					coloredName = name
 				end
 			else
-				coloredName = Plater.SetTextColorByClass (sourceGUID, name)
+				coloredName = Plater.SetTextColorByClass (sourceGUID, sourceName)
 			end
 			
 			castBar.Text:SetText (INTERRUPTED .. " [" .. coloredName .. "]")
@@ -5973,7 +5847,8 @@ function Plater.OnInit() --private --~oninit ~init
 					--reset spark color and size
 					self.Spark:SetVertexColor(unpack(profile.cast_statusbar_spark_color))
 					self.Spark:SetAlpha (profile.cast_statusbar_spark_alpha)
-					PixelUtil.SetSize(self.Spark, profile.cast_statusbar_spark_width, self:GetHeight())
+					--PixelUtil.SetSize(self.Spark, profile.cast_statusbar_spark_width, self:GetHeight())
+					self.Spark:SetSize(profile.cast_statusbar_spark_width, self:GetHeight())
 
 					Plater.UpdateCastbarTargetText (self)
 
@@ -6112,7 +5987,7 @@ function Plater.OnInit() --private --~oninit ~init
 					end
 					
 					if (self.unit and Plater.db.profile.castbar_target_show and not self.unitFrame.IsSelf) then
-						if IS_WOW_PROJECT_MIDNIGHT then
+						if UnitSpellTargetName then
 							local targetName = UnitSpellTargetName(self.unit)
 							if targetName then
 								--local targetNameShort = Ambiguate(targetName, "short")
@@ -6224,11 +6099,11 @@ function Plater.OnInit() --private --~oninit ~init
 							scriptEnv._SpellName = self.SpellName
 							scriptEnv._Texture = self.SpellTexture
 							scriptEnv._Caster = self.unit
-							scriptEnv._Duration = not IS_WOW_PROJECT_MIDNIGHT and (self.SpellEndTime - self.SpellStartTime) or nil
+							scriptEnv._Duration = not IS_WOW_PROJECT_MIDNIGHT_API and (self.SpellEndTime - self.SpellStartTime) or nil
 							scriptEnv._StartTime = self.SpellStartTime
 							scriptEnv._CanInterrupt = self.CanInterrupt
 							scriptEnv._EndTime = self.SpellEndTime
-							scriptEnv._RemainingTime = not IS_WOW_PROJECT_MIDNIGHT and max (self.SpellEndTime - GetTime(), 0) or nil
+							scriptEnv._RemainingTime = not IS_WOW_PROJECT_MIDNIGHT_API and max (self.SpellEndTime - GetTime(), 0) or nil
 							scriptEnv._CanStealOrPurge = self.CanStealOrPurge
 							scriptEnv._AuraType = self.AuraType
 							
@@ -6250,14 +6125,14 @@ function Plater.OnInit() --private --~oninit ~init
 
 	function Plater.QuickHealthUpdate (unitFrame)
 		Plater.StartLogPerformanceCore("Plater-Core", "Health", "QuickHealthUpdate")
-		if IS_WOW_PROJECT_MIDNIGHT then
+		if IS_WOW_PROJECT_MIDNIGHT_API then
 			--unitFrame.healthBar.currentHealthMissing = UnitHealthMissing(unitFrame.unit, true)
 			--unitFrame.healthBar.currentHealthPercent = UnitHealthPercent(unitFrame.unit, true, CurveConstants.ScaleTo100)
 		else
 			local unitHealth = UnitHealth (unitFrame.unit)
 			local unitHealthMax = UnitHealthMax (unitFrame.unit)
-			unitFrame.healthBar:SetMinMaxValues (0, unitHealthMax, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
-			unitFrame.healthBar:SetValue (unitHealth, IS_WOW_PROJECT_MIDNIGHT and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
+			unitFrame.healthBar:SetMinMaxValues (0, unitHealthMax, IS_WOW_PROJECT_MIDNIGHT_API and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
+			unitFrame.healthBar:SetValue (unitHealth, IS_WOW_PROJECT_MIDNIGHT_API and Enum.StatusBarInterpolation.ExponentialEaseOut or 0)
 		
 			unitFrame.healthBar.currentHealth = unitHealth
 			unitFrame.healthBar.currentHealthMax = unitHealthMax
@@ -6305,7 +6180,7 @@ function Plater.OnInit() --private --~oninit ~init
 		if not IS_WOW_PROJECT_MIDNIGHT then
 			oldHealth = oldHealth or currentHealth
 		end
-		if IS_WOW_PROJECT_MIDNIGHT then
+		if IS_WOW_PROJECT_MIDNIGHT_API then
 			--these should be set already...
 			--self.currentHealthMissing = UnitHealthMissing(unitFrame.displayedUnit, true)
 			--self.currentHealthPercent = UnitHealthPercent(unitFrame.displayedUnit, true, CurveConstants.ScaleTo100)
@@ -6503,13 +6378,15 @@ function Plater.OnInit() --private --~oninit ~init
 	if IS_WOW_PROJECT_MAINLINE then
 		for classID = 1, MAX_CLASSES do
 			local _, classFile = GetClassInfo(classID)
-			CLASS_INFO_CACHE[classFile] = {}
-			local GetNumSpecializationsForClassID = GetNumSpecializationsForClassID or C_SpecializationInfo.GetNumSpecializationsForClassID --10.0.5
-			for i = 1, GetNumSpecializationsForClassID(classID) do
-				local specID, maleName, _, iconID, role = GetSpecializationInfoForClassID(classID, i, 2) -- male
-				local _, femaleName, _, iconID, role = GetSpecializationInfoForClassID(classID, i, 3) -- female
-				CLASS_INFO_CACHE[classFile][maleName] = {role = role, specID = specID, iconID = iconID}
-				CLASS_INFO_CACHE[classFile][femaleName] = CLASS_INFO_CACHE[classFile][maleName]
+			if classFile then
+				CLASS_INFO_CACHE[classFile] = {}
+				local GetNumSpecializationsForClassID = GetNumSpecializationsForClassID or C_SpecializationInfo.GetNumSpecializationsForClassID --10.0.5
+				for i = 1, GetNumSpecializationsForClassID(classID) do
+					local specID, maleName, _, iconID, role = GetSpecializationInfoForClassID(classID, i, 2) -- male
+					local _, femaleName, _, iconID, role = GetSpecializationInfoForClassID(classID, i, 3) -- female
+					CLASS_INFO_CACHE[classFile][maleName] = {role = role, specID = specID, iconID = iconID}
+					CLASS_INFO_CACHE[classFile][femaleName] = CLASS_INFO_CACHE[classFile][maleName]
+				end
 			end
 		end
 	end
@@ -6630,14 +6507,30 @@ end
 	end
 	
 	--internal function to change the health bar color
-	function Plater.ChangeHealthBarColor_Internal (healthBar, r, g, b, a, forceNoLerp) --private
+	function Plater.ChangeHealthBarColor_Internal (healthBar, r, g, b, a, forceNoLerp, force) --private
 		a = a or 1
-		if (r ~= healthBar.R or g ~= healthBar.G or b ~= healthBar.B or a ~= healthBar.A) then
+		if force or (r ~= healthBar.R or g ~= healthBar.G or b ~= healthBar.B or a ~= healthBar.A) then
 			healthBar.R, healthBar.G, healthBar.B, healthBar.A = r, g, b, a
 			if (not DB_LERP_COLOR or forceNoLerp) then -- ~lerpcolor
 				healthBar.barTexture:SetVertexColor (r, g, b, a)
 			end
 		end
+	end
+
+	function platerInternal.SplitEvaluateColor (state, r1, g1, b1, a1, r2, g2, b2, a2)
+		return C_CurveUtil.EvaluateColorValueFromBoolean(state, r1, r2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, g1, g2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, b1, b2),
+			C_CurveUtil.EvaluateColorValueFromBoolean(state, a1 or 1, a2 or 1)
+	end
+
+	function platerInternal.UnitHasMana (unitID)
+		if UnitPowerType then
+			return UnitPowerType(unitID) == Enum.PowerType.Mana
+		elseif UnitHasPowerType then
+			return UnitHasPowerType(unitID, Enum.PowerType.Mana)
+		end
+		return false
 	end
 
 	--do several checkes to determine which are the color of this nameplate
@@ -6656,7 +6549,7 @@ end
 				if (unitFrame.ActorType == ACTORTYPE_FRIENDLY_PLAYER) then
 					if (Plater.db.profile.use_playerclass_color) then
 						local _, class = UnitClass (unitID)
-						local classColor = DB_CLASS_COLORS [class]
+						local classColor = platerInternal.GetClassColor(class)
 						if (classColor) then -- and unitFrame.optionTable.useClassColors
 							r, g, b, a = classColor.r, classColor.g, classColor.b, classColor.a
 						end
@@ -6666,7 +6559,7 @@ end
 				elseif (unitFrame.ActorType == ACTORTYPE_ENEMY_PLAYER) then
 					if (Plater.db.profile.plate_config.enemyplayer.use_playerclass_color) then
 						local _, class = UnitClass (unitID)
-						local classColor = DB_CLASS_COLORS [class]
+						local classColor = platerInternal.GetClassColor(class)
 						if (classColor) then -- and unitFrame.optionTable.useClassColors
 							r, g, b, a = classColor.r, classColor.g, classColor.b, classColor.a
 						end
@@ -6680,22 +6573,22 @@ end
 				r, g, b, a = unpack (Plater.db.profile.tap_denied_color)
 				
 			--elseif Plater.db.profile.unit_type_coloring_enabled and (Plater.ZoneInstanceType == "party" or Plater.ZoneInstanceType == "raid") and unitFrame.isGoodAggroState then
-			elseif Plater.db.profile.unit_type_coloring_enabled and (Plater.ZoneInstanceType == "party" or Plater.ZoneInstanceType == "raid") then
+			elseif Plater.db.profile.unit_type_coloring_enabled and (Plater.ZoneInstanceType == "party" or Plater.ZoneInstanceType == "raid" or Plater.ZoneInstanceType == "scenario") then
 				local pLevel = UnitEffectiveLevel("player")
                 local uLevel = UnitEffectiveLevel(unitID)
 
 				--boss
-				if uLevel == pLevel + 2 or uLevel == -1 then
+				if uLevel == pLevel + 2 or uLevel == -1 and not unitFrame.namePlateIsLieutenant then
 					r, g, b, a = unpack (Plater.db.profile.unit_type_coloring_boss)
 					unitFrame.hasUnitTypeColor = true
 
 				--miniboss
-				elseif uLevel == pLevel + 1 or unitFrame.namePlateIsBossMob or unitFrame.namePlateIsLieutenant then
+				elseif uLevel >= pLevel + 1 or unitFrame.namePlateIsBossMob or unitFrame.namePlateIsLieutenant then
 					r, g, b, a = unpack (Plater.db.profile.unit_type_coloring_miniboss)
 					unitFrame.hasUnitTypeColor = true
 
 				--caster
-				elseif UnitClassBase(unitID) == "PALADIN" then
+				elseif (not issecretvalue(UnitClassBase(unitID)) and UnitClassBase(unitID) == "PALADIN") or platerInternal.UnitHasMana(unitID) then
 					r, g, b, a = unpack (Plater.db.profile.unit_type_coloring_caster)
 					unitFrame.hasUnitTypeColor = true
 
@@ -6705,7 +6598,7 @@ end
 					unitFrame.hasUnitTypeColor = true
 
 				--trivial
-				elseif Plater.db.profile.unit_type_coloring_enable_trivial then
+				elseif Plater.db.profile.unit_type_coloring_enable_trivial and (UnitIsMinion(unitID) or unitFrame.namePlateClassification == "normal" or unitFrame.namePlateClassification == "trivial" or unitFrame.namePlateClassification == "minus") then
 					r, g, b, a = unpack (Plater.db.profile.unit_type_coloring_trivial)
 					unitFrame.hasUnitTypeColor = true
 
@@ -6736,7 +6629,7 @@ end
 			end
 		end
 		
-		Plater.ChangeHealthBarColor_Internal (unitFrame.healthBar, r, g, b, a, true)
+		Plater.ChangeHealthBarColor_Internal (unitFrame.healthBar, r, g, b, a, true, true)
 	end
 
 	--force an update on all nameplates showin in the screen
@@ -6763,7 +6656,7 @@ end
 				_, class = UnitClass (unit)
 			end
 			if (class) then
-				local color = DB_CLASS_COLORS [class]
+				local color = platerInternal.GetClassColor(class)
 				if (color) then
 					text = "|c" .. color.colorStr .. DF:RemoveRealName (text) .. "|r"
 				end
@@ -6805,7 +6698,7 @@ end
 					Plater.AddToAuraUpdate(plateFrame.unitFrame.unit, plateFrame.unitFrame) -- force aura update
 				end
 				
-				Plater.UpdatePlateFrame (plateFrame, nil, forceUpdate, justAdded, regenDisabled)
+				Plater.UpdatePlateFrame (plateFrame, plateFrame.unitFrame.ActorType, forceUpdate, justAdded, regenDisabled)
 				--trigger a nameplate updated event
 				Plater.TriggerNameplateUpdatedEvent(plateFrame.unitFrame)
 			end
@@ -6901,8 +6794,10 @@ end
 			--health bar
 				-- ensure that we are using the configured size, as it will be automatically scaled
 				healthBar:ClearAllPoints()
-				PixelUtil.SetPoint (healthBar, "center", unitFrame, "center", profile.global_offset_x, profile.global_offset_y)
-				PixelUtil.SetSize (healthBar, healthBarWidth, healthBarHeight)
+				--PixelUtil.SetPoint (healthBar, "center", unitFrame, "center", profile.global_offset_x, profile.global_offset_y)
+				--PixelUtil.SetSize (healthBar, healthBarWidth, healthBarHeight)
+				healthBar:SetPoint ("center", unitFrame, "center", profile.global_offset_x, profile.global_offset_y)
+				healthBar:SetSize (healthBarWidth, healthBarHeight)
 		--end of patch
 			--update scale
 			Plater.UpdateUIParentScale (plateFrame)
@@ -6923,8 +6818,10 @@ end
 				healthBar:SetScale(1/unitFrame.nameplateScaleAdjust)
 				
 				healthBar:ClearAllPoints()
-				PixelUtil.SetPoint (healthBar, "topleft", unitFrame, "topleft", xOffSet + profile.global_offset_x, -yOffSet + profile.global_offset_y)
-				PixelUtil.SetPoint (healthBar, "bottomright", unitFrame, "bottomright", -xOffSet + profile.global_offset_x, yOffSet + profile.global_offset_y)
+				--PixelUtil.SetPoint (healthBar, "topleft", unitFrame, "topleft", xOffSet + profile.global_offset_x, -yOffSet + profile.global_offset_y)
+				--PixelUtil.SetPoint (healthBar, "bottomright", unitFrame, "bottomright", -xOffSet + profile.global_offset_x, yOffSet + profile.global_offset_y)
+				healthBar:SetPoint ("topleft", unitFrame, "topleft", xOffSet + profile.global_offset_x, -yOffSet + profile.global_offset_y)
+				healthBar:SetPoint ("bottomright", unitFrame, "bottomright", -xOffSet + profile.global_offset_x, yOffSet + profile.global_offset_y)
 		end
 		
 		--execute indicator
@@ -6935,12 +6832,17 @@ end
 		
 		--cast bar - is set by default below the healthbar
 			castBar:ClearAllPoints()
-			PixelUtil.SetPoint (castBar, "topleft", healthBar, "bottomleft", castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
-			PixelUtil.SetPoint (castBar, "topright", healthBar, "bottomright", -castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
-			PixelUtil.SetWidth (castBar, castBarWidth)
-			PixelUtil.SetHeight (castBar, castBarHeight)
+			--PixelUtil.SetPoint (castBar, "topleft", healthBar, "bottomleft", castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
+			--PixelUtil.SetPoint (castBar, "topright", healthBar, "bottomright", -castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
+			castBar:SetPoint ("topleft", healthBar, "bottomleft", castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
+			castBar:SetPoint ("topright", healthBar, "bottomright", -castBarOffSetXRel + castBarOffSetX, castBarOffSetY)
+			--PixelUtil.SetWidth (castBar, castBarWidth)
+			--PixelUtil.SetHeight (castBar, castBarHeight)
+			castBar:SetWidth (castBarWidth)
+			castBar:SetHeight (castBarHeight)
 			--PixelUtil.SetSize (castBar.BorderShield, castBarHeight * 1.4, castBarHeight * 1.4)
-			PixelUtil.SetSize (castBar.Spark, profile.cast_statusbar_spark_width, castBarHeight)
+			--PixelUtil.SetSize (castBar.Spark, profile.cast_statusbar_spark_width, castBarHeight)
+			castBar.Spark:SetSize (profile.cast_statusbar_spark_width, castBarHeight)
 			castBar.Spark:SetAlpha (profile.cast_statusbar_spark_alpha)
 			Plater.UpdateCastbarIcon(castBar)
 
@@ -6949,9 +6851,12 @@ end
 
 		--power bar
 			powerBar:ClearAllPoints()
-			PixelUtil.SetPoint (powerBar, "topleft", healthBar, "bottomleft", powerBarOffSetX, powerBarOffSetY)
-			PixelUtil.SetPoint (powerBar, "topright", healthBar, "bottomright", -powerBarOffSetX, powerBarOffSetY)
-			PixelUtil.SetSize (powerBar, powerBarWidth, powerBarHeight)
+			--PixelUtil.SetPoint (powerBar, "topleft", healthBar, "bottomleft", powerBarOffSetX, powerBarOffSetY)
+			--PixelUtil.SetPoint (powerBar, "topright", healthBar, "bottomright", -powerBarOffSetX, powerBarOffSetY)
+			--PixelUtil.SetSize (powerBar, powerBarWidth, powerBarHeight)
+			powerBar:SetPoint ("topleft", healthBar, "bottomleft", powerBarOffSetX, powerBarOffSetY)
+			powerBar:SetPoint ("topright", healthBar, "bottomright", -powerBarOffSetX, powerBarOffSetY)
+			powerBar:SetSize (powerBarWidth, powerBarHeight)
 			
 			--power bar are hidden by default, show it if there's a custom size for it
 			if (unitFrame.customPowerBarWidth and unitFrame.customPowerBarHeight) then
@@ -6966,6 +6871,8 @@ end
 			
 			local bf2Anchor = Plater.db.profile.aura_frame2_anchor
 			Plater.SetAnchor (buffFrame2, {side = bf2Anchor.side, x = bf2Anchor.x, y = bf2Anchor.y + plateConfigs.buff_frame_y_offset}, unitFrame.healthBar, (Plater.db.profile.aura2_grow_direction or 2) == 2)
+
+			Plater.SetAnchor (unitFrame.ExtraIconFrame, Plater.db.profile.extra_icon_anchor, unitFrame)
 			
 		if (Plater.db.profile.show_health_prediction or Plater.db.profile.show_shield_prediction) and healthBar.displayedUnit then
 			healthBar:UpdateHealPrediction() -- ensure health prediction is updated properly
@@ -7447,7 +7354,7 @@ end
 			end
 			
 			--update buffs and debuffs
-			if (DB_AURA_ENABLED) then --should update only when the heathbar is shown?
+			if (DB_AURA_ENABLED and not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS) then --should update only when the heathbar is shown?
 				--Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateAuras")
 				
 				if (DB_TRACK_METHOD == 0x1) then --automatic
@@ -8048,6 +7955,7 @@ end
 
 	-- ~target ~selection
 	function Plater.UpdateTarget (plateFrame) --private
+		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdateTarget")
 
 		local profile = Plater.db.profile
 		local unitFrame = plateFrame.unitFrame
@@ -8136,6 +8044,7 @@ end
 
 		Plater.CheckRange (plateFrame, false) --disabled on 2018-10-09 | enabled back on 2020-1-16
 
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "UpdateTarget")
 	end
 
 	--called when the player targets a new unit, when focus changed or when a unit isn't in the screen any more
@@ -8187,15 +8096,19 @@ end
 		plateFrame.TargetNeonUp:SetAlpha (alpha)
 		plateFrame.TargetNeonUp:SetTexture (texture)
 		plateFrame.TargetNeonUp:SetHeight (height)
-		PixelUtil.SetPoint (plateFrame.TargetNeonUp, "bottomleft", healthBar, "topleft", 0, 0)
-		PixelUtil.SetPoint (plateFrame.TargetNeonUp, "bottomright", healthBar, "topright", 0, 0)
+		--PixelUtil.SetPoint (plateFrame.TargetNeonUp, "bottomleft", healthBar, "topleft", 0, 0)
+		--PixelUtil.SetPoint (plateFrame.TargetNeonUp, "bottomright", healthBar, "topright", 0, 0)
+		plateFrame.TargetNeonUp:SetPoint ("bottomleft", healthBar, "topleft", 0, 0)
+		plateFrame.TargetNeonUp:SetPoint ("bottomright", healthBar, "topright", 0, 0)
 
 		plateFrame.TargetNeonDown:SetVertexColor (unpack (color))
 		plateFrame.TargetNeonDown:SetAlpha (alpha)
 		plateFrame.TargetNeonDown:SetTexture (texture)
 		plateFrame.TargetNeonDown:SetHeight (height)
-		PixelUtil.SetPoint (plateFrame.TargetNeonDown, "topleft", healthBar, "bottomleft", 0, 0)
-		PixelUtil.SetPoint (plateFrame.TargetNeonDown, "topright", healthBar, "bottomright", 0, 0)
+		--PixelUtil.SetPoint (plateFrame.TargetNeonDown, "topleft", healthBar, "bottomleft", 0, 0)
+		--PixelUtil.SetPoint (plateFrame.TargetNeonDown, "topright", healthBar, "bottomright", 0, 0)
+		plateFrame.TargetNeonDown:SetPoint ("topleft", healthBar, "bottomleft", 0, 0)
+		plateFrame.TargetNeonDown:SetPoint ("topright", healthBar, "bottomright", 0, 0)
 	end
 
 	function Plater.UpdateTargetIndicator (plateFrame)
@@ -8306,11 +8219,13 @@ end
 	-- update all texts in the nameplate, settings can variate from different unit types
 	-- needReset is true when the previous unit type shown on this place is different from the current unit
 	function Plater.UpdatePlateText (plateFrame, plateConfigs, needReset) --private
+		Plater.StartLogPerformanceCore("Plater-Core", "Update", "UpdatePlateText")
 	
 		if plateFrame.unitFrame.isWidgetOnlyMode then
 			plateFrame.ActorNameSpecial:Hide()
 			plateFrame.ActorTitleSpecial:Hide()
 			
+			Plater.EndLogPerformanceCore("Plater-Core", "Update", "UpdatePlateText")
 			return
 		end
 		
@@ -8374,7 +8289,8 @@ end
 			
 			--set the point of the name and guild texts
 			nameFontString:ClearAllPoints()
-			PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame.unitFrame, "center", 0, 10)
+			--PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame.unitFrame, "center", 0, 10)
+			plateFrame.ActorNameSpecial:SetPoint ("center", plateFrame.unitFrame, "center", 0, 10)
 			
 			--format the color if is the same guild, a friend from friends list or color by player class
 			if (Plater.db.profile.plate_config [ACTORTYPE_FRIENDLY_PLAYER].actorname_use_guild_color and plateFrame.playerGuildName == Plater.PlayerGuildName) then
@@ -8394,8 +8310,9 @@ end
 				if (plateConfigs.actorname_use_class_color) then
 					local _, unitClass = UnitClass (plateFrame.unitFrame [MEMBER_UNITID])
 					if (unitClass) then
-						local color = DB_CLASS_COLORS [unitClass]
-						DF:SetFontColor (nameFontString, color.r, color.g, color.b)
+						local color = platerInternal.GetClassColor(unitClass)
+						nameFontString:SetTextColor(color.r, color.g, color.b, color.a)
+						--DF:SetFontColor (nameFontString, color.r, color.g, color.b)
 					else
 						DF:SetFontColor (nameFontString, plateConfigs.actorname_text_color)
 					end
@@ -8406,6 +8323,7 @@ end
 				plateFrame.isFriend = nil
 			end
 			
+			Plater.EndLogPerformanceCore("Plater-Core", "Update", "UpdatePlateText")
 			return
 		
 		elseif (plateFrame.IsNpcWithoutHealthBar) then --not critical code
@@ -8418,8 +8336,10 @@ end
 			plateFrame.ActorNameSpecial:Hide()
 			plateFrame.ActorTitleSpecial:Hide()
 			
-			PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame.unitFrame, "center", 0, 10)
-			PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+			--PixelUtil.SetPoint (plateFrame.ActorNameSpecial, "center", plateFrame.unitFrame, "center", 0, 10)
+			--PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+			plateFrame.ActorNameSpecial:SetPoint ("center", plateFrame.unitFrame, "center", 0, 10)
+			plateFrame.ActorTitleSpecial:SetPoint ("top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
 
 			--there's two ways of showing this for friendly npcs (selected from the options panel): show all names or only npcs with profession names
 			--enemy npcs always show all
@@ -8469,7 +8389,8 @@ end
 						--subTitle = DF:RemoveRealmName (subTitle) -- why are removing real names on npc titles? e.g. <T-Shirt Scalper> Skin-Me-Own-Coat-Dibblefur gets broken to <T>.
 						plateFrame.ActorTitleSpecial:SetText ("<" .. subTitle .. ">")
 						plateFrame.ActorTitleSpecial:ClearAllPoints()
-						PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+						--PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+						plateFrame.ActorTitleSpecial:SetPoint ("top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
 						
 						plateFrame.ActorTitleSpecial:SetTextColor (r, g, b, a)
 						DF:SetFontSize (plateFrame.ActorTitleSpecial, plateConfigs.big_actortitle_text_size)
@@ -8497,7 +8418,8 @@ end
 						--subTitle = DF:RemoveRealmName (subTitle)
 						plateFrame.ActorTitleSpecial:SetText ("<" .. subTitle .. ">")
 						plateFrame.ActorTitleSpecial:ClearAllPoints()
-						PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+						--PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+						plateFrame.ActorTitleSpecial:SetPoint ("top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
 						
 						plateFrame.ActorTitleSpecial:SetTextColor (unpack (plateConfigs.big_actortitle_text_color))
 						DF:SetFontSize (plateFrame.ActorTitleSpecial, plateConfigs.big_actortitle_text_size)
@@ -8516,7 +8438,8 @@ end
 					--subTitle = DF:RemoveRealmName (subTitle)
 					plateFrame.ActorTitleSpecial:SetText ("<" .. subTitle .. ">")
 					plateFrame.ActorTitleSpecial:ClearAllPoints()
-					PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+					--PixelUtil.SetPoint (plateFrame.ActorTitleSpecial, "top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
+					plateFrame.ActorTitleSpecial:SetPoint ("top", plateFrame.ActorNameSpecial, "bottom", 0, -2)
 					
 					plateFrame.ActorTitleSpecial:SetTextColor (unpack (plateConfigs.big_actortitle_text_color))
 					plateFrame.ActorNameSpecial:SetTextColor (unpack (plateConfigs.big_actorname_text_color))
@@ -8541,6 +8464,7 @@ end
 				end
 			end
 			
+			Plater.EndLogPerformanceCore("Plater-Core", "Update", "UpdatePlateText")
 			return
 		end
 		
@@ -8586,9 +8510,11 @@ end
 			
 			local _, unitClass = UnitClass (plateFrame.unitFrame [MEMBER_UNITID])
 			if (unitClass) then
-				local color = DB_CLASS_COLORS [unitClass]
-				DF:SetFontColor (nameString, color.r, color.g, color.b)
-				DF:SetFontColor (guildString, color.r, color.g, color.b)
+				local color = platerInternal.GetClassColor(unitClass)
+				nameString:SetTextColor(color.r, color.g, color.b, color.a)
+				guildString:SetTextColor(color.r, color.g, color.b, color.a)
+				--DF:SetFontColor (nameString, color.r, color.g, color.b)
+				--DF:SetFontColor (guildString, color.r, color.g, color.b)
 			else
 				DF:SetFontColor (nameString, plateConfigs.actorname_text_color)
 				DF:SetFontColor (guildString, plateConfigs.actorname_text_color)
@@ -8600,9 +8526,11 @@ end
 			
 			local _, unitClass = UnitClass (plateFrame.unitFrame [MEMBER_UNITID])
 			if (unitClass) then
-				local color = DB_CLASS_COLORS [unitClass]
-				DF:SetFontColor (nameString, color.r, color.g, color.b)
-				DF:SetFontColor (guildString, color.r, color.g, color.b)
+				local color = platerInternal.GetClassColor(unitClass)
+				nameString:SetTextColor(color.r, color.g, color.b, color.a)
+				guildString:SetTextColor(color.r, color.g, color.b, color.a)
+				--DF:SetFontColor (nameString, color.r, color.g, color.b)
+				--DF:SetFontColor (guildString, color.r, color.g, color.b)
 			else
 				DF:SetFontColor (nameString, plateConfigs.actorname_text_color)
 				DF:SetFontColor (guildString, plateConfigs.actorname_text_color)
@@ -8650,6 +8578,7 @@ end
 			plateFrame.unitFrame.healthBar.unitName:SetText ("")
 		end
 		
+		Plater.EndLogPerformanceCore("Plater-Core", "Update", "UpdatePlateText")
 		return true
 	end
 	
@@ -8665,7 +8594,8 @@ end
 		DF:SetFontColor(fontString, plateConfigs.percent_text_color)
 
 		Plater.SetAnchor(fontString, plateConfigs.percent_text_anchor)
-		PixelUtil.SetHeight(fontString, fontString:GetLineHeight())
+		--PixelUtil.SetHeight(fontString, fontString:GetLineHeight())
+		fontString:SetHeight(fontString:GetLineHeight())
 		
 		fontString:SetAlpha(plateConfigs.percent_text_alpha)
 	end
@@ -9018,8 +8948,8 @@ end
 					DF:SetFontOutline (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_outline)
 					DF:SetFontSize (_G.SystemFont_NamePlate_Outlined, profile.blizzard_nameplate_font_size - 1)
 					
-					C_Timer.After(0, function() Plater.UpdateBlizzardNameplateFonts(true, true) end)
-					return
+					--C_Timer.After(0, function() Plater.UpdateBlizzardNameplateFonts(true, true) end)
+					--return
 				end
 			end
 
@@ -9050,32 +8980,32 @@ end
 	function Plater.UpdateStackingSize(plateFrame, customWScale, customHScale)
 		if not plateFrame then return end
 		local unitFrame = plateFrame.unitFrame
+		local profile = Plater.db.profile
+		local width, height = profile.click_space[1], profile.click_space[2]
 		if unitFrame.stackSizeFrame then --TODO: MIDNIGHT!!
 			unitFrame.stackSizeFrame:ClearAllPoints()
 			unitFrame.stackSizeFrame:SetParent(unitFrame.PlaterOnScreen and unitFrame or plateFrame)
 			plateFrame:SetStackingBoundsFrame(unitFrame.stackSizeFrame)
-			--unitFrame.stackSizeFrame:SetAllPoints()
 			
-			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
 			local widthScale, heightScale
-			if actorType == ACTORTYPE_FRIENDLY_PLAYER or actorType == ACTORTYPE_FRIENDLY_NPC then
-				widthScale, heightScale = Plater.db.profile.overlap_space_scale_friendly[1], Plater.db.profile.overlap_space_scale_friendly[2]
+			if plateFrame.actorType == ACTORTYPE_FRIENDLY_PLAYER or plateFrame.actorType == ACTORTYPE_FRIENDLY_NPC then
+				widthScale, heightScale = profile.overlap_space_scale_friendly[1], profile.overlap_space_scale_friendly[2]
 			else
-				widthScale, heightScale = Plater.db.profile.overlap_space_scale[1], Plater.db.profile.overlap_space_scale[2]
+				widthScale, heightScale = profile.overlap_space_scale[1], profile.overlap_space_scale[2]
 			end
 			
-			--local offsetW, offsetH = (width - width * widthScale), (height - height * heightScale)
-			
-			unitFrame.stackSizeFrame:SetPoint("CENTER", isPlateEnabled and unitFrame or plateFrame, "CENTER", 0, 0)
+			unitFrame.stackSizeFrame:SetPoint("CENTER", plateFrame.unitFrame.PlaterOnScreen and unitFrame or plateFrame, "CENTER", 0, 0)
 			unitFrame.stackSizeFrame:SetSize(width * (customWScale or widthScale), height * (customHScale or heightScale))
-			--unitFrame.stackSizeFrame:ClearAllPoints()
-			--unitFrame.stackSizeFrame:SetPoint("TOPLEFT", unitFrame.PlaterOnScreen and unitFrame or plateFrame, "TOPLEFT", offsetW, -offsetH)
-			--unitFrame.stackSizeFrame:SetPoint("BOTTOMRIGHT", unitFrame.PlaterOnScreen and unitFrame or plateFrame, "BOTTOMRIGHT", -offsetW, offsetH)
+			
 		end
 		if unitFrame.hitTestFrame then
-			--unitFrame.hitTestFrame:SetPoint("CENTER", isPlateEnabled and unitFrame or plateFrame, "CENTER", 0, 0)
-			local width, height = Plater.db.profile.click_space[1], Plater.db.profile.click_space[2]
-			unitFrame.hitTestFrame:SetSize(width, height)
+			local widthScale, heightScale
+			if plateFrame.actorType == ACTORTYPE_FRIENDLY_PLAYER or plateFrame.actorType == ACTORTYPE_FRIENDLY_NPC then
+				widthScale, heightScale = profile.select_space_scale_friendly[1], profile.select_space_scale_friendly[2]
+			else
+				widthScale, heightScale = profile.select_space_scale[1], profile.select_space_scale[2]
+			end
+			unitFrame.hitTestFrame:SetSize(width * widthScale, height * heightScale)
 		end
 	end
 	
@@ -9107,10 +9037,9 @@ end
 		unitFrame.actorType = actorType
 		unitFrame.ActorType = actorType --exposed to scripts
 		
-		local shouldForceRefresh = justAdded or forceUpdate
+		local shouldForceRefresh = forceUpdate --or justAdded
 		if (plateFrame.IsNpcWithoutHealthBar or plateFrame.IsFriendlyPlayerWithoutHealthBar) then
 			shouldForceRefresh = true
-			
 		end
 
 		healthBar.BorderIsAggroIndicator = nil
@@ -9246,8 +9175,8 @@ end
 			else
 				local _, class = UnitClass (unitFrame [MEMBER_UNITID])
 				if (class) then		
-					local color = DB_CLASS_COLORS [class]
-					Plater.ChangeHealthBarColor_Internal (healthBar, color.r, color.g, color.b, color.a)
+					local color = platerInternal.GetClassColor(class)
+					Plater.ChangeHealthBarColor_Internal (healthBar, color.r, color.g, color.b, color.a, true, true)
 				else
 					Plater.ChangeHealthBarColor_Internal (healthBar, 1, 1, 1, 1)
 				end
@@ -9273,8 +9202,8 @@ end
 				if (DB_PLATE_CONFIG [actorType].use_playerclass_color) then
 					local _, class = UnitClass (unitFrame [MEMBER_UNITID])
 					if (class) then		
-						local color = DB_CLASS_COLORS [class]
-						Plater.ChangeHealthBarColor_Internal (healthBar, color.r, color.g, color.b, color.a)
+						local color = platerInternal.GetClassColor(class)
+						Plater.ChangeHealthBarColor_Internal (healthBar, color.r, color.g, color.b, color.a, true, true)
 					else
 						Plater.ChangeHealthBarColor_Internal (healthBar, unpack (DB_PLATE_CONFIG [actorType].fixed_class_color))
 					end
@@ -9455,8 +9384,8 @@ end
 		Plater.UpdateNameOnRenamedUnit(plateFrame)
 
 		--update options in the extra icons row frame
-		if (unitFrame.ExtraIconFrame.RefreshID < PLATER_REFRESH_ID) then
-			Plater.SetAnchor (unitFrame.ExtraIconFrame, Plater.db.profile.extra_icon_anchor)
+		if (not IS_WOW_PROJECT_MIDNIGHT_API_WITH_AURA_CONTAINERS and unitFrame.ExtraIconFrame.RefreshID < PLATER_REFRESH_ID) then
+			--Plater.SetAnchor (unitFrame.ExtraIconFrame, Plater.db.profile.extra_icon_anchor)
 			unitFrame.ExtraIconFrame:SetOption ("anchor", Plater.db.profile.extra_icon_anchor)
 			unitFrame.ExtraIconFrame:SetOption ("show_text", Plater.db.profile.extra_icon_show_timer)
 			unitFrame.ExtraIconFrame:SetOption ("text_font", Plater.db.profile.extra_icon_timer_font)
@@ -9819,8 +9748,12 @@ end
 		elseif (indicator == "classicon") then
 			local _, class = UnitClass (plateFrame.unitFrame [MEMBER_UNITID])
 			if (class) then
-				thisIndicator:SetTexture ([[Interface\GLUES\CHARACTERCREATE\UI-CharacterCreate-Classes]])
-				thisIndicator:SetTexCoord (unpack (CLASS_ICON_TCOORDS [class]))
+				if IS_WOW_PROJECT_MIDNIGHT_API then
+					thisIndicator:SetAtlas("classicon-" .. class)
+				else
+					thisIndicator:SetTexture ([[Interface\GLUES\CHARACTERCREATE\UI-CharacterCreate-Classes]])
+					thisIndicator:SetTexCoord (unpack (CLASS_ICON_TCOORDS [class]))
+				end
 			end
 		
 		elseif (indicator == "specicon") then
@@ -9846,9 +9779,11 @@ end
 			local attachTo = plateFrame.IconIndicators [plateFrame.IconIndicators.Next - 1]
 			--se for menor que 4 ele deve crescer para o lado da esquerda, nos outros casos vai para a direita
 			if (Plater.db.profile.indicator_anchor.side < 4) then
-				PixelUtil.SetPoint (thisIndicator, "right", attachTo, "left", -1, 0)
+				--PixelUtil.SetPoint (thisIndicator, "right", attachTo, "left", -1, 0)
+				thisIndicator:SetPoint ("right", attachTo, "left", -1, 0)
 			else
-				PixelUtil.SetPoint (thisIndicator, "left", attachTo, "right", 1, 0)
+				--PixelUtil.SetPoint (thisIndicator, "left", attachTo, "right", 1, 0)
+				thisIndicator:SetPoint ("left", attachTo, "right", 1, 0)
 			end
 		end
 		
@@ -10110,92 +10045,109 @@ end
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "bottom" or "bottomleft"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "topleft", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "topleft", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "topleft", config.x, config.y, 0, 0)
 		end,
 		--2 left
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "center" or "right"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "left", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "left", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "left", config.x, config.y, 0, 0)
 		end,
 		--3 bottomleft
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "top" or "topleft"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "bottomleft", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "bottomleft", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "bottomleft", config.x, config.y, 0, 0)
 		end,
 		--4 bottom
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "top", attachTo, "bottom", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "top", attachTo, "bottom", config.x, config.y, 0, 0)
+			widget:SetPoint ("top", attachTo, "bottom", config.x, config.y, 0, 0)
 		end,
 		--5 bottomright
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "top" or "topright"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "bottomright", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "bottomright", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "bottomright", config.x, config.y, 0, 0)
 		end,
 		--6 right
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "center" or "left"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "right", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "right", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "right", config.x, config.y, 0, 0)
 		end,
 		--7 topright
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
 			local widgetRelative = centered and "bottom" or "bottomright"
-			PixelUtil.SetPoint (widget, widgetRelative, attachTo, "topright", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, widgetRelative, attachTo, "topright", config.x, config.y, 0, 0)
+			widget:SetPoint (widgetRelative, attachTo, "topright", config.x, config.y, 0, 0)
 		end,
 		--8 top
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "bottom", attachTo, "top", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "bottom", attachTo, "top", config.x, config.y, 0, 0)
+			widget:SetPoint ("bottom", attachTo, "top", config.x, config.y, 0, 0)
 		end,
 		--9 center
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "center", attachTo, "center", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "center", attachTo, "center", config.x, config.y, 0, 0)
+			widget:SetPoint ("center", attachTo, "center", config.x, config.y, 0, 0)
 		end,
 		--10 inner left
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "left", attachTo, "left", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "left", attachTo, "left", config.x, config.y, 0, 0)
+			widget:SetPoint ("left", attachTo, "left", config.x, config.y, 0, 0)
 		end,
 		--11 inner right
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "right", attachTo, "right", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "right", attachTo, "right", config.x, config.y, 0, 0)
+			widget:SetPoint ("right", attachTo, "right", config.x, config.y, 0, 0)
 		end,
 		--12 inner top
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "top", attachTo, "top", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "top", attachTo, "top", config.x, config.y, 0, 0)
+			widget:SetPoint ("top", attachTo, "top", config.x, config.y, 0, 0)
 		end,
 		--13 inner bottom
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "bottom", attachTo, "bottom", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "bottom", attachTo, "bottom", config.x, config.y, 0, 0)
+			widget:SetPoint ("bottom", attachTo, "bottom", config.x, config.y, 0, 0)
 		end,
 		--14 inner topleft
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "topleft", attachTo, "topleft", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "topleft", attachTo, "topleft", config.x, config.y, 0, 0)
+			widget:SetPoint ("topleft", attachTo, "topleft", config.x, config.y, 0, 0)
 		end,
 		--15 inner bottom left
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "bottomleft", attachTo, "bottomleft", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "bottomleft", attachTo, "bottomleft", config.x, config.y, 0, 0)
+			widget:SetPoint ("bottomleft", attachTo, "bottomleft", config.x, config.y, 0, 0)
 		end,
 		--16 inner bottom right
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "bottomright", attachTo, "bottomright", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "bottomright", attachTo, "bottomright", config.x, config.y, 0, 0)
+			widget:SetPoint ("bottomright", attachTo, "bottomright", config.x, config.y, 0, 0)
 		end,
 		--17 inner top right
 		function (widget, config, attachTo, centered)
 			widget:ClearAllPoints()
-			PixelUtil.SetPoint (widget, "topright", attachTo, "topright", config.x, config.y, 0, 0)
+			--PixelUtil.SetPoint (widget, "topright", attachTo, "topright", config.x, config.y, 0, 0)
+			widget:SetPoint ("topright", attachTo, "topright", config.x, config.y, 0, 0)
 		end,
 	}
 
@@ -10308,13 +10260,15 @@ end
 
 		for i = 1, #allWidgets do
 			local widget = allWidgets[i]
-			widget.FadeAnimation = widget:CreateAnimationGroup()
-			--widget.FadeAnimation:SetScript ("OnPlay", on_play_fade_animation)
-			widget.FadeAnimation:SetScript ("OnFinished", on_finished_fade_animation)
-			widget.FadeAnimation.Animation = widget.FadeAnimation:CreateAnimation ("Alpha")
-			widget.FadeAnimation.Animation:SetOrder (1)
-			widget.FadeAnimation.Animation:SetDuration (0.15)
-			widget.SetAlphaTo = widget_set_alpha
+			if widget then
+				widget.FadeAnimation = widget:CreateAnimationGroup()
+				--widget.FadeAnimation:SetScript ("OnPlay", on_play_fade_animation)
+				widget.FadeAnimation:SetScript ("OnFinished", on_finished_fade_animation)
+				widget.FadeAnimation.Animation = widget.FadeAnimation:CreateAnimation ("Alpha")
+				widget.FadeAnimation.Animation:SetOrder (1)
+				widget.FadeAnimation.Animation:SetDuration (0.15)
+				widget.SetAlphaTo = widget_set_alpha
+			end
 		end
 	end
 
@@ -11293,6 +11247,8 @@ end
 			if tooltipData then
 				local line = tooltipData.lines and tooltipData.lines[2 + cbMode]
 				subTitle = line and line.leftText or ""
+				--the tooltip hands back a secret string when the unit is restricted, and comparing one throws
+				if IS_WOW_PROJECT_MIDNIGHT and issecretvalue(subTitle) then return end --MIDNIGHT!!
 			end
 		else
 			local GameTooltipFrame = PlaterScanTooltip or CreateFrame ("GameTooltip", "PlaterScanTooltip", nil, "GameTooltipTemplate")
@@ -12769,6 +12725,7 @@ end
 			["ScheduleUpdateForNameplate"] = true,
 			["EventHandlerFrame"] = true,
 			["OnInit"] = true,
+			["StartPreCreateAuraContainers"] = true,
 			["HookLoadCallback"] = true,
 			["CheckFirstRun"] = true,
 			["CommHandler"] = true,

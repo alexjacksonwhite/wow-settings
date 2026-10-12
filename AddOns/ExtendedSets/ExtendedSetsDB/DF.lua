@@ -359,8 +359,9 @@ local isRaidSet = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
-
-[5404] = {{302368,302648}},--Druid of the Flame, robe/chest
+--Druid of the Flame
+[5404] = {{302368,302648},--robe/chest
+          {302365,302364}},--shoulders
 
 [3306] = {{193996,194011}},--Wastewander Tracker's, cloak
 

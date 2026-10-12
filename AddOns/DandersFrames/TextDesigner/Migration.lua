@@ -83,6 +83,21 @@ local function buildHealthElement(db, nextID)
         return e
     end
 
+    -- Name the GROUP cards, and only those. A group's card title falls back to the
+    -- generic L["Text Group"] (Options/TextDesigner/UI/Options.lua), which says nothing
+    -- about what is inside it -- a single-element card falls back to its content type's
+    -- own label ("Current Health"), which is already more informative than "Health".
+    -- So this is set per-branch rather than in newHealthElem, which seeds every health
+    -- element.
+    --
+    -- ⚠ EDITOR-ONLY. The Resolver never reads `label`; it is the card's display name.
+    -- Setting it changes nothing that renders on a frame.
+    --
+    -- ⚠ Localised at BUILD time, so it is baked in whatever language the profile was
+    -- created in. Acceptable because the field is user-editable and this is only a
+    -- default -- but it is why this is a plain string in the store and not a key.
+    local healthGroupLabel = (DF.L and DF.L["Health"]) or "Health"
+
     if healthFormat == "PERCENT" then
         return newHealthElem({
             contentType = "hp_percent",
@@ -104,6 +119,7 @@ local function buildHealthElement(db, nextID)
     elseif healthFormat == "CURRENT_PERCENT" then
         return newHealthElem({
             contentType    = "group",
+            label          = healthGroupLabel,
             groupSeparator = " ",
             groupItems     = {
                 { contentType = "hp_current", abbreviate = db.healthTextAbbreviate },
@@ -114,6 +130,7 @@ local function buildHealthElement(db, nextID)
         -- CURRENTMAX / CURRENT_MAX / unknown → the Config default (current / max).
         return newHealthElem({
             contentType    = "group",
+            label          = healthGroupLabel,
             groupSeparator = " / ",
             groupItems     = {
                 { contentType = "hp_current", abbreviate = db.healthTextAbbreviate, hideWhenZero = false },
@@ -183,6 +200,34 @@ local function buildElements(db, tdDB)
     end
 
     return elements
+end
+
+-- ============================================================
+-- BASELINE DEFAULT (fresh / reset profiles — NOT a legacy migration)
+-- ============================================================
+-- The default Text Designer config a fresh or reset profile starts with:
+-- name + health (current / max — matching the pre-Text-Designer default) +
+-- status elements, built from the mode's Config defaults. This makes the
+-- default a real BASELINE the factory carries directly, so fresh and reset
+-- profiles no longer depend on MigrateTextDesignerFromLegacy running to build
+-- their text — that migration is now only for genuinely-migrating pre-TD
+-- profiles. Marked migratedFromLegacy/enabled/hideLegacyText to match exactly
+-- what the migration produced, so it's a drop-in default (and the legacy
+-- migration's guard treats it as already handled). Party and raid share the
+-- same text defaults (RaidDefaults deep-copies PartyDefaults without overriding
+-- them), so the mode arg only future-proofs a later divergence.
+function DF:BuildDefaultTextDesignerConfig(mode)
+    local defaults = (mode == "raid") and DF.RaidDefaults or DF.PartyDefaults
+    local tdDB = DF.TextDesigner:EnsureDB({})
+    if not defaults then
+        -- Config not ready (very early boot) — hand back the empty schema.
+        return tdDB
+    end
+    tdDB.elements = buildElements(defaults, tdDB)
+    tdDB.enabled = true
+    tdDB.hideLegacyText = true
+    tdDB.migratedFromLegacy = true
+    return tdDB
 end
 
 -- ============================================================
@@ -427,4 +472,6 @@ function DF:RestoreMigratedHealthText()
     end
 end
 
-DF:Debug("TD", "Migration module loaded (channel=%s)", tostring(DF.RELEASE_CHANNEL))
+-- (Removed) a file-scope load line -- same guaranteed no-op as the one in
+-- TextDesigner.lua. The migration OUTCOMES below are the useful signal and they log
+-- from a real runtime path.

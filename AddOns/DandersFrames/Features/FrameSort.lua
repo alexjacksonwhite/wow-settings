@@ -103,12 +103,15 @@ local function SortPartyFrames(units)
     local nameList = UnitsToNameList(units)
     if nameList == "" then return false end
 
-    DF:Debug("FRAMESORT", "Sorting party frames:", nameList)
+    DF:Debug("FRAMESORT", "Sorting party frames: %s", nameList)
 
     DF.partyHeader:SetAttribute("nameList", nameList)
     DF.partyHeader:SetAttribute("sortMethod", "NAMELIST")
     DF.partyHeader:SetAttribute("groupBy", nil)
     DF.partyHeader:SetAttribute("groupingOrder", nil)
+    -- Written raw, so drop SetHeaderAttribute's cache: it still describes whatever
+    -- DF's own sorting last set, and would skip the write that restores it.
+    if DF.ClearHeaderAttributeCache then DF:ClearHeaderAttributeCache(DF.partyHeader) end
     return true
 end
 
@@ -121,7 +124,7 @@ local function SortFlatRaidFrames(units)
     local nameList = UnitsToNameList(units)
     if nameList == "" then return false end
 
-    DF:Debug("FRAMESORT", "Sorting flat raid frames:", nameList)
+    DF:Debug("FRAMESORT", "Sorting flat raid frames: %s", nameList)
 
     -- Set nameList FIRST, then clear group attrs (issue #543)
     header:SetAttribute("nameList", nameList)
@@ -152,7 +155,14 @@ local function SortGroupedRaidFrames(units)
             wipe(groupUnitsBuf)
             for raidIndex = 1, GetNumGroupMembers() do
                 local name, _, subgroup = GetRaidRosterInfo(raidIndex)
-                if type(name) == "string" and subgroup == groupIndex then
+                -- ☠ `type(name) == "string"` is NOT sufficient on its own: a secret
+                -- value passes it and then crashes the tconcat below. This is the
+                -- same trap already documented at the top of this file, and guarded
+                -- correctly at the two sibling sites -- this one was missed.
+                -- Dropping an unnameable member matches the sibling's behaviour: the
+                -- secure header hides a nil-roster-name unit anyway, and the roster
+                -- filling in fires a roster event that re-sorts.
+                if not issecretvalue(name) and type(name) == "string" and subgroup == groupIndex then
                     local unitToken = "raid" .. raidIndex
                     groupUnitsBuf[#groupUnitsBuf + 1] = {
                         name = name,
@@ -174,13 +184,24 @@ local function SortGroupedRaidFrames(units)
             local nameList = tconcat(groupNamesBuf, ",")
 
             if nameList ~= "" then
-                DF:Debug("FRAMESORT", "Sorting raid group", groupIndex, ":", nameList)
+                DF:Debug("FRAMESORT", "Sorting raid group %d: %s", groupIndex, nameList)
                 -- Set nameList FIRST, then clear group attrs (issue #543)
                 header:SetAttribute("nameList", nameList)
                 header:SetAttribute("sortMethod", "NAMELIST")
                 header:SetAttribute("groupBy", nil)
                 header:SetAttribute("groupingOrder", nil)
                 header:SetAttribute("groupFilter", nil)
+                -- Nil the two remaining attributes DF's own raid sorting
+                -- nil-clears. The cache drop below means a later nil clear
+                -- compares equal to an empty cache entry and is skipped, so
+                -- anything left live here would survive the hand-back.
+                header:SetAttribute("roleFilter", nil)
+                header:SetAttribute("strictFiltering", nil)
+                -- Written raw, so drop SetHeaderAttribute's cache: it still
+                -- describes whatever DF's own sorting last set, and would
+                -- skip the write that restores it. (Same pattern as the
+                -- party site above.)
+                if DF.ClearHeaderAttributeCache then DF:ClearHeaderAttributeCache(header) end
                 sorted = true
             end
         end
@@ -240,7 +261,7 @@ local function SortArenaFrames(units)
     end
 
     local nameList = tconcat(namesBuf, ",")
-    DF:Debug("FRAMESORT", "Sorting arena frames:", nameList)
+    DF:Debug("FRAMESORT", "Sorting arena frames: %s", nameList)
 
     DF.arenaHeader:SetAttribute("nameList", nameList)
     DF.arenaHeader:SetAttribute("sortMethod", "NAMELIST")
@@ -397,6 +418,13 @@ function FrameSortMod:OnSettingChanged()
             for _, header in ipairs(headers) do
                 header:SetAttribute("nameList", nil)
                 header:SetAttribute("sortMethod", nil)
+                -- These bypass SetHeaderAttribute, so its cache still holds the
+                -- PREVIOUS nameList/sortMethod. Without dropping it, the
+                -- ApplyPartyGroupSorting call just below rebuilds the identical
+                -- string, the cache reports "unchanged", the write is skipped --
+                -- and the header stays on the nils set here, leaving party frames
+                -- in template order until a roster change alters the name list.
+                if DF.ClearHeaderAttributeCache then DF:ClearHeaderAttributeCache(header) end
             end
 
             -- Now re-apply DF's built-in sorting

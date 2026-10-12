@@ -23,8 +23,8 @@ function addonTable.Display.Utilities.IsTappedUnit(unit)
   return not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
 end
 
-function addonTable.Display.Utilities.GetUnitDifficulty(unit)
-  if addonTable.Constants.IsRetail then
+if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
+  function addonTable.Display.Utilities.GetUnitDifficulty(unit)
     local rawDifficulty = C_PlayerInfo.GetContentDifficultyCreatureForPlayer(unit)
     if rawDifficulty == Enum.RelativeContentDifficulty.Trivial then
       return  "trivial"
@@ -39,9 +39,12 @@ function addonTable.Display.Utilities.GetUnitDifficulty(unit)
     else
       return "difficult"
     end
-  else
-    local levelDiff = UnitLevel(unit) - UnitEffectiveLevel("player");
-    if levelDiff >= 5 then
+  end
+else
+  function addonTable.Display.Utilities.GetUnitDifficulty(unit)
+    local level = UnitLevel(unit)
+    local levelDiff = level - UnitEffectiveLevel("player");
+    if levelDiff >= 5 or level == -1 then
       return "impossible"
     elseif levelDiff >= 3 then
       return "verydifficult"
@@ -106,7 +109,7 @@ if addonTable.Constants.IsClassic then
     ["MONK"] = {116705},
     ["MAGE"] = {2139},
     ["HUNTER"] = {187707, 147362},
-    ["DRUID"] = {38675, 78675, 106839},
+    ["DRUID"] = {78675, 106839},
   }
 else
   interruptMap = {
@@ -121,7 +124,7 @@ else
     ["MAGE"] = {2139},
     ["HUNTER"] = {147362, 187707},
     ["EVOKER"] = {351338},
-    ["DRUID"] = {38675, 78675, 106839},
+    ["DRUID"] = {78675, 106839},
     ["DEMONHUNTER"] = {183752},
   }
 end
@@ -181,11 +184,8 @@ local sootheSpells = {
   28730, 25046, 202719, 129597, 80483, 69179, 155145, 50613, 232633
 }
 
-local executeCurve
-if C_CurveUtil then
-  executeCurve = C_CurveUtil.CreateColorCurve()
-  executeCurve:SetType(Enum.LuaCurveType.Step)
-end
+local executeCurve = C_CurveUtil.CreateColorCurve()
+executeCurve:SetType(Enum.LuaCurveType.Step)
 
 local currentInterrupt = {}
 local currentExecute = 0
@@ -226,20 +226,16 @@ function addonTable.Display.Utilities.GetInterruptSpells()
   return currentInterrupt
 end
 
-if C_Spell.GetSpellCooldownDuration then
+do
   local duration
   local lastDurationTime = 0
   function addonTable.Display.Utilities.GetInterruptSpellPriority()
     local interrupt = currentInterrupt[1]
     if interrupt and lastDurationTime ~= GetTime() then
-      duration = C_Spell.GetSpellCooldownDuration(interrupt)
+      duration = C_Spell.GetSpellCooldownDuration(interrupt, true)
       lastDurationTime = GetTime()
     end
     return interrupt, duration
-  end
-else
-  function addonTable.Display.Utilities.GetInterruptSpellPriority()
-    return currentInterrupt[1]
   end
 end
 
@@ -255,32 +251,7 @@ function addonTable.Display.Utilities.GetSootheAvailable()
   return isSootheAvailable
 end
 
-local ignoredLocales = {
-  "zhTW",
-  "zhCN",
-  "koKR",
-  "ruRU",
-}
-if addonTable.Constants.IsMists and tIndexOf(ignoredLocales, GetLocale()) == nil then
-  local NUMBER_ABBREVIATION_DATA_ALT = {
-    { breakpoint = 10000000,	abbreviation = SECOND_NUMBER_CAP_NO_SPACE,	significandDivisor = 1000000,	fractionDivisor = 1 },
-    { breakpoint = 1000000,		abbreviation = SECOND_NUMBER_CAP_NO_SPACE,	significandDivisor = 100000,		fractionDivisor = 10 },
-    { breakpoint = 10000,		abbreviation = FIRST_NUMBER_CAP_NO_SPACE,	significandDivisor = 1000,		fractionDivisor = 1 },
-    { breakpoint = 1000,		abbreviation = FIRST_NUMBER_CAP_NO_SPACE,	significandDivisor = 100,		fractionDivisor = 10 },
-  }
-
-  addonTable.Display.Utilities.AbbreviateNumbersAlt = function(value)
-    for i, data in ipairs(NUMBER_ABBREVIATION_DATA_ALT) do
-      if value >= data.breakpoint then
-        local finalValue = math.floor(value / data.significandDivisor) / data.fractionDivisor;
-        return finalValue .. data.abbreviation;
-      end
-    end
-    return tostring(value);
-  end
-end
-
-if addonTable.Constants.IsRetail then
+if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
   local questData = {}
   do
     local frame = CreateFrame("Frame")
@@ -302,6 +273,7 @@ if addonTable.Constants.IsRetail then
     [Enum.TooltipDataLineType.QuestPlayer] = true,
   }
   local playerName = UnitName("player")
+  local playerGUID = UnitGUID("player")
 
   function addonTable.Display.Utilities.GetQuestInfo(unit)
     if questData[unit] then
@@ -332,7 +304,7 @@ if addonTable.Constants.IsRetail then
         elseif l.type == Enum.TooltipDataLineType.QuestTitle then
           ignoreUntilTitle = false
         elseif l.type == Enum.TooltipDataLineType.QuestPlayer then
-          if l.leftText == playerName then
+          if l.leftText == playerName or l.guid == playerGUID then
             ignoreUntilTitle = false
           else
             ignoreUntilTitle = true
@@ -410,6 +382,7 @@ function addonTable.Display.Utilities.TintAutoColors(autoColors, mod)
         for class, c in pairs(RAID_CLASS_COLORS) do
           s.colors[class] = {r = mod.r * c.r, g = mod.g * c.g, b = mod.b * c.b, a = mod.a}
         end
+        s.colors.class = CopyTable(mod)
       end
     end
 
@@ -424,16 +397,11 @@ do
     Tank = 3,
   }
 
-  local roleMap = {
-    ["DAMAGER"] = roleType.Damage,
-    ["TANK"] = roleType.Tank,
-    ["HEALER"] = roleType.Healer,
-  }
-
   local role = roleType.Damage
   local isTank = false
   local rangeLimit = 0
-  local lastSpecialization = 0
+  local lastSpecializationIndex = 0
+  local specializationID = 0
   local harmChecker
   local _, playerClass = UnitClass("player")
 
@@ -442,8 +410,9 @@ do
 
   local isDiscovery = C_Seasons and C_Seasons.GetActiveSeason() == Enum.SeasonID.SeasonOfDiscovery or false
 
-  local function GetPlayerRole()
-    if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
+  local GetPlayerRole
+  if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
+    GetPlayerRole = function()
       -- we're in classic
       local form = GetShapeshiftForm()
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
@@ -460,23 +429,51 @@ do
       elseif isDiscovery and playerClass == "ROGUE" and C_UnitAuras.GetUnitAuraBySpellID("player", 400014) then
         return roleType.Tank
       end
+      return roleType.Damage
+    end
+
+  elseif addonTable.Constants.IsForever then
+    if playerClass == "WARRIOR" then
+      GetPlayerRole = function()
+        if GetShapeshiftForm() == 2 then
+          return roleType.Tank
+        end
+        return roleType.Damage
+      end
+    elseif playerClass == "DRUID" then
+      GetPlayerRole = function()
+        if GetShapeshiftForm() == 1 then
+          return roleType.Tank
+        end
+        return roleType.Damage
+      end
     else
-      local specIndex = C_SpecializationInfo.GetSpecialization()
-      local _, _, _, _, role = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+      GetPlayerRole = function()
+        if UnitHasEffectivelyTankAura("player") then
+          return roleType.Tank
+        end
+        return roleType.Damage
+      end
+    end
+
+  else
+    local roleMap = {
+      ["DAMAGER"] = roleType.Damage,
+      ["TANK"] = roleType.Tank,
+      ["HEALER"] = roleType.Healer,
+    }
+    GetPlayerRole = function()
+      local _, _, _, _, role = C_SpecializationInfo.GetSpecializationInfo(lastSpecializationIndex)
 
       return roleMap[role]
     end
-    return roleType.Damage
   end
 
   local function AssignRange()
     if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
       rangeLimit = addonTable.Constants.DefaultRange[playerClass]
     else
-      local specIndex = C_SpecializationInfo.GetSpecialization() or lastSpecialization
-      lastSpecialization = specIndex
-      local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex)
-      rangeLimit = addonTable.Constants.DefaultRange[specID]
+      rangeLimit = addonTable.Constants.DefaultRange[specializationID]
       for spellID, range in pairs(addonTable.Constants.RangeModifier) do
         if C_SpellBook.IsSpellKnown(spellID) then
           rangeLimit = range
@@ -485,6 +482,22 @@ do
       end
     end
     harmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange)
+  end
+
+  local function UpdateAuraFilters()
+    local allFilters = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)
+    if not allFilters[specializationID] then
+      allFilters[specializationID] = {
+        buffs = { include = {}, exclude = {} },
+        debuffs = { include = {}, exclude = {} },
+      }
+    end
+  end
+
+  function addonTable.Display.Utilities.MigrateAuraFilters()
+    if specializationID then
+      UpdateAuraFilters()
+    end
   end
 
   do
@@ -496,14 +509,33 @@ do
       elseif playerClass == "PALADIN" or isDiscovery and (playerClass == "SHAMAN" or playerClass == "WARLOCK" or playerClass == "ROGUE") then
         specializationMonitor:RegisterUnitEvent("UNIT_AURA", "player")
       end
+
+    elseif addonTable.Constants.IsForever then
+      if playerClass == "WARRIOR" or playerClass == "DRUID" then
+        specializationMonitor:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+      elseif playerClass == "PALADIN" then
+        specializationMonitor:RegisterUnitEvent("UNIT_AURA", "player")
+      end
+
     elseif C_EventUtils.IsEventValid("PLAYER_SPECIALIZATION_CHANGED") then
       specializationMonitor:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     end
+
     specializationMonitor:RegisterEvent("PLAYER_ENTERING_WORLD")
     specializationMonitor:RegisterEvent("SPELLS_CHANGED")
 
     specializationMonitor:SetScript("OnEvent", function(_, e)
+      local triggerEvent = false
+      if not (addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsForever) then
+        local specIndex = C_SpecializationInfo.GetSpecialization() or lastSpecializationIndex
+        triggerEvent = specIndex ~= lastSpecializationIndex
+        lastSpecializationIndex = specIndex
+        specializationID = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+      end
+
       AssignRange()
+      UpdateAuraFilters()
+
       if e ~= "SPELLS_CHANGED" then
         local newRole = GetPlayerRole()
         if newRole ~= role then
@@ -511,6 +543,10 @@ do
           isTank = role == roleType.Tank
           addonTable.CallbackRegistry:TriggerEvent("RoleChange")
         end
+      end
+
+      if triggerEvent then
+        addonTable.CallbackRegistry:TriggerEvent("SpecializationChanged")
       end
     end)
   end
@@ -525,6 +561,19 @@ do
 
   function addonTable.Display.Utilities.GetRangeChecker()
     return harmChecker
+  end
+
+  function addonTable.Display.Utilities.GetSpecializationID()
+    if specializationID == 0 then
+      local specIndex = C_SpecializationInfo.GetSpecialization() or lastSpecializationIndex
+      lastSpecializationIndex = specIndex
+      specializationID = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+      UpdateAuraFilters()
+
+      return specializationID
+    else
+      return specializationID
+    end
   end
 end
 
@@ -646,7 +695,8 @@ do
         local playerUnit = "raid" .. i
         if not UnitIsUnit(playerUnit, "player") then
           local role = UnitGroupRolesAssigned(playerUnit)
-          knownTanksAndPetsMap[playerUnit] = role == "TANK" or nil
+          local isAssigned = GetPartyAssignment("MAINTANK", playerUnit) or GetPartyAssignment("MAINASSIST", playerUnit)
+          knownTanksAndPetsMap[playerUnit] = isAssigned or role == "TANK" or nil
           local petUnit = "raidpet" .. i
           knownTanksAndPetsMap[petUnit] = UnitExists(petUnit) or nil
         end
@@ -656,7 +706,8 @@ do
       for i = 1, 4 do
         local playerUnit = "party" .. i
         local role = UnitGroupRolesAssigned(playerUnit)
-        knownTanksAndPetsMap[playerUnit] = role == "TANK" or nil
+        local isAssigned = GetPartyAssignment("MAINTANK", playerUnit) or GetPartyAssignment("MAINASSIST", playerUnit)
+        knownTanksAndPetsMap[playerUnit] = isAssigned or role == "TANK" or nil
         local petUnit = "partypet" .. i
         knownTanksAndPetsMap[petUnit] = UnitExists(petUnit) or nil
       end
@@ -707,34 +758,50 @@ do
 end
 
 do
-  local auraFormatter
-  if C_StringUtil and C_StringUtil.CreateNumericRuleFormatter then
-    auraFormatter = C_StringUtil.CreateNumericRuleFormatter()
-    auraFormatter:SetBreakpoints({
-      {
-        threshold = 0,
-        step = 0.1,
-        format = "%.1f",
-      },
-      {
-        threshold = 3,
-        step = 1,
-        format = "%d",
-      },
-      {
-        threshold = 60,
-        format = COOLDOWN_DURATION_MIN,
-        components = {
-          {
-            div = 60,
-            step = 1,
-          }
+  local auraFormatter = C_StringUtil.CreateNumericRuleFormatter()
+  auraFormatter:SetBreakpoints({
+    {
+      threshold = 0,
+      step = 0.1,
+      format = "%.1f",
+    },
+    {
+      threshold = 3,
+      step = 1,
+      format = "%d",
+    },
+    {
+      threshold = 60,
+      format = COOLDOWN_DURATION_MIN,
+      components = {
+        {
+          div = 60,
+          step = 1,
         }
       }
-    })
-  end
+    }
+  })
+
+  local auraPlainFormatter = C_StringUtil.CreateNumericRuleFormatter()
+  auraPlainFormatter:SetBreakpoints({
+    {
+      threshold = 0,
+      step = 1,
+      format = "%d",
+    },
+    {
+      threshold = 60,
+      format = COOLDOWN_DURATION_MIN,
+      components = {
+        {
+          div = 60,
+          step = 1,
+        }
+      }
+    }
+  })
 
   function addonTable.Display.Utilities.GetAuraNumericFormatter()
-    return auraFormatter
+    return auraFormatter, auraPlainFormatter
   end
 end

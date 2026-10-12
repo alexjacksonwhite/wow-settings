@@ -1,5 +1,4 @@
 local addonName, DF = ...
-local L = DF.L
 
 -- ============================================================
 -- FRAME SORTING SYSTEM
@@ -7,14 +6,13 @@ local L = DF.L
 -- ============================================================
 
 -- Local caching of frequently used globals for performance
-local pairs, ipairs, type, wipe = pairs, ipairs, type, wipe
+local ipairs, wipe = ipairs, wipe
 local sort = table.sort
 local tinsert = table.insert
 local UnitExists = UnitExists
 local UnitGUID = UnitGUID
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitClass = UnitClass
-local GetSpecializationInfoByID = GetSpecializationInfoByID
 local issecretvalue = issecretvalue or function() return false end
 
 -- A unit's GUID can be a SECRET value in 12.0 (e.g. M+ encounters) and a secret
@@ -36,26 +34,10 @@ local Sort = DF.Sort
 -- Spec to role mapping (melee vs ranged DPS)
 -- This maps DPS spec IDs to whether they're melee
 -- Tank/healer specs are excluded - they're filtered by role before this check
-local MELEE_SPECS = {
-    -- Death Knight
-    [251] = true, [252] = true,                    -- Frost, Unholy
-    -- Demon Hunter
-    [577] = true,                                   -- Havoc
-    -- Druid
-    [103] = true,                                   -- Feral
-    -- Hunter
-    [255] = true,                                   -- Survival
-    -- Monk
-    [269] = true,                                   -- Windwalker
-    -- Paladin
-    [70] = true,                                    -- Retribution
-    -- Rogue
-    [259] = true, [260] = true, [261] = true,      -- Assassination, Outlaw, Subtlety
-    -- Shaman
-    [263] = true,                                   -- Enhancement
-    -- Warrior
-    [71] = true, [72] = true,                      -- Arms, Fury
-}
+-- ★ ONE SHARED TABLE (Core/Config.lua). This was a local copy; the header there
+-- records the three-way disagreement between this file, Headers.lua and
+-- FlatRaidFrames.lua that it caused.
+local MELEE_SPECS = DF.MELEE_SPECS
 
 -- Cache for unit info (cleared on group changes)
 Sort.UnitCache = {}
@@ -65,7 +47,18 @@ Sort.UnitCache = {}
 -- ============================================================
 
 -- Get the role for a unit (TANK, HEALER, MELEE, RANGED, or DAMAGER)
-function Sort:GetUnitRole(unit)
+-- ⚠ PREVIEW-ONLY COMPARATOR PATH. Live party/raid ordering is decided by the
+-- SECURE SNIPPET's roleFilter (Features/SecureSort.lua), not by this file: every
+-- caller of SortFrameList passes isTestMode = true. So this Lua comparator exists
+-- to make the preview show the order the snippet WOULD produce, and the two have to
+-- be kept in step by hand -- there is no way to run a secure snippet against the
+-- non-secure test frames. Treat any change to the snippet's ordering as a change
+-- here as well. (Audit, 2026-08-07.)
+--
+-- `db` is the mode's DB. ☠ It used to be resolved here as DF:GetDB(), which is
+-- ALWAYS the party table -- so Separate Melee/Ranged set on the Raid page was
+-- ignored when sorting raid frames, and the party setting silently drove them.
+function Sort:GetUnitRole(unit, db)
     if not unit or not UnitExists(unit) then return "DAMAGER" end
     
     -- Check cache first. The GUID can be a secret value that can't be used as
@@ -84,7 +77,7 @@ function Sort:GetUnitRole(unit)
     
     -- For DPS, determine if melee or ranged
     if role == "DAMAGER" or role == "NONE" then
-        local db = DF:GetDB()
+        db = db or DF:GetDB()
         if db.sortSeparateMeleeRanged then
             local specID = nil
             
@@ -95,18 +88,12 @@ function Sort:GetUnitRole(unit)
                 -- For other players, try to get from inspection cache or guess from class
                 -- Note: In a full implementation, you'd use NotifyInspect/INSPECT_READY
                 -- For now, we'll use class-based guessing
+                -- ☠ A FOURTH HAND-WRITTEN MELEE TABLE lived here, missed by 20174c23.
+                -- It happened to agree with DF.MELEE_CLASSES, but agreement by copy is
+                -- what produced the earlier three-way disagreement in the first place.
                 local _, class = UnitClass(unit)
                 if class then
-                    -- Classes that are primarily melee (DPS specs are all melee)
-                    if class == "WARRIOR" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "DEMONHUNTER" or class == "PALADIN" then
-                        role = "MELEE"
-                    -- Classes that are primarily ranged
-                    elseif class == "MAGE" or class == "WARLOCK" then
-                        role = "RANGED"
-                    -- Classes with both melee and ranged DPS specs - default to ranged
-                    else
-                        role = "RANGED"
-                    end
+                    role = DF.MELEE_CLASSES[class] and "MELEE" or "RANGED"
                 else
                     role = "DAMAGER"
                 end
@@ -173,8 +160,8 @@ end
 
 -- Compare function for sorting frames
 function Sort:CompareUnits(unitA, unitB, db)
-    local roleA = self:GetUnitRole(unitA)
-    local roleB = self:GetUnitRole(unitB)
+    local roleA = self:GetUnitRole(unitA, db)
+    local roleB = self:GetUnitRole(unitB, db)
     
     local prioA = self:GetRolePriority(roleA, db)
     local prioB = self:GetRolePriority(roleB, db)
@@ -244,14 +231,11 @@ function Sort:CompareTestData(dataA, dataB, db)
                 return MELEE_SPECS[specID] and "MELEE" or "RANGED"
             end
             
-            -- Fallback to class-based detection (matches live fallback)
+            -- Class fallback -- the SAME table live uses now. The comment here used
+            -- to claim it matched live; it did not (live omitted PALADIN).
             local class = data.class
             if class then
-                if class == "WARRIOR" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "DEMONHUNTER" or class == "PALADIN" then
-                    return "MELEE"
-                else
-                    return "RANGED"
-                end
+                return DF.MELEE_CLASSES[class] and "MELEE" or "RANGED"
             end
         end
         
@@ -412,23 +396,15 @@ end
 
 function Sort:TriggerResort()
     self:ClearCache()
-    
-    -- SecureSort handles ALL party frame positioning
-    -- It queries roles FRESH each sort via roleFilter (works in combat!)
-    if DF.SecureSort and DF.SecureSort.initialized and DF.SecureSort.framesRegistered then
-        -- Push settings (only works out of combat, but that's fine for configuration)
-        if not InCombatLockdown() then
-            DF.SecureSort:PushSortSettings()
-            DF.SecureSort:UpdateLayoutParamsOnButtons()
-        end
-        
-        -- Trigger the secure sort (works in AND out of combat)
-        -- Roles are queried fresh each time, not pre-cached
-        DF.SecureSort:TriggerSecureSort()
-    end
-    
-    -- Note: We do NOT call UpdateAllFrames() here anymore.
-    -- SecureSort is now the only system that positions party frames.
+
+    -- ☠ A SecureSort push/trigger block used to sit here, gated on
+    -- `DF.SecureSort.initialized and .framesRegistered`. Neither flag is ever set:
+    -- SecureSort:Initialize() has no reachable caller (see Features/SecureSort.lua),
+    -- so the whole block was dead and its comment -- "SecureSort is now the only
+    -- system that positions party frames" -- had it exactly backwards. Party frames
+    -- are positioned by SecureGroupHeaderTemplate via Frames/Headers.lua.
+    --
+    -- Clearing the unit cache is the real work this function does, and it is live.
 end
 
 -- ============================================================
@@ -445,38 +421,57 @@ DF:RegisterDebugSlash("DFSORT", "Frame sorting diagnostics", false, "/dfsort")
 SlashCmdList["DFSORT"] = function(msg)
     if msg == "refresh" or msg == "resort" then
         Sort:TriggerResort()
-        print("|cff00ff00DandersFrames:|r Re-sorted frames.")
+        DF:Say("Re-sorted frames.")
     elseif msg == "clear" then
         Sort:ClearCache()
-        print("|cff00ff00DandersFrames:|r Cleared sort cache.")
-    elseif msg == "debug" then
-        print("|cff00ccffDandersFrames Sort Debug:|r")
+        DF:Say("Cleared sort cache.")
+    -- Bare form prints the dump, matching its two siblings: /df debug secure with no
+    -- argument prints status, /df debug flatraid with no argument prints info. "debug"
+    -- meant three different things across the three sort/layout commands — a dump
+    -- here, a real TOGGLE in secure, a console signpost in flatraid — so the bare
+    -- form is now the consistent way in. "debug" stays as an alias.
+    elseif msg == "debug" or msg == "" then
+        -- ☠ THE BODY GOES THROUGH THE WRITER, NOT print().
+        -- This block opened a DF:Out header and then printed its body with bare
+        -- print(). That reads as a style inconsistency and is not one: the writers
+        -- route through DebugConsole:Log, which is where secret values are
+        -- sanitised. The unit rows below call UnitName() on group members — on 12.1
+        -- that can return a secret value, and handing one to a raw print is exactly
+        -- what the sanitiser exists to prevent. It also meant these lines never
+        -- reached the console log, so they were missing from the very export someone
+        -- would attach to a sorting bug report.
+        local o = DF:Out("Sort")
         local db = DF:GetDB()
-        print("  sortEnabled:", db.sortEnabled)
-        print("  sortSelfPosition:", db.sortSelfPosition)
-        print("  sortByClass:", db.sortByClass)
-        print("  sortAlphabetical:", tostring(db.sortAlphabetical))
-        print("  sortSeparateMeleeRanged:", db.sortSeparateMeleeRanged)
-        print("  sortRoleOrder:", table.concat(db.sortRoleOrder or {}, ", "))
+        o:Field("sortEnabled", tostring(db.sortEnabled))
+        o:Field("sortSelfPosition", tostring(db.sortSelfPosition))
+        o:Field("sortByClass", tostring(db.sortByClass))
+        o:Field("sortAlphabetical", tostring(db.sortAlphabetical))
+        o:Field("sortSeparateMeleeRanged", tostring(db.sortSeparateMeleeRanged))
+        o:Field("sortRoleOrder", table.concat(db.sortRoleOrder or {}, ", "))
         if db.sortByClass then
-            print("  sortClassOrder:", table.concat(db.sortClassOrder or {}, ", "))
+            o:Field("sortClassOrder", table.concat(db.sortClassOrder or {}, ", "))
         end
-        
-        -- Show detected roles and classes for party members
-        print("  Unit Info:")
-        local _, playerClass = UnitClass("player")
-        print("    player:", Sort:GetUnitRole("player"), "-", playerClass, "-", UnitName("player"))
+
+        -- Detected roles and classes for party members.
+        o:Section("Unit Info")
+        local function unitRow(unit)
+            local _, unitClass = UnitClass(unit)
+            o:Field(unit, string.format("%s - %s - %s",
+                tostring(Sort:GetUnitRole(unit)), tostring(unitClass), tostring(UnitName(unit))))
+        end
+        unitRow("player")
         for i = 1, 4 do
             local unit = "party" .. i
             if UnitExists(unit) then
-                local _, unitClass = UnitClass(unit)
-                print("    " .. unit .. ":", Sort:GetUnitRole(unit), "-", unitClass, "-", UnitName(unit))
+                unitRow(unit)
             end
         end
+        o:Siblings("sort")
     else
-        print("|cff00ff00DandersFrames:|r /dfsort commands:")
-        print("  refresh - Re-sort frames")
-        print("  clear - Clear role cache")
-        print("  debug - Show sort debug info")
+        local o = DF:Out("Sort")
+        o:Section("Commands")
+        o:Item("(no argument)", "sort config, roles and classes")
+        o:Item("refresh", "re-sort frames")
+        o:Item("clear", "clear the role cache")
     end
 end

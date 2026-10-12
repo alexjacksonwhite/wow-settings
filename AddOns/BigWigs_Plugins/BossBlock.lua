@@ -16,8 +16,9 @@ plugin.defaultDB = {
 		false, -- Normal & Heroic Dungeons
 		true, -- Mythic & Mythic+ Dungeons
 		true, -- Raids
-		false, -- Timewalking (Dungeons & Raids)
+		true, -- Timewalking (Dungeons & Raids)
 		true, -- Scenarios
+		true, -- Delves
 	},
 	blockGarrison = true,
 	blockGuildChallenge = true,
@@ -50,6 +51,8 @@ local zoneList = loader.zoneTbl
 local isTestBuild = loader.isTestBuild
 local isClassic = loader.isClassic
 local isVanilla = loader.isVanilla
+local isTBC = loader.isTBC
+local isForever = loader.isForever
 local GetSubZoneText = GetSubZoneText
 local IsEncounterInProgress = BigWigsLoader.IsEncounterInProgress
 local SetCVar = C_CVar.SetCVar
@@ -109,7 +112,7 @@ plugin.pluginOptions = {
 					desc = L.blockMoviesDesc,
 					width = "full",
 					order = 2,
-					hidden = isVanilla,
+					hidden = isVanilla or isTBC,
 				},
 				blockGarrison = {
 					type = "toggle",
@@ -117,7 +120,7 @@ plugin.pluginOptions = {
 					desc = L.blockFollowerMissionDesc,
 					width = "full",
 					order = 3,
-					hidden = isClassic,
+					hidden = isClassic or isForever,
 				},
 				blockGuildChallenge = {
 					type = "toggle",
@@ -125,7 +128,7 @@ plugin.pluginOptions = {
 					desc = L.blockGuildChallengeDesc,
 					width = "full",
 					order = 4,
-					hidden = isClassic,
+					hidden = isClassic or isForever,
 				},
 				blockSpellErrors = {
 					type = "toggle",
@@ -167,6 +170,7 @@ plugin.pluginOptions = {
 						L.blockTalkingHeadRaids,
 						L.blockTalkingHeadTimewalking,
 						L.blockTalkingHeadScenarios,
+						L.blockTalkingHeadDelves,
 					},
 					get = function(info, entry)
 						return plugin.db.profile[info[#info]][entry]
@@ -176,7 +180,7 @@ plugin.pluginOptions = {
 					end,
 					width = 2,
 					order = 9,
-					hidden = isClassic,
+					hidden = isClassic or isForever,
 				},
 				blockZoneInToasts = {
 					type = "toggle",
@@ -447,7 +451,9 @@ do
 					bbFrame.RegisterEvent(registeredToasts[i], "DISPLAY_EVENT_TOASTS")
 				end
 			end
-			self:RegisterEvent("TALKINGHEAD_REQUESTED")
+			if not isForever then
+				self:RegisterEvent("TALKINGHEAD_REQUESTED")
+			end
 		end
 
 		MuteSoundFile(567394) -- SOUNDKIT.RAID_BOSS_EMOTE_WARNING
@@ -519,6 +525,20 @@ do
 		[343]=true,[344]=true,[345]=true,[346]=true,[347]=true,[348]=true,[349]=true,[350]=true,[351]=true,
 		[352]=true,[353]=true,[354]=true,[355]=true,[356]=true,[357]=true,[358]=true,[359]=true,[360]=true,
 		[361]=true,[362]=true,[363]=true,[364]=true,[365]=true,[366]=true,[367]=true,[368]=true,[369]=true,
+	}
+	local basicWarnings = {
+		[337] = true, -- Flickering Spoils Will Manifest Upon Delve Completion
+		[338] = true, -- Shadowed Flickering Spoils Will Manifest Upon Delve Completion
+		[339] = true, -- A Flickergate Has Manifested Within
+		[370] = true, -- A Sanctified Banner Has Manifested Within
+		[371] = true, -- Grand Sanctified Spoils Will Manifest Upon Delve Completion
+		[372] = true, -- Sanctified Spoils Will Manifest Upon Delve Completion
+		[482] = true, -- Additional Bountiful Rewards Will Manifest Upon Delve Completion
+		[483] = true, -- Dundun Hides Within. Can You Find Him?
+		[490] = true, -- Additional Undercoin Reward Will Manifest Upon Delve Completion
+		[491] = true, -- Additional Voidlight Marl Reward Will Manifest Upon Delve Completion
+		[492] = true, -- Additional Decor Reward Will Manifest Upon Delve Completion
+		[493] = true, -- Additional Companion Experience Reward Will Manifest Upon Delve Completion
 	}
 	local nemesisBoxCounts = {0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4}
 	local GetNextToastToDisplay = C_EventToastManager and C_EventToastManager.GetNextToastToDisplay
@@ -663,18 +683,7 @@ do
 						tbl.subtitle = CL.other:format(L.newRespawnPoint, latestKill[3]) -- New Respawn Point: Boss Name
 						self:SimpleTimer(function() printMessage(self, tbl) end, 3) -- Delay a little after the boss kill
 					end
-				elseif tbl.eventToastID == 339 or tbl.eventToastID == 370 then -- Delve Spoils Within
-					-- 339: A Flickergate Has Manifested Within
-					-- 370: A Sanctified Banner Has Manifested Within
-					tbl.subtitle = tbl.title
-					tbl.title = nil
-					tbl.bwDuration = 3
-					printMessage(self, tbl)
-				elseif tbl.eventToastID == 337 or tbl.eventToastID == 338 or tbl.eventToastID == 371 or tbl.eventToastID == 372 then -- Delve Spoils Found
-					-- 337: Flickering Spoils Will Manifest Upon Delve Completion
-					-- 338: Shadowed Flickering Spoils Will Manifest Upon Delve Completion
-					-- 371: Grand Sanctified Spoils Will Manifest Upon Delve Completion
-					-- 372: Sanctified Spoils Will Manifest Upon Delve Completion
+				elseif basicWarnings[tbl.eventToastID] then -- Basic warnings with no customization
 					tbl.subtitle = tbl.title
 					tbl.title = nil
 					tbl.bwDuration = 3
@@ -791,13 +800,13 @@ do
 					KillEvent(RaidWarningFrame, "RAID_BOSS_WHISPER")
 				end
 			end
-			if self.db.profile.blockGarrison and not isClassic then
+			if self.db.profile.blockGarrison and not (isClassic or isForever) then
 				KillEvent(AlertFrame, "GARRISON_MISSION_FINISHED")
 				KillEvent(AlertFrame, "GARRISON_BUILDING_ACTIVATABLE")
 				KillEvent(AlertFrame, "GARRISON_FOLLOWER_ADDED")
 				KillEvent(AlertFrame, "GARRISON_RANDOM_MISSION_ADDED")
 			end
-			if self.db.profile.blockGuildChallenge and not isClassic then
+			if self.db.profile.blockGuildChallenge and not (isClassic or isForever) then
 				KillEvent(AlertFrame, "GUILD_CHALLENGE_COMPLETED")
 			end
 			if self.db.profile.blockSpellErrors then
@@ -1002,6 +1011,9 @@ do
 		[106402]=true,[106404]=true,[106406]=true,[106411]=true,[106412]=true,[106413]=true,
 		-- Freehold
 		[104684]=true,[104682]=true,[104685]=true,[104690]=true,
+		-- Kings' Rest
+		[106795]=true,[106140]=true,[106141]=true,[106142]=true,[102918]=true,[102919]=true,[102920]=true,
+		[106138]=true,
 		-- Operation: Mechagon
 		[132189]=true,[132190]=true,[132349]=true,[132350]=true,[132351]=true,[132352]=true,[132353]=true,
 		[132354]=true,[132355]=true,[132374]=true,[132375]=true,[132376]=true,[132377]=true,[132380]=true,
@@ -1013,6 +1025,9 @@ do
 		[106666]=true,[106667]=true,[106668]=true,[106669]=true,[106670]=true,[106671]=true,[113764]=true,
 		[113765]=true,[113766]=true,[107844]=true,[107845]=true,[107848]=true,[107851]=true,[107852]=true,
 		[107853]=true,[106655]=true,[102055]=true,[103182]=true,[103183]=true,[103184]=true,
+		-- Temple of Sethraliss
+		[107501]=true,[107502]=true,[107503]=true,[107493]=true,[107494]=true,[107495]=true,[107496]=true,
+		[107504]=true,[107505]=true,[107497]=true,[107498]=true,[107499]=true,[107500]=true,
 		-- The MOTHERLODE!!
 		[104611]=true,[106390]=true,[106392]=true,
 		-- The Underrot
@@ -1090,26 +1105,39 @@ do
 		[269139]=true,[269140]=true,[269141]=true,[269142]=true,[269143]=true,[269144]=true,[269145]=true,[269146]=true,
 		[269150]=true,[269152]=true,
 
+		-- Midnight/The Ring of Glory [Delve]
+		[360627]=3077,[360633]=3077,[360650]=3077,[360653]=3077,[360722]=3077,[360656]=3077,[361072]=3077,[360660]=3077,
+		[361078]=3077,[360661]=3077,[360662]=3077,[361080]=3077,[360664]=3077,[361081]=3077,[360666]=3077,
+		-- Midnight/Gnarldor Isle [Delve]
+		[360721]=3038,
 		-- Midnight/Den of Nalorakk [Dungeon]
 		[307905]=true,[307906]=true,[307907]=true,[307909]=true,[307910]=true,[307908]=true,[307900]=true,[307902]=true,
 		-- Midnight/Maisara Caverns [Dungeon]
 		[301692]=true,[301694]=true,[301695]=true,[301697]=true,[301732]=true,[301734]=true,[301735]=true,[301635]=true,
 		[301636]=true,[301637]=true,[301641]=true,
 		-- Midnight/The Blinding Vale [Dungeon]
-		[300142]=true,[300143]=true,[300145]=true,[300148]=true,[300152]=true,
+		[300146]=true,[300147]=true,[300142]=true,[300143]=true,[300145]=true,[300148]=true,[300152]=true,
 		-- Midnight/Nexus-Point Xenas [Dungeon]
 		[308122]=true,[308123]=true,
 		-- Midnight/Voidscar Arena [Dungeon]
 		[308433]=true,[308351]=true,
 		-- Midnight/Altar of Fangs [Dungeon]
 		[345108]=true,[344783]=true,[345112]=true,[344971]=true,[344862]=true,[344910]=true,[344908]=true,[344609]=true,[344660]=true,
-		[344969]=true,[345031]=true,[344973]=true,[344615]=true,[344896]=true,[345003]=true,[344719]=true,[344808]=true,
+		[344969]=true,[344967]=true,[344998]=true,[345031]=true,[344973]=true,[344615]=true,[344896]=true,[345003]=true,[344719]=true,
+		[344808]=true,[345109]=true,[345100]=true,[344840]=true,[344970]=true,
 		-- Midnight/The Voidspire [Raid]
 		[316005]=true,[316006]=true,[316007]=true,[316008]=true,[316009]=true,[316010]=true,[303419]=true,[303420]=true,[303421]=true,
 		-- Midnight/The Dreamrift [Raid]
 		[299649]=true,[299650]=true,[299651]=true,[299652]=true,[299653]=true,[299655]=true,[299656]=true,
+		-- Midnight/The Venomous Abyss [Raid]
+		[344934]=3004,[344966]=3004,
+	}
+	local talkingHeadsWithConditions = {
+		-- Midnight/Murder Row [Dungeon]
+		[129619]=function(instanceID, soundKitId) return instanceID == 2813 and soundKitId == 0 end, -- Silent talking head with text
 	}
 
+	-- Normal & Heroic Dungeons (1-off), Mythic & Mythic+ Dungeons (2-on), Raids (3-on), Timewalking (4-off), Scenarios (5-on), Delves (6-on)
 	local lookup = {
 		[1] = 1, -- Normal Dungeon
 		[2] = 1, -- Heroic Dungeon
@@ -1122,20 +1150,31 @@ do
 		[24] = 4, -- Timewalking Dungeon
 		[152] = 5, -- Visions of N'Zoth
 		[205] = 1, -- Follower Dungeon
+		[208] = 6, -- Delves
+		[233] = 3, -- Mythic (Flexible 15-25 player raids)
+		[250] = 3, -- World (Lair bosses on retail wow)
 	}
 	local TalkingHeadLineInfo = C_TalkingHead and C_TalkingHead.GetCurrentLineInfo
 	function plugin:TALKINGHEAD_REQUESTED()
-		local _, _, diff = GetInstanceInfo()
+		local _, _, diff, _, _, _, _, instanceID = GetInstanceInfo()
 		local entry = lookup[diff]
 		if entry then
-			local _, _, soundKitId = TalkingHeadLineInfo()
-			if known[soundKitId] then
+			local displayInfoID, _, soundKitId = TalkingHeadLineInfo()
+			if known[soundKitId] == instanceID or known[soundKitId] == true then
 				if self.db.profile.blockTalkingHeads[entry] and TalkingHeadFrame and TalkingHeadFrame:IsShown() then
 					TalkingHeadFrame:Hide()
 				end
 				self:Debug("BlockedTalkingHead", soundKitId)
 			else
-				self:Debug("NewTalkingHead", TalkingHeadLineInfo())
+				local condition = talkingHeadsWithConditions[displayInfoID]
+				if condition and condition(instanceID, soundKitId) then
+					if self.db.profile.blockTalkingHeads[entry] and TalkingHeadFrame and TalkingHeadFrame:IsShown() then
+						TalkingHeadFrame:Hide()
+					end
+					self:Debug("BlockedTalkingHead+", displayInfoID, soundKitId, instanceID)
+				else
+					self:Debug("NewTalkingHead", TalkingHeadLineInfo())
+				end
 			end
 		end
 	end
@@ -1173,6 +1212,7 @@ do
 		[1034] = true, -- [The War Within/Manaforge Omega][Raid] clicking the portal after Dimensius defeat
 		[1049] = function() return latestKill[2] == 3181 and GetTime()-latestKill[1] < 8 end, -- [Midnight/The Voidspire][Raid] Crown of the Cosmos defeat, exclude manual activation
 		[1050] = function() return latestKill[2] == 3183 and GetTime()-latestKill[1] < 8 end, -- [Midnight/March on Quel'Danas][Raid] Midnight Falls defeat, exclude manual activation
+		[1065] = true, -- [Midnight/The Venomous Abyss][Raid] Ula'tek defeat
 	}
 
 	function plugin:PLAY_MOVIE(_, id)

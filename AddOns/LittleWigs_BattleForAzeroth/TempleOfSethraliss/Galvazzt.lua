@@ -6,7 +6,7 @@ local mod, CL = BigWigs:NewBoss("Galvazzt", 1877, 2144)
 if not mod then return end
 mod:RegisterEnableMob(133389)
 mod:SetEncounterID(2126)
-if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
+if mod:Retail() then -- Midnight+
 	mod:SetRespawnTime(30)
 else
 	mod:SetRespawnTime(25)
@@ -50,7 +50,7 @@ end
 
 local lightningSpireCount = 1
 local inductionCount = 1
-local count26 = 1
+local count22 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -58,7 +58,7 @@ local backupBars = {}
 -- Midnight Renames
 --
 
-if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
+if mod:Retail() then -- Midnight+
 	mod:SetRenames({
 		[1291618] = {1291618}, -- Lightning Spire
 		[1309525] = {1309525}, -- Induction
@@ -66,10 +66,22 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if mod:Retail() then -- Midnight+
+	mod:SetAuraData({
+		{266923, soundOnApplied = "info", tip = CL.debuffWalkIntoObjectNote:format(mod:SpellName(1291618))}, -- Galvanize
+		{1291815, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Induction Field
+		{266512, duration = 20, tip = CL.debuffFailureGroupSoakNote:format(mod:SpellName(1291618))}, -- Consume Charge
+	})
+end
+
+--------------------------------------------------------------------------------
 -- Midnight Initialization
 --
 
-if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
+if mod:Retail() then -- Midnight+
 	function mod:GetOptions()
 		return {
 			1291618, -- Lightning Spire
@@ -84,7 +96,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.1
 	function mod:OnEncounterStart()
 		lightningSpireCount = 1
 		inductionCount = 1
-		count26 = 1
+		count22 = 1
 		activeBars = {}
 		backupBars = {}
 		if self:ShouldShowBars() then
@@ -109,9 +121,9 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	if duration == 6 or (duration == 26 and count26 % 2 == 1) then -- Lightning Spire
+	if duration == 5 or (duration == 22 and count22 % 2 == 1) then -- Lightning Spire
 		barInfo = self:LightningSpireTimeline(eventInfo)
-	elseif duration == 24 or (duration == 26 and count26 % 2 == 0) then -- Induction
+	elseif duration == 20 or (duration == 22 and count22 % 2 == 0) then -- Induction
 		barInfo = self:InductionTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
@@ -125,8 +137,8 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if barInfo then
 		activeBars[eventInfo.id] = barInfo
 	end
-	if duration == 26 then
-		count26 = count26 + 1
+	if duration == 22 then
+		count22 = count22 + 1
 	end
 end
 
@@ -183,7 +195,7 @@ function mod:LightningSpireTimeline(eventInfo) -- Lightning Spire
 		msg = barText,
 		key = 1291618,
 		callback = function()
-			self:StopBlizzMessages(1) -- TODO confirm (emote?)
+			self:StopBlizzMessages(1)
 			self:Message(1291618, "yellow", barText)
 			self:PlaySound(1291618, "info")
 		end

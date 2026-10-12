@@ -664,6 +664,14 @@ end
 fieldConverters.sourceID = function(group, value)
 	CacheField(group, "sourceID", value);
 end
+-- fieldConverters.c_s = function(group, sourceIDs)
+-- 	local __subcache = {parent=group}
+-- 	group.__subcache = __subcache
+-- 	for i=1,#sourceIDs do
+-- 		CacheField(__subcache, "sourceID", sourceIDs[i])
+-- 	end
+-- 	group.c_s = nil
+-- end
 
 -- Now that we have the runners and post scripts, we can declare the CacheFields method.
 --local GetTimePreciseSec = GetTimePreciseSec;
@@ -744,6 +752,10 @@ local function cacheCreatureID(group, creatureID)
 		CacheField(group, "creatureID", creatureID);
 	end
 end
+local function cacheQuestStarterItem(group, qsItemID)
+	CacheField(group, "itemIDAsCost", qsItemID);
+	CacheField(group, "qItemID", qsItemID);
+end
 fieldConverters.creatureID = cacheCreatureID;
 fieldConverters.npcID = cacheCreatureID;
 fieldConverters.crs = function(group, value)
@@ -754,6 +766,11 @@ end
 fieldConverters.qgs = function(group, value)
 	for i=1,#value do
 		cacheCreatureID(group, value[i]);
+	end
+end
+fieldConverters.qss = function(group, value)
+	for i=1,#value do
+		cacheQuestStarterItem(group, value[i])
 	end
 end
 
@@ -784,17 +801,14 @@ local providerTypeConverters = {
 	["c"] = function(group, providerID)
 		CacheField(group, "currencyIDAsCost", providerID);
 	end,
-	["i"] = function(group, providerID, index)
-		CacheField(group, "itemIDAsCost", providerID);
-		CacheField(group, "qItemID", providerID);
-	end,
+	["i"] = cacheQuestStarterItem,
 };
-local function cacheProvider(group, provider, index)
-	providerTypeConverters[provider[1]](group, provider[2], index);
+local function cacheProvider(group, provider)
+	providerTypeConverters[provider[1]](group, provider[2]);
 end
 fieldConverters.providers = function(group, value)
 	for i=1,#value do
-		cacheProvider(group, value[i], i);
+		cacheProvider(group, value[i]);
 	end
 end
 
@@ -835,7 +849,10 @@ fieldConverters.guildAchievementID = cacheAchievementID;
 end
 do	-- HeaderID Key Cache
 -- CRIEVE NOTE: I'm not sure if this one super necessary, maybe only for debugging?
--- headerID is used by a small amount of symlinks as well currently
+-- headerID is used by many pvp sub routine symlinks still
+-- potentially could slap NPC providers on every group of Items sold by a given vendor and NPC Filler would just handle it
+-- plus it would show the Source information for the Header
+-- however it would be nice to somehow automate or batch the relationship between vendor NPCs and their provided groups
 local function cacheHeaderID(group, headerID)
 	CacheField(group, "headerID", headerID);
 end
@@ -936,35 +953,68 @@ fieldConverters.qis = function(group, value)		-- Referenced in Modules/Search
 		CacheField(group, "qItemID", value[i])
 	end
 end
-
--- These are used to provide sourcePaths for the various types:
--- Also prevents these Things from thinking they are 'missing' since it allows searching for themselves
--- If some day we want sourcePath to be more dynamic, we can do that in the InformationType.
-fieldConverters.criteriaID = function(group, value)
-	CacheField(group, "criteriaID", value);
-end
-fieldConverters.decorID = function(group, value)
-	CacheField(group, "decorID", value);
-end
-fieldConverters.illusionID = function(group, value)
-	CacheField(group, "illusionID", value);
-end
-fieldConverters.titleID = function(group, value)
-	CacheField(group, "titleID", value);
-end
-
--- Used by tons of symlinks that I don't have time before expac to try and massage into using other search keys/symlinks
--- encounterID is primarily used by World Bosses, but searching by NPCID doesn't match a field on the encounter since they use 'crs'
--- and adjusting symlink logic to additionally do more checks would slow it down
-fieldConverters.encounterID = function(group, value)
-	CacheField(group, "encounterID", value);
-end
--- expansionID is used by many items which are containers for expansion-wide content availability
-fieldConverters.expansionID = function(group, value)
-	CacheField(group, "expansionID", value);
+-- symselector will make it easier to select specific headers when many share the same ID without having to traverse huge grouping selections
+fieldConverters.symselector = function(group, value)
+	CacheField(group, "symselector", value);
 end
 end
 
+do	-- Async Runner keys
+local Runner = app.FunctionRunner
+app.AddEventHandler("OnInit", function() Runner.Run() end)
+local function CheckGroupSourceQuestsForUnlock(group)
+	local sqs = group.sourceQuests
+	if not sqs then return end	-- this should be verified by parser
+
+	local IsQuestFlaggedCompleted = app.IsQuestFlaggedCompleted
+	local req = group.sqreq or #sqs
+	for i=1,#sqs do
+		if IsQuestFlaggedCompleted(sqs[i]) then
+			req = req - 1
+		end
+	end
+	if req <= 0 then
+		app.AssignFieldValue(group, "u", nil)
+	end
+end
+local ProviderTypeUnlocks = {
+	i = function(id)
+		return (app.WOWAPI.GetItemCount(id, true, nil, true, true) or 0) > 0
+	end,
+	n = app.EmptyFunction,
+	o = app.EmptyFunction,
+	s = function(id)
+		return app.WOWAPI.IsSpellKnown(id)
+	end,
+}
+local function CheckGroupProvidersForUnlock(group)
+	local ps = group.providers
+	if not ps then return end	-- this should be verified by parser
+
+	local p
+	local req = #ps
+	for i=1,#ps do
+		p = ps[i]
+		if ProviderTypeUnlocks[p[1]](p[2]) then
+			req = req - 1
+		end
+	end
+	if req <= 0 then
+		app.AssignFieldValue(group, "u", nil)
+		app.DirectGroupUpdate(group)
+	end
+end
+-- Removes the unobtainable marker from a group if the character has completed the necessary sourceQuests linked to the group
+fieldConverters.u_sqs = function(group, value)
+	Runner.Queue(CheckGroupSourceQuestsForUnlock, group)
+	group.u_sqs = nil
+end
+-- Removes the unobtainable marker from a group if the character has available all the providers linked to the group
+fieldConverters.u_providers = function(group, value)
+	Runner.Queue(CheckGroupProvidersForUnlock, group)
+	group.u_providers = nil
+end
+end
 --[[
 do	-- Chopping Block
 fieldConverters.achievementCategoryID = function(group, value)
@@ -972,9 +1022,6 @@ fieldConverters.achievementCategoryID = function(group, value)
 end
 fieldConverters.heirloomUnlockID = function(group, value)
 	CacheField(group, "heirloomUnlockID", value);
-end
-fieldConverters.pvprankID = function(group, value)
-	CacheField(group, "pvprankID", value);
 end
 fieldConverters.raceID = function(group, value)
 	CacheField(group, "raceID", value);

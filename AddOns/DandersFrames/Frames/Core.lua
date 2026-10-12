@@ -20,6 +20,10 @@ local addonName, DF = ...
 -- Now frames are managed by SecureGroupHeaderTemplate, so these use
 -- proxy tables that dynamically resolve via the header-based getters.
 -- This preserves the API for external addons using AllowAddOnTableAccess.
+-- (CreatePartyFrame / CreateRaidFrame themselves were deleted 2026-07-25 — by then
+--  they were thin wrappers over DF:CreateUnitFrame with no callers left. The three
+--  lines above are kept deliberately, as history: they are what the proxy tables
+--  below are standing in for.)
 DF.playerFrame = nil  -- Updated by Headers.lua OnAttributeChanged when unit=="player"
 DF.partyFrames = setmetatable({}, {
     __index = function(_, k)
@@ -73,6 +77,31 @@ end
 -- Export for use in other files
 DF.GetSafeHealthPercent = GetSafeHealthPercent
 
+-- ============================================================
+-- THE ONE SMOOTHED SetValue
+-- The 12.0.5 StatusBar interpolation or a plain write, chosen by an ALREADY-RESOLVED
+-- flag -- resolved, because the callers disagree about where the flag comes from and
+-- they are each right: the health/missing-health pair reads db.smoothBars off the
+-- frame's own resolved db, the resource bar has its own resourceBarSmooth key, and
+-- DF.SetBarValue (Frames/Colors.lua) takes an explicit override for exactly that. Only
+-- the BRANCH is shared, so no caller's db resolution changes.
+--   This branch had been hand-written at five sites and the preview's ANIMATION ticker
+-- was the one that never got it: an animated test frame wrote a bare SetValue while its
+-- own missing-health companion smoothed, so the two halves of one bar moved on different
+-- rules and Smooth Bar Animation read as doing nothing in test mode (Aphoex, 2026-08-14).
+-- `value` is passed straight through and never read, so a SECRET is safe here.
+-- ============================================================
+local function SetBarValueSmoothed(bar, value, smoothEnabled)
+    if not bar or not bar.SetValue then return end
+    if smoothEnabled and Enum and Enum.StatusBarInterpolation
+        and Enum.StatusBarInterpolation.ExponentialEaseOut then
+        bar:SetValue(value, Enum.StatusBarInterpolation.ExponentialEaseOut)
+    else
+        bar:SetValue(value)
+    end
+end
+DF.SetBarValueSmoothed = SetBarValueSmoothed
+
 -- Helper to set health bar value safely
 -- Uses CurveConstants.ScaleTo100 for the bar value, then delegates
 -- threshold fading to HealthFade.lua's curve-based system.
@@ -92,13 +121,7 @@ local function SetHealthBarValue(bar, unit, frame)
     else
         db = DF.GetDB and DF:GetDB()
     end
-    local smoothEnabled = db and db.smoothBars
-
-    if smoothEnabled and Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut then
-        bar:SetValue(pct, Enum.StatusBarInterpolation.ExponentialEaseOut)
-    else
-        bar:SetValue(pct)
-    end
+    SetBarValueSmoothed(bar, pct, db and db.smoothBars)
 
     -- Health threshold fading (curve-based, no Lua-side secret comparison)
     if frame then
@@ -111,20 +134,35 @@ end
 -- Export for use in other files
 DF.SetHealthBarValue = SetHealthBarValue
 
+-- Feed a DUPLICATE / mirror StatusBar the same SECRET health percent as the real bar,
+-- render-side only (SetMinMaxValues + SetValue pass the secret straight through — never
+-- read or branched). Value passthrough ONLY: unlike SetHealthBarValue it does NOT re-run
+-- health-threshold fading (UpdateHealthFade). Smoothing mirrors the real bar's per-mode
+-- smoothBars setting so the mirror's fill motion tracks the real bar. Used by the Aura
+-- Designer filled health-mirror overlay (AuraDesigner/Factory.lua). A nil bar is a no-op.
+-- (Removed 2026-08-04) MirrorHealthValue + its export. It fed a StatusBar parented
+-- under an aura slot, which DenyTaintedAccessWhenAurasAreSecret forbids outright --
+-- every call was refused in game. The AD health-bar indicator now anchors a texture
+-- to the real bar's fill texture instead, which needs no feed at all. See the HEALTH
+-- FILL COVER note in Frames/AuraContainer.lua.
+
 -- Helper to set missing health bar value safely
 -- Uses UnitHealthMissing API which is safe with secret values
 -- IMPORTANT: We pass values directly to StatusBar APIs without arithmetic
+-- ★ SHARED WITH THE PREVIEW. UpdateTestFrame used to restate this whole function
+-- (~55 lines: value, texture, all four colour modes) because every read here is a
+-- unit API and a test frame carries a REAL token, so live's reads would answer about
+-- an actual group member. The preview stamps (dfHealthPct / dfIsDead / dfClassToken)
+-- replace exactly those reads and nothing else -- a DATA fork, not a second renderer.
+-- (Audit, 2026-08-07.)
 local function SetMissingHealthBarValue(bar, unit, frame)
     if not bar then return end
-    
-    -- Get the appropriate db for this frame
-    local db
-    if frame and frame.isRaidFrame then
-        db = DF.GetRaidDB and DF:GetRaidDB()
-    else
-        db = DF.GetDB and DF:GetDB()
-    end
-    
+
+    -- ☠ WAS isRaidFrame ? raidDB : partyDB, which skips the pinned-set resolution
+    -- every other renderer goes through. GetFrameDB is that resolver.
+    local db = (frame and DF.GetFrameDB and DF:GetFrameDB(frame))
+        or (DF.GetDB and DF:GetDB())
+
     local backgroundMode = db and db.backgroundMode or "BACKGROUND"
     
     -- Only show if mode includes missing health
@@ -133,27 +171,25 @@ local function SetMissingHealthBarValue(bar, unit, frame)
         return
     end
     
-    -- Use UnitHealthMissing API - safe with secret values
-    -- Second param true means use predicted/displayable value
-    -- CRITICAL: Do NOT do arithmetic on these values - pass directly to StatusBar
-    local missingHealth = UnitHealthMissing(unit, true)
-    local maxHealth = UnitHealthMax(unit)
-    
-    -- Set bar range using maxHealth, value using missingHealth
-    -- StatusBar handles the math internally (safe with secret values)
-    bar:SetMinMaxValues(0, maxHealth)
-    
-    local smoothEnabled = db and db.smoothBars
-    if smoothEnabled and Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut then
-        bar:SetValue(missingHealth, Enum.StatusBarInterpolation.ExponentialEaseOut)
+    -- The preview has a plain fraction; live has secret values.
+    -- CRITICAL on the live branch: do NOT do arithmetic on these -- pass them straight
+    -- to the StatusBar, which does the math internally.
+    local testPct = frame and frame.dfHealthPct
+    local missingHealth
+    if testPct then
+        bar:SetMinMaxValues(0, 1)
+        missingHealth = 1 - testPct
     else
-        bar:SetValue(missingHealth)
+        missingHealth = UnitHealthMissing(unit, true)
+        bar:SetMinMaxValues(0, UnitHealthMax(unit))
     end
-    
+
+    SetBarValueSmoothed(bar, missingHealth, db and db.smoothBars)
+
     -- Update texture before color (SetStatusBarTexture resets vertex color)
     local texture = db and db.missingHealthTexture
     if not texture or texture == "" then
-        texture = db and db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar"
+        texture = db and db.healthTexture or DF.STOCK_BAR_TEXTURE
     end
     DF:SafeSetStatusBarTexture(bar, texture)
 
@@ -162,7 +198,15 @@ local function SetMissingHealthBarValue(bar, unit, frame)
     local r, g, b, a
     
     -- Check for dead/offline state with custom dead color enabled
-    local isDeadOrOffline = unit and UnitExists(unit) and (UnitIsDeadOrGhost(unit) or not UnitIsConnected(unit))
+    local isDeadOrOffline
+    if frame and frame.dfIsDead ~= nil then
+        isDeadOrOffline = frame.dfIsDead
+    else
+        -- Offline term gated to players — an NPC has no connection (#989).
+        isDeadOrOffline = unit and UnitExists(unit)
+            and (UnitIsDeadOrGhost(unit)
+                or (UnitIsPlayer(unit) and not UnitIsConnected(unit)))
+    end
     local useDeadColor = isDeadOrOffline and db.fadeDeadFrames and db.fadeDeadUseCustomColor
     
     if useDeadColor then
@@ -170,6 +214,18 @@ local function SetMissingHealthBarValue(bar, unit, frame)
         local c = db.fadeDeadBackgroundColor or {r = 0.3, g = 0, b = 0}
         r, g, b = c.r, c.g, c.b
         a = db.fadeDeadBackground or 0.4
+    elseif colorMode == "PERCENT" and testPct then
+        -- Preview: the same gradient, resolved from the stamped fraction. The live
+        -- branch below cannot run here -- GetCurveForUnit + UnitHealthPercent need a
+        -- real unit, and a test frame's token points at someone else.
+        local color = DF:GetHealthGradientColor(testPct, db,
+            frame and frame.dfClassToken, "missingHealthColor")
+        if color then
+            r, g, b = color.r, color.g, color.b
+        else
+            r, g, b = 0.5, 0, 0
+        end
+        a = db.missingHealthGradientAlpha or 0.8
     elseif colorMode == "PERCENT" and unit and UnitExists(unit) then
         -- Use health gradient curve
         local applied = false
@@ -187,9 +243,10 @@ local function SetMissingHealthBarValue(bar, unit, frame)
             r, g, b = 0.5, 0, 0
             a = db.missingHealthGradientAlpha or 0.8
         end
-    elseif colorMode == "CLASS" and unit and UnitExists(unit) then
+    elseif colorMode == "CLASS" and ((frame and frame.dfClassToken) or (unit and UnitExists(unit))) then
         -- Use class color
-        local _, class = UnitClass(unit)
+        local class = frame and frame.dfClassToken
+        if not class then class = select(2, UnitClass(unit)) end
         local classColor = DF:GetClassColor(class)
         if classColor then
             r, g, b = classColor.r, classColor.g, classColor.b
@@ -213,6 +270,100 @@ end
 DF.SetMissingHealthBarValue = SetMissingHealthBarValue
 
 -- ============================================================
+-- HEALTH TEXT
+-- ============================================================
+-- ★ THE ONE LEGACY HEALTH-TEXT FORMATTER. There were FOUR: Frames/Update.lua wrote
+-- it out twice verbatim, and TestMode wrote two more that disagreed with them and with
+-- each other -- different default format, a hardcoded "%%" that ignored Hide % Symbol,
+-- a different DEFICIT sign test, and two format aliases (CURRENT_MAX, CURRENT_PERCENT)
+-- that only the preview rendered even though old profiles can still hold them.
+--
+-- ⚠ The whole subsystem is parked, not dead: DF:IsLegacyTextHidden returns a hardcoded
+-- true for every non-pet frame, so nothing here reaches the screen today. The per-profile
+-- expression it replaced is commented out directly above it. Parked code that exists in
+-- four disagreeing copies is exactly what comes back wrong when the switch flips.
+--
+-- The preview supplies numbers through stamps; live reads the unit. Values from the unit
+-- APIs may be SECRET -- pass them straight to SetFormattedText("%%s", ...), never compare
+-- or do arithmetic on them. (Audit, 2026-08-07.)
+function DF:ApplyHealthText(frame, db, hideLegacyText)
+    local fs = frame and frame.healthText
+    if not fs then return end
+
+    local fmt = db.healthTextFormat or "PERCENT"
+    if hideLegacyText or fmt == "NONE" then
+        fs:Hide()
+        return
+    end
+
+    local unit = frame.unit
+    local testPct = frame.dfHealthPct
+    local abbreviate = db.healthTextAbbreviate and AbbreviateNumbers
+
+    if fmt == "PERCENT" then
+        local pct = testPct and (testPct * 100) or DF.GetSafeHealthPercent(unit)
+        fs:SetFormattedText(db.healthTextHidePercent and "%.0f" or "%.0f%%", pct)
+
+    elseif fmt == "CURRENT" then
+        local curr = testPct and frame.dfTestCurrentHealth or UnitHealth(unit, true)
+        if curr then
+            if abbreviate then
+                fs:SetText(AbbreviateNumbers(curr))
+            else
+                fs:SetFormattedText("%s", curr)
+            end
+        end
+
+    elseif fmt == "DEFICIT" then
+        local deficit
+        if testPct then
+            deficit = (frame.dfTestMaxHealth or 0) - (frame.dfTestCurrentHealth or 0)
+            if deficit <= 0 then deficit = nil end
+        else
+            deficit = UnitHealthMissing(unit, true)
+        end
+        if deficit then
+            if not testPct and C_StringUtil and C_StringUtil.TruncateWhenZero and C_StringUtil.WrapString then
+                fs:SetText(C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(deficit), "-"))
+                if abbreviate and fs:GetText() then
+                    fs:SetFormattedText("-%s", AbbreviateNumbers(deficit))
+                end
+            elseif abbreviate then
+                fs:SetFormattedText("-%s", AbbreviateNumbers(deficit))
+            else
+                fs:SetFormattedText("-%s", deficit)
+            end
+        else
+            fs:SetText("")
+        end
+
+    elseif fmt == "CURRENTMAX" or fmt == "CURRENT_MAX" then
+        local curr = testPct and frame.dfTestCurrentHealth or UnitHealth(unit, true)
+        local maxHp = testPct and frame.dfTestMaxHealth or UnitHealthMax(unit, true)
+        if curr and maxHp then
+            if abbreviate then
+                fs:SetFormattedText("%s/%s", AbbreviateNumbers(curr), AbbreviateNumbers(maxHp))
+            else
+                fs:SetFormattedText("%s/%s", curr, maxHp)
+            end
+        end
+
+    elseif fmt == "CURRENT_PERCENT" then
+        -- Legacy stored value; TextDesigner/Migration.lua still translates it, so a
+        -- profile can hold it. Live used to fall through and leave whatever text was
+        -- there from the previous format.
+        local curr = testPct and frame.dfTestCurrentHealth or UnitHealth(unit, true)
+        local pct = testPct and (testPct * 100) or DF.GetSafeHealthPercent(unit)
+        local pctFmt = db.healthTextHidePercent and " %.0f" or " %.0f%%"
+        if curr then
+            fs:SetFormattedText("%s" .. pctFmt, abbreviate and AbbreviateNumbers(curr) or curr, pct)
+        end
+    end
+
+    fs:Show()
+end
+
+-- ============================================================
 -- PIXEL-PERFECT SCALING
 -- ============================================================
 
@@ -226,7 +377,21 @@ function DF:UpdatePixelScale()
     local uiScale = UIParent:GetEffectiveScale()
     -- WoW's reference resolution is 768 pixels high
     local pixelScale = 768 / physicalHeight
-    cachedPixelScale = pixelScale / uiScale
+    local newScale = pixelScale / uiScale
+    -- When the value actually CHANGES with a previous cache in place, every
+    -- pixel-snapped size already baked (aura container borders / art insets /
+    -- quantized layouts) was computed with the stale value — at login UIParent's
+    -- scale settles AFTER the first builds. The factory coSigs carry a
+    -- pixel-scale token, so a layout invalidation makes the next drive restyle
+    -- everything with the fresh value (exactly what a manual settings toggle
+    -- did). Deferred a frame: this can fire mid-event-storm during loading.
+    local changed = cachedPixelScale ~= nil and math.abs(cachedPixelScale - newScale) > 1e-6
+    cachedPixelScale = newScale
+    if changed and C_Timer and C_Timer.After then
+        C_Timer.After(0, function()
+            if DF.InvalidateAuraLayout then pcall(function() DF:InvalidateAuraLayout() end) end
+        end)
+    end
 end
 
 -- Get the cached pixel scale (calculates if not yet cached)
@@ -255,42 +420,6 @@ function DF:PixelPerfectThickness(value)
     return result
 end
 
--- Adjust size and scale together to ensure pixel-perfect rendering with borders
--- The key insight: SetScale scales EVERYTHING including border thickness
--- So a 1px border at scale 1.15 becomes 1.15px which won't render cleanly
--- Solution: Calculate final size, set that directly, and use scale=1.0
--- Returns: finalSize (to use with SetSize), scale (always 1.0), adjustedBorder
-function DF:PixelPerfectSizeAndScaleForBorder(size, iconScale, borderThickness)
-    local pixelScale = self:GetPixelScale()
-    
-    -- Calculate the desired final rendered size (what the user expects to see)
-    local desiredFinalSize = size * iconScale
-    
-    -- Snap border to nearest pixel (minimum 1 pixel if > 0)
-    local borderPixels = math.floor(borderThickness / pixelScale + 0.5)
-    if borderThickness > 0 and borderPixels < 1 then
-        borderPixels = 1
-    end
-    local ppBorder = borderPixels * pixelScale
-    
-    -- Snap the final size to nearest pixel
-    local finalSizePixels = math.floor(desiredFinalSize / pixelScale + 0.5)
-    
-    -- Calculate content area (what's left after borders on both sides)
-    local contentPixels = finalSizePixels - (2 * borderPixels)
-    
-    -- If content would be less than 1 pixel, increase size
-    if contentPixels < 1 then
-        contentPixels = 1
-        finalSizePixels = contentPixels + (2 * borderPixels)
-    end
-    
-    local ppFinalSize = finalSizePixels * pixelScale
-    
-    -- Return: the pixel-perfect final size, scale=1.0 (no scaling), and border
-    -- By using scale=1.0, the border stays at exactly the specified pixel width
-    return ppFinalSize, 1.0, ppBorder
-end
 
 -- Nudge an already-anchored, SINGLE-point frame onto the physical pixel grid by
 -- shifting its anchor offset by the sub-pixel remainder (<=0.5px). A 1px DF.Border
@@ -346,6 +475,21 @@ pixelScaleFrame:SetScript("OnEvent", function()
         if DF.UpdateRaidLayout then
             DF:UpdateRaidLayout()
         end
+    end
+end)
+-- Login settle net (own frame — the handler above full-refreshes on ANY of its
+-- events, which we don't want per loading screen): UI_SCALE_CHANGED doesn't
+-- always fire for the scale UIParent lands on during loading, so the first
+-- builds can bake pixel-snapped values with a scale that's stale by the time
+-- the world is up — and nothing restyled them (field-caught: aura icon borders
+-- uneven after every reload, perfect after any settings toggle). Re-derive
+-- shortly after entering world; UpdatePixelScale invalidates the aura layout
+-- only when the value actually CHANGED, so the quiet case costs nothing.
+local pixelSettleFrame = CreateFrame("Frame")
+pixelSettleFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+pixelSettleFrame:SetScript("OnEvent", function()
+    if C_Timer and C_Timer.After then
+        C_Timer.After(1.5, function() DF:UpdatePixelScale() end)
     end
 end)
 
@@ -425,29 +569,6 @@ function DF:FormatNumber(num)
     return tostring(num)
 end
 
--- Get duration text color based on remaining percentage (for test mode)
--- Returns r, g, b values matching the color curve used for live frames
--- 0% = red, 30% = orange, 50% = yellow, 100% = green
-function DF:GetDurationColorByPercent(percent)
-    if not percent then return 1, 1, 1 end
-    
-    -- Clamp to 0-1 range
-    percent = math.max(0, math.min(1, percent))
-    
-    if percent < 0.3 then
-        -- Red to Orange (0% to 30%)
-        local t = percent / 0.3
-        return 1, 0.5 * t, 0
-    elseif percent < 0.5 then
-        -- Orange to Yellow (30% to 50%)
-        local t = (percent - 0.3) / 0.2
-        return 1, 0.5 + 0.5 * t, 0
-    else
-        -- Yellow to Green (50% to 100%)
-        local t = (percent - 0.5) / 0.5
-        return 1 - t, 1, 0
-    end
-end
 
 -- ============================================================
 -- EXTERNAL ADDON API
@@ -736,4 +857,18 @@ function DF:RefreshIconPreviews()
     local list = self.iconPreviewRefreshers
     if not list then return end
     for i = 1, #list do list[i]() end
+end
+
+-- Precomputed secure-header child attribute names: CHILD_ATTR[i] == "child"..i.
+--
+-- Header iteration is written as `header:GetAttribute("child" .. i)`, which is
+-- fine once but not inside per-unit event handlers -- the pinned-frame lookup
+-- alone rebuilds up to 80 of these strings on every UNIT_HEALTH, UNIT_POWER and
+-- UNIT_AURA. Indexing a ready table is a hash lookup instead of a concat.
+--
+-- Only the hot scans use this. The ~80 cold sites (setup, options, one-off
+-- sweeps) still concatenate, which reads better and costs nothing there.
+DF.CHILD_ATTR = {}
+for i = 1, 40 do
+    DF.CHILD_ATTR[i] = "child" .. i
 end

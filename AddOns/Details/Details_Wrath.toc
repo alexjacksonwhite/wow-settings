@@ -1,11 +1,11 @@
-## Interface: 30405, 38000
+## Interface: 30405, 38002
 ## Title: Details! Damage Meter
 ## Notes: Essential tool to impress that chick in your raid.
 ## Notes-ruRU: Анализирует сражение в реальном времени, предоставляя игрокам чистые визуальные данные
 ## SavedVariables: _detalhes_global, __details_backup
 ## SavedVariablesPerCharacter: _detalhes_database
 ## OptionalDeps: Ace3, LibSharedMedia-3.0, LibWindow-1.1, LibDBIcon-1.0, NickTag-1.0, LibDataBroker-1.1, LibItemUpgradeInfo-1.0, LibGroupInSpecT-1.1, LibGraph-2.0
-## Version: #Details.20260707.15250.172
+## Version: #Details.20260918.15280.172
 ## IconTexture: Interface\AddOns\Details\images\minimap
 
 #@no-lib-strip@
@@ -29,6 +29,7 @@ Definitions.lua
 boot.lua
 indent.lua
 functions\util.lua
+functions\rowtexts.lua
 functions\mixin.lua
 API.lua
 textures.lua
@@ -71,6 +72,7 @@ functions\textures.lua
 functions\commentator.lua
 functions\chat_embed.lua
 functions\storage.lua
+functions\storage_scheduler.lua
 
 core\parser_nocleu.lua
 

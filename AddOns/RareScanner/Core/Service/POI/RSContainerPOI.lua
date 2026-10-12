@@ -64,6 +64,8 @@ function RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alrea
 		POI.Texture = RSConstants.PINK_CONTAINER_TEXTURE
 	elseif (not POI.isDiscovered) then
 		POI.Texture = RSConstants.RED_CONTAINER_TEXTURE
+	--elseif (containerInfo and containerInfo.repeatable) then
+	--	POI.Texture = RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE
 	else
 		POI.Texture = RSConstants.NORMAL_CONTAINER_TEXTURE
 	end
@@ -201,6 +203,12 @@ local function IsContainerPOIFiltered(containerID, mapID, containerInfo, vignett
 			RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Parte de logro completa.", containerID))
 			return true
 		end
+	end
+	
+	-- Skip if its repeatable container
+	if (containerInfo and containerInfo.repeatable and RSConfigDB.IsRepeatableContainerFilterEnabled()) then
+		RSLogger:PrintDebugMessageEntityID(containerID, string.format("Saltado Contenedor [%s]: Repetible y filtrado.", containerID))
+		return true
 	end
 	
 	-- Skip if it requires a renown level

@@ -1,5 +1,12 @@
 local addonName, DF = ...
 
+-- Header tracing, routed to the debug console's HEADERS category. This was 68
+-- inline `if DF.debugHeaders then print(...) end` guards behind a chat-only
+-- toggle; funnelling them through one printer makes the console the single
+-- place to turn header logging on or off, and puts the output in the copyable
+-- log instead of the chat frame.
+local headerDebug = DF:MakeDebugPrinter("HEADERS")
+
 -- ============================================================
 -- SECURE GROUP HEADER MANAGEMENT
 -- Manages SecureGroupHeaderTemplate for party/raid frames
@@ -157,7 +164,8 @@ local unitLeaderCache = nil -- tracks current leader unit (single value, not tab
 -- DandersFrames never displays the same unit in two frames simultaneously,
 -- so this is a simple 1:1 mapping (no set-based multi-frame tracking needed).
 --
--- Pet frames are NOT indexed here (separate InitializePetHeaderChild path).
+-- Pet frames are NOT indexed here — they come up through the pet header's own
+-- child-init path rather than this one.
 -- ============================================================
 local unitFrameMap = {}    -- "raid17" => frame, "party2" => frame, etc.
 DF.unitFrameMap = unitFrameMap  -- Expose for cross-file access (e.g., Auras.lua hook)
@@ -365,35 +373,12 @@ local function HasRosterMembershipChanged()
     return false
 end
 
--- Check if unit's GUID has changed (change-detection pattern)
-local function HasUnitChanged(unit)
-    if not unit then return false end
-    local newGuid = UnitGUID(unit)
-    -- Secret values (Midnight 12.0) can't be compared safely — treat as changed
-    if issecretvalue(newGuid) then return true end
-    local oldGuid = unitGuidCache[unit]
-    if newGuid ~= oldGuid then
-        unitGuidCache[unit] = newGuid
-        return true
-    end
-    return false
-end
 
 -- Clear GUID cache for a unit (when unit is removed)
 local function ClearUnitCache(unit)
     if unit then
         unitGuidCache[unit] = nil
         unitRoleCache[unit] = nil
-        
-        -- Clear aura cache for this unit to prevent stale debuffs showing on wrong player
-        -- (When roster compacts, raid5 might become a different player but cache still has old data)
-        if DF.BlizzardAuraCache and DF.BlizzardAuraCache[unit] then
-            local cache = DF.BlizzardAuraCache[unit]
-            wipe(cache.buffs)
-            wipe(cache.debuffs)
-            wipe(cache.playerDispellable)
-            wipe(cache.defensives)
-        end
         
         -- Clear range cache for this unit to prevent stale OOR state on new player
         if DF.ClearRangeCacheForUnit then
@@ -430,21 +415,43 @@ local function SetHeaderAttribute(header, attr, value)
         return false
     end
     
-    -- Value changed, update cache and set attribute
-    cache[attr] = value
+    -- Value changed: SET FIRST, then record. Recording first meant a write that
+    -- was blocked or otherwise failed still poisoned the cache into reporting
+    -- success, and every later attempt to set the same value was then skipped.
     header:SetAttribute(attr, value)
+    cache[attr] = value
     if DF and DF.RosterDebugCount then
         DF:RosterDebugCount("SetHeaderAttribute-CHANGED")
     end
     return true
 end
 
--- Clear cache for a header (use when header is destroyed/recreated)
+-- Clear cache for a header (use when header is destroyed/recreated, OR when
+-- anything writes the header's attributes WITHOUT going through
+-- SetHeaderAttribute -- otherwise the cache still describes the old values and
+-- the next matching write is skipped as redundant).
+-- ⚠ Clearing is NOT sufficient on its own. SetHeaderAttribute skips a
+-- nil-write when the cache entry is empty (nil == nil), so after a raw
+-- write + clear, any attribute left non-nil on the frame survives every
+-- later cached nil-clear. A raw writer that ends in a clear must leave
+-- the frame's REAL attribute state nil for every attribute the cached
+-- writers ever nil-clear (see the raw-nil blocks in
+-- UpdateRaidHeaderVisibility and FrameSort's SortGroupedRaidFrames).
 local function ClearHeaderAttributeCache(header)
     if header then
         local headerName = header:GetName() or tostring(header)
         headerAttributeCache[headerName] = nil
     end
+end
+
+-- Exposed because the bypassing writers live in another file: Features/FrameSort.lua
+-- nils nameList/sortMethod directly when the user turns the external sorter off, and
+-- DF:SetPartySorting writes them raw. Neither went through SetHeaderAttribute, so the
+-- cache kept claiming the old values were live and the re-apply that should have
+-- restored DF's own sorting was skipped -- party frames stayed in template order
+-- until a roster change happened to alter the nameList string.
+function DF:ClearHeaderAttributeCache(header)
+    ClearHeaderAttributeCache(header)
 end
 
 -- ============================================================
@@ -504,38 +511,42 @@ SlashCmdList["DFROSTER"] = function(msg)
         wipe(DF.RosterDebug.events)
         DF.RosterDebug.startTime = GetTime()
         DF.RosterDebug.enabled = true
-        print("|cff00ff00[DF Roster Debug]|r Started monitoring. Join/leave groups, then type /dfroster again to see results.")
+        -- Via CmdPath, not a hardcoded spelling: /dfroster is no longer a bind
+        -- after the one-command rework, and the path stays right if roster ever
+        -- moves between the everyday and debug listings.
+        DF:Say("Started monitoring. Join/leave groups, then run "
+            .. DF:CmdPath("roster") .. " again to see results.")
     else
         -- Stop and report
         DF.RosterDebug.enabled = false
         local elapsed = GetTime() - DF.RosterDebug.startTime
-        print("|cff00ff00[DF Roster Debug]|r Results after " .. string.format("%.1f", elapsed) .. " seconds:")
-        
-        -- Sort and print events
-        print("|cffffcc00Events:|r")
+        local o = DF:Out("Roster", string.format("results after %.1fs", elapsed))
+
         local eventList = {}
         for event, count in pairs(DF.RosterDebug.events) do
             table.insert(eventList, {name = event, count = count})
         end
         table.sort(eventList, function(a, b) return a.count > b.count end)
+        o:Section("Events", #eventList)
         for _, item in ipairs(eventList) do
-            print("  " .. item.name .. ": " .. item.count)
+            o:Field(item.name, item.count)
         end
-        
-        -- Sort and print function calls
-        print("|cffffcc00Function Calls:|r")
+
         local funcList = {}
         for func, count in pairs(DF.RosterDebug.counts) do
             table.insert(funcList, {name = func, count = count})
         end
         table.sort(funcList, function(a, b) return a.count > b.count end)
+        o:Section("Function calls", #funcList)
         for _, item in ipairs(funcList) do
-            local color = item.count > 50 and "|cffff0000" or (item.count > 10 and "|cffffff00" or "|cff00ff00")
-            print("  " .. color .. item.name .. ": " .. item.count .. "|r")
+            -- Status here is a CALL-RATE judgement, not a datatype: a handler firing
+            -- 50+ times for one roster change is exactly what this probe hunts.
+            o:Field(item.name, item.count,
+                item.count > 50 and "bad" or (item.count > 10 and "warn" or "good"))
         end
-        
+
         if #eventList == 0 and #funcList == 0 then
-            print("  (no activity recorded)")
+            o:Line("no activity recorded", "neutral")
         end
     end
 end
@@ -543,22 +554,62 @@ end
 -- Local caching
 local CreateFrame = CreateFrame
 local InCombatLockdown = InCombatLockdown
-local RegisterStateDriver = RegisterStateDriver
 local UnregisterStateDriver = UnregisterStateDriver
 
+-- (Removed) DF.POSITION_HEADER_SNIPPET, a secure-snippet string never handed to any
+-- restricted environment — one hit in the whole repo, its own definition. Its banner read
+-- "This is the ONLY function that moves headers", which was actively misleading: nothing
+-- ever executed it, and header positioning is done by the plain-Lua functions in this file.
+
 -- ============================================================
--- SHARED SECURE POSITIONING SNIPPET
--- This is the ONLY function that moves headers
--- All positioning scenarios use this one function
+-- UNIT MENU CLASSIFIER FIX
+-- 12.1 zoned-out raid member -> PET menu misclassification. Blizzard's
+-- SECURE_ACTIONS.togglemenu (SecureTemplates.lua) classifies the menu via a
+-- UnitIsUnit/UnitIsOtherPlayersBattlePet chain that runs BEFORE UnitIsPlayer,
+-- and its token special-cases cover party/boss/focus/arena but NOT raid. For a
+-- raid member whose unit data hasn't streamed (zoned elsewhere / out of range)
+-- those engine checks misfire and the chain resolves a PET-family menu
+-- (field capture: OTHERBATTLEPET, bug #1102). The default UI never runs this
+-- code path -- Blizzard frames resolve the menu type per frame -- so only
+-- togglemenu addons show it. Credit: Ellesmere (EllesmereUI) for the approach.
+--
+-- Fix: post-hook the opener. A PET-family menu opening for a raid/party token
+-- whose GUID is a Player is that exact misfire -- re-open the correct player
+-- menu. The correct `which` comes from the TOKEN, not unit APIs: identity
+-- reads (UnitInRaid & co) can be SECRET for exactly these unstreamed units.
+-- The re-open runs from this (tainted) hook, so protected items (Set Focus /
+-- Follow) can throw for THAT menu instance only -- the trade for not showing
+-- a pet menu on a player. Legitimate pet menus (unit "pet"/"partypetN"/
+-- "raidpetN") never match the signature. Installed lazily from frame init and
+-- the click-cast menu proxy; zero cost until a menu actually opens.
 -- ============================================================
 
-DF.POSITION_HEADER_SNIPPET = [[
-    local function PositionHeader(header, container, point, x, y)
-        if not header or not container then return end
-        header:ClearAllPoints()
-        header:SetPoint(point, container, point, x, y)
-    end
-]]
+local menuClassifierHooked = false
+function DF:InstallUnitMenuClassifierFix()
+    if menuClassifierHooked or type(UnitPopup_OpenMenu) ~= "function" then return end
+    menuClassifierHooked = true
+    local reopening = false
+    hooksecurefunc("UnitPopup_OpenMenu", function(which, contextData)
+        if reopening then return end
+        if which ~= "PET" and which ~= "OTHERPET" and which ~= "OTHERBATTLEPET" then return end
+        local unit = contextData and contextData.unit
+        if type(unit) ~= "string" then return end
+        local lu = unit:lower()
+        local isRaidToken = lu:match("^raid[0-9]+$") ~= nil
+        if not isRaidToken and not lu:match("^party[0-9]+$") then return end
+        local guid = UnitGUID(unit)
+        if issecretvalue and issecretvalue(guid) then return end
+        if type(guid) ~= "string" or not guid:find("^Player%-") then return end
+        DF:Debug("HEADERS", "UnitMenuClassifierFix: %s menu opened for player token %s - reopening as %s",
+            which, unit, isRaidToken and "RAID_PLAYER" or "PARTY")
+        reopening = true
+        -- FRESH context table, never the inbound one: OpenMenu enriches its
+        -- contextData in place (playerLocation/accountInfo) and asserts those
+        -- fields are nil on entry -- re-passing the first open's table throws.
+        UnitPopup_OpenMenu(isRaidToken and "RAID_PLAYER" or "PARTY", { unit = unit })
+        reopening = false
+    end)
+end
 
 -- ============================================================
 -- HEADER CHILD INITIALIZATION
@@ -616,7 +667,9 @@ function DF:InitializeHeaderChild(frame)
     local db = isRaid and DF:GetRaidDB() or DF:GetDB()
     local frameWidth = db.frameWidth or (isRaid and 80 or 120)
     local frameHeight = db.frameHeight or (isRaid and 40 or 50)
-    frame:SetSize(frameWidth, frameHeight)
+    -- Snapped: this creation-time size is what SecureGroupHeaderTemplate reads to size
+    -- the header until the first ApplyFrameLayout pass re-sizes it (which also snaps).
+    DF:SetPixelPerfectSize(frame, frameWidth, frameHeight, db)
     
     -- Create all visual elements
     DF:CreateFrameElements(frame)
@@ -629,6 +682,11 @@ function DF:InitializeHeaderChild(frame)
     -- basic click-to-target always works regardless of CC state or timing.
     frame:SetAttribute("type1", "target")
     frame:SetAttribute("type2", "togglemenu")
+
+    -- Any frame with a togglemenu right-click can hit the 12.1 pet-menu
+    -- misclassification; make sure the opener hook is in place (no-op after
+    -- the first call).
+    DF:InstallUnitMenuClassifierFix()
     
     -- Register for ping system (makes frames pingable)
     DF:RegisterFrameForPing(frame)
@@ -705,15 +763,20 @@ function DF:InitializeHeaderChild(frame)
                 -- No event re-registration needed: global headerChildEventFrame
                 -- uses unitFrameMap[unit] for dispatch, which we just updated above.
 
-                -- Rebind private aura (boss debuff) anchors to new unit token
-                -- Containers stay on the same frame, only the monitored unit changes
-                if DF.ReanchorPrivateAuras then
-                    DF:ReanchorPrivateAuras(self)
-                end
+                -- This button now shows a different unit token, so any pet anchored to
+                -- it is pointing at the wrong teammate. Same-GUID path still counts: the
+                -- pet's unit is derived from the slot, not the player. Guarded because
+                -- Pets.lua and this file have no guaranteed load order.
+                if DF.InvalidatePetAnchors then DF:InvalidatePetAnchors() end
+
+                -- Same reasoning for the pinned-unit memo: this button now answers
+                -- for a different unit, so any cached "unit -> pinned frame" result
+                -- involving it is stale.
+                if self.isPinnedFrame then DF:InvalidatePinnedUnitCache() end
 
                 return
             end
-            
+
             DF:RosterDebugCount("OnAttributeChanged(unit)-PROCESSED")
             DF:Debug("ROSTER", "OnAttributeChanged: %s -> %s (isRaid=%s)",
                 tostring(oldUnit), tostring(actualUnit), tostring(self.isRaidFrame))
@@ -737,19 +800,24 @@ function DF:InitializeHeaderChild(frame)
             end
             
             self.unit = actualUnit
+            -- The full reassign path. Same reasoning as the same-GUID path above: this
+            -- button's unit moved, so its pet's anchor is stale.
+            --
+            -- ⚠ NOT conditional on oldUnit. It is tempting to narrow this to "only when
+            -- something was there before", but oldUnit is nil precisely when a child
+            -- receives its FIRST unit — a rebuild burst, which is exactly the case that
+            -- most needs the pets re-anchored. The retail lane shipped a narrowing that
+            -- treated a nil unit as "invalidate everything" and the field log caught it
+            -- degrading straight back to a full sweep during arena entry.
+            if DF.InvalidatePetAnchors then DF:InvalidatePetAnchors() end
+            -- A pinned child just changed unit: drop the pinned-unit memo so the
+            -- next lookup re-scans instead of answering from the old assignment.
+            if self.isPinnedFrame then DF:InvalidatePinnedUnitCache() end
             -- Clear background color tracking (unit changed, need fresh colors)
-            self.dfCurrentBgKey = nil
             -- Clear stale range state so this slot doesn't inherit the previous
             -- occupant's faded appearance. dfInRange is immediately repopulated
             -- by UpdateRange below for accurate OOR state before first render.
             self.dfInRange = nil
-            -- Clear private aura unit tracking so next reanchor won't skip.
-            -- Always nil here — if the unit token is unchanged but a new player
-            -- occupies the slot (same-token/new-GUID fall-through from LEVEL 1),
-            -- the idempotency guard in ReanchorPrivateAuras would otherwise
-            -- short-circuit on the matching token string and leave anchors bound
-            -- to the previous occupant for the rest of the session.
-            self.bossDebuffAnchoredUnit = nil
             -- Cache new unit's GUID
             if actualUnit then
                 -- Clear stale aura/range data that may belong to old occupant of this slot
@@ -776,22 +844,55 @@ function DF:InitializeHeaderChild(frame)
                     self.index = tonumber(num)
                 elseif actualUnit == "player" then
                     self.index = 0
-                    -- Sync legacy DF.playerFrame for backward compatibility
-                    DF.playerFrame = self
+                    -- Sync legacy DF.playerFrame for backward compatibility --
+                    -- main-frame children ONLY.
+                    --
+                    -- DF.playerFrame is not a generic "whichever frame holds
+                    -- unit=player"; ~50 consumers treat it as the party player
+                    -- frame specifically. SecureSort uses it as party slot 0,
+                    -- setting secure paths and swap frame refs on it, and
+                    -- UpdateAllFrames drives its unit watch and its click-cast
+                    -- registration from it. A pinned frame showing the player was
+                    -- being adopted here, which hands all of that the wrong frame.
+                    --
+                    -- The sibling write fifty lines above already guards exactly
+                    -- this ("Skip for pinned frames - they must not remove main
+                    -- frame entries"); this one never got the same treatment.
+                    if not self.isPinnedFrame then
+                        DF.playerFrame = self
+                    end
+                end
+
+                -- Click casting needs a unit to accept a frame, and this is the
+                -- moment one arrives. A header child is created before the header
+                -- assigns units, so registration at creation is REFUSED for lack
+                -- of a unit -- and the ClickCastFrames metatable cannot retry,
+                -- because its rawset already spent that frame's one __newindex.
+                -- Without this the frame stays unregistered for the session: no
+                -- hooks, no binds, bound keys falling through to the action bar,
+                -- with only a /reload to clear it. Cheap and idempotent --
+                -- EnsureRegistered returns immediately if already registered, and
+                -- honours an explicit opt-out.
+                if DF.ClickCast and DF.ClickCast.EnsureRegistered then
+                    DF.ClickCast:EnsureRegistered(self)
                 end
                 
                 -- No per-frame event registration needed: global headerChildEventFrame
                 -- handles all unit events and dispatches via unitFrameMap[unit].
             end
             
-            -- Trigger a comprehensive update for the frame
-            if actualUnit then
-                -- Rebind private aura (boss debuff) anchors to new unit token
-                if DF.ReanchorPrivateAuras then
-                    DF:ReanchorPrivateAuras(self)
-                end
+            -- Trigger a comprehensive update for the frame. Coalesced per
+            -- frame: a join burst can reassign the same child several times
+            -- in one render frame (each header update re-sorts), and each
+            -- reassignment queued its own identical FullFrameRefresh for the
+            -- next tick. One flag, cleared when the timer runs, keeps it to
+            -- one repaint per child per burst — the repaint reads self.unit
+            -- at fire time, so it always paints the FINAL unit of the burst.
+            if actualUnit and not self._dfFullRefreshQueued then
+                self._dfFullRefreshQueued = true
 
                 C_Timer.After(0, function()
+                    self._dfFullRefreshQueued = nil
                     if self:IsVisible() and self.unit then
                         -- Use full frame refresh for complete update
                         if DF.FullFrameRefresh then
@@ -800,6 +901,7 @@ function DF:InitializeHeaderChild(frame)
                             -- Fallback if FullFrameRefresh not yet loaded
                             if DF.UpdateUnitFrame then DF:UpdateUnitFrame(self) end
                             if DF.UpdateAuras then DF:UpdateAuras(self) end
+                            if DF.UpdateDefensiveBar then DF:UpdateDefensiveBar(self) end
                             if DF.UpdateRoleIcon then DF:UpdateRoleIcon(self) end
                         end
                     end
@@ -862,14 +964,23 @@ function DF:InitializeHeaderChild(frame)
     -- HOVER HANDLING (OnEnter/OnLeave)
     -- Sets dfIsHovered flag and updates highlights
     -- ========================================
-    frame:HookScript("OnEnter", function(self)
+    -- ★ NAMED so the tooltip modifier / combat watcher can re-run it for the frame
+    -- already under the cursor. Header children are the frames people actually hover,
+    -- so leaving this inline would have made hold-to-show and the combat-entry hide
+    -- work only on standalone frames. Mirrors OnUnitFrameEnter in Frames/Create.lua;
+    -- both register through DF:NoteTooltipHover so the watcher can dispatch to
+    -- whichever path owns the hovered frame.
+    local function OnHeaderChildEnter(self)
         local frameDb = DF:GetFrameDB(self)
+        if DF.NoteTooltipHover then DF:NoteTooltipHover(self, OnHeaderChildEnter) end
 
         -- Set hover state and update highlights
         self.dfIsHovered = true
         if DF.UpdateHighlights then
             DF:UpdateHighlights(self)
         end
+        -- Frame Fade: hover may borrow the in-combat opacity (no-op unless enabled).
+        if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
 
         -- Binding tooltip (independent of unit tooltip settings)
         if DF.ShowBindingTooltip then DF:ShowBindingTooltip(self) end
@@ -883,8 +994,18 @@ function DF:InitializeHeaderChild(frame)
         -- Check if tooltips are enabled
         if not frameDb.tooltipFrameEnabled then return end
 
-        -- Check if tooltips disabled in combat
-        if frameDb.tooltipFrameDisableInCombat and InCombatLockdown() then return end
+        -- ★ ONE VISIBILITY QUESTION (tooltipFrameOutOfCombat / tooltipFrameCombat).
+        -- Header children run their OWN OnEnter rather than the one in
+        -- Frames/Create.lua, so the gate is repeated here -- the enable check above
+        -- is duplicated for the same reason. The predicate is shared and resolved at
+        -- call time, so file load order does not matter.
+        -- ⚠ HIDES rather than skipping: this re-runs on combat entry and on modifier
+        -- changes, and a plain return would leave a tooltip opened a moment earlier
+        -- sitting on screen. Ownership-checked, so another addon's tip is safe.
+        if DF.TooltipAllowed and not DF:TooltipAllowed(frameDb, "Frame", "header") then
+            if DF.HideOwnedTooltip then DF:HideOwnedTooltip(self, "header") end
+            return
+        end
 
         -- Show tooltip
         if self.unit and UnitExists(self.unit) then
@@ -914,14 +1035,18 @@ function DF:InitializeHeaderChild(frame)
             -- to modifier key changes while hovering
             if DF.StartTooltipRefresh then DF:StartTooltipRefresh(self) end
         end
-    end)
+    end
+
+    frame:HookScript("OnEnter", OnHeaderChildEnter)
 
     frame:HookScript("OnLeave", function(self)
+        if DF.ClearTooltipHover then DF:ClearTooltipHover(self) end
         -- Clear hover state and update highlights
         self.dfIsHovered = false
         if DF.UpdateHighlights then
             DF:UpdateHighlights(self)
         end
+        if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
 
         -- Stop tooltip refresh ticker
         if DF.StopTooltipRefresh then DF:StopTooltipRefresh() end
@@ -974,6 +1099,10 @@ function DF:InitializeHeaderChild(frame)
                 if DF.UpdateAuras then
                     DF:UpdateAuras(self)
                 end
+                -- Defensive row: separate handle, not reached by UpdateAuras (#1063)
+                if DF.UpdateDefensiveBar then
+                    DF:UpdateDefensiveBar(self)
+                end
                 -- Missing buff icon
                 if DF.UpdateMissingBuffIcon then
                     DF:UpdateMissingBuffIcon(self)
@@ -1009,32 +1138,16 @@ function DF:InitializeHeaderChild(frame)
             if DF.UpdateLeaderIcon then DF:UpdateLeaderIcon(frame) end
             if DF.UpdateRaidTargetIcon then DF:UpdateRaidTargetIcon(frame) end
             if DF.UpdateReadyCheckIcon then DF:UpdateReadyCheckIcon(frame) end
+            if DF.UpdatePingIcon then DF:UpdatePingIcon(frame) end
         end
     end)
     
     -- Debug output
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Initialized child frame:", frame:GetName(), "Size:", frameWidth, "x", frameHeight)
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Initialized child frame:", frame:GetName(), "Size:", frameWidth, "x", frameHeight)
     end
 end
 
-function DF:InitializePetHeaderChild(frame)
-    if not frame then return end
-    if frame.dfInitialized then return end
-    
-    frame.dfIsDandersFrame = true
-    frame.dfIsHeaderChild = true
-    frame.dfIsPetFrame = true
-    
-    -- Pet frames use simpler elements (implemented in Phase 6)
-    -- For now, create basic elements
-    DF:CreateFrameElements(frame)
-    
-    frame:RegisterForClicks("AnyUp")
-    frame.dfInitialized = true
-    
-    DF:RegisterFrameWithClickCast(frame)
-end
 
 -- ============================================================
 -- CONTAINER CREATION
@@ -1048,8 +1161,8 @@ function DF:CreateContainers()
     -- Parent to existing DF.container so mover works automatically
     if not DF.partyContainer then
         local parent = DF.container or UIParent
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r Creating partyContainer, parent:", parent:GetName() or "UIParent")
+        if DF:DebugActive("HEADERS") then
+            headerDebug("Creating partyContainer, parent:", parent:GetName() or "UIParent")
         end
         
         -- CRITICAL: Ensure parent container is shown!
@@ -1110,10 +1223,45 @@ function DF:CreatePartyHeader()
     
     -- Template
     DF.partyHeader:SetAttribute("template", "DandersUnitButtonTemplate")
-    
+
     -- Layout attributes
-    local horizontal = db.growHorizontal
-    local spacing = db.frameSpacing or 2
+    -- ☠ WAS db.growHorizontal, WHICH NOTHING EVER WRITES. Three reads, zero writes,
+    -- absent from Config -- so it was always nil and all three sites took the VERTICAL
+    -- branch whatever the user chose. The rest of the addon spells this
+    -- `growDirection == "HORIZONTAL"` (:1526, :1711, :3079).
+    --
+    -- ⚠ SCOPE: this was NOT "party frames are always vertical". DF:ApplyHeaderSettings
+    -- reads growDirection correctly and calls SetPartyOrientation, so on the normal path
+    -- the wrong orientation these two CREATE sites set is corrected straight afterwards.
+    -- The one that could stand was UpdatePartyHeaderLayout: both its callers live in
+    -- DF:ProcessHeaderCombatQueue, so it runs LAST on leaving combat with nothing
+    -- re-applying the correct value behind it. Symptom: a party layout change queued
+    -- during combat flips you to vertical when combat ends.
+    -- ★ LIVE-ONLY: the preview reads growDirection via SecureSort:UpdateLayoutParams, so
+    -- the preview was right and live was wrong. (Test-vs-live audit, 2026-08-07.)
+    local horizontal = (db.growDirection == "HORIZONTAL")
+    -- ☠☠ SNAP THE STRIDE, or every frame after the first walks off the pixel grid.
+    -- Blizzard's header lays children out by REPEATED OFFSET, so a fractional spacing is
+    -- not a one-off rounding error — it ACCUMULATES down the party. Measured on a live
+    -- party at UIParent scale 0.64, where 1 UI unit = 1.2 physical px, so the default
+    -- spacing of 1 carries 0.2px of fraction: the five frames landed at -0.4, -0.2, 0.0,
+    -- +0.2 and +0.4 physical px, walking 0.8px across a pixel boundary. Anything anchored
+    -- to a frame inherits its host's sub-pixel offset and rounds differently per frame --
+    -- reported as the resource bar's Offset Y showing a gap on some frames and not others,
+    -- and as test mode disagreeing with live (Aphoex, 2026-08-19; /df debug ppdump showed
+    -- every live host frac at ±0.2/±0.4 against 0.000 for every test frame).
+    -- ⚠ Snap the LOCAL too, not just the stored attribute: the local feeds xOffset/yOffset,
+    -- which IS the stride the header repeats. Snapping only the "spacing" attribute below
+    -- would leave the actual layout fractional and look like a fix.
+    -- ★ The grouped raid handler has always done this (snapInit, ~:2101). Party and arena
+    -- were the two headers that never got it.
+    local function snapInit(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+    local spacing = snapInit(db.frameSpacing or 2)
     DF.partyHeader:SetAttribute("point", horizontal and "LEFT" or "TOP")
     -- IMPORTANT: Don't use Lua ternary with 0! (0 is falsy)
     if horizontal then
@@ -1127,12 +1275,16 @@ function DF:CreatePartyHeader()
     DF.partyHeader:SetAttribute("unitsPerColumn", 5)
     
     -- Store layout values for secure positioning code
-    DF.partyHeader:SetAttribute("frameWidth", db.frameWidth or 120)
-    DF.partyHeader:SetAttribute("frameHeight", db.frameHeight or 50)
-    DF.partyHeader:SetAttribute("spacing", db.frameSpacing or 2)
+    DF.partyHeader:SetAttribute("frameWidth", snapInit(db.frameWidth or 120))
+    DF.partyHeader:SetAttribute("frameHeight", snapInit(db.frameHeight or 50))
+    DF.partyHeader:SetAttribute("spacing", spacing)
     DF.partyHeader:SetAttribute("horizontal", horizontal)
-    DF.partyHeader:SetAttribute("growFromCenter", db.growFromCenter)
-    
+    -- (The `growFromCenter` attribute write that used to sit here was removed. It read a
+    -- db key nothing defines or writes, and the ONLY snippet that consumed it was the
+    -- isPlayerHeader branch of SetupSecurePositioning -- a branch never installed, since
+    -- the separate player header was folded into partyHeader. CENTER growth is live and
+    -- correct via `selfCentering`, which DF:SetGrowFromCenter writes.)
+
     -- SetFrameRef for secure snippets (Phase 3) - only if available
     if DF.partyHeader.SetFrameRef then
         DF.partyHeader:SetFrameRef("container", DF.partyContainer)
@@ -1153,14 +1305,16 @@ function DF:CreatePartyHeader()
     DF.partyHeader:Show()
     DF.partyHeader:SetAttribute("startingIndex", 1)   -- Reset to normal operation
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Created party header (includes player)")
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Created party header (includes player)")
         -- List created children
         C_Timer.After(0.1, function()
             for i = 1, 10 do
                 local child = DF.partyHeader:GetAttribute("child" .. i)
                 if child then
-                    print("|cFF00FF00[DF Headers]|r   Child " .. i .. ":", child:GetName())
+                    if DF:DebugActive("HEADERS") then
+                        headerDebug("  Child " .. i .. ":", child:GetName())
+                    end
                 end
             end
         end)
@@ -1193,8 +1347,32 @@ function DF:CreateArenaHeader()
     DF.arenaHeader:SetAttribute("template", "DandersUnitButtonTemplate")
     
     -- Layout attributes - SAME as party
-    local horizontal = db.growHorizontal
-    local spacing = db.frameSpacing or 2
+    -- ☠ WAS db.growHorizontal, WHICH NOTHING EVER WRITES. Three reads, zero writes,
+    -- absent from Config -- so it was always nil and all three sites took the VERTICAL
+    -- branch whatever the user chose. The rest of the addon spells this
+    -- `growDirection == "HORIZONTAL"` (:1526, :1711, :3079).
+    --
+    -- ⚠ SCOPE: this was NOT "party frames are always vertical". DF:ApplyHeaderSettings
+    -- reads growDirection correctly and calls SetPartyOrientation, so on the normal path
+    -- the wrong orientation these two CREATE sites set is corrected straight afterwards.
+    -- The one that could stand was UpdatePartyHeaderLayout: both its callers live in
+    -- DF:ProcessHeaderCombatQueue, so it runs LAST on leaving combat with nothing
+    -- re-applying the correct value behind it. Symptom: a party layout change queued
+    -- during combat flips you to vertical when combat ends.
+    -- ★ LIVE-ONLY: the preview reads growDirection via SecureSort:UpdateLayoutParams, so
+    -- the preview was right and live was wrong. (Test-vs-live audit, 2026-08-07.)
+    local horizontal = (db.growDirection == "HORIZONTAL")
+    -- Same stride snap as the party header above, for the same reason — the arena header
+    -- is that code with a different frame set, so a fractional spacing accumulates here
+    -- identically. Fixed together deliberately: leaving one of a copied pair unsnapped is
+    -- how this survived in party while the grouped raid handler had it all along.
+    local function snapInit(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+    local spacing = snapInit(db.frameSpacing or 2)
     DF.arenaHeader:SetAttribute("point", horizontal and "LEFT" or "TOP")
     if horizontal then
         DF.arenaHeader:SetAttribute("xOffset", spacing)
@@ -1207,12 +1385,11 @@ function DF:CreateArenaHeader()
     DF.arenaHeader:SetAttribute("unitsPerColumn", 5)  -- Max 5 for arena (2v2, 3v3, 5v5)
     
     -- Store layout values for secure positioning code
-    DF.arenaHeader:SetAttribute("frameWidth", db.frameWidth or 120)
-    DF.arenaHeader:SetAttribute("frameHeight", db.frameHeight or 50)
-    DF.arenaHeader:SetAttribute("spacing", db.frameSpacing or 2)
+    DF.arenaHeader:SetAttribute("frameWidth", snapInit(db.frameWidth or 120))
+    DF.arenaHeader:SetAttribute("frameHeight", snapInit(db.frameHeight or 50))
+    DF.arenaHeader:SetAttribute("spacing", spacing)
     DF.arenaHeader:SetAttribute("horizontal", horizontal)
-    DF.arenaHeader:SetAttribute("growFromCenter", db.growFromCenter)
-    
+
     -- SetFrameRef for secure snippets
     if DF.arenaHeader.SetFrameRef then
         DF.arenaHeader:SetFrameRef("container", DF.partyContainer)
@@ -1234,13 +1411,15 @@ function DF:CreateArenaHeader()
     DF.arenaHeader:SetAttribute("startingIndex", 1)   -- Reset to normal operation
     DF.arenaHeader:Hide()  -- Start hidden, only show when in arena
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Created arena header (raid units 1-5)")
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Created arena header (raid units 1-5)")
         C_Timer.After(0.1, function()
             for i = 1, 10 do
                 local child = DF.arenaHeader:GetAttribute("child" .. i)
                 if child then
-                    print("|cFF00FF00[DF Headers]|r   Arena Child " .. i .. ":", child:GetName())
+                    if DF:DebugActive("HEADERS") then
+                        headerDebug("  Arena Child " .. i .. ":", child:GetName())
+                    end
                 end
             end
         end)
@@ -1265,9 +1444,11 @@ function DF:CreateRaidHeaders()
     -- Create both modes, only one will be active at a time
     DF:CreateRaidCombinedHeader()
     DF:CreateRaidSeparatedHeaders()
-    -- NOTE: raidPlayerHeader is no longer needed - nameList handles player positioning
-    -- DF:CreateRaidPlayerHeader()  -- For FIRST/LAST player position in groups
-    
+    -- NOTE: raidPlayerHeader is no longer needed - nameList handles player positioning.
+    -- The commented-out DF:CreateRaidPlayerHeader() call that sat here is gone with
+    -- it: that function no longer exists anywhere, so uncommenting the line would
+    -- have thrown rather than restored the old behaviour.
+
     -- Create secure position handler for raid groups
     DF:CreateRaidPositionHandler()
     
@@ -1296,7 +1477,7 @@ function DF:CreateRaidHeaders()
         end
         
         -- Debug: count frames after delay
-        if DF.debugHeaders then
+        if DF:DebugActive("HEADERS") then
             local flatCount = 0
             if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
                 for i = 1, 40 do
@@ -1305,7 +1486,7 @@ function DF:CreateRaidHeaders()
                     end
                 end
             end
-            print("|cFF00FF00[DF Headers]|r FlatRaidFrames header children after delay:", flatCount)
+            headerDebug("FlatRaidFrames header children after delay:", flatCount)
             
             -- Count separated
             if DF.raidSeparatedHeaders then
@@ -1319,7 +1500,7 @@ function DF:CreateRaidHeaders()
                             end
                         end
                         if count > 0 then
-                            print("|cFF00FF00[DF Headers]|r   Group " .. g .. " header children:", count)
+                            DF:Debug("HEADERS", "  Group %s header children: %s", g, count)
                         end
                     end
                 end
@@ -1351,139 +1532,122 @@ end
 function DF:CreateRaidCombinedHeader()
     -- Legacy flat raid system has been removed
     -- All flat layouts now use FlatRaidFrames module
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r CreateRaidCombinedHeader: Legacy system removed, using FlatRaidFrames")
-    end
+    headerDebug("CreateRaidCombinedHeader: Legacy system removed, using FlatRaidFrames")
 end
 
--- Debug hooks for tracking what moves the container/header
+-- Call-stack hooks for tracking what moves/resizes the raid container and the
+-- flat header. The routine FLATRAID trace covers our own writes; these hooks
+-- catch writes from ANYWHERE — Blizzard's SecureGroupHeader_Update, or another
+-- addon — which is the only way to find a third party fighting us for position.
+--
+-- hooksecurefunc cannot be undone, so this stays opt-in behind a slash command
+-- rather than riding the console category toggle. Output goes to the console
+-- under FLATRAID so it can be copied out with the rest of the trace.
 function DF:InstallFlatLayoutDebugHooks()
-    if not DF.debugFlatLayout then return end
-    if DF.flatLayoutDebugHooksInstalled then return end
-    
-    print("|cFFFF00FF[DF Flat Debug]|r Installing debug hooks...")
-    
-    -- Hook raidContainer
-    if DF.raidContainer then
-        hooksecurefunc(DF.raidContainer, "SetSize", function(self, w, h)
-            print("|cFFFF00FF[DF Flat Debug]|r raidContainer:SetSize(" .. tostring(w) .. ", " .. tostring(h) .. ")")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(DF.raidContainer, "SetPoint", function(self, point, ...)
-            print("|cFFFF00FF[DF Flat Debug]|r raidContainer:SetPoint(" .. tostring(point) .. ", ...)")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(DF.raidContainer, "ClearAllPoints", function(self)
-            print("|cFFFF00FF[DF Flat Debug]|r raidContainer:ClearAllPoints()")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-    end
-    
-    -- Hook FlatRaidFrames header
-    if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
-        local header = DF.FlatRaidFrames.header
-        hooksecurefunc(header, "SetSize", function(self, w, h)
-            print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames.header:SetSize(" .. tostring(w) .. ", " .. tostring(h) .. ")")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(header, "SetPoint", function(self, point, ...)
-            print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames.header:SetPoint(" .. tostring(point) .. ", ...)")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(header, "ClearAllPoints", function(self)
-            print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames.header:ClearAllPoints()")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(header, "SetWidth", function(self, w)
-            print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames.header:SetWidth(" .. tostring(w) .. ")")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-        
-        hooksecurefunc(header, "SetHeight", function(self, h)
-            print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames.header:SetHeight(" .. tostring(h) .. ")")
-            print("  Stack: " .. (debugstack(2, 20, 0) or "unknown"))
-        end)
-    end
-    
-    DF.flatLayoutDebugHooksInstalled = true
-    print("|cFFFF00FF[DF Flat Debug]|r Debug hooks installed!")
-end
+    -- ☠ LATCH PER SURFACE, NOT ONCE FOR THE WHOLE FUNCTION.
+    -- The two blocks below each depend on a frame that may not exist yet. A single
+    -- flag set unconditionally at the end meant running this before the raid container
+    -- or flat header was created marked the tool "armed" with ZERO hooks installed —
+    -- and the early-out then fired forever, so every later attempt answered "already
+    -- armed. Reload to remove them." while tracing nothing, and the caller's "nothing
+    -- to hook" branch became unreachable.
+    --
+    -- One flag per surface fixes both halves: a surface that did not exist yet can be
+    -- picked up by a later run, and a surface already hooked is never double-hooked
+    -- (hooksecurefunc cannot be undone, so a repeat would print every write twice).
+    DF._flatDbgHooked = DF._flatDbgHooked or {}
+    local hooked = DF._flatDbgHooked
 
--- Slash command to toggle flat layout debug
-DF:RegisterDebugSlash("DFFLATDEBUG", "Flat raid verbose event logging", true, "/dfflatdebug")
-SlashCmdList["DFFLATDEBUG"] = function()
-    DF.debugFlatLayout = not DF.debugFlatLayout
-    print("|cFFFF00FF[DF Flat Debug]|r Debug mode:", DF.debugFlatLayout and "ON" or "OFF")
-    
-    if DF.debugFlatLayout and not DF.flatLayoutDebugHooksInstalled then
-        DF:InstallFlatLayoutDebugHooks()
-    end
-    
-    if DF.debugFlatLayout then
-        DF:DumpFlatLayoutState()
-    end
-end
-
--- New slash command to dump state without toggling debug
-DF:RegisterDebugSlash("DFFLATSTATE", "Flat raid frames state dump", false, "/dfflatstate")
-SlashCmdList["DFFLATSTATE"] = function()
-    DF:DumpFlatLayoutState()
-end
-
--- Comprehensive state dump function
-function DF:DumpFlatLayoutState()
-    print("|cFFFF00FF[DF Flat Debug]|r ============ CURRENT STATE ============")
-    
-    -- FlatRaidFrames status
-    print("|cFFFF00FF[DF Flat Debug]|r FlatRaidFrames Module:")
-    if DF.FlatRaidFrames then
-        print("  initialized:", tostring(DF.FlatRaidFrames.initialized))
-        print("  header:", DF.FlatRaidFrames.header and "EXISTS" or "nil")
-        print("  innerContainer:", DF.FlatRaidFrames.innerContainer and "EXISTS" or "nil")
-        if DF.FlatRaidFrames.header then
-            local header = DF.FlatRaidFrames.header
-            print("  header shown:", header:IsShown())
-            local childCount = 0
-            for i = 1, 40 do
-                if header:GetAttribute("child" .. i) then childCount = childCount + 1 end
-            end
-            print("  child frames:", childCount)
+    local function traceWrite(label)
+        return function(_, a, b)
+            if not DF:DebugActive("FLATRAID") then return end
+            DF:Debug("FLATRAID", "HOOK %s(%s%s) from\n%s", label, tostring(a),
+                b ~= nil and (", " .. tostring(b)) or "", debugstack(2, 20, 0) or "unknown")
         end
-    else
-        print("  NOT LOADED")
     end
-    print("")
-    
+
+    local added = 0
+
+    if DF.raidContainer and not hooked.container then
+        hooksecurefunc(DF.raidContainer, "SetSize", traceWrite("raidContainer:SetSize"))
+        hooksecurefunc(DF.raidContainer, "SetPoint", traceWrite("raidContainer:SetPoint"))
+        hooksecurefunc(DF.raidContainer, "ClearAllPoints", traceWrite("raidContainer:ClearAllPoints"))
+        hooked.container = true
+        added = added + 1
+    end
+
+    if DF.FlatRaidFrames and DF.FlatRaidFrames.header and not hooked.header then
+        local header = DF.FlatRaidFrames.header
+        hooksecurefunc(header, "SetSize", traceWrite("header:SetSize"))
+        hooksecurefunc(header, "SetPoint", traceWrite("header:SetPoint"))
+        hooksecurefunc(header, "ClearAllPoints", traceWrite("header:ClearAllPoints"))
+        hooksecurefunc(header, "SetWidth", traceWrite("header:SetWidth"))
+        hooksecurefunc(header, "SetHeight", traceWrite("header:SetHeight"))
+        hooked.header = true
+        added = added + 1
+    end
+
+    -- Reflects reality rather than "this ran": true once ANY surface is traced.
+    DF.flatLayoutDebugHooksInstalled = (hooked.container or hooked.header) and true or false
+    return added
+end
+
+-- Arms the call-stack hooks above. One-way: they cannot be removed until reload.
+DF:RegisterDebugSlash("DFFLATDEBUG", "Trace every write to the raid container/header (until reload)", true, "/dfflatdebug")
+SlashCmdList["DFFLATDEBUG"] = function()
+    -- Ask the installer first and report what it DID. The old order asked the flag
+    -- first and returned early on "already armed", which meant a run that had hooked
+    -- only one of the two surfaces could never pick up the other.
+    local added = DF:InstallFlatLayoutDebugHooks()
+
+    if added > 0 then
+        DF:Say("Call-stack hooks armed", added .. " surface(s)", "GOOD")
+        DF:Say("Enable the FLATRAID category in the debug console to see them.")
+    elseif DF.flatLayoutDebugHooksInstalled then
+        DF:Say("Call-stack hooks are already armed. Reload to remove them.")
+    else
+        DF:Say("No raid container or flat header exists yet — nothing to hook.")
+    end
+end
+
+-- Comprehensive state dump function. No longer its own slash command: it was
+-- /dfflatstate, half of the flat-raid picture, while /df debug flatraid info printed
+-- the other half. Both now run from /df debug flatraid.
+-- Second half of the flat-raid picture, emitted INTO the caller's block.
+-- ☠ Takes the writer rather than opening its own — it used to call DF:Out three
+-- times, which turned three SECTIONS of one dump into three separate top-level
+-- blocks, each with its own rule and title. /df debug flatraid looked like it was
+-- running four commands. Promoting a section to a block is the inverse of the
+-- bug that left dumps with no header at all, and the same conversion caused both.
+--
+-- Deliberately does NOT re-print module state or the settings FlatRaidFrames:
+-- DebugPrint already covers — merging the two commands exposed that both were
+-- printing raidUseGroups, growDirection and raidPlayersPerRow. Only what the
+-- other half does not have lives here.
+function DF:DumpFlatLayoutState(o)
+    if not o then return end
     local db = DF:GetRaidDB()
-    print("|cFFFF00FF[DF Flat Debug]|r Settings from DB:")
-    print("  raidUseGroups:", db.raidUseGroups)
-    print("  growDirection:", db.growDirection)
-    print("  raidPlayersPerRow:", db.raidPlayersPerRow)
-    print("  raidFlatGrowthAnchor:", db.raidFlatGrowthAnchor or "TOPLEFT")
-    print("  raidFlatFrameAnchor:", db.raidFlatFrameAnchor or "START")
-    print("  raidFlatColumnAnchor:", db.raidFlatColumnAnchor or "START")
-    print("  raidFlatHorizontalSpacing:", db.raidFlatHorizontalSpacing)
-    print("  raidFlatVerticalSpacing:", db.raidFlatVerticalSpacing)
-    print("  frameWidth:", db.frameWidth)
-    print("  frameHeight:", db.frameHeight)
-    
-    if DF.raidContainer then
-        local w, h = DF.raidContainer:GetSize()
-        local point, relativeTo, relativePoint, x, y = DF.raidContainer:GetPoint(1)
-        print("|cFFFF00FF[DF Flat Debug]|r raidContainer:")
-        print("  size:", w, "x", h)
-        print("  point:", point, "->", relativePoint, "offset:", x, y)
-        print("  shown:", DF.raidContainer:IsShown())
-    else
-        print("|cFFFF00FF[DF Flat Debug]|r raidContainer: NIL")
+
+    o:Section("Layout")
+    o:Field("innerContainer", DF.FlatRaidFrames and DF.FlatRaidFrames.innerContainer and "exists" or "none",
+        (DF.FlatRaidFrames and DF.FlatRaidFrames.innerContainer) and "GOOD" or "NEUTRAL")
+    o:Field("growth anchor", db.raidFlatGrowthAnchor or "TOPLEFT", "NEUTRAL")
+    o:Field("frame anchor", db.raidFlatFrameAnchor or "START", "NEUTRAL")
+    o:Field("column anchor", db.raidFlatColumnAnchor or "START", "NEUTRAL")
+    o:Field("spacing", (db.raidFlatHorizontalSpacing or 0) .. " h, " .. (db.raidFlatVerticalSpacing or 0) .. " v", "NEUTRAL")
+    o:Field("frame size", (db.frameWidth or "?") .. " x " .. (db.frameHeight or "?"), "NEUTRAL")
+
+    if not DF.raidContainer then
+        o:Section("Raid container")
+        o:Line("none", "BAD")
+        return
     end
-    
-    print("|cFFFF00FF[DF Flat Debug]|r =========================================")
+    local w, h = DF.raidContainer:GetSize()
+    local point, _, relativePoint, x, y = DF.raidContainer:GetPoint(1)
+    o:Section("Raid container", DF.raidContainer:IsShown() and "shown" or "hidden")
+    o:Field("size", string.format("%.0f x %.0f", w, h), "NEUTRAL")
+    o:Field("anchor", string.format("%s -> %s at %.0f, %.0f",
+        tostring(point), tostring(relativePoint), x or 0, y or 0), "NEUTRAL")
 end
 
 
@@ -1501,18 +1665,18 @@ end
 function DF:ToggleFlatDebugOverlay()
     if DF.flatDebugOverlay and DF.flatDebugOverlay:IsShown() then
         DF.flatDebugOverlay:Hide()
-        print("|cFFFF00FF[DF Flat Debug]|r Overlay HIDDEN")
+        DF:Say("Overlay HIDDEN")
         return
     end
     
     DF:CreateFlatDebugOverlay()
     DF.flatDebugOverlay:Show()
-    print("|cFFFF00FF[DF Flat Debug]|r Overlay SHOWN - Magenta = expected positions, Cyan = actual child positions")
+    DF:Say("Overlay SHOWN - Magenta = expected positions, Cyan = actual child positions")
 end
 
 function DF:CreateFlatDebugOverlay()
     if not DF.raidContainer then
-        print("|cFFFF00FF[DF Flat Debug]|r No raidContainer exists!")
+        DF:Say("No raidContainer exists!")
         return
     end
     
@@ -1524,7 +1688,7 @@ function DF:CreateFlatDebugOverlay()
     local horizontal = (db.growDirection == "HORIZONTAL")
     local playersPerUnit = db.raidPlayersPerRow or 5
     local reverseFill = db.raidFlatReverseFillOrder or false
-    local anchor = db.raidFlatPlayerAnchor or "START"
+    local anchor = db.raidFlatFrameAnchor or "START"
     local maxColumns = math.ceil(40 / playersPerUnit)
     
     -- Create overlay container if needed
@@ -1573,11 +1737,13 @@ function DF:CreateFlatDebugOverlay()
     end
     overlay.border:Show()
     
-    print("|cFFFF00FF[DF Flat Debug]|r Creating overlay:")
-    print("  Container size:", containerWidth, "x", containerHeight)
-    print("  horizontal=" .. tostring(horizontal) .. " playersPerUnit=" .. playersPerUnit)
-    print("  hSpacing=" .. hSpacing .. " vSpacing=" .. vSpacing)
-    print("  anchor=" .. anchor .. " reverseFill=" .. tostring(reverseFill))
+    local o = DF:Out("Flat Overlay", "geometry")
+    o:Field("Container size", containerWidth .. " x " .. containerHeight)
+    o:Field("horizontal", tostring(horizontal))
+    o:Field("playersPerUnit", playersPerUnit)
+    o:Field("spacing", hSpacing .. " h, " .. vSpacing .. " v")
+    o:Field("anchor", anchor)
+    o:Field("reverseFill", tostring(reverseFill))
     
     -- Create EXPECTED position boxes (magenta) - our calculated positions
     -- This uses the math WE think SecureGroupHeaderTemplate should use
@@ -1697,7 +1863,7 @@ function DF:CreateFlatDebugOverlay()
         end
     end
     
-    print("|cFFFF00FF[DF Flat Debug]|r Overlay created with 40 expected (magenta) + actual (cyan) boxes")
+    DF:Say("Overlay created with 40 expected (magenta) + actual (cyan) boxes")
 end
 
 function DF:CreateRaidSeparatedHeaders()
@@ -1728,7 +1894,12 @@ function DF:CreateRaidSeparatedHeaders()
         header:SetAttribute("showParty", false)
         header:SetAttribute("showRaid", true)
         header:SetAttribute("showSolo", false)
-        header:SetAttribute("groupFilter", tostring(group))  -- Only this group!
+        -- Routed through SetHeaderAttribute so the cache KNOWS this header starts
+        -- with a groupFilter. ApplyRaidGroupSorting's nameList branch clears it with
+        -- nil, and a nil write against an empty cache entry compares equal and is
+        -- skipped -- the group would keep filtering by index and nameList sorting
+        -- would never take effect on a fresh login.
+        SetHeaderAttribute(header, "groupFilter", tostring(group))  -- Only this group!
         
         -- Template
         header:SetAttribute("template", "DandersUnitButtonTemplate")
@@ -1736,7 +1907,14 @@ function DF:CreateRaidSeparatedHeaders()
         -- Layout depends on growDirection
         -- Note: point=TOP/LEFT keeps player order consistent (first at top/left)
         -- The secure snippet handles where the GROUP is positioned (START/END)
+        -- ☠ SNAPPED, per the rule in UpdateRaidHeaderLayoutAttributes. This is the
+        -- INTRA-group player stride, and a group's own size is derived as
+        -- 5 * frameHeight + 4 * spacing from the SNAPPED spacing. Feeding the raw value
+        -- here put the players inside a group on a different stride from the box the
+        -- group occupies -- the same producer split the five-value rule exists for, just
+        -- one level down. pixelPerfect defaults to TRUE.
         local spacing = db.frameSpacing or 2
+        if db.pixelPerfect and DF.PixelPerfect then spacing = DF:PixelPerfect(spacing) end
         if horizontal then
             -- HORIZONTAL: Groups as columns, players stacked vertically (top to bottom)
             header:SetAttribute("point", "TOP")
@@ -1759,7 +1937,7 @@ function DF:CreateRaidSeparatedHeaders()
         header:SetAttribute("frameHeight", db.frameHeight or 40)
         header:SetAttribute("spacing", db.frameSpacing or 2)
         
-        -- Debug background (toggle with /df raidbg)
+        -- Debug background (toggle with /df debug raidbg)
         local debugBg = header:CreateTexture(nil, "BACKGROUND")
         debugBg:SetAllPoints()
         debugBg:SetColorTexture(unpack(groupColors[group]))
@@ -1787,9 +1965,7 @@ function DF:CreateRaidSeparatedHeaders()
         DF.raidSeparatedHeaders[group] = header
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Created 8 separated raid headers")
-    end
+    headerDebug("Created 8 separated raid headers")
 end
 
 -- ============================================================
@@ -1798,51 +1974,88 @@ end
 -- Lua only sets attributes, secure code does all positioning
 -- ============================================================
 
--- Compensation offset for the raid container's anchor when raidGroupAnchor == "CENTER".
+-- ☠ RETIRED. Returns (0, 0) UNCONDITIONALLY. See the block inside the function for why,
+-- and read that before changing anything here.
 --
--- The secure positioning snippet (below) centers the *visible* groups inside a
--- fixed full-grid-sized container by offsetting each group by
---     yStart = (totalHeight - populatedHeight) / 2
--- Where totalHeight is the full 8-group grid capacity and populatedHeight grows
--- with the number of populated rows. As popRows changes (player joins/leaves
--- shifts a group across the groupsPerRow threshold), every visible group snaps
--- by (deltaPopulatedDim / 2) inside the container. Container itself does not
--- move — only the visible content. Users perceive this as the frames "jumping
--- upward off the screen" (bug #867).
+-- This header used to describe the live mechanism: an inverse offset that shifted the
+-- container to hold CENTER content still as popRows grew, against #867. Every word of
+-- that is now false, including the list of cases it claimed to return (0,0) for -- there
+-- are no cases, it always does. It is replaced rather than kept as history because a
+-- reader who stops above the signature would take the retired story as current fact, and
+-- the description it gave was itself the reasoning that got reversed twice in 24h.
 --
--- This helper returns the inverse offset so callers can shift the container by
--- the same amount, keeping the visible content's screen position stable across
--- roster transitions. The reference state is popRows=1 (one row populated) so
--- existing user positions don't shift on first load: with one populated row,
--- compensation is (0, 0) and the container sits exactly at db.raidAnchorX/Y
--- — identical to current behaviour. As popRows grows beyond 1, compensation
--- shifts the container away from the anchor by enough to cancel the snippet's
--- upward visual snap.
---
--- Returns (dx, dy) to add to the container's anchor coordinates BEFORE the
--- frameScale division. (0, 0) for any case the bug doesn't apply to:
---   * raidGroupAnchor != "CENTER"
---   * raidUseGroups == false (flat raid mode has its own positioning path)
---   * No populated groups (nothing visible yet)
---   * Single populated row (no drift)
---   * Required handler / headers not yet created
+-- Two facts worth having here so nobody re-derives them:
+--   * CENTER has no drift to cancel. The container is always sized for all eight groups
+--     and the block is centred with (total - populated) / 2, so it grows SYMMETRICALLY
+--     about the container centre and the centroid is invariant under popRows. Verified
+--     numerically across 512 configurations, both positioners, both axes.
+--   * #867 was the compounding defect (a centred block also taking a row index flipped
+--     over the FULL grid), fixed at source in 50a3e7c5 -- not centring drift.
 function DF:ComputeRaidContainerCompensation()
-    if not DF.raidPositionHandler then return 0, 0 end
-    if not DF.raidSeparatedHeaders then return 0, 0 end
+    -- ☠ RETIRED, ALWAYS ZERO. It was zeroed in b0e84ae3, restored in b0e58e79 on the
+    -- argument below, and re-zeroed the same day when the restore was tested in game.
+    -- Read the whole block before touching it -- the restore looked well reasoned and
+    -- was still wrong.
+    --
+    -- WHY THERE IS NOTHING TO COMPENSATE. CENTER grows the populated block SYMMETRICALLY
+    -- ABOUT THE CONTAINER CENTRE, because the container is always sized for all eight
+    -- groups and xStart is (totalWidth - populatedWidth) / 2. Two columns' worth of box,
+    -- one populated column: content sits [0.5col, 1.5col], centred at 1col. Two
+    -- populated columns: content sits [0, 2col], still centred at 1col. THE CENTROID IS
+    -- ALREADY INVARIANT UNDER popRows. The body below instead pins the block's LEADING
+    -- EDGE to the popRows==1 position, so it does not cancel a drift -- it INTRODUCES
+    -- one, of (populatedDim - groupDim) / 2. Observed in game as the whole container and
+    -- mover dragged half a group-column left, frames correctly placed inside it, at
+    -- Wrap 7 / Center Right / 8 groups (Krathe, 2026-08-18).
+    --
+    -- WHAT #867 ACTUALLY WAS. Not centring drift: the compounding. Born 2026-03-10 in
+    -- eb878888 with the wrap growth setting -- a block centred by yStart also took a row
+    -- index already flipped over the FULL grid, two reference frames summed, error
+    -- (fullGridRC - popRows) group rows. That changes as the roster changes, which is
+    -- the reported "frames shoot off the top of the screen when a player joins a group".
+    -- ☠ THE TELL IS IN #867's OWN CHANGELOG: recovery "required a Groups Grow From
+    -- toggle" -- Grow From is groupRowGrowth, the exact setting that triggers the
+    -- compounding. f3216d3c (2026-05-02, 4.3.7) compensated the CONTAINER instead of
+    -- fixing the maths, i.e. a workaround one layer below the bug. The bug itself is
+    -- fixed at source in 50a3e7c5, so this has nothing left to do.
+    --
+    -- ☠ IF #867-STYLE JUMPING EVER COMES BACK, IT IS THE POSITIONER, NOT THIS. Do not
+    -- reinstate a container nudge to hide it. The body stays only as the record of what
+    -- was tried; delete it outright in the next tidy-up.
+    do return 0, 0 end
 
     local db = DF:GetRaidDB()
     if not db then return 0, 0 end
     if not db.raidUseGroups then return 0, 0 end
     if (db.raidGroupAnchor or "START") ~= "CENTER" then return 0, 0 end
 
-    -- Mirror the snippet: a group is "populated" when its child count > 0.
-    -- Read counts from the same handler attributes the snippet reads, so the
-    -- compensation always agrees with the snippet's view of the world.
-    local handler = DF.raidPositionHandler
+    -- ★ ONE compensation, MODE-AWARE — this function is now the single source of the
+    -- CENTER shift. The live container, the TEST container and the MOVER all take it
+    -- in UpdateRaidContainerPosition; the test frame calculator carries NONE of it
+    -- (its old lp.testMode comp block is retired — see CalculateRaidGroupPosition).
+    -- The unlock overlay is only faithful if all three read the SAME number, which is
+    -- why there is exactly one ("overlay is not faithful when groups-per-row < 8",
+    -- Aphoex 2026-08-15: content sat half a group-row below the box because the
+    -- container carried the shift and the mover never did).
+    -- In test mode the populated count comes from the TEST roster (5 per group,
+    -- mirroring LightweightPositionRaidTestFrames): the handler attributes describe
+    -- the LIVE roster, which solo is ZERO populated groups — the comp would read 0
+    -- while the preview simulates eight.
     local numPopulated = 0
-    for i = 1, 8 do
-        local count = handler:GetAttribute("group" .. i .. "count") or 0
-        if count > 0 then numPopulated = numPopulated + 1 end
+    if DF.raidTestMode then
+        local testCount = db.raidTestFrameCount or 10
+        numPopulated = math.min(8, math.ceil(testCount / 5))
+    else
+        if not DF.raidPositionHandler then return 0, 0 end
+        if not DF.raidSeparatedHeaders then return 0, 0 end
+        -- Mirror the snippet: a group is "populated" when its child count > 0.
+        -- Read counts from the same handler attributes the snippet reads, so the
+        -- compensation always agrees with the snippet's view of the world.
+        local handler = DF.raidPositionHandler
+        for i = 1, 8 do
+            local count = handler:GetAttribute("group" .. i .. "count") or 0
+            if count > 0 then numPopulated = numPopulated + 1 end
+        end
     end
     if numPopulated == 0 then return 0, 0 end
 
@@ -1903,6 +2116,83 @@ function DF:ComputeRaidContainerCompensation()
     end
 end
 
+-- "Anchor To: Main Group" — the CONSTANT anchor-reference offset.
+--
+-- ☠ THIS IS NOT THE COMPENSATION ABOVE, AND MUST NEVER GROW A ROSTER TERM. The retired
+-- ComputeRaidContainerCompensation failed because it computed from popRows — a value
+-- that changes as people join — and then three surfaces (container, mover, test) each
+-- needed their own copy of the lie. This function reads SETTINGS ONLY. Same inputs,
+-- same output, whether the raid has 1 group or 8.
+--
+-- What it does: with Groups Anchor = CENTER and Anchor To = Main Group, the positioner
+-- places wrap units at FIXED slots (see anchorToMain in the snippet), so the first wrap
+-- unit always occupies the same slot of the reserved grid. This returns the constant
+-- shift that puts THAT unit's centreline on the saved anchor instead of the grid's
+-- centre. Which end the main unit sits at depends on the wrap key AND the players
+-- anchor (players = END mirrors the wrap axis in the snippet corners; the two flips
+-- cancel, hence the equality test below).
+--
+-- Returns (dx, dy) added to the container anchor BEFORE the frameScale division, for
+-- container, mover and test container alike — one number, three consumers, like every
+-- other piece of this geometry. (0, 0) unless the mode is on and the grid actually
+-- wraps.
+function DF:ComputeRaidMainGroupAnchorOffset()
+    local db = DF:GetRaidDB()
+    if not db then return 0, 0 end
+    if not db.raidUseGroups then return 0, 0 end
+    if (db.raidGroupAnchor or "START") ~= "CENTER" then return 0, 0 end
+    if (db.raidGroupCenterMode or "ALL") ~= "MAIN" then return 0, 0 end
+
+    local groupsPerRow = db.raidGroupsPerRow or 8
+    if groupsPerRow < 1 then groupsPerRow = 1 end
+    if groupsPerRow > 8 then groupsPerRow = 8 end
+    local rem8 = 8 % groupsPerRow
+    local fullGridRC = (8 - rem8) / groupsPerRow
+    if rem8 > 0 then fullGridRC = fullGridRC + 1 end
+    -- One wrap unit = nothing hangs off = the grid centre IS the unit centre.
+    if fullGridRC <= 1 then return 0, 0 end
+
+    -- Snapped like the handler's snapInit seeds, so this offset lives on the same
+    -- stride as the geometry it repositions.
+    local frameWidth = db.frameWidth or 80
+    local frameHeight = db.frameHeight or 40
+    local spacing = db.frameSpacing or 2
+    local rowColSpacing = db.raidRowColSpacing or 30
+    if db.pixelPerfect and DF.PixelPerfect then
+        frameWidth = DF:PixelPerfect(frameWidth)
+        frameHeight = DF:PixelPerfect(frameHeight)
+        spacing = DF:PixelPerfect(spacing)
+        rowColSpacing = DF:PixelPerfect(rowColSpacing)
+    end
+
+    local isHorizontal = (db.growDirection or "HORIZONTAL") == "HORIZONTAL"
+    local groupDim
+    if isHorizontal then
+        groupDim = 5 * frameHeight + 4 * spacing   -- wrap axis is Y
+    else
+        groupDim = 5 * frameWidth + 4 * spacing    -- wrap axis is X
+    end
+    local total = fullGridRC * groupDim + (fullGridRC - 1) * rowColSpacing
+    local m = (total - groupDim) / 2
+
+    -- Where does the main unit sit inside the grid? Players = END mirrors the wrap
+    -- axis (TOPRIGHT/BOTTOMLEFT corners with negated offsets); wrap = END flips the
+    -- slot index over the full grid. Both flips together cancel.
+    local playersEnd = (db.raidPlayerAnchor or "START") == "END"
+    local wrapEnd = (db.raidGroupRowGrowth or "START") == "END"
+    local mainAtNear = (playersEnd == wrapEnd)   -- near = TOP (horizontal) / LEFT (vertical)
+
+    if isHorizontal then
+        -- Main at the top of the grid means its centre sits m ABOVE the grid centre,
+        -- so the container moves DOWN (negative y) to land it on the anchor.
+        return 0, mainAtNear and -m or m
+    else
+        -- Main at the left means its centre sits m LEFT of the grid centre, so the
+        -- container moves RIGHT (positive x).
+        return mainAtNear and m or -m, 0
+    end
+end
+
 function DF:CreateRaidPositionHandler()
     if DF.raidPositionHandler then return end
     if not DF.raidContainer then return end
@@ -1910,7 +2200,7 @@ function DF:CreateRaidPositionHandler()
     
     -- CRITICAL: SecureHandlerWrapScript requires combat-safe window
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot create raid position handler in combat")
+        DF:Err("Cannot create raid position handler in combat")
         DF.pendingRaidPositionHandler = true
         return
     end
@@ -1930,20 +2220,41 @@ function DF:CreateRaidPositionHandler()
     end
     
     -- Initialize layout attributes (all lowercase)
-    handler:SetAttribute("framewidth", db.frameWidth or 80)
-    handler:SetAttribute("frameheight", db.frameHeight or 40)
-    handler:SetAttribute("spacing", db.frameSpacing or 2)
-    handler:SetAttribute("groupspacing", db.raidGroupSpacing or 10)
+    -- ☠ SNAPPED, SAME FIVE VALUES. This is the SIXTH producer of the same geometry and it
+    -- was seeding RAW db numbers while UpdateRaidHeaderLayoutAttributes and
+    -- UpdateRaidGroupLayoutParams both pushed snapped ones. The snippet fires on
+    -- triggerposition, which the per-header child hook bumps independently, so between
+    -- handler creation and the first attribute update the live layout ran on unsnapped
+    -- geometry while SecureSort's side was snapped -- the exact producer split the rule at
+    -- UpdateRaidHeaderLayoutAttributes exists to prevent. Transient and sub-pixel, but it
+    -- is a real fork and it would bite whoever adds a sixth value.
+    local function snapInit(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+    handler:SetAttribute("framewidth", snapInit(db.frameWidth or 80))
+    handler:SetAttribute("frameheight", snapInit(db.frameHeight or 40))
+    handler:SetAttribute("spacing", snapInit(db.frameSpacing or 2))
+    handler:SetAttribute("groupspacing", snapInit(db.raidGroupSpacing or 10))
     handler:SetAttribute("playergrowfrom", db.raidPlayerAnchor or "START")
     handler:SetAttribute("groupsgrowfrom", db.raidGroupAnchor or "START")
     handler:SetAttribute("growdirection", db.growDirection or "HORIZONTAL")
     handler:SetAttribute("groupsperrow", db.raidGroupsPerRow or 8)
-    handler:SetAttribute("rowcolspacing", db.raidRowColSpacing or 30)
+    handler:SetAttribute("rowcolspacing", snapInit(db.raidRowColSpacing or 30))
     handler:SetAttribute("grouprowgrowth", db.raidGroupRowGrowth or "START")
+    -- Anchor To: Main Group. 1 = pin the first wrap unit at a fixed, centred slot
+    -- (constant placement); 0 = centre the whole populated block (default). Numeric,
+    -- like centerless flags elsewhere -- string compares in snippets are a needless risk.
+    handler:SetAttribute("anchortomain", ((db.raidGroupCenterMode or "ALL") == "MAIN") and 1 or 0)
     handler:SetAttribute("flatmodeactive", (not db.raidUseGroups) and 1 or 0)
 
-    -- Initialize display order attributes (default 1-8)
-    local displayOrder = db.raidGroupDisplayOrder or {1, 2, 3, 4, 5, 6, 7, 8}
+    -- Initialize display order attributes.
+    -- ☠ Through the shared producer, not raw db. This read raidGroupDisplayOrder directly,
+    -- which ignored My Group First and skipped the per-entry validation, so the seed order
+    -- disagreed with what UpdateRaidGroupOrderAttributes writes moments later.
+    local displayOrder = DF:GetEffectiveRaidGroupOrder(db)
     for i = 1, 8 do
         handler:SetAttribute("displayorder" .. i, displayOrder[i] or i)
     end
@@ -1986,6 +2297,7 @@ function DF:CreateRaidPositionHandler()
         local groupsPerRow = handler:GetAttribute("groupsperrow") or 8
         local rowColSpacing = handler:GetAttribute("rowcolspacing") or 30
         local groupRowGrowth = handler:GetAttribute("grouprowgrowth") or "START"
+        local anchorToMain = handler:GetAttribute("anchortomain") or 0
 
         if groupsPerRow < 1 then groupsPerRow = 1 end
         if groupsPerRow > 8 then groupsPerRow = 8 end
@@ -2242,7 +2554,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group1:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2274,7 +2600,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group1:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2323,7 +2655,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group2:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2355,7 +2701,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group2:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2404,7 +2756,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group3:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2436,7 +2802,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group3:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2485,7 +2857,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group4:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2517,7 +2903,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group4:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2566,7 +2958,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group5:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2598,7 +3004,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group5:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2647,7 +3059,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group6:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2679,7 +3105,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group6:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2728,7 +3160,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group7:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2760,7 +3206,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group7:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2809,7 +3261,21 @@ function DF:CreateRaidPositionHandler()
                     local rcW = gInRC * groupWidth + (gInRC - 1) * groupSpacing
                     xOff = (totalWidth - rcW) / 2 + posInRC * (groupWidth + groupSpacing)
                     local yStart = (totalHeight - populatedHeight) / 2
-                    yOff = yStart + rcIdx * (groupHeight + rowColSpacing)
+                    -- ☠ CENTER CENTRES THE POPULATED BLOCK, SO THE ROW INDEX MUST BE
+                    -- RELATIVE TO THAT BLOCK, NOT TO THE FULL GRID. rcIdx was already
+                    -- flipped over fullGridRC above, and adding that on top of yStart
+                    -- compounds: with one populated row in a two-row grid it pushed the
+                    -- groups half a group plus half the wrap spacing BELOW the container.
+                    -- Recover the populated-row index from the flipped one --
+                    -- (popRows-1) - ((fullGridRC-1) - rcIdx) collapses to the line below.
+                    -- START needs no correction: rcIdx is already the raw index there.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: FIXED slots, no populated centring. Every term
+                    -- is a constant of the settings, so nothing moves with the roster; the
+                    -- full-grid flip is correct here, exactly as in the START and END arms.
+                    if anchorToMain == 1 then yStart = 0 rcCentered = rcIdx end
+                    yOff = yStart + rcCentered * (groupHeight + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group8:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", xOff, yOff)
                     else
@@ -2841,7 +3307,13 @@ function DF:CreateRaidPositionHandler()
                     local rcH = gInRC * groupHeight + (gInRC - 1) * groupSpacing
                     yOff = (totalHeight - rcH) / 2 + posInRC * (groupHeight + groupSpacing)
                     local xStart = (totalWidth - populatedWidth) / 2
-                    xOff = xStart + rcIdx * (groupWidth + rowColSpacing)
+                    -- Same correction as the horizontal arm above: the wrap axis is X in
+                    -- VERTICAL growth, so a centred block gets the same compounding.
+                    local rcCentered = rcIdx
+                    if groupRowGrowth == "END" then rcCentered = rcIdx + popRows - fullGridRC end
+                    -- Anchor To Main Group: fixed slots, as in the horizontal arm above.
+                    if anchorToMain == 1 then xStart = 0 rcCentered = rcIdx end
+                    xOff = xStart + rcCentered * (groupWidth + rowColSpacing)
                     if playerGrowFrom == "END" then
                         group8:SetPoint("TOPRIGHT", container, "TOPRIGHT", -xOff, -yOff)
                     else
@@ -2932,9 +3404,7 @@ function DF:CreateRaidPositionHandler()
             end
             handler:SetAttribute("group" .. i .. "count", count)
             
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r Group " .. i .. " initial count: " .. count)
-            end
+            DF:Debug("HEADERS", "Group %s initial count: %s", i, count)
         end
     end
     
@@ -2954,9 +3424,7 @@ function DF:CreateRaidPositionHandler()
     DF:TriggerRaidPosition()
     DF:HookRaidChildrenForRepositioning()
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Created secure raid position handler")
-    end
+    headerDebug("Created secure raid position handler")
 end
 
 -- Hook raid group header children to trigger repositioning on show/hide
@@ -3058,9 +3526,7 @@ function DF:HookRaidChildrenForRepositioning()
                         end
                     ]])
                     
-                    if DF.debugHeaders then
-                        print("|cFF00FF00[DF Headers]|r Hooked child " .. j .. " of group " .. groupIndex)
-                    end
+                    DF:Debug("HEADERS", "Hooked child %s of group %s", j, groupIndex)
                 end
             end
         end
@@ -3081,7 +3547,11 @@ function DF:UpdateRaidHeaderLayoutAttributes()
 
     local db = DF:GetRaidDB()
     local horizontal = (db.growDirection == "HORIZONTAL")  -- Groups as columns
+    -- ☠ SNAPPED before the cache compare, not after: the cache must key on the value
+    -- actually pushed, or toggling pixelPerfect at an unchanged frameSpacing would be
+    -- read as "nothing changed" and skip the update entirely.
     local spacing = db.frameSpacing or 2
+    if db.pixelPerfect and DF.PixelPerfect then spacing = DF:PixelPerfect(spacing) end
 
     -- Skip entirely if nothing changed — avoids the destructive ClearAllPoints
     if horizontal == lastLayoutHorizontal and spacing == lastLayoutSpacing then
@@ -3125,9 +3595,7 @@ function DF:UpdateRaidHeaderLayoutAttributes()
         end
     end
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Updated header layout attributes: horizontal=" .. tostring(horizontal))
-    end
+    DF:Debug("HEADERS", "Updated header layout attributes: horizontal=%s", tostring(horizontal))
 end
 
 -- Update raid position attributes - SECURE ONLY (no Lua fallback for debugging)
@@ -3145,18 +3613,45 @@ function DF:UpdateRaidPositionAttributes()
     -- Update header child layout attributes (point, xOffset, yOffset)
     DF:UpdateRaidHeaderLayoutAttributes()
     
+    -- ☠ SNAP THE SAME FIVE VALUES SecureSort SNAPS, or the two disagree.
+    --
+    -- Grouped raid geometry has TWO independent producers feeding ONE layout:
+    --   * this function          -> handler ATTRIBUTES  -> positions the GROUP HEADERS
+    --   * UpdateRaidGroupLayoutParams -> raidGroupLayoutConfig -> positions the FRAMES
+    --     inside each group (and sizes the container, via Init.lua)
+    -- SecureSort ran every value through DF:PixelPerfect; this side pushed the raw db
+    -- numbers. So with pixelPerfect on, groups were spaced on unsnapped values while
+    -- their contents were laid out on snapped ones, and the error accumulated across
+    -- the row -- the ~4.5px-per-group drift in the audit.
+    --
+    -- ⚠ pixelPerfect DEFAULTS TO TRUE (Core/Config.lua), so this was not an
+    -- opt-in-only fault: it was the shipped behaviour for every grouped raid layout.
+    -- The snap is sub-pixel per value, which is exactly why it survived so long --
+    -- visible as creeping misalignment across eight groups, not as an obvious jump.
+    --
+    -- These five mirror UpdateRaidGroupLayoutParams one-for-one (frameWidth,
+    -- frameHeight, playerSpacing=spacing, groupSpacing, rowColSpacing). Add a value
+    -- there, add it here.
+    local function snap(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+
     -- Update attributes (can only change these out of combat)
     if not InCombatLockdown() then
-        handler:SetAttribute("framewidth", db.frameWidth or 80)
-        handler:SetAttribute("frameheight", db.frameHeight or 40)
-        handler:SetAttribute("spacing", db.frameSpacing or 2)
-        handler:SetAttribute("groupspacing", db.raidGroupSpacing or 10)
+        handler:SetAttribute("framewidth", snap(db.frameWidth or 80))
+        handler:SetAttribute("frameheight", snap(db.frameHeight or 40))
+        handler:SetAttribute("spacing", snap(db.frameSpacing or 2))
+        handler:SetAttribute("groupspacing", snap(db.raidGroupSpacing or 10))
         handler:SetAttribute("playergrowfrom", db.raidPlayerAnchor or "START")
         handler:SetAttribute("groupsgrowfrom", db.raidGroupAnchor or "START")
         handler:SetAttribute("growdirection", db.growDirection or "HORIZONTAL")
         handler:SetAttribute("groupsperrow", db.raidGroupsPerRow or 8)
-        handler:SetAttribute("rowcolspacing", db.raidRowColSpacing or 30)
+        handler:SetAttribute("rowcolspacing", snap(db.raidRowColSpacing or 30))
         handler:SetAttribute("grouprowgrowth", db.raidGroupRowGrowth or "START")
+        handler:SetAttribute("anchortomain", ((db.raidGroupCenterMode or "ALL") == "MAIN") and 1 or 0)
 
         -- Update custom group display order
         DF:UpdateRaidGroupOrderAttributes()
@@ -3165,9 +3660,7 @@ function DF:UpdateRaidPositionAttributes()
     -- Trigger repositioning
     DF:TriggerRaidPosition()
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r UpdateRaidPositionAttributes triggered secure positioning")
-    end
+    headerDebug("UpdateRaidPositionAttributes triggered secure positioning")
 end
 
 -- Trigger secure repositioning
@@ -3193,7 +3686,7 @@ function DF:TriggerRaidPosition()
         DF:Debug("POSITION", "TriggerRaidPosition: firing (counter=%d)", v + 1)
         DF.raidPositionHandler:SetAttribute("triggerposition", v + 1)
         
-        if DF.debugHeaders then
+        if DF:DebugActive("HEADERS") then
             -- Read back debug info after a tiny delay
             C_Timer.After(0.01, function()
                 local numPop = DF.raidPositionHandler:GetAttribute("debugpopulated") or "nil"
@@ -3202,7 +3695,7 @@ function DF:TriggerRaidPosition()
                 local groupsGrow = DF.raidPositionHandler:GetAttribute("debuggroupsgrow") or "nil"
                 local gpr = DF.raidPositionHandler:GetAttribute("debuggroupsperrow") or "nil"
                 local prows = DF.raidPositionHandler:GetAttribute("debugpoprows") or "nil"
-                print("|cFF00FF00[DF Headers]|r Secure: pop=" .. tostring(numPop) .. " dir=" .. tostring(dir) .. " playerGrow=" .. tostring(playerGrow) .. " groupsGrow=" .. tostring(groupsGrow) .. " gpr=" .. tostring(gpr) .. " popRows=" .. tostring(prows))
+                DF:Debug("HEADERS", "Secure: pop=%s dir=%s playerGrow=%s groupsGrow=%s gpr=%s popRows=%s", tostring(numPop), tostring(dir), tostring(playerGrow), tostring(groupsGrow), tostring(gpr), tostring(prows))
             end)
         end
     end
@@ -3220,9 +3713,7 @@ function DF:UpdatePlayerGroupTracking()
     local oldGroup = DF.cachedPlayerGroup
     DF.cachedPlayerGroup = DF:GetPlayerRaidGroup()
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Player group tracking: " .. tostring(oldGroup) .. " -> " .. tostring(DF.cachedPlayerGroup))
-    end
+    DF:Debug("HEADERS", "Player group tracking: %s -> %s", tostring(oldGroup), tostring(DF.cachedPlayerGroup))
     
     -- If group changed and we have the handler, update attributes
     if oldGroup ~= DF.cachedPlayerGroup and DF.raidPositionHandler then
@@ -3231,6 +3722,12 @@ function DF:UpdatePlayerGroupTracking()
 end
 
 -- Update group display order attributes on the secure handler
+-- ☠ THE ORDER BUILDER LIVES IN Frames/Init.lua AS DF:GetEffectiveRaidGroupOrder, and
+-- this function used to carry a second copy of it. Do not reintroduce one here: a
+-- duplicate definition on DF silently wins or loses by file load order, and the two
+-- copies had already drifted on validation strictness. Init.lua's is now the single
+-- producer, shared with this attribute push, CreateRaidPositionHandler's seed and
+-- DF:SortActiveGroupListByDisplayOrder.
 function DF:UpdateRaidGroupOrderAttributes()
     if InCombatLockdown() then
         DF.pendingGroupOrderUpdate = true
@@ -3239,55 +3736,15 @@ function DF:UpdateRaidGroupOrderAttributes()
     
     if not DF.raidPositionHandler then return end
     
-    local db = DF:GetRaidDB()
     local handler = DF.raidPositionHandler
-    
-    -- Get the base display order from settings
-    local displayOrder = db.raidGroupDisplayOrder
-    -- Validate: must be a table with exactly 8 numeric entries covering groups 1-8
-    local isValid = type(displayOrder) == "table"
-    if isValid then
-        local seen = {}
-        for i = 1, 8 do
-            local v = displayOrder[i]
-            if type(v) ~= "number" or v < 1 or v > 8 or seen[v] then
-                isValid = false
-                break
-            end
-            seen[v] = true
-        end
-    end
-    if not isValid then
-        DF:DebugWarn("UpdateRaidGroupOrderAttributes: raidGroupDisplayOrder is invalid or missing, using default order")
-        displayOrder = {1, 2, 3, 4, 5, 6, 7, 8}
-    end
-    
-    -- Build effective order (possibly with player's group first)
-    local effectiveOrder = {}
-    
-    if db.raidPlayerGroupFirst and DF.cachedPlayerGroup then
-        local playerGroup = DF.cachedPlayerGroup
-        -- Add player's group first
-        table.insert(effectiveOrder, playerGroup)
-        -- Add remaining groups in their display order
-        for _, groupNum in ipairs(displayOrder) do
-            if groupNum ~= playerGroup then
-                table.insert(effectiveOrder, groupNum)
-            end
-        end
-    else
-        -- Use display order as-is
-        for _, groupNum in ipairs(displayOrder) do
-            table.insert(effectiveOrder, groupNum)
-        end
-    end
-    
+    local effectiveOrder = DF:GetEffectiveRaidGroupOrder()
+
     -- Set attributes for each display position (1-8)
     -- displayorder1 = which group number should be in position 1, etc.
     for displayPos = 1, 8 do
         local groupNum = effectiveOrder[displayPos]
         if not groupNum then
-            DF:DebugWarn("UpdateRaidGroupOrderAttributes: effectiveOrder[%d] is nil, falling back", displayPos)
+            DF:DebugWarn("ROSTER", "UpdateRaidGroupOrderAttributes: effectiveOrder[%d] is nil, falling back", displayPos)
             groupNum = displayPos
         end
         handler:SetAttribute("displayorder" .. displayPos, groupNum)
@@ -3299,201 +3756,16 @@ function DF:UpdateRaidGroupOrderAttributes()
         handler:SetAttribute("groupdisplaypos" .. groupNum, displayPos)
     end
     
-    if DF.debugHeaders then
+    -- ☠ The guard must name the category the LINE uses. This asked DebugActive("HEADERS")
+    -- and then logged to ROSTER, so enabling ROSTER alone -- the obvious choice for a
+    -- group-order problem -- produced nothing, and the line appeared only for someone who
+    -- happened to have HEADERS switched on as well.
+    if DF:DebugActive("ROSTER") then
         local orderStr = table.concat(effectiveOrder, ",")
-        DF:Debug("UpdateRaidGroupOrderAttributes: group display order: %s", orderStr)
+        DF:Debug("ROSTER", "UpdateRaidGroupOrderAttributes: group display order: %s", orderStr)
     end
 end
 
--- Create a header just for the player in raid (for FIRST/LAST modes in player's group)
-function DF:CreateRaidPlayerHeader()
-    if DF.raidPlayerHeader then return end
-    
-    local db = DF:GetRaidDB()
-    local frameWidth = db.frameWidth or 80
-    local frameHeight = db.frameHeight or 40
-    local spacing = db.frameSpacing or 2
-    local groupSpacing = db.raidGroupSpacing or 10
-    
-    DF.raidPlayerHeader = CreateFrame("Frame", "DandersRaidPlayerHeader", DF.raidContainer, "SecureGroupHeaderTemplate")
-    
-    -- Shows the player when in raid
-    DF.raidPlayerHeader:SetAttribute("showPlayer", true)
-    DF.raidPlayerHeader:SetAttribute("showParty", false)
-    DF.raidPlayerHeader:SetAttribute("showRaid", true)  -- Must be true to show player in raid
-    DF.raidPlayerHeader:SetAttribute("showSolo", false)
-    
-    -- Template and layout
-    DF.raidPlayerHeader:SetAttribute("template", "DandersUnitButtonTemplate")
-    DF.raidPlayerHeader:SetAttribute("point", "TOP")
-    DF.raidPlayerHeader:SetAttribute("xOffset", 0)
-    DF.raidPlayerHeader:SetAttribute("yOffset", -spacing)
-    
-    -- CRITICAL: Limit to 1 frame only
-    DF.raidPlayerHeader:SetAttribute("maxColumns", 1)
-    DF.raidPlayerHeader:SetAttribute("unitsPerColumn", 1)
-    
-    -- Store layout values for secure positioning
-    DF.raidPlayerHeader:SetAttribute("frameWidth", frameWidth)
-    DF.raidPlayerHeader:SetAttribute("frameHeight", frameHeight)
-    DF.raidPlayerHeader:SetAttribute("spacing", spacing)
-    DF.raidPlayerHeader:SetAttribute("groupSpacing", groupSpacing)
-    
-    -- Positioning attributes (will be set by ApplyRaidGroupSorting)
-    DF.raidPlayerHeader:SetAttribute("selfPosition", "FIRST")
-    DF.raidPlayerHeader:SetAttribute("growFrom", "START")
-    DF.raidPlayerHeader:SetAttribute("playerGroup", 1)
-    DF.raidPlayerHeader:SetAttribute("groupChildCount", 0)
-    
-    -- Store reference to container for secure code
-    SecureHandlerSetFrameRef(DF.raidPlayerHeader, "container", DF.raidContainer)
-    
-    -- Store references to all 8 group headers (will be set after headers are created)
-    -- This allows secure code to reference the correct group header dynamically
-    
-    -- Secure positioning snippet - runs when triggerposition changes
-    -- Detects player's actual group and reconfigures headers if player moved
-    local positionSnippet = [[
-        local header = self
-        local container = header:GetFrameRef("container")
-        if not container then return end
-        
-        local selfPosition = header:GetAttribute("selfPosition")
-        if selfPosition == "SORTED" then return end -- No positioning needed for SORTED
-        
-        local growFrom = header:GetAttribute("growFrom")
-        local frameWidth = header:GetAttribute("frameWidth") or 80
-        local frameHeight = header:GetAttribute("frameHeight") or 40
-        local spacing = header:GetAttribute("spacing") or 2
-        local groupSpacing = header:GetAttribute("groupSpacing") or 10
-        local storedPlayerGroup = header:GetAttribute("playerGroup")
-        
-        -- Detect player's ACTUAL group by scanning all group headers
-        local actualPlayerGroup = nil
-        for g = 1, 8 do
-            local gh = header:GetFrameRef("groupHeader" .. g)
-            if gh then
-                for i = 1, 5 do
-                    local child = gh:GetAttribute("child" .. i)
-                    if child and child:IsShown() then
-                        local unit = child:GetAttribute("unit")
-                        if unit and UnitIsUnit(unit, "player") then
-                            actualPlayerGroup = g
-                            break
-                        end
-                    end
-                end
-                if actualPlayerGroup then break end
-            end
-        end
-        
-        -- Use actual group if found, otherwise use stored
-        local playerGroup = actualPlayerGroup or storedPlayerGroup
-        if not playerGroup then return end
-        
-        -- If player moved to a different group, reconfigure the headers
-        if actualPlayerGroup and actualPlayerGroup ~= storedPlayerGroup then
-            -- Update stored playerGroup
-            header:SetAttribute("playerGroup", actualPlayerGroup)
-            
-            -- Reconfigure headers:
-            -- OLD player group (storedPlayerGroup): switch back to showRaid=true
-            -- NEW player group (actualPlayerGroup): switch to showParty=true
-            if storedPlayerGroup then
-                local oldHeader = header:GetFrameRef("groupHeader" .. storedPlayerGroup)
-                if oldHeader then
-                    oldHeader:SetAttribute("showParty", false)
-                    oldHeader:SetAttribute("showRaid", true)
-                    oldHeader:SetAttribute("groupFilter", tostring(storedPlayerGroup))
-                end
-            end
-            
-            local newHeader = header:GetFrameRef("groupHeader" .. actualPlayerGroup)
-            if newHeader then
-                newHeader:SetAttribute("showRaid", false)
-                newHeader:SetAttribute("showParty", true)
-                newHeader:SetAttribute("groupFilter", nil)
-            end
-        end
-        
-        local groupHeader = header:GetFrameRef("groupHeader" .. playerGroup)
-        if not groupHeader then return end
-        
-        -- Count visible children in the player's group header
-        local groupChildCount = 0
-        for i = 1, 5 do
-            local child = groupHeader:GetAttribute("child" .. i)
-            if child and child:IsShown() then
-                -- Don't count player (in case header hasn't updated yet)
-                local unit = child:GetAttribute("unit")
-                if not unit or not UnitIsUnit(unit, "player") then
-                    groupChildCount = groupChildCount + 1
-                end
-            end
-        end
-        
-        -- Fallback to Lua-set attribute if dynamic count is 0
-        if groupChildCount == 0 then
-            groupChildCount = header:GetAttribute("groupChildCount") or 0
-        end
-        
-        -- Reset ALL group headers to normal position first
-        for g = 1, 8 do
-            local gh = header:GetFrameRef("groupHeader" .. g)
-            if gh then
-                local gX = (g - 1) * (frameWidth + groupSpacing)
-                gh:ClearAllPoints()
-                if growFrom == "END" then
-                    gh:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", gX, 0)
-                else
-                    gh:SetPoint("TOPLEFT", container, "TOPLEFT", gX, 0)
-                end
-            end
-        end
-        
-        -- Calculate X position for player's group
-        local groupX = (playerGroup - 1) * (frameWidth + groupSpacing)
-        
-        -- Position raidPlayerHeader based on FIRST/LAST mode
-        header:ClearAllPoints()
-        
-        if selfPosition == "FIRST" then
-            -- FIRST: Player at start, group header offset
-            if growFrom == "END" then
-                header:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", groupX, 0)
-                groupHeader:ClearAllPoints()
-                groupHeader:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", groupX, frameHeight + spacing)
-            else
-                header:SetPoint("TOPLEFT", container, "TOPLEFT", groupX, 0)
-                groupHeader:ClearAllPoints()
-                groupHeader:SetPoint("TOPLEFT", container, "TOPLEFT", groupX, -(frameHeight + spacing))
-            end
-        elseif selfPosition == "LAST" then
-            -- LAST: Group at normal position (already set above), player after visible children
-            local groupHeight = groupChildCount * frameHeight + math.max(0, groupChildCount - 1) * spacing
-            
-            if growFrom == "END" then
-                header:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", groupX, groupHeight + spacing)
-            else
-                header:SetPoint("TOPLEFT", container, "TOPLEFT", groupX, -(groupHeight + spacing))
-            end
-        end
-    ]]
-    
-    -- Use SecureHandlerWrapScript to handle attribute changes
-    SecureHandlerWrapScript(DF.raidPlayerHeader, "OnAttributeChanged", DF.raidPlayerHeader, [[
-        if name == "triggerposition" then
-            ]] .. positionSnippet .. [[
-        end
-    ]])
-    
-    -- Initially hidden - will be shown/positioned by ApplyRaidGroupSorting
-    DF.raidPlayerHeader:Hide()
-    
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Created raid player header with secure positioning, size", frameWidth, "x", frameHeight)
-    end
-end
 
 -- ============================================================
 -- RAID ROSTER CACHE
@@ -3578,8 +3850,8 @@ function DF:ApplyRaidGroupSorting()
     local groupChanged = previousGroup and playerGroup and previousGroup ~= playerGroup
     DF.lastPlayerRaidGroup = playerGroup
     
-    if groupChanged and DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Player changed groups:", previousGroup, "->", playerGroup)
+    if groupChanged and DF:DebugActive("HEADERS") then
+        headerDebug("Player changed groups:", previousGroup, "->", playerGroup)
     end
     
     -- Determine if we need nameList for advanced sorting
@@ -3595,11 +3867,11 @@ function DF:ApplyRaidGroupSorting()
     -- turns sorting on.
     local hasHidden = DF.GetPinnedHiddenNames and DF:GetPinnedHiddenNames() ~= nil
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r ApplyRaidGroupSorting:")
-        print("|cFF00FF00[DF Headers]|r   playerGroup=", playerGroup, "selfPosition=", selfPosition)
-        print("|cFF00FF00[DF Headers]|r   sortEnabled=", tostring(sortEnabled), "separateMeleeRanged=", tostring(separateMeleeRanged), "sortByClass=", tostring(sortByClass))
-        print("|cFF00FF00[DF Headers]|r   needsAdvancedSorting=", tostring(needsAdvancedSorting), "playerNeedsNameList=", tostring(playerNeedsNameList))
+    if DF:DebugActive("HEADERS") then
+        headerDebug("ApplyRaidGroupSorting:")
+        headerDebug("  playerGroup=", playerGroup, "selfPosition=", selfPosition)
+        DF:Debug("HEADERS", "  sortEnabled= %s separateMeleeRanged= %s sortByClass= %s", tostring(sortEnabled), tostring(separateMeleeRanged), tostring(sortByClass))
+        DF:Debug("HEADERS", "  needsAdvancedSorting= %s playerNeedsNameList= %s", tostring(needsAdvancedSorting), tostring(playerNeedsNameList))
     end
     
     -- Legacy: Hide raidPlayerHeader if it exists (no longer created, but may exist from old sessions)
@@ -3650,16 +3922,24 @@ function DF:ApplyRaidGroupSorting()
                 -- DEFENSE IN DEPTH: Don't just hide — strip all attributes so the
                 -- header can never claim or display units even if something shows it.
                 -- An empty nameList with NAMELIST sort means zero children matched.
-                header:SetAttribute("showRaid", false)
-                header:SetAttribute("showParty", false)
-                header:SetAttribute("showPlayer", false)
-                header:SetAttribute("nameList", "")
-                header:SetAttribute("sortMethod", "NAMELIST")
-                header:SetAttribute("groupFilter", nil)
-                header:SetAttribute("groupBy", nil)
-                header:SetAttribute("groupingOrder", nil)
-                header:SetAttribute("roleFilter", nil)
-                header:SetAttribute("strictFiltering", nil)
+                --
+                -- Routed through SetHeaderAttribute: every raw SetAttribute on a
+                -- visible header fires a full SecureGroupHeader_Update
+                -- (re-sort/re-assign/re-anchor of all children) even when the value
+                -- is unchanged, and this loop runs on every roster tick. Mode
+                -- switches stay safe because every raw writer to these headers
+                -- clears the cache (see ClearHeaderAttributeCache) so the restoring
+                -- write is never skipped.
+                SetHeaderAttribute(header, "showRaid", false)
+                SetHeaderAttribute(header, "showParty", false)
+                SetHeaderAttribute(header, "showPlayer", false)
+                SetHeaderAttribute(header, "nameList", "")
+                SetHeaderAttribute(header, "sortMethod", "NAMELIST")
+                SetHeaderAttribute(header, "groupFilter", nil)
+                SetHeaderAttribute(header, "groupBy", nil)
+                SetHeaderAttribute(header, "groupingOrder", nil)
+                SetHeaderAttribute(header, "roleFilter", nil)
+                SetHeaderAttribute(header, "strictFiltering", nil)
 
                 if header:IsShown() then header:Hide() end
                 if DF.raidPositionHandler then
@@ -3673,9 +3953,9 @@ function DF:ApplyRaidGroupSorting()
                 DF:Debug("ROSTER", "  Group %d: hidden (user setting, attrs cleared)", i)
             else
                 -- Visible group: set up sorting attributes normally
-                header:SetAttribute("showPlayer", true)
-                header:SetAttribute("showRaid", true)
-                header:SetAttribute("showParty", false)
+                SetHeaderAttribute(header, "showPlayer", true)
+                SetHeaderAttribute(header, "showRaid", true)
+                SetHeaderAttribute(header, "showParty", false)
 
                 -- NOTE: Positioning attributes (point, yOffset, sortDir, ClearAllPoints/SetPoint)
                 -- are now handled by the secure position handler via UpdateRaidPositionAttributes
@@ -3692,17 +3972,15 @@ function DF:ApplyRaidGroupSorting()
 
                     -- Sorting disabled - clear ALL sorting attributes with nil
                     -- CRITICAL: Must use nil, not empty string, for SecureGroupHeaderTemplate
-                    header:SetAttribute("nameList", nil)
-                    header:SetAttribute("groupBy", nil)
-                    header:SetAttribute("groupingOrder", nil)
-                    header:SetAttribute("roleFilter", nil)
-                    header:SetAttribute("strictFiltering", nil)
-                    header:SetAttribute("groupFilter", tostring(i))  -- Keep groupFilter to show correct group
-                    header:SetAttribute("sortMethod", "INDEX")
+                    SetHeaderAttribute(header, "nameList", nil)
+                    SetHeaderAttribute(header, "groupBy", nil)
+                    SetHeaderAttribute(header, "groupingOrder", nil)
+                    SetHeaderAttribute(header, "roleFilter", nil)
+                    SetHeaderAttribute(header, "strictFiltering", nil)
+                    SetHeaderAttribute(header, "groupFilter", tostring(i))  -- Keep groupFilter to show correct group
+                    SetHeaderAttribute(header, "sortMethod", "INDEX")
 
-                    if DF.debugHeaders then
-                        print("|cFF00FF00[DF Headers]|r   Group", i, ": sorting DISABLED, using INDEX")
-                    end
+                    headerDebug("  Group", i, ": sorting DISABLED, using INDEX")
                 else
                     -- Sorting enabled - determine if this group uses nameList
                     -- Use nameList when:
@@ -3719,36 +3997,31 @@ function DF:ApplyRaidGroupSorting()
                         local nameList = DF:BuildRaidGroupNameList(i, groupSelfPosition)
                         sortKey = "NL:" .. (nameList or "")
 
-                        -- Clear native sorting attributes - use direct SetAttribute to bypass cache
-                        -- This ensures attributes are always set fresh when switching modes
-                        header:SetAttribute("groupBy", nil)
-                        header:SetAttribute("groupingOrder", nil)
-                        header:SetAttribute("groupFilter", nil)  -- nameList acts as the filter
-                        header:SetAttribute("roleFilter", nil)
-                        header:SetAttribute("strictFiltering", nil)
+                        -- Clear native sorting attributes
+                        SetHeaderAttribute(header, "groupBy", nil)
+                        SetHeaderAttribute(header, "groupingOrder", nil)
+                        SetHeaderAttribute(header, "groupFilter", nil)  -- nameList acts as the filter
+                        SetHeaderAttribute(header, "roleFilter", nil)
+                        SetHeaderAttribute(header, "strictFiltering", nil)
 
-                        -- Set nameList and sortMethod directly (bypass cache)
-                        header:SetAttribute("nameList", nameList)
-                        header:SetAttribute("sortMethod", "NAMELIST")
+                        SetHeaderAttribute(header, "nameList", nameList)
+                        SetHeaderAttribute(header, "sortMethod", "NAMELIST")
 
-                        if DF.debugHeaders then
+                        if DF:DebugActive("HEADERS") then
                             local tag = isPlayerGroup and "(player)" or ""
-                            print("|cFF00FF00[DF Headers]|r   Group", i, tag, ": nameList mode -", nameList)
+                            headerDebug("  Group", i, tag, ": nameList mode -", nameList)
                         end
                     else
                         sortKey = "ROLE:" .. i .. ":" .. roleOrderString
 
                         -- Use native sorting with groupFilter (simple role sorting only)
-                        -- Use direct SetAttribute to bypass cache
-                        header:SetAttribute("nameList", nil)
-                        header:SetAttribute("groupFilter", tostring(i))
-                        header:SetAttribute("groupingOrder", roleOrderString)
-                        header:SetAttribute("groupBy", "ASSIGNEDROLE")
-                        header:SetAttribute("sortMethod", "NAME")
+                        SetHeaderAttribute(header, "nameList", nil)
+                        SetHeaderAttribute(header, "groupFilter", tostring(i))
+                        SetHeaderAttribute(header, "groupingOrder", roleOrderString)
+                        SetHeaderAttribute(header, "groupBy", "ASSIGNEDROLE")
+                        SetHeaderAttribute(header, "sortMethod", "NAME")
 
-                        if DF.debugHeaders then
-                            print("|cFF00FF00[DF Headers]|r   Group", i, ": native role sorting, groupFilter=", i)
-                        end
+                        headerDebug("  Group", i, ": native role sorting, groupFilter=", i)
                     end
                 end
 
@@ -3809,7 +4082,29 @@ function DF:ApplyRaidGroupSorting()
             end
         end
 
-        local changed = sortChangedAny or countChanged
+        -- A POPULATED header can be shown yet UNANCHORED: the secure position
+        -- snippet ClearAllPoints()s every group header and only re-anchors
+        -- populated slots, so a raid-to-party collapse (all counts hit 0)
+        -- strips the anchors while the caches above still describe the
+        -- populated raid. Converting back with the same roster, nothing above
+        -- reads as changed, and the early-out below would skip the only
+        -- reposition that could re-anchor the headers — frames stay alive
+        -- (shown, units assigned, alpha 1) but draw nothing until a /reload.
+        -- GetLeft() is nil on a frame with no resolved rect. Gate on
+        -- counts[gi] > 0: an EMPTY visible group is legitimately left
+        -- unanchored by the same snippet, so testing it would fire on every
+        -- pass in any raid that doesn't fill all enabled groups, permanently
+        -- defeating the redundant-reposition early-out.
+        local headerUnanchored = false
+        for gi = 1, 8 do
+            local gh = DF.raidSeparatedHeaders[gi]
+            if gh and counts[gi] > 0 and gh:IsShown() and not gh:GetLeft() then
+                headerUnanchored = true
+                break
+            end
+        end
+
+        local changed = sortChangedAny or countChanged or headerUnanchored
             or (DF._lastRaidLayoutSig ~= layoutSig)
             or (not DF._raidSortApplied)
 
@@ -3911,39 +4206,24 @@ function DF:ApplyRaidGroupSorting()
     -- NOTE: Frame refresh is handled by OnAttributeChanged when units swap
     -- No need for explicit refresh here - it causes flicker due to double update
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Raid group sorting applied")
-    end
+    headerDebug("Raid group sorting applied")
 
-    -- Schedule private aura reanchor after all attribute changes settle
-    if DF.SchedulePrivateAuraReanchor then
-        DF:SchedulePrivateAuraReanchor()
-    end
     -- OnFramesSorted callback is fired from child OnAttributeChanged.
 end
 
--- Refresh all group-based raid frames after sorting changes
-function DF:RefreshRaidGroupFrames()
-    if not DF.raidSeparatedHeaders then return end
-    
-    -- Use a longer delay to ensure header has finished reassigning units
-    C_Timer.After(0.1, function()
-        if not DF.raidSeparatedHeaders then return end
-        if InCombatLockdown() then return end
-        
-        for group = 1, 8 do
-            local header = DF.raidSeparatedHeaders[group]
-            if header then
-                for i = 1, 5 do
-                    local child = header:GetAttribute("child" .. i)
-                    if child and child:IsVisible() and child.unit then
-                        DF:FullFrameRefresh(child)
-                    end
-                end
-            end
-        end
-    end)
-end
+-- ☠ (Removed) DF:RefreshRaidGroupFrames, DF:RefreshRaidFlatFrames and
+-- DF:RefreshPartyFrames -- the three "refresh all X frames after sorting changes"
+-- helpers. None had a caller in either addon.
+--
+-- ⚠ THEIR NAMES DESCRIBED A CONTRACT THAT NO LONGER EXISTS, which is why all three
+-- rotted together: sorting does not call anything to refresh afterwards any more.
+-- Each sat directly beneath a sort path ending in "OnFramesSorted callback is fired
+-- from child OnAttributeChanged" -- the frames re-render from that attribute change,
+-- so there is nothing left for a post-sort sweep to do.
+--
+-- Their only other mention was in Profiler's PROFILED_FUNCTIONS, which wraps
+-- DF[name] rather than calling it; those entries are gone too. DF:FullFrameRefresh,
+-- which they called, is live and has other callers.
 
 -- Comprehensive frame refresh - updates ALL visual elements
 -- Called when unit assignment changes due to sorting
@@ -3953,7 +4233,6 @@ function DF:FullFrameRefresh(frame)
     
     -- Clear color tracking to force re-evaluation of background colors
     -- (When units swap positions due to sorting, old colors would persist otherwise)
-    frame.dfCurrentBgKey = nil      -- Background color tracking
     frame.dfCurrentBgTexture = nil  -- Background texture tracking
     frame.dfAggroActive = nil       -- Aggro highlight state
     frame.dfAggroColor = nil        -- Aggro color override
@@ -3972,20 +4251,33 @@ function DF:FullFrameRefresh(frame)
 
     -- Auras (buffs/debuffs)
     if DF.UpdateAuras then DF:UpdateAuras(frame) end
-    
+    -- ☠ The defensive row is its OWN container handle (frame.defensiveFactory), driven
+    -- only through UpdateDefensiveBar — UpdateAuras never touches it. This refresh runs
+    -- on every header unit reassignment, so without the call the buff and debuff rows
+    -- retargeted to the new occupant while the defensive row kept showing the previous
+    -- one's defensives (#1063, "defensives get copied to Valeera").
+    if DF.UpdateDefensiveBar then DF:UpdateDefensiveBar(frame) end
+
     -- Icons
     if DF.UpdateRoleIcon then DF:UpdateRoleIcon(frame, "FullFrameRefresh") end
     if DF.UpdateLeaderIcon then DF:UpdateLeaderIcon(frame) end
     if DF.UpdateRaidTargetIcon then DF:UpdateRaidTargetIcon(frame) end
     if DF.UpdateReadyCheckIcon then DF:UpdateReadyCheckIcon(frame) end
+    if DF.UpdatePingIcon then DF:UpdatePingIcon(frame) end
     if DF.UpdateCenterStatusIcon then DF:UpdateCenterStatusIcon(frame) end
     
     -- Buff indicators
     if DF.UpdateMissingBuffIcon then DF:UpdateMissingBuffIcon(frame) end
     
     -- Overlays
-    if DF.UpdateDispelOverlay then DF:UpdateDispelOverlay(frame) end
-    
+    -- pcall'd: the dispel overlay is the only element here that reaches into the
+    -- native aura container's slot buttons, so it is the one most exposed to a
+    -- forbidden-object / taint throw. Unguarded, such a throw aborts the REST of
+    -- this function -- highlights, status icons, resource bar, absorbs and heal
+    -- prediction all silently stop updating on that frame (bug #1011). One broken
+    -- element must not take the other five down with it.
+    if DF.UpdateDispelOverlay then pcall(DF.UpdateDispelOverlay, DF, frame) end
+
     -- Highlights (selection, aggro, etc.)
     if DF.UpdateHighlights then DF:UpdateHighlights(frame) end
     
@@ -4031,6 +4323,19 @@ function DF:RefreshLiveFrames()
     -- Refresh raid frames
     if DF.IterateRaidFrames then
         DF:IterateRaidFrames(function(frame)
+            if frame and frame.unit then
+                DF:FullFrameRefresh(frame)
+            end
+        end)
+    end
+
+    -- ☠ AND PINNED — a pinned frame IS a live frame. None of the three iterators above
+    -- reaches one, so every caller of this function silently skipped them: the combat-ENTRY
+    -- half of the HideInCombat gates (PLAYER_REGEN_DISABLED routes here through
+    -- RefreshAllVisibleFrames) plus every settings callback that refreshes data-driven
+    -- content. Boss sets included — they are unit frames for friendly, healable NPCs.
+    if DF.IteratePinnedFrames then
+        DF.IteratePinnedFrames(function(frame)
             if frame and frame.unit then
                 DF:FullFrameRefresh(frame)
             end
@@ -4210,9 +4515,7 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
         local idxNames = {}
         for _, m in ipairs(ordered) do idxNames[#idxNames + 1] = m.name end
         local idxResult = ProcessNameList(table.concat(idxNames, ","), STRIP_REALMS_FROM_NAMELIST)
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Sorting OFF + hide active: preserving index order:", idxResult)
-        end
+        headerDebug("  Sorting OFF + hide active: preserving index order:", idxResult)
         return idxResult
     end
 
@@ -4221,13 +4524,15 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
     local sortByClass = db.sortByClass
     local sortAlphabetical = db.sortAlphabetical
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r === BuildSortedNameList ===")
-        print("|cFF00FF00[DF Headers]|r   selfPosition:", selfPosition, "members:", #members)
-        print("|cFF00FF00[DF Headers]|r   separateMeleeRanged:", tostring(separateMeleeRanged))
-        print("|cFF00FF00[DF Headers]|r   sortByClass:", tostring(sortByClass))
-        print("|cFF00FF00[DF Headers]|r   sortAlphabetical:", tostring(sortAlphabetical))
-        print("|cFF00FF00[DF Headers]|r   roleOrder:", table.concat(roleOrder, ", "))
+    if DF:DebugActive("HEADERS") then
+        headerDebug("=== BuildSortedNameList ===")
+        headerDebug("  selfPosition:", selfPosition, "members:", #members)
+        DF:Debug("HEADERS", "  separateMeleeRanged: %s", tostring(separateMeleeRanged))
+        DF:Debug("HEADERS", "  sortByClass: %s", tostring(sortByClass))
+        DF:Debug("HEADERS", "  sortAlphabetical: %s", tostring(sortAlphabetical))
+        if DF:DebugActive("HEADERS") then
+            headerDebug("  roleOrder:", table.concat(roleOrder, ", "))
+        end
     end
     
     -- Build role priority map (lower = higher priority)
@@ -4267,22 +4572,11 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
         classPriority[className] = i
     end
     
-    -- Melee specs by specID
-    local meleeSpecs = {
-        [250] = true, [251] = true, [252] = true,  -- Death Knight
-        [577] = true, [581] = true,                 -- Demon Hunter
-        [103] = true,                               -- Druid Feral
-        [269] = true,                               -- Monk Windwalker
-        [70] = true,                                -- Paladin Ret
-        [259] = true, [260] = true, [261] = true,  -- Rogue
-        [263] = true,                               -- Shaman Enh
-        [71] = true, [72] = true,                   -- Warrior Arms/Fury
-    }
+    -- ★ ONE SHARED TABLE (Core/Config.lua). This used to be a local copy; see the
+    -- header there for the three-way disagreement it caused.
+    local meleeSpecs = DF.MELEE_SPECS
     
-    -- Class-based melee fallback
-    local meleeClasses = {
-        DEATHKNIGHT = true, DEMONHUNTER = true, ROGUE = true, WARRIOR = true
-    }
+    local meleeClasses = DF.MELEE_CLASSES
     
     -- Get melee/ranged type for a unit.
     -- Priority: SecureSort.specCache (persistent across INSPECT_READY) → game's inspect cache → class fallback.
@@ -4343,11 +4637,13 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
             table.insert(sortedMembers, entry)
         end
         
-        if DF.debugHeaders then
+        if DF:DebugActive("HEADERS") then
             local tag = member.isPlayer and "Player" or member.unit
-            print("|cFF00FF00[DF Headers]|r   " .. tag .. ":", member.name, 
-                  "role=", role, "sortRole=", sortRole,
-                  "class=", class, "classPri=", entry.classPriority, "rolePri=", entry.rolePriority)
+            if DF:DebugActive("HEADERS") then
+                headerDebug("  " .. tag .. ":", member.name, 
+                      "role=", role, "sortRole=", sortRole,
+                      "class=", class, "classPri=", entry.classPriority, "rolePri=", entry.rolePriority)
+            end
         end
     end
     
@@ -4403,9 +4699,7 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
         for _, entry in ipairs(sortedMembers) do
             table.insert(names, entry.name)
         end
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Mode: FIRST - player at position 1")
-        end
+        headerDebug("  Mode: FIRST - player at position 1")
         
     elseif selfPosition == "LAST" and playerEntry then
         -- Sorted others, then player
@@ -4413,9 +4707,7 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
             table.insert(names, entry.name)
         end
         table.insert(names, playerEntry.name)
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Mode: LAST - player at last position")
-        end
+        headerDebug("  Mode: LAST - player at last position")
         
     else
         -- SORTED: Include player in normal sorting
@@ -4426,9 +4718,7 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
         for _, entry in ipairs(sortedMembers) do
             table.insert(names, entry.name)
         end
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Mode: SORTED - player sorted with group")
-        end
+        headerDebug("  Mode: SORTED - player sorted with group")
     end
     
     local result = table.concat(names, ",")
@@ -4437,89 +4727,11 @@ function DF:BuildSortedNameList(members, db, selfPosition, includesPlayer)
     -- SecureGroupHeaderTemplate uses UnitName() internally which doesn't include realms
     result = ProcessNameList(result, STRIP_REALMS_FROM_NAMELIST)
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r   Final nameList:", result)
-    end
+    headerDebug("  Final nameList:", result)
     
     return result
 end
 
--- ============================================================
--- FLAT RAID NAMELIST SORTING
--- Builds a nameList for ALL raid members (flat layout mode)
--- ============================================================
-function DF:BuildRaidFlatNameList(selfPosition)
-    local db = DF:GetRaidDB()
-    local members = {}
-    local playerName = UnitName("player")
-    local playerFound = false
-    
-    -- Collect all raid members using GetRaidRosterInfo (includes realm for cross-realm)
-    if IsInRaid() then
-        for i = 1, GetNumGroupMembers() do
-            local name, _, subgroup = GetRaidRosterInfo(i)
-            if name then
-                -- Check if this is the player by comparing names (same as group-based version)
-                local isPlayer = (name == playerName)
-                if isPlayer then
-                    playerFound = true
-                end
-                table.insert(members, {
-                    unit = isPlayer and "player" or ("raid" .. i),
-                    name = name,
-                    isPlayer = isPlayer
-                })
-            end
-        end
-    elseif IsInGroup() then
-        -- Party mode (shouldn't happen in flat raid mode, but handle gracefully)
-        if UnitExists("player") then
-            table.insert(members, {
-                unit = "player",
-                name = playerName,
-                isPlayer = true
-            })
-            playerFound = true
-        end
-        for i = 1, 4 do
-            local unit = "party" .. i
-            if UnitExists(unit) then
-                local name, realm = UnitName(unit)
-                local fullName = name
-                if realm and realm ~= "" then
-                    fullName = name .. "-" .. realm
-                end
-                if name then
-                    table.insert(members, {
-                        unit = unit,
-                        name = fullName,
-                        isPlayer = false
-                    })
-                end
-            end
-        end
-    else
-        -- Solo
-        if UnitExists("player") then
-            table.insert(members, {
-                unit = "player",
-                name = playerName,
-                isPlayer = true
-            })
-            playerFound = true
-        end
-    end
-    
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r BuildRaidFlatNameList: found", #members, "members, selfPosition=", selfPosition, "playerFound=", tostring(playerFound))
-        for _, m in ipairs(members) do
-            print("|cFF00FF00[DF Headers]|r   -", m.name, m.isPlayer and "(PLAYER)" or "")
-        end
-    end
-    
-    -- Use the unified sorting function
-    return DF:BuildSortedNameList(members, db, selfPosition, playerFound)
-end
 
 -- Apply sorting to flat raid layout (uses FlatRaidFrames)
 function DF:ApplyRaidFlatSorting()
@@ -4532,26 +4744,18 @@ function DF:ApplyRaidFlatSorting()
     -- OnFramesSorted callback is fired from child OnAttributeChanged.
 end
 
--- Refresh all flat raid frames after sorting changes
-function DF:RefreshRaidFlatFrames()
-    -- Delegate to FlatRaidFrames
-    if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
-        C_Timer.After(0.1, function()
-            if InCombatLockdown() then return end
-            DF.FlatRaidFrames:RefreshAllChildFrames()
-        end)
-    end
-end
+-- (Removed) DF:RefreshRaidFlatFrames -- no callers; see the note on its group-frame
+-- twin above. FlatRaidFrames:RefreshAllChildFrames, which it delegated to, is live.
 
 -- Toggle raid group debug backgrounds
 function DF:ToggleRaidDebugBackgrounds()
     if not DF.raidSeparatedHeaders then
-        print("|cFFFF0000[DF Headers]|r No raid headers exist")
+        DF:Err("No raid headers exist")
         return
     end
     
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot toggle in combat")
+        DF:Err("Cannot toggle in combat")
         return
     end
     
@@ -4607,7 +4811,8 @@ function DF:ToggleRaidDebugBackgrounds()
         DF:PositionRaidHeaders()
     end
     
-    print("|cFF00FF00[DF Headers]|r Raid debug backgrounds:", DF.raidDebugBgVisible and "ON" or "OFF")
+    DF:Say("Raid debug backgrounds", DF.raidDebugBgVisible and "on" or "off",
+        DF.raidDebugBgVisible and "GOOD" or "NEUTRAL")
 end
 
 -- ============================================================
@@ -4656,12 +4861,33 @@ function DF:GetRaidFrame(index)
     
     if db.raidUseGroups and DF.raidSeparatedHeaders then
         -- Separated mode: find which group header has this frame
+        -- ☠ THE ARITHMETIC IS A GUESS, SO VERIFY IT. Separated headers are filtered by
+        -- SUBGROUP and ordered by nameList, so raid index N sits in subgroup ceil(N/5) at
+        -- slot ((N-1)%5)+1 only while the roster happens to be densely packed in index
+        -- order -- which it stops being after any promotion or group move. Unverified,
+        -- this returned a frame showing a DIFFERENT player, and both
+        -- DandersFrames_GetRaidFrame (a public API) and the DF.raidFrames proxy hand that
+        -- straight to callers.
+        local wanted = "raid" .. index
         local group = math.ceil(index / 5)
         local indexInGroup = ((index - 1) % 5) + 1
         local header = DF.raidSeparatedHeaders[group]
         if header then
-            return header:GetAttribute("child" .. indexInGroup)
+            local guess = header:GetAttribute("child" .. indexInGroup)
+            if guess and guess.unit == wanted then return guess end
         end
+        -- Fall back to a scan. Costs a walk of at most 8 headers x 5 children, only on the
+        -- rosters where the fast path was wrong -- and correctness beats the guess.
+        for g = 1, 8 do
+            local h = DF.raidSeparatedHeaders[g]
+            if h then
+                for i = 1, 5 do
+                    local child = h:GetAttribute("child" .. i)
+                    if child and child.unit == wanted then return child end
+                end
+            end
+        end
+        return nil
     elseif DF.FlatRaidFrames and DF.FlatRaidFrames.header then
         -- Flat mode: use FlatRaidFrames header
         return DF.FlatRaidFrames.header:GetAttribute("child" .. index)
@@ -4670,45 +4896,6 @@ function DF:GetRaidFrame(index)
     return nil
 end
 
--- Get all raid frames from headers (replacement for iterating DF.raidFrames)
--- Use this instead of: for _, frame in pairs(DF.raidFrames) do
-function DF:GetAllRaidFrames()
-    local frames = {}
-    local db = DF:GetRaidDB()
-    
-    -- Include raidPlayerHeader child if it exists (for FIRST/LAST modes)
-    if DF.raidPlayerHeader then
-        local child = DF.raidPlayerHeader:GetAttribute("child1")
-        if child then
-            table.insert(frames, child)
-        end
-    end
-    
-    if db.raidUseGroups and DF.raidSeparatedHeaders then
-        -- Separated mode: get children from all group headers
-        for g = 1, 8 do
-            local header = DF.raidSeparatedHeaders[g]
-            if header then
-                for i = 1, 5 do
-                    local child = header:GetAttribute("child" .. i)
-                    if child then
-                        table.insert(frames, child)
-                    end
-                end
-            end
-        end
-    elseif DF.FlatRaidFrames and DF.FlatRaidFrames.header then
-        -- Flat mode: get children from FlatRaidFrames header
-        for i = 1, 40 do
-            local child = DF.FlatRaidFrames.header:GetAttribute("child" .. i)
-            if child then
-                table.insert(frames, child)
-            end
-        end
-    end
-    
-    return frames
-end
 
 function DF:IteratePartyFrames(callback)
     -- Player frame
@@ -4805,13 +4992,19 @@ function DF:UpdateHeaderVisibility(skipRaidReposition)
     local inRaid = IsInRaid() and not inArena  -- Raid but NOT arena
     local inParty = IsInGroup() and not IsInRaid()
 
-    DF:Debug("VISIBILITY", "UpdateHeaderVisibility: content=%s inRaid=%s inParty=%s skipRaidRepos=%s caller=%s",
-        tostring(contentType), tostring(inRaid), tostring(inParty), tostring(skipRaidReposition),
-        debugstack(2, 1, 0) or "?")
+    -- ☠ Guarded: debugstack() builds a stack string whether or not logging is
+    -- on, and this runs on every roster and zone change. The FLATRAID traces
+    -- elsewhere in this file already do it this way.
+    if DF:DebugActive("VISIBILITY") then
+        DF:Debug("VISIBILITY", "UpdateHeaderVisibility: content=%s inRaid=%s inParty=%s skipRaidRepos=%s caller=%s",
+            tostring(contentType), tostring(inRaid), tostring(inParty), tostring(skipRaidReposition),
+            debugstack(2, 1, 0) or "?")
+    end
 
-    -- ARENA DEBUG: Log the visibility decision
-    local inInst, instType = IsInInstance()
-    
+    -- (Removed) an IsInInstance() call whose BOTH return values were unused — the
+    -- "ARENA DEBUG" trace it fed is long gone, so the call did nothing but cost an
+    -- API round trip on every visibility evaluation.
+
     -- Solo mode check
     local showSolo = db.soloMode and not inParty and not inRaid and not inArena
     
@@ -4955,11 +5148,6 @@ function DF:UpdateHeaderVisibility(skipRaidReposition)
         end
     end
 
-    -- Class Power pips attach to party or raid player frame; refresh so they re-attach to the now-visible layout
-    if DF.RefreshClassPower then
-        DF:RefreshClassPower()
-    end
-
     -- Sync permanent mover visibility with the active frame set
     -- Without this, both party and raid movers stay visible after a party<->raid transition
     if DF.UpdatePermanentMoverVisibility then
@@ -4968,13 +5156,22 @@ function DF:UpdateHeaderVisibility(skipRaidReposition)
 end
 
 function DF:UpdateRaidHeaderVisibility(skipReposition)
+    -- ★ THE THREE SILENT EXITS, AND THEY ARE THE THREE STATES USERS REPORT. The entry log
+    -- sat BELOW all of them, so "my raid frames didn't come back" produced no line at all
+    -- on every path that could actually cause it -- the log looked as though the function
+    -- had never been called. Each reason is now distinguishable from the others and from
+    -- a normal run.
     if InCombatLockdown() then
         DF.pendingRaidHeaderVisibility = true
+        DF:Debug("VISIBILITY", "UpdateRaidHeaderVisibility: in combat, deferred to regen")
         return
     end
 
     -- Guard against infinite recursion: SetEnabled(false) calls back here
-    if DF._updatingRaidHeaderVisibility then return end
+    if DF._updatingRaidHeaderVisibility then
+        DF:Debug("VISIBILITY", "UpdateRaidHeaderVisibility: re-entered while running, dropped")
+        return
+    end
     DF._updatingRaidHeaderVisibility = true
 
     DF:Debug("VISIBILITY", "UpdateRaidHeaderVisibility: skipReposition=%s", tostring(skipReposition))
@@ -4984,11 +5181,29 @@ function DF:UpdateRaidHeaderVisibility(skipReposition)
     -- calls to UpdateRaidHeaderVisibility are permanently blocked until ReloadUI.
     if DF.testMode or DF.raidTestMode then
         DF._updatingRaidHeaderVisibility = nil
+        DF:Debug("VISIBILITY", "UpdateRaidHeaderVisibility: test mode active, live frames left hidden")
         return
     end
 
+    -- ⚠ AUDITED, NOT FIXED (2026-08-10). This function has no IsInRaid() gate, and the
+    -- combat-deferred replay has none either: park a visibility update during combat,
+    -- leave the raid before combat ends, and PLAYER_REGEN_ENABLED drains
+    -- pendingRaidHeaderVisibility straight into here, showing the raid container and the
+    -- flat raid header to someone no longer in a raid. The sibling branch beside that
+    -- drain DOES test IsInRaid() before showing the container -- and then calls this
+    -- unguarded function anyway.
+    --
+    -- ☠ An early `if not IsInRaid() then return end` here is NOT the fix, and was tried
+    -- and reverted. This function is not show-only: further down it calls
+    -- FlatRaidFrames:SetEnabled(false) and header:Hide() on the paths that tear raid
+    -- headers back down. Bailing early would skip that teardown, so the frames stay up in
+    -- the very case the guard was added for -- a different bug wearing the same clothes.
+    --
+    -- The real fix gates the SHOW paths while leaving the hide logic reachable, which
+    -- needs a client to confirm against leaving a raid, a raid converting to a party, and
+    -- the combat-deferred replay. See docs/12.1-final-audit-phase1.md (V40).
     local db = DF:GetRaidDB()
-    
+
     -- Show container
     if DF.raidContainer then
         DF.raidContainer:Show()
@@ -5043,6 +5258,20 @@ function DF:UpdateRaidHeaderVisibility(skipReposition)
                         header:SetAttribute("nameList", "")
                         header:SetAttribute("sortMethod", "NAMELIST")
                         header:SetAttribute("groupFilter", nil)
+                        -- Nil EVERY attribute ApplyRaidGroupSorting ever nil-clears,
+                        -- not just the ones this block cares about. The clear below
+                        -- empties the cache, and a nil write against an empty cache
+                        -- entry compares equal and is skipped -- so anything left live
+                        -- here (groupBy/groupingOrder from the native role branch)
+                        -- would survive into a later NAMELIST pass and re-sort the group.
+                        header:SetAttribute("groupBy", nil)
+                        header:SetAttribute("groupingOrder", nil)
+                        header:SetAttribute("roleFilter", nil)
+                        header:SetAttribute("strictFiltering", nil)
+                        -- Written raw, so drop SetHeaderAttribute's cache: it still
+                        -- describes what ApplyRaidGroupSorting last set, and would
+                        -- skip the writes that bring the group back.
+                        ClearHeaderAttributeCache(header)
 
                         header:Hide()
                         DF:SetHeaderChildrenEventsEnabled(header, false)
@@ -5071,6 +5300,18 @@ function DF:UpdateRaidHeaderVisibility(skipReposition)
                     header:SetAttribute("nameList", "")
                     header:SetAttribute("sortMethod", "NAMELIST")
                     header:SetAttribute("groupFilter", nil)
+                    -- Nil EVERY attribute ApplyRaidGroupSorting ever nil-clears (see
+                    -- the twin block above): the clear below empties the cache, and a
+                    -- nil write against an empty cache entry is skipped, so anything
+                    -- left live here would survive the switch back to grouped mode.
+                    header:SetAttribute("groupBy", nil)
+                    header:SetAttribute("groupingOrder", nil)
+                    header:SetAttribute("roleFilter", nil)
+                    header:SetAttribute("strictFiltering", nil)
+                    -- Written raw, so drop SetHeaderAttribute's cache: it still
+                    -- describes what ApplyRaidGroupSorting last set, and would skip
+                    -- the writes that restore the grouped layout on the way back.
+                    ClearHeaderAttributeCache(header)
                     header:Hide()
                     DF:SetHeaderChildrenEventsEnabled(header, false)
                 end
@@ -5121,11 +5362,8 @@ end
 
 -- Position raid group headers relative to each other within the container
 function DF:PositionRaidHeaders()
-    -- Debug: trace what's calling this function with FULL stack
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r ========== PositionRaidHeaders ==========")
-        print("|cFFFF00FF[DF Flat Debug]|r Full call stack:")
-        print(debugstack(2, 10, 0) or "unknown")
+    if DF:DebugActive("FLATRAID") then
+        DF:Debug("FLATRAID", "PositionRaidHeaders: called from\n%s", debugstack(2, 10, 0) or "unknown")
     end
     
     local db = DF:GetRaidDB()
@@ -5145,9 +5383,7 @@ function DF:PositionRaidHeaders()
     -- Works both in and out of combat!
     DF:UpdateRaidPositionAttributes()
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r PositionRaidHeaders: delegated to secure handler")
-    end
+    headerDebug("PositionRaidHeaders: delegated to secure handler")
 end
 
 -- Update grouped raid frame sizes (separated headers only)
@@ -5158,9 +5394,7 @@ function DF:UpdateRaidGroupFrameSizes()
     local frameWidth = db.frameWidth or 80
     local frameHeight = db.frameHeight or 40
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r UpdateRaidGroupFrameSizes: width=" .. frameWidth .. " height=" .. frameHeight)
-    end
+    DF:Debug("HEADERS", "UpdateRaidGroupFrameSizes: width=%s height=%s", frameWidth, frameHeight)
 
     -- Update raidPlayerHeader frame (legacy, may not exist)
     if DF.raidPlayerHeader then
@@ -5171,6 +5405,13 @@ function DF:UpdateRaidGroupFrameSizes()
     end
 
     -- Update separated headers child frame sizes
+    -- ☠ SNAPPED, via SetPixelPerfectSize — not a raw SetSize. SecureGroupHeaderTemplate
+    -- sizes the HEADER from child1:GetWidth()/GetHeight() (configureChildren, Blizzard's
+    -- SecureGroupHeaders.lua), and the position handler's framewidth/frameheight are
+    -- seeded snapped. A raw child here made the header's real extent disagree with the
+    -- reserved 5-slot extent by the rounding delta whenever this ran after
+    -- ApplyFrameLayout (which snaps). Same rule as the intra-group spacing at its
+    -- SetAttribute site: one stride, snapped everywhere.
     if DF.raidSeparatedHeaders then
         for g = 1, 8 do
             local header = DF.raidSeparatedHeaders[g]
@@ -5178,7 +5419,7 @@ function DF:UpdateRaidGroupFrameSizes()
                 for i = 1, 5 do
                     local child = header:GetAttribute("child" .. i)
                     if child then
-                        child:SetSize(frameWidth, frameHeight)
+                        DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
                     end
                 end
             end
@@ -5197,15 +5438,15 @@ function DF:UpdateRaidFlatFrameSizes()
     local frameWidth = db.frameWidth or 80
     local frameHeight = db.frameHeight or 40
 
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r UpdateRaidFlatFrameSizes: " .. frameWidth .. " x " .. frameHeight)
-    end
+    DF:Debug("FLATRAID", "UpdateRaidFlatFrameSizes: %s x %s", tostring(frameWidth), tostring(frameHeight))
 
     if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
         for i = 1, 40 do
             local child = DF.FlatRaidFrames.header:GetAttribute("child" .. i)
             if child then
-                child:SetSize(frameWidth, frameHeight)
+                -- Snapped for the same reason as the grouped children above: the header
+                -- is sized from the child's live width, and the layout maths snap.
+                DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
             end
         end
     end
@@ -5217,9 +5458,7 @@ end
 -- Get which raid group the player is in (1-8, or nil if not in raid)
 function DF:GetPlayerRaidGroup()
     if not IsInRaid() then 
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r GetPlayerRaidGroup: Not in raid")
-        end
+        headerDebug("GetPlayerRaidGroup: Not in raid")
         return nil 
     end
     
@@ -5227,9 +5466,7 @@ function DF:GetPlayerRaidGroup()
     local playerName = UnitName("player")
     local playerFullName = GetUnitName("player", true) -- includes realm
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r GetPlayerRaidGroup: Looking for player:", playerName, "/", playerFullName)
-    end
+    headerDebug("GetPlayerRaidGroup: Looking for player:", playerName, "/", playerFullName)
     
     -- Scan all raid members and compare by name
     for i = 1, 40 do
@@ -5237,9 +5474,7 @@ function DF:GetPlayerRaidGroup()
         if name then
             -- Compare names (GetRaidRosterInfo returns name with realm for cross-realm)
             if name == playerName or name == playerFullName or (playerFullName and name:find(playerName, 1, true)) then
-                if DF.debugHeaders then
-                    print("|cFF00FF00[DF Headers]|r GetPlayerRaidGroup: Found player at index", i, "name=", name, "subgroup=", subgroup)
-                end
+                headerDebug("GetPlayerRaidGroup: Found player at index", i, "name=", name, "subgroup=", subgroup)
                 return subgroup
             end
         end
@@ -5249,16 +5484,12 @@ function DF:GetPlayerRaidGroup()
     for i = 1, 40 do
         local name, _, subgroup = GetRaidRosterInfo(i)
         if name and UnitIsUnit("raid" .. i, "player") then
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r GetPlayerRaidGroup: Found via UnitIsUnit at raid", i, "subgroup=", subgroup)
-            end
+            headerDebug("GetPlayerRaidGroup: Found via UnitIsUnit at raid", i, "subgroup=", subgroup)
             return subgroup
         end
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r GetPlayerRaidGroup: Could not find player's group")
-    end
+    headerDebug("GetPlayerRaidGroup: Could not find player's group")
     
     return nil
 end
@@ -5275,9 +5506,35 @@ function DF:UpdatePartyHeaderLayout()
     
     local db = DF:GetDB()
     
-    local horizontal = db.growHorizontal
-    local spacing = db.frameSpacing or 2
-    
+    -- ☠ WAS db.growHorizontal, WHICH NOTHING EVER WRITES. Three reads, zero writes,
+    -- absent from Config -- so it was always nil and all three sites took the VERTICAL
+    -- branch whatever the user chose. The rest of the addon spells this
+    -- `growDirection == "HORIZONTAL"` (:1526, :1711, :3079).
+    --
+    -- ⚠ SCOPE: this was NOT "party frames are always vertical". DF:ApplyHeaderSettings
+    -- reads growDirection correctly and calls SetPartyOrientation, so on the normal path
+    -- the wrong orientation these two CREATE sites set is corrected straight afterwards.
+    -- The one that could stand was UpdatePartyHeaderLayout: both its callers live in
+    -- DF:ProcessHeaderCombatQueue, so it runs LAST on leaving combat with nothing
+    -- re-applying the correct value behind it. Symptom: a party layout change queued
+    -- during combat flips you to vertical when combat ends.
+    -- ★ LIVE-ONLY: the preview reads growDirection via SecureSort:UpdateLayoutParams, so
+    -- the preview was right and live was wrong. (Test-vs-live audit, 2026-08-07.)
+    local horizontal = (db.growDirection == "HORIZONTAL")
+    -- ☠ SNAP HERE TOO, or the create-time snap lasts until the first settings change.
+    -- CreatePartyHeader / CreateArenaHeader snap the stride; this updater rewrites the
+    -- same attributes on every layout edit, and an unsnapped write here put the
+    -- fractional stride straight back -- "born on the grid and walked off it on the
+    -- next settings change", the exact shape the separated-raid updater was fixed for.
+    local function snapUpd(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+    local spacing = snapUpd(db.frameSpacing or 2)
+    local updW, updH = snapUpd(db.frameWidth or 120), snapUpd(db.frameHeight or 50)
+
     -- ============================================================
     -- UPDATE PARTY HEADER
     -- ============================================================
@@ -5297,12 +5554,11 @@ function DF:UpdatePartyHeaderLayout()
         end
         
         -- Update stored values for secure positioning
-        DF.partyHeader:SetAttribute("frameWidth", db.frameWidth or 120)
-        DF.partyHeader:SetAttribute("frameHeight", db.frameHeight or 50)
+        DF.partyHeader:SetAttribute("frameWidth", updW)
+        DF.partyHeader:SetAttribute("frameHeight", updH)
         DF.partyHeader:SetAttribute("spacing", spacing)
         DF.partyHeader:SetAttribute("horizontal", horizontal)
-        DF.partyHeader:SetAttribute("growFromCenter", db.growFromCenter)
-        
+
         -- Update header position
         DF.partyHeader:ClearAllPoints()
         if horizontal then
@@ -5334,12 +5590,11 @@ function DF:UpdatePartyHeaderLayout()
         end
         
         -- Update stored values for secure positioning
-        DF.arenaHeader:SetAttribute("frameWidth", db.frameWidth or 120)
-        DF.arenaHeader:SetAttribute("frameHeight", db.frameHeight or 50)
+        DF.arenaHeader:SetAttribute("frameWidth", updW)
+        DF.arenaHeader:SetAttribute("frameHeight", updH)
         DF.arenaHeader:SetAttribute("spacing", spacing)
         DF.arenaHeader:SetAttribute("horizontal", horizontal)
-        DF.arenaHeader:SetAttribute("growFromCenter", db.growFromCenter)
-        
+
         -- Update header position (same as party)
         DF.arenaHeader:ClearAllPoints()
         if horizontal then
@@ -5388,10 +5643,18 @@ function DF:UpdateRaidHeaderLayout()
         for i = 1, 8 do
             local header = DF.raidSeparatedHeaders[i]
             if header then
-                header:SetAttribute("yOffset", -(db.frameSpacing or 2))
+                -- ☠ SNAP, matching CreateRaidSeparatedHeaders. The creator already snaps
+                -- this stride and this updater did not, so a separated-header layout was
+                -- born on the grid and walked off it on the next settings change -- the
+                -- worst version of this bug, because it looks correct until something
+                -- unrelated re-runs the layout. Same accumulation as the party header
+                -- above; see its note for the measurement.
+                local sp = db.frameSpacing or 2
+                if db.pixelPerfect and DF.PixelPerfect then sp = DF:PixelPerfect(sp) end
+                header:SetAttribute("yOffset", -sp)
                 header:SetAttribute("frameWidth", db.frameWidth or 80)
                 header:SetAttribute("frameHeight", db.frameHeight or 40)
-                header:SetAttribute("spacing", db.frameSpacing or 2)
+                header:SetAttribute("spacing", sp)
             end
         end
     end
@@ -5537,7 +5800,7 @@ end)
 
 function DF:SetPartySorting(sortMethod, groupBy, groupingOrder)
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot change sorting in combat")
+        DF:Err("Cannot change sorting in combat")
         return
     end
     
@@ -5553,7 +5816,11 @@ function DF:SetPartySorting(sortMethod, groupBy, groupingOrder)
         if sortMethod then
             DF.partyHeader:SetAttribute("sortMethod", sortMethod)
         end
-        
+        -- Written raw (this function predates SetHeaderAttribute), so drop the
+        -- cache -- otherwise it keeps describing the values this call just
+        -- replaced and silently skips the next matching write.
+        ClearHeaderAttributeCache(DF.partyHeader)
+
         -- Force relayout
         for i = 1, 5 do
             local child = DF.partyHeader:GetAttribute("child" .. i)
@@ -5563,9 +5830,7 @@ function DF:SetPartySorting(sortMethod, groupBy, groupingOrder)
         end
         DF.partyHeader:SetAttribute("unitsPerColumn", 5)
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r Party sorting:", sortMethod or "nil", groupBy or "nil", groupingOrder or "nil")
-        end
+        headerDebug("Party sorting:", sortMethod or "nil", groupBy or "nil", groupingOrder or "nil")
     end
 end
 
@@ -5601,10 +5866,10 @@ function DF:ApplyPartyGroupSorting()
     -- order (not role order), so hiding never silently turns sorting on.
     local hasHidden = DF.GetPinnedHiddenNames and DF:GetPinnedHiddenNames() ~= nil
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r ApplyPartyGroupSorting:")
-        print("|cFF00FF00[DF Headers]|r   selfPosition=", selfPosition, "sortEnabled=", tostring(sortEnabled), "hasHidden=", tostring(hasHidden))
-        print("|cFF00FF00[DF Headers]|r   needsNameList=", tostring(needsNameList))
+    if DF:DebugActive("HEADERS") then
+        headerDebug("ApplyPartyGroupSorting:")
+        DF:Debug("HEADERS", "  selfPosition= %s sortEnabled= %s hasHidden= %s", selfPosition, tostring(sortEnabled), tostring(hasHidden))
+        DF:Debug("HEADERS", "  needsNameList= %s", tostring(needsNameList))
     end
 
     if not needsNameList and sortEnabled and not hasHidden then
@@ -5629,9 +5894,7 @@ function DF:ApplyPartyGroupSorting()
         SetHeaderAttribute(DF.partyHeader, "groupBy", "ASSIGNEDROLE")
         SetHeaderAttribute(DF.partyHeader, "sortMethod", "NAME")
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Using native role sorting (combat-safe)")
-        end
+        headerDebug("  Using native role sorting (combat-safe)")
     elseif not sortEnabled and not hasHidden then
         -- Sorting disabled entirely - clear ALL sorting attributes
         -- CRITICAL: Must clear all attributes to prevent stale nameList/groupBy from persisting
@@ -5648,9 +5911,7 @@ function DF:ApplyPartyGroupSorting()
         DF.partyHeader:Hide()
         DF.partyHeader:Show()
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Sorting disabled, using INDEX (cleared all attributes)")
-        end
+        headerDebug("  Sorting disabled, using INDEX (cleared all attributes)")
     else
         -- Use nameList for FIRST/LAST or any advanced sorting options
         local nameList = DF:BuildPartyNameList(selfPosition)
@@ -5671,18 +5932,12 @@ function DF:ApplyPartyGroupSorting()
         DF.partyHeader:Hide()
         DF.partyHeader:Show()
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Using nameList mode:", nameList)
-        end
+        headerDebug("  Using nameList mode:", nameList)
     end
     
     -- NOTE: Frame refresh is handled by OnAttributeChanged when units swap
     -- No need for explicit refresh here - it causes flicker due to double update
 
-    -- Schedule private aura reanchor after all attribute changes settle
-    if DF.SchedulePrivateAuraReanchor then
-        DF:SchedulePrivateAuraReanchor()
-    end
     -- OnFramesSorted callback is fired from the child OnAttributeChanged
     -- handler (see CreatePartyFrame), which catches real unit-attribute
     -- reassignments in both combat and non-combat paths.
@@ -5777,10 +6032,10 @@ function DF:ApplyArenaHeaderSorting()
     -- Determine if we need nameList (any advanced option or FIRST/LAST)
     local needsNameList = (selfPosition ~= "SORTED") or separateMeleeRanged or sortByClass or sortAlphabetical
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r ApplyArenaHeaderSorting:")
-        print("|cFF00FF00[DF Headers]|r   selfPosition=", selfPosition, "sortEnabled=", tostring(sortEnabled))
-        print("|cFF00FF00[DF Headers]|r   needsNameList=", tostring(needsNameList))
+    if DF:DebugActive("HEADERS") then
+        headerDebug("ApplyArenaHeaderSorting:")
+        DF:Debug("HEADERS", "  selfPosition= %s sortEnabled= %s", selfPosition, tostring(sortEnabled))
+        DF:Debug("HEADERS", "  needsNameList= %s", tostring(needsNameList))
     end
     
     if not needsNameList and sortEnabled then
@@ -5806,9 +6061,7 @@ function DF:ApplyArenaHeaderSorting()
         DF.arenaHeader:SetAttribute("sortMethod", "NAME")
         SetArenaNameListIncomplete(false)  -- not a filtering mode
 
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Arena using native role sorting")
-        end
+        headerDebug("  Arena using native role sorting")
     elseif not sortEnabled then
         -- Sorting disabled entirely - clear ALL sorting attributes
         -- CRITICAL: Must clear all attributes to prevent stale nameList/groupBy from persisting
@@ -5825,9 +6078,7 @@ function DF:ApplyArenaHeaderSorting()
         DF.arenaHeader:Hide()
         DF.arenaHeader:Show()
 
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r   Arena sorting disabled, using INDEX (cleared all attributes)")
-        end
+        headerDebug("  Arena sorting disabled, using INDEX (cleared all attributes)")
     else
         -- Use nameList for FIRST/LAST or any advanced sorting options
         local nameList, complete = DF:BuildArenaNameList(selfPosition)
@@ -5849,17 +6100,13 @@ function DF:ApplyArenaHeaderSorting()
             DF.arenaHeader:SetAttribute("sortMethod", "INDEX")
             SetArenaNameListIncomplete(true)
             ScheduleArenaSortRetry()
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r   Arena nameList INCOMPLETE (unresolved name) — using INDEX + retry")
-            end
+            headerDebug("  Arena nameList INCOMPLETE (unresolved name) — using INDEX + retry")
         else
             -- Set nameList and sortMethod
             DF.arenaHeader:SetAttribute("nameList", nameList)
             DF.arenaHeader:SetAttribute("sortMethod", "NAMELIST")
             SetArenaNameListIncomplete(false)
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r   Arena using nameList mode:", nameList)
-            end
+            headerDebug("  Arena using nameList mode:", nameList)
         end
 
         -- Force header to re-evaluate
@@ -5867,34 +6114,15 @@ function DF:ApplyArenaHeaderSorting()
         DF.arenaHeader:Show()
     end
 
-    -- Schedule private aura reanchor after all attribute changes settle
-    if DF.SchedulePrivateAuraReanchor then
-        DF:SchedulePrivateAuraReanchor()
-    end
     -- OnFramesSorted callback is fired from child OnAttributeChanged.
 end
 
--- Refresh all party frames after sorting changes
-function DF:RefreshPartyFrames()
-    if not DF.partyHeader then return end
-    
-    -- Use a longer delay to ensure header has finished reassigning units
-    C_Timer.After(0.1, function()
-        if not DF.partyHeader then return end
-        if InCombatLockdown() then return end
-        
-        for i = 1, 5 do
-            local child = DF.partyHeader:GetAttribute("child" .. i)
-            if child and child:IsVisible() and child.unit then
-                DF:FullFrameRefresh(child)
-            end
-        end
-    end)
-end
+-- (Removed) DF:RefreshPartyFrames -- no callers; see the note on the group-frame
+-- twin above.
 
 function DF:SetRaidSorting(sortMethod, groupBy, groupingOrder)
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot change sorting in combat")
+        DF:Err("Cannot change sorting in combat")
         return
     end
     
@@ -5924,13 +6152,21 @@ function DF:SetRaidSorting(sortMethod, groupBy, groupingOrder)
         for i = 1, 8 do
             local header = DF.raidSeparatedHeaders[i]
             if header then
-                -- Use empty string "" to actually clear attributes
-                header:SetAttribute("groupingOrder", groupingOrder or "")
-                header:SetAttribute("groupBy", groupBy or "")
+                -- nil, NOT "" -- opposite of the flat header above, deliberately.
+                -- An empty string is a live value to SecureGroupHeaderTemplate, and
+                -- once the cache is dropped below, ApplyRaidGroupSorting's nil clear
+                -- compares equal to the empty cache entry and is skipped, leaving
+                -- groupBy="" applied. That used to be harmless because the raid loop
+                -- wrote its nils raw and unconditionally every tick; it no longer does.
+                header:SetAttribute("groupingOrder", groupingOrder)
+                header:SetAttribute("groupBy", groupBy)
                 if sortMethod then
                     header:SetAttribute("sortMethod", sortMethod)
                 end
-                
+                -- Written raw (this function predates SetHeaderAttribute), so drop
+                -- the cache -- same reason as DF:SetPartySorting above.
+                ClearHeaderAttributeCache(header)
+
                 -- Force relayout
                 for j = 1, 5 do
                     local child = header:GetAttribute("child" .. j)
@@ -5943,9 +6179,7 @@ function DF:SetRaidSorting(sortMethod, groupBy, groupingOrder)
         end
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Raid sorting:", sortMethod or "nil", groupBy or "nil", groupingOrder or "nil")
-    end
+    headerDebug("Raid sorting:", sortMethod or "nil", groupBy or "nil", groupingOrder or "nil")
 end
 
 -- Convenience functions for common sort configurations
@@ -5953,25 +6187,25 @@ function DF:SetSortByRole()
     -- Use ASSIGNEDROLE (dungeon finder roles) not ROLE (older system)
     DF:SetPartySorting("NAME", "ASSIGNEDROLE", "TANK,HEALER,DAMAGER")
     DF:SetRaidSorting("NAME", "ASSIGNEDROLE", "TANK,HEALER,DAMAGER")
-    print("|cFF00FF00[DF Headers]|r Sorting by ROLE (Tank > Healer > DPS)")
+    DF:Say("Sorting by ROLE (Tank > Healer > DPS)")
 end
 
 function DF:SetSortByName()
     DF:SetPartySorting("NAME", nil, nil)
     DF:SetRaidSorting("NAME", nil, nil)
-    print("|cFF00FF00[DF Headers]|r Sorting by NAME")
+    DF:Say("Sorting by NAME")
 end
 
 function DF:SetSortByIndex()
     DF:SetPartySorting("INDEX", nil, nil)
     DF:SetRaidSorting("INDEX", nil, nil)
-    print("|cFF00FF00[DF Headers]|r Sorting by INDEX (group order)")
+    DF:Say("Sorting by INDEX (group order)")
 end
 
 function DF:SetSortByGroup()
     -- Only applies to raid combined header
     DF:SetRaidSorting("INDEX", "GROUP", "1,2,3,4,5,6,7,8")
-    print("|cFF00FF00[DF Headers]|r Raid sorting by GROUP")
+    DF:Say("Raid sorting by GROUP")
 end
 
 -- ============================================================
@@ -5981,7 +6215,7 @@ end
 
 function DF:SetPartyOrientation(horizontal, growFrom, selfPosition)
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot change orientation in combat")
+        DF:Err("Cannot change orientation in combat")
         return
     end
     
@@ -6041,9 +6275,7 @@ function DF:SetPartyOrientation(horizontal, growFrom, selfPosition)
         end
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r SetPartyOrientation: horizontal=", horizontal, "growFrom=", growFrom, "selfPosition=", selfPosition)
-    end
+    headerDebug("SetPartyOrientation: horizontal=", horizontal, "growFrom=", growFrom, "selfPosition=", selfPosition)
     
     -- Configure partyHeader (single header for player + party)
     if DF.partyHeader then
@@ -6127,54 +6359,45 @@ function DF:SetPartyOrientation(horizontal, growFrom, selfPosition)
         DF:SetGrowFromCenter(false, selfPosition)
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Party orientation:", horizontal and "HORIZONTAL" or "VERTICAL", "growFrom:", growFrom, "selfPosition:", selfPosition)
-    end
+    headerDebug("Party orientation:", horizontal and "HORIZONTAL" or "VERTICAL", "growFrom:", growFrom, "selfPosition:", selfPosition)
 end
 
 function DF:SetRaidOrientation(horizontal, growFrom)
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot change orientation in combat")
+        DF:Err("Cannot change orientation in combat")
         return
     end
     
-    -- ALWAYS print stack trace when debugFlatLayout is on
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r ========== SetRaidOrientation CALLED ==========")
-        print("|cFFFF00FF[DF Flat Debug]|r   horizontal=" .. tostring(horizontal) .. " growFrom=" .. tostring(growFrom))
-        print(debugstack(2, 10, 0) or "unknown")
+    if DF:DebugActive("FLATRAID") then
+        DF:Debug("FLATRAID", "SetRaidOrientation: horizontal=%s growFrom=%s, called from\n%s",
+            tostring(horizontal), tostring(growFrom), debugstack(2, 10, 0) or "unknown")
     end
     
     local db = DF:GetRaidDB()
     
     -- Default growFrom for combined header (if not provided)
-    growFrom = growFrom or db.raidFlatPlayerAnchor or "START"
+    -- ☠ Reads raidFlatFrameAnchor, NOT raidFlatPlayerAnchor. The latter was a second
+    -- key for the same concept that no control has ever written in this repo's history
+    -- (only the defaults table seeded it, to "CENTER"), so every reader here was pinned
+    -- to a constant while "Players Grow From" wrote raidFlatFrameAnchor and moved only
+    -- the geometry. Setting End flipped the header's anchor corner but left sortDir ASC.
+    growFrom = growFrom or db.raidFlatFrameAnchor or "START"
     
     -- Combined header (flat layout) - just set sortDir, PositionRaidHeaders handles the rest
     if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
         local combinedSortDir = (growFrom == "END") and "DESC" or "ASC"
         DF.FlatRaidFrames.header:SetAttribute("sortDir", combinedSortDir)
         
-        if DF.debugFlatLayout then
-            print("|cFFFF00FF[DF Flat Debug]|r   -> Set sortDir=" .. combinedSortDir)
-        end
+        DF:Debug("FLATRAID", "SetRaidOrientation:   -> set sortDir=%s", combinedSortDir)
     end
-    
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r   -> Now calling PositionRaidHeaders...")
-    end
-    
+
+    DF:Debug("FLATRAID", "SetRaidOrientation:   -> calling PositionRaidHeaders")
+
     -- PositionRaidHeaders handles both flat (via ApplyFlatLayoutAttributes) 
     -- and group-based (via UpdateRaidPositionAttributes) layouts
     DF:PositionRaidHeaders()
-    
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r ================================================")
-    end
-    
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Raid orientation:", horizontal and "HORIZONTAL" or "VERTICAL", "growFrom:", growFrom)
-    end
+
+    headerDebug("Raid orientation:", horizontal and "HORIZONTAL" or "VERTICAL", "growFrom:", growFrom)
 end
 
 -- ============================================================
@@ -6183,82 +6406,37 @@ end
 -- Uses SecureHandlerWrapScript pattern from SecureSort.lua
 -- ============================================================
 
--- Set up secure positioning on a header
-function DF:SetupSecurePositioning(header, isPlayerHeader)
+-- Set up secure positioning on a header.
+--
+-- ☠ THE `isPlayerHeader` PARAMETER IS GONE, and with it the whole player-header snippet.
+-- Both call sites passed `false`: the separate player header was folded into partyHeader
+-- ("All modes now use partyHeader only"), so that branch had not been installed on any
+-- frame in a very long time.
+--
+-- It is worth saying what it cost, because it is still sitting in the audit doc as V6.
+-- That dead snippet was the ONLY consumer of the `growFromCenter` attribute, and it
+-- opened `if not growFromCenter then return end` against a db key nothing defines or
+-- writes. Reading it in isolation says, convincingly, that CENTER growth has never run
+-- for anyone -- and CENTER is the shipped default, so that reads as a shipping bug.
+-- It is not. The live snippet below gates on `selfCentering`, which DF:SetGrowFromCenter
+-- writes correctly from `growthAnchor == "CENTER"`. Centering works and always did.
+--
+-- Deleted rather than kept "just in case" for exactly that reason: an unreachable branch
+-- that reads a never-written key is not inert, it is a trap that costs the next reader
+-- an afternoon and can talk them into "fixing" a working layout path.
+function DF:SetupSecurePositioning(header)
     if not header then return end
-    
+
     -- Store reference to container for secure code
     SecureHandlerSetFrameRef(header, "container", DF.partyContainer)
-    
+
     -- Set max children attribute for counting
-    if isPlayerHeader then
-        header:SetAttribute("maxChildren", 1)
-        header:SetAttribute("partyCount", 0)  -- Initialize party count
-    else
-        header:SetAttribute("maxChildren", 5)
-    end
-    
-    -- The positioning snippet - runs when triggerposition changes
-    local positionSnippet
-    if isPlayerHeader then
-        -- Player header snippet - only does positioning when growFromCenter is enabled
-        -- For START/END modes, insecure code handles the anchoring
-        positionSnippet = [[
-            local header = self
-            local growFromCenter = header:GetAttribute("growFromCenter")
-            
-            -- Only do secure positioning for CENTER mode
-            -- START and END modes are handled by insecure code
-            if not growFromCenter then
-                return
-            end
-            
-            local container = self:GetFrameRef("container")
-            if not container then return end
-            
-            local horizontal = header:GetAttribute("horizontal")
-            local frameWidth = header:GetAttribute("frameWidth") or 120
-            local frameHeight = header:GetAttribute("frameHeight") or 50
-            local spacing = header:GetAttribute("spacing") or 2
-            
-            -- Read party count (set by party header's OnAttributeChanged/OnShow/OnHide)
-            local partyCount = header:GetAttribute("partyCount") or 0
-            local totalFrameCount = 1 + partyCount
-            
-            -- Store debug info
-            header:SetAttribute("debugPartyCount", partyCount)
-            header:SetAttribute("debugTotalCount", totalFrameCount)
-            
-            header:ClearAllPoints()
-            
-            -- Calculate total size for all frames
-            local totalSize
-            if horizontal then
-                totalSize = totalFrameCount * frameWidth + (totalFrameCount - 1) * spacing
-            else
-                totalSize = totalFrameCount * frameHeight + (totalFrameCount - 1) * spacing
-            end
-            
-            header:SetAttribute("debugTotalSize", totalSize)
-            
-            -- Position header so children are centered
-            -- Children grow from header's anchor point (LEFT for horizontal, TOP for vertical)
-            -- So we position that anchor point at -totalSize/2 from container center
-            if horizontal then
-                local offsetX = -totalSize / 2
-                header:SetAttribute("debugOffsetX", offsetX)
-                header:SetPoint("LEFT", container, "CENTER", offsetX, 0)
-            else
-                local offsetY = totalSize / 2
-                header:SetAttribute("debugOffsetY", offsetY)
-                header:SetPoint("TOP", container, "CENTER", 0, offsetY)
-            end
-        ]]
-    else
-        -- Party header snippet - handles centering
-        -- All modes now use partyHeader only (no separate playerHeader)
-        -- childCount is set by OnShow/OnHide hooks on children
-        positionSnippet = [[
+    header:SetAttribute("maxChildren", 5)
+
+    -- The positioning snippet - runs when triggerposition changes. Handles centering.
+    -- All modes use partyHeader only (no separate playerHeader), so there is exactly
+    -- one snippet. childCount is set by the OnShow/OnHide hooks on the children.
+    local positionSnippet = [[
             local header = self
             local selfCentering = header:GetAttribute("selfCentering")
             
@@ -6318,9 +6496,8 @@ function DF:SetupSecurePositioning(header, isPlayerHeader)
                 header:SetAttribute("debugOffsetY", offsetY)
                 header:SetPoint("TOP", container, "CENTER", 0, offsetY)
             end
-        ]]
-    end
-    
+    ]]
+
     -- Use SecureHandlerWrapScript to handle attribute changes
     -- Note: 'name' and 'value' are implicitly available in OnAttributeChanged
     SecureHandlerWrapScript(header, "OnAttributeChanged", header, [[
@@ -6329,8 +6506,8 @@ function DF:SetupSecurePositioning(header, isPlayerHeader)
         end
     ]])
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Set up secure positioning for:", header:GetName())
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Set up secure positioning for:", header:GetName())
     end
 end
 
@@ -6346,15 +6523,23 @@ end
 -- selfPosition: "FIRST", "LAST", or "SORTED"
 function DF:SetGrowFromCenter(enabled, selfPosition)
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot change grow-from-center in combat")
+        DF:Err("Cannot change grow-from-center in combat")
         return
     end
     
     local db = DF:GetDB()
     local horizontal = (db.growDirection == "HORIZONTAL")
-    local spacing = db.frameSpacing or 2
-    local frameWidth = db.frameWidth or 120
-    local frameHeight = db.frameHeight or 50
+    -- Snapped like the create and update paths (see UpdatePartyHeaderLayout): these
+    -- feed the same header attributes, and one unsnapped producer undoes the others.
+    local function snapGC(value)
+        if db.pixelPerfect and DF.PixelPerfect then
+            return DF:PixelPerfect(value)
+        end
+        return value
+    end
+    local spacing = snapGC(db.frameSpacing or 2)
+    local frameWidth = snapGC(db.frameWidth or 120)
+    local frameHeight = snapGC(db.frameHeight or 50)
     selfPosition = selfPosition or "FIRST"
     
     -- Count party children (visible frames in partyHeader - now includes player)
@@ -6379,9 +6564,7 @@ function DF:SetGrowFromCenter(enabled, selfPosition)
         end
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r SetGrowFromCenter:", enabled and "ENABLED" or "DISABLED", "selfPosition:", selfPosition, "partyChildCount:", partyChildCount, "arenaChildCount:", arenaChildCount)
-    end
+    headerDebug("SetGrowFromCenter:", enabled and "ENABLED" or "DISABLED", "selfPosition:", selfPosition, "partyChildCount:", partyChildCount, "arenaChildCount:", arenaChildCount)
     
     -- With single partyHeader, all modes use the same centering logic
     -- partyHeader contains all frames (player + party) sorted by nameList
@@ -6412,21 +6595,19 @@ function DF:SetGrowFromCenter(enabled, selfPosition)
         DF:TriggerSecurePosition(DF.arenaHeader)
     end
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Secure position triggered for center mode")
-    end
+    headerDebug("Secure position triggered for center mode")
 end
 
 -- Initialize secure positioning on all headers
 function DF:InitSecurePositioning()
     if InCombatLockdown() then
-        print("|cFFFF0000[DF Headers]|r Cannot init secure positioning in combat")
+        DF:Err("Cannot init secure positioning in combat")
         return
     end
     
     -- Set up party header for centering
     if DF.partyHeader then
-        DF:SetupSecurePositioning(DF.partyHeader, false)
+        DF:SetupSecurePositioning(DF.partyHeader)
         
         -- When party header's child attributes change, count and trigger repositioning
         -- NOTE: SecureGroupHeaderTemplate stores children as "frameref-childN"
@@ -6457,7 +6638,7 @@ function DF:InitSecurePositioning()
     
     -- Set up arena header for centering (same as party)
     if DF.arenaHeader then
-        DF:SetupSecurePositioning(DF.arenaHeader, false)
+        DF:SetupSecurePositioning(DF.arenaHeader)
         
         SecureHandlerWrapScript(DF.arenaHeader, "OnAttributeChanged", DF.arenaHeader, [[
             if name and name:match("^child%d+$") then
@@ -6487,7 +6668,12 @@ function DF:InitSecurePositioning()
     -- Hook arena children's OnShow/OnHide to trigger counting
     DF:HookArenaChildrenForRepositioning()
     
-    print("|cFF00FF00[DF Headers]|r Secure positioning initialized")
+    -- ☠ Was DF:Say — an unconditional chat print on EVERY login, for every user, in
+    -- English only. It also carried no information: it fires at the end of the function
+    -- unconditionally, so it says "this ran", which is true every time. There is no
+    -- failure path that prints the opposite. Routed to the debug console, which is a
+    -- toggle, per the rule: no forced text without the user turning something on.
+    DF:Debug("HEADERS", "Secure positioning initialized")
 end
 
 -- Hook party header children to trigger repositioning on show/hide
@@ -6558,17 +6744,15 @@ function DF:HookPartyChildrenForRepositioning()
                 end
             ]])
             
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r Hooked child", i, "for repositioning:", child:GetName())
+            if DF:DebugActive("HEADERS") then
+                headerDebug("Hooked child", i, "for repositioning:", child:GetName())
             end
         end
     end
     
     DF.partyChildrenHooked = true
     
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Party children hooked for repositioning")
-    end
+    headerDebug("Party children hooked for repositioning")
 end
 
 -- Hook arena header children to trigger repositioning on show/hide
@@ -6633,66 +6817,67 @@ function DF:HookArenaChildrenForRepositioning()
                 end
             ]])
             
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r Hooked arena child", i, "for repositioning:", child:GetName())
+            if DF:DebugActive("HEADERS") then
+                headerDebug("Hooked arena child", i, "for repositioning:", child:GetName())
             end
         end
     end
     
-    DF.arenaChildrenHooked = true
-    
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Arena children hooked for repositioning")
-    end
+    -- ☠ (Removed) DF.arenaChildrenHooked = true. Write-only: nothing read it, so it
+    -- guarded no re-entry. Both Hook*ChildrenForRepositioning functions actually
+    -- guard per child, via DF.hookedChildren / DF.hookedArenaChildren -- the flag
+    -- only looked like the guard. (Its party twin, DF.partyChildrenHooked, is read
+    -- once in a debug print and stays.)
+
+    headerDebug("Arena children hooked for repositioning")
 end
 
--- Update the totalFrameCount attribute based on current group (backup for out of combat)
-function DF:UpdateHeaderFrameCount()
-    if not DF.partyHeader then return end
-    DF:TriggerSecurePosition(DF.partyHeader)
-    if DF.arenaHeader then
-        DF:TriggerSecurePosition(DF.arenaHeader)
-    end
-end
+-- ☠ (Removed) DF:UpdateHeaderFrameCount, "backup for out of combat" for the
+-- totalFrameCount attribute. No callers in either addon; its only other mention was
+-- a PROFILED_FUNCTIONS string, which wraps rather than calls. Both of its lines
+-- forwarded to DF:TriggerSecurePosition, which is live and called elsewhere -- so
+-- the "backup" it advertised was never running, and whatever keeps totalFrameCount
+-- correct out of combat, it is not this.
 
 -- ============================================================
 -- DEBUG
 -- ============================================================
 
-DF.debugHeaders = false  -- Set to true for debug output
-
 function DF:DumpHeaderInfo()
-    print("|cFF00FF00[DF Headers]|r === Header Debug Info ===")
-    
-    -- Show group status
-    print("Group Status:")
+    local o = DF:Out("Headers", "state dump")
+
+    o:Section("Group status")
     print("  IsInRaid:", IsInRaid() and "true" or "false")
     print("  IsInGroup:", IsInGroup() and "true" or "false")
     print("  GetNumGroupMembers:", GetNumGroupMembers())
     
     -- Show init state
-    print("Init State:")
+    o:Section("Init state")
     print("  headersCreated:", DF.headersCreated and "true" or "false")
     print("  headersInitialized:", DF.headersInitialized and "true" or "false")
     print("  partyChildrenHooked:", DF.partyChildrenHooked and "true" or "false")
     print("  pendingHeaderSettingsApply:", DF.pendingHeaderSettingsApply and "true" or "false")
     
     -- Show containers
-    print("Containers:")
+    o:Section("Containers")
     print("  partyContainer:", DF.partyContainer and (DF.partyContainer:IsShown() and "VISIBLE" or "hidden") or "nil")
     print("  raidContainer:", DF.raidContainer and (DF.raidContainer:IsShown() and "VISIBLE" or "hidden") or "nil")
     
     -- Show current settings
     local db = DF:GetDB()
     local raidDb = DF:GetRaidDB()
-    print("Party Settings:")
+    o:Section("Party settings")
     print("  growDirection:", db.growDirection or "nil")
     print("  growthAnchor:", db.growthAnchor or "nil")
     print("  sortSelfPosition:", db.sortSelfPosition or "nil")
     print("  sortEnabled:", db.sortEnabled and "true" or "false")
-    print("Raid Settings:")
+    o:Section("Raid settings")
     print("  raidUseGroups:", raidDb.raidUseGroups and "true" or "false")
-    print("  raidEnabled:", raidDb.raidEnabled and "true" or "false")
+    -- ⚠ DF.db, not raidDb. The Enable Raid Frames checkbox writes the profile ROOT key;
+    -- the raid table carries an inert same-named key inherited from PartyDefaults, so
+    -- reading it here reported the opposite of the truth to whoever was diagnosing the
+    -- setting. Same root cause as the two live reads fixed in Frames/Init.lua.
+    print("  raidEnabled:", (DF.db and DF.db.raidEnabled ~= false) and "true" or "false")
     print("  sortEnabled:", raidDb.sortEnabled and "true" or "false")
     print("  sortSelfPosition:", raidDb.sortSelfPosition or "nil")
     print("  sortSeparateMeleeRanged:", raidDb.sortSeparateMeleeRanged and "true" or "false")
@@ -6773,8 +6958,10 @@ function DF:DumpHeaderInfo()
             end
         end
     else
-        print("Raid Separated Headers: nil")
+        print("  " .. DF.OUT.NEUTRAL .. "Raid separated headers: none|r")
     end
+
+    o:Siblings("headers")
 end
 
 -- ============================================================
@@ -6783,10 +6970,8 @@ end
 -- ============================================================
 
 function DF:ApplyHeaderSettings()
-    -- Debug: Track what's calling ApplyHeaderSettings with FULL stack
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r ========== ApplyHeaderSettings ==========")
-        print(debugstack(2, 10, 0) or "unknown")
+    if DF:DebugActive("FLATRAID") then
+        DF:Debug("FLATRAID", "ApplyHeaderSettings: called from\n%s", debugstack(2, 10, 0) or "unknown")
     end
     
     if InCombatLockdown() then
@@ -6797,28 +6982,21 @@ function DF:ApplyHeaderSettings()
     
     -- Make sure headers are created
     if not DF.headersCreated then
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r ApplyHeaderSettings skipped - headers not created yet")
-        end
+        headerDebug("ApplyHeaderSettings skipped - headers not created yet")
         return
     end
     
     -- Double-check headers exist
     if not DF.partyHeader then
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r ApplyHeaderSettings skipped - party header missing")
-        end
+        headerDebug("ApplyHeaderSettings skipped - party header missing")
         return
     end
     
     local db = DF:GetDB()
     local raidDb = DF:GetRaidDB()
     
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r   raidUseGroups=" .. tostring(raidDb.raidUseGroups))
-        print("|cFFFF00FF[DF Flat Debug]|r   growDirection=" .. tostring(raidDb.growDirection))
-        print("|cFFFF00FF[DF Flat Debug]|r   raidFlatPlayerAnchor=" .. tostring(raidDb.raidFlatPlayerAnchor))
-    end
+    DF:Debug("FLATRAID", "ApplyHeaderSettings: raidUseGroups=%s growDirection=%s raidFlatFrameAnchor=%s",
+        tostring(raidDb.raidUseGroups), tostring(raidDb.growDirection), tostring(raidDb.raidFlatFrameAnchor))
     
     -- Apply orientation from growDirection, growthAnchor, and selfPosition settings
     local horizontal = (db.growDirection == "HORIZONTAL")
@@ -6836,11 +7014,10 @@ function DF:ApplyHeaderSettings()
         local raidGrowFrom = raidDb.raidGroupAnchor or "START"
         DF:SetRaidOrientation(false, raidGrowFrom)
     else
-        -- Combined/flat mode: use raidFlatPlayerAnchor (different setting!)
-        local raidGrowFrom = raidDb.raidFlatPlayerAnchor or "START"
-        if DF.debugFlatLayout then
-            print("|cFFFF00FF[DF Flat Debug]|r   FLAT MODE: calling SetRaidOrientation(" .. tostring(raidHorizontal) .. ", " .. raidGrowFrom .. ")")
-        end
+        -- Combined/flat mode: use raidFlatFrameAnchor (different setting to the grouped one)
+        local raidGrowFrom = raidDb.raidFlatFrameAnchor or "START"
+        DF:Debug("FLATRAID", "ApplyHeaderSettings:   FLAT MODE: SetRaidOrientation(%s, %s)",
+            tostring(raidHorizontal), raidGrowFrom)
         DF:SetRaidOrientation(raidHorizontal, raidGrowFrom)
     end
 
@@ -6861,10 +7038,6 @@ function DF:ApplyHeaderSettings()
     -- Arena: skip raid sorting entirely (arena orientation was already applied above)
     local contentType = DF.GetContentType and DF:GetContentType()
     if contentType == "arena" then
-        -- Schedule private aura reanchor after attribute changes settle
-        if DF.SchedulePrivateAuraReanchor then
-            DF:SchedulePrivateAuraReanchor()
-        end
         return
     end
 
@@ -6875,70 +7048,26 @@ function DF:ApplyHeaderSettings()
         DF:ApplyRaidGroupSorting()
     else
         DF:UpdateRaidFlatFrameSizes()
-        if DF.debugFlatLayout then
-            print("|cFFFF00FF[DF Flat Debug]|r   -> calling ApplyRaidFlatSorting...")
-        end
+        DF:Debug("FLATRAID", "ApplyHeaderSettings:   -> calling ApplyRaidFlatSorting")
         DF:ApplyRaidFlatSorting()
         
-        -- ============================================================
-        -- FINAL SIZE FORCING for flat layout
-        -- ApplyRaidFlatSorting sets attributes (nameList, sortMethod, etc.)
-        -- which trigger SecureGroupHeader_Update and resize the header.
-        -- We must force the size ONE MORE TIME after all attributes are set,
-        -- then trigger a re-layout so children are positioned for the new size.
-        -- ============================================================
-        if DF.FlatRaidFrames and DF.FlatRaidFrames.header then
-            local anchor = raidDb.raidFlatPlayerAnchor or "START"
-            if anchor ~= "CENTER" then
-                local horizontal = (raidDb.growDirection == "HORIZONTAL")
-                local playersPerUnit = raidDb.raidPlayersPerRow or 5
-                local hSpacing = raidDb.raidFlatHorizontalSpacing or 2
-                local vSpacing = raidDb.raidFlatVerticalSpacing or 2
-                local frameWidth = raidDb.frameWidth or 80
-                local frameHeight = raidDb.frameHeight or 40
-                local maxColumns = math.ceil(40 / playersPerUnit)
-                
-                local fullWidth, fullHeight
-                if horizontal then
-                    fullWidth = playersPerUnit * frameWidth + (playersPerUnit - 1) * hSpacing
-                    fullHeight = maxColumns * frameHeight + (maxColumns - 1) * vSpacing
-                else
-                    fullWidth = maxColumns * frameWidth + (maxColumns - 1) * hSpacing
-                    fullHeight = playersPerUnit * frameHeight + (playersPerUnit - 1) * vSpacing
-                end
-                
-                -- Force the size
-                DF.FlatRaidFrames.header:SetSize(fullWidth, fullHeight)
-                
-                if DF.debugFlatLayout then
-                    print("|cFFFF00FF[DF Flat Debug]|r   FINAL size forcing: " .. fullWidth .. " x " .. fullHeight)
-                end
-                
-                -- Trigger re-layout by toggling showRaid attribute
-                -- This causes SecureGroupHeader_Update to run again with the correct header size
-                DF.FlatRaidFrames.header:SetAttribute("showRaid", false)
-                DF.FlatRaidFrames.header:SetAttribute("showRaid", true)
-                
-                -- Force size again after re-layout (since SecureGroupHeader_Update resizes)
-                DF.FlatRaidFrames.header:SetSize(fullWidth, fullHeight)
-                
-                if DF.debugFlatLayout then
-                    print("|cFFFF00FF[DF Flat Debug]|r   Triggered re-layout and re-forced size")
-                end
-            end
-        end
+        -- ☠ A "FINAL SIZE FORCING" block used to sit here. It has never run for anyone.
+        -- Its gate was `raidFlatPlayerAnchor ~= "CENTER"` and that key is seeded "CENTER"
+        -- by the defaults table and written by no control anywhere in this repo's
+        -- history, so the condition was false on every profile, on every apply.
+        --
+        -- It is deleted rather than repointed at raidFlatFrameAnchor along with the
+        -- readers above. That key only offers START/END, so repointing would have turned
+        -- a block that has executed zero times into one that executes on every settings
+        -- apply -- force-sizing the flat header and toggling showRaid off/on to provoke
+        -- a re-layout. Untested code that moves live frames is not something to switch on
+        -- as a side effect of fixing a different bug. If flat mode ever does need the
+        -- size forcing, it should be added deliberately and confirmed in game.
     end
     
-    if DF.debugFlatLayout then
-        print("|cFFFF00FF[DF Flat Debug]|r ==========================================")
-    end
-
     -- Schedule private aura reanchor after ALL attribute changes settle.
     -- This catches the showRaid false/true toggle above which can cause a second
     -- round of unit reassignments after the sorting functions have already run.
-    if DF.SchedulePrivateAuraReanchor then
-        DF:SchedulePrivateAuraReanchor()
-    end
 end
 
 -- ============================================================
@@ -6954,9 +7083,7 @@ function DF:CreateHeaderFrames()
     -- Check if secure headers are enabled in settings
     local db = DF:GetDB()
     if db and db.useSecureHeaders == false then
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r Secure headers disabled in settings")
-        end
+        headerDebug("Secure headers disabled in settings")
         return
     end
     
@@ -7106,11 +7233,6 @@ function DF:RefreshAllHeaderChildFrames()
             DF:UpdateHealAbsorb(frame)
         end
         
-        -- Incoming heals
-        if DF.UpdateIncomingHeals then
-            DF:UpdateIncomingHeals(frame)
-        end
-        
         -- Raid target icon
         if DF.UpdateRaidTargetIcon then
             DF:UpdateRaidTargetIcon(frame)
@@ -7202,19 +7324,13 @@ function DF:RefreshAllHeaderChildFrames()
         end
     end
     
-    -- Refresh PinnedFrames if active
-    if DF.PinnedFrames and DF.PinnedFrames.headers then
-        for setIndex = 1, 2 do
-            local header = DF.PinnedFrames.headers[setIndex]
-            if header then
-                for i = 1, 40 do
-                    local child = header:GetAttribute("child" .. i)
-                    if child then
-                        RefreshFrame(child)
-                    end
-                end
-            end
-        end
+    -- Refresh PinnedFrames if active.
+    -- ☠ THROUGH THE SHARED WALKER, NOT A HAND-ROLLED HEADER LOOP — this walked
+    -- PinnedFrames.headers only, so the whole per-frame refresh block (role, absorb, raid
+    -- target, dispel, missing buff, highlights) never reached a pinned BOSS frame.
+    -- (Audit 2026-08-17.)
+    if DF.IteratePinnedFrames then
+        DF.IteratePinnedFrames(RefreshFrame)
     end
 end
 
@@ -7330,9 +7446,7 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         -- Apply pending sorting update (roster changed during combat)
         if DF.pendingSortingUpdate then
             DF.pendingSortingUpdate = false
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r Applying queued sorting update after combat")
-            end
+            headerDebug("Applying queued sorting update after combat")
             -- When FrameSort integration is active, FrameSort already fires its own
             -- combat-end sort synchronously on PLAYER_REGEN_ENABLED (via its
             -- RunWhenCombatEnds callback queue). Calling ProcessRosterUpdate here
@@ -7370,7 +7484,6 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "ARENA_PREP_OPPONENT_SPECIALIZATIONS" then
         if not DF.headersInitialized then return end
         local contentType = DF:GetContentType()
-        local arenaShown = DF.arenaHeader and DF.arenaHeader:IsShown()
         if contentType == "arena" and DF.arenaHeader and not DF.arenaHeader:IsShown() then
             if not InCombatLockdown() then
                 DF:UpdateHeaderVisibility()
@@ -7387,9 +7500,7 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
                     DF:RefreshLiveFrames()
                 end
                 QueueRosterUpdate()
-                if DF.debugHeaders then
-                    print("|cFF00FF00[DF Headers]|r ARENA_PREP: corrected header visibility")
-                end
+                headerDebug("ARENA_PREP: corrected header visibility")
             else
                 DF.pendingVisibilityUpdate = true
                 DF.pendingSortingUpdate = true
@@ -7427,6 +7538,14 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         if event == "PLAYER_ENTERING_WORLD" and (DF.testMode or DF.raidTestMode) then
             if DF.testMode then
                 DF.testMode = false
+                -- ☠ DROP THE CLAIMS TOO. This zone teardown clears the flag INLINE rather
+                -- than going through the ownership model (the comment below says so), so a
+                -- surviving `user` / `unlock` claim outlives the frames it asked for.
+                -- ReconcileTestMode then sees wanted=true / active=false and re-shows the
+                -- preview on the next owner change -- e.g. clicking Lock. Shim.lua's header
+                -- names this call site and the combat one in Core.lua as the two that must
+                -- clear their claims explicitly.
+                if DF.ClearTestModeOwners then DF:ClearTestModeOwners("party") end
                 DF:StopTestAnimation()
                 if DF.testPartyFrames then
                     for i = 0, 4 do
@@ -7438,9 +7557,23 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
             end
             if DF.raidTestMode then
                 DF.raidTestMode = false
+                -- Raid twin of the party clear above -- see that comment.
+                if DF.ClearTestModeOwners then DF:ClearTestModeOwners("raid") end
                 DF:StopTestAnimation()
                 if DF.testRaidContainer then DF.testRaidContainer:Hide() end
             end
+            -- Both mode flags are down now, so hand the shared engine state back:
+            -- the aura data provider and the pinned preview. This path clears the
+            -- flags inline rather than going through HideTestFrames, and skipping
+            -- the handback used to strand C_UnitAuras on the SAMPLE provider for
+            -- the rest of the session (live frames then rendered fake auras).
+            if DF.TeardownTestModeEngines then DF:TeardownTestModeEngines() end
+            -- ...and the FRAME-side teardown. This path was the thinnest of the three:
+            -- it called frame:Hide() and nothing else, so it left the Aura Designer
+            -- indicators (parented to UIParent, they survive Hide), the absorb
+            -- textures, and the pet / personal-targeted / Targeted List preview sets
+            -- all on screen after zoning with the preview up.
+            if DF.TeardownTestFrameVisuals then DF:TeardownTestFrameVisuals() end
             -- Clear state drivers if not in combat (can't unregister in combat)
             if not InCombatLockdown() and DF.testModeStateDriversActive then
                 DF:ClearTestModeStateDrivers()
@@ -7608,11 +7741,11 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
             -- Schedule an independent recheck here so the party fills in even
             -- without a subsequent GROUP_ROSTER_UPDATE.
             if not IsInRaid() and IsInGroup() and GetNumGroupMembers() < 5 and not InCombatLockdown() then
-                DF:Debug("PEW: incomplete party (" .. GetNumGroupMembers() .. " members), scheduling follower recheck")
+                DF:Debug("ROSTER", "PEW: incomplete party (%d members), scheduling follower recheck", GetNumGroupMembers())
                 -- Queue a roster update after a delay to give NPCs time to register
                 C_Timer.After(FOLLOWER_RECHECK_DELAY, function()
                     if not InCombatLockdown() and IsInGroup() and GetNumGroupMembers() < 5 then
-                        DF:Debug("PEW follower recheck — group has " .. GetNumGroupMembers() .. " members")
+                        DF:Debug("ROSTER", "PEW follower recheck — group has %d members", GetNumGroupMembers())
                         rosterMembershipCache = {}
                         lastRosterCount = 0
                         QueueRosterUpdate()
@@ -7650,7 +7783,6 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         local function ArenaDetectionRetry()
             if not DF.headersInitialized then return end
             local ct = DF:GetContentType()
-            local arenaShown = DF.arenaHeader and DF.arenaHeader:IsShown()
             if ct == "arena" and DF.arenaHeader and not DF.arenaHeader:IsShown() then
                 if not InCombatLockdown() then
                     DF:UpdateHeaderVisibility()
@@ -7668,9 +7800,7 @@ headerEventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
                     end
                     -- Queue a roster update so arena sorting gets applied properly
                     QueueRosterUpdate()
-                    if DF.debugHeaders then
-                        print("|cFF00FF00[DF Headers]|r Arena detection retry: corrected header visibility")
-                    end
+                    headerDebug("Arena detection retry: corrected header visibility")
                 else
                     -- In combat - defer everything
                     DF.pendingVisibilityUpdate = true
@@ -7717,6 +7847,9 @@ end
 
 function DF:ProcessRosterUpdate()
     DF:RosterDebugEvent("Headers.lua:ProcessRosterUpdate")
+    -- The roster is about to be re-slotted: every cached "unit -> pinned frame"
+    -- answer (including the negatives) is suspect from here on.
+    DF:InvalidatePinnedUnitCache()
     local numGroup = GetNumGroupMembers()
     local inRaid = IsInRaid()
     DF:Debug("ROSTER", "ProcessRosterUpdate: %d members, inRaid=%s", numGroup, tostring(inRaid))
@@ -7798,9 +7931,7 @@ function DF:ProcessRosterUpdate()
         -- Arena sorting can't run during combat - queue for after
         if InCombatLockdown() then
             DF.pendingSortingUpdate = true
-            if DF.debugHeaders then
-                print("|cFF00FF00[DF Headers]|r Arena sorting update queued (combat lockdown)")
-            end
+            headerDebug("Arena sorting update queued (combat lockdown)")
             return
         end
         
@@ -7918,9 +8049,7 @@ function DF:ProcessRosterUpdate()
     -- Queue for after combat if in combat lockdown
     if InCombatLockdown() then
         DF.pendingSortingUpdate = true
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Headers]|r Sorting update queued (combat lockdown)")
-        end
+        headerDebug("Sorting update queued (combat lockdown)")
         return
     end
     
@@ -8017,7 +8146,7 @@ function DF:ProcessRosterUpdate()
                 followerRecheckTimer = C_Timer.NewTimer(FOLLOWER_RECHECK_DELAY, function()
                     followerRecheckTimer = nil
                     if not InCombatLockdown() and IsInGroup() and GetNumGroupMembers() < 5 then
-                        DF:Debug("Follower dungeon recheck " .. retryCount .. "/" .. FOLLOWER_RECHECK_MAX .. " — group has " .. GetNumGroupMembers() .. " members")
+                        DF:Debug("ROSTER", "Follower dungeon recheck %d/%d — group has %d members", retryCount, FOLLOWER_RECHECK_MAX, GetNumGroupMembers())
                         -- Force roster cache to see the change
                         rosterMembershipCache = {}
                         lastRosterCount = 0
@@ -8035,9 +8164,7 @@ function DF:ProcessRosterUpdate()
         end
     end
 
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Headers]|r Roster update processed")
-    end
+    headerDebug("Roster update processed")
 end
 
 -- Cached role update
@@ -8053,7 +8180,11 @@ function DF:ProcessRoleUpdate()
         end
         
         local unit = frame.unit
-        local newRole = UnitGroupRolesAssigned(unit)
+        -- Must match what UpdateRoleIcon will DISPLAY, not the raw assignment --
+        -- see the note on DF:GetRoleIconRole. Keyed on the raw value, this cache
+        -- never fires inside a delve (the raw role stays "NONE" start to finish)
+        -- and the icon never gets a chance to draw the spec-derived role.
+        local newRole = DF:GetRoleIconRole(unit)
         local oldRole = unitRoleCache[unit]
         
         -- Only update if role actually changed (dirty-check pattern)
@@ -8110,17 +8241,44 @@ headerChildEventFrame:RegisterEvent("READY_CHECK_FINISHED")
 headerChildEventFrame:RegisterEvent("PARTY_LEADER_CHANGED")
 
 -- Helper to iterate pinned frame children (forward-declared near file top)
+-- ☠ BOTH POOLS. This walked player-set header children ONLY, so every caller silently
+-- excluded pinned BOSS frames — which are real DF unit frames for friendly, healable
+-- NPCs, not a special case. The visible cost was raid-target markers: put a skull on a
+-- boss and the pinned frame kept the old icon until something else forced a
+-- FullFrameRefresh, because RAID_TARGET_UPDATE routes through here. Its own neighbour
+-- FindPinnedFrameForUnit has always walked bossFrames, so this was the odd one out.
+-- ⚠ The other callers (ready check, leader, AFK, summon, player flags, the roster
+-- name/leader safety net) are no-ops on an NPC rather than wrong — UnitIsPartyLeader and
+-- friends simply answer false — so widening costs them nothing.
+-- ★ PinnedFrames:ForEachActiveFrame is the same walk inside the pinned module; this one
+-- exists separately because it supports EARLY EXIT (a truthy callback stops the sweep)
+-- and that one does not. KEEP THEIR COVERAGE IDENTICAL.
 IteratePinnedFrames = function(callback)
-    if not DF.PinnedFrames or not DF.PinnedFrames.initialized or not DF.PinnedFrames.headers then
+    if not DF.PinnedFrames or not DF.PinnedFrames.initialized then
         return
     end
-    for setIndex = 1, 2 do
-        local header = DF.PinnedFrames.headers[setIndex]
-        if header and header:IsShown() then
-            for i = 1, 40 do
-                local child = header:GetAttribute("child" .. i)
-                if child and child:IsVisible() then
-                    if callback(child) then return end
+    if DF.PinnedFrames.headers then
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
+            local header = DF.PinnedFrames.headers[setIndex]
+            if header and header:IsShown() then
+                for i = 1, 40 do
+                    local child = header:GetAttribute("child" .. i)
+                    if child and child:IsVisible() then
+                        if callback(child) then return end
+                    end
+                end
+            end
+        end
+    end
+    if DF.PinnedFrames.bossFrames then
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
+            local frames = DF.PinnedFrames.bossFrames[setIndex]
+            if frames then
+                for i = 1, 8 do
+                    local f = frames[i]
+                    if f and f:IsShown() and f.unit then
+                        if callback(f) then return end
+                    end
                 end
             end
         end
@@ -8133,17 +8291,40 @@ end
 DF.IteratePinnedFrames = IteratePinnedFrames
 
 -- Helper to find pinned frame for a specific unit (player-mode or boss-mode set)
-local function FindPinnedFrameForUnit(unit)
+--
+-- ⚠ HOT. Called from the UNIT_HEALTH / UNIT_POWER / UNIT_NAME_UPDATE /
+-- UNIT_CONNECTION / UNIT_AURA handlers below, i.e. per unit event. It early-
+-- outs cheaply when pinned frames are off or hidden, so only pinned users pay
+-- the scan -- but for them it is up to 2x40 secure attribute reads per event.
+-- CHILD_ATTR keeps the string cost out of it; the scan itself is now memoized
+-- per unit (see pinnedUnitCache below) rather than maintained as a live map --
+-- a map's invalidation (frames re-slot on roster change) is the risky half, so
+-- the cache re-validates positives and self-heals on a 1s TTL instead.
+local CHILD_ATTR = DF.CHILD_ATTR
+
+-- Memoized results for FindPinnedFrameForUnit, including negative results
+-- (false = "scanned, not pinned" — most units aren't pinned and the O(80)
+-- scan was paid for every one of them on every unit event). Wiped whole on
+-- anything that can change an answer (unit reassignments, roster ticks,
+-- pinned set show/hide/reconfigure) plus a 1s TTL safety net so a missed
+-- invalidation self-heals instead of freezing a pinned frame's updates.
+local pinnedUnitCache = {}
+local pinnedUnitCacheTime = 0
+function DF:InvalidatePinnedUnitCache()
+    if next(pinnedUnitCache) then wipe(pinnedUnitCache) end
+end
+
+local function ScanPinnedFrameForUnit(unit)
     if not DF.PinnedFrames or not DF.PinnedFrames.initialized then
         return nil
     end
     -- Player-mode pinned sets: iterate header children
     if DF.PinnedFrames.headers then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local header = DF.PinnedFrames.headers[setIndex]
             if header and header:IsShown() then
                 for i = 1, 40 do
-                    local child = header:GetAttribute("child" .. i)
+                    local child = header:GetAttribute(CHILD_ATTR[i])
                     if child and child:IsVisible() and child.unit == unit then
                         return child
                     end
@@ -8153,7 +8334,7 @@ local function FindPinnedFrameForUnit(unit)
     end
     -- Boss-mode pinned sets: iterate standalone boss frames
     if DF.PinnedFrames.bossFrames then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
             if frames then
                 for i = 1, 8 do
@@ -8166,6 +8347,27 @@ local function FindPinnedFrameForUnit(unit)
         end
     end
     return nil
+end
+
+local function FindPinnedFrameForUnit(unit)
+    if not DF.PinnedFrames or not DF.PinnedFrames.initialized then
+        return nil
+    end
+    local now = GetTime()
+    if now - pinnedUnitCacheTime > 1.0 then
+        if next(pinnedUnitCache) then wipe(pinnedUnitCache) end
+        pinnedUnitCacheTime = now
+    end
+    local cached = pinnedUnitCache[unit]
+    if cached ~= nil then
+        if cached == false then return nil end
+        -- A hidden/reassigned frame must not be handed out stale: cheap
+        -- re-validation, falls through to a rescan when it fails.
+        if cached:IsVisible() and cached.unit == unit then return cached end
+    end
+    local frame = ScanPinnedFrameForUnit(unit)
+    pinnedUnitCache[unit] = frame or false
+    return frame
 end
 
 -- TextDesigner live-text refresh helper. No-op unless the TD module loaded
@@ -8589,16 +8791,47 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     end
     
     -- INCOMING_RESURRECT_CHANGED: Update resurrection icon
+    --
+    -- ☠☠ THE PAYLOAD IS DELIBERATELY IGNORED. This used to route the update to
+    -- unitFrameMap[arg1] -- the one frame whose token matches the event's -- and that
+    -- is the one status icon where a single missed update is PERMANENT.
+    --
+    -- Why permanent: UpdateResurrectionIcon's only SHOW driver is this event. Its
+    -- resCache "pending accept" (yellow) state is derived from having previously
+    -- OBSERVED the cast (resCache[unit] == 1), so a frame that never saw the casting
+    -- edge cannot reach either state -- it falls through to Hide(). ResTimerCleanup
+    -- only ever hides; it never discovers. The only recovery is UpdateAllStatusIcons,
+    -- reachable from a full-frame refresh or a combat transition -- so inside an M+
+    -- pull or a boss fight there is NO recovery at all, which is exactly the reported
+    -- envelope ("sometimes", "in M+", "all of my BRes").
+    --
+    -- Why the lookup can miss: the payload is typed UnitTokenVariant (retail dump,
+    -- UnitDocumentation.lua:3497) -- the token that arrives is not guaranteed to be the
+    -- token unitFrameMap is keyed by. party vs raid vs player naming for the same
+    -- player is the obvious case; a frame mid-reassignment is another.
+    --
+    -- ⚠ So DO NOT "optimise" this back into a map lookup. Blizzard's own
+    -- CompactUnitFrame registers this with a plain RegisterEvent and calls
+    -- CompactUnitFrame_UpdateCenterStatusIcon(self) WITHOUT reading the payload, i.e.
+    -- every frame refreshes itself. This mirrors that. It is affordable because the
+    -- event is rare -- it fires when a resurrection starts or stops on a group member,
+    -- not on a timer -- and each call is a cheap state read.
     if event == "INCOMING_RESURRECT_CHANGED" then
-        local unit = arg1
-        if unit then
-            local frame = unitFrameMap[unit]
-            if frame and frame.dfEventsEnabled ~= false then
-                if DF.UpdateResurrectionIcon then DF:UpdateResurrectionIcon(frame) end
+        if DF.UpdateResurrectionIcon then
+            if DF.IterateAllFrames then
+                DF:IterateAllFrames(function(frame)
+                    if frame.unit and frame.dfEventsEnabled ~= false then
+                        DF:UpdateResurrectionIcon(frame)
+                    end
+                end)
             end
-            local pinnedFrame = FindPinnedFrameForUnit(unit)
-            if pinnedFrame then
-                if DF.UpdateResurrectionIcon then DF:UpdateResurrectionIcon(pinnedFrame) end
+            -- A separate walk: IterateAllFrames has no pinned arm, so pinned frames
+            -- would keep a stale icon for the whole fight. Same local the other
+            -- branches of this handler use.
+            if IteratePinnedFrames then
+                IteratePinnedFrames(function(frame)
+                    if frame.unit then DF:UpdateResurrectionIcon(frame) end
+                end)
             end
         end
         return
@@ -8629,12 +8862,6 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE" then
         local unit = arg1
         if unit then
-            -- Invalidate stale aura cache for this unit so defensive icons
-            -- and aura durations don't retain pre-vehicle data (#403, #404)
-            if DF.BlizzardAuraCache then
-                DF.BlizzardAuraCache[unit] = nil
-            end
-
             if DF.UpdateVehicleIcon then
                 local frame = unitFrameMap[unit]
                 if frame and frame.dfEventsEnabled ~= false then
@@ -8717,22 +8944,45 @@ function externalDefSubscriber:OnUnitAura(event, unit)
 end
 DF:RegisterRosterUnitEvent(externalDefSubscriber, "UNIT_AURA", "OnUnitAura")
 
--- Slash command for debug
-DF:RegisterDebugSlash("DFHEADERS", "Secure header state dump", false, "/dfheaders")
+-- Slash command for debug.
+-- ☠ SPLIT AUDIENCE, DELIBERATELY. The command stays NON-dev because the bare dump
+-- is the single most paste-able thing in the addon: headersCreated / initialized /
+-- partyChildrenHooked, container visible-or-hidden, and the sort settings are
+-- exactly what we need from a user reporting "my frames aren't showing" or
+-- "raid frames are in the wrong order". Gating it would mean we could not ask.
+--
+-- The MUTATING subcommands are dev-only, because they do not report anything —
+-- they rewrite secure header state. A user poking them mid-diagnosis changes the
+-- symptom we are trying to read, and then reports the new one. See MUTATORS below.
+DF:RegisterDebugSlash("DFHEADERS", "Secure header state dump: [cmd] for a subcommand", false, "/dfheaders")
+
+-- Subcommands that WRITE. Everything not listed here only reads.
+local HEADER_MUTATORS = {
+    init = true, refresh = true, apply = true, sort = true,
+    horizontal = true, h = true, vertical = true, v = true,
+    grow = true, center = true, self = true, selfpos = true,
+}
+
 SlashCmdList["DFHEADERS"] = function(msg)
     local args = {}
     for word in msg:gmatch("%S+") do
         table.insert(args, word:lower())
     end
     local cmd = args[1] or ""
-    
+
+    if HEADER_MUTATORS[cmd] and not DF:IsDevBuild() then
+        local o = DF:Out("Headers", "'" .. cmd .. "' is a dev-build command")
+        o:Line("It rewrites secure header state rather than reporting it, so it is not available on a release build.", "NEUTRAL")
+        o:Line("The read-only views are:", "NEUTRAL")
+        o:Item("(no argument) or info", "full state dump")
+        o:Item("map", "unit-to-frame map")
+        o:Hints("/df debug headers", "/df debug headers map")
+        return
+    end
+
     if cmd == "debug" then
-        DF.debugHeaders = not DF.debugHeaders
-        print("|cFF00FF00[DF Headers]|r Debug:", DF.debugHeaders and "ON" or "OFF")
-    
-    elseif cmd == "enable" then
-        DF:EnableHeaderMode()
-    
+        DF:Say("Header tracing moved to the debug console — enable the HEADERS category there.")
+
     elseif cmd == "init" then
         DF:CreateHeaderFrames()
         C_Timer.After(0.2, function()
@@ -8741,7 +8991,7 @@ SlashCmdList["DFHEADERS"] = function(msg)
     
     elseif cmd == "refresh" or cmd == "apply" then
         DF:ApplyHeaderSettings()
-        print("|cFF00FF00[DF Headers]|r Settings applied from DB")
+        DF:Say("Settings applied from DB")
     
     -- Sorting commands
     elseif cmd == "sort" then
@@ -8755,7 +9005,7 @@ SlashCmdList["DFHEADERS"] = function(msg)
         elseif sortType == "group" then
             DF:SetSortByGroup()
         else
-            print("|cFF00FF00[DF Headers]|r Sort options: role, name, index, group")
+            DF:Say("Sort options: role, name, index, group")
         end
     
     -- Orientation commands
@@ -8765,7 +9015,7 @@ SlashCmdList["DFHEADERS"] = function(msg)
         local growFrom = db.growthAnchor or "START"
         local selfPos = db.sortSelfPosition or "FIRST"
         -- Use correct anchor based on raid layout mode
-        local raidGrowFrom = raidDb.raidUseGroups and (raidDb.raidGroupAnchor or "START") or (raidDb.raidFlatPlayerAnchor or "START")
+        local raidGrowFrom = raidDb.raidUseGroups and (raidDb.raidGroupAnchor or "START") or (raidDb.raidFlatFrameAnchor or "START")
         DF:SetPartyOrientation(true, growFrom, selfPos)
         DF:SetRaidOrientation(true, raidGrowFrom)
     
@@ -8775,7 +9025,7 @@ SlashCmdList["DFHEADERS"] = function(msg)
         local growFrom = db.growthAnchor or "START"
         local selfPos = db.sortSelfPosition or "FIRST"
         -- Use correct anchor based on raid layout mode
-        local raidGrowFrom = raidDb.raidUseGroups and (raidDb.raidGroupAnchor or "START") or (raidDb.raidFlatPlayerAnchor or "START")
+        local raidGrowFrom = raidDb.raidUseGroups and (raidDb.raidGroupAnchor or "START") or (raidDb.raidFlatFrameAnchor or "START")
         DF:SetPartyOrientation(false, growFrom, selfPos)
         DF:SetRaidOrientation(false, raidGrowFrom)
     
@@ -8791,9 +9041,9 @@ SlashCmdList["DFHEADERS"] = function(msg)
             local raidDb = DF:GetRaidDB()
             local raidHorizontal = (raidDb.growDirection == "HORIZONTAL")
             DF:SetRaidOrientation(raidHorizontal, mode)
-            print("|cFF00FF00[DF Headers]|r Grow from:", mode)
+            DF:Say("Grow from", mode, "NEUTRAL")
         else
-            print("|cFF00FF00[DF Headers]|r Grow options: start, center, end")
+            DF:Say("Grow options: start, center, end")
         end
     
     -- Legacy center command (shortcut for grow center)
@@ -8803,10 +9053,10 @@ SlashCmdList["DFHEADERS"] = function(msg)
         local selfPos = db.sortSelfPosition or "FIRST"
         if args[2] == "off" then
             DF:SetPartyOrientation(horizontal, "START", selfPos)
-            print("|cFF00FF00[DF Headers]|r Grow from: START")
+            DF:Say("Grow from: START")
         else
             DF:SetPartyOrientation(horizontal, "CENTER", selfPos)
-            print("|cFF00FF00[DF Headers]|r Grow from: CENTER")
+            DF:Say("Grow from: CENTER")
         end
     
     -- Self position (first/last/sorted)
@@ -8817,9 +9067,9 @@ SlashCmdList["DFHEADERS"] = function(msg)
             local horizontal = (db.growDirection == "HORIZONTAL")
             local growFrom = db.growthAnchor or "START"
             DF:SetPartyOrientation(horizontal, growFrom, mode)
-            print("|cFF00FF00[DF Headers]|r Self position:", mode)
+            DF:Say("Self position", mode, "NEUTRAL")
         else
-            print("|cFF00FF00[DF Headers]|r Self options: first, last, sorted")
+            DF:Say("Self options: first, last, sorted")
         end
     
     elseif cmd == "info" or cmd == "" then
@@ -8828,7 +9078,7 @@ SlashCmdList["DFHEADERS"] = function(msg)
     elseif cmd == "map" then
         -- Dump unitFrameMap for debugging the O(1) lookup table
         local count = 0
-        print("|cFF00FF00[DF Headers]|r unitFrameMap contents:")
+        DF:Say("unitFrameMap contents:")
         for unit, frame in pairs(unitFrameMap) do
             local name = frame.unit and UnitName(frame.unit) or "?"
             local visible = frame:IsShown() and "shown" or "hidden"
@@ -8838,29 +9088,23 @@ SlashCmdList["DFHEADERS"] = function(msg)
         print("  Total entries: " .. count)
     
     else
-        print("|cFF00FF00[DF Headers]|r Commands:")
-        print("  /dfheaders - Show header info")
-        print("  /dfheaders debug - Toggle debug output")
-        print("  /dfheaders map - Dump unitFrameMap (O(1) lookup table)")
-        print("  /dfheaders init - Initialize headers")
-        print("  /dfheaders refresh - Re-apply settings from DB")
-        print("  /dfheaders hide - Hide legacy frames")
-        print("  /dfheaders show - Show legacy frames")
-        print("  |cFFFFFF00Sorting:|r")
-        print("  /dfheaders sort role - Sort by role (Tank>Healer>DPS)")
-        print("  /dfheaders sort name - Sort alphabetically")
-        print("  /dfheaders sort index - Sort by group index")
-        print("  /dfheaders sort group - Sort by raid group")
-        print("  |cFFFFFF00Orientation:|r")
-        print("  /dfheaders horizontal - Grow horizontally")
-        print("  /dfheaders vertical - Grow vertically")
-        print("  |cFFFFFF00Positioning:|r")
-        print("  /dfheaders grow start - Grow from start (left/top)")
-        print("  /dfheaders grow center - Grow from center")
-        print("  /dfheaders grow end - Grow from end (right/bottom)")
-        print("  |cFFFFFF00Self Position:|r")
-        print("  /dfheaders self first - Player always first")
-        print("  /dfheaders self last - Player always last")
-        print("  /dfheaders self sorted - Player sorted with group")
+        local o = DF:Out("Headers")
+        o:Section("Read-only")
+        o:Item("(no argument) or info", "full state dump")
+        o:Item("map", "unit-to-frame map (the O(1) lookup table)")
+        o:Item("debug", "where header tracing went")
+        -- The writing half is only listed on a dev build, to match the gate at
+        -- the top of this handler. Listing commands a release build refuses is
+        -- the same drift that put everyday commands in /df debug.
+        if DF:IsDevBuild() then
+            o:Section("Rewrites secure state", "dev builds only")
+            o:Item("init", "create and initialise headers")
+            o:Item("refresh / apply", "re-apply settings from the DB")
+            o:Item("sort role|name|index|group", "change the sort")
+            o:Item("horizontal / vertical", "change growth axis")
+            o:Item("grow start|center|end", "change growth origin")
+            o:Item("self first|last|sorted", "change the player position")
+        end
+        o:Siblings("headers")
     end
 end

@@ -2,9 +2,6 @@
 local _, app = ...;
 local L = app.L;
 
--- This window is not currently supported by Classic!
-if not app.IsRetail then return; end
-
 -- Global locals
 local ipairs
 	= ipairs
@@ -53,9 +50,9 @@ app:CreateWindow("Commands", {
 			return rows
 		end
 
-		self:SetData(app.CreateRawText("Commands", {
+		self:SetData(app.CreateRawText(L.COMMANDS, {
 			icon = app.asset("logo_32x32"),
-			description = "List of all available ATT commands.",
+			description = L.COMMANDS_TOOLTIP,
 			visible = true,
 			back = 1,
 			g = BuildCommandList(),

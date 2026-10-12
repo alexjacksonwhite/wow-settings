@@ -361,20 +361,26 @@ local function UpdateRangeSpell()
         if IsPlayerSpell(userSpellID) then
             currentFriendlySpell = userSpellID
             currentHostileSpell = userSpellID
+            DF:Debug("RANGE", "spell from user override: %d", userSpellID)
         else
             -- User spell not known (maybe changed spec/talents) - clear so auto-detect runs next call
             currentFriendlySpell = nil
             currentHostileSpell = nil
+            -- Worth a WARN: the user picked this deliberately and it is silently not being
+            -- used, which reads to them as the setting being ignored.
+            DF:DebugWarn("RANGE", "user range spell %d is not known to this character - auto-detect will run instead", userSpellID)
         end
         return
     end
-    
+
     -- Try spec-specific spells (validated with IsPlayerSpell)
     if specID and specSpells[specID] then
         local spells = specSpells[specID]
         currentFriendlySpell = spells.friendly and IsPlayerSpell(spells.friendly) and spells.friendly or nil
         currentHostileSpell = spells.hostile and IsPlayerSpell(spells.hostile) and spells.hostile or nil
         if currentFriendlySpell or currentHostileSpell then
+            DF:Debug("RANGE", "spell from spec %s: friendly=%s hostile=%s",
+                tostring(specID), tostring(currentFriendlySpell), tostring(currentHostileSpell))
             return
         end
     end
@@ -384,19 +390,30 @@ local function UpdateRangeSpell()
         local spells = classFallbacks[playerClass]
         currentFriendlySpell = spells.friendly and IsPlayerSpell(spells.friendly) and spells.friendly or nil
         currentHostileSpell = spells.hostile and IsPlayerSpell(spells.hostile) and spells.hostile or nil
+        DF:Debug("RANGE", "spell from class fallback: friendly=%s hostile=%s",
+            tostring(currentFriendlySpell), tostring(currentHostileSpell))
         return
     end
-    
-    -- Ultimate fallback
+
+    -- ☠ THE SILENT DEGRADE, AND IT WAS THE WHOLE CATEGORY'S BLIND SPOT. With no spell on
+    -- either side, range checking drops to CheckInteractDistance / always-in-range for the
+    -- rest of the session: fading either stops working or sticks on, which is the most
+    -- common real complaint about this module. It resolved to nil and said nothing, so the
+    -- log was indistinguishable from a healthy session that simply had no range
+    -- transitions -- RANGE only ever logged transitions, so empty meant both "fine" and
+    -- "dead". Every outcome above reports now, so the first line after enabling the
+    -- category answers "which spell did it pick", instead of leaving it to be inferred.
     currentFriendlySpell = nil
     currentHostileSpell = nil
+    DF:DebugWarn("RANGE", "no range spell for class %s (spec %s) - falling back to interact distance",
+        tostring(playerClass), tostring(specID))
 end
 
 -- ============================================================
 -- DEBUG SYSTEM
 -- ============================================================
 
-local debugEnabled = false
+-- (verbose range tracing now lives in the debug console's RANGE category)
 local debugStats = {
     checks = 0,
     cacheHits = 0,
@@ -404,11 +421,8 @@ local debugStats = {
     lastReset = time(),
 }
 
-local function DebugPrint(...)
-    if debugEnabled then
-        print("|cFF00FF00[DFRange]|r", ...)
-    end
-end
+-- Routed to the debug console's RANGE category.
+local DebugPrint = DF:MakeDebugPrinter("RANGE")
 
 local function ResetStats()
     debugStats.checks = 0
@@ -423,16 +437,9 @@ end
 
 local rangeCache = {}
 
--- OOR → in-range transition latch. Parallel non-secret cache: set true when
--- we observe a non-secret OOR result for a unit, cleared (with an aura
--- rescan) when we observe a non-secret in-range result. Survives stretches
--- of secret-boolean values (UnitInRange fallback in combat) which can't be
--- compared with `==` without raising "execution tainted" errors.
-local wasOORCache = {}
 
 local function ClearRangeCache()
     wipe(rangeCache)
-    wipe(wasOORCache)
 end
 
 -- ============================================================
@@ -548,7 +555,7 @@ end
 function DF:UpdateRange(frame)
     if not frame or not frame.unit then return end
     
-    if DF.PerfTest and not DF.PerfTest.enableRange then return end
+    if DF:MemTestDisabled("enableRange") then return end
     if DF.testMode or DF.raidTestMode then return end
     
     local unit = frame.unit
@@ -590,7 +597,13 @@ function DF:UpdateRange(frame)
     local isSecret = issecretvalue and (issecretvalue(inRange) or issecretvalue(cached))
     if not isSecret and cached == inRange then
         debugStats.cacheHits = debugStats.cacheHits + 1
-        DebugPrint("SKIP", unit, "cached:", tostring(cached))
+        -- (Removed) a "SKIP <unit> cached:<v>" line here. It fired on the cache-HIT
+        -- branch, i.e. it logged that NOTHING changed, once per unit per
+        -- UNIT_IN_RANGE_UPDATE — hundreds of lines a second in a moving raid, every
+        -- one of them uninteresting, and they evicted the real trace under maxLines.
+        -- The cache-MISS branch below already logs the transition, which is the event
+        -- anyone reading RANGE actually wants. debugStats.cacheHits still counts them
+        -- for /df debug range.
         -- Still need to update THIS frame if it hasn't been initialized
         -- (multiple frames can share the same unit, e.g. pinned frames)
         local dfSecret = issecretvalue and issecretvalue(frame.dfInRange)
@@ -607,34 +620,52 @@ function DF:UpdateRange(frame)
     rangeCache[unit] = inRange
     DebugPrint("UPDATE", unit, "was:", tostring(cached), "now:", tostring(inRange))
 
+    -- ☠ AURA SNAPSHOT AT THE RANGE EDGE — the one moment that answers "did the aura
+    -- really persist, or did Only Mine stop filtering?", and the one moment nobody can
+    -- type a command in. Lives on the cache-MISS branch so it fires once per real
+    -- crossing, not once per range check. Self-gated on the AURACONTAINER debug channel
+    -- (costs nothing while off) and pcall'd, because a diagnostic must never be able to
+    -- break the range pass it rides on. See AuraContainer.NoteRangeTransition for how
+    -- to read the pair of lines it produces.
+    if DF.AuraContainer and DF.AuraContainer.NoteRangeTransition then
+        pcall(DF.AuraContainer.NoteRangeTransition, unit, inRange)
+    end
+
+    -- ★★ COMING BACK INTO RANGE CLEARS A STALE VISIBILITY LATCH.
+    -- ☠ NOTHING ELSE WAS ASKING. The latch is set on the frames' full-update path and cleared
+    -- by a reconcile that runs on PLAYER_REGEN_ENABLED and PLAYER_ENTERING_WORLD only -- and a
+    -- party member walking out of visible range and back produces neither. Krathe, 2026-09-09:
+    -- "AD indicators not showing on a player in my party until I reload again, seems to happen
+    -- every time I go out of range and back into range." His trail shows the latch going on at
+    -- 01:53:39, the unit back in range at 01:53:49, and the latch clearing at 01:54:17 -- 38
+    -- seconds later, and only because combat happened to end. Out of combat it never clears.
+    -- ⚠ THIS PATH IS THE RIGHT ONE because it is the only place that knows a unit came BACK.
+    -- Range-in is a strictly stronger condition than visible (spell range is inside the render
+    -- radius), so it cannot fire for a unit that is still away -- and the verb re-asks
+    -- UnitIsVisible anyway rather than trusting the implication.
+    -- ⚠ COSTS A TABLE LOOKUP when the unit is not latched, which is every crossing but the
+    -- ones this exists for: ReconcileUnitLatch reads the registry before it touches the API.
+    -- ⚠ pcall'd for the same reason as the diagnostic above -- a heal must never be able to
+    -- break the range pass it rides on.
+    -- ☠☠ issecretvalue FIRST, AS ITS OWN STATEMENT, and this file is why the rule exists:
+    -- `inRange` comes from the UnitInRange fallback and CAN be secret -- the cache comparison
+    -- twenty lines up says so in as many words. A bare `if inRange then` boolean-tests it and
+    -- throws, taking the range pass with it. The local `isSecret` above is not the right test
+    -- either: it folds in the CACHED value, so it reads true for a clean inRange beside a
+    -- secret cached one, and we would skip a heal we could have made.
+    -- ⚠ A SECRET READ SIMPLY DOES NOT HEAL HERE. The 3s tick is the net under it.
+    local rangeSecret = issecretvalue and issecretvalue(inRange) or false
+    if not rangeSecret and inRange
+        and DF.AuraContainer and DF.AuraContainer.ReconcileUnitLatch then
+        pcall(DF.AuraContainer.ReconcileUnitLatch, unit)
+    end
+
     frame.dfInRange = inRange
 
     if DF.UpdateRangeAppearance then
         DF:UpdateRangeAppearance(frame)
     end
 
-    -- OOR → in-range: rescan the aura cache. While a unit is OOR the
-    -- cache freezes (ScanUnitFull's OOR guard preserves stale data on
-    -- purpose since the API returns nothing for OOR units), so any
-    -- auras that expired during the OOR window stay in the cache and
-    -- render as stuck buff icons until /reload. Force a full rescan
-    -- now that we can read the unit's auras again.
-    --
-    -- Use the wasOORCache latch instead of comparing `cached`/`inRange`
-    -- directly: those values may be secret booleans (UnitInRange fallback
-    -- in combat) and `==` against a secret raises "execution tainted".
-    -- The latch is set on any non-secret OOR observation and consumed on
-    -- the next non-secret in-range one, so the rescan still fires across
-    -- a stretch of secret-only updates.
-    local nowOOR     = (not isSecret) and inRange == false
-    local nowInRange = (not isSecret) and inRange == true
-    if nowInRange and wasOORCache[unit] then
-        wasOORCache[unit] = nil
-        if DF.ScanUnitFull then DF:ScanUnitFull(unit) end
-        if DF.TriggerAuraUpdateForUnit then DF:TriggerAuraUpdateForUnit(unit) end
-    elseif nowOOR then
-        wasOORCache[unit] = true
-    end
 end
 
 -- ============================================================
@@ -668,20 +699,28 @@ function DF:UpdatePetRange(frame)
 
     frame.dfInRange = inRange
 
-    local outOfRangeAlpha = db.rangeFadeAlpha or 0.55
-    -- Use SetAlphaFromBoolean when available to handle secret booleans
-    -- from UnitInRange (Midnight+ returns secret values for non-healer specs)
+    -- ⚠ 0.4, matching every other consumer and the Config default. This read 0.55, a
+    -- value that appears nowhere else: ElementAppearance and HealthFade both use
+    -- `db.rangeFadeAlpha or 0.4` and Core/Config seeds 0.4. Invisible while the key is
+    -- present, wrong on an old import or a hand-edited SavedVariables.
+    local outOfRangeAlpha = db.rangeFadeAlpha or 0.4
+
+    -- ☠ FRAME ONLY -- NOT the health bar as well.
+    -- The pet health bar is a plain child (CreateFrame("StatusBar", nil, frame),
+    -- SetAllPoints) with no SetIgnoreParentAlpha, so setting BOTH multiplied the fades
+    -- together: 0.4 x 0.4 = 0.16 on the bar and the name/health text parented to it, while
+    -- the frame itself sat at 0.4. HealthFade.lua's own header states the rule this broke --
+    -- "only set frame:SetAlpha (cascades to children). Do NOT also set healthBar:SetAlpha
+    -- or the alpha double-stacks."
+    --
+    -- SetAlphaFromBoolean handles the secret boolean UnitInRange returns for non-healer
+    -- specs on Midnight+; the plain branch is the pre-12.1 fallback.
+    -- Frame Fade base (ElementAppearance) multiplied in, so a pet recedes with its owner.
+    local base = DF.GetFrameBaseAlpha and DF:GetFrameBaseAlpha(db, frame) or 1
     if frame.SetAlphaFromBoolean then
-        frame:SetAlphaFromBoolean(inRange, 1.0, outOfRangeAlpha)
+        frame:SetAlphaFromBoolean(inRange, base, outOfRangeAlpha * base)
     else
-        frame:SetAlpha(inRange and 1.0 or outOfRangeAlpha)
-    end
-    if frame.healthBar then
-        if frame.healthBar.SetAlphaFromBoolean then
-            frame.healthBar:SetAlphaFromBoolean(inRange, 1.0, outOfRangeAlpha)
-        else
-            frame.healthBar:SetAlpha(inRange and 1.0 or outOfRangeAlpha)
-        end
+        frame:SetAlpha(inRange and base or outOfRangeAlpha * base)
     end
 end
 
@@ -745,15 +784,38 @@ local function RangeCheckFrame(frame)
 end
 
 rangeAnimGroup:SetScript("OnLoop", function()
-    if DF.PerfTest and not DF.PerfTest.enableRange then return end
+    if DF:MemTestDisabled("enableRange") then return end
     if not DF.partyHeader then return end
 
     local contentType = DF:GetContentType()
 
     if contentType == "arena" then
-        -- Arena: only arena frames, no pets, no highlights
+        -- Arena: arena frames + the ARENA pet track. (Highlights are still excluded.)
         if DF.IterateArenaFrames then
             DF:IterateArenaFrames(RangeCheckFrame)
+        end
+        -- ☠ ARENA PETS WERE OMITTED ENTIRELY. DF.arenaPetFrames appeared nowhere in this
+        -- file: the branch above said "no pets" and the event helper maps a raidN owner
+        -- straight to DF.raidPetFrames -- the HIDDEN track in arena, not the arena one. So
+        -- in a 3v3 every arena unit frame faded and the pet frames under them stayed at
+        -- full brightness for the whole match.
+        --
+        -- SetPetFrameVisible explicitly hands alpha ownership to the range system ("Set to 1
+        -- so range system can take over"), and in arena nothing ever took over. Same
+        -- omission class the pets file already fixed once for Anchor / Offset X / Offset Y.
+        -- 1..5 rather than #arenaPetFrames: the table is sparse (a slot exists only once
+        -- that arena pet has been created), so the length operator is unreliable. Every
+        -- other consumer in Pets.lua walks it the same way.
+        if DF.arenaPetFrames then
+            for i = 1, 5 do
+                local frame = DF.arenaPetFrames[i]
+                if frame and not frame.dfPetHidden then
+                    DF:UpdatePetRange(frame)
+                    if DF.UpdatePetHealthFade then
+                        DF:UpdatePetHealthFade(frame)
+                    end
+                end
+            end
         end
     elseif contentType then
         -- Raid content (battleground/mythic/instanced/openWorld): raid frames + raid pets
@@ -761,7 +823,7 @@ rangeAnimGroup:SetScript("OnLoop", function()
 
         -- Raid pinned frames (only if initialized for raid mode and header is shown/enabled)
         if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.currentMode == "raid" then
-            for setIndex = 1, 2 do
+            for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
                 local header = DF.PinnedFrames.headers[setIndex]
                 if header and header:IsShown() then
                     for i = 1, 40 do
@@ -791,7 +853,7 @@ rangeAnimGroup:SetScript("OnLoop", function()
 
         -- Party pinned frames (only if initialized for party mode and header is shown/enabled)
         if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.currentMode == "party" then
-            for setIndex = 1, 2 do
+            for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
                 local header = DF.PinnedFrames.headers[setIndex]
                 if header and header:IsShown() then
                     for i = 1, 5 do
@@ -830,7 +892,7 @@ rangeAnimGroup:SetScript("OnLoop", function()
     -- Pinned boss frames (work in both raid and party content — independent of group type).
     -- Boss units don't fire UNIT_IN_RANGE_UPDATE, so polling is the only way to detect range.
     if contentType and contentType ~= "arena" and DF.PinnedFrames and DF.PinnedFrames.bossFrames then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
             if frames then
                 for i = 1, 8 do
@@ -884,12 +946,13 @@ function rangeSubscriber:OnUnitInRange(event, unit)
 
     -- Pinned frames: may show the same unit on a second frame
     if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.headers then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local header = DF.PinnedFrames.headers[setIndex]
             if header and header:IsShown() then
                 local maxChildren = DF.PinnedFrames.currentMode == "raid" and 40 or 5
                 for i = 1, maxChildren do
-                    local child = header:GetAttribute("child" .. i)
+                    -- Precomputed attribute name: per UNIT_IN_RANGE_UPDATE.
+                    local child = header:GetAttribute(DF.CHILD_ATTR[i])
                     if child and child:IsShown() and child.unit == unit then
                         DF:UpdateRange(child)
                     end
@@ -901,7 +964,7 @@ function rangeSubscriber:OnUnitInRange(event, unit)
     -- Pinned boss frames: UNIT_IN_RANGE_UPDATE doesn't fire for boss units in
     -- practice, but register here as fallback coverage if Blizzard changes behavior.
     if DF.PinnedFrames and DF.PinnedFrames.bossFrames then
-        for setIndex = 1, 2 do
+        for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
             if frames then
                 for i = 1, 8 do
@@ -919,6 +982,43 @@ function rangeSubscriber:OnUnitInRange(event, unit)
     UpdatePetForOwner(unit)
 end
 DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_IN_RANGE_UPDATE", "OnUnitInRange")
+
+-- ★ RE-SEED ON THE EDGES UNIT_IN_RANGE_UPDATE DOES NOT COVER. Phasing and connection
+-- changes move a unit's range answer (CheckUnitRange reads UnitPhaseReason; an offline
+-- unit re-connecting comes back with whatever it last had) without firing the range
+-- event, and the appearance chain only re-runs when the cached answer CHANGES -- so
+-- until the poll happened to disagree with the cache, the frame kept the old alpha.
+-- Forget the unit's cache and the frame's stamp, then re-evaluate: UpdateRange sees a
+-- change no matter what the answer is and re-drives the whole element chain. Same
+-- shape as the roster re-assignment reset in Frames/Headers.lua, and the two events
+-- EllesmereUI re-seeds on for the same reason. Rare events, so the full sweep of a
+-- unit's frames (main + pinned) is affordable.
+function rangeSubscriber:OnUnitRangeReseed(event, unit)
+    if not unit or unit == "player" then return end
+    DF:ClearRangeCacheForUnit(unit)
+    if not unitFrameMap then
+        unitFrameMap = DF.unitFrameMap
+        if not unitFrameMap then return end
+    end
+    local frame = unitFrameMap[unit]
+    if frame and frame:IsShown() then
+        frame.dfInRange = nil
+        DF:UpdateRange(frame)
+    end
+    -- Pinned frames (both pools) through the shared walker: a pinned set may show the
+    -- same unit on a second frame, and a party-mode set can hold more than five.
+    if DF.IteratePinnedFrames then
+        DF.IteratePinnedFrames(function(child)
+            if child.unit == unit then
+                child.dfInRange = nil
+                DF:UpdateRange(child)
+            end
+        end)
+    end
+    UpdatePetForOwner(unit)
+end
+DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_PHASE", "OnUnitRangeReseed")
+DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_CONNECTION", "OnUnitRangeReseed")
 
 eventFrame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
@@ -957,7 +1057,9 @@ C_Timer.After(1, function()
         rangeAnim:SetDuration(interval)
     end
     rangeAnimGroup:Play()
-    DF.RangeTimer = rangeAnimGroup
+    -- (Removed) DF.RangeTimer = rangeAnimGroup. Write-only -- the only mention in
+    -- either addon was this assignment, so nothing could stop, restart or inspect the
+    -- timer through it. The group is driven from this file via the local.
 end)
 
 -- Called by Options panel when user changes the range update interval slider
@@ -1107,67 +1209,86 @@ SlashCmdList["DFRANGE"] = function(msg)
     local cmd = msg:lower():trim()
     
     if cmd == "debug" then
-        debugEnabled = not debugEnabled
-        print("|cFF00FF00[DFRange]|r Debug:", debugEnabled and "ON" or "OFF")
-        
+        DF:Say("Range tracing is in the debug console", "enable the RANGE category", "NEUTRAL")
+
     elseif cmd == "stats" then
         local elapsed = time() - debugStats.lastReset
         local total = debugStats.cacheHits + debugStats.cacheMisses
         local hitRate = total > 0 and math.floor((debugStats.cacheHits / total) * 100) or 0
-        
-        print("|cFF00FF00[DFRange]|r Stats (last " .. elapsed .. "s):")
-        print("  Checks: " .. debugStats.checks)
-        print("  Cache hits: |cFF00FF00" .. debugStats.cacheHits .. "|r")
-        print("  Cache misses: |cFFFFFF00" .. debugStats.cacheMisses .. "|r")
-        print("  Hit rate: |cFF00FFFF" .. hitRate .. "%|r")
-        
+
+        local o = DF:Out("Range", "last " .. elapsed .. "s")
+        o:Section("Cache")
+        o:Field("checks", debugStats.checks, "NEUTRAL")
+        o:Field("hits", debugStats.cacheHits, "GOOD")
+        -- A miss is normal traffic, not a fault, so it stays neutral; the HIT RATE
+        -- is the number worth colouring, and only WARN once it is actually poor.
+        o:Field("misses", debugStats.cacheMisses, "NEUTRAL")
+        o:Field("hit rate", hitRate .. "%", hitRate >= 70 and "GOOD" or "WARN")
+        o:Siblings("range")
+
     elseif cmd == "clear" then
         ClearRangeCache()
         ResetStats()
-        print("|cFF00FF00[DFRange]|r Cache cleared")
-        
+        DF:Say("Range cache cleared")
+
     elseif cmd == "spell" then
         local info = DF:GetCurrentRangeSpellInfo()
         local specIndex = GetSpecialization()
         local specID = specIndex and GetSpecializationInfo(specIndex) or nil
-        print("|cFF00FF00[DFRange]|r Current Range Spell:")
-        print("  Class: " .. tostring(playerClass))
-        print("  Spec Index: " .. tostring(specIndex))
-        print("  Spec ID: " .. tostring(specID) .. " (cached: " .. tostring(currentSpecID) .. ")")
-        print("  Friendly Spell: " .. tostring(currentFriendlySpell) .. " (" .. (currentFriendlySpell and C_Spell_GetSpellName(currentFriendlySpell) or "none") .. ")")
-        print("  Hostile Spell: " .. tostring(currentHostileSpell) .. " (" .. (currentHostileSpell and C_Spell_GetSpellName(currentHostileSpell) or "none") .. ")")
-        print("  Rez Spell: " .. tostring(currentRezSpell) .. " (" .. (currentRezSpell and C_Spell_GetSpellName(currentRezSpell) or "none") .. ")")
-        print("  Timer Interval: " .. tostring(rangeAnim:GetDuration()) .. "s")
-        print("  Display: " .. (info.spellName or "None") .. " (" .. (info.range or "?") .. ")")
-        print("  Custom Override: " .. tostring(info.isCustom))
-        -- Show DB values
-        if DF.db then
-            local partyVal = DF.db.party and DF.db.party.rangeCheckSpellID or "nil"
-            local raidVal = DF.db.raid and DF.db.raid.rangeCheckSpellID or "nil"
-            print("  DB Party: " .. tostring(partyVal) .. ", DB Raid: " .. tostring(raidVal))
+        local o = DF:Out("Range", "current spell")
+        local function spellLine(id)
+            if not id then return "none", "WARN" end
+            return id .. " (" .. (C_Spell_GetSpellName(id) or "?") .. ")", "GOOD"
         end
-        -- Test if the friendly spell works on party1
+
+        o:Section("Spec")
+        o:Field("class", tostring(playerClass), "NEUTRAL")
+        o:Field("spec", tostring(specID) .. " (index " .. tostring(specIndex) .. ")", "NEUTRAL")
+        -- A cached spec ID that has drifted from the live one means the range spell
+        -- was resolved for the wrong spec, which is a real fault worth flagging.
+        o:Field("cached spec", tostring(currentSpecID), currentSpecID == specID and "GOOD" or "BAD")
+
+        o:Section("Resolved spells")
+        o:Field("friendly", spellLine(currentFriendlySpell))
+        o:Field("hostile", spellLine(currentHostileSpell))
+        o:Field("rez", spellLine(currentRezSpell))
+
+        o:Section("Display")
+        o:Field("showing", (info.spellName or "none") .. " (" .. (info.range or "?") .. ")",
+            info.spellName and "GOOD" or "WARN")
+        o:Field("custom override", info.isCustom, info.isCustom and "WARN" or "NEUTRAL")
+        o:Field("timer interval", tostring(rangeAnim:GetDuration()) .. "s", "NEUTRAL")
+        if DF.db then
+            o:Field("saved spell ID", "party " .. tostring(DF.db.party and DF.db.party.rangeCheckSpellID or "none")
+                .. ", raid " .. tostring(DF.db.raid and DF.db.raid.rangeCheckSpellID or "none"), "NEUTRAL")
+        end
         if UnitExists("party1") then
             local testResult = currentFriendlySpell and C_Spell_IsSpellInRange(currentFriendlySpell, "party1")
-            print("  Test on party1: " .. tostring(testResult))
+            o:Field("live test on party1", tostring(testResult), testResult ~= nil and "GOOD" or "BAD")
         end
-        
+        o:Siblings("range")
+
     elseif cmd == "dump" then
-        print("|cFF00FF00[DFRange]|r Cache contents:")
-        local count = 0
+        local entries = {}
         for unit, inRange in pairs(rangeCache) do
-            print("  " .. unit .. " = " .. tostring(inRange))
-            count = count + 1
+            entries[#entries + 1] = unit .. " = " .. DF.OUT[inRange and "GOOD" or "NEUTRAL"]
+                .. tostring(inRange) .. "|r"
         end
-        print("  Total: " .. count)
-        
+        table.sort(entries)
+        local o = DF:Out("Range", "cache")
+        o:Section("Entries", #entries)
+        o:More(entries, 12, "/df debug range stats")
+        o:Siblings("range")
+
     else
-        print("|cFF00FF00[DFRange]|r Commands:")
-        print("  /dfrange debug - Toggle debug")
-        print("  /dfrange stats - Show statistics")
-        print("  /dfrange clear - Clear cache")
-        print("  /dfrange spell - Show current spell")
-        print("  /dfrange dump  - Dump cache")
+        local o = DF:Out("Range")
+        o:Section("Commands")
+        o:Item("stats", "cache hit/miss counters")
+        o:Item("spell", "which range spell resolved, and why")
+        o:Item("dump", "cache contents")
+        o:Item("clear", "clear the cache and reset counters")
+        o:Line("Ongoing tracing is in the debug console — enable the RANGE category.", "NEUTRAL")
+        o:Hints("/df debug range spell", "/df console")
     end
 end
 
@@ -1184,6 +1305,5 @@ function DF:ClearRangeCacheForUnit(unit)
     if unit then
         rangeCache[unit] = nil
         rangeCache["pet_" .. unit] = nil  -- Also clear pet cache for this unit
-        wasOORCache[unit] = nil
     end
 end

@@ -3,7 +3,7 @@ local L = ns.NewLocale('koKR')
 if not L then return end
 
 -------------------------------------------------------------------------------
------------------------------------- GEAR -------------------------------------
+------------------------------------- GEAR ------------------------------------
 -------------------------------------------------------------------------------
 
 L['bag'] = '가방'
@@ -38,7 +38,7 @@ L['cloak'] = '망토'
 L['trinket'] = '장신구'
 
 -------------------------------------------------------------------------------
----------------------------------- TOOLTIPS -----------------------------------
+----------------------------------- TOOLTIPS ----------------------------------
 -------------------------------------------------------------------------------
 
 L['activation_unknown'] = '활성화 방법 알려지지 않음!'
@@ -76,7 +76,7 @@ L['quest_repeatable'] = nil
 L['achievement'] = nil
 L['decor_owned'] = nil
 
----------------------------------- LOCATION -----------------------------------
+----------------------------------- LOCATION ----------------------------------
 L['in_cave'] = '동굴 안에 있음.'
 L['in_small_cave'] = '작은 동굴 안에 있음.'
 L['in_water_cave'] = '수중 동굴 안에 있음.'
@@ -84,14 +84,18 @@ L['in_waterfall_cave'] = '폭포 뒤 동굴 안에 있음.'
 L['in_water'] = '물 속에 있음.'
 L['in_building'] = nil
 
------------------------------------- TIME -------------------------------------
-L['now'] = nil
+------------------------------------- TIME ------------------------------------
+L['starts_in'] = nil
+L['time_remaining'] = nil
+L['next_time'] = nil
 L['hourly'] = '한시간단위'
 L['daily'] = '일간'
 L['weekly'] = '주간'
 
 L['time_format_12hrs'] = nil
 L['time_format_24hrs'] = nil
+L['local_time'] = '현지 시간'
+L['server_time'] = '서버 시간'
 
 ----------------------------------- REWARDS -----------------------------------
 L['decor'] = '하우징 장식'
@@ -114,7 +118,7 @@ L['follower_type_follower'] = '추종자'
 L['follower_type_champion'] = '영웅'
 L['follower_type_companion'] = '동료'
 
---------------------------------- REPUTATION ----------------------------------
+---------------------------------- REPUTATION ---------------------------------
 L['rep_honored'] = nil
 L['rep_revered'] = nil
 L['rep_exalted'] = nil
@@ -189,6 +193,8 @@ L['options_toggle_hide_done_treasure'] = nil
 L['options_toggle_hide_done_treasure_desc'] = nil
 L['options_toggle_hide_minimap'] = '미니맵 상의 모든 아이콘 숨김'
 L['options_toggle_hide_minimap_desc'] = '이 애드온이 표시하는 미니맵 내의 모든 아이콘을 숨기고 지도에서만 나타나도록 합니다'
+L['options_toggle_interval_enlarged'] = nil
+L['options_toggle_interval_enlarged_desc'] = nil
 L['options_toggle_maximized_enlarged'] = '세계지도 최대화면 모드에서 아이콘 확대'
 L['options_toggle_maximized_enlarged_desc'] = '세계지도가 최대화면일 때 모든 아이콘 크기를 확대합니다.'
 L['options_toggle_use_char_achieves'] = '캐릭터별 업적'
@@ -222,6 +228,8 @@ L['options_transmog_rewards'] = '형상변환 보상 표시'
 L['options_transmog_rewards_desc'] = '형상변환 보상을 툴팁에 표시하고 수집 진행상황을 추적합니다'
 L['options_all_transmog_rewards'] = '획득 불가 형상변환 보상 표시'
 L['options_all_transmog_rewards_desc'] = '타직업으로만 수집가능한 형상변환 보상을 표시합니다'
+L['options_shared_appearances'] = nil
+L['options_shared_appearances_desc'] = nil
 L['options_rep_rewards'] = nil
 L['options_rep_rewards_desc'] = nil
 L['options_claimed_rep_rewards'] = nil
@@ -255,8 +263,6 @@ L['options_toggle_show_loot'] = '드랍템 표시'
 L['options_toggle_show_loot_desc'] = '드랍템 정보를 툴팁에 표시합니다'
 L['options_toggle_show_notes'] = '가이드 표시'
 L['options_toggle_show_notes_desc'] = '가이드가 있으면 툴팁에 표시합니다'
-L['options_toggle_use_standard_time'] = nil
-L['options_toggle_use_standard_time_desc'] = nil
 L['options_toggle_show_npc_id'] = nil
 L['options_toggle_show_npc_id_desc'] = nil
 

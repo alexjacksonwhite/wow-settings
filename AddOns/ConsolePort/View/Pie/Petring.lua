@@ -6,7 +6,8 @@ local ActionButton = LibStub('ConsolePortActionButton')
 
 function Petring:UpdateButtons()
 	self:ReleaseAll()
-	self:SetDynamicRadius(NUM_PET_ACTION_SLOTS)
+	local _, itemSize = self:SetDynamicRadius(NUM_PET_ACTION_SLOTS)
+	local itemScale = itemSize / 64;
 	for i=1, NUM_PET_ACTION_SLOTS do
 		local button, newObj = self:Acquire(i)
 		local p, x, y = self:GetPointForIndex(i, NUM_PET_ACTION_SLOTS)
@@ -17,8 +18,9 @@ function Petring:UpdateButtons()
 			button:SetSize(64, 64)
 		end
 		button:SetRotation(self:GetRotation(x, y))
+		button:SetScale(itemScale)
 		button:SetState('', 'custom', {func = nop})
-		button:SetPoint(p, x, self.axisInversion * y)
+		button:SetPoint(p, x / itemScale, self.axisInversion * y / itemScale)
 		button:Show()
 		self:SetFrameRef(tostring(i), button)
 	end
@@ -35,14 +37,14 @@ function Petring:UpdateButtons()
 end
 
 function Petring:OnDataLoaded()
-	local sticks = db.Radial:GetStickStruct(db('radialPrimaryStick'))
+	local sticks = db.Radial:GetStickStruct(db('petRingPrimaryStick'))
 	db.Radial:Register(self, 'UtilityRing', {
 		sticks = sticks;
-		target = {sticks[1]};
 		sizer  = [[
 			local size = self:GetAttribute('size');
 		]];
 	});
+	self:OnPositionChanged()
 
 	self:OnAxisInversionChanged()
 	self:OnPrimaryStickChanged()
@@ -66,9 +68,13 @@ function Petring:OnAxisInversionChanged()
 end
 
 function Petring:OnPrimaryStickChanged()
-	local sticks = db.Radial:GetStickStruct(db('radialPrimaryStick'))
-	self:SetInterrupt(sticks)
-	self:SetIntercept({sticks[1]})
+	self:SetSticks(db.Radial:GetStickStruct(db('petRingPrimaryStick')))
+end
+
+function Petring:OnPositionChanged()
+	local pos = db('petRingPosition')
+	self:ClearAllPoints()
+	self:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
 end
 
 function Petring:OnInput(x, y, len)
@@ -77,7 +83,11 @@ function Petring:OnInput(x, y, len)
 end
 
 db:RegisterSafeCallback('Settings/radialCosineDelta', Petring.OnAxisInversionChanged, Petring)
-db:RegisterSafeCallback('Settings/radialPrimaryStick', Petring.OnPrimaryStickChanged, Petring)
+db:RegisterSafeCallbacks(Petring.OnPrimaryStickChanged, Petring,
+	'Settings/radialPrimaryStick',
+	'Settings/petRingPrimaryStick'
+);
+db:RegisterSafeCallback('Settings/petRingPosition', Petring.OnPositionChanged, Petring)
 
 Petring:SetAttribute(CPAPI.ActionPressAndHold, true)
 Petring:WrapScript(Petring, 'PreClick', (([[

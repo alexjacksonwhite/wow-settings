@@ -21,45 +21,81 @@ ns.RegisterPoints(418, { -- Krasarang Wilds
         quest=nil,
         criteria=21092,
         npc=50787,
+        loot={
+            90723, -- Arness's Scaled Leggings
+        },
     },
     [30603820] = { -- Cournith Waterstrider
         quest=nil,
         criteria=21057,
         npc=50768,
+        loot={
+            90721, -- Cournith Waterstrider's Silken Finery
+        },
     },
     [53403860] = { -- Gaarn the Toxic +2
         quest=nil,
         criteria=21071,
         npc=50340,
+        loot={
+            90725, -- Gaarn's Leggings of Infestation
+        },
     },
     [39402880] = { -- Go-Kan
         quest=nil,
         criteria=21099,
         npc=50331,
+        loot={
+            90719, -- Go-Kan's Golden Trousers
+        },
     },
     [67202300] = { -- Qu'nas
         quest=nil,
         criteria=21078,
         npc=50352,
+        loot={
+            90717, -- Qu'nas' Apocryphal Legplates
+        },
     },
     [39405520] = { -- Ruun Ghostpaw
         quest=nil,
         criteria=21085,
         npc=50816,
+        loot={
+            90720, -- Silent Leggings of the Ghostpaw
+        },
         vignette=118,
     },
     [51808900] = { -- Spriggin
         quest=nil,
         criteria=21050,
         npc=50830,
+        loot={
+            90724, -- Spriggin's Sproggin' Leggin'
+        },
     },
     [14403540] = { -- Torik-Ethis
         quest=nil,
         criteria=21064,
         npc=50388,
+        loot={
+            90718, -- Torik-Ethis' Bloodied Legguards
+        },
     },
 }, {
     achievement=7439, -- Glorious!
+    loot_shared={
+        87217, -- Small Bag of Goods
+        87604, -- Beachcomber's Hat
+        87605, -- Crest of the Red Crane
+        87606, -- Tidehunter Helm
+        87607, -- Unearthed Dojani Headcover
+        87608, -- Korjan Mystic's Hood
+        87609, -- Brushstalker Helm
+        87610, -- Deepwild Hunting Helm
+        87611, -- Shen-zin Shell Headguard
+        87612, -- Ancient Krasari Helm
+    },
 })
 
 ns.RegisterPoints(418, { -- Krasarang Wilds
@@ -127,6 +163,9 @@ ns.RegisterPoints(418, { -- Krasarang Wilds
 }, {
     art=499,
     achievement=7932,
+    loot_shared={
+        87217, -- Small Bag of Goods
+    },
 })
 
 ns.RegisterPoints(418, { -- Krasarang Wilds
@@ -138,16 +177,14 @@ ns.RegisterPoints(418, { -- Krasarang Wilds
             {94229,mount=535,}, -- Reins of the Slate Primordial Direhorn
             {94231,mount=536,}, -- Reins of the Jade Primordial Direhorn
         },
+        loot_shared=ns.zandalari_loot,
         atlas="VignetteKillElite", scale=1.2,
         vignette=163,
     },
-    [20004060] = { -- Zandalari Warscout +4
+    [20004060] = { -- Zandalari Warscout
         quest=nil,
         npc=69768,
-        loot={
-            94159, -- Small Bag of Zandalari Supplies
-            94158, -- Big Bag of Zandalari Supplies
-        },
+        loot_shared=ns.zandalari_loot,
         routes={
             {20004060,25604140,31004680,36005840,38606440,42805860,50404120,51202900,57802920},
         },
@@ -217,6 +254,6 @@ ns.RegisterPoints(379, { -- Kun Lai Summit
         npc=66933, -- Kishak
         loot={90168}, -- Kishak's Clamshell
         found={ns.conditions.Item(90168)},
-        route={54202160, 54002060, 51601840, 47001840, 45002060, 44201940, 42202380},
+        routes={{54202160, 54002060, 51601840, 47001840, 45002060, 44201940, 42202380}},
     },
 }, makrura)

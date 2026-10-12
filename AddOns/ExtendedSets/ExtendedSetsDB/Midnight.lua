@@ -7,11 +7,19 @@ local expansionID = 11;
 --Name, Note, Label, classMask, patchID, sources, requiredFact, noLongerObtainable
 ----classMask:    (35=Plate, 68=Mail, 3592=Leather, 400=Cloth)
 local db = {
-{12000042,"TWW_SweatsMidnight",nil,nil,"Midnight_Gunslinger",0,120007,{308922,308650},nil,2,nil,true,1},
+{12000064,"Midnight_VenomousGladiator",nil,nil,"Midnight_Season2Attire",0,120009.9,{307795,307794},"Horde",nil,nil,true,4},
+{12000063,"Midnight_VenomousGladiator",nil,nil,"Midnight_Season2Attire",0,120009.9,{307796,307793},"Alliance",nil,nil,true,4},
+
+{12000062,"Midnight_Hashura",nil,"r:6:2772:16","Midnight_HashuraRegalia",0,120009.2,{309633,309631,309632},nil,nil,nil,true},
+
+{12000061,"TWW_WepSetDesc1"--[[purple]],nil,nil,"TWW_Brewer",0,120009.1,{311127,311129,311131,311130},nil,2,nil,true,nil,10},
+{12000060,"Desc_Red",nil,nil,"TWW_Brewer",0,120009.1,{311132,311133,311134,311135},nil,2,nil,true,nil,10},
+
+{12000042,"TWW_SweatsMidnight",nil,app.GetTradingPostReleaseString("Aug",2026),"Midnight_Gunslinger",0,120007,{308922,308650},nil,nil,nil,true,1},
 {12000059,"TWW_WepSetDesc8"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308923,308651},nil,2,nil,true,1},--Azure
 {12000058,"TWW_SweatsSepia"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308924,308652},nil,2,nil,true,1},
 {12000057,"TWW_SweatsGrassy"  ,nil,nil,"Midnight_Gunslinger",0,120007,{308925,308653},nil,2,nil,true,1},
-{12000056,"TWW_SweatsCloudy"  ,nil,nil,"Midnight_Gunslinger",0,120007,{308926,308654},nil,2,nil,true,1},
+{12000056,"TWW_SweatsCloudy"  ,nil,app.GetTradingPostReleaseString("Jul",2026),"Midnight_Gunslinger",0,120007,{308926,308654},nil,nil,nil,true,1},
 {12000055,"TWW_SweatsDeep"    ,nil,nil,"Midnight_Gunslinger",0,120007,{308927,308655},nil,2,nil,true,1},
 {12000054,"TWW_SweatsCamo"    ,nil,nil,"Midnight_Gunslinger",0,120007,{308928,308656},nil,2,nil,true,1},
 {12000053,"TWW_SweatsBrick"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308929,308657},nil,2,nil,true,1},
@@ -21,10 +29,10 @@ local db = {
 {12000049,"TWW_SweatsPlum"    ,nil,nil,"Midnight_Gunslinger",0,120007,{308934,308662},nil,2,nil,true,1},
 {12000048,"TWW_WepSetDesc9"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308935,308663},nil,2,nil,true,1},--crimson
 {12000047,"TWW_SweatsAquatic" ,nil,nil,"Midnight_Gunslinger",0,120007,{308937,308665},nil,2,nil,true,1},
-{12000046,"TWW_SweatsSnowy"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308938,308666},nil,2,nil,true,1},
+{12000046,"TWW_SweatsSnowy"   ,nil,app.GetTradingPostReleaseString("Aug",2026),"Midnight_Gunslinger",0,120007,{308938,308666},nil,nil,nil,true,1},
 {12000045,"TWW_SweatsSunny"   ,nil,nil,"Midnight_Gunslinger",0,120007,{308939,308667},nil,2,nil,true,1},
 {12000044,"TWW_WepSetDesc12"  ,nil,nil,"Midnight_Gunslinger",0,120007,{308936,308664},nil,2,nil,true,1},--violet
-{12000043,"TWW_SweatsCarrot"  ,nil,nil,"Midnight_Gunslinger",0,120007,{308932,308660},nil,2,nil,true,1},
+{12000043,"TWW_SweatsCarrot"  ,nil,app.GetTradingPostReleaseString("Aug",2026),"Midnight_Gunslinger",0,120007,{308932,308660},nil,nil,nil,true,1},
 
 --{12000042,"Midnight_SunFestival",nil,nil,"Midnight_PaintedBattleGarb",0,120007,{309318,309317,{309327,309316,309315}--[[back]],{309320,309319}--[[shoulders]],{309322,309321}--[[waist]],{309324,309323}--[[pants]],309325,309326,309328},nil,2,nil,nil,1},
 
@@ -57,11 +65,11 @@ local db = {
 {12000023,"Vilebranch","Deathseer",nil,"Amani Seer",0,120001,{303521},nil,nil,nil,true},
 {12000022,"Vilebranch","Soulseer",nil,"Amani Seer",0,120001,{303520},nil,nil,nil,true},
 
-{12000021,"TWW_SweatsMidnight",nil,nil,"Midnight_Dunecloth",0,119999.1,{302521,302503,302539},nil,2,nil,true,1},
+{12000021,"TWW_SweatsMidnight",nil,app.GetTradingPostReleaseString("Aug",2026),"Midnight_Dunecloth",0,119999.1,{302521,302503,302539},nil,nil,nil,true,1},
 {12000020,"TWW_WepSetDesc8",nil,nil,"Midnight_Dunecloth",0,119999.1,{302522,302504,302540},nil,2,nil,true,1},--Azure
 {12000019,"TWW_SweatsSepia",nil,"e:TrialOfStyle","Midnight_Dunecloth",0,119999.1,{302523,302505,302541},nil,nil,nil,true,nil},
 {12000018,"TWW_SweatsGrassy",nil,nil,"Midnight_Dunecloth",0,119999.1,{302524,302506,302543},nil,2,nil,true,1},
-{12000017,"TWW_SweatsCloudy",nil,nil,"Midnight_Dunecloth",0,119999.1,{302525,302507,302542},nil,2,nil,true,1},
+{12000017,"TWW_SweatsCloudy",nil,app.GetTradingPostReleaseString("Jul",2026),"Midnight_Dunecloth",0,119999.1,{302525,302507,302542},nil,nil,nil,true,1},
 {12000016,"TWW_SweatsDeep",nil,nil,"Midnight_Dunecloth",0,119999.1,{302526,302508,302544},nil,2,nil,true,1},
 {12000015,"TWW_SweatsCamo",nil,nil,"Midnight_Dunecloth",0,119999.1,{302527,302509,302545},nil,2,nil,true,1},
 {12000014,"TWW_SweatsBrick",nil,nil,"Midnight_Dunecloth",0,119999.1,{302528,302510,302546},nil,2,nil,true,1},
@@ -71,8 +79,8 @@ local db = {
 {12000010,"TWW_SweatsPlum",nil,nil,"Midnight_Dunecloth",0,119999.1,{302533,302515,302551},nil,2,nil,true,1},
 {12000009,"TWW_WepSetDesc9",nil,nil,"Midnight_Dunecloth",0,119999.1,{302534,302516,302552},nil,2,nil,true,1},--crimson
 {12000008,"TWW_SweatsAquatic",nil,nil,"Midnight_Dunecloth",0,119999.1,{302536,302518,302554},nil,2,nil,true,1},
-{12000007,"TWW_SweatsSnowy",nil,nil,"Midnight_Dunecloth",0,119999.1,{302537,302519,302555},nil,2,nil,true,1},
-{12000006,"TWW_SweatsSunny",nil,nil,"Midnight_Dunecloth",0,119999.1,{302538,302520,302556},nil,2,nil,true,1},
+{12000007,"TWW_SweatsSnowy",nil,app.GetTradingPostReleaseString("Aug",2026),"Midnight_Dunecloth",0,119999.1,{302537,302519,302555},nil,nil,nil,true,1},
+{12000006,"TWW_SweatsSunny",nil,app.GetTradingPostReleaseString("Jun",2026),"Midnight_Dunecloth",0,120006,{302538,302520,302556},nil,nil,nil,true,1},
 {12000005,"TWW_WepSetDesc12",nil,app.GetTradingPostReleaseString("Mar",2026),"Midnight_Dunecloth",0,119999.1,{302553,302535,302517},nil,nil,nil,true,1},--violet
 {12000004,"TWW_SweatsCarrot",nil,nil,"Midnight_Dunecloth",0,119999.1,{302550,302531,302513},nil,2,nil,true,1},
 
@@ -88,6 +96,28 @@ table.sort(db,comp);
 
 --[setID] = "label"
 local altLabelDB = {
+--12.1
+--Amani Gear, Plate
+[5830] = app.GetLocalizedString("Midnight_AmaniGear"),--Venom-cursed
+[5831] = app.GetLocalizedString("Midnight_AmaniGear"),--preyhunter's
+[5896] = app.GetLocalizedString("Midnight_AmaniGear"),--stonehide
+[5719] = app.GetLocalizedString("Midnight_AmaniGear"),--warplate of nalorakk
+--Amani Gear, Mail
+[5829] = app.GetLocalizedString("Midnight_AmaniGear"),--Venom-cursed eagle's scales, mail
+[5832] = app.GetLocalizedString("Midnight_AmaniGear"),--preyhunter's rugged, mail
+[5895] = app.GetLocalizedString("Midnight_AmaniGear"),--skytalon chainmail, mail
+[5718] = app.GetLocalizedString("Midnight_AmaniGear"),--chainmail of akil'zon's chosen, mail
+--Amani Gear, Leather
+[5828] = app.GetLocalizedString("Midnight_AmaniGear"),--Venom-cursed
+[5833] = app.GetLocalizedString("Midnight_AmaniGear"),--preyhunter's
+[5894] = app.GetLocalizedString("Midnight_AmaniGear"),--shadowclaw
+[5717] = app.GetLocalizedString("Midnight_AmaniGear"),--battlegear of halazzi
+--Amani Gear, Cloth
+[5827] = app.GetLocalizedString("Midnight_AmaniGear"),--Venom-cursed
+[5834] = app.GetLocalizedString("Midnight_AmaniGear"),--preyhunter's
+[5893] = app.GetLocalizedString("Midnight_AmaniGear"),--flamebeak
+[5716] = app.GetLocalizedString("Midnight_AmaniGear"),--bestments of jan'alai
+
 --12.0.7 midnight equip
 [5707] = app.GetLocalizedString("Midnight_MidnightEquipment"),--Response Team's, plate
 [5708] = app.GetLocalizedString("Midnight_MidnightEquipment"),--Response Team's, mail
@@ -126,6 +156,11 @@ local altLabelDB = {
 [5618] = app.GetLocalizedString("Midnight_MidnightEquipment"),--Preyseeker's Refined armor, cloth
 [5474] = app.GetLocalizedString("Midnight_MidnightEquipment"),--Galactic Warmonger's, cloth
 [5614] = app.GetLocalizedString("Midnight_MidnightEquipment"),--Voidbreaker's, cloth
+
+[5715] = app.GetLocalizedString("Midnight_DawnfirePhoenix"),--Dawnfire Phoenix
+
+[5705] = app.GetLocalizedString("Midnight_VarianDragon"),--Varian's Azure Dragon Attire
+[5688] = app.GetLocalizedString("Midnight_SireOrnate"), --Sire's Ornate Attire
 }
 
 local altLabelAppendDB = {
@@ -133,8 +168,8 @@ local altLabelAppendDB = {
 
 local altNoteDB = {
 [5657] = app.GetLocalizedString("TradingPost")..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, blue, note about big totem being Tauren/Highmountain only
-[5658] = app.GetLocalizedString("TradingPost")..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, dark, note about big totem being Tauren/Highmountain only
-[5659] = app.GetLocalizedString("TradingPost")..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, gold, note about big totem being Tauren/Highmountain only
+[5658] = app.GetTradingPostReleaseString("Jun",2026)..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, dark, note about big totem being Tauren/Highmountain only
+[5659] = app.GetTradingPostReleaseString("Jun",2026)..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, gold, note about big totem being Tauren/Highmountain only
 [5660] = app.GetLocalizedString("TradingPost")..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, white, note about big totem being Tauren/Highmountain only
 [5713] = app.GetLocalizedString("TradingPost")..", "..app.GetLocalizedString("Midnight_PaintedBattleTotem"),--Painted Battle Garb, orange, note about big totem being Tauren/Highmountain only
 
@@ -187,14 +222,43 @@ local altNoteDB = {
 
 [5653] = app.GetTradingPostReleaseString("May",2026), --Gilneas streetwear (silver)
 [5655] = app.GetTradingPostReleaseString("May",2026), --Gilneas streetwear (gold)
+
+[5715] = app.GetLocalizedString("Blizzcon2026"),--Dawnfire Phoenix
+
+[5698] = app.GetTradingPostReleaseString("Aug",2026), --Badlands Justice (Orange)
+[5695] = app.GetTradingPostReleaseString("Aug",2026), --Badlands Justice (White)
+[5699] = app.GetTradingPostReleaseString("Aug",2026), --Badlands Justice (Black)
+
+[5719] = app.GetFormattedLabel("r:6:2772:18"),--Amani Gear, rewnown Plate
+[5718] = app.GetFormattedLabel("r:6:2772:18"),--Amani Gear, rewnown Mail
+[5717] = app.GetFormattedLabel("r:6:2772:18"),--Amani Gear, rewnown Leather
+[5716] = app.GetFormattedLabel("r:6:2772:18"),--Amani Gear, rewnown Cloth
+
+[5830] = app.GetFormattedLabel("i:279230"),--Amani Gear, venom-cursed Plate
+[5829] = app.GetFormattedLabel("i:279228"),--Amani Gear, venom-cursed Mail
+[5828] = app.GetFormattedLabel("i:279227"),--Amani Gear, venom-cursed Leather
+[5827] = app.GetFormattedLabel("i:279224"),--Amani Gear, venom-cursed Cloth
 }
 
 local neverObtainDB = {
-[5695] = true, --Badlands Justice (White)
+
+[5889] = true, --Assassin's Attire (Black)
+[5890] = true, --Assassin's Attire (Green)
+[5891] = true, --Assassin's Attire (Red)
+[5892] = true, --Assassin's Attire (White)
+[5908] = true, --Witchwick Ensemble (Blue)
+[5909] = true, --Witchwick Ensemble (Green)
+[5910] = true, --Witchwick Ensemble (Grey)
+[5911] = true, --Witchwick Ensemble (Red)
+[5912] = true, --Witchwick Ensemble (Orange)
+[5913] = true, --Witchwick Ensemble (Pink)
+[5688] = true, --Sire's Ornate Attire
+
+--[5695] = true, --Badlands Justice (White)
 [5696] = true, --Badlands Justice (Red)
 [5697] = true, --Badlands Justice (Purple)
-[5698] = true, --Badlands Justice (Orange)
-[5699] = true, --Badlands Justice (Black)
+--[5698] = true, --Badlands Justice (Orange)
+--[5699] = true, --Badlands Justice (Black)
 [5667] = true, --Azshara's Raiment, Red
 [5667] = true, --Azshara's Raiment, White
 [5691] = true, --Petalweave, White
@@ -211,13 +275,99 @@ local neverObtainDB = {
 
 --Painted Battlegarb
 [5657] = true,--blue
-[5658] = true,--dark
-[5659] = true,--gold
+--[5658] = true,--dark
+--[5659] = true,--gold
 [5660] = true,--white
+[5705] = true,--Varian's Azure Dragon Attire
 [5713] = true, --Painted Battle Garb, orange
+
 }
 
 local isRaidSet = {
+----S3
+--DK
+--Paladin
+--Warrior
+
+--Evoker
+--Hunter
+--Shaman
+
+--DH
+--Druid
+--Monk
+--Rogue
+
+--Mage
+--Priest
+
+----S2
+--DK
+[5837] = true,--LFR
+[5838] = true,--Normal
+[5839] = true,--Heroic
+[5840] = true,--Mythic
+--Paladin
+[5865] = true,--LFR
+[5866] = true,--Normal
+[5867] = true,--Heroic
+[5868] = true,--Mythic
+--Warrior
+[5885] = true,--LFR
+[5886] = true,--Normal
+[5887] = true,--Heroic
+[5888] = true,--Mythic
+--Evoker
+[5849] = true,--LFR
+[5850] = true,--Normal
+[5851] = true,--Heroic
+[5852] = true,--Mythic
+--Hunter
+[5853] = true,--LFR
+[5854] = true,--Normal
+[5855] = true,--Heroic
+[5856] = true,--Mythic
+--Shaman
+[5877] = true,--LFR
+[5878] = true,--Normal
+[5879] = true,--Heroic
+[5880] = true,--Mythic
+--DH
+[5841] = true,--LFR
+[5842] = true,--Normal
+[5843] = true,--Heroic
+[5844] = true,--Mythic
+--Druid
+[5845] = true,--LFR
+[5846] = true,--Normal
+[5847] = true,--Heroic
+[5848] = true,--Mythic
+--Monk
+[5861] = true,--LFR
+[5862] = true,--Normal
+[5863] = true,--Heroic
+[5864] = true,--Mythic
+--Rogue
+[5873] = true,--LFR
+[5874] = true,--Normal
+[5875] = true,--Heroic
+[5876] = true,--Mythic
+--Mage
+[5857] = true,--LFR
+[5858] = true,--Normal
+[5859] = true,--Heroic
+[5860] = true,--Mythic
+--Priest
+[5869] = true,--LFR
+[5870] = true,--Normal
+[5871] = true,--Heroic
+[5872] = true,--Mythic
+--Warlock
+[5881] = true,--LFR
+[5882] = true,--Normal
+[5883] = true,--Heroic
+[5884] = true,--Mythic
+
 ----The Voidspire (S1)
 --DK
 [5417] = true,
@@ -273,10 +423,10 @@ local isRaidSet = {
 [5456] = true,
 
 --Mage
-[54337] = true,
-[54338] = true,
-[54339] = true,
-[54340] = true,
+[5437] = true,
+[5438] = true,
+[5439] = true,
+[5440] = true,
 --Priest
 [5449] = true,
 [5450] = true,
@@ -290,6 +440,11 @@ local isRaidSet = {
 }
 
 local altPatchID = {
+[5715] = 120008.1,--Dawnfire Phoenix
+
+[5658] = 120006,--dark
+[5659] = 120006,--gold
+
 [5667] = 120007, --Azshara's Raiment, Red
 [5667] = 120007, --Azshara's Raiment, White
 [5707] = 120007,--Response Team's, plate
@@ -498,7 +653,388 @@ local addedAppearance = {
 --Used to add alternate appearances to blizzard sets
 --SetID, OriginalSourceID, AlternateApperanceID
 local altAppearancesDB = {
+
+--[5908] = {--
+--          {,}, 
+--         },
+--[] = {--LFR
+--          {,},--shoulders
+--          {,},--helm
+--         },
+--[] = {--Normal
+--          {,},--shoulders
+--          {,},--helm
+--         },
+--[] = {--Heroic
+--          {,},--shoulders
+--          {,},--helm
+--         },
+--[] = {--Mythic
+--          {,},--shoulders
+--          {,},--helm
+--         },
+--[] = {--Glad
+--          {,},--shoulders
+--          {,},--helm
+--         },
+--[] = {--Elite
+--          {,},--shoulders
+--          {,},--helm
+--         },
+
 ----
+--DK
+[5837] = {--LFR
+          {306813,306816},--shoulders
+          {306829,306832},--helm
+         },
+[5838] = {--Normal
+          {306812,306817},--shoulders
+          {306828,306833},--helm
+         },
+[5839] = {--Heroic
+          {306814,306818},--shoulders
+          {306830,306834},--helm
+         },
+[5840] = {--Mythic
+          {306815,306819},--shoulders
+          {306831,306835},--helm
+         },
+[5813] = {--Glad
+          {306060,306062},--shoulders
+          {306044,306046},--helm
+         },
+[5819] = {--Elite
+          {306061,306063},--shoulders
+          {306045,306047},--helm
+         },
+--Paladin
+[5865] = {--LFR
+          {306741,306744},--shoulders
+          {306757,306760},--helm
+         },
+[5866] = {--Normal
+          {306740,306745},--shoulders
+          {306756,306761},--helm
+         },
+[5867] = {--Heroic
+          {306742,306746},--shoulders
+          {306758,306762},--helm
+         },
+[5868] = {--Mythic
+          {306743,306747},--shoulders
+          {306759,306763},--helm
+         },
+[5762] = {--Glad
+          {306124,306126},--shoulders   -----
+          {306108,306110},--helm        -----
+         },
+[5768] = {--Elite
+          {306125,306127},--shoulders
+          {306109,306111},--helm
+         },
+--Warrior
+[5885] = {--LFR
+          {306669,306672},--shoulders
+          {306685,306688},--helm
+         },
+[5886] = {--Normal
+          {306668,306673},--shoulders
+          {306684,306689},--helm
+         },
+[5887] = {--Heroic
+          {306670,306674},--shoulders
+          {306686,306690},--helm
+         },
+[5888] = {--Mythic
+          {306671,306675},--shoulders
+          {306687,306691},--helm
+         },
+[5727] = {--Glad
+          {306188,306190},--shoulders
+          {306172,306174},--helm
+         },
+[5733] = {--Elite
+          {306189,306191},--shoulders
+          {306173,306175},--helm
+         },
+--Evoker
+[5849] = {--LFR
+          {307069,307072},--chest
+          {307029,307032},--shoulders
+          {307045,307048},--helm
+         },
+[5850] = {--Normal
+          {307068,307073},--chest
+          {307028,307033},--shoulders
+          {307044,307049},--helm
+         },
+[5851] = {--Heroic
+          {307070,307074},--chest
+          {307030,307034},--shoulders
+          {307046,307050},--helm
+         },
+[5852] = {--Mythic
+          {307071,307075},--chest
+          {307031,307035},--shoulders
+          {307047,307051},--helm
+         },
+[5790] = {--Glad
+          {305828,305830},--chest
+          {305868,305870},--shoulders
+          {305852,305854},--helm
+         },
+[5796] = {--Elite
+          {305829,305831},--chest
+          {305869,305871},--shoulders
+          {305853,305855},--helm
+         },
+--Hunter
+[5853] = {--LFR
+          {306957,306960},--shoulders
+          {306973,306976},--helm
+         },
+[5854] = {--Normal
+          {306956,306961},--shoulders
+          {306972,306977},--helm
+         },
+[5855] = {--Heroic
+          {306958,306962},--shoulders
+          {306974,306978},--helm
+         },
+[5856] = {--Mythic
+          {306959,306963},--shoulders
+          {306975,306979},--helm
+         },
+[5783] = {--Glad
+          {305932,305934},--shoulders
+          {305916,305918},--helm
+         },
+[5789] = {--Elite
+          {305933,305935},--shoulders
+          {305917,305919},--helm
+         },
+--Shaman
+[5877] = {--LFR
+          {306885,306888},--shoulders
+          {306901,306904},--helm
+         },
+[5878] = {--Normal
+          {306884,306889},--shoulders
+          {306900,306905},--helm
+         },
+[5879] = {--Heroic
+          {306886,306890},--shoulders
+          {306902,306906},--helm
+         },
+[5880] = {--Mythic
+          {306887,306891},--shoulders
+          {306903,306907},--helm
+         },
+[5741] = {--Glad
+          {305996,305998},--shoulders
+          {305980,305982},--helm
+         },
+[5747] = {--Elite
+          {305997,305999},--shoulders
+          {305981,305983},--helm
+         },
+--DH
+[5841] = {--LFR
+          {307349,307352},--feet
+          {307309,307312},--waist
+          {307317,307320},--shoulders
+         },
+[5842] = {--Normal
+          {307348,307353},--feet
+          {307308,307313},--waist
+          {307316,307321},--shoulders
+         },
+[5843] = {--Heroic
+          {307350,307354},--feet
+          {307310,307314},--waist
+          {307318,307322},--shoulders
+         },
+[5844] = {--Mythic
+          {307351,307355},--feet
+          {307311,307315},--waist
+          {307319,307323},--shoulders
+         },
+[5806] = {--Glad
+          {305580,305582},--feet
+          {305620,305622},--waist
+          {305612,305614},--shoulders
+         },
+[5812] = {--Elite
+          {305581,305583},--feet
+          {305621,305623},--waist
+          {305613,305615},--shoulders
+         },
+--Druid
+[5845] = {--LFR
+          {307245,307248},--shoulders
+          {307261,307264},--helm
+         },
+[5846] = {--Normal
+          {307244,307249},--shoulders
+          {307260,307265},--helm
+         },
+[5847] = {--Heroic
+          {307246,307250},--shoulders
+          {307262,307266},--helm
+         },
+[5848] = {--Mythic
+          {307247,307251},--shoulders
+          {307263,307267},--helm
+         },
+[5799] = {--Glad
+          {305676,305678},--shoulders
+          {305660,305662},--helm
+         },
+[5805] = {--Elite
+          {305677,305679},--shoulders
+          {305661,305663},--helm
+         },
+--Monk
+[5861] = {--LFR
+          {307173,307176},--shoulders
+          {307189,307192},--helm
+         },
+[5862] = {--Normal
+          {307172,307177},--shoulders
+          {307188,307193},--helm
+         },
+[5863] = {--Heroic
+          {307174,307178},--shoulders
+          {307190,307194},--helm
+         },
+[5864] = {--Mythic
+          {307175,307179},--shoulders
+          {307191,307195},--helm
+         },
+[5769] = {--Glad
+          {305740,305742},--shoulders
+          {305724,305726},--helm
+         },
+[5775] = {--Elite
+          {305741,305743},--shoulders
+          {305725,305727},--helm
+         },
+--Rogue
+[5873] = {--LFR
+          {307093,307096},--waist
+          {307125,307128},--gloves
+          {307101,307104},--shoulders
+          {307117,307120},--helm
+         },
+[5874] = {--Normal
+          {307092,307097},--waist
+          {307124,307129},--gloves
+          {307100,307105},--shoulders
+          {307116,307121},--helm
+         },
+[5875] = {--Heroic
+          {307094,307098},--waist
+          {307126,307130},--gloves
+          {307102,307106},--shoulders
+          {307118,307122},--helm
+         },
+[5876] = {--Mythic
+          {307095,307099},--waist
+          {307127,307131},--gloves
+          {307103,307107},--shoulders
+          {307119,307123},--helm
+         },
+[5748] = {--Glad
+          {305812,305814},--waist
+          {305780,305782},--gloves
+          {305804,305806},--shoulders
+          {305788,305790},--helm
+         },
+[5754] = {--Elite
+          {305813,305815},--waist
+          {305781,305783},--gloves
+          {305805,305807},--shoulders
+          {305789,305791},--helm
+         },
+--Mage
+[5857] = {--LFR
+          {307533,307536},--shoulders
+          {307549,307552},--helm
+         },
+[5858] = {--Normal
+          {307532,307537},--shoulders
+          {307548,307553},--helm
+         },
+[5859] = {--Heroic
+          {307534,307538},--shoulders
+          {307550,307554},--helm
+         },
+[5860] = {--Mythic
+          {307535,307539},--shoulders
+          {307551,307555},--helm
+         },
+[5776] = {--Glad
+          {305420,305422},--shoulders
+          {305404,305406},--helm
+         },
+[5782] = {--Elite
+          {305421,305423},--shoulders
+          {305405,305407},--helm
+         },
+--Priest
+[5869] = {--LFR
+          {307461,307464},--shoulders
+          {307477,307480},--helm
+         },
+[5870] = {--Normal
+          {307460,307465},--shoulders
+          {307476,307481},--helm
+         },
+[5871] = {--Heroic
+          {307462,307466},--shoulders
+          {307478,307482},--helm
+         },
+[5872] = {--Mythic
+          {307463,307467},--shoulders
+          {307479,307483},--helm
+         },
+[5755] = {--Glad
+          {305484,305486},--shoulders
+          {305468,305470},--helm
+         },
+[5761] = {--Elite
+          {305485,305487},--shoulders
+          {305469,305471},--helm
+         },
+--Warlock
+[5881] = {--LFR
+          {307389,307392},--shoulders
+          {307405,307408},--helm
+         },
+[5882] = {--Normal
+          {307388,307393},--shoulders
+          {307404,307409},--helm
+         },
+[5883] = {--Heroic
+          {307390,307394},--shoulders
+          {307406,307410},--helm
+         },
+[5884] = {--Mythic
+          {307391,307395},--shoulders
+          {307407,307411},--helm
+         },
+[5734] = {--Glad
+          {305548,305550},--shoulders
+          {305532,305534},--helm
+         },
+[5740] = {--Elite
+          {305549,305551},--shoulders
+          {305533,305535},--helm
+         },
+
+
+----S2
 --DK
 --Paladin
 --Warrior
@@ -515,6 +1051,50 @@ local altAppearancesDB = {
 --Mage
 --Priest
 --Warlock
+
+--Witchwick Ensemble
+[5908] = {--(Blue)
+          {310834,310845},
+          {310834,310885},
+          {310834,310886},
+          {310835,310879},
+         },
+[5909] = {--(Green)
+          {310842,310846},
+          {310842,310887},
+          {310842,310888},
+          {310843,310880},
+         },
+[5910] = {--(Grey)
+          {310852,310853},
+          {310852,310889},
+          {310852,310890},
+          {310854,310881},
+         },
+[5911] = {--(Red)
+          {310860,310861},
+          {310860,310891},
+          {310860,310892},
+          {310862,310882},
+         },
+[5912] = {--(Orange)
+          {310868,310869},
+          {310868,310893},
+          {310868,310894},
+          {310870,310883},
+         },
+[5913] = {--(Pink)
+          {310876,310877},
+          {310876,310895},
+          {310876,310896},
+          {310878,310884},
+         },
+
+
+[5715] = {
+          {309899,309900},--wings+cloak
+          {309899,309898},--cloak
+         },
 
 --Azshara's Raiment
 [5667] = {--Red

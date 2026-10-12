@@ -3,7 +3,7 @@ local L = ns.NewLocale('esES')
 if not L then return end
 -- Spanish Translation by Krovikan EU-Minahonda
 -------------------------------------------------------------------------------
--------------------------------- DRAGON ISLES ---------------------------------
+--------------------------------- DRAGON ISLES --------------------------------
 -------------------------------------------------------------------------------
 
 L['gem_cluster_note'] = 'El objeto requerido se puede obtener a Renombre 21 con la {faction:2507} en las {object:Mochila de explorador de expedición} y en las {object:Tierra revuelta}.'
@@ -84,7 +84,7 @@ L['signal_transmitter_note'] = '{note:Requiere 10 puntos en Mente mecánica\nReq
 L['options_icons_signal_transmitter'] = 'Transmisores de generador de agujeros de vermis'
 L['options_icons_signal_transmitter_desc'] = 'Muestra dónde están los {object:Transmisor desactivado} para los {item:198156}.'
 
-L['rare_14h'] = 'Este raro está en una rotación de 14 horas junto con otros raros. Hay una aparición rara cada 30 minutos.\n\nPróxima aparición: {note:%s}'
+L['rare_14h'] = 'Este raro está en una rotación de 14 horas junto con otros raros. Hay una aparición rara cada 30 minutos.\n\n%s'
 L['spawns_at_night'] = '{note:Sólo aparece por la noche. (Después de las 18:30 hora del servidor)}'
 
 L['elemental_storm'] = 'Tormenta elemental'
@@ -200,12 +200,12 @@ L['options_icons_just_one_more_thing'] = '{achievement:19792}'
 L['options_icons_just_one_more_thing_desc'] = 'Muestra el progreso para cada criterio del logro {achievement:19792}.'
 
 -------------------------------------------------------------------------------
-------------------------------- THE AZURE SPAN --------------------------------
+-------------------------------- THE AZURE SPAN -------------------------------
 -------------------------------------------------------------------------------
 
-L['bisquis_note'] = 'Cocina una sopa legendaria en el festín comunitario de {location:Iskaara} y luego derrota a {npc:197557}.\n\nSiguiente festín: {note:%s}'
+L['bisquis_note'] = 'Cocina una sopa legendaria en el festín comunitario de {location:Iskaara} y luego derrota a {npc:197557}.\n\n%s'
 L['blightfur_note'] = 'Habla con {npc:193633} para hacer aparecer al raro.'
-L['brackenhide_rare_note'] = 'Estos raros aparecen en una rotación fija en el siguiente orden: {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} con una diferencia de 10 minutos.\n\nSiguiente aparición posible: {note:%s}'
+L['brackenhide_rare_note'] = 'Estos raros aparecen en una rotación fija en el siguiente orden: {npc:197344} > {npc:197353} > {npc:197354} > {npc:197356} con una diferencia de 10 minutos.\n\n%s'
 L['fisherman_tinnak_note'] = 'Recoge la {object:Caña de pescar rota}, la {object:Red de pesca rasgada} y el {object:Arpón viejo} para hacer aparecer al raro.'
 L['frostpaw_note'] = 'Después de coger el {object:Martillo de madera}, tienes 20 segundos para golpear el {object:Machacagnolls} en el {object:Tocón}, y hacer aparecer al raro.'
 L['sharpfang_note'] = 'Ayuda a {npc:192747} a derrotar a los {npc:192748} para hacer aparecer al raro.'
@@ -327,7 +327,7 @@ L['meat_storage_location_b'] = 'Cerca de una cueva detrás de {npc:187192}.'
 L['meat_storage_location_c'] = 'En una cueva pequeña detrás de {npc:197130} y {npc:186226}.'
 
 -------------------------------------------------------------------------------
------------------- FORBIDDEN REACH (DRACTHYR STARTING ZONE) -------------------
+------------------- FORBIDDEN REACH (DRACTHYR STARTING ZONE) ------------------
 -------------------------------------------------------------------------------
 
 L['bag_of_enchanted_wind'] = 'Bolsa de vientos encantados'
@@ -471,7 +471,7 @@ L['overgrown_fishing_bench'] = 'Banco de pesca cubierto de maleza'
 L['overgrown_fishing_bench_note'] = 'Una roca cubierta de maleza. Difícil de ver.'
 
 -------------------------------------------------------------------------------
------------------------------- OHN'AHRAN PLAINS -------------------------------
+------------------------------- OHN'AHRAN PLAINS ------------------------------
 -------------------------------------------------------------------------------
 
 L['eaglemaster_niraak_note'] = 'Mata a los {npc:186295} cercanos y a los {npc:186299} para hacer aparecer al raro.'
@@ -562,7 +562,7 @@ L['options_icons_nokhud_do_it_desc'] = 'Muestra información de ayuda para compl
 
 L['chest_of_the_flood'] = 'Cofre de la inundación'
 
-L['aylaag_camp_note'] = 'El {faction:Clan Aylaag} se mueve de un campamento a otro cada 3 días y 3 horas (75 horas). Síguelos y defiéndelos durante su marcha.'
+L['aylaag_camp_note'] = 'El {faction:Clan Aylaag} se mueve de un campamento a otro cada 3 días y 3 horas (75 horas). Síguelos y defiéndelos durante su marcha.\n\n%s'
 
 L['clan_chest'] = 'Cofre de clan'
 L['options_icons_clan_chest'] = 'Cofres de clan'
@@ -691,7 +691,7 @@ L['ominous_portal_label'] = 'Portal ominoso'
 L['ominous_portal_note'] = 'Cada 30 minutos aparecerá un {object:Portal ominoso}.\n\n5 minutos después, aparecerá {npc:214984} e invocará algunos bosses. Derrota al {npc:215141}, a {npc:215147}, y a {npc:215146} para tus probabilidades de las recompensas.\n\n{note:Se puede repetir varias veces al día para conseguir botín.}'
 
 -------------------------------------------------------------------------------
------------------------------- THE WAKING SHORE -------------------------------
+------------------------------- THE WAKING SHORE ------------------------------
 -------------------------------------------------------------------------------
 
 L['brundin_the_dragonbane_note'] = 'El {object:Destacamento de guerra qalashi} viaja encima de su {npc:192737} a esta torre.'
@@ -871,7 +871,7 @@ L['rusted_signal_horn'] = 'Cuerno de Señalización Oxidado'
 L['rusted_signal_horn_note'] = 'En el último piso.'
 
 -------------------------------------------------------------------------------
-------------------------------- Zaralek Cavern --------------------------------
+-------------------------------- Zaralek Cavern -------------------------------
 -------------------------------------------------------------------------------
 
 L['in_deepflayer_nest'] = 'Dentro del {location:Nido de los Despellejadores}.'
@@ -951,7 +951,7 @@ L['chipped_grub_pot'] = 'Caldero de manduca partido'
 L['chipped_grub_pot_note'] = 'En lo alto de la torre.'
 
 -------------------------------------------------------------------------------
-------------------------------- Emerald Dream ---------------------------------
+-------------------------------- Emerald Dream --------------------------------
 -------------------------------------------------------------------------------
 
 L['options_icons_emerald_dream_safari'] = '{achievement:19401}'
@@ -1131,7 +1131,7 @@ L['alarashinu_note_stage6'] = 'Despoja la {npc:213381} y recibirás {item:210961
 L['alarashinu_note_end'] = 'Vuelve a {npc:213029}, tiene un diálogo adicional después de obtener esta guja de guerra.'
 
 -------------------------------------------------------------------------------
------------------------------ SECRETS OF AZEROTH ------------------------------
+------------------------------ SECRETS OF AZEROTH -----------------------------
 -------------------------------------------------------------------------------
 
 -- Secrets of Azeroth: Clue 1

@@ -8,7 +8,7 @@ local L = addon.L;
 
 --Globals
 BINDING_HEADER_PLUMBER = "Plumber";
-BINDING_NAME_TOGGLE_PLUMBER_LANDINGPAGE = "Abre o sumário de Expansão do Plumber";   --Show/hide Expansion Summary UI
+BINDING_NAME_TOGGLE_PLUMBER_LANDINGPAGE = "Abre o Resumo da Expansão do Plumber";   --Show/hide Expansion Summary UI
 BINDING_NAME_PLUMBER_QUESTWATCH_NEXT = "Concentrar na próxima missão";
 BINDING_NAME_PLUMBER_QUESTWATCH_PREVIOUS = "Concentrar na missão anterior";
 
@@ -47,6 +47,9 @@ L["Return To Module List"] = "Retornar ao addon";
 L["Generic Addon Conflict"] = "Esse módulo pode ser incompatível com addons de funcionalidades semelhantes:";
 L["Work In Progress Tag"] = "[WIP]";
 L["Colon With Space"] = ": ";
+L["Disabled Module Requires Reload Format"] = "Você precisa %s para aplicar estas mudanças.";	--We'll replace %s with a clickable "reload the UI"
+L["Reload The UI"] = "recarregar a interface";
+L["Click To Reload UI"] = "Clique para recarregar a interface.";
 
 
 --Settings Category
@@ -67,7 +70,7 @@ L["SC Housing"] = AUCTION_CATEGORY_HOUSING or "Moradia";
 L["SC Uncategorized"] = "Sem categoria";
 
 --Settings Search Keywords, Search Tags
-L["KW Tooltip"] = "Dica de ferramenta";
+L["KW Tooltip"] = "Dica de HUD";
 L["KW Transmog"] = "Transmog";
 L["KW Vendor"] = "Comerciante";
 L["KW LegionRemix"] = "Legion Remix";
@@ -89,7 +92,7 @@ L["Module Category General"] = "Geral";
 --- order: 2
 L["Module Category NPC Interaction"] = "Interação com NPC";
 --- order: 3
-L["Module Category Tooltip"] = "Dica de ferramenta";   --Additional Info on Tooltips
+L["Module Category Tooltip"] = "Dica de HUD";   --Additional Info on Tooltips
 --- order: 4
 L["Module Category Class"] = "Classe";   --Player Class (rogue, paladin...)
 --- order: 5
@@ -110,7 +113,7 @@ L["Module Category AzerothianArchives"] = "Arquivo Azerothiano";     --Added in 
 
 --AutoJoinEvents
 L["ModuleName AutoJoinEvents"] = "Participar automaticamente de eventos";
-L["ModuleDescription AutoJoinEvents"] = "Participa automaticamente destes eventos quando você interage com o NPC: \n\n- Fenda Temporal\n\n- Trupe Teatral";
+L["ModuleDescription AutoJoinEvents"] = "Participa automaticamente destes eventos quando você interage com o NPC de: \n\n- Fenda Temporal\n\n- Trupe Teatral";
 
 
 --BackpackItemTracker
@@ -119,7 +122,7 @@ L["ModuleDescription BackpackItemTracker"] = "Rastreia itens empilháveis na int
 L["Instruction Track Item"] = "Rastrear item";
 L["Hide Not Owned Items"] = "Ocultar itens não possuídos";
 L["Hide Not Owned Items Tooltip"] = "Se você não possuir mais um item rastreado, ele será movido para um menu oculto.";
-L["Concise Tooltip"] = "Dica de ferramenta resumida";
+L["Concise Tooltip"] = "Dica de HUD resumida";
 L["Concise Tooltip Tooltip"] = "Exibe apenas o tipo de vinculação do item e sua quantidade máxima.";
 L["Item Track Too Many"] = "Você só pode rastrear %d itens por vez.";
 L["Tracking List Empty"] = "Sua lista de rastreamento personalizada está vazia.";
@@ -181,8 +184,8 @@ L["ModuleDescription BlizzFixEventToast"] = "Modifica o comportamento dos Banner
 
 
 --Talking Head
-L["ModuleName TalkingHead"] = "Cabeça Falante";
-L["ModuleDescription TalkingHead"] = "Substitui a interface padrão da Cabeça Falante por uma limpa, sem cabeça.";
+L["ModuleName TalkingHead"] = "Cabeça falante";
+L["ModuleDescription TalkingHead"] = "Substitui a interface padrão da Cabeça Falante por uma versão limpa, sem retrato.";
 L["TalkingHead Option InstantText"] = "Texto instantâneo";   --Should texts immediately, no gradual fading
 L["TalkingHead Option TextOutline"] = "Contorno do texto";   --Added a stroke/outline to the letter
 L["TalkingHead Option Condition Header"] = "Ocultar textos de origem:";
@@ -269,9 +272,10 @@ L["Instruction Show In Quest Log"] = "<Ctrl + clique para ver no registro de mis
 
 
 L["ModuleName TooltipTransmogEnsemble"] = "Indumentárias";
-L["ModuleDescription TooltipTransmogEnsemble"] = "- Exibe o número de aparências coletáveis de uma Indumentária.\n\n- Corrige o problema onde a dica de ferramenta diz \"Já aprendido\", mas você ainda pode usá-la para desbloquear novas aparências.";
+L["ModuleDescription TooltipTransmogEnsemble"] = "- Exibe o número de aparências coletáveis de uma Indumentária.\n\n- Corrige o problema onde a dica de HUD diz \"Já aprendido\", mas você ainda pode usá-la para desbloquear novas aparências.";
 L["Collected Appearances"] = "Aparências coletadas";
 L["Collected Items"] = "Itens coletados";
+L["Other Player Classes"] = "Outras classes";
 
 
 --Tooltip Housing
@@ -286,6 +290,16 @@ L["ModuleName TooltipRichSoil"] = "Atalho rápido: Sementes Resilientes";
 L["ModuleDescription TooltipRichSoil"] = "Para herbalistas: Exibe uma lista de Sementes Resilientes ao clicar duas vezes em uma Terra Fértil."..L["Quick Slot Generic Description"];
 L["Instruction Show Resilient Seeds"] = "<Clique duplo para mostrar Sementes Resilientes>";
 L["No Resilient Seed"] = "Sem Sementes Resilientes";
+
+
+--Tooltip VendorLocation
+L["ModuleName TooltipVendorLocation"] = "Dica de HUD: Localização dos vendedores";
+L["ModuleDescription TooltipVendorLocation"] = "Exibe onde trocar certos tokens na dica de HUD e permite usar Ctrl + Clique no item para definir um ponto no mapa para o vendedor.";
+L["Instruction Set Waypoint"] = "<Ctrl + clique para definir um ponto no mapa>";
+L["NPC Name Location Format"] = "%s, %s";
+L["Intruction Swtich Destinations"] = "Aperte Alt para trocar alterar o destino:";
+L["Location Note Inside Cave"] = "Dentro de uma caverna";
+L["Location Note Second Floor"] = "No andar de cima";
 
 
 --Plunderstore
@@ -313,7 +327,7 @@ L["QueueStatus Show Time Tooltip"] = "Mostra a diferença entre o tempo médio d
 
 
 --Landing Page (Expansion Summary Minimap)
-L["ModuleName ExpansionLandingPage"] = "Sumário de Khaz Algar";
+L["ModuleName ExpansionLandingPage"] = "Resumo de Khaz Algar";
 L["ModuleDescription ExpansionLandingPage"] = "Exibe informações extras na página de resumo:\n\n- Progresso de Paragão\n\n- Nível de Pacto de Fios Cortados\n\n- Relações com os Cartéis da Inframina";
 L["Instruction Track Reputation"] = "<Shift + clique para rastrear>";
 L["Instruction Untrack Reputation"] ="<Shift + clique para parar de rastrear>";
@@ -324,7 +338,7 @@ L["Error Show UI In Combat 2"] = "POR FAVOR, PARE.";
 
 --Landing Page Switch
 L["ModuleName LandingPageSwitch"] = "Relatório de missão no minimapa";
-L["ModuleDescription LandingPageSwitch"] = "Acesse relatórios de missão de Guarnição e Salão de Classe clicando com o botão direito no botão de Sumário de Renome no minimapa.";
+L["ModuleDescription LandingPageSwitch"] = "Acesse relatórios de missão de Guarnição e Salão de Classe clicando com o botão direito no botão de Resumo de Renome no minimapa.";
 L["Mission Complete Count Format"] = "%d Prontos para completar";
 L["Open Mission Report Tooltip"] = "Clique com o botão direito para abrir relatórios de missão.";
 
@@ -448,8 +462,8 @@ L["Unspent Knowledge Tooltip Format"] = "Você tem |cffffffff%s|r Conhecimentos 
 
 
 --TooltipProfessionKnowledge
-L["ModuleName TooltipProfessionKnowledge"] = "Dica de ferramenta: conhecimento não gasto";
-L["ModuleDescription TooltipProfessionKnowledge"] = "Exibe o número de seus Conhecimentos de Especialização de Profissão não gastos na dica de ferramenta.";
+L["ModuleName TooltipProfessionKnowledge"] = "Dica de HUD: conhecimento não gasto";
+L["ModuleDescription TooltipProfessionKnowledge"] = "Exibe o número de seus Conhecimentos de Especialização de Profissão não gastos na dica de HUD.";
 L["Available Knowledge Format"] = "Conhecimento Disponível: |cffffffff%s|r";
 
 
@@ -578,9 +592,9 @@ L["LootUI Option Items Per Page"] = "Itens por página";
 L["LootUI Option Items Per Page Tooltip"] = "Ajusta a quantidade de itens que podem ser exibidos em uma página ao receber saques.\n\nEsta opção não afeta o Modo de Saque Manual ou o Modo de Edição.";
 L["LootUI Option Replace Default"] = "Substituir alerta de saque padrão";
 L["LootUI Option Replace Default Tooltip"] = "Substitui os alertas de saque padrão que geralmente aparecem acima das barras de ação.";
-L["LootUI Option Loot Under Mouse"] = "Abrir Janela de Saque no cursor do mouse";
+L["LootUI Option Loot Under Mouse"] = "Abrir a janela de saque no cursor do mouse";
 L["LootUI Option Loot Under Mouse Tooltip"] = "No Modo de |cffffffffSaque Manual|r, a janela aparecerá sob a localização atual do mouse";
-L["LootUI Option Use Default UI"] = "Usar Janela de Saque padrão";
+L["LootUI Option Use Default UI"] = "Usar a janela de saque padrão";
 L["LootUI Option Use Default UI Tooltip"] = "Usa a janela de saque padrão do WoW.\n\n|cffff4800Ativar esta opção anula todas as configurações acima.|r";
 L["LootUI Option Background Opacity"] = "Opacidade";
 L["LootUI Option Background Opacity Tooltip"] = "Define a opacidade do fundo no Modo de Notificação de Saque.\n\nEssa opção não afeta o modo de saque manual.";
@@ -591,7 +605,7 @@ L["LootUI Option Grow Direction Tooltip 1"] = "Quando habilitado: a parte inferi
 L["LootUI Option Grow Direction Tooltip 2"] = "Quando desabilitado: a parte superior esquerda da janela fica fixada, e novas notificações aparecerão na parte inferior das antigas.";
 L["Junk Items"] = "Lixo";
 L["LootUI Option Combine Items"] = "Combinar itens similares";
-L["LootUI Option Combine Items Tooltip"] = "Exibe itens similares em uma linha única. Categorias suportadas:\n\n- Lixo\n\n- Lembrança das Eras (Legion Remix).";
+L["LootUI Option Combine Items Tooltip"] = "Exibe itens similares em uma linha única. Categorias suportadas:\n\n- Lixo\n\n- Lembrança das Eras (Legion Remix)";
 L["LootUI Option Low Frame Strata"] = "Colocar no fundo";
 L["LootUI Option Low Frame Strata Tooltip"] = "Quando estiver no modo de Notificação de Saque, coloque a janela atrás de outras interfaces.\n\nEssa opção não afeta o modo de saque manual.";
 L["LootUI Option Show Reputation"] = "Exibir mudanças de reputação";
@@ -613,12 +627,12 @@ L["QuickSlot Error 3"] = "Atalho rápido: Um controlador com a mesma chave \"%s\
 
 --Plumber Macro
 L["PlumberMacro Drive"] = "Macro D.R.I.V.E do Plumber";
-L["PlumberMacro Drawer"] = "Macro abre-fecha do Plumber";
+L["PlumberMacro Drawer"] = "Macro de gaveta do Plumber";
 L["PlumberMacro Housing"] = "Macro de moradia do Plumber";
 L["PlumberMacro Torch"] = "Macro de tocha do Plumber";
 L["PlumberMacro Outfit"] = "Macro de roupa do Plumber";
-L["PlumberMacro DrawerFlag Combat"] = "O macro abre-fecha será atualizado após sair de combate.";
-L["PlumberMacro DrawerFlag Stuck"] = "Algo deu errado ao atualizar o macro abre-fecha.";
+L["PlumberMacro DrawerFlag Combat"] = "A macro de gaveta será atualizada após sair de combate.";
+L["PlumberMacro DrawerFlag Stuck"] = "Algo deu errado ao atualizar a macro de gaveta.";
 L["PlumberMacro Error Combat"] = "Indisponível em combate";
 L["PlumberMacro Error NoAction"] = "Nenhuma ação utilizável";
 L["PlumberMacro Error EditMacroInCombat"] = "Não é possível editar macros durante o combate";
@@ -631,7 +645,7 @@ L["Unsupported Action Type Format"] = "Tipo de ação não suportado: %s";
 L["Drawer Add Action Format"] = "Adicionar |cffffffff%s|r";
 L["Drawer Add Profession1"] = "Primeira Profissão";
 L["Drawer Add Profession2"] = "Segunda Profissão";
-L["Drawer Option Global Tooltip"] = "Esta configuração é compartilhada por todas as macros abre-fecha.";
+L["Drawer Option Global Tooltip"] = "Esta configuração é compartilhada por todas as macros de gaveta.";
 L["Drawer Option CloseAfterClick"] = "Fechar após clicar";
 L["Drawer Option CloseAfterClick Tooltip"] = "Fecha a gaveta após clicar em qualquer botão, independentemente de ser bem-sucedido ou não.";
 L["Drawer Option SingleRow"] = "Linha Única";
@@ -641,15 +655,16 @@ L["Drawer Option Hide Unusable Tooltip"] = "Oculta itens não possuídos e feiti
 L["Drawer Option Hide Unusable Tooltip 2"] = "Itens consumíveis, como poções, sempre serão mostrados.";
 L["Drawer Option Update Frequently"] = "Atualizar frequentemente";
 L["Drawer Option Update Frequently Tooltip"] = "Tenta atualizar os estados dos botões sempre que houver uma mudança em suas bolsas ou livros de feitiços. Ativar esta opção pode aumentar ligeiramente o uso de recursos.";
-L["ModuleName DrawerMacro"] = "Macro abre-fecha";
-L["ModuleDescription DrawerMacro"] = "Cria um menu flutuante personalizado para administrar seus itens, feitiços, mascotes, montarias, brinquedos.\n\nPara fazer um macro abre-fecha, primeiro crie um macro, então digite |cffd7c0a3#plumber:drawer|r na caixa de texto.";
+L["ModuleName DrawerMacro"] = "Macro de gaveta";
+L["ModuleDescription DrawerMacro"] = "Cria um menu flutuante personalizado para administrar seus itens, feitiços, mascotes, montarias, brinquedos.\n\nPara fazer uma macro de gaveta, primeiro crie uma macro, então digite |cffd7c0a3#plumber:drawer|r na caixa de texto.";
 L["No Slot For New Character Macro Alert"] = "Você precisa ter um slot de macro específico de personagem disponível para completar esta ação.";
+L["Unknown Pet"] = "Mascote desconhecido";
 
 
 --New Expansion Landing Page
-L["ModuleName NewExpansionLandingPage"] = "Sumário da Expansão";
+L["ModuleName NewExpansionLandingPage"] = "Resumo da Expansão";
 L["ModuleDescription NewExpansionLandingPage"] = "Uma interface que exibe facções, atividades semanais e vínculos de raide. Você pode vê-la ao:\n\n- Habilitar o botão do minimapa.\n\n- Usar uma tecla de atalho atribuída em > Opções > Atalhos do teclado > Plumber.\n\n- Usar o compartimento de addons abaixo do calendário.";
-L["Abbr NewExpansionLandingPage"] = "Sumário da Expansão";
+L["Abbr NewExpansionLandingPage"] = "Resumo da Expansão";
 L["Reward Available"] = "Recompensa Disponível";
 L["Paragon Reward Available"] = "Recompensa de paragão disponível";
 L["Until Next Level Format"] = "%d até o próximo nível";
@@ -660,6 +675,7 @@ L["Not On Quest"] = "Você não está nesta missão";
 L["Factions"] = "Facções";
 L["Activities"] = MAP_LEGEND_CATEGORY_ACTIVITIES or "Atividades";
 L["Raids"] = RAIDS or "Raides";
+L["Player Power"] = "Poderes";
 L["Instruction Track Achievement"] = "<Shift + clique para rastrear essa conquista>";
 L["Instruction Untrack Achievement"] = CONTENT_TRACKING_UNTRACK_TOOLTIP_PROMPT or "<Shift + clique para parar de rastrear>";
 L["No Data"] = "Sem dados";
@@ -723,11 +739,18 @@ L["Prey No Data"] = "Progresso de Presa Indisponível";
 L["Abundance No Data"] = "Sem eventos de Abundância ativos";
 L["Defeated Prey"] = "Presas derrotadas";
 L["Item Expire Alert Weekly"] = "Este irá desaparecer após o reset semanal.";
+L["Delves Completion Reward Cap"] = "Recompensas de Conclusão";
+L["Delves Completion Reward Cap Tooltip"] = "Quando você atingir esse limite para toda a conta, concluir uma Imersão Abundante não concederá mais experiência para a Jornada do Imersor nem para seu Companheiro.\n\nAs recompensas dos Cofres Abundantes e dos Baús do Nêmesis não são afetadas por esse limite.\n\nO limite aumenta em 28 por semana.";
+L["Near Completion Tooltip"] = "Essa informação é exibida porque você está prestes a atingir o limite semanal.";
+L["Inactive Currencies Tooltip"] = "Essas moedas estão ocultas porque você as definiu como Não Utilizadas:";
+L["New Quest"] = "Nova missão";
+L["Trait Points Available"] = "Pontos Disponíveis";
+L["Unspent Points"] = "Pontos não gastos";
 
 
 --ExpansionSummaryMinimapButton
-L["LandingButton Settings Title"] = "Sumário da Expansão: Botão do minimapa";
-L["LandingButton Tooltip Format"] = "Clique: Exibir o %s.\nClique direito: Exibir opções.";
+L["LandingButton Settings Title"] = "Resumo da Expansão: Botão do minimapa";
+L["LandingButton Tooltip Format"] = "Clique esquerdo: abrir %s\nClique direito: abrir mais opções";
 L["LandingButton Customize"] = "Personalizar";
 L["LandingButton Reposition Tooltip"] = "Aperte |cffffffffShift|r para destravar";
 L["LandingButtonOption ShowButton"] = "Habilitar botão do minimapa";
@@ -754,11 +777,14 @@ L["ModuleDescription InstanceDifficulty"] = "- Exibe um seletor de dificuldade q
 L["Cannot Change Difficulty"] = "A dificuldade da instância não pode ser alterada neste momento.";
 L["Cannot Reset Instance"] = "Você não pode reiniciar instâncias neste momento.";
 L["Difficulty Not Accurate"] = "Dificuldade da instância imprecisa pois você não é o líder do grupo.";
-L["Instruction Click To Open Adventure Guide"] = "Clique: |cffffffffAbrir guia da aventura.|r";
-L["Instruction Alt Click To Reset Instance"] = "Alt + clique direito: |cffffffffReiniciar todas as instâncias.|r";
+L["Instruction Click To Open Adventure Guide"] = "Clique: |cffffffffAbrir guia de aventuras|r";
+L["Instruction Alt Click To Reset Instance"] = "Alt + clique direito: |cffffffffReiniciar todas as instâncias|r";
 L["Instruction Link Progress In Chat"] = "<Shift + clique para compartilhar o progresso no bate-papo>";
 L["Instance Name"] = "Nome da instância";   --Dungeon/Raid Name
 L["EditMode Instruction InstanceDifficulty"] = "A largura do quadro é afetada pelo número de opções disponíveis.";
+L["Difficulty Locked To Format"] = "A instância está bloqueada para |cffffffff%s|r devido a um chefe derrotado.";
+L["Difficulty Locked To Current Alert"] = "A instância está bloqueada nesta dificuldade devido a um chefe derrotado.";
+L["Shared Difficulty Alert"] = "Derrotar um chefe bloqueará a instância nesta dificuldade.";
 
 
 --TransmogChatCommand
@@ -779,6 +805,18 @@ L["Quick Access Outfit Button"] = "Acesso Rápido";
 L["Quick Access Outfit Button Tooltip"] = "Clique e arraste este botão para suas barras de ações para que você possa mudar roupas em qualquer lugar.";
 
 
+--TransmogRaestorePending
+L["ModuleName TransmogRaestorePending"] = "Transmogrificação: Restaurar alterações";
+L["ModuleDescription TransmogRaestorePending"] = "As alterações de transmogrificação pendentes são automaticamente restauradas ao reabrir a janela.\n\nAs alterações pendentes podem ser movidas para outra roupa.";
+L["Outfit Popup Warning"] = "A roupa atual possui alterações pendentes.\n\nDeseja mover essas alterações para a nova roupa ou descartá-las?";
+L["Outfit Popup Move Changes"] = "Mover";
+L["Outfit Popup Move Changes Tooltip"] = "Move as alterações pendentes para a roupa recém-selecionada.";
+L["Outfit Popup Always Move Changes Over"] = "Sempre Mover as Alterações";
+L["Outfit Popup Always Move Changes Over Tooltip"] = "Sempre move as alterações pendentes para a roupa recém-selecionada.\n\nVocê não verá mais esta janela.";
+L["Outfit Popup Discard Changes"] = "Descartar";
+L["Outfit Popup Discard Changes Tooltip"] = "Descarta as alterações pendentes.";
+
+
 --QuestWatchCycle
 L["ModuleName QuestWatchCycle"] = "Atalhos do teclado: Focar na missão";
 L["ModuleDescription QuestWatchCycle"] = "Permite usar atalhos para focar na missão próxima/anterior no rastreador de objetivos.\n\n|cffd4641cEscolha suas teclas de atalho em Atalhos do teclado > Plumber.";
@@ -797,7 +835,7 @@ L["Toggle Banana"] = "Exibir banana";
 
 --Player Housing
 L["ModuleName Housing_Macro"] = "Macros de moradia";
-L["ModuleDescription Housing_Macro"] = "Você pode criar um macro de Teleporte pra Casa:\n\n- Primeiro crie um macro, então digite |cffd7c0a3#plumber:home|r na caixa de texto.";
+L["ModuleDescription Housing_Macro"] = "Você pode criar uma macro de Teleporte pra Casa:\n\n- Primeiro crie uma macro, então digite |cffd7c0a3#plumber:home|r na caixa de texto.";
 L["Teleport Home"] = "Teleportar pra Casa";
 L["Instruction Drag To Action Bar"] = "<Clique e arraste para as suas barras de ações>";
 L["Leave Home"] = HOUSING_DASHBOARD_RETURN or "Return to Previous Location";
@@ -814,10 +852,10 @@ L["Copy Dyes"] = "copiar";
 L["Dyes Copied"] = "Pigmentos copiados";
 L["Apply Dyes"] = "Aplicar";
 L["Preview Dyes"] = "Pré-visualização";
-L["ModuleName TooltipDyeDeez"] = "Dica: Pigmentos de tinta";
-L["ModuleDescription TooltipDyeDeez"] = "Exibe o nome da cor dos pigmentos na dica de ferramenta de corantes.";
-L["Instruction Show More Info"] = "<Alt + clique> para exibir mais informações>";
-L["Instruction Show Less Info"] = "<Alt + clique> para exibir menos informações>";
+L["ModuleName TooltipDyeDeez"] = "Dica de HUD: Pigmentos de tinta";
+L["ModuleDescription TooltipDyeDeez"] = "Exibe o nome da cor dos pigmentos na dica de HUD de corantes.";
+L["Instruction Show More Info"] = "<Alt + clique para exibir mais informações>";
+L["Instruction Show Less Info"] = "<Alt + clique para exibir menos informações>";
 L["ModuleName Housing_ItemAcquiredAlert"] = "Alerta de decoração coletada";
 L["ModuleDescription Housing_ItemAcquiredAlert"] = "Permite que você clique com o botão esquerdo no aviso de decoração coletada para visualizar seu modelo.";
 
@@ -847,20 +885,20 @@ L["ModuleDescription SourceAchievementLink"] = "Faz com que a maioria das conqui
 
 
 --BreakTime
-L["ModuleName BreakTime"] = "Lembrete de Intervalo";
-L["ModuleDescription BreakTime"] = "Lembra a você de dar uma pausinha depois de algum tempo.";
-L["BreakTime Title AllCaps"] = "HORA DO INTERVALO";
+L["ModuleName BreakTime"] = "Lembrete de intervalo";
+L["ModuleDescription BreakTime"] = "Lembra a você de dar uma pausinha depois de um tempo.";
+L["BreakTime Title AllCaps"] = "HORA DA PAUSA";
 L["BreakTime Delay Button"] = "Mais tarde";
 L["BreakTime Delay Button Tooltip Format"] = "Lembre-me em %d min.";
 L["BreakTime Cancel Button"] = "Cancelar";
-L["BreakTime Cancel Button Tooltip Format 1"] = "Clique: Cancelar o temporizador para esse ciclo. O próximo temporizador irá tocar em %d min.";
+L["BreakTime Cancel Button Tooltip Format 1"] = "Clique esquerdo: Cancela o temporizador para esse ciclo. O próximo temporizador irá tocar em %d min.";
 L["BreakTime Cancel Button Tooltip 2"] = "Clique e segure: Cancelar para esta sessão de jogo.";
 L["BreakTime Announce Time Before Alert Format"] = "O próximo temporizador irá tocar em |cffffffff%d|r min.";
 L["BreakTime Announce Timer Cancelled"] = "Você cancelou o temporizador para esta sessão de jogo.";
 L["BreakTime Current Schedule Format"] = "A programação atual é: |cffffffff%1$d|r min. de intervalo a cada |cffffffff%2$d|r min.";
 L["BreakTime Option Cycle"] = "Duração do ciclo";
 L["BreakTime Option Cycle Tooltip"] = "A duração de cada ciclo de jogo/pausa.";
-L["BreakTime Option Rest"] = "Duração do intervalo";
+L["BreakTime Option Rest"] = "Duração da pausa";
 L["BreakTime Option Rest Tooltip"] = "A duração de um intervalo por ciclo.";
 L["BreakTime Option Delay"] = "Duração do atraso";
 L["BreakTime Option Delay Tooltip"] = "Atrasa o temporizador por esse número de minutos ao clicar no botão 'Mais tarde'.";
@@ -874,7 +912,7 @@ L["BreakTime Option DNDInstances Tooltip"] = "Não exibe a interface do relógio
 L["BreakTime AFK Pause"] = "A contagem regressiva está pausada porque você está AFK.";
 L["BreakTime Reset Cancellation"] = "Redefinir intervalo cancelado";
 L["BreakTime Annouce Timer Deferred Combat"] = "Lembre-se de dar uma pausinha depois de uma luta!";
-L["BreakTime Shared Countdown Tooltip Format"] = "Intervalo programado em |cffffffff%d|r min.";
+L["BreakTime Shared Countdown Tooltip Format"] = "Pausa agendada em |cffffffff%d|r min.";
 
 
 --CatalystUI
@@ -883,9 +921,26 @@ L["ModuleDescription CatalystUI"] = "Permite que você use Ctrl + clique no item
 
 
 --HuntTable
-L["ModuleName HuntTable"] = "Presa: Alvos de Caça";
-L["ModuleDescription HuntTable"] = "- Substitui os ícones genéricos de missão azul para mostrar as dificuldades.\n\n- Exibe um indicador se a Presa-alvo for um requisito para uma conquista não obtida.";
-L["Prey Target Has Achievement"] = "Esta Presa-alvo é um requisito para uma conquista não obtida.";
+L["ModuleName HuntTable"] = "Presa: Alvos de caça";
+L["ModuleDescription HuntTable"] = "- Substitui os ícones genéricos de missão azul para mostrar as dificuldades.\n\n- Exibe um indicador se o alvo de caça for um requisito para uma conquista não obtida.";
+L["Prey Target Has Achievement"] = "Esse alvo de caça é um requisito para uma conquista não obtida.";
+L["Quest Objective Entry Format"] = "Objetivo da missão para: %s";
+
+
+--PreyQuestSuperTrack
+L["ModuleName PreyQuestSuperTrack"] = "Presa: Marcador de alvo";
+L["ModuleDescription PreyQuestSuperTrack"] = "Quando a localização da sua Presa for revelada, clicar no widget de Progresso da Caçada também definirá um marcador de mapa para esse local.";
+
+
+--BlizzFixActionBarArt
+L["ModuleName BlizzFixActionBarArt"] = "Correção rápida: Arte da barra de ação";
+L["ModuleDescription BlizzFixActionBarArt"] = "Corrigido um problema em que a arte da Barra de Ações (grifos e serpes) reaparecia inesperadamente após ocultar/exibir a interface ou sair do Editor de Casa.";
+
+
+--HouseList
+L["ModuleName Housing_HouseList"] = "Lista de Moradias";
+L["ModuleDescription Housing_HouseList"] = "Melhoria na interface da Lista de Moradias:\n\n- Exibe a facção da casa com um ícone à direita.\n\n- Exibe ambos os botões Visitar Casa caso o jogador possua duas casas.";
+L["View Houses In Combat Warning"] = "Você não pode visualizar casas em combate.";
 
 
 --Generic

@@ -48,7 +48,7 @@ function UnitMenuSecure:SetUnit(unit)
 end
 
 function UnitMenuSecure:GetPreferredUnit()
-	local raid = db.Raid:GetAttribute(CPAPI.RaidCursorUnit)
+	local raid = db.Raid and db.Raid:GetAttribute(CPAPI.RaidCursorUnit)
 	return ( raid and UnitExists(raid) and raid )
 		or ( UnitExists('target') and 'target' )
 		or 'player';
@@ -76,10 +76,15 @@ end
 
 function UnitMenuSecure:OnDataLoaded()
 	self:SetAttribute('clickbutton', db.UnitMenu.SecureProxy)
-	self:SetFrameRef('Cursor', db.Raid)
-	self:Execute([[cursor = self:GetFrameRef('Cursor')]])
 	return CPAPI.BurnAfterReading;
 end
+
+EventUtil.ContinueOnAddOnLoaded(CPAPI.TargetAddOn, function()
+	db:RunSafe(function()
+		UnitMenuSecure:SetFrameRef('Cursor', db.Raid)
+		UnitMenuSecure:Execute([[cursor = self:GetFrameRef('Cursor')]])
+	end)
+end)
 
 ---------------------------------------------------------------
 -- Secure
@@ -133,7 +138,7 @@ UnitMenuSecure:CreateEnvironment({
 		self:CallMethod('ToggleMenu', unit)
 	]];
 	GetPreferredUnit = ([[
-		return cursor:GetAttribute(%q)
+		return cursor and cursor:GetAttribute(%q)
 			or UnitExists('target') and 'target'
 			or 'player';
 	]]):format(CPAPI.RaidCursorUnit);
@@ -244,7 +249,8 @@ if C_PlayerInteractionManager and C_PlayerInteractionManager.InteractUnit then
 	hooksecurefunc(C_PlayerInteractionManager, 'InteractUnit', function(unit)
 		if not InCombatLockdown() and IsGamePadFreelookEnabled()
 		and CPAPI.Scrub(UnitExists(unit)) and CPAPI.Scrub(UnitIsPlayer(unit))
-		and db('trgtEnablePlayerInteract') then
+		and db('trgtEnablePlayerInteract')
+		and ( not db('trgtPlayerInteractFriendlyOnly') or CPAPI.Scrub(UnitIsFriend('player', unit)) ) then
 			UnitMenuSecure:Run([[ self::SetUnit(%q) ]], unit)
 		end
 	end)

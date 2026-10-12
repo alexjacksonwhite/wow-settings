@@ -8,6 +8,9 @@ function addon:initSystemFrames()
         
     for _, frame in ipairs(EditModeManagerFrame.registeredSystemFrames) do
         local name = frame:GetName()
+        if not name then
+            name = frame.systemNameString
+        end
         if not db[name] then db[name] = {} end
         addon:registerFrame(frame, "", db[name])
     end

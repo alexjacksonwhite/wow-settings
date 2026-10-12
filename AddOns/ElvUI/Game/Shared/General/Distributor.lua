@@ -1,6 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
 local D = E:GetModule('Distributor')
-local LibDeflate = E.Libs.Deflate
 
 local _G = _G
 local tonumber, type, gsub, pairs, pcall, loadstring = tonumber, type, gsub, pairs, pcall, loadstring
@@ -10,19 +9,33 @@ local ReloadUI = ReloadUI
 local CreateFrame = CreateFrame
 local IsInRaid, UnitInRaid = IsInRaid, UnitInRaid
 local IsInGroup, UnitInParty = IsInGroup, UnitInParty
+local SerializeCBOR = C_EncodingUtil.SerializeCBOR
+local DeserializeCBOR = C_EncodingUtil.DeserializeCBOR
+local CompressString = C_EncodingUtil.CompressString
+local DecompressString = C_EncodingUtil.DecompressString
+local EncodeBase64 = C_EncodingUtil.EncodeBase64
+local DecodeBase64 = C_EncodingUtil.DecodeBase64
+
+local COMPRESS = Enum.CompressionMethod.Deflate or 0
+local OPTIMIZE = Enum.CompressionLevel.Default or 0
+
 local LE_PARTY_CATEGORY_HOME = LE_PARTY_CATEGORY_HOME
 local LE_PARTY_CATEGORY_INSTANCE = LE_PARTY_CATEGORY_INSTANCE
 local ACCEPT, CANCEL, YES, NO = ACCEPT, CANCEL, YES, NO
 -- GLOBALS: ElvDB, ElvPrivateDB
 
-local EXPORT_PREFIX = '!E1!'
+local EXPORT_PREFIX = '!E2!'
 local REQUEST_PREFIX = 'ELVUI_REQUEST'
 local REPLY_PREFIX = 'ELVUI_REPLY'
 local TRANSFER_PREFIX = 'ELVUI_TRANSFER'
 local TRANSFER_COMPLETE_PREFIX = 'ELVUI_COMPLETE'
 
--- Set compression
-LibDeflate.compressLevel = { level = 5 }
+local profileTypes = {
+	profile = true,
+	private = true,
+	global = true,
+	filters = true
+}
 
 -- The active downloads
 local Downloads = {}
@@ -189,19 +202,20 @@ function D:Distribute(target, otherServer, dataKey)
 		data = E:FilterTableFromBlacklist(data, D.blacklistedKeys.profile)
 	end
 
-	local serialString = D:Serialize(data)
+	local serialString = SerializeCBOR(data)
 	local length = strlen(serialString)
 	local message = format('%s:%d:%s:%s', profileKey, length, target, dataKey or 'profile')
 
 	Uploads[profileKey] = { serialString = serialString, target = target }
 
 	if otherServer then
-		if IsInRaid() and UnitInRaid('target') then
+		local targetRaid = UnitInRaid('target')
+		local targetParty = UnitInParty('target')
+		if IsInRaid() and E:NotSecretValue(targetRaid) and targetRaid then
 			D:SendCommMessage(REQUEST_PREFIX, message, (not IsInRaid(LE_PARTY_CATEGORY_HOME) and IsInRaid(LE_PARTY_CATEGORY_INSTANCE)) and 'INSTANCE_CHAT' or 'RAID')
-		elseif IsInGroup() and UnitInParty('target') then
+		elseif IsInGroup() and E:NotSecretValue(targetParty) and targetParty then
 			D:SendCommMessage(REQUEST_PREFIX, message, (not IsInGroup(LE_PARTY_CATEGORY_HOME) and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)) and 'INSTANCE_CHAT' or 'PARTY')
-		else
-			E:Print(L["Must be in group with the player if he isn't on the same server as you."])
+		else -- dont proceed
 			return
 		end
 	else
@@ -287,13 +301,13 @@ function D:OnCommReceived(prefix, msg, dist, sender)
 		D:UnregisterComm(TRANSFER_PREFIX)
 		E:StaticPopupSpecial_Hide(D.StatusBar)
 
-		local download, success, data = Downloads[sender]
+		local download, data = Downloads[sender]
 		local profileKey = download and download.profile
 		if profileKey then -- verify sender first before trying to handle the msg
-			success, data = D:Deserialize(msg)
+			data = DeserializeCBOR(msg)
 		end
 
-		if success then
+		if data then
 			local textString = format(L["Profile download complete from %s, would you like to load the profile %s now?"], sender, profileKey)
 
 			local confirm = E.PopupDialogs.DISTRIBUTOR_CONFIRM
@@ -334,7 +348,7 @@ function D:OnCommReceived(prefix, msg, dist, sender)
 							ElvDB.profiles[profileKey] = data
 
 							E.data:SetProfile(profileKey)
-							E:StaggeredUpdateAll()
+							E:UpdateAll()
 						end
 
 						Downloads[sender] = nil
@@ -365,7 +379,7 @@ function D:OnCommReceived(prefix, msg, dist, sender)
 			confirm.OnAccept = function()
 				if download.dataKey == 'global' then
 					E:CopyTable(ElvDB.global, data)
-					E:StaggeredUpdateAll()
+					E:UpdateAll()
 				elseif download.dataKey == 'private' then
 					import.OnAccept = function()
 						E.charSettings:SetProfile(profileKey)
@@ -447,10 +461,10 @@ function D:GetProfileExport(dataType, dataKey, dataFormat)
 
 	local profileExport
 	if dataFormat == 'text' then
-		local serialString = D:Serialize(profileData)
+		local serialString = SerializeCBOR(profileData)
 		local exportString = D:CreateProfileExport(dataType, profileKey, serialString)
-		local compressedData = LibDeflate:CompressDeflate(exportString, LibDeflate.compressLevel)
-		local printableString = LibDeflate:EncodeForPrint(compressedData)
+		local compressedData = CompressString(exportString, COMPRESS, OPTIMIZE)
+		local printableString = EncodeBase64(compressedData)
 		profileExport = printableString and format('%s%s', EXPORT_PREFIX, printableString) or nil
 	elseif dataFormat == 'luaTable' then
 		local exportString = E:TableToLuaString(profileData)
@@ -466,64 +480,72 @@ function D:CreateProfileExport(dataType, dataKey, dataString)
 	return (dataType == 'profile' and format('%s::%s::%s', dataString, dataType, dataKey)) or (dataType and format('%s::%s', dataString, dataType))
 end
 
+function D:IsPreviousImport(dataString)
+	return strmatch(dataString, '^!E1!')
+end
+
 function D:GetImportStringType(dataString)
 	return (strmatch(dataString, '^'..EXPORT_PREFIX) and 'Deflate') or (strmatch(dataString, '^{') and 'Table') or ''
 end
 
+function D:GetExportInfo(str)
+	local profileData, profileType, profileKey = strmatch(str, '(.+)::([^:]-)::(.-)$')
+	if profileTypes[profileType] then
+		return profileData, profileType, profileKey
+	end
+
+	local exportData, exportType = strmatch(str, '(.+)::([^:]-)$')
+	if profileTypes[exportType] then
+		return exportData, exportType
+	end
+end
+
 function D:Decode(dataString)
+	if D:IsPreviousImport(dataString) then
+		E:Print('This import needs to be upgraded: https://github.com/tukui-org/ElvUI/wiki/export')
+	end
+
 	local stringType = D:GetImportStringType(dataString)
-	local profileInfo, profileType, profileKey, profileData
+	local profileData, profileType, profileKey
 
 	if stringType == 'Deflate' then
 		local data = gsub(dataString, '^'..EXPORT_PREFIX, '')
-		local decodedData = LibDeflate:DecodeForPrint(data)
-		local decompressed = LibDeflate:DecompressDeflate(decodedData)
-
+		local decodedData = DecodeBase64(data)
+		local decompressed = DecompressString(decodedData, COMPRESS)
 		if not decompressed then
 			E:Print('Error decompressing data.')
 			return
 		end
 
-		local serializedData, success
-		serializedData, profileInfo = E:SplitString(decompressed, '^^::') -- '^^' indicates the end of the AceSerializer string
-
-		if not profileInfo then
-			E:Print('Error importing profile. String is invalid or corrupted!')
+		profileData, profileType, profileKey = D:GetExportInfo(decompressed)
+		if not profileData then
+			E:Print('Error extracting data to deserialize.')
 			return
 		end
 
-		serializedData = format('%s%s', serializedData, '^^') --Add back the AceSerializer terminator
-		profileType, profileKey = E:SplitString(profileInfo, '::')
-		success, profileData = D:Deserialize(serializedData)
-
-		if not success then
-			E:Print('Error deserializing:', profileData)
+		profileData = DeserializeCBOR(profileData)
+		if not profileData then
+			E:Print('Error deserializing data.')
 			return
 		end
 	elseif stringType == 'Table' then
-		local profileDataAsString
-		profileDataAsString, profileInfo = E:SplitString(dataString, '}::') -- '}::' indicates the end of the table
-
-		if not profileInfo then
-			E:Print('Error extracting profile info. Invalid import string!')
+		profileData, profileType, profileKey = D:GetExportInfo(dataString)
+		if not profileData then
+			E:Print('Error extracting data to table.')
 			return
 		end
 
-		if not profileDataAsString then
-			E:Print('Error extracting profile data. Invalid import string!')
-			return
+		profileData = format('%s%s', profileData, '}') --Add back the missing '}'
+		profileData = gsub(profileData, '\124\124', '\124') --Remove escape pipe characters
+
+		local success
+		local profileTable = loadstring(format('%s %s', 'return', profileData))
+		if profileTable then
+			success, profileData = pcall(profileTable)
 		end
 
-		profileDataAsString = format('%s%s', profileDataAsString, '}') --Add back the missing '}'
-		profileDataAsString = gsub(profileDataAsString, '\124\124', '\124') --Remove escape pipe characters
-		profileType, profileKey = E:SplitString(profileInfo, '::')
-
-		local profileMessage
-		local profileToTable = loadstring(format('%s %s', 'return', profileDataAsString))
-		if profileToTable then profileMessage, profileData = pcall(profileToTable) end
-
-		if profileMessage and (not profileData or type(profileData) ~= 'table') then
-			E:Print('Error converting lua string to table:', profileMessage)
+		if not success or (type(profileData) ~= 'table') then
+			E:Print('Error converting data to table.')
 			return
 		end
 	end
@@ -558,7 +580,7 @@ function D:SetImportedProfile(dataType, dataKey, dataProfile, force)
 	elseif dataType == 'global' then
 		local profileData = E:FilterTableFromBlacklist(dataProfile, D.blacklistedKeys.global) --Remove unwanted options from import
 		E:CopyTable(ElvDB.global, profileData)
-		E:StaggeredUpdateAll()
+		E:UpdateAll()
 	elseif dataType == 'filters' then
 		E:CopyTable(ElvDB.global.unitframe, dataProfile.unitframe)
 		E:UpdateUnitFrames()

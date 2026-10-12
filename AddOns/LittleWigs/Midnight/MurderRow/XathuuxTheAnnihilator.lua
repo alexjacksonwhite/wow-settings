@@ -6,11 +6,6 @@ local mod, CL = BigWigs:NewBoss("Xathuux the Annihilator", 2813, 2681)
 if not mod then return end
 mod:SetEncounterID(3103)
 mod:SetRespawnTime(30)
-mod:SetPrivateAuraSounds({
-	{473898, sound = "alarm"}, -- Legion Strike
-	{474234, sound = "underyou"}, -- Burning Steps
-	{1214650, sound = "alert"}, -- Fel Light
-})
 
 --------------------------------------------------------------------------------
 -- Locals
@@ -20,6 +15,7 @@ local legionStrikeCount = 1
 local axeTossCount = 1
 local infernalCrushCount = 1
 local demonicRageCount = 1
+local count27 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -31,30 +27,32 @@ mod:SetRenames({
 	[473898] = {473898},  -- Legion Strike
 	[1214637] = {1214637, CL.you:format(mod:SpellName(1214637)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1214637, CL.you:format(mod:SpellName(1214637))}}, -- Axe Toss
 	[1295453] = {1295453}, -- Infernal Crush
-	[474197] = {474197},  -- Demonic Rage
+	[474197] = {474197, CL.cast:format(mod:SpellName(474197)), CL.onboss:format(mod:SpellName(474197)), notes = {CL.generalNote, CL.castTimerNote, CL.messageCastOverNote}, original = {474197, CL.cast:format(mod:SpellName(474197)), CL.onboss:format(mod:SpellName(474197))}}, -- Demonic Rage
+})
+
+--------------------------------------------------------------------------------
+-- Auras
+--
+
+mod:SetAuraData({
+	{473898, duration = 8, tip = CL.debuffTankAfterCastNote:format(mod:SpellName(473898))}, -- Legion Strike
+	{1214637, duration = 5, tip = CL.debuffTargetedNote:format(mod:SpellName(1214637))}, -- Axe Toss
+	{1214650, soundOnAppliedDose = "none", tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1214637))}, -- Fel Lightning
+	{1295455, duration = 8, tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1295453))}, -- Infernal Crush
+	{474234, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Burning Steps
 })
 
 --------------------------------------------------------------------------------
 -- Initialization
 --
 
-if BigWigsLoader.isNext then
-	function mod:GetOptions()
-		return {
-			473898, -- Legion Strike
-			1214637, -- Axe Toss
-			1295453, -- Infernal Crush
-			474197, -- Demonic Rage
-		}
-	end
-else -- XXX remove in 12.1
-	function mod:GetOptions()
-		return {
-			473898, -- Legion Strike
-			1214637, -- Axe Toss
-			474197, -- Demonic Rage
-		}
-	end
+function mod:GetOptions()
+	return {
+		473898, -- Legion Strike
+		1214637, -- Axe Toss
+		1295453, -- Infernal Crush
+		{474197, "CASTBAR"}, -- Demonic Rage
+	}
 end
 
 mod:UseCustomTimers(true)
@@ -63,6 +61,7 @@ function mod:OnEncounterStart()
 	axeTossCount = 1
 	infernalCrushCount = 1
 	demonicRageCount = 1
+	count27 = 1
 	activeBars = {}
 	backupBars = {}
 	if self:ShouldShowBars() then
@@ -88,10 +87,18 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	local barInfo
 	if duration < 1 or duration > 100 then return end -- filter placeholder bars
 	if duration == 6 or duration == 27 then -- Legion Strike
+		-- TODO the first 27 Legion Strike seems to happen several seconds early. any way we can improve?
+		if duration == 27 and count27 % 2 == 0 then
+			count27 = count27 + 1
+			return -- phantom Legion Strike, always canceled by Demonic Rage
+		end
 		barInfo = self:LegionStrikesTimeline(eventInfo)
+		if duration == 27 then
+			count27 = count27 + 1
+		end
 	elseif duration == 15 then -- Axe Toss
 		barInfo = self:AxeTossTimeline(eventInfo)
-	elseif BigWigsLoader.isNext and (not self:IsWiping() and duration == 30) then -- Infernal Crush (XXX remove check in 12.1)
+	elseif not self:IsWiping() and duration == 30 then -- Infernal Crush
 		barInfo = self:InfernalCrushTimeline(eventInfo)
 	elseif duration == 35 then -- Demonic Rage
 		barInfo = self:DemonicRageTimeline(eventInfo)
@@ -118,9 +125,6 @@ function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
 		elseif state == 1 then -- Paused
 			-- paused bars are never resumed, cancel them now
 			self:StopBar(barInfo.msg)
-			if barInfo.cancelCallback then
-				barInfo.cancelCallback()
-			end
 			activeBars[eventID] = nil
 		elseif state == 2 then -- Finished
 			self:StopBar(barInfo.msg)
@@ -169,9 +173,6 @@ function mod:LegionStrikesTimeline(eventInfo) -- Legion Strike
 		callback = function()
 			self:Message(473898, "purple", barText)
 			self:PlaySound(473898, "alert")
-		end,
-		cancelCallback = function()
-			legionStrikeCount = legionStrikeCount - 1
 		end
 	}
 end
@@ -215,6 +216,11 @@ function mod:DemonicRageTimeline(eventInfo) -- Demonic Rage
 		callback = function()
 			self:StopBlizzMessages(1)
 			self:Message(474197, "yellow", barText)
+			self:CastBar(474197, 4, 2)
+			self:ScheduleTimer(function()
+				self:Message(474197, "yellow", self:GetRename(474197, 3))
+				self:Bar(474197, 15, self:GetRename(474197, 3))
+			end, 4) -- 15s buff after 4s cast
 			self:PlaySound(474197, "long")
 		end
 	}

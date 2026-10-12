@@ -85,7 +85,6 @@ child.CreateAccountWideCheckbox = function(frame, localeKey, thing)
 	return cb
 end
 
-
 -- Top 1
 local headerMode = child:CreateHeaderLabel("")
 if child.separator then
@@ -174,6 +173,14 @@ local function presetStore()
 		["AccountWide:Conduits"] = settings:Get("AccountWide:Conduits"),
 	}
 
+	-- Filters
+	for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+		local setting = settings:GetFilter(filterID)
+		if app.EquipmentFilters[filterID] and setting ~= nil then
+			settingsTable[filterID] = setting
+		end
+	end
+
 	settings:Set("PresetRestore", settingsTable)
 end
 
@@ -257,6 +264,14 @@ modeButton:SetScript("OnClick", function()
 				settings:Set("AccountWide:AzeriteEssences", settings:Get("PresetRestore")["AccountWide:AzeriteEssences"])
 				settings:Set("AccountWide:Conduits", settings:Get("PresetRestore")["AccountWide:Conduits"])
 
+				-- Filters
+				for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+					local setting = settings:Get("PresetRestore")[filterID]
+					if setting ~= nil then
+						settings:SetFilter(filterID, setting)
+					end
+				end
+
 				-- Reset our preset storage
 				settings:Set("PresetRestore", {})
 
@@ -327,6 +342,11 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("CC:SL_COV_NFA", false)
 			settings:Set("CC:SL_COV_VEN", false)
 
+			-- Filters
+			for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+				settings:SetFilter(filterID, true)
+			end
+
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
 			return MenuResponse.Close
@@ -392,6 +412,11 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("CC:SL_COV_NEC", true)
 			settings:Set("CC:SL_COV_NFA", true)
 			settings:Set("CC:SL_COV_VEN", true)
+
+			-- Filters
+			for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+				settings:SetFilter(filterID, true)
+			end
 
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
@@ -459,6 +484,11 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("CC:SL_COV_NFA", true)
 			settings:Set("CC:SL_COV_VEN", true)
 
+			-- Filters
+			for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+				settings:SetFilter(filterID, true)
+			end
+
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
 			return MenuResponse.Close
@@ -490,7 +520,7 @@ modeButton:SetScript("OnClick", function()
 			-- General Things
 			settings:Set("Thing:Achievements", true)
 			settings:Set("Thing:CharacterUnlocks", true)
-			settings:Set("Thing:Exploration", app.IsClassic)
+			settings:Set("Thing:Exploration", app.GameBuildVersion < 100000)	-- CRIEVE NOTE: For now, until Blizzard adds an exploration API that doesn't suck
 			settings:Set("Thing:FirstCrafts", true)
 			settings:Set("Thing:FlightPaths", true)
 			settings:Set("Thing:Quests", true)
@@ -525,6 +555,11 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("CC:SL_COV_NFA", true)
 			settings:Set("CC:SL_COV_VEN", true)
 
+			-- Filters
+			for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+				settings:SetFilter(filterID, true)
+			end
+
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
 			return MenuResponse.Close
@@ -554,6 +589,11 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("AccountWide:Followers", true)
 			settings:Set("AccountWide:AzeriteEssences", true)
 			settings:Set("AccountWide:Conduits", true)
+
+			-- Filters
+			for filterID = 1, 113 do	-- 113 = Bags, highest filterID in our Settings
+				settings:SetFilter(filterID, true)
+			end
 
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
@@ -590,6 +630,9 @@ modeButton:SetScript("OnClick", function()
 			settings:Set("CC:SL_COV_NEC", false)
 			settings:Set("CC:SL_COV_NFA", false)
 			settings:Set("CC:SL_COV_VEN", false)
+
+			-- Filters
+			settings:ResetFilters()
 
 			-- Close menu after clicking and refresh
 			settings:UpdateMode(1)
@@ -794,48 +837,6 @@ end)
 checkboxMainOnlyMode:SetATTTooltip(L.MAIN_ONLY_TOOLTIP)
 checkboxMainOnlyMode:AlignBelow(checkboxTransmog, 1)
 checkboxMainOnlyMode:SetScale(0.6);
-
-if app.IsClassic then
-	local checkboxQualityFilter = child:CreateCheckBox(L.ONLY_NOT_TRASH,
-	function(self)
-		self:SetChecked(settings:Get("Only:NotTrash"))
-		if not settings:Get("Thing:Transmog") and not app.MODE_DEBUG then
-			self:Disable()
-			self:SetAlpha(0.4)
-		else
-			self:Enable()
-			self:SetAlpha(1)
-		end
-	end,
-	function(self)
-		settings:Set("Only:NotTrash", self:GetChecked());
-		settings:UpdateMode(1);
-	end)
-	checkboxQualityFilter:SetATTTooltip(L.ONLY_NOT_TRASH_TOOLTIP)
-	checkboxQualityFilter:AlignAfter(checkboxMainOnlyMode)
-	checkboxQualityFilter:SetScale(0.6);
-
-	if app.GameBuildVersion < 40000 then	-- Transmog officially supported with Cataclysm.
-		local checkboxOnlyRWP = child:CreateCheckBox(L.ONLY_RWP,
-		function(self)
-			self:SetChecked(settings:Get("Only:RWP"))
-			if not settings:Get("Thing:Transmog") and not app.MODE_DEBUG then
-				self:Disable()
-				self:SetAlpha(0.4)
-			else
-				self:Enable()
-				self:SetAlpha(1)
-			end
-		end,
-		function(self)
-			settings:Set("Only:RWP", self:GetChecked());
-			settings:UpdateMode(1);
-		end)
-		checkboxOnlyRWP:SetATTTooltip(L.ONLY_RWP_TOOLTIP)
-		checkboxOnlyRWP:AlignAfter(checkboxQualityFilter)
-		checkboxOnlyRWP:SetScale(0.6);
-	end
-end
 
 -- Heirlooms aren't in the game until late Wrath Classic.
 local accwideCheckboxHeirlooms;
@@ -1114,7 +1115,7 @@ app.AddEventHandler("OnPlayerLevelUp", function()
 end);
 
 local checkboxNoSkillLevelFilter;
-if app.GameBuildVersion < 20000 then
+if app.MaximumSkillLevel then
 checkboxNoSkillLevelFilter = child:CreateCheckBox("|T1530081:0|t |c" .. app.DefaultColors.Insane .. L.FILTER_THINGS_BY_SKILL_LEVEL_CHECKBOX,
 function(self)
 	self:SetChecked(not settings:Get("Filter:BySkillLevel"))	-- Inversed, so enabled = show

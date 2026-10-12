@@ -25,18 +25,14 @@ FlatRaidFrames.pendingVisibility = nil  -- nil = no pending, true/false = pendin
 FlatRaidFrames.pendingInitialize = false
 FlatRaidFrames.pendingReinitialize = false
 
--- Debug flag
-FlatRaidFrames.debug = false
-
 -- ============================================================
 -- DEBUG UTILITIES
 -- ============================================================
 
-local function DebugPrint(...)
-    if FlatRaidFrames.debug then
-        print("|cFF00FFFF[DF FlatRaid]|r", ...)
-    end
-end
+-- Routed to the debug console's FLATRAID category. Every DebugPrint call site
+-- in this file feeds this one helper, so the console is the single place to
+-- turn them on or off.
+local DebugPrint = DF:MakeDebugPrinter("FLATRAID")
 
 -- Build groupFilter string from raidGroupVisible setting
 -- Returns e.g. "1,2,3,5,6,7" if group 4 and 8 are hidden
@@ -128,39 +124,11 @@ local function GetGrowthAnchorPoint(db)
     end
 end
 
--- Get current group roster as a lookup table
--- Returns: { [name] = true, ... }
-local function GetGroupRoster()
-    local roster = {}
-    local numMembers = GetNumGroupMembers()
-    
-    if numMembers == 0 then
-        -- Solo
-        local name = UnitName("player")
-        if name then
-            roster[name] = true
-        end
-        return roster
-    end
-    
-    local isRaid = IsInRaid()
-    for i = 1, numMembers do
-        local unit = isRaid and ("raid" .. i) or (i == 1 and "player" or "party" .. (i - 1))
-        local name = UnitName(unit)
-        if name then
-            roster[name] = true
-        end
-    end
-    
-    return roster
-end
+-- (Removed) GetGroupRoster — built a { [name] = true } lookup of the current group.
+-- No callers: flat-raid layout works from unit tokens and the header's own child
+-- list, never from a set of names. (Names are also a poor key under 12.1, where
+-- UnitName can return a secret value.)
 
--- Get player's full name (Name-Realm)
-local function GetPlayerFullName()
-    local name = UnitName("player")
-    local realm = GetRealmName()
-    return name .. "-" .. realm
-end
 
 -- ============================================================
 -- NAMELIST BUILDING
@@ -185,29 +153,24 @@ function FlatRaidFrames:BuildSortedNameList()
     local sortByClass = db.sortByClass
     local sortAlphabetical = db.sortAlphabetical
     
-    -- Melee specs by specID (for melee/ranged separation)
-    local meleeSpecs = {
-        [250] = true, [251] = true, [252] = true,  -- Death Knight
-        [577] = true, [581] = true,                 -- Demon Hunter
-        [103] = true,                               -- Druid Feral
-        [255] = true,                               -- Hunter Survival
-        [269] = true,                               -- Monk Windwalker
-        [70] = true,                                -- Paladin Ret
-        [259] = true, [260] = true, [261] = true,  -- Rogue
-        [263] = true,                               -- Shaman Enh
-        [71] = true, [72] = true,                   -- Warrior Arms/Fury
-    }
+    -- ★ ONE SHARED TABLE (Core/Config.lua). This used to be a local copy; see the
+    -- header there for the three-way disagreement it caused.
+    local meleeSpecs = DF.MELEE_SPECS
     
-    -- Class-based melee fallback (when spec not available)
-    -- Only classes whose DPS spec is always melee
-    local meleeClasses = {
-        DEATHKNIGHT = true, DEMONHUNTER = true, ROGUE = true, WARRIOR = true, PALADIN = true
-    }
+    local meleeClasses = DF.MELEE_CLASSES
     
     -- Get melee/ranged type for a unit
     local function GetMeleeRangedType(unit, role, class)
         if role ~= "DAMAGER" then return nil end
         
+        -- ☠ SAME PRIORITY AS THE HEADER PATH (Frames/Headers.lua GetMeleeRangedType):
+        -- SecureSort.specCache -> the game's inspect cache -> class fallback. This site
+        -- went straight to GetInspectSpecialization, which answers 0 until an inspect
+        -- lands, so every melee spec whose CLASS fallback is not melee -- Survival Hunter,
+        -- Feral Druid, Windwalker Monk, Retribution Paladin, Enhancement Shaman -- sorted
+        -- as RANGED in flat raid while grouped raid already had them as MELEE, then jumped
+        -- across once the inspect resolved. The persistent cache is what stops that flip,
+        -- which is precisely why the header path consults it first.
         local specID
         if UnitIsUnit(unit, "player") then
             local spec = GetSpecialization()
@@ -215,7 +178,17 @@ function FlatRaidFrames:BuildSortedNameList()
                 specID = GetSpecializationInfo(spec)
             end
         else
-            specID = GetInspectSpecialization(unit)
+            local cache = DF.SecureSort and DF.SecureSort.specCache
+            if cache then
+                local name = GetUnitName(unit, true)
+                local cached = name and cache[name]
+                if cached and cached.specID and cached.specID > 0 then
+                    specID = cached.specID
+                end
+            end
+            if not specID then
+                specID = GetInspectSpecialization(unit)
+            end
         end
         
         if specID and specID > 0 then
@@ -836,7 +809,8 @@ end
 -- it expands symmetrically from its center point
 function FlatRaidFrames:ResizeInnerContainer()
     if not self.innerContainer or not self.header then return end
-    DF:Debug("FLATRAID", "ResizeInnerContainer: recalculating")
+    -- (Removed) an entry trace. This function logs its RESULT further down, which is the
+    -- part worth having; announcing that it had started added nothing.
     
     local db = GetRaidDB()
     if not db then return end
@@ -922,7 +896,8 @@ function FlatRaidFrames:UpdateContainerSize()
         math.floor(oldW + 0.5), math.floor(oldH + 0.5),
         math.floor(containerWidth + 0.5), math.floor(containerHeight + 0.5),
         tostring(db.raidUseGroups))
-    DebugPrint("Container size:", containerWidth, "x", containerHeight)
+    -- (Removed) a restatement: the line directly above already reports both dimensions,
+    -- rounded, alongside the grouped/flat mode that produced them.
 end
 
 -- ============================================================
@@ -951,7 +926,14 @@ function FlatRaidFrames:UpdateSorting()
     end
 
     -- FrameSort integration: yield sorting to FrameSort when active
-    if DF:IsFrameSortActive() then return end
+    -- ★ SAY SO. Handing sorting to another addon is a top-tier "my sorting stopped working"
+    -- cause, and it returned in silence one line above the "UpdateSorting: starting"
+    -- heartbeat -- so the log showed neither a start nor a reason, which reads as this
+    -- function never having been called.
+    if DF:IsFrameSortActive() then
+        DF:Debug("FLATRAID", "UpdateSorting: yielding to FrameSort, not sorting here")
+        return
+    end
 
     DF:Debug("FLATRAID", "UpdateSorting: starting")
 
@@ -1090,10 +1072,6 @@ function FlatRaidFrames:UpdateSorting()
         end)
     end
 
-    -- Schedule private aura reanchor after all attribute changes settle
-    if DF.SchedulePrivateAuraReanchor then
-        DF:SchedulePrivateAuraReanchor()
-    end
 end
 
 -- Alias for backward compatibility
@@ -1151,6 +1129,15 @@ function FlatRaidFrames:SetEnabled(enabled)
     end
 
     local header = self.header
+
+    -- We are applying the visibility NOW, so any deferred request is satisfied.
+    -- Leaving it set meant a stale value survived: the combat-end drain clears it
+    -- only after several early returns (initialized / ShouldBeActive / pending
+    -- initialize / pending reinitialize), so a request queued while flat mode was
+    -- OFF could fire at the end of an unrelated combat much later and hide the
+    -- raid frames mid-fight. It also raced the header's own combat-end drain,
+    -- which shows the frames and is then immediately undone by the stale false.
+    self.pendingVisibility = nil
 
     -- Tell the grouped-mode secure position handler whether flat mode is active
     -- so it won't resize the shared raidContainer with grouped-grid dimensions
@@ -1303,18 +1290,21 @@ function FlatRaidFrames:Initialize()
         return
     end
     
-    -- Only initialize if the toggle is enabled
-    if false then -- useNewFlatRaid always true
-        DebugPrint("useNewFlatRaid is false, skipping initialization")
-        return
-    end
-    
     DebugPrint("Initializing FlatRaidFrames...")
     
     self:CreateFrames()
     self.initialized = true
-    
-    DebugPrint("Initialization complete")
+
+    -- ☠ THIS SAID "Initialization complete" UNCONDITIONALLY. CreateFrames can bail for
+    -- several reasons and leave self.header nil, and `initialized` is set regardless -- so
+    -- the log asserted success on exactly the runs that failed, and the flag then stopped
+    -- anything from retrying. A line reporting an outcome it never checked is worse than no
+    -- line: it closes the investigation at the point it should open it.
+    if self.header then
+        DebugPrint("Initialization complete")
+    else
+        DebugPrint("WARNING: initialization finished with NO HEADER - CreateFrames bailed, flat raid will not render")
+    end
 end
 
 function FlatRaidFrames:Reinitialize()
@@ -1384,7 +1374,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
                 DebugPrint("ADDON_LOADED: Conditions not met, will initialize later")
                 DebugPrint("  db:", DF.db and "yes" or "no")
                 DebugPrint("  useNewFlatRaid:", "yes (always)")
-                DebugPrint("  ShouldBeActive:", ShouldBeActive() and "yes" or "no")
+                if DF:DebugActive("FLATRAID") then
+                    DebugPrint("  ShouldBeActive:", ShouldBeActive() and "yes" or "no")
+                end
                 DebugPrint("  raidContainer:", DF.raidContainer and "yes" or "no")
             end
         end
@@ -1396,6 +1388,26 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
     -- ============================================================
     if event == "PLAYER_REGEN_ENABLED" then
         -- Handle pending initialization
+        -- ☠ A FULL (RE)INITIALISE SUPERSEDES THE SUB-UPDATES, SO CLEAR THEM.
+        --
+        -- Both branches below `return` straight out of the drain, which left
+        -- pendingNameListUpdate, pendingLayoutUpdate, pendingVisibility and pendingResize
+        -- SET -- so they were not applied now, and not applied until the NEXT time combat
+        -- ended. A raid that pulled again before any of those was serviced carried stale
+        -- flags for the whole fight. The file already knew: the comment above the drain
+        -- notes it "clears it only after several early returns".
+        --
+        -- Clearing rather than processing is the correct semantic, not a shortcut:
+        -- Initialize and Reinitialize rebuild the header, the name list, the layout and
+        -- visibility from current state, so running the four afterwards would repeat work
+        -- that has just been done with the same inputs.
+        local function clearSubUpdates()
+            FlatRaidFrames.pendingNameListUpdate = nil
+            FlatRaidFrames.pendingLayoutUpdate = nil
+            FlatRaidFrames.pendingVisibility = nil
+            FlatRaidFrames.pendingResize = nil
+        end
+
         if FlatRaidFrames.pendingInitialize then
             FlatRaidFrames.pendingInitialize = nil
             if ShouldBeActive() then
@@ -1404,13 +1416,15 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
                     FlatRaidFrames:SetEnabled(true)
                 end
             end
+            clearSubUpdates()
             return
         end
-        
+
         -- Handle pending reinitialize (profile change, etc.)
         if FlatRaidFrames.pendingReinitialize then
             FlatRaidFrames.pendingReinitialize = nil
             FlatRaidFrames:Reinitialize()
+            clearSubUpdates()
             return
         end
         
@@ -1458,94 +1472,112 @@ end)
 DF:RegisterDebugSlash("DFFLATRAID", "Flat raid debug / info / reinit", false, "/dfflatraid")
 SlashCmdList["DFFLATRAID"] = function(msg)
     if msg == "debug" then
-        FlatRaidFrames.debug = not FlatRaidFrames.debug
-        print("|cFF00FFFF[DF FlatRaid]|r Debug:", FlatRaidFrames.debug and "ON" or "OFF")
-        
-    elseif msg == "info" then
+        DF:Say("Flat raid tracing is in the debug console", "enable the FLATRAID category", "NEUTRAL")
+
+    elseif msg == "info" or msg == "" then
+        -- Both halves of the flat-raid picture in one paste. These used to be
+        -- two commands: /dfflatstate dumped the container and DB settings while
+        -- /dfflatraid info dumped the header attributes. Neither was much use
+        -- without the other.
         FlatRaidFrames:DebugPrint()
-        
+
     elseif msg == "reinit" then
         if InCombatLockdown() then
-            print("|cFF00FFFF[DF FlatRaid]|r Cannot reinitialize in combat")
+            DF:Err("Cannot reinitialise flat raid frames in combat")
         else
             FlatRaidFrames:Reinitialize()
-            print("|cFF00FFFF[DF FlatRaid]|r Reinitialized")
+            DF:Say("Flat raid frames reinitialised")
         end
-        
+
     elseif msg == "test" then
-        -- Quick test - initialize and enable
-        if false then -- useNewFlatRaid always true
-            print("|cFF00FFFF[DF FlatRaid]|r Toggle is OFF. Use /dfnewflat to enable first.")
-            return
+        -- Quick test - initialize and enable.
+        -- ☠ Same combat guard as "reinit" above, and for a stronger reason: this
+        -- path does MORE secure work (Initialize + SetEnabled -> CreateFrames and
+        -- SetHeaderChildrenEventsEnabled), and header attribute writes are
+        -- protected in combat. It went unguarded while its weaker sibling was
+        -- guarded — the asymmetry was the bug, not the guard.
+        if InCombatLockdown() then
+            DF:Err("Cannot initialise flat raid frames in combat")
+        else
+            FlatRaidFrames:Initialize()
+            FlatRaidFrames:SetEnabled(true)
+            DF:Say("Flat raid initialised and enabled")
         end
-        FlatRaidFrames:Initialize()
-        FlatRaidFrames:SetEnabled(true)
-        print("|cFF00FFFF[DF FlatRaid]|r Test: Initialized and enabled")
-        
+
     else
-        print("|cFF00FFFF[DF FlatRaid]|r Commands:")
-        print("  debug - Toggle debug output")
-        print("  info - Show detailed state info")
-        print("  reinit - Reinitialize frames")
-        print("  test - Initialize and enable (for testing)")
+        local o = DF:Out("Flat Raid")
+        o:Section("Commands")
+        o:Item("(no argument) or info", "full state dump: header, container and settings")
+        o:Item("reinit", "reinitialise frames")
+        o:Item("test", "initialise and enable")
+        o:Line("Ongoing tracing is in the debug console — enable the FLATRAID category.", "NEUTRAL")
+        o:Hints("/df debug flatraid info", "/df console")
     end
 end
 
 -- Detailed state dump
 function FlatRaidFrames:DebugPrint()
-    print("|cFF00FFFF[DF FlatRaid]|r ========== State Info ==========")
-    print("  useNewFlatRaid:", "true (always)")
-    print("  initialized:", self.initialized and "true" or "false")
-    print("  debug:", self.debug and "true" or "false")
-    print("  shouldBeActive:", ShouldBeActive() and "true" or "false")
-    
-    print(" ")
-    print("  Pending updates:")
-    print("    nameList:", self.pendingNameListUpdate and "true" or "false")
-    print("    layout:", self.pendingLayoutUpdate and "true" or "false")
-    print("    visibility:", self.pendingVisibility ~= nil and tostring(self.pendingVisibility) or "none")
-    
-    print(" ")
-    if self.header then
-        print("  Header: EXISTS")
-        print("    shown:", self.header:IsShown() and "true" or "false")
-        print("    nameList:", self.header:GetAttribute("nameList") or "(nil)")
-        print("    sortMethod:", self.header:GetAttribute("sortMethod") or "(nil)")
-        print("    groupFilter:", self.header:GetAttribute("groupFilter") or "(nil)")
-        print("    point:", self.header:GetAttribute("point") or "(nil)")
-        print("    unitsPerColumn:", self.header:GetAttribute("unitsPerColumn") or "(nil)")
-        print("    maxColumns:", self.header:GetAttribute("maxColumns") or "(nil)")
-        
-        -- Count children
-        local childCount = 0
-        local shownCount = 0
+    local o = DF:Out("Flat Raid")
+    local active = ShouldBeActive()
+
+    o:Section("Module state")
+    o:Field("initialized", self.initialized, self.initialized and "GOOD" or "BAD")
+    -- Not active is a legitimate state (wrong group size, feature off), so it is
+    -- neutral rather than a fault; initialized being false while active IS a fault.
+    o:Field("should be active", active, "NEUTRAL")
+
+    local pending = self.pendingNameListUpdate or self.pendingLayoutUpdate
+        or self.pendingVisibility ~= nil
+    o:Section("Pending updates", pending and "waiting on combat end" or "none")
+    if pending then
+        o:Field("nameList", self.pendingNameListUpdate, self.pendingNameListUpdate and "WARN" or "NEUTRAL")
+        o:Field("layout", self.pendingLayoutUpdate, self.pendingLayoutUpdate and "WARN" or "NEUTRAL")
+        o:Field("visibility", self.pendingVisibility ~= nil and tostring(self.pendingVisibility) or "none",
+            self.pendingVisibility ~= nil and "WARN" or "NEUTRAL")
+    end
+
+    if not self.header then
+        o:Section("Header")
+        o:Line("missing", "BAD")
+    else
+        local childCount, shownCount = 0, 0
         for i = 1, 40 do
             local child = self.header:GetAttribute("child" .. i)
             if child then
                 childCount = childCount + 1
-                if child:IsShown() then
-                    shownCount = shownCount + 1
-                end
+                if child:IsShown() then shownCount = shownCount + 1 end
             end
         end
-        print("    children (total):", childCount)
-        print("    children (shown):", shownCount)
-    else
-        print("  Header: NIL")
+        o:Section("Header", self.header:IsShown() and "shown" or "hidden")
+        o:Field("nameList", self.header:GetAttribute("nameList") or "(none)", "NEUTRAL")
+        o:Field("sortMethod", self.header:GetAttribute("sortMethod") or "(none)", "NEUTRAL")
+        o:Field("groupFilter", self.header:GetAttribute("groupFilter") or "(none)", "NEUTRAL")
+        o:Field("point", self.header:GetAttribute("point") or "(none)", "NEUTRAL")
+        o:Field("unitsPerColumn", self.header:GetAttribute("unitsPerColumn") or "(none)", "NEUTRAL")
+        o:Field("maxColumns", self.header:GetAttribute("maxColumns") or "(none)", "NEUTRAL")
+        -- Children existing but none shown is the signature of a layout fault,
+        -- so that specific combination is the one worth colouring.
+        o:Field("children", childCount .. " total, " .. shownCount .. " shown",
+            childCount == 0 and "NEUTRAL" or (shownCount > 0 and "GOOD" or "BAD"))
     end
-    
-    print(" ")
+
     local db = GetRaidDB()
-    if db then
-        print("  DB Settings:")
-        print("    raidUseGroups:", db.raidUseGroups and "true" or "false")
-        print("    growDirection:", db.growDirection or "(nil)")
-        print("    raidPlayersPerRow:", db.raidPlayersPerRow or "(nil)")
-        print("    raidFlatPlayerAnchor:", db.raidFlatPlayerAnchor or "(nil)")
-        print("    sortSelfPosition:", db.sortSelfPosition or "(nil)")
+    if not db then
+        o:Section("Settings")
+        o:Line("raid DB missing", "BAD")
     else
-        print("  DB: NIL")
+        o:Section("Settings")
+        o:Field("raidUseGroups", db.raidUseGroups, "NEUTRAL")
+        o:Field("growDirection", db.growDirection or "(none)", "NEUTRAL")
+        o:Field("raidPlayersPerRow", db.raidPlayersPerRow or "(none)", "NEUTRAL")
+        o:Field("raidFlatFrameAnchor", db.raidFlatFrameAnchor or "(none)", "NEUTRAL")
+        o:Field("sortSelfPosition", db.sortSelfPosition or "(none)", "NEUTRAL")
     end
-    
-    print("|cFF00FFFF[DF FlatRaid]|r ================================")
+
+    -- The other half of the picture, emitted into THIS block rather than opening
+    -- its own — the two were separate commands once and the merge is only useful
+    -- if it reads as one dump.
+    if DF.DumpFlatLayoutState then DF:DumpFlatLayoutState(o) end
+
+    o:Siblings("flatraid")
 end

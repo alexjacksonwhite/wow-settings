@@ -14,7 +14,7 @@ ns.RegisterPoints(ns.EVERSONGWOODS, {
 			[40257582] = {loot={258770}, inbag=258770, minimap=true, requires=ns.conditions.AuraActive(1263972),}, -- Tarnished Safebox Key
 			color={r=0.6,g=0.6,b=1},
 		},
-		atlas="VignetteLootElite", scale=1.1,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 	[40961945] = { -- Gift of the Phoenix
 		criteria=111473, quest=93544, -- 93545 for placing
@@ -54,7 +54,7 @@ ns.RegisterPoints(ns.SILVERMOONCITY, {
 			[39828048] = {loot={265835}, minimap=true, inbag={265835, 265832, any=true},}, -- Page 3
 		},
 		vignette=7499,
-		atlas="VignetteLootElite", scale=1.1,
+		atlas="VignetteLootElite", scale=1.3,
 	},
 }, {
 	parent=true,
@@ -64,12 +64,13 @@ ns.RegisterPoints(ns.SILVERMOONCITY, {
 ns.RegisterPoints(ns.EVERSONGWOODS, {
 	-- not 100% on which vignette is which
 	[47365864] = {criteria=111480, npc=241578, vignette=6951}, -- Elrendar River Runestone, Sapmaw the Infestor
-	[38365554] = {criteria=111481, npc=244142, vignette=6954}, -- Ath'ran Runestone, Commander Viskaj
-	[61776177] = {criteria=111482, npc=244432, vignette=6955}, -- Dawnstar Spire Runestone, Hal'nok the Trampler
+	[38365554] = {criteria=111481, npc=244142, vignette=6955}, -- Ath'ran Runestone, Commander Viskaj
+	[61776177] = {criteria=111482, npc=244432, vignette=6954}, -- Dawnstar Spire Runestone, Hal'nok the Trampler
 	[41137383] = {criteria=111483, npc=246145, vignette=6959}, -- Sanctum of the Moon Runestone, Commander Gravok
 	[40481361] = {criteria=111484, npc=245611, vignette=7130}, -- Sunstrider Isle Runestone, Claw of the Void
 }, {
 	achievement=61961,
+	-- quest=96527, -- completes when you kill the boss regardless of which runestone
 	note="Charge the runestone, complete the event",
 	atlas="poi-saltherilssoiree", scale=1.2, minimap=true,
 })
@@ -90,6 +91,13 @@ ns.RegisterPoints(ns.EVERSONGWOODS, {
 
 
 -- Rares
+
+local loot_shared={
+	251788, -- Gift of Light
+	251791, -- Holy Retributor's Order
+	{257147, mount=true}, -- Cobalt Dragonhawk
+	{257156, mount=true}, -- Cerulean Hawkstrider
+}
 
 -- A Bloody Song
 ns.RegisterPoints(ns.EVERSONGWOODS, {
@@ -124,17 +132,6 @@ ns.RegisterPoints(ns.EVERSONGWOODS, {
 			ns.rewards.Currency(ns.CURRENCY_SILVERMOONCOURT, 50, {quest=94684}),
 		},
 		vignette=7300, -- Dormant Lightbloom Hydra
-	},
-	[36566407] = { -- Bloated Snapdragon
-		criteria=110169, quest=92366,
-		npc=250582,
-		loot={
-			264543, -- Snapdragon Pantaloons
-			264560, -- Sharpclaw Gauntlets
-			260647, -- Digested Human Hand
-			ns.rewards.Currency(ns.CURRENCY_SILVERMOONCOURT, 50, {quest=94685}),
-		},
-		vignette=7294,
 	},
 	[62964878] = { -- Cre'van
 		criteria=110170, quest=92391,
@@ -252,10 +249,25 @@ ns.RegisterPoints(ns.EVERSONGWOODS, {
 	},
 }, {
 	achievement=61507,
-	loot_shared={
-		251788, -- Gift of Light
-		251791, -- Holy Retributor's Order
-		{257147, mount=true}, -- Cobalt Dragonhawk
-		{257156, mount=true}, -- Cerulean Hawkstrider
+	loot_shared=loot_shared,
+})
+
+-- Bloated Snapdragon
+ns.RegisterPoints(ns.EVERSONGWOODS, {
+	-- Normal
+	[36566407] = {requires=ns.conditions.NotAreaPoi(ns.EVERSONGWOODS, 8758)},
+	-- Void invasions (8615 for the ritual site would probably also work?)
+	[37696427] = {requires=ns.conditions.AreaPoi(ns.EVERSONGWOODS, 8758)},
+}, {
+	achievement=61507,
+	criteria=110169, quest=92366,
+	npc=250582,
+	loot={
+		264543, -- Snapdragon Pantaloons
+		264560, -- Sharpclaw Gauntlets
+		260647, -- Digested Human Hand
+		ns.rewards.Currency(ns.CURRENCY_SILVERMOONCOURT, 50, {quest=94685}),
 	},
+	loot_shared=loot_shared,
+	vignette=7294,
 })

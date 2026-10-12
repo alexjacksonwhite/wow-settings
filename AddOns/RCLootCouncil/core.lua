@@ -138,6 +138,7 @@ function RCLootCouncil:OnInitialize()
 	self.currentInstanceName = ""
 	self.bossName = nil -- Updates after each encounter
 	self.lootOpen = false -- is the ML lootWindow open or closed?
+	---@type table<number, LootSlotInfo>
 	self.lootSlotInfo = {} -- Items' data currently in the loot slot. Need this because inside LOOT_SLOT_CLEARED handler, GetLootSlotLink() returns invalid link.
 	self.nonTradeables = {} -- List of non tradeable items received since the last ENCOUNTER_END
 	self.lastEncounterID = nil
@@ -146,6 +147,7 @@ function RCLootCouncil:OnInitialize()
 	---@type InstanceDataSnapshot
 	self.instanceDataSnapshot = nil -- Instance data from last encounter
 	self.restrictionsEnabled = false -- Restrictions preventing chat/addon messages
+	self.lootTableMissingTimer = nil
 
 	---@type table<string,boolean>
 	self.candidatesInGroup = {}
@@ -233,7 +235,7 @@ function RCLootCouncil:OnInitialize()
 	local numLogs = self.tVersion and 2 * self.db.global.logMaxEntries or self.db.global.logMaxEntries
 	local UtilsLog = self.Require "Utils.Log"
 	UtilsLog:InitLogging(self.db.global.log, numLogs)
-	self.Log = UtilsLog:New(nil, numLogs)
+	self.Log = UtilsLog:New()
 	self.lootDB = LibStub("AceDB-3.0"):New("RCLootCouncilLootDB")
 	--[[ Format:
 	"playerName" = {
@@ -270,7 +272,7 @@ function RCLootCouncil:OnInitialize()
 
 	-- Add logged in message in the log
 	self.Log("Logged In")
-	self:ModulesOnInitialize()
+	self:InitializeModules()
 end
 
 function RCLootCouncil:OnEnable()
@@ -338,7 +340,7 @@ function RCLootCouncil:OnEnable()
 	local filterFunc = function(_, event, msg, player, ...) return strfind(msg, "[[RCLootCouncil]]:") end
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", filterFunc)
 	self:CouncilChanged() -- Call to initialize council
-	self:ModulesOnEnable()
+	self:EnableModules()
 	-- Print unknown module versions
 	self:ScheduleTimer(function()
 		for name, module in self:IterateModules() do
@@ -642,11 +644,10 @@ function RCLootCouncil:ChatCommand(msg)
 	elseif input == "sv" or input == "saved" or input == "savedvariables" then
 		local exportFrame = self.UI:New("RCHugeExportFrame")
 		local temp = TT:Acquire("-- ", addonname, " Saved Variables\n",
-			table.concat(select(2, self.Utils:DumpLuaFormat(_G.RCLootCouncilDB or {}, "RCLootCouncilDB")), "\n"),
+			table.concat(select(2, self.Utils:DumpConfig(_G.RCLootCouncilDB or {}, "RCLootCouncilDB")), "\n"),
 			"\n\n"
 		)
-		local export = table.concat(temp)
-		TT:Release(temp)
+		local export = TT:ConcatAndRelease(temp)
 
 		if args[1] and (args[1] == "his" or args[1] == "history") then
 			if args[2] and args[2] == "only" then
@@ -655,8 +656,7 @@ function RCLootCouncil:ChatCommand(msg)
 			temp = TT:Acquire(export,
 				table.concat(select(2, self.Utils:DumpLuaFormat(_G.RCLootCouncilLootDB or {}, "RCLootCouncilLootDB")), "\n")
 			)
-			export = table.concat(temp)
-			TT:Release(temp)
+			export = TT:ConcatAndRelease(temp)
 		end
 		exportFrame.edit:SetText(export)
 		exportFrame:Show()
@@ -682,6 +682,13 @@ function RCLootCouncil:UpdateAndSendRecentTradableItem(info, count)
 	if index then
 		-- Remove from list in case we get future similar items.
 		tremove(itemsBeingGroupLooted, index)
+		return
+	end
+	if not info.link or info.link == "" then
+		if self.Utils:IsSecretValue(info.link) then
+			return self.Log:W("UpdateAndSendRecentTradableItem: info.link is secret value", info.link, info.guid, info.name)
+		end
+		self.Require "Services.ErrorHandler":ThrowSilentError("UpdateAndSendRecentTradableItem: info.link is nil")
 		return
 	end
 	local Item = self.ItemStorage:New(info.link, "temp")
@@ -727,11 +734,6 @@ function RCLootCouncil:SendAnnouncement(msg, channel, whisperTarget)
 	else
 		self.SendChatMessage(msg, self.Utils:GetAnnounceChannel(channel))
 	end
-end
-
-function RCLootCouncil:ResetReconnectRequest()
-	self.recentReconnectRequest = false
-	self.Log:d("ResetReconnectRequest")
 end
 
 function RCLootCouncil:ChatCmdAdd(args)
@@ -1199,8 +1201,9 @@ end
 -- v2.15 The current implementation ensures this only gets called when all items are cached - this function relies on that!
 function RCLootCouncil:PrepareLootTable(lootTable)
 	for ses, v in pairs(lootTable) do
+		v.string = ItemUtils:UncleanItemString(v.string)
 		local _, link, rarity, ilvl, _, _, subType, _, equipLoc, texture, _, typeID, subTypeID, bindType, _, _, _ =
-						C_Item.GetItemInfo(ItemUtils:UncleanItemString(v.string))
+						C_Item.GetItemInfo(v.string)
 		local itemID = C_Item.GetItemInfoInstant(link)
 		v.link = link
 		v.itemID = itemID
@@ -1396,8 +1399,7 @@ function RCLootCouncil:GetClassNamesFromFlag(classesFlag)
 		end
 	end
 	result[#result] = nil -- Remove last ", "
-	local text = table.concat(result, "")
-	TT:Release(result)
+	local text = TT:ConcatAndRelease(result)
 	classNamesFromFlagCache[classesFlag] = text
 	return text
 end
@@ -1556,6 +1558,7 @@ function RCLootCouncil:GetPlayerInfo()
 end
 
 function RCLootCouncil:OnGroupJoined()
+	if C_PartyInfo.IsDelveInProgress and C_PartyInfo.IsDelveInProgress() then return end
 	self:SendPlayerInfo("group")
 end
 
@@ -1668,7 +1671,7 @@ function RCLootCouncil:OnEvent(event, ...)
 				self:SnapshotInstanceData()
 			end
 		end, 5)
-
+		if C_PartyInfo.IsDelveInProgress and C_PartyInfo.IsDelveInProgress() then return end -- Don't do anything in delves
 		if isReload then
 			self.Log("Player relog...")
 
@@ -2344,6 +2347,12 @@ function RCLootCouncil:noop()
 	-- Intentionally left empty
 end
 
+function RCLootCouncil:CancelLootTableMissingTimer()
+	if self.lootTableMissingTimer then
+		self:CancelTimer(self.lootTableMissingTimer)
+		self.lootTableMissingTimer = nil
+	end
+end
 ---------------------------------------------------------------------------
 -- Custom module support funcs.
 -- @section Modules.
@@ -2461,7 +2470,7 @@ end
 ---@param text string Text to wrap.
 function RCLootCouncil:WrapTextInClassColor(class, text)
 	local color = GetClassColorObj(class)
-	return color and color:WrapTextInColorCode(text) or text
+	return color and color:WrapTextInColorCode(text or "") or text or ""
 end
 
 --- Creates a string with class icon in front of a class colored name of the player.
@@ -2928,7 +2937,7 @@ function RCLootCouncil:SubscribeToPermanentComms()
 
 		StopHandleLoot = function() self.handleLoot = false end,
 		history = function (data, sender, _, distri)
-			if distri == "GUILD" or not self.Utils:UnitIsUnit(sender, self.masterLooter) then
+			if distri ~= "GUILD" and not self.Utils:UnitIsUnit(sender, self.masterLooter) then
 				return self.Log:E(tostring(sender), "sent 'history' but was not ML!")
 			end
 			self:OnHistoryReceived(unpack(data))
@@ -2969,6 +2978,7 @@ function RCLootCouncil:OnTradeableStatusReceived(sender, reason, link)
 end
 
 function RCLootCouncil:OnSessionEndReceived(sender)
+	self:CancelLootTableMissingTimer()
 	if not self.enabled then return end
 	if self:UnitIsUnit(sender, self.masterLooter) then
 		self:Print(format(L["'player' has ended the session"], self:GetClassIconAndColoredName(self.masterLooter)))
@@ -2988,15 +2998,24 @@ local function CheckCachedLootTable(lootTable)
 	return cached
 end
 
-function RCLootCouncil:OnLootTableReceived(lt)
-	-- Send "DISABLED" response when not enabled
+local AddonDisabledCheck = function(self, lt)
 	if not self.enabled then
 		for i = 1, #lt do
 			-- target, session, response, isTier, isRelic, note, roll, link, ilvl, equipLoc, relicType, sendAvgIlvl, sendSpecID
 			self:SendResponse("group", i, "DISABLED")
 		end
-		return self.Log("Sent 'DISABLED' response to", self.masterLooter)
+		self.Log("Sent 'DISABLED' response to", self.masterLooter)
+		return true
 	end
+end
+
+function RCLootCouncil:OnLootTableReceived(lt)
+	self:CancelLootTableMissingTimer()
+	self.recentReconnectRequest = false
+	-- Send "DISABLED" response when not enabled
+	if AddonDisabledCheck(self, lt) then return	end
+
+	self.parsingLootTable = true
 
 	-- Cache items
 	if not CheckCachedLootTable(lt) then
@@ -3031,6 +3050,7 @@ function RCLootCouncil:OnLootTableReceived(lt)
 			-- target, session, response, isTier, isRelic, note, roll, link, ilvl, equipLoc, relicType, sendAvgIlvl, sendSpecID
 			self:SendResponse("group", ses, "NOTINRAID", nil, nil, nil, nil, v.link, v.ilvl, v.equipLoc, v.relic, true, true)
 		end
+		self.parsingLootTable = false
 		return
 	end
 
@@ -3045,9 +3065,14 @@ function RCLootCouncil:OnLootTableReceived(lt)
 	if self.inCombat then
 		self.UI:DelayedMinimize()
 	end
+	self.parsingLootTable = false
 end
 
 function RCLootCouncil:OnLootTableAdditionsReceived(lt)
+	self:CancelLootTableMissingTimer()
+	self.recentReconnectRequest = false
+	if AddonDisabledCheck(self, lt) then return end
+	self.parsingLootTable = true
 	-- Ensure items are cached
 	if not CheckCachedLootTable(lt) then return self:ScheduleTimer("OnLootTableAdditionsReceived", 0, lt) end
 	-- Setup the additions
@@ -3065,6 +3090,7 @@ function RCLootCouncil:OnLootTableAdditionsReceived(lt)
 	if self.inCombat then
 		self.UI:DelayedMinimize()
 	end
+	self.parsingLootTable = false
 end
 
 function RCLootCouncil:OnMLDBReceived(input)
@@ -3112,6 +3138,7 @@ function RCLootCouncil:DoReroll(lt)
 end
 
 function RCLootCouncil:OnReRollReceived(sender, lt)
+	if AddonDisabledCheck(self, lt) then return end
 	self:Print(format(L["'player' has asked you to reroll"], self:GetClassIconAndColoredName(sender)))
 	self:DoReroll(lt)
 end
@@ -3119,6 +3146,7 @@ end
 ---@param candidates string[] List of transmittable player GUIDs of candidates that should reroll.
 ---@param lt LootTable
 function RCLootCouncil:OnNewReRollReceived(sender, candidates, lt)
+	if AddonDisabledCheck(self, lt) then return end
 	if not tContains(candidates, self.player:GetForTransmit()) then
 		self.Log:D("We are not in the reRoll candidate list")
 		return
@@ -3129,18 +3157,20 @@ end
 
 function RCLootCouncil:OnLootAckReceived()
 	-- If we receive a lootAck, but we don't have lootTable, then something's wrong!
-	-- REVIEW Is this still needed?
-	if not lootTable or #lootTable == 0 then
+	if not self.parsingLootTable and (not lootTable or #lootTable == 0) then
 		self.Log:d("!!!! We got an lootAck without having lootTable!!!!")
 		if not self.masterLooter then -- Extra sanity check
 			return self.Log:d("We don't have a ML?!")
 		end
-		if not self.recentReconnectRequest then -- we don't want to do it too often!
+		if self.lootTableMissingTimer or self.recentReconnectRequest then return end -- Timer already started
+		if self.isMasterLooter then return self.Log:E "ML missing lootTable?!" end
+
+		self.Log:D("Starting reconnect timer")
+		self.lootTableMissingTimer = self:ScheduleTimer(function()
 			self:Send(self.masterLooter, "reconnect")
 			self.recentReconnectRequest = true
-			self:ScheduleTimer("ResetReconnectRequest", 5) -- 5 sec break between each try
 			self.Log:d("Sent Reconnect Request")
-		end
+		end, 10)
 	end
 end
 
@@ -3184,6 +3214,10 @@ end
 function RCLootCouncil:GetEJLatestInstanceID()
 	local numTiers = EJ_GetNumTiers()
 	if numTiers == 0 then return end
+	-- EJ_SelectTier() overwrites the "EJSelectedTier" cvar, which is how the Adventure Guide
+	-- remembers the player's selected season/expansion across login and reload. Save it here
+	-- and restore it once we're done, so we don't clobber the player's own selection.
+	local previousTier = EJ_GetCurrentTier()
 	EJ_SelectTier(numTiers - (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and 1 or 0)) -- Last tier is Mythic+
 	local index = 1
 	local instanceId = EJ_GetInstanceByIndex(index, true)
@@ -3196,6 +3230,10 @@ function RCLootCouncil:GetEJLatestInstanceID()
 		else
 			index = nil
 		end
+	end
+
+	if previousTier and previousTier > 0 then
+		EJ_SelectTier(previousTier)
 	end
 
 	if not instanceId then instanceId = 1190 end -- default to Castle Nathria if no ID is found
@@ -3269,3 +3307,6 @@ do -- fix player chache
 	end,
 	})
 end
+
+---@deprecated 6/7/2026
+function RCLootCouncil:ResetReconnectRequest() end

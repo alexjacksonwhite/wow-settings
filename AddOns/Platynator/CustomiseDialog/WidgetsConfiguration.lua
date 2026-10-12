@@ -110,11 +110,15 @@ local function GetLabelsValuesBorders()
 
   for _, key in ipairs(assets) do
     if not addonTable.Assets.BarBordersSliced[key] then
-      local file = LSM:Fetch("nineslice", LSM:Fetch("ninesliceborder", key).nineslice).file
-      local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t [Custom] " .. key
+      local border = LSM:Fetch("ninesliceborder", key)
+      local slice = LSM:Fetch("nineslice", border.nineslice)
+      if slice then
+        local file = slice.file
+        local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t [Custom] " .. key
 
-      table.insert(labels, text)
-      table.insert(values, key)
+        table.insert(labels, text)
+        table.insert(values, key)
+      end
     end
   end
 
@@ -1013,6 +1017,47 @@ addonTable.CustomiseDialog.WidgetsConfig = {
         entries = energyMobs,
       },
     },
+    ["threat"] = {
+      {
+        label = addonTable.Locales.GENERAL,
+        entries = {
+          {
+            label = addonTable.Locales.SHOW_PERCENT_SYMBOL,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showPercentSymbol = value
+            end,
+            getter = function(details)
+              return details.showPercentSymbol
+            end,
+          },
+          {
+            label = addonTable.Locales.ONLY_SHOW_WHEN_IN_GROUP,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showWhenGrouped = value
+            end,
+            getter = function(details)
+              return details.showWhenGrouped
+            end,
+          },
+        },
+      },
+      {
+        label = addonTable.Locales.COLORS,
+        entries = {
+          {
+            label = "",
+            kind = "autoColors",
+            lockedElements = {reaction = true},
+            setter = function() end,
+            getter = function(details)
+              return details.autoColors
+            end,
+          },
+        },
+      },
+    }
   },
   ["markers"] = {
     ["*"] = {
@@ -1366,7 +1411,28 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             end,
           },
           {
-            label = addonTable.Locales.DEFENSIVE,
+            label = addonTable.Locales.ENRAGE,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.enrage = value
+            end,
+            getter = function(details)
+              return details.filters.enrage
+            end,
+          },
+          {
+            label = addonTable.Locales.DISPELLABLE,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.dispellable = value
+            end,
+            getter = function(details)
+              return details.filters.dispellable
+            end,
+          },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.DEFENSIVE_ONLY,
             kind = "checkbox",
             setter = function(details, value)
               details.filters.defensive = value
@@ -1376,15 +1442,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             end,
             hide = addonTable.Constants.IsClassic,
           },
+          { kind = "spacer" },
           {
-            label = addonTable.Locales.DISPELLABLE,
+            label = addonTable.Locales.FILTER_FRIENDLY_ONLY_FROM_YOU,
             kind = "checkbox",
             setter = function(details, value)
-              details.filters.dispelable = value
+              details.filters.friendlyFromYou = value
             end,
             getter = function(details)
-              return details.filters.dispelable
+              return details.filters.friendlyFromYou
             end,
+            hide = addonTable.Constants.IsClassic,
           },
         }
       },
@@ -1637,6 +1705,27 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.asset
             end
           },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.USE_FIXED_COLOR,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.useSpecColors = not value
+            end,
+            getter = function(details)
+              return not details.useSpecColors
+            end
+          },
+          {
+            label = addonTable.Locales.FIXED_COLOR,
+            kind = "colorPicker",
+            setter = function(details, value)
+              details.fixedColor = value
+            end,
+            getter = function(details)
+              return details.fixedColor
+            end,
+          },
         }
       }
     },
@@ -1680,6 +1769,16 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             end,
           },
           {
+            label = addonTable.Locales.APPLY_MAIN_COLOR_TO_BACKGROUND,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.background.applyColor = value
+            end,
+            getter = function(details)
+              return details.background.applyColor
+            end,
+          },
+          {
             label = addonTable.Locales.ABSORB_COLOR,
             kind = "colorPicker",
             setter = function(details, value)
@@ -1689,7 +1788,27 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.absorb.color
             end,
           },
+          {
+            label = addonTable.Locales.APPLY_ABSORB_COLOR,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.absorb.applyColor = value
+            end,
+            getter = function(details)
+              return details.absorb.applyColor
+            end,
+          },
           { kind = "spacer" },
+          {
+            label = addonTable.Locales.SHOW_WHEN_WOW_DOES,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showWhenWowDoes = value
+            end,
+            getter = function(details)
+              return details.showWhenWowDoes
+            end,
+          },
           {
             label = addonTable.Locales.ANIMATE_X,
             kind = "checkbox",
@@ -1800,7 +1919,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
     {
       label = addonTable.Locales.SCALE,
       kind = "slider",
-      min = 1, max = 300,
+      min = 25, max = 300,
       valuePattern = "%d%%",
       setter = function(details, value)
         details.scale = value / 100
@@ -1846,7 +1965,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
     {
       label = addonTable.Locales.SCALE,
       kind = "slider",
-      min = 1, max = 300,
+      min = 25, max = 300,
       valuePattern = "%d%%",
       setter = function(details, value)
         details.scale = value / 100

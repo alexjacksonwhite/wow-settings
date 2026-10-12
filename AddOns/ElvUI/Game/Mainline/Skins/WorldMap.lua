@@ -7,9 +7,10 @@ local next = next
 local unpack = unpack
 local hooksecurefunc = hooksecurefunc
 
+local QuestSessionCommand = Enum.QuestSessionCommand
 local SessionCommand_ButtonAtlases = {
-	[Enum.QuestSessionCommand.Start] = 'QuestSharing-DialogIcon',
-	[Enum.QuestSessionCommand.Stop] = 'QuestSharing-Stop-DialogIcon'
+	[QuestSessionCommand.Start] = 'QuestSharing-DialogIcon',
+	[QuestSessionCommand.Stop] = 'QuestSharing-Stop-DialogIcon'
 }
 
 local function UpdateExecuteCommandAtlases(frame, command)
@@ -225,31 +226,42 @@ function S:WorldMapFrame()
 	QuestMapFrame.VerticalSeparator:Hide()
 	QuestMapFrame:SetScript('OnHide', S.WorldMap_QuestMapHide)
 
+	local QuestsFrame = QuestMapFrame.QuestsFrame
 	local DetailsFrame = QuestMapFrame.DetailsFrame
+	local RewardsContainer = DetailsFrame.RewardsFrameContainer
 
-	S:HandleButton(DetailsFrame.BackFrame.BackButton, true)
 	S:HandleButton(DetailsFrame.AbandonButton, true)
 	DetailsFrame.ShareButton:StripTextures() -- strip the Blizz Art around from it
 	S:HandleButton(DetailsFrame.ShareButton, true)
 	S:HandleButton(DetailsFrame.TrackButton, true)
 
 	DetailsFrame.BorderFrame:SetAlpha(0)
-	DetailsFrame.BackFrame:StripTextures()
-	DetailsFrame.BackFrame.BackButton:SetFrameLevel(5)
 	DetailsFrame.AbandonButton:SetFrameLevel(5)
 	DetailsFrame.ShareButton:SetFrameLevel(5)
 	DetailsFrame.TrackButton:SetFrameLevel(5)
 	DetailsFrame.TrackButton:Width(95)
 
-	local RewardsFrameContainer = DetailsFrame.RewardsFrameContainer
+	local BackFrame = DetailsFrame.BackFrame
+	if BackFrame then
+		BackFrame:StripTextures()
+		BackFrame.BackButton:SetFrameLevel(5)
+		S:HandleButton(BackFrame.BackButton, true)
+	end
+
+	local DetailsBg = DetailsFrame.Bg
+	if DetailsBg then
+		DetailsBg:ClearAllPoints()
+		DetailsBg:Point('TOPLEFT', 0, -41)
+		DetailsBg:Point('BOTTOMRIGHT', RewardsContainer.RewardsFrame)
+	end
+
 	if E.private.skins.parchmentRemoverEnable then
 		DetailsFrame:StripTextures(true)
-		DetailsFrame.BackFrame:StripTextures()
-		DetailsFrame:CreateBackdrop()
-		DetailsFrame.backdrop:Point('TOPLEFT', -3, 5)
-		DetailsFrame.backdrop:Point('BOTTOMRIGHT', DetailsFrame.RewardsFrame, 'TOPRIGHT', -1, -12)
 
-		RewardsFrameContainer.RewardsFrame:StripTextures()
+		DetailsFrame:CreateBackdrop('Transparent')
+		DetailsFrame.backdrop:SetAllPoints(DetailsBg)
+
+		RewardsContainer.RewardsFrame:StripTextures()
 
 		if QuestMapFrame.Background then
 			QuestMapFrame.Background:SetAlpha(0)
@@ -258,9 +270,11 @@ function S:WorldMapFrame()
 		if DetailsFrame.SealMaterialBG then
 			DetailsFrame.SealMaterialBG:SetAlpha(0)
 		end
+	elseif DetailsFrame.SealMaterialBG then
+		DetailsFrame.SealMaterialBG:SetAllPoints(DetailsBg)
 	end
 
-	local CampaignOverview = QuestMapFrame.QuestsFrame and QuestMapFrame.QuestsFrame.CampaignOverview
+	local CampaignOverview = QuestsFrame.CampaignOverview
 	if CampaignOverview then
 		S:HandleTrimScrollBar(CampaignOverview.ScrollFrame.ScrollBar)
 		CampaignOverview.BorderFrame:SetAlpha(0)
@@ -295,7 +309,7 @@ function S:WorldMapFrame()
 	S:HandleTrimScrollBar(QuestScrollBar)
 
 	if E.private.skins.blizzard.tooltip then
-		TT:SetStyle(QuestMapFrame.QuestsFrame.StoryTooltip)
+		TT:SetStyle(QuestsFrame.StoryTooltip)
 	end
 
 	S:HandleTrimScrollBar(_G.QuestMapDetailsScrollFrame.ScrollBar)
@@ -382,13 +396,15 @@ function S:WorldMapFrame()
 	}
 
 	local function PositionQuestTab(tab, _, _, _, x, y)
-		if x ~= 10 or y ~= -10 then
-			tab:SetPoint('TOPLEFT', QuestMapFrame, 'TOPRIGHT', 10, -10)
+		local X, Y = 1, 0
+		if x ~= X or y ~= Y then
+			tab:ClearAllPoints()
+			tab:SetPoint('TOPLEFT', QuestMapFrame, 'TOPRIGHT', X, Y)
 		end
 	end
 
-	local function PositionTabIcons(icon, _, anchor)
-		if anchor then
+	local function PositionTabIcons(icon, point, anchor)
+		if anchor and point ~= 'CENTER' then
 			icon:SetPoint('CENTER')
 		end
 	end
@@ -399,7 +415,7 @@ function S:WorldMapFrame()
 
 		if i == 1 then
 			tab:ClearAllPoints()
-			tab:SetPoint('TOPLEFT', QuestMapFrame, 'TOPRIGHT', 10, -10)
+			tab:SetPoint('TOPLEFT', QuestMapFrame, 'TOPRIGHT', 11, 24)
 
 			hooksecurefunc(tab, 'SetPoint', PositionQuestTab)
 		end
@@ -421,17 +437,14 @@ function S:WorldMapFrame()
 			tab.SelectedTexture:SetAllPoints()
 		end
 
-		for _, region in next, { tab:GetRegions() } do
-			if region:IsObjectType('Texture') and region:GetAtlas() == 'QuestLog-Tab-side-Glow-hover' then
-				region:SetColorTexture(1, 1, 1, 0.3)
-				region:SetAllPoints()
-			end
+		if tab.HighlightTexture then
+			tab.HighlightTexture:SetColorTexture(1, 1, 1, 0.3)
+			tab.HighlightTexture:SetAllPoints()
 		end
-	end
 
-	if QuestMapFrame.QuestsTab then
-		QuestMapFrame.QuestsTab:ClearAllPoints()
-		QuestMapFrame.QuestsTab:Point('TOPLEFT', QuestMapFrame, 'TOPRIGHT', 1, 2)
+		if tab.TabGlow then
+			tab.TabGlow:SetAlpha(0)
+		end
 	end
 
 	local EventsFrame = QuestMapFrame.EventsFrame

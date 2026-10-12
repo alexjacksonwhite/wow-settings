@@ -34,8 +34,11 @@ ns.RegisterPoints(388, { -- Townlong Steppes
         quest=nil,
         criteria=21080,
         npc=50355,
+        loot={
+            87218, -- Big Bag of Arms
+        },
     },
-    [41807860] = { -- Lith'ik the Stalker +2
+    [41807860] = { -- Lith'ik the Stalker
         quest=nil,
         criteria=21066,
         npc=50734,
@@ -47,6 +50,9 @@ ns.RegisterPoints(388, { -- Townlong Steppes
         quest=nil,
         criteria=21101,
         npc=50333,
+        loot={
+            87219, -- Huge Bag of Herbs
+        },
     },
     [53806340] = { -- Norlaxx
         quest=nil,
@@ -60,6 +66,9 @@ ns.RegisterPoints(388, { -- Townlong Steppes
         quest=nil,
         criteria=21094,
         npc=50791,
+        loot={
+            87223, -- Big Bag of Skins
+        },
     },
     [67607420] = { -- The Yowler
         quest=nil,
@@ -79,6 +88,14 @@ ns.RegisterPoints(388, { -- Townlong Steppes
     },
 }, {
     achievement=7439, -- Glorious!
+    loot_shared={
+        87217, -- Small Bag of Goods
+        87622, -- Yoke of Niuzao
+        87623, -- Razor-Sharp Chitin Choker
+        87624, -- Yaungol Mist-Shaman's Amulet
+        87625, -- Congealed Mist Amulet
+        87626, -- Suna's Shattered Locket
+    },
 })
 ns.RegisterPoints(388, { -- Townlong Steppes
     [36408540] = { -- Zandalari Warbringer
@@ -89,16 +106,14 @@ ns.RegisterPoints(388, { -- Townlong Steppes
             {94229,mount=535,}, -- Reins of the Slate Primordial Direhorn
             {94231,mount=536,}, -- Reins of the Jade Primordial Direhorn
         },
+        loot_shared=ns.zandalari_loot,
         atlas="VignetteKillElite", scale=1.2,
         vignette=163,
     },
-    [48808460] = { -- Zandalari Warscout +4
+    [48808460] = { -- Zandalari Warscout
         quest=nil,
         npc=69768,
-        loot={
-            94159, -- Small Bag of Zandalari Supplies
-            94158, -- Big Bag of Zandalari Supplies
-        },
+        loot_shared=ns.zandalari_loot,
         routes={
             {48808460, 46808960, 43609080, 40808980, 37008480, 40008040, 40407740, 44207480, 47407440, 49407320},
         },

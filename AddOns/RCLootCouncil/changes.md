@@ -1,12 +1,13 @@
 ## Changes
 
-Updated for patch 12.0.7.
+### Refactored Logging
 
-### BoEs
-
-BoEs looted during a boss fight will now be sent to the group leader after the fight ends.
+Roughly a 15 times throughput increase.
 
 ## Bugfixes
 
-- *Award later now works with group loot*
+- *Fixed using party comms in Delves before a party is made (#278).*
+- *Trading should be more stable (#281).*
+- *Fixed error involving Session Data frame and auto hiding in combat.*
+- *Starting a test and cancelling the session frame now properly clears the test flag.*
 

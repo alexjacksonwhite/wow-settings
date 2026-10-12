@@ -2,6 +2,9 @@ local addonName, DF = ...
 local L = DF.L
 local format = string.format
 
+-- Header tracing -> debug console HEADERS category (see Frames/Headers.lua).
+local headerDebug = DF:MakeDebugPrinter("HEADERS")
+
 -- ============================================================
 -- FRAMES POSITION MODULE
 -- Contains mover, grid overlay, and position panel
@@ -29,7 +32,10 @@ end
 -- Log a write to db.raidAnchorX/Y. Call BEFORE the assignment so
 -- we can capture the old value, then perform the assignment.
 function DF:LogRaidAnchorWrite(reason, newX, newY)
-    if not DF.Debug then return end
+    -- ☠ DebugActive, not `DF.Debug` -- that only asked whether the function
+    -- exists, which it always does, so ShortCaller's debugstack() built a
+    -- stack string on every raid-anchor write with logging off.
+    if not DF:DebugActive("RAIDPOS") then return end
     local db = DF:GetRaidDB()
     local oldX, oldY = db and db.raidAnchorX or 0, db and db.raidAnchorY or 0
     DF:Debug("RAIDPOS", "raidAnchor WRITE [%s] @ %s : (%.1f,%.1f) -> (%.1f,%.1f)",
@@ -237,21 +243,17 @@ function DF:CreateMoverFrame()
     
     -- CRITICAL: Ensure container exists before creating mover
     if not DF.container then
-        print("|cFFFF0000[DF Position]|r Cannot create mover - DF.container doesn't exist!")
+        DF:Err("Cannot create mover - DF.container doesn't exist!")
         return
     end
     
     local mover = CreateFrame("Frame", "DandersFramesMover", DF.container, "BackdropTemplate")
     mover:SetAllPoints(DF.container)
     mover:SetFrameStrata("MEDIUM")  -- Same strata as unit frames; level 100 renders above them
-    mover:SetFrameLevel(100)        -- Unit frame children are level 1-4; keeps us above them
-    mover:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
-    })
-    mover:SetBackdropColor(0.2, 0.6, 1.0, 0.3)
-    mover:SetBackdropBorderColor(0.2, 0.6, 1.0, 0.8)
+    mover:SetFrameLevel(100)        -- Unit frame children reach ~parent+70 (AD Frame Level max); 100 clears them
+    -- This is the party container's mover (raid has its own in Frames/Init.lua),
+    -- so it pins the party pole rather than following the selected mode.
+    DF.GUI:CreateMoverBackdrop(mover, { isRaid = false })
     mover:EnableMouse(true)
     mover:SetMovable(true)
     mover:RegisterForDrag("LeftButton")
@@ -361,8 +363,8 @@ function DF:CreateMoverFrame()
             DF.testPartyContainer:SetPoint("CENTER", UIParent, "CENTER", x / frameScale, y / frameScale)
         end
 
-        -- Save position
-        db.anchorPoint = "CENTER"
+        -- Save position. (No anchorPoint write: it was read nowhere -- the anchor is
+        -- the literal "CENTER" at every SetPoint that matters.)
         db.anchorX = x
         db.anchorY = y
 
@@ -405,7 +407,12 @@ local function RefreshPermMoverActions()
     UNLOCK_FRAMES     = { label = L["Unlock Frames"],              combatSafe = false, fn = function(mode)
         if mode == "raid" then DF:UnlockRaidFrames() else DF:UnlockFrames() end
     end },
-    TOGGLE_TEST       = { label = L["Toggle Test Mode"],           combatSafe = false, fn = function() if DF.ToggleTestMode then DF:ToggleTestMode() end end },
+    TOGGLE_TEST       = { label = L["Toggle Test Mode"],           combatSafe = false, fn = function()
+        -- Test mode lives in the companion; a mover button is a deliberate
+        -- action, so load it rather than silently do nothing.
+        if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then return end
+        if DF.ToggleTestMode then DF:ToggleTestMode() end
+    end },
     SWITCH_PROFILE    = { label = L["Quick Switch Profile"],       combatSafe = false, fn = function(mode, handle) DF:ShowPermanentMoverProfilePopup(handle) end },
     SWITCH_CC_PROFILE = { label = L["Quick Switch CC Profile"],    combatSafe = false, fn = function(mode, handle) DF:ShowPermanentMoverCCProfilePopup(handle) end },
     CYCLE_PROFILE     = { label = L["Cycle Next Profile"],         combatSafe = false, fn = function() DF:CycleNextProfile() end },
@@ -415,7 +422,7 @@ local function RefreshPermMoverActions()
         db.soloMode = not db.soloMode
         DF:UpdateAllFrames()
         if DF.UpdateDefaultPlayerFrame then DF:UpdateDefaultPlayerFrame() end
-        print("|cff00ff00DandersFrames:|r " .. format(L["Solo mode %s"], db.soloMode and L["enabled"] or L["disabled"]))
+        DF:Say(format(L["Solo mode %s"], db.soloMode and L["enabled"] or L["disabled"]))
     end },
     RELOAD_UI         = { label = L["Reload UI"],                  combatSafe = true,  fn = function() ReloadUI() end },
     RESET_POSITION    = { label = L["Reset Position"],             combatSafe = false, fn = function() DF:ResetPosition() end },
@@ -464,7 +471,7 @@ function DF:CycleNextCCProfile()
             local nextName = profiles[(i % #profiles) + 1]
             CC:SetActiveProfile(nextName)
             CC:ApplyBindings()
-            print("|cff00ff00DandersFrames:|r " .. format(L["Click-cast profile: %s"], nextName))
+            DF:Say(format(L["Click-cast profile: %s"], nextName))
             return
         end
     end
@@ -507,8 +514,7 @@ function DF:CreatePermanentMoverPopup()
 
     -- Apply GUI scale
     popup:SetScript("OnShow", function(self)
-        local guiScale = DF.db and DF.db.party and DF.db.party.guiScale or 1.0
-        self:SetScale(guiScale)
+        self:SetScale(DF:GetWindowState().scale or 1.0)
         self.closer:Show()
     end)
 
@@ -528,11 +534,8 @@ function DF:CreatePermanentMoverPopup()
             if not btn then
                 btn = CreateFrame("Button", nil, self, "BackdropTemplate")
                 btn:SetSize(btnWidth, btnHeight)
-                btn:SetBackdrop({
-                    bgFile = "Interface\\Buttons\\WHITE8x8",
-                    edgeFile = "Interface\\Buttons\\WHITE8x8",
-                    edgeSize = 1,
-                })
+                -- Selected/unselected colours are pushed below on every refresh.
+                DF.GUI:CreateElementBackdrop(btn)
                 btn.text = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
                 btn.text:SetPoint("LEFT", 8, 0)
                 btn.check = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -620,7 +623,7 @@ function DF:ShowPermanentMoverCCProfilePopup(anchorFrame)
     popup:Populate(L["Click-Cast Profiles"], profiles, current, function(name)
         CC:SetActiveProfile(name)
         CC:ApplyBindings()
-        print("|cff00ff00DandersFrames:|r " .. format(L["Click-cast profile: %s"], name))
+        DF:Say(format(L["Click-cast profile: %s"], name))
     end, ar, ag, ab)
 
     popup:ClearAllPoints()
@@ -644,11 +647,10 @@ function DF:CreatePermanentMover(container, mode)
     handle:SetSize(db.permanentMoverWidth or 20, db.permanentMoverHeight or 20)
     handle:SetFrameStrata("MEDIUM")
     handle:SetFrameLevel(100)
-    handle:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-    })
+    -- Chrome only, NOT CreateMoverBackdrop: this handle's colour is a user setting
+    -- (permanentMoverColor) with its own hover/in-combat lifecycle in
+    -- ApplyHandleColors below, so it must not take the theme hue.
+    DF.GUI:CreateElementBackdrop(handle, { edgeSize = 1 })
 
     -- Store colors on handle from DB
     local color = db.permanentMoverColor or {r = 0.45, g = 0.45, b = 0.95}
@@ -866,7 +868,7 @@ function DF:CreatePermanentMover(container, mode)
         local action = actionKey and DF.PERM_MOVER_ACTIONS[actionKey]
         if action and action.fn then
             if InCombatLockdown() and not action.combatSafe then
-                print("|cff00ff00DandersFrames:|r " .. L["Cannot use this action in combat."])
+                DF:Say(L["Cannot use this action in combat."])
                 return
             end
             action.fn(mode, self)
@@ -1195,10 +1197,23 @@ function DF:UpdatePermanentMoverVisibility()
                 end
                 DF.permanentRaidMover.ApplyHandleColors(false)
             end
-            DF.raidContainer:SetMovable(true)
+            -- ☠ PROTECTED IN COMBAT -- and ONLY on the raid side. DF.raidContainer is
+            -- built from SecureFrameTemplate (Init.lua / Headers.lua); DF.container is a
+            -- plain Frame, which is why the party block above needs no guard and this one
+            -- does. Both calls raised a blocked action any time this ran during combat.
+            --
+            -- ⚠ Guard the two CALLS, not the function. This function is deliberately
+            -- combat-aware -- `inCombat and db.permanentMoverHideInCombat` above is the
+            -- whole point of the hide-in-combat option -- so an early return would kill
+            -- the feature it is being called to deliver. Movability is a no-op in combat
+            -- anyway (the drag handler cannot reposition a secure frame mid-fight), and
+            -- the next out-of-combat call restores the correct state.
+            if not inCombat then
+                DF.raidContainer:SetMovable(true)
+            end
         else
             DF.permanentRaidMover:Hide()
-            if db.raidLocked and not db.permanentMover then
+            if db.raidLocked and not db.permanentMover and not inCombat then
                 DF.raidContainer:SetMovable(false)
             end
         end
@@ -1237,14 +1252,12 @@ function DF:CreateGridOverlay()
         end
         grid.lines = {}
         
-        -- Get db based on current position panel mode
-        local db
-        if DF.positionPanelMode == "raid" then
-            db = DF:GetRaidDB()
-        else
-            db = DF:GetDB()
-        end
-        local gridSize = db.gridSize or 20
+        -- ☠ ALWAYS THE PARTY DB -- gridSize is party-wide (the slider writes it there,
+        -- SnapToGrid and CalculateSnapPreview read it there). Branching on the panel mode
+        -- here meant the DRAWN grid could use a different spacing from the one positions
+        -- actually snap to, which is the worst of the three to have disagreed.
+        local db = DF:GetDB()
+        local gridSize = db and db.gridSize or 20
         local screenWidth, screenHeight = GetScreenWidth(), GetScreenHeight()
         local centerX, centerY = screenWidth / 2, screenHeight / 2
         
@@ -1301,13 +1314,12 @@ end
 
 -- Calculate snap position and return the grid line positions for preview
 function DF:CalculateSnapPreview(x, y, container)
-    local db
-    if DF.positionPanelMode == "raid" then
-        db = DF:GetRaidDB()
-    else
-        db = DF:GetDB()
-    end
-    local gridSize = db.gridSize or 20
+    -- ☠ ALWAYS THE PARTY DB. gridSize is party-wide -- the slider writes it there and
+    -- DF:SnapToGrid reads it there. This branch used the RAID table in raid mode, so the
+    -- red preview line and the position actually committed on release snapped to two
+    -- different grids the moment the two values diverged.
+    local db = DF:GetDB()
+    local gridSize = db and db.gridSize or 20
     local snapThreshold = gridSize / 2
 
     -- Get frame dimensions (account for scale — GetWidth/GetHeight return logical size)
@@ -1566,8 +1578,7 @@ function DF:CreatePositionPanel()
     
     -- Apply scale from settings when shown
     panel:SetScript("OnShow", function(self)
-        local guiScale = DF.db and DF.db.party and DF.db.party.guiScale or 1.0
-        self:SetScale(guiScale)
+        self:SetScale(DF:GetWindowState().scale or 1.0)
     end)
     
     -- Store for theme updates
@@ -1723,14 +1734,26 @@ function DF:CreatePositionPanel()
     posOverrideRow:Hide()
     panel.posOverrideRow = posOverrideRow
     
-    local posOverrideStar = posOverrideRow:CreateTexture(nil, "OVERLAY")
-    posOverrideStar:SetSize(12, 12)
-    posOverrideStar:SetPoint("LEFT", 0, 0)
-    posOverrideStar:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\star")
-    posOverrideStar:SetVertexColor(1, 0.8, 0.2)
-    
+    -- ☠ THE OVERRIDE MARKER IS THE DOT, NOT THE STAR. Every override control in the
+    -- addon speaks one visual language -- see GUI:CreateOverrideMarker and
+    -- GUI.OVERRIDE_MARKER_COLOR (GUI/Widgets.lua), which the settings pages and the
+    -- nav tabs all render through. This row hand-rolls its marker because it carries
+    -- its own label and Reset button rather than being a bare marker, and it was the
+    -- one site left still drawing the retired star: the drag overlay said "Position
+    -- Overridden" with a different glyph from every other overridden setting on
+    -- screen. Colour comes from the shared constant so there is one source of truth
+    -- even though the texture is drawn here.
+    -- ⚠ The star icon is NOT retired generally -- it is still the feature-callout
+    -- glyph (DandersFrames_Options/GUI/Panel.lua). Do not swap that one.
+    local overrideColor = (DF.GUI and DF.GUI.OVERRIDE_MARKER_COLOR) or { 1, 0.8, 0.2 }
+    local posOverrideDot = posOverrideRow:CreateTexture(nil, "OVERLAY")
+    posOverrideDot:SetSize(12, 12)
+    posOverrideDot:SetPoint("LEFT", 0, 0)
+    posOverrideDot:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\dot")
+    posOverrideDot:SetVertexColor(overrideColor[1], overrideColor[2], overrideColor[3])
+
     local posOverrideText = posOverrideRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    posOverrideText:SetPoint("LEFT", posOverrideStar, "RIGHT", 4, 0)
+    posOverrideText:SetPoint("LEFT", posOverrideDot, "RIGHT", 4, 0)
     posOverrideText:SetText(L["Position Overridden"])
     posOverrideText:SetTextColor(1, 0.8, 0.2)
     
@@ -1791,7 +1814,7 @@ function DF:CreatePositionPanel()
     panel.UpdatePositionOverride = function()
         -- Debug mode shows indicator
         if DF.GUI and DF.GUI.IsOverrideDebugMode and DF.GUI.IsOverrideDebugMode() then
-            posOverrideStar:Show()
+            posOverrideDot:Show()
             posOverrideText:SetText("Position (debug)")
             posResetBtn:Show()
             posOverrideRow:Show()
@@ -1847,7 +1870,15 @@ function DF:CreatePositionPanel()
             local pdb = DF:GetDB()
             if pdb then pdb.pinnedSnapToGrid = checked end
         else
-            GetPositionDB().snapToGrid = checked
+            -- ☠ THE PARTY DB, not GetPositionDB(). Grid settings are party-wide and every
+            -- reader takes them from DF:GetDB() -- SnapEnabledForPanel, DF:SnapToGrid
+            -- (whose own comment says "grid settings are party-wide"), and the checkbox
+            -- refresh in UpdatePositionPanel. GetPositionDB() resolves to the RAID db in
+            -- raid mode, so ticking Snap to Grid from the raid mover wrote a flag nothing
+            -- reads: the box flipped back off on the next panel refresh, no grid appeared,
+            -- and dragging did not snap.
+            local sdb = DF:GetDB()
+            if sdb then sdb.snapToGrid = checked end
         end
         if checked then
             if DF.gridFrame.RefreshLines then
@@ -1919,15 +1950,19 @@ function DF:CreatePositionPanel()
     panel.hideOverlayCheck = hideOverlayCheck
 
     -- Grid Size slider (shared builder; follows the mode theme).
-    -- Get/set mirror the hand-rolled version exactly: party-wide gridSize via
-    -- GetPositionDB(), which for pinned mode falls through gridSize to the party
-    -- db (only x/y are set-specific). Default 20 matches the refresh code below.
+    -- ☠ THE PARTY DB, same as snapToGrid above. The comment here used to claim
+    -- "party-wide gridSize via GetPositionDB()" -- which is false in raid mode, where
+    -- GetPositionDB() resolves to the raid table. DF:SnapToGrid reads gridSize from
+    -- DF:GetDB(), so a size set from the raid mover was written somewhere nothing reads;
+    -- worse, CalculateSnapPreview DID read the raid value, so the red preview line and the
+    -- committed position snapped to DIFFERENT grids once the two diverged.
+    -- Default 20 matches the refresh code below.
     local function getGridSize()
-        local db = GetPositionDB()
+        local db = DF:GetDB()
         return (db and db.gridSize) or 20
     end
     local function setGridSize(val)
-        local db = GetPositionDB()
+        local db = DF:GetDB()
         if db then db.gridSize = math.floor(val) end
         -- Refresh grid lines with new size
         if DF.gridFrame and DF.gridFrame:IsShown() and DF.gridFrame.RefreshLines then
@@ -2117,9 +2152,9 @@ function DF:ResetPosition()
             db.raidAnchorY = DF.savedRaidPositionY
             DF:UpdateRaidContainerPosition()
             DF:UpdatePositionPanel()
-            print("|cff00ff00DandersFrames:|r " .. L["Raid position reset."])
+            DF:Say(L["Raid position reset."])
         else
-            print("|cffff0000DandersFrames:|r " .. L["No saved position to reset to."])
+            DF:Err(L["No saved position to reset to."])
         end
     elseif DF.positionPanelMode == "party" or DF.positionPanelMode == nil then
         if DF.savedPositionX and DF.savedPositionY then
@@ -2128,9 +2163,9 @@ function DF:ResetPosition()
             db.anchorY = DF.savedPositionY
             DF:UpdateContainerPosition()
             DF:UpdatePositionPanel()
-            print("|cff00ff00DandersFrames:|r " .. L["Position reset."])
+            DF:Say(L["Position reset."])
         else
-            print("|cffff0000DandersFrames:|r " .. L["No saved position to reset to."])
+            DF:Err(L["No saved position to reset to."])
         end
     else
         -- personal / targetedList: no "previous" saved state to
@@ -2204,66 +2239,37 @@ function DF:CenterFrames()
         end
         DF:UpdateRaidContainerPosition()
         DF:UpdatePositionPanel()
-        print("|cff00ff00DandersFrames:|r " .. L["Raid frames centered."])
+        DF:Say(L["Raid frames centered."])
     else
         local db = DF:GetDB()
-        local horizontal = db.growDirection == "HORIZONTAL"
-        local growthAnchor = db.growthAnchor or "START"
-        local spacing = db.frameSpacing or 4
-        
-        -- Calculate full 5-frame size
-        local frameCount = 5
-        local totalWidth = frameCount * (db.frameWidth + spacing) - spacing
-        local totalHeight = frameCount * (db.frameHeight + spacing) - spacing
-        
-        -- Calculate offset needed to visually center the frames
-        -- The container anchor point is at CENTER of UIParent
-        -- We need to offset the container so the visual center of frames is at screen center
-        local offsetX, offsetY = 0, 0
-        
-        if horizontal then
-            -- For horizontal layout, adjust X based on growth anchor
-            if growthAnchor == "START" then
-                -- Anchor is at left edge, frames grow right
-                -- Visual center is at anchor + totalWidth/2
-                -- To center: anchor needs to be at -totalWidth/2
-                offsetX = -totalWidth / 2
-            elseif growthAnchor == "CENTER" then
-                -- Anchor is already at center of frames
-                offsetX = 0
-            elseif growthAnchor == "END" then
-                -- Anchor is at right edge, frames grow left
-                -- Visual center is at anchor - totalWidth/2
-                -- To center: anchor needs to be at +totalWidth/2
-                offsetX = totalWidth / 2
-            end
-            offsetY = 0
-        else
-            -- For vertical layout, adjust Y based on growth anchor
-            if growthAnchor == "START" then
-                -- Anchor is at top edge, frames grow down
-                -- Visual center is at anchor - totalHeight/2
-                -- To center: anchor needs to be at +totalHeight/2
-                offsetY = totalHeight / 2
-            elseif growthAnchor == "CENTER" then
-                -- Anchor is already at center of frames
-                offsetY = 0
-            elseif growthAnchor == "END" then
-                -- Anchor is at bottom edge, frames grow up
-                -- Visual center is at anchor + totalHeight/2
-                -- To center: anchor needs to be at -totalHeight/2
-                offsetY = -totalHeight / 2
-            end
-            offsetX = 0
-        end
-        
-        db.anchorX = offsetX
-        db.anchorY = offsetY
+
+        -- Centering the party is the same 0,0 write every other branch of this function
+        -- makes, and for the same reason: the container is placed by its CENTER
+        -- (UpdateContainerPosition SetPoints "CENTER" to UIParent "CENTER"), and it is
+        -- sized to the FULL five-frame extent regardless of party size -- the same
+        -- 5 * (frameWidth + spacing) - spacing this branch used to compute for itself.
+        -- A full party therefore fills the container exactly and its visual centre IS
+        -- the container centre, so the offset that centres it is zero.
+        --
+        -- ☠ What was here instead applied a growth-anchor correction: START wrote
+        -- -totalWidth/2, END wrote +totalWidth/2. That is a leftward (or rightward) drag
+        -- of half a full row -- roughly 210px at default size -- against a container
+        -- model that no longer exists, from back when the container point was the growth
+        -- edge rather than the centre. Only CENTER, which wrote 0, produced a centred
+        -- result, and CENTER is the default, which is why this survived.
+        --
+        -- Compensating for a PARTIAL party (offsetting by half the unused width) is
+        -- deliberately not done. It would make "Center" depend on who is currently
+        -- grouped, so the frames would move again as people joined -- the same
+        -- roster-dependent instability that was just removed from the raid path, which
+        -- centres the reserved area and leaves it there.
+        db.anchorX = 0
+        db.anchorY = 0
         DF:UpdateContainerPosition()
         DF:UpdatePositionPanel()
         DF:UpdateAllFrames()
         
-        print("|cff00ff00DandersFrames:|r " .. L["Frames centered on screen."])
+        DF:Say(L["Frames centered on screen."])
     end
 end
 
@@ -2299,20 +2305,32 @@ function DF:UpdateRaidContainerPosition()
     local x, y = db.raidAnchorX or 0, db.raidAnchorY or 0
     local scale = db.frameScale or 1.0
 
-    -- CENTER-anchor compensation: when raidGroupAnchor == "CENTER", the secure
-    -- positioning snippet shifts visible groups inside the container by
-    -- (totalHeight - populatedHeight) / 2 to centre the visible content. As
-    -- populated rows grow with the roster, that offset shrinks and visible
-    -- frames snap upward inside the container. We undo the visual snap by
-    -- shifting the container itself by the same magnitude. The user's saved
-    -- anchor (x, y) is preserved as the centroid of the visible content. (#867)
+    -- ☠ CENTER-anchor compensation, RETIRED 2026-08-18 -- this now always adds (0, 0).
+    -- It shifted the container to hold CENTER content still as the roster grew, against
+    -- #867. That was a workaround one layer below the real bug (the CENTER compounding,
+    -- fixed at source in 50a3e7c5), and it was actively harmful: CENTER already grows
+    -- symmetrically about the container centre, so the centroid never moved, and this
+    -- pinned the leading edge instead -- measured in game as the container and mover
+    -- dragged 316px left at Wrap 7 / Center Right / 8 groups (Krathe, 2026-08-18).
+    -- The call stays so the reasoning has one home: see ComputeRaidContainerCompensation
+    -- in Headers.lua before reinstating anything here.
     local dx, dy = 0, 0
     if DF.ComputeRaidContainerCompensation then
         dx, dy = DF:ComputeRaidContainerCompensation()
     end
+    -- Anchor To: Main Group — a CONSTANT anchor-reference shift (settings only, never
+    -- roster). NOT the retired compensation above: see ComputeRaidMainGroupAnchorOffset
+    -- in Headers.lua for the distinction and the sign rules. Container, mover and test
+    -- container all take it below, so the drag box always frames what it claims to.
+    if DF.ComputeRaidMainGroupAnchorOffset then
+        local ax, ay = DF:ComputeRaidMainGroupAnchorOffset()
+        dx, dy = dx + ax, dy + ay
+    end
     local cx, cy = x + dx, y + dy
 
-    if DF.Debug then
+    -- ☠ DebugActive, not `DF.Debug`: ShortCaller runs debugstack(), and this
+    -- fires on every raid container reposition.
+    if DF:DebugActive("RAIDPOS") then
         if dx ~= 0 or dy ~= 0 then
             DF:Debug("RAIDPOS", "UpdateRaidContainerPosition @ %s : applying (%.1f,%.1f) +comp(%.1f,%.1f) -> (%.1f,%.1f) scale=%.3f combat=%s",
                 ShortCaller(3), x, y, dx, dy, cx, cy, scale, tostring(InCombatLockdown()))
@@ -2326,25 +2344,43 @@ function DF:UpdateRaidContainerPosition()
     DF.raidContainer:ClearAllPoints()
     DF.raidContainer:SetPoint("CENTER", UIParent, "CENTER", cx / scale, cy / scale)
 
-    -- Mover/test container do NOT get the compensation: the mover represents
-    -- the user's saved position (centroid), and the test container has no
-    -- secure snippet running so populated-row drift never happens there.
+    -- ☠ MOVER AND TEST CONTAINER TAKE THE COMPENSATION TOO — all three read the one
+    -- number ComputeRaidContainerCompensation returns. The previous rule ("the mover
+    -- represents the user's saved position") kept the mover at the raw anchor while
+    -- the content sat at anchor + comp, so with Center alignment and groups-per-row
+    -- below 8 the unlock overlay drew half a group-row away from the frames it claims
+    -- to bound (Aphoex, 2026-08-15). The saved anchor is invisible to users; the
+    -- overlay's entire job is to be WHERE THE FRAMES ARE. Drag stays coherent: the
+    -- drag OnUpdate moves mover + both containers rigidly by the same raw offset, and
+    -- DragStop re-runs this function, so box and content keep one shared baseline
+    -- throughout.
+    -- ⚠ The test container now carries the comp ON THE CONTAINER, mirroring live —
+    -- the test frame calculator no longer folds it into frame offsets. One accounting
+    -- model in both modes; the calculator's testMode comp fork is retired.
     if DF.raidMoverFrame and DF.raidMoverFrame:IsShown() then
         DF.raidMoverFrame:SetScale(scale)
         DF.raidMoverFrame:ClearAllPoints()
-        DF.raidMoverFrame:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
+        DF.raidMoverFrame:SetPoint("CENTER", UIParent, "CENTER", cx / scale, cy / scale)
     end
 
     if DF.testRaidContainer then
         DF.testRaidContainer:SetScale(scale)
         DF.testRaidContainer:ClearAllPoints()
-        DF.testRaidContainer:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
+        DF.testRaidContainer:SetPoint("CENTER", UIParent, "CENTER", cx / scale, cy / scale)
     end
 end
 
 function DF:UnlockFrames()
     if InCombatLockdown() then
-        print("|cffff0000DandersFrames:|r " .. L["Cannot unlock frames during combat."])
+        DF:Err(L["Cannot unlock frames during combat."])
+        return
+    end
+
+    -- Unlocking shows test frames, and test mode lives in the load-on-demand
+    -- companion. This is a deliberate user action (/df unlock, mover button),
+    -- so load the companion rather than let the shim no-op leave the movers up
+    -- with no frames in them. Failure already reported by Ensure.
+    if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then
         return
     end
 
@@ -2352,7 +2388,7 @@ function DF:UnlockFrames()
 
     -- Ensure container exists
     if not DF.container then
-        print("|cffff0000DandersFrames:|r " .. L["Cannot unlock - container doesn't exist!"])
+        DF:Err(L["Cannot unlock - container doesn't exist!"])
         return
     end
 
@@ -2363,7 +2399,7 @@ function DF:UnlockFrames()
 
     -- Safety check - if mover still doesn't exist, abort
     if not DF.moverFrame then
-        print("|cffff0000DandersFrames:|r " .. L["Cannot unlock - failed to create mover frame!"])
+        DF:Err(L["Cannot unlock - failed to create mover frame!"])
         return
     end
     
@@ -2379,7 +2415,6 @@ function DF:UnlockFrames()
     DF.container:SetScale(scale)
 
     -- Always use CENTER anchor for positioning
-    db.anchorPoint = "CENTER"
     DF.container:ClearAllPoints()
     DF.container:SetPoint("CENTER", UIParent, "CENTER", (db.anchorX or 0) / scale, (db.anchorY or 0) / scale)
     DF.container:Show()  -- Ensure container is visible
@@ -2399,9 +2434,7 @@ function DF:UnlockFrames()
             DF.container:SetSize(frameWidth, 5 * (frameHeight + spacing) - spacing)
         end
         
-        if DF.debugHeaders then
-            print("|cFF00FF00[DF Position]|r Container size was too small, set fallback size")
-        end
+        headerDebug("Container size was too small, set fallback size")
     end
     
     DF.container:SetMovable(true)
@@ -2410,7 +2443,7 @@ function DF:UnlockFrames()
     DF.moverFrame:ClearAllPoints()
     DF.moverFrame:SetAllPoints(DF.container)
     DF.moverFrame:SetFrameStrata("MEDIUM")  -- Keeps mover below DIALOG settings GUI
-    DF.moverFrame:SetFrameLevel(100)        -- Above unit frame children (level 1-4)
+    DF.moverFrame:SetFrameLevel(100)        -- Above unit frame children (which reach ~parent+70)
     DF.moverFrame:SetAlpha(1)
     DF.moverFrame:Show()
 
@@ -2423,10 +2456,10 @@ function DF:UnlockFrames()
     end
     
     -- Debug info
-    if DF.debugHeaders then
-        print("|cFF00FF00[DF Position]|r Unlock - container size:", DF.container:GetWidth(), "x", DF.container:GetHeight())
-        print("|cFF00FF00[DF Position]|r Unlock - mover size:", DF.moverFrame:GetWidth(), "x", DF.moverFrame:GetHeight())
-        print("|cFF00FF00[DF Position]|r Unlock - mover strata:", DF.moverFrame:GetFrameStrata())
+    if DF:DebugActive("HEADERS") then
+        headerDebug("Unlock - container size:", DF.container:GetWidth(), "x", DF.container:GetHeight())
+        headerDebug("Unlock - mover size:", DF.moverFrame:GetWidth(), "x", DF.moverFrame:GetHeight())
+        headerDebug("Unlock - mover strata:", DF.moverFrame:GetFrameStrata())
     end
     
     -- Show personal targeted spells mover if enabled
@@ -2475,12 +2508,12 @@ function DF:UnlockFrames()
         DF.displayLockButton.Text:SetText(L["Lock Frames"])
     end
 
-    -- Remember whether test mode was already active before this unlock cycle.
-    -- LockFrames reads this to decide whether to keep or hide test frames.
-    DF.partyTestModeBeforeUnlock = DF.testMode
-
-    -- Enable test mode so user can position with full group visible
-    DF:ShowTestFrames(true)
+    -- Unlock claims test frames for as long as it stays unlocked, so there is a
+    -- full group to position against. It deliberately does NOT snapshot what the
+    -- user had -- that is the user's own claim, tracked separately. The old
+    -- snapshot went stale whenever test mode changed mid-session, in both
+    -- directions (see TestMode/Shim.lua).
+    DF:SetTestModeOwner("party", "unlock", true, true)   -- silent: unlock announces itself
 
     -- Sync GUI toolbar buttons
     if DF.GUI then
@@ -2491,7 +2524,7 @@ function DF:UnlockFrames()
     -- Hide permanent mover while full overlay is active
     if DF.permanentPartyMover then DF.permanentPartyMover:Hide() end
 
-    print("|cff00ff00DandersFrames:|r " .. L["Frames unlocked. Drag to move, right-click to lock."])
+    DF:Say(L["Frames unlocked. Drag to move, right-click to lock."])
 end
 
 function DF:LockFrames()
@@ -2513,6 +2546,10 @@ function DF:LockFrames()
     if DF.HideTargetedListMover then
         DF:HideTargetedListMover()
     end
+
+    -- ☠ Both hides above are UNCONDITIONAL, unlike the matching shows in
+    -- UnlockFrames which are gated on each feature's enable flag. Keep it that way:
+    -- locking must clear a mover whose feature was switched off while it was up.
 
     -- Hide pinned drag chrome (lock always hides, regardless of mode).
     if DF.PinnedFrames and DF.PinnedFrames.SetMoversShown then
@@ -2550,13 +2587,221 @@ function DF:LockFrames()
         if DF.GUI.UpdateTestButtonState then DF.GUI.UpdateTestButtonState() end
     end
 
-    -- Only disable test mode if it was not already active before the last unlock.
-    -- Preserves the user's test mode state across the lock/unlock cycle.
-    if not DF.partyTestModeBeforeUnlock then
-        DF:HideTestFrames(true)
-    end
-    DF.partyTestModeBeforeUnlock = nil
+    -- Release unlock's claim. If the user still wants a preview it stays up; if
+    -- nobody does, this is what hides it. Nothing to go stale either way.
+    DF:SetTestModeOwner("party", "unlock", false, true)  -- silent: lock announces itself
 
-    print("|cff00ff00DandersFrames:|r " .. L["Frames locked."])
+    DF:Say(L["Frames locked."])
 end
 
+-- ============================================================
+-- TARGETED MOVERS -> CURRENT UNLOCK STATE
+-- ============================================================
+-- Unlock shows these two movers (gated on each feature's enable flag) and Lock
+-- hides them, but that pass runs ONLY on the unlock/lock transition. Toggling
+-- either feature WHILE unlocked never re-ran it, so both directions were broken
+-- and in opposite ways (Aphoex, 2026-08-12):
+--
+--   enable a feature while unlocked  -> no mover appeared, so the feature was
+--                                       there but "the frames aren't movable"
+--   disable one while unlocked       -> its mover stayed on screen AND stayed
+--                                       draggable, long after the feature was off
+--
+-- One re-sync serves both, and serves any future caller that changes these flags
+-- without going through unlock/lock.
+--
+-- ⚠ Lock state is read from the main mover's visibility — the same probe the rest
+-- of this file uses. There is no separate "unlocked" flag, and inventing one here
+-- would be a second source of truth to drift from.
+function DF:RefreshTargetedMovers()
+    local unlocked = DF.moverFrame and DF.moverFrame:IsShown()
+    local db = DF:GetDB()
+
+    -- ☠ The HIDE side must be MOVER-ONLY. The compound HideTargetedListMover /
+    -- HidePersonalTargetedSpellsMover also tear down the test display, so this
+    -- sync -- which runs on every enable toggle, not just on lock/unlock -- was
+    -- killing a preview it does not own: tick Enable with frames LOCKED and test
+    -- mode on, and the bars flashed up (test mode showed them) then vanished (this
+    -- hid them). Test mode owns that display; the mover sync owns the mover. The
+    -- SHOW side stays compound: while unlocked the demo bars ARE the positioning aid.
+    if unlocked and db.personalTargetedSpellEnabled then
+        if DF.ShowPersonalTargetedSpellsMover then DF:ShowPersonalTargetedSpellsMover() end
+    elseif DF.HidePersonalTargetedSpellsMoverOnly then
+        DF:HidePersonalTargetedSpellsMoverOnly()
+    end
+
+    if unlocked and db.targetedListEnabled then
+        if DF.ShowTargetedListMover then DF:ShowTargetedListMover() end
+    elseif DF.HideTargetedListMoverOnly then
+        DF:HideTargetedListMoverOnly()
+    end
+end
+
+-- ============================================================
+-- BLIZZARD EDIT MODE — stand down while it is open
+-- ============================================================
+-- Entering /edit left DF half-dressed. The game closes DandersFramesGUI and
+-- DandersFramesTestPanel for us -- both are in UISpecialFrames -- but the position
+-- panel is NOT, so it stayed up, and behind it the grid, the movers and the test
+-- preview all kept running: two grids overlapping and fake party frames sitting on
+-- top of Blizzard's own editor. Field-reported.
+--
+-- The actual gap is that DF had no Edit Mode integration at all; the two windows
+-- that did close were closing by accident of UISpecialFrames membership.
+--
+-- Locking is the right response and needs nothing new: LockFrames/LockRaidFrames
+-- already hide the position panel, the grid, the movers and the pinned drag chrome,
+-- and release unlock's test claim.
+--
+-- ⚠ NOT restored on exit, deliberately. Blizzard's Edit Mode does not put anyone
+-- else's windows back either, and silently re-unlocking frames under someone who
+-- has just finished rearranging their UI is worse than making them click Unlock.
+local function standDownForEditMode()
+    if InCombatLockdown() then return end   -- Edit Mode is unreachable in combat; belt anyway
+
+    local partyDb = DF.GetDB and DF:GetDB()
+    if partyDb and not partyDb.locked then
+        partyDb.locked = true
+        if DF.LockFrames then DF:LockFrames() end
+    end
+
+    local raidDb = DF.GetRaidDB and DF:GetRaidDB()
+    if raidDb and not raidDb.raidLocked then
+        raidDb.raidLocked = true
+        if DF.LockRaidFrames then DF:LockRaidFrames() end
+    end
+
+    -- Drop the user's claim too, so no preview survives into Edit Mode. This also
+    -- settles the aura containers: turning test mode off hands the real data
+    -- provider back, which is what keeps Edit Mode's sample auras out of our rows
+    -- (see Frames/AuraContainer.lua -- test mode owns the provider switch while it
+    -- is running, so the usual guard stands aside for it).
+    if DF.SetTestModeOwner then
+        DF:SetTestModeOwner("party", "user", false, true)
+        DF:SetTestModeOwner("raid", "user", false, true)
+    end
+end
+
+if EventRegistry and EventRegistry.RegisterCallback then
+    EventRegistry:RegisterCallback("EditMode.Enter", standDownForEditMode, DF)
+end
+
+
+-- ============================================================
+-- POSITION TARGETS — the resolver behind the public API
+-- ============================================================
+-- Core/API.lua's DandersFrames_GetPositionTargets / GetPosition / SetPosition are thin
+-- shells over this. The logic lives HERE because POSITION_MODES is a file-local and this
+-- is the file that owns what "a position" means; API.lua stays what it already is, a
+-- documented wall of global wrappers.
+--
+-- Written for MSUF's Edit Mode (Mapko, 2026-08-06), which wants to drag DF's frames from
+-- its own editor without touching DandersFramesDB_v2.
+--
+-- ☠ THE ID SPACE IS PUBLIC THE MOMENT AN ADDON SHIPS AGAINST IT. "party", "raid",
+-- "pinned1".."pinnedN". Renaming one silently breaks an integration that has no way to
+-- detect the change — ADD ids, never rename or repurpose them.
+--
+-- ⚠ Scoped deliberately to what was asked for: party, raid, and pinned sets. The panel
+-- also moves Personal Targeted and the Targeted List, and those can be added later
+-- without breaking anyone (adding an id is safe; removing one is not). They are out of v1
+-- because each needs its own enabled-state question answered, and a public API is a bad
+-- place to guess.
+--
+-- ⚠ TWO STORAGE SHAPES behind one API. party/raid keep a flat CENTER offset in
+-- db[xField]/db[yField]; a pinned set keeps {point, x, y} nested in set.position and may
+-- ALSO be glued to the frames container (position.anchorTo), in which case x/y are a fine
+-- offset from that corner rather than a screen position. GetPosition reports anchorTo so a
+-- caller can tell the difference instead of assuming screen coordinates.
+
+local API_PINNED_PREFIX = "pinned"
+
+-- Resolve an id to everything the public wrappers need, or nil if the id is unknown /
+-- the subsystem is not loaded. Never creates anything: an id for a pinned set that does
+-- not exist resolves to nil rather than conjuring one.
+function DF:ResolvePositionTarget(id)
+    if type(id) ~= "string" then return nil end
+
+    if id == "party" or id == "raid" then
+        local mode = POSITION_MODES[id]
+        if not mode then return nil end
+        local db = mode.getDB and mode.getDB()
+        if not db then return nil end
+        return {
+            id      = id,
+            kind    = id,
+            label   = (id == "raid") and "Raid Frames" or "Party Frames",
+            enabled = true,   -- DF always manages these two; there is no per-target toggle
+            point   = "CENTER",   -- both are stored as an offset from UIParent CENTER
+            read    = function()
+                local d = mode.getDB()
+                return tonumber(d[mode.xField]) or 0, tonumber(d[mode.yField]) or 0
+            end,
+            -- ☠ RAID MUST OFFER THE WRITE TO AutoProfilesUI FIRST, exactly as the drag
+            -- handler does. While an auto layout drives the frames it OWNS the position,
+            -- and writing raidAnchorX/Y straight to the db moves the BASE anchors
+            -- underneath it — the frames do not move, and the user's base position is
+            -- quietly corrupted instead. Fall through to the base write only when the
+            -- routing declines (no active layout, or mid-edit where the preview path
+            -- captures it). This mirrors DragMover:OnDragStop — keep the two in step.
+            write   = function(x, y)
+                if id == "raid" then
+                    local routed = DF.AutoProfilesUI and DF.AutoProfilesUI.SetActiveLayoutRaidPosition
+                        and DF.AutoProfilesUI:SetActiveLayoutRaidPosition(x, y)
+                    if routed then return end
+                end
+                local d = mode.getDB()
+                d[mode.xField], d[mode.yField] = x, y
+                if mode.apply then mode.apply() end
+            end,
+        }
+    end
+
+    local setIndex = id:match("^" .. API_PINNED_PREFIX .. "(%d+)$")
+    if setIndex then
+        setIndex = tonumber(setIndex)
+        local pf = DF.PinnedFrames
+        if not (pf and pf.GetSetForPosition) then return nil end
+        if not setIndex or setIndex < 1 or setIndex > (pf.MAX_SETS or 0) then return nil end
+        local set = pf:GetSetForPosition(setIndex)
+        if not set then return nil end
+        set.position = set.position or { point = "CENTER", x = 0, y = 0 }
+        local label = pf.GetPositionPanelLabel and pf:GetPositionPanelLabel(setIndex)
+        return {
+            id       = id,
+            kind     = "pinned",
+            setIndex = setIndex,
+            label    = label or ("Pinned " .. setIndex),
+            enabled  = set.enabled and true or false,
+            point    = set.position.point or "CENTER",
+            anchorTo = set.position.anchorTo,  -- nil = free screen placement
+            read     = function()
+                local p = set.position
+                return tonumber(p.x) or 0, tonumber(p.y) or 0
+            end,
+            write    = function(x, y)
+                set.position.x, set.position.y = x, y
+                if pf.ApplySetPosition then pf:ApplySetPosition(setIndex) end
+            end,
+        }
+    end
+
+    return nil
+end
+
+-- Every target id DF currently offers, in a stable order: party, raid, then pinned sets
+-- ascending. Pinned ids appear for sets that EXIST, enabled or not — the caller decides
+-- whether to show a disabled one, and a list that changed shape when a set was toggled
+-- would be far harder to drive an editor from.
+function DF:ListPositionTargets()
+    local out = { "party", "raid" }
+    local pf = DF.PinnedFrames
+    if pf and pf.GetSetForPosition then
+        for i = 1, (pf.MAX_SETS or 0) do
+            if pf:GetSetForPosition(i) then
+                out[#out + 1] = API_PINNED_PREFIX .. i
+            end
+        end
+    end
+    return out
+end

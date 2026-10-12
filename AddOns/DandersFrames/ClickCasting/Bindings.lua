@@ -2,9 +2,9 @@ local addonName, DF = ...
 
 -- Get module namespace
 local CC = DF.ClickCast
+local L = DF.L
 
 -- Local aliases for shared constants (defined in Constants.lua)
-local DEFAULT_BINDING = CC.DEFAULT_BINDING
 
 -- Local aliases for helper functions (defined in Profiles.lua)
 local GetCombatCondition = function(b) return CC.GetCombatCondition(b) end
@@ -47,16 +47,49 @@ end
 -- Lazily create the per-frame proxy button (out of combat only). useparent-unit
 -- makes the proxy inherit the frame's real unit token (party1, raid3, ...), so
 -- targeting keeps working at any range. Returns nil if we're in combat.
+local proxyCount = 0
 function CC:EnsureClickProxy(frame)
+    -- The proxy's togglemenu runs Blizzard's misclassifying menu resolver too;
+    -- ensure the pet-menu classifier fix is hooked (no-op after first call).
+    DF:InstallUnitMenuClassifierFix()
     if frame.dfClickProxy then return frame.dfClickProxy end
+    -- Returns nil by contract (caller falls back to the @mouseover path);
+    -- the proxy is created on the next out-of-combat binding pass.
     if InCombatLockdown() then return nil end
-    local proxy = CreateFrame("Button", nil, frame, "SecureActionButtonTemplate")
+    -- GLOBAL NAME: the 12.1 macro reroute below reaches the proxy via
+    -- "/click <name> <button>", which needs a named button. Harmless pre-12.1.
+    proxyCount = proxyCount + 1
+    local proxy = CreateFrame("Button", "DFClickProxy" .. proxyCount, frame, "SecureActionButtonTemplate")
     proxy:EnableMouse(false)              -- only ever clicked programmatically
     proxy:RegisterForClicks("AnyUp")      -- fire on the up stroke (menu-safe)
     proxy:SetAttribute("useparent-unit", true)
     proxy:SetAttribute("useOnKeyDown", false)
     frame.dfClickProxy = proxy
     return proxy
+end
+
+-- ★ 12.1 PTR (build 12.1.0): SECURE_ACTIONS.click is BROKEN — Blizzard's new
+-- forbidden-aspects check calls `button:HasAnyForbiddenAspects(...)` where
+-- `button` is the mouse-button STRING, so EVERY delegated type="click" action
+-- throws "attempt to call a nil value" (SecureTemplates.lua:564; verified in the
+-- local dump AND Gethe ptr — hits Clique-style delegation addon-wide). Until
+-- Blizzard fixes it, route the delegation through SECURE_ACTIONS.macro instead:
+-- `/click <proxyName> <button>` clicks the SAME ungated proxy with identical
+-- button + held-modifier resolution, and the macro type is not in the
+-- SecureUnitButton gate's expectBinding set — so the 12.0.7 None-drop still
+-- never fires. RE-CHECK EACH PTR BUILD; delete this path once click is fixed.
+local CLICK_DELEGATE_BROKEN = select(4, GetBuildInfo()) >= 120100
+
+local CLICK_BUTTON_NAME = { ["1"] = "LeftButton", ["2"] = "RightButton",
+                            ["3"] = "MiddleButton", ["4"] = "Button4", ["5"] = "Button5" }
+-- The mouse-button name delegate:Click(button) would have received, derived from
+-- the type attribute: "ctrl-type2" -> "RightButton"; virtual "type-<vbtn>" -> "<vbtn>".
+local function ProxyClickButtonFor(typeAttr)
+    local suffix = typeAttr:match("type(.+)$")
+    if not suffix then return "LeftButton" end
+    local virtual = suffix:match("^%-(.+)$")
+    if virtual then return virtual end
+    return CLICK_BUTTON_NAME[suffix] or "LeftButton"
 end
 
 -- Route a gated action (target / togglemenu) on a DandersFrames frame through
@@ -70,13 +103,29 @@ function CC:RouteProxyAction(frame, typeAttr, clickbuttonAttr, realAction, comba
     if not proxy then
         -- In combat the proxy can't be created. Emit the (gated) direct action
         -- as a fallback; the whole binding set is reapplied after combat, which
-        -- installs the proxy and replaces this.
+        -- installs the proxy and replaces this. Record the write in the
+        -- manifest so the next clear removes it (the apply loop is combat-
+        -- guarded so this leg should be unreachable, but if it ever runs the
+        -- attribute must not escape the bookkeeping).
         frame:SetAttribute(typeAttr, realAction)
+        frame.dfWrittenAttrs = frame.dfWrittenAttrs or {}
+        frame.dfWrittenAttrs[typeAttr] = "type"
         if combatCond then AddCombatConditional(frame, typeAttr, realAction, combatCond) end
         return
     end
-    frame:SetAttribute(typeAttr, "click")
-    frame:SetAttribute(clickbuttonAttr, proxy)
+    local macrotextAttr
+    if CLICK_DELEGATE_BROKEN then
+        -- Macro reroute (see CLICK_DELEGATE_BROKEN above): same proxy, same
+        -- button/modifier resolution, but delegated via /click instead of the
+        -- broken SECURE_ACTIONS.click. Proxy fires on the up stroke (AnyUp),
+        -- which is /click's default.
+        macrotextAttr = typeAttr:gsub("type", "macrotext", 1)
+        frame:SetAttribute(typeAttr, "macro")
+        frame:SetAttribute(macrotextAttr, "/click " .. proxy:GetName() .. " " .. ProxyClickButtonFor(typeAttr))
+    else
+        frame:SetAttribute(typeAttr, "click")
+        frame:SetAttribute(clickbuttonAttr, proxy)
+    end
     if combatCond then
         -- Gate on the proxy: the frame always delegates, the proxy decides
         -- whether the action runs based on combat state.
@@ -85,7 +134,7 @@ function CC:RouteProxyAction(frame, typeAttr, clickbuttonAttr, realAction, comba
         proxy:SetAttribute(typeAttr, realAction)
     end
     frame.dfProxyRoutes = frame.dfProxyRoutes or {}
-    frame.dfProxyRoutes[#frame.dfProxyRoutes + 1] = { typeAttr = typeAttr, clickbuttonAttr = clickbuttonAttr }
+    frame.dfProxyRoutes[#frame.dfProxyRoutes + 1] = { typeAttr = typeAttr, clickbuttonAttr = clickbuttonAttr, macrotextAttr = macrotextAttr }
 end
 
 -- Clear proxy routes from a frame: wipe the frame's click/clickbutton attrs,
@@ -95,6 +144,7 @@ function CC:ClearClickProxyRoutes(frame)
         for _, r in ipairs(frame.dfProxyRoutes) do
             frame:SetAttribute(r.typeAttr, "")
             frame:SetAttribute(r.clickbuttonAttr, nil)
+            if r.macrotextAttr then frame:SetAttribute(r.macrotextAttr, nil) end
             if frame.dfClickProxy then
                 frame.dfClickProxy:SetAttribute(r.typeAttr, "")
             end
@@ -169,7 +219,6 @@ local function GetSpellDisplayInfo(baseSpellId, baseSpellName)
             local overrideInfo = C_Spell.GetSpellInfo(overrideId)
             if overrideInfo then
                 -- Debug: Log when an override is found
-                -- print("|cffff00ffDF Override:|r " .. tostring(baseSpellId) .. " -> " .. tostring(overrideId) .. " (" .. tostring(overrideInfo.name) .. ")")
                 displayName = overrideInfo.name or displayName
                 displayIcon = overrideInfo.iconID
             end
@@ -249,102 +298,70 @@ function CC:GetBindingDisplayIcon(binding)
     return QM
 end
 
--- BINDING MIGRATION
--- ============================================================
--- Migrate bindings to use root spell IDs instead of override spell IDs
--- This ensures bindings survive talent changes (e.g., Chrono Flames -> Living Flame)
-
-local MIGRATION_VERSION = 1  -- Increment this when adding new migrations
-
-function CC:MigrateBindingsToRootSpells()
-    -- Check if we have access to the saved data
-    if not DandersFrames_ClickCastDB then return end
-    
-    local _, classId = UnitClassBase("player")
-    if not classId then return end
-    
-    local classData = DandersFrames_ClickCastDB[classId]
-    if not classData or not classData.profiles then return end
-    
-    -- Check if migration already done for this class
-    local currentMigration = classData.migrationVersion or 0
-    
-    if currentMigration >= MIGRATION_VERSION then
-        return  -- Already migrated
-    end
-    
-    local totalMigrated = 0
-    
-    -- Migrate ALL profiles for this class
-    for profileName, profile in pairs(classData.profiles) do
-        if profile.bindings then
-            local profileMigrated = 0
-            
-            for i, binding in ipairs(profile.bindings) do
-                if binding.spellName and binding.spellId then
-                    -- Check if this spell has a root spell
-                    if C_Spell.GetBaseSpell then
-                        local rootId = C_Spell.GetBaseSpell(binding.spellId)
-                        if rootId and rootId ~= binding.spellId then
-                            -- Get the root spell's name
-                            local rootInfo = C_Spell.GetSpellInfo(rootId)
-                            if rootInfo and rootInfo.name then
-                                local oldName = binding.spellName
-                                
-                                -- Update binding to use root spell
-                                binding.spellName = rootInfo.name
-                                binding.spellId = rootId
-                                
-                                profileMigrated = profileMigrated + 1
-                                print("|cff33cc66DandersFrames:|r [" .. profileName .. "] Migrated '" .. oldName .. "' -> '" .. rootInfo.name .. "'")
-                            end
-                        end
-                    end
-                end
-            end
-            
-            totalMigrated = totalMigrated + profileMigrated
-        end
-    end
-    
-    -- Mark migration as complete for this class
-    classData.migrationVersion = MIGRATION_VERSION
-    
-    if totalMigrated > 0 then
-        print("|cff33cc66DandersFrames:|r Migrated " .. totalMigrated .. " binding(s) to use root spells for better talent compatibility.")
-        -- Refresh the active profile's bindings reference
-        if self.profile and self.db then
-            self.db.bindings = self.profile.bindings
-        end
-    end
-end
+-- (Removed) CC:MigrateBindingsToRootSpells — the one-time rewrite of saved
+-- bindings to root spell ids. It guarded on DandersFrames_ClickCastDB, a
+-- global that never existed (the real DB is DandersFramesClickCastingDB), so
+-- it silently no-opped for every user since it shipped. Superseded anyway:
+-- root/override resolution happens live at bind time via C_Spell.GetBaseSpell
+-- / GetOverrideSpell (see trueRootId below), so stored ids no longer need a
+-- one-shot rewrite.
 
 -- Check if a binding should be active based on load conditions
 function CC:ShouldBindingLoad(binding)
-    if not binding.enabled then return false end
-    
-    -- Check spec condition
-    if binding.loadSpec then
-        local currentSpec = GetSpecialization()
-        local specMatch = false
-        for _, specId in ipairs(binding.loadSpec) do
-            if specId == currentSpec then
-                specMatch = true
-                break
-            end
-        end
-        if not specMatch then return false end
-    end
-    
-    -- Combat conditions are checked dynamically via state drivers
-    -- For now, we apply all bindings and let the macro conditionals handle combat
-    
-    return true
+    -- Per-spec click casting is done via loadout-assigned profiles. The old
+    -- per-binding loadSpec field was config no UI ever wrote (import-only),
+    -- and reading GetSpecialization() here made the binding list silently
+    -- wrong whenever spec data was not resolved yet (cold login) -- retired
+    -- in favor of the profile system.
+    --
+    -- Combat conditions are checked dynamically via state drivers / macro
+    -- conditionals, not here.
+    --
+    -- `~= false`, NOT `not not`. A binding with no `enabled` field at all was
+    -- read three different ways: the map grouping and the special-action and
+    -- item paths all treat absent as enabled (`enabled ~= false`), while this
+    -- helper treated it as disabled. So for a key whose bindings ALL lack the
+    -- field, the spell/macro builder dropped every one, produced no macro text,
+    -- and the key got no map entry -- completely dead, while the binding list
+    -- showed it as present and enabled.
+    --
+    -- Reachable because nothing normalizes the field on the way in: the login
+    -- pass fixes up `frames`/`fallback`/`combat` but not `enabled`, and profile
+    -- import inserts bindings verbatim. Absent now means enabled everywhere,
+    -- which matches the majority of the existing paths and the UI's own
+    -- backwards-compatibility default.
+    return binding.enabled ~= false
 end
 
+-- Every modifier prefix combination we ever write, in SecureActionButtonTemplate
+-- canonical order (alt-ctrl-shift-meta). Shared by the clear paths; the apply
+-- path derives prefixes per binding via BuildModifierPrefix.
+local MODIFIER_COMBOS = {
+    "alt-", "ctrl-", "shift-", "meta-",
+    "alt-ctrl-", "alt-shift-", "alt-meta-", "ctrl-shift-", "ctrl-meta-", "shift-meta-",
+    "alt-ctrl-shift-", "alt-ctrl-meta-", "alt-shift-meta-", "ctrl-shift-meta-",
+    "alt-ctrl-shift-meta-",
+}
+
 -- Clear all click-cast bindings from a frame
-function CC:ClearBindingsFromFrame(frame)
+-- preserveSnippet: keep the frame's existing dfBindingSnippet instead of
+-- wiping it. Batched applies (ApplyBindings) pass their skipKeyboardUpdate
+-- through here: the batch rebuilds every snippet in one RefreshKeyboardBindings
+-- at the end, so wiping per-frame up front only created a window where combat
+-- could interrupt the batch and strand EVERY processed frame with an empty
+-- snippet — keyboard binds dead for the whole fight (field case 2026-07-20,
+-- LFR: a roster-driven reapply was cut off by a pull; ~40 raid frames sat
+-- snippet-less until combat end). Keeping the previous snippet is safe: it is
+-- either identical (rescan/roster reapply, the common case) or one refresh
+-- behind (profile switch), and the batch-end rebuild — deferred to combat end
+-- if interrupted — overwrites it either way.
+-- `quiet` suppresses only the per-frame INFO line, never the hovered-frame WARN.
+-- Set by the ApplyBindings sweep, which walks every registered frame: see the
+-- volume note on ApplyBindings' summary line.
+function CC:ClearBindingsFromFrame(frame, preserveSnippet, quiet)
     if not frame then return end
+    -- Combat-safe by contract: only reached from ApplyBindingsToFrameUnified,
+    -- which defers "bindingRefresh". Do not add a bare return here without one.
     if InCombatLockdown() then return end
 
     -- Check if this frame is currently being hovered
@@ -354,17 +371,13 @@ function CC:ClearBindingsFromFrame(frame)
     local frameName = frame:GetName() or "unnamed"
     if isCurrentlyHovered then
         DF:DebugWarn("CLICK", "ClearBindings on HOVERED frame %s (preserving snippet/overrides)", frameName)
-    else
+    elseif not quiet then
         DF:Debug("CLICK", "ClearBindings %s", frameName)
     end
-    
-    -- Check if this is a Blizzard frame - we need to preserve default behavior for these
-    local isBlizzardFrame = frame.dfIsBlizzardFrame == true
-    local isDandersFrame = frame.dfIsDandersFrame == true
-    
+
     -- Clear the binding snippet used by secure handlers
     -- BUT: if frame is currently hovered, DON'T clear - we want to preserve bindings
-    if not isCurrentlyHovered then
+    if not isCurrentlyHovered and not preserveSnippet then
         frame:SetAttribute("dfBindingSnippet", "")
     end
     
@@ -374,50 +387,24 @@ function CC:ClearBindingsFromFrame(frame)
         pcall(function() frame:ClearBindings() end)
     end
     
-    -- Clear applied bindings
-    if frame.dfAppliedBindings then
-        for _, attrs in pairs(frame.dfAppliedBindings) do
-            if attrs.typeAttr then frame:SetAttribute(attrs.typeAttr, "") end
-            if attrs.spellAttr then frame:SetAttribute(attrs.spellAttr, nil) end
-            if attrs.macroAttr then frame:SetAttribute(attrs.macroAttr, nil) end
-            if attrs.helpbuttonAttr then frame:SetAttribute(attrs.helpbuttonAttr, nil) end
-            if attrs.harmbuttonAttr then frame:SetAttribute(attrs.harmbuttonAttr, nil) end
+    -- Clear exactly the attributes the last apply wrote (see WriteAttr).
+    -- type attributes are cleared to "": a nil type lets the click fall
+    -- through to wildcard *type<N> attributes or Blizzard's native
+    -- interaction bindings, while an empty string suppresses both. Everything
+    -- else clears to nil. The caller (ApplyBindingsToFrameUnified) rewrites
+    -- current bindings right after, and its uncovered-base-button pass
+    -- restores target/togglemenu defaults on non-DandersFrames.
+    if frame.dfWrittenAttrs then
+        for attr, kind in pairs(frame.dfWrittenAttrs) do
+            if kind == "type" then
+                frame:SetAttribute(attr, "")
+            else
+                frame:SetAttribute(attr, nil)
+            end
         end
-        frame.dfAppliedBindings = nil
+        frame.dfWrittenAttrs = nil
     end
-    
-    -- Clear virtual button attributes (6-50 for keyboard bindings)
-    for btn = 6, 50 do
-        frame:SetAttribute("type" .. btn, "")
-        frame:SetAttribute("spell" .. btn, nil)
-        frame:SetAttribute("macro" .. btn, nil)
-        frame:SetAttribute("macrotext" .. btn, nil)
-    end
-    
-    -- Clear modifier combinations for mouse buttons (1-5)
-    -- Order must be: alt-ctrl-shift-meta (per WoW SecureActionButtonTemplate)
-    -- Only DandersFrames should have base type1/type2 cleared.
-    -- Blizzard frames AND third-party addon frames (QUI, ElvUI, etc.) must preserve
-    -- their base type1/type2 so click-to-target continues to work.
-    local modifiers
-    if isDandersFrame then
-        -- For DandersFrames, clear everything including base bindings
-        modifiers = {"alt-", "ctrl-", "shift-", "meta-", "alt-ctrl-", "alt-shift-", "alt-meta-", "ctrl-shift-", "ctrl-meta-", "shift-meta-", "alt-ctrl-shift-", "alt-ctrl-meta-", "alt-shift-meta-", "ctrl-shift-meta-", "alt-ctrl-shift-meta-", ""}
-    else
-        -- For Blizzard and third-party frames, only clear modifier combinations, not base button bindings
-        modifiers = {"alt-", "ctrl-", "shift-", "meta-", "alt-ctrl-", "alt-shift-", "alt-meta-", "ctrl-shift-", "ctrl-meta-", "shift-meta-", "alt-ctrl-shift-", "alt-ctrl-meta-", "alt-shift-meta-", "ctrl-shift-meta-", "alt-ctrl-shift-meta-"}
-    end
-    local buttons = {"1", "2", "3", "4", "5"}
-    
-    for _, mod in ipairs(modifiers) do
-        for _, btn in ipairs(buttons) do
-            frame:SetAttribute(mod .. "type" .. btn, "")
-            frame:SetAttribute(mod .. "spell" .. btn, nil)
-            frame:SetAttribute(mod .. "macro" .. btn, nil)
-            frame:SetAttribute(mod .. "macrotext" .. btn, nil)
-        end
-    end
-    
+
     -- BUG #10 / #860 FIX: Unregister any combat-conditional attribute drivers.
     if frame.dfAttrDriverList then
         for _, attr in ipairs(frame.dfAttrDriverList) do
@@ -435,67 +422,156 @@ function CC:ClearBindingsFromFrame(frame)
     end
 end
 
--- Restore Blizzard default click behavior to a frame
-function CC:RestoreBlizzardDefaults(frame)
-    if not frame then return end
-    if InCombatLockdown() then return end
-    
-    -- Clear any custom bindings tracking first
-    frame.dfAppliedBindings = nil
-
-    -- 12.0.7 gate workaround: drop any proxy click-action routes too.
-    self:ClearClickProxyRoutes(frame)
-
-    -- Clear ALL modifier combinations we may have set (but NOT the base type1/type2)
-    -- Order must be: alt-ctrl-shift-meta (per WoW SecureActionButtonTemplate)
-    local modifiers = {"alt-", "ctrl-", "shift-", "meta-", "alt-ctrl-", "alt-shift-", "alt-meta-", "ctrl-shift-", "ctrl-meta-", "shift-meta-", "alt-ctrl-shift-", "alt-ctrl-meta-", "alt-shift-meta-", "ctrl-shift-meta-", "alt-ctrl-shift-meta-"}
-    local buttons = {"1", "2", "3", "4", "5"}
-    
-    for _, mod in ipairs(modifiers) do
-        for _, btn in ipairs(buttons) do
+-- Last-resort full attribute scrub. The normal clear paths walk the
+-- dfWrittenAttrs manifest; this sweeps every modifier/button combination we
+-- could ever have written, for recovery when the manifest is suspected wrong
+-- (it is plain Lua bookkeeping, so that means a code bug -- but binding state
+-- has burned us enough times to keep the escape hatch). Reached only from
+-- /dfccglobal scrub; NOT from the automatic repair path, because a scrub
+-- without an immediate reapply strips every mouse binding on the frame.
+function CC:ScrubAllClickAttributes(frame)
+    if not frame or InCombatLockdown() then return end
+    local combos = { "" }
+    for _, m in ipairs(MODIFIER_COMBOS) do combos[#combos + 1] = m end
+    for _, mod in ipairs(combos) do
+        for btn = 1, 5 do
             frame:SetAttribute(mod .. "type" .. btn, nil)
             frame:SetAttribute(mod .. "spell" .. btn, nil)
             frame:SetAttribute(mod .. "macro" .. btn, nil)
             frame:SetAttribute(mod .. "macrotext" .. btn, nil)
+            frame:SetAttribute(mod .. "unit" .. btn, nil)
+            frame:SetAttribute(mod .. "clickbutton" .. btn, nil)
         end
     end
-    
-    -- Clear non-modified buttons 3, 4, 5 (but not 1 and 2 which we'll set to defaults)
-    for _, btn in ipairs({"3", "4", "5"}) do
-        frame:SetAttribute("type" .. btn, nil)
-        frame:SetAttribute("spell" .. btn, nil)
-        frame:SetAttribute("macro" .. btn, nil)
-        frame:SetAttribute("macrotext" .. btn, nil)
+    -- The numeric sweep above only reaches <mod>type1..5 style mouse slots.
+    -- Keyboard and scroll binds live in NAMED slots (type-<vbtn>,
+    -- macrotext-<vbtn>, unit-<vbtn>, clickbutton-<vbtn>) whose names cannot be
+    -- enumerated, so the manifest is the only record of them. Clearing it before
+    -- discarding it matters: dropping the manifest first ORPHANED those
+    -- attributes, leaving them set with no record for any later clear to find --
+    -- precisely the state this last-resort escape hatch exists to undo.
+    if frame.dfWrittenAttrs then
+        for attr in pairs(frame.dfWrittenAttrs) do
+            frame:SetAttribute(attr, nil)
+        end
     end
-    
-    -- Also clear spell/macro for buttons 1 and 2
-    frame:SetAttribute("spell1", nil)
-    frame:SetAttribute("spell2", nil)
-    frame:SetAttribute("macro1", nil)
-    frame:SetAttribute("macro2", nil)
-    frame:SetAttribute("macrotext1", nil)
-    frame:SetAttribute("macrotext2", nil)
-    
-    -- Clear virtual button attributes (6-50 for keyboard bindings)
-    for btn = 6, 50 do
-        frame:SetAttribute("type" .. btn, nil)
-        frame:SetAttribute("spell" .. btn, nil)
-        frame:SetAttribute("macro" .. btn, nil)
-        frame:SetAttribute("macrotext" .. btn, nil)
+    frame.dfWrittenAttrs = nil
+    -- And the hover-key snippet, which is where keyboard binds are actually
+    -- applied from; leaving it set meant the next hover re-applied them.
+    frame:SetAttribute("dfBindingSnippet", "")
+    if frame.dfAttrDriverList then
+        for _, attr in ipairs(frame.dfAttrDriverList) do
+            UnregisterAttributeDriver(frame, attr)
+        end
+        frame.dfAttrDriverList = nil
     end
+    self:ClearClickProxyRoutes(frame)
+    pcall(ClearOverrideBindings, frame)
+end
+
+-- Restore Blizzard default click behavior to a frame
+function CC:RestoreBlizzardDefaults(frame)
+    if not frame then return end
+    -- Combat-safe by contract: callers (ApplyBindingsToFrameUnified,
+    -- UnregisterFrame) defer on our behalf.
+    if InCombatLockdown() then return end
     
+    -- 12.0.7 gate workaround: drop any proxy click-action routes too.
+    self:ClearClickProxyRoutes(frame)
+
+    -- Clear exactly the attributes the last apply wrote (see WriteAttr).
+    -- nil semantics here (not ""): the base type1/type2 defaults are written
+    -- right below, and everything else should fall back to Blizzard behavior.
+    if frame.dfWrittenAttrs then
+        -- The recorded kind is irrelevant here: handing the frame back means
+        -- everything we wrote goes to nil, so the frame's own behaviour
+        -- (restored below) and Blizzard's wildcards apply again.
+        for attr in pairs(frame.dfWrittenAttrs) do
+            frame:SetAttribute(attr, nil)
+        end
+        frame.dfWrittenAttrs = nil
+    end
+
+    -- Unregister any frame-side combat-conditional drivers. The old sweep
+    -- missed these (only ClearBindingsFromFrame handled them), so a driver
+    -- could rewrite its type attribute on the next combat transition after
+    -- the frame was restored.
+    if frame.dfAttrDriverList then
+        for _, attr in ipairs(frame.dfAttrDriverList) do
+            UnregisterAttributeDriver(frame, attr)
+        end
+        frame.dfAttrDriverList = nil
+    end
+
     -- Clear override bindings
     ClearOverrideBindings(frame)
-    
-    -- Clear the binding snippet so OnEnter won't apply any bindings
+
+    -- Clear the binding snippet so OnEnter won't apply any bindings.
+    --
+    -- If the cursor is ON this frame right now, the header still holds live
+    -- SetBindingClick overrides pointing at the attributes this function has just
+    -- nil'd, and ClearOverrideBindings(frame) above only clears the FRAME's own
+    -- overrides -- the hover binds are owner-owned, so they survive. The keys are
+    -- then eaten: no cast, and no fall-through to the action bar either, until the
+    -- cursor happens to leave. Release the header's set too.
+    if frame.IsMouseOver and frame:IsMouseOver() and CC.header then
+        pcall(ClearOverrideBindings, CC.header)
+        if CC.header.Execute then
+            pcall(function()
+                CC.header:Execute([[ mouseoverbutton = nil mouseovername = nil ]])
+            end)
+        end
+        frame:SetAttribute("dfBindingsActive", nil)
+        frame:SetAttribute("dfIsSecureMouseover", nil)
+    end
+
     frame:SetAttribute("dfBindingSnippet", "")
     
-    -- Set standard Blizzard unit frame behavior
-    -- type1 = left click = target
-    -- type2 = right click = togglemenu
-    frame:SetAttribute("type1", "target")
-    frame:SetAttribute("type2", "togglemenu")
-    
+    -- Undo the modified-click suppression from ClearBlizzardClickCastFromFrame.
+    -- Those writes are deliberately NOT in the manifest (they belong to the
+    -- Blizzard-click-cast lifecycle, not to a binding apply, and manifesting
+    -- them would let a routine apply drop the suppression mid-session), so the
+    -- manifest walk above cannot reach them. Without this, every
+    -- <modifier>-type1/type2 stayed "" after unregistering and modified clicks
+    -- on Blizzard's frames kept doing nothing -- no fall-through to the
+    -- wildcard *type attributes or to Blizzard's own click-casting -- until a
+    -- reload.
+    for _, mod in ipairs(CC.BLIZZARD_SUPPRESSED_MODIFIERS) do
+        frame:SetAttribute(mod .. "type1", nil)
+        frame:SetAttribute(mod .. "type2", nil)
+    end
+
+    -- Put back what the frame actually had, not what we assume it had.
+    -- ClearBlizzardClickCastFromFrame captures type1/type2/*type1/*type2 once
+    -- before the first takeover; a table means the capture succeeded, `false`
+    -- means the client returned secret values and we fall back to Blizzard's
+    -- stock behaviour. Restoring the capture matters for third-party unit frames,
+    -- which may intentionally have no left-click target -- hardcoding
+    -- target/togglemenu rewrote their click behaviour permanently after one
+    -- register/unregister cycle.
+    local orig = frame.dfOriginalClickBindings
+    if type(orig) == "table" then
+        frame:SetAttribute("type1", orig.type1)
+        frame:SetAttribute("type2", orig.type2)
+        frame:SetAttribute("*type1", orig.starType1)
+        frame:SetAttribute("*type2", orig.starType2)
+        -- ClearBlizzardClickCastFromFrame nils these; nothing put them back, so
+        -- a frame relying on per-button unit overrides lost that for the session.
+        frame:SetAttribute("unit1", orig.unit1)
+        frame:SetAttribute("unit2", orig.unit2)
+    else
+        -- type1 = left click = target, type2 = right click = togglemenu
+        frame:SetAttribute("type1", "target")
+        frame:SetAttribute("type2", "togglemenu")
+    end
+
+    -- Put the mousewheel back the way we found it. ApplyBindingsToFrameUnified
+    -- force-enables it on every apply, so without this a frame that shipped with
+    -- the wheel disabled kept swallowing scroll events after we handed it back.
+    if frame.EnableMouseWheel and frame.dfOriginalMouseWheel ~= nil then
+        frame:EnableMouseWheel(frame.dfOriginalMouseWheel)
+    end
+
     -- Reset to standard click registration (AnyUp is default)
     if frame.RegisterForClicks then
         frame:RegisterForClicks("AnyUp")
@@ -529,8 +605,13 @@ end
 -- since each frame requires ~500 SetAttribute calls to clear+reapply bindings
 -- and highlight headers pre-create up to 40 frames each (80 total).
 function CC:ApplyBindings()
+    -- MEMORY TEST (enableClickCastApplyBindings): a full rebuild is ~500
+    -- SetAttribute calls per frame across up to 80 frames, so it is worth
+    -- isolating. Bindings already applied stay live — this stops the REBUILD,
+    -- which is the cost being measured.
+    if DF:MemTestDisabled("enableClickCastApplyBindings") then return end
     if InCombatLockdown() then
-        self.needsBindingRefresh = true
+        self:Defer("bindingRefresh")
         return
     end
 
@@ -538,6 +619,16 @@ function CC:ApplyBindings()
     if self.batchBindingTimer then
         self.batchBindingTimer:Cancel()
         self.batchBindingTimer = nil
+    end
+
+    -- Re-assert the master switch the OnEnter/OnShow snippets gate on. The header
+    -- stamps it at creation (Frames.lua), but that write is `self.db and
+    -- self.db.enabled or false` -- so a header built before the profile is resolved
+    -- pins it to FALSE with nothing to correct it, which would read as click casting
+    -- silently not working at all. ApplyBindings is the "make the world match the DB"
+    -- pass and runs at init and on every profile change, so re-assert here.
+    if self.header then
+        self.header:SetAttribute("dfClickCastEnabled", (self.db and self.db.enabled) and true or false)
     end
 
     -- Hover keyboard/scroll binds are owned by the click-cast header, so a
@@ -554,12 +645,22 @@ function CC:ApplyBindings()
     if self.db and self.db.bindings then
         for _, binding in ipairs(self.db.bindings) do
             if binding.actionType == "macro" or binding.macroId then
-                -- Force macros to have no fallbacks
-                binding.fallback = {
-                    mouseover = false,
-                    target = false,
-                    selfCast = false,
-                }
+                -- Clear the three unit fallbacks -- do NOT replace the table.
+                --
+                -- Replacing it destroyed alwaysCast and stopSpellTarget, and
+                -- self.db.bindings is the live saved-variables table, so the loss
+                -- persisted. This runs on every ApplyBindings, so one roster event
+                -- was enough. The editor hides those two toggles for macros, which
+                -- is why only imported profiles carry them -- and an imported
+                -- profile is exactly the case that reaches here with them set.
+                local fb = binding.fallback
+                if type(fb) ~= "table" then
+                    fb = {}
+                    binding.fallback = fb
+                end
+                fb.mouseover = false
+                fb.target = false
+                fb.selfCast = false
             end
         end
     end
@@ -567,34 +668,76 @@ function CC:ApplyBindings()
     -- Build unified macro map (all bindings converted to macros)
     self.unifiedMacroMap = self:BuildUnifiedMacroMap()
 
-    -- Set up hovercast button attributes for third-party frame support
-    self:SetupHovercastButtonAttributes()
-
     -- IMPORTANT: Clear Blizzard click-casting BEFORE applying our bindings
     -- This ensures our bindings take precedence and aren't overwritten
     if self.db.enabled then
         self:RefreshBlizzardClickCastClearing()
     end
 
+    -- Reconcile against the public table before deciding what to sweep. The
+    -- ClickCastFrames metatable structurally cannot see a retry or an opt-out --
+    -- its rawset spends each frame's one __newindex -- so this is the only thing
+    -- that picks up a foreign frame which has since gained a unit, or releases
+    -- one whose owning addon has taken it back. Here because ApplyBindings runs
+    -- on roster churn, which is the same churn that creates and retires them.
+    self:ReconcileClickCastFrames()
+
     -- Apply bindings to all registered frames in batches to avoid "script ran too long".
     -- With ElvUI or other addons, 100-150+ frames can be registered. Each frame requires
     -- ~300+ SetAttribute calls, so processing them all synchronously exceeds Lua's time limit.
     -- Frames are processed in batches of 10 with a yield between each batch.
-    if self.registeredFrames then
+    do
         local allFrames = {}
-        for frame in pairs(self.registeredFrames) do
-            allFrames[#allFrames + 1] = frame
+        if self.registeredFrames then
+            for frame in pairs(self.registeredFrames) do
+                allFrames[#allFrames + 1] = frame
+            end
+        end
+
+        -- Hoist the frame under the cursor to the front of the sweep.
+        --
+        -- The header wipe near the top of this function kills the live hover, and
+        -- nothing can put it back until that frame's own snippet has been rebuilt.
+        -- The tail of the batch walker did that -- but the walker yields between
+        -- batches, and `pairs` order is arbitrary, so a hovered frame landing late
+        -- in the iteration stayed dead for the rest of that sweep, and every
+        -- DF-bound key fell through to the action bar meanwhile (the reporter's
+        -- "4" cast their action-bar spell instead of the DF one).
+        --
+        -- Field-measured in LFR with a full third-party frame suite loaded,
+        -- 2026-08-02: 500 registered frames per sweep, 240 of them from a single
+        -- other addon -- worth noting the batching below was sized for the
+        -- "100-150+" its own comment assumes. Two sweeps
+        -- ran seconds apart, ~392 frame-applies each: 12:37:37-38 in about a
+        -- second, then 12:37:49-54 taking about six. So the worst observed dead
+        -- window is ~6s within a single sweep, NOT the whole span between them.
+        -- Processing this frame first collapses it to the synchronous first
+        -- batch either way.
+        local hovered = self.currentHoveredFrame
+        if hovered and hovered.IsMouseOver and hovered:IsMouseOver() then
+            for i = 2, #allFrames do
+                if allFrames[i] == hovered then
+                    allFrames[i], allFrames[1] = allFrames[1], allFrames[i]
+                    break
+                end
+            end
+        else
+            hovered = nil
         end
 
         if #allFrames > 0 then
             local BATCH_SIZE = 10
             local batchIndex = 0
+            local sweepStart = GetTime()
+            local applied = 0
 
             local function ProcessNextBatch()
                 if InCombatLockdown() then
                     -- Combat started during batch - flag for retry after combat
-                    CC.needsBindingRefresh = true
+                    CC:Defer("bindingRefresh")
                     CC.batchBindingTimer = nil
+                    DF:Debug("CLICK", "ApplyBindings sweep INTERRUPTED by combat: %d/%d frames in %dms",
+                        applied, #allFrames, (GetTime() - sweepStart) * 1000)
                     return
                 end
 
@@ -602,7 +745,61 @@ function CC:ApplyBindings()
                 local endIdx = math.min(startIdx + BATCH_SIZE - 1, #allFrames)
 
                 for i = startIdx, endIdx do
-                    CC:ApplyBindingsToFrameUnified(allFrames[i], true)
+                    -- skipKeyboardUpdate=FALSE deliberately. Deferring the snippet
+                    -- rebuild to the batch tail left every already-processed frame
+                    -- holding the OUTGOING snippet while its outgoing
+                    -- type-<virtualBtn> attributes had already been erased -- so
+                    -- the keys that snippet binds pointed at cleared attributes:
+                    -- dead AND stolen from the action bar, for the rest of the
+                    -- sweep, or for the whole fight if combat interrupted it. The
+                    -- hovered-frame hoist above repairs exactly one frame.
+                    --
+                    -- Rebuilding inline costs nothing: RefreshKeyboardBindings at
+                    -- the tail already calls UpdateFrameBindingAttributes once per
+                    -- registered frame, so this is the same N calls moved earlier.
+                    -- It also closes the window the old comment worried about --
+                    -- clear and rebuild now happen inside one call with no yield
+                    -- between them, so combat can no longer land in the gap.
+                    -- quiet=true keeps it to one summary line per sweep.
+                    -- ☠ PCALL PER FRAME. This is the highest-volume per-frame loop in the
+                    -- subsystem (a raid with a third-party grid reaches ~500 frames) and it
+                    -- ran unprotected inside a C_Timer callback. One frame throwing killed
+                    -- the callback outright: every remaining frame in that batch AND every
+                    -- later batch was skipped, the ReassertHoverBinds / IterateAllFrames
+                    -- tail never ran, and no bindingRefresh was queued -- that only happens
+                    -- on the combat-interrupt branch. The failing frame is left half-cleared
+                    -- (ClearBindingsFromFrame has already run, so its attributes are dead
+                    -- clicks) and everything behind it silently keeps the PREVIOUS profile's
+                    -- macros for the rest of the session.
+                    --
+                    -- The sibling set-job runner in Events.lua (forEachFrameSafe) was
+                    -- hardened for exactly this -- "One frame erroring is survivable. Losing
+                    -- the rest of the roster because of it is not." -- and DrainDeferred
+                    -- pcalls each job. This loop never got the same treatment.
+                    local ok, err = pcall(CC.ApplyBindingsToFrameUnified, CC, allFrames[i], false, true)
+                    if ok then
+                        applied = applied + 1
+                    elseif DF and DF.Debug then
+                        DF:Debug("CLICK", "ApplyBindings: frame %d threw: %s", i, tostring(err))
+                    end
+                end
+
+                -- The hovered frame is index 1, so this runs in the first batch
+                -- (which is synchronous). Its snippet has to be rebuilt here
+                -- rather than waiting for RefreshKeyboardBindings at the tail:
+                -- the batch passes skipKeyboardUpdate, so the frame is carrying a
+                -- stale snippet at this point and reasserting without rebuilding
+                -- would restore the OUTGOING binds -- silently casting the
+                -- previous profile's spell, which is worse than no bind at all.
+                -- Pass the frame explicitly: ReassertHoverBinds otherwise falls
+                -- back to currentHoveredFrame, and in the field capture all five
+                -- of its successes landed on a different frame than the one that
+                -- had just been cleared.
+                if hovered and startIdx == 1 then
+                    local target = hovered
+                    hovered = nil
+                    CC:UpdateFrameBindingAttributes(target)
+                    CC:ReassertHoverBinds(target)
                 end
 
                 batchIndex = batchIndex + 1
@@ -611,14 +808,66 @@ function CC:ApplyBindings()
                     -- More batches to process
                     CC.batchBindingTimer = C_Timer.NewTimer(0, ProcessNextBatch)
                 else
-                    -- All frames processed - refresh keyboard bindings once for all frames
+                    -- All frames processed.
                     CC.batchBindingTimer = nil
-                    CC:RefreshKeyboardBindings()
+                    -- No full RefreshKeyboardBindings here: the batch already rebuilt
+                    -- each registered frame's snippet inline (skipKeyboardUpdate is
+                    -- false above), so calling it would build every snippet twice.
+                    --
+                    -- ☠ BUT IT HAS A SECOND LOOP, and dropping the call dropped that
+                    -- too. The claim that used to sit here -- "the function's whole
+                    -- body is that one loop" -- was simply false: after the
+                    -- registeredFrames pass it also walks DF:IterateAllFrames, and the
+                    -- comment on that loop (ClickCasting/Frames.lua, unchanged since
+                    -- before this branch) records WHY: RegisterAllFrames has no
+                    -- arena-header walk while IterateAllFrames special-cases arena.
+                    --
+                    -- The gap it leaves is narrow but real: a frame that still carries
+                    -- dfKeyboardHandlersSetup but is no longer in registeredFrames.
+                    -- That set is reachable -- UnregisterFrame clears the registry entry
+                    -- and dfClickCastRegistered but NOT dfKeyboardHandlersSetup. Run
+                    -- just the second loop, skipping anything the batch already did, so
+                    -- the coverage comes back without the double build.
+                    if DF and DF.IterateAllFrames then
+                        DF:IterateAllFrames(function(f)
+                            if f and f.dfKeyboardHandlersSetup
+                                and not (CC.registeredFrames and CC.registeredFrames[f]) then
+                                CC:UpdateFrameBindingAttributes(f)
+                            end
+                        end)
+                    end
+                    --
+                    -- The header wipe above kills a live hover; put it straight back.
+                    CC:ReassertHoverBinds()
+
+                    -- ONE line per sweep. This used to be three INFO lines per
+                    -- frame, and a sweep walks every registered frame -- with a
+                    -- full UI suite loaded that is ~590 frames, so ~1770 entries in a
+                    -- second or two. At maxLines = 10000 that let a handful of
+                    -- sweeps evict the entire history: two separate attempts to
+                    -- capture a reported bug (2026-08-02) came back holding only
+                    -- sweep noise, having flushed the hover and PreClick lines
+                    -- around the actual failure -- and in one case the reload
+                    -- marker too. A debug log whose loudest writer destroys the
+                    -- evidence is worse than no log. The hovered-frame WARNs and
+                    -- every per-frame warning still fire; only the routine
+                    -- per-frame INFO chatter is folded into this.
+                    DF:Debug("CLICK", "ApplyBindings sweep: %d frames in %dms",
+                        applied, (GetTime() - sweepStart) * 1000)
                 end
             end
 
             -- Process first batch immediately (synchronous), defer the rest
             ProcessNextBatch()
+        else
+            -- Nothing registered, so there are no per-frame snippets to rewrite.
+            -- The map has still just been rebuilt though, and RefreshKeyboardBindings
+            -- is what makes a rebuilt map visible; with the only call site at the
+            -- tail of the batch walker, this path did nothing at all. Cheap here
+            -- (it iterates an empty registry) and keeps "ApplyBindings always
+            -- leaves keyboard state consistent with the map" true on every path.
+            self:RefreshKeyboardBindings()
+            self:ReassertHoverBinds()
         end
     end
 
@@ -632,8 +881,6 @@ end
 -- ============================================================
 
 -- Pool of secure action buttons for global bindings
-CC.globalBindingButtons = CC.globalBindingButtons or {}
-CC.globalBindingCount = CC.globalBindingCount or 0
 
 -- ============================================================
 
@@ -644,12 +891,12 @@ CC.globalBindingCount = CC.globalBindingCount or 0
 function CC:CreateHovercastButton()
     if self.hovercastButton then return end
     
-    -- Don't create during combat
+    -- Don't create during combat. Keep retrying while combat lasts: the old
+    -- single 1s retry gave up silently if combat was still active, leaving
+    -- the hovercast button uncreated for the rest of the session.
     if InCombatLockdown() then
-        C_Timer.After(1, function()
-            if not InCombatLockdown() then
-                self:CreateHovercastButton()
-            end
+        CC:DeferAfter("createHovercastButton", 1, function()
+            CC:CreateHovercastButton()
         end)
         return
     end
@@ -669,9 +916,25 @@ function CC:CreateHovercastButton()
     end
     
     if not success or not self.hovercastButton then
-        print("|cffff9900DandersFrames:|r Warning: Could not create hovercast button")
+        -- Retry rather than give up for the session.
+        --
+        -- Both CreateFrame attempts are pcall'd, and on failure every global and
+        -- hovercast keybind is dead until reload -- the harder failure had NO
+        -- recovery while the in-combat path above retries indefinitely. Bounded
+        -- so a permanently failing client does not spin forever.
+        self.hovercastCreateTries = (self.hovercastCreateTries or 0) + 1
+        if self.hovercastCreateTries <= 5 then
+            DF:DebugWarn("CLICK", "Hovercast button creation failed (attempt %d/5) -- retrying",
+                self.hovercastCreateTries)
+            CC:DeferAfter("createHovercastButton", 2, function()
+                CC:CreateHovercastButton()
+            end)
+        else
+            DF:Say("Warning: Could not create hovercast button", nil, "WARN")
+        end
         return
     end
+    self.hovercastCreateTries = nil
     
     self.hovercastButton:SetSize(1, 1)
     self.hovercastButton:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -100, -100)
@@ -683,90 +946,39 @@ function CC:CreateHovercastButton()
     self.hovercastButton:RegisterForClicks("AnyDown", "AnyUp")
     
     -- Debug hooks to see if button receives clicks
+    -- These two are installed unconditionally at button creation, so they gate on
+    -- the console category directly rather than on an armed flag.
     self.hovercastButton:HookScript("PreClick", function(btn, mouseButton, isDown)
-        if CC.debugClicksEnabled then
-            print("|cff00ffff[DF Debug]|r PreClick: button=" .. tostring(mouseButton) .. " isDown=" .. tostring(isDown))
-            local typeAttr = btn:GetAttribute("type-" .. (mouseButton or ""))
-            local macroAttr = btn:GetAttribute("macrotext-" .. (mouseButton or ""))
-            print("|cff00ffff[DF Debug]|r  type-" .. tostring(mouseButton) .. "=" .. tostring(typeAttr))
-            print("|cff00ffff[DF Debug]|r  macrotext-" .. tostring(mouseButton) .. "=" .. tostring(macroAttr and macroAttr:sub(1,50)))
-        end
+        if not DF:DebugActive("CLICK") then return end
+        DF:Debug("CLICK", "Hovercast PreClick: button=%s isDown=%s type-%s=%s macrotext-%s=%s",
+            tostring(mouseButton), tostring(isDown),
+            tostring(mouseButton), tostring(btn:GetAttribute("type-" .. (mouseButton or ""))),
+            tostring(mouseButton), tostring((btn:GetAttribute("macrotext-" .. (mouseButton or "")) or ""):sub(1, 50)))
     end)
-    
+
     self.hovercastButton:HookScript("PostClick", function(btn, mouseButton, isDown)
-        if CC.debugClicksEnabled then
-            print("|cff00ffff[DF Debug]|r PostClick: button=" .. tostring(mouseButton) .. " isDown=" .. tostring(isDown))
-        end
+        DF:Debug("CLICK", "Hovercast PostClick: button=%s isDown=%s", tostring(mouseButton), tostring(isDown))
     end)
 end
 
--- Set up the hovercast button with spell attributes for third-party frame click casting
--- This is called after bindings are built so the hovercast button can handle redirected clicks
-function CC:SetupHovercastButtonAttributes()
-    if not self.hovercastButton then return end
-    if InCombatLockdown() then return end
-    
-    local btn = self.hovercastButton
-    
-    -- Clear existing attributes
-    for i = 1, 5 do
-        btn:SetAttribute("type" .. i, nil)
-        btn:SetAttribute("spell" .. i, nil)
-        btn:SetAttribute("macrotext" .. i, nil)
-    end
-    
-    if not self.unifiedMacroMap then return end
-    
-    -- Set up attributes for each mouse binding
-    for keyString, data in pairs(self.unifiedMacroMap) do
-        local binding = data.templateBinding
-        local bindType = binding.bindType or "mouse"
-        
-        if bindType == "mouse" and binding.button then
-            local virtualBtn = self:GetVirtualButtonName(binding)
-            local actionType = binding.actionType or self.ACTION_TYPES.SPELL
-            
-            -- Check if this should be treated as a special action
-            local isSpecialAction = data.isSpecialAction
-            if isSpecialAction == nil then
-                isSpecialAction = (actionType == "menu" or actionType == "target" or 
-                                   actionType == "focus" or actionType == "assist" or
-                                   actionType == self.ACTION_TYPES.MENU or 
-                                   actionType == self.ACTION_TYPES.FOCUS or
-                                   actionType == self.ACTION_TYPES.ASSIST)
-            end
-            
-            if isSpecialAction then
-                if actionType == "menu" or actionType == self.ACTION_TYPES.MENU then
-                    local typeAttr = "type-" .. virtualBtn
-                    btn:SetAttribute(typeAttr, "togglemenu")
-                    -- BUG #10 FIX: state-driver-based combat conditional
-                    local combatCond = GetCombatCondition(binding)
-                    if combatCond then
-                        AddCombatConditional(btn, typeAttr, "togglemenu", combatCond)
-                    end
-                elseif actionType == "target" then
-                    local typeAttr = "type-" .. virtualBtn
-                    btn:SetAttribute(typeAttr, "target")
-                    -- BUG #860 FIX: state-driver-based combat conditional
-                    local combatCond = GetCombatCondition(binding)
-                    if combatCond then
-                        AddCombatConditional(btn, typeAttr, "target", combatCond)
-                    end
-                elseif actionType == "focus" or actionType == self.ACTION_TYPES.FOCUS then
-                    btn:SetAttribute("type-" .. virtualBtn, "focus")
-                elseif actionType == "assist" or actionType == self.ACTION_TYPES.ASSIST then
-                    btn:SetAttribute("type-" .. virtualBtn, "assist")
-                end
-            else
-                -- Use macro for all spell/macro bindings
-                -- This supports smart res, combat conditionals, fallbacks, etc.
-                btn:SetAttribute("type-" .. virtualBtn, "macro")
-                btn:SetAttribute("macrotext-" .. virtualBtn, data.macroText)
-            end
-        end
-    end
-end
+-- SetupHovercastButtonAttributes was removed here (2026-08-02): it wrote
+-- attributes nothing could ever read.
+--
+-- It named its slots with GetVirtualButtonName ("type-shiftmouse3"), while the
+-- bindings that actually reach this button are installed by
+-- BuildHovercastSetupScript using GetHovercastSuffix ("type-dfmouseshift3").
+-- Two disjoint namespaces on one button, so no click or key ever resolved to
+-- anything it set. Its clear loop had the same problem in reverse: it cleared
+-- type1..5 / spell1..5 / macrotext1..5, which nothing on this button writes,
+-- so its own attributes accumulated untouched for the session. The button is
+-- also EnableMouse(false), so it cannot be physically clicked either.
+--
+-- Deleting it also closes an unbounded leak: it called AddCombatConditional on
+-- the hovercast button, appending to a dfAttrDriverList that nothing ever
+-- unregistered or cleared, growing on every ApplyBindings for the whole session.
+--
+-- The real hovercast path is ApplyGlobalBindings -> BuildHovercastSetupScript,
+-- which is unaffected.
 
 -- Get the suffix for a binding (like Clique's GetBindingPrefixSuffix)
 -- For global bindings, returns something like "dfbuttonshiftf" or "dfmouseshift3"
@@ -908,7 +1120,9 @@ end
 -- Apply global keybindings (for "onhover" and "targetcast" scopes)
 -- Uses exact Clique-style approach: Execute() to set both attributes and bindings
 function CC:ApplyGlobalBindings()
-    if InCombatLockdown() then return end
+    -- Reached unguarded from PLAYER_ENTERING_WORLD, so defer rather than drop:
+    -- ApplyBindings() re-runs this as part of the refresh.
+    if self:CombatGuard("bindingRefresh") then return end
     
     if not self.db or not self.db.enabled then 
         self:ClearGlobalBindings()
@@ -919,7 +1133,7 @@ function CC:ApplyGlobalBindings()
     self:CreateHovercastButton()
     
     if not self.hovercastButton then
-        print("|cffff0000DF Error:|r Failed to create on hover button")
+        DF:Err("Failed to create on hover button")
         return
     end
     
@@ -938,9 +1152,7 @@ function CC:ApplyGlobalBindings()
     if setupScript and setupScript ~= "" and setupScript ~= "local button = self" then
         -- Check if Execute is available
         if not self.hovercastButton.Execute then
-            if self.db.options and self.db.options.debugBindings then
-                print("|cff33cc66DF OnHover:|r Hovercast button missing Execute method")
-            end
+            DF:Debug("CLICK", "OnHover: hovercast button missing Execute method")
         else
             -- Use pcall in case secure handler isn't working
             local execSuccess = pcall(function()
@@ -948,36 +1160,28 @@ function CC:ApplyGlobalBindings()
             end)
             
             if not execSuccess then
-                print("|cffff9900DandersFrames:|r Warning: Could not execute hovercast setup script")
+                DF:Say("Warning: Could not execute hovercast setup script", nil, "WARN")
             end
             
-            if execSuccess and self.db.options and self.db.options.debugBindings then
-                print("|cff33cc66DF OnHover:|r Executed setup script")
-                -- Count and show bindings
+            if execSuccess and DF:DebugActive("CLICK") then
                 local count = 0
                 for line in setupScript:gmatch("[^\n]+") do
                     if line:find("SetBindingClick") then
                         count = count + 1
                     end
                 end
-                print("|cff33cc66DF OnHover:|r Set " .. count .. " bindings via Execute()")
-                
-                -- Show the script for debugging
-                print("|cff888888Script:|r")
-                for line in setupScript:gmatch("[^\n]+") do
-                    print("  " .. line)
-                end
+                DF:Debug("CLICK", "OnHover: executed setup script, set %d bindings via Execute()\n%s",
+                    count, setupScript)
             end
         end
     else
-        if self.db.options and self.db.options.debugBindings then
-            print("|cff33cc66DF OnHover:|r No onhover bindings to set")
-        end
+        DF:Debug("CLICK", "OnHover: no onhover bindings to set")
     end
 end
 
 -- Clear all global bindings
 function CC:ClearGlobalBindings()
+    -- Combat-safe by contract: only reached from ApplyGlobalBindings, which defers.
     if InCombatLockdown() then return end
     
     -- Clear using the hovercast button's Execute
@@ -987,14 +1191,6 @@ function CC:ClearGlobalBindings()
         end)
     end
     
-    -- Also clear legacy global binding buttons
-    for i, button in ipairs(self.globalBindingButtons) do
-        if button and button.isActive then
-            ClearOverrideBindings(button)
-            button.isActive = false
-            button.bindingKey = nil
-        end
-    end
 end
 
 -- Encode a captured key name into an ASCII-only token for use inside derived
@@ -1055,7 +1251,9 @@ function CC:GetBindingKeyString(binding)
             if num then
                 mapped = "BUTTON" .. num
             else
-                mapped = binding.button:upper():gsub("BUTTON", "BUTTON")
+                -- Was `:gsub("BUTTON", "BUTTON")` — a no-op that read as
+                -- deliberate normalisation. It only ever uppercased.
+                mapped = binding.button:upper()
             end
         end
         key = key .. mapped
@@ -1170,19 +1368,6 @@ function CC:FindKeyConflicts(newBinding, excludeIndex)
 end
 
 -- Enable/disable click-casting
--- Static popup for reload confirmation after toggling click-casting
-StaticPopupDialogs["DANDERSFRAMES_CLICKCAST_RELOAD"] = {
-    text = "Click-casting changes require a UI reload to take effect.\n\nReload now?",
-    button1 = "Reload",
-    button2 = "Later",
-    OnAccept = function()
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-}
-
 function CC:SetEnabled(enabled)
     -- Track whether the state is actually changing (callers may set db.enabled
     -- before calling this, so compare against the profile copy which is the
@@ -1196,9 +1381,19 @@ function CC:SetEnabled(enabled)
 
     -- Update the header attribute so secure snippets know whether to run
     -- This is critical for allowing Clique/Clicked to work when we're disabled
+    --
+    -- The OnEnter snippet reads this attribute to decide whether to run at all,
+    -- so if the write is skipped the DB says enabled and every hover no-ops. It
+    -- used to be skipped silently in combat with no deferral: toggling click
+    -- casting on during a fight left it dead until something else happened to
+    -- rewrite the attribute, while the UI reported it working.
     if self.header then
         if not InCombatLockdown() then
-            self.header:SetAttribute("dfClickCastEnabled", enabled)
+            -- Normalise: the snippets gate on `~= true`, so a truthy non-boolean
+            -- (or nil) must not read as enabled.
+            self.header:SetAttribute("dfClickCastEnabled", enabled and true or false)
+        else
+            self:Defer("headerEnabled", enabled and "on" or "off")
         end
     end
 
@@ -1206,7 +1401,14 @@ function CC:SetEnabled(enabled)
     -- Prevents a spurious reload popup on every login when the user has
     -- ignored the conflict warning (Clicked coexistence).
     if enabled ~= wasEnabled then
-        StaticPopup_Show("DANDERSFRAMES_CLICKCAST_RELOAD")
+        DF:ShowPopupAlert({
+            title   = L["Reload Required"],
+            message = L["Click-casting changes require a UI reload to take effect.\n\nReload now?"],
+            buttons = {
+                { label = L["Reload"], onClick = function() ReloadUI() end },
+                { label = L["Later"] },
+            },
+        })
     end
 end
 
@@ -1290,8 +1492,9 @@ function CC:GetBindingActionText(binding)
         return "Open Menu"
     elseif actionType == self.ACTION_TYPES.FOCUS then
         return "Focus Unit"
-    elseif actionType == self.ACTION_TYPES.FOLLOW then
-        return "Follow Unit"
+    -- The FOLLOW branch was removed: ACTION_TYPES has no FOLLOW member, so the
+    -- comparison was `actionType == nil` and a binding with no action type at
+    -- all displayed as "Follow Unit" instead of falling through to "Unknown".
     elseif actionType == self.ACTION_TYPES.ASSIST then
         return "Assist Unit"
     else
@@ -1445,39 +1648,47 @@ function CC:GetAllPlayerSpells()
     -- Get number of skill lines (tabs)
     local numTabs = C_SpellBook.GetNumSpellBookSkillLines()
     
-    -- Get current spec name for identification
+    -- Current spec ID for structural identification — the FIRST return of
+    -- GetSpecializationInfo, never the localized name.
     local currentSpecIndex = GetSpecialization()
-    local currentSpecName = currentSpecIndex and select(2, GetSpecializationInfo(currentSpecIndex)) or ""
-    
+    local currentSpecID = currentSpecIndex and GetSpecializationInfo(currentSpecIndex) or nil
+
     for tabIndex = 1, numTabs do
         local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(tabIndex)
-        
+
         if skillLineInfo and not skillLineInfo.shouldHide then
             local offset = skillLineInfo.itemIndexOffset
             local numSlots = skillLineInfo.numSpellBookItems
+            -- Display data only (stored on the spell record) — never compared.
             local tabName = skillLineInfo.name or ""
-            
-            -- Determine category priority (lower = higher priority)
+
+            -- ☠ CLASSIFY STRUCTURALLY, NEVER BY LOCALIZED NAME (#990). This used
+            -- to compare the tab's localized name against the localized spec
+            -- name, the localized class name and the ENGLISH literals "Racial"/
+            -- "General" — so non-English clients scattered spells across the
+            -- wrong sections, varying by spec AND character gender (gendered
+            -- class names need not match the tab string). The struct carries
+            -- identity directly:
+            --   * specID set     -> a spec tab; == current spec -> "spec"
+            --   * isGuildPerkTab -> guild
+            --   * tab 1          -> General (fixed spellbook layout; racials
+            --                       live here — a "Racial" tab no longer exists)
+            --   * tab 2          -> the class tab (fixed layout)
             local categoryPriority = 4 -- Default: other
             local category = "other"
-            
-            if tabName == currentSpecName then
+
+            if skillLineInfo.specID and currentSpecID
+                and skillLineInfo.specID == currentSpecID then
                 categoryPriority = 1
                 category = "spec"
             elseif skillLineInfo.isGuildPerkTab then
                 categoryPriority = 5
                 category = "guild"
-            else
-                -- Check if it's a class tab (usually the class name)
-                local _, className = UnitClass("player")
-                local localizedClassName = UnitClass("player")
-                if tabName == localizedClassName or tabName == className then
+            elseif not skillLineInfo.specID then
+                if tabIndex == 2 then
                     categoryPriority = 2
                     category = "class"
-                elseif tabName == "Racial" or tabName:find("Racial") then
-                    categoryPriority = 3
-                    category = "racial"
-                elseif tabName == "General" then
+                elseif tabIndex == 1 then
                     categoryPriority = 4
                     category = "general"
                 end
@@ -1775,17 +1986,16 @@ end
 
 -- Debug command to test resurrection spell detection
 -- Note: If this doesn't work, use /dfrestest instead (defined in Core.lua)
-DF:RegisterDebugSlash("DFCCRES", "Resurrection spell detection test", true, "/dfccres")
 SlashCmdList["DFCCRES"] = function(msg)
     -- Safety check
     if not CC or not CC.RESURRECTION_SPELL_NAMES then
-        print("|cffff0000DF Error:|r ClickCasting module not fully loaded.")
+        DF:Err("ClickCasting module not fully loaded.")
         print("Try using |cff00ff00/dfrestest|r instead for diagnostics.")
         return
     end
     
     local spellName = msg and msg ~= "" and msg or nil
-    print("|cff33cc66=== DF Resurrection Spell Debug ===|r")
+    DF:Out("Click-Casting", "resurrection spells")
     
     if spellName then
         local isRes = CC:IsResurrectionSpell(spellName)
@@ -1827,7 +2037,6 @@ function CC:GetSmartResurrectionParts(spellName, targetType, mountedStr)
     mountedStr = mountedStr or ""
     
     -- Debug
-    -- print("[DF SmartRes] mode:", mode, "spellName:", spellName, "targetType:", targetType)
     
     if mode == "disabled" then return nil end
     
@@ -1839,11 +2048,9 @@ function CC:GetSmartResurrectionParts(spellName, targetType, mountedStr)
     
     local resSpells = self:GetPlayerResurrectionSpells()
     if not resSpells then 
-        -- print("[DF SmartRes] No res spells available")
         return nil 
     end
     
-    -- print("[DF SmartRes] Available res spells - normal:", resSpells.normal or "nil", "mass:", resSpells.mass or "nil", "combat:", resSpells.combat or "nil")
     
     local parts = {}
     
@@ -1873,7 +2080,7 @@ function CC:GetSlotItemInfo(slotId)
     local itemId = GetInventoryItemID("player", slotId)
     if itemId then
         local itemName, _, _, _, _, _, _, _, _, itemIcon = C_Item.GetItemInfo(itemId)
-        local spellName = GetItemSpell(itemId)
+        local spellName = C_Item.GetItemSpell(itemId)
         return {
             itemId = itemId,
             name = itemName,
@@ -1890,7 +2097,7 @@ function CC:GetItemInfoById(itemId)
     if not itemId then return nil end
     local itemName, _, _, _, _, _, _, _, _, itemIcon = C_Item.GetItemInfo(itemId)
     if itemName then
-        local spellName = GetItemSpell(itemId)
+        local spellName = C_Item.GetItemSpell(itemId)
         return {
             itemId = itemId,
             name = itemName,
@@ -1905,7 +2112,7 @@ end
 -- Get item count in bags
 function CC:GetItemCount(itemId)
     if not itemId then return 0 end
-    return C_Item.GetItemCount(itemId) or GetItemCount(itemId) or 0
+    return C_Item.GetItemCount(itemId) or 0
 end
 
 -- Build macro text for a single binding
@@ -2376,7 +2583,58 @@ function CC:BuildCombinedMacroForBindings(bindings, forGlobalBinding)
         end
     end
 
-    if #parts == 0 then return nil end
+    -- Mounted / flying suppression.
+    --
+    -- The single-binding builder stamps ",nomounted,noflying" into every clause
+    -- it emits. This builder never computed it at all, so "disable while
+    -- mounted" worked for every key with ONE binding and silently did nothing
+    -- for every key with two or more -- the user sees the option working, right
+    -- up until the key they care about happens to have a friendly/hostile split.
+    --
+    -- Applied as a post-pass over the finished clause list rather than threaded
+    -- through the ten separate concatenations above: one place to be correct,
+    -- and it covers the unconditional [] and terminal always-cast forms that a
+    -- per-site edit would have missed.
+    local mountedStr = ""
+    if self.db and self.db.global and self.db.global.disableWhileMounted then
+        mountedStr = ",nomounted,noflying"
+    elseif self.db and self.db.global and self.db.global.disableWhileFlying then
+        mountedStr = ",noflying"
+    end
+    if mountedStr ~= "" then
+        local bare = mountedStr:sub(2)  -- drop the leading comma
+        for i, part in ipairs(parts) do
+            local cond, rest = part:match("^%[(.-)%]%s*(.*)$")
+            if cond == nil then
+                -- No bracket at all (always-cast with no combat condition).
+                parts[i] = "[" .. bare .. "] " .. part
+            elseif cond == "" then
+                parts[i] = "[" .. bare .. "] " .. rest
+            else
+                parts[i] = "[" .. cond .. mountedStr .. "] " .. rest
+            end
+        end
+    end
+
+    -- No clause was produced. Every clause above requires `.spellName`, but
+    -- findBestSpell will happily return a MACRO-type binding, which has none --
+    -- so a key carrying two macro bindings with different target types built
+    -- nothing, returned nil, and got no entry in the unified map at all. That
+    -- key was completely dead while the binding list showed it as configured.
+    -- The single-binding early returns above hide it; it only bites once a key
+    -- has two or more bindings that do not collapse to one category.
+    --
+    -- Fall back to the single-binding builder for the best candidate we have. A
+    -- macro that ignores the friendly/hostile split is a compromise; a key that
+    -- does nothing at all is a bug.
+    if #parts == 0 then
+        local fallbackBinding = anyBinding or friendlyBinding or hostileBinding
+        if fallbackBinding then
+            DF:Debug("CLICK", "Combined macro produced no clauses (macro-type binding); using single-binding build")
+            return self:BuildMacroTextForBinding(fallbackBinding, forGlobalBinding), fallbackBinding
+        end
+        return nil
+    end
 
     -- Check if any contributing binding has stopSpellTarget enabled
     local useStopSpellTarget = false
@@ -2408,9 +2666,43 @@ end
 
 -- Process all bindings and build unified macro map
 -- Returns: { [keyString] = { macroText = "...", templateBinding = binding } }
+-- Re-resolve click-casting state once cold-start data becomes available.
+-- CheckLoadoutProfileSwitch can run before GetSpecialization() resolves at the
+-- first login of a session. Picking a profile off an unknown spec sent spec-2+
+-- players to spec 1's profile, and it stayed wrong all day until a /reload
+-- ("none of my binds work in my first arena of the day"). The check now records
+-- loadoutCheckUnresolved instead of guessing, and this resolver re-runs it once
+-- real spec data arrives.
+--
+-- Debounced; the resolver clears its own flag on success and self-defers in
+-- combat via the deferred-work queue. No-op in steady state, so the extra
+-- triggers (spec/spell events, loading screens, arena prep) cost nothing.
+--
+-- The binding map itself is no longer spec-dependent: retiring the per-binding
+-- loadSpec field removed the only path by which a cold-start build could drop
+-- bindings, so there is no provisional-map half to resolve any more.
+function CC:ResolveColdStartProfile(reason)
+    if not self.loadoutCheckUnresolved then return end
+    if not (self.db and self.db.enabled) then return end
+    if self.provisionalResolveTimer then self.provisionalResolveTimer:Cancel() end
+    self.provisionalResolveTimer = C_Timer.NewTimer(0.5, function()
+        CC.provisionalResolveTimer = nil
+        if CC.loadoutCheckUnresolved then
+            DF:Debug("CLICK", "Re-running deferred loadout profile check (%s)", tostring(reason))
+            CC:CheckLoadoutProfileSwitch()
+        end
+    end)
+end
+
 function CC:BuildUnifiedMacroMap()
     local macroMap = {}
-    
+
+    -- No cold-start guard needed here any more: the map used to be spec-
+    -- dependent because ShouldBindingLoad dropped loadSpec-scoped bindings while
+    -- GetSpecialization() was still nil, so a map built and cached in that window
+    -- silently lost them. Retiring the per-binding loadSpec field removed that
+    -- dependency entirely -- this build reads no spec state at all.
+
     -- Group all bindings by their key string
     local keyGroups = {}
     for i, binding in ipairs(self.db.bindings) do
@@ -2424,7 +2716,7 @@ function CC:BuildUnifiedMacroMap()
             end
         end
     end
-    
+
     -- Build macro for each key group
     for keyString, group in pairs(keyGroups) do
         -- Check if this group contains any special actions or items (these don't combine)
@@ -2452,16 +2744,37 @@ function CC:BuildUnifiedMacroMap()
             -- 2. Macro-based targeting (/target) does NOT work for cross-instance players
             -- 3. PreClick handlers can't check unit state (UnitIsDeadOrGhost not available in restricted Lua)
             -- Smart res still works on healing spell bindings - click dead player with heal = casts res
+            -- globalMacroText is what the HOVERCAST button binds, and it is a
+            -- separate question from how the action behaves ON a frame.
+            --
+            -- On a frame these use native WoW handling (type="target" etc), so
+            -- macroText stays nil deliberately. But the hovercast script skips
+            -- any entry with no macro text at all, so "focus, with a target
+            -- fallback" worked while hovering a frame and did nothing at all
+            -- while hovering nothing -- despite the fallback being the entire
+            -- reason that key needs a global bind. BuildMacroTextForBinding has
+            -- had working /focus and /assist branches the whole time; nothing
+            -- ever reached them, because this break fires first.
+            --
+            -- Only for the actions that have a macro form. target and menu do
+            -- not: /target cannot reach cross-instance players (the note below)
+            -- and there is no macro equivalent of the unit menu, so those two
+            -- correctly remain frame-only.
+            local specialType = specialBinding.actionType
+            local hasMacroForm = (specialType == "focus" or specialType == "assist"
+                or specialType == self.ACTION_TYPES.FOCUS
+                or specialType == self.ACTION_TYPES.ASSIST)
+
             macroMap[keyString] = {
                 macroText = nil,
+                globalMacroText = hasMacroForm
+                    and self:BuildMacroTextForBinding(specialBinding, true) or nil,
                 templateBinding = specialBinding,
                 keyString = keyString,
                 isSpecialAction = true,
             }
             
-            if self.db.options and self.db.options.debugBindings then
-                print("|cff00ff00DF Special:|r " .. keyString .. " -> " .. (specialBinding.actionType or "?"))
-            end
+            DF:Debug("CLICK", "Special: %s -> %s", tostring(keyString), tostring(specialBinding.actionType or "?"))
         elseif itemBinding then
             -- Item binding - build simple /use macro
             local macroText = self:BuildMacroTextForBinding(itemBinding)
@@ -2474,10 +2787,14 @@ function CC:BuildUnifiedMacroMap()
                     keyString = keyString,
                 }
                 
-                if self.db.options and self.db.options.debugBindings then
-                    print("|cff00ff00DF Item:|r " .. keyString)
-                    print("|cff888888" .. macroText .. "|r")
-                end
+                DF:Debug("CLICK", "Item: %s\n%s", tostring(keyString), tostring(macroText))
+            else
+                -- ★ "A binding that shows in the list and does nothing is worse than one
+                -- that says why" -- this file's own words, at a sibling failure elsewhere.
+                -- Both macro-build failures dropped the key from the map in silence, so it
+                -- looked configured in the UI and was simply dead in play.
+                DF:DebugWarn("CLICK", "Item %s dropped: BuildMacroTextForBinding returned nothing",
+                    tostring(keyString))
             end
         else
             -- Normal spell/macro binding - try to build combined macro
@@ -2491,10 +2808,13 @@ function CC:BuildUnifiedMacroMap()
                     keyString = keyString,
                 }
                 
-                if self.db.options and self.db.options.debugBindings then
-                    print("|cff00ff00DF Macro:|r " .. keyString)
-                    print("|cff888888" .. macroText .. "|r")
-                end
+                DF:Debug("CLICK", "Macro: %s\n%s", tostring(keyString), tostring(macroText))
+            else
+                -- Same silent drop as the item branch above. Named separately so the log
+                -- says which half failed: no macro text at all, or text with no template
+                -- binding to attach it to.
+                DF:DebugWarn("CLICK", "Macro %s dropped: macroText=%s templateBinding=%s",
+                    tostring(keyString), tostring(macroText ~= nil), tostring(templateBinding ~= nil))
             end
         end
     end
@@ -2506,11 +2826,136 @@ end
 -- SIMPLIFIED BINDING APPLICATION
 -- ============================================================
 
+-- Manifest-tracked attribute writer. Every attribute the binding loop writes
+-- on a frame is recorded in frame.dfWrittenAttrs, so ClearBindingsFromFrame /
+-- RestoreBlizzardDefaults can clear exactly what was written instead of
+-- sweeping every combination that could ever exist (~500 SetAttribute calls
+-- per frame per clear). The proxy path keeps its own dfProxyRoutes
+-- bookkeeping and combat drivers keep dfAttrDriverList; this manifest covers
+-- only direct frame attributes.
+-- The manifest records HOW each attribute must be cleared, not just that it was
+-- written: type attributes clear to "" (a nil type falls through to the wildcard
+-- *type attributes and to Blizzard's own interaction bindings, which we do not
+-- want), everything else clears to nil. Recording the kind at write time replaces
+-- inferring it later from `attr:find("type")`, which was a substring test over
+-- attribute names that include a caller-supplied virtual button name.
+local function WriteAttr(frame, attr, value)
+    frame:SetAttribute(attr, value)
+    frame.dfWrittenAttrs = frame.dfWrittenAttrs or {}
+    -- do not downgrade an existing "type" marker
+    if frame.dfWrittenAttrs[attr] == nil then
+        frame.dfWrittenAttrs[attr] = true
+    end
+end
+
+local function WriteTypeAttr(frame, attr, value)
+    frame:SetAttribute(attr, value)
+    frame.dfWrittenAttrs = frame.dfWrittenAttrs or {}
+    frame.dfWrittenAttrs[attr] = "type"
+end
+
+-- An attribute slot: where one action lands on a frame. Mouse slots spell
+-- their attributes "shift-macrotext2" style (prefix..name..button); virtual
+-- slots (keyboard, scroll, meta-mouse, third-party copies) use the named
+-- "macrotext-<vbtn>" style.
+-- Slot descriptors are filled into ONE reusable table rather than allocated per
+-- binding per frame. ApplyBindingsToFrameUnified runs over every registered frame
+-- (100-150+ with other unit-frame addons loaded) times every binding, and it is
+-- already batched specifically because it hits Lua's time limit -- so allocating
+-- a table per binding was the wrong direction.
+--
+-- The load-bearing property is NON-RE-ENTRANCY, which is what a future caller
+-- could break silently. Safe today because: ApplyActionToSlot only reads fields
+-- off the descriptor and never stores it; the two calls in the mouse branch are
+-- strictly sequential; and RouteProxyAction copies typeAttr/clickbuttonAttr into
+-- locals at call time, so a later mutation cannot reach back into an in-flight
+-- route. Anything that makes this walk re-entrant -- a coroutine yield, a
+-- callback that re-enters ApplyBindingsToFrameUnified -- must give itself its own
+-- descriptor rather than reuse these.
+local slotScratch = {}
+local ctxScratch = {}
+
+-- Blizzard's stock behaviour for the unmodified mouse buttons. Constant, so it is
+-- not rebuilt once per frame inside the same batched walk.
+local BASE_BUTTON_DEFAULTS = { [1] = "target", [2] = "togglemenu" }
+
+local function MouseSlot(modPrefix, buttonNum)
+    local s = slotScratch
+    s.typeAttr  = modPrefix .. "type" .. buttonNum
+    s.macroAttr = modPrefix .. "macrotext" .. buttonNum
+    s.unitAttr  = modPrefix .. "unit" .. buttonNum
+    s.clickAttr = modPrefix .. "clickbutton" .. buttonNum
+    s.isVirtual = nil
+    return s
+end
+
+local function VirtualSlot(virtualBtn)
+    local s = slotScratch
+    s.typeAttr  = "type-" .. virtualBtn
+    s.macroAttr = "macrotext-" .. virtualBtn
+    s.unitAttr  = "unit-" .. virtualBtn
+    s.clickAttr = "clickbutton-" .. virtualBtn
+    s.isVirtual = true
+    return s
+end
+
+-- Write one resolved action into one slot. Single dispatch replacing four
+-- near-identical copies (mouse/key x special/macro, each with proxy / direct /
+-- combat-conditional variants). Behavior preserved from the originals:
+--   * menu/target route through the 12.0.7 gate proxy when useProxy, EXCEPT
+--     plain unmodified left-click target on the mouse slot (passes the gate
+--     natively, stays direct).
+--   * direct target sets unit="mouseover" on virtual slots only. The old
+--     mouse-path variant gated it on dfIsBlizzardFrame, but Blizzard frames
+--     always take the proxy route since the gate workaround shipped, so that
+--     leg was unreachable and is not reproduced.
+--   * focus/assist are never gated and never proxied; no combat drivers.
+--   * spell/macro actions carry combat conditionals inside the macro text;
+--     menu/target use attribute drivers (AddCombatConditional).
+function CC:ApplyActionToSlot(frame, slot, ctx)
+    local actionType = ctx.actionType
+    if not ctx.isSpecialAction then
+        WriteTypeAttr(frame, slot.typeAttr, "macro")
+        WriteAttr(frame, slot.macroAttr, ctx.macroText)
+        return
+    end
+
+    if actionType == "menu" or actionType == self.ACTION_TYPES.MENU then
+        if ctx.useProxy then
+            self:RouteProxyAction(frame, slot.typeAttr, slot.clickAttr, "togglemenu", ctx.combatCond)
+        else
+            WriteTypeAttr(frame, slot.typeAttr, "togglemenu")
+            if ctx.combatCond then
+                AddCombatConditional(frame, slot.typeAttr, "togglemenu", ctx.combatCond)
+            end
+        end
+    elseif actionType == "target" then
+        if ctx.useProxy and not (ctx.plainLeftClick and not slot.isVirtual) then
+            self:RouteProxyAction(frame, slot.typeAttr, slot.clickAttr, "target", ctx.combatCond)
+        else
+            WriteTypeAttr(frame, slot.typeAttr, "target")
+            if slot.isVirtual then
+                WriteAttr(frame, slot.unitAttr, "mouseover")
+            end
+            if ctx.combatCond then
+                AddCombatConditional(frame, slot.typeAttr, "target", ctx.combatCond)
+            end
+        end
+    elseif actionType == "focus" or actionType == self.ACTION_TYPES.FOCUS then
+        WriteTypeAttr(frame, slot.typeAttr, "focus")
+    elseif actionType == "assist" or actionType == self.ACTION_TYPES.ASSIST then
+        WriteTypeAttr(frame, slot.typeAttr, "assist")
+    end
+end
+
 -- Apply all bindings to a frame using unified macro approach
 -- skipKeyboardUpdate: when true, skip UpdateFrameBindingAttributes (caller will batch it)
-function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
+-- `quiet` suppresses the two per-frame INFO lines (entry and DONE) and nothing
+-- else -- the hovered-frame WARN below and every warning downstream still fire.
+-- Only the ApplyBindings sweep sets it; see the volume note on its summary line.
+function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate, quiet)
     if not frame then return end
-    if InCombatLockdown() then return end
+    if self:CombatGuard("bindingRefresh") then return end
     
     -- If click-casting is disabled, restore Blizzard defaults
     if not self.db.enabled then
@@ -2523,23 +2968,24 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
 
     -- Debug: track when bindings are reapplied (helps diagnose unexpected clears)
     local isHovered = (self.currentHoveredFrame == frame) or (frame.IsMouseOver and frame:IsMouseOver())
-    DF:Debug("CLICK", "ApplyBindings %s hovered=%s", frameName, tostring(isHovered))
+    if not quiet then
+        DF:Debug("CLICK", "ApplyBindings %s hovered=%s", frameName, tostring(isHovered))
+    end
     if isHovered then
         DF:DebugWarn("CLICK", "ApplyBindings on HOVERED frame %s — bindings may flicker! caller: %s",
             frameName, debugstack(2, 1, 0) or "unknown")
     end
 
-    -- Clear existing bindings first
-    self:ClearBindingsFromFrame(frame)
-    
     -- Build unified macro map if not already built
     if not self.unifiedMacroMap then
         self.unifiedMacroMap = self:BuildUnifiedMacroMap()
         -- Refresh keyboard bindings on all frames since map was just built
         self:RefreshKeyboardBindings()
     end
-    
-    -- Check if this frame has ANY bindings that apply to it
+
+    -- Check if this frame has ANY bindings that apply to it — BEFORE the
+    -- destructive clear below, so a provisional (cold-start) map can bail out
+    -- without touching the frame's existing state.
     local hasAnyBindings = false
     local isDandersFrame = frame.dfIsDandersFrame == true
     local isBlizzardFrame = frame.dfIsBlizzardFrame == true
@@ -2563,13 +3009,37 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
         end
     end
 
-    -- If no bindings apply to this frame
+    -- If no bindings apply to this frame, clean it up. (There used to be a
+    -- provisional-map bailout here for a map built while spec data was still
+    -- unresolved; retiring the per-binding loadSpec field removed the only way
+    -- the map could be spec-dependent, so an empty map now always means the
+    -- user's config, never a cold-start drop.)
     if not hasAnyBindings then
+        self:ClearBindingsFromFrame(frame)
         if isDandersFrame then
-            -- For DandersFrames, completely disable clicks when no bindings apply
-            -- Our own frames get type1/type2 set in InitializeHeaderChild as a safety net
-            if frame.RegisterForClicks then
-                frame:RegisterForClicks()  -- Empty = no clicks registered
+            -- Hand our own frames back to plain targeting, exactly as the else
+            -- branch does for everyone else's.
+            --
+            -- This used to call RegisterForClicks() with NO arguments, which
+            -- registers no clicks at all -- so the type1/type2 "safety net" the
+            -- old comment relied on could never fire: the button no longer
+            -- received a click to resolve them with. And the manifest clear
+            -- immediately above had already removed those attributes anyway.
+            --
+            -- Reachable with an "other frames only" profile (every binding with
+            -- frames.dandersFrames unchecked): the user's own party and raid
+            -- frames stopped responding to left-click targeting entirely, with no
+            -- message, until a binding that targets them was re-enabled.
+            --
+            -- RestoreBlizzardDefaults puts back what CaptureOriginalClickBindings
+            -- recorded -- for our frames that is what InitializeHeaderChild set --
+            -- and it re-registers clicks itself, so the cast-on-down preference is
+            -- re-applied AFTER it rather than before, or it would be overwritten
+            -- by its own RegisterForClicks("AnyUp").
+            self:RestoreBlizzardDefaults(frame)
+            local castOnDown = self.profile and self.profile.options and self.profile.options.castOnDown
+            if frame.RegisterForClicks and castOnDown then
+                frame:RegisterForClicks("AnyDown")
             end
         else
             -- For Blizzard frames AND third-party addon frames (QUI, ElvUI, etc.),
@@ -2579,7 +3049,19 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
         end
         return
     end
-    
+
+    -- Clear existing bindings first. Deliberately below the applicability check
+    -- so a frame that turns out to have no bindings is never stripped by this
+    -- destructive pass before we know that.
+    --
+    -- In a batched apply (skipKeyboardUpdate) the keyboard snippet is preserved:
+    -- the batch-end RefreshKeyboardBindings rewrites every registered frame's
+    -- snippet anyway, and wiping it here opened the combat-interrupt window that
+    -- left frames snippet-less for a whole fight (see ClearBindingsFromFrame).
+    -- The no-bindings leg above must NOT preserve it -- nothing rewrites the
+    -- snippet on a frame with no bindings, so there it has to be cleared.
+    self:ClearBindingsFromFrame(frame, skipKeyboardUpdate, quiet)
+
     -- Register for clicks based on castOnDown option
     if frame.RegisterForClicks then
         local castOnDown = self.profile and self.profile.options and self.profile.options.castOnDown
@@ -2600,14 +3082,15 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
     local coveredBaseButtons = {}
 
     -- Apply each macro binding (these will override defaults where bindings exist)
+    local isThirdPartyFrame = not frame.dfIsDandersFrame and not frame.dfIsBlizzardFrame
     for keyString, data in pairs(self.unifiedMacroMap) do
         local binding = data.templateBinding
-        
+
         -- Check if this binding should apply to this frame
         if self:ShouldBindingApplyToFrame(binding, frame) then
             local bindType = binding.bindType or "mouse"
             local actionType = binding.actionType or self.ACTION_TYPES.SPELL
-            
+
             -- Check if this should be treated as a special action
             -- If macroMap has macroText for target (smart res), treat it like a spell macro
             local isSpecialAction = data.isSpecialAction
@@ -2615,199 +3098,75 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
                 -- Fallback for backwards compatibility
                 isSpecialAction = (actionType == "menu" or actionType == "target" or
                                    actionType == "focus" or actionType == "assist" or
-                                   actionType == self.ACTION_TYPES.MENU or 
+                                   actionType == self.ACTION_TYPES.MENU or
                                    actionType == self.ACTION_TYPES.FOCUS or
                                    actionType == self.ACTION_TYPES.ASSIST)
             end
-            
-            -- Check if this is a third-party frame (not DandersFrames or Blizzard)
-            local isThirdPartyFrame = not frame.dfIsDandersFrame and not frame.dfIsBlizzardFrame
-            
-            -- Check if this is a third-party frame that needs virtual button approach
-            local needsVirtualBtn = isThirdPartyFrame
-            
+
+            -- Reused, like the slot descriptors above: one table for the whole
+            -- walk instead of one per binding per frame. plainLeftClick is reset
+            -- here because only the mouse branch sets it.
+            local ctx = ctxScratch
+            ctx.actionType = actionType
+            ctx.isSpecialAction = isSpecialAction
+            ctx.macroText = data.macroText
+            ctx.combatCond = GetCombatCondition(binding)
+            ctx.useProxy = useProxy
+            ctx.plainLeftClick = nil
+
             if bindType == "mouse" then
-                -- Mouse binding: use frame attributes
                 local buttonNum = GetButtonNumber(binding.button)
                 local modPrefix = BuildModifierPrefix(binding.modifiers)
 
-                -- Track base (no modifier) mouse buttons that get a binding on this frame
-                if modPrefix == "" then
-                    coveredBaseButtons[buttonNum] = true
+                -- GetButtonNumber returns nil for a button name it cannot parse,
+                -- rather than silently defaulting to 1. Skip the binding instead
+                -- of writing it to a slot the user never asked for -- defaulting
+                -- rewrote plain left-click AND marked button 1 as covered, so the
+                -- restore pass below then skipped putting left-click targeting
+                -- back. Warn, because a binding that shows in the list and does
+                -- nothing is worse than one that says why.
+                if not buttonNum then
+                    DF:DebugWarn("CLICK", "Skipping binding with unrecognised button '%s' on %s",
+                        tostring(binding.button), frameName)
+
+                else
+                    -- Track base (no modifier) mouse buttons that get a binding on this frame
+                    if modPrefix == "" then
+                        coveredBaseButtons[buttonNum] = true
+                    end
+                    ctx.plainLeftClick = (buttonNum == 1 and modPrefix == "")
+
+                    self:ApplyActionToSlot(frame, MouseSlot(modPrefix, buttonNum), ctx)
+
+                    -- Named-attribute copy of the same action:
+                    --  * meta- (Mac Command) bindings always need one, because meta-
+                    --    frame attributes do not work on Mac;
+                    --  * third-party frames need one on the DIRECT paths. When
+                    --    menu/target go through the gate proxy, only the meta copy
+                    --    is made (matching the pre-refactor behavior).
+                    local hasMetaMod = binding.modifiers and binding.modifiers:lower():find("meta")
+                    local specialViaProxy = isSpecialAction and useProxy and
+                        (actionType == "target" or actionType == "menu" or actionType == self.ACTION_TYPES.MENU)
+                    local wantVirtual = hasMetaMod or (not specialViaProxy and isThirdPartyFrame)
+                    if wantVirtual then
+                        self:ApplyActionToSlot(frame, VirtualSlot(self:GetVirtualButtonName(binding)), ctx)
+                    end
                 end
 
-                local typeAttr = modPrefix .. "type" .. buttonNum
-                local spellAttr = modPrefix .. "spell" .. buttonNum
-                local macroAttr = modPrefix .. "macrotext" .. buttonNum
-                
-                -- Check if this is a third-party frame that needs virtual button approach
-                local needsVirtualBtn = isThirdPartyFrame
-                
-                -- Also need virtual button for META bindings (Mac Command key)
-                -- because meta- frame attributes don't work properly on Mac
-                local hasMetaMod = binding.modifiers and binding.modifiers:lower():find("meta")
-                local needsMetaVirtualBtn = hasMetaMod
-                
-                if isSpecialAction then
-                    -- Use direct attribute types for special actions
-                    if actionType == "menu" or actionType == self.ACTION_TYPES.MENU then
-                        if useProxy then
-                            -- 12.0.7 gate workaround: route menu through the ungated proxy
-                            local combatCond = GetCombatCondition(binding)
-                            self:RouteProxyAction(frame, typeAttr, modPrefix .. "clickbutton" .. buttonNum, "togglemenu", combatCond)
-                            if needsMetaVirtualBtn then
-                                local vBtn = self:GetVirtualButtonName(binding)
-                                self:RouteProxyAction(frame, "type-" .. vBtn, "clickbutton-" .. vBtn, "togglemenu", combatCond)
-                            end
-                        else
-                            frame:SetAttribute(typeAttr, "togglemenu")
-                            local vBtn
-                            if needsVirtualBtn or needsMetaVirtualBtn then
-                                vBtn = self:GetVirtualButtonName(binding)
-                                frame:SetAttribute("type-" .. vBtn, "togglemenu")
-                            end
-                            -- BUG #10 FIX: state-driver-based combat conditional
-                            local combatCond = GetCombatCondition(binding)
-                            if combatCond then
-                                AddCombatConditional(frame, typeAttr, "togglemenu", combatCond)
-                                if vBtn then
-                                    AddCombatConditional(frame, "type-" .. vBtn, "togglemenu", combatCond)
-                                end
-                            end
-                        end
-                    elseif actionType == "target" then
-                        if useProxy then
-                            -- 12.0.7 gate workaround: route target through the ungated proxy.
-                            -- The proxy inherits the frame's unit token via useparent-unit,
-                            -- so targeting still works at any range (no /target name limit).
-                            -- Plain unmodified left-click passes the gate natively (it has a
-                            -- default interaction binding), so leave it direct and only proxy
-                            -- the rebound cases.
-                            local combatCond = GetCombatCondition(binding)
-                            if buttonNum == 1 and modPrefix == "" then
-                                frame:SetAttribute(typeAttr, "target")
-                                if combatCond then
-                                    AddCombatConditional(frame, typeAttr, "target", combatCond)
-                                end
-                            else
-                                self:RouteProxyAction(frame, typeAttr, modPrefix .. "clickbutton" .. buttonNum, "target", combatCond)
-                            end
-                            if needsMetaVirtualBtn then
-                                local vBtn = self:GetVirtualButtonName(binding)
-                                self:RouteProxyAction(frame, "type-" .. vBtn, "clickbutton-" .. vBtn, "target", combatCond)
-                            end
-                        else
-                            frame:SetAttribute(typeAttr, "target")
-                            -- For Blizzard frames, also set unit="mouseover" to ensure targeting works.
-                            -- Native type="target" uses the frame's unit attribute, but some frames
-                            -- may not have it properly accessible.
-                            if frame.dfIsBlizzardFrame then
-                                local unitAttr = modPrefix .. "unit" .. buttonNum
-                                frame:SetAttribute(unitAttr, "mouseover")
-                            end
-                            local vBtn
-                            if needsVirtualBtn or needsMetaVirtualBtn then
-                                vBtn = self:GetVirtualButtonName(binding)
-                                frame:SetAttribute("type-" .. vBtn, "target")
-                                frame:SetAttribute("unit-" .. vBtn, "mouseover")
-                            end
-                            -- BUG #860 FIX: state-driver-based combat conditional
-                            local combatCond = GetCombatCondition(binding)
-                            if combatCond then
-                                AddCombatConditional(frame, typeAttr, "target", combatCond)
-                                if vBtn then
-                                    AddCombatConditional(frame, "type-" .. vBtn, "target", combatCond)
-                                end
-                            end
-                        end
-                    elseif actionType == "focus" or actionType == self.ACTION_TYPES.FOCUS then
-                        frame:SetAttribute(typeAttr, "focus")
-                        if needsVirtualBtn or needsMetaVirtualBtn then
-                            local virtualBtn = self:GetVirtualButtonName(binding)
-                            frame:SetAttribute("type-" .. virtualBtn, "focus")
-                        end
-                    elseif actionType == "assist" or actionType == self.ACTION_TYPES.ASSIST then
-                        frame:SetAttribute(typeAttr, "assist")
-                        if needsVirtualBtn or needsMetaVirtualBtn then
-                            local virtualBtn = self:GetVirtualButtonName(binding)
-                            frame:SetAttribute("type-" .. virtualBtn, "assist")
-                        end
-                    end
-                else
-                    -- Use macro for all spell/macro/target bindings
-                    -- This supports smart res, combat conditionals, fallbacks, etc.
-                    frame:SetAttribute(typeAttr, "macro")
-                    frame:SetAttribute(macroAttr, data.macroText)
-                    
-                    -- For third-party frames OR META bindings, also set virtual button attributes
-                    -- META bindings need this because meta- frame attributes don't work on Mac
-                    if needsVirtualBtn or needsMetaVirtualBtn then
-                        local virtualBtn = self:GetVirtualButtonName(binding)
-                        frame:SetAttribute("type-" .. virtualBtn, "macro")
-                        frame:SetAttribute("macrotext-" .. virtualBtn, data.macroText)
-                    end
-                end
-                
             elseif bindType == "key" or bindType == "scroll" then
-                -- Keyboard/scroll: use virtual button approach
-                local virtualBtn = self:GetVirtualButtonName(binding)
-                
-                if isSpecialAction then
-                    if actionType == "menu" or actionType == self.ACTION_TYPES.MENU then
-                        local typeAttr = "type-" .. virtualBtn
-                        if useProxy then
-                            -- 12.0.7 gate workaround: route menu through the ungated proxy
-                            self:RouteProxyAction(frame, typeAttr, "clickbutton-" .. virtualBtn, "togglemenu", GetCombatCondition(binding))
-                        else
-                            frame:SetAttribute(typeAttr, "togglemenu")
-                            -- BUG #10 FIX: state-driver-based combat conditional
-                            local combatCond = GetCombatCondition(binding)
-                            if combatCond then
-                                AddCombatConditional(frame, typeAttr, "togglemenu", combatCond)
-                            end
-                        end
-                    elseif actionType == "target" then
-                        local typeAttr = "type-" .. virtualBtn
-                        if useProxy then
-                            -- 12.0.7 gate workaround: route target through the ungated proxy.
-                            -- The proxy inherits the frame's real unit token (party1,
-                            -- raid3, etc.) via useparent-unit, so targeting works at any
-                            -- range (no /target name-based out-of-range limitation).
-                            self:RouteProxyAction(frame, typeAttr, "clickbutton-" .. virtualBtn, "target", GetCombatCondition(binding))
-                        else
-                            frame:SetAttribute(typeAttr, "target")
-                            -- Mirror the mouse path: set unit="mouseover" on Blizzard /
-                            -- third-party frames, where the frame's main "unit" attribute
-                            -- may not be reliably exposed.
-                            frame:SetAttribute("unit-" .. virtualBtn, "mouseover")
-                            -- BUG #860 FIX: state-driver-based combat conditional
-                            local combatCond = GetCombatCondition(binding)
-                            if combatCond then
-                                AddCombatConditional(frame, typeAttr, "target", combatCond)
-                            end
-                        end
-                    elseif actionType == "focus" or actionType == self.ACTION_TYPES.FOCUS then
-                        frame:SetAttribute("type-" .. virtualBtn, "focus")
-                    elseif actionType == "assist" or actionType == self.ACTION_TYPES.ASSIST then
-                        frame:SetAttribute("type-" .. virtualBtn, "assist")
-                    end
-                else
-                    -- Use macro for all spell/macro bindings
-                    frame:SetAttribute("type-" .. virtualBtn, "macro")
-                    frame:SetAttribute("macrotext-" .. virtualBtn, data.macroText)
-                end
+                -- Keyboard/scroll: the virtual named slot is the primary
+                self:ApplyActionToSlot(frame, VirtualSlot(self:GetVirtualButtonName(binding)), ctx)
             end
         end
     end
-    
+
     -- For non-DandersFrames, restore default behavior for any base mouse buttons
     -- that weren't covered by a binding on this frame. ClearBlizzardClickCastFromFrame
     -- wipes type1/type2 to "" when ANY binding targets other frames, but individual
     -- bindings may be DandersFrames-only. Without this, right-click menu (or left-click
     -- target) breaks on Blizzard frames when the binding doesn't apply to them.
     if not isDandersFrame then
-        local defaults = { [1] = "target", [2] = "togglemenu" }
-        for btn, defaultType in pairs(defaults) do
+        for btn, defaultType in pairs(BASE_BUTTON_DEFAULTS) do
             if not coveredBaseButtons[btn] then
                 local currentType = frame:GetAttribute("type" .. btn)
                 if not currentType or currentType == "" then
@@ -2817,14 +3176,13 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate)
         end
     end
 
-    -- Mark this frame as having had bindings applied (for optimization in ClearBindingsFromFrame)
-    frame.dfBindingsEverApplied = true
-
     -- Debug: confirm final attribute state after apply
-    local finalType1 = frame:GetAttribute("type1")
-    local finalMacro1 = frame:GetAttribute("macrotext1")
-    DF:Debug("CLICK", "ApplyBindings DONE %s type1=%s macro1=%s",
-        frameName, tostring(finalType1), finalMacro1 and finalMacro1:sub(1, 50) or "nil")
+    if not quiet then
+        local finalType1 = frame:GetAttribute("type1")
+        local finalMacro1 = frame:GetAttribute("macrotext1")
+        DF:Debug("CLICK", "ApplyBindings DONE %s type1=%s macro1=%s",
+            frameName, tostring(finalType1), finalMacro1 and finalMacro1:sub(1, 50) or "nil")
+    end
 
     -- Update keyboard binding snippet for WrapScript to use
     -- Skip when caller will batch-refresh all frames (e.g. ApplyBindings)
@@ -2863,9 +3221,18 @@ end
 function CC:GetWoWCharacterMacros()
     local macros = {}
     local numGlobal, numPerChar = GetNumMacros()
-    
-    -- Character macros start after global ones (index 121+)
-    local startIndex = MAX_ACCOUNT_MACROS + 1
+
+    -- Character macros start after the account block.
+    -- ☠ THE COUNT IS `Constants.MacroConsts.MAX_ACCOUNT_MACROS`, NOT A GLOBAL. The bare
+    -- global was removed; reading it here threw "attempt to perform arithmetic on global
+    -- 'MAX_ACCOUNT_MACROS' (a nil value)" and broke per-character macro import outright
+    -- (field-reported). Blizzard's own MacroUI reads the same constant table.
+    -- The literal is the LAST resort only: a hardcoded 120 silently reads the wrong slots
+    -- the day Blizzard changes the account allowance, so prefer the live constant and let
+    -- the fallback cover a client that lacks the table entirely.
+    local MC = _G.Constants and _G.Constants.MacroConsts
+    local accountMax = (MC and tonumber(MC.MAX_ACCOUNT_MACROS)) or 120
+    local startIndex = accountMax + 1
     for i = startIndex, startIndex + numPerChar - 1 do
         local name, icon, body = GetMacroInfo(i)
         if name then
@@ -3048,17 +3415,21 @@ CC.COMMON_MACRO_ICONS = {
 -- DEBUG SLASH COMMAND
 -- ============================================================
 
-DF:RegisterDebugSlash("DFSPELLDUMP", "Raw spell dump", true, "/dfspelldump")
+-- Non-dev: this is a DUMP, and dumps are what we ask a user to paste back on a
+-- bug report. Dev-gating one makes it unrunnable by the only people who can
+-- produce the state we need to see. (Traces stay dev-only — they belong in the
+-- debug console, not in a user's chat frame.)
+DF:RegisterDebugSlash("DFSPELLDUMP", "Raw spell dump", false, "/dfspelldump")
 SlashCmdList["DFSPELLDUMP"] = function(msg)
     local searchTerm = msg and msg:lower() or ""
-    print("|cff33cc66=== DF Spellbook Dump ===|r")
+    local o = DF:Out("Click-Casting", "spellbook dump")
     if searchTerm ~= "" then
-        print("|cff33cc66Filtering for:|r " .. searchTerm)
+        o:Field("Filtering for", searchTerm)
     end
     
     local bookType = Enum.SpellBookSpellBank.Player
     local numTabs = C_SpellBook.GetNumSpellBookSkillLines()
-    print("|cff33cc66Total tabs:|r " .. numTabs)
+    o:Field("Total tabs", numTabs)
     
     local totalSpells = 0
     local matchedSpells = 0
@@ -3071,7 +3442,7 @@ SlashCmdList["DFSPELLDUMP"] = function(msg)
             local tabName = skillLineInfo.name or "Unknown"
             local shouldHide = skillLineInfo.shouldHide
             
-            print("|cffaaaaaa--- Tab " .. tabIndex .. ": " .. tabName .. " (slots: " .. numSlots .. ", hide: " .. tostring(shouldHide) .. ") ---|r")
+            print("  " .. DF.OUT.SECTION .. "Tab " .. tabIndex .. ": " .. tabName .. " (slots: " .. numSlots .. ", hide: " .. tostring(shouldHide) .. ")|r")
             
             for i = 1, numSlots do
                 local slotIndex = offset + i
@@ -3125,30 +3496,17 @@ SlashCmdList["DFSPELLDUMP"] = function(msg)
             end
         end
     end
-    
-    print("|cff33cc66=== Total: " .. totalSpells .. " spells, Matched: " .. matchedSpells .. " ===|r")
+
+    o:Siblings("spelldump")
 end
 
 -- ============================================================
 -- CLICK CASTING DEBUG TOOLS
 -- ============================================================
 
--- Debug: Toggle debug mode
-DF:RegisterDebugSlash("DFCCDEBUG", "Click-casting debug toggle", false, "/dfccdebug")
-SlashCmdList["DFCCDEBUG"] = function()
-    CC.debugMode = not CC.debugMode
-    if CC.debugMode then
-        print("|cff33cc66[DF Click Casting]|r Debug mode |cff00ff00ENABLED|r")
-        print("  You will now see debug messages in chat.")
-    else
-        print("|cff33cc66[DF Click Casting]|r Debug mode |cffff0000DISABLED|r")
-    end
-end
-
 -- Debug: Show current mouseover state
-DF:RegisterDebugSlash("DFCCMOUSEOVER", "Mouseover resolution debug", true, "/dfccmouseover")
 SlashCmdList["DFCCMOUSEOVER"] = function()
-    print("|cff33cc66=== DF Click Cast Mouseover Debug ===|r")
+    DF:Out("Click-Casting", "mouseover resolution")
     
     -- Check WoW's mouseover
     local moUnit = UnitExists("mouseover") and "mouseover" or nil
@@ -3190,14 +3548,14 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
             -- Show the binding snippet stored on the frame (Cell approach)
             local bindingSnippet = focus:GetAttribute("dfBindingSnippet")
             if bindingSnippet and bindingSnippet ~= "" then
-                print("|cff00ff00--- Frame Binding Snippet (Cell-style) ---")
+                print("  " .. DF.OUT.SECTION .. "Frame Binding Snippet (Cell-style)|r")
                 local bindCount = 0
                 for _ in bindingSnippet:gmatch("SetBindingClick") do
                     bindCount = bindCount + 1
                 end
                 print("|cff00ff00SetBindingClick calls: " .. bindCount .. "|r")
                 print(bindingSnippet)
-                print("--- End Snippet ---|r")
+                print("  " .. DF.OUT.SECTION .. "End Snippet|r")
             else
                 print("|cffff6666No dfBindingSnippet set on frame|r")
             end
@@ -3218,7 +3576,7 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
             print("|cff00ff00dfClickCastEnabled on header:|r " .. tostring(dfEnabled))
             
             if headerSnippet and headerSnippet ~= "" then
-                print("|cff00ff00--- Header OnEnter Snippet ---")
+                print("  " .. DF.OUT.SECTION .. "Header OnEnter Snippet|r")
                 -- Count SetBindingClick calls
                 local bindCount = 0
                 for _ in headerSnippet:gmatch("SetBindingClick") do
@@ -3234,7 +3592,7 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
                 else
                     print(headerSnippet)
                 end
-                print("--- End Snippet ---|r")
+                print("  " .. DF.OUT.SECTION .. "End Snippet|r")
             else
                 print("|cffff6666No df_setup_onenter set on header|r")
             end
@@ -3246,15 +3604,15 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
         if focus.GetAttribute then
             local snippet = focus:GetAttribute("dfBindingSnippet")
             if snippet and snippet ~= "" then
-                print("|cffffff00--- Old Frame Binding Snippet (deprecated) ---")
+                print("  " .. DF.OUT.SECTION .. "Old Frame Binding Snippet (deprecated)|r")
                 print(snippet)
-                print("--- End Old Snippet ---|r")
+                print("  " .. DF.OUT.SECTION .. "End Old Snippet|r")
             end
         end
         
         -- Show relevant attributes
         if focus.GetAttribute then
-            print("--- Frame Attributes ---")
+            print("  " .. DF.OUT.SECTION .. "Frame Attributes|r")
             for i = 1, 5 do
                 local typeAttr = focus:GetAttribute("type" .. i)
                 local spellAttr = focus:GetAttribute("spell" .. i)
@@ -3274,7 +3632,7 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
             end
             
             -- Check virtual button attributes for keyboard bindings
-            print("--- Virtual Button Attributes (for keyboard bindings) ---")
+            print("  " .. DF.OUT.SECTION .. "Virtual Button Attributes (for keyboard bindings)|r")
             -- Check common key names (not prefixed with "key")
             local virtButtons = {"Q", "F", "E", "R", "T", "G", "1", "2", "3", "4", "5",
                                  "shiftQ", "shiftF", "ctrlQ", "ctrlF", "altQ", "altF"}
@@ -3293,9 +3651,11 @@ SlashCmdList["DFCCMOUSEOVER"] = function()
 end
 
 -- Debug: Show current override bindings
-DF:RegisterDebugSlash("DFCCKEYBINDS", "Keyboard binding state dump", true, "/dfcckeybinds")
+-- Non-dev: DUMP (see the note on DFSPELLDUMP).
+-- ⚠ Near-duplicate of /dfccbindcheck below — this one covers a wider key set,
+-- that one only 1-9. Merge candidate, deferred until PR #218 lands.
 SlashCmdList["DFCCKEYBINDS"] = function()
-    print("|cff33cc66=== DF Override Binding Check ===|r")
+    DF:Out("Click-Casting", "override binding check")
     
     -- Check specific keys
     local keysToCheck = {"Q", "F", "E", "R", "T", "G", "1", "2", "3", "4", "5", 
@@ -3317,62 +3677,54 @@ SlashCmdList["DFCCKEYBINDS"] = function()
     end
     
     if focus and focus.dfActiveKeyboardBindings then
-        print("--- Frame's tracked keyboard bindings ---")
+        print("  " .. DF.OUT.SECTION .. "Frame's tracked keyboard bindings|r")
         for _, bindKey in ipairs(focus.dfActiveKeyboardBindings) do
             print("  " .. bindKey)
         end
     end
 end
 
--- Debug: Enable live click debugging
-CC.debugClicksEnabled = false
-
-DF:RegisterDebugSlash("DFCCDEBUGCLICKS", "Click registration dump", true, "/dfccdebugclicks")
+-- Arms per-frame PreClick/PostClick tracing. Output goes to the debug console's
+-- CLICK category; this command only INSTALLS the hooks, because HookScript
+-- cannot be undone and so must not ride a console toggle the user flips freely.
+-- Same shape as /df debug flatdebug.
 SlashCmdList["DFCCDEBUGCLICKS"] = function()
-    CC.debugClicksEnabled = not CC.debugClicksEnabled
-    if CC.debugClicksEnabled then
-        print("|cff33cc66DF Click Debug:|r ENABLED - will print info on each click")
-        -- Hook PreClick on all registered frames
-        if CC.registeredFrames then
-            for frame in pairs(CC.registeredFrames) do
-                if not frame.dfDebugClickHooked then
-                    frame:HookScript("PreClick", function(self, button, down)
-                        if not CC.debugClicksEnabled then return end
-                        local unit = self:GetAttribute("unit") or self.unit or "none"
-                        local moExists = UnitExists("mouseover")
-                        local moName = moExists and UnitName("mouseover") or "none"
-                        local frameName = self:GetName() or "unnamed"
-                        print("|cffff9900[PreClick]|r " .. frameName .. " btn=" .. button .. " down=" .. tostring(down))
-                        print("  frame.unit=" .. tostring(unit) .. " mouseover=" .. moName .. " (exists=" .. tostring(moExists) .. ")")
-                        
-                        -- Show the attribute that will be used
-                        local typeAttr = self:GetAttribute("type1")
-                        local macroAttr = self:GetAttribute("macrotext1")
-                        if button == "RightButton" then
-                            typeAttr = self:GetAttribute("type2")
-                            macroAttr = self:GetAttribute("macrotext2")
-                        end
-                        print("  type=" .. tostring(typeAttr) .. " macro=" .. tostring(macroAttr and macroAttr:sub(1, 60)))
-                    end)
-                    frame:HookScript("PostClick", function(self, button, down)
-                        if not CC.debugClicksEnabled then return end
-                        local moExists = UnitExists("mouseover")
-                        local moName = moExists and UnitName("mouseover") or "none"
-                        print("|cff00ff00[PostClick]|r mouseover=" .. moName .. " (exists=" .. tostring(moExists) .. ")")
-                    end)
-                    frame.dfDebugClickHooked = true
-                end
+    if CC.dfClickHooksArmed then
+        DF:Say("Click hooks are already armed", "reload to remove them", "WARN")
+        return
+    end
+
+    local hooked = 0
+    if CC.registeredFrames then
+        for frame in pairs(CC.registeredFrames) do
+            if not frame.dfDebugClickHooked then
+                frame:HookScript("PreClick", function(self, button, down)
+                    if not DF:DebugActive("CLICK") then return end
+                    local typeAttr = self:GetAttribute(button == "RightButton" and "type2" or "type1")
+                    local macroAttr = self:GetAttribute(button == "RightButton" and "macrotext2" or "macrotext1")
+                    DF:Debug("CLICK", "PreClick %s btn=%s down=%s unit=%s mouseover=%s\n  type=%s macro=%s",
+                        tostring(self:GetName() or "unnamed"), tostring(button), tostring(down),
+                        tostring(self:GetAttribute("unit") or self.unit or "none"),
+                        tostring(UnitExists("mouseover") and UnitName("mouseover") or "none"),
+                        tostring(typeAttr), tostring(macroAttr and macroAttr:sub(1, 60)))
+                end)
+                frame:HookScript("PostClick", function(self, button, down)
+                    DF:Debug("CLICK", "PostClick mouseover=%s",
+                        tostring(UnitExists("mouseover") and UnitName("mouseover") or "none"))
+                end)
+                frame.dfDebugClickHooked = true
+                hooked = hooked + 1
             end
         end
-    else
-        print("|cff33cc66DF Click Debug:|r DISABLED")
     end
+
+    CC.dfClickHooksArmed = true
+    DF:Say("Click tracing armed on " .. hooked .. " frame(s)", "enable the CLICK console category to see them")
 end
 
 -- Debug: Show all bindings and their macro text
-DF:RegisterDebugSlash("DFCCBINDINGS", "Click-casting bindings dump", false, "/dfccbindings")
 SlashCmdList["DFCCBINDINGS"] = function()
-    print("|cff33cc66=== DF Click Cast Bindings ===|r")
+    DF:Out("Click-Casting", "bindings")
     
     if not CC.db or not CC.db.bindings then
         print("No bindings found")
@@ -3405,9 +3757,9 @@ SlashCmdList["DFCCBINDINGS"] = function()
 end
 
 -- Debug command: Check actual override bindings for common keys
-DF:RegisterDebugSlash("DFCCBINDCHECK", "Override key binding check", true, "/dfccbindcheck")
+-- Non-dev: DUMP. See the merge note on /dfcckeybinds above.
 SlashCmdList["DFCCBINDCHECK"] = function()
-    print("|cff00ff00[DF CC]|r Checking override bindings for keys 1-9:")
+    DF:Say("Checking override bindings for keys 1-9:")
     
     for i = 1, 9 do
         local key = tostring(i)
@@ -3415,7 +3767,7 @@ SlashCmdList["DFCCBINDCHECK"] = function()
         print(string.format("  Key %s: action=%s", key, tostring(action)))
     end
     
-    print("--- Checking hovered frame's bindings ---")
+    print("  " .. DF.OUT.SECTION .. "Checking hovered frame's bindings|r")
     local frame = CC.currentHoveredFrame
     if frame then
         local frameName = frame:GetName()
@@ -3426,19 +3778,20 @@ SlashCmdList["DFCCBINDCHECK"] = function()
 end
 
 -- Debug command: Show binding attributes on hovered frame
-DF:RegisterDebugSlash("DFCCFRAMEATTRS", "Secure frame attribute dump", true, "/dfccframeattrs")
+-- Non-dev: DUMP. Reads the currently hovered frame, so the user must be hovering
+-- one when they run it — worth saying in the reply when we ask for it.
 SlashCmdList["DFCCFRAMEATTRS"] = function()
     local frame = CC.currentHoveredFrame
     if not frame then
-        print("|cffff6600[DF CC]|r No frame currently hovered")
+        DF:Say("No frame currently hovered")
         return
     end
     
     local frameName = frame:GetName() or "unnamed"
-    print("|cff00ff00[DF CC]|r Frame Attributes for: " .. frameName)
+    DF:Out("Click-Casting", "frame attributes — " .. frameName)
     
     -- Event counters
-    print("--- Secure Event Counters ---")
+    print("  " .. DF.OUT.SECTION .. "Secure Event Counters|r")
     print("  _onenter fired: " .. tostring(frame:GetAttribute("dfOnEnterAttrCount") or 0))
     print("  _onenter ran snippet: " .. tostring(frame:GetAttribute("dfOnEnterRanSnippet") or "n/a"))
     print("  _onleave fired: " .. tostring(frame:GetAttribute("dfOnLeaveAttrCount") or 0))
@@ -3448,7 +3801,7 @@ SlashCmdList["DFCCFRAMEATTRS"] = function()
     local snippet = frame:GetAttribute("dfBindingSnippet") or ""
     local lineCount = 0
     for _ in snippet:gmatch("[^\n]+") do lineCount = lineCount + 1 end
-    print("--- Binding Snippet (" .. lineCount .. " lines) ---")
+    print("  " .. DF.OUT.SECTION .. "Binding Snippet (" .. lineCount .. " lines)|r")
     if snippet ~= "" then
         for line in snippet:gmatch("[^\n]+") do
             print("  " .. line)
@@ -3458,7 +3811,7 @@ SlashCmdList["DFCCFRAMEATTRS"] = function()
     end
     
     -- Check actual bindings for keys in snippet
-    print("--- Actual Bindings (GetBindingAction) ---")
+    print("  " .. DF.OUT.SECTION .. "Actual Bindings (GetBindingAction)|r")
     if snippet ~= "" then
         for line in snippet:gmatch("[^\n]+") do
             local key = line:match('SetBindingClick%(true,%s*"([^"]+)"')
@@ -3475,16 +3828,16 @@ SlashCmdList["DFCCFRAMEATTRS"] = function()
         print("  (no snippet)")
     end
     
-    print("--- Frame State ---")
+    print("  " .. DF.OUT.SECTION .. "Frame State|r")
     print("  registered=" .. tostring(frame.dfClickCastRegistered) .. 
           ", isDandersFrame=" .. tostring(frame.dfIsDandersFrame) ..
           ", handlersSetup=" .. tostring(frame.dfKeyboardHandlersSetup))
 end
 
 -- Debug loadout profile switching
-DF:RegisterDebugSlash("DFCCLOADOUT", "Click-casting loadout internals", true, "/dfccloadout")
+-- Non-dev: DUMP (see the note on DFSPELLDUMP).
 SlashCmdList["DFCCLOADOUT"] = function()
-    print("|cff00ffffDandersFrames Click-Casting Loadout Debug:|r")
+    DF:Out("Click-Casting", "loadout")
     
     -- These are functions, not methods - don't use : syntax
     local specIndex = CC.GetCurrentSpec and CC.GetCurrentSpec() or GetSpecialization() or 0
@@ -3517,30 +3870,16 @@ SlashCmdList["DFCCLOADOUT"] = function()
     CC:CheckLoadoutProfileSwitch()
 end
 
--- Debug: Toggle click debugging on hovercast button
-DF:RegisterDebugSlash("DFCCCLICKDEBUG", "Click event debug toggle", true, "/dfccclickdebug")
-SlashCmdList["DFCCCLICKDEBUG"] = function()
-    CC.debugClicksEnabled = not CC.debugClicksEnabled
-    if CC.debugClicksEnabled then
-        print("|cff00ff00[DF CC]|r Click debug ENABLED - press your bound key and watch for PreClick/PostClick messages")
-        print("|cff00ff00[DF CC]|r If you see PreClick but spell doesn't cast, the issue is with the macro/spell")
-        print("|cff00ff00[DF CC]|r If you see NOTHING, the binding isn't triggering the click")
-    else
-        print("|cff00ff00[DF CC]|r Click debug disabled")
-    end
-end
-
 -- Debug: Comprehensive keyboard fallback diagnosis
-DF:RegisterDebugSlash("DFCCKBFALLBACK", "Keyboard fallback debug", true, "/dfcckbfallback")
 SlashCmdList["DFCCKBFALLBACK"] = function()
-    print("|cff33cc66=== DF Keyboard Fallback Debug ===|r")
+    DF:Out("Click-Casting", "keyboard fallback")
     
     -- 1. Check if click-casting is enabled
-    print("|cff00ff00[1] Click-Casting Status:|r")
+    print("  " .. DF.OUT.SECTION .. "1. Click-Casting Status:|r")
     print("  Enabled: " .. tostring(CC.db and CC.db.enabled))
     
     -- 2. Check hovercast button
-    print("|cff00ff00[2] Hovercast Button:|r")
+    print("  " .. DF.OUT.SECTION .. "2. Hovercast Button:|r")
     local hcButton = CC.hovercastButton
     if hcButton then
         print("  Button exists: yes")
@@ -3587,7 +3926,7 @@ SlashCmdList["DFCCKBFALLBACK"] = function()
     end
     
     -- 3. Check global bindings with fallbacks
-    print("|cff00ff00[3] Bindings with Fallbacks:|r")
+    print("  " .. DF.OUT.SECTION .. "3. Bindings with Fallbacks:|r")
     if CC.db and CC.db.bindings then
         local fallbackCount = 0
         for i, binding in ipairs(CC.db.bindings) do
@@ -3619,7 +3958,7 @@ SlashCmdList["DFCCKBFALLBACK"] = function()
     end
     
     -- 4. Check actual override bindings
-    print("|cff00ff00[4] Override Bindings (GetBindingAction):|r")
+    print("  " .. DF.OUT.SECTION .. "4. Override Bindings (GetBindingAction):|r")
     local keysToCheck = {"Q", "E", "R", "T", "F", "G", "1", "2", "3", "4", "5",
                          "SHIFT-Q", "SHIFT-E", "CTRL-Q", "CTRL-E"}
     local foundOurs = false
@@ -3641,14 +3980,14 @@ SlashCmdList["DFCCKBFALLBACK"] = function()
     end
     
     -- 5. Check current unit state
-    print("|cff00ff00[5] Current Unit State:|r")
+    print("  " .. DF.OUT.SECTION .. "5. Current Unit State:|r")
     local moExists = UnitExists("mouseover")
     local tgtExists = UnitExists("target")
     print("  mouseover: " .. (moExists and UnitName("mouseover") or "none"))
     print("  target: " .. (tgtExists and UnitName("target") or "none"))
     
     -- 6. Check if currently hovering a frame
-    print("|cff00ff00[6] Currently Hovered Frame:|r")
+    print("  " .. DF.OUT.SECTION .. "6. Currently Hovered Frame:|r")
     local hoveredFrame = CC.currentHoveredFrame
     if hoveredFrame then
         print("  Frame: " .. tostring(hoveredFrame:GetName()))
@@ -3657,7 +3996,7 @@ SlashCmdList["DFCCKBFALLBACK"] = function()
     end
     
     -- 7. Try to manually execute the setup script and report result
-    print("|cff00ff00[7] Manual Execute Test:|r")
+    print("  " .. DF.OUT.SECTION .. "7. Manual Execute Test:|r")
     if hcButton and hcButton.Execute and hcButton.setupScript then
         local success, err = pcall(function()
             hcButton:Execute(hcButton.setupScript)
@@ -3687,4 +4026,113 @@ SlashCmdList["DFCCKBFALLBACK"] = function()
     print("|cff888888Tip: If fallbacks aren't working, check that:|r")
     print("|cff888888  1. Section [7] shows attributes are set after Execute|r")
     print("|cff888888  2. Section [4] shows keys bound to DFHovercastButton|r")
+end
+
+-- ============================================================
+-- /df debug cc — one entry point for click-casting diagnostics
+-- ============================================================
+-- These were eleven separate /dfccXXX commands, each dumping one adjacent slice
+-- of the same subsystem. Nobody remembers eleven names, and click-casting is our
+-- highest-volume bug source, so the one thing a user must be able to do is find
+-- the dump. The handlers are unchanged — only the way in is.
+--
+-- Resolved through SlashCmdList at CALL time, so it does not matter that three
+-- of these handlers live in other files loaded after this one.
+-- Which addon owns each frame's click-casting registration. Distinct from
+-- "frames", which dumps secure attributes of the ONE currently hovered frame —
+-- this is the ownership picture across all of them, and the two are read together
+-- when a binding fires on some frames but not others.
+SlashCmdList["DFCCREGISTRATION"] = function()
+    local o = DF:Out("Click-Casting", "frame registration")
+    if not ClickCastFrames then
+        o:Line("ClickCastFrames does not exist — no click-casting addon has claimed it.", "WARN")
+        return
+    end
+    local rows, count, idx = {}, 0, 0
+    if DF.IteratePartyFrames then
+        DF:IteratePartyFrames(function(frame)
+            idx = idx + 1
+            local status = ClickCastFrames[frame]
+            local label = status == true and "registered"
+                or (status == false and "explicitly excluded" or "not registered")
+            local tone = status == true and DF.OUT.GOOD
+                or (status == false and DF.OUT.WARN or DF.OUT.NEUTRAL)
+            rows[#rows + 1] = ("party%d  %s%s|r"):format(idx, tone, label)
+            if status then count = count + 1 end
+        end)
+    end
+    o:Section("Party frames", count .. " of " .. idx .. " registered")
+    o:More(rows, 10)
+end
+
+-- Clears the ignore flag on the conflict warning, so it can fire again next login.
+SlashCmdList["DFCCRESETCONFLICT"] = function()
+    if not DandersFramesClickCastingDB then
+        DF:Err("Click-casting database not loaded")
+        return
+    end
+    DandersFramesClickCastingDB.ignoreConflictWarning = nil
+    DF:Say("Conflict warning re-enabled", "it will show on next reload if conflicts are found")
+end
+
+local CC_SUBCOMMANDS = {
+    -- name         handler key        dev?   what it shows
+    { "bindings",   "DFCCBINDINGS",    false, "every binding and its macro text" },
+    { "keybinds",   "DFCCKEYBINDS",    false, "keyboard binding state" },
+    { "bindcheck",  "DFCCBINDCHECK",   false, "override key binding check" },
+    { "frames",     "DFCCFRAMEATTRS",  false, "secure frame attributes" },
+    { "loadout",    "DFCCLOADOUT",     false, "loadout internals" },
+    { "spells",     "DFCCSPELLS",      false, "spellbook detection" },
+    { "registration", "DFCCREGISTRATION", false, "which addon owns each frame's click-casting" },
+    { "resetconflict", "DFCCRESETCONFLICT", false, "re-enable the conflict warning" },
+    { "res",        "DFCCRES",         true,  "resurrection spell detection" },
+    { "mouseover",  "DFCCMOUSEOVER",   true,  "mouseover resolution" },
+    { "fallback",   "DFCCKBFALLBACK",  true,  "keyboard fallback diagnosis" },
+    { "global",     "DFCCGLOBAL",      true,  "global bindings (apply|mouseover)" },
+    { "clicks",     "DFCCDEBUGCLICKS", true,  "arm per-click tracing (until reload)" },
+}
+
+DF:RegisterDebugSlash("DFCC", "Click-casting diagnostics - run bare for the list", false, "/dfcc")
+SlashCmdList["DFCC"] = function(msg)
+    local word, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    word = (word or ""):lower()
+
+    local dev = DF:IsDevBuild()
+
+    if word ~= "" then
+        for _, e in ipairs(CC_SUBCOMMANDS) do
+            -- ☠ The dev flag (e[3]) has to gate EXECUTION, not just the listing
+            -- below. It used to filter only the printed rows, so on a release
+            -- build "/df debug cc clicks" still armed per-click tracing until
+            -- reload — real overhead in the click hot path, from a command the
+            -- user was never shown. Fall through to "unknown" rather than
+            -- reporting "dev only": a hidden command must not advertise itself.
+            if e[1] == word and (not e[3] or dev) then
+                -- The handlers register when the companion loads. A deliberate
+                -- command -> load it, then retry the lookup. The old branch
+                -- errored with "click-casting module not loaded", which was
+                -- false (only the UI wasn't) and never self-healed.
+                local handler = SlashCmdList[e[2]]
+                if not handler and DF.EnsureOptionsLoaded and DF:EnsureOptionsLoaded() then
+                    handler = SlashCmdList[e[2]]
+                end
+                if handler then
+                    handler(rest or "")
+                else
+                    DF:Err("click-casting UI unavailable")
+                end
+                return
+            end
+        end
+        DF:Say("unknown click-casting command '" .. word .. "'")
+    end
+
+    local o = DF:Out("Click-Casting")
+    for _, e in ipairs(CC_SUBCOMMANDS) do
+        if not e[3] or dev then
+            -- No %-10s padding: WoW's chat font is PROPORTIONAL, so space-padded
+            -- columns do not line up. o:Item's separator does the alignment work.
+            o:Item("/df debug cc " .. e[1], e[4] .. (e[3] and " (dev)" or ""))
+        end
+    end
 end

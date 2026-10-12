@@ -18,9 +18,7 @@ EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_ENTERING_WORLD", function()
     addon:initTargetFrame()    
     addon:initFocusFrame()
     addon:initTargetOfTarget()
-    addon:initTargetCastBar()
     addon:initFocusToT()
-    addon:initFocusCastBar()
     addon:initMinimap()
     addon:initTopCenterContainer()
     addon:initBelowMinimapContainer()    
@@ -43,22 +41,6 @@ EventUtil.RegisterOnceFrameEventAndCallback("EDIT_MODE_LAYOUTS_UPDATED", functio
     local layoutInfo = EditModeManagerFrame:GetActiveLayoutInfo()
     if layoutInfo.layoutType == 0 then return end
     addon:initRaidFrames()
-    
-    if EditModeManagerExpandedFrame then
-        EditModeExpandedWarningFrame:SetParent(EditModeManagerExpandedFrame)
-        EditModeExpandedWarningFrame:SetPoint("TOPLEFT", EditModeManagerExpandedFrame, "BOTTOMLEFT", 0, -2)
-        EditModeExpandedWarningFrame.ScrollingFont:SetText(L["WARNING_FRAME_TEXT"])
-        if EditModeManagerFrame.EnableSnapCheckButton:IsControlChecked() then
-            EditModeExpandedWarningFrame:Show()
-        end
-        hooksecurefunc(EditModeManagerFrame, "SetEnableSnap", function(self, enableSnap)
-            if enableSnap then
-                EditModeExpandedWarningFrame:Show()
-            else
-                EditModeExpandedWarningFrame:Hide()
-            end
-        end)
-    end
 end)
 
 EventUtil.ContinueOnAddOnLoaded(addonName, function()

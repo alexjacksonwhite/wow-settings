@@ -7,16 +7,12 @@ local addonName, DF = ...
 -- ============================================================
 
 -- Local caching of frequently used globals
-local pairs, ipairs, type = pairs, ipairs, type
+local type = type
 local UnitExists = UnitExists
 local UnitIsAFK = UnitIsAFK
 local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitHasIncomingResurrection = UnitHasIncomingResurrection
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
-local UnitIsGroupLeader = UnitIsGroupLeader
-local UnitIsGroupAssistant = UnitIsGroupAssistant
-local GetRaidTargetIndex = GetRaidTargetIndex
-local GetReadyCheckStatus = GetReadyCheckStatus
 local GetPartyAssignment = GetPartyAssignment
 local GetRaidRosterInfo = GetRaidRosterInfo
 local IsInRaid = IsInRaid
@@ -48,7 +44,7 @@ local function CreateStatusIcon(parent, size)
     icon.texture = icon:CreateTexture(nil, "OVERLAY")
     icon.texture:SetAllPoints()
     icon.texture:SetDrawLayer("OVERLAY", 6)
-    
+
     -- Text fontstring for text mode
     icon.text = icon:CreateFontString(nil, "OVERLAY")
     DF:SafeSetFont(icon.text, nil, 10, "OUTLINE")
@@ -60,6 +56,10 @@ local function CreateStatusIcon(parent, size)
 end
 
 -- Helper to show icon as text or texture
+-- ★ EXPOSED. The preview kept its own ShowTestIconAsText, which additionally
+-- re-applied the font and the text colour -- work ApplyIconSettings already does,
+-- and re-applying it AFTER meant any per-state tint (the AFK icon's DND red) was
+-- silently overwritten in the preview but not live. (Audit, 2026-08-07.)
 local function ShowIconAsText(icon, text, showText)
     if showText then
         icon.texture:Hide()
@@ -97,11 +97,18 @@ function DF:CreateStatusIcons(frame)
     frame.resurrectionIcon.text:SetTextColor(0.2, 1, 0.2, 1)  -- Green for res
     frame.resurrectionIcon.unitFrame = frame
     frame.resurrectionIcon:EnableMouse(true)
-    if frame.resurrectionIcon.SetPropagateMouseMotion then
-        frame.resurrectionIcon:SetPropagateMouseMotion(true)
-    end
-    if frame.resurrectionIcon.SetPropagateMouseClicks then
-        frame.resurrectionIcon:SetPropagateMouseClicks(true)
+    -- BOTH propagation setters are protected on 12.1 (ADDON_ACTION_BLOCKED under
+    -- combat lockdown — Motion proven by the #1029 field log, not just Clicks);
+    -- skip both in combat — a res icon can be (re)built on a roster change
+    -- mid-combat, and it still functions without propagation until the next
+    -- out-of-combat rebuild re-applies it.
+    if not InCombatLockdown() then
+        if frame.resurrectionIcon.SetPropagateMouseMotion then
+            frame.resurrectionIcon:SetPropagateMouseMotion(true)
+        end
+        if frame.resurrectionIcon.SetPropagateMouseClicks then
+            frame.resurrectionIcon:SetPropagateMouseClicks(true)
+        end
     end
     if frame.resurrectionIcon.SetMouseClickEnabled then
         frame.resurrectionIcon:SetMouseClickEnabled(false)
@@ -111,16 +118,20 @@ function DF:CreateStatusIcons(frame)
         if not db or not db.tooltipResurrectionEnabled then return end
         local unit = self.unitFrame and self.unitFrame.unit
         local state = unit and resCache[unit]
+        -- Resolved here, not at file scope: the locale table is populated by the
+        -- Locales/*.lua files and this handler runs long after load. Same idiom as
+        -- the other consumer further down this file.
+        local L = DF.L
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
         GameTooltip:ClearLines()
         if state == 1 then
-            GameTooltip:AddLine("Resurrection Incoming", 0.2, 1, 0.2)
-            GameTooltip:AddLine("A resurrection is being cast on this player.", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine(L["Resurrection Incoming"], 0.2, 1, 0.2)
+            GameTooltip:AddLine(L["A resurrection is being cast on this player."], 0.8, 0.8, 0.8, true)
         elseif type(state) == "number" then
-            GameTooltip:AddLine("Resurrection Pending", 1, 1, 0)
-            GameTooltip:AddLine("Waiting for this player to accept the resurrection.", 0.8, 0.8, 0.8, true)
+            GameTooltip:AddLine(L["Resurrection Pending"], 1, 1, 0)
+            GameTooltip:AddLine(L["Waiting for this player to accept the resurrection."], 0.8, 0.8, 0.8, true)
         else
-            GameTooltip:AddLine("Resurrection", 1, 1, 1)
+            GameTooltip:AddLine(L["Resurrection"], 1, 1, 1)
         end
         GameTooltip:Show()
     end)
@@ -171,7 +182,10 @@ function DF:CreateStatusIcons(frame)
     -- BG OBJECTIVE CARRIER ICON (flag / orb carrier)
     -- ========================================
     frame.bgCarrierIcon = CreateStatusIcon(overlay, 18)
-    frame.bgCarrierIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
+    -- Seed only — ApplyIconSettings ClearAllPoints/SetPoints this from the db on every
+    -- update. Kept in step with Config's default (TOPRIGHT -2,-2) by convention, so
+    -- reading this line does not imply a placement the addon no longer uses.
+    frame.bgCarrierIcon:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -2, -2)
     DF:SetUpgradedStatusIcon(frame.bgCarrierIcon.texture, "Interface\\Icons\\inv_bannerpvp_03")
     frame.bgCarrierIcon.text:SetTextColor(1, 0.82, 0, 1)  -- Gold for objective carrier
 
@@ -186,12 +200,6 @@ function DF:CreateStatusIcons(frame)
     -- texcoord alone, so this crop persists.
     frame.combatIcon.texture:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
     frame.combatIcon.texture:SetTexCoord(0.5, 1.0, 0, 0.49)
-
-    -- ========================================
-    -- CENTER STATUS ICON (DEPRECATED - backward compat)
-    -- ========================================
-    frame.centerStatusIcon = CreateStatusIcon(overlay, 16)
-    frame.centerStatusIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
 end
 
 -- ============================================================
@@ -283,6 +291,10 @@ end
 -- ============================================================
 -- HELPER: Apply icon positioning from settings
 -- ============================================================
+-- ★ EXPOSED so the preview uses this exact geometry rather than restating it.
+-- UpdateTestStatusIcons hand-rolled scale / anchor / x / y / alpha / frameLevel for
+-- all eight icons -- pure db maths with no unit reads, i.e. no reason to fork.
+-- (Audit, 2026-08-07.)
 local function ApplyIconSettings(icon, db, prefix)
     if not icon or not db then return end
     
@@ -291,16 +303,27 @@ local function ApplyIconSettings(icon, db, prefix)
     local x = db[prefix .. "X"] or 0
     local y = db[prefix .. "Y"] or 0
     local alpha = db[prefix .. "Alpha"] or 1
-    local frameLevel = db[prefix .. "FrameLevel"] or 0
+    local frameLevel = db[prefix .. "FrameLevel"] or 30
     
     icon:SetScale(scale)
     icon:ClearAllPoints()
-    icon:SetPoint(anchor, icon:GetParent():GetParent(), anchor, x, y)
-    icon:SetAlpha(alpha)
-    
-    if frameLevel > 0 then
-        icon:SetFrameLevel(icon:GetParent():GetParent():GetFrameLevel() + frameLevel)
+    -- icon -> contentOverlay -> unit frame.
+    local frame = icon:GetParent() and icon:GetParent():GetParent()
+    icon:SetPoint(anchor, frame, anchor, x, y)
+    -- ★ THE ONE PLACE THESE ICONS' ALPHA IS SET, so the out-of-range / dead fade
+    -- belongs here rather than in a second pass that would fight it.
+    -- ☠ Before this they could not fade LIVE at all: CreateStatusIcon sets
+    -- SetIgnoreParentAlpha(true) so the whole-frame cascade cannot reach them, and
+    -- ElementAppearance never named any of the eight. Only the preview dimmed them,
+    -- off its own hand-written table -- the preview showing something live was
+    -- structurally incapable of. Summon and resurrection are exempt from the RANGE
+    -- half (not the dead half); DF:GetStatusIconFadeAlpha holds the reasoning.
+    if DF.GetStatusIconFadeAlpha then
+        alpha = alpha * DF:GetStatusIconFadeAlpha(frame, prefix)
     end
+    icon:SetAlpha(alpha)
+
+    icon:SetFrameLevel(frame:GetFrameLevel() + frameLevel)
     
     -- Apply status icon font settings to text. Route through SafeSetFont so the
     -- shadow lands on the font-family's per-alphabet font objects — 12.0.7 no
@@ -330,6 +353,17 @@ local function ApplyIconSettings(icon, db, prefix)
     end
 end
 
+-- ⚠ A METHOD, not a bare alias. The eight preview call sites use `DF:` (colon), so a
+-- plain `DF.ApplyStatusIconSettings = ApplyIconSettings` shifted every argument by one
+-- and blew up on `prefix .. "Scale"` with prefix = the db table. Live keeps calling the
+-- local directly.
+function DF:ApplyStatusIconSettings(icon, db, prefix)
+    ApplyIconSettings(icon, db, prefix)
+end
+function DF:ShowStatusIconAsText(icon, text, showText)
+    ShowIconAsText(icon, text, showText)
+end
+
 -- ============================================================
 -- UPDATE SUMMON ICON
 -- Shows pending/accepted/declined summon status
@@ -346,7 +380,7 @@ function DF:UpdateSummonIcon(frame)
     end
     
     -- Hide in combat check
-    if db.summonIconHideInCombat and InCombatLockdown() then
+    if db.summonIconHideInCombat and DF.playerInCombat then
         frame.summonIcon:Hide()
         return
     end
@@ -474,6 +508,12 @@ function DF:UpdateResurrectionIcon(frame)
             DF:SetUpgradedStatusIcon(frame.resurrectionIcon.texture, "Interface\\RaidFrame\\Raid-Icon-Rez")
             frame.resurrectionIcon.texture:SetVertexColor(0, 1, 0, 1)
             ApplyIconSettings(frame.resurrectionIcon, db, "resurrectionIcon")
+            -- ☠ THIS CALL WAS MISSING LIVE. Every other status icon routes its show
+            -- through ShowIconAsText; the resurrection icon did not, so Show Text and
+            -- Casting Text were inert here and the fontstring kept whatever visibility
+            -- it was last left with. The preview did honour them, which is how the
+            -- divergence surfaced. (Audit, 2026-08-07.)
+            ShowIconAsText(frame.resurrectionIcon, db.resurrectionIconTextCasting or "Res...", db.resurrectionIconShowText)
             frame.resurrectionIcon:Show()
             return
         elseif resCache[unit] == 1 then
@@ -483,6 +523,8 @@ function DF:UpdateResurrectionIcon(frame)
             DF:SetUpgradedStatusIcon(frame.resurrectionIcon.texture, "Interface\\RaidFrame\\Raid-Icon-Rez")
             frame.resurrectionIcon.texture:SetVertexColor(1, 1, 0, 0.75)
             ApplyIconSettings(frame.resurrectionIcon, db, "resurrectionIcon")
+            -- See the note on the casting branch above.
+            ShowIconAsText(frame.resurrectionIcon, db.resurrectionIconTextCasting or "Res...", db.resurrectionIconShowText)
             frame.resurrectionIcon:Show()
             return
         elseif resCache[unit] and resCache[unit] ~= 1 then
@@ -491,6 +533,8 @@ function DF:UpdateResurrectionIcon(frame)
                 DF:SetUpgradedStatusIcon(frame.resurrectionIcon.texture, "Interface\\RaidFrame\\Raid-Icon-Rez")
                 frame.resurrectionIcon.texture:SetVertexColor(1, 1, 0, 0.75)
                 ApplyIconSettings(frame.resurrectionIcon, db, "resurrectionIcon")
+                -- See the note on the casting branch above.
+                ShowIconAsText(frame.resurrectionIcon, db.resurrectionIconTextCasting or "Res...", db.resurrectionIconShowText)
                 frame.resurrectionIcon:Show()
                 return
             else
@@ -627,9 +671,10 @@ local function PhasedTimerUpdate()
         else
             -- Open world: use distance gating for UnitPhaseReason reliability
             -- (UnitPhaseReason only works within ~250 yards)
-            local ok, distSq, valid = pcall(function()
-                return UnitDistanceSquared(unit)
-            end)
+            -- pcall(fn, arg), not pcall(closure): this runs per unit on a 1s
+            -- ticker in the open world, and the closure form allocated one each
+            -- time. Same form as the UnitInOtherParty call earlier in this file.
+            local ok, distSq, valid = pcall(UnitDistanceSquared, unit)
             if ok and valid and canaccessvalue(distSq) then
                 local inrange = distSq < 62500  -- 250*250
                 if inrange ~= phasedRange[unit] then
@@ -686,7 +731,7 @@ function DF:UpdatePhasedIcon(frame)
     end
     
     -- Hide in combat check
-    if db.phasedIconHideInCombat and InCombatLockdown() then
+    if db.phasedIconHideInCombat and DF.playerInCombat then
         frame.phasedIcon:Hide()
         return
     end
@@ -726,7 +771,7 @@ end
 -- Cache for AFK start times (GUID -> timestamp)
 local afkStartTimes = {}
 
--- Cache for last confirmed AFK/DND state (GUID -> "AFK"/"DND"/false/nil)
+-- Cache for last confirmed AFK state (GUID -> "AFK"/false/nil)
 local afkStateCache = {}
 
 local function GetAFKKey(unit)
@@ -741,6 +786,9 @@ local function GetAFKKey(unit)
 end
 
 -- Format seconds as M:SS or H:MM:SS
+-- ⚠ Published as DF:FormatAFKTime below. The preview cannot call a file-local, so it
+-- kept a byte-identical copy of this and the two were free to drift -- same shape as
+-- ApplyIconSettings, which is published for exactly the same reason.
 local function FormatAFKTime(seconds)
     if seconds < 3600 then
         return string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60)
@@ -752,7 +800,24 @@ local function FormatAFKTime(seconds)
     end
 end
 
-function DF:UpdateAFKIcon(frame)
+-- A METHOD, not a bare alias: the preview calls it with `DF:` (colon), so assigning the
+-- local directly would shift every argument by one — the same trap the note on
+-- DF:ApplyStatusIconSettings records. Live keeps calling the local.
+function DF:FormatAFKTime(seconds)
+    return FormatAFKTime(seconds)
+end
+
+-- ★ isAFKOverride lets the PREVIEW drive this without a real unit. Everything else --
+-- the enabled gate, the combat gate, ApplyIconSettings, the timer/text mode split and
+-- the stable text anchor -- is shared, so the preview cannot drift from live.
+--
+-- ☠ Do not reinstate a copy of this in TestMode. The one that was there restated ~45
+-- lines of this function, comments included, and had already lost the
+-- afkIconHideInCombat gate: the preview kept the icon up in combat while live hid it,
+-- so that setting was not previewable. The timer keying needs nothing special either --
+-- GetAFKKey falls back to the unit token when there is no accessible GUID, which is
+-- exactly what a test frame has.
+function DF:UpdateAFKIcon(frame, isAFKOverride)
     if not frame or not frame.unit or not frame.afkIcon then return end
     
     local db = DF:GetFrameDB(frame)
@@ -765,7 +830,7 @@ function DF:UpdateAFKIcon(frame)
     end
     
     -- Hide in combat check
-    if db.afkIconHideInCombat and InCombatLockdown() then
+    if db.afkIconHideInCombat and DF.playerInCombat then
         frame.afkIcon:Hide()
         if frame.afkIcon.timerText then frame.afkIcon.timerText:Hide() end
         return
@@ -773,36 +838,38 @@ function DF:UpdateAFKIcon(frame)
     
     local unit = frame.unit
     local showIcon = false
-    local isDND = false
 
-    -- Check AFK/DND status (secret-safe), keyed by GUID so the timer survives
-    -- transient nil returns (cross-realm latency, instance loading).
-    local afkKey = GetAFKKey(unit)
+    -- ⚠ AFK ONLY. UnitIsDND was consulted here and rendered on this same widget; it was
+    -- dropped deliberately (Krathe, 2026-08-08 — "somewhat useless info on a raid frame").
+    -- A DND unit now shows nothing. Re-adding it means a second cache state AND its own
+    -- art: sharing the clock is what made DND indistinguishable from AFK in the first place.
+    -- Check AFK status (secret-safe), keyed by GUID so the timer survives transient nil
+    -- returns (cross-realm latency, instance loading).
+    -- ☠ TEST FRAMES GET THEIR OWN CACHE LANE. Pooled test frames carry REAL unit
+    -- tokens ("player", "party1", "raid1"...), so GetAFKKey resolves REAL GUIDs for
+    -- them -- and the preview's forced isAFK stamped genuine group members' keys
+    -- into afkStateCache/afkStartTimes, restarting their live AFK clocks. (An
+    -- earlier claim that GetAFKKey "falls back to the unit token" for test frames
+    -- was wrong: it only falls back when the GUID is secret or inaccessible, which
+    -- a real token's is not.) Same pathway, different KEY -- the preview still runs
+    -- this live renderer, per the previews-run-live rule.
+    local afkKey = frame.dfIsTestFrame and ("test:" .. unit) or GetAFKKey(unit)
     local isAFK = nil
-    pcall(function() isAFK = UnitIsAFK(unit) end)
+    if isAFKOverride ~= nil then
+        -- Preview: the caller supplies the state. Still goes through the cache below,
+        -- so the elapsed-timer bookkeeping is the same code in both paths.
+        isAFK = isAFKOverride and true or false
+    else
+        pcall(function() isAFK = UnitIsAFK(unit) end)
+    end
     if canaccessvalue(isAFK) then
-        if isAFK then
-            afkStateCache[afkKey] = "AFK"
-        else
-            local dndStatus = nil
-            pcall(function() dndStatus = UnitIsDND(unit) end)
-            if canaccessvalue(dndStatus) and dndStatus then
-                afkStateCache[afkKey] = "DND"
-            else
-                afkStateCache[afkKey] = false
-            end
-        end
+        afkStateCache[afkKey] = isAFK and "AFK" or false
     end
 
-    local cachedState = afkStateCache[afkKey]
-    if cachedState == "AFK" then
+    if afkStateCache[afkKey] == "AFK" then
         if not afkStartTimes[afkKey] then
             afkStartTimes[afkKey] = GetTime()
         end
-        showIcon = true
-    elseif cachedState == "DND" then
-        isDND = true
-        afkStartTimes[afkKey] = nil
         showIcon = true
     else
         afkStartTimes[afkKey] = nil
@@ -811,17 +878,9 @@ function DF:UpdateAFKIcon(frame)
     if showIcon then
         ApplyIconSettings(frame.afkIcon, db, "afkIcon")
 
-        local L = DF.L
-        local statusText
-        if isDND then
-            statusText = L["DND"]
-            -- Red-ish for DND to visually distinguish from orange AFK
-            frame.afkIcon.text:SetTextColor(1, 0.2, 0.2, 1)
-            if frame.afkIcon.timerText then frame.afkIcon.timerText:Hide() end
-        else
-            statusText = db.afkIconText or "AFK"
-            -- AFK text colour comes from afkIconTextColor (applied by
-            -- ApplyIconSettings above); the DND branch overrides to red when DND.
+        local statusText = db.afkIconText or "AFK"
+        -- Text colour comes from afkIconTextColor, applied by ApplyIconSettings above.
+        do
             local showTimer = db.afkIconShowTimer ~= false
 
             -- Calculate timer if enabled
@@ -856,14 +915,6 @@ function DF:UpdateAFKIcon(frame)
     end
 end
 
--- Clear AFK cache for a unit
-function DF:ClearAFKCache(unit)
-    if unit then
-        local key = GetAFKKey(unit)
-        afkStartTimes[key] = nil
-        afkStateCache[key] = nil
-    end
-end
 
 -- ============================================================
 -- UPDATE VEHICLE ICON
@@ -881,7 +932,7 @@ function DF:UpdateVehicleIcon(frame)
     end
     
     -- Hide in combat check
-    if db.vehicleIconHideInCombat and InCombatLockdown() then
+    if db.vehicleIconHideInCombat and DF.playerInCombat then
         frame.vehicleIcon:Hide()
         return
     end
@@ -913,9 +964,6 @@ end
 -- Shows Main Tank / Main Assist assignment
 -- ============================================================
 
--- Cache for raid role assignments (unit -> role string)
-local raidRoleCache = {}
-
 function DF:UpdateRaidRoleIcon(frame)
     if not frame or not frame.unit or not frame.raidRoleIcon then return end
     
@@ -928,7 +976,11 @@ function DF:UpdateRaidRoleIcon(frame)
     end
     
     -- Hide in combat check
-    if db.raidRoleIconHideInCombat and InCombatLockdown() then
+    -- ☠ DF.playerInCombat, NOT InCombatLockdown() — see the note on the leader icon
+    -- in Bars.lua (DF:UpdateLeaderIcon). Secure-frame lockdown is a different question
+    -- from player combat state, and this icon was one of the two reported as never
+    -- hiding. Every "Hide in Combat" gate in the addon reads the tracked flag now.
+    if db.raidRoleIconHideInCombat and DF.playerInCombat then
         frame.raidRoleIcon:Hide()
         return
     end
@@ -1009,7 +1061,9 @@ end
 -- UnitPvpClassification returns an Enum.PvPUnitClassification value
 -- (or -1 outside objective PvP); we only render flags + orbs.
 -- ============================================================
-local PVP_CARRIER_TEXTURES = {
+-- ★ Exposed: the preview used to hardcode inv_bannerpvp_02, so the per-classification
+-- art (Horde/Alliance/Neutral flags, the four orbs) was unpreviewable.
+DF.PVP_CARRIER_TEXTURES = {
     [0]  = "Interface\\Icons\\inv_bannerpvp_01",  -- FlagCarrierHorde
     [1]  = "Interface\\Icons\\inv_bannerpvp_02",  -- FlagCarrierAlliance
     [2]  = "Interface\\Icons\\inv_bannerpvp_03",  -- FlagCarrierNeutral
@@ -1043,7 +1097,7 @@ function DF:UpdateBGCarrierIcon(frame)
         return
     end
 
-    local texture = PVP_CARRIER_TEXTURES[classification]
+    local texture = DF.PVP_CARRIER_TEXTURES[classification]
     if not texture then
         frame.bgCarrierIcon:Hide()
         return
@@ -1128,6 +1182,39 @@ function DF:UpdateAllFramesStatusIcons()
 end
 
 -- ============================================================
+-- COMBAT-GATED ICONS
+-- ============================================================
+-- Every icon carrying a "Hide in Combat" option, refreshed in ONE pass on a combat
+-- transition. ☠ A GATE IS ONLY AS GOOD AS THE REFRESH THAT RE-EVALUATES IT. Entering
+-- combat is covered by RefreshAllVisibleFrames -> FullFrameRefresh (PLAYER_REGEN_DISABLED),
+-- but LEAVING combat only ever refreshed the role and leader icons via UpdateAllRoleIcons
+-- -- so MT/MA, AFK, phased, vehicle, summon, raid target and ready check would hide on the
+-- way in and stay hidden until some unrelated event happened to repaint the frame.
+-- ⇒ ADD ANY NEW `<icon>HideInCombat` UPDATER HERE. The option is not finished without it.
+function DF:UpdateAllCombatGatedIcons()
+    local function regate(frame)
+        if not frame or not frame.unit then return end
+        if DF.UpdateRoleIcon then DF:UpdateRoleIcon(frame, "CombatTransition") end
+        if DF.UpdateLeaderIcon then DF:UpdateLeaderIcon(frame) end
+        if DF.UpdateRaidTargetIcon then DF:UpdateRaidTargetIcon(frame) end
+        if DF.UpdateReadyCheckIcon then DF:UpdateReadyCheckIcon(frame) end
+        if DF.UpdatePingIcon then DF:UpdatePingIcon(frame) end
+        -- Covers summon / resurrection / phased / AFK / vehicle / MT-MA / BG carrier / combat.
+        if DF.UpdateAllStatusIcons then DF:UpdateAllStatusIcons(frame) end
+    end
+    if DF.IterateAllFrames then DF:IterateAllFrames(regate) end
+    -- ☠☠ AND PINNED — DF:IterateAllFrames IS ARENA *OR* PARTY+RAID AND HAS NO PINNED ARM.
+    -- So the whole HideInCombat family was ONE-WAY on pinned frames: combat entry
+    -- (RefreshAllVisibleFrames -> FullFrameRefresh) hid the icon, and this — the only thing
+    -- that undoes it — could not see the frame. Any pinned frame repainted mid-combat kept
+    -- its icons hidden until something unrelated refreshed it, which for a quiet unit is
+    -- never. A boss frame makes it near-certain: its own UNIT_FACTION handler calls
+    -- FullFrameRefresh. ⇒ the EXIT half is the one that goes missing, every time.
+    -- ⚠ The pinned walker takes a bare callback and is called with a DOT. (Audit 2026-08-17.)
+    if DF.IteratePinnedFrames then DF.IteratePinnedFrames(regate) end
+end
+
+-- ============================================================
 -- AFK TIMER TICKER
 -- Updates AFK icons periodically to show elapsed time
 -- ============================================================
@@ -1144,8 +1231,14 @@ afkTickerFrame:SetScript("OnUpdate", function(self, elapsed)
     local partyDb = DF:GetDB()
     local raidDb = DF:GetRaidDB()
     
-    local partyTimerEnabled = partyDb.afkIconEnabled and partyDb.afkIconShowTimer ~= false
-    local raidTimerEnabled = raidDb.afkIconEnabled and raidDb.afkIconShowTimer ~= false
+    -- ☠ Both guarded. DF:GetDB()/GetRaidDB() return DF.db[mode], which is nil whenever
+    -- DF.db exists but the mode key does not -- and Core/Profile.lua REASSIGNS DF.db[mode]
+    -- wholesale on a profile switch, so there is a window where this is nil. This is a
+    -- bare OnUpdate on an always-shown frame, so an unguarded index fired once a second
+    -- forever. The same function guards its other db read further down, and the
+    -- BG-carrier ticker below guards explicitly -- this was the one that did not.
+    local partyTimerEnabled = partyDb and partyDb.afkIconEnabled and partyDb.afkIconShowTimer ~= false
+    local raidTimerEnabled = raidDb and raidDb.afkIconEnabled and raidDb.afkIconShowTimer ~= false
     
     if not partyTimerEnabled and not raidTimerEnabled then return end
     

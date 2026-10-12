@@ -306,7 +306,8 @@ local DEFAULT_BINDING = {
         alwaysCast = false,
     },
     -- Load conditions
-    loadSpec = nil, -- nil = all specs, or table of spec IDs
+    -- (loadSpec, the per-binding spec gate, was retired: no UI ever wrote it
+    --  and per-spec click casting is done via loadout-assigned profiles)
     loadCombat = nil, -- nil = always, "combat" = in combat only, "nocombat" = out of combat only
 }
 CC.DEFAULT_BINDING = DEFAULT_BINDING
@@ -371,7 +372,6 @@ CC.PROFILE_TEMPLATE = PROFILE_TEMPLATE
 
 -- Global settings template (shared across all profiles)
 local GLOBAL_SETTINGS_TEMPLATE = {
-    debugBindings = false,
     minimapIcon = { hide = false },
     autoCreateProfiles = true, -- Auto-create profiles when switching talent loadouts
     disableWhileMounted = false, -- Disable click casting while mounted or flying
@@ -441,22 +441,28 @@ local FRAME_INFO = {
 CC.FRAME_INFO = FRAME_INFO
 
 -- Targeting Fallback info (checkboxes - for keyboard/hover bindings)
+-- Shared warning: every fallback below forces the binding's key onto the
+-- PERMANENT global bind list (BuildHovercastSetupScript) — the key then does
+-- this binding everywhere and stops performing its normal action, even away
+-- from the frames. The editor also confirms via ConfirmGlobalKeyCapture when
+-- the key already has a Blizzard binding.
+local GLOBAL_CAPTURE_WARNING = " While enabled, the key is captured everywhere — it performs this binding instead of its normal action, even away from the frames."
 local FALLBACK_INFO = {
     mouseover = {
         name = "Global",
-        desc = "Cast on nameplates or characters in the world. Not needed for party/raid frames.",
+        desc = "Cast on nameplates or characters in the world. Not needed for party/raid frames." .. GLOBAL_CAPTURE_WARNING,
     },
     target = {
         name = "Target",
-        desc = "Cast on your current target if no frame or mouseover unit is found.",
+        desc = "Cast on your current target if no frame or mouseover unit is found." .. GLOBAL_CAPTURE_WARNING,
     },
     selfCast = {
         name = "Self",
-        desc = "Cast on yourself as a last resort if no other valid target is found.",
+        desc = "Cast on yourself as a last resort if no other valid target is found." .. GLOBAL_CAPTURE_WARNING,
     },
     alwaysCast = {
         name = "Always Cast",
-        desc = "If no rule above matches (hovering nothing, or an ineligible unit), cast anyway using the spell's normal targeting. Lets ground-targeted spells show their aiming circle when pressed in the open. If Self is also enabled, Self applies first.",
+        desc = "If no rule above matches (hovering nothing, or an ineligible unit), cast anyway using the spell's normal targeting. Lets ground-targeted spells show their aiming circle when pressed in the open. If Self is also enabled, Self applies first." .. GLOBAL_CAPTURE_WARNING,
     },
     stopSpellTarget = {
         name = "Cancel Targeting",
@@ -516,5 +522,26 @@ local BLIZZARD_ARENA_FRAMES = {
     "ArenaEnemyFrame5",
 }
 CC.BLIZZARD_ARENA_FRAMES = BLIZZARD_ARENA_FRAMES
+
+-- Modifier prefixes whose type1/type2 attributes get blanked to "" to suppress
+-- Blizzard's own click-casting on a frame we have taken over
+-- (ClearBlizzardClickCastFromFrame), and back to nil when the frame is handed
+-- back (RestoreBlizzardDefaults). Shared so the two sides cannot drift: they
+-- must name EXACTLY the same attributes, or the suppression outlives the
+-- takeover and modified clicks on that frame stay dead until a reload.
+--
+-- Note the ordering. For the multi-modifier entries this is NOT WoW's canonical
+-- attribute order (canonical is alt-ctrl-shift-meta -- see MODIFIER_COMBOS in
+-- Bindings.lua), so SecureActionButtonTemplate almost certainly never looks
+-- those names up and they are inert. They are still written today, so the
+-- restore side has to name them to be sure it undoes everything. Deliberately
+-- not "corrected" here: making them canonical would START suppressing
+-- multi-modifier Blizzard click-casting that is not suppressed today, which is
+-- a behaviour change and not this change's business.
+local BLIZZARD_SUPPRESSED_MODIFIERS = {
+    "shift-", "ctrl-", "alt-",
+    "shift-ctrl-", "shift-alt-", "ctrl-alt-", "shift-ctrl-alt-",
+}
+CC.BLIZZARD_SUPPRESSED_MODIFIERS = BLIZZARD_SUPPRESSED_MODIFIERS
 
 -- ============================================================

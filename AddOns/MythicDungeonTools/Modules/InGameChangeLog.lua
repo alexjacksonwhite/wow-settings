@@ -2,24 +2,26 @@ local _, MDT = ...
 
 MDT.changeLog = {
   {
-    tag = "6.1.20",
-    date = "2026-07-03",
+    tag = "6.2.19",
+    date = "2026-09-22",
     notes = {
-      "Added a setting to announce dungeon resets to your group",
+      "Fixed overlapping enemy blips visuals",
+      "Corrected G34 Living Venom positions and added two missing Living Venoms in Altar of Fangs.",
     },
   },
   {
-    tag = "6.1.19",
-    date = "2026-06-23",
+    tag = "6.2.18",
+    date = "2026-09-21",
     notes = {
-      "Focus Marker ready-check announcements now show raid target icons reliably across game languages.",
+      "Corrected positions of G62 and a Devouring Brutalizer in Voidscar Arena.",
     },
   },
   {
-    tag = "6.1.18",
-    date = "2026-06-17",
+    tag = "6.2.17",
+    date = "2026-09-21",
     notes = {
-      "Combat logging now also starts for Mythic - Flexible Raiding",
+      "Fix automatic dungeon selection in shared zones.",
+      "Improve Korean translations throughout MDT.",
     },
   },
 }

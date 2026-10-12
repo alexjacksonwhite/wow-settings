@@ -446,7 +446,8 @@ app.AddCollectionTypeHandler("ItemWithAppearance", function(t)
 		else
 			local sourceInfo = C_TransmogCollection_GetSourceInfo(sourceID)
 			-- always report missing
-			app.report(L.ITEM_ID_ADDED_MISSING:format(
+			app.report("Missing Appearance Learned",
+					L.ITEM_ID_ADDED_MISSING:format(
 					sourceID,
 					sourceInfo and sourceInfo.itemID,
 					app.Version),
@@ -477,7 +478,8 @@ app.AddCollectionTypeHandler("ItemWithAppearance", function(t)
 			end
 		else
 			-- always report missing
-			app.report((newCollected and L.ITEM_ID_ADDED_SHARED_MISSING or L.ITEM_ID_ADDED_MISSING):format(
+			app.report("Missing Appearance Learned",
+					(newCollected and L.ITEM_ID_ADDED_SHARED_MISSING or L.ITEM_ID_ADDED_MISSING):format(
 					sourceID,
 					sourceInfo and sourceInfo.itemID,
 					newAppearancesLearned,
@@ -514,7 +516,8 @@ app.AddRemovalTypeHandler("ItemWithAppearance", function(t)
 		-- TODO eventual setting to control reporting of already collected Things
 		if uniqueRemoved > 0 then
 			if app.Settings:GetTooltipSetting("Report:Collected") then
-				app.report(L.ITEM_ID_REMOVED_SHARED:format(
+				app.report("Missing Appearance Removed",
+						L.ITEM_ID_REMOVED_SHARED:format(
 						GetSourceAppearanceLink(sourceID),
 						sourceInfo.itemID,
 						uniqueRemoved),
@@ -541,6 +544,14 @@ local ArmorTypeMogs = {
 	[6] = true,	-- Mail
 	[7] = true,	-- Plate
 	[10] = true,	-- Shirts
+	[40] = true,	-- Head
+	[41] = true,	-- Shoulder
+	[42] = true,	-- Chest
+	[43] = true,	-- Wrist
+	[44] = true,	-- Hands
+	[45] = true,	-- Waist
+	[46] = true,	-- Legs
+	[47] = true,	-- Feet
 }
 local function MainOnlyCanTransmogAppearanceItem(knownItem)
 	return not knownItem.nmr and not knownItem.nmc and ArmorTypeMogs[knownItem.f] and CurrentCharacterFilterIDSet[knownItem.f]
@@ -880,7 +891,7 @@ do
 	end
 	local ITEM_FILTERS_WITH_APPEARANCES = {
 		[2]  = true,	-- Cosmetic
-		[3]  = true,	-- Cloaks
+		[3]  = true,	-- Back
 		[20] = true,	-- Daggers
 		[21] = true,	-- One-Handed Axes
 		[22] = true,	-- Two-Handed Axes
@@ -895,6 +906,14 @@ do
 		[32] = true,	-- Bows
 		[33] = true,	-- Crossbows
 		[34] = true,	-- Fist Weapons
+		[40] = true,	-- Head
+		[41] = true,	-- Shoulder
+		[42] = true,	-- Chest
+		[43] = true,	-- Wrist
+		[44] = true,	-- Hands
+		[45] = true,	-- Waist
+		[46] = true,	-- Legs
+		[47] = true,	-- Feet
 	};
 
 	local KEY, CACHE, SETTING = "sourceID", "Sources", "Transmog"
@@ -909,21 +928,12 @@ do
 
 	-- Appearance-based Classes
 	local AppearanceVariantClasses = { CLASSNAME }
-
-	local AndAppearanceCollectible = app.IsRetail and app.ReturnTrue or function(t)
-		if not t.rwp and app.Settings.OnlyRWP then
-			return false;
-		end
-		if (t.q or 0) < 2 and app.Settings.OnlyNotTrash then
-			return false;
-		end
-		return true;
-	end
+	
 	local function AddAppearanceCollectibleSwap(classname, setting)
 		local function AssignCollectibleFunction()
 			-- app.PrintDebug("Swapping",classname,".collectible","via",setting,app.Settings.Collectibles[setting])
 			if app.Settings.Collectibles[setting] then
-				app.SwapClassDefinitionMethod(classname,"collectible",AndAppearanceCollectible)
+				app.SwapClassDefinitionMethod(classname,"collectible",app.ReturnTrue)
 			else
 				app.SwapClassDefinitionMethod(classname,"collectible",app.ReturnFalse)
 			end
@@ -935,9 +945,9 @@ do
 	local AndAppearance = {
 		__name = "AndAppearance",
 		CACHE = function() return CACHE end,
-		collectible = app.IsRetail and function(t)
+		collectible = function(t)
 			return app.Settings.Collectibles.Transmog
-		end or AndAppearanceCollectible,
+		end,
 		collected = collected_Completionist,
 		visualID = function(t)
 			local sourceInfo = C_TransmogCollection_GetSourceInfo(t[KEY])
@@ -1297,8 +1307,7 @@ local function BuildSourceInformationForPopout(group)
 		});
 	end
 	-- add the group showing the Appearance information for this popout
-	if group.g then tinsert(group.g, appearanceGroup)
-	else group.g = { appearanceGroup } end
+	app.NestObject(group, appearanceGroup)
 end
 app.AddEventHandler("OnNewPopoutGroup", BuildSourceInformationForPopout)
 

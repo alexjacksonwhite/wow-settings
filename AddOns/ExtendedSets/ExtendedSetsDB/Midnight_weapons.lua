@@ -36,21 +36,55 @@ local expansionID = 12;
 local db = {
 --{14,309641},{14,309640},{14,309639},
 --{8,309650},{8,309651},{8,309649},
+--[[12103]]{12091,"Midnight_Draenite", "Midnight_DraeniteWar",nil,120100,nil,nil,{{9,309683},{8,309679},{2,309675},{1,309671},},2,},
+{12102,"Midnight_Talasite", "Midnight_DraeniteWar",nil,120100,nil,nil,{{9,309684},{8,309680},{2,309676},{1,309672},},2,},
+{12101,"Midnight_Rainbow",  "Midnight_DraeniteWar",nil,120100,nil,nil,{{9,309686},{8,309681},{2,309677},{1,309673},},2,},
+{12100,"Midnight_Pyrestone","Midnight_DraeniteWar",nil,120100,nil,nil,{{9,309687},{8,309682},{2,309678},{1,309674},},2,},
 
-{12073,"Midnight_Halhadar","TWW_Karesh",nil,120007,nil,nil,{{1,309055},{7,309060},{17,309066},{5,309056},{8,309057},{13,309062},{12,309065},{8,309058},{14,309067},{10,309064},{16,309059},{11,309061},{15,309063},}},
+{12099,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_Chosen"     ,120100.1,"r:6:2772:15","i:276841",{{16,309894},{8,309574},{5,309888},{15,309889},{3,309891},{12,309883},{1,309893},{13,309885},{11,309890},{2,309895},{14,309886},{10,309884},{17,309892},},},
+{12098,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_Preyhunter" ,120100.1,nil,nil,{--[[{16,},]]{8,309369},{5,309367},{15,309380},{3,309376},{12,309382},{1,309366},{13,309378},{11,309377},--[[{2,},]]{14,309372},{10,309381},{17,309375},},},
+{12097,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_Spiritbound",120100.1,nil,nil,{{16,307900},{8,307898},{5,307895},{15,307903},{3,307907},{12,307905},{1,307896},{13,307902},{11,307901},{2,307909},{14,307912},{10,307904},{17,307906},},},
+{12096,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_VenomCursed",120100.1,"v:272751","i:279358",{{16,310115},{8,310114},{5,310120},{15,310124},{3,308589},{12,310125},{1,308586},{13,308588},{11,308587},{2,310117},{14,310123},{10,308585},{17,308597},},},
+{12095,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_LoaInfused" ,120100.1,nil,nil,{{16,309577},{8,309563},{5,309565},{15,309566},{3,309569},{12,309559},{1,309576},{13,309561},{11,309568},{2,309579},{14,309562},{10,309560},{17,309570},},},
+{12094,"Midnight_VenomEtched","Midnight_AncestralAmani","Midnight_Venomous"   ,120100.1,nil,nil,{{16,305094},{8,305088},{5,305086},{15,305101},{3,305096},{12,305104},{1,305083},{13,305099},{11,305097},{2,305219},{14,305107},{10,305103},{17,305095},},},
+
+{12090,"Midnight_HissingAbyss","Midnight_VenomousAbyss","Mythic",120100.4,nil,nil,{{11,306591},{9,306549},{15,306603},{13,306570},{5,306546},{14,306582},{5,306540},{8,306555},{1,306537},{6,306543},{17,306576},{3,306600},{7,306558},{2,306567},{5,306393},{5,306392},{12,306564},{10,306552},{13,306561,"Midnight_TideboundGrotto"},},3},
+{12089,"Midnight_HissingAbyss","Midnight_VenomousAbyss","Heroic",120100.4,nil,nil,{{11,306590},{9,306548},{15,306602},{13,306569},{5,306545},{14,306581},{5,306539},{8,306554},{1,306536},{6,306542},{17,306575},{3,306599},{7,306557},{2,306566},{5,306393},{5,306392},{12,306563},{10,306551},{13,306560,"Midnight_TideboundGrotto"},},3},
+{12088,"Midnight_HissingAbyss","Midnight_VenomousAbyss","Normal",120100.4,nil,nil,{{11,304348},{9,304331},{15,304347},{13,304338},{5,304337},{14,304335},{5,304336},{8,304339},{1,304341},{6,306246},{17,304334},{3,304340},{7,304333},{2,304346},{5,306393},{5,306392},{12,304329},{10,304330},{13,304332,"Midnight_TideboundGrotto"},},3},
+{12087,"Midnight_HissingAbyss","Midnight_VenomousAbyss","LFR"   ,120100.4,nil,nil,{{11,306589},{9,306547},{15,306601},{13,306568},{5,306544},{14,306580},{5,306538},{8,306553},{1,306535},{6,306541},{17,306574},{3,306598},{7,306556},{2,306565},{5,306393},{5,306392},{12,306562},{10,306550},{13,306559,"Midnight_TideboundGrotto"},},3},
+
+{12093,"Midnight_HissingAbyss","Midnight_VenomousGladiator","Gladiator",120100.3,nil,nil,{{11,306234},--[[{9,},]]{15,306242},{13,306236},{5,306213},{14,306222},{8,306216},{1,306219},{6,306214},{17,306225},{3,306229},{7,306230},{2,306226},{5,306212},{12,306240},{10,306238},{13,306235},},1},
+{12092,"Midnight_HissingAbyss","Midnight_VenomousGladiator","Elite",    120100.3,nil,nil,{{11,309926},{9,309936},{15,309935},{13,309927},{5,309924},{14,309937},{8,309939},{1,309941},{6,309933},{17,309925},{3,309928},{7,309934},{2,309940},{5,309932},{12,309931},{10,309930},{13,309938},},1},
+
+{12086,"Midnight_Scout","Midnight_Amani",nil,120100,nil,nil,{{10,311807},{1,311805},{13,311810},{13,311809},{11,311808},{3,311806},--[[{12,},]]}},
+
+{12085,"Midnight_PlayBlade","Midnight_Armageddon","Blue", 120100,nil,nil,{{5,310717},{14,310722},{15,310826},},2,},
+{12084,"Midnight_PlayBlade","Midnight_Armageddon","Green",120100,nil,nil,{{5,310718},{14,310723},{15,310825},},2,},
+{12083,"Midnight_PlayBlade","Midnight_Armageddon","Red",  120100,nil,nil,{{5,310719},{14,310724},{15,310827},},2,},
+{12082,"Midnight_PlayBlade","Midnight_Armageddon","Play", 120100,nil,nil,{{5,310720},{14,310721},{15,310824},},2,},
+
+{12081,"Midnight_Nullbeacon","Midnight_DecorDuel",nil,120005,"e:Midnight_DecorDuel",nil,{{3,307928},{13,307927},{9,307938}},nil,2},
+
+{12080,"Midnight_Lightveil","Midnight_LostArmsLight",nil,120007,nil,nil,{{10,309645},{8,309650},{14,309641},}},
+{12079,"Midnight_Vilaldoun","Midnight_LostArmsLight",nil,120007,nil,nil,{--[[{10,309643},]]{8,309649},{14,309640},}},
+{12078,"Midnight_Taalvilor","Midnight_LostArmsLight",nil,120007,nil,nil,{{10,309644},{8,309651},{14,309639,app.GetLocalizedString("Midnight_TreasureNaigtal")},}},
+
+{12077,"Midnight_ResponseTeam","Midnight_Thalassian",nil,120007,nil,nil,{{14,309205},{13,309209},{12,309212},{8,309204},{5,309203},{17,309206},{3,309207},{11,309208},{10,309211},{15,309210},{1,309202},{16,309215},{8,309042}}},
+
+{12073,"Midnight_Halhadar","TWW_Karesh",nil,120007,"i:278026",nil,{{1,309055},{7,309060},{17,309066},{5,309056},{8,309057},{13,309062},{12,309065},{8,309058},{14,309067},{10,309064},{16,309059},{11,309061},{15,309063},}},
 
 --ninja recolor
 {12072,"Midnight_Artisan","TWW_WepSetName38",nil,120007,nil,nil,{{5,304800},{8,304801},{14,304802},{10,304803},{15,304804},},2},
 
-{12071,"TWW_WepSetDesc8"--[[Azure]],"Midnight_Extravaganza",nil,120007,nil,nil,     {{13,308677},{9,308672},{13,308668},},2},
+{12071,"TWW_WepSetDesc8"--[[Azure]],"Midnight_Extravaganza",nil,120007,app.GetTradingPostReleaseString("Jul",2026),nil,     {{13,308677},{9,308672},{13,308668},},2},
 {12070,"TWW_SweatsLively","Midnight_Extravaganza",nil,120007,nil,nil,    {{13,308678},{9,308673},{13,308669},},2},
 {12069,"Midnight_Suntouched","Midnight_Extravaganza",nil,120007,nil,nil,{{13,308679},{9,308674},{13,308670},},2},
-{12068,"TWW_SweatsRosy","Midnight_Extravaganza",nil,120007,nil,nil,      {{13,308680},{9,308675},{13,308671},},2},
+{12068,"TWW_SweatsRosy","Midnight_Extravaganza",nil,120007,app.GetTradingPostReleaseString("Jul",2026),nil,      {{13,308680},{9,308675},{13,308671},},2},
 
-{12067,"Midnight_BadlandsLawbringer","Midnight_BadlandsJustice",nil,120007,nil,nil, {{7,308958},{5,308878},{8,308863},},2},
+{12067,"Midnight_Badlands","Midnight_BadlandsJustice",nil,120007,app.GetTradingPostReleaseString("Aug",2026),nil, {{7,308958},{5,308878},{8,308863},},2},
 --[[12064]]{12076,"Midnight_BloodwatchOutlaw","Midnight_BadlandsJustice",nil,120007,nil,nil,   {{7,308902},{5,308881},{8,308866},},2},
 {12066,"Midnight_DuskwatchOutlaw","Midnight_BadlandsJustice",nil,120007,nil,nil,    {{7,308956},{5,308880},{8,308865},},2},
---[[12065]]{12075,"Midnight_RighteousLawbringer","Midnight_BadlandsJustice",nil,120007,nil,nil,{{7,308957},{5,308879},{8,308864},},2},
+--[[12065]]{12075,"Midnight_RighteousLawbringer","Midnight_BadlandsJustice",nil,120007,app.GetTradingPostReleaseString("Aug",2026),nil,{{7,308957},{5,308879},{8,308864},},2},
 
 --[[12063]]{12074,"Midnight_SunFestival","Midnight_PaintedBattle",nil,120007,nil,nil,{{1,309311},{2,309312},{14,309313},{15,309314},}},
 
@@ -61,8 +95,8 @@ local db = {
 {12060,"Midnight_Berserker","Midnight_Amani",nil,120005,nil,nil,{{10,306303},{1,306304},{13,306342},{13,306341},{11,306333},{3,306311},{12,306301},}},
 
 {12059,"Midnight_Sunwalker", "Midnight_PaintedBattle",nil,120005,nil,nil,{{15,304716},{14,304720},{2,304724},{1,304728},},2},
-{12058,"Midnight_Duskrunner","Midnight_PaintedBattle",nil,120005,nil,nil,{{15,304717},{14,304721},{2,304725},{1,304729},},2},
-{12057,"Midnight_Sunbringer","Midnight_PaintedBattle",nil,120005,nil,nil,{{15,304718},{14,304722},{2,304726},{1,304730},},2},
+{12058,"Midnight_Duskrunner","Midnight_PaintedBattle",nil,120005,app.GetTradingPostReleaseString("Jun",2026),nil,{{15,304717},{14,304721},{2,304725},{1,304729},},2},
+{12057,"Midnight_Sunbringer","Midnight_PaintedBattle",nil,120005,app.GetTradingPostReleaseString("Jun",2026),nil,{{15,304718},{14,304722},{2,304726},{1,304730},},2},
 {12056,"Midnight_Dawnchaser","Midnight_PaintedBattle",nil,120005,nil,nil,{{15,304719},{14,304723},{2,304727},{1,304731},},2},
 
 {12055,"Midnight_Ambermill", "Midnight_GilneanStreet",nil,120005,nil,nil,{{8,304589},{6,304593},{4,304597},},2},
@@ -71,17 +105,18 @@ local db = {
 {12052,"Midnight_Gilneas",   "Midnight_GilneanStreet",nil,120005.1,app.GetTradingPostReleaseString("May",2026),nil,{{8,304592},{6,304596},{4,304600},},2},
 
 --[[{10,309643},12.0.7]]--[[{10,309644},y'mera's spare beacon not showing]]--[[{14,309642},12.0.7]]
-{12065,"Midnight_DaggerspineLost","Midnight_LostArmaments",nil,120005,nil,nil,{{10,306329},{5,306314},{14,306343},{3,306309},{8,306323},{11,306331},{16,306349},{6,306320},{13,306335},},},
-{12064,"Midnight_SindoreiLost","Midnight_LostArmaments",nil,120005,nil,nil,{{11,307833},{8,306324},{5,306315},{6,306321},{12,306296},{3,306308},{10,306302},{8,306325},{13,306336},},},
-{12063,"Midnight_AmaniLost","Midnight_LostArmaments",nil,120005,nil,nil,{{12,306297},{2,306306},{13,306337},{16,306351},{14,306344},{8,306326},{5,306317},{5,306316},},},
-{12051,"Midnight_TwilightLost","Midnight_LostArmaments",nil,120005,nil,nil,{{10,306353},{11,306339},{17,306348},{16,306354},{12,306298},{14,306345},{9,306330},{5,306319},},},
+{12065,"Midnight_DaggerspineLost","Midnight_LostArmaments",nil,120005,"i:278024",nil,{{10,306329},{5,306314},{14,306343},{3,306309},{8,306323},{11,306331},{16,306349},{6,306320},{13,306335},{14,306347},},},
+{12064,"Midnight_SindoreiLost","Midnight_LostArmaments",nil,120005,"i:278021",nil,{{11,307833},{8,306324},{5,306315},{6,306321},{12,306296},{3,306308},{10,306302},{8,306325},{13,306336},},},
+{12063,"Midnight_AmaniLost","Midnight_LostArmaments",nil,120005,"i:278022",nil,{{12,306297},{2,306306},{13,306337},{16,306351},{14,306344},{8,306326},{5,306317},{5,306316},},},
+{12051,"Midnight_TwilightLost","Midnight_LostArmaments",nil,120005,"i:278025",nil,{{10,306353},{11,306339},{17,306348},{16,306354},{12,306298},{14,306345},{9,306330},{5,306319},},},
 
---[[12050]]{12062,"Midnight_Spellbreaker","Midnight_InfusedSilvermoon",nil,120005,"e:Midnight_DecorDuel",nil,{{17,307925},{14,307939},{14,307926},{15,307940},{11,307924},{13,308378,},{12,308377}},},
+--[[12050]]{12062,"Midnight_Spellbreaker","Midnight_InfusedSilvermoon",nil,120005,"e:Midnight_DecorDuel",nil,{{17,307925},{14,307939},{14,307926},{15,307940},{11,307924},{13,308378,},{12,308377}},nil,2},
 {12049,"Midnight_Dawnblade","Midnight_InfusedSilvermoon",nil,120000,nil,nil,{{17,301396,"d:237415","du:1304"},},},
 
 {12046,"Midnight_Sky","Midnight_Amani",nil,120001.5,"i:264184","q:93437",{{12,303251},{10,303979},{1,303250},{13,303978},{11,303249},{13,303248},{3,303247}}},
-{12045,"Midnight_Blight","Midnight_Amani",nil,120001.5,nil,nil,{{3,298172},{13,298155},{1,298173},{12,297844}}},
-{12044,"BfA_Sentinel","Midnight_Amani",nil,120001.5,nil,nil,{{3,297848,"wb:244424"}}},
+{12045,"Midnight_Blight","Midnight_Amani",nil,120001.5,nil,nil,{{3,298172},{13,298155},{1,298173},{12,297844},}},
+{12044,"BfA_Sentinel","Midnight_Amani",nil,120001.5,nil,nil,{{10,311946},{1,311941,"l:Midnight_ZuljansStash"},{13,311942,"l:Midnight_ProfaneRitualSpoils"},{13,311945,"l:Midnight_SmolderingIncense"},{11,311943,"l:Midnight_VulzahnsSmuggledTreasure"},{3,297848,"wb:244424"},--[[{12,},]]}},
+
 
 {12043,"Midnight_RootDefender","Midnight_Harandar",nil,120000.7,nil,nil,{{13,302102},{11,230348},{12,230349}}},
 

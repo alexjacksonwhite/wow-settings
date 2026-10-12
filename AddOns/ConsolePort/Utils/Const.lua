@@ -11,9 +11,7 @@ CPAPI.IsAnniVersion       = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSI
 ---------------------------------------------------------------
 -- Button
 ---------------------------------------------------------------
-CPAPI.ExtraActionButtonID = (ExtraActionButton1 or {}).action or CPAPI.IsRetailVersion and 217 or 169;
-
-CPAPI.ActionTypeRelease   = (not CPAPI.IsClassicEraVersion) and 'typerelease' or 'type';
+CPAPI.ActionTypeRelease   = 'typerelease';
 CPAPI.ActionTypePress     = 'type';
 CPAPI.ActionPressAndHold  = 'pressAndHoldAction';
 CPAPI.ActionUseOnKeyDown  = 'useOnKeyDown';
@@ -26,11 +24,20 @@ CPAPI.UseCustomFlyout     = 'usegamepadflyout';
 CPAPI.RaidCursorUnit      = 'cursorunit';
 CPAPI.ActionButtonGUID    = tostring(random((select(4, GetBuildInfo()))));
 
+
+---------------------------------------------------------------
+-- Game constants
+---------------------------------------------------------------
+CPAPI.ExtraActionButtonID  = (ExtraActionButton1 or {}).action or CPAPI.IsRetailVersion and 217 or 169;
+CPAPI.MAX_ACCOUNT_MACROS   = MAX_ACCOUNT_MACROS or Constants.MacroConsts.MAX_ACCOUNT_MACROS;
+CPAPI.MAX_CHARACTER_MACROS = MAX_CHARACTER_MACROS or Constants.MacroConsts.MAX_CHARACTER_MACROS;
+
 ---------------------------------------------------------------
 -- Addon
 ---------------------------------------------------------------
 CPAPI.ConfigAddOn         = 'ConsolePort_Config';
 CPAPI.CursorAddOn         = 'ConsolePort_Cursor';
+CPAPI.TargetAddOn         = 'ConsolePort_Target';
 
 ---------------------------------------------------------------
 -- For use with OnDataLoaded.

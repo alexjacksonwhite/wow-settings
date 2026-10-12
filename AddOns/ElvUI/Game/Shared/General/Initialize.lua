@@ -1,12 +1,12 @@
---[[
-	~AddOn Engine~
-	To load the AddOn engine inside another addon add this to the top of your file:
-		local E, L, V, P, G = unpack(ElvUI) --Import: Engine, Locales, PrivateDB, ProfileDB, GlobalDB
+--[[ AddOn Engine - To load the AddOn engine inside another addon add this to the top of your file:
+	local E, L, V, P, G = unpack(ElvUI) --Import: Engine, Locales, PrivateDB, ProfileDB, GlobalDB
 ]]
 
 local _G = _G
-local strsplit, gsub, tinsert, next, type, wipe = strsplit, gsub, tinsert, next, type, wipe
-local tostring, tonumber, strfind, strmatch = tostring, tonumber, strfind, strmatch
+local setmetatable, rawget, rawset = setmetatable, rawget, rawset
+local gsub, tinsert, next, type, wipe = gsub, tinsert, next, type, wipe
+local strsplit, tostring, tonumber = strsplit, tostring, tonumber
+local tconcat, strfind, strmatch = table.concat, strfind, strmatch
 
 local CreateFrame = CreateFrame
 local GetBuildInfo = GetBuildInfo
@@ -17,8 +17,11 @@ local WorldFrame = WorldFrame
 local UIParent = UIParent
 local UnitGUID = UnitGUID
 
+local SlashCmdList = SlashCmdList
 local CreateFontFamily = CreateFontFamily
+local UIParentLoadAddOn = UIParentLoadAddOn
 local UIDropDownMenu_SetAnchor = UIDropDownMenu_SetAnchor
+local LoadAddOnWithErrorHandling = LoadAddOnWithErrorHandling
 
 local DisableAddOn = C_AddOns.DisableAddOn
 local GetAddOnMetadata = C_AddOns.GetAddOnMetadata
@@ -62,11 +65,10 @@ E.GetThreatSituation = oUF.GetThreatSituation
 E.UnitNotUnit = oUF.UnitNotUnit
 E.UnitIsUnit = oUF.UnitIsUnit
 
-Engine[1] = E
-Engine[2] = {}
-Engine[3] = E.privateVars.profile
-Engine[4] = E.DF.profile
-Engine[5] = E.DF.global
+for i, k in next, { E, {}, E.privateVars.profile, E.DF.profile, E.DF.global } do
+	Engine[i] = k -- E, L, V, P, G
+end
+
 _G.ElvUI = Engine
 
 E.ActionBars = E:NewModule('ActionBars','AceHook-3.0','AceEvent-3.0')
@@ -78,12 +80,12 @@ E.Chat = E:NewModule('Chat','AceTimer-3.0','AceHook-3.0','AceEvent-3.0')
 E.DataBars = E:NewModule('DataBars','AceEvent-3.0')
 E.DataTexts = E:NewModule('DataTexts','AceTimer-3.0','AceHook-3.0','AceEvent-3.0')
 E.DebugTools = E:NewModule('DebugTools','AceEvent-3.0','AceHook-3.0')
-E.Distributor = E:NewModule('Distributor','AceEvent-3.0','AceTimer-3.0','AceComm-3.0','AceSerializer-3.0')
+E.Distributor = E:NewModule('Distributor','AceEvent-3.0','AceTimer-3.0','AceComm-3.0')
 E.EditorMode = E:NewModule('EditorMode','AceEvent-3.0')
 E.Layout = E:NewModule('Layout','AceEvent-3.0')
 E.Minimap = E:NewModule('Minimap','AceHook-3.0','AceEvent-3.0','AceTimer-3.0')
 E.Misc = E:NewModule('Misc','AceEvent-3.0','AceTimer-3.0','AceHook-3.0')
-E.ModuleCopy = E:NewModule('ModuleCopy','AceEvent-3.0','AceTimer-3.0','AceComm-3.0','AceSerializer-3.0')
+E.ModuleCopy = E:NewModule('ModuleCopy')
 E.NamePlates = E:NewModule('NamePlates','AceHook-3.0','AceEvent-3.0','AceTimer-3.0')
 E.PluginInstaller = E:NewModule('PluginInstaller')
 E.PrivateAuras = E:NewModule('PrivateAuras','AceEvent-3.0')
@@ -97,6 +99,7 @@ E.WorldMap = E:NewModule('WorldMap','AceHook-3.0','AceEvent-3.0','AceTimer-3.0')
 E.InfoColor = '|cff1784d1' -- blue
 E.InfoColor2 = '|cff9b9b9b' -- silver
 E.twoPixelsPlease = false -- changing this option is not supported! :P
+E.filterMax = 8 -- midnight filter group count
 
 do -- Expansions
 	E.TBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
@@ -145,7 +148,7 @@ end
 function E:ParseVersionString(addon)
 	local version = GetAddOnMetadata(addon, 'Version')
 	if strfind(version, 'project%-version') then
-		return 15.17, '15.17-git', nil, true
+		return 15.25, '15.25-git', nil, true
 	else
 		local release, extra = strmatch(version, '^v?([%d.]+)(.*)')
 		return tonumber(release), release..extra, extra ~= ''
@@ -183,7 +186,6 @@ do
 	E:AddLib('LDB', 'LibDataBroker-1.1')
 	E:AddLib('SimpleSticky', 'LibSimpleSticky-1.0')
 	E:AddLib('CustomGlow', 'LibCustomGlow-1.0')
-	E:AddLib('Deflate', 'LibDeflate')
 	E:AddLib('Masque', 'Masque', true)
 	E:AddLib('Translit', 'LibTranslit-1.0')
 	E:AddLib('Dispel', 'LibDispel-1.0')
@@ -432,17 +434,148 @@ do -- Blizzard broke font Shadows in 12.0.7 this helps fix that by allowing us t
 		return z
 	end
 
-	function E:SetFontShadow(font, style, shadow)
+	function E:SetFontObjectShadow(font, style, shadow)
 		for which in next, alphabets do
 			local obj = font:GetFontObjectForAlphabet(which)
-			obj:SetShadowColor(0, 0, 0, (shadow and (style == '' and 1 or 0.6)) or 0)
-			obj:SetShadowOffset((shadow and 1) or 0, (shadow and -1) or 0)
+			E:SetFontShadow(obj, style, shadow)
+		end
+	end
+
+	function E:SetFontShadow(font, style, shadow, sR, sG, sB, sA, sX, sY)
+		font:SetShadowColor(sR or 0, sG or 0, sB or 0, sA or (shadow and (style == '' and 1 or 0.6)) or 0)
+		font:SetShadowOffset(sX or (shadow and 1) or 0, sY or (shadow and -1) or 0)
+	end
+end
+
+function E:CopyTable(current, default, merge, shallow)
+	if type(current) ~= 'table' then
+		current = {}
+	end
+
+	if type(default) == 'table' then
+		for option, value in next, default do
+			local isTable = type(value) == 'table'
+			if isTable or (not merge or current[option] == nil) then
+				current[option] = (isTable and not shallow) and E:CopyTable(current[option], value, merge) or value
+			end
+		end
+	end
+
+	return current
+end
+
+-- Stripped down variant based on AceDB-3.0 by Simpy
+function E:CopyDefaults(dest, src)
+	for k, v in next, src do
+		if type(v) == 'table' then
+			if not rawget(dest, k) then rawset(dest, k, {}) end
+			if type(dest[k]) == 'table' then E:CopyDefaults(dest[k], v) end
+		elseif rawget(dest, k) == nil then
+			rawset(dest, k, v)
+		end
+	end
+
+	return dest
+end
+
+-- Stripped down variant based on AceDB-3.0 by Simpy
+function E:RemoveDefaults(db, defaults)
+	setmetatable(db, nil)
+
+	for k, v in next, defaults do
+		if type(v) == 'table' and type(db[k]) == 'table' then
+			E:RemoveDefaults(db[k], v)
+			if next(db[k]) == nil then db[k] = nil end
+		elseif db[k] == defaults[k] then
+			db[k] = nil
+		end
+	end
+
+	return db
+end
+
+do -- backwards compatibility for GetMouseFocus
+	local GetMouseFocus = GetMouseFocus
+	local GetMouseFoci = GetMouseFoci
+	function E:GetMouseFocus()
+		if GetMouseFoci then
+			local frames = GetMouseFoci()
+			return frames and frames[1]
+		else
+			return GetMouseFocus()
 		end
 	end
 end
 
+do	-- this is so we can join nil values too
+	local text = {}
+	function E:StringJoin(sep, ...)
+		wipe(text)
+
+		for _, value in next, { ... } do
+			text[#text+1] = tostring(value)
+		end
+
+		return tconcat(text, sep)
+	end
+end
+
+function E:Print(...)
+	local frame = E.db and _G[E.db.general.messageRedirect] or _G.DEFAULT_CHAT_FRAME
+	local msg = E:StringJoin('', E.media.hexvaluecolor or '|cff00b3ff', 'ElvUI:|r ', ...)
+	frame:AddMessage(msg)
+end
+
+function E:Dump(object, inspect)
+	local debugTools = IsAddOnLoaded('Blizzard_DebugTools')
+	if not debugTools then E:LoadAddon('Blizzard_DebugTools') end
+
+	if inspect then
+		local tableType = type(object)
+		if tableType == 'table' then
+			_G.DisplayTableInspectorWindow(object)
+		else
+			E:Print('Failed: ', object, ' is type: ', tableType,'. Requires table object.')
+		end
+	else
+		_G.DevTools_Dump(object)
+	end
+end
+
+function E:LoadAddon(addon)
+	if UIParentLoadAddOn then
+		return UIParentLoadAddOn(addon)
+	elseif LoadAddOnWithErrorHandling then
+		LoadAddOnWithErrorHandling(addon)
+	end
+end
+
+function E:GetFrameName(frame, text, allowDebug)
+	if allowDebug and frame.GetDebugName then
+		return frame:GetDebugName()
+	elseif frame.GetName then
+		return frame:GetName()
+	end
+
+	return text
+end
+
+function E:AddSlashCommand(name, keys, func)
+	if SlashCmdList[name] then return end
+
+	SlashCmdList[name] = func
+
+	if type(keys) == 'table' then
+		for i, key in next, keys do
+			_G['SLASH_'..name..i] = key
+		end
+	else
+		_G['SLASH_'..name..'1'] = keys
+	end
+end
+
 function E:CanFlagSlug(outline)
-	if not (E.Retail or E.Mists or E.TBC) or not E.global.general.fontSlug then return end
+	if not E.global.general.fontSlug then return end
 
 	return not outline or (not strfind(outline, 'SHADOW') and not strfind(outline, 'MONOCHROME') and not strfind(outline, 'THICKOUTLINE'))
 end
@@ -474,7 +607,7 @@ function E:SetEasyMenuAnchor(menu, frame)
 end
 
 function E:ResetProfile()
-	E:StaggeredUpdateAll()
+	E:UpdateAll()
 end
 
 function E:OnProfileReset()
@@ -487,10 +620,6 @@ end
 
 function E:OnPrivateProfileReset()
 	E:ResetPrivateProfile()
-end
-
-function E:OnEnable()
-	E:Initialize()
 end
 
 do
@@ -506,7 +635,8 @@ do
 		UnitFrames = 'unitframe'
 	}
 
-	function E:SetupDB()
+	-- we call this when profile references change:
+	function E:SetupDB() -- E.db, E.private, E.global
 		for key, value in next, info do
 			local module = E[key]
 			if module then
@@ -520,7 +650,27 @@ do
 	end
 end
 
-function E:OnInitialize()
+function E:InitDB()
+	wipe(E.db)
+	wipe(E.global)
+	wipe(E.private)
+
+	local data = E.Libs.AceDB:New('ElvDB', E.DF, true)
+	data.RegisterCallback(E, 'OnProfileChanged', 'UpdateAll')
+	data.RegisterCallback(E, 'OnProfileCopied', 'UpdateAll')
+	data.RegisterCallback(E, 'OnProfileReset', 'OnProfileReset')
+	E.data = data
+
+	local charSettings = E.Libs.AceDB:New('ElvPrivateDB', E.privateVars)
+	charSettings.RegisterCallback(E, 'OnProfileChanged', ReloadUI)
+	charSettings.RegisterCallback(E, 'OnProfileCopied', ReloadUI)
+	charSettings.RegisterCallback(E, 'OnProfileReset', 'OnPrivateProfileReset')
+	E.charSettings = charSettings
+
+	E:UpdateDB()
+end
+
+function E:PrepDB()
 	if not ElvCharacterDB then
 		ElvCharacterDB = {}
 	end
@@ -551,6 +701,12 @@ function E:OnInitialize()
 		end
 	end
 
+	E:SetupDB()
+end
+
+function E:OnInitialize()
+	E:PrepDB() --> Prep -> Setup / Init -> Update -> Setup
+
 	E.SpellBookTooltip = CreateFrame('GameTooltip', 'ElvUI_SpellBookTooltip', UIParent, 'GameTooltipTemplate')
 	E.ConfigTooltip = CreateFrame('GameTooltip', 'ElvUI_ConfigTooltip', UIParent, 'GameTooltipTemplate')
 	E.ScanTooltip = CreateFrame('GameTooltip', 'ElvUI_ScanTooltip', WorldFrame, 'GameTooltipTemplate')
@@ -570,9 +726,9 @@ function E:OnInitialize()
 
 	E:DisableAddons()
 	E:CheckAddons()
-	E:SetupDB()
 	E:UIMult()
 	E:UpdateMedia()
+	E:UpdateBlizzardSpecialFonts()
 
 	if not E.OtherAddons.Tukui then
 		E:InitializeInitialModules()

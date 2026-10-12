@@ -170,7 +170,7 @@ do
 						itemLevel, upgradeItemLevel, itemLink = nil, nil, nil;
 
 						if row == 3 then
-							itemLevel = API.GetDelvesGreatVaultItemLevel(activityInfo.level);
+							itemLevel = API.GetDelvesGreatVaultItemLevel(activityInfo.level, activityInfo.id);
 						end
 
 						if not itemLevel then

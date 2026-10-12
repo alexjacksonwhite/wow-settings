@@ -13,16 +13,90 @@ ns.conditions = {}
 API:
 condition = ns.Condition.GarrisonTalent(1912, 4)
 
-condition:Matched() -> bool
+condition:Test() -> bool -- what you want; caches for the current frame
+condition:Matched() -> bool -- the implementation, which subclasses override
 condition:Label() -> string
 ]]
 
-local Condition = ns.Class({classname = "Condition"})
+-- KEYFIELDS names whatever makes two of a condition different from each other;
+-- subclasses that carry more than an id redeclare it. SILENT is for the ones
+-- with nothing to tell anybody -- you only ever have one faction, map art is an
+-- internal id -- which summarize leaves out of its explanations.
+local Condition = ns.Class({classname = "Condition", CACHEABLE = true, KEYFIELDS = {"id"}, SILENT = false})
 function Condition:init(id) self.id = id end
 function Condition:Label() return ('{%s:%s}'):format(self.type, self.id) end
+function Condition:CompletionLabel() return (self:Matched() and GREEN_FONT_COLOR or RED_FONT_COLOR):WrapTextInColorCode(self:Label()) end
 function Condition:Matched() return false end
+-- Identity for the cache below: two conditions sharing a key are
+-- interchangeable, so only the first of them has to ask the game. Built from
+-- the stored fields rather than the init arguments, because some of those get
+-- translated on the way in, and kept because Test() asks for it constantly.
+function Condition:CacheKey()
+    if not self._cachekey then
+        local parts = {self.classname}
+        for i, field in ipairs(self.KEYFIELDS) do
+            parts[i + 1] = tostring(self[field])
+        end
+        self._cachekey = table.concat(parts, ":")
+    end
+    return self._cachekey
+end
+-- Identity of what's being watched, for Remember/Recall below; CacheKey is the
+-- identity of the condition doing the watching. Override this when your Matched
+-- reads something another condition also reads, so the two share one memory
+-- instead of each keeping their own and disagreeing about it. A negation is the
+-- case that arises here: it runs its parent's Matched with itself as self, so
+-- without the override AuraActive and AuraInactive would separately remember
+-- whether the same aura was up, and contradict each other once combat hid it.
+function Condition:WatchKey() return self:CacheKey() end
+do
+    -- A miss and a cached nil have to be distinguishable
+    local NOTHING = {}
+    local cache = {}
+    ns.run_caches.conditions = cache
+    -- Wiping every frame means a result can't outlive the draw that asked for
+    -- it, and wiping early would only ever cost a re-check, never correctness.
+    local clearer = CreateFrame("Frame")
+    clearer:Hide()
+    clearer:SetScript("OnUpdate", function(self)
+        table.wipe(cache)
+        self:Hide()
+    end)
+    function Condition:Test()
+        if not self.CACHEABLE then return self:Matched() end
+        local key = self:CacheKey()
+        local cached = cache[key]
+        if cached ~= nil then
+            if cached == NOTHING then return end
+            return cached
+        end
+        local result = self:Matched()
+        cache[key] = result == nil and NOTHING or result
+        clearer:Show()
+        return result
+    end
+end
 
-local RankedCondition = Condition:extends{classname = "RankedCondition"}
+do
+    -- Some things can't be read at all some of the time: auras go secret in
+    -- combat, calendar data during chat lockdown. What those conditions
+    -- describe is long-lived -- a zone-wide buff, a running holiday -- so
+    -- answering "no" while we can't look would blink points out at exactly the
+    -- wrong moment. Keep answering with the last value we could actually see.
+    -- Deliberately not in ns.run_caches: this has to outlive the frame. Keyed on
+    -- WatchKey rather than CacheKey, so a condition and its negation share one
+    -- memory instead of contradicting each other while neither can look.
+    local remembered = {}
+    function Condition:Remember(value)
+        remembered[self:WatchKey()] = value
+        return value
+    end
+    function Condition:Recall()
+        return remembered[self:WatchKey()]
+    end
+end
+
+local RankedCondition = Condition:extends{classname = "RankedCondition", KEYFIELDS = {"id", "rank"}}
 function RankedCondition:init(id, rank)
     self:super("init", id)
     self.rank = rank
@@ -39,6 +113,9 @@ end
 local Negated = function(parent)
     local negated = parent:extends{classname = "Not"..parent.classname}
     function negated:Matched() return not self:super("Matched") end
+    -- We run our parent's Matched, so anything it remembers has to land under
+    -- its identity, not ours: strip the prefix added just above.
+    function negated:WatchKey() return (self:CacheKey():gsub("^Not", "", 1)) end
     return negated
 end
 
@@ -46,7 +123,40 @@ ns.conditions._Condition = Condition
 ns.conditions._RankedCondition = RankedCondition
 ns.conditions._Negated = Negated
 
-ns.conditions.Achievement = Condition:extends{classname = "Achievement", type="achievement"}
+-- Groups don't otherwise nest: doTest calls :Matched() on each member, so a
+-- {any=true, ...} can't itself be a member of another group. These wrap one up
+-- as a condition in its own right, which can.
+ns.conditions.All = Condition:extends{classname = "All", JOINER = ", ", CACHEABLE = false}
+function ns.conditions.All:init(...)
+    self.conditions = {...}
+    self.SILENT = true
+    for _, condition in ipairs(self.conditions) do
+        if not condition.SILENT then
+            self.SILENT = false
+            break
+        end
+    end
+end
+function ns.conditions.All:Matched()
+    return ns.conditions.check(self.conditions)
+end
+function ns.conditions.All:Label()
+    -- deliberately not ns.conditions.summarize: it accumulates into a table it
+    -- shares between calls, so nesting would clobber the outer one
+    local labels = {}
+    for i, condition in ipairs(self.conditions) do
+        labels[i] = condition:Label()
+    end
+    return ("(%s)"):format(string.join(self.JOINER, unpack(labels)))
+end
+
+ns.conditions.Any = ns.conditions.All:extends{classname = "Any", JOINER = " / ", CACHEABLE = false}
+function ns.conditions.Any:init(...)
+    self:super("init", ...)
+    self.conditions.any = true
+end
+
+ns.conditions.Achievement = Condition:extends{classname = "Achievement", type="achievement", KEYFIELDS = {"id", "criteria", "currentCharacter"}}
 function ns.conditions.Achievement:init(id, criteria, currentCharacter)
     self:super("init", id)
     self.criteria = criteria
@@ -76,9 +186,10 @@ ns.conditions.AuraActive = Condition:extends{classname = "AuraActive", type = "s
 function ns.conditions.AuraActive:Matched()
     local aura = GetPlayerAuraBySpellID(self.id)
     if issecretvalue(aura) then
-        return
+        -- reads as secret for the duration of combat
+        return self:Recall()
     end
-    return aura
+    return self:Remember(not not aura)
 end
 
 ns.conditions.AuraInactive = Negated(ns.conditions.AuraActive)
@@ -188,6 +299,8 @@ function ns.conditions.MajorFaction:Matched()
     end
 end
 
+ns.conditions.NotMajorFaction = Negated(ns.conditions.MajorFaction)
+
 ns.conditions.GarrisonTalent = RankedCondition:extends{classname = "GarrisonTalent", type = 'garrisontalent'}
 function ns.conditions.GarrisonTalent:Matched()
     local info = C_Garrison.GetTalentInfo(self.id)
@@ -205,10 +318,10 @@ end
 function ns.conditions.Trait:Matched()
     local configID = C_Traits.GetConfigIDByTreeID(self.treeID)
     local nodeInfo = configID and C_Traits.GetNodeInfo(configID, self.nodeID)
-    return nodeInfo and nodeInfo.ID ~= 0 and nodeInfo.ranksPurchased > 0
+    return nodeInfo and nodeInfo.ID ~= 0 and nodeInfo.ranksPurchased >= (self.rank or 1)
 end
 
-ns.conditions.Item = Condition:extends{classname = "Item", type = 'item'}
+ns.conditions.Item = Condition:extends{classname = "Item", type = 'item', KEYFIELDS = {"id", "count"}}
 function ns.conditions.Item:init(id, count)
     self.id = id
     self.count = count
@@ -260,11 +373,80 @@ function ns.conditions.Vignette:Label()
     return Condition.Label(self)
 end
 
-ns.conditions.Level = Condition:extends{classname = "Level", type = 'level'}
+-- Which map the poi belongs to is part of the condition rather than something
+-- passed in at check time, because the map being drawn isn't necessarily the
+-- one the point was registered against.
+ns.conditions.AreaPoi = Condition:extends{classname = "AreaPoi", type = 'areapoi', KEYFIELDS = {"uiMapID", "id"}}
+function ns.conditions.AreaPoi:init(uiMapID, id)
+    self.uiMapID = uiMapID
+    self.id = id
+end
+function ns.conditions.AreaPoi:Matched()
+    return ns.areaPoi.IsActive(self.id, self.uiMapID)
+end
+function ns.conditions.AreaPoi:Label()
+    local name = ns.areaPoi.GetName(self.id, self.uiMapID)
+    if name then
+        return name
+    end
+    return Condition.Label(self)
+end
+
+ns.conditions.NotAreaPoi = Negated(ns.conditions.AreaPoi)
+
+-- Same reasoning as AreaPoi for taking the map explicitly.
+ns.conditions.MapArt = Condition:extends{classname = "MapArt", type = 'mapart', KEYFIELDS = {"uiMapID", "id"}, SILENT = true}
+function ns.conditions.MapArt:init(uiMapID, id)
+    self.uiMapID = uiMapID
+    self.id = id
+end
+function ns.conditions.MapArt:Matched() return C_Map.GetMapArtID(self.uiMapID) == self.id end
+
+ns.conditions.QuestLineCompleteByQuest = Condition:extends{classname = "QuestLineCompleteByQuest", type = 'questlinebyquest', KEYFIELDS = {"uiMapID", "questID"}}
+function ns.conditions.QuestLineCompleteByQuest:init(id, uiMapID)
+    self.id = id
+    self.questID = id
+    -- optional
+    self.uiMapID = uiMapID
+    if uiMapID then
+        self.id = ("%d.%d"):format(id, uiMapID) -- for Label
+    end
+end
+function ns.conditions.QuestLineCompleteByQuest:GetQuestLine()
+    return C_QuestLine.GetQuestLineInfo(self.questID, self.uiMapID)
+end
+function ns.conditions.QuestLineCompleteByQuest:Matched()
+    local questLine = self:GetQuestLine()
+    if not questLine then return end
+    return questLine.isAccountCompleted and not questLine.inProgress
+end
+
+--[[
+-- Why yes, questlines do have unique IDs... and no way to query them without the mapID
+-- Also, this one won't return data about not-yet-available-quests
+ns.conditions.QuestLineComplete = ns.conditions.QuestLineCompleteByQuest:extends{classname = "QuestLineComplete", type = 'questline', KEYFIELDS = {"uiMapID", "lineID"}}
+function ns.conditions.QuestLineComplete:init(uiMapID, id)
+    self.uiMapID = uiMapID
+    self.lineID = id
+
+    self.id = ("%d.%d"):format(uiMapID, id) -- for Label
+end
+function ns.conditions.QuestLineComplete:GetQuestLine()
+    local questLines = C_QuestLine.GetAvailableQuestLines(self.uiMapID)
+    if not questLines then return end
+    for _, questLine in ipairs(questLines) do
+        if questLine.questLineID == self.lineID then
+            return questLine
+        end
+    end
+end
+--]]
+
+ns.conditions.Level = Condition:extends{classname = "Level", type = 'level', CACHEABLE = false}
 function ns.conditions.Level:Label() return UNIT_LEVEL_TEMPLATE:format(self.id) end
 function ns.conditions.Level:Matched() return UnitLevel('player') >= self.id end
 
-ns.conditions.Class = Condition:extends{classname = "Class", type = 'class'}
+ns.conditions.Class = Condition:extends{classname = "Class", type = 'class', CACHEABLE = false}
 function ns.conditions.Class:Label()
     local className = ((UnitSex("player") == 2) and LOCALIZED_CLASS_NAMES_MALE or LOCALIZED_CLASS_NAMES_FEMALE)[self.id] or self.id
     if RAID_CLASS_COLORS[self.id] then
@@ -273,6 +455,18 @@ function ns.conditions.Class:Label()
     return className
 end
 function ns.conditions.Class:Matched() return select(2, UnitClass("player")) == self.id end
+
+-- Distinct from Faction above, which is a reputation standing
+ns.conditions.PlayerFaction = Condition:extends{classname = "PlayerFaction", CACHEABLE = false, SILENT = true}
+function ns.conditions.PlayerFaction:Label() return _G["FACTION_" .. strupper(self.id)] or self.id end
+function ns.conditions.PlayerFaction:Matched() return self.id == ns.playerFaction end
+
+ns.conditions.Outdoors = Condition:extends{classname = "Outdoors"}
+function ns.conditions.Outdoors:Label() return "Outdoors" end
+function ns.conditions.Outdoors:Matched() return not IsIndoors() end
+
+ns.conditions.Indoors = Negated(ns.conditions.Outdoors)
+function ns.conditions.Indoors:Label() return "Indoors" end
 
 ns.conditions.CalendarEvent = Condition:extends{classname = "CalendarEvent", type = 'calendarevent'}
 function ns.conditions.CalendarEvent:Label()
@@ -289,14 +483,15 @@ function ns.conditions.CalendarEvent:Matched()
 end
 function ns.conditions.CalendarEvent:getEvent()
     -- C_Calendar.GetDayEvent returns secrets when in chat messaging lockdown
-    if InChatMessagingLockdown() then return end
+    if InChatMessagingLockdown() then return self:Recall() end
     local offset, day = self:getOffsets()
     for i=1, C_Calendar.GetNumDayEvents(offset, day) do
         local event = C_Calendar.GetDayEvent(offset, day, i)
         if event.eventID == self.id then
-            return true
+            return self:Remember(event)
         end
     end
+    return self:Remember(nil)
 end
 function ns.conditions.CalendarEvent:getOffsets(current)
     -- we could call C_Calendar.SetMonth, but that'd jump the calendar around if it's open... so instead, work out the actual offset
@@ -318,7 +513,7 @@ end
 ns.conditions.CalendarEventStartTexture = ns.conditions.CalendarEvent:extends{classname = "CalendarEventStartTexture", type = 'calendareventtexture'}
 function ns.conditions.CalendarEventStartTexture:getEvent()
     -- C_Calendar.GetDayEvent returns secrets when in chat messaging lockdown
-    if InChatMessagingLockdown() then return end
+    if InChatMessagingLockdown() then return self:Recall() end
     local offset, day = self:getOffsets()
     for i=1, C_Calendar.GetNumDayEvents(offset, day) do
         local event = C_Calendar.GetDayEvent(offset, day, i)
@@ -327,11 +522,12 @@ function ns.conditions.CalendarEventStartTexture:getEvent()
             for ii=1, C_Calendar.GetNumDayEvents(startoffset, startday) do
                 local startEvent = C_Calendar.GetDayEvent(startoffset, startday, ii)
                 if startEvent and startEvent.iconTexture == self.id then
-                    return event
+                    return self:Remember(event)
                 end
             end
         end
     end
+    return self:Remember(nil)
 end
 
 ns.conditions.DayOfWeek = Condition:extends{classname = "DayOfWeek", type = "weekday",
@@ -375,7 +571,7 @@ do
     end
 end
 
-ns.conditions.Expansion = Condition:extends{classname = "Expansion", type = "expansion"}
+ns.conditions.Expansion = Condition:extends{classname = "Expansion", type = "expansion", CACHEABLE = false}
 function ns.conditions.Expansion:Matched()
     return self.id <= LE_EXPANSION_LEVEL_CURRENT
 end
@@ -383,22 +579,28 @@ end
 -- Helpers:
 
 do
-    local function check(cond) return cond:Matched() end
+    local function check(cond) return cond:Test() end
     ns.conditions.check = function(conditions)
         return conditions and ns.doTest(check, conditions)
     end
 
     local t = {}
+    -- Returns nil when there's nothing worth saying, so callers can drop the
+    -- line rather than print an empty "Requires ".
     ns.conditions.summarize = function(conditions, short)
         -- ERR_USE_LOCKED_WITH_ITEM_S
         local fs = short and "%s" or ERR_USE_LOCKED_WITH_ITEM_S
         table.wipe(t)
         if ns.xtype(conditions) == "table" then
             for _, condition in ipairs(conditions) do
-                table.insert(t, condition:Label())
+                if not condition.SILENT then
+                    table.insert(t, condition:CompletionLabel())
+                end
             end
+            if #t == 0 then return end
             return fs:format(string.join(', ', unpack(t)))
         end
-        return fs:format(conditions:Label())
+        if conditions.SILENT then return end
+        return fs:format(conditions:CompletionLabel())
     end
 end

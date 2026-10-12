@@ -6,7 +6,7 @@ app.SetsFrame = SetsFrame;
 --local currToc = select(4,GetBuildInfo());
 local month = C_DateAndTime.GetCurrentCalendarTime().month;
 
-local baseListEstSize = 350;
+local baseListEstSize = 360;
 
 app.locale = GetLocale();
 
@@ -1950,12 +1950,9 @@ local function OnEvent(self, event, ...)
   elseif ( event == "UNIT_FORM_CHANGED" and ... == "player" ) then
     --WardrobeCollectionFrame.SetsCollectionFrame.Model:SetUnit("player")
     WardrobeCollectionFrame.SetsCollectionFrame.Model:SetUnit("player", false, not WardrobeCollectionFrame.SetsCollectionFrame.Model.inAlternateForm);
-    --local sources = GetSetSources(ExS_ScrollFrame.selectedSetID);
-    --for a,b in pairs(sources) do
-    --  WardrobeCollectionFrame.SetsCollectionFrame.Model:TryOn(a);
-    --end
-    if app.devMode then
-      print('UNIT_FORM_CHANGED event triggered')
+    local sources = GetSetSources(ExS_ScrollFrame.selectedSetID);
+    for a,b in pairs(sources) do
+      WardrobeCollectionFrame.SetsCollectionFrame.Model:TryOn(a);
     end
 	end
 end
@@ -3670,7 +3667,7 @@ local setsFlagTP = {
   [5161] = true, --The Horseman's Collection (red)
   [5151] = true, --Felreaver's Attire (blue)
   [5153] = true, --Felreaver's Attire (orange)
-  [5241] = true, --The Winter Collection (purple)
+  --[5241] = true, --The Winter Collection (purple)
   [5238] = true, --The Winter Collection (blue)
   [5239] = true, --The Winter Collection (teal)
   [5242] = true, --The Villager Collection (green)
@@ -3706,6 +3703,17 @@ local setsFlagTP = {
   [5697] = true, --Badlands Justice (Purple)
   [5698] = true, --Badlands Justice (Orange)
   [5699] = true, --Badlands Justice (Black)
+  [5889] = true, --Assassin's Attire (Black)
+  [5890] = true, --Assassin's Attire (Green)
+  [5891] = true, --Assassin's Attire (Red)
+  [5892] = true, --Assassin's Attire (White)
+  [5908] = true, --Witchwick Ensemble (Blue)
+  [5909] = true, --Witchwick Ensemble (Green)
+  [5910] = true, --Witchwick Ensemble (Grey)
+  [5911] = true, --Witchwick Ensemble (Red)
+  [5912] = true, --Witchwick Ensemble (Orange)
+  [5913] = true, --Witchwick Ensemble (Pink)
+  
 }
 app.setsFlagTP = setsFlagTP
 local setsFlagShop = {
@@ -3748,10 +3756,13 @@ local setsFlagShop = {
   [5405] = true, --Kobold Romper, Pink
   [5667] = true, --Azshara's Raiment, Red
   [5667] = true, --Azshara's Raiment, White
+  [5688] = true, --Sire's Ornate Attire
   [5691] = true, --Petalweave, White
   [5692] = true, --Petalweave, Red
   [5693] = true, --Petalweave, Pink
   [5694] = true, --Petalweave, Blue
+  [5705] = true, --Varian's Azure Dragon Attire
+  [5715] = true, --Dawnfire Phoenix
 }
 app.setsFlagShop = setsFlagShop
 local setsFlagNoLongerObtainable = {
@@ -4362,8 +4373,8 @@ local function FillSetMaps()
           if type(app.altNoteDB[data.expansionID+1][data.setID][1]) == "boolean" then
             data.note = app.GetFormattedLabel(app.altNoteDB[data.expansionID+1][data.setID][2]);
           else
-            data.note = app.altNoteDB[data.expansionID+1][data.setID][1];
-            data.itemID = app.altNoteDB[data.expansionID+1][data.setID][2];
+            data.note = app.altNoteDB[data.expansionID+1][data.setID][2];
+            data.itemID = app.altNoteDB[data.expansionID+1][data.setID][1];
           end
         else
           data.note = app.altNoteDB[data.expansionID+1][data.setID];
@@ -6244,7 +6255,279 @@ end
 --	self.filteredVisualsList = filteredVisualsList;
 --end
 
+local function InitSavedVar()
+  if (ExS_Settings == nil) then
+    ExS_Settings = {};
+    ExS_Settings.displayOtherFaction = false;
+    ExS_Settings.displayOnlyMyClass = false;
+    ExS_Settings.showCharCollectionIcons = true;
+    ExS_Settings.expansionToggles = {true, true, true, true, true, true, true, true, true};
+    ExS_Settings.hideNoLongerObtainable = false;
+    ExS_Settings.hideNeverObtainable = true;
+    ExS_Settings.hideTradingPost = false;
+    ExS_Settings.hideShopsets = false;
+    ExS_Settings.showHiddenSets = false;
+    ExS_Settings.disableHideSetButton = false;
+    ExS_Settings.hideListDescription = false;
+    ExS_HiddenSets = {};
+    ExS_HiddenSets[1] = {};
+    ExS_HiddenSets[2] = {};
+    ExS_HiddenSets[3] = {};
+    ExS_HiddenSets[4] = {};
+    ExS_Settings.extraButtonToggles = {};
+    ExS_Settings.extraButtonToggles[1] = true; --AH
+    ExS_Settings.extraButtonToggles[2] = true; --Link Outfit
+    ExS_Settings.extraButtonToggles[3] = true; --Favorite
+    ExS_Settings.extraButtonToggles[4] = true; --Hide Set
+    ExS_Settings.toggleSlotPreview = {true, true, true, true, true, true, true, true, true, true, true, true};
+    ExS_Settings.hideWeaponsTab = false;
+    ExS_Settings.hideMopRemix = false;
+    ExS_Settings.showTooltipSetInfo = true;
+    ExS_Settings.hideIncomplete = false;
+    ExS_Settings.showOnlyRaidSets = false;
+    ExS_Settings.flipNameAndLabel = false;
+  end
+  if ExS_Favorites == nil then
+    ExS_Favorites = {};
+  end
 
+  if (ExS_Settings.hideLegionRemix == nil) then
+    ExS_Settings.hideLegionRemix = false;
+  end
+  if (ExS_Settings.hideNeverObtainableArmor == nil) then
+    ExS_Settings.hideNeverObtainableArmor = false;
+  end
+  if (ExS_Settings.sortHolidaysFirst == nil) then
+    ExS_Settings.sortHolidaysFirst = true;
+  end
+  if ExS_Settings.toggleSlotPreview[11] == nil then
+    ExS_Settings.toggleSlotPreview[11] = true;
+  end
+  if not ExS_TmogFavorites then
+    ExS_TmogFavorites = {};
+  end
+  if not ExS_HiddenSets then
+    ExS_HiddenSets = {{},{},{},{}};
+  end
+  if not ExS_Settings.toggleSlotPreview then
+    ExS_Settings.toggleSlotPreview = {true, true, true, true, true, true, true, true, true, true, true, true};
+  end
+  if not ExS_Settings.extraButtonToggles then
+    ExS_Settings.extraButtonToggles = {true,true,true,true};
+  end
+
+  if not ExS_Settings.transmogrifierHideEmptySlots then
+    ExS_Settings.transmogrifierHideEmptySlots = true;
+    ExS_Settings.transmogrifierSortHolidaysFirst = true;
+    ExS_Settings.transmogrifierDisplayOnlyMyClass = false;
+    ExS_Settings.transmogrifierShowOnlyRaidSets = false;
+    ExS_Settings.transmogrifierFilterPvE = true;
+    ExS_Settings.transmogrifierFilterPvP = true;
+    ExS_Settings.transmogrifierHideTradingPost = false;
+    ExS_Settings.transmogrifierHideShopsets = false;
+    ExS_Settings.transmogrifierHidePartial = false;
+    ExS_Settings.transmogrifierExpansionToggles = {true, true, true, true, true, true, true, true, true, true, true, true};
+  end
+  if not ExS_Settings.sourceRowMouseInteracts then
+    ExS_Settings.sourceRowMouseInteracts = {
+        ["Alt"] = 1,
+        ["Ctrl"] = 3,
+        ["Shift"] = 2,
+        ["None"] = 4,
+      }
+  end
+  if not ExS_Settings.transmogrifierIncompleteFilter then
+    ExS_Settings.transmogrifierIncompleteFilter = 10;
+    ExS_Settings.transmogrifierHideNonUsableSlots = true;
+    ExS_Settings.transmogrifierSortNotFullyUsableLast = false;
+  end
+  if not ExS_Settings.customArmorType then
+    ExS_Settings.customArmorType = {
+      [-1] = true,
+      [0] = true,
+      [35] = true,
+      [68] = true,
+      [3592] = true,
+      [400] = true,
+      
+      [1] =    true,
+      [2] =    true,
+      [4] =    true,
+      [8] =    true,
+      [16] =   true,
+      [32] =   true,
+      [64] =   true,
+      [128] =  true,
+      [256] =  true,
+      [512] =  true,
+      [1024] = true,
+      [2048] = true,
+      [4096] = true,
+    }
+    ExS_HiddenSets[5] = {};
+    ExS_Settings.customArmorTypeLastSet = false;
+  end
+  for i=1,ExpansionCount do
+    if ExS_Settings.expansionToggles[i] == nil then
+      ExS_Settings.expansionToggles[i] = true;
+    end
+  end
+  if not ExS_Settings.openPreferMostRecent then
+    ExS_Settings.openPreferMostRecent = false;
+  end
+  
+  --Items Settings
+  ExS_Settings.itemHiddenAppIDs = {}
+  ExS_Settings.itemsShowHidden = true;
+  ExS_Settings.disableExSItems = false;
+  
+  --Weapon Settings
+  app.InitWepVars()
+end
+
+local function LoadAfterBlizzCollections()
+  --Wep
+  app.WepPostBlizzCollectionLoad()
+  
+  WardrobeCollectionFrame.SetsCollectionFrame.OnShow = OnShow;
+  WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnShow", OnShow);
+  WardrobeCollectionFrame.SetsCollectionFrame.OnHide = OnHide;
+  WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnHide", OnHide);
+  --WardrobeCollectionFrame.SetsCollectionFrame.OnEvent = OnEvent;
+    
+  --frame:SetScript("OnEvent", OnEvent);
+  WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnEvent", OnEvent);
+  WardrobeCollectionFrame.SetsCollectionFrame.DisplaySet = DisplaySet;
+  WardrobeCollectionFrame.SetsCollectionFrame.OnSearchUpdate = OnSearchUpdate;
+  WardrobeCollectionFrame.SetsCollectionFrame.SelectSet = ScrollFrame_SelectSet;
+  WardrobeCollectionFrame.SetsCollectionFrame.GetDefaultSetIDForBaseSet = GetDefaultSetIDForBaseSet;
+  --WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSets = GetBaseSets;
+  WardrobeCollectionFrame.SetsCollectionFrame.UpdateProgressBar = UpdateProgressBar;
+  WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet = ScrollFrame_ScrollToSet;
+  WardrobeCollectionFrame.GoToSet = WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet;
+  WardrobeCollectionFrame.SetsCollectionFrame.RefreshAppearanceTooltip = RefreshAppearanceTooltip;
+  WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSetData = GetBaseSetData;
+  WardrobeCollectionFrame.SetsCollectionFrame.SetsDataProvider = SetsFrame;
+  WardrobeCollectionFrame.SetsCollectionFrame.OnLoad = nil;
+  
+  WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
+  WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
+  WardrobeCollectionFrame:SetPropagateKeyboardInput(true)
+  
+    --Filter Dropdown
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton = CreateFrame("DropdownButton", nil, WardrobeCollectionFrame.SetsCollectionFrame, "WowStyle1FilterDropdownTemplate")
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("TOPLEFT", WardrobeCollectionFrame.SearchBox, "TOPRIGHT", 2,0)
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("BOTTOMRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "TOPRIGHT", -6,-28)
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetText(FILTER)
+  
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton, "TOPRIGHT", 4, 2))
+  WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetupMenu(ExS_FilterDropDown_Init)
+  
+  Menu.HandleGlobalMouseEvent = function(buttonName, event)
+            --print("HandleGlobalMouseEvent")
+      self = WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton
+      if event == "GLOBAL_MOUSE_DOWN" and (buttonName == "LeftButton" or buttonName == "RightButton") then
+        if isEditorShown or isEditMenuShown then
+          return false;
+        end
+        if not self:ContainsCursor() then
+          if ColorPickerFrame:IsShown() then
+            --print("colore picker")
+            return false;
+          else
+            self:CloseMenus();
+            return true;
+          end
+        end
+      end
+      return false;
+    end
+
+  --Variants Dropdown
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetWidth(135);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown, "BOTTOMRIGHT", -2, -1))
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetupMenu(OpenVariantSetsDropDown);
+    
+  --large remix icon in bottom right corner of frame
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetSize(200,200);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAllPoints();
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetFrameLevel(4);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_icon_large.tga]]);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAlpha(0.2);
+  
+  --large legion remix icon in bottom right corner of frame
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetSize(200,200);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAllPoints();
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetFrameLevel(4);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon_large.tga]]);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAlpha(0.4);
+  
+  --devmode text on left of details frame
+  if app.devMode then
+    local Y = 60;
+    local offset = 15;
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    Y = Y + offset;
+    
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    Y = Y + offset;
+    
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    Y = Y + offset;
+    
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    Y = Y + offset;
+    
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    Y = Y + offset;
+  end
+
+
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
+      if pEvent == "GET_ITEM_INFO_RECEIVED" and
+         pUnit == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID then
+        if WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID then
+          local setinfo = GetSetByID(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID);
+          setinfo.note = app.GetFormattedLabel(setinfo.note[2]);
+          
+          if type(setinfo.note) ~= "table" then
+            --print("success")
+            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.Label:SetText(setinfo.note);
+            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
+            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
+            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
+          end
+        else
+          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
+          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
+          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
+        end
+      end
+    end)
+
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetHyperlinksEnabled(true);
+  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnHyperlinkClick", function(self, link, text, button)
+              SetItemRef(link, text, button, self)
+            end)
+
+  app.ExS_AH_Init();
+end
 
 
 ------
@@ -6253,125 +6536,26 @@ end
 local frame = CreateFrame("frame"); 
 frame:RegisterEvent("PLAYER_LOGIN");
 frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
-  if pEvent == "PLAYER_LOGIN" then
-    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
-      C_AddOns.LoadAddOn("Blizzard_Collections")
-    end
+  if pEvent == "ADDON_LOADED" and pUnit == "Blizzard_Collections" then
+    CreateScrollbar();
+    LoadAfterBlizzCollections()
+    frame:UnregisterEvent("ADDON_LOADED");
+  elseif pEvent == "PLAYER_LOGIN" then
+    InitSavedVar()
     
-    if (ExS_Settings == nil) then
-      ExS_Settings = {};
-      ExS_Settings.displayOtherFaction = false;
-      ExS_Settings.displayOnlyMyClass = false;
-      ExS_Settings.showCharCollectionIcons = true;
-      ExS_Settings.expansionToggles = {true, true, true, true, true, true, true, true, true};
-      ExS_Settings.hideNoLongerObtainable = false;
-      ExS_Settings.hideNeverObtainable = true;
-      ExS_Settings.hideTradingPost = false;
-      ExS_Settings.hideShopsets = false;
-      ExS_Settings.showHiddenSets = false;
-      ExS_Settings.disableHideSetButton = false;
-      ExS_Settings.hideListDescription = false;
-      ExS_HiddenSets = {};
-      ExS_HiddenSets[1] = {};
-      ExS_HiddenSets[2] = {};
-      ExS_HiddenSets[3] = {};
-      ExS_HiddenSets[4] = {};
-      ExS_Settings.extraButtonToggles = {};
-      ExS_Settings.extraButtonToggles[1] = true; --AH
-      ExS_Settings.extraButtonToggles[2] = true; --Link Outfit
-      ExS_Settings.extraButtonToggles[3] = true; --Favorite
-      ExS_Settings.extraButtonToggles[4] = true; --Hide Set
-      ExS_Settings.toggleSlotPreview = {true, true, true, true, true, true, true, true, true, true, true, true};
-      ExS_Settings.hideWeaponsTab = false;
-      ExS_Settings.hideMopRemix = false;
-      ExS_Settings.showTooltipSetInfo = true;
-      ExS_Settings.hideIncomplete = false;
-      ExS_Settings.showOnlyRaidSets = false;
-      ExS_Settings.flipNameAndLabel = false;
-    end
-    if ExS_Favorites == nil then
-      ExS_Favorites = {};
-    end
+    --if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+    --  C_AddOns.LoadAddOn("Blizzard_Collections")
+    --end
     
-    if (ExS_Settings.hideLegionRemix == nil) then
-      ExS_Settings.hideLegionRemix = false;
-    end
-    if (ExS_Settings.hideNeverObtainableArmor == nil) then
-      ExS_Settings.hideNeverObtainableArmor = false;
-    end
-    if (ExS_Settings.sortHolidaysFirst == nil) then
-      ExS_Settings.sortHolidaysFirst = true;
-    end
-    if ExS_Settings.toggleSlotPreview[11] == nil then
-      ExS_Settings.toggleSlotPreview[11] = true;
-    end
-    if not ExS_TmogFavorites then
-      ExS_TmogFavorites = {};
-    end
-    
-    if not ExS_Settings.transmogrifierHideEmptySlots then
-      ExS_Settings.transmogrifierHideEmptySlots = true;
-      ExS_Settings.transmogrifierSortHolidaysFirst = true;
-      ExS_Settings.transmogrifierDisplayOnlyMyClass = false;
-      ExS_Settings.transmogrifierShowOnlyRaidSets = false;
-      ExS_Settings.transmogrifierFilterPvE = true;
-      ExS_Settings.transmogrifierFilterPvP = true;
-      ExS_Settings.transmogrifierHideTradingPost = false;
-      ExS_Settings.transmogrifierHideShopsets = false;
-      ExS_Settings.transmogrifierHidePartial = false;
-      ExS_Settings.transmogrifierExpansionToggles = {true, true, true, true, true, true, true, true, true, true, true, true};
-    end
-    if not ExS_Settings.sourceRowMouseInteracts then
-      ExS_Settings.sourceRowMouseInteracts = {
-          ["Alt"] = 1,
-          ["Ctrl"] = 3,
-          ["Shift"] = 2,
-          ["None"] = 4,
-        }
-    end
-    if not ExS_Settings.transmogrifierIncompleteFilter then
-      ExS_Settings.transmogrifierIncompleteFilter = 10;
-      ExS_Settings.transmogrifierHideNonUsableSlots = true;
-      ExS_Settings.transmogrifierSortNotFullyUsableLast = false;
-    end
-    if not ExS_Settings.customArmorType then
-      ExS_Settings.customArmorType = {
-        [-1] = true,
-        [0] = true,
-        [35] = true,
-        [68] = true,
-        [3592] = true,
-        [400] = true,
-        
-        [1] =    true,
-        [2] =    true,
-        [4] =    true,
-        [8] =    true,
-        [16] =   true,
-        [32] =   true,
-        [64] =   true,
-        [128] =  true,
-        [256] =  true,
-        [512] =  true,
-        [1024] = true,
-        [2048] = true,
-        [4096] = true,
-      }
-      ExS_HiddenSets[5] = {};
-      ExS_Settings.customArmorTypeLastSet = false;
-    end
-    for i=1,ExpansionCount do
-      if ExS_Settings.expansionToggles[i] == nil then
-        ExS_Settings.expansionToggles[i] = true;
-      end
-    end
-    if not ExS_Settings.openPreferMostRecent then
-      ExS_Settings.openPreferMostRecent = false;
-    end
     
     SetsFrame.alreadyFilled = false;
     
-		CreateScrollbar();
+    if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
+      CreateScrollbar();
+      LoadAfterBlizzCollections()
+    else
+      frame:RegisterEvent("ADDON_LOADED");
+    end
     
     SetsFrame.GetSetByID = GetSetByID;
 		SetsFrame.GetVariantSets = GetVariantSets;
@@ -6407,30 +6591,30 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
     
     app.GetUsableSets();
 		------------------------------------------------------------------------
-		WardrobeCollectionFrame.SetsCollectionFrame.OnShow = OnShow;
-    WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnShow", OnShow);
-		WardrobeCollectionFrame.SetsCollectionFrame.OnHide = OnHide;
-    WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnHide", OnHide);
-		--WardrobeCollectionFrame.SetsCollectionFrame.OnEvent = OnEvent;
-      
-    --frame:SetScript("OnEvent", OnEvent);
-    WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnEvent", OnEvent);
-		WardrobeCollectionFrame.SetsCollectionFrame.DisplaySet = DisplaySet;
-		WardrobeCollectionFrame.SetsCollectionFrame.OnSearchUpdate = OnSearchUpdate;
-		WardrobeCollectionFrame.SetsCollectionFrame.SelectSet = ScrollFrame_SelectSet;
-		WardrobeCollectionFrame.SetsCollectionFrame.GetDefaultSetIDForBaseSet = GetDefaultSetIDForBaseSet;
-		--WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSets = GetBaseSets;
-		WardrobeCollectionFrame.SetsCollectionFrame.UpdateProgressBar = UpdateProgressBar;
-    WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet = ScrollFrame_ScrollToSet;
-    WardrobeCollectionFrame.GoToSet = WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet;
-		WardrobeCollectionFrame.SetsCollectionFrame.RefreshAppearanceTooltip = RefreshAppearanceTooltip;
-    WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSetData = GetBaseSetData;
-    WardrobeCollectionFrame.SetsCollectionFrame.SetsDataProvider = SetsFrame;
-    WardrobeCollectionFrame.SetsCollectionFrame.OnLoad = nil;
-    
-    WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
-    WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
-    WardrobeCollectionFrame:SetPropagateKeyboardInput(true)
+		--WardrobeCollectionFrame.SetsCollectionFrame.OnShow = OnShow;
+    --WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnShow", OnShow);
+		--WardrobeCollectionFrame.SetsCollectionFrame.OnHide = OnHide;
+    --WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnHide", OnHide);
+		----WardrobeCollectionFrame.SetsCollectionFrame.OnEvent = OnEvent;
+    --  
+    ----frame:SetScript("OnEvent", OnEvent);
+    --WardrobeCollectionFrame.SetsCollectionFrame:SetScript("OnEvent", OnEvent);
+		--WardrobeCollectionFrame.SetsCollectionFrame.DisplaySet = DisplaySet;
+		--WardrobeCollectionFrame.SetsCollectionFrame.OnSearchUpdate = OnSearchUpdate;
+		--WardrobeCollectionFrame.SetsCollectionFrame.SelectSet = ScrollFrame_SelectSet;
+		--WardrobeCollectionFrame.SetsCollectionFrame.GetDefaultSetIDForBaseSet = GetDefaultSetIDForBaseSet;
+		----WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSets = GetBaseSets;
+		--WardrobeCollectionFrame.SetsCollectionFrame.UpdateProgressBar = UpdateProgressBar;
+    --WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet = ScrollFrame_ScrollToSet;
+    --WardrobeCollectionFrame.GoToSet = WardrobeCollectionFrame.SetsCollectionFrame.ScrollToSet;
+		--WardrobeCollectionFrame.SetsCollectionFrame.RefreshAppearanceTooltip = RefreshAppearanceTooltip;
+    --WardrobeCollectionFrame.SetsCollectionFrame.GetBaseSetData = GetBaseSetData;
+    --WardrobeCollectionFrame.SetsCollectionFrame.SetsDataProvider = SetsFrame;
+    --WardrobeCollectionFrame.SetsCollectionFrame.OnLoad = nil;
+    --
+    --WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_ADDED");
+    --WardrobeCollectionFrame.SetsCollectionFrame:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
+    --WardrobeCollectionFrame:SetPropagateKeyboardInput(true)
     
     -------------------------------------------------------------------------
     factionNames.playerFactionEnglish, factionNames.playerFaction = UnitFactionGroup('player');
@@ -6440,118 +6624,118 @@ frame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
       factionNames.opposingFaction = app.GetLocalizedString("Alliance");
     end
      
-    --Filter Dropdown
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton = CreateFrame("DropdownButton", nil, WardrobeCollectionFrame.SetsCollectionFrame, "WowStyle1FilterDropdownTemplate")
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("TOPLEFT", WardrobeCollectionFrame.SearchBox, "TOPRIGHT", 2,0)
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("BOTTOMRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "TOPRIGHT", -6,-28)
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetText(FILTER)
-    
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton, "TOPRIGHT", 4, 2))
-    WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetupMenu(ExS_FilterDropDown_Init)
-    
-    Menu.HandleGlobalMouseEvent = function(buttonName, event)
-              print("HandleGlobalMouseEvent")
-        self = WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton
-        if event == "GLOBAL_MOUSE_DOWN" and (buttonName == "LeftButton" or buttonName == "RightButton") then
-          if isEditorShown or isEditMenuShown then
-            return false;
-          end
-          if not self:ContainsCursor() then
-            if ColorPickerFrame:IsShown() then
-              print("colore picker")
-              return false;
-            else
-              self:CloseMenus();
-              return true;
-            end
-          end
-        end
-        return false;
-      end
-
-    --Variants Dropdown
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetWidth(135);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown, "BOTTOMRIGHT", -2, -1))
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetupMenu(OpenVariantSetsDropDown);
-      
-    --large remix icon in bottom right corner of frame
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetSize(200,200);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAllPoints();
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetFrameLevel(4);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_icon_large.tga]]);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAlpha(0.2);
-    
-    --large legion remix icon in bottom right corner of frame
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetSize(200,200);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAllPoints();
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetFrameLevel(4);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon_large.tga]]);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAlpha(0.4);
-    
-    --devmode text on left of details frame
-    if app.devMode then
-      local Y = 60;
-      local offset = 15;
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
-      Y = Y + offset;
-      
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
-      Y = Y + offset;
-      
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
-      Y = Y + offset;
-      
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
-      Y = Y + offset;
-      
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
-      WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
-      Y = Y + offset;
-    end
-
-
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
-        if pEvent == "GET_ITEM_INFO_RECEIVED" and
-           pUnit == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID then
-          if WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID then
-            local setinfo = GetSetByID(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID);
-            setinfo.note = app.GetFormattedLabel(setinfo.note[2]);
-            
-            if type(setinfo.note) ~= "table" then
-              --print("success")
-              WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.Label:SetText(setinfo.note);
-              WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
-              WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
-              WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
-            end
-          else
-            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
-            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
-            WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
-          end
-        end
-      end)
-
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetHyperlinksEnabled(true);
-    WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnHyperlinkClick", function(self, link, text, button)
-                SetItemRef(link, text, button, self)
-              end)
-
-    app.ExS_AH_Init();
+    ----Filter Dropdown
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton = CreateFrame("DropdownButton", nil, WardrobeCollectionFrame.SetsCollectionFrame, "WowStyle1FilterDropdownTemplate")
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("TOPLEFT", WardrobeCollectionFrame.SearchBox, "TOPRIGHT", 2,0)
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetPoint("BOTTOMRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.LeftInset, "TOPRIGHT", -6,-28)
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetText(FILTER)
+    --
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton, "TOPRIGHT", 4, 2))
+    --WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton:SetupMenu(ExS_FilterDropDown_Init)
+    --
+    --Menu.HandleGlobalMouseEvent = function(buttonName, event)
+    --          print("HandleGlobalMouseEvent")
+    --    self = WardrobeCollectionFrame.SetsCollectionFrame.FilterDropDownButton
+    --    if event == "GLOBAL_MOUSE_DOWN" and (buttonName == "LeftButton" or buttonName == "RightButton") then
+    --      if isEditorShown or isEditMenuShown then
+    --        return false;
+    --      end
+    --      if not self:ContainsCursor() then
+    --        if ColorPickerFrame:IsShown() then
+    --          print("colore picker")
+    --          return false;
+    --        else
+    --          self:CloseMenus();
+    --          return true;
+    --        end
+    --      end
+    --    end
+    --    return false;
+    --  end
+    --
+    ----Variants Dropdown
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetWidth(135);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPRIGHT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown, "BOTTOMRIGHT", -2, -1))
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.VariantSetsDropdown:SetupMenu(OpenVariantSetsDropDown);
+    --  
+    ----large remix icon in bottom right corner of frame
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetSize(200,200);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAllPoints();
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon:SetFrameLevel(4);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_icon_large.tga]]);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixIcon.Icon:SetAlpha(0.2);
+    --
+    ----large legion remix icon in bottom right corner of frame
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon = CreateFrame("frame", nil, WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetPoint("BOTTOMRIGHT",WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame,"BOTTOMRIGHT",-2,1);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetSize(200,200);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:CreateTexture(nil, "BACKGROUND", nil, -2);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAllPoints();
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon:SetFrameLevel(4);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetTexture([[Interface\Addons\ExtendedSets\textures\Remix_legion_icon_large.tga]]);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.RemixLegIcon.Icon:SetAlpha(0.4);
+    --
+    ----devmode text on left of details frame
+    --if app.devMode then
+    --  local Y = 60;
+    --  local offset = 15;
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devSetID:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    --  Y = Y + offset;
+    --  
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devExpac:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    --  Y = Y + offset;
+    --  
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devPatch:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    --  Y = Y + offset;
+    --  
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppStr:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    --  Y = Y + offset;
+    --  
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum = WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLeftGrey");
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetPoint("BOTTOMLEFT", WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame, "BOTTOMLEFT", 5, Y);
+    --  WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.devAddAppNum:SetWidth(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:GetWidth());
+    --  Y = Y + offset;
+    --end
+    --
+    --
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnEvent", function(pSelf, pEvent, pUnit)
+    --    if pEvent == "GET_ITEM_INFO_RECEIVED" and
+    --       pUnit == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID then
+    --      if WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID == WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID then
+    --        local setinfo = GetSetByID(WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.setID);
+    --        setinfo.note = app.GetFormattedLabel(setinfo.note[2]);
+    --        
+    --        if type(setinfo.note) ~= "table" then
+    --          --print("success")
+    --          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.Label:SetText(setinfo.note);
+    --          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
+    --          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
+    --          WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
+    --        end
+    --      else
+    --        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
+    --        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelsetID = nil;
+    --        WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame.LabelID = nil;
+    --      end
+    --    end
+    --  end)
+    --
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetHyperlinksEnabled(true);
+    --WardrobeCollectionFrame.SetsCollectionFrame.DetailsFrame:SetScript("OnHyperlinkClick", function(self, link, text, button)
+    --            SetItemRef(link, text, button, self)
+    --          end)
+    --
+    --app.ExS_AH_Init();
 	end
 end)

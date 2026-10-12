@@ -103,6 +103,10 @@ function CPPieMenuMixin:UpdatePieSlices(isShown, numSlices)
 	end
 	self.SlicePool:ReleaseAll()
 	local slices = numSlices or self:GetNumVisible()
+	if ( slices == 0 ) then
+		slices = 1;
+		self.ActiveSlice:SetIndex(1, 1)
+	end
 	local width, height = self:GetSize()
 	for i = 1, slices do
 		local slice, newObj = self.SlicePool:Acquire()
@@ -111,9 +115,9 @@ function CPPieMenuMixin:UpdatePieSlices(isShown, numSlices)
 		slice:SetText(nil)
 		slice:UpdateSize(width, height)
 		slice:SetIndex(i, slices)
+		slice:SynchronizeAnimation(self.ActiveSlice)
 		slice:Show()
 		if newObj then
-			slice:SynchronizeAnimation(self.ActiveSlice)
 			slice:SetTextSize(self.sliceTextSize)
 			slice:SetTextAlpha(self.sliceTextAlpha)
 		end
@@ -269,12 +273,14 @@ function CPPieSliceMixin:RotateLines(centerAngle)
 	local startX, startY = -(radius * math.cos(centerAngle)), (radius * math.sin(centerAngle));
 	local endX, endY = startX * LINE_MUL, startY * LINE_MUL;
 
+	-- String metrics are secret when the text is secret.
 	local flatDirection = (endX < 1) and -1 or 1;
-	local flatLength = self.Text:GetStringWidth() * LINE_MUL;
+	local flatLength = self:GetParent().flatLineLength or (CPAPI.Scrub(self.Text:GetStringWidth()) or radius / 4) * LINE_MUL;
 	local textYDelta = (endY < 1) and -1 or 1;
-	local textYOffset = self.Text:GetStringHeight();
+	local textYOffset = CPAPI.Scrub(self.Text:GetStringHeight()) or select(2, self.Text:GetFont());
 	local flipLines = startX > endX;
 	local textPoint = flipLines and 'RIGHT' or 'LEFT';
+	self.labelSide, self.labelOffset = textPoint, textYDelta * textYOffset;
 
 	self.Line1:SetStartPoint('CENTER', startX, startY)
 	self.Line1:SetEndPoint('CENTER', endX, endY)
@@ -300,9 +306,20 @@ end
 
 function CPPieSliceMixin:SetVertexColor(r, g, b)
 	self.Slice:SetVertexColor(r, g, b)
-	self:SetLineColor(r, g, b)
+	if self.lineColor then
+		self:SetLineColor(self.lineColor:GetRGB())
+	else
+		self:SetLineColor(r, g, b)
+	end
 	if not self.isActiveSlice then
 		self:SetSeparatorColor(r, g, b, 0.25)
+	end
+end
+
+function CPPieSliceMixin:SetLineColorOverride(color)
+	self.lineColor = color;
+	if color then
+		self:SetLineColor(color:GetRGB())
 	end
 end
 
@@ -333,7 +350,7 @@ function CPPieSliceMixin:SetSeparatorColor(r, g, b, a)
 end
 
 function CPPieSliceMixin:SetText(text)
-	local isTextEnabled = text and (text:trim()) ~= '';
+	local isTextEnabled = text and ( CPAPI.IsSecret(text) or (text:trim()) ~= '' );
 	self.Line1:SetShown(isTextEnabled)
 	self.Line2:SetShown(isTextEnabled)
 	self.Text:SetShown(isTextEnabled)

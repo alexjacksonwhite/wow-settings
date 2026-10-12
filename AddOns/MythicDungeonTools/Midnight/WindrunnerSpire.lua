@@ -1,5 +1,5 @@
-local addonName = ...
-local MDT = MDT
+local _, MDT = ...
+local addonName = MDT.AddonName
 local L = MDT.L
 local dungeonIndex = 152
 MDT.dungeonList[dungeonIndex] = L["WindrunnerSpire"]
@@ -9,10 +9,10 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Windrunner Spire",
   mapID = 557
 };
-local zones = { 2492, 2493, 2494, 2496, 2497, 2498, 2499 }
-for _, zone in ipairs(zones) do
-  MDT.zoneIdToDungeonIdx[zone] = dungeonIndex
-end
+MDT:RegisterDungeonLocation(dungeonIndex, {
+  zoneIds = { 2395, 2492, 2493, 2494, 2496, 2497, 2498, 2499 },
+  subzoneAreaIDs = { 16057 }, -- Windrunner Spire
+})
 
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
@@ -1296,7 +1296,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["count"] = 5,
     ["health"] = 1380770,
     ["scale"] = 1,
-    ["displayId"] = 18830,
+    ["displayId"] = 139555,
     ["creatureType"] = "Undead",
     ["level"] = 80,
     ["clones"] = {
@@ -1897,7 +1897,7 @@ MDT.dungeonEnemies[dungeonIndex] = {
     ["health"] = 131251,
     ["scale"] = 1.2,
     ["displayId"] = 141117,
-    ["creatureType"] = "Humanoid",
+    ["creatureType"] = "Undead",
     ["level"] = 90,
     ["spells"] = {
       [467815] = {

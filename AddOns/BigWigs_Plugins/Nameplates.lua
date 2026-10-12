@@ -1,10 +1,8 @@
-if BigWigsLoader.isRetail then return end -- Classic only module
-
 --------------------------------------------------------------------------------
 -- Module Declaration
 --
 
-local plugin, L = BigWigs:NewPlugin("Nameplates")
+local plugin, L = BigWigs:NewPlugin("Nameplates") -- Classic only module
 if not plugin then return end
 
 --------------------------------------------------------------------------------
@@ -304,7 +302,7 @@ do
 		end
 		ValidateColor(db.iconColor, plugin.defaultDB.iconColor, 0.3)
 		ValidateColor(db.iconGlowColor, plugin.defaultDB.iconGlowColor, 0)
-		if not LibSharedMedia:IsValid("border", db.iconBorderName) then -- If the border is suddenly invalid then reset the size and offset also
+		if not LibSharedMedia:IsValid("border", db.iconBorderName) or (db.iconBorderName ~= "None" and not BigWigsAPI.IsValidMediaPath(LibSharedMedia:Fetch("border", db.iconBorderName))) then
 			db.iconBorderName = plugin.defaultDB.iconBorderName
 			db.iconBorderSize = plugin.defaultDB.iconBorderSize
 			db.iconBorderOffset = plugin.defaultDB.iconBorderOffset

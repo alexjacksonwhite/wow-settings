@@ -314,6 +314,12 @@ do local tracked, visible, buffer, hooks, watchers, obstructors = {}, {}, {}, {}
 			elseif openMenu then
 				Stack:Flush(openMenu)
 			end
+			if openMenu then
+				-- Deferred so the menu has been laid out and drawn.
+				RunNextFrame(function()
+					db.Cursor:SetCurrentNodeIfActive(openMenu, true)
+				end)
+			end
 		end
 		hooksecurefunc(mgr, 'OpenMenu', CatchOpenMenu)
 		hooksecurefunc(mgr, 'OpenContextMenu', CatchOpenMenu)
@@ -374,8 +380,10 @@ function Stack:OnDataLoaded()
 
 	self:RegisterEvent('ADDON_LOADED')
 	self.ADDON_LOADED = function(stack, addonName)
-		stack:LoadAddonFrames(addonName)
-		stack:UpdateFrames()
+		CPAPI.Next(function()
+			stack:LoadAddonFrames(addonName)
+			stack:UpdateFrames()
+		end)
 	end;
 
 	db:RegisterSafeCallback('Settings/UIenableCursor', self.ToggleCore, self)

@@ -9,28 +9,152 @@ local addonName, DF = ...
 DF.petFrames = DF.petFrames or {}
 DF.partyPetFrames = DF.partyPetFrames or {}
 DF.raidPetFrames = DF.raidPetFrames or {}
+-- Arena pets are their own set, mirroring the separate arenaHeader. They CANNOT
+-- share DF.raidPetFrames: those are anchored to the raid header's children, which
+-- is a different (hidden) frame set in arena, and they carry isRaidFrame = true,
+-- which would resolve their settings to the RAID config. See UpdateAllRaidPetFrames.
+DF.arenaPetFrames = DF.arenaPetFrames or {}
 
 -- Storage for test mode pet frames (non-secure, independent of live frames)
 DF.testPetFrames = DF.testPetFrames or {}       -- [0]=player pet, [1-4]=party pets
 DF.testRaidPetFrames = DF.testRaidPetFrames or {} -- [1-40]=raid pets
 
 -- ============================================================
+-- PET TRACK IDENTITY
+-- ============================================================
+-- ☠ THE ROOT FIX for pets resurrecting each other. Three live sets exist (party,
+-- raid, arena) and exactly one may be drawn, but nothing could reliably say which
+-- one owned the display:
+--
+--   * the unit token cannot say  — raid AND arena both use raidpet<N>
+--   * isRaidFrame cannot say     — arena frames are deliberately isRaid = false so
+--                                  their settings resolve to the PARTY config
+--
+-- So after a handover hid one set, that set's own UNIT_HEALTH / UNIT_FLAGS handler
+-- re-showed it moments later. Field evidence from the retail lane, where this was
+-- found: SetPetFrameVisible counts paired EXACTLY — pet 214 / raidpet1 214,
+-- partypet1 161 / raidpet2 161. Four frames drawing two pets.
+--
+-- Every frame now carries the track it was born into, and every live path asks
+-- whether that track is the active one.
+local PET_TRACK_PARTY = "party"
+local PET_TRACK_RAID  = "raid"
+local PET_TRACK_ARENA = "arena"
+
+-- ⚠ Test modes return their OWN pseudo-tracks, which no live frame can ever match.
+-- Live pets keep their event registrations while a test runs, and without this they
+-- re-show themselves on top of the preview.
+local PET_TRACK_TEST_PARTY = "test-party"
+local PET_TRACK_TEST_RAID  = "test-raid"
+
+local activePetTrack, activePetTrackFrameTime
+
+-- ☠ CACHED FOR ONE FRAME, and that is not a micro-optimisation. This sits on the
+-- first line of the per-frame pet event handler, and the arena test resolves through
+-- GetContentType() -> IsInInstance(), sometimes GetInstanceInfo(), PLUS a
+-- SavedVariables write on every call. Uncached that is an instance query per unit
+-- event per pet frame. GetTime() is constant within a frame, so keying on it needs
+-- no invalidation at all.
+function DF:ActivePetTrack()
+    local now = GetTime()
+    if activePetTrackFrameTime == now and activePetTrack then
+        return activePetTrack
+    end
+
+    local track
+    if DF.raidTestMode then
+        track = PET_TRACK_TEST_RAID
+    elseif DF.testMode then
+        track = PET_TRACK_TEST_PARTY
+    elseif DF.IsInArena and DF:IsInArena() then
+        track = PET_TRACK_ARENA
+    elseif IsInRaid() then
+        track = PET_TRACK_RAID
+    else
+        track = PET_TRACK_PARTY
+    end
+
+    activePetTrack = track
+    activePetTrackFrameTime = now
+    return track
+end
+
+-- ☠ GATE ON THE TRACK NAME, never on `not partyTrack` or any other negation.
+-- With the test pseudo-tracks above there are FIVE tracks, not two, so "not party"
+-- is true in party test mode and real pet events start driving live secure frames.
+-- For an arena frame it is worse than a stray show: arena frames are isRaid = false,
+-- so UpdatePetFrame reads DF.testMode as *their* test flag and will fill a live
+-- secure button with fake test health and force it visible.
+function DF:PetFrameTrackActive(frame)
+    if not frame then return false end
+    -- A frame with no track predates this system or is a test frame; treat it as
+    -- always-active rather than silently freezing it.
+    if not frame.dfPetTrack then return true end
+    return frame.dfPetTrack == DF:ActivePetTrack()
+end
+
+-- ============================================================
+-- PET ANCHOR INVALIDATION
+-- ============================================================
+-- ☠ HUNG OFF UNIT REASSIGNMENT, NOT OFF SORTING. A pet anchor goes stale for exactly
+-- one reason: the header moved its owner's unit to a different button. Hanging the
+-- re-anchor off a *sorting entry point* looks equivalent and is not — the combat-end
+-- drain deliberately skips DF:ProcessRosterUpdate when FrameSort is active (see
+-- Frames/Headers.lua, the IsFrameSortActive check: FrameSort fires its own combat-end
+-- sort, and our pass would reset nameList to INDEX and undo it, with non-deterministic
+-- handler order between the two addons). Features/FrameSort.lua contains zero pet
+-- references, so FrameSort users kept exactly the "pets under the wrong teammate" bug
+-- the re-anchor exists to fix.
+--
+-- Every sorter finishes by moving units between buttons, so hooking the reassignment
+-- covers our own arena sorting, FrameSort, Blizzard's default and anything added
+-- later, without any of them needing to know pets exist.
+local petAnchorFrame = CreateFrame("Frame")
+petAnchorFrame:Hide()
+petAnchorFrame:SetScript("OnUpdate", function(self)
+    self:Hide()
+    if DF.UpdateAllPetFramePositions then DF:UpdateAllPetFramePositions() end
+end)
+
+-- Coalesced onto the next frame deliberately: a re-sort reassigns many children at
+-- once and every one of them lands here, while the repositioning pass already walks
+-- every pet frame. Reacting per child would be quadratic for one visible result.
+-- Showing an already-shown frame is a no-op, so this dedups for free.
+function DF:InvalidatePetAnchors()
+    petAnchorFrame:Show()
+end
+
+-- ============================================================
 -- PET FRAME CREATION
 -- ============================================================
 
-function DF:CreatePetFrame(unit, ownerFrame, isRaid)
+function DF:CreatePetFrame(unit, ownerFrame, isRaid, track)
     local db = isRaid and DF:GetRaidDB() or DF:GetDB()
     local parent = ownerFrame or (isRaid and DF.raidContainer or DF.container)
-    
+
     -- Generate frame name based on unit
-    local frameName = "DandersFrames_Pet_" .. unit:gsub("pet", "Pet")
-    
+    -- ☠ ARENA NEEDS ITS OWN NAMESPACE. Arena pets use the same raidpet<N> tokens as
+    -- the raid track, so both resolved to DandersFrames_Pet_raidPet<N> and whichever
+    -- CreateFrame ran second silently took the global — two Lua frames, one name, and
+    -- anything resolving by name got the wrong one. isRaid cannot disambiguate here
+    -- either: arena frames pass isRaid = false on purpose (party config).
+    local frameName
+    if track == PET_TRACK_ARENA then
+        frameName = "DandersFrames_ArenaPet_" .. unit:gsub("pet", "Pet")
+    else
+        frameName = "DandersFrames_Pet_" .. unit:gsub("pet", "Pet")
+    end
+
     local frame = CreateFrame("Button", frameName, parent, "SecureUnitButtonTemplate,SecureHandlerEnterLeaveTemplate")
     frame:SetSize(db.petFrameWidth or 80, db.petFrameHeight or 20)
     frame.unit = unit
     frame.ownerFrame = ownerFrame
     frame.isPetFrame = true
     frame.isRaidFrame = isRaid
+    -- Which of the three live sets this frame belongs to. Set once, at creation, and
+    -- never recomputed — that is the whole point: it survives the fact that neither
+    -- the unit token nor isRaidFrame can tell raid and arena apart.
+    frame.dfPetTrack = track
     frame.dfIsDandersFrame = true  -- Mark as DandersFrames frame for click casting module
     
     -- Register unit attribute
@@ -69,7 +193,18 @@ function DF:CreatePetFrame(unit, ownerFrame, isRaid)
     
     -- Border via the unified DF.Border backend (Stage 4.3).
     -- ApplyPetFrameStyle drives BuildSpec + Apply on each update.
-    frame.border = DF.Border:New(frame)
+    --
+    -- ⚠ Offset is explicit, matching Frames/Create.lua's unit-frame border. A pet's
+    -- healthBar is SetAllPoints and covers the whole rect, exactly like the unit
+    -- frame's -- it only survives DF.Border's leaf-sized default because nothing in
+    -- this file calls SetFrameLevel, so it sits at the child default frame+1 and a
+    -- border at +2 happens to clear it. That is luck, not design: level the health bar
+    -- for any reason and the border silently disappears, which is precisely what
+    -- happened on the unit frame in alpha 15. Pin it above the whole bar stack.
+    -- Same +14 as the unit frame (Frames/Create.lua CreateFrameBorder, which carries the
+    -- measured band and why it is 14, not 10). Kept identical so the two cannot drift:
+    -- the +10 they shared was buried by the bar band as it grew.
+    frame.border = DF.Border:New(frame, { frameLevelOffset = 14 })
     
     -- Name text — do NOT use SetFont() directly; use SetFontObject so that
     -- later SafeSetFont calls with font families can properly override
@@ -110,24 +245,42 @@ function DF:CreatePetFrame(unit, ownerFrame, isRaid)
     frame:RegisterUnitEvent("UNIT_MAXPOWER", unit)           -- Pet max power
     frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", unit)       -- Pet power type change
     
-    --[[ OLD CODE - Remove after testing (was causing event flooding in cities)
-    frame:RegisterEvent("UNIT_HEALTH")
-    frame:RegisterEvent("UNIT_MAXHEALTH")
-    frame:RegisterEvent("UNIT_NAME_UPDATE")
-    frame:RegisterEvent("UNIT_FLAGS")  -- For detecting death
-    frame:RegisterEvent("UNIT_PET")    -- For detecting pet summon/dismiss
-    --]]
     
     -- Mouse interaction - use HookScript to not interfere with other handlers
-    frame:HookScript("OnEnter", function(self)
-        if db.tooltipFrameEnabled then
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetUnit(self.unit)
-            GameTooltip:Show()
+    -- ☠ RE-RESOLVE PER CALL. This closure used to read the `db` captured at
+    -- CreatePetFrame, and Core/Profile.lua REPLACES DF.db[mode] with a fresh DeepCopy on
+    -- a profile reset, copy or AutoProfiles swap -- so the frame went on reading the
+    -- RETIRED table. Pet frames are created once and reused, so the Pet Tooltip checkbox
+    -- silently stopped responding on that frame for the rest of the session. Every other
+    -- function in this file already re-resolves through DF:GetFrameDB(frame) per call.
+    -- ☠☠ THE THIRD HOVER PATH. Pet frames are built here, not by Frames/Create.lua and
+    -- not by the header child in Frames/Headers.lua, so every visibility rule those two
+    -- grew had to be repeated here by hand -- and none ever were. This checked
+    -- `tooltipFrameEnabled` and nothing else, so it ignored the ORIGINAL Disable In
+    -- Combat boolean just as completely as it ignored the modifier that replaced it.
+    -- A long-standing hole, not a regression of the 2026-08-23 visibility rework.
+    -- ★ Named and registered like the other two, so the modifier/combat watcher can
+    -- re-decide a hovered pet in place AND the GameTooltip OnShow refusal (which keys
+    -- off the registered hover frame) covers pets too -- without that registration a
+    -- pet would still flash. Hides rather than skipping, ownership-checked, via the
+    -- shared helper.
+    local function OnPetFrameEnter(self)
+        local fdb = DF:GetFrameDB(self)
+        if DF.NoteTooltipHover then DF:NoteTooltipHover(self, OnPetFrameEnter) end
+        if not fdb or not fdb.tooltipFrameEnabled then return end
+        if DF.TooltipAllowed and not DF:TooltipAllowed(fdb, "Frame", "pet") then
+            if DF.HideOwnedTooltip then DF:HideOwnedTooltip(self, "pet") end
+            return
         end
-    end)
-    
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetUnit(self.unit)
+        GameTooltip:Show()
+    end
+
+    frame:HookScript("OnEnter", OnPetFrameEnter)
+
     frame:HookScript("OnLeave", function(self)
+        if DF.ClearTooltipHover then DF:ClearTooltipHover(self) end
         GameTooltip:Hide()
     end)
     
@@ -203,7 +356,18 @@ function DF:CreateTestPetFrame(unit, ownerTestFrame, isRaid)
 
     -- Border via the unified DF.Border backend (Stage 4.3).
     -- ApplyPetFrameStyle drives BuildSpec + Apply on each update.
-    frame.border = DF.Border:New(frame)
+    --
+    -- ⚠ Offset is explicit, matching Frames/Create.lua's unit-frame border. A pet's
+    -- healthBar is SetAllPoints and covers the whole rect, exactly like the unit
+    -- frame's -- it only survives DF.Border's leaf-sized default because nothing in
+    -- this file calls SetFrameLevel, so it sits at the child default frame+1 and a
+    -- border at +2 happens to clear it. That is luck, not design: level the health bar
+    -- for any reason and the border silently disappears, which is precisely what
+    -- happened on the unit frame in alpha 15. Pin it above the whole bar stack.
+    -- Same +14 as the unit frame (Frames/Create.lua CreateFrameBorder, which carries the
+    -- measured band and why it is 14, not 10). Kept identical so the two cannot drift:
+    -- the +10 they shared was buried by the bar band as it grew.
+    frame.border = DF.Border:New(frame, { frameLevelOffset = 14 })
 
     -- Name text — do NOT use SetFont() directly; use SafeSetFont or SetFontObject
     -- so that later SafeSetFont calls with font families can properly override
@@ -276,7 +440,37 @@ end
 -- PET FRAME EVENTS
 -- ============================================================
 
+-- Forward declaration: the recovery arms below need the update-AND-reposition pair,
+-- and RefreshPetFrame is defined near the bottom beside the other track entry points.
+-- Declared rather than duplicated -- showing a pet without repositioning it is the
+-- "right pet under the wrong teammate" bug that function's own header describes.
+local RefreshPetFrame
+
+-- ⚠ FILE SCOPE, not a closure inside the handler. OnPetFrameEvent runs for every pet
+-- and owner UNIT_HEALTH in the group; building a closure per call would allocate on
+-- the hottest path in this file for a helper that captures nothing.
+local function recoverIfHidden(frame)
+    if frame.dfPetHidden and UnitExists(frame.unit)
+        and not UnitIsDeadOrGhost(frame.ownerUnit) then
+        RefreshPetFrame(frame)
+        return true
+    end
+    return false
+end
+
 function DF:OnPetFrameEvent(frame, event, unit, ...)
+    -- ☠ THE GATE. Every branch below can call SetPetFrameVisible(frame, true), and a
+    -- frame belonging to a set that is NOT currently on screen doing that is exactly
+    -- how the three tracks resurrected each other: a handover hid one set, then its
+    -- own UNIT_HEALTH / UNIT_FLAGS arrived a moment later and showed it straight back.
+    -- The frames keep their event registrations through a handover by design (so they
+    -- are current when their track next becomes active), which is why the gate has to
+    -- be here rather than in the registration.
+    --
+    -- One line, first thing, and no negations -- see PetFrameTrackActive for why
+    -- `not partyTrack` is a trap rather than a shortcut.
+    if not DF:PetFrameTrackActive(frame) then return end
+
     -- Handle UNIT_PET event (fires on owner unit when pet changes)
     if event == "UNIT_PET" then
         if unit == frame.ownerUnit then
@@ -292,6 +486,33 @@ function DF:OnPetFrameEvent(frame, event, unit, ...)
         return
     end
     
+    -- ☠☠ THE RECOVERY EDGE. Read this before touching either branch below.
+    --
+    -- UNIT_PET is a ONE-SHOT and it can arrive before the pet token is populated: the
+    -- branch above then takes its else-arm and HIDES, and no second UNIT_PET is coming
+    -- for that summon. Everything else here was hide-only -- the pet's own UNIT_FLAGS
+    -- could hide the frame and never show it, and its UNIT_HEALTH only repainted a
+    -- frame that was already visible -- so once the race was lost the ONLY route back
+    -- was an owner event, or the user toggling Pet Frames off and on. That is the
+    -- reported workaround, and the report is exactly this shape: "die, release,
+    -- resummon, pet frame missing; not 100% but more often than not" (moose,
+    -- 2026-08-20, delve). A race is precisely what "more often than not" looks like.
+    --
+    -- A gate needs a refresh on BOTH transitions and this one only had the hide half.
+    -- Every arm that can hide now has a matching show, so the pet's FIRST health or
+    -- flags event after it appears puts the frame back with no new registration and no
+    -- polling.
+    --
+    -- ⚠ EDGE-GATED ON dfPetHidden, so this costs one field read on the hot path. Pet
+    -- and owner UNIT_HEALTH fire constantly for every pet in the group; running a full
+    -- refresh on each would be a storm. The flag is set by SetPetFrameVisible itself,
+    -- so it is the frame's own record of which side of the gate it is on.
+    -- ★ Through RefreshPetFrame, not SetPetFrameVisible: a pet arriving outside a track
+    -- pass has to be REPOSITIONED as well as shown, or it appears under whichever
+    -- teammate it was last anchored to. Same reasoning as OnPetChanged's.
+    -- (recoverIfHidden is at file scope above -- a per-call closure here would allocate
+    -- on every UNIT_HEALTH.)
+
     -- Check for owner unit events (for death detection)
     if unit == frame.ownerUnit then
         if event == "UNIT_HEALTH" or event == "UNIT_FLAGS" then
@@ -299,8 +520,10 @@ function DF:OnPetFrameEvent(frame, event, unit, ...)
             if UnitIsDeadOrGhost(frame.ownerUnit) then
                 DF:SetPetFrameVisible(frame, false)
             else
-                -- Owner alive, check if pet exists
-                if UnitExists(frame.unit) then
+                -- Owner alive, check if pet exists. The hidden->shown crossing goes
+                -- through the full refresh (style, name, power, anchor); an
+                -- already-shown frame keeps the cheap health-only repaint it had.
+                if not recoverIfHidden(frame) and UnitExists(frame.unit) then
                     DF:SetPetFrameVisible(frame, true)
                     DF:UpdatePetHealth(frame)
                 end
@@ -308,20 +531,27 @@ function DF:OnPetFrameEvent(frame, event, unit, ...)
         end
         return
     end
-    
+
     -- Handle pet unit events
     if unit ~= frame.unit then return end
-    
+
     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-        DF:UpdatePetHealth(frame)
+        -- The pet's own first health tick after being summoned is what closes the
+        -- UNIT_PET race; before this it repainted a frame nobody had shown.
+        if not recoverIfHidden(frame) then
+            DF:UpdatePetHealth(frame)
+        end
     elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then
         DF:UpdatePetPower(frame)
     elseif event == "UNIT_NAME_UPDATE" then
         DF:UpdatePetName(frame)
     elseif event == "UNIT_FLAGS" then
-        -- Pet may have been dismissed or died
+        -- Pet may have been dismissed or died -- or may have just ARRIVED, which is
+        -- the half this branch was missing.
         if not UnitExists(frame.unit) then
             DF:SetPetFrameVisible(frame, false)
+        else
+            recoverIfHidden(frame)
         end
     end
 end
@@ -359,11 +589,57 @@ function DF:SetPetFrameVisible(frame, visible)
         frame.dfPetHidden = false
         -- Set to 1 so range system can take over (don't compare current alpha - it may be secret)
         frame:SetAlpha(1)
+        -- ☠ RE-DERIVE THE Z-ORDER AT SHOW TIME, from the owner's CURRENT level. The
+        -- #1047 elevation (owner level + 15, clearing neighbours' bound fills) is
+        -- applied in ApplyPetFrameStyle -- but on the FIRST test entry of a session the
+        -- pet is styled in the same tick its owner frame is being built, so the style
+        -- pass captures a pre-layout owner level and the pet sits under neighbouring
+        -- health fills until something re-styles it. Second entry and any settings
+        -- change re-ran the style from the final level, which is exactly the field
+        -- report ("will fix the second time test mode is enabled or a frame is updated
+        -- by changing a setting"; toggles inside test mode showed/hid without
+        -- re-styling, so they never updated it either -- this covers them too, because
+        -- they route through here). Deriving at every SHOW makes the ordering
+        -- irrelevant: the level is read from what the owner IS, not what it was when
+        -- the pet was styled. Idempotent for live pets -- same formula
+        -- ApplyPetFrameStyle applies.
+        -- ⚠ Inside the lockdown guard, like its twin in ApplyPetFrameStyle: pet frames
+        -- are SecureUnitButtons, and this is the combat-tolerant path -- everything
+        -- else in it is alpha-only or guarded. UNIT_HEALTH re-shows every pet in a
+        -- raid, so an unguarded protected write here would be a per-event storm.
+        -- Method refs, not a closure: this runs per show on a hot path.
         -- Also try to show if not in combat (for proper click targeting)
         if not InCombatLockdown() then
+            local owner = frame.ownerFrame
+            if owner then
+                -- ★ These pcalls were swallowing their result entirely. A refused strata or
+                -- level write is exactly the z-order fault this block exists to prevent --
+                -- the pet rendering under a neighbouring health bar -- and it degraded
+                -- silently and permanently, because nothing re-runs this on its own.
+                local okS = pcall(frame.SetFrameStrata, frame, owner:GetFrameStrata())
+                local okL = pcall(frame.SetFrameLevel, frame, owner:GetFrameLevel() + 15)
+                if not (okS and okL) and not frame._dfPetLayerWarned then
+                    frame._dfPetLayerWarned = true
+                    DF:DebugWarn("PET", "SetPetFrameVisible: %s layering refused (strata=%s level=%s) - pet may render under a neighbour",
+                        frame.unit or "?", tostring(okS), tostring(okL))
+                end
+            end
             frame:Show()
+            -- Cleared on the successful out-of-combat show, so the next fight can report
+            -- again. A session-long latch would say "this happened once" when the useful
+            -- fact is "this happens every pull".
+            frame._dfPetLockdownWarned = nil
         else
-            DF:Debug("PET", "SetPetFrameVisible: %s wants SHOW but InCombatLockdown - using alpha only", frame.unit or "?")
+            -- ☠ LATCHED PER FRAME. This is the combat branch of a function called from every
+            -- owner UNIT_HEALTH and UNIT_FLAGS and from every pet UNIT_HEALTH, so ten pets
+            -- taking damage emitted dozens of identical lines per second -- into a category
+            -- that defaults ON, evicting whatever the console was opened to capture. The
+            -- frame write beside it was already guarded for exactly this reason and the log
+            -- line was not. The state is per frame and static for the fight, so one says it.
+            if not frame._dfPetLockdownWarned then
+                frame._dfPetLockdownWarned = true
+                DF:Debug("PET", "SetPetFrameVisible: %s wants SHOW but InCombatLockdown - using alpha only", frame.unit or "?")
+            end
         end
     else
         -- Mark as hidden and set alpha to 0
@@ -373,6 +649,50 @@ function DF:SetPetFrameVisible(frame, visible)
         if not InCombatLockdown() then
             frame:Hide()
         end
+    end
+
+    -- ☠ Under lockdown only the alpha above actually took, so the Shown state is now
+    -- wrong in BOTH directions: a pet that died mid-fight is left as an invisible but
+    -- still CLICKABLE button, and one summoned mid-fight is left Hidden with alpha 1
+    -- (so it stays invisible even once combat ends). Neither self-corrects — nothing
+    -- re-runs this until the next roster or pet event, which may never come.
+    --
+    -- Arena had a deferral for its own pass; this covers every track, per frame.
+    if InCombatLockdown() then
+        DF.pendingPetVisibilityUpdate = true
+    end
+end
+
+-- ★ PET HEALTH TEXT — ONE IMPLEMENTATION, LIVE AND PREVIEW.
+--
+-- `testPct` (0-100) is the only fork and it is pure DATA: the health percentage a
+-- fabricated pet token cannot answer. Everything that is RENDERING -- the enable
+-- check, the TD legacy-text suppression, the format string -- runs identically.
+--
+-- ☠ THE FORMAT STRING IS WHY THIS IS SHARED. The preview built its own text with
+-- `("%d%%"):format(math.floor(pct * 100))`, which TRUNCATES, while live uses "%.0f%%",
+-- which ROUNDS. 79.6% read as 80% live and 79% in the preview -- a one-point
+-- disagreement on the number people use the preview to position and size.
+function DF:ApplyPetHealthText(frame, db, testPct)
+    if not frame or not frame.healthText then return end
+    -- TD legacy-text suppression: when ON, force pet health text hidden.
+    local hideLegacyText = DF:IsLegacyTextHidden(frame)
+    if db.petShowHealthText and not hideLegacyText then
+        if testPct then
+            frame.healthText:SetFormattedText("%.0f%%", testPct)
+        else
+            -- Pass the secret value straight to SetFormattedText — it handles secrets
+            -- internally; only Lua string ops on them raise.
+            local success = pcall(function()
+                frame.healthText:SetFormattedText("%.0f%%", DF.GetSafeHealthPercent(frame.unit))
+            end)
+            if not success then
+                frame.healthText:SetText("")
+            end
+        end
+        frame.healthText:Show()
+    else
+        frame.healthText:Hide()
     end
 end
 
@@ -402,29 +722,62 @@ function DF:UpdatePetHealth(frame)
     -- Use the safe SetHealthBarValue function which handles secrets properly
     DF.SetHealthBarValue(frame.healthBar, unit, frame)
     
-    -- Update health text if shown
-    -- Pass secret value directly to SetFormattedText - it handles secrets internally
-    -- TD legacy-text suppression: when ON, force pet health text hidden.
-    local hideLegacyText = DF:IsLegacyTextHidden(frame)
-    if db.petShowHealthText and frame.healthText and not hideLegacyText then
-        local success = pcall(function()
-            local pct = DF.GetSafeHealthPercent(unit)
-            frame.healthText:SetFormattedText("%.0f%%", pct)
-        end)
-        if not success then
-            frame.healthText:SetText("")
-        end
-        frame.healthText:Show()
-    elseif frame.healthText then
-        frame.healthText:Hide()
-    end
+    DF:ApplyPetHealthText(frame, db)
 
     if DF.UpdateTextDesigner then DF:UpdateTextDesigner(frame, "health") end
 
-    -- Color health bar based on settings
+    -- Colour health bar based on settings — shared with the preview.
+    DF:ApplyPetHealthColor(frame, db, ownerUnit, unit)
+end
+
+-- ★★ PET HEALTH BAR COLOUR — ONE IMPLEMENTATION, LIVE AND PREVIEW.
+--
+-- ☠ THE PREVIEW USED TO HARDCODE ONE COLOUR: SetStatusBarColor(0.2, 0.8, 0.2), a
+-- flat green that is not even live's default green (0, 0.8, 0). Every pet
+-- health-colour setting was therefore invisible in test -- and the shipped default
+-- mode is HEALTH, so out of the box live drew a red->yellow->green gradient while
+-- the preview drew flat green. (Audit, 2026-08-07.)
+--
+-- `test` is the only fork and it is pure DATA: { pct = 0..1, class = "MAGE" }.
+-- Live resolves those two from unit APIs, which fabricated pet tokens fail.
+--   * CLASS  -- needs the OWNER's class token.
+--   * HEALTH -- live takes the colour straight out of UnitHealthPercent(unit, true,
+--     curve), which is secret-safe and needs a real unit; the preview interpolates
+--     the same stops in Lua. Safe to restate the ramp because it is hardcoded on
+--     both sides -- GetPetHealthGradientCurve builds it from constants, not from db,
+--     so there is no user setting here that could drift.
+--   * CUSTOM and the default arm are pure db reads, shared verbatim.
+local PET_HEALTH_STOPS = {
+    { pos = 0.0, r = 1, g = 0,   b = 0 },
+    { pos = 0.5, r = 1, g = 0.8, b = 0 },
+    { pos = 1.0, r = 0, g = 0.8, b = 0 },
+}
+
+local function PetGradientRGB(pct)
+    pct = math.max(0, math.min(1, pct or 1))
+    for i = 1, #PET_HEALTH_STOPS - 1 do
+        local a, b = PET_HEALTH_STOPS[i], PET_HEALTH_STOPS[i + 1]
+        if pct <= b.pos then
+            local span = b.pos - a.pos
+            local t = span > 0 and ((pct - a.pos) / span) or 0
+            return a.r + (b.r - a.r) * t,
+                   a.g + (b.g - a.g) * t,
+                   a.b + (b.b - a.b) * t
+        end
+    end
+    local last = PET_HEALTH_STOPS[#PET_HEALTH_STOPS]
+    return last.r, last.g, last.b
+end
+
+function DF:ApplyPetHealthColor(frame, db, ownerUnit, unit, test)
+    if not (frame and frame.healthBar and db) then return end
+
     if db.petHealthColorMode == "CLASS" then
-        -- Try to get pet owner's class color
-        local _, class = UnitClass(ownerUnit)
+        local class = test and test.class
+        if not class and ownerUnit then
+            local _, c = UnitClass(ownerUnit)
+            class = c
+        end
         if class then
             local color = DF:GetClassColor(class)
             if color then
@@ -433,24 +786,31 @@ function DF:UpdatePetHealth(frame)
             end
         end
     elseif db.petHealthColorMode == "HEALTH" then
-        -- Use gradient curve to get color based on health percentage
-        -- UnitHealthPercent with a color curve returns the color directly
-        local curve = DF:GetPetHealthGradientCurve()
-        if curve then
-            local success = pcall(function()
-                local color = UnitHealthPercent(unit, true, curve)
-                if color and color.GetRGB then
-                    local tex = frame.healthBar:GetStatusBarTexture()
-                    if tex then
-                        tex:SetVertexColor(color:GetRGB())
-                    end
-                end
-            end)
-            if success then
+        if test then
+            local tex = frame.healthBar:GetStatusBarTexture()
+            if tex then
+                tex:SetVertexColor(PetGradientRGB(test.pct))
                 return
             end
+        else
+            -- UnitHealthPercent with a colour curve returns the colour directly
+            local curve = DF:GetPetHealthGradientCurve()
+            if curve then
+                local success = pcall(function()
+                    local color = UnitHealthPercent(unit, true, curve)
+                    if color and color.GetRGB then
+                        local tex = frame.healthBar:GetStatusBarTexture()
+                        if tex then
+                            tex:SetVertexColor(color:GetRGB())
+                        end
+                    end
+                end)
+                if success then
+                    return
+                end
+            end
         end
-        -- Fallback if curve not available or failed - just use green
+        -- Fallback if the curve is unavailable or failed - just use green
         frame.healthBar:SetStatusBarColor(0, 0.8, 0)
         return
     elseif db.petHealthColorMode == "CUSTOM" then
@@ -458,7 +818,7 @@ function DF:UpdatePetHealth(frame)
         frame.healthBar:SetStatusBarColor(c.r, c.g, c.b)
         return
     end
-    
+
     -- Default green
     frame.healthBar:SetStatusBarColor(0, 0.8, 0)
 end
@@ -558,8 +918,24 @@ function DF:ApplyPetFrameStyle(frame)
             height = frame.ownerFrame:GetHeight()
         end
     end
-    
+
     frame:SetSize(width, height)
+
+    -- ☠ Z-ORDER (#1047). PositionPetFrame reparents the pet next to the unit
+    -- frames, which puts it at the same STRATA but container-level+1 — below
+    -- every neighbour's health/absorb fill (owner-level +2..+12). The pet then
+    -- rendered above a neighbour's background but UNDER its fills, showing
+    -- through whenever range fade lowered that neighbour's alpha. The LEVEL is
+    -- the load-bearing half (strata alone is a no-op — it already matches);
+    -- +15 clears the highest bound bar default (heal prediction, +12). Done
+    -- here, not in PositionPetFrame, so GROUPED mode (which early-returns
+    -- there) is covered too.
+    if frame.ownerFrame then
+        pcall(function()
+            frame:SetFrameStrata(frame.ownerFrame:GetFrameStrata())
+            frame:SetFrameLevel(frame.ownerFrame:GetFrameLevel() + 15)
+        end)
+    end
     
     -- Update health bar texture - use path directly (dropdown saves paths)
     local texture = db.petTexture or "Interface\\TargetingFrame\\UI-StatusBar"
@@ -641,9 +1017,14 @@ function DF:ApplyPetFrameStyle(frame)
     end
 end
 
-function DF:UpdatePetName(frame)
+-- `testName` is the only preview fork and it is pure DATA: the name a fabricated pet
+-- token cannot answer. Truncation (petNameMaxLength) and the Text Designer hand-off
+-- below then run identically for both — the preview used to do neither, so a pet name
+-- longer than the limit rendered full-length in test and clipped live, and pet name
+-- text was invisible to the Text Designer preview entirely.
+function DF:UpdatePetName(frame, testName)
     if not frame or not frame.unit then return end
-    if not UnitExists(frame.unit) then return end
+    if testName == nil and not UnitExists(frame.unit) then return end
 
     -- TD legacy-text suppression: when ON, hide pet name and skip.
     if DF:IsLegacyTextHidden(frame) then
@@ -653,7 +1034,7 @@ function DF:UpdatePetName(frame)
         frame.nameText:Show()
     end
 
-    local name = GetUnitName(frame.unit, true)
+    local name = testName or GetUnitName(frame.unit, true)
     if name then
         -- Truncate long names. Use secret-value-safe UTF-8 helpers — GetUnitName
         -- can return a secret string in instanced content (delves, encounters).
@@ -700,7 +1081,8 @@ function DF:UpdatePetFrame(frame)
     -- Update visibility and data
     local unitExists = UnitExists(frame.unit)
     local ownerDead = UnitIsDeadOrGhost(ownerUnit)
-    if unitExists and not ownerDead then
+    local shouldShow = unitExists and not ownerDead
+    if shouldShow then
         -- Apply visual styling
         DF:ApplyPetFrameStyle(frame)
         -- Update health and name
@@ -708,10 +1090,17 @@ function DF:UpdatePetFrame(frame)
         DF:UpdatePetName(frame)
         DF:UpdatePetPower(frame)
         DF:SetPetFrameVisible(frame, true)
-        DF:Debug("PET", "UpdatePetFrame: %s VISIBLE (unitExists=%s ownerDead=%s)", frame.unit, tostring(unitExists), tostring(ownerDead))
     else
         DF:SetPetFrameVisible(frame, false)
-        DF:Debug("PET", "UpdatePetFrame: %s HIDDEN (unitExists=%s ownerDead=%s)", frame.unit, tostring(unitExists), tostring(ownerDead))
+    end
+
+    -- Edge-triggered: both arms used to log unconditionally, so every pet frame
+    -- reported its visibility on every roster/pet event whether or not it moved.
+    if frame.dfLastPetVisible ~= shouldShow then
+        frame.dfLastPetVisible = shouldShow
+        DF:Debug("PET", "UpdatePetFrame: %s %s (unitExists=%s ownerDead=%s)",
+            tostring(frame.unit), shouldShow and "VISIBLE" or "HIDDEN",
+            tostring(unitExists), tostring(ownerDead))
     end
 end
 
@@ -719,10 +1108,11 @@ end
 function DF:UpdatePetFrameTestMode(frame)
     if not frame then return end
 
-    -- TD legacy-text suppression for pet test frames.
-    local hideLegacyText = DF:IsLegacyTextHidden(frame)
-
-    -- Set fake name
+    -- Fake name -> the LIVE name renderer. Only the name itself is fabricated; the
+    -- legacy-text suppression, petNameMaxLength truncation and Text Designer hand-off
+    -- all come from DF:UpdatePetName. This block used to SetText directly and did none
+    -- of those three: "Water Elemental" showed in full in the preview while live
+    -- clipped it to the configured length, and pet name text never reached the TD.
     local petNames = {"Wolf", "Cat", "Bear", "Imp", "Voidwalker", "Felguard", "Water Elemental", "Ghoul", "Treant", "Earth Elemental"}
     local index = 1
     if frame.unit:match("partypet(%d+)") then
@@ -730,23 +1120,21 @@ function DF:UpdatePetFrameTestMode(frame)
     elseif frame.unit:match("raidpet(%d+)") then
         index = tonumber(frame.unit:match("raidpet(%d+)")) or 1
     end
-    local name = petNames[((index - 1) % #petNames) + 1]
-    if frame.nameText then
-        if hideLegacyText then
-            frame.nameText:Hide()
-        else
-            frame.nameText:SetText(name)
-            frame.nameText:Show()
-        end
-    end
+    DF:UpdatePetName(frame, petNames[((index - 1) % #petNames) + 1])
 
     -- Set fake health (random between 60-100%)
     local healthPercent = 0.6 + (math.random() * 0.4)
     frame.healthBar:SetMinMaxValues(0, 1)
     frame.healthBar:SetValue(healthPercent)
 
-    -- Set health bar color (green)
-    frame.healthBar:SetStatusBarColor(0.2, 0.8, 0.2)
+    -- Colour through the LIVE renderer, supplying only the two values a fabricated
+    -- pet token cannot answer: the health fraction and the owner's class. This used
+    -- to hardcode a flat green and every pet health-colour setting was invisible here.
+    local ownerTest = frame.ownerFrame and DF.GetTestUnitData
+        and DF:GetTestUnitData(frame.ownerFrame.index, frame.ownerFrame.isRaidFrame,
+            frame.ownerFrame.isPinnedBossFrame)
+    DF:ApplyPetHealthColor(frame, DF:GetFrameDB(frame), frame.ownerUnit, frame.unit,
+        { pct = healthPercent, class = ownerTest and ownerTest.class })
 
     -- Fake power bar (geometry/visibility already set by ApplyPetFrameStyle)
     if frame.powerBar then
@@ -763,17 +1151,15 @@ function DF:UpdatePetFrameTestMode(frame)
         end
     end
 
-    -- Update health text if shown
-    if frame.healthText then
-        local db = DF:GetFrameDB(frame)
-        if db.petShowHealthText and not hideLegacyText then
-            local maxHealth = 50000
-            local currentHealth = math.floor(maxHealth * healthPercent)
-            frame.healthText:SetText(string.format("%d%%", math.floor(healthPercent * 100)))
-            frame.healthText:Show()
-        else
-            frame.healthText:Hide()
-        end
+    -- Health text through the LIVE renderer, supplying only the percentage. The
+    -- preview used to format its own string with math.floor, which truncates where
+    -- live's "%.0f" rounds.
+    DF:ApplyPetHealthText(frame, DF:GetFrameDB(frame), healthPercent * 100)
+
+    -- The Text Designer hand-offs live does after health and name. Without these the
+    -- TD preview showed nothing on pet frames.
+    if DF.UpdateTextDesigner then
+        DF:UpdateTextDesigner(frame, "health")
     end
 end
 
@@ -787,8 +1173,12 @@ function DF:LightweightUpdatePetFrames()
                 DF:PositionPetFrame(DF.testPetFrames[i])
             end
         end
-    else
-        -- Live mode: update real pet frames
+    elseif DF:ActivePetTrack() == PET_TRACK_PARTY then
+        -- ☠ ONLY WHEN PARTY IS THE ACTIVE TRACK. PositionPetFrame re-resolves the owner
+        -- through GetFrameForUnit, which is arena-aware, so restyling the party set
+        -- while an arena is on screen re-parents it onto the arena header. This is the
+        -- slider path — every pet option change comes through here — which is why
+        -- touching any pet slider in an arena used to drag the party pets into it.
         if DF.petFrames.player then
             DF:ApplyPetFrameStyle(DF.petFrames.player)
             DF:PositionPetFrame(DF.petFrames.player)
@@ -810,11 +1200,32 @@ function DF:LightweightUpdatePetFrames()
             end
         end
     else
+        -- ☠ ONE TRACK AT A TIME. This used to walk raidPetFrames AND arenaPetFrames
+        -- unconditionally, which meant that in an arena the hidden raid set was
+        -- restyled and repositioned too -- and PositionPetFrame re-resolves the owner
+        -- through the arena-aware GetFrameForUnit, so it did not just waste work, it
+        -- re-parented the raid pets onto the arena header. That is the whole "dragging
+        -- a pet slider in an arena dragged the raid pets onto the arena frames" bug.
+        local track = DF:ActivePetTrack()
+
         -- Live mode: update real raid pet frames
-        for i = 1, 40 do
-            if DF.raidPetFrames[i] then
-                DF:ApplyPetFrameStyle(DF.raidPetFrames[i])
-                DF:PositionPetFrame(DF.raidPetFrames[i])
+        if track == PET_TRACK_RAID then
+            for i = 1, 40 do
+                if DF.raidPetFrames[i] then
+                    DF:ApplyPetFrameStyle(DF.raidPetFrames[i])
+                    DF:PositionPetFrame(DF.raidPetFrames[i])
+                end
+            end
+        end
+
+        -- Arena pets are a separate set (see UpdateAllRaidPetFrames); without this
+        -- they would keep their creation-time look and ignore every settings change.
+        if track == PET_TRACK_ARENA then
+            for i = 1, 5 do
+                if DF.arenaPetFrames[i] then
+                    DF:ApplyPetFrameStyle(DF.arenaPetFrames[i])
+                    DF:PositionPetFrame(DF.arenaPetFrames[i])
+                end
             end
         end
     end
@@ -826,9 +1237,23 @@ end
 
 function DF:PositionPetFrame(frame)
     if not frame then return end
-    
+
+    -- ☠ GUARDED AT THE FUNCTION, not at each caller. This does ClearAllPoints /
+    -- SetParent / SetPoint on a SecureUnitButtonTemplate, all blocked under lockdown,
+    -- and it is reachable mid-fight from at least three directions: the secure-sort
+    -- completion callback (SecureSort -> NotifySortComplete -> UpdateAllPetFramePositions),
+    -- the Options sliders, which are usable in combat, and UNIT_PET. Guarding the
+    -- callers instead leaves the next new caller to rediscover this.
+    --
+    -- ⚠ Test frames are NOT secure and must keep positioning normally -- test mode is
+    -- routinely entered and left with the lockdown up.
+    if not frame.dfIsTestFrame and InCombatLockdown() then
+        DF.pendingPetPositionUpdate = true
+        return
+    end
+
     local db = DF:GetFrameDB(frame)
-    
+
     -- Check if we're using grouped mode
     if db.petGroupMode == "GROUPED" then
         -- In grouped mode, positioning is handled by UpdatePetGroupLayout
@@ -890,6 +1315,15 @@ function DF:UpdatePetGroupLayout()
         return
     end
 
+    -- ☠ GUARDS ITSELF. PositionPetFrame's guard provably cannot cover this path: it
+    -- returns early for GROUPED by design, so grouped layout is the one arrangement
+    -- whose SetParent / SetPoint calls never pass through it. Test frames are not
+    -- secure, so only the live pass needs holding back.
+    if not isTestMode and InCombatLockdown() then
+        DF.pendingPetPositionUpdate = true
+        return
+    end
+
     -- Create container if needed
     if not DF.petGroupContainer then
         DF:CreatePetGroupContainer()
@@ -912,6 +1346,18 @@ function DF:UpdatePetGroupLayout()
         for i = 1, 4 do
             if (i + 1) <= testFrameCount and DF.testPetFrames[i] then
                 table.insert(petFrames, DF.testPetFrames[i])
+            end
+        end
+    elseif DF.IsInArena and DF:IsInArena() then
+        -- Arena: the team is raid-kind, so the pets are raidpet* on the arena
+        -- header's frames — partypet* does not exist here and collecting it would
+        -- leave the group empty. The container itself is fine: the arena header is
+        -- parented to DF.partyContainer, which this layout already anchors against.
+        -- (Grouped arena pets read the party config for the same reason the
+        -- attached ones do — see UpdateArenaPetFrames.)
+        for i = 1, 5 do
+            if DF.arenaPetFrames[i] and UnitExists("raidpet" .. i) then
+                table.insert(petFrames, DF.arenaPetFrames[i])
             end
         end
     else
@@ -1071,15 +1517,27 @@ function DF:UpdatePetGroupLayout()
         end
     end
     
-    -- Fallback: use party container directly
-    if anchor == "BOTTOM" then
-        container:SetPoint("TOP", partyContainer, "BOTTOM", offsetX, offsetY)
-    elseif anchor == "TOP" then
-        container:SetPoint("BOTTOM", partyContainer, "TOP", offsetX, -offsetY)
-    elseif anchor == "LEFT" then
-        container:SetPoint("RIGHT", partyContainer, "LEFT", offsetX, offsetY)
-    elseif anchor == "RIGHT" then
-        container:SetPoint("LEFT", partyContainer, "RIGHT", -offsetX, offsetY)
+    -- Fallback: use party container directly.
+    -- ☠ This was a bare `partyContainer` -- an undefined GLOBAL, never declared anywhere
+    -- in this file, so it resolved to nil and every SetPoint below anchored to the
+    -- container's PARENT instead of the party frames. Parse-clean, silent, and reachable
+    -- whenever grouped pets are on with no visible party frame (solo with a pet, arena).
+    -- The raid twin further down has always carried the `local raidContainer = ...` line
+    -- this branch was missing -- mirror it exactly, including the nil bail.
+    -- Guard the ANCHOR only, not the whole tail: the pet-frame positioning loop below
+    -- still has to run. (The broken version reached it, so returning early here would
+    -- trade a mis-anchored container for unpositioned pets.)
+    local partyContainer = isTestMode and DF.testPartyContainer or DF.partyContainer
+    if partyContainer then
+        if anchor == "BOTTOM" then
+            container:SetPoint("TOP", partyContainer, "BOTTOM", offsetX, offsetY)
+        elseif anchor == "TOP" then
+            container:SetPoint("BOTTOM", partyContainer, "TOP", offsetX, -offsetY)
+        elseif anchor == "LEFT" then
+            container:SetPoint("RIGHT", partyContainer, "LEFT", offsetX, offsetY)
+        elseif anchor == "RIGHT" then
+            container:SetPoint("LEFT", partyContainer, "RIGHT", -offsetX, offsetY)
+        end
     end
     
     -- Position pet frames within container (fallback path)
@@ -1134,6 +1592,13 @@ function DF:UpdateRaidPetGroupLayout()
     local petsEnabled = isTestMode and (db.petEnabled and db.testShowPets ~= false) or (not isTestMode and db.petEnabled)
     if db.petGroupMode ~= "GROUPED" or not petsEnabled then
         DF:HidePetGroupContainer(DF.raidPetGroupContainer)
+        return
+    end
+
+    -- ☠ Guards itself, for the same reason as the party layout above — PositionPetFrame
+    -- returns early for GROUPED, so its guard cannot cover this path.
+    if not isTestMode and InCombatLockdown() then
+        DF.pendingPetPositionUpdate = true
         return
     end
 
@@ -1340,10 +1805,20 @@ function DF:InitializePetFrames()
         return
     end
 
+    -- ☠ CreatePetFrame does SetSize / SetAttribute / Hide on a secure button, so this
+    -- whole function is a protected path. It is not login-only: HandleUnitPetEvent
+    -- lazily initialises here for anyone who had pets switched off at login, so the
+    -- first pet summoned mid-boss lands right here with the lockdown up.
+    if InCombatLockdown() then
+        DF:DebugWarn("PET", "InitializePetFrames: in combat, deferring")
+        DF.pendingPetVisibilityUpdate = true
+        return
+    end
+
     -- Create player pet frame
     local playerFrame = DF:GetPlayerFrame()
     if not DF.petFrames.player and playerFrame then
-        DF.petFrames.player = DF:CreatePetFrame("pet", playerFrame, false)
+        DF.petFrames.player = DF:CreatePetFrame("pet", playerFrame, false, PET_TRACK_PARTY)
         DF:Debug("PET", "InitializePetFrames: created player pet frame")
     end
     DF:Debug("PET", "InitializePetFrames: playerFrame=%s petFrames.player=%s", tostring(playerFrame ~= nil), tostring(DF.petFrames.player ~= nil))
@@ -1353,7 +1828,7 @@ function DF:InitializePetFrames()
     for i = 1, 4 do
         local partyFrame = DF:GetPartyFrame(i)
         if not DF.partyPetFrames[i] and partyFrame then
-            DF.partyPetFrames[i] = DF:CreatePetFrame("partypet" .. i, partyFrame, false)
+            DF.partyPetFrames[i] = DF:CreatePetFrame("partypet" .. i, partyFrame, false, PET_TRACK_PARTY)
             partyCount = partyCount + 1
         end
     end
@@ -1403,13 +1878,26 @@ function DF:UpdateAllPetFrames(force)
     -- Mirrors the raid-test-mode guard above, for real raids. Without this the party pet frames can
     -- linger as an orphaned overlay over the raid frames, since the party frames they anchor to are
     -- hidden once raid frames take over.
+    -- ⚠ ARENA lands here too — IsInRaid() is true and the units are raid-kind. Handing over is
+    -- still right (partypet* does not exist in arena), but the receiver is the ARENA track in
+    -- UpdateAllRaidPetFrames, not the raid one; the raid header is hidden in arena. Before that
+    -- existed, this early return was half of why pets never appeared in 2v2 / 3v3 / shuffle.
     if not DF.testMode and IsInRaid() then
         DF:Debug("PET", "UpdateAllPetFrames: hiding party pets (live raid active)")
         if DF.petFrames.player then DF:SetPetFrameVisible(DF.petFrames.player, false) end
         for i = 1, 4 do
             if DF.partyPetFrames[i] then DF:SetPetFrameVisible(DF.partyPetFrames[i], false) end
         end
-        DF:HidePetGroupContainer(DF.petGroupContainer)
+        -- ☠ NOT IN AN ARENA. DF.petGroupContainer is the container GROUPED *arena*
+        -- pets are laid out into — deliberately, because arena reads the party config
+        -- and so uses the party layout. Hiding it as part of the party handover blanked
+        -- the entire arena pet block, and recovery depended on UpdateAllRaidPetFrames
+        -- happening to run in the same tick; several callers invoke UpdateAllPetFrames
+        -- on its own, and those left the arena pets invisible until something else
+        -- redrew them.
+        if not (DF.IsInArena and DF:IsInArena()) then
+            DF:HidePetGroupContainer(DF.petGroupContainer)
+        end
         return
     end
 
@@ -1494,11 +1982,106 @@ end
 
 local lastRaidPetUpdateTime = 0
 
+-- Hide every arena pet (leaving arena, or pets switched off).
+local function HideArenaPetFrames()
+    for i = 1, 5 do
+        if DF.arenaPetFrames[i] then DF:SetPetFrameVisible(DF.arenaPetFrames[i], false) end
+    end
+end
+
+-- ARENA PETS. Arena is the odd one out: the group is RAID-kind (IsInRaid() is true,
+-- units are raid1-5), so the party pet track hides itself and hands over to the raid
+-- track — but the raid track walks the raid header, which is hidden in arena, while
+-- DF shows its own arenaHeader. Nothing walked the arena header, so pets simply never
+-- appeared in 2v2 / 3v3 / shuffle, with no error to show for it.
+--
+-- Settings come from the PARTY config even though the units are raidpet*: an arena
+-- team reads as a party to a player, and that is where they will have configured it.
+-- That is why the frames are created with isRaid = false — every downstream path
+-- resolves through DF:GetFrameDB(frame), which keys off frame.isRaidFrame, so this
+-- one flag routes size, layout and petEnabled to the party settings for free.
+local function UpdateArenaPetFrames()
+    local db = DF:GetDB()   -- party config, deliberately (see above)
+
+    if not db.petEnabled then
+        HideArenaPetFrames()
+        -- The PARTY container, not the raid one: grouped arena pets are laid out by
+        -- UpdatePetGroupLayout, which owns DF.petGroupContainer and re-parents the
+        -- pet buttons onto it. Hiding raidPetGroupContainer left the real container
+        -- shown.
+        DF:HidePetGroupContainer(DF.petGroupContainer)
+        return
+    end
+
+    -- Everything below this point touches protected state: CreatePetFrame builds a
+    -- SecureUnitButtonTemplate and calls SetSize/SetAttribute, and PositionPetFrame
+    -- does ClearAllPoints/SetParent/SetPoint. Arena reaches it constantly: a pet
+    -- summoned or resurrected mid-match, a Solo Shuffle round transition, or Core's
+    -- PLAYER_REGEN_DISABLED handler ending test mode all land here with the lockdown up.
+    --
+    -- ☠ This comment used to claim the raid track "gets away without a guard because
+    -- you only reach it forming a group, out of combat". That was FALSE — the Options
+    -- sliders are usable in combat and reach it. The guard now lives on
+    -- PositionPetFrame and InitializePetFrames themselves, covering every track; this
+    -- one stays because deferring the whole arena pass is cheaper than deferring each
+    -- frame within it.
+    --
+    -- Defer rather than drop, so the pets appear the moment combat ends instead of
+    -- waiting for whatever roster event happens to come next.
+    if InCombatLockdown() then
+        DF.pendingArenaPetUpdate = true
+        return
+    end
+    DF.pendingArenaPetUpdate = nil
+
+    -- Deferred creation, same shape as the raid track. The arena header's children
+    -- are the owners; raidpet<N> matches its raid<N> unit tokens.
+    local idx = 0
+    if DF.IterateArenaFrames then
+        DF:IterateArenaFrames(function(frame)
+            idx = idx + 1
+            if frame and not DF.arenaPetFrames[idx] then
+                -- isRaid = false routes settings to the party config (see the block
+                -- comment above); the track is what says "arena", since raidpet<N> and
+                -- isRaidFrame both read identically to the raid set.
+                DF.arenaPetFrames[idx] = DF:CreatePetFrame("raidpet" .. idx, frame, false, PET_TRACK_ARENA)
+            end
+        end)
+    end
+
+    for i = 1, 5 do
+        if DF.arenaPetFrames[i] then
+            DF:UpdatePetFrame(DF.arenaPetFrames[i])
+            DF:PositionPetFrame(DF.arenaPetFrames[i])
+        end
+    end
+
+    -- GROUPED mode positions from the layout pass, not per-frame (PositionPetFrame
+    -- returns early for it). The party layout is the right one — same config — and
+    -- it collects arenaPetFrames when in arena.
+    if db.petGroupMode == "GROUPED" then
+        DF:UpdatePetGroupLayout()
+    end
+end
+
 function DF:UpdateAllRaidPetFrames(force)
     -- Throttle: skip if already ran this frame (multiple callers during startup/updates)
     local now = GetTime()
     if not force and now == lastRaidPetUpdateTime then return end
     lastRaidPetUpdateTime = now
+
+    -- Arena runs its own track (party settings, arena header) and never the raid one:
+    -- the raid header is hidden here, so its pets would anchor to invisible frames.
+    if not (DF.testMode or DF.raidTestMode) and DF.IsInArena and DF:IsInArena() then
+        for i = 1, 40 do
+            if DF.raidPetFrames[i] then DF:SetPetFrameVisible(DF.raidPetFrames[i], false) end
+        end
+        UpdateArenaPetFrames()
+        return
+    end
+    -- Left arena (or never in one): make sure no arena pet is left hanging over the
+    -- party/raid frames. Cheap — the table is empty until arena has been entered once.
+    HideArenaPetFrames()
 
     local db = DF:GetRaidDB()
 
@@ -1556,12 +2139,32 @@ function DF:UpdateAllRaidPetFrames(force)
 
     -- Live mode: use real raid pet frames
     -- Initialize if needed (deferred creation)
+    --
+    -- ☠ CREATION IS COMBAT-BLOCKED, AND THIS FUNCTION IS REACHABLE IN COMBAT.
+    -- CreatePetFrame does CreateFrame(..., "SecureUnitButtonTemplate") + SetSize +
+    -- SetAttribute("unit", ...), none of which are legal once the lockdown is up. The
+    -- reachable caller is the auto-profile refresh, which fires on combat ENTRY and
+    -- calls UpdateAllRaidPetFrames(true) -- so a profile that switches on pull would
+    -- throw here for anyone who had not already been in a raid this session. The
+    -- guards elsewhere in this file (InitializePetFrames, UpdateArenaPetFrames) sit on
+    -- sibling entry points and do not dominate this one.
+    --
+    -- ⚠ Guard the CREATION only, NOT the whole function. A blanket early return would
+    -- also skip the visibility and update passes below, and those are combat-safe by
+    -- design -- SetPetFrameVisible degrades to alpha-only under lockdown rather than
+    -- calling Show/Hide. Anything skipped here is picked up by the regen drain, which
+    -- raises exactly this flag and re-runs UpdateAllRaidPetFrames(true).
     local frameIdx = 0
     if DF.IterateRaidFrames then
+        local inCombat = InCombatLockdown()
         DF:IterateRaidFrames(function(frame)
             frameIdx = frameIdx + 1
             if frame and not DF.raidPetFrames[frameIdx] then
-                DF.raidPetFrames[frameIdx] = DF:CreatePetFrame("raidpet" .. frameIdx, frame, true)
+                if inCombat then
+                    DF.pendingPetVisibilityUpdate = true
+                else
+                    DF.raidPetFrames[frameIdx] = DF:CreatePetFrame("raidpet" .. frameIdx, frame, true, PET_TRACK_RAID)
+                end
             end
         end)
     end
@@ -1581,21 +2184,42 @@ function DF:UpdateAllRaidPetFrames(force)
 end
 
 function DF:UpdateAllPetFramePositions()
+    -- ☠ ONLY THE ACTIVE TRACK. Walking all three is not merely wasted work:
+    -- PositionPetFrame re-resolves the owner through GetFrameForUnit, which is
+    -- arena-aware, so repositioning a non-owning set RE-PARENTS it onto whichever
+    -- header is currently visible. That is why dragging any pet slider in an arena
+    -- dragged the hidden raid pets onto the arena frames.
+    local track = DF:ActivePetTrack()
+
     -- Update party pet positions
-    if DF.petFrames.player then
-        DF:PositionPetFrame(DF.petFrames.player)
-    end
-    
-    for i = 1, 4 do
-        if DF.partyPetFrames[i] then
-            DF:PositionPetFrame(DF.partyPetFrames[i])
+    if track == PET_TRACK_PARTY then
+        if DF.petFrames.player then
+            DF:PositionPetFrame(DF.petFrames.player)
+        end
+
+        for i = 1, 4 do
+            if DF.partyPetFrames[i] then
+                DF:PositionPetFrame(DF.partyPetFrames[i])
+            end
         end
     end
-    
+
     -- Update raid pet positions
-    for i = 1, 40 do
-        if DF.raidPetFrames[i] then
-            DF:PositionPetFrame(DF.raidPetFrames[i])
+    if track == PET_TRACK_RAID then
+        for i = 1, 40 do
+            if DF.raidPetFrames[i] then
+                DF:PositionPetFrame(DF.raidPetFrames[i])
+            end
+        end
+    end
+
+    -- ☠ ARENA WAS OMITTED ENTIRELY, so Anchor / Offset X / Offset Y did nothing at
+    -- all in an arena — the sliders wrote to the DB and no arena pet ever moved.
+    if track == PET_TRACK_ARENA then
+        for i = 1, 5 do
+            if DF.arenaPetFrames[i] then
+                DF:PositionPetFrame(DF.arenaPetFrames[i])
+            end
         end
     end
 end
@@ -1604,31 +2228,75 @@ end
 -- PET EVENT HANDLING
 -- ============================================================
 
+-- raid<N> / raidpet<N> tokens are used by BOTH the raid frames and the arena team,
+-- so the token alone does not say which pet set owns the index. A pet summoned or
+-- resurrected mid-match fires these; without the arena case the event would look up
+-- the raid set, find nothing, and the frame would sit stale until the next full pass.
+local function PetSetForRaidIndex()
+    if DF.IsInArena and DF:IsInArena() then return DF.arenaPetFrames end
+    return DF.raidPetFrames
+end
+
+-- Update AND reposition. Every branch below used to call UpdatePetFrame alone, so a
+-- pet arriving through UNIT_PET -- a warlock resummoning mid-arena is the everyday
+-- case -- was SHOWN at whatever anchor it last held. That is the "right pet under the
+-- wrong teammate" symptom for anything that arrives here rather than through a track
+-- pass. Owner death and rez arrive as UNIT_HEALTH / UNIT_FLAGS and never reach here.
+-- Assigns the forward-declared local above; a `local function` here would shadow it
+-- and leave the recovery arms in OnPetFrameEvent calling nil.
+function RefreshPetFrame(frame)
+    if not frame then return end
+    DF:UpdatePetFrame(frame)
+    -- ⚠ NO combat early-return here, deliberately. PositionPetFrame owns the guard AND
+    -- raises pendingPetPositionUpdate itself; short-circuiting on InCombatLockdown
+    -- here means nothing ever gets flagged, so the anchor stays stale past the end of
+    -- the fight instead of being replayed by the drain. Let the choke point own it.
+    DF:PositionPetFrame(frame)
+end
+
 function DF:OnPetChanged(unit)
+    -- ☠ GATE BY TRACK. UNIT_PET fires for BOTH "player" and "raidN" in an arena --
+    -- one pet reached through two tokens -- so acting on the player branch as well as
+    -- the raid branch re-shows the party-side frame the handover just hid, on every
+    -- pet event for the rest of the match. That is precisely the duplicate-frame bug
+    -- the track system exists to kill, and the retail field capture shows it as counts
+    -- pairing in lockstep (pet 214 / raidpet1 214, partypet1 161 / raidpet2 161). The
+    -- raid branches below already cover the arena case. The same applies to the party
+    -- branches in a live raid.
+    --
+    -- ⚠ Written as explicit track-name comparisons, NOT as `not partySide`. With five
+    -- tracks in play, "not party" is TRUE in party test mode, and real pet events would
+    -- start driving live secure frames -- worse for arena frames, which are
+    -- isRaid = false, so UpdatePetFrame reads DF.testMode as *their* test flag and
+    -- fills a live secure button with fake test health and forces it visible.
+    local track = DF:ActivePetTrack()
+    local partySide = (track == PET_TRACK_PARTY)
+    local raidSide  = (track == PET_TRACK_RAID) or (track == PET_TRACK_ARENA)
+
     -- Determine which pet frame to update based on unit
     if unit == "player" or unit == "pet" then
-        if DF.petFrames.player then
-            DF:UpdatePetFrame(DF.petFrames.player)
+        if partySide and DF.petFrames.player then
+            RefreshPetFrame(DF.petFrames.player)
         end
     elseif unit:match("^party%d$") then
         local index = tonumber(unit:match("party(%d)"))
-        if index and DF.partyPetFrames[index] then
-            DF:UpdatePetFrame(DF.partyPetFrames[index])
+        if partySide and index then
+            RefreshPetFrame(DF.partyPetFrames[index])
         end
     elseif unit:match("^partypet%d$") then
         local index = tonumber(unit:match("partypet(%d)"))
-        if index and DF.partyPetFrames[index] then
-            DF:UpdatePetFrame(DF.partyPetFrames[index])
+        if partySide and index then
+            RefreshPetFrame(DF.partyPetFrames[index])
         end
     elseif unit:match("^raid%d+$") then
         local index = tonumber(unit:match("raid(%d+)"))
-        if index and DF.raidPetFrames[index] then
-            DF:UpdatePetFrame(DF.raidPetFrames[index])
+        if raidSide and index then
+            RefreshPetFrame(PetSetForRaidIndex()[index])
         end
     elseif unit:match("^raidpet%d+$") then
         local index = tonumber(unit:match("raidpet(%d+)"))
-        if index and DF.raidPetFrames[index] then
-            DF:UpdatePetFrame(DF.raidPetFrames[index])
+        if raidSide and index then
+            RefreshPetFrame(PetSetForRaidIndex()[index])
         end
     end
 end
@@ -1693,5 +2361,27 @@ function DF:ApplyPetSettings()
             if DF.raidPetFrames[i] then DF:SetPetFrameVisible(DF.raidPetFrames[i], false) end
         end
         DF:HideAllTestRaidPetFrames()
+    end
+
+    -- ☠ ARENA IS ITS OWN TRACK, and neither branch above covers it. It was gated on
+    -- the RAID config while actually READING the party one, and arenaPetFrames was
+    -- never touched at all — so every pet option was inert in an arena, and turning
+    -- pets off mid-match left them on screen until a zone change.
+    --
+    -- ⚠ TEST MODES EXCLUDED. Without that, raid test mode entered inside an arena
+    -- takes the enabled branch here and leaves all 40 live raid pet frames shown on
+    -- top of the preview.
+    if not (DF.testMode or DF.raidTestMode) and DF.IsInArena and DF:IsInArena() then
+        if db.petEnabled then
+            -- Routes to UpdateArenaPetFrames via the arena branch at the top of it.
+            DF:UpdateAllRaidPetFrames(true)
+        else
+            for i = 1, 5 do
+                if DF.arenaPetFrames[i] then DF:SetPetFrameVisible(DF.arenaPetFrames[i], false) end
+            end
+            -- The PARTY container: GROUPED arena pets are laid out by
+            -- UpdatePetGroupLayout, which owns DF.petGroupContainer.
+            DF:HidePetGroupContainer(DF.petGroupContainer)
+        end
     end
 end

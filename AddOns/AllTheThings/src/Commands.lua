@@ -5,8 +5,8 @@
 
 local _, app = ...
 
-local ipairs,math_floor
-	= ipairs,math.floor
+local ipairs,math_floor,type
+	= ipairs,math.floor,type
 
 -- Give a safe way to use HandleModifiedItemClick since Blizzard made it unsafe in 11.1.5
 -- HandleModifiedItemClick now throws a Lua error when the link is not perfectly-handled
@@ -28,7 +28,8 @@ function app:SetupReportDialog(id, reportMessage, text, replace)
 		-- print("Setup Report", id, reportMessage)
 		reports[id] = {
 			msg = reportMessage,
-			text = (type(text) == "table" and app.TableConcat(text, nil, "", "\n") or text)
+			-- FYI: Safely-handling secrets through here doesn't matter anyway since the EditBox:SetText method doesn't allow secrets! Cool
+			text = (type(text) == "table" and app.TableConcatWithSecrets(text, "\n") or text)
 		};
 		return true;
 	end
@@ -79,7 +80,7 @@ function app:Linkify(text, color, operation)
 end
 end
 function app:SearchLink(group)
-	if not group then return end
+	if not group or type(group) ~= "table" then return end
 	return app:Linkify(group.text or group.hash or UNKNOWN, app.Colors.ChatLink, "search:"..(group.searchKey or group.key or "?")..":"..(group[group.key] or "?"))
 end
 function app:RawSearchLink(field,id)
@@ -212,6 +213,18 @@ app.ChatCommands.Add("debug-events", function(args)
 end, {
 	"Usage : /att debug-events",
 	"Allows toggling the debug printing and monitoring of all game events that ATT handles.",
+})
+-- Add a Command that lets players toggle how ATT loads to potentially facilitate script timeout restrictions
+app.ChatCommands.Add("use-progressive-loading", function(args)
+	local newLoadStyle = AllTheThingsSavedVariables.LoadStyle == 1 and 0 or 1
+	AllTheThingsSavedVariables.LoadStyle = newLoadStyle
+	-- ATT Loading Style : [Progressive/Instant]
+	app.print(newLoadStyle == 1 and (UNIT_NAMEPLATES_THREAT_DISPLAY_PROGRESSIVE or "Progressive") or (SPELL_CAST_TIME_INSTANT_NO_MANA or "Instant"),(LFG_LIST_LOADING or "Loading..."))
+	app.print("/rl ->",RELOADUI)
+	return true
+end, {
+	"Usage : /att use-progressive-loading",
+	"Allows changing some load behavior of ATT to spread out the load sequence across many more game frames, potentially allowing successful loading in some game environments or locations where tighter addon restrictions may temporarily exist.",
 })
 local ForceDebugPrint
 app.AddEventHandler("OnToggle-DebugEvents", function()

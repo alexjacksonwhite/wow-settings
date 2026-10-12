@@ -5,7 +5,6 @@ local addonName, DF = ...
 -- Spec-specific aura display definitions for the adapter stub
 -- ============================================================
 
-local pairs = pairs
 
 -- Initialize the AuraDesigner namespace
 DF.AuraDesigner = DF.AuraDesigner or {}
@@ -23,6 +22,41 @@ DF.AuraDesigner.SpecMap = {
     EVOKER_2    = "PreservationEvoker",
     EVOKER_3    = "AugmentationEvoker",
     MONK_2      = "MistweaverMonk",
+    -- All-spec support (12.1): remaining specs of every class. These have no
+    -- curated Config tables — their spell pools come from the FilterRegistry
+    -- SpellDB (see AuraAdapter:GetTrackableAuras / DF:BuildADIdentityFilters).
+    WARRIOR_1      = "ArmsWarrior",
+    WARRIOR_2      = "FuryWarrior",
+    WARRIOR_3      = "ProtectionWarrior",
+    PALADIN_2      = "ProtectionPaladin",
+    PALADIN_3      = "RetributionPaladin",
+    HUNTER_1       = "BeastMasteryHunter",
+    HUNTER_2       = "MarksmanshipHunter",
+    HUNTER_3       = "SurvivalHunter",
+    ROGUE_1        = "AssassinationRogue",
+    ROGUE_2        = "OutlawRogue",
+    ROGUE_3        = "SubtletyRogue",
+    PRIEST_3       = "ShadowPriest",
+    DEATHKNIGHT_1  = "BloodDeathKnight",
+    DEATHKNIGHT_2  = "FrostDeathKnight",
+    DEATHKNIGHT_3  = "UnholyDeathKnight",
+    SHAMAN_1       = "ElementalShaman",
+    SHAMAN_2       = "EnhancementShaman",
+    MAGE_1         = "ArcaneMage",
+    MAGE_2         = "FireMage",
+    MAGE_3         = "FrostMage",
+    WARLOCK_1      = "AfflictionWarlock",
+    WARLOCK_2      = "DemonologyWarlock",
+    WARLOCK_3      = "DestructionWarlock",
+    MONK_1         = "BrewmasterMonk",
+    MONK_3         = "WindwalkerMonk",
+    DRUID_1        = "BalanceDruid",
+    DRUID_2        = "FeralDruid",
+    DRUID_3        = "GuardianDruid",
+    DEMONHUNTER_1  = "HavocDemonHunter",
+    DEMONHUNTER_2  = "VengeanceDemonHunter",
+    DEMONHUNTER_3  = "DevourerDemonHunter",
+    EVOKER_1       = "DevastationEvoker",
 }
 
 -- ============================================================
@@ -38,6 +72,39 @@ DF.AuraDesigner.SpecInfo = {
     MistweaverMonk      = { display = "Mistweaver Monk",      class = "MONK"    },
     RestorationShaman   = { display = "Restoration Shaman",   class = "SHAMAN"  },
     HolyPaladin         = { display = "Holy Paladin",         class = "PALADIN" },
+    -- All-spec support (12.1)
+    ArmsWarrior           = { display = "Arms Warrior",             class = "WARRIOR"     },
+    FuryWarrior           = { display = "Fury Warrior",             class = "WARRIOR"     },
+    ProtectionWarrior     = { display = "Protection Warrior",       class = "WARRIOR"     },
+    ProtectionPaladin     = { display = "Protection Paladin",       class = "PALADIN"     },
+    RetributionPaladin    = { display = "Retribution Paladin",      class = "PALADIN"     },
+    BeastMasteryHunter    = { display = "Beast Mastery Hunter",     class = "HUNTER"      },
+    MarksmanshipHunter    = { display = "Marksmanship Hunter",      class = "HUNTER"      },
+    SurvivalHunter        = { display = "Survival Hunter",          class = "HUNTER"      },
+    AssassinationRogue    = { display = "Assassination Rogue",      class = "ROGUE"       },
+    OutlawRogue           = { display = "Outlaw Rogue",             class = "ROGUE"       },
+    SubtletyRogue         = { display = "Subtlety Rogue",           class = "ROGUE"       },
+    ShadowPriest          = { display = "Shadow Priest",            class = "PRIEST"      },
+    BloodDeathKnight      = { display = "Blood Death Knight",       class = "DEATHKNIGHT" },
+    FrostDeathKnight      = { display = "Frost Death Knight",       class = "DEATHKNIGHT" },
+    UnholyDeathKnight     = { display = "Unholy Death Knight",      class = "DEATHKNIGHT" },
+    ElementalShaman       = { display = "Elemental Shaman",         class = "SHAMAN"      },
+    EnhancementShaman     = { display = "Enhancement Shaman",       class = "SHAMAN"      },
+    ArcaneMage            = { display = "Arcane Mage",              class = "MAGE"        },
+    FireMage              = { display = "Fire Mage",                class = "MAGE"        },
+    FrostMage             = { display = "Frost Mage",               class = "MAGE"        },
+    AfflictionWarlock     = { display = "Affliction Warlock",       class = "WARLOCK"     },
+    DemonologyWarlock     = { display = "Demonology Warlock",       class = "WARLOCK"     },
+    DestructionWarlock    = { display = "Destruction Warlock",      class = "WARLOCK"     },
+    BrewmasterMonk        = { display = "Brewmaster Monk",          class = "MONK"        },
+    WindwalkerMonk        = { display = "Windwalker Monk",          class = "MONK"        },
+    BalanceDruid          = { display = "Balance Druid",            class = "DRUID"       },
+    FeralDruid            = { display = "Feral Druid",              class = "DRUID"       },
+    GuardianDruid         = { display = "Guardian Druid",           class = "DRUID"       },
+    HavocDemonHunter      = { display = "Havoc Demon Hunter",       class = "DEMONHUNTER" },
+    VengeanceDemonHunter  = { display = "Vengeance Demon Hunter",   class = "DEMONHUNTER" },
+    DevourerDemonHunter   = { display = "Devourer Demon Hunter",    class = "DEMONHUNTER" },
+    DevastationEvoker     = { display = "Devastation Evoker",       class = "EVOKER"      },
 }
 
 -- ============================================================
@@ -180,18 +247,28 @@ DF.AuraDesigner.SpellIDs = {
 
 -- ============================================================
 -- SELF-ONLY SPELL IDS
--- Auras that only appear on the caster (player unit) but are
--- sourced by another unit (e.g. Symbiotic Relationship buff
--- appears on the druid but sourceUnit is the target).
--- These need a separate "HELPFUL" scan (without PLAYER filter)
--- restricted to the player unit only.
+-- Auras that appear on the CASTER (the player) but which the game
+-- credits to another unit — Symbiotic Relationship sits on the druid
+-- with sourceUnit = the linked ally. A My Buffs indicator filters on
+-- "HELPFUL|PLAYER", which can never pass one of these, so without an
+-- exception the indicator never renders on the player's own frame.
+--
+-- ☠ READ BY THE RENDER PATH — this is live data, not documentation.
+-- Factory.lua's resolvePoolMode consults it (via AuraAdapter's
+-- IsSelfOnlyAura) and drops the caster filter for these auras ON THE
+-- PLAYER'S OWN FRAME ONLY. Adding an entry here changes what renders.
+--
+-- ⚠ Add an aura here ONLY with a live aura dump proving the source
+-- unit is NOT the player. It was wrong once: Ebon Might's self-buff
+-- 395296 was listed on the assumption it was foreign-sourced, and a
+-- field test showed sourceUnit = "player" — it needed the ID union
+-- (see AuraAdapter's GetSpecIdentity), not a filter exception. The
+-- entry was removed 2026-08-12 rather than left as a false example.
 -- ============================================================
 DF.AuraDesigner.SelfOnlySpellIDs = {
     RestorationDruid = {
+        -- Field-verified: on the druid this reads sourceUnit = the linked ally.
         [474754] = "SymbioticRelationship",
-    },
-    AugmentationEvoker = {
-        [395296] = "EbonMight",      -- caster self-buff (secret in combat, readable OOC)
     },
 }
 
@@ -213,100 +290,6 @@ DF.AuraDesigner.AlternateSpellIDs = {
         -- and cannot be distinguished via the aura API, so we track
         -- them as a single "HolyArmaments" indicator.
         [432496] = "HolyArmaments",  -- Holy Bulwark (primary is 432502 / Sacred Weapon)
-    },
-}
-
--- ============================================================
--- LINKED AURA RULES
--- Defines inference rules for auras where only one side (caster
--- or target) has a readable spell ID.
---   caster_to_target: Player has readable source buff, infer onto target
---   target_to_caster: Party member has readable buff, infer onto player
--- ============================================================
-DF.AuraDesigner.LinkedAuraRules = {
-    RestorationDruid = {
-        SymbioticRelationship = {
-            type = "caster_to_target",
-            sourceSpellID = 474754,             -- readable on caster (player)
-            targetSpellIDs = { 474750, 474760 }, -- secret on target in combat (dedup from buff bar)
-        },
-    },
-}
-
--- ============================================================
--- SECRET AURA FINGERPRINTS
--- Identifies auras with secret spell IDs using filter fingerprinting.
--- Each aura's fingerprint = which WoW filter strings it passes + point count.
--- Credit: Filter fingerprinting technique and aura data from Harrek's
--- Advanced Raid Frames (used with permission, credit to Harrek).
--- ============================================================
-DF.AuraDesigner.SecretAuraInfo = {
-    PreservationEvoker = {
-        auras = {
-            TimeDilation   = { signature = "1:1:1:0" },
-            Rewind         = { signature = "1:1:0:0" },
-            VerdantEmbrace = { signature = "0:1:0:0" },
-        },
-        casts = {
-            [357170] = { "TimeDilation" },
-            [363534] = { "Rewind" },
-            [360995] = { "Lifebind", "VerdantEmbrace" },
-        },
-    },
-    RestorationDruid = {
-        auras = {
-            IronBark = { signature = "1:1:1:0" },
-        },
-        casts = {
-            [102342] = { "IronBark" },
-        },
-    },
-    DisciplinePriest = {
-        auras = {
-            PainSuppression = { signature = "1:1:1:0" },
-            PowerInfusion   = { signature = "1:0:0:1" },
-        },
-        casts = {
-            [33206] = { "PainSuppression" },
-            [10060] = { "PowerInfusion" },
-        },
-    },
-    HolyPriest = {
-        auras = {
-            GuardianSpirit = { signature = "1:1:1:0" },
-            PowerInfusion  = { signature = "1:0:0:1" },
-        },
-        casts = {
-            [47788] = { "GuardianSpirit" },
-            [10060] = { "PowerInfusion" },
-        },
-    },
-    MistweaverMonk = {
-        auras = {
-            LifeCocoon           = { signature = "1:1:1:0" },
-            StrengthOfTheBlackOx = { signature = "0:1:0:1" },
-        },
-        casts = {},
-    },
-    HolyPaladin = {
-        auras = {
-            BlessingOfProtection = { signature = "1:1:1:1" },
-            HolyArmaments        = { signature = "0:1:0:0" },
-            BlessingOfSacrifice  = { signature = "1:1:1:0" },
-            BlessingOfFreedom    = { signature = "1:0:0:1" },
-            Dawnlight            = { signature = "0:1:0:0" },
-        },
-        casts = {
-            [1022]   = { "BlessingOfProtection" },
-            [432472] = { "HolyArmaments" },
-            [6940]   = { "BlessingOfSacrifice" },
-        },
-    },
-    AugmentationEvoker = {
-        auras = {
-            SensePower = { signature = "0:1:0:0" },
-        },
-        casts = {},
     },
 }
 

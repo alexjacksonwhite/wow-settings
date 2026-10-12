@@ -9,12 +9,24 @@ local highlights = {}
 local routecache = {}
 local already = {}
 
+-- Points in a cluster carry a route back to the main point they highlight as.
 local function GetMainPoint(point, mapID)
     if point.route and ns.points[mapID][point.route] then
         point = ns.points[mapID][point.route]
     end
     if point._uiMapID ~= mapID then return end
     return point
+end
+
+-- A `related` cluster registers one route per related point, back to the main
+-- one, each tagged with _related. Don't draw one whose related point is
+-- currently filtered out. Routes without the tag -- paths, and any route
+-- written by hand in the data -- are always drawn, since a hidden endpoint
+-- there doesn't imply the route is unwanted.
+local function routeShown(route, mapID)
+    if not route._related then return true end
+    local rpoint = ns.points[mapID][route._related]
+    return not rpoint or ns.should_show_point(route._related, rpoint, mapID, false)
 end
 
 function provider:OnRefresh()
@@ -30,20 +42,27 @@ function provider:OnRefresh()
     if not mapID then return end
     if not ns.points[mapID] then return end
 
-    for coord, point in pairs(ns.points[mapID]) do
-        point = GetMainPoint(point, mapID)
-        if point and not already[point] and point.routes and ns.should_show_point(coord, point, mapID, false) then
+    -- A path on a related point holds its own routes, so the point holding them
+    -- is not always the main one. Visibility is that point's own; only the
+    -- highlighting belongs to the main point.
+    for _, point in pairs(ns.points[mapID]) do
+        if point.routes and not already[point] and ns.should_show_point(point._coord, point, mapID, false) then
             already[point] = true
-            for i, route in ipairs(point.routes) do
-                if not routecache[route] then
-                    routecache[route] = {
-                        route = route,
-                        point = point,
-                        coord = coord,
-                        mapID = mapID,
-                    }
+            local main = GetMainPoint(point, mapID)
+            if main then
+                for _, route in ipairs(point.routes) do
+                    if routeShown(route, mapID) then
+                        if not routecache[route] then
+                            routecache[route] = {
+                                route = route,
+                                point = main,
+                                coord = point._coord,
+                                mapID = mapID,
+                            }
+                        end
+                        table.insert(self.data, routecache[route])
+                    end
                 end
-                table.insert(self.data, routecache[route])
             end
         end
     end
@@ -55,10 +74,22 @@ function provider.OnPinReset(pin)
     pin.routedata = nil
 end
 
+function provider:ConnectPins(pin1, pin2, routedata)
+    local route = routedata.route
+    local line = ns.MapSystem:AttachLine(pin1, pin2)
+    line.baseThickness = line:GetThickness()
+    -- line:SetColorTexture(route.r or 1, route.g or 1, route.b or 1, route.a or 0.6)
+    line:SetVertexColor(route.r or 1, route.g or 1, route.b or 1, route.a or 0.6)
+    if route.highlightOnly and not highlights[routedata.point] then
+        line:Hide()
+    end
+    return line
+end
+
 function provider:HandleData(routedata)
     local route = routedata.route
     local mapID = routedata.mapID
-    local prevPin
+    local prevPin, firstPin
     for _, coord in ipairs(route) do
         local pin, isNew = self:AcquirePin()
         pin:SetID(coord)
@@ -67,17 +98,17 @@ function provider:HandleData(routedata)
             pin.routedata = routedata
             pin:Show()
             if prevPin then
-                local line = ns.MapSystem:AttachLine(prevPin, pin)
-                line.baseThickness = line:GetThickness()
-                -- line:SetColorTexture(route.r or 1, route.g or 1, route.b or 1, route.a or 0.6)
-                line:SetVertexColor(route.r or 1, route.g or 1, route.b or 1, route.a or 0.6)
-                if route.highlightOnly and not highlights[routedata.point] then
-                    line:Hide()
-                end
-                pin.line = line
+                pin.line = self:ConnectPins(prevPin, pin, routedata)
             end
             prevPin = pin
+            firstPin = firstPin or pin
+        else
+            -- match the generic pin path's release-on-failure
+            self:ReleasePin(pin)
         end
+    end
+    if route.loop and firstPin and prevPin ~= firstPin then
+        firstPin.line = self:ConnectPins(prevPin, firstPin, routedata)
     end
 end
 

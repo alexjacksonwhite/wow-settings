@@ -24,7 +24,7 @@ function ItemProperties:Startup(register)
     IS_RETAIL = Addon.Systems.Info.IsRetailEra
     IS_RETAIL_NEXT = Addon.Systems.Info.IsRetailNext
     IS_CLASSIC = Addon.Systems.Info.IsClassicEra
-    IS_CLASSIC_NEXT = Addon.Systems.Info.IsClassicNext
+    IS_CLASSIC_NEXT = Addon.Systems.Info.IsClassicCurrent
     itemproperties = self
     
     register({

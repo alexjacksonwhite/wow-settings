@@ -48,7 +48,32 @@ DFBindingTooltipTextLeft1:SetFontObject(GameTooltipText)
 -- ============================================================
 
 function DF:CreateFrameBorder(frame, db)
-    frame.border = DF.Border:New(frame)
+    -- ☠ MUST be explicit. DF.Border defaults to parent+2, which is sized for a leaf
+    -- parent; this one stacks child FRAMES over its own rect. Take the default and the
+    -- health bar (SetAllPoints, framePadding 0) buries the border completely at full
+    -- health -- which is what alpha 15 did -- so this must clear the WHOLE bar band.
+    --
+    -- ☠☠ RE-CHECK THIS WHENEVER THE BAND GROWS. ONCE IT WAS NOT. This was +10, chosen
+    -- when the band ended at absorb +7 / heal-absorb +8. The 2026-08-13 z-order
+    -- convergence raised absorb to +11 and heal prediction to +12 and left this at +10,
+    -- so both drew OVER the frame border -- reported in game 2026-08-14 ("the heal
+    -- prediction overlay is sitting above the frame border"). The comment here went on
+    -- reciting the old +7 and asserting "+10 is the free band above every bar" long
+    -- after that stopped being true; see [[feedback-verify-dont-assume]].
+    --
+    -- Measured by /df debug zorder on a live frame 2026-08-14, frame-relative:
+    --   health +3 · heal-absorb +8 · absorb +11 · overflow +11 · heal prediction +12
+    --   overshield glow +13  >> FRAME BORDER +14 <<  power +20 · contentOverlay +25
+    -- Above every bar, below the resource bar and the text/icon layer -- and both of
+    -- those already drew above the border at +10, so that pairing is unchanged.
+    -- ⚠ +13 BECAME +14 LATER THE SAME DAY, which is this comment's own warning playing
+    -- out inside one session: the overshield glow needed a host above the heal prediction
+    -- (+12), there is no integer between 12 and 13, so the glow took +13 and the border
+    -- stepped up to keep framing everything. The band grows; this number follows it.
+    -- ⚠ absorbBarFrameLevel / healPredictionFrameLevel are USER SLIDERS (0-100). This
+    -- clears their DEFAULTS; a user who raises one past 14 is deliberately putting that
+    -- bar over the border, which is the slider doing its job.
+    frame.border = DF.Border:New(frame, { frameLevelOffset = 14 })
     DF:ApplyFrameBorder(frame, db)
     return frame.border
 end
@@ -141,7 +166,13 @@ function DF:ShowBindingTooltip(anchorFrame)
     if not db.tooltipBindingEnabled then return end
 
     local inCombat = InCombatLockdown()
-    if db.tooltipBindingDisableInCombat and inCombat then
+    -- ★ This box's OWN visibility pair (tooltipBindingOutOfCombat / ...Combat) -- the
+    -- frame tooltip beside it has its own, so you can require a key for the binding
+    -- list while the unit tooltip stays on plain hover, or suppress one in combat
+    -- and not the other. Hidden rather than merely skipped: this is DF's own tooltip
+    -- frame, so releasing the key mid-hover has to take it down, and unlike
+    -- GameTooltip there is no ownership question.
+    if not DF:TooltipAllowed(db, "Binding", "binding") then
         bindingTooltip:Hide()
         bindingTooltip.anchorFrame = nil
         return
@@ -287,6 +318,221 @@ local function GetModifierState()
     return s
 end
 
+-- ============================================================
+-- HOLD-TO-SHOW GATE  (db.tooltip<Kind>Modifier)
+-- ============================================================
+-- One predicate, PER TOOLTIP TYPE. `kind` is the same infix every other tooltip
+-- key on this page uses ("Frame", "Binding"), so the key resolves the same way
+-- the anchor/offset/combat keys do -- tooltip<Kind>Modifier.
+-- Returns true when that box's modifier is satisfied; always true on "NONE",
+-- which is the default and must stay a perfect no-op for existing profiles.
+--
+-- ⚠ Reads the FRAME db, like every other tooltip* key, so party and raid can
+-- differ and the Tooltips page's copy button carries them across.
+-- ⚠ Absent/unknown value reads as NONE. A tooltip setting must fail towards
+-- SHOWING: a typo or a half-migrated profile that silently hid every tooltip
+-- would look like the feature was broken rather than misconfigured.
+local TOOLTIP_MOD_CHECK = {
+    CTRL  = IsControlKeyDown,
+    ALT   = IsAltKeyDown,
+    SHIFT = IsShiftKeyDown,
+}
+
+-- ☠ ONE PREDICATE, ONE VOCABULARY, RESOLVED AGAINST COMBAT STATE.
+-- `kind` is the usual infix ("Frame" / "Binding"); the key picked is
+-- tooltip<Kind>Combat in combat and tooltip<Kind>OutOfCombat otherwise, each
+-- holding SHOW | SHIFT | CTRL | ALT | HIDE.
+--
+-- This replaced a boolean DisableInCombat checked separately from a hold-to-show
+-- modifier, and the reason is not tidiness. Those two could disagree -- "never in
+-- combat" and "show while Alt is held" are contradictory instructions, and which
+-- one won depended on the order the two checks happened to sit in, at three
+-- separate call sites plus a refresh ticker that consulted neither. Krathe hit
+-- exactly that: Disable In Combat set, and holding the modifier still produced a
+-- tooltip mid-fight. One value per combat state cannot contradict itself.
+--
+-- ⚠ Unknown / absent reads as SHOW. A tooltip setting must fail towards showing:
+-- a half-migrated profile that silently hid everything looks like a broken
+-- feature rather than a misconfigured one.
+function DF:TooltipVisibilityMode(db, kind)
+    if not db or not kind then return "SHOW" end
+    local key = InCombatLockdown() and "Combat" or "OutOfCombat"
+    return db["tooltip" .. kind .. key] or "SHOW"
+end
+
+-- ☠ SUPPRESSION IS OWNERSHIP-BOUND, AND THAT IS WHERE THE REMAINING ANSWER HIDES.
+-- Every refusal path hides GameTooltip only if WE own it, which is correct -- we
+-- must never close another addon's tooltip. But it means a refusal can be a total
+-- no-op while a tooltip sits on screen, and the log would still say "suppress".
+-- Krathe's dummy test showed exactly that: `mode=HIDE combat=y -> suppress` on
+-- every pass with the tooltip visible anyway. So the question is no longer our
+-- verdict, it is WHO ELSE owns the thing -- which is what this names.
+local function TooltipOwnerName(owner)
+    if not owner then return "nil" end
+    return (owner.GetDebugName and owner:GetDebugName())
+        or (owner.GetName and owner:GetName()) or "anonymous"
+end
+
+local function HideOwnedTooltipNow(frame, path)
+    if not GameTooltip:IsShown() then return end
+    local owner = GameTooltip:GetOwner()
+    if owner == frame then
+        GameTooltip:Hide()
+        return
+    end
+    if DF.DebugActive and DF:DebugActive("TOOLTIP") then
+        DF:Debug("TOOLTIP", "%s: suppressed, but a tooltip is up owned by %s - not ours, left alone",
+            tostring(path or "?"), TooltipOwnerName(owner))
+    end
+end
+
+-- ☠☠ SUPPRESSING ONCE IS NOT ENOUGH WHEN THE TRIGGER IS AN EVENT EVERYONE HEARS.
+-- Krathe's repro is exact: hold Alt THEN hover = correctly nothing; hover THEN
+-- press Alt = tooltip, 100% of the time, with our own log reading `suppress` on
+-- that very press. The difference between the two cases is not our code at all --
+-- it is that the second one fires MODIFIER_STATE_CHANGED, which other addons also
+-- listen to. We refuse during that dispatch, find nothing on screen (hence no
+-- owner line), and something further down the handler list puts a tooltip up
+-- afterwards. Suppressing only at our own instant loses every race by definition.
+--
+-- ★ So a refusal also re-checks on the NEXT frame, after the dispatch has drained.
+-- Still ownership-bound -- a tooltip belonging to someone else is still left alone
+-- -- but if it is anchored to OUR frame it goes, whoever raised it. The deferred
+-- pass logs the owner either way, which finally names what is doing this.
+-- ⚠ One pending re-check at a time, keyed on the frame: holding a key down can
+-- repeat MODIFIER_STATE_CHANGED, and one timer per event would be a storm.
+local tooltipDeferredCheck = nil
+function DF:HideOwnedTooltip(frame, path)
+    HideOwnedTooltipNow(frame, path)
+    if tooltipDeferredCheck then return end
+    tooltipDeferredCheck = true
+    C_Timer.After(0, function()
+        tooltipDeferredCheck = nil
+        -- Only still relevant while the cursor is on that frame; a tooltip raised
+        -- after the cursor left is not ours to reason about.
+        if not frame or not frame.dfIsHovered then return end
+        HideOwnedTooltipNow(frame, (path or "?") .. "+deferred")
+    end)
+end
+
+-- `path` is purely for the log: it names WHICH of the four hover paths asked.
+-- Every caller passes one, because "which path decided" is the question three
+-- separate rounds of this bug turned on and the log could not answer.
+function DF:TooltipAllowed(db, kind, path)
+    local mode = DF:TooltipVisibilityMode(db, kind)
+    local allowed
+    if mode == "HIDE" then
+        allowed = false
+    else
+        local check = TOOLTIP_MOD_CHECK[mode]
+        allowed = (not check) or (check() and true or false)  -- SHOW / unrecognised = true
+    end
+    if DF.DebugActive and DF:DebugActive("TOOLTIP") then
+        DF:Debug("TOOLTIP", "%s %s: mode=%s combat=%s -> %s",
+            tostring(path or "?"), tostring(kind), tostring(mode),
+            InCombatLockdown() and "y" or "n", allowed and "SHOW" or "suppress")
+    end
+    return allowed
+end
+
+-- True when ANY tooltip type on this db is modifier-gated in the CURRENT combat
+-- state. Used only to skip the watcher's work on a setup where no keypress could
+-- change anything -- never to decide whether a particular tooltip shows.
+local TOOLTIP_KINDS = { "Frame", "Binding" }
+local function AnyTooltipModifierConfigured(db)
+    if not db then return false end
+    for i = 1, #TOOLTIP_KINDS do
+        if TOOLTIP_MOD_CHECK[DF:TooltipVisibilityMode(db, TOOLTIP_KINDS[i])] then
+            return true
+        end
+    end
+    return false
+end
+
+-- The frame currently under the cursor, tracked so a modifier press can act on
+-- it. ☠ Set/cleared in the OnEnter/OnLeave hooks below, NOT derived from
+-- GetMouseFoci at keypress time -- the cursor can sit over a child region (an
+-- aura icon, the private-aura block) while the unit frame is the thing whose
+-- tooltip we own, and the focus probe would answer with the child.
+local tooltipHoverFrame = nil
+local tooltipHoverHandler = nil
+
+-- ☠ TWO HOVER PATHS EXIST AND BOTH MUST REGISTER. Header children (every party and
+-- raid frame that comes from a secure header) run their OWN OnEnter in
+-- Frames/Headers.lua, not the one below -- there are two separate `dfIsHovered = true`
+-- sites for exactly that reason. Tracking the hovered frame only in this file would
+-- have left the watcher blind on the frames most people actually hover, so each path
+-- registers itself along with the handler that can re-decide it.
+function DF:NoteTooltipHover(frame, handler)
+    tooltipHoverFrame, tooltipHoverHandler = frame, handler
+end
+function DF:ClearTooltipHover(frame)
+    if tooltipHoverFrame == frame then
+        tooltipHoverFrame, tooltipHoverHandler = nil, nil
+    end
+end
+
+-- Press or release the modifier WITHOUT moving the mouse and the tooltip must still
+-- appear or vanish -- that is the whole point of hold-to-show, and the existing
+-- refresh ticker cannot cover it: it only runs once a tooltip is already up, so the
+-- press-to-reveal direction had nothing watching at all.
+-- ⚠ MODIFIER_STATE_CHANGED fires for every modifier including ones we do not care
+-- about, so the handler re-runs the ordinary enter path and lets it re-decide rather
+-- than trying to interpret the event's own key argument.
+-- ⚠ Cheap by construction: it does nothing at all unless a DF unit frame is under the
+-- cursor, which is the rare case while keys are being pressed.
+-- ☠☠ THE ONLY PLACE THAT CAN STOP THE FLASH: refuse AT SHOW TIME.
+-- The deferred re-check below works -- Krathe's log proves it, the tooltip is
+-- hidden and the owner check stays silent because the owner turned out to be OUR
+-- frame -- but "shown, then hidden one frame later" is a visible blink, and it is
+-- the wrong shape regardless. Something outside DF anchors a tooltip to our frame
+-- on MODIFIER_STATE_CHANGED (DF's own two handlers of that event raise no unit
+-- tooltip), so we cannot stop it being raised; we can decline it in the same frame
+-- it appears, before it draws.
+--
+-- ⚠ Scoped as tightly as it can be: only the frame currently under the cursor,
+-- only when that frame OWNS the tooltip, and only when the settings actually say
+-- no. Anything else -- another addon's tooltip, a different owner, an allowed
+-- tooltip -- passes straight through untouched.
+-- ⚠ A HookScript, never SetScript: GameTooltip is shared, and replacing its OnShow
+-- would break every other consumer.
+GameTooltip:HookScript("OnShow", function(tt)
+    local f = tooltipHoverFrame
+    if not f or not f.dfIsHovered then return end
+    if tt:GetOwner() ~= f then return end
+    local db = DF.GetFrameDB and DF:GetFrameDB(f)
+    if DF:TooltipAllowed(db, "Frame", "onshow") then return end
+    tt:Hide()
+end)
+
+local tooltipModWatcher = CreateFrame("Frame")
+tooltipModWatcher:RegisterEvent("MODIFIER_STATE_CHANGED")
+-- ★ ENTERING COMBAT RE-DECIDES TOO. Disable In Combat used to mean "do not START a
+-- tooltip once you are in combat" -- a tooltip already on screen when the pull began
+-- simply stayed there, because nothing re-ran the checks until the cursor moved. That
+-- reads as the setting not working, and it is the half of "disable fully" the enter
+-- path alone cannot cover (Krathe, 2026-08-23). The enter path now HIDES on the combat
+-- branch rather than merely returning, so re-running it here takes the tooltip down.
+tooltipModWatcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+tooltipModWatcher:SetScript("OnEvent", function(_, event)
+    local f = tooltipHoverFrame
+    if not f or not f.dfIsHovered then return end
+    -- ⚠ The modifier early-out applies to MODIFIER_STATE_CHANGED ONLY. Combat entry is
+    -- independent of any modifier setting, so gating it on one would leave the default
+    -- profile -- every type "NONE" -- as the one setup where entering combat does not
+    -- take the tooltip down.
+    if event == "MODIFIER_STATE_CHANGED" then
+        -- Ignore while NO type has a gate: on the all-"NONE" default every press would
+        -- otherwise re-render an already-correct tooltip on each shift/ctrl/alt tap.
+        -- Checked across types rather than per type because one re-run re-decides both.
+        local db = DF.GetFrameDB and DF:GetFrameDB(f)
+        if not AnyTooltipModifierConfigured(db) then return end
+    end
+    -- The handler the hovered frame registered -- this file's for standalone frames,
+    -- the header child's own for everything under a secure header.
+    if tooltipHoverHandler then tooltipHoverHandler(f) end
+end)
+
 local function StartTooltipRefresh(frame)
     tooltipRefreshFrame = frame
     -- Tooltip was just freshly set by the caller, so the current modifier
@@ -296,6 +542,22 @@ local function StartTooltipRefresh(frame)
     tooltipRefreshTicker = C_Timer.NewTicker(0.25, function()
         local f = tooltipRefreshFrame
         if not f or not f.dfIsHovered or not GameTooltip:IsShown() then
+            tooltipRefreshTicker:Cancel()
+            tooltipRefreshTicker = nil
+            tooltipRefreshFrame = nil
+            return
+        end
+        -- ☠☠ THE GATE HAS TO BE RE-ASKED HERE TOO, AND FOR MONTHS IT WAS NOT.
+        -- This ticker exists to re-fire SetUnit when a modifier changes, so addons
+        -- like RaiderIO can react. SetUnit RE-SHOWS the tooltip -- so with no
+        -- visibility check of its own it happily re-asserted a tooltip that the
+        -- current settings say must not exist. That is how "Disable In Combat is on
+        -- and holding the key still shows it in combat" survived: the enter path
+        -- refused correctly, and 250ms later this put it back (Krathe, 2026-08-23).
+        -- The check is the same one the enter path uses, so the two cannot drift.
+        local db = DF.GetFrameDB and DF:GetFrameDB(f)
+        if not DF:TooltipAllowed(db, "Frame", "ticker") then
+            DF:HideOwnedTooltip(f, "ticker")
             tooltipRefreshTicker:Cancel()
             tooltipRefreshTicker = nil
             tooltipRefreshFrame = nil
@@ -327,81 +589,65 @@ end
 function DF:StartTooltipRefresh(frame) StartTooltipRefresh(frame) end
 function DF:StopTooltipRefresh() StopTooltipRefresh() end
 
--- Debug flag for duration API troubleshooting
--- Set to true to enable debug output: /run DandersFrames.debugDurationAPI = true
-DF.debugDurationAPI = false
-
--- Debug print helper for duration API
-local function DebugDuration(...)
-    if DF.debugDurationAPI then
-        print("|cFF00FF00[DF Duration Debug]|r", ...)
-    end
-end
-
--- Test function to verify debug is working - call with: /run DandersFrames:TestDurationDebug()
+-- One-shot report of which duration APIs this build exposes.
 function DF:TestDurationDebug()
-    print("|cFF00FF00[DF Duration Debug]|r === Debug Test ===")
-    print("|cFF00FF00[DF Duration Debug]|r debugDurationAPI flag:", self.debugDurationAPI and "ENABLED" or "DISABLED")
-    print("|cFF00FF00[DF Duration Debug]|r")
-    print("|cFF00FF00[DF Duration Debug]|r === API Availability ===")
-    print("|cFF00FF00[DF Duration Debug]|r C_UnitAuras exists:", C_UnitAuras ~= nil)
+    local o = DF:Out("Aura Duration API")
+
+    -- A missing entry point here is genuinely BAD: it means this build cannot do
+    -- something DF relies on, which is the whole reason to run this command.
+    o:Section("C_UnitAuras", C_UnitAuras and "present" or "MISSING")
     if C_UnitAuras then
-        print("|cFF00FF00[DF Duration Debug]|r   .GetAuraDurationRemainingPercent:", C_UnitAuras.GetAuraDurationRemainingPercent ~= nil)
-        print("|cFF00FF00[DF Duration Debug]|r   .GetAuraDurationRemaining:", C_UnitAuras.GetAuraDurationRemaining ~= nil)
-        print("|cFF00FF00[DF Duration Debug]|r   .GetAuraDataByIndex:", C_UnitAuras.GetAuraDataByIndex ~= nil)
-        print("|cFF00FF00[DF Duration Debug]|r   .DoesAuraHaveExpirationTime:", C_UnitAuras.DoesAuraHaveExpirationTime ~= nil)
-    end
-    print("|cFF00FF00[DF Duration Debug]|r C_CurveUtil exists:", C_CurveUtil ~= nil)
-    if C_CurveUtil then
-        print("|cFF00FF00[DF Duration Debug]|r   .CreateColorCurve:", C_CurveUtil.CreateColorCurve ~= nil)
-    end
-    print("|cFF00FF00[DF Duration Debug]|r")
-    print("|cFF00FF00[DF Duration Debug]|r durationAPIMode:", self.durationAPIMode or "not set yet")
-    print("|cFF00FF00[DF Duration Debug]|r")
-    
-    -- Try to get a sample aura to check its structure
-    print("|cFF00FF00[DF Duration Debug]|r === Sample Aura Check ===")
-    if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
-        local auraData = C_UnitAuras.GetAuraDataByIndex("player", 1, "HELPFUL")
-        if auraData then
-            local auraName = "(protected)"
-            pcall(function() auraName = auraData.name or "?" end)
-            print("|cFF00FF00[DF Duration Debug]|r Found buff:", auraName)
-            print("|cFF00FF00[DF Duration Debug]|r   .duration type:", type(auraData.duration))
-            print("|cFF00FF00[DF Duration Debug]|r   .duration value:", tostring(auraData.duration))
-            print("|cFF00FF00[DF Duration Debug]|r   .expirationTime:", auraData.expirationTime)
-            if type(auraData.duration) == "table" then
-                print("|cFF00FF00[DF Duration Debug]|r   Duration is a TABLE - checking for methods...")
-                for k, v in pairs(auraData.duration) do
-                    print("|cFF00FF00[DF Duration Debug]|r     ." .. k .. " = " .. type(v))
-                end
-            elseif type(auraData.duration) == "number" then
-                print("|cFF00FF00[DF Duration Debug]|r   Duration is a NUMBER (old style)")
-            end
-        else
-            print("|cFF00FF00[DF Duration Debug]|r No buffs found on player slot 1")
+        local fns = {
+            "GetAuraDurationRemainingPercent", "GetAuraDurationRemaining",
+            "GetAuraDataByIndex", "DoesAuraHaveExpirationTime",
+        }
+        for _, fn in ipairs(fns) do
+            o:Field(fn, C_UnitAuras[fn] ~= nil, C_UnitAuras[fn] and "GOOD" or "BAD")
         end
     end
-    
-    print("|cFF00FF00[DF Duration Debug]|r")
-    print("|cFF00FF00[DF Duration Debug]|r To enable continuous debug: /run DandersFrames.debugDurationAPI = true")
+
+    o:Section("C_CurveUtil", C_CurveUtil and "present" or "MISSING")
+    if C_CurveUtil then
+        o:Field("CreateColorCurve", C_CurveUtil.CreateColorCurve ~= nil,
+            C_CurveUtil.CreateColorCurve and "GOOD" or "BAD")
+    end
+    -- (Removed) a "durationAPIMode: old/new" line. DF.durationAPIMode was declared
+    -- nil with a "set once on first use" comment and then never assigned by any
+    -- code path, so this always reported "not set yet" — a dump that looked like a
+    -- measurement but only ever printed its own placeholder.
+
+    o:Section("Sample aura")
+    local auraData = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+        and C_UnitAuras.GetAuraDataByIndex("player", 1, "HELPFUL")
+    if not auraData then
+        o:Line("No buff in player slot 1 — buff yourself and re-run.", "NEUTRAL")
+    else
+        local auraName = "(protected)"
+        pcall(function() auraName = auraData.name or "?" end)
+        o:Field("name", auraName, "NEUTRAL")
+        local dt = type(auraData.duration)
+        o:Field("duration", tostring(auraData.duration) .. " (" .. dt .. ")", "NEUTRAL")
+        o:Field("expirationTime", tostring(auraData.expirationTime), "NEUTRAL")
+        if dt == "table" then
+            local keys = {}
+            for k, v in pairs(auraData.duration) do keys[#keys + 1] = "." .. tostring(k) .. " = " .. type(v) end
+            table.sort(keys)
+            o:Line("duration is a TABLE — fields:", "WARN")
+            o:More(keys, 8)
+        end
+    end
 end
 
--- Track which API we're using (set once on first use)
-DF.durationAPIMode = nil  -- Will be "old" or "new" once detected
-
--- Register a simple slash command for debug (in case the main addon slash commands aren't loaded yet)
-DF:RegisterDebugSlash("DFDURATIONDEBUG", "Aura duration debug toggle", true, "/dfduration")
+-- One-shot dump of which duration APIs this build exposes. The old on/off
+-- subcommands set DF.debugDurationAPI, which nothing ever read — the "continuous
+-- debug" they advertised did not exist. Only the dump was ever real.
+-- Dev-gated: it reports which C_UnitAuras / C_CurveUtil entry points exist on this
+-- build, which means nothing to someone who does not maintain the code. The earlier
+-- reasoning for opening it up — "let a PTR tester paste it back" — was wrong on its
+-- own terms: testers run alpha builds, so the dev gate does not hide it from them.
+DF:RegisterDebugSlash("DFDURATIONDEBUG", "Aura duration API availability dump", true, "/dfduration")
 SlashCmdList["DFDURATIONDEBUG"] = function(msg)
-    if msg == "on" then
-        DF.debugDurationAPI = true
-        print("|cFF00FF00[DF Duration Debug]|r Debug ENABLED - watch for output when auras update")
-    elseif msg == "off" then
-        DF.debugDurationAPI = false
-        print("|cFF00FF00[DF Duration Debug]|r Debug DISABLED")
-    else
-        DF:TestDurationDebug()
-    end
+    DF:TestDurationDebug()
 end
 
 -- Local caching of frequently used globals for performance
@@ -585,11 +831,6 @@ function DF:UpdatePowerEventRegistration(frame)
             frame:RegisterEvent("UNIT_MAXPOWER")
             frame:RegisterEvent("UNIT_DISPLAYPOWER")
         end
-        --[[ OLD CODE - Remove after testing
-        frame:RegisterEvent("UNIT_POWER_UPDATE")
-        frame:RegisterEvent("UNIT_MAXPOWER")
-        frame:RegisterEvent("UNIT_DISPLAYPOWER")
-        --]]
         frame.dfPowerEventsRegistered = true
     else
         frame:UnregisterEvent("UNIT_POWER_UPDATE")
@@ -661,11 +902,12 @@ function DF:CreateFrameElements(frame, isRaid)
     local padding = db.framePadding or 0
     frame.missingHealthBar:SetPoint("TOPLEFT", padding, -padding)
     frame.missingHealthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-    DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar")
+    DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.missingHealthBar:SetMinMaxValues(0, 1)
     frame.missingHealthBar:SetValue(0)
     frame.missingHealthBar:SetReverseFill(true)
-    frame.missingHealthBar:SetFrameLevel(frame:GetFrameLevel() + 1)
+    -- Match the health bar (frame+3) so the AD background tint (frame+2) sits below both.
+    frame.missingHealthBar:SetFrameLevel(frame:GetFrameLevel() + 3)
     local missingColor = db.missingHealthColor or {r = 0.5, g = 0, b = 0, a = 0.8}
     frame.missingHealthBar:SetStatusBarColor(missingColor.r, missingColor.g, missingColor.b, missingColor.a or 0.8)
     frame.missingHealthBar:Hide()
@@ -676,10 +918,20 @@ function DF:CreateFrameElements(frame, isRaid)
     frame.healthBar = CreateFrame("StatusBar", nil, frame)
     frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
     frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-    DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar")
+    DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.healthBar:SetMinMaxValues(0, 1)
     frame.healthBar:SetValue(1)
-    
+    -- Lift the health bar THREE levels above the frame's own level (N) so the Aura
+    -- Designer background tint stays BELOW it. That tint lives on a DF.AuraContainer
+    -- overlay slot whose host anchor is parked at N; the container nests anchor -> native
+    -- AuraContainer -> AuraSlot button, each a default +1 child, so the tint texture lands
+    -- at N+2 (NOT N — that was the earlier +1 fix's wrong assumption; a plain child frame
+    -- defaults to parent+1, so the bar was already at N+1 and +1 was a no-op). The bar
+    -- stack must clear N+2, hence N+3. Bars derived from healthBar:GetFrameLevel() (power,
+    -- absorb, reduced-max, etc.) and the missing-health bar (raised to match, below) shift
+    -- up with it, so their order among themselves is unchanged.
+    frame.healthBar:SetFrameLevel(frame:GetFrameLevel() + 3)
+
     -- ========================================
     -- CONTENT OVERLAY (for text and icons above bars)
     -- ========================================
@@ -798,23 +1050,14 @@ function DF:CreateFrameElementsExtended(frame, db)
     frame.readyCheckIcon.texture = frame.readyCheckIcon:CreateTexture(nil, "OVERLAY")
     frame.readyCheckIcon.texture:SetAllPoints()
     frame.readyCheckIcon.texture:SetDrawLayer("OVERLAY", 7)
+
+    -- ========================================
+    -- PING ICON (Features/PingMirror.lua)
+    -- ========================================
+    if DF.CreatePingIcon then DF:CreatePingIcon(frame) end
     
     -- ========================================
-    -- CENTER STATUS ICON (DEPRECATED - kept for backward compatibility)
-    -- New individual icons created via CreateStatusIcons
-    -- ========================================
-    frame.centerStatusIcon = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.centerStatusIcon:SetSize(16, 16)
-    frame.centerStatusIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    frame.centerStatusIcon:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 5)
-    frame.centerStatusIcon:Hide()
-    
-    frame.centerStatusIcon.texture = frame.centerStatusIcon:CreateTexture(nil, "OVERLAY")
-    frame.centerStatusIcon.texture:SetAllPoints()
-    frame.centerStatusIcon.texture:SetDrawLayer("OVERLAY", 6)
-    
-    -- ========================================
-    -- NEW STATUS ICONS (Summon, Res, Phased, AFK, Vehicle, RaidRole)
+    -- STATUS ICONS (Summon, Res, Phased, AFK, Vehicle, RaidRole)
     -- ========================================
     DF:CreateStatusIcons(frame)
     
@@ -905,142 +1148,6 @@ function DF:CreateFrameElementsExtended(frame, db)
         end
     end)
     
-    -- ========================================
-    -- MISSING BUFF ICON
-    -- ========================================
-    frame.missingBuffFrame = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.missingBuffFrame:SetSize(24, 24)
-    frame.missingBuffFrame:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    frame.missingBuffFrame:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 10)
-
-    -- Unified border (Stage 4.1 — replaces the hand-rolled 4-edge block).
-    -- DF.Border:Apply at render time owns size / colour / style / gradient /
-    -- shadow / animation per the missingBuffIcon* db keys.
-    -- frameLevelOffset 0: keep the border co-planar with the icon (like the AD
-    -- icons and alpha2, which drew the border on the icon frame itself).  The
-    -- default +10 floats it ABOVE same-level aura icons while the art stays
-    -- below them — a visible layering split where the icon overlaps auras.
-    frame.missingBuffBorder = DF.Border:New(frame.missingBuffFrame, { frameLevelOffset = 0 })
-
-    local mbBorderSize = 2
-    frame.missingBuffIcon = frame.missingBuffFrame:CreateTexture(nil, "ARTWORK")
-    frame.missingBuffIcon:SetPoint("TOPLEFT", mbBorderSize, -mbBorderSize)
-    frame.missingBuffIcon:SetPoint("BOTTOMRIGHT", -mbBorderSize, mbBorderSize)
-    frame.missingBuffIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    frame.missingBuffFrame:Hide()
-    
-    -- ========================================
-    -- DEFENSIVE ICON
-    -- ========================================
-    frame.defensiveIcon = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.defensiveIcon:SetSize(24, 24)
-    frame.defensiveIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    -- +26 (not +15): sit above the buff/debuff auras AND their +25 borders, so
-    -- the defensive alert is never obscured.  Core.lua's auto re-level matches.
-    frame.defensiveIcon:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 26)
-    frame.defensiveIcon:Hide()
-    
-    -- Border built on the unified DF.Border backend (Frames/Border.lua).
-    -- Live re-style (size / colour / style / texture) goes through
-    -- DF.Border:Apply in Core.lua's LightweightUpdateDefensiveIcon* helpers.
-    -- frameLevelOffset 0: co-planar with the icon (matches the AD icons and
-    -- alpha2, which drew the defensive border on the icon frame's BACKGROUND).
-    -- The default +10 floated the border above same-level aura icons while the
-    -- art stayed below them — the visible layering split when it overlaps auras.
-    frame.defensiveIcon.border = DF.Border:New(frame.defensiveIcon, { frameLevelOffset = 0 })
-
-    -- Artwork is inset by the current border size; the Lightweight* helpers
-    -- re-anchor when borderSize changes. defBorderSize seeds the default.
-    local defBorderSize = 2
-    frame.defensiveIcon.texture = frame.defensiveIcon:CreateTexture(nil, "ARTWORK")
-    frame.defensiveIcon.texture:SetPoint("TOPLEFT", defBorderSize, -defBorderSize)
-    frame.defensiveIcon.texture:SetPoint("BOTTOMRIGHT", -defBorderSize, defBorderSize)
-    frame.defensiveIcon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    
-    frame.defensiveIcon.cooldown = CreateFrame("Cooldown", nil, frame.defensiveIcon, "CooldownFrameTemplate")
-    frame.defensiveIcon.cooldown:SetAllPoints(frame.defensiveIcon.texture)
-    frame.defensiveIcon.cooldown:SetDrawEdge(false)
-    frame.defensiveIcon.cooldown:SetDrawSwipe(true)
-    frame.defensiveIcon.cooldown:SetReverse(true)
-    frame.defensiveIcon.cooldown:SetHideCountdownNumbers(false)
-    
-    frame.defensiveIcon.count = frame.defensiveIcon:CreateFontString(nil, "OVERLAY")
-    DF:SafeSetFont(frame.defensiveIcon.count, "Fonts\\FRIZQT__.TTF", 10, "OUTLINE")
-    frame.defensiveIcon.count:SetPoint("BOTTOMRIGHT", -1, 1)
-    frame.defensiveIcon.count:SetTextColor(1, 1, 1, 1)
-    
-    frame.defensiveIcon.unitFrame = frame
-    frame.defensiveIcon.auraType = "DEFENSIVE"
-    
-    -- Tooltip handling for defensive icon
-    frame.defensiveIcon:SetScript("OnEnter", function(self)
-        if not self:IsShown() then return end
-        
-        local anchorFrame = self.unitFrame
-        if not anchorFrame then return end
-        
-        local iconDb = DF:GetFrameDB(anchorFrame)
-        
-        if not iconDb.tooltipDefensiveEnabled then return end
-        if iconDb.tooltipDefensiveDisableInCombat and InCombatLockdown() then return end
-        
-        local anchorType = iconDb.tooltipDefensiveAnchor or "CURSOR"
-        if anchorType == "CURSOR" then
-            GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        elseif anchorType == "FRAME" then
-            local anchorPos = iconDb.tooltipDefensiveAnchorPos or "BOTTOMRIGHT"
-            local offsetX = iconDb.tooltipDefensiveX or 0
-            local offsetY = iconDb.tooltipDefensiveY or 0
-            GameTooltip:SetOwner(self, "ANCHOR_NONE")
-            GameTooltip:ClearAllPoints()
-            GameTooltip:SetPoint(anchorPos, self, anchorPos, offsetX, offsetY)
-        else
-            GameTooltip_SetDefaultAnchor(GameTooltip, self)
-        end
-        
-        if DF.testMode or DF.raidTestMode then
-            GameTooltip:AddLine("Pain Suppression", 1, 1, 1)
-            GameTooltip:AddLine("Defensive Cooldown (Test)", 0.8, 0.8, 0.8)
-            GameTooltip:Show()
-        elseif self.auraData and self.unitFrame then
-            local unit = self.unitFrame.unit
-            if unit and self.auraData.auraInstanceID and GameTooltip.SetUnitAuraByAuraInstanceID then
-                GameTooltip:SetUnitAuraByAuraInstanceID(unit, self.auraData.auraInstanceID)
-                GameTooltip:Show()
-            end
-        end
-    end)
-
-    frame.defensiveIcon:SetScript("OnLeave", function(self)
-        local parentFrame = self:GetParent()
-        local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
-        if focus and focus.unitFrame == parentFrame and focus ~= self then
-            return
-        end
-        GameTooltip:Hide()
-    end)
-
-    frame.defensiveIcon:EnableMouse(true)
-    if frame.defensiveIcon.SetPropagateMouseMotion then
-        frame.defensiveIcon:SetPropagateMouseMotion(true)
-    end
-    if frame.defensiveIcon.SetPropagateMouseClicks then
-        frame.defensiveIcon:SetPropagateMouseClicks(true)
-    end
-    if frame.defensiveIcon.SetMouseClickEnabled then
-        frame.defensiveIcon:SetMouseClickEnabled(false)
-    end
-
-    frame.defensiveBar = frame.defensiveIcon  -- Alias
-
-    -- External defensive frame (simplified)
-    frame.externalDefFrame = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.externalDefFrame:SetSize(24, 24)
-    frame.externalDefFrame:Hide()
-    frame.externalDefBorder = frame.externalDefFrame:CreateTexture(nil, "BACKGROUND")
-    frame.externalDefIcon = frame.externalDefFrame:CreateTexture(nil, "ARTWORK")
-    frame.externalDefCooldown = CreateFrame("Cooldown", nil, frame.externalDefFrame, "CooldownFrameTemplate")
     
     -- ========================================
     -- POWER BAR
@@ -1050,7 +1157,19 @@ function DF:CreateFrameElementsExtended(frame, db)
     frame.dfPowerBar:SetMinMaxValues(0, 1)
     frame.dfPowerBar:SetValue(1)
     frame.dfPowerBar:SetAlpha(1)
-    frame.dfPowerBar:SetFrameLevel(frame.healthBar:GetFrameLevel() + 2)
+    -- ☠ SAME BAND AS ApplyResourceBarLayout, and READ FROM THE SAME KEY -- not
+    -- healthBar+2 (frame+5), and not a hardcoded 20 either. The layout normally
+    -- supersedes this before the bar is ever shown (it is created hidden), but the two
+    -- values disagreed by fifteen levels, which started the bar UNDER the dispel wash's
+    -- full-frame band at frame+17. Same creation-vs-layout split that left
+    -- DF:ResolveAbsorbBarLevel as dead code.
+    -- ⚠ A hardcoded 20 is only correct on a default profile: the key is user-facing
+    -- and a lowered value is normal (Krathe's own runs 10 -- /df debug zorder). Reading
+    -- the key is what keeps the two writers agreeing for everyone; a constant that
+    -- happens to match the default just hides the split again.
+    local powerDB = DF.GetFrameDB and DF:GetFrameDB(frame)
+    frame.dfPowerBar:SetFrameLevel(frame:GetFrameLevel()
+        + ((powerDB and powerDB.resourceBarFrameLevel) or 20))
     frame.dfPowerBar:Hide()
     
     local powerBg = frame.dfPowerBar:CreateTexture(nil, "BACKGROUND")
@@ -1076,6 +1195,13 @@ function DF:CreateFrameElementsExtended(frame, db)
     frame.dfAbsorbBar:SetStatusBarTexture("Interface\\RaidFrame\\Shield-Fill")
     frame.dfAbsorbBar:SetMinMaxValues(0, 1)
     frame.dfAbsorbBar:SetValue(0)
+    -- ⚠ SEED ONLY. UpdateAbsorb (Bars.lua) and the settings callback (Core.lua) both
+    -- re-level this to frame + absorbBarFrameLevel (11) the first time they run, so
+    -- healthBar+4 is what it looks like for a fraction of a second and never after.
+    -- Kept so the bar is ordered before the first update rather than defaulting to
+    -- parent+1, but do NOT reason from it: the dispel wash used to derive its own
+    -- level from "absorb is at healthBar+4" and ended up tied with the real one.
+    -- (Z-order review, 2026-08-07.)
     frame.dfAbsorbBar:SetFrameLevel(frame.healthBar:GetFrameLevel() + 4)
     frame.dfAbsorbBar:Hide()
 
@@ -1131,18 +1257,6 @@ function DF:CreateFrameElementsExtended(frame, db)
     -- ========================================
     -- AURA CONTAINER AND ICONS
     -- ========================================
-    frame.auraContainer = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.auraContainer:SetAllPoints(frame)
-    frame.auraContainer:EnableMouse(false)
-    
-    frame.buffIcons = {}
-    frame.debuffIcons = {}
-    
-    -- Create aura icons (8 of each type)
-    for i = 1, 8 do
-        frame.buffIcons[i] = DF:CreateAuraIcon(frame, i, "BUFF")
-        frame.debuffIcons[i] = DF:CreateAuraIcon(frame, i, "DEBUFF")
-    end
 end
 
 function DF:CreateUnitFrame(unit, index, isRaid)
@@ -1190,11 +1304,12 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     local padding = db.framePadding or 0
     frame.missingHealthBar:SetPoint("TOPLEFT", padding, -padding)
     frame.missingHealthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-    DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar")
+    DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.missingHealthBar:SetMinMaxValues(0, 1)  -- Will be updated dynamically with UnitHealthMax
     frame.missingHealthBar:SetValue(0)
     frame.missingHealthBar:SetReverseFill(true)  -- Fill from right side (where health is missing)
-    frame.missingHealthBar:SetFrameLevel(frame:GetFrameLevel() + 1)  -- Above background, below health bar
+    -- Match the health bar (frame+3) so the AD background tint (frame+2) sits below both.
+    frame.missingHealthBar:SetFrameLevel(frame:GetFrameLevel() + 3)  -- Above background + AD bg tint, level with health bar
     local missingColor = db.missingHealthColor or {r = 0.5, g = 0, b = 0, a = 0.8}
     frame.missingHealthBar:SetStatusBarColor(missingColor.r, missingColor.g, missingColor.b, missingColor.a or 0.8)
     -- Initially hidden, visibility controlled by backgroundMode setting
@@ -1206,10 +1321,20 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     frame.healthBar = CreateFrame("StatusBar", nil, frame)
     frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
     frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-    DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or "Interface\\TargetingFrame\\UI-StatusBar")
+    DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.healthBar:SetMinMaxValues(0, 1)
     frame.healthBar:SetValue(1)
-    
+    -- Lift the health bar THREE levels above the frame's own level (N) so the Aura
+    -- Designer background tint stays BELOW it. That tint lives on a DF.AuraContainer
+    -- overlay slot whose host anchor is parked at N; the container nests anchor -> native
+    -- AuraContainer -> AuraSlot button, each a default +1 child, so the tint texture lands
+    -- at N+2 (NOT N — that was the earlier +1 fix's wrong assumption; a plain child frame
+    -- defaults to parent+1, so the bar was already at N+1 and +1 was a no-op). The bar
+    -- stack must clear N+2, hence N+3. Bars derived from healthBar:GetFrameLevel() (power,
+    -- absorb, reduced-max, etc.) and the missing-health bar (raised to match, below) shift
+    -- up with it, so their order among themselves is unchanged.
+    frame.healthBar:SetFrameLevel(frame:GetFrameLevel() + 3)
+
     -- ========================================
     -- CONTENT OVERLAY (for text and icons above bars)
     -- ========================================
@@ -1314,23 +1439,14 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     frame.readyCheckIcon.texture = frame.readyCheckIcon:CreateTexture(nil, "OVERLAY")
     frame.readyCheckIcon.texture:SetAllPoints()
     frame.readyCheckIcon.texture:SetDrawLayer("OVERLAY", 7)
+
+    -- ========================================
+    -- PING ICON (Features/PingMirror.lua)
+    -- ========================================
+    if DF.CreatePingIcon then DF:CreatePingIcon(frame) end
     
     -- ========================================
-    -- CENTER STATUS ICON (DEPRECATED - kept for backward compatibility)
-    -- New individual icons created via CreateStatusIcons
-    -- ========================================
-    frame.centerStatusIcon = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.centerStatusIcon:SetSize(16, 16)
-    frame.centerStatusIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    frame.centerStatusIcon:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 5)
-    frame.centerStatusIcon:Hide()
-    
-    frame.centerStatusIcon.texture = frame.centerStatusIcon:CreateTexture(nil, "OVERLAY")
-    frame.centerStatusIcon.texture:SetAllPoints()
-    frame.centerStatusIcon.texture:SetDrawLayer("OVERLAY", 6)
-    
-    -- ========================================
-    -- NEW STATUS ICONS (Summon, Res, Phased, AFK, Vehicle, RaidRole)
+    -- STATUS ICONS (Summon, Res, Phased, AFK, Vehicle, RaidRole)
     -- ========================================
     DF:CreateStatusIcons(frame)
     
@@ -1432,149 +1548,6 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         end
     end)
     
-    -- ========================================
-    -- MISSING BUFF ICON
-    -- ========================================
-    frame.missingBuffFrame = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.missingBuffFrame:SetSize(24, 24)
-    frame.missingBuffFrame:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    frame.missingBuffFrame:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 10)
-
-    -- Unified border (Stage 4.1 — replaces the hand-rolled 4-edge block).
-    -- frameLevelOffset 0: keep the border co-planar with the icon (like the AD
-    -- icons and alpha2, which drew the border on the icon frame itself).  The
-    -- default +10 floats it ABOVE same-level aura icons while the art stays
-    -- below them — a visible layering split where the icon overlaps auras.
-    frame.missingBuffBorder = DF.Border:New(frame.missingBuffFrame, { frameLevelOffset = 0 })
-
-    local borderSize = 2
-    frame.missingBuffIcon = frame.missingBuffFrame:CreateTexture(nil, "ARTWORK")
-    frame.missingBuffIcon:SetPoint("TOPLEFT", borderSize, -borderSize)
-    frame.missingBuffIcon:SetPoint("BOTTOMRIGHT", -borderSize, borderSize)
-    frame.missingBuffIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    frame.missingBuffFrame:Hide()
-    
-    -- ========================================
-    -- DEFENSIVE ICON
-    -- ========================================
-    frame.defensiveIcon = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.defensiveIcon:SetSize(24, 24)
-    frame.defensiveIcon:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    -- +26 (not +15): sit above the buff/debuff auras AND their +25 borders, so
-    -- the defensive alert is never obscured.  Core.lua's auto re-level matches.
-    frame.defensiveIcon:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 26)
-    frame.defensiveIcon:Hide()
-    
-    -- Create actual edge borders instead of a background
-    -- Border built on the unified DF.Border backend (Frames/Border.lua).
-    -- Live re-style (size / colour / style / texture) goes through
-    -- DF.Border:Apply in Core.lua's LightweightUpdateDefensiveIcon* helpers.
-    -- frameLevelOffset 0: co-planar with the icon (matches the AD icons and
-    -- alpha2, which drew the defensive border on the icon frame's BACKGROUND).
-    -- The default +10 floated the border above same-level aura icons while the
-    -- art stayed below them — the visible layering split when it overlaps auras.
-    frame.defensiveIcon.border = DF.Border:New(frame.defensiveIcon, { frameLevelOffset = 0 })
-
-    -- Artwork is inset by the current border size; the Lightweight* helpers
-    -- re-anchor when borderSize changes. defBorderSize seeds the default.
-    local defBorderSize = 2
-    frame.defensiveIcon.texture = frame.defensiveIcon:CreateTexture(nil, "ARTWORK")
-    frame.defensiveIcon.texture:SetPoint("TOPLEFT", defBorderSize, -defBorderSize)
-    frame.defensiveIcon.texture:SetPoint("BOTTOMRIGHT", -defBorderSize, defBorderSize)
-    frame.defensiveIcon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    
-    frame.defensiveIcon.cooldown = CreateFrame("Cooldown", nil, frame.defensiveIcon, "CooldownFrameTemplate")
-    frame.defensiveIcon.cooldown:SetAllPoints(frame.defensiveIcon.texture)
-    frame.defensiveIcon.cooldown:SetDrawEdge(false)
-    frame.defensiveIcon.cooldown:SetDrawSwipe(true)
-    frame.defensiveIcon.cooldown:SetReverse(true)
-    frame.defensiveIcon.cooldown:SetHideCountdownNumbers(false)
-    
-    frame.defensiveIcon.count = frame.defensiveIcon:CreateFontString(nil, "OVERLAY")
-    -- Use SafeSetFont to support font families (don't use direct SetFont)
-    DF:SafeSetFont(frame.defensiveIcon.count, "Fonts\\FRIZQT__.TTF", 10, "OUTLINE")
-    frame.defensiveIcon.count:SetPoint("BOTTOMRIGHT", -1, 1)
-    frame.defensiveIcon.count:SetTextColor(1, 1, 1, 1)
-    
-    frame.defensiveIcon.unitFrame = frame
-    frame.defensiveIcon.auraType = "DEFENSIVE"
-    
-    -- Tooltip handling for defensive icon (simplified - bindings set by parent)
-    frame.defensiveIcon:SetScript("OnEnter", function(self)
-        if not self:IsShown() then return end
-        
-        -- With new approach, mouse is only enabled AFTER parent's OnEnter has fired
-        local anchorFrame = self.unitFrame
-        if not anchorFrame then return end
-        
-        local db = DF:GetFrameDB(anchorFrame)
-        
-        if not db.tooltipDefensiveEnabled then return end
-        if db.tooltipDefensiveDisableInCombat and InCombatLockdown() then return end
-        
-        local anchorType = db.tooltipDefensiveAnchor or "CURSOR"
-        if anchorType == "CURSOR" then
-            GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        elseif anchorType == "FRAME" then
-            local anchorPos = db.tooltipDefensiveAnchorPos or "BOTTOMRIGHT"
-            local offsetX = db.tooltipDefensiveX or 0
-            local offsetY = db.tooltipDefensiveY or 0
-            GameTooltip:SetOwner(self, "ANCHOR_NONE")
-            GameTooltip:ClearAllPoints()
-            GameTooltip:SetPoint(anchorPos, self, anchorPos, offsetX, offsetY)
-        else
-            GameTooltip_SetDefaultAnchor(GameTooltip, self)
-        end
-        
-        if DF.testMode or DF.raidTestMode then
-            GameTooltip:AddLine("Pain Suppression", 1, 1, 1)
-            GameTooltip:AddLine("Defensive Cooldown (Test)", 0.8, 0.8, 0.8)
-            GameTooltip:Show()
-        elseif self.auraData and self.unitFrame then
-            local unit = self.unitFrame.unit
-            if unit and self.auraData.auraInstanceID and GameTooltip.SetUnitAuraByAuraInstanceID then
-                GameTooltip:SetUnitAuraByAuraInstanceID(unit, self.auraData.auraInstanceID)
-                GameTooltip:Show()
-            end
-        end
-    end)
-
-    frame.defensiveIcon:SetScript("OnLeave", function(self)
-        -- Check if we're moving to another child element in the same frame
-        local parentFrame = self:GetParent()
-        local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
-        if focus and focus.unitFrame == parentFrame and focus ~= self then
-            -- Moving to another child element in same frame
-            return
-        end
-        GameTooltip:Hide()
-    end)
-
-    -- === MOUSE HANDLING FOR DEFENSIVE ICON ===
-    -- SetPropagateMouseMotion(true): Mouse motion events propagate to parent frame
-    -- SetPropagateMouseClicks(true): Mouse click events propagate to parent frame
-    -- SetMouseClickEnabled(false): This frame itself does not consume clicks
-    -- Together these allow tooltips on hover while the PARENT receives all clicks for bindings
-    frame.defensiveIcon:EnableMouse(true)
-    if frame.defensiveIcon.SetPropagateMouseMotion then
-        frame.defensiveIcon:SetPropagateMouseMotion(true)
-    end
-    if frame.defensiveIcon.SetPropagateMouseClicks then
-        frame.defensiveIcon:SetPropagateMouseClicks(true)
-    end
-    if frame.defensiveIcon.SetMouseClickEnabled then
-        frame.defensiveIcon:SetMouseClickEnabled(false)
-    end
-    
-    -- Keep old references for backwards compatibility
-    frame.defensiveBar = frame.defensiveIcon  -- Alias
-    frame.externalDefFrame = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.externalDefFrame:SetSize(24, 24)
-    frame.externalDefFrame:Hide()
-    frame.externalDefBorder = frame.externalDefFrame:CreateTexture(nil, "BACKGROUND")
-    frame.externalDefIcon = frame.externalDefFrame:CreateTexture(nil, "ARTWORK")
-    frame.externalDefCooldown = CreateFrame("Cooldown", nil, frame.externalDefFrame, "CooldownFrameTemplate")
     
     -- ========================================
     -- POWER BAR
@@ -1584,7 +1557,19 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     frame.dfPowerBar:SetMinMaxValues(0, 1)
     frame.dfPowerBar:SetValue(1)
     frame.dfPowerBar:SetAlpha(1)
-    frame.dfPowerBar:SetFrameLevel(frame.healthBar:GetFrameLevel() + 2)
+    -- ☠ SAME BAND AS ApplyResourceBarLayout, and READ FROM THE SAME KEY -- not
+    -- healthBar+2 (frame+5), and not a hardcoded 20 either. The layout normally
+    -- supersedes this before the bar is ever shown (it is created hidden), but the two
+    -- values disagreed by fifteen levels, which started the bar UNDER the dispel wash's
+    -- full-frame band at frame+17. Same creation-vs-layout split that left
+    -- DF:ResolveAbsorbBarLevel as dead code.
+    -- ⚠ A hardcoded 20 is only correct on a default profile: the key is user-facing
+    -- and a lowered value is normal (Krathe's own runs 10 -- /df debug zorder). Reading
+    -- the key is what keeps the two writers agreeing for everyone; a constant that
+    -- happens to match the default just hides the split again.
+    local powerDB = DF.GetFrameDB and DF:GetFrameDB(frame)
+    frame.dfPowerBar:SetFrameLevel(frame:GetFrameLevel()
+        + ((powerDB and powerDB.resourceBarFrameLevel) or 20))
     frame.dfPowerBar:Hide()
     
     local powerBg = frame.dfPowerBar:CreateTexture(nil, "BACKGROUND")
@@ -1610,6 +1595,13 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     frame.dfAbsorbBar:SetStatusBarTexture("Interface\\RaidFrame\\Shield-Fill")
     frame.dfAbsorbBar:SetMinMaxValues(0, 1)
     frame.dfAbsorbBar:SetValue(0)
+    -- ⚠ SEED ONLY. UpdateAbsorb (Bars.lua) and the settings callback (Core.lua) both
+    -- re-level this to frame + absorbBarFrameLevel (11) the first time they run, so
+    -- healthBar+4 is what it looks like for a fraction of a second and never after.
+    -- Kept so the bar is ordered before the first update rather than defaulting to
+    -- parent+1, but do NOT reason from it: the dispel wash used to derive its own
+    -- level from "absorb is at healthBar+4" and ended up tied with the real one.
+    -- (Z-order review, 2026-08-07.)
     frame.dfAbsorbBar:SetFrameLevel(frame.healthBar:GetFrameLevel() + 4)
     frame.dfAbsorbBar:Hide()
 
@@ -1667,18 +1659,6 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     -- ========================================
     -- AURA CONTAINER AND ICONS
     -- ========================================
-    frame.auraContainer = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.auraContainer:SetAllPoints(frame)
-    frame.auraContainer:EnableMouse(false)  -- Don't intercept mouse - let clicks pass to unit frame
-    
-    frame.buffIcons = {}
-    frame.debuffIcons = {}
-    
-    -- Create aura icons (8 of each type)
-    for i = 1, 8 do
-        frame.buffIcons[i] = DF:CreateAuraIcon(frame, i, "BUFF")
-        frame.debuffIcons[i] = DF:CreateAuraIcon(frame, i, "DEBUFF")
-    end
     
     -- ========================================
     -- EVENTS
@@ -1693,26 +1673,6 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     -- are all handled centrally by headerChildEventFrame in Headers.lua
     -- Do NOT register them per-frame or we'll get double processing!
     
-    --[[ OLD CODE - Remove after testing (was causing event flooding in cities)
-    frame:RegisterEvent("UNIT_HEALTH")
-    frame:RegisterEvent("UNIT_MAXHEALTH")
-    frame:RegisterEvent("UNIT_NAME_UPDATE")
-    frame:RegisterEvent("UNIT_AURA")
-    frame:RegisterEvent("GROUP_ROSTER_UPDATE")
-    -- Power events are registered conditionally below
-    frame:RegisterEvent("UNIT_ABSORB_AMOUNT_CHANGED")
-    frame:RegisterEvent("UNIT_HEAL_ABSORB_AMOUNT_CHANGED")
-    frame:RegisterEvent("UNIT_HEAL_PREDICTION")
-    frame:RegisterEvent("UNIT_CONNECTION")
-    frame:RegisterEvent("RAID_TARGET_UPDATE")
-    frame:RegisterEvent("READY_CHECK")
-    frame:RegisterEvent("READY_CHECK_CONFIRM")
-    frame:RegisterEvent("READY_CHECK_FINISHED")
-    frame:RegisterEvent("PARTY_LEADER_CHANGED")
-    frame:RegisterEvent("PLAYER_ROLES_ASSIGNED")
-    frame:RegisterEvent("INCOMING_SUMMON_CHANGED")
-    frame:RegisterEvent("INCOMING_RESURRECT_CHANGED")
-    --]]
     
     -- Conditionally register power events based on setting (optimization)
     -- UNIT_POWER_UPDATE fires very frequently, so skip if power bar disabled
@@ -1725,8 +1685,8 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         -- Wait until addon is fully initialized
         if not DF.initialized then return end
         
-        -- PERF TEST: Nuclear option - disable ALL event handling
-        if DF.PerfTest and not DF.PerfTest.enableAllEvents then return end
+        -- MEMORY TEST: Nuclear option - disable ALL event handling
+        if DF:MemTestDisabled("enableAllEvents") then return end
         
         -- PERFORMANCE NOTE 2025-01-20: With RegisterUnitEvent, unit events are now filtered
         -- at the C++ level, so this check should rarely/never trigger for unit events.
@@ -1735,7 +1695,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         
         -- Route events to appropriate update functions
         if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-            if not DF.PerfTest or DF.PerfTest.enableHealthUpdates then
+            if not DF:MemTestDisabled("enableHealthUpdates") then
                 if DF.UpdateHealthFast then
                     DF:UpdateHealthFast(self)
                 else
@@ -1743,7 +1703,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
                 end
             end
         elseif event == "UNIT_NAME_UPDATE" then
-            if not DF.PerfTest or DF.PerfTest.enableNameUpdates then
+            if not DF:MemTestDisabled("enableNameUpdates") then
                 DF:UpdateName(self)
             end
         elseif event == "UNIT_AURA" then
@@ -1752,7 +1712,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
                 DF:UpdateExternalDefIcon(self)
             end
         elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then
-            if not DF.PerfTest or DF.PerfTest.enablePowerBar then
+            if not DF:MemTestDisabled("enablePowerBar") then
                 if DF.UpdatePower then
                     DF:UpdatePower(self)
                 else
@@ -1775,15 +1735,15 @@ function DF:CreateUnitFrame(unit, index, isRaid)
                 DF:UpdateHealPrediction(self)
             end
         elseif event == "UNIT_CONNECTION" then
-            if not DF.PerfTest or DF.PerfTest.enableConnectionStatus then
+            if not DF:MemTestDisabled("enableConnectionStatus") then
                 DF:UpdateUnitFrame(self)
             end
         elseif event == "READY_CHECK_CONFIRM" then
-            if not DF.PerfTest or DF.PerfTest.enableStatusIcons then
+            if not DF:MemTestDisabled("enableStatusIcons") then
                 DF:UpdateReadyCheckIcon(self)
             end
         elseif event == "INCOMING_SUMMON_CHANGED" or event == "INCOMING_RESURRECT_CHANGED" then
-            if not DF.PerfTest or DF.PerfTest.enableStatusIcons then
+            if not DF:MemTestDisabled("enableStatusIcons") then
                 DF:UpdateCenterStatusIcon(self)
             end
         end
@@ -1873,90 +1833,6 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         return false
     end
 
-    -- Show an aura tooltip for one of our icons (buff, debuff, or defensive).
-    -- Called from the PARENT frame's OnEnter so it works with SetPropagateMouseMotion.
-    local function ShowDFAuraTooltip(icon)
-        if not icon or not icon:IsShown() then return end
-
-        local anchorFrame = icon.unitFrame
-        if not anchorFrame then return end
-
-        local db = DF:GetFrameDB(anchorFrame)
-        local auraType = icon.auraType  -- "BUFF", "DEBUFF", or "DEFENSIVE"
-
-        -- Per-type tooltip enable + combat checks
-        if auraType == "BUFF" then
-            if not db.tooltipBuffEnabled then return end
-            if db.tooltipBuffDisableInCombat and InCombatLockdown() then return end
-        elseif auraType == "DEBUFF" then
-            if not db.tooltipDebuffEnabled then return end
-            if db.tooltipDebuffDisableInCombat and InCombatLockdown() then return end
-        elseif auraType == "DEFENSIVE" then
-            if not db.tooltipDefensiveEnabled then return end
-            if db.tooltipDefensiveDisableInCombat and InCombatLockdown() then return end
-        end
-
-        -- Position tooltip
-        if auraType == "DEFENSIVE" then
-            local anchorType = db.tooltipDefensiveAnchor or "CURSOR"
-            if anchorType == "CURSOR" then
-                GameTooltip:SetOwner(icon, "ANCHOR_CURSOR")
-            elseif anchorType == "FRAME" then
-                local anchorPos = db.tooltipDefensiveAnchorPos or "BOTTOMRIGHT"
-                local offsetX = db.tooltipDefensiveX or 0
-                local offsetY = db.tooltipDefensiveY or 0
-                GameTooltip:SetOwner(icon, "ANCHOR_NONE")
-                GameTooltip:ClearAllPoints()
-                GameTooltip:SetPoint(anchorPos, icon, anchorPos, offsetX, offsetY)
-            else
-                GameTooltip_SetDefaultAnchor(GameTooltip, icon)
-            end
-        else
-            PositionAuraTooltip(icon, auraType == "BUFF")
-        end
-
-        -- Test mode
-        if DF.testMode or DF.raidTestMode then
-            if auraType == "DEFENSIVE" then
-                GameTooltip:AddLine("Pain Suppression", 1, 1, 1)
-                GameTooltip:AddLine("Defensive Cooldown (Test)", 0.8, 0.8, 0.8)
-            elseif icon.testAuraData then
-                GameTooltip:AddLine(icon.testAuraData.name or "Test Aura", 1, 1, 1)
-                if icon.testAuraData.duration then
-                    GameTooltip:AddLine("Duration: " .. icon.testAuraData.duration .. "s", 0.8, 0.8, 0.8)
-                end
-                if icon.testAuraData.stacks and icon.testAuraData.stacks > 1 then
-                    GameTooltip:AddLine("Stacks: " .. icon.testAuraData.stacks, 0.8, 0.8, 0.8)
-                end
-                if icon.testAuraData.debuffType then
-                    GameTooltip:AddLine("Type: " .. icon.testAuraData.debuffType, 1, 0.5, 0.5)
-                end
-            else
-                GameTooltip:AddLine("Test Aura", 1, 1, 1)
-            end
-            GameTooltip:Show()
-            return
-        end
-
-        -- Live aura data — use auraInstanceID API (secret-safe for Midnight)
-        if icon.auraData and icon.auraData.auraInstanceID then
-            local unit = anchorFrame.unit
-            if unit then
-                if GameTooltip.SetUnitAuraByAuraInstanceID then
-                    GameTooltip:SetUnitAuraByAuraInstanceID(unit, icon.auraData.auraInstanceID)
-                elseif auraType == "BUFF" and GameTooltip.SetUnitBuffByAuraInstanceID then
-                    GameTooltip:SetUnitBuffByAuraInstanceID(unit, icon.auraData.auraInstanceID)
-                elseif auraType == "DEBUFF" and GameTooltip.SetUnitDebuffByAuraInstanceID then
-                    GameTooltip:SetUnitDebuffByAuraInstanceID(unit, icon.auraData.auraInstanceID)
-                end
-                GameTooltip:Show()
-            end
-        end
-    end
-
-    -- Expose for tooltip refresh in UpdateAuras_Enhanced
-    DF.ShowDFAuraTooltip = ShowDFAuraTooltip
-
     -- Resolve a clean (untainted) unit token for tooltip use.
     -- Midnight 12.0 taints unit tokens from secure frame attributes, which causes
     -- GameTooltip:GetUnit() to return a secret value. Third-party tooltip hooks
@@ -1982,25 +1858,28 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         return nil
     end
 
-    -- Use HookScript (not SetScript) to preserve SecureHandlerEnterLeaveTemplate's _onenter/_onleave
-    -- SetScript would override the template's handler and break click-casting keyboard bindings
-    frame:HookScript("OnEnter", function(self)
+    -- ★ NAMED, not inline, so the modifier watcher below can re-run it for the frame
+    -- already under the cursor. HookScript hooks are not retrievable via GetScript, so
+    -- an inline closure would have left "press Ctrl while hovering" with no way to
+    -- produce the tooltip until the cursor moved.
+    -- ⚠ Re-entrant by construction: every step is idempotent (hover flag, highlight
+    -- refresh, SetOwner+SetUnit+Show), so a second call with the cursor unmoved just
+    -- re-renders the same tooltip.
+    local function OnUnitFrameEnter(self)
         local db = DF:GetFrameDB(self)
+        DF:NoteTooltipHover(self, OnUnitFrameEnter)
 
         -- Always: set hover state and update highlights
         self.dfIsHovered = true
         if DF.UpdateHighlights then
             DF:UpdateHighlights(self)
         end
+        -- Frame Fade: hover may borrow the in-combat opacity (no-op unless enabled).
+        if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
 
         -- Check if we're actually hovering a child element with SetPropagateMouseMotion
         local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
         if focus and focus ~= self then
-            -- Our aura/defensive icon → show tooltip from parent
-            if focus.auraType and focus.unitFrame == self then
-                ShowDFAuraTooltip(focus)
-                return
-            end
             -- Any other child (private aura icons, etc.) → don't override native tooltip
             if IsChildOfUnitFrame(focus, self) then
                 return
@@ -2009,7 +1888,19 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
         -- Unit frame itself → show unit tooltip
         if not db.tooltipFrameEnabled then return end
-        if db.tooltipFrameDisableInCombat and InCombatLockdown() then return end
+
+        -- ★ ONE VISIBILITY QUESTION. Placed AFTER the hover/highlight work above, so
+        -- the frame still reacts to the cursor normally -- this gates the tooltip,
+        -- not the hover.
+        -- ⚠ HIDES rather than merely returning. Skipping is enough on a fresh hover
+        -- and wrong on a re-decide: this runs again on combat entry and on modifier
+        -- changes, and a plain `return` would leave a tooltip opened a moment earlier
+        -- sitting on screen -- "disable in combat should still disable fully"
+        -- (Krathe, 2026-08-23). Ownership-checked, so another addon's tip is safe.
+        if not DF:TooltipAllowed(db, "Frame", "frame") then
+            DF:HideOwnedTooltip(self, "frame")
+            return
+        end
 
         -- Check for test mode (party or raid)
         local inTestMode = (self.isRaidFrame and DF.raidTestMode) or (not self.isRaidFrame and DF.testMode)
@@ -2038,14 +1929,23 @@ function DF:CreateUnitFrame(unit, index, isRaid)
             StartTooltipRefresh(self)
         end
         DF:ShowBindingTooltip(self)
-    end)
-    
+    end
+
+    -- Use HookScript (not SetScript) to preserve SecureHandlerEnterLeaveTemplate's _onenter/_onleave
+    -- SetScript would override the template's handler and break click-casting keyboard bindings
+    frame:HookScript("OnEnter", OnUnitFrameEnter)
+    -- (Removed) DF._OnUnitFrameEnter. The watcher used to reach for one published
+    -- handler, which only ever worked for frames built here; it now dispatches to
+    -- whatever DF:NoteTooltipHover recorded, so each hover path supplies its own.
+
     frame:HookScript("OnLeave", function(self)
+        DF:ClearTooltipHover(self)
         -- Always: clear hover state and update highlights
         self.dfIsHovered = false
         if DF.UpdateHighlights then
             DF:UpdateHighlights(self)
         end
+        if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
 
         -- Don't hide tooltip if we're moving to a child (our icon or private aura)
         local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
@@ -2068,327 +1968,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     -- ========================================
     DF:RegisterFrameForPing(frame)
     
-    -- ========================================
-    -- PRIVATE AURA ANCHORS
-    -- ========================================
-    -- Setup is delayed to allow frame to fully initialize
-    C_Timer.After(0.1, function()
-        if DF.SetupPrivateAuraAnchors then
-            DF:SetupPrivateAuraAnchors(frame)
-        end
-    end)
-    
     return frame
-end
-
--- ============================================================
--- UNIFIED FRAME LAYOUT APPLICATION
--- ============================================================
-
-function DF:CreatePartyFrame(unit, index)
-    return DF:CreateUnitFrame(unit, index, false)
-end
-
-function DF:CreateAuraIcon(parent, index, auraType)
-    -- Create on contentOverlay if available, otherwise parent
-    local iconParent = parent.contentOverlay or parent
-    local icon = CreateFrame("Frame", nil, iconParent)
-    icon:SetSize(18, 18)  -- Default size, will be updated by ApplyAuraLayout
-    
-    -- Set frame level high to ensure visibility above most other elements
-    -- contentOverlay is at base+25, we go to base+40 for auras
-    -- This allows icons with custom frame levels (up to +100) to be placed above auras
-    local baseLevel = parent:GetFrameLevel()
-    icon:SetFrameLevel(baseLevel + 40)
-    
-    -- Border — a unified DF.Border (solidOnly) is created LAZILY by
-    -- DF:ConfigureAuraIconBorder the first time this icon's border is enabled,
-    -- so disabled (e.g. default buff) borders allocate nothing.  Stored as
-    -- `icon.border`; recoloured per aura update via icon.border:SetColor
-    -- (secret-safe).  Show/Hide/SetAlpha/Masque-gate calls work on the frame.
-    icon.border = nil
-    
-    -- Normal texture - Masque expects this for proper button structure
-    -- Using a 1x1 white pixel that's invisible by default (alpha 0)
-    icon.Normal = icon:CreateTexture(nil, "BORDER")
-    icon.Normal:SetAllPoints()
-    icon.Normal:SetColorTexture(1, 1, 1, 0)  -- Fully transparent white
-    
-    -- Masque border texture - only used when user enables "Masque Border Control"
-    -- This is a separate texture that Masque can skin, kept hidden by default
-    icon.masqueBorder = icon:CreateTexture(nil, "OVERLAY")
-    PixelUtil.SetPoint(icon.masqueBorder, "TOPLEFT", icon, "TOPLEFT", -1, 1)
-    PixelUtil.SetPoint(icon.masqueBorder, "BOTTOMRIGHT", icon, "BOTTOMRIGHT", 1, -1)
-    icon.masqueBorder:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-    icon.masqueBorder:SetBlendMode("BLEND")  -- Use BLEND, not ADD - ADD causes dimming issues
-    icon.masqueBorder:Hide()  -- Hidden by default, shown only if Masque border control enabled
-    
-    -- Icon texture
-    icon.texture = icon:CreateTexture(nil, "ARTWORK")
-    icon.texture:SetAllPoints()
-    icon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    
-    -- Cooldown (swipe effect)
-    icon.cooldown = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
-    icon.cooldown:SetAllPoints(icon.texture)
-    icon.cooldown:SetDrawEdge(false)
-    icon.cooldown:SetDrawSwipe(true)
-    icon.cooldown:SetReverse(true)
-    -- Start with countdown numbers visible so the FontString gets created
-    -- ApplyAuraLayout will configure this based on user settings
-    icon.cooldown:SetHideCountdownNumbers(false)
-    
-    -- Create an overlay frame ABOVE the cooldown for text and indicators
-    icon.textOverlay = CreateFrame("Frame", nil, icon)
-    icon.textOverlay:SetAllPoints(icon)
-    icon.textOverlay:SetFrameLevel(icon.cooldown:GetFrameLevel() + 5)
-    icon.textOverlay:EnableMouse(false)  -- Don't intercept mouse - let clicks pass through
-    
-    -- Expiring tint overlay (on textOverlay, above cooldown swipe)
-    icon.expiringTint = icon.textOverlay:CreateTexture(nil, "BACKGROUND")
-    icon.expiringTint:SetAllPoints(icon)
-    icon.expiringTint:SetColorTexture(1, 0.3, 0.3, 0.3)
-    icon.expiringTint:SetBlendMode("ADD")
-    icon.expiringTint:Hide()
-    
-    -- Expiring border — unified DF.Border, AD-style feature set (Expiring Colour
-    -- Override + the full Expiring Animation: DF Pulsate / Dash / glow / …).
-    -- Replaces the legacy two-container + 4-edge + AnimationGroup pulse.
-    --
-    -- Two-layer design (mirrors the legacy alphaContainer + container split):
-    --   * expiringBorderGate — a plain frame whose ALPHA carries the secret-safe
-    --     threshold/expiry visibility.  The aura timer drives it via
-    --     SetAlphaFromBoolean(hasExpiration, expiringAlpha, 0) — the only way to
-    --     consume the secret-tainted expiry curve without tainting Lua flow.
-    --   * expiringBorder — the DF.Border itself, parented to the gate so the
-    --     gate's alpha multiplies the border (and any animation alpha) without
-    --     the animation fighting the visibility channel.
-    -- A separate overlay above the normal border (+6) so it can show even when
-    -- the normal buff border is off.  solidOnly so the Color-by-Time curve can
-    -- recolour it per-tick with a secret colour (bare SetColorTexture, no taint);
-    -- ConfigureExpiringBorder re-creates it non-solidOnly when Color-by-Time is
-    -- off so the full style toolkit (gradient/texture) is available.
-    icon.expiringBorderGate = CreateFrame("Frame", nil, icon)
-    icon.expiringBorderGate:SetAllPoints(icon)
-    icon.expiringBorderGate:SetFrameLevel(icon:GetFrameLevel() + 6)
-    icon.expiringBorderGate:EnableMouse(false)
-    icon.expiringBorderGate:SetAlpha(0)
-    icon.expiringBorder = DF.Border:New(icon.expiringBorderGate, { solidOnly = true, frameLevelOffset = 0 })
-    icon.expiringBorder:Hide()
-    
-    -- Stack count (on textOverlay, above cooldown)
-    icon.count = icon.textOverlay:CreateFontString(nil, "OVERLAY")
-    icon.count:SetFontObject(GameFontNormalSmall)  -- Default font to prevent "Font not set" errors, overridden by ApplyAuraLayout
-    icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, 0)
-    icon.count:SetTextColor(1, 1, 1, 1)
-    
-    -- Duration text - create on textOverlay so it's above swipe
-    -- We'll copy the text from the native cooldown countdown
-    icon.duration = icon.textOverlay:CreateFontString(nil, "OVERLAY")
-    icon.duration:SetFontObject(GameFontNormalSmall)  -- Default font to prevent "Font not set" errors, overridden by ApplyAuraLayout
-    icon.duration:SetPoint("CENTER", icon, "CENTER", 0, 0)
-    icon.duration:SetTextColor(1, 1, 1, 1)
-    icon.duration:Hide()
-    
-    -- Native cooldown text reference - will be found when icon is shown
-    icon.nativeCooldownText = nil
-    
-    icon.auraType = auraType
-    icon:Hide()
-    
-    -- Store reference to unit frame for API calls
-    icon.unitFrame = parent
-    
-    -- Add Masque-compatible element references
-    -- Masque expects: Icon, Border, Cooldown, Count, Normal, etc.
-    icon.Icon = icon.texture
-    icon.Border = icon.masqueBorder  -- Point to Masque-controlled border
-    icon.Cooldown = icon.cooldown
-    icon.Count = icon.count
-    -- icon.Normal already set above
-    
-    -- FloatingBG for Masque's Backdrop feature (only created if needed)
-    -- Masque registration is deferred to ApplyAuraLayout to ensure proper sizing
-    icon.masqueRegistered = false
-    
-    -- Debug: Track that this icon was created
-    icon.debugCreated = GetTime()
-    
-    -- PERFORMANCE OPTIMIZATION: OnUpdate script removed
-    -- Duration text coloring and expiring indicators are now handled by
-    -- a single shared timer in Auras.lua (DF:RegisterIconForAuraTimer)
-    -- This reduces 400+ OnUpdate script dispatches per frame to 1 timer callback
-    
-    -- Helper to get opposite anchor point for tooltip positioning
-    local function GetOppositeAnchor(anchor)
-        local opposites = {
-            TOPLEFT = "BOTTOMRIGHT",
-            TOP = "BOTTOM",
-            TOPRIGHT = "BOTTOMLEFT",
-            LEFT = "RIGHT",
-            CENTER = "CENTER",
-            RIGHT = "LEFT",
-            BOTTOMLEFT = "TOPRIGHT",
-            BOTTOM = "TOP",
-            BOTTOMRIGHT = "TOPLEFT",
-        }
-        return opposites[anchor] or "BOTTOMLEFT"
-    end
-    
-    -- Helper to map anchor position to WoW cursor anchor type
-    local function GetCursorAnchorType(anchorPos)
-        if anchorPos == "LEFT" or anchorPos == "TOPLEFT" or anchorPos == "BOTTOMLEFT" then
-            return "ANCHOR_CURSOR_RIGHT"
-        elseif anchorPos == "RIGHT" or anchorPos == "TOPRIGHT" or anchorPos == "BOTTOMRIGHT" then
-            return "ANCHOR_CURSOR_LEFT"
-        elseif anchorPos == "TOP" then
-            return "ANCHOR_CURSOR"
-        elseif anchorPos == "BOTTOM" then
-            return "ANCHOR_CURSOR"
-        else
-            return "ANCHOR_CURSOR"
-        end
-    end
-    
-    -- Helper function to position aura tooltip based on settings
-    local function PositionAuraTooltip(auraIcon, isBuff)
-        local anchorFrame = auraIcon.unitFrame
-        local db = anchorFrame and DF:GetFrameDB(anchorFrame) or DF:GetDB()
-        local anchor, anchorPos, offsetX, offsetY
-        
-        if isBuff then
-            anchor = db.tooltipBuffAnchor or "DEFAULT"
-            anchorPos = db.tooltipBuffAnchorPos or "BOTTOMRIGHT"
-            offsetX = db.tooltipBuffX or 0
-            offsetY = db.tooltipBuffY or 0
-        else
-            anchor = db.tooltipDebuffAnchor or "DEFAULT"
-            anchorPos = db.tooltipDebuffAnchorPos or "BOTTOMRIGHT"
-            offsetX = db.tooltipDebuffX or 0
-            offsetY = db.tooltipDebuffY or 0
-        end
-        
-        if anchor == "CURSOR" then
-            local cursorAnchor = GetCursorAnchorType(anchorPos)
-            GameTooltip:SetOwner(auraIcon, cursorAnchor)
-        elseif anchor == "FRAME" then
-            GameTooltip:SetOwner(auraIcon, "ANCHOR_NONE")
-            GameTooltip:ClearAllPoints()
-            local tooltipAnchor = GetOppositeAnchor(anchorPos)
-            GameTooltip:SetPoint(tooltipAnchor, auraIcon, anchorPos, offsetX, offsetY)
-        else
-            GameTooltip_SetDefaultAnchor(GameTooltip, auraIcon)
-        end
-    end
-    
-    -- Aura tooltip on hover
-    -- With SetPropagateMouseMotion(true), mouse events propagate to parent
-    -- So the parent's WrapScript handles bindings, and this just shows tooltips
-    icon:SetScript("OnEnter", function(self)
-        if not self:IsShown() then return end
-        
-        local anchorFrame = self.unitFrame
-        if not anchorFrame then return end
-        
-        local db = DF:GetFrameDB(anchorFrame)
-        local isBuff = self.auraType == "BUFF"
-        
-        -- Check if tooltips are enabled for this aura type
-        local showTooltip = true
-        if isBuff then
-            if not db.tooltipBuffEnabled then showTooltip = false end
-            if db.tooltipBuffDisableInCombat and InCombatLockdown() then showTooltip = false end
-        else
-            if not db.tooltipDebuffEnabled then showTooltip = false end
-            if db.tooltipDebuffDisableInCombat and InCombatLockdown() then showTooltip = false end
-        end
-        
-        if not showTooltip then return end
-        
-        PositionAuraTooltip(self, isBuff)
-        
-        if DF.testMode or DF.raidTestMode then
-            if self.testAuraData then
-                GameTooltip:AddLine(self.testAuraData.name or "Test Aura", 1, 1, 1)
-                if self.testAuraData.duration then
-                    GameTooltip:AddLine("Duration: " .. self.testAuraData.duration .. "s", 0.8, 0.8, 0.8)
-                end
-                if self.testAuraData.stacks and self.testAuraData.stacks > 1 then
-                    GameTooltip:AddLine("Stacks: " .. self.testAuraData.stacks, 0.8, 0.8, 0.8)
-                end
-                if self.testAuraData.debuffType then
-                    GameTooltip:AddLine("Type: " .. self.testAuraData.debuffType, 1, 0.5, 0.5)
-                end
-            else
-                GameTooltip:AddLine("Test Aura", 1, 1, 1)
-            end
-            GameTooltip:Show()
-        else
-            if self.auraData and self.unitFrame then
-                local unit = self.unitFrame.unit
-                if not unit then return end
-                if self.auraData.auraInstanceID and GameTooltip.SetUnitAuraByAuraInstanceID then
-                    GameTooltip:SetUnitAuraByAuraInstanceID(unit, self.auraData.auraInstanceID)
-                    GameTooltip:Show()
-                end
-            end
-        end
-    end)
-    
-    icon:SetScript("OnLeave", function(self)
-        -- Check if we're moving to another aura in the same frame
-        local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
-        if focus and focus.unitFrame == self.unitFrame and focus ~= self then
-            -- Moving to another child element (another aura) in same frame
-            -- Don't hide tooltip - the new aura's OnEnter will update it
-            return
-        end
-        GameTooltip:Hide()
-    end)
-    
-    -- === MOUSE HANDLING FOR AURAS ===
-    -- SetPropagateMouseMotion(true): Mouse motion events propagate to parent frame
-    -- SetPropagateMouseClicks(true): Mouse click events propagate to parent frame
-    -- SetMouseClickEnabled(false): This frame itself does not consume clicks
-    -- Together these allow tooltips on hover while the PARENT receives all clicks for bindings
-    -- This matches Grid2's approach (IndicatorMidnightTooltip.lua:EnableFrameTooltips)
-    -- Guarded: these are protected functions that can't be called in combat
-    if not InCombatLockdown() then
-        icon:EnableMouse(true)
-        if icon.SetPropagateMouseMotion then
-            icon:SetPropagateMouseMotion(true)
-        end
-        if icon.SetPropagateMouseClicks then
-            icon:SetPropagateMouseClicks(true)
-        end
-        if icon.SetMouseClickEnabled then
-            icon:SetMouseClickEnabled(false)
-        end
-        -- Apply user's click-through setting immediately so icons created
-        -- after ADDON_LOADED don't stay in the wrong state until combat.
-        local clickDB = DF.GetFrameDB and DF:GetFrameDB(parent)
-        if clickDB then
-            local disableMouse
-            if auraType == "BUFF" then
-                disableMouse = clickDB.buffDisableMouse
-            elseif auraType == "DEBUFF" then
-                disableMouse = clickDB.debuffDisableMouse
-            end
-            if disableMouse then
-                icon:EnableMouse(false)
-            end
-        end
-    else
-        DF.auraIconsNeedMouseFix = true
-    end
-    
-    -- Store parent frame name for secure binding setup
-    -- Mouse propagation is handled by SetPropagateMouseMotion(true) on child elements
-    if parent and parent:GetName() then
-        icon:SetAttribute("dfParentFrame", parent:GetName())
-    end
-    
-    return icon
 end
 
 -- ============================================================
@@ -2407,14 +1987,6 @@ function DF:RegisterFrameForPing(frame)
         -- Set the ping-receiver attribute
         frame:SetAttribute("ping-receiver", true)
         
-        -- Return the live GUID for the frame's current unit
-        -- No caching needed - UnitGUID is cheap and frame.unit is always current
-        function frame:GetTargetPingGUID()
-            if self.unit and UnitExists(self.unit) then
-                return UnitGUID(self.unit)
-            end
-            return nil
-        end
     end
 end
 

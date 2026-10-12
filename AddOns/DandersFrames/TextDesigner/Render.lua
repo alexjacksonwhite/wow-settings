@@ -14,11 +14,16 @@ DF.TextDesigner.Render = Render
 local function getResolver() return DF.TextDesigner.Resolver end
 local function getMS() return DF.TextDesigner.MidnightSafe end
 
-local wipe = wipe
+local wipe, pcall = wipe, pcall
 
 -- Enabled-element id set, rebuilt by UpdateFrame. Module-local and reused
 -- (wipe, not {}) because UpdateFrame runs in the unit-event hot path.
 local enabledScratch = {}
+-- Second scratch for Render:UpdateFrame's delete-sweep. Same reason and same lifetime
+-- as enabledScratch above -- it is filled and consumed inside one call and never
+-- escapes -- but it holds ALL element ids where enabledScratch holds only the enabled
+-- ones, so the two cannot share a table.
+local liveIdScratch = {}
 
 -- ============================================================
 -- HINT CATEGORIES — which content types refresh on which hints
@@ -63,9 +68,40 @@ local CONTENT_HINTS = {
 -- FONT/COLOR RESOLUTION (overrides + globalDefaults)
 -- ============================================================
 
+-- Shared read-only stand-ins for the absent-table cases. Both are ONLY ever indexed
+-- (never written) in the body below, so one shared instance is safe and saves two
+-- throwaway tables per call on elements that carry no overrides -- which is most of
+-- them. Same for the white fallback, which callers only read fields from.
+local EMPTY_APPEARANCE = {}
+local DEFAULT_TEXT_COLOR = { r = 1, g = 1, b = 1, a = 1 }
+
+-- ☠ SHARED SCRATCH — the returned table is the SAME table on every call.
+-- resolveAppearance is #2 in every combat trace and ran once per element per
+-- frame per tick, so this one table was most of what remained after ac55fb85
+-- shared the three fallbacks.
+--
+-- SAFE ONLY WHILE AT MOST ONE RESOLVED APPEARANCE IS LIVE AT A TIME. That holds
+-- by construction today, and all four parts are load-bearing:
+--   1. applyAppearance is resolveAppearance's only caller, and updateOne is
+--      applyAppearance's only caller (both verified, not assumed).
+--   2. updateOne holds the result across applyPosition -> Resolve ->
+--      mirrorElement. None of those re-enters: resolveAppearance is a FILE-LOCAL,
+--      so nothing outside Render.lua can reach it at all.
+--   3. Nothing RETAINS it. mirrorElement reads app.font/fontSize/outline at the
+--      point of use and stores nothing; the result is dead when updateOne returns.
+--   4. Every field is reassigned on every call, so no stale value can carry over.
+--
+-- ☠ WHAT WOULD BREAK IT: a second resolve while a first result is still in scope.
+-- That exact shape existed until ac55fb85 -- the class-colour branch re-resolved
+-- the same element just to read one alpha, while the outer result was still bound
+-- for mirrorElement -- and a shared table then would have aliased the two
+-- silently, which is why that commit declined to share this one. If you add a
+-- caller, give it its own table or pass it the fields it needs.
+local appearanceScratch = {}
+
 local function resolveAppearance(elem, globalDefaults)
-    globalDefaults = globalDefaults or {}
-    local overrides = elem.overrides or {}
+    globalDefaults = globalDefaults or EMPTY_APPEARANCE
+    local overrides = elem.overrides or EMPTY_APPEARANCE
     -- useClassColor is the one boolean field, so the `(override and value) or
     -- global` pattern the others use would swallow an override of FALSE (it
     -- falls through to the global default). Branch on the override flag instead.
@@ -75,13 +111,13 @@ local function resolveAppearance(elem, globalDefaults)
     else
         useClassColor = globalDefaults.useClassColor or false
     end
-    return {
-        font          = (overrides.font          and elem.font)          or globalDefaults.font          or "DF Roboto SemiBold",
-        fontSize      = (overrides.fontSize      and elem.fontSize)      or globalDefaults.fontSize      or 10,
-        color         = (overrides.color         and elem.color)         or globalDefaults.color         or {r=1, g=1, b=1, a=1},
-        outline       = (overrides.outline       and elem.outline)       or globalDefaults.outline       or "SHADOW;NONE",
-        useClassColor = useClassColor,
-    }
+    local app = appearanceScratch
+    app.font          = (overrides.font          and elem.font)          or globalDefaults.font          or "DF Roboto SemiBold"
+    app.fontSize      = (overrides.fontSize      and elem.fontSize)      or globalDefaults.fontSize      or 10
+    app.color         = (overrides.color         and elem.color)         or globalDefaults.color         or DEFAULT_TEXT_COLOR
+    app.outline       = (overrides.outline       and elem.outline)       or globalDefaults.outline       or "SHADOW;NONE"
+    app.useClassColor = useClassColor
+    return app
 end
 
 -- ============================================================
@@ -170,6 +206,7 @@ local function applyAppearance(fs, frame, elem, globalDefaults)
         fs._useClassColor = false
         fs:SetTextColor(app.color.r, app.color.g, app.color.b, app.color.a or 1)
     end
+    return app   -- resolved appearance, reused by the AD mirror sync
 end
 
 -- Applies position to the FontString (separate from appearance so we can
@@ -182,28 +219,278 @@ local function applyPosition(fs, frame, elem, fontStringsById, enabledById)
 end
 
 -- ============================================================
+-- AURA DESIGNER MIRRORS (12.1 name/health text colour-by-cover)
+-- A mirror is a DUPLICATE FontString parented to a region the Aura Designer
+-- owns (an aura-slot child whose visibility Blizzard drives from the tracked
+-- aura's secret presence). Aura present -> the slot shows -> the coloured
+-- cover renders over the real text; absent -> the cover hides and the real
+-- text shows. Recolour-by-cover: the REAL FontString is never touched, so
+-- nothing is gated on a secret.
+-- SYNC-AT-SOURCE: the mirror is fed inside updateOne from the SAME resolved
+-- inputs as the real FontString — DF:SafeSetFont with the same font/size/
+-- outline (so pixel-perfect adjustments match, glyph-identical cover) and
+-- SetText with the same SafeText value (secrets pass through unread; never
+-- compare/measure/string-op mirror text). Position tracks via SetAllPoints
+-- on the real FontString (render-side, secret rects fine). Colour is the one
+-- property never copied — the mirror keeps the AD override colour.
+-- KNOWN LIMIT: inline |c colour codes embedded by group items keep their
+-- embedded colour under the cover (SetTextColor can't override them, and
+-- stripping possibly-secret text is forbidden).
+-- ============================================================
+
+-- Does this element belong to a mirror category? Single elements match via
+-- CONTENT_HINTS; a "group" element matches when ANY of its items does (the
+-- category set a group renders is its items' union).
+local function mirrorCategoryMatches(elem, category)
+    if CONTENT_HINTS[elem.contentType] == category then return true end
+    if elem.contentType == "group" and type(elem.groupItems) == "table" then
+        for _, raw in ipairs(elem.groupItems) do
+            local ct = type(raw) == "table" and (raw.contentType or raw.type) or raw
+            if CONTENT_HINTS[ct] == category then return true end
+        end
+    end
+    return false
+end
+
+-- ============================================================
+-- MIRROR WRITE GUARDS (bug #1026)
+-- ☠ MIRROR WRITES CAN BE DENIED IN COMBAT. The mirror parent is an aura-slot
+-- child (slot.dfMirrorHost) whose write-legality rests on the shape documented
+-- in AuraContainer's styleButton_regions: the access restriction is applied to
+-- the aura frame ALONE, but FORBIDDEN aspects propagate down the parent chain.
+-- With condition CHAINS (>= 2 groups) the host ends up nested inside ANOTHER
+-- slot's secret-visibility subtree, and every write to the mirror — SetFont,
+-- SetText, SetShown, even Hide() — is refused the moment auras go secret at
+-- combat entry. These are DENIED WRITES, not taint we caused: the identical
+-- writes succeed out of combat, and no execution path changes at combat start
+-- (the ordinary tdDriver flush is what walks into the denial).
+--
+-- So every mirror touch degrades instead of erroring, two layers deep:
+--   1. IsForbidden() early-out where cheap — a clean, no-error skip. ⚠ It is
+--      UNVERIFIED whether 12.1's access-restriction system reports through
+--      IsForbidden(), so this layer alone is never trusted.
+--   2. pcall backstop with a SUSPEND LATCH — the first failed write flips
+--      reg.suspended, every later mirror write for that registry is skipped,
+--      and PLAYER_REGEN_ENABLED clears the latch and forces one category
+--      render to resync (same regen-drain idiom as AuraContainer's
+--      _registerRegen).
+--
+-- ☠ NEVER Hide() as a failure fallback — Hide is itself a denied write on the
+-- same object. Skipping entirely is the only safe response to a denial.
+-- NB: a denied write may still log a taint.log incident even under pcall (the
+-- secret-compare precedent in SafeSetFont's text-refresh block shows blocked
+-- COMPARES do; writes are unconfirmed) — but it cannot error and cannot spam:
+-- the latch stops the writes after the first denial.
+--
+-- Visual result while suspended: the coloured cover freezes mid-combat, but
+-- its VISIBILITY still tracks the aura through parent-driven inheritance (the
+-- point of the attach-and-inherit design), and the real FontString underneath
+-- stays correct throughout.
+-- ============================================================
+
+-- Lazily-created PLAYER_REGEN_ENABLED drain for suspended registries. Weak
+-- keys, like AuraContainer._regen._handles: a frame released while suspended
+-- must not be pinned alive by the drain set.
+local function registerMirrorRegen(frame)
+    local drain = Render._mirrorRegen
+    if not drain then
+        drain = CreateFrame("Frame")
+        drain._frames = setmetatable({}, { __mode = "k" })
+        drain:RegisterEvent("PLAYER_REGEN_ENABLED")
+        drain:SetScript("OnEvent", function(self)
+            -- Removing the CURRENT key during pairs is legal; nothing here can
+            -- ADD one mid-loop — UpdateTextDesigner only marks the coalescing
+            -- buffer, so no write (hence no re-suspend) runs before next frame.
+            for fr in pairs(self._frames) do
+                self._frames[fr] = nil
+                local regs = fr._tdMirrors
+                if regs then
+                    for category, reg in pairs(regs) do
+                        if reg.suspended then
+                            reg.suspended = nil
+                            -- One forced category render resyncs font/text/shown
+                            -- on everything the freeze skipped (coalesced, so
+                            -- several categories still cost one render).
+                            if DF.UpdateTextDesigner then
+                                DF:UpdateTextDesigner(fr, category)
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+        Render._mirrorRegen = drain
+    end
+    drain._frames[frame] = true
+end
+
+-- Latch a registry off after a denied write. At most once per registry per
+-- combat (the early return), so the tostring()s below are not hot-path cost.
+-- DebugWarn is once per session — the developer-visible breadcrumb; the Debug
+-- line carries the per-suspension detail when the TD category is enabled.
+local function suspendMirrors(frame, reg, why)
+    if reg.suspended then return end
+    reg.suspended = true
+    registerMirrorRegen(frame)
+    if not Render._mirrorSuspendWarned then
+        Render._mirrorSuspendWarned = true
+        DF:DebugWarn("TD", "mirror write denied — AD text colour covers frozen until combat ends")
+    end
+    DF:Debug("TD", "mirror write denied (%s) — '%s' covers suspended until combat ends (unit=%s)",
+        tostring(why), tostring(reg.category), tostring(frame.unit))
+end
+
+-- One guarded mirror write. `m` is the region the write targets (the
+-- IsForbidden probe); `fn` is pcall'ed with the args that follow, so both
+-- method-style writes (m.SetText, m, ...) and DF:SafeSetFont
+-- (DF.SafeSetFont, DF, m, ...) take the same allocation-free form.
+local function mirrorWrite(frame, reg, m, fn, ...)
+    if reg.suspended then return false end
+    if m.IsForbidden and m:IsForbidden() then
+        suspendMirrors(frame, reg, "IsForbidden")
+        return false
+    end
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        suspendMirrors(frame, reg, err)
+        return false
+    end
+    return true
+end
+
+-- Best-effort hide for a mirror whose REGISTRY is being discarded (parent
+-- swap / DisableMirrors / Teardown). No latch: the registry will never be
+-- written again, so there is nothing to suspend — and a denied Hide just
+-- means the parent chain takes the cover down with the slot instead.
+local function retireMirror(m)
+    if m.IsForbidden and m:IsForbidden() then return end
+    pcall(m.Hide, m)
+    pcall(m.ClearAllPoints, m)
+end
+
+-- Feed one rendered element to every matching mirror (called from updateOne
+-- with the element's resolved appearance + the exact safe text just set on
+-- the real FontString). A registered-but-no-longer-matching mirror (the user
+-- re-typed a group's items) is hidden so it can't linger as a stale cover.
+-- Every touch of a mirror in here is a guarded write (see MIRROR WRITE GUARDS
+-- above): once a mirror has materialized this runs on EVERY render whether or
+-- not the aura is up, so in-combat denial is the chained shape's NORMAL case,
+-- not an edge.
+local function mirrorElement(frame, elem, fs, app, safeText)
+    for _, reg in pairs(frame._tdMirrors) do
+        if reg.suspended then
+            -- Latched: no writes of any kind until the regen drain clears it.
+        elseif mirrorCategoryMatches(elem, reg.category) then
+            local m = reg.byId[elem.id]
+            if not m then
+                -- Guard the CREATE as a write too: the parent is the aura-slot
+                -- child, and materializing a child on a denied subtree is as
+                -- refusable as any setter. A mirror that fails any of its
+                -- creation-time writes is NOT stored — byId entries skip
+                -- SetAllPoints/SetTextColor on later passes, so storing a
+                -- half-built one would strand it unanchored/uncoloured for
+                -- good. The orphan FontString (no anchors, no text) renders
+                -- nothing and is at most one per registry per combat — the
+                -- latch stops repeats.
+                local parent = reg.parent
+                if parent.IsForbidden and parent:IsForbidden() then
+                    suspendMirrors(frame, reg, "parent forbidden")
+                else
+                    local ok, created = pcall(parent.CreateFontString, parent, nil, "OVERLAY")
+                    if not ok then
+                        suspendMirrors(frame, reg, created)
+                    else
+                        local c = reg.color
+                        -- anchors track the real text render-side
+                        if mirrorWrite(frame, reg, created, created.SetAllPoints, created, fs)
+                            and mirrorWrite(frame, reg, created, created.SetTextColor, created,
+                                c.r, c.g, c.b, c.a or 1) then
+                            reg.byId[elem.id] = created
+                            m = created
+                        end
+                    end
+                end
+            end
+            if m then
+                -- Same setter, same resolved inputs -> identical rendering.
+                mirrorWrite(frame, reg, m, DF.SafeSetFont, DF, m, fontPath(app.font), app.fontSize, app.outline)
+                -- Same SafeText value the real FontString just received (secret
+                -- passthrough). SetShown only after SetText lands — never show
+                -- a cover whose text write was refused, and (☠) never Hide()
+                -- on failure either: the latch skip IS the failure path.
+                if mirrorWrite(frame, reg, m, m.SetText, m, safeText) then
+                    mirrorWrite(frame, reg, m, m.SetShown, m, fs:IsShown())
+                end
+            end
+        else
+            local m = reg.byId[elem.id]
+            if m then mirrorWrite(frame, reg, m, m.Hide, m) end
+        end
+    end
+end
+
+-- Post-render visibility pass: mirrors follow their real FontStrings' shown
+-- state (covers disabled/deleted elements and the master-off path — every
+-- hide funnels through here). Content/appearance are owned by mirrorElement.
+-- Guarded writes: a suspended registry is skipped whole, and the first denial
+-- inside the loop latches and stops the rest of that registry's writes.
+local function syncMirrors(frame)
+    local regs = frame._tdMirrors
+    if not regs then return end
+    local fss = frame._tdFontStrings
+    for _, reg in pairs(regs) do
+        if not reg.suspended then
+            for id, m in pairs(reg.byId) do
+                local fs = fss and fss[id]
+                if fs then
+                    mirrorWrite(frame, reg, m, m.SetShown, m, fs:IsShown())
+                else
+                    mirrorWrite(frame, reg, m, m.Hide, m)
+                end
+                if reg.suspended then break end
+            end
+        end
+    end
+end
+
+-- ============================================================
 -- RENDER ONE ELEMENT
 -- ============================================================
 
 -- Renders a single elem on a frame. Called per-element from UpdateFrame.
 -- source is a DataSource (Live or Mock).
 local function updateOne(frame, elem, source, globalDefaults, enabledById)
-    DF:Debug("TD", "updateOne: id=%s type=%s enabled=%s",
-        tostring(elem.id), tostring(elem.contentType), tostring(elem.enabled))
+    -- ☠ (Removed) a per-ELEMENT entry trace logging id/type/enabled. It was the largest
+    -- single source of log volume in the addon and reported nothing the element's own
+    -- config does not already say -- an entry marker, never an outcome.
+    --
+    -- Measured before removal: renders are driven from DF:UpdateHealthFast, so per unit
+    -- per health tick, and one render emitted 2 + E lines for E elements. A 20-frame raid
+    -- at three elements each is 100 lines per render and thousands per second sustained --
+    -- the 10,000-line buffer overwrote itself in under two seconds, so enabling TD
+    -- destroyed the trace it was enabled to capture.
+    --
+    -- The guard was right and is not the lesson; the line was. Render:UpdateFrame already
+    -- reports the unit and element COUNT once per frame, and the outcome detail lives
+    -- further down this function where it earns its cost.
     if not elem.enabled then
         local existing = frame._tdFontStrings and frame._tdFontStrings[elem.id]
         if existing then existing:Hide() end
         return
     end
     local fs = acquireFontString(frame, elem)
-    applyAppearance(fs, frame, elem, globalDefaults)
+    local app = applyAppearance(fs, frame, elem, globalDefaults)
     applyPosition(fs, frame, elem, frame._tdFontStrings, enabledById)
     -- Apply class color if requested
     if fs._useClassColor then
         local token = source:GetClassToken()
         local color = token and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
         if color then
-            local app = resolveAppearance(elem, globalDefaults)
+            -- Reuse the appearance applyAppearance already resolved above: same elem,
+            -- same globalDefaults, same deterministic function. This used to re-resolve
+            -- the whole thing just to read one alpha, which is a wasted table (up to
+            -- four) per class-coloured element per tick -- resolveAppearance is #2 in
+            -- every combat trace.
             fs:SetTextColor(color.r, color.g, color.b, (app.color and app.color.a) or 1)
         end
     end
@@ -218,8 +505,13 @@ local function updateOne(frame, elem, source, globalDefaults, enabledById)
         fs:SetTextColor(ov.r, ov.g, ov.b, ov.a or 1)
     end
     local text = getResolver():Resolve(elem, source)
-    fs:SetText(getMS().SafeText(text))
+    local safeText = getMS().SafeText(text)
+    fs:SetText(safeText)
     fs:Show()
+    -- AD mirrors: feed the coloured cover the SAME resolved appearance + text.
+    if frame._tdMirrors then
+        mirrorElement(frame, elem, fs, app, safeText)
+    end
 end
 
 -- ============================================================
@@ -238,15 +530,22 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
         DF:Debug("TD", "Render:UpdateFrame: nil frame or tdDB (isPreview=%s)", tostring(isPreview))
         return
     end
-    DF:Debug("TD", "Render:UpdateFrame: unit=%s hint=%s isPreview=%s enabled=%s elements=%d",
-        tostring(frame.unit), tostring(hint), tostring(isPreview),
-        tostring(tdDB.enabled), #(tdDB.elements or {}))
+    -- ☠ GUARDED — and note the `or {}` in the length: unguarded, that allocated a
+    -- THROWAWAY TABLE on every call, purely to take a count for a line that was
+    -- then dropped. Per frame, per render, with TD logging off. The four tostring()
+    -- calls were the cheaper half of the problem.
+    if DF:DebugActive("TD") then
+        DF:Debug("TD", "Render:UpdateFrame: unit=%s hint=%s isPreview=%s enabled=%s elements=%d",
+            tostring(frame.unit), tostring(hint), tostring(isPreview),
+            tostring(tdDB.enabled), #(tdDB.elements or {}))
+    end
     if not isPreview and not tdDB.enabled then
         DF:Debug("TD", "Render:UpdateFrame: master toggle OFF, hiding all fontstrings")
         -- Master toggle off (live mode only) — hide all FontStrings
         if frame._tdFontStrings then
             for _, fs in pairs(frame._tdFontStrings) do fs:Hide() end
         end
+        syncMirrors(frame)   -- mirrors follow their (now hidden) real FontStrings
         return
     end
     hint = hint or "all"
@@ -263,9 +562,15 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
             acquireFontString(frame, elem)
         end
     end
+    -- `hint` is either a single category string, "all", or -- from the coalescing
+    -- wrapper -- a SET of categories accumulated over one frame. The table branch is
+    -- last so the single-string callers (Preview, and any direct
+    -- RenderTextDesignerNow) keep the exact comparison they always had.
+    local hintIsSet = type(hint) == "table"
     for _, elem in ipairs(tdDB.elements or {}) do
         local elemHint = CONTENT_HINTS[elem.contentType]
-        if hint == "all" or elemHint == "all" or elemHint == hint then
+        if hint == "all" or elemHint == "all" or elemHint == hint
+            or (hintIsSet and hint[elemHint]) then
             updateOne(frame, elem, source, globalDefaults, enabledScratch)
         end
     end
@@ -276,12 +581,12 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
     -- are intentionally left in place so a subsequent add reusing the id
     -- recovers the same FontString instead of leaking another one.
     if frame._tdFontStrings then
-        local liveIds = {}
+        wipe(liveIdScratch)
         for _, elem in ipairs(tdDB.elements or {}) do
-            liveIds[elem.id] = true
+            liveIdScratch[elem.id] = true
         end
         for id, fs in pairs(frame._tdFontStrings) do
-            if not liveIds[id] then
+            if not liveIdScratch[id] then
                 fs:Hide()
             end
         end
@@ -314,6 +619,59 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
             ov:SetAlpha(1)
         end
     end
+
+    -- Aura Designer mirrors: replay this render onto every registered mirror
+    -- (all hides in the pass have landed by now, so visibility copies clean).
+    syncMirrors(frame)
+end
+
+-- ============================================================
+-- AURA DESIGNER MIRROR API
+-- ============================================================
+
+-- Enable colour-by-cover mirrors for a category ("name"/"health"). parent is
+-- the AD-owned region (an aura-slot child — its secret visibility gates the
+-- cover); color is the AD override colour. Re-calling with a new colour
+-- restamps live mirrors; a new parent (container rebuilt) drops the old
+-- mirrors and materializes fresh ones on the next sync.
+function Render:EnableMirrors(frame, category, parent, color)
+    if not (frame and category and parent and color) then return end
+    frame._tdMirrors = frame._tdMirrors or {}
+    local reg = frame._tdMirrors[category]
+    if reg and reg.parent ~= parent then
+        -- Old mirrors sit on the outgoing slot subtree, which may already be
+        -- denied — retire best-effort, never trust the writes.
+        for _, m in pairs(reg.byId) do retireMirror(m) end
+        reg = nil
+    end
+    if not reg then
+        reg = { category = category, parent = parent, color = color, byId = {} }
+        frame._tdMirrors[category] = reg
+    else
+        reg.color = color
+        for _, m in pairs(reg.byId) do
+            mirrorWrite(frame, reg, m, m.SetTextColor, m, color.r, color.g, color.b, color.a or 1)
+            if reg.suspended then break end
+        end
+    end
+    syncMirrors(frame)
+    -- MATERIALIZE: mirrors are only created when their element RENDERS
+    -- (mirrorElement inside updateOne) — but some categories rarely re-render
+    -- on their own (a name element only re-renders on roster/edit, unlike
+    -- health, which ticks constantly). If this registry has no mirrors yet,
+    -- force one category-hinted render so the covers exist immediately
+    -- instead of waiting for an organic re-render that may never come.
+    if next(reg.byId) == nil and DF.UpdateTextDesigner then
+        DF:UpdateTextDesigner(frame, category)
+    end
+end
+
+function Render:DisableMirrors(frame, category)
+    local regs = frame and frame._tdMirrors
+    local reg = regs and regs[category]
+    if not reg then return end
+    for _, m in pairs(reg.byId) do retireMirror(m) end
+    regs[category] = nil
 end
 
 -- Tears down all FontStrings on a frame (mode switch, profile change).
@@ -327,6 +685,12 @@ function Render:Teardown(frame)
         end
         wipe(frame._tdFontStrings)
     end
+    if frame._tdMirrors then
+        for _, reg in pairs(frame._tdMirrors) do
+            for _, m in pairs(reg.byId) do retireMirror(m) end
+        end
+        frame._tdMirrors = nil
+    end
     if frame._tdOverlay then
         frame._tdOverlay:Hide()
         frame._tdOverlay:ClearAllPoints()
@@ -336,7 +700,11 @@ end
 
 -- For Phase C: called from existing update functions to refresh TD elements
 -- on a unit frame. Phase B leaves this stubbed — Phase C will populate it.
-function DF:UpdateTextDesigner(frame, hint)
+-- SYNCHRONOUS render. This is the original UpdateTextDesigner body; the name it used
+-- to have is now the COALESCING wrapper below, which is what callers should use.
+-- Call this directly only when the FontStrings must be correct before the next line
+-- of Lua runs -- nothing in DF needs that today.
+function DF:RenderTextDesignerNow(frame, hint)
     if not frame then
         DF:Debug("TD", "UpdateTextDesigner: no frame")
         return
@@ -353,6 +721,20 @@ function DF:UpdateTextDesigner(frame, hint)
         DF:Debug("TD", "UpdateTextDesigner: skipping pet frame %s", tostring(frame.unit))
         return
     end
+    -- MEMORY TEST (enableTextDesigner): TD re-renders every element on every frame
+    -- on every health tick, so it is the one system worth isolating on its own.
+    -- Tear the FontStrings/mirrors down once on the transition rather than just
+    -- skipping, so the memory reading actually moves.
+    if DF:MemTestDisabled("enableTextDesigner") then
+        if not frame.dfTDMemTestCleared then
+            frame.dfTDMemTestCleared = true
+            if DF.TextDesigner and DF.TextDesigner.Render then
+                DF.TextDesigner.Render:Teardown(frame)
+            end
+        end
+        return
+    end
+    frame.dfTDMemTestCleared = nil
     local db = DF:GetFrameDB(frame)
     if not db then
         DF:Debug("TD", "UpdateTextDesigner: no db for frame.unit=%s", tostring(frame.unit))
@@ -363,10 +745,15 @@ function DF:UpdateTextDesigner(frame, hint)
         DF:Debug("TD", "UpdateTextDesigner: no resolved textDesigner preset for unit=%s", tostring(frame.unit))
         return
     end
-    DF:Debug("TD", "UpdateTextDesigner: unit=%s hint=%s enabled=%s elements=%d",
-        tostring(frame.unit), tostring(hint),
-        tostring(tdDB.enabled),
-        tdDB.elements and #tdDB.elements or -1)
+    -- Guarded: this runs per unit per health tick in combat, and the argument list
+    -- walks the element array for its length plus three tostrings. DF:Debug drops
+    -- the line when TD is filtered off, but the CALLER builds the args first.
+    if DF:DebugActive("TD") then
+        DF:Debug("TD", "UpdateTextDesigner: unit=%s hint=%s enabled=%s elements=%d",
+            tostring(frame.unit), tostring(hint),
+            tostring(tdDB.enabled),
+            tdDB.elements and #tdDB.elements or -1)
+    end
 
     -- Test frames: use the per-unit Test data source and gate on the test-mode
     -- toggle (db.testShowTextDesigner) rather than the live master toggle. Like
@@ -389,6 +776,97 @@ function DF:UpdateTextDesigner(frame, hint)
 end
 
 -- ============================================================
+-- RENDER COALESCING
+-- ============================================================
+-- ☠ THE SHAPE OF THE PROBLEM, so nobody "optimises" the wrong half again.
+-- Per-element hint filtering already existed (see the CONTENT_HINTS gate in
+-- Render:UpdateFrame), and the per-resolve cost is already at the floor:
+-- resolveAppearance is pooled, ApplyHighlightStyle early-outs, and
+-- RESOLVERS.hp_current is IRREDUCIBLE because UnitHealth boxes a secret per call.
+-- There is no fat leaf left. The remaining cost is simply that we RENDER TOO OFTEN --
+-- health, power, range and threat can each fire for the same unit inside a single
+-- frame, and each one previously ran the whole pipeline: GetFrameDB,
+-- ResolveTextDesigner, the enabled/acquire sweep, the delete sweep, the OOR block.
+--
+-- So: mark dirty, render ONCE per frame with the union of the hints asked for. A
+-- unit that gets four different hints in one frame now costs one render instead of
+-- four, and a hint union still resolves strictly fewer elements than "all".
+--
+-- The visible cost is that text lands up to one frame (~16 ms) later. Nothing in DF
+-- reads a FontString's contents back after asking for an update, and no caller needs
+-- the render to have happened before its next statement.
+local tdBufA, tdBufB = {}, {}
+local tdPending = tdBufA        -- frame -> "all" | { [hint] = true }
+local tdSetPool = {}            -- recycled hint sets; steady state allocates nothing
+local tdDriver
+
+local function tdFlush()
+    -- ☠ DOUBLE BUFFER, not "iterate and clear". A render can mark another frame
+    -- dirty re-entrantly (the AD colour-override path calls back into
+    -- UpdateTextDesigner), and ADDING a key to the table being iterated is
+    -- undefined in Lua. New marks land in the other buffer and flush next frame.
+    local batch = tdPending
+    tdPending = (batch == tdBufA) and tdBufB or tdBufA
+    for frame, hint in pairs(batch) do
+        DF:RenderTextDesignerNow(frame, hint)
+        if type(hint) == "table" then
+            wipe(hint)
+            tdSetPool[#tdSetPool + 1] = hint
+        end
+    end
+    wipe(batch)
+end
+
+local function ensureTDDriver()
+    if not tdDriver then
+        tdDriver = CreateFrame("Frame")
+        tdDriver:Hide()
+        -- Hide FIRST: one flush per shown-frame, and tdFlush may re-Show us via a
+        -- re-entrant mark, which must schedule the NEXT frame rather than be undone.
+        tdDriver:SetScript("OnUpdate", function(self)
+            self:Hide()
+            tdFlush()
+        end)
+    end
+    tdDriver:Show()
+end
+
+-- Request a Text Designer render. Coalesced: several calls for one frame within the
+-- same frame collapse into a single render carrying the UNION of their hints.
+function DF:UpdateTextDesigner(frame, hint)
+    if not frame then
+        -- ☠ Named for THIS function. Both this and RenderTextDesignerNow emitted the
+        -- identical string, so the log could not say which of the two was called with no
+        -- frame -- the coalescing wrapper or the render itself, which are reached from
+        -- different callers and mean different things.
+        DF:Debug("TD", "UpdateTextDesigner (coalescing entry): no frame")
+        return
+    end
+    hint = hint or "all"
+    local cur = tdPending[frame]
+    if cur == "all" then return end          -- already maximal; nothing to widen
+    if hint == "all" then
+        if type(cur) == "table" then
+            wipe(cur)
+            tdSetPool[#tdSetPool + 1] = cur
+        end
+        tdPending[frame] = "all"
+    else
+        if cur == nil then
+            local n = #tdSetPool
+            if n > 0 then
+                cur, tdSetPool[n] = tdSetPool[n], nil
+            else
+                cur = {}
+            end
+            tdPending[frame] = cur
+        end
+        cur[hint] = true
+    end
+    ensureTDDriver()
+end
+
+-- ============================================================
 -- AURA DESIGNER COLOUR OVERRIDE
 -- AD's "Name Text" / "Health Text" indicators recolour the unit's text on aura
 -- presence. The legacy frame.nameText/healthText are retired (IsLegacyTextHidden
@@ -398,23 +876,54 @@ end
 -- recolours the live FontStrings immediately (and on each expiring-ticker tick).
 -- ============================================================
 
-function Render:SetAuraColorOverride(frame, category, color)
-    if not frame or not category or not color then return end
-    frame._tdAuraColor = frame._tdAuraColor or {}
-    frame._tdAuraColor[category] = color
-    if frame._tdFontStrings then
-        for _, fs in pairs(frame._tdFontStrings) do
-            if fs._tdCategory == category then
-                fs:SetTextColor(color.r, color.g, color.b, color.a or 1)
-            end
-        end
-    end
-end
 
-function Render:ClearAuraColorOverride(frame, category)
-    if not frame or not category then return end
-    if not (frame._tdAuraColor and frame._tdAuraColor[category] ~= nil) then return end
-    frame._tdAuraColor[category] = nil
-    -- Re-render this category so TD reapplies its normal / class colour.
-    DF:UpdateTextDesigner(frame, category)
+
+-- ============================================================
+-- DIAGNOSTICS — /df debug tdmirror
+-- Developer probe for the mirror engine ahead of the AD factory wiring:
+-- toggles ALWAYS-VISIBLE mirrors (magenta name / cyan health) on the
+-- player's frame. Validates the two things the feature stands on: the
+-- GetText->SetText secret passthrough (health text keeps ticking in combat
+-- with no error) and cover fidelity (the coloured copy sits glyph-perfect
+-- over the real text). Developer output: raw prints by design.
+-- ============================================================
+function DF:DebugTDMirror()
+    local target
+    local function findPlayer(frame)
+        if not target and frame and frame.unit == "player" then target = frame end
+    end
+    if DF.IteratePartyFrames then DF:IteratePartyFrames(findPlayer) end
+    if not target and DF.IterateRaidFrames then DF:IterateRaidFrames(findPlayer) end
+    if not target then
+        DF:Say("no player unit frame found")
+        return
+    end
+    if target._tdMirrorProbeOn then
+        target._tdMirrorProbeOn = nil
+        Render:DisableMirrors(target, "name")
+        Render:DisableMirrors(target, "health")
+        if target._tdMirrorProbeHolder then target._tdMirrorProbeHolder:Hide() end
+        DF:Say("probe OFF")
+        return
+    end
+    local holder = target._tdMirrorProbeHolder
+    if not holder then
+        holder = CreateFrame("Frame", nil, target._tdOverlay or target)
+        holder:SetAllPoints(target)
+        holder:SetFrameLevel(((target._tdOverlay and target._tdOverlay:GetFrameLevel())
+            or (target:GetFrameLevel() + 25)) + 5)
+        target._tdMirrorProbeHolder = holder
+    end
+    holder:Show()
+    target._tdMirrorProbeOn = true
+    Render:EnableMirrors(target, "name",   holder, { r = 1, g = 0, b = 1, a = 1 })
+    Render:EnableMirrors(target, "health", holder, { r = 0, g = 1, b = 1, a = 1 })
+    if DF.UpdateTextDesigner then DF:UpdateTextDesigner(target, "all") end
+    local o = DF:Out("Text Designer", "mirror probe on")
+    o:Line("Name should read MAGENTA, health CYAN, glyph-perfect over the real text,", "NEUTRAL")
+    o:Line("and health should still tick in combat.", "NEUTRAL")
+    o:Line("Needs Text Designer enabled with name and health elements.", "NEUTRAL")
+    -- NOT o:Hints("/df debug tdmirror"): a "More:" footer naming the command you just
+    -- ran reads as a bug. Toggles say so in words instead.
+    o:Line("Run /df debug tdmirror again to turn this off.", "NEUTRAL")
 end

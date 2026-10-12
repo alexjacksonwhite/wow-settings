@@ -211,6 +211,11 @@ L.autotalk_boss_desc = "Automatisch die NPC Dialogoptionen wählen, welche den B
 L.autotalk_generic_desc = "Automatisch die NPC Dialogoptionen wählen, welche die nächste Phase des Dungeons einleiten."
 L.autotalk_notice = "Automatisch mit NPC %s interagiert."
 
+-- Auto Player Choice
+L.autoPlayerChoice = "Automatische Spielerwahl"
+L.autoPlayerChoice_delve_power_desc = "Wählt automatisch Schätze wenn diese von Gegnern in der Tiefe fallengelassen werden."
+L.autoPlayerChoice_notice = "Automatische Wahl: %s"
+
 -- GUI notes
 L.intermissionOnly = "Nur Zwischenphase" -- A note to explain that a specific ability only happens during the intermission stage of a boss fight
 L.stage1Only = "Nur Phase 1" -- A note to explain that a specific ability only happens during stage 1 of a boss fight
@@ -238,16 +243,23 @@ L.otherDifficultiesNote = "Dieser Text wird für alle anderen Schwierigkeitsgrad
 L.debuffFailureNote = "Diesen Debuff erleidest Du wenn Du scheiterst"
 L.debuffFailureMoveFromExplosionNote = "Diesen Debuff erleidest Du wenn Du Dich nicht von der Explosion entfernst"
 L.debuffFailureInterruptNote = "Diesen Debuff erleidest Du wenn Du das Wirken des Zaubers |cFFFFFFFF%s|r nicht unterbrichst" -- This debuff will apply to you if you fail to interrupt the cast of SPELL_NAME
+L.debuffFailureMoveFromCastNote = "Diesen Debuff erleidest Du wenn Du nicht aus dem Zauber |cFFFFFFFF%s|r läufst" -- This debuff will apply to you if you fail to move out of the SPELL_NAME cast
+L.debuffFailureGroupSoakNote = "Diesen Debuff erleidest Du wenn Deine Gruppe |cFFFFFFFF%s|r nicht soakt" -- This debuff will apply to you if your group fails to soak SPELL_NAME
+L.debuffFailureSafeZoneNote = "Diesen Debuff erleidest Du wenn Du nicht in der sicheren Zone stehst"
+L.debuffHitByOtherPlayerNote = "Diesen Debuff erleidest Du wenn Du vom Zauber |cFFFFFFFF%s|r eines anderen Spielers getroffen wirst" -- This debuff will apply to you if you are hit by another player's SPELL_NAME
+L.debuffTargetedNote = "Diesen Debuff erleidest Du wenn Du das Ziel von |cFFFFFFFF%s|r bist" -- This debuff will apply to you if you are being targeted for SPELL_NAME
 L.preDebuffNote = "Dies ist ein Vor-Debuff, bevor der Haupt-Debuff auf Dich wirkt"
 L.mainDebuffNote = "Dies ist der hauptsächliche Debuff der auf Dich wirkt"
 L.postDebuffNote = "Diesen Debuff erleidest Du nachdem |cFFFFFFFF%s|r abläuft" -- This debuff will apply to you after OTHER_DEBUFF expires
 L.debuffUnderYouNote = "Diesen Debuff erleidest Du bei schlechter Positionierung" -- Usually when a player is standing in a pool of something bad, a debuff will apply to them
-L.debuffDotAfterCastNote = "Dieser Debuff ist ein DoT nach dem Abschluss des Zaubers |cFFFFFFFF%s|r" -- This debuff is a damage over time effect after the boss finishes casting SPELL_NAME
-L.debuffPossibleAfterCastNote = "Diesen Debuff kannst Du erleiden nachdem der Boss |cFFFFFFFF%s|r gewirkt hat" -- This debuff might apply to you after the boss finishes casting SPELL_NAME
-L.debuffTankAfterCastNote = "Diesen Debuff erleidet der Tank nachdem der Boss |cFFFFFFFF%s|r gewirkt hat" -- This debuff will apply to the tank after the boss finishes casting SPELL_NAME
+L.debuffDotAfterCastNote = "Dieser Debuff ist ein DoT nach dem Abschluss des Zaubers |cFFFFFFFF%s|r" -- This debuff is a damage over time effect after the SPELL_NAME cast
+L.debuffPossibleAfterCastNote = "Diesen Debuff kannst Du erleiden nach dem Abschluss des Zaubers |cFFFFFFFF%s|r" -- This debuff might apply to you after the SPELL_NAME cast
+L.debuffTankAfterCastNote = "Diesen Debuff erleidet der Tank nach dem Abschluss des Zaubers |cFFFFFFFF%s|r" -- This debuff will apply to the tank after the SPELL_NAME cast
+L.debuffGroupAfterCastNote = "Diesen Debuff erleidet die gesamte Gruppe nach dem Abschluss des Zaubers |cFFFFFFFF%s|r cast" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "Diesen Debuff erleidest Du wenn Du bewusst in die |cFFFFFFFF%s|r läufst" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
 L.debuffHitByCastNote = "Diesen Debuff erleidest Du wenn Du vom |cFFFFFFFF%s|r Zauber getroffen wirst" -- This debuff will apply to you if you are hit by the the SPELL_NAME_cast
 L.debuffAddsCast = "Diesen Debuff erleidest Du von |cFFFFFFFF%s|r" -- This debuff is applied to you by NPC_NAME
+L.debuffPickupNote = "Diesen Debuff erleidest Du nach Aufnehmen von |cFFFFFFFF%s|r" -- This debuff will apply to you if you pick up the OBJECT_NAME
 
 -- Common ability name replacements
 L.laser = "Laser" -- Used for abilities that act like a laser. Usually from the boss to a player, or, from the boss to a specific area
@@ -334,6 +346,7 @@ L.tentacle = "Tentakel" -- Used for bosses that summon tentacles
 L.tentacles = "Tentakel" -- Plural of L.tentacle
 L.vines = "Ranken" -- Short for any ability with the name "Vines" in it e.g. "Festering Vines" (1222088) or "Choking Vines" (238593)
 L.waves = "Wellen" -- Multiple waves of a bad ability coming from a boss, like waves in the ocean
+L.winds = "Winde" -- Short for any ability with the name "Winds" in it e.g. "Winds of Change" (381517)
 L.whelp = "Welpe" -- Short for Whelpling, a baby dragonkin (Dragon Whelp)
 L.whelps = "Welpen" -- Plural of L.whelp
 
@@ -379,3 +392,7 @@ L.tank_hit = "Tank Treffer" -- An attack that will only target the tank, usually
 L.tank_knockback = "Tank Rückstoß" -- Similar to L.knockback but only applies to tanks"
 L.tank_soak = "Tank Soak" -- Similar to L.soak but only applies to tanks
 L.tank_grip = "Tank Griff" -- When a boss grapples the tank towards them. We use "Grip" because of the Death Knight ability "Death Grip" (49576) but you can use "Grapple" if it makes more sense
+
+-- Aura Sections
+L.important = "Wichtig" -- High priority debuffs
+L.achievement = "Erfolg: \"%s\"" -- Debuff related to an achievement

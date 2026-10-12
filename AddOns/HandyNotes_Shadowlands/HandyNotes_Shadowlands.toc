@@ -1,6 +1,6 @@
-﻿## Interface: 120007
+## Interface: 120100
 ## Title: HandyNotes: Shadowlands
-## Version: 146
+## Version: 156
 ## Notes: Shadowlands Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

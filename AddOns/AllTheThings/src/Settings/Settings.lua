@@ -1,6 +1,9 @@
 local appName, app = ...
 local L = app.L;
 
+-- Module locals
+local filterSet = app.Modules.Filter.Set;
+
 -- Create the settings container.
 -- TODO: Investigate if this needs to be a frame or if it can be something else.
 local settings = CreateFrame("FRAME", appName .. "-Settings", InterfaceOptionsFramePanelContainer)
@@ -81,7 +84,7 @@ settings.RequiredForInsaneMode = {
 	Conduits = app.GameBuildVersion >= 100000,
 	Decor = app.GameBuildVersion >= 110207,
 	MountMods = app.GameBuildVersion >= 100000,
-	Exploration = app.IsClassic,	-- CRIEVE NOTE: For now, until Blizzard fixes their broken Retail version of the exploration API.
+	Exploration = app.GameBuildVersion < 100000,	-- CRIEVE NOTE: For now, until Blizzard adds an exploration API that doesn't suck
 	FirstCrafts = app.GameBuildVersion >= 100000,
 	FlightPaths = true,
 	Followers = app.GameBuildVersion >= 60000,
@@ -96,7 +99,7 @@ settings.RequiredForInsaneMode = {
 	RuneforgeLegendaries = app.GameBuildVersion >= 90000,
 	Titles = true,
 	Toys = true,
-	Transmog = app.GameBuildVersion >= 40000,
+	Transmog = app.GameBuildVersion >= 40000 or app.IsForever,
 	-- Expansion Filters
 	Classic = true,
 	TBC = app.GameBuildVersion >= 20000,
@@ -125,7 +128,7 @@ settings.RequiredForRankedMode = {
 	Reputations = true,
 	Titles = true,
 	Toys = true,
-	Transmog = app.GameBuildVersion >= 40000,
+	Transmog = app.GameBuildVersion >= 40000 or app.IsForever,
 	-- Expansion Filters
 	Classic = true,
 	TBC = app.GameBuildVersion >= 20000,
@@ -150,7 +153,7 @@ settings.RequiredForCoreMode = {
 	Illusions = app.GameBuildVersion >= 70000,
 	Mounts = true,
 	Toys = true,
-	Transmog = app.GameBuildVersion >= 40000,
+	Transmog = app.GameBuildVersion >= 40000 or app.IsForever,
 	-- Expansion Filters
 	Classic = true,
 	TBC = app.GameBuildVersion >= 20000,
@@ -283,11 +286,11 @@ local GeneralSettingsBase = {
 		["Thing:AzeriteEssences"] = app.GameBuildVersion >= 80000,
 		["Thing:BattlePets"] = true,
 		["Thing:Campsites"] = app.GameBuildVersion >= 110100,
-		["Thing:CharacterUnlocks"] = app.IsRetail,	-- CRIEVE NOTE: This class might be up to the chopping block with a thing I have on my todo list. I'll leave it for now.
+		["Thing:CharacterUnlocks"] = true,
 		["Thing:Conduits"] = app.GameBuildVersion >= 100000,
 		["Thing:Decor"] = app.GameBuildVersion >= 110207,
 		["Thing:MountMods"] = app.GameBuildVersion >= 100000,
-		["Thing:Exploration"] = app.IsClassic,	-- CRIEVE NOTE: For now, until Blizzard fixes their broken Retail version of the exploration API.
+		["Thing:Exploration"] = app.GameBuildVersion < 100000,	-- CRIEVE NOTE: For now, until Blizzard adds an exploration API that doesn't suck
 		["Thing:FirstCrafts"] = app.GameBuildVersion >= 100000,
 		["Thing:FlightPaths"] = true,
 		["Thing:Followers"] = app.GameBuildVersion >= 60000,
@@ -304,9 +307,7 @@ local GeneralSettingsBase = {
 		["Thing:RuneforgeLegendaries"] = app.GameBuildVersion >= 90000,
 		["Thing:Titles"] = true,
 		["Thing:Toys"] = true,
-		["Thing:Transmog"] = app.GameBuildVersion >= 40000,
-		["Only:RWP"] = app.GameBuildVersion < 40000,
-		["Only:NotTrash"] = app.GameBuildVersion <= 40000,
+		["Thing:Transmog"] = app.GameBuildVersion >= 40000 or app.IsForever,
 		["Skip:AutoRefresh"] = false,
 		["Show:CompletedGroups"] = false,
 		["Show:CollectedThings"] = false,
@@ -345,10 +346,6 @@ local GeneralSettingsBase = {
 };
 local FilterSettingsBase = {
 	__index = app.Presets[app.Class] or app.Presets.ALL,
-};
-local TransmogPresets = app.PresetTransmogs or app.Presets;
-local TransmogFilterSettingsBase = {
-	__index = TransmogPresets[app.Class] or TransmogPresets.ALL,
 };
 local TooltipSettingsBase = {
 	__index = {
@@ -455,6 +452,11 @@ local TooltipSettingsBase = {
 		["c"] = true,
 		["r"] = true,
 		["u"] = true,
+		
+		-- TEMPORARY
+		["achID"] = true,
+		["creatureID"] = true,
+		["itemID"] = true,
 	},
 };
 local UnobtainableSettingsBase = {
@@ -474,13 +476,32 @@ if season > 0 then
 		UnobtainableSettingsBase.__index[1604] = true;
 	end
 	if season == 2 then	-- SOD
-		if app.GameBuildVersion >= 11502 then app.MaximumSkillLevel = 300;
-		elseif app.GameBuildVersion >= 11501 then app.MaximumSkillLevel = 225;
-		else app.MaximumSkillLevel = 150; end
+		-- SkillLevel
+		local maximumSkillLevel = 300;
+		if app.GameBuildVersion == 11501 then maximumSkillLevel = 225;
+		elseif app.GameBuildVersion <= 11500 then maximumSkillLevel = 150; end
+		if maximumSkillLevel < 300 then
+			-- Tell the General Page that we need a max skill level checkbox.
+			app.MaximumSkillLevel = maximumSkillLevel;
+			app.Modules.Filter.DefineToggleFilter("SkillLevel", false,
+			function(group)
+				return maximumSkillLevel >= (group.learnedAt or 0);
+			end);
+			
+			app.AddEventHandler("OnUpdateModeFilters", function(self)
+				if self:Get("Filter:BySkillLevel") and not self:Get("DebugMode") then
+					filterSet.SkillLevel(true)
+				else
+					filterSet.SkillLevel()
+				end
+			end)
+		end
 	end
 end
 
-local RawSettings;
+local RawSettings = setmetatable({}, { __index = function(t,key)
+	app.report("Performed Settings lookup prior to load",key)
+end})
 local function SetupRawSettings()
 	if not RawSettings.General then RawSettings.General = {} end
 	if not RawSettings.Tooltips then RawSettings.Tooltips = {} end
@@ -513,9 +534,7 @@ settings.Initialize = function(self)
 	local PerCharacter = app.LocalizeGlobal("AllTheThingsSettingsPerCharacter", true)
 	if PerCharacter then AllTheThingsSettingsPerCharacter = PerCharacter; end
 	if not PerCharacter.Filters then PerCharacter.Filters = {}; end
-	if not PerCharacter.TransmogFilters then PerCharacter.TransmogFilters = {}; end
 	setmetatable(PerCharacter.Filters, FilterSettingsBase);
-	setmetatable(PerCharacter.TransmogFilters, TransmogFilterSettingsBase);
 
 	-- force re-enable of optional filters which become not optional
 	-- (any filterID's here must be 'true' in all class presets)
@@ -527,11 +546,6 @@ settings.Initialize = function(self)
 	end
 
 	self:UpdateMode()
-	-- TODO: need to properly use other libraries to create minimap button if delayed...
-	-- but other addons only handle pre-existing minimap buttons when they load, so for now move back to the order it was
-	app.SetMinimapButtonSettings(
-		self:GetTooltipSetting("MinimapButton"),
-		self:GetTooltipSetting("MinimapSize"));
 
 	if settings.RefreshActiveInformationTypes then
 		settings.RefreshActiveInformationTypes()
@@ -551,6 +565,9 @@ settings.Initialize = function(self)
 
 	-- Remove obsolete Settings keys
 	settings:Set("ExpansionFilter:Enabled", nil)
+
+	-- Update Filters when initializing
+	app.HandleEvent("Settings.UpdateFilters")
 
 	app._SettingsRefresh = GetTimePreciseSec()
 	settings._Initialize = true
@@ -706,6 +723,7 @@ settings.ApplyProfile = function(self)
 	end
 
 	-- Ensure the window settings of this Profile are loaded
+	-- TODO: use Settings.OnApplyProfile event
 	if app.LoadSettingsForAllWindows then
 		app.LoadSettingsForAllWindows()
 	end
@@ -737,11 +755,11 @@ settings.GetWindowSettingsFromProfile = function(suffix, windowSettings)
 				windowSettings.relativePoint = point.PointRef
 				windowSettings.x = point.X
 				windowSettings.y = point.Y
-				windowSettings.width = points.Width
-				windowSettings.height = points.Height
 			end
+			windowSettings.width = points.Width
+			windowSettings.height = points.Height
+			windowSettings.visible = points.visible
 			windowSettings.isLocked = points.Locked
-			-- app.PrintTable(windowSettings)
 		end
 		local rBg, gBg, bBg, aBg, rBd, gBd, bBd, aBd = settings.GetWindowColors()
 		windowSettings.backdropColor = { rBg, gBg, bBg, aBg }
@@ -781,6 +799,7 @@ settings.SetWindowSettingsToProfile = function(suffix, windowSettings)
 	points.Width      = windowSettings.width
 	points.Height     = windowSettings.height
 	points.Locked     = windowSettings.isLocked
+	points.visible    = windowSettings.visible
 end
 settings.Get = function(self, setting)
 	return RawSettings.General[setting];
@@ -796,38 +815,28 @@ settings.GetDefaultFilter = function(self, filterID)
 	return FilterSettingsBase.__index[filterID]
 end
 local RawFilters
-local function SetRawFilters(changedSetting)
-	if changedSetting and changedSetting ~= "Profile:StoreFilters" then return end
-	if settings:Get("Profile:StoreFilters") then
-		RawFilters = RawSettings.Filters
-	else
-		RawFilters = AllTheThingsSettingsPerCharacter.Filters
-	end
+local function SetRawFilters()
+	RawFilters = RawSettings.Filters
 end
 -- TODO: maybe later we can use OnSettingChanged to trigger UpdateMode when needed by the setting
 -- instead of having UpdateMode tacked into a thousand individual checkboxes and buttons
 -- app.AddEventHandler("OnSettingChanged", SetRawFilters);
-app.AddEventHandler("OnSettingsNeedsRefresh", SetRawFilters);
-app.AddEventHandler("OnLoad", SetRawFilters)
-settings.ResetFilters = function(self)
+-- app.AddEventHandler("OnSettingsNeedsRefresh", SetRawFilters);
+app.AddEventHandler("Settings.OnApplyProfile", SetRawFilters)
+settings.ResetFilters = function(self, expected)
 	wipe(RawFilters)
-	settings:UpdateMode(1)
+	if expected and type(expected) == "table" then
+		for k,v in next,expected do
+			RawFilters[k] = v
+		end
+	end
 end
 settings.GetFilter = function(self, filterID)
 	return RawFilters[filterID];
 end
-settings.GetFilterForTransmogBase = function(self, filterID)
-	return app.PresetTransmogs.ALL[filterID];
-end
-settings.GetFilterForTransmog = function(self, filterID)
-	return AllTheThingsSettingsPerCharacter.TransmogFilters[filterID];
-end
 settings.SetFilter = function(self, filterID, value)
 	RawFilters[filterID] = value;
 	settings:UpdateMode(1);
-end
-settings.GetRawFilters = function(self)
-	return RawFilters;
 end
 settings.GetRawSettings = function(self, name)
 	return RawSettings[name];
@@ -872,10 +881,6 @@ settings.GetModeString = function(self)
 			mode = app.ClassName .. " " .. mode .. L.TITLE_MAIN_ONLY
 		else
 			mode = app.ClassName .. " " .. mode
-		end
-
-		if app.GameBuildVersion < 40000 and self:Get("Only:RWP") and self.Collectibles.Transmog then
-			mode = "RWP " .. mode;
 		end
 
 		local solo = not app.MODE_DEBUG_OR_ACCOUNT
@@ -929,13 +934,31 @@ settings.GetModeString = function(self)
 				solo = false
 			end
 		end
+		local hasAllInsaneFilters = true
+		if not settings:Get("Profile:DefaultFilters") then
+			if settings:Get("AccountMode") then
+				for filterID, v in pairs(app.EquipmentFilters) do
+					if not settings:GetFilter(filterID) then
+						hasAllInsaneFilters = false
+						break
+					end
+				end
+			else
+				for filterID in pairs(app.Presets[app.Class]) do
+					if not settings:GetFilter(filterID) then
+						hasAllInsaneFilters = false
+						break
+					end
+				end
+			end
+		end
 		if thingCount == 0 then
 			mode = L.TITLE_NONE_THINGS .. mode;
 		elseif thingCount == 1 then
 			mode = things[1] .. L.TITLE_ONLY .. mode;
 		elseif thingCount == 2 then
 			mode = things[1] .. " + " .. things[2] .. L.TITLE_ONLY .. mode;
-		elseif insaneCount == insaneTotalCount then
+		elseif insaneCount == insaneTotalCount and hasAllInsaneFilters then
 			-- only Insane if not hiding anything!
 			if settings:NonMode() then
 				-- don't add Insane :)
@@ -1026,10 +1049,28 @@ settings.GetShortModeString = function(self)
 				solo = false
 			end
 		end
+		local hasAllInsaneFilters = true
+		if not settings:Get("Profile:DefaultFilters") then
+			if settings:Get("AccountMode") then
+				for filterID, v in pairs(app.EquipmentFilters) do
+					if not settings:GetFilter(filterID) then
+						hasAllInsaneFilters = false
+						break
+					end
+				end
+			else
+				for filterID in pairs(app.Presets[app.Class]) do
+					if not settings:GetFilter(filterID) then
+						hasAllInsaneFilters = false
+						break
+					end
+				end
+			end
+		end
 		local style = ""
 		if thingCount == 0 then
 			style = "N"
-		elseif insaneCount == insaneTotalCount then
+		elseif insaneCount == insaneTotalCount and hasAllInsaneFilters then
 			-- only Insane if not hiding anything!
 			if settings:NonMode() then
 				-- don't add Insane :)
@@ -1286,7 +1327,9 @@ ATTSettingsPanelMixin = {
 		self:RegisterObject(cb);
 		if OnClick then cb:SetScript("OnClick", OnClick) end
 		cb.OnRefresh = OnRefresh or cb.OnRefreshCheckedDisabled
-		cb.Text:SetText(text)
+		if text ~= "" then
+			cb.Text:SetText(" "..text)
+		end
 		cb.Text:SetScale(1.3)
 		cb.Text:SetWordWrap(false)
 		cb:SetHitRectInsets(0,0 - cb.Text:GetUnboundedStringWidth(),0,0);
@@ -1479,10 +1522,13 @@ settings.Helpers = {
 		SetScript_OnValueChanged = function(self)
 			self:SetScript("OnValueChanged", function(self, newValue)
 				if self.oldValue ~= newValue then
-					self.oldValue = newValue
 					local shortVal = self.__FORMAT:format(newValue)
+					if self.oldValue then
+						-- only trigger the settings update if a value had already been set
+						settings:SetTooltipSetting(self.__KEY, tonumber(shortVal))
+					end
+					self.oldValue = newValue
 					self.Label:SetText(shortVal)
-					settings:SetTooltipSetting(self.__KEY, tonumber(shortVal))
 					if self.__OnValueChanged then
 						self:__OnValueChanged()
 					end
@@ -1547,7 +1593,7 @@ settings.CreateOptionsPage = function(self, text, parentCategory, isRootCategory
 	title:SetScale(1.5);
 
 	local version = subcategory:CreateHeaderLabel(app.Version);
-	version:SetPoint("TOPRIGHT", subcategory, "TOPRIGHT", -8, 0);
+	version:SetPoint("TOPRIGHT", subcategory, "TOPRIGHT", -4, 0);
 	version:SetJustifyH("RIGHT");
 
 	local separator = subcategory:CreateTexture(nil, "ARTWORK");
@@ -1568,12 +1614,16 @@ settings.CreateOptionsPage = function(self, text, parentCategory, isRootCategory
 		if not skipRefresh and settings.NeedsRefresh then settings:UpdateMode("FORCE"); end
 	end)
 	checkboxSkipAutoRefresh:SetATTTooltip(L.SKIP_AUTO_REFRESH_TOOLTIP);
-	checkboxSkipAutoRefresh:SetPoint("BOTTOMRIGHT", separator, "TOPRIGHT", -(checkboxSkipAutoRefresh.Text:GetWidth() * checkboxSkipAutoRefresh.Text:GetScale()), 0)
+	checkboxSkipAutoRefresh.Text:ClearAllPoints()
+	checkboxSkipAutoRefresh.Text:SetPoint("BOTTOMRIGHT", separator, "TOPRIGHT", 0, 8)
+	checkboxSkipAutoRefresh:ClearAllPoints()
+	checkboxSkipAutoRefresh:SetPoint("RIGHT", checkboxSkipAutoRefresh.Text, "LEFT", 0, 0)
 	return subcategory;
 end
 
 settings.SetAccountMode = function(self, accountMode)
 	self:Set("AccountMode", accountMode);
+	app.HandleEvent("Settings.UpdateFilters")
 	self:UpdateMode(1);
 end
 settings.ToggleAccountMode = function(self)
@@ -1583,6 +1633,48 @@ settings.ToggleAccountMode = function(self)
 		app.print(L.TITLE_ACCOUNT..L.MODE.."|R "..L.ENABLED..".")
 	else
 		app.print(L.TITLE_ACCOUNT..L.MODE.."|R "..L.DISABLED..".")
+	end
+end
+settings.ToggleFilters = function(self)
+	self:ForceRefreshFromToggle()
+	if settings:Get("Profile:DefaultFilters") then
+		settings:Set("Profile:DefaultFilters", false)
+		app.print(L.FILTERS_DEFAULT .. " " .. L.FILTERS_PAGE .. " " .. L.DISABLED)
+	else
+		settings:Set("Profile:DefaultFilters", true)
+		app.print(L.FILTERS_DEFAULT .. " " .. L.FILTERS_PAGE .. " " .. L.ENABLED)
+	end
+end
+settings.ActivateNextProfile = function(self)
+	if AllTheThingsProfiles and AllTheThingsProfiles.Profiles then
+		local profiles = {}
+		for key in pairs(AllTheThingsProfiles.Profiles) do
+			table.insert(profiles, { name = key })
+			if key == settings:GetProfile(true) then
+				currentProfile = #profiles
+			end
+		end
+		if #profiles >= 2 and currentProfile then
+			table.sort(profiles, function(a, b) return a.name < b.name end)
+			local currentProfile
+			for i, profile in ipairs(profiles) do
+				if profile.name == settings:GetProfile(true) then
+					currentProfile = i
+					break
+				end
+			end
+			local nextProfile = currentProfile % #profiles + 1
+			local announceProfile = settings:Get("Profile:ShowProfileLoadedMessage")
+			settings:Set("Profile:ShowProfileLoadedMessage", true)
+			settings:SetProfile(profiles[nextProfile].name)
+			settings:ApplyProfile()
+			settings:UpdateMode(1)
+			settings:Set("Profile:ShowProfileLoadedMessage", announceProfile)
+		else
+			app.print(L.SWITCH_NO_NEXT_PROFILE)
+		end
+	else
+		app.print(L.SWITCH_NO_NEXT_PROFILE)
 	end
 end
 settings.SetCompletionistMode = function(self, completionistMode)
@@ -1600,6 +1692,7 @@ settings.ToggleCompletionistMode = function(self)
 end
 settings.SetDebugMode = function(self, debugMode)
 	self:Set("DebugMode", debugMode);
+	app.HandleEvent("Settings.UpdateFilters")
 	if debugMode then
 		-- cache the current settings to re-apply after
 		settings:Set("Cache:CompletedGroups", settings:Get("Show:CompletedGroups"))
@@ -1708,7 +1801,6 @@ settings.SetThingTracking = function(self, force)
 end
 -- Updates various application settings and values based on toggled Settings, as well as the Mode name and Refreshes the Settings
 settings.UpdateMode = function(self, doRefresh)
-	local filterSet = app.Modules.Filter.Set;
 	if self:Get("Completionist") then
 		filterSet.ItemSource()
 	else
@@ -1737,11 +1829,6 @@ settings.UpdateMode = function(self, doRefresh)
 		filterSet.Trackable()
 
 		settings:SetThingTracking("Debug");
-		if app.IsClassic then
-			-- Modules
-			self.OnlyRWP = false;
-			self.OnlyNotTrash = false;
-		end
 	else
 		app.MODE_DEBUG = nil;
 		filterSet.Visible(true)
@@ -1770,7 +1857,7 @@ settings.UpdateMode = function(self, doRefresh)
 
 		if self:Get("AccountMode") then
 			app.MODE_ACCOUNT = true;
-			filterSet.FilterID()
+			filterSet.FilterID(true)
 			filterSet.Class()
 			filterSet.RequireSkill()
 			filterSet.MinReputation()
@@ -1799,10 +1886,9 @@ settings.UpdateMode = function(self, doRefresh)
 		else
 			filterSet.Event()
 		end
-		self.OnlyRWP = app.GameBuildVersion < 40000 and self:Get("Only:RWP");
-		self.OnlyNotTrash = app.IsClassic and self:Get("Only:NotTrash");
 	end
 	app.MODE_DEBUG_OR_ACCOUNT = app.MODE_DEBUG or app.MODE_ACCOUNT;
+	app.HandleEvent("OnUpdateModeFilters", self)
 
 	if self:Get("Show:CompletedGroups") then
 		filterSet.CompletedGroups()
@@ -1859,16 +1945,7 @@ settings.UpdateMode = function(self, doRefresh)
 	else
 		filterSet.Level()
 	end
-
-	if self:Get("Filter:BySkillLevel") and not self:Get("DebugMode") then
-		filterSet.SkillLevel(true)
-	else
-		filterSet.SkillLevel()
-	end
-	app:UnregisterEvent("TAXIMAP_OPENED")
-	if self:Get("Thing:FlightPaths") or self:Get("DebugMode") then
-		app:RegisterEvent("TAXIMAP_OPENED")
-	end
+	
 	self.Collectibles.Loot = self:Get("LootMode");
 
 	-- refresh forced from toggle
@@ -1939,6 +2016,5 @@ local function ConvertAutoOpenSettings()
 		app:GetWindow("WorldQuests"):SetShouldAutomaticallyOpen(true)
 		settings:SetTooltipSetting("Auto:WorldQuestsList", nil)
 	end
-	app.FunctionRunner.Run(app.RemoveEventHandler, ConvertAutoOpenSettings)
 end
-app.AddEventHandler("OnLoad", ConvertAutoOpenSettings)
+app.AddEventHandlerOnce("OnLoad", ConvertAutoOpenSettings)
