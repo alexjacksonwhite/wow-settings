@@ -6,9 +6,15 @@ keeping the copies accurate and the commits readable.
 
 | Path | Contents |
 |---|---|
-| `SavedVariables/` | Account-wide addon settings from `WTF/Account/<ACCOUNT>/SavedVariables` |
-| `AddOns/` | Addon folders from `Interface/AddOns` |
+| `_retail_/WTF/Account/IHATELALA/SavedVariables/` | Account-wide addon settings |
+| `_retail_/Interface/AddOns/` | Addon folders |
 | `sync.sh` | Copies both directories between a machine and this repo |
+
+The repo mirrors the game directory: one top-level folder per client flavor,
+named exactly like the folder in the WoW install (`_retail_`, `_classic_beta_`,
+and so on), holding the same `WTF` and `Interface` subpaths. A flavor folder is
+added when it has data to store. `sync.sh` handles `_retail_` only (`FLAVOR` at
+the top of the script).
 
 ## The sync script
 

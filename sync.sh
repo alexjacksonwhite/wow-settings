@@ -21,24 +21,32 @@ if [[ "$MODE" != "pull" && "$MODE" != "push" ]] || [[ "$PLATFORM" != "win" && "$
 fi
 
 # ----------------------------
+# Flavor and account (mirrors the game directory layout)
+# ----------------------------
+FLAVOR="_retail_"
+ACCOUNT="IHATELALA"
+SV_SUBPATH="WTF/Account/$ACCOUNT/SavedVariables"
+ADDONS_SUBPATH="Interface/AddOns"
+
+# ----------------------------
 # Local workspace paths (repo)
 # ----------------------------
-LOCAL_SV="./SavedVariables"
-LOCAL_ADDONS="./AddOns"
+LOCAL_SV="./$FLAVOR/$SV_SUBPATH"
+LOCAL_ADDONS="./$FLAVOR/$ADDONS_SUBPATH"
 
 # ----------------------------
 # Windows (Git Bash) paths
 # ----------------------------
-WIN_ROOT="/f/games/World of Warcraft/_retail_"
-WIN_ACCOUNT="IHATELALA"
-WIN_SV="$WIN_ROOT/WTF/Account/$WIN_ACCOUNT/SavedVariables"
-WIN_ADDONS="$WIN_ROOT/Interface/AddOns"
+WIN_ROOT="/f/games/World of Warcraft/$FLAVOR"
+WIN_SV="$WIN_ROOT/$SV_SUBPATH"
+WIN_ADDONS="$WIN_ROOT/$ADDONS_SUBPATH"
 
 # ----------------------------
 # Steam Deck placeholders (fill in)
 # ----------------------------
-DECK_SV="/home/deck/Games/World of Warcraft/_retail_/WTF/Account/IHATELALA/SavedVariables/"
-DECK_ADDONS="/home/deck/Games/World of Warcraft/_retail_/Interface/AddOns/"
+DECK_ROOT="/home/deck/Games/World of Warcraft/$FLAVOR"
+DECK_SV="$DECK_ROOT/$SV_SUBPATH/"
+DECK_ADDONS="$DECK_ROOT/$ADDONS_SUBPATH/"
 
 # ----------------------------
 # Copy helper (exists check + nicer errors)
