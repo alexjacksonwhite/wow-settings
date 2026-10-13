@@ -27,7 +27,8 @@ Add `--dry` (or `DRY=1` to `make`) to either command to list the files that diff
 between source and destination without copying anything. Under WSL, point
 `WIN_ROOT` at the `/mnt` path: `WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry`.
 
-`--sv-only` and `--addons-only` limit either command to one half. `push win`
+`--sv-only` and `--addons-only` limit either command to one half. `push mac --force`
+skips the check that refuses to run while WoW is open. `push win`
 copies `SavedVariables` only unless you pass `--addons-only`, which replaces each
 non-Blizzard addon folder on Windows whole; `push deck` copies both. Windows
 addons are otherwise owned outside this repo, the Deck's come from here. `mac` copies both and skips `Blizzard_*` addon folders, which the Mac install
@@ -42,10 +43,18 @@ under `WTF/Account/<ACCOUNT>/<Realm>/<Character>/`, plus account-level
 keybinds, action bars, per-character addon profiles, and UI layout, so those do
 **not** follow you between machines. Expect to redo them per machine.
 
-Copies are also additive (`cp -r`, no deletion, no conflict check). An addon
-deleted on one machine lives on in the repo and on the other machine. And a
-`push` from a stale checkout silently overwrites newer settings on the target:
-always `pull` from the machine you last played on before pushing anywhere.
+SavedVariables copies never delete files, so a file removed on one machine stays
+until removed by hand. Addon folders are the exception on `push win --addons-only`,
+`push deck`, and `push mac`: each is replaced whole.
+
+Before a `push` overwrites SavedVariables, the destination copy is saved to
+`.scratch/backups/<time>-<platform>/` (gitignored); restore by copying it back.
+`push` lists any target file that differs and is newer than the source as
+`[NEWER]` before overwriting it. `push mac` refuses to run while WoW is open;
+`--force` overrides that. After a push, the script compares the target to the
+source and exits 6 if anything still differs. A `push` from a stale checkout
+still overwrites newer settings on the target: always `pull` from the machine
+you last played on before pushing anywhere.
 
 ## From Windows to Steam Deck
 

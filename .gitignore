@@ -16,6 +16,7 @@ $RECYCLE.BIN/
 *.rej
 *.log
 .idea/
-.scratch/
+.scratch/*
+!.scratch/.gitkeep
 .env*
 !.env.template
