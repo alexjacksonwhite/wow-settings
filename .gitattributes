@@ -4,3 +4,22 @@
 
 # Shell scripts must stay LF or they will not run on the Steam Deck.
 *.sh text eol=lf
+
+# Binary assets: no line ending conversion, no textual diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.tga binary
+*.TGA binary
+*.blp binary
+*.BLP binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.TTF binary
+*.otf binary
+*.zip binary
+*.pdf binary

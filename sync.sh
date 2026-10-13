@@ -49,13 +49,23 @@ WIN_ROOT="/f/games/World of Warcraft"
 DECK_ROOT="/home/deck/Games/World of Warcraft"
 MAC_ROOT="/Applications/World of Warcraft"
 BLIZZARD_ADDON_GLOB="Blizzard_*"
+GITKEEP=".gitkeep"
 
 EXIT_NO_INSTALL=3
 EXIT_NOTHING_SYNCED=4
 
+# copy_dir_contents SRC DST: copies everything except a .gitkeep the destination did not already have.
 copy_dir_contents() {
   mkdir -p "$2"
+  if [ -e "$2/$GITKEEP" ]; then
+    cdc_had_keep=1
+  else
+    cdc_had_keep=0
+  fi
   cp -R "$1"/. "$2"/
+  if [ "$cdc_had_keep" = 0 ]; then
+    rm -f "${2:?}/$GITKEEP"
+  fi
 }
 
 # copy_addons SRC DST: replaces each addon folder whole and skips Blizzard's own.
@@ -64,6 +74,7 @@ copy_addons() {
   for ca_addon in "$1"/*/; do
     [ -d "$ca_addon" ] || continue
     ca_name="$(basename "$ca_addon")"
+    # shellcheck disable=SC2254
     case "$ca_name" in
       $BLIZZARD_ADDON_GLOB) continue ;;
     esac

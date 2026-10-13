@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: Shell lint (shellcheck)
+        language: system
+        entry: shellcheck -x --severity=warning
+        files: ^[^/]+\.sh$
+        types: [shell]
