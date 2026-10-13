@@ -22,6 +22,7 @@ local hiddenBubbles = {}
 local function HideBubbleForMsg(msg)
   C_Timer.After(0.025, function()
     for _, bubble in ipairs(C_ChatBubbles.GetAllChatBubbles()) do
+      ---@type table?
       local child = bubble:GetChildren()
       if child and child.String and child.String:GetText() == msg then
         child:SetAlpha(0)
@@ -99,3 +100,4 @@ fallback:SetScript("OnEvent", function(_, event, msg, npc)
 end)
 
 table.insert(CullFeatures, { module = "Delves", label = "Chat & Bubble Suppression", description = "Suppresses companion and nemesis chat text and bubbles in delves" })
+-- GENERATED, edit src/modules/delves.lua

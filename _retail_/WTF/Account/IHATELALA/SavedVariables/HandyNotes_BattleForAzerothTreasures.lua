@@ -1,50 +1,13 @@
 
 HandyNotes_BattleForAzerothTreasuresDB = {
 ["char"] = {
-["Danedrad - Sargeras"] = {
-["hidden"] = {
-[1462] = {
-[53003300] = true,
-[57002140] = true,
-[59806080] = true,
-[78203080] = true,
-[80902020] = true,
-[56905330] = true,
-[68354810] = true,
-[59606730] = true,
-[72965404] = true,
-[51205000] = true,
-[66505870] = true,
-[65605100] = true,
-[62802600] = true,
-[71204840] = true,
-[57206260] = true,
-[65202320] = true,
-[56103600] = true,
-},
-},
-},
-["Nachobolt - Turalyon"] = {
-["hidden"] = {
-[862] = {
-[49506526] = true,
-},
-},
-},
-["Danedrad - Turalyon"] = {
-["hidden"] = {
-[862] = {
-[53404465] = true,
-},
-},
-},
 ["Noodler - Turalyon"] = {
 ["hidden"] = {
 [896] = {
 [43808828] = true,
-[24304840] = true,
-[34966921] = true,
 [59557181] = true,
+[34966921] = true,
+[24304840] = true,
 },
 [895] = {
 [61786275] = true,
@@ -60,8 +23,8 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 [58608388] = true,
 [41302920] = true,
 [46003069] = true,
-[42807500] = true,
 [36692323] = true,
+[42807500] = true,
 },
 [1355] = {
 [80503190] = true,
@@ -82,38 +45,75 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 [40158608] = true,
 [59103040] = true,
 [79502720] = true,
-[55302720] = true,
+[47205500] = true,
 [49506450] = true,
-[38004930] = true,
+[52904980] = true,
 [36003960] = true,
+[69204020] = true,
 [71402370] = true,
-[58202200] = true,
-[52404200] = true,
-[38707440] = true,
 [56204360] = true,
+[38707440] = true,
+[52404200] = true,
 [67603460] = true,
 [34704350] = true,
 [28802910] = true,
-[26003230] = true,
+[64303350] = true,
 [85203860] = true,
 [28802900] = true,
-[37191919] = true,
+[26003230] = true,
 [56493390] = true,
-[80302980] = true,
-[48508740] = true,
+[63803260] = true,
+[34504050] = true,
 [43305810] = true,
 [64804060] = true,
 [61502290] = true,
+[48508740] = true,
 [37900604] = true,
-[34504050] = true,
-[63803260] = true,
-[64303350] = true,
+[80302980] = true,
+[37191919] = true,
 [39005930] = true,
 [64604700] = true,
 [74805320] = true,
-[69204020] = true,
-[52904980] = true,
-[47205500] = true,
+[58202200] = true,
+[38004930] = true,
+[55302720] = true,
+},
+},
+},
+["Danedrad - Sargeras"] = {
+["hidden"] = {
+[1462] = {
+[53003300] = true,
+[57002140] = true,
+[59806080] = true,
+[78203080] = true,
+[80902020] = true,
+[56905330] = true,
+[68354810] = true,
+[59606730] = true,
+[72965404] = true,
+[51205000] = true,
+[66505870] = true,
+[56103600] = true,
+[62802600] = true,
+[71204840] = true,
+[57206260] = true,
+[65202320] = true,
+[65605100] = true,
+},
+},
+},
+["Danedrad - Turalyon"] = {
+["hidden"] = {
+[862] = {
+[53404465] = true,
+},
+},
+},
+["Nachobolt - Turalyon"] = {
+["hidden"] = {
+[862] = {
+[49506526] = true,
 },
 },
 },
@@ -121,36 +121,36 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 ["profileKeys"] = {
 ["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
 ["Danedrad - Sargeras"] = "Danedrad - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
 ["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
-["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
 ["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
 ["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
 ["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
 ["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
-["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
 ["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Automaton - Sargeras"] = "Automaton - Sargeras",
 ["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
-["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
-["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
 ["Alderson - Turalyon"] = "Alderson - Turalyon",
-["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
 ["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
 ["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
 ["Noodler - Turalyon"] = "Noodler - Turalyon",
-["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
-["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
-["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
+["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Releyna - Turalyon"] = "Releyna - Turalyon",
 ["Helkeira - Sargeras"] = "Helkeira - Sargeras",
 ["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
-["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
-["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
-["Daneirin - Turalyon"] = "Daneirin - Turalyon",
-["Releyna - Turalyon"] = "Releyna - Turalyon",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
 ["Rahylan - Sargeras"] = "Rahylan - Sargeras",
 ["Bursday - Sargeras"] = "Bursday - Sargeras",
 ["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
@@ -158,40 +158,40 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
 ["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
-["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
 ["Danedrad - Turalyon"] = "Danedrad - Turalyon",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
 ["Questcomp - Sargeras"] = "Questcomp - Sargeras",
 ["Deletememog - Sargeras"] = "Deletememog - Sargeras",
-["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
-["Danebank - Sargeras"] = "Danebank - Sargeras",
 ["Danedrad - Illidan"] = "Danedrad - Illidan",
-["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
-["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Umknowm - Sargeras"] = "Umknowm - Sargeras",
 ["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
-["Swogranka - Sargeras"] = "Swogranka - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
 ["Reppanda - Sargeras"] = "Reppanda - Sargeras",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
 },
 ["profiles"] = {
 ["Edgedrad - Turalyon"] = {
 },
 ["Danedrad - Sargeras"] = {
-["tooltip_questid"] = true,
 ["show_treasure_filter"] = "all",
+["tooltip_questid"] = true,
 ["tooltip_charloot"] = false,
 },
-["Gimmemounta - Sargeras"] = {
+["Auraeaa - Sargeras"] = {
 },
-["Hoofgoofin - Sargeras"] = {
+["Gimmemounta - Sargeras"] = {
 },
 ["Judygemstne - Sargeras"] = {
 },
@@ -201,23 +201,24 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 },
 ["Dotemupdane - Sargeras"] = {
 },
-["Flexican - Turalyon"] = {
+["Awwuugaa - Sargeras"] = {
 },
 ["Dotemupdane - Turalyon"] = {
 },
-["Flexxican - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
+["show_treasure"] = false,
 },
 ["Automaton - Sargeras"] = {
 },
 ["Coachdrad - Tichondrius"] = {
 },
-["Awwuugaa - Sargeras"] = {
+["Flexican - Turalyon"] = {
 },
-["Yojimbosun - Turalyon"] = {
+["Supadane - Turalyon"] = {
 },
 ["Alderson - Turalyon"] = {
 },
-["Furdrad - Sargeras"] = {
+["Swogranka - Sargeras"] = {
 },
 ["Skullslapper - Sargeras"] = {
 },
@@ -237,10 +238,10 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 [13051] = true,
 [13028] = true,
 [13036] = true,
-[12995] = true,
+[13715] = false,
 [12587] = true,
-[12851] = true,
 [12944] = true,
+[12851] = true,
 [12942] = true,
 [13549] = true,
 [13836] = true,
@@ -253,14 +254,14 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 [13024] = true,
 [12939] = true,
 [12482] = true,
-[13715] = false,
+[12995] = true,
 },
 },
-["Daneyellsun - Sargeras"] = {
+["Furdrad - Sargeras"] = {
 },
-["Landfall - Mal'Ganis"] = {
+["Danedred - Sargeras"] = {
 },
-["Pvpracial - Sargeras"] = {
+["Releyna - Turalyon"] = {
 },
 ["Helkeira - Sargeras"] = {
 },
@@ -269,17 +270,17 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 },
 ["Danebankgear - Sargeras"] = {
 },
-["Earthenussy - Sargeras"] = {
+["Beardlotion - Sargeras"] = {
 },
 ["Meatballdrad - Sargeras"] = {
 },
-["Jessgemstone - Sargeras"] = {
+["Euclid - Sargeras"] = {
 },
 ["Ratdrad - Sargeras"] = {
 },
-["Daneirin - Turalyon"] = {
+["Dracodrad - Sargeras"] = {
 },
-["Releyna - Turalyon"] = {
+["Pvpracial - Sargeras"] = {
 },
 ["Rahylan - Sargeras"] = {
 },
@@ -295,31 +296,31 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 },
 ["Barcaner - Sargeras"] = {
 },
-["Beardlotion - Sargeras"] = {
+["Earthenussy - Sargeras"] = {
 },
-["Euclid - Sargeras"] = {
+["Jessgemstone - Sargeras"] = {
 },
-["Yesitisi - Sargeras"] = {
+["Daneling - Turalyon"] = {
+},
+["Danerecipes - Sargeras"] = {
 },
 ["Danedrad - Turalyon"] = {
-},
-["Hoofboy - Turalyon"] = {
 },
 ["Questcomp - Sargeras"] = {
 },
 ["Deletememog - Sargeras"] = {
 },
-["Daneyellsun - Turalyon"] = {
+["Danedrad - Illidan"] = {
 },
 ["Danebank - Sargeras"] = {
 },
-["Danedrad - Illidan"] = {
+["Daneyellsun - Turalyon"] = {
 },
-["Danerecipes - Sargeras"] = {
+["Hoofboy - Turalyon"] = {
 },
-["Daneling - Turalyon"] = {
+["Yesitisi - Sargeras"] = {
 },
-["Dracodrad - Sargeras"] = {
+["Daneirin - Turalyon"] = {
 },
 ["Daneyellsun - Illidan"] = {
 },
@@ -327,18 +328,17 @@ HandyNotes_BattleForAzerothTreasuresDB = {
 },
 ["Hagdrad - Sargeras"] = {
 },
-["Danedred - Sargeras"] = {
+["Landfall - Mal'Ganis"] = {
 },
-["Swogranka - Sargeras"] = {
+["Daneyellsun - Sargeras"] = {
 },
-["Supadane - Turalyon"] = {
+["Yojimbosun - Turalyon"] = {
 },
-["Edgemasters - Sargeras"] = {
-["show_treasure"] = false,
+["Flexxican - Sargeras"] = {
 },
 ["Reppanda - Sargeras"] = {
 },
-["Auraeaa - Sargeras"] = {
+["Hoofgoofin - Sargeras"] = {
 },
 },
 }

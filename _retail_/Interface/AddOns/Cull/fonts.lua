@@ -290,3 +290,4 @@ table.insert(CullFeatures, {
   label = "Font Replacement",
   description = "Replaces Blizzard font objects with Roboto Medium (UI) and Space Mono (chat)",
 })
+-- GENERATED, edit src/modules/fonts.lua

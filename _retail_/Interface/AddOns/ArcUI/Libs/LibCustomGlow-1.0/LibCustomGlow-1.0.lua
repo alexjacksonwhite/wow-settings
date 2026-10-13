@@ -5,8 +5,8 @@ https://www.wowace.com/projects/libbuttonglow-1-0
 
 -- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool
 
-local MAJOR_VERSION = "LibCustomGlow-1.0"
-local MINOR_VERSION = 21
+local MAJOR_VERSION = "ArcGlow-1.0"
+local MINOR_VERSION = 26
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
@@ -34,7 +34,12 @@ lib.startList = {}
 lib.stopList = {}
 
 local GlowParent = UIParent
-local GlowMaskPool = {
+-- Reuse existing pools from previous library version to prevent orphaned frames.
+-- When a newer version loads, frames created by the old version's pools still exist
+-- in the UI. If we create brand new pools, Release() can't find those old frames,
+-- causing "doesn't belong to this pool" errors and stuck glows.
+
+local GlowMaskPool = lib.GlowMaskPool or {
     createFunc = function(self)
         return self.parent:CreateMaskTexture()
     end,
@@ -77,7 +82,10 @@ local GlowMaskPool = {
         self.parent = parent
     end
 }
-GlowMaskPool:Init(GlowParent)
+if not lib.GlowMaskPool then
+    GlowMaskPool:Init(GlowParent)
+end
+lib.GlowMaskPool = GlowMaskPool
 
 local TexPoolResetter = function(pool,tex)
     local maskNum = tex:GetNumMaskTextures()
@@ -87,7 +95,7 @@ local TexPoolResetter = function(pool,tex)
     tex:Hide()
     tex:ClearAllPoints()
 end
-local GlowTexPool = CreateTexturePool(GlowParent ,"ARTWORK",7,nil,TexPoolResetter)
+local GlowTexPool = lib.GlowTexPool or CreateTexturePool(GlowParent ,"ARTWORK",7,nil,TexPoolResetter)
 lib.GlowTexPool = GlowTexPool
 
 local FramePoolResetter = function(framePool,frame)
@@ -118,12 +126,12 @@ local FramePoolResetter = function(framePool,frame)
     frame:Hide()
     frame:ClearAllPoints()
 end
-local GlowFramePool = CreateFramePool("Frame",GlowParent,nil,FramePoolResetter)
+local GlowFramePool = lib.GlowFramePool or CreateFramePool("Frame",GlowParent,nil,FramePoolResetter)
 lib.GlowFramePool = GlowFramePool
 
 local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoord,desaturated,frameLevel)
     key = key or ""
-	frameLevel = frameLevel or 8
+	frameLevel = frameLevel or 1
     if not r[name..key] then
         r[name..key] = GlowFramePool:Acquire()
         r[name..key]:SetParent(r)
@@ -151,7 +159,12 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
                 f.textures[i]:SetBlendMode("ADD")
             end
         end
-        f.textures[i]:SetVertexColor(color[1],color[2],color[3],color[4])
+        -- Handle both array format {r,g,b,a} and Color objects (for WoW 12.0 secret values)
+        if type(color) == "table" and color.GetRGBA then
+            f.textures[i]:SetVertexColor(color:GetRGBA())
+        else
+            f.textures[i]:SetVertexColor(color[1],color[2],color[3],color[4])
+        end
         f.textures[i]:Show()
     end
     while #f.textures>N do
@@ -456,13 +469,21 @@ lib.stopList["Autocast Shine"] = lib.AutoCastGlow_Stop
 local function ButtonGlowResetter(framePool,frame)
     frame:SetScript("OnUpdate",nil)
     local parent = frame:GetParent()
-    if parent._ButtonGlow then
-        parent._ButtonGlow = nil
+    if parent then
+        local key = frame._glowKey or ""
+        if parent["_ButtonGlow"..key] == frame then
+            parent["_ButtonGlow"..key] = nil
+        end
+        -- Backward compat: also clear legacy _ButtonGlow if it's us (key "")
+        if key == "" and parent._ButtonGlow == frame then
+            parent._ButtonGlow = nil
+        end
     end
+    frame._glowKey = nil
     frame:Hide()
     frame:ClearAllPoints()
 end
-local ButtonGlowPool = CreateFramePool("Frame",GlowParent,nil,ButtonGlowResetter)
+local ButtonGlowPool = lib.ButtonGlowPool or CreateFramePool("Frame",GlowParent,nil,ButtonGlowResetter)
 lib.ButtonGlowPool = ButtonGlowPool
 
 local function CreateScaleAnim(group, target, order, duration, x, y, delay)
@@ -535,14 +556,25 @@ end
 local function bgHide(self)
     if self.animOut:IsPlaying() then
         self.animOut:Stop()
-        ButtonGlowPool:Release(self)
+        if not self._arcReleased then
+            self._arcReleased = true
+            ButtonGlowPool:Release(self)
+        end
     end
 end
 
+-- ArcUI 12.1-forward fix: the AnimateTexCoords global was removed in 12.1 and moved
+-- to TextureUtil.AnimateTexCoords. Resolve whichever exists so the ants glow works on
+-- BOTH 12.0.7 (global) and 12.1 (TextureUtil). No behavior change on current live.
+local AnimateTexCoords = AnimateTexCoords or (TextureUtil and TextureUtil.AnimateTexCoords)
+
 local function bgUpdate(self, elapsed)
     AnimateTexCoords(self.ants, 256, 256, 48, 48, 22, elapsed, self.throttle);
+    -- ArcUI: skip alpha override when external forced alpha is active (secret-safe threshold curves)
+    if self._arcForceAlpha then return end
     local cooldown = self:GetParent().cooldown;
-    if(cooldown and cooldown:IsShown() and cooldown:GetCooldownDuration() > 3000) then
+    local duration = cooldown and cooldown:IsShown() and cooldown:GetCooldownDuration()
+    if((not issecretvalue or not issecretvalue(duration)) and duration and duration > 3000) then
         self:SetAlpha(0.5);
     else
         self:SetAlpha(1.0);
@@ -618,7 +650,13 @@ local function configureButtonGlow(f,alpha)
     CreateAlphaAnim(f.animOut, "ants",          1, 0.2, alpha, 0, nil, false)
     CreateAlphaAnim(f.animOut, "outerGlowOver", 2, 0.2, alpha, 0, nil, false)
     CreateAlphaAnim(f.animOut, "outerGlow",     2, 0.2, alpha, 0, nil, false)
-    f.animOut:SetScript("OnFinished", function(self) ButtonGlowPool:Release(self:GetParent())  end)
+    f.animOut:SetScript("OnFinished", function(self)
+        local glow = self:GetParent()
+        if not glow._arcReleased then
+            glow._arcReleased = true
+            ButtonGlowPool:Release(glow)
+        end
+    end)
 
     f:SetScript("OnHide", bgHide)
 end
@@ -648,25 +686,40 @@ local function noZero(num)
     end
 end
 
-function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
+function lib.ButtonGlow_Start(r,color,frequency,frameLevel,key,xOffset,yOffset)
     if not r then
         return
     end
-	frameLevel = frameLevel or 8;
+	frameLevel = frameLevel or 1;
+    key = key or ""
+    xOffset = xOffset or 0
+    yOffset = yOffset or 0
     local throttle
     if frequency and frequency > 0 then
         throttle = 0.25/frequency*0.01
     else
         throttle = 0.01
     end
-    if r._ButtonGlow then
-        local f = r._ButtonGlow
+    local glowRef = r["_ButtonGlow"..key]
+    if glowRef then
+        local f = glowRef
+        f._arcReleased = nil  -- Clear release guard (frame is active)
+        -- ARC FIX: ButtonGlowResetter Hide()s the frame on release, and nothing
+        -- here ever Show()d it again. A brand-new frame is shown by default, so
+        -- the FIRST glow worked and every one after a Stop came back from the
+        -- pool still hidden -- invisible, with no error. (PixelGlow/AutoCast
+        -- were unaffected; they never hide the frame in their resetters.)
+        f:Show()
         local width,height = r:GetSize()
+        local gw = width  * 1.4 + xOffset * 2
+        local gh = height * 1.4 + yOffset * 2
+        local ox = width  * 0.2 + xOffset
+        local oy = height * 0.2 + yOffset
         f:SetFrameLevel(r:GetFrameLevel()+frameLevel)
-        f:SetSize(width*1.4 , height*1.4)
-        f:SetPoint("TOPLEFT", r, "TOPLEFT", -width * 0.2, height * 0.2)
-        f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", width * 0.2, -height * 0.2)
-        f.ants:SetSize(width*1.4*0.85, height*1.4*0.85)
+        f:SetSize(gw, gh)
+        f:SetPoint("TOPLEFT",     r, "TOPLEFT",     -ox,  oy)
+        f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT",  ox, -oy)
+        f.ants:SetSize(gw * 0.85, gh * 0.85)
 		AnimIn_OnFinished(f.animIn)
 		if f.animOut:IsPlaying() then
             f.animOut:Stop()
@@ -677,17 +730,26 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
             for texture in pairs(ButtonGlowTextures) do
                 f[texture]:SetDesaturated(nil)
                 f[texture]:SetVertexColor(1,1,1)
-                local alpha = math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1), 1)
-                f[texture]:SetAlpha(alpha)
+                local ok, alpha = pcall(function()
+                    return math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1), 1)
+                end)
+                if ok then f[texture]:SetAlpha(alpha) end
                 updateAlphaAnim(f, 1)
             end
             f.color = false
         else
             for texture in pairs(ButtonGlowTextures) do
                 f[texture]:SetDesaturated(1)
-                f[texture]:SetVertexColor(color[1],color[2],color[3])
-                local alpha = math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1)*color[4], 1)
-                f[texture]:SetAlpha(alpha)
+                if type(color) == "table" and color.GetRGBA then
+                    local r, g, b = color:GetRGBA()
+                    f[texture]:SetVertexColor(r, g, b)
+                else
+                    f[texture]:SetVertexColor(color[1],color[2],color[3])
+                end
+                local ok, alpha = pcall(function()
+                    return math.min(f[texture]:GetAlpha()/noZero(f.color and f.color[4] or 1)*color[4], 1)
+                end)
+                if ok then f[texture]:SetAlpha(alpha) end
                 updateAlphaAnim(f,color and color[4] or 1)
             end
             f.color = color
@@ -695,18 +757,29 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
         f.throttle = throttle
     else
         local f, new = ButtonGlowPool:Acquire()
+        f._arcReleased = nil  -- Clear release guard (frame is active)
         if new then
             configureButtonGlow(f,color and color[4] or 1)
         else
             updateAlphaAnim(f,color and color[4] or 1)
         end
-        r._ButtonGlow = f
+        f._glowKey = key
+        r["_ButtonGlow"..key] = f
+        -- Backward compat: also set legacy _ButtonGlow for default key
+        if key == "" then
+            r._ButtonGlow = f
+        end
         local width,height = r:GetSize()
+        local gw = width  * 1.4 + xOffset * 2
+        local gh = height * 1.4 + yOffset * 2
+        local ox = width  * 0.2 + xOffset
+        local oy = height * 0.2 + yOffset
         f:SetParent(r)
         f:SetFrameLevel(r:GetFrameLevel()+frameLevel)
-        f:SetSize(width * 1.4, height * 1.4)
-        f:SetPoint("TOPLEFT", r, "TOPLEFT", -width * 0.2, height * 0.2)
-        f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", width * 0.2, -height * 0.2)
+        f:SetSize(gw, gh)
+        f:SetPoint("TOPLEFT",     r, "TOPLEFT",     -ox,  oy)
+        f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT",  ox, -oy)
+        f:Show()   -- ARC FIX: recycled pool frames come back hidden (see above)
         if not(color) then
             f.color = false
             for texture in pairs(ButtonGlowTextures) do
@@ -717,7 +790,12 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
             f.color = color
             for texture in pairs(ButtonGlowTextures) do
                 f[texture]:SetDesaturated(1)
-                f[texture]:SetVertexColor(color[1],color[2],color[3])
+                if type(color) == "table" and color.GetRGBA then
+                    local r, g, b = color:GetRGBA()
+                    f[texture]:SetVertexColor(r, g, b)
+                else
+                    f[texture]:SetVertexColor(color[1],color[2],color[3])
+                end
             end
         end
         f.throttle = throttle
@@ -725,26 +803,34 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
 
         f.animIn:Play()
 
-        if Masque and Masque.UpdateSpellAlert and (not r.overlay or not issecurevariable(r, "overlay")) then
-            local old_overlay = r.overlay
-            r.overlay = f
-            Masque:UpdateSpellAlert(r)
-            r.overlay = old_overlay
+        if Masque and Masque.UpdateSpellAlert then
+            Masque:UpdateSpellAlert(r, f)
         end
     end
 end
 
-function lib.ButtonGlow_Stop(r)
-    if r._ButtonGlow then
-        if r._ButtonGlow.animOut:IsPlaying() then
+function lib.ButtonGlow_Stop(r,key)
+    if not r then
+        return
+    end
+    key = key or ""
+    local f = r["_ButtonGlow"..key]
+    if f then
+        if f.animOut:IsPlaying() then
             -- Do nothing the animOut finishing will release
-        elseif r._ButtonGlow.animIn:IsPlaying() then
-            r._ButtonGlow.animIn:Stop()
-            ButtonGlowPool:Release(r._ButtonGlow)
+        elseif f.animIn:IsPlaying() then
+            f.animIn:Stop()
+            if not f._arcReleased then
+                f._arcReleased = true
+                ButtonGlowPool:Release(f)
+            end
         elseif r:IsVisible() then
-            r._ButtonGlow.animOut:Play()
+            f.animOut:Play()
         else
-            ButtonGlowPool:Release(r._ButtonGlow)
+            if not f._arcReleased then
+                f._arcReleased = true
+                ButtonGlowPool:Release(f)
+            end
         end
     end
 end
@@ -767,7 +853,7 @@ local function ProcGlowResetter(framePool, frame)
     end
 end
 
-local ProcGlowPool = CreateFramePool("Frame", GlowParent, nil, ProcGlowResetter)
+local ProcGlowPool = lib.ProcGlowPool or CreateFramePool("Frame", GlowParent, nil, ProcGlowResetter)
 lib.ProcGlowPool = ProcGlowPool
 
 local function InitProcGlow(f)
@@ -890,7 +976,7 @@ https://github.com/Gethe/wow-ui-source/blob/d8e8ebf572c3b28237cf83e8fc5c0583b545
 end
 
 local ProcGlowDefaults = {
-    frameLevel = 8,
+    frameLevel = 1,
     color = nil,
     startAnim = true,
     xOffset = 0,

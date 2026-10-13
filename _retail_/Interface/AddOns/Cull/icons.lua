@@ -178,3 +178,4 @@ function CullIcons.Label(name, text, size)
   local label = CullIcons.Wrap(name, text or name)
   return icon and (icon .. " " .. label) or label
 end
+-- GENERATED, edit src/modules/icons.lua

@@ -215,3 +215,4 @@ table.insert(CullFeatures, {
     label = "Cursor Ring",
     description = "Spec-colored ring overlay that follows the cursor; wobbles in combat; GCD arc indicator",
 })
+-- GENERATED, edit src/modules/cursor.lua

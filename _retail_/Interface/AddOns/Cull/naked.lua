@@ -101,3 +101,4 @@ table.insert(CullFeatures, {
   label = "Naked Toggle",
   description = "/naked to strip gear, /naked again to re-equip",
 })
+-- GENERATED, edit src/modules/naked.lua

@@ -6,7 +6,7 @@
 -- because they modify properties of protected objects, either
 -- directly or indirectly by execution path.
 
-local env, db, _, L = CPAPI.GetEnv(...); _ = CPAPI.OnAddonLoaded;
+local env, db, _, L = CPAPI.GetEnv(...); _ = env.OnAddonLoaded;
 local xpcall, CallErrorHandler = xpcall, CallErrorHandler;
 local Scripts = CPAPI.Proxy({}, function(self, key) return rawget(rawset(self, key, {}), key) end);
 
@@ -95,7 +95,7 @@ do -- Misc addon fixes
 end
 
 -----------------------------------------------------------
-if CPAPI.IsRetailVersion then -- Misc retail addon fixes
+if CPAPI.IsModernVersion then -- Misc retail addon fixes
 -----------------------------------------------------------
 	_('Blizzard_Collections', function()
 		Scripts.OnEnter[ ToySpellButton_OnEnter ] = function(self)
@@ -117,6 +117,30 @@ if CPAPI.IsRetailVersion then -- Misc retail addon fixes
 			CPAPI.Purge(self, 'IsMouseMotionFocus')
 			return BaseHousingActionButtonMixin.OnLeave(self)
 		end;
+	end)
+	_('Blizzard_EditMode', function()
+		-- Hovering writes instructionsShown, which taints the next Edit Mode session.
+		Scripts.OnEnter[ EditModeSystemSelectionBaseMixin.OnEnter ] = function(self)
+			self.MouseOverHighlight:Show()
+			self:CheckShowInstructionalTooltip()
+		end;
+		Scripts.OnLeave[ EditModeSystemSelectionBaseMixin.OnLeave ] = function(self)
+			self.MouseOverHighlight:Hide()
+			self:HideInstructionalTooltip()
+		end;
+		for _, checkButton in pairs(EditModeManagerFrame.AccountSettings.settingsCheckButtons) do
+			local button = checkButton.Button;
+			Scripts.OnEnter[ button:GetScript('OnEnter') ] = function()
+				if checkButton.Label:IsTruncated() then
+					GameTooltip:SetOwner(button, 'ANCHOR_RIGHT')
+					GameTooltip_AddHighlightLine(GameTooltip, checkButton.Label:GetText())
+					GameTooltip:Show()
+				end
+			end;
+			Scripts.OnLeave[ button:GetScript('OnLeave') ] = function()
+				checkButton:HideButtonTooltip()
+			end;
+		end
 	end)
 	_('Blizzard_DelvesCompanionConfiguration', function()
 		-- CheckToggleAllowed() calls ClosestUnitPosition() which returns secret values.
@@ -159,7 +183,7 @@ if CPAPI.IsRetailVersion then -- Misc retail addon fixes
 end
 
 -----------------------------------------------------------
-if CPAPI.IsRetailVersion then -- Modern spellbook/talents
+if CPAPI.IsModernVersion then -- Modern spellbook/talents
 -----------------------------------------------------------
 	_('Blizzard_PlayerSpells', function()
 		-- Talent frame customization:
@@ -227,7 +251,7 @@ if CPAPI.IsRetailVersion then -- Modern spellbook/talents
 		Scripts.OnLeave[ ClassTalentSelectionChoiceMixin.OnLeave ] = function(self)
 			TalentDisplayMixin.OnLeave(self)
 			RunNextFrame(function()
-				if ConsolePortSpellMenu:IsShown() then return end;
+				if ConsolePortSpellMenu and ConsolePortSpellMenu:IsShown() then return end;
 
 				local currentNode = env.Cursor:GetCurrentNode()
 				if currentNode and currentNode:GetParent() ~= selectionChoiceFrame then
@@ -236,23 +260,25 @@ if CPAPI.IsRetailVersion then -- Modern spellbook/talents
 			end)
 		end;
 
-		ConsolePortSpellMenu:HookScript('OnShow', function()
-			if PlayerSpellsFrame:IsShown() then
-				PlayerSpellsFrame:SetAlpha(0.25)
-				PlayerSpellsFrame:SetAttribute(env.Attributes.IgnoreNode, true)
-			end
-		end)
-		ConsolePortSpellMenu:HookScript('OnHide', function()
-			if PlayerSpellsFrame:GetAttribute(env.Attributes.IgnoreNode) then
-				PlayerSpellsFrame:SetAlpha(1)
-				PlayerSpellsFrame:SetAttribute(env.Attributes.IgnoreNode, nil)
-			end
+		_('ConsolePort_Menu', function()
+			ConsolePortSpellMenu:HookScript('OnShow', function()
+				if PlayerSpellsFrame:IsShown() then
+					PlayerSpellsFrame:SetAlpha(0.25)
+					PlayerSpellsFrame:SetAttribute(env.Attributes.IgnoreNode, true)
+				end
+			end)
+			ConsolePortSpellMenu:HookScript('OnHide', function()
+				if PlayerSpellsFrame:GetAttribute(env.Attributes.IgnoreNode) then
+					PlayerSpellsFrame:SetAlpha(1)
+					PlayerSpellsFrame:SetAttribute(env.Attributes.IgnoreNode, nil)
+				end
+			end)
 		end)
 	end)
 end -- Modern spellbook/talents
 
 ---------------------------------------------------------------
-if CPAPI.IsRetailVersion then -- MapCanvasPinMixin
+if CPAPI.IsModernVersion then -- MapCanvasPinMixin
 ---------------------------------------------------------------
 	_('Blizzard_MapCanvas', function()
 		_('Blizzard_SharedMapDataProviders', function()

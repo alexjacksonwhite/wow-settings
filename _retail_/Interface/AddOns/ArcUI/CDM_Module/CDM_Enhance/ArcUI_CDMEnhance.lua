@@ -1,6 +1,7 @@
 -- ===================================================================
 -- ArcUI_CDMEnhance.lua
 -- Enhanced CDM icon customization with aspect ratio, padding,
+-- v2.11.0: Secret-safe auraInstanceID protection
 
 -- ===================================================================
 
@@ -10,6 +11,50 @@ ns.CDMEnhance = ns.CDMEnhance or {}
 
 -- Use shared CDM constants and helpers (from ArcUI_CDM_Shared.lua)
 local Shared = ns.CDMShared
+
+-- ArcUI 12.1-forward fix: EquipSlotTracked (trinket buff) and other aura-type CDM
+-- frames in 12.1 have a nil cooldownInfo.spellID, so the proc-glow spellID is derived
+-- from the (secret) aura. C_SpellActivationOverlay.IsSpellOverlayed rejects a secret
+-- argument in 12.1, so route every overlay check through this guard. On 12.0.7 these
+-- spellIDs are never secret, so behavior there is identical.
+local function SafeIsSpellOverlayed(spellID)
+  if not spellID then return false end
+  if issecretvalue and issecretvalue(spellID) then return false end
+  return C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed(spellID)
+end
+
+-- ArcUI 12.1-forward fix: a frame-DERIVED spellID (frame:GetSpellID() / _arcSpellID) is
+-- SECRET on equip-slot aura frames (trinket buffs); comparing or passing a secret number
+-- throws in 12.1. Neutralize it at the source so every downstream compare/API is a safe
+-- non-match. On 12.0.7 these are never secret, so behavior is identical.
+local function NonSecretSpellID(spellID)
+  if spellID and issecretvalue and issecretvalue(spellID) then return nil end
+  return spellID
+end
+
+-- Profiler handler tracking (nil-safe if profiler not loaded)
+local Track = _G.ArcUIProfiler_Track
+local function _T(name, fn) return Track and Track(name, fn) or fn end
+
+-- Forward declarations for proc glow helpers (defined later, used in RefreshProcGlow)
+local StartLCGProcGlow
+local StopLCGProcGlow
+
+-- ===================================================================
+-- SECRET-SAFE AURAINSTANCEID HELPER
+-- Uses ns.API.HasAuraInstanceID from Core.lua (handles secret values)
+-- ===================================================================
+local function HasAuraInstanceID(value)
+  -- Use Core's implementation if available
+  if ns.API and ns.API.HasAuraInstanceID then
+    return ns.API.HasAuraInstanceID(value)
+  end
+  -- Fallback (shouldn't happen - Core loads first)
+  if value == nil then return false end
+  if issecretvalue and issecretvalue(value) then return true end
+  if type(value) == "number" and value == 0 then return false end
+  return value ~= nil
+end
 
 -- ===================================================================
 -- CACHED ENABLED STATE (avoid repeated DB lookups)
@@ -56,107 +101,15 @@ ns.CDMEnhance.IsCDMGroupsEnabledCached = IsCDMGroupsEnabledCached
 -- Replaces per-frame OnUpdate hooks (was 25 frames × 60fps = 1500 calls/sec!)
 -- Now: ONE watcher running at 2Hz = ~2 calls/sec
 -- ===================================================================
-local borderWatchFrames = {}  -- {[frame] = {lastPandemicIcon = ...}}
-local borderWatcherFrame = CreateFrame("Frame")
-local borderWatcherElapsed = 0
-local BORDER_WATCHER_INTERVAL = 0.5  -- 2Hz
-
--- Table to hold border functions (populated after they're defined)
-local BorderFuncs = {}
-
--- Register a frame for border watching (called from ApplySettings)
-local function RegisterBorderWatch(frame)
-  if not frame or borderWatchFrames[frame] then return end
-  borderWatchFrames[frame] = { lastPandemicIcon = frame.PandemicIcon }
-end
-
--- Unregister (if frame is destroyed)
-local function UnregisterBorderWatch(frame)
-  borderWatchFrames[frame] = nil
-end
-
--- The centralized OnUpdate - runs 2Hz instead of 60Hz per frame
-borderWatcherFrame:SetScript("OnUpdate", function(self, elapsed)
-  borderWatcherElapsed = borderWatcherElapsed + elapsed
-  if borderWatcherElapsed < BORDER_WATCHER_INTERVAL then return end
-  borderWatcherElapsed = 0
-  
-  -- Get functions from table (populated after file loads)
-  local EnableBorder = BorderFuncs.Enable
-  local DisableBorder = BorderFuncs.Disable
-  if not EnableBorder or not DisableBorder then return end
-  
-  for frame, data in pairs(borderWatchFrames) do
-    -- Validate frame still exists
-    if not frame.GetObjectType then
-      borderWatchFrames[frame] = nil
-    else
-      local pad = frame._arcPadding or 0
-      local zm = frame._arcZoom or 0
-      
-      -- Check for new PandemicIcon (CDM may have replaced it)
-      data.lastPandemicIcon = frame.PandemicIcon
-      
-      -- Sync PandemicIcon
-      if frame.PandemicIcon then
-        local pi = frame.PandemicIcon
-        local needsHooks = not pi._arcBorderHooked_pandemic
-        
-        if frame._arcShowPandemic then
-          if needsHooks or pi._arcShowEnabled ~= true or pi._arcSizedForParent ~= frame or
-             pi._arcSizedWithZoom ~= zm or pi._arcSizedWithPadding ~= pad then
-            EnableBorder(pi, frame, pad, zm, "pandemic")
-          end
-        else
-          if needsHooks or pi._arcShowEnabled ~= false or (pi.IsShown and pi:IsShown()) then
-            DisableBorder(pi, "pandemic")
-          end
-        end
-      end
-      
-      -- Sync DebuffBorder
-      if frame.DebuffBorder then
-        local db = frame.DebuffBorder
-        local needsHooks = not db._arcBorderHooked_debuff
-        
-        if frame._arcShowDebuffBorder then
-          if needsHooks or db._arcShowEnabled ~= true or db._arcSizedForParent ~= frame or
-             db._arcSizedWithZoom ~= zm or db._arcSizedWithPadding ~= pad then
-            EnableBorder(db, frame, pad, zm, "debuff")
-          end
-        else
-          if needsHooks or db._arcShowEnabled ~= false or (db.IsShown and db:IsShown()) then
-            DisableBorder(db, "debuff")
-          end
-        end
-      end
-      
-      -- Enforce CooldownFlash hiding
-      if frame._arcHideCooldownFlash and frame.CooldownFlash then
-        frame.CooldownFlash:SetAlpha(0)
-        if frame.CooldownFlash.Flipbook then
-          frame.CooldownFlash.Flipbook:SetAlpha(0)
-        end
-      end
-    end
-  end
-end)
-
--- Export for cleanup
-ns.CDMEnhance.UnregisterBorderWatch = UnregisterBorderWatch
-ns.CDMEnhance._BorderFuncs = BorderFuncs  -- So we can populate it later
-
 -- ===================================================================
 -- COOLDOWN DETECTION CURVES
 -- Created once at addon load, reused for all cooldown state checks
 -- These transform remaining% into usable values for secret-safe APIs
 -- ===================================================================
+-- COOLDOWN CURVES — Binary/BinaryInv used by CustomLabel for state visibility
+-- ===================================================================
 local CooldownCurves = {
   initialized = false,
-  Binary = nil,      -- ready=0, onCD=1 (for SetDesaturation)
-  BinaryInv = nil,   -- ready=1, onCD=0 (for SetAlpha hide)
-  Dim50 = nil,       -- ready=1, onCD=0.5
-  Dim30 = nil,       -- ready=1, onCD=0.3
 }
 
 local function InitCooldownCurves()
@@ -164,107 +117,43 @@ local function InitCooldownCurves()
   if not C_CurveUtil or not C_CurveUtil.CreateCurve then
     return false
   end
-  
-  -- Binary: ready=0, onCD=1
-  -- Use for: SetDesaturation (0=colored, 1=grayscale)
-  CooldownCurves.Binary = C_CurveUtil.CreateCurve()
-  CooldownCurves.Binary:AddPoint(0.0, 0)     -- 0% remaining (ready) → 0
-  CooldownCurves.Binary:AddPoint(0.001, 1)   -- >0% remaining (on CD) → 1
-  CooldownCurves.Binary:AddPoint(1.0, 1)
-  
-  -- BinaryInv: ready=1, onCD=0
-  -- Use for: SetAlpha (1=show, 0=hide)
-  CooldownCurves.BinaryInv = C_CurveUtil.CreateCurve()
-  CooldownCurves.BinaryInv:AddPoint(0.0, 1)     -- 0% remaining (ready) → 1 (show)
-  CooldownCurves.BinaryInv:AddPoint(0.001, 0)   -- >0% remaining (on CD) → 0 (hide)
-  CooldownCurves.BinaryInv:AddPoint(1.0, 0)
-  
-  -- Dim50: ready=1, onCD=0.5
-  CooldownCurves.Dim50 = C_CurveUtil.CreateCurve()
-  CooldownCurves.Dim50:AddPoint(0.0, 1)
-  CooldownCurves.Dim50:AddPoint(0.001, 0.5)
-  CooldownCurves.Dim50:AddPoint(1.0, 0.5)
-  
-  -- Dim30: ready=1, onCD=0.3
-  CooldownCurves.Dim30 = C_CurveUtil.CreateCurve()
-  CooldownCurves.Dim30:AddPoint(0.0, 1)
-  CooldownCurves.Dim30:AddPoint(0.001, 0.3)
-  CooldownCurves.Dim30:AddPoint(1.0, 0.3)
-  
+
+  -- Binary: alpha=1 when on cooldown (remaining > 0%), alpha=0 when ready
+  local binary = C_CurveUtil.CreateCurve()
+  binary:AddPoint(0.0, 0)       -- 0% remaining (ready) = hide
+  binary:AddPoint(0.001, 1)     -- any remaining (on CD) = show
+  binary:AddPoint(1.0, 1)       -- full duration = show
+  CooldownCurves.Binary = binary
+
+  -- BinaryInv: alpha=1 when ready (remaining = 0%), alpha=0 when on cooldown
+  local binaryInv = C_CurveUtil.CreateCurve()
+  binaryInv:AddPoint(0.0, 1)    -- 0% remaining (ready) = show
+  binaryInv:AddPoint(0.001, 0)  -- any remaining (on CD) = hide
+  binaryInv:AddPoint(1.0, 0)    -- full duration = hide
+  CooldownCurves.BinaryInv = binaryInv
+
   CooldownCurves.initialized = true
   return true
 end
 
 -- Create a dim curve for a specific alpha value (cached)
-local dimCurveCache = {}
-local function GetDimCurve(dimAlpha)
-  if not C_CurveUtil or not C_CurveUtil.CreateCurve then return nil end
-  
-  -- Use pre-made curves for common values
-  if dimAlpha == 0.5 then return CooldownCurves.Dim50 end
-  if dimAlpha == 0.3 then return CooldownCurves.Dim30 end
-  
-  -- Check cache
-  local key = tostring(dimAlpha)
-  if dimCurveCache[key] then return dimCurveCache[key] end
-  
-  -- Create and cache custom curve
-  local curve = C_CurveUtil.CreateCurve()
-  curve:AddPoint(0.0, 1)
-  curve:AddPoint(0.001, dimAlpha)
-  curve:AddPoint(1.0, dimAlpha)
-  dimCurveCache[key] = curve
-  return curve
-end
-
--- Cache for two-state alpha curves (ready → cooldown transitions)
-local alphaCurveCache = {}
-
--- Get or create a two-state alpha curve for ready/cooldown transitions
-local function GetTwoStateAlphaCurve(readyAlpha, cooldownAlpha)
-  if not C_CurveUtil or not C_CurveUtil.CreateCurve then return nil end
-  
-  local key = string.format("%.2f_%.2f", readyAlpha, cooldownAlpha)
-  if alphaCurveCache[key] then return alphaCurveCache[key] end
-  
-  local curve = C_CurveUtil.CreateCurve()
-  curve:AddPoint(0.0, readyAlpha)       -- 0% remaining (ready) → readyAlpha
-  curve:AddPoint(0.001, cooldownAlpha)  -- >0% remaining (on CD) → cooldownAlpha
-  curve:AddPoint(1.0, cooldownAlpha)
-  
-  alphaCurveCache[key] = curve
-  return curve
-end
-
--- Export curves for other modules
+-- Export for other modules
 ns.CDMEnhance.CooldownCurves = CooldownCurves
-ns.CDMEnhance.GetDimCurve = GetDimCurve
-ns.CDMEnhance.GetTwoStateAlphaCurve = GetTwoStateAlphaCurve
 ns.CDMEnhance.InitCooldownCurves = InitCooldownCurves
 
--- Cache for glow threshold curves
-local glowThresholdCurveCache = {}
-
--- Forward declarations for threshold glow tracking (defined later)
-local StartThresholdGlowTracking
-local StopThresholdGlowTracking
-
--- Get or create a threshold curve for glow visibility
--- Returns 1 when remaining % <= threshold (show glow), 0 when above (hide glow)
+-- Threshold glow curve builders and ticker live in AuraFrames (owns all glow threshold logic).
+-- CDMEnhance delegates via ns.AuraFrames at call time so load order doesn't matter.
 local function GetGlowThresholdCurve(threshold)
-  if not C_CurveUtil or not C_CurveUtil.CreateCurve then return nil end
-  
-  local key = math.floor(threshold * 1000)
-  if glowThresholdCurveCache[key] then return glowThresholdCurveCache[key] end
-  
-  local curve = C_CurveUtil.CreateCurve()
-  curve:AddPoint(0.0, 1)                    -- 0% remaining = show glow
-  curve:AddPoint(threshold, 1)              -- at threshold = show glow  
-  curve:AddPoint(threshold + 0.001, 0)      -- just above threshold = hide
-  curve:AddPoint(1.0, 0)                    -- 100% remaining = hide glow
-  
-  glowThresholdCurveCache[key] = curve
-  return curve
+  return ns.AuraFrames and ns.AuraFrames.GetGlowThresholdCurve and ns.AuraFrames.GetGlowThresholdCurve(threshold)
+end
+local function GetGlowThresholdCurveSeconds(seconds)
+  return ns.AuraFrames and ns.AuraFrames.GetGlowThresholdCurveSeconds and ns.AuraFrames.GetGlowThresholdCurveSeconds(seconds)
+end
+local function StartThresholdGlowTracking(cdID)
+  if ns.AuraFrames and ns.AuraFrames.StartThresholdGlowTracking then ns.AuraFrames.StartThresholdGlowTracking(cdID) end
+end
+local function StopThresholdGlowTracking(cdID)
+  if ns.AuraFrames and ns.AuraFrames.StopThresholdGlowTracking then ns.AuraFrames.StopThresholdGlowTracking(cdID) end
 end
 
 -- Debug output - only outputs when debug mode is enabled
@@ -298,6 +187,17 @@ ns.CDMEnhance.DebugLog = DebugLog
 -- NOTE: In combat, GetTexture() may return secret values - use issecretvalue() to check
 -- ===================================================================
 local function GetIconTextureFromFrame(frame, isAura, baseSpellID, overrideSpellID, displaySpellID, overrideTooltipSpellID)
+  -- Secret-safe: the two ids this function COMPARES below can arrive raw from a
+  -- caller that read CDM info directly, and inside an instance those are SECRET
+  -- ("attempt to compare ... a secret number value"). Neutralise them once here.
+  -- overrideSpellID / displaySpellID are deliberately left alone: they are only
+  -- ever passed to C_Spell APIs, never compared, and secret ids still resolve
+  -- a texture there.
+  local NonSecretSpellID = ns.API and ns.API.NonSecretSpellID
+  if NonSecretSpellID then
+    baseSpellID = NonSecretSpellID(baseSpellID)
+    overrideTooltipSpellID = NonSecretSpellID(overrideTooltipSpellID)
+  end
   local icon = nil
   
   -- Try to read from frame first (shows actual CDM texture)
@@ -397,12 +297,25 @@ local ApplyIconStyle
 local GetEffectiveStateVisuals
 local ApplyCooldownStateVisuals
 local HideCDMProcGlow  -- Used in Show hook before full definition
+local ResizeProcGlowAlert  -- Used in ApplyIconStyle for default glow resize
+local IsMasqueSkinned  -- Used in ready glow for Masque shape matching
+local TriggerMasqueSpellAlertUpdate  -- Used in ready glow for Masque shape matching
+local ApplyMasqueProcShapeToAlert  -- Direct shape application for CDM SpellActivationAlert
+local ApplyMasqueProcShapeToLCG  -- Direct shape application for LCG ProcGlow frames
+local ShowAuraActiveGlow  -- Show glow when aura is active on cooldown frame
+local HideAuraActiveGlow  -- Hide aura active glow
 
 -- Selection tracking for options panel editing
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
 
--- Debug output frame (created on demand)
-local debugFrame = nil
+
+-- Native CDM icon sizes from CooldownViewer.xml (before any ArcUI resizing)
+-- Essential(cooldown)=50, Utility=30, Aura(BuffIcon)=40
+local CDM_NATIVE_SIZE = {
+  cooldown = 50,
+  utility  = 30,
+  aura     = 40,
+}
 
 -- Store the current group scale per viewer type (from CDM Edit Mode)
 -- This is captured when CDM calls SetScale on icons
@@ -440,41 +353,34 @@ local function GetSpellCooldownState(spellID)
   -- Check if this is a charge spell
   local chargeInfo = nil
   local isChargeSpell = false
-  pcall(function()
     chargeInfo = C_Spell.GetSpellCharges(spellID)
     isChargeSpell = chargeInfo ~= nil
-  end)
   
-  -- Get basic cooldown info - wrap in pcall in case cdInfo is secret
   -- ONLY set isOnGCD when it's explicitly true - treat false same as nil
   local isOnGCD = nil
-  pcall(function()
     local cdInfo = C_Spell.GetSpellCooldown(spellID)
     if cdInfo and cdInfo.isOnGCD == true then
       isOnGCD = true
     end
     -- If cdInfo.isOnGCD is false or nil, leave isOnGCD as nil
     -- This way we only react to "definitely on GCD", not "definitely not on GCD"
-  end)
   
   -- Get duration objects
   local durationObj = nil
   local chargeDurObj = nil
   
   -- For charge spells, get charge duration (tracks recharge, ignores GCD)
+  -- ignoreGCD=true (12.0.5 PTR 4): returns durObj with GCD stripped out, so
+  -- consumers get the real recharge timer even during a GCD window.
   if isChargeSpell and C_Spell.GetSpellChargeDuration then
-    local ok, obj = pcall(C_Spell.GetSpellChargeDuration, spellID)
-    if ok and obj then
+    local obj = C_Spell.GetSpellChargeDuration(spellID, true)
       chargeDurObj = obj
-    end
   end
   
   -- Always get regular cooldown duration too
   if C_Spell.GetSpellCooldownDuration then
-    local ok, obj = pcall(C_Spell.GetSpellCooldownDuration, spellID)
-    if ok and obj then
+    local obj = C_Spell.GetSpellCooldownDuration(spellID, true)
       durationObj = obj
-    end
   end
   
   return isOnGCD, durationObj, isChargeSpell, chargeDurObj
@@ -488,53 +394,24 @@ ns.CDMEnhance.GetSpellCooldownState = GetSpellCooldownState
 -- ═══════════════════════════════════════════════════════════════════════════
 -- TOTEM DETECTION HELPER
 -- Totems are a special case in CDM - they appear as category 2 but hasAura=false
--- They have frame.totemData when active with totemData.slot being non-secret
+-- WoW 12.0: totemData ONLY EXISTS when totem is currently active (it's a secret table)
+-- When totem expires, totemData becomes nil but preferredTotemUpdateSlot persists!
 -- ═══════════════════════════════════════════════════════════════════════════
 
--- Check if a frame has active totemData
+-- Check if a frame has active totem
 -- Returns: hasTotemData, isTotemActive, totemSlot
 local function GetTotemState(frame)
   if not frame then return false, false, nil end
   
-  local debugEnabled = ns.CDMGroups and ns.CDMGroups.debugEnabled
-  local cdID = frame.cooldownID
-  
-  -- Simply check if totemData exists with a valid slot
-  -- This works for totems, ground effects like Consecration, etc.
-  local totemData = frame.totemData
-  if totemData then
-    local slotVal = totemData.slot
-    if slotVal and type(slotVal) == "number" and slotVal > 0 then
-      if debugEnabled then
-        print("|cFF00FF00[GetTotemState]|r cdID:", cdID, "-> frame.totemData.slot =", slotVal)
-      end
-      return true, true, slotVal  -- hasTotemData=true, isActive=true, slot
-    end
-    -- Has totemData structure but no valid slot (shouldn't happen normally)
-    return true, false, nil
-  end
-  
-  -- FALLBACK: Check CDMGroups totemData cache if frame.totemData was wiped by pool reset
-  if cdID and ns.CDMGroups and ns.CDMGroups.GetCachedTotemData then
-    local cached = ns.CDMGroups.GetCachedTotemData(cdID)
-    if cached and cached.slot and type(cached.slot) == "number" and cached.slot > 0 then
-      -- Verify the totem is still active via game API
-      local haveTotem, name, startTime, duration = GetTotemInfo(cached.slot)
-      if haveTotem then
-        if debugEnabled then
-          print("|cFF00FFFF[GetTotemState]|r cdID:", cdID, "-> CACHE HIT! slot =", cached.slot, "totem active:", name)
-        end
-        return true, true, cached.slot  -- Cache is valid, totem still exists
-      else
-        if debugEnabled then
-          print("|cFFFF8800[GetTotemState]|r cdID:", cdID, "-> Cache found but totem expired, slot:", cached.slot)
-        end
-      end
-      -- Totem no longer exists, don't report as active
+  -- Only frames with preferredTotemUpdateSlot are totem frames
+  local slotVal = frame.preferredTotemUpdateSlot
+  if slotVal and type(slotVal) == "number" and slotVal > 0 then
+    -- WoW 12.0: totemData ONLY EXISTS when totem is active
+    -- When totem expires, totemData becomes nil
+    if frame.totemData ~= nil then
+      return true, true, slotVal  -- isTotemFrame=true, isActive=true, slot
     else
-      if debugEnabled and cdID then
-        print("|cFFFF0000[GetTotemState]|r cdID:", cdID, "-> No frame.totemData, no cache entry")
-      end
+      return true, false, slotVal  -- isTotemFrame=true, isActive=false, slot
     end
   end
   
@@ -548,23 +425,86 @@ ns.CDMEnhance.GetTotemState = GetTotemState
 -- GLOW STOP HELPER
 -- Consolidates the repeated pattern of stopping all glow types
 -- ===================================================================
-local LCG = LibStub and LibStub("LibCustomGlow-1.0", true)
 
--- Stop all glow effects on a frame
--- @param frame: The frame to stop glows on
+-- ═══════════════════════════════════════════════════════════════════
+-- Default frame level offset for glow overlay relative to parent icon.
+-- +1 matches frame.Cooldown level — above swipe (texture on Cooldown),
+-- below duration text (FontString in OVERLAY draw layer on Cooldown).
+local GLOW_OVERLAY_LEVEL_OFFSET = 1
+
+-- ACH template glow sizing ratios (from Blizzard templates)
+local ACH_ANTS_FLIPBOOK_RATIO = 66 / 45   -- Ants flipbook texture is 1.467x container
+local ACH_PROC_LOOP_RATIO     = 66 / 45   -- Proc loop container uses same ratio
+local ACH_PROC_START_RATIO    = 150 / 45   -- Proc burst intro is 3.33x icon size
+
+-- UNIFIED GLOW OVERLAY
+-- All ArcUI glows (ready, proc, usable, preview) draw on this single
+-- child frame. Default level = parent+1 (same as Cooldown widget).
+-- Glows render above swipe but below duration text because text uses
+-- the OVERLAY draw layer which always wins at the same frame level.
+-- User can override via readyGlowFrameLevel setting.
+-- ═══════════════════════════════════════════════════════════════════
+local function GetGlowOverlay(frame)
+  if frame._arcGlowOverlay then return frame._arcGlowOverlay end
+  local overlay = CreateFrame("Frame", nil, frame)
+  overlay:SetAllPoints(frame)
+  overlay:SetFrameLevel(frame:GetFrameLevel() + GLOW_OVERLAY_LEVEL_OFFSET)
+  overlay:Show()
+  overlay._arcOwnerFrame = frame  -- back-reference for alpha hooks etc.
+  frame._arcGlowOverlay = overlay
+  return overlay
+end
+ns.CDMEnhance.GetGlowOverlay = GetGlowOverlay
+
+-- Clamp all LCG child frame levels on the glow overlay.
+-- LCG internally bumps children to parent+3..+8 which puts them above
+-- Cooldown/text. This hooks SetFrameLevel on each child to keep them at
+-- the overlay's own level (or user-overridden level).
+-- Call after every LCG Start operation.
+local function ClampOverlayChildren(overlay)
+  if not overlay then return end
+  local maxLevel = overlay:GetFrameLevel()
+  for _, child in pairs({overlay:GetChildren()}) do
+    if child.SetFrameLevel then
+      if not child._arcLevelClamped then
+        child._arcLevelClamped = true
+        -- Store the REAL SetFrameLevel before we replace it
+        local origSFL = child.SetFrameLevel
+        child._arcOrigSetFrameLevel = origSFL
+        child.SetFrameLevel = function(self, level)
+          -- Only clamp while still parented to the overlay that owns this hook.
+          -- LCG uses frame pools — glow frames get released and reacquired for
+          -- different targets (proc glow on fd.frame vs ready glow on overlay).
+          -- Without this guard, pool-reused frames stay clamped to the old
+          -- overlay's level, rendering behind the icon instead of above it.
+          if self._arcClampOverlay and self:GetParent() == self._arcClampOverlay then
+            origSFL(self, self._arcClampLevel or level)
+          else
+            origSFL(self, level)
+          end
+        end
+      end
+      child._arcClampLevel = maxLevel
+      child._arcClampOverlay = overlay
+      -- Use stored original to actually set the level now
+      if child._arcOrigSetFrameLevel then
+        child._arcOrigSetFrameLevel(child, maxLevel)
+      end
+    end
+  end
+end
+ns.CDMEnhance.ClampOverlayChildren = ClampOverlayChildren
+
+-- Stop all glow effects on a frame's glow overlay
+-- @param frame: The icon frame (state flags live here)
 -- @param key: Optional glow key (e.g., "ArcUI_Glow", "ArcUI_Preview", "ArcUI_ReadyGlow")
 local function StopAllGlows(frame, key)
-  if not frame or not LCG then return end
-  local glowKey = key or "ArcUI_Glow"
-  pcall(LCG.PixelGlow_Stop, frame, glowKey)
-  pcall(LCG.AutoCastGlow_Stop, frame, glowKey)
-  -- ButtonGlow doesn't support keys - only skip if proc is USING ButtonGlow type
-  -- Otherwise we'd leave stale ButtonGlows from ready state visible
-  local procUsingButtonGlow = frame._arcProcGlowActive and frame._arcProcGlowType == "button"
-  if not procUsingButtonGlow or glowKey == "ArcUI_ProcGlow" then
-    pcall(LCG.ButtonGlow_Stop, frame)
+  if not frame then return end
+  if key and ns.Glows then
+    ns.Glows.Stop(frame, key)
+  elseif ns.Glows then
+    ns.Glows.StopAll(frame)
   end
-  pcall(LCG.ProcGlow_Stop, frame, glowKey)
 end
 
 -- Export for other modules
@@ -574,7 +514,7 @@ ns.CDMEnhance.StopAllGlows = StopAllGlows
 -- DATABASE
 -- ===================================================================
 -- Current settings version - increment when adding new migrations
-local SETTINGS_VERSION = 7
+local SETTINGS_VERSION = 8
 
 -- Migrate a single settings table (icon or global) from legacy to current format
 local function MigrateSettingsTable(cfg)
@@ -636,17 +576,13 @@ local function MigrateSettingsTable(cfg)
     end
   end
   
-  -- Migration 4: Clear zoom=0 so it uses new default (0.075)
-  -- Old default was 0, new default is 0.075 for cleaner icon edges
-  if cfg.zoom == 0 then
-    cfg.zoom = nil  -- nil = use DEFAULT_ICON_SETTINGS.zoom (0.075)
-  end
+  -- Migration 4 REMOVED: it nulled a user's deliberately-saved zoom == 0 to force the
+  -- 0.075 default, silently destroying an explicit setting. A migration must NEVER overwrite
+  -- a saved value -- if a user chose 0 zoom, that choice stays. New installs still start on
+  -- the current default; only the destructive rewrite of an existing saved value is gone.
   
-  -- Migration 5: Clear edgeScale = 1.0 so CDM's default is used
-  -- Our old default (1.0) was too small compared to CDM's actual default (~1.8)
-  if cfg.cooldownSwipe and cfg.cooldownSwipe.edgeScale == 1.0 then
-    cfg.cooldownSwipe.edgeScale = nil  -- nil = use CDM's default
-  end
+  -- Migration 5 REMOVED: same reason as 4 -- it nulled a user's saved edgeScale == 1.0 to
+  -- force CDM's larger default, destroying an explicit choice. Saved values are preserved.
   
   -- Migration 6: Convert outline "NONE" to "" (WoW expects empty string, not "NONE")
   if cfg.chargeText and cfg.chargeText.outline == "NONE" then
@@ -705,6 +641,40 @@ local function MigrateSettingsTable(cfg)
       cs.noDesaturate = nil
     end
   end
+
+  -- Migration 8: Duration Override's per-override appearance was merged into the shared
+  -- "Aura Active State" look. Copy the old override GLOW onto auraActiveState (only fields
+  -- the user hasn't already set there, so we never clobber a new-system choice), then drop
+  -- the retired durationOverride appearance fields. The SOURCE fields (enabled / mode /
+  -- auraSource / manual / endSpells) are KEPT — the override still fires; only its styling
+  -- now follows Aura Active State. (Desaturate / swipe-visibility had no equivalent in the
+  -- shared look, so they are dropped, not migrated.)
+  if cfg.durationOverride then
+    local d = cfg.durationOverride
+    if d.glow == true then
+      if not cfg.auraActiveState then cfg.auraActiveState = {} end
+      local aa = cfg.auraActiveState
+      if aa.glow            == nil then aa.glow            = true             end
+      if aa.glowType        == nil then aa.glowType        = d.glowType       end
+      if aa.glowColor       == nil then aa.glowColor       = d.glowColor      end
+      if aa.glowScale       == nil then aa.glowScale       = d.glowScale      end
+      if aa.glowSpeed       == nil then aa.glowSpeed       = d.glowSpeed      end
+      if aa.glowLines       == nil then aa.glowLines       = d.glowLines      end
+      if aa.glowThickness   == nil then aa.glowThickness   = d.glowThickness  end
+      if aa.glowParticles   == nil then aa.glowParticles   = d.glowParticles  end
+      if aa.glowXOffset     == nil then aa.glowXOffset     = d.glowXOffset    end
+      if aa.glowYOffset     == nil then aa.glowYOffset     = d.glowYOffset    end
+      if aa.glowFrameStrata == nil then aa.glowFrameStrata = d.glowFrameStrata end
+      if aa.glowFrameLevel  == nil then aa.glowFrameLevel  = d.glowFrameLevel end
+    end
+    d.glow, d.glowType, d.glowColor          = nil, nil, nil
+    d.glowScale, d.glowSpeed, d.glowLines     = nil, nil, nil
+    d.glowThickness, d.glowParticles          = nil, nil
+    d.glowXOffset, d.glowYOffset              = nil, nil
+    d.glowFrameStrata, d.glowFrameLevel       = nil, nil
+    d.glowPreview, d.desaturate               = nil, nil
+    d.showSwipe, d.showEdge                   = nil, nil
+  end
 end
 
 -- Clear ignoreAuraOverride from aura settings (auras shouldn't have this option)
@@ -726,27 +696,18 @@ local function RunMigrations(db)
     return -- Already up to date
   end
   
-  print("|cff00ff00[ArcUI CDM]|r Running settings migration v" .. currentVersion .. " → v" .. SETTINGS_VERSION)
-  
   -- Migrate all per-icon settings
   if db.iconSettings then
-    local migratedCount = 0
     for cdID, cfg in pairs(db.iconSettings) do
       MigrateSettingsTable(cfg)
-      migratedCount = migratedCount + 1
-    end
-    if migratedCount > 0 then
-      print("|cff00ff00[ArcUI CDM]|r Migrated " .. migratedCount .. " icon settings")
     end
   end
-  
+
   -- Migrate global aura settings
   if db.globalAuraSettings then
     MigrateSettingsTable(db.globalAuraSettings)
     -- Migration v3: Clear ignoreAuraOverride from auras (only valid for cooldowns)
-    if ClearAuraIgnoreOverride(db.globalAuraSettings) then
-      print("|cff00ff00[ArcUI CDM]|r Cleared ignoreAuraOverride from global aura defaults")
-    end
+    ClearAuraIgnoreOverride(db.globalAuraSettings)
   end
   
   -- Migrate global cooldown settings
@@ -754,15 +715,15 @@ local function RunMigrations(db)
     MigrateSettingsTable(db.globalCooldownSettings)
   end
   
+  -- (Removed: button glow + threshold migration — button glow now supports threshold alpha)
+  
   -- Mark migrations complete
   db.settingsVersion = SETTINGS_VERSION
-  print("|cff00ff00[ArcUI CDM]|r Settings migration complete")
-  
+
   -- Schedule a scan after migration to refresh all icons with new settings
   -- Use C_Timer.After to ensure CDM system is ready
   C_Timer.After(1.0, function()
     if not InCombatLockdown() then
-      print("|cff00ff00[ArcUI CDM]|r Refreshing icons after migration...")
       if ns.API and ns.API.ScanAllCDMIcons then
         ns.API.ScanAllCDMIcons()
       end
@@ -775,6 +736,8 @@ local function RunMigrations(db)
     end
   end)
 end
+
+local _dbMigrationDone = false  -- set true after one-time migration checks pass
 
 local function GetDB()
   -- Use profile for settings so they carry across characters
@@ -846,7 +809,6 @@ local function GetDB()
       
       -- Aura Defaults
       db.globalAuraSettings = {
-        hideShadow = true,  -- Hide CDM shadow for cleaner look
         border = {
           enabled = true,
           color = {0, 0, 0, 1},  -- Black border
@@ -857,7 +819,6 @@ local function GetDB()
       
       -- Cooldown Defaults
       db.globalCooldownSettings = {
-        hideShadow = true,  -- Hide CDM shadow for cleaner look
         border = {
           enabled = true,
           color = {0, 0, 0, 1},  -- Black border
@@ -871,13 +832,12 @@ local function GetDB()
           enabled = false,  -- Disable range indicator overlay
         },
       }
-      
-      print("|cff00ff00[ArcUI CDM]|r Applied recommended defaults for new installation")
     end
     
     -- Mark as processed so we don't overwrite user changes on subsequent loads
     db._firstTimeDefaultsApplied = true
   end
+
   
   -- ═══════════════════════════════════════════════════════════════════════════
   -- MIGRATION: iconSettings/groupSettings from profile to per-character storage
@@ -886,9 +846,11 @@ local function GetDB()
   -- - Profile data is KEPT so other characters can still migrate from it
   -- ═══════════════════════════════════════════════════════════════════════════
   
-  local cdmGroupsDB = Shared.GetCDMGroupsDB()
-  if cdmGroupsDB and not cdmGroupsDB.migratedProfileIconSettings then
-    local specData = Shared.GetCurrentSpecData()
+  -- One-time migration checks — skip after first successful pass
+  if not _dbMigrationDone then
+    local cdmGroupsDB = Shared.GetCDMGroupsDB()
+    if cdmGroupsDB and not cdmGroupsDB.migratedProfileIconSettings then
+      local specData = Shared.GetCurrentSpecData()
     if specData then
       local didMigrate = false
       
@@ -902,7 +864,6 @@ local function GetDB()
               profileIconSettings[cdID] = CopyTable(settings)
             end
           end
-          print("|cff00ff00[ArcUI CDM]|r Migrated per-icon settings to profile storage")
           didMigrate = true
         end
       end
@@ -922,34 +883,28 @@ local function GetDB()
               end
             end
           end
-          if didMigrate then
-            print("|cff00ff00[ArcUI CDM]|r Migrated group settings to character storage")
-          end
           didMigrate = true
         end
       end
       
       -- Mark this character as checked (won't try to migrate again)
-      cdmGroupsDB.migratedProfileIconSettings = true
+        cdmGroupsDB.migratedProfileIconSettings = true
+      end
     end
+    -- Clean up old flag that was in wrong place
+    if db.migratedToSpecBased then db.migratedToSpecBased = nil end
+    -- Remove old position system fields
+    if db.positions then db.positions = nil end
+    if db.cdmDefaultPositions then db.cdmDefaultPositions = nil end
+    if db.auraPositionMode then db.auraPositionMode = nil end
+    if db.cooldownPositionMode then db.cooldownPositionMode = nil end
+    if db.auraSpacing then db.auraSpacing = nil end
+    if db.cooldownSpacing then db.cooldownSpacing = nil end
+    if db.groupPositions then db.groupPositions = nil end
+    -- Run settings migrations (has its own version guard — cheap when up-to-date)
+    RunMigrations(db)
+    _dbMigrationDone = true
   end
-  
-  -- Clean up old flag that was in wrong place
-  if db.migratedToSpecBased then
-    db.migratedToSpecBased = nil
-  end
-  
-  -- Migration: Remove old position system fields
-  if db.positions then db.positions = nil end
-  if db.cdmDefaultPositions then db.cdmDefaultPositions = nil end
-  if db.auraPositionMode then db.auraPositionMode = nil end
-  if db.cooldownPositionMode then db.cooldownPositionMode = nil end
-  if db.auraSpacing then db.auraSpacing = nil end
-  if db.cooldownSpacing then db.cooldownSpacing = nil end
-  if db.groupPositions then db.groupPositions = nil end  -- Removed - Edit Mode handles group positioning
-  
-  -- Run comprehensive settings migrations
-  RunMigrations(db)
   
   return db
 end
@@ -989,10 +944,18 @@ local DEFAULT_ICON_SETTINGS = {
   -- NOTE: width/height are nil by default to preserve CDM's native icon size
   -- They only get set when user explicitly changes them via the sliders
   aspectRatio = 1.0,  -- 1.0 = square, >1 = wider, <1 = taller
-  zoom = 0.075,  -- Default slight zoom to crop icon borders
+  zoom = 0.08,  -- Default icon-border crop. MUST equal Blizzard's own 0.08 art
+                -- trim: their refresh re-crops CDM icons to 0.08 regardless of
+                -- us, so any other default makes arc/aura art render a visibly
+                -- different apparent size next to CDM icons in the same group
+                -- (the 15% vs 16% /afi group finding, 2026-08-14).
   padding = 0,
   alpha = 1.0,
-  hideShadow = false,  -- Hide CDM's shadow/border texture (IconOverlay)
+  keepBright = false,  -- Prevent all dimming/desaturation (icon stays full brightness always)
+  keepBrightAllowDesat = false,  -- When keepBright is on, still allow desaturation (grayscale on cooldown)
+  forceHideIcon = false,  -- Hide the icon ART (texture) only — keeps stack/duration text + swipe/border. Cooldowns AND auras. Opt-in.
+  customIconID = nil,  -- Custom icon override: spell ID or texture file ID (nil = use default CDM icon)
+  shadowSize = 1.0,    -- Shadow size multiplier (1.0 = proportional to icon size)
   
   -- Cooldown State Visual Options (two-state system)
   -- Controls how icon appears when Ready vs On Cooldown
@@ -1015,6 +978,12 @@ local DEFAULT_ICON_SETTINGS = {
   -- Range Indicator
   rangeIndicator = {
     enabled = true,           -- Show out-of-range overlay (CDM default behavior)
+  },
+  
+  -- Spell Usability (tinting when spell not usable / not enough resources)
+  spellUsability = {
+    enabled = true,            -- Enable usability tinting (CDM default behavior)
+    procOverride = false,      -- If true, proc active overrides usability alpha dimming
   },
   
   -- Proc Glow (SpellActivationAlert)
@@ -1048,10 +1017,12 @@ local DEFAULT_ICON_SETTINGS = {
     showSwipe = true,       -- The clock/darken animation
     noGCDSwipe = false,     -- Hide GCD swipes (1.5s or less)
     swipeWaitForNoCharges = false, -- For charge spells: only show swipe when ALL charges consumed
+    edgeWaitForNoCharges = false,  -- For charge spells: only show edge when ALL charges consumed
     hideTextWithSwipe = false,     -- When swipeWaitForNoCharges hides swipe, also hide duration text
     showEdge = true,        -- The spinning bright line
     showBling = true,       -- Flash when cooldown finishes
     reverse = false,        -- Reverse swipe direction
+    reverseWhileAura = false, -- Reverse swipe while the aura is active on this icon
     swipeColor = nil,       -- nil = use CDM default, or {r, g, b, a} to override
     edgeScale = nil,        -- Scale of the spinning edge line (nil = use CDM default, typically ~1.8)
     edgeColor = nil,        -- nil = use default, or {r, g, b, a} to override
@@ -1066,9 +1037,22 @@ local DEFAULT_ICON_SETTINGS = {
   -- Customizations for how the icon appears when the associated aura is up
   auraActiveState = {
     ignoreAuraOverride = false,  -- Show spell cooldown instead of aura duration
-    -- Future options: custom alpha, desaturation, border color, etc.
+    glow = false,                -- Show glow while aura is active (cooldown frames only)
+    glowFollowPandemic = false,  -- Only show glow when CDM enters pandemic window (uses CDM timing, ignores % threshold)
+    glowWhenMissing = false,     -- Invert: show glow when aura is NOT active
+    glowType = "button",         -- "button", "pixel", "autocast", "proc"
+    glowColor = nil,             -- nil = default gold, or {r, g, b}
+    glowIntensity = 1.0,         -- Glow brightness (0-1)
+    glowScale = 1.0,             -- Glow size multiplier
+    glowSpeed = 0.25,            -- Animation speed
+    glowLines = 8,               -- Pixel glow lines
+    glowThickness = 2,           -- Pixel glow thickness
+    glowParticles = 4,           -- AutoCast particles
+    glowCombatOnly = false,      -- Only show glow in combat
+    glowFrameStrata = nil,       -- nil = inherit parent strata, or "LOW"/"MEDIUM"/"HIGH"/"DIALOG"
+    desaturateWhenInactive = false,  -- COOLDOWN icons only: desaturate the icon while its tracked aura is NOT active (supersedes all other desat). Opt-in.
   },
-  
+
   -- Debuff Border (debuff type color indicator - magic=blue, curse=purple, etc.)
   debuffBorder = {
     enabled = false,  -- Show debuff type border (default hidden)
@@ -1118,8 +1102,10 @@ local DEFAULT_ICON_SETTINGS = {
   chargeText = {
     enabled = true,
     autoHide = true,        -- Hide when stack count is 0 or 1
+    hideAtZero = false,     -- Hide charge count text when all charges are spent (charges = 0)
+    showSingleStack = false, -- Show "1" when aura has exactly 1 stack (CDM hides by default)
     size = 16,
-    color = {r = 1, g = 1, b = 0, a = 1},
+    color = {r = 1, g = 1, b = 1, a = 1},
     font = "Friz Quadrata TT",
     outline = "OUTLINE",
     shadow = false,
@@ -1133,11 +1119,27 @@ local DEFAULT_ICON_SETTINGS = {
     -- Free position (relative to icon center)
     freeX = 0,
     freeY = 0,
+    -- Threshold-colored stack count (secret-safe; colors the NUMBER only).
+    -- Each enabled band shows the same overlapped number via
+    -- GetAuraApplicationDisplayCount(min-only); the highest reached threshold's
+    -- color wins. See ArcUI_StackColor.lua. Fixed 6 slots = merge-safe (mirrors
+    -- durationColorCustom). Below the lowest enabled threshold the number is
+    -- hidden, so the lowest band's threshold also acts as the "show from" count.
+    thresholdColorEnabled = false,  -- OFF by default (opt-in)
+    thresholdBands = {
+      { enabled = true,  threshold = 1, color = {r = 1,   g = 1,   b = 1,   a = 1} },  -- white  1+
+      { enabled = true,  threshold = 3, color = {r = 0.3, g = 1,   b = 0.3, a = 1} },  -- green  3+
+      { enabled = true,  threshold = 6, color = {r = 1,   g = 0.3, b = 0.3, a = 1} },  -- red    6+
+      { enabled = false, threshold = 9, color = {r = 1,   g = 0.6, b = 0,   a = 1} },  -- orange 9+
+      { enabled = false, threshold = 12, color = {r = 0.6, g = 0.4, b = 1,   a = 1} }, -- purple 12+
+      { enabled = false, threshold = 15, color = {r = 0.3, g = 0.7, b = 1,   a = 1} }, -- blue   15+
+    },
   },
-  
+
   -- Cooldown Text (timer)
   cooldownText = {
     enabled = true,
+    hideWhenHasCharges = false, -- Hide cooldown text when charges > 0 (useful for overlaying charge + CD text)
     size = 14,
     color = {r = 1, g = 1, b = 1, a = 1},
     font = "Friz Quadrata TT",
@@ -1145,6 +1147,17 @@ local DEFAULT_ICON_SETTINGS = {
     shadow = false,
     shadowOffsetX = 1,
     shadowOffsetY = -1,
+    -- Duration-based text coloring
+    durationColor = false,              -- Enable color-by-remaining-duration
+    durationColorPreset = "custom",    -- "custom", "classic", "warm", "cool", "nature", "urgent"
+    durationColorCustom = {             -- Custom color stops (used when preset = "custom")
+      { enabled = true,  threshold = 5,    color = {r=1, g=0.39, b=0.28, a=1} },  -- Red
+      { enabled = true,  threshold = 60,   color = {r=1, g=1, b=0, a=1} },        -- Yellow
+      { enabled = true,  threshold = 3600, color = {r=1, g=1, b=1, a=1} },        -- White
+      { enabled = false, threshold = 120,  color = {r=0, g=1, b=0, a=1} },        -- Green
+      { enabled = false, threshold = 300,  color = {r=0.5, g=0.5, b=1, a=1} },    -- Blue
+    },
+    durationColorCustomDefault = {r=0.67, g=0.67, b=0.67, a=1},  -- Above highest threshold
     -- Positioning
     mode = "anchor",  -- "anchor" or "free"
     anchor = "CENTER",
@@ -1153,6 +1166,10 @@ local DEFAULT_ICON_SETTINGS = {
     -- Free position (relative to icon center)
     freeX = 0,
     freeY = 0,
+    -- 3.6.6 Duration-text formatting (12.0.5 native Cooldown APIs — zero polling)
+    decimals = 0,                    -- 0 = integer seconds, 1 = one decimal via engine
+    decimalThreshold = 0,            -- seconds; show decimal only when remaining < this. 0 = always show (no threshold).
+    abbrevThreshold = 0,             -- seconds; 0 = off (engine default), positive = M:SS form below this many seconds remaining
   },
 }
 
@@ -1207,8 +1224,13 @@ local function GetEffectiveIconSettings(cooldownID)
   -- Determine icon type for global settings selection using CDM category
   -- Category 0 (Essential) / Category 1 (Utility) = cooldown settings
   -- Category 2 (TrackedBuff) = aura settings
-  -- Arc Auras default to cooldown settings
-  local isAura = false
+  -- IMPORTANT: isAura controls TWO things:
+  --   1. globalSettings bucket selection
+  --   2. effective._isAura flag -> routes frame through OptimizedApplyIconVisuals
+  -- arc_* IDs use globalAuraSettings for cascade (Inactive/Ready Alpha sliders apply)
+  -- but _isAura MUST stay false — if true, OptimizedApplyIconVisuals fires, finds no
+  -- active aura, and sets alpha 0. ArcAuras polling owns their visual state.
+  local isAura = false  -- routing flag: stays false for arc_* so OptimizedApply never fires
   local spellID = nil
   
   -- Use safe wrapper (returns nil for Arc Aura string IDs)
@@ -1218,6 +1240,7 @@ local function GetEffectiveIconSettings(cooldownID)
     spellID = cdInfo.overrideSpellID or cdInfo.spellID
   end
   
+  -- arc_* IDs use cooldown globals (same as Essential/Utility cooldowns)
   local globalSettings = isAura and db.globalAuraSettings or db.globalCooldownSettings
   
   -- Get raw per-icon settings (only user customizations, not auto-created defaults)
@@ -1244,6 +1267,13 @@ local function GetEffectiveIconSettings(cooldownID)
   -- Masque controls icon borders/textures, so ArcUI shouldn't apply zoom/padding/aspectRatio
   -- Check requires: ns.Masque exists, IsEnabled function exists, AND IsEnabled() returns true
   local masqueEnabled = ns.Masque and ns.Masque.IsEnabled and (ns.Masque.IsEnabled() == true)
+  -- AURA ICONS: Masque support is parked (2026-09-11) — they are never
+  -- skinned, so the cascade must never flatten their zoom/aspect/padding
+  -- for Masque either (this flattening was why aura ghosts lost their
+  -- zoom whenever the Masque toggle was on — the cfg zoom=0 probe find)
+  if masqueEnabled and type(cooldownID) == "string" and cooldownID:match("^arc_aura_") then
+    masqueEnabled = false
+  end
   if masqueEnabled then
     effective.aspectRatio = 1.0
     effective.zoom = 0
@@ -1262,8 +1292,14 @@ local function GetEffectiveIconSettingsForFrame(frame)
   if not frame then return nil end
   
   -- FAST PATH: Check frame-level cache first (no string conversion, no table lookup)
+  -- SAFETY: Also verify the cached settings are for the CURRENT cooldownID
+  -- CDM can reassign frames to new spells, which changes frame.cooldownID
+  -- without triggering a cache version bump
   if frame._arcCfg and frame._arcCfgVersion == effectiveSettingsCacheVersion then
-    return frame._arcCfg
+    if frame._arcCfgCdID == frame.cooldownID then
+      return frame._arcCfg
+    end
+    -- cdID changed underneath — cache is stale, fall through to refresh
   end
   
   -- Cache miss - get from main cache (which may also be a hit)
@@ -1272,12 +1308,40 @@ local function GetEffectiveIconSettingsForFrame(frame)
   
   local cfg = GetEffectiveIconSettings(cdID)
   
-  -- Store on frame for next time
+  -- Store on frame for next time (including which cdID this is for)
   frame._arcCfg = cfg
   frame._arcCfgVersion = effectiveSettingsCacheVersion
+  frame._arcCfgCdID = cdID
+  
+  -- Cache derived booleans used by hot hooks (SetDesaturated, SetDesaturation,
+  -- SetVertexColor, UpdateGlow) so they can fast-exit without calling
+  -- GetEffectiveIconSettingsForFrame or GetEffectiveStateVisuals.
+  -- These are recomputed only on cache miss (settings change).
+  if cfg then
+    local sv = GetEffectiveStateVisuals(cfg)
+    frame._arcCachedStateVisuals      = sv
+    -- Any cfg-level reason to intercept desaturation?
+    -- IAO frames always own desat — must never fast-path to PASSTHROUGH.
+    frame._arcCachedNeedDesatIntercept = (cfg.keepBright == true) or (sv ~= nil and sv.noDesaturate == true)
+        or (((cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+            or (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)) == true)
+    -- Any cfg-level reason to intercept vertex color?
+    frame._arcCachedNeedVertexIntercept = (cfg.keepBright == true)
+    -- Is usable glow enabled for this icon? (opt-in default = false)
+    local su = cfg.spellUsability
+    frame._arcCachedUsableGlowEnabled  = su ~= nil and su.usableGlow == true
+  else
+    frame._arcCachedStateVisuals        = nil
+    frame._arcCachedNeedDesatIntercept  = false
+    frame._arcCachedNeedVertexIntercept = false
+    frame._arcCachedUsableGlowEnabled   = false
+  end
   
   return cfg
 end
+
+-- Export for hooks that reference ns.CDMEnhance.GetEffectiveIconSettingsForFrame
+ns.CDMEnhance.GetEffectiveIconSettingsForFrame = GetEffectiveIconSettingsForFrame
 
 -- Get per-icon settings (for options UI display - returns effective merged settings)
 -- Does NOT auto-create entries - use GetOrCreateIconSettings when user makes a change
@@ -1290,43 +1354,210 @@ local function GetIconSettings(cooldownID)
   return GetEffectiveIconSettings(cooldownID)
 end
 
+-- ═══════════════════════════════════════════════════════════════════════
+-- ICON TEXTURE — THE SINGLE AUTHORITY for what art a CDM icon shows.
+--
+-- Every writer (style pass, texture hook, cleanup, rebind) resolves through
+-- here, so no two of them can ever disagree. Resolution is ALWAYS from the
+-- frame's LIVE occupant (frame.cooldownID), NEVER a style-time bake: CDM
+-- reassigns frames across cooldownIDs on every rebuild (constantly in
+-- dungeons), and a baked decision put the custom icon on the WRONG spell
+-- while the custom spell's frame showed its default, alternating as CDM
+-- refreshed ("icons keep fighting in combat").
+--
+-- Priority: custom icon > ignore-aura-override > no opinion (CDM paints).
+-- The two features are INDEPENDENT — ignoreAuraOverride works on its own
+-- when the user has set no custom icon, and a custom icon wins outright
+-- when both are configured.
+--
+-- Returns nil = we have no opinion; CDM's own texture stands.
+-- ═══════════════════════════════════════════════════════════════════════
+local function ResolveIconTexture(frame)
+  if not frame then return nil end
+  local cdID = frame.cooldownID
+  if not cdID then return nil end
+  local cfg = GetEffectiveIconSettings(cdID)
+  if not cfg then return nil end
+
+  -- 0. TRANSPARENT art: Show Icon off, or Custom Icon 0 (the restored
+  --    "id 0" trick from the Discord transparent-icons request). 0 is a
+  --    first-class texture value here: SetTexture(0) renders NO art while
+  --    swipe, border, texts and GLOWS keep working - users stack proc
+  --    trackers on an invisible icon. The hook enforces it live like any
+  --    override. The old Show Icon path (whole-frame alpha 0 + text
+  --    floats) is retired at the _arcForceHideActive writer.
+  if cfg.forceHideIcon == true or cfg.customIconID == 0 then return 0 end
+
+  -- 1. Custom Icon Override (spell ID or texture file ID)
+  local customID = cfg.customIconID
+  if customID and customID ~= 0 and customID ~= "" then
+    return C_Spell.GetSpellTexture(customID) or customID
+  end
+
+  -- 2. Ignore Aura Override: while the aura is up CDM swaps the art to the
+  --    aura's icon — force the SPELL icon back. Only meaningful while the
+  --    aura is actually active; otherwise CDM is already showing the spell.
+  local iao = (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
+    or (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+  if iao and frame._arcAuraActive == true then
+    local ci = frame.cooldownInfo
+    local sid = ci and (ci.overrideSpellID or ci.spellID)
+    if sid then return C_Spell.GetSpellTexture(sid) end
+  end
+
+  return nil
+end
+
+-- Apply the resolved texture to a frame's Icon.
+--
+-- fromStylePass: only a settings-driven pass may HAND THE ART BACK to CDM.
+-- The hook must never do that — when Ignore Aura Override is off and an aura
+-- goes up, CDM legitimately paints the aura icon, and a hook-side "restore"
+-- would stomp it with the spell icon. The _arcTextureOwned latch makes the
+-- hand-back fire exactly once, on the transition out of ownership.
+local function ApplyIconTexture(frame, fromStylePass)
+  if not frame or not frame.Icon then return end
+
+  local tex = ResolveIconTexture(frame)
+  if tex then
+    frame._arcTextureOwned = true
+    frame._arcBypassTextureHook = true
+    frame.Icon:SetTexture(tex)
+    frame._arcBypassTextureHook = false
+    return
+  end
+
+  if fromStylePass and frame._arcTextureOwned then
+    frame._arcTextureOwned = nil
+    local ci = frame.cooldownInfo
+    local sid = ci and (ci.overrideSpellID or ci.spellID)
+    if sid then
+      local t = C_Spell.GetSpellTexture(sid)
+      if t then
+        frame._arcBypassTextureHook = true
+        frame.Icon:SetTexture(t)
+        frame._arcBypassTextureHook = false
+      end
+    end
+  end
+end
+ns.CDMEnhance.ApplyIconTexture = ApplyIconTexture
+
 -- Ensure per-icon settings entry exists (call this when user makes a change)
 -- Get or create per-icon settings with full structure (for setters)
 -- NOW USES SPEC-BASED STORAGE (per-character, per-spec)
 local function GetOrCreateIconSettings(cooldownID)
   local iconSettings = Shared.GetSpecIconSettings()
-  if not iconSettings then return nil end
-  
+  if not iconSettings then
+    return nil
+  end
   local key = tostring(cooldownID)
+  if not iconSettings[key] then iconSettings[key] = {} end
+  InvalidateEffectiveSettingsCache()
+  return iconSettings[key]
+end
+
+-- ===================================================================
+-- DATABASE CLEANUP UTILITIES
+-- Remove empty tables and values matching defaults from per-icon settings
+-- This keeps the SavedVariables clean and ensures global settings work
+-- ===================================================================
+
+-- Recursively remove empty tables from a settings table
+local function RemoveEmptyTables(tbl)
+  if type(tbl) ~= "table" then return end
   
-  if not iconSettings[key] then
-    iconSettings[key] = {}
+  for k, v in pairs(tbl) do
+    if type(v) == "table" then
+      RemoveEmptyTables(v)
+      if not next(v) then
+        tbl[k] = nil
+      end
+    end
+  end
+end
+
+-- Check if a value matches the default (for cleanup)
+local function ValueMatchesDefault(value, default)
+  if type(value) ~= type(default) then return false end
+  
+  if type(value) == "table" then
+    -- For color tables, compare contents
+    if value.r or value[1] then
+      local vr = value.r or value[1] or 0
+      local vg = value.g or value[2] or 0
+      local vb = value.b or value[3] or 0
+      local va = value.a or value[4] or 1
+      local dr = default.r or default[1] or 0
+      local dg = default.g or default[2] or 0
+      local db = default.b or default[3] or 0
+      local da = default.a or default[4] or 1
+      return math.abs(vr-dr) < 0.01 and math.abs(vg-dg) < 0.01 and 
+             math.abs(vb-db) < 0.01 and math.abs(va-da) < 0.01
+    end
+    return false  -- Other tables don't match
   end
   
-  local cfg = iconSettings[key]
+  if type(value) == "number" then
+    return math.abs(value - default) < 0.001
+  end
   
-  -- Ensure sub-tables exist (but don't fill with defaults)
-  if not cfg.border then cfg.border = {} end
-  if not cfg.chargeText then cfg.chargeText = {} end
-  if not cfg.cooldownText then cfg.cooldownText = {} end
-  if not cfg.cooldownSwipe then cfg.cooldownSwipe = {} end
-  if not cfg.auraActiveState then cfg.auraActiveState = {} end
-  if not cfg.rangeIndicator then cfg.rangeIndicator = {} end
-  if not cfg.procGlow then cfg.procGlow = {} end
-  if not cfg.alertEvents then cfg.alertEvents = {} end
-  if not cfg.alertEvents.onAvailable then cfg.alertEvents.onAvailable = {} end
-  if not cfg.alertEvents.onPandemic then cfg.alertEvents.onPandemic = {} end
-  if not cfg.alertEvents.onUnavailable then cfg.alertEvents.onUnavailable = {} end
-  if not cfg.alertEvents.onChargeGained then cfg.alertEvents.onChargeGained = {} end
-  if not cfg.cooldownStateVisuals then cfg.cooldownStateVisuals = {} end
-  if not cfg.cooldownStateVisuals.readyState then cfg.cooldownStateVisuals.readyState = {} end
-  if not cfg.cooldownStateVisuals.cooldownState then cfg.cooldownStateVisuals.cooldownState = {} end
-  if not cfg.position then cfg.position = {} end
+  return value == default
+end
+
+-- Clean up ALL icon settings in current profile - ONLY remove empty tables
+-- IMPORTANT: We do NOT remove values matching defaults anymore!
+-- Reason: Per-icon values that match DEFAULT_ICON_SETTINGS may still be needed
+-- to override globalCooldownSettings/globalAuraSettings which have different values.
+-- Example: DEFAULT_ICON_SETTINGS.chargeText.enabled = true
+--          globalCooldownSettings.chargeText.enabled = false
+--          Per-icon chargeText.enabled = true (user wants to show it)
+-- If we removed the per-icon value (matches default), it would fall back to
+-- globalCooldownSettings and hide the charge text - not what the user wanted!
+local function CleanupAllIconSettings()
+  local iconSettings = Shared.GetSpecIconSettings()
+  if not iconSettings then return 0, 0 end
   
-  -- Invalidate cache since we're modifying settings
+  local cleanedCount = 0
+  local removedCount = 0
+  
+  for key, settings in pairs(iconSettings) do
+    local hadSettings = next(settings) ~= nil
+    
+    -- Only remove empty tables, preserve all actual values
+    RemoveEmptyTables(settings)
+    
+    if not next(settings) then
+      iconSettings[key] = nil
+      if hadSettings then
+        removedCount = removedCount + 1
+      end
+    elseif hadSettings then
+      cleanedCount = cleanedCount + 1
+    end
+  end
+  
+  -- Invalidate cache
   InvalidateEffectiveSettingsCache()
   
-  return cfg
+  return cleanedCount, removedCount
+end
+
+-- Expose cleanup function for import/export and internal use
+ns.CDMEnhance.CleanupAllIconSettings = CleanupAllIconSettings
+
+-- Auto-cleanup on profile ready (called by CDMShared when profile is loaded)
+-- This ensures old bloated databases get cleaned automatically
+-- Silent - only prints if DEBUG is enabled
+function ns.CDMEnhance.OnProfileReady()
+  -- Delay slightly to ensure all data is loaded
+  C_Timer.After(0.5, function()
+    local cleaned, removed = CleanupAllIconSettings()
+    -- Silent cleanup - don't spam user with messages
+    if _G.ARCUI_DEBUG and (cleaned > 0 or removed > 0) then
+      print("|cff00ccffArcUI|r: [Debug] Auto-cleaned icon database (" .. removed .. " empty entries removed)")
+    end
+  end)
 end
 
 -- ===================================================================
@@ -1421,10 +1652,10 @@ local function PlayAlertSound(soundFile, soundID)
   if soundFile and soundFile ~= "" then
     -- Play custom sound file
     local path = "Interface\\AddOns\\ArcUI\\Sounds\\" .. soundFile .. ".ogg"
-    pcall(PlaySoundFile, path, "Master")
+    PlaySoundFile(path, "Master")
   elseif soundID then
     -- Fall back to sound ID
-    pcall(PlaySound, soundID)
+    PlaySound(soundID)
   end
 end
 
@@ -1483,36 +1714,196 @@ end
 -- ===================================================================
 -- BORDER (4 edge textures at OVERLAY level)
 -- ===================================================================
+-- The strips must RASTERIZE by the SAME rule as the icon art they wrap — that
+-- is the whole alignment law. Both absolutist policies failed:
+--   * snap ON + bias 1 rounded the strips in ONE direction while the icon
+--     rounds to nearest ("off by 1, -1 inset fixes top/left but gaps
+--     bottom/right", the old all-four-drift report);
+--   * snap OFF rendered the strips exactly at fractional edges while the icon
+--     still rounds — timeline-proven 2026-08-14: with the strip and icon rects
+--     logically IDENTICAL (all deltas 0.00), the bleed appeared exactly when a
+--     frame edge landed on a half pixel (odd-physical-pixel icon sizes are
+--     CENTER-anchored, so edges sit at center ± n.5 px), because the icon
+--     rounded half a pixel away and the unsnapped strip stayed put. Position-
+--     dependent by construction; container snapping made it WORSE (on-grid
+--     center = guaranteed .50 edges).
+-- Mirroring the Icon texture's own snap/bias means border and icon quantize
+-- together and stay glued at ANY fraction, size, and position. Read-only on
+-- the Blizzard icon (getters), writes only on our own strip textures.
+-- Hairline visibility is still guaranteed by the thickness being snapped to
+-- >= 1 physical pixel in UpdateIconBorder (PixelUtil, minPixels=1).
+-- 12.1 API state (geo-dump-proven 2026-08-14): GetSnapToPixelGrid NO LONGER
+-- EXISTS on textures (the setter survives), GetTexelSnappingBias does. The
+-- icon art carries the client-default bias 0.30000001192093; strips at bias 0
+-- rasterize differently at half-pixel edges = the visible split. So: copy the
+-- BIAS unconditionally (never gate it behind the dead snap getter - that
+-- exact mistake made the first version of this mirror a silent no-op), copy
+-- snap only when readable, and when it is not, LEAVE the strips at client
+-- defaults (same defaults the icon gets) instead of forcing snap=false/bias=0.
+local ICON_DEFAULT_TEXEL_BIAS = 0.30000001192093  -- the client default (geo-dump-measured)
+
+local function MirrorIconSnapPolicy(frame, edges)
+  local icon = frame.Icon
+  if not icon then return end
+  -- SECRET GUARD + READ-ONCE CACHE (3.8.0 live error): in restricted content
+  -- EVEN RENDER PROPERTIES read off a Blizzard CDM frame come back secret,
+  -- and SetTexelSnappingBias rejects secret args from tainted code. Same law
+  -- as the bag-item identity cache (GetItemIdentity): read while the game
+  -- lets us, cache the PLAIN value on the icon (_arc* field, never read by
+  -- Blizzard), serve the cache under lockdown. The constant is only the
+  -- never-yet-readable fallback (it IS the client default).
+  local bias = ICON_DEFAULT_TEXEL_BIAS
+  if icon.GetTexelSnappingBias then
+    local b = icon:GetTexelSnappingBias()
+    if b ~= nil and not (issecretvalue and issecretvalue(b)) then
+      icon._arcTexelBiasCache = b    -- unrestricted: refresh the cache
+      bias = b
+    elseif icon._arcTexelBiasCache ~= nil then
+      bias = icon._arcTexelBiasCache -- lockdown: serve the last plain read
+    end
+  end
+  local snap
+  if icon.GetSnapToPixelGrid then
+    local sv = icon:GetSnapToPixelGrid()
+    if not (issecretvalue and issecretvalue(sv)) then
+      snap = sv and true or false
+      icon._arcSnapCache = snap
+    elseif icon._arcSnapCache ~= nil then
+      snap = icon._arcSnapCache
+    end
+  end
+  local function apply(t)
+    if snap ~= nil and t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(snap) end
+    if bias ~= nil and t.SetTexelSnappingBias then t:SetTexelSnappingBias(bias) end
+  end
+  apply(edges.top)
+  apply(edges.bottom)
+  apply(edges.left)
+  apply(edges.right)
+end
+
 local function CreateBorderEdges(frame)
   if frame._arcBorderEdges then return frame._arcBorderEdges end
-  
+
   local edges = {}
-  
+
   edges.top = frame:CreateTexture(nil, "OVERLAY", nil, 7)
   edges.top:SetColorTexture(1, 1, 1, 1)
-  
+
   edges.bottom = frame:CreateTexture(nil, "OVERLAY", nil, 7)
   edges.bottom:SetColorTexture(1, 1, 1, 1)
-  
+
   edges.left = frame:CreateTexture(nil, "OVERLAY", nil, 7)
   edges.left:SetColorTexture(1, 1, 1, 1)
-  
+
   edges.right = frame:CreateTexture(nil, "OVERLAY", nil, 7)
   edges.right:SetColorTexture(1, 1, 1, 1)
-  
+
   frame._arcBorderEdges = edges
+  MirrorIconSnapPolicy(frame, edges)
+
+  -- BLANK-FRAME GUARD: a CDM frame can end up SHOWN with no icon art after a
+  -- combat reload (its refresh never painted the icon), and our border edges
+  -- were the only thing rendering — a floating empty black square at the
+  -- native viewer position (in-game report, 12.1 day one). The border only
+  -- has meaning around actual icon art, so track the Icon texture: blanked ->
+  -- hide the edges; painted -> restore whatever the config had shown.
+  local icon = frame.Icon
+  if icon and icon.SetTexture and not frame._arcIconTexHooked then
+    frame._arcIconTexHooked = true
+    hooksecurefunc(icon, "SetTexture", function(_, tex)
+      local e = frame._arcBorderEdges
+      if not e then return end
+      if tex == nil then
+        if e.top:IsShown() then
+          frame._arcBorderAutoHidden = true
+          e.top:Hide(); e.bottom:Hide(); e.left:Hide(); e.right:Hide()
+        end
+      elseif frame._arcBorderAutoHidden then
+        frame._arcBorderAutoHidden = nil
+        e.top:Show(); e.bottom:Show(); e.left:Show(); e.right:Show()
+      end
+    end)
+  end
+
   return edges
+end
+
+-- Blizzard sizes the out-of-range shadow to the whole item frame, shaped for
+-- its own unpadded icon; with ArcUI padding or aspect it spills past the icon
+-- and reads as a border. Fit it to the icon; Shadow Size scales it from there.
+-- iconW/iconH nil = hand it back to Blizzard's placement (Masque owns the icon).
+local function ApplyRangeShadowGeometry(frame, iconTex, rangeCfg, iconW, iconH)
+  local oor = frame.OutOfRange
+  if not oor or not iconTex then return end
+  if not iconW then
+    if oor._arcFitted then
+      oor._arcFitted = nil
+      oor:ClearAllPoints()
+      oor:SetAllPoints(frame)
+    end
+    return
+  end
+  local scale = tonumber(rangeCfg and rangeCfg.shadowScale) or 1
+  local ox, oy = 0, 0
+  if scale ~= 1 then
+    local es = frame:GetEffectiveScale()
+    ox = PixelUtil.GetNearestPixelSize(iconW * (scale - 1) / 2, es)
+    oy = PixelUtil.GetNearestPixelSize(iconH * (scale - 1) / 2, es)
+  end
+  oor:ClearAllPoints()
+  oor:SetPoint("TOPLEFT", iconTex, "TOPLEFT", -ox, oy)
+  oor:SetPoint("BOTTOMRIGHT", iconTex, "BOTTOMRIGHT", ox, -oy)
+  oor._arcFitted = true
 end
 
 local function UpdateIconBorder(frame, cdID, iconWidth, iconHeight, padding, zoom)
   if not cdID then return end
+  -- AURA HOLDERS OWN THEIR OWN BORDER. Do not paint _arcBorderEdges on them.
+  -- An aura icon has THREE border paths: the engine button's (_arcBtnBorder,
+  -- only rendered while the aura is active), the ghost border
+  -- (_arcAuraGhostBorder, painted at the aura-MISSING alpha), and these holder
+  -- edges. AuraIcons paints the first two itself with identical geometry, and
+  -- used to SUPPRESS these by setting them to alpha 0 inside ApplySettings.
+  -- That made it a race: the holder deliberately stays at alpha 1 so the button
+  -- can render, so whenever this function ran AFTER ApplySettings it repainted
+  -- these edges at FULL alpha and nothing re-zeroed them. Result: with Aura
+  -- Missing alpha at 0 the icon was correctly invisible but a bare border
+  -- floated on screen, surfacing on group joins and zone changes because those
+  -- drive a restyle sweep. One owner per property: AuraIcons owns aura-holder
+  -- borders, so this returns instead of competing.
+  if frame._arcIsAuraIcon then
+    local existing = frame._arcBorderEdges
+    if existing then
+      -- edges created before this exemption existed: retire them for good
+      for _, t in pairs(existing) do
+        if t.Hide then t:Hide() end
+        if t.SetAlpha then t:SetAlpha(0) end
+      end
+    end
+    return
+  end
+
   
   local cfg = GetIconSettings(cdID)
   if not cfg or not cfg.border then return end
   
   local edges = frame._arcBorderEdges or CreateBorderEdges(frame)
-  
+
+  -- Blank-frame guard (see CreateBorderEdges): no icon art -> no border. The
+  -- SetTexture hook restores the edges the moment the frame gets painted.
+  local iconTex = frame.Icon
+  if cfg.border.enabled and iconTex and iconTex.GetTexture and iconTex:GetTexture() == nil then
+    frame._arcBorderAutoHidden = true
+    edges.top:Hide(); edges.bottom:Hide(); edges.left:Hide(); edges.right:Hide()
+    return
+  end
+  frame._arcBorderAutoHidden = nil
+
   if cfg.border.enabled then
+    -- Re-mirror on every apply: the icon's snap flags can be (re)set by its
+    -- template after our create-time read, and the mirror is 8 cheap setters.
+    MirrorIconSnapPolicy(frame, edges)
     local color
     if cfg.border.useClassColor then
       color = GetClassColor()
@@ -1526,13 +1917,18 @@ local function UpdateIconBorder(frame, cdID, iconWidth, iconHeight, padding, zoo
     -- which are called from ApplyCooldownStateVisuals. We just set the base color here.
     
     local thickness = cfg.border.thickness or 2
+    -- Snap border thickness to exact physical pixel count
+    thickness = PixelUtil.GetNearestPixelSize(thickness, frame:GetEffectiveScale(), 1)
     
     -- Border position is controlled SOLELY by the inset slider
     -- No longer affected by zoom or padding - user has full control
     local userOffset = cfg.border.inset or -3
     
-    local insetX = userOffset
-    local insetY = userOffset
+    -- Snap inset to physical pixel boundary — at fractional scales (e.g. 0.53333)
+    -- a raw float inset lands on a fractional physical pixel, causing left/right
+    -- borders to differ by 1px and padding to flicker between values.
+    local insetX = PixelUtil.GetNearestPixelSize(userOffset, frame:GetEffectiveScale(), 0)
+    local insetY = insetX
     
     -- Top edge
     edges.top:ClearAllPoints()
@@ -1637,27 +2033,9 @@ local function UpdatePreviewText(frame, cdID, cfg)
   -- Skip for Arc Aura frames - they manage their own Count fontstring
   if cfg.chargeText and not frame._arcConfig and not frame._arcAuraID then
     local chargeCfg = cfg.chargeText
-    local chargeText = frame._arcChargeText
-    local hasRealText = false
-    
-    -- Check if real text is showing (IsShown and GetText can be secret during combat)
-    if chargeText then
-      -- Wrap entire check in pcall - both IsShown() and GetText() can be secret
-      local ok, result = pcall(function()
-        if chargeText:IsShown() then
-          local currentText = chargeText:GetText()
-          return currentText and currentText ~= ""
-        end
-        return false
-      end)
-      if ok then
-        hasRealText = result
-      else
-        -- If pcall failed due to secret values, assume there's text
-        hasRealText = true
-      end
-    end
-    
+    -- Use cached flag instead of IsShown()/GetText() which are secret in instances
+    local hasRealText = frame._arcCLHasText == true or frame._arcSingleStackShowing == true
+
     -- Only show preview on the selected icon AND when no real text
     if isSelectedIcon and not hasRealText then
       -- Ensure text overlay exists (created in ApplyIconStyle)
@@ -1725,25 +2103,8 @@ local function UpdatePreviewText(frame, cdID, cfg)
   local cooldownFrame = frame.Cooldown or frame.cooldown
   if cooldownFrame and cfg.cooldownText and cfg.cooldownText.enabled ~= false then
     local cdTextCfg = cfg.cooldownText
-    local hasCooldownText = false
-    
-    -- Check if there's visible cooldown text (IsShown and GetText can be secret during combat)
-    if frame._arcCooldownText then
-      -- Wrap entire check in pcall - both IsShown() and GetText() can be secret
-      local ok, result = pcall(function()
-        if frame._arcCooldownText:IsShown() then
-          local text = frame._arcCooldownText:GetText()
-          return text and text ~= ""
-        end
-        return false
-      end)
-      if ok then
-        hasCooldownText = result
-      else
-        -- If pcall failed due to secret values, assume there's text
-        hasCooldownText = true
-      end
-    end
+    -- Use cached flag instead of IsShown()/GetText() which are secret in instances
+    local hasCooldownText = frame._arcPreserveDurationText == true
     
     -- Only show preview on the selected icon AND when no real text
     if isSelectedIcon and not hasCooldownText then
@@ -1815,7 +2176,7 @@ end
 -- Only shows on the icon whose setting was changed
 -- ===================================================================
 local function UpdatePreviewGlow(frame, cdID, cfg)
-  if not LCG then return end  -- Use module-level LCG
+  if not ns.Glows then return end
   
   -- Check if options panel is open
   local optionsOpen = ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsOptionsOpen and ns.CDMEnhanceOptions.IsOptionsOpen()
@@ -1830,13 +2191,7 @@ local function UpdatePreviewGlow(frame, cdID, cfg)
   local isPreviewTarget = glowPreviewActive and (cdID == previewCdID)
   
   -- Check if real glow is happening (don't show preview during actual proc)
-  local hasRealGlow = false
-  if frame.SpellActivationAlert then
-    local ok, result = pcall(function() return frame.SpellActivationAlert:IsShown() end)
-    if ok and result then
-      hasRealGlow = true
-    end
-  end
+  local hasRealGlow = frame._arcProcGlowActive == true
   
   -- Get glow config
   local glowCfg = cfg and cfg.procGlow
@@ -1848,75 +2203,68 @@ local function UpdatePreviewGlow(frame, cdID, cfg)
   -- 4. Glow is enabled in settings
   local showPreview = optionsOpen and isPreviewTarget and not hasRealGlow and glowCfg and glowCfg.enabled ~= false
   
+  -- Apply optional strata + level override to glow overlay
+  local function ApplyGlowOverlayOverrides(glowOverlay, settings)
+    if not glowOverlay or not settings then return end
+    local strata = settings.readyGlowFrameStrata or settings.glowFrameStrata
+    if strata and strata ~= "inherit" then
+      glowOverlay.SetFrameStrata(glowOverlay, strata)
+      glowOverlay._arcGlowStrataOverride = strata
+    elseif glowOverlay._arcGlowStrataOverride then
+      local parentStrata = glowOverlay._arcOwnerFrame and glowOverlay._arcOwnerFrame:GetFrameStrata() or "MEDIUM"
+      glowOverlay.SetFrameStrata(glowOverlay, parentStrata)
+      glowOverlay._arcGlowStrataOverride = nil
+    end
+    local level = settings.readyGlowFrameLevel or settings.glowFrameLevel
+    if level then
+      glowOverlay:SetFrameLevel(level)
+      glowOverlay._arcGlowLevelOverride = level
+    elseif glowOverlay._arcGlowLevelOverride then
+      local ownerFrame = glowOverlay._arcOwnerFrame
+      glowOverlay:SetFrameLevel(ownerFrame and (ownerFrame:GetFrameLevel() + GLOW_OVERLAY_LEVEL_OFFSET) or GLOW_OVERLAY_LEVEL_OFFSET)
+      glowOverlay._arcGlowLevelOverride = nil
+    end
+  end
+  
   if showPreview then
-    local glowType = glowCfg.glowType or "proc"
+    local originalType = glowCfg.glowType or "proc"
+    local glowType = originalType
     local glowScale = glowCfg.scale or 1.0
     local padding = cfg.padding or 0
-    
-    -- LibCustomGlow: NEGATIVE offset moves glow INWARD
     local glowOffset = -padding
     
-    -- Show the actual glow type as preview
-    local color = {0.95, 0.95, 0.32, glowCfg.alpha or 1.0}
+    -- nil color for "default" with no user color = LCG native golden texture
+    local color = nil
     if glowCfg.color then
       color = {glowCfg.color.r or 1, glowCfg.color.g or 1, glowCfg.color.b or 1, glowCfg.alpha or 1.0}
+    elseif originalType ~= "default" then
+      color = {0.95, 0.95, 0.32, glowCfg.alpha or 1.0}
     end
     
-    -- Stop previous preview if type changed
-    if frame._arcGlowPreviewActive and frame._arcGlowPreviewType ~= glowType then
-      StopAllGlows(frame, "ArcUI_Preview")
-    end
-    
-    if glowType == "pixel" then
-      local lines = glowCfg.lines or 8
-      local speed = glowCfg.speed or 0.25
-      local thickness = math.max(1, math.floor((glowCfg.thickness or 2) * glowScale))
-      pcall(LCG.PixelGlow_Start, frame, color, lines, speed, nil, thickness, glowOffset, glowOffset, true, "ArcUI_Preview", 1)
-    elseif glowType == "autocast" then
-      local particles = glowCfg.particles or 4
-      local speed = glowCfg.speed or 0.125
-      pcall(LCG.AutoCastGlow_Start, frame, color, particles, speed, glowScale, glowOffset, glowOffset, "ArcUI_Preview", 1)
-    elseif glowType == "button" then
-      local speed = glowCfg.speed or 0.125
-      -- ButtonGlow_Start signature: (frame, color, frequency, frameLevel)
-      pcall(LCG.ButtonGlow_Start, frame, color, speed, 8)
-      -- Scale and adjust button glow frame for padding
-      local glowFrame = frame._ButtonGlow
-      if glowFrame then
-        pcall(glowFrame.SetScale, glowFrame, glowScale)
-        if padding > 0 then
-          glowFrame:ClearAllPoints()
-          glowFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-          glowFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-        end
-      end
-    elseif glowType == "proc" then
-      pcall(LCG.ProcGlow_Start, frame, {
+    if ns.Glows then
+      ns.Glows.Start(frame, "ArcUI_Preview", glowType, {
         color = color,
-        startAnim = false,
-        key = "ArcUI_Preview",
-        xOffset = glowOffset,
-        yOffset = glowOffset,
+        scale = glowScale,
+        frequency = glowCfg.speed or 0.25,
+        lines = glowCfg.lines or 8,
+        thickness = glowCfg.thickness or 2,
+        particles = glowCfg.particles or 4,
+        xOffset = glowOffset + (glowCfg.xOffset or 0),
+        yOffset = glowOffset + (glowCfg.yOffset or 0),
+        translateX = glowCfg.translateX or 0,
+        translateY = glowCfg.translateY or 0,
+        strata = (not glowCfg.strata or glowCfg.strata == "inherit") and "MEDIUM" or glowCfg.strata,
+        frameLevel = glowCfg.frameLevel or ((not glowCfg.strata or glowCfg.strata == "inherit") and 1 or nil),
       })
-      -- Fix initial state - force correct visibility immediately
-      local glowFrame = frame["_ProcGlowArcUI_Preview"]
-      if glowFrame then
-        if glowFrame.ProcStart then
-          glowFrame.ProcStart:Hide()
-        end
-        if glowFrame.ProcLoop then
-          glowFrame.ProcLoop:Show()
-          glowFrame.ProcLoop:SetAlpha(glowCfg.alpha or 1.0)
-        end
-      end
     end
-    
     frame._arcGlowPreviewActive = true
     frame._arcGlowPreviewType = glowType
   else
     -- Hide preview glow
     if frame._arcGlowPreviewActive then
-      StopAllGlows(frame, "ArcUI_Preview")
+      if ns.Glows then
+        ns.Glows.Stop(frame, "ArcUI_Preview")
+      end
       frame._arcGlowPreviewActive = false
       frame._arcGlowPreviewType = nil
     end
@@ -1933,21 +2281,30 @@ end
 -- DebuffBorder: SetAllPoints = 0px (texture has internal padding)
 -- The pandemic texture (UI-CooldownManager-PandemicBorder) has MORE internal padding
 -- than DebuffBorder. We need to increase pandemic expansion so the visible glow aligns.
-local MODULE_BASE_BORDER_OFFSET = 8
-local MODULE_PANDEMIC_EXTRA_OFFSET = 5  -- Increase pandemic expansion to align visually with debuff border
+
+-- CDM uses 6px offset for 36px icons = 6/36 = 0.167 ratio
+-- For larger icons, we scale the offset proportionally
+local CDM_BASE_ICON_SIZE = 36
+local CDM_BASE_BORDER_OFFSET = 6
+local BORDER_OFFSET_RATIO = CDM_BASE_BORDER_OFFSET / CDM_BASE_ICON_SIZE  -- ~0.167
+
+-- (MODULE_BASE_BORDER_OFFSET and MODULE_PANDEMIC_EXTRA_OFFSET removed - using ratio-based scaling)
 
 -- Apply proper sizing to border frames based on padding
 -- Note: Zoom only affects texture cropping, not frame size, so it doesn't affect border expansion
 -- Aspect ratio is already handled by anchor points (TOPLEFT/BOTTOMRIGHT follow frame dimensions)
 local function ModuleApplyBorderSizing(borderFrame, iconFrame, pad, zm, frameType)
   if not borderFrame then return end
-  local baseOffset = MODULE_BASE_BORDER_OFFSET
-  -- Increase expansion for pandemic to align visually with debuff border
-  if frameType == "pandemic" then
-    baseOffset = baseOffset + MODULE_PANDEMIC_EXTRA_OFFSET
-  end
-  -- Simple expansion: base offset minus padding (padding pulls icon inward, so border should be tighter)
-  local expand = baseOffset - (pad or 0)
+  
+  -- Ratio-based: scale offset proportionally to icon size (same for pandemic and debuff)
+  local iconW, iconH = iconFrame:GetWidth(), iconFrame:GetHeight()
+  local iconSize = math.min(iconW or 36, iconH or 36)
+  local expand = iconSize * BORDER_OFFSET_RATIO
+  -- Adjust for padding (shrinks visible area, so reduce expand)
+  expand = expand - (pad or 0)
+  -- Adjust for zoom (expands visible area, so increase expand)
+  expand = expand + (zm or 0)
+  
   borderFrame:ClearAllPoints()
   borderFrame:SetPoint("TOPLEFT", iconFrame, "TOPLEFT", -expand, expand)
   borderFrame:SetPoint("BOTTOMRIGHT", iconFrame, "BOTTOMRIGHT", expand, -expand)
@@ -2061,35 +2418,25 @@ local function ModuleEnableBorderFrame(borderFrame, iconFrame, pad, zm, frameTyp
   if borderFrame.Border then
     borderFrame.Border:SetAlpha(1)
     borderFrame.Border:Show()
+    -- Ensure Border fills PandemicIcon (in case setAllPoints was reset)
+    borderFrame.Border:ClearAllPoints()
+    borderFrame.Border:SetAllPoints(borderFrame)
     if borderFrame.Border.Border then
       borderFrame.Border.Border:SetAlpha(1)
       borderFrame.Border.Border:Show()
     end
   end
   
-  -- Restore .FX child frame and restart animations (for PandemicIcon)
+  -- Restore .FX child frame (yellow glow for PandemicIcon)
+  -- FX needs to be sized to account for padding - it should stay on the border
   if borderFrame.FX then
     borderFrame.FX:SetAlpha(1)
-    borderFrame.FX:Show()
-    
-    -- Restore FX textures (01, 02, 03)
-    for i = 1, 3 do
-      local tex = borderFrame.FX[string.format("%02d", i)]
-      if tex then
-        tex:SetAlpha(0) -- Start at 0, animation will fade in
-        tex:Show()
-      end
-    end
-    
-    -- Restart animation groups
-    local animGroups = { borderFrame.FX:GetAnimationGroups() }
-    for _, animGroup in ipairs(animGroups) do
-      animGroup:Stop()
-      animGroup:Play()
-    end
+    -- FX follows parent via SetAllPoints
+    borderFrame.FX:ClearAllPoints()
+    borderFrame.FX:SetAllPoints(borderFrame)
   end
   
-  -- Always apply sizing
+  -- Always apply sizing (this sizes the main PandemicIcon frame)
   ModuleApplyBorderSizing(borderFrame, iconFrame, pad, zm, frameType)
 end
 
@@ -2160,26 +2507,16 @@ local function ModuleDisableBorderFrame(borderFrame, frameType)
     end
   end
   
-  -- Hide .FX child frame and stop animations (for PandemicIcon)
+  -- Hide .FX child frame (yellow glow for PandemicIcon)
   if borderFrame.FX then
     borderFrame.FX:Hide()
     borderFrame.FX:SetAlpha(0)
-    local animGroups = { borderFrame.FX:GetAnimationGroups() }
-    for _, animGroup in ipairs(animGroups) do
-      animGroup:Stop()
-    end
-    for i = 1, 3 do
-      local tex = borderFrame.FX[string.format("%02d", i)]
-      if tex then
-        tex:Hide()
-        tex:SetAlpha(0)
-      end
-    end
+    
     -- Hook FX:Show() and SetShown() to handle enable/disable
     if not borderFrame.FX._arcShowHooked then
       borderFrame.FX._arcShowHooked = true
       
-      -- Helper function to enforce hidden state
+      -- Helper function to enforce hidden state when disabled
       local function EnforceFXHidden(self)
         local parent = self:GetParent() -- PandemicIcon
         if parent then
@@ -2188,16 +2525,12 @@ local function ModuleDisableBorderFrame(borderFrame, frameType)
           if grandparent and not grandparent._arcShowPandemic then
             self:Hide()
             self:SetAlpha(0)
-            local groups = { self:GetAnimationGroups() }
-            for _, ag in ipairs(groups) do ag:Stop() end
             return true
           end
           -- Then check parent's _arcShowEnabled
           if parent._arcShowEnabled == false then
             self:Hide()
             self:SetAlpha(0)
-            local groups = { self:GetAnimationGroups() }
-            for _, ag in ipairs(groups) do ag:Stop() end
             return true
           end
         end
@@ -2208,15 +2541,10 @@ local function ModuleDisableBorderFrame(borderFrame, frameType)
         if EnforceFXHidden(self) then return end
         local parent = self:GetParent()
         if parent and parent._arcShowEnabled == true then
+          -- Enabled - restore and ensure proper sizing
           self:SetAlpha(1)
-          for i = 1, 3 do
-            local tex = self[string.format("%02d", i)]
-            if tex then tex:Show() end
-          end
-          local groups = { self:GetAnimationGroups() }
-          for _, ag in ipairs(groups) do
-            if not ag:IsPlaying() then ag:Play() end
-          end
+          self:ClearAllPoints()
+          self:SetAllPoints(parent)
         end
       end)
       
@@ -2229,13 +2557,6 @@ local function ModuleDisableBorderFrame(borderFrame, frameType)
       end
     end
   end
-end
-
--- Populate BorderFuncs for the centralized border watcher
--- (Must happen after functions are defined)
-if ns.CDMEnhance._BorderFuncs then
-  ns.CDMEnhance._BorderFuncs.Enable = ModuleEnableBorderFrame
-  ns.CDMEnhance._BorderFuncs.Disable = ModuleDisableBorderFrame
 end
 
 -- ===================================================================
@@ -2365,14 +2686,12 @@ local function ApplyBorderDesaturationFromDuration(frame, durationObj)
   -- Get or create color curves for this color
   local rCurve, gCurve, bCurve = GetBorderColorCurves(r, g, b)
   if not rCurve or not gCurve or not bCurve then return end
-  
-  -- Evaluate curves with duration object - results may be secret but SetVertexColor accepts them!
-  local okR, finalR = pcall(function() return durationObj:EvaluateRemainingPercent(rCurve) end)
-  local okG, finalG = pcall(function() return durationObj:EvaluateRemainingPercent(gCurve) end)
-  local okB, finalB = pcall(function() return durationObj:EvaluateRemainingPercent(bCurve) end)
-  
-  if okR and okG and okB and finalR and finalG and finalB then
-    -- SetVertexColor accepts secret values!
+
+  local finalR = durationObj:EvaluateRemainingPercent(rCurve)
+  local finalG = durationObj:EvaluateRemainingPercent(gCurve)
+  local finalB = durationObj:EvaluateRemainingPercent(bCurve)
+
+  if finalR and finalG and finalB then
     if edges.top then edges.top:SetVertexColor(finalR, finalG, finalB, a) end
     if edges.bottom then edges.bottom:SetVertexColor(finalR, finalG, finalB, a) end
     if edges.left then edges.left:SetVertexColor(finalR, finalG, finalB, a) end
@@ -2384,9 +2703,97 @@ end
 ns.CDMEnhance.ApplyBorderDesaturation = ApplyBorderDesaturation
 ns.CDMEnhance.ApplyBorderDesaturationFromDuration = ApplyBorderDesaturationFromDuration
 
+-- ═══════════════════════════════════════════════════════════════════
+-- FORCE HIDE: float the duration + stack text above a hidden icon frame.
+-- When the icon is force-hidden the FRAME renders at alpha 0 (kills art, swipe,
+-- flash, animation, border, shadow in one shot). These text widgets are told to
+-- ignore the parent alpha chain so they stay readable. Empty text renders nothing,
+-- so floating them unconditionally is safe (only shows when there's content).
+-- NOT applied while the whole group is hidden (visibility conditions) — there the
+-- text should disappear with the group. We deliberately do NOT float frame.Cooldown
+-- itself (only its countdown FontStrings) so the swipe stays hidden.
+-- ═══════════════════════════════════════════════════════════════════
+local function ApplyForceHideText(frame, hide)
+  if not frame then return end
+  -- Group-hidden veto: only a TRULY hidden group (container alpha ~0) suppresses
+  -- the text float. _arcGroupHidden is set for ANY container alpha < 1, but at a
+  -- partial fade (group opacity / fade conditions) the force-hidden FRAME still
+  -- renders at alpha 0 — un-floated text would vanish entirely instead of fading
+  -- with the group, which is the "charge text gone until I open the CDM panel" bug.
+  local groupHidden = false
+  local parent = frame:GetParent()
+  if frame._arcGroupHidden or (parent and parent._arcGroupHidden) then
+    local a = (parent and parent.GetAlpha and parent:GetAlpha()) or 0
+    groupHidden = a <= 0.01
+  end
+  local on = (hide == true) and not groupHidden
+  -- Toggle IgnoreParentAlpha ONLY — do NOT force SetAlpha. The widget's own alpha
+  -- (1 when its text feature is enabled, 0 when suppressed/disabled, e.g. a native
+  -- stack count hidden because threshold bands or single-stack replaced it) then
+  -- drives visibility, so we never re-show something that was deliberately hidden.
+  local function ipa(obj)
+    if obj and obj.SetIgnoreParentAlpha then
+      obj:SetIgnoreParentAlpha(on)
+    end
+  end
+  -- Duration countdown (native Cooldown FontStrings only — never the widget itself)
+  if frame.Cooldown then
+    local cd = frame.Cooldown
+    local fs = cd.GetCountdownFontString and cd:GetCountdownFontString()
+    ipa(fs)
+    for _, region in ipairs({cd:GetRegions()}) do
+      if region:IsObjectType("FontString") then ipa(region) end
+    end
+  end
+  ipa(frame._arcCooldownText)
+  -- Stack / charge text (native container + all ArcUI variants)
+  ipa(frame.ChargeCount or frame.Applications)
+  ipa(frame._arcChargeText)
+  ipa(frame._arcSingleStackContainer)
+  ipa(frame._arcStackBandContainer)
+  -- 12.1 count overlay (show-at-1 / band colors): the engine containers are
+  -- CHILDREN of the frame — without the float the stack count sank with the
+  -- alpha-0 frame the moment Show Icon was turned off
+  ipa(frame._arcSCOv_player)
+  ipa(frame._arcSCOv_target)
+  -- Edit / drag overlay ("DRAG" button) — keep it usable while the icon is
+  -- held at preview opacity in the options panel. (UpdateOverlayState still
+  -- governs whether it's shown at all, so this is a no-op outside edit mode.)
+  ipa(frame._arcOverlay)
+end
+ns.CDMEnhance.ApplyForceHideText = ApplyForceHideText
+
 -- ===================================================================
 -- APPLY ICON STYLING
 -- ===================================================================
+-- PANDEMIC GLOW RELEASE — the single clearer, callable from any aura-gone site.
+-- Was a per-frame local reachable ONLY from the HidePandemicStateFrame hook, and
+-- that hook stops firing exactly when it is needed: CDM drives Show/Hide
+-- PandemicStateFrame from CheckPandemicTimeDisplay, which only runs while the
+-- frame is registered for OnUpdate, and NeedsOnUpdateRegistration() is
+-- `pandemicAlertTriggerTime or next(alertsByEvent)` — Blizzard nils
+-- pandemicAlertTriggerTime as soon as the alert PLAYS and unregisters the frame,
+-- with the glow still up. The flag then survives until an unrelated refresh
+-- (target swap → OnNewTarget → RefreshData) clears it. AuraFrames' FrameActive
+-- OnChanged(inactive) now calls this, which is the authoritative aura-gone edge.
+-- The FLAG is released unconditionally (every setter is config-gated, so a
+-- config-gated clear strands it when the user disables glowFollowPandemic);
+-- only the HIDE stays config-gated, so this never kills an unrelated glow.
+local function ClearPandemicGlow(frame)
+  if not frame then return end
+  frame._arcPandemicGlowActive = nil
+  frame._arcPandemicLastFire   = nil
+  local cfgW = GetEffectiveIconSettingsForFrame(frame)
+  local aasW = cfgW and cfgW.auraActiveState
+  local svW  = cfgW and GetEffectiveStateVisuals(cfgW)
+  if aasW and aasW.glow == true and aasW.glowFollowPandemic == true then
+    HideAuraActiveGlow(frame)
+  elseif svW and svW.readyGlow and svW.glowFollowPandemic then
+    if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(frame) end
+  end
+end
+ns.CDMEnhance.ClearPandemicGlow = ClearPandemicGlow
+
 ApplyIconStyle = function(frame, cdID)
   if not cdID then return end
   
@@ -2428,23 +2835,58 @@ ApplyIconStyle = function(frame, cdID)
   
   local iconTex = frame.Icon or frame.icon
   
-  -- Store original dimensions for fallback (used by visual styling calculations)
-  if not frame._arcOrigW then
-    frame._arcOrigW = frame:GetWidth()
-    frame._arcOrigH = frame:GetHeight()
+  -- Capture IconMask early for Masque integration.
+  -- Must happen before any mask stripping so the reference is always available.
+  -- Masque's Mask.lua reads Button.IconMask to initialize its mask system.
+  if iconTex and not frame.IconMask then
+    local mask = iconTex:GetMaskTexture(1)
+    if mask then
+      frame.IconMask = mask
+    end
   end
-  
+
+  -- FORCE HIDE (Show toggle off): hide the WHOLE icon frame (art, swipe, flash,
+  -- animation, border, shadow) by forcing frame alpha to 0, and float only the
+  -- duration + stack text. Set the flag EARLY so the frame-alpha hook enforces 0
+  -- for any SetAlpha during the rest of ApplyIconStyle; the hide + text float
+  -- happen after the text overlays are built (post SetupCooldownText below).
+  local wasForceHidden = frame._arcForceHideActive == true
+  -- Show Icon now hides ONLY the icon ART, through the texture resolver
+  -- (ResolveIconTexture returns 0 -> SetTexture(0) = no art) - swipe,
+  -- border, texts and glows keep working, same as Custom Icon 0 (Arc's
+  -- call, from the Discord transparent-icons request). The whole-frame
+  -- alpha-0 machinery is RETIRED: _arcForceHideActive stays false forever
+  -- (its readers - the alpha hook, CooldownState skip, text floats - go
+  -- inert), while wasForceHidden still feeds the one-shot un-hide
+  -- transition below so users coming from the old build get their frame
+  -- alpha and floated texts restored on the first style pass.
+  frame._arcForceHideActive = false
+  frame._arcWasForceHidden = wasForceHidden
+
   -- NOTE: CDMGroups controls all sizing - CDMEnhance does NOT call SetScale or SetSize
   local data = enhancedFrames[cdID]
   local vType = data and data.viewerType or "cooldown"
+
+  -- Store original (native CDM) dimensions for shadow overlay scaling.
+  -- Always use the known CDM XML constant — GetWidth() may be post-resize.
+  do
+    local nativeSize = CDM_NATIVE_SIZE[vType] or 36
+    frame._arcOrigW = nativeSize
+    frame._arcOrigH = nativeSize
+  end
   
   local aspectRatio = cfg.aspectRatio or 1.0
-  local zoom = cfg.zoom or 0.075
+  local zoom = cfg.zoom or 0.08
   local padding = cfg.padding or 0
   
   -- MASQUE COMPATIBILITY: Check if Masque skinning is enabled for this viewer type
   local masqueActive = ns.Masque and ns.Masque.ShouldMasqueControlIcon and ns.Masque.ShouldMasqueControlIcon(vType)
-  
+
+  -- AURA ICONS: Masque support is parked (2026-09-11) — they are never
+  -- registered, so ArcUI must NEVER yield their zoom/aspect/padding to
+  -- Masque either, or the ghost renders unzoomed whenever Masque is on.
+  if frame._arcIsAuraIcon then masqueActive = false end
+
   if masqueActive then
     -- Masque controls icon appearance - use defaults (no zoom/padding from ArcUI)
     aspectRatio = 1.0
@@ -2461,39 +2903,83 @@ ApplyIconStyle = function(frame, cdID)
   -- Apply texture coords to prevent stretching (only if Icon is a Texture, not a Frame)
   if iconTex and iconTex.SetTexCoord then
     if masqueActive then
-      -- MASQUE ACTIVE: Reset to default 1:1 texcoords and full frame positioning
-      -- This ensures any previous aspectRatio/zoom is cleared
-      iconTex:SetTexCoord(0, 1, 0, 1)
-      iconTex:ClearAllPoints()
-      iconTex:SetAllPoints(frame)
+      -- MASQUE ACTIVE: Do NOT touch icon texture positioning!
+      -- Masque manages the icon texture's anchor points and texcoords when skinning.
+      -- Masque skins set specific insets on the icon to leave room for border art.
+      -- Calling ClearAllPoints/SetAllPoints here would destroy those insets,
+      -- causing icons to fill the entire frame and bleed under the Masque border.
+      -- We only store _arcTexCoords above for cooldown swipe reference.
+      
+      -- RESTORE masks that ArcUI may have stripped for SetTexCoord.
+      -- Masque needs the original masks present so Skin_Mask can manage them.
+      if iconTex._arcMasksRemoved and iconTex._arcOrigMasks then
+        for _, mask in ipairs(iconTex._arcOrigMasks) do
+          iconTex:AddMaskTexture(mask)
+        end
+        iconTex._arcMasksRemoved = nil
+      end
     else
       -- MASQUE INACTIVE: Apply ArcUI texcoord manipulation
-      -- CRITICAL: Remove mask textures before applying SetTexCoord
-      -- CDM icons have mask textures that cause SetTexCoord to render unevenly
-      -- Must be done before SetTexCoord to get proper icon cropping
+      -- CRITICAL: Remove CDM's original mask textures before applying SetTexCoord.
+      -- They cause uneven rendering when texcoords are manipulated.
       if not iconTex._arcMasksRemoved and iconTex.GetMaskTexture and iconTex.RemoveMaskTexture then
-        -- Don't use GetNumMaskTextures() as it can return secret values
-        -- Instead, try indices directly - CDM icons typically have 1-2 masks max
         local masksToRemove = {}
         for i = 1, 5 do
-          local ok, mask = pcall(function() return iconTex:GetMaskTexture(i) end)
-          if ok and mask then
-            table.insert(masksToRemove, mask)
-          end
+          local mask = iconTex:GetMaskTexture(i)
+          if mask then table.insert(masksToRemove, mask) end
         end
-        -- Remove all collected masks
+        if #masksToRemove > 0 then iconTex._arcOrigMasks = masksToRemove end
         for _, mask in ipairs(masksToRemove) do
-          pcall(function() iconTex:RemoveMaskTexture(mask) end)
+          iconTex:RemoveMaskTexture(mask)
         end
         iconTex._arcMasksRemoved = true
       end
-      
+
+      -- CDM MASK: only applied to Icon texture. CDM swipe/edge use pre-shaped texture — no mask needed.
+      do
+        local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+        local keepMask = specData and specData.keepCDMStyle == true
+        if keepMask then
+          if not iconTex._arcOwnMask then
+            local maskTex = frame:CreateMaskTexture(nil, "ARTWORK")
+            maskTex:SetAtlas("UI-HUD-CoolDownManager-Mask", false)
+            -- Match CDM's native XML: mask is setAllPoints on the FRAME, not iconTex
+            -- Using iconTex causes 1-2px misalignment at top corners
+            maskTex:SetAllPoints(frame)
+            iconTex:AddMaskTexture(maskTex)
+            iconTex._arcOwnMask = maskTex
+          end
+        else
+          -- Remove our own mask if present
+          if iconTex._arcOwnMask then
+            iconTex:RemoveMaskTexture(iconTex._arcOwnMask)
+            iconTex._arcOwnMask = nil
+          end
+          -- CDM may have re-added its native mask since last refresh — strip any that remain
+          if iconTex.GetMaskTexture and iconTex.RemoveMaskTexture then
+            for i = 1, 5 do
+              local mask = iconTex:GetMaskTexture(i)
+              if mask then
+                iconTex:RemoveMaskTexture(mask)
+              end
+            end
+          end
+          iconTex._arcMasksRemoved = true
+        end
+      end
+
       iconTex:SetTexCoord(left, right, top, bottom)
-      
+
       -- Position icon texture with padding
       iconTex:ClearAllPoints()
       iconTex:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
       iconTex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
+    end
+    if masqueActive then
+      ApplyRangeShadowGeometry(frame, iconTex, nil)
+    else
+      ApplyRangeShadowGeometry(frame, iconTex, cfg.rangeIndicator,
+        frame:GetWidth() - 2 * padding, frame:GetHeight() - 2 * padding)
     end
   end
   
@@ -2527,12 +3013,94 @@ ApplyIconStyle = function(frame, cdID)
     end
   end
   
-  -- Register with centralized border watcher (replaces per-frame OnUpdate)
-  -- This reduces from 25×60fps=1500 calls/sec to ONE watcher at 2Hz
-  if not frame._arcBorderWatcher then
-    frame._arcBorderWatcher = true
-    RegisterBorderWatch(frame)
+  -- Hook ShowPandemicStateFrame to catch CDM replacing PandemicIcon
+  -- CDM nils PandemicIcon in HidePandemicStateFrame and creates a fresh one
+  -- in ShowPandemicStateFrame. Posthook fires after new instance exists.
+  -- Replaces old 2Hz border watcher polling. CooldownFlash and DebuffBorder
+  -- are static children already handled by SetAlpha hooks and ApplyIconStyle.
+  if not frame._arcPandemicHooked and frame.ShowPandemicStateFrame then
+    frame._arcPandemicHooked = true
+
+    -- ShowPandemicStateFrame and HidePandemicStateFrame are mutually exclusive each frame —
+    -- CDM calls exactly one of them from CheckPandemicTimeDisplay every OnUpdate tick.
+    -- ON:  ShowPandemicStateFrame fires → start glow, stamp _arcPandemicLastFire
+    -- OFF: HidePandemicStateFrame fires → if glow active and last fire was >0.1s ago, kill it
+    -- Zero timers, zero closures, zero allocations. Just a GetTime() stamp and a compare.
+    local PANDEMIC_LINGER = 0.1  -- allow ~6 frames of Hide before killing (handles hitches)
+
+    -- Single clearer, shared with the aura-gone edge in AuraFrames (see
+    -- ClearPandemicGlow above for why this hook alone is not enough).
+    local PandemicGlowKill = ClearPandemicGlow
+
+    hooksecurefunc(frame, "ShowPandemicStateFrame", function(self)
+      local pi = self.PandemicIcon
+      if not pi then return end
+      local pad = self._arcPadding or 0
+      local zm = self._arcZoom or 0
+      if self._arcShowPandemic then
+        ModuleEnableBorderFrame(pi, self, pad, zm, "pandemic")
+      else
+        ModuleDisableBorderFrame(pi, "pandemic")
+      end
+
+      local pfCfg = GetEffectiveIconSettingsForFrame(self)
+      local aasF  = pfCfg and pfCfg.auraActiveState
+      local svF   = pfCfg and GetEffectiveStateVisuals(pfCfg)
+      local hasFollowPandemic = (aasF and aasF.glow == true and aasF.glowFollowPandemic == true)
+                             or (svF and svF.readyGlow and svF.glowFollowPandemic)
+      if not hasFollowPandemic then return end
+
+      -- STALE-WINDOW GUARD. Blizzard's CheckPandemicTimeDisplay decides purely on
+      -- `pandemicStartTime and timeNow >= start and timeNow <= end` — it NEVER
+      -- re-checks that the aura still exists. After the aura drops those times
+      -- survive until an unrelated refresh nils them, so CDM keeps calling
+      -- ShowPandemicStateFrame and we kept re-arming the glow one frame after
+      -- AuraFrames released it on the aura-gone edge. Timeline-proven live
+      -- (icon 113506): STOP ReadyGlow then START ReadyGlow in the same second
+      -- with aura=false, and it only really stopped on a target swap, when
+      -- RefreshData finally nilled pandemicStartTime/EndTime.
+      -- No aura and no totem => no pandemic window, whatever the stale times say.
+      -- `auraInstanceID ~= nil` is the correct presence test (0 EXISTS, nil = gone)
+      -- and both are nil-compares, so this stays secret-safe in restricted content.
+      if self.auraInstanceID == nil and self.totemData == nil then return end
+
+      -- Stamp every fire so HidePandemicStateFrame knows the window is still live
+      self._arcPandemicLastFire = GetTime()
+
+      if not self._arcPandemicGlowActive then
+        if aasF and aasF.glow == true and aasF.glowFollowPandemic == true then
+          local ok = not aasF.glowCombatOnly or InCombatLockdown() or UnitAffectingCombat("player")
+          if ok then
+            self._arcPandemicGlowActive = true
+            HideAuraActiveGlow(self)
+            ShowAuraActiveGlow(self, aasF)
+          end
+        elseif svF and svF.readyGlow and svF.glowFollowPandemic then
+          local ok = not svF.readyGlowCombatOnly or InCombatLockdown() or UnitAffectingCombat("player")
+          if ok then
+            self._arcPandemicGlowActive = true
+            if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(self) end
+            if ns.CDMEnhance.ShowReadyGlow then ns.CDMEnhance.ShowReadyGlow(self, svF) end
+          end
+        end
+      end
+    end)
+
+    -- HidePandemicStateFrame fires every frame when window is closed.
+    -- Kill glow once enough time has passed since last ShowPandemicStateFrame.
+    hooksecurefunc(frame, "HidePandemicStateFrame", function(self)
+      if not self._arcPandemicGlowActive then return end
+      local last = self._arcPandemicLastFire
+      if last and (GetTime() - last) < PANDEMIC_LINGER then return end
+      PandemicGlowKill(self)
+    end)
   end
+
+  -- ═══════════════════════════════════════════════════════════════════════
+  -- PROC GLOW RESIZE - Keep alert sized correctly when icon size changes
+  -- If a default glow is currently active, resize it to match new icon size
+  -- ═══════════════════════════════════════════════════════════════════════
+  -- (Proc glow resize for "default" type removed — all types now go through ns.Glows)
 
   
   -- ═══════════════════════════════════════════════════════════════════════
@@ -2545,67 +3113,44 @@ ApplyIconStyle = function(frame, cdID)
     local alert = frame.SpellActivationAlert
     alert._arcParentFrame = frame
     
+    -- PRE-SIZE the alert to match current icon size BEFORE it shows
+    -- This prevents the visual delay where glow appears small then resizes
+    ResizeProcGlowAlert(frame)
+    
     if not alert._arcProcHooked then
       alert._arcProcHooked = true
       
-      -- Hook Show: CDM wants to show glow → handle based on glow type
-      hooksecurefunc(alert, "Show", function(self)
+      -- OnShow suppressor: instantly kill CDM's native alert when ArcUI owns the glow.
+      -- This prevents even a single-frame flicker of CDM's ProcStart burst on login/reload.
+      alert:HookScript("OnShow", function(self)
         local parentFrame = self._arcParentFrame
-        if not parentFrame then return end
-        
-        -- Get glow config for this frame
-        local glowCfg = parentFrame._arcGlowCfg
-        
-        -- DISABLED: Hide CDM's glow completely
-        if not glowCfg or glowCfg.enabled == false then
+        if parentFrame and parentFrame._arcProcGlowActive then
           HideCDMProcGlow(parentFrame)
-          return
-        end
-        
-        local glowType = glowCfg.glowType or "default"
-        
-        if ns.devMode then
-          print("|cff00FF00[ArcUI ProcHook]|r Show triggered on frame:", parentFrame.cooldownID, "glowType:", glowType)
-        end
-        
-        -- Call ShowProcGlow (handles both default and LCG types)
-        if ns.CDMEnhance and ns.CDMEnhance.ShowProcGlow then
-          ns.CDMEnhance.ShowProcGlow(parentFrame, glowCfg)
-        end
-        
-        -- For LCG types: Hide CDM's glow (we use LCG instead)
-        -- For "default": Don't hide - we're using CDM's glow natively
-        if glowType ~= "default" then
-          C_Timer.After(0, function()
-            if parentFrame._arcProcGlowActive and parentFrame._arcProcGlowType ~= "default" then
-              HideCDMProcGlow(parentFrame)
-            end
-          end)
         end
       end)
       
-      -- Hook Hide: CDM wants to hide glow → hide our glow too
-      hooksecurefunc(alert, "Hide", function(self)
-        local parentFrame = self._arcParentFrame
-        if not parentFrame then return end
-        
-        if ns.devMode then
-          print("|cffFF0000[ArcUI ProcHook]|r Hide triggered on frame:", parentFrame.cooldownID)
-        end
-        
-        -- Hide our glow
-        if ns.CDMEnhance and ns.CDMEnhance.HideProcGlow then
-          ns.CDMEnhance.HideProcGlow(parentFrame)
-        end
-      end)
-      
-      -- Also hook OnHide script as backup (in case Hide isn't called directly)
+      -- OnHide safety net: ensures our glow state is cleaned up
+      -- Primary hide path is ActionButtonSpellAlertManager:HideAlert hook
+      -- This catches direct Hide() calls and frame recycling edge cases
       alert:HookScript("OnHide", function(self)
         local parentFrame = self._arcParentFrame
         if not parentFrame then return end
         
-        -- Only hide if we have an active glow (avoid double-hide)
         if parentFrame._arcProcGlowActive then
+          -- For LCG modes, CDM hiding its SpellActivationAlert is irrelevant -
+          -- we already suppressed CDM's alert visuals (SetAlpha(0), hid flipbooks).
+          -- CDM may hide/show its alert during internal refresh cycles (layout update,
+          -- combat exit, icon state refresh). Killing our LCG glow here causes it to
+          -- disappear prematurely. The SPELL_ACTIVATION_OVERLAY_GLOW_HIDE event is
+          -- the authoritative signal for when the spell genuinely deactivates.
+          local glowType = parentFrame._arcProcGlowType or "default"
+          if glowType ~= "default" then
+            if ns.devMode then
+              print("|cffFF9900[ArcUI ProcHook]|r OnHide SKIPPED for LCG mode:", glowType, "frame:", parentFrame.cooldownID)
+            end
+            return
+          end
+          
           if ns.devMode then
             print("|cffFF0000[ArcUI ProcHook]|r OnHide triggered on frame:", parentFrame.cooldownID)
           end
@@ -2684,12 +3229,71 @@ ApplyIconStyle = function(frame, cdID)
           self.PandemicIcon:SetPoint("TOPLEFT", self, "TOPLEFT", -borderExpandX, borderExpandY)
           self.PandemicIcon:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", borderExpandX, -borderExpandY)
         end
+        -- Update shadow overlay anchors
+        if self._arcIconOverlay then
+          local overlayAlpha = self._arcIconOverlay:GetAlpha()
+          if overlayAlpha and overlayAlpha > 0 then
+            local iconTex = self.Icon or self.icon
+            local anchor = iconTex or self
+            local shadowSize = (self._arcCfg and self._arcCfg.shadowSize) or 1.0
+            local sox = w * 0.18 * shadowSize
+            local soy = h * 0.16 * shadowSize
+            self._arcIconOverlay:ClearAllPoints()
+            self._arcIconOverlay:SetPoint("TOPLEFT",     anchor, "TOPLEFT",     -sox,  soy)
+            self._arcIconOverlay:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT",  sox, -soy)
+          end
+        end
       end)
     end
   end
-  
-  -- Get swipe insets from config
+  -- When Masque controls cooldowns, we skip ALL positioning, insets, hooks, etc.
+  -- ═══════════════════════════════════════════════════════════════════
+  local masqueControlsCooldowns = ns.Masque and ns.Masque.ShouldMasqueControlCooldowns and ns.Masque.ShouldMasqueControlCooldowns()
   local swipeCfg = cfg.cooldownSwipe
+
+  -- ═══════════════════════════════════════════════════════════════════
+  -- PRESERVE DURATION TEXT HOOK — unconditional, installed for all frames.
+  -- CDM's SetCooldown recreates internal fontstrings each call, losing any
+  -- SetIgnoreParentAlpha state. Re-apply when _arcPreserveDurationText is set.
+  -- Must be unconditional: the swipeCfg hook below is gated and misses frames
+  -- with no swipe config (e.g. Voidform with no cooldown swipe settings).
+  -- ═══════════════════════════════════════════════════════════════════
+  if frame.Cooldown and not frame.Cooldown._arcPreserveTextHooked then
+    frame.Cooldown._arcPreserveTextHooked = true
+    frame.Cooldown._arcParentFrameForPreserve = frame
+    local function ReapplyPreserveText(self)
+      local pf = self._arcParentFrameForPreserve
+      if not pf or not pf._arcPreserveDurationText then return end
+      if pf._arcBypassCDHook then return end
+      -- Don't re-enable IgnoreParentAlpha when the group container is hidden.
+      -- Without this guard, CDM pushing a new DurationObject fires this hook
+      -- and restores SetIgnoreParentAlpha(true) on a frame whose group is at
+      -- alpha=0, making the text float visible over an invisible group.
+      if pf._arcGroupHidden then return end
+      local pfParent = pf:GetParent()
+      if pfParent and pfParent._arcGroupHidden then return end
+      self:SetAlpha(1)
+      local countdownFS = self.GetCountdownFontString and self:GetCountdownFontString()
+      if countdownFS and countdownFS.SetIgnoreParentAlpha then
+        countdownFS:SetIgnoreParentAlpha(true)
+        countdownFS:SetAlpha(1)
+      end
+      for _, region in ipairs({self:GetRegions()}) do
+        if region:IsObjectType("FontString") and region.SetIgnoreParentAlpha
+           and not region._arcIsChargeText then
+          region:SetIgnoreParentAlpha(true)
+          region:SetAlpha(1)
+        end
+      end
+    end
+    hooksecurefunc(frame.Cooldown, "SetCooldown", ReapplyPreserveText)
+    hooksecurefunc(frame.Cooldown, "SetCooldownFromDurationObject", ReapplyPreserveText)
+  end
+
+  -- GCD filtering on the visual Cooldown frame — ArcUI_GCDFilter.lua owns this.
+  -- Install is called below after _arcNoGCDSwipeEnabled is stored.
+
+    -- Get swipe insets from config (only used when ArcUI controls cooldowns)
   local swipeInsetX, swipeInsetY
   if swipeCfg and swipeCfg.separateInsets then
     -- Use separate X/Y insets
@@ -2703,34 +3307,61 @@ ApplyIconStyle = function(frame, cdID)
   end
   local totalSwipePaddingX = padding + swipeInsetX
   local totalSwipePaddingY = padding + swipeInsetY
+
+  -- When keepCDMStyle=ON: swipe and mask are both SetAllPoints(frame).
+  -- The CDM swipe texture has rounded corners baked to the full frame size.
+  -- Ignore padding and zoom — swipe must exactly match frame bounds.
+  do
+    local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+    if specData and specData.keepCDMStyle == true then
+      totalSwipePaddingX = 0
+      totalSwipePaddingY = 0
+    end
+  end
+
+
   
-  -- Cooldown swipe positioning - ALWAYS apply even when Masque is active
-  -- Masque handles Icon texture, but our cooldown inset looks better
-  if frame.Cooldown then
+  -- Cooldown swipe positioning - SKIP ENTIRELY when Masque controls cooldowns
+  if frame.Cooldown and not masqueControlsCooldowns then
+    -- Always anchor to frame with padding regardless of Masque icon skinning state.
+    -- (When masqueActive but not controlling cooldowns, Icon is inset by Masque's skin
+    -- so SetAllPoints(Icon) would shrink the cooldown — use frame-relative padding instead.)
+    frame.Cooldown._arcMasqueActive = nil
     frame.Cooldown:ClearAllPoints()
     frame.Cooldown:SetPoint("TOPLEFT", frame, "TOPLEFT", totalSwipePaddingX, -totalSwipePaddingY)
     frame.Cooldown:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -totalSwipePaddingX, totalSwipePaddingY)
-    
-    -- Apply matching texcoord range to cooldown swipe so it matches icon crop
-    -- When Masque is active, use default (0,0 to 1,1) since we don't know Masque's zoom
+
+    -- Apply matching texcoord range to cooldown swipe so it matches icon crop.
+    -- SKIP when keepCDMStyle=ON: CDM's rounded swipe texture needs natural (0,0)→(1,1)
+    -- coords — applying icon crop distorts the pre-shaped rounded texture.
     if frame.Cooldown.SetTexCoordRange then
-      local tc = frame._arcTexCoords
-      if tc then
-        local lowVec = CreateVector2D(tc.left, tc.top)
-        local highVec = CreateVector2D(tc.right, tc.bottom)
+      local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+      local keepCDMStyle = specData and specData.keepCDMStyle == true
+      if not keepCDMStyle then
+        local tc = frame._arcTexCoords
+        if tc then
+          local lowVec = CreateVector2D(tc.left, tc.top)
+          local highVec = CreateVector2D(tc.right, tc.bottom)
+          frame.Cooldown:SetTexCoordRange(lowVec, highVec)
+        end
+      else
+        -- Reset to natural full-texture coords
+        local lowVec = CreateVector2D(0, 0)
+        local highVec = CreateVector2D(1, 1)
         frame.Cooldown:SetTexCoordRange(lowVec, highVec)
       end
     end
-    
+
     -- Store padding on cooldown for hooks (includes swipe insets)
     frame.Cooldown._arcPaddingX = totalSwipePaddingX
     frame.Cooldown._arcPaddingY = totalSwipePaddingY
     frame.Cooldown._arcParentFrame = frame
-    
+
     -- Hook SetAllPoints to prevent CDM from resetting our padding
     if not frame.Cooldown._arcPositionHooked then
       frame.Cooldown._arcPositionHooked = true
       hooksecurefunc(frame.Cooldown, "SetAllPoints", function(self)
+        if self._arcMasqueActive then return end
         local parent = self._arcParentFrame
         local padX = self._arcPaddingX or 0
         local padY = self._arcPaddingY or 0
@@ -2739,8 +3370,10 @@ ApplyIconStyle = function(frame, cdID)
           self:SetPoint("TOPLEFT", parent, "TOPLEFT", padX, -padY)
           self:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -padX, padY)
         end
-        -- Reapply texcoord range
-        if parent and parent._arcTexCoords and self.SetTexCoordRange then
+        -- Reapply texcoord range — but only when keepCDMStyle is OFF
+        local sd = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+        local kcs = sd and sd.keepCDMStyle == true
+        if not kcs and parent and parent._arcTexCoords and self.SetTexCoordRange then
           local tc = parent._arcTexCoords
           local lowVec = CreateVector2D(tc.left, tc.top)
           local highVec = CreateVector2D(tc.right, tc.bottom)
@@ -2749,129 +3382,295 @@ ApplyIconStyle = function(frame, cdID)
       end)
     end
     
-    -- Hook parent frame's SetSize to update Cooldown and borders when frame is resized
-    if not frame._arcFrameSizeHooked then
-      frame._arcFrameSizeHooked = true
-      hooksecurefunc(frame, "SetSize", function(self)
-        if self._arcSettingFrameSize then return end
-        
-        -- Update Cooldown positioning
-        if self.Cooldown and self.Cooldown._arcParentFrame then
-          local padX = self.Cooldown._arcPaddingX or 0
-          local padY = self.Cooldown._arcPaddingY or 0
-          if padX > 0 or padY > 0 then
-            self.Cooldown:ClearAllPoints()
-            self.Cooldown:SetPoint("TOPLEFT", self, "TOPLEFT", padX, -padY)
-            self.Cooldown:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -padX, padY)
-          end
-        end
-        
-        -- Update borders on resize (pandemic/debuff need proper sizing)
-        local pad = self._arcPadding or 0
-        local zm = self._arcZoom or 0
-        
-        if self.PandemicIcon and self._arcShowPandemic then
-          ModuleEnableBorderFrame(self.PandemicIcon, self, pad, zm, "pandemic")
-        end
-        
-        if self.DebuffBorder and self._arcShowDebuffBorder then
-          ModuleEnableBorderFrame(self.DebuffBorder, self, pad, zm, "debuff")
-        end
-        
-        -- Update custom border on resize
-        if self._arcBorderEdges then
-          local cdID = self.cooldownID
-          if cdID then
-            UpdateIconBorder(self, cdID, nil, nil, pad, zm)
-          end
-        end
-      end)
-    end
-    
-    -- Check for ignoreAuraOverride from either location (old: cooldownSwipe, new: auraActiveState)
-    -- This must be set BEFORE any calls to ApplyCooldownStateVisuals or RefreshIconType
-    local ignoreAuraOverride = (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
-      or (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
-    frame._arcIgnoreAuraOverride = ignoreAuraOverride or false
-    
-    -- Apply cooldown swipe customization
-    local swipeCfg = cfg.cooldownSwipe
-    if swipeCfg then
-      -- Apply user's swipe/edge settings
-      frame.Cooldown:SetDrawSwipe(swipeCfg.showSwipe ~= false)
-      frame.Cooldown:SetDrawEdge(swipeCfg.showEdge ~= false)
-      frame.Cooldown:SetDrawBling(swipeCfg.showBling ~= false)
-      frame.Cooldown:SetReverse(swipeCfg.reverse == true)
+  end -- END: if frame.Cooldown and not masqueControlsCooldowns
+  
+  -- ═══════════════════════════════════════════════════════════════════
+  -- FRAME SETSIZE HOOK (OUTSIDE masqueControlsCooldowns guard)
+  -- Borders + pandemic/debuff overlays need updating on resize regardless
+  -- of whether Masque controls cooldowns. Cooldown positioning inside the
+  -- hook already checks _arcMasqueActive so it self-gates correctly.
+  -- ═══════════════════════════════════════════════════════════════════
+  if not frame._arcFrameSizeHooked then
+    frame._arcFrameSizeHooked = true
+    hooksecurefunc(frame, "SetSize", function(self)
+      if self._arcSettingFrameSize then return end
       
-      -- Hide/show CooldownFlash frame (CDM's separate flash animation)
-      -- Structure: CooldownFlash.Flipbook (texture), CooldownFlash.FlashAnim (AnimationGroup - no Hide/SetAlpha!)
-      -- Use ALPHA-ONLY approach - don't call Hide() as it requires Show() to restore
-      if frame.CooldownFlash then
-        if swipeCfg.showBling == false then
-          -- Hide via alpha (not Hide()) so CDM's Show() calls still work
-          frame.CooldownFlash:SetAlpha(0)
-          
-          -- Hide Flipbook texture (the actual animation visual)
-          if frame.CooldownFlash.Flipbook then
-            frame.CooldownFlash.Flipbook:SetAlpha(0)
-            
-            -- Hook Flipbook:SetAlpha to enforce 0
-            if not frame.CooldownFlash.Flipbook._arcAlphaHooked then
-              frame.CooldownFlash.Flipbook._arcAlphaHooked = true
-              frame.CooldownFlash.Flipbook._arcIconFrame = frame
-              hooksecurefunc(frame.CooldownFlash.Flipbook, "SetAlpha", function(self, alpha)
-                local iconFrame = self._arcIconFrame
-                if iconFrame and iconFrame._arcHideCooldownFlash and alpha > 0 then
-                  self:SetAlpha(0)
-                end
-              end)
-            end
-          end
-          
-          -- Stop FlashAnim animation group (AnimationGroups use Stop(), not Hide/SetAlpha)
-          if frame.CooldownFlash.FlashAnim and frame.CooldownFlash.FlashAnim.Stop then
-            frame.CooldownFlash.FlashAnim:Stop()
-            
-            -- Hook FlashAnim:Play to prevent it from playing
-            if not frame.CooldownFlash.FlashAnim._arcHideHooked then
-              frame.CooldownFlash.FlashAnim._arcHideHooked = true
-              frame.CooldownFlash.FlashAnim._arcIconFrame = frame
-              hooksecurefunc(frame.CooldownFlash.FlashAnim, "Play", function(self)
-                local iconFrame = self._arcIconFrame
-                if iconFrame and iconFrame._arcHideCooldownFlash then
-                  self:Stop()
-                end
-              end)
-            end
-          end
-          
-          -- Hook CooldownFlash:SetAlpha to enforce 0
-          if not frame.CooldownFlash._arcAlphaHooked then
-            frame.CooldownFlash._arcAlphaHooked = true
-            frame.CooldownFlash._arcIconFrame = frame
-            hooksecurefunc(frame.CooldownFlash, "SetAlpha", function(self, alpha)
+      -- Update Cooldown positioning (skip if Masque controls layout)
+      if self.Cooldown and self.Cooldown._arcParentFrame and not self.Cooldown._arcMasqueActive then
+        local padX = self.Cooldown._arcPaddingX or 0
+        local padY = self.Cooldown._arcPaddingY or 0
+        if padX > 0 or padY > 0 then
+          self.Cooldown:ClearAllPoints()
+          self.Cooldown:SetPoint("TOPLEFT", self, "TOPLEFT", padX, -padY)
+          self.Cooldown:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -padX, padY)
+        end
+      end
+      
+      -- Update borders on resize (pandemic/debuff need proper sizing)
+      local pad = self._arcPadding or 0
+      local zm = self._arcZoom or 0
+      
+      if self.PandemicIcon and self._arcShowPandemic then
+        ModuleEnableBorderFrame(self.PandemicIcon, self, pad, zm, "pandemic")
+      end
+      
+      if self.DebuffBorder and self._arcShowDebuffBorder then
+        ModuleEnableBorderFrame(self.DebuffBorder, self, pad, zm, "debuff")
+      end
+      
+      -- Update custom border on resize
+      if self._arcBorderEdges then
+        local cdID = self.cooldownID
+        if cdID then
+          UpdateIconBorder(self, cdID, nil, nil, pad, zm)
+        end
+      end
+    end)
+  end
+    
+  -- Check for ignoreAuraOverride from either location (old: cooldownSwipe, new: auraActiveState)
+  -- This must be set REGARDLESS of Masque cooldown control
+  local ignoreAuraOverride = (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
+    or (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+  frame._arcIgnoreAuraOverride = ignoreAuraOverride or false
+  
+  -- Custom Icon Override: spell ID or texture file ID
+  -- NOTE: deliberately NOT baked onto the frame. A style-time snapshot of the
+  -- override is what put custom icons on the wrong spell after a CDM rebind;
+  -- ResolveIconTexture reads it live instead. Kept as a local only for the
+  -- Masque routing check below.
+  local customIconID = cfg.customIconID
+    
+  -- ═══════════════════════════════════════════════════════════════════
+  -- MASQUE CONTROLS COOLDOWNS: Skip cooldown styling but keep No GCD Swipe
+  -- Only skip: SetSwipeColor, SetReverse, SetDrawBling, SetDrawSwipe (styling), 
+  --            SetDrawEdge (styling), SetEdgeScale, SetEdgeColor, positioning, TexCoordRange
+  -- Keep working: No GCD Swipe toggle, CooldownFlash (Bling) visibility
+  -- NOTE: When ignoreAuraOverride or customIconID is enabled, use ArcUI path so texture hook gets installed
+  -- ═══════════════════════════════════════════════════════════════════
+  if masqueControlsCooldowns and not ignoreAuraOverride and not customIconID then
+    -- Store NoGCD flags (these work with Masque)
+    if swipeCfg then
+      frame._arcNoGCDSwipeEnabled = swipeCfg.noGCDSwipe
+      frame._arcIgnoreHardICD = swipeCfg.ignoreHardICD
+      frame._arcSwipeWaitForNoCharges = swipeCfg.swipeWaitForNoCharges
+      frame._arcEdgeWaitForNoCharges = swipeCfg.edgeWaitForNoCharges
+    end
+    -- GCD filter hooks on visual Cooldown frame — cooldown/utility only, never aura frames
+    if ns.GCDFilter and viewerType ~= "aura" then ns.GCDFilter.Install(frame, cdID) end
+    
+    -- ═══════════════════════════════════════════════════════════════════
+    -- APPLY SHOW SWIPE / SHOW EDGE — Masque owns cooldown, don't enforce
+    -- User's showSwipe/showEdge prefs only apply in non-Masque path
+    -- ═══════════════════════════════════════════════════════════════════
+    
+    -- CooldownFlash (Bling) visibility can still be controlled
+    if swipeCfg and frame.CooldownFlash then
+      if swipeCfg.showBling == false then
+        frame.CooldownFlash:SetAlpha(0)
+        if frame.CooldownFlash.Flipbook then
+          frame.CooldownFlash.Flipbook:SetAlpha(0)
+          if not frame.CooldownFlash.Flipbook._arcAlphaHooked then
+            frame.CooldownFlash.Flipbook._arcAlphaHooked = true
+            frame.CooldownFlash.Flipbook._arcIconFrame = frame
+            hooksecurefunc(frame.CooldownFlash.Flipbook, "SetAlpha", function(self, alpha)
               local iconFrame = self._arcIconFrame
               if iconFrame and iconFrame._arcHideCooldownFlash and alpha > 0 then
                 self:SetAlpha(0)
               end
             end)
           end
-          frame._arcHideCooldownFlash = true
-        else
-          -- Re-enable CooldownFlash - clear flag and restore parent frame visibility
-          frame._arcHideCooldownFlash = false
-          -- Restore parent frame to visible so child animations can be seen
-          -- Don't touch Flipbook alpha - the animation controls it (starts from 0)
-          frame.CooldownFlash:SetAlpha(1)
         end
+        if frame.CooldownFlash.FlashAnim and frame.CooldownFlash.FlashAnim.Stop then
+          frame.CooldownFlash.FlashAnim:Stop()
+          if not frame.CooldownFlash.FlashAnim._arcHideHooked then
+            frame.CooldownFlash.FlashAnim._arcHideHooked = true
+            frame.CooldownFlash.FlashAnim._arcIconFrame = frame
+            hooksecurefunc(frame.CooldownFlash.FlashAnim, "Play", function(self)
+              local iconFrame = self._arcIconFrame
+              if iconFrame and iconFrame._arcHideCooldownFlash then
+                self:Stop()
+              end
+            end)
+          end
+        end
+        if not frame.CooldownFlash._arcAlphaHooked then
+          frame.CooldownFlash._arcAlphaHooked = true
+          frame.CooldownFlash._arcIconFrame = frame
+          hooksecurefunc(frame.CooldownFlash, "SetAlpha", function(self, alpha)
+            local iconFrame = self._arcIconFrame
+            if iconFrame and iconFrame._arcHideCooldownFlash and alpha > 0 then
+              self:SetAlpha(0)
+            end
+          end)
+        end
+        frame._arcHideCooldownFlash = true
+      else
+        frame._arcHideCooldownFlash = false
+        frame.CooldownFlash:SetAlpha(1)
+      end
+    end
+
+    -- GCD intercept hook installed above (before Masque branch) — shared path.
+
+    -- Apply swipe color - Masque doesn't override this, we help it
+    if swipeCfg and swipeCfg.swipeColor and frame.Cooldown then
+      local sc = swipeCfg.swipeColor
+      frame.Cooldown:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
+    end
+    
+    -- ═══════════════════════════════════════════════════════════════════
+    -- SETCOOLDOWN HOOK FOR MASQUE - Help Masque apply its color during combat
+    -- Also applies user's reverse setting and handles charge spell GCD hiding
+    -- ═══════════════════════════════════════════════════════════════════
+    if frame.Cooldown and not frame.Cooldown._arcMasqueCDHooked then
+      frame.Cooldown._arcMasqueCDHooked = true
+      frame.Cooldown._arcParentFrame = frame
+      frame.Cooldown._arcCdID = cdID
+      
+      -- Store user's reverse settings for the SetCooldown hook to use
+      frame._arcUserReverse      = swipeCfg and swipeCfg.reverse == true
+      frame._arcReverseWhileAura = swipeCfg and swipeCfg.reverseWhileAura == true
+      
+      hooksecurefunc(frame.Cooldown, "SetCooldown", function(self)
+        local parentFrame = self._arcParentFrame
+        if not parentFrame then return end
+        
+        -- Help Masque apply its skin color during combat
+        -- Masque's Hook_SetSwipeColor has issues with secret values
+        local masqueColor = self._MSQ_Color
+        if masqueColor then
+          local r = masqueColor.r or masqueColor[1] or 0
+          local g = masqueColor.g or masqueColor[2] or 0
+          local b = masqueColor.b or masqueColor[3] or 0
+          local a = masqueColor.a or masqueColor[4] or 0.8
+          
+          -- Set Masque's reentrancy guard to bypass their hook
+          self._Swipe_Hook = true
+          self:SetSwipeColor(r, g, b, a)
+          self._Swipe_Hook = nil
+        end
+        
+        -- Apply user's reverse (animation direction) setting
+        -- CDM template has reverse="true" by default, so we need to set it explicitly
+        local auraActive = (parentFrame._arcAuraActive == true) or (parentFrame.totemData ~= nil) or (parentFrame._arcDurOvActive == true)
+        self:SetReverse((parentFrame._arcUserReverse or false) or (auraActive and (parentFrame._arcReverseWhileAura or false)))
+      end)
+    end
+    
+    -- Skip other cooldown customization - Masque handles styling
+    -- Don't touch: SetReverse, SetDrawBling, SetDrawSwipe (style),
+    -- SetDrawEdge (style), SetEdgeScale, SetEdgeColor, positioning, TexCoordRange
+    
+  else
+    -- ARCUI CONTROLS COOLDOWNS: Apply all user settings
+    
+    -- Apply custom swipe color if set
+    if swipeCfg and swipeCfg.swipeColor then
+      local sc = swipeCfg.swipeColor
+      frame.Cooldown:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
+    end
+    
+    -- ═══════════════════════════════════════════════════════════════════
+    -- FINISH FLASH (BLING) - Can be controlled even when Masque is active
+    -- ═══════════════════════════════════════════════════════════════════
+    if swipeCfg and frame.CooldownFlash then
+      -- Apply SetDrawBling (only if Masque doesn't control - Masque handles this itself)
+      if not masqueControlsCooldowns then
+        frame.Cooldown:SetDrawBling(swipeCfg.showBling ~= false)
       end
       
-      -- Apply custom swipe color if set
-      if swipeCfg.swipeColor then
-        local sc = swipeCfg.swipeColor
-        frame.Cooldown:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
+      -- Hide/show CooldownFlash frame (CDM's separate flash animation)
+      -- This works regardless of Masque - it's the visual flipbook animation
+      -- Structure: CooldownFlash.Flipbook (texture), CooldownFlash.FlashAnim (AnimationGroup)
+      if swipeCfg.showBling == false then
+        -- Hide via alpha (not Hide()) so CDM's Show() calls still work
+        frame.CooldownFlash:SetAlpha(0)
+        
+        -- Hide Flipbook texture (the actual animation visual)
+        if frame.CooldownFlash.Flipbook then
+          frame.CooldownFlash.Flipbook:SetAlpha(0)
+          
+          -- Hook Flipbook:SetAlpha to enforce 0
+          if not frame.CooldownFlash.Flipbook._arcAlphaHooked then
+            frame.CooldownFlash.Flipbook._arcAlphaHooked = true
+            frame.CooldownFlash.Flipbook._arcIconFrame = frame
+            hooksecurefunc(frame.CooldownFlash.Flipbook, "SetAlpha", function(self, alpha)
+              local iconFrame = self._arcIconFrame
+              if iconFrame and iconFrame._arcHideCooldownFlash and alpha > 0 then
+                self:SetAlpha(0)
+              end
+            end)
+          end
+        end
+        
+        -- Stop FlashAnim animation group (AnimationGroups use Stop(), not Hide/SetAlpha)
+        if frame.CooldownFlash.FlashAnim and frame.CooldownFlash.FlashAnim.Stop then
+          frame.CooldownFlash.FlashAnim:Stop()
+          
+          -- Hook FlashAnim:Play to prevent it from playing
+          if not frame.CooldownFlash.FlashAnim._arcHideHooked then
+            frame.CooldownFlash.FlashAnim._arcHideHooked = true
+            frame.CooldownFlash.FlashAnim._arcIconFrame = frame
+            hooksecurefunc(frame.CooldownFlash.FlashAnim, "Play", function(self)
+              local iconFrame = self._arcIconFrame
+              if iconFrame and iconFrame._arcHideCooldownFlash then
+                self:Stop()
+              end
+            end)
+          end
+        end
+        
+        -- Hook CooldownFlash:SetAlpha to enforce 0
+        if not frame.CooldownFlash._arcAlphaHooked then
+          frame.CooldownFlash._arcAlphaHooked = true
+          frame.CooldownFlash._arcIconFrame = frame
+          hooksecurefunc(frame.CooldownFlash, "SetAlpha", function(self, alpha)
+            local iconFrame = self._arcIconFrame
+            if iconFrame and iconFrame._arcHideCooldownFlash and alpha > 0 then
+              self:SetAlpha(0)
+            end
+          end)
+        end
+        frame._arcHideCooldownFlash = true
+      else
+        -- Re-enable CooldownFlash - clear flag and restore parent frame visibility
+        frame._arcHideCooldownFlash = false
+        -- Restore parent frame to visible so child animations can be seen
+        -- Don't touch Flipbook alpha - the animation controls it (starts from 0)
+        frame.CooldownFlash:SetAlpha(1)
       end
-      
+    end
+    
+    -- ═══════════════════════════════════════════════════════════════════
+    -- NO GCD SWIPE - Can be controlled even when Masque is active
+    -- Store the flag on frame so SetCooldown hook can use it
+    -- ═══════════════════════════════════════════════════════════════════
+    if swipeCfg then
+      frame._arcNoGCDSwipeEnabled = swipeCfg.noGCDSwipe
+      frame._arcIgnoreHardICD = swipeCfg.ignoreHardICD
+      frame._arcSwipeWaitForNoCharges = swipeCfg.swipeWaitForNoCharges
+      frame._arcEdgeWaitForNoCharges = swipeCfg.edgeWaitForNoCharges
+      -- Store swipe/edge settings for noGCDSwipe mode to use
+    end
+    -- GCD filter hooks on visual Cooldown frame — cooldown/utility only, never aura frames
+    if ns.GCDFilter and viewerType ~= "aura" then ns.GCDFilter.Install(frame, cdID) end
+    
+    -- Apply cooldown swipe customization
+    -- IAO frames need hooks even when Masque controls cooldowns, because IAO
+    -- takes full control of the cooldown display (spell CD instead of aura).
+    if swipeCfg and (not masqueControlsCooldowns or ignoreAuraOverride) then
+      -- ArcUI controls: Apply all user settings
+      frame.Cooldown:SetDrawSwipe(swipeCfg.showSwipe ~= false)
+      frame.Cooldown:SetDrawEdge(swipeCfg.showEdge ~= false)
+      -- Aura-aware reverse: honor "Reverse While Aura Active" right here in the
+      -- style-apply path. This path re-runs on CDM's post-combat refresh; if it
+      -- only set the base reverse it would stomp the reversed direction back to
+      -- normal while the aura is still up (the out-of-combat revert bug). Mirrors
+      -- the Masque SetCooldown hook above, the aura-transition handlers, and CooldownState.
+      local auraActive = (frame._arcAuraActive == true) or (frame.totemData ~= nil) or (frame._arcDurOvActive == true)
+      frame.Cooldown:SetReverse((swipeCfg.reverse == true) or (auraActive and swipeCfg.reverseWhileAura == true))
+
       -- Apply edge scale (size of spinning edge line)
       if swipeCfg.edgeScale and frame.Cooldown.SetEdgeScale then
         frame.Cooldown:SetEdgeScale(swipeCfg.edgeScale)
@@ -2889,37 +3688,19 @@ ApplyIconStyle = function(frame, cdID)
       local noGCDSwipe = swipeCfg.noGCDSwipe
       local swipeWaitForNoCharges = swipeCfg.swipeWaitForNoCharges
       
-      -- Store on frame for SetCooldown hook to use
-      frame._arcNoGCDSwipeEnabled = noGCDSwipe
-      frame._arcSwipeWaitForNoCharges = swipeWaitForNoCharges
-      
       -- Build mode signature for change detection
       local modeSignature = (noGCDSwipe and "noGCD_" or "") .. (swipeWaitForNoCharges and "waitNoChg_" or "") .. (ignoreAuraOverride and "ignoreAura" or "normal")
       
       -- Clean up previous mode state if mode changed
       if frame._arcSwipeMode ~= modeSignature then
+        local prevMode = frame._arcSwipeMode
         frame._arcSwipeMode = modeSignature
         
         -- Restore original cooldown frame state
         frame.Cooldown:SetAlpha(1)
         frame.Cooldown:Show()
-        
-        -- Handle desaturation based on new mode
-        if ignoreAuraOverride then
-          -- Entering ignoreAuraOverride mode - apply desaturation immediately if aura is active
-          local auraID = frame.auraInstanceID
-          local auraActive = auraID and type(auraID) == "number" and auraID > 0
-          if auraActive and frame.Icon then
-            frame._arcForceDesatValue = 1
-            frame._arcBypassDesatHook = true
-            if frame.Icon.SetDesaturation then
-              frame.Icon:SetDesaturation(1)
-            else
-              frame.Icon:SetDesaturated(true)
-            end
-            frame._arcBypassDesatHook = false
-          end
-        else
+
+        if not ignoreAuraOverride then
           -- NOT in special mode - clear ALL our forced state and let CDM handle everything
           frame._arcForceDesatValue = nil
           
@@ -2931,33 +3712,63 @@ ApplyIconStyle = function(frame, cdID)
             if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
           end
           
-          -- Trigger CDM to refresh this icon so it shows the proper aura duration
-          C_Timer.After(0.05, function()
-            if frame.viewerFrame and frame.viewerFrame.RefreshData then
-              frame.viewerFrame:RefreshData()
+          -- Restore CDM's aura-duration display after EXITING Ignore-Aura-Override.
+          -- Only when we were actually overriding (prev mode was IAO) — a frame that was
+          -- never in IAO has nothing to undo, so this no longer fires for every normal
+          -- icon. NEVER call viewerFrame:RefreshData() from this tainted addon path: on
+          -- 12.0.7 that runs CDM's RefreshTotemData/RefreshAuraInstance/CacheCooldownValues
+          -- tainted and their unguarded secret comparisons throw, bricking the whole UI
+          -- mid-instance (the "tainted by ArcUI" cascade).
+          if prevMode and prevMode:find("ignoreAura", 1, true) and frame.Cooldown then
+            -- IAOFight had set SetUseAuraDisplayTime(false); restore aura display mode.
+            if frame.Cooldown.SetUseAuraDisplayTime then
+              frame.Cooldown:SetUseAuraDisplayTime(true)
             end
-          end)
+            -- Best-effort immediate re-push of the aura's real remaining duration via the
+            -- approved secret-safe sink, so the swipe is correct at once instead of waiting
+            -- for CDM's next aura event. Fully guarded: if the API is unavailable, CDM's
+            -- next refresh restores it. _arcBypassCDHook mirrors the IAO entry push above.
+            if (frame.wasSetFromAura == true) and frame.auraInstanceID
+               and not (ns.API and ns.API.AurasSecret and ns.API.AurasSecret(frame.auraDataUnit or "player"))
+               and C_UnitAuras and C_UnitAuras.GetAuraDuration
+               and frame.Cooldown.SetCooldownFromDurationObject then
+              -- 12.1: instance-id GetAuraDuration errors when auras secret; skip the best-effort
+              -- re-push (CDM's own refresh restores the swipe). Inert on live.
+              local durObj = C_UnitAuras.GetAuraDuration(frame.auraDataUnit or "player", frame.auraInstanceID)
+              if durObj then
+                frame._arcBypassCDHook = true
+                frame.Cooldown:SetCooldownFromDurationObject(durObj)
+                frame._arcBypassCDHook = false
+              end
+            end
+          end
         end
       end
       
-      -- Handle No GCD Swipe toggle
-      if noGCDSwipe then
-        -- Store the user's desired swipe/edge settings for the SetCooldown hook to use
-        frame._arcNoGCDShowSwipe = swipeCfg.showSwipe ~= false
-        frame._arcNoGCDShowEdge = swipeCfg.showEdge ~= false
-        
-        -- Cache whether this is a charge spell (for alpha hook optimization)
+      -- Cache whether this is a charge spell (needed by CooldownState binary detection).
+      -- Required for: noGCDSwipe GCD intercept, ignoreAuraOverride recharge detection,
+      -- swipeWaitForNoCharges, and any path reading GetBinaryCooldownState.
+      -- Charge type is static per spellID — only re-check when spellID changes.
+      do
         local cooldownInfo = frame.cooldownInfo
         local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
+        -- item entries carry a SECRET spellID in restricted contexts (12.1
+        -- open-world events, instances) — the ~= compare below throws on a
+        -- secret; treat as no spellID (bag items are never charge spells)
+        if spellID and issecretvalue and issecretvalue(spellID) then spellID = nil end
         if spellID then
-          local chargeInfo = nil
-          pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-          frame._arcIsChargeSpellCached = (chargeInfo ~= nil)
+          if frame._arcChargeCheckSpellID ~= spellID then
+            frame._arcChargeCheckSpellID = spellID
+            local chargeInfo = C_Spell.GetSpellCharges(spellID)
+            -- maxCharges must be explicitly >1. nil or 1 = normal spell, not a charge spell.
+            local isMultiCharge = chargeInfo ~= nil and chargeInfo.maxCharges ~= nil and chargeInfo.maxCharges > 1
+            local chargeDurObj = isMultiCharge and C_Spell.GetSpellChargeDuration and C_Spell.GetSpellChargeDuration(spellID, true)
+            frame._arcIsChargeSpellCached = (isMultiCharge and chargeDurObj ~= nil)
+          end
         else
           frame._arcIsChargeSpellCached = false
+          frame._arcChargeCheckSpellID = nil
         end
-      else
-        frame._arcIsChargeSpellCached = false
       end
       
       -- ═══════════════════════════════════════════════════════════════════
@@ -2967,21 +3778,9 @@ ApplyIconStyle = function(frame, cdID)
       -- Duration text stays visible via SetIgnoreParentAlpha (unless hideTextWithSwipe).
       -- ═══════════════════════════════════════════════════════════════════
       if swipeWaitForNoCharges then
-        -- Store hideTextWithSwipe flag
-        local hideTextWithSwipe = swipeCfg.hideTextWithSwipe or false
-        frame._arcHideTextWithSwipe = hideTextWithSwipe
-        
-        -- Check if this is a charge spell
-        local cooldownInfo = frame.cooldownInfo
-        local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-        if spellID then
-          local chargeInfo = nil
-          pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-          frame._arcSwipeWaitChargeSpell = (chargeInfo ~= nil)
-          
-          if chargeInfo and not hideTextWithSwipe then
-            -- Set up text to ignore parent alpha so it stays visible when we hide swipe
-            -- Only do this if hideTextWithSwipe is false (user wants text to stay visible)
+        -- _arcIsChargeSpellCached already set above — no second GetSpellCharges call needed
+        if frame._arcIsChargeSpellCached and not swipeCfg.hideTextWithSwipe then
+          if frame._arcPreserveDurationText and (frame._lastAppliedAlpha or 1) > 0.01 and not frame._arcGroupHidden and not (frame:GetParent() and frame:GetParent()._arcGroupHidden) then
             if frame.Cooldown then
               for _, region in ipairs({frame.Cooldown:GetRegions()}) do
                 if region:IsObjectType("FontString") and region.SetIgnoreParentAlpha then
@@ -2989,20 +3788,21 @@ ApplyIconStyle = function(frame, cdID)
                 end
               end
             end
-            if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-              frame._arcCooldownText:SetIgnoreParentAlpha(true)
+            if not frame._arcHideCDTextForCharges then
+              if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
+                frame._arcCooldownText:SetIgnoreParentAlpha(true)
+              end
             end
-            if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-              frame._arcChargeText:SetIgnoreParentAlpha(true)
+            if not frame._arcHideChargeAtZero then
+              if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
+                frame._arcChargeText:SetIgnoreParentAlpha(true)
+              end
             end
           end
-        else
-          frame._arcSwipeWaitChargeSpell = false
         end
-      else
-        frame._arcSwipeWaitChargeSpell = false
-        frame._arcHideTextWithSwipe = false
       end
+
+      -- GCD intercept hook installed above (before Masque branch) — shared path.
       
       -- ═══════════════════════════════════════════════════════════════════
       -- SWIPE HOOK - Install unconditionally so it works for both
@@ -3011,18 +3811,18 @@ ApplyIconStyle = function(frame, cdID)
       if frame.Cooldown and not frame.Cooldown._arcSwipeHooked then
         frame.Cooldown._arcSwipeHooked = true
         frame.Cooldown._arcParentFrame = frame
-        
-        hooksecurefunc(frame.Cooldown, "SetDrawSwipe", function(self, drawSwipe)
+
+        hooksecurefunc(frame.Cooldown, "SetDrawSwipe", _T("CDMHook.SetDrawSwipe", function(self, drawSwipe)
           local pf = self._arcParentFrame
           if not pf then return end
           if pf._arcBypassSwipeHook then return end
-          
-          -- PREVIEW MODE: CDM tried to change swipe, but we're previewing - reapply preview settings
+
+          -- PREVIEW MODE: reapply preview settings if CDM tries to change swipe
           if pf._arcSwipePreviewActive then
             local cfg = GetIconSettings(self._arcCdID)
             local swipeCfg = cfg and cfg.cooldownSwipe
             local wantSwipe = not swipeCfg or swipeCfg.showSwipe ~= false
-            local wantEdge = not swipeCfg or swipeCfg.showEdge ~= false
+            local wantEdge  = not swipeCfg or swipeCfg.showEdge  ~= false
             if drawSwipe ~= wantSwipe then
               pf._arcBypassSwipeHook = true
               self:SetDrawSwipe(wantSwipe)
@@ -3031,145 +3831,117 @@ ApplyIconStyle = function(frame, cdID)
             end
             return
           end
-          
-          local cooldownInfo = pf.cooldownInfo
-          local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-          if not spellID then return end
-          
-          -- When ignoreAuraOverride is active
-          if pf._arcIgnoreAuraOverride then
-            local auraActive = pf.auraInstanceID and pf.auraInstanceID > 0
-            local userWantsSwipe = pf._arcShowSwipe
-            local userWantsEdge = pf._arcShowEdge
-            
-            -- Helper to apply all stored swipe/animation settings
-            local function ApplyAllStoredSwipeSettings()
+
+          -- CooldownState is the authority: hold the line against CDM overrides.
+          if pf._arcDesiredSwipe ~= nil then
+            if drawSwipe ~= pf._arcDesiredSwipe then
               pf._arcBypassSwipeHook = true
-              self:SetDrawSwipe(true)
-              self:SetDrawEdge(userWantsEdge)
-              self:SetDrawBling(pf._arcShowBling ~= false)
-              self:SetReverse(pf._arcReverse or false)
-              -- Apply swipe color if set
-              if pf._arcSwipeColor then
-                local sc = pf._arcSwipeColor
-                self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
-              end
-              -- Apply edge scale if set
-              if pf._arcEdgeScale and self.SetEdgeScale then
-                self:SetEdgeScale(pf._arcEdgeScale)
-              end
-              -- Apply edge color if set
-              if pf._arcEdgeColor and self.SetEdgeColor then
-                local ec = pf._arcEdgeColor
-                self:SetEdgeColor(ec.r or 1, ec.g or 1, ec.b or 1, ec.a or 1)
-              end
+              self:SetDrawSwipe(pf._arcDesiredSwipe)
+              if pf._arcDesiredEdge ~= nil then self:SetDrawEdge(pf._arcDesiredEdge) end
               pf._arcBypassSwipeHook = false
             end
-            
-            -- Check if noGCDSwipe is also enabled
-            if pf._arcNoGCDSwipeEnabled then
-              -- Both ignoreAuraOverride AND noGCDSwipe
-              -- Check if this is a charge spell first
-              local chargeInfo = nil
-              pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-              
-              if chargeInfo then
-                -- CHARGE SPELL: Check swipeWaitForNoCharges
-                if pf._arcSwipeWaitForNoCharges then
-                  -- swipeWaitForNoCharges ON: Alpha controls visibility, always enable swipe
-                  if userWantsSwipe and not drawSwipe then
-                    ApplyAllStoredSwipeSettings()
-                  end
-                else
-                  -- swipeWaitForNoCharges OFF: Always enforce swipe ON - alpha controls visibility
-                  if userWantsSwipe and not drawSwipe then
-                    ApplyAllStoredSwipeSettings()
-                  end
-                end
-              else
-                -- NORMAL SPELL: Apply GCD filtering
-                -- Only react to isOnGCD == true, treat false same as nil
-                local isOnGCD = nil
-                pcall(function()
-                  local cdInfo = C_Spell.GetSpellCooldown(spellID)
-                  if cdInfo and cdInfo.isOnGCD == true then isOnGCD = true end
-                end)
-                
-                if isOnGCD then
-                  -- On GCD - force swipe OFF for normal spells
+            return
+          end
+
+          -- No CooldownState decision yet — enforce user setting directly
+          local currentCdID = self._arcCdID
+          if currentCdID then
+            local cfg = GetIconSettings(currentCdID)
+            if cfg and cfg.cooldownSwipe then
+              local userWantsSwipe = cfg.cooldownSwipe.showSwipe ~= false
+              local userWantsEdge  = cfg.cooldownSwipe.showEdge  ~= false
+              -- swipeWaitForNoCharges: suppress swipe when recharging (charge shadow shown,
+              -- main shadow not shown). Covers the race where CDM fires SetDrawSwipe(true)
+              -- before CooldownState has set _arcDesiredSwipe for the new charge state.
+              if userWantsSwipe and cfg.cooldownSwipe.swipeWaitForNoCharges and pf._arcIsChargeSpellCached then
+                local mainShadow = pf._arcCDMShadowCooldown
+                local chargeShadow = pf._arcCDMChargeShadow
+                local mainShown = mainShadow and mainShadow:IsShown() or false
+                local chargeShown = chargeShadow and chargeShadow:IsShown() or false
+                if chargeShown and not mainShown then
+                  -- Recharging: suppress swipe regardless of CDM's request
                   if drawSwipe then
                     pf._arcBypassSwipeHook = true
                     self:SetDrawSwipe(false)
-                    self:SetDrawEdge(false)
                     pf._arcBypassSwipeHook = false
                   end
-                elseif userWantsSwipe and not drawSwipe then
-                  -- Not on GCD - enforce user's swipe settings
-                  ApplyAllStoredSwipeSettings()
+                  return
                 end
               end
-            elseif auraActive then
-              -- Only ignoreAuraOverride (no noGCDSwipe) - enforce swipe when aura is up
-              if userWantsSwipe and not drawSwipe then
-                ApplyAllStoredSwipeSettings()
-              end
-            end
-            return  -- Handled by ignoreAuraOverride path
-          end
-          
-          -- When noGCDSwipe is active (without ignoreAuraOverride)
-          if pf._arcNoGCDSwipeEnabled then
-            local userWantsSwipe = pf._arcNoGCDShowSwipe ~= false
-            local userWantsEdge = pf._arcNoGCDShowEdge ~= false
-            
-            -- Check if this is a charge spell
-            local chargeInfo = nil
-            pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-            
-            if chargeInfo then
-              -- CHARGE SPELL: ALWAYS enforce swipe!
-              -- chargeDurObj handles visibility via alpha - it only has duration when recharging
-              -- We control visibility via Cooldown:SetAlpha(), so always keep swipe enabled
-              if userWantsSwipe and not drawSwipe then
+              if drawSwipe ~= userWantsSwipe then
                 pf._arcBypassSwipeHook = true
-                self:SetDrawSwipe(true)
+                self:SetDrawSwipe(userWantsSwipe)
                 self:SetDrawEdge(userWantsEdge)
                 pf._arcBypassSwipeHook = false
               end
-            else
-              -- NORMAL SPELL: Keep swipe hidden during GCD
-              -- Only react to isOnGCD == true, treat false same as nil
-              local isOnGCD = nil
-              pcall(function()
-                local cdInfo = C_Spell.GetSpellCooldown(spellID)
-                if cdInfo and cdInfo.isOnGCD == true then isOnGCD = true end
-              end)
-              
-              if isOnGCD then
-                -- On GCD - force swipe OFF if CDM tried to enable it
-                if drawSwipe then
-                  pf._arcBypassSwipeHook = true
-                  self:SetDrawSwipe(false)
-                  self:SetDrawEdge(false)
-                  pf._arcBypassSwipeHook = false
-                end
-              else
-                -- NOT on GCD - allow swipe if user wants it
-                if userWantsSwipe and not drawSwipe then
-                  pf._arcBypassSwipeHook = true
-                  self:SetDrawSwipe(true)
-                  self:SetDrawEdge(userWantsEdge)
-                  pf._arcBypassSwipeHook = false
-                end
-              end
             end
           end
-        end)
+        end))
       end
       
       -- ═══════════════════════════════════════════════════════════════════
-      -- COOLDOWN ALPHA HOOK - Prevent CDM from overriding our curve-based alpha
-      -- For charge spells, we use curve-based alpha to control visibility
+      -- EDGE HOOK
+      -- ═══════════════════════════════════════════════════════════════════
+      if frame.Cooldown and not frame.Cooldown._arcEdgeHooked then
+        frame.Cooldown._arcEdgeHooked = true
+
+        hooksecurefunc(frame.Cooldown, "SetDrawEdge", _T("CDMHook.SetDrawEdge", function(self, drawEdge)
+          local pf = self._arcParentFrame
+          if not pf then return end
+          if pf._arcBypassSwipeHook then return end
+
+          if pf._arcDesiredEdge ~= nil then
+            if drawEdge ~= pf._arcDesiredEdge then
+              pf._arcBypassSwipeHook = true
+              self:SetDrawEdge(pf._arcDesiredEdge)
+              pf._arcBypassSwipeHook = false
+            end
+            return
+          end
+
+          -- No CooldownState decision yet — enforce user setting directly
+          local currentCdID = self._arcCdID
+          if currentCdID then
+            local cfg = GetIconSettings(currentCdID)
+            if cfg and cfg.cooldownSwipe then
+              local userWantsEdge = cfg.cooldownSwipe.showEdge ~= false
+              if drawEdge ~= userWantsEdge then
+                pf._arcBypassSwipeHook = true
+                self:SetDrawEdge(userWantsEdge)
+                pf._arcBypassSwipeHook = false
+              end
+            end
+          end
+        end))
+      end
+
+      -- ═══════════════════════════════════════════════════════════════════
+      -- SWIPE COLOR HOOK - Enforce auraSwipeColor when aura is active
+      -- CDM calls SetSwipeColor with yellow (ITEM_AURA_COLOR) whenever it
+      -- renders aura display. We intercept and apply the user's color instead.
+      -- ═══════════════════════════════════════════════════════════════════
+      if frame.Cooldown and not frame.Cooldown._arcSwipeColorHooked then
+        frame.Cooldown._arcSwipeColorHooked = true
+
+        hooksecurefunc(frame.Cooldown, "SetSwipeColor", _T("CDMHook.SetSwipeColor", function(self, r, g, b, a)
+          local pf = self._arcParentFrame
+          if not pf then return end
+          if pf._arcBypassSwipeHook then return end
+          local cfg = self._arcCdID and GetIconSettings(self._arcCdID)
+          local sc = cfg and cfg.cooldownSwipe and cfg.cooldownSwipe.auraSwipeColor
+          if not sc then return end
+          local isActive = (pf._arcAuraActive == true) or (pf.totemData ~= nil) or (pf._arcDurOvActive == true)
+          if not isActive then return end
+          -- Only re-apply if CDM set a different color
+          if r == sc.r and g == sc.g and b == sc.b then return end
+          pf._arcBypassSwipeHook = true
+          self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.7)
+          pf._arcBypassSwipeHook = false
+        end))
+      end
+
+      -- ═══════════════════════════════════════════════════════════════════
+      -- COOLDOWN ALPHA HOOK - Prevent CDM from overriding our alpha during preview
       -- ═══════════════════════════════════════════════════════════════════
       if frame.Cooldown and not frame.Cooldown._arcAlphaHooked then
         frame.Cooldown._arcAlphaHooked = true
@@ -3186,119 +3958,6 @@ ApplyIconStyle = function(frame, cdID)
               self:SetAlpha(1)
               pf._arcBypassAlphaHook = false
             end
-            return
-          end
-          
-          -- ═══════════════════════════════════════════════════════════════════
-          -- SWIPE WAIT FOR NO CHARGES: Control Cooldown alpha based on durationObj
-          -- - Use curve to evaluate secret durationObj (SetAlpha accepts secrets)
-          -- - Hide swipe during GCD (phantom CD filtering)
-          -- - Text stays visible via SetIgnoreParentAlpha set on every alpha change
-          -- ═══════════════════════════════════════════════════════════════════
-          if pf._arcSwipeWaitForNoCharges and pf._arcSwipeWaitChargeSpell then
-            local cooldownInfo = pf.cooldownInfo
-            local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-            
-            if spellID then
-              -- Only preserve text visibility if hideTextWithSwipe is false
-              if not pf._arcHideTextWithSwipe then
-                -- Ensure text ignores parent alpha (in case CDM recreated text elements)
-                for _, region in ipairs({self:GetRegions()}) do
-                  if region:IsObjectType("FontString") and region.SetIgnoreParentAlpha then
-                    region:SetIgnoreParentAlpha(true)
-                  end
-                end
-                if pf._arcCooldownText and pf._arcCooldownText.SetIgnoreParentAlpha then
-                  pf._arcCooldownText:SetIgnoreParentAlpha(true)
-                end
-                if pf._arcChargeText and pf._arcChargeText.SetIgnoreParentAlpha then
-                  pf._arcChargeText:SetIgnoreParentAlpha(true)
-                end
-              end
-              
-              -- Check isOnGCD (non-secret!) - if true, hide swipe to filter phantom GCD
-              -- Only react to isOnGCD == true, treat false same as nil
-              local isOnGCD = nil
-              pcall(function()
-                local cdInfo = C_Spell.GetSpellCooldown(spellID)
-                if cdInfo and cdInfo.isOnGCD == true then isOnGCD = true end
-              end)
-              
-              if isOnGCD then
-                -- During GCD - FREEZE by hiding swipe (alpha=0)
-                -- This filters out the phantom GCD that appears when casting
-                pf._arcBypassAlphaHook = true
-                self:SetAlpha(0)
-                pf._arcBypassAlphaHook = false
-              else
-                -- Not on GCD - use durationObj to control swipe visibility
-                -- GetSpellCooldownDuration returns nil when charges available, 
-                -- or durationObj when ALL charges are consumed
-                local ok, durationObj = pcall(C_Spell.GetSpellCooldownDuration, spellID)
-                
-                if ok and durationObj then
-                  -- durationObj exists - use Binary curve to get alpha
-                  -- Binary curve: 0% remaining = 0 (ready), >0% remaining = 1 (on CD)
-                  InitCooldownCurves()
-                  if CooldownCurves and CooldownCurves.Binary then
-                    local okAlpha, alphaResult = pcall(function()
-                      return durationObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                    end)
-                    if okAlpha and alphaResult ~= nil then
-                      -- SetAlpha accepts secret values!
-                      pf._arcBypassAlphaHook = true
-                      self:SetAlpha(alphaResult)
-                      pf._arcBypassAlphaHook = false
-                    end
-                  end
-                else
-                  -- No durationObj = charges available, hide swipe
-                  pf._arcBypassAlphaHook = true
-                  self:SetAlpha(0)
-                  pf._arcBypassAlphaHook = false
-                end
-              end
-              return -- Handled swipeWaitForNoCharges
-            end
-          end
-          
-          -- For charge spells with noGCDSwipe, we control alpha via curves
-          -- Prevent CDM from overriding it
-          if pf._arcNoGCDSwipeEnabled and pf._arcIsChargeSpellCached then
-            local cooldownInfo = pf.cooldownInfo
-            local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-            
-            if spellID and C_Spell.GetSpellChargeDuration then
-              local ok, chargeDurObj = pcall(C_Spell.GetSpellChargeDuration, spellID)
-              if ok and chargeDurObj then
-                local alphaSet = false
-                InitCooldownCurves()
-                if CooldownCurves and CooldownCurves.Binary then
-                  local okAlpha, alphaResult = pcall(function()
-                    return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                  end)
-                  if okAlpha and alphaResult ~= nil then
-                    pf._arcBypassAlphaHook = true
-                    pcall(function()
-                      self:SetAlpha(alphaResult)
-                    end)
-                    pf._arcBypassAlphaHook = false
-                    alphaSet = true
-                  end
-                end
-                -- Fallback: if curve failed, check charges manually
-                if not alphaSet then
-                  local chargeData = C_Spell.GetSpellCharges(spellID)
-                  pf._arcBypassAlphaHook = true
-                  if chargeData and chargeData.currentCharges < chargeData.maxCharges then
-                    self:SetAlpha(1)  -- Recharging: show swipe
-                  else
-                    self:SetAlpha(0)  -- All charges ready: hide swipe
-                  end
-                  pf._arcBypassAlphaHook = false
-                end
-              end
-            end
           end
         end)
       end
@@ -3313,52 +3972,6 @@ ApplyIconStyle = function(frame, cdID)
         frame._arcSwipeColor = swipeCfg.swipeColor
         frame._arcEdgeScale = swipeCfg.edgeScale
         frame._arcEdgeColor = swipeCfg.edgeColor
-        
-        -- Hook Icon:SetTexture to enforce our override texture when aura is active
-        if frame.Icon and not frame.Icon._arcTextureHooked then
-          frame.Icon._arcTextureHooked = true
-          frame.Icon._arcParentFrame = frame
-          
-          hooksecurefunc(frame.Icon, "SetTexture", function(self, newTexture)
-            local pf = self._arcParentFrame
-            if not pf then return end
-            if pf._arcBypassTextureHook then return end
-            
-            -- Only enforce when ignoreAuraOverride is active AND aura is up
-            if pf._arcIgnoreAuraOverride then
-              local auraID = pf.auraInstanceID
-              local auraActive = auraID and type(auraID) == "number" and auraID > 0
-              if auraActive then
-                -- Get current override spell from cooldownInfo (updates dynamically based on talents)
-                local cooldownInfo = pf.cooldownInfo
-                local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-                if spellID then
-                  local texture = C_Spell.GetSpellTexture(spellID)
-                  if texture then
-                    pf._arcBypassTextureHook = true
-                    self:SetTexture(texture)
-                    pf._arcBypassTextureHook = false
-                  end
-                end
-              end
-            end
-          end)
-        end
-        
-        -- Set initial spell texture ONLY when ignoreAuraOverride is active
-        -- This ensures we show the spell icon immediately, not the aura icon
-        if ignoreAuraOverride then
-          local cooldownInfo = frame.cooldownInfo
-          local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-          if spellID and frame.Icon then
-            local texture = C_Spell.GetSpellTexture(spellID)
-            if texture then
-              frame._arcBypassTextureHook = true
-              frame.Icon:SetTexture(texture)
-              frame._arcBypassTextureHook = false
-            end
-          end
-        end
       end
       
       -- If neither toggle is on, let CDM handle everything normally
@@ -3377,103 +3990,230 @@ ApplyIconStyle = function(frame, cdID)
       
       -- Helper function to compute and apply curve-based desaturation
       -- Called by both SetDesaturated and SetDesaturation hooks
-      local function ApplyIgnoreAuraDesaturation(iconTexture, parentFrame)
-        if not parentFrame._arcIgnoreAuraOverride then return false end
-        if not iconTexture.SetDesaturation then return false end
-        
-        -- Check for noDesaturate mode first (force colored)
-        local cfg = GetEffectiveIconSettingsForFrame(parentFrame)
-        local stateVisuals = cfg and GetEffectiveStateVisuals(cfg)
-        if stateVisuals and stateVisuals.noDesaturate then
-          parentFrame._arcBypassDesatHook = true
-          iconTexture:SetDesaturation(0)
-          parentFrame._arcBypassDesatHook = false
-          return true
-        end
-        
-        -- Get spell info and evaluate curve
-        local cooldownInfo = parentFrame.cooldownInfo
-        local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-        if not spellID then return false end
-        
-        -- Get cooldown state and duration object
-        local isOnGCD, durationObj, isChargeSpell, chargeDurObj = GetSpellCooldownState(spellID)
-        
-        -- For charge spells with ignoreAuraOverride, use durationObj (tracks "any charge on CD")
-        -- This matches the logic in ApplyCooldownStateVisuals
-        local desatDurObj = durationObj
-        
-        -- ALWAYS filter GCD for desaturation - GCD shouldn't gray out the icon
-        -- noGCDSwipe only controls swipe visibility, not desaturation
-        if isOnGCD then
-          parentFrame._arcBypassDesatHook = true
-          iconTexture:SetDesaturation(0)
-          parentFrame._arcBypassDesatHook = false
-          return true
-        end
-        
-        -- Evaluate curve and apply
-        if desatDurObj and CooldownCurves.Binary then
-          local ok, desatResult = pcall(function()
-            return desatDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-          end)
-          if ok and desatResult ~= nil then
-            parentFrame._arcBypassDesatHook = true
-            iconTexture:SetDesaturation(desatResult)
-            parentFrame._arcBypassDesatHook = false
-            return true
-          end
-        end
-        
-        return false
-      end
-      
       -- Hook SetDesaturated (boolean version) - CDM uses this for auras
       -- NOTE: We can't sync border here because CDM passes secret values
       -- Border sync happens in ApplyCooldownStateVisuals where we control the values
-      hooksecurefunc(frame.Icon, "SetDesaturated", function(self, desaturated)
+      hooksecurefunc(frame.Icon, "SetDesaturated", _T("CDMHook.SetDesaturated", function(self, desaturated)
         local pf = self._arcParentFrame
         if not pf then return end
-        if pf._arcBypassDesatHook then return end
+        if pf._arcBypassDesatHook then pf._arcLastDesatHookAction = "BYPASS" return end
+
+        -- DURATION OVERRIDE owns desaturation entirely while active — highest
+        -- priority, beating CDM's native desat, the forceValue staleness-clear
+        -- below, and usability desat. _arcForceDesatValue is 0 (colored, default)
+        -- or 1 (user opted into desaturate while active).
+        if pf._arcDurOvActive then
+          local v = pf._arcForceDesatValue or 0
+          pf._arcLastDesatHookAction = "DUROV→" .. tostring(v)
+          pf._arcBypassDesatHook = true
+          if self.SetDesaturation then self:SetDesaturation(v) else self:SetDesaturated(v == 1) end
+          pf._arcBypassDesatHook = false
+          return
+        end
+
+        -- 12.1 ITEM (trinket) frames: CDM's desat flickers with the GCD — it SATURATES the
+        -- icon during a GCD even while the real item cooldown is running (and desaturates a
+        -- ready trinket on a GCD). Derive desat from the REAL item cooldown
+        -- (GetInventoryItemCooldown, inherently GCD-free): on item CD => desaturated, ready
+        -- => saturated. Steady through GCDs. >1.5 filters GCD-length noise (see GCDFilter).
+        local eqSlot = pf.cooldownInfo and pf.cooldownInfo.equipSlot
+        if eqSlot then
+          local _, idur = GetInventoryItemCooldown("player", eqSlot)
+          local onItemCD = (idur and idur > 1.5) and true or false
+          pf._arcLastDesatHookAction = "ITEM→" .. (onItemCD and "1" or "0")
+          pf._arcBypassDesatHook = true
+          if self.SetDesaturation then self:SetDesaturation(onItemCD and 1 or 0) else self:SetDesaturated(onItemCD) end
+          pf._arcBypassDesatHook = false
+          return
+        end
+
+        -- FAST PATH: Skip all work when no dynamic overrides are active AND
+        -- cfg says no intercept is needed. Avoids GetEffectiveIconSettingsForFrame
+        -- and GetEffectiveStateVisuals (which allocates a table) on PASSTHROUGH calls.
+        if not pf._arcUsabilityDesatRequest and pf._arcForceDesatValue == nil then
+          if pf._arcCfgCdID == pf.cooldownID and pf._arcCfgVersion == effectiveSettingsCacheVersion
+             and not pf._arcCachedNeedDesatIntercept then
+            pf._arcLastDesatHookAction = "PASSTHROUGH"
+            return
+          end
+        end
         
-        -- When ignoreAuraOverride is active, compute fresh curve result and apply it
-        if ApplyIgnoreAuraDesaturation(self, pf) then
+        -- Keep Bright: Force colored unless desaturation is allowed
+        local kbCfg = GetEffectiveIconSettingsForFrame(pf)
+        if kbCfg and kbCfg.keepBright and not kbCfg.keepBrightAllowDesat then
+          pf._arcLastDesatHookAction = "KEEP_BRIGHT→0"
+          pf._arcBypassDesatHook = true
+          if self.SetDesaturation then
+            self:SetDesaturation(0)
+          else
+            self:SetDesaturated(false)
+          end
+          pf._arcBypassDesatHook = false
+          return
+        end
+        
+        -- noDesaturate: Block all desaturation unconditionally.
+        -- Defensive guard — catches any timing gap where _arcForceDesatValue
+        -- was cleared (READY state, no-spell fallback, early-exit paths) but
+        -- CDM still fires SetDesaturated before CooldownState re-confirms.
+        if kbCfg then
+          local sv = pf._arcCachedStateVisuals
+          if sv and sv.noDesaturate then
+            pf._arcLastDesatHookAction = "NO_DESAT_SV→0"
+            pf._arcBypassDesatHook = true
+            if self.SetDesaturation then
+              self:SetDesaturation(0)
+            else
+              self:SetDesaturated(false)
+            end
+            pf._arcBypassDesatHook = false
+            return
+          end
+        end
+        
+        -- SpellUsability desat override: if usability system requested desat,
+        -- enforce it regardless of what CDM is trying to set.
+        if pf._arcUsabilityDesatRequest then
+          pf._arcLastDesatHookAction = "USAB_DESAT→1"
+          pf._arcBypassDesatHook = true
+          if self.SetDesaturation then
+            self:SetDesaturation(1)
+          else
+            self:SetDesaturated(true)
+          end
+          pf._arcBypassDesatHook = false
           return
         end
         
         -- Fallback: If we have a forced desaturation value, enforce it
         local forceValue = pf._arcForceDesatValue
         if forceValue ~= nil and self.SetDesaturation then
-          pf._arcBypassDesatHook = true
-          self:SetDesaturation(forceValue)
-          pf._arcBypassDesatHook = false
+          -- Staleness check: if we're forcing colored (0) from recharge phase but
+          -- the shadow cooldown now says ALL charges depleted, our force value is
+          -- stale (shadow hasn't been re-fed yet). Clear it and let CDM through.
+          -- EXCEPTION: IAO frames always own desat entirely — HandleIgnoreAuraOverride
+          -- intentionally sets forceDesat=0 for DEPLETED (isRecharging=true in depleted),
+          -- so the staleness check incorrectly clears it.
+          if forceValue == 0 and not pf._arcIgnoreAuraOverride
+             and pf._arcCDMShadowCooldown and pf._arcCDMShadowCooldown:IsShown() then
+            pf._arcForceDesatValue = nil
+            pf._arcLastDesatHookAction = "FORCE_STALE_CLEAR"
+            -- Let CDM's native desat go through unmodified
+          else
+            pf._arcLastDesatHookAction = "FORCE→" .. tostring(forceValue)
+            pf._arcBypassDesatHook = true
+            self:SetDesaturation(forceValue)
+            pf._arcBypassDesatHook = false
+          end
+          return
         end
+        -- No interception — CDM's call went through unmodified
+        pf._arcLastDesatHookAction = "PASSTHROUGH"
         -- Don't sync border here - desaturated param may be secret
-      end)
+      end))
       
       -- Hook SetDesaturation (numeric version) to enforce our state
       -- NOTE: We can't sync border here because CDM may pass secret values
       if frame.Icon.SetDesaturation then
-        hooksecurefunc(frame.Icon, "SetDesaturation", function(self, value)
+        hooksecurefunc(frame.Icon, "SetDesaturation", _T("CDMHook.SetDesaturation", function(self, value)
           local pf = self._arcParentFrame
           if not pf then return end
-          if pf._arcBypassDesatHook then return end
+          if pf._arcBypassDesatHook then pf._arcLastDesatHookAction = "BYPASS" return end
+
+          -- DURATION OVERRIDE owns desaturation entirely while active (highest
+          -- priority — see the SetDesaturated hook above).
+          if pf._arcDurOvActive then
+            local v = pf._arcForceDesatValue or 0
+            pf._arcLastDesatHookAction = "DUROV→" .. tostring(v)
+            pf._arcBypassDesatHook = true
+            self:SetDesaturation(v)
+            pf._arcBypassDesatHook = false
+            return
+          end
+
+          -- 12.1 ITEM (trinket) frames: enforce desat from the REAL item cooldown, ignoring
+          -- CDM's GCD-driven flicker (see the SetDesaturated hook above for the full why).
+          local eqSlot = pf.cooldownInfo and pf.cooldownInfo.equipSlot
+          if eqSlot then
+            local _, idur = GetInventoryItemCooldown("player", eqSlot)
+            local onItemCD = (idur and idur > 1.5) and true or false
+            pf._arcLastDesatHookAction = "ITEM→" .. (onItemCD and "1" or "0")
+            pf._arcBypassDesatHook = true
+            self:SetDesaturation(onItemCD and 1 or 0)
+            pf._arcBypassDesatHook = false
+            return
+          end
+
+          -- FAST PATH: same as SetDesaturated hook
+          if not pf._arcUsabilityDesatRequest and pf._arcForceDesatValue == nil then
+            if pf._arcCfgCdID == pf.cooldownID and pf._arcCfgVersion == effectiveSettingsCacheVersion
+               and not pf._arcCachedNeedDesatIntercept then
+              pf._arcLastDesatHookAction = "PASSTHROUGH"
+              return
+            end
+          end
           
-          -- When ignoreAuraOverride is active, compute fresh curve result and apply it
-          if ApplyIgnoreAuraDesaturation(self, pf) then
+          -- Keep Bright: Force colored unless desaturation is allowed
+          local kbCfg = GetEffectiveIconSettingsForFrame(pf)
+          if kbCfg and kbCfg.keepBright and not kbCfg.keepBrightAllowDesat then
+            pf._arcLastDesatHookAction = "KEEP_BRIGHT→0"
+            pf._arcBypassDesatHook = true
+            self:SetDesaturation(0)
+            pf._arcBypassDesatHook = false
+            return
+          end
+          
+          -- noDesaturate: Block all desaturation unconditionally.
+          -- Defensive guard — catches any timing gap where _arcForceDesatValue
+          -- was cleared (READY state, no-spell fallback, early-exit paths) but
+          -- CDM still fires SetDesaturation before CooldownState re-confirms.
+          if kbCfg then
+            local sv = pf._arcCachedStateVisuals
+            if sv and sv.noDesaturate then
+              pf._arcLastDesatHookAction = "NO_DESAT_SV→0"
+              pf._arcBypassDesatHook = true
+              self:SetDesaturation(0)
+              pf._arcBypassDesatHook = false
+              return
+            end
+          end
+          
+          -- SpellUsability desat override: if usability system requested desat,
+          -- enforce it regardless of what CDM is trying to set.
+          if pf._arcUsabilityDesatRequest then
+            pf._arcLastDesatHookAction = "USAB_DESAT→1"
+            pf._arcBypassDesatHook = true
+            self:SetDesaturation(1)
+            pf._arcBypassDesatHook = false
             return
           end
           
           -- Fallback: If we have a forced desaturation value, enforce it
           local forceValue = pf._arcForceDesatValue
           if forceValue ~= nil then
-            pf._arcBypassDesatHook = true
-            self:SetDesaturation(forceValue)
-            pf._arcBypassDesatHook = false
+            -- Staleness check: skip for IAO frames — they own desat entirely.
+            if forceValue == 0 and not pf._arcIgnoreAuraOverride
+               and pf._arcCDMShadowCooldown and pf._arcCDMShadowCooldown:IsShown() then
+              pf._arcForceDesatValue = nil
+              pf._arcLastDesatHookAction = "FORCE_STALE_CLEAR"
+              -- Let CDM's native desat go through unmodified
+            else
+              pf._arcLastDesatHookAction = "FORCE→" .. tostring(forceValue)
+              pf._arcBypassDesatHook = true
+              self:SetDesaturation(forceValue)
+              pf._arcBypassDesatHook = false
+            end
+            return
           end
+          -- No interception — CDM's call went through unmodified
+          pf._arcLastDesatHookAction = "PASSTHROUGH"
           -- Don't sync border here - value param may be secret
-        end)
+        end))
       end
+      
+    -- (SetVertexColor hook removed — RefreshIconColor hook in CDMSpellUsability
+    --  now handles all color writes in a single pass after CDM runs.
+    --  No more hook fighting at 76/s.)
     end
     
     -- Hook SetCooldown to reapply our settings after CDM updates
@@ -3486,8 +4226,6 @@ ApplyIconStyle = function(frame, cdID)
         local parentFrame = self._arcParentFrame
         local currentCdID = self._arcCdID
         if not parentFrame or not currentCdID then return end
-        
-        -- ALWAYS reapply padding after SetCooldown (CDM resets positioning)
         local padX = self._arcPaddingX or 0
         local padY = self._arcPaddingY or 0
         if padX > 0 or padY > 0 then
@@ -3495,13 +4233,58 @@ ApplyIconStyle = function(frame, cdID)
           self:SetPoint("TOPLEFT", parentFrame, "TOPLEFT", padX, -padY)
           self:SetPoint("BOTTOMRIGHT", parentFrame, "BOTTOMRIGHT", -padX, padY)
         end
+
+        -- CACHED BOOLEANS: keepCDMStyle and masqueControlsCooldowns are stable
+        -- between settings changes. Recompute only when effectiveSettingsCacheVersion
+        -- changes (spec swap, user changes settings). Cuts ~64/s live API lookups to ~0.
+        if self._arcCooldownCacheVersion ~= effectiveSettingsCacheVersion then
+          local sd2 = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+          self._arcCachedKeepCDMStyle             = sd2 and sd2.keepCDMStyle == true
+          self._arcCachedMasqueControlsCooldowns  = ns.Masque
+              and ns.Masque.ShouldMasqueControlCooldowns
+              and ns.Masque.ShouldMasqueControlCooldowns() == true
+          self._arcCooldownCacheVersion = effectiveSettingsCacheVersion
+        end
+        local keepCDMStyle_hook        = self._arcCachedKeepCDMStyle
+        local masqueControlsCooldowns  = self._arcCachedMasqueControlsCooldowns
+
+        -- Reapply texcoord range to match icon crop — skip when keepCDMStyle on
+        if not keepCDMStyle_hook then
+          if parentFrame._arcTexCoords and self.SetTexCoordRange then
+            local tc = parentFrame._arcTexCoords
+            local lowVec = CreateVector2D(tc.left, tc.top)
+            local highVec = CreateVector2D(tc.right, tc.bottom)
+            self:SetTexCoordRange(lowVec, highVec)
+          end
+        end
+        -- Masque's Hook_SetSwipeColor has issues with secret values in combat,
+        -- so we apply Masque's desired color using our method
+        -- We set _Swipe_Hook to bypass Masque's hook entirely (prevents visual glitches)
         
-        -- ALWAYS reapply texcoord range to match icon crop
-        if parentFrame._arcTexCoords and self.SetTexCoordRange then
-          local tc = parentFrame._arcTexCoords
-          local lowVec = CreateVector2D(tc.left, tc.top)
-          local highVec = CreateVector2D(tc.right, tc.bottom)
-          self:SetTexCoordRange(lowVec, highVec)
+        if masqueControlsCooldowns then
+          local masqueColor = self._MSQ_Color
+          if masqueColor then
+            local r = masqueColor.r or masqueColor[1] or 0
+            local g = masqueColor.g or masqueColor[2] or 0
+            local b = masqueColor.b or masqueColor[3] or 0
+            local a = masqueColor.a or masqueColor[4] or 0.8
+            
+            -- Set Masque's reentrancy guard to bypass their hook
+            self._Swipe_Hook = true
+            self:SetSwipeColor(r, g, b, a)
+            self._Swipe_Hook = nil
+          end
+          
+          -- Reset reverse to false (CDM template has reverse="true" by default)
+          -- This ensures normal cooldown animation direction when Masque controls
+          self:SetReverse(false)
+          
+          -- Check if noGCDSwipe or ignoreAuraOverride is enabled - if so, we still need to handle it
+          -- even when Masque controls other cooldown visuals
+          if not parentFrame._arcNoGCDSwipeEnabled and not parentFrame._arcIgnoreAuraOverride then
+            return  -- Let Masque handle everything else
+          end
+          -- Fall through to handle noGCDSwipe / ignoreAuraOverride below
         end
         
         -- Skip if this is our own override call
@@ -3521,355 +4304,91 @@ ApplyIconStyle = function(frame, cdID)
         end
         
         local currentCfg = GetIconSettings(currentCdID)
-        if not currentCfg or not currentCfg.cooldownSwipe then return end
-        
-        local swipe = currentCfg.cooldownSwipe
-        
-        -- Check for ignoreAuraOverride in both old location (cooldownSwipe) and new location (auraActiveState)
-        local ignoreAuraOverride = parentFrame._arcIgnoreAuraOverride 
-          or swipe.ignoreAuraOverride 
+        if not currentCfg then return end
+
+        -- Resolve ignoreAuraOverride BEFORE the cooldownSwipe nil-guard so that
+        -- frames with ignoreAuraOverride in auraActiveState (and no cooldownSwipe
+        -- table at all) still reach the IAO durationObj push block.
+        local ignoreAuraOverride = parentFrame._arcIgnoreAuraOverride
+          or (currentCfg.cooldownSwipe and currentCfg.cooldownSwipe.ignoreAuraOverride)
           or (currentCfg.auraActiveState and currentCfg.auraActiveState.ignoreAuraOverride)
-        
+
+        -- For non-IAO paths, still need cooldownSwipe table
+        local swipe = currentCfg.cooldownSwipe
+        if not ignoreAuraOverride and not swipe then return end
+
         -- Handle Ignore Aura Override - we take FULL control of swipe/edge
         if ignoreAuraOverride then
           -- ═══════════════════════════════════════════════════════════════════
           -- IGNORE AURA OVERRIDE MODE
-          -- Purpose: Show SPELL cooldown in the Cooldown frame instead of aura duration
-          -- State visuals (alpha/desat/glow) are handled by ApplyCooldownStateVisuals
+          -- durationObj push now lives in CooldownState.HandleIgnoreAuraOverride,
+          -- fired via OnAuraInstanceInfoSet → CooldownState.Apply. API-agnostic,
+          -- works before and after the 12.0.1 hotfix.
+          -- This hook handles: texture override, bling, reverse, swipe color.
           -- ═══════════════════════════════════════════════════════════════════
-          
-          local cooldownInfo = parentFrame.cooldownInfo
-          local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-          
-          -- Check if noGCDSwipe is enabled (hide swipe during GCD)
-          local noGCDSwipeEnabled = swipe.noGCDSwipe or false
-          
-          if spellID then
-            local isOnGCD, durationObj, isChargeSpell, chargeDurObj = GetSpellCooldownState(spellID)
-            
-            -- Check swipeWaitForNoCharges setting
-            local swipeWaitForNoCharges = parentFrame._arcSwipeWaitForNoCharges
-            local hideTextWithSwipe = swipe.hideTextWithSwipe
-            
-            -- CHARGE SPELLS: Handle separately - use alpha to control visibility
-            -- For ignoreAuraOverride: SAME behavior as normal charge spells
-            -- (only difference is SetCooldown hook intercepts aura-based cooldown)
-            if isChargeSpell and chargeDurObj then
-              -- Preserve text visibility (unless hideTextWithSwipe is enabled)
-              if not hideTextWithSwipe then
-                for _, region in ipairs({self:GetRegions()}) do
-                  if region:IsObjectType("FontString") and region.SetIgnoreParentAlpha then
-                    region:SetIgnoreParentAlpha(true)
-                  end
-                end
-                if parentFrame._arcCooldownText and parentFrame._arcCooldownText.SetIgnoreParentAlpha then
-                  parentFrame._arcCooldownText:SetIgnoreParentAlpha(true)
-                end
-                if parentFrame._arcChargeText and parentFrame._arcChargeText.SetIgnoreParentAlpha then
-                  parentFrame._arcChargeText:SetIgnoreParentAlpha(true)
-                end
-              end
-              
-              if swipeWaitForNoCharges then
-                -- WAIT FOR NO CHARGES: Show swipe only when ALL charges consumed
-                -- - Push chargeDurObj so duration text shows recharge timer
-                -- - Use durationObj curve for alpha: hide swipe when charges available
-                -- - Text stays visible via SetIgnoreParentAlpha
-                
-                -- Push chargeDurObj for duration text (shows recharge timer)
-                parentFrame._arcBypassCDHook = true
-                pcall(function()
-                  self:SetCooldownFromDurationObject(chargeDurObj)
-                end)
-                parentFrame._arcBypassCDHook = false
-                
-                -- Enable swipe (alpha will control visibility)
-                self:SetDrawSwipe(swipe.showSwipe ~= false)
-                self:SetDrawEdge(swipe.showEdge ~= false)
-                
-                -- Use Binary curve on durationObj to control swipe visibility:
-                -- - durationObj = 0% → charges available → alpha=0 (hide swipe)
-                -- - durationObj > 0% → all charges consumed → alpha=1 (show swipe)
-                -- Filter GCD only if noGCDSwipe is enabled
-                if noGCDSwipeEnabled and isOnGCD then
-                  -- During GCD - hide swipe (don't show phantom CD)
-                  parentFrame._arcBypassAlphaHook = true
-                  self:SetAlpha(0)
-                  parentFrame._arcBypassAlphaHook = false
-                elseif durationObj then
-                  InitCooldownCurves()
-                  if CooldownCurves and CooldownCurves.Binary then
-                    local ok, swipeAlpha = pcall(function()
-                      return durationObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                    end)
-                    if ok and swipeAlpha ~= nil then
-                      parentFrame._arcBypassAlphaHook = true
-                      self:SetAlpha(swipeAlpha)
-                      parentFrame._arcBypassAlphaHook = false
-                    end
-                  end
-                end
-              else
-                -- DEFAULT: Show swipe when recharging (any charge used)
-                -- Use chargeDurObj (GetSpellChargeDuration):
-                -- - chargeDurObj = 0% → all charges ready → hide swipe
-                -- - chargeDurObj > 0% → recharging → show swipe
-                
-                -- Check if aura is active
-                local auraID = parentFrame.auraInstanceID
-                local auraActive = auraID and type(auraID) == "number" and auraID > 0
-                
-                if auraActive then
-                  -- Aura is active - push chargeDurObj to override CDM's aura display
-                  parentFrame._arcBypassCDHook = true
-                  pcall(function()
-                    self:SetCooldownFromDurationObject(chargeDurObj)
-                  end)
-                  parentFrame._arcBypassCDHook = false
-                  
-                  -- Enable swipe (alpha will control visibility)
-                  self:SetDrawSwipe(swipe.showSwipe ~= false)
-                  self:SetDrawEdge(swipe.showEdge ~= false)
-                  
-                  -- noGCDSwipe controls whether we hide swipe when all charges ready
-                  if noGCDSwipeEnabled then
-                    -- Use Binary curve on chargeDurObj: 0 when all ready, 1 when recharging
-                    InitCooldownCurves()
-                    if CooldownCurves and CooldownCurves.Binary then
-                      local ok, swipeAlpha = pcall(function()
-                        return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                      end)
-                      if ok and swipeAlpha ~= nil then
-                        parentFrame._arcBypassAlphaHook = true
-                        self:SetAlpha(swipeAlpha)
-                        parentFrame._arcBypassAlphaHook = false
-                      end
-                    end
-                  else
-                    -- noGCDSwipe OFF: Show swipe at full alpha
-                    parentFrame._arcBypassAlphaHook = true
-                    self:SetAlpha(1)
-                    parentFrame._arcBypassAlphaHook = false
-                  end
-                else
-                  -- Aura NOT active - let CDM handle naturally (shows GCD, charge recharge)
-                  self:SetDrawSwipe(swipe.showSwipe ~= false)
-                  self:SetDrawEdge(swipe.showEdge ~= false)
-                  
-                  if noGCDSwipeEnabled then
-                    -- Use Binary curve on chargeDurObj to hide swipe when all charges ready
-                    InitCooldownCurves()
-                    if CooldownCurves and CooldownCurves.Binary then
-                      local ok, swipeAlpha = pcall(function()
-                        return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                      end)
-                      if ok and swipeAlpha ~= nil then
-                        parentFrame._arcBypassAlphaHook = true
-                        self:SetAlpha(swipeAlpha)
-                        parentFrame._arcBypassAlphaHook = false
-                      end
-                    end
-                  end
-                  -- If noGCDSwipe OFF, don't touch alpha - CDM controls it
-                end
-              end
-            elseif isOnGCD and noGCDSwipeEnabled then
-              -- NORMAL SPELL during GCD: hide swipe only, don't touch alpha
-              -- Preserve text visibility during GCD freeze
-              for _, region in ipairs({self:GetRegions()}) do
-                if region:IsObjectType("FontString") and region.SetIgnoreParentAlpha then
-                  region:SetIgnoreParentAlpha(true)
-                end
-              end
-              if parentFrame._arcCooldownText and parentFrame._arcCooldownText.SetIgnoreParentAlpha then
-                parentFrame._arcCooldownText:SetIgnoreParentAlpha(true)
-              end
-              if parentFrame._arcChargeText and parentFrame._arcChargeText.SetIgnoreParentAlpha then
-                parentFrame._arcChargeText:SetIgnoreParentAlpha(true)
-              end
-              
-              if durationObj then
-                -- Push the cooldown (includes GCD + actual CD time)
-                parentFrame._arcBypassCDHook = true
-                pcall(function()
-                  self:SetCooldownFromDurationObject(durationObj)
-                end)
-                parentFrame._arcBypassCDHook = false
-              end
-              
-              -- Only hide swipe visual during GCD (nothing else!)
-              self:SetDrawSwipe(false)
-              self:SetDrawEdge(false)
-            else
-              -- NORMAL SPELL: Not on GCD, OR noGCDSwipe is disabled
-              -- (Charge spells already handled above)
-              if durationObj then
-                -- Push spell cooldown to Cooldown frame
-                parentFrame._arcBypassCDHook = true
-                pcall(function()
-                  self:SetCooldownFromDurationObject(durationObj)
-                end)
-                parentFrame._arcBypassCDHook = false
-              else
-                -- Spell is ready (no cooldown) - clear the aura-based cooldown
-                self:Clear()
-              end
-              
-              -- Apply user's swipe/edge settings
-              self:SetDrawSwipe(swipe.showSwipe ~= false)
-              self:SetDrawEdge(swipe.showEdge ~= false)
-            end
-            
-            -- Set texture to spell icon (not aura icon)
-            if parentFrame.Icon then
-              local texture = C_Spell.GetSpellTexture(spellID)
-              if texture then
-                parentFrame._arcBypassTextureHook = true
-                parentFrame.Icon:SetTexture(texture)
-                parentFrame._arcBypassTextureHook = false
-              end
-            end
+
+          -- Set texture through THE resolver (one-path law, icon-override-system
+          -- skill): a custom icon wins outright; else IAO forces the spell art
+          -- back while the aura is active. The old DIRECT spell-art push here
+          -- bypassed the texture hook and stomped custom icons on every
+          -- in-combat cooldown push -- the "custom icon switches when I enter
+          -- combat" report (2026-08-31). When neither applies, no write: CDM's
+          -- own art already stands.
+          if parentFrame.Icon then
+            ApplyIconTexture(parentFrame, false)
           end
           
-          -- Apply bling/reverse settings always
-          self:SetDrawBling(swipe.showBling ~= false)
-          self:SetReverse(swipe.reverse == true)
-          
-          -- ALWAYS set swipe color - either user's custom color or default black
-          -- This overrides CDM's colored aura swipe with normal cooldown swipe
-          if swipe.swipeColor then
-            local sc = swipe.swipeColor
-            self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.7)
+          -- Apply bling/reverse/color based on who controls cooldowns
+          if not masqueControlsCooldowns then
+            -- ArcUI controls: Apply all user settings
+            self:SetDrawBling(not swipe or swipe.showBling ~= false)
+            local isAuraNowActive = (parentFrame._arcAuraActive == true) or (parentFrame.totemData ~= nil) or (parentFrame._arcDurOvActive == true)
+            self:SetReverse((swipe and swipe.reverse == true or false) or (isAuraNowActive and swipe and swipe.reverseWhileAura == true))
+
+            -- Set swipe color: auraSwipeColor when aura is active, swipeColor otherwise, else black
+            local colorToUse = swipe and swipe.swipeColor
+            if isAuraNowActive and swipe and swipe.auraSwipeColor then
+              colorToUse = swipe.auraSwipeColor
+            end
+            if colorToUse then
+              self:SetSwipeColor(colorToUse.r or 0, colorToUse.g or 0, colorToUse.b or 0, colorToUse.a or 0.7)
+            else
+              -- Default: black swipe (overrides CDM's yellowish aura default)
+              self:SetSwipeColor(0, 0, 0, 0.7)
+            end
           else
-            -- Default cooldown swipe color (black) - matches CDM's default
-            self:SetSwipeColor(0, 0, 0, 0.7)
+            -- Masque controls: Only reset reverse to false (CDM template has reverse="true")
+            -- Don't touch bling or color - let Masque handle those
+            self:SetReverse(false)
           end
         elseif parentFrame._arcNoGCDSwipeEnabled then
-          -- No GCD Swipe mode
-          local cooldownInfo = parentFrame.cooldownInfo
-          local spellID = cooldownInfo and (cooldownInfo.overrideSpellID or cooldownInfo.spellID)
-          
-          if spellID then
-            local showSwipe = parentFrame._arcNoGCDShowSwipe ~= false
-            local showEdge = parentFrame._arcNoGCDShowEdge ~= false
-            
-            -- Check if aura is active - if so, let CDM handle display (just filter GCD)
-            local auraID = parentFrame.auraInstanceID
-            local auraActive = auraID and type(auraID) == "number" and auraID > 0
-            
-            -- Check if charge spell
-            local chargeInfo = nil
-            pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-            
-            if chargeInfo and C_Spell.GetSpellChargeDuration then
-              -- CHARGE SPELL
-              if auraActive then
-                -- Aura is active - let CDM show aura duration, just filter GCD from swipe
-                -- Only react to isOnGCD == true, treat false same as nil
-                local isOnGCD = nil
-                pcall(function()
-                  local cdInfo = C_Spell.GetSpellCooldown(spellID)
-                  if cdInfo and cdInfo.isOnGCD == true then isOnGCD = true end
-                end)
-                
-                if isOnGCD then
-                  -- On GCD only - hide swipe
-                  self:SetDrawSwipe(false)
-                  self:SetDrawEdge(false)
-                else
-                  -- NOT on GCD - let CDM's aura display show through
-                  self:SetDrawSwipe(showSwipe)
-                  self:SetDrawEdge(showEdge)
-                end
-                -- DON'T set Cooldown alpha - let CDM control it for aura display
-                self:SetAlpha(1)
-              else
-                -- No aura active - show charge recharge swipe
-                local ok, chargeDurObj = pcall(C_Spell.GetSpellChargeDuration, spellID)
-                if ok and chargeDurObj then
-                  -- Push chargeDurObj for recharge swipe
-                  parentFrame._arcBypassCDHook = true
-                  pcall(function()
-                    self:SetCooldownFromDurationObject(chargeDurObj)
-                  end)
-                  parentFrame._arcBypassCDHook = false
-                  
-                  -- Enable swipe
-                  self:SetDrawSwipe(showSwipe)
-                  self:SetDrawEdge(showEdge)
-                  
-                  -- Use curve to control ALPHA (secret-safe!)
-                  -- When recharging: alpha=1 (visible)
-                  -- When NOT recharging: alpha=0 (hidden, even during GCD!)
-                  local alphaSet = false
-                  InitCooldownCurves()
-                  if CooldownCurves and CooldownCurves.Binary then
-                    local okAlpha, alphaResult = pcall(function()
-                      return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-                    end)
-                    if okAlpha and alphaResult ~= nil then
-                      pcall(function()
-                        self:SetAlpha(alphaResult)
-                      end)
-                      alphaSet = true
-                    end
-                  end
-                  -- Fallback: if curve failed, check charges manually
-                  if not alphaSet then
-                    local chargeData = C_Spell.GetSpellCharges(spellID)
-                    if chargeData and chargeData.currentCharges < chargeData.maxCharges then
-                      self:SetAlpha(1)  -- Recharging: show swipe
-                    else
-                      self:SetAlpha(0)  -- All charges ready: hide swipe
-                    end
-                  end
-                end
-              end
-            else
-              -- NORMAL SPELL: Only hide swipe during GCD
-              -- DON'T touch alpha - let ApplyCooldownStateVisuals handle it
-              -- Only react to isOnGCD == true, treat false same as nil
-              local isOnGCD = nil
-              pcall(function()
-                local cdInfo = C_Spell.GetSpellCooldown(spellID)
-                if cdInfo and cdInfo.isOnGCD == true then isOnGCD = true end
-              end)
-              
-              if isOnGCD then
-                -- On GCD only - hide swipe (nothing else!)
-                self:SetDrawSwipe(false)
-                self:SetDrawEdge(false)
-              else
-                -- NOT on GCD - show swipe
-                self:SetDrawSwipe(showSwipe)
-                self:SetDrawEdge(showEdge)
-              end
-            end
-          end
-          
-          -- Apply custom swipe color if set
-          if swipe.swipeColor then
+          -- ═══════════════════════════════════════════════════════════════════
+          -- NO GCD SWIPE MODE (without IAO)
+          -- Charge spell duration push and GCD suppression handled by
+          -- ArcUI_GCDFilter.lua — do NOT duplicate here.
+          -- Only apply swipe color.
+          -- ═══════════════════════════════════════════════════════════════════
+          if not masqueControlsCooldowns and swipe.swipeColor then
             local sc = swipe.swipeColor
             self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
           end
         else
-          -- Normal mode - let CDM handle everything
-          -- Just apply user's swipe/edge settings
-          self:SetDrawSwipe(swipe.showSwipe ~= false)
-          self:SetDrawEdge(swipe.showEdge ~= false)
+          -- ═══════════════════════════════════════════════════════════════════
+          -- NORMAL MODE: No IAO or noGCDSwipe
+          -- Swipe/edge enforced by enforcing hooks (user settings or CooldownState).
+          -- Just apply bling/reverse/color.
+          -- ═══════════════════════════════════════════════════════════════════
           self:SetDrawBling(swipe.showBling ~= false)
-          self:SetReverse(swipe.reverse == true)
-          
-          -- Apply custom swipe color if set
-          if swipe.swipeColor then
+          local isAuraNowActive = (parentFrame._arcAuraActive == true) or (parentFrame.totemData ~= nil) or (parentFrame._arcDurOvActive == true)
+          self:SetReverse((swipe.reverse == true) or (isAuraNowActive and swipe.reverseWhileAura == true))
+
+          -- Apply swipe color: auraSwipeColor when aura is active, else swipeColor
+          if isAuraNowActive and swipe.auraSwipeColor then
+            local sc = swipe.auraSwipeColor
+            self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.7)
+          elseif swipe.swipeColor then
             local sc = swipe.swipeColor
             self:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
-          end
-          
-          -- Clear any forced state from ignoreAuraOverride mode
-          -- But preserve noDesaturate's forced 0 value
-          if parentFrame._arcForceDesatValue ~= nil and parentFrame._arcForceDesatValue ~= 0 then
-            parentFrame._arcForceDesatValue = nil
           end
         end
       end)
@@ -3878,70 +4397,189 @@ ApplyIconStyle = function(frame, cdID)
       frame.Cooldown._arcCdID = cdID
     end
   end
+
+  -- ═══════════════════════════════════════════════════════════════════
+  -- ICON TEXTURE — one authority, installed on EVERY enhanced frame.
+  --
+  -- OUTSIDE the masqueControlsCooldowns branch on purpose: custom icons and
+  -- Ignore Aura Override must work whether Masque or ArcUI controls cooldowns.
+  --
+  -- The hook used to be installed ONLY when this frame's cooldownID had an
+  -- override at style time, while its BODY read settings live. CDM rebinds
+  -- frames across cooldownIDs constantly, so a frame that started without an
+  -- override never got a hook and silently stopped honouring one after a
+  -- rebind ("some don't get applied on log in"). Installing unconditionally
+  -- makes the self-heal real: CDM fires a texture refresh right after every
+  -- cooldownID assignment, so the hook re-resolves on its own.
+  --
+  -- Cost when nothing is overridden: one cached settings lookup per texture
+  -- set, then an immediate nil return.
+  -- ═══════════════════════════════════════════════════════════════════
+  if frame.Icon then
+    if not frame.Icon._arcTextureHooked then
+      frame.Icon._arcTextureHooked = true
+      frame.Icon._arcParentFrame = frame
+
+      hooksecurefunc(frame.Icon, "SetTexture", function(self)
+        local pf = self._arcParentFrame
+        if not pf then return end
+        if pf._arcBypassTextureHook then return end
+        -- fromStylePass = false: the hook may ENFORCE an override but must
+        -- never hand art back to CDM — that would stomp the aura icon CDM
+        -- legitimately paints when Ignore Aura Override is off.
+        ApplyIconTexture(pf, false)
+      end)
+    end
+
+    -- Re-assert ownership every pass: the hook resolves the frame through
+    -- _arcParentFrame, so a pooled Icon that moved between frames would
+    -- otherwise keep resolving against whichever frame hooked it first.
+    frame.Icon._arcParentFrame = frame
+
+    -- Style-pass apply: enforce the override, or hand the art back to CDM
+    -- exactly once if the user just cleared one.
+    ApplyIconTexture(frame, true)
+  end
   
   -- Border (pass zoom to properly inset border to match visible icon area)
   UpdateIconBorder(frame, cdID, nil, nil, padding, zoom)
   
-  -- Opacity
-  frame:SetAlpha(cfg.alpha or 1.0)
+  -- Opacity - SKIP for Arc Auras frames (they manage their own alpha via OnArcAurasUpdate)
+  -- Also SKIP when CooldownState manages alpha (stateVisuals configured) to prevent
+  -- a brief alpha=1.0 flash before CooldownState applies the correct value.
+  if not frame._arcAuraID and not frame._arcConfig then
+    local stateVisuals = GetEffectiveStateVisuals(cfg)
+    if not stateVisuals then
+      local targetAlpha = cfg.alpha or 1.0
+      if targetAlpha <= 0 and ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
+        targetAlpha = 0.35
+      end
+      frame:SetAlpha(targetAlpha)
+    end
+  end
   
   -- ═══════════════════════════════════════════════════════════════════
-  -- HIDE SHADOW - Hide the CDM shadow/border texture (IconOverlay)
+  -- SHADOW / CDM NATIVE STYLE (IconOverlay)
+  -- CDM XML hardcodes the overlay at TOPLEFT -9,8 / BOTTOMRIGHT 9,-8.
+  -- Just reapply those fixed offsets — no ratio math needed.
+  -- Shadow and mask are both controlled exclusively by keepCDMStyle.
   -- ═══════════════════════════════════════════════════════════════════
-  local shouldHideShadow = cfg.hideShadow == true
-  
-  -- Scan regions to find the IconOverlay texture (only once)
+  local keepCDMStyle = false
+  do
+    local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+    if specData and specData.keepCDMStyle then keepCDMStyle = true end
+  end
+  local shouldHideShadow = not keepCDMStyle
+
+  -- Find the IconOverlay texture once per frame lifetime
   if not frame._arcIconOverlayScanned then
     frame._arcIconOverlayScanned = true
-    
+    -- First: look for CDM's native atlas texture in child regions
     local regions = {frame:GetRegions()}
     for _, region in ipairs(regions) do
       if region:IsObjectType("Texture") then
         local atlas = region:GetAtlas()
-        -- Target the specific CDM IconOverlay atlas
         if atlas and atlas:find("IconOverlay") then
           frame._arcIconOverlay = region
           break
         end
       end
     end
+    -- Fallback: ArcAuras custom frames have frame.IconOverlay (plain texture).
+    -- Upgrade it to the CDM atlas so it looks identical.
+    if not frame._arcIconOverlay and frame.IconOverlay then
+      frame._arcIconOverlay = frame.IconOverlay
+      frame._arcIconOverlay:SetAtlas("UI-HUD-CoolDownManager-IconOverlay", false)
+      frame._arcIconOverlay:SetVertexColor(1, 1, 1, 1)
+    end
   end
-  
-  -- Apply shadow visibility
+
   if frame._arcIconOverlay then
-    frame._arcIconOverlay:SetAlpha(shouldHideShadow and 0 or 1)
+    -- Also hide shadow if frame is hidden by dynamic layout (alpha=0 but IsShown=true)
+    local frameHidden = not frame:IsShown() or frame:GetAlpha() == 0
+    if shouldHideShadow or frameHidden then
+      frame._arcIconOverlay:SetAlpha(0)
+      frame._arcIconOverlay:Hide()
+    else
+      frame._arcIconOverlay:Show()
+      frame._arcIconOverlay:SetAlpha(1)
+      local iconTex = frame.Icon or frame.icon
+      local anchor = iconTex or frame
+      -- Shadow extend = 18% W / 16% H (from CDM XML: 9px on 50px Essential icon)
+      -- This ratio applies correctly to all viewer types and all scales.
+      local shadowSize = cfg.shadowSize or 1.0
+      local curW = frame:GetWidth()
+      local curH = frame:GetHeight()
+      local ox = curW * 0.18 * shadowSize
+      local oy = curH * 0.16 * shadowSize
+      frame._arcIconOverlay:ClearAllPoints()
+      frame._arcIconOverlay:SetPoint("TOPLEFT",     anchor, "TOPLEFT",     -ox,  oy)
+      frame._arcIconOverlay:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT",  ox, -oy)
+    end
   end
   
   -- ═══════════════════════════════════════════════════════════════════
   -- RANGE INDICATOR - Simple enable/disable
-  -- When disabled: hide OutOfRange overlay and push white to counteract CDM's red tint
+  -- COOLDOWN FRAMES ONLY: Aura frames don't have range/usability logic
+  -- When disabled: replicate CDM's RefreshIconColor logic minus range.
+  -- CDM's priority: outOfRange → usable → notEnoughMana → notUsable.
+  -- We skip the range branch and apply the rest, then hide OOR overlay.
   -- When enabled: let CDM handle everything (don't interfere)
   -- ═══════════════════════════════════════════════════════════════════
-  if frame.Icon then
+  if frame.Icon and not cfg._isAura then
     local rangeCfg = cfg.rangeIndicator
     if rangeCfg then
       -- Store config on the FRAME
       frame._arcRangeCfg = rangeCfg
+      -- Apply a just-ticked Hide Shadow now; Blizzard's next range refresh
+      -- re-shows it when unticked.
+      if frame.OutOfRange and (rangeCfg.enabled == false or rangeCfg.hideShadow) then
+        frame.OutOfRange:Hide()
+      end
       
-      -- Hook RefreshIconColor to intercept CDM's range coloring when DISABLED
+      -- Hook RefreshIconColor — fires AFTER CDM sets red tint + shows OOR
       if not frame._arcRefreshIconColorHooked and frame.RefreshIconColor then
         frame._arcRefreshIconColorHooked = true
         
         hooksecurefunc(frame, "RefreshIconColor", function(self)
           local rCfg = self._arcRangeCfg
           if not rCfg then return end
+          if rCfg.enabled ~= false then
+            -- Hide Shadow: keep Blizzard's red tint, drop only the shadow.
+            if rCfg.hideShadow and self.OutOfRange then self.OutOfRange:Hide() end
+            return
+          end
+
+          -- Hide the OOR shadow overlay
+          if self.GetOutOfRangeTexture then
+            self:GetOutOfRangeTexture():Hide()
+          end
           
-          if rCfg.enabled == false then
-            -- Range indicator DISABLED - hide overlay and counteract red tint
-            if self.OutOfRange then
-              self.OutOfRange:SetShown(false)
-            end
-            -- Push white if spell IS out of range (to counteract CDM's red)
-            if self.spellOutOfRange and self.Icon then
-              self.Icon:SetVertexColor(1, 1, 1, 1)
+          -- Replicate CDM's RefreshIconColor color priority, skipping range:
+          -- usable → ITEM_USABLE_COLOR
+          -- notEnoughMana → ITEM_NOT_ENOUGH_MANA_COLOR
+          -- notUsable → ITEM_NOT_USABLE_COLOR
+          -- NOTE: GetSpellID() can return TAINTED values in PvP combat,
+          -- which taints IsSpellUsable returns. Use cached non-secret sources.
+          local spellID = self._arcCachedSpellID
+                       or (self.cooldownInfo and (self.cooldownInfo.overrideSpellID or self.cooldownInfo.spellID))
+                       or self._arcSpellID
+          if spellID and self.GetIconTexture then
+            -- SECRECY: on 12.1 item entries (potions fire this every
+            -- BAG_UPDATE_COOLDOWN) the usability booleans come back SECRET,
+            -- and testing one throws. nil = unreadable: leave CDM's own tint,
+            -- which it already applied correctly a moment ago.
+            local isUsable, notEnoughMana = ns.API.SafeIsSpellUsable(spellID)
+            if isUsable == nil then return end
+            local iconTexture = self:GetIconTexture()
+            if isUsable then
+              iconTexture:SetVertexColor(CooldownViewerConstants.ITEM_USABLE_COLOR:GetRGBA())
+            elseif notEnoughMana then
+              iconTexture:SetVertexColor(CooldownViewerConstants.ITEM_NOT_ENOUGH_MANA_COLOR:GetRGBA())
+            else
+              iconTexture:SetVertexColor(CooldownViewerConstants.ITEM_NOT_USABLE_COLOR:GetRGBA())
             end
           end
-          -- When ENABLED: do nothing, let CDM handle it naturally
         end)
       end
       
@@ -3953,56 +4591,30 @@ ApplyIconStyle = function(frame, cdID)
         hooksecurefunc(frame.OutOfRange, "Show", function(self)
           local parent = self._arcParent
           if not parent then return end
-          
           local rCfg = parent._arcRangeCfg
-          if rCfg and rCfg.enabled == false then
-            -- Hide the OutOfRange texture
+          if rCfg and (rCfg.enabled == false or rCfg.hideShadow) then
             self:SetShown(false)
-            -- Push white to counteract CDM's red tint
-            if parent.Icon then
-              parent.Icon:SetVertexColor(1, 1, 1, 1)
-            end
           end
-          -- When ENABLED: do nothing, let CDM show it naturally
         end)
       end
       
-      -- Fallback watcher for frames without RefreshIconColor
-      if not frame.RefreshIconColor then
-        if not frame._arcRangeWatcher then
-          frame._arcRangeWatcher = CreateFrame("Frame", nil, frame)
-          frame._arcRangeWatcher.parent = frame
-          frame._arcRangeWatcher.throttle = 0
-          
-          frame._arcRangeWatcher:SetScript("OnUpdate", function(self, elapsed)
-            self.throttle = self.throttle + elapsed
-            if self.throttle < 0.05 then return end  -- 20Hz
-            self.throttle = 0
-            
-            local parent = self.parent
-            local rCfg = parent._arcRangeCfg
-            if not rCfg then return end
-            
-            if rCfg.enabled == false then
-              if parent.OutOfRange then
-                parent.OutOfRange:SetShown(false)
-              end
-              -- Push white when out of range to counteract CDM's red tint
-              if parent.Icon and parent.spellOutOfRange then
-                parent.Icon:SetVertexColor(1, 1, 1, 1)
-              end
-            end
-            -- When ENABLED: do nothing, let CDM handle it
-          end)
-        end
-        frame._arcRangeWatcher:Show()
-      else
-        -- Hide watcher if we're using hooks instead
-        if frame._arcRangeWatcher then
-          frame._arcRangeWatcher:Hide()
-        end
-      end
+      -- Range indicator handling complete. Cooldown frames use RefreshIconColor
+      -- hook above. Aura frames (buffs/debuffs) don't have range indicators.
     end
+  end
+  
+  -- ═══════════════════════════════════════════════════════════════════
+  -- SPELL USABILITY HOOK - Install RefreshIconColor hook for custom
+  -- usability tinting (blue=no mana, gray=not usable) and glow overlay.
+  -- COOLDOWN FRAMES ONLY: Aura frames don't have usability state.
+  -- Module installs its own hooksecurefunc, separate from range indicator.
+  -- ═══════════════════════════════════════════════════════════════════
+  if frame.Icon and not cfg._isAura and ns.CDMSpellUsability and ns.CDMSpellUsability.HookFrame then
+    ns.CDMSpellUsability.HookFrame(frame)
+    -- CRITICAL: CDM already called RefreshIconColor during frame creation
+    -- BEFORE our hook existed. Apply initial usability tint now so the
+    -- user doesn't have to toggle the option off/on to get correct colors.
+    ns.CDMSpellUsability.OnRefreshIconColor(frame)
   end
   
   -- ═══════════════════════════════════════════════════════════════════
@@ -4010,24 +4622,41 @@ ApplyIconStyle = function(frame, cdID)
   -- Instead of fighting CDM's glow with our own, we just recolor it.
   -- We listen to SPELL_ACTIVATION_OVERLAY_GLOW_SHOW/HIDE events
   -- and call SetVertexColor on CDM's SpellActivationAlert textures.
+  -- NOTE: glowCfg is NOT cached on frame - always get fresh via GetEffectiveIconSettingsForFrame
   -- ═══════════════════════════════════════════════════════════════════
   local glowCfg = cfg.procGlow
   if glowCfg then
-    frame._arcGlowCfg = glowCfg
-    
-    -- Store spellID for reference
+    -- Store spellID for reference (this is stable, not a config reference)
+    -- ONLY EVER CACHE A READABLE ID (3.8.0.c). This runs from ApplyIconStyle, so
+    -- it fires on every styling pass -- enhance, settings change, refresh, rebind
+    -- -- and the cooldownInfo branch was UNGUARDED. Any pass that happened while
+    -- the id was secret stored the secret, and the proc-glow lookup (~10845) then
+    -- compared it: "attempt to compare local 'frameSpellID' (a secret number
+    -- value)". CDM ITEM entries (potions / healthstones / trinkets) carry a secret
+    -- spellID by design, which is why only users tracking those hit it.
+    -- Same rule already used for _arcChargeCheckSpellID: write only when readable.
     local spellID = nil
     if frame.cooldownInfo then
-      spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
+      spellID = NonSecretSpellID(frame.cooldownInfo.overrideSpellID)
+             or NonSecretSpellID(frame.cooldownInfo.spellID)
     end
     if not spellID and frame.GetSpellID then
-      pcall(function() spellID = frame:GetSpellID() end)
+      spellID = NonSecretSpellID(frame:GetSpellID())
     end
-    frame._arcSpellID = spellID
+    -- STICKY, per cooldownID: keep the last id we could actually READ, so a later
+    -- pass during a secret window cannot blank a good value. Reset on REBIND --
+    -- CDM recycles frames between occupants, and carrying the previous spell's id
+    -- onto a new one would make the proc-glow lookup match the wrong icon.
+    if frame._arcSpellIDFor ~= cdID then
+      frame._arcSpellID   = nil
+      frame._arcSpellIDFor = cdID
+    end
+    frame._arcSpellID = spellID or frame._arcSpellID
     
     -- PRE-WARM: Initialize proc glow frame ahead of time to prevent first-show glitch
-    -- Only for "proc" glow type - creates the LCG frame and sets correct initial state
-    if glowCfg.enabled ~= false and glowCfg.glowType == "proc" then
+    -- "default" remaps to "proc" internally, so pre-warm it too
+    local pgt = glowCfg.glowType or "proc"
+    if glowCfg.enabled ~= false and (pgt == "proc" or pgt == "default") then
       if ns.CDMEnhance.PreWarmProcGlow then
         ns.CDMEnhance.PreWarmProcGlow(frame, glowCfg)
       end
@@ -4038,9 +4667,7 @@ ApplyIconStyle = function(frame, cdID)
     -- ═══════════════════════════════════════════════════════════════
     if spellID and glowCfg.enabled ~= false then
       local isOverlayed = false
-      pcall(function()
-        isOverlayed = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed(spellID)
-      end)
+        isOverlayed = C_SpellActivationOverlay and SafeIsSpellOverlayed(spellID)
       
       if isOverlayed then
         -- Proc is active - apply our color to CDM's glow
@@ -4050,14 +4677,20 @@ ApplyIconStyle = function(frame, cdID)
   end
   
   -- ═══════════════════════════════════════════════════════════════════
-  -- TEXT OVERLAY FRAME (sits above cooldown swipe)
+  -- TEXT OVERLAY FRAME (sits above cooldown swipe AND glow frames)
+  -- Level hierarchy: base(+0) → glowOverlay/Cooldown(+1, glows sit here) → textOverlay(+2) → charges(+3) → drag(+4)
+  -- Glows land at iconLevel+1 (GLOW_LEVEL_OFFSET=1), text clears them with +2.
+  -- Cross-group same-strata minimum gap: set foreground group level ≥ background+3.
   -- ═══════════════════════════════════════════════════════════════════
   if not frame._arcTextOverlay then
     local overlay = CreateFrame("Frame", nil, frame)
     overlay:SetAllPoints(frame)
-    overlay:SetFrameLevel(frame:GetFrameLevel() + 10)
+    overlay:SetFrameLevel(frame:GetFrameLevel() + 2)
     overlay:EnableMouse(false)  -- CRITICAL: Never intercept mouse - just a container
     frame._arcTextOverlay = overlay
+  else
+    -- Ensure existing overlay stays above glow frames (frame level may have changed)
+    frame._arcTextOverlay:SetFrameLevel(frame:GetFrameLevel() + 2)
   end
   
   -- ═══════════════════════════════════════════════════════════════════
@@ -4069,7 +4702,25 @@ ApplyIconStyle = function(frame, cdID)
   -- COOLDOWN TEXT STYLING
   -- ═══════════════════════════════════════════════════════════════════
   SetupCooldownText(frame, cdID, cfg)
-  
+
+  -- ═══════════════════════════════════════════════════════════════════
+  -- FORCE HIDE: apply now that all text overlays exist. Hiding drops the frame
+  -- to alpha 0 (the alpha hook keeps it there over the state writers) and floats
+  -- the duration + stack text. Showing restores the text and lets the state
+  -- system re-apply the real alpha.
+  -- ═══════════════════════════════════════════════════════════════════
+  if frame._arcForceHideActive then
+    frame:SetAlpha(0)  -- alpha hook forces/holds 0 while _arcForceHideActive
+    ApplyForceHideText(frame, true)
+  elseif frame._arcWasForceHidden then
+    -- Just turned the icon back on: un-float the text and restore visibility.
+    ApplyForceHideText(frame, false)
+    frame._arcBypassFrameAlphaHook = true
+    frame:SetAlpha(frame._lastAppliedAlpha or 1)
+    frame._arcBypassFrameAlphaHook = false
+  end
+  frame._arcWasForceHidden = nil
+
   -- ═══════════════════════════════════════════════════════════════════
   -- PREVIEW TEXT (for editing when no active aura/cooldown)
   -- ═══════════════════════════════════════════════════════════════════
@@ -4111,10 +4762,21 @@ ApplyIconStyle = function(frame, cdID)
             PlayAlertSound(ev.soundFile, ev.soundID)
           end
           -- Show glow
-          if ev.showGlow and LCG then
+          if ev.showGlow and ns.Glows then
             local color = ev.glowColor and {ev.glowColor.r, ev.glowColor.g, ev.glowColor.b, 1} or {0.95, 0.95, 0.32, 1}
-            pcall(LCG.PixelGlow_Start, self, color, 8, 0.25, nil, 2, glowOffset, glowOffset, true, "ArcUI_Alert", 1)
+            ns.Glows.Start(self, "ArcUI_Alert", "pixel", {color = color, lines = 8, frequency = 0.25, thickness = 2, xOffset = glowOffset, yOffset = glowOffset})
           end
+        end
+        -- glowFollowPandemic: aura reapplied = pandemic window is over, clear glow
+        local panCfg1 = GetEffectiveIconSettingsForFrame(self)
+        local aas1 = panCfg1 and panCfg1.auraActiveState
+        local sv1  = panCfg1 and GetEffectiveStateVisuals(panCfg1)
+        if aas1 and aas1.glow == true and aas1.glowFollowPandemic == true then
+          self._arcPandemicGlowActive = nil
+          HideAuraActiveGlow(self)
+        elseif sv1 and sv1.readyGlow and sv1.glowFollowPandemic then
+          self._arcPandemicGlowActive = nil
+          if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(self) end
         end
         -- NOTE: Inactive state (desaturation/hide/dim) is handled by CDMGroups via ApplyIconVisuals
         -- Do NOT duplicate that logic here - it causes conflicts when settings change
@@ -4127,9 +4789,34 @@ ApplyIconStyle = function(frame, cdID)
             PlayAlertSound(ev.soundFile, ev.soundID)
           end
           -- Show glow (warning color)
-          if ev.showGlow and LCG then
+          if ev.showGlow and ns.Glows then
             local color = ev.glowColor and {ev.glowColor.r, ev.glowColor.g, ev.glowColor.b, 1} or {1, 0.5, 0, 1}
-            pcall(LCG.PixelGlow_Start, self, color, 8, 0.15, nil, 2, glowOffset, glowOffset, true, "ArcUI_Alert", 1)
+            ns.Glows.Start(self, "ArcUI_Alert", "pixel", {color = color, lines = 8, frequency = 0.15, thickness = 2, xOffset = glowOffset, yOffset = glowOffset})
+          end
+        end
+        -- glowFollowPandemic: CDM fires eventType 2 at exact pandemic entry — use it directly.
+        -- Same stale-window guard as the ShowPandemicStateFrame hook: never arm the
+        -- pandemic glow on a frame whose aura is already gone (0 EXISTS, nil = gone;
+        -- nil-compares, so secret-safe).
+        local panCfg = (self.auraInstanceID ~= nil or self.totemData ~= nil)
+                       and GetEffectiveIconSettingsForFrame(self) or nil
+        local aas = panCfg and panCfg.auraActiveState
+        local sv  = panCfg and GetEffectiveStateVisuals(panCfg)
+        if aas and aas.glow == true and aas.glowFollowPandemic == true then
+          -- Respect glowCombatOnly: only show if not restricted to combat, or currently in combat
+          local passedCombat = not aas.glowCombatOnly or InCombatLockdown() or UnitAffectingCombat("player")
+          if passedCombat then
+            self._arcPandemicGlowActive = true
+            HideAuraActiveGlow(self)
+            ShowAuraActiveGlow(self, aas)
+          end
+        elseif sv and sv.readyGlow and sv.glowFollowPandemic then
+          -- Respect readyGlowCombatOnly: only show if not restricted to combat, or currently in combat
+          local passedCombat = not sv.readyGlowCombatOnly or InCombatLockdown() or UnitAffectingCombat("player")
+          if passedCombat then
+            self._arcPandemicGlowActive = true
+            if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(self) end
+            if ns.CDMEnhance.ShowReadyGlow then ns.CDMEnhance.ShowReadyGlow(self, sv) end
           end
         end
         
@@ -4141,13 +4828,37 @@ ApplyIconStyle = function(frame, cdID)
             PlayAlertSound(ev.soundFile, ev.soundID)
           end
           -- Stop glow
-          if ev.stopGlow and LCG then
-            pcall(LCG.PixelGlow_Stop, self, "ArcUI_Alert")
+          if ev.stopGlow and ns.Glows then
+            ns.Glows.Stop(self, "ArcUI_Alert")
           end
+        end
+        -- glowFollowPandemic: aura expired, clear pandemic glow
+        local panCfg3 = GetEffectiveIconSettingsForFrame(self)
+        local aas3 = panCfg3 and panCfg3.auraActiveState
+        local sv3  = panCfg3 and GetEffectiveStateVisuals(panCfg3)
+        if aas3 and aas3.glow == true and aas3.glowFollowPandemic == true then
+          self._arcPandemicGlowActive = nil
+          HideAuraActiveGlow(self)
+        elseif sv3 and sv3.readyGlow and sv3.glowFollowPandemic then
+          self._arcPandemicGlowActive = nil
+          if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(self) end
         end
         -- NOTE: Inactive state (desaturation/hide/dim) is handled by CDMGroups via ApplyIconVisuals
         -- Do NOT duplicate that logic here - it causes conflicts when settings change
         
+      elseif eventType == 5 then -- OnAuraApplied (aura reapplied — pandemic window reset)
+        -- glowFollowPandemic: reapplication means aura is full duration, CDM hides pandemic — we must too
+        local panCfg5 = GetEffectiveIconSettingsForFrame(self)
+        local aas5 = panCfg5 and panCfg5.auraActiveState
+        local sv5  = panCfg5 and GetEffectiveStateVisuals(panCfg5)
+        if aas5 and aas5.glow == true and aas5.glowFollowPandemic == true then
+          self._arcPandemicGlowActive = nil
+          HideAuraActiveGlow(self)
+        elseif sv5 and sv5.readyGlow and sv5.glowFollowPandemic then
+          self._arcPandemicGlowActive = nil
+          if ns.CDMEnhance.HideReadyGlow then ns.CDMEnhance.HideReadyGlow(self) end
+        end
+
       elseif eventType == 4 then -- ChargeGained
         local ev = alertCfg and alertCfg.onChargeGained
         if ev then
@@ -4156,13 +4867,13 @@ ApplyIconStyle = function(frame, cdID)
             PlayAlertSound(ev.soundFile, ev.soundID)
           end
           -- Show glow
-          if ev.showGlow and LCG then
+          if ev.showGlow and ns.Glows then
             local color = ev.glowColor and {ev.glowColor.r, ev.glowColor.g, ev.glowColor.b, 1} or {0.95, 0.95, 0.32, 1}
-            pcall(LCG.PixelGlow_Start, self, color, 8, 0.25, nil, 2, glowOffset, glowOffset, true, "ArcUI_Alert", 1)
+            ns.Glows.Start(self, "ArcUI_Alert", "pixel", {color = color, lines = 8, frequency = 0.25, thickness = 2, xOffset = glowOffset, yOffset = glowOffset})
             -- Auto-stop after 1 second
             C_Timer.After(1, function()
-              if LCG then
-                pcall(LCG.PixelGlow_Stop, self, "ArcUI_Alert")
+              if ns.Glows then
+                ns.Glows.Stop(self, "ArcUI_Alert")
               end
             end)
           end
@@ -4174,26 +4885,30 @@ ApplyIconStyle = function(frame, cdID)
     frame._arcAlertCdID = cdID
   end
   
+  -- Apply custom label text overlay (separate module)
+  if ns.CustomLabel and ns.CustomLabel.Apply then
+    ns.CustomLabel.Apply(frame, cfg)
+  end
+  
   -- Mark frame as styled (used by glow hooks to know when styling is complete)
   frame._arcStyled = true
   
   -- If glow was waiting for styling, refresh it now
   if frame._arcPendingGlowRefresh then
     frame._arcPendingGlowRefresh = nil
-    local gCfg = frame._arcGlowCfg
+    -- Use cfg.procGlow (already fresh from GetEffectiveIconSettingsForFrame)
+    local gCfg = cfg.procGlow
     local spellID = frame._arcSpellID
     
     if gCfg and spellID and gCfg.enabled ~= false then
       -- Check current proc state
       local isOverlayed = false
-      pcall(function()
-        isOverlayed = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed(spellID)
-      end)
+        isOverlayed = C_SpellActivationOverlay and SafeIsSpellOverlayed(spellID)
       
       if isOverlayed then
         ns.CDMEnhance.ShowProcGlow(frame, gCfg)
-        -- Hide Blizzard's glow
-        if frame.SpellActivationAlert then
+        -- Hide Blizzard's glow for LCG types
+        if gCfg.glowType and gCfg.glowType ~= "default" and frame.SpellActivationAlert then
           frame.SpellActivationAlert:SetAlpha(0)
         end
       end
@@ -4206,7 +4921,269 @@ end
 -- ===================================================================
 function SetupChargeText(frame, cdID, cfg)
   local chargeCfg = cfg.chargeText
-  
+
+  -- AURA FRAMES:
+  -- showSingleStack OFF: reposition native Applications, CDM controls visibility (hides at <=1)
+  -- showSingleStack ON:  suppress native Applications, use our mirror (also shows "1")
+  if frame.Applications then
+    local appFrame = frame.Applications
+    -- 12.1 COUNT OVERLAY OWNS THE DISPLAY: while the StackColor overlay is
+    -- live on this frame, THIS branch is the single writer for the native
+    -- count's alpha — re-assert the hide every style pass (CDM re-Shows the
+    -- frame but never re-alphas) and skip the legacy mirror/bands/native
+    -- restyle entirely. The pre-overlay secrecy fall-through below used to
+    -- restore alpha 1 mid-key and put TWO counts on one icon.
+    if ns.StackColor and ns.StackColor.IsOverlayActive and ns.StackColor.IsOverlayActive(frame) then
+      appFrame:SetAlpha(0)
+      if ns.StackColor.ClearBands then ns.StackColor.ClearBands(frame) end
+      if frame._arcSingleStackContainer then
+        frame._arcSingleStackContainer:Hide()
+        frame._arcSingleStackText:SetText("")
+        frame._arcSingleStackShowing = false
+      end
+      return
+    end
+    -- Threshold-colored stack bands take over the stack display the same way the
+    -- single-stack mirror does: suppress native Applications, render our own.
+    local bandsOn = chargeCfg and chargeCfg.enabled ~= false and chargeCfg.thresholdColorEnabled
+                  and ns.StackColor and ns.StackColor.HasEnabledBands(chargeCfg)
+    -- 12.1: under aura secrecy our own mirror/bands can't read the count (they blank out). So on 12.1
+    -- we do NOT take the "suppress native + render our own" path -- we fall through to the else branch,
+    -- which shows Blizzard's secret-safe native count AND restyles/repositions it per the user's
+    -- chargeText settings (uncolored, but at their configured font/position). On live: unchanged.
+    local stackSecret = ns.API and ns.API.AurasSecret and ns.API.AurasSecret(frame.auraDataUnit or "player")
+    if ((chargeCfg and chargeCfg.showSingleStack) or bandsOn) and not stackSecret then
+      -- Suppress native Applications so only our mirror/bands show
+      appFrame:Hide()
+      appFrame:SetAlpha(0)
+      if not appFrame._arcSingleStackSuppressHooked then
+        appFrame._arcSingleStackSuppressHooked = true
+        appFrame._arcParentIconFrame = frame
+        hooksecurefunc(appFrame, "Show", function(self)
+          local pf = self._arcParentIconFrame
+          if not pf then return end
+          -- 12.1: never re-hide the native count under secrecy (our own stays blank there).
+          if ns.API and ns.API.AurasSecret and ns.API.AurasSecret(pf.auraDataUnit or "player") then return end
+          local cdID2 = pf.cooldownID
+          local cfg2 = cdID2 and ns.CDMEnhance and ns.CDMEnhance.GetIconSettings and ns.CDMEnhance.GetIconSettings(cdID2)
+          if cfg2 and cfg2.chargeText and (cfg2.chargeText.showSingleStack or (cfg2.chargeText.enabled ~= false and cfg2.chargeText.thresholdColorEnabled)) then
+            self:Hide()
+            self:SetAlpha(0)
+          end
+        end)
+      end
+      -- Mirror fontstring: show our own count instead
+      if not frame._arcSingleStackText then
+        local container = CreateFrame("Frame", nil, frame)
+        container:SetAllPoints(frame)
+        frame._arcSingleStackContainer = container
+        local fs = container:CreateFontString(nil, "OVERLAY", nil, 7)
+        fs:SetDrawLayer("OVERLAY", 7)
+        frame._arcSingleStackText = fs
+      end
+      frame._arcSingleStackContainer:SetFrameLevel(frame:GetFrameLevel() + 3)
+      frame._arcSingleStackContainer:Show()  -- ensure container is visible (may have been hidden by toggle-off)
+      local fs = frame._arcSingleStackText
+      local fontPath = GetFontPath(chargeCfg.font)
+      SafeSetFont(fs, fontPath, chargeCfg.size or 16, chargeCfg.outline or "OUTLINE")
+      local c = chargeCfg.color or {r=1, g=1, b=0, a=1}
+      fs:SetTextColor(c.r or 1, c.g or 1, c.b or 0, c.a or 1)
+      if chargeCfg.shadow then
+        fs:SetShadowOffset(chargeCfg.shadowOffsetX or 1, chargeCfg.shadowOffsetY or -1)
+        fs:SetShadowColor(0, 0, 0, 0.8)
+      else
+        fs:SetShadowOffset(0, 0)
+      end
+      fs:ClearAllPoints()
+      if chargeCfg.mode == "free" then
+        fs:SetPoint("CENTER", frame, "CENTER", chargeCfg.freeX or 0, chargeCfg.freeY or 0)
+      else
+        local anchor = chargeCfg.anchor or "BOTTOMRIGHT"
+        fs:SetPoint(anchor, frame, anchor, chargeCfg.offsetX or -2, chargeCfg.offsetY or 2)
+      end
+      local function UpdateSingleStackText(f)
+        if not f._arcSingleStackText then return end
+        local auraID = f.auraInstanceID
+        local HasAuraInstanceID2 = ns.API and ns.API.HasAuraInstanceID
+        local present = HasAuraInstanceID2 and HasAuraInstanceID2(auraID)
+        -- Re-read live cfg so a mode flip is honored on the next aura event.
+        -- (Cached merge -> cheap; this only fires on aura set/refresh events.)
+        local liveCfg = ns.CDMEnhance.GetIconSettings and ns.CDMEnhance.GetIconSettings(f.cooldownID)
+        local cc = liveCfg and liveCfg.chargeText
+        local bandsActive = cc and cc.enabled ~= false and cc.thresholdColorEnabled
+                          and ns.StackColor and ns.StackColor.HasEnabledBands(cc)
+        if bandsActive then
+          -- Colored bands own the display; keep the single mirror empty.
+          f._arcSingleStackShowing = false
+          f._arcSingleStackText:SetText("")
+          ns.StackColor.UpdateBands(f)
+          return
+        end
+        if not present then
+          f._arcSingleStackShowing = false
+          f._arcSingleStackText:SetText("")
+          if ns.StackColor then ns.StackColor.UpdateBands(f) end
+          return
+        end
+        local unit = f.auraDataUnit or "player"
+        -- 12.1: aura stack count is secret and GetAuraDataByAuraInstanceID throws;
+        -- blank our overlay (value feature off under secrecy) instead of reading it.
+        if ns.API and ns.API.AurasSecret and ns.API.AurasSecret(unit) then
+          f._arcSingleStackShowing = false
+          f._arcSingleStackText:SetText("")
+          if ns.StackColor then ns.StackColor.UpdateBands(f) end
+          return
+        end
+        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, auraID)
+        if auraData and auraData.applications then
+          f._arcSingleStackText:SetText(auraData.applications)
+        else
+          f._arcSingleStackText:SetText("1")
+        end
+        f._arcSingleStackShowing = true
+        if ns.StackColor then ns.StackColor.UpdateBands(f) end
+      end
+      if not frame._arcSingleStackAuraHooked then
+        frame._arcSingleStackAuraHooked = true
+
+        local function ShouldUpdateStack(self)
+          local cdID2 = self.cooldownID
+          local cfg2 = cdID2 and ns.CDMEnhance and ns.CDMEnhance.GetIconSettings and ns.CDMEnhance.GetIconSettings(cdID2)
+          return cfg2 and cfg2.chargeText and (cfg2.chargeText.showSingleStack or (cfg2.chargeText.enabled ~= false and cfg2.chargeText.thresholdColorEnabled))
+        end
+
+        -- OnAuraInstanceInfoSet: canonical CDM hook, fires on aura set (~4x/session)
+        if frame.OnAuraInstanceInfoSet then
+          hooksecurefunc(frame, "OnAuraInstanceInfoSet", function(self)
+            if ShouldUpdateStack(self) then
+              UpdateSingleStackText(self)
+            end
+          end)
+        end
+
+        -- OnUnitAuraUpdatedEvent: fires on STACK REFRESH (same instID, applications changes)
+        -- This is the critical missing hook — without it stacks go stale on refresh
+        if frame.OnUnitAuraUpdatedEvent then
+          hooksecurefunc(frame, "OnUnitAuraUpdatedEvent", function(self)
+            if ShouldUpdateStack(self) then
+              UpdateSingleStackText(self)
+            end
+          end)
+        end
+
+        -- OnUnitAuraAddedEvent: fires when a new aura instance is added
+        if frame.OnUnitAuraAddedEvent then
+          hooksecurefunc(frame, "OnUnitAuraAddedEvent", function(self)
+            if ShouldUpdateStack(self) then
+              UpdateSingleStackText(self)
+            end
+          end)
+        end
+
+        -- ClearAuraInstanceInfo: fires when aura falls off
+        if frame.ClearAuraInstanceInfo then
+          hooksecurefunc(frame, "ClearAuraInstanceInfo", function(self)
+            if self._arcSingleStackText then
+              self._arcSingleStackShowing = false
+              self._arcSingleStackText:SetText("")
+            end
+            if ns.StackColor then ns.StackColor.UpdateBands(self) end
+          end)
+        end
+
+        -- OnAuraInstanceInfoCleared: canonical CDM clear hook
+        if frame.OnAuraInstanceInfoCleared then
+          hooksecurefunc(frame, "OnAuraInstanceInfoCleared", function(self)
+            if self._arcSingleStackText then
+              self._arcSingleStackShowing = false
+              self._arcSingleStackText:SetText("")
+            end
+            if ns.StackColor then ns.StackColor.UpdateBands(self) end
+          end)
+        end
+
+        -- OnCooldownIDSet: fires after every SetCooldownID (including repool).
+        -- CDM calls FindLinkedSpellForCurrentAuras + RefreshData here, so by the
+        -- time our hook fires the frame may already have auraInstanceID set from
+        -- an existing active aura — update text so it doesn't stay blank after repool.
+        if frame.OnCooldownIDSet then
+          hooksecurefunc(frame, "OnCooldownIDSet", function(self)
+            if ShouldUpdateStack(self) then
+              -- Defer one frame so CDM's aura linking in OnCooldownIDSet completes first
+              C_Timer.After(0, function()
+                if ShouldUpdateStack(self) then
+                  UpdateSingleStackText(self)
+                end
+              end)
+            end
+          end)
+        end
+      end
+      -- Render colored bands when enabled; otherwise the single mirror.
+      if bandsOn then
+        ns.StackColor.ApplyBands(frame, chargeCfg)
+        fs:SetText("")
+        fs:Hide()
+      else
+        if ns.StackColor then ns.StackColor.ClearBands(frame) end
+        fs:Show()
+      end
+      UpdateSingleStackText(frame)
+    else
+      -- showSingleStack OFF and bands OFF -- OR on 12.1 where our mirror/bands can't render under
+      -- secrecy: hide mirror/bands, restore Applications alpha, then restyle + reposition the native
+      -- Applications text using the user's chargeText font/color/anchor settings (secret-safe).
+      if ns.StackColor then ns.StackColor.ClearBands(frame) end
+      if frame._arcSingleStackContainer then
+        frame._arcSingleStackContainer:Hide()
+        frame._arcSingleStackText:SetText("")
+        frame._arcSingleStackShowing = false
+      end
+      if chargeCfg and chargeCfg.enabled ~= false then
+        appFrame:SetAlpha(1)
+        local appText = appFrame.Applications
+        if appText then
+          local fontPath = GetFontPath(chargeCfg.font)
+          SafeSetFont(appText, fontPath, chargeCfg.size or 16, chargeCfg.outline or "OUTLINE")
+          local c = chargeCfg.color or {r=1, g=1, b=1, a=1}
+          appText:SetTextColor(c.r or 1, c.g or 1, c.b or 1, c.a or 1)
+          if chargeCfg.shadow then
+            appText:SetShadowOffset(chargeCfg.shadowOffsetX or 1, chargeCfg.shadowOffsetY or -1)
+            appText:SetShadowColor(0, 0, 0, 0.8)
+          else
+            appText:SetShadowOffset(0, 0)
+          end
+          appText:ClearAllPoints()
+          if chargeCfg.mode == "free" then
+            appText:SetPoint("CENTER", frame, "CENTER", chargeCfg.freeX or 0, chargeCfg.freeY or 0)
+          else
+            local anchor = chargeCfg.anchor or "BOTTOMRIGHT"
+            appText:SetPoint(anchor, frame, anchor, chargeCfg.offsetX or -2, chargeCfg.offsetY or 2)
+          end
+        end
+      else
+        -- chargeText disabled: hide Applications frame via alpha (zero CPU).
+        -- Hook SetAlpha once so CDM can't restore it.
+        appFrame:SetAlpha(0)
+        if not appFrame._arcStackHideHooked then
+          appFrame._arcStackHideHooked = true
+          hooksecurefunc(appFrame, "SetAlpha", function(self, a)
+            local pf = self._arcParentIconFrame
+            if not pf then return end
+            local cdID2 = pf.cooldownID
+            local cfg2 = cdID2 and ns.CDMEnhance and ns.CDMEnhance.GetIconSettings and ns.CDMEnhance.GetIconSettings(cdID2)
+            local cc2 = cfg2 and cfg2.chargeText
+            if not cc2 or cc2.enabled == false then
+              if a ~= 0 then self:SetAlpha(0) end
+            end
+          end)
+          appFrame._arcParentIconFrame = frame
+        end
+      end
+    end
+    return
+  end
+
   -- Find the native charge/stack text
   -- Cooldowns use ChargeCount.Current, Auras use Applications.Applications
   local chargeFrame = frame.ChargeCount or frame.Applications
@@ -4260,6 +5237,18 @@ function SetupChargeText(frame, cdID, cfg)
       -- Detect if this is an aura frame (Applications) vs cooldown frame (ChargeCount)
       local isAuraFrame = frame.Applications ~= nil
       
+      -- Check if spell has charges using CACHED CDM info (safe during combat)
+      -- The CDM API info.charges is a boolean that indicates if this cooldown tracks charges
+      -- This is already cached in cdmIconCache by ArcUI_Core.lua during scan
+      local spellHasCharges = false
+      if not isAuraFrame then
+        local cdmData = ns.API and ns.API.GetCDMIcon and ns.API.GetCDMIcon(cdID)
+        if cdmData then
+          -- CDM API info.charges is a boolean indicating if cooldown has charges
+          spellHasCharges = cdmData.charges == true
+        end
+      end
+      
       -- CRITICAL FIX: Hook Show() and SetShown() to enforce hidden state
       -- CDM will try to show this frame when updating stack count - we must fight back
       if not chargeFrame._arcChargeHideHooked then
@@ -4267,6 +5256,7 @@ function SetupChargeText(frame, cdID, cfg)
         chargeFrame._arcParentIconFrame = frame
         chargeFrame._arcCdID = cdID
         chargeFrame._arcIsAuraFrame = isAuraFrame
+        chargeFrame._arcSpellHasCharges = spellHasCharges  -- From CDM cached info
         chargeFrame._arcChargeText = chargeText  -- Store reference for hooks
         
         -- Helper to fully hide charge text
@@ -4281,19 +5271,12 @@ function SetupChargeText(frame, cdID, cfg)
         end
         
         -- Hook Show()
-        hooksecurefunc(chargeFrame, "Show", function(self)
+        hooksecurefunc(chargeFrame, "Show", _T("CDMHook.ChargeFrame.Show", function(self)
           -- For COOLDOWNS: Skip for non-charge spells - let CDM control
           -- For AURAS: Always enforce hiding (they show application stacks)
-          if not self._arcIsAuraFrame then
-            local parentFrame = self._arcParentIconFrame
-            if parentFrame and parentFrame.cooldownInfo then
-              local spellID = parentFrame.cooldownInfo.overrideSpellID or parentFrame.cooldownInfo.spellID
-              if spellID then
-                local chargeInfo
-                pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-                if not chargeInfo then return end  -- Non-charge cooldown, let CDM control
-              end
-            end
+          -- Use cached _arcSpellHasCharges (checked once at setup, not during combat)
+          if not self._arcIsAuraFrame and not self._arcSpellHasCharges then
+            return  -- Non-charge cooldown, let CDM control
           end
           
           -- Re-check settings (user may have re-enabled)
@@ -4304,26 +5287,19 @@ function SetupChargeText(frame, cdID, cfg)
           if currentCfg and currentCfg.chargeText and currentCfg.chargeText.enabled == false then
             EnforceChargeHidden(self)
           end
-        end)
+        end))
         
         -- Hook SetShown() if it exists
         if chargeFrame.SetShown then
-          hooksecurefunc(chargeFrame, "SetShown", function(self, shown)
+          hooksecurefunc(chargeFrame, "SetShown", _T("CDMHook.ChargeFrame.SetShown", function(self, shown)
             -- Skip if shown is a secret value (can't do boolean test)
             if issecretvalue and issecretvalue(shown) then return end
             
             -- For COOLDOWNS: Skip for non-charge spells - let CDM control
             -- For AURAS: Always enforce hiding
-            if not self._arcIsAuraFrame then
-              local parentFrame = self._arcParentIconFrame
-              if parentFrame and parentFrame.cooldownInfo then
-                local spellID = parentFrame.cooldownInfo.overrideSpellID or parentFrame.cooldownInfo.spellID
-                if spellID then
-                  local chargeInfo
-                  pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-                  if not chargeInfo then return end  -- Non-charge cooldown, let CDM control
-                end
-              end
+            -- Use cached _arcSpellHasCharges (checked once at setup, not during combat)
+            if not self._arcIsAuraFrame and not self._arcSpellHasCharges then
+              return  -- Non-charge cooldown, let CDM control
             end
             
             -- Safe to check shown now
@@ -4336,7 +5312,7 @@ function SetupChargeText(frame, cdID, cfg)
             if currentCfg and currentCfg.chargeText and currentCfg.chargeText.enabled == false then
               EnforceChargeHidden(self)
             end
-          end)
+          end))
         end
         
         -- Hook SetAlpha() - prevent CDM from making text visible even for one frame
@@ -4346,16 +5322,9 @@ function SetupChargeText(frame, cdID, cfg)
             
             -- For COOLDOWNS: Skip for non-charge spells - let CDM control
             -- For AURAS: Always enforce hiding
-            if not self._arcIsAuraFrame then
-              local parentFrame = self._arcParentIconFrame
-              if parentFrame and parentFrame.cooldownInfo then
-                local spellID = parentFrame.cooldownInfo.overrideSpellID or parentFrame.cooldownInfo.spellID
-                if spellID then
-                  local chargeInfo
-                  pcall(function() chargeInfo = C_Spell.GetSpellCharges(spellID) end)
-                  if not chargeInfo then return end  -- Non-charge cooldown, let CDM control
-                end
-              end
+            -- Use cached _arcSpellHasCharges (checked once at setup, not during combat)
+            if not self._arcIsAuraFrame and not self._arcSpellHasCharges then
+              return  -- Non-charge cooldown, let CDM control
             end
             
             local currentCdID = self._arcCdID
@@ -4367,31 +5336,84 @@ function SetupChargeText(frame, cdID, cfg)
               if alpha and alpha > 0 then
                 EnforceChargeHidden(self)
               end
+            -- hideAtZero: CooldownState set this flag when charges = 0
+            elseif self._arcParentIconFrame and self._arcParentIconFrame._arcHideChargeAtZero then
+              if alpha and alpha > 0 then
+                local cText = self._arcChargeText
+                if cText then cText:SetAlpha(0) end
+              end
             end
           end)
         end
       else
         -- Update cdID reference for existing hook
         chargeFrame._arcCdID = cdID
+        -- CRITICAL: Update _arcIsAuraFrame on frame reuse! Frame may have been reused
+        -- from cooldown to aura or vice versa. Check current frame state.
+        local currentIsAura = frame.Applications ~= nil
+        chargeFrame._arcIsAuraFrame = currentIsAura
+        -- Also update hasCharges cache in case frame is reused for different spell
+        -- Use CDM cached info which is safe during combat
+        if not currentIsAura then
+          local cdmData = ns.API and ns.API.GetCDMIcon and ns.API.GetCDMIcon(cdID)
+          if cdmData then
+            chargeFrame._arcSpellHasCharges = cdmData.charges == true
+          end
+        else
+          chargeFrame._arcSpellHasCharges = false  -- Auras don't have charges
+        end
       end
     end
+    -- NOTE: showSingleStack mirror for aura frames is handled above via early-return.
+    -- Aura frames never reach this point.
     return
   end
   
-  -- Let CDM control visibility (it hides at 0/1 stacks automatically)
-  -- When re-enabling, we need to Show() the frame ONLY if WE previously hid it
+  -- ENABLED PATH: User wants charge text visible
+  -- We need to re-show frames that we previously hid
   if chargeFrame then
     chargeFrame:SetAlpha(1)
     
     -- Update cdID reference if hook exists (for frame reuse scenarios)
     if chargeFrame._arcChargeHideHooked then
       chargeFrame._arcCdID = cdID
-      -- ONLY show if we previously hooked and hid this frame
-      -- Don't call Show() for frames we never hid - CDM controls visibility
-      -- for spells without charges (it hides ChargeCount for non-charge spells)
-      chargeFrame:Show()
+      -- CRITICAL: Update _arcIsAuraFrame on frame reuse! Frame may have been reused
+      -- from cooldown to aura or vice versa. Check current frame state.
+      local currentIsAura = frame.Applications ~= nil
+      chargeFrame._arcIsAuraFrame = currentIsAura
+      -- Mark that user wants charge text enabled - hooks will respect this
+      chargeFrame._arcChargeUserEnabled = true
+      
+      -- Determine if we should call Show()
+      -- For AURAS: Always safe to show - CDM will control visibility based on stacks
+      -- For COOLDOWNS: Only show if spell has charges (CDM hides ChargeCount for non-charge spells)
+      local shouldShow = false
+      if currentIsAura then
+        shouldShow = true
+        chargeFrame._arcSpellHasCharges = false  -- Auras don't have charges
+      else
+        -- Use CDM cached info to check if spell has charges
+        local cdmData = ns.API and ns.API.GetCDMIcon and ns.API.GetCDMIcon(cdID)
+        if cdmData and cdmData.charges then
+          shouldShow = true
+          chargeFrame._arcSpellHasCharges = true  -- Update cache
+        end
+      end
+      
+      if shouldShow then
+        chargeFrame:Show()
+        if chargeText then
+          chargeText:SetAlpha(1)
+          chargeText:Show()
+        end
+      else
+        -- Non-charge cooldown - just restore alpha, let CDM keep it hidden
+        if chargeText then
+          chargeText:SetAlpha(1)
+        end
+      end
     end
-    -- If no hook exists, don't call Show() - let CDM control visibility
+    -- If no hook exists, don't modify anything - let CDM control visibility
   end
   
   if chargeText then
@@ -4408,7 +5430,7 @@ function SetupChargeText(frame, cdID, cfg)
     local chargeFrame = frame.ChargeCount or frame.Applications
     if chargeFrame and chargeFrame.SetFrameLevel then
       local baseLevel = frame:GetFrameLevel()
-      chargeFrame:SetFrameLevel(baseLevel + 50)
+      chargeFrame:SetFrameLevel(baseLevel + 3)
     end
     
     -- Color
@@ -4493,7 +5515,7 @@ function SetupCooldownText(frame, cdID, cfg)
     end
     
     -- Hook Show()
-    hooksecurefunc(cdText, "Show", function(self)
+    hooksecurefunc(cdText, "Show", _T("CDMHook.cdText.Show", function(self)
       local currentCdID = self._arcCdID
       if not currentCdID then return end
       
@@ -4501,11 +5523,11 @@ function SetupCooldownText(frame, cdID, cfg)
       if currentCfg and currentCfg.cooldownText and currentCfg.cooldownText.enabled == false then
         EnforceHidden(self)
       end
-    end)
+    end))
     
     -- Hook SetShown()
     if cdText.SetShown then
-      hooksecurefunc(cdText, "SetShown", function(self, shown)
+      hooksecurefunc(cdText, "SetShown", _T("CDMHook.cdText.SetShown", function(self, shown)
         if issecretvalue and issecretvalue(shown) then return end
         if not shown then return end
         
@@ -4516,12 +5538,12 @@ function SetupCooldownText(frame, cdID, cfg)
         if currentCfg and currentCfg.cooldownText and currentCfg.cooldownText.enabled == false then
           EnforceHidden(self)
         end
-      end)
+      end))
     end
     
     -- Hook SetAlpha() - prevent CDM from making text visible even for one frame
     if cdText.SetAlpha then
-      hooksecurefunc(cdText, "SetAlpha", function(self, alpha)
+      hooksecurefunc(cdText, "SetAlpha", _T("CDMHook.cdText.SetAlpha", function(self, alpha)
         if issecretvalue and issecretvalue(alpha) then return end
         
         local currentCdID = self._arcCdID
@@ -4534,12 +5556,12 @@ function SetupCooldownText(frame, cdID, cfg)
             self:SetAlpha(0)
           end
         end
-      end)
+      end))
     end
     
     -- Hook SetText() - text updates may trigger visibility changes
     if cdText.SetText then
-      hooksecurefunc(cdText, "SetText", function(self)
+      hooksecurefunc(cdText, "SetText", _T("CDMHook.cdText.SetText", function(self)
         local currentCdID = self._arcCdID
         if not currentCdID then return end
         
@@ -4547,19 +5569,23 @@ function SetupCooldownText(frame, cdID, cfg)
         if currentCfg and currentCfg.cooldownText and currentCfg.cooldownText.enabled == false then
           EnforceHidden(self)
         end
-      end)
+      end))
     end
   end
   
   -- ═══════════════════════════════════════════════════════════════════
   -- HELPER: Style a cooldown text fontstring
   -- ═══════════════════════════════════════════════════════════════════
-  local function StyleCooldownText(cdText, textCfg)
+  local function StyleCooldownText(cdText, textCfg, parentIconFrame)
     if not cdText then return end
     if cdText._arcIsChargeText then return end
     
-    -- Re-show if we previously hid it
-    cdText:SetAlpha(1)
+    -- Skip alpha reset if duration-based coloring is driving alpha via SetAlpha
+    local iconFrame = parentIconFrame or cdText._arcParentIconFrame
+    if not (iconFrame and iconFrame._arcDurationColorActive) then
+      cdText:SetAlpha(1)
+    end
+    cdText:Show()  -- CRITICAL: Also call Show() since we call Hide() when disabling
     
     local fontPath = GetFontPath(textCfg.font)
     local fontSize = textCfg.size or 14
@@ -4568,8 +5594,11 @@ function SetupCooldownText(frame, cdID, cfg)
     
     cdText:SetDrawLayer("OVERLAY", 7)
     
-    local c = textCfg.color or {r=1, g=1, b=1, a=1}
-    cdText:SetTextColor(c.r or 1, c.g or 1, c.b or 1, c.a or 1)
+    -- Skip static color if duration-based coloring is active (CDMTextColor module)
+    if not (iconFrame and iconFrame._arcDurationColorActive) then
+      local c = textCfg.color or {r=1, g=1, b=1, a=1}
+      cdText:SetTextColor(c.r or 1, c.g or 1, c.b or 1, c.a or 1)
+    end
     
     if textCfg.shadow then
       cdText:SetShadowOffset(textCfg.shadowOffsetX or 1, textCfg.shadowOffsetY or -1)
@@ -4596,6 +5625,14 @@ function SetupCooldownText(frame, cdID, cfg)
     -- Update cdID reference
     if cdText._arcCdTextHooked then
       cdText._arcCdID = cdID
+    end
+    
+    -- 3.6.6: Apply user-configured duration-text options via Blizzard's native
+    -- Cooldown API. Engine-rendered — zero per-frame CPU cost. Includes decimal
+    -- precision below a threshold, abbreviation form (M:SS), minimum-duration
+    -- suppression (hide GCD countdowns), and swipe-only mode.
+    if ns.CooldownFormatter and ns.CooldownFormatter.Apply and frame.Cooldown then
+      ns.CooldownFormatter.Apply(frame.Cooldown, textCfg)
     end
   end
   
@@ -4632,11 +5669,11 @@ function SetupCooldownText(frame, cdID, cfg)
     
     -- Style existing texts
     if frame._arcCooldownText and frame._arcCooldownText:GetParent() then
-      StyleCooldownText(frame._arcCooldownText, cdTextCfg)
+      StyleCooldownText(frame._arcCooldownText, cdTextCfg, frame)
     end
     
     for _, cdText in ipairs(FindCooldownTexts()) do
-      StyleCooldownText(cdText, cdTextCfg)
+      StyleCooldownText(cdText, cdTextCfg, frame)
       SetupHideHooks(cdText)  -- Setup hooks even when enabled (for dynamic toggling)
     end
   end
@@ -4679,18 +5716,29 @@ function SetupCooldownText(frame, cdID, cfg)
             end
           end
         end
+      elseif parentFrame._arcHideCDTextForCharges then
+        -- CHARGE-CONDITIONAL HIDE: hideWhenHasCharges active, suppress countdown
+        self:SetHideCountdownNumbers(true)
+        if parentFrame._arcCooldownText then
+          parentFrame._arcCooldownText:SetAlpha(0)
+        end
       else
         -- ENABLED: Style text
+        -- Preemptively mark duration color active to prevent StyleCooldownText
+        -- stomping with static white before the 0.1s ticker fires (flicker fix)
+        if currentCfg.cooldownText.durationColor then
+          parentFrame._arcDurationColorActive = true
+        end
         for _, region in ipairs({self:GetRegions()}) do
           if region:IsObjectType("FontString") and not region._arcIsChargeText then
-            StyleCooldownText(region, currentCfg.cooldownText)
+            StyleCooldownText(region, currentCfg.cooldownText, parentFrame)
             SetupHideHooks(region)
           end
         end
         for _, child in ipairs({self:GetChildren()}) do
           for _, region in ipairs({child:GetRegions()}) do
             if region:IsObjectType("FontString") and not region._arcIsChargeText then
-              StyleCooldownText(region, currentCfg.cooldownText)
+              StyleCooldownText(region, currentCfg.cooldownText, parentFrame)
               SetupHideHooks(region)
             end
           end
@@ -4713,6 +5761,102 @@ ns.CDMEnhance.ApplyIconStyle = ApplyIconStyle
 -- ===================================================================
 -- TEXT DRAG OVERLAYS
 -- ===================================================================
+-- ═══════════════════════════════════════════════════════════════════
+-- HOVER TOOLTIP FORWARDING (taint-safe)
+--
+-- Our drag overlays sit ON TOP of the CDM icon, so they swallow the hover and
+-- used to hand it back with parentFrame:GetScript("OnEnter")(parentFrame) --
+-- which runs Blizzard's OnEnter ON OUR TAINTED STACK. That is fine for spell
+-- icons, but the 12.1 ITEM entries walk a tooltip path
+-- (RefreshTooltip -> CheckDisplaySpellCategoryTooltip ->
+-- GetSpellCategoryTooltipItemID -> IsOnCooldown) that boolean-tests
+-- `isOnActualCooldown`, and on those frames it is a SECRET boolean. Secure
+-- code may test it; tainted code may not -- so BLIZZARD'S OWN function threw
+-- "attempt to perform boolean test ... tainted by 'ArcUI'".
+--
+-- So for item entries we never call their mixin: we build the same tooltip
+-- ourselves from non-secret ids (equip slot / the category's last-used item),
+-- which touches no protected state at all. Spell icons keep the old forward.
+-- ═══════════════════════════════════════════════════════════════════
+-- TOOLTIP OWNER PROXY: never make the CDM frame itself the GameTooltip owner.
+-- The item frame's own periodic handler (CooldownViewerItemData ~832) checks
+-- "is the tooltip owned by me?" and then re-runs the PROTECTED tooltip
+-- refresh — on the execution our tainted SetOwner poisoned — feeding a
+-- SECRET auraInstanceID into SetUnitAuraByAuraInstanceID every tick (5x
+-- error storms while hovering). Owning the tooltip with OUR proxy, sized and
+-- anchored over the icon, breaks that IsOwned match: Blizzard's refresher
+-- never engages, the tooltip looks and anchors identically. The proxy stays
+-- shown (a hidden owner auto-hides the tooltip) and is mouse-transparent.
+local tooltipOwnerProxy
+local function TooltipOwnerFor(cdmFrame)
+  if not tooltipOwnerProxy then
+    tooltipOwnerProxy = CreateFrame("Frame", "ArcUITooltipOwnerProxy", UIParent)
+    tooltipOwnerProxy:EnableMouse(false)
+    tooltipOwnerProxy:Show()
+  end
+  tooltipOwnerProxy:ClearAllPoints()
+  tooltipOwnerProxy:SetPoint("TOPLEFT", cdmFrame, "TOPLEFT", 0, 0)
+  tooltipOwnerProxy:SetPoint("BOTTOMRIGHT", cdmFrame, "BOTTOMRIGHT", 0, 0)
+  return tooltipOwnerProxy
+end
+
+local function ForwardHoverTooltip(cdmFrame)
+  if not cdmFrame then return end
+  local ci = cdmFrame.cooldownInfo
+  local eq  = ci and ci.equipSlot
+  local cat = ci and ci.spellCategoryID
+
+  if eq or cat then
+    -- honour the global Show Tooltips toggle, same as CDM's own path would
+    local db = Shared and Shared.GetCDMGroupsDB and Shared.GetCDMGroupsDB()
+    if db and db.disableTooltips then return end
+    GameTooltip:SetOwner(TooltipOwnerFor(cdmFrame), "ANCHOR_RIGHT")
+    if eq then
+      GameTooltip:SetInventoryItem("player", eq)
+    else
+      -- identity via the secret-proof cache (CooldownState.GetItemIdentity):
+      -- the live fields go SECRET in restricted contexts and tooltip setters
+      -- reject secret arguments — the cached plain IDs keep tooltips working
+      -- there; only a never-learned potion falls through to no tooltip
+      local itemID, sid
+      if ns.CooldownState and ns.CooldownState.GetItemIdentity then
+        itemID, sid = ns.CooldownState.GetItemIdentity(cdmFrame, ci)
+      end
+      if itemID then
+        GameTooltip:SetItemByID(itemID)
+      elseif sid then
+        GameTooltip:SetSpellByID(sid)
+      else
+        GameTooltip:Hide()
+        return
+      end
+    end
+    GameTooltip:Show()
+    return
+  end
+
+  -- SPELL / AURA icons: NEVER call Blizzard's OnEnter from our stack — that
+  -- seeds the tooltip's lifecycle under OUR taint, and Blizzard's own
+  -- periodic tooltip refresh then re-runs SetUnitAuraByAuraInstanceID with a
+  -- SECRET aura instance id on a tainted execution and errors every 0.2s
+  -- tick (the potion OnEnter-taint lesson, now applied to the other half of
+  -- the cases). Build the tooltip from NON-SECRET identity instead; the live
+  -- aura-instance lines are secret-walled to addons in restricted content
+  -- anyway, and taint baked into shared tooltip state is the brick class.
+  local db2 = Shared and Shared.GetCDMGroupsDB and Shared.GetCDMGroupsDB()
+  if db2 and db2.disableTooltips then return end
+  local sid = cdmFrame._arcSpellID
+  if not sid and ci then
+    local raw = ci.overrideSpellID or ci.spellID
+    if raw and not (issecretvalue and issecretvalue(raw)) then sid = raw end
+  end
+  if sid then
+    GameTooltip:SetOwner(TooltipOwnerFor(cdmFrame), "ANCHOR_RIGHT")
+    GameTooltip:SetSpellByID(sid)
+    GameTooltip:Show()
+  end
+end
+
 local function CreateTextDragOverlay(fontString, frame, cdID, textType)
   if fontString._arcDragOverlay then 
     fontString._arcDragOverlay._cdID = cdID
@@ -4723,7 +5867,7 @@ local function CreateTextDragOverlay(fontString, frame, cdID, textType)
   local overlay = CreateFrame("Frame", nil, frame._arcTextOverlay)
   overlay:SetSize(50, 24)
   overlay:SetPoint("CENTER", fontString, "CENTER", 0, 0)
-  -- Set frame level HIGHER than icon drag overlay (which is +50)
+  -- Set frame level HIGHER than icon drag overlay (which is +4)
   overlay:SetFrameLevel(frame:GetFrameLevel() + 100)
   overlay:SetFrameStrata("DIALOG")
   overlay:EnableMouse(false)
@@ -4739,13 +5883,10 @@ local function CreateTextDragOverlay(fontString, frame, cdID, textType)
   overlay.highlight:Hide()
   
   overlay:SetScript("OnEnter", function(self)
-    -- Propagate to grandparent (CDM icon frame) for tooltips
+    -- Propagate to grandparent (CDM icon frame) for tooltips — taint-safe
     local parentFrame = self:GetParent()
     if parentFrame then
-      local grandparent = parentFrame:GetParent()
-      if grandparent and grandparent:GetScript("OnEnter") then
-        grandparent:GetScript("OnEnter")(grandparent)
-      end
+      ForwardHoverTooltip(parentFrame:GetParent())
     end
     
     if not textDragMode then return end
@@ -4838,14 +5979,11 @@ local function CreateTextDragOverlay(fontString, frame, cdID, textType)
   overlay:SetScript("OnUpdate", function(self)
     if not self._dragging then 
       -- Keep overlay positioned on fontstring when not dragging
-      -- Wrap in pcall to handle secret/tainted values during combat
-      if textDragMode and self._fontString then
-        pcall(function()
+      if self._fontString then
           -- SetAlphaFromBoolean handles secret boolean from IsShown()
           self:SetAlphaFromBoolean(self._fontString:IsShown(), 1, 0)
           self:ClearAllPoints()
           self:SetPoint("CENTER", self._fontString, "CENTER", 0, 0)
-        end)
       end
       return 
     end
@@ -4859,12 +5997,10 @@ local function CreateTextDragOverlay(fontString, frame, cdID, textType)
     local targetX = cursorX + (self._dragOffsetX or 0)
     local targetY = cursorY + (self._dragOffsetY or 0)
     
-    pcall(function()
       self._fontString:ClearAllPoints()
       self._fontString:SetPoint("CENTER", UIParent, "BOTTOMLEFT", targetX, targetY)
       self:ClearAllPoints()
       self:SetPoint("CENTER", self._fontString, "CENTER", 0, 0)
-    end)
   end)
   
   overlay:SetScript("OnMouseDown", function(self, button)
@@ -4903,6 +6039,10 @@ local function CreateTextDragOverlay(fontString, frame, cdID, textType)
   end)
   
   fontString._arcDragOverlay = overlay
+  -- Start hidden — OnUpdate only fires when shown, saving CPU.
+  -- SetTextDragMode → UpdateTextDragOverlays will Show() when needed.
+  overlay:Hide()
+  if textDragMode then overlay:Show() end
   return overlay
 end
 
@@ -4930,8 +6070,13 @@ local function UpdateTextDragOverlays(frame)
     -- Disable if click-through is enabled
     if clickThroughEnabled then
       overlay:EnableMouse(false)
+      overlay:Hide()
+    elseif textDragMode then
+      overlay:EnableMouse(true)
+      overlay:Show()
     else
-      overlay:EnableMouse(textDragMode)
+      overlay:EnableMouse(false)
+      overlay:Hide()
     end
     -- Ensure high frame level when text drag is active
     if textDragMode and not clickThroughEnabled then
@@ -4948,8 +6093,13 @@ local function UpdateTextDragOverlays(frame)
     -- Disable if click-through is enabled
     if clickThroughEnabled then
       overlay:EnableMouse(false)
+      overlay:Hide()
+    elseif textDragMode then
+      overlay:EnableMouse(true)
+      overlay:Show()
     else
-      overlay:EnableMouse(textDragMode)
+      overlay:EnableMouse(false)
+      overlay:Hide()
     end
     -- Ensure high frame level when text drag is active
     if textDragMode and not clickThroughEnabled then
@@ -4965,8 +6115,13 @@ local function UpdateTextDragOverlays(frame)
     -- Disable if click-through is enabled
     if clickThroughEnabled then
       overlay:EnableMouse(false)
+      overlay:Hide()
+    elseif textDragMode then
+      overlay:EnableMouse(true)
+      overlay:Show()
     else
-      overlay:EnableMouse(textDragMode)
+      overlay:EnableMouse(false)
+      overlay:Hide()
     end
     if textDragMode and not clickThroughEnabled then
       overlay:SetFrameStrata("DIALOG")
@@ -4988,7 +6143,7 @@ local function CreateDragOverlay(frame, cdID)
   
   local overlay = CreateFrame("Button", nil, frame)
   overlay:SetAllPoints()
-  overlay:SetFrameLevel(frame:GetFrameLevel() + 50)
+  overlay:SetFrameLevel(frame:GetFrameLevel() + 4)
   overlay:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   -- Default to only unlocked state - options check happens via UpdateOverlayState
   overlay:EnableMouse(isUnlocked)
@@ -5012,11 +6167,8 @@ local function CreateDragOverlay(frame, cdID)
   overlay.dragText:Hide()
   
   overlay:SetScript("OnEnter", function(self)
-    -- Always propagate OnEnter to parent frame for tooltips
-    local parentFrame = self:GetParent()
-    if parentFrame and parentFrame:GetScript("OnEnter") then
-      parentFrame:GetScript("OnEnter")(parentFrame)
-    end
+    -- Always propagate OnEnter to parent frame for tooltips — taint-safe
+    ForwardHoverTooltip(self:GetParent())
     
     if not isUnlocked then return end
     self.highlight:Show()
@@ -5093,6 +6245,7 @@ end
 ns.CDMEnhance.DisableCDMSubframeMouse = function(frame) end
 
 local function UpdateOverlayState(frame)
+  if not frame then return end
   if frame._arcOverlay then
     -- Check if frame is in a CDMGroups container or is a free icon managed by CDMGroups
     local parent = frame:GetParent()
@@ -5171,40 +6324,241 @@ end
 -- ===================================================================
 
 -- Hook the glow frame's SetAlpha to allow our override
--- CRITICAL: We must look up the parent DYNAMICALLY because LCG reuses glow frames from a pool!
--- If we capture parentFrame in a closure, the hook will reference the wrong icon when the frame is reused.
-local function HookGlowAlpha(glowFrame, parentFrame)
-  if glowFrame._arcAlphaHooked then return end
-  glowFrame._arcAlphaHooked = true
-  
-  local originalSetAlpha = glowFrame.SetAlpha
-  glowFrame.SetAlpha = function(self, alpha)
-    -- CRITICAL: Look up current parent dynamically, not from closure!
-    -- LCG reparents glow frames when reusing them from the pool
-    local currentParent = self:GetParent()
-    if not currentParent then
-      originalSetAlpha(self, alpha)
-      return
+-- HookGlowAlpha removed — forced alpha for secret curve driving now handled
+-- by ns.Glows.SetForcedAlpha() which hooks the glow frame's SetAlpha internally.
+
+-- ═══════════════════════════════════════════════════════════════════
+-- ACH TEMPLATE GLOWS (ants + proc burst from Blizzard templates)
+-- Used as glow types "ants" and "ach_proc" in ready/aura glow systems.
+-- These are NOT LCG-managed — they use CreateFrame with Blizzard templates
+-- and are stored on the glow overlay as _AchAnts<key> / _AchProc<key>.
+-- ═══════════════════════════════════════════════════════════════════
+
+-- Apply Masque shape to an ACH ants glow on overlay
+local function ApplyMasqueAntsShapeToGlow(parentFrame, glow)
+  if not glow or not glow.Flipbook or not IsMasqueSkinned(parentFrame) then return end
+  local shape = parentFrame._MSQ_CFG and parentFrame._MSQ_CFG.Shape
+  if not shape then return end
+  local MasqueLib = LibStub and LibStub("Masque", true)
+  if not MasqueLib or not MasqueLib.GetAssistedCombatHighlightStyle then return end
+  local styleData = MasqueLib.GetAssistedCombatHighlightStyle(MasqueLib, shape)
+  if not ok or not styleData then return end
+  if styleData.Texture then
+    glow.Flipbook:SetTexture(styleData.Texture)
+  end
+  if styleData.TexCoords then
+    local tc = styleData.TexCoords
+    glow.Flipbook:SetTexCoord(tc[1] or 0, tc[2] or 1, tc[3] or 0, tc[4] or 1)
+  end
+  if glow.Flipbook.Anim and styleData.FrameWidth then
+    local flipAnim
+    for _, child in pairs({glow.Flipbook.Anim:GetAnimations()}) do
+      if child and child.SetFlipBookFrameWidth then flipAnim = child; break end
     end
-    
-    -- Check if current parent has a forced glow alpha
-    local forcedAlpha = currentParent._arcForcedGlowAlpha
-    if forcedAlpha ~= nil then
-      originalSetAlpha(self, forcedAlpha)
+    if flipAnim then
+      flipAnim:SetFlipBookFrameWidth(styleData.FrameWidth or 0)
+      flipAnim:SetFlipBookFrameHeight(styleData.FrameHeight or 0)
+    end
+  end
+  -- Re-init after texture change
+  if glow.Flipbook.Anim then
+    glow.Flipbook.Anim:Play()
+    glow.Flipbook.Anim:Stop()
+  end
+  glow._achMasqueShape = shape
+end
+
+-- Apply Masque shape to an ACH proc glow on overlay
+local function ApplyMasqueProcShapeToACHGlow(parentFrame, glow)
+  if not glow or not IsMasqueSkinned(parentFrame) then return end
+  local shape = parentFrame._MSQ_CFG and parentFrame._MSQ_CFG.Shape
+  if not shape then return end
+  local MasqueLib = LibStub and LibStub("Masque", true)
+  if not MasqueLib or not MasqueLib.GetSpellAlertFlipBook then return end
+  local flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Modern", shape)
+  if not ok or not flipData then
+    flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Classic", shape)
+  end
+  if not ok or not flipData then return end
+  if flipData.LoopTexture and glow.ProcLoopFlipbook then
+    glow.ProcLoopFlipbook:SetTexture(flipData.LoopTexture)
+  end
+  if glow.ProcStartFlipbook then
+    if flipData.StartTexture then
+      glow.ProcStartFlipbook:SetTexture(flipData.StartTexture)
+    elseif flipData.LoopTexture then
+      glow.ProcStartFlipbook:SetTexture(flipData.LoopTexture)
+      glow.ProcStartFlipbook:ClearAllPoints()
+      glow.ProcStartFlipbook:SetAllPoints()
+    end
+  end
+  if glow.ProcLoop and flipData.FrameWidth then
+    local loopFlipAnim = glow.ProcLoop.FlipAnim
+    if not loopFlipAnim then
+      for _, child in pairs({glow.ProcLoop:GetAnimations()}) do
+        if child and child.SetFlipBookFrameWidth then loopFlipAnim = child; break end
+      end
+    end
+    if loopFlipAnim then
+      loopFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      loopFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+  if glow.ProcStartAnim and flipData.FrameWidth then
+    local startFlipAnim = glow.ProcStartAnim.FlipAnim
+    if not startFlipAnim then
+      for _, child in pairs({glow.ProcStartAnim:GetAnimations()}) do
+        if child and child.SetFlipBookFrameWidth then startFlipAnim = child; break end
+      end
+    end
+    if startFlipAnim then
+      startFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      startFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+  glow._achMasqueShape = shape
+end
+
+-- Show an ACH template glow (ants or ach_proc) on the glow overlay
+-- @param target: The glow overlay frame
+-- @param frame: The parent icon frame (for sizing + Masque)
+-- @param style: "ants" or "ach_proc"
+-- @param key: Glow key (e.g. "ArcUI_ReadyGlow", "ArcUI_AuraGlow")
+-- @param color: {r, g, b, a} color table
+-- @param scale: Scale multiplier
+-- @param intensity: Alpha intensity
+-- @return: The glow frame
+local function ShowACHTemplateGlow(target, frame, style, key, color, scale, intensity)
+  if not target or not frame then return nil end
+  local storageKey = (style == "ants") and ("_AchAnts" .. key) or ("_AchProc" .. key)
+  local glow = target[storageKey]
+
+  if not glow then
+    if style == "ants" then
+      glow = CreateFrame("FRAME", nil, target, "ActionBarButtonAssistedCombatHighlightTemplate")
+      glow:SetPoint("CENTER")
+      glow._achStyle = "ants"
+      if glow.Flipbook and glow.Flipbook.Anim then
+        glow.Flipbook.Anim:Play()
+        glow.Flipbook.Anim:Stop()
+      end
+    else -- ach_proc
+      glow = CreateFrame("FRAME", nil, target, "ActionButtonSpellAlertTemplate")
+      glow:SetPoint("CENTER")
+      glow._achStyle = "ach_proc"
+      if glow.ProcStartAnim then
+        glow.ProcStartAnim:SetScript("OnFinished", function()
+          if glow.ProcLoop then glow.ProcLoop:Play() end
+        end)
+      end
+      if glow.ProcLoopFlipbook then
+        glow.ProcLoopFlipbook:SetAlpha(1)
+        glow.ProcLoopFlipbook:Show()
+      end
+      if glow.ProcLoop then
+        glow.ProcLoop:Play()
+        glow.ProcLoop:Stop()
+      end
+    end
+    target[storageKey] = glow
+  end
+
+  -- Size
+  local w = math.max(frame:GetWidth() or 36, 1)
+  local h = math.max(frame:GetHeight() or 36, 1)
+  local scaledW, scaledH = w * scale, h * scale
+
+  if style == "ants" then
+    glow:SetSize(scaledW, scaledH)
+    if glow.Flipbook then
+      glow.Flipbook:SetSize(scaledW * ACH_ANTS_FLIPBOOK_RATIO, scaledH * ACH_ANTS_FLIPBOOK_RATIO)
+    end
+  else -- ach_proc
+    local containerW = scaledW * ACH_PROC_LOOP_RATIO
+    local containerH = scaledH * ACH_PROC_LOOP_RATIO
+    glow:SetSize(containerW, containerH)
+    if glow.ProcStartFlipbook then
+      glow.ProcStartFlipbook:SetSize(scaledW * ACH_PROC_START_RATIO, scaledH * ACH_PROC_START_RATIO)
+    end
+  end
+
+  -- Color — desaturate first to strip baked-in color so SetVertexColor gives true color
+  local r, g, b, a = color[1] or 1, color[2] or 1, color[3] or 1, color[4] or intensity or 1
+  local hasCustomColor = not (r >= 0.99 and g >= 0.99 and b >= 0.99)
+  if style == "ants" then
+    if glow.Flipbook then
+      glow.Flipbook:SetDesaturated(hasCustomColor)
+      glow.Flipbook:SetVertexColor(r, g, b, a)
+    end
+  else
+    if glow.ProcLoopFlipbook then
+      glow.ProcLoopFlipbook:SetDesaturated(hasCustomColor)
+      glow.ProcLoopFlipbook:SetVertexColor(r, g, b, a)
+    end
+    if glow.ProcStartFlipbook then
+      glow.ProcStartFlipbook:SetDesaturated(hasCustomColor)
+      glow.ProcStartFlipbook:SetVertexColor(r, g, b, a)
+    end
+  end
+
+  -- Masque shape
+  local currentShape = frame._MSQ_CFG and frame._MSQ_CFG.Shape
+  if glow._achMasqueShape ~= currentShape then
+    if style == "ants" then
+      ApplyMasqueAntsShapeToGlow(frame, glow)
     else
-      originalSetAlpha(self, alpha)
+      ApplyMasqueProcShapeToACHGlow(frame, glow)
     end
+  end
+
+  -- Play animations and show
+  if style == "ants" then
+    if glow.Flipbook and glow.Flipbook.Anim and not glow.Flipbook.Anim:IsPlaying() then
+      glow.Flipbook.Anim:Play()
+    end
+  else
+    -- Hide start burst, show loop only
+    if glow.ProcStartFlipbook then
+      glow.ProcStartFlipbook:SetAlpha(0)
+      glow.ProcStartFlipbook:Hide()
+    end
+    if glow.ProcLoopFlipbook then
+      glow.ProcLoopFlipbook:SetAlpha(a)
+      glow.ProcLoopFlipbook:Show()
+    end
+    if glow.ProcLoop and not glow.ProcLoop:IsPlaying() then
+      glow.ProcLoop:Play()
+    end
+  end
+
+  glow:Show()
+  ClampOverlayChildren(target)
+  return glow
+end
+
+-- Hide an ACH template glow on the glow overlay
+local function HideACHTemplateGlow(target, style, key)
+  if not target then return end
+  local storageKey = (style == "ants") and ("_AchAnts" .. key) or ("_AchProc" .. key)
+  local glow = target[storageKey]
+  if not glow then return end
+  glow:Hide()
+  if style == "ants" then
+    if glow.Flipbook and glow.Flipbook.Anim and glow.Flipbook.Anim:IsPlaying() then
+      glow.Flipbook.Anim:Stop()
+    end
+  else
+    if glow.ProcStartAnim and glow.ProcStartAnim:IsPlaying() then glow.ProcStartAnim:Stop() end
+    if glow.ProcLoop and glow.ProcLoop:IsPlaying() then glow.ProcLoop:Stop() end
   end
 end
 
--- Ensure glow exists and is hooked
-local function EnsureGlowHooked(frame, glowSettings)
-  if not frame then return nil end
-  
-  -- Use module-level LCG (defined at line 377)
-  if not LCG then return nil end
-  
-  -- Extract settings - handle both direct settings and stateVisuals structure
+-- ═══════════════════════════════════════════════════════════════════
+-- READY GLOW — via ns.Glows unified module
+-- ═══════════════════════════════════════════════════════════════════
+
+-- Build ns.Glows opts from stateVisuals (or raw glow settings)
+local function BuildReadyGlowOpts(glowSettings, frame)
   local glowType = "button"
   local r, g, b = 1, 0.85, 0.1
   local intensity = 1.0
@@ -5215,16 +6569,13 @@ local function EnsureGlowHooked(frame, glowSettings)
   local particles = 4
   local xOffset = 0
   local yOffset = 0
+  local translateX = 0
+  local translateY = 0
+  local strata, frameLevel
   
   if type(glowSettings) == "table" then
-    -- Handle stateVisuals structure (readyGlowType, readyGlowColor, etc.)
-    if glowSettings.readyGlowType then
-      glowType = glowSettings.readyGlowType
-    elseif glowSettings.glowType then
-      glowType = glowSettings.glowType
-    end
+    glowType = glowSettings.readyGlowType or glowSettings.glowType or "button"
     
-    -- Color
     local colorSrc = glowSettings.readyGlowColor or glowSettings.glowColor
     if colorSrc then
       r = colorSrc.r or colorSrc[1] or 1
@@ -5236,7 +6587,6 @@ local function EnsureGlowHooked(frame, glowSettings)
       b = glowSettings.b or 0.1
     end
     
-    -- Other settings
     intensity = glowSettings.readyGlowIntensity or glowSettings.glowIntensity or 1.0
     scale = glowSettings.readyGlowScale or glowSettings.glowScale or 1.0
     speed = glowSettings.readyGlowSpeed or glowSettings.glowSpeed or 0.25
@@ -5245,160 +6595,62 @@ local function EnsureGlowHooked(frame, glowSettings)
     particles = glowSettings.readyGlowParticles or glowSettings.glowParticles or 4
     xOffset = glowSettings.readyGlowXOffset or glowSettings.glowXOffset or 0
     yOffset = glowSettings.readyGlowYOffset or glowSettings.glowYOffset or 0
+    translateX = glowSettings.readyGlowTranslateX or glowSettings.glowTranslateX or 0
+    translateY = glowSettings.readyGlowTranslateY or glowSettings.glowTranslateY or 0
+    strata = glowSettings.readyGlowFrameStrata or glowSettings.glowFrameStrata
+    frameLevel = glowSettings.readyGlowFrameLevel or glowSettings.glowFrameLevel
+  end
+  -- "inherit" on CDM icons = MEDIUM strata at level 1 (fits glow position correctly)
+  if not strata or strata == "inherit" then
+    strata = "MEDIUM"
+    if not frameLevel then frameLevel = 1 end
   end
   
-  -- Create settings signature to detect ANY setting change
-  local settingSig = string.format("%s_%.2f_%.2f_%.2f_%.2f_%.2f_%.2f_%d_%d_%d_%d_%d",
-    glowType, r, g, b, intensity, scale, speed, lines, thickness, particles, xOffset, yOffset)
-  
-  -- Get existing glow frame for this type
-  local existingGlow
-  if glowType == "pixel" then
-    existingGlow = frame["_PixelGlowArcUI_ReadyGlow"]
-  elseif glowType == "autocast" then
-    existingGlow = frame["_AutoCastGlowArcUI_ReadyGlow"]
-  elseif glowType == "proc" then
-    existingGlow = frame["_ProcGlowArcUI_ReadyGlow"]
-  else
-    -- ButtonGlow - but don't use it if proc owns it
-    if not (frame._arcProcGlowActive and frame._arcProcGlowType == "button") then
-      existingGlow = frame._ButtonGlow
-    end
-  end
-  
-  -- SIMPLE LOGIC: If same signature AND glow frame exists, reuse it (don't restart)
-  -- This prevents alpha reset when curve is controlling visibility
-  -- DON'T set alpha here - let the caller (SetGlowAlpha) control it
-  if frame._arcCurrentGlowSig == settingSig and existingGlow then
-    return existingGlow
-  end
-  
-  -- If proc owns ButtonGlow and ready state wants button, skip entirely
-  if glowType == "button" and frame._arcProcGlowActive and frame._arcProcGlowType == "button" then
-    -- Clear signature so we don't falsely match later
-    frame._arcCurrentGlowSig = nil
-    return nil
-  end
-  
-  -- Need to create/restart glow - stop ALL existing glows on THIS frame first
-  StopAllGlows(frame, "ArcUI_ReadyGlow")
-  
-  -- Update tracking state
-  frame._arcCurrentGlowType = glowType
-  frame._arcCurrentGlowSig = settingSig
-  
-  -- Calculate offset based on padding + user offset
-  -- Negative offset = inward (shrink glow), Positive = outward (expand glow)
+  -- Calculate offset from padding + user offset
   local padding = 0
-  local cdID = frame.cooldownID
-  if cdID then
-    local iconCfg = GetIconSettings(cdID)
+  if frame and frame.cooldownID then
+    local iconCfg = GetIconSettings(frame.cooldownID)
     if iconCfg then padding = iconCfg.padding or 0 end
   end
-  local baseOffset = -padding  -- Start with padding compensation
-  local finalXOffset = baseOffset + xOffset
-  local finalYOffset = baseOffset + yOffset
+  local baseOffset = -padding
   
-  local color = {r, g, b, intensity}
-  
-  -- Helper to set glow frame level below text overlay (+10) and stacks (+50)
-  -- Also hooks SetFrameLevel to prevent LCG from overriding our level
-  local function SetGlowFrameLevel(glowFrame)
-    if glowFrame and glowFrame.SetFrameLevel then
-      local baseLevel = frame:GetFrameLevel()
-      local targetLevel = baseLevel + 1  -- Just above icon, below text (+10) and stacks (+50)
-      glowFrame:SetFrameLevel(targetLevel)
-      
-      -- Hook SetFrameLevel to enforce our level (LCG animations might try to change it)
-      if not glowFrame._arcFrameLevelHooked then
-        glowFrame._arcFrameLevelHooked = true
-        glowFrame._arcTargetFrameLevel = targetLevel
-        local origSetFrameLevel = glowFrame.SetFrameLevel
-        glowFrame.SetFrameLevel = function(self, level)
-          -- Always use our target level instead
-          origSetFrameLevel(self, self._arcTargetFrameLevel or level)
-        end
-      else
-        -- Update target level if already hooked
-        glowFrame._arcTargetFrameLevel = targetLevel
-      end
-    end
-  end
-  
-  -- Start appropriate glow type
-  if glowType == "pixel" then
-    pcall(LCG.PixelGlow_Start, frame, color, lines, speed, nil, thickness, finalXOffset, finalYOffset, true, "ArcUI_ReadyGlow")
-    local glowFrame = frame["_PixelGlowArcUI_ReadyGlow"]
-    if glowFrame then
-      SetGlowFrameLevel(glowFrame)
-      if not glowFrame._arcAlphaHooked then
-        HookGlowAlpha(glowFrame, frame)
-      end
-    end
-    return glowFrame
-  elseif glowType == "autocast" then
-    pcall(LCG.AutoCastGlow_Start, frame, color, particles, speed, scale, finalXOffset, finalYOffset, "ArcUI_ReadyGlow")
-    local glowFrame = frame["_AutoCastGlowArcUI_ReadyGlow"]
-    if glowFrame then
-      SetGlowFrameLevel(glowFrame)
-      if not glowFrame._arcAlphaHooked then
-        HookGlowAlpha(glowFrame, frame)
-      end
-    end
-    return glowFrame
-  elseif glowType == "proc" then
-    pcall(LCG.ProcGlow_Start, frame, {
-      color = color,
-      startAnim = false,
-      xOffset = finalXOffset,
-      yOffset = finalYOffset,
-      key = "ArcUI_ReadyGlow"
-    })
-    local glowFrame = frame["_ProcGlowArcUI_ReadyGlow"]
-    if glowFrame then
-      SetGlowFrameLevel(glowFrame)
-      -- Fix initial state - force correct visibility immediately
-      if glowFrame.ProcStart then
-        glowFrame.ProcStart:Hide()
-      end
-      if glowFrame.ProcLoop then
-        glowFrame.ProcLoop:Show()
-        glowFrame.ProcLoop:SetAlpha(intensity)
-      end
-      if not glowFrame._arcAlphaHooked then
-        HookGlowAlpha(glowFrame, frame)
-      end
-    end
-    return glowFrame
-  else -- button (default)
-    -- ButtonGlow doesn't support keys - skip if proc is using it
-    if frame._arcProcGlowActive and frame._arcProcGlowType == "button" then
-      -- Proc owns ButtonGlow, ready state can't use it - return nil
-      return nil
-    end
-    pcall(LCG.ButtonGlow_Start, frame, color, speed)
-    if frame._ButtonGlow then
-      SetGlowFrameLevel(frame._ButtonGlow)
-      if not frame._ButtonGlow._arcAlphaHooked then
-        HookGlowAlpha(frame._ButtonGlow, frame)
-      end
-    end
-    return frame._ButtonGlow
-  end
+  return glowType, {
+    color = {r, g, b, intensity},
+    intensity = intensity,
+    scale = scale,
+    frequency = speed,
+    lines = lines,
+    thickness = thickness,
+    particles = particles,
+    xOffset = baseOffset + xOffset,
+    yOffset = baseOffset + yOffset,
+    translateX = translateX,
+    translateY = translateY,
+    strata = strata,
+    frameLevel = frameLevel,
+  }
 end
 
--- Set glow alpha (secret-safe via our hook!)
+-- Set glow alpha (secret-safe via ns.Glows.SetForcedAlpha)
+-- Called by CooldownState threshold curve to drive glow visibility with secret values.
 local function SetGlowAlpha(frame, alpha, glowSettings)
-  if not frame then return end
+  if not frame or not ns.Glows then return end
   
-  -- Ensure glow exists and is hooked
-  local glowFrame = EnsureGlowHooked(frame, glowSettings)
-  if glowFrame then
-    -- Set our forced alpha - the hook will use this
-    frame._arcForcedGlowAlpha = alpha
-    -- Trigger the hook by calling SetAlpha
-    glowFrame:SetAlpha(alpha)
+  -- Ensure glow is started
+  if not ns.Glows.IsActive(frame, "ArcUI_ReadyGlow") then
+    local glowType, opts = BuildReadyGlowOpts(glowSettings, frame)
+    ns.Glows.Start(frame, "ArcUI_ReadyGlow", glowType, opts)
+    frame._arcReadyGlowActive = true
+    frame._arcCurrentGlowType = glowType
+    -- Immediately hide before first render — the curve will drive visibility
+    local gf = ns.Glows.GetGlowFrame(frame, "ArcUI_ReadyGlow")
+    if gf then
+      gf:SetAlpha(0)
+    end
   end
+  
+  -- Drive alpha with (potentially secret) value
+  ns.Glows.SetForcedAlpha(frame, "ArcUI_ReadyGlow", alpha)
 end
 
 -- Forward declaration for HideReadyGlow (used in ShowReadyGlow)
@@ -5420,7 +6672,14 @@ local function ShouldShowReadyGlow(stateVisuals, frame)
   if not stateVisuals or stateVisuals.readyGlow ~= true then
     return false
   end
-  
+
+  -- glowFollowPandemic: only TriggerAlertEvent (eventType 2) owns this glow.
+  -- Normal ready/apply paths must not show or hide it via _arcPandemicGlowActive.
+  -- Preview already returned true above so this gate is never reached in preview.
+  if stateVisuals.glowFollowPandemic then
+    return frame and frame._arcPandemicGlowActive == true or false
+  end
+
   -- Check combat-only mode
   if stateVisuals.readyGlowCombatOnly then
     local inCombat = InCombatLockdown() or UnitAffectingCombat("player")
@@ -5432,19 +6691,26 @@ local function ShouldShowReadyGlow(stateVisuals, frame)
   return true
 end
 
--- Show glow (sets forced alpha to 1)
+-- Show glow via ns.Glows unified module
 local function ShowReadyGlow(frame, glowSettings)
-  if not frame then return end
+  if not frame or not ns.Glows then return end
   
-  local glowFrame = EnsureGlowHooked(frame, glowSettings)
-  if glowFrame then
-    frame._arcForcedGlowAlpha = 1
-    glowFrame:SetAlpha(1)
+  -- Clear forced alpha BEFORE Start — the threshold curve may have driven the
+  -- glow frame's alpha with a secret value.  If we call Start first, LCG's
+  -- re-start path reads texture GetAlpha() which is tainted by the secret,
+  -- then tries arithmetic on it and errors.  Clearing first restores normal
+  -- alphas so LCG can safely read them.
+  if frame._arcForcedGlowAlpha then
+    ns.Glows.ClearForcedAlpha(frame, "ArcUI_ReadyGlow")
   end
+  
+  local glowType, opts = BuildReadyGlowOpts(glowSettings, frame)
+  ns.Glows.Start(frame, "ArcUI_ReadyGlow", glowType, opts)
+  
   frame._arcReadyGlowActive = true
+  frame._arcCurrentGlowType = glowType  -- backward compat for ProcGlow ownership checks
   
   -- CRITICAL: Enforce pandemic hiding after glow changes
-  -- LCG frame pool operations can sometimes trigger CDM to re-evaluate frames
   if frame.PandemicIcon and not frame._arcShowPandemic then
     frame.PandemicIcon:Hide()
     frame.PandemicIcon:SetAlpha(0)
@@ -5457,50 +6723,23 @@ local function ShowReadyGlow(frame, glowSettings)
   end
 end
 
--- Hide glow (stops all glow types)
+-- Hide ready glow via ns.Glows unified module
 HideReadyGlow = function(frame)
   if not frame then return end
   
-  -- Stop all possible glow types using proper API
-  -- This respects proc glow ownership for ButtonGlow
-  StopAllGlows(frame, "ArcUI_ReadyGlow")
+  -- PERF: Skip if glow is already inactive
+  if not frame._arcReadyGlowActive then return end
   
-  -- Reset forced alpha
-  frame._arcForcedGlowAlpha = 0
+  -- Stop via ns.Glows (handles all LCG types, ACH templates, cleanup)
+  if ns.Glows then
+    ns.Glows.Stop(frame, "ArcUI_ReadyGlow")
+  end
+  
   frame._arcReadyGlowActive = false
-  
-  -- Explicitly hide ButtonGlow if it exists AND proc isn't using it
-  -- ButtonGlow_Stop plays a fade animation, but we want immediate hide for ready state
-  local procUsingButtonGlow = frame._arcProcGlowActive and frame._arcProcGlowType == "button"
-  if frame._ButtonGlow and not procUsingButtonGlow then
-    frame._ButtonGlow:SetAlpha(0)
-    frame._ButtonGlow:Hide()
-  end
-  
-  -- Explicitly hide keyed glow frames (these are safe - they have keys)
-  -- Hide pixel glow frame
-  local pixelGlow = frame["_PixelGlowArcUI_ReadyGlow"]
-  if pixelGlow then
-    pixelGlow:SetAlpha(0)
-    pixelGlow:Hide()
-  end
-  
-  -- Hide autocast glow frame
-  local autocastGlow = frame["_AutoCastGlowArcUI_ReadyGlow"]
-  if autocastGlow then
-    autocastGlow:SetAlpha(0)
-    autocastGlow:Hide()
-  end
-  
-  -- Hide proc glow frame (LCG ProcGlow type, not spell procs)
-  local procGlow = frame["_ProcGlowArcUI_ReadyGlow"]
-  if procGlow then
-    procGlow:SetAlpha(0)
-    procGlow:Hide()
-  end
+  frame._arcCurrentGlowType = nil
+  frame._arcCurrentGlowSig = nil
   
   -- CRITICAL: Enforce pandemic hiding after glow changes
-  -- LCG frame pool operations can sometimes trigger CDM to re-evaluate frames
   if frame.PandemicIcon and not frame._arcShowPandemic then
     frame.PandemicIcon:Hide()
     frame.PandemicIcon:SetAlpha(0)
@@ -5511,14 +6750,8 @@ HideReadyGlow = function(frame)
     if frame.PandemicIcon.FX then
       frame.PandemicIcon.FX:Hide()
       frame.PandemicIcon.FX:SetAlpha(0)
-      local groups = { frame.PandemicIcon.FX:GetAnimationGroups() }
-      for _, ag in ipairs(groups) do pcall(function() ag:Stop() end) end
     end
   end
-  
-  frame._arcReadyGlowActive = false
-  frame._arcCurrentGlowType = nil
-  frame._arcCurrentGlowSig = nil  -- Clear signature for clean state on next start
 end
 
 -- ===================================================================
@@ -5535,13 +6768,16 @@ GetEffectiveStateVisuals = function(cfg)
     
     -- Check if any setting is non-default
     -- STRICT: glow must be explicitly boolean true
-    local hasReadySettings = rs.alpha and rs.alpha ~= 1.0 or rs.glow == true
+    local hasReadySettings = (rs.alpha ~= nil and rs.alpha ~= 1.0) or rs.glow == true or rs.desaturate == true or rs.tint == true
     -- Note: noDesaturate explicitly blocks CDM's default desaturation
-    local hasCooldownSettings = (cs.alpha and cs.alpha ~= 1.0) or cs.desaturate == true or cs.tint == true or cs.noDesaturate == true or cs.preserveDurationText == true or cs.waitForNoCharges == true
+    local hasCooldownSettings = (cs.alpha ~= nil and cs.alpha ~= 1.0) or cs.desaturate == true or cs.tint == true or cs.noDesaturate == true or cs.preserveDurationText == true or cs.waitForNoCharges == true
     
     if hasReadySettings or hasCooldownSettings then
       return {
-        readyAlpha = rs.alpha or 1.0,
+        readyAlpha = rs.alpha ~= nil and rs.alpha or 1.0,
+        readyDesaturate = rs.desaturate == true,  -- STRICT boolean
+        readyTint = rs.tint == true,  -- STRICT boolean
+        readyTintColor = rs.tintColor,
         readyGlow = rs.glow == true,  -- STRICT: Only true if explicitly boolean true
         readyGlowColor = rs.glowColor,
         readyGlowType = rs.glowType or "button",
@@ -5553,17 +6789,25 @@ GetEffectiveStateVisuals = function(cfg)
         readyGlowParticles = rs.glowParticles or 4,
         readyGlowXOffset = rs.glowXOffset or 0,
         readyGlowYOffset = rs.glowYOffset or 0,
+        readyGlowTranslateX = rs.glowTranslateX or 0,
+        readyGlowTranslateY = rs.glowTranslateY or 0,
         readyGlowCombatOnly = rs.glowCombatOnly == true,  -- STRICT boolean
+        readyGlowFrameStrata = rs.glowFrameStrata,  -- nil = inherit parent strata
+        readyGlowFrameLevel = rs.glowFrameLevel,    -- nil = auto (relative +15)
         glowThreshold = rs.glowThreshold or 1.0,
+        glowThresholdSeconds = rs.glowThresholdSeconds,  -- nil = use percent mode, number = time-based (immune to extension bugs)
+        glowFollowPandemic = rs.glowFollowPandemic == true,  -- Use CDM pandemic timing instead of threshold
         glowAuraType = rs.glowAuraType or "auto",
         glowWhileChargesAvailable = rs.glowWhileChargesAvailable == true,  -- STRICT boolean
-        cooldownAlpha = cs.alpha or 1.0,
+        readyProcOverride = rs.procOverride == true,    -- STRICT boolean
+        cooldownAlpha = cs.alpha ~= nil and cs.alpha or 1.0,
         cooldownDesaturate = cs.desaturate == true,  -- STRICT boolean
         cooldownTint = cs.tint == true,  -- STRICT boolean
         cooldownTintColor = cs.tintColor,
         noDesaturate = cs.noDesaturate == true,  -- STRICT boolean
         preserveDurationText = cs.preserveDurationText == true,  -- STRICT boolean
         waitForNoCharges = cs.waitForNoCharges == true,  -- STRICT boolean
+        cooldownProcOverride = cs.procOverride == true,  -- STRICT boolean
       }
     end
   end
@@ -5573,6 +6817,7 @@ end
 
 -- Helper to get effective ready alpha (handles options panel preview when alpha is 0)
 local function GetEffectiveReadyAlpha(stateVisuals)
+  if not stateVisuals then return 1 end
   local readyAlpha = stateVisuals.readyAlpha
   if readyAlpha <= 0 then
     if ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
@@ -5582,1178 +6827,21 @@ local function GetEffectiveReadyAlpha(stateVisuals)
   return readyAlpha
 end
 
+-- Export for CooldownState module
+ns.CDMEnhance.GetEffectiveReadyAlpha = GetEffectiveReadyAlpha
+
 -- ===================================================================
--- APPLY COOLDOWN STATE VISUALS (new two-state system)
+-- APPLY COOLDOWN STATE VISUALS — STUB (load-time placeholder)
 -- ===================================================================
--- stateVisuals parameter is optional - if passed, skips redundant GetEffectiveStateVisuals call
+-- The full implementation lives in ArcUI_CooldownState.lua which overwrites
+-- ns.CDMEnhance.ApplyCooldownStateVisuals after this file loads.
+-- This stub exists only to satisfy the export at load time.
+-- The relay below routes all internal callers through ns.CDMEnhance,
+-- so this stub body never executes during normal operation.
 ApplyCooldownStateVisuals = function(frame, cfg, normalAlpha, stateVisuals)
-  if not frame then return end
-  
-  -- Arc Auras handles its own cooldown state visuals
-  -- It reads CDMEnhance settings via GetEffectiveIconSettings and applies them
-  -- We just need to avoid double-handling which causes visual flickering
-  if frame._arcConfig or frame._arcAuraID then
-    return
-  end
-  
-  local iconTex = frame.Icon or frame.icon
-  if not iconTex then return end
-  
-  -- For bar-style icons, frame.Icon is a Frame container with Icon child texture
-  -- Get the actual texture that has SetDesaturated method
-  local actualTex = iconTex
-  if not iconTex.SetDesaturated and iconTex.Icon then
-    actualTex = iconTex.Icon
-  end
-  -- Use actualTex for all desaturation calls
-  iconTex = actualTex
-  
-  -- Get effective state visuals (handles legacy migration)
-  -- Skip if already passed from caller (performance optimization for 20Hz hot path)
-  if not stateVisuals then
-    stateVisuals = GetEffectiveStateVisuals(cfg)
-  end
-  
-  -- Check if glow preview is active for this icon
-  local cdID = frame.cooldownID
-  local isGlowPreview = cdID and ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsGlowPreviewActive and
-                        ns.CDMEnhanceOptions.IsGlowPreviewActive(cdID)
-  
-  -- If NO state visuals configured AND no preview active AND not ignoreAuraOverride, let CDM handle everything
-  -- CRITICAL: When ignoreAuraOverride is active, we MUST continue to apply cooldown logic even without state visuals
-  if not stateVisuals and not isGlowPreview and not frame._arcIgnoreAuraOverride then
-    -- No custom settings - let CDM handle alpha, desaturation, everything
-    -- Just clear any forced desat value we may have set previously
-    frame._arcForceDesatValue = nil
-    frame._arcReadyForGlow = false  -- Track for glow handler
-    HideReadyGlow(frame)
-    
-    -- CRITICAL FIX: Explicitly reset desaturation to colored when disabling desat setting
-    -- CDM doesn't always push a desat=0 value, so icons can stay grayscale
-    if iconTex then
-      if iconTex.SetDesaturation then
-        iconTex:SetDesaturation(0)
-      elseif iconTex.SetDesaturated then
-        iconTex:SetDesaturated(false)
-      end
-      -- Also reset vertex color (tint)
-      iconTex:SetVertexColor(1, 1, 1)
-    end
-    -- Reset border desaturation
-    ApplyBorderDesaturation(frame, 0)
-    
-    return
-  end
-  
-  -- If preview is active but no stateVisuals, create default ones for glow display
-  -- IMPORTANT: Only set readyGlow = true for actual preview mode, not for ignoreAuraOverride
-  if not stateVisuals then
-    local rs = cfg.cooldownStateVisuals and cfg.cooldownStateVisuals.readyState or {}
-    stateVisuals = {
-      readyAlpha = 1.0,
-      readyGlow = isGlowPreview and true or (rs.glow == true),  -- Only force glow for preview, otherwise respect setting
-      readyGlowType = rs.glowType or "button",
-      readyGlowColor = rs.glowColor,
-      readyGlowIntensity = rs.glowIntensity or 1.0,
-      readyGlowScale = rs.glowScale or 1.0,
-      readyGlowSpeed = rs.glowSpeed or 0.25,
-      readyGlowLines = rs.glowLines or 8,
-      readyGlowThickness = rs.glowThickness or 2,
-      readyGlowParticles = rs.glowParticles or 4,
-      readyGlowXOffset = rs.glowXOffset or 0,
-      readyGlowYOffset = rs.glowYOffset or 0,
-      cooldownAlpha = 1.0,
-    }
-  end
-  
-  -- If preview mode, show glow immediately and return
-  if isGlowPreview then
-    ShowReadyGlow(frame, stateVisuals)
-    return
-  end
-  
-  -- Ensure curves are initialized
-  InitCooldownCurves()
-  
-  -- Determine detection method based on CDM category
-  -- Use cached values from GetEffectiveIconSettings to avoid duplicate API call
-  local useAuraLogic = cfg._isAura or false
-  local useTotemLogic = false
-  -- cdID already declared above
-  local spellID = cfg._spellID
-  
-  -- SIMPLIFIED DETECTION: Check totemData first, then auraInstanceID
-  -- If frame has totemData with valid slot → use totem logic
-  -- If frame has auraInstanceID → use aura logic
-  -- This handles Consecration (totemData), Healing Stream (totemData), and normal buffs (auraInstanceID)
-  -- OPTIMIZATION: Only check totemData for aura frames (totems are always category 2)
-  local hasTotemData, isTotemActive, totemSlot = false, false, nil
-  if useAuraLogic then
-    hasTotemData, isTotemActive, totemSlot = GetTotemState(frame)
-  end
-  local hasAuraID = frame.auraInstanceID and type(frame.auraInstanceID) == "number" and frame.auraInstanceID > 0
-  
-  if hasTotemData then
-    useTotemLogic = true
-    useAuraLogic = false
-  elseif hasAuraID and useAuraLogic then
-    useTotemLogic = false
-    -- useAuraLogic stays true
-  end
-  
-  -- CRITICAL: If ignoreAuraOverride is enabled, use cooldown logic even for auras
-  -- Read fresh from config to ensure we have the latest value (frame flag may be stale)
-  local ignoreAuraOverride = (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
-                          or (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
-  frame._arcIgnoreAuraOverride = ignoreAuraOverride or false  -- Update frame flag
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- IGNORE AURA OVERRIDE - Complete separate handling
-  -- This mode shows spell cooldown state instead of aura duration
-  -- Handles: alpha, desaturation, glow, border - then returns
-  -- ═══════════════════════════════════════════════════════════════════
-  if ignoreAuraOverride then
-    -- Get spellID if not already set
-    if not spellID and frame.cooldownInfo then
-      spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
-    end
-    
-    if not spellID then
-      -- No spell to track - hide and return
-      frame._arcReadyForGlow = false
-      HideReadyGlow(frame)
-      return
-    end
-    
-    -- Get cooldown state
-    local isOnGCD, durationObj, isChargeSpell, chargeDurObj = GetSpellCooldownState(spellID)
-    
-    -- Ensure curves are initialized
-    InitCooldownCurves()
-    
-    -- For ignoreAuraOverride:
-    -- - Alpha uses chargeDurObj for charge spells (tracks recharge)
-    -- - Desat uses durationObj for charge spells (tracks "any charge on CD")
-    local effectiveDurObj = isChargeSpell and chargeDurObj or durationObj
-    local desatDurObj = isChargeSpell and durationObj or durationObj
-    
-    frame:Show()
-    
-    -- NOTE: noGCDSwipe only controls swipe visibility (handled by SetCooldown hook)
-    -- Desaturation/alpha/glow ALWAYS filter GCD - GCD shouldn't affect icon appearance
-    
-    -- GCD FILTER for NORMAL SPELLS: Show as ready during GCD
-    -- Desaturation always filters GCD, swipe respects noGCDSwipe setting
-    if not isChargeSpell and isOnGCD then
-      -- Set alpha/desat to ready state (GCD shouldn't dim/gray the icon)
-      frame._arcTargetAlpha = nil
-      -- Enable ready alpha enforcement if custom alpha is set
-      local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-      if effectiveReadyAlpha < 1.0 then
-        frame._arcEnforceReadyAlpha = true
-        frame._arcReadyAlphaValue = effectiveReadyAlpha
-      else
-        frame._arcEnforceReadyAlpha = false
-      end
-      frame._arcBypassFrameAlphaHook = true
-      frame:SetAlpha(effectiveReadyAlpha)
-      frame._arcBypassFrameAlphaHook = false
-      
-      frame._arcBypassDesatHook = true
-      frame._arcForceDesatValue = 0
-      if iconTex.SetDesaturation then
-        iconTex:SetDesaturation(0)
-      else
-        iconTex:SetDesaturated(false)
-      end
-      frame._arcBypassDesatHook = false
-      
-      ApplyBorderDesaturation(frame, 0)
-      
-      if ShouldShowReadyGlow(stateVisuals, frame) then
-        ShowReadyGlow(frame, stateVisuals)
-      else
-        HideReadyGlow(frame)
-      end
-      return
-    end
-    
-    -- ALPHA: Use curve on effectiveDurObj with user's alpha settings
-    -- Disable ready alpha enforcement - curve handles alpha transitions
-    frame._arcEnforceReadyAlpha = false
-    local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-    local alphaCurve = GetTwoStateAlphaCurve(effectiveReadyAlpha, stateVisuals.cooldownAlpha)
-    if alphaCurve and effectiveDurObj then
-      local okA, alphaResult = pcall(function()
-        return effectiveDurObj:EvaluateRemainingPercent(alphaCurve)
-      end)
-      if okA and alphaResult ~= nil then
-        -- Store target alpha so hook can enforce it against CDM overrides
-        frame._arcTargetAlpha = alphaResult
-        frame._arcBypassFrameAlphaHook = true
-        frame:SetAlpha(alphaResult)
-        frame._arcBypassFrameAlphaHook = false
-        
-        -- For charge spells: DON'T set Cooldown alpha (SetCooldown hook handles it)
-        if frame.Cooldown and not isChargeSpell then
-          if stateVisuals.preserveDurationText then
-            frame.Cooldown:SetAlpha(1)
-          else
-            frame.Cooldown:SetAlpha(alphaResult)
-          end
-        end
-      end
-    end
-    
-    -- DESATURATION: Apply curve unless noDesaturate is set
-    if stateVisuals.noDesaturate then
-      -- Force colored (no desaturation)
-      frame._arcForceDesatValue = 0
-      frame._arcBypassDesatHook = true
-      if iconTex.SetDesaturation then
-        iconTex:SetDesaturation(0)
-      else
-        iconTex:SetDesaturated(false)
-      end
-      frame._arcBypassDesatHook = false
-      ApplyBorderDesaturation(frame, 0)
-    elseif desatDurObj and CooldownCurves.Binary then
-      -- For charge spells: ALWAYS filter GCD from desatDurObj (which is durationObj)
-      -- GCD shouldn't gray out the icon - only real cooldown should
-      if isChargeSpell and isOnGCD then
-        -- During GCD - show as colored (ready)
-        -- MUST set to 0 to enforce colored state against CDM's SetDesaturation calls
-        frame._arcForceDesatValue = 0
-        frame._arcBypassDesatHook = true
-        if iconTex.SetDesaturation then
-          iconTex:SetDesaturation(0)
-        end
-        frame._arcBypassDesatHook = false
-        ApplyBorderDesaturation(frame, 0)
-      else
-        -- Apply curve
-        local okD, desatResult = pcall(function()
-          return desatDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-        end)
-        if okD and desatResult ~= nil then
-          frame._arcForceDesatValue = nil
-          frame._arcBypassDesatHook = true
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(desatResult)
-          end
-          frame._arcBypassDesatHook = false
-          ApplyBorderDesaturationFromDuration(frame, desatDurObj)
-        end
-      end
-    else
-      -- No desatDurObj - clear forced value
-      frame._arcForceDesatValue = nil
-    end
-    
-    -- GLOW: Same logic as normal cooldowns
-    if ShouldShowReadyGlow(stateVisuals, frame) then
-      local isPreview = ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsGlowPreviewActive and
-                        frame.cooldownID and ns.CDMEnhanceOptions.IsGlowPreviewActive(frame.cooldownID)
-      if isPreview then
-        ShowReadyGlow(frame, stateVisuals)
-      elseif effectiveDurObj and CooldownCurves.BinaryInv then
-        -- For charge spells with glowWhileChargesAvailable: use durationObj
-        local glowDurObj = effectiveDurObj
-        if isChargeSpell and stateVisuals.glowWhileChargesAvailable then
-          glowDurObj = durationObj
-          -- ALWAYS filter GCD for durationObj - glow should stay on during GCD
-          if isOnGCD then
-            SetGlowAlpha(frame, 1.0, stateVisuals)
-          elseif glowDurObj then
-            local okG, glowAlpha = pcall(function()
-              return glowDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-            end)
-            if okG and glowAlpha ~= nil then
-              SetGlowAlpha(frame, glowAlpha, stateVisuals)
-            end
-          end
-        else
-          -- Default: use effectiveDurObj (chargeDurObj for charge spells)
-          local okG, glowAlpha = pcall(function()
-            return glowDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-          end)
-          if okG and glowAlpha ~= nil then
-            SetGlowAlpha(frame, glowAlpha, stateVisuals)
-          end
-        end
-      else
-        HideReadyGlow(frame)
-      end
-    else
-      HideReadyGlow(frame)
-    end
-    
-    return  -- ignoreAuraOverride handled completely - don't fall through
-  end
-  -- ═══════════════════════════════════════════════════════════════════
-  -- END IGNORE AURA OVERRIDE
-  -- ═══════════════════════════════════════════════════════════════════
-  
-  if not spellID and frame.cooldownInfo then
-    spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
-  end
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- TOTEM LOGIC - active state based on frame.totemData presence
-  -- Totems are category 2 but hasAura=false (they're not buffs)
-  -- ═══════════════════════════════════════════════════════════════════
-  if useTotemLogic then
-    -- isTotemActive is determined by totemData.slot being a valid number
-    local isReady = isTotemActive
-    
-    -- OPTIMIZATION: Skip alpha calculation if hooks are managing it
-    -- OptimizedApplyIconVisuals sets _arcTargetAlpha on aura events
-    if frame._arcTargetAlpha == nil then
-      -- Calculate target alpha based on state
-      local targetAlpha
-      if isReady then
-        local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-        targetAlpha = effectiveReadyAlpha
-        -- Enable ready alpha enforcement if custom alpha is set
-        if effectiveReadyAlpha < 1.0 then
-          frame._arcEnforceReadyAlpha = true
-          frame._arcReadyAlphaValue = effectiveReadyAlpha
-        else
-          frame._arcEnforceReadyAlpha = false
-        end
-      else
-        -- Disable ready alpha enforcement for inactive state
-        frame._arcEnforceReadyAlpha = false
-        local cdAlpha = stateVisuals.cooldownAlpha
-        if cdAlpha <= 0 then
-          if ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
-            targetAlpha = 0.35  -- Options panel preview
-          else
-            targetAlpha = 0  -- Hidden via alpha
-          end
-        else
-          targetAlpha = cdAlpha
-        end
-      end
-      
-      frame._arcTargetAlpha = targetAlpha
-      frame._arcBypassFrameAlphaHook = true
-      frame:SetAlpha(targetAlpha)
-      if frame.Cooldown then frame.Cooldown:SetAlpha(targetAlpha) end
-      frame._arcBypassFrameAlphaHook = false
-      
-      -- Ensure frame is shown (alpha 0 handles invisibility)
-      if not frame:IsShown() then
-        frame:Show()
-      end
-    end
-    
-    -- OPTIMIZATION: Skip desat if hooks are managing it
-    if frame._arcTargetDesat == nil then
-      if isReady then
-        frame._arcBypassDesatHook = true
-        if iconTex.SetDesaturation then
-          iconTex:SetDesaturation(0)
-        else
-          iconTex:SetDesaturated(false)
-        end
-        frame._arcBypassDesatHook = false
-        frame._arcTargetDesat = 0
-        -- Sync border to ready state (not desaturated)
-        ApplyBorderDesaturation(frame, 0)
-      else
-        -- Inactive state desaturation
-        frame._arcBypassDesatHook = true
-        local targetDesat = stateVisuals.cooldownDesaturate and 1 or 0
-        if targetDesat == 1 then
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(1)
-          else
-            iconTex:SetDesaturated(true)
-          end
-          ApplyBorderDesaturation(frame, 1)
-        else
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(0)
-          else
-            iconTex:SetDesaturated(false)
-          end
-          ApplyBorderDesaturation(frame, 0)
-        end
-        frame._arcBypassDesatHook = false
-        frame._arcTargetDesat = targetDesat
-      end
-    end
-    
-    -- OPTIMIZATION: Skip tint if hooks are managing it
-    if frame._arcTargetTint == nil then
-      local targetTintR, targetTintG, targetTintB = 1, 1, 1
-      if not isReady and stateVisuals.cooldownTint and stateVisuals.cooldownTintColor then
-        local col = stateVisuals.cooldownTintColor
-        targetTintR = col.r or 0.5
-        targetTintG = col.g or 0.5
-        targetTintB = col.b or 0.5
-      end
-      frame._arcTargetTint = string.format("%.2f,%.2f,%.2f", targetTintR, targetTintG, targetTintB)
-      iconTex:SetVertexColor(targetTintR, targetTintG, targetTintB)
-    end
-    
-    -- OPTIMIZATION: Skip glow if hooks are managing it
-    if frame._arcTargetGlow == nil then
-      if ShouldShowReadyGlow(stateVisuals, frame) and isReady then
-        frame._arcTargetGlow = true
-        ShowReadyGlow(frame, stateVisuals)
-      else
-        frame._arcTargetGlow = false
-        HideReadyGlow(frame)
-      end
-    end
-    return
-  end
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- AURA LOGIC (category 2/3) - non-secret auraInstanceID
-  -- ═══════════════════════════════════════════════════════════════════
-  if useAuraLogic then
-    local auraID = frame.auraInstanceID
-    local isReady = auraID and type(auraID) == "number" and auraID > 0
-    
-    -- OPTIMIZATION: Skip alpha calculation if hooks are managing it
-    -- OptimizedApplyIconVisuals sets _arcTargetAlpha on aura events
-    if frame._arcTargetAlpha == nil then
-      -- Calculate target alpha based on state
-      local targetAlpha
-      if isReady then
-        local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-        targetAlpha = effectiveReadyAlpha
-        -- Enable ready alpha enforcement if custom alpha is set
-        if effectiveReadyAlpha < 1.0 then
-          frame._arcEnforceReadyAlpha = true
-          frame._arcReadyAlphaValue = effectiveReadyAlpha
-        else
-          frame._arcEnforceReadyAlpha = false
-        end
-      else
-        -- Disable ready alpha enforcement for inactive state
-        frame._arcEnforceReadyAlpha = false
-        local cdAlpha = stateVisuals.cooldownAlpha
-        if cdAlpha <= 0 then
-          if ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
-            targetAlpha = 0.35  -- Options panel preview
-          else
-            targetAlpha = 0  -- Hidden via alpha
-          end
-        else
-          targetAlpha = cdAlpha
-        end
-      end
-      
-      frame._arcTargetAlpha = targetAlpha
-      frame._arcBypassFrameAlphaHook = true
-      frame:SetAlpha(targetAlpha)
-      if frame.Cooldown then frame.Cooldown:SetAlpha(targetAlpha) end
-      frame._arcBypassFrameAlphaHook = false
-      
-      -- Ensure frame is shown (alpha 0 handles invisibility)
-      if not frame:IsShown() then
-        frame:Show()
-      end
-    end
-    
-    -- OPTIMIZATION: Skip desat if hooks are managing it
-    if frame._arcTargetDesat == nil then
-      if isReady then
-        -- Ready state desaturation
-        frame._arcBypassDesatHook = true
-        if iconTex.SetDesaturation then
-          iconTex:SetDesaturation(0)
-        else
-          iconTex:SetDesaturated(false)
-        end
-        frame._arcBypassDesatHook = false
-        frame._arcTargetDesat = 0
-        ApplyBorderDesaturation(frame, 0)
-      else
-        -- Cooldown state desaturation
-        frame._arcBypassDesatHook = true
-        local targetDesat = stateVisuals.cooldownDesaturate and 1 or 0
-        if targetDesat == 1 then
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(1)
-          else
-            iconTex:SetDesaturated(true)
-          end
-          ApplyBorderDesaturation(frame, 1)
-        else
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(0)
-          else
-            iconTex:SetDesaturated(false)
-          end
-          ApplyBorderDesaturation(frame, 0)
-        end
-        frame._arcBypassDesatHook = false
-        frame._arcTargetDesat = targetDesat
-      end
-    end
-    
-    -- OPTIMIZATION: Skip tint if hooks are managing it
-    if frame._arcTargetTint == nil then
-      local targetTintR, targetTintG, targetTintB = 1, 1, 1
-      if not isReady and stateVisuals.cooldownTint and stateVisuals.cooldownTintColor then
-        local col = stateVisuals.cooldownTintColor
-        targetTintR = col.r or 0.5
-        targetTintG = col.g or 0.5
-        targetTintB = col.b or 0.5
-      end
-      frame._arcTargetTint = string.format("%.2f,%.2f,%.2f", targetTintR, targetTintG, targetTintB)
-      iconTex:SetVertexColor(targetTintR, targetTintG, targetTintB)
-    end
-    
-    -- OPTIMIZATION: Skip glow if hooks are managing it
-    if frame._arcTargetGlow == nil then
-      if ShouldShowReadyGlow(stateVisuals, frame) and isReady then
-        local threshold = stateVisuals.glowThreshold or 1.0
-        
-        if threshold < 1.0 and auraID then
-          -- Threshold enabled: use curve to control glow visibility
-          local auraType = stateVisuals.glowAuraType or "auto"
-          local unit = "player"
-          if auraType == "debuff" then
-            unit = "target"
-          elseif auraType == "auto" then
-            local cat = frame.category
-            if cat == 3 then unit = "target" end
-          end
-          
-          local durationObj = C_UnitAuras and C_UnitAuras.GetAuraDuration and C_UnitAuras.GetAuraDuration(unit, auraID)
-          if durationObj then
-            local thresholdCurve = GetGlowThresholdCurve(threshold)
-            if thresholdCurve then
-              local okG, glowAlpha = pcall(function()
-                return durationObj:EvaluateRemainingPercent(thresholdCurve)
-              end)
-              if okG and glowAlpha ~= nil then
-                SetGlowAlpha(frame, glowAlpha, stateVisuals)
-              else
-                ShowReadyGlow(frame, stateVisuals)
-              end
-            else
-              ShowReadyGlow(frame, stateVisuals)
-            end
-          else
-            ShowReadyGlow(frame, stateVisuals)
-          end
-        else
-          ShowReadyGlow(frame, stateVisuals)
-        end
-      else
-        HideReadyGlow(frame)
-      end
-      frame._arcTargetGlow = true
-    end
-    return
-  end
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- COOLDOWN LOGIC (category 0/1) - uses curves for secret-safe handling
-  -- ═══════════════════════════════════════════════════════════════════
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- IGNORE AURA OVERRIDE: Now handled by normal cooldown logic below
-  -- The SetCooldown hook handles swipe/animation override (pushing spell CD)
-  -- Alpha/desat/glow use the same curve logic as any other cooldown
-  -- useAuraLogic was already set to false above (line ~5501)
-  -- ═══════════════════════════════════════════════════════════════════
-  -- (Old duplicated auraActive block removed - falls through to normal cooldown curves)
-  
-  if not spellID then
-    -- No spell ID, assume ready
-    -- Reset preserveDurationText state
-    if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-    end
-    if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-    end
-    
-    -- CRITICAL FIX: Clear _arcTargetAlpha and use bypass flag
-    frame._arcTargetAlpha = nil
-    -- Enable ready alpha enforcement if custom alpha is set
-    local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-    if effectiveReadyAlpha < 1.0 then
-      frame._arcEnforceReadyAlpha = true
-      frame._arcReadyAlphaValue = effectiveReadyAlpha
-    else
-      frame._arcEnforceReadyAlpha = false
-    end
-    frame._arcBypassFrameAlphaHook = true
-    frame:SetAlpha(effectiveReadyAlpha)
-    frame._arcBypassFrameAlphaHook = false
-    frame:Show()
-    frame._arcBypassDesatHook = true
-    frame._arcForceDesatValue = nil
-    if iconTex.SetDesaturation then
-      iconTex:SetDesaturation(0)
-    else
-      iconTex:SetDesaturated(false)
-    end
-    frame._arcBypassDesatHook = false
-    if ShouldShowReadyGlow(stateVisuals, frame) then
-      ShowReadyGlow(frame, stateVisuals)
-    else
-      HideReadyGlow(frame)
-    end
-    return
-  end
-  
-  -- Get cooldown state (now includes charge spell detection)
-  local isOnGCD, durationObj, isChargeSpell, chargeDurObj = GetSpellCooldownState(spellID)
-  
-  -- For CHARGE SPELLS: Use chargeDurObj for alpha/glow curves
-  -- This properly tracks recharge state even when charges are available
-  local effectiveDurObj = isChargeSpell and chargeDurObj or durationObj
-  
-  -- For DESAT: Use same effectiveDurObj (charge spells use chargeDurObj)
-  local desatDurObj = effectiveDurObj
-  
-  -- Ensure curves are initialized
-  InitCooldownCurves()
-  
-  -- GCD Filter for NORMAL SPELLS: if ONLY on GCD, treat as ready
-  -- For CHARGE SPELLS: GCD is already filtered by using chargeDurObj
-  -- EXCEPTION: If glowWhileChargesAvailable is ON, we need GCD filter for charge spells too
-  if not isChargeSpell and isOnGCD then
-    -- Reset preserveDurationText state
-    if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-    end
-    if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-    end
-    
-    -- CRITICAL FIX: Clear _arcTargetAlpha and use bypass flag
-    frame._arcTargetAlpha = nil
-    -- Enable ready alpha enforcement if custom alpha is set
-    local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-    if effectiveReadyAlpha < 1.0 then
-      frame._arcEnforceReadyAlpha = true
-      frame._arcReadyAlphaValue = effectiveReadyAlpha
-    else
-      frame._arcEnforceReadyAlpha = false
-    end
-    frame._arcBypassFrameAlphaHook = true
-    frame:SetAlpha(effectiveReadyAlpha)
-    frame._arcBypassFrameAlphaHook = false
-    frame:Show()
-    frame._arcBypassDesatHook = true
-    frame._arcForceDesatValue = nil
-    if iconTex.SetDesaturation then
-      iconTex:SetDesaturation(0)
-    else
-      iconTex:SetDesaturated(false)
-    end
-    frame._arcBypassDesatHook = false
-    
-    -- DON'T use Clear() - it causes flicker loop with CDM!
-    -- Instead, just hide the swipe visually
-    if frame.Cooldown then
-      -- Only hide swipe if noGCDSwipe is enabled
-      if frame._arcNoGCDSwipeEnabled then
-        frame._arcBypassSwipeHook = true
-        frame.Cooldown:SetDrawSwipe(false)
-        frame.Cooldown:SetDrawEdge(false)
-        frame._arcBypassSwipeHook = false
-      end
-    end
-    
-    if ShouldShowReadyGlow(stateVisuals, frame) then
-      ShowReadyGlow(frame, stateVisuals)
-    else
-      HideReadyGlow(frame)
-    end
-    
-    -- BORDER: Ready state - sync to non-desaturated
-    ApplyBorderDesaturation(frame, 0)
-    return
-  end
-  
-  -- GCD Filter for CHARGE SPELLS with glowWhileChargesAvailable:
-  -- When this toggle is ON, we use cooldownDuration for glow which needs GCD filtering
-  if isChargeSpell and isOnGCD and stateVisuals.glowWhileChargesAvailable then
-    -- Reset preserveDurationText state
-    if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-    end
-    if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-      if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-    end
-    
-    -- CRITICAL FIX: Clear _arcTargetAlpha and use bypass flag
-    frame._arcTargetAlpha = nil
-    -- Enable ready alpha enforcement if custom alpha is set
-    local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-    if effectiveReadyAlpha < 1.0 then
-      frame._arcEnforceReadyAlpha = true
-      frame._arcReadyAlphaValue = effectiveReadyAlpha
-    else
-      frame._arcEnforceReadyAlpha = false
-    end
-    frame._arcBypassFrameAlphaHook = true
-    frame:SetAlpha(effectiveReadyAlpha)
-    frame._arcBypassFrameAlphaHook = false
-    frame:Show()
-    frame._arcBypassDesatHook = true
-    frame._arcForceDesatValue = nil
-    if iconTex.SetDesaturation then
-      iconTex:SetDesaturation(0)
-    else
-      iconTex:SetDesaturated(false)
-    end
-    frame._arcBypassDesatHook = false
-    
-    -- Show glow during GCD if enabled (ready state)
-    if ShouldShowReadyGlow(stateVisuals, frame) then
-      ShowReadyGlow(frame, stateVisuals)
-    else
-      HideReadyGlow(frame)
-    end
-    
-    -- BORDER: GCD/ready state - sync to non-desaturated
-    ApplyBorderDesaturation(frame, 0)
-    return
-  end
-  
-  -- Apply using curves
-  frame:Show()
-  
-  -- waitForNoCharges: Apply on-CD visual when 0 charges left (for charge spells)
-  -- METHOD 2: Use isOnGCD from tracked spell + cooldownDuration curve
-  -- 
-  -- Key insight: isOnGCD from C_Spell.GetSpellCooldown(spellID) is NeverSecret
-  -- When isOnGCD=true → FREEZE (show ready state to hide phantom CD)
-  -- When isOnGCD=false → Apply curve to cooldownDuration (shows actual cooldown state)
-  --
-  -- This naturally filters phantom CDs because:
-  -- - During phantom CD: isOnGCD is still true → we FREEZE
-  -- - After GCD ends: cooldownDuration shows real state (ready or actual CD)
-  if isChargeSpell and stateVisuals.waitForNoCharges then
-    -- Check isOnGCD from the TRACKED SPELL (NeverSecret!)
-    if isOnGCD then
-      -- FREEZE during GCD - show as ready (don't dim)
-      -- This hides the phantom CD that would otherwise cause flicker
-      -- CRITICAL FIX: Clear _arcTargetAlpha and use bypass flag
-      frame._arcTargetAlpha = nil
-      -- Enable ready alpha enforcement if custom alpha is set
-      local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-      if effectiveReadyAlpha < 1.0 then
-        frame._arcEnforceReadyAlpha = true
-        frame._arcReadyAlphaValue = effectiveReadyAlpha
-      else
-        frame._arcEnforceReadyAlpha = false
-      end
-      frame._arcBypassFrameAlphaHook = true
-      frame:SetAlpha(effectiveReadyAlpha)
-      frame._arcBypassFrameAlphaHook = false
-      
-      -- Reset preserveDurationText state during GCD
-      if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-        if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-      end
-      if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-        if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-      end
-      
-      -- Clear desat during GCD
-      frame._arcBypassDesatHook = true
-      frame._arcForceDesatValue = nil
-      if iconTex.SetDesaturation then
-        iconTex:SetDesaturation(0)
-      else
-        iconTex:SetDesaturated(false)
-      end
-      frame._arcBypassDesatHook = false
-      -- Sync border to non-desaturated
-      ApplyBorderDesaturation(frame, 0)
-      
-      -- GLOW during GCD: Respect glowWhileChargesAvailable setting
-      -- - glowWhileChargesAvailable OFF: Only glow when ALL charges ready (chargeDurObj = 0%)
-      -- - glowWhileChargesAvailable ON: Glow while ANY charge available (always during GCD since we're in waitForNoCharges)
-      if ShouldShowReadyGlow(stateVisuals, frame) then
-        if stateVisuals.glowWhileChargesAvailable then
-          -- Glow while any charge available - show glow during GCD
-          ShowReadyGlow(frame, stateVisuals)
-        elseif chargeDurObj then
-          -- Only glow when ALL charges ready - use curve
-          InitCooldownCurves()
-          if CooldownCurves and CooldownCurves.BinaryInv then
-            local okG, glowAlpha = pcall(function()
-              return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-            end)
-            if okG and glowAlpha ~= nil then
-              SetGlowAlpha(frame, glowAlpha, stateVisuals)
-            end
-          end
-        else
-          HideReadyGlow(frame)
-        end
-      else
-        HideReadyGlow(frame)
-      end
-    else
-      -- isOnGCD is false - apply curve to cooldownDuration!
-      -- durationObj comes from C_Spell.GetSpellCooldownDuration(spellID)
-      -- This properly reflects: ready (0%) or actual cooldown (>0%)
-      -- Disable ready alpha enforcement - curve handles alpha transitions
-      frame._arcEnforceReadyAlpha = false
-      local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-      local alphaCurve = GetTwoStateAlphaCurve(effectiveReadyAlpha, stateVisuals.cooldownAlpha)
-      
-      if alphaCurve and durationObj then
-        local okA, alphaResult = pcall(function()
-          return durationObj:EvaluateRemainingPercent(alphaCurve)
-        end)
-        if okA and alphaResult ~= nil then
-          -- Store target alpha so hook can enforce it against CDM overrides
-          frame._arcTargetAlpha = alphaResult
-          frame._arcBypassFrameAlphaHook = true
-          -- SetAlpha accepts secret values! Only set on parent frame
-          frame:SetAlpha(alphaResult)
-          frame._arcBypassFrameAlphaHook = false
-          
-          -- BORDER: Sync border color based on cooldown state (secret-safe)
-          ApplyBorderDesaturationFromDuration(frame, durationObj)
-          
-          -- preserveDurationText: Make text elements ignore parent alpha when dimmed
-          if stateVisuals.preserveDurationText then
-            if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-              frame._arcCooldownText:SetIgnoreParentAlpha(true)
-              frame._arcCooldownText:SetAlpha(1)
-            end
-            if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-              frame._arcChargeText:SetIgnoreParentAlpha(true)
-              frame._arcChargeText:SetAlpha(1)
-            end
-            if frame.Cooldown and frame.Cooldown.Text and frame.Cooldown.Text.SetIgnoreParentAlpha then
-              frame.Cooldown.Text:SetIgnoreParentAlpha(true)
-              frame.Cooldown.Text:SetAlpha(1)
-            end
-          else
-            if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-              if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-            end
-            if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-              if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-            end
-            if frame.Cooldown and frame.Cooldown.Text and frame.Cooldown.Text.SetIgnoreParentAlpha then
-              if not frame._arcSwipeWaitForNoCharges then frame.Cooldown.Text:SetIgnoreParentAlpha(false) end
-            end
-          end
-        end
-      end
-      
-      -- DESATURATION for waitForNoCharges - also use cooldownDuration
-      -- CRITICAL FIX: Don't store curve result - let curve drive the transition
-      if stateVisuals.cooldownDesaturate and CooldownCurves.Binary and durationObj then
-        frame._arcForceDesatValue = nil
-        local okD, desatResult = pcall(function()
-          return durationObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-        end)
-        if okD and desatResult ~= nil then
-          frame._arcBypassDesatHook = true
-          if iconTex.SetDesaturation then
-            iconTex:SetDesaturation(desatResult)
-          end
-          frame._arcBypassDesatHook = false
-          -- Sync border using curve-based color (secret-safe)
-          ApplyBorderDesaturationFromDuration(frame, durationObj)
-        end
-      elseif stateVisuals.noDesaturate then
-        frame._arcForceDesatValue = 0
-        frame._arcBypassDesatHook = true
-        if iconTex.SetDesaturation then
-          iconTex:SetDesaturation(0)
-        else
-          iconTex:SetDesaturated(false)
-        end
-        frame._arcBypassDesatHook = false
-        -- Sync border to non-desaturated
-        ApplyBorderDesaturation(frame, 0)
-      else
-        frame._arcForceDesatValue = nil
-      end
-      
-      -- NOTE: Color tint is now handled purely via OutOfRange hooks
-      -- When CDM shows OutOfRange (red tint), our hooks push white to counteract
-      -- No constant tint application needed here
-      
-      -- GLOW: For waitForNoCharges, decide which duration to use:
-      -- Default: Use chargeDurObj - glow only when ALL charges ready
-      -- With glowWhileChargesAvailable: Use durationObj - glow while any charge available
-      if ShouldShowReadyGlow(stateVisuals, frame) then
-        -- Check if preview mode is forcing glow
-        local isPreview = ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsGlowPreviewActive and
-                          frame.cooldownID and ns.CDMEnhanceOptions.IsGlowPreviewActive(frame.cooldownID)
-        if isPreview then
-          -- Preview mode: show glow at full alpha regardless of state
-          ShowReadyGlow(frame, stateVisuals)
-        elseif CooldownCurves.BinaryInv then
-          if stateVisuals.glowWhileChargesAvailable then
-            -- glowWhileChargesAvailable ON: Use durationObj (GetSpellCooldownDuration)
-            -- Shows glow while ANY charge is available (durationObj = 0%)
-            -- Hides glow when ALL charges consumed (durationObj > 0%)
-            -- BUT: GCD shows in durationObj as >0%, need to filter it out
-            if isOnGCD then
-              -- During GCD - keep glow at full (GCD is not a real cooldown)
-              SetGlowAlpha(frame, 1.0, stateVisuals)
-            elseif durationObj then
-              -- Not on GCD - use curve on durationObj
-              local okG, glowAlpha = pcall(function()
-                return durationObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-              end)
-              if okG and glowAlpha ~= nil then
-                SetGlowAlpha(frame, glowAlpha, stateVisuals)
-              end
-            end
-          else
-            -- glowWhileChargesAvailable OFF (default): Use chargeDurObj
-            -- Shows glow only when ALL charges ready (chargeDurObj = 0%)
-            -- Hides glow when recharging (chargeDurObj > 0%)
-            -- chargeDurObj doesn't include GCD, so no filtering needed
-            if chargeDurObj then
-              local okG, glowAlpha = pcall(function()
-                return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-              end)
-              if okG and glowAlpha ~= nil then
-                SetGlowAlpha(frame, glowAlpha, stateVisuals)
-              end
-            end
-          end
-        end
-      else
-        HideReadyGlow(frame)
-      end
-    end
-    
-    -- Let SetCooldown hook handle animation, swipe, edge, duration text, charge text
-    -- We only handle alpha/desat/glow here
-    return
-  elseif effectiveDurObj and CooldownCurves.initialized then
-    -- ═══════════════════════════════════════════════════════════════════
-    -- ALPHA: Use custom curve for ready→cooldown alpha transition
-    -- ApplyCooldownStateVisuals handles ALL alpha/desat, SetCooldown hook only handles swipe display
-    -- Disable ready alpha enforcement - curve handles alpha transitions
-    -- ═══════════════════════════════════════════════════════════════════
-    frame._arcEnforceReadyAlpha = false
-    local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-    local alphaCurve = GetTwoStateAlphaCurve(effectiveReadyAlpha, stateVisuals.cooldownAlpha)
-    if alphaCurve then
-      local okA, alphaResult = pcall(function()
-        return effectiveDurObj:EvaluateRemainingPercent(alphaCurve)
-      end)
-      if okA and alphaResult ~= nil then
-        -- Store target alpha so hook can enforce it against CDM overrides
-        frame._arcTargetAlpha = alphaResult
-        frame._arcBypassFrameAlphaHook = true
-        -- Apply alpha to PARENT frame
-        frame:SetAlpha(alphaResult)
-        frame._arcBypassFrameAlphaHook = false
-        
-        -- For charge spells with noGCDSwipe: DON'T set Cooldown frame alpha!
-        -- The SetCooldown hook controls Cooldown alpha for swipe visibility
-        -- For normal spells or when noGCDSwipe is off: set Cooldown alpha
-        local skipCooldownAlpha = isChargeSpell and frame._arcNoGCDSwipeEnabled
-        local preserveText = stateVisuals.preserveDurationText
-        if frame.Cooldown and not skipCooldownAlpha then
-          if preserveText then
-            frame.Cooldown:SetAlpha(1)  -- Keep Cooldown at full alpha for text
-          else
-            frame.Cooldown:SetAlpha(alphaResult)
-          end
-        end
-        
-        -- preserveDurationText: Make text elements ignore parent alpha
-        if preserveText then
-          -- Use SetIgnoreParentAlpha so text stays visible when frame is dimmed
-          if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-            frame._arcCooldownText:SetIgnoreParentAlpha(true)
-            frame._arcCooldownText:SetAlpha(1)
-          end
-          if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-            frame._arcChargeText:SetIgnoreParentAlpha(true)
-            frame._arcChargeText:SetAlpha(1)
-          end
-          if frame.Cooldown and frame.Cooldown.Text and frame.Cooldown.Text.SetIgnoreParentAlpha then
-            frame.Cooldown.Text:SetIgnoreParentAlpha(true)
-            frame.Cooldown.Text:SetAlpha(1)
-          end
-        else
-          -- Reset: text follows parent alpha again
-          if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-            if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-          end
-          if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-            if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-          end
-          if frame.Cooldown and frame.Cooldown.Text and frame.Cooldown.Text.SetIgnoreParentAlpha then
-            if not frame._arcSwipeWaitForNoCharges then frame.Cooldown.Text:SetIgnoreParentAlpha(false) end
-          end
-        end
-      end
-    end
-    
-    -- DESATURATION handling
-    -- - cooldownDesaturate=true → apply desaturation via curve
-    -- - noDesaturate=true → block CDM's default desat, force to 0
-    -- - neither → let CDM handle it (don't touch)
-    if stateVisuals.cooldownDesaturate and CooldownCurves.Binary then
-      local okD, desatResult = pcall(function()
-        return desatDurObj:EvaluateRemainingPercent(CooldownCurves.Binary)
-      end)
-      if okD and desatResult ~= nil then
-        frame._arcForceDesatValue = nil
-        frame._arcBypassDesatHook = true
-        if iconTex.SetDesaturation then
-          iconTex:SetDesaturation(desatResult)
-        end
-        frame._arcBypassDesatHook = false
-        -- Sync border
-        ApplyBorderDesaturationFromDuration(frame, desatDurObj)
-      end
-    elseif stateVisuals.noDesaturate then
-      -- Explicitly block CDM's default desaturation
-      frame._arcForceDesatValue = 0
-      frame._arcBypassDesatHook = true
-      if iconTex.SetDesaturation then
-        iconTex:SetDesaturation(0)
-      else
-        iconTex:SetDesaturated(false)
-      end
-      frame._arcBypassDesatHook = false
-      -- Sync border to non-desaturated (matching icon)
-      ApplyBorderDesaturation(frame, 0)
-    else
-      -- Let CDM handle desaturation (clear our forced value)
-      frame._arcForceDesatValue = nil
-    end
-    
-    -- NOTE: Color tint is now handled purely via OutOfRange hooks
-    -- When CDM shows OutOfRange (red tint), our hooks push white to counteract
-    -- No constant tint application needed here
-    
-    -- BORDER: Sync border color based on cooldown state (when followDesaturation enabled)
-    -- Skip if noDesaturate already synced the border to non-desaturated
-    if not stateVisuals.noDesaturate then
-      ApplyBorderDesaturationFromDuration(frame, effectiveDurObj)
-    end
-    
-    -- GLOW: Use curve-based alpha (secret-safe!)
-    -- BinaryInv: returns 1 when ready (0% remaining), 0 when on CD
-    -- For charge spells: default uses chargeDurObj (all charges ready)
-    -- With glowWhileChargesAvailable: use durationObj (any charge available)
-    if ShouldShowReadyGlow(stateVisuals, frame) then
-      -- Check if preview mode is forcing glow
-      local isPreview = ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsGlowPreviewActive and
-                        frame.cooldownID and ns.CDMEnhanceOptions.IsGlowPreviewActive(frame.cooldownID)
-      if isPreview then
-        -- Preview mode: show glow at full alpha regardless of state
-        ShowReadyGlow(frame, stateVisuals)
-      elseif CooldownCurves.BinaryInv then
-        -- Handle charge spell glow based on glowWhileChargesAvailable setting
-        if isChargeSpell then
-          if stateVisuals.glowWhileChargesAvailable then
-            -- glowWhileChargesAvailable ON: Use durationObj (GetSpellCooldownDuration)
-            -- Shows glow while ANY charge is available (durationObj = 0%)
-            -- Hides glow when ALL charges consumed (durationObj > 0%)
-            -- durationObj includes GCD, need to filter it out
-            if isOnGCD then
-              -- During GCD - keep glow at full (GCD is not a real cooldown)
-              SetGlowAlpha(frame, 1.0, stateVisuals)
-            elseif durationObj then
-              -- Not on GCD - use curve on durationObj
-              local okG, glowAlpha = pcall(function()
-                return durationObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-              end)
-              if okG and glowAlpha ~= nil then
-                SetGlowAlpha(frame, glowAlpha, stateVisuals)
-              end
-            end
-          else
-            -- glowWhileChargesAvailable OFF (default): Use chargeDurObj (GetSpellChargeDuration)
-            -- Shows glow only when ALL charges ready (chargeDurObj = 0%)
-            -- Hides glow when recharging (chargeDurObj > 0%)
-            -- chargeDurObj doesn't include GCD, so no filtering needed
-            if chargeDurObj then
-              local okG, glowAlpha = pcall(function()
-                return chargeDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-              end)
-              if okG and glowAlpha ~= nil then
-                SetGlowAlpha(frame, glowAlpha, stateVisuals)
-              end
-            end
-          end
-        else
-          -- Normal spell (not charge): use effectiveDurObj
-          if effectiveDurObj then
-            local okG, glowAlpha = pcall(function()
-              return effectiveDurObj:EvaluateRemainingPercent(CooldownCurves.BinaryInv)
-            end)
-            if okG and glowAlpha ~= nil then
-              SetGlowAlpha(frame, glowAlpha, stateVisuals)
-            end
-          end
-        end
-      end
-    else
-      HideReadyGlow(frame)
-    end
-    
-    return
-  end
-  
-  -- No data, assume ready
-  -- Reset preserveDurationText state
-  if frame._arcCooldownText and frame._arcCooldownText.SetIgnoreParentAlpha then
-    if not frame._arcSwipeWaitForNoCharges then frame._arcCooldownText:SetIgnoreParentAlpha(false) end
-  end
-  if frame._arcChargeText and frame._arcChargeText.SetIgnoreParentAlpha then
-    if not frame._arcSwipeWaitForNoCharges then frame._arcChargeText:SetIgnoreParentAlpha(false) end
-  end
-  
-  -- Apply ready state visuals
-  -- CRITICAL FIX: Clear _arcTargetAlpha and use bypass flag so hook doesn't re-apply old value
-  frame._arcTargetAlpha = nil
-  -- Enable ready alpha enforcement if custom alpha is set
-  local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-  if effectiveReadyAlpha < 1.0 then
-    frame._arcEnforceReadyAlpha = true
-    frame._arcReadyAlphaValue = effectiveReadyAlpha
-  else
-    frame._arcEnforceReadyAlpha = false
-  end
-  frame._arcBypassFrameAlphaHook = true
-  frame:SetAlpha(effectiveReadyAlpha)
-  frame._arcBypassFrameAlphaHook = false
-  
-  -- Clear desaturation
-  frame._arcForceDesatValue = nil
-  frame._arcBypassDesatHook = true
-  if iconTex.SetDesaturation then
-    iconTex:SetDesaturation(0)
-  else
-    iconTex:SetDesaturated(false)
-  end
-  frame._arcBypassDesatHook = false
-  
-  if ShouldShowReadyGlow(stateVisuals, frame) then
-    ShowReadyGlow(frame, stateVisuals)
-  else
-    HideReadyGlow(frame)
-  end
-  
-  -- BORDER: Ready state - sync to non-desaturated
-  ApplyBorderDesaturation(frame, 0)
+  -- Stub: CooldownState.lua replaces this at load time
 end
+
 
 -- Export state visual functions
 ns.CDMEnhance.ApplyCooldownStateVisuals = ApplyCooldownStateVisuals
@@ -6761,8 +6849,140 @@ ns.CDMEnhance.GetEffectiveStateVisuals = GetEffectiveStateVisuals
 ns.CDMEnhance.ShowReadyGlow = ShowReadyGlow
 ns.CDMEnhance.HideReadyGlow = HideReadyGlow
 ns.CDMEnhance.SetGlowAlpha = SetGlowAlpha
-ns.CDMEnhance.EnsureGlowHooked = EnsureGlowHooked
 ns.CDMEnhance.ShouldShowReadyGlow = ShouldShowReadyGlow
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- AURA ACTIVE GLOW (for cooldown frames when their associated aura is up)
+-- Uses dedicated key "ArcUI_AuraGlow" to avoid conflicts with ready/proc glows.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- ═══════════════════════════════════════════════════════════════════
+-- AURA ACTIVE GLOW — owned by ArcUI_CooldownState.lua for cooldown frames
+-- CDMEnhance forwards through ns.CooldownState (set when CooldownState loads).
+-- Stub here so any early callers before CooldownState loads don't crash.
+-- ═══════════════════════════════════════════════════════════════════
+
+ShowAuraActiveGlow = function(frame, cfg)
+  if ns.CooldownState and ns.CooldownState.ShowAuraActiveGlow then
+    ns.CooldownState.ShowAuraActiveGlow(frame, cfg)
+  end
+end
+
+HideAuraActiveGlow = function(frame)
+  if ns.CooldownState and ns.CooldownState.HideAuraActiveGlow then
+    ns.CooldownState.HideAuraActiveGlow(frame)
+  end
+end
+
+local function ShouldShowAuraActiveGlow(auraActiveCfg, frame, isReady)
+  if ns.CooldownState and ns.CooldownState.ShouldShowAuraActiveGlow then
+    return ns.CooldownState.ShouldShowAuraActiveGlow(auraActiveCfg, frame, isReady)
+  end
+  return false
+end
+
+-- Exports: point at CooldownState (set when it loads).
+-- Stub closures above ensure early callers are safe before CooldownState loads.
+ns.CDMEnhance.ShowAuraActiveGlow       = ShowAuraActiveGlow
+ns.CDMEnhance.HideAuraActiveGlow       = HideAuraActiveGlow
+ns.CDMEnhance.ShouldShowAuraActiveGlow = ShouldShowAuraActiveGlow
+
+-- RELAY: Make the local a dynamic lookup through ns.CDMEnhance
+-- When ArcUI_CooldownState.lua loads, it overwrites ns.CDMEnhance.ApplyCooldownStateVisuals
+-- with the refactored version. This relay ensures all 8+ internal call sites in this file
+-- automatically route to the new implementation without individual changes.
+ApplyCooldownStateVisuals = function(frame, cfg, normalAlpha, stateVisuals)
+  -- AURA-EVENT-DRIVEN ROUTING: True aura frames (cfg._isAura, totems) with event hooks
+  -- are owned by OptimizedApplyIconVisuals which checks HasAuraInstanceID for live state.
+  -- CooldownState evaluates spell cooldown state (not aura presence) and would set wrong alpha.
+  -- Cooldown frames with wasSetFromAura still need CooldownState (ReadCooldownState sub-path).
+  if frame and not frame._arcIgnoreAuraOverride then
+    local frameCfg = cfg or GetEffectiveIconSettingsForFrame(frame)
+    if frameCfg and (frameCfg._isAura or (frame.totemData ~= nil and not frame._arcCooldownEventDriven)) then
+      -- True aura/totem frame — always route to UpdateAuraFrame, never CooldownState.
+      -- Gate on cfg._isAura alone (not _arcAuraEventDriven) so alpha/preview always apply
+      -- even during the brief window before AuraFrames sets _arcAuraEventDriven.
+      frame._arcLastOptimizedCall = nil
+      frame._arcLastAuraActive = nil
+      if ns.CDMEnhance.OptimizedApplyIconVisuals then
+        ns.CDMEnhance.OptimizedApplyIconVisuals(frame)
+      end
+      if ns.CustomLabel and ns.CustomLabel.UpdateVisibility then
+        ns.CustomLabel.UpdateVisibility(frame)
+      end
+      if ns.CDMSpellUsability and ns.CDMSpellUsability.UpdateGlow then
+        ns.CDMSpellUsability.UpdateGlow(frame, frameCfg)
+      end
+      return
+    end
+  end
+  local result = ns.CDMEnhance.ApplyCooldownStateVisuals(frame, cfg, normalAlpha, stateVisuals)
+  -- Update custom label visibility on cooldown state change
+  if ns.CustomLabel and ns.CustomLabel.UpdateVisibility then
+    ns.CustomLabel.UpdateVisibility(frame)
+  end
+  -- Update usable glow overlay for CDM frames
+  if ns.CDMSpellUsability and ns.CDMSpellUsability.UpdateGlow then
+    ns.CDMSpellUsability.UpdateGlow(frame, cfg)
+  end
+  return result
+end
+
+-- ═══════════════════════════════════════════════════════════════════
+-- EVENT-DRIVEN COOLDOWN STATE UPDATE
+--
+-- Called from:
+--   1. SPELL_UPDATE_COOLDOWN → EnforceReadyGlow loop
+--   2. Shadow OnCooldownDone → natural timer expiry (via DispatchAfterShadowUpdate)
+--   3. Initial enhancement (deferred C_Timer.After(0))
+--   4. Internal dispatchers (glow restart, etc.)
+--
+-- Feeds shadow then explicitly calls ApplyCooldownStateVisuals.
+-- ═══════════════════════════════════════════════════════════════════
+function ns.CDMEnhance.OnCooldownEvent(frame, fromTicker, skipIdle, forceVisuals)
+  if not frame then return end
+  if frame._arcConfig or frame._arcAuraID then return end
+  if not cachedCDMGroupsEnabled then return end
+  if ns.CDMEnhance.IsFrameHiddenByBar and ns.CDMEnhance.IsFrameHiddenByBar(frame) then return end
+  if ns.CDMGroups then
+    if ns.CDMGroups.specChangeInProgress or ns.CDMGroups._pendingSpecChange then return end
+    if ns.CDMGroups._restorationProtectionEnd and GetTime() < ns.CDMGroups._restorationProtectionEnd then return end
+  end
+
+  -- SPELL OVERRIDE DETECTION: CDM can swap overrideSpellID on a frame mid-session
+  -- (e.g. Surging Totem 444995 → Retract 1221348 → back). The per-frame event listener
+  -- uses _arcCachedSpellID which can be stale. Detect the swap here and invalidate
+  -- so the next event feed picks up the correct spell.
+  if ns.CooldownState then
+    local cfg = GetEffectiveIconSettingsForFrame(frame)
+    if cfg then
+      local currentOverride = frame.cooldownInfo
+                              and (frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID)
+      local fedSpell = frame._arcShadowFedSpellID
+      if currentOverride and fedSpell and currentOverride ~= fedSpell then
+        frame._arcLastShadowShown  = nil
+        frame._arcLastChargeShown  = nil
+        frame._arcShadowFedSpellID = nil
+        -- Feed immediately so the new spell's state is applied now, not on next event
+        ns.CooldownState.FeedShadow(frame, cfg)
+        ApplyCooldownStateVisuals(frame, cfg)
+      end
+    end
+  end
+
+  -- SWIPE ENFORCEMENT: re-apply what DecideAndApplySwipeEdge last decided.
+  -- CDM writes SetDrawSwipe/SetDrawEdge on its own update cycle which can
+  -- clobber our value. This is the single place that re-enforces it.
+  local cd = frame.Cooldown
+  if cd then
+    if frame._arcDesiredSwipe ~= nil then
+      frame._arcBypassSwipeHook = true
+      cd:SetDrawSwipe(frame._arcDesiredSwipe)
+      cd:SetDrawEdge(frame._arcDesiredEdge)
+      frame._arcBypassSwipeHook = false
+    end
+  end
+end
 
 -- Export font helper functions (for Arc Auras stack text styling)
 ns.CDMEnhance.GetFontPath = GetFontPath
@@ -6777,66 +6997,38 @@ function ns.CDMEnhance.ShowProcGlowPreview(cdID)
   local cfg = GetIconSettings(cdID)
   local glowCfg = cfg and cfg.procGlow
   
-  local glowType = glowCfg and glowCfg.glowType or "default"
-  local color = glowCfg and glowCfg.color
-  local r, g, b = color and color.r or 1, color and color.g or 0.85, color and color.b or 0.1
-  local alpha = glowCfg and glowCfg.alpha or 1.0
+  local originalType = glowCfg and glowCfg.glowType or "proc"
+  local glowType = originalType
+  -- "default" now uses "proc" (LCG ProcGlow) instead of CDM's SpellActivationAlert
+  if glowType == "default" then glowType = "proc" end
+  
+  -- nil color for "default" with no user color = LCG native golden texture
+  local userColor = glowCfg and glowCfg.color
+  local colorOpt = nil
+  if userColor then
+    colorOpt = {userColor.r or 1, userColor.g or 0.85, userColor.b or 0.1, glowCfg and glowCfg.alpha or 1.0}
+  elseif originalType ~= "default" then
+    colorOpt = {0.95, 0.95, 0.32, glowCfg and glowCfg.alpha or 1.0}
+  end
   local scale = glowCfg and glowCfg.scale or 1.0
-  local speed = glowCfg and glowCfg.speed or 0.25
-  local lines = glowCfg and glowCfg.lines or 8
-  local thickness = glowCfg and glowCfg.thickness or 2
-  local particles = glowCfg and glowCfg.particles or 4
-  local xOffset = -(cfg and cfg.padding or 0)
-  local yOffset = xOffset
-  
-  local colorTbl = {r, g, b, alpha}
-  
-  -- Stop any existing preview glow
-  StopAllGlows(frame, "ArcUI_ProcPreview")
-  
-  if glowType == "default" then
-    -- DEFAULT: Show CDM's SpellActivationAlert for preview
-    -- DON'T touch size or color - let CDM handle it natively
-    if frame.SpellActivationAlert then
-      local alert = frame.SpellActivationAlert
-      -- Just show the alert - CDM handles sizing
-      alert:Show()
-      -- Start the loop animation manually for preview
-      if alert.ProcLoopFlipbook then
-        alert.ProcLoopFlipbook:Show()
-      end
-      if alert.ProcLoop and not alert.ProcLoop:IsPlaying() then
-        alert.ProcLoop:Play()
-      end
-    end
-  elseif glowType == "pixel" then
-    if not LCG then return end
-    pcall(LCG.PixelGlow_Start, frame, colorTbl, lines, speed, nil, thickness, xOffset, yOffset, true, "ArcUI_ProcPreview")
-  elseif glowType == "autocast" then
-    if not LCG then return end
-    pcall(LCG.AutoCastGlow_Start, frame, colorTbl, particles, speed, scale, xOffset, yOffset, "ArcUI_ProcPreview")
-  elseif glowType == "button" then
-    if not LCG then return end
-    pcall(LCG.ButtonGlow_Start, frame, colorTbl, speed)
-  else -- proc
-    if not LCG then return end
-    pcall(LCG.ProcGlow_Start, frame, {
-      color = colorTbl,
+  local glowOffset = -(cfg and cfg.padding or 0)
+
+  if ns.Glows then
+    ns.Glows.Start(frame, "ArcUI_ProcPreview", glowType, {
+      color = colorOpt,
+      scale = scale,
+      frequency = glowCfg and glowCfg.speed or 0.25,
+      lines = glowCfg and glowCfg.lines or 8,
+      thickness = glowCfg and glowCfg.thickness or 2,
+      particles = glowCfg and glowCfg.particles or 4,
+      xOffset = glowOffset + (glowCfg and glowCfg.xOffset or 0),
+      yOffset = glowOffset + (glowCfg and glowCfg.yOffset or 0),
+      translateX = glowCfg and glowCfg.translateX or 0,
+      translateY = glowCfg and glowCfg.translateY or 0,
+      strata = (not (glowCfg and glowCfg.strata) or glowCfg.strata == "inherit") and "MEDIUM" or glowCfg.strata,
+      frameLevel = (glowCfg and glowCfg.frameLevel) or ((not (glowCfg and glowCfg.strata) or glowCfg.strata == "inherit") and 1 or nil),
       startAnim = true,
-      xOffset = xOffset,
-      yOffset = yOffset,
-      key = "ArcUI_ProcPreview"
     })
-    -- Set intensity directly on child textures (ProcGlow vertex color alpha doesn't work well with flipbook)
-    local glowFrame = frame["_ProcGlowArcUI_ProcPreview"]
-    if glowFrame then
-      if glowFrame.ProcLoop then
-        glowFrame.ProcLoop:SetAlpha(alpha)
-      end
-      if glowFrame.ProcStart then
-        glowFrame.ProcStart:SetAlpha(alpha)
-      end
-    end
   end
   
   frame._arcProcPreviewActive = true
@@ -6849,24 +7041,9 @@ function ns.CDMEnhance.HideProcGlowPreview(cdID)
   if not data or not data.frame then return end
   
   local frame = data.frame
-  local previewType = frame._arcProcPreviewType or "default"
   
-  -- Stop LCG glows
-  StopAllGlows(frame, "ArcUI_ProcPreview")
-  
-  -- For "default" type, also hide CDM's alert
-  if previewType == "default" and frame.SpellActivationAlert then
-    local alert = frame.SpellActivationAlert
-    -- Stop animations
-    if alert.ProcLoop and alert.ProcLoop:IsPlaying() then
-      alert.ProcLoop:Stop()
-    end
-    if alert.ProcStartAnim and alert.ProcStartAnim:IsPlaying() then
-      alert.ProcStartAnim:Stop()
-    end
-    -- Hide the alert
-    alert:Hide()
-    -- No need to reset colors - we don't modify them for "default" type
+  if ns.Glows then
+    ns.Glows.Stop(frame, "ArcUI_ProcPreview")
   end
   
   frame._arcProcPreviewActive = false
@@ -6874,7 +7051,6 @@ function ns.CDMEnhance.HideProcGlowPreview(cdID)
 end
 
 -- Refresh active proc glow with new settings (for multi-select)
--- This restarts the glow if it's currently active with new settings
 function ns.CDMEnhance.RefreshProcGlow(cdID)
   local data = enhancedFrames[cdID]
   if not data or not data.frame then return end
@@ -6884,69 +7060,25 @@ function ns.CDMEnhance.RefreshProcGlow(cdID)
   -- Only refresh if custom glow is currently active
   if not frame._arcProcGlowActive then return end
   
-  -- Use module-level LCG
-  if not LCG then return end
-  
   local cfg = GetIconSettings(cdID)
   local glowCfg = cfg and cfg.procGlow
   if not glowCfg then return end
   
-  -- Stop all current glows using new key
-  pcall(LCG.PixelGlow_Stop, frame, "ArcUI_ProcGlow")
-  pcall(LCG.AutoCastGlow_Stop, frame, "ArcUI_ProcGlow")
-  pcall(LCG.ButtonGlow_Stop, frame)
-  pcall(LCG.ProcGlow_Stop, frame, "ArcUI_ProcGlow")
-  
   -- If glow is disabled, just stop and exit
   if glowCfg.enabled == false then
+    StopLCGProcGlow(frame)
     frame._arcProcGlowActive = false
     frame._arcProcGlowType = nil
     return
   end
   
-  -- Get settings
-  local glowType = glowCfg.glowType or "proc"
-  local color = glowCfg.color
-  local r, g, b = color and color.r or 0.95, color and color.g or 0.95, color and color.b or 0.32
-  local alpha = glowCfg.alpha or 1.0
-  local scale = glowCfg.scale or 1.0
-  local speed = glowCfg.speed or 0.25
-  local lines = glowCfg.lines or 8
-  local thickness = glowCfg.thickness or 2
-  local particles = glowCfg.particles or 4
+  -- Stop and restart with new settings via ns.Glows
   local padding = cfg and cfg.padding or 0
-  local glowOffset = -padding
+  StopLCGProcGlow(frame)
+  StartLCGProcGlow(frame, glowCfg, padding)
   
-  local colorTbl = {r, g, b, alpha}
-  
-  -- Start new glow with updated settings
-  if glowType == "pixel" then
-    pcall(LCG.PixelGlow_Start, frame, colorTbl, lines, speed, nil, thickness, glowOffset, glowOffset, true, "ArcUI_ProcGlow")
-  elseif glowType == "autocast" then
-    pcall(LCG.AutoCastGlow_Start, frame, colorTbl, particles, speed, scale, glowOffset, glowOffset, "ArcUI_ProcGlow")
-  elseif glowType == "button" then
-    pcall(LCG.ButtonGlow_Start, frame, colorTbl, speed)
-  else -- proc (default)
-    pcall(LCG.ProcGlow_Start, frame, {
-      color = colorTbl,
-      startAnim = false,  -- Don't replay start animation
-      xOffset = glowOffset,
-      yOffset = glowOffset,
-      key = "ArcUI_ProcGlow"
-    })
-    -- Fix initial state - force correct visibility immediately
-    local glowFrame = frame["_ProcGlowArcUI_ProcGlow"]
-    if glowFrame then
-      if glowFrame.ProcStart then
-        glowFrame.ProcStart:Hide()
-      end
-      if glowFrame.ProcLoop then
-        glowFrame.ProcLoop:Show()
-        glowFrame.ProcLoop:SetAlpha(alpha)
-      end
-    end
-  end
-  
+  local glowType = glowCfg.glowType or "proc"
+  if glowType == "default" then glowType = "proc" end
   frame._arcProcGlowActive = true
   frame._arcProcGlowType = glowType
 end
@@ -6956,6 +7088,25 @@ function ns.CDMEnhance.GetEnhancedFrameData(cdID)
   return enhancedFrames[cdID]
 end
 
+-- Drop a frame from the enhanced registry. For DELIBERATE removals only
+-- (ArcAuras.DestroyFrame when a load condition or removal destroys an arc
+-- icon) -- never call this on a transient signal such as a failed lookup.
+-- Without it a destroyed arc frame stayed in enhancedFrames and every
+-- RefreshAllStyles / panel force-show sweep re-applied border, tooltip and
+-- mouse to the ghost.
+function ns.CDMEnhance.ForgetFrame(cdID)
+  if cdID == nil then return end
+  enhancedFrames[cdID] = nil
+end
+
+-- Iterate every enhanced CDM frame: fn(cdID, frame, data). Used by feature
+-- modules (e.g. DurationOverride) that need to (re)scan per-icon settings.
+function ns.CDMEnhance.ForEachEnhancedFrame(fn)
+  for cdID, data in pairs(enhancedFrames) do
+    if data and data.frame then fn(cdID, data.frame, data) end
+  end
+end
+
 -- Hide all combat-only glows for a specific viewer type
 function ns.CDMEnhance.HideAllCombatOnlyGlows(viewerType)
   for cdID, data in pairs(enhancedFrames) do
@@ -6963,231 +7114,44 @@ function ns.CDMEnhance.HideAllCombatOnlyGlows(viewerType)
       -- If viewerType specified, only hide for matching types
       if not viewerType or data.viewerType == viewerType then
         HideReadyGlow(data.frame)
+        HideAuraActiveGlow(data.frame)
       end
     end
   end
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
+-- HIDDEN-BY-BAR VERIFICATION HELPER
+-- Checks _arcHiddenByBar flag AND verifies cooldownID still matches.
+-- If frame was recycled by CDM, cleans up stale flag and returns false.
+-- ═══════════════════════════════════════════════════════════════════════════
+local function IsFrameHiddenByBar(frame)
+  if not frame._arcHiddenByBar then return false end
+  -- Verify cooldownID still matches what Core.lua intended to hide
+  local expectedCdID = frame._arcHiddenByBarCdID
+  if expectedCdID and frame.cooldownID and frame.cooldownID ~= expectedCdID then
+    -- Frame was recycled for a different cooldown - stale flag, clean up
+    frame._arcHiddenByBar = nil
+    frame._arcHiddenByBarCdID = nil
+    return false
+  end
+  return true
+end
+ns.CDMEnhance.IsFrameHiddenByBar = IsFrameHiddenByBar
+
+-- ═══════════════════════════════════════════════════════════════════════════
 -- OPTIMIZED APPLY ICON VISUALS (Event-driven)
 -- Called from aura state change hooks instead of 20Hz polling
 -- Handles: alpha, desaturation. Other visuals stay in ApplyIconVisuals for now.
 -- ═══════════════════════════════════════════════════════════════════════════
+-- ═══════════════════════════════════════════════════════════════════
+-- OPTIMIZED APPLY ICON VISUALS — shim, owned by ArcUI_AuraFrames.lua
+-- AuraFrames.UpdateAuraFrame is wired here by the compat shim at load.
+-- This stub ensures callers before AuraFrames loads don't crash.
+-- ═══════════════════════════════════════════════════════════════════
 function ns.CDMEnhance.OptimizedApplyIconVisuals(frame)
-  if not frame then return end
-  
-  -- MASTER TOGGLE: Skip if disabled (fast cached check)
-  if not cachedCDMGroupsEnabled then
-    return  -- Silent - this is called frequently
-  end
-  
-  -- THROTTLE: Skip if called for same frame with same aura state within 100ms (was 50ms)
-  -- This cuts hook-based calls in half
-  local now = GetTime()
-  local lastCall = frame._arcLastOptimizedCall or 0
-  local lastAuraID = frame._arcLastAuraID
-  local currentAuraID = frame.auraInstanceID
-  local cdID = frame.cooldownID
-  
-  -- TRACE: Log entry (before throttle check)
-  local hasDelay = frame._arcDelayAlphaUntil and now < frame._arcDelayAlphaUntil
-  if ns.DynamicLayoutDebug and ns.DynamicLayoutDebug.IsAlphaTraceEnabled and ns.DynamicLayoutDebug.IsAlphaTraceEnabled() and hasDelay then
-    ns.DynamicLayoutDebug.AddAlphaTrace("OPTIMIZE_ENTRY", cdID, string.format("hasDelay=%s throttle=%s", tostring(hasDelay), tostring((now - lastCall) < 0.1)))
-  end
-  
-  if (now - lastCall) < 0.1 and lastAuraID == currentAuraID then
-    -- TRACE: Log throttled
-    if ns.DynamicLayoutDebug and ns.DynamicLayoutDebug.IsAlphaTraceEnabled and ns.DynamicLayoutDebug.IsAlphaTraceEnabled() and hasDelay then
-      ns.DynamicLayoutDebug.AddAlphaTrace("OPTIMIZE_THROTTLED", cdID, "same state, too recent")
-    end
-    return  -- Skip - same state, called too recently
-  end
-  frame._arcLastOptimizedCall = now
-  frame._arcLastAuraID = currentAuraID
-  
-  -- CACHE IsOptionsPanelOpen once for this call (called multiple times below)
-  local optionsPanelOpen = ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() or false
-  
-  -- FAST PATH: Get config from frame-level cache
-  local cfg = GetEffectiveIconSettingsForFrame(frame)
-  if not cfg then return end
-  
-  local stateVisuals = GetEffectiveStateVisuals(cfg)
-  if not stateVisuals then return end  -- No custom state settings
-  
-  -- Get cdID for glow tracking
-  local cdID = frame.cooldownID
-  
-  -- Get icon texture for desaturation
-  local iconTex = frame.Icon or frame.icon
-  if iconTex then
-    -- For bar-style icons, frame.Icon is a Frame container with Icon child texture
-    local actualTex = iconTex
-    if not iconTex.SetDesaturated and iconTex.Icon then
-      actualTex = iconTex.Icon
-    end
-    iconTex = actualTex
-  end
-  
-  -- Determine icon type and state
-  -- Use cached _isAura from config (set during GetEffectiveIconSettings)
-  local isTotem, isTotemActive = GetTotemState(frame)
-  local isAura = cfg._isAura
-  
-  -- Calculate target alpha and desat based on state
-  local targetAlpha
-  local targetDesat  -- 0 = not desaturated, 1 = desaturated
-  local isReady = false
-  
-  if isTotem then
-    isReady = isTotemActive
-    if isReady then
-      targetAlpha = GetEffectiveReadyAlpha(stateVisuals)
-      targetDesat = 0
-    else
-      local cdAlpha = stateVisuals.cooldownAlpha
-      if cdAlpha <= 0 then
-        if optionsPanelOpen then
-          targetAlpha = 0.35
-        else
-          targetAlpha = 0
-        end
-      else
-        targetAlpha = cdAlpha
-      end
-      targetDesat = stateVisuals.cooldownDesaturate and 1 or 0
-    end
-  elseif isAura then
-    local auraID = frame.auraInstanceID
-    isReady = auraID and type(auraID) == "number" and auraID > 0
-    
-    if isReady then
-      targetAlpha = GetEffectiveReadyAlpha(stateVisuals)
-      targetDesat = 0
-    else
-      local cdAlpha = stateVisuals.cooldownAlpha
-      if cdAlpha <= 0 then
-        if optionsPanelOpen then
-          targetAlpha = 0.35
-        else
-          targetAlpha = 0
-        end
-      else
-        targetAlpha = cdAlpha
-      end
-      targetDesat = stateVisuals.cooldownDesaturate and 1 or 0
-    end
-  else
-    -- Not totem or aura - skip, let regular ApplyIconVisuals handle
-    return
-  end
-  
-  -- Set ready alpha enforcement based on state
-  local effectiveReadyAlpha = GetEffectiveReadyAlpha(stateVisuals)
-  if isReady and effectiveReadyAlpha < 1.0 then
-    frame._arcEnforceReadyAlpha = true
-    frame._arcReadyAlphaValue = effectiveReadyAlpha
-  else
-    frame._arcEnforceReadyAlpha = false
-  end
-  
-  -- CENTER ALIGNMENT DELAY: When aura just appeared in a center-aligned group,
-  -- delay showing it to give Layout() time to position it correctly first.
-  -- The flag is set by DynamicLayout hooks and expires after 0.1 seconds.
-  local delayAlpha = frame._arcDelayAlphaUntil and now < frame._arcDelayAlphaUntil
-  if delayAlpha and targetAlpha > 0 then
-    -- TRACE: Log delay blocking alpha
-    if ns.DynamicLayoutDebug and ns.DynamicLayoutDebug.IsAlphaTraceEnabled and ns.DynamicLayoutDebug.IsAlphaTraceEnabled() then
-      ns.DynamicLayoutDebug.AddAlphaTrace("ALPHA_BLOCKED_BY_DELAY", cdID, string.format("target=%.2f remaining=%.3fms", targetAlpha, (frame._arcDelayAlphaUntil - now) * 1000))
-    end
-    -- Keep frame invisible until delay expires - Layout() will position it
-    -- Clear cached target so alpha gets set properly after delay
-    frame._arcTargetAlpha = nil
-    frame._arcBypassFrameAlphaHook = true
-    frame:SetAlpha(0)
-    if frame.Cooldown then frame.Cooldown:SetAlpha(0) end
-    frame._arcBypassFrameAlphaHook = false
-    return  -- Skip rest of visuals until positioned
-  elseif frame._arcDelayAlphaUntil and now >= frame._arcDelayAlphaUntil then
-    -- Delay expired, clear the flag
-    -- TRACE: Log delay expired
-    if ns.DynamicLayoutDebug and ns.DynamicLayoutDebug.IsAlphaTraceEnabled and ns.DynamicLayoutDebug.IsAlphaTraceEnabled() then
-      ns.DynamicLayoutDebug.AddAlphaTrace("DELAY_EXPIRED_AUTO", cdID, "clearing flag")
-    end
-    frame._arcDelayAlphaUntil = nil
-  end
-  
-  -- Only set alpha if target changed
-  if frame._arcTargetAlpha ~= targetAlpha then
-    -- TRACE: Log alpha change
-    if ns.DynamicLayoutDebug and ns.DynamicLayoutDebug.IsAlphaTraceEnabled and ns.DynamicLayoutDebug.IsAlphaTraceEnabled() then
-      ns.DynamicLayoutDebug.AddAlphaTrace("SETALPHA", cdID, string.format("%.2f -> %.2f", frame._arcTargetAlpha or 0, targetAlpha))
-    end
-    frame._arcTargetAlpha = targetAlpha
-    frame._arcBypassFrameAlphaHook = true
-    frame:SetAlpha(targetAlpha)
-    if frame.Cooldown then frame.Cooldown:SetAlpha(targetAlpha) end
-    frame._arcBypassFrameAlphaHook = false
-  end
-  
-  -- Ensure frame is shown (alpha 0 handles invisibility)
-  if not frame:IsShown() then
-    frame:Show()
-  end
-  
-  -- Only set desaturation if target changed
-  if iconTex and frame._arcTargetDesat ~= targetDesat then
-    frame._arcTargetDesat = targetDesat
-    frame._arcBypassDesatHook = true
-    if iconTex.SetDesaturation then
-      iconTex:SetDesaturation(targetDesat)
-    else
-      iconTex:SetDesaturated(targetDesat == 1)
-    end
-    frame._arcBypassDesatHook = false
-    -- Sync border
-    ApplyBorderDesaturation(frame, targetDesat)
-  end
-  
-  -- Calculate target tint color
-  local targetTintR, targetTintG, targetTintB = 1, 1, 1
-  if not isReady and stateVisuals.cooldownTint and stateVisuals.cooldownTintColor then
-    local col = stateVisuals.cooldownTintColor
-    targetTintR = col.r or 0.5
-    targetTintG = col.g or 0.5
-    targetTintB = col.b or 0.5
-  end
-  
-  -- Only set tint if changed (pack into single comparison key)
-  local tintKey = string.format("%.2f,%.2f,%.2f", targetTintR, targetTintG, targetTintB)
-  if iconTex and frame._arcTargetTint ~= tintKey then
-    frame._arcTargetTint = tintKey
-    iconTex:SetVertexColor(targetTintR, targetTintG, targetTintB)
-  end
-  
-  -- GLOW: Handle simple on/off glows here
-  -- Threshold glows (< 1.0) need continuous 0.5s ticker evaluation
-  local threshold = stateVisuals.glowThreshold or 1.0
-  
-  if threshold >= 1.0 then
-    -- Simple on/off glow - event-driven
-    if ShouldShowReadyGlow(stateVisuals, frame) and isReady then
-      ShowReadyGlow(frame, stateVisuals)
-    else
-      HideReadyGlow(frame)
-    end
-    frame._arcTargetGlow = true  -- Mark handled so 20Hz skips
-  else
-    -- Threshold glow - managed by 0.5s ticker
-    if ShouldShowReadyGlow(stateVisuals, frame) and isReady then
-      -- Start tracking this icon for threshold glow updates
-      if cdID then StartThresholdGlowTracking(cdID) end
-    else
-      -- Stop tracking and hide glow
-      if cdID then StopThresholdGlowTracking(cdID) end
-      HideReadyGlow(frame)
-    end
-    frame._arcTargetGlow = true  -- Mark handled so 20Hz skips
+  if ns.AuraFrames and ns.AuraFrames.UpdateAuraFrame then
+    ns.AuraFrames.UpdateAuraFrame(frame)
   end
 end
 
@@ -7197,26 +7161,50 @@ end
 function ns.CDMEnhance.ApplyIconVisuals(frame)
   if not frame then return end
   
+  -- Arc Aura spell frames own their visuals via ApplySpellStateVisuals
+  if frame._arcIsSpellCooldown then return end
+  
   -- MASTER TOGGLE: Skip if disabled (fast cached check)
   if not cachedCDMGroupsEnabled then
     return  -- Silent - this is called frequently
   end
   
-  -- THROTTLE: Skip if called for same frame within 200ms (was 100ms)
-  -- This cuts calls in half
-  local now = GetTime()
-  local lastCall = frame._arcLastApplyVisuals or 0
-  if (now - lastCall) < 0.2 then
-    return  -- Too soon, skip
-  end
-  frame._arcLastApplyVisuals = now
+  -- HIDDEN BY BAR: Core.lua is hiding this icon - skip all visual updates
+  if IsFrameHiddenByBar(frame) then return end
   
+  -- EVENT-DRIVEN: Cooldown frames and hooked aura frames handle their
+  -- own state via event hooks (SPELL_UPDATE_COOLDOWN, SetAuraInstanceInfo,
+  -- ClearAuraInstanceInfo). Skip the 20Hz polling path entirely.
+  -- Exception: glow preview must work from the options panel.
+  -- Exception: ignoreAuraOverride aura frames need the ticker (they track
+  -- spell cooldown state, not aura presence, and don't have SPELL_UPDATE hooks).
+  -- Exception: cooldown frames with auraActiveState.glow need aura hooks to
+  -- trigger glow show/hide (aura hooks call this function).
+  if frame._arcCooldownEventDriven or (frame._arcAuraEventDriven and not frame._arcIgnoreAuraOverride) then
+    local cdID = frame.cooldownID
+    local isGlowPreview = cdID and ns.CDMEnhanceOptions
+      and ns.CDMEnhanceOptions.IsGlowPreviewActive
+      and ns.CDMEnhanceOptions.IsGlowPreviewActive(cdID)
+    local isUsablePreview = cdID and ns.CDMEnhanceOptions
+      and ns.CDMEnhanceOptions.IsUsableGlowPreviewActive
+      and ns.CDMEnhanceOptions.IsUsableGlowPreviewActive(cdID)
+    local isAuraGlowPrev = cdID and ns.CDMEnhanceOptions
+      and ns.CDMEnhanceOptions.IsAuraGlowPreviewActive
+      and ns.CDMEnhanceOptions.IsAuraGlowPreviewActive(cdID)
+    -- Cooldown frames with aura active glow need to fall through to show/hide glow
+    local hasAuraActiveGlowCfg = frame._arcHasAuraActiveGlow
+    if not isGlowPreview and not isUsablePreview and not isAuraGlowPrev and not hasAuraActiveGlowCfg then
+      return  -- Event hooks handle state, skip 20Hz dispatch
+    end
+    -- Fall through for preview mode or aura active glow
+  end
+
   -- CRITICAL: Skip during spec change to prevent visual glitches
   if ns.CDMGroups then
     if ns.CDMGroups.specChangeInProgress or ns.CDMGroups._pendingSpecChange then return end
     if ns.CDMGroups._restorationProtectionEnd and GetTime() < ns.CDMGroups._restorationProtectionEnd then return end
   end
-  
+
   -- FAST PATH: Get config from frame-level cache
   local cfg = GetEffectiveIconSettingsForFrame(frame)
   if not cfg then return end
@@ -7236,16 +7224,48 @@ function ns.CDMEnhance.ApplyIconVisuals(frame)
   -- Check if there are any state visuals configured
   -- If not, let CDM handle everything - don't call ApplyCooldownStateVisuals at all
   -- EXCEPT if glow preview is active - we need ApplyCooldownStateVisuals to handle that
+  -- EXCEPT if auraActiveState.glow is enabled - cooldown frames need the aura path for glow
   local stateVisuals = GetEffectiveStateVisuals(cfg)
-  if not stateVisuals and not ignoreAuraOverride and not isGlowPreview then
+  local hasAuraActiveGlow = cfg.auraActiveState and (cfg.auraActiveState.glow == true or cfg.auraActiveState.glowWhenMissing == true)
+  local isAuraGlowPreview = ns.CDMEnhanceOptions and ns.CDMEnhanceOptions.IsAuraGlowPreviewActive
+    and frame.cooldownID and ns.CDMEnhanceOptions.IsAuraGlowPreviewActive(frame.cooldownID)
+  if not stateVisuals and not ignoreAuraOverride and not isGlowPreview and not hasAuraActiveGlow and not isAuraGlowPreview then
     -- No custom settings and not in ignoreAuraOverride mode and not in preview
     -- Let CDM handle alpha, desaturation, everything
     frame._arcForceDesatValue = nil
     -- IMPORTANT: Hide any leftover glow from preview mode
     HideReadyGlow(frame)
+    HideAuraActiveGlow(frame)
+    -- Feed shadow for usable glow (CooldownState dispatcher not running in this path)
+    if ns.CooldownState and ns.CooldownState.FeedShadow then
+      ns.CooldownState.FeedShadow(frame, cfg)
+    end
+    -- Still update usability tinting + glow (work independently of state visuals)
+    if ns.CDMSpellUsability then
+      if ns.CDMSpellUsability.OnRefreshIconColor then
+        ns.CDMSpellUsability.OnRefreshIconColor(frame, cfg)
+      end
+      if ns.CDMSpellUsability.UpdateGlow then
+        ns.CDMSpellUsability.UpdateGlow(frame, cfg)
+      end
+    end
+    -- CRITICAL: Still update custom label visibility — labels have their own
+    -- aura active/inactive and cooldown state toggles independent of stateVisuals.
+    if ns.CustomLabel and ns.CustomLabel.UpdateVisibility then
+      ns.CustomLabel.UpdateVisibility(frame)
+    end
     return
   end
   
+  -- AURA ACTIVE GLOW: Handle directly here for both preview and runtime.
+  -- OptimizedApplyIconVisuals handles the runtime case via aura hooks,
+  -- but preview needs to work even when no aura is active.
+  if isAuraGlowPreview then
+    local auraActiveCfg = cfg.auraActiveState or {}
+    -- Force-show glow regardless of aura state (preview mode)
+    ShowAuraActiveGlow(frame, auraActiveCfg)
+  end
+
   -- Pass stateVisuals to avoid duplicate GetEffectiveStateVisuals call (perf optimization)
   ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0, stateVisuals)
 end
@@ -7305,12 +7325,82 @@ EnhanceFrame = function(frame, cdID, viewerType, viewerName)
         print(string.format("|cffFF6600[ArcUI]|r Frame reassigned: removed enhancedFrames[%d] (now cdID %d)", oldCdID, cdID))
       end
     end
+    
+    -- CRITICAL: Clear frame-level settings cache — it holds the OLD cdID's settings
+    -- Without this, GetEffectiveIconSettingsForFrame returns stale config
+    -- (version check passes but cdID has changed underneath)
+    frame._arcCfg = nil
+    frame._arcCfgVersion = nil
+    
+    -- CRITICAL: Kill any active proc glow from the OLD cooldownID
+    -- When CDM repools frames (spec change, icon added/removed), the proc glow
+    -- would persist on the frame even though it now represents a different spell.
+    if frame._arcProcGlowActive then
+      ns.CDMEnhance.HideProcGlow(frame)
+      if ns.devMode then
+        print(string.format("|cffFF6600[ArcUI]|r Cleaned up proc glow from old cdID %d (frame now cdID %d)", oldCdID, cdID))
+      end
+      -- Deferred: re-apply proc glow to whichever frame now holds the proc spell
+      C_Timer.After(0.2, function()
+        if ns.CDMEnhance.RefreshActiveProcGlows then
+          ns.CDMEnhance.RefreshActiveProcGlows()
+        end
+      end)
+    end
+    -- Also clear ready glow state from the old spell
+    if frame._arcReadyGlowActive then
+      HideReadyGlow(frame)
+    end
+    if frame._arcAuraActiveGlowActive then
+      HideAuraActiveGlow(frame)
+    end
+    -- Clear prewarm flag so new spell gets its own prewarm
+    frame._arcProcGlowPreWarmed = nil
   end
   
   -- Track which cdID this frame is currently enhanced for
   frame._arcLastEnhancedCdID = cdID
   frame._arcEnhanced = true
-  
+
+  -- SHADOW IDENTITY CATCH-ALL (2026-08-29): the shadow Cooldowns must always
+  -- hold state for the spell the frame CURRENTLY shows. Rebinds can slip past
+  -- the FrameController dispatch (frames momentarily unmanaged mid-storm), and
+  -- the OnCooldownEvent override detection only runs on cooldown EVENTS — which
+  -- an idle player never sends, so a stale shadow survived until the user cast
+  -- something. Enhance runs on every settled wave with fresh cooldownInfo:
+  -- a fed-spell / current-spell mismatch here re-feeds immediately. Identity
+  -- compare, so it also catches A→B→A round trips that defeat any
+  -- endpoint-compared stamp. Secret-guarded: item/trinket entries can expose
+  -- a SECRET spellID (12.1, instance-based) — never compare those.
+  if (viewerType == "cooldown" or viewerType == "utility")
+     and ns.CooldownState and ns.CooldownState.FeedShadow then
+    local fedSpell = frame._arcShadowFedSpellID
+    local ci = frame.cooldownInfo
+    local curSpell = ci and (ci.overrideSpellID or ci.spellID)
+    -- A NIL fed marker is ALSO a violation: the shadow is UNFED (fresh pool
+    -- frame, or a released frame whose marker the release dispatch nil'd while
+    -- the rebind landed un-adopted and skipped the container gate) — Apply
+    -- renders an unfed shadow as READY, which put a saturated face on an
+    -- on-cooldown Bloodlust (trace-proven 2026-08-29). Feed on nil too; the
+    -- feed stamps the marker so settled frames skip this on every later pass.
+    if curSpell and not issecretvalue(curSpell)
+       and (not fedSpell or issecretvalue(fedSpell) or fedSpell ~= curSpell) then
+      frame._arcLastShadowShown  = nil
+      frame._arcLastChargeShown  = nil
+      frame._arcShadowFedSpellID = nil
+      frame._arcCDAlertState     = nil  -- sound-alert baseline: new spell, no transition
+      local csCfg = GetEffectiveIconSettingsForFrame(frame)
+      if csCfg then
+        if ns.TraceTap then
+          ns.TraceTap("CS", string.format("ENHANCE-REFEED cd=%s fed=%s now=%s",
+            tostring(cdID), tostring(fedSpell), tostring(curSpell)))
+        end
+        ns.CooldownState.FeedShadow(frame, csCfg)
+        ApplyCooldownStateVisuals(frame, csCfg)
+      end
+    end
+  end
+
   -- Update tracking table
   enhancedFrames[cdID] = {
     frame = frame,
@@ -7326,6 +7416,22 @@ EnhanceFrame = function(frame, cdID, viewerType, viewerName)
     local timeSinceSpecChange = GetTime() - ns.CDMGroups.lastSpecChangeTime
     if timeSinceSpecChange < 5 then
       skipMasque = true  -- Let the delayed Masque refresh handle it
+    end
+  end
+  -- PHANTOM BORDER GATE. This registration was gated ONLY on a 5s spec-change
+  -- window, so anything reaching EnhanceFrame got a Masque skin - including the
+  -- POOLED / RELEASED viewer children the login rescans sweep up after
+  -- ForceCDMFrameCreation (ArcUI_CDMEnhance.lua ~7795-7870), which enhance every
+  -- child carrying a non-zero cooldownID with no check that CDM is displaying it.
+  -- Combined with the CDM side never calling RemoveFrame, that skin was permanent:
+  -- untracked buttons with Masque borders and working tooltips on login, cleared
+  -- by a reload because the pool is rebuilt. Require the frame to still own this
+  -- cooldownID and to be a live parented frame before handing it to Masque.
+  if not skipMasque then
+    if frame.cooldownID ~= nil and frame.cooldownID ~= cdID then
+      skipMasque = true   -- recycled out from under us mid-pass
+    elseif frame.GetParent and frame:GetParent() == nil then
+      skipMasque = true   -- released frame, owns nothing
     end
   end
   if not skipMasque and ns.Masque and ns.Masque.AddFrame then
@@ -7347,97 +7453,186 @@ EnhanceFrame = function(frame, cdID, viewerType, viewerName)
     
     CreateDragOverlay(frame, cdID)
     
-    -- Store original dimensions for SetSize-based scaling
-    if not frame._arcOrigW then
-      frame._arcOrigW = frame:GetWidth()
-      frame._arcOrigH = frame:GetHeight()
+    -- Store original (native CDM) dimensions for shadow overlay scaling.
+    -- Always use known XML constant — GetWidth() may be post-resize.
+    do
+      local vt = viewerType or "cooldown"
+      local nativeSize = CDM_NATIVE_SIZE[vt] or 36
+      frame._arcOrigW = nativeSize
+      frame._arcOrigH = nativeSize
     end
     
     -- NOTE: SetSize and SetScale hooks removed - CDMGroups handles all size/scale enforcement
     -- CDMEnhance only communicates settings via GetEffectiveIconSettings which CDMGroups reads
     
     -- ═══════════════════════════════════════════════════════════════════
-    -- FRAME ALPHA HOOK - Enforce stored _arcTargetAlpha when CDM tries to override
-    -- Alpha is set ONCE at state changes, hook just blocks CDM interference
-    -- Also enforces ready state alpha when _arcEnforceReadyAlpha is set
+    -- FRAME ALPHA HOOK - Blocks CDM from overriding our alpha
+    -- Binary system: CooldownState sets alpha ONCE per state change,
+    -- this hook just prevents CDM's internal SetAlpha(1.0) from clobbering.
+    -- Updates _lastAppliedAlpha to keep cache in sync.
     -- ═══════════════════════════════════════════════════════════════════
     if not frame._arcFrameAlphaHooked then
       frame._arcFrameAlphaHooked = true
       
       hooksecurefunc(frame, "SetAlpha", function(self, alpha)
+        -- FORCE HIDE: overrides EVERY alpha writer (including our own bypassed
+        -- state writes) so the whole icon frame stays hidden. Runs BEFORE the
+        -- bypass check on purpose. Text floats separately via IgnoreParentAlpha.
+        -- While the options panel is open, hold the icon at PREVIEW opacity (not
+        -- 0) so it can be seen, selected and dragged (its edit overlay too).
+        if self._arcForceHideActive then
+          if self._arcBypassForceHideAlpha then return end
+          local target = 0
+          if ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
+            target = 0.35
+          end
+          if alpha ~= target then
+            self._arcBypassForceHideAlpha = true
+            self:SetAlpha(target)
+            self._arcBypassForceHideAlpha = false
+          end
+          return
+        end
+
         if self._arcBypassFrameAlphaHook then return end
-        
-        -- READY STATE ALPHA ENFORCEMENT
-        -- When in ready state with custom alpha (e.g., 0.1), block CDM overrides
+
+        -- HIDDEN BY BAR: Core.lua is hiding this icon for a tracking bar
+        if IsFrameHiddenByBar(self) then return end
+
+        -- AURA-ACTIVE ALPHA (separate-aura / Duration Override): hold the user's
+        -- "alpha while aura active" over CDM repaints while the override owns the
+        -- frame. Own-CDM-aura frames carry this via the ready/cooldown alpha levers
+        -- below instead (CooldownState computes it), so this lever is override-only.
+        if self._arcAuraActiveAlpha ~= nil then
+          self._arcBypassFrameAlphaHook = true
+          self:SetAlpha(self._arcAuraActiveAlpha)
+          self._arcBypassFrameAlphaHook = false
+          self._lastAppliedAlpha = self._arcAuraActiveAlpha
+          return
+        end
+
+        -- READY STATE ALPHA ENFORCEMENT (includes merged usability alpha)
         if self._arcEnforceReadyAlpha and self._arcReadyAlphaValue then
           self._arcBypassFrameAlphaHook = true
           self:SetAlpha(self._arcReadyAlphaValue)
           self._arcBypassFrameAlphaHook = false
+          self._lastAppliedAlpha = self._arcReadyAlphaValue
           return
         end
         
-        -- If we have a target alpha stored, enforce it
+        -- COOLDOWN STATE ALPHA ENFORCEMENT
         if self._arcTargetAlpha ~= nil then
           self._arcBypassFrameAlphaHook = true
           self:SetAlpha(self._arcTargetAlpha)
+          self._arcBypassFrameAlphaHook = false
+          self._lastAppliedAlpha = self._arcTargetAlpha
+          return
+        end
+        
+        -- READY STATE FALLBACK: When CooldownState sets full alpha (1.0),
+        -- both _arcTargetAlpha and _arcEnforceReadyAlpha are cleared.
+        -- This leaves the frame unprotected against CDM overriding alpha to 0
+        -- during re-scans (e.g., options panel open triggers ScanCDM which calls
+        -- EnhanceFrame → ApplyIconStyle → CDM widget updates → CDM sets alpha 0).
+        -- Preserve last applied alpha to prevent CDM from clobbering our state.
+        if self._arcEnhanced and self._lastAppliedAlpha then
+          self._arcBypassFrameAlphaHook = true
+          self:SetAlpha(self._lastAppliedAlpha)
           self._arcBypassFrameAlphaHook = false
         end
       end)
     end
     
     -- ═══════════════════════════════════════════════════════════════════
-    -- AURA STATE HOOKS - Call OptimizedApplyIconVisuals on state change
-    -- Event-driven alpha updates instead of polling
+    -- SHOW HOOK - Enforce Hide() when frame is hidden by bar tracking
+    -- CDM and layout systems call Show() which would override our Hide()
+    -- Verifies cooldownID still matches to handle frame recycling
     -- ═══════════════════════════════════════════════════════════════════
-    if not frame._arcAuraStateHooked then
-      frame._arcAuraStateHooked = true
+    if not frame._arcHideByBarShowHooked then
+      frame._arcHideByBarShowHooked = true
       
-      -- Hook SetAuraInstanceInfo - aura gained
-      if frame.SetAuraInstanceInfo then
-        hooksecurefunc(frame, "SetAuraInstanceInfo", function(self)
-          if ns.CDMEnhance.OptimizedApplyIconVisuals then
-            ns.CDMEnhance.OptimizedApplyIconVisuals(self)
-          end
-        end)
-      end
+      hooksecurefunc(frame, "Show", function(self)
+        if IsFrameHiddenByBar(self) then
+          self:Hide()
+        end
+      end)
       
-      -- Hook ClearAuraInstanceInfo - aura lost
-      if frame.ClearAuraInstanceInfo then
-        hooksecurefunc(frame, "ClearAuraInstanceInfo", function(self)
-          if ns.CDMEnhance.OptimizedApplyIconVisuals then
-            ns.CDMEnhance.OptimizedApplyIconVisuals(self)
+      if frame.SetShown then
+        hooksecurefunc(frame, "SetShown", function(self, shown)
+          if shown and IsFrameHiddenByBar(self) then
+            self:Hide()
           end
         end)
       end
     end
     
-    -- NOTE: Inactive state handling removed from per-frame OnUpdate
-    -- CDMGroups manages ALL icons and calls ApplyIconVisuals at 20Hz
-    -- The per-frame OnUpdate was always returning early because all icons are in CDMGroups
+    -- ═══════════════════════════════════════════════════════════════════
+    -- AURA STATE HOOKS + INITIAL EVAL
+    -- True aura (buff/debuff) frames: delegated to ArcUI_AuraFrames.
+    -- Cooldown/utility frames: hooks owned by CooldownState so that all
+    -- cooldown-frame logic stays in CooldownState, not AuraFrames.
+    -- ═══════════════════════════════════════════════════════════════════
+    if viewerType == "aura" then
+      if ns.AuraFrames and ns.AuraFrames.EnhanceAuraFrame then
+        ns.AuraFrames.EnhanceAuraFrame(frame, cdID)
+      end
+    else
+      if ns.CooldownState and ns.CooldownState.InstallCooldownAuraHooks then
+        ns.CooldownState.InstallCooldownAuraHooks(frame)
+      end
+    end
+
   end
+
+  -- NOTE: Shadow frames have their own OnCooldownDone (installed by
+  -- CooldownState.EnsureShadowCooldown). SPELL_UPDATE_COOLDOWN event
+  -- handles all other cooldown state evaluation. No CDM Cooldown hooks needed.
+  -- Mark cooldown/utility frames as event-driven (SPELL_UPDATE_COOLDOWN + shadow OnCooldownDone).
+  -- MUST run every EnhanceFrame call (not just _arcInitialized) so frames reassigned
+  -- to a new spell after first enhancement get the flag restored after it was cleared.
+  if viewerType == "cooldown" or viewerType == "utility" then
+    frame._arcCooldownEventDriven = true
+    -- Cache aura active glow flag so event-driven early return can check cheaply
+    local iconCfg = GetIconSettings(cdID)
+    frame._arcHasAuraActiveGlow = iconCfg and iconCfg.auraActiveState and (iconCfg.auraActiveState.glow == true or iconCfg.auraActiveState.glowWhenMissing == true) or false
+
+    -- Per-frame event listener installed by CooldownState.EnsureShadow
+  end
+
+  -- Store viewerType on frame (updated every enhance call in case of spec switch)
+  -- Used by OnCooldownDone hook to filter cooldown/utility frames
+  frame._arcViewerType = viewerType
   
   -- ═══════════════════════════════════════════════════════════════════
   -- COOLDOWN SPELL ID CACHE - Cache spellID out of combat for event-driven updates
-  -- We read cooldownInfo here (non-secret out of combat) and store for later use
+  -- We read cooldownInfo here and store for later use. NOTE: being out of
+  -- combat does NOT make a spellID non-secret on 12.1 (see the write below) --
+  -- the combat check only keeps this off the hot path.
   -- ═══════════════════════════════════════════════════════════════════
   if (viewerType == "cooldown" or viewerType == "utility") and not InCombatLockdown() then
     local cooldownInfo = frame.cooldownInfo
     if cooldownInfo then
-      local spellID = cooldownInfo.overrideSpellID or cooldownInfo.spellID
+      -- SECRECY: "out of combat" is NOT enough on 12.1. Item/trinket entries
+      -- expose a SECRET spellID regardless of combat (aura secrecy is
+      -- instance-based, not combat-based), so this used to cache a secret and
+      -- every later reader inherited it -- the per-frame SPELL_UPDATE_COOLDOWN
+      -- listener then threw "attempt to compare local 'cachedSpell' (a secret
+      -- number value)" on each event, and the durObj calls below would have
+      -- passed a secret into an API. Neutralize at the WRITE so no reader can
+      -- be poisoned: nil means "unidentifiable", which every reader already
+      -- handles by falling back or skipping.
+      local spellID = NonSecretSpellID(cooldownInfo.overrideSpellID)
+                   or NonSecretSpellID(cooldownInfo.spellID)
       if spellID then
         frame._arcCachedSpellID = spellID
-        -- Also cache initial duration objects
+        -- Also cache initial duration objects (ignoreGCD=true for GCD-free readings)
         if C_Spell.GetSpellCooldownDuration then
-          local okDur, durObj = pcall(C_Spell.GetSpellCooldownDuration, spellID)
-          if okDur and durObj then
+          local durObj = C_Spell.GetSpellCooldownDuration(spellID, true)
             frame._arcCachedCooldownDuration = durObj
-          end
         end
         if C_Spell.GetSpellChargeDuration then
-          local okCharge, chargeObj = pcall(C_Spell.GetSpellChargeDuration, spellID)
-          if okCharge and chargeObj then
+          local chargeObj = C_Spell.GetSpellChargeDuration(spellID, true)
             frame._arcCachedChargeDuration = chargeObj
-          end
         end
       end
     end
@@ -7454,6 +7649,16 @@ EnhanceFrame = function(frame, cdID, viewerType, viewerName)
   -- Always apply icon style (borders, glow, textures - NOT position/scale/size)
   ApplyIconStyle(frame, cdID)
   
+  -- ALPHA PROTECTION: CDM widget updates in ApplyIconStyle (SetDrawSwipe, SetReverse, etc.)
+  -- can trigger CDM internal code that overrides frame alpha (e.g., new icons like cdID 164597
+  -- where CDM initializes at alpha 0). Re-apply CooldownState's last known good alpha
+  -- to prevent CDM override. Only applies on re-enhancement (first run has no _lastAppliedAlpha).
+  if frame._lastAppliedAlpha and frame._lastAppliedAlpha > 0 then
+    frame._arcBypassFrameAlphaHook = true
+    frame:SetAlpha(frame._lastAppliedAlpha)
+    frame._arcBypassFrameAlphaHook = false
+  end
+  
   -- Create/update text drag overlays
   local cfg = GetEffectiveIconSettingsForFrame(frame)
   if cfg then
@@ -7469,6 +7674,41 @@ EnhanceFrame = function(frame, cdID, viewerType, viewerName)
     end
   end
   UpdateOverlayState(frame)
+  
+  -- ═══════════════════════════════════════════════════════════════════
+  -- INITIAL STATE BOOTSTRAP - Fire an initial cooldown event dispatch
+  -- to feed shadow CDs, apply CooldownState visuals, and start usable
+  -- glow on first enhancement. Without this, frames sit in default
+  -- state until the next SPELL_UPDATE_COOLDOWN event fires.
+  -- Deferred by one frame so all hooks/overlays are fully set up.
+  -- ═══════════════════════════════════════════════════════════════════
+  if (viewerType == "cooldown" or viewerType == "utility") and not InCombatLockdown() then
+    C_Timer.After(0, function()
+      if frame and frame._arcEnhanced then
+        -- Apply initial visuals. CooldownState's per-frame event listener owns feeding.
+        local cfg = GetEffectiveIconSettingsForFrame(frame)
+        if cfg and ns.CooldownState and ns.CooldownState.Apply then
+          ns.CooldownState.Apply(frame, cfg)
+        end
+      end
+    end)
+    -- Second pass deferred longer: CDM may not have called SetAuraInstanceInfo/
+    -- SetTotemData yet on the first frame after login. Re-evaluate aura active
+    -- glow once CDM has had time to push initial aura/totem state to frames.
+    local hasAuraGlowCfg = GetIconSettings(cdID)
+    hasAuraGlowCfg = hasAuraGlowCfg and hasAuraGlowCfg.auraActiveState
+      and (hasAuraGlowCfg.auraActiveState.glow == true or hasAuraGlowCfg.auraActiveState.glowWhenMissing == true)
+    if hasAuraGlowCfg then
+      C_Timer.After(1.5, function()
+        if frame and frame._arcEnhanced then
+          local cfg = GetEffectiveIconSettingsForFrame(frame)
+          if cfg and ns.CooldownState and ns.CooldownState.Apply then
+            ns.CooldownState.Apply(frame, cfg)
+          end
+        end
+      end)
+    end
+  end
 end
 
 -- Export EnhanceFrame for CDMGroups to call when frames change
@@ -7483,12 +7723,8 @@ ns.CDMEnhance.EnhanceFrame = EnhanceFrame
 -- Check if a frame reference is still valid (not destroyed/recycled)
 local function IsFrameValid(frame)
   if not frame then return false end
-  -- Try to access frame properties - if frame was destroyed this will fail
-  local ok = pcall(function()
-    local _ = frame:GetParent()
-    local _ = frame:IsShown()
-  end)
-  return ok
+  local parent = frame:GetParent()
+  return parent ~= nil
 end
 
 -- Get all detached frames (for central scanner to include)
@@ -7618,6 +7854,7 @@ function ns.CDMEnhance.RecoverFrameForCooldownID(cooldownID)
 end
 
 -- Called by Core.lua after central scan completes
+
 function ns.CDMEnhance.OnCDMScanComplete()
   -- MASTER TOGGLE: Skip if disabled
   local groupsDB = Shared.GetCDMGroupsDB()
@@ -7742,6 +7979,14 @@ function ns.CDMEnhance.OnCDMScanComplete()
         end
       end
     end
+  end
+  
+  -- MASQUE SAFETY: Queue a Masque refresh after scan completes.
+  -- Paths like ScanCDM (options panel open) don't go through RefreshAllStyles,
+  -- so EnhanceFrame → ApplyIconStyle may run without a subsequent Masque reskin.
+  -- This ensures Masque re-applies its icon positioning after any scan.
+  if ns.Masque and ns.Masque.QueueRefresh then
+    ns.Masque.QueueRefresh()
   end
   
   -- Schedule a delayed rescan to catch late-arriving frames (CDM sometimes creates frames after initial scan)
@@ -7899,8 +8144,15 @@ function ns.CDMEnhance.ForceCDMFrameCreation()
   
   for _, viewerName in ipairs(viewerNames) do
     local viewer = _G[viewerName]
-    if viewer and viewer.GetCooldownIDs and viewer.GetItemContainerFrame then
-      local cooldownIDs = viewer:GetCooldownIDs()
+    -- TAINT FIX (M+/PvP "tainted by ArcUI" CDM brick): do NOT call viewer:GetCooldownIDs().
+    -- That runs Blizzard's GetOrderedCooldownIDs -> CheckBuildDisplayData, which REBUILDS the
+    -- shared DataProvider cooldownInfoByID map. Triggered from our (always-tainted) code it bakes
+    -- ArcUI taint into that Blizzard map; every later OnCooldownIDSet then reads a tainted
+    -- cooldownInfo, so the next CDM refresh that compares a secret (totem/pet aura) blocks and
+    -- bricks CDM. The C API queries the engine directly and does NOT rebuild/taint the Lua map
+    -- (same call ArcUI_Core.lua already uses).
+    if viewer and viewer.GetCategory and C_CooldownViewer and C_CooldownViewer.GetCooldownViewerCategorySet and viewer.GetItemContainerFrame then
+      local cooldownIDs = C_CooldownViewer.GetCooldownViewerCategorySet(viewer:GetCategory(), false)
       if cooldownIDs then
         for _, cdID in ipairs(cooldownIDs) do
           -- This call creates the frame if it doesn't exist
@@ -7943,6 +8195,8 @@ function ns.CDMEnhance.ForceShowAllCDMIcons()
   -- BUT only if they're ACTUALLY tracked as free icons in CDMGroups!
   for cdID, data in pairs(enhancedFrames) do
     if data.frame and IsFrameValid(data.frame) then
+      -- Arc Aura spell frames not in current spec are destroyed, not hidden.
+      -- No need to check _arcHiddenNotInSpec — they won't be in enhancedFrames.
       local parent = data.frame:GetParent()
       if parent == UIParent then
         -- Only show UIParent frames if CDMGroups is tracking them as free icons
@@ -7952,9 +8206,24 @@ function ns.CDMEnhance.ForceShowAllCDMIcons()
         end
         -- Otherwise skip - it's an orphaned frame from spec change
       else
-        -- Frame is in a CDM viewer or group container, safe to show
-        data.frame:SetAlpha(1)
-        data.frame:Show()
+        -- NOT unconditionally safe to show. A POOLED / RELEASED frame is ALSO a
+        -- viewer child, and CDM hides it on purpose. enhancedFrames is keyed by
+        -- the id the frame carried when we STYLED it, so a frame CDM has since
+        -- released still has an entry here and used to be force-shown: a skinned,
+        -- hover-enabled icon with a spell but NO cooldownID, which is the phantom
+        -- icon report. Require the frame to still hold the id we know it by.
+        -- Works for both families: Arc frames set frame.cooldownID = arcID at
+        -- creation (ArcUI_ArcAuras.lua:857) and CDM never rebinds them, so this
+        -- always passes for them and is inert.
+        -- Failing CLOSED is correct for a force-SHOW: skipping a frame that is
+        -- genuinely mid-rebind costs nothing, because the next SetCooldownID ->
+        -- EnhanceFrame pass shows it. Showing a released one is the bug. That is
+        -- why this is safe here while the same nil-test would violate the
+        -- hook-state rule in Maintain, where it would CLEAR state instead.
+        if data.frame.cooldownID == cdID then
+          data.frame:SetAlpha(1)
+          data.frame:Show()
+        end
       end
     end
   end
@@ -8022,9 +8291,6 @@ function ns.CDMEnhance.SetUnlocked(val)
   end
 end
 
-function ns.CDMEnhance.IsUnlocked()
-  return isUnlocked
-end
 
 function ns.CDMEnhance.ToggleUnlock()
   ns.CDMEnhance.SetUnlocked(not isUnlocked)
@@ -8051,9 +8317,6 @@ function ns.CDMEnhance.IsTextDragMode()
   return textDragMode
 end
 
-function ns.CDMEnhance.ToggleTextDragMode()
-  ns.CDMEnhance.SetTextDragMode(not textDragMode)
-end
 
 -- ===================================================================
 -- COOLDOWN PREVIEW MODE
@@ -8061,6 +8324,11 @@ end
 -- ===================================================================
 local function ApplyCooldownPreview(frame, cdID, enable)
   if not frame or not frame.Cooldown then return end
+  
+  -- Don't preview if Masque controls cooldowns (the options should be hidden anyway)
+  if ns.Masque and ns.Masque.ShouldMasqueControlCooldowns and ns.Masque.ShouldMasqueControlCooldowns() then
+    return
+  end
   
   if enable then
     -- Store that this is a preview so we don't interfere with real cooldowns
@@ -8097,6 +8365,7 @@ local function ApplyCooldownPreview(frame, cdID, enable)
       end
       
       -- Apply swipe color - use custom if set, otherwise default black
+      -- Note: Preview only runs when ArcUI controls cooldowns (Masque check at top of function)
       if swipeCfg.swipeColor then
         local sc = swipeCfg.swipeColor
         frame.Cooldown:SetSwipeColor(sc.r or 0, sc.g or 0, sc.b or 0, sc.a or 0.8)
@@ -8174,6 +8443,56 @@ local function ApplyCooldownPreview(frame, cdID, enable)
     -- Clear the preview
     frame._arcSwipePreviewActive = nil
     frame.Cooldown:Clear()
+    
+    -- CRITICAL: Reset cached cooldown values so the next OnArcAurasUpdate
+    -- will re-apply the real cooldown (the optimization check compares these)
+    frame._lastStartTime = nil
+    frame._lastDuration = nil
+    
+    -- Arc Aura spell cooldown frames need an explicit re-feed since their
+    -- cooldown engine is event-driven (no CDM to re-push the cooldown)
+    if frame._arcIsSpellCooldown and frame._arcAuraID then
+      local arcID = frame._arcAuraID
+      if ns.ArcAurasCooldown and ns.ArcAurasCooldown.spellData then
+        local fd = ns.ArcAurasCooldown.spellData[arcID]
+        if fd and ns.ArcAurasCooldown.FeedCooldown then
+          C_Timer.After(0.05, function()
+            if fd and fd.frame and fd.frame:IsShown() then
+              ns.ArcAurasCooldown.FeedCooldown(fd)
+            end
+          end)
+        end
+      end
+    else
+      -- CDM cooldown frame: re-push real cooldown directly so active timers
+      -- don't flash empty after preview cleared. One-shot, no polling.
+      -- 12.0.1: startTime/duration are secret — use DurationObject instead.
+      -- 12.0.5 PTR 4: ignoreGCD=true so the visible swipe matches shadow
+      -- semantics (GCD-free duration).
+      local spellID = frame.cooldownInfo
+        and (frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID)
+      if spellID and frame.Cooldown then
+        local cdInfo = C_Spell.GetSpellCooldown(spellID)
+        -- isActive, NOT startTime. The comment above is right and the old code
+        -- ignored it: `cdInfo.startTime > 0` COMPARES A SECRET and throws
+        -- ("attempt to compare field 'startTime' (a secret number value, while
+        -- execution tainted by 'ArcUI')"). It surfaces on CDM ITEM entries -
+        -- potions and healthstones carry a secret spellID, so every field
+        -- GetSpellCooldown returns for them is secret too - and it fires from
+        -- the options-panel callback, which is always tainted.
+        -- isActive is annotated NeverSecret in SpellCooldownInfo and carries the
+        -- same meaning this check wanted: is a cooldown running right now.
+        if cdInfo and cdInfo.isActive == true then
+          local durObj = C_Spell.GetSpellCooldownDuration(spellID, true)
+          if durObj then
+            frame._arcBypassCDHook = true
+            frame.Cooldown:Clear()
+            frame.Cooldown:SetCooldownFromDurationObject(durObj)
+            frame._arcBypassCDHook = false
+          end
+        end
+      end
+    end
   end
 end
 
@@ -8228,9 +8547,6 @@ function ns.CDMEnhance.IsCooldownPreviewMode()
   return cooldownPreviewMode
 end
 
-function ns.CDMEnhance.ToggleCooldownPreviewMode()
-  ns.CDMEnhance.SetCooldownPreviewMode(not cooldownPreviewMode)
-end
 
 -- Refresh preview on selected icons (called when selection changes or settings change)
 function ns.CDMEnhance.RefreshCooldownPreview()
@@ -8319,6 +8635,13 @@ function ns.CDMEnhance.GetIconSettings(cdID)
   return GetIconSettings(cdID)
 end
 
+-- The SPARSE per-icon entry (nil when the user never customised this icon).
+-- Needed by anything that must tell "set on THIS icon" apart from "inherited
+-- from the global defaults" -- the merged read cannot distinguish them.
+function ns.CDMEnhance.GetRawIconSettings(cdID)
+  return GetRawIconSettings(cdID)
+end
+
 -- Get effective icon settings (merged: defaults -> global -> per-icon)
 function ns.CDMEnhance.GetEffectiveIconSettings(cdID)
   return GetEffectiveIconSettings(cdID)
@@ -8374,9 +8697,21 @@ function ns.CDMEnhance.RefreshIconType(iconType)
   if not InCombatLockdown() then
     ns.CDMEnhance.ScanCDM()
   end
-  
+
   InvalidateEffectiveSettingsCache()
-  
+
+  -- Totem-slot frames self-drive (not in the standard cooldown refresh sweep),
+  -- so refresh them here too. This is what makes the per-icon glow PREVIEW toggle
+  -- — and any other cooldown settings change — actually re-apply to totem icons.
+  if (iconType == "cooldown" or iconType == "all") and ns.ArcAurasTotems and ns.ArcAurasTotems.ForceRefreshAll then
+    ns.ArcAurasTotems.ForceRefreshAll()
+  end
+
+  -- Duration Override re-syncs its enabled-frame registry on cooldown/all refreshes.
+  if (iconType == "cooldown" or iconType == "all") and ns.DurationOverride and ns.DurationOverride.RefreshAll then
+    ns.DurationOverride.RefreshAll()
+  end
+
   -- Helper to clear all cached visual state flags so ApplyCooldownStateVisuals recalculates
   local function ClearFrameVisualFlags(frame)
     if frame then
@@ -8385,7 +8720,22 @@ function ns.CDMEnhance.RefreshIconType(iconType)
       frame._arcTargetTint = nil
       frame._arcTargetGlow = nil
       frame._arcCurrentGlowSig = nil
+      frame._arcCDMUsableGlowSig = nil   -- Force usable glow restart with new settings
+      frame._arcDesiredVertexColor = nil  -- Release CooldownState vertex color enforcement
+      frame._arcDesiredSwipe = nil        -- Release swipe enforcement (let CDM handle)
+      frame._arcDesiredEdge = nil         -- Release edge enforcement (let CDM handle)
+      frame._arcForceDesatValue = nil     -- Release desat enforcement (let CDM handle)
       frame._arcCooldownEventDriven = nil
+      frame._arcHasAuraActiveGlow = nil
+      frame._arcAuraEventDriven = nil
+      -- CRITICAL: Clear _lastAppliedAlpha so CooldownState doesn't skip SetAlpha
+      -- due to stale cache matching the new target value. Without this,
+      -- ApplyIconStyle sets alpha=1.0, then CooldownState sees _lastAppliedAlpha=0
+      -- matching targetAlpha=0 and skips — leaving the frame stuck at 1.0.
+      frame._lastAppliedAlpha = nil
+      -- Clear state-change detection cache so next OnCooldownEvent always proceeds
+      frame._arcLastShadowShown = nil
+      frame._arcLastChargeShown = nil
     end
   end
   
@@ -8473,7 +8823,6 @@ function ns.CDMEnhance.RefreshIconType(iconType)
 end
 
 -- Reset icon settings to defaults (removes all custom styling)
--- Now using spec-based storage
 function ns.CDMEnhance.ResetIconToDefaults(cdID)
   Shared.ClearIconSettings(cdID)
   -- Invalidate cache so icon picks up global settings
@@ -8483,7 +8832,6 @@ function ns.CDMEnhance.ResetIconToDefaults(cdID)
 end
 
 -- Check if an icon has per-icon customizations
--- Now using spec-based storage
 function ns.CDMEnhance.HasPerIconSettings(cdID)
   local settings = Shared.GetIconSettings(cdID)
   
@@ -8506,35 +8854,37 @@ function ns.CDMEnhance.HasPerIconSettings(cdID)
 end
 
 -- Get raw per-icon settings (not merged with defaults) for checking customizations
--- Now using spec-based storage
 function ns.CDMEnhance.GetRawPerIconSettings(cdID)
   return Shared.GetIconSettings(cdID)
 end
 
 -- Check if any of the specified fields are customized for an icon
--- fields can be top-level keys or "subtable.key" format
+-- fields can be top-level keys or deep dot notation like "a.b.c"
 function ns.CDMEnhance.HasSectionCustomizations(cdID, fields)
   local raw = ns.CDMEnhance.GetRawPerIconSettings(cdID)
   if not raw then return false end
   
+  -- Helper to traverse nested tables using dot notation
+  local function getNestedValue(tbl, path)
+    local current = tbl
+    for key in path:gmatch("[^.]+") do
+      if type(current) ~= "table" then return nil end
+      current = current[key]
+      if current == nil then return nil end
+    end
+    return current
+  end
+  
   for _, field in ipairs(fields) do
-    -- Check for dot notation (subtable.key)
-    local subtable, subkey = field:match("^([^.]+)%.(.+)$")
-    if subtable and subkey then
-      if raw[subtable] and raw[subtable][subkey] ~= nil then
-        return true
-      end
-    else
-      -- Top-level field
-      if raw[field] ~= nil then
-        -- For tables, check if they have any content
-        if type(raw[field]) == "table" then
-          if next(raw[field]) then
-            return true
-          end
-        else
+    local value = getNestedValue(raw, field)
+    if value ~= nil then
+      -- For tables, check if they have any content
+      if type(value) == "table" then
+        if next(value) then
           return true
         end
+      else
+        return true
       end
     end
   end
@@ -8543,7 +8893,6 @@ function ns.CDMEnhance.HasSectionCustomizations(cdID, fields)
 end
 
 -- Reset all icons of a type to defaults
--- Now using spec-based storage
 function ns.CDMEnhance.ResetAllIconsToDefaults(iconType)
   local iconSettings = Shared.GetSpecIconSettings()
   if not iconSettings then return end
@@ -8593,6 +8942,26 @@ function ns.CDMEnhance.ResetGlobalDefaults(iconType)
   ns.CDMEnhance.RefreshIconType(iconType or "all")
 end
 
+-- STACK-TEXT SETTLE (12.1): every settings-restore path in the addon
+-- (options setters, profile loads, spec changes, imports, shared-profile
+-- sync) funnels through InvalidateCache — schedule ONE debounced pass that
+-- re-derives the engine-bound stack formatters and the CDM count overlays
+-- from the now-current settings. Without this, create-time engine bindings
+-- keep serving whatever settings existed when their buttons were wired.
+local stackSettleTimer
+function ns.CDMEnhance.RequestStackSettle()
+  if stackSettleTimer then return end
+  stackSettleTimer = C_Timer.NewTimer(0.3, function()
+    stackSettleTimer = nil
+    if ns.AuraIcons and ns.AuraIcons.StackSettle then
+      ns.AuraIcons.StackSettle()
+    end
+    if ns.StackColor and ns.StackColor.RefreshOverlays then
+      ns.StackColor.RefreshOverlays()
+    end
+  end)
+end
+
 -- Invalidate settings cache (call after changing settings)
 function ns.CDMEnhance.InvalidateCache()
   InvalidateEffectiveSettingsCache()
@@ -8600,7 +8969,7 @@ function ns.CDMEnhance.InvalidateCache()
   -- Refresh cached enabled state in case toggle changed
   RefreshCachedEnabledState()
   
-  -- Clear cached alpha/desat/tint/glow and cfg on all frames so they recalculate with new settings
+  -- Clear cached alpha/desat/tint/glow and cfg on all CDM frames so they recalculate with new settings
   for cdID, data in pairs(enhancedFrames) do
     if data and data.frame then
       data.frame._arcTargetAlpha = nil
@@ -8608,10 +8977,45 @@ function ns.CDMEnhance.InvalidateCache()
       data.frame._arcTargetTint = nil
       data.frame._arcTargetGlow = nil
       data.frame._arcCooldownEventDriven = nil  -- Force re-evaluation
+      data.frame._arcHasAuraActiveGlow = nil
+      -- NOTE: _arcAuraEventDriven intentionally NOT cleared here.
+      -- It is set by AuraFrames.EnhanceAuraFrame and must survive settings changes.
+      -- Clearing it here caused aura active glow to never fire after any settings toggle.
+      data.frame._arcLastShadowShown = nil       -- Clear state-change cache
+      data.frame._arcLastChargeShown = nil
       data.frame._arcCfg = nil                   -- Clear frame-level cfg cache
       data.frame._arcCfgVersion = nil
+      data.frame._arcCfgCdID = nil
+      data.frame._arcCurrentGlowSig = nil        -- Force glow restart with new settings
+      data.frame._arcCDMUsableGlowSig = nil      -- Force usable glow restart too
     end
   end
+  
+  -- Invalidate ArcAuras settings cache so it fetches fresh settings
+  if ns.ArcAuras and ns.ArcAuras.InvalidateSettingsCache then
+    ns.ArcAuras.InvalidateSettingsCache()  -- nil = clear all
+  end
+  
+  -- Also clear cache on ArcAuras frames so they pick up new glow/visual settings
+  if ns.ArcAuras and ns.ArcAuras.frames then
+    for arcID, frame in pairs(ns.ArcAuras.frames) do
+      if frame then
+        frame._cachedStateVisuals = nil         -- Force stateVisuals refresh
+        frame._arcTargetAlpha = nil
+        frame._arcTargetDesat = nil
+        frame._arcTargetTint = nil
+        frame._arcTargetGlow = nil
+        frame._arcCurrentGlowSig = nil          -- Force glow restart with new settings
+        frame._arcCDMUsableGlowSig = nil        -- Force usable glow restart too
+        frame._arcReadyGlowActive = false       -- Reset glow state so it restarts
+        frame._arcLastSpellState = nil           -- Bypass state-change early return in ApplySpellStateVisuals
+      end
+    end
+  end
+
+  -- 12.1 stack text: settings may have just been restored/changed by ANY
+  -- caller — settle the engine-bound formatters + count overlays (debounced)
+  ns.CDMEnhance.RequestStackSettle()
 end
 
 -- Get current cache version (used by CDMGroups to validate cached dimensions)
@@ -8621,24 +9025,6 @@ function ns.CDMEnhance.GetCacheVersion()
 end
 
 -- Invalidate cache for a single icon (call when changing one icon's settings)
-function ns.CDMEnhance.InvalidateIconCache(cdID)
-  if not cdID then return end
-  
-  -- Clear effective settings cache for this icon
-  if effectiveSettingsCache then
-    effectiveSettingsCache[cdID] = nil
-  end
-  
-  -- Clear cached alpha/desat/tint/glow so frame recalculates
-  local data = enhancedFrames[cdID]
-  if data and data.frame then
-    data.frame._arcTargetAlpha = nil
-    data.frame._arcTargetDesat = nil
-    data.frame._arcTargetTint = nil
-    data.frame._arcTargetGlow = nil
-    data.frame._arcCooldownEventDriven = nil  -- Force re-evaluation
-  end
-end
 
 -- Check if ArcUI options panel is currently open
 function ns.CDMEnhance.IsOptionsPanelOpen()
@@ -8647,7 +9033,6 @@ function ns.CDMEnhance.IsOptionsPanelOpen()
 end
 
 -- Get the addon's group scale setting for a viewer type (1.0 if not set)
--- Now using spec-based storage
 function ns.CDMEnhance.GetAddonGroupScale(viewerType)
   local groupSettings = Shared.GetGroupSettingsForType(viewerType)
   if not groupSettings then return 1.0 end
@@ -8657,18 +9042,10 @@ end
 -- Get the current group scale for a viewer type
 -- For grouped icons: returns addon scale only (CDM's SetScale multiplies on top)
 -- For legacy compatibility
-function ns.CDMEnhance.GetGroupScale(viewerType)
-  return ns.CDMEnhance.GetAddonGroupScale(viewerType)
-end
 
 -- Get combined scale (Edit Mode * Addon) - used for free position icons
 -- Free position icons are parented to UIParent so they don't get CDM's SetScale
 -- We need to apply both scales via SetSize
-function ns.CDMEnhance.GetCombinedGroupScale(viewerType)
-  local editModeScale = groupScales[viewerType] or 1.0
-  local addonScale = ns.CDMEnhance.GetAddonGroupScale(viewerType)
-  return editModeScale * addonScale
-end
 
 -- Apply group scale to a specific icon (used when toggling useGroupScale on)
 function ns.CDMEnhance.ApplyGroupScaleToIcon(cdID)
@@ -8773,11 +9150,30 @@ function ns.CDMEnhance.UpdateIcon(cdID)
   if data and data.frame then
     -- Clear glow signature to force restart with new settings
     data.frame._arcCurrentGlowSig = nil
+    data.frame._arcCDMUsableGlowSig = nil
     
     ApplyIconStyle(data.frame, cdID)
     
-    -- Re-evaluate glow state (for preview toggle, etc.)
-    ns.CDMEnhance.ApplyIconVisuals(data.frame)
+    -- Arc Aura spell frames: trigger FeedCooldown to re-evaluate visuals
+    -- ApplyIconVisuals returns early for these, so we drive it through their engine
+    if data.frame._arcIsSpellCooldown and data.frame._arcAuraID then
+      local arcID = data.frame._arcAuraID
+      -- Invalidate ArcAuras settings cache so new values propagate
+      if ns.ArcAuras and ns.ArcAuras.InvalidateSettingsCache then
+        ns.ArcAuras.InvalidateSettingsCache(arcID)
+      end
+      -- Clear state-change detection so visuals re-apply even if spell state unchanged
+      data.frame._arcLastSpellState = nil
+      if ns.ArcAurasCooldown and ns.ArcAurasCooldown.spellData then
+        local fd = ns.ArcAurasCooldown.spellData[arcID]
+        if fd and ns.ArcAurasCooldown.FeedCooldown then
+          ns.ArcAurasCooldown.FeedCooldown(fd)
+        end
+      end
+    else
+      -- Re-evaluate glow state (for preview toggle, etc.)
+      ns.CDMEnhance.ApplyIconVisuals(data.frame)
+    end
     
     -- Trigger immediate CDMGroups layout refresh if icon is in a group
     if ns.CDMGroups and ns.CDMGroups.RefreshIconLayout then
@@ -8864,6 +9260,18 @@ function ns.CDMEnhance.GetAuraIcons()
   -- CRITICAL: Verify frame.cooldownID matches cdID to avoid stale references
   for cdID, frameData in pairs(enhancedFrames) do
     if frameData.viewerType == "aura" and not result[cdID] then
+      -- Arc AURA icons (arc_aura_*): name/icon come from the auraIcons def
+      -- via CreateCatalogEntry — the generic path below does a spell-name
+      -- lookup on frame.spellID, which is nil on aura HOLDERS, and named
+      -- every arc aura entry "Unknown" (this sweep runs before the
+      -- groups/freeIcons sweeps, which then skipped the already-set ID).
+      if Shared.IsArcAuraID and Shared.IsArcAuraID(cdID) then
+        if ns.ArcAuras and ns.ArcAuras.ParseArcID and ns.ArcAuras.ParseArcID(cdID) == "aura"
+           and ns.ArcAuras.CreateCatalogEntry then
+          local arcEntry = ns.ArcAuras.CreateCatalogEntry(cdID, frameData.frame)
+          if arcEntry then result[cdID] = arcEntry end
+        end
+      else
       -- Skip BuffBarCooldownViewer
       local viewerName = frameData.viewerName or ""
       if viewerName ~= "BuffBarCooldownViewer" then
@@ -8900,15 +9308,24 @@ function ns.CDMEnhance.GetAuraIcons()
           }
         end
       end
+      end   -- closes the arc-aura else branch
     end
   end
-  
+
   -- ALSO check CDMGroups containers - icons parented there won't be in CDM viewers
   if ns.CDMGroups and ns.CDMGroups.groups then
     for groupName, group in pairs(ns.CDMGroups.groups) do
       if group.members then
         for cdID, member in pairs(group.members) do
           if not result[cdID] and member.frame and member.frame.cooldownID == cdID then
+            -- Arc AURA icons (arc_aura_*) belong on the AURAS side
+            if Shared.IsArcAuraID and Shared.IsArcAuraID(cdID) then
+              if ns.ArcAuras and ns.ArcAuras.ParseArcID and ns.ArcAuras.ParseArcID(cdID) == "aura"
+                 and ns.ArcAuras.CreateCatalogEntry then
+                local arcEntry = ns.ArcAuras.CreateCatalogEntry(cdID, member.frame)
+                if arcEntry then result[cdID] = arcEntry end
+              end
+            else
             -- Only include aura icons (BuffIcon), not cooldowns
             local viewerType = member.viewerType
             local viewerName = member.originalViewerName
@@ -8965,16 +9382,25 @@ function ns.CDMEnhance.GetAuraIcons()
                 }
               end
             end
+            end   -- closes the arc-aura else branch
           end
         end
       end
     end
   end
-  
+
   -- ALSO check CDMGroups.freeIcons - these are managed by CDMGroups but free-positioned
   if ns.CDMGroups and ns.CDMGroups.freeIcons then
     for cdID, data in pairs(ns.CDMGroups.freeIcons) do
       if not result[cdID] and data.frame and data.frame.cooldownID == cdID then
+        -- Arc AURA icons (arc_aura_*) belong on the AURAS side
+        if Shared.IsArcAuraID and Shared.IsArcAuraID(cdID) then
+          if ns.ArcAuras and ns.ArcAuras.ParseArcID and ns.ArcAuras.ParseArcID(cdID) == "aura"
+             and ns.ArcAuras.CreateCatalogEntry then
+            local arcEntry = ns.ArcAuras.CreateCatalogEntry(cdID, data.frame)
+            if arcEntry then result[cdID] = arcEntry end
+          end
+        else
         local viewerType = data.viewerType
         local viewerName = data.originalViewerName
         
@@ -9028,10 +9454,11 @@ function ns.CDMEnhance.GetAuraIcons()
             }
           end
         end
+        end   -- closes the arc-aura else branch
       end
     end
   end
-  
+
   return result
 end
 
@@ -9089,11 +9516,15 @@ function ns.CDMEnhance.GetCooldownIcons()
       if group.members then
         for cdID, member in pairs(group.members) do
           if not result[cdID] and member.frame and member.frame.cooldownID == cdID then
-            -- Handle Arc Auras (string IDs) - item-based cooldowns
+            -- Handle Arc Auras (string IDs) - item-based cooldowns.
+            -- Arc AURA icons (arc_aura_*) categorize as AURAS -> GetAuraIcons.
             if Shared.IsArcAuraID and Shared.IsArcAuraID(cdID) then
-              local arcEntry = CreateArcAuraEntry(cdID, member.frame)
-              if arcEntry then
-                result[cdID] = arcEntry
+              local arcKind = ns.ArcAuras and ns.ArcAuras.ParseArcID and ns.ArcAuras.ParseArcID(cdID)
+              if arcKind ~= "aura" then
+                local arcEntry = CreateArcAuraEntry(cdID, member.frame)
+                if arcEntry then
+                  result[cdID] = arcEntry
+                end
               end
             else
               -- Only include cooldown icons (Essential/Utility), not auras
@@ -9150,11 +9581,15 @@ function ns.CDMEnhance.GetCooldownIcons()
   if ns.CDMGroups and ns.CDMGroups.freeIcons then
     for cdID, data in pairs(ns.CDMGroups.freeIcons) do
       if not result[cdID] and data.frame and data.frame.cooldownID == cdID then
-        -- Handle Arc Auras (string IDs) - item-based cooldowns
+        -- Handle Arc Auras (string IDs) - item-based cooldowns.
+        -- Arc AURA icons (arc_aura_*) categorize as AURAS -> GetAuraIcons.
         if Shared.IsArcAuraID and Shared.IsArcAuraID(cdID) then
-          local arcEntry = CreateArcAuraEntry(cdID, data.frame)
-          if arcEntry then
-            result[cdID] = arcEntry
+          local arcKind = ns.ArcAuras and ns.ArcAuras.ParseArcID and ns.ArcAuras.ParseArcID(cdID)
+          if arcKind ~= "aura" then
+            local arcEntry = CreateArcAuraEntry(cdID, data.frame)
+            if arcEntry then
+              result[cdID] = arcEntry
+            end
           end
         else
           local viewerType = data.viewerType
@@ -9187,7 +9622,7 @@ function ns.CDMEnhance.GetCooldownIcons()
             local name = displaySpellID and C_Spell.GetSpellName(displaySpellID) or "Unknown"
             -- Use helper to get icon texture (reads from frame first, isAura=false for cooldowns)
             local icon = GetIconTextureFromFrame(frame, false, spellID, displaySpellID, displaySpellID)
-            
+
             result[cdID] = {
               cooldownID = cdID,
               spellID = spellID,
@@ -9202,7 +9637,27 @@ function ns.CDMEnhance.GetCooldownIcons()
       end
     end
   end
-  
+
+  -- ALSO list configured Arc spell icons whose frame doesn't currently exist.
+  -- RefreshSpecVisibility DESTROYS the frame when the spell isn't known or
+  -- granted right now (temporary CD-granted spells like Zenith Stomp / Void
+  -- Volley out of combat), which made their per-icon settings unreachable
+  -- unless "Show in all specs" was on. Settings are keyed by arcID and apply
+  -- when the frame comes back, so the entry stays editable while it's away.
+  -- CreateCatalogEntry derives name/icon from the config; frame is optional.
+  if ns.ArcAuras and ns.ArcAuras.CreateCatalogEntry
+     and ns.ArcAurasCooldown and ns.ArcAurasCooldown.GetTrackedSpells then
+    for arcID in pairs(ns.ArcAurasCooldown.GetTrackedSpells()) do
+      if not result[arcID] then
+        local entry = ns.ArcAuras.CreateCatalogEntry(arcID, nil)
+        if entry then
+          entry.name = entry.name .. " |cff888888(inactive)|r"
+          result[arcID] = entry
+        end
+      end
+    end
+  end
+
   return result
 end
 
@@ -9221,18 +9676,36 @@ end
 -- Refresh overlay mouse states (called when options panel opens/closes)
 function ns.CDMEnhance.RefreshOverlayMouseState()
   for cdID, data in pairs(enhancedFrames) do
-    UpdateOverlayState(data.frame)
-    -- Also update preview text and glow since they depend on options panel state
-    local cfg = GetIconSettings(cdID)
-    if cfg then
-      UpdatePreviewText(data.frame, cdID, cfg)
-      UpdatePreviewGlow(data.frame, cdID, cfg)
-      -- CRITICAL: Also refresh cooldown state visuals for ready state preview alpha
-      -- When options panel opens, ready state icons with alpha=0 should show at 0.35
-      -- Clear cached alpha so it gets recalculated
-      data.frame._arcTargetAlpha = nil
-      data.frame._arcEnforceReadyAlpha = nil
-      ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+    local frame = data.frame
+    if frame then
+      UpdateOverlayState(frame)
+      local cfg = GetIconSettings(cdID)
+      if cfg then
+        UpdatePreviewText(frame, cdID, cfg)
+        UpdatePreviewGlow(frame, cdID, cfg)
+        local sv = GetEffectiveStateVisuals(cfg)
+        local ignAura = (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+                     or (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
+        if sv or ignAura then
+          frame._arcTargetAlpha = nil
+          frame._arcEnforceReadyAlpha = nil
+          ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0)
+        end
+      end
+      local effectiveCfg = GetEffectiveIconSettings(cdID)
+      if (effectiveCfg and effectiveCfg._isAura)
+          or (data.viewerType == "aura")
+          or (frame._arcAuraStateHooked == true)
+          or (frame.totemData ~= nil)
+          or (frame.wasSetFromAura == true) then
+        frame._arcTargetAlpha       = nil
+        frame._arcEnforceReadyAlpha = nil
+        frame._arcLastOptimizedCall = nil
+        frame._arcLastAuraActive    = nil
+        if ns.AuraFrames and ns.AuraFrames.UpdateAuraFrame then
+          ns.AuraFrames.UpdateAuraFrame(frame)
+        end
+      end
     end
   end
 end
@@ -9256,11 +9729,6 @@ function ns.CDMEnhance.ResetAllAuraPositions()
 end
 
 -- Reset ALL icon positions (both auras and cooldowns)
-function ns.CDMEnhance.ResetAllPositions()
-  for cdID, data in pairs(enhancedFrames) do
-    ResetIconPosition(cdID)
-  end
-end
 
 -- Get first icon of a given type (for default X/Y display)
 function ns.CDMEnhance.GetFirstIconOfType(viewerType)
@@ -9318,6 +9786,16 @@ function ns.CDMEnhance.RefreshAllStyles()
       -- NOTE: Scale/size/position handled by CDMGroups
       -- We only refresh visual styles (borders, glow, textures)
       ApplyIconStyle(data.frame, cdID)
+      
+      -- CRITICAL FIX: Also apply cooldown state visuals (ready state alpha, etc.)
+      -- Without this, ready state alpha=0 is not applied until options panel is opened
+      -- Clear cached alpha flags so they get recalculated from fresh settings
+      data.frame._arcTargetAlpha = nil
+      data.frame._arcEnforceReadyAlpha = nil
+      local cfg = GetEffectiveIconSettingsForFrame(data.frame)
+      if cfg then
+        ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+      end
     end
   end
   
@@ -9325,6 +9803,55 @@ function ns.CDMEnhance.RefreshAllStyles()
   -- Masque.RefreshAllGroups will re-apply our cooldown positioning after Masque finishes
   if ns.Masque and ns.Masque.QueueRefresh then
     ns.Masque.QueueRefresh()
+  end
+end
+
+-- ═══════════════════════════════════════════════════════════════════════
+-- FORCE REFRESH ALL VISUAL STATES
+-- Clears ALL cached visual flags (alpha, desat, tint, throttle timestamps)
+-- and reapplies cooldown/aura state visuals from scratch.
+-- Call when: options panel closes, reload completes, frame reassignment.
+-- ═══════════════════════════════════════════════════════════════════════
+function ns.CDMEnhance.ForceRefreshAllVisualStates()
+  -- MASTER TOGGLE: Skip if disabled
+  local groupsDB = Shared.GetCDMGroupsDB()
+  if groupsDB and groupsDB.enabled == false then return end
+  
+  -- Invalidate settings cache to get fresh values
+  InvalidateEffectiveSettingsCache()
+  
+  for cdID, data in pairs(enhancedFrames) do
+    if data.frame then
+      local frame = data.frame
+      
+      -- Clear ALL cached visual state flags so they get recalculated
+      frame._arcTargetAlpha = nil
+      frame._arcTargetDesat = nil
+      frame._arcTargetTint = nil
+      frame._arcEnforceReadyAlpha = nil
+      frame._arcLastAuraActive = nil
+      frame._lastAppliedAlpha = nil
+
+      -- Clear throttle timestamps so the next call isn't skipped
+      frame._arcLastOptimizedCall = nil
+
+      -- Clear frame-level config cache to force fresh lookup
+      frame._arcCfg = nil
+      frame._arcCfgVersion = nil
+      
+      -- Reapply state visuals from fresh config
+      local cfg = GetEffectiveIconSettingsForFrame(frame)
+      if cfg then
+        if cfg._isAura or (frame.totemData ~= nil) or (frame.wasSetFromAura == true) then
+          -- Aura/totem/wasSetFromAura: UpdateAuraFrame owns alpha including preview opacity.
+          if ns.AuraFrames and ns.AuraFrames.UpdateAuraFrame then
+            ns.AuraFrames.UpdateAuraFrame(frame)
+          end
+        else
+          ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0)
+        end
+      end
+    end
   end
 end
 
@@ -9405,6 +9932,36 @@ function ns.CDMEnhance.SetIconPosition(cdID, x, y)
   end
 end
 
+-- ═══════════════════════════════════════════════════════════════════════════
+-- FREE ICON STACK PRIORITY (strata + frame level for stacked free icons)
+-- Stored in iconSettings[cdID].freePosition (sparse: absent = default MEDIUM,
+-- level unmanaged). Positional data deliberately NOT kept in savedPositions —
+-- the type="free" entries are rewritten wholesale by many writers and would
+-- drop the fields on every drag.
+-- ═══════════════════════════════════════════════════════════════════════════
+function ns.CDMEnhance.GetIconStrata(cdID)
+  local cfg = ns.CDMEnhance.GetIconSettings and ns.CDMEnhance.GetIconSettings(cdID)
+  local fp = cfg and cfg.freePosition
+  return (fp and fp.strata) or "MEDIUM", fp and fp.frameLevel or nil
+end
+
+function ns.CDMEnhance.SetIconStrata(cdID, strata, level)
+  local s = ns.CDMEnhance.GetOrCreateIconSettings(cdID)
+  if not s then return end
+  if strata == "MEDIUM" then strata = nil end  -- default: store sparse
+  level = tonumber(level)
+  if strata or level then
+    s.freePosition = { strata = strata, frameLevel = level }
+  else
+    s.freePosition = nil
+  end
+  ns.CDMEnhance.InvalidateCache()
+  local freeData = ns.CDMGroups and ns.CDMGroups.freeIcons and ns.CDMGroups.freeIcons[cdID]
+  if freeData and freeData.frame and ns.CDMGroups.ApplyFreeIconStrata then
+    ns.CDMGroups.ApplyFreeIconStrata(cdID, freeData.frame)
+  end
+end
+
 -- Reset a single icon's position to group mode
 function ns.CDMEnhance.ResetIconPosition(cdID)
   ResetIconPosition(cdID)
@@ -9418,515 +9975,6 @@ end
 ArcUI_CDMEnhance_Debug = false
 ArcUI_CDMEnhance_TintDebug = false
 
-local function ShowDebugOutput(text)
-  if not debugFrame then
-    debugFrame = CreateFrame("Frame", "ArcCDMDebugFrame", UIParent, "BasicFrameTemplateWithInset")
-    debugFrame:SetSize(600, 400)
-    debugFrame:SetPoint("CENTER")
-    debugFrame:SetMovable(true)
-    debugFrame:EnableMouse(true)
-    debugFrame:RegisterForDrag("LeftButton")
-    debugFrame:SetScript("OnDragStart", debugFrame.StartMoving)
-    debugFrame:SetScript("OnDragStop", debugFrame.StopMovingOrSizing)
-    debugFrame.title = debugFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    debugFrame.title:SetPoint("TOP", 0, -5)
-    debugFrame.title:SetText("ArcUI CDM Debug - Select All & Copy")
-    
-    local scrollFrame = CreateFrame("ScrollFrame", nil, debugFrame, "UIPanelScrollFrameTemplate")
-    scrollFrame:SetPoint("TOPLEFT", 10, -30)
-    scrollFrame:SetPoint("BOTTOMRIGHT", -30, 10)
-    
-    local editBox = CreateFrame("EditBox", nil, scrollFrame)
-    editBox:SetMultiLine(true)
-    editBox:SetFontObject(GameFontHighlightSmall)
-    editBox:SetWidth(540)
-    editBox:SetAutoFocus(false)
-    editBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    scrollFrame:SetScrollChild(editBox)
-    
-    debugFrame.editBox = editBox
-  end
-  
-  debugFrame.editBox:SetText(text)
-  debugFrame.editBox:HighlightText()
-  debugFrame.editBox:SetFocus()
-  debugFrame:Show()
-end
-
-SLASH_ARCCDM1 = "/arccdm"
-SlashCmdList["ARCCDM"] = function(msg)
-  local args = {}
-  for word in msg:gmatch("%S+") do
-    table.insert(args, word)
-  end
-  local cmd = args[1] and args[1]:lower() or "help"
-  
-  if cmd == "debug" then
-    ArcUI_CDMEnhance_Debug = not ArcUI_CDMEnhance_Debug
-    DebugLog("|cff00FF00[ArcUI CDM]|r Debug: " .. (ArcUI_CDMEnhance_Debug and "ON" or "OFF"))
-  
-  elseif cmd == "tintdebug" then
-    ArcUI_CDMEnhance_TintDebug = not ArcUI_CDMEnhance_TintDebug
-    print("|cffFF8800[ArcUI CDM]|r Tint Debug: " .. (ArcUI_CDMEnhance_TintDebug and "ON" or "OFF"))
-  
-  elseif cmd == "fontdebug" then
-    -- Debug font info for all tracked icons
-    local db = GetDB()
-    print("|cff00CCFF=== Font Debug ===|r")
-    
-    -- Show global settings
-    if db and db.globalAuraSettings and db.globalAuraSettings.chargeText then
-      print("|cffFFFF00Global Aura chargeText:|r")
-      print("  font: " .. tostring(db.globalAuraSettings.chargeText.font))
-      print("  size: " .. tostring(db.globalAuraSettings.chargeText.size))
-    else
-      print("|cffFFFF00Global Aura chargeText:|r (not set)")
-    end
-    
-    if db and db.globalAuraSettings and db.globalAuraSettings.cooldownText then
-      print("|cffFFFF00Global Aura cooldownText:|r")
-      print("  font: " .. tostring(db.globalAuraSettings.cooldownText.font))
-      print("  size: " .. tostring(db.globalAuraSettings.cooldownText.size))
-    else
-      print("|cffFFFF00Global Aura cooldownText:|r (not set)")
-    end
-    
-    -- Show a few icons' effective settings and actual font
-    print("|cffFFFF00Sample Icons:|r")
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      if data.frame and count < 3 then
-        local cfg = GetEffectiveIconSettings(cdID)
-        local chargeFont = cfg and cfg.chargeText and cfg.chargeText.font or "nil"
-        local chargeFontPath = GetFontPath(chargeFont)
-        local cdFont = cfg and cfg.cooldownText and cfg.cooldownText.font or "nil"
-        
-        -- Get actual font from fontstring
-        local actualChargeFont = "N/A"
-        if data.frame._arcChargeText then
-          actualChargeFont = data.frame._arcChargeText:GetFont() or "nil"
-        end
-        
-        print(string.format("  cdID %d (%s):", cdID, data.viewerType or "?"))
-        print(string.format("    chargeText.font (cfg): %s", chargeFont))
-        print(string.format("    chargeText.font (path): %s", chargeFontPath))
-        print(string.format("    chargeText.font (actual): %s", actualChargeFont))
-        print(string.format("    cooldownText.font (cfg): %s", cdFont))
-        count = count + 1
-      end
-    end
-    
-    -- Test LSM
-    if LSM then
-      local testFont = "Friz Quadrata TT"
-      local path = LSM:Fetch("font", testFont)
-      print("|cffFFFF00LSM Test:|r")
-      print("  LSM:Fetch('font', '" .. testFont .. "'): " .. tostring(path))
-    else
-      print("|cffFF0000LSM not loaded!|r")
-    end
-  
-  elseif cmd == "fontlist" then
-    -- List ALL fonts from LSM with their paths
-    if not LSM then
-      print("|cffFF0000LSM not loaded!|r")
-      return
-    end
-    
-    local fontList = LSM:List("font")
-    local lines = {"|cff00CCFF=== All Available Fonts (" .. #fontList .. ") ===|r\n"}
-    
-    -- Group fonts by path to find duplicates/broken ones
-    local pathToFonts = {}
-    local defaultPath = "Fonts\\FRIZQT__.TTF"
-    
-    for _, fontName in ipairs(fontList) do
-      local path = LSM:Fetch("font", fontName) or "nil"
-      if not pathToFonts[path] then
-        pathToFonts[path] = {}
-      end
-      table.insert(pathToFonts[path], fontName)
-    end
-    
-    -- Show fonts that use the default fallback (broken fonts)
-    if pathToFonts[defaultPath] and #pathToFonts[defaultPath] > 1 then
-      table.insert(lines, "|cffFF6600FONTS USING DEFAULT (possibly broken):|r")
-      for _, name in ipairs(pathToFonts[defaultPath]) do
-        if name ~= "Friz Quadrata TT" then
-          table.insert(lines, "  |cffFF0000" .. name .. "|r")
-        end
-      end
-      table.insert(lines, "")
-    end
-    
-    -- Show all fonts with paths
-    table.insert(lines, "|cffFFFF00All Fonts:|r")
-    for _, fontName in ipairs(fontList) do
-      local path = LSM:Fetch("font", fontName) or "nil"
-      local color = "|cff00FF00"  -- green = valid
-      if path == defaultPath and fontName ~= "Friz Quadrata TT" then
-        color = "|cffFF0000"  -- red = using fallback
-      elseif path == "nil" or path == "" then
-        color = "|cffFF0000"  -- red = no path
-      end
-      table.insert(lines, color .. fontName .. "|r -> " .. tostring(path))
-    end
-    
-    -- Output to copyable window
-    ShowDebugOutput(table.concat(lines, "\n"))
-  
-  elseif cmd == "scale" then
-    -- Debug scale info
-    local db = GetDB()
-    DebugLog("|cff00CCFF=== Scale Debug ===|r")
-    print("groupScales (from Edit Mode):")
-    print(string.format("  aura: %.2f, cooldown: %.2f, utility: %.2f", 
-      groupScales.aura, groupScales.cooldown, groupScales.utility))
-    if db and db.editModeScales then
-      print("db.editModeScales (persisted):")
-      for vType, scale in pairs(db.editModeScales) do
-        print(string.format("  %s: %.2f", vType, scale))
-      end
-    else
-      print("db.editModeScales: nil")
-    end
-    -- Now using spec-based groupSettings
-    local specGroupSettings = Shared.GetSpecGroupSettings()
-    if specGroupSettings then
-      print("specGroupSettings (overrides - spec-based):")
-      for vType, gs in pairs(specGroupSettings) do
-        if gs.scale then
-          print(string.format("  %s OVERRIDE: %.2f", vType, gs.scale))
-        else
-          print(string.format("  %s: no override", vType))
-        end
-      end
-    else
-      print("specGroupSettings: nil")
-    end
-    print("Sample icon sizes:")
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      if data.frame and count < 5 then
-        local f = data.frame
-        print(string.format("  cdID %d (%s): size=%.1fx%.1f, scale=%.2f, origW=%.1f", 
-          cdID, data.viewerType, f:GetWidth(), f:GetHeight(), f:GetScale(), f._arcOrigW or 0))
-        count = count + 1
-      end
-    end
-  
-  elseif cmd == "spacing" then
-    -- Debug spacing info - output to copyable window
-    local viewerType = args[2] or "aura"
-    local db = GetDB()
-    local spacingCfg = viewerType == "aura" and db.auraSpacing or db.cooldownSpacing
-    local lines = {}
-    table.insert(lines, "=== Spacing Debug for " .. viewerType .. " ===")
-    table.insert(lines, "Direction: " .. (spacingCfg and spacingCfg.direction or "nil"))
-    table.insert(lines, "Amount: " .. (spacingCfg and spacingCfg.amount or "nil"))
-    table.insert(lines, "")
-    table.insert(lines, "=== Icons ===")
-    for cdID, data in pairs(enhancedFrames) do
-      if data.viewerType == viewerType and data.frame then
-        local f = data.frame
-        local savedPos = db.positions and db.positions[tostring(cdID)]
-        table.insert(lines, string.format("cdID %d: curX=%.1f, curY=%.1f, origX=%s, origY=%s",
-          cdID,
-          f:GetLeft() or 0,
-          f:GetBottom() or 0,
-          f._arcOriginalX and string.format("%.1f", f._arcOriginalX) or "NIL",
-          f._arcOriginalY and string.format("%.1f", f._arcOriginalY) or "NIL"
-        ))
-      end
-    end
-    table.insert(lines, "")
-    table.insert(lines, "NOTE: If all X values are same, icons are VERTICAL - use Vertical direction")
-    table.insert(lines, "NOTE: If all Y values are same, icons are HORIZONTAL - use Horizontal direction")
-    ShowDebugOutput(table.concat(lines, "\n"))
-    
-  elseif cmd == "hideoor" then
-    -- Force hide OutOfRange on all enhanced frames
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      local frame = data.frame
-      if frame and frame.OutOfRange then
-        frame.OutOfRange:SetShown(false)
-        frame.OutOfRange:SetAlpha(0)
-        frame.OutOfRange:SetDrawLayer("BACKGROUND", -8)
-        frame.OutOfRange:SetSize(1, 1)
-        count = count + 1
-        DebugLog("|cff00FF00[ArcUI CDM]|r Hidden OutOfRange on cdID " .. cdID)
-      end
-    end
-    DebugLog("|cff00FF00[ArcUI CDM]|r Force-hidden " .. count .. " OutOfRange textures")
-    
-  elseif cmd == "showoor" then
-    -- Force show OutOfRange on all enhanced frames
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      local frame = data.frame
-      if frame and frame.OutOfRange then
-        frame.OutOfRange:SetShown(true)
-        frame.OutOfRange:SetAlpha(0.6)
-        frame.OutOfRange:SetDrawLayer("OVERLAY", 1)
-        frame.OutOfRange:SetSize(36, 36)
-        count = count + 1
-      end
-    end
-    DebugLog("|cff00FF00[ArcUI CDM]|r Force-shown " .. count .. " OutOfRange textures")
-    
-  elseif cmd == "inspectoor" then
-    -- Detailed inspection of OutOfRange on specified or all frames
-    local targetCdID = tonumber(args[2])
-    
-    for cdID, data in pairs(enhancedFrames) do
-      if not targetCdID or cdID == targetCdID then
-        local frame = data.frame
-        if frame and frame.OutOfRange then
-          local oor = frame.OutOfRange
-          print("--- cdID " .. cdID .. " ---")
-          print("  ObjectType: " .. tostring(oor:GetObjectType()))
-          print("  IsShown: " .. tostring(oor:IsShown()))
-          print("  IsVisible: " .. tostring(oor:IsVisible()))
-          print("  Alpha: " .. tostring(oor:GetAlpha()))
-          print("  EffectiveAlpha: " .. tostring(oor:GetEffectiveAlpha()))
-          local layer, sublayer = oor:GetDrawLayer()
-          print("  DrawLayer: " .. tostring(layer) .. "/" .. tostring(sublayer))
-          local w, h = oor:GetSize()
-          print("  Size: " .. tostring(w) .. "x" .. tostring(h))
-          
-          -- Check parent
-          local parent = oor:GetParent()
-          print("  Parent: " .. tostring(parent and parent:GetName() or parent))
-          
-          -- Check anchor points
-          local numPoints = oor:GetNumPoints()
-          print("  NumPoints: " .. tostring(numPoints))
-          for i = 1, numPoints do
-            local point, relativeTo, relativePoint, xOfs, yOfs = oor:GetPoint(i)
-            print("    Point " .. i .. ": " .. tostring(point) .. " -> " .. tostring(relativeTo and relativeTo:GetName() or relativeTo) .. ":" .. tostring(relativePoint) .. " (" .. tostring(xOfs) .. ", " .. tostring(yOfs) .. ")")
-          end
-          
-          -- Check if frame has our hooks
-          print("  _arcRefreshIconColorHooked: " .. tostring(frame._arcRefreshIconColorHooked))
-          print("  _arcRangeCfg: " .. tostring(frame._arcRangeCfg))
-          if frame._arcRangeCfg then
-            print("    enabled: " .. tostring(frame._arcRangeCfg.enabled))
-            print("    alpha: " .. tostring(frame._arcRangeCfg.alpha))
-          end
-          
-          -- Check spellOutOfRange
-          print("  spellOutOfRange: " .. tostring(frame.spellOutOfRange))
-          
-          -- Check for methods on the frame
-          print("  RefreshIconColor: " .. (frame.RefreshIconColor and "exists" or "nil"))
-          print("  UpdateIconColor: " .. (frame.UpdateIconColor and "exists" or "nil"))
-          print("  OnRangeUpdate: " .. (frame.OnRangeUpdate and "exists" or "nil"))
-        end
-      end
-    end
-    
-  elseif cmd == "methods" then
-    -- List all methods on a CDM frame
-    local targetCdID = tonumber(args[2])
-    if not targetCdID then
-      DebugLog("|cffFF0000[ArcUI CDM]|r Usage: /arccdm methods <cooldownID>")
-      return
-    end
-    
-    local data = enhancedFrames[targetCdID]
-    if not data or not data.frame then
-      DebugLog("|cffFF0000[ArcUI CDM]|r No frame found for cdID " .. targetCdID)
-      return
-    end
-    
-    local frame = data.frame
-    print("--- Methods/Functions on cdID " .. targetCdID .. " ---")
-    local methods = {}
-    for k, v in pairs(frame) do
-      if type(v) == "function" then
-        table.insert(methods, k)
-      end
-    end
-    table.sort(methods)
-    for _, name in ipairs(methods) do
-      print("  " .. name)
-    end
-    
-  elseif cmd == "testcolor" then
-    -- Call RefreshIconColor manually
-    local targetCdID = tonumber(args[2])
-    if not targetCdID then
-      DebugLog("|cffFF0000[ArcUI CDM]|r Usage: /arccdm testcolor <cooldownID>")
-      return
-    end
-    
-    local data = enhancedFrames[targetCdID]
-    if data and data.frame and data.frame.RefreshIconColor then
-      DebugLog("|cff00FF00[ArcUI CDM]|r Calling RefreshIconColor on cdID " .. targetCdID)
-      data.frame:RefreshIconColor()
-    else
-      DebugLog("|cffFF0000[ArcUI CDM]|r Frame doesn't have RefreshIconColor")
-    end
-    
-  elseif cmd == "resetcolor" then
-    -- Force reset Icon vertex color to white on all frames
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      local frame = data.frame
-      if frame and frame.Icon then
-        frame.Icon:SetVertexColor(1, 1, 1, 1)
-        count = count + 1
-      end
-    end
-    DebugLog("|cff00FF00[ArcUI CDM]|r Reset vertex color on " .. count .. " icons")
-    
-  elseif cmd == "redcolor" then
-    -- Force set Icon vertex color to red on all frames (test)
-    local count = 0
-    for cdID, data in pairs(enhancedFrames) do
-      local frame = data.frame
-      if frame and frame.Icon then
-        frame.Icon:SetVertexColor(1, 0.3, 0.3, 1)
-        count = count + 1
-      end
-    end
-    DebugLog("|cff00FF00[ArcUI CDM]|r Set red vertex color on " .. count .. " icons")
-    
-  elseif cmd == "getcolor" then
-    -- Get current Icon vertex color
-    local targetCdID = tonumber(args[2])
-    for cdID, data in pairs(enhancedFrames) do
-      if not targetCdID or cdID == targetCdID then
-        local frame = data.frame
-        if frame and frame.Icon then
-          local r, g, b, a = frame.Icon:GetVertexColor()
-          print("cdID " .. cdID .. " Icon VertexColor: " .. string.format("%.2f, %.2f, %.2f, %.2f", r, g, b, a))
-        end
-      end
-    end
-    
-  elseif cmd == "inactive" then
-    -- Debug inactive state for aura icons
-    local targetCdID = tonumber(args[2])
-    
-    if targetCdID then
-      -- Show details for specific icon
-      local data = enhancedFrames[targetCdID]
-      if not data then
-        DebugLog("|cffFF0000[ArcUI CDM]|r No frame found for cdID " .. targetCdID)
-        return
-      end
-      
-      local frame = data.frame
-      local cfg = GetIconSettings(targetCdID)
-      local stateVisuals = cfg and GetEffectiveStateVisuals(cfg)
-      
-      DebugLog("|cff00FFFF--- Inactive State Debug for cdID " .. targetCdID .. " ---|r")
-      print("  viewerType: " .. tostring(data.viewerType))
-      print("  frame.auraInstanceID: " .. tostring(frame.auraInstanceID) .. " (type: " .. type(frame.auraInstanceID) .. ")")
-      print("  isShown: " .. tostring(frame:IsShown()))
-      print("  cfg.cooldownStateVisuals:")
-      if stateVisuals then
-        print("    readyAlpha: " .. tostring(stateVisuals.readyAlpha))
-        print("    cooldownAlpha: " .. tostring(stateVisuals.cooldownAlpha))
-        print("    cooldownDesaturate: " .. tostring(stateVisuals.cooldownDesaturate))
-        print("    noDesaturate: " .. tostring(stateVisuals.noDesaturate))
-      else
-        print("    (no custom state visuals)")
-      end
-      print("  frame tracking:")
-      print("    _arcAuraWasActive: " .. tostring(frame._arcAuraWasActive))
-      print("    _arcLastInactiveState: " .. tostring(frame._arcLastInactiveState))
-      if frame.Icon then
-        print("  Icon.desaturated: " .. tostring(frame.Icon:IsDesaturated()))
-      end
-    else
-      -- Show all aura icons
-      DebugLog("|cff00FFFF--- All Aura Icons Inactive State ---|r")
-      for cdID, data in pairs(enhancedFrames) do
-        if data.viewerType == "aura" then
-          local frame = data.frame
-          local cfg = GetIconSettings(cdID)
-          local stateVisuals = cfg and GetEffectiveStateVisuals(cfg)
-          local auraActive = frame.auraInstanceID and type(frame.auraInstanceID) == "number" and frame.auraInstanceID > 0
-          local cdAlpha = stateVisuals and stateVisuals.cooldownAlpha or 1.0
-          local cdDesat = stateVisuals and stateVisuals.cooldownDesaturate or false
-          print(string.format("cdID %d: auraID=%s active=%s shown=%s cdAlpha=%.2f cdDesat=%s",
-            cdID,
-            tostring(frame.auraInstanceID),
-            tostring(auraActive),
-            tostring(frame:IsShown()),
-            cdAlpha,
-            tostring(cdDesat)))
-        end
-      end
-    end
-    
-  elseif cmd == "reset" or cmd == "wipesettings" then
-    -- Reset all CDMEnhance settings to defaults
-    StaticPopupDialogs["ARCUI_CDM_RESET_CONFIRM"] = {
-      text = "This will WIPE ALL ArcUI CDM Enhancement settings (global defaults, per-icon settings, groups, positions). Are you sure?",
-      button1 = "Yes, Reset",
-      button2 = "Cancel",
-      OnAccept = function()
-        local db = GetDB()
-        if db then
-          -- Wipe global defaults (profile-based, shared)
-          if db.globalAuraSettings then wipe(db.globalAuraSettings) end
-          if db.globalCooldownSettings then wipe(db.globalCooldownSettings) end
-          
-          -- Wipe spec-based settings (iconSettings and groupSettings)
-          local specIconSettings = Shared.GetSpecIconSettings()
-          if specIconSettings then wipe(specIconSettings) end
-          
-          local specGroupSettings = Shared.GetSpecGroupSettings()
-          if specGroupSettings then
-            wipe(specGroupSettings)
-            -- Re-initialize with defaults
-            specGroupSettings.aura = {}
-            specGroupSettings.cooldown = {}
-            specGroupSettings.utility = {}
-          end
-          
-          -- Reset flags
-          db.unlocked = false
-          db.textDragMode = false
-          
-          -- Clear caches
-          InvalidateEffectiveSettingsCache()
-          wipe(enhancedFrames)
-          
-          print("|cffFF0000[ArcUI CDM]|r Settings have been reset. Please /reload to complete.")
-        end
-      end,
-      timeout = 0,
-      whileDead = true,
-      hideOnEscape = true,
-      preferredIndex = 3,
-    }
-    StaticPopup_Show("ARCUI_CDM_RESET_CONFIRM")
-    
-  else
-    DebugLog("|cff00FF00[ArcUI CDM Debug Commands]|r")
-    print("  /arccdm debug - Toggle debug output")
-    print("  /arccdm tintdebug - Toggle tint debug output")
-    print("  /arccdm fontdebug - Show font configuration debug info")
-    print("  /arccdm fontlist - List ALL available fonts and their paths")
-    print("  /arccdm scale - Show current scale values and overrides")
-    print("  /arccdm inactive [cdID] - Debug inactive state for aura icons")
-    print("  /arccdm hideoor - Force hide all OutOfRange textures")
-    print("  /arccdm showoor - Force show all OutOfRange textures")
-    print("  /arccdm inspectoor [cdID] - Inspect OutOfRange details")
-    print("  /arccdm methods <cdID> - List all methods on a frame")
-    print("  /arccdm testcolor <cdID> - Call RefreshIconColor manually")
-    print("  /arccdm resetcolor - Reset all icons to white (no tint)")
-    print("  /arccdm redcolor - Tint all icons red (test)")
-    print("  /arccdm getcolor [cdID] - Show icon vertex colors")
-    print("  /arccdm reset - WIPE ALL CDM Enhancement settings")
-  end
-end
-
 -- ===================================================================
 -- INITIALIZATION
 -- ===================================================================
@@ -9939,105 +9987,10 @@ eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")  -- Entering combat
 -- Proc glow events (spellID in event is non-secret)
 eventFrame:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW")
 eventFrame:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE")
+-- Spell override changes (e.g. Hero Talent swaps, Surging Totem <-> Retract)
+-- baseSpellID and overrideSpellID are non-secret in this event
+eventFrame:RegisterEvent("COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED")
 
--- Track active threshold glow icons and manage ticker
-local activeThresholdGlows = {}  -- cdID -> true
-local thresholdGlowTicker = nil
-
-local function EvaluateThresholdGlows()
-  local hasActive = false
-  
-  for cdID in pairs(activeThresholdGlows) do
-    local data = enhancedFrames[cdID]
-    if data and data.frame then
-      local frame = data.frame
-      -- Use frame-level cached config
-      local cfg = GetEffectiveIconSettingsForFrame(frame)
-      if cfg then
-        local stateVisuals = GetEffectiveStateVisuals(cfg)
-        if stateVisuals and stateVisuals.readyGlow and stateVisuals.glowThreshold and stateVisuals.glowThreshold < 1.0 then
-          -- Check if glow should show at all (combat-only, etc)
-          if ShouldShowReadyGlow(stateVisuals, frame) then
-            local auraID = frame.auraInstanceID
-            if auraID and type(auraID) == "number" and auraID > 0 then
-              hasActive = true
-              
-              -- Determine which unit this aura tracks
-              local auraType = stateVisuals.glowAuraType or "auto"
-              local trackedUnit = "player"
-              if auraType == "debuff" then
-                trackedUnit = "target"
-              elseif auraType == "auto" then
-                local cdInfo = Shared.SafeGetCDMInfo and Shared.SafeGetCDMInfo(cdID)
-                if cdInfo and cdInfo.category == 3 then trackedUnit = "target" end
-              end
-              
-              -- Evaluate threshold glow curve
-              local durationObj = C_UnitAuras and C_UnitAuras.GetAuraDuration and C_UnitAuras.GetAuraDuration(trackedUnit, auraID)
-              if durationObj then
-                local thresholdCurve = GetGlowThresholdCurve(stateVisuals.glowThreshold)
-                if thresholdCurve then
-                  local okG, glowAlpha = pcall(function()
-                    return durationObj:EvaluateRemainingPercent(thresholdCurve)
-                  end)
-                  if okG and glowAlpha ~= nil then
-                    SetGlowAlpha(frame, glowAlpha, stateVisuals)
-                  end
-                end
-              end
-            else
-              -- Aura gone, remove from tracking and hide glow
-              activeThresholdGlows[cdID] = nil
-              HideReadyGlow(frame)
-            end
-          else
-            -- Glow conditions not met, remove from tracking
-            activeThresholdGlows[cdID] = nil
-            HideReadyGlow(frame)
-          end
-        else
-          -- Settings changed, no longer threshold glow
-          activeThresholdGlows[cdID] = nil
-        end
-      else
-        -- No config, remove from tracking
-        activeThresholdGlows[cdID] = nil
-      end
-    else
-      -- Frame gone, remove from tracking
-      activeThresholdGlows[cdID] = nil
-    end
-  end
-  
-  -- Stop ticker if no active threshold glows
-  if not hasActive and thresholdGlowTicker then
-    thresholdGlowTicker:Cancel()
-    thresholdGlowTicker = nil
-  end
-end
-
--- Start threshold glow ticker for an icon
-StartThresholdGlowTracking = function(cdID)
-  if not cdID then return end  -- Guard against nil
-  activeThresholdGlows[cdID] = true
-  
-  -- Start ticker if not running
-  if not thresholdGlowTicker then
-    thresholdGlowTicker = C_Timer.NewTicker(0.5, EvaluateThresholdGlows)
-  end
-end
-
--- Stop threshold glow ticker for an icon
-StopThresholdGlowTracking = function(cdID)
-  if not cdID then return end  -- Guard against nil
-  activeThresholdGlows[cdID] = nil
-  
-  -- Check if any still active
-  if not next(activeThresholdGlows) and thresholdGlowTicker then
-    thresholdGlowTicker:Cancel()
-    thresholdGlowTicker = nil
-  end
-end
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PROC GLOW FUNCTIONS (Event-driven like ArcAuras)
@@ -10046,38 +9999,234 @@ end
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PROC GLOW CUSTOMIZATION
 -- Two approaches based on glowType:
---   "proc" (default) = Recolor CDM's native glow using SetVertexColor
+--   "default" = Use CDM's native glow with FlipBook frame dimension override
 --   "pixel"/"autocast"/"button" = Hide CDM's glow, show LibCustomGlow instead
 -- ═══════════════════════════════════════════════════════════════════════════
 
--- Resize SpellActivationAlert to match the parent frame size
--- CDM creates alerts at a fixed size, but we resize icons - this keeps them in sync
-local function ResizeProcGlowAlert(frame)
+-- CDM PROC GLOW SIZING
+-- From ActionButtonSpellAlertTemplate XML:
+--   ProcLoopFlipbook: setAllPoints="true" (auto-fills container)
+--   ProcStartFlipbook: 150x150 for a 45x45 button = 3.33x ratio
+-- Strategy: Size the container larger than the icon so the loop glow extends
+-- beyond the edges. Let ProcLoopFlipbook fill via setAllPoints.
+-- Size ProcStartFlipbook (burst) at 3.33x ratio.
+--
+-- MASQUE INTEGRATION: When Masque is managing a frame (_MSQ_CFG), it replaces
+-- flipbook textures with shape-matched versions (Circle, Hexagon, etc.) via its
+-- own ShowAlert hook. However, Masque's sizing is designed for standard 36x36
+-- action buttons and breaks ArcUI's custom-sized CDM icons. ArcUI applies Masque
+-- shape textures (from _MSQ_CFG.Shape) but ALWAYS controls its own glow sizing.
+-- A post-hook in ArcUI_Masque.lua re-applies ArcUI sizing after Masque's hook.
+
+local PROC_LOOP_CONTAINER_RATIO = 66 / 45  -- Same expansion as ants glow (~1.467x)
+local PROC_START_BURST_RATIO = 150 / 45    -- Burst intro is 3.33x icon size
+
+-- Helper: Check if frame is Masque-managed with custom skin active
+IsMasqueSkinned = function(frame)
+  local mcfg = frame._MSQ_CFG
+  if not mcfg then return false end
+  -- Enabled = Masque is actively skinning this button (not using Blizzard skin)
+  return mcfg.Enabled and not mcfg.BaseSkin
+end
+
+-- Helper: Call Masque's UpdateSpellAlert API to re-apply shape textures
+-- Pass Region explicitly for LCG glows (ButtonGlow, ProcGlow) since they're
+-- on an overlay frame, not directly on the CDM icon that has _MSQ_CFG.
+TriggerMasqueSpellAlertUpdate = function(frame, region)
+  local MasqueLib = LibStub and LibStub("Masque", true)
+  if not MasqueLib then return end
+  -- Masque exposes UpdateSpellAlert on its API object
+  if MasqueLib.UpdateSpellAlert then
+    MasqueLib.UpdateSpellAlert(MasqueLib, frame, region)
+  end
+end
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- DIRECT MASQUE SHAPE APPLICATION
+-- Masque's UpdateSpellAlert → Skin_FlipBooks has a NeedsUpdate guard that
+-- can prevent re-application if Masque already ran its hook. This helper
+-- applies shape textures DIRECTLY using Masque's public API, bypassing
+-- the caching layer. Works for both Blizzard-template (.ProcStartFlipbook/
+-- .ProcLoopFlipbook) and LCG-template (.ProcStart/.ProcLoop) frames.
+-- ─────────────────────────────────────────────────────────────────────────
+
+-- Apply Masque shape to a Blizzard SpellActivationAlert (ProcStartFlipbook/ProcLoopFlipbook)
+ApplyMasqueProcShapeToAlert = function(frame)
+  if not frame or not IsMasqueSkinned(frame) then return end
+  local alert = frame.SpellActivationAlert
+  if not alert then return end
+
+  local shape = frame._MSQ_CFG and frame._MSQ_CFG.Shape
+  if not shape then return end
+
+  local MasqueLib = LibStub and LibStub("Masque", true)
+  if not MasqueLib or not MasqueLib.GetSpellAlertFlipBook then return end
+
+  local flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Modern", shape)
+  if not ok or not flipData then
+    flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Classic", shape)
+  end
+  if not ok or not flipData then return end
+
+  -- Apply loop texture
+  if flipData.LoopTexture and alert.ProcLoopFlipbook then
+    alert.ProcLoopFlipbook:SetTexture(flipData.LoopTexture)
+  end
+
+  -- Apply start texture (use loop as fallback if no dedicated start — Masque pattern)
+  if alert.ProcStartFlipbook then
+    if flipData.StartTexture then
+      alert.ProcStartFlipbook:SetTexture(flipData.StartTexture)
+    elseif flipData.LoopTexture then
+      alert.ProcStartFlipbook:SetTexture(flipData.LoopTexture)
+      alert.ProcStartFlipbook:ClearAllPoints()
+      alert.ProcStartFlipbook:SetAllPoints()
+    end
+  end
+
+  -- Apply flipbook animation dimensions to ProcLoop
+  if alert.ProcLoop then
+    local loopFlipAnim = alert.ProcLoop.FlipAnim
+    if not loopFlipAnim then
+      for _, child in pairs({alert.ProcLoop:GetAnimations()}) do
+        if child and child.SetFlipBookFrameWidth then loopFlipAnim = child; break end
+      end
+    end
+    if loopFlipAnim and loopFlipAnim.SetFlipBookFrameWidth then
+      loopFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      loopFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+
+  -- Apply to ProcStartAnim
+  if alert.ProcStartAnim then
+    local startFlipAnim = alert.ProcStartAnim.FlipAnim
+    if not startFlipAnim then
+      for _, child in pairs({alert.ProcStartAnim:GetAnimations()}) do
+        if child and child.SetFlipBookFrameWidth then startFlipAnim = child; break end
+      end
+    end
+    if startFlipAnim and startFlipAnim.SetFlipBookFrameWidth then
+      startFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      startFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+
+  -- AltGlow shape (Masque provides per-shape alt glow textures)
+  if alert.ProcAltGlow then
+    local altData = MasqueLib.GetSpellAlert(MasqueLib, shape)
+    -- GetSpellAlert returns Glow, Ants (not useful for alt glow specifically)
+    -- The alt glow texture path follows Masque's naming: Shape\SpellAlert-AltGlow
+    local altPath = [[Interface\AddOns\Masque\Textures\]] .. shape .. [[\SpellAlert-AltGlow]]
+    alert.ProcAltGlow:SetTexture(altPath)
+  end
+
+  if ns.devMode then
+    print("|cff00FF00[ArcUI ProcGlow]|r Applied Masque shape '" .. shape .. "' to SpellActivationAlert")
+  end
+end
+
+-- Apply Masque shape to an LCG ProcGlow frame (.ProcStart/.ProcLoop/.ProcLoopAnim)
+ApplyMasqueProcShapeToLCG = function(frame, glowFrame)
+  if not frame or not glowFrame or not IsMasqueSkinned(frame) then return end
+
+  local shape = frame._MSQ_CFG and frame._MSQ_CFG.Shape
+  if not shape then return end
+
+  local MasqueLib = LibStub and LibStub("Masque", true)
+  if not MasqueLib or not MasqueLib.GetSpellAlertFlipBook then return end
+
+  local flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Modern", shape)
+  if not ok or not flipData then
+    flipData = MasqueLib.GetSpellAlertFlipBook(MasqueLib, "Classic", shape)
+  end
+  if not ok or not flipData then return end
+
+  -- LCG uses .ProcStart / .ProcLoop (not .ProcStartFlipbook / .ProcLoopFlipbook)
+  if flipData.LoopTexture and glowFrame.ProcLoop then
+    glowFrame.ProcLoop:SetTexture(flipData.LoopTexture)
+  end
+  if glowFrame.ProcStart then
+    glowFrame.ProcStart:SetTexture(flipData.StartTexture or flipData.LoopTexture or "")
+  end
+
+  -- Animation dimensions
+  if glowFrame.ProcLoopAnim and flipData.FrameWidth then
+    local loopFlipAnim = glowFrame.ProcLoopAnim.FlipAnim or glowFrame.ProcLoopAnim.flipbookRepeat
+    if loopFlipAnim and loopFlipAnim.SetFlipBookFrameWidth then
+      loopFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      loopFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+  if glowFrame.ProcStartAnim and flipData.FrameWidth then
+    local startFlipAnim = glowFrame.ProcStartAnim.FlipAnim or glowFrame.ProcStartAnim.flipbookStart
+    if startFlipAnim and startFlipAnim.SetFlipBookFrameWidth then
+      startFlipAnim:SetFlipBookFrameWidth(flipData.FrameWidth or 0)
+      startFlipAnim:SetFlipBookFrameHeight(flipData.FrameHeight or 0)
+    end
+  end
+
+  if ns.devMode then
+    print("|cff00FF00[ArcUI ProcGlow]|r Applied Masque shape '" .. shape .. "' to LCG ProcGlow")
+  end
+end
+
+-- Export Masque shape helpers for ArcAurasCooldown and other modules
+ns.CDMEnhance.IsMasqueSkinned = IsMasqueSkinned
+ns.CDMEnhance.TriggerMasqueSpellAlertUpdate = TriggerMasqueSpellAlertUpdate
+ns.CDMEnhance.ApplyMasqueProcShapeToAlert = ApplyMasqueProcShapeToAlert
+ns.CDMEnhance.ApplyMasqueProcShapeToLCG = ApplyMasqueProcShapeToLCG
+
+ResizeProcGlowAlert = function(frame)
   if not frame then return end
   local alert = frame.SpellActivationAlert
   if not alert then return end
   
-  -- Get the icon's current size
+  -- ALWAYS set frame level above Cooldown swipe so glow isn't hidden behind it
+  local baseLevel = frame:GetFrameLevel()
+  alert:SetFrameLevel(baseLevel + 15)
+  
+  -- ArcUI sizing: ALWAYS applied regardless of Masque (we own glow sizing)
   local frameW, frameH = frame:GetWidth(), frame:GetHeight()
   if frameW <= 0 or frameH <= 0 then return end
   
-  -- Alert should be approximately 2x the icon size for proper glow appearance
-  local targetW = frameW * 2
-  local targetH = frameH * 2
+  -- Container = icon * expansion ratio (loop glow fills this via setAllPoints)
+  local containerW = frameW * PROC_LOOP_CONTAINER_RATIO
+  local containerH = frameH * PROC_LOOP_CONTAINER_RATIO
+  alert:ClearAllPoints()
+  alert:SetPoint("CENTER", frame, "CENTER")
+  alert:SetSize(containerW, containerH)
   
-  -- Only resize if significantly different (avoid constant resizing)
-  local currentW, currentH = alert:GetWidth(), alert:GetHeight()
-  if math.abs(currentW - targetW) > 2 or math.abs(currentH - targetH) > 2 then
-    alert:SetSize(targetW, targetH)
-    
-    if ns.devMode then
-      print("|cff00FF00[ArcUI ProcGlow]|r Resized alert from " .. 
-        string.format("%.0fx%.0f", currentW, currentH) .. " to " ..
-        string.format("%.0fx%.0f", targetW, targetH) .. " (frame: " ..
-        string.format("%.0fx%.0f", frameW, frameH) .. ")")
-    end
+  -- ProcStartFlipbook (burst) at 3.33x ratio relative to icon
+  if alert.ProcStartFlipbook then
+    alert.ProcStartFlipbook:ClearAllPoints()
+    alert.ProcStartFlipbook:SetPoint("CENTER", alert, "CENTER")
+    alert.ProcStartFlipbook:SetSize(frameW * PROC_START_BURST_RATIO, frameH * PROC_START_BURST_RATIO)
+  end
+  
+  -- ProcLoopFlipbook: setAllPoints from template handles this automatically
+  if alert.ProcLoopFlipbook then
+    alert.ProcLoopFlipbook:SetAllPoints(alert)
+  end
+  
+  -- ProcAltGlow: centered, slightly smaller than container
+  if alert.ProcAltGlow then
+    alert.ProcAltGlow:ClearAllPoints()
+    alert.ProcAltGlow:SetPoint("CENTER", alert, "CENTER")
+    local altSize = math.min(containerW, containerH) * 0.6
+    alert.ProcAltGlow:SetSize(altSize, altSize)
+  end
+  
+  if ns.devMode then
+    print("|cff00FF00[ArcUI ProcGlow]|r Resize: icon=" .. 
+      string.format("%.0fx%.0f", frameW, frameH) .. 
+      " container=" .. string.format("%.0fx%.0f", containerW, containerH) ..
+      " burst=" .. string.format("%.0fx%.0f", frameW * PROC_START_BURST_RATIO, frameH * PROC_START_BURST_RATIO))
   end
 end
+
+-- Export for ArcUI_Masque.lua post-hook (must be after function definition)
+ns.CDMEnhance.ResizeProcGlowAlert = ResizeProcGlowAlert
 
 -- Apply custom color to CDM's SpellActivationAlert (for "proc" glowType)
 local function ApplyProcGlowColor(frame, glowCfg)
@@ -10099,21 +10248,26 @@ local function ApplyProcGlowColor(frame, glowCfg)
     a = glowCfg.alpha
   end
   
-  -- IMPORTANT: Use vertex color as a multiplicative tint WITHOUT desaturating
-  -- SetDesaturated on flipbook textures during animation can break the rendering
-  -- This gives a tinted effect rather than a full color replacement
+  -- Desaturate strips the baked-in gold color so SetVertexColor gives
+  -- the actual chosen color instead of multiplying over gold.
+  -- Skip desaturation for white (1,1,1) to keep the default look.
+  local hasCustomColor = not (r >= 0.99 and g >= 0.99 and b >= 0.99)
+  
   if alert.ProcStartFlipbook then
+    alert.ProcStartFlipbook:SetDesaturated(hasCustomColor)
     alert.ProcStartFlipbook:SetVertexColor(r, g, b, a)
   end
   if alert.ProcLoopFlipbook then
+    alert.ProcLoopFlipbook:SetDesaturated(hasCustomColor)
     alert.ProcLoopFlipbook:SetVertexColor(r, g, b, a)
   end
   if alert.ProcAltGlow then
+    alert.ProcAltGlow:SetDesaturated(hasCustomColor)
     alert.ProcAltGlow:SetVertexColor(r, g, b, a)
   end
   
   if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Applied CDM tint: r=" .. string.format("%.2f", r) .. " g=" .. string.format("%.2f", g) .. " b=" .. string.format("%.2f", b))
+    print("|cff00FF00[ArcUI ProcGlow]|r Applied color r=" .. string.format("%.2f", r) .. " g=" .. string.format("%.2f", g) .. " b=" .. string.format("%.2f", b) .. " desat=" .. tostring(hasCustomColor))
   end
 end
 
@@ -10124,13 +10278,42 @@ local function ResetProcGlowColor(frame)
   if not alert then return end
   
   if alert.ProcStartFlipbook then
+    alert.ProcStartFlipbook:SetDesaturated(false)
     alert.ProcStartFlipbook:SetVertexColor(1, 1, 1, 1)
   end
   if alert.ProcLoopFlipbook then
+    alert.ProcLoopFlipbook:SetDesaturated(false)
     alert.ProcLoopFlipbook:SetVertexColor(1, 1, 1, 1)
   end
   if alert.ProcAltGlow then
+    alert.ProcAltGlow:SetDesaturated(false)
     alert.ProcAltGlow:SetVertexColor(1, 1, 1, 1)
+  end
+end
+
+-- Suppress a child texture's Show() so CDM can't re-show it while ArcUI owns the glow
+local function SuppressTexture(tex, frame)
+  if not tex or tex._arcSuppressed then return end
+  tex._arcSuppressed = true
+  tex._arcSuppressOwner = frame
+  local origShow = tex.Show
+  tex._arcOrigShow = origShow
+  tex.Show = function(self)
+    if self._arcSuppressOwner and self._arcSuppressOwner._arcProcGlowActive then
+      return  -- block Show entirely
+    end
+    origShow(self)
+  end
+end
+
+-- Unsuppress a child texture, restoring original Show()
+local function UnsuppressTexture(tex)
+  if not tex or not tex._arcSuppressed then return end
+  tex._arcSuppressed = nil
+  tex._arcSuppressOwner = nil
+  if tex._arcOrigShow then
+    tex.Show = tex._arcOrigShow
+    tex._arcOrigShow = nil
   end
 end
 
@@ -10148,363 +10331,70 @@ HideCDMProcGlow = function(frame)
     alert.ProcLoop:Stop()
   end
   
-  -- Now hide the textures
+  -- Hide the textures
   if alert.ProcStartFlipbook then alert.ProcStartFlipbook:Hide() end
   if alert.ProcLoopFlipbook then alert.ProcLoopFlipbook:Hide() end
   if alert.ProcAltGlow then alert.ProcAltGlow:Hide() end
+  
+  -- Suppress child Show() so CDM animations/events can never re-show them
+  SuppressTexture(alert.ProcStartFlipbook, frame)
+  SuppressTexture(alert.ProcLoopFlipbook, frame)
+  SuppressTexture(alert.ProcAltGlow, frame)
   
   -- Also set alpha 0 on the parent as backup
   alert:SetAlpha(0)
   
   if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Hidden CDM glow (stopped animations, hid textures)")
+    print("|cff00FF00[ArcUI ProcGlow]|r Hidden CDM glow (suppressed textures)")
   end
 end
 
 -- Restore CDM's glow visibility (when LCG glow ends)
-local function RestoreCDMProcGlow(frame)
-  if not frame then return end
-  local alert = frame.SpellActivationAlert
-  if not alert then return end
-  
-  -- Restore alpha
-  alert:SetAlpha(1)
-  
-  -- Show textures (CDM will manage them from here)
-  if alert.ProcStartFlipbook then alert.ProcStartFlipbook:Show() end
-  if alert.ProcLoopFlipbook then alert.ProcLoopFlipbook:Show() end
-  if alert.ProcAltGlow then alert.ProcAltGlow:Show() end
-  
-  -- Reset colors to default
-  ResetProcGlowColor(frame)
-end
-
--- ═══════════════════════════════════════════════════════════════════════════
--- CUSTOM BLIZZARD-STYLE PROC GLOW
--- Creates our own proc glow using ActionButtonSpellAlertTemplate
--- Properly sized to match icon size (unlike CDM's broken sizing)
--- ═══════════════════════════════════════════════════════════════════════════
-
--- Create or get our custom proc glow frame for an icon
-local function GetOrCreateCustomProcGlow(frame)
-  if not frame then return nil end
-  
-  -- Return existing if already created
-  if frame._arcCustomProcGlow then
-    return frame._arcCustomProcGlow
-  end
-  
-  -- Create a new frame from Blizzard's template
-  local glowFrame = CreateFrame("Frame", nil, frame, "ActionButtonSpellAlertTemplate")
-  if not glowFrame then
-    if ns.devMode then
-      print("|cffFF0000[ArcUI ProcGlow]|r Failed to create ActionButtonSpellAlertTemplate")
-    end
-    return nil
-  end
-  
-  -- Store reference
-  frame._arcCustomProcGlow = glowFrame
-  glowFrame._arcParentIcon = frame
-  
-  -- Set frame level above icon but below UI
-  glowFrame:SetFrameLevel(frame:GetFrameLevel() + 5)
-  
-  -- Hide by default
-  glowFrame:Hide()
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Created custom proc glow frame")
-  end
-  
-  return glowFrame
-end
-
--- Resize the proc glow flipbooks to match icon size
-local function ResizeCustomProcGlow(glowFrame, iconFrame)
-  if not glowFrame or not iconFrame then return end
-  
-  local iconWidth = iconFrame:GetWidth()
-  local iconHeight = iconFrame:GetHeight()
-  if iconWidth <= 0 or iconHeight <= 0 then return end
-  
-  -- Position glow frame centered on icon
-  glowFrame:ClearAllPoints()
-  glowFrame:SetPoint("CENTER", iconFrame, "CENTER", 0, 0)
-  glowFrame:SetSize(iconWidth, iconHeight)
-  
-  -- Calculate the overhang (how much the glow extends past the icon)
-  -- Default Blizzard proc glow is about 1.6x the icon size on each side
-  local scale = 0.8  -- How much to extend past the icon
-  local overW = iconWidth * scale
-  local overH = iconHeight * scale
-  
-  -- Resize ProcStartFlipbook (the initial burst)
-  if glowFrame.ProcStartFlipbook then
-    glowFrame.ProcStartFlipbook:ClearAllPoints()
-    glowFrame.ProcStartFlipbook:SetPoint("TOPLEFT", glowFrame, "TOPLEFT", -overW, overH)
-    glowFrame.ProcStartFlipbook:SetPoint("BOTTOMRIGHT", glowFrame, "BOTTOMRIGHT", overW, -overH)
-  end
-  
-  -- Resize ProcLoopFlipbook (the looping glow)
-  if glowFrame.ProcLoopFlipbook then
-    glowFrame.ProcLoopFlipbook:ClearAllPoints()
-    glowFrame.ProcLoopFlipbook:SetPoint("TOPLEFT", glowFrame, "TOPLEFT", -overW, overH)
-    glowFrame.ProcLoopFlipbook:SetPoint("BOTTOMRIGHT", glowFrame, "BOTTOMRIGHT", overW, -overH)
-  end
-  
-  -- Resize ProcAltGlow (the subtle background glow)
-  if glowFrame.ProcAltGlow then
-    glowFrame.ProcAltGlow:ClearAllPoints()
-    glowFrame.ProcAltGlow:SetPoint("TOPLEFT", glowFrame, "TOPLEFT", -overW * 0.5, overH * 0.5)
-    glowFrame.ProcAltGlow:SetPoint("BOTTOMRIGHT", glowFrame, "BOTTOMRIGHT", overW * 0.5, -overH * 0.5)
-  end
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Resized custom glow for " .. iconWidth .. "x" .. iconHeight .. " icon")
-  end
-end
-
--- Apply color to custom proc glow
-local function ColorCustomProcGlow(glowFrame, r, g, b, a)
-  if not glowFrame then return end
-  
-  a = a or 1
-  
-  if glowFrame.ProcStartFlipbook then
-    glowFrame.ProcStartFlipbook:SetVertexColor(r, g, b, a)
-  end
-  if glowFrame.ProcLoopFlipbook then
-    glowFrame.ProcLoopFlipbook:SetVertexColor(r, g, b, a)
-  end
-  if glowFrame.ProcAltGlow then
-    glowFrame.ProcAltGlow:SetVertexColor(r, g, b, a)
-  end
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Applied color r=" .. string.format("%.2f", r) .. " g=" .. string.format("%.2f", g) .. " b=" .. string.format("%.2f", b))
-  end
-end
-
--- Show custom proc glow
-local function ShowCustomProcGlow(frame, glowCfg)
-  if not frame then return end
-  
-  local glowFrame = GetOrCreateCustomProcGlow(frame)
-  if not glowFrame then return end
-  
-  -- Resize to match current icon size
-  ResizeCustomProcGlow(glowFrame, frame)
-  
-  -- Apply color (default gold)
-  local r, g, b, a = 1, 0.82, 0, 1
-  if glowCfg and glowCfg.color then
-    r = glowCfg.color.r or 1
-    g = glowCfg.color.g or 0.82
-    b = glowCfg.color.b or 0
-  end
-  if glowCfg and glowCfg.alpha then
-    a = glowCfg.alpha
-  end
-  ColorCustomProcGlow(glowFrame, r, g, b, a)
-  
-  -- Reset alpha (might have been set to 0 when hidden)
-  glowFrame:SetAlpha(1)
-  
-  -- Show all textures
-  if glowFrame.ProcStartFlipbook then
-    glowFrame.ProcStartFlipbook:Show()
-  end
-  if glowFrame.ProcLoopFlipbook then
-    glowFrame.ProcLoopFlipbook:Show()
-  end
-  if glowFrame.ProcAltGlow then
-    glowFrame.ProcAltGlow:Show()
-  end
-  
-  -- Show frame and start animation
-  glowFrame:Show()
-  
-  -- The template has animations built-in that auto-play on show
-  -- But we can manually trigger them to ensure they play
-  if glowFrame.ProcStartAnim and not glowFrame.ProcStartAnim:IsPlaying() then
-    glowFrame.ProcStartAnim:Play()
-  end
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Showing custom Blizzard-style glow")
-  end
-end
-
--- Hide custom proc glow
-local function HideCustomProcGlow(frame)
-  if not frame then return end
-  
-  local glowFrame = frame._arcCustomProcGlow
-  if not glowFrame then return end
-  
-  -- Stop ALL animations
-  if glowFrame.ProcStartAnim then
-    glowFrame.ProcStartAnim:Stop()
-  end
-  if glowFrame.ProcLoop then
-    glowFrame.ProcLoop:Stop()
-  end
-  
-  -- Hide ALL textures explicitly
-  if glowFrame.ProcStartFlipbook then
-    glowFrame.ProcStartFlipbook:Hide()
-  end
-  if glowFrame.ProcLoopFlipbook then
-    glowFrame.ProcLoopFlipbook:Hide()
-  end
-  if glowFrame.ProcAltGlow then
-    glowFrame.ProcAltGlow:Hide()
-  end
-  
-  -- Hide frame itself
-  glowFrame:Hide()
-  glowFrame:SetAlpha(0)
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Hidden custom Blizzard-style glow")
-  end
-end
-
 -- Start LCG glow on frame (for ALL glow types including proc)
 -- This matches the preview code EXACTLY for consistent look
-local function StartLCGProcGlow(frame, glowCfg, padding)
-  if not frame or not LCG then return end
+StartLCGProcGlow = function(frame, glowCfg, padding)
+  if not frame or not ns.Glows then return end
   
-  local glowType = glowCfg.glowType or "default"
+  local originalType = glowCfg.glowType or "proc"
+  local glowType = originalType
+  -- "default" now uses "proc" (LCG ProcGlow) instead of CDM's SpellActivationAlert
+  if glowType == "default" then glowType = "proc" end
   
-  -- "default" type uses CDM's glow, not LCG
-  if glowType == "default" then return end
-  
-  local glowScale = glowCfg.scale or 1.0
-  
-  -- LibCustomGlow: NEGATIVE offset moves glow INWARD
   local glowOffset = -(padding or 0)
   
-  -- Build color (same as preview)
-  local color = {0.95, 0.95, 0.32, glowCfg.alpha or 1.0}
+  -- nil color for "default" with no user color = LCG uses native golden texture (matches CDM)
+  local color = nil
   if glowCfg.color then
     color = {glowCfg.color.r or 1, glowCfg.color.g or 1, glowCfg.color.b or 1, glowCfg.alpha or 1.0}
+  elseif originalType ~= "default" then
+    color = {0.95, 0.95, 0.32, glowCfg.alpha or 1.0}
   end
   
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Starting LCG glow type:", glowType, "padding:", padding, "scale:", glowScale)
-  end
-  
-  -- Start the appropriate glow type - SAME CODE AS PREVIEW
-  if glowType == "pixel" then
-    local lines = glowCfg.lines or 8
-    local speed = glowCfg.speed or 0.25
-    local thickness = math.max(1, math.floor((glowCfg.thickness or 2) * glowScale))
-    pcall(LCG.PixelGlow_Start, frame, color, lines, speed, nil, thickness, glowOffset, glowOffset, true, "ArcUI_ProcGlow", 1)
-  elseif glowType == "autocast" then
-    local particles = glowCfg.particles or 4
-    local speed = glowCfg.speed or 0.125
-    pcall(LCG.AutoCastGlow_Start, frame, color, particles, speed, glowScale, glowOffset, glowOffset, "ArcUI_ProcGlow", 1)
-  elseif glowType == "button" then
-    local speed = glowCfg.speed or 0.125
-    -- ButtonGlow_Start signature: (frame, color, frequency, frameLevel)
-    -- frameLevel default is 8, which is good for visibility
-    pcall(LCG.ButtonGlow_Start, frame, color, speed, 8)
-    -- Scale and adjust button glow frame for padding
-    local glowFrame = frame._ButtonGlow
-    if glowFrame then
-      pcall(glowFrame.SetScale, glowFrame, glowScale)
-      if padding and padding > 0 then
-        glowFrame:ClearAllPoints()
-        glowFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-        glowFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-      end
-    end
-  elseif glowType == "proc" then
-    -- PRE-FIX: If glow frame already exists from previous use, reset it properly
-    local existingGlow = frame["_ProcGlowArcUI_ProcGlow"]
-    if existingGlow then
-      -- Stop any running animations and reset state
-      if existingGlow.ProcStartAnim and existingGlow.ProcStartAnim:IsPlaying() then
-        existingGlow.ProcStartAnim:Stop()
-      end
-      if existingGlow.ProcLoopAnim and existingGlow.ProcLoopAnim:IsPlaying() then
-        existingGlow.ProcLoopAnim:Stop()
-      end
-      -- Pre-set correct visual state BEFORE ProcGlow_Start triggers OnShow
-      if existingGlow.ProcStart then
-        existingGlow.ProcStart:Hide()
-        existingGlow.ProcStart:SetAlpha(0)
-      end
-      if existingGlow.ProcLoop then
-        existingGlow.ProcLoop:Show()
-        existingGlow.ProcLoop:SetAlpha(glowCfg.alpha or 1.0)
-      end
-    end
-    
-    pcall(LCG.ProcGlow_Start, frame, {
-      color = color,
-      startAnim = false,
-      key = "ArcUI_ProcGlow",
-      xOffset = glowOffset,
-      yOffset = glowOffset,
-    })
-    
-    -- POST-FIX: Ensure correct state after LCG's OnShow script runs
-    -- Use C_Timer.After(0) to run on next frame after all scripts complete
-    local targetAlpha = glowCfg.alpha or 1.0
-    C_Timer.After(0, function()
-      local glowFrame = frame["_ProcGlowArcUI_ProcGlow"]
-      if glowFrame and glowFrame:IsShown() then
-        -- Force correct visual state
-        if glowFrame.ProcStart then
-          glowFrame.ProcStart:Hide()
-          glowFrame.ProcStart:SetAlpha(0)
-        end
-        if glowFrame.ProcLoop then
-          glowFrame.ProcLoop:Show()
-          glowFrame.ProcLoop:SetAlpha(targetAlpha)
-        end
-        -- Ensure animation is playing
-        if glowFrame.ProcLoopAnim and not glowFrame.ProcLoopAnim:IsPlaying() then
-          glowFrame.ProcLoopAnim:Play()
-        end
-      end
-    end)
-  end
+  ns.Glows.Start(frame, "ArcUI_ProcGlow", glowType, {
+    color = color,
+    scale = glowCfg.scale or 1.0,
+    frequency = glowCfg.speed or 0.25,
+    lines = glowCfg.lines or 8,
+    thickness = glowCfg.thickness or 2,
+    particles = glowCfg.particles or 4,
+    xOffset = glowOffset + (glowCfg.xOffset or 0),
+    yOffset = glowOffset + (glowCfg.yOffset or 0),
+    translateX = glowCfg.translateX or 0,
+    translateY = glowCfg.translateY or 0,
+    -- strata/frameLevel defaulting mirrors ShowProcGlowPreview EXACTLY (this
+    -- function's stated contract) -- the live path had drifted and silently
+    -- DROPPED the user's Glow Strata (panel key procGlow.strata; the
+    -- glow-wiring pass caught a user running DIALOG that did nothing)
+    strata = (not glowCfg.strata or glowCfg.strata == "inherit") and "MEDIUM" or glowCfg.strata,
+    frameLevel = glowCfg.frameLevel or ((not glowCfg.strata or glowCfg.strata == "inherit") and 1 or nil),
+  })
 end
 
--- Stop LCG glow on frame (all types)
-local function StopLCGProcGlow(frame)
-  if not frame or not LCG then return end
-  
-  -- For proc glow, explicitly stop animations before releasing
-  -- This ensures clean state for next use
-  local procGlow = frame["_ProcGlowArcUI_ProcGlow"]
-  if procGlow then
-    if procGlow.ProcStartAnim and procGlow.ProcStartAnim:IsPlaying() then
-      procGlow.ProcStartAnim:Stop()
-    end
-    if procGlow.ProcLoopAnim and procGlow.ProcLoopAnim:IsPlaying() then
-      procGlow.ProcLoopAnim:Stop()
-    end
-    if procGlow.ProcStart then procGlow.ProcStart:Hide() end
-    if procGlow.ProcLoop then procGlow.ProcLoop:Hide() end
-  end
-  
-  pcall(LCG.ProcGlow_Stop, frame, "ArcUI_ProcGlow")
-  pcall(LCG.PixelGlow_Stop, frame, "ArcUI_ProcGlow")
-  pcall(LCG.AutoCastGlow_Stop, frame, "ArcUI_ProcGlow")
-  pcall(LCG.ButtonGlow_Stop, frame)
-  
-  -- Clear pre-warm flag so it will re-warm on next enhancement
-  -- (in case glow settings changed)
+-- Stop LCG glow on frame
+StopLCGProcGlow = function(frame)
+  if not frame or not ns.Glows then return end
+  ns.Glows.Stop(frame, "ArcUI_ProcGlow")
   frame._arcProcGlowPreWarmed = nil
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ProcGlow]|r Stopped LCG glow")
-  end
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -10514,72 +10404,45 @@ end
 -- Call this during icon enhancement for any icon that might get proc glows
 -- ═══════════════════════════════════════════════════════════════════════════
 local function PreWarmProcGlow(frame, glowCfg)
-  if not frame or not LCG then return end
+  if not frame or not ns.Glows then return end
   if not glowCfg then return end
   
-  local glowType = glowCfg.glowType or "proc"
+  local originalType = glowCfg.glowType or "proc"
+  local glowType = originalType
+  if glowType == "default" then glowType = "proc" end
   
-  -- Only pre-warm for "proc" type (others don't have the same issue)
+  -- Only pre-warm for "proc" type (others don't have the first-show glitch)
   if glowType ~= "proc" then return end
   
-  -- Already pre-warmed?
+  -- Already pre-warmed or glow is actively showing?
   if frame._arcProcGlowPreWarmed then return end
+  if frame._arcProcGlowActive then return end
   
-  -- Get padding
   local padding = 0
   if frame._arcConfig and frame._arcConfig.padding then
     padding = frame._arcConfig.padding
   elseif frame._arcPadding then
     padding = frame._arcPadding
   end
-  
   local glowOffset = -(padding or 0)
-  local color = {0.95, 0.95, 0.32, 1.0}
+  
+  -- nil color for "default" with no user color = native golden texture
+  local color = nil
   if glowCfg.color then
     color = {glowCfg.color.r or 1, glowCfg.color.g or 1, glowCfg.color.b or 1, 1.0}
+  elseif originalType ~= "default" then
+    color = {0.95, 0.95, 0.32, 1.0}
   end
   
-  -- Create the glow frame via LCG (this acquires from pool and sets up OnShow/OnHide)
-  pcall(LCG.ProcGlow_Start, frame, {
+  -- Start then immediately force-hide to pre-create the glow frame
+  ns.Glows.Start(frame, "ArcUI_ProcGlow", "proc", {
     color = color,
-    startAnim = false,
-    key = "ArcUI_ProcGlow",
     xOffset = glowOffset,
     yOffset = glowOffset,
   })
+  ns.Glows.ForceHide(frame, "ArcUI_ProcGlow")
   
-  -- Now fix the initial state and hide it
-  local glowFrame = frame["_ProcGlowArcUI_ProcGlow"]
-  if glowFrame then
-    -- Stop animations
-    if glowFrame.ProcStartAnim and glowFrame.ProcStartAnim:IsPlaying() then
-      glowFrame.ProcStartAnim:Stop()
-    end
-    if glowFrame.ProcLoopAnim and glowFrame.ProcLoopAnim:IsPlaying() then
-      glowFrame.ProcLoopAnim:Stop()
-    end
-    
-    -- Set ProcLoop to correct alpha (so it's ready when shown)
-    if glowFrame.ProcStart then
-      glowFrame.ProcStart:Hide()
-      glowFrame.ProcStart:SetAlpha(0)
-    end
-    if glowFrame.ProcLoop then
-      -- Set to 1.0 so it's visible immediately when shown
-      -- The actual alpha will be set by ShowProcGlow
-      glowFrame.ProcLoop:SetAlpha(1.0)
-      glowFrame.ProcLoop:Hide()  -- Hide for now
-    end
-    
-    -- Hide the glow frame itself (but keep it attached)
-    glowFrame:Hide()
-    
-    frame._arcProcGlowPreWarmed = true
-    
-    if ns.devMode then
-      print("|cff00FF00[ArcUI ProcGlow]|r Pre-warmed proc glow for frame:", frame.cooldownID)
-    end
-  end
+  frame._arcProcGlowPreWarmed = true
 end
 
 -- Export for use in ApplyIconStyle
@@ -10590,7 +10453,7 @@ ns.CDMEnhance.PreWarmProcGlow = PreWarmProcGlow
 function ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
   if not frame then return end
   if not glowCfg or glowCfg.enabled == false then
-    -- Glow DISABLED - hide ALL glows (both LCG and CDM's)
+    -- Glow DISABLED - hide ALL glows (both ours and CDM's)
     if frame._arcProcGlowActive then
       ns.CDMEnhance.HideProcGlow(frame)
     end
@@ -10598,12 +10461,60 @@ function ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
     return
   end
   
-  -- Already showing? Don't restart
-  if frame._arcProcGlowActive then return end
+  -- Already showing? Verify animation is actually alive
+  if frame._arcProcGlowActive then
+    local existingType = frame._arcProcGlowType or "proc"
+    if existingType == "proc" or existingType == "default" then
+      local gf = ns.Glows and ns.Glows.GetGlowFrame(frame, "ArcUI_ProcGlow")
+      if gf then
+        if gf:IsShown() and gf:IsVisible() then
+          -- Check if animation died
+          if gf.ProcLoopAnim and not gf.ProcLoopAnim:IsPlaying() then
+            if gf.ProcStart then gf.ProcStart:Hide() end
+            if gf.ProcLoop then
+              gf.ProcLoop:Show()
+              gf.ProcLoop:SetAlpha(glowCfg.alpha or 1.0)
+            end
+            gf.ProcLoopAnim:Play()
+          end
+          -- CDM may have re-shown its native alert after our initial hide (login race)
+          HideCDMProcGlow(frame)
+          return  -- Still playing or just recovered
+        elseif not gf:IsShown() then
+          -- Glow frame was hidden/released - need full restart
+          frame._arcProcGlowActive = false
+          frame._arcProcGlowPreWarmed = nil
+        else
+          HideCDMProcGlow(frame)
+          return  -- Parent hidden - OnShow will handle
+        end
+      else
+        -- Glow frame doesn't exist anymore
+        frame._arcProcGlowActive = false
+        frame._arcProcGlowPreWarmed = nil
+      end
+    else
+      -- pixel / button / autocast: verify the LCG glow frame is still alive.
+      -- If it's gone or hidden we must clear the active flag so the restart
+      -- below proceeds. Without this check ShowProcGlow returns here forever
+      -- and the glow never shows after a frame recycle / spec change / re-open.
+      local gf = ns.Glows and ns.Glows.GetGlowFrame(frame, "ArcUI_ProcGlow")
+      if gf and gf:IsShown() and gf:IsVisible() then
+        HideCDMProcGlow(frame)
+        return  -- Genuinely still active — nothing to do
+      else
+        -- Frame gone or hidden — allow full restart below
+        frame._arcProcGlowActive = false
+        frame._arcProcGlowPreWarmed = nil
+      end
+    end
+  end
   
-  local glowType = glowCfg.glowType or "default"
+  local glowType = glowCfg.glowType or "proc"
+  -- "default" now routes through ns.Glows as "proc" type
+  if glowType == "default" then glowType = "proc" end
   
-  -- Get padding from frame's full config (same as preview uses)
+  -- Get padding
   local padding = 0
   if frame._arcConfig and frame._arcConfig.padding then
     padding = frame._arcConfig.padding
@@ -10611,50 +10522,34 @@ function ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
     padding = frame._arcPadding
   end
   
-  -- Track which spell started this glow (overrideSpellID is NON-SECRET!)
-  -- HIDE event will match against this to find the right frame
+  -- Track which spell started this glow
   local startingSpellID = nil
   if frame.cooldownInfo then
     startingSpellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
-  end
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI ShowProcGlow]|r glowType:", glowType, "padding:", padding, "spellID:", startingSpellID)
   end
   
   -- Set state
   frame._arcProcGlowActive = true
   frame._arcProcGlowType = glowType
   frame._arcProcGlowSpellID = startingSpellID
+  frame._arcProcGlowPreWarmed = true
   
-  -- Handle based on glow type
-  if glowType == "default" then
-    -- DEFAULT: Use CDM's built-in SpellActivationAlert completely native
-    -- Positioning is already handled in ApplyIconStyle (anchor hooks at lines 2546-2574)
-    -- DON'T touch size, color, or alpha - let CDM handle everything
-    -- No ticker needed - CDM manages its own glow
-  else
-    -- LCG TYPES (pixel, autocast, button, proc): Use LibCustomGlow
-    StartLCGProcGlow(frame, glowCfg, padding)
-    
-    -- Ticker to keep CDM's glow hidden while LCG glow is active
-    if frame._arcProcGlowTicker then
-      frame._arcProcGlowTicker:Cancel()
+  -- All types now go through ns.Glows via StartLCGProcGlow
+  StartLCGProcGlow(frame, glowCfg, padding)
+  
+  -- Always hide CDM's native alert when we're showing our own
+  if frame.SpellActivationAlert then
+    HideCDMProcGlow(frame)
+  end
+
+  -- Proc is now active — feed shadow first so binary state is current,
+  -- then dispatch visuals so readyProcOverride / cooldownProcOverride applies correctly.
+  local cfg = GetEffectiveIconSettingsForFrame(frame)
+  if cfg then
+    if ns.CooldownState and ns.CooldownState.FeedShadow then
+      ns.CooldownState.FeedShadow(frame, cfg)
     end
-    frame._arcProcGlowTicker = C_Timer.NewTicker(0.1, function()
-      if not frame._arcProcGlowActive then
-        if frame._arcProcGlowTicker then
-          frame._arcProcGlowTicker:Cancel()
-          frame._arcProcGlowTicker = nil
-        end
-        return
-      end
-      
-      -- Keep hiding CDM's glow (LCG replaces it)
-      if frame.SpellActivationAlert then
-        HideCDMProcGlow(frame)
-      end
-    end)
+    ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0)
   end
 end
 
@@ -10662,31 +10557,164 @@ end
 function ns.CDMEnhance.HideProcGlow(frame)
   if not frame then return end
   
-  local glowType = frame._arcProcGlowType or "default"
+  -- Capture spellID BEFORE clearing (needed for deferred recovery below)
+  local savedSpellID = frame._arcProcGlowSpellID
   
-  if ns.devMode then
-    print("|cffFF0000[ArcUI HideProcGlow]|r glowType:", glowType, "spellID:", frame._arcProcGlowSpellID)
-  end
-  
-  -- Stop ticker if running
-  if frame._arcProcGlowTicker then
-    frame._arcProcGlowTicker:Cancel()
-    frame._arcProcGlowTicker = nil
-  end
-  
-  -- Handle based on glow type
-  if glowType == "default" then
-    -- DEFAULT: Reset CDM's glow color back to normal
-    ResetProcGlowColor(frame)
-  else
-    -- LCG TYPES: Stop all LCG glows
-    HideCustomProcGlow(frame)
-    StopLCGProcGlow(frame)
-  end
+  -- Stop our glow via ns.Glows
+  StopLCGProcGlow(frame)
   
   frame._arcProcGlowActive = false
   frame._arcProcGlowType = nil
-  frame._arcProcGlowSpellID = nil  -- Clear tracked spell
+  frame._arcProcGlowSpellID = nil
+
+  -- Proc ended — feed shadow first so binary state is current,
+  -- then dispatch visuals so readyState alpha (e.g. 0) is restored correctly.
+  local cfg = GetEffectiveIconSettingsForFrame(frame)
+  if cfg then
+    if ns.CooldownState and ns.CooldownState.FeedShadow then
+      ns.CooldownState.FeedShadow(frame, cfg)
+    end
+    ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0)
+  end
+  
+  if C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed then
+    -- Also capture the base spellID NOW before state clears further.
+    -- When FFE is right-clicked off, GLOW_HIDE 199786 fires but GLOW_SHOW 431044
+    -- (plain GS) never follows — CDM doesn't re-fire ShowAlert. We need to check
+    -- the base spell at 0.1s and restart if it's still overlayed.
+    local baseSpellID = (frame.cooldownInfo and (frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID))
+                        or frame._arcSpellID
+    C_Timer.After(0.1, function()
+      if not frame or frame._arcProcGlowActive then return end
+      local cfg = GetEffectiveIconSettingsForFrame(frame)
+      local glowCfg = cfg and cfg.procGlow
+      if not glowCfg or glowCfg.enabled == false then return end
+      -- Check saved spellID first (pure race — briefly de-registered)
+      if savedSpellID and SafeIsSpellOverlayed(savedSpellID) then
+        HideCDMProcGlow(frame)
+        ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
+        if ns.devMode then
+          print(string.format("|cffFFAA00[ArcUI HideProcGlow]|r Race recovery: savedSpell=%d still overlayed", savedSpellID))
+        end
+        return
+      end
+      -- Check base spellID (FFE-style removal — overlay switched to base spell but
+      -- CDM didn't fire ShowAlert for it)
+      if baseSpellID and baseSpellID ~= savedSpellID
+         and SafeIsSpellOverlayed(baseSpellID) then
+        HideCDMProcGlow(frame)
+        ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
+        if ns.devMode then
+          print(string.format("|cffFFAA00[ArcUI HideProcGlow]|r Base spell recovery: baseSpell=%d still overlayed (was %s)", baseSpellID, tostring(savedSpellID)))
+        end
+      end
+    end)
+  end
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- CLEANUP STALE PROC GLOWS
+-- When CDM repools frames (spec change, icon added/removed), proc glows
+-- can persist on frames whose cooldownID has changed. This function iterates
+-- ALL enhanced frames and verifies each active proc glow still matches
+-- the frame's current spell. Called during spec change and periodic refresh.
+-- ═══════════════════════════════════════════════════════════════════════════
+function ns.CDMEnhance.CleanupStaleProcGlows()
+  local cleaned = false
+  for cdID, data in pairs(enhancedFrames) do
+    if data.frame and data.frame._arcProcGlowActive then
+      local frame = data.frame
+      local glowSpellID = frame._arcProcGlowSpellID
+      
+      -- Get the frame's CURRENT spellID
+      local currentSpellID = nil
+      if frame.cooldownInfo then
+        currentSpellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
+      end
+      if not currentSpellID and frame.GetSpellID then
+        currentSpellID = NonSecretSpellID(frame:GetSpellID())
+      end
+      if not currentSpellID then
+        currentSpellID = frame._arcSpellID
+      end
+      
+      -- If the spell changed, the glow is stale — kill it
+      if glowSpellID and currentSpellID and glowSpellID ~= currentSpellID then
+        if ns.devMode then
+          print(string.format("|cffFF6600[ArcUI]|r Stale proc glow: cdID=%d glowSpell=%d currentSpell=%d — cleaning up", cdID, glowSpellID, currentSpellID))
+        end
+        ns.CDMEnhance.HideProcGlow(frame)
+        cleaned = true
+      elseif not currentSpellID then
+        -- Frame has no spell anymore (empty slot after repool) — kill glow
+        if ns.devMode then
+          print(string.format("|cffFF6600[ArcUI]|r Orphaned proc glow: cdID=%d glowSpell=%s — cleaning up", cdID, tostring(glowSpellID)))
+        end
+        ns.CDMEnhance.HideProcGlow(frame)
+        cleaned = true
+      end
+    end
+  end
+  
+  -- If we cleaned any stale glows, callers should follow up with
+  -- RefreshActiveProcGlows() to re-apply glows to correct frames
+  return cleaned
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- REFRESH ACTIVE PROC GLOWS ON RELOAD
+-- On reload, CDM calls ShowAlert before our enhancedFrames/sizes are ready.
+-- Our ShowAlert hook either bails (no config yet) or sizes against stale
+-- frame dimensions. This function runs AFTER RefreshAllStyles sets correct
+-- icon sizes and restarts any active proc glows at proper dimensions.
+-- ═══════════════════════════════════════════════════════════════════════════
+function ns.CDMEnhance.RefreshActiveProcGlows()
+  if not C_SpellActivationOverlay or not C_SpellActivationOverlay.IsSpellOverlayed then return end
+  
+  for cdID, data in pairs(enhancedFrames) do
+    if data.frame and data.frame._arcStyled then
+      local frame = data.frame
+      
+      -- Determine the frame's spellID (all non-secret properties)
+      local spellID = nil
+      if frame.cooldownInfo then
+        spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
+      end
+      if not spellID then
+        spellID = frame._arcSpellID
+      end
+      
+      -- Check if this spell should have an active proc glow right now
+      local isOverlayed = spellID and SafeIsSpellOverlayed(spellID)
+      
+      if isOverlayed then
+        local cfg = GetEffectiveIconSettingsForFrame(frame)
+        local glowCfg = cfg and cfg.procGlow
+        
+        if glowCfg and glowCfg.enabled ~= false then
+          -- ALL glow types go through our system (including "default" → "proc")
+          if frame._arcProcGlowActive then
+            -- Clean up any partial state
+            ns.CDMEnhance.HideProcGlow(frame)
+          end
+          -- Suppress CDM's native glow in case it restarted during refresh
+          HideCDMProcGlow(frame)
+          ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
+          
+          if ns.devMode then
+            local glowType = glowCfg.glowType or "default"
+            print("|cff00FF00[ArcUI ProcRefresh]|r Started", glowType, "glow for cdID:", cdID, "spellID:", spellID)
+          end
+        elseif glowCfg and glowCfg.enabled == false then
+          -- Glow DISABLED: suppress CDM's glow that started before config was ready
+          HideCDMProcGlow(frame)
+          if frame._arcProcGlowActive then
+            ns.CDMEnhance.HideProcGlow(frame)
+          end
+        end
+      end
+    end
+  end
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -10707,12 +10735,16 @@ local function SetupShowAlertHook()
   if ns.CDMEnhance._showAlertHooked then return end
   ns.CDMEnhance._showAlertHooked = true
   
-  -- Use hooksecurefunc to avoid taint - this runs AFTER the original
+  -- Hook ShowAlert - runs AFTER CDM shows glow
+  -- This is the entry point for starting LCG glows
   hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", function(self, frame)
-    -- Check if this is one of our enhanced frames
-    if not frame or not frame._arcGlowCfg then return end
+    if not frame then return end
     
-    local glowCfg = frame._arcGlowCfg
+    -- Get FRESH config - never use cached references
+    local cfg = GetEffectiveIconSettingsForFrame(frame)
+    local glowCfg = cfg and cfg.procGlow
+    
+    if not glowCfg then return end
     
     -- DISABLED: Hide CDM's glow completely
     if glowCfg.enabled == false then
@@ -10724,42 +10756,79 @@ local function SetupShowAlertHook()
     
     local glowType = glowCfg.glowType or "default"
     
-    if glowType == "default" then
-      -- DEFAULT MODE: Let CDM handle everything natively
-      -- Positioning is handled by anchor hooks in ApplyIconStyle
-      -- DON'T touch size, color, or alpha
-      if ns.devMode then
-        print("|cff00FF00[ArcUI ShowAlertHook]|r Default mode - fully native CDM glow")
+    -- ALL glow types (including "default") go through our system.
+    -- "default" maps to "proc" (LCG ProcGlow with native golden texture) inside
+    -- StartLCGProcGlow, giving the same look without poking CDM's animation internals.
+    
+    -- 1. Hide CDM's glow with full suppression (blocks CDM from re-showing
+    --    ProcStartFlipbook during internal refresh cycles)
+    HideCDMProcGlow(frame)
+    
+    -- 2. Start our glow (ShowProcGlow has guards against double-start)
+    ns.CDMEnhance.ShowProcGlow(frame, glowCfg)
+    
+    if ns.devMode then
+      print("|cff00FF00[ArcUI ShowAlertHook]|r Started", glowType, "glow (CDM suppressed)")
+    end
+  end)
+  
+  -- Hook HideAlert - runs AFTER CDM hides glow
+  -- This is the entry point for stopping LCG glows
+  hooksecurefunc(ActionButtonSpellAlertManager, "HideAlert", function(self, frame)
+    if not frame then return end
+    
+    -- Hide our LCG glow if active
+    if frame._arcProcGlowActive then
+      local glowType = frame._arcProcGlowType or "default"
+      
+      if glowType ~= "default" then
+        -- LCG MODE: CDM may call HideAlert during internal refresh cycles
+        -- (layout update, combat exit, icon state refresh) even though the
+        -- spell is still procced. Check IsSpellOverlayed before killing the glow.
+        -- The SPELL_ACTIVATION_OVERLAY_GLOW_HIDE event is the authoritative
+        -- signal and will clean up if we skip here.
+        if C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed then
+          local glowSpellID = frame._arcProcGlowSpellID
+          
+          -- PRIMARY CHECK: is the spell that started this glow still overlayed?
+          if glowSpellID and SafeIsSpellOverlayed(glowSpellID) then
+            if ns.devMode then
+              print("|cffFF9900[ArcUI HideAlertHook]|r SKIPPED - spell still overlayed:", glowSpellID, "type:", glowType)
+            end
+            if frame.SpellActivationAlert then HideCDMProcGlow(frame) end
+            return
+          end
+          
+          -- FALLBACK CHECK: FFE-style spell swap — the saved spellID's overlay ended
+          -- (e.g. 199786 FFE-empowered GS) but the frame's BASE spellID (e.g. 431044
+          -- plain GS) is still overlayed. CDM won't fire a new ShowAlert, so just
+          -- update the tracked spellID and keep the glow running — no stop/restart.
+          local baseSpellID = (frame.cooldownInfo and (frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID))
+                              or frame._arcSpellID
+          if baseSpellID and baseSpellID ~= glowSpellID
+             and SafeIsSpellOverlayed(baseSpellID) then
+            if ns.devMode then
+              print("|cffFFAA00[ArcUI HideAlertHook]|r REDIRECT - base spell still overlayed:",
+                baseSpellID, "was:", glowSpellID)
+            end
+            -- Just update tracked spellID — glow keeps playing uninterrupted
+            frame._arcProcGlowSpellID = baseSpellID
+            if frame.SpellActivationAlert then HideCDMProcGlow(frame) end
+            return
+          end
+        end
       end
-    else
-      -- LCG MODE (pixel, autocast, button, proc): Hide CDM's glow
-      -- The original ShowAlert already ran, so we undo its effects
-      if frame.SpellActivationAlert then
-        local alert = frame.SpellActivationAlert
-        
-        -- Stop animations FIRST
-        if alert.ProcStartAnim and alert.ProcStartAnim:IsPlaying() then
-          alert.ProcStartAnim:Stop()
-        end
-        if alert.ProcLoop and alert.ProcLoop:IsPlaying() then
-          alert.ProcLoop:Stop()
-        end
-        
-        -- Hide textures
-        if alert.ProcStartFlipbook then alert.ProcStartFlipbook:Hide() end
-        if alert.ProcLoopFlipbook then alert.ProcLoopFlipbook:Hide() end
-        if alert.ProcAltGlow then alert.ProcAltGlow:Hide() end
-        alert:SetAlpha(0)
-        
-        if ns.devMode then
-          print("|cff00FF00[ArcUI ShowAlertHook]|r LCG mode - hid CDM glow")
-        end
+      
+      ns.CDMEnhance.HideProcGlow(frame)
+      
+      if ns.devMode then
+        print("|cffFF0000[ArcUI HideAlertHook]|r Hid LCG glow for frame:", frame.cooldownID)
       end
     end
   end)
   
   if ns.devMode then
-    print("|cff00FF00[ArcUI]|r ActionButtonSpellAlertManager.ShowAlert hooked (secure)")
+    print("|cff00FF00[ArcUI]|r ActionButtonSpellAlertManager ShowAlert/HideAlert hooked (secure)")
   end
 end
 
@@ -10774,88 +10843,49 @@ local function RefreshCombatOnlyGlows()
   for cdID, data in pairs(enhancedFrames) do
     if data and data.frame then
       local frame = data.frame
-      local cfg = GetIconSettings(cdID)
+      -- Frame fast-path (== GetIconSettings, but cache-hit) + reuse the cached
+      -- state-visuals table instead of re-allocating ~40 fields per frame just to
+      -- find the handful with combat-only glows.
+      local cfg = GetEffectiveIconSettingsForFrame(frame)
       if cfg then
-        local stateVisuals = GetEffectiveStateVisuals(cfg)
+        local stateVisuals = frame._arcCachedStateVisuals
         if stateVisuals and stateVisuals.readyGlow and stateVisuals.readyGlowCombatOnly then
           -- This icon has combat-only glow enabled
           if inCombat then
-            -- Entering combat - show glow if ability is ready
-            -- The normal state update will handle this via ApplyCooldownStateVisuals
-            -- Just trigger a refresh
-            ApplyIconStyle(frame, cdID)
+            -- Entering combat - evaluate glow state directly
+            -- ApplyCooldownStateVisuals handles ready/cooldown detection and glow
+            ApplyCooldownStateVisuals(frame, cfg, nil, stateVisuals)
           else
             -- Leaving combat - hide the glow
             HideReadyGlow(frame)
           end
         end
-      end
-    end
-  end
-end
-
--- Periodic watcher to detect newly displayed icons
--- Checks for CDM frames that have cooldownID but haven't been enhanced yet
--- NOTE: We intentionally exclude BuffBarCooldownViewer - it has a different structure (bars, not icons)
-local function CheckForNewIcons()
-  if InCombatLockdown() then return end
-  
-  -- MASTER TOGGLE: Skip if disabled
-  local groupsDB = Shared.GetCDMGroupsDB()
-  if groupsDB and groupsDB.enabled == false then
-    return  -- Silent - called frequently by OnUpdate
-  end
-  
-  -- Skip during spec change - frames are in unstable state
-  if ns.CDMGroups and ns.CDMGroups.specChangeInProgress then return end
-  
-  local viewers = {
-    { name = "BuffIconCooldownViewer", viewerType = "aura" },
-    { name = "EssentialCooldownViewer", viewerType = "cooldown" },
-    { name = "UtilityCooldownViewer", viewerType = "utility" },
-  }
-  
-  local foundNew = false
-  for _, info in ipairs(viewers) do
-    local viewer = _G[info.name]
-    if viewer then
-      local children = {viewer:GetChildren()}
-      for _, frame in ipairs(children) do
-        local cdID = frame.cooldownID
-        if cdID and not frame._arcEnhanced then
-          -- Found an unenhanced frame with a cooldownID - enhance it
-          EnhanceFrame(frame, cdID, info.viewerType, info.name)
-          foundNew = true
-          
-          if ns.devMode then
-            print(string.format("|cff00FFFF[ArcUI CDMEnhance]|r Auto-enhanced new icon cdID %d", cdID))
+        -- Also handle aura active glow combat-only
+        local auraActiveCfg = cfg.auraActiveState
+        if auraActiveCfg and (auraActiveCfg.glow or auraActiveCfg.glowWhenMissing) and auraActiveCfg.glowCombatOnly then
+          if inCombat then
+            -- Entering combat - directly evaluate aura glow state
+            local hasAura = HasAuraInstanceID(frame.auraInstanceID)
+            if ShouldShowAuraActiveGlow(auraActiveCfg, frame, hasAura) then
+              ShowAuraActiveGlow(frame, auraActiveCfg)
+            else
+              HideAuraActiveGlow(frame)
+            end
+          else
+            HideAuraActiveGlow(frame)
           end
         end
       end
     end
   end
-  
-  -- If we found new icons, also update the central cache
-  if foundNew and ns.API and ns.API.ScanAllCDMIcons then
-    -- Quick refresh without full notification chain
-    -- Just update our local tracking
-  end
 end
 
--- Start the periodic watcher after loading
-local watcherFrame = CreateFrame("Frame")
-local watcherElapsed = 0
-local WATCHER_INTERVAL = 0.5  -- Check every 0.5 seconds
-
-watcherFrame:SetScript("OnUpdate", function(self, elapsed)
-  watcherElapsed = watcherElapsed + elapsed
-  if watcherElapsed >= WATCHER_INTERVAL then
-    watcherElapsed = 0
-    CheckForNewIcons()
-  end
-end)
-
-eventFrame:SetScript("OnEvent", function(self, event, arg1)
+-- arg2 MUST be in the signature: COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED
+-- carries (baseSpellID, overrideSpellID). It was missing, so the handler
+-- read a nil GLOBAL named arg2 and treated every override APPLY as a
+-- removal — caches/shadows/glows tracked the BASE spell through the whole
+-- override window (Ascendance's Windstrike reports).
+eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
   if event == "ADDON_LOADED" and arg1 == "Blizzard_CooldownViewer" then
     C_Timer.After(1.0, function()
       if not InCombatLockdown() then
@@ -10869,6 +10899,17 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
               ns.CDMGroupSettings.ForceLayoutRefresh("cooldown")
               ns.CDMGroupSettings.ForceLayoutRefresh("utility")
             end
+            -- Fix proc glows that started before config/sizes were ready
+            C_Timer.After(0.3, function()
+              if ns.CDMEnhance.RefreshActiveProcGlows then
+                ns.CDMEnhance.RefreshActiveProcGlows()
+              end
+              -- Force-refresh aura/cooldown state visuals (alpha, desat, glow)
+              -- Without this, frames can get stuck at default alpha after CDM loads
+              if ns.CDMEnhance.ForceRefreshAllVisualStates then
+                ns.CDMEnhance.ForceRefreshAllVisualStates()
+              end
+            end)
           end
         end)
       end
@@ -10887,6 +10928,44 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
       RefreshCachedEnabledState()
       -- Invalidate cache to ensure fresh settings on load
       InvalidateEffectiveSettingsCache()
+      -- Re-apply free-icon Stack Priority now that settings are guaranteed
+      -- fresh: frames set up earlier in the load may have resolved against a
+      -- not-yet-ready spec store and stayed on the default MEDIUM strata.
+      if ns.CDMGroups and ns.CDMGroups.freeIcons and ns.CDMGroups.ApplyFreeIconStrata then
+        for freeCdID, freeData in pairs(ns.CDMGroups.freeIcons) do
+          if freeData.frame then
+            ns.CDMGroups.ApplyFreeIconStrata(freeCdID, freeData.frame)
+          end
+        end
+      end
+      -- ICON TEXTURE: the SAME not-yet-ready-store race as the strata above.
+      -- A style pass that ran before the spec profile loaded saw no
+      -- customIconID, installed no override, and nothing re-styled once the
+      -- profile landed — so the user had to re-enter the ID in the panel to
+      -- force it ("some don't get applied on log in"). Settings are
+      -- guaranteed fresh here: re-resolve every enhanced frame once.
+      for _, data in pairs(enhancedFrames) do
+        if data.frame then ApplyIconTexture(data.frame, true) end
+      end
+      -- REBIND: CDM reassigns frames across cooldownIDs on every rebuild.
+      -- Every other module subscribes to this; CDMEnhance never did, so an
+      -- icon rebound onto an override-bearing cooldownID kept the previous
+      -- occupant's art until something else happened to force a restyle.
+      -- Registered HERE, not at file scope: ns.FrameController does not exist
+      -- yet when this file loads (toc line 97 vs 116).
+      if not eventFrame._arcTextureRebindHooked
+        and ns.FrameController and ns.FrameController.OnFrameRebind then
+        eventFrame._arcTextureRebindHooked = true
+        ns.FrameController.OnFrameRebind(function(f)
+          if not f then return end
+          -- the PREVIOUS occupant's ownership does not carry over
+          f._arcTextureOwned = nil
+          -- enforce only (never restore) on a rebind: CDM repaints the frame
+          -- itself right after an assignment, and a restore here could stomp
+          -- the aura art it legitimately just set on an aura-category icon.
+          ApplyIconTexture(f, false)
+        end)
+      end
       if not InCombatLockdown() then
         -- Force CDM to create all frames before we scan
         ns.CDMEnhance.ForceCDMFrameCreation()
@@ -10901,6 +10980,17 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
               ns.CDMGroupSettings.ForceLayoutRefresh("cooldown")
               ns.CDMGroupSettings.ForceLayoutRefresh("utility")
             end
+            -- Fix proc glows that started before config/sizes were ready
+            C_Timer.After(0.3, function()
+              if ns.CDMEnhance.RefreshActiveProcGlows then
+                ns.CDMEnhance.RefreshActiveProcGlows()
+              end
+              -- Force-refresh aura/cooldown state visuals (alpha, desat, glow)
+              -- Without this, frames can get stuck at wrong alpha after reload/zone change
+              if ns.CDMEnhance.ForceRefreshAllVisualStates then
+                ns.CDMEnhance.ForceRefreshAllVisualStates()
+              end
+            end)
           end
         end)
       end
@@ -10909,6 +10999,15 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
     -- Spec changed - CDM will show new icons
     -- CDMGroups handles all spec change logic including positioning
     -- CDMEnhance just refreshes styling AFTER CDMGroups completes
+    
+    -- IMMEDIATE: Kill all active proc glows — frames are about to be repooled
+    -- and their cooldownIDs will change. Without this, glows persist on wrong frames.
+    for cdID, data in pairs(enhancedFrames) do
+      if data.frame and data.frame._arcProcGlowActive then
+        ns.CDMEnhance.HideProcGlow(data.frame)
+      end
+    end
+    
     C_Timer.After(1.0, function()
       -- Wait for CDMGroups to finish spec change
       if ns.CDMGroups and ns.CDMGroups.specChangeInProgress then
@@ -10917,10 +11016,26 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
           if ns.API and ns.API.ScanAllCDMIcons then
             ns.API.ScanAllCDMIcons()
           end
+          -- Final cleanup pass after frames settle with new cooldownIDs
+          ns.CDMEnhance.CleanupStaleProcGlows()
+          -- Re-apply proc glows to frames that now hold proc-active spells
+          ns.CDMEnhance.RefreshActiveProcGlows()
+          -- Force-refresh visual states for new spec's frames
+          if ns.CDMEnhance.ForceRefreshAllVisualStates then
+            ns.CDMEnhance.ForceRefreshAllVisualStates()
+          end
         end)
       else
         if ns.API and ns.API.ScanAllCDMIcons then
           ns.API.ScanAllCDMIcons()
+        end
+        -- Final cleanup pass after frames settle with new cooldownIDs
+        ns.CDMEnhance.CleanupStaleProcGlows()
+        -- Re-apply proc glows to frames that now hold proc-active spells
+        ns.CDMEnhance.RefreshActiveProcGlows()
+        -- Force-refresh visual states for new spec's frames
+        if ns.CDMEnhance.ForceRefreshAllVisualStates then
+          ns.CDMEnhance.ForceRefreshAllVisualStates()
         end
       end
     end)
@@ -10934,15 +11049,28 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
     -- CRITICAL: Refresh all icon alpha after combat ends
     -- CDM refreshes icons when combat ends and may override our alpha
     -- We need to re-apply our alpha settings after CDM's refresh completes
+    -- OPTIMIZATION: Only refresh frames that have custom state visuals or
+    -- ignoreAuraOverride. Frames without these are fully managed by CDM
+    -- natively and calling ApplyCooldownStateVisuals on them is wasteful
+    -- (and was previously destructive — it nuked CDM's native desaturation).
     C_Timer.After(0.1, function()
       for cdID, data in pairs(enhancedFrames) do
         if data.frame then
-          -- Clear cached state so it recalculates
-          data.frame._arcTargetAlpha = nil
-          data.frame._arcEnforceReadyAlpha = nil
           local cfg = GetEffectiveIconSettingsForFrame(data.frame)
           if cfg then
-            ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+            -- Reuse the cached state-visuals (GetEffectiveIconSettingsForFrame just
+            -- refreshed it) instead of re-allocating a ~40-field table per frame
+            -- that we only nil-check and discard — that alloc was a GC burst at
+            -- exactly the combat-drop moment.
+            local sv = data.frame._arcCachedStateVisuals
+            local ignAura = (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+                         or (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
+            if sv or ignAura then
+              -- Clear cached state so it recalculates
+              data.frame._arcTargetAlpha = nil
+              data.frame._arcEnforceReadyAlpha = nil
+              ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+            end
           end
         end
       end
@@ -10951,73 +11079,71 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
     C_Timer.After(0.3, function()
       for cdID, data in pairs(enhancedFrames) do
         if data.frame then
-          data.frame._arcTargetAlpha = nil
-          data.frame._arcEnforceReadyAlpha = nil
           local cfg = GetEffectiveIconSettingsForFrame(data.frame)
           if cfg then
-            ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+            -- Reuse cached state-visuals (no per-frame table re-allocation).
+            local sv = data.frame._arcCachedStateVisuals
+            local ignAura = (cfg.auraActiveState and cfg.auraActiveState.ignoreAuraOverride)
+                         or (cfg.cooldownSwipe and cfg.cooldownSwipe.ignoreAuraOverride)
+            if sv or ignAura then
+              data.frame._arcTargetAlpha = nil
+              data.frame._arcEnforceReadyAlpha = nil
+              ApplyCooldownStateVisuals(data.frame, cfg, cfg.alpha or 1.0)
+            end
           end
         end
       end
     end)
     
+  elseif event == "SPELL_UPDATE_COOLDOWN" then
+    -- Per-frame event listeners in CooldownState handle all CD feeding.
+
   elseif event == "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW" then
     -- arg1 = spellID (non-secret event data)
     local spellID = arg1
     if not spellID then return end
     
     if ns.devMode then
-      print("|cff00FF00[ArcUI Proc]|r SHOW event for spellID:", spellID, "- searching", enhancedFrames and "enhancedFrames" or "NIL TABLE")
+      print("|cff00FF00[ArcUI Proc]|r SHOW event for spellID:", spellID)
     end
     
-    -- Find frame with this spellID by scanning enhancedFrames
-    -- More reliable than pre-registration since spellID can change
-    local frameCount = 0
-    local foundFrame = nil
-    
+    -- Find frame with this spellID
+    -- NOTE: ShowAlert hook is the primary path for LCG glows
+    -- This event acts as a backup and handles cases where frame needs glow but ShowAlert didn't fire
     for cdID, data in pairs(enhancedFrames) do
-      frameCount = frameCount + 1
       if data.frame and data.frame._arcStyled then
         local frameSpellID = nil
-        -- Get spellID from frame's cooldownInfo (most reliable)
         if data.frame.cooldownInfo then
           frameSpellID = data.frame.cooldownInfo.overrideSpellID or data.frame.cooldownInfo.spellID
+          -- item entries: SECRET in restricted contexts — the == compare
+          -- below throws; fall through to the non-secret fallbacks instead
+          if frameSpellID and issecretvalue and issecretvalue(frameSpellID) then
+            frameSpellID = nil
+          end
         end
-        -- Fallback to GetSpellID method
         if not frameSpellID and data.frame.GetSpellID then
-          pcall(function() frameSpellID = data.frame:GetSpellID() end)
+          frameSpellID = NonSecretSpellID(data.frame:GetSpellID())
         end
-        -- Also check _arcSpellID
         if not frameSpellID then
           frameSpellID = data.frame._arcSpellID
         end
         
-        if ns.devMode then
-          print("|cff888888[ArcUI Proc]|r   Checking cdID:", cdID, "frameSpellID:", frameSpellID, "vs", spellID, "match:", frameSpellID == spellID)
-        end
-        
         if frameSpellID == spellID then
-          foundFrame = data.frame
-          local glowCfg = data.frame._arcGlowCfg
-          if ns.devMode then
-            print("|cff00FF00[ArcUI Proc]|r Found frame for spellID:", spellID, "cdID:", cdID, "glowCfg:", glowCfg and "yes" or "no", "enabled:", glowCfg and glowCfg.enabled)
-          end
+          -- Get FRESH config
+          local cfg = GetEffectiveIconSettingsForFrame(data.frame)
+          local glowCfg = cfg and cfg.procGlow
           
           if glowCfg and glowCfg.enabled ~= false then
-            -- Apply custom color to CDM's glow
+            -- ShowProcGlow has guards against double-start, so safe to call even if ShowAlert already ran
             ns.CDMEnhance.ShowProcGlow(data.frame, glowCfg)
             
             if ns.devMode then
-              print("|cff00FF00[ArcUI Proc]|r Called ShowProcGlow, _arcProcGlowActive:", data.frame._arcProcGlowActive)
+              print("|cff00FF00[ArcUI Proc]|r Found frame for spellID:", spellID, "glowType:", glowCfg.glowType)
             end
           end
-          break  -- Found the frame, stop searching
+          break
         end
       end
-    end
-    
-    if ns.devMode then
-      print("|cff00FF00[ArcUI Proc]|r Searched", frameCount, "frames, found:", foundFrame and "YES" or "NO")
     end
     
   elseif event == "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then
@@ -11095,8 +11221,81 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
     if ns.devMode and not foundFrame then
       print("|cffFF0000[ArcUI Proc]|r Could not find frame for spellID:", spellID)
     end
+
+  elseif event == "COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED" then
+    -- baseSpellID / overrideSpellID are non-secret in this event.
+    -- CDM has already updated frame.cooldownInfo.overrideSpellID before this fires,
+    -- but ArcUI's per-frame caches (_arcCachedSpellID, _arcShadowFedSpellID) still
+    -- hold the old spell — causing the ready glow to track the wrong spellID.
+    -- Fix: find every enhanced frame whose base spell matches, invalidate caches,
+    -- kill any stale ready glow, and re-evaluate state immediately.
+    local baseSpellID    = arg1
+    local overrideSpellID = arg2  -- nil means override was removed
+    if not baseSpellID then return end
+
+    if ns.devMode then
+      print(string.format("|cffFFAA00[ArcUI]|r SPELL_OVERRIDE_UPDATED base=%d override=%s",
+            baseSpellID, tostring(overrideSpellID)))
+    end
+
+    for cdID, data in pairs(enhancedFrames) do
+      local frame = data.frame
+      if frame and frame._arcStyled then
+        local ci = frame.cooldownInfo
+        -- SECRET GUARD: cooldownInfo.spellID is SECRET in restricted content
+        -- (dungeon / M+ / raid), and comparing a secret from tainted execution
+        -- throws — 54x error storms that only stop on reload (Twizz report).
+        -- Prefer the plain cached id we already keep for exactly this reason;
+        -- only touch the live field when it is readable. A frame we cannot
+        -- identify is skipped: it simply keeps its current override state,
+        -- which the next unrestricted refresh corrects.
+        local ciSpellID = ci and ci.spellID
+        if ciSpellID ~= nil and issecretvalue and issecretvalue(ciSpellID) then
+          ciSpellID = frame._arcCachedSpellID   -- plain, cached while readable
+          if ciSpellID ~= nil and issecretvalue(ciSpellID) then ciSpellID = nil end
+        end
+        if ciSpellID == baseSpellID then
+          local newSpellID = overrideSpellID or baseSpellID
+          -- Update cache immediately — per-frame listener uses this for event matching
+          frame._arcCachedSpellID    = newSpellID
+          frame._arcShadowFedSpellID = nil
+          -- Kill ready glow keyed to old spell
+          if frame._arcReadyGlowActive then
+            HideReadyGlow(frame)
+            frame._arcReadyGlowActive = false
+          end
+          frame._arcLastShadowShown  = nil
+          frame._arcLastChargeShown  = nil
+          -- Feed shadow SYNCHRONOUSLY with the new spell while cooldownInfo still
+          -- reflects the override. The override window can be as short as ~110ms —
+          -- a deferred C_Timer.After(0) fires after CDM has already cleared the
+          -- override, causing FeedShadow to see the base spell (not on CD) and
+          -- produce a ready state instead of the correct cooldown state.
+          if ns.CooldownState and ns.CooldownState.FeedShadow then
+            local cfg = GetEffectiveIconSettingsForFrame(frame)
+            if cfg then
+              ns.CooldownState.FeedShadow(frame, cfg)
+              -- Apply visuals synchronously so the swipe/alpha update within this frame
+              ApplyCooldownStateVisuals(frame, cfg)
+            end
+          end
+          if ns.devMode then
+            print(string.format("|cffFFAA00[ArcUI]|r  -> fed shadow cdID=%d spellID=%s",
+                  cdID, tostring(newSpellID)))
+          end
+        end
+      end
+    end
   end
 end)
+
+-- Profiler: wrap the event handler after creation (non-invasive)
+if Track then
+  local origEvtHandler = eventFrame:GetScript("OnEvent")
+  if origEvtHandler then
+    eventFrame:SetScript("OnEvent", Track("CDMEnhance.EventHandler", origEvtHandler))
+  end
+end
 
 -- Hook Edit Mode to reapply our styles when it opens/closes
 -- (Edit Mode can temporarily override icon sizes/positions)
@@ -11156,15 +11355,6 @@ local function HookEditMode()
       end)
     end
   end)
-  
-  -- OnUpdate during Edit Mode - CDMGroups handles positioning
-  -- Just keep the hook minimal for any future needs
-  local updateAccum = 0
-  local UPDATE_INTERVAL = 0.2
-  EditModeManagerFrame:HookScript("OnUpdate", function(self, elapsed)
-    if not editModeActive then return end
-    -- CDMGroups handles all positioning - no action needed here
-  end)
 end
 
 -- Try to hook immediately or wait for Edit Mode to load
@@ -11197,450 +11387,35 @@ end
 Shared.OnOptionsPanelStateChanged = function(isOpen)
   -- Panel state changed - refresh all icon visuals
   ns.CDMEnhance.RefreshOverlayMouseState()
-  
-  -- Also ensure cooldown state ticker is running if needed
-  if ns.CDMEnhance.EnsureTickerState then
-    ns.CDMEnhance.EnsureTickerState()
+
+  -- Force item/trinket frames to re-evaluate immediately on panel open/close.
+  -- They are event-driven (BAG_UPDATE_COOLDOWN) so they won't self-correct
+  -- until the next bag event — causing visible delay on preview alpha.
+  if ns.ArcAuras and ns.ArcAuras.frames and ns.ArcAuras.UpdateArcItemFrame then
+    for arcID, frame in pairs(ns.ArcAuras.frames) do
+      if not frame._arcIsSpellCooldown then
+        frame._lastAppliedAlpha = nil
+        frame._lastDesatState = nil
+        ns.ArcAuras.UpdateArcItemFrame(frame, arcID)
+      end
+    end
   end
 end
 
-local cooldownEventFrame = CreateFrame("Frame")
-cooldownEventFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-cooldownEventFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
 
 -- ═══════════════════════════════════════════════════════════════════════════
--- OPTIMIZED SPELL_UPDATE_COOLDOWN HANDLER
--- PERFORMANCE IMPROVEMENTS:
--- 1. Throttled to 20Hz max (was unlimited - 90+ calls/sec during burst)
--- 2. Removed 3-burst pattern (was 3x work per event)
--- 3. Single unified loop with frame deduplication (was 3 separate loops)
--- 4. Early-exit for frames without state visuals
--- ═══════════════════════════════════════════════════════════════════════════
-
--- Throttle state
-local cooldownEventThrottle = {
-  lastUpdate = 0,
-  minInterval = 0.05,  -- 20Hz max (50ms between updates)
-  pending = false,
-}
-
--- Frame collection (reused to avoid garbage)
-local frameUpdateList = {}
-local frameUpdateCount = 0
-
--- Collect frames that need cooldown updates (deduplicated, with early-exit)
-local function CollectCooldownFrames()
-  wipe(frameUpdateList)
-  frameUpdateCount = 0
-  
-  local processedFrames = {}
-  
-  local function TryAddFrame(frame, viewerType)
-    if not frame then return end
-    if processedFrames[frame] then return end
-    if viewerType ~= "cooldown" and viewerType ~= "utility" then return end
-    if not frame._arcCachedSpellID then return end
-    
-    -- EARLY EXIT: Skip if no state visuals AND not ignoreAuraOverride
-    if not frame._arcIgnoreAuraOverride then
-      local cfg = frame._arcCfg
-      if cfg then
-        local sv = cfg.cooldownStateVisuals
-        if not sv or (not sv.readyState and not sv.cooldownState) then
-          frame._arcCooldownEventDriven = false
-          return
-        end
-      end
-    end
-    
-    processedFrames[frame] = true
-    frameUpdateCount = frameUpdateCount + 1
-    frameUpdateList[frameUpdateCount] = frame
-  end
-  
-  -- Collect from enhancedFrames
-  for cdID, data in pairs(enhancedFrames) do
-    TryAddFrame(data.frame, data.viewerType)
-  end
-  
-  -- Collect from CDMGroups (dedupe handles overlap)
-  if ns.CDMGroups and ns.CDMGroups.groups then
-    for groupName, group in pairs(ns.CDMGroups.groups) do
-      if group.members then
-        for cdID, member in pairs(group.members) do
-          if member then
-            TryAddFrame(member.frame, member.viewerType)
-          end
-        end
-      end
-    end
-  end
-  
-  -- Collect from free icons
-  if ns.CDMGroups and ns.CDMGroups.freeIcons then
-    for cdID, data in pairs(ns.CDMGroups.freeIcons) do
-      TryAddFrame(data.frame, data.viewerType)
-    end
-  end
-  
-  return frameUpdateCount
-end
-
--- Core update function
-local function OnCooldownEvent()
-  -- Skip during protection/spec change
-  if ns.CDMGroups then
-    if ns.CDMGroups.specChangeInProgress or ns.CDMGroups._pendingSpecChange then return end
-    if ns.CDMGroups._restorationProtectionEnd and GetTime() < ns.CDMGroups._restorationProtectionEnd then return end
-  end
-  
-  InitCooldownCurves()
-  if not CooldownCurves or not CooldownCurves.initialized then return end
-  
-  local count = CollectCooldownFrames()
-  if count == 0 then return end
-  
-  for i = 1, count do
-    local frame = frameUpdateList[i]
-    local spellID = frame._arcCachedSpellID
-    
-    -- Refresh cached duration objects
-    if C_Spell.GetSpellCooldownDuration then
-      local okDur, durObj = pcall(C_Spell.GetSpellCooldownDuration, spellID)
-      if okDur and durObj then
-        frame._arcCachedCooldownDuration = durObj
-      end
-    end
-    if C_Spell.GetSpellChargeDuration then
-      local okCharge, chargeObj = pcall(C_Spell.GetSpellChargeDuration, spellID)
-      if okCharge and chargeObj then
-        frame._arcCachedChargeDuration = chargeObj
-      end
-    end
-    
-    -- Apply visuals
-    local cfg = GetEffectiveIconSettingsForFrame(frame)
-    if cfg then
-      local stateVisuals = GetEffectiveStateVisuals(cfg)
-      if stateVisuals or frame._arcIgnoreAuraOverride then
-        ApplyCooldownStateVisuals(frame, cfg, cfg.alpha or 1.0, stateVisuals)
-        frame._arcCooldownEventDriven = true
-      end
-    end
-  end
-end
-
--- Throttled handler - limits to 20Hz, coalesces rapid events
-local function ThrottledOnCooldownEvent()
-  local now = GetTime()
-  local timeSince = now - cooldownEventThrottle.lastUpdate
-  
-  if timeSince >= cooldownEventThrottle.minInterval then
-    cooldownEventThrottle.lastUpdate = now
-    cooldownEventThrottle.pending = false
-    OnCooldownEvent()
-    return
-  end
-  
-  if not cooldownEventThrottle.pending then
-    cooldownEventThrottle.pending = true
-    C_Timer.After(cooldownEventThrottle.minInterval - timeSince, function()
-      cooldownEventThrottle.pending = false
-      cooldownEventThrottle.lastUpdate = GetTime()
-      OnCooldownEvent()
-    end)
-  end
-end
-
-cooldownEventFrame:SetScript("OnEvent", function(self, event)
-  ThrottledOnCooldownEvent()
-end)
-
--- Export for testing
-ns.CDMEnhance.OnCooldownEvent = OnCooldownEvent
-ns.CDMEnhance.ThrottledOnCooldownEvent = ThrottledOnCooldownEvent
-
--- Debug: Allow runtime throttle adjustment
-ns.CDMEnhance.SetCooldownEventThrottle = function(hz)
-  if hz and hz > 0 then
-    cooldownEventThrottle.minInterval = 1.0 / hz
-    print("|cff00FF00[ArcUI]|r Cooldown event throttle set to", hz, "Hz")
-  end
-end
-
--- ═══════════════════════════════════════════════════════════════════════════
--- COOLDOWN STATE TICKER
--- Runs at 0.5s when:
--- 1. Out of combat (SPELL_UPDATE_COOLDOWN doesn't fire out of combat)
--- 2. Options panel is open (for live preview of settings changes)
--- ═══════════════════════════════════════════════════════════════════════════
-local cooldownStateTicker = nil
-local TICKER_INTERVAL = 0.5  -- Low frequency to minimize performance impact
-
--- Check if ticker should be running (uses Shared's cheap cached value)
-local function ShouldTickerRun()
-  -- Run if out of combat
-  if not InCombatLockdown() then
-    return true
-  end
-  -- Run if options panel is open (even in combat, for preview)
-  -- Uses cached value from Shared - cheap, no LibStub lookup
-  if Shared.IsOptionsPanelOpen() then
-    return true
-  end
-  return false
-end
-
-local function StartCooldownStateTicker()
-  if cooldownStateTicker then return end  -- Already running
-  
-  cooldownStateTicker = C_Timer.NewTicker(TICKER_INTERVAL, function()
-    -- Check if we should still be running
-    if not ShouldTickerRun() then
-      if cooldownStateTicker then
-        cooldownStateTicker:Cancel()
-        cooldownStateTicker = nil
-      end
-      return
-    end
-    
-    -- Call the same update function used by SPELL_UPDATE_COOLDOWN
-    OnCooldownEvent()
-  end)
-  
-  if ns.devMode then
-    print("|cff00FF00[ArcUI]|r Started cooldown state ticker (0.5s)")
-  end
-end
-
-local function StopCooldownStateTicker()
-  if cooldownStateTicker then
-    cooldownStateTicker:Cancel()
-    cooldownStateTicker = nil
-    
-    if ns.devMode then
-      print("|cff00FF00[ArcUI]|r Stopped cooldown state ticker")
-    end
-  end
-end
-
--- Ensure ticker is running if it should be
-local function EnsureTickerState()
-  if ShouldTickerRun() then
-    StartCooldownStateTicker()
-  else
-    StopCooldownStateTicker()
-  end
-end
-
--- Export for callback use
-ns.CDMEnhance.EnsureTickerState = EnsureTickerState
-
--- Register for combat state changes
-local tickerEventFrame = CreateFrame("Frame")
-tickerEventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-tickerEventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
-tickerEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-
-tickerEventFrame:SetScript("OnEvent", function(self, event)
-  if event == "PLAYER_REGEN_ENABLED" then
-    -- Left combat - start the ticker
-    C_Timer.After(0.1, EnsureTickerState)
-  elseif event == "PLAYER_REGEN_DISABLED" then
-    -- Entered combat - check if options panel keeps it alive
-    C_Timer.After(0.1, EnsureTickerState)
-  elseif event == "PLAYER_ENTERING_WORLD" then
-    -- On login/reload, start ticker if needed
-    C_Timer.After(1.5, EnsureTickerState)
-  end
-end)
-
--- Get group spacing for a viewer type (nil = use CDM default)
--- Now using spec-based storage
-local function GetGroupSpacing(viewerType)
-  local groupSettings = Shared.GetGroupSettingsForType(viewerType)
-  if not groupSettings then return nil end
-  return groupSettings.padding
-end
-
--- Check if custom spacing is enabled for a viewer type
-local function IsGroupSpacingEnabled(viewerType)
-  return GetGroupSpacing(viewerType) ~= nil
-end
-
--- Get group direction
--- Now using spec-based storage
-local function GetGroupDirection(viewerType)
-  local groupSettings = Shared.GetGroupSettingsForType(viewerType)
-  if not groupSettings then
-    return (viewerType == "aura") and "DOWN" or "RIGHT"
-  end
-  return groupSettings.direction or ((viewerType == "aura") and "DOWN" or "RIGHT")
-end
-
--- Get secondary direction (for multi-row/column)
--- Now using spec-based storage
-local function GetGroupSecondaryDirection(viewerType)
-  local groupSettings = Shared.GetGroupSettingsForType(viewerType)
-  if not groupSettings then return "DOWN" end
-  return groupSettings.secondaryDirection or "DOWN"
-end
-
--- Get row limit
--- Now using spec-based storage
-local function GetGroupRowLimit(viewerType)
-  local groupSettings = Shared.GetGroupSettingsForType(viewerType)
-  if not groupSettings then return 0 end
-  return groupSettings.rowLimit or 0
-end
-
--- ===================================================================
--- PUBLIC API FOR GROUP SPACING
--- ===================================================================
-
-function ns.CDMEnhance.GetGroupSpacing(viewerType)
-  return GetGroupSpacing(viewerType)
-end
-
-function ns.CDMEnhance.IsGroupSpacingEnabled(viewerType)
-  return IsGroupSpacingEnabled(viewerType)
-end
-
-function ns.CDMEnhance.GetGroupDirection(viewerType)
-  return GetGroupDirection(viewerType)
-end
-
-function ns.CDMEnhance.GetGroupSecondaryDirection(viewerType)
-  return GetGroupSecondaryDirection(viewerType)
-end
-
-function ns.CDMEnhance.GetGroupRowLimit(viewerType)
-  return GetGroupRowLimit(viewerType)
-end
-
-local spacingSetThrottle = {}
-function ns.CDMEnhance.SetGroupSpacing(viewerType, spacing)
-  -- Now using spec-based storage
-  local groupSettings = Shared.GetSpecGroupSettings()
-  if not groupSettings then return end
-  
-  if not groupSettings[viewerType] then
-    groupSettings[viewerType] = {}
-  end
-  
-  -- Check if we're disabling
-  local wasEnabled = groupSettings[viewerType].padding ~= nil
-  local willBeDisabled = spacing == nil
-  
-  groupSettings[viewerType].padding = spacing
-  
-  -- If disabling, trigger layout refresh
-  if wasEnabled and willBeDisabled then
-    if ns.CDMGroupSettings and ns.CDMGroupSettings.ForceLayoutRefresh then
-      ns.CDMGroupSettings.ForceLayoutRefresh(viewerType)
-    end
-    return
-  end
-  
-  -- Throttle application
-  local now = GetTime()
-  if not spacingSetThrottle[viewerType] or (now - spacingSetThrottle[viewerType]) > 0.05 then
-    spacingSetThrottle[viewerType] = now
-    
-    -- Force refresh and trigger update via GroupSettings
-    if ns.CDMGroupSettings then
-      if ns.CDMGroupSettings.ForceLayoutRefresh then
-        ns.CDMGroupSettings.ForceLayoutRefresh(viewerType)
-      end
-      if ns.CDMGroupSettings.OnViewerUpdate then
-        local viewerName = VIEWER_FRAME_MAP[viewerType]
-        if viewerName then
-          ns.CDMGroupSettings.OnViewerUpdate(viewerName)
-        end
-      end
-    end
-  end
-end
-
-function ns.CDMEnhance.SetGroupDirection(viewerType, direction)
-  -- Now using spec-based storage
-  local groupSettings = Shared.GetSpecGroupSettings()
-  if not groupSettings then return end
-  
-  if not groupSettings[viewerType] then groupSettings[viewerType] = {} end
-  
-  groupSettings[viewerType].direction = direction
-  
-  if ns.CDMGroupSettings then
-    if ns.CDMGroupSettings.ForceLayoutRefresh then
-      ns.CDMGroupSettings.ForceLayoutRefresh(viewerType)
-    end
-    if ns.CDMGroupSettings.OnViewerUpdate then
-      local viewerName = VIEWER_FRAME_MAP[viewerType]
-      if viewerName then
-        ns.CDMGroupSettings.OnViewerUpdate(viewerName)
-      end
-    end
-  end
-end
-
-function ns.CDMEnhance.SetGroupSecondaryDirection(viewerType, direction)
-  -- Now using spec-based storage
-  local groupSettings = Shared.GetSpecGroupSettings()
-  if not groupSettings then return end
-  
-  if not groupSettings[viewerType] then groupSettings[viewerType] = {} end
-  
-  groupSettings[viewerType].secondaryDirection = direction
-  
-  if ns.CDMGroupSettings then
-    if ns.CDMGroupSettings.ForceLayoutRefresh then
-      ns.CDMGroupSettings.ForceLayoutRefresh(viewerType)
-    end
-    if ns.CDMGroupSettings.OnViewerUpdate then
-      local viewerName = VIEWER_FRAME_MAP[viewerType]
-      if viewerName then
-        ns.CDMGroupSettings.OnViewerUpdate(viewerName)
-      end
-    end
-  end
-end
-
-function ns.CDMEnhance.SetGroupRowLimit(viewerType, limit)
-  -- Now using spec-based storage
-  local groupSettings = Shared.GetSpecGroupSettings()
-  if not groupSettings then return end
-  
-  if not groupSettings[viewerType] then groupSettings[viewerType] = {} end
-  
-  groupSettings[viewerType].rowLimit = limit or 0
-  
-  if ns.CDMGroupSettings then
-    if ns.CDMGroupSettings.ForceLayoutRefresh then
-      ns.CDMGroupSettings.ForceLayoutRefresh(viewerType)
-    end
-    if ns.CDMGroupSettings.OnViewerUpdate then
-      local viewerName = VIEWER_FRAME_MAP[viewerType]
-      if viewerName then
-        ns.CDMGroupSettings.OnViewerUpdate(viewerName)
-      end
-    end
-  end
-end
-
--- Force refresh all layouts
-function ns.CDMEnhance.ForceRefreshAllLayouts()
-  if ns.CDMGroupSettings and ns.CDMGroupSettings.ForceLayoutRefreshAll then
-    ns.CDMGroupSettings.ForceLayoutRefreshAll()
-  end
-  for viewerType, viewerName in pairs(VIEWER_FRAME_MAP) do
-    if ns.CDMGroupSettings and ns.CDMGroupSettings.OnViewerUpdate then
-      ns.CDMGroupSettings.OnViewerUpdate(viewerName)
-    end
-  end
-end
-
-
+-- COOLDOWN STATE: EVENT-DRIVEN ARCHITECTURE
+--
+-- In-combat cooldown state updates are handled by per-frame hooks:
+--   - hooksecurefunc(frame, "OnSpellUpdateCooldownEvent") → SPELL_UPDATE_COOLDOWN
+--   - Shadow OnCooldownDone → natural timer expiry
+--   - CDM Cooldown OnCooldownDone → GCD/CD widget expiry
+--
+-- This replaces the old global SPELL_UPDATE_COOLDOWN handler that iterated
+-- ALL frames on every event with 20Hz throttle.
+--
+-- The sweep function below is called by the 0.5s out-of-combat ticker
+-- for safety: handles edge cases like options panel preview, cooldowns
 -- ===================================================================
 -- GROUP SCALE API
 -- Per-group scale override (separate from global defaults)
@@ -11666,19 +11441,6 @@ end
 
 function ns.CDMEnhance.IsGroupScaleOverrideEnabled(viewerType)
   return IsGroupScaleOverrideEnabled(viewerType)
-end
-
--- Get the exact slot size in pixels when group scale override is enabled
--- This is THE single source of truth for icon size - both GroupSettings and ApplyIconStyle use this
-function ns.CDMEnhance.GetGroupSlotSize(viewerType)
-  local isEnabled = IsGroupScaleOverrideEnabled(viewerType)
-  if not isEnabled then
-    return nil  -- No override, let each system determine size
-  end
-  local scaleValue = GetGroupScaleValue(viewerType) or 1.0
-  local baseSize = 40  -- Standard CDM icon base size
-  local slotSize = math.floor(baseSize * scaleValue + 0.5)  -- PixelSnap
-  return slotSize
 end
 
 local scaleSetThrottle = {}
@@ -11745,12 +11507,6 @@ function ns.CDMEnhance.OnArcAuraStateChanged(arcID, isOnCooldown, remaining, dur
     end
 end
 
---- Refresh all Arc Aura frames
-function ns.CDMEnhance.RefreshAllArcAuras()
-    if ns.ArcAuras and ns.ArcAuras.RefreshAllFrames then
-        ns.ArcAuras.RefreshAllFrames()
-    end
-end
 
 -- Expose namespace globally for external tools (like CDMAnimExplorer)
 ArcUI_NS = ns

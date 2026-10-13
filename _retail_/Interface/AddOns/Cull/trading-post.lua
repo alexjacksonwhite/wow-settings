@@ -46,3 +46,4 @@ table.insert(CullFeatures, {
   label = "Mount Special Animation",
   description = "Unchecks \"Mount Special Animation\" on mount previews",
 })
+-- GENERATED, edit src/modules/trading-post.lua

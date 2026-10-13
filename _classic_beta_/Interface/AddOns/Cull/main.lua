@@ -162,7 +162,7 @@ local COMBAT_NOTICE = {
   enterGlyphs      = { "››", "‹‹" },
   leaveGlyphs      = { "‹‹", "››" },
   enterColor       = { 0.9, 0.3, 0.3 },
-  leaveColor       = { 0.4, 0.8, 0.5 },
+  leaveColor       = { 1.0, 0.85, 0.55 },
 }
 
 -- Rested-area notices: slower, softer, smaller than combat notices.
@@ -316,11 +316,13 @@ local function ShowRestedLeave()
 end
 
 local function HideTargetComboPoints()
+  ---@type table?
   local tf = TargetFrame
   if not tf then return end
 
   local cp =
       tf.ComboPoints
+      ---@diagnostic disable-next-line: undefined-field
       or _G.TargetFrameComboPoints
       or (tf.TargetFrameContent
           and tf.TargetFrameContent.TargetFrameContentMain
@@ -353,8 +355,10 @@ end
 
 -- Permanently kill a texture by hiding it and neutering the methods Blizzard
 -- uses to re-show it. No tickers, no fighting, no taint.
+---@param tex table
 local function KillTexture(tex)
   if not tex or tex.__cullKilled then return end
+  ---@diagnostic disable-next-line: redundant-parameter
   tex:SetAlpha(0)
   tex:Hide()
   tex.SetAlpha = function() end
@@ -572,6 +576,7 @@ local function HidePowerBarVisuals()
   local b = GetPlayerManaBar()
   if not b then return end
 
+  ---@param obj table?
   local function kill(obj)
     if not obj or obj.__killed then return end
     obj.__killed = true
@@ -579,6 +584,7 @@ local function HidePowerBarVisuals()
     if obj.SetAlpha then obj.SetAlpha = function() end end
   end
 
+  ---@diagnostic disable-next-line: undefined-field
   kill(b.texture)
   kill(b.ManaBarMask)
 end
@@ -813,3 +819,4 @@ local mainFeatures = {
 for _, entry in ipairs(mainFeatures) do
   table.insert(CullFeatures, entry)
 end
+-- GENERATED, edit src/modules/main.lua

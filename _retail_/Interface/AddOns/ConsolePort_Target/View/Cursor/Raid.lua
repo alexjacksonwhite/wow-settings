@@ -70,21 +70,19 @@ Cursor:Execute(([[
 ---------------------------------------------------------------
 Cursor:CreateEnvironment({
 	FilterNode = [[
-		if self::IsDrawn(node:GetRect()) then
-			local unit = node:GetAttribute('unit')
-			local action = node:GetAttribute('action')
+		local unit = node:GetAttribute('unit')
+		local action = node:GetAttribute('action')
 
-			if unit and not action then
-				if self::IsValidNode(unit) and node:IsVisible() then
-					NODES[node] = true;
-				end
-			elseif action and tonumber(action) then
-				local parent = node:GetParent()
-				local owner  = parent and parent:GetName() or 1;
-				self::AddOwner(owner)
-				if ( ACTIONS[owner][node] == nil ) then
-					ACTIONS[owner][node] = unit or false;
-				end
+		if unit and not action then
+			if self::IsDrawn(node:GetRect()) and self::IsValidNode(unit) and node:IsVisible() then
+				NODES[node] = true;
+			end
+		elseif action and tonumber(action) then
+			local parent = node:GetParent()
+			local owner  = parent and parent:GetName() or 1;
+			self::AddOwner(owner)
+			if ( ACTIONS[owner][node] == nil ) then
+				ACTIONS[owner][node] = unit or false;
 			end
 		end
 	]];
@@ -109,7 +107,7 @@ Cursor:CreateEnvironment({
 		local modifier = ...;
 		modifier = modifier or '';
 		for buttonID, keyID in pairs(BUTTONS) do
-			self:SetBindingClick(self:GetAttribute('priorityoverride'), modifier..keyID, self, buttonID)
+			layers::Claim(OWNER, 'NAV', modifier..keyID, 'click', OWNER, buttonID)
 		end
 	]];
 	RefreshOwners = [[
@@ -249,7 +247,7 @@ Cursor:CreateEnvironment({
 			self::PrepareReroute()
 			self:SetAttribute('node', nil)
 			self:SetAttribute(CURSOR_UNIT, nil)
-			self:ClearBindings()
+			layers::ReleaseAll(OWNER)
 			self:Hide()
 		end
 	]];
@@ -270,7 +268,6 @@ Cursor:CreateEnvironment({
 	OwnerChanged = [[
 		widget = ...;
 		if enabled then
-			self::SetBaseBindings(self:GetAttribute('navmodifier'))
 			if self::RefreshOwner(widget) then
 				self::PostNodeSelect()
 			end
@@ -314,7 +311,6 @@ function Cursor:OnDataLoaded()
 
 	self:SetFilter(db('raidCursorFilter'))
 	self:SetAttribute('wrapDisable', db('raidCursorWrapDisable'))
-	self:SetAttribute('priorityoverride', db('raidCursorPriorityOverride'))
 	self:SetScale(db('raidCursorScale'))
 	self:UpdatePointer()
 
@@ -328,12 +324,6 @@ function Cursor:OnDataLoaded()
 	return CPAPI.KeepMeForLater;
 end
 
-function Cursor:OnUpdateOverrides(isPriority)
-	if not isPriority then
-		self:Run('self::ToggleCursor(enabled)')
-	end
-end
-
 db:RegisterSafeCallbacks(Cursor.OnDataLoaded, Cursor,
 	'Settings/raidCursorScale',
 	'Settings/raidCursorMode',
@@ -345,10 +335,8 @@ db:RegisterSafeCallbacks(Cursor.OnDataLoaded, Cursor,
 	'Settings/raidCursorDown',
 	'Settings/raidCursorLeft',
 	'Settings/raidCursorRight',
-	'Settings/raidCursorWrapDisable',
-	'Settings/raidCursorPriorityOverride'
+	'Settings/raidCursorWrapDisable'
 );
-db:RegisterSafeCallback('OnUpdateOverrides', Cursor.OnUpdateOverrides, Cursor)
 
 ---------------------------------------------------------------
 -- Script handlers
@@ -446,7 +434,7 @@ do 	local IsSpellHarmful, IsSpellHelpful = CPAPI.IsSpellHarmful, CPAPI.IsSpellHe
 		end
 	end
 
-	if CPAPI.IsRetailVersion then
+	if CPAPI.IsModernVersion then
 		local healthCurve = C_CurveUtil.CreateColorCurve();
 		healthCurve:SetType(Enum.LuaCurveType.Step);
 		healthCurve:AddPoint(0.0, CreateColor(1, 0.25, 0.25, 1));
@@ -609,7 +597,7 @@ db:RegisterCallbacks(Cursor.UpdatePointer, Cursor,
 -- UI Caching
 ---------------------------------------------------------------
 local CachedFrames = {[Cursor] = true; [Cursor.Toggle] = true};
-local PendingBars  = {};
+local PendingBars, PendingParents = {}, {};
 local function CursorCacheNode(node)
 	if not Cursor.isActiveComponent then return end;
 	if not CachedFrames[node] then
@@ -636,6 +624,15 @@ function Cursor:CacheActionBar(bar)
 	Scan.Execute(CursorCacheNode, iterator(), iterator, true)
 end
 
+function Cursor:CacheActionButtons(parent)
+	if not self.isActiveComponent then
+		PendingParents[parent] = true;
+		return
+	end
+	local iterator = GenerateClosure(next, db.Actionbar:GetActionButtons(true, parent))
+	Scan.Execute(CursorCacheNode, iterator(), iterator, true)
+end
+
 function Cursor:UpdateActiveState()
 	local bindings = db.Bindings.Custom;
 	local active = not db('lazyLoadingEnable') or not not (
@@ -651,6 +648,11 @@ function Cursor:UpdateActiveState()
 			self:CacheActionBar(bar)
 		end
 		wipe(PendingBars)
+		for parent in pairs(PendingParents) do
+			self:CacheActionButtons(parent)
+		end
+		wipe(PendingParents)
+		self:CacheActionButtons(UIParent)
 	end
 end
 

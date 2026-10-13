@@ -10,10 +10,10 @@ local HBD = LibStub("HereBeDragons-2.0")
 
 ns.DEBUG = C_AddOns.GetAddOnMetadata(myname, "Version") == '@'..'project-version@'
 
-ns.CLASSIC = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE
+-- Forever has its own project ID, but the retail client's UI and APIs
+ns.FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
+ns.CLASSIC = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE and not ns.FOREVER
 ns.CLASSICERA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC -- forever vanilla
-
-ns.run_caches = {}
 
 ---------------------------------------------------------
 -- All the utility code
@@ -221,9 +221,18 @@ do
         local deltaX, deltaY = x2 - x1, y2 - y1
         return ((deltaX ^ 2) + (deltaY ^ 2)) ^ 0.5
     end
-    local function distanceSort(lhs, rhs)
-        local px, py = HBD:GetPlayerZonePosition()
-        return getDistance(px, py, HandyNotes:getXY(lhs)) > getDistance(px, py, HandyNotes:getXY(rhs))
+    -- World coordinates, because the map being clicked needn't be the one the
+    -- player is standing in
+    local function sortByDistance(points, uiMapID)
+        local px, py, pinstance = HBD:GetPlayerWorldPosition()
+        if not px then return end
+        local distances = {}
+        for _, rcoord in ipairs(points) do
+            local x, y = HandyNotes:getXY(rcoord)
+            local wx, wy, instance = HBD:GetWorldCoordinatesFromZone(x, y, uiMapID)
+            distances[rcoord] = (wx and instance == pinstance) and getDistance(px, py, wx, wy) or math.huge
+        end
+        table.sort(points, function(lhs, rhs) return distances[lhs] > distances[rhs] end)
     end
     function createWaypointForAll(uiMapID, coord)
         if not TomTom then return end
@@ -238,7 +247,7 @@ do
         -- Add waypoints in a useful order so we wind up with the closest one
         -- on the arrow. Not just doing TomTom:SetClosestWaypoint because I
         -- want to respect the crazy-arrow settings, and that forces it on.
-        table.sort(points, distanceSort)
+        sortByDistance(points, uiMapID)
         for _, rcoord in ipairs(points) do
             local x, y = HandyNotes:getXY(rcoord)
             TomTom:AddWaypoint(uiMapID, x, y, {
@@ -431,7 +440,7 @@ function HL:OnInitialize()
     self:RegisterEvent("CRITERIA_EARNED", "RefreshOnEvent")
     self:RegisterEvent("BAG_UPDATE", "RefreshOnEvent")
     self:RegisterEvent("QUEST_TURNED_IN", "RefreshOnEvent")
-    if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+    if not ns.CLASSIC then
         self:RegisterEvent("SHOW_LOOT_TOAST", "RefreshOnEvent")
         self:RegisterEvent("GARRISON_FOLLOWER_ADDED", "RefreshOnEvent")
         self:RegisterEvent("UNIT_ENTERING_VEHICLE", "RefreshOnUnitEvent", "player")
@@ -484,7 +493,8 @@ do
             --  until event dispatch has completed" -- so getting valid data
             --  right away seems good.
             self:Refresh()
-        elseif restrictionState ~= Enum.AddOnRestrictionState.Inactive then
+        elseif restrictionState == Enum.AddOnRestrictionState.Inactive then
+            -- the restriction lifted, so what it hid is readable again
             bucket:Show()
         end
     end

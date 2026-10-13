@@ -68,3 +68,4 @@ end
 
 table.insert(CullFeatures, { module = "Sounds", label = "Mount Vendor Voices", description = "Mutes Yak, Brutosaur, Mammoth vendor NPCs" })
 table.insert(CullFeatures, { module = "Sounds", label = "Delve Companion Voices", description = "Mutes Brann, Magni, Valeera voice lines" })
+-- GENERATED, edit src/modules/sounds.lua

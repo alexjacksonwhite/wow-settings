@@ -96,3 +96,4 @@ table.insert(CullFeatures, {
   label = "Empty Slot Reminder",
   description = "Names the four mount equipment items once at login or on reaching the unlock level",
 })
+-- GENERATED, edit src/modules/mount-equipment.lua

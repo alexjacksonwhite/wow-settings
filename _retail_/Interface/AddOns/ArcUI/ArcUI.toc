@@ -1,9 +1,11 @@
-## Interface: 120000, 120001
+## Interface: 120000, 120001, 120005, 120007, 120100
 ## Title: Arc UI
-## Notes: Buff/Debuff stack tracking bars, icons, resource bars, and cooldown bars with CD Manager integration
+## Notes: Buff/Debuff stack tracking bars, icons, resource bars, cooldown bars, and timer bars with CD Manager integration
 ## Author: Arc
-## Version: 3.4.1
-
+## Version: 3.9.2
+## IconTexture: Interface\AddOns\ArcUI\Textures\ArcUI_Icon_400x400
+## X-Wago-ID:mNw7Q2No
+## X-Curse-Project-ID: 1391614
 ## SavedVariables: ArcUIDB, ArcUI_CDMEnhance_Debug
 
 
@@ -20,49 +22,103 @@ Libs\AceSerializer-3.0\AceSerializer-3.0.xml
 Libs\AceGUI-3.0\AceGUI-3.0.xml
 Libs\AceGUI-3.0-CollapsibleHeader\AceGUI-3.0-CollapsibleHeader.lua
 Libs\AceGUI-3.0-ArcUI-Widgets\AceGUI-3.0-ArcUI-Widgets.lua
+Libs\AceGUI-3.0-ArcUI-Widgets\ArcUI-CatalogGridBuilder.lua
+Libs\AceGUI-3.0-ArcUI-Widgets\ArcUI_IconStateVisualsWidget.lua
 Libs\AceGUI-3.0_SFX-Widgets\AceGUI-3.0_SFX-Widgets.xml
 Libs\AceConfig-3.0\AceConfig-3.0.xml
 Libs\LibSharedMedia-3.0\LibSharedMedia-3.0.lua
 Libs\AceGUI-3.0-SharedMediaWidgets\widget.xml
+Libs\AceGUI-3.0-ArcUI-Widgets\ArcUI_SoundPickerWidget.lua
 Libs\LibCustomGlow-1.0\LibCustomGlow-1.0.lua
 Libs\LibDeflate\LibDeflate.lua
+Libs\LibSerialize\lib.xml
 Libs\LibEditModeOverride\LibEditModeOverride.xml
 Libs\LibEQOL\LibEQOL.xml
 
 # Core Files
 ArcUI_DB.lua
+Bars\ArcUI_BarGroupAlign.lua
 ArcUI_Core.lua
-ArcUI_Display.lua
-ArcUI_Resources.lua
-ArcUI_Catalog.lua
+Bars\ArcUI_DurationText.lua
+Bars\ArcUI_BarDuration.xml
+Bars\ArcUI_BarDuration.lua
+Bars\ArcUI_Display.lua
+Bars\ArcUI_Resources.lua
+Bars\ArcUI_Catalog.lua
+Bars\ArcUI_TextureLibrary.lua
+Bars\ArcUI_Textures.lua
 ArcUI_Minimap.lua
-ArcUI_CooldownBars.lua
-ArcUI_CustomTracking.lua
-ArcUI_TalentPicker.lua
+Bars\ArcUI_CooldownBars.lua
+Bars\ArcUI_CustomTracking.lua
+Presets\ArcUI_TalentPicker.lua
+Utilities\ArcUI_DataRepair.lua
+Utilities\ArcUI_IconIDs.lua
+
+# Castbar
+Castbar\ArcUI_Castbar.lua
+Castbar\ArcUI_FocusCastbar.lua
+Castbar\ArcUI_TargetCastbar.lua
 
 # Main Options (creates AceDB)
 ArcUI_Options.lua
 
-# Data Repair (runs after AceDB init, fixes corrupted SavedVariables)
-#ArcUI_DataRepair.lua
+# Changelog ("What's New" window) + the guided tour it launches
+ArcUI_Changelog.lua
+ArcUI_Tour.lua
+
+# Cooldown Reminder
+Cooldown_Reminder\ArcUI_CooldownReminder.lua
+Cooldown_Reminder\ArcUI_CooldownReminder_Options.lua
+
+# Set My Kick (built-in; dormant if the standalone SetMyKick addon is loaded)
+SetMyKick\ArcUI_SetMyKick.lua
+
+# Pings (12.1 action-ping system: history window + pingable Arc icons; inert on live)
+Pings\ArcUI_Pings.lua
+
+# Bonus Roll (raid bonus-roll ledger/planner; dormant if the standalone Arc Bonus Roll is loaded)
+Bonus_Roll\ArcUI_BonusRollTheme.lua
+Bonus_Roll\ArcUI_BonusRoll_Seed.lua
+Bonus_Roll\ArcUI_BonusRoll.lua
 
 # Options Panels
-ArcUI_TrackingOptions.lua
-ArcUI_ResourceOptions.lua
-ArcUI_AppearanceOptions.lua
-ArcUI_CooldownBarOptions.lua
-ArcUI_CustomOptions.lua
+Bars\ArcUI_TrackingOptions.lua
+Presets\ArcUI_Presets.lua
+Bars\ArcUI_AppearanceOptions.lua
+Bars\ArcUI_Textures_Options.lua
+Bars\ArcUI_CooldownBarOptions.lua
+Bars\ArcUI_TimerBarOptions.lua
+Bars\ArcUI_CustomOptions.lua
+Castbar\ArcUI_Castbar_Options.lua
+Castbar\ArcUI_FocusCastbar_Options.lua
+Castbar\ArcUI_TargetCastbar_Options.lua
 
-# Bars Import/Export
-ArcUI_Bars_ImportExport.lua
+# Import/Export
+Import_Export\ArcUI_Bars_ImportExport.lua
+Import_Export\ArcUI_Castbar_ImportExport.lua
+Cooldown_Reminder\ArcUI_CR_ImportExport.lua
 
-# ═══════════════════════════════════════════════════════════════════════════
 # CDM Module - Cooldown Manager Integration
-# ═══════════════════════════════════════════════════════════════════════════
-
 CDM_Module\ArcUI_CDM_Shared.lua
+CDM_Module\ArcUI_FrameActive.lua
+CDM_Module\CDM_Enhance\ArcUI_CooldownFormatter.lua
+CDM_Module\CDM_Enhance\ArcUI_Glows.lua
 CDM_Module\CDM_Enhance\ArcUI_CDMEnhance.lua
+CDM_Module\CDM_Enhance\ArcUI_GCDFilter.lua
+CDM_Module\CDM_Enhance\ArcUI_AuraFrames.lua
+CDM_Module\CDM_Enhance\ArcUI_CooldownState.lua
+CDM_Module\CDM_Enhance\ArcUI_Keybinds.lua
+CDM_Module\CDM_Enhance\ArcUI_CustomLabel.lua
 CDM_Module\CDM_Enhance\ArcUI_Masque.lua
+CDM_Module\CDM_Enhance\ArcUI_CDMSpellUsability.lua
+CDM_Module\CDM_Enhance\ArcUI_AssistedCombatHighlight.lua
+CDM_Module\CDM_Enhance\ArcUI_ButtonPressHighlight.lua
+CDM_Module\CDM_Enhance\ArcUI_CDMTextColor.lua
+CDM_Module\CDM_Enhance\ArcUI_CDMAuraAlerts.lua
+CDM_Module\CDM_Enhance\ArcUI_StackColor.lua
+CDM_Module\CDM_Enhance\ArcUI_DurationOverride.lua
+CDM_Module\CDM_Enhance\ArcUI_DurationOverrideContainer.xml
+CDM_Module\CDM_Enhance\ArcUI_DurationOverrideContainer.lua
 
 # CDM Groups Registry (frame tracking - must load before CDMGroups)
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_Registry.lua
@@ -72,21 +128,45 @@ CDM_Module\CDM_Groups\ArcUI_CDMGroups_Layout.lua
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_Placeholders.lua
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_StateManager.lua
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_ImportRestore.lua
+
+# CDM Groups Anchoring (must load before CDMGroups)
+CDM_Module\CDM_Groups\ArcUI_CDMGroupsAnchors.lua
 CDM_Module\CDM_Groups\ArcUI_CDMGroups.lua
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_DynamicLayout.lua
 
 # CDM Groups Integration (external frame registration - after CDMGroups)
 CDM_Module\CDM_Groups\ArcUI_CDMGroups_Integration.lua
 
-# Arc Auras - Custom Item/Spell Tracking (uses Integration API)
+# Arc Auras - Custom Item/Spell Tracking
 CDM_Module\Arc_Auras\ArcUI_ArcAuras.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasCooldown.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasTimer.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasTotems.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasAuraIcons.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasAuraGlows.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasAuraGroups.lua
+CDM_Module\Arc_Auras\ArcUI_ArcAurasAuraSounds.lua
+CDM_Module\Arc_Auras\ArcUI_CustomIcons_Presets.lua
+CDM_Module\Arc_Auras\ArcUI_CustomIcons_Options.lua
 CDM_Module\Arc_Auras\ArcUI_ArcAuras_Options.lua
 
-# Edit Mode Containers - LibEQOL-based positioning (replaces CDMContainerSync)
+# Edit Mode Containers - LibEQOL-based positioning
 CDM_Module\ArcUI_EditModeContainers.lua
+
+# CDM Container Sync - Anchors base CDM viewers to group proxies
+CDM_Module\ArcUI_CDMContainerSync.lua
+
+# Public API - group anchors + integration surface for third-party addons
+CDM_Module\ArcUI_PublicAPI.lua
 
 CDM_Module\ArcUI_CDMSetup.lua
 CDM_Module\ArcUI_CDM_ImportExport.lua
+CDM_Module\ArcUI_CDM_MasterExport.lua
+CDM_Module\ArcUI_CDM_SharedProfiles.lua
+Import_Export\ArcUI_UnifiedImportExport.lua
+
 # CDM Options Panels
 CDM_Module\CDM_Groups\ArcUI_CDMGroupsOptions.lua
 CDM_Module\CDM_Enhance\ArcUI_CDMEnhanceOptions.lua
+CDM_Module\CDM_Enhance\ArcUI_CustomLabelOptions.lua
+CDM_Module\CDM_Enhance\ArcUI_SpellUsabilityOptions.lua

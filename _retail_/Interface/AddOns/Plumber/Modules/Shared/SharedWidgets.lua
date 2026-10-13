@@ -2030,6 +2030,7 @@ do  --(In)Secure Button Pool
 		end
 		if self.onHideCallback then
 			self.onHideCallback(self);
+			self.onHideCallback = nil;
 		end
 	end
 
@@ -2104,6 +2105,9 @@ do  --(In)Secure Button Pool
 		else
 			self:SetMacroText("/use "..item);
 		end
+
+		self:SetAttribute("useOnKeyDown", false);
+		self:RegisterForClicks("AnyDown", "AnyUp");
 	end
 
 	function SecureButtonMixin:SetEquipOutfit(playerFacingOutfitIndex)
@@ -4543,7 +4547,8 @@ do  --DropdownFrame--
 	end
 
 	function DropdownFrameMixin:UpdateEnabledState()
-		local enabled = self.menuData and self.menuData.ShouldEnable and self.menuData.ShouldEnable();
+		local menuData = self.menuData;
+		local enabled = menuData and ((not menuData.ShouldEnable) or menuData.ShouldEnable());
 		self:SetEnabled(enabled);
 	end
 
@@ -4614,7 +4619,11 @@ do  --DropdownFrame--
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
 			tooltip:SetText(self.Text:GetText(), 1, 1, 1);
 			if self.tooltip then
-				tooltip:AddLine(self.tooltip, 1, 0.82, 0, true);
+				if type(self.tooltip) == "function" then
+					tooltip:AddLine(self.tooltip(), 1, 0.82, 0, true);
+				else
+					tooltip:AddLine(self.tooltip, 1, 0.82, 0, true);
+				end
 			end
 			tooltip:Show();
 		end

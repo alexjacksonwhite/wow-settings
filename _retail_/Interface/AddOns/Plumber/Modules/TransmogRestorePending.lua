@@ -6,10 +6,19 @@ local EL = CreateFrame("Frame");
 local DBKEY_ALWAYS_MOVE_CHANGED = "TransmogRaestorePending_AlwaysMoveChanges";
 local POPUP_IDENTIFIER = "transmogPendingChanges";
 local SHOULDER_RIGHT = Enum.TransmogOutfitSlot.ShoulderRight;
+local SHOULDER_LEFT = Enum.TransmogOutfitSlot.ShoulderLeft;
 local WEAPON_SLOTS = {
 	[16] = Enum.TransmogOutfitSlot.WeaponMainHand,
 	[17] = Enum.TransmogOutfitSlot.WeaponOffHand,
 };
+
+--Forever renamed the weapon options API, and armor slots have options there too.
+local GetOptionsForSlot = C_TransmogOutfitInfo.GetOptionsForSlot or C_TransmogOutfitInfo.GetWeaponOptionsForSlot;
+local HAS_ARMOR_OPTIONS = C_TransmogOutfitInfo.GetOptionsForSlot ~= nil;
+
+local function GetOptionType(optionInfo)
+	return optionInfo.type or optionInfo.weaponOption;
+end
 
 --True if two appearance snapshots match.
 local function SameAppearance(liveInfo, recordedInfo)
@@ -29,6 +38,33 @@ do
 		[17] = true,    --SecondaryHand, see CaptureWeaponOptionsPending
 		[18] = true,    --Ranged
 	};
+
+	local function SlotHasOptions(slot)
+		local optionsInfo, artifactOptionsInfo = GetOptionsForSlot(slot);
+		return (optionsInfo and #optionsInfo > 0) or (artifactOptionsInfo and #artifactOptionsInfo > 0);
+	end
+
+	--Slots tracked per option instead of by EL.CapturePendingSlots, see CaptureWeaponOptionsPending.
+	local function GetOptionSlot(invSlotID)
+		local slot = WEAPON_SLOTS[invSlotID];
+		if slot then return slot; end
+
+		if HAS_ARMOR_OPTIONS and not IgnoredInvSlots[invSlotID] then
+			slot = C_TransmogOutfitInfo.GetTransmogOutfitSlotFromInventorySlot(invSlotID - 1);
+			if slot and SlotHasOptions(slot) then
+				return slot;
+			end
+		end
+	end
+
+	--These have no appearance of their own, SetPendingFromSlot would write them as Hidden.
+	local function IsUntouchedDisplayType(displayType)
+		return displayType == Enum.TransmogOutfitDisplayType.Equipped or displayType == Enum.TransmogOutfitDisplayType.Unassigned;
+	end
+
+	local function SetPendingDisplayType(slot, weaponOption, displayType)
+		C_TransmogOutfitInfo.SetPendingTransmog(slot, Enum.TransmogType.Appearance, weaponOption, Constants.Transmog.NoTransmogID, displayType);
+	end
 
 	local function SetPendingFromSlot(invSlotID, slot, transmogID, illusionID, weaponOption)
 		local option = weaponOption or Enum.TransmogOutfitSlotOption.None;
@@ -74,6 +110,30 @@ do
 		end
 	end
 
+	--Blizzard keeps the left shoulder pending with the old item when the right one is reverted while merged.
+	function EL.FixStaleLeftShoulder()
+		if C_TransmogOutfitInfo.GetSecondarySlotState(SHOULDER_RIGHT) then return; end
+
+		--Slots without options use None
+		local options = {Enum.TransmogOutfitSlotOption.None};
+		for i, optionInfo in ipairs(HAS_ARMOR_OPTIONS and GetOptionsForSlot(SHOULDER_LEFT) or {}) do
+			options[i] = GetOptionType(optionInfo);
+		end
+
+		for _, option in ipairs(options) do
+			local rightInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(SHOULDER_RIGHT, Enum.TransmogType.Appearance, option);
+			local leftInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(SHOULDER_LEFT, Enum.TransmogType.Appearance, option);
+			if rightInfo and leftInfo and not rightInfo.hasPending and leftInfo.hasPending
+				and (leftInfo.transmogID ~= rightInfo.transmogID or leftInfo.displayType ~= rightInfo.displayType) then
+				if IsUntouchedDisplayType(rightInfo.displayType) then
+					SetPendingDisplayType(SHOULDER_LEFT, option, rightInfo.displayType);
+				else
+					SetPendingFromSlot(3, SHOULDER_LEFT, rightInfo.transmogID, nil, option);
+				end
+			end
+		end
+	end
+
 	--Only replays the tracked pendingSlots, not the whole outfit.
 	--Always writes, since right after switching outfits the character preview hasn't caught up yet.
 	function EL.ApplySnapshotToPending(itemTransmogInfoList, pendingSlots)
@@ -89,6 +149,29 @@ do
 		end
 	end
 
+	--Shoulders with options keep this in their records instead.
+	--Not limited to pending, an untouched default would otherwise also be restored as Hidden.
+	function EL.CaptureShoulderDisplayTypes()
+		if GetOptionSlot(3) then return; end
+
+		local displayTypes;
+		for _, slot in ipairs({SHOULDER_RIGHT, SHOULDER_LEFT}) do
+			local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Appearance, Enum.TransmogOutfitSlotOption.None);
+			if info and IsUntouchedDisplayType(info.displayType) then
+				displayTypes = displayTypes or {};
+				displayTypes[slot] = info.displayType;
+			end
+		end
+		return displayTypes;
+	end
+
+	--Also writes the left shoulder while merged, the model still draws it.
+	function EL.RestoreShoulderDisplayTypes(displayTypes)
+		for slot, displayType in pairs(displayTypes or {}) do
+			SetPendingDisplayType(slot, Enum.TransmogOutfitSlotOption.None, displayType);
+		end
+	end
+
 	local function SlotHasPending(slot)
 		local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Appearance, Enum.TransmogOutfitSlotOption.None);
 		return info and info.hasPending;
@@ -100,7 +183,7 @@ do
 		local pendingSlots = {};
 		local shoulderSecondary;
 		for invSlotID = 1, 19 do
-			if not IgnoredInvSlots[invSlotID] then
+			if not IgnoredInvSlots[invSlotID] and not GetOptionSlot(invSlotID) then
 				local hasPending;
 				if invSlotID == 3 then
 					--Either shoulder counts, the left one is its own slot only while separate shoulders are on
@@ -134,31 +217,49 @@ do
 		end
 	end
 
-	local function FindPreviousWeaponOption(previousWeaponOptions, invSlotID, weaponOption)
+	--Older records have no slot, they're all weapons.
+	local function FindPreviousWeaponOption(previousWeaponOptions, invSlotID, slot, weaponOption)
 		for _, record in ipairs(previousWeaponOptions or {}) do
-			if record[1] == invSlotID and record[2] == weaponOption then
+			if record[1] == invSlotID and record[2] == weaponOption and (record[6] == nil or record[6] == slot) then
 				return record;
 			end
 		end
 	end
 
-	--Records are {invSlotID, weaponOption, transmogID, illusionID, sheatheCategory}, false marks a field as not captured.
+	--Left shoulder only exists while separated, writing it otherwise would override the right one.
+	local function GetRecordSlot(record)
+		local slot = record[6] or GetOptionSlot(record[1]);
+		if slot == SHOULDER_LEFT and not C_TransmogOutfitInfo.GetSecondarySlotState(SHOULDER_RIGHT) then return; end
+		return slot;
+	end
+	EL.GetRecordSlot = GetRecordSlot;
+
+	--weaponOption also covers Forever's armor options.
+	--Records are {invSlotID, weaponOption, transmogID, illusionID, sheatheCategory, slot, displayType}, false marks a field as not captured.
+	--displayType is only for armor left untouched, see IsUntouchedDisplayType.
 	--previous keeps a value tracked the same way EL.CapturePendingSlots does.
 	local function CaptureWeaponOptionRecord(invSlotID, slot, weaponOption, previous)
-		local transmogID, illusionID, sheatheCategory;
+		local transmogID, illusionID, sheatheCategory, untouchedDisplayType;
 
 		local appearanceInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Appearance, weaponOption);
 		if appearanceInfo then
+			--Forever only, an untouched slot can share a recorded transmogID (hidden shoulder), don't carry it
+			local displayType = appearanceInfo.displayType;
+			local isUntouched = HAS_ARMOR_OPTIONS and IsUntouchedDisplayType(displayType);
 			if appearanceInfo.hasPending then
 				transmogID = appearanceInfo.transmogID;
 				sheatheCategory = appearanceInfo.sheatheCategory;
-			elseif previous and previous[3] and appearanceInfo.transmogID == previous[3] then
+				untouchedDisplayType = isUntouched and not WEAPON_SLOTS[invSlotID] and displayType or nil;
+			elseif previous and previous[7] == displayType then
+				transmogID = appearanceInfo.transmogID;
+				untouchedDisplayType = displayType;
+			elseif previous and previous[3] and not isUntouched and appearanceInfo.transmogID == previous[3] then
 				transmogID = previous[3];
 				sheatheCategory = appearanceInfo.sheatheCategory;
 			end
 		end
 
-		local illusionInfo = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Illusion, weaponOption);
+		local illusionInfo = WEAPON_SLOTS[invSlotID] and C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Illusion, weaponOption);
 		if illusionInfo then
 			if illusionInfo.hasPending then
 				illusionID = illusionInfo.transmogID;
@@ -168,7 +269,7 @@ do
 		end
 
 		if transmogID or illusionID then
-			return {invSlotID, weaponOption, transmogID or false, illusionID or false, sheatheCategory or false};
+			return {invSlotID, weaponOption, transmogID or false, illusionID or false, sheatheCategory or false, slot, untouchedDisplayType or false};
 		end
 	end
 
@@ -178,8 +279,9 @@ do
 
 		for _, optionInfo in ipairs(optionsInfo) do
 			if optionInfo.enabled then
-				local previous = FindPreviousWeaponOption(previousWeaponOptions, invSlotID, optionInfo.weaponOption);
-				local record = CaptureWeaponOptionRecord(invSlotID, slot, optionInfo.weaponOption, previous);
+				local weaponOption = GetOptionType(optionInfo);
+				local previous = FindPreviousWeaponOption(previousWeaponOptions, invSlotID, slot, weaponOption);
+				local record = CaptureWeaponOptionRecord(invSlotID, slot, weaponOption, previous);
 				if record then
 					weaponOptionsPending = weaponOptionsPending or {};
 					table.insert(weaponOptionsPending, record);
@@ -190,34 +292,66 @@ do
 		return weaponOptionsPending;
 	end
 
+	local function CaptureSlotOptions(weaponOptionsPending, previousWeaponOptions, invSlotID, slot)
+		--Artifact spec options use separate enum values, so they never collide with the weapon options here
+		local weaponOptionsInfo, artifactOptionsInfo = GetOptionsForSlot(slot);
+		weaponOptionsPending = CaptureOptionsInfoList(weaponOptionsPending, previousWeaponOptions, invSlotID, slot, weaponOptionsInfo);
+		return CaptureOptionsInfoList(weaponOptionsPending, previousWeaponOptions, invSlotID, slot, artifactOptionsInfo);
+	end
+
+	--Also returns the separate-shoulders state, only when fresh like in EL.CapturePendingSlots.
 	function EL.CaptureWeaponOptionsPending(previousWeaponOptions)
-		local weaponOptionsPending;
-		for invSlotID, slot in pairs(WEAPON_SLOTS) do
-			--Artifact spec options use separate enum values, so they never collide with the weapon options here
-			local weaponOptionsInfo, artifactOptionsInfo = C_TransmogOutfitInfo.GetWeaponOptionsForSlot(slot);
-			weaponOptionsPending = CaptureOptionsInfoList(weaponOptionsPending, previousWeaponOptions, invSlotID, slot, weaponOptionsInfo);
-			weaponOptionsPending = CaptureOptionsInfoList(weaponOptionsPending, previousWeaponOptions, invSlotID, slot, artifactOptionsInfo);
+		local weaponOptionsPending, shoulderSecondary;
+		for invSlotID = 1, 19 do
+			local slot = GetOptionSlot(invSlotID);
+			if slot then
+				weaponOptionsPending = CaptureSlotOptions(weaponOptionsPending, previousWeaponOptions, invSlotID, slot);
+			end
 		end
-		return weaponOptionsPending;
+
+		if HAS_ARMOR_OPTIONS then
+			local isSeparated = C_TransmogOutfitInfo.GetSecondarySlotState(SHOULDER_RIGHT);
+			if isSeparated then
+				weaponOptionsPending = CaptureSlotOptions(weaponOptionsPending, previousWeaponOptions, 3, SHOULDER_LEFT);
+			end
+
+			for _, record in ipairs(weaponOptionsPending or {}) do
+				if record[1] == 3 then
+					shoulderSecondary = isSeparated;
+					break;
+				end
+			end
+		end
+
+		return weaponOptionsPending, shoulderSecondary;
+	end
+
+	local function ApplyOptionRecord(record, slot)
+		local invSlotID, weaponOption, transmogID, illusionID, sheatheCategory = record[1], record[2], record[3], record[4], record[5];
+		local displayType = record[7];
+
+		if displayType then
+			SetPendingDisplayType(slot, weaponOption, displayType);
+		elseif transmogID then
+			SetPendingFromSlot(invSlotID, slot, transmogID, illusionID, weaponOption);
+		elseif illusionID then
+			--SetPendingFromSlot already writes the illusion when transmogID is set, this covers illusion-only changes
+			local illusionDisplayType = (illusionID == 0) and Enum.TransmogOutfitDisplayType.Unassigned or Enum.TransmogOutfitDisplayType.Assigned;
+			C_TransmogOutfitInfo.SetPendingTransmog(slot, Enum.TransmogType.Illusion, weaponOption, illusionID, illusionDisplayType);
+		end
+
+		if sheatheCategory and WEAPON_SLOTS[invSlotID] then
+			C_TransmogOutfitInfo.SetPendingTransmogSheatheCategory(slot, weaponOption, sheatheCategory);
+		end
 	end
 
 	function EL.RestoreWeaponOptionsPending(weaponOptionsPending)
 		if not weaponOptionsPending then return; end
 
 		for _, record in ipairs(weaponOptionsPending) do
-			local invSlotID, weaponOption, transmogID, illusionID, sheatheCategory = record[1], record[2], record[3], record[4], record[5];
-			local slot = WEAPON_SLOTS[invSlotID];
-
-			if transmogID then
-				SetPendingFromSlot(invSlotID, slot, transmogID, illusionID, weaponOption);
-			elseif illusionID then
-				--SetPendingFromSlot already writes the illusion when transmogID is set, this covers illusion-only changes
-				local illusionDisplayType = (illusionID == 0) and Enum.TransmogOutfitDisplayType.Unassigned or Enum.TransmogOutfitDisplayType.Assigned;
-				C_TransmogOutfitInfo.SetPendingTransmog(slot, Enum.TransmogType.Illusion, weaponOption, illusionID, illusionDisplayType);
-			end
-
-			if sheatheCategory then
-				C_TransmogOutfitInfo.SetPendingTransmogSheatheCategory(slot, weaponOption, sheatheCategory);
+			local slot = GetRecordSlot(record);
+			if slot then
+				ApplyOptionRecord(record, slot);
 			end
 		end
 	end
@@ -323,6 +457,7 @@ do
 			PlumberDB_PC.TransmogRestorePending = {
 				snapshot = snapshot,
 				shoulderSecondary = EL.PendingShoulderSecondary,
+				shoulderDisplayTypes = EL.PendingShoulderDisplayTypes,
 				weaponOptions = EL.PendingWeaponOptions,
 				situations = EL.PendingSituations,
 				pendingSlots = EL.PendingSlots and SerializePendingSlots(EL.PendingSlots),
@@ -337,6 +472,7 @@ do
 		EL.PendingSnapshot = nil;
 		EL.PendingSlots = nil;
 		EL.PendingShoulderSecondary = nil;
+		EL.PendingShoulderDisplayTypes = nil;
 		EL.PendingWeaponOptions = nil;
 		if includeSituations then
 			EL.PendingSituations = nil;
@@ -359,6 +495,7 @@ do
 				EL.PendingSnapshot = saved.snapshot;
 			end
 			EL.PendingShoulderSecondary = saved.shoulderSecondary;
+			EL.PendingShoulderDisplayTypes = saved.shoulderDisplayTypes;
 			EL.PendingWeaponOptions = saved.weaponOptions;
 			EL.PendingSituations = saved.situations;
 			--Older Plumber versions didn't record this, better to restore nothing than the whole outfit
@@ -371,27 +508,49 @@ do
 	local function CapturePending()
 		if not EL.enabled or isRestoringPending then return; end
 
+		EL.FixStaleLeftShoulder();
+
 		local liveList = TransmogFrame.CharacterPreview:GetItemTransmogInfoList();
 		--Kept even when nothing's pending, so the separate-shoulders fix has a value to fall back to.
 		EL.LiveShoulderInfo = liveList[3];
+		EL.LiveShoulderDisplayTypes = EL.CaptureShoulderDisplayTypes();
 		--Tracked even when nothing's pending, so later checks can tell if the outfit actually changed.
-		EL.LastViewedOutfitID = C_TransmogOutfitInfo.GetCurrentlyViewedOutfitID();
+		local outfitID = C_TransmogOutfitInfo.GetCurrentlyViewedOutfitID();
+		local isSameOutfit = EL.LastViewedOutfitID == outfitID;
+		EL.LastViewedOutfitID = outfitID;
 		local pendingSlots, shoulderSecondary = EL.CapturePendingSlots(liveList, EL.PendingSnapshot, EL.PendingSlots);
-		local weaponOptions = EL.CaptureWeaponOptionsPending(EL.PendingWeaponOptions);
+		local weaponOptions, optionsShoulderSecondary = EL.CaptureWeaponOptionsPending(EL.PendingWeaponOptions);
+		if optionsShoulderSecondary ~= nil then
+			shoulderSecondary = optionsShoulderSecondary;
+		end
 		local hasTransmogsPending = next(pendingSlots) ~= nil or weaponOptions ~= nil;
 
 		if hasTransmogsPending then
 			EL.PendingSnapshot = liveList;
 			EL.PendingSlots = pendingSlots;
 			EL.PendingWeaponOptions = weaponOptions;
+			EL.PendingShoulderDisplayTypes = pendingSlots[3] and EL.LiveShoulderDisplayTypes or nil;
 			if shoulderSecondary ~= nil then
 				EL.PendingShoulderSecondary = shoulderSecondary;
+			elseif not pendingSlots[3] then
+				--Left over from an earlier shoulder edit, it would re-separate them on restore
+				EL.PendingShoulderSecondary = nil;
+			elseif isSameOutfit then
+				--Only carried forward, so read it here. Not after a switch, which briefly resets it.
+				EL.PendingShoulderSecondary = C_TransmogOutfitInfo.GetSecondarySlotState(SHOULDER_RIGHT);
+			end
+
+			--Identical untouched shoulders restore merged, like Forever does
+			local displayTypes = EL.PendingShoulderDisplayTypes;
+			if displayTypes and displayTypes[SHOULDER_RIGHT] == displayTypes[SHOULDER_LEFT] then
+				EL.PendingShoulderSecondary = false;
 			end
 		else
 			EL.PendingSnapshot = nil;
 			EL.PendingSlots = nil;
 			EL.PendingWeaponOptions = nil;
 			EL.PendingShoulderSecondary = nil;
+			EL.PendingShoulderDisplayTypes = nil;
 		end
 
 		local hasSituationsPending = C_TransmogOutfitInfo.HasPendingOutfitSituations();
@@ -449,6 +608,8 @@ do
 		--Must run before ApplySnapshotToPending, toggling this after would wipe the left shoulder's pending value
 		EL.RestoreShoulderSecondaryState(shoulderSecondary);
 		EL.ApplySnapshotToPending(snapshot, pendingSlots or {});
+		--Must run after ApplySnapshotToPending, which writes untouched shoulders as Hidden
+		EL.RestoreShoulderDisplayTypes(EL.PendingShoulderDisplayTypes);
 		--Must run after ApplySnapshotToPending, setting a weapon's appearance resets its sheathe category to Default
 		EL.RestoreWeaponOptionsPending(weaponOptions);
 	end
@@ -498,15 +659,17 @@ do
 
 		if EL.PendingWeaponOptions then
 			for _, record in ipairs(EL.PendingWeaponOptions) do
-				local invSlotID, weaponOption, transmogID, illusionID = record[1], record[2], record[3], record[4];
-				local slot = WEAPON_SLOTS[invSlotID];
-				if transmogID then
-					local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Appearance, weaponOption);
-					if not (info and info.transmogID == transmogID) then return false; end
-				end
-				if illusionID then
-					local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Illusion, weaponOption);
-					if not (info and info.transmogID == illusionID) then return false; end
+				local weaponOption, transmogID, illusionID = record[2], record[3], record[4];
+				local slot = EL.GetRecordSlot(record);
+				if slot then
+					if transmogID then
+						local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Appearance, weaponOption);
+						if not (info and info.transmogID == transmogID) then return false; end
+					end
+					if illusionID then
+						local info = C_TransmogOutfitInfo.GetViewedOutfitSlotInfo(slot, Enum.TransmogType.Illusion, weaponOption);
+						if not (info and info.transmogID == illusionID) then return false; end
+					end
 				end
 			end
 		end
@@ -540,12 +703,18 @@ do
 		isHandlingSituationsChanged = false;
 	end
 
-	--Blizzard doesn't carry the shoulder appearance across this toggle.
-	--Uses EL.LiveShoulderInfo instead of a fresh read, which could already show the same reset.
+	--Standard only, Forever keeps the shoulder appearance across this toggle.
+	--Uses the EL.LiveShoulder values instead of a fresh read, which could already show the same reset.
 	local function FixShoulderSecondaryToggle()
-		if EL.LiveShoulderInfo then
+		if not HAS_ARMOR_OPTIONS then
 			local isSeparated = C_TransmogOutfitInfo.GetSecondarySlotState(SHOULDER_RIGHT);
-			EL.ReapplyShoulderAppearance(EL.LiveShoulderInfo, isSeparated);
+			local rightDisplayType = EL.LiveShoulderDisplayTypes and EL.LiveShoulderDisplayTypes[SHOULDER_RIGHT];
+			if rightDisplayType then
+				--Its live info is just the hidden source, copy the display type instead
+				EL.RestoreShoulderDisplayTypes({[SHOULDER_LEFT] = rightDisplayType});
+			elseif EL.LiveShoulderInfo then
+				EL.ReapplyShoulderAppearance(EL.LiveShoulderInfo, isSeparated);
+			end
 		end
 
 		--Re-merging shoulders clears the left shoulder slot selection, which then defaults to head.
@@ -561,7 +730,7 @@ do
 	local function OnTrackedEvent(_, event)
 		--Our own writes fire these same events, and so can Blizzard's close sequence before OnHide unregisters us.
 		--A stray capture in either case would look like everything just got reverted.
-		if not EL.enabled or isRestoringPending or not TransmogFrame:IsShown() then return end;
+		if not EL.enabled or isRestoringPending or not TransmogFrame:IsVisible() then return end;
 
 		if event == "VIEWED_TRANSMOG_OUTFIT_CHANGED" then
 			ReapplyPendingOnOutfitSwitch();
@@ -638,12 +807,13 @@ do
 		end
 	end
 
+	--IsVisible rather than IsShown, hiding UIParent (Alt+Z, Narcissus) fires OnHide while IsShown is still true.
 	--Only treated as a real Undo while the frame is open, otherwise OnSituationsChanged fights back into a stack overflow (oops!).
 	--Blizzard also calls these on every close, so treating that the same way would break restore-on-reopen.
 	local function HookExplicitClears()
 		local originalClearTransmogs = C_TransmogOutfitInfo.ClearAllPendingTransmogs;
 		C_TransmogOutfitInfo.ClearAllPendingTransmogs = function(...)
-			if TransmogFrame:IsShown() then
+			if TransmogFrame:IsVisible() then
 				EL.WipePendingAppearanceFromDB();
 			end
 			return originalClearTransmogs(...);
@@ -651,7 +821,7 @@ do
 
 		local originalClearSituations = C_TransmogOutfitInfo.ClearAllPendingSituations;
 		C_TransmogOutfitInfo.ClearAllPendingSituations = function(...)
-			if TransmogFrame:IsShown() then
+			if TransmogFrame:IsVisible() then
 				EL.PendingSituations = nil;
 				EL.SavePendingToDB();
 			end
@@ -661,7 +831,7 @@ do
 		--A save commits pending changes permanently, our carry-forward tracking would otherwise keep them marked pending forever.
 		local originalCommitAllPending = C_TransmogOutfitInfo.CommitAndApplyAllPending;
 		C_TransmogOutfitInfo.CommitAndApplyAllPending = function(...)
-			if TransmogFrame:IsShown() then
+			if TransmogFrame:IsVisible() then
 				EL.WipePendingAppearanceFromDB(true);
 			end
 			return originalCommitAllPending(...);
@@ -727,7 +897,7 @@ do
 		end
 	end
 
-	function EL.SnapshotFrame_OnLoad()
+	function EL.SnapshotFrame_OnLoad(TransmogFrame)
 		if EL.snapshotHooked then return end;
 		EL.snapshotHooked = true;
 
@@ -753,10 +923,10 @@ do
 		if state and not EL.enabled then
 			EL.enabled = true;
 			EL.LoadPendingFromDB();
-			addon.CallbackRegistry:RegisterAddOnLoadedCallback("Blizzard_Transmog", EL.SnapshotFrame_OnLoad);
+			addon.BlizzardFrameUtil:AddFrameModifier("TransmogFrame", EL.SnapshotFrame_OnLoad);
 		elseif (not state) and EL.enabled then
 			EL.enabled = nil;
-			addon.CallbackRegistry:UnregisterAddOnLoadedCallback("Blizzard_Transmog", EL.SnapshotFrame_OnLoad);
+			addon.BlizzardFrameUtil:RemoveFrameModifier("TransmogFrame", EL.SnapshotFrame_OnLoad);
 			EL.WipePendingAppearanceFromDB(true, true);
 			addon.SetDBValue(DBKEY_ALWAYS_MOVE_CHANGED, false);
 		end

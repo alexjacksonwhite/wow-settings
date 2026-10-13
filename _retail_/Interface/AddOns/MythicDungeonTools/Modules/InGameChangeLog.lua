@@ -2,26 +2,24 @@ local _, MDT = ...
 
 MDT.changeLog = {
   {
-    tag = "6.2.19",
-    date = "2026-09-22",
+    tag = "6.3.6",
+    date = "2026-10-12",
     notes = {
-      "Fixed overlapping enemy blips visuals",
-      "Corrected G34 Living Venom positions and added two missing Living Venoms in Altar of Fangs.",
+      "Added WoW 12.1.5 PTR support.",
     },
   },
   {
-    tag = "6.2.18",
-    date = "2026-09-21",
+    tag = "6.3.5",
+    date = "2026-10-08",
     notes = {
-      "Corrected positions of G62 and a Devouring Brutalizer in Voidscar Arena.",
+      "The Barrel of Apples, Berry Bush and Salmon Pool offerings in Den of Nalorakk can now be assigned to players",
     },
   },
   {
-    tag = "6.2.17",
-    date = "2026-09-21",
+    tag = "6.3.4",
+    date = "2026-10-08",
     notes = {
-      "Fix automatic dungeon selection in shared zones.",
-      "Improve Korean translations throughout MDT.",
+      "Added one missing Unleashed Imp to group 45.",
     },
   },
 }

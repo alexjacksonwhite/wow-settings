@@ -7,6 +7,223 @@ local _, addon = ...
 local L = addon.L;
 local changelogs = addon.ControlCenter.changelogs;
 
+changelogs[10906] = {
+	{
+		type = "date",
+		versionText = "1.9.6 c",
+		timestamp = 1791600000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName TransmogRaestorePending"],
+	},
+
+	{
+		type = "p",
+		text = "Fixed several Shoulder Slot issues.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Shoulder slots that were set to \"Show Equipped Gear\" or \"Ignore Slot\" no longer turn \"Hidden\" after reopening the Transmog UI.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "The Left Shoulder no longer keeps showing the old appearance after you reset the Right Shoulder or turn off Separate Shoulders.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Turning off Separate Shoulders now stays off after reopening the Transmog UI.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Nameplate: Soft Target: Fixed NPC names and quest objectives overlapping with health bars.",
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
+	{
+		type = "date",
+		versionText = "1.9.6 b",
+		timestamp = 1790500000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName FastLoot"],
+		dbKey = "LootUI",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "FastLoot",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "You can now choose between \"Moderate\" and \"Maximum\" fast loot speeds.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "\"Maximum\" is the fastest option, but it might affect other addons that track looted items, such as ore, herbs, and fish.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		textGetter = "LootUI.GetFastLootWarningForChangelog",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = "Bug Fix",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Fixed an error that occurred when using WoW Edit Mode if Plumber Loot Window was disabled.",
+	},
+
+	{
+		type = "br",
+	},
+	{
+		type = "br",
+	},
+
+	{
+		type = "date",
+		versionText = "1.9.6",
+		timestamp = 1790300000,
+	},
+
+	{
+		type = "h1",
+		text = L["ModuleName LootUI"],
+		dbKey = "LootUI",
+	},
+
+	{
+		type = "Checkbox",
+		dbKey = "LootUI",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Loot speed has become faster.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Fast Loot can now be enabled separately without enabling the Plumber Loot Window. You can find that option in Plumber Settings > Loot.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "We made lots of changes behind the scenes to make this module easier to maintain, but please expect temporary issues :)",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = "Bug Fixes",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Instance Difficulty Selector: \"World\" difficulty should no longer appear for raids.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Instance Difficulty Selector: The UI should reliably show when you approach the entrance of Throne of the Four Winds and The Tidebound Grotto.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Loot Window: Fixed an issue that could lead to disconnections if you kept looting the same corpse while the bag was full.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Loot Window: Fixed an issue where currencies (such as crests) received from a chest could show double if you had enabled \"Show Any Currency Changes\" in the settings.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Unspent Engineering Knowledge: The unspent points are now also displayed on the tooltip of Gnomish/Goblin Engineer.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary UI: Fixed an incorrect achievement for Nek'zali the Soulcoiler.",
+	},
+
+	{
+		type = "br",
+	},
+
+	{
+		type = "h1",
+		text = MISCELLANEOUS,
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Expansion Summary UI: Added Zul'jarra's Forces to Activities > Delves > Bonus Renowns.",
+	},
+
+	{
+		type = "p",
+		bullet = true,
+		text = "Plumber now supports WoW: Forever.",
+	},
+};
+
+
 changelogs[10905] = {
 	{
 		type = "date",
@@ -2170,6 +2387,7 @@ changelogs[10803] = {
 		type = "br",
 	},
 
+	--[[
 	{
 		type = "h1",
 		text = "Extend Search Results",
@@ -2201,7 +2419,9 @@ changelogs[10803] = {
 	{
 		type = "br",
 	},
+	--]]
 
+	--[[
 	{
 		type = "h1",
 		text = "Tooltip: Dye Pigment",
@@ -2233,6 +2453,7 @@ changelogs[10803] = {
 	{
 		type = "br",
 	},
+	--]]
 
 	{
 		type = "h1",
@@ -2369,6 +2590,7 @@ changelogs[10802] = {
 };
 
 
+--[[
 changelogs[10801] = {
 	{
 		type = "date",
@@ -2440,7 +2662,6 @@ changelogs[10801] = {
 };
 
 
---[[
 changelogs[10800] = {
 	{
 		type = "date",

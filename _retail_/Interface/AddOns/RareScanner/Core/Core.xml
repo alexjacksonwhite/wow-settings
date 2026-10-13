@@ -24,6 +24,7 @@
 	<Include file="Data\RSLootDB.lua"/>
 	<Include file="Data\RSGuideDB.lua"/>
 	<Include file="Data\RSCollectionsDB.lua"/>
+	<Include file="Data\RSDataBaseFixes.lua"/>
 	
 	<!-- Map Canvas -->
 	<Include file="Plugins\MapPlugin\MapCanvas\RSWorldMap.lua"/>
@@ -61,6 +62,7 @@
 	<Include file="Service\RSMacro.lua"/>
 	<Include file="Service\RSEventHandler.lua"/>
 	<Include file="Service\RSCustomNpcs.lua"/>
+	<Include file="Plugins\MapPlugin\MapCanvas\RSRoute.lua"/>
 	<Include file="Service\RSCommandLine.lua"/>
 	
 	<!-- Tooltips -->

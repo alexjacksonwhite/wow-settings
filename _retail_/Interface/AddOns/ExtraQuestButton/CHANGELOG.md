@@ -1,6 +1,4 @@
-### Changes in 120100.70-Release:
+### Changes in 120100.72-Release:
 
-- Changed: Improved item detection/range logic
-- Changed: Update Interface version
-- Changed: Update quest database
+- Changed: Update embeds for gamepad editmode fixes in Forever
 

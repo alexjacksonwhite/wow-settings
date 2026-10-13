@@ -33,3 +33,4 @@ table.insert(CullFeatures, {
     label = "Durability Frame Position",
     description = "Moves default low-durability indicator to upper-center of screen",
 })
+-- GENERATED, edit src/modules/durability.lua

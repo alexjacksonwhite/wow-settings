@@ -1,6 +1,6 @@
 # Syndicator
 
-## [282](https://github.com/TheMouseNest/Syndicator/tree/282) (2026-09-19)
-[Full Changelog](https://github.com/TheMouseNest/Syndicator/compare/281...282) 
+## [286](https://github.com/TheMouseNest/Syndicator/tree/286) (2026-10-08)
+[Full Changelog](https://github.com/TheMouseNest/Syndicator/compare/285...286) 
 
-- Fix typo  
+- Forever: Correct slots for keyring  

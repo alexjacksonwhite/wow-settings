@@ -1,7 +1,7 @@
 
 BugGrabberDB = {
+["session"] = 400,
 ["lastSanitation"] = 3,
-["session"] = 399,
 ["errors"] = {
 {
 ["message"] = "...dOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua:1382: bad argument #1 to 'find' (string expected, got nil)",
@@ -253,20 +253,20 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Platynator/Platynator.toc:41 Error loading Interface/AddOns/Platynator/Display/Cache.lua",
-["session"] = 94,
 ["time"] = 1776817590,
+["session"] = 94,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Platynator/Platynator.toc:61 Error loading Interface/AddOns/Platynator/Display/MythicPlusForcesText.lua",
-["session"] = 94,
 ["time"] = 1776817590,
+["session"] = 94,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/TokenTransmogs/TokenTransmogs.toc:23 Error loading Interface/AddOns/TokenTransmogs/Data.lua",
-["session"] = 94,
 ["time"] = 1776817590,
+["session"] = 94,
 ["counter"] = 1,
 },
 {
@@ -478,8 +478,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: ...eSkillMaster/LibTSMUtil/Source/BaseType/EnumType.lua:45: Unknown enum value: ToDebugString",
-["time"] = 1779028509,
 ["session"] = 173,
+["time"] = 1779028509,
 ["counter"] = 1,
 },
 {
@@ -500,62 +500,62 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:109 Couldn't open Interface/AddOns/Baganator/SingleViews/GuildView.xml",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:111 Error loading Interface/AddOns/Baganator/CategoryViews/Constants.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:112 Error loading Interface/AddOns/Baganator/CategoryViews/Utilities.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:113 Error loading Interface/AddOns/Baganator/CategoryViews/ComposeCategories.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:114 Error loading Interface/AddOns/Baganator/CategoryViews/Packing.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:115 Error loading Interface/AddOns/Baganator/CategoryViews/BagLayout.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:116 Error loading Interface/AddOns/Baganator/CategoryViews/CategoryFilter.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:117 Error loading Interface/AddOns/Baganator/CategoryViews/CategoryGrouping.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:118 Error loading Interface/AddOns/Baganator/CategoryViews/CategorySort.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:119 Error loading Interface/AddOns/Baganator/CategoryViews/ItemsPreparation.lua",
-["session"] = 184,
 ["time"] = 1781226546,
+["session"] = 184,
 ["counter"] = 1,
 },
 {
@@ -600,8 +600,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/!BugGrabber/BugGrabber.lua:-1: insecure scripts exceeded execution limit for addon !BugGrabber",
-["time"] = 1786493547,
 ["session"] = 227,
+["time"] = 1786493547,
 ["counter"] = 10,
 },
 {
@@ -766,38 +766,38 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["time"] = 1787481168,
 ["session"] = 274,
+["time"] = 1787481168,
 ["counter"] = 3,
 },
 {
@@ -930,8 +930,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/HandyNotes_MidnightTreasures/handler/handler.xml:6 Error loading Interface/AddOns/HandyNotes_MidnightTreasures/util.lua",
-["session"] = 284,
 ["time"] = 1787650034,
+["session"] = 284,
 ["counter"] = 1,
 },
 {
@@ -1168,8 +1168,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/LittleWigs/LittleWigs_Mainline.toc:1 Couldn't open Interface/AddOns/LittleWigs/LittleWigs_Mainline.toc",
-["session"] = 386,
 ["time"] = 1790113884,
+["session"] = 386,
 ["counter"] = 1,
 },
 {

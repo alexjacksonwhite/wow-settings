@@ -90,9 +90,13 @@ db.Secure:RegisterUser(QMenu) -- Secure
 ---------------------------------------------------------------
 QMenu:SetAttribute(CPAPI.ActionUseOnKeyDown, true)
 QMenu:SetAttribute(CPAPI.SkipHotkeyRender, true)
+QMenu:SetFrameRef('SecureCursor', db.Secure)
+QMenu:SetFrameRef('Layers', db.Layers)
 QMenu:Run([[
+	layers, OWNER = self:GetFrameRef('Layers'), self:GetName();
 	FRAMES, FCOUNT = {}, 0;
 	AURAS, AHEIGHT = {}, 0;
+	cursor = self:GetFrameRef('SecureCursor');
 ]])
 
 QMenu:CreateEnvironment({
@@ -119,6 +123,11 @@ QMenu:CreateEnvironment({
 		end
 		self:SetHeight(height + AHEIGHT + padding * 0.5)
 	]];
+	RefreshNodes = [[
+		if ( cursor and not opening and self:IsShown() ) then
+			cursor::UpdateNodes()
+		end
+	]];
 	OnAurasChanged = [[
 		local filter, delta = ...;
 		AURAS[filter] = math.max(0, AURAS[filter] + delta);
@@ -133,23 +142,26 @@ QMenu:CreateEnvironment({
 			end
 		end
 		self::UpdateLayout();
+		self::RefreshNodes();
 	]];
 	Enable = ([[
+		opening = true;
 		self:Show()
 
 		-- Cancel bindings
 		local cancelBinding = %q;
-		self:SetBindingClick(true, self:GetAttribute('cancelButton'), self, 'LeftButton')
+		layers::Claim(OWNER, 'MODAL', self:GetAttribute('cancelButton'), 'click', OWNER, 'LeftButton')
 		for _, key in ipairs({ GetBindingKey(cancelBinding) }) do
-			self:SetBindingClick(true, key, self, 'LeftButton')
+			layers::Claim(OWNER, 'MODAL', key, 'click', OWNER, 'LeftButton')
 		end
 
-		-- Force layout update
+		opening = nil;
 		self::UpdateLayout()
+		self::RefreshNodes()
 	]]):format(db.Bindings.Proxied.ToggleGameMenu);
 	Disable = [[
 		self:Hide()
-		self:ClearBindings()
+		layers::ReleaseAll(OWNER)
 	]];
 })
 

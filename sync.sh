@@ -1,8 +1,8 @@
 #!/bin/sh
 # ./sync.sh
 # Usage:
-#   ./sync.sh pull {win|deck}
-#   ./sync.sh push {win|deck}
+#   ./sync.sh pull {win|deck|mac}
+#   ./sync.sh push {win|deck|mac}
 #
 # Syncs every client flavor folder (_retail_, _classic_beta_, ...) and, inside each,
 # Interface/AddOns plus WTF/Account/<ACCOUNT>/SavedVariables for every account found.
@@ -12,6 +12,11 @@
 # - pull deck:  pulls SavedVariables + AddOns from Steam Deck -> local
 # - push win:   pushes SavedVariables ONLY (never AddOns) from local -> Windows
 # - push deck:  pushes SavedVariables + AddOns from local -> Steam Deck
+# - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
+# - push mac:   pushes SavedVariables + AddOns from local -> MacBook
+#
+# The MacBook has no Blizzard_* addon folders, so for mac they are never copied to it, and each
+# addon folder is replaced whole, so files an addon update removed do not linger.
 #
 # push only writes into flavor and account folders that already exist on the target.
 # POSIX sh: runs under dash, busybox, and bash.
@@ -22,9 +27,9 @@ MODE="${1:-}"
 PLATFORM="${2:-}"
 
 case "$MODE/$PLATFORM" in
-  pull/win | pull/deck | push/win | push/deck) ;;
+  pull/win | pull/deck | pull/mac | push/win | push/deck | push/mac) ;;
   *)
-    echo "Usage: $0 {pull|push} {win|deck}"
+    echo "Usage: $0 {pull|push} {win|deck|mac}"
     exit 2
     ;;
 esac
@@ -42,6 +47,8 @@ SV_DIRNAME="SavedVariables"
 LOCAL_ROOT="."
 WIN_ROOT="/f/games/World of Warcraft"
 DECK_ROOT="/home/deck/Games/World of Warcraft"
+MAC_ROOT="/Applications/World of Warcraft"
+BLIZZARD_ADDON_GLOB="Blizzard_*"
 
 EXIT_NO_INSTALL=3
 EXIT_NOTHING_SYNCED=4
@@ -49,6 +56,20 @@ EXIT_NOTHING_SYNCED=4
 copy_dir_contents() {
   mkdir -p "$2"
   cp -R "$1"/. "$2"/
+}
+
+# copy_addons SRC DST: replaces each addon folder whole and skips Blizzard's own.
+copy_addons() {
+  mkdir -p "$2"
+  for ca_addon in "$1"/*/; do
+    [ -d "$ca_addon" ] || continue
+    ca_name="$(basename "$ca_addon")"
+    case "$ca_name" in
+      $BLIZZARD_ADDON_GLOB) continue ;;
+    esac
+    rm -rf "${2:?}/$ca_name"
+    cp -R "$ca_addon" "$2/$ca_name"
+  done
 }
 
 # sync_flavor SRC_ROOT DST_ROOT FLAVOR WITH_ADDONS REQUIRE_DST
@@ -63,7 +84,11 @@ sync_flavor() {
   fi
 
   if [ "$4" = 1 ] && [ -d "$sf_src/$ADDONS_SUBPATH" ]; then
-    copy_dir_contents "$sf_src/$ADDONS_SUBPATH" "$sf_dst/$ADDONS_SUBPATH"
+    if [ "$PLATFORM" = mac ]; then
+      copy_addons "$sf_src/$ADDONS_SUBPATH" "$sf_dst/$ADDONS_SUBPATH"
+    else
+      copy_dir_contents "$sf_src/$ADDONS_SUBPATH" "$sf_dst/$ADDONS_SUBPATH"
+    fi
     echo "[COPY] $3/$ADDONS_SUBPATH"
     COPIED=$((COPIED + 1))
   fi
@@ -92,13 +117,14 @@ sync_all() {
 case "$PLATFORM" in
   win) REMOTE_ROOT="$WIN_ROOT" ;;
   deck) REMOTE_ROOT="$DECK_ROOT" ;;
+  mac) REMOTE_ROOT="$MAC_ROOT" ;;
 esac
 
 # Never create the install tree. A missing game install means the paths above
 # are wrong; silently building F:\games\... and reporting [OK] hides it.
 if [ ! -d "$REMOTE_ROOT" ]; then
   echo "[ERROR] No game install at: $REMOTE_ROOT"
-  echo "        Check WIN_ROOT / DECK_ROOT at the top of this script."
+  echo "        Check WIN_ROOT / DECK_ROOT / MAC_ROOT at the top of this script."
   exit "$EXIT_NO_INSTALL"
 fi
 
@@ -107,9 +133,9 @@ COPIED=0
 if [ "$MODE" = "pull" ]; then
   sync_all "$REMOTE_ROOT" "$LOCAL_ROOT" 1 0
   LABEL="SavedVariables + AddOns ($PLATFORM -> local)"
-elif [ "$PLATFORM" = "deck" ]; then
+elif [ "$PLATFORM" != "win" ]; then
   sync_all "$LOCAL_ROOT" "$REMOTE_ROOT" 1 1
-  LABEL="SavedVariables + AddOns (local -> deck)"
+  LABEL="SavedVariables + AddOns (local -> $PLATFORM)"
 else
   sync_all "$LOCAL_ROOT" "$REMOTE_ROOT" 0 1
   LABEL="SavedVariables ONLY (local -> win)"

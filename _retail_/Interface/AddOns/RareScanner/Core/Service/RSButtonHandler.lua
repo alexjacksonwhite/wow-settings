@@ -275,14 +275,22 @@ local function UpdateRareFound(entityID, vignetteInfo, coordinates)
 		RSGeneralDB.AddAlreadyFoundEntity(entityID, mapID, vignettePosition.x, vignettePosition.y, artID, atlasName)
 	end
 	
+	-- Update route if this entity is part of an active route
+	if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
+		local RSRoute = private.ImportLib("RareScannerRoute")
+		RSRoute.OnEntityFound(entityID, mapID, vignettePosition.x, vignettePosition.y)
+	end
+	
 	return vignettePosition
 end
 
+local tempVignettePos = {}
 local function ShowAlert(button, vignetteInfo, isNavigating)
 	local entityID, vignetteInfo = FixVignetteInfo(vignetteInfo)
 	local mapID = RSGeneralDB.GetBestMapForUnit(entityID, vignetteInfo.atlasName)
 
-	local vignettePosition = {}
+	wipe(tempVignettePos)
+	local vignettePosition = tempVignettePos
 	if (not isNavigating) then
 		-- Ignore if hidden quest is completed
 		if (RSConfigDB.IsIgnoringCompletedEntities()) then
@@ -318,7 +326,8 @@ local function ShowAlert(button, vignetteInfo, isNavigating)
 			-- If the entity doesn't have coordinates (for example a custom NPC) set a random coordinate set so at least it shows the notification
 			if (not vignettePosition) then
 				if (RSConstants.IsNpcAtlas(vignetteInfo.atlasName)) then
-					vignettePosition = {}
+					wipe(tempVignettePos)
+					vignettePosition = tempVignettePos
 					vignettePosition.x = -1
 					vignettePosition.y = -1
 				else

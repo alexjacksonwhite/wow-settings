@@ -93,3 +93,4 @@ table.insert(CullFeatures, {
   label = "Teleport Item Warning",
   description = "Shows persistent center-screen warning when a teleport item is equipped",
 })
+-- GENERATED, edit src/modules/teleport-items.lua

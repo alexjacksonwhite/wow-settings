@@ -1,10 +1,22 @@
-lightweight tag 635e47b33b2e4bc185c20167fc16bcd8d09cb54b v11.0.0
+lightweight tag 28f27edd534f6eb7285dc116bec2962bc2bebaaa v12.1.0
 Author:	ScottIngram <github@ScottIngram.org>
-Date:	Mon Jul 22 21:54:01 2024 -0700
+Date:	Sun Aug 9 12:52:42 2026 -0700
 
-commit 635e47b33b2e4bc185c20167fc16bcd8d09cb54b
+commit 28f27edd534f6eb7285dc116bec2962bc2bebaaa
 Author: ScottIngram <github@ScottIngram.org>
-Date:   Mon Jul 22 21:54:01 2024 -0700
+Date:   Sun Aug 9 12:52:42 2026 -0700
 
-    adapted to War Within API changes v11.0.0
+    ready for Midnight v12.1.0 - mere toc bump.  no functional changes required
+
+commit 1481fc2afd12ba14de0f3bc22c862d31b10adaa9
+Author: ScottIngram <github@ScottIngram.org>
+Date:   Tue Jan 20 11:36:47 2026 -0800
+
+    mandatory toc bump for 12.0.0 prepatch.  also screw category coz it makes finding an addon in the list a headache
+
+commit af0d020e06684f94ec04cd78d56c8b741e76dc07
+Author: ScottIngram <github@ScottIngram.org>
+Date:   Wed Feb 26 08:40:53 2025 -0800
+
+    toc bump
 

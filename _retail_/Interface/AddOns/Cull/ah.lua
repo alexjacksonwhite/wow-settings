@@ -26,6 +26,7 @@ f:SetScript("OnEvent", function(_, _, addon)
         local filterKey = Enum.AuctionHouseFilter and Enum.AuctionHouseFilter.CurrentExpansionOnly
         if filterKey then
           self.filters[filterKey] = true
+      ---@diagnostic disable-next-line: missing-return
         end
       end)
       searchBar:UpdateClearFiltersButton()
@@ -56,3 +57,4 @@ end)
 
 table.insert(CullFeatures, { module = "Auction House", label = "Default Filter", description = "Sets \"Current Expansion Only\" as default search filter" })
 table.insert(CullFeatures, { module = "Auction House", label = "Bell Mute", description = "Mutes open/close bell sounds" })
+-- GENERATED, edit src/modules/ah.lua

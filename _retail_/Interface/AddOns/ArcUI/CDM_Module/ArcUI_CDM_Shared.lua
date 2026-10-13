@@ -15,6 +15,83 @@ _G.ARCUI_USE_FRAME_CONTROLLER = true
 ns.CDMShared = ns.CDMShared or {}
 local Shared = ns.CDMShared
 
+-- Runtime-only placement diagnostic seam. It deliberately has no SavedVariables
+-- or scheduling; consumers must explicitly start recording.
+ns.CDMGroups = ns.CDMGroups or {}
+local PlacementTrace = ns.CDMGroups.PlacementTrace or {}
+ns.CDMGroups.PlacementTrace = PlacementTrace
+
+local PLACEMENT_TRACE_MAX = 500
+local placementTraceEntries = {}
+local placementTraceFirst = 1
+local placementTraceCount = 0
+local placementTraceEnabled = false
+
+local function IsPlainTraceValue(value)
+    if value == nil then return false end
+    if issecretvalue and issecretvalue(value) then return false end
+    local valueType = type(value)
+    return valueType == "string" or valueType == "number" or valueType == "boolean"
+end
+
+function PlacementTrace.Record(reason, data)
+    if not placementTraceEnabled or type(reason) ~= "string" then return end
+
+    local entry = {
+        reason = reason,
+        timestamp = GetTime(),
+    }
+    if type(data) == "table" then
+        for key, value in pairs(data) do
+            if type(key) == "string" and key ~= "reason" and key ~= "timestamp" and IsPlainTraceValue(value) then
+                entry[key] = value
+            end
+        end
+    end
+
+    local index
+    if placementTraceCount < PLACEMENT_TRACE_MAX then
+        index = ((placementTraceFirst + placementTraceCount - 1) % PLACEMENT_TRACE_MAX) + 1
+        placementTraceCount = placementTraceCount + 1
+    else
+        index = placementTraceFirst
+        placementTraceFirst = (placementTraceFirst % PLACEMENT_TRACE_MAX) + 1
+    end
+    placementTraceEntries[index] = entry
+end
+
+function PlacementTrace.Start()
+    placementTraceEnabled = true
+end
+
+function PlacementTrace.Stop()
+    placementTraceEnabled = false
+end
+
+function PlacementTrace.Clear()
+    wipe(placementTraceEntries)
+    placementTraceFirst = 1
+    placementTraceCount = 0
+end
+
+function PlacementTrace.GetEntries()
+    local copy = {}
+    for index = 1, placementTraceCount do
+        local sourceIndex = ((placementTraceFirst + index - 2) % PLACEMENT_TRACE_MAX) + 1
+        local source = placementTraceEntries[sourceIndex]
+        local entry = {}
+        for key, value in pairs(source) do
+            entry[key] = value
+        end
+        copy[index] = entry
+    end
+    return copy
+end
+
+function PlacementTrace.IsEnabled()
+    return placementTraceEnabled
+end
+
 -- ===================================================================
 -- LIBPLEEBUG PROFILING SETUP
 -- ===================================================================
@@ -184,22 +261,25 @@ Shared.GROUP_COLORS = {
 -- CATEGORY HELPERS
 -- ═══════════════════════════════════════════════════════════════════════════
 
--- Check if a CDM category is an aura (buff/debuff)
--- Categories 2 and 3 are tracked buffs and debuffs
+-- Check if a CDM category is an aura (buff/debuff/tracked)
+-- 2/3 = TrackedBuff/Bar. 12.1-forward adds aura-type categories: 4 GroupBuff,
+-- 6 SpecAgnosticTracked, 8 EquipSlotTracked (trinket buffs). Inert on 12.0.7
+-- (those categories don't exist there).
 function Shared.IsAuraCategory(category)
-    return category == 2 or category == 3
+    return category == 2 or category == 3 or category == 4 or category == 6 or category == 8
 end
 
 -- Check if a CDM category is a cooldown (not an aura)
+-- 0 Essential, 1 Utility. 12.1-forward adds 5 SpecAgnosticEssential, 7 EquipSlotEssential.
 function Shared.IsCooldownCategory(category)
-    return category == 0 or category == 1
+    return category == 0 or category == 1 or category == 5 or category == 7
 end
 
 -- Get viewerType from category number
 function Shared.GetViewerTypeFromCategory(category)
-    if category == 0 then return "cooldown"
+    if category == 0 or category == 5 or category == 7 then return "cooldown"
     elseif category == 1 then return "utility"
-    elseif category == 2 or category == 3 then return "aura"
+    elseif category == 2 or category == 3 or category == 4 or category == 6 or category == 8 then return "aura"
     end
     return nil
 end
@@ -262,9 +342,10 @@ function Shared.IsArcAuraID(cooldownID)
 end
 
 -- Parse "arc_trinket_13" -> "trinket", 13
+-- Also handles optional "_N" dedup suffix (e.g. "arc_timer_188443_2" -> "timer", 188443)
 function Shared.ParseArcAuraID(arcID)
     if not Shared.IsArcAuraID(arcID) then return nil, nil end
-    local arcType, id = arcID:match("^arc_(%w+)_(%d+)$")
+    local arcType, id = arcID:match("^arc_(%w+)_(%d+)")
     return arcType, tonumber(id)
 end
 
@@ -683,6 +764,127 @@ function Shared.GetGroupTemplatesDB()
     return ns.db.profile.groupTemplates
 end
 
+-- Get the Group Layouts database (truly account-wide via global)
+-- Group Layouts are live-linked: profiles that opt in read/write directly here
+-- instead of storing their own copy in profile.groupLayouts
+function Shared.GetGroupLayoutsDB()
+    if not ns.db then return nil end
+    if not ns.db.global then ns.db.global = {} end
+    if not ns.db.global.groupLayouts then
+        ns.db.global.groupLayouts = {}
+    end
+    return ns.db.global.groupLayouts
+end
+
+-- Is the group POSITION store settled (safe to read as truth)?
+-- `ns.CDMGroups.savedPositions` is populated asynchronously at login, so a miss
+-- during that window means "not loaded yet", NOT "this icon is new". Anything
+-- that WRITES a default or reassigns placement on a missed lookup must gate on
+-- this first, or it persists invented state over the user's real layout -- the
+-- totem icons jumping to screen centre on login. Same rule as the hook-state
+-- code red: never act on a transient failed lookup.
+function Shared.IsGroupStoreReady()
+    local G = ns.CDMGroups
+    if not G then return false end
+    if not G.savedPositions then return false end
+    if G._profileNotLoaded then return false end
+    if G.initialLoadInProgress then return false end
+    if G.IsRestoring and G.IsRestoring() then return false end
+    local SM = G.StateManager
+    if SM and SM.IsInAnyProtection and SM.IsInAnyProtection() then return false end
+    return true
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- AURA CONTAINER REPAIR (12.1 engine bug, Blizzard hotfix pending)
+--
+-- AuraContainer candidate filters BREAK in any situation that fails
+-- UnitCanAssist, and they fail OPEN: the slot stops filtering and displays an
+-- ARBITRARY aura instead of nothing. That is the Bonegrinder wrong-aura report
+-- (a permanently-active rep bonus wins a filterless HELPFUL slot).
+-- Confirmed by Blizzard in WoWUIDev on 2026-08-20, hotfix in progress. Known
+-- triggers: vehicles (Silvermoon carts brick every container; Mchimba's entomb
+-- is the same class), cinematics and movies, faction change, range, and the end
+-- of a boss encounter.
+--
+-- THE REPAIR, both halves verified against the 12.1 source:
+--   * AuraContainerSharedMixin:SetEnabled (Blizzard_AuraContainer.lua:28) is
+--     GUARDED ON CHANGE, so SetEnabled(true) on a live container is a NO-OP.
+--     Repair therefore has to CYCLE false -> true, which re-runs
+--     UpdateEventRegistrations + UpdateAllAuras and revives a container that
+--     stopped listening.
+--   * SetAuraSlotCandidateFilters ends with UpdateAllAuras, so re-pushing the
+--     filter both restores the data and forces a rescan.
+-- Neither creates a frame, so both are legal IN COMBAT under aura secrecy --
+-- which matters, because the entomb case happens mid-pull.
+--
+-- Subscribers are coalesced to ONE pass per event on a zero-delay timer: a
+-- container exists per icon per unit, so a cinematic start must not rebuild
+-- every container inline in a single frame.
+-- ═══════════════════════════════════════════════════════════════════════════
+Shared.AURA_CONTAINER_REPAIR_EVENTS = {
+    "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",   -- vehicles AND entomb-style control loss
+    "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE",
+    "CINEMATIC_START", "CINEMATIC_STOP",
+    "PLAY_MOVIE", "STOP_MOVIE",
+    "UNIT_FACTION",
+    "ENCOUNTER_END",
+}
+
+local repairSubscribers = {}
+local repairWatcher, repairQueued
+
+local function FlushAuraContainerRepair()
+    repairQueued = false
+    for i = 1, #repairSubscribers do
+        local cb = repairSubscribers[i]
+        if cb then cb() end
+    end
+end
+
+--- Subscribe to the aura-container repair pass. Callback takes no arguments and
+--- should re-enable and re-filter every container the module owns.
+function Shared.RegisterAuraContainerRepair(callback)
+    if type(callback) ~= "function" then return end
+    for _, existing in ipairs(repairSubscribers) do
+        if existing == callback then return end   -- idempotent
+    end
+    repairSubscribers[#repairSubscribers + 1] = callback
+
+    if not repairWatcher then
+        repairWatcher = CreateFrame("Frame")
+        for _, e in ipairs(Shared.AURA_CONTAINER_REPAIR_EVENTS) do
+            repairWatcher:RegisterEvent(e)
+        end
+        repairWatcher:SetScript("OnEvent", function(_, event, evUnit)
+            -- unit-filtered events: only our own transitions matter
+            if (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE"
+                or event == "UNIT_FACTION") and evUnit ~= "player" then
+                return
+            end
+            if repairQueued then return end
+            repairQueued = true
+            C_Timer.After(0, FlushAuraContainerRepair)
+        end)
+    end
+end
+
+--- Cycle one container off and on. Returns true if it was cycled.
+--- Exposed so both consumers use ONE implementation of the guarded-setter dance.
+function Shared.RepairAuraContainer(container)
+    if not container or type(container.SetEnabled) ~= "function" then return false end
+    -- IsEnabled may be absent on an older client; assume enabled and cycle anyway.
+    local wasEnabled = (type(container.IsEnabled) ~= "function") or container:IsEnabled()
+    if wasEnabled then
+        container:SetEnabled(false)
+        container:SetEnabled(true)
+    else
+        -- Left disabled on purpose (parked / hidden owner): do not force it on.
+        return false
+    end
+    return true
+end
+
 -- Get Group Template settings (default template, etc.)
 function Shared.GetGroupTemplateSettings()
     if not ns.db then return nil end
@@ -698,19 +900,7 @@ function Shared.GetGroupTemplateSettings()
     return ns.db.profile.groupTemplateSettings
 end
 
--- Get the default template name (or nil if using hardcoded defaults)
-function Shared.GetDefaultTemplateName()
-    local settings = Shared.GetGroupTemplateSettings()
-    if not settings then return nil end
-    return settings.defaultTemplate
-end
 
--- Set the default template name
-function Shared.SetDefaultTemplateName(templateName)
-    local settings = Shared.GetGroupTemplateSettings()
-    if not settings then return end
-    settings.defaultTemplate = templateName
-end
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- DEBUG HELPERS
@@ -753,48 +943,178 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         -- Enable DB caching now that SavedVariables are loaded
         C_Timer.After(0.1, function()
             Shared.EnableDBCache()
+            -- NOTE: Removed auto-cleanup call (OnProfileReady) to prevent any data deletion
+            -- Users can manually clean up via /arcui cleanup if needed
         end)
     end
 end)
 
 -- ═══════════════════════════════════════════════════════════════════════════
--- CACHED OPTIONS PANEL STATE
--- Single source of truth for options panel open state
--- Cached to avoid expensive LibStub lookups on every call (was 700+ calls/sec!)
+-- HOOK-BASED OPTIONS PANEL STATE (Zero-Polling)
+-- Single source of truth: ns.optionsPanelOpen
+-- Hooks AceConfigDialog Open/Close/CloseAll and widget frame OnShow/OnHide
+-- No tickers, no polling, no GetTime() checks. Instant state changes.
 -- ═══════════════════════════════════════════════════════════════════════════
 
-local optionsPanelOpenCache = false
-local optionsPanelCacheTime = 0
-local OPTIONS_PANEL_CACHE_INTERVAL = 0.25  -- Update cache every 0.25s
+-- The global flag - ALL modules read this instead of polling ACD.OpenFrames
+ns.optionsPanelOpen = false
 
--- Internal: Actually check if options panel is open (expensive - uses LibStub)
-local function CheckOptionsPanelOpen()
-    local ACD = LibStub and LibStub("AceConfigDialog-3.0", true)
-    if ACD then
-        return ACD.OpenFrames and ACD.OpenFrames["ArcUI"] ~= nil
+-- Registered callbacks: modules add functions here to be notified of state changes
+-- Each entry: { onOpen = function, onClose = function }
+Shared._panelCallbacks = {}
+
+-- Register a callback for panel open/close events
+-- Usage: Shared.RegisterPanelCallback("MyModule", { onOpen = fn, onClose = fn })
+function Shared.RegisterPanelCallback(name, callbacks)
+    Shared._panelCallbacks[name] = callbacks
+end
+
+-- Private dedup guard. Cannot use ns.optionsPanelOpen because FrameController's
+-- OnArcUIPanelChanged (called from Options.lua posthook) sets that flag before
+-- CDM_Shared's posthook fires. Using a private variable ensures callbacks always
+-- fire exactly once per state transition regardless of hook ordering.
+local _lastPanelState = false
+
+-- Internal: Set panel state and fire all callbacks
+local function SetPanelState(open)
+    if _lastPanelState == open then return end
+    _lastPanelState = open
+    ns.optionsPanelOpen = open
+
+    -- Fire legacy callback (if any module set it directly)
+    if Shared.OnOptionsPanelStateChanged then
+        local ok, err = pcall(Shared.OnOptionsPanelStateChanged, open)
+        if not ok then
+            print("|cffFF0000[ArcUI PanelHook]|r Legacy callback error: " .. tostring(err))
+        end
     end
-    return false
-end
 
--- Public: Get cached options panel state (cheap - just returns cached value)
-function Shared.IsOptionsPanelOpen()
-    return optionsPanelOpenCache
-end
-
--- Update the cache - called by ticker
-local function UpdateOptionsPanelCache()
-    local newState = CheckOptionsPanelOpen()
-    if newState ~= optionsPanelOpenCache then
-        optionsPanelOpenCache = newState
-        -- Fire callback if state changed
-        if Shared.OnOptionsPanelStateChanged then
-            Shared.OnOptionsPanelStateChanged(newState)
+    -- Fire registered callbacks
+    local key = open and "onOpen" or "onClose"
+    for name, cbs in pairs(Shared._panelCallbacks) do
+        if cbs[key] then
+            local ok, err = pcall(cbs[key])
+            if not ok then
+                print("|cffFF0000[ArcUI PanelHook]|r Callback error (" .. name .. "): " .. tostring(err))
+            end
         end
     end
 end
 
--- Ticker to update cache periodically
-local optionsPanelCacheTicker = C_Timer.NewTicker(OPTIONS_PANEL_CACHE_INTERVAL, UpdateOptionsPanelCache)
+-- Public: Get options panel state (instant - just reads the flag)
+function Shared.IsOptionsPanelOpen()
+    return ns.optionsPanelOpen
+end
+
+-- Public: Fire all registered panel callbacks. Called directly by Options.lua
+-- hooks which are the reliable, always-firing path. This is the same pattern
+-- used for DynamicLayout.OnOptionsPanelOpened/Closed — direct call, no hooks.
+function Shared.FirePanelCallbacks(open)
+    -- Dedup: Close hook + OnHide can both fire on same close
+    if _lastPanelState == open then return end
+    _lastPanelState = open
+    ns.optionsPanelOpen = open
+
+    -- Fire legacy callback
+    if Shared.OnOptionsPanelStateChanged then
+        local ok, err = pcall(Shared.OnOptionsPanelStateChanged, open)
+        if not ok then
+            print("|cffFF0000[ArcUI PanelHook]|r Legacy callback error: " .. tostring(err))
+        end
+    end
+
+    -- Fire registered callbacks
+    local key = open and "onOpen" or "onClose"
+    for name, cbs in pairs(Shared._panelCallbacks) do
+        if cbs[key] then
+            local ok, err = pcall(cbs[key])
+            if not ok then
+                print("|cffFF0000[ArcUI PanelHook]|r Callback error (" .. name .. "): " .. tostring(err))
+            end
+        end
+    end
+end
+
+-- Force-set panel state (for external callers that need to override, e.g. combat close)
+function Shared.SetOptionsPanelState(open)
+    SetPanelState(open)
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- HOOK INSTALLATION
+-- Hooks AceConfigDialog methods + widget frame. Called once at init.
+--
+-- IMPORTANT: Must install AFTER all addons have loaded. If hooked at
+-- file-load time, other addons that bundle a newer AceConfigDialog-3.0
+-- will re-register the library and overwrite ACD.Open, silently
+-- destroying our posthook. PLAYER_LOGIN fires after all addons are
+-- fully loaded and initialized, so hooks are safe at that point.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+local panelHooksInstalled = false
+local widgetFrameHooked = false
+
+local function HookWidgetFrame(ACD)
+    -- DISABLED: AceConfigDialog reuses the widget frame for ALL addons.
+    -- OnShow/OnHide fires when ANY addon opens/closes their AceConfig panel,
+    -- falsely toggling ns.optionsPanelOpen. The ACD:Open/Close/CloseAll hooks
+    -- already check appName == "ArcUI" and handle state correctly.
+end
+
+function Shared.InstallPanelHooks()
+    if panelHooksInstalled then return end
+
+    local ACD = LibStub and LibStub("AceConfigDialog-3.0", true)
+    if not ACD then return end
+
+    -- Hook ACD:Open - fires AFTER the method completes (posthook)
+    hooksecurefunc(ACD, "Open", function(_, appName)
+        if appName ~= "ArcUI" then return end
+        SetPanelState(true)
+        -- Hook the widget frame on first open (frame doesn't exist until first Open)
+        HookWidgetFrame(ACD)
+    end)
+
+    -- Hook ACD:Close
+    hooksecurefunc(ACD, "Close", function(_, appName)
+        if appName == "ArcUI" then
+            SetPanelState(false)
+        end
+    end)
+
+    -- Hook ACD:CloseAll (Escape key path)
+    if ACD.CloseAll then
+        hooksecurefunc(ACD, "CloseAll", function()
+            SetPanelState(false)
+        end)
+    end
+
+    -- Combat auto-close: force close ArcUI panel on combat start
+    local combatFrame = CreateFrame("Frame")
+    combatFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+    combatFrame:SetScript("OnEvent", function()
+        if ns.optionsPanelOpen then
+            ACD:Close("ArcUI")
+        end
+    end)
+
+    panelHooksInstalled = true
+    Shared._panelHooksInstalled = true
+end
+
+-- Install hooks AFTER all addons are loaded (PLAYER_LOGIN).
+-- Hooking at file-load time is unsafe: other addons that load after us
+-- may bundle a newer AceConfigDialog-3.0 which re-initializes ACD.Open,
+-- silently destroying any posthooks installed before them.
+local hookInstallFrame = CreateFrame("Frame")
+hookInstallFrame:RegisterEvent("PLAYER_LOGIN")
+hookInstallFrame:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    -- Small delay to let any post-LOGIN initialization settle
+    C_Timer.After(0.1, function()
+        Shared.InstallPanelHooks()
+    end)
+end)
 
 -- ===================================================================
 -- LIBPLEEBUG FUNCTION WRAPPING
@@ -804,7 +1124,7 @@ if P then
   -- DB Access (17ms @ 42/sec - most called function!)
   Shared.GetCDMGroupsDB = P:Def("GetCDMGroupsDB", Shared.GetCDMGroupsDB, "DB")
   
-  -- Options Panel State (cached now but still track it)
+  -- Options Panel State (hook-based now, trivial cost but still track it)
   Shared.IsOptionsPanelOpen = P:Def("IsOptionsPanelOpen", Shared.IsOptionsPanelOpen, "State")
   Shared.IsCDMStylingEnabled = P:Def("IsCDMStylingEnabled", Shared.IsCDMStylingEnabled, "State")
 end

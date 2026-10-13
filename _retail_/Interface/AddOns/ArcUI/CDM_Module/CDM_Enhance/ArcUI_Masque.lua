@@ -28,6 +28,49 @@ local Masque = nil
 local masqueInitialized = false
 
 -- ===================================================================
+-- ALPHA TAINT GUARD - Fix Masque secret value errors
+-- Masque's Skin_Icon (Icon.lua:179) compares GetAlpha() == 0 which
+-- errors when alpha is a secret value (WoW 12.0+). ArcUI's frame
+-- manipulation during combat can taint Icon alpha, and this persists
+-- until reload. MasqueBlizzBars doesn't have this issue because it
+-- doesn't manipulate alpha on its frames.
+--
+-- Fix: Wrap GetAlpha on each Icon texture we register with Masque.
+-- WoW widgets let user-set keys shadow C API methods, so setting
+-- Icon.GetAlpha = wrappedFunc makes ALL callers (including Masque's
+-- internal Skin_Icon) get a non-secret value. This is completely
+-- transparent and doesn't require hooking Masque's internals at all.
+-- ===================================================================
+
+--- Wrap GetAlpha on a frame's Icon texture to defuse secret values.
+--- After this, any code calling Icon:GetAlpha() gets a non-secret result.
+--- Idempotent - safe to call multiple times on the same icon.
+local function WrapIconGetAlpha(frame)
+    if not frame or not frame.Icon then return end
+    if not issecretvalue then return end  -- Pre-12.0, no taint possible
+    if frame.Icon._arcGetAlphaWrapped then return end
+    
+    local icon = frame.Icon
+    -- Store the original C API GetAlpha (from __index metatable)
+    local origGetAlpha = icon.GetAlpha
+    if not origGetAlpha then return end
+    
+    -- Shadow the C method with our wrapper on the object itself
+    icon.GetAlpha = function(self)
+        local alpha = origGetAlpha(self)
+        if issecretvalue(alpha) then
+            -- Return 1 (non-secret) - the icon is visible, Masque just needs
+            -- to know it's not hidden (the == 0 check). The actual alpha
+            -- doesn't matter for Masque's skinning logic.
+            return 1
+        end
+        return alpha
+    end
+    
+    icon._arcGetAlphaWrapped = true
+end
+
+-- ===================================================================
 -- SETTINGS - What Masque controls vs ArcUI
 -- Stored in db.masqueSettings
 -- ===================================================================
@@ -37,6 +80,7 @@ local InitMasque
 
 local DEFAULT_SETTINGS = {
     enabled = false,  -- Masque skinning enabled (default OFF - user must manually enable)
+    useMasqueCooldowns = false,  -- Let Masque control cooldown animations (swipe, edge, bling)
 }
 
 --- Get settings from DB
@@ -55,27 +99,52 @@ local function GetMasqueSettings()
     
     return {
         enabled = db.masqueSettings.enabled == true,  -- default false, must explicitly enable
+        useMasqueCooldowns = db.masqueSettings.useMasqueCooldowns == true,  -- default false
     }
 end
+
+-- Result cache for the two hot-path queries. Invalidated by InvalidateMasqueCache()
+-- which is called from SetSetting and from CDMEnhance.InvalidateCache notification.
+local _masqueIsEnabledCache         = nil  -- true/false/nil (nil = dirty)
+local _masqueControlsCooldownsCache = nil  -- true/false/nil (nil = dirty)
+
+local function InvalidateMasqueCache()
+    _masqueIsEnabledCache         = nil
+    _masqueControlsCooldownsCache = nil
+end
+ns.Masque.InvalidateCache = InvalidateMasqueCache
 
 --- Check if Masque skinning is enabled
 --- Returns true ONLY if:
 --- 1. Masque addon is installed (LibStub available)
 --- 2. Our masqueSettings.enabled toggle is ON
 function ns.Masque.IsEnabled()
-    -- First check if our toggle is enabled
+    if _masqueIsEnabledCache ~= nil then return _masqueIsEnabledCache end
+
     local settings = GetMasqueSettings()
     if not settings.enabled then
+        _masqueIsEnabledCache = false
         return false
     end
-    
-    -- Also verify Masque addon is actually installed
     local MasqueLib = LibStub and LibStub("Masque", true)
-    if not MasqueLib then
+    _masqueIsEnabledCache = MasqueLib ~= nil
+    return _masqueIsEnabledCache
+end
+
+--- Check if Masque should control cooldown animations (swipe, edge, bling)
+--- Returns true ONLY if:
+--- 1. Masque skinning is enabled (IsEnabled() = true)
+--- 2. useMasqueCooldowns setting is ON
+function ns.Masque.ShouldMasqueControlCooldowns()
+    if _masqueControlsCooldownsCache ~= nil then return _masqueControlsCooldownsCache end
+
+    if not ns.Masque.IsEnabled() then
+        _masqueControlsCooldownsCache = false
         return false
     end
-    
-    return true
+    local settings = GetMasqueSettings()
+    _masqueControlsCooldownsCache = settings.useMasqueCooldowns == true
+    return _masqueControlsCooldownsCache
 end
 
 --- Get a setting value
@@ -103,20 +172,31 @@ function ns.Masque.SetSetting(key, value)
     end
     
     db.masqueSettings[key] = value
-    
-    -- When toggling enabled, invalidate CDMEnhance cache IMMEDIATELY
+
+    -- Invalidate our own result cache immediately
+    InvalidateMasqueCache()
+
+    -- When toggling enabled or useMasqueCooldowns, invalidate CDMEnhance cache IMMEDIATELY
     -- This ensures any code that runs before RefreshAllStyles gets the correct values
-    if key == "enabled" then
+    if key == "enabled" or key == "useMasqueCooldowns" then
         if ns.CDMEnhance and ns.CDMEnhance.InvalidateCache then
             ns.CDMEnhance.InvalidateCache()
         end
     end
     
     -- Re-register all frames with new settings
-    ns.Masque.ReregisterAllFrames()
+    -- For 'enabled' toggle: frames are added/removed from Masque
+    -- For 'useMasqueCooldowns' toggle: frames need re-registration to include/exclude Cooldown region
+    if key == "enabled" or key == "useMasqueCooldowns" then
+        -- Force full re-registration by removing all frames first
+        if key == "useMasqueCooldowns" then
+            ns.Masque.RemoveAllFrames()
+        end
+        ns.Masque.ReregisterAllFrames()
+    end
     
-    -- When toggling enabled, do extra cleanup and refresh
-    if key == "enabled" then
+    -- When toggling enabled or useMasqueCooldowns, do extra cleanup and refresh
+    if key == "enabled" or key == "useMasqueCooldowns" then
         C_Timer.After(0.05, function()
             -- Refresh all Masque groups
             ns.Masque.RefreshAllGroups()
@@ -224,6 +304,42 @@ end
 -- INITIALIZATION
 -- ===================================================================
 
+-- Callback handler when Masque disables/enables our groups from their UI
+local function OnMasqueGroupStateChanged(group, option, value)
+    if option == "Disabled" then
+        local groupName = group.Group or group.ID or "Unknown"
+        
+        if value then
+            -- Group was DISABLED in Masque's settings
+            print("|cff00CCFF[ArcUI Masque]|r Group '" .. groupName .. "' disabled in Masque settings")
+            
+            -- Notify CDMEnhance to refresh styles (will show ArcUI borders instead of Masque)
+            if ns.CDMEnhance and ns.CDMEnhance.RefreshAllStyles then
+                C_Timer.After(0.1, function()
+                    ns.CDMEnhance.RefreshAllStyles()
+                end)
+            end
+            
+            -- Refresh Arc Auras if present
+            if ns.ArcAuras and ns.ArcAuras.RefreshAllSettings then
+                C_Timer.After(0.15, function()
+                    ns.ArcAuras.RefreshAllSettings()
+                end)
+            end
+        else
+            -- Group was ENABLED in Masque's settings
+            print("|cff00CCFF[ArcUI Masque]|r Group '" .. groupName .. "' enabled in Masque settings")
+            
+            -- Re-register frames and refresh
+            if ns.Masque.ReregisterAllFrames then
+                C_Timer.After(0.1, function()
+                    ns.Masque.ReregisterAllFrames()
+                end)
+            end
+        end
+    end
+end
+
 InitMasque = function()
     if masqueInitialized then return end
     
@@ -235,6 +351,11 @@ InitMasque = function()
     -- Register Free Position group (for icons not in any CDMGroups group)
     local freeGroupID = ARCUI_GROUP_NAME .. "_" .. FREE_POSITION_GROUP_KEY
     registeredGroups[FREE_POSITION_GROUP_KEY] = Masque:Group(ARCUI_GROUP_NAME, FREE_POSITION_TITLE, freeGroupID)
+    
+    -- Register callback for when Masque disables/enables this group from their UI
+    if registeredGroups[FREE_POSITION_GROUP_KEY].RegisterCallback then
+        registeredGroups[FREE_POSITION_GROUP_KEY]:RegisterCallback(OnMasqueGroupStateChanged, "Disabled")
+    end
     
     -- Note: CDMGroups groups (like "Buffs", "Essential", "Utility", "Group1", etc.)
     -- are registered dynamically via RegisterCustomGroup when icons are added
@@ -249,6 +370,11 @@ local function RegisterCustomGroup(groupName)
     local groupID = ARCUI_GROUP_NAME .. "_Custom_" .. groupName
     local group = Masque:Group(ARCUI_GROUP_NAME, groupName, groupID)
     customGroups[groupName] = group
+    
+    -- Register callback for when Masque disables/enables this group from their UI
+    if group.RegisterCallback then
+        group:RegisterCallback(OnMasqueGroupStateChanged, "Disabled")
+    end
     
     return group
 end
@@ -372,7 +498,27 @@ function ns.Masque.AddFrame(frame, viewerName, cdID)
     InitMasque()
     if not Masque then return end
     if not frame then return end
-    
+
+    -- GHOST-SUPPRESSED (aura icons): the holder's Masque skin is ghost chrome
+    -- (it sits below the engine button) and must vanish with a hidden Aura
+    -- Missing state — AuraIcons.ApplySettings sets this flag while the ghost
+    -- is fully hidden and clears it before re-registering. Guarded HERE, the
+    -- one chokepoint, so no refresh path (RefreshMasqueState, resize reskins,
+    -- frame creation sweeps) can resurrect the skin on a hidden ghost.
+    if frame._arcMasqueGhostSuppressed then return end
+
+    -- AURA ICONS ARE NEVER REGISTERED (Arc's call 2026-09-11): ArcUI keeps
+    -- full visual control of aura icons — the ghost included — while Masque
+    -- support for them is parked. Gated HERE, the one chokepoint, so no
+    -- path (holder creation, RefreshMasqueState, ReregisterAllFrames, resize
+    -- reskins) can slip one in at any timing. The frame flag is stamped at
+    -- holder build, before any settings pass; the id match covers calls that
+    -- pass the arcID before the flag could exist.
+    if frame._arcIsAuraIcon
+       or (type(cdID) == "string" and cdID:match("^arc_aura_")) then
+        return
+    end
+
     -- Get cdID if not provided
     cdID = cdID or frame.cooldownID or frame._arcCDID
     if not cdID then return end
@@ -391,27 +537,76 @@ function ns.Masque.AddFrame(frame, viewerName, cdID)
         return
     end
     
-    -- Remove from old group if switching
+    -- Find the right group FIRST (before any remove/add decisions)
+    local group, groupKey = GetMasqueGroupForFrame(cdID, viewerName)
+    if not group then return end
+    
+    -- CRITICAL: If already registered in the correct group, skip entirely.
+    -- Re-registering triggers Masque's SkinButton which resets Icon dimensions
+    -- from the skin's intended inset size (e.g. 44.2x44.2) to full frame size (45x45),
+    -- causing icon textures to bleed under Masque border artwork.
+    -- Exception: _arcMasqueForceReskin flag (set by NotifyMasqueFrameResized) forces
+    -- a full remove+add cycle when the frame was resized externally.
+    if frame._arcMasqueAdded and frame._arcMasqueGroupKey == groupKey
+       and not frame._arcMasqueForceReskin then
+        return
+    end
+    local forceReskin = frame._arcMasqueForceReskin
+    frame._arcMasqueForceReskin = nil
+    
+    -- Wrap GetAlpha on Icon to defuse secret values for Masque (idempotent)
+    WrapIconGetAlpha(frame)
+    
+    -- Remove from old group if switching to a different group
     if frame._arcMasqueAdded and frame._arcMasqueGroupKey then
         ns.Masque.RemoveFrame(frame)
     end
     
-    -- Find the right group
-    local group, groupKey = GetMasqueGroupForFrame(cdID, viewerName)
-    if not group then return end
+    -- CRITICAL: Set frame.IconMask BEFORE AddButton so Masque's Skin_Mask can find it.
+    -- Masque's Mask.lua does: _mcfg.ButtonMask = _mcfg.ButtonMask or Button.IconMask
+    -- Without this, shaped skins (Circle, Hexagon, etc.) can't clip the icon properly.
+    -- MasqueBlizzBars does this same thing: iconParent.IconMask = iconParent.Icon:GetMaskTexture(1)
+    if frame.Icon and not frame.IconMask then
+        -- Try to get the original CDM mask (may have been stripped by ArcUI texcoord code)
+        if frame.Icon._arcOrigMasks and frame.Icon._arcOrigMasks[1] then
+            frame.IconMask = frame.Icon._arcOrigMasks[1]
+        else
+            local ok, mask = pcall(function() return frame.Icon:GetMaskTexture(1) end)
+            if ok and mask then
+                frame.IconMask = mask
+            end
+        end
+    end
     
-    -- Build regions table - ONLY include Icon
+    -- Restore masks on Icon texture that ArcUI may have stripped for SetTexCoord.
+    -- Masque manages its own masks via Skin_RegionMask/Skin_ButtonMask, but it needs
+    -- the original CDM masks present on the Icon so it can properly remove/replace them.
+    -- Without restoration, Masque's mask management gets confused on re-registration.
+    if frame.Icon and frame.Icon._arcMasksRemoved and frame.Icon._arcOrigMasks then
+        for _, mask in ipairs(frame.Icon._arcOrigMasks) do
+            pcall(function() frame.Icon:AddMaskTexture(mask) end)
+        end
+        frame.Icon._arcMasksRemoved = nil
+    end
+    
+    -- Build regions table - ONLY include Icon by default
     -- By not including other regions at all, Masque won't try to manage them
     -- Previously we set regions to false which could cause Masque to hide them
+    -- NOTE: IconMask is NOT a Masque region - it's set on the frame directly above.
     local regions = {}
     
     if frame.Icon then
         regions.Icon = frame.Icon
     end
     
-    -- NOTE: We intentionally do NOT include any other regions in the table
+    -- Include Cooldown region ONLY if useMasqueCooldowns is enabled
+    -- When enabled, Masque will control the cooldown swipe appearance (texture, color)
+    if settings.useMasqueCooldowns and frame.Cooldown then
+        regions.Cooldown = frame.Cooldown
+    end
+    
+    -- NOTE: We intentionally do NOT include other regions (like Count) in the table
     -- Setting regions.Count = false was causing Masque to hide application stacks
-    -- Setting regions.Cooldown = false was interfering with cooldown swipe
     -- By omitting them entirely, Masque will leave them alone
     
     -- Only add if we have an Icon region
@@ -457,8 +652,7 @@ function ns.Masque.RemoveFrame(frame)
     local group = registeredGroups[groupKey] or customGroups[groupKey:gsub("^Custom_", "")]
     
     if group and group.RemoveButton then
-        -- Wrap in pcall - Masque may error with secret values in WoW 12.0
-        -- when trying to compare icon dimensions during unskinning
+        -- Wrap in pcall for safety
         local ok, err = pcall(function()
             group:RemoveButton(frame)
         end)
@@ -470,6 +664,72 @@ function ns.Masque.RemoveFrame(frame)
     frame._arcMasqueAdded = nil
     frame._arcMasqueGroupKey = nil
     frame._arcMasqueCdID = nil
+end
+
+-- residual layer keys checked by HideResidualSkin (module-level: no per-call table)
+local RESIDUAL_SKIN_KEYS = { "Normal", "Normal_Custom" }
+
+--- Hide the skin Masque leaves behind on removal. RemoveButton does NOT
+--- strip its skin — it repaints the button with the DEFAULT skin on the way
+--- out (Masque Group.lua: "Removes a button from the group and applies the
+--- default skin"), and for our plain-Frame holders that leaves the classic
+--- silver border painted over a hidden ghost (the 2026-09-10 empty-square
+--- report). That border is a Masque-CREATED texture: plain Frames register
+--- in strict mode, so it never appears in the region table the public
+--- GetLayer API reads — the only reach is the per-button config Masque
+--- stores on OUR frame (_MSQ_CFG). Hide it exactly the way Masque hides a
+--- skin's Normal layer (SetTexture + Hide, Regions/Normal.lua): fully
+--- reversible, re-registration re-skins and ends in Region:Show(). Every
+--- access is nil-guarded so a future Masque rename degrades to a no-op,
+--- never an error.
+function ns.Masque.HideResidualSkin(frame)
+    local cfg = frame and frame._MSQ_CFG
+    if type(cfg) ~= "table" then return end
+    for _i, key in ipairs(RESIDUAL_SKIN_KEYS) do
+        local tex = cfg[key]
+        if type(tex) == "table" and tex.SetTexture and tex.Hide
+           and tex ~= frame.Icon then
+            tex:SetTexture()
+            tex:Hide()
+        end
+    end
+end
+
+--- Remove all frames from Masque (used when settings change that require re-registration)
+function ns.Masque.RemoveAllFrames()
+    InitMasque()
+    if not Masque then return end
+    
+    -- Remove all CDMGroups group members
+    if ns.CDMGroups and ns.CDMGroups.groups then
+        for groupName, group in pairs(ns.CDMGroups.groups) do
+            if group.members then
+                for cdID, member in pairs(group.members) do
+                    if member.frame and member.frame._arcMasqueAdded then
+                        ns.Masque.RemoveFrame(member.frame)
+                    end
+                end
+            end
+        end
+    end
+    
+    -- Remove all free position icons
+    if ns.CDMGroups and ns.CDMGroups.freeIcons then
+        for cdID, data in pairs(ns.CDMGroups.freeIcons) do
+            if data.frame and data.frame._arcMasqueAdded then
+                ns.Masque.RemoveFrame(data.frame)
+            end
+        end
+    end
+    
+    -- Remove all Arc Auras frames
+    if ns.ArcAuras and ns.ArcAuras.frames then
+        for arcID, frame in pairs(ns.ArcAuras.frames) do
+            if frame and frame._arcMasqueAdded then
+                ns.Masque.RemoveFrame(frame)
+            end
+        end
+    end
 end
 
 --- Update a frame's group (when it moves between groups or to/from free position)
@@ -505,7 +765,7 @@ end
 function ns.Masque.ReapplyCooldownPositioning()
     -- Only re-apply if ArcUI controls cooldown (not Masque)
     local settings = GetMasqueSettings()
-    if settings.controlCooldown then
+    if settings.useMasqueCooldowns then
         return  -- Masque controls cooldown, don't override
     end
     
@@ -517,26 +777,13 @@ function ns.Masque.ReapplyCooldownPositioning()
     for cdID, data in pairs(enhancedFrames) do
         local frame = data.frame
         if frame and frame.Cooldown then
-            local padX = frame.Cooldown._arcPaddingX or 0
-            local padY = frame.Cooldown._arcPaddingY or 0
-            
-            frame.Cooldown:ClearAllPoints()
-            frame.Cooldown:SetPoint("TOPLEFT", frame, "TOPLEFT", padX, -padY)
-            frame.Cooldown:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padX, padY)
-            
-            if frame._arcTexCoords and frame.Cooldown.SetTexCoordRange then
-                local tc = frame._arcTexCoords
-                local lowVec = CreateVector2D(tc.left, tc.top)
-                local highVec = CreateVector2D(tc.right, tc.bottom)
-                frame.Cooldown:SetTexCoordRange(lowVec, highVec)
-            end
-        end
-    end
-    
-    -- Also handle Arc Auras frames
-    if ns.ArcAuras and ns.ArcAuras.frames then
-        for arcID, frame in pairs(ns.ArcAuras.frames) do
-            if frame and frame.Cooldown then
+            -- If Masque is actively skinning this frame, don't apply inset positioning.
+            -- CDMEnhance already set SetAllPoints correctly - don't overwrite with TOPLEFT/BOTTOMRIGHT.
+            if frame.Cooldown._arcMasqueActive then
+                -- Anchor to Icon so cooldown matches Masque's inset icon area
+                frame.Cooldown:ClearAllPoints()
+                frame.Cooldown:SetAllPoints(frame.Icon or frame)
+            else
                 local padX = frame.Cooldown._arcPaddingX or 0
                 local padY = frame.Cooldown._arcPaddingY or 0
                 
@@ -549,6 +796,34 @@ function ns.Masque.ReapplyCooldownPositioning()
                     local lowVec = CreateVector2D(tc.left, tc.top)
                     local highVec = CreateVector2D(tc.right, tc.bottom)
                     frame.Cooldown:SetTexCoordRange(lowVec, highVec)
+                end
+            end
+        end
+    end
+    
+    -- Also handle Arc Auras frames
+    if ns.ArcAuras and ns.ArcAuras.frames then
+        for arcID, frame in pairs(ns.ArcAuras.frames) do
+            if frame and frame.Cooldown then
+                -- Same check for Arc Auras
+                if frame.Cooldown._arcMasqueActive then
+                    -- Anchor to Icon so cooldown matches Masque's inset icon area
+                    frame.Cooldown:ClearAllPoints()
+                    frame.Cooldown:SetAllPoints(frame.Icon or frame)
+                else
+                    local padX = frame.Cooldown._arcPaddingX or 0
+                    local padY = frame.Cooldown._arcPaddingY or 0
+                    
+                    frame.Cooldown:ClearAllPoints()
+                    frame.Cooldown:SetPoint("TOPLEFT", frame, "TOPLEFT", padX, -padY)
+                    frame.Cooldown:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padX, padY)
+                    
+                    if frame._arcTexCoords and frame.Cooldown.SetTexCoordRange then
+                        local tc = frame._arcTexCoords
+                        local lowVec = CreateVector2D(tc.left, tc.top)
+                        local highVec = CreateVector2D(tc.right, tc.bottom)
+                        frame.Cooldown:SetTexCoordRange(lowVec, highVec)
+                    end
                 end
             end
         end
@@ -904,7 +1179,21 @@ initFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 initFrame:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
         InitMasque()
-        
+
+        -- LOGIN CACHE FIX (the /arcskin probe discovery + Discord report
+        -- 1549086692, skins missing on alts after profile copies): ArcUI
+        -- loads BEFORE the Masque addon (alphabetical load order), so any
+        -- IsEnabled()/ShouldMasqueControlCooldowns() call during our load
+        -- cached FALSE, and nothing invalidated it until an options-panel
+        -- open — Masque silently inactive for the whole session on some
+        -- login orders. Masque is guaranteed loaded by PLAYER_LOGIN: drop
+        -- the stale caches (and the CDMEnhance settings cascade built on
+        -- them) so every later consumer sees the truth.
+        InvalidateMasqueCache()
+        if ns.CDMEnhance and ns.CDMEnhance.InvalidateCache then
+            ns.CDMEnhance.InvalidateCache()
+        end
+
         -- Check for conflicting addons after a short delay
         C_Timer.After(1, function()
             CheckForConflictingAddons()
@@ -946,6 +1235,10 @@ initFrame:SetScript("OnEvent", function(self, event, ...)
             if ns.Masque.IsMasqueActive() then
                 ns.Masque.ReregisterAllFrames()
             end
+            -- Also refresh Arc Auras to ensure correct Masque state
+            if ns.ArcAuras and ns.ArcAuras.RefreshMasqueState then
+                ns.ArcAuras.RefreshMasqueState()
+            end
         end)
         
         -- Second pass for any stragglers
@@ -963,6 +1256,10 @@ initFrame:SetScript("OnEvent", function(self, event, ...)
         C_Timer.After(0.3, function()
             if ns.Masque.IsMasqueActive() then
                 ns.Masque.ReregisterAllFrames()
+            end
+            -- Also refresh Arc Auras to ensure correct Masque state
+            if ns.ArcAuras and ns.ArcAuras.RefreshMasqueState then
+                ns.ArcAuras.RefreshMasqueState()
             end
         end)
     end

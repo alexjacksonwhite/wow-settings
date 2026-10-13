@@ -24,21 +24,6 @@ local function FetchCooldownTextRegion(cooldown)
     end
 end
 
--- local function FetchClassColour()
---     local CooldownManagerDB = BCDM.db.profile
---     local GeneralDB = CooldownManagerDB.General
---     local BuffBarDB = CooldownManagerDB.CooldownManager.BuffBar
---     if BuffBarDB then
---         if BuffBarDB.ColourByClass then
---             local _, class = UnitClass("player")
---             local classColour = RAID_CLASS_COLORS[class]
---             if classColour then return classColour.r, classColour.g, classColour.b, 1 end
---         else
---             return BuffBarDB.ForegroundColour[1], BuffBarDB.ForegroundColour[2], BuffBarDB.ForegroundColour[3], BuffBarDB.ForegroundColour[4]
---         end
---     end
--- end
-
 local function ApplyCooldownText(cooldownViewer)
     local CooldownManagerDB = BCDM.db.profile
     local GeneralDB = CooldownManagerDB.General
@@ -71,99 +56,8 @@ local function ApplyCooldownText(cooldownViewer)
     end
 end
 
--- local function StyleBuffsBars()
---     local GeneralDB = BCDM.db.profile.General
---     local GeneralCooldownManagerSetting = BCDM.db.profile.CooldownManager.General
---     local BuffBarDB = BCDM.db.profile.CooldownManager.BuffBar
---     local buffBarChildren = {_G["BuffBarCooldownViewer"]:GetChildren()}
-
---     for _, childFrame in ipairs(buffBarChildren) do
---         local buffBar = childFrame.Bar
---         local buffIcon = childFrame.Icon
---         if childFrame.DebuffBorder then childFrame.DebuffBorder:SetAlpha(0) end
-
---         -- if BuffBarDB.MatchWidthOfAnchor then
---         --     local anchorFrame = _G[BuffBarDB.Layout[2]]
---         --     if anchorFrame then
---         --         local anchorWidth = anchorFrame:GetWidth()
---         --         childFrame:SetWidth(anchorWidth)
---         --         _G["BuffBarCooldownViewer"]:SetWidth(anchorWidth)
---         --     end
---         -- else
---             -- childFrame:SetWidth(BuffBarDB.Width)
---             -- _G["BuffBarCooldownViewer"]:SetWidth(BuffBarDB.Width)
---         -- end
---         -- childFrame:SetHeight(BuffBarDB.Height)
-
---         if childFrame.Bar then
---             childFrame.Bar:ClearAllPoints()
---             childFrame.Bar:SetPoint("TOPLEFT", childFrame, "TOPLEFT", 0, 0)
---             childFrame.Bar:SetPoint("BOTTOMRIGHT", childFrame, "BOTTOMRIGHT", 0, 0)
---             childFrame.Bar:SetStatusBarTexture(BCDM.Media.Foreground)
---             childFrame.Bar:SetStatusBarColor(FetchClassColour())
---             childFrame.Bar.Pip:SetAlpha(0)
---         end
-
---         if buffBar then
---             buffBar:ClearAllPoints()
---             buffBar:SetPoint("TOPLEFT", childFrame, "TOPLEFT", 0, 0)
---             buffBar:SetPoint("BOTTOMRIGHT", childFrame, "BOTTOMRIGHT", 0, 0)
---             buffBar.BarBG:SetPoint("TOPLEFT", buffBar, "TOPLEFT", 0, 0)
---             buffBar.BarBG:SetPoint("BOTTOMRIGHT", buffBar, "BOTTOMRIGHT", 0, 0)
---             buffBar.BarBG:SetTexture(BCDM.Media.Background)
---             buffBar.BarBG:SetVertexColor(BuffBarDB.BackgroundColour[1], BuffBarDB.BackgroundColour[2], BuffBarDB.BackgroundColour[3], BuffBarDB.BackgroundColour[4])
-
---             if buffIcon then
---                 if not BuffBarDB.Icon.Enabled then buffIcon:Hide() else buffIcon:Show() end
---                 BCDM:StripTextures(buffIcon.Icon)
---                 buffIcon.Icon:SetSize(BuffBarDB.Height, BuffBarDB.Height)
---                 buffIcon.Icon:ClearAllPoints()
---                 if BuffBarDB.Icon.Layout == "LEFT" then
---                     buffIcon.Icon:SetPoint("RIGHT", buffBar, "LEFT", 1, 0)
---                 else
---                     buffIcon.Icon:SetPoint("LEFT", buffBar, "RIGHT", -1, 0)
---                 end
---                 buffIcon.Icon:SetTexCoord(GeneralCooldownManagerSetting.IconZoom * 0.5, 1 - GeneralCooldownManagerSetting.IconZoom * 0.5, GeneralCooldownManagerSetting.IconZoom * 0.5, 1 - GeneralCooldownManagerSetting.IconZoom * 0.5)
---             end
-
---             if buffBar.Name then
---                 if not BuffBarDB.Text.SpellName.Enabled then buffBar.Name:Hide() else buffBar.Name:Show() end
---                 buffBar.Name:ClearAllPoints()
---                 buffBar.Name:SetPoint(BuffBarDB.Text.SpellName.Layout[1], buffBar, BuffBarDB.Text.SpellName.Layout[2], BuffBarDB.Text.SpellName.Layout[3], BuffBarDB.Text.SpellName.Layout[4])
---                 buffBar.Name:SetFont(BCDM.Media.Font, BuffBarDB.Text.SpellName.FontSize, GeneralDB.Fonts.FontFlag)
---                 buffBar.Name:SetTextColor(BuffBarDB.Text.SpellName.Colour[1], BuffBarDB.Text.SpellName.Colour[2], BuffBarDB.Text.SpellName.Colour[3], 1)
---                 if GeneralDB.Fonts.Shadow.Enabled then
---                     buffBar.Name:SetShadowColor(GeneralDB.Fonts.Shadow.Colour[1], GeneralDB.Fonts.Shadow.Colour[2], GeneralDB.Fonts.Shadow.Colour[3], GeneralDB.Fonts.Shadow.Colour[4])
---                     buffBar.Name:SetShadowOffset(GeneralDB.Fonts.Shadow.OffsetX, GeneralDB.Fonts.Shadow.OffsetY)
---                 else
---                     buffBar.Name:SetShadowColor(0, 0, 0, 0)
---                     buffBar.Name:SetShadowOffset(0, 0)
---                 end
---             end
-
---             if buffBar.Duration then
---                 if not BuffBarDB.Text.Duration.Enabled then buffBar.Duration:Hide() else buffBar.Duration:Show() end
---                 buffBar.Duration:ClearAllPoints()
---                 buffBar.Duration:SetPoint(BuffBarDB.Text.Duration.Layout[1], buffBar, BuffBarDB.Text.Duration.Layout[2], BuffBarDB.Text.Duration.Layout[3], BuffBarDB.Text.Duration.Layout[4])
---                 buffBar.Duration:SetFont(BCDM.Media.Font, BuffBarDB.Text.Duration.FontSize, GeneralDB.Fonts.FontFlag)
---                 buffBar.Duration:SetTextColor(BuffBarDB.Text.Duration.Colour[1], BuffBarDB.Text.Duration.Colour[2], BuffBarDB.Text.Duration.Colour[3], 1)
---                 if GeneralDB.Fonts.Shadow.Enabled then
---                     buffBar.Duration:SetShadowColor(GeneralDB.Fonts.Shadow.Colour[1], GeneralDB.Fonts.Shadow.Colour[2], GeneralDB.Fonts.Shadow.Colour[3], GeneralDB.Fonts.Shadow.Colour[4])
---                     buffBar.Duration:SetShadowOffset(GeneralDB.Fonts.Shadow.OffsetX, GeneralDB.Fonts.Shadow.OffsetY)
---                 else
---                     buffBar.Duration:SetShadowColor(0, 0, 0, 0)
---                     buffBar.Duration:SetShadowOffset(0, 0)
---                 end
---             end
---         end
---         BCDM:AddBorder(buffBar)
---         BCDM:AddBorder(buffIcon)
---     end
--- end
-
 local function Position()
     local cooldownManagerSettings = BCDM.db.profile.CooldownManager
-    -- _G["BuffBarCooldownViewer"]:SetFrameStrata("LOW")
     for _, viewerName in ipairs(BCDM.CooldownManagerViewers) do
         local viewerSettings = cooldownManagerSettings[BCDM.CooldownManagerViewerToDBViewer[viewerName]]
         local viewerFrame = _G[viewerName]
@@ -181,35 +75,18 @@ local function Position()
     end
 end
 
--- function BCDM:UpdateBuffBarStyle()
---     Position()
---     StyleBuffsBars()
--- end
-
---[[
-local cooldownFrameTbl = {}
-
-for _, child in ipairs({ viewer:GetChildren() }) do
-    cooldownFrameTbl[child:GetCooldownFrame()] = true
-end
-
-hooksecurefunc("CooldownFrame_Set", function(cooldownFrame)
-    if cooldownFrameTbl[cooldownFrame] and cooldownFrame:GetUseAuraDisplayTime() then
-        CooldownFrame_Clear(cooldownFrame)
-    end
-end)
-]]
-
 local function StyleIcons()
     if not ShouldSkin() then return end
     local cooldownManagerSettings = BCDM.db.profile.CooldownManager
     for _, viewerName in ipairs(BCDM.CooldownManagerViewers) do
+        local viewerSettings = cooldownManagerSettings[BCDM.CooldownManagerViewerToDBViewer[viewerName]]
+        local iconWidth, iconHeight = BCDM:GetIconDimensions(viewerSettings)
         for _, childFrame in ipairs({_G[viewerName]:GetChildren()}) do
             if childFrame then
                 if childFrame.Icon then
                     BCDM:StripTextures(childFrame.Icon)
                     local iconZoomAmount = cooldownManagerSettings.General.IconZoom * 0.5
-                    childFrame.Icon:SetTexCoord(iconZoomAmount, 1 - iconZoomAmount, iconZoomAmount, 1 - iconZoomAmount)
+                    BCDM:ApplyIconTexCoord(childFrame.Icon, iconWidth, iconHeight, iconZoomAmount)
                 end
                 if childFrame.Cooldown then
                     local borderSize = cooldownManagerSettings.General.BorderSize
@@ -223,7 +100,7 @@ local function StyleIcons()
                 end
                 if childFrame.CooldownFlash then childFrame.CooldownFlash:SetAlpha(0) end
                 if childFrame.DebuffBorder then childFrame.DebuffBorder:SetAlpha(0) end
-                childFrame:SetSize(cooldownManagerSettings[BCDM.CooldownManagerViewerToDBViewer[viewerName]].IconSize, cooldownManagerSettings[BCDM.CooldownManagerViewerToDBViewer[viewerName]].IconSize)
+                childFrame:SetSize(iconWidth, iconHeight)
                 BCDM:AddBorder(childFrame)
                 if not childFrame.layoutIndex then childFrame:SetShown(false) end
             end
@@ -278,7 +155,7 @@ local function StyleChargeCount()
     end
 end
 
-local centerBuffsUpdateThrottle = 0.05
+local centerBuffsUpdateThrottle = 0.01
 local nextcenterBuffsUpdate = 0
 
 local function CenterBuffs()
@@ -293,26 +170,39 @@ local function CenterBuffs()
         end
     end
 
-    table.sort(visibleBuffIcons, function(a, b)
-        return (a.layoutIndex or 0) < (b.layoutIndex or 0)
-    end)
+    table.sort(visibleBuffIcons, function(a, b) return (a.layoutIndex or 0) < (b.layoutIndex or 0) end)
 
     local visibleCount = #visibleBuffIcons
     if visibleCount == 0 then return 0 end
 
     local iconWidth = visibleBuffIcons[1]:GetWidth()
-    local iconSpacing = BuffIconCooldownViewer.childXPadding or 0
-    local totalWidth = (visibleCount * iconWidth) + ((visibleCount - 1) * iconSpacing)
-    local startX = -totalWidth / 2 + iconWidth / 2
+    local iconHeight = visibleBuffIcons[1]:GetHeight()
+    local startX = 0
+    local startY = 0
+    local iconSpacing = 0
+
+    if BuffIconCooldownViewer.isHorizontal then
+        iconSpacing = BuffIconCooldownViewer.childXPadding or 0
+        local totalWidth = (visibleCount * iconWidth) + ((visibleCount - 1) * iconSpacing)
+        startX = -totalWidth / 2 + iconWidth / 2
+    else
+        iconSpacing = BuffIconCooldownViewer.childYPadding or 0
+        local totalHeight = (visibleCount * iconHeight) + ((visibleCount - 1) * iconSpacing)
+        startY = totalHeight / 2 - iconHeight / 2
+    end
 
     for index, iconFrame in ipairs(visibleBuffIcons) do
-        iconFrame:ClearAllPoints()
-        iconFrame:SetPoint("CENTER", BuffIconCooldownViewer, "CENTER", startX + (index - 1) * (iconWidth + iconSpacing), 0)
+        if BuffIconCooldownViewer.isHorizontal then
+            iconFrame:ClearAllPoints()
+            iconFrame:SetPoint("CENTER", BuffIconCooldownViewer, "CENTER", startX + (index - 1) * (iconWidth + iconSpacing), 0)
+        else
+            iconFrame:ClearAllPoints()
+            iconFrame:SetPoint("CENTER", BuffIconCooldownViewer, "CENTER", 0, startY - (index - 1) * (iconHeight + iconSpacing))
+        end
     end
 
     return visibleCount
 end
-
 
 local centerBuffsEventFrame = CreateFrame("Frame")
 
@@ -327,6 +217,68 @@ local function SetupCenterBuffs()
     end
 end
 
+local function CenterWrappedRows(viewerName)
+    local viewer = _G[viewerName]
+    if not viewer then return end
+
+    local iconLimit = viewer.iconLimit
+    if not iconLimit or iconLimit <= 0 then return end
+
+    local visibleIcons = {}
+    for _, childFrame in ipairs({ viewer:GetChildren() }) do
+        if childFrame and childFrame:IsShown() and childFrame.layoutIndex then
+            table.insert(visibleIcons, childFrame)
+        end
+    end
+
+    table.sort(visibleIcons, function(a, b) return (a.layoutIndex or 0) < (b.layoutIndex or 0) end)
+
+    local visibleCount = #visibleIcons
+    if visibleCount == 0 then return end
+
+    local iconWidth = visibleIcons[1]:GetWidth()
+    local iconHeight = visibleIcons[1]:GetHeight()
+    local iconSpacing = viewer.childXPadding or 0
+    local rowSpacing = viewer.childYPadding or 0
+    local rowHeight = (iconHeight > 0 and iconHeight or iconWidth) + rowSpacing
+
+    local basePoint, _, _, _, baseY = visibleIcons[1]:GetPoint(1)
+    if not basePoint or not baseY then return end
+    local anchorPoint = "TOP"
+    local relativePoint = "TOP"
+    local yDirection = -1
+    if basePoint and basePoint:find("BOTTOM") then
+        anchorPoint = "BOTTOM"
+        relativePoint = "BOTTOM"
+        yDirection = 1
+    end
+
+    local rowCount = math.ceil(visibleCount / iconLimit)
+    for rowIndex = 1, rowCount do
+        local rowStart = (rowIndex - 1) * iconLimit + 1
+        local rowEnd = math.min(rowStart + iconLimit - 1, visibleCount)
+        local rowIcons = rowEnd - rowStart + 1
+        local rowWidth = (rowIcons * iconWidth) + ((rowIcons - 1) * iconSpacing)
+        local startX = -rowWidth / 2 + iconWidth / 2
+        local rowY = baseY + yDirection * (rowIndex - 1) * rowHeight
+
+        for index = rowStart, rowEnd do
+            local iconFrame = visibleIcons[index]
+            iconFrame:ClearAllPoints()
+            iconFrame:SetPoint(anchorPoint, viewer, relativePoint, startX + (index - rowStart) * (iconWidth + iconSpacing), rowY)
+        end
+    end
+end
+
+local function CenterWrappedIcons()
+    local cooldownManagerSettings = BCDM.db.profile.CooldownManager
+    local essentialSettings = cooldownManagerSettings.Essential
+    local utilitySettings = cooldownManagerSettings.Utility
+
+    if essentialSettings and essentialSettings.CenterHorizontally then CenterWrappedRows("EssentialCooldownViewer") end
+    if utilitySettings and utilitySettings.CenterHorizontally then CenterWrappedRows("UtilityCooldownViewer") end
+end
+
 function BCDM:SkinCooldownManager()
     local LEMO = BCDM.LEMO
     LEMO:LoadLayouts()
@@ -336,6 +288,8 @@ function BCDM:SkinCooldownManager()
     Position()
     SetHooks()
     SetupCenterBuffs()
+    if EssentialCooldownViewer and EssentialCooldownViewer.RefreshLayout then hooksecurefunc(EssentialCooldownViewer, "RefreshLayout", function() CenterWrappedIcons() end) end
+    if UtilityCooldownViewer and UtilityCooldownViewer.RefreshLayout then hooksecurefunc(UtilityCooldownViewer, "RefreshLayout", function() CenterWrappedIcons() end) end
     for _, viewerName in ipairs(BCDM.CooldownManagerViewers) do
         C_Timer.After(0.1, function() ApplyCooldownText(viewerName) end)
     end
@@ -348,9 +302,10 @@ function BCDM:SkinCooldownManager()
 end
 
 function BCDM:UpdateCooldownViewer(viewerType)
-    -- if viewerType == "BuffBar" then BCDM:UpdateBuffBarStyle() return end
     local cooldownManagerSettings = BCDM.db.profile.CooldownManager
     local cooldownViewerFrame = _G[BCDM.DBViewerToCooldownManagerViewer[viewerType]]
+    local viewerSettings = cooldownManagerSettings[viewerType]
+    local iconWidth, iconHeight = BCDM:GetIconDimensions(viewerSettings)
     if viewerType == "Custom" then BCDM:UpdateCustomCooldownViewer() return end
     if viewerType == "AdditionalCustom" then BCDM:UpdateAdditionalCustomCooldownViewer() return end
     if viewerType == "Item" then BCDM:UpdateCustomItemBar() return end
@@ -358,12 +313,11 @@ function BCDM:UpdateCooldownViewer(viewerType)
     if viewerType == "ItemSpell" then BCDM:UpdateCustomItemsSpellsBar() return end
     if viewerType == "Buffs" then SetupCenterBuffs() end
 
-
     for _, childFrame in ipairs({cooldownViewerFrame:GetChildren()}) do
         if childFrame then
             if childFrame.Icon and ShouldSkin() then
                 BCDM:StripTextures(childFrame.Icon)
-                childFrame.Icon:SetTexCoord(cooldownManagerSettings.General.IconZoom, 1 - cooldownManagerSettings.General.IconZoom, cooldownManagerSettings.General.IconZoom, 1 - cooldownManagerSettings.General.IconZoom)
+                BCDM:ApplyIconTexCoord(childFrame.Icon, iconWidth, iconHeight, cooldownManagerSettings.General.IconZoom)
             end
             if childFrame.Cooldown then
                 childFrame.Cooldown:ClearAllPoints()
@@ -375,7 +329,7 @@ function BCDM:UpdateCooldownViewer(viewerType)
                 childFrame.Cooldown:SetSwipeTexture("Interface\\Buttons\\WHITE8X8")
             end
             if childFrame.CooldownFlash then childFrame.CooldownFlash:SetAlpha(0) end
-            childFrame:SetSize(cooldownManagerSettings[viewerType].IconSize, cooldownManagerSettings[viewerType].IconSize)
+            childFrame:SetSize(iconWidth, iconHeight)
         end
     end
 

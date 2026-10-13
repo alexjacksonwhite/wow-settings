@@ -121,7 +121,7 @@ end
 
 -- One skull per boss in the encounter, so a council reads as a council at a glance.
 local function BossIcons(count)
-  return string.rep(CullIcons.Markup("boss"), count)
+  return string.rep(CullIcons.Markup("boss") or "", count)
 end
 
 -- Journal-flag icons an entry opted into, as an inline prefix. `debuff` is the dispel
@@ -389,6 +389,7 @@ local function EnsureFrame()
   toggle:SetScript("OnClick", function() SetClickThrough(not clickThrough, true) end)
   toggle:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    ---@diagnostic disable-next-line: missing-parameter
     GameTooltip:SetText(clickThrough and "Click-through: on" or "Click-through: off")
     GameTooltip:AddLine(clickThrough
       and "Clicks pass through the list to the world. Click to take it back."
@@ -410,6 +411,7 @@ local function EnsureFrame()
     title:SetScript("OnEnter", function(self)
       frame.TitleText:SetTextColor(1, 1, 1)
       GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+      ---@diagnostic disable-next-line: missing-parameter
       GameTooltip:SetText(InCombatLockdown()
         and "Open the dungeon journal after combat"
         or "Open the dungeon journal")
@@ -486,6 +488,7 @@ local function SpellIconOnEnter(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   if not GameTooltip:SetSpellByID(self.spellID) then
     -- Guide data can carry a PTR-era ID the live client does not know.
+    ---@diagnostic disable-next-line: missing-parameter
     GameTooltip:SetText(self.spellName or ("Spell " .. self.spellID))
   end
   GameTooltip:Show()
@@ -1085,3 +1088,4 @@ table.insert(CullFeatures, {
 --   spells = { 1250937 },
 --   text = "Pre-hot the group before the Potatoad pull",
 -- })
+-- GENERATED, edit src/modules/cheatsheet.lua

@@ -10,12 +10,12 @@ PetTracker_Sets = {
 ["zoneTracker"] = false,
 ["showSpecies"] = false,
 ["mapSearch"] = "",
+["showStables"] = true,
+["rivalSearch"] = "",
 ["history"] = {
 [79751] = {
 "2:10b4:0:196:1b4:1ea:00000BC52875:f:73:30b:11a:0000119C606F:f:d2:299:415:00000BC52969:",
 "2:10b4:f:196:1b4:1ea:00000BC52875:f:73:30b:11a:0000119C606F:f:d2:299:415:00000BC52969:",
 },
 },
-["rivalSearch"] = "",
-["showStables"] = true,
 }

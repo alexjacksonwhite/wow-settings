@@ -92,6 +92,12 @@ local BULLDOZE_CVARS = {
         desc    = "Auto Loot",
         possible_values = { "0", "1" },
     },
+    cooldownViewerEnabled = {
+        force   = "1",
+        default = "0",
+        desc    = "Enable Cooldown Manager",
+        possible_values = { "0", "1" },
+    },
     ReplaceOtherPlayerPortraits = {
         force   = "1",
         default = "0",
@@ -482,6 +488,7 @@ SlashCmdList["CULL"] = function(msg)
     if not handler then
         Print("Usage: /cull <command> [options]")
         Print("  bulldoze --dry|--force - preview or apply a curated set of CVar defaults")
+        Print("  bars unlock, lock, idle, reset - move or hide-when-idle the resource bars")
         return
     end
 
@@ -495,4 +502,5 @@ end
 -- ============
 -- Feature Registry
 -- ============
-table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom keybinds, action page unbinds) on demand via --dry or --force" })
+table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, cooldown manager, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom keybinds, action page unbinds) on demand via --dry or --force" })
+-- GENERATED, edit src/modules/bulldoze.lua

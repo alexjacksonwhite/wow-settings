@@ -29,8 +29,8 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 230
-RSConstants.CURRENT_LOOT_DB_VERSION = 198
+RSConstants.CURRENT_DB_VERSION = 232
+RSConstants.CURRENT_LOOT_DB_VERSION = 199
 
 ---============================================================================
 -- Current maps (newer)
@@ -54,7 +54,6 @@ RSConstants.DEFAULT_FILTERED_ENTITIES = {
 
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET_VERSION = 172
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET = 0.0416
-RSConstants.FIX_ALREADY_FOUND_VERSION = 214
 
 ---============================================================================
 -- Special events
@@ -465,7 +464,11 @@ RSConstants.PROFILE_DEFAULTS = {
 			animationEventsType = RSConstants.MAP_ANIMATIONS_ON_CLICK,
 			animationVignettes = true,
 			highlightReputation = true,
-			autoGuidanceIcons = true
+			autoGuidanceIcons = true,
+			displayMinimapRoute = true,
+			displayRouteArrows = true,
+			routeColour = { 0.2, 0.8, 1.0 },
+			routeLineThickness = 2
 		},
 		loot = {
 			filteredLootCategories = {},
@@ -572,6 +575,8 @@ RSConstants.CMD_OPEN_EXPLORER = "explorer"
 RSConstants.CMD_RECENTLY_SEEN = "rseen"
 RSConstants.CMD_IMPORT = "import"
 RSConstants.CMD_MIDNIGHT_PRE_PATCH = "midnight"
+RSConstants.CMD_ROUTE = "route"
+RSConstants.CMD_ROUTE_CANCEL = "croute"
 
 ---============================================================================
 -- AtlasNames
@@ -835,13 +840,11 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[185612] = 181249;
 	[182120] = 182114;
 	[182161] = 182158;
-	[182156] = 182155;
 	[185836] = 180924;
 	-- Bastion
 	[176543] = 171008;
 	[171012] = 171040;
 	[356756] = 167078;
-	[6894] = 156340;
 	[356677] = 156340;
 	[6896] = 167078;
 	[6894] = 156339;
@@ -1017,7 +1020,7 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[356821] = 356820;
 	-- Bastion
 	[163460] = 344588;
-	[6899] = 356818;
+	[6899] = 356819;
 	-- Zereth Mortis
 	[185265] = 375403;
 	[185502] = 375403;
@@ -1319,6 +1322,7 @@ RSConstants.EXPLORER_SCAN_NOT_DONE = "RARESCANNER_EXPLORER_SCAN_NOT_DONE"
 RSConstants.ITEM_LIST_VALIDATION_ERROR = "RARESCANNER_INFO_DIALOG"
 RSConstants.ITEM_LIST_WRONG_IDS_ERROR = "RARESCANNER_ITEM_LIST_WRONG_IDS_ERROR"
 RSConstants.DELETE_GROUP_CONFIRMATION = "RARESCANNER_DELETE_GROUP_CONFIRMATION"
+RSConstants.RESET_ROUTE_CONFIRMATION = "RARESCANNER_RESET_ROUTE_CONFIRMATION"
 
 ---============================================================================
 -- Explorer filters

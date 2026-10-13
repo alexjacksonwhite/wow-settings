@@ -17,6 +17,7 @@ f:SetScript("OnEvent", function(_, _, addon)
     local fd = self.SearchBar and self.SearchBar.FilterDropdown
     if fd and fd.filters then
       securecallfunction(function()
+        ---@diagnostic disable-next-line: missing-return
         fd.filters[Enum.AuctionHouseFilter.CurrentExpansionOnly] = true
       end)
     end
@@ -30,3 +31,4 @@ table.insert(CullFeatures, {
   label = "Default Filter",
   description = "Sets \"Current Expansion Only\" as default search filter",
 })
+-- GENERATED, edit src/modules/crafting.lua

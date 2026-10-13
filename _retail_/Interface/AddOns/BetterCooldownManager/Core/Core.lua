@@ -3,7 +3,7 @@ local BetterCooldownManager = LibStub("AceAddon-3.0"):NewAddon("BetterCooldownMa
 
 function BetterCooldownManager:OnInitialize()
     BCDM.db = LibStub("AceDB-3.0"):New("BCDMDB", BCDM:GetDefaultDB(), true)
-    BCDM.LDS:EnhanceDatabase(BCDM.db, "UnhaltedUnitFrames")
+    BCDM.LDS:EnhanceDatabase(BCDM.db, "BetterCooldownManager")
     for k, v in pairs(BCDM:GetDefaultDB()) do
         if BCDM.db.profile[k] == nil then
             BCDM.db.profile[k] = v
@@ -14,17 +14,22 @@ function BetterCooldownManager:OnInitialize()
 end
 
 function BetterCooldownManager:OnEnable()
+    BCDM:CheckAddOns()
     BCDM:Init()
     BCDM:SetupEventManager()
     BCDM:SkinCooldownManager()
+    BCDM:DisableAuraOverlay()
+    BCDM:SetupCustomGlows()
     BCDM:CreatePowerBar()
     BCDM:CreateSecondaryPowerBar()
     BCDM:CreateCastBar()
-    BCDM:SetupCustomCooldownViewer()
-    BCDM:SetupAdditionalCustomCooldownViewer()
-    BCDM:SetupCustomItemBar()
-    BCDM:SetupTrinketBar()
-    BCDM:SetupCustomItemsSpellsBar()
-    BCDM:CreateCooldownViewerOverlays()
+    C_Timer.After(0.1, function()
+        BCDM:SetupCustomCooldownViewer()
+        BCDM:SetupAdditionalCustomCooldownViewer()
+        BCDM:SetupCustomItemBar()
+        BCDM:SetupTrinketBar()
+        BCDM:SetupCustomItemsSpellsBar()
+        BCDM:CreateCooldownViewerOverlays()
+    end)
     BCDM:SetupEditModeManager()
 end

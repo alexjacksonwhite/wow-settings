@@ -31,9 +31,9 @@ MKPT_Config = {
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
 ["Helkeira - Sargeras"] = "Helkeira - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Flexxican - Sargeras"] = "Flexxican - Sargeras",
 ["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
 },
 }

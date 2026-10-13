@@ -74,10 +74,14 @@ local function Uninstall()
 		'ConsolePortUIStack',
 		'ConsolePortShared',
 		'ConsolePortRingsShared',
+		'ConsolePort_BarSharedDB',
+		'ConsolePort_BarSharedLayout',
+		'ConsolePort_BarShareAll',
 		-- Saved variables per character
 		'ConsolePortUtility', 'ConsolePortRings',
 		'ConsolePort_BarDB',
 		'ConsolePort_BarLayout',
+		'ConsolePort_BarScope',
 	}) do _G[var] = nil; end
 	ReloadUI()
 end
@@ -95,7 +99,7 @@ function ClearPadBindings()
 	for i=1, GetNumBindings() do
 		ClearPadBinding(GetBinding(i))
 	end
-	SaveBindings(GetCurrentBindingSet())
+	CPAPI.SaveBindings()
 end
 
 ---------------------------------------------------------------
@@ -301,7 +305,8 @@ SLASH_FUNCTIONS = {
 			{'[unit]', 'string', 'Unit to open the menu for.'};
 		};
 		function(unit)
-			return db.UnitMenu:SetUnit(unit or 'target')
+			local menu = db.Modules:Demand('UnitMenu')
+			return menu and menu:SetUnit(unit or 'target')
 		end;
 	};
 	-----------------------------------------------------------

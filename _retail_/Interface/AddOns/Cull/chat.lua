@@ -227,6 +227,7 @@ local function CreateCopyButton(chatFrame)
     btn:SetScript("OnClick", function() ShowChatCopy(chatFrame) end)
     btn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        ---@diagnostic disable-next-line: missing-parameter
         GameTooltip:SetText("Copy Chat")
         GameTooltip:Show()
     end)
@@ -281,3 +282,4 @@ SlashCmdList["CHATCOPY"] = ShowChatCopy
 -- ============
 table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy" })
 table.insert(CullFeatures, { module = "Chat", label = "Copy Chat", description = "Copy button on chat frames + /chatcopy slash command" })
+-- GENERATED, edit src/modules/chat.lua

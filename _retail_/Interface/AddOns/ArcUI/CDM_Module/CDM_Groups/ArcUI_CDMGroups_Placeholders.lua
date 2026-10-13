@@ -358,6 +358,8 @@ end
 local ShowSlotSelector, HideSlotSelector
 local UpdatePlaceholderPosition, RemovePlaceholder
 local RefreshAllPlaceholders, RefreshBadgesForGroup, PushFramesFromSlot
+local ClearWrongSpecPlaceholders
+local BuildCurrentSpecCooldownCatalog
 
 -- Helper to calculate what size a placeholder should be
 local function GetEffectivePlaceholderSize(cdID, groupLayout)
@@ -723,6 +725,19 @@ local function ReleaseSlotBadge(badge)
     table.insert(slotBadgePool, badge)
 end
 
+-- Release every slot badge held for a group name, unconditionally.
+-- Badges are parented to UIParent at FULLSCREEN_DIALOG / level 10000, so they
+-- do NOT hide with their group: once a name stops existing (rename, delete)
+-- nothing ever visits activeSlotBadges[name] again and the badges float over
+-- the whole UI until reload. Rename/delete must call this for the old name.
+local function ClearSlotBadges(groupName)
+    if not groupName or not activeSlotBadges[groupName] then return end
+    for _, badge in pairs(activeSlotBadges[groupName]) do
+        ReleaseSlotBadge(badge)
+    end
+    activeSlotBadges[groupName] = nil
+end
+
 -- Update slot badges for a group (call after Layout or after any placeholder change)
 local function UpdateSlotBadgesForGroup(groupName, group, getSlotPosition, slotW, slotH)
     if not isEditingMode then
@@ -773,9 +788,9 @@ local function UpdateSlotBadgesForGroup(groupName, group, getSlotPosition, slotW
                 badge:ClearAllPoints()
                 
                 if getSlotPosition then
-                    local slotX, slotY = getSlotPosition(row, col, group._leftOverflow or 0, group._topOverflow or 0)
-                    -- Position badge centered on the right edge of slot
-                    badge:SetPoint("CENTER", group.container, "TOPLEFT", slotX + slotW, slotY - (slotH / 2))
+                    local cx, cy = getSlotPosition(row, col, group._leftOverflow or 0, group._topOverflow or 0)
+                    -- Position badge at right edge of slot center (getSlotPosition returns container-CENTER-relative)
+                    badge:SetPoint("CENTER", group.container, "CENTER", cx + slotW / 2, cy)
                 else
                     -- Fallback positioning
                     local slotW_fb = group.layout and group.layout.iconSize or 36
@@ -1210,6 +1225,14 @@ local function CreatePlaceholder(cdID, positionType, targetGroup, row, col, x, y
     -- Don't create if real frame exists
     if HasRealFrame(cdID) then return false end
     
+    -- Don't create placeholders for cooldowns that don't belong to the current spec
+    if type(cdID) == "number" and not IsArcAuraID(cdID) and C_CooldownViewer then
+        local catalog = BuildCurrentSpecCooldownCatalog()
+        if not catalog[cdID] then
+            return false
+        end
+    end
+    
     local info = GetCooldownInfo(cdID)
     if not info then return false end
     
@@ -1254,14 +1277,25 @@ local function CreatePlaceholder(cdID, positionType, targetGroup, row, col, x, y
             local targetRow = row or 0
             local targetCol = col or 0
             
-            -- Expand grid if needed
-            if targetRow >= group.layout.gridRows then
-                group.layout.gridRows = targetRow + 1
+            -- Expand grid if needed — but only if a real frame exists for this cdID.
+            -- Placeholders alone must NOT expand the grid; that would recreate rows/cols
+            -- that the user intentionally removed (the placeholder stays in savedPositions
+            -- dormant and gets placed properly once the real frame appears).
+            local hasRealFrame = ns.CDMGroups.members and ns.CDMGroups.members[cdID] and
+                                 ns.CDMGroups.members[cdID].frame ~= nil
+            if hasRealFrame then
+                if targetRow >= group.layout.gridRows then
+                    group.layout.gridRows = targetRow + 1
+                end
+                if targetCol >= group.layout.gridCols then
+                    group.layout.gridCols = targetCol + 1
+                end
+            else
+                -- Clamp to current grid bounds so the placeholder doesn't fall outside
+                targetRow = math.min(targetRow, group.layout.gridRows - 1)
+                targetCol = math.min(targetCol, group.layout.gridCols - 1)
             end
-            if targetCol >= group.layout.gridCols then
-                group.layout.gridCols = targetCol + 1
-            end
-            
+
             -- Check if there's a real frame at this position (stacking)
             group.grid = group.grid or {}
             group.grid[targetRow] = group.grid[targetRow] or {}
@@ -1437,14 +1471,21 @@ UpdatePlaceholderPosition = function(cdID, positionType, targetGroupName, arg1, 
             group.layout.gridRows = group.layout.gridRows or 2
             group.layout.gridCols = group.layout.gridCols or 4
             
-            -- Expand grid if needed
-            if row >= group.layout.gridRows then
-                group.layout.gridRows = row + 1
+            -- Expand grid if needed — only if a real frame exists (see site 1 comment)
+            local hasRealFrame = ns.CDMGroups.members and ns.CDMGroups.members[cdID] and
+                                 ns.CDMGroups.members[cdID].frame ~= nil
+            if hasRealFrame then
+                if row >= group.layout.gridRows then
+                    group.layout.gridRows = row + 1
+                end
+                if col >= group.layout.gridCols then
+                    group.layout.gridCols = col + 1
+                end
+            else
+                row = math.min(row, group.layout.gridRows - 1)
+                col = math.min(col, group.layout.gridCols - 1)
             end
-            if col >= group.layout.gridCols then
-                group.layout.gridCols = col + 1
-            end
-            
+
             -- Check for stacking
             group.grid = group.grid or {}
             group.grid[row] = group.grid[row] or {}
@@ -1664,30 +1705,32 @@ local function ShowPlaceholder(cdID)
             local spacingX = group.layout and group.layout.spacingX or group.layout.spacing or 2
             local spacingY = group.layout and group.layout.spacingY or group.layout.spacing or 2
             
-            -- For placeholders in groups, use the slot dimensions directly
-            -- (GetEffectivePlaceholderSize checks per-icon overrides which placeholders shouldn't use)
             local effectiveW, effectiveH = slotW, slotH
             
             local row = saved.row or 0
             local col = saved.col or 0
             
-            local borderOffset = 6
-            local padding = group.containerPadding or 0
+            -- Calculate container dimensions to derive CENTER-relative position,
+            -- matching how real frames are anchored (SetPoint CENTER/CENTER).
+            -- This ensures ShowPlaceholder produces the same result as PositionPlaceholdersInGroup.
+            local rows = group.layout and group.layout.gridRows or 2
+            local cols = group.layout and group.layout.gridCols or 4
             local leftOverflow = group._leftOverflow or 0
             local topOverflow = group._topOverflow or 0
             
-            local slotX = borderOffset + padding + leftOverflow + col * (slotW + spacingX)
-            local slotY = -(borderOffset + padding + topOverflow + row * (slotH + spacingY))
+            local contentW = cols * slotW + (cols - 1) * spacingX
+            local contentH = rows * slotH + (rows - 1) * spacingY
             
-            local offsetX = (slotW - effectiveW) / 2
-            local offsetY = -(slotH - effectiveH) / 2
+            -- CENTER of slot relative to container CENTER (same formula as getSlotPosition in Layout)
+            local cx = -contentW / 2 - leftOverflow + col * (slotW + spacingX) + slotW / 2
+            local cy =  contentH / 2 + topOverflow - row * (slotH + spacingY) - slotH / 2
             
             placeholderFrame:SetSize(effectiveW, effectiveH)
             placeholderFrame:SetParent(group.container)
             placeholderFrame:SetFrameStrata("MEDIUM")
             placeholderFrame:SetFrameLevel(10)
             placeholderFrame:ClearAllPoints()
-            placeholderFrame:SetPoint("TOPLEFT", group.container, "TOPLEFT", slotX + offsetX, slotY + offsetY)
+            placeholderFrame:SetPoint("CENTER", group.container, "CENTER", cx, cy)
         else
             local effectiveW, effectiveH = GetEffectivePlaceholderSize(cdID, nil)
             placeholderFrame:SetSize(effectiveW, effectiveH)
@@ -1746,6 +1789,9 @@ RefreshAllPlaceholders = function()
     
     -- Clear selection
     selectedPlaceholderCdID = nil
+    
+    -- Clean out placeholders from wrong specs before showing anything
+    ClearWrongSpecPlaceholders()
     
     if not isEditingMode then return end
     
@@ -1839,17 +1885,17 @@ local function PositionPlaceholdersInGroup(groupName, group, getSlotPosition, sl
                         end
                         
                         local effectiveW, effectiveH = GetEffectivePlaceholderSize(cdID, group.layout)
-                        local offsetX = (slotW - effectiveW) / 2
-                        local offsetY = -(slotH - effectiveH) / 2
                         
                         placeholderFrame:SetSize(effectiveW, effectiveH)
                         placeholderFrame:SetParent(group.container)
                         placeholderFrame:SetFrameStrata("MEDIUM")
                         placeholderFrame:SetFrameLevel(10)
                         
-                        local slotX, slotY = getSlotPosition(row, col, group._leftOverflow or 0, group._topOverflow or 0)
+                        -- getSlotPosition returns CENTER-of-slot relative to container CENTER
+                        -- (same convention as real frames which use SetPoint("CENTER", container, "CENTER", cx, cy))
+                        local cx, cy = getSlotPosition(row, col, group._leftOverflow or 0, group._topOverflow or 0)
                         placeholderFrame:ClearAllPoints()
-                        placeholderFrame:SetPoint("TOPLEFT", group.container, "TOPLEFT", slotX + offsetX, slotY + offsetY)
+                        placeholderFrame:SetPoint("CENTER", group.container, "CENTER", cx, cy)
                         placeholderFrame:Show()
                     end
                 end
@@ -1862,12 +1908,216 @@ local function PositionPlaceholdersInGroup(groupName, group, getSlotPosition, sl
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
--- EDITING MODE
+-- CLEAR ALL PLACEHOLDERS
+-- Removes ALL placeholder data from savedPositions, group members, and grid
 -- ═══════════════════════════════════════════════════════════════════════════
+
+local function ClearAllPlaceholders()
+    local removedCount = 0
+    
+    -- 1. Hide and release all active placeholder frames
+    for cdID, frame in pairs(activePlaceholders) do
+        ReleasePlaceholderFrame(frame)
+    end
+    wipe(activePlaceholders)
+    selectedPlaceholderCdID = nil
+    HideAllSlotBadges()
+    
+    -- 2. Collect placeholder cdIDs from savedPositions
+    local toRemove = {}
+    local savedPositions = ns.CDMGroups.savedPositions or {}
+    for cdID, saved in pairs(savedPositions) do
+        if saved.isPlaceholder then
+            table.insert(toRemove, cdID)
+        end
+    end
+    
+    -- 3. Remove each placeholder from groups, grid, savedPositions, and spec data
+    for _, cdID in ipairs(toRemove) do
+        local saved = savedPositions[cdID]
+        local groupName = saved and saved.type == "group" and saved.target
+        
+        -- Remove from group members and grid
+        if groupName then
+            local group = ns.CDMGroups.groups and ns.CDMGroups.groups[groupName]
+            if group then
+                if group.members and group.members[cdID] then
+                    local member = group.members[cdID]
+                    if member.row ~= nil and member.col ~= nil and group.grid and group.grid[member.row] then
+                        if group.grid[member.row][member.col] == cdID then
+                            group.grid[member.row][member.col] = nil
+                        end
+                    end
+                    group.members[cdID] = nil
+                end
+                -- Also clear grid at saved position
+                if saved.row ~= nil and saved.col ~= nil and group.grid and group.grid[saved.row] then
+                    if group.grid[saved.row][saved.col] == cdID then
+                        group.grid[saved.row][saved.col] = nil
+                    end
+                end
+            end
+        end
+        
+        -- Remove from runtime savedPositions
+        savedPositions[cdID] = nil
+        
+        -- Remove from profile savedPositions
+        local profileSavedPositions = ns.CDMGroups.GetProfileSavedPositions and ns.CDMGroups.GetProfileSavedPositions()
+        if profileSavedPositions then
+            profileSavedPositions[cdID] = nil
+        end
+        
+        -- Remove from spec data
+        if ns.CDMGroups.ClearPositionFromSpec then
+            ns.CDMGroups.ClearPositionFromSpec(cdID)
+        end
+        
+        removedCount = removedCount + 1
+    end
+    
+    -- 4. Re-layout all affected groups
+    for _, group in pairs(ns.CDMGroups.groups or {}) do
+        if group.Layout then
+            group:Layout()
+        end
+    end
+    
+    print("|cff00ccffArcUI|r: Cleared |cffff8800" .. removedCount .. "|r placeholder(s)")
+    return removedCount
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- SPEC VALIDATION - Remove placeholders from wrong spec
+-- Uses CDM category sets which are spec-specific; cooldowns from other
+-- specs simply won't appear in any category.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- Build a set of all cooldownIDs valid for the current spec
+BuildCurrentSpecCooldownCatalog = function()
+    local catalog = {}
+    if not C_CooldownViewer then return catalog end
+    
+    local ALLOW_ALL = true
+    for categoryNum = 0, 3 do
+        local cooldownIDs = C_CooldownViewer.GetCooldownViewerCategorySet(categoryNum, ALLOW_ALL)
+        if cooldownIDs then
+            for _, cdID in ipairs(cooldownIDs) do
+                catalog[cdID] = true
+            end
+        end
+    end
+    
+    return catalog
+end
+
+-- Remove placeholders whose cooldownID doesn't belong to the current spec
+-- Returns the number of removed placeholders
+ClearWrongSpecPlaceholders = function()
+    if not C_CooldownViewer then return 0 end
+    
+    local catalog = BuildCurrentSpecCooldownCatalog()
+    local savedPositions = ns.CDMGroups.savedPositions or {}
+    local toRemove = {}
+    
+    for cdID, saved in pairs(savedPositions) do
+        if saved.isPlaceholder and type(cdID) == "number" and not IsArcAuraID(cdID) then
+            -- If this cdID doesn't exist in ANY CDM category, it's from another spec
+            if not catalog[cdID] then
+                table.insert(toRemove, cdID)
+            end
+        end
+    end
+    
+    if #toRemove == 0 then return 0 end
+    
+    local removedCount = 0
+    for _, cdID in ipairs(toRemove) do
+        local saved = savedPositions[cdID]
+        local groupName = saved and saved.type == "group" and saved.target
+        
+        -- Hide active placeholder frame
+        if activePlaceholders[cdID] then
+            ReleasePlaceholderFrame(activePlaceholders[cdID])
+            activePlaceholders[cdID] = nil
+        end
+        
+        -- Remove from group members and grid
+        if groupName then
+            local group = ns.CDMGroups.groups and ns.CDMGroups.groups[groupName]
+            if group then
+                if group.members and group.members[cdID] then
+                    local member = group.members[cdID]
+                    if member.row ~= nil and member.col ~= nil and group.grid and group.grid[member.row] then
+                        if group.grid[member.row][member.col] == cdID then
+                            group.grid[member.row][member.col] = nil
+                        end
+                    end
+                    group.members[cdID] = nil
+                end
+                if saved.row ~= nil and saved.col ~= nil and group.grid and group.grid[saved.row] then
+                    if group.grid[saved.row][saved.col] == cdID then
+                        group.grid[saved.row][saved.col] = nil
+                    end
+                end
+            end
+        end
+        
+        -- Remove from runtime savedPositions
+        savedPositions[cdID] = nil
+        
+        -- Remove from profile savedPositions
+        local profileSavedPositions = ns.CDMGroups.GetProfileSavedPositions and ns.CDMGroups.GetProfileSavedPositions()
+        if profileSavedPositions then
+            profileSavedPositions[cdID] = nil
+        end
+        
+        -- Remove from spec data
+        if ns.CDMGroups.ClearPositionFromSpec then
+            ns.CDMGroups.ClearPositionFromSpec(cdID)
+        end
+        
+        removedCount = removedCount + 1
+    end
+    
+    -- Re-layout affected groups
+    if removedCount > 0 then
+        for _, group in pairs(ns.CDMGroups.groups or {}) do
+            if group.Layout then
+                group:Layout()
+            end
+        end
+    end
+
+    return removedCount
+end
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- EDITING MODE (with DB persistence)
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- Helper: Get/Set persisted show state from DB
+local function GetShowPlaceholdersDB()
+    local db = ns.CDMShared and ns.CDMShared.GetCDMGroupsDB and ns.CDMShared.GetCDMGroupsDB()
+    if db then
+        return db.showPlaceholders or false
+    end
+    return false
+end
+
+local function SetShowPlaceholdersDB(val)
+    local db = ns.CDMShared and ns.CDMShared.GetCDMGroupsDB and ns.CDMShared.GetCDMGroupsDB()
+    if db then
+        db.showPlaceholders = val and true or false
+    end
+end
 
 local function SetEditingMode(enabled)
     if isEditingMode == enabled then return end
     isEditingMode = enabled
+    
+    -- Persist to DB so state survives reload/panel reopen
+    SetShowPlaceholdersDB(enabled)
     
     if enabled then
         RefreshAllPlaceholders()
@@ -1889,6 +2139,30 @@ local function SetEditingMode(enabled)
     end
 end
 
+-- Suspend: hide placeholders when panel closes WITHOUT changing DB preference
+local function SuspendEditingMode()
+    if not isEditingMode then return end
+    isEditingMode = false
+    
+    -- Hide all placeholders (visual only - DB stays as-is)
+    for cdID, frame in pairs(activePlaceholders) do
+        ReleasePlaceholderFrame(frame)
+    end
+    wipe(activePlaceholders)
+    selectedPlaceholderCdID = nil
+    HideAllSlotBadges()
+    HideSlotSelector()
+end
+
+-- Restore: re-enable placeholders when panel opens IF the DB says they should be on
+local function RestoreEditingMode()
+    local dbVal = GetShowPlaceholdersDB()
+    if dbVal and not isEditingMode then
+        isEditingMode = true
+        RefreshAllPlaceholders()
+    end
+end
+
 -- ═══════════════════════════════════════════════════════════════════════════
 -- RESOLUTION - Replace placeholders with real frames
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -1906,7 +2180,7 @@ end
 -- Helper: Push all real frames starting from a slot to make room
 -- This cascades: if slot has frame, push it to next, recursively
 -- Tracks original position so frame can be pulled back when slot becomes available
-PushFramesFromSlot = function(group, row, col)
+PushFramesFromSlot = function(group, row, col, claimingCdID)
     if not group or not group.members then return end
     
     -- Find any real frame member at this SAVED position
@@ -1928,10 +2202,101 @@ PushFramesFromSlot = function(group, row, col)
                 memberAtSlot = member
                 break
             end
+            
+            -- FALLBACK: Also check member position (CDM may have changed saved pos already)
+            -- This catches the case where CDM's internal layout fires POS_CHANGED before
+            -- our Reconcile processes, corrupting the saved position temporarily.
+            -- AUTO-REFLOW EXCEPTION (Whitish's "Army of the Dead shifted" report,
+            -- patch adopted 2026-08-29): on autoReflow groups member.row/col is the
+            -- VISUAL compacted position, so this fallback picked whichever member
+            -- reflow had parked at the slot and pushed the WRONG icon -- visual
+            -- positions leaking into saved order on reload. Saved positions are
+            -- authoritative for reflow groups; the primary check above covers them.
+            if not group.autoReflow and not cdIDAtSlot and member.row == row and member.col == col then
+                cdIDAtSlot = cdID
+                memberAtSlot = member
+                -- Don't break - prefer saved position match if found later
+            end
         end
     end
     
     if not cdIDAtSlot or not memberAtSlot then return end  -- No real frame saved at this slot
+    
+    -- SLOT-SHARING CHECK: If the occupant's saved position matches the claiming icon's
+    -- saved position, they are mutually exclusive talents sharing a slot.
+    -- Convert the occupant to a placeholder instead of pushing it to a new slot
+    -- (which would permanently change its saved position).
+    if claimingCdID and claimingCdID ~= cdIDAtSlot then
+        local isSlotSharing = false
+        
+        -- Method 1: Check current saved positions
+        local claimerSaved = ns.CDMGroups.savedPositions and ns.CDMGroups.savedPositions[claimingCdID]
+        local occupantSaved = ns.CDMGroups.savedPositions and ns.CDMGroups.savedPositions[cdIDAtSlot]
+        if claimerSaved and occupantSaved
+           and claimerSaved.type == "group" and occupantSaved.type == "group"
+           and claimerSaved.target == occupantSaved.target
+           and (claimerSaved.row or 0) == (occupantSaved.row or 0)
+           and (claimerSaved.col or 0) == (occupantSaved.col or 0) then
+            isSlotSharing = true
+        end
+        
+        -- Method 2: FALLBACK - Check the slot partner map (snapshot from reconcile start)
+        -- This catches cases where CDM changed saved positions before our processing
+        if not isSlotSharing then
+            local partnerMap = ns.CDMGroups._slotPartnerMap
+            if partnerMap and partnerMap[claimingCdID] then
+                for _, partner in ipairs(partnerMap[claimingCdID]) do
+                    if partner.partnerCdID == cdIDAtSlot 
+                       and partner.group == group.name then
+                        isSlotSharing = true
+                        break
+                    end
+                end
+            end
+        end
+        
+        if isSlotSharing then
+            -- Slot-sharing pair: convert occupant to placeholder in-place
+            memberAtSlot.isPlaceholder = true
+            memberAtSlot.placeholderInfo = memberAtSlot.placeholderInfo or { cooldownID = cdIDAtSlot }
+            
+            -- CRITICAL: Return frame to CDM before clearing reference
+            if memberAtSlot.frame then
+                if ns.CDMGroups.ReturnFrameToCDM then
+                    ns.CDMGroups.ReturnFrameToCDM(memberAtSlot.frame, memberAtSlot.entry)
+                end
+            end
+            
+            memberAtSlot.frame = nil
+            memberAtSlot.entry = nil
+            
+            -- CRITICAL: Restore occupant's saved position to the shared slot
+            -- CDM may have moved it - ensure the database matches the intended position
+            if occupantSaved and occupantSaved.type == "group" then
+                occupantSaved.row = row
+                occupantSaved.col = col
+                occupantSaved.isPlaceholder = true
+                if ns.CDMGroups.SavePositionToSpec then
+                    ns.CDMGroups.SavePositionToSpec(cdIDAtSlot, occupantSaved, true)
+                end
+            end
+            
+            -- Restore member position to shared slot
+            memberAtSlot.row = row
+            memberAtSlot.col = col
+            
+            -- Notify DynamicLayout that member became placeholder
+            if ns.CDMGroups.DynamicLayout and ns.CDMGroups.DynamicLayout.OnPlaceholderCreated then
+                ns.CDMGroups.DynamicLayout.OnPlaceholderCreated(cdIDAtSlot, group.name)
+            end
+            
+            -- Clear grid so claimer can take it
+            if group.grid and group.grid[row] then
+                group.grid[row][col] = nil
+            end
+            return  -- Don't push, don't change saved position
+        end
+    end
     
     -- Calculate next slot
     local toRow, toCol = GetNextSlot(group, row, col)
@@ -2083,8 +2448,8 @@ local function DisplaceForReturningIcon(group, row, col, returningCdID)
     end
     
     -- Check if occupant has a valid frame
-    local hasValidFrame = occupantMember.frame and 
-        pcall(function() return occupantMember.frame.cooldownID end) and
+    local hasValidFrame = occupantMember.frame and
+        occupantMember.frame.cooldownID ~= nil and
         occupantMember.frame.cooldownID == gridOccupant
     
     if not hasValidFrame then
@@ -2109,6 +2474,65 @@ local function DisplaceForReturningIcon(group, row, col, returningCdID)
         if occupantSavedRow ~= row or occupantSavedCol ~= col then
             -- Occupant has DIFFERENT saved position - move it there
             targetRow, targetCol = occupantSavedRow, occupantSavedCol
+        else
+            -- Occupant's saved position IS this slot. Check if the returning icon
+            -- also has this as its saved position = mutually exclusive talent pair.
+            local isSlotSharing = false
+            local returnerSaved = ns.CDMGroups.savedPositions and ns.CDMGroups.savedPositions[returningCdID]
+            if returnerSaved and returnerSaved.type == "group"
+               and (returnerSaved.row or 0) == row
+               and (returnerSaved.col or 0) == col then
+                isSlotSharing = true
+            end
+            
+            -- FALLBACK: Check slot partner map (snapshot from reconcile start)
+            if not isSlotSharing then
+                local partnerMap = ns.CDMGroups._slotPartnerMap
+                if partnerMap and partnerMap[returningCdID] then
+                    for _, partner in ipairs(partnerMap[returningCdID]) do
+                        if partner.partnerCdID == gridOccupant
+                           and partner.group == group.name then
+                            isSlotSharing = true
+                            break
+                        end
+                    end
+                end
+            end
+            
+            if isSlotSharing then
+                -- Slot-sharing: convert occupant to placeholder in-place.
+                -- Saved position stays unchanged — that's the whole point.
+                occupantMember.isPlaceholder = true
+                occupantMember.placeholderInfo = occupantMember.placeholderInfo or { cooldownID = gridOccupant }
+                
+                -- Return frame to CDM before clearing reference
+                if occupantMember.frame then
+                    if ns.CDMGroups.ReturnFrameToCDM then
+                        ns.CDMGroups.ReturnFrameToCDM(occupantMember.frame, occupantMember.entry)
+                    end
+                end
+                
+                occupantMember.frame = nil
+                occupantMember.entry = nil
+                
+                -- Restore saved position to shared slot (CDM may have changed it)
+                if occupantSaved then
+                    occupantSaved.row = row
+                    occupantSaved.col = col
+                    occupantSaved.isPlaceholder = true
+                    if ns.CDMGroups.SavePositionToSpec then
+                        ns.CDMGroups.SavePositionToSpec(gridOccupant, occupantSaved, true)
+                    end
+                end
+                
+                -- Notify DynamicLayout
+                if ns.CDMGroups.DynamicLayout and ns.CDMGroups.DynamicLayout.OnPlaceholderCreated then
+                    ns.CDMGroups.DynamicLayout.OnPlaceholderCreated(gridOccupant, group.name)
+                end
+                
+                group.grid[row][col] = nil
+                return true  -- Slot cleared successfully
+            end
         end
     end
     
@@ -2166,8 +2590,9 @@ local function ResolvePlaceholder(cdID, frame, entry)
             local col = member.col or saved.col or 0
             
             -- PUSH LOGIC: Push any real frame at this position to make room
-            -- Use grid-based approach - cascade push from this slot
-            PushFramesFromSlot(group, row, col)
+            -- Pass cdID so slot-sharing (mutually exclusive talents) is detected
+            -- and occupant is converted to placeholder instead of being pushed
+            PushFramesFromSlot(group, row, col, cdID)
             
             -- Convert from placeholder to real
             member.isPlaceholder = false
@@ -2459,18 +2884,42 @@ local function GetOptionsTable()
                 RefreshAllPlaceholders()
             end,
         },
+        clearAllPlaceholdersBtn = {
+            order = 103.5,
+            type = "execute",
+            name = "|cffff6666Clear All|r",
+            desc = "Remove ALL placeholder data. Use this if you imported the wrong profile and have placeholders from other specs. This permanently deletes all reserved placeholder slots.",
+            width = 0.7,
+            confirm = true,
+            confirmText = "This will permanently remove ALL placeholder reservations.\n\nActive cooldowns with saved positions will NOT be affected.\n\nAre you sure?",
+            func = function()
+                ClearAllPlaceholders()
+                -- Refresh AceConfig to update the info text
+                LibStub("AceConfigRegistry-3.0"):NotifyChange("ArcUI")
+            end,
+        },
         placeholderInfo = {
             order = 104,
             type = "description",
             name = function()
-                local count = 0
+                -- Count active visual placeholders
+                local shownCount = 0
                 for cdID, _ in pairs(activePlaceholders) do
-                    count = count + 1
+                    shownCount = shownCount + 1
                 end
-                if count == 0 then
-                    return "\n|cff888888No placeholders currently shown.|r"
+                -- Count total placeholder entries in savedPositions (the actual stored data)
+                local totalCount = 0
+                for cdID, saved in pairs(ns.CDMGroups.savedPositions or {}) do
+                    if saved.isPlaceholder then
+                        totalCount = totalCount + 1
+                    end
+                end
+                if totalCount == 0 then
+                    return "\n|cff888888No placeholders saved.|r"
+                elseif shownCount > 0 then
+                    return string.format("\n|cff00ff00%d placeholder(s) shown|r  |cff888888(%d total saved)|r", shownCount, totalCount)
                 else
-                    return string.format("\n|cff00ff00%d placeholder(s) currently shown.|r", count)
+                    return string.format("\n|cffcccc00%d placeholder(s) saved|r |cff888888(toggle Show Placeholders to see them)|r", totalCount)
                 end
             end,
         },
@@ -2505,6 +2954,9 @@ ns.CDMGroups.Placeholders = {
     -- Core
     CreatePlaceholder = CreatePlaceholder,
     RemovePlaceholder = RemovePlaceholder,
+    ClearAllPlaceholders = ClearAllPlaceholders,
+    ClearWrongSpecPlaceholders = ClearWrongSpecPlaceholders,
+    BuildCurrentSpecCooldownCatalog = BuildCurrentSpecCooldownCatalog,
     UpdatePlaceholderPosition = UpdatePlaceholderPosition,
     IsPlaceholder = IsPlaceholder,
     IsArcAuraID = IsArcAuraID,  -- Helper to detect Arc Aura string IDs
@@ -2513,6 +2965,7 @@ ns.CDMGroups.Placeholders = {
     EnsurePlaceholderMember = EnsurePlaceholderMember,
     
     -- Display
+    ClearSlotBadges = ClearSlotBadges,
     SetEditingMode = SetEditingMode,
     RefreshAllPlaceholders = RefreshAllPlaceholders,
     ShowPlaceholder = ShowPlaceholder,
@@ -2563,8 +3016,12 @@ ns.CDMGroups.Placeholders = {
     -- Options
     GetOptionsTable = GetOptionsTable,
     
-    -- State
+    -- State (with DB persistence)
     IsEditingMode = function() return isEditingMode end,
+    GetShowPlaceholdersDB = GetShowPlaceholdersDB,
+    SetShowPlaceholdersDB = SetShowPlaceholdersDB,
+    SuspendEditingMode = SuspendEditingMode,
+    RestoreEditingMode = RestoreEditingMode,
 }
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -2616,6 +3073,15 @@ SlashCmdList["ARCUIPLACEHOLDER"] = function(msg)
         local resolved = ResolveAllPlaceholders()
         print("|cff00ccffArcUI|r: Resolved", resolved, "placeholders")
         
+    elseif cmd == "clear" then
+        ClearAllPlaceholders()
+        
+    elseif cmd == "specclean" then
+        local removed = ClearWrongSpecPlaceholders()
+        if removed == 0 then
+            print("|cff00ccffArcUI|r: No wrong-spec placeholders found")
+        end
+        
     elseif cmd == "picker" then
         ShowCooldownPicker()
         
@@ -2628,6 +3094,8 @@ SlashCmdList["ARCUIPLACEHOLDER"] = function(msg)
         print("  /arcuiph list - List reserved placeholders")
         print("  /arcuiph inactive - List all inactive saved positions")
         print("  /arcuiph resolve - Resolve placeholders with real frames")
+        print("  /arcuiph clear - Remove ALL placeholder reservations")
+        print("  /arcuiph specclean - Remove placeholders from wrong spec")
         print("  /arcuiph picker - Open cooldown picker")
         print("  /arcuiph edit - Toggle edit mode")
         print(" ")

@@ -100,7 +100,9 @@ function Keyboard:GetFocusKey(index)
 	return self.focusSet:GetKeyByIndex(index);
 end
 
-function Keyboard:Stroke(index)
+function Keyboard:Stroke(button)
+	local index = env.StrokeIndex[button];
+	if not index then return false end;
 	local key = self:GetFocusKey(index);
 	if not key then
 		self.Controls:GetKeyByIndex(index):Flash()
@@ -118,14 +120,14 @@ function Keyboard:Insert(key)
 	end
 end
 
-function Keyboard:Escape()
-	if self:Stroke(1) then return end;
+function Keyboard:Escape(button)
+	if self:Stroke(button) then return end;
 	ExecuteFrameScript(self.focusFrame, 'OnEscapePressed')
 	self:OnFocusChanged(nil)
 end
 
-function Keyboard:Enter()
-	if self:Stroke(2) then return end;
+function Keyboard:Enter(button)
+	if self:Stroke(button) then return end;
 	ExecuteFrameScript(self.focusFrame, 'OnEnterPressed')
 	if self.cachedFocusText then
 		env.DictHandler:Update(env.Dictionary, self.cachedFocusText)
@@ -133,14 +135,14 @@ function Keyboard:Enter()
 	end
 end
 
-function Keyboard:Space()
-	if self:Stroke(3) then return end;
+function Keyboard:Space(button)
+	if self:Stroke(button) then return end;
 	ExecuteFrameScript(self.focusFrame, 'OnSpacePressed')
 	self.focusFrame:Insert(' ')
 end
 
-function Keyboard:Erase()
-	if self:Stroke(4) then return end;
+function Keyboard:Erase(button)
+	if self:Stroke(button) then return end;
 	if IsControlKeyDown() then
 		return self.focusFrame:SetText('')
 	end
@@ -252,7 +254,46 @@ function Keyboard:OnTextChanged(text, pos, focus)
 	self.cachedFocusText = text; -- cache for dictionary
 end
 
+---------------------------------------------------------------
+-- Button convention migration
+---------------------------------------------------------------
+-- Version 1 rotated saved command buttons; strokes now follow the
+-- button pressed, so that rotation is undone and saved values stand.
+local BUTTON_CONVENTION_VERSION = 2;
+
+local BUTTON_RESTORES = {
+	keyboardEscapeButton = 'keyboardEraseButton';
+	keyboardEnterButton  = 'keyboardEscapeButton';
+	keyboardEraseButton  = 'keyboardEnterButton';
+};
+
+function Keyboard:MigrateButtonConvention()
+	if not ConsolePortSettings then return end;
+	local version = ConsolePortSettings.keyboardButtonVersion;
+	if ( version == BUTTON_CONVENTION_VERSION ) then return end;
+	ConsolePortSettings.keyboardButtonVersion = BUTTON_CONVENTION_VERSION;
+	if ( version ~= 1 ) then return end;
+
+	for _, source in ipairs({ConsolePortSettings, ConsolePortCharacterSettings}) do
+		if source then
+			local before, changed = {}, false;
+			for varID in pairs(BUTTON_RESTORES) do
+				before[varID] = source[varID];
+				changed = changed or ( source[varID] ~= nil );
+			end
+			if changed then
+				for varID, restoreFrom in pairs(BUTTON_RESTORES) do
+					source[varID] = before[restoreFrom];
+				end
+				CPAPI.Log('Keyboard command buttons were restored to your saved choices.')
+			end
+		end
+	end
+end
+
 function Keyboard:OnDataLoaded(...)
+	self:MigrateButtonConvention()
+
 	-- Keyboard layout
 	local defaultLayout = env:GetDefaultLayout()
 	if not ConsolePort_KeyboardLayout
@@ -313,7 +354,7 @@ function Keyboard:OnLayoutChanged()
 end
 
 function Keyboard:OnVariableChanged()
-	env:ToggleObserver(db('keyboardEnable'))
+	env:ToggleObserver(true)
 	self:SetScale(db('keyboardScale'))
 	self.commands = {
 		[db('keyboardEnterButton')]     = self.Enter;
@@ -326,12 +367,19 @@ function Keyboard:OnVariableChanged()
 		[db('keyboardPrevWordButton')]  = self.PrevWord;
 		[db('keyboardAutoCorrButton')]  = self.AutoCorrect;
 	};
-	self.Controls:SetData({
-		{ env.Cmd.Escape, };
-		{ env.Cmd.Enter,  };
-		{ env.Cmd.Space,  };
-		{ env.Cmd.Erase,  };
-	})
+	local controls = { {''}, {''}, {''}, {''} };
+	for varID, cmd in pairs({
+		keyboardEraseButton  = env.Cmd.Erase;
+		keyboardEscapeButton = env.Cmd.Escape;
+		keyboardSpaceButton  = env.Cmd.Space;
+		keyboardEnterButton  = env.Cmd.Enter;
+	}) do
+		local index = env.StrokeIndex[db(varID)];
+		if index then
+			controls[index] = { cmd };
+		end
+	end
+	self.Controls:SetData(controls)
 	self.Controls:SetState(1)
 	-- update dictionary settings
 	env.DictMatchPattern  = db('keyboardDictPattern');
@@ -339,7 +387,6 @@ function Keyboard:OnVariableChanged()
 end
 
 db:RegisterCallbacks(Keyboard.OnVariableChanged, Keyboard,
-	'Settings/keyboardEnable',
 	'Settings/keyboardScale',
 	'Settings/keyboardEraseButton',
 	'Settings/keyboardEnterButton',

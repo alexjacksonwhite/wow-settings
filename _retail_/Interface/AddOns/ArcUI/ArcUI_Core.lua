@@ -1,6 +1,14 @@
 -- ===================================================================
 -- ArcUI_Core.lua
 -- Core tracking system supporting multiple bar slots
+-- v3.0.0: Event-driven CDM hook architecture
+--   - Hooks CDM frame OnAuraInstanceInfoSet/OnAuraInstanceInfoCleared/
+--     OnUnitAuraUpdatedEvent for direct bar updates (no UNIT_AURA polling).
+--   - PLAYER_TOTEM_UPDATE handler for totem/pet/ground bars.
+--   - Cached frame refs from ValidateAllBarTracking with O(1) cooldownID validation.
+-- v2.13.0: Fix debuff stack tracking lag ("one behind" on target)
+-- v2.12.0: Fix empty CDM bar frames after spec change
+-- v2.11.0: Secret-safe auraInstanceID protection
 -- v2.7.0: Added sound utilities for conditional events system
 -- 
 -- DEBUFF DURATION FIX (v2.2.1):
@@ -11,6 +19,12 @@
 local ADDON, ns = ...
 ns = ns or {}
 ns.API = ns.API or {}
+
+-- Optional dev tooling: hand our namespace to !ArcUIProfiler for opt-in deep
+-- per-module CPU profiling. No-op unless that profiler addon is installed (it
+-- loads first and defines the global). We pass the reference; it is only walked
+-- on demand via /arcprof deep, never automatically.
+if _G.ArcUIProfiler_RegisterNamespace then _G.ArcUIProfiler_RegisterNamespace(ns) end
 
 ns.devMode = false
 ns.debugMode = false  -- Stack tracking debug output
@@ -24,6 +38,78 @@ if MemDebug then
   P, TrackThis = MemDebug:DropIn(ns.API)
 end
 ns.API._TrackThis = TrackThis
+
+-- ===================================================================
+-- SECRET-SAFE AURAINSTANCEID HELPERS
+-- v2.11.0: Protects against future Blizzard change making auraInstanceID secret
+-- Uses issecretvalue() to test presence without direct comparison
+-- ===================================================================
+
+-- Check if an auraInstanceID is present (handles potential secret values)
+-- Returns: true if aura is active, false if nil/0/absent
+local function HasAuraInstanceID(value)
+  if value == nil then return false end
+  -- issecretvalue returns true if the value is a secret value
+  -- A secret auraInstanceID means the aura IS present (just can't compare it)
+  if issecretvalue and issecretvalue(value) then
+    return true
+  end
+  -- Non-secret: treat 0 as "no aura" (default value in saved variables)
+  if type(value) == "number" and value == 0 then return false end
+  -- Non-nil, non-zero, non-secret = valid auraInstanceID
+  return true
+end
+
+-- Expose for other modules
+ns.API.HasAuraInstanceID = HasAuraInstanceID
+
+-- ===================================================================
+-- SECRET-SAFE SPELL ID READ (detect, don't test)
+--
+-- CDM's cooldownInfo and GetCooldownViewerCooldownInfo hand back SECRET spell
+-- IDs inside instances. Secrecy is INSTANCE-based, not combat-based, so the
+-- InCombatLockdown guard on the scanners below is no protection at all: the
+-- delayed rescans run out of combat, in a raid, and compared a secret --
+-- "attempt to compare local 'spellID' (a secret number value)", 150x per
+-- dungeon (Discord 1550642951).
+--
+-- Returns the id only when it is a plain comparable number, else nil, so the
+-- caller skips that entry. A secret id cannot be compared, cannot be named,
+-- cannot key a dedupe table (secrets cannot index tables), and must never
+-- reach SavedVariables -- there is nothing useful to do with one here.
+-- ===================================================================
+local function NonSecretSpellID(value)
+  if value == nil then return nil end
+  if issecretvalue and issecretvalue(value) then return nil end
+  if type(value) ~= "number" then return nil end
+  return value
+end
+ns.API = ns.API or {}
+ns.API.NonSecretSpellID = NonSecretSpellID
+
+-- ===================================================================
+-- SECRET-SAFE USABILITY READ (detect, don't test)
+--
+-- C_Spell.IsSpellUsable takes SecretArguments = "AllowedWhenTainted", so a
+-- secret spellID hands back SECRET BOOLEANS -- and a boolean test on a secret
+-- THROWS ("attempt to perform boolean test on a secret boolean value"). The
+-- 12.1 CDM item entries walk straight into this: a bag-item cooldown refresh
+-- (potion) runs CDM's RefreshIconColor on our tainted stack, and every hook
+-- that read usability there errored on every BAG_UPDATE_COOLDOWN.
+--
+-- Returns isUsable, insufficientPower -- or NIL when the answer is secret, so
+-- callers can simply leave whatever CDM already decided in place.
+-- ===================================================================
+function ns.API.SafeIsSpellUsable(spellID)
+  if not spellID then return nil end
+  if not (C_Spell and C_Spell.IsSpellUsable) then return nil end
+  if issecretvalue and issecretvalue(spellID) then return nil end
+  local usable, insufficientPower = C_Spell.IsSpellUsable(spellID)
+  if issecretvalue and (issecretvalue(usable) or issecretvalue(insufficientPower)) then
+    return nil
+  end
+  return usable, insufficientPower
+end
 
 -- Spec change grace period - don't hide bars due to trackingOK=false for a few seconds after spec change
 local specChangeGraceUntil = 0
@@ -73,6 +159,9 @@ if LSM then
     ["ArcUI: Boxing Arena"]      = "BoxingArenaSound.ogg",
     ["ArcUI: Double Whoosh"]     = "DoubleWhoosh.ogg",
     ["ArcUI: Heartbeat"]         = "HeartbeatSingle.ogg",
+    ["ArcUI: Kaching"]           = "Kaching.ogg",
+    ["ArcUI: Ultra Instinct"]        = "UltraInstinct.mp3",
+    ["ArcUI: Ultra Instinct Theme"]  = "UltraInstinctTheme.mp3",
     ["ArcUI: Sharp Punch"]       = "SharpPunch.ogg",
     ["ArcUI: Shotgun"]           = "Shotgun.ogg",
     ["ArcUI: Squeaky Toy"]       = "SqueakyToyShort.ogg",
@@ -154,12 +243,107 @@ function ns.Sounds.StopPreview()
   end
 end
 
+-- ===================================================================
+-- TEXT TO SPEECH — ONE VOICE FOR THE WHOLE ADDON
+--
+-- Voice + speech-rate live in ONE place (the character's cooldownReminder
+-- table, where ArcUI's TTS controls have always written them) and EVERY
+-- speaking feature reads them through here: Cooldown Reminder, CDM aura-icon
+-- alerts, Arc aura-icon alerts. Callers may still pass an explicit voice/rate
+-- to override for a preview.
+-- ===================================================================
+
+-- Shared TTS settings table (may be nil before the DB exists).
+function ns.Sounds.GetTTSConfig()
+  local charDB = ns.API and ns.API.GetDB and ns.API.GetDB()
+  if not charDB then return nil end
+  charDB.cooldownReminder = charDB.cooldownReminder or {}
+  return charDB.cooldownReminder
+end
+
+-- "default" (whatever the player picked in WoW's TTS options) / "male" / "female".
+function ns.Sounds.GetTTSVoiceID()
+  local cfg = ns.Sounds.GetTTSConfig()
+  local override = cfg and cfg.ttsVoiceOverride
+  -- Cooldown Reminder owns the name-matching resolver; reuse it so both
+  -- features can never disagree about which voice "Female" means.
+  if ns.CooldownReminder and ns.CooldownReminder.ResolveTTSVoiceID then
+    return ns.CooldownReminder.ResolveTTSVoiceID(override) or 0
+  end
+  if TextToSpeech_GetSelectedVoice and Enum and Enum.TtsVoiceType then
+    local v = TextToSpeech_GetSelectedVoice(Enum.TtsVoiceType.Standard)
+    if v and v.voiceID then return v.voiceID end
+  end
+  return 0
+end
+
+-- nil rate override = use WoW's own speech rate.
+function ns.Sounds.GetTTSRate()
+  local cfg = ns.Sounds.GetTTSConfig()
+  if cfg and cfg.ttsRateOverride ~= nil then
+    return tonumber(cfg.ttsRateOverride) or 0
+  end
+  if C_TTSSettings and C_TTSSettings.GetSpeechRate then
+    return C_TTSSettings.GetSpeechRate() or 0
+  end
+  return 0
+end
+
+-- ── WoW's OWN text-to-speech settings ──────────────────────────────
+-- C_TTSSettings writes are unprotected, so ArcUI can surface the handful of
+-- game settings that decide how our speech sounds instead of sending people
+-- hunting through the chat config. These are GLOBAL game settings (per
+-- character while "Character Specific Settings" is ticked), shared with
+-- Blizzard's chat narration -- always read them live, never cache.
+
+-- The blip WoW plays when ANY speech finishes (its own "Play a sound between
+-- each new message" option). It fires for addon speech too, which is the tick
+-- heard after every ArcUI alert.
+function ns.Sounds.GetLineBreakSound()
+  if not (C_TTSSettings and C_TTSSettings.GetSetting and Enum and Enum.TtsBoolSetting) then
+    return false
+  end
+  return C_TTSSettings.GetSetting(Enum.TtsBoolSetting.PlaySoundSeparatingChatLineBreaks) and true or false
+end
+
+function ns.Sounds.SetLineBreakSound(enabled)
+  if not (C_TTSSettings and C_TTSSettings.SetSetting and Enum and Enum.TtsBoolSetting) then return end
+  C_TTSSettings.SetSetting(Enum.TtsBoolSetting.PlaySoundSeparatingChatLineBreaks, enabled and true or false)
+end
+
+function ns.Sounds.GetSpeechVolume()
+  if C_TTSSettings and C_TTSSettings.GetSpeechVolume then
+    return C_TTSSettings.GetSpeechVolume() or 100
+  end
+  return 100
+end
+
+function ns.Sounds.SetSpeechVolume(v)
+  if C_TTSSettings and C_TTSSettings.SetSpeechVolume then
+    C_TTSSettings.SetSpeechVolume(v)
+  end
+end
+
+-- Opens Blizzard's own Text to Speech panel (chat config, TTS tab).
+function ns.Sounds.OpenBlizzardTTSOptions()
+  if ToggleTextToSpeechFrame then ToggleTextToSpeechFrame() end
+end
+
 -- Text-to-speech wrapper
-function ns.Sounds.SpeakText(text, voiceID)
+function ns.Sounds.SpeakText(text, voiceID, rate)
   if not text or text == "" then return end
   if not C_VoiceChat or not C_VoiceChat.SpeakText then return end
-  -- voiceID 0 = default, Enum.TtsVoiceType.Standard = 0
-  C_VoiceChat.SpeakText(voiceID or 0, text, Enum.TtsVoiceType.Standard, 100, 100)
+  -- SpeakText(voiceID, text, rate, volume, overlap): rate 0 = normal speed,
+  -- overlap is a BOOL. (Was passing Enum.TtsVoiceType.Standard as the rate
+  -- and 100 as the overlap flag — Cooldown Reminder had it right.)
+  -- Volume follows the player's own TTS slider instead of a hardcoded 100.
+  local v = voiceID
+  if v == nil then v = ns.Sounds.GetTTSVoiceID() end
+  local r = rate
+  if r == nil then r = ns.Sounds.GetTTSRate() end
+  local volume = (C_TTSSettings and C_TTSSettings.GetSpeechVolume
+    and C_TTSSettings.GetSpeechVolume()) or 100
+  C_VoiceChat.SpeakText(v or 0, text, r or 0, volume, false)
 end
 
 -- Get dropdown values for sound selection
@@ -190,7 +374,8 @@ function ns.Sounds.ParseSoundKey(key)
   if key:match("^lsm:") then
     return { soundType = "lsm", lsmSound = key:gsub("^lsm:", "") }
   elseif key:match("^soundkit:") then
-    return { soundType = "soundkit", soundKitID = tonumber(key:gsub("^soundkit:", "")) }
+    -- extra parens: gsub's second return (count) must not become tonumber's base
+    return { soundType = "soundkit", soundKitID = tonumber((key:gsub("^soundkit:", ""))) }
   end
   
   return nil
@@ -237,32 +422,275 @@ end
 local UpdateAllBars
 local UpdateBarBuffInfo
 
--- ===================================================================
--- POLLING SYSTEM
--- ===================================================================
-local updatePollTimers = {}
+local hookedAuraFrames = {}    -- [frame] = { barNumbers = {barNum = true} }
 
-local function SchedulePolls(barNumber)
-  if updatePollTimers[barNumber] then
-    for _, timer in ipairs(updatePollTimers[barNumber]) do
-      if timer then timer:Cancel() end
+-- Per-bar set of bar numbers that have opted into high-frequency SetAuraInstanceInfo updates.
+-- Stored separately so the hook can check cheaply without reading barConfig on every fire.
+local highFreqBars = {}  -- [barNumber] = true
+
+local totemBarNumbers = {}     -- [barNum] = true, for PLAYER_TOTEM_UPDATE
+
+-- ===================================================================
+-- v3.7.2 AURA-ENGINE REWORK: auraInstanceID → bars reverse map (per unit)
+-- ===================================================================
+-- CDM frames remain the source of truth for WHICH aura is on a tracked spell
+-- (the OnAuraInstanceInfoSet hook / RefreshData / bind all drive an immediate
+-- UpdateBarBuffInfo). This map exists so the single UNIT_AURA consumer can
+-- refresh ONLY the bars whose specific aura instance changed (O(changed)),
+-- instead of every bar bound to a frame.
+--
+-- SINGLE WRITER: UpdateBarBuffInfo maps the exact instance each bar resolved to
+-- DISPLAY (frame-current, cached, or trackedSpellID cross-spell) via
+-- SetBarAuraMapping. This is authoritative — it doesn't matter how the bar
+-- found its aura, only what it's showing. Per-bar (not per-frame) keying means
+-- two bars on one frame, or a bar showing a cached sibling instance, are all
+-- tracked correctly.
+--
+-- Secret auraInstanceIDs (can occur in instances) cannot be used as table keys,
+-- so those bars are bucketed in secretAuraBars and refreshed on any UNIT_AURA
+-- for their unit — a rare, correctness-preserving fallback.
+local auraEntries   = { player = {}, target = {} }  -- [unit][auraInstanceID] = { [barNum] = true }
+local secretAuraBars = { player = {}, target = {} } -- [unit] = { [barNum] = true }
+
+-- Record (or, with nil aiid, clear) the aura instance a bar is currently
+-- displaying. Removes any previous mapping for the bar first, so it's safe to
+-- call every UpdateBarBuffInfo. `state` is the bar's barStates entry (carries
+-- the previous mapping so cleanup is O(1)).
+local function SetBarAuraMapping(barNumber, state, unit, aiid)
+  local valid = (unit == "player" or unit == "target") and HasAuraInstanceID(aiid)
+  local isSecret = false
+  if valid and issecretvalue and issecretvalue(aiid) then isSecret = true end
+
+  local pu, pa, ps = state._mapUnit, state._mapAiid, state._mapSecret
+
+  -- Is the new mapping the same as the previous one? Compare SECRET-SAFELY:
+  -- only do a numeric == when BOTH ids are plain (non-secret) numbers; never
+  -- compare a secret against a number (that yields a secret boolean → throws).
+  local same = false
+  if valid and pu == unit then
+    if isSecret and ps then
+      same = true                       -- both secret on the same unit: leave as-is
+    elseif (not isSecret) and (not ps) and pa ~= nil then
+      same = (pa == aiid)               -- both plain numbers: safe to compare
     end
   end
-  updatePollTimers[barNumber] = {}
-  local pollTimes = {0.05, 0.1, 0.2}
-  for _, delay in ipairs(pollTimes) do
-    local timer = C_Timer.NewTimer(delay, function()
-      UpdateBarBuffInfo(barNumber)
-    end)
-    table.insert(updatePollTimers[barNumber], timer)
+  if same then return end
+
+  -- Remove the previous mapping, if any.
+  if pu then
+    if ps then
+      if secretAuraBars[pu] then secretAuraBars[pu][barNumber] = nil end
+    elseif pa ~= nil then
+      local b = auraEntries[pu] and auraEntries[pu][pa]
+      if b then
+        b[barNumber] = nil
+        if not next(b) then auraEntries[pu][pa] = nil end
+      end
+    end
+    state._mapUnit, state._mapAiid, state._mapSecret = nil, nil, nil
+  end
+
+  if not valid then return end
+
+  if isSecret then
+    secretAuraBars[unit][barNumber] = true
+    state._mapUnit, state._mapAiid, state._mapSecret = unit, nil, true
+  else
+    local bucket = auraEntries[unit][aiid]
+    if not bucket then bucket = {}; auraEntries[unit][aiid] = bucket end
+    bucket[barNumber] = true
+    state._mapUnit, state._mapAiid, state._mapSecret = unit, aiid, nil
   end
 end
 
-local function SchedulePollsForAllBars()
-  if not ns.API.GetActiveBars then return end
-  local activeBars = ns.API.GetActiveBars()
-  for _, barNumber in ipairs(activeBars) do
-    SchedulePolls(barNumber)
+-- Hook CDM frame's OnAuraInstanceInfoSet / OnAuraInstanceInfoCleared / RefreshData
+-- for direct bar updates. Only hooks once per frame. Live stack/duration changes
+-- on an already-shown aura are handled by the single UNIT_AURA consumer
+-- (HandleUnitAura) via the reverse map above — NOT by per-frame hooks.
+-- When aura gained → update bar
+-- When aura stack/duration updated → update bar
+-- When aura lost → unregister + update bar to hide
+-- When totem updates → update bar (totemData already current at hook time)
+local function HookCDMFrameForAuraMap(frame, barNumber)
+  if not frame then return end
+
+  if not hookedAuraFrames[frame] then
+    hookedAuraFrames[frame] = { barNumbers = {} }
+
+    -- OnAuraInstanceInfoSet: fires on real aura gained (player buffs/target
+    -- debuffs) — binds WHICH auraInstanceID is on this frame and shows the bar.
+    if frame.OnAuraInstanceInfoSet then
+      hooksecurefunc(frame, "OnAuraInstanceInfoSet", function(self)
+        local hookData = hookedAuraFrames[self]
+        if not hookData or not next(hookData.barNumbers) then return end
+        self._arcAuraActive = true
+        -- Bump the aura token. A Set arriving after a Cleared (same UNIT_AURA
+        -- batch: removed pass fires Cleared, added pass fires Set, OR a full CDM
+        -- layout refresh re-populates auraInstanceID) means the buff is present
+        -- again — so any deferred "cleared" hide that captured an older token
+        -- must abort instead of hiding a still-active aura.
+        self._arcAuraToken = (self._arcAuraToken or 0) + 1
+        -- Refresh drives UpdateBarBuffInfo, which (re)maps each bar's resolved
+        -- aura instance into the reverse map for UNIT_AURA targeting.
+        for barNum in pairs(hookData.barNumbers) do
+          UpdateBarBuffInfo(barNum)
+        end
+      end)
+    end
+
+    -- OnAuraInstanceInfoCleared: fires on real aura lost (player buffs).
+    if frame.OnAuraInstanceInfoCleared then
+      hooksecurefunc(frame, "OnAuraInstanceInfoCleared", function(self)
+        local hookData = hookedAuraFrames[self]
+        if not hookData or not next(hookData.barNumbers) then return end
+        self._arcAuraActive = false
+        -- Capture the token at schedule time. If OnAuraInstanceInfoSet fires
+        -- before this deferred update runs (same-batch remove+add, or a CDM full
+        -- layout refresh re-setting the aura), the token will have advanced and
+        -- we abort — the buff is back, so the bar should NOT process a hide.
+        local tokenAtSchedule = self._arcAuraToken or 0
+        local bars = {}
+        for barNum in pairs(hookData.barNumbers) do bars[barNum] = true end
+        C_Timer.After(0, function()
+          if (self._arcAuraToken or 0) ~= tokenAtSchedule then return end
+          for barNum in pairs(bars) do
+            UpdateBarBuffInfo(barNum)
+          end
+        end)
+      end)
+    end
+
+    -- NOTE (v3.7.2 rework): the per-frame OnNewTarget and OnUnitAuraUpdatedEvent
+    -- hooks were removed here. Live stack/duration changes on an already-shown
+    -- aura — for BOTH player buffs and target debuffs — are now driven by the
+    -- single UNIT_AURA("player","target") consumer (HandleUnitAura) through the
+    -- auraInstanceID→bars reverse map, so only the bars whose aura actually
+    -- changed get refreshed (was: every bar bound to the frame, fired several
+    -- times per UNIT_AURA batch). RefreshData (below) stays for the same-id
+    -- duration-extend case that fires no UNIT_AURA id.
+
+    -- RefreshData: the ONE signal that fires on a same-instance-ID aura refresh.
+    -- CDM's SetAuraInstanceInfo only fires OnAuraInstanceInfoSet when the auraInstanceID
+    -- or spellID CHANGES (CooldownViewerItemData.lua:230). A buff reapplied with the same
+    -- instance ID (duration extended, ID unchanged) fires NEITHER Set NOR a guaranteed
+    -- UpdatedEvent — so the bar never re-pushes the new duration and drains to the old
+    -- expiration. RefreshData runs on every refresh including this case. Coalesce per tick
+    -- (CDM calls RefreshData several times per UNIT_AURA batch) and only act when the frame
+    -- currently holds a valid aura instance, so this is a no-op on inactive frames.
+    if frame.RefreshData then
+      hooksecurefunc(frame, "RefreshData", function(self)
+        local hookData = hookedAuraFrames[self]
+        if not hookData or not next(hookData.barNumbers) then return end
+        if not HasAuraInstanceID(self.auraInstanceID) then return end
+        if self._arcRefreshPending then return end
+        self._arcRefreshPending = true
+        local bars = {}
+        for barNum in pairs(hookData.barNumbers) do bars[barNum] = true end
+        C_Timer.After(0, function()
+          self._arcRefreshPending = false
+          for barNum in pairs(bars) do
+            UpdateBarBuffInfo(barNum)
+          end
+        end)
+      end)
+    end
+
+    -- SetAuraInstanceInfo: HIGH FREQUENCY — fires on every CDM aura refresh (~50-70x/session).
+    -- Opt-in only via cfg.tracking.highFrequencyUpdates. Disabled by default.
+    -- Only calls UpdateBarBuffInfo for bars that have the flag enabled.
+    if frame.SetAuraInstanceInfo then
+      hooksecurefunc(frame, "SetAuraInstanceInfo", function(self)
+        local hookData = hookedAuraFrames[self]
+        if not hookData then return end
+        for barNum in pairs(hookData.barNumbers) do
+          if highFreqBars[barNum] then
+            UpdateBarBuffInfo(barNum)
+          end
+        end
+      end)
+    end
+
+    -- OnPlayerTotemUpdateEvent: totem gained/lost/refreshed.
+    if frame.OnPlayerTotemUpdateEvent then
+      hooksecurefunc(frame, "OnPlayerTotemUpdateEvent", function(self)
+        local hookData = hookedAuraFrames[self]
+        if not hookData or not next(hookData.barNumbers) then return end
+        for barNum in pairs(hookData.barNumbers) do
+          UpdateBarBuffInfo(barNum)
+        end
+      end)
+    end
+
+    -- Cooldown widget OnCooldownDone: per Blizzard's own line-712 comment in
+    -- CooldownViewer.lua: "No external event is dispatched when a totem
+    -- finishes". CDM uses the cooldown widget's OnCooldownDone as its
+    -- internal totem-expiry signal — when totem duration runs out,
+    -- OnCooldownDone fires, then CDM's mixin handler clears totemData and
+    -- runs RefreshData. Without hooking this, bars wait ~350ms for the
+    -- followup OnPlayerTotemUpdateEvent (confirmed by probe: totem expired
+    -- at 230.036s → CDDone fired immediately, but TotemUpd fired only at
+    -- 230.382s). HookScript chains additively after Blizzard's SetScript.
+    -- Defer one tick so CDM's mixin handler clears totemData before our
+    -- UpdateBarBuffInfo reads frame.totemData.
+    if frame.Cooldown then
+      frame.Cooldown:HookScript("OnCooldownDone", function()
+        local hookData = hookedAuraFrames[frame]
+        if not hookData or not next(hookData.barNumbers) then return end
+        local bars = {}
+        for barNum in pairs(hookData.barNumbers) do bars[barNum] = true end
+        C_Timer.After(0, function()
+          for barNum in pairs(bars) do
+            UpdateBarBuffInfo(barNum)
+          end
+        end)
+      end)
+    end
+  end
+
+  -- Register this bar as using this frame. The reverse map is populated by
+  -- UpdateBarBuffInfo (the single writer) on the bar's next update, which the
+  -- caller triggers right after binding.
+  hookedAuraFrames[frame].barNumbers[barNumber] = true
+end
+
+-- Unregister a bar from a frame's aura hooks
+local function UnhookBarFromAuraFrame(frame, barNumber)
+  if not frame or not hookedAuraFrames[frame] then return end
+  hookedAuraFrames[frame].barNumbers[barNumber] = nil
+end
+
+-- Clear all bar registrations on spec change
+-- (hooksecurefunc hooks persist but become no-ops with empty barNumbers)
+local function ClearAllAuraHookRegistrations()
+  for frame, data in pairs(hookedAuraFrames) do
+    wipe(data.barNumbers)
+  end
+  wipe(totemBarNumbers)
+  wipe(highFreqBars)
+  -- Reverse map is rebuilt as bars re-resolve; barStates (with _map* fields)
+  -- are wiped by the spec-change handler, so just clear the shared tables.
+  for _, t in pairs(auraEntries) do wipe(t) end
+  for _, t in pairs(secretAuraBars) do wipe(t) end
+end
+
+-- Register frame hooks appropriate for the bar's track type
+local function RegisterBarFrameHooks(frame, barNumber, trackType)
+  if not frame then return end
+  -- Sync highFreqBars for this bar based on its current config flag
+  local barCfg = ns.API.GetBarConfig and ns.API.GetBarConfig(barNumber)
+  if barCfg and barCfg.tracking and barCfg.tracking.highFrequencyUpdates then
+    highFreqBars[barNumber] = true
+  else
+    highFreqBars[barNumber] = nil
+  end
+  if trackType == "pet" or trackType == "totem" or trackType == "ground" then
+    -- Totem/pet/ground: tracked via PLAYER_TOTEM_UPDATE event
+    totemBarNumbers[barNumber] = true
+    -- Also hook SetAuraInstanceInfo in case CDM sets aura data on totem frames
+    HookCDMFrameForAuraMap(frame, barNumber)
+  else
+    -- Buff (default) AND Debuff: hook CDM frame directly for aura updates.
+    HookCDMFrameForAuraMap(frame, barNumber)
   end
 end
 
@@ -285,9 +713,8 @@ local function GetBarState(barNumber)
   return barStates[barNumber]
 end
 
-local function ClearBarState(barNumber)
-  barStates[barNumber] = nil
-end
+-- Forward declaration for ClearBarState (needs AllowCDMFrameVisible which is defined later)
+local ClearBarState
 
 -- ===================================================================
 -- CROSS-SPEC COOLDOWNID RESOLUTION SYSTEM
@@ -317,20 +744,38 @@ local function BuildSpellToCooldownIDMapping()
     if cooldownIDs then
       for _, cdID in ipairs(cooldownIDs) do
         local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
-        if info and info.spellID and info.spellID > 0 then
-          -- Store mapping: spellID → cooldownID
-          -- Note: A spellID might map to multiple cooldownIDs (e.g., different ranks)
-          -- We store the first one found; the validation loop will find the right frame
-          if not mapping[info.spellID] then
-            mapping[info.spellID] = cdID
+        local infoSpellID = info and NonSecretSpellID(info.spellID)
+        if infoSpellID and infoSpellID > 0 then
+          -- Store mapping: spellID → ORDERED LIST of cooldownIDs. One spellID can
+          -- legitimately produce several (the same aura listed under both
+          -- TrackedBuff and TrackedBar, ranks, variants), and keeping only the
+          -- first meant a bar whose sourceType is "bar" could resolve to the icon
+          -- entry and fail validation anyway. Callers walk the list and take the
+          -- first one that actually has a live frame.
+          local function addTo(sid)
+            sid = NonSecretSpellID(sid)
+            if not sid or sid <= 0 then return end
+            local list = mapping[sid]
+            if not list then
+              list = {}
+              mapping[sid] = list
+            end
+            for _, existing in ipairs(list) do
+              if existing == cdID then return end
+            end
+            table.insert(list, cdID)
           end
-          
-          -- Also check linkedSpellIDs for auras that might have variant spell IDs
+
+          -- Index the FULL identity set Blizzard gives an entry, not just the base
+          -- cast spell: the buff a bar tracks frequently lives on an override or a
+          -- linked id, and a bar bound in another spec may have stored one of
+          -- those instead of the base.
+          addTo(info.spellID)
+          addTo(info.overrideSpellID)
+          addTo(info.overrideTooltipSpellID)
           if info.linkedSpellIDs then
             for _, linkedSpellID in ipairs(info.linkedSpellIDs) do
-              if linkedSpellID and linkedSpellID > 0 and not mapping[linkedSpellID] then
-                mapping[linkedSpellID] = cdID
-              end
+              addTo(linkedSpellID)
             end
           end
         end
@@ -366,12 +811,18 @@ local function InvalidateSpellToCooldownIDCache()
   spellToCooldownIDCacheSpec = nil
 end
 
--- Find a cooldownID for a spellID on current spec
-local function FindCooldownIDForSpellID(spellID)
+-- Find every cooldownID a spellID maps to on the current spec (ordered)
+local function FindAllCooldownIDsForSpellID(spellID)
   if not spellID or spellID <= 0 then return nil end
-  
+
   local mapping = GetSpellToCooldownIDMapping()
   return mapping[spellID]
+end
+
+-- Find a cooldownID for a spellID on current spec (first match)
+local function FindCooldownIDForSpellID(spellID)
+  local list = FindAllCooldownIDsForSpellID(spellID)
+  return list and list[1]
 end
 
 -- Get the active (working) cooldownID for a bar
@@ -383,11 +834,6 @@ function ns.API.GetActiveCooldownIDForBar(barNum, validCooldownIDs)
   
   local tracking = barConfig.tracking
   local trackType = tracking.trackType
-  
-  -- Skip non-aura bars (cooldownCharge bars don't need this)
-  if trackType == "cooldownCharge" then
-    return tracking.cooldownID, "primary"
-  end
   
   -- If validCooldownIDs not provided, check bar state for what's currently active
   -- This is used by UI to display which cooldownID is currently working
@@ -436,55 +882,84 @@ function ns.API.GetActiveCooldownIDForBar(barNum, validCooldownIDs)
     end
   end
   
-  -- 3. Auto-discover via spellID (only if bar is meant to show on this spec)
-  local currentSpec = GetSpecialization() or 0
-  local showOnSpecs = barConfig.behavior and barConfig.behavior.showOnSpecs
-  local shouldShowOnThisSpec = false
-  
-  if showOnSpecs and #showOnSpecs > 0 then
-    for _, spec in ipairs(showOnSpecs) do
-      if spec == currentSpec then
-        shouldShowOnThisSpec = true
-        break
-      end
+  -- 3. Cross-spec resolution. The SAME spell carries a DIFFERENT cooldownID in
+  -- each spec, so a bar bound while in one spec (its id is stored as primary)
+  -- reads "Tracking Failed" in every other spec the user ticked under Show On
+  -- Specs -- the reported Alter Time / Ice Cold case. Ask the current spec's
+  -- spellID→cooldownID mapping (rebuilt on PLAYER_SPECIALIZATION_CHANGED, and it
+  -- indexes linkedSpellIDs too) for this bar's spell right here.
+  --
+  -- This is RESOLUTION ONLY: it returns an id for this spec and never writes to
+  -- alternateCooldownIDs. That is why the old auto-discover was removed -- it
+  -- silently accumulated ids into the config -- so adding is still the explicit
+  -- DiscoverAlternateCooldownID button. Ids the user removed stay excluded, and
+  -- the result must still have a live frame (hasValidFrame), so an unlearned
+  -- entry from the allowUnlearned scan can never bind.
+  local function isExcluded(cdID)
+    if not tracking.excludedCooldownIDs then return false end
+    for _, exID in ipairs(tracking.excludedCooldownIDs) do
+      if exID == cdID then return true end
     end
-  else
-    -- If no spec restriction, show on all specs
-    shouldShowOnThisSpec = true
+    return false
   end
-  
-  if shouldShowOnThisSpec and tracking.spellID and tracking.spellID > 0 then
-    local discoveredCdID = FindCooldownIDForSpellID(tracking.spellID)
-    if discoveredCdID and hasValidFrame(discoveredCdID) then
-      -- Auto-add to alternateCooldownIDs for future use
-      if not tracking.alternateCooldownIDs then
-        tracking.alternateCooldownIDs = {}
-      end
-      
-      -- Check if already in the list
-      local alreadyExists = false
-      for _, existingCdID in ipairs(tracking.alternateCooldownIDs) do
-        if existingCdID == discoveredCdID then
-          alreadyExists = true
-          break
+
+  local spellCandidates, seenCandidate = {}, {}
+  local function addCandidate(sid)
+    -- addSpellIDsOf feeds this straight from cooldownInfo, so in an instance sid
+    -- can be SECRET: it would throw on the compare AND on the seenCandidate index.
+    sid = NonSecretSpellID(sid)
+    if not sid or sid <= 0 or seenCandidate[sid] then return end
+    seenCandidate[sid] = true
+    table.insert(spellCandidates, sid)
+  end
+
+  addCandidate(tracking.spellID)
+  addCandidate(tracking.trackedSpellID)
+
+  -- Widen the net with the spell IDs the ORIGINAL binding stands for. The stored
+  -- id belongs to the spec the bar was made in, but cooldownInfo is static data
+  -- and still resolves, and its spellID / overrides / linked set are the very ids
+  -- THIS spec's entry is indexed under. That covers the case where the two specs'
+  -- entries disagree about which id is the "base" spell.
+  local function addSpellIDsOf(cdID)
+    if type(cdID) ~= "number" or cdID <= 0 then return end
+    if not (C_CooldownViewer and C_CooldownViewer.GetCooldownViewerCooldownInfo) then return end
+    local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
+    if not info then return end
+    addCandidate(info.spellID)
+    addCandidate(info.overrideSpellID)
+    addCandidate(info.overrideTooltipSpellID)
+    if info.linkedSpellIDs then
+      for _, linked in ipairs(info.linkedSpellIDs) do addCandidate(linked) end
+    end
+  end
+
+  addSpellIDsOf(tracking.cooldownID)
+  if tracking.alternateCooldownIDs then
+    for _, altCdID in ipairs(tracking.alternateCooldownIDs) do addSpellIDsOf(altCdID) end
+  end
+
+  -- Prefer a candidate whose live frame matches how this bar reads its source
+  -- (icon vs bar). The caller rejects a mismatch outright, so handing back an
+  -- icon-only id for a bar-sourced config would just fail validation one step
+  -- later; only fall back to a mismatched id when nothing better exists.
+  local wantSourceType = tracking.sourceType or "icon"
+  local fallbackResolved
+  for _, sid in ipairs(spellCandidates) do
+    for _, resolved in ipairs(FindAllCooldownIDsForSpellID(sid) or {}) do
+      if not isExcluded(resolved) and hasValidFrame(resolved) then
+        local kind = validCooldownIDs[resolved]
+        if kind == "both" or kind == wantSourceType then
+          return resolved, "discovered"
         end
+        fallbackResolved = fallbackResolved or resolved
       end
-      
-      -- Also check if it's the primary
-      if discoveredCdID == tracking.cooldownID then
-        alreadyExists = true
-      end
-      
-      if not alreadyExists then
-        table.insert(tracking.alternateCooldownIDs, discoveredCdID)
-        print(string.format("|cff00ccffArc UI|r: Auto-discovered cooldownID %d for '%s' (spellID %d)", 
-          discoveredCdID, tracking.buffName or "bar " .. barNum, tracking.spellID))
-      end
-      
-      return discoveredCdID, "discovered"
     end
   end
-  
+  if fallbackResolved then
+    return fallbackResolved, "discovered"
+  end
+
   -- No valid cooldownID found
   return nil, nil
 end
@@ -525,7 +1000,7 @@ function ns.API.AddAlternateCooldownID(barNum, cooldownID)
   return true, string.format("Added cooldownID %d to bar %d", cooldownID, barNum)
 end
 
--- Remove a cooldownID from a bar's alternate list
+-- Remove a cooldownID from a bar's alternate list and add to excluded list
 function ns.API.RemoveAlternateCooldownID(barNum, cooldownID)
   local barConfig = ns.API.GetBarConfig(barNum)
   if not barConfig or not barConfig.tracking then return false, "Invalid bar" end
@@ -534,20 +1009,37 @@ function ns.API.RemoveAlternateCooldownID(barNum, cooldownID)
     return false, "No alternate cooldownIDs"
   end
   
+  local removed = false
   for i, existingCdID in ipairs(barConfig.tracking.alternateCooldownIDs) do
     if existingCdID == cooldownID then
       table.remove(barConfig.tracking.alternateCooldownIDs, i)
-      
-      -- Re-validate tracking
-      if ns.API.ValidateAllBarTracking then
-        ns.API.ValidateAllBarTracking()
-      end
-      
-      return true, string.format("Removed cooldownID %d from bar %d", cooldownID, barNum)
+      removed = true
+      break
     end
   end
   
-  return false, "CooldownID not found in alternate list"
+  if not removed then
+    return false, string.format("CooldownID %d not found in alternate list", cooldownID)
+  end
+  
+  -- Add to excluded list so auto-discover never re-adds it
+  if not barConfig.tracking.excludedCooldownIDs then
+    barConfig.tracking.excludedCooldownIDs = {}
+  end
+  local alreadyExcluded = false
+  for _, exID in ipairs(barConfig.tracking.excludedCooldownIDs) do
+    if exID == cooldownID then alreadyExcluded = true; break end
+  end
+  if not alreadyExcluded then
+    table.insert(barConfig.tracking.excludedCooldownIDs, cooldownID)
+  end
+  
+  -- Re-validate tracking
+  if ns.API.ValidateAllBarTracking then
+    ns.API.ValidateAllBarTracking()
+  end
+  
+  return true, string.format("Removed cooldownID %d from bar %d (excluded from future discovery)", cooldownID, barNum)
 end
 
 -- Get all cooldownIDs for a bar (primary + alternates)
@@ -580,265 +1072,804 @@ function ns.API.GetAllCooldownIDsForBar(barNum)
   return result
 end
 
+-- Manually trigger alt cooldown ID discovery for a bar (button-driven, never automatic)
+-- Skips excluded IDs. Returns discovered cooldownID or nil, plus a status message.
+function ns.API.DiscoverAlternateCooldownID(barNum)
+  local barConfig = ns.API.GetBarConfig(barNum)
+  if not barConfig or not barConfig.tracking then return nil, "Invalid bar" end
+  
+  local tracking = barConfig.tracking
+  if not tracking.spellID or tracking.spellID <= 0 then
+    return nil, "No spellID set for this bar"
+  end
+  
+  -- Build valid cooldown ID set (requires a current CDM scan)
+  local validCooldownIDs = {}
+  if ns.API.ScanAllCDMIcons then
+    ns.API.ScanAllCDMIcons(function(cdID)
+      validCooldownIDs[cdID] = true
+    end)
+  elseif ns.cdmIconCache then
+    for cdID in pairs(ns.cdmIconCache) do
+      validCooldownIDs[cdID] = true
+    end
+  end
+  
+  local discoveredCdID = FindCooldownIDForSpellID(tracking.spellID)
+  if not discoveredCdID or not validCooldownIDs[discoveredCdID] then
+    return nil, string.format("No CDM frame found for spellID %d", tracking.spellID)
+  end
+  
+  -- Skip if it's the primary
+  if discoveredCdID == tracking.cooldownID then
+    return nil, string.format("CooldownID %d is already the primary", discoveredCdID)
+  end
+  
+  -- Skip if excluded
+  if tracking.excludedCooldownIDs then
+    for _, exID in ipairs(tracking.excludedCooldownIDs) do
+      if exID == discoveredCdID then
+        return nil, string.format("CooldownID %d is excluded — un-exclude it first to re-add", discoveredCdID)
+      end
+    end
+  end
+  
+  -- Skip if already in alternates
+  if tracking.alternateCooldownIDs then
+    for _, altID in ipairs(tracking.alternateCooldownIDs) do
+      if altID == discoveredCdID then
+        return nil, string.format("CooldownID %d is already in the alternate list", discoveredCdID)
+      end
+    end
+  end
+  
+  -- Add it
+  if not tracking.alternateCooldownIDs then tracking.alternateCooldownIDs = {} end
+  table.insert(tracking.alternateCooldownIDs, discoveredCdID)
+  
+  if ns.API.ValidateAllBarTracking then ns.API.ValidateAllBarTracking() end
+  
+  return discoveredCdID, string.format("Found and added cooldownID %d for bar %d", discoveredCdID, barNum)
+end
+
+-- Remove a cooldownID from the excluded list so discovery can find it again
+function ns.API.UnexcludeCooldownID(barNum, cooldownID)
+  local barConfig = ns.API.GetBarConfig(barNum)
+  if not barConfig or not barConfig.tracking then return false, "Invalid bar" end
+  if not barConfig.tracking.excludedCooldownIDs then return false, "No excluded IDs" end
+  
+  for i, exID in ipairs(barConfig.tracking.excludedCooldownIDs) do
+    if exID == cooldownID then
+      table.remove(barConfig.tracking.excludedCooldownIDs, i)
+      return true, string.format("CooldownID %d removed from excluded list", cooldownID)
+    end
+  end
+  return false, string.format("CooldownID %d not in excluded list", cooldownID)
+end
+
 -- Expose cache invalidation for spec change handlers
 ns.API.InvalidateSpellToCooldownIDCache = InvalidateSpellToCooldownIDCache
 
 -- ===================================================================
 -- CDM ICON HIDING SYSTEM
 -- ===================================================================
-local hiddenCDMFrames = {}
+local hiddenCDMFrames = {}  -- [frame] = expectedCooldownID
+local hiddenCDMFramesByCD = {}  -- [cooldownID] = frame (reverse lookup for O(1) dedup)
+local hiddenByBarOverlays = {}  -- [frame] = overlayFrame
 
-local function HookFrameAlpha(frame)
-  if not frame or frame._arcUIAlphaHooked then return end
-  local originalSetAlpha = frame.SetAlpha
-  frame._arcUIOriginalSetAlpha = originalSetAlpha
-  frame._arcUIAlphaHooked = true
-  frame.SetAlpha = function(self, alpha)
-    if hiddenCDMFrames[self] then
-      return originalSetAlpha(self, 0)
+-- Forward declaration for ForceHideCDMFrame (needed by RefreshHiddenCDMFrames)
+local ForceHideCDMFrame
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- CDM HIDE REQUEST REGISTRY
+-- Tracks which bars are actively requesting each cooldownID to be hidden.
+-- Prevents flickering when multiple bars track the same CDM icon with
+-- different hideBuffIcon settings: "hide" wins if ANY bar requests it.
+-- ═══════════════════════════════════════════════════════════════════════════
+local cdmHideRequestsByCD = {}  -- [cooldownID] = { [barNumber] = true, ... }
+
+-- Register a bar's request to hide a specific cooldownID.
+-- INVARIANT: a bar is registered under at most ONE cooldownID at a time. If this
+-- bar's resolved cooldownID flipped (cross-spec alternate, SelectBuff re-point),
+-- drop its prior entries first — otherwise a stale entry would keep force-hiding
+-- the OLD icon and AnyCDMHideRequestForCD would wrongly report it still wanted.
+-- (Re-showing a now-orphaned frame is handled by ReassertCDMHideRequests; keeping
+-- this single-entry invariant also keeps UnregisterCDMHideRequest's one-shot
+-- removal correct.) Removing the current iteration key during pairs() is allowed.
+local function RegisterCDMHideRequest(barNumber, cooldownID)
+  if not cooldownID then return end
+  for cdID, bars in pairs(cdmHideRequestsByCD) do
+    if cdID ~= cooldownID and bars[barNumber] then
+      bars[barNumber] = nil
+      if not next(bars) then cdmHideRequestsByCD[cdID] = nil end
     end
-    return originalSetAlpha(self, alpha)
+  end
+  if not cdmHideRequestsByCD[cooldownID] then
+    cdmHideRequestsByCD[cooldownID] = {}
+  end
+  cdmHideRequestsByCD[cooldownID][barNumber] = true
+end
+
+-- Unregister a bar's hide request (bar disabled, spec filtered, cleared, etc.)
+-- Returns the cooldownID that was unregistered (or nil if none)
+local function UnregisterCDMHideRequest(barNumber)
+  for cooldownID, bars in pairs(cdmHideRequestsByCD) do
+    if bars[barNumber] then
+      bars[barNumber] = nil
+      -- Clean up empty tables
+      if not next(bars) then
+        cdmHideRequestsByCD[cooldownID] = nil
+      end
+      return cooldownID
+    end
+  end
+  return nil
+end
+
+-- Check if ANY bar (other than excludeBar) is still requesting a cooldownID be hidden
+local function AnyCDMHideRequestForCD(cooldownID, excludeBar)
+  if not cooldownID then return false end
+  local bars = cdmHideRequestsByCD[cooldownID]
+  if not bars then return false end
+  for barNum, _ in pairs(bars) do
+    if barNum ~= excludeBar then return true end
+  end
+  return false
+end
+
+-- Helper to get frame's current cooldownID
+local function GetFrameCooldownID(frame)
+  if not frame then return nil end
+  local cdID = frame.cooldownID
+  if not cdID and frame.cooldownInfo then
+    cdID = frame.cooldownInfo.cooldownID
+  end
+  if not cdID and frame.Icon and frame.Icon.cooldownID then
+    cdID = frame.Icon.cooldownID
+  end
+  return cdID
+end
+
+-- Helper to clean up hiding state from a frame (overlay, flags, tracking table)
+local function CleanupFrameHidingState(frame)
+  if not frame then return end
+  -- Clean reverse map before removing from primary
+  local cdID = hiddenCDMFrames[frame]
+  if cdID and hiddenCDMFramesByCD[cdID] == frame then
+    hiddenCDMFramesByCD[cdID] = nil
+  end
+  hiddenCDMFrames[frame] = nil
+  frame._arcHiddenByBar = nil
+  frame._arcHiddenByBarCdID = nil
+  frame._arcBarRevealRefreshed = nil  -- frame left the hide system: next reveal re-evaluates
+  if hiddenByBarOverlays[frame] then
+    hiddenByBarOverlays[frame]:Hide()
+    hiddenByBarOverlays[frame] = nil
   end
 end
 
-local function ForceHideCDMFrame(frame)
+-- Create or retrieve the red "Hidden" overlay for a CDM frame.
+-- CDM bar frames have children at very high frame levels (e.g. .Bar at 511)
+-- while the parent frame sits low (e.g. 2). We scan children to ensure the
+-- overlay renders above everything.
+local function GetOrCreateHiddenOverlay(frame)
+  if hiddenByBarOverlays[frame] then return hiddenByBarOverlays[frame] end
+  
+  local overlay = CreateFrame("Frame", nil, frame)
+  overlay:SetAllPoints(frame)
+  
+  local maxChildLevel = frame:GetFrameLevel()
+  for _, child in ipairs({frame:GetChildren()}) do
+    local cl = child:GetFrameLevel()
+    if cl > maxChildLevel then maxChildLevel = cl end
+  end
+  overlay:SetFrameLevel(maxChildLevel + 10)
+  
+  overlay.tint = overlay:CreateTexture(nil, "OVERLAY")
+  overlay.tint:SetAllPoints()
+  overlay.tint:SetColorTexture(0.9, 0.1, 0.1, 0.6)
+  
+  overlay.text = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  overlay.text:SetPoint("CENTER", 0, 0)
+  overlay.text:SetText("Hidden")
+  overlay.text:SetTextColor(1, 1, 1, 1)
+  
+  hiddenByBarOverlays[frame] = overlay
+  return overlay
+end
+
+-- Hide (but KEEP cached) the red "Hidden" overlay on a frame CDM is reshuffling,
+-- so a stale overlay doesn't linger on an icon that no longer holds the hidden
+-- cooldownID. Does NOT drop the cached overlay (RefreshHiddenCDMFrames /
+-- CleanupFrameHidingState nils it later) so GetOrCreateHiddenOverlay can reuse it.
+-- Called (guarded) from FrameController's reshuffle hooks. Safe sink (Hide on an
+-- ArcUI-created child frame); no Blizzard-frame writes.
+local function HideOverlayOnFrame(frame)
+  if frame and hiddenByBarOverlays[frame] then
+    hiddenByBarOverlays[frame]:Hide()
+  end
+end
+ns.API.HideOverlayOnFrame = HideOverlayOnFrame
+
+-- Helper to find a CDM frame by cooldownID across all viewers,
+-- CDMGroups containers (reparented frames), and free icons.
+local function FindCDMFrameForCooldownID(targetCdID)
+  if not targetCdID then return nil end
+  
+  -- 1. CDMGroups members (frames reparented into group containers by FrameController)
+  if ns.CDMGroups and ns.CDMGroups.groups then
+    for _, group in pairs(ns.CDMGroups.groups) do
+      if group.members then
+        local member = group.members[targetCdID]
+        if member and member.frame then
+          return member.frame
+        end
+      end
+    end
+  end
+  
+  -- 2. CDMGroups free icons (frames reparented to UIParent by FrameController)
+  if ns.CDMGroups and ns.CDMGroups.freeIcons then
+    local freeData = ns.CDMGroups.freeIcons[targetCdID]
+    if freeData and freeData.frame then
+      return freeData.frame
+    end
+  end
+  
+  -- 3. Standard CDM viewer children (frames NOT reparented)
+  local viewerNames = {"BuffIconCooldownViewer", "BuffBarCooldownViewer",
+                       "CooldownIconCooldownViewer", "CooldownBarCooldownViewer"}
+  for _, vName in ipairs(viewerNames) do
+    local viewer = _G[vName]
+    if viewer then
+      local children = {viewer:GetChildren()}
+      for _, child in ipairs(children) do
+        local cdID = child.cooldownID
+        if not cdID and child.cooldownInfo then
+          cdID = child.cooldownInfo.cooldownID
+        end
+        if not cdID and child.Icon and child.Icon.cooldownID then
+          cdID = child.Icon.cooldownID
+        end
+        if cdID == targetCdID then
+          return child
+        end
+      end
+    end
+  end
+
+  return nil
+end
+
+-- EVERY frame currently bound to a cooldownID (group member, free icon, and
+-- each viewer's children). CDM can hold the same cooldownID on more than one
+-- frame at once - a bar-viewer item AND an icon-viewer item during a
+-- bar<->icon switch, or a released frame that still carries the id for a
+-- tick - and a bar's "Hide CDM Icon/Bar" has to cover all of them, not the
+-- first hit (Ironfur report: the bar-viewer copy stayed up).
+local function FindAllCDMFramesForCooldownID(targetCdID)
+  local found = {}
+  if not targetCdID then return found end
+  local seen = {}
+  local function add(f)
+    if f and not seen[f] then seen[f] = true; found[#found + 1] = f end
+  end
+  add(FindCDMFrameForCooldownID(targetCdID))
+  local viewerNames = {"BuffIconCooldownViewer", "BuffBarCooldownViewer",
+                       "CooldownIconCooldownViewer", "CooldownBarCooldownViewer"}
+  for _, vName in ipairs(viewerNames) do
+    local viewer = _G[vName]
+    if viewer then
+      for _, child in ipairs({viewer:GetChildren()}) do
+        if GetFrameCooldownID(child) == targetCdID then add(child) end
+      end
+    end
+  end
+  return found
+end
+
+-- Refresh hidden CDM frames: detect stale entries where CDM recycled a frame,
+-- clean them up, and re-scan viewers to find the new frame for that cooldownID.
+-- Called before options open/close and from FrameController on SetCooldownID.
+local function RefreshHiddenCDMFrames()
+  -- Collect stale entries: frame's cdID no longer matches what we intended to hide
+  local staleEntries = {}  -- { {frame=, expectedCdID=}, ... }
+  for frame, expectedCdID in pairs(hiddenCDMFrames) do
+    local frameCdID = GetFrameCooldownID(frame)
+    -- Stale if: frame cdID is nil (cleared/released) OR changed to different spell
+    if expectedCdID and (not frameCdID or frameCdID ~= expectedCdID) then
+      staleEntries[#staleEntries + 1] = { frame = frame, expectedCdID = expectedCdID }
+    end
+  end
+  
+  if #staleEntries == 0 then return end
+  
+  -- Clean up stale entries and re-find correct frames
+  for _, entry in ipairs(staleEntries) do
+    -- Release the old (wrong) frame. Show it back ONLY when CDM still has it
+    -- bound to something: a frame whose id went to nil is one CDM RELEASED
+    -- to its pool, and showing it resurrects a ghost the layout no longer
+    -- manages (the Ironfur "bar that shouldn't exist" report). CDM shows a
+    -- pool frame itself when it rebinds it; our flags are cleared, so that
+    -- Show goes through.
+    CleanupFrameHidingState(entry.frame)
+    if GetFrameCooldownID(entry.frame) then
+      entry.frame:Show()
+    end
+
+    -- Find EVERY frame now bound to that cooldownID and hide each properly
+    -- using ForceHideCDMFrame which installs Show + SetCooldownID hooks
+    for _, newFrame in ipairs(FindAllCDMFramesForCooldownID(entry.expectedCdID)) do
+      if not hiddenCDMFrames[newFrame] then
+        ForceHideCDMFrame(newFrame, entry.expectedCdID)
+      end
+    end
+  end
+end
+
+-- Hand a REVEALED frame back to its visual writer.
+--
+-- Why this is needed (frame-inspector timeline, cd 82624): while a frame is
+-- bar-hidden EVERY state writer skips it — AuraFrames.UpdateAuraFrame and the
+-- CDMEnhance visual paths all guard on IsFrameHiddenByBar — so its alpha is
+-- frozen at whatever it was when the hide began. For an icon CDM created while
+-- hidden that value is CDM's own initialisation: ZERO (the same CDM behaviour
+-- CDMEnhance's "ALPHA PROTECTION" block documents). Clearing the flag and
+-- calling Show() therefore revealed a fully transparent icon, and the red
+-- overlay is a CHILD so it inherited that 0 too. The timeline proved it: for
+-- the whole first panel open the frame read alpha=0.00 with tgtA=nil — i.e.
+-- UpdateAuraFrame had never run on it. On the second open a layout sweep
+-- finally ran it (tgtA=1.00) and the icon appeared, which is exactly why
+-- close+reopen "fixed" it.
+--
+-- So the reveal asks the OWNER to re-evaluate (UpdateIcon -> ApplyIconVisuals
+-- -> UpdateAuraFrame / CooldownState). Core never decides alpha itself: forcing
+-- a value here would mask whichever writer is really responsible and desync the
+-- state the writers cache. Flags must already be cleared before this runs, or
+-- the writers bail at their IsFrameHiddenByBar guard.
+local function RefreshRevealedFrameVisuals(frame, cdID)
+  if not frame or not cdID then return end
+  if frame._arcBarRevealRefreshed then return end  -- once per reveal, not per retry pass
+  frame._arcBarRevealRefreshed = true
+  if ns.CDMEnhance and ns.CDMEnhance.UpdateIcon then
+    ns.CDMEnhance.UpdateIcon(cdID)
+  end
+end
+
+ForceHideCDMFrame = function(frame, expectedCooldownID)
   if not frame then return end
-  hiddenCDMFrames[frame] = true
-  HookFrameAlpha(frame)
-  if frame._arcUIOriginalSetAlpha then
-    frame._arcUIOriginalSetAlpha(frame, 0)
+  
+  -- Require expectedCooldownID - without it we can't verify the frame is correct
+  if not expectedCooldownID then return end
+  
+  -- Verify frame's current cooldownID matches what we expect
+  -- CRITICAL: If frameCdID is nil (frame cleared during CDM reshuffle),
+  -- we MUST NOT hide it - the bar update ticker would re-add stale entries.
+  local frameCdID = GetFrameCooldownID(frame)
+  if not frameCdID then return end  -- Can't confirm match, skip
+  if frameCdID ~= expectedCooldownID then
+    -- Frame was recycled for a different cooldown - clean up any stale state
+    CleanupFrameHidingState(frame)
+    return
+  end
+  
+  -- A DIFFERENT frame may already be hidden for this same cooldownID (CDM
+  -- can bind one id to a bar-viewer item AND an icon-viewer item, or hand
+  -- it to a fresh frame while the old one still reads it). The old dedup
+  -- released and SHOWED the previous frame here, which either revealed a
+  -- still-bound twin or resurrected a released pool frame (Ironfur). Now
+  -- both stay hidden: hiddenCDMFrames is per frame, the reverse map just
+  -- points at the newest; RefreshHiddenCDMFrames drops a frame once CDM
+  -- rebinds it elsewhere.
+  hiddenCDMFrames[frame] = expectedCooldownID
+  hiddenCDMFramesByCD[expectedCooldownID] = frame
+  -- Sticky memo (survives CleanupFrameHidingState): the last cooldownID a bar
+  -- hid this frame for, so ReassertCDMHideRequests can put down a released
+  -- copy that is somehow still showing.
+  frame._arcBarHideLastCdID = expectedCooldownID
+  
+  -- ═══════════════════════════════════════════════════════════════════
+  -- PROTECTION HOOKS: Prevent CDM from re-showing hidden frames.
+  -- Three hooks work together:
+  --   Show hook: catches CDM calling Show() directly
+  --   SetShown hook: catches CDM calling SetShown(true) which is a
+  --     C-level call that does NOT trigger the Show() hook
+  --   SetCooldownID hook: catches CDM assigning a hidden cooldownID to
+  --     a different frame during layout reshuffle/recycling
+  -- Only hook once per frame (flag guards).
+  -- ═══════════════════════════════════════════════════════════════════
+  if not frame._arcHideByBarShowHooked then
+    frame._arcHideByBarShowHooked = true
+    hooksecurefunc(frame, "Show", function(self)
+      if self._arcHiddenByBar then
+        -- Verify cooldownID still matches (frame may have been recycled)
+        if self._arcHiddenByBarCdID then
+          local currentCdID = GetFrameCooldownID(self)
+          if currentCdID and currentCdID ~= self._arcHiddenByBarCdID then
+            -- Frame was recycled for a different cooldown — clear stale flag
+            self._arcHiddenByBar = nil
+            self._arcHiddenByBarCdID = nil
+            return  -- Let it show
+          end
+        end
+        self:Hide()
+      end
+    end)
+    
+    -- SetShown(true) is a C-level visibility call that bypasses Show().
+    -- CDM's UpdateShownState (CooldownViewer.lua:319) uses SetShown(true),
+    -- which our Show hook never sees. This closes that gap.
+    hooksecurefunc(frame, "SetShown", function(self, shown)
+      if shown and self._arcHiddenByBar then
+        if self._arcHiddenByBarCdID then
+          local currentCdID = GetFrameCooldownID(self)
+          if currentCdID and currentCdID ~= self._arcHiddenByBarCdID then
+            self._arcHiddenByBar = nil
+            self._arcHiddenByBarCdID = nil
+            return
+          end
+        end
+        self:Hide()
+      end
+    end)
+  end
+  
+  if not frame._arcSetCdIDHooked and frame.SetCooldownID then
+    frame._arcSetCdIDHooked = true
+    hooksecurefunc(frame, "SetCooldownID", function(self, newCdID)
+      -- When CDM assigns a cooldownID to this frame, check if any bar
+      -- wants that cooldownID hidden. If so, immediately ForceHide.
+      -- This catches layout reshuffles that move cooldownIDs between frames.
+      if newCdID and cdmHideRequestsByCD[newCdID] then
+        -- Defer slightly: CDM hasn't finished OnCooldownIDSet yet.
+        -- Our ForceHideCDMFrame needs cooldownID set on the frame,
+        -- which it already is at this point (posthook).
+        ForceHideCDMFrame(self, newCdID)
+      end
+    end)
+  end
+  
+  -- If options panel is open, Show with overlay so user can see what's hidden
+  -- Don't set _arcHiddenByBar here - the Show hook would re-hide it
+  -- HideAllHiddenByBarOverlays will set the flag when options close
+  if ns._arcUIOptionsOpen then
+    frame._arcHiddenByBar = nil
+    frame._arcHiddenByBarCdID = nil
+    frame:Show()
+
+    -- Create/show overlay
+    GetOrCreateHiddenOverlay(frame):Show()
+
+    -- Flags are cleared above, so the writers will accept this frame again
+    RefreshRevealedFrameVisuals(frame, expectedCooldownID)
   else
-    frame:SetAlpha(0)
+    -- Set shared flags BEFORE Hide - CDMEnhance Show hook verifies these
+    frame._arcHiddenByBar = true
+    frame._arcHiddenByBarCdID = expectedCooldownID
+    frame._arcBarRevealRefreshed = nil  -- next reveal re-evaluates
+    frame:Hide()
+    -- Hide overlay if it exists
+    if hiddenByBarOverlays[frame] then
+      hiddenByBarOverlays[frame]:Hide()
+    end
   end
 end
 
 local function AllowCDMFrameVisible(frame)
   if not frame then return end
-  -- ONLY restore alpha if WE previously hid the frame
-  -- Otherwise we fight CDMEnhance's inactive state handling
   if not hiddenCDMFrames[frame] then return end
-  hiddenCDMFrames[frame] = nil
-  if frame._arcUIOriginalSetAlpha then
-    frame._arcUIOriginalSetAlpha(frame, 1)
-  else
-    frame:SetAlpha(1)
+  CleanupFrameHidingState(frame)
+  -- Only Show if CDM still has valid data on this frame.
+  -- During spec change CDM clears frames (cooldownID becomes nil),
+  -- showing a cleared frame produces an empty shell (hollow bar).
+  local cdID = GetFrameCooldownID(frame)
+  if cdID then
+    frame:Show()
+    -- SAME STALE-STATE CLASS as the panel-open reveal: while the bar was hiding
+    -- this icon every visual writer skipped it, so its alpha is frozen at the
+    -- value it had when the hide began (zero for an icon CDM created hidden).
+    -- Un-hiding for real — bar disabled/deleted, "Hide CDM Icon" toggled off,
+    -- spec change — must therefore ALSO hand the frame back to its writer, or
+    -- the icon returns invisible until some later sweep repaints it.
+    -- CleanupFrameHidingState above already cleared the flags and the
+    -- once-per-reveal marker, so the writers accept it and this runs.
+    RefreshRevealedFrameVisuals(frame, cdID)
   end
+end
+
+-- Called when options panel closes to re-hide all frames
+local function HideAllHiddenByBarOverlays()
+  -- Refresh first: fix any stale entries from CDM frame recycling
+  RefreshHiddenCDMFrames()
+  
+  for frame, overlay in pairs(hiddenByBarOverlays) do
+    overlay:Hide()
+  end
+  -- Re-apply Hide to all tracked frames
+  for frame, expectedCdID in pairs(hiddenCDMFrames) do
+    frame._arcHiddenByBar = true
+    frame._arcHiddenByBarCdID = expectedCdID
+    frame._arcBarRevealRefreshed = nil  -- next reveal re-evaluates visuals
+    frame:Hide()
+  end
+end
+
+-- Called when options panel opens to show overlays on already-hidden frames
+local function ShowAllHiddenByBarOverlays()
+  -- RESOLVE REQUESTS FIRST (the "first panel open after /reload showed nothing"
+  -- bug): hiddenCDMFrames only holds frames we have ALREADY hidden. After a
+  -- reload the hide REQUESTS (cdmHideRequestsByCD) exist while that set can
+  -- still be empty — CDM bound the icon after the login sweeps, or recycled the
+  -- frame since — so iterating only the already-hidden set overlaid NOTHING on
+  -- the first open. The icons then got registered while the panel sat open, and
+  -- close+reopen "fixed" it. ReassertCDMHideRequests resolves every requested
+  -- cooldownID to its live frame (group members + free icons + viewers, via
+  -- FindCDMFrameForCooldownID) and routes it through ForceHideCDMFrame, which in
+  -- options-open mode SHOWS it with the red overlay instead of hiding it.
+  -- Called through ns.API because it is defined further down this file: a direct
+  -- call would capture a nil upvalue, and luac cannot see that (see the
+  -- lua-call-before-definition rule).
+  if ns.API and ns.API.ReassertCDMHideRequests then
+    ns.API.ReassertCDMHideRequests()
+  end
+
+  -- Refresh: fix any stale entries from CDM frame recycling
+  RefreshHiddenCDMFrames()
+
+  for frame, revealCdID in pairs(hiddenCDMFrames) do
+    frame._arcHiddenByBar = nil  -- Clear so Show hook doesn't re-hide
+    frame._arcHiddenByBarCdID = nil
+    frame:Show()
+    -- Create overlay if needed
+    GetOrCreateHiddenOverlay(frame):Show()
+    -- Let the frame's own visual writer decide its alpha now that it is no
+    -- longer skipped as bar-hidden (see RefreshRevealedFrameVisuals)
+    RefreshRevealedFrameVisuals(frame, revealCdID)
+  end
+end
+
+-- Panel-open reveal is RETRIED, not a single snapshot. A pass can only overlay
+-- icons that EXIST and are resolvable at that instant, and the first open after
+-- a /reload races three slow things: CDM binding its icons, ArcUI restoring
+-- group/free placement, and bar states resolving their cooldownIDs. One pass at
+-- +0.1s could therefore find nothing at all — the icons then registered while
+-- the panel sat open, so close+reopen "fixed" it. These are one-shot timers
+-- (not polling): each re-runs the idempotent pass only while the panel is still
+-- open, and they stop on their own.
+local OVERLAY_RETRY_DELAYS = { 0.5, 1.2, 2.5, 5.0 }
+local function ShowHiddenByBarOverlaysRetried()
+  ShowAllHiddenByBarOverlays()
+  for _, delay in ipairs(OVERLAY_RETRY_DELAYS) do
+    C_Timer.After(delay, function()
+      if ns._arcUIOptionsOpen then
+        ShowAllHiddenByBarOverlays()
+      end
+    end)
+  end
+end
+
+-- Expose for Options.lua and FrameController
+ns.API = ns.API or {}
+ns.API.ShowHiddenByBarOverlays = ShowHiddenByBarOverlaysRetried
+ns.API.ShowHiddenByBarOverlaysOnce = ShowAllHiddenByBarOverlays
+ns.API.HideHiddenByBarOverlays = HideAllHiddenByBarOverlays
+ns.API.RefreshHiddenCDMFrames = RefreshHiddenCDMFrames
+
+-- The cooldownID a bar is currently hiding on this frame (nil if none). Lets
+-- FrameController distinguish a same-id refresh (re-assert) from a real
+-- reassignment (release) in BOTH options-open and options-closed modes:
+-- hiddenCDMFrames is the mode-independent source of truth (the per-frame
+-- _arcHiddenByBar flag is nil while the options panel is showing overlays).
+local function GetCDMHiddenCooldownID(frame)
+  if not frame then return nil end
+  return hiddenCDMFrames[frame]
+end
+ns.API.GetCDMHiddenCooldownID = GetCDMHiddenCooldownID
+
+-- Re-assert the correct hidden state for a single CDM frame that CDM just
+-- (re)assigned to a cooldownID a bar is hiding. FrameController calls this from
+-- its SetCooldownID hook on a same-id/no-op refresh — CDM's RefreshData re-sets
+-- each frame's CURRENT cooldownID every cycle and hooksecurefunc fires even
+-- though SetCooldownID's body no-ops, so without re-asserting, the frame
+-- force-shows (options closed) or loses its overlay (options open) between bar
+-- updates. Routes through ForceHideCDMFrame, which re-applies the right state
+-- (hide vs show+overlay) and re-installs the protection hooks. Only acts on
+-- frames this addon is actually hiding (guards against hiding arbitrary frames).
+local function ReassertCDMHideForFrame(frame, cooldownID)
+  if not frame or not cooldownID then return end
+  if hiddenCDMFrames[frame] ~= cooldownID then return end
+  ForceHideCDMFrame(frame, cooldownID)
+end
+ns.API.ReassertCDMHideForFrame = ReassertCDMHideForFrame
+
+-- Hide a frame CDM just assigned a cooldownID that a bar has requested hidden,
+-- even if we've never hidden THIS frame before. FrameController calls this from
+-- its SetCooldownID hook for fresh/untracked frames, so a buff icon CDM creates
+-- at login/reload (or a buff reappearing on a new pool frame) is hidden in the
+-- same tick CDM binds it — instead of staying visible until the next bar update
+-- (which only runs on combat/target/etc., the "hidden only after I right-clicked
+-- a mob" symptom). O(1) registry lookup; no-op unless a bar wants this cooldownID.
+local function HideCDMFrameIfRequested(frame, cooldownID)
+  if not frame or not cooldownID then return end
+  if not cdmHideRequestsByCD[cooldownID] then return end
+  ForceHideCDMFrame(frame, cooldownID)
+end
+ns.API.HideCDMFrameIfRequested = HideCDMFrameIfRequested
+
+-- Is this bar shown in the current spec? Mirrors UpdateBarBuffInfo's spec gate so
+-- a wrong-spec bar never hides (or keeps hidden) the Blizzard frame.
+local function BarShownInCurrentSpec(barConfig)
+  local b = barConfig.behavior
+  if not b then return true end
+  local cur = (ns.Display and ns.Display.GetCachedSpec and ns.Display.GetCachedSpec()) or GetSpecialization() or 0
+  if b.showOnSpecs and #b.showOnSpecs > 0 then
+    for _, s in ipairs(b.showOnSpecs) do
+      if s == cur then return true end
+    end
+    return false
+  elseif b.showOnSpec and b.showOnSpec > 0 then
+    return cur == b.showOnSpec
+  end
+  return true
+end
+
+-- Authoritatively reconcile the persistent CDM hide-request registry against
+-- current bar config, then hide any buff-viewer frame already showing a requested
+-- cooldownID. Runs from ValidateAllBarTracking (login/reload/spec/data-loaded/
+-- config change) so the registry is populated the moment we know what to hide —
+-- BEFORE any bar update or combat — which (together with FrameController's
+-- HideCDMFrameIfRequested on later assignments) makes the icon hidden on load.
+-- Independent of whether the tracked aura is currently active.
+local function ReassertCDMHideRequests()
+  local db = ns.API.GetDB and ns.API.GetDB()
+  if not db or not db.bars then return end
+
+  for barNum = 1, 30 do
+    local bc = db.bars[barNum]
+    local wants = bc and bc.tracking and bc.tracking.enabled
+                  and bc.behavior and bc.behavior.hideBuffIcon
+                  and BarShownInCurrentSpec(bc)
+    if wants then
+      -- Prefer the resolved cooldownID (cross-spec alternates), else the configured
+      -- primary — exactly what the hide block registers.
+      local st = ns.API.GetBarState and ns.API.GetBarState(barNum)
+      local cdID = (st and st.cooldownID) or bc.tracking.cooldownID
+      if cdID and type(cdID) == "number" and cdID > 0 then
+        RegisterCDMHideRequest(barNum, cdID)
+      end
+    else
+      -- Bar no longer wants to hide (disabled / toggled off / wrong spec): drop its
+      -- request and re-show the freed frame if nothing else still hides it.
+      local freed = UnregisterCDMHideRequest(barNum)
+      if freed and not AnyCDMHideRequestForCD(freed, barNum) then
+        local f = FindCDMFrameForCooldownID(freed)
+        if f then AllowCDMFrameVisible(f) end
+      end
+    end
+  end
+
+  -- Re-show any frame we still have hidden whose cooldownID NO bar requests anymore
+  -- (a bar's resolved cooldownID flipped and orphaned the old icon). Without this
+  -- the old Blizzard icon would stay stuck hidden until reload/spec change. Snapshot
+  -- first — AllowCDMFrameVisible mutates hiddenCDMFrames via CleanupFrameHidingState.
+  local orphans
+  for frame, cdID in pairs(hiddenCDMFrames) do
+    if not (cdID and cdmHideRequestsByCD[cdID]) then
+      orphans = orphans or {}
+      orphans[#orphans + 1] = frame
+    end
+  end
+  if orphans then
+    for _, frame in ipairs(orphans) do
+      AllowCDMFrameVisible(frame)
+    end
+  end
+
+  -- Hide the frame currently bound to each requested cooldownID, wherever it lives:
+  -- a standard CDM viewer, a CDMGroups container, OR a reparented FREE ICON.
+  -- CRITICAL: use FindCDMFrameForCooldownID (which checks group members + free
+  -- icons + viewers), NOT a BuffBar/BuffIconCooldownViewer children scan. Free and
+  -- grouped icons are reparented OUT of those viewers, so a children scan misses
+  -- them — which is exactly why a free-icon buff stayed visible on reload until
+  -- combat re-bound it (RefreshData -> SetCooldownID -> HideCDMFrameIfRequested).
+  -- Once ForceHideCDMFrame runs, its Show/SetShown hooks keep it hidden against
+  -- any later show (including Core's own restore step and CDM refreshes).
+  -- EVERY bound frame, not the first hit: CDM can carry one cooldownID on a
+  -- bar-viewer item and an icon-viewer item at the same time.
+  for cdID in pairs(cdmHideRequestsByCD) do
+    for _, f in ipairs(FindAllCDMFramesForCooldownID(cdID)) do
+      if not hiddenCDMFrames[f] then
+        ForceHideCDMFrame(f, cdID)
+      end
+    end
+  end
+
+  -- SAFETY NET (Arc's ask on the Ironfur report): a viewer child that CDM
+  -- released (no cooldownID) but that is still SHOWN, and that a bar last
+  -- hid for a cooldownID it still wants hidden, is a ghost - put it down.
+  -- Plain Hide, no flags and no state: CDM lays out only bound items and
+  -- Shows a pool frame itself when it rebinds it, so nothing here can keep
+  -- a legit item down.
+  for _, vName in ipairs({"BuffIconCooldownViewer", "BuffBarCooldownViewer",
+                          "CooldownIconCooldownViewer", "CooldownBarCooldownViewer"}) do
+    local viewer = _G[vName]
+    if viewer then
+      for _, child in ipairs({viewer:GetChildren()}) do
+        local lastCd = child._arcBarHideLastCdID
+        if lastCd and cdmHideRequestsByCD[lastCd] and not hiddenCDMFrames[child]
+          and not GetFrameCooldownID(child) and child:IsShown() then
+          child:Hide()
+        end
+      end
+    end
+  end
+end
+ns.API.ReassertCDMHideRequests = ReassertCDMHideRequests
+
+-- Release all hidden CDM frame tracking for spec change.
+-- CDM will manage its own frame visibility during the transition;
+-- we just clean our bookkeeping without calling frame:Show() on
+-- frames that may already be cleared/recycled by CDM (prevents
+-- empty shell bars from becoming visible).
+local function ClearAllHiddenCDMFramesForSpecChange()
+  for frame in pairs(hiddenCDMFrames) do
+    frame._arcHiddenByBar = nil
+    frame._arcHiddenByBarCdID = nil
+    if hiddenByBarOverlays[frame] then
+      hiddenByBarOverlays[frame]:Hide()
+      hiddenByBarOverlays[frame] = nil
+    end
+  end
+  wipe(hiddenCDMFrames)
+  wipe(hiddenCDMFramesByCD)
+  wipe(cdmHideRequestsByCD)
+end
+-- Expose internal tables for ArcUI_Debugger OverlayInspector (accessed via ArcUI_NS)
+ns.API._hiddenCDMFrames = hiddenCDMFrames
+ns.API._hiddenByBarOverlays = hiddenByBarOverlays
+-- INTENT table (which cooldownIDs bars want hidden) — exposed so the Frame
+-- Inspector can diff intent vs reality when the overlays misbehave.
+ns.API._cdmHideRequestsByCD = cdmHideRequestsByCD
+ns.API._GetFrameCooldownID = GetFrameCooldownID
+ns.API._FindCDMFrameForCooldownID = FindCDMFrameForCooldownID
+
+-- Now define ClearBarState (needs AllowCDMFrameVisible)
+ClearBarState = function(barNumber)
+  local state = barStates[barNumber]
+  if state then
+    -- Unregister this bar's CDM hide request
+    local wasHidingCD = UnregisterCDMHideRequest(barNumber)
+    
+    -- Only restore CDM frame visibility if no other bar is still hiding that cooldownID
+    if state.cachedFrame then
+      local cdID = wasHidingCD or GetFrameCooldownID(state.cachedFrame)
+      if not AnyCDMHideRequestForCD(cdID, barNumber) then
+        AllowCDMFrameVisible(state.cachedFrame)
+      end
+    end
+    if state.cachedBarFrame then
+      local cdID = wasHidingCD or GetFrameCooldownID(state.cachedBarFrame)
+      if not AnyCDMHideRequestForCD(cdID, barNumber) then
+        AllowCDMFrameVisible(state.cachedBarFrame)
+      end
+    end
+    -- Drop this bar from the auraInstanceID→bar reverse map.
+    SetBarAuraMapping(barNumber, state, nil, nil)
+  end
+  barStates[barNumber] = nil
 end
 
 local function IsOptionsOpen()
-  local AceConfigDialog = LibStub and LibStub("AceConfigDialog-3.0", true)
-  if AceConfigDialog and AceConfigDialog.OpenFrames then
-    for appName, _ in pairs(AceConfigDialog.OpenFrames) do
-      if appName == "ArcUI" then return true end
-    end
-  end
-  return false
+  return ns.optionsPanelOpen
 end
 
--- ===================================================================
--- CUSTOM CAST TRACKING SYSTEM
--- ===================================================================
-local customBarStates = {}
-
-local function GetCustomBarState(barNumber)
-  if not customBarStates[barNumber] then
-    customBarStates[barNumber] = { stacks = 0, expirationTime = 0, active = false }
-  end
-  return customBarStates[barNumber]
-end
-
-local function UpdateCustomBarDisplay(barNumber)
-  local barConfig = ns.API.GetBarConfig(barNumber)
-  if not barConfig or not barConfig.tracking.customEnabled then return end
-  
-  local state = GetCustomBarState(barNumber)
-  local currentTime = GetTime()
-  
-  if state.expirationTime > 0 and currentTime >= state.expirationTime then
-    state.stacks = 0
-    state.active = false
-    state.expirationTime = 0
-  end
-  
-  local remainingDuration = 0
-  if state.active and state.expirationTime > 0 then
-    remainingDuration = state.expirationTime - currentTime
-    if remainingDuration < 0 then remainingDuration = 0 end
-  end
-  
-  local iconTexture = nil
-  local customSpellID = barConfig.tracking.customSpellID
-  if customSpellID and customSpellID > 0 then
-    iconTexture = C_Spell.GetSpellTexture(customSpellID)
-  end
-  
-  if ns.Display and ns.Display.UpdateCustomBar then
-    local maxStacks = barConfig.tracking.customMaxStacks or 10
-    ns.Display.UpdateCustomBar(barNumber, state.stacks, maxStacks, state.active, remainingDuration, iconTexture)
-  elseif ns.Display and ns.Display.UpdateBar then
-    local maxStacks = barConfig.tracking.customMaxStacks or 10
-    ns.Display.UpdateBar(barNumber, state.stacks, maxStacks, state.active, nil, iconTexture)
-  end
-end
-
-local function ProcessCustomCast(spellID)
-  local db = ns.API.GetDB()
-  if not db or not db.bars then return end
-  
-  for barNum = 1, 30 do
-    local barConfig = db.bars[barNum]
-    if barConfig and barConfig.tracking and barConfig.tracking.customEnabled then
-      local customSpellID = barConfig.tracking.customSpellID
-      if customSpellID and customSpellID == spellID then
-        local state = GetCustomBarState(barNum)
-        local tracking = barConfig.tracking
-        
-        local stacksPerCast = tracking.customStacksPerCast or 1
-        local maxStacks = tracking.customMaxStacks or 10
-        local duration = tracking.customDuration or 10
-        local refreshMode = tracking.customRefreshMode or "add"
-        
-        if refreshMode == "refresh" then
-          state.stacks = stacksPerCast
-        else
-          state.stacks = math.min(state.stacks + stacksPerCast, maxStacks)
-        end
-        
-        state.expirationTime = GetTime() + duration
-        state.active = true
-        UpdateCustomBarDisplay(barNum)
-      end
-    end
-  end
-end
-
-local customBarTicker = nil
-
-local function StartCustomBarTicker()
-  if customBarTicker then return end
-  -- PERFORMANCE TEST: Changed from 0.2s to 0.5s (2/sec instead of 5/sec)
-  customBarTicker = C_Timer.NewTicker(0.5, function()
-    local db = ns.API.GetDB()
-    if not db or not db.bars then return end
-    
-    local hasActiveCustomBars = false
-    for barNum = 1, 30 do
-      local barConfig = db.bars[barNum]
-      if barConfig and barConfig.tracking and barConfig.tracking.customEnabled then
-        local state = GetCustomBarState(barNum)
-        if state.active then
-          hasActiveCustomBars = true
-          UpdateCustomBarDisplay(barNum)
-        end
-      end
-    end
-    
-    if not hasActiveCustomBars then
-      if customBarTicker then
-        customBarTicker:Cancel()
-        customBarTicker = nil
-      end
-    end
-  end)
-end
-
-local customEventFrame = CreateFrame("Frame")
-customEventFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-customEventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
-  if event == "UNIT_SPELLCAST_SUCCEEDED" and unit == "player" then
-    ProcessCustomCast(spellID)
-    StartCustomBarTicker()
-  end
-end)
-
-function ns.API.TriggerCustomCast(spellID)
-  ProcessCustomCast(spellID)
-  StartCustomBarTicker()
-end
 
 -- ===================================================================
 -- DURATION BAR TICKER
 -- ===================================================================
-local durationBarTicker = nil
+ns.API.StartDurationBarTicker = function() end  -- no-op, kept for any external callers
+ns.API.StopDurationBarTicker = function() end
 
-local function UpdateDurationBars()
-  local db = ns.API.GetDB()
-  if not db or not db.bars then return end
-  
-  local hasActiveDurationBars = false
-  for barNum = 1, 30 do
-    local barConfig = db.bars[barNum]
-    if barConfig and barConfig.tracking and barConfig.tracking.enabled then
-      -- Update if:
-      -- 1. Duration bar mode (useDurationBar = true), OR
-      -- 2. Stack bar with showDuration (any source type), OR
-      -- 3. Cooldown charge bar with showDuration (needs polling for cooldown countdown), OR
-      -- 4. Any bar with trackedSpellID set (needs polling for correct duration), OR
-      -- 5. Icon with iconShowDuration enabled (note: different from bar's showDuration!)
-      local trackedSpellID = barConfig.tracking.trackedSpellID
-      local hasTrackedSpell = trackedSpellID and trackedSpellID > 0
-      local isIconWithDuration = barConfig.display.displayType == "icon" and barConfig.display.iconShowDuration
-      local isBarWithDuration = barConfig.display.displayType == "bar" and barConfig.display.showDuration
-      
-      local needsPolling = barConfig.tracking.useDurationBar or 
-                           isBarWithDuration or
-                           (barConfig.tracking.trackType == "cooldownCharge" and barConfig.display.showDuration) or
-                           hasTrackedSpell or
-                           isIconWithDuration
-      if needsPolling then
-        local state = GetBarState(barNum)
-        local trackType = barConfig.tracking.trackType
-        
-        -- CooldownCharge bars: always update and keep ticker alive
-        if trackType == "cooldownCharge" then
-          hasActiveDurationBars = true
-          UpdateBarBuffInfo(barNum)
-        elseif state.active or hasTrackedSpell then
-          -- Also keep polling if trackedSpellID is set (might need to re-cache)
-          hasActiveDurationBars = true
-          UpdateBarBuffInfo(barNum)
-        end
-      end
-    end
-  end
-  return hasActiveDurationBars
-end
-
-local function StartDurationBarTicker()
-  if durationBarTicker then return end
-  -- PERFORMANCE TEST: Changed from 0.12s to 0.5s (2/sec instead of 8/sec)
-  durationBarTicker = C_Timer.NewTicker(0.5, function()
-    local hasActive = UpdateDurationBars()
-    if not hasActive then
-      if durationBarTicker then
-        durationBarTicker:Cancel()
-        durationBarTicker = nil
-      end
-    end
-  end)
-end
-
-local function StopDurationBarTicker()
-  if durationBarTicker then
-    durationBarTicker:Cancel()
-    durationBarTicker = nil
-  end
-end
-
-ns.API.StartDurationBarTicker = StartDurationBarTicker
-ns.API.StopDurationBarTicker = StopDurationBarTicker
-
-function ns.API.ResetCustomBar(barNumber)
-  local state = GetCustomBarState(barNumber)
-  state.stacks = 0
-  state.expirationTime = 0
-  state.active = false
-  UpdateCustomBarDisplay(barNumber)
-end
-
-function ns.API.GetCustomBarState(barNumber)
-  return GetCustomBarState(barNumber)
-end
 
 -- ===================================================================
 -- DATABASE ACCESS
@@ -849,6 +1880,17 @@ end
 
 function ns.API.GetGlobalDB()
   return ns.db and ns.db.global
+end
+
+-- Returns the DB table that owns the ACTIVE castbar config (.castbars): the account-wide
+-- global table when shared-castbar mode is on, otherwise this character's own. Single
+-- chokepoint so the castbar runtime, options, import/export and skin auto-switch all
+-- resolve to the same store.
+function ns.API.GetCastbarStore()
+  if ns.db and ns.db.global and ns.db.global.castbarShared then
+    return ns.db.global
+  end
+  return ns.db and ns.db.char
 end
 
 -- ===================================================================
@@ -1016,114 +2058,96 @@ local function GetAllBarFrames()
   return allFrames, nil
 end
 
--- Get cooldown frames from Essential and Utility viewers (for cooldown charge tracking)
-local function GetAllCooldownFrames()
-  local allFrames = {}
-  local seenFrames = {}
-  local seenCdIDs = {}
-  
-  -- Essential cooldowns
-  local essential = _G["EssentialCooldownViewer"]
-  if essential then
-    local children = {essential:GetChildren()}
-    for _, child in ipairs(children) do
-      local cdID = child.cooldownID
-      -- Handle both numeric CDM IDs and string Arc Aura IDs
-      local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-      if isValidCdID then
-        table.insert(allFrames, child)
-        seenFrames[child] = true
-        seenCdIDs[cdID] = true
+
+-- ===================================================================
+-- CACHED cooldownID → FRAME INDEX  (v3.7.2 aura-engine rework)
+-- ===================================================================
+-- Replaces the per-call GetChildren scans in FindBuffFrameByCooldownID /
+-- FindBarFrameByCooldownID and the O(bars × frames) rescans inside
+-- ValidateAllBarTracking with O(1) lookups. Built ONCE per invalidation from a
+-- single pass over the buff/bar frame collectors (+ grouped frames), and
+-- rebuilt lazily only when marked dirty by an actual frame change:
+--   • FrameController SetCooldownID/ClearCooldownID rebinds
+--   • PLAYER_SPECIALIZATION_CHANGED
+--   • COOLDOWN_VIEWER_DATA_LOADED
+--   • ScanAllCDMIcons completion
+-- Frame-recycle safe: every consumer re-verifies frame.cooldownID == expected
+-- (non-secret) before trusting an indexed frame, since CDM pools frames.
+local cdIndex = {}          -- [cooldownID] = { icon = frame, bar = frame }
+local cdIndexDirty = true
+
+local function RebuildCDMIndex()
+  wipe(cdIndex)
+  -- Icon-side frames (BuffIconCooldownViewer + detached/enhanced/free)
+  local iconFrames = GetAllBuffFrames()
+  if iconFrames then
+    for _, frame in ipairs(iconFrames) do
+      local cdID = GetFrameCooldownID(frame)
+      if cdID then
+        local e = cdIndex[cdID]; if not e then e = {}; cdIndex[cdID] = e end
+        e.icon = frame
       end
     end
   end
-  
-  -- Utility cooldowns
-  local utility = _G["UtilityCooldownViewer"]
-  if utility then
-    local children = {utility:GetChildren()}
-    for _, child in ipairs(children) do
-      local cdID = child.cooldownID
-      -- Handle both numeric CDM IDs and string Arc Aura IDs
-      local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-      if isValidCdID and not seenFrames[child] then
-        table.insert(allFrames, child)
-        seenFrames[child] = true
-        seenCdIDs[cdID] = true
+  -- Bar-side frames (BuffBarCooldownViewer + detached/enhanced)
+  local barFrames = GetAllBarFrames()
+  if barFrames then
+    for _, frame in ipairs(barFrames) do
+      local cdID = GetFrameCooldownID(frame)
+      if cdID then
+        local e = cdIndex[cdID]; if not e then e = {}; cdIndex[cdID] = e end
+        e.bar = frame
       end
     end
   end
-  
-  -- Include detached frames (reparented to UIParent for free positioning)
-  if ns.CDMEnhance and ns.CDMEnhance.GetDetachedFrames then
-    local detached = ns.CDMEnhance.GetDetachedFrames()
-    for cdID, data in pairs(detached) do
-      if data.frame and not seenFrames[data.frame] then
-        if data.viewerType == "cooldown" then
-          -- Check if originally from EssentialCooldownViewer
-          if data.viewerName == "EssentialCooldownViewer" or data.frame._arcOriginalParent == essential then
-            table.insert(allFrames, data.frame)
-            seenFrames[data.frame] = true
-            seenCdIDs[cdID] = true
-          end
-        elseif data.viewerType == "utility" then
-          -- Check if originally from UtilityCooldownViewer
-          if data.viewerName == "UtilityCooldownViewer" or data.frame._arcOriginalParent == utility then
-            table.insert(allFrames, data.frame)
-            seenFrames[data.frame] = true
-            seenCdIDs[cdID] = true
+  -- Grouped frames (reparented into CDMGroups containers); may be either kind.
+  if ns.CDMGroups and ns.CDMGroups.GetAllGroupedFrames then
+    local grouped = ns.CDMGroups.GetAllGroupedFrames()
+    if grouped then
+      for cdID, data in pairs(grouped) do
+        if data.frame then
+          local e = cdIndex[cdID]; if not e then e = {}; cdIndex[cdID] = e end
+          if data.viewerType == "bar" then
+            if not e.bar then e.bar = data.frame end
+          else
+            if not e.icon then e.icon = data.frame end
           end
         end
       end
     end
   end
-  
-  -- FALLBACK: Search enhancedFrames for any cooldown/utility frames we might have missed
-  if ns.CDMEnhance then
-    local enhancedFrames = ns.CDMEnhance.GetEnhancedFrames and ns.CDMEnhance.GetEnhancedFrames()
-    if enhancedFrames then
-      for cdID, data in pairs(enhancedFrames) do
-        if (data.viewerType == "cooldown" or data.viewerType == "utility") and data.frame and not seenFrames[data.frame] then
-          -- CRITICAL: Use cdID (the key) not frame.cooldownID
-          -- Handle both numeric CDM IDs and string Arc Aura IDs
-          local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-          if isValidCdID and not seenCdIDs[cdID] then
-            table.insert(allFrames, data.frame)
-            seenFrames[data.frame] = true
-            seenCdIDs[cdID] = true
-          end
-        end
-      end
-    end
-    
-    -- Also check freePositionFrames
-    local freeFrames = ns.CDMEnhance.GetFreePositionFrames and ns.CDMEnhance.GetFreePositionFrames()
-    if freeFrames then
-      for cdID, frame in pairs(freeFrames) do
-        if frame and not seenFrames[frame] then
-          local frameCdID = frame.cooldownID
-          -- Verify it's a cooldown/utility frame
-          local origParent = frame._arcOriginalParent
-          local origParentName = origParent and origParent:GetName()
-          if origParentName == "EssentialCooldownViewer" or origParentName == "UtilityCooldownViewer" then
-            -- Handle both numeric CDM IDs and string Arc Aura IDs
-            local isValidCdID = frameCdID and ((type(frameCdID) == "number" and frameCdID > 0) or type(frameCdID) == "string")
-            if isValidCdID and not seenCdIDs[frameCdID] then
-              table.insert(allFrames, frame)
-              seenFrames[frame] = true
-              seenCdIDs[frameCdID] = true
-            end
-          end
-        end
-      end
-    end
-  end
-  
-  return allFrames
+  cdIndexDirty = false
 end
+
+local function EnsureCDMIndex()
+  if cdIndexDirty then RebuildCDMIndex() end
+end
+
+local function InvalidateCDMIndex()
+  cdIndexDirty = true
+end
+ns.API.InvalidateCDMIndex = InvalidateCDMIndex
+
+-- Self-heal helpers: when a fallback scan finds a frame the index missed
+-- (timing), record it so the next lookup is O(1) without a full rebuild.
+local function StoreBarIndex(cdID, frame)
+  if frame then local e = cdIndex[cdID]; if not e then e = {}; cdIndex[cdID] = e end; e.bar = frame end
+  return frame
+end
+local function StoreIconIndex(cdID, frame)
+  if frame then local e = cdIndex[cdID]; if not e then e = {}; cdIndex[cdID] = e end; e.icon = frame end
+  return frame
+end
+
 
 local function FindBarFrameByCooldownID(cooldownID)
   if not cooldownID then return nil end
+  -- O(1) fast path via the cached index (recycle-verified).
+  EnsureCDMIndex()
+  local ent = cdIndex[cooldownID]
+  if ent and ent.bar and GetFrameCooldownID(ent.bar) == cooldownID then
+    return ent.bar
+  end
   local frames, err = GetAllBarFrames()
   if err then return nil end
   for _, frame in ipairs(frames) do
@@ -1135,9 +2159,9 @@ local function FindBarFrameByCooldownID(cooldownID)
     if not frameCdID and frame.Icon and frame.Icon.cooldownID then
       frameCdID = frame.Icon.cooldownID
     end
-    if frameCdID == cooldownID then return frame end
+    if frameCdID == cooldownID then return StoreBarIndex(cooldownID, frame) end
   end
-  
+
   -- FALLBACK: Direct scan of BuffBarCooldownViewer
   local viewer = _G["BuffBarCooldownViewer"]
   if viewer then
@@ -1150,24 +2174,31 @@ local function FindBarFrameByCooldownID(cooldownID)
       if not frameCdID and child.Icon and child.Icon.cooldownID then
         frameCdID = child.Icon.cooldownID
       end
-      if frameCdID == cooldownID then return child end
+      if frameCdID == cooldownID then return StoreBarIndex(cooldownID, child) end
     end
   end
-  
+
   return nil
 end
 
 local function FindBuffFrameByCooldownID(cooldownID)
   if not cooldownID then return nil end
-  
+
+  -- O(1) fast path via the cached index (recycle-verified).
+  EnsureCDMIndex()
+  local ent = cdIndex[cooldownID]
+  if ent and ent.icon and GetFrameCooldownID(ent.icon) == cooldownID then
+    return ent.icon
+  end
+
   -- SIMPLE: Use CDMEnhance.FindFrameByCooldownID if available
   if ns.CDMEnhance and ns.CDMEnhance.FindFrameByCooldownID then
     local frame, vType, viewerName = ns.CDMEnhance.FindFrameByCooldownID(cooldownID, "aura")
     if frame and frame.cooldownID == cooldownID then
-      return frame
+      return StoreIconIndex(cooldownID, frame)
     end
   end
-  
+
   -- Scan BuffIconCooldownViewer children
   local viewer = _G["BuffIconCooldownViewer"]
   if viewer then
@@ -1177,57 +2208,204 @@ local function FindBuffFrameByCooldownID(cooldownID)
       if not frameCdID and child.cooldownInfo then
         frameCdID = child.cooldownInfo.cooldownID
       end
-      if frameCdID == cooldownID then return child end
+      if frameCdID == cooldownID then return StoreIconIndex(cooldownID, child) end
     end
   end
-  
+
   -- Check enhanced frames (includes detached ones)
   if ns.CDMEnhance then
     local enhancedFrames = ns.CDMEnhance.GetEnhancedFrames and ns.CDMEnhance.GetEnhancedFrames()
     if enhancedFrames then
-      -- First: Direct key lookup (O(1)) - enhancedFrames is keyed by cooldownID
+      -- Direct key lookup - verify frame's actual cooldownID matches (frame may be recycled)
       local data = enhancedFrames[cooldownID]
       if data and data.frame then
-        return data.frame
+        local frameCdID = data.frame.cooldownID
+        if not frameCdID and data.frame.cooldownInfo then
+          frameCdID = data.frame.cooldownInfo.cooldownID
+        end
+        if frameCdID == cooldownID then
+          return StoreIconIndex(cooldownID, data.frame)
+        end
       end
-      
+
       -- Fallback: Scan all frames checking frame.cooldownID property
       for cdID, frameData in pairs(enhancedFrames) do
         if frameData.frame and frameData.frame.cooldownID == cooldownID then
-          return frameData.frame
+          return StoreIconIndex(cooldownID, frameData.frame)
         end
       end
     end
   end
-  
+
   -- Scan CDMGroups containers (frames reparented for grouping)
   if ns.CDMGroups and ns.CDMGroups.GetAllGroupedFrames then
     local groupedFrames = ns.CDMGroups.GetAllGroupedFrames()
     if groupedFrames then
       local data = groupedFrames[cooldownID]
       if data and data.frame then
-        return data.frame
+        local frameCdID = data.frame.cooldownID
+        if not frameCdID and data.frame.cooldownInfo then
+          frameCdID = data.frame.cooldownInfo.cooldownID
+        end
+        if frameCdID == cooldownID then
+          return StoreIconIndex(cooldownID, data.frame)
+        end
       end
     end
   end
-  
+
   return nil
 end
 
--- Find cooldown frame from Essential/Utility viewers by cooldownID
-local function FindCooldownFrameByCooldownID(cooldownID)
-  if not cooldownID then return nil end
-  local frames = GetAllCooldownFrames()
-  for _, frame in ipairs(frames) do
-    if frame.cooldownID == cooldownID then return frame end
+
+-- 12.1 (PTR4): the instance-id C_UnitAuras APIs (GetAuraDataByAuraInstanceID / GetAuraDuration /
+-- GetAuraApplicationDisplayCount / GetUnitAuraInstanceIDs) all THROW "Auras cannot be accessed
+-- when secret while tainted" if the UNIT carries ANY secret aura -- EVEN when reading a NON-secret
+-- aura on it. Secrecy is PER-AURA (Blizzard whitelists some, e.g. Maelstrom Weapon), but the block
+-- is UNIT-WIDE: reading whitelisted MSW still throws while the same unit also has a secret aura
+-- (e.g. Crash Lightning). And NO C_UnitAuras call can detect the state (they all throw). Two
+-- non-throwing signals, OR'd:
+--   (1) SCAN the CDM aura frames for the unit: any active frame whose auraInstanceID is SECRET
+--       means the unit has a secret aura. Pure field reads -> never throw; immediate (works at
+--       login before any UNIT_AURA). Catches CDM-tracked secret auras and self-clears when gone.
+--   (2) STICKY flag set from a secret UNIT_AURA payload -> catches secret auras with no CDM frame
+--       (and target auras). Set-true-only (a non-secret partial update must NOT clear it); wiped
+--       on combat-end / zone via ns.API.ClearAuraSecrecyCache.
+-- Default false -> inert on live (no secret auras -> both signals false -> reads pass through).
+local AURA_VIEWERS_FOR_SECRECY = { "BuffIconCooldownViewer", "BuffBarCooldownViewer" }
+local aurasSecretSticky = {}                       -- [unit] = true (sticky within combat/zone)
+local _scanSecretCache, _scanSecretStamp = {}, {}  -- [unit] -> bool, GetTime()
+local _rawReadCount = 0                             -- DIAG: how many times a raw aura read actually executed
+local function ScanUnitHasSecretAura(unit)
+  for _, vname in ipairs(AURA_VIEWERS_FOR_SECRECY) do
+    local viewer = _G[vname]
+    local pool = viewer and viewer.itemFramePool
+    if pool and pool.EnumerateActive then
+      for f in pool:EnumerateActive() do
+        local aiid = f.auraInstanceID
+        if aiid ~= nil and (f.auraDataUnit or "player") == unit
+           and issecretvalue and issecretvalue(aiid) then
+          return true
+        end
+      end
+    end
   end
+  return false
+end
+-- The engine puts aura access into "secret mode" whenever the unit is restricted -- which is true
+-- even at login/setup with NO secret aura currently active (e.g. the six RestrictionsForced CVars,
+-- or a real M+/instance/encounter/PvP context). In that mode the instance-id APIs throw regardless
+-- of the specific aura. The forced-test CVars are readable (non-secret) so we check them directly;
+-- this catches the login-before-first-UNIT_AURA window the scan/sticky can't. (Real restrictions
+-- don't set these CVars -> covered by the scan + sticky once auras/UNIT_AURA arrive.)
+local RESTRICTION_CVARS = {
+  "addonCombatRestrictionsForced", "addonChallengeModeRestrictionsForced",
+  "addonEncounterRestrictionsForced", "addonMapRestrictionsForced", "addonPvPMatchRestrictionsForced",
+}
+local function ForcedRestriction()
+  local get = C_CVar and C_CVar.GetCVar
+  if not get then return false end
+  for i = 1, #RESTRICTION_CVARS do
+    if get(RESTRICTION_CVARS[i]) == "1" then return true end
+  end
+  return false
+end
+-- 120100 = 12.1. STOP-GAP: no fully-reliable non-throwing per-call secrecy signal has held up -- a
+-- SYNCHRONOUS action-button read (UseAction -> UpdateGroupVisibility -> RefreshDisplay) beats the
+-- scan/sticky/UNIT_AURA before any signal materializes -- so on 12.1 conservatively treat auras as
+-- ALWAYS secret: every instance-id aura read is skipped -> zero crashes. Value-derived aura features
+-- are off on 12.1 (they cannot work under secrecy anyway) until the sanctioned AuraContainer rework
+-- lands. Inert on 12.0.x.
+-- HISTORY: this was previously OR'd with (Enum.ForbiddenAspect ~= nil) as a "version-proof" 12.1
+-- marker, on the belief that the enum was 12.1-only. It was NOT -- Blizzard seeded it on live 12.0.7
+-- (present on 12.0.7.68453, absent from the earlier 68275 UI-source dump that was checked), so it
+-- flagged live as 12.1 and blanked every stack/duration display. Interface version is the honest gate.
+-- 12.1 (Midnight) = interface 120100. Detect strictly by interface version.
+-- Do NOT also test Enum.ForbiddenAspect: that enum was seeded on LIVE 12.0.7 as
+-- 12.1 groundwork, so testing for it flagged live clients as 12.1 -> AurasSecret
+-- returned true for every unit -> every stack/duration secret-gate blanked out on
+-- live (icons showed, stacks/counts did not). Interface version is the reliable gate.
+local IS_121 = (tonumber((select(4, GetBuildInfo()))) or 0) >= 120100
+-- On-demand diagnostic (/arcsec) + one-shot on first call: prints the raw secrecy signals so
+-- detection can be checked against ground truth instead of guessed.
+local function DumpAuraSecrecy()
+  local g = C_CVar and C_CVar.GetCVar
+  local function cv(n) return (g and tostring(g(n))) or "?" end
+  print(("|cffff8800[ArcSecDbg BUILD=trip4]|r iface=%s IS_121=%s ForbiddenAspect=%s rawReads=%d | forcedCVar=%s (combat=%s mplus=%s map=%s enc=%s pvp=%s) | sticky.player=%s scan.player=%s"):format(
+    tostring(tonumber((select(4, GetBuildInfo())))), tostring(IS_121),
+    tostring(Enum and Enum.ForbiddenAspect ~= nil), _rawReadCount, tostring(ForcedRestriction()),
+    cv("addonCombatRestrictionsForced"), cv("addonChallengeModeRestrictionsForced"), cv("addonMapRestrictionsForced"),
+    cv("addonEncounterRestrictionsForced"), cv("addonPvPMatchRestrictionsForced"),
+    tostring(aurasSecretSticky.player), tostring(ScanUnitHasSecretAura("player"))))
+end
+local function AurasSecret(unit)
+  unit = unit or "player"
+  -- The ONLY environment where the C_UnitAuras aura APIs actually THROW is 12.1 (they
+  -- blanket-throw "cannot be accessed when secret while tainted"). On live 12.0.x those same
+  -- calls return secret-SAFE values, and every AurasSecret gate feeds the result only to a safe
+  -- sink (SetText / SetTimerDuration / SetAlpha), never a compare -- so on live they must run and
+  -- DISPLAY (a secret stack/duration is still showable). Gating on live-secrecy (the old
+  -- sticky/scan/forced paths) wrongly blanked displayable stacks/durations in M+ -- the "lost
+  -- functionality on live" regression. So the gate is 12.1-only. The sticky/scan/forced signals
+  -- are kept (populated by NoteUnitAuraSecrecy / used by the /arcsec dump) for diagnostics only.
+  return IS_121
+end
+local function NoteUnitAuraSecrecy(unit, updateInfo)
+  -- Set-true-only: a non-secret partial update (e.g. an MSW stack tick) must not clear a unit that
+  -- still has a secret aura. The sticky is cleared on combat-end/zone instead.
+  if unit and updateInfo and issecretvalue and issecretvalue(updateInfo.isFullUpdate) then
+    aurasSecretSticky[unit] = true
+  end
+end
+ns.API = ns.API or {}
+ns.API.AurasSecret = AurasSecret
+ns.API.IS_121 = IS_121   -- true on a 12.1 client (Midnight); used to disable secret-broken options
+ns.API.NoteUnitAuraSecrecy = NoteUnitAuraSecrecy
+ns.API.DumpAuraSecrecy = DumpAuraSecrecy
+ns.API.ClearAuraSecrecyCache = function() wipe(aurasSecretSticky); wipe(_scanSecretCache); wipe(_scanSecretStamp) end
+SLASH_ARCSEC1 = "/arcsec"
+SlashCmdList["ARCSEC"] = function() DumpAuraSecrecy() end
+
+-- Secret-safe wrappers: skip the read entirely when the unit's auras are secret (the API would
+-- throw). All C_UnitAuras.GetAuraDataByAuraInstanceID / GetAuraDurationRemaining CALL sites in
+-- this file route through these (existence-checks untouched).
+local _C_GetAuraData   = C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID
+local _C_GetAuraDurRem  = C_UnitAuras and C_UnitAuras.GetAuraDurationRemaining
+local function SafeGetAuraData(unit, aiid)
+  if aiid == nil or AurasSecret(unit) then return nil end
+  _rawReadCount = _rawReadCount + 1
+  return _C_GetAuraData and _C_GetAuraData(unit, aiid)
+end
+local function SafeGetAuraDurationRemaining(unit, aiid)
+  if aiid == nil or AurasSecret(unit) then return nil end
+  _rawReadCount = _rawReadCount + 1
+  return _C_GetAuraDurRem and _C_GetAuraDurRem(unit, aiid)
+end
+
+-- 12.1 STACK-BAR SWITCH-OVER. When the unit's auras are secret, SafeGetAuraData returns nil
+-- (the C_UnitAuras read would throw). The CDM frame still holds a NON-secret auraDataCached
+-- table for the aura it is CURRENTLY showing: its .applications is a SECRET number that is
+-- safe to feed StatusBar:SetValue, and .icon a secret safe for SetTexture. Returning it lets
+-- stack bars keep working (with a user-set max) on 12.1. This is the SAME kind of secret the
+-- Core->Display pipeline already carries on live in M+ (applications is SecretWhenUnitAura-
+-- Restricted there too), so nothing downstream needs to change -- only the source.
+-- ONLY valid at call sites reading the frame's OWN current aura (aiid == frame.auraInstanceID);
+-- auraDataCached reflects the frame's shown aura, not an arbitrary cached/cross-spell aiid.
+-- Live (IS_121 false): the cached branch is dead code -> behaviour identical to SafeGetAuraData.
+local function SafeGetFrameAuraData(frame, unit, aiid)
+  local d = SafeGetAuraData(unit, aiid)
+  if d then return d end
+  if IS_121 and frame and frame.auraDataCached ~= nil then return frame.auraDataCached end
   return nil
 end
 
 local function GetBuffStacks(frame, unit)
-  if not frame or not frame.auraInstanceID then return 0 end
+  if not frame or not HasAuraInstanceID(frame.auraInstanceID) then return 0 end
+  -- 12.1: GetAuraDataByAuraInstanceID Lua-errors when auras are secret (a secret id is that
+  -- signal). HasAuraInstanceID returns TRUE for secret, so this extra guard is required. Inert on live.
+  if issecretvalue and issecretvalue(frame.auraInstanceID) then return 0 end
   unit = unit or "player"
-  local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, frame.auraInstanceID)
+  local auraData = SafeGetAuraData(unit, frame.auraInstanceID)
   if not auraData then return 0 end
   return auraData.applications or 0
 end
@@ -1235,14 +2413,17 @@ end
 -- Auto-detect which unit has the aura and return data + unit
 -- Tries player first (buffs), then target (debuffs)
 local function GetAuraDataAutoUnit(auraInstanceID)
-  if not auraInstanceID then return nil, nil end
-  
+  if not HasAuraInstanceID(auraInstanceID) then return nil, nil end
+  -- 12.1: GetAuraDataByAuraInstanceID Lua-errors when auras are secret; a secret id is that
+  -- signal (HasAuraInstanceID returns TRUE for secret). Inert on live.
+  if issecretvalue and issecretvalue(auraInstanceID) then return nil, nil end
+
   -- Try player first (most common for buffs)
-  local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("player", auraInstanceID)
+  local auraData = SafeGetAuraData("player", auraInstanceID)
   if auraData then return auraData, "player" end
   
   -- Try target (for debuffs)
-  auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("target", auraInstanceID)
+  auraData = SafeGetAuraData("target", auraInstanceID)
   if auraData then return auraData, "target" end
   
   return nil, nil
@@ -1274,10 +2455,12 @@ function ns.API.ScanAvailableBuffs()
       local info = type(cdID) == "number" and C_CooldownViewer and C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
       
       if info then
-        local baseSpellID = info.spellID or 0
-        local overrideSpellID = info.overrideSpellID
+        -- Secret-safe: in an instance these ids arrive SECRET. Drop them at the
+        -- read so every comparison below sees a plain number or nil.
+        local baseSpellID = NonSecretSpellID(info.spellID) or 0
+        local overrideSpellID = NonSecretSpellID(info.overrideSpellID)
         local linkedSpellIDs = info.linkedSpellIDs
-        local firstLinkedSpellID = linkedSpellIDs and linkedSpellIDs[1]
+        local firstLinkedSpellID = NonSecretSpellID(linkedSpellIDs and linkedSpellIDs[1])
         
         -- Priority: first linkedSpellID > overrideSpellID > baseSpellID
         local displaySpellID = firstLinkedSpellID or overrideSpellID or baseSpellID
@@ -1299,7 +2482,8 @@ function ns.API.ScanAvailableBuffs()
       
       -- Fallback to frame.cooldownInfo if API didn't work
       if not spellName and frame.cooldownInfo then
-        spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
+        spellID = NonSecretSpellID(frame.cooldownInfo.overrideSpellID)
+          or NonSecretSpellID(frame.cooldownInfo.spellID)
         if spellID and spellID > 0 then
           spellName = C_Spell.GetSpellName(spellID)
           iconTextureID = C_Spell.GetSpellTexture(spellID)
@@ -1317,7 +2501,7 @@ function ns.API.ScanAvailableBuffs()
             iconTextureID = iconTextureID or 134400,
             cooldownID = cdID,
             maxStacks = 10,
-            isActive = frame.auraInstanceID ~= nil
+            isActive = HasAuraInstanceID(frame.auraInstanceID)
           })
         end
       end
@@ -1338,130 +2522,27 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
   
   debugPrint("|cff00CCFF[ValidateAllBarTracking]|r Starting validation...")
   
-  -- 1. Scan BuffIconCooldownViewer (icons)
-  local iconFrames, err = GetAllBuffFrames()
-  if not err then
-    local count = 0
-    for _, frame in ipairs(iconFrames) do
-      local cdID = frame and frame.cooldownID
-      if not cdID and frame and frame.cooldownInfo then
-        cdID = frame.cooldownInfo.cooldownID
-      end
-      -- Handle both numeric CDM IDs and string Arc Aura IDs
-      local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-      if isValidCdID then
-        validCooldownIDs[cdID] = validCooldownIDs[cdID] == "bar" and "both" or "icon"
-        count = count + 1
-      end
+  -- Build validCooldownIDs from the cached cooldownID→frame index in a single
+  -- pass (was five separate full GetChildren scans). "icon"/"bar"/"both" reflect
+  -- which side(s) currently have a live frame; any caller-supplied entries are
+  -- upgraded to "both" the same way the old per-step merge did. The index is
+  -- sourced from the same frame collectors (+ grouped frames) the old steps
+  -- used, so coverage is unchanged — it's just computed once and cached.
+  -- ValidateAllBarTracking is the authoritative re-bind entry point (config
+  -- change / spec / import / login), so rebuild the index fresh here rather
+  -- than trust a possibly-stale cache after CDM reshuffled its frames.
+  RebuildCDMIndex()
+  for cdID, e in pairs(cdIndex) do
+    local kind = (e.icon and e.bar) and "both" or (e.bar and "bar") or "icon"
+    local prev = validCooldownIDs[cdID]
+    if prev == "icon" and kind ~= "icon" then
+      kind = "both"
+    elseif prev == "bar" and kind ~= "bar" then
+      kind = "both"
     end
-    debugPrint(string.format("  Step 1 (GetAllBuffFrames): Added %d icon frames", count))
+    validCooldownIDs[cdID] = kind
   end
-  
-  -- 2. Scan BuffBarCooldownViewer (bars)
-  local barFrames, err2 = GetAllBarFrames()
-  if not err2 then
-    for _, frame in ipairs(barFrames) do
-      local cdID = frame and frame.cooldownID
-      if not cdID and frame and frame.cooldownInfo then
-        cdID = frame.cooldownInfo.cooldownID
-      end
-      if not cdID and frame and frame.Icon and frame.Icon.cooldownID then
-        cdID = frame.Icon.cooldownID
-      end
-      -- Handle both numeric CDM IDs and string Arc Aura IDs
-      local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-      if isValidCdID then
-        if validCooldownIDs[cdID] == "icon" then
-          validCooldownIDs[cdID] = "both"
-        elseif not validCooldownIDs[cdID] then
-          validCooldownIDs[cdID] = "bar"
-        end
-      end
-    end
-  end
-  
-  -- 3. DIRECT SCAN of CDM viewers as fallback (catches frames that got re-added)
-  local viewerNames = {"BuffIconCooldownViewer", "BuffBarCooldownViewer"}
-  for _, viewerName in ipairs(viewerNames) do
-    local viewer = _G[viewerName]
-    if viewer then
-      local children = {viewer:GetChildren()}
-      for _, child in ipairs(children) do
-        local cdID = child.cooldownID
-        if not cdID and child.cooldownInfo then
-          cdID = child.cooldownInfo.cooldownID
-        end
-        if not cdID and child.Icon and child.Icon.cooldownID then
-          cdID = child.Icon.cooldownID
-        end
-        -- Handle both numeric CDM IDs and string Arc Aura IDs
-        local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-        if isValidCdID and not validCooldownIDs[cdID] then
-          if viewerName == "BuffIconCooldownViewer" then
-            validCooldownIDs[cdID] = "icon"
-          else
-            validCooldownIDs[cdID] = "bar"
-          end
-        end
-      end
-    end
-  end
-  
-  -- 4. Also scan CDM API directly for any cooldowns we might have missed
-  if C_CooldownViewer then
-    -- Check all known cooldownIDs from our bars config
-    local db = ns.API.GetDB()
-    if db and db.bars then
-      for barNum = 1, 30 do
-        local barConfig = db.bars[barNum]
-        if barConfig and barConfig.tracking and barConfig.tracking.enabled then
-          local cdID = barConfig.tracking.cooldownID
-          -- Bar tracking uses numeric IDs from user config - keep numeric check
-          if cdID and type(cdID) == "number" and cdID > 0 and not validCooldownIDs[cdID] then
-            -- Check if CDM knows about this cooldown
-            local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
-            if info then
-              -- CDM has this cooldown - find which viewer it's in
-              for _, vName in ipairs(viewerNames) do
-                local viewer = _G[vName]
-                if viewer then
-                  local children = {viewer:GetChildren()}
-                  for _, child in ipairs(children) do
-                    local frameCdID = child.cooldownID or (child.cooldownInfo and child.cooldownInfo.cooldownID)
-                    if frameCdID == cdID then
-                      validCooldownIDs[cdID] = vName == "BuffIconCooldownViewer" and "icon" or "bar"
-                      break
-                    end
-                  end
-                end
-                if validCooldownIDs[cdID] then break end
-              end
-            end
-          end
-        end
-      end
-    end
-  end
-  
-  -- 5. Scan CDMGroups containers (frames reparented for grouping)
-  if ns.CDMGroups and ns.CDMGroups.GetAllGroupedFrames then
-    local groupedFrames = ns.CDMGroups.GetAllGroupedFrames()
-    if groupedFrames then
-      local count = 0
-      for cdID, data in pairs(groupedFrames) do
-        -- Handle both numeric CDM IDs and string Arc Aura IDs
-        local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-        if isValidCdID and not validCooldownIDs[cdID] then
-          -- Determine viewer type from data or default to icon
-          local vType = (data.viewerType == "bar") and "bar" or "icon"
-          validCooldownIDs[cdID] = vType
-          count = count + 1
-        end
-      end
-      debugPrint(string.format("  Step 5 (CDMGroups): Added %d grouped frames", count))
-    end
-  end
-  
+
   -- Debug: show total validCooldownIDs
   local totalValid = 0
   for _ in pairs(validCooldownIDs) do totalValid = totalValid + 1 end
@@ -1477,13 +2558,11 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
         local configSourceType = barConfig.tracking.sourceType or "icon"
         local trackType = barConfig.tracking.trackType
         
-        -- Skip cooldownCharge bars - they use EssentialCooldownViewer/UtilityCooldownViewer
-        -- not BuffIconCooldownViewer/BarCooldownViewer, so validCooldownIDs won't have them
-        if trackType == "cooldownCharge" then
-          -- Don't reset cachedCooldownFrame or trackingOK - let UpdateBarBuffInfo handle it
-          state.cooldownID = barConfig.tracking.cooldownID
-          debugPrint(string.format("  Bar %d: cooldownCharge, using cdID %d", barNum, state.cooldownID or 0))
-        else
+        -- Restore visibility of old cached frames before clearing them
+          -- (in case hideBuffIcon was enabled and frames were hidden)
+          if state.cachedFrame then AllowCDMFrameVisible(state.cachedFrame) end
+          if state.cachedBarFrame then AllowCDMFrameVisible(state.cachedBarFrame) end
+          
           state.cachedFrame = nil
           state.cachedBarFrame = nil
           
@@ -1512,6 +2591,10 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                       barCdID = state.cachedBarFrame.cooldownInfo.cooldownID
                     end
                     barValid = (barCdID == activeCooldownID)
+                    -- v3.0.0: Register frame hooks for event-driven updates
+                    if barValid then
+                      RegisterBarFrameHooks(state.cachedBarFrame, barNum, trackType)
+                    end
                   end
                   local iconValid = false
                   if state.cachedFrame then
@@ -1520,6 +2603,10 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                       iconCdID = state.cachedFrame.cooldownInfo.cooldownID
                     end
                     iconValid = (iconCdID == activeCooldownID)
+                    -- v3.0.0: Register frame hooks for event-driven updates
+                    if iconValid then
+                      RegisterBarFrameHooks(state.cachedFrame, barNum, trackType)
+                    end
                   end
                   state.trackingOK = barValid or iconValid
                   if not state.trackingOK then
@@ -1545,6 +2632,8 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                       tostring(frameCdID), tostring(frameCdID == activeCooldownID)))
                     if frameCdID == activeCooldownID then
                       state.trackingOK = true
+                      -- v3.0.0: Register frame hooks for event-driven updates
+                      RegisterBarFrameHooks(state.cachedFrame, barNum, trackType)
                     else
                       state.trackingOK = false
                       state.cachedFrame = nil
@@ -1569,6 +2658,8 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                   state.trackingOK = true
                   state.cachedFrame = frame
                   validCooldownIDs[activeCooldownID] = "icon"
+                  -- v3.0.0: Register frame hooks for event-driven updates
+                  RegisterBarFrameHooks(frame, barNum, trackType)
                 else
                   -- Try bar frame
                   local barFrame = FindBarFrameByCooldownID(activeCooldownID)
@@ -1581,6 +2672,8 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                       state.trackingOK = true
                       state.cachedBarFrame = barFrame
                       validCooldownIDs[activeCooldownID] = "bar"
+                      -- v3.0.0: Register frame hooks for event-driven updates
+                      RegisterBarFrameHooks(barFrame, barNum, trackType)
                     else
                       state.trackingOK = false
                     end
@@ -1599,6 +2692,8 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                     state.trackingOK = true
                     state.cachedBarFrame = barFrame
                     validCooldownIDs[activeCooldownID] = "bar"
+                    -- v3.0.0: Register frame hooks for event-driven updates
+                    RegisterBarFrameHooks(barFrame, barNum, trackType)
                   else
                     state.trackingOK = false
                   end
@@ -1623,6 +2718,8 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
                   state.cachedFrame = recoveredFrame
                   validCooldownIDs[originalCdID] = "icon"
                   debugPrint(string.format("    RECOVERED via CDMEnhance, trackingOK=true"))
+                  -- v3.0.0: Register frame hooks for event-driven updates
+                  RegisterBarFrameHooks(recoveredFrame, barNum, trackType)
                 end
               end
             end
@@ -1630,7 +2727,6 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
           
           debugPrint(string.format("  Bar %d RESULT: trackingOK=%s, cachedFrame=%s",
             barNum, tostring(state.trackingOK), state.cachedFrame and "YES" or "nil"))
-        end
         
         -- Setup multi-icon textures out of combat
         if not InCombatLockdown() then
@@ -1644,6 +2740,10 @@ function ns.API.ValidateAllBarTracking(validCooldownIDs, debugMode)
     end
   end
   
+  -- Populate the persistent hide registry + hide already-shown frames now, so the
+  -- icon is hidden on load/spec change without waiting for a bar update (combat/
+  -- target). FrameController hides any later assignment via HideCDMFrameIfRequested.
+  ReassertCDMHideRequests()
   UpdateAllBars()
 end
 
@@ -1673,10 +2773,12 @@ function ns.API.ScanAvailableBarsWithDuration()
       local info = type(cdID) == "number" and C_CooldownViewer and C_CooldownViewer.GetCooldownViewerCooldownInfo(cdID)
       
       if info then
-        local baseSpellID = info.spellID or 0
-        local overrideSpellID = info.overrideSpellID
+        -- Secret-safe: in an instance these ids arrive SECRET. Drop them at the
+        -- read so every comparison below sees a plain number or nil.
+        local baseSpellID = NonSecretSpellID(info.spellID) or 0
+        local overrideSpellID = NonSecretSpellID(info.overrideSpellID)
         local linkedSpellIDs = info.linkedSpellIDs
-        local firstLinkedSpellID = linkedSpellIDs and linkedSpellIDs[1]
+        local firstLinkedSpellID = NonSecretSpellID(linkedSpellIDs and linkedSpellIDs[1])
         
         -- Priority: first linkedSpellID > overrideSpellID > baseSpellID
         local displaySpellID = firstLinkedSpellID or overrideSpellID or baseSpellID
@@ -1698,7 +2800,8 @@ function ns.API.ScanAvailableBarsWithDuration()
       
       -- Fallback to frame.cooldownInfo if API didn't work
       if not spellName and frame.cooldownInfo then
-        spellID = frame.cooldownInfo.overrideSpellID or frame.cooldownInfo.spellID
+        spellID = NonSecretSpellID(frame.cooldownInfo.overrideSpellID)
+          or NonSecretSpellID(frame.cooldownInfo.spellID)
         if spellID and spellID > 0 then
           spellName = C_Spell.GetSpellName(spellID)
           iconTextureID = C_Spell.GetSpellTexture(spellID)
@@ -1724,7 +2827,7 @@ function ns.API.ScanAvailableBarsWithDuration()
           iconTextureID = iconTextureID or 134400,
           cooldownID = cdID,
           maxDuration = maxDuration,
-          isActive = frame.auraInstanceID ~= nil,
+          isActive = HasAuraInstanceID(frame.auraInstanceID),
           sourceType = "bar"
         })
       end
@@ -1753,6 +2856,9 @@ function ns.API.SelectBuff(buffInfo, barNumber)
   barConfig.tracking.enabled = true
   
   local state = GetBarState(barNumber)
+  -- Restore visibility of old cached frame before reconfiguring
+  if state.cachedFrame then AllowCDMFrameVisible(state.cachedFrame) end
+  if state.cachedBarFrame then AllowCDMFrameVisible(state.cachedBarFrame) end
   state.cooldownID = buffInfo.cooldownID
   state.cachedFrame = nil
   
@@ -1765,195 +2871,58 @@ end
 -- ===================================================================
 UpdateBarBuffInfo = function(barNumber)
   local barConfig = ns.API.GetBarConfig(barNumber)
-  if not barConfig or not barConfig.tracking.enabled then return end
-  
-  local currentSpec = GetSpecialization() or 0
-  local showOnSpecs = barConfig.behavior.showOnSpecs
-  local specAllowed = true
-  
-  if showOnSpecs and #showOnSpecs > 0 then
-    specAllowed = false
-    for _, spec in ipairs(showOnSpecs) do
-      if spec == currentSpec then specAllowed = true; break end
+  if not barConfig or not barConfig.tracking.enabled then
+    -- Clean up CDM hide request: disabled bar shouldn't control CDM visibility
+    local wasHidingCD = UnregisterCDMHideRequest(barNumber)
+    if wasHidingCD and not AnyCDMHideRequestForCD(wasHidingCD, barNumber) then
+      local cdmFrame = FindCDMFrameForCooldownID(wasHidingCD)
+      if cdmFrame then AllowCDMFrameVisible(cdmFrame) end
     end
-  elseif barConfig.behavior.showOnSpec and barConfig.behavior.showOnSpec > 0 then
-    specAllowed = (currentSpec == barConfig.behavior.showOnSpec)
-  end
-  
-  if not specAllowed then
-    if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
     return
   end
   
+  -- Skip frame scan for wrong-spec bars to avoid setting trackingOK=false
+  -- (Display.UpdateBar handles visibility; we just don't want to pollute state)
+  local showOnSpecs = barConfig.behavior and barConfig.behavior.showOnSpecs
+  if showOnSpecs and #showOnSpecs > 0 then
+    local currentSpec = (ns.Display and ns.Display.GetCachedSpec and ns.Display.GetCachedSpec()) or GetSpecialization() or 0
+    local specOK = false
+    for _, spec in ipairs(showOnSpecs) do
+      if spec == currentSpec then specOK = true; break end
+    end
+    if not specOK then return end
+  elseif barConfig.behavior and barConfig.behavior.showOnSpec and barConfig.behavior.showOnSpec > 0 then
+    local currentSpec = (ns.Display and ns.Display.GetCachedSpec and ns.Display.GetCachedSpec()) or GetSpecialization() or 0
+    if currentSpec ~= barConfig.behavior.showOnSpec then return end
+  end
+  
+  -- CUSTOM AURA BAR (12.1, no CDM entry): the AuraContainer engine lane
+  -- drives fill + countdown from the raw spell ID — there is no CDM frame to
+  -- resolve, no aura-instance mapping, and aura presence cannot be read
+  -- (secret). The bar renders as an always-on frame whose engine fill
+  -- appears while the aura is active. All CDM machinery below is skipped.
+  if barConfig.tracking.customAura then
+    if ns.BarDuration and ns.BarDuration.IsAvailable and ns.BarDuration.IsAvailable() then
+      if barConfig.tracking.useDurationBar then
+        if ns.Display and ns.Display.UpdateDurationBar then
+          ns.Display.UpdateDurationBar(barNumber, 0, 0, true, nil, nil,
+            barConfig.tracking.iconTextureID, barConfig.tracking.buffName)
+        end
+      elseif ns.Display and ns.Display.UpdateBar then
+        -- STACK bar: the engine ApplicationBar binding fills 0..maxStacks
+        ns.Display.UpdateBar(barNumber, 0, barConfig.tracking.maxStacks or 0, true, nil,
+          barConfig.tracking.iconTextureID, barConfig.tracking.buffName)
+      end
+    end
+    return
+  end
+
   local trackType = barConfig.tracking.trackType or "buff"
   local state = GetBarState(barNumber)
   local sourceType = barConfig.tracking.sourceType or "icon"
   local useDurationBar = barConfig.tracking.useDurationBar
   
-  -- ═══════════════════════════════════════════════════════════════════
-  -- CUSTOM AURA TRACKING - Read from CustomTracking system
-  -- Uses smooth OnUpdate animation instead of discrete polling
-  -- ═══════════════════════════════════════════════════════════════════
-  if trackType == "customAura" then
-    local customDefID = barConfig.tracking.customDefinitionID
-    if not customDefID or customDefID == "" then
-      if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
-      if ns.Display and ns.Display.ClearCustomTrackingState then
-        ns.Display.ClearCustomTrackingState(barNumber)
-      end
-      return
-    end
-    
-    -- Get state from custom tracking system
-    local customState = ns.CustomTracking and ns.CustomTracking.GetAuraState(customDefID)
-    local customDef = ns.CustomTracking and ns.CustomTracking.GetAuraDefinition(customDefID)
-    
-    if not customState or not customDef then
-      if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
-      if ns.Display and ns.Display.ClearCustomTrackingState then
-        ns.Display.ClearCustomTrackingState(barNumber)
-      end
-      return
-    end
-    
-    state.trackingOK = true
-    local maxStacks = customDef.stacks and customDef.stacks.maxStacks or barConfig.tracking.maxStacks or 10
-    local stacks = customState.stacks or 0
-    local active = customState.active or false
-    local iconTexture = customDef.iconTextureID or barConfig.tracking.iconTextureID
-    local maxDuration = customDef.duration and customDef.duration.baseDuration or barConfig.tracking.maxDuration or 10
-    
-    -- Set smooth tracking state - Display.lua OnUpdate will handle smooth animation
-    if ns.Display and ns.Display.SetCustomTrackingState then
-      ns.Display.SetCustomTrackingState(barNumber, {
-        active = active,
-        expirationTime = customState.expirationTime or 0,
-        maxDuration = maxDuration,
-        stacks = stacks,
-        maxStacks = maxStacks,
-        iconTexture = iconTexture,
-        useDurationBar = useDurationBar,
-      })
-    end
-    
-    -- Still call UpdateBar once for initial setup (visibility, appearance, etc.)
-    -- But the OnUpdate will handle the smooth value updates
-    if useDurationBar then
-      local duration = 0
-      if customState.expirationTime and customState.expirationTime > 0 then
-        duration = customState.expirationTime - GetTime()
-        if duration < 0 then duration = 0 end
-      end
-      
-      local durationBarRef = {
-        GetValue = function() return duration end,
-        GetMinMaxValues = function() return 0, maxDuration end
-      }
-      local stacksRef = {
-        GetText = function() return tostring(stacks) end,
-        IsShown = function() return active and stacks > 0 end
-      }
-      
-      if ns.Display and ns.Display.UpdateDurationBar then
-        ns.Display.UpdateDurationBar(barNumber, stacks, maxStacks, active, durationBarRef, stacksRef, iconTexture)
-      end
-    else
-      local duration = 0
-      if customState.expirationTime and customState.expirationTime > 0 then
-        duration = customState.expirationTime - GetTime()
-        if duration < 0 then duration = 0 end
-      end
-      
-      local durationRef = {
-        GetText = function() 
-          if duration > 0 then
-            return string.format("%.1f", duration)
-          end
-          return ""
-        end,
-        IsShown = function() return active and duration > 0 end
-      }
-      
-      if ns.Display and ns.Display.UpdateBar then
-        ns.Display.UpdateBar(barNumber, stacks, maxStacks, active, durationRef, iconTexture)
-      end
-    end
-    return
-  end
-  
-  -- ═══════════════════════════════════════════════════════════════════
-  -- CUSTOM COOLDOWN TRACKING - Read from CustomTracking system
-  -- Uses smooth OnUpdate animation instead of discrete polling
-  -- ═══════════════════════════════════════════════════════════════════
-  if trackType == "customCooldown" then
-    local customDefID = barConfig.tracking.customDefinitionID
-    if not customDefID or customDefID == "" then
-      if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
-      if ns.Display and ns.Display.ClearCustomTrackingState then
-        ns.Display.ClearCustomTrackingState(barNumber)
-      end
-      return
-    end
-    
-    -- Get state from custom tracking system
-    local customState = ns.CustomTracking and ns.CustomTracking.GetCooldownState(customDefID)
-    local customDef = ns.CustomTracking and ns.CustomTracking.GetCooldownDefinition(customDefID)
-    
-    if not customState or not customDef then
-      if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
-      if ns.Display and ns.Display.ClearCustomTrackingState then
-        ns.Display.ClearCustomTrackingState(barNumber)
-      end
-      return
-    end
-    
-    state.trackingOK = true
-    local maxCharges = customState.maxCharges or barConfig.tracking.maxStacks or 1
-    local charges = customState.charges or 0
-    local iconTexture = customDef.iconTextureID or barConfig.tracking.iconTextureID
-    
-    -- Cooldowns are always "active" when being tracked
-    local active = true
-    
-    -- Set smooth tracking state - Display.lua OnUpdate will handle smooth animation
-    if ns.Display and ns.Display.SetCustomTrackingState then
-      ns.Display.SetCustomTrackingState(barNumber, {
-        active = active,
-        charges = charges,
-        maxCharges = maxCharges,
-        rechargeEnd = customState.rechargeEnd or 0,
-        rechargeDuration = customState.rechargeDuration or 10,  -- For cooldown swipe
-        iconTexture = iconTexture,
-        useDurationBar = false,  -- Cooldowns always use stack/charge display
-      })
-    end
-    
-    -- Calculate remaining cooldown time for duration text
-    local cooldownRemaining = 0
-    if customState.rechargeEnd and customState.rechargeEnd > 0 then
-      cooldownRemaining = customState.rechargeEnd - GetTime()
-      if cooldownRemaining < 0 then cooldownRemaining = 0 end
-    end
-    
-    -- Create wrapper for duration text display
-    local durationRef = {
-      GetText = function()
-        if cooldownRemaining > 0 then
-          return string.format("%.1f", cooldownRemaining)
-        end
-        return ""
-      end,
-      IsShown = function() return cooldownRemaining > 0 end
-    }
-    
-    -- Still call UpdateBar once for initial setup
-    if ns.Display and ns.Display.UpdateBar then
-      ns.Display.UpdateBar(barNumber, charges, maxCharges, active, durationRef, iconTexture)
-    end
-    return
-  end
-  
-  -- Check if state.cooldownID is a valid cooldownID for this bar
+    -- Check if state.cooldownID is a valid cooldownID for this bar
   -- (either primary OR an alternate) before resetting
   local primaryCdID = barConfig.tracking.cooldownID
   local isValidCdIDForBar = (state.cooldownID == primaryCdID)
@@ -1973,134 +2942,122 @@ UpdateBarBuffInfo = function(barNumber)
   -- Only reset if state.cooldownID is NOT a valid cooldownID for this bar
   -- This preserves alternate cooldownIDs set by ValidateAllBarTracking
   if not state.cooldownID or (not isValidCdIDForBar and not state.cachedFrame) then
+    -- Restore visibility of old cached frames before clearing
+    if state.cachedFrame then AllowCDMFrameVisible(state.cachedFrame) end
+    if state.cachedBarFrame then AllowCDMFrameVisible(state.cachedBarFrame) end
+    
     state.cooldownID = barConfig.tracking.cooldownID
     state.cachedFrame = nil
     state.cachedBarFrame = nil
-    state.cachedCooldownFrame = nil  -- For cooldown charge tracking
-    state.cachedIcon = nil
+    -- Clear cached aura instance IDs too — a stale aiid from a previous spell/spec
+    -- must not resurrect this bar after the tracked cooldownID changes.
+    state.buffAuraInstanceID = nil
+    state.buffAuraUnit = nil
+    state.trackedAuraInstanceID = nil
+    state.trackedAuraUnit = nil
+    state.debuffAuraInstanceID = nil
   end
   
-  -- Handle cooldown charge tracking separately (uses different viewer frames)
-  if trackType == "cooldownCharge" then
-    local freshCooldownFrame = FindCooldownFrameByCooldownID(state.cooldownID)
-    if freshCooldownFrame then
-      state.trackingOK = true
-      state.cachedCooldownFrame = freshCooldownFrame
-    else
-      state.trackingOK = false
-      state.cachedCooldownFrame = nil
+  -- For buff/debuff tracking, validate cached frames (O(1) check)
+  -- Frames are discovered by ValidateAllBarTracking; we just verify
+  -- they haven't been recycled by checking cooldownID still matches.
+  -- cooldownID is non-secret, direct comparison is safe.
+  local frame = state.cachedFrame
+  local barFrame = state.cachedBarFrame
+  
+  -- Validate cached icon frame still matches our cooldownID
+  if frame then
+    local frameCdID = frame.cooldownID
+    if not frameCdID and frame.cooldownInfo then
+      frameCdID = frame.cooldownInfo.cooldownID
     end
-  else
-    -- For buff/debuff tracking, find both bar and icon frames
-    local freshBarFrame = FindBarFrameByCooldownID(state.cooldownID)
-    local freshFrame = FindBuffFrameByCooldownID(state.cooldownID)
-    
-    -- DEBUG: Log when we can't find a frame for a configured cooldownID
-    if ns.debugMode and state.cooldownID and state.cooldownID > 0 then
-      if not freshFrame and not freshBarFrame then
-        print(string.format("|cffFF6600[ArcUI Debug]|r Bar %d: Cannot find frame for cooldownID %d", 
-          barNumber, state.cooldownID))
-        -- Try to get more info about what CDM knows about this cooldownID
-        if C_CooldownViewer then
-          local info = type(state.cooldownID) == "number" and C_CooldownViewer.GetCooldownViewerCooldownInfo(state.cooldownID)
-          if info then
-            local spellName = info.spellID and C_Spell.GetSpellName(info.spellID)
-            print(string.format("  CDM knows this cooldownID: spellID=%s (%s)", 
-              tostring(info.spellID), spellName or "?"))
-          else
-            print("  CDM does NOT know this cooldownID (removed from tracking?)")
-          end
-        end
-        -- Check all viewers for any frames
-        local viewerNames = {"BuffIconCooldownViewer", "BuffBarCooldownViewer"}
-        for _, vName in ipairs(viewerNames) do
-          local viewer = _G[vName]
-          if viewer then
-            local children = {viewer:GetChildren()}
-            local cdIDs = {}
-            for _, child in ipairs(children) do
-              local cdID = child._arcFreeCdID or child.cooldownID
-              -- Handle both numeric CDM IDs and string Arc Aura IDs
-              local isValidCdID = cdID and ((type(cdID) == "number" and cdID > 0) or type(cdID) == "string")
-              if isValidCdID then
-                table.insert(cdIDs, string.format("%s(%s)", tostring(cdID), child._arcFreeCdID and "arc" or "cdm"))
-              end
-            end
-            print(string.format("  %s has %d children with cdIDs: %s", 
-              vName, #cdIDs, table.concat(cdIDs, ", ")))
-          end
-        end
-        -- Check CDMEnhance tracking
-        if ns.CDMEnhance then
-          local enhanced = ns.CDMEnhance.GetEnhancedFrames and ns.CDMEnhance.GetEnhancedFrames()
-          if enhanced and enhanced[state.cooldownID] then
-            local data = enhanced[state.cooldownID]
-            print(string.format("  enhancedFrames[%d]: frame=%s, cooldownID=%s, _arcFreeCdID=%s, parent=%s", 
-              state.cooldownID,
-              tostring(data.frame), 
-              data.frame and tostring(data.frame.cooldownID) or "nil",
-              data.frame and tostring(data.frame._arcFreeCdID) or "nil",
-              data.frame and (data.frame:GetParent() and data.frame:GetParent():GetName() or "UIParent?") or "nil"))
-          else
-            print(string.format("  enhancedFrames has NO entry for cooldownID %d", state.cooldownID))
-          end
-          
-          local free = ns.CDMEnhance.GetFreePositionFrames and ns.CDMEnhance.GetFreePositionFrames()
-          if free and free[state.cooldownID] then
-            local frame = free[state.cooldownID]
-            print(string.format("  freePositionFrames[%d]: frame=%s, cooldownID=%s, _arcFreeCdID=%s, parent=%s", 
-              state.cooldownID,
-              tostring(frame), 
-              frame and tostring(frame.cooldownID) or "nil",
-              frame and tostring(frame._arcFreeCdID) or "nil",
-              frame and (frame:GetParent() and frame:GetParent():GetName() or "UIParent?") or "nil"))
-          else
-            print(string.format("  freePositionFrames has NO entry for cooldownID %d", state.cooldownID))
-          end
-        end
-      elseif freshFrame then
-        -- We found a frame - log its properties for debug
-        print(string.format("|cff00FF00[ArcUI Debug]|r Bar %d: Found frame for cdID %d - cooldownID=%s, _arcFreeCdID=%s, auraInstanceID=%s",
-          barNumber, state.cooldownID,
-          tostring(freshFrame.cooldownID),
-          tostring(freshFrame._arcFreeCdID),
-          tostring(freshFrame.auraInstanceID)))
-      end
-    end
-    
-    -- We can get stacks/duration from ANY CDM frame using auraInstanceID
-    -- and C_UnitAuras APIs, so accept either bar OR icon source
-    if freshBarFrame or freshFrame then
-      state.trackingOK = true
-      state.cachedBarFrame = freshBarFrame
-      state.cachedFrame = freshFrame
-    else
-      state.trackingOK = false
-      state.cachedBarFrame = nil
+    if frameCdID ~= state.cooldownID then
       state.cachedFrame = nil
+      frame = nil
     end
   end
+  
+  -- Validate cached bar frame still matches our cooldownID
+  if barFrame then
+    local barCdID = barFrame.cooldownID
+    if not barCdID and barFrame.Icon and barFrame.Icon.cooldownID then
+      barCdID = barFrame.Icon.cooldownID
+    end
+    if not barCdID and barFrame.cooldownInfo then
+      barCdID = barFrame.cooldownInfo.cooldownID
+    end
+    if barCdID ~= state.cooldownID then
+      state.cachedBarFrame = nil
+      barFrame = nil
+    end
+  end
+  
+  -- FALLBACK: If both cached frames are invalid, try re-scanning to recover.
+  -- CDM can recycle frames, making our cached refs stale. Also handles the
+  -- case where ValidateAllBarTracking hasn't run yet for this bar.
+  -- This scan only runs on cache miss, not every call (O(1) when cache valid).
+  if not frame and not barFrame and state.cooldownID then
+    local freshBarFrame = FindBarFrameByCooldownID(state.cooldownID)
+    local freshFrame = FindBuffFrameByCooldownID(state.cooldownID)
+    if freshBarFrame then
+      state.cachedBarFrame = freshBarFrame
+      barFrame = freshBarFrame
+      -- Re-register hooks for the new frame
+      RegisterBarFrameHooks(freshBarFrame, barNumber, trackType)
+    end
+    if freshFrame then
+      state.cachedFrame = freshFrame
+      frame = freshFrame
+      RegisterBarFrameHooks(freshFrame, barNumber, trackType)
+    end
+  end
+    
+  if ns.debugMode and state.cooldownID and state.cooldownID > 0 and not frame and not barFrame then
+    print(string.format("|cffFF6600[ArcUI Debug]|r Bar %d: No cached frame for cdID %d", barNumber, state.cooldownID))
+  end
+    
+    -- Accept either bar OR icon source
+    if frame or barFrame then
+      state.trackingOK = true
+    else
+      state.trackingOK = false
+    end
   
   -- Check if we're in the spec change grace period
   local inGracePeriod = GetTime() < specChangeGraceUntil
   
-  -- For cooldownCharge, skip this check - it has its own fallback via C_Spell.GetSpellCharges
-  -- Also skip during spec change grace period to allow CDM frames time to load
-  if not state.trackingOK and not IsOptionsOpen() and not inGracePeriod and trackType ~= "cooldownCharge" then
-    if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
-    return
+  -- Skip during spec change grace period to allow CDM frames time to load
+  if not state.trackingOK and not IsOptionsOpen() and not inGracePeriod then
+    -- Don't hide if the aura is still active — CDM may have just reassigned its frame
+    -- (e.g. pressing a spell that changes what CDM shows, or a full layout refresh).
+    -- The aura is still up, the cached frame just became stale. Verify the cached
+    -- auraInstanceID against the live API: only keep showing if the API confirms it.
+    local auraStillActive = false
+    local checkID = state.trackedAuraInstanceID or state.buffAuraInstanceID or state.debuffAuraInstanceID
+    if HasAuraInstanceID(checkID) then
+      local checkUnit = state.trackedAuraUnit or state.buffAuraUnit or state.detectedUnit or "player"
+      if SafeGetAuraData(checkUnit, checkID) then
+        auraStillActive = true
+      elseif SafeGetAuraData("target", checkID) then
+        auraStillActive = true
+      end
+    end
+    if not auraStillActive then
+      if ns.Display and ns.Display.HideBar then ns.Display.HideBar(barNumber) end
+      return
+    end
   end
   
   local hasCooldownID = barConfig.tracking.cooldownID and barConfig.tracking.cooldownID > 0
-  if not state.trackingOK and IsOptionsOpen() and hasCooldownID and trackType ~= "cooldownCharge" then
+  if not state.trackingOK and IsOptionsOpen() and hasCooldownID then
     local maxStacks = barConfig.tracking.maxStacks or 10
     if useDurationBar then
       if ns.Display and ns.Display.UpdateDurationBar then
-        ns.Display.UpdateDurationBar(barNumber, 0, maxStacks, false, nil, nil, nil)
+        ns.Display.UpdateDurationBar(barNumber, 0, maxStacks, false, nil, nil, nil, nil, barConfig)
       end
     else
       if ns.Display and ns.Display.UpdateBar then
-        ns.Display.UpdateBar(barNumber, 0, maxStacks, false, nil, nil)
+        ns.Display.UpdateBar(barNumber, 0, maxStacks, false, nil, nil, nil, barConfig)
       end
     end
     return
@@ -2115,131 +3072,34 @@ UpdateBarBuffInfo = function(barNumber)
   
   local frame = state.cachedFrame
   local barFrame = state.cachedBarFrame
-  local cooldownFrame = state.cachedCooldownFrame  -- For cooldown charge tracking
   local active = false
   local stacks = 0
+  local auraIconFromData = nil  -- icon from GetAuraDataByAuraInstanceID, passed directly to SetTexture (secret-safe)
   
   -- ═══════════════════════════════════════════════════════════════════
-  -- COOLDOWN CHARGE TRACKING - Read charge count from CDM cooldown frame
-  -- Primary: cooldownChargesCount property (secret value passthrough)
-  -- Fallback: C_Spell.GetSpellCharges(spellID).currentCharges
-  -- ═══════════════════════════════════════════════════════════════════
-  if trackType == "cooldownCharge" then
-    -- Find the cooldown frame if not cached
-    if not cooldownFrame then
-      cooldownFrame = FindCooldownFrameByCooldownID(state.cooldownID)
-      state.cachedCooldownFrame = cooldownFrame
-    end
-    
-    -- Track if we got stacks from CDM (can't compare secret values)
-    local gotStacksFromCDM = false
-    
-    if cooldownFrame then
-      state.trackingOK = true
-      active = true  -- Always active if we found the frame
-      
-      -- Primary: Read charge count from CDM frame property
-      if cooldownFrame.cooldownChargesCount ~= nil then
-        stacks = cooldownFrame.cooldownChargesCount  -- Secret value passthrough
-        gotStacksFromCDM = true
-      end
-      
-      -- Get icon texture from cooldown frame
-      if cooldownFrame.Icon and cooldownFrame.Icon.GetTexture then
-        state.cachedIcon = cooldownFrame.Icon:GetTexture()
-      elseif not state.cachedIcon and barConfig.tracking.spellID then
-        state.cachedIcon = C_Spell.GetSpellTexture(barConfig.tracking.spellID)
-      end
-    end
-    
-    -- Fallback: Use spell API if no CDM frame OR no stacks from CDM
-    if barConfig.tracking.spellID then
-      local chargeInfo = C_Spell.GetSpellCharges(barConfig.tracking.spellID)
-      if chargeInfo then
-        -- If we didn't get stacks from CDM, use spell API
-        if not gotStacksFromCDM then
-          stacks = chargeInfo.currentCharges or 0  -- Secret value in combat
-          state.trackingOK = true
-          active = true
-        end
-        
-        -- Get icon texture if we don't have one from CDM
-        if not state.cachedIcon then
-          state.cachedIcon = C_Spell.GetSpellTexture(barConfig.tracking.spellID)
-        end
-        
-        -- Always update maxCharges when out of combat AND value is not secret
-        -- In WoW 12.0 instances, some spell data can be secret even out of combat
-        -- SKIP if user has locked maxStacks (manual override)
-        if not InCombatLockdown() and chargeInfo.maxCharges and not barConfig.tracking.lockMaxStacks then
-          local safeMaxCharges = chargeInfo.maxCharges
-          -- Check if it's a secret value - if so, don't store it
-          if issecretvalue and issecretvalue(safeMaxCharges) then
-            -- Secret value - keep existing config or use fallback
-            if not barConfig.tracking.maxStacks or barConfig.tracking.maxStacks == 0 then
-              barConfig.tracking.maxStacks = 3  -- Default for charge abilities
-            end
-          else
-            -- Safe non-secret value - store it
-            local numVal = tonumber(safeMaxCharges)
-            if numVal and numVal > 0 then
-              barConfig.tracking.maxStacks = numVal
-            end
-          end
-        end
-      elseif not cooldownFrame then
-        -- No CDM frame and no spell charges = not trackable yet
-        state.trackingOK = false
-        active = false
-        stacks = 0
-      end
-    elseif not cooldownFrame then
-      state.trackingOK = false
-      active = false
-      stacks = 0
-    end
-  -- ═══════════════════════════════════════════════════════════════════
-  -- PET/TOTEM/GROUND EFFECT TRACKING - Use totemData from CDM frame
-  -- Creates DurationObject from totemData for secret-safe duration bars
+  -- PET/TOTEM/GROUND EFFECT TRACKING - Use preferredTotemUpdateSlot from CDM frame
+  -- WoW 12.0: frame.totemData AND GetTotemInfo() returns are SECRET!
+  -- Use issecretvalue() to detect existence: secret = data exists = totem active
   -- "pet" = guardians/pets (Dreadstalkers, Wild Imps, etc.)
   -- "totem" = actual totems (Healing Stream, Capacitor, etc.)
   -- "ground" = ground effects (Consecration, Efflorescence, Death and Decay, etc.)
-  -- All use the same totemData internally
   -- ═══════════════════════════════════════════════════════════════════
-  elseif trackType == "pet" or trackType == "totem" or trackType == "ground" then
+  if trackType == "pet" or trackType == "totem" or trackType == "ground" then
     local cdmFrame = sourceType == "bar" and barFrame or frame or barFrame
     
-    if cdmFrame and cdmFrame.totemData then
-      local totemData = cdmFrame.totemData
-      -- totemData.slot is NON-SECRET, use it to check if totem is active
-      local slot = totemData.slot
-      if slot and type(slot) == "number" and slot > 0 then
-        active = true
-        stacks = 0  -- Totems don't have stacks
-        -- Store totemData reference for duration bar creation later
-        state.totemData = totemData
-        state.totemSlot = slot
-      else
-        active = false
-        stacks = 0
-        state.totemData = nil
-        state.totemSlot = nil
-      end
+    -- WoW 12.0: totemData ONLY EXISTS when totem/pet is currently active
+    -- When it expires, totemData becomes nil but preferredTotemUpdateSlot persists
+    -- This matches CDMEnhance.GetTotemState() and CooldownState detection
+    if cdmFrame and cdmFrame.totemData ~= nil then
+      active = true
+      stacks = 0  -- Totems/pets don't have stacks
+      -- Store cdmFrame reference - query slot fresh each time!
+      -- This handles frame recycling where preferredTotemUpdateSlot changes
+      state.totemCdmFrame = cdmFrame
     else
-      -- No totemData - check using GetTotemInfo API as fallback
-      -- We need the cooldownInfo to get the totem slot
-      local cooldownInfo = cdmFrame and cdmFrame.cooldownInfo
-      if cooldownInfo then
-        -- Try to find which totem slot this corresponds to
-        -- For now, mark as inactive if no totemData
-        active = false
-        stacks = 0
-      else
-        active = false
-        stacks = 0
-      end
-      state.totemData = nil
-      state.totemSlot = nil
+      active = false
+      stacks = 0
+      state.totemCdmFrame = nil
     end
   -- ═══════════════════════════════════════════════════════════════════
   -- DEBUFF TRACKING - Check if CDM frame has auraInstanceID set
@@ -2251,6 +3111,7 @@ UpdateBarBuffInfo = function(barNumber)
     local useBaseSpell = barConfig.tracking.useBaseSpell  -- Legacy support
     -- Respect sourceType preference: use icon frame for icon source, bar frame for bar source
     local cdmFrame = sourceType == "bar" and barFrame or frame or barFrame
+    local debuffAuraID = nil  -- v2.13.0: Track which auraInstanceID we resolved
     
     -- NEW: trackedSpellID approach for debuffs
     -- When user selects a specific spell, we track it using CDM's auraInstanceID
@@ -2260,39 +3121,43 @@ UpdateBarBuffInfo = function(barNumber)
       local auraDataUnit = cdmFrame.auraDataUnit or "target"
       local linkedSpellID = cdmFrame.cooldownInfo and cdmFrame.cooldownInfo.linkedSpellID
       
-      -- Check if CDM is currently showing OUR tracked spell
-      -- Use pcall because linkedSpellID can be secret when there's only 1 linked spell
+      -- Check if CDM is currently showing OUR tracked spell.
+      -- linkedSpellID is secret when there's only 1 linked spell — use issecretvalue
+      -- instead of pcall (much cheaper: single C call vs full pcall overhead).
       local isOurSpell = false
       if linkedSpellID then
-        local ok, result = pcall(function() return linkedSpellID == trackedSpellID end)
-        if ok then
-          isOurSpell = result
-        else
-          -- linkedSpellID is secret - means only 1 linked spell, so CDM always shows our spell
+        if issecretvalue and issecretvalue(linkedSpellID) then
+          -- Secret = only 1 linked spell, CDM always shows ours
           isOurSpell = true
+        else
+          isOurSpell = (linkedSpellID == trackedSpellID)
         end
       end
       
-      if isOurSpell and auraInstanceID then
+      if isOurSpell and HasAuraInstanceID(auraInstanceID) then
         -- CDM is showing our tracked spell! Use this auraInstanceID
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(auraDataUnit, auraInstanceID)
+        local auraData = SafeGetFrameAuraData(cdmFrame, auraDataUnit, auraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
           -- Cache this auraInstanceID for when CDM switches to different spell
           state.trackedAuraInstanceID = auraInstanceID
           state.trackedAuraUnit = auraDataUnit
+          debuffAuraID = auraInstanceID
         else
           active = false
           stacks = 0
         end
-      elseif state.trackedAuraInstanceID then
+      elseif HasAuraInstanceID(state.trackedAuraInstanceID) then
         -- CDM is showing a DIFFERENT spell, use our cached auraInstanceID
         local unit = state.trackedAuraUnit or "target"
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, state.trackedAuraInstanceID)
+        local auraData = SafeGetAuraData(unit, state.trackedAuraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          debuffAuraID = state.trackedAuraInstanceID
         else
           -- Cached aura expired - clear it
           state.trackedAuraInstanceID = nil
@@ -2311,21 +3176,25 @@ UpdateBarBuffInfo = function(barNumber)
       local auraDataUnit = cdmFrame.auraDataUnit
       local auraInstanceID = cdmFrame.auraInstanceID
       
-      if auraDataUnit == "target" and auraInstanceID then
+      if auraDataUnit == "target" and HasAuraInstanceID(auraInstanceID) then
         state.debuffAuraInstanceID = auraInstanceID
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("target", auraInstanceID)
+        local auraData = SafeGetFrameAuraData(cdmFrame, "target", auraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          debuffAuraID = auraInstanceID
         else
           active = false
           stacks = 0
         end
-      elseif state.debuffAuraInstanceID then
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("target", state.debuffAuraInstanceID)
+      elseif HasAuraInstanceID(state.debuffAuraInstanceID) then
+        local auraData = SafeGetAuraData("target", state.debuffAuraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          debuffAuraID = state.debuffAuraInstanceID
         else
           state.debuffAuraInstanceID = nil
           active = false
@@ -2339,25 +3208,32 @@ UpdateBarBuffInfo = function(barNumber)
     else
       -- Default behavior: use CDM frame's auraInstanceID directly
       if sourceType == "bar" and barFrame then
-        active = (barFrame.auraInstanceID ~= nil)
-        if active and barFrame.auraInstanceID then
+        active = HasAuraInstanceID(barFrame.auraInstanceID)
+        if active then
           local unit = barFrame.auraDataUnit or "target"
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, barFrame.auraInstanceID)
+          local auraData = SafeGetFrameAuraData(barFrame, unit, barFrame.auraInstanceID)
           if auraData then 
             stacks = auraData.applications or 0
+            auraIconFromData = auraData.icon
+          auraIconFromData = auraData.icon
+            debuffAuraID = barFrame.auraInstanceID
           end
         end
       elseif frame then
-        active = (frame.auraInstanceID ~= nil)
+        active = HasAuraInstanceID(frame.auraInstanceID)
         if active then
           local unit = frame.auraDataUnit or "target"
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, frame.auraInstanceID)
+          local auraData = SafeGetFrameAuraData(frame, unit, frame.auraInstanceID)
           if auraData then
             stacks = auraData.applications or 0
+            auraIconFromData = auraData.icon
+          auraIconFromData = auraData.icon
+            debuffAuraID = frame.auraInstanceID
           end
         end
       end
     end
+    
   -- ═══════════════════════════════════════════════════════════════════
   -- BUFF TRACKING (default) - Auto-detect unit (player or target)
   -- Uses linkedSpellID (non-secret!) to handle CDM override situations
@@ -2368,6 +3244,7 @@ UpdateBarBuffInfo = function(barNumber)
     local useBaseSpell = barConfig.tracking.useBaseSpell  -- Legacy support
     -- Respect sourceType preference: use icon frame for icon source, bar frame for bar source
     local cdmFrame = sourceType == "bar" and barFrame or frame or barFrame
+    local buffAuraID = nil  -- v3.0.0: Track which auraInstanceID we resolved
     
     -- NEW: trackedSpellID approach for buffs
     -- When user selects a specific spell, we track it using CDM's auraInstanceID
@@ -2377,41 +3254,45 @@ UpdateBarBuffInfo = function(barNumber)
       local auraDataUnit = cdmFrame.auraDataUnit or "player"
       local linkedSpellID = cdmFrame.cooldownInfo and cdmFrame.cooldownInfo.linkedSpellID
       
-      -- Check if CDM is currently showing OUR tracked spell
-      -- Use pcall because linkedSpellID can be secret when there's only 1 linked spell
+      -- Check if CDM is currently showing OUR tracked spell.
+      -- linkedSpellID is secret when there's only 1 linked spell — use issecretvalue
+      -- instead of pcall (much cheaper: single C call vs full pcall overhead).
       local isOurSpell = false
       if linkedSpellID then
-        local ok, result = pcall(function() return linkedSpellID == trackedSpellID end)
-        if ok then
-          isOurSpell = result
-        else
-          -- linkedSpellID is secret - means only 1 linked spell, so CDM always shows our spell
+        if issecretvalue and issecretvalue(linkedSpellID) then
+          -- Secret = only 1 linked spell, CDM always shows ours
           isOurSpell = true
+        else
+          isOurSpell = (linkedSpellID == trackedSpellID)
         end
       end
       
-      if isOurSpell and auraInstanceID then
+      if isOurSpell and HasAuraInstanceID(auraInstanceID) then
         -- CDM is showing our tracked spell! Use this auraInstanceID
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(auraDataUnit, auraInstanceID)
+        local auraData = SafeGetFrameAuraData(cdmFrame, auraDataUnit, auraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
           detectedUnit = auraDataUnit
           -- Cache this auraInstanceID for when CDM switches to different spell
           state.trackedAuraInstanceID = auraInstanceID
           state.trackedAuraUnit = auraDataUnit
+          buffAuraID = auraInstanceID
         else
           active = false
           stacks = 0
         end
-      elseif state.trackedAuraInstanceID then
+      elseif HasAuraInstanceID(state.trackedAuraInstanceID) then
         -- CDM is showing a DIFFERENT spell, use our cached auraInstanceID
         local unit = state.trackedAuraUnit or "player"
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, state.trackedAuraInstanceID)
+        local auraData = SafeGetAuraData(unit, state.trackedAuraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
           detectedUnit = unit
+          buffAuraID = state.trackedAuraInstanceID
         else
           -- Cached aura expired - clear it
           state.trackedAuraInstanceID = nil
@@ -2430,23 +3311,27 @@ UpdateBarBuffInfo = function(barNumber)
       local auraDataUnit = cdmFrame.auraDataUnit
       local auraInstanceID = cdmFrame.auraInstanceID
       
-      if auraDataUnit == "player" and auraInstanceID then
+      if auraDataUnit == "player" and HasAuraInstanceID(auraInstanceID) then
         state.buffAuraInstanceID = auraInstanceID
         detectedUnit = "player"
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("player", auraInstanceID)
+        local auraData = SafeGetFrameAuraData(cdmFrame, "player", auraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          buffAuraID = auraInstanceID
         else
           active = false
           stacks = 0
         end
-      elseif state.buffAuraInstanceID then
+      elseif HasAuraInstanceID(state.buffAuraInstanceID) then
         detectedUnit = "player"
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID("player", state.buffAuraInstanceID)
+        local auraData = SafeGetAuraData("player", state.buffAuraInstanceID)
         if auraData then
           active = true
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          buffAuraID = state.buffAuraInstanceID
         else
           state.buffAuraInstanceID = nil
           active = false
@@ -2462,24 +3347,59 @@ UpdateBarBuffInfo = function(barNumber)
       local auraInstanceID = cdmFrame and cdmFrame.auraInstanceID
       local auraDataUnit = cdmFrame and cdmFrame.auraDataUnit
       
-      if auraInstanceID then
+      if HasAuraInstanceID(auraInstanceID) then
         active = true
         local auraData = nil
         
         if auraDataUnit then
-          auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(auraDataUnit, auraInstanceID)
+          auraData = SafeGetFrameAuraData(cdmFrame, auraDataUnit, auraInstanceID)
           detectedUnit = auraDataUnit
         else
           auraData, detectedUnit = GetAuraDataAutoUnit(auraInstanceID)
+          -- 12.1: the auto-unit read is nil under secrecy -> fall back to the frame's own
+          -- cached data (auraDataCached is the frame's currently-shown aura). Inert on live.
+          if not auraData and IS_121 and cdmFrame and cdmFrame.auraDataCached ~= nil then
+            auraData = cdmFrame.auraDataCached
+            detectedUnit = detectedUnit or auraDataUnit or "player"
+          end
         end
         
         if auraData then
           stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          buffAuraID = auraInstanceID
+          -- Cache the resolved aura instance ID + unit. CDM blanks frame.auraInstanceID
+          -- transiently during a full layout refresh (and during same-batch remove+add).
+          -- Holding the last-known-good aiid lets us verify against the live API below
+          -- instead of hiding a buff that is still genuinely on the unit.
+          state.buffAuraInstanceID = auraInstanceID
+          state.buffAuraUnit = detectedUnit
           if ns.debugMode then
             print(string.format("|cff00ff00[ArcUI Debug]|r Bar %d BUFF: auraInstID=%s, unit=%s, stacks=%s", 
               barNumber, tostring(auraInstanceID), tostring(detectedUnit), tostring(auraData.applications)))
           end
         else
+          active = false
+          stacks = 0
+        end
+      elseif HasAuraInstanceID(state.buffAuraInstanceID) then
+        -- Frame's auraInstanceID read nil, but we have a cached one. This happens
+        -- when CDM is mid-rebuild (full layout refresh / spec change / override
+        -- swap) — the frame state is torn down for a few frames while the buff is
+        -- still up. VERIFY against the live API before trusting the nil frame read.
+        local unit = state.buffAuraUnit or "player"
+        local auraData = SafeGetAuraData(unit, state.buffAuraInstanceID)
+        if auraData then
+          -- Live API confirms the aura is still present — the frame was just stale.
+          active = true
+          stacks = auraData.applications or 0
+          auraIconFromData = auraData.icon
+          buffAuraID = state.buffAuraInstanceID
+          detectedUnit = unit
+        else
+          -- Live API agrees the aura is gone — now it's safe to clear + hide.
+          state.buffAuraInstanceID = nil
+          state.buffAuraUnit = nil
           active = false
           stacks = 0
         end
@@ -2496,83 +3416,26 @@ UpdateBarBuffInfo = function(barNumber)
   state.stacks = stacks
   state.active = active
   
-  -- Get duration FontString from CDM frame (fallback for icon source)
-  local durationFontString = nil
-  if active and frame then
-    if frame.Cooldown then
-      local regions = {frame.Cooldown:GetRegions()}
-      for _, region in ipairs(regions) do
-        if region:GetObjectType() == "FontString" then
-          durationFontString = region
-          break
-        end
-      end
-    end
-    if not durationFontString then
-      local children = {frame:GetChildren()}
-      for _, child in ipairs(children) do
-        if child:GetObjectType() == "Cooldown" then
-          local regions = {child:GetRegions()}
-          for _, region in ipairs(regions) do
-            if region:GetObjectType() == "FontString" then
-              durationFontString = region
-              break
-            end
-          end
-          if durationFontString then break end
-        end
-      end
-    end
-  end
-  
-  -- Create duration wrapper for cooldownCharge bars
-  -- Simple passthrough - just use the FontString text directly
-  local cooldownDurationRef = nil
-  if trackType == "cooldownCharge" and cooldownFrame then
-    local cooldownFlash = cooldownFrame.CooldownFlash
-    local cooldownWidget = cooldownFrame.Cooldown
-    local durationFS = nil
-    
-    if cooldownWidget then
-      local regions = {cooldownWidget:GetRegions()}
-      for _, region in ipairs(regions) do
-        if region:GetObjectType() == "FontString" then
-          durationFS = region
-          break
-        end
-      end
-    end
-    
-    if durationFS then
-      cooldownDurationRef = {
-        GetText = function()
-          return durationFS:GetText() or ""
-        end,
-        IsShown = function()
-          -- Use CooldownFlash for visibility - stays true until fully recharged
-          if cooldownFlash then
-            return cooldownFlash:IsShown()
-          end
-          return durationFS:IsShown()
-        end
-      }
-    end
-  end
+
   
   -- Get icon texture from appropriate CDM frame
-  -- Respects sourceType preference, trackedSpellID, and useBaseSpell setting
-  local iconTexture = nil
+  -- auraIconFromData comes from GetAuraDataByAuraInstanceID above — it's already the correct
+  -- icon for the current aura and is secret-safe (SetTexture accepts secrets). Use it first
+  -- to avoid the stale frame.Icon:GetTexture() which reads CDM's painted texture that may
+  -- not have updated yet when our hook fired.
+  local iconTexture = auraIconFromData  -- nil if no active aura, set below from fallbacks
   local useBaseSpell = barConfig.tracking.useBaseSpell
   local trackedSpellID = barConfig.tracking.trackedSpellID
   
-  -- NEW: If trackedSpellID is set, use cached iconTextureID (set when selecting spell)
-  -- or fall back to GetSpellTexture (works out of combat)
+  if not iconTexture then
   if trackedSpellID and trackedSpellID > 0 then
-    -- First try cached texture (guaranteed to work during combat)
-    if barConfig.tracking.iconTextureID then
-      iconTexture = barConfig.tracking.iconTextureID
-    else
-      -- Fallback to GetSpellTexture (works out of combat)
+    if active then
+      local cdmFrame = sourceType == "bar" and barFrame or frame or barFrame
+      if cdmFrame and cdmFrame._arcLiveIcon then
+        iconTexture = cdmFrame._arcLiveIcon
+      end
+    end
+    if not iconTexture then
       iconTexture = C_Spell.GetSpellTexture(trackedSpellID)
     end
   elseif not useBaseSpell then
@@ -2609,12 +3472,6 @@ UpdateBarBuffInfo = function(barNumber)
         end
       end
     end
-    if not iconTexture and cooldownFrame then
-      -- For cooldownCharge bars, get icon from cooldown frame
-      if cooldownFrame.Icon and cooldownFrame.Icon.GetTexture then
-        iconTexture = cooldownFrame.Icon:GetTexture()
-      end
-    end
   else
     -- useBaseSpell enabled: use base spellID from cooldownInfo, not override
     -- Respect sourceType preference
@@ -2631,9 +3488,6 @@ UpdateBarBuffInfo = function(barNumber)
         iconTexture = C_Spell.GetSpellTexture(frame.cooldownInfo.spellID)
       end
     end
-    if not iconTexture and cooldownFrame and cooldownFrame.cooldownInfo and cooldownFrame.cooldownInfo.spellID then
-      iconTexture = C_Spell.GetSpellTexture(cooldownFrame.cooldownInfo.spellID)
-    end
   end
   
   -- Fallback to saved iconTextureID or spellID
@@ -2643,9 +3497,34 @@ UpdateBarBuffInfo = function(barNumber)
   if not iconTexture and barConfig.tracking.spellID then
     iconTexture = C_Spell.GetSpellTexture(barConfig.tracking.spellID)
   end
-  -- Fallback to cached icon from tracking (for cooldownCharge)
-  if not iconTexture and state.cachedIcon then
-    iconTexture = state.cachedIcon
+  end -- close: if not iconTexture (auraIconFromData fast path)
+
+  -- Icon override: user-specified spell ID or texture ID replaces resolved texture
+  local iconOverride = barConfig.display and barConfig.display.iconOverride
+  if iconOverride and iconOverride > 0 then
+    iconTexture = C_Spell.GetSpellTexture(iconOverride) or iconOverride
+  end
+  
+  -- ═══════════════════════════════════════════════════════════════════
+  -- DYNAMIC AURA NAME - mirrors how icon reads frame.Icon:GetTexture()
+  -- Active: auraSpellID exists (secret) → C_Spell.GetSpellName passthrough
+  -- Inactive: no auraSpellID → read base spell from cooldownInfo
+  -- Uses sourceType-resolved frame (same pattern as cdmFrame elsewhere)
+  -- ═══════════════════════════════════════════════════════════════════
+  local auraName = nil
+  local nameFrame_cdm = sourceType == "bar" and barFrame or frame or barFrame
+  if nameFrame_cdm then
+    if nameFrame_cdm.auraSpellID then
+      -- Active aura: secret-safe passthrough (SetText accepts secret strings)
+      auraName = C_Spell.GetSpellName(nameFrame_cdm.auraSpellID)
+    elseif nameFrame_cdm.cooldownInfo then
+      -- Inactive: derive base spell name from cooldownInfo
+      -- Priority: overrideSpellID > spellID (matches how icon texture resolves)
+      local baseID = nameFrame_cdm.cooldownInfo.overrideSpellID or nameFrame_cdm.cooldownInfo.spellID
+      if baseID and baseID > 0 then
+        auraName = C_Spell.GetSpellName(baseID)
+      end
+    end
   end
   
   -- Duration bar tracking - create wrapper for stacks/duration from auraInstanceID
@@ -2667,14 +3546,14 @@ UpdateBarBuffInfo = function(barNumber)
     local cachedUnit = state.trackedAuraUnit or "player"
     durationStacksRef = {
       GetText = function()
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+        local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
         if auraData then
           return auraData.applications
         end
         return 0
       end,
       GetDuration = function()
-        local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+        local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
         if auraData then
           return auraData.duration, auraData.expirationTime
         end
@@ -2685,25 +3564,25 @@ UpdateBarBuffInfo = function(barNumber)
   elseif trackType == "debuff" then
     -- LEGACY: For debuff with useBaseSpell
     local auraInstIDToUse = nil
-    if useBaseSpell and state.debuffAuraInstanceID then
+    if useBaseSpell and HasAuraInstanceID(state.debuffAuraInstanceID) then
       auraInstIDToUse = state.debuffAuraInstanceID
-    elseif not useBaseSpell and cdmFrame and cdmFrame.auraInstanceID then
+    elseif not useBaseSpell and cdmFrame and HasAuraInstanceID(cdmFrame.auraInstanceID) then
       auraInstIDToUse = cdmFrame.auraInstanceID
     end
     
-    if auraInstIDToUse then
+    if HasAuraInstanceID(auraInstIDToUse) then
       local cachedAuraInstanceID = auraInstIDToUse
       local cachedUnit = cdmFrame and cdmFrame.auraDataUnit or "target"
       durationStacksRef = {
         GetText = function()
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
           if auraData then
             return auraData.applications
           end
           return 0
         end,
         GetDuration = function()
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
           if auraData then
             return auraData.duration, auraData.expirationTime
           end
@@ -2717,27 +3596,40 @@ UpdateBarBuffInfo = function(barNumber)
     local auraInstIDToUse = nil
     local unitToUse = state.detectedUnit or "player"
     
-    if useBaseSpell and state.buffAuraInstanceID then
+    if useBaseSpell and HasAuraInstanceID(state.buffAuraInstanceID) then
       auraInstIDToUse = state.buffAuraInstanceID
       unitToUse = "player"
-    elseif not useBaseSpell and cdmFrame and cdmFrame.auraInstanceID then
+    elseif not useBaseSpell and cdmFrame and HasAuraInstanceID(cdmFrame.auraInstanceID) then
       auraInstIDToUse = cdmFrame.auraInstanceID
       unitToUse = cdmFrame.auraDataUnit or state.detectedUnit or "player"
+    elseif not useBaseSpell and HasAuraInstanceID(state.buffAuraInstanceID) then
+      -- CDM frame id transiently nil during a rebuild — use cached id for stack text.
+      auraInstIDToUse = state.buffAuraInstanceID
+      unitToUse = state.buffAuraUnit or state.detectedUnit or "player"
     end
     
-    if auraInstIDToUse then
+    if HasAuraInstanceID(auraInstIDToUse) then
       local cachedAuraInstanceID = auraInstIDToUse
       local cachedUnit = unitToUse
+      local liveFrame = (not useBaseSpell) and cdmFrame or nil
+      local function resolve()
+        if liveFrame and HasAuraInstanceID(liveFrame.auraInstanceID) then
+          return liveFrame.auraInstanceID, (liveFrame.auraDataUnit or cachedUnit)
+        end
+        return cachedAuraInstanceID, cachedUnit
+      end
       durationStacksRef = {
         GetText = function()
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local id, unit = resolve()
+          local auraData = SafeGetAuraData(unit, id)
           if auraData then
             return auraData.applications
           end
           return 0
         end,
         GetDuration = function()
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local id, unit = resolve()
+          local auraData = SafeGetAuraData(unit, id)
           if auraData then
             return auraData.duration, auraData.expirationTime
           end
@@ -2767,24 +3659,24 @@ UpdateBarBuffInfo = function(barNumber)
     local cdmFrame = sourceType == "bar" and barFrame or frame or barFrame
     
     -- NEW: trackedSpellID approach - use state.trackedAuraInstanceID/Unit
-    if trackedSpellID and trackedSpellID > 0 and state.trackedAuraInstanceID then
+    if trackedSpellID and trackedSpellID > 0 and HasAuraInstanceID(state.trackedAuraInstanceID) then
       local cachedAuraInstanceID = state.trackedAuraInstanceID
       local cachedUnit = state.trackedAuraUnit or "player"
       effectiveDurationRef = {
         GetValue = function()
           -- CRITICAL: Validate aura still exists before calling GetAuraDurationRemaining
           -- Calling with stale auraInstanceID causes client crash in Beta 4
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
           if not auraData then
             return 0
           end
           if C_UnitAuras.GetAuraDurationRemaining then
-            return C_UnitAuras.GetAuraDurationRemaining(cachedUnit, cachedAuraInstanceID)
+            return SafeGetAuraDurationRemaining(cachedUnit, cachedAuraInstanceID)
           end
           return 0
         end,
         GetMinMaxValues = function()
-          local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+          local auraData = SafeGetAuraData(cachedUnit, cachedAuraInstanceID)
           if auraData and auraData.duration then
             return 0, auraData.duration
           end
@@ -2801,39 +3693,48 @@ UpdateBarBuffInfo = function(barNumber)
       local auraInstIDToUse = nil
       local unitToUse = "target"
       
-      if useBaseSpell and state.debuffAuraInstanceID then
+      if useBaseSpell and HasAuraInstanceID(state.debuffAuraInstanceID) then
         auraInstIDToUse = state.debuffAuraInstanceID
-      elseif not useBaseSpell and cdmFrame and cdmFrame.auraInstanceID then
+      elseif not useBaseSpell and cdmFrame and HasAuraInstanceID(cdmFrame.auraInstanceID) then
         -- Default: use CDM's current ID
         auraInstIDToUse = cdmFrame.auraInstanceID
         unitToUse = cdmFrame.auraDataUnit or "target"
+      elseif not useBaseSpell and HasAuraInstanceID(state.debuffAuraInstanceID) then
+        -- CDM frame id transiently nil during a rebuild — use the cached id so the
+        -- duration sweep stays in sync with the active path. Verified live below.
+        auraInstIDToUse = state.debuffAuraInstanceID
       end
       
-      if auraInstIDToUse then
+      if HasAuraInstanceID(auraInstIDToUse) then
         local cachedAuraInstanceID = auraInstIDToUse
         local cachedUnit = unitToUse
+        -- liveFrame: read auraInstanceID live when CDM is the source (not useBaseSpell)
+        -- Aura refreshes change auraInstanceID on the CDM frame — cached copy goes stale
+        local liveFrame = (not useBaseSpell) and cdmFrame or nil
         effectiveDurationRef = {
           GetValue = function()
-            -- CRITICAL: Validate aura still exists before calling GetAuraDurationRemaining
-            -- Calling with stale auraInstanceID causes client crash in Beta 4
-            local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
-            if not auraData then
-              return 0
-            end
+            local id = liveFrame and liveFrame.auraInstanceID or cachedAuraInstanceID
+            local unit = (liveFrame and liveFrame.auraDataUnit) or cachedUnit
+            local auraData = SafeGetAuraData(unit, id)
+            if not auraData then return 0 end
             if C_UnitAuras.GetAuraDurationRemaining then
-              return C_UnitAuras.GetAuraDurationRemaining(cachedUnit, cachedAuraInstanceID)
+              return SafeGetAuraDurationRemaining(unit, id)
             end
             return 0
           end,
           GetMinMaxValues = function()
-            local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+            local id = liveFrame and liveFrame.auraInstanceID or cachedAuraInstanceID
+            local unit = (liveFrame and liveFrame.auraDataUnit) or cachedUnit
+            local auraData = SafeGetAuraData(unit, id)
             if auraData and auraData.duration then
               return 0, auraData.duration
             end
             return 0, 30
           end,
-          -- v2.8.0: For ColorCurve support - expose aura info
           GetAuraInfo = function()
+            if liveFrame and HasAuraInstanceID(liveFrame.auraInstanceID) then
+              return liveFrame.auraInstanceID, (liveFrame.auraDataUnit or cachedUnit)
+            end
             return cachedAuraInstanceID, cachedUnit
           end
         }
@@ -2844,88 +3745,100 @@ UpdateBarBuffInfo = function(barNumber)
       local auraInstIDToUse = nil
       local unitToUse = state.detectedUnit or "player"
       
-      if useBaseSpell and state.buffAuraInstanceID then
+      if useBaseSpell and HasAuraInstanceID(state.buffAuraInstanceID) then
         auraInstIDToUse = state.buffAuraInstanceID
         unitToUse = "player"
-      elseif not useBaseSpell and cdmFrame and cdmFrame.auraInstanceID then
+      elseif not useBaseSpell and cdmFrame and HasAuraInstanceID(cdmFrame.auraInstanceID) then
         -- Default: use CDM's current ID
         auraInstIDToUse = cdmFrame.auraInstanceID
         unitToUse = cdmFrame.auraDataUnit or state.detectedUnit or "player"
+      elseif not useBaseSpell and HasAuraInstanceID(state.buffAuraInstanceID) then
+        -- CDM frame's auraInstanceID is transiently nil (full layout refresh /
+        -- same-batch remove+add). The active path keeps the bar shown using this
+        -- cached id; the duration wrapper must use the SAME cache or the bar shows
+        -- active with no sweep. Verified live in GetValue before use.
+        auraInstIDToUse = state.buffAuraInstanceID
+        unitToUse = state.buffAuraUnit or state.detectedUnit or "player"
       end
       
-      if auraInstIDToUse then
+      if HasAuraInstanceID(auraInstIDToUse) then
         local cachedAuraInstanceID = auraInstIDToUse
         local cachedUnit = unitToUse
+        local liveFrame = (not useBaseSpell) and cdmFrame or nil
+        -- Resolve id/unit each call: prefer the live CDM frame id when present
+        -- (aura refresh reassigns auraInstanceID), fall back to the cached id+unit
+        -- when the frame is transiently nil during a CDM rebuild.
+        local function resolve()
+          if liveFrame and HasAuraInstanceID(liveFrame.auraInstanceID) then
+            return liveFrame.auraInstanceID, (liveFrame.auraDataUnit or cachedUnit)
+          end
+          return cachedAuraInstanceID, cachedUnit
+        end
         effectiveDurationRef = {
           GetValue = function()
-            -- CRITICAL: Validate aura still exists before calling GetAuraDurationRemaining
-            -- Calling with stale auraInstanceID causes client crash in Beta 4
-            local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
-            if not auraData then
-              return 0
-            end
+            local id, unit = resolve()
+            local auraData = SafeGetAuraData(unit, id)
+            if not auraData then return 0 end
             if C_UnitAuras.GetAuraDurationRemaining then
-              return C_UnitAuras.GetAuraDurationRemaining(cachedUnit, cachedAuraInstanceID)
+              return SafeGetAuraDurationRemaining(unit, id)
             end
             return 0
           end,
           GetMinMaxValues = function()
-            local auraData = C_UnitAuras.GetAuraDataByAuraInstanceID(cachedUnit, cachedAuraInstanceID)
+            local id, unit = resolve()
+            local auraData = SafeGetAuraData(unit, id)
             if auraData and auraData.duration then
               return 0, auraData.duration
             end
             return 0, 30
           end,
-          -- v2.8.0: For ColorCurve support - expose aura info
           GetAuraInfo = function()
-            return cachedAuraInstanceID, cachedUnit
+            return resolve()
           end
         }
       end
     elseif trackType == "pet" or trackType == "totem" or trackType == "ground" then
-      -- PET/TOTEM/GROUND EFFECT TRACKING: Create DurationObject from totemData
-      -- totemData contains secret values, but DurationObject accepts secrets!
-      if state.totemData then
-        local totemData = state.totemData
-        local totemSlot = state.totemSlot
-        effectiveDurationRef = {
-          GetValue = function()
-            -- Use GetTotemTimeLeft for remaining duration
-            if totemSlot and GetTotemTimeLeft then
-              local timeLeft = GetTotemTimeLeft(totemSlot)
-              -- timeLeft may be secret in combat, but Display.lua handles this
-              return timeLeft or 0
+      -- PET/TOTEM/GROUND EFFECT TRACKING: Create duration reference
+      -- 12.0.5+: GetTotemDuration(slot) returns a duration object.
+      -- GetTotemDuration returns nil when the slot is inactive, valid durObj when active.
+      -- The durObj itself never goes nil mid-life; don't nil-check it after acquisition.
+      if state.totemCdmFrame then
+        local totemCdmFrame = state.totemCdmFrame
+        local originalCooldownID = totemCdmFrame.cooldownID
+
+        -- Resolve totem slot from CDM frame. Returns nil if frame is stale or inactive.
+        local function ResolveSlot()
+          if totemCdmFrame.cooldownID ~= originalCooldownID then return nil end
+          if totemCdmFrame.totemData == nil then return nil end
+          local slot = totemCdmFrame.preferredTotemUpdateSlot
+          -- totemData is a SECRET table in instances; indexing it (.slot) while tainted
+          -- throws. Only read from it when non-secret (open world). preferredTotemUpdateSlot
+          -- covers the usual case; otherwise slot stays nil this tick.
+          if not slot then
+            local td = totemCdmFrame.totemData
+            if td and not issecretvalue(td) then
+              slot = td.slot
             end
-            return 0
-          end,
-          GetMinMaxValues = function()
-            -- Return user-configured maxDuration as non-secret
-            local maxDur = barConfig.tracking.maxDuration or 30
-            return 0, maxDur
-          end,
-          -- For ColorCurve support - provide totem info for DurationObject creation
-          GetTotemInfo = function()
-            return totemSlot, totemData
-          end,
-          -- Create a DurationObject from totemData (for SetTimerDuration and EvaluateRemainingPercent)
-          GetDurationObject = function()
-            if not totemData then return nil end
-            if not C_DurationUtil or not C_DurationUtil.CreateDuration then return nil end
-            
-            local durObj = C_DurationUtil.CreateDuration()
-            -- SetTimeFromEnd accepts secrets!
-            local ok = pcall(function()
-              durObj:SetTimeFromEnd(
-                totemData.expirationTime,  -- secret
-                totemData.duration,         -- secret
-                totemData.modRate or 1      -- secret (with fallback)
-              )
-            end)
-            if ok then
-              return durObj
-            end
-            return nil
           end
+          if not slot then return nil end
+          if not issecretvalue(slot) and slot <= 0 then return nil end
+          return slot
+        end
+
+        effectiveDurationRef = {
+          -- GetTotemInfo: presence signal used by Display to identify the totem bar branch.
+          -- Returns slot (may be secret) when active, nil when stale/expired.
+          GetTotemInfo = function()
+            return ResolveSlot()
+          end,
+          -- GetDurationObject: calls GetTotemDuration(slot).
+          -- Returns nil when slot is inactive (API contract), valid durObj when active.
+          -- Display uses this for SetTimerDuration (bar) and GetRemainingDuration (text).
+          GetDurationObject = function()
+            local slot = ResolveSlot()
+            if not slot then return nil end
+            return GetTotemDuration and GetTotemDuration(slot) or nil
+          end,
         }
       end
     end
@@ -2938,6 +3851,11 @@ UpdateBarBuffInfo = function(barNumber)
     -- Don't fall back to CDM duration if we're tracking a specific spell
     local preventCDMFallback = (trackedSpellID and trackedSpellID > 0) or useBaseSpell
     
+    -- Store dynamic aura name on state so Display.lua can read it directly
+    -- (bypasses profiler wrapper P:Def that may drop extra function parameters)
+    -- Only store when active - auraSpellID persists as stale secret on CDM frame after aura fades
+    state.dynamicAuraName = active and auraName or nil
+    
     if useDurationBar then
       -- Duration bar mode - ALWAYS use UpdateDurationBar
       local durationSource = effectiveDurationRef
@@ -2949,39 +3867,118 @@ UpdateBarBuffInfo = function(barNumber)
         print(string.format("|cffff9900[ArcUI Debug]|r Bar %d calling UpdateDurationBar: active=%s, stacks=%s, hideWhenInactive=%s",
           barNumber, tostring(active), tostring(stacks), tostring(barConfig.behavior and barConfig.behavior.hideWhenInactive)))
       end
-      ns.Display.UpdateDurationBar(barNumber, stacks, barConfig.tracking.maxStacks, active, 
-                                    durationSource, durationStacksRef, iconTexture)
-    elseif trackType == "cooldownCharge" and cooldownDurationRef then
-      -- Cooldown charge bar - pass cooldown duration wrapper for duration TEXT display
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, cooldownDurationRef, iconTexture)
-    elseif trackType == "cooldownCharge" then
-      -- Cooldown charge bar WITHOUT CDM frame (using spell API fallback)
-      -- No duration text available, but stacks are from C_Spell.GetSpellCharges
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, nil, iconTexture)
+      ns.Display.UpdateDurationBar(barNumber, stacks, barConfig.tracking.maxStacks, active,
+                                    durationSource, durationStacksRef, iconTexture, auraName, barConfig)
     elseif effectiveDurationRef then
-      -- We have an auraInstanceID wrapper - use it for duration display
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, effectiveDurationRef, iconTexture)
-    elseif preventCDMFallback then
-      -- Tracking specific spell but don't have effectiveDurationRef - DON'T use CDM's duration
-      -- (CDM might be showing a different spell's duration)
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, nil, iconTexture)
-    elseif durationBarRef then
-      -- Fallback to CDM bar reference
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, durationBarRef, iconTexture)
+      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, effectiveDurationRef, iconTexture, auraName, barConfig)
+    elseif durationBarRef and not preventCDMFallback then
+      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, durationBarRef, iconTexture, auraName, barConfig)
     else
-      -- Stack bar from icon source - pass fontstring for duration text
-      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, durationFontString, iconTexture)
+      ns.Display.UpdateBar(barNumber, stacks, barConfig.tracking.maxStacks, active, nil, iconTexture, auraName, barConfig)
     end
   end
   
-  -- Hide CDM icon if enabled
+  -- Hide CDM icon if enabled (ForceHideCDMFrame verifies cooldownID matches before hiding)
   if barConfig.behavior.hideBuffIcon then
-    if frame then ForceHideCDMFrame(frame) end
-    if barFrame then ForceHideCDMFrame(barFrame) end
+    local expectedCdID = state.cooldownID or barConfig.tracking.cooldownID
+    -- Register this bar's hide request for the cooldownID
+    RegisterCDMHideRequest(barNumber, expectedCdID)
+    
+    if frame then ForceHideCDMFrame(frame, expectedCdID) end
+    if barFrame then ForceHideCDMFrame(barFrame, expectedCdID) end
+    
+    -- Fallback: If cached frames were nil or rejected by verification,
+    -- do a direct viewer scan to find and hide the correct CDM frame.
+    -- This handles stale cache after profile import/spec change.
+    -- Also installs SetCooldownID hooks on ALL siblings so if CDM later
+    -- shuffles a hidden cooldownID to a different frame, we catch it.
+    if expectedCdID and (not frame or not hiddenCDMFrames[frame]) then
+      local viewer = _G["BuffIconCooldownViewer"]
+      if viewer then
+        local children = {viewer:GetChildren()}
+        for _, child in ipairs(children) do
+          -- Install SetCooldownID hook on every sibling (lightweight, one-time)
+          if not child._arcSetCdIDHooked and child.SetCooldownID then
+            child._arcSetCdIDHooked = true
+            hooksecurefunc(child, "SetCooldownID", function(self, newCdID)
+              if newCdID and cdmHideRequestsByCD[newCdID] then
+                ForceHideCDMFrame(self, newCdID)
+              end
+            end)
+          end
+          local cdID = child.cooldownID
+          if not cdID and child.cooldownInfo then
+            cdID = child.cooldownInfo.cooldownID
+          end
+          if cdID == expectedCdID then
+            ForceHideCDMFrame(child, expectedCdID)
+          end
+        end
+      end
+    end
+    if expectedCdID and (not barFrame or not hiddenCDMFrames[barFrame]) then
+      local viewer = _G["BuffBarCooldownViewer"]
+      if viewer then
+        local children = {viewer:GetChildren()}
+        for _, child in ipairs(children) do
+          -- Install SetCooldownID hook on every sibling (lightweight, one-time)
+          if not child._arcSetCdIDHooked and child.SetCooldownID then
+            child._arcSetCdIDHooked = true
+            hooksecurefunc(child, "SetCooldownID", function(self, newCdID)
+              if newCdID and cdmHideRequestsByCD[newCdID] then
+                ForceHideCDMFrame(self, newCdID)
+              end
+            end)
+          end
+          local cdID = child.cooldownID
+          if not cdID and child.cooldownInfo then
+            cdID = child.cooldownInfo.cooldownID
+          end
+          if not cdID and child.Icon and child.Icon.cooldownID then
+            cdID = child.Icon.cooldownID
+          end
+          if cdID == expectedCdID then
+            ForceHideCDMFrame(child, expectedCdID)
+          end
+        end
+      end
+    end
   else
-    if frame then AllowCDMFrameVisible(frame) end
-    if barFrame then AllowCDMFrameVisible(barFrame) end
+    -- This bar does NOT want to hide the CDM icon.
+    -- Unregister any previous hide request from this bar.
+    local wasHidingCD = UnregisterCDMHideRequest(barNumber)
+    
+    -- Only allow CDM frame visible if NO other bar is still requesting it hidden.
+    -- This prevents Bar B (hideBuffIcon=false) from undoing Bar A's (hideBuffIcon=true) hide.
+    local checkCdID = wasHidingCD or (state and state.cooldownID) or (barConfig.tracking and barConfig.tracking.cooldownID)
+    if not AnyCDMHideRequestForCD(checkCdID, barNumber) then
+      if frame then AllowCDMFrameVisible(frame) end
+      if barFrame then AllowCDMFrameVisible(barFrame) end
+    end
   end
+
+  -- ─────────────────────────────────────────────────────────────────
+  -- v3.7.2: maintain the auraInstanceID→bar reverse map from the aura this
+  -- bar actually resolved to display, so the single UNIT_AURA consumer can
+  -- refresh exactly this bar when that instance's stacks/duration change.
+  -- Totem/pet/ground bars are event-driven (PLAYER_TOTEM_UPDATE), not auras.
+  -- ─────────────────────────────────────────────────────────────────
+  local mUnit, mAiid
+  if active and trackType ~= "pet" and trackType ~= "totem" and trackType ~= "ground" then
+    local mapFrame = (sourceType == "bar") and barFrame or frame or barFrame
+    local tSpell = barConfig.tracking.trackedSpellID
+    if tSpell and tSpell > 0 then
+      mAiid = state.trackedAuraInstanceID
+      mUnit = state.trackedAuraUnit
+    elseif trackType == "debuff" then
+      mAiid = state.debuffAuraInstanceID or (mapFrame and mapFrame.auraInstanceID)
+      mUnit = (mapFrame and mapFrame.auraDataUnit) or "target"
+    else
+      mAiid = state.buffAuraInstanceID or (mapFrame and mapFrame.auraInstanceID)
+      mUnit = state.buffAuraUnit or state.detectedUnit or (mapFrame and mapFrame.auraDataUnit) or "player"
+    end
+  end
+  SetBarAuraMapping(barNumber, state, mUnit, mAiid)
 end
 
 -- ===================================================================
@@ -2995,18 +3992,75 @@ UpdateAllBars = function()
   end
 end
 
--- UPDATE ONLY COOLDOWN CHARGE BARS (for SPELL_UPDATE_COOLDOWN efficiency)
-local function UpdateCooldownChargeBars()
-  local db = ns.API.GetDB()
-  if not db or not db.bars then return end
-  
-  for barNum = 1, 30 do
-    local barConfig = db.bars[barNum]
-    if barConfig and barConfig.tracking and barConfig.tracking.enabled then
-      if barConfig.tracking.trackType == "cooldownCharge" then
-        UpdateBarBuffInfo(barNum)
+-- ===================================================================
+-- SINGLE UNIT_AURA CONSUMER  (v3.7.2 aura-engine rework)
+-- ===================================================================
+-- The one live-refresh signal for already-shown auras. UpdateBarBuffInfo binds
+-- WHICH auraInstanceID each bar displays (SetBarAuraMapping); this consumer
+-- reads UNIT_AURA's updatedAuraInstanceIDs and refreshes ONLY the bars tracking
+-- those instances (O(changed)). Replaces the per-frame OnUnitAuraUpdatedEvent +
+-- OnNewTarget fan-out.
+local function RefreshBarsForUnit(unit)
+  -- Full update / fallback: refresh every bar mapped on this unit.
+  for _aiid, bucket in pairs(auraEntries[unit]) do
+    for barNum in pairs(bucket) do UpdateBarBuffInfo(barNum) end
+  end
+  for barNum in pairs(secretAuraBars[unit]) do
+    UpdateBarBuffInfo(barNum)
+  end
+end
+
+local function HandleUnitAura(unit, updateInfo)
+  local e = auraEntries[unit]
+  if not e then return end
+
+  if not updateInfo then
+    RefreshBarsForUnit(unit)
+    return
+  end
+  -- 12.1: the UNIT_AURA payload is fully secret in restricted content -- isFullUpdate is a
+  -- secret boolean and the id vectors are secret tables, so we can neither boolean-test nor
+  -- iterate them (and a refresh would hit secret C_UnitAuras). Bail; bars hold last state.
+  -- Inert on live (issecretvalue false -> normal path below).
+  if issecretvalue and issecretvalue(updateInfo.isFullUpdate) then return end
+
+  if updateInfo.isFullUpdate then
+    RefreshBarsForUnit(unit)
+    return
+  end
+
+  -- Stack/duration changes on tracked instances. auraInstanceID is non-secret
+  -- (per the 12.0 value rules), but guard defensively so a secret id is never
+  -- used as a table key — those bars are covered by the secretAuraBars pass.
+  local updated = updateInfo.updatedAuraInstanceIDs
+  if updated then
+    for _, aiid in ipairs(updated) do
+      if not (issecretvalue and issecretvalue(aiid)) then
+        local bucket = e[aiid]
+        if bucket then
+          for barNum in pairs(bucket) do UpdateBarBuffInfo(barNum) end
+        end
       end
     end
+  end
+
+  -- Removed auras: refresh those bars (they go inactive) then drop the mapping.
+  local removed = updateInfo.removedAuraInstanceIDs
+  if removed then
+    for _, aiid in ipairs(removed) do
+      if not (issecretvalue and issecretvalue(aiid)) then
+        local bucket = e[aiid]
+        if bucket then
+          for barNum in pairs(bucket) do UpdateBarBuffInfo(barNum) end
+          e[aiid] = nil
+        end
+      end
+    end
+  end
+
+  -- Secret-id bars on this unit can't be matched by id; refresh on any change.
+  for barNum in pairs(secretAuraBars[unit]) do
+    UpdateBarBuffInfo(barNum)
   end
 end
 
@@ -3014,72 +4068,64 @@ end
 -- EVENT HANDLING
 -- ===================================================================
 local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("UNIT_AURA")
+_G.ArcUICoreEventFrame = eventFrame  -- profiler
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 eventFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
-eventFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")  -- For cooldown bars
-eventFrame:RegisterEvent("SPELL_UPDATE_CHARGES")   -- For charge-based abilities
-
--- ═══════════════════════════════════════════════════════════════════════════
--- EVENT THROTTLING: Prevent excessive updates from rapid event firing
--- UNIT_AURA can fire 20+ times/sec, we only need to update 8-10 times/sec
--- ═══════════════════════════════════════════════════════════════════════════
-local lastUpdateTime = 0
-local UPDATE_THROTTLE = 0.5  -- PERFORMANCE TEST: Max 2 updates/sec from events (was 10)
-local pendingUpdate = false
-
-local function ThrottledUpdateAllBars()
-  local now = GetTime()
-  if now - lastUpdateTime >= UPDATE_THROTTLE then
-    lastUpdateTime = now
-    pendingUpdate = false
-    UpdateAllBars()
-  elseif not pendingUpdate then
-    -- Schedule one update after throttle period
-    pendingUpdate = true
-    C_Timer.After(UPDATE_THROTTLE - (now - lastUpdateTime), function()
-      if pendingUpdate then
-        pendingUpdate = false
-        lastUpdateTime = GetTime()
-        UpdateAllBars()
-      end
-    end)
-  end
-  -- else: update already pending, skip
-end
+eventFrame:RegisterEvent("PLAYER_TOTEM_UPDATE")
+eventFrame:RegisterEvent("COOLDOWN_VIEWER_DATA_LOADED")
+-- v3.7.2: single live-refresh signal for already-shown auras (player + target).
+eventFrame:RegisterUnitEvent("UNIT_AURA", "player", "target")
 
 eventFrame:SetScript("OnEvent", function(self, event, ...)
   if event == "UNIT_AURA" then
-    local unit = ...
+    local unit, updateInfo = ...
+    -- 12.1: cache this unit's aura secrecy from isFullUpdate (the ONLY non-throwing signal) BEFORE
+    -- anything else, so every subsequent aura-read guard (AurasSecret) has a fresh answer.
+    NoteUnitAuraSecrecy(unit, updateInfo)
     if unit == "player" or unit == "target" then
-      ThrottledUpdateAllBars()  -- Throttled!
-      SchedulePollsForAllBars()
-      StartDurationBarTicker()
+      HandleUnitAura(unit, updateInfo)
     end
-  elseif event == "SPELL_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_CHARGES" then
-    -- Cooldown/charge changed - throttle these too (fires every GCD)
-    ThrottledUpdateAllBars()
-    StartDurationBarTicker()
+  elseif event == "COOLDOWN_VIEWER_DATA_LOADED" then
+    -- CDM rebuilt its viewer layout — frame↔cooldownID bindings may have moved.
+    InvalidateCDMIndex()
+    ns.API.ValidateAllBarTracking()
+  elseif event == "PLAYER_TOTEM_UPDATE" then
+    if next(totemBarNumbers) then
+      for barNum in pairs(totemBarNumbers) do
+        UpdateBarBuffInfo(barNum)
+      end
+    end
   elseif event == "PLAYER_TARGET_CHANGED" then
-    ThrottledUpdateAllBars()  -- Throttled!
-    SchedulePollsForAllBars()
-  elseif event == "PLAYER_ENTERING_WORLD" then
-    -- Update immediately
-    UpdateCooldownChargeBars()
+    -- CDM handles UNIT_TARGET → RefreshActiveFramesForTargetChange → RefreshData
+    -- on all frames. UpdateAllBars refreshes all debuff bars for new target.
     UpdateAllBars()
-    -- Validate CDM frames, then update again
-    C_Timer.After(1.0, function() 
+  elseif event == "PLAYER_ENTERING_WORLD" then
+    -- 12.1: fresh zone -> clear sticky aura-secrecy; the per-frame scan re-detects live state.
+    if ns.API.ClearAuraSecrecyCache then ns.API.ClearAuraSecrecyCache() end
+    -- Bars stay hidden until initialization completes (prevents flash on reload)
+    -- Delay allows frames to be created and positioned before showing
+    C_Timer.After(0.5, function()
       ns.API.ValidateAllBarTracking()
-      UpdateCooldownChargeBars()  -- Update again after validation
+      -- Mark initialization complete - bars can now show
+      if ns.Display and ns.Display.MarkInitializationComplete then
+        ns.Display.MarkInitializationComplete()
+      end
+      -- Now refresh all bars with proper appearance
+      if ns.Display and ns.Display.RefreshAllBars then
+        ns.Display.RefreshAllBars()
+      end
+      UpdateAllBars()
     end)
   elseif event == "PLAYER_REGEN_ENABLED" then
     -- Left combat - invalidate visibility cache
     if ns.Display and ns.Display.InvalidateVisibilityCache then
       ns.Display.InvalidateVisibilityCache()
     end
+    -- 12.1: clear the sticky aura-secrecy flags; the per-frame scan re-detects any that persist.
+    if ns.API.ClearAuraSecrecyCache then ns.API.ClearAuraSecrecyCache() end
     -- Refresh icon textures while out of combat (they might have been secret during combat)
     C_Timer.After(0.2, function()
       local db = ns.API.GetDB()
@@ -3113,17 +4159,31 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
       end
     end)
     C_Timer.After(0.5, UpdateAllBars)
-    StartDurationBarTicker()
   elseif event == "PLAYER_REGEN_DISABLED" then
-    -- Entered combat - invalidate visibility cache
     if ns.Display and ns.Display.InvalidateVisibilityCache then
       ns.Display.InvalidateVisibilityCache()
     end
     UpdateAllBars()
-    StartDurationBarTicker()
   elseif event == "PLAYER_SPECIALIZATION_CHANGED" then
     -- Invalidate cross-spec cooldownID cache first
     InvalidateSpellToCooldownIDCache()
+    
+    -- v3.0.0: Clear aura hook registrations on spec change (frames may change)
+    ClearAllAuraHookRegistrations()
+    -- v3.7.2: frame↔cooldownID bindings change with spec — drop the cached index.
+    InvalidateCDMIndex()
+
+    -- v2.12.0: Release all hidden CDM frame tracking.
+    -- CDM will manage its own frame visibility during the transition.
+    -- Prevents empty shell bars from becoming visible when AllowCDMFrameVisible
+    -- is called on frames CDM has already cleared/recycled.
+    ClearAllHiddenCDMFramesForSpecChange()
+    
+    -- Clear all bar states to prevent stale frame references
+    -- (old spec's frames get released cleanly without calling Show)
+    for barNum in pairs(barStates) do
+      barStates[barNum] = nil
+    end
     
     -- Invalidate spec cache in Display module
     if ns.Display and ns.Display.InvalidateSpecCache then
@@ -3150,7 +4210,6 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
       end
       -- Also trigger a full update cycle to catch any stragglers
       UpdateAllBars()
-      StartDurationBarTicker()
     end)
     
     -- Schedule another refresh after grace period to clean up any bars
@@ -3236,6 +4295,8 @@ function ns.API.ForceRecheck(barNumber)
   local barConfig = ns.API.GetBarConfig(barNumber)
   if not barConfig or not barConfig.tracking.enabled then return false end
   local state = GetBarState(barNumber)
+  -- Restore visibility of old cached frame before clearing
+  if state.cachedFrame then AllowCDMFrameVisible(state.cachedFrame) end
   state.cachedFrame = nil
   local frame = FindBuffFrameByCooldownID(state.cooldownID)
   if frame then
@@ -3340,11 +4401,23 @@ SlashCmdList["ARCBARS"] = function(msg)
         if barConfig and barConfig.tracking and barConfig.tracking.enabled then
           local state = GetBarState(barNum)
           local cdID = barConfig.tracking.cooldownID
-          print(string.format("  Bar %d: cdID=%s, trackingOK=%s, cachedFrame=%s", 
-            barNum, 
+          -- resolved id is what the bar is ACTUALLY bound to right now; it differs
+          -- from the stored one whenever cross-spec resolution kicked in, which is
+          -- the first thing to check on a "Tracking Failed" report
+          local resolved = state.cooldownID
+          print(string.format("  Bar %d: cdID=%s%s, trackingOK=%s, cachedFrame=%s",
+            barNum,
             tostring(cdID),
+            (resolved and resolved ~= cdID) and (" |cff00ff00-> resolved " .. tostring(resolved) .. "|r") or "",
             tostring(state.trackingOK),
             state.cachedFrame and "YES" or "nil"))
+          if not state.trackingOK then
+            print(string.format("    spellID=%s trackedSpellID=%s alts=%d specs=%s",
+              tostring(barConfig.tracking.spellID),
+              tostring(barConfig.tracking.trackedSpellID),
+              barConfig.tracking.alternateCooldownIDs and #barConfig.tracking.alternateCooldownIDs or 0,
+              barConfig.behavior and barConfig.behavior.showOnSpecs and "set" or "all"))
+          end
           if state.cachedFrame then
             local frame = state.cachedFrame
             print(string.format("    frame.cooldownID=%s, frame._arcFreeCdID=%s, parent=%s",
@@ -3481,6 +4554,18 @@ function ns.API.ScanAllCDMIcons()
     return 0
   end
   
+  -- A scan taken INSIDE an instance can come back with SECRET spell ids (see
+  -- NonSecretSpellID), which would downgrade a name we already resolved in the
+  -- open world to "Unknown" until the next scan outside. Carry the last GOOD
+  -- identity across the wipe. This only ever fills a blank: a freshly resolved
+  -- name always wins, so a rebound cooldownID corrects itself on the next scan.
+  local lastGood = {}
+  for prevID, prev in pairs(cdmIconCache) do
+    if prev.name and prev.name ~= "Unknown" then
+      lastGood[prevID] = { name = prev.name, icon = prev.icon, spellID = prev.spellID }
+    end
+  end
+
   wipe(cdmIconCache)
   local totalCount = 0
   
@@ -3524,11 +4609,13 @@ function ns.API.ScanAllCDMIcons()
             
             -- Get spell info from API
             local spellID, name, icon
-            local baseSpellID = info.spellID or 0
-            local overrideSpellID = info.overrideSpellID
-            local overrideTooltipSpellID = info.overrideTooltipSpellID
+            -- Secret-safe: in an instance CDM hands these back SECRET, and the
+            -- baseSpellID / overrideTooltipSpellID compares below would throw.
+            local baseSpellID = NonSecretSpellID(info.spellID) or 0
+            local overrideSpellID = NonSecretSpellID(info.overrideSpellID)
+            local overrideTooltipSpellID = NonSecretSpellID(info.overrideTooltipSpellID)
             local linkedSpellIDs = info.linkedSpellIDs
-            local firstLinkedSpellID = linkedSpellIDs and linkedSpellIDs[1]
+            local firstLinkedSpellID = NonSecretSpellID(linkedSpellIDs and linkedSpellIDs[1])
             
             -- Priority: first linkedSpellID > overrideSpellID > baseSpellID
             local displaySpellID = firstLinkedSpellID or overrideSpellID or baseSpellID
@@ -3630,11 +4717,12 @@ function ns.API.ScanAllCDMIcons()
               end
             else
               -- Create new entry
+              local remembered = lastGood[cdID]
               cdmIconCache[cdID] = {
                 cooldownID = cdID,
-                spellID = spellID or 0,
-                name = name or "Unknown",
-                icon = icon or 134400,
+                spellID = spellID or (remembered and remembered.spellID) or 0,
+                name = name or (remembered and remembered.name) or "Unknown",
+                icon = icon or (remembered and remembered.icon) or 134400,
                 category = viewerInfo.category,
                 categoryName = CATEGORY_NAMES[viewerInfo.category] or viewerInfo.category,
                 viewerType = viewerInfo.viewerType,
@@ -3678,11 +4766,13 @@ function ns.API.ScanAllCDMIcons()
         -- CRITICAL: If CDM API returns nil, this cooldown was removed from CDM - skip it entirely
         if info then
           local spellID, name, icon
-          local baseSpellID = info.spellID or 0
-          local overrideSpellID = info.overrideSpellID
-          local overrideTooltipSpellID = info.overrideTooltipSpellID
+          -- Secret-safe: in an instance CDM hands these back SECRET, and the
+          -- baseSpellID / overrideTooltipSpellID compares below would throw.
+          local baseSpellID = NonSecretSpellID(info.spellID) or 0
+          local overrideSpellID = NonSecretSpellID(info.overrideSpellID)
+          local overrideTooltipSpellID = NonSecretSpellID(info.overrideTooltipSpellID)
           local linkedSpellIDs = info.linkedSpellIDs
-          local firstLinkedSpellID = linkedSpellIDs and linkedSpellIDs[1]
+          local firstLinkedSpellID = NonSecretSpellID(linkedSpellIDs and linkedSpellIDs[1])
           local displaySpellID = firstLinkedSpellID or overrideSpellID or baseSpellID
           
           spellID = baseSpellID
@@ -3774,11 +4864,12 @@ function ns.API.ScanAllCDMIcons()
             isAura = true
           end
           
+          local remembered = lastGood[cdID]
           cdmIconCache[cdID] = {
             cooldownID = cdID,
-            spellID = spellID or 0,
-            name = name or "Unknown",
-            icon = icon or 134400,
+            spellID = spellID or (remembered and remembered.spellID) or 0,
+            name = name or (remembered and remembered.name) or "Unknown",
+            icon = icon or (remembered and remembered.icon) or 134400,
             category = category,
             categoryName = CATEGORY_NAMES[category] or category,
             viewerType = data.viewerType,
@@ -3814,11 +4905,13 @@ function ns.API.ScanAllCDMIcons()
       
       if info then
         local spellID, name, icon
-        local baseSpellID = info.spellID or 0
-        local overrideSpellID = info.overrideSpellID
-        local overrideTooltipSpellID = info.overrideTooltipSpellID
+        -- Secret-safe: in an instance CDM hands these back SECRET, and the
+        -- baseSpellID / overrideTooltipSpellID compares below would throw.
+        local baseSpellID = NonSecretSpellID(info.spellID) or 0
+        local overrideSpellID = NonSecretSpellID(info.overrideSpellID)
+        local overrideTooltipSpellID = NonSecretSpellID(info.overrideTooltipSpellID)
         local linkedSpellIDs = info.linkedSpellIDs
-        local firstLinkedSpellID = linkedSpellIDs and linkedSpellIDs[1]
+        local firstLinkedSpellID = NonSecretSpellID(linkedSpellIDs and linkedSpellIDs[1])
         local displaySpellID = firstLinkedSpellID or overrideSpellID or baseSpellID
         
         spellID = baseSpellID
@@ -3913,11 +5006,12 @@ function ns.API.ScanAllCDMIcons()
           cdmIconCache[cdID].groupName = data.groupName
           cdmIconCache[cdID].gridPosition = data.gridPosition
         else
+          local remembered = lastGood[cdID]
           cdmIconCache[cdID] = {
             cooldownID = cdID,
-            spellID = spellID or 0,
-            name = name or "Unknown",
-            icon = icon or 134400,
+            spellID = spellID or (remembered and remembered.spellID) or 0,
+            name = name or (remembered and remembered.name) or "Unknown",
+            icon = icon or (remembered and remembered.icon) or 134400,
             category = category,
             categoryName = CATEGORY_NAMES[category] or category,
             viewerType = data.viewerType,
@@ -3947,7 +5041,10 @@ function ns.API.ScanAllCDMIcons()
   end
   
   lastScanTime = GetTime()
-  
+  -- A fresh CDM scan means frames may have been (re)created/repositioned —
+  -- mark the cooldownID→frame index stale so the next lookup rebuilds it.
+  InvalidateCDMIndex()
+
   if ns.devMode then
     local auraCount, cdCount, detachedCount = 0, 0, 0
     for _, data in pairs(cdmIconCache) do
@@ -4135,11 +5232,94 @@ if P then
   ns.API.GetActiveBars = P:Def("GetActiveBars", ns.API.GetActiveBars, "Config")
   ns.API.GetActiveResourceBars = P:Def("GetActiveResourceBars", ns.API.GetActiveResourceBars, "Config")
   
-  -- Tracking
-  ns.API.UpdateAllBars = P:Def("UpdateAllBars", ns.API.UpdateAllBars, "Tracking")
+  -- Tracking (RefreshAll wraps UpdateAllBars; it's the public API)
+  if ns.API.RefreshAll then
+    ns.API.RefreshAll = P:Def("RefreshAll", ns.API.RefreshAll, "Tracking")
+  end
   ns.API.ValidateAllBarTracking = P:Def("ValidateAllBarTracking", ns.API.ValidateAllBarTracking, "Tracking")
+end
+
+-- ===================================================================
+-- GLOBAL BRIDGE - Expose API for external debugger addons
+-- ArcUI_Debugger is a separate addon with its own namespace,
+-- it needs a global reference to access barStates, GetDB, etc.
+-- ===================================================================
+_G.ArcUI_API = ns.API
+_G.ArcUI_Display = ns.Display
+
+-- ===================================================================
+-- FRAME REBIND SUBSCRIBER
+--
+-- Core caches CDM frame references in TWO places:
+--   1. barStates[barNum].cachedFrame / cachedBarFrame  — per-bar source
+--      frame for UpdateBarBuffInfo. When CDM repools (spec change, pet
+--      summon, instance enter, etc.), the OLD frame's cooldownID becomes
+--      nil; reads of cdmFrame.auraInstanceID return nil and the bar
+--      shows wrong/no duration / wrong opacity. THIS IS the actual root
+--      cause of the "bar loses visual" reports.
+--   2. hookedAuraFrames[frame].barNumbers — bars subscribed to a frame's
+--      events. When a frame is released (newCdID=nil), barNumbers entries
+--      stay until the bar re-resolves and re-subscribes; meanwhile,
+--      hooks fire on the released frame and try to update bars whose
+--      cached frame may also be that dead one.
+--
+-- FrameController dispatches synchronously inside the SetCooldownID /
+-- ClearCooldownID mixin hooks — same tick as the rebind. We invalidate
+-- the per-bar caches AND clear the bar's registration on the rebinding
+-- frame. The next UpdateAllBars cycle will re-resolve via
+-- FindBuffFrameByCooldownID / FindBarFrameByCooldownID and re-register
+-- via RegisterBarFrameHooks, picking up the new pool frame.
+--
+-- CPU cost: barStates iteration is bounded by max bar count (30). The
+-- hookedAuraFrames lookup is O(1). Called only on actual rebinds, which
+-- are rare events (login, spec change, talent change, instance enter,
+-- vehicle exit, pet (un)summon).
+-- ===================================================================
+if ns.FrameController and ns.FrameController.OnFrameRebind then
+  ns.FrameController.OnFrameRebind(function(frame, oldCdID, newCdID)
+    if not frame then return end
+
+    -- v3.7.2: a rebind changes this frame's cooldownID — drop the cached
+    -- cooldownID→frame index. Affected bars below get cachedFrame=nil and
+    -- re-resolve on their next update, where SetBarAuraMapping fixes their
+    -- reverse-map entry.
+    InvalidateCDMIndex()
+
+    -- Invalidate any bar cache pointing at this frame so the next
+    -- UpdateAllBars re-resolves against the live cdID → frame mapping.
+    -- We only nil the pointers; we don't trigger an immediate re-resolve
+    -- here because UpdateAllBars runs on its own cadence and CDMEnhance's
+    -- 0.15s reconcile will follow up to refresh us anyway.
+    for _barNum, state in pairs(barStates) do
+      if state.cachedFrame == frame then
+        state.cachedFrame = nil
+        state.trackingOK = false
+      end
+      if state.cachedBarFrame == frame then
+        state.cachedBarFrame = nil
+        state.trackingOK = false
+      end
+    end
+
+    -- Clear this frame's bar registrations. Stale entries would cause
+    -- the released frame's hook callbacks (which still fire on any later
+    -- aura event for whatever new cdID it gets bound to) to trigger
+    -- UpdateBarBuffInfo for the wrong bar. The bars will re-register on
+    -- their next UpdateAllBars cycle when they re-resolve.
+    local hookData = hookedAuraFrames[frame]
+    if hookData and hookData.barNumbers then
+      wipe(hookData.barNumbers)
+    end
+  end)
 end
 
 -- ===================================================================
 -- END OF ArcUI_Core.lua
 -- ===================================================================
+-- Register local functions for profiler visibility
+if _G.ArcUIProfiler_RegisterLocals then
+    _G.ArcUIProfiler_RegisterLocals("Core", {
+        UpdateBarBuffInfo = UpdateBarBuffInfo,
+        UpdateAllBars     = UpdateAllBars,
+    })
+end

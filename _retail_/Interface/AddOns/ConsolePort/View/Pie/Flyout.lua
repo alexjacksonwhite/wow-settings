@@ -47,7 +47,8 @@ Selector.PrivateEnv = {
 	]];
 	OnFlyoutHide = [[
 		wipe(BUTTONS)
-		control:ClearBindings()
+		local name = control:GetName();
+		layers::ReleaseAll(name)
 		control:Hide()
 		control:CallMethod('ReleaseAll')
 		self:SetAlpha(1)
@@ -374,7 +375,7 @@ local function ToggleSpellFlyout(flyout, flyoutID, isActionBar, specID, reason)
 	self:UpdatePieSlices(true, #active)
 end
 
-if CPAPI.IsRetailVersion then -- signature: (self, flyoutButton, flyoutID, isActionBar, specID, showFullTooltip, reason)
+if CPAPI.IsModernVersion then -- signature: (self, flyoutButton, flyoutID, isActionBar, specID, showFullTooltip, reason)
 	hooksecurefunc(SpellFlyout, 'Toggle', function(flyout, _, flyoutID, isActionBar, specID, _, reason)
 		ToggleSpellFlyout(flyout, flyoutID, isActionBar, specID, reason)
 	end)

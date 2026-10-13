@@ -390,6 +390,36 @@ function CopyButton:Reset()
 end
 
 ---------------------------------------------------------------
+local RenameButton = CreateFromMixins(CopyButton, {
+---------------------------------------------------------------
+	icon         = [[Interface\BUTTONS\UI-GuildButton-PublicNote-Up]];
+	tooltipTitle = BLUE_FONT_COLOR:WrapTextInColorCode(L'Rename');
+	tooltipText  = L('Rename this element.');
+	popupName    = 'ConsolePort_Mutable_Confirm_Rename';
+	popupData    = CreateFromMixins(CopyButton.popupData, {
+		OnAccept = function(popup, data)
+			local editBox = popup.editBox or popup:GetEditBox();
+			data.owner:OnRename(data.variableID, editBox:GetText():trim(), data.target)
+			ConsolePort:SetCursorNodeIfActive(data.owner)
+		end;
+		text = L('Rename %s in %s:',
+			YELLOW_FONT_COLOR:WrapTextInColorCode('%s'),
+			YELLOW_FONT_COLOR:WrapTextInColorCode('%s'));
+	});
+});
+
+function RenameButton:onClickHandler()
+	local target = self:GetParent()
+	CPAPI.Popup(self.popupName, self.popupData, target:GetText(), self.owner:GetText(), {
+		variableID = self.variableID;
+		owner    = self.owner;
+		target   = target;
+		trigger  = self;
+		suggest  = GetEndpoint(self.variableID);
+	})
+end
+
+---------------------------------------------------------------
 -- Config widgets
 ---------------------------------------------------------------
 -- TODO: if these are ever used anywhere else, they should be
@@ -682,6 +712,7 @@ function Loadout:OnLoad(inputHandler, headerPool)
 
 	CreateDeleteButtonPool(self)
 	self.copyButtonPool = sharedConfig.CreateSquareButtonPool(self, CopyButton)
+	self.renameButtonPool = sharedConfig.CreateSquareButtonPool(self, RenameButton)
 	self.cmdButtonPool  = sharedConfig.CreateSquareButtonPool(self, sharedConfig.CmdButton)
 
 	self.factory = Mixin(CreateFrame('Frame', nil, self, 'CPSelectionPopoutTemplate'), Popout)
@@ -713,6 +744,27 @@ Loadout.LayoutControls = {
 		iconSize     = 18;
 		onClickHandler = function(self)
 			self:GetParent():TogglePresetSaveFrame(true)
+		end;
+	};
+	{
+		tooltipTitle = L'Share Across Characters';
+		tooltipText  = L'Choose whether this character, or all characters, use their own loadout and bar settings or the shared ones. Bindings and action bar contents stay per character.';
+		icon         = [[Interface\FriendsFrame\UI-Toast-FriendOnlineIcon]];
+		iconSize     = 18;
+		onClickHandler = function(self)
+			local parent = self:GetParent()
+			local popupName = 'ConsolePort_Loadout_Confirm_Share';
+			local shared, chosen = env:UsesSharedLayout(), env:GetSharedLayoutChoice() ~= nil;
+			local status = shared and L'shared by all characters' or L'for this character only';
+			if chosen then
+				status = L('%s (chosen for this character)', status)
+			elseif shared then
+				status = L('%s (account default)', status)
+			end
+			CPAPI.Popup(popupName, parent.Popups[popupName],
+				status, shared and L'Stop sharing them' or L'Share them', {
+				shared = not shared;
+			})
 		end;
 	};
 };
@@ -751,6 +803,23 @@ Loadout.PresetControls = {
 };
 
 Loadout.Popups = {
+	ConsolePort_Loadout_Confirm_Share = {
+		button1   = L'This character';
+		button2   = CANCEL;
+		button3   = L'All characters';
+		showAlert = true;
+		OnAccept = function(_, data)
+			env:SetSharedLayout(data.shared)
+			ReloadUI()
+		end;
+		OnAlt = function(_, data)
+			env:SetSharedLayout(data.shared, true)
+			ReloadUI()
+		end;
+		text = L('Loadout and bar settings are currently %s.\n\n%s for this character, or for all characters? All characters sets the account default, which every character follows unless it has its own choice. The interface will reload. Nothing is deleted.',
+			YELLOW_FONT_COLOR:WrapTextInColorCode('%s'),
+			'%s');
+	};
 	ConsolePort_Loadout_Confirm_Add = {
 		button1   = OKAY;
 		button2   = CANCEL;
@@ -785,7 +854,8 @@ Loadout.Popups = {
 			data.owner:OnLoadPreset(data.preset)
 		end;
 		OnHide = function(_, data)
-			CPIndexButtonMixin.Uncheck(data.trigger)
+			data.trigger:SetChecked(false)
+			data.trigger:OnChecked(false)
 		end;
 		text = L('Are you sure you want to overwrite %s with %s?',
 			YELLOW_FONT_COLOR:WrapTextInColorCode('%s'),
@@ -926,6 +996,18 @@ function Loadout:OnCopy(path, name)
 	local newPath = path:gsub(GetEndpoint(path), name);
 	local newObj = CopyTable(env(path))
 	env(newPath, newObj)
+	env:TriggerEvent('OnLayoutChanged', true)
+	self:Update()
+end
+
+function Loadout:OnRename(path, name, widget)
+	local obj = CopyTable(env(path))
+	if widget.owner then
+		env:Release(widget.owner)
+	end
+	self:ReleaseAll()
+	env(path, nil)
+	env(PATH(BASE, name), obj)
 	env:TriggerEvent('OnLayoutChanged', true)
 	self:Update()
 end
@@ -1080,24 +1162,7 @@ end
 
 function Loadout:OnLoadPreset(preset)
 	self:ReleaseAll()
-	env:ReleaseAll()
-
-	preset = CopyTable(preset)
-	if preset.settings then
-		for path, data in pairs(preset.settings) do
-			env(path, data)
-		end
-		preset.settings = nil;
-	end
-	if preset.pager then
-		for path, data in pairs(preset.pager) do
-			db(path, data)
-		end
-		preset.pager = nil;
-	end
-
-	env(ROOT, env.BuildLayout(preset))
-	env:TriggerEvent('OnLayoutChanged', true)
+	env:ApplyPreset(preset)
 	self:Update()
 end
 
@@ -1219,6 +1284,7 @@ function Loadout:DrawConfiguration(layoutIndex)
 	self:ReleaseAll()
 	self.deleteButtonPool:ReleaseAll()
 	self.copyButtonPool:ReleaseAll()
+	self.renameButtonPool:ReleaseAll()
 
 	self.config = env:GetConfiguration()
 	for name, interface in db.table.spairs(self.config) do
@@ -1229,13 +1295,21 @@ function Loadout:DrawConfiguration(layoutIndex)
 		deleteButton:SetTarget(path, widget)
 		deleteButton:SetScript('OnHide', nil)
 
+		local offset = -32;
 		if not IsUniqueInterface(interface) then
 			local copyButton = self.copyButtonPool:Acquire()
 			copyButton.variableID = path;
 			copyButton:SetParent(widget)
-			copyButton:SetPoint('RIGHT', widget, 'RIGHT', -32, 0)
+			copyButton:SetPoint('RIGHT', widget, 'RIGHT', offset, 0)
 			copyButton:Show()
+			offset = offset - 32;
 		end
+
+		local renameButton = self.renameButtonPool:Acquire()
+		renameButton.variableID = path;
+		renameButton:SetParent(widget)
+		renameButton:SetPoint('RIGHT', widget, 'RIGHT', offset, 0)
+		renameButton:Show()
 	end
 	self.layoutIndexOffset = layoutIndex()
 end

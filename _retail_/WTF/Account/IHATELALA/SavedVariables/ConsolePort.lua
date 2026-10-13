@@ -8,38 +8,46 @@ ConsolePortSettings = {
 ["mouseShowCenterTooltip"] = false,
 ["keyboardEnable"] = true,
 ["unitHotkeyNamePlates"] = false,
-["useGlobalLootTooltip"] = false,
-["emulatePADPADDLE4"] = "F4",
+["trgtEnemyTooltip"] = false,
+["trgtEnemyNameplate"] = true,
 ["bindingAllowSticks"] = true,
-["ringPressAndHold"] = false,
+["emulatePADPADDLE4"] = "F4",
 ["mvmtStrafeAngleTravel"] = 0,
+["mvmtStrafeAngleCombat"] = 180,
 ["interactButton"] = "CTRL-SHIFT-PADLSTICK",
-["mvmtAnalog"] = true,
 ["bindingShowExtraBars"] = false,
 ["emulatePADPADDLE1"] = "F1",
 ["bindingOverlapEnable"] = true,
 ["trgtShowInteractNameplate"] = false,
-["mouseAlwaysCentered"] = false,
 ["tutorialState"] = 6,
-["mvmtStrafeAngleCombat"] = 180,
-["trgtEnemyNameplate"] = true,
-["trgtEnemyTooltip"] = false,
+["mouseAlwaysCentered"] = false,
+["mvmtAnalog"] = true,
+["ringPressAndHold"] = false,
+["useGlobalLootTooltip"] = false,
 }
 ConsolePortDevices = {
 ["Xbox"] = {
 ["Generator"] = {
-["Center"] = {
-["PADFORWARD"] = {
-[""] = "TOGGLEGAMEMENU",
-["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
-["CTRL-"] = "CAMERAZOOMOUT",
-["CTRL-SHIFT-"] = "CAMERAZOOMIN",
+["LeftHand"] = {
+["PADRTRIGGER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
-["PADBACK"] = {
-[""] = "OPENALLBAGS",
-["SHIFT-"] = "TOGGLECHARACTER0",
-["CTRL-"] = "TOGGLEWORLDMAP",
-["CTRL-SHIFT-"] = "TOGGLEAUTORUN",
+["PADLSHOULDER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
+},
+["PADRSHOULDER"] = {
+[""] = "ACTIONBUTTON1",
+["SHIFT-"] = "TARGETSCANENEMY",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+},
+["PADLTRIGGER"] = {
+[""] = "TARGETNEARESTENEMY",
+["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
 },
 ["Face"] = {
@@ -49,11 +57,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
 },
-["PADDRIGHT"] = {
-[""] = "ACTIONBUTTON11",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
+["PADDUP"] = {
+[""] = "ACTIONBUTTON10",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
 },
 ["PAD4"] = {
 [""] = "ACTIONBUTTON4",
@@ -67,11 +75,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
 },
-["PAD1"] = {
-[""] = "JUMP",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
-["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
-["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
+["PADDRIGHT"] = {
+[""] = "ACTIONBUTTON11",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
 },
 ["PAD3"] = {
 [""] = "ACTIONBUTTON3",
@@ -85,33 +93,25 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
 },
-["PADDUP"] = {
-[""] = "ACTIONBUTTON10",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
+["PAD1"] = {
+[""] = "JUMP",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
+["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
+["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
 },
 },
-["LeftHand"] = {
-["PADRTRIGGER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["Center"] = {
+["PADBACK"] = {
+[""] = "OPENALLBAGS",
+["SHIFT-"] = "TOGGLECHARACTER0",
+["CTRL-"] = "TOGGLEWORLDMAP",
+["CTRL-SHIFT-"] = "TOGGLEAUTORUN",
 },
-["PADLTRIGGER"] = {
-[""] = "TARGETNEARESTENEMY",
-["SHIFT-"] = "TARGETNEARESTFRIEND",
-},
-["PADRSHOULDER"] = {
-[""] = "ACTIONBUTTON1",
-["SHIFT-"] = "TARGETSCANENEMY",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-},
-["PADLSHOULDER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADFORWARD"] = {
+[""] = "TOGGLEGAMEMENU",
+["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
+["CTRL-"] = "CAMERAZOOMOUT",
+["CTRL-SHIFT-"] = "CAMERAZOOMIN",
 },
 },
 ["Triggers"] = {
@@ -119,11 +119,9 @@ ConsolePortDevices = {
 [""] = "TARGETNEARESTENEMY",
 ["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
-["PADLSHOULDER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["PADLTRIGGER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
 },
 ["PADRSHOULDER"] = {
 [""] = "ACTIONBUTTON1",
@@ -131,9 +129,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
 },
-["PADLTRIGGER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADLSHOULDER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
 },
 },
@@ -143,23 +143,26 @@ ConsolePortDevices = {
 ["PlayStation 4"] = {
 ["Name"] = "PlayStation 4",
 ["Generator"] = {
-["Center"] = {
-["PADFORWARD"] = {
-[""] = "TOGGLEWORLDMAP",
-["SHIFT-"] = "CAMERAZOOMOUT",
-["CTRL-"] = "CAMERAZOOMIN",
+["LeftHand"] = {
+["PADRTRIGGER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
-["PADSYSTEM"] = {
-[""] = "TOGGLEGAMEMENU",
-["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
-["CTRL-"] = "TOGGLEAUTORUN",
-["CTRL-SHIFT-"] = "OPENCHAT",
+["PADLSHOULDER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETNEARESTFRIEND",
 },
-["PADSOCIAL"] = {
-[""] = "OPENALLBAGS",
-["SHIFT-"] = "TOGGLECHARACTER0",
-["CTRL-"] = "TOGGLESPELLBOOK",
-["CTRL-SHIFT-"] = "TOGGLETALENTS",
+["PADRSHOULDER"] = {
+[""] = "ACTIONBUTTON1",
+["SHIFT-"] = "TARGETSCANENEMY",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+},
+["PADLTRIGGER"] = {
+[""] = "TARGETNEARESTENEMY",
+["SHIFT-"] = "TARGETPREVIOUSFRIEND",
 },
 },
 ["Face"] = {
@@ -169,17 +172,17 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
 },
+["PADDLEFT"] = {
+[""] = "ACTIONBUTTON9",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+},
 ["PADDUP"] = {
 [""] = "ACTIONBUTTON10",
 ["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
-},
-["PAD4"] = {
-[""] = "ACTIONBUTTON4",
-["SHIFT-"] = "ACTIONBUTTON7",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
 },
 ["PAD2"] = {
 [""] = "ACTIONBUTTON5",
@@ -205,33 +208,30 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
 },
-["PADDLEFT"] = {
-[""] = "ACTIONBUTTON9",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+["PAD4"] = {
+[""] = "ACTIONBUTTON4",
+["SHIFT-"] = "ACTIONBUTTON7",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
 },
 },
-["LeftHand"] = {
-["PADRTRIGGER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["Center"] = {
+["PADFORWARD"] = {
+[""] = "TOGGLEWORLDMAP",
+["SHIFT-"] = "CAMERAZOOMOUT",
+["CTRL-"] = "CAMERAZOOMIN",
 },
-["PADLTRIGGER"] = {
-[""] = "TARGETNEARESTENEMY",
-["SHIFT-"] = "TARGETPREVIOUSFRIEND",
+["PADSYSTEM"] = {
+[""] = "TOGGLEGAMEMENU",
+["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
+["CTRL-"] = "TOGGLEAUTORUN",
+["CTRL-SHIFT-"] = "OPENCHAT",
 },
-["PADRSHOULDER"] = {
-[""] = "ACTIONBUTTON1",
-["SHIFT-"] = "TARGETSCANENEMY",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-},
-["PADLSHOULDER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETNEARESTFRIEND",
+["PADSOCIAL"] = {
+[""] = "OPENALLBAGS",
+["SHIFT-"] = "TOGGLECHARACTER0",
+["CTRL-"] = "TOGGLESPELLBOOK",
+["CTRL-SHIFT-"] = "TOGGLETALENTS",
 },
 },
 ["Triggers"] = {
@@ -239,11 +239,9 @@ ConsolePortDevices = {
 [""] = "TARGETNEARESTENEMY",
 ["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
-["PADLSHOULDER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["PADLTRIGGER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
 },
 ["PADRSHOULDER"] = {
 [""] = "ACTIONBUTTON1",
@@ -251,9 +249,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
 },
-["PADLTRIGGER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADLSHOULDER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
 },
 },
@@ -266,10 +266,10 @@ ConsolePortDevices = {
 ["emulatePADPADDLE1"] = "F1",
 ["gameMenuFontSize"] = 16,
 ["emulatePADPADDLE4"] = "F4",
-["gameMenuScale"] = 0.75,
+["emulatePADPADDLE2"] = "F2",
 ["keyboardEnable"] = true,
 ["emulatePADPADDLE3"] = "F3",
-["emulatePADPADDLE2"] = "F2",
+["gameMenuScale"] = 0.75,
 },
 ["Console"] = {
 ["synchronizeBindings"] = 0,
@@ -277,19 +277,28 @@ ConsolePortDevices = {
 ["synchronizeConfig"] = 0,
 },
 },
-["Version"] = 1,
+["Active"] = true,
 ["Generator"] = {
-["Center"] = {
-["PADFORWARD"] = {
-[""] = "TOGGLEGAMEMENU",
-["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
-["CTRL-"] = "CAMERAZOOMOUT",
-["CTRL-SHIFT-"] = "CAMERAZOOMIN",
+["LeftHand"] = {
+["PADRTRIGGER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
-["PADBACK"] = {
-["CTRL-"] = "TOGGLEWORLDMAP",
-["SHIFT-"] = "OPENALLBAGS",
-["CTRL-SHIFT-"] = "TOGGLEAUTORUN",
+["PADLSHOULDER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
+},
+["PADRSHOULDER"] = {
+[""] = "ACTIONBUTTON1",
+["SHIFT-"] = "TARGETSCANENEMY",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+},
+["PADLTRIGGER"] = {
+[""] = "TARGETNEARESTENEMY",
+["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
 },
 ["Face"] = {
@@ -299,11 +308,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
 },
-["PADDRIGHT"] = {
-[""] = "ACTIONBUTTON11",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
+["PADDUP"] = {
+[""] = "ACTIONBUTTON10",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
 },
 ["PAD4"] = {
 [""] = "ACTIONBUTTON4",
@@ -317,11 +326,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
 },
-["PAD1"] = {
-[""] = "JUMP",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
-["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
-["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
+["PADDRIGHT"] = {
+[""] = "ACTIONBUTTON11",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
 },
 ["PAD3"] = {
 [""] = "ACTIONBUTTON3",
@@ -335,33 +344,24 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
 },
-["PADDUP"] = {
-[""] = "ACTIONBUTTON10",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
+["PAD1"] = {
+[""] = "JUMP",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
+["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
+["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
 },
 },
-["LeftHand"] = {
-["PADRTRIGGER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["Center"] = {
+["PADBACK"] = {
+["CTRL-"] = "TOGGLEWORLDMAP",
+["SHIFT-"] = "OPENALLBAGS",
+["CTRL-SHIFT-"] = "TOGGLEAUTORUN",
 },
-["PADLTRIGGER"] = {
-[""] = "TARGETNEARESTENEMY",
-["SHIFT-"] = "TARGETNEARESTFRIEND",
-},
-["PADRSHOULDER"] = {
-[""] = "ACTIONBUTTON1",
-["SHIFT-"] = "TARGETSCANENEMY",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-},
-["PADLSHOULDER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADFORWARD"] = {
+[""] = "TOGGLEGAMEMENU",
+["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
+["CTRL-"] = "CAMERAZOOMOUT",
+["CTRL-SHIFT-"] = "CAMERAZOOMIN",
 },
 },
 ["Triggers"] = {
@@ -369,11 +369,9 @@ ConsolePortDevices = {
 [""] = "TARGETNEARESTENEMY",
 ["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
-["PADLSHOULDER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["PADLTRIGGER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
 },
 ["PADRSHOULDER"] = {
 [""] = "ACTIONBUTTON1",
@@ -381,34 +379,39 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
 },
-["PADLTRIGGER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADLSHOULDER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
 },
 },
-["Active"] = true,
+["Version"] = 1,
 },
 ["PlayStation 5"] = {
 ["Name"] = "PlayStation 5",
 ["Generator"] = {
-["Center"] = {
-["PADFORWARD"] = {
-[""] = "TOGGLEWORLDMAP",
-["SHIFT-"] = "CAMERAZOOMOUT",
-["CTRL-"] = "CAMERAZOOMIN",
+["LeftHand"] = {
+["PADRTRIGGER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
-["PADSYSTEM"] = {
-[""] = "TOGGLEGAMEMENU",
-["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
-["CTRL-"] = "TOGGLEAUTORUN",
-["CTRL-SHIFT-"] = "OPENCHAT",
+["PADLSHOULDER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETNEARESTFRIEND",
 },
-["PADSOCIAL"] = {
-[""] = "OPENALLBAGS",
-["SHIFT-"] = "TOGGLECHARACTER0",
-["CTRL-"] = "TOGGLESPELLBOOK",
-["CTRL-SHIFT-"] = "TOGGLETALENTS",
+["PADRSHOULDER"] = {
+[""] = "ACTIONBUTTON1",
+["SHIFT-"] = "TARGETSCANENEMY",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+},
+["PADLTRIGGER"] = {
+[""] = "TARGETNEARESTENEMY",
+["SHIFT-"] = "TARGETPREVIOUSFRIEND",
 },
 },
 ["Face"] = {
@@ -418,17 +421,17 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
 },
+["PADDLEFT"] = {
+[""] = "ACTIONBUTTON9",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+},
 ["PADDUP"] = {
 [""] = "ACTIONBUTTON10",
 ["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
-},
-["PAD4"] = {
-[""] = "ACTIONBUTTON4",
-["SHIFT-"] = "ACTIONBUTTON7",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
 },
 ["PAD2"] = {
 [""] = "ACTIONBUTTON5",
@@ -454,33 +457,30 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
 },
-["PADDLEFT"] = {
-[""] = "ACTIONBUTTON9",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+["PAD4"] = {
+[""] = "ACTIONBUTTON4",
+["SHIFT-"] = "ACTIONBUTTON7",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
 },
 },
-["LeftHand"] = {
-["PADRTRIGGER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["Center"] = {
+["PADFORWARD"] = {
+[""] = "TOGGLEWORLDMAP",
+["SHIFT-"] = "CAMERAZOOMOUT",
+["CTRL-"] = "CAMERAZOOMIN",
 },
-["PADLTRIGGER"] = {
-[""] = "TARGETNEARESTENEMY",
-["SHIFT-"] = "TARGETPREVIOUSFRIEND",
+["PADSYSTEM"] = {
+[""] = "TOGGLEGAMEMENU",
+["SHIFT-"] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
+["CTRL-"] = "TOGGLEAUTORUN",
+["CTRL-SHIFT-"] = "OPENCHAT",
 },
-["PADRSHOULDER"] = {
-[""] = "ACTIONBUTTON1",
-["SHIFT-"] = "TARGETSCANENEMY",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-},
-["PADLSHOULDER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETNEARESTFRIEND",
+["PADSOCIAL"] = {
+[""] = "OPENALLBAGS",
+["SHIFT-"] = "TOGGLECHARACTER0",
+["CTRL-"] = "TOGGLESPELLBOOK",
+["CTRL-SHIFT-"] = "TOGGLETALENTS",
 },
 },
 ["Triggers"] = {
@@ -488,11 +488,9 @@ ConsolePortDevices = {
 [""] = "TARGETNEARESTENEMY",
 ["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
-["PADLSHOULDER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["PADLTRIGGER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
 },
 ["PADRSHOULDER"] = {
 [""] = "ACTIONBUTTON1",
@@ -500,9 +498,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
 },
-["PADLTRIGGER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADLSHOULDER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
 },
 },
@@ -511,12 +511,84 @@ ConsolePortDevices = {
 ["Nintendo Switch Pro"] = {
 ["Name"] = "Nintendo Switch Pro",
 ["Generator"] = {
+["LeftHand"] = {
+["PADRTRIGGER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+},
+["PADLSHOULDER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
+},
+["PADRSHOULDER"] = {
+[""] = "ACTIONBUTTON1",
+["SHIFT-"] = "TARGETSCANENEMY",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+},
+["PADLTRIGGER"] = {
+[""] = "TARGETNEARESTENEMY",
+["SHIFT-"] = "TARGETNEARESTFRIEND",
+},
+},
+["Face"] = {
+["PADDDOWN"] = {
+[""] = "ACTIONBUTTON12",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON4",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
+},
+["PADDUP"] = {
+[""] = "ACTIONBUTTON10",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
+},
+["PAD4"] = {
+[""] = "ACTIONBUTTON4",
+["SHIFT-"] = "ACTIONBUTTON7",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
+},
+["PAD2"] = {
+[""] = "ACTIONBUTTON5",
+["SHIFT-"] = "ACTIONBUTTON8",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
+},
+["PADDRIGHT"] = {
+[""] = "ACTIONBUTTON11",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
+},
+["PAD3"] = {
+[""] = "ACTIONBUTTON3",
+["SHIFT-"] = "ACTIONBUTTON6",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON3",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON6",
+},
+["PADDLEFT"] = {
+[""] = "ACTIONBUTTON9",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
+["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+},
+["PAD1"] = {
+[""] = "JUMP",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
+["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
+["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
+},
+},
 ["Center"] = {
-["PADSOCIAL"] = {
-[""] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
-["SHIFT-"] = "CLICK ConsolePortUnit:player",
-["CTRL-"] = "CLICK ConsolePortUnit:target",
-["CTRL-SHIFT-"] = "OPENCHAT",
+["PADBACK"] = {
+[""] = "TOGGLEWORLDMAP",
+["SHIFT-"] = "OPENALLBAGS",
+["CTRL-"] = "CAMERAZOOMOUT",
+["CTRL-SHIFT-"] = "MINIMAPZOOMOUT",
 },
 ["PADFORWARD"] = {
 [""] = "TOGGLEGAMEMENU",
@@ -530,83 +602,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "TOGGLEAUTORUN",
 ["CTRL-SHIFT-"] = "FLIPCAMERAYAW",
 },
-["PADBACK"] = {
-[""] = "TOGGLEWORLDMAP",
-["SHIFT-"] = "OPENALLBAGS",
-["CTRL-"] = "CAMERAZOOMOUT",
-["CTRL-SHIFT-"] = "MINIMAPZOOMOUT",
-},
-},
-["Face"] = {
-["PADDDOWN"] = {
-[""] = "ACTIONBUTTON12",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON4",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON8",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON12",
-},
-["PADDRIGHT"] = {
-[""] = "ACTIONBUTTON11",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
-},
-["PAD4"] = {
-[""] = "ACTIONBUTTON4",
-["SHIFT-"] = "ACTIONBUTTON7",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
-},
-["PAD2"] = {
-[""] = "ACTIONBUTTON5",
-["SHIFT-"] = "ACTIONBUTTON8",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
-},
-["PAD1"] = {
-[""] = "JUMP",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
-["CTRL-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
-["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:LeftButton",
-},
-["PAD3"] = {
-[""] = "ACTIONBUTTON3",
-["SHIFT-"] = "ACTIONBUTTON6",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON3",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON6",
-},
-["PADDLEFT"] = {
-[""] = "ACTIONBUTTON9",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON5",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
-},
-["PADDUP"] = {
-[""] = "ACTIONBUTTON10",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON10",
-},
-},
-["LeftHand"] = {
-["PADRTRIGGER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
-},
-["PADLTRIGGER"] = {
-[""] = "TARGETNEARESTENEMY",
-["SHIFT-"] = "TARGETNEARESTFRIEND",
-},
-["PADRSHOULDER"] = {
-[""] = "ACTIONBUTTON1",
-["SHIFT-"] = "TARGETSCANENEMY",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-},
-["PADLSHOULDER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADSOCIAL"] = {
+[""] = "CLICK ConsolePortRaidCursorToggle:LeftButton",
+["SHIFT-"] = "CLICK ConsolePortUnit:player",
+["CTRL-"] = "CLICK ConsolePortUnit:target",
+["CTRL-SHIFT-"] = "OPENCHAT",
 },
 },
 ["Triggers"] = {
@@ -614,11 +614,9 @@ ConsolePortDevices = {
 [""] = "TARGETNEARESTENEMY",
 ["SHIFT-"] = "TARGETNEARESTFRIEND",
 },
-["PADLSHOULDER"] = {
-[""] = "ACTIONBUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
+["PADLTRIGGER"] = {
+[""] = "INTERACTTARGET",
+["CTRL-"] = "TARGETPREVIOUSFRIEND",
 },
 ["PADRSHOULDER"] = {
 [""] = "ACTIONBUTTON1",
@@ -626,9 +624,11 @@ ConsolePortDevices = {
 ["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
 },
-["PADLTRIGGER"] = {
-[""] = "INTERACTTARGET",
-["CTRL-"] = "TARGETPREVIOUSFRIEND",
+["PADLSHOULDER"] = {
+[""] = "ACTIONBUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+["CTRL-"] = "MULTIACTIONBAR1BUTTON10",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON12",
 },
 },
 },
@@ -656,7 +656,7 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADLSTICKUP"] = {
+["PADLSTICKRIGHT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -668,11 +668,11 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADSYSTEM"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["PAD2"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON8",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+[""] = "MULTIACTIONBAR2BUTTON1",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON7",
 },
 ["PADRTRIGGER"] = {
 ["CTRL-"] = "ACTIONBUTTON9",
@@ -680,13 +680,13 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON7",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON1",
 },
-["PADFORWARD"] = {
-["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON4",
-[""] = "MULTIACTIONBAR2BUTTON2",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON5",
+["PAD3"] = {
+["CTRL-"] = "ACTIONBUTTON1",
+["SHIFT-"] = "ACTIONBUTTON3",
+[""] = "ACTIONBUTTON2",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
 },
-["PADRSTICKUP"] = {
+["PAD6"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -704,7 +704,7 @@ ConsolePortShared = {
 [""] = "TOGGLEAUTORUN",
 ["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
 },
-["PADRSTICKRIGHT"] = {
+["PADLSHOULDER"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -716,7 +716,7 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON12",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON10",
 },
-["PADSOCIAL"] = {
+["PADLSTICKUP"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -734,7 +734,7 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR4BUTTON6",
 ["CTRL-SHIFT-"] = "TOGGLESOUND",
 },
-["PADLSTICKLEFT"] = {
+["PADSYSTEM"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -776,411 +776,6 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON4",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON11",
 },
-["PADPADDLE2"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE4"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDUP"] = {
-["CTRL-"] = "MULTIACTIONBAR4BUTTON5",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON3",
-[""] = "INTERACTTARGET",
-["CTRL-SHIFT-"] = "CAMERAZOOMIN",
-},
-["PADRSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSHOULDER"] = {
-["CTRL-"] = "MULTIACTIONBAR3BUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR5BUTTON1",
-[""] = "ACTIONBUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
-},
-["PADLSHOULDER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD6"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD3"] = {
-["CTRL-"] = "ACTIONBUTTON1",
-["SHIFT-"] = "ACTIONBUTTON3",
-[""] = "ACTIONBUTTON2",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
-},
-["PAD2"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON8",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-[""] = "MULTIACTIONBAR2BUTTON1",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON7",
-},
-["PADLSTICKRIGHT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-},
-},
-["Danedrad (Assassination) Sargeras"] = {
-["Meta"] = {
-["Name"] = "Danedrad",
-["Class"] = "ROGUE",
-["Icon"] = 236270,
-["Spec"] = 259,
-},
-["Bindings"] = {
-["PADLSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD2"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "ACTIONBUTTON3",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE1"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSTICKLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRTRIGGER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "ACTIONBUTTON4",
-[""] = "ACTIONBUTTON2",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE4"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADLTRIGGER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSTICKRIGHT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKRIGHT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD4"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "ACTIONBUTTON8",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSTICKUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDRIGHT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "ASSISTTARGET",
-[""] = "TARGETNEARESTENEMY",
-["CTRL-SHIFT-"] = "",
-},
-["PAD3"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
-[""] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON6",
-},
-["PADSYSTEM"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADBACK"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "TOGGLEGAMEMENU",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSTICK"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICK"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "ACTIONBUTTON9",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE3"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD5"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD1"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
-["SHIFT-"] = "JUMP",
-[""] = "ACTIONBUTTON6",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
-},
-["PADPADDLE2"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADFORWARD"] = {
-["CTRL-"] = "TOGGLECHARACTER0",
-["SHIFT-"] = "OPENALLBAGS",
-[""] = "TOGGLEWORLDMAP",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "TARGETNEARESTFRIEND",
-[""] = "INTERACTTARGET",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSHOULDER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "ACTIONBUTTON1",
-[""] = "ACTIONBUTTON5",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSHOULDER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD6"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "FOCUSTARGET",
-[""] = "TARGETFOCUS",
-["CTRL-SHIFT-"] = "",
-},
-["PADSOCIAL"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "TARGETPREVIOUSFRIEND",
-[""] = "TARGETPREVIOUSENEMY",
-["CTRL-SHIFT-"] = "",
-},
-},
-},
-["Edgemasters (Vengeance) Sargeras"] = {
-["Meta"] = {
-["Type"] = "Steam Deck",
-["Name"] = "Edgemasters",
-["Class"] = "DEMONHUNTER",
-["Icon"] = 1247265,
-["Spec"] = 581,
-},
-["Bindings"] = {
-["PADLSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADLSTICKRIGHT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE1"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD2"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON8",
-["SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
-[""] = "MULTIACTIONBAR2BUTTON1",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON7",
-},
-["PADRTRIGGER"] = {
-["CTRL-"] = "ACTIONBUTTON9",
-["SHIFT-"] = "MULTIACTIONBAR5BUTTON2",
-[""] = "ACTIONBUTTON7",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON1",
-},
-["PAD3"] = {
-["CTRL-"] = "ACTIONBUTTON1",
-["SHIFT-"] = "ACTIONBUTTON3",
-[""] = "ACTIONBUTTON2",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
-},
-["PAD6"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADLTRIGGER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDDOWN"] = {
-["CTRL-"] = "MULTIACTIONBAR4BUTTON9",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON1",
-[""] = "TOGGLEAUTORUN",
-["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
-},
-["PADLSHOULDER"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD4"] = {
-["CTRL-"] = "ACTIONBUTTON12",
-["SHIFT-"] = "ACTIONBUTTON8",
-[""] = "MULTIACTIONBAR2BUTTON12",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON10",
-},
-["PADLSTICKUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADDRIGHT"] = {
-["CTRL-"] = "TOGGLEPINGLISTENER",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON4",
-[""] = "TARGETNEARESTENEMY",
-["CTRL-SHIFT-"] = "TOGGLEMUSIC",
-},
-["PADDLEFT"] = {
-["CTRL-"] = "MULTIACTIONBAR4BUTTON2",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON2",
-[""] = "MULTIACTIONBAR4BUTTON6",
-["CTRL-SHIFT-"] = "TOGGLESOUND",
-},
-["PADSYSTEM"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADBACK"] = {
-["CTRL-"] = "CLICK ConsolePortUtilityToggle:Travel",
-["SHIFT-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
-[""] = "TOGGLEWORLDMAP",
-["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:Wormholes",
-},
-["PADLSTICK"] = {
-["CTRL-"] = "EXTRAACTIONBUTTON1",
-["SHIFT-"] = "OPENALLBAGS",
-[""] = "CAMERAORSELECTORMOVE",
-["CTRL-SHIFT-"] = "SCREENSHOT",
-},
-["PADRSTICK"] = {
-["CTRL-"] = "JUMP",
-["SHIFT-"] = "MULTIACTIONBAR3BUTTON10",
-[""] = "TURNORACTION",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON9",
-},
-["PADPADDLE3"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD5"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PAD1"] = {
-["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
-["SHIFT-"] = "ACTIONBUTTON5",
-[""] = "ACTIONBUTTON4",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
-},
 ["PADRSTICKLEFT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
@@ -1249,13 +844,12 @@ ConsolePortShared = {
 },
 },
 },
-["Danedrad (Subtlety) Sargeras"] = {
+["Danedrad (Assassination) Sargeras"] = {
 ["Meta"] = {
-["Type"] = "Steam Deck",
-["Name"] = "Danedrad",
+["Spec"] = 259,
 ["Class"] = "ROGUE",
-["Icon"] = 132320,
-["Spec"] = 261,
+["Name"] = "Danedrad",
+["Icon"] = 236270,
 },
 ["Bindings"] = {
 ["PADLSTICKDOWN"] = {
@@ -1264,10 +858,10 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADLSTICKRIGHT"] = {
+["PADDDOWN"] = {
 ["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
+["SHIFT-"] = "TARGETPREVIOUSFRIEND",
+[""] = "TARGETPREVIOUSENEMY",
 ["CTRL-SHIFT-"] = "",
 },
 ["PADPADDLE1"] = {
@@ -1283,16 +877,16 @@ ConsolePortShared = {
 ["CTRL-SHIFT-"] = "",
 },
 ["PADRTRIGGER"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
-["SHIFT-"] = "ACTIONBUTTON9",
-[""] = "ACTIONBUTTON7",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
-},
-["PAD3"] = {
-["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
-["SHIFT-"] = "ACTIONBUTTON5",
+["CTRL-"] = "",
+["SHIFT-"] = "ACTIONBUTTON4",
 [""] = "ACTIONBUTTON2",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
+["CTRL-SHIFT-"] = "",
+},
+["PADDLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "FOCUSTARGET",
+[""] = "TARGETFOCUS",
+["CTRL-SHIFT-"] = "",
 },
 ["PAD6"] = {
 ["CTRL-"] = "",
@@ -1306,13 +900,419 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADDDOWN"] = {
-["CTRL-"] = "MULTIACTIONBAR7BUTTON1",
-["SHIFT-"] = "TARGETPREVIOUSFRIEND",
-[""] = "TARGETPREVIOUSENEMY",
-["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
+["PADLSTICKRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
 },
 ["PADLSHOULDER"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD4"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "ACTIONBUTTON8",
+["CTRL-SHIFT-"] = "",
+},
+["PAD2"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "ACTIONBUTTON3",
+["CTRL-SHIFT-"] = "",
+},
+["PADDRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "ASSISTTARGET",
+[""] = "TARGETNEARESTENEMY",
+["CTRL-SHIFT-"] = "",
+},
+["PAD3"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON4",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON7",
+[""] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON6",
+},
+["PADLSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADBACK"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "TOGGLEGAMEMENU",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICK"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICK"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "ACTIONBUTTON9",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE3"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD5"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD1"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON1",
+["SHIFT-"] = "JUMP",
+[""] = "ACTIONBUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON2",
+},
+["PADRSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE2"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADDUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "TARGETNEARESTFRIEND",
+[""] = "INTERACTTARGET",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE4"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSHOULDER"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "ACTIONBUTTON1",
+[""] = "ACTIONBUTTON5",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADFORWARD"] = {
+["CTRL-"] = "TOGGLECHARACTER0",
+["SHIFT-"] = "OPENALLBAGS",
+[""] = "TOGGLEWORLDMAP",
+["CTRL-SHIFT-"] = "",
+},
+["PADSYSTEM"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+},
+},
+["Edgemasters (Vengeance) Sargeras"] = {
+["Meta"] = {
+["Type"] = "Steam Deck",
+["Name"] = "Edgemasters",
+["Class"] = "DEMONHUNTER",
+["Icon"] = 1247265,
+["Spec"] = 581,
+},
+["Bindings"] = {
+["PADLSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADSOCIAL"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE1"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRTRIGGER"] = {
+["CTRL-"] = "ACTIONBUTTON9",
+["SHIFT-"] = "MULTIACTIONBAR5BUTTON2",
+[""] = "ACTIONBUTTON7",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON1",
+},
+["PADPADDLE4"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLTRIGGER"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD4"] = {
+["CTRL-"] = "ACTIONBUTTON12",
+["SHIFT-"] = "ACTIONBUTTON8",
+[""] = "MULTIACTIONBAR2BUTTON12",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON10",
+},
+["PAD2"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON8",
+["SHIFT-"] = "MULTIACTIONBAR1BUTTON11",
+[""] = "MULTIACTIONBAR2BUTTON1",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON7",
+},
+["PADDRIGHT"] = {
+["CTRL-"] = "TOGGLEPINGLISTENER",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON4",
+[""] = "TARGETNEARESTENEMY",
+["CTRL-SHIFT-"] = "TOGGLEMUSIC",
+},
+["PAD3"] = {
+["CTRL-"] = "ACTIONBUTTON1",
+["SHIFT-"] = "ACTIONBUTTON3",
+[""] = "ACTIONBUTTON2",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
+},
+["PADSYSTEM"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADBACK"] = {
+["CTRL-"] = "CLICK ConsolePortUtilityToggle:Travel",
+["SHIFT-"] = "CLICK ConsolePortMenuTrigger:LeftButton",
+[""] = "TOGGLEWORLDMAP",
+["CTRL-SHIFT-"] = "CLICK ConsolePortUtilityToggle:Wormholes",
+},
+["PADLSTICK"] = {
+["CTRL-"] = "EXTRAACTIONBUTTON1",
+["SHIFT-"] = "OPENALLBAGS",
+[""] = "CAMERAORSELECTORMOVE",
+["CTRL-SHIFT-"] = "SCREENSHOT",
+},
+["PADRSTICK"] = {
+["CTRL-"] = "JUMP",
+["SHIFT-"] = "MULTIACTIONBAR3BUTTON10",
+[""] = "TURNORACTION",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON9",
+},
+["PADPADDLE3"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD5"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD1"] = {
+["CTRL-"] = "MULTIACTIONBAR2BUTTON6",
+["SHIFT-"] = "ACTIONBUTTON5",
+[""] = "ACTIONBUTTON4",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON9",
+},
+["PADPADDLE2"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADFORWARD"] = {
+["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON4",
+[""] = "MULTIACTIONBAR2BUTTON2",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON5",
+},
+["PADRSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADDUP"] = {
+["CTRL-"] = "MULTIACTIONBAR4BUTTON5",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON3",
+[""] = "INTERACTTARGET",
+["CTRL-SHIFT-"] = "CAMERAZOOMIN",
+},
+["PADRSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSHOULDER"] = {
+["CTRL-"] = "MULTIACTIONBAR3BUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR5BUTTON1",
+[""] = "ACTIONBUTTON6",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON9",
+},
+["PADLSHOULDER"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PAD6"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADDLEFT"] = {
+["CTRL-"] = "MULTIACTIONBAR4BUTTON2",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON2",
+[""] = "MULTIACTIONBAR4BUTTON6",
+["CTRL-SHIFT-"] = "TOGGLESOUND",
+},
+["PADLSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADDDOWN"] = {
+["CTRL-"] = "MULTIACTIONBAR4BUTTON9",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON1",
+[""] = "TOGGLEAUTORUN",
+["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
+},
+},
+},
+["Danedrad (Subtlety) Sargeras"] = {
+["Meta"] = {
+["Type"] = "Steam Deck",
+["Name"] = "Danedrad",
+["Class"] = "ROGUE",
+["Icon"] = 132320,
+["Spec"] = 261,
+},
+["Bindings"] = {
+["PADLSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE1"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRTRIGGER"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON5",
+["SHIFT-"] = "ACTIONBUTTON9",
+[""] = "ACTIONBUTTON7",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON8",
+},
+["PADPADDLE4"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLTRIGGER"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADLSTICKRIGHT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKRIGHT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1324,11 +1324,11 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR1BUTTON12",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON4",
 },
-["PAD2"] = {
-["CTRL-"] = "ACTIONBUTTON11",
-["SHIFT-"] = "ACTIONBUTTON10",
-[""] = "ACTIONBUTTON4",
-["CTRL-SHIFT-"] = "ACTIONBUTTON12",
+["PADSOCIAL"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
 },
 ["PADDRIGHT"] = {
 ["CTRL-"] = "MULTIACTIONBAR7BUTTON4",
@@ -1336,11 +1336,11 @@ ConsolePortShared = {
 [""] = "TARGETNEARESTENEMY",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON10",
 },
-["PADDLEFT"] = {
-["CTRL-"] = "MULTIACTIONBAR7BUTTON2",
-["SHIFT-"] = "FOCUSTARGET",
-[""] = "TARGETFOCUS",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON11",
+["PAD3"] = {
+["CTRL-"] = "MULTIACTIONBAR1BUTTON9",
+["SHIFT-"] = "ACTIONBUTTON5",
+[""] = "ACTIONBUTTON2",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON3",
 },
 ["PADSYSTEM"] = {
 ["CTRL-"] = "",
@@ -1384,19 +1384,19 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON6",
 ["CTRL-SHIFT-"] = "ACTIONBUTTON6",
 },
-["PADRSTICKLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADRSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
 ["PADPADDLE2"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADFORWARD"] = {
+["CTRL-"] = "TOGGLECHARACTER0",
+["SHIFT-"] = "OPENALLBAGS",
+[""] = "TOGGLEWORLDMAP",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKLEFT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1408,10 +1408,10 @@ ConsolePortShared = {
 [""] = "INTERACTTARGET",
 ["CTRL-SHIFT-"] = "CAMERAZOOMIN",
 },
-["PADFORWARD"] = {
-["CTRL-"] = "TOGGLECHARACTER0",
-["SHIFT-"] = "OPENALLBAGS",
-[""] = "TOGGLEWORLDMAP",
+["PADRSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
 ["CTRL-SHIFT-"] = "",
 },
 ["PADRSHOULDER"] = {
@@ -1420,35 +1420,35 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON2",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR2BUTTON11",
 },
-["PADRSTICKRIGHT"] = {
+["PADLSHOULDER"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADRSTICKUP"] = {
+["PAD6"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADPADDLE4"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["PADDLEFT"] = {
+["CTRL-"] = "MULTIACTIONBAR7BUTTON2",
+["SHIFT-"] = "FOCUSTARGET",
+[""] = "TARGETFOCUS",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON11",
 },
-["PADLSTICKLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["PAD2"] = {
+["CTRL-"] = "ACTIONBUTTON11",
+["SHIFT-"] = "ACTIONBUTTON10",
+[""] = "ACTIONBUTTON4",
+["CTRL-SHIFT-"] = "ACTIONBUTTON12",
 },
-["PADLSTICKUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["PADDDOWN"] = {
+["CTRL-"] = "MULTIACTIONBAR7BUTTON1",
+["SHIFT-"] = "TARGETPREVIOUSFRIEND",
+[""] = "TARGETPREVIOUSENEMY",
+["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
 },
 },
 },
@@ -1467,7 +1467,7 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADSOCIAL"] = {
+["PADLSTICKRIGHT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1479,7 +1479,7 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADSYSTEM"] = {
+["PADLSTICKUP"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1491,13 +1491,13 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON9",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR5BUTTON2",
 },
-["PADFORWARD"] = {
-["CTRL-"] = "TOGGLECHARACTER0",
-["SHIFT-"] = "OPENALLBAGS",
-[""] = "TOGGLEGAMEMENU",
-["CTRL-SHIFT-"] = "",
+["PAD3"] = {
+["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
+["SHIFT-"] = "ACTIONBUTTON1",
+[""] = "ACTIONBUTTON2",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
 },
-["PADRSTICKUP"] = {
+["PAD6"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1515,7 +1515,7 @@ ConsolePortShared = {
 [""] = "TARGETPREVIOUSENEMY",
 ["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
 },
-["PADRSTICKRIGHT"] = {
+["PADLSHOULDER"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1527,11 +1527,11 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON12",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON10",
 },
-["PAD2"] = {
-["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
-[""] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "ACTIONBUTTON5",
+["PADSOCIAL"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
 },
 ["PADDRIGHT"] = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON10",
@@ -1545,7 +1545,7 @@ ConsolePortShared = {
 [""] = "TARGETFOCUS",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON6",
 },
-["PADLSTICKLEFT"] = {
+["PADSYSTEM"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1587,19 +1587,19 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON3",
 ["CTRL-SHIFT-"] = "",
 },
-["PADPADDLE2"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
-["PADPADDLE4"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
-},
 ["PADRSTICKLEFT"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE2"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1611,10 +1611,10 @@ ConsolePortShared = {
 [""] = "INTERACTTARGET",
 ["CTRL-SHIFT-"] = "CAMERAZOOMIN",
 },
-["PADRSTICKDOWN"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
+["PADFORWARD"] = {
+["CTRL-"] = "TOGGLECHARACTER0",
+["SHIFT-"] = "OPENALLBAGS",
+[""] = "TOGGLEGAMEMENU",
 ["CTRL-SHIFT-"] = "",
 },
 ["PADRSHOULDER"] = {
@@ -1623,35 +1623,35 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON4",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR5BUTTON1",
 },
-["PADLSHOULDER"] = {
+["PADRSTICKRIGHT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PAD6"] = {
+["PADRSTICKUP"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PAD3"] = {
-["CTRL-"] = "MULTIACTIONBAR2BUTTON7",
-["SHIFT-"] = "ACTIONBUTTON1",
-[""] = "ACTIONBUTTON2",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
-},
-["PADLSTICKUP"] = {
+["PADPADDLE4"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADLSTICKRIGHT"] = {
+["PADLSTICKLEFT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
+},
+["PAD2"] = {
+["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
+[""] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "ACTIONBUTTON5",
 },
 },
 },
@@ -1670,11 +1670,11 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PAD2"] = {
-["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
-["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
-[""] = "MULTIACTIONBAR2BUTTON6",
-["CTRL-SHIFT-"] = "ACTIONBUTTON5",
+["PADDDOWN"] = {
+["CTRL-"] = "JUMP",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON1",
+[""] = "TARGETPREVIOUSENEMY",
+["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
 },
 ["PADPADDLE1"] = {
 ["CTRL-"] = "",
@@ -1682,7 +1682,7 @@ ConsolePortShared = {
 [""] = "CLICK ConsolePortUtilityToggle:Travel",
 ["CTRL-SHIFT-"] = "",
 },
-["PADLSTICKLEFT"] = {
+["PADSOCIAL"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1694,13 +1694,13 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON9",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR5BUTTON2",
 },
-["PADPADDLE4"] = {
+["PADDLEFT"] = {
 ["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["SHIFT-"] = "MULTIACTIONBAR7BUTTON2",
+[""] = "TARGETFOCUS",
+["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON6",
 },
-["PADRSTICKUP"] = {
+["PAD6"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1718,7 +1718,7 @@ ConsolePortShared = {
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADRSTICKRIGHT"] = {
+["PADLSHOULDER"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1730,11 +1730,11 @@ ConsolePortShared = {
 [""] = "MULTIACTIONBAR2BUTTON12",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR1BUTTON10",
 },
-["PADLSTICKUP"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "",
-["CTRL-SHIFT-"] = "",
+["PAD2"] = {
+["CTRL-"] = "MULTIACTIONBAR2BUTTON3",
+["SHIFT-"] = "MULTIACTIONBAR2BUTTON1",
+[""] = "MULTIACTIONBAR2BUTTON6",
+["CTRL-SHIFT-"] = "ACTIONBUTTON5",
 },
 ["PADDRIGHT"] = {
 ["CTRL-"] = "MULTIACTIONBAR2BUTTON10",
@@ -1748,7 +1748,7 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON2",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR3BUTTON3",
 },
-["PADSYSTEM"] = {
+["PADLSTICKLEFT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1790,22 +1790,22 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON3",
 ["CTRL-SHIFT-"] = "",
 },
-["PADPADDLE2"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "",
-[""] = "CLICK ConsolePortUtilityToggle:Wormholes",
-["CTRL-SHIFT-"] = "",
-},
-["PADFORWARD"] = {
-["CTRL-"] = "TOGGLECHARACTER0",
-["SHIFT-"] = "OPENALLBAGS",
-[""] = "TOGGLEGAMEMENU",
-["CTRL-SHIFT-"] = "",
-},
 ["PADRSTICKLEFT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADRSTICKDOWN"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
+},
+["PADPADDLE2"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "CLICK ConsolePortUtilityToggle:Wormholes",
 ["CTRL-SHIFT-"] = "",
 },
 ["PADDUP"] = {
@@ -1814,7 +1814,7 @@ ConsolePortShared = {
 [""] = "INTERACTTARGET",
 ["CTRL-SHIFT-"] = "CAMERAZOOMIN",
 },
-["PADRSTICKDOWN"] = {
+["PADPADDLE4"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
@@ -1826,35 +1826,35 @@ ConsolePortShared = {
 [""] = "ACTIONBUTTON4",
 ["CTRL-SHIFT-"] = "MULTIACTIONBAR5BUTTON1",
 },
-["PADLSHOULDER"] = {
+["PADRSTICKRIGHT"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PAD6"] = {
+["PADRSTICKUP"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADDLEFT"] = {
-["CTRL-"] = "",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON2",
-[""] = "TARGETFOCUS",
-["CTRL-SHIFT-"] = "MULTIACTIONBAR4BUTTON6",
+["PADFORWARD"] = {
+["CTRL-"] = "TOGGLECHARACTER0",
+["SHIFT-"] = "OPENALLBAGS",
+[""] = "TOGGLEGAMEMENU",
+["CTRL-SHIFT-"] = "",
 },
-["PADSOCIAL"] = {
+["PADSYSTEM"] = {
 ["CTRL-"] = "",
 ["SHIFT-"] = "",
 [""] = "",
 ["CTRL-SHIFT-"] = "",
 },
-["PADDDOWN"] = {
-["CTRL-"] = "JUMP",
-["SHIFT-"] = "MULTIACTIONBAR7BUTTON1",
-[""] = "TARGETPREVIOUSENEMY",
-["CTRL-SHIFT-"] = "CAMERAZOOMOUT",
+["PADLSTICKUP"] = {
+["CTRL-"] = "",
+["SHIFT-"] = "",
+[""] = "",
+["CTRL-SHIFT-"] = "",
 },
 },
 },

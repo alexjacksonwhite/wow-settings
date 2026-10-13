@@ -3,7 +3,9 @@
 
 local SLOTS_REMAINING_WARNING = 3
 
--- Account quests don't exist pre-retail; guard so this channel never calls a nil API.
+-- All of this is quest log work, so sit out where the namespace is missing.
+if not C_QuestLog then return end
+
 local hasAccountQuest = C_QuestLog.IsAccountQuest ~= nil
 
 local function GetStandardQuestCount()
@@ -85,3 +87,4 @@ table.insert(CullFeatures, {
   label = "Quest Log Warning",
   description = "Warns when quest log has 3 or fewer slots remaining",
 })
+-- GENERATED, edit src/modules/questlog.lua

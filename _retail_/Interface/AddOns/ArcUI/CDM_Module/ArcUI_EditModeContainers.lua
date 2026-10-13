@@ -1,5 +1,5 @@
 -- ArcUI_EditModeContainers.lua
--- v1.0.0 - LibEQOL-based Edit Mode integration
+-- v2.0.0 - LibEQOL-based Edit Mode integration + per-group drag toggle
 --
 -- Creates wrapper containers registered with LibEQOL for Edit Mode.
 -- Bidirectional sync between wrappers and ArcUI group containers.
@@ -19,6 +19,12 @@
 local ADDON_NAME, ns = ...
 
 ns.EditModeContainers = ns.EditModeContainers or {}
+local PlacementTrace = ns.CDMGroups and ns.CDMGroups.PlacementTrace
+local function TracePlacement(reason, data)
+    if PlacementTrace then
+        PlacementTrace.Record(reason, data)
+    end
+end
 
 -- ═══════════════════════════════════════════════════════════════════
 -- CONFIGURATION
@@ -42,6 +48,30 @@ local initialized = false
 
 -- Blizzard CDM viewer size override for Edit Mode (makes selection easier)
 local cdmViewerOriginalSizes = {}  -- [viewerName] = {width, height} stored when Edit Mode opens
+
+-- NOTE: IsGroupCDMSynced guard removed in v8.0 — wrappers now show for ALL groups
+-- including base CDM groups (Essential, Utility, Buffs) so users can drag them.
+
+-- Base CDM groups have native Blizzard Edit Mode selection via their viewers.
+-- We skip showing our drag overlay for these during Blizzard Edit Mode (redundant).
+-- Our overlay only shows for base groups when the user enables the drag toggle.
+local BASE_CDM_GROUPS = {
+    ["Essential"] = true,
+    ["Utility"]   = true,
+    ["Buffs"]     = true,
+}
+local function IsBaseCDMGroup(groupName)
+    return BASE_CDM_GROUPS[groupName] == true
+end
+
+-- Should we skip showing the ArcUI drag overlay for this group during Blizzard Edit Mode?
+-- Only skip when container sync IS enabled — Blizzard Edit Mode moves the CDM viewer which
+-- syncs back to the ArcUI group automatically. If sync is disabled, the user wants to drag
+-- the ArcUI container independently, so show our overlay.
+local function ShouldSkipOverlayInEditMode(groupName)
+    if not IsBaseCDMGroup(groupName) then return false end
+    return ns.CDMContainerSync and ns.CDMContainerSync.IsEnabled(groupName)
+end
 
 -- Forward declarations for functions used before they're defined
 local ShowSingleWrapper, HideSingleWrapper, HideSingleWrapperForce, SyncGroupToWrapper
@@ -143,7 +173,7 @@ end
 -- ═══════════════════════════════════════════════════════════════════
 -- SYNC: Wrapper → Group (user dragged wrapper in Edit Mode)
 -- ═══════════════════════════════════════════════════════════════════
-local function SyncWrapperToGroup(groupName)
+local function SyncWrapperToGroup(groupName, force)
     if pushing then return end
     if not enabled[groupName] then return end
     
@@ -152,6 +182,15 @@ local function SyncWrapperToGroup(groupName)
     
     if not wrapper or not group or not group.container then 
         return 
+    end
+    
+    -- SAFETY: Only allow wrapper→group sync if user is physically dragging
+    -- or if explicitly forced (e.g. slash command save)
+    -- This prevents programmatic moves (layout restore, Edit Mode transitions,
+    -- initialization) from silently relocating groups
+    if not force and not (wrapper._isDragging or IsMouseButtonDown("LeftButton")) then
+        DebugPrint("SyncWrapperToGroup BLOCKED (no user drag):", groupName)
+        return
     end
     
     -- Get wrapper center position relative to UIParent center
@@ -177,6 +216,12 @@ local function SyncWrapperToGroup(groupName)
     group.position = group.position or {}
     group.position.x = offsetX
     group.position.y = offsetY
+    TracePlacement("EditModeContainers.SyncWrapperToGroup", {
+        group = groupName,
+        x = offsetX,
+        y = offsetY,
+        forced = force == true,
+    })
     
     -- Move group container
     group.container:ClearAllPoints()
@@ -357,11 +402,11 @@ local function CreateWrapper(groupName)
     wrapper:SetScript("OnMouseDown", function(self, button)
         if button ~= "LeftButton" then return end
         
-        -- Allow dragging when:
+        -- Wrapper is only visible + mouse-enabled when drag is authorized:
         -- 1. Drag Groups toggle is ON (overlaysEnabled)
         -- 2. Edit Mode toggle is ON (ns.CDMGroups.dragModeEnabled)
-        local editModeOn = ns.CDMGroups and ns.CDMGroups.dragModeEnabled
-        if not overlaysEnabled and not editModeOn then return end
+        -- 3. Per-group drag button clicked (ShowSingleWrapper)
+        -- If user can click, they can drag.
         
         local group = ns.CDMGroups and ns.CDMGroups.groups and ns.CDMGroups.groups[groupName]
         if not group or not group.container then return end
@@ -432,6 +477,11 @@ local function CreateWrapper(groupName)
         group.position = group.position or {}
         group.position.x = offsetX
         group.position.y = offsetY
+        TracePlacement("EditModeContainers.WrapperDragStop", {
+            group = groupName,
+            x = offsetX,
+            y = offsetY,
+        })
         
         -- Re-anchor container cleanly
         group.container:ClearAllPoints()
@@ -459,6 +509,16 @@ local function CreateWrapper(groupName)
         -- Trigger auto-save
         if ns.CDMGroups and ns.CDMGroups.TriggerTemplateAutoSave then
             ns.CDMGroups.TriggerTemplateAutoSave()
+        end
+        
+        -- Push position to CDM viewer if this group is synced
+        if ns.CDMContainerSync and ns.CDMContainerSync.IsEnabled
+            and ns.CDMContainerSync.IsEnabled(groupName) then
+            C_Timer.After(0.05, function()
+                if ns.CDMContainerSync.SyncAll then
+                    ns.CDMContainerSync.SyncAll()
+                end
+            end)
         end
     end)
     
@@ -526,7 +586,7 @@ local function RegisterWrapperWithLibEQOL(groupName)
     -- Callback signature: function(frame, layoutName, point, x, y)
     -- This fires when user drags in Edit Mode or layout changes
     lib:AddFrame(wrapper, function(frame, layoutName, point, x, y)
-        -- Apply the position LibEQOL gives us
+        -- Apply the position LibEQOL gives us (visual only)
         if point and x and y then
             pushing = true
             frame:ClearAllPoints()
@@ -534,10 +594,18 @@ local function RegisterWrapperWithLibEQOL(groupName)
             pushing = false
         end
         
-        -- Sync wrapper position to group
-        C_Timer.After(0, function()
-            SyncWrapperToGroup(groupName)
-        end)
+        -- ONLY sync wrapper→group if user is physically dragging
+        -- Layout restores and programmatic repositions must NEVER move the group
+        if IsMouseButtonDown("LeftButton") then
+            C_Timer.After(0, function()
+                SyncWrapperToGroup(groupName)
+            end)
+        else
+            -- Not a user drag — re-sync wrapper FROM group to undo LibEQOL's position
+            C_Timer.After(0.1, function()
+                SyncGroupToWrapper(groupName)
+            end)
+        end
     end, {
         -- Default position (LibEQOL format)
         point = "CENTER",
@@ -573,11 +641,13 @@ local function SetupGroupHooks(groupName)
         end
     end)
     
-    -- SetPoint hook - detect drag bar movement
+    -- SetPoint hook - detect container movement (drag bar, edit mode, etc.)
     hooksecurefunc(group.container, "SetPoint", function()
         if not enabled[groupName] then return end
         if pushing then return end
-        if not IsInEditMode() then return end
+        
+        -- Sync wrapper when: edit mode active OR drag overlays enabled (options panel drag)
+        if not IsInEditMode() and not overlaysEnabled then return end
         
         -- Only sync if mouse is down (user dragging)
         if IsMouseButtonDown("LeftButton") then
@@ -602,11 +672,18 @@ local function SetupWrapperHooks(groupName)
     wrapperHooksInstalled[groupName] = true
     
     -- SetPoint hook - detect Edit Mode movement
+    -- CRITICAL: Only sync wrapper→group when user is PHYSICALLY DRAGGING
+    -- Programmatic moves (layout restore, init, enter/exit Edit Mode) must NOT move the group
     hooksecurefunc(wrapper, "SetPoint", function()
         if not enabled[groupName] then return end
         if pushing then return end
         
-        -- Sync to group
+        -- Only allow wrapper→group sync during actual user drag
+        if not (wrapper._isDragging or IsMouseButtonDown("LeftButton")) then
+            return
+        end
+        
+        -- Sync to group (user is actively dragging)
         C_Timer.After(0.05, function()
             SyncWrapperToGroup(groupName)
         end)
@@ -617,22 +694,25 @@ end
 -- EDIT MODE HOOKS
 -- ═══════════════════════════════════════════════════════════════════
 local function ShowAllWrappers()
-    -- Use cached Blizzard Edit Mode state (no function call overhead)
     local blizzEditModeOn = IsBlizzEditModeActive()
     
     for groupName, isGroupEnabled in pairs(enabled) do
         if isGroupEnabled then
-            local wrapper = wrappers[groupName]
-            if wrapper then
-                -- Sync position/size from group before showing
-                SyncGroupToWrapper(groupName)
-                -- If Blizzard Edit Mode is active, don't enable mouse (LibEQOL handles it)
-                if blizzEditModeOn then
-                    wrapper:EnableMouse(false)
-                else
-                    wrapper:EnableMouse(true)
+            -- Base CDM groups (Essential/Utility/Buffs) have native Blizzard Edit Mode
+            -- selection via their viewers — skip our overlay when container sync handles them
+            if blizzEditModeOn and ShouldSkipOverlayInEditMode(groupName) then
+                -- Don't show our overlay — Blizzard's own Edit Mode + container sync handles these
+            else
+                local wrapper = wrappers[groupName]
+                if wrapper then
+                    SyncGroupToWrapper(groupName)
+                    if blizzEditModeOn then
+                        wrapper:EnableMouse(false)
+                    else
+                        wrapper:EnableMouse(true)
+                    end
+                    wrapper:Show()
                 end
-                wrapper:Show()
             end
         end
     end
@@ -665,34 +745,21 @@ local function OnEditModeEnter()
     -- Update cached state immediately (performance optimization)
     SetBlizzEditModeActive(true)
     
-    -- Resize Blizzard CDM viewers to 200x50 for easier selection (out of combat only)
-    if not InCombatLockdown() then
-        local viewers = {
-            "EssentialCooldownViewer",
-            "UtilityCooldownViewer",
-            "BuffIconCooldownViewer",
-        }
-        for _, viewerName in ipairs(viewers) do
-            local viewer = _G[viewerName]
-            if viewer then
-                local w, h = viewer:GetSize()
-                if w and h and (w < 200 or h < 50) then
-                    cdmViewerOriginalSizes[viewerName] = {width = w, height = h}
-                    viewer:SetSize(200, 50)
-                end
-            end
-        end
-    end
+    -- [TAINT TEST 2026-06-22] DISABLED: do NOT SetSize the real Blizzard CDM viewers on Edit Mode enter.
+    -- This SetSize is the taint seed (taint.log stack bottoms out at SetSize()). When sArena force-opens
+    -- Edit Mode in an instance, the next RefreshLayout on these tainted viewers bricks CDM. The resize was
+    -- only a convenience to make the tiny viewers easier to click in Edit Mode. Removed to test whether this
+    -- is the brick seed. To revert: restore the original resize block.
+    -- (original: resized Essential/Utility/BuffIcon viewers to 200x50 out of combat, saving originals)
     
-    -- Blizzard Edit Mode enter - show wrappers but DON'T enable mouse
-    -- LibEQOL's selection overlay (child of wrapper) will handle all interactions
+    -- Blizzard Edit Mode enter - show wrappers for groups not handled by container sync
+    -- Base CDM groups are skipped only if container sync is moving them via Blizzard Edit Mode
     C_Timer.After(0.1, function()
         for groupName, isGroupEnabled in pairs(enabled) do
-            if isGroupEnabled then
+            if isGroupEnabled and not ShouldSkipOverlayInEditMode(groupName) then
                 local wrapper = wrappers[groupName]
                 if wrapper then
                     SyncGroupToWrapper(groupName)
-                    -- DON'T enable mouse - let LibEQOL selection handle clicks
                     wrapper:EnableMouse(false)
                     wrapper:Show()
                 end
@@ -705,26 +772,18 @@ local function OnEditModeExit()
     -- Update cached state immediately (performance optimization)
     SetBlizzEditModeActive(false)
     
-    -- Restore all Blizzard CDM viewers to original sizes (out of combat only)
-    if not InCombatLockdown() then
-        for viewerName, originalSize in pairs(cdmViewerOriginalSizes) do
-            local viewer = _G[viewerName]
-            if viewer and originalSize then
-                viewer:SetSize(originalSize.width, originalSize.height)
-            end
-        end
-        wipe(cdmViewerOriginalSizes)
-    end
+    -- [TAINT TEST 2026-06-22] DISABLED: paired with the disabled enter-resize above. We no longer touch
+    -- the real CDM viewers' size at all, so there is nothing to restore. Keep the wipe to clear any stale.
+    wipe(cdmViewerOriginalSizes)
     
-    -- Blizzard Edit Mode exit - sync positions
+    -- Blizzard Edit Mode exit - sync group→wrapper (group is source of truth)
+    -- NEVER sync wrapper→group on exit — wrapper may have been repositioned by
+    -- layout restore or other programmatic changes that should NOT move the group
     C_Timer.After(0.2, function()
-        -- Sync positions for any visible wrappers
+        -- Re-sync wrappers FROM groups to ensure they match
         for groupName, isGroupEnabled in pairs(enabled) do
             if isGroupEnabled then
-                local wrapper = wrappers[groupName]
-                if wrapper and wrapper:IsShown() then
-                    SyncWrapperToGroup(groupName)
-                end
+                SyncGroupToWrapper(groupName)
             end
         end
         
@@ -765,10 +824,10 @@ local function SetOverlaysEnabledInternal(isEnabled)
     if isEnabled then
         ShowAllWrappers()
     else
-        -- Sync positions before hiding
+        -- Sync wrappers FROM groups before hiding (group is source of truth)
         for groupName, isGroupEnabled in pairs(enabled) do
             if isGroupEnabled then
-                SyncWrapperToGroup(groupName)
+                SyncGroupToWrapper(groupName)
             end
         end
         
@@ -823,9 +882,10 @@ function ns.EditModeContainers.SetEnabled(groupName, isGroupEnabled)
             local blizzEditModeOn = IsBlizzEditModeActive()
             
             -- Show wrapper only if Drag Groups toggle is ON or Blizzard Edit Mode is active
-            -- ArcUI Edit Mode alone does NOT auto-show overlays
-            if overlaysEnabled or blizzEditModeOn then
-                -- If Blizzard Edit Mode is active, don't enable mouse (LibEQOL handles it)
+            -- But skip base CDM groups during Blizzard Edit Mode when container sync handles them
+            if blizzEditModeOn and ShouldSkipOverlayInEditMode(groupName) then
+                -- Don't show — Blizzard Edit Mode + container sync handles this group
+            elseif (overlaysEnabled or blizzEditModeOn) then
                 if blizzEditModeOn then
                     wrapper:EnableMouse(false)
                 else
@@ -902,10 +962,10 @@ function ns.EditModeContainers.EnableAllGroups()
     
     if overlaysEnabled or blizzEditModeOn then
         C_Timer.After(0.1, function()
-            -- If Blizzard Edit Mode is on, show wrappers but don't enable mouse
             if blizzEditModeOn then
                 for groupName, isGroupEnabled in pairs(enabled) do
-                    if isGroupEnabled then
+                    -- Skip base CDM groups when container sync handles them
+                    if isGroupEnabled and not ShouldSkipOverlayInEditMode(groupName) then
                         local wrapper = wrappers[groupName]
                         if wrapper then
                             SyncGroupToWrapper(groupName)
@@ -915,7 +975,6 @@ function ns.EditModeContainers.EnableAllGroups()
                     end
                 end
             else
-                -- Drag Groups toggle is on - show with mouse enabled
                 ShowAllWrappers()
             end
         end)
@@ -977,16 +1036,20 @@ function ns.EditModeContainers.ShowAllWrappersForEditMode()
     
     for groupName, isGroupEnabled in pairs(enabled) do
         if isGroupEnabled then
-            local wrapper = wrappers[groupName]
-            if wrapper then
-                SyncGroupToWrapper(groupName)
-                -- If Blizzard Edit Mode is active, don't enable mouse (LibEQOL handles it)
-                if blizzEditModeOn then
-                    wrapper:EnableMouse(false)
-                else
-                    wrapper:EnableMouse(true)
+            -- Skip base CDM groups during Blizzard Edit Mode when container sync handles them
+            if blizzEditModeOn and ShouldSkipOverlayInEditMode(groupName) then
+                -- Skip — container sync + Blizzard Edit Mode handles these
+            else
+                local wrapper = wrappers[groupName]
+                if wrapper then
+                    SyncGroupToWrapper(groupName)
+                    if blizzEditModeOn then
+                        wrapper:EnableMouse(false)
+                    else
+                        wrapper:EnableMouse(true)
+                    end
+                    wrapper:Show()
                 end
-                wrapper:Show()
             end
         end
     end
@@ -1087,11 +1150,11 @@ SlashCmdList["EDITMODECONT"] = function(msg)
             end
         end
     elseif msg == "save" then
-        -- Force save all positions
+        -- Force save all positions (explicit user command)
         print("|cff00ccff[EditMode]|r Force saving all positions...")
         for groupName, isEnabled in pairs(enabled) do
             if isEnabled then
-                SyncWrapperToGroup(groupName)
+                SyncWrapperToGroup(groupName, true)  -- force=true for explicit save
             end
         end
         if ns.CDMGroups and ns.CDMGroups.TriggerTemplateAutoSave then
@@ -1215,17 +1278,15 @@ function ns.EditModeContainers.Initialize()
     local lib = GetLibEQOL()
     if lib and lib.RegisterCallback then
         lib:RegisterCallback("enter", function()
-            -- Update cached state FIRST (performance optimization)
             SetBlizzEditModeActive(true)
             
-            -- Blizzard Edit Mode entered - show wrappers but DON'T enable mouse
-            -- LibEQOL's selection overlay handles all interactions in Blizzard Edit Mode
+            -- Show wrappers for groups not handled by container sync during Blizzard Edit Mode
             for groupName, isGroupEnabled in pairs(enabled) do
-                if isGroupEnabled then
+                if isGroupEnabled and not ShouldSkipOverlayInEditMode(groupName) then
                     local wrapper = wrappers[groupName]
                     if wrapper then
                         SyncGroupToWrapper(groupName)
-                        wrapper:EnableMouse(false)  -- Let LibEQOL selection handle clicks
+                        wrapper:EnableMouse(false)
                         wrapper:Show()
                     end
                 end
@@ -1269,10 +1330,9 @@ function ns.EditModeContainers.Initialize()
     C_Timer.After(0.1, function()
         -- Use cached state (already set by callback registration above)
         if IsBlizzEditModeActive() then
-            -- Blizzard Edit Mode is on - show wrappers but DON'T enable mouse
-            -- LibEQOL selection handles everything
+            -- Blizzard Edit Mode is on - show wrappers for groups not handled by container sync
             for groupName, isGroupEnabled in pairs(enabled) do
-                if isGroupEnabled then
+                if isGroupEnabled and not ShouldSkipOverlayInEditMode(groupName) then
                     local wrapper = wrappers[groupName]
                     if wrapper then
                         SyncGroupToWrapper(groupName)

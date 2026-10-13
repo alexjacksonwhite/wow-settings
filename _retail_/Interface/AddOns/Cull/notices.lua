@@ -242,3 +242,4 @@ local relayout = CreateFrame("Frame")
 relayout:RegisterEvent("UI_SCALE_CHANGED")
 relayout:RegisterEvent("DISPLAY_SIZE_CHANGED")
 relayout:SetScript("OnEvent", Relayout)
+-- GENERATED, edit src/modules/notices.lua

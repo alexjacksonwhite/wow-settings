@@ -1,4 +1,3 @@
-## 6.2.19 (2026-09-22)
+## 6.3.6 (2026-10-12)
 
-- Fixed overlapping enemy blips visuals
-- Corrected G34 Living Venom positions and added two missing Living Venoms in Altar of Fangs.
+- Added Patch 12.1.5 support

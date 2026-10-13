@@ -26,6 +26,25 @@ local EXPORT_VERSION = 1  -- Increment when export format changes
 local EXPORT_PREFIX = "ARCCDM"  -- Identifier for validation
 local MSG_PREFIX = "|cff00ccffArcUI|r: "
 
+-- CDM native layout field IDs (matches Blizzard's serialization format)
+local CDM_SAVE_FIELD_LAYOUT_ID_DATA = 4  -- layoutID -> name mapping
+local CDM_ENCODING_DELIMITER = "|"
+
+-- Decode a CDM native layout string and return the table
+-- Uses Blizzard's own C_EncodingUtil (same as CooldownViewerDataStoreSerializationMixin)
+local function DecodeCDMLayoutString(str)
+    if type(str) ~= "string" or str == "" then return nil end
+    local delimIdx = str:find(CDM_ENCODING_DELIMITER, 1, true)
+    if not delimIdx then return nil end
+    local payload = str:sub(delimIdx + 1)
+    local ok, result = pcall(function()
+        local decoded = C_EncodingUtil.DecodeBase64(payload)
+        local inflated = decoded and C_EncodingUtil.DecompressString(decoded, Enum.CompressionMethod.Deflate)
+        return inflated and C_EncodingUtil.DeserializeCBOR(inflated) or nil
+    end)
+    return ok and type(result) == "table" and result or nil
+end
+
 -- ═══════════════════════════════════════════════════════════════════════════
 -- DEPENDENCIES
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -51,8 +70,89 @@ local function DeepCopy(t)
     return copy
 end
 
+-- Deep merge: source keys overwrite dest keys, tables recurse.
+-- Used to bake globals into per-icon settings during flatten import.
+local function DeepMergeImport(dest, source)
+    if not source then return dest end
+    if not dest then return DeepCopy(source) end
+    local result = DeepCopy(dest)
+    for k, v in pairs(source) do
+        if type(v) == "table" and type(result[k]) == "table" then
+            result[k] = DeepMergeImport(result[k], v)
+        elseif v ~= nil then
+            result[k] = v
+        end
+    end
+    return result
+end
+
+-- Canonical copy of a raw layoutData table (DB or imported).
+-- Single source of truth for all group layout fields — add new fields here only.
+-- This is intentionally a flat copy (not tied to a runtime group object) so it works
+-- in import/export contexts where only raw DB data is available.
+local function CopyLayoutData(src)
+    if not src then return {} end
+    return {
+        -- Position
+        position             = src.position and DeepCopy(src.position) or { x = 0, y = 0 },
+        -- Grid
+        gridRows             = src.gridRows or 2,
+        gridCols             = src.gridCols or 4,
+        iconSize             = src.iconSize or 36,
+        iconWidth            = src.iconWidth or 36,
+        iconHeight           = src.iconHeight or 36,
+        spacing              = src.spacing or 2,
+        spacingX             = src.spacingX,
+        spacingY             = src.spacingY,
+        separateSpacing      = src.separateSpacing,
+        alignment            = src.alignment,
+        horizontalGrowth     = src.horizontalGrowth,
+        verticalGrowth       = src.verticalGrowth,
+        -- Group type
+        groupType            = src.groupType,
+        auraLayout           = src.auraLayout and DeepCopy(src.auraLayout) or nil,
+        -- Appearance
+        showBorder           = src.showBorder,
+        showBackground       = src.showBackground,
+        autoReflow           = src.autoReflow,
+        dynamicLayout        = src.dynamicLayout,
+        dynamicContainerSize = src.dynamicContainerSize,
+        lockGridSize         = src.lockGridSize,
+        containerPadding     = src.containerPadding,
+        borderColor          = src.borderColor and DeepCopy(src.borderColor) or { r = 0.5, g = 0.5, b = 0.5, a = 1 },
+        bgColor              = src.bgColor and DeepCopy(src.bgColor) or { r = 0, g = 0, b = 0, a = 0.6 },
+        -- Visibility
+        visibility           = src.visibility or "always",
+        visibilityLogic      = src.visibilityLogic,
+        hiddenAlpha          = src.hiddenAlpha,
+        -- Frame strata
+        frameStrata          = src.frameStrata,
+        frameLevel           = src.frameLevel,
+        -- Anchoring
+        anchor               = src.anchor,
+    }
+end
+
 local function PrintMsg(msg)
     print(MSG_PREFIX .. msg)
+end
+
+-- Convert specKey (e.g. "class_7_spec_2") to human-readable display name
+local function SpecKeyToDisplayName(specKey)
+    if not specKey then return "Unknown Spec" end
+    local classID, specIdx = specKey:match("^class_(%d+)_spec_(%d+)$")
+    classID = tonumber(classID)
+    specIdx = tonumber(specIdx)
+    if not classID or not specIdx then return specKey end
+    local className = select(1, GetClassInfo(classID)) or ("Class " .. classID)
+    -- Try to get spec name for this class+specIdx
+    local specName
+    local numSpecs = GetNumSpecializationsForClassID and GetNumSpecializationsForClassID(classID) or 0
+    if numSpecs >= specIdx then
+        specName = select(2, GetSpecializationInfoForClassID(classID, specIdx))
+    end
+    specName = specName or ("Spec " .. specIdx)
+    return className .. " - " .. specName
 end
 
 -- Serialize table to string (simple Lua serialization)
@@ -183,39 +283,71 @@ local function BuildExportData(options)
         exportData.sourceSpec = currentSpec
     end
     
-    print(MSG_PREFIX .. "BuildExportData: currentSpec=" .. tostring(currentSpec))
-    
     -- ─────────────────────────────────────────────────────────────────────────
     -- CDMGroups Data (group layouts, positions, free icons, iconSettings, groupSettings)
     -- Uses character-specific storage via Shared.GetCDMGroupsDB()
     -- iconSettings and groupSettings are now stored per-spec alongside layouts
     -- ─────────────────────────────────────────────────────────────────────────
     local cdmGroupsDB = Shared.GetCDMGroupsDB()
-    print(MSG_PREFIX .. "BuildExportData: cdmGroupsDB exists=" .. tostring(cdmGroupsDB ~= nil))
     
     if cdmGroupsDB then
-        print(MSG_PREFIX .. "BuildExportData: specData exists=" .. tostring(cdmGroupsDB.specData ~= nil))
-        if cdmGroupsDB.specData then
-            print(MSG_PREFIX .. "BuildExportData: specData[currentSpec] exists=" .. tostring(cdmGroupsDB.specData[currentSpec] ~= nil))
-        end
-        
         -- Export current spec data
         if cdmGroupsDB.specData and currentSpec and cdmGroupsDB.specData[currentSpec] then
             local specData = cdmGroupsDB.specData[currentSpec]
             
             -- ═══════════════════════════════════════════════════════════════════════════
-            -- PHASE 1: Export from PROFILE (single source of truth)
+            -- PRE-EXPORT: Flush runtime Arc Aura positions to profile's savedPositions
+            -- Arc Aura frames in CDMGroups may have runtime group membership that hasn't
+            -- been persisted to the profile's savedPositions (e.g., after RegisterExternalFrame
+            -- or after the user assigns icons to groups). Sync them now so export is complete.
             -- ═══════════════════════════════════════════════════════════════════════════
             local activeProfileName = specData.activeProfile or "Default"
             local profile = specData.layoutProfiles and specData.layoutProfiles[activeProfileName]
             
-            -- Debug: count iconSettings from PROFILE (now that profile is defined!)
-            local iconCount = 0
-            if profile and profile.iconSettings then
-                for _ in pairs(profile.iconSettings) do iconCount = iconCount + 1 end
+            if profile and ns.CDMGroups and ns.CDMGroups.groups then
+                if not profile.savedPositions then profile.savedPositions = {} end
+                
+                local flushedCount = 0
+                for groupName, group in pairs(ns.CDMGroups.groups) do
+                    if group.members then
+                        for cdID, member in pairs(group.members) do
+                            -- Flush any arc_ IDs that are in runtime groups but missing from profile savedPositions
+                            if type(cdID) == "string" and cdID:find("^arc_") then
+                                local existing = profile.savedPositions[cdID]
+                                -- Always update to current runtime state (group may have changed)
+                                profile.savedPositions[cdID] = {
+                                    type = "group",
+                                    target = groupName,
+                                    row = member.row or 0,
+                                    col = member.col or 0,
+                                    gridSlot = member.gridSlot,
+                                }
+                                flushedCount = flushedCount + 1
+                            end
+                        end
+                    end
+                end
+                
+                -- Also flush free arc_ icons
+                if ns.CDMGroups.freeIcons then
+                    for cdID, freeData in pairs(ns.CDMGroups.freeIcons) do
+                        if type(cdID) == "string" and cdID:find("^arc_") then
+                            profile.savedPositions[cdID] = {
+                                type = "free",
+                                x = freeData.x or 0,
+                                y = freeData.y or 0,
+                                iconSize = freeData.iconSize or 36,
+                            }
+                            flushedCount = flushedCount + 1
+                        end
+                    end
+                end
+                
+                if flushedCount > 0 then
+                    -- Debug: uncomment to see flush count
+                    -- print(MSG_PREFIX .. "Flushed " .. flushedCount .. " Arc Aura positions to profile")
+                end
             end
-            print(MSG_PREFIX .. "BuildExportData: profile.iconSettings has " .. iconCount .. " entries")
-            print(MSG_PREFIX .. "BuildExportData: options.includeIconSettings=" .. tostring(options.includeIconSettings))
             
             -- Build layoutProfiles with ONLY the active profile
             local exportedLayoutProfiles = nil
@@ -231,6 +363,16 @@ local function BuildExportData(options)
                 exportedIconSettings = DeepCopy(profile.iconSettings)
             end
             
+            -- Export global icon settings (stored at root of cdmGroups, not per-spec)
+            -- These include: disableTooltips, clickThrough
+            local exportedGlobalIconSettings = nil
+            if options.includeGroupSettings ~= false then
+                exportedGlobalIconSettings = {
+                    disableTooltips = cdmGroupsDB.disableTooltips,
+                    clickThrough = cdmGroupsDB.clickThrough,
+                }
+            end
+            
             exportData.cdmGroups = {
                 -- DEPRECATED: Don't export specData.groups (has runtime data)
                 groups = nil,
@@ -244,25 +386,17 @@ local function BuildExportData(options)
                 -- (Also in profile.iconSettings within layoutProfiles above)
                 iconSettings = exportedIconSettings,
                 groupSettings = (options.includeGroupSettings ~= false) and specData.groupSettings and DeepCopy(specData.groupSettings) or nil,
+                keepCDMStyle = specData.keepCDMStyle or nil,
+                -- Global icon settings (tooltips, click-through) - stored at root, not per-spec
+                globalIconSettings = exportedGlobalIconSettings,
+                -- New Icon routing. Exported as the EFFECTIVE values for this
+                -- spec (resolved through account/character/spec), because the
+                -- raw scoped store is account-wide and importing it wholesale
+                -- would rewrite routing on every character the importer owns.
+                iconRouting = (options.includeIconRouting ~= false)
+                    and ns.CDMGroups and ns.CDMGroups.GetEffectiveIconRouting
+                    and ns.CDMGroups.GetEffectiveIconRouting() or nil,
             }
-            
-            -- Debug: verify what was copied
-            local exportedIconCount = 0
-            if exportData.cdmGroups.iconSettings then
-                for _ in pairs(exportData.cdmGroups.iconSettings) do exportedIconCount = exportedIconCount + 1 end
-            end
-            print(MSG_PREFIX .. "BuildExportData: exportData.cdmGroups.iconSettings has " .. exportedIconCount .. " entries")
-            
-            -- Debug: count positions
-            local posCount = 0
-            local freeCount = 0
-            if exportData.cdmGroups.savedPositions then
-                for _ in pairs(exportData.cdmGroups.savedPositions) do posCount = posCount + 1 end
-            end
-            if exportData.cdmGroups.freeIcons then
-                for _ in pairs(exportData.cdmGroups.freeIcons) do freeCount = freeCount + 1 end
-            end
-            print(MSG_PREFIX .. "BuildExportData: Exported " .. posCount .. " positions, " .. freeCount .. " freeIcons from PROFILE")
             
             -- Clean runtime data from layout profiles (shouldn't have any, but be safe)
             if exportData.cdmGroups.layoutProfiles then
@@ -274,6 +408,39 @@ local function BuildExportData(options)
                             gLayout.container = nil
                             gLayout.dragBar = nil
                         end
+                    end
+                end
+            end
+            
+            -- ─────────────────────────────────────────────────────────────────
+            -- GLOBAL GROUP LAYOUTS: embed referenced layouts into export string
+            -- If the exported profile links to a named global layout via
+            -- groupLayoutName, pull that layout's data from the global DB and
+            -- embed it. The importer can then recreate it in their own global DB
+            -- rather than ending up with an empty profile.
+            -- ─────────────────────────────────────────────────────────────────
+            if exportData.cdmGroups.layoutProfiles then
+                local _glDB = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                if _glDB then
+                    local globalGroupLayouts = {}
+                    for _, profileData in pairs(exportData.cdmGroups.layoutProfiles) do
+                        local linkedName = profileData.groupLayoutName
+                        if linkedName and _glDB[linkedName] and not globalGroupLayouts[linkedName] then
+                            -- Deep copy, strip runtime-only fields
+                            local layoutCopy = DeepCopy(_glDB[linkedName])
+                            for _, groupData in pairs(layoutCopy) do
+                                if type(groupData) == "table" then
+                                    groupData.members = nil
+                                    groupData.grid = nil
+                                    groupData.container = nil
+                                    groupData.dragBar = nil
+                                end
+                            end
+                            globalGroupLayouts[linkedName] = layoutCopy
+                        end
+                    end
+                    if next(globalGroupLayouts) then
+                        exportData.cdmGroups.globalGroupLayouts = globalGroupLayouts
                     end
                 end
             end
@@ -297,6 +464,9 @@ local function BuildExportData(options)
             globalApplyHideShadow = cdmEnhance.globalApplyHideShadow,
             disableRightClickSelect = cdmEnhance.disableRightClickSelect,
             lockGridSize = cdmEnhance.lockGridSize,
+            -- Master customization toggles
+            enableAuraCustomization = cdmEnhance.enableAuraCustomization,
+            enableCooldownCustomization = cdmEnhance.enableCooldownCustomization,
         }
     end
     
@@ -307,21 +477,65 @@ local function BuildExportData(options)
     if ns.db and ns.db.char and ns.db.char.arcAuras then
         local arcAuras = ns.db.char.arcAuras
         
-        if (options.includeArcAuras ~= false) and arcAuras.trackedItems and next(arcAuras.trackedItems) then
+        -- Always emit arcAuras block so importers know to wipe their existing icons
+        -- even when the exporter has deleted everything (empty tables are intentional)
+        if options.includeArcAuras ~= false then
             exportData.arcAuras = {
-                trackedItems = DeepCopy(arcAuras.trackedItems),
+                trackedItems = arcAuras.trackedItems and DeepCopy(arcAuras.trackedItems) or {},
+                trackedSpells = arcAuras.trackedSpells and DeepCopy(arcAuras.trackedSpells) or {},
                 positions = arcAuras.positions and DeepCopy(arcAuras.positions) or nil,
                 globalSettings = arcAuras.globalSettings and next(arcAuras.globalSettings) and DeepCopy(arcAuras.globalSettings) or nil,
                 enabled = arcAuras.enabled,
+                autoTrackEquippedTrinkets = arcAuras.autoTrackEquippedTrinkets,
+                autoTrackSlots = arcAuras.autoTrackSlots and DeepCopy(arcAuras.autoTrackSlots) or nil,
+                onlyOnUseTrinkets = arcAuras.onlyOnUseTrinkets,
+                -- Totem-slot tracking: per-spec enable + per-slot toggles. This is
+                -- the "totem enable" that turns the Arc Auras totem-slot icons on;
+                -- it was previously dropped from export so it never transferred.
+                totemSlots = arcAuras.totemSlots and DeepCopy(arcAuras.totemSlots) or nil,
+                -- Custom Icons (Arc Auras timer-driven icons): user-defined
+                -- timers with start/end triggers. DeepCopy so importers get
+                -- their own mutable copy. Empty table is intentional — lets
+                -- importers know to wipe their existing custom timers.
+                customTimers = arcAuras.customTimers and DeepCopy(arcAuras.customTimers) or {},
             }
-            
-            -- Debug count
-            local itemCount = 0
-            for _ in pairs(arcAuras.trackedItems) do itemCount = itemCount + 1 end
-            print(MSG_PREFIX .. "BuildExportData: arcAuras.trackedItems has " .. itemCount .. " entries")
         end
     end
     
+    -- ─────────────────────────────────────────────────────────────────────────
+    -- CDM Active Layout (single layout export string - same format as Blizzard
+    -- "Copy to Clipboard". Only the current spec's active layout, not all layouts.
+    -- ─────────────────────────────────────────────────────────────────────────
+    if options.includeCDMLayout ~= false then
+        local ok, layoutStr, layoutName = pcall(function()
+            local dp = CooldownViewerSettings and CooldownViewerSettings:GetDataProvider()
+            local mgr = dp and dp:GetLayoutManager()
+            local activeLayoutID = mgr and mgr:GetActiveLayoutID()
+            if not activeLayoutID then return nil, nil end
+            local serializer = CooldownViewerSettings:GetSerializer()
+            local str = serializer and serializer:SerializeLayouts(activeLayoutID) or nil
+            if not str then return nil, nil end
+            -- Decode the single-layout string to extract the name from LAYOUT_NAMES
+            -- Avoids any secret comparison — the name is just a plain string in the decoded table
+            local name = nil
+            local decoded = DecodeCDMLayoutString(str)
+            if decoded then
+                local names = decoded[CDM_SAVE_FIELD_LAYOUT_ID_DATA]
+                if names then
+                    for _, n in pairs(names) do
+                        name = n  -- only one entry in a single-layout export
+                        break
+                    end
+                end
+            end
+            return str, name
+        end)
+        if ok and layoutStr and layoutStr ~= "" then
+            exportData.cdmNativeLayout = layoutStr
+            exportData.cdmNativeLayoutName = layoutName
+        end
+    end
+
     return exportData
 end
 
@@ -395,9 +609,22 @@ function IE.GetExportStats()
             local profile = specData.layoutProfiles and specData.layoutProfiles[activeProfileName]
             
             if profile then
-                -- Count groups from profile.groupLayouts
-                if profile.groupLayouts then
-                    for _ in pairs(profile.groupLayouts) do
+                -- Count groups from the LINKED global layout if the profile is
+                -- linked, else from the profile's own groupLayouts. A linked
+                -- profile keeps its groups in the shared layout DB (NOT in
+                -- profile.groupLayouts), so counting the latter under-reports --
+                -- e.g. shows 6 when the linked layout actually has 8. Mirrors
+                -- LoadProfile's group-source resolution.
+                local _statGroupSrc = profile.groupLayouts
+                if profile.groupLayoutName then
+                    local _glDB = Shared.GetGroupLayoutsDB and Shared.GetGroupLayoutsDB()
+                    local _linked = _glDB and _glDB[profile.groupLayoutName]
+                    if _linked and next(_linked) then
+                        _statGroupSrc = _linked
+                    end
+                end
+                if _statGroupSrc then
+                    for _ in pairs(_statGroupSrc) do
                         stats.groups = stats.groups + 1
                     end
                 end
@@ -444,7 +671,37 @@ function IE.GetExportStats()
             stats.arcAuras = stats.arcAuras + 1
         end
     end
-    
+    stats.arcAurasSpells = 0
+    if ns.db and ns.db.char and ns.db.char.arcAuras and ns.db.char.arcAuras.trackedSpells then
+        for _ in pairs(ns.db.char.arcAuras.trackedSpells) do
+            stats.arcAurasSpells = stats.arcAurasSpells + 1
+        end
+    end
+
+    -- CDM native layout - fetch actual active layout name same as BuildExportData
+    local cdmAvail = CooldownViewerSettings and CooldownViewerSettings.GetDataProvider ~= nil
+    if cdmAvail then
+        local ok, name = pcall(function()
+            local dp = CooldownViewerSettings:GetDataProvider()
+            local mgr = dp and dp:GetLayoutManager()
+            local activeLayoutID = mgr and mgr:GetActiveLayoutID()
+            if not activeLayoutID then return nil end
+            local serializer = CooldownViewerSettings:GetSerializer()
+            local str = serializer and serializer:SerializeLayouts(activeLayoutID) or nil
+            if not str then return nil end
+            local decoded = DecodeCDMLayoutString(str)
+            local names = decoded and decoded[CDM_SAVE_FIELD_LAYOUT_ID_DATA]
+            if names then
+                for _, n in pairs(names) do return n end
+            end
+            return nil
+        end)
+        stats.hasCDMNativeLayout = true
+        stats.cdmNativeLayoutName = (ok and name) or nil
+    else
+        stats.hasCDMNativeLayout = false
+    end
+
     return stats
 end
 
@@ -535,11 +792,21 @@ function IE.GetImportStats(data)
     }
     
     if data.cdmGroups then
-        -- Count groups from layoutProfiles.groupLayouts (groups field is deprecated)
+        -- Count groups from layoutProfiles.groupLayouts (groups field is deprecated).
+        -- For a LINKED profile the groups live in the embedded global layout
+        -- (data.cdmGroups.globalGroupLayouts), not in profile.groupLayouts, so count
+        -- those instead -- otherwise a linked export reports 0/under-counts.
         if data.cdmGroups.layoutProfiles then
             for profileName, profileData in pairs(data.cdmGroups.layoutProfiles) do
-                if profileData.groupLayouts then
-                    for _ in pairs(profileData.groupLayouts) do
+                local _statSrc = profileData.groupLayouts
+                if profileData.groupLayoutName and data.cdmGroups.globalGroupLayouts then
+                    local _linked = data.cdmGroups.globalGroupLayouts[profileData.groupLayoutName]
+                    if _linked and next(_linked) then
+                        _statSrc = _linked
+                    end
+                end
+                if _statSrc and next(_statSrc) then
+                    for _ in pairs(_statSrc) do
                         stats.groups = stats.groups + 1
                     end
                     break  -- Only count first profile (the exported active profile)
@@ -591,6 +858,8 @@ function IE.GetImportStats(data)
         
         -- groupSettings are at specData level
         stats.hasGroupSettings = data.cdmGroups.groupSettings ~= nil
+        -- New Icon routing (carried as effective values for the exported spec)
+        stats.iconRouting = data.cdmGroups.iconRouting
     end
     
     if data.cdmEnhance then
@@ -617,7 +886,17 @@ function IE.GetImportStats(data)
             stats.arcAuras = stats.arcAuras + 1
         end
     end
-    
+    stats.arcAurasSpells = 0
+    if data.arcAuras and data.arcAuras.trackedSpells then
+        for _ in pairs(data.arcAuras.trackedSpells) do
+            stats.arcAurasSpells = stats.arcAurasSpells + 1
+        end
+    end
+
+    -- CDM native layout
+    stats.hasCDMNativeLayout = data.cdmNativeLayout ~= nil and data.cdmNativeLayout ~= ""
+    stats.cdmNativeLayoutName = data.cdmNativeLayoutName
+
     return stats
 end
 
@@ -648,7 +927,23 @@ function IE.Import(importString, options)
         end
     end
     
+    -- ═══════════════════════════════════════════════════════════════════════════
+    -- SPEC GUARD: Block imports from a different spec to prevent profile corruption
+    -- ═══════════════════════════════════════════════════════════════════════════
+    if data.sourceSpec and data.sourceSpec ~= currentSpec then
+        local sourceDisplay = SpecKeyToDisplayName(data.sourceSpec)
+        local currentDisplay = SpecKeyToDisplayName(currentSpec)
+        return false, string.format(
+            "|cffff4444Wrong Spec!|r This export is for |cffffd100%s|r but you are currently playing |cffffd100%s|r. " ..
+            "Switch to the correct spec before importing.",
+            sourceDisplay, currentDisplay
+        )
+    end
+
     local importedCounts = {
+        groups = 0,
+        savedPositions = 0,
+        iconSettings = 0,
         layoutProfiles = 0,
         arcAuras = 0,
     }
@@ -670,11 +965,10 @@ function IE.Import(importString, options)
         local cdmGroupsDB = ns.db.char.cdmGroups
         if not cdmGroupsDB.specData then cdmGroupsDB.specData = {} end
         
-        -- Ensure specData for current spec exists
+        -- Ensure specData for current spec exists (no activeProfile yet — set after import)
         if not cdmGroupsDB.specData[currentSpec] then
             cdmGroupsDB.specData[currentSpec] = {
                 layoutProfiles = {},
-                activeProfile = "Default",
             }
         end
         
@@ -685,20 +979,15 @@ function IE.Import(importString, options)
             specData.layoutProfiles = {}
         end
         
-        -- Ensure Default profile exists
-        if not specData.layoutProfiles["Default"] then
-            specData.layoutProfiles["Default"] = {
-                savedPositions = {},
-                freeIcons = {},
-                groupLayouts = {},
-                iconSettings = {},
-            }
-        end
+        -- NOTE: Do NOT pre-create a "Default" profile here.
+        -- The import data arrives below and creates the real profiles.
+        -- Pre-creating an empty Default causes EnsureLayoutProfiles to
+        -- fill it with wrong default groups on next load.
         
         -- ═══════════════════════════════════════════════════════════════════════════
-        -- ADD IMPORTED PROFILES
-        -- Naming strategy: If profile name exists, use "ProfileName (ExportedBy)"
-        -- If that also exists, append number: "ProfileName (ExportedBy) 2", etc.
+        -- IMPORT PROFILES (REPLACE mode - wipe existing profile if same name)
+        -- Full replacement ensures the importer gets an exact copy of the export.
+        -- Old profiles with different names are preserved for safety.
         -- ═══════════════════════════════════════════════════════════════════════════
         local importedProfileName = nil
         local exportedBy = data.exportedBy or "Imported"
@@ -707,27 +996,36 @@ function IE.Import(importString, options)
             for profileName, profileData in pairs(data.cdmGroups.layoutProfiles) do
                 local finalName = profileName
                 
-                -- Check if profile name already exists
+                -- If profile name already exists, REPLACE it entirely
+                -- This gives the importer an exact copy of the exporter's setup
                 if specData.layoutProfiles[profileName] then
-                    -- Profile exists - create new name with exportedBy
-                    local baseName = profileName .. " (" .. exportedBy .. ")"
-                    finalName = baseName
-                    
-                    -- If that also exists, append numbers
-                    local counter = 2
-                    while specData.layoutProfiles[finalName] do
-                        finalName = baseName .. " " .. counter
-                        counter = counter + 1
-                    end
-                    
-                    print(MSG_PREFIX .. "|cffFFFF00Profile '" .. profileName .. "' already exists|r - importing as '" .. finalName .. "'")
+                    print(MSG_PREFIX .. "|cffFFFF00Replacing existing profile '|r" .. profileName .. "|cffFFFF00' with imported data|r")
+                    -- Wipe the old profile before deep-copying new data
+                    wipe(specData.layoutProfiles[profileName])
+                    specData.layoutProfiles[profileName] = nil
                 end
                 
-                -- Import the profile with the final (possibly renamed) name
+                -- Import the profile
                 specData.layoutProfiles[finalName] = DeepCopy(profileData)
                 importedCounts.layoutProfiles = importedCounts.layoutProfiles + 1
                 importedProfileName = importedProfileName or finalName
-                print(MSG_PREFIX .. "Added profile: " .. finalName)
+                
+                -- Count groups and positions in imported profile
+                if profileData.groupLayouts then
+                    for _ in pairs(profileData.groupLayouts) do
+                        importedCounts.groups = importedCounts.groups + 1
+                    end
+                end
+                if profileData.savedPositions then
+                    for _ in pairs(profileData.savedPositions) do
+                        importedCounts.savedPositions = importedCounts.savedPositions + 1
+                    end
+                end
+                if profileData.iconSettings then
+                    for _ in pairs(profileData.iconSettings) do
+                        importedCounts.iconSettings = importedCounts.iconSettings + 1
+                    end
+                end
             end
         end
         
@@ -750,31 +1048,117 @@ function IE.Import(importString, options)
             if not profileData.freeIcons then profileData.freeIcons = {} end
             if not profileData.iconSettings then profileData.iconSettings = {} end
             
-            -- If groupLayouts is empty, populate from DEFAULT_GROUPS
-            if not profileData.groupLayouts or not next(profileData.groupLayouts) then
+            -- If groupLayouts is empty AND not linked to a Group Layout, populate from DEFAULT_GROUPS
+            if (not profileData.groupLayouts or not next(profileData.groupLayouts)) and not profileData.groupLayoutName then
                 print(MSG_PREFIX .. "|cffff8800[Repair]|r Profile '" .. profileName .. "' has no groups - adding defaults")
                 profileData.groupLayouts = {}
                 if DEFAULT_GROUPS then
                     for groupName, groupData in pairs(DEFAULT_GROUPS) do
+                        local layout = groupData.layout
                         profileData.groupLayouts[groupName] = {
                             position = groupData.position and DeepCopy(groupData.position) or { x = 0, y = 100 },
-                            gridRows = groupData.layout and groupData.layout.gridRows or 2,
-                            gridCols = groupData.layout and groupData.layout.gridCols or 4,
-                            iconSize = groupData.layout and groupData.layout.iconSize or 36,
-                            spacing = groupData.layout and groupData.layout.spacing or 2,
+                            gridRows = layout and layout.gridRows or 2,
+                            gridCols = layout and layout.gridCols or 4,
+                            iconSize = layout and layout.iconSize or 36,
+                            iconWidth = layout and layout.iconWidth or 36,
+                            iconHeight = layout and layout.iconHeight or 36,
+                            spacing = layout and layout.spacing or 2,
+                            spacingX = layout and layout.spacingX,
+                            spacingY = layout and layout.spacingY,
+                            separateSpacing = layout and layout.separateSpacing,
+                            alignment = layout and layout.alignment,
+                            horizontalGrowth = layout and layout.horizontalGrowth,
+                            verticalGrowth = layout and layout.verticalGrowth,
                             showBorder = groupData.showBorder or false,
                             showBackground = groupData.showBackground or false,
                             autoReflow = groupData.autoReflow or false,
+                            dynamicLayout = groupData.dynamicLayout or false,
+                            dynamicContainerSize = groupData.dynamicContainerSize,
+                            lockGridSize = groupData.lockGridSize or false,
+                            containerPadding = groupData.containerPadding or 0,
+                            borderColor = groupData.borderColor and DeepCopy(groupData.borderColor) or { r = 0.5, g = 0.5, b = 0.5, a = 1 },
+                            bgColor = groupData.bgColor and DeepCopy(groupData.bgColor) or { r = 0, g = 0, b = 0, a = 0.6 },
                             visibility = groupData.visibility or "always",
                         }
                     end
                 else
-                    -- Fallback
+                    -- Fallback (no DEFAULT_GROUPS available)
+                    local fallbackDefaults = { iconWidth = 36, iconHeight = 36, showBorder = false, showBackground = false, autoReflow = false, containerPadding = 0, borderColor = { r = 0.5, g = 0.5, b = 0.5, a = 1 }, bgColor = { r = 0, g = 0, b = 0, a = 0.6 }, visibility = "always" }
+                    local function MakeFallback(x, y)
+                        local g = { position = { x = x, y = y }, gridRows = 2, gridCols = 4, iconSize = 36, spacing = 2 }
+                        for k, v in pairs(fallbackDefaults) do g[k] = type(v) == "table" and DeepCopy(v) or v end
+                        return g
+                    end
                     profileData.groupLayouts = {
-                        ["Essential"] = { position = { x = 0, y = 100 }, gridRows = 2, gridCols = 4, iconSize = 36, spacing = 2 },
-                        ["Utility"] = { position = { x = 0, y = 0 }, gridRows = 2, gridCols = 4, iconSize = 36, spacing = 2 },
-                        ["Buffs"] = { position = { x = 0, y = 200 }, gridRows = 2, gridCols = 4, iconSize = 36, spacing = 2 },
+                        ["Essential"] = MakeFallback(0, 100),
+                        ["Utility"] = MakeFallback(0, 0),
+                        ["Buffs"] = MakeFallback(0, 200),
                     }
+                end
+            end
+        end
+        
+        -- ═══════════════════════════════════════════════════════════════════════════
+        -- BACKWARDS COMPAT: Merge top-level iconSettings into imported profile
+        -- Old exports stored iconSettings at cdmGroups root level, not inside profiles.
+        -- This includes customLabel settings which need to be preserved.
+        -- ═══════════════════════════════════════════════════════════════════════════
+        if data.cdmGroups.iconSettings and next(data.cdmGroups.iconSettings) then
+            local targetProfile = specData.layoutProfiles[importedProfileName]
+            if targetProfile then
+                if not targetProfile.iconSettings then
+                    targetProfile.iconSettings = {}
+                end
+                -- Merge each icon's settings (don't overwrite if already exists in profile)
+                for cdID, settings in pairs(data.cdmGroups.iconSettings) do
+                    if not targetProfile.iconSettings[cdID] then
+                        targetProfile.iconSettings[cdID] = DeepCopy(settings)
+                    end
+                end
+            end
+        end
+        
+        -- ═══════════════════════════════════════════════════════════════════════════
+        -- GLOBAL GROUP LAYOUTS: write embedded layouts into importer's global DB
+        -- For each layout in data.cdmGroups.globalGroupLayouts:
+        --   No conflict  → write directly, profile groupLayoutName links automatically
+        --   Conflict     → apply the user's chosen resolution from layoutConflictResolutions:
+        --                  "overwrite" → replace only that one layout's data
+        --                  "copy"      → write under options.layoutConflictResolutions[name].copyName
+        --                               and patch imported profile's groupLayoutName to the new name
+        -- ═══════════════════════════════════════════════════════════════════════════
+        if data.cdmGroups.globalGroupLayouts and next(data.cdmGroups.globalGroupLayouts) then
+            local _glDB = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+            if _glDB then
+                local conflicts = options.layoutConflictResolutions or {}
+                for layoutName, layoutData in pairs(data.cdmGroups.globalGroupLayouts) do
+                    local existing = _glDB[layoutName]
+                    if not existing then
+                        -- No conflict — write straight in
+                        _glDB[layoutName] = DeepCopy(layoutData)
+                    else
+                        local resolution = conflicts[layoutName]
+                        local mode = resolution and resolution.mode
+                        if mode == "overwrite" then
+                            -- Replace ONLY this layout's data, leave all other layouts untouched
+                            wipe(_glDB[layoutName])
+                            for k, v in pairs(layoutData) do
+                                _glDB[layoutName][k] = DeepCopy(v)
+                            end
+                        elseif mode == "copy" then
+                            local copyName = resolution.copyName
+                            if copyName and copyName ~= "" then
+                                -- Write under the new name
+                                _glDB[copyName] = DeepCopy(layoutData)
+                                -- Patch the imported profile's groupLayoutName to point at the copy
+                                local importedProfile = specData.layoutProfiles[importedProfileName]
+                                if importedProfile and importedProfile.groupLayoutName == layoutName then
+                                    importedProfile.groupLayoutName = copyName
+                                end
+                            end
+                        end
+                        -- If no resolution provided (shouldn't happen in normal flow) → skip silently
+                    end
                 end
             end
         end
@@ -783,7 +1167,6 @@ function IE.Import(importString, options)
         -- SET ACTIVE PROFILE to the imported one
         -- ═══════════════════════════════════════════════════════════════════════════
         specData.activeProfile = importedProfileName
-        print(MSG_PREFIX .. "Set active profile to: " .. importedProfileName)
         
         -- ═══════════════════════════════════════════════════════════════════════════
         -- IMPORT GROUP SETTINGS (scale, padding, direction, rowLimit for aura/cooldown/utility)
@@ -791,7 +1174,45 @@ function IE.Import(importString, options)
         -- ═══════════════════════════════════════════════════════════════════════════
         if data.cdmGroups.groupSettings then
             specData.groupSettings = DeepCopy(data.cdmGroups.groupSettings)
-            print(MSG_PREFIX .. "Imported groupSettings (aura/cooldown/utility scale, padding, direction)")
+        end
+
+        -- keepCDMStyle is stored at specData level (per character, per spec)
+        if data.cdmGroups.keepCDMStyle ~= nil then
+            specData.keepCDMStyle = data.cdmGroups.keepCDMStyle or nil
+        end
+        
+        -- ═══════════════════════════════════════════════════════════════════════════
+        -- IMPORT GLOBAL ICON SETTINGS (tooltips, click-through)
+        -- These are at cdmGroups root level, not per-spec
+        -- ═══════════════════════════════════════════════════════════════════════════
+        if data.cdmGroups.globalIconSettings then
+            local globalSettings = data.cdmGroups.globalIconSettings
+            if globalSettings.disableTooltips ~= nil then
+                cdmGroupsDB.disableTooltips = globalSettings.disableTooltips
+            end
+            if globalSettings.clickThrough ~= nil then
+                cdmGroupsDB.clickThrough = globalSettings.clickThrough
+            end
+            
+            -- Refresh cached settings so changes take effect
+            if ns.CDMGroups and ns.CDMGroups.RefreshCachedLayoutSettings then
+                ns.CDMGroups.RefreshCachedLayoutSettings()
+            end
+        end
+
+        -- ═══════════════════════════════════════════════════════════════════════════
+        -- IMPORT NEW ICON ROUTING
+        -- Applied at the SPEC scope, never the account base, so importing one
+        -- spec's layout cannot silently change routing on the importer's other
+        -- characters. A destination group that does not exist here resolves to
+        -- Free Position at runtime.
+        -- ═══════════════════════════════════════════════════════════════════════════
+        -- NOTE: read the flag from `options`, never from uiState -- uiState is
+        -- declared far BELOW this function, so referencing it here resolves to a
+        -- nil global and throws mid-import.
+        if data.cdmGroups.iconRouting and (not options or options.importIconRouting ~= false)
+           and ns.CDMGroups and ns.CDMGroups.ApplyImportedIconRouting then
+            ns.CDMGroups.ApplyImportedIconRouting(data.cdmGroups.iconRouting)
         end
     end
     
@@ -807,16 +1228,91 @@ function IE.Import(importString, options)
         
         local cdmEnhance = ns.db.profile.cdmEnhance
         
-        -- Import global aura settings
-        if data.cdmEnhance.globalAuraSettings then
-            cdmEnhance.globalAuraSettings = DeepCopy(data.cdmEnhance.globalAuraSettings)
-            print(MSG_PREFIX .. "Imported globalAuraSettings (aura visuals, text, glow)")
-        end
-        
-        -- Import global cooldown settings  
-        if data.cdmEnhance.globalCooldownSettings then
-            cdmEnhance.globalCooldownSettings = DeepCopy(data.cdmEnhance.globalCooldownSettings)
-            print(MSG_PREFIX .. "Imported globalCooldownSettings (cooldown visuals, text, glow)")
+        local flattenGlobals = options.importFlattenGlobals and options.importGlobalSettings
+
+        if flattenGlobals then
+            -- ── FLATTEN MODE ──────────────────────────────────────────────────
+            -- Bake imported globals into each icon's per-icon settings so the
+            -- profile looks exactly as intended, without touching the user's own
+            -- globalAuraSettings / globalCooldownSettings.
+            --
+            -- IMPORTANT: Only touches the single imported profile (importedProfileName).
+            -- All other profiles the user already had are completely untouched.
+            --
+            -- Iterates savedPositions (every icon in the profile) not just the
+            -- existing iconSettings entries, so icons that were using globals with
+            -- zero per-icon overrides also get a baked entry. Per-icon overrides
+            -- always win (globals applied first, per-icon merged on top).
+            -- ──────────────────────────────────────────────────────────────────
+            local importedAuraGlobals     = data.cdmEnhance.globalAuraSettings
+            local importedCooldownGlobals = data.cdmEnhance.globalCooldownSettings
+
+            if (importedAuraGlobals and next(importedAuraGlobals))
+            or (importedCooldownGlobals and next(importedCooldownGlobals)) then
+                local Shared = GetShared()
+                local specDataNow = ns.db.char.cdmGroups
+                    and ns.db.char.cdmGroups.specData
+                    and ns.db.char.cdmGroups.specData[currentSpec]
+
+                -- ONLY touch the profile we just imported — no other profiles
+                local importedProfile = specDataNow
+                    and specDataNow.layoutProfiles
+                    and specDataNow.layoutProfiles[importedProfileName]
+
+                if importedProfile then
+                    if not importedProfile.iconSettings then
+                        importedProfile.iconSettings = {}
+                    end
+
+                    -- Build the full set of cdIDs to bake:
+                    -- savedPositions covers every icon in the profile (group + free).
+                    -- This catches icons with NO existing per-icon entry, not just ones
+                    -- that already have overrides.
+                    local allCDIDs = {}
+                    if importedProfile.savedPositions then
+                        for cdID in pairs(importedProfile.savedPositions) do
+                            allCDIDs[tostring(cdID)] = true
+                        end
+                    end
+                    -- Also include any existing per-icon entries (may cover arc_ IDs
+                    -- stored as strings that aren't numeric savedPositions keys)
+                    for cdID in pairs(importedProfile.iconSettings) do
+                        allCDIDs[tostring(cdID)] = true
+                    end
+
+                    for cdIDStr in pairs(allCDIDs) do
+                        -- Determine aura vs cooldown for this icon
+                        local isAura = false
+                        if not cdIDStr:match("^arc_") then
+                            if Shared and Shared.SafeGetCDMInfo and Shared.IsAuraCategory then
+                                local cdInfo = Shared.SafeGetCDMInfo(tonumber(cdIDStr) or cdIDStr)
+                                if cdInfo then
+                                    isAura = Shared.IsAuraCategory(cdInfo.category)
+                                end
+                            end
+                        end
+
+                        local globalsToApply = isAura and importedAuraGlobals or importedCooldownGlobals
+                        if globalsToApply and next(globalsToApply) then
+                            local existingPerIcon = importedProfile.iconSettings[cdIDStr]
+                            -- Globals are base, per-icon overrides win on top
+                            local baked = DeepMergeImport(DeepCopy(globalsToApply), existingPerIcon)
+                            importedProfile.iconSettings[cdIDStr] = baked
+                        end
+                    end
+                end
+            end
+            -- Don't write globals to cdmEnhance — user's own globals stay intact
+        else
+            -- Import global aura settings
+            if data.cdmEnhance.globalAuraSettings then
+                cdmEnhance.globalAuraSettings = DeepCopy(data.cdmEnhance.globalAuraSettings)
+            end
+            
+            -- Import global cooldown settings  
+            if data.cdmEnhance.globalCooldownSettings then
+                cdmEnhance.globalCooldownSettings = DeepCopy(data.cdmEnhance.globalCooldownSettings)
+            end
         end
         
         -- Import other CDMEnhance flags
@@ -832,42 +1328,125 @@ function IE.Import(importString, options)
         if data.cdmEnhance.lockGridSize ~= nil then
             cdmEnhance.lockGridSize = data.cdmEnhance.lockGridSize
         end
+        -- Master customization toggles
+        if data.cdmEnhance.enableAuraCustomization ~= nil then
+            cdmEnhance.enableAuraCustomization = data.cdmEnhance.enableAuraCustomization
+        end
+        if data.cdmEnhance.enableCooldownCustomization ~= nil then
+            cdmEnhance.enableCooldownCustomization = data.cdmEnhance.enableCooldownCustomization
+        end
     end
     
     -- ═══════════════════════════════════════════════════════════════════════════
     -- IMPORT ARC AURAS (if present)
     -- ═══════════════════════════════════════════════════════════════════════════
-    if data.arcAuras and data.arcAuras.trackedItems then
+    if data.arcAuras then
         if not ns.db.char then ns.db.char = {} end
         if not ns.db.char.arcAuras then
             ns.db.char.arcAuras = {
                 enabled = false,
                 trackedItems = {},
+                trackedSpells = {},
                 positions = {},
             }
         end
         
         local arcAuras = ns.db.char.arcAuras
         
-        -- Add tracked items
-        for arcID, config in pairs(data.arcAuras.trackedItems) do
-            arcAuras.trackedItems[arcID] = DeepCopy(config)
-            importedCounts.arcAuras = importedCounts.arcAuras + 1
+        -- If the export has arcAuras disabled, treat as a full wipe —
+        -- the exporter intended Arc Auras to be off with no tracked icons.
+        -- Clear everything and set enabled=false, don't import any items/spells.
+        if data.arcAuras.enabled == false then
+            wipe(arcAuras.trackedItems)
+            wipe(arcAuras.trackedSpells)
+            if arcAuras.positions then wipe(arcAuras.positions) end
+            if arcAuras.customTimers then wipe(arcAuras.customTimers) end
+            arcAuras.enabled = false
+        else
+        
+        -- Add tracked items (REPLACE existing - wipe first to prevent duplicates from old items surviving)
+        if data.arcAuras.trackedItems then
+            wipe(arcAuras.trackedItems)
+            for arcID, config in pairs(data.arcAuras.trackedItems) do
+                arcAuras.trackedItems[arcID] = DeepCopy(config)
+                importedCounts.arcAuras = importedCounts.arcAuras + 1
+            end
         end
         
-        -- Add positions
+        -- Add tracked spell cooldowns (REPLACE existing)
+        if data.arcAuras.trackedSpells then
+            if not arcAuras.trackedSpells then
+                arcAuras.trackedSpells = {}
+            else
+                wipe(arcAuras.trackedSpells)
+            end
+            for arcID, config in pairs(data.arcAuras.trackedSpells) do
+                arcAuras.trackedSpells[arcID] = DeepCopy(config)
+                importedCounts.arcAuras = importedCounts.arcAuras + 1
+            end
+        end
+        
+        -- Add positions (REPLACE existing)
         if data.arcAuras.positions then
+            wipe(arcAuras.positions)
             for arcID, pos in pairs(data.arcAuras.positions) do
                 arcAuras.positions[arcID] = DeepCopy(pos)
             end
         end
         
-        -- Set enabled
-        if data.arcAuras.enabled then
+        -- Set enabled (use ~= nil to handle false correctly)
+        if data.arcAuras.enabled ~= nil then
             arcAuras.enabled = data.arcAuras.enabled
         end
         
-        print(MSG_PREFIX .. "Imported " .. importedCounts.arcAuras .. " Arc Auras")
+        -- Restore global visual settings for Arc Aura frames
+        if data.arcAuras.globalSettings then
+            if not arcAuras.globalSettings then arcAuras.globalSettings = {} end
+            wipe(arcAuras.globalSettings)
+            for k, v in pairs(data.arcAuras.globalSettings) do
+                arcAuras.globalSettings[k] = DeepCopy(v)
+            end
+        end
+        
+        -- Restore auto-track settings
+        if data.arcAuras.autoTrackEquippedTrinkets ~= nil then
+            arcAuras.autoTrackEquippedTrinkets = data.arcAuras.autoTrackEquippedTrinkets
+        end
+        if data.arcAuras.autoTrackSlots then
+            arcAuras.autoTrackSlots = DeepCopy(data.arcAuras.autoTrackSlots)
+        end
+        if data.arcAuras.onlyOnUseTrinkets ~= nil then
+            arcAuras.onlyOnUseTrinkets = data.arcAuras.onlyOnUseTrinkets
+        end
+
+        -- Restore totem-slot tracking (per-spec enable + per-slot toggles). This is
+        -- the "totem enable"; previously dropped on import so totems never turned on
+        -- for the importer even when the exporter had them enabled.
+        if data.arcAuras.totemSlots then
+            arcAuras.totemSlots = DeepCopy(data.arcAuras.totemSlots)
+        end
+
+        -- Custom Icons (Arc Auras timer-driven icons). Mirror the
+        -- trackedSpells pattern: wipe existing then replace. Each config
+        -- may carry the new-shape startTrigger/endTrigger fields or the
+        -- legacy triggerType/resetOn* bools — the timer engine's
+        -- NormalizeConfigTriggers handles both on frame creation.
+        if data.arcAuras.customTimers then
+            if not arcAuras.customTimers then
+                arcAuras.customTimers = {}
+            else
+                wipe(arcAuras.customTimers)
+            end
+            for arcID, config in pairs(data.arcAuras.customTimers) do
+                arcAuras.customTimers[arcID] = DeepCopy(config)
+                importedCounts.arcAuras = importedCounts.arcAuras + 1
+            end
+            -- Ask the timer engine to tear down its existing frames and
+            -- rebuild from the freshly-imported config table.
+            if ns.ArcAurasTimer and ns.ArcAurasTimer.RebuildAll then
+                ns.ArcAurasTimer.RebuildAll()
+            end
+        end
         
         -- Also copy to target profile for profile system
         local cdmGroupsDB = ns.db.char.cdmGroups
@@ -877,13 +1456,61 @@ function IE.Import(importString, options)
             if targetProfile then
                 targetProfile.arcAuras = {
                     trackedItems = DeepCopy(arcAuras.trackedItems),
+                    trackedSpells = arcAuras.trackedSpells and DeepCopy(arcAuras.trackedSpells) or nil,
                     positions = DeepCopy(arcAuras.positions),
+                    globalSettings = arcAuras.globalSettings and next(arcAuras.globalSettings) and DeepCopy(arcAuras.globalSettings) or nil,
                     enabled = arcAuras.enabled,
+                    autoTrackEquippedTrinkets = arcAuras.autoTrackEquippedTrinkets,
+                    autoTrackSlots = arcAuras.autoTrackSlots and DeepCopy(arcAuras.autoTrackSlots) or nil,
+                    onlyOnUseTrinkets = arcAuras.onlyOnUseTrinkets,
+                    totemSlots = arcAuras.totemSlots and DeepCopy(arcAuras.totemSlots) or nil,
+                    customTimers = arcAuras.customTimers and DeepCopy(arcAuras.customTimers) or nil,
                 }
             end
         end
+        end -- end else (arcAuras.enabled ~= false)
     end
     
+    -- ═══════════════════════════════════════════════════════════════════════════
+    -- CDM Native Layout
+    -- ═══════════════════════════════════════════════════════════════════════════
+    local importedCDMLayoutID = nil
+    if data.cdmNativeLayout and data.cdmNativeLayout ~= "" then
+        if options.includeCDMLayout ~= false and options.cdmAction ~= "ignore" then
+            local dp = CooldownViewerSettings and CooldownViewerSettings:GetDataProvider()
+            local mgr = dp and dp:GetLayoutManager()
+            if mgr then
+                local ok, err = pcall(function()
+                    local newLayoutIDs = mgr:CreateLayoutsFromSerializedData(data.cdmNativeLayout)
+                    -- Restore layout name (Blizzard's import strips it)
+                    local sourceName = data.cdmNativeLayoutName
+                    if sourceName and newLayoutIDs then
+                        for _, layoutID in ipairs(newLayoutIDs) do
+                            local layout = mgr:GetLayout(layoutID)
+                            if layout then
+                                local nameOk = pcall(function() mgr:RenameLayout(layoutID, sourceName) end)
+                                if not nameOk then
+                                    mgr:RenameLayout(layoutID, sourceName .. " (imported)")
+                                end
+                            end
+                        end
+                    end
+                    -- Live switch so ArcUI imports into the correct CDM layout.
+                    -- SV persistence is handled by the deferred write after LoadProfile.
+                    if newLayoutIDs and newLayoutIDs[1] then
+                        importedCDMLayoutID = newLayoutIDs[1]
+                        dp:SetActiveLayoutByID(newLayoutIDs[1])
+                    end
+                end)
+                if ok then
+                    importedCounts.cdmNativeLayout = true
+                else
+                    PrintMsg("|cffff8800CDM layout could not be applied: " .. tostring(err) .. "|r")
+                end
+            end
+        end
+    end
+
     -- ═══════════════════════════════════════════════════════════════════════════
     -- POST-IMPORT: Clear cache and load the profile
     -- ═══════════════════════════════════════════════════════════════════════════
@@ -907,10 +1534,42 @@ function IE.Import(importString, options)
     
     -- Load the imported profile
     if ns.CDMGroups and ns.CDMGroups.LoadProfile then
+        local capturedCDMLayoutID = importedCDMLayoutID
         C_Timer.After(0.2, function()
             PrintMsg("Loading profile '" .. profileToLoad .. "'...")
             ns.CDMGroups.LoadProfile(profileToLoad)
+            -- Deferred SV write: something in the post-import chain overwrites the CDM active layout
+            -- in SV. Writing 0.1s after LoadProfile ensures our new layout ID persists to reload.
+            if capturedCDMLayoutID then
+                C_Timer.After(0.1, function()
+                    local dp = CooldownViewerSettings and CooldownViewerSettings:GetDataProvider()
+                    local mgr = dp and dp:GetLayoutManager()
+                    if mgr then
+                        local newLayout = mgr:GetLayout(capturedCDMLayoutID)
+                        if newLayout then
+                            mgr:SetPreviouslyActiveLayout(newLayout)
+                            mgr:SetHasPendingChanges(true, false)
+                            mgr:GetSerializer():WriteData()
+                            mgr:SetHasPendingChanges(false)
+                        end
+                    end
+                end)
+            end
         end)
+    end
+    
+    -- Push imported profiles to shared so all synced alts receive them
+    local SP = ns.CDMSharedProfiles
+    if SP and SP.IsEnabled and SP.Push then
+        local _, _, myClassID = UnitClass("player")
+        if ns.db.char.cdmGroups and ns.db.char.cdmGroups.specData then
+            for specKey in pairs(ns.db.char.cdmGroups.specData) do
+                local classID = tonumber(specKey:match("^class_(%d+)_spec_"))
+                if classID == myClassID and SP.IsEnabled(specKey) then
+                    SP.Push(specKey)
+                end
+            end
+        end
     end
     
     -- Notify FrameController that layout changed
@@ -979,7 +1638,9 @@ function IE.GetAvailableLayoutsForImport()
             classID = tonumber(classID)
             specIndex = tonumber(specIndex)
             
-            if classID and specIndex and data.groups and next(data.groups) then
+            local hasLegacyGroups = data.groups and next(data.groups)
+            local hasProfiles = data.layoutProfiles and next(data.layoutProfiles)
+            if classID and specIndex and (hasLegacyGroups or hasProfiles) then
                 -- Get spec name using API
                 local specName = "Spec " .. specIndex
                 if GetSpecializationInfoForClassID then
@@ -999,73 +1660,55 @@ function IE.GetAvailableLayoutsForImport()
                 local classColor = RAID_CLASS_COLORS and classFile and RAID_CLASS_COLORS[classFile]
                 local colorHex = classColor and classColor:GenerateHexColor() or "ffffffff"
                 
-                -- Create unique key using || delimiter
-                local layoutKey = (charKey or "current") .. "||" .. specKey .. "||Default"
-                
-                -- Add the Default/base layout (skip if it's our current spec+profile from current char)
-                local isCurrentDefault = (isCurrentChar and specKey == currentSpec and currentProfile == "Default")
-                if not isCurrentDefault then
-                    -- Check if we already added this
-                    local alreadyAdded = false
-                    for _, existing in ipairs(layouts) do
-                        if existing.key == layoutKey then
-                            alreadyAdded = true
-                            break
+                -- Add the Default/base layout (legacy only — requires specData.groups)
+                if hasLegacyGroups then
+                    local layoutKey = (charKey or "current") .. "||" .. specKey .. "||Default"
+                    local isCurrentDefault = (isCurrentChar and specKey == currentSpec and currentProfile == "Default")
+                    if not isCurrentDefault then
+                        local alreadyAdded = false
+                        for _, existing in ipairs(layouts) do
+                            if existing.key == layoutKey then alreadyAdded = true; break end
                         end
-                    end
-                    
-                    if not alreadyAdded then
-                        table.insert(layouts, {
-                            key = layoutKey,
-                            specKey = specKey,
-                            profileName = "Default",
-                            charKey = charKey,
-                            isCurrentChar = isCurrentChar,
-                            displayName = "|c" .. colorHex .. charName .. "|r - " .. specName,
-                            charName = charName,
-                            specName = specName,
-                            classID = classID,
-                            colorHex = colorHex,
-                            isDefault = true,
-                            isArcProfile = false,
-                        })
+                        if not alreadyAdded then
+                            table.insert(layouts, {
+                                key = layoutKey,
+                                specKey = specKey,
+                                profileName = "Default",
+                                charKey = charKey,
+                                isCurrentChar = isCurrentChar,
+                                displayName = "|c" .. colorHex .. charName .. "|r - " .. specName,
+                                charName = charName,
+                                specName = specName,
+                                classID = classID,
+                                colorHex = colorHex,
+                                isDefault = true,
+                                isArcProfile = false,
+                            })
+                        end
                     end
                 end
                 
-                -- Add Arc Manager Profiles (all profiles including Default)
+                -- Add Arc Manager Profiles (new format — groupLayouts inside each profile)
                 if data.layoutProfiles then
                     for profileName, profileData in pairs(data.layoutProfiles) do
-                        -- Skip if it's our current spec+profile (can't load what's already loaded)
                         local isCurrentProfile = (isCurrentChar and specKey == currentSpec and profileName == currentProfile)
                         if not isCurrentProfile then
-                            -- Include profile if it has group layouts to load
-                            -- Fall back to specData.groups for legacy profiles with empty groupLayouts
-                            local hasGroupLayouts = profileData.groupLayouts and next(profileData.groupLayouts)
-                            local hasSpecGroups = data.groups and next(data.groups)
-                            
-                            if hasGroupLayouts or hasSpecGroups then
+                            local _hglLDB = profileData.groupLayoutName and ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                            local _hglSrc = (_hglLDB and _hglLDB[profileData.groupLayoutName]) or profileData.groupLayouts
+                            local hasGroupLayouts = _hglSrc and next(_hglSrc)
+                            -- Legacy fallback: accept profiles whose spec has old specData.groups
+                            if hasGroupLayouts or hasLegacyGroups then
                                 local profileKey = (charKey or "current") .. "||" .. specKey .. "||" .. profileName
-                                
-                                -- Check if we already added this
                                 local alreadyAdded = false
                                 for _, existing in ipairs(layouts) do
-                                    if existing.key == profileKey then
-                                        alreadyAdded = true
-                                        break
-                                    end
+                                    if existing.key == profileKey then alreadyAdded = true; break end
                                 end
-                                
                                 if not alreadyAdded then
-                                    -- Count groups from profile or fall back to specData.groups
                                     local groupCount = 0
-                                    local groupSource = hasGroupLayouts and profileData.groupLayouts or data.groups
+                                    local groupSource = hasGroupLayouts and _hglSrc or data.groups
                                     if groupSource then
-                                        for _ in pairs(groupSource) do
-                                            groupCount = groupCount + 1
-                                        end
+                                        for _ in pairs(groupSource) do groupCount = groupCount + 1 end
                                     end
-                                    
-                                    -- Format: "ProfileName (3 groups) (CharName - SpecName) [Profile]"
                                     local groupInfo = " |cff888888(" .. groupCount .. " groups)|r"
                                     table.insert(layouts, {
                                         key = profileKey,
@@ -1183,38 +1826,9 @@ function IE.ImportLayoutFromAccount(importKey)
     
     -- Check if profile has groupLayouts
     if profileData.groupLayouts and next(profileData.groupLayouts) then
-        -- Build groups from groupLayouts (new format)
         sourceGroups = {}
         for groupName, layoutData in pairs(profileData.groupLayouts) do
-            sourceGroups[groupName] = {
-                enabled = true,
-                position = DeepCopy(layoutData.position or { x = 0, y = 0 }),
-                showBorder = layoutData.showBorder,
-                showBackground = layoutData.showBackground,
-                autoReflow = layoutData.autoReflow,
-                dynamicLayout = layoutData.dynamicLayout,
-                lockGridSize = layoutData.lockGridSize,
-                containerPadding = layoutData.containerPadding,
-                visibility = layoutData.visibility or "always",
-                borderColor = DeepCopy(layoutData.borderColor or { r = 0.5, g = 0.5, b = 0.5, a = 1 }),
-                bgColor = DeepCopy(layoutData.bgColor or { r = 0, g = 0, b = 0, a = 0.6 }),
-                layout = {
-                    gridRows = layoutData.gridRows or 2,
-                    gridCols = layoutData.gridCols or 4,
-                    iconSize = layoutData.iconSize or 36,
-                    iconWidth = layoutData.iconWidth or 36,
-                    iconHeight = layoutData.iconHeight or 36,
-                    spacing = layoutData.spacing or 2,
-                    spacingX = layoutData.spacingX,
-                    spacingY = layoutData.spacingY,
-                    separateSpacing = layoutData.separateSpacing,
-                    alignment = layoutData.alignment,
-                    horizontalGrowth = layoutData.horizontalGrowth,
-                    verticalGrowth = layoutData.verticalGrowth,
-                },
-                grid = {},
-                members = {},
-            }
+            sourceGroups[groupName] = CopyLayoutData(layoutData)
         end
     elseif sourceSpecData.groups and next(sourceSpecData.groups) then
         -- LEGACY FALLBACK: Use specData.groups for old profiles that didn't save groupLayouts
@@ -1309,9 +1923,19 @@ function IE.ImportLayoutFromAccount(importKey)
     local activeProfileName = currentSpecData.activeProfile or "Default"
     local profile = currentSpecData.layoutProfiles and currentSpecData.layoutProfiles[activeProfileName]
     if profile then
-        -- Clear savedPositions and freeIcons (these are cooldownID specific)
-        profile.savedPositions = {}
-        profile.freeIcons = {}
+        -- savedPositions/freeIcons are keyed by spec-specific cooldownIDs, so the
+        -- icon-to-group membership only transfers when the source is the SAME spec.
+        -- Same-spec: PRESERVE the source profile's membership so custom (non-default)
+        -- groups keep their icons -- otherwise every custom group imports empty and the
+        -- icons fall to default-group auto-assign. Cross-spec: cooldownIDs don't map, so
+        -- clear and let auto-assign place by default group (best available).
+        if specKey == currentSpec then
+            profile.savedPositions = (profileData.savedPositions and DeepCopy(profileData.savedPositions)) or {}
+            profile.freeIcons = (profileData.freeIcons and DeepCopy(profileData.freeIcons)) or {}
+        else
+            profile.savedPositions = {}
+            profile.freeIcons = {}
+        end
         
         -- CRITICAL: Update runtime savedPositions to point to profile's table
         ns.CDMGroups.savedPositions = profile.savedPositions
@@ -1319,40 +1943,36 @@ function IE.ImportLayoutFromAccount(importKey)
             ns.CDMGroups.specSavedPositions[currentSpec] = profile.savedPositions
         end
         
-        -- CRITICAL: Update profile.groupLayouts (single source of truth)
-        profile.groupLayouts = {}
+        -- CRITICAL: Update groupLayouts - global if linked, else own
+        local _importTarget
+        if profile.groupLayoutName then
+            local _ldb = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+            if _ldb then
+                if not _ldb[profile.groupLayoutName] then _ldb[profile.groupLayoutName] = {} end
+                _importTarget = _ldb[profile.groupLayoutName]
+                for k in pairs(_importTarget) do _importTarget[k] = nil end
+            end
+        end
+        if not _importTarget then
+            profile.groupLayouts = {}
+            _importTarget = profile.groupLayouts
+        end
         for groupName, groupData in pairs(sourceGroups) do
-            profile.groupLayouts[groupName] = {
-                gridRows = groupData.layout and groupData.layout.gridRows or 2,
-                gridCols = groupData.layout and groupData.layout.gridCols or 4,
-                position = DeepCopy(groupData.position or { x = 0, y = 0 }),
-                iconSize = groupData.layout and groupData.layout.iconSize or 36,
-                iconWidth = groupData.layout and groupData.layout.iconWidth or 36,
-                iconHeight = groupData.layout and groupData.layout.iconHeight or 36,
-                spacing = groupData.layout and groupData.layout.spacing or 2,
-                spacingX = groupData.layout and groupData.layout.spacingX,
-                spacingY = groupData.layout and groupData.layout.spacingY,
-                separateSpacing = groupData.layout and groupData.layout.separateSpacing,
-                alignment = groupData.layout and groupData.layout.alignment,
-                horizontalGrowth = groupData.layout and groupData.layout.horizontalGrowth,
-                verticalGrowth = groupData.layout and groupData.layout.verticalGrowth,
-                showBorder = groupData.showBorder,
-                showBackground = groupData.showBackground,
-                autoReflow = groupData.autoReflow,
-                dynamicLayout = groupData.dynamicLayout,
-                lockGridSize = groupData.lockGridSize,
-                containerPadding = groupData.containerPadding,
-                visibility = groupData.visibility or "always",
-                borderColor = DeepCopy(groupData.borderColor or { r = 0.5, g = 0.5, b = 0.5, a = 1 }),
-                bgColor = DeepCopy(groupData.bgColor or { r = 0, g = 0, b = 0, a = 0.6 }),
-            }
+            _importTarget[groupName] = CopyLayoutData(groupData)
         end
     end
     -- Also clear runtime tables
     currentSpecData.freeIcons = {}
     
-    -- Step 4: Recreate groups from profile.groupLayouts
-    for groupName, _ in pairs(profile and profile.groupLayouts or {}) do
+    -- Step 4: Recreate groups from active layout source
+    local _step4Profile = profile
+    local _step4Src
+    if _step4Profile and _step4Profile.groupLayoutName then
+        local _ldb = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+        _step4Src = _ldb and _ldb[_step4Profile.groupLayoutName]
+    end
+    _step4Src = _step4Src or (_step4Profile and _step4Profile.groupLayouts) or {}
+    for groupName, _ in pairs(_step4Src) do
         if ns.CDMGroups.CreateGroup then
             ns.CDMGroups.CreateGroup(groupName)
         end
@@ -1457,13 +2077,22 @@ local uiState = {
     exportGlobalSettings = true,
     exportGroupSettings = true,
     exportProfiles = true,
+    exportArcAuras = true,
     -- Import options (what to import)
     importGroupLayouts = true,
     importPositions = true,
     importIconSettings = true,
     importGlobalSettings = true,
+    importFlattenGlobals = false,
     importGroupSettings = true,
     importProfiles = true,
+    -- Skip the native Blizzard CDM layout on import (default off = import it, as before).
+    -- Opt-in to leave Blizzard's CooldownViewer layout untouched -- useful across game
+    -- versions (e.g. live -> PTR) where the native layout format can differ.
+    importSkipCDMLayout = false,
+    -- Global Group Layout conflict resolution
+    -- { [layoutName] = "overwrite" | "copy", copyName = "..." }
+    layoutConflictResolutions = {},
     -- Quick Import selection (formerly Account Import)
     selectedAccountImport = nil,
     -- Group Templates state
@@ -1587,6 +2216,10 @@ function IE.GetAvailableProfiles()
             classID = tonumber(classID)
             specIndex = tonumber(specIndex)
             
+            -- NOTE: Do NOT deduplicate by shared spec here — users must be able to
+            -- see all characters' profiles in the load dropdown regardless of
+            -- whether shared sync is enabled. The alreadyAdded key check below
+            -- prevents true duplicates (same charKey+specKey+profileName).
             if classID and specIndex and data.layoutProfiles then
                 -- Get spec name using API
                 local specName = "Spec " .. specIndex
@@ -1612,8 +2245,10 @@ function IE.GetAvailableProfiles()
                     -- Skip if it's our current spec+profile on current character (can't load what's already loaded)
                     local isCurrentProfile = (isCurrentChar and specKey == currentSpec and profileName == currentProfile)
                     if not isCurrentProfile then
-                        -- Check for groupLayouts in profile
-                        local hasGroupLayouts = profileData.groupLayouts and next(profileData.groupLayouts)
+                        -- Check for groupLayouts in profile (or global if linked)
+                        local _hgpLDB = profileData.groupLayoutName and ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                        local _hgpSrc = (_hgpLDB and _hgpLDB[profileData.groupLayoutName]) or profileData.groupLayouts
+                        local hasGroupLayouts = _hgpSrc and next(_hgpSrc)
                         
                         -- LEGACY FALLBACK: Also check specData.groups for old profiles that didn't save groupLayouts
                         -- This allows us to still show these profiles in the dropdown
@@ -1635,7 +2270,7 @@ function IE.GetAvailableProfiles()
                             if not alreadyAdded then
                                 -- Count groups - prefer profile.groupLayouts, fall back to specData.groups
                                 local groupCount = 0
-                                local groupSource = hasGroupLayouts and profileData.groupLayouts or data.groups
+                                local groupSource = hasGroupLayouts and _hgpSrc or data.groups
                                 if groupSource then
                                     for _ in pairs(groupSource) do
                                         groupCount = groupCount + 1
@@ -1754,11 +2389,15 @@ function IE.SaveGroupTemplate(name, description, silent)
                 alignment = group.layout.alignment,
                 horizontalGrowth = group.layout.horizontalGrowth,
                 verticalGrowth = group.layout.verticalGrowth,
+                -- Group type
+                groupType = group.groupType,
+                auraLayout = group.auraLayout and DeepCopy(group.auraLayout) or nil,
                 -- Appearance
                 showBorder = group.showBorder,
                 showBackground = group.showBackground,
                 autoReflow = group.autoReflow,
                 dynamicLayout = group.dynamicLayout,
+                dynamicContainerSize = group.dynamicContainerSize,
                 lockGridSize = group.lockGridSize,
                 containerPadding = group.containerPadding,
                 borderColor = group.borderColor and DeepCopy(group.borderColor),
@@ -1918,33 +2557,22 @@ function IE.LoadGroupTemplate(name)
                 ns.CDMGroups.specSavedPositions[specKey] = profile.savedPositions
             end
             
-            -- CRITICAL: Update profile.groupLayouts (single source of truth)
-            profile.groupLayouts = {}
+            -- CRITICAL: Update groupLayouts - global if linked, else own
+            local _import2Target
+            if profile.groupLayoutName then
+                local _ldb2 = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                if _ldb2 then
+                    if not _ldb2[profile.groupLayoutName] then _ldb2[profile.groupLayoutName] = {} end
+                    _import2Target = _ldb2[profile.groupLayoutName]
+                    for k in pairs(_import2Target) do _import2Target[k] = nil end
+                end
+            end
+            if not _import2Target then
+                profile.groupLayouts = {}
+                _import2Target = profile.groupLayouts
+            end
             for groupName, layoutData in pairs(template.groups) do
-                profile.groupLayouts[groupName] = {
-                    gridRows = layoutData.gridRows or 2,
-                    gridCols = layoutData.gridCols or 4,
-                    position = layoutData.position and DeepCopy(layoutData.position) or { x = 0, y = 0 },
-                    iconSize = layoutData.iconSize or 36,
-                    iconWidth = layoutData.iconWidth or 36,
-                    iconHeight = layoutData.iconHeight or 36,
-                    spacing = layoutData.spacing or 2,
-                    spacingX = layoutData.spacingX,
-                    spacingY = layoutData.spacingY,
-                    separateSpacing = layoutData.separateSpacing,
-                    alignment = layoutData.alignment,
-                    horizontalGrowth = layoutData.horizontalGrowth,
-                    verticalGrowth = layoutData.verticalGrowth,
-                    showBorder = layoutData.showBorder,
-                    showBackground = layoutData.showBackground,
-                    autoReflow = layoutData.autoReflow,
-                    dynamicLayout = layoutData.dynamicLayout,
-                    lockGridSize = layoutData.lockGridSize,
-                    containerPadding = layoutData.containerPadding,
-                    visibility = layoutData.visibility or "always",
-                    borderColor = layoutData.borderColor and DeepCopy(layoutData.borderColor) or { r = 0.5, g = 0.5, b = 0.5, a = 1 },
-                    bgColor = layoutData.bgColor and DeepCopy(layoutData.bgColor) or { r = 0, g = 0, b = 0, a = 0.6 },
-                }
+                _import2Target[groupName] = CopyLayoutData(layoutData)
             end
         end
         -- Clear runtime freeIcons table
@@ -2311,8 +2939,6 @@ function IE.EnsureDefaultTemplate()
         createdAt = time(),
         groups = DEFAULT_GROUPS,
     }
-    
-    print("|cff00ccffArcUI|r: Created default Group Template")
 end
 
 -- Save another spec's layout as a Group Template
@@ -2365,9 +2991,14 @@ function IE.SaveSpecAsTemplate(layoutKey, templateName)
         -- Use the spec's base groups
         sourceGroups = sourceSpecData.groups
     else
-        -- Use a specific profile's groupLayouts
+        -- Use a specific profile's groupLayouts (or global if linked)
         if sourceSpecData.layoutProfiles and sourceSpecData.layoutProfiles[profileName] then
-            sourceGroups = sourceSpecData.layoutProfiles[profileName].groupLayouts
+            local _sp = sourceSpecData.layoutProfiles[profileName]
+            if _sp.groupLayoutName then
+                local _ldb = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                sourceGroups = _ldb and _ldb[_sp.groupLayoutName]
+            end
+            if not sourceGroups then sourceGroups = _sp.groupLayouts end
         end
     end
     
@@ -2395,11 +3026,18 @@ function IE.SaveSpecAsTemplate(layoutKey, templateName)
             spacingX = layout.spacingX,
             spacingY = layout.spacingY,
             separateSpacing = layout.separateSpacing,
+            alignment = layout.alignment,
+            horizontalGrowth = layout.horizontalGrowth,
+            verticalGrowth = layout.verticalGrowth,
+            -- Group type
+            groupType = group.groupType,
+            auraLayout = group.auraLayout and DeepCopy(group.auraLayout) or nil,
             -- Appearance
             showBorder = group.showBorder,
             showBackground = group.showBackground,
             autoReflow = group.autoReflow,
             dynamicLayout = group.dynamicLayout,
+            dynamicContainerSize = group.dynamicContainerSize,
             lockGridSize = group.lockGridSize,
             containerPadding = group.containerPadding,
             borderColor = group.borderColor and DeepCopy(group.borderColor),
@@ -2511,6 +3149,10 @@ local function GetOptionsTable()
                 end,
                 set = function(_, val)
                     if ns.CDMGroups and ns.CDMGroups.LoadProfile then
+                        -- Flush any pending auto-save so no changes are lost on switch
+                        if ns.CDMGroups.SaveGroupLayoutsToActiveProfile then
+                            ns.CDMGroups.SaveGroupLayoutsToActiveProfile()
+                        end
                         ns.CDMGroups.LoadProfile(val)
                     end
                 end,
@@ -2757,6 +3399,28 @@ local function GetOptionsTable()
             },
             
             -- ═══════════════════════════════════════════════════════════════════
+            -- GROUP LAYOUT LINK STATUS (inline under profile row)
+            -- ═══════════════════════════════════════════════════════════════════
+            arcProfileGroupLayoutLinked = {
+                type = "description",
+                name = function()
+                    local linked = ns.CDMGroups and ns.CDMGroups.GetActiveProfileGroupLayoutName and ns.CDMGroups.GetActiveProfileGroupLayoutName()
+                    if linked then
+                        return "|cff00ccffGroup Layout: " .. linked .. "|r"
+                    end
+                    return ""
+                end,
+                order = 15.95,
+                width = "full",
+                fontSize = "small",
+                hidden = function()
+                    if collapsedSections.arcManagerProfiles then return true end
+                    local linked = ns.CDMGroups and ns.CDMGroups.GetActiveProfileGroupLayoutName and ns.CDMGroups.GetActiveProfileGroupLayoutName()
+                    return not linked
+                end,
+            },
+
+            -- ═══════════════════════════════════════════════════════════════════
             -- EXTERNAL EXPORT/IMPORT (Collapsible)
             -- ═══════════════════════════════════════════════════════════════════
             externalExportToggle = {
@@ -2796,7 +3460,6 @@ local function GetOptionsTable()
                     local stats = IE.GetExportStats()
                     local specName = "Unknown"
                     if ns.CDMGroups and ns.CDMGroups.currentSpec then
-                        -- Try to get readable spec name
                         local specIndex = GetSpecialization()
                         if specIndex and GetSpecializationInfo then
                             local _, name = GetSpecializationInfo(specIndex)
@@ -2805,9 +3468,11 @@ local function GetOptionsTable()
                             specName = ns.CDMGroups.currentSpec
                         end
                     end
-                    
+                    local activeProfile = ns.CDMGroups and ns.CDMGroups.GetActiveProfileName and ns.CDMGroups.GetActiveProfileName() or "Default"
+
                     local lines = {
-                        "|cff888888Current Spec:|r |cffffffff" .. specName .. "|r",
+                        "|cff888888Spec:|r           |cffffffff" .. specName .. "|r",
+                        "|cff888888Active Profile:|r |cffffffff" .. activeProfile .. "|r",
                         "",
                         "|cff00ccffGroups:|r          |cffffffff" .. stats.groups .. "|r",
                         "|cff00ccffIcon Positions:|r  |cffffffff" .. stats.savedPositions .. "|r",
@@ -2819,6 +3484,52 @@ local function GetOptionsTable()
                         "|cff888888Global CD Defaults:|r   " .. (stats.hasGlobalCooldown and "|cff00ff00Yes|r" or "|cff666666No|r"),
                         "|cff888888Group Settings:|r       " .. (stats.hasGroupSettings and "|cff00ff00Yes|r" or "|cff666666No|r"),
                     }
+                    -- Add Arc Auras info if present
+                    if (stats.arcAuras or 0) > 0 or (stats.arcAurasSpells or 0) > 0 then
+                        table.insert(lines, "")
+                        table.insert(lines, "|cff888888Arc Auras:|r")
+                        if (stats.arcAuras or 0) > 0 then
+                            table.insert(lines, "  Tracked Items:  |cffffffff" .. stats.arcAuras .. "|r")
+                        end
+                        if (stats.arcAurasSpells or 0) > 0 then
+                            table.insert(lines, "  Tracked Spells: |cffffffff" .. stats.arcAurasSpells .. "|r")
+                        end
+                    end
+                    -- New Icon routing (where NEW icons are sent). Exported as the
+                    -- EFFECTIVE values for this spec, so the summary resolves the
+                    -- account/character/spec layers exactly like the export does.
+                    do
+                        local routing = ns.CDMGroups and ns.CDMGroups.GetEffectiveIconRouting
+                            and ns.CDMGroups.GetEffectiveIconRouting()
+                        table.insert(lines, "")
+                        if routing then
+                            table.insert(lines, "|cff888888New Icons:|r")
+                            for _, pair in ipairs({ { "essential", "Essential" }, { "utility", "Utility " }, { "buffs", "Buffs   " } }) do
+                                local v = routing[pair[1]]
+                                local text
+                                if v == nil or v == "default" then
+                                    text = "|cff666666Default|r"
+                                elseif v == "free" then
+                                    text = "|cffffffffFree Position|r"
+                                else
+                                    local _, groupName = ns.CDMGroups.FindGroupByID(v)
+                                    text = groupName and ("|cffffffff" .. groupName .. "|r")
+                                        or "|cffff6666missing group -> Free Position|r"
+                                end
+                                table.insert(lines, "  " .. pair[2] .. ": " .. text)
+                            end
+                        else
+                            table.insert(lines, "|cff888888New Icons:|r            |cff666666Default|r")
+                        end
+                    end
+                    -- CDM native layout
+                    table.insert(lines, "")
+                    if stats.hasCDMNativeLayout then
+                        local name = stats.cdmNativeLayoutName or "Unknown"
+                        table.insert(lines, "|cff888888CDM Layout:|r           |cff00ff00" .. name .. "|r")
+                    else
+                        table.insert(lines, "|cff888888CDM Layout:|r           |cff666666Not included|r")
+                    end
                     return table.concat(lines, "\n")
                 end,
                 fontSize = "medium",
@@ -2905,6 +3616,26 @@ local function GetOptionsTable()
                 get = function() return uiState.exportProfiles end,
                 set = function(_, v) uiState.exportProfiles = v end,
             },
+            exportIconRouting = {
+                type = "toggle",
+                name = "New Icons",
+                desc = "Include the New Icons routing (where Essential / Utility / Buff icons go when the Cooldown Manager adds them with no saved position).",
+                order = 47.4,
+                width = 0.7,
+                hidden = function() return collapsedSections.externalExport or collapsedSections.exportOptions end,
+                get = function() return uiState.exportIconRouting ~= false end,
+                set = function(_, v) uiState.exportIconRouting = v end,
+            },
+            exportArcAuras = {
+                type = "toggle",
+                name = "Arc Auras",
+                desc = "Include Arc Auras tracked spells and items. Uncheck this to exclude your trinkets/pots from the export.",
+                order = 47.5,
+                width = 0.7,
+                hidden = function() return collapsedSections.externalExport or collapsedSections.exportOptions end,
+                get = function() return uiState.exportArcAuras end,
+                set = function(_, v) uiState.exportArcAuras = v end,
+            },
             exportSpacer = {
                 type = "description",
                 name = "",
@@ -2925,32 +3656,54 @@ local function GetOptionsTable()
                         includeIconSettings = uiState.exportIconSettings,
                         includeGlobalSettings = uiState.exportGlobalSettings,
                         includeGroupSettings = uiState.exportGroupSettings,
+                        includeArcAuras = uiState.exportArcAuras,
+                        includeIconRouting = uiState.exportIconRouting,
                     })
                     if exportStr then
                         uiState.exportString = exportStr
                         PrintMsg("|cff00ff00Export generated!|r Copy the string below.")
+                        -- Apply WA-style hooks: re-assert text on any edit, highlight on click
+                        C_Timer.After(0.05, function()
+                            local acd = LibStub and LibStub("AceConfigDialog-3.0", true)
+                            local dlg = acd and acd.OpenFrames and acd.OpenFrames["ArcUI"]
+                            if not dlg then return end
+                            local snap = exportStr
+                            local function FindEB(frame, depth)
+                                if (depth or 0) > 12 then return nil end
+                                if frame.GetObjectType and frame:GetObjectType() == "EditBox" and frame:IsVisible() then
+                                    local t = frame:GetText()
+                                    if t and #t > 20 and snap:sub(1,20) == t:sub(1,20) then return frame end
+                                end
+                                if frame.GetChildren then
+                                    for _, child in ipairs({frame:GetChildren()}) do
+                                        local found = FindEB(child, (depth or 0) + 1)
+                                        if found then return found end
+                                    end
+                                end
+                            end
+                            local eb = FindEB(dlg.frame or dlg)
+                            if eb then
+                                -- WA pattern: re-assert string on any edit attempt, re-highlight on click
+                                eb:SetScript("OnTextChanged", function()
+                                    eb:SetText(snap)
+                                    eb:HighlightText()
+                                end)
+                                eb:SetScript("OnMouseUp", function()
+                                    eb:HighlightText()
+                                end)
+                                eb:HighlightText()
+                                eb:SetFocus()
+                            end
+                        end)
                     else
                         uiState.exportString = "ERROR: " .. (err or "Unknown error")
                         PrintMsg("|cffff0000Export failed:|r " .. (err or "Unknown error"))
                     end
                 end,
             },
-            exportCopyBtn = {
-                type = "execute",
-                name = "|TInterface\\BUTTONS\\UI-GuildButton-MOTD-Up:16|t Copy to Clipboard",
-                desc = "Select the export string for easy copying",
-                order = 51,
-                width = 1.0,
-                hidden = function() return collapsedSections.externalExport end,
-                disabled = function() return uiState.exportString == "" end,
-                func = function()
-                    -- This will focus the editbox, user can then Ctrl+C
-                    PrintMsg("Click in the export box below and press |cffffd100Ctrl+A|r then |cffffd100Ctrl+C|r to copy.")
-                end,
-            },
             exportString = {
                 type = "input",
-                name = "Export String",
+                name = "Export String  (Ctrl+C to copy)",
                 desc = "Copy this string to share your settings",
                 order = 52,
                 multiline = 6,
@@ -2984,13 +3737,29 @@ local function GetOptionsTable()
                         if data then
                             uiState.importPreview = IE.GetImportStats(data)
                             uiState.importError = nil
+                            -- Reset conflict resolutions and detect which layouts conflict
+                            wipe(uiState.layoutConflictResolutions)
+                            if data.cdmGroups and data.cdmGroups.globalGroupLayouts then
+                                local _glDB = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                                for layoutName in pairs(data.cdmGroups.globalGroupLayouts) do
+                                    if _glDB and _glDB[layoutName] then
+                                        -- Conflict — default to overwrite, user can change
+                                        uiState.layoutConflictResolutions[layoutName] = {
+                                            mode = "overwrite",
+                                            copyName = layoutName .. " (imported)",
+                                        }
+                                    end
+                                end
+                            end
                         else
                             uiState.importPreview = nil
                             uiState.importError = err
+                            wipe(uiState.layoutConflictResolutions)
                         end
                     else
                         uiState.importPreview = nil
                         uiState.importError = nil
+                        wipe(uiState.layoutConflictResolutions)
                     end
                 end,
             },
@@ -3005,6 +3774,21 @@ local function GetOptionsTable()
                         return "|cff888888Paste an export string above to see preview|r"
                     end
                     local p = uiState.importPreview
+                    -- Spec mismatch check
+                    local currentSpec = ns.CDMGroups and ns.CDMGroups.currentSpec
+                    if not currentSpec then
+                        local specIdx = GetSpecialization() or 1
+                        local _, _, classID = UnitClass("player")
+                        currentSpec = "class_" .. (classID or 0) .. "_spec_" .. specIdx
+                    end
+                    if p.sourceSpec and p.sourceSpec ~= currentSpec then
+                        local sourceDisplay = SpecKeyToDisplayName(p.sourceSpec)
+                        local currentDisplay = SpecKeyToDisplayName(currentSpec)
+                        return "|cffff4444Wrong Spec!|r\n\n" ..
+                            "This export is for: |cffffd100" .. sourceDisplay .. "|r\n" ..
+                            "You are playing:     |cffffd100" .. currentDisplay .. "|r\n\n" ..
+                            "|cff888888Switch to the correct spec before importing.|r"
+                    end
                     local timeStr = p.timestamp and date("%Y-%m-%d %H:%M", p.timestamp) or "Unknown"
                     local lines = {
                         "|cff00ff00Valid export detected!|r",
@@ -3022,6 +3806,49 @@ local function GetOptionsTable()
                         "  Global Defaults: " .. (p.hasGlobalAuraSettings and "|cff00ff00Aura|r " or "") .. (p.hasGlobalCooldownSettings and "|cff00ff00Cooldown|r" or ""),
                         "  Group Settings: " .. (p.hasGroupSettings and "|cff00ff00Yes|r" or "|cff666666No|r"),
                     }
+                    -- New Icon routing carried by the string (applied at SPEC scope)
+                    if p.iconRouting then
+                        table.insert(lines, "")
+                        table.insert(lines, "|cff00ccffNew Icons:|r")
+                        for _, pair in ipairs({ { "essential", "Essential" }, { "utility", "Utility" }, { "buffs", "Buffs" } }) do
+                            local v = p.iconRouting[pair[1]]
+                            local text
+                            if v == nil or v == "default" then
+                                text = "|cff666666Default|r"
+                            elseif v == "free" then
+                                text = "|cffffffffFree Position|r"
+                            else
+                                local _, groupName = ns.CDMGroups and ns.CDMGroups.FindGroupByID
+                                    and ns.CDMGroups.FindGroupByID(v)
+                                text = groupName and ("|cffffffff" .. groupName .. "|r")
+                                    or "|cffffcc00group not here -> Free Position|r"
+                            end
+                            table.insert(lines, "  " .. pair[2] .. ": " .. text)
+                        end
+                    end
+                    -- Add Arc Auras info if present
+                    if (p.arcAuras or 0) > 0 or (p.arcAurasSpells or 0) > 0 then
+                        table.insert(lines, "")
+                        table.insert(lines, "|cff00ccffArc Auras:|r")
+                        if (p.arcAuras or 0) > 0 then
+                            table.insert(lines, "  Tracked Items: |cffffffff" .. p.arcAuras .. "|r")
+                        end
+                        if (p.arcAurasSpells or 0) > 0 then
+                            table.insert(lines, "  Tracked Spells: |cffffffff" .. p.arcAurasSpells .. "|r")
+                        end
+                    end
+                    -- CDM native layout
+                    table.insert(lines, "")
+                    if p.hasCDMNativeLayout then
+                        local name = p.cdmNativeLayoutName or "Unknown"
+                        if uiState.importSkipCDMLayout then
+                            table.insert(lines, "|cff00ccffCDM Layout:|r      |cff888888" .. name .. " (will be skipped)|r")
+                        else
+                            table.insert(lines, "|cff00ccffCDM Layout:|r      |cff00ff00" .. name .. "|r")
+                        end
+                    else
+                        table.insert(lines, "|cff00ccffCDM Layout:|r      |cff666666Not included|r")
+                    end
                     return table.concat(lines, "\n")
                 end,
                 fontSize = "medium",
@@ -3080,6 +3907,18 @@ local function GetOptionsTable()
                 get = function() return uiState.importGlobalSettings end,
                 set = function(_, v) uiState.importGlobalSettings = v end,
             },
+            importFlattenGlobals = {
+                type = "toggle",
+                name = "Bake Globals into Icons",
+                desc = "Instead of overwriting your Global Defaults, merge the imported globals into each icon's per-icon settings. " ..
+                       "You get the profile looking exactly as intended but your own Global Defaults are untouched.",
+                order = 68.5,
+                width = 1.4,
+                hidden = function() return collapsedSections.externalExport or collapsedSections.importOptions end,
+                disabled = function() return not uiState.importGlobalSettings end,
+                get = function() return uiState.importFlattenGlobals end,
+                set = function(_, v) uiState.importFlattenGlobals = v end,
+            },
             importGroupSettings = {
                 type = "toggle",
                 name = "Group Settings",
@@ -3100,11 +3939,182 @@ local function GetOptionsTable()
                 get = function() return uiState.importProfiles end,
                 set = function(_, v) uiState.importProfiles = v end,
             },
+            importIconRouting = {
+                type = "toggle",
+                name = "New Icons",
+                desc = "Import the New Icons routing carried by this string. It is applied to THIS SPEC only, so it never changes routing on your other characters.\n\nUncheck to keep your own routing.",
+                order = 70.2,
+                width = 0.7,
+                hidden = function() return collapsedSections.externalExport or collapsedSections.importOptions end,
+                disabled = function()
+                    local p = uiState.importPreview
+                    return not (p and p.iconRouting)
+                end,
+                get = function() return uiState.importIconRouting ~= false end,
+                set = function(_, v) uiState.importIconRouting = v end,
+            },
+            importSkipCDMLayout = {
+                type = "toggle",
+                name = "Skip Blizzard CDM Layout",
+                desc = "Do NOT import the native Blizzard CooldownViewer layout (which cooldowns Blizzard tracks and the active layout). " ..
+                       "Your ArcUI groups, icon styling and positions still import normally. " ..
+                       "Recommended when importing between game versions (e.g. live to PTR), where the Blizzard layout format can differ and cause icons to misbehave.",
+                order = 70.3,
+                width = 1.5,
+                hidden = function() return collapsedSections.externalExport or collapsedSections.importOptions end,
+                disabled = function()
+                    local p = uiState.importPreview
+                    return not (p and p.hasCDMNativeLayout)
+                end,
+                get = function() return uiState.importSkipCDMLayout end,
+                set = function(_, v) uiState.importSkipCDMLayout = v end,
+            },
             importSpacer = {
                 type = "description",
                 name = "",
                 order = 71,
                 hidden = function() return collapsedSections.externalExport end,
+            },
+            
+            -- ═══════════════════════════════════════════════════════════════
+            -- GLOBAL GROUP LAYOUT CONFLICT RESOLUTION
+            -- One block per conflicting layout name, shown between import
+            -- options and the Import button. Each gives the user a choice:
+            --   Overwrite  → replace only that layout's data
+            --   Create copy → write under a new name (user-typed)
+            -- Import button is blocked until all conflicts have a valid resolution.
+            -- ═══════════════════════════════════════════════════════════════
+            layoutConflictHeader = {
+                type = "description",
+                name = function()
+                    if not next(uiState.layoutConflictResolutions) then return "" end
+                    return "|cffffff00Global Group Layout Conflicts|r\n" ..
+                           "|cff888888The following layouts from this export already exist in your account. " ..
+                           "Choose how to handle each one:|r"
+                end,
+                order = 71.1,
+                fontSize = "medium",
+                hidden = function()
+                    return collapsedSections.externalExport or not next(uiState.layoutConflictResolutions)
+                end,
+            },
+            layoutConflictWidgets = {
+                type = "group",
+                name = "",
+                order = 71.2,
+                inline = true,
+                hidden = function()
+                    return collapsedSections.externalExport or not next(uiState.layoutConflictResolutions)
+                end,
+                args = (function()
+                    -- Build dynamically — one block per conflicting layout
+                    -- This closure runs once at options table build time.
+                    -- The widgets use closures over layoutConflictResolutions so they
+                    -- always reflect current state.
+                    local conflictArgs = {}
+                    -- We use a metatable trick: the args table is always the same table
+                    -- reference, so we can populate it dynamically when needed.
+                    -- AceConfig re-reads args on every NotifyChange.
+                    setmetatable(conflictArgs, {
+                        __index = function(t, k) return nil end,
+                        __newindex = rawset,
+                    })
+                    -- Return a proxy that rebuilds on each access
+                    return setmetatable({}, {
+                        __index = function(_, k)
+                            -- Rebuild on every widget access so new conflicts appear immediately
+                            local args = {}
+                            local order = 1
+                            for layoutName, res in pairs(uiState.layoutConflictResolutions) do
+                                local capName = layoutName  -- capture for closures
+                                args["conflict_" .. order .. "_label"] = {
+                                    type = "description",
+                                    name = "|cffffd100\"" .. layoutName .. "\"|r",
+                                    order = order,
+                                    width = "full",
+                                    fontSize = "medium",
+                                }
+                                args["conflict_" .. order .. "_mode"] = {
+                                    type = "select",
+                                    name = "Action",
+                                    order = order + 0.1,
+                                    width = 1.0,
+                                    values = {
+                                        overwrite = "Overwrite existing",
+                                        copy = "Create a copy",
+                                    },
+                                    get = function()
+                                        local r = uiState.layoutConflictResolutions[capName]
+                                        return r and r.mode or "overwrite"
+                                    end,
+                                    set = function(_, val)
+                                        if uiState.layoutConflictResolutions[capName] then
+                                            uiState.layoutConflictResolutions[capName].mode = val
+                                        end
+                                        LibStub("AceConfigRegistry-3.0"):NotifyChange("ArcUI")
+                                    end,
+                                }
+                                args["conflict_" .. order .. "_copyName"] = {
+                                    type = "input",
+                                    name = "New Name",
+                                    desc = "Name for the copy of this layout",
+                                    order = order + 0.2,
+                                    width = 1.2,
+                                    hidden = function()
+                                        local r = uiState.layoutConflictResolutions[capName]
+                                        return not r or r.mode ~= "copy"
+                                    end,
+                                    get = function()
+                                        local r = uiState.layoutConflictResolutions[capName]
+                                        return r and r.copyName or ""
+                                    end,
+                                    set = function(_, val)
+                                        if uiState.layoutConflictResolutions[capName] then
+                                            uiState.layoutConflictResolutions[capName].copyName = val
+                                        end
+                                    end,
+                                }
+                                args["conflict_" .. order .. "_copyWarn"] = {
+                                    type = "description",
+                                    name = function()
+                                        local r = uiState.layoutConflictResolutions[capName]
+                                        if not r or r.mode ~= "copy" then return "" end
+                                        local cn = r.copyName or ""
+                                        if cn == "" then
+                                            return "|cffff4444Please enter a name for the copy.|r"
+                                        end
+                                        local _glDB = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                                        if _glDB and _glDB[cn] then
+                                            return "|cffff4444A layout named \"" .. cn .. "\" already exists.|r"
+                                        end
+                                        return "|cff00ff00Name is available.|r"
+                                    end,
+                                    order = order + 0.3,
+                                    fontSize = "small",
+                                    hidden = function()
+                                        local r = uiState.layoutConflictResolutions[capName]
+                                        return not r or r.mode ~= "copy"
+                                    end,
+                                }
+                                order = order + 1
+                            end
+                            return args[k]
+                        end,
+                        __pairs = function(_)
+                            local args = {}
+                            local order = 1
+                            for layoutName, res in pairs(uiState.layoutConflictResolutions) do
+                                local capName = layoutName
+                                args["conflict_" .. order .. "_label"] = true
+                                args["conflict_" .. order .. "_mode"] = true
+                                args["conflict_" .. order .. "_copyName"] = true
+                                args["conflict_" .. order .. "_copyWarn"] = true
+                                order = order + 1
+                            end
+                            return next, args, nil
+                        end,
+                    })
+                end)(),
             },
             -- Import button
             importButton = {
@@ -3114,35 +4124,112 @@ local function GetOptionsTable()
                 order = 72,
                 width = 1.0,
                 hidden = function() return collapsedSections.externalExport end,
-                disabled = function() return uiState.importPreview == nil end,
+                disabled = function()
+                    if uiState.importPreview == nil then return true end
+                    local p = uiState.importPreview
+                    local currentSpec = ns.CDMGroups and ns.CDMGroups.currentSpec
+                    if not currentSpec then
+                        local specIdx = GetSpecialization() or 1
+                        local _, _, classID = UnitClass("player")
+                        currentSpec = "class_" .. (classID or 0) .. "_spec_" .. specIdx
+                    end
+                    if p.sourceSpec and p.sourceSpec ~= currentSpec then return true end
+                    -- Block if any layout conflict is in "copy" mode with empty or duplicate name
+                    if next(uiState.layoutConflictResolutions) then
+                        local _glDB = ns.CDMShared and ns.CDMShared.GetGroupLayoutsDB and ns.CDMShared.GetGroupLayoutsDB()
+                        for _, res in pairs(uiState.layoutConflictResolutions) do
+                            if res.mode == "copy" then
+                                local cn = res.copyName or ""
+                                if cn == "" then return true end
+                                if _glDB and _glDB[cn] then return true end
+                            end
+                        end
+                    end
+                    return false
+                end,
                 confirm = function()
                     return "This will REPLACE your current CDM settings with the imported ones.\n\nAre you sure?"
                 end,
                 func = function()
-                    local success, result = IE.Import(uiState.importString, {
-                        mergeMode = "replace",  -- Always replace
-                        importGroupLayouts = uiState.importGroupLayouts,
-                        importPositions = uiState.importPositions,
-                        importIconSettings = uiState.importIconSettings,
-                        importGlobalSettings = uiState.importGlobalSettings,
-                        importGroupSettings = uiState.importGroupSettings,
-                        importProfiles = uiState.importProfiles,
-                    })
-                    
-                    if success then
-                        PrintMsg("|cff00ff00Import successful!|r")
-                        if type(result) == "table" then
-                            PrintMsg(string.format("Imported: %d groups, %d positions, %d icon settings",
-                                result.groups or 0, result.savedPositions or 0, result.iconSettings or 0))
+                    -- Pre-check: does this import include a CDM layout and are we at the cap?
+                    local preview = uiState.importPreview
+                    -- If the user opted to skip the Blizzard CDM layout, treat it as absent:
+                    -- no cap check (which also skips the CDM data-provider/layout-manager calls
+                    -- below) and DoImport forces cdmAction = "ignore".
+                    local skipCDM = uiState.importSkipCDMLayout and true or false
+                    local hasCDMLayout = (not skipCDM) and preview and preview.hasCDMNativeLayout
+                    local cdmMaxed = false
+                    if hasCDMLayout then
+                        local dp = CooldownViewerSettings and CooldownViewerSettings:GetDataProvider()
+                        local mgr = dp and dp:GetLayoutManager()
+                        cdmMaxed = mgr and mgr:AreLayoutsFullyMaxed()
+                    end
+
+                    local function DoImport(cdmAction)
+                        -- Honor the "Skip Blizzard CDM Layout" toggle regardless of caller.
+                        if skipCDM then cdmAction = "ignore" end
+                        local success, result = IE.Import(uiState.importString, {
+                            mergeMode = "replace",
+                            importGroupLayouts = uiState.importGroupLayouts,
+                            importPositions = uiState.importPositions,
+                            importIconSettings = uiState.importIconSettings,
+                            importGlobalSettings = uiState.importGlobalSettings,
+                            importFlattenGlobals = uiState.importFlattenGlobals,
+                            importGroupSettings = uiState.importGroupSettings,
+                            importProfiles = uiState.importProfiles,
+                            importIconRouting = uiState.importIconRouting,
+                            layoutConflictResolutions = uiState.layoutConflictResolutions,
+                            cdmAction = cdmAction, -- "replace", "ignore", or nil (normal add)
+                        })
+                        if success then
+                            PrintMsg("|cff00ff00Import successful!|r")
+                            if type(result) == "table" then
+                                PrintMsg(string.format("Imported: %d profiles, %d groups, %d positions, %d icon settings",
+                                    result.layoutProfiles or 0, result.groups or 0, result.savedPositions or 0, result.iconSettings or 0))
+                                if (result.arcAuras or 0) > 0 then
+                                    PrintMsg(string.format("Arc Auras: %d tracked items/spells", result.arcAuras))
+                                end
+                                if result.cdmNativeLayout then
+                                    PrintMsg("|cff00ff00CDM layout imported.|r")
+                                end
+                            end
+                            uiState.importString = ""
+                            uiState.importPreview = nil
+                            uiState.importError = nil
+                            wipe(uiState.layoutConflictResolutions)
+                            StaticPopup_Show("ARCUI_RELOAD_AFTER_IMPORT")
+                        else
+                            PrintMsg("|cffff0000Import failed:|r " .. (result or "Unknown error"))
                         end
-                        -- Clear import state
-                        uiState.importString = ""
-                        uiState.importPreview = nil
-                        uiState.importError = nil
-                        -- Show reload dialog
-                        StaticPopup_Show("ARCUI_RELOAD_AFTER_IMPORT")
+                    end
+
+                    if cdmMaxed then
+                        -- Block import until user decides: ignore CDM or cancel and delete a slot first
+                        local layoutName = (preview and preview.cdmNativeLayoutName) or "Unknown"
+                        StaticPopupDialogs["ARCUI_CDM_LAYOUT_MAXED"] = {
+                            text = "|cff00ccffArcUI Import|r\n\nCDM layout limit reached (5/5).\n\n\"" .. layoutName .. "\" cannot be added.\n\nDelete a CDM layout in CDM settings first, then re-import — or ignore the CDM layout and import everything else now.",
+                            button1 = "Ignore CDM Layout",
+                            button2 = "I'll Delete One First",
+                            OnAccept = function()
+                                DoImport("ignore")
+                            end,
+                            OnCancel = function()
+                                PrintMsg("|cffff8800Import cancelled. Delete a CDM layout in CDM settings, then re-import.|r")
+                            end,
+                            timeout = 0,
+                            whileDead = true,
+                            hideOnEscape = false,
+                            preferredIndex = 3,
+                        }
+                        local popup = StaticPopup_Show("ARCUI_CDM_LAYOUT_MAXED")
+                        if popup then
+                            popup:ClearAllPoints()
+                            popup:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+                            popup:SetFrameStrata("FULLSCREEN_DIALOG")
+                            popup:SetFrameLevel(100)
+                        end
                     else
-                        PrintMsg("|cffff0000Import failed:|r " .. (result or "Unknown error"))
+                        DoImport(skipCDM and "ignore" or nil)
                     end
                 end,
             },
@@ -3157,6 +4244,7 @@ local function GetOptionsTable()
                     uiState.importString = ""
                     uiState.importPreview = nil
                     uiState.importError = nil
+                    wipe(uiState.layoutConflictResolutions)
                 end,
             },
             
@@ -3175,6 +4263,7 @@ local function GetOptionsTable()
                        "- |cff00ccffIcon Settings|r - Per-icon borders, text styles, glows, state visuals\n" ..
                        "- |cff00ccffGlobal Defaults|r - Default settings for all auras/cooldowns\n" ..
                        "- |cff00ccffGroup Settings|r - Spacing, scale, direction per viewer type\n" ..
+                       "- |cff00ccffGlobal Icon Settings|r - Tooltip visibility, click-through\n" ..
                        "- |cff00ccffLayout Profiles|r - Saved profiles with talent conditions\n\n" ..
                        "|cffffd100Note:|r Icon positions use internal cooldownIDs which are spec-specific.\n" ..
                        "Importing positions from a different spec may not work correctly.",
@@ -3195,6 +4284,79 @@ end
 -- This is called by ArcUI_Options.lua to get the options table
 function ns.GetCDMImportExportOptionsTable()
     return GetOptionsTable()
+end
+
+-- Expose for unified import window
+IE.SpecKeyToDisplayName = SpecKeyToDisplayName
+
+-- Profile Manager only (Arc Manager Profiles section) — for Icons > Profiles tab
+function ns.GetCDMProfileManagerOnlyOptionsTable()
+    local PROFILE_KEYS = {
+        "arcProfilesToggle", "arcProfilesDesc", "arcProfileSelect",
+        "arcProfileNewBtn", "arcProfileDeleteBtn", "arcProfileSaveBtn",
+        "arcProfileTalentConditionsBtn", "arcProfileTalentConditionsSummary",
+        "arcProfileRenameBtn", "arcProfileResetDefaultBtn", "arcProfileGroupLayoutLinked",
+    }
+    local full = GetOptionsTable()
+    local args = {}
+    for _, k in ipairs(PROFILE_KEYS) do
+        if full.args[k] then
+            args[k] = full.args[k]
+        end
+    end
+    return {
+        type = "group",
+        name = "Arc Manager Profiles",
+        args = args,
+    }
+end
+
+-- Export only (no import section, no collapsible wrapper) — for Import/Export > CDM Export tab
+function ns.GetCDMExportOnlyOptionsTable()
+    local EXPORT_KEYS = {
+        "externalExportToggle", "externalExportDesc",
+        "statsToggle", "statsInfo",
+        "exportHeader", "exportOptionsToggle",
+        "exportGroupLayouts", "exportPositions", "exportIconSettings",
+        "exportGlobalSettings", "exportGroupSettings", "exportProfiles",
+        "exportIconRouting",
+        "exportSpacer", "exportButton", "exportString",
+    }
+    local full = GetOptionsTable()
+    local args = {}
+    for _, k in ipairs(EXPORT_KEYS) do
+        if full.args[k] then
+            args[k] = full.args[k]
+        end
+    end
+
+    -- Drop the collapsible toggles — it's its own tab now
+    args["externalExportToggle"] = nil
+    args["externalExportDesc"] = nil
+    args["statsToggle"] = nil
+
+    -- Patch hidden functions: remove externalExport + statsOverview guards, keep exportOptions guard
+    for _, entry in pairs(args) do
+        local orig = entry.hidden
+        if orig then
+            entry.hidden = function()
+                local savedExt = collapsedSections.externalExport
+                local savedStats = collapsedSections.statsOverview
+                collapsedSections.externalExport = false
+                collapsedSections.statsOverview = false
+                local result = orig()
+                collapsedSections.externalExport = savedExt
+                collapsedSections.statsOverview = savedStats
+                return result
+            end
+        end
+    end
+
+    return {
+        type = "group",
+        name = "Icon Manager Export",
+        args = args,
+    }
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -3228,7 +4390,7 @@ SlashCmdList["ARCUICDMEXPORT"] = function()
         C_Timer.After(0.1, function()
             local ACD = LibStub("AceConfigDialog-3.0", true)
             if ACD then
-                ACD:SelectGroup("ArcUI", "icons", "importExport")
+                ACD:SelectGroup("ArcUI", "icons", "profileManager")
             end
         end)
     else
@@ -3245,7 +4407,7 @@ SlashCmdList["ARCUICDMIMPORT"] = function()
         C_Timer.After(0.1, function()
             local ACD = LibStub("AceConfigDialog-3.0", true)
             if ACD then
-                ACD:SelectGroup("ArcUI", "icons", "importExport")
+                ACD:SelectGroup("ArcUI", "icons", "profileManager")
             end
         end)
     else

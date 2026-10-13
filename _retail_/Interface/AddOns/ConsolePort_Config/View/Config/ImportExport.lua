@@ -73,7 +73,7 @@ local AliasMap = {
 			if ( tonumber(setID) == 1 ) then
 				return BLUE_FONT_COLOR:WrapTextInColorCode(DEFAULT);
 			end
-			return db.Rings:GetBindingDisplayNameForSet(setID)
+			return db.Rings and db.Rings:GetBindingDisplayNameForSet(setID) or setID;
 		end;
 		[P'Utility%d/%w+/(%d+)'] = function(buttonID)
 			return L('Button |cFF00FFFF%s|r', buttonID)
@@ -189,8 +189,8 @@ local ActionPickupHandlers = {
 -- Generate content for the browser
 ---------------------------------------------------------------
 local Aggregators = {
-	ConsolePortUtility1 = function() return db.Rings.Data end;
-	ConsolePortUtility2 = function() return db.Rings.Shared end;
+	ConsolePortUtility1 = function() return db.Rings and db.Rings.Data end;
+	ConsolePortUtility2 = function() return db.Rings and db.Rings.Shared end;
 	ConsolePortBindings = function() return db.Gamepad:GetBindings(true) end;
 	ConsolePortDevices  = function() return db.Gamepad.Devices end;
 	ConsolePortSettings = function()
@@ -219,7 +219,7 @@ local Aggregators = {
 		end
 		return vars;
 	end;
-	ConsolePort_BarLayout = function() return ConsolePort_BarLayout end;
+	ConsolePort_BarLayout = function() return _G[db('BarLayoutKey') or 'ConsolePort_BarLayout'] end;
 	ConsolePort_BarPresets = function() return ConsolePort_BarPresets end;
 	ConsolePort_BarLoadout = function()
 		local actions = {};
@@ -260,7 +260,7 @@ local Evaluators = {
 				env:SetBinding(mod..btn, binding)
 			end
 		end
-		SaveBindings(bindingSetID)
+		CPAPI.SaveBindings(bindingSetID)
 	end};
 	{'ConsolePortUtility1', function(data)
 		for setID, set in pairs(data) do
@@ -284,7 +284,8 @@ local Evaluators = {
 		end
 	end};
 	{'ConsolePort_BarLayout', function(setup)
-		ConsolePort_BarLayout = setup;
+		-- The character's own layout, or the shared one if it uses that.
+		_G[db('BarLayoutKey') or 'ConsolePort_BarLayout'] = setup;
 		return true;
 	end};
 	{'ConsolePort_BarPresets', function(presets)

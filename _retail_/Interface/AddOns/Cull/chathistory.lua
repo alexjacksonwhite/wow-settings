@@ -70,3 +70,4 @@ end)
 
 
 table.insert(CullFeatures, { module = "Chat", label = "Chat History", description = "Up/down arrow navigation for chat input (32 message buffer)" })
+-- GENERATED, edit src/modules/chathistory.lua

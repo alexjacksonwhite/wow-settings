@@ -1,7 +1,6 @@
 # Capping
 
-## [v12.1.0](https://github.com/BigWigsMods/Capping/tree/v12.1.0) (2026-08-25)
-[Full Changelog](https://github.com/BigWigsMods/Capping/compare/v12.0.14...v12.1.0) [Previous Releases](https://github.com/BigWigsMods/Capping/releases)
+## [v12.1.6](https://github.com/BigWigsMods/Capping/tree/v12.1.6) (2026-10-11)
+[Full Changelog](https://github.com/BigWigsMods/Capping/compare/v12.1.5...v12.1.6) [Previous Releases](https://github.com/BigWigsMods/Capping/releases)
 
-- Use `RaidWarningUtil.AddMessage` as needed to replace `RaidNotice_AddMessage` (closes #180)  
-- Bump toc  
+- Modules/AlteracValley: More auto turn in improvements  

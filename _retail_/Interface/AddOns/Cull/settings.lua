@@ -62,3 +62,4 @@ EventUtil.ContinueOnAddOnLoaded("Cull", function()
   local category = Settings.RegisterCanvasLayoutCategory(panel, "Cull")
   Settings.RegisterAddOnCategory(category)
 end)
+-- GENERATED, edit src/modules/settings.lua

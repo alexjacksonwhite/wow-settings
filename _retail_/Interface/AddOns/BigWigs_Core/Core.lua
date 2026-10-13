@@ -742,7 +742,8 @@ do
 	function core:AddColors(moduleName, options)
 		local module = bosses[moduleName] or bossesPendingInit[moduleName]
 		if not module then
-			core:Error(("AddColors: Invalid module %q."):format(moduleName))
+			-- Can't do errors as some modules purposely don't load for alliance/horde but will still be in !Options
+			--core:Error(("AddColors: Invalid module %q."):format(moduleName))
 			return
 		end
 		module.colorOptions = options
@@ -751,7 +752,8 @@ do
 	function core:AddSounds(moduleName, options)
 		local module = bosses[moduleName] or bossesPendingInit[moduleName]
 		if not module then
-			core:Error(("AddSounds: Invalid module %q."):format(moduleName))
+			-- Can't do errors as some modules purposely don't load for alliance/horde but will still be in !Options
+			--core:Error(("AddSounds: Invalid module %q."):format(moduleName))
 			return
 		end
 		module.soundOptions = options
@@ -781,11 +783,12 @@ do
 				module:OnRegister()
 				module.OnRegister = nil
 			end
-			core:SendMessage("BigWigs_PluginOptionsReady", module.moduleName, module.pluginOptions, module.subPanelOptions)
 
 			if coreEnabled then
 				module:Enable() -- Support LoD plugins that load after we're enabled (e.g. zone based)
 			end
+
+			core:SendMessage("BigWigs_PluginOptionsReady", module.moduleName, module.pluginOptions, module.subPanelOptions)
 		end
 	end
 end

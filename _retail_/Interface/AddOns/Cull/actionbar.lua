@@ -26,6 +26,13 @@ local barConfig = {
   { frame = "MicroMenuContainer",  dynamic = true },
 }
 
+local function InProtectedActionBarState()
+  return C_ActionBar and C_ActionBar.HasOverrideActionBar and (
+    C_ActionBar.HasOverrideActionBar()
+    or C_ActionBar.HasVehicleActionBar()
+    or C_ActionBar.HasTempShapeshiftActionBar())
+end
+
 -- ============
 -- Fade Engine
 -- ============
@@ -56,7 +63,7 @@ fadeDriver:SetScript("OnUpdate", function(_, dt)
 end)
 
 local function FadeBar(bar, targetAlpha, duration)
-  if InCombatLockdown() then return end
+  if InCombatLockdown() or InProtectedActionBarState() then return end
   local currentAlpha = bar:GetAlpha()
   if math.abs(currentAlpha - targetAlpha) < 0.01 then
     bar:SetAlpha(targetAlpha)
@@ -123,7 +130,7 @@ local function SetupBar(cfg)
   if not bar then return end
 
   if not bar.__cullMouseoverHooked then
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or InProtectedActionBarState() then return end
 
     bar:SetAlpha(0)
     bar.__cullHovered = false
@@ -134,7 +141,7 @@ local function SetupBar(cfg)
 
     -- Enforcement ticker: snap to 0 if Blizzard resets alpha while not hovered
     bar.__cullTicker = C_Timer.NewTicker(0.2, function()
-      if InCombatLockdown() then return end
+      if InCombatLockdown() or InProtectedActionBarState() then return end
       if not bar.__cullHovered and not activeFades[bar] then
         if bar:GetAlpha() > 0 then
           bar:SetAlpha(0)
@@ -200,3 +207,4 @@ table.insert(CullFeatures, {
   label = "Action Bar Artwork",
   description = "Hides the gryphon/wyvern end-cap art on the main action bar"
 })
+-- GENERATED, edit src/modules/actionbar.lua

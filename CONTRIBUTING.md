@@ -19,14 +19,15 @@ account it finds, and is POSIX `sh`.
 ## The sync script
 
 ```
-./sync.sh pull {win|deck}    # game install -> repo
-./sync.sh push {win|deck}    # repo -> game install
+./sync.sh pull {win|deck|mac}    # game install -> repo
+./sync.sh push {win|deck|mac}    # repo -> game install
 ```
 
 `push win` copies `SavedVariables` only and never touches `AddOns`; `push deck`
 copies both. Windows addons are therefore owned outside this repo, the Deck's
-come from here. Paths are hardcoded at the top of `sync.sh` (`WIN_ROOT`,
-`DECK_ROOT`); edit those if an install moves.
+come from here. `mac` copies both and skips `Blizzard_*` addon folders, which the Mac install
+lacks, replacing each addon folder whole. Paths are hardcoded at the top of `sync.sh` (`WIN_ROOT`,
+`DECK_ROOT`, `MAC_ROOT`); edit those if an install moves.
 
 ## What does not sync
 

@@ -1,6 +1,9 @@
-## Changed in v49
+## Changed in v50
 
-* Garrison follower treasures now use the standard reward display
+* Gorgrond: stop showing the long-removed Sunken Treasure
 * Bring in systems improvements from [my Midnight plugin](https://www.curseforge.com/wow/addons/handynotes-midnight-treasures), notably:
-    * When Blizzard's own map pin already shows extra content, the plugin now attaches its tooltip below instead of showing nothing
+    * Update Krowi_WorldMapButtons-1.4 to v11
+    * Performance improvements for points with routes
+    * Avoid some taint issues with points that have no loot
+    * Rares dropping mounts, toys or pets could show as less notable
 

@@ -17,6 +17,12 @@ ns.CDMGroups = ns.CDMGroups or {}
 
 -- Use shared constants and helpers
 local Shared = ns.CDMShared
+local PlacementTrace = ns.CDMGroups.PlacementTrace
+local function TracePlacement(reason, data)
+    if PlacementTrace then
+        PlacementTrace.Record(reason, data)
+    end
+end
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SHARED HELPER FUNCTIONS
@@ -75,9 +81,11 @@ local function ShouldMakeClickThrough()
     if not cachedSettings.initialized then
         RefreshCachedLayoutSettings()
     end
-    -- These checks must be live (state changes frequently)
+    -- These checks must be DIRECT (not cached) - state changes immediately when panel closes
     -- Don't apply click-through when options panel is open - user needs to interact with icons
-    if ns.CDMEnhance and ns.CDMEnhance.IsOptionsPanelOpen and ns.CDMEnhance.IsOptionsPanelOpen() then
+    local ACD = LibStub("AceConfigDialog-3.0", true)
+    local panelOpen = ACD and ACD.OpenFrames and ACD.OpenFrames["ArcUI"] and true or false
+    if panelOpen then
         return false
     end
     -- Don't apply click-through when drag mode is enabled
@@ -91,11 +99,20 @@ ns.CDMGroups.ShouldMakeClickThrough = ShouldMakeClickThrough
 
 -- Apply click-through to a frame and all its overlays
 -- CDMGroups owns this - CDMEnhance should NOT handle click-through
+-- Forward declaration: ApplyClickThrough calls this but it is DEFINED below.
+-- A direct call would capture a nil upvalue and luac -p cannot see that.
+local ApplyMouseMotionState
+
 local function ApplyClickThrough(frame, enable)
     if not frame then return end
     
     if enable then
-        frame:EnableMouse(false)
+        -- CRITICAL ORDER: Clear drag FIRST, then disable mouse
+        -- RegisterForDrag("LeftButton") implicitly re-enables mouse in WoW,
+        -- so we must clear it and disable movable before calling EnableMouse(false)
+        frame:RegisterForDrag()         -- Clear drag registration
+        frame:SetMovable(false)         -- Clear movable flag
+        frame:EnableMouse(false)        -- NOW disable mouse (will stick)
         
         -- Disable ArcUI overlays
         local overlays = { frame._arcOverlay, frame._arcTextOverlay, frame._arcIconOverlay }
@@ -125,15 +142,42 @@ local function ApplyClickThrough(frame, enable)
             end
         end
     else
-        -- Re-enable mouse on frame and overlays
+        -- Re-enable mouse on frame
         frame:EnableMouse(true)
+        -- EnableMouse(true) re-enables MOTION too, which would undo a
+        -- "tooltips off" choice - re-assert it from the stored intent.
+        ApplyMouseMotionState(frame)
         
-        -- Re-enable ArcUI overlays directly (avoid circular calls)
-        if frame._arcOverlay and frame._arcOverlay.EnableMouse then
-            frame._arcOverlay:EnableMouse(true)
+        -- CRITICAL: For CDMGroups-managed frames, NEVER enable overlay mouse!
+        -- The overlay sits on TOP of the frame and would INTERCEPT all clicks.
+        -- Only enable overlays for non-CDMGroups frames (legacy behavior).
+        local parent = frame:GetParent()
+        local isCDMGroupsManaged = (parent and parent._isCDMGContainer)
+        
+        -- Also check if it's a CDMGroups free icon
+        if not isCDMGroupsManaged and ns.CDMGroups and ns.CDMGroups.freeIcons then
+            local cdID = frame.cooldownID
+            if cdID and ns.CDMGroups.freeIcons[cdID] then
+                isCDMGroupsManaged = true
+            end
         end
-        if frame._arcTextOverlay and frame._arcTextOverlay.EnableMouse then
-            frame._arcTextOverlay:EnableMouse(true)
+        
+        if not isCDMGroupsManaged then
+            -- Non-CDMGroups frames: re-enable overlays (legacy behavior)
+            if frame._arcOverlay and frame._arcOverlay.EnableMouse then
+                frame._arcOverlay:EnableMouse(true)
+            end
+            if frame._arcTextOverlay and frame._arcTextOverlay.EnableMouse then
+                frame._arcTextOverlay:EnableMouse(true)
+            end
+        else
+            -- CDMGroups-managed: ALWAYS keep overlays disabled
+            if frame._arcOverlay and frame._arcOverlay.EnableMouse then
+                frame._arcOverlay:EnableMouse(false)
+            end
+            if frame._arcTextOverlay and frame._arcTextOverlay.EnableMouse then
+                frame._arcTextOverlay:EnableMouse(false)
+            end
         end
         
         -- Re-enable text drag overlays if text drag mode is active
@@ -158,11 +202,11 @@ ns.CDMGroups.ApplyClickThrough = ApplyClickThrough
 
 local function GetSlotDimensions(layout)
     local baseScale = 36
-    local iconSize = layout.iconSize or 36
-    local iconWidth = layout.iconWidth or 36
-    local iconHeight = layout.iconHeight or 36
+    local iconSize = math.floor((layout.iconSize or 36) + 0.5)
+    local iconWidth = math.floor((layout.iconWidth or 36) + 0.5)
+    local iconHeight = math.floor((layout.iconHeight or 36) + 0.5)
     local scale = iconSize / baseScale
-    return iconWidth * scale, iconHeight * scale
+    return math.floor(iconWidth * scale + 0.5), math.floor(iconHeight * scale + 0.5)
 end
 ns.CDMGroups.GetSlotDimensions = GetSlotDimensions
 
@@ -171,37 +215,51 @@ ns.CDMGroups.GetSlotDimensions = GetSlotDimensions
 -- Apply tooltip settings to a frame (enable/disable OnEnter/OnLeave)
 -- ═══════════════════════════════════════════════════════════════════════════
 
+-- ═══════════════════════════════════════════════════════════════════════════
+-- TOOLTIPS: SUPPRESS HOVER, NEVER WRITE BLIZZARD'S SCRIPTS
+--
+-- Blizzard's CDM tooltip is KEPT (it carries the cooldownID readout). The fix
+-- for the "Auras cannot be accessed when secret while tainted by 'ArcUI'"
+-- mouseover error is to stop ArcUI owning the BINDING:
+--   * SetScript called by addon code makes that script binding addon-owned, so
+--     Blizzard's own CooldownViewerItemDataMixin:OnEnter afterwards executes
+--     "tainted by ArcUI" EVEN THOUGH the function is entirely theirs. Their
+--     RefreshTooltip then calls SetUnitAuraByAuraInstanceID with a SECRET
+--     auraInstanceID, which is only permitted from untainted execution -> throw.
+--   * The level-4 taint log supports this: there is NO taint seed anywhere
+--     inside the CooldownViewer path, which is what you see when the execution
+--     is already tainted before their code runs, i.e. via the binding.
+-- So: never SetScript. Suppress hover with SetMouseMotionEnabled (OnEnter/
+-- OnLeave simply never fire) and leave the binding exactly as Blizzard made it.
+-- Clicks are unaffected - click-through is a separate option owned by
+-- ApplyClickThrough/EnableMouse.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- Assert hover state from stored intent. ApplyClickThrough calls this too, so
+-- the two options are ORDER-INDEPENDENT (EnableMouse(true) re-enables motion).
+function ApplyMouseMotionState(frame)
+    if not frame or not frame.SetMouseMotionEnabled then return end
+    if frame.CanBeAccessedInContext and not frame:CanBeAccessedInContext() then return end
+    frame:SetMouseMotionEnabled(not frame._arcTooltipsDisabled)
+end
+ns.CDMGroups.ApplyMouseMotionState = ApplyMouseMotionState
+
+-- Blizzard re-runs SetTooltipsShown on every icon it re-acquires (each viewer
+-- rebuild: stealth, mounting, aura full updates), which turns hover back on.
+-- When nothing changed spell, no reconcile pass re-applies the stored intent,
+-- so tooltips stayed on until the options panel was opened.
+local function OnBlizzardSetTooltipsShown(frame)
+    if frame._arcTooltipsDisabled then ApplyMouseMotionState(frame) end
+end
+
 local function ApplyTooltipSettings(frame, disableTooltips)
     if not frame then return end
-    
-    -- ALWAYS store original handlers if we don't have them yet and frame has scripts
-    -- This ensures we capture CDM's scripts before we ever modify them
-    if not frame._arcOrigOnEnter then
-        local currentOnEnter = frame:GetScript("OnEnter")
-        if currentOnEnter then
-            frame._arcOrigOnEnter = currentOnEnter
-        end
+    frame._arcTooltipsDisabled = disableTooltips and true or nil
+    if not frame._arcTooltipsShownHooked and frame.SetTooltipsShown then
+        frame._arcTooltipsShownHooked = true
+        hooksecurefunc(frame, "SetTooltipsShown", OnBlizzardSetTooltipsShown)
     end
-    if not frame._arcOrigOnLeave then
-        local currentOnLeave = frame:GetScript("OnLeave")
-        if currentOnLeave then
-            frame._arcOrigOnLeave = currentOnLeave
-        end
-    end
-    
-    if disableTooltips then
-        -- Disable tooltips
-        frame:SetScript("OnEnter", nil)
-        frame:SetScript("OnLeave", nil)
-    else
-        -- Restore original handlers if we have them
-        if frame._arcOrigOnEnter then
-            frame:SetScript("OnEnter", frame._arcOrigOnEnter)
-        end
-        if frame._arcOrigOnLeave then
-            frame:SetScript("OnLeave", frame._arcOrigOnLeave)
-        end
-    end
+    ApplyMouseMotionState(frame)
 end
 ns.CDMGroups.ApplyTooltipSettings = ApplyTooltipSettings
 
@@ -213,26 +271,52 @@ ns.CDMGroups.ApplyTooltipSettings = ApplyTooltipSettings
 
 local function SetupFrameInContainer(frame, container, slotW, slotH, cooldownID)
     if not frame then return slotW, slotH end
-    
-    -- CRITICAL: Clear free icon flag so parent hooks don't fight us
+
+    -- Snap slot dimensions to whole physical pixels so all frames render at identical
+    -- pixel sizes. Raw integer slotW (e.g. 47) at non-ideal scales (ppu=1.8) gives
+    -- 84.6px — WoW alternates between 84 and 85px per frame → visible size inconsistency.
+    local _ppu = 1
+    local _, _sh = GetPhysicalScreenSize()
+    local _us = UIParent:GetScale()
+    if _sh and _sh > 0 and _us and _us > 0 then _ppu = (_sh / 768) * _us end
+    slotW = math.floor(slotW * _ppu + 0.5) / _ppu
+    slotH = math.floor(slotH * _ppu + 0.5) / _ppu
+    local effectiveW, effectiveH = slotW, slotH
     frame._cdmgIsFreeIcon = nil
     frame._cdmgFreeTargetSize = nil
     
     frame:SetParent(container)
-    frame:SetFrameStrata("MEDIUM")
+    frame:SetFrameStrata(container._cdmgFrameStrata or "MEDIUM")
     frame:SetScale(1)
     
     -- CRITICAL: Clear old position immediately (especially important for free icons joining groups)
     frame:ClearAllPoints()
     
     -- CRITICAL: MUST show frame initially - CDMEnhance will hide if inactive LATER
-    frame:SetAlpha(1)
-    frame:Show()
+    -- EXCEPT: Skip showing if frame is hidden due to hideWhenUnequipped setting or hidden by bar tracking
+    -- NOTE: We do NOT set alpha here - state visuals (readyState, cooldown) are the
+    -- authority for alpha and have already been applied by CDMEnhance/ArcAurasCooldown.
+    -- Blindly setting alpha=1 would stomp readyState alpha=0 ("hide when ready" icons).
+    if not frame._arcHiddenUnequipped and not frame._arcHiddenByBar then
+        frame:Show()
+    end
+    -- Always strip IconOverlay shadow on re-layout — CDM may have re-shown it.
+    -- If keepCDMStyle is on, the deferred RefreshAllStyles below re-adds it
+    -- at the correct position after layout settles.
+    if frame._arcIconOverlay then
+        frame._arcIconOverlay:SetAlpha(0)
+        frame._arcIconOverlay:Hide()
+    end
+    for _, region in ipairs({frame:GetRegions()}) do
+        if region:IsObjectType("Texture") then
+            local atlas = region:GetAtlas()
+            if atlas and atlas:find("IconOverlay") then
+                region:SetAlpha(0)
+                region:Hide()
+            end
+        end
+    end
     frame._arcRecoveryProtection = GetTime() + 0.5
-    
-    -- Default to slot dimensions
-    local effectiveW = slotW
-    local effectiveH = slotH
     
     -- Check for per-icon size override from CDMEnhance
     -- ONLY apply custom size when useGroupScale is explicitly OFF
@@ -257,18 +341,61 @@ local function SetupFrameInContainer(frame, container, slotW, slotH, cooldownID)
     frame:SetSize(effectiveW, effectiveH)
     frame._cdmgSettingSize = false
     
+    -- ARC AURA ICONS: this function just reparented/re-strated/resized the
+    -- holder, which invalidates the icon's whole visual stack — the engine
+    -- button ladder (button/swipe/TextOverlay levels ride the holder's
+    -- CURRENT level), the drawn button border, and the glow pack geometry
+    -- (identity-keyed on WxH). Re-run ApplySettings deferred so borders and
+    -- per-icon options survive group assignment. (The 3.7.x "icons lost
+    -- their borders inside groups" bug.)
+    if frame._arcIsAuraIcon and not frame._arcSlotApplyQueued
+       and ns.AuraIcons and ns.AuraIcons.ApplySettings then
+        frame._arcSlotApplyQueued = true
+        local arcID = frame.cooldownID
+        C_Timer.After(0, function()
+            frame._arcSlotApplyQueued = nil
+            if arcID then ns.AuraIcons.ApplySettings(arcID) end
+        end)
+    end
+
     -- Disable any CDMEnhance overlay stealing mouse events
+    -- CDMGroups-managed frames should NEVER have overlay mouse enabled
     if frame._arcOverlay then
         frame._arcOverlay:EnableMouse(false)
         frame._arcOverlay:RegisterForDrag()
     end
+    if frame._arcTextOverlay then
+        frame._arcTextOverlay:EnableMouse(false)
+    end
     
-    -- TOOLTIP CONTROL
-    ApplyTooltipSettings(frame, ShouldDisableTooltips())
-    
-    -- CLICK-THROUGH (unless dragging is allowed - drag mode OR options panel open)
-    if not (ns.CDMGroups.ShouldAllowDrag and ns.CDMGroups.ShouldAllowDrag()) then
-        ApplyClickThrough(frame, ShouldMakeClickThrough())
+    -- CLICK-THROUGH: Apply based on DIRECT DB read and DIRECT panel check
+    -- Do NOT use ShouldMakeClickThrough() or ShouldAllowDrag() - they use cached values
+    -- that can be stale for 0.25s after panel closes
+    if not ns.CDMGroups.dragModeEnabled then
+        -- Check panel directly
+        local ACD = LibStub("AceConfigDialog-3.0", true)
+        local panelOpen = ACD and ACD.OpenFrames and ACD.OpenFrames["ArcUI"] and true or false
+        
+        if not panelOpen then
+            -- Read click-through directly from DB
+            local clickThroughEnabled = false
+            local db = Shared and Shared.GetCDMGroupsDB and Shared.GetCDMGroupsDB()
+            if db then
+                clickThroughEnabled = db.clickThrough == true
+            end
+            -- CRITICAL ORDER: Tooltips FIRST, then click-through LAST.
+            -- SetScript("OnEnter", fn) implicitly re-enables mouse in WoW,
+            -- so click-through's EnableMouse(false) must come AFTER tooltip restore.
+            -- When click-through is ON, force tooltips off (can't fire without mouse anyway).
+            ApplyTooltipSettings(frame, clickThroughEnabled or ShouldDisableTooltips())
+            ApplyClickThrough(frame, clickThroughEnabled)
+        else
+            -- Panel open - just apply tooltip settings normally
+            ApplyTooltipSettings(frame, ShouldDisableTooltips())
+        end
+    else
+        -- Drag mode - just apply tooltip settings normally
+        ApplyTooltipSettings(frame, ShouldDisableTooltips())
     end
     
     -- Return effective dimensions for centering calculations
@@ -279,6 +406,34 @@ end
 ns.CDMGroups.SetupFrameInContainer = SetupFrameInContainer
 
 -- ═══════════════════════════════════════════════════════════════════════════
+-- TOOLTIP REASSERT ON UI RE-SHOW (Discord report, 3.8.6: "Show Tooltips"
+-- disabled, but hiding then re-showing the whole UI brings tooltips back
+-- until the options panel is reopened). Hiding/re-showing the UI can leave
+-- icon mouse motion re-enabled even though frame._arcTooltipsDisabled still
+-- holds the user's intent. Re-assert the STORED intent only - no DB reads,
+-- no layout, no state writes - whenever UIParent comes back. This is the
+-- light version of what reopening the options panel does. Event-driven.
+-- ═══════════════════════════════════════════════════════════════════════════
+local function ReassertMouseMotion()
+    for _, group in pairs(ns.CDMGroups.groups or {}) do
+        if group and group.members then
+            for _, member in pairs(group.members) do
+                if member.frame then ApplyMouseMotionState(member.frame) end
+            end
+        end
+    end
+    for _, data in pairs(ns.CDMGroups.freeIcons or {}) do
+        if data.frame then ApplyMouseMotionState(data.frame) end
+    end
+end
+ns.CDMGroups.ReassertMouseMotion = ReassertMouseMotion
+
+UIParent:HookScript("OnShow", function()
+    -- deferred one tick: let the UI-show cascade finish before re-asserting
+    C_Timer.After(0, ReassertMouseMotion)
+end)
+
+-- ═══════════════════════════════════════════════════════════════════════════
 -- REFRESH ICON SETTINGS
 -- Apply tooltip/click-through settings to all managed icons
 -- Called when global options are changed
@@ -286,18 +441,38 @@ ns.CDMGroups.SetupFrameInContainer = SetupFrameInContainer
 
 -- Called when global options are changed or when options panel closes
 function ns.CDMGroups.RefreshIconSettings()
+    -- CRITICAL: Refresh cached settings first - DB values may have changed
+    RefreshCachedLayoutSettings()
+    
     local inDragMode = ns.CDMGroups.dragModeEnabled
-    local clickThrough = ShouldMakeClickThrough()
-    local disableTooltips = ShouldDisableTooltips()
+    
+    -- CRITICAL: Read click-through setting DIRECTLY from DB
+    -- Do NOT use ShouldMakeClickThrough() because it checks cached panel state
+    -- which may be stale (0.25s update interval) when panel just closed
+    local clickThroughEnabled = false
+    local db = Shared and Shared.GetCDMGroupsDB and Shared.GetCDMGroupsDB()
+    if db then
+        clickThroughEnabled = db.clickThrough == true
+    end
+    
+    -- Check if panel is ACTUALLY open right now (direct check, not cached)
+    local ACD = LibStub("AceConfigDialog-3.0", true)
+    local panelActuallyOpen = ACD and ACD.OpenFrames and ACD.OpenFrames["ArcUI"] and true or false
+    
+    -- Only apply click-through if: setting enabled AND drag mode off AND panel closed
+    local clickThrough = clickThroughEnabled and not inDragMode and not panelActuallyOpen
     
     -- Re-setup all icons in groups
     for groupName, group in pairs(ns.CDMGroups.groups or {}) do
-        -- Apply click-through to container
+        -- Container mouse: NEVER enable when not in edit mode
+        -- Container sits above child frames and would intercept clicks
+        -- Only enable when inDragMode or panel is open (edit mode)
         if group and group.container then
-            if clickThrough then
-                group.container:EnableMouse(false)
-            else
+            local editModeActive = inDragMode or panelActuallyOpen
+            if editModeActive then
                 group.container:EnableMouse(true)
+            else
+                group.container:EnableMouse(false)
             end
         end
         
@@ -336,14 +511,16 @@ function ns.CDMGroups.RefreshIconSettings()
                         member._effectiveCacheVersion = ns.CDMEnhance and ns.CDMEnhance.GetCacheVersion and ns.CDMEnhance.GetCacheVersion() or 0
                     end
                     ApplyClickThrough(member.frame, clickThrough)
-                    -- FIX: Also apply tooltip settings to group members (was missing!)
-                    ApplyTooltipSettings(member.frame, disableTooltips)
                 end
             end
         end
     end
     
     -- Also refresh free icons
+    -- CRITICAL: When click-through is ON, force tooltips off too.
+    -- SetScript("OnEnter", fn) implicitly re-enables mouse in WoW,
+    -- so restoring tooltip handlers after ApplyClickThrough undoes EnableMouse(false).
+    local disableTooltips = clickThrough or ShouldDisableTooltips()
     for cdID, data in pairs(ns.CDMGroups.freeIcons or {}) do
         if data.frame then
             ApplyTooltipSettings(data.frame, disableTooltips)
@@ -355,6 +532,19 @@ function ns.CDMGroups.RefreshIconSettings()
     for groupName, group in pairs(ns.CDMGroups.groups or {}) do
         if group and group.Layout then
             group:Layout()
+        end
+    end
+
+    -- If keepCDMStyle is on, SetupFrameInContainer stripped the shadow overlay.
+    -- Defer a CDMEnhance refresh so it gets re-applied at the correct position.
+    do
+        local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+        if specData and specData.keepCDMStyle == true then
+            C_Timer.After(0, function()
+                if ns.CDMEnhance and ns.CDMEnhance.RefreshAllStyles then
+                    ns.CDMEnhance.RefreshAllStyles()
+                end
+            end)
         end
     end
 end
@@ -612,6 +802,19 @@ function ns.CDMGroups.RefreshIconLayout(cooldownID)
             end
         end
     end
+
+    -- If keepCDMStyle is on, shadow overlay offsets depend on frame dimensions.
+    -- Defer a CDMEnhance refresh so it recalculates after layout settles.
+    do
+        local specData = Shared and Shared.GetCurrentSpecData and Shared.GetCurrentSpecData()
+        if specData and specData.keepCDMStyle == true then
+            C_Timer.After(0, function()
+                if ns.CDMEnhance and ns.CDMEnhance.RefreshAllStyles then
+                    ns.CDMEnhance.RefreshAllStyles()
+                end
+            end)
+        end
+    end
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -636,7 +839,7 @@ local function DetectGridShape(rows, cols)
     elseif cols == 1 then
         return "vertical"    -- Single column: top/center/bottom
     else
-        return "multi"       -- Multi-dimensional: top/bottom/left/right (no center)
+        return "multi"       -- Multi-dimensional: top/bottom/left/right/center
     end
 end
 ns.CDMGroups.DetectGridShape = DetectGridShape
@@ -648,7 +851,7 @@ local function GetAlignmentOptions(gridShape)
     elseif gridShape == "vertical" then
         return { "top", "center", "bottom" }
     else -- multi
-        return { "top", "bottom", "left", "right" }
+        return { "top", "bottom", "left", "right", "center_h", "center_v" }
     end
 end
 ns.CDMGroups.GetAlignmentOptions = GetAlignmentOptions
@@ -780,27 +983,84 @@ local function ResolveGridConflicts(group)
     
     local conflictsResolved = 0
     
+    -- Get slot partner map for mutually exclusive talent detection
+    local partnerMap = ns.CDMGroups._slotPartnerMap
+    
     -- Find and resolve conflicts (ONLY between non-placeholder members)
     for key, cdIDs in pairs(positionMap) do
         if #cdIDs > 1 then
+            -- SLOT-PARTNER CHECK: Filter out slot-sharing pairs before resolving
+            -- Mutually exclusive talents intentionally share positions
+            local skipConflict = false
+            if partnerMap and #cdIDs == 2 then
+                local a, b = cdIDs[1], cdIDs[2]
+                local isPartnerPair = false
+                if partnerMap[a] then
+                    for _, partner in ipairs(partnerMap[a]) do
+                        if partner.partnerCdID == b then
+                            isPartnerPair = true
+                            break
+                        end
+                    end
+                end
+                if isPartnerPair then
+                    -- Not a conflict - slot-sharing pair. Skip.
+                    -- Ensure grid points to the one with a frame
+                    local memberA = group.members[a]
+                    local memberB = group.members[b]
+                    local row, col = (memberA and memberA.row) or 0, (memberA and memberA.col) or 0
+                    if memberA and memberA.frame then
+                        if group.grid and group.grid[row] then
+                            group.grid[row][col] = a
+                        end
+                    elseif memberB and memberB.frame then
+                        if group.grid and group.grid[row] then
+                            group.grid[row][col] = b
+                        end
+                    end
+                    skipConflict = true
+                end
+            end
+            
+            if not skipConflict then
             -- Multiple NON-PLACEHOLDER members at same position - resolve
-            -- Sort by priority: has frame > first encountered (lower cdID)
+            -- Sort by priority: has frame > SAVED-HOME OWNER > lower cdID
+            local contestedRow, contestedCol
+            do
+                local r, c = key:match("^(-?%d+),(-?%d+)$")
+                contestedRow, contestedCol = tonumber(r), tonumber(c)
+            end
+            local savedAll = ns.CDMGroups.savedPositions
+            local function ownsContestedCell(cdID)
+                local saved = savedAll and savedAll[cdID]
+                return saved and saved.type == "group" and saved.target == group.name
+                    and saved.row == contestedRow and saved.col == contestedCol
+            end
             table.sort(cdIDs, function(a, b)
                 local memberA = group.members[a]
                 local memberB = group.members[b]
-                
+
                 -- Handle members that were removed during iteration (race condition)
                 if not memberA and not memberB then return false end
                 if not memberA then return false end  -- B wins if A is gone
                 if not memberB then return true end   -- A wins if B is gone
-                
+
                 -- Priority 1: Has valid frame
                 local aHasFrame = memberA.frame and memberA.frame:IsShown()
                 local bHasFrame = memberB.frame and memberB.frame:IsShown()
                 if aHasFrame and not bHasFrame then return true end
                 if bHasFrame and not aHasFrame then return false end
-                
-                -- Priority 2: Compare cdIDs (handle mixed string/number types)
+
+                -- Priority 2: SAVED-HOME OWNERSHIP (the reclaim rule's principle):
+                -- the member whose SAVED record is this exact cell keeps it; an
+                -- arbitrary cdID comparison used to let a race squatter win and
+                -- evict the rightful owner into a relocation that got saved.
+                local aOwns = ownsContestedCell(a)
+                local bOwns = ownsContestedCell(b)
+                if aOwns and not bOwns then return true end
+                if bOwns and not aOwns then return false end
+
+                -- Priority 3: Compare cdIDs (handle mixed string/number types)
                 local aType, bType = type(a), type(b)
                 if aType ~= bType then
                     -- Numbers sort before strings
@@ -841,40 +1101,55 @@ local function ResolveGridConflicts(group)
                         
                         -- Skip if loser was removed during iteration
                         if loserMember then
-                            -- Find a free slot for the loser
+                            -- Find a free slot for the loser -- IN BOUNDS ONLY
+                            -- (placement-trace-proven, 2026-08-26): this was the
+                            -- last untraced grid grower -- FindNextFreeSlot(true)
+                            -- expanded a full grid mid-session and the SAVE below
+                            -- persisted the out-of-bounds cell, minting exactly
+                            -- the poisoned saved columns behind the Utility
+                            -- ratchet family (Whitish's col 5, Essential 6->7).
+                            -- Automatic maintenance must never change the user's
+                            -- grid geometry; a genuinely full grid falls through
+                            -- to the free-icon fallback below, which was built
+                            -- for this case and which expansion starved.
                             local newRow, newCol
                             if group.FindNextFreeSlot then
-                                newRow, newCol = group:FindNextFreeSlot(true)  -- Allow expansion
+                                newRow, newCol = group:FindNextFreeSlot(false, true)
                             end
-                            
+
                             if newRow and newCol then
                                 -- Move to free slot
                                 loserMember.row = newRow
                                 loserMember.col = newCol
-                                
+
                                 -- Update grid
                                 if not group.grid[newRow] then group.grid[newRow] = {} end
                                 group.grid[newRow][newCol] = loserCdID
-                                
-                                -- Update saved position
-                                if ns.CDMGroups.SaveGroupPosition then
+
+                                -- Save the relocation ONLY for an icon with no
+                                -- record at all (the churn-fix rule): a loser
+                                -- displaced by a race still has a TRUE home in
+                                -- its record, and overwriting it here was
+                                -- another poison mint. The restore passes walk
+                                -- it back to its real home instead.
+                                local hasRecord = ns.CDMGroups.savedPositions
+                                    and ns.CDMGroups.savedPositions[loserCdID] ~= nil
+                                if not hasRecord and ns.CDMGroups.SaveGroupPosition then
                                     ns.CDMGroups.SaveGroupPosition(loserCdID, group.name, newRow, newCol)
-                                else
-                                    -- Fallback: Use GetProfileSavedPositions to ensure correct table
-                                    local profileSavedPositions = ns.CDMGroups.GetProfileSavedPositions and ns.CDMGroups.GetProfileSavedPositions()
-                                    if profileSavedPositions then
-                                        profileSavedPositions[loserCdID] = {
-                                            type = "group",
-                                            target = group.name,
-                                            row = newRow,
-                                            col = newCol,
-                                        }
-                                    end
                                 end
-                                
+
                                 conflictsResolved = conflictsResolved + 1
                             else
-                                -- No slot available even with expansion - make it a free icon
+                                -- Grid genuinely full - eject the loser as a FREE icon
+                                -- beside the group. LIVE-INCIDENT FIX (2026-08-26, the
+                                -- giant Berserking icon): this path was starved by the
+                                -- old expansion for so long that its TrackFreeIcon call
+                                -- still used an ANCIENT signature -- (cdID, frame,
+                                -- entry, x, y) into today's (cdID, x, y, iconSize,
+                                -- frame) -- so the free icon's SIZE received the X
+                                -- OFFSET (~160px, "massive icon mid-screen") and the
+                                -- position received two tables. Every other caller in
+                                -- the addon uses the correct order; this one never ran.
                                 -- Calculate position relative to the group (offset to the right)
                                 local ux, uy = UIParent:GetCenter()
                                 local cx, cy = 0, 0
@@ -882,26 +1157,30 @@ local function ResolveGridConflicts(group)
                                     cx, cy = group.container:GetCenter()
                                 end
                                 local containerW = group.container and group.container:GetWidth() or 100
-                                
+
                                 -- Position to the right of the group container
                                 local freeX = (cx - ux) + containerW / 2 + 50 + (i - 2) * 45
                                 local freeY = cy - uy
-                                
+                                local freeSize = (group.layout and group.layout.iconSize) or 36
+
                                 -- Remove from group
                                 group.members[loserCdID] = nil
-                                
+
                                 -- Create as free icon or update saved position
                                 if loserMember.frame and ns.CDMGroups.TrackFreeIcon then
-                                    ns.CDMGroups.TrackFreeIcon(loserCdID, loserMember.frame, loserMember.entry, freeX, freeY)
-                                else
-                                    -- Fallback: Use GetProfileSavedPositions to ensure correct table
+                                    ns.CDMGroups.TrackFreeIcon(loserCdID, freeX, freeY, freeSize, loserMember.frame)
+                                elseif not (ns.CDMGroups.savedPositions and ns.CDMGroups.savedPositions[loserCdID]) then
+                                    -- frameless loser: persist a free spot ONLY when it has
+                                    -- no record at all (the churn-fix rule -- an existing
+                                    -- record is its true home; overwriting it here would be
+                                    -- another poison mint)
                                     local profileSavedPositions = ns.CDMGroups.GetProfileSavedPositions and ns.CDMGroups.GetProfileSavedPositions()
                                     if profileSavedPositions then
                                         local posData = {
                                             type = "free",
                                             x = freeX,
                                             y = freeY,
-                                            iconSize = group.layout and group.layout.iconSize or 36,
+                                            iconSize = freeSize,
                                         }
                                         profileSavedPositions[loserCdID] = posData
                                         if ns.CDMGroups.SavePositionToSpec then
@@ -909,13 +1188,21 @@ local function ResolveGridConflicts(group)
                                         end
                                     end
                                 end
-                                
+
+                                TracePlacement("CDMGroups.Layout.ResolveGridConflicts.freeIconEject", {
+                                    id = loserCdID,
+                                    group = group.name,
+                                    x = freeX,
+                                    y = freeY,
+                                    iconSize = freeSize,
+                                })
                                 conflictsResolved = conflictsResolved + 1
                             end
                         end
                     end
                 end
             end
+            end -- if not skipConflict
         end
     end
     
@@ -932,6 +1219,12 @@ local function ResolveGridConflicts(group)
         end
     end
     
+    if conflictsResolved > 0 then
+        TracePlacement("CDMGroups.Layout.ResolveGridConflicts", {
+            group = group.name,
+            conflicts = conflictsResolved,
+        })
+    end
     return conflictsResolved
 end
 ns.CDMGroups.ResolveGridConflicts = ResolveGridConflicts

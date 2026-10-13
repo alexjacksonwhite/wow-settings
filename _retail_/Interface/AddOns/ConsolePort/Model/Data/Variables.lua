@@ -362,19 +362,26 @@ db:Register('Variables', CPAPI.Callable({
 		advd = true;
 	};
 	--------------------------------------------------------------------------------------------------------
-	_('Keyboard', INTERFACE_LABEL);
+	_('Modules', SETTING_GROUP_SYSTEM);
 	--------------------------------------------------------------------------------------------------------
-	keyboardEnable = _{Bool(false);
-		name = 'Enable';
-		desc = 'Enables a radial on-screen keyboard that can be used to type messages.';
+	layersTapLatch = _{Bool(false);
+		name = 'Tap to Latch';
+		desc = 'Tapping a modifier latches it until tapped again. Holding always overrides.';
+		advd = true;
+	};
+	layersDoubleBar = _{Bool(false);
+		name = 'Doubled Bar';
+		desc = 'Double tapping a modifier swaps to its own bar, which combines with nothing.';
+		advd = true;
+	};
+	layersOrdered = _{Bool(false);
+		name = 'Modifier Order';
+		desc = 'Pressing Ctrl then Shift is a different layer from Shift then Ctrl.';
+		advd = true;
 	};
 	--------------------------------------------------------------------------------------------------------
 	_('Interface Cursor', INTERFACE_LABEL);
 	--------------------------------------------------------------------------------------------------------
-	UIenableCursor = _{Bool(true);
-		name = ENABLE;
-		desc = 'Enable interface cursor. Disable to use mouse-based interface interaction.';
-	};
 	UIWrapDisable = _{Bool(false);
 		name = 'Disable Wrapping';
 		desc = 'Prevent the cursor from wrapping when navigating.';

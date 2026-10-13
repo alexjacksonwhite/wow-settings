@@ -230,7 +230,9 @@ platerInternal.Auras = {
 }
 Plater.SpellCaches = platerInternal.Auras.spellCaches
 
-local spellBlacklist = { -- some spells just crash PTR clients... add them here
+local spellBlacklist = { -- some spells just crash PTR/beta clients... add them here
+	[255616] = true,
+	[1249911] = true,
 	[1251678] = true,
 	[1251535] = true,
 }
@@ -1118,7 +1120,7 @@ local function getAuraFilters(frameName, actorType, force)
 			end
 
 			if Plater.db.profile.aura_show_defensive_cd and not Plater.db.profile.extra_icon_show_defensive  then
-				if isPlayer then
+				if isPlayer or canAssist then
 					table.insert(pFilters, "BIG_DEFENSIVE")
 					table.insert(pFilters, "EXTERNAL_DEFENSIVE")
 				end
@@ -1486,7 +1488,7 @@ local function initAuraFrame(auraButton, frameName, frameKey, auraContainer)
 		DF:SetFontSize(auraButton.Desc, Plater.db.profile.extra_icon_caster_size)
 		DF:SetFontFace(auraButton.Desc, Plater.db.profile.extra_icon_caster_font)
 		DF:SetFontOutline(auraButton.Desc, "SLUG")
-		auraButton.SetCasterName(auraButton.Desc, false, true)
+		auraButton:SetCasterName(auraButton.Desc, {showRealmName = false, useClassColors = true})
 	end
 
 
@@ -1776,12 +1778,14 @@ function reSkinAuraButtons(auraButtons, options)
 			if auraButton.SetAuraBorder then
 				auraButton:SetAuraBorder(auraButton.Border, options.borderOptions)
 			else
+				auraButton:ClearDispelTypeTextures()
 				auraButton:AddDispelTypeTexture(auraButton.Border, options.borderOptions)
 			end
 		else
 			if auraButton.ClearAuraBorder then
-				auraButton:ClearDispelTypeTextures()
+				auraButton:ClearAuraBorder()
 			else
+				auraButton:ClearDispelTypeTextures()
 			end
 		end
 
@@ -2090,17 +2094,18 @@ function Plater.CreateOrUpdateAuraContainers(unitFrame, unit, forceFull, forceFi
 		end
 
 		-- update
+		local auraActorType = unitFrame.ActorType == "friendlyplayer" and "friendlynpc" or unitFrame.ActorType -- shared friendly filters
 		for _, frameInfo in pairs (auraFramesSetup) do
 			local auraContainer = unitFrame[frameInfo.key]
 			if DB_AURA_ENABLED and unit then
-				local options = getFullAuraOptions(frameInfo.name, frameInfo.key, auraContainer, unitFrame.ActorType, forceFull)
 				if forceFull then
 					forceLayout = true
 					forceFilters = true
 				end
 				--if force or auraContainer.activeUnit ~= unit or (auraContainer.activeOptionsType ~= unitFrame.ActorType) or (auraContainer.activeOptionsIndex ~= options.optionsIndex) then
-				local shouldUpdate = (auraContainer.activeOptionsType ~= unitFrame.ActorType) or (auraContainer.activeOptionsIndex ~= options.optionsIndex)
+				local shouldUpdate = (auraContainer.activeOptionsType ~= auraActorType) or (auraContainer.activeOptionsIndex ~= containerConfigCache.containerFullOptionIndex)
 				if forceFilters or shouldUpdate or forceLayout then
+					local options = getFullAuraOptions(frameInfo.name, frameInfo.key, auraContainer, auraActorType, forceFull) -- only build when needed
 					--if DevTool then DevTool:AddData({stack = debugstack(), force = force, shouldUpdate = shouldUpdate, forceLayout = forceLayout, forceFull = forceFull, active = auraContainer.activeOptionsType, current = unitFrame.ActorType, activeIndex = auraContainer.activeOptionsIndex, currentIndex = options.optionsIndex, options = options}, "Updating: " .. unit .. " - " .. frameInfo.key) end
 					if shouldUpdate or forceLayout then
 						Plater.StartLogPerformanceCore("Plater-Core", "Update", "CreateOrUpdateAuraContainers - updatelayout")
@@ -2155,8 +2160,8 @@ function Plater.CreateOrUpdateAuraContainers(unitFrame, unit, forceFull, forceFi
 						auraContainer.configIndex = containerConfigCache.containerConfigIndex
 					end
 
-					if unitFrame.ActorType then
-						auraContainer.activeOptionsType = unitFrame.ActorType
+					if auraActorType then
+						auraContainer.activeOptionsType = auraActorType
 						auraContainer.activeOptions = options
 						auraContainer.activeOptionsIndex = options.optionsIndex
 						auraContainer.activeUnit = unit

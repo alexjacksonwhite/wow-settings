@@ -1,9 +1,12 @@
 # BigWigs
 
-## [v425.5](https://github.com/BigWigsMods/BigWigs/tree/v425.5) (2026-09-22)
-[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v425.4...v425.5) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
+## [v426.4](https://github.com/BigWigsMods/BigWigs/tree/v426.4) (2026-10-11)
+[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v426.3...v426.4) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
 
-- Core: Fix sounds & colors list not working  
-- Options: Error on duplicate options  
-- Plugins/BossBlock: Add more talking heads  
-- TheVenomousAbyss/Ulatek: Fix Rage phase check  
+- Bump version  
+- Cleanup  
+- Update frFR (#2817)  
+- TheVoidspire/Vorasius: Fix the second slam (#2815)  
+- TheVenomousAbyss/Ulatek: Add initial doomwarden timers before we know its cast order  
+- Plugins/InfoBox: Unregister the timerbar handler on close (#2812)  
+- Update zhCN (#2809)  
