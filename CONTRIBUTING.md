@@ -23,9 +23,14 @@ account it finds, and is POSIX `sh`.
 ./sync.sh push {win|deck|mac}    # repo -> game install
 ```
 
-`push win` copies `SavedVariables` only and never touches `AddOns`; `push deck`
-copies both. Windows addons are therefore owned outside this repo, the Deck's
-come from here. `mac` copies both and skips `Blizzard_*` addon folders, which the Mac install
+Add `--dry` (or `DRY=1` to `make`) to either command to list the files that differ
+between source and destination without copying anything. Under WSL, point
+`WIN_ROOT` at the `/mnt` path: `WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry`.
+
+`--sv-only` and `--addons-only` limit either command to one half. `push win`
+copies `SavedVariables` only unless you pass `--addons-only`, which replaces each
+non-Blizzard addon folder on Windows whole; `push deck` copies both. Windows
+addons are otherwise owned outside this repo, the Deck's come from here. `mac` copies both and skips `Blizzard_*` addon folders, which the Mac install
 lacks, replacing each addon folder whole. Paths are hardcoded at the top of `sync.sh` (`WIN_ROOT`,
 `DECK_ROOT`, `MAC_ROOT`); edit those if an install moves.
 

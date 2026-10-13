@@ -46,9 +46,9 @@ DragonRider_DB = {
 ["groundSkimmingColor"] = {
 ["main"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 0.85,
 ["r"] = 0.45,
+["g"] = 0.85,
+["b"] = 1,
 },
 },
 ["CharSpecLinks"] = {
@@ -58,57 +58,57 @@ DragonRider_DB = {
 ["speedBarColor"] = {
 ["topper"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["spark"] = {
 ["a"] = 0.9,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["over"] = {
 ["a"] = 1,
-["b"] = 0.76,
-["g"] = 0.3,
 ["r"] = 0.66,
+["g"] = 0.3,
+["b"] = 0.76,
 },
 ["vigor"] = {
 ["a"] = 1,
-["b"] = 0.61,
-["g"] = 0.56,
 ["r"] = 0,
+["g"] = 0.56,
+["b"] = 0.61,
 },
 ["footer"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
-},
-["background"] = {
-["a"] = 0.8,
-["b"] = 1,
 ["g"] = 1,
-["r"] = 1,
-},
-["slow"] = {
-["a"] = 1,
-["b"] = 0,
-["g"] = 0.38,
-["r"] = 0.77,
-},
-["cover"] = {
-["a"] = 1,
 ["b"] = 1,
-["g"] = 1,
-["r"] = 1,
 },
 ["tick"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["slow"] = {
+["a"] = 1,
+["r"] = 0.77,
+["g"] = 0.38,
+["b"] = 0,
+},
+["cover"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["background"] = {
+["a"] = 0.8,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 },
 ["sideArtRot"] = 0,
@@ -127,31 +127,109 @@ DragonRider_DB = {
 },
 },
 ["staticChargeHeight"] = 36,
-["toggleFlashProgress"] = true,
+["hasSeenChangelog"] = false,
 ["speedTextColor"] = {
 ["vigor"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["slow"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["over"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 },
-["DynamicFOV"] = true,
+["speedTextFlagThickOutline"] = false,
+["speedTextFlagSlug"] = false,
+["speedTextDecimals"] = 1,
+["vigorBarColor"] = {
+["empty"] = {
+["a"] = 0,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["full"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["spark"] = {
+["a"] = 0.9,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["cover"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["progress"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["background"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["decor"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["flash"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+},
+["showtooltip"] = true,
+["toggleSpeedometer"] = true,
+["staticChargeSpacing"] = 5.5,
+["toggleGroundSkimming"] = true,
+["toggleTopper"] = false,
+["glyphDetector"] = true,
+["sideArtSize"] = 1,
+["toggleFooter"] = false,
+["speedometerPosPoint"] = 1,
+["themeSpeed"] = "Default",
+["staticChargeOffset"] = -10,
+["fadeVigor"] = false,
+["modelTheme"] = "Wind",
+["vigorBarFillDirection"] = "Vertical",
+["speedTextFlagMonochrome"] = false,
+["toggleVigor"] = true,
+["vigorSparkThickness"] = 12,
+["vigorProgressStyle"] = 1,
+["fadeSpeed"] = true,
+["useAccountData"] = true,
+["vigorWrap"] = 6,
+["muteVigorSound"] = false,
+["staticChargeWidth"] = 36,
+["mainFrameSize"] = {
+["height"] = 525,
+["width"] = 550,
+},
+["sideArtPosY"] = -10,
 ["raceData"] = {
-["Danedrad - Sargeras"] = {
-},
 ["Account"] = {
 [2042] = {
 ["score"] = 50.212,
@@ -701,60 +779,60 @@ DragonRider_DB = {
 ["score"] = 51.572,
 ["character"] = "Danedrad - Sargeras",
 },
-[2154] = {
-["score"] = 48.124,
+[3215] = {
+["score"] = 53.521,
 ["character"] = "Danedrad - Sargeras",
 },
-[2193] = {
-["score"] = 73.484,
+[3214] = {
+["score"] = 51.506,
 ["character"] = "Danedrad - Sargeras",
 },
-[2676] = {
-["score"] = 87.964,
+[3126] = {
+["score"] = 37.925,
 ["character"] = "Danedrad - Sargeras",
 },
-[2677] = {
-["score"] = 71.835,
+[3124] = {
+["score"] = 34.55,
 ["character"] = "Danedrad - Sargeras",
 },
-[2687] = {
-["score"] = 64.905,
+[2101] = {
+["score"] = 55.773,
 ["character"] = "Danedrad - Sargeras",
 },
-[2688] = {
-["score"] = 81.684,
+[3121] = {
+["score"] = 30.27,
+["character"] = "Forkebomb - Sargeras",
+},
+[2702] = {
+["score"] = 96.88,
 ["character"] = "Danedrad - Sargeras",
 },
-[2689] = {
-["score"] = 65.592,
+[2703] = {
+["score"] = 96.127,
 ["character"] = "Danedrad - Sargeras",
 },
-[2690] = {
-["score"] = 62.984,
+[2697] = {
+["score"] = 78.969,
 ["character"] = "Danedrad - Sargeras",
 },
-[2691] = {
-["score"] = 58.338,
+[2705] = {
+["score"] = 66.927,
 ["character"] = "Danedrad - Sargeras",
 },
-[2692] = {
-["score"] = 88.018,
+[2699] = {
+["score"] = 70.462,
 ["character"] = "Danedrad - Sargeras",
 },
-[3213] = {
-["score"] = 53.124,
+[2700] = {
+["score"] = 67.327,
 ["character"] = "Danedrad - Sargeras",
 },
-[2693] = {
-["score"] = 63.064,
+[3125] = {
+["score"] = 34.467,
 ["character"] = "Danedrad - Sargeras",
 },
-[2701] = {
-["score"] = 66.831,
-["character"] = "Danedrad - Sargeras",
-},
-[2694] = {
-["score"] = 90.51,
+[2097] = {
+["score"] = 64.192,
 ["character"] = "Danedrad - Sargeras",
 },
 [2696] = {
@@ -767,290 +845,6 @@ DragonRider_DB = {
 },
 [2695] = {
 ["score"] = 93.504,
-["character"] = "Danedrad - Sargeras",
-},
-[2421] = {
-["score"] = 51.724,
-["character"] = "Danedrad - Sargeras",
-},
-[2422] = {
-["score"] = 54.916,
-["character"] = "Danedrad - Sargeras",
-},
-[2423] = {
-["score"] = 42.429,
-["character"] = "Danedrad - Sargeras",
-},
-[2935] = {
-["score"] = 42.662,
-["character"] = "Danedrad - Sargeras",
-},
-[2425] = {
-["score"] = 45.795,
-["character"] = "Danedrad - Sargeras",
-},
-[2426] = {
-["score"] = 49.646,
-["character"] = "Danedrad - Sargeras",
-},
-[2427] = {
-["score"] = 51.815,
-["character"] = "Danedrad - Sargeras",
-},
-[2428] = {
-["score"] = 50.005,
-["character"] = "Danedrad - Sargeras",
-},
-[2940] = {
-["score"] = 57.858,
-["character"] = "Danedrad - Sargeras",
-},
-[2941] = {
-["score"] = 46.239,
-["character"] = "Danedrad - Sargeras",
-},
-[2942] = {
-["score"] = 50.182,
-["character"] = "Danedrad - Sargeras",
-},
-[2994] = {
-["score"] = 60.453,
-["character"] = "Danedrad - Sargeras",
-},
-[2993] = {
-["score"] = 57.67,
-["character"] = "Danedrad - Sargeras",
-},
-[2992] = {
-["score"] = 65.373,
-["character"] = "Danedrad - Sargeras",
-},
-[2991] = {
-["score"] = 48.752,
-["character"] = "Danedrad - Sargeras",
-},
-[2990] = {
-["score"] = 54.559,
-["character"] = "Danedrad - Sargeras",
-},
-[2989] = {
-["score"] = 70.055,
-["character"] = "Danedrad - Sargeras",
-},
-[2988] = {
-["score"] = 64.692,
-["character"] = "Danedrad - Sargeras",
-},
-[2987] = {
-["score"] = 59.821,
-["character"] = "Danedrad - Sargeras",
-},
-[2986] = {
-["score"] = 63.54,
-["character"] = "Danedrad - Sargeras",
-},
-[2985] = {
-["score"] = 50.144,
-["character"] = "Danedrad - Sargeras",
-},
-[2984] = {
-["score"] = 53.753,
-["character"] = "Danedrad - Sargeras",
-},
-[2983] = {
-["score"] = 72.929,
-["character"] = "Danedrad - Sargeras",
-},
-[2982] = {
-["score"] = 60.634,
-["character"] = "Danedrad - Sargeras",
-},
-[2981] = {
-["score"] = 55.895,
-["character"] = "Danedrad - Sargeras",
-},
-[2980] = {
-["score"] = 63.677,
-["character"] = "Danedrad - Sargeras",
-},
-[2468] = {
-["score"] = 62.714,
-["character"] = "Danedrad - Sargeras",
-},
-[2978] = {
-["score"] = 52.87,
-["character"] = "Danedrad - Sargeras",
-},
-[2977] = {
-["score"] = 66.567,
-["character"] = "Danedrad - Sargeras",
-},
-[2976] = {
-["score"] = 49.934,
-["character"] = "Danedrad - Sargeras",
-},
-[2464] = {
-["score"] = 56.111,
-["character"] = "Danedrad - Sargeras",
-},
-[2974] = {
-["score"] = 55.542,
-["character"] = "Danedrad - Sargeras",
-},
-[2973] = {
-["score"] = 60.612,
-["character"] = "Danedrad - Sargeras",
-},
-[2972] = {
-["score"] = 60.477,
-["character"] = "Danedrad - Sargeras",
-},
-[2971] = {
-["score"] = 61.283,
-["character"] = "Danedrad - Sargeras",
-},
-[2970] = {
-["score"] = 49.987,
-["character"] = "Danedrad - Sargeras",
-},
-[2969] = {
-["score"] = 67.219,
-["character"] = "Danedrad - Sargeras",
-},
-[2968] = {
-["score"] = 51.992,
-["character"] = "Danedrad - Sargeras",
-},
-[2967] = {
-["score"] = 60.221,
-["character"] = "Danedrad - Sargeras",
-},
-[2966] = {
-["score"] = 56.568,
-["character"] = "Danedrad - Sargeras",
-},
-[2965] = {
-["score"] = 60.275,
-["character"] = "Danedrad - Sargeras",
-},
-[2964] = {
-["score"] = 48.874,
-["character"] = "Danedrad - Sargeras",
-},
-[2963] = {
-["score"] = 67.264,
-["character"] = "Danedrad - Sargeras",
-},
-[2962] = {
-["score"] = 48.752,
-["character"] = "Danedrad - Sargeras",
-},
-[2961] = {
-["score"] = 55.468,
-["character"] = "Danedrad - Sargeras",
-},
-[2960] = {
-["score"] = 56.756,
-["character"] = "Danedrad - Sargeras",
-},
-[2959] = {
-["score"] = 62.445,
-["character"] = "Danedrad - Sargeras",
-},
-[2958] = {
-["score"] = 69.816,
-["character"] = "Danedrad - Sargeras",
-},
-[2957] = {
-["score"] = 41.316,
-["character"] = "Danedrad - Sargeras",
-},
-[2956] = {
-["score"] = 56.31,
-["character"] = "Danedrad - Sargeras",
-},
-[2955] = {
-["score"] = 52.835,
-["character"] = "Danedrad - Sargeras",
-},
-[2954] = {
-["score"] = 51.223,
-["character"] = "Danedrad - Sargeras",
-},
-[2953] = {
-["score"] = 45.772,
-["character"] = "Danedrad - Sargeras",
-},
-[2441] = {
-["score"] = 46.561,
-["character"] = "Danedrad - Sargeras",
-},
-[2440] = {
-["score"] = 45.296,
-["character"] = "Danedrad - Sargeras",
-},
-[2950] = {
-["score"] = 55.194,
-["character"] = "Danedrad - Sargeras",
-},
-[2943] = {
-["score"] = 49.678,
-["character"] = "Danedrad - Sargeras",
-},
-[2948] = {
-["score"] = 52.404,
-["character"] = "Danedrad - Sargeras",
-},
-[2436] = {
-["score"] = 41.803,
-["character"] = "Danedrad - Sargeras",
-},
-[2435] = {
-["score"] = 39.504,
-["character"] = "Danedrad - Sargeras",
-},
-[2434] = {
-["score"] = 68.99,
-["character"] = "Danedrad - Sargeras",
-},
-[2433] = {
-["score"] = 63.021,
-["character"] = "Danedrad - Sargeras",
-},
-[2923] = {
-["score"] = 39.361,
-["character"] = "Danedrad - Sargeras",
-},
-[2924] = {
-["score"] = 56.974,
-["character"] = "Earthenussy - Sargeras",
-},
-[2925] = {
-["score"] = 52.715,
-["character"] = "Danedrad - Sargeras",
-},
-[2926] = {
-["score"] = 59.44,
-["character"] = "Danedrad - Sargeras",
-},
-[2927] = {
-["score"] = 66.546,
-["character"] = "Danedrad - Sargeras",
-},
-[2928] = {
-["score"] = 58.65,
-["character"] = "Danedrad - Sargeras",
-},
-[2929] = {
-["score"] = 41.158,
-["character"] = "Danedrad - Sargeras",
-},
-[2930] = {
-["score"] = 59.626,
-["character"] = "Danedrad - Sargeras",
-},
-[2931] = {
-["score"] = 50.556,
 ["character"] = "Danedrad - Sargeras",
 },
 [2932] = {
@@ -1097,212 +891,496 @@ DragonRider_DB = {
 ["score"] = 57.076,
 ["character"] = "Danedrad - Sargeras",
 },
-[2432] = {
-["score"] = 55.686,
-["character"] = "Danedrad - Sargeras",
-},
-[2944] = {
-["score"] = 53.873,
-["character"] = "Danedrad - Sargeras",
-},
-[2945] = {
-["score"] = 42.174,
-["character"] = "Danedrad - Sargeras",
-},
-[2946] = {
-["score"] = 69.45,
-["character"] = "Danedrad - Sargeras",
-},
-[2947] = {
-["score"] = 48.357,
-["character"] = "Danedrad - Sargeras",
-},
-[2437] = {
-["score"] = 45.424,
-["character"] = "Danedrad - Sargeras",
-},
-[2949] = {
-["score"] = 50.718,
-["character"] = "Danedrad - Sargeras",
-},
-[2439] = {
-["score"] = 49.218,
-["character"] = "Danedrad - Sargeras",
-},
-[2951] = {
-["score"] = 39.547,
-["character"] = "Danedrad - Sargeras",
-},
-[2952] = {
-["score"] = 70.455,
-["character"] = "Danedrad - Sargeras",
-},
-[2442] = {
-["score"] = 45.659,
-["character"] = "Danedrad - Sargeras",
-},
-[2443] = {
-["score"] = 47.289,
-["character"] = "Danedrad - Sargeras",
-},
-[2444] = {
-["score"] = 60.396,
-["character"] = "Danedrad - Sargeras",
-},
-[2445] = {
-["score"] = 57.345,
-["character"] = "Danedrad - Sargeras",
-},
-[2446] = {
-["score"] = 19.54,
-["character"] = "Danedrad - Sargeras",
-},
-[2447] = {
-["score"] = 21.999,
-["character"] = "Danedrad - Sargeras",
-},
-[2448] = {
-["score"] = 45.799,
-["character"] = "Danedrad - Sargeras",
-},
-[2449] = {
-["score"] = 47.082,
-["character"] = "Danedrad - Sargeras",
-},
-[2450] = {
-["score"] = 65.759,
-["character"] = "Danedrad - Sargeras",
-},
-[2451] = {
-["score"] = 65.323,
-["character"] = "Danedrad - Sargeras",
-},
-[2452] = {
-["score"] = 53.811,
-["character"] = "Danedrad - Sargeras",
-},
-[2453] = {
-["score"] = 53.262,
-["character"] = "Danedrad - Sargeras",
-},
-[2454] = {
-["score"] = 61.508,
-["character"] = "Danedrad - Sargeras",
-},
-[2455] = {
-["score"] = 57.889,
-["character"] = "Danedrad - Sargeras",
-},
-[2456] = {
-["score"] = 73.488,
-["character"] = "Danedrad - Sargeras",
-},
-[2457] = {
-["score"] = 71.648,
-["character"] = "Danedrad - Sargeras",
-},
-[2458] = {
-["score"] = 81.167,
-["character"] = "Danedrad - Sargeras",
-},
-[2459] = {
-["score"] = 81.702,
-["character"] = "Danedrad - Sargeras",
-},
-[2460] = {
-["score"] = 85.245,
-["character"] = "Danedrad - Sargeras",
-},
-[2461] = {
-["score"] = 86.472,
-["character"] = "Danedrad - Sargeras",
-},
-[2462] = {
-["score"] = 43.626,
-["character"] = "Danedrad - Sargeras",
-},
-[2463] = {
-["score"] = 45.267,
-["character"] = "Danedrad - Sargeras",
-},
-[2975] = {
-["score"] = 70.867,
-["character"] = "Danedrad - Sargeras",
-},
-[2465] = {
-["score"] = 60.736,
-["character"] = "Danedrad - Sargeras",
-},
-[2466] = {
-["score"] = 78.052,
-["character"] = "Danedrad - Sargeras",
-},
-[2467] = {
-["score"] = 74.642,
-["character"] = "Danedrad - Sargeras",
-},
-[2979] = {
-["score"] = 47.875,
-["character"] = "Danedrad - Sargeras",
-},
-[2469] = {
-["score"] = 60.196,
-["character"] = "Danedrad - Sargeras",
-},
-[2470] = {
-["score"] = 59.523,
-["character"] = "Danedrad - Sargeras",
-},
-[2471] = {
-["score"] = 58.314,
-["character"] = "Danedrad - Sargeras",
-},
-[2472] = {
-["score"] = 50.801,
-["character"] = "Danedrad - Sargeras",
-},
-[2473] = {
-["score"] = 49.524,
-["character"] = "Danedrad - Sargeras",
-},
-[2474] = {
-["score"] = 40.317,
-["character"] = "Danedrad - Sargeras",
-},
-[2475] = {
-["score"] = 40.029,
-["character"] = "Danedrad - Sargeras",
-},
-[2476] = {
-["score"] = 46.015,
-["character"] = "Danedrad - Sargeras",
-},
-[2477] = {
-["score"] = 47.181,
-["character"] = "Danedrad - Sargeras",
-},
-[2478] = {
-["score"] = 48.225,
-["character"] = "Danedrad - Sargeras",
-},
-[2479] = {
-["score"] = 50.395,
-["character"] = "Danedrad - Sargeras",
-},
-[2480] = {
-["score"] = 64.75,
-["character"] = "Danedrad - Sargeras",
-},
-[2481] = {
-["score"] = 64.655,
+[2483] = {
+["score"] = 50.197,
 ["character"] = "Danedrad - Sargeras",
 },
 [2482] = {
 ["score"] = 51.491,
 ["character"] = "Danedrad - Sargeras",
 },
-[2483] = {
-["score"] = 50.197,
+[2481] = {
+["score"] = 64.655,
+["character"] = "Danedrad - Sargeras",
+},
+[2480] = {
+["score"] = 64.75,
+["character"] = "Danedrad - Sargeras",
+},
+[2479] = {
+["score"] = 50.395,
+["character"] = "Danedrad - Sargeras",
+},
+[2478] = {
+["score"] = 48.225,
+["character"] = "Danedrad - Sargeras",
+},
+[2477] = {
+["score"] = 47.181,
+["character"] = "Danedrad - Sargeras",
+},
+[2476] = {
+["score"] = 46.015,
+["character"] = "Danedrad - Sargeras",
+},
+[2475] = {
+["score"] = 40.029,
+["character"] = "Danedrad - Sargeras",
+},
+[2474] = {
+["score"] = 40.317,
+["character"] = "Danedrad - Sargeras",
+},
+[2473] = {
+["score"] = 49.524,
+["character"] = "Danedrad - Sargeras",
+},
+[2472] = {
+["score"] = 50.801,
+["character"] = "Danedrad - Sargeras",
+},
+[2471] = {
+["score"] = 58.314,
+["character"] = "Danedrad - Sargeras",
+},
+[2470] = {
+["score"] = 59.523,
+["character"] = "Danedrad - Sargeras",
+},
+[2469] = {
+["score"] = 60.196,
+["character"] = "Danedrad - Sargeras",
+},
+[2979] = {
+["score"] = 47.875,
+["character"] = "Danedrad - Sargeras",
+},
+[2467] = {
+["score"] = 74.642,
+["character"] = "Danedrad - Sargeras",
+},
+[2466] = {
+["score"] = 78.052,
+["character"] = "Danedrad - Sargeras",
+},
+[2465] = {
+["score"] = 60.736,
+["character"] = "Danedrad - Sargeras",
+},
+[2975] = {
+["score"] = 70.867,
+["character"] = "Danedrad - Sargeras",
+},
+[2463] = {
+["score"] = 45.267,
+["character"] = "Danedrad - Sargeras",
+},
+[2462] = {
+["score"] = 43.626,
+["character"] = "Danedrad - Sargeras",
+},
+[2461] = {
+["score"] = 86.472,
+["character"] = "Danedrad - Sargeras",
+},
+[2460] = {
+["score"] = 85.245,
+["character"] = "Danedrad - Sargeras",
+},
+[2459] = {
+["score"] = 81.702,
+["character"] = "Danedrad - Sargeras",
+},
+[2458] = {
+["score"] = 81.167,
+["character"] = "Danedrad - Sargeras",
+},
+[2457] = {
+["score"] = 71.648,
+["character"] = "Danedrad - Sargeras",
+},
+[2456] = {
+["score"] = 73.488,
+["character"] = "Danedrad - Sargeras",
+},
+[2455] = {
+["score"] = 57.889,
+["character"] = "Danedrad - Sargeras",
+},
+[2454] = {
+["score"] = 61.508,
+["character"] = "Danedrad - Sargeras",
+},
+[2453] = {
+["score"] = 53.262,
+["character"] = "Danedrad - Sargeras",
+},
+[2452] = {
+["score"] = 53.811,
+["character"] = "Danedrad - Sargeras",
+},
+[2451] = {
+["score"] = 65.323,
+["character"] = "Danedrad - Sargeras",
+},
+[2450] = {
+["score"] = 65.759,
+["character"] = "Danedrad - Sargeras",
+},
+[2449] = {
+["score"] = 47.082,
+["character"] = "Danedrad - Sargeras",
+},
+[2448] = {
+["score"] = 45.799,
+["character"] = "Danedrad - Sargeras",
+},
+[2447] = {
+["score"] = 21.999,
+["character"] = "Danedrad - Sargeras",
+},
+[2446] = {
+["score"] = 19.54,
+["character"] = "Danedrad - Sargeras",
+},
+[2445] = {
+["score"] = 57.345,
+["character"] = "Danedrad - Sargeras",
+},
+[2444] = {
+["score"] = 60.396,
+["character"] = "Danedrad - Sargeras",
+},
+[2443] = {
+["score"] = 47.289,
+["character"] = "Danedrad - Sargeras",
+},
+[2442] = {
+["score"] = 45.659,
+["character"] = "Danedrad - Sargeras",
+},
+[2952] = {
+["score"] = 70.455,
+["character"] = "Danedrad - Sargeras",
+},
+[2951] = {
+["score"] = 39.547,
+["character"] = "Danedrad - Sargeras",
+},
+[2439] = {
+["score"] = 49.218,
+["character"] = "Danedrad - Sargeras",
+},
+[2432] = {
+["score"] = 55.686,
+["character"] = "Danedrad - Sargeras",
+},
+[2437] = {
+["score"] = 45.424,
+["character"] = "Danedrad - Sargeras",
+},
+[2947] = {
+["score"] = 48.357,
+["character"] = "Danedrad - Sargeras",
+},
+[2946] = {
+["score"] = 69.45,
+["character"] = "Danedrad - Sargeras",
+},
+[2945] = {
+["score"] = 42.174,
+["character"] = "Danedrad - Sargeras",
+},
+[2944] = {
+["score"] = 53.873,
+["character"] = "Danedrad - Sargeras",
+},
+[2923] = {
+["score"] = 39.361,
+["character"] = "Danedrad - Sargeras",
+},
+[2924] = {
+["score"] = 56.974,
+["character"] = "Earthenussy - Sargeras",
+},
+[2925] = {
+["score"] = 52.715,
+["character"] = "Danedrad - Sargeras",
+},
+[2926] = {
+["score"] = 59.44,
+["character"] = "Danedrad - Sargeras",
+},
+[2927] = {
+["score"] = 66.546,
+["character"] = "Danedrad - Sargeras",
+},
+[2928] = {
+["score"] = 58.65,
+["character"] = "Danedrad - Sargeras",
+},
+[2929] = {
+["score"] = 41.158,
+["character"] = "Danedrad - Sargeras",
+},
+[2930] = {
+["score"] = 59.626,
+["character"] = "Danedrad - Sargeras",
+},
+[2931] = {
+["score"] = 50.556,
+["character"] = "Danedrad - Sargeras",
+},
+[2421] = {
+["score"] = 51.724,
+["character"] = "Danedrad - Sargeras",
+},
+[2422] = {
+["score"] = 54.916,
+["character"] = "Danedrad - Sargeras",
+},
+[2423] = {
+["score"] = 42.429,
+["character"] = "Danedrad - Sargeras",
+},
+[2935] = {
+["score"] = 42.662,
+["character"] = "Danedrad - Sargeras",
+},
+[2425] = {
+["score"] = 45.795,
+["character"] = "Danedrad - Sargeras",
+},
+[2426] = {
+["score"] = 49.646,
+["character"] = "Danedrad - Sargeras",
+},
+[2427] = {
+["score"] = 51.815,
+["character"] = "Danedrad - Sargeras",
+},
+[2428] = {
+["score"] = 50.005,
+["character"] = "Danedrad - Sargeras",
+},
+[2940] = {
+["score"] = 57.858,
+["character"] = "Danedrad - Sargeras",
+},
+[2941] = {
+["score"] = 46.239,
+["character"] = "Danedrad - Sargeras",
+},
+[2942] = {
+["score"] = 50.182,
+["character"] = "Danedrad - Sargeras",
+},
+[2943] = {
+["score"] = 49.678,
+["character"] = "Danedrad - Sargeras",
+},
+[2433] = {
+["score"] = 63.021,
+["character"] = "Danedrad - Sargeras",
+},
+[2434] = {
+["score"] = 68.99,
+["character"] = "Danedrad - Sargeras",
+},
+[2435] = {
+["score"] = 39.504,
+["character"] = "Danedrad - Sargeras",
+},
+[2436] = {
+["score"] = 41.803,
+["character"] = "Danedrad - Sargeras",
+},
+[2948] = {
+["score"] = 52.404,
+["character"] = "Danedrad - Sargeras",
+},
+[2949] = {
+["score"] = 50.718,
+["character"] = "Danedrad - Sargeras",
+},
+[2950] = {
+["score"] = 55.194,
+["character"] = "Danedrad - Sargeras",
+},
+[2440] = {
+["score"] = 45.296,
+["character"] = "Danedrad - Sargeras",
+},
+[2441] = {
+["score"] = 46.561,
+["character"] = "Danedrad - Sargeras",
+},
+[2953] = {
+["score"] = 45.772,
+["character"] = "Danedrad - Sargeras",
+},
+[2954] = {
+["score"] = 51.223,
+["character"] = "Danedrad - Sargeras",
+},
+[2955] = {
+["score"] = 52.835,
+["character"] = "Danedrad - Sargeras",
+},
+[2956] = {
+["score"] = 56.31,
+["character"] = "Danedrad - Sargeras",
+},
+[2957] = {
+["score"] = 41.316,
+["character"] = "Danedrad - Sargeras",
+},
+[2958] = {
+["score"] = 69.816,
+["character"] = "Danedrad - Sargeras",
+},
+[2959] = {
+["score"] = 62.445,
+["character"] = "Danedrad - Sargeras",
+},
+[2960] = {
+["score"] = 56.756,
+["character"] = "Danedrad - Sargeras",
+},
+[2961] = {
+["score"] = 55.468,
+["character"] = "Danedrad - Sargeras",
+},
+[2962] = {
+["score"] = 48.752,
+["character"] = "Danedrad - Sargeras",
+},
+[2963] = {
+["score"] = 67.264,
+["character"] = "Danedrad - Sargeras",
+},
+[2964] = {
+["score"] = 48.874,
+["character"] = "Danedrad - Sargeras",
+},
+[2965] = {
+["score"] = 60.275,
+["character"] = "Danedrad - Sargeras",
+},
+[2966] = {
+["score"] = 56.568,
+["character"] = "Danedrad - Sargeras",
+},
+[2967] = {
+["score"] = 60.221,
+["character"] = "Danedrad - Sargeras",
+},
+[2968] = {
+["score"] = 51.992,
+["character"] = "Danedrad - Sargeras",
+},
+[2969] = {
+["score"] = 67.219,
+["character"] = "Danedrad - Sargeras",
+},
+[2970] = {
+["score"] = 49.987,
+["character"] = "Danedrad - Sargeras",
+},
+[2971] = {
+["score"] = 61.283,
+["character"] = "Danedrad - Sargeras",
+},
+[2972] = {
+["score"] = 60.477,
+["character"] = "Danedrad - Sargeras",
+},
+[2973] = {
+["score"] = 60.612,
+["character"] = "Danedrad - Sargeras",
+},
+[2974] = {
+["score"] = 55.542,
+["character"] = "Danedrad - Sargeras",
+},
+[2464] = {
+["score"] = 56.111,
+["character"] = "Danedrad - Sargeras",
+},
+[2976] = {
+["score"] = 49.934,
+["character"] = "Danedrad - Sargeras",
+},
+[2977] = {
+["score"] = 66.567,
+["character"] = "Danedrad - Sargeras",
+},
+[2978] = {
+["score"] = 52.87,
+["character"] = "Danedrad - Sargeras",
+},
+[2468] = {
+["score"] = 62.714,
+["character"] = "Danedrad - Sargeras",
+},
+[2980] = {
+["score"] = 63.677,
+["character"] = "Danedrad - Sargeras",
+},
+[2981] = {
+["score"] = 55.895,
+["character"] = "Danedrad - Sargeras",
+},
+[2982] = {
+["score"] = 60.634,
+["character"] = "Danedrad - Sargeras",
+},
+[2983] = {
+["score"] = 72.929,
+["character"] = "Danedrad - Sargeras",
+},
+[2984] = {
+["score"] = 53.753,
+["character"] = "Danedrad - Sargeras",
+},
+[2985] = {
+["score"] = 50.144,
+["character"] = "Danedrad - Sargeras",
+},
+[2986] = {
+["score"] = 63.54,
+["character"] = "Danedrad - Sargeras",
+},
+[2987] = {
+["score"] = 59.821,
+["character"] = "Danedrad - Sargeras",
+},
+[2988] = {
+["score"] = 64.692,
+["character"] = "Danedrad - Sargeras",
+},
+[2989] = {
+["score"] = 70.055,
+["character"] = "Danedrad - Sargeras",
+},
+[2990] = {
+["score"] = 54.559,
+["character"] = "Danedrad - Sargeras",
+},
+[2991] = {
+["score"] = 48.752,
+["character"] = "Danedrad - Sargeras",
+},
+[2992] = {
+["score"] = 65.373,
+["character"] = "Danedrad - Sargeras",
+},
+[2993] = {
+["score"] = 57.67,
+["character"] = "Danedrad - Sargeras",
+},
+[2994] = {
+["score"] = 60.453,
 ["character"] = "Danedrad - Sargeras",
 },
 [2484] = {
@@ -1361,144 +1439,66 @@ DragonRider_DB = {
 ["score"] = 64.932,
 ["character"] = "Danedrad - Sargeras",
 },
-[2097] = {
-["score"] = 64.192,
+[2694] = {
+["score"] = 90.51,
 ["character"] = "Danedrad - Sargeras",
 },
-[3125] = {
-["score"] = 34.467,
+[2701] = {
+["score"] = 66.831,
 ["character"] = "Danedrad - Sargeras",
 },
-[2700] = {
-["score"] = 67.327,
+[2693] = {
+["score"] = 63.064,
 ["character"] = "Danedrad - Sargeras",
 },
-[2699] = {
-["score"] = 70.462,
+[3213] = {
+["score"] = 53.124,
 ["character"] = "Danedrad - Sargeras",
 },
-[2705] = {
-["score"] = 66.927,
+[2692] = {
+["score"] = 88.018,
 ["character"] = "Danedrad - Sargeras",
 },
-[2697] = {
-["score"] = 78.969,
+[2691] = {
+["score"] = 58.338,
 ["character"] = "Danedrad - Sargeras",
 },
-[2703] = {
-["score"] = 96.127,
+[2690] = {
+["score"] = 62.984,
 ["character"] = "Danedrad - Sargeras",
 },
-[2702] = {
-["score"] = 96.88,
+[2689] = {
+["score"] = 65.592,
 ["character"] = "Danedrad - Sargeras",
 },
-[3121] = {
-["score"] = 30.27,
-["character"] = "Forkebomb - Sargeras",
-},
-[2101] = {
-["score"] = 55.773,
+[2688] = {
+["score"] = 81.684,
 ["character"] = "Danedrad - Sargeras",
 },
-[3124] = {
-["score"] = 34.55,
+[2687] = {
+["score"] = 64.905,
 ["character"] = "Danedrad - Sargeras",
 },
-[3126] = {
-["score"] = 37.925,
+[2677] = {
+["score"] = 71.835,
 ["character"] = "Danedrad - Sargeras",
 },
-[3214] = {
-["score"] = 51.506,
+[2676] = {
+["score"] = 87.964,
 ["character"] = "Danedrad - Sargeras",
 },
-[3215] = {
-["score"] = 53.521,
+[2193] = {
+["score"] = 73.484,
+["character"] = "Danedrad - Sargeras",
+},
+[2154] = {
+["score"] = 48.124,
 ["character"] = "Danedrad - Sargeras",
 },
 },
-},
-["sideArtPosY"] = -10,
-["vigorBarColor"] = {
-["background"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["decor"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["spark"] = {
-["a"] = 0.9,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["cover"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["progress"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["empty"] = {
-["a"] = 0,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["full"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["flash"] = {
-["a"] = 1,
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
+["Danedrad - Sargeras"] = {
 },
 },
-["mainFrameSize"] = {
-["height"] = 525,
-["width"] = 550,
-},
-["staticChargeWidth"] = 36,
-["muteVigorSound"] = false,
-["toggleGroundSkimming"] = true,
-["vigorWrap"] = 6,
-["glyphDetector"] = true,
-["sideArtSize"] = 1,
-["useAccountData"] = true,
-["speedometerPosPoint"] = 1,
-["themeSpeed"] = "Default",
-["staticChargeOffset"] = -10,
-["fadeSpeed"] = true,
-["modelTheme"] = "Wind",
-["vigorBarFillDirection"] = "Vertical",
-["toggleVigor"] = true,
-["speedTextFlagMonochrome"] = false,
-["vigorSparkThickness"] = 12,
-["vigorProgressStyle"] = 1,
-["fadeVigor"] = false,
-["toggleFooter"] = false,
-["toggleTopper"] = false,
-["staticChargeSpacing"] = 5.5,
-["toggleSpeedometer"] = true,
-["showtooltip"] = true,
-["speedTextDecimals"] = 1,
-["speedTextFlagSlug"] = false,
-["speedTextFlagThickOutline"] = false,
-["hasSeenChangelog"] = false,
+["DynamicFOV"] = true,
+["toggleFlashProgress"] = true,
 }

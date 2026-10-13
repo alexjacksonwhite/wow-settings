@@ -37,25 +37,25 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 ["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
 ["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
 ["Questcomp - Sargeras"] = "Questcomp - Sargeras",
-["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
-["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
 ["Daneling - Turalyon"] = "Daneling - Turalyon",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Umknowm - Sargeras"] = "Umknowm - Sargeras",
 ["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
-["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
-["Swogranka - Sargeras"] = "Swogranka - Sargeras",
-["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
 },
 ["profiles"] = {
 ["Edgedrad - Turalyon"] = {
@@ -95,10 +95,10 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 ["Danedred - Sargeras"] = {
 },
 ["Ratdrad - Sargeras"] = {
-["show_treasure"] = false,
 ["achievementsHidden"] = {
 [7284] = false,
 },
+["show_treasure"] = false,
 },
 ["Releyna - Turalyon"] = {
 },
@@ -116,21 +116,21 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 },
 ["Euclid - Sargeras"] = {
 },
-["Auraeaa - Sargeras"] = {
+["Awwuugaa - Sargeras"] = {
 },
 ["Hoofboy - Turalyon"] = {
 },
 ["Questcomp - Sargeras"] = {
 },
-["Jessgemstone - Sargeras"] = {
+["Swogranka - Sargeras"] = {
 },
-["Flexxican - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
 },
-["Supadane - Turalyon"] = {
+["Earthenussy - Sargeras"] = {
 },
-["Meatballdrad - Sargeras"] = {
+["Danerecipes - Sargeras"] = {
 },
-["Gimmemounta - Sargeras"] = {
+["Yojimbosun - Turalyon"] = {
 },
 ["Daneling - Turalyon"] = {
 },
@@ -142,17 +142,17 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 },
 ["Hagdrad - Sargeras"] = {
 },
-["Yojimbosun - Turalyon"] = {
+["Gimmemounta - Sargeras"] = {
 },
-["Danerecipes - Sargeras"] = {
+["Meatballdrad - Sargeras"] = {
 },
-["Earthenussy - Sargeras"] = {
+["Supadane - Turalyon"] = {
 },
-["Edgemasters - Sargeras"] = {
+["Flexxican - Sargeras"] = {
 },
-["Swogranka - Sargeras"] = {
+["Jessgemstone - Sargeras"] = {
 },
-["Awwuugaa - Sargeras"] = {
+["Auraeaa - Sargeras"] = {
 },
 },
 }

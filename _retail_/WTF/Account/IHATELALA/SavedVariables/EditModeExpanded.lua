@@ -14,11 +14,11 @@ EditModeExpandedADB = {
 ["Claudeform - Turalyon"] = "Claudeform - Turalyon",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
 ["Helkeira - Sargeras"] = "Helkeira - Sargeras",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
 ["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
-["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
 },
 ["global"] = {
 ["PetActionBar"] = {
@@ -33,7 +33,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -45,7 +45,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -53,7 +53,7 @@ EditModeExpandedADB = {
 },
 ["VigorBar"] = {
 ["profiles"] = {
-["1-global"] = {
+["0-Modern"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 399.5000305175781,
 ["settings"] = {
@@ -63,8 +63,8 @@ EditModeExpandedADB = {
 },
 },
 ["defaultX"] = 991.1666870117188,
-["x"] = 896.9996948242188,
-["y"] = 1076.166748046875,
+["x"] = 991.1666870117188,
+["y"] = 399.5000305175781,
 ["enabled"] = true,
 ["clamped"] = 1,
 },
@@ -79,11 +79,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 991.1666870117188,
 ["x"] = 991.1666870117188,
-["y"] = 399.5000305175781,
 ["enabled"] = true,
+["y"] = 399.5000305175781,
 ["clamped"] = 1,
 },
-["0-Modern"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 399.5000305175781,
 ["settings"] = {
@@ -93,9 +93,9 @@ EditModeExpandedADB = {
 },
 },
 ["defaultX"] = 991.1666870117188,
-["x"] = 991.1666870117188,
+["x"] = 896.9996948242188,
 ["enabled"] = true,
-["y"] = 399.5000305175781,
+["y"] = 1076.166748046875,
 ["clamped"] = 1,
 },
 },
@@ -112,7 +112,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -124,7 +124,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -144,11 +144,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 938.6666870117188,
 ["x"] = 938.6666870117188,
-["y"] = 349.0000305175781,
 ["enabled"] = false,
+["y"] = 349.0000305175781,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 349.0000305175781,
 ["settings"] = {
@@ -171,11 +171,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 938.6666870117188,
 ["x"] = 938.6666870117188,
-["enabled"] = false,
 ["y"] = 366.9999694824219,
+["enabled"] = false,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 349.0000305175781,
 ["settings"] = {
@@ -204,21 +204,6 @@ EditModeExpandedADB = {
 },
 ["enabled"] = true,
 },
-["0-Modern"] = {
-["defaultScale"] = 1,
-["x"] = 622.6666870117188,
-["settings"] = {
-[17] = {
-["AnchorToDropdown"] = {
-},
-},
-[12] = {
-},
-},
-["y"] = 244.9999847412109,
-["enabled"] = true,
-["clamped"] = 1,
-},
 ["1-global"] = {
 ["defaultScale"] = 1,
 ["x"] = 732.1837768554688,
@@ -232,6 +217,21 @@ EditModeExpandedADB = {
 },
 ["enabled"] = false,
 ["y"] = 319.8666381835938,
+["clamped"] = 1,
+},
+["0-Modern"] = {
+["defaultScale"] = 1,
+["x"] = 622.6666870117188,
+["settings"] = {
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+[12] = {
+},
+},
+["y"] = 244.9999847412109,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 },
@@ -248,7 +248,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -260,7 +260,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -282,7 +282,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -300,7 +300,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -338,7 +338,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["y"] = 96,
 ["x"] = 397.6666870117188,
 ["settings"] = {
@@ -362,7 +362,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["y"] = 96,
 ["x"] = 397.6666870117188,
 ["settings"] = {
@@ -376,6 +376,19 @@ EditModeExpandedADB = {
 },
 ["SoulShards"] = {
 ["profiles"] = {
+["0-Modern"] = {
+["defaultScale"] = 1,
+["defaultY"] = 277,
+["settings"] = {
+[12] = {
+},
+},
+["defaultX"] = 678.166748046875,
+["x"] = 678.166748046875,
+["y"] = 277,
+["enabled"] = true,
+["clamped"] = 1,
+},
 ["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 330.1999816894531,
@@ -389,21 +402,8 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 710.816650390625,
 ["x"] = 710.816650390625,
+["enabled"] = true,
 ["y"] = 330.1999816894531,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["0-Modern"] = {
-["defaultScale"] = 1,
-["defaultY"] = 277,
-["settings"] = {
-[12] = {
-},
-},
-["defaultX"] = 678.166748046875,
-["x"] = 678.166748046875,
-["enabled"] = true,
-["y"] = 277,
 ["clamped"] = 1,
 },
 },
@@ -422,7 +422,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["y"] = 1181.000122070313,
 ["x"] = 781.166748046875,
 ["settings"] = {
@@ -438,7 +438,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["y"] = 1181.000122070313,
 ["x"] = 781.166748046875,
 ["settings"] = {
@@ -462,13 +462,13 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 0,
 ["HidePermanently"] = 0,
 ["HideIcons"] = 0,
-["HideLevel"] = 1,
+["HideLevel"] = 0,
 },
 [14] = 0,
 },
@@ -485,13 +485,13 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 0,
 ["HidePermanently"] = 0,
 ["HideIcons"] = 0,
-["HideLevel"] = 0,
+["HideLevel"] = 1,
 },
 [14] = 0,
 },
@@ -512,16 +512,16 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 858.666748046875,
 ["x"] = 858.666748046875,
-["y"] = 451,
 ["enabled"] = true,
+["y"] = 451,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1,
-["defaultY"] = 301.3999633789063,
+["defaultY"] = 355.1999816894531,
 ["settings"] = {
 },
-["defaultX"] = 785.0289306640625,
+["defaultX"] = 815.7667236328125,
 ["x"] = 956.0166625976562,
 ["y"] = 355.1999816894531,
 ["enabled"] = true,
@@ -539,16 +539,16 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 751.666748046875,
 ["x"] = 751.666748046875,
-["enabled"] = true,
 ["y"] = 272,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 355.1999816894531,
 ["settings"] = {
 },
-["defaultX"] = 815.7667236328125,
+["defaultX"] = 787.716796875,
 ["x"] = 956.0166625976562,
 ["enabled"] = true,
 ["y"] = 355.1999816894531,
@@ -572,7 +572,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -590,7 +590,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -600,15 +600,15 @@ EditModeExpandedADB = {
 },
 ["ArcaneCharges"] = {
 ["profiles"] = {
-["1-global"] = {
+["0-Modern"] = {
 ["enabled"] = true,
 ["defaultScale"] = 1,
 ["settings"] = {
-[12] = {
-},
 [17] = {
 ["AnchorToDropdown"] = {
 },
+},
+[12] = {
 },
 },
 ["clamped"] = 1,
@@ -626,15 +626,15 @@ EditModeExpandedADB = {
 },
 ["clamped"] = 1,
 },
-["0-Modern"] = {
+["1-global"] = {
 ["enabled"] = true,
 ["defaultScale"] = 1,
 ["settings"] = {
+[12] = {
+},
 [17] = {
 ["AnchorToDropdown"] = {
 },
-},
-[12] = {
 },
 },
 ["clamped"] = 1,
@@ -653,7 +653,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -665,7 +665,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -683,7 +683,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -695,7 +695,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -719,23 +719,23 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 3273.733154296875,
 ["x"] = 3273.733154296875,
-["y"] = 4,
 ["enabled"] = true,
+["y"] = 4,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 0.5,
-["defaultY"] = 1306.986694335938,
+["defaultY"] = 4,
 ["settings"] = {
 [16] = 50,
 [12] = {
-["ToggleInCombat"] = 0,
-["DisconnectFromMenuBar"] = 1,
 ["HidePermanently"] = 0,
+["DisconnectFromMenuBar"] = 1,
+["ToggleInCombat"] = 0,
 },
 [10] = 0,
 },
-["defaultX"] = 2313.542236328125,
+["defaultX"] = 3273.733154296875,
 ["x"] = 3932.0673828125,
 ["y"] = 1914,
 ["enabled"] = true,
@@ -757,18 +757,18 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1738.333251953125,
 ["x"] = 1738.333251953125,
-["enabled"] = true,
 ["y"] = 6,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 0.5,
 ["defaultY"] = 4,
 ["settings"] = {
 [16] = 50,
 [12] = {
-["HidePermanently"] = 0,
 ["ToggleInCombat"] = 0,
+["HidePermanently"] = 0,
 ["DisconnectFromMenuBar"] = 1,
 },
 [10] = 0,
@@ -799,18 +799,18 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1912.833129882813,
 ["x"] = 1912.833129882813,
-["y"] = 966.9999389648438,
 ["enabled"] = true,
+["y"] = 966.9999389648438,
 ["clamped"] = 1,
 },
-["1-global"] = {
-["defaultScale"] = 0.3840000033378601,
-["defaultY"] = 1617.810302734375,
+["1-test"] = {
+["defaultScale"] = 1,
+["defaultY"] = 966.9999389648438,
 ["settings"] = {
 [12] = {
 },
 },
-["defaultX"] = 3025.2998046875,
+["defaultX"] = 1912.833129882813,
 ["x"] = 1912.833129882813,
 ["y"] = 966.9999389648438,
 ["enabled"] = true,
@@ -832,11 +832,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1912.833129882813,
 ["x"] = 1912.833129882813,
-["enabled"] = true,
 ["y"] = 966.9999389648438,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 966.9999389648438,
 ["settings"] = {
@@ -863,7 +863,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [10] = 1,
 },
@@ -876,7 +876,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [10] = 1,
 },
@@ -898,8 +898,8 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 687.438720703125,
 ["x"] = 746.4912109375,
-["y"] = 347.0525817871094,
 ["enabled"] = true,
+["y"] = 347.0525817871094,
 ["clamped"] = 1,
 },
 },
@@ -927,7 +927,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -939,7 +939,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -947,7 +947,7 @@ EditModeExpandedADB = {
 },
 ["LOC"] = {
 ["profiles"] = {
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 571,
 ["settings"] = {
@@ -969,8 +969,8 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 938.6666870117188,
 ["x"] = 938.6666870117188,
-["enabled"] = false,
 ["y"] = 571,
+["enabled"] = false,
 ["clamped"] = 1,
 },
 ["1-steamdeck"] = {
@@ -982,11 +982,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 938.6666870117188,
 ["x"] = 938.6666870117188,
-["y"] = 571,
 ["enabled"] = false,
+["y"] = 571,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 571,
 ["settings"] = {
@@ -1013,7 +1013,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1025,7 +1025,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1043,7 +1043,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1055,96 +1055,66 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
 },
 },
-["ToT"] = {
+["ChatFrameChannelButton"] = {
 ["profiles"] = {
 ["1-myui"] = {
 ["settings"] = {
-[12] = {
-},
 },
 ["enabled"] = true,
 },
 ["1-steamdeck"] = {
 ["defaultScale"] = 1,
-["defaultY"] = 390,
+["defaultY"] = 143.9999847412109,
 ["settings"] = {
-[12] = {
 },
-[17] = {
-["AnchorToDropdown"] = {
-},
-},
-},
-["defaultX"] = 1384.666748046875,
-["x"] = 1384.666748046875,
-["y"] = 390,
+["defaultX"] = 2.000000715255737,
+["x"] = 2.000000715255737,
 ["enabled"] = true,
-["clamped"] = 1,
-},
-["1-global"] = {
-["defaultScale"] = 1,
-["defaultY"] = 240.3999938964844,
-["settings"] = {
-[16] = 65,
-[17] = {
-["AnchorToDropdown"] = {
-},
-},
-[12] = {
-},
-},
-["defaultX"] = 1171.428955078125,
-["x"] = 1902.028198242188,
-["y"] = 429.5398864746094,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["1-nostance"] = {
-["settings"] = {
-[12] = {
-},
-},
-["enabled"] = true,
-},
-["0-Modern"] = {
-["defaultScale"] = 1,
-["defaultY"] = 211,
-["settings"] = {
-[12] = {
-},
-[17] = {
-["AnchorToDropdown"] = {
-},
-},
-},
-["defaultX"] = 1490.666625976563,
-["x"] = 1490.666625976563,
-["enabled"] = true,
-["y"] = 211,
+["y"] = 143.9999847412109,
 ["clamped"] = 1,
 },
 ["1-test"] = {
 ["defaultScale"] = 1,
-["defaultY"] = 294.1999816894531,
+["defaultY"] = 318.0000305175781,
 ["settings"] = {
-[16] = 65,
-[17] = {
-["AnchorToDropdown"] = {
 },
-},
-[12] = {
-},
-},
-["defaultX"] = 1426.566650390625,
-["x"] = 1902.028198242188,
+["defaultX"] = 2.000000715255737,
+["x"] = 2.000000715255737,
 ["enabled"] = true,
-["y"] = 429.5398864746094,
+["y"] = 204.9999847412109,
+["clamped"] = 1,
+},
+["1-nostance"] = {
+["settings"] = {
+},
+["enabled"] = true,
+},
+["1-global"] = {
+["defaultScale"] = 1,
+["defaultY"] = 318.0000305175781,
+["settings"] = {
+},
+["defaultX"] = 2.000000715255737,
+["x"] = 2.000000715255737,
+["y"] = 204.9999847412109,
+["enabled"] = true,
+["clamped"] = 1,
+},
+["0-Modern"] = {
+["defaultScale"] = 1,
+["defaultY"] = 194,
+["settings"] = {
+},
+["defaultX"] = 2.000000715255737,
+["x"] = 2.000000715255737,
+["enabled"] = true,
+["y"] = 194,
 ["clamped"] = 1,
 },
 },
@@ -1163,7 +1133,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["y"] = 600.5713500976562,
 ["x"] = 1043.095336914063,
 ["settings"] = {
@@ -1180,7 +1150,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["y"] = 600.5713500976562,
 ["x"] = 1043.095336914063,
 ["settings"] = {
@@ -1189,7 +1159,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["MinorEncounterWarnings"] = {
+["SecondaryStatusTrackingBarContainer"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -1198,10 +1168,14 @@ EditModeExpandedADB = {
 },
 },
 ["1-steamdeck"] = {
+["y"] = 988.0000610351562,
+["x"] = 781.166748046875,
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
+["y"] = 1183,
+["x"] = 781.166748046875,
 ["settings"] = {
 },
 },
@@ -1210,10 +1184,14 @@ EditModeExpandedADB = {
 },
 },
 ["0-Modern"] = {
+["y"] = 17,
+["x"] = 781.166748046875,
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
+["y"] = 1183,
+["x"] = 781.166748046875,
 ["settings"] = {
 },
 },
@@ -1240,13 +1218,13 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1290.179931640625,
 ["x"] = 1290.179931640625,
-["y"] = 52.01477432250977,
 ["enabled"] = true,
+["y"] = 52.01477432250977,
 ["clamped"] = 1,
 },
-["1-global"] = {
-["defaultScale"] = 1,
-["x"] = 1977.055908203125,
+["1-test"] = {
+["defaultScale"] = 1.33299994468689,
+["defaultY"] = 300.9231872558594,
 ["settings"] = {
 [16] = 100,
 [17] = {
@@ -1254,13 +1232,11 @@ EditModeExpandedADB = {
 ["checked"] = "FocusFrame",
 },
 },
-[12] = {
 },
-},
-["defaultX"] = 2043.044555664063,
-["defaultY"] = 709.6924438476562,
-["enabled"] = true,
+["defaultX"] = 1532.566284179688,
+["x"] = 1977.055908203125,
 ["y"] = 507.40673828125,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 ["1-nostance"] = {
@@ -1284,13 +1260,13 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 2120.5556640625,
 ["x"] = 1625.063598632813,
-["enabled"] = true,
 ["y"] = 258.0662841796875,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
-["defaultScale"] = 1.33299994468689,
-["defaultY"] = 300.9231872558594,
+["1-global"] = {
+["defaultScale"] = 1,
+["x"] = 1977.055908203125,
 ["settings"] = {
 [16] = 100,
 [17] = {
@@ -1298,11 +1274,13 @@ EditModeExpandedADB = {
 ["checked"] = "FocusFrame",
 },
 },
+[12] = {
 },
-["defaultX"] = 1532.566284179688,
-["x"] = 1977.055908203125,
-["enabled"] = true,
+},
+["defaultX"] = 2262.794921875,
+["defaultY"] = 709.6923217773438,
 ["y"] = 507.40673828125,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 },
@@ -1329,13 +1307,13 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1326.2236328125,
 ["x"] = 1326.2236328125,
-["y"] = 18.01477432250977,
 ["enabled"] = true,
+["y"] = 18.01477432250977,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1.33299994468689,
-["defaultY"] = 543.9155883789062,
+["defaultY"] = 266.9232177734375,
 ["settings"] = {
 [16] = 65,
 [17] = {
@@ -1347,7 +1325,7 @@ EditModeExpandedADB = {
 ["HidePermanently"] = 1,
 },
 },
-["defaultX"] = 1602.959228515625,
+["defaultX"] = 1568.60986328125,
 ["x"] = 1259.051635742188,
 ["y"] = 1744.078491210938,
 ["enabled"] = false,
@@ -1373,13 +1351,13 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1661.107299804688,
 ["x"] = 1661.107299804688,
-["enabled"] = true,
 ["y"] = 224.0662841796875,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1.33299994468689,
-["defaultY"] = 266.9232177734375,
+["defaultY"] = 543.91552734375,
 ["settings"] = {
 [16] = 65,
 [17] = {
@@ -1391,7 +1369,7 @@ EditModeExpandedADB = {
 ["HidePermanently"] = 1,
 },
 },
-["defaultX"] = 1568.60986328125,
+["defaultX"] = 1767.8134765625,
 ["x"] = 1259.051635742188,
 ["enabled"] = false,
 ["y"] = 1744.078491210938,
@@ -1399,7 +1377,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["MultiBarLeft"] = {
+["MultiBarBottomLeft"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -1411,7 +1389,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1423,7 +1401,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1443,16 +1421,16 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1061.666625976563,
 ["x"] = 1061.666625976563,
-["y"] = 128,
 ["enabled"] = true,
+["y"] = 128,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 128,
 ["settings"] = {
 },
-["defaultX"] = 918.828857421875,
+["defaultX"] = 1061.666625976563,
 ["x"] = 154.9998321533203,
 ["y"] = 1017.166625976563,
 ["enabled"] = false,
@@ -1470,11 +1448,11 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1061.666625976563,
 ["x"] = 1061.666625976563,
-["enabled"] = true,
 ["y"] = 128,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
 ["defaultY"] = 128,
 ["settings"] = {
@@ -1487,32 +1465,44 @@ EditModeExpandedADB = {
 },
 },
 },
-["MediumEncounterWarnings"] = {
+["TargetFrame"] = {
 ["settings"] = {
 },
 ["profiles"] = {
 ["1-myui"] = {
 ["settings"] = {
+[12] = {
+},
 },
 },
 ["1-steamdeck"] = {
 ["settings"] = {
+[12] = {
 },
-},
-["1-global"] = {
-["settings"] = {
-},
-},
-["1-nostance"] = {
-["settings"] = {
-},
-},
-["0-Modern"] = {
-["settings"] = {
 },
 },
 ["1-test"] = {
 ["settings"] = {
+[12] = {
+},
+},
+},
+["1-nostance"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["0-Modern"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-global"] = {
+["settings"] = {
+[12] = {
+},
 },
 },
 },
@@ -1535,7 +1525,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["y"] = 410.1538391113281,
 ["x"] = 1943.17919921875,
 ["settings"] = {
@@ -1560,7 +1550,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["y"] = 410.1538391113281,
 ["x"] = 1943.17919921875,
 ["settings"] = {
@@ -1585,7 +1575,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1597,7 +1587,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1615,7 +1605,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1627,7 +1617,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1645,7 +1635,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1657,7 +1647,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1675,7 +1665,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1687,13 +1677,13 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
 },
 },
-["MultiBar7"] = {
+["BuffBarCooldownViewer"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -1705,7 +1695,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1717,7 +1707,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1738,8 +1728,8 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 728.3666381835938,
 ["x"] = 728.3666381835938,
-["enabled"] = true,
 ["y"] = 318.199951171875,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 },
@@ -1756,11 +1746,11 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["0-Modern"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["0-Modern"] = {
 ["settings"] = {
 },
 },
@@ -1778,7 +1768,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1790,7 +1780,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1818,28 +1808,26 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1303.666748046875,
 ["x"] = 1303.666748046875,
-["y"] = 424,
 ["enabled"] = true,
+["y"] = 424,
 ["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
 ["defaultScale"] = 1,
-["x"] = 990.317626953125,
+["defaultY"] = 328.199951171875,
 ["settings"] = {
-[18] = {
-},
 [17] = {
 ["AnchorToDropdown"] = {
 ["checked"] = "TargetFrame",
 },
 },
-[12] = {
+[18] = {
 },
 },
-["defaultX"] = 1052.428833007813,
-["defaultY"] = 209.3999633789063,
-["enabled"] = true,
+["defaultX"] = 1345.566650390625,
+["x"] = 990.317626953125,
 ["y"] = 490.699951171875,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 ["1-nostance"] = {
@@ -1864,31 +1852,33 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 1371.666748046875,
 ["x"] = 1409.666625976563,
-["enabled"] = true,
 ["y"] = 244.9999847412109,
+["enabled"] = true,
 ["clamped"] = 1,
 },
-["1-test"] = {
+["1-global"] = {
 ["defaultScale"] = 1,
-["defaultY"] = 328.199951171875,
+["x"] = 990.317626953125,
 ["settings"] = {
+[18] = {
+},
 [17] = {
 ["AnchorToDropdown"] = {
 ["checked"] = "TargetFrame",
 },
 },
-[18] = {
+[12] = {
 },
 },
-["defaultX"] = 1345.566650390625,
-["x"] = 990.317626953125,
-["enabled"] = true,
+["defaultX"] = 1335.61669921875,
+["defaultY"] = 263.199951171875,
 ["y"] = 490.699951171875,
+["enabled"] = true,
 ["clamped"] = 1,
 },
 },
 },
-["MultiBarBottomLeft"] = {
+["MediumEncounterWarnings"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -1900,7 +1890,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1912,7 +1902,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1930,7 +1920,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -1942,7 +1932,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -1964,7 +1954,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -1982,7 +1972,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2006,7 +1996,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2024,7 +2014,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2044,7 +2034,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2056,39 +2046,67 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
 },
 },
-["BuffBarCooldownViewer"] = {
-["settings"] = {
-},
+["ChatFrameMenuButton"] = {
 ["profiles"] = {
 ["1-myui"] = {
 ["settings"] = {
 },
+["enabled"] = true,
 },
 ["1-steamdeck"] = {
+["defaultScale"] = 1,
+["defaultY"] = 50,
 ["settings"] = {
 },
+["defaultX"] = -0.4999973773956299,
+["x"] = 0,
+["enabled"] = true,
+["y"] = 50,
+["clamped"] = 1,
 },
-["1-global"] = {
+["1-test"] = {
+["defaultScale"] = 1,
+["x"] = 0,
 ["settings"] = {
 },
+["defaultX"] = -0.4999973773956299,
+["defaultY"] = 50,
+["y"] = 50,
+["enabled"] = true,
+["clamped"] = 1,
 },
 ["1-nostance"] = {
 ["settings"] = {
 },
+["enabled"] = true,
+},
+["1-global"] = {
+["defaultScale"] = 1,
+["x"] = 0,
+["settings"] = {
+},
+["defaultX"] = -0.4999973773956299,
+["defaultY"] = 50,
+["enabled"] = true,
+["y"] = 50,
+["clamped"] = 1,
 },
 ["0-Modern"] = {
+["defaultScale"] = 1,
+["defaultY"] = 50,
 ["settings"] = {
 },
-},
-["1-test"] = {
-["settings"] = {
-},
+["defaultX"] = -0.4999973773956299,
+["x"] = 0,
+["enabled"] = true,
+["y"] = 50,
+["clamped"] = 1,
 },
 },
 },
@@ -2104,7 +2122,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2116,66 +2134,13 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
-["settings"] = {
-},
-},
-},
-},
-["HousingControlsFrame"] = {
-["profiles"] = {
 ["1-global"] = {
-["defaultScale"] = 1,
-["defaultY"] = 1120,
-["settings"] = {
-},
-["defaultX"] = 991.6666259765625,
-["x"] = 991.6666259765625,
-["y"] = 1120,
-["enabled"] = true,
-["clamped"] = 1,
-},
-},
-},
-["SecondaryStatusTrackingBarContainer"] = {
-["settings"] = {
-},
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-},
-},
-["1-steamdeck"] = {
-["y"] = 988.0000610351562,
-["x"] = 781.166748046875,
-["settings"] = {
-},
-},
-["1-global"] = {
-["y"] = 1183,
-["x"] = 781.166748046875,
-["settings"] = {
-},
-},
-["1-nostance"] = {
-["settings"] = {
-},
-},
-["0-Modern"] = {
-["y"] = 17,
-["x"] = 781.166748046875,
-["settings"] = {
-},
-},
-["1-test"] = {
-["y"] = 1183,
-["x"] = 781.166748046875,
 ["settings"] = {
 },
 },
 },
 },
-["ChatFrame1"] = {
+["MultiBarBottomRight"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2187,7 +2152,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2199,13 +2164,13 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
 },
 },
-["MultiBar5"] = {
+["PossessActionBar"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2217,7 +2182,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2229,7 +2194,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -2244,8 +2209,8 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 923.6665649414062,
 ["x"] = 923.6665649414062,
-["y"] = 57,
 ["enabled"] = false,
+["y"] = 57,
 ["clamped"] = 1,
 },
 },
@@ -2262,7 +2227,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2274,9 +2239,75 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
+["1-global"] = {
+["settings"] = {
+},
+},
+},
+},
+["MultiBarLeft"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+},
+},
+["1-steamdeck"] = {
+["settings"] = {
+},
+},
 ["1-test"] = {
 ["settings"] = {
 },
+},
+["1-nostance"] = {
+["settings"] = {
+},
+},
+["0-Modern"] = {
+["settings"] = {
+},
+},
+["1-global"] = {
+["settings"] = {
+},
+},
+},
+},
+["Chi"] = {
+["profiles"] = {
+["1-test"] = {
+["enabled"] = true,
+["defaultY"] = 330.1999816894531,
+["settings"] = {
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+[12] = {
+},
+},
+["defaultX"] = 676.7666625976562,
+["x"] = 676.7666625976562,
+["y"] = 330.1999816894531,
+["defaultScale"] = 1,
+["clamped"] = 1,
+},
+["1-global"] = {
+["enabled"] = true,
+["x"] = 676.7666625976562,
+["settings"] = {
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+[12] = {
+},
+},
+["defaultScale"] = 1,
+["y"] = 330.1999816894531,
+["clamped"] = 1,
 },
 },
 },
@@ -2292,7 +2323,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2304,55 +2335,13 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
-["settings"] = {
-},
-},
-},
-},
-["MinimapCluster"] = {
-["settings"] = {
-},
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-steamdeck"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
 ["1-global"] = {
 ["settings"] = {
-[12] = {
-},
-},
-},
-["1-nostance"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["0-Modern"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-test"] = {
-["settings"] = {
-[12] = {
 },
 },
 },
 },
-},
-["ArcheologyDigsiteProgressBar"] = {
+["CompactRaidFrameContainer"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2364,236 +2353,10 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
-["settings"] = {
-},
-},
-["1-nostance"] = {
-["settings"] = {
-},
-},
-["0-Modern"] = {
-["settings"] = {
-},
-},
 ["1-test"] = {
 ["settings"] = {
 },
 },
-},
-},
-["ChatFrameChannelButton"] = {
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-steamdeck"] = {
-["defaultScale"] = 1,
-["defaultY"] = 143.9999847412109,
-["settings"] = {
-},
-["defaultX"] = 2.000000715255737,
-["x"] = 2.000000715255737,
-["y"] = 143.9999847412109,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["0-Modern"] = {
-["defaultScale"] = 1,
-["defaultY"] = 194,
-["settings"] = {
-},
-["defaultX"] = 2.000000715255737,
-["x"] = 2.000000715255737,
-["y"] = 194,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["1-nostance"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-global"] = {
-["defaultScale"] = 1,
-["defaultY"] = 252.4419097900391,
-["settings"] = {
-},
-["defaultX"] = 573.8329467773438,
-["x"] = 2.000000715255737,
-["enabled"] = true,
-["y"] = 204.9999847412109,
-["clamped"] = 1,
-},
-["1-test"] = {
-["defaultScale"] = 1,
-["defaultY"] = 318.0000305175781,
-["settings"] = {
-},
-["defaultX"] = 2.000000715255737,
-["x"] = 2.000000715255737,
-["y"] = 204.9999847412109,
-["enabled"] = true,
-["clamped"] = 1,
-},
-},
-},
-["QuickJoinToastButton"] = {
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-steamdeck"] = {
-["defaultScale"] = 1,
-["defaultY"] = 222.9999847412109,
-["settings"] = {
-},
-["defaultX"] = 1.000001549720764,
-["x"] = 1.000001549720764,
-["y"] = 222.9999847412109,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["0-Modern"] = {
-["defaultScale"] = 1,
-["defaultY"] = 273,
-["settings"] = {
-},
-["defaultX"] = 1.000001549720764,
-["x"] = 1.000001549720764,
-["y"] = 273,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["1-nostance"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-global"] = {
-["defaultScale"] = 1,
-["defaultY"] = 278.8838806152344,
-["settings"] = {
-},
-["defaultX"] = 572.4439697265625,
-["x"] = 1.000001549720764,
-["enabled"] = true,
-["y"] = 284,
-["clamped"] = 1,
-},
-["1-test"] = {
-["defaultScale"] = 1,
-["defaultY"] = 397.0000305175781,
-["settings"] = {
-},
-["defaultX"] = 1.000001549720764,
-["x"] = 1.000001549720764,
-["y"] = 284,
-["enabled"] = true,
-["clamped"] = 1,
-},
-},
-},
-["LossOfControlFrame"] = {
-["settings"] = {
-},
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-nostance"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["0-Modern"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-global"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-},
-},
-["ObjectiveTrackerFrame"] = {
-["settings"] = {
-},
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-steamdeck"] = {
-["y"] = 798,
-["x"] = 426.6667175292969,
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-global"] = {
-["y"] = 542,
-["x"] = 1871.36669921875,
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-nostance"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["0-Modern"] = {
-["y"] = 92.50018310546875,
-["x"] = 1868.333251953125,
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-test"] = {
-["y"] = 542,
-["x"] = 1871.36669921875,
-["settings"] = {
-[12] = {
-},
-},
-},
-},
-},
-["PartyFrame"] = {
-["settings"] = {
-},
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-},
-},
-["1-steamdeck"] = {
-["settings"] = {
-},
-},
-["1-global"] = {
-["settings"] = {
-},
-},
 ["1-nostance"] = {
 ["settings"] = {
 },
@@ -2602,7 +2365,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -2632,7 +2395,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [10] = 1,
 [12] = {
@@ -2663,7 +2426,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [10] = 1,
 [12] = {
@@ -2676,7 +2439,95 @@ EditModeExpandedADB = {
 },
 },
 },
-["CompactRaidFrameContainer"] = {
+["ToT"] = {
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+[12] = {
+},
+},
+["enabled"] = true,
+},
+["1-steamdeck"] = {
+["defaultScale"] = 1,
+["defaultY"] = 390,
+["settings"] = {
+[12] = {
+},
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+},
+["defaultX"] = 1384.666748046875,
+["x"] = 1384.666748046875,
+["enabled"] = true,
+["y"] = 390,
+["clamped"] = 1,
+},
+["1-test"] = {
+["defaultScale"] = 1,
+["defaultY"] = 294.1999816894531,
+["settings"] = {
+[16] = 65,
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+[12] = {
+},
+},
+["defaultX"] = 1426.566650390625,
+["x"] = 1902.028198242188,
+["y"] = 429.5398864746094,
+["enabled"] = true,
+["clamped"] = 1,
+},
+["1-nostance"] = {
+["settings"] = {
+[12] = {
+},
+},
+["enabled"] = true,
+},
+["0-Modern"] = {
+["defaultScale"] = 1,
+["defaultY"] = 211,
+["settings"] = {
+[12] = {
+},
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+},
+["defaultX"] = 1490.666625976563,
+["x"] = 1490.666625976563,
+["y"] = 211,
+["enabled"] = true,
+["clamped"] = 1,
+},
+["1-global"] = {
+["defaultScale"] = 1,
+["defaultY"] = 294.1999816894531,
+["settings"] = {
+[16] = 65,
+[17] = {
+["AnchorToDropdown"] = {
+},
+},
+[12] = {
+},
+},
+["defaultX"] = 1454.61669921875,
+["x"] = 1902.028198242188,
+["enabled"] = true,
+["y"] = 429.5398864746094,
+["clamped"] = 1,
+},
+},
+},
+["PartyFrame"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2688,7 +2539,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2700,45 +2551,249 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
-["settings"] = {
-},
-},
-},
-},
-["Chi"] = {
-["profiles"] = {
 ["1-global"] = {
-["enabled"] = true,
-["x"] = 676.7666625976562,
 ["settings"] = {
-[17] = {
-["AnchorToDropdown"] = {
 },
 },
+},
+},
+["LossOfControlFrame"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
 [12] = {
 },
 },
+},
+["1-nostance"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-global"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["0-Modern"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+},
+},
+["ObjectiveTrackerFrame"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-steamdeck"] = {
+["y"] = 798,
+["x"] = 426.6667175292969,
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-test"] = {
+["y"] = 542,
+["x"] = 1871.36669921875,
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-nostance"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["0-Modern"] = {
+["y"] = 92.50018310546875,
+["x"] = 1868.333251953125,
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-global"] = {
+["y"] = 542,
+["x"] = 1871.36669921875,
+["settings"] = {
+[12] = {
+},
+},
+},
+},
+},
+["QuickJoinToastButton"] = {
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+},
+["enabled"] = true,
+},
+["1-steamdeck"] = {
 ["defaultScale"] = 1,
-["y"] = 330.1999816894531,
+["defaultY"] = 222.9999847412109,
+["settings"] = {
+},
+["defaultX"] = 1.000001549720764,
+["x"] = 1.000001549720764,
+["enabled"] = true,
+["y"] = 222.9999847412109,
 ["clamped"] = 1,
 },
 ["1-test"] = {
-["enabled"] = true,
-["defaultY"] = 330.1999816894531,
+["defaultScale"] = 1,
+["defaultY"] = 397.0000305175781,
 ["settings"] = {
-[17] = {
-["AnchorToDropdown"] = {
+},
+["defaultX"] = 1.000001549720764,
+["x"] = 1.000001549720764,
+["enabled"] = true,
+["y"] = 284,
+["clamped"] = 1,
+},
+["1-nostance"] = {
+["settings"] = {
+},
+["enabled"] = true,
+},
+["1-global"] = {
+["defaultScale"] = 1,
+["defaultY"] = 397.0000305175781,
+["settings"] = {
+},
+["defaultX"] = 1.000001549720764,
+["x"] = 1.000001549720764,
+["y"] = 284,
+["enabled"] = true,
+["clamped"] = 1,
+},
+["0-Modern"] = {
+["defaultScale"] = 1,
+["defaultY"] = 273,
+["settings"] = {
+},
+["defaultX"] = 1.000001549720764,
+["x"] = 1.000001549720764,
+["enabled"] = true,
+["y"] = 273,
+["clamped"] = 1,
 },
 },
+},
+["ArcheologyDigsiteProgressBar"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+},
+},
+["1-steamdeck"] = {
+["settings"] = {
+},
+},
+["1-test"] = {
+["settings"] = {
+},
+},
+["1-nostance"] = {
+["settings"] = {
+},
+},
+["0-Modern"] = {
+["settings"] = {
+},
+},
+["1-global"] = {
+["settings"] = {
+},
+},
+},
+},
+["MinimapCluster"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
 [12] = {
 },
 },
-["defaultX"] = 676.7666625976562,
-["x"] = 676.7666625976562,
-["defaultScale"] = 1,
-["y"] = 330.1999816894531,
-["clamped"] = 1,
+},
+["1-steamdeck"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-test"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-nostance"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["0-Modern"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+["1-global"] = {
+["settings"] = {
+[12] = {
+},
+},
+},
+},
+},
+["MinorEncounterWarnings"] = {
+["settings"] = {
+},
+["profiles"] = {
+["1-myui"] = {
+["settings"] = {
+},
+},
+["1-steamdeck"] = {
+["settings"] = {
+},
+},
+["1-test"] = {
+["settings"] = {
+},
+},
+["1-nostance"] = {
+["settings"] = {
+},
+},
+["0-Modern"] = {
+["settings"] = {
+},
+},
+["1-global"] = {
+["settings"] = {
+},
 },
 },
 },
@@ -2758,7 +2813,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2776,7 +2831,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2796,7 +2851,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2808,7 +2863,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -2833,7 +2888,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["PossessActionBar"] = {
+["MultiBar5"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2845,7 +2900,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2857,7 +2912,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
 },
@@ -2879,7 +2934,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2897,7 +2952,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [12] = {
 },
@@ -2905,63 +2960,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["ChatFrameMenuButton"] = {
-["profiles"] = {
-["1-myui"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-steamdeck"] = {
-["defaultScale"] = 1,
-["defaultY"] = 50,
-["settings"] = {
-},
-["defaultX"] = -0.4999973773956299,
-["x"] = 0,
-["y"] = 50,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["0-Modern"] = {
-["defaultScale"] = 1,
-["defaultY"] = 50,
-["settings"] = {
-},
-["defaultX"] = -0.4999973773956299,
-["x"] = 0,
-["y"] = 50,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["1-nostance"] = {
-["settings"] = {
-},
-["enabled"] = true,
-},
-["1-global"] = {
-["defaultScale"] = 1,
-["x"] = 0,
-["settings"] = {
-},
-["y"] = 50,
-["enabled"] = true,
-["clamped"] = 1,
-},
-["1-test"] = {
-["defaultScale"] = 1,
-["x"] = 0,
-["settings"] = {
-},
-["defaultX"] = -0.4999973773956299,
-["defaultY"] = 50,
-["enabled"] = true,
-["y"] = 50,
-["clamped"] = 1,
-},
-},
-},
-["MultiBarBottomRight"] = {
+["ChatFrame1"] = {
 ["settings"] = {
 },
 ["profiles"] = {
@@ -2973,7 +2972,7 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 },
 },
@@ -2985,9 +2984,24 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 },
+},
+},
+},
+["HousingControlsFrame"] = {
+["profiles"] = {
+["1-global"] = {
+["defaultScale"] = 1,
+["defaultY"] = 1120,
+["settings"] = {
+},
+["defaultX"] = 991.6666259765625,
+["x"] = 991.6666259765625,
+["enabled"] = true,
+["y"] = 1120,
+["clamped"] = 1,
 },
 },
 },
@@ -3000,50 +3014,38 @@ EditModeExpandedADB = {
 },
 ["defaultX"] = 938.6665649414062,
 ["defaultY"] = 45.0000114440918,
-["y"] = 45,
 ["enabled"] = true,
+["y"] = 45,
 ["clamped"] = 1,
 },
 },
 },
-["TargetFrame"] = {
+["MultiBar7"] = {
 ["settings"] = {
 },
 ["profiles"] = {
 ["1-myui"] = {
 ["settings"] = {
-[12] = {
-},
 },
 },
 ["1-steamdeck"] = {
 ["settings"] = {
-[12] = {
-},
-},
-},
-["1-global"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["1-nostance"] = {
-["settings"] = {
-[12] = {
-},
-},
-},
-["0-Modern"] = {
-["settings"] = {
-[12] = {
-},
 },
 },
 ["1-test"] = {
 ["settings"] = {
-[12] = {
 },
+},
+["1-nostance"] = {
+["settings"] = {
+},
+},
+["0-Modern"] = {
+["settings"] = {
+},
+},
+["1-global"] = {
+["settings"] = {
 },
 },
 },
@@ -3068,7 +3070,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-global"] = {
+["1-test"] = {
 ["settings"] = {
 [15] = {
 ["CooldownManagerExtraSettings"] = {
@@ -3092,7 +3094,7 @@ EditModeExpandedADB = {
 },
 },
 },
-["1-test"] = {
+["1-global"] = {
 ["settings"] = {
 [15] = {
 ["CooldownManagerExtraSettings"] = {

@@ -1,7 +1,8 @@
 
 Blizzard_PTRIssueReporter_Saved = {
 ["TotalTimePlayedThisChar"] = {
-["Anahlind"] = 0,
-["Forkebomb"] = 316,
+["Forkebomb"] = 9,
+["Anahlind"] = 182,
+["Testtesttmp Testtesttmp"] = 41,
 },
 }

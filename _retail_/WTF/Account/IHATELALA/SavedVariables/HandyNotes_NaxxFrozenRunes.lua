@@ -16,46 +16,46 @@ HandyNotes_NaxxFrozenRunesDB = {
 ["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
 ["Noodler - Turalyon"] = "Noodler - Turalyon",
 ["Furdrad - Sargeras"] = "Furdrad - Sargeras",
-["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
 ["Helkeira - Sargeras"] = "Helkeira - Sargeras",
 ["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
 ["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Danedred - Sargeras"] = "Danedred - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
-["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
 ["Rahylan - Sargeras"] = "Rahylan - Sargeras",
 ["Bursday - Sargeras"] = "Bursday - Sargeras",
 ["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
 ["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
-["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
 ["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
-["Legendane - Area 52"] = "Legendane - Area 52",
 ["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
 ["Questcomp - Sargeras"] = "Questcomp - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Legendane - Area 52"] = "Legendane - Area 52",
 ["Deletememog - Sargeras"] = "Deletememog - Sargeras",
 ["Swogranka - Sargeras"] = "Swogranka - Sargeras",
-["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
 ["Danebank - Sargeras"] = "Danebank - Sargeras",
 ["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
 ["Daneling - Turalyon"] = "Daneling - Turalyon",
-["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Umknowm - Sargeras"] = "Umknowm - Sargeras",
 ["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
-["Dabelas - Turalyon"] = "Dabelas - Turalyon",
-["Danedrad - Sargeras"] = "Danedrad - Sargeras",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
 ["Reppanda - Sargeras"] = "Reppanda - Sargeras",
-["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
 },
 ["profiles"] = {
 ["Edgedrad - Turalyon"] = {
@@ -88,7 +88,7 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Furdrad - Sargeras"] = {
 },
-["Hoofgoofin - Sargeras"] = {
+["Awwuugaa - Sargeras"] = {
 },
 ["Dijkstras - Sargeras"] = {
 },
@@ -98,15 +98,15 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Auraeaa - Sargeras"] = {
 },
-["Flexxican - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
 },
 ["Danedred - Sargeras"] = {
 },
-["Supadane - Turalyon"] = {
+["Danedrad - Sargeras"] = {
 },
 ["Ratdrad - Sargeras"] = {
 },
-["Gimmemounta - Sargeras"] = {
+["Earthenussy - Sargeras"] = {
 },
 ["Releyna - Turalyon"] = {
 },
@@ -116,7 +116,7 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Forkebomb - Sargeras"] = {
 },
-["Euclid - Sargeras"] = {
+["Dabelas - Turalyon"] = {
 },
 ["Anakin - Sargeras"] = {
 },
@@ -124,23 +124,23 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Barcaner - Sargeras"] = {
 },
-["Earthenussy - Sargeras"] = {
+["Beardlotion - Sargeras"] = {
 },
 ["Jessgemstone - Sargeras"] = {
-},
-["Hoofboy - Turalyon"] = {
-},
-["Legendane - Area 52"] = {
 },
 ["Danerecipes - Sargeras"] = {
 },
 ["Questcomp - Sargeras"] = {
 },
+["Hoofboy - Turalyon"] = {
+},
+["Legendane - Area 52"] = {
+},
 ["Deletememog - Sargeras"] = {
 },
 ["Swogranka - Sargeras"] = {
 },
-["Dracodrad - Sargeras"] = {
+["Daneirin - Turalyon"] = {
 },
 ["Danebank - Sargeras"] = {
 },
@@ -148,7 +148,7 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Daneling - Turalyon"] = {
 },
-["Daneirin - Turalyon"] = {
+["Dracodrad - Sargeras"] = {
 },
 ["Daneyellsun - Illidan"] = {
 },
@@ -156,17 +156,17 @@ HandyNotes_NaxxFrozenRunesDB = {
 },
 ["Hagdrad - Sargeras"] = {
 },
-["Beardlotion - Sargeras"] = {
+["Euclid - Sargeras"] = {
 },
-["Dabelas - Turalyon"] = {
+["Gimmemounta - Sargeras"] = {
 },
-["Danedrad - Sargeras"] = {
+["Supadane - Turalyon"] = {
 },
-["Edgemasters - Sargeras"] = {
+["Flexxican - Sargeras"] = {
 },
 ["Reppanda - Sargeras"] = {
 },
-["Awwuugaa - Sargeras"] = {
+["Hoofgoofin - Sargeras"] = {
 },
 },
 }

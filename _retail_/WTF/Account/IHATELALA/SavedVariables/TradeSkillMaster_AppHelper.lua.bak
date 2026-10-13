@@ -8,6 +8,11 @@ TradeSkillMaster_AppHelperDB = {
 },
 ["updateTime"] = 1779029450.068332,
 },
+["fullScan"] = {
+["data"] = {
+},
+["updateTime"] = 0,
+},
 ["analytics"] = {
 ["data"] = {
 "[\"AC\",\"v4.14.66\",1779021298030,0,1,\"ADDON_INITIALIZE\",0]",
@@ -50,10 +55,5 @@ TradeSkillMaster_AppHelperDB = {
 "[\"AC\",\"v4.14.66\",1779836173312,0,2,\"ADDON_ENABLE\",0]",
 },
 ["updateTime"] = 1779836173.312574,
-},
-["fullScan"] = {
-["data"] = {
-},
-["updateTime"] = 0,
 },
 }

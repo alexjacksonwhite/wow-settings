@@ -37,57 +37,57 @@ ElvDB = {
 ["Gimmemounta - Sargeras"] = "Default",
 ["Kahunnaa - Sargeras"] = "Alts",
 ["Dotemupdane - Turalyon"] = "Default",
-["Auraeaa - Sargeras"] = "Default",
+["Rahylan - Sargeras"] = "Default",
 ["Automaton - Sargeras"] = "Default",
-["Reppanda - Sargeras"] = "Default",
+["Rxkoto - Sargeras"] = "Alts",
 ["Flexican - Turalyon"] = "Alts",
-["Danebank - Sargeras"] = "Alts",
+["Rxanakin - Sargeras"] = "Default",
 ["Danedrad - Illidan"] = "Danedrad - Illidan",
-["Rxflexican - Turalyon"] = "Default",
+["Rxrelena - Sargeras"] = "Alts",
 ["Skullslapper - Sargeras"] = "Alts",
-["Rxdanedrad - Sargeras"] = "Alts",
+["Rxforkebomb - Sargeras"] = "Alts",
 ["Noodler - Turalyon"] = "Alts",
 ["Furdrad - Sargeras"] = "Alts",
 ["Edgedrad - Turalyon"] = "Alts",
-["Edgemasters - Sargeras"] = "Alts",
-["Rxflex - Sargeras"] = "Default",
+["Rxdaneyelsun - Sargeras"] = "Alts",
+["Danedred - Sargeras"] = "Alts",
 ["Dotemupdane - Dalaran"] = "Default",
 ["Danebankgear - Sargeras"] = "Alts",
+["Rxflex - Sargeras"] = "Default",
 ["Rxdotemupdan - Sargeras"] = "Alts",
-["Danedred - Sargeras"] = "Alts",
-["Rxnacho - Sargeras"] = "Alts",
 ["Ratdrad - Sargeras"] = "Alts",
+["Rxnacho - Sargeras"] = "Alts",
 ["Rxyojimbo - Sargeras"] = "Default",
 ["Releyna - Turalyon"] = "Alts",
 ["Supadane - Turalyon"] = "Default",
-["Bowdelete - Illidan"] = "Default",
-["Forkebomb - Sargeras"] = "Alts",
-["Anakin - Sargeras"] = "Alts",
-["Drtotemman - Sargeras"] = "Alts",
-["Buyrecipe - Caelestrasz"] = "Default",
-["Barcaner - Sargeras"] = "Alts",
-["Dabelas - Turalyon"] = "Alts",
-["Euclid - Sargeras"] = "Alts",
-["Meatballdrad - Sargeras"] = "Alts",
-["Danerecipes - Sargeras"] = "Alts",
-["Hoofboy - Turalyon"] = "Alts",
-["Legendane - Area 52"] = "Alts",
-["Daneyellsun - Turalyon"] = "Alts",
-["Yesdrad - Tichondrius"] = "Default",
-["Beardlotion - Sargeras"] = "Alts",
-["Toenisdrad - Sargeras"] = "Default",
 ["Hoofgoofin - Sargeras"] = "Alts",
+["Forkebomb - Sargeras"] = "Alts",
+["Toenisdrad - Sargeras"] = "Default",
+["Drtotemman - Sargeras"] = "Alts",
+["Dabelas - Turalyon"] = "Alts",
+["Barcaner - Sargeras"] = "Alts",
+["Beardlotion - Sargeras"] = "Alts",
+["Euclid - Sargeras"] = "Alts",
+["Yesdrad - Tichondrius"] = "Default",
+["Legendane - Area 52"] = "Alts",
+["Hoofboy - Turalyon"] = "Alts",
+["Daneyellsun - Turalyon"] = "Alts",
+["Danerecipes - Sargeras"] = "Alts",
+["Meatballdrad - Sargeras"] = "Alts",
+["Buyrecipe - Caelestrasz"] = "Default",
+["Anakin - Sargeras"] = "Alts",
+["Bowdelete - Illidan"] = "Default",
 ["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
 ["Dracodrad - Sargeras"] = "Alts",
 ["Daneyellsun - Illidan"] = "Alts",
 ["Tahlro - Mal'Ganis"] = "Default",
-["Rxdaneyelsun - Sargeras"] = "Alts",
+["Edgemasters - Sargeras"] = "Alts",
 ["Rxdaddyo - Sargeras"] = "Alts",
-["Rxforkebomb - Sargeras"] = "Alts",
-["Rxrelena - Sargeras"] = "Alts",
-["Rxanakin - Sargeras"] = "Default",
-["Rxkoto - Sargeras"] = "Alts",
-["Rahylan - Sargeras"] = "Default",
+["Rxdanedrad - Sargeras"] = "Alts",
+["Rxflexican - Turalyon"] = "Default",
+["Danebank - Sargeras"] = "Alts",
+["Reppanda - Sargeras"] = "Default",
+["Auraeaa - Sargeras"] = "Default",
 },
 ["DisabledAddOns"] = {
 },
@@ -104,108 +104,108 @@ ElvDB = {
 },
 },
 ["class"] = {
-["Dalaran"] = {
-["Dotemupdane"] = "WARLOCK",
-},
 ["Illidan"] = {
 ["Bowdelete"] = "HUNTER",
 ["Daneyellsun"] = "DEATHKNIGHT",
 ["Danedrad"] = "WARRIOR",
 },
-["Caelestrasz"] = {
-["Buyrecipe"] = "WARRIOR",
-},
-["Tichondrius"] = {
-["Coachdrad"] = "HUNTER",
-["Yesdrad"] = "WARRIOR",
-},
-["Turalyon"] = {
-["Releyna"] = "PRIEST",
-["Supadane"] = "DRUID",
-["Dotemupdane"] = "WARLOCK",
-["Dabelas"] = "HUNTER",
-["Schmidtyy"] = "MONK",
-["Rxflexican"] = "HUNTER",
-["Hoofboy"] = "SHAMAN",
-["Noodler"] = "MONK",
-["Edgedrad"] = "DEMONHUNTER",
-["Daneyellsun"] = "DEATHKNIGHT",
-["Daneling"] = "SHAMAN",
-["Yojimbosun"] = "WARRIOR",
-["Nachobolt"] = "MAGE",
-["Daneirin"] = "PALADIN",
-["Alderson"] = "DRUID",
-["Flexican"] = "HUNTER",
-},
-["Area 52"] = {
-["Legendane"] = "ROGUE",
+["Mal'Ganis"] = {
+["Landfall"] = "WARRIOR",
+["Tahlro"] = "PALADIN",
 },
 ["Sargeras"] = {
 ["Reppanda"] = "DEATHKNIGHT",
-["Wafflestomp"] = "EVOKER",
-["Rxdotemupdan"] = "WARLOCK",
-["Danetest"] = "HUNTER",
 ["Umknowm"] = "SHAMAN",
-["Rxdaddyo"] = "DEMONHUNTER",
+["Rxdotemupdan"] = "WARLOCK",
+["Wafflestomp"] = "EVOKER",
+["Danetest"] = "HUNTER",
+["Rmdrudane"] = "DRUID",
 ["Pvpracial"] = "MONK",
-["Anakin"] = "PALADIN",
+["Rxdanedrad"] = "ROGUE",
 ["Furdrad"] = "DRUID",
 ["Rxforkebomb"] = "DRUID",
-["Meatballdrad"] = "SHAMAN",
+["Dawnforgeram"] = "PALADIN",
 ["Bursday"] = "PRIEST",
 ["Deletememog"] = "ROGUE",
 ["Danecage"] = "WARRIOR",
-["Hoofgoofin"] = "WARRIOR",
-["Danebankgear"] = "ROGUE",
-["Rxdanedrad"] = "ROGUE",
+["Gimmemounta"] = "PALADIN",
+["Rxdaneyelsun"] = "DEATHKNIGHT",
+["Automaton"] = "WARRIOR",
 ["Rxrelena"] = "PRIEST",
-["Questcomp"] = "WARLOCK",
+["Hoofgoofin"] = "WARRIOR",
 ["Euclid"] = "SHAMAN",
-["Rxnacho"] = "MAGE",
+["Ratdrad"] = "ROGUE",
 ["Kahunnaa"] = "HUNTER",
 ["Edgemasters"] = "DEMONHUNTER",
-["Swogranka"] = "ROGUE",
-["Flexxican"] = "HUNTER",
-["Dijkstras"] = "MAGE",
 ["Danedrad"] = "ROGUE",
-["Ratdrad"] = "ROGUE",
 ["Drtotemman"] = "PRIEST",
+["Dijkstras"] = "MAGE",
+["Rxnacho"] = "MAGE",
+["Swogranka"] = "ROGUE",
+["Rahylan"] = "MAGE",
 ["Skullslapper"] = "WARRIOR",
 ["Lanqaffair"] = "PRIEST",
-["Earthenussy"] = "ROGUE",
-["Awwuugaa"] = "WARRIOR",
+["Daneyellsun"] = "DEATHKNIGHT",
+["Danerecipes"] = "ROGUE",
 ["Danedred"] = "ROGUE",
 ["Beardlotion"] = "PRIEST",
 ["Rxjessgemstn"] = "MONK",
 ["Rxkoto"] = "SHAMAN",
 ["Rxyojimbo"] = "WARRIOR",
-["Daneyellsun"] = "DEATHKNIGHT",
-["Toenisdrad"] = "ROGUE",
-["Jessgemstone"] = "MONK",
-["Rmdruidtwoda"] = "DRUID",
-["Auraeaa"] = "WARLOCK",
-["Barcaner"] = "MAGE",
-["Danebank"] = "MAGE",
-["Judygemstne"] = "WARLOCK",
-["Forkebomb"] = "DRUID",
 ["Helkeira"] = "MONK",
-["Danerecipes"] = "ROGUE",
-["Rahylan"] = "MAGE",
+["Rmdruidtwoda"] = "DRUID",
+["Jessgemstone"] = "MONK",
+["Forkebomb"] = "DRUID",
+["Judygemstne"] = "WARLOCK",
+["Danebank"] = "MAGE",
+["Barcaner"] = "MAGE",
+["Auraeaa"] = "WARLOCK",
+["Toenisdrad"] = "ROGUE",
+["Awwuugaa"] = "WARRIOR",
+["Earthenussy"] = "ROGUE",
+["Flexxican"] = "HUNTER",
 ["Hagdrad"] = "SHAMAN",
 ["Dracodrad"] = "EVOKER",
 ["Rxflex"] = "HUNTER",
-["Gimmemounta"] = "PALADIN",
-["Rxdaneyelsun"] = "DEATHKNIGHT",
+["Questcomp"] = "WARLOCK",
+["Danebankgear"] = "ROGUE",
 ["Yesitisi"] = "PRIEST",
-["Dawnforgeram"] = "PALADIN",
-["Automaton"] = "WARRIOR",
-["Rmdrudane"] = "DRUID",
+["Meatballdrad"] = "SHAMAN",
+["Anakin"] = "PALADIN",
+["Rxdaddyo"] = "DEMONHUNTER",
 ["Rxanakin"] = "PALADIN",
 ["Dotemupdane"] = "WARLOCK",
 },
-["Mal'Ganis"] = {
-["Tahlro"] = "PALADIN",
-["Landfall"] = "WARRIOR",
+["Tichondrius"] = {
+["Coachdrad"] = "HUNTER",
+["Yesdrad"] = "WARRIOR",
+},
+["Area 52"] = {
+["Legendane"] = "ROGUE",
+},
+["Turalyon"] = {
+["Releyna"] = "PRIEST",
+["Supadane"] = "DRUID",
+["Flexican"] = "HUNTER",
+["Dabelas"] = "HUNTER",
+["Schmidtyy"] = "MONK",
+["Alderson"] = "DRUID",
+["Hoofboy"] = "SHAMAN",
+["Noodler"] = "MONK",
+["Edgedrad"] = "DEMONHUNTER",
+["Daneyellsun"] = "DEATHKNIGHT",
+["Daneirin"] = "PALADIN",
+["Yojimbosun"] = "WARRIOR",
+["Nachobolt"] = "MAGE",
+["Daneling"] = "SHAMAN",
+["Rxflexican"] = "HUNTER",
+["Dotemupdane"] = "WARLOCK",
+},
+["Caelestrasz"] = {
+["Buyrecipe"] = "WARRIOR",
+},
+["Dalaran"] = {
+["Dotemupdane"] = "WARLOCK",
 },
 },
 ["profiles"] = {
@@ -216,15 +216,15 @@ ElvDB = {
 ["smoothbars"] = false,
 ["font"] = "Expressway",
 },
+["experience"] = {
+["enable"] = false,
+["font"] = "Fira Sans Medium",
+},
 ["honor"] = {
 ["enable"] = false,
 ["font"] = "Fira Sans Medium",
 },
 ["reputation"] = {
-["font"] = "Fira Sans Medium",
-},
-["experience"] = {
-["enable"] = false,
 ["font"] = "Fira Sans Medium",
 },
 ["azerite"] = {
@@ -235,32 +235,6 @@ ElvDB = {
 },
 ["currentTutorial"] = 5,
 ["general"] = {
-["privateAuras"] = {
-["enable"] = false,
-},
-["guildBank"] = {
-["itemLevelFont"] = "Fira Sans Medium",
-},
-["valuecolor"] = {
-["b"] = 0.4078431725502014,
-["g"] = 0.9568628072738647,
-["r"] = 1,
-},
-["itemLevel"] = {
-["itemLevelFont"] = "Fira Sans Medium",
-["totalLevelFont"] = "Fira Sans Medium",
-},
-["bordercolor"] = {
-["r"] = 0.2470588235294118,
-["g"] = 0.2470588235294118,
-["b"] = 0.2470588235294118,
-},
-["font"] = "Fira Sans Medium",
-["altPowerBar"] = {
-["smoothbars"] = false,
-["font"] = "Fira Sans Medium",
-},
-["tagUpdateRate"] = 0.5,
 ["queueStatus"] = {
 ["font"] = "Fira Sans Medium",
 },
@@ -268,67 +242,81 @@ ElvDB = {
 ["afk"] = false,
 ["autoRepair"] = "GUILD",
 ["minimap"] = {
+["clusterBackdrop"] = false,
+["locationFont"] = "Fira Sans Medium",
 ["locationFontSize"] = 13,
 ["timeFont"] = "Fira Sans Medium",
 ["icons"] = {
-["lfgEye"] = {
-["yOffset"] = 3,
-["position"] = "BOTTOMLEFT",
-},
-["classHall"] = {
-["position"] = "BOTTOMRIGHT",
-["scale"] = 0.6,
-["xOffset"] = 5,
-["yOffset"] = -85,
-},
 ["difficulty"] = {
 ["scale"] = 0.6,
-["position"] = "BOTTOM",
-["xOffset"] = 0,
 ["yOffset"] = -39,
-},
-["challengeMode"] = {
-["xOffset"] = -8,
-["position"] = "BOTTOMRIGHT",
-["scale"] = 0.8,
-["yOffset"] = -60,
-},
-["crafting"] = {
-["xOffset"] = -1,
-["yOffset"] = -64,
-["position"] = "BOTTOMRIGHT",
-},
-["mail"] = {
-["position"] = "BOTTOMRIGHT",
-["xOffset"] = -30,
-["yOffset"] = -40,
-["texture"] = "Mail1",
-},
-["tracking"] = {
-["xOffset"] = -3,
-["position"] = "TOPRIGHT",
-["scale"] = 1,
-["yOffset"] = -3,
+["xOffset"] = 0,
+["position"] = "BOTTOM",
 },
 ["queueStatus"] = {
 ["enable"] = false,
 },
+["lfgEye"] = {
+["position"] = "BOTTOMLEFT",
+["yOffset"] = 3,
+},
+["crafting"] = {
+["xOffset"] = -1,
+["position"] = "BOTTOMRIGHT",
+["yOffset"] = -64,
+},
+["mail"] = {
+["xOffset"] = -30,
+["texture"] = "Mail1",
+["yOffset"] = -40,
+["position"] = "BOTTOMRIGHT",
+},
+["tracking"] = {
+["xOffset"] = -3,
+["yOffset"] = -3,
+["scale"] = 1,
+["position"] = "TOPRIGHT",
+},
+["classHall"] = {
+["xOffset"] = 5,
+["yOffset"] = -85,
+["scale"] = 0.6,
+["position"] = "BOTTOMRIGHT",
+},
+["challengeMode"] = {
+["xOffset"] = -8,
+["yOffset"] = -60,
+["scale"] = 0.8,
+["position"] = "BOTTOMRIGHT",
+},
 },
 ["timeFontSize"] = 18,
-["locationFont"] = "Fira Sans Medium",
-["clusterBackdrop"] = false,
 },
 ["bottomPanel"] = false,
+["valuecolor"] = {
+["r"] = 1,
+["g"] = 0.9568628072738647,
+["b"] = 0.4078431725502014,
+},
 ["lootRoll"] = {
 ["nameFont"] = "Fira Sans Medium",
 },
-["smoothingAmount"] = 0.2,
+["guildBank"] = {
+["itemLevelFont"] = "Fira Sans Medium",
+},
 ["backdropcolor"] = {
-["b"] = 0.1019607931375504,
-["g"] = 0.2274509966373444,
 ["r"] = 0.2352941334247589,
+["g"] = 0.2274509966373444,
+["b"] = 0.1019607931375504,
+},
+["privateAuras"] = {
+["enable"] = false,
 },
 ["objectiveFrameAutoHide"] = false,
+["addonCompartment"] = {
+["hide"] = true,
+["font"] = "Fira Sans Medium",
+},
 ["fonts"] = {
 ["pvpzone"] = {
 ["font"] = "Fira Sans Medium",
@@ -370,62 +358,74 @@ ElvDB = {
 ["font"] = "Fira Sans Medium",
 },
 },
+["font"] = "Fira Sans Medium",
+["altPowerBar"] = {
+["smoothbars"] = false,
+["font"] = "Fira Sans Medium",
+},
 ["cooldownManager"] = {
 ["nameFont"] = "Fira Sans Medium",
 },
-["addonCompartment"] = {
-["font"] = "Fira Sans Medium",
-["hide"] = true,
+["smoothingAmount"] = 0.2,
+["tagUpdateRate"] = 0.5,
+["bordercolor"] = {
+["b"] = 0.2470588235294118,
+["g"] = 0.2470588235294118,
+["r"] = 0.2470588235294118,
+},
+["itemLevel"] = {
+["itemLevelFont"] = "Fira Sans Medium",
+["totalLevelFont"] = "Fira Sans Medium",
 },
 },
 ["v11NamePlateReset"] = true,
 ["chat"] = {
+["fontSize"] = 12,
 ["tabFontOutline"] = "THICKOUTLINE",
 ["tabFont"] = "Fira Sans Medium",
+["historySize"] = 250,
+["hyperlinkHover"] = false,
 ["tabSelectorColor"] = {
-["r"] = 1,
-["g"] = 0.9568628072738647,
 ["b"] = 0.4078431725502014,
+["g"] = 0.9568628072738647,
+["r"] = 1,
 },
-["tabSelector"] = "BOX1",
-["numScrollMessages"] = 1,
-["fadeChatToggles"] = false,
-["scrollDownInterval"] = 10,
-["panelWidth"] = 600,
-["emotionIcons"] = false,
+["panelTabTransparency"] = true,
 ["panelHeight"] = 275,
+["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
+["inactivityTimer"] = 20,
 ["panelBackdrop"] = "LEFT",
+["chatHistory"] = false,
+["tabSelector"] = "BOX1",
+["maxLines"] = 1000,
+["fadeChatToggles"] = false,
+["numScrollMessages"] = 1,
 ["panelColor"] = {
 ["a"] = 0.0965886116027832,
-["b"] = 0.4078431725502014,
-["g"] = 0.9568628072738647,
 ["r"] = 1,
+["g"] = 0.9568628072738647,
+["b"] = 0.4078431725502014,
 },
-["panelTabBackdrop"] = true,
-["timeStampFormat"] = "%I:%M ",
-["hyperlinkHover"] = false,
-["panelTabTransparency"] = true,
-["timeStampLocalTime"] = true,
 ["panelSnapLeftID"] = 1,
-["fontSize"] = 12,
 ["panelColorConverted"] = true,
-["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
-["font"] = "Fira Mono Medium",
-["chatHistory"] = false,
-["historySize"] = 250,
-["maxLines"] = 1000,
-["inactivityTimer"] = 20,
 ["hideCopyButton"] = true,
+["font"] = "Fira Mono Medium",
+["timeStampLocalTime"] = true,
+["timeStampFormat"] = "%I:%M ",
+["panelTabBackdrop"] = true,
+["scrollDownInterval"] = 10,
+["emotionIcons"] = false,
+["panelWidth"] = 600,
 },
 ["cdmanager"] = {
 ["cooldown"] = {
 ["fonts"] = {
-["font"] = "Fira Sans Medium",
 ["fontSize"] = 11,
+["font"] = "Fira Sans Medium",
 },
 },
 },
-["dbConverted"] = 15.26,
+["dbConverted"] = 15,
 ["WeakAuras"] = {
 ["cooldown"] = {
 ["fonts"] = {
@@ -444,75 +444,112 @@ ElvDB = {
 ["LootFrameMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-401,4",
 ["ZoneAbility"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,684,241",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-485",
-["LeftChatMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,4,4",
+["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,67",
+["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,-335,141",
 ["ElvUF_FocusMover"] = "BOTTOM,UIParent,BOTTOM,304,125",
-["ElvUIBagMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-232,22",
-["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-4,277",
-["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-515,180",
+["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
+["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,440,-448",
+["ElvUF_PlayerMover"] = "BOTTOM,ElvUIParent,BOTTOM,-306,179",
 ["DurabilityFrameMover"] = "TOP,UIParent,TOP,0,-204",
 ["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-302,126",
 ["VehicleSeatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-268",
 ["DTPanelSystemMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-4,-202",
 ["ExperienceBarMover"] = "TOP,ElvUIParent,TOP,0,0",
-["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,617,4",
-["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
-["LevelUpBossBannerMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,130,-155",
-["LossControlMover"] = "TOP,UIParent,TOP,0,-551",
+["ElvUIBagMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-232,22",
+["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-293,477",
 ["TorghastChoiceToggle"] = "TOP,UIParent,TOP,0,-203",
-["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,4,-502",
+["LossControlMover"] = "TOP,UIParent,TOP,0,-551",
+["LevelUpBossBannerMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,130,-155",
+["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
 ["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-487",
 ["ElvAB_1"] = "BOTTOM,ElvUIParent,BOTTOM,-200,34",
-["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
+["ElvAB_2"] = "BOTTOM,UIParent,BOTTOM,-201,4",
 ["BelowMinimapContainerMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-181,-175",
-["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
+["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
 ["TalkingHeadFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,64,-341",
-["ElvAB_6"] = "BOTTOM,UIParent,BOTTOM,265,551",
+["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
 ["AltPowerBarMover"] = "TOP,ElvUIParent,TOP,-8,-173",
 ["ElvAB_3"] = "BOTTOM,UIParent,BOTTOM,130,34",
 ["ElvAB_5"] = "BOTTOM,UIParent,BOTTOM,141,225",
 ["VehicleLeaveButton"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,513,304",
-["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-300,415",
-["TotemTrackerMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,4,282",
+["ElvAB_4"] = "BOTTOM,UIParent,BOTTOM,200,4",
+["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,630,0",
 ["ObjectiveFrameMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-135,-276",
 ["BNETMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,53,281",
-["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,630,0",
 ["VOICECHAT"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,79,333",
-["ElvAB_4"] = "BOTTOM,UIParent,BOTTOM,200,4",
-["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
-["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
-["ElvAB_2"] = "BOTTOM,UIParent,BOTTOM,-201,4",
+["TotemTrackerMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,4,282",
+["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-300,415",
+["ElvAB_6"] = "BOTTOM,UIParent,BOTTOM,265,551",
+["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
+["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,4,-502",
 ["BossHeaderMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-266,-258",
-["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,-335,141",
-["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-293,477",
-["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,440,-448",
+["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,617,4",
+["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-515,180",
+["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-4,277",
 ["AlertFrameMover"] = "TOPLEFT,UIParent,TOPLEFT,118,-4",
-["ElvUF_PlayerMover"] = "BOTTOM,ElvUIParent,BOTTOM,-306,179",
-["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,67",
+["LeftChatMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,4,4",
+["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-485",
 },
 ["convertPages"] = true,
 ["tooltip"] = {
 ["targetInfo"] = false,
 ["mythicBestRun"] = false,
-["fontOutline"] = "OUTLINE",
-["modifierID"] = "HIDE",
-["font"] = "Fira Sans Medium",
-["itemCount"] = {
-["bags"] = false,
-},
-["headerFont"] = "Fira Sans Medium",
-["dungeonScore"] = false,
-["headerFontSize"] = 12,
 ["alwaysShowRealm"] = true,
-["fontSize"] = 12,
-["role"] = false,
 ["healthBar"] = {
 ["font"] = "Fira Sans Medium",
 },
+["headerFontSize"] = 12,
+["headerFont"] = "Fira Sans Medium",
+["font"] = "Fira Sans Medium",
+["role"] = false,
+["fontOutline"] = "OUTLINE",
+["fontSize"] = 12,
+["modifierID"] = "HIDE",
+["itemCount"] = {
+["bags"] = false,
+},
+["dungeonScore"] = false,
 },
 ["unitframe"] = {
-["statusbar"] = "Minimalist",
+["cooldown"] = {
+["fonts"] = {
+["font"] = "Fira Sans Medium",
+},
+["override"] = false,
+},
+["fontSize"] = 14,
+["colors"] = {
+["castNoInterrupt"] = {
+["r"] = 0.3019607843137255,
+["g"] = 0.3019607843137255,
+["b"] = 0.3019607843137255,
+},
+["castInterruptedColor"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0.09019607843137255,
+},
+["castColor"] = {
+["r"] = 1,
+["g"] = 0.7019607843137254,
+["b"] = 0,
+},
+["colorhealthbyvalue"] = false,
+["frameGlow"] = {
+["targetGlow"] = {
+["class"] = false,
+},
+["focusGlow"] = {
+["enable"] = true,
+},
+["mainGlow"] = {
+["enable"] = true,
+},
+},
+},
 ["fontOutline"] = "OUTLINE",
+["statusbar"] = "Minimalist",
+["font"] = "Fira Sans Medium",
 ["modifiers"] = {
 ["ALT"] = "Blacklist",
 },
@@ -529,74 +566,74 @@ ElvDB = {
 },
 },
 ["party"] = {
-["fader"] = {
-["smooth"] = 0,
-},
-["petsGroup"] = {
-["disableTargetGlow"] = false,
-["disableFocusGlow"] = false,
+["roleIcon"] = {
+["healer"] = false,
+["tank"] = false,
+["combatHide"] = true,
+["damager"] = false,
 },
 ["targetsGroup"] = {
 ["disableTargetGlow"] = false,
 ["disableFocusGlow"] = false,
 },
-["name"] = {
-["position"] = "TOPLEFT",
-["text_format"] = "[classcolor][name:medium]",
+["power"] = {
+["height"] = 5,
+["text_format"] = "",
+["onlyHealer"] = true,
 },
-["height"] = 40,
 ["rdebuffs"] = {
 ["enable"] = false,
 ["font"] = "Fira Sans Medium",
 },
-["colorOverride"] = "FORCE_OFF",
 ["raidRoleIcons"] = {
 ["enable"] = false,
+},
+["debuffs"] = {
+["sizeOverride"] = 30,
+},
+["health"] = {
+["text_format"] = "[healthcolor]",
+["position"] = "TOPLEFT",
 },
 ["phaseIndicator"] = {
 ["anchorPoint"] = "RIGHT",
 },
-["roleIcon"] = {
-["tank"] = false,
-["damager"] = false,
-["combatHide"] = true,
-["healer"] = false,
+["fader"] = {
+["smooth"] = 0,
 },
-["power"] = {
-["text_format"] = "",
-["height"] = 5,
-["onlyHealer"] = true,
-},
-["health"] = {
-["position"] = "TOPLEFT",
-["text_format"] = "[healthcolor]",
-},
+["colorOverride"] = "FORCE_OFF",
+["height"] = 40,
 ["groupBy"] = "ROLE",
-["debuffs"] = {
-["sizeOverride"] = 30,
+["petsGroup"] = {
+["disableTargetGlow"] = false,
+["disableFocusGlow"] = false,
+},
+["name"] = {
+["text_format"] = "[classcolor][name:medium]",
+["position"] = "TOPLEFT",
 },
 },
 ["focus"] = {
 ["debuffs"] = {
 ["enable"] = false,
 },
-["colorOverride"] = "FORCE_ON",
 ["power"] = {
 ["enable"] = false,
 },
-["CombatIcon"] = {
-["enable"] = false,
+["colorOverride"] = "FORCE_ON",
+["width"] = 240,
+["health"] = {
+["frequentUpdates"] = true,
+},
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
 },
 ["castbar"] = {
 ["height"] = 30,
 ["width"] = 240,
 },
-["width"] = 240,
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
-["health"] = {
-["frequentUpdates"] = true,
+["CombatIcon"] = {
+["enable"] = false,
 },
 ["raidicon"] = {
 ["enable"] = false,
@@ -606,137 +643,53 @@ ElvDB = {
 ["enable"] = false,
 },
 ["raid2"] = {
-["numGroups"] = 6,
-["buffIndicator"] = {
-["countFont"] = "Expressway",
-},
-["rdebuffs"] = {
-["font"] = "Fira Sans Medium",
-},
 ["customName"] = "25players",
 ["health"] = {
 ["text_format"] = "[healthcolor]",
 },
+["buffIndicator"] = {
+["countFont"] = "Expressway",
+},
+["numGroups"] = 6,
+["rdebuffs"] = {
+["font"] = "Fira Sans Medium",
+},
 },
 ["focustarget"] = {
-["castbar"] = {
-["width"] = 65,
+["health"] = {
+["frequentUpdates"] = true,
 },
 ["power"] = {
 ["enable"] = false,
-},
-["width"] = 65,
-["health"] = {
-["frequentUpdates"] = true,
 },
 ["fader"] = {
 ["enable"] = false,
 ["smooth"] = 0,
 },
+["castbar"] = {
+["width"] = 65,
+},
+["width"] = 65,
 },
 ["pet"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
+["fader"] = {
+["smooth"] = 0,
+},
 ["castbar"] = {
 ["enable"] = false,
 },
+},
+["raidpet"] = {
 ["fader"] = {
 ["smooth"] = 0,
 },
 },
-["boss"] = {
-["debuffs"] = {
-["yOffset"] = -20,
-["sizeOverride"] = 29,
-},
-["portrait"] = {
-["style"] = "2D",
-},
-["fader"] = {
-["smooth"] = 0,
-},
-["width"] = 220,
-["name"] = {
-["yOffset"] = 13,
-},
-["height"] = 55,
-["buffs"] = {
-["yOffset"] = 10,
-["sizeOverride"] = 29,
-},
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
-["text_format"] = "[healthcolor][health:percent]",
-["yOffset"] = -4,
-},
-},
-["target"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["CombatIcon"] = {
-["anchorPoint"] = "TOP",
-},
-["pvpIcon"] = {
-["anchorPoint"] = "TOP",
-["scale"] = 0.75,
-},
-["healPrediction"] = {
-["enable"] = false,
-},
-["name"] = {
-["attachTextTo"] = "Frame",
-["position"] = "BOTTOM",
-["xOffset"] = -8,
-["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
-["yOffset"] = 7,
-},
-["height"] = 30,
-["buffs"] = {
-["yOffset"] = 10,
-["sizeOverride"] = 30,
-["numrows"] = 2,
-["countFont"] = "Expressway",
-},
-["raidRoleIcons"] = {
-["position"] = "BOTTOMLEFT",
-["xOffset"] = -5,
-},
-["phaseIndicator"] = {
-["enable"] = false,
-},
-["aurabar"] = {
-["enable"] = false,
-},
-["power"] = {
-["yOffset"] = 6,
-["attachTextTo"] = "Frame",
-["position"] = "BOTTOMLEFT",
-["height"] = 5,
-},
-["portrait"] = {
-["width"] = 80,
-["paused"] = true,
-},
-["health"] = {
-["frequentUpdates"] = true,
-["text_format"] = "[health:current:shortvalue] || [health:percent]",
-["yOffset"] = 9,
-["position"] = "TOPLEFT",
-},
-["colorOverride"] = "FORCE_ON",
-["castbar"] = {
-["height"] = 30,
-["xOffsetText"] = 0,
-["textColor"] = {
-["b"] = 0.6509803921568628,
-["g"] = 0.7490196078431373,
-["r"] = 0.8392156862745098,
-},
-},
-["fader"] = {
-["enable"] = false,
 },
 },
 ["player"] = {
@@ -747,85 +700,88 @@ ElvDB = {
 ["overlay"] = true,
 ["paused"] = true,
 },
-["classbar"] = {
+["castbar"] = {
+["height"] = 30,
 ["enable"] = false,
 },
 ["healPrediction"] = {
 ["enable"] = false,
 },
+["colorOverride"] = "FORCE_ON",
+["health"] = {
+["position"] = "TOPRIGHT",
+["text_format"] = "[health:percent]",
+["frequentUpdates"] = true,
+["yOffset"] = 9,
+},
 ["height"] = 30,
 ["power"] = {
+["enable"] = false,
+},
+["classbar"] = {
 ["enable"] = false,
 },
 ["aurabar"] = {
 ["enable"] = false,
 },
-["colorOverride"] = "FORCE_ON",
-["castbar"] = {
-["height"] = 30,
-["enable"] = false,
-},
-["health"] = {
-["frequentUpdates"] = true,
-["text_format"] = "[health:percent]",
-["yOffset"] = 9,
-["position"] = "TOPRIGHT",
-},
 },
 ["raid1"] = {
+["customName"] = "<=20players",
 ["rdebuffs"] = {
 ["font"] = "Fira Sans Medium",
 },
-["power"] = {
-["enable"] = false,
-},
-["customName"] = "<=20players",
 ["health"] = {
 ["text_format"] = "[healthcolor]",
+},
+["power"] = {
+["enable"] = false,
 },
 },
 ["targettarget"] = {
 ["debuffs"] = {
 ["enable"] = false,
 },
-["colorOverride"] = "FORCE_ON",
-["fader"] = {
-["enable"] = false,
-},
 ["power"] = {
 ["enable"] = false,
 },
+["colorOverride"] = "FORCE_ON",
 ["width"] = 90,
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["height"] = 24,
+["fader"] = {
+["enable"] = false,
+},
 ["orientation"] = "LEFT",
+["height"] = 24,
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
+},
 ["raidicon"] = {
 ["enable"] = false,
 },
 },
 ["raid3"] = {
-["buffIndicator"] = {
-["countFont"] = "Expressway",
+["customName"] = "30+players",
+["phaseIndicator"] = {
 ["enable"] = false,
+},
+["health"] = {
+["text_format"] = "[healthcolor]",
 },
 ["rdebuffs"] = {
 ["font"] = "Fira Sans Medium",
 },
-["phaseIndicator"] = {
-["enable"] = false,
-},
 ["colorOverride"] = "FORCE_ON",
-["customName"] = "30+players",
-["health"] = {
-["text_format"] = "[healthcolor]",
+["buffIndicator"] = {
+["enable"] = false,
+["countFont"] = "Expressway",
 },
 },
 ["arena"] = {
+["buffs"] = {
+["enable"] = false,
+},
 ["debuffs"] = {
 ["enable"] = false,
 },
@@ -835,60 +791,116 @@ ElvDB = {
 ["healPrediction"] = {
 ["enable"] = false,
 },
+},
+["target"] = {
+["castbar"] = {
+["height"] = 30,
+["textColor"] = {
+["r"] = 0.8392156862745098,
+["g"] = 0.7490196078431373,
+["b"] = 0.6509803921568628,
+},
+["xOffsetText"] = 0,
+},
+["debuffs"] = {
+["enable"] = false,
+},
+["portrait"] = {
+["paused"] = true,
+["width"] = 80,
+},
+["pvpIcon"] = {
+["anchorPoint"] = "TOP",
+["scale"] = 0.75,
+},
+["fader"] = {
+["enable"] = false,
+},
+["healPrediction"] = {
+["enable"] = false,
+},
+["colorOverride"] = "FORCE_ON",
+["raidRoleIcons"] = {
+["xOffset"] = -5,
+["position"] = "BOTTOMLEFT",
+},
+["health"] = {
+["position"] = "TOPLEFT",
+["text_format"] = "[health:current:shortvalue] || [health:percent]",
+["frequentUpdates"] = true,
+["yOffset"] = 9,
+},
+["power"] = {
+["attachTextTo"] = "Frame",
+["height"] = 5,
+["position"] = "BOTTOMLEFT",
+["yOffset"] = 6,
+},
+["name"] = {
+["attachTextTo"] = "Frame",
+["position"] = "BOTTOM",
+["xOffset"] = -8,
+["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
+["yOffset"] = 7,
+},
+["phaseIndicator"] = {
+["enable"] = false,
+},
+["height"] = 30,
 ["buffs"] = {
+["numrows"] = 2,
+["sizeOverride"] = 30,
+["countFont"] = "Expressway",
+["yOffset"] = 10,
+},
+["CombatIcon"] = {
+["anchorPoint"] = "TOP",
+},
+["aurabar"] = {
 ["enable"] = false,
 },
 },
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
+["boss"] = {
+["name"] = {
+["yOffset"] = 13,
 },
+["debuffs"] = {
+["sizeOverride"] = 29,
+["yOffset"] = -20,
 },
-["raidpet"] = {
 ["fader"] = {
 ["smooth"] = 0,
 },
+["health"] = {
+["text_format"] = "[healthcolor][health:percent]",
+["frequentUpdates"] = true,
+["yOffset"] = -4,
 },
+["height"] = 55,
+["buffs"] = {
+["sizeOverride"] = 29,
+["yOffset"] = 10,
 },
-["font"] = "Fira Sans Medium",
-["colors"] = {
-["colorhealthbyvalue"] = false,
-["castColor"] = {
-["b"] = 0,
-["g"] = 0.7019607843137254,
-["r"] = 1,
+["portrait"] = {
+["style"] = "2D",
 },
-["frameGlow"] = {
-["targetGlow"] = {
-["class"] = false,
+["width"] = 220,
 },
-["focusGlow"] = {
-["enable"] = true,
-},
-["mainGlow"] = {
-["enable"] = true,
-},
-},
-["castNoInterrupt"] = {
-["b"] = 0.3019607843137255,
-["g"] = 0.3019607843137255,
-["r"] = 0.3019607843137255,
-},
-["castInterruptedColor"] = {
-["b"] = 0.09019607843137255,
-["g"] = 0,
-["r"] = 1,
-},
-},
-["fontSize"] = 14,
-["cooldown"] = {
-["fonts"] = {
-["font"] = "Fira Sans Medium",
-},
-["override"] = false,
 },
 },
 ["datatexts"] = {
+["font"] = "Fira Sans Medium",
+["battlePanel"] = {
+["System"] = {
+"",
+"",
+},
+["FPS || PING"] = {
+"",
+"",
+"",
+},
+},
 ["panels"] = {
 ["LeftMiniPanel"] = "Time",
 ["RightMiniPanel"] = "",
@@ -900,51 +912,62 @@ ElvDB = {
 "Coords",
 ["panelTransparency"] = true,
 },
+["LeftChatDataPanel"] = {
+"",
+"",
+"",
+["enable"] = false,
+["right"] = "",
+["left"] = "",
+["middle"] = "",
+},
 ["System"] = {
 "System",
 "System",
 ["enable"] = true,
 ["battleground"] = false,
 },
-["LeftChatDataPanel"] = {
-"",
-"",
-"",
-["left"] = "",
-["enable"] = false,
-["right"] = "",
-["middle"] = "",
 },
-},
-["battlePanel"] = {
-["FPS || PING"] = {
-"",
-"",
-"",
-},
-["System"] = {
-"",
-"",
-},
-},
-["font"] = "Fira Sans Medium",
 ["rightChatPanel"] = false,
 },
 ["actionbar"] = {
 ["bar3"] = {
-["hotkeyFont"] = "Fira Sans Medium",
-["macroFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["buttonsPerRow"] = 12,
-["macroFontOutline"] = "OUTLINE",
 ["countFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
+["buttons"] = 8,
+["macroFont"] = "Fira Sans Medium",
 ["professionQuality"] = {
 ["scale"] = 0.25,
 },
-["hotkeyFontOutline"] = "OUTLINE",
+["macroFontOutline"] = "OUTLINE",
+["macroTextPosition"] = "BOTTOM",
+["hotkeyFont"] = "Fira Sans Medium",
 ["macrotext"] = true,
-["buttons"] = 8,
+["buttonsPerRow"] = 12,
+["hotkeyFontOutline"] = "OUTLINE",
+["countFontOutline"] = "OUTLINE",
+},
+["bar6"] = {
+["enabled"] = true,
+["countFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["professionQuality"] = {
+["scale"] = 0.25,
+},
+["macroFontOutline"] = "OUTLINE",
+["macroTextPosition"] = "BOTTOM",
+["hotkeyFont"] = "Fira Sans Medium",
+["macrotext"] = true,
+["hotkeyFontOutline"] = "OUTLINE",
+["countFontOutline"] = "OUTLINE",
+},
+["extraActionButton"] = {
+["macroTextPosition"] = "BOTTOM",
+["clean"] = true,
+["hotkeyFont"] = "Fira Sans Medium",
+["hotkeyFontOutline"] = "OUTLINE",
+},
+["bar10"] = {
+["macroTextPosition"] = "BOTTOM",
 },
 ["bar8"] = {
 ["macroTextPosition"] = "BOTTOM",
@@ -953,23 +976,68 @@ ElvDB = {
 ["bar9"] = {
 ["macroTextPosition"] = "BOTTOM",
 },
-["bar1"] = {
-["hotkeyFontOutline"] = "OUTLINE",
-["macroFont"] = "Fira Sans Medium",
+["microbar"] = {
+["buttons"] = 12,
+},
+["vehicleExitButton"] = {
+["enable"] = false,
 ["macroTextPosition"] = "BOTTOM",
+},
+["cooldown"] = {
+["fonts"] = {
+["font"] = "Fira Sans Medium",
+},
+["override"] = false,
+},
+["bar2"] = {
+["enabled"] = true,
+["macroTextPosition"] = "BOTTOM",
+},
+["bar1"] = {
+["countFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
 ["professionQuality"] = {
 ["scale"] = 0.25,
 },
 ["macroFontOutline"] = "OUTLINE",
-["countFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
+["macroTextPosition"] = "BOTTOM",
 ["hotkeyFont"] = "Fira Sans Medium",
 ["macrotext"] = true,
+["hotkeyFontOutline"] = "OUTLINE",
+["countFontOutline"] = "OUTLINE",
+},
+["bar14"] = {
+["macroTextPosition"] = "BOTTOM",
+},
+["bar5"] = {
+["countFont"] = "Fira Sans Medium",
+["buttons"] = 12,
+["macroFont"] = "Fira Sans Medium",
+["professionQuality"] = {
+["scale"] = 0.25,
+},
+["macroFontOutline"] = "OUTLINE",
+["macroTextPosition"] = "BOTTOM",
+["hotkeyFontOutline"] = "OUTLINE",
+["macrotext"] = true,
+["buttonsPerRow"] = 12,
+["hotkeyFont"] = "Fira Sans Medium",
+["countFontOutline"] = "OUTLINE",
+},
+["stanceBar"] = {
+["macroTextPosition"] = "BOTTOM",
+["hotkeyFont"] = "Fira Sans Medium",
+["buttonsPerRow"] = 1,
+["mouseover"] = true,
+["hotkeyFontOutline"] = "OUTLINE",
 },
 ["macroTextPosition"] = "BOTTOM",
 ["font"] = "Fira Sans Medium",
 ["bar7"] = {
 ["macroTextPosition"] = "BOTTOM",
+},
+["zoneActionButton"] = {
+["clean"] = true,
 },
 ["bar15"] = {
 ["macroTextPosition"] = "BOTTOM",
@@ -978,106 +1046,31 @@ ElvDB = {
 ["macroTextPosition"] = "BOTTOM",
 },
 ["barPet"] = {
-["hotkeyFontOutline"] = "OUTLINE",
 ["macroTextPosition"] = "BOTTOM",
-["buttonsPerRow"] = 10,
 ["point"] = "BOTTOMLEFT",
+["hotkeyFontOutline"] = "OUTLINE",
+["buttonsPerRow"] = 10,
+["hotkeyFont"] = "Fira Sans Medium",
 ["buttonSize"] = 26,
-["hotkeyFont"] = "Fira Sans Medium",
-},
-["bar6"] = {
-["hotkeyFontOutline"] = "OUTLINE",
-["enabled"] = true,
-["macroFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["professionQuality"] = {
-["scale"] = 0.25,
-},
-["macroFontOutline"] = "OUTLINE",
-["countFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
-["hotkeyFont"] = "Fira Sans Medium",
-["macrotext"] = true,
-},
-["bar10"] = {
-["macroTextPosition"] = "BOTTOM",
-},
-["microbar"] = {
-["buttons"] = 12,
-},
-["extraActionButton"] = {
-["hotkeyFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["hotkeyFontOutline"] = "OUTLINE",
-["clean"] = true,
-},
-["vehicleExitButton"] = {
-["enable"] = false,
-["macroTextPosition"] = "BOTTOM",
-},
-["bar14"] = {
-["macroTextPosition"] = "BOTTOM",
-},
-["bar5"] = {
-["hotkeyFontOutline"] = "OUTLINE",
-["macroFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["buttonsPerRow"] = 12,
-["macroFontOutline"] = "OUTLINE",
-["countFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
-["professionQuality"] = {
-["scale"] = 0.25,
-},
-["hotkeyFont"] = "Fira Sans Medium",
-["macrotext"] = true,
-["buttons"] = 12,
-},
-["zoneActionButton"] = {
-["clean"] = true,
-},
-["bar2"] = {
-["enabled"] = true,
-["macroTextPosition"] = "BOTTOM",
-},
-["stanceBar"] = {
-["hotkeyFont"] = "Fira Sans Medium",
-["mouseover"] = true,
-["macroTextPosition"] = "BOTTOM",
-["buttonsPerRow"] = 1,
-["hotkeyFontOutline"] = "OUTLINE",
-},
-["cooldown"] = {
-["fonts"] = {
-["font"] = "Fira Sans Medium",
-},
-["override"] = false,
 },
 ["bar4"] = {
-["hotkeyFontOutline"] = "OUTLINE",
-["macroFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["buttonsPerRow"] = 12,
+["countFont"] = "Fira Sans Medium",
 ["point"] = "BOTTOMLEFT",
+["macroFont"] = "Fira Sans Medium",
 ["professionQuality"] = {
 ["scale"] = 0.25,
 },
 ["macroFontOutline"] = "OUTLINE",
-["countFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
-["hotkeyFont"] = "Fira Sans Medium",
-["macrotext"] = true,
+["macroTextPosition"] = "BOTTOM",
 ["backdrop"] = false,
+["hotkeyFontOutline"] = "OUTLINE",
+["macrotext"] = true,
+["buttonsPerRow"] = 12,
+["hotkeyFont"] = "Fira Sans Medium",
+["countFontOutline"] = "OUTLINE",
 },
 },
 ["nameplates"] = {
-["filters"] = {
-["ElvUI_NonTarget"] = {
-["triggers"] = {
-["enable"] = false,
-},
-},
-},
 ["units"] = {
 ["ENEMY_PLAYER"] = {
 ["debuffs"] = {
@@ -1085,11 +1078,11 @@ ElvDB = {
 },
 },
 ["ENEMY_NPC"] = {
-["debuffs"] = {
-["enable"] = false,
-},
 ["castbar"] = {
 ["height"] = 16,
+},
+["debuffs"] = {
+["enable"] = false,
 },
 },
 },
@@ -1100,54 +1093,22 @@ ElvDB = {
 },
 ["override"] = false,
 },
-},
-["auras"] = {
-["font"] = "Expressway",
-["fontOutline"] = "OUTLINE",
-["buffs"] = {
-["size"] = 28,
-["timeFontSize"] = 12,
-["countFontSize"] = 12,
-["countFont"] = "Fira Sans Medium",
-["timeFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
-["sortDir"] = "+",
-["timeFontOutline"] = "OUTLINE",
-},
-["debuffs"] = {
-["size"] = 28,
-["timeFontSize"] = 12,
-["countFontSize"] = 12,
-["countFont"] = "Fira Sans Medium",
-["timeFont"] = "Fira Sans Medium",
-["countFontOutline"] = "OUTLINE",
-["sortDir"] = "+",
-["timeFontOutline"] = "OUTLINE",
-},
-},
-["cooldown"] = {
+["filters"] = {
+["ElvUI_NonTarget"] = {
+["triggers"] = {
 ["enable"] = false,
-["fonts"] = {
-["font"] = "Fira Sans Medium",
 },
-["targetAura"] = false,
+},
+},
 },
 ["bags"] = {
-["moneyCoins"] = false,
-["colorBackdrop"] = true,
-["itemLevelFontSize"] = 12,
 ["bagWidth"] = 562,
-["countFontOutline"] = "OUTLINE",
-["showBindType"] = true,
-["junkIcon"] = true,
-["itemLevelFontOutline"] = "OUTLINE",
-["countFontSize"] = 12,
-["countFont"] = "Fira Sans Medium",
+["moneyCoins"] = false,
 ["itemLevelFont"] = "Fira Sans Medium",
 ["vendorGrays"] = {
 ["enable"] = true,
 },
-["bagSize"] = 45,
+["junkIcon"] = true,
 ["colors"] = {
 ["profession"] = {
 ["reagent"] = {
@@ -1156,11 +1117,50 @@ ElvDB = {
 },
 },
 },
+["colorBackdrop"] = true,
+["bagSize"] = 45,
+["countFont"] = "Fira Sans Medium",
+["itemLevelFontSize"] = 12,
+["itemLevelFontOutline"] = "OUTLINE",
+["countFontSize"] = 12,
+["showBindType"] = true,
 ["cooldown"] = {
 ["fonts"] = {
 ["font"] = "Fira Sans Medium",
 },
 },
+["countFontOutline"] = "OUTLINE",
+},
+["cooldown"] = {
+["enable"] = false,
+["targetAura"] = false,
+["fonts"] = {
+["font"] = "Fira Sans Medium",
+},
+},
+["auras"] = {
+["font"] = "Expressway",
+["debuffs"] = {
+["countFontSize"] = 12,
+["countFont"] = "Fira Sans Medium",
+["timeFontSize"] = 12,
+["sortDir"] = "+",
+["timeFontOutline"] = "OUTLINE",
+["timeFont"] = "Fira Sans Medium",
+["countFontOutline"] = "OUTLINE",
+["size"] = 28,
+},
+["buffs"] = {
+["countFontSize"] = 12,
+["countFont"] = "Fira Sans Medium",
+["timeFontSize"] = 12,
+["sortDir"] = "+",
+["timeFontOutline"] = "OUTLINE",
+["timeFont"] = "Fira Sans Medium",
+["countFontOutline"] = "OUTLINE",
+["size"] = 28,
+},
+["fontOutline"] = "OUTLINE",
 },
 },
 ["Minimalistic"] = {
@@ -1170,9 +1170,9 @@ ElvDB = {
 ["bottomPanel"] = false,
 ["backdropfadecolor"] = {
 ["a"] = 0.80000001192093,
-["b"] = 0.058823529411765,
-["g"] = 0.058823529411765,
 ["r"] = 0.058823529411765,
+["g"] = 0.058823529411765,
+["b"] = 0.058823529411765,
 },
 ["reputation"] = {
 ["orientation"] = "HORIZONTAL",
@@ -1181,17 +1181,17 @@ ElvDB = {
 ["width"] = 200,
 },
 ["bordercolor"] = {
-["b"] = 0.30588235294118,
-["g"] = 0.30588235294118,
 ["r"] = 0.30588235294118,
+["g"] = 0.30588235294118,
+["b"] = 0.30588235294118,
 },
-["fontSize"] = 11,
 ["valuecolor"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
+["fontSize"] = 11,
 },
 ["movers"] = {
 ["PetAB"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-50,-428",
@@ -1211,23 +1211,23 @@ ElvDB = {
 ["AltPowerBarMover"] = "TOP,ElvUIParent,TOP,0,-186",
 ["ElvAB_3"] = "BOTTOM,ElvUIParent,BOTTOM,305,50",
 ["ElvAB_5"] = "BOTTOM,ElvUIParent,BOTTOM,-305,50",
-["ElvUF_AssistMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,51,937",
-["ReputationBarMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-50,-228",
+["MinimapMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-50,-50",
+["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,230,140",
 ["ObjectiveFrameMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-122,-393",
 ["BNETMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,50,232",
 ["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,50,1150",
 ["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,133",
-["RightChatMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-50,50",
+["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,184,773",
 ["ElvAB_6"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-488,330",
 ["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-50,50",
 ["ElvUF_TankMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,50,995",
-["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,200",
 ["ElvUF_PlayerMover"] = "BOTTOM,ElvUIParent,BOTTOM,-230,140",
 ["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,463,50",
-["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,184,773",
+["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,200",
+["RightChatMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-50,50",
 ["AlertFrameMover"] = "TOP,ElvUIParent,TOP,0,-50",
-["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,230,140",
-["MinimapMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-50,-50",
+["ReputationBarMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-50,-228",
+["ElvUF_AssistMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,51,937",
 },
 ["bags"] = {
 ["itemLevelFontSize"] = 9,
@@ -1236,13 +1236,13 @@ ElvDB = {
 ["hideTutorial"] = true,
 ["auras"] = {
 ["font"] = "Expressway",
-["debuffs"] = {
-["countFontSize"] = 11,
-["durationFontSize"] = 11,
-},
 ["buffs"] = {
 ["countFontSize"] = 11,
 ["maxWraps"] = 2,
+["durationFontSize"] = 11,
+},
+["debuffs"] = {
+["countFontSize"] = 11,
 ["durationFontSize"] = 11,
 },
 },
@@ -1250,8 +1250,8 @@ ElvDB = {
 ["statusbar"] = "ElvUI Blank",
 ["fontOutline"] = "THICKOUTLINE",
 ["smoothbars"] = true,
-["fontSize"] = 9,
 ["font"] = "Expressway",
+["fontSize"] = 9,
 ["units"] = {
 ["tank"] = {
 ["enable"] = false,
@@ -1265,67 +1265,29 @@ ElvDB = {
 },
 ["name"] = {
 ["attachTextTo"] = "InfoPanel",
-["position"] = "TOP",
 ["yOffset"] = -2,
+["position"] = "TOP",
 },
 ["height"] = 50,
 ["width"] = 122,
 },
-["target"] = {
-["debuffs"] = {
-["perrow"] = 7,
-},
-["power"] = {
-["attachTextTo"] = "InfoPanel",
-["hideonnpc"] = false,
-["text_format"] = "[powercolor][power:current-max]",
-["height"] = 15,
-},
+["pet"] = {
 ["infoPanel"] = {
 ["enable"] = true,
-},
-["name"] = {
-["attachTextTo"] = "InfoPanel",
-["text_format"] = "[namecolor][name]",
-},
-["health"] = {
-["attachTextTo"] = "InfoPanel",
-["text_format"] = "[healthcolor][health:current-max]",
-},
-["height"] = 80,
-["buffs"] = {
-["perrow"] = 7,
-},
-["smartAuraPosition"] = "DEBUFFS_ON_BUFFS",
-["castbar"] = {
-["iconSize"] = 54,
-["iconAttached"] = false,
-},
-},
-["raid"] = {
-["roleIcon"] = {
-["position"] = "RIGHT",
+["height"] = 14,
 },
 ["debuffs"] = {
 ["enable"] = true,
-["sizeOverride"] = 27,
-["perrow"] = 4,
 },
-["rdebuffs"] = {
-["enable"] = false,
-["font"] = "Expressway",
+["threatStyle"] = "NONE",
+["castbar"] = {
+["width"] = 122,
 },
-["growthDirection"] = "UP_RIGHT",
-["health"] = {
-["yOffset"] = -6,
+["height"] = 50,
+["portrait"] = {
+["camDistanceScale"] = 2,
 },
-["groupsPerRowCol"] = 5,
-["height"] = 28,
-["name"] = {
-["position"] = "LEFT",
-},
-["visibility"] = "[nogroup] hide;show",
-["width"] = 140,
+["width"] = 122,
 },
 ["player"] = {
 ["infoPanel"] = {
@@ -1344,20 +1306,58 @@ ElvDB = {
 ["height"] = 15,
 },
 ["height"] = 80,
-["name"] = {
-["attachTextTo"] = "InfoPanel",
-["text_format"] = "[namecolor][name]",
-},
-["classbar"] = {
-["height"] = 15,
-["autoHide"] = true,
-},
 ["castbar"] = {
 ["iconAttached"] = false,
 ["iconSize"] = 54,
 ["height"] = 35,
 ["width"] = 478,
 },
+["classbar"] = {
+["height"] = 15,
+["autoHide"] = true,
+},
+["name"] = {
+["attachTextTo"] = "InfoPanel",
+["text_format"] = "[namecolor][name]",
+},
+},
+["party"] = {
+["horizontalSpacing"] = 3,
+["debuffs"] = {
+["numrows"] = 4,
+["anchorPoint"] = "BOTTOM",
+["perrow"] = 1,
+},
+["power"] = {
+["text_format"] = "",
+["height"] = 5,
+},
+["enable"] = false,
+["rdebuffs"] = {
+["font"] = "Expressway",
+},
+["growthDirection"] = "RIGHT_DOWN",
+["infoPanel"] = {
+["enable"] = true,
+},
+["roleIcon"] = {
+["position"] = "TOPRIGHT",
+},
+["health"] = {
+["attachTextTo"] = "InfoPanel",
+["orientation"] = "VERTICAL",
+["text_format"] = "[healthcolor][health:current]",
+["position"] = "RIGHT",
+},
+["healPrediction"] = true,
+["height"] = 59,
+["verticalSpacing"] = 0,
+["name"] = {
+["attachTextTo"] = "InfoPanel",
+["text_format"] = "[namecolor][name:short]",
+["position"] = "LEFT",
+},
+["width"] = 110,
 },
 ["raid40"] = {
 ["enable"] = false,
@@ -1390,75 +1390,75 @@ ElvDB = {
 ["enable"] = false,
 },
 ["arena"] = {
-["spacing"] = 26,
 ["castbar"] = {
 ["width"] = 246,
 },
+["spacing"] = 26,
 },
-["party"] = {
-["horizontalSpacing"] = 3,
+["raid"] = {
+["roleIcon"] = {
+["position"] = "RIGHT",
+},
 ["debuffs"] = {
-["numrows"] = 4,
-["anchorPoint"] = "BOTTOM",
-["perrow"] = 1,
+["enable"] = true,
+["sizeOverride"] = 27,
+["perrow"] = 4,
 },
-["power"] = {
-["text_format"] = "",
-["height"] = 5,
-},
-["enable"] = false,
 ["rdebuffs"] = {
+["enable"] = false,
 ["font"] = "Expressway",
 },
-["growthDirection"] = "RIGHT_DOWN",
+["growthDirection"] = "UP_RIGHT",
+["health"] = {
+["yOffset"] = -6,
+},
+["width"] = 140,
+["height"] = 28,
+["name"] = {
+["position"] = "LEFT",
+},
+["visibility"] = "[nogroup] hide;show",
+["groupsPerRowCol"] = 5,
+},
+["target"] = {
+["debuffs"] = {
+["perrow"] = 7,
+},
+["power"] = {
+["attachTextTo"] = "InfoPanel",
+["hideonnpc"] = false,
+["text_format"] = "[powercolor][power:current-max]",
+["height"] = 15,
+},
 ["infoPanel"] = {
 ["enable"] = true,
-},
-["width"] = 110,
-["health"] = {
-["attachTextTo"] = "InfoPanel",
-["orientation"] = "VERTICAL",
-["text_format"] = "[healthcolor][health:current]",
-["position"] = "RIGHT",
 },
 ["name"] = {
 ["attachTextTo"] = "InfoPanel",
-["text_format"] = "[namecolor][name:short]",
-["position"] = "LEFT",
+["text_format"] = "[namecolor][name]",
 },
-["height"] = 59,
-["verticalSpacing"] = 0,
-["healPrediction"] = true,
-["roleIcon"] = {
-["position"] = "TOPRIGHT",
-},
-},
-["pet"] = {
-["infoPanel"] = {
-["enable"] = true,
-["height"] = 14,
-},
-["debuffs"] = {
-["enable"] = true,
-},
-["threatStyle"] = "NONE",
 ["castbar"] = {
-["width"] = 122,
+["iconSize"] = 54,
+["iconAttached"] = false,
 },
-["height"] = 50,
-["portrait"] = {
-["camDistanceScale"] = 2,
+["height"] = 80,
+["buffs"] = {
+["perrow"] = 7,
 },
-["width"] = 122,
+["smartAuraPosition"] = "DEBUFFS_ON_BUFFS",
+["health"] = {
+["attachTextTo"] = "InfoPanel",
+["text_format"] = "[healthcolor][health:current-max]",
+},
 },
 },
 },
 ["datatexts"] = {
 ["minimapPanels"] = false,
 ["fontSize"] = 11,
-["panelTransparency"] = true,
-["goldFormat"] = "SHORT",
 ["leftChatPanel"] = false,
+["goldFormat"] = "SHORT",
+["panelTransparency"] = true,
 ["font"] = "Expressway",
 ["panels"] = {
 ["BottomMiniPanel"] = "Time",
@@ -1513,20 +1513,6 @@ ElvDB = {
 },
 },
 ["layoutSet"] = "dpsMelee",
-["nameplates"] = {
-["filters"] = {
-},
-},
-["tooltip"] = {
-["textFontSize"] = 11,
-["font"] = "Expressway",
-["healthBar"] = {
-["font"] = "Expressway",
-},
-["headerFontSize"] = 11,
-["fontSize"] = 11,
-["smallTextFontSize"] = 11,
-},
 ["chat"] = {
 ["chatHistory"] = false,
 ["fontSize"] = 11,
@@ -1538,9 +1524,22 @@ ElvDB = {
 ["font"] = "Expressway",
 ["panelBackdrop"] = "HIDEBOTH",
 },
+["tooltip"] = {
+["textFontSize"] = 11,
+["font"] = "Expressway",
+["healthBar"] = {
+["font"] = "Expressway",
+},
+["smallTextFontSize"] = 11,
+["fontSize"] = 11,
+["headerFontSize"] = 11,
+},
+["nameplates"] = {
+["filters"] = {
+},
+},
 },
 ["ROGUE"] = {
-["convertPages"] = true,
 ["dbConverted"] = 15.1,
 ["actionbar"] = {
 ["bar6"] = {
@@ -1557,10 +1556,15 @@ ElvDB = {
 ["buttons"] = 12,
 },
 },
+["convertPages"] = true,
 },
 ["Yesitisi - Sargeras"] = {
-["chat"] = {
-["panelColorConverted"] = true,
+["movers"] = {
+["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
+["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
+["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 },
 ["v11NamePlateReset"] = true,
 ["unitframe"] = {
@@ -1585,7 +1589,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["player"] = {
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -1610,19 +1614,15 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pettarget"] = {
+["player"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
 },
 },
 },
-["movers"] = {
-["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
-["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
-["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
+["chat"] = {
+["panelColorConverted"] = true,
 },
 },
 ["Danedrad - Illidan"] = {
@@ -1649,7 +1649,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pet"] = {
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -1674,7 +1674,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pettarget"] = {
+["pet"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -1709,261 +1709,7 @@ ElvDB = {
 ["panelColorConverted"] = true,
 },
 },
-["Forkebomb - Sargeras"] = {
-["databars"] = {
-["honor"] = {
-["enable"] = false,
-},
-["experience"] = {
-["enable"] = false,
-["height"] = 5,
-},
-["azerite"] = {
-["enable"] = false,
-},
-},
-["currentTutorial"] = 5,
-["general"] = {
-["totems"] = {
-["enable"] = false,
-},
-["threat"] = {
-["enable"] = false,
-},
-["altPowerBar"] = {
-["enable"] = false,
-},
-["objectiveFrameHeight"] = 489,
-["bottomPanel"] = false,
-},
-["movers"] = {
-["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,861,444",
-["LeftChatMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,302,4",
-["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,384",
-["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,876,451",
-["ElvUF_TankMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,126,952",
-["RightChatMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,4",
-["LootFrameMover"] = "TOP,ElvUIParent,TOP,0,-164",
-["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,624,756",
-["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-80,-432",
-},
-["convertPages"] = true,
-["v11NamePlateReset"] = true,
-["chat"] = {
-["panelColorConverted"] = true,
-["panelTabTransparency"] = true,
-["panelHeight"] = 370,
-["lockPositions"] = false,
-["panelBackdrop"] = "HIDEBOTH",
-},
-["dbConverted"] = 13.81,
-["datatexts"] = {
-["minimapPanels"] = false,
-["rightChatPanel"] = false,
-["leftChatPanel"] = false,
-["panelBackdrop"] = false,
-["panels"] = {
-["LeftMiniPanel"] = "",
-["RightMiniPanel"] = "",
-["RightChatDataPanel"] = {
-["right"] = "",
-["left"] = "",
-["middle"] = "",
-},
-["LeftChatDataPanel"] = {
-["right"] = "",
-["left"] = "",
-["middle"] = "",
-},
-},
-["battleground"] = false,
-},
-["actionbar"] = {
-["bar6"] = {
-["enabled"] = true,
-["buttonsPerRow"] = 6,
-["buttons"] = 6,
-},
-["microbar"] = {
-["buttons"] = 11,
-},
-["bar5"] = {
-["enabled"] = false,
-["buttonsPerRow"] = 12,
-["buttons"] = 12,
-},
-},
-["nameplates"] = {
-["cooldown"] = {
-["override"] = false,
-},
-},
-["cooldown"] = {
-["enable"] = false,
-},
-["unitframe"] = {
-["colors"] = {
-["classbackdrop"] = true,
-["healthclass"] = true,
-},
-["cooldown"] = {
-["override"] = false,
-},
-["units"] = {
-["targettargettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["focustarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["party"] = {
-["roleIcon"] = {
-["position"] = "TOPLEFT",
-},
-["power"] = {
-["enable"] = false,
-},
-["healPrediction"] = {
-["enable"] = true,
-},
-["colorOverride"] = "FORCE_ON",
-["growthDirection"] = "DOWN_RIGHT",
-["health"] = {
-["text_format"] = "[healthcolor]",
-},
-["width"] = 150,
-["height"] = 60,
-["buffs"] = {
-["enable"] = true,
-},
-["visibility"] = "[@raid6,exists] hide;show",
-["orientation"] = "MIDDLE",
-},
-["player"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["health"] = {
-["frequentUpdates"] = true,
-},
-["castbar"] = {
-["enable"] = false,
-},
-["enable"] = false,
-["aurabar"] = {
-["enable"] = false,
-},
-},
-["boss"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["raid1"] = {
-["power"] = {
-["enable"] = false,
-},
-},
-["focus"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-["enable"] = false,
-},
-["target"] = {
-["enable"] = false,
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["arena"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["targettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pet"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-},
-},
-},
-["Edgemasters - Sargeras"] = {
-["chat"] = {
-["panelColorConverted"] = true,
-},
-["v11NamePlateReset"] = true,
-["unitframe"] = {
-["units"] = {
-["targettargettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["focustarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["player"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pet"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["focus"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["target"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["arena"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["targettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["boss"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-},
-},
+["Pvpracial - Sargeras"] = {
 ["movers"] = {
 ["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
 ["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
@@ -1971,78 +1717,8 @@ ElvDB = {
 ["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 },
-},
-["Dotemupdane - Sargeras"] = {
-["databars"] = {
-["azerite"] = {
-["enable"] = false,
-["mouseover"] = true,
-},
-["experience"] = {
-["enable"] = false,
-},
-["honor"] = {
-["enable"] = false,
-},
-},
-["currentTutorial"] = 4,
-["general"] = {
-["bottomPanel"] = false,
-["stickyFrames"] = false,
-},
-["movers"] = {
-["LossControlMover"] = "TOP,ElvUIParent,TOP,-1,-550",
-["LevelUpBossBannerMover"] = "TOP,ElvUIParent,TOP,0,-153",
-["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-204,463",
-["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-314,149",
-["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,107,-448",
-["LeftChatMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,0,0",
-["BelowMinimapContainerMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-222",
-["BuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-187,-8",
-["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
-["ElvUF_TargetTargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,179",
-["AltPowerBarMover"] = "TOP,ElvUIParent,TOP,-8,-173",
-["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,127,-313",
-["LootFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,147,-202",
-["RightChatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-63,-462",
-["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,600,311",
-["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,473",
-["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,152",
-["ElvUF_FocusMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,128",
-["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
-["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
-["ElvUF_PlayerMover"] = "BOTTOM,ElvUIParent,BOTTOM,-316,180",
-["BossHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-320,-390",
-["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,456",
-["VehicleSeatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-268",
-["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,596,-358",
-["ElvUF_FocusTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,371",
-["MirrorTimer3Mover"] = "TOP,ElvUIParent,TOP,0,-132",
-["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
-},
-["tooltip"] = {
-["itemCount"] = "BOTH",
-["alwaysShowRealm"] = true,
-},
-["chat"] = {
-["panelColorConverted"] = true,
-["panelHeight"] = 275,
-["panelTabBackdrop"] = true,
-["panelBackdrop"] = "LEFT",
-["panelWidth"] = 600,
-},
+["v11NamePlateReset"] = true,
 ["unitframe"] = {
-["fontSize"] = 14,
-["colors"] = {
-["colorhealthbyvalue"] = false,
-},
-["fontOutline"] = "OUTLINE",
-["smoothbars"] = true,
-["statusbar"] = "Minimalist",
-["font"] = "Expressway",
 ["units"] = {
 ["targettargettarget"] = {
 ["health"] = {
@@ -2053,149 +1729,8 @@ ElvDB = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["castbar"] = {
-["width"] = 65,
-},
-["fader"] = {
-["enable"] = false,
-},
-["power"] = {
-["enable"] = false,
-},
-["width"] = 65,
 },
 ["pet"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["party"] = {
-["health"] = {
-["text_format"] = "[healthcolor]",
-["position"] = "TOPLEFT",
-},
-["power"] = {
-["text_format"] = "",
-},
-},
-["player"] = {
-["portrait"] = {
-["overlay"] = true,
-["enable"] = true,
-["fullOverlay"] = true,
-},
-["debuffs"] = {
-["enable"] = false,
-},
-["health"] = {
-["text_format"] = "[health:percent]",
-["frequentUpdates"] = true,
-["position"] = "TOPLEFT",
-},
-["power"] = {
-["enable"] = false,
-},
-["classbar"] = {
-["enable"] = false,
-},
-["castbar"] = {
-["enable"] = false,
-["height"] = 30,
-},
-["colorOverride"] = "FORCE_ON",
-["aurabar"] = {
-["enable"] = false,
-},
-},
-["raid"] = {
-["health"] = {
-["text_format"] = "[healthcolor]",
-},
-["power"] = {
-["enable"] = false,
-},
-},
-["focus"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["health"] = {
-["frequentUpdates"] = true,
-},
-["castbar"] = {
-["height"] = 30,
-["width"] = 240,
-},
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
-["power"] = {
-["enable"] = false,
-},
-["width"] = 240,
-},
-["target"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["portrait"] = {
-["overlay"] = true,
-["enable"] = true,
-},
-["pvpIcon"] = {
-["anchorPoint"] = "TOP",
-["enable"] = true,
-["scale"] = 0.75,
-},
-["customTexts"] = {
-["[health]"] = {
-["attachTextTo"] = "Health",
-["enable"] = true,
-["text_format"] = "[health:current]",
-["yOffset"] = 0,
-["font"] = "Expressway",
-["justifyH"] = "LEFT",
-["fontOutline"] = "OUTLINE",
-["xOffset"] = 0,
-["size"] = 14,
-},
-},
-["name"] = {
-["attachTextTo"] = "Frame",
-["yOffset"] = -10,
-["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
-["position"] = "RIGHT",
-},
-["health"] = {
-["text_format"] = "[health:percent]",
-["frequentUpdates"] = true,
-["position"] = "TOPRIGHT",
-},
-["castbar"] = {
-["height"] = 30,
-},
-["fader"] = {
-["enable"] = false,
-},
-["buffs"] = {
-["numrows"] = 2,
-["perrow"] = 12,
-},
-["power"] = {
-["attachTextTo"] = "Frame",
-["position"] = "BOTTOMLEFT",
-},
-["aurabar"] = {
-["enable"] = false,
-},
-},
-["arena"] = {
-["enable"] = false,
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -2205,79 +1740,115 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["targettarget"] = {
-["orientation"] = "LEFT",
-["debuffs"] = {
-["enable"] = false,
-},
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
-["power"] = {
-["enable"] = false,
-},
-["height"] = 32,
-["fader"] = {
-["enable"] = false,
-},
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["width"] = 180,
+},
+["focus"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["target"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["arena"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["targettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["player"] = {
+["health"] = {
+["frequentUpdates"] = true,
 },
 },
 },
-["datatexts"] = {
-["panels"] = {
-["LeftMiniPanel"] = "Time",
-["RightMiniPanel"] = "",
-["RightChatDataPanel"] = {
-["enable"] = false,
 },
-["MinimapPanel"] = {
-"Time",
-"Coords",
-},
-["LeftChatDataPanel"] = {
-"",
-"",
-"",
-["right"] = "",
-["middle"] = "",
-["left"] = "",
+["chat"] = {
+["panelColorConverted"] = true,
 },
 },
-["rightChatPanel"] = false,
-},
-["nameplates"] = {
-["units"] = {
-["ENEMY_PLAYER"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-},
-["ENEMY_NPC"] = {
-["castbar"] = {
-["height"] = 16,
-},
-["debuffs"] = {
-["enable"] = false,
-},
-},
-},
-["filters"] = {
-["ElvUI_NonTarget"] = {
-["triggers"] = {
-["enable"] = false,
-},
-},
-},
+["Flexxican - Sargeras"] = {
+["movers"] = {
+["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
+["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
+["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 },
 ["v11NamePlateReset"] = true,
+["unitframe"] = {
+["units"] = {
+["targettargettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["focustarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["boss"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pet"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["focus"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["target"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["arena"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["targettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["player"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+},
+},
+["chat"] = {
+["panelColorConverted"] = true,
+},
 },
 ["Default"] = {
 ["databars"] = {
 ["threat"] = {
+["enable"] = false,
+},
+["honor"] = {
 ["enable"] = false,
 },
 ["colors"] = {
@@ -2285,41 +1856,39 @@ ElvDB = {
 ["a"] = 0.4000000357627869,
 },
 },
-["honor"] = {
-["enable"] = false,
-},
-["experience"] = {
-["font"] = "Expressway",
-["showLevel"] = true,
-["width"] = 270,
-},
 ["azerite"] = {
 ["enable"] = false,
 ["mouseover"] = true,
+},
+["experience"] = {
+["width"] = 270,
+["font"] = "Expressway",
+["showLevel"] = true,
 },
 },
 ["currentTutorial"] = 4,
 ["general"] = {
 ["totems"] = {
 ["sortDirection"] = "DESCENDING",
-["size"] = 28,
 ["growthDirection"] = "HORIZONTAL",
+["size"] = 28,
 },
-["smoothingAmount"] = 0.25,
+["font"] = "Expressway",
+["altPowerBar"] = {
+["width"] = 270,
+["font"] = "Expressway",
+},
+["tagUpdateRate"] = 0.5,
 ["hideErrorFrame"] = false,
-["stickyFrames"] = false,
-["afk"] = false,
 ["autoRepair"] = "PLAYER",
 ["minimap"] = {
-["resetZoom"] = {
-["enable"] = true,
-},
+["locationFontSize"] = 11,
 ["icons"] = {
 ["difficulty"] = {
 ["scale"] = 0.7,
-["yOffset"] = -35,
-["xOffset"] = 0,
 ["position"] = "BOTTOM",
+["xOffset"] = 0,
+["yOffset"] = -35,
 },
 ["lfgEye"] = {
 ["xOffset"] = 30,
@@ -2327,41 +1896,55 @@ ElvDB = {
 },
 ["crafting"] = {
 ["xOffset"] = 1,
-["yOffset"] = -65,
 ["position"] = "BOTTOMRIGHT",
+["yOffset"] = -65,
 },
 ["mail"] = {
-["xOffset"] = -25,
-["yOffset"] = -40,
-["texture"] = "Mail1",
 ["position"] = "BOTTOMRIGHT",
+["xOffset"] = -25,
+["texture"] = "Mail1",
+["yOffset"] = -40,
 },
 ["tracking"] = {
 ["position"] = "BOTTOMRIGHT",
 },
 ["classHall"] = {
-["scale"] = 0.6,
-["yOffset"] = -85,
-["xOffset"] = 10,
 ["position"] = "BOTTOMRIGHT",
+["scale"] = 0.6,
+["xOffset"] = 10,
+["yOffset"] = -85,
 },
 },
-["locationFontSize"] = 11,
+["resetZoom"] = {
+["enable"] = true,
 },
+},
+["bottomPanel"] = false,
+["smoothingAmount"] = 0.25,
+["objectiveFrameAutoHide"] = false,
 ["addonCompartment"] = {
 ["hide"] = true,
 },
-["font"] = "Expressway",
-["altPowerBar"] = {
-["font"] = "Expressway",
-["width"] = 270,
-},
-["objectiveFrameAutoHide"] = false,
+["afk"] = false,
 ["afkChat"] = false,
-["tagUpdateRate"] = 0.5,
 ["afkSpin"] = false,
-["bottomPanel"] = false,
+["stickyFrames"] = false,
 },
+["bags"] = {
+["itemLevelFontSize"] = 12,
+["countFontSize"] = 12,
+["countFont"] = "Expressway",
+["itemLevelFont"] = "Expressway",
+["vendorGrays"] = {
+["enable"] = true,
+},
+},
+["auras"] = {
+["fontSize"] = 12,
+["fontOutline"] = "OUTLINE",
+["font"] = "Expressway",
+},
+["dbConverted"] = 15.1,
 ["movers"] = {
 ["ElvUF_FocusCastbarMover"] = "BOTTOM,UIParent,BOTTOM,250,117",
 ["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-2,215",
@@ -2373,129 +1956,354 @@ ElvDB = {
 ["LootFrameMover"] = "TOPLEFT,UIParent,TOPLEFT,443,-4",
 ["ZoneAbility"] = "BOTTOM,UIParent,BOTTOM,-353,244",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-["MawBuffsBelowMinimapMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-20,-221",
-["ElvUF_FocusMover"] = "BOTTOM,UIParent,BOTTOM,248,149",
+["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,68",
+["ElvUF_Raid3Mover"] = "TOPLEFT,UIParent,TOPLEFT,237,-360",
 ["PrivateRaidWarningMover"] = "TOP,UIParent,TOP,0,-199",
 ["ElvUF_FocusTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,371",
-["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,0,0",
+["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,447,-364",
 ["EventToastMover"] = "TOP,UIParent,TOP,10,-147",
-["TorghastChoiceToggle"] = "TOP,UIParent,TOP,7,-284",
+["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-293,477",
 ["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-302,126",
 ["VehicleSeatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-268",
 ["DTPanelSystemMover"] = "TOP,UIParent,TOP,-1,0",
 ["ExperienceBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-301,169",
-["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,600,311",
-["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-293,477",
-["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
+["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,0,0",
+["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
+["ElvAB_2"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-532,0",
 ["LossControlMover"] = "TOP,ElvUIParent,TOP,-1,-550",
 ["LevelUpBossBannerMover"] = "TOP,ElvUIParent,TOP,0,-153",
-["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,238,-360",
+["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
 ["ElvUF_Raid1Mover"] = "TOPLEFT,UIParent,TOPLEFT,239,-364",
 ["ElvAB_1"] = "BOTTOM,ElvUIParent,BOTTOM,-200,34",
-["ElvAB_2"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-532,0",
+["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
 ["BelowMinimapContainerMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-222",
-["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
-["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
-["ElvUF_TargetCastbarMover"] = "BOTTOM,UIParent,BOTTOM,-279,400",
+["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
+["ElvAB_4"] = "BOTTOM,ElvUIParent,BOTTOM,200,34",
+["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
 ["AltPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-301,108",
 ["ElvAB_3"] = "BOTTOM,UIParent,BOTTOM,-302,210",
 ["ElvAB_5"] = "BOTTOM,ElvUIParent,BOTTOM,-200,1",
 ["VehicleLeaveButton"] = "BOTTOM,UIParent,BOTTOM,-148,180",
-["ElvUF_PlayerMover"] = "BOTTOM,UIParent,BOTTOM,-302,180",
-["ElvUF_PetMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,631,133",
-["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
-["TotemTrackerMover"] = "BOTTOM,UIParent,BOTTOM,-232,131",
-["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,632,4",
-["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-618,149",
 ["ElvAB_6"] = "BOTTOM,ElvUIParent,BOTTOM,200,1",
-["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
-["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
-["ElvAB_4"] = "BOTTOM,ElvUIParent,BOTTOM,200,34",
+["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-618,149",
+["TotemTrackerMover"] = "BOTTOM,UIParent,BOTTOM,-232,131",
+["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
+["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,632,4",
+["ElvUF_PetMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,631,133",
+["ElvUF_PlayerMover"] = "BOTTOM,UIParent,BOTTOM,-302,180",
+["ElvUF_TargetCastbarMover"] = "BOTTOM,UIParent,BOTTOM,-279,400",
+["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
+["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,238,-360",
 ["BossHeaderMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-411,-224",
-["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,0,0",
-["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
-["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,447,-364",
+["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,600,311",
+["TorghastChoiceToggle"] = "TOP,UIParent,TOP,7,-284",
+["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,0,0",
 ["AlertFrameMover"] = "TOPLEFT,UIParent,TOPLEFT,410,-5",
-["ElvUF_Raid3Mover"] = "TOPLEFT,UIParent,TOPLEFT,237,-360",
-["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,68",
+["ElvUF_FocusMover"] = "BOTTOM,UIParent,BOTTOM,248,149",
+["MawBuffsBelowMinimapMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-20,-221",
 },
 ["convertPages"] = true,
-["bags"] = {
-["countFontSize"] = 12,
-["countFont"] = "Expressway",
-["itemLevelFontSize"] = 12,
-["vendorGrays"] = {
-["enable"] = true,
-},
-["itemLevelFont"] = "Expressway",
-},
-["chat"] = {
-["chatHistory"] = false,
-["fontSize"] = 12,
-["emotionIcons"] = false,
-["tabFont"] = "Expressway",
-["hyperlinkHover"] = false,
-["panelColorConverted"] = true,
-["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
-["font"] = "Expressway",
-["panelSnapLeftID"] = 1,
-["panelHeight"] = 275,
-["panelTabBackdrop"] = true,
-["url"] = false,
-["panelBackdrop"] = "LEFT",
-["panelWidth"] = 600,
-},
-["auras"] = {
-["fontSize"] = 12,
-["font"] = "Expressway",
+["tooltip"] = {
+["showMount"] = false,
 ["fontOutline"] = "OUTLINE",
+["cursorAnchorType"] = "ANCHOR_CURSOR_LEFT",
+["modifierID"] = "HIDE",
+["font"] = "Expressway",
+["playerTitles"] = false,
+["itemCount"] = {
+["bags"] = false,
+},
+["fontSize"] = 12,
+["alwaysShowRealm"] = true,
+["healthBar"] = {
+["font"] = "Expressway",
+},
 },
 ["unitframe"] = {
 ["statusbar"] = "Minimalist",
-["colors"] = {
-["castNoInterrupt"] = {
-["a"] = 1,
-["b"] = 0.5019607843137255,
-["g"] = 0.5019607843137255,
-["r"] = 0.5019607843137255,
-},
-["castInterruptedColor"] = {
-["a"] = 1,
-["b"] = 0.1019607843137255,
-["g"] = 0.1019607843137255,
-["r"] = 1,
-},
-["frameGlow"] = {
-["targetGlow"] = {
-["class"] = false,
-},
-["focusGlow"] = {
-["enable"] = true,
-},
-["mainGlow"] = {
-["enable"] = true,
-},
-},
-["useDeadBackdrop"] = true,
-["castColor"] = {
-["a"] = 1,
-["b"] = 0,
-["g"] = 0.7019607843137254,
-["r"] = 1,
-},
-["transparentHealth"] = true,
-["colorhealthbyvalue"] = false,
-["healthclass"] = true,
-},
 ["fontOutline"] = "OUTLINE",
-["smoothbars"] = true,
-["fontSize"] = 14,
-["font"] = "Expressway",
 ["units"] = {
 ["tank"] = {
 ["enable"] = false,
 },
 ["targettargettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["party"] = {
+["groupBy"] = "ROLE",
+["petsGroup"] = {
+["disableTargetGlow"] = false,
+["disableFocusGlow"] = false,
+},
+["targetsGroup"] = {
+["disableTargetGlow"] = false,
+["disableFocusGlow"] = false,
+},
+["name"] = {
+["text_format"] = "[classcolor][name:first] [difficultycolor][smartlevel]",
+},
+["buffs"] = {
+["priority"] = "TurtleBuffs",
+["countFont"] = "Expressway",
+},
+["colorOverride"] = "FORCE_OFF",
+["rdebuffs"] = {
+["font"] = "Expressway",
+},
+["phaseIndicator"] = {
+["anchorPoint"] = "LEFT",
+["xOffset"] = -30,
+},
+["roleIcon"] = {
+["damager"] = false,
+["position"] = "LEFT",
+},
+["power"] = {
+["text_format"] = "",
+["onlyHealer"] = true,
+},
+["health"] = {
+["position"] = "TOPLEFT",
+["text_format"] = "[healthcolor]",
+},
+["buffIndicator"] = {
+["size"] = 12,
+},
+},
+["focus"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+["debuffs"] = {
+["enable"] = false,
+},
+["colorOverride"] = "FORCE_ON",
+["healPrediction"] = {
+["enable"] = false,
+},
+["CombatIcon"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["height"] = 32,
+["width"] = 135,
+},
+["width"] = 135,
+["name"] = {
+["text_format"] = "[namecolor][name:first]",
+},
+["power"] = {
+["enable"] = false,
+},
+["height"] = 32,
+},
+["target"] = {
+["debuffs"] = {
+["enable"] = false,
+["priority"] = "Blacklist,Friendly:Dispellable,CCDebuffs",
+},
+["CombatIcon"] = {
+["anchorPoint"] = "TOP",
+},
+["pvpIcon"] = {
+["anchorPoint"] = "TOP",
+["scale"] = 0.75,
+},
+["name"] = {
+["attachTextTo"] = "Frame",
+["position"] = "BOTTOM",
+["xOffset"] = -8,
+["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
+["yOffset"] = 7,
+},
+["height"] = 30,
+["buffs"] = {
+["yOffset"] = 10,
+["sizeOverride"] = 30,
+["numrows"] = 2,
+},
+["raidicon"] = {
+["enable"] = false,
+},
+["raidRoleIcons"] = {
+["xOffset"] = -5,
+},
+["phaseIndicator"] = {
+["anchorPoint"] = "LEFT",
+["xOffset"] = -30,
+},
+["aurabar"] = {
+["enable"] = false,
+},
+["power"] = {
+["yOffset"] = 6,
+["attachTextTo"] = "Frame",
+["position"] = "BOTTOMLEFT",
+["height"] = 5,
+},
+["fader"] = {
+["enable"] = false,
+},
+["portrait"] = {
+["width"] = 50,
+["style"] = "2D",
+["paused"] = true,
+},
+["colorOverride"] = "FORCE_ON",
+["castbar"] = {
+["height"] = 30,
+["width"] = 265,
+},
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:current:shortvalue] || [health:percent]",
+["yOffset"] = 9,
+["position"] = "TOPLEFT",
+},
+},
+["raid2"] = {
+["privateAuras"] = {
+["enable"] = false,
+},
+["numGroups"] = 6,
+["height"] = 44,
+["rdebuffs"] = {
+["enable"] = true,
+["font"] = "Expressway",
+},
+["roleIcon"] = {
+["enable"] = true,
+["damager"] = false,
+["attachTo"] = "Frame",
+["position"] = "TOPLEFT",
+["size"] = 12,
+},
+["customName"] = "25 players",
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+},
+["focustarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+["power"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["width"] = 65,
+},
+["width"] = 65,
+["fader"] = {
+["enable"] = false,
+},
+},
+["pet"] = {
+["castbar"] = {
+["enable"] = false,
+},
+["power"] = {
+["enable"] = false,
+},
+["health"] = {
+["frequentUpdates"] = true,
+},
+["orientation"] = "RIGHT",
+["raidicon"] = {
+["attachTo"] = "BOTTOM",
+["enable"] = false,
+},
+},
+["player"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["portrait"] = {
+["overlay"] = true,
+["paused"] = true,
+},
+["healPrediction"] = {
+["enable"] = false,
+},
+["height"] = 30,
+["pvp"] = {
+["text_format"] = "||cFFB04F4F[pvptimer]||r",
+},
+["colorOverride"] = "FORCE_ON",
+["classbar"] = {
+["enable"] = false,
+},
+["aurabar"] = {
+["enable"] = false,
+},
+["partyIndicator"] = {
+["enable"] = false,
+},
+["power"] = {
+["text_format"] = "",
+["onlyHealer"] = true,
+["height"] = 5,
+},
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:percent]",
+["yOffset"] = 9,
+["position"] = "TOPRIGHT",
+},
+["castbar"] = {
+["height"] = 30,
+["enable"] = false,
+},
+},
+["raid1"] = {
+["rdebuffs"] = {
+["font"] = "Expressway",
+},
+["roleIcon"] = {
+["damager"] = false,
+},
+["power"] = {
+["enable"] = false,
+},
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+},
+["targettarget"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["colorOverride"] = "FORCE_ON",
+["fader"] = {
+["enable"] = false,
+},
+["health"] = {
+["frequentUpdates"] = true,
+},
+["power"] = {
+["enable"] = false,
+},
+["width"] = 135,
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
+},
+["height"] = 32,
+["orientation"] = "LEFT",
+},
+["boss"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["arena"] = {
+["enable"] = false,
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -2511,7 +2319,270 @@ ElvDB = {
 ["text_format"] = "[healthcolor]",
 },
 },
-["pettarget"] = {
+},
+["font"] = "Expressway",
+["colors"] = {
+["healthclass"] = true,
+["colorhealthbyvalue"] = false,
+["castColor"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 0.7019607843137254,
+["b"] = 0,
+},
+["frameGlow"] = {
+["targetGlow"] = {
+["class"] = false,
+},
+["focusGlow"] = {
+["enable"] = true,
+},
+["mainGlow"] = {
+["enable"] = true,
+},
+},
+["castNoInterrupt"] = {
+["a"] = 1,
+["r"] = 0.5019607843137255,
+["g"] = 0.5019607843137255,
+["b"] = 0.5019607843137255,
+},
+["castInterruptedColor"] = {
+["a"] = 1,
+["r"] = 1,
+["g"] = 0.1019607843137255,
+["b"] = 0.1019607843137255,
+},
+["useDeadBackdrop"] = true,
+["transparentHealth"] = true,
+},
+["fontSize"] = 14,
+["smoothbars"] = true,
+},
+["datatexts"] = {
+["panels"] = {
+["LeftMiniPanel"] = "Time",
+["RightMiniPanel"] = "",
+["RightChatDataPanel"] = {
+["enable"] = false,
+},
+["MinimapPanel"] = {
+"Time",
+"Coords",
+},
+["System"] = {
+"System",
+"ElvUI",
+"",
+["enable"] = true,
+["battleground"] = false,
+},
+["LeftChatDataPanel"] = {
+"",
+"",
+"",
+["left"] = "",
+["enable"] = false,
+["right"] = "",
+["middle"] = "",
+},
+},
+["font"] = "Expressway",
+["battlePanel"] = {
+["System"] = {
+"",
+"",
+"",
+},
+},
+["rightChatPanel"] = false,
+},
+["actionbar"] = {
+["bar3"] = {
+["buttonsPerRow"] = 8,
+["buttons"] = 8,
+["frameStrata"] = "BACKGROUND",
+["buttonSize"] = 33,
+["showGrid"] = false,
+},
+["bar8"] = {
+["mouseover"] = true,
+},
+["fontOutline"] = "OUTLINE",
+["font"] = "Expressway",
+["barPet"] = {
+["mouseover"] = true,
+["buttonsPerRow"] = 10,
+["point"] = "BOTTOMLEFT",
+["hotkeyFont"] = "Expressway",
+["buttonSize"] = 26,
+},
+["bar6"] = {
+["enabled"] = true,
+["mouseover"] = true,
+},
+["microbar"] = {
+["buttons"] = 12,
+},
+["hideCooldownBling"] = true,
+["bar2"] = {
+["enabled"] = true,
+["buttonsPerRow"] = 4,
+["buttons"] = 8,
+["mouseover"] = true,
+},
+["bar5"] = {
+["buttonsPerRow"] = 12,
+["buttons"] = 12,
+["mouseover"] = true,
+},
+["extraActionButton"] = {
+["hotkeyFont"] = "Expressway",
+["clean"] = true,
+},
+["zoneActionButton"] = {
+["clean"] = true,
+},
+["stanceBar"] = {
+["buttonHeight"] = 12,
+["hotkeyFont"] = "Expressway",
+["buttons"] = 5,
+["keepSizeRatio"] = false,
+["buttonSize"] = 36,
+["mouseover"] = true,
+["buttonsPerRow"] = 1,
+},
+["bar1"] = {
+["hotkeyFont"] = "Expressway",
+["countFont"] = "Expressway",
+["mouseover"] = true,
+},
+["bar4"] = {
+["mouseover"] = true,
+["buttonsPerRow"] = 12,
+["point"] = "BOTTOMLEFT",
+["backdrop"] = false,
+},
+},
+["nameplates"] = {
+["filters"] = {
+["ElvUI_NonTarget"] = {
+["triggers"] = {
+["enable"] = false,
+},
+},
+},
+["units"] = {
+["ENEMY_PLAYER"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+},
+["ENEMY_NPC"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["height"] = 16,
+},
+},
+},
+["font"] = "Expressway",
+},
+["v11NamePlateReset"] = true,
+["cooldown"] = {
+["enable"] = false,
+},
+["chat"] = {
+["url"] = false,
+["font"] = "Expressway",
+["panelWidth"] = 600,
+["emotionIcons"] = false,
+["panelHeight"] = 275,
+["panelBackdrop"] = "LEFT",
+["panelTabBackdrop"] = true,
+["hyperlinkHover"] = false,
+["panelSnapLeftID"] = 1,
+["fontSize"] = 12,
+["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
+["panelColorConverted"] = true,
+["tabFont"] = "Expressway",
+["chatHistory"] = false,
+},
+},
+["Dotemupdane - Sargeras"] = {
+["databars"] = {
+["honor"] = {
+["enable"] = false,
+},
+["experience"] = {
+["enable"] = false,
+},
+["azerite"] = {
+["enable"] = false,
+["mouseover"] = true,
+},
+},
+["currentTutorial"] = 4,
+["general"] = {
+["bottomPanel"] = false,
+["stickyFrames"] = false,
+},
+["movers"] = {
+["LossControlMover"] = "TOP,ElvUIParent,TOP,-1,-550",
+["LevelUpBossBannerMover"] = "TOP,ElvUIParent,TOP,0,-153",
+["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
+["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-314,149",
+["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,107,-448",
+["LeftChatMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,0,0",
+["BelowMinimapContainerMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-222",
+["BuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-187,-8",
+["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
+["AltPowerBarMover"] = "TOP,ElvUIParent,TOP,-8,-173",
+["MirrorTimer3Mover"] = "TOP,ElvUIParent,TOP,0,-132",
+["ElvUF_FocusTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,371",
+["LootFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,147,-202",
+["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,596,-358",
+["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,456",
+["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,600,311",
+["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
+["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_PlayerMover"] = "BOTTOM,ElvUIParent,BOTTOM,-316,180",
+["ElvUF_FocusMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,128",
+["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
+["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
+["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,152",
+["BossHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-320,-390",
+["ElvUF_PetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,473",
+["VehicleSeatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-268",
+["RightChatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-63,-462",
+["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,127,-313",
+["ElvUF_TargetTargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,179",
+["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-204,463",
+},
+["tooltip"] = {
+["alwaysShowRealm"] = true,
+["itemCount"] = "BOTH",
+},
+["chat"] = {
+["panelColorConverted"] = true,
+["panelHeight"] = 275,
+["panelWidth"] = 600,
+["panelBackdrop"] = "LEFT",
+["panelTabBackdrop"] = true,
+},
+["unitframe"] = {
+["fontSize"] = 14,
+["colors"] = {
+["colorhealthbyvalue"] = false,
+},
+["fontOutline"] = "OUTLINE",
+["smoothbars"] = true,
+["font"] = "Expressway",
+["statusbar"] = "Minimalist",
+["units"] = {
+["targettargettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -2520,14 +2591,14 @@ ElvDB = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["power"] = {
-["enable"] = false,
+["castbar"] = {
+["width"] = 65,
 },
 ["fader"] = {
 ["enable"] = false,
 },
-["castbar"] = {
-["width"] = 65,
+["power"] = {
+["enable"] = false,
 },
 ["width"] = 65,
 },
@@ -2535,188 +2606,59 @@ ElvDB = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["castbar"] = {
+},
+["targettarget"] = {
+["height"] = 32,
+["debuffs"] = {
 ["enable"] = false,
 },
-["orientation"] = "RIGHT",
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
+},
 ["power"] = {
 ["enable"] = false,
 },
-["raidicon"] = {
-["attachTo"] = "BOTTOM",
+["orientation"] = "LEFT",
+["health"] = {
+["frequentUpdates"] = true,
+},
+["fader"] = {
 ["enable"] = false,
 },
+["width"] = 180,
 },
-["targettarget"] = {
+["player"] = {
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:percent]",
+["position"] = "TOPLEFT",
+},
 ["debuffs"] = {
 ["enable"] = false,
+},
+["portrait"] = {
+["overlay"] = true,
+["enable"] = true,
+["fullOverlay"] = true,
 },
 ["power"] = {
 ["enable"] = false,
 },
 ["colorOverride"] = "FORCE_ON",
-["width"] = 135,
-["fader"] = {
+["castbar"] = {
+["enable"] = false,
+["height"] = 30,
+},
+["classbar"] = {
 ["enable"] = false,
 },
-["height"] = 32,
-["orientation"] = "LEFT",
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
-["health"] = {
-["frequentUpdates"] = true,
+["aurabar"] = {
+["enable"] = false,
 },
 },
 ["boss"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
-},
-},
-["party"] = {
-["roleIcon"] = {
-["position"] = "LEFT",
-["damager"] = false,
-},
-["targetsGroup"] = {
-["disableTargetGlow"] = false,
-["disableFocusGlow"] = false,
-},
-["power"] = {
-["text_format"] = "",
-["onlyHealer"] = true,
-},
-["rdebuffs"] = {
-["font"] = "Expressway",
-},
-["colorOverride"] = "FORCE_OFF",
-["buffIndicator"] = {
-["size"] = 12,
-},
-["name"] = {
-["text_format"] = "[classcolor][name:first] [difficultycolor][smartlevel]",
-},
-["health"] = {
-["text_format"] = "[healthcolor]",
-["position"] = "TOPLEFT",
-},
-["phaseIndicator"] = {
-["anchorPoint"] = "LEFT",
-["xOffset"] = -30,
-},
-["groupBy"] = "ROLE",
-["petsGroup"] = {
-["disableTargetGlow"] = false,
-["disableFocusGlow"] = false,
-},
-["buffs"] = {
-["countFont"] = "Expressway",
-["priority"] = "TurtleBuffs",
-},
-},
-["raid1"] = {
-["roleIcon"] = {
-["damager"] = false,
-},
-["rdebuffs"] = {
-["font"] = "Expressway",
-},
-["health"] = {
-["text_format"] = "[healthcolor]",
-},
-["power"] = {
-["enable"] = false,
-},
-},
-["focus"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["castbar"] = {
-["height"] = 32,
-["width"] = 135,
-},
-["healPrediction"] = {
-["enable"] = false,
-},
-["colorOverride"] = "FORCE_ON",
-["width"] = 135,
-["health"] = {
-["frequentUpdates"] = true,
-},
-["height"] = 32,
-["power"] = {
-["enable"] = false,
-},
-["CombatIcon"] = {
-["enable"] = false,
-},
-["name"] = {
-["text_format"] = "[namecolor][name:first]",
-},
-},
-["target"] = {
-["health"] = {
-["position"] = "TOPLEFT",
-["text_format"] = "[health:current:shortvalue] || [health:percent]",
-["frequentUpdates"] = true,
-["yOffset"] = 9,
-},
-["debuffs"] = {
-["enable"] = false,
-["priority"] = "Blacklist,Friendly:Dispellable,CCDebuffs",
-},
-["portrait"] = {
-["paused"] = true,
-["style"] = "2D",
-["width"] = 50,
-},
-["pvpIcon"] = {
-["anchorPoint"] = "TOP",
-["scale"] = 0.75,
-},
-["castbar"] = {
-["height"] = 30,
-["width"] = 265,
-},
-["colorOverride"] = "FORCE_ON",
-["raidRoleIcons"] = {
-["xOffset"] = -5,
-},
-["fader"] = {
-["enable"] = false,
-},
-["power"] = {
-["attachTextTo"] = "Frame",
-["height"] = 5,
-["position"] = "BOTTOMLEFT",
-["yOffset"] = 6,
-},
-["aurabar"] = {
-["enable"] = false,
-},
-["name"] = {
-["attachTextTo"] = "Frame",
-["position"] = "BOTTOM",
-["xOffset"] = -8,
-["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
-["yOffset"] = 7,
-},
-["phaseIndicator"] = {
-["anchorPoint"] = "LEFT",
-["xOffset"] = -30,
-},
-["height"] = 30,
-["buffs"] = {
-["numrows"] = 2,
-["sizeOverride"] = 30,
-["yOffset"] = 10,
-},
-["CombatIcon"] = {
-["anchorPoint"] = "TOP",
-},
-["raidicon"] = {
-["enable"] = false,
 },
 },
 ["arena"] = {
@@ -2725,81 +2667,105 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["raid2"] = {
-["roleIcon"] = {
-["attachTo"] = "Frame",
-["position"] = "TOPLEFT",
-["enable"] = true,
-["size"] = 12,
-["damager"] = false,
+["focus"] = {
+["debuffs"] = {
+["enable"] = false,
 },
-["customName"] = "25 players",
 ["health"] = {
-["text_format"] = "[healthcolor]",
+["frequentUpdates"] = true,
 },
-["height"] = 44,
-["privateAuras"] = {
+["castbar"] = {
+["height"] = 30,
+["width"] = 240,
+},
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
+},
+["power"] = {
 ["enable"] = false,
 },
-["numGroups"] = 6,
-["rdebuffs"] = {
-["enable"] = true,
-["font"] = "Expressway",
+["width"] = 240,
 },
-},
-["player"] = {
-["partyIndicator"] = {
-["enable"] = false,
-},
+["target"] = {
 ["debuffs"] = {
 ["enable"] = false,
 },
 ["portrait"] = {
 ["overlay"] = true,
-["paused"] = true,
+["enable"] = true,
+},
+["pvpIcon"] = {
+["anchorPoint"] = "TOP",
+["scale"] = 0.75,
+["enable"] = true,
+},
+["customTexts"] = {
+["[health]"] = {
+["attachTextTo"] = "Health",
+["enable"] = true,
+["text_format"] = "[health:current]",
+["yOffset"] = 0,
+["font"] = "Expressway",
+["justifyH"] = "LEFT",
+["fontOutline"] = "OUTLINE",
+["xOffset"] = 0,
+["size"] = 14,
+},
+},
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:percent]",
+["position"] = "TOPRIGHT",
+},
+["name"] = {
+["attachTextTo"] = "Frame",
+["position"] = "RIGHT",
+["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
+["yOffset"] = -10,
 },
 ["power"] = {
-["height"] = 5,
-["text_format"] = "",
-["onlyHealer"] = true,
+["attachTextTo"] = "Frame",
+["position"] = "BOTTOMLEFT",
 },
-["healPrediction"] = {
+["fader"] = {
 ["enable"] = false,
 },
-["colorOverride"] = "FORCE_ON",
-["health"] = {
-["position"] = "TOPRIGHT",
-["text_format"] = "[health:percent]",
-["frequentUpdates"] = true,
-["yOffset"] = 9,
+["buffs"] = {
+["numrows"] = 2,
+["perrow"] = 12,
 },
 ["castbar"] = {
 ["height"] = 30,
-["enable"] = false,
 },
-["height"] = 30,
 ["aurabar"] = {
 ["enable"] = false,
 },
-["classbar"] = {
+},
+["raid"] = {
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+["power"] = {
 ["enable"] = false,
 },
-["pvp"] = {
-["text_format"] = "||cFFB04F4F[pvptimer]||r",
+},
+["party"] = {
+["health"] = {
+["text_format"] = "[healthcolor]",
+["position"] = "TOPLEFT",
+},
+["power"] = {
+["text_format"] = "",
+},
+},
+["pettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
 },
 },
 },
 },
-["dbConverted"] = 15.1,
 ["datatexts"] = {
-["battlePanel"] = {
-["System"] = {
-"",
-"",
-"",
-},
-},
-["font"] = "Expressway",
 ["panels"] = {
 ["LeftMiniPanel"] = "Time",
 ["RightMiniPanel"] = "",
@@ -2814,105 +2780,14 @@ ElvDB = {
 "",
 "",
 "",
-["enable"] = false,
 ["right"] = "",
-["left"] = "",
 ["middle"] = "",
-},
-["System"] = {
-"System",
-"ElvUI",
-"",
-["enable"] = true,
-["battleground"] = false,
+["left"] = "",
 },
 },
 ["rightChatPanel"] = false,
 },
-["actionbar"] = {
-["bar3"] = {
-["buttons"] = 8,
-["showGrid"] = false,
-["buttonsPerRow"] = 8,
-["frameStrata"] = "BACKGROUND",
-["buttonSize"] = 33,
-},
-["bar6"] = {
-["enabled"] = true,
-["mouseover"] = true,
-},
-["extraActionButton"] = {
-["clean"] = true,
-["hotkeyFont"] = "Expressway",
-},
-["bar2"] = {
-["enabled"] = true,
-["buttonsPerRow"] = 4,
-["mouseover"] = true,
-["buttons"] = 8,
-},
-["bar1"] = {
-["countFont"] = "Expressway",
-["mouseover"] = true,
-["hotkeyFont"] = "Expressway",
-},
-["bar8"] = {
-["mouseover"] = true,
-},
-["bar5"] = {
-["buttonsPerRow"] = 12,
-["mouseover"] = true,
-["buttons"] = 12,
-},
-["microbar"] = {
-["buttons"] = 12,
-},
-["font"] = "Expressway",
-["hideCooldownBling"] = true,
-["fontOutline"] = "OUTLINE",
-["zoneActionButton"] = {
-["clean"] = true,
-},
-["stanceBar"] = {
-["buttonSize"] = 36,
-["buttons"] = 5,
-["hotkeyFont"] = "Expressway",
-["buttonHeight"] = 12,
-["buttonsPerRow"] = 1,
-["mouseover"] = true,
-["keepSizeRatio"] = false,
-},
-["barPet"] = {
-["point"] = "BOTTOMLEFT",
-["hotkeyFont"] = "Expressway",
-["buttonsPerRow"] = 10,
-["mouseover"] = true,
-["buttonSize"] = 26,
-},
-["bar4"] = {
-["backdrop"] = false,
-["buttonsPerRow"] = 12,
-["mouseover"] = true,
-["point"] = "BOTTOMLEFT",
-},
-},
 ["nameplates"] = {
-["font"] = "Expressway",
-["units"] = {
-["ENEMY_PLAYER"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-},
-["ENEMY_NPC"] = {
-["castbar"] = {
-["height"] = 16,
-},
-["debuffs"] = {
-["enable"] = false,
-},
-},
-},
 ["filters"] = {
 ["ElvUI_NonTarget"] = {
 ["triggers"] = {
@@ -2920,31 +2795,31 @@ ElvDB = {
 },
 },
 },
-},
-["v11NamePlateReset"] = true,
-["cooldown"] = {
+["units"] = {
+["ENEMY_PLAYER"] = {
+["debuffs"] = {
 ["enable"] = false,
 },
-["tooltip"] = {
-["modifierID"] = "HIDE",
-["healthBar"] = {
-["font"] = "Expressway",
 },
-["alwaysShowRealm"] = true,
-["showMount"] = false,
-["fontSize"] = 12,
-["fontOutline"] = "OUTLINE",
-["cursorAnchorType"] = "ANCHOR_CURSOR_LEFT",
-["itemCount"] = {
-["bags"] = false,
+["ENEMY_NPC"] = {
+["debuffs"] = {
+["enable"] = false,
 },
-["playerTitles"] = false,
-["font"] = "Expressway",
+["castbar"] = {
+["height"] = 16,
 },
+},
+},
+},
+["v11NamePlateReset"] = true,
 },
 ["Nachobolt - Turalyon"] = {
-["chat"] = {
-["panelColorConverted"] = true,
+["movers"] = {
+["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
+["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
+["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 },
 ["v11NamePlateReset"] = true,
 ["unitframe"] = {
@@ -2969,7 +2844,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pettarget"] = {
+["boss"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -2994,19 +2869,15 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["boss"] = {
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
 },
 },
 },
-["movers"] = {
-["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
-["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
-["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
+["chat"] = {
+["panelColorConverted"] = true,
 },
 },
 ["Alts"] = {
@@ -3014,47 +2885,54 @@ ElvDB = {
 ["threat"] = {
 ["enable"] = false,
 },
+["honor"] = {
+["enable"] = false,
+},
 ["colors"] = {
 ["quest"] = {
 ["a"] = 0.4000000357627869,
 },
 },
-["honor"] = {
-["enable"] = false,
-},
-["experience"] = {
-["font"] = "Expressway",
-["showLevel"] = true,
-["width"] = 270,
-},
 ["azerite"] = {
 ["enable"] = false,
 ["mouseover"] = true,
 },
+["experience"] = {
+["width"] = 270,
+["font"] = "Expressway",
+["showLevel"] = true,
+},
 },
 ["currentTutorial"] = 4,
 ["general"] = {
-["totems"] = {
-["sortDirection"] = "DESCENDING",
-["size"] = 28,
-["growthDirection"] = "HORIZONTAL",
+["guildBank"] = {
+["itemLevelFont"] = "Fira Sans Medium",
 },
+["afkAnimation"] = "lean",
+["itemLevel"] = {
+["itemLevelFont"] = "Fira Sans Medium",
+["totalLevelFont"] = "Fira Sans Medium",
+},
+["font"] = "Fira Sans Medium",
+["altPowerBar"] = {
+["width"] = 270,
+["font"] = "Expressway",
+},
+["tagUpdateRate"] = 0.5,
 ["queueStatus"] = {
 ["font"] = "Fira Sans Medium",
 },
 ["hideErrorFrame"] = false,
-["afkAnimation"] = "lean",
+["afk"] = false,
 ["autoRepair"] = "PLAYER",
 ["minimap"] = {
-["resetZoom"] = {
-["enable"] = true,
-},
+["locationFontSize"] = 11,
 ["icons"] = {
 ["difficulty"] = {
 ["scale"] = 0.7,
-["position"] = "BOTTOM",
-["xOffset"] = 0,
 ["yOffset"] = -35,
+["xOffset"] = 0,
+["position"] = "BOTTOM",
 },
 ["lfgEye"] = {
 ["xOffset"] = 30,
@@ -3062,34 +2940,50 @@ ElvDB = {
 },
 ["crafting"] = {
 ["xOffset"] = 1,
-["position"] = "BOTTOMRIGHT",
 ["yOffset"] = -65,
+["position"] = "BOTTOMRIGHT",
 },
 ["mail"] = {
-["xOffset"] = -25,
-["texture"] = "Mail1",
-["yOffset"] = -40,
 ["position"] = "BOTTOMRIGHT",
+["xOffset"] = -25,
+["yOffset"] = -40,
+["texture"] = "Mail1",
 },
 ["classHall"] = {
-["xOffset"] = 10,
-["yOffset"] = -85,
-["scale"] = 0.6,
 ["position"] = "BOTTOMRIGHT",
+["xOffset"] = 10,
+["scale"] = 0.6,
+["yOffset"] = -85,
 },
 ["tracking"] = {
 ["position"] = "BOTTOMRIGHT",
 },
 },
-["locationFontSize"] = 11,
+["resetZoom"] = {
+["enable"] = true,
+},
 },
 ["bottomPanel"] = false,
 ["lootRoll"] = {
 ["nameFont"] = "Fira Sans Medium",
 },
-["guildBank"] = {
-["itemLevelFont"] = "Fira Sans Medium",
+["smoothingAmount"] = 0.25,
+["objectiveFrameAutoHide"] = false,
+["totems"] = {
+["sortDirection"] = "DESCENDING",
+["growthDirection"] = "HORIZONTAL",
+["size"] = 28,
 },
+["addonCompartment"] = {
+["font"] = "Fira Sans Medium",
+["hide"] = true,
+},
+["cooldownManager"] = {
+["nameFont"] = "Fira Sans Medium",
+},
+["stickyFrames"] = false,
+["afkChat"] = false,
+["afkSpin"] = false,
 ["fonts"] = {
 ["pvpzone"] = {
 ["font"] = "Fira Sans Medium",
@@ -3122,8 +3016,8 @@ ElvDB = {
 ["font"] = "Fira Sans Medium",
 },
 ["mailbody"] = {
-["size"] = 8,
 ["font"] = "Fira Sans Medium",
+["size"] = 8,
 },
 ["cooldown"] = {
 ["font"] = "Fira Sans Medium",
@@ -3132,30 +3026,32 @@ ElvDB = {
 ["font"] = "Fira Sans Medium",
 },
 },
-["afk"] = false,
-["afkChat"] = false,
-["objectiveFrameAutoHide"] = false,
-["stickyFrames"] = false,
-["addonCompartment"] = {
-["hide"] = true,
-["font"] = "Fira Sans Medium",
 },
-["font"] = "Fira Sans Medium",
-["altPowerBar"] = {
-["font"] = "Expressway",
-["width"] = 270,
-},
-["cooldownManager"] = {
-["nameFont"] = "Fira Sans Medium",
-},
-["smoothingAmount"] = 0.25,
-["tagUpdateRate"] = 0.5,
-["afkSpin"] = false,
-["itemLevel"] = {
-["itemLevelFont"] = "Fira Sans Medium",
-["totalLevelFont"] = "Fira Sans Medium",
+["bags"] = {
+["itemLevelFontSize"] = 12,
+["countFontSize"] = 12,
+["countFont"] = "Expressway",
+["itemLevelFont"] = "Expressway",
+["vendorGrays"] = {
+["enable"] = true,
 },
 },
+["chat"] = {
+["url"] = false,
+["font"] = "Fira Mono Medium",
+["panelWidth"] = 600,
+["emotionIcons"] = false,
+["panelHeight"] = 275,
+["panelBackdrop"] = "LEFT",
+["panelTabBackdrop"] = true,
+["hyperlinkHover"] = false,
+["panelSnapLeftID"] = 1,
+["fontSize"] = 12,
+["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
+["panelColorConverted"] = true,
+["chatHistory"] = false,
+},
+["dbConverted"] = 15.1,
 ["movers"] = {
 ["ElvUF_FocusCastbarMover"] = "BOTTOM,UIParent,BOTTOM,250,117",
 ["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-2,215",
@@ -3167,123 +3063,72 @@ ElvDB = {
 ["LootFrameMover"] = "TOPLEFT,UIParent,TOPLEFT,443,-4",
 ["ZoneAbility"] = "BOTTOM,UIParent,BOTTOM,-353,244",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,68",
-["ElvUF_Raid3Mover"] = "TOPLEFT,UIParent,TOPLEFT,237,-360",
+["MawBuffsBelowMinimapMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-20,-221",
 ["PrivateRaidWarningMover"] = "TOP,UIParent,TOP,0,-199",
+["ElvUF_FocusMover"] = "BOTTOM,UIParent,BOTTOM,248,149",
 ["ElvUF_FocusTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,371",
-["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,447,-364",
+["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,0,0",
 ["EventToastMover"] = "TOP,UIParent,TOP,10,-147",
-["LevelUpBossBannerMover"] = "TOP,ElvUIParent,TOP,0,-153",
+["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
 ["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-302,126",
 ["VehicleSeatMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-268",
 ["DTPanelSystemMover"] = "TOP,UIParent,TOP,-1,0",
 ["ExperienceBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-301,169",
-["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,0,0",
-["ElvUF_TargetMover"] = "BOTTOM,ElvUIParent,BOTTOM,316,180",
-["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
-["LossControlMover"] = "TOP,ElvUIParent,TOP,-1,-550",
-["TorghastChoiceToggle"] = "TOP,UIParent,TOP,7,-284",
-["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
-["ElvUF_Raid1Mover"] = "TOPLEFT,UIParent,TOPLEFT,239,-364",
-["ElvAB_1"] = "BOTTOM,ElvUIParent,BOTTOM,-200,34",
-["ElvAB_2"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-532,0",
-["BelowMinimapContainerMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-36,-241",
-["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
-["ElvAB_4"] = "BOTTOM,ElvUIParent,BOTTOM,200,34",
-["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
-["AltPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-301,108",
-["ElvAB_3"] = "BOTTOM,UIParent,BOTTOM,-302,210",
-["ElvAB_5"] = "BOTTOM,ElvUIParent,BOTTOM,-200,1",
-["VehicleLeaveButton"] = "BOTTOM,UIParent,BOTTOM,-148,180",
-["ElvAB_6"] = "BOTTOM,ElvUIParent,BOTTOM,200,1",
-["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-618,149",
-["TotemTrackerMover"] = "BOTTOM,UIParent,BOTTOM,-232,131",
-["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
-["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,632,4",
-["ElvUF_PetMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,631,133",
-["ElvUF_PlayerMover"] = "BOTTOM,UIParent,BOTTOM,-302,180",
-["ElvUF_TargetCastbarMover"] = "BOTTOM,UIParent,BOTTOM,-279,400",
-["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
-["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,238,-360",
-["BossHeaderMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-411,-224",
 ["TotemBarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,600,311",
 ["ElvUIBankMover"] = "BOTTOM,ElvUIParent,BOTTOM,-293,477",
-["RightChatMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,0,0",
+["ElvAB_2"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-532,0",
+["LossControlMover"] = "TOP,ElvUIParent,TOP,-1,-550",
+["TorghastChoiceToggle"] = "TOP,UIParent,TOP,7,-284",
+["ElvAB_3"] = "BOTTOM,UIParent,BOTTOM,-302,210",
+["ElvUF_Raid1Mover"] = "TOPLEFT,UIParent,TOPLEFT,239,-364",
+["ElvAB_1"] = "BOTTOM,ElvUIParent,BOTTOM,-200,34",
+["ElvAB_9"] = "BOTTOM,ElvUIParent,BOTTOM,296,496",
+["BelowMinimapContainerMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-36,-241",
+["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-268,0",
+["ElvAB_4"] = "BOTTOM,ElvUIParent,BOTTOM,200,34",
+["ElvUF_TargetCastbarMover"] = "BOTTOM,UIParent,BOTTOM,-279,400",
+["AltPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-301,108",
+["ElvUF_Raid2Mover"] = "TOPLEFT,UIParent,TOPLEFT,238,-360",
+["ElvAB_5"] = "BOTTOM,ElvUIParent,BOTTOM,-200,1",
+["VehicleLeaveButton"] = "BOTTOM,UIParent,BOTTOM,-148,180",
+["ElvUF_PlayerMover"] = "BOTTOM,UIParent,BOTTOM,-302,180",
+["ElvUF_PetMover"] = "BOTTOMLEFT,UIParent,BOTTOMLEFT,631,133",
+["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-160,-222",
+["TotemTrackerMover"] = "BOTTOM,UIParent,BOTTOM,-232,131",
+["ShiftAB"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,632,4",
+["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,UIParent,BOTTOMRIGHT,-618,149",
+["ElvAB_6"] = "BOTTOM,ElvUIParent,BOTTOM,200,1",
+["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-243,-432",
+["ElvAB_10"] = "BOTTOM,ElvUIParent,BOTTOM,249,497",
+["TalkingHeadFrameMover"] = "TOP,ElvUIParent,TOP,0,-394",
+["BossHeaderMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-411,-224",
+["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,0,0",
+["LevelUpBossBannerMover"] = "TOP,ElvUIParent,TOP,0,-153",
+["ElvUF_PartyMover"] = "TOPLEFT,UIParent,TOPLEFT,447,-364",
 ["AlertFrameMover"] = "TOPLEFT,UIParent,TOPLEFT,410,-5",
-["ElvUF_FocusMover"] = "BOTTOM,UIParent,BOTTOM,248,149",
-["MawBuffsBelowMinimapMover"] = "TOPRIGHT,UIParent,TOPRIGHT,-20,-221",
+["ElvUF_Raid3Mover"] = "TOPLEFT,UIParent,TOPLEFT,237,-360",
+["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-263,68",
 },
 ["convertPages"] = true,
-["bags"] = {
-["countFontSize"] = 12,
-["countFont"] = "Expressway",
-["itemLevelFontSize"] = 12,
-["vendorGrays"] = {
-["enable"] = true,
-},
-["itemLevelFont"] = "Expressway",
-},
-["auras"] = {
-["font"] = "Expressway",
-["fontSize"] = 12,
+["tooltip"] = {
+["showMount"] = false,
 ["fontOutline"] = "OUTLINE",
+["cursorAnchorType"] = "ANCHOR_CURSOR_LEFT",
+["modifierID"] = "HIDE",
+["font"] = "Expressway",
+["playerTitles"] = false,
+["itemCount"] = {
+["bags"] = false,
 },
-["chat"] = {
-["chatHistory"] = false,
 ["fontSize"] = 12,
-["emotionIcons"] = false,
-["hyperlinkHover"] = false,
-["panelColorConverted"] = true,
-["editBoxPosition"] = "ABOVE_CHAT_INSIDE",
-["font"] = "Fira Mono Medium",
-["panelSnapLeftID"] = 1,
-["panelHeight"] = 275,
-["panelTabBackdrop"] = true,
-["url"] = false,
-["panelBackdrop"] = "LEFT",
-["panelWidth"] = 600,
+["alwaysShowRealm"] = true,
+["healthBar"] = {
+["font"] = "Expressway",
+},
 },
 ["unitframe"] = {
 ["smoothbars"] = true,
-["colors"] = {
-["castNoInterrupt"] = {
-["a"] = 1,
-["r"] = 0.5019607843137255,
-["g"] = 0.5019607843137255,
-["b"] = 0.5019607843137255,
-},
-["castInterruptedColor"] = {
-["a"] = 1,
-["r"] = 1,
-["g"] = 0.1019607843137255,
-["b"] = 0.1019607843137255,
-},
-["frameGlow"] = {
-["targetGlow"] = {
-["class"] = false,
-},
-["focusGlow"] = {
-["enable"] = true,
-},
-["mainGlow"] = {
-["enable"] = true,
-},
-},
-["useDeadBackdrop"] = true,
-["castColor"] = {
-["a"] = 1,
-["r"] = 1,
-["g"] = 0.7019607843137254,
-["b"] = 0,
-},
-["transparentHealth"] = true,
-["colorhealthbyvalue"] = false,
-["healthclass"] = true,
-},
 ["fontOutline"] = "OUTLINE",
-["statusbar"] = "Minimalist",
-["fontSize"] = 14,
-["font"] = "Expressway",
 ["units"] = {
 ["tank"] = {
 ["enable"] = false,
@@ -3291,109 +3136,6 @@ ElvDB = {
 ["targettargettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
-},
-},
-["party"] = {
-["roleIcon"] = {
-["position"] = "LEFT",
-["damager"] = false,
-},
-["targetsGroup"] = {
-["disableTargetGlow"] = false,
-["disableFocusGlow"] = false,
-},
-["power"] = {
-["text_format"] = "",
-["onlyHealer"] = true,
-},
-["rdebuffs"] = {
-["font"] = "Expressway",
-},
-["colorOverride"] = "FORCE_OFF",
-["groupBy"] = "ROLE",
-["name"] = {
-["text_format"] = "[classcolor][name:first] [difficultycolor][smartlevel]",
-},
-["health"] = {
-["text_format"] = "[healthcolor]",
-["position"] = "TOPLEFT",
-},
-["phaseIndicator"] = {
-["anchorPoint"] = "LEFT",
-["xOffset"] = -30,
-},
-["buffIndicator"] = {
-["size"] = 12,
-},
-["petsGroup"] = {
-["disableTargetGlow"] = false,
-["disableFocusGlow"] = false,
-},
-["buffs"] = {
-["countFont"] = "Expressway",
-["priority"] = "TurtleBuffs",
-},
-},
-["targettarget"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["power"] = {
-["enable"] = false,
-},
-["colorOverride"] = "FORCE_ON",
-["width"] = 135,
-["name"] = {
-["text_format"] = "[namecolor][name:short]",
-},
-["height"] = 32,
-["orientation"] = "LEFT",
-["fader"] = {
-["enable"] = false,
-},
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["focustarget"] = {
-["fader"] = {
-["enable"] = false,
-},
-["power"] = {
-["enable"] = false,
-},
-["health"] = {
-["frequentUpdates"] = true,
-},
-["castbar"] = {
-["width"] = 65,
-},
-["width"] = 65,
-},
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["boss"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pet"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-["power"] = {
-["enable"] = false,
-},
-["orientation"] = "RIGHT",
-["castbar"] = {
-["enable"] = false,
-},
-["raidicon"] = {
-["attachTo"] = "BOTTOM",
-["enable"] = false,
 },
 },
 ["raid3"] = {
@@ -3407,86 +3149,44 @@ ElvDB = {
 ["text_format"] = "[healthcolor]",
 },
 },
-["raid1"] = {
-["roleIcon"] = {
-["damager"] = false,
-},
-["rdebuffs"] = {
-["font"] = "Expressway",
-},
-["health"] = {
-["text_format"] = "[healthcolor]",
-},
-["power"] = {
-["enable"] = false,
-},
-},
 ["focus"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-["power"] = {
-["enable"] = false,
-},
-["healPrediction"] = {
-["enable"] = false,
-},
-["colorOverride"] = "FORCE_ON",
-["width"] = 135,
 ["health"] = {
 ["frequentUpdates"] = true,
 },
-["height"] = 32,
-["castbar"] = {
-["height"] = 32,
-["width"] = 135,
+["debuffs"] = {
+["enable"] = false,
+},
+["colorOverride"] = "FORCE_ON",
+["healPrediction"] = {
+["enable"] = false,
 },
 ["CombatIcon"] = {
 ["enable"] = false,
 },
+["power"] = {
+["enable"] = false,
+},
+["width"] = 135,
 ["name"] = {
 ["text_format"] = "[namecolor][name:first]",
 },
+["castbar"] = {
+["height"] = 32,
+["width"] = 135,
+},
+["height"] = 32,
 },
 ["target"] = {
-["health"] = {
-["position"] = "TOPLEFT",
-["text_format"] = "[health:current:shortvalue] || [health:percent]",
-["frequentUpdates"] = true,
-["yOffset"] = 9,
-},
 ["debuffs"] = {
 ["enable"] = false,
 ["priority"] = "Blacklist,Friendly:Dispellable,CCDebuffs",
 },
-["portrait"] = {
-["paused"] = true,
-["style"] = "2D",
-["width"] = 50,
+["CombatIcon"] = {
+["anchorPoint"] = "TOP",
 },
 ["pvpIcon"] = {
 ["anchorPoint"] = "TOP",
 ["scale"] = 0.75,
-},
-["power"] = {
-["attachTextTo"] = "Frame",
-["height"] = 5,
-["position"] = "BOTTOMLEFT",
-["yOffset"] = 6,
-},
-["raidRoleIcons"] = {
-["xOffset"] = -5,
-},
-["colorOverride"] = "FORCE_ON",
-["fader"] = {
-["enable"] = false,
-},
-["castbar"] = {
-["height"] = 30,
-["width"] = 265,
-},
-["aurabar"] = {
-["enable"] = false,
 },
 ["name"] = {
 ["attachTextTo"] = "Frame",
@@ -3495,20 +3195,166 @@ ElvDB = {
 ["text_format"] = "[namecolor][name:medium] [difficultycolor][level] [shortclassification]",
 ["yOffset"] = 7,
 },
+["height"] = 30,
+["buffs"] = {
+["yOffset"] = 10,
+["sizeOverride"] = 30,
+["numrows"] = 2,
+},
+["raidicon"] = {
+["enable"] = false,
+},
+["colorOverride"] = "FORCE_ON",
 ["phaseIndicator"] = {
 ["anchorPoint"] = "LEFT",
 ["xOffset"] = -30,
 },
+["aurabar"] = {
+["enable"] = false,
+},
+["castbar"] = {
 ["height"] = 30,
-["buffs"] = {
-["numrows"] = 2,
-["sizeOverride"] = 30,
-["yOffset"] = 10,
+["width"] = 265,
 },
-["CombatIcon"] = {
-["anchorPoint"] = "TOP",
+["fader"] = {
+["enable"] = false,
 },
+["portrait"] = {
+["width"] = 50,
+["style"] = "2D",
+["paused"] = true,
+},
+["raidRoleIcons"] = {
+["xOffset"] = -5,
+},
+["power"] = {
+["yOffset"] = 6,
+["attachTextTo"] = "Frame",
+["position"] = "BOTTOMLEFT",
+["height"] = 5,
+},
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:current:shortvalue] || [health:percent]",
+["yOffset"] = 9,
+["position"] = "TOPLEFT",
+},
+},
+["raid2"] = {
+["privateAuras"] = {
+["enable"] = false,
+},
+["numGroups"] = 6,
+["height"] = 44,
+["rdebuffs"] = {
+["enable"] = true,
+["font"] = "Expressway",
+},
+["roleIcon"] = {
+["enable"] = true,
+["damager"] = false,
+["attachTo"] = "Frame",
+["position"] = "TOPLEFT",
+["size"] = 12,
+},
+["customName"] = "25 players",
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+},
+["focustarget"] = {
+["fader"] = {
+["enable"] = false,
+},
+["power"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["width"] = 65,
+},
+["width"] = 65,
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["player"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["portrait"] = {
+["overlay"] = true,
+["paused"] = true,
+},
+["healPrediction"] = {
+["enable"] = false,
+},
+["height"] = 30,
+["pvp"] = {
+["text_format"] = "||cFFB04F4F[pvptimer]||r",
+},
+["colorOverride"] = "FORCE_ON",
+["classbar"] = {
+["enable"] = false,
+},
+["aurabar"] = {
+["enable"] = false,
+},
+["partyIndicator"] = {
+["enable"] = false,
+},
+["power"] = {
+["text_format"] = "",
+["onlyHealer"] = true,
+["height"] = 5,
+},
+["health"] = {
+["frequentUpdates"] = true,
+["text_format"] = "[health:percent]",
+["yOffset"] = 9,
+["position"] = "TOPRIGHT",
+},
+["castbar"] = {
+["height"] = 30,
+["enable"] = false,
+},
+},
+["raid1"] = {
+["rdebuffs"] = {
+["font"] = "Expressway",
+},
+["roleIcon"] = {
+["damager"] = false,
+},
+["power"] = {
+["enable"] = false,
+},
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+},
+["boss"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pet"] = {
+["power"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["enable"] = false,
+},
+["health"] = {
+["frequentUpdates"] = true,
+},
+["orientation"] = "RIGHT",
 ["raidicon"] = {
+["attachTo"] = "BOTTOM",
 ["enable"] = false,
 },
 },
@@ -3518,81 +3364,109 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["raid2"] = {
-["roleIcon"] = {
-["attachTo"] = "Frame",
-["position"] = "TOPLEFT",
-["enable"] = true,
-["size"] = 12,
-["damager"] = false,
-},
-["customName"] = "25 players",
-["health"] = {
-["text_format"] = "[healthcolor]",
-},
-["height"] = 44,
-["privateAuras"] = {
-["enable"] = false,
-},
-["numGroups"] = 6,
-["rdebuffs"] = {
-["enable"] = true,
-["font"] = "Expressway",
-},
-},
-["player"] = {
-["partyIndicator"] = {
-["enable"] = false,
-},
+["targettarget"] = {
 ["debuffs"] = {
 ["enable"] = false,
 },
-["portrait"] = {
-["overlay"] = true,
-["paused"] = true,
+["colorOverride"] = "FORCE_ON",
+["name"] = {
+["text_format"] = "[namecolor][name:short]",
+},
+["health"] = {
+["frequentUpdates"] = true,
 },
 ["power"] = {
-["height"] = 5,
+["enable"] = false,
+},
+["width"] = 135,
+["fader"] = {
+["enable"] = false,
+},
+["height"] = 32,
+["orientation"] = "LEFT",
+},
+["party"] = {
+["buffIndicator"] = {
+["size"] = 12,
+},
+["petsGroup"] = {
+["disableTargetGlow"] = false,
+["disableFocusGlow"] = false,
+},
+["targetsGroup"] = {
+["disableTargetGlow"] = false,
+["disableFocusGlow"] = false,
+},
+["name"] = {
+["text_format"] = "[classcolor][name:first] [difficultycolor][smartlevel]",
+},
+["buffs"] = {
+["priority"] = "TurtleBuffs",
+["countFont"] = "Expressway",
+},
+["colorOverride"] = "FORCE_OFF",
+["rdebuffs"] = {
+["font"] = "Expressway",
+},
+["phaseIndicator"] = {
+["anchorPoint"] = "LEFT",
+["xOffset"] = -30,
+},
+["roleIcon"] = {
+["damager"] = false,
+["position"] = "LEFT",
+},
+["power"] = {
 ["text_format"] = "",
 ["onlyHealer"] = true,
 },
-["healPrediction"] = {
-["enable"] = false,
-},
-["colorOverride"] = "FORCE_ON",
 ["health"] = {
-["position"] = "TOPRIGHT",
-["text_format"] = "[health:percent]",
-["frequentUpdates"] = true,
-["yOffset"] = 9,
+["position"] = "TOPLEFT",
+["text_format"] = "[healthcolor]",
 },
-["castbar"] = {
-["height"] = 30,
-["enable"] = false,
-},
-["height"] = 30,
-["aurabar"] = {
-["enable"] = false,
-},
-["classbar"] = {
-["enable"] = false,
-},
-["pvp"] = {
-["text_format"] = "||cFFB04F4F[pvptimer]||r",
+["groupBy"] = "ROLE",
 },
 },
-},
-},
-["dbConverted"] = 15.1,
-["datatexts"] = {
 ["font"] = "Expressway",
-["battlePanel"] = {
-["System"] = {
-"",
-"",
-"",
+["colors"] = {
+["healthclass"] = true,
+["colorhealthbyvalue"] = false,
+["castColor"] = {
+["a"] = 1,
+["b"] = 0,
+["g"] = 0.7019607843137254,
+["r"] = 1,
+},
+["frameGlow"] = {
+["targetGlow"] = {
+["class"] = false,
+},
+["focusGlow"] = {
+["enable"] = true,
+},
+["mainGlow"] = {
+["enable"] = true,
 },
 },
+["castNoInterrupt"] = {
+["a"] = 1,
+["b"] = 0.5019607843137255,
+["g"] = 0.5019607843137255,
+["r"] = 0.5019607843137255,
+},
+["castInterruptedColor"] = {
+["a"] = 1,
+["b"] = 0.1019607843137255,
+["g"] = 0.1019607843137255,
+["r"] = 1,
+},
+["useDeadBackdrop"] = true,
+["transparentHealth"] = true,
+},
+["fontSize"] = 14,
+["statusbar"] = "Minimalist",
+},
+["datatexts"] = {
 ["panels"] = {
 ["LeftMiniPanel"] = "Time",
 ["RightMiniPanel"] = "",
@@ -3603,15 +3477,6 @@ ElvDB = {
 "Time",
 "Coords",
 },
-["LeftChatDataPanel"] = {
-"",
-"",
-"",
-["enable"] = false,
-["right"] = "",
-["middle"] = "",
-["left"] = "",
-},
 ["System"] = {
 "System",
 "ElvUI",
@@ -3619,171 +3484,172 @@ ElvDB = {
 ["enable"] = true,
 ["battleground"] = false,
 },
+["LeftChatDataPanel"] = {
+"",
+"",
+"",
+["middle"] = "",
+["enable"] = false,
+["right"] = "",
+["left"] = "",
 },
+},
+["battlePanel"] = {
+["System"] = {
+"",
+"",
+"",
+},
+},
+["font"] = "Expressway",
 ["rightChatPanel"] = false,
 },
 ["actionbar"] = {
 ["bar3"] = {
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["buttonsPerRow"] = 8,
+["hotkeyFont"] = "Fira Sans Medium",
 ["countFont"] = "Fira Sans Medium",
 ["buttonSize"] = 33,
-["macroFont"] = "Fira Sans Medium",
 ["frameStrata"] = "BACKGROUND",
-["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
-["showGrid"] = false,
-["buttonsPerRow"] = 8,
 ["buttons"] = 8,
-},
-["bar6"] = {
-["enabled"] = true,
-["countFont"] = "Fira Sans Medium",
-["hotkeyFont"] = "Fira Sans Medium",
-["macroFont"] = "Fira Sans Medium",
-["mouseover"] = true,
-["macroTextPosition"] = "BOTTOM",
-},
-["extraActionButton"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
-["hotkeyFont"] = "Fira Sans Medium",
-["macroFont"] = "Fira Sans Medium",
-["clean"] = true,
-},
-["bar10"] = {
-["macroFont"] = "Fira Sans Medium",
-["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
+["showGrid"] = false,
 },
 ["bar8"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
 ["hotkeyFont"] = "Fira Sans Medium",
 ["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
 ["mouseover"] = true,
 },
 ["fontOutline"] = "OUTLINE",
 ["bar9"] = {
-["macroFont"] = "Fira Sans Medium",
-["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
 ["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+},
+["bar1"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+["mouseover"] = true,
+},
+["macroTextPosition"] = "BOTTOM",
+["font"] = "Fira Sans Medium",
+["bar7"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+},
+["bar15"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+},
+["bar13"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+},
+["barPet"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["mouseover"] = true,
+["macroTextPosition"] = "BOTTOM",
+["buttonsPerRow"] = 10,
+["point"] = "BOTTOMLEFT",
+["countFont"] = "Fira Sans Medium",
+["buttonSize"] = 26,
+},
+["bar6"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["enabled"] = true,
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
+["mouseover"] = true,
+},
+["bar10"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
 },
 ["microbar"] = {
 ["buttons"] = 12,
 },
 ["hideCooldownBling"] = true,
-["stanceBar"] = {
-["countFont"] = "Fira Sans Medium",
-["buttonSize"] = 36,
-["buttonHeight"] = 12,
+["bar2"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["enabled"] = true,
+["macroFont"] = "Fira Sans Medium",
 ["mouseover"] = true,
 ["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
-["buttons"] = 5,
-["buttonsPerRow"] = 1,
-["macroFont"] = "Fira Sans Medium",
-["keepSizeRatio"] = false,
-},
-["bar2"] = {
-["enabled"] = true,
+["buttonsPerRow"] = 4,
 ["countFont"] = "Fira Sans Medium",
 ["buttons"] = 8,
-["hotkeyFont"] = "Fira Sans Medium",
-["macroFont"] = "Fira Sans Medium",
-["buttonsPerRow"] = 4,
-["mouseover"] = true,
-["macroTextPosition"] = "BOTTOM",
-},
-["bar1"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
-["hotkeyFont"] = "Fira Sans Medium",
-["macroFont"] = "Fira Sans Medium",
-["mouseover"] = true,
 },
 ["bar14"] = {
-["macroFont"] = "Fira Sans Medium",
-["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
 ["hotkeyFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
+["countFont"] = "Fira Sans Medium",
 },
 ["bar5"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
 ["hotkeyFont"] = "Fira Sans Medium",
 ["macroFont"] = "Fira Sans Medium",
-["buttonsPerRow"] = 12,
 ["mouseover"] = true,
+["macroTextPosition"] = "BOTTOM",
+["buttonsPerRow"] = 12,
+["countFont"] = "Fira Sans Medium",
 ["buttons"] = 12,
 },
-["vehicleExitButton"] = {
-["macroFont"] = "Fira Sans Medium",
+["extraActionButton"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["clean"] = true,
 ["countFont"] = "Fira Sans Medium",
 ["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
-},
-["macroTextPosition"] = "BOTTOM",
-["font"] = "Fira Sans Medium",
-["bar7"] = {
 ["macroFont"] = "Fira Sans Medium",
-["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
 },
 ["zoneActionButton"] = {
 ["clean"] = true,
 },
-["bar15"] = {
-["macroFont"] = "Fira Sans Medium",
-["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
+["stanceBar"] = {
+["buttonHeight"] = 12,
 ["hotkeyFont"] = "Fira Sans Medium",
-},
-["bar13"] = {
-["macroFont"] = "Fira Sans Medium",
+["keepSizeRatio"] = false,
 ["countFont"] = "Fira Sans Medium",
-["macroTextPosition"] = "BOTTOM",
-["hotkeyFont"] = "Fira Sans Medium",
-},
-["barPet"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
-["point"] = "BOTTOMLEFT",
-["hotkeyFont"] = "Fira Sans Medium",
+["buttonSize"] = 36,
 ["macroFont"] = "Fira Sans Medium",
-["buttonsPerRow"] = 10,
 ["mouseover"] = true,
-["buttonSize"] = 26,
+["macroTextPosition"] = "BOTTOM",
+["buttonsPerRow"] = 1,
+["buttons"] = 5,
+},
+["vehicleExitButton"] = {
+["hotkeyFont"] = "Fira Sans Medium",
+["countFont"] = "Fira Sans Medium",
+["macroFont"] = "Fira Sans Medium",
+["macroTextPosition"] = "BOTTOM",
 },
 ["bar4"] = {
-["macroTextPosition"] = "BOTTOM",
-["countFont"] = "Fira Sans Medium",
-["point"] = "BOTTOMLEFT",
-["hotkeyFont"] = "Fira Sans Medium",
 ["macroFont"] = "Fira Sans Medium",
-["buttonsPerRow"] = 12,
 ["backdrop"] = false,
+["macroTextPosition"] = "BOTTOM",
+["buttonsPerRow"] = 12,
+["point"] = "BOTTOMLEFT",
+["countFont"] = "Fira Sans Medium",
+["hotkeyFont"] = "Fira Sans Medium",
 ["mouseover"] = true,
 },
 },
 ["nameplates"] = {
-["font"] = "Expressway",
-["units"] = {
-["ENEMY_PLAYER"] = {
-["debuffs"] = {
-["enable"] = false,
-},
-},
-["ENEMY_NPC"] = {
-["castbar"] = {
-["height"] = 16,
-},
-["debuffs"] = {
-["enable"] = false,
-},
-},
-},
 ["filters"] = {
 ["ElvUI_NonTarget"] = {
 ["triggers"] = {
@@ -3791,31 +3657,40 @@ ElvDB = {
 },
 },
 },
+["units"] = {
+["ENEMY_PLAYER"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+},
+["ENEMY_NPC"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["castbar"] = {
+["height"] = 16,
+},
+},
+},
+["font"] = "Expressway",
 },
 ["v11NamePlateReset"] = true,
 ["cooldown"] = {
 ["enable"] = false,
 },
-["tooltip"] = {
-["modifierID"] = "HIDE",
-["healthBar"] = {
+["auras"] = {
 ["font"] = "Expressway",
-},
-["alwaysShowRealm"] = true,
-["showMount"] = false,
-["fontSize"] = 12,
 ["fontOutline"] = "OUTLINE",
-["cursorAnchorType"] = "ANCHOR_CURSOR_LEFT",
-["itemCount"] = {
-["bags"] = false,
-},
-["playerTitles"] = false,
-["font"] = "Expressway",
+["fontSize"] = 12,
 },
 },
-["Flexxican - Sargeras"] = {
-["chat"] = {
-["panelColorConverted"] = true,
+["Edgemasters - Sargeras"] = {
+["movers"] = {
+["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
+["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
+["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 },
 ["v11NamePlateReset"] = true,
 ["unitframe"] = {
@@ -3835,12 +3710,12 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["boss"] = {
+["player"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
 },
-["player"] = {
+["boss"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -3872,83 +3747,81 @@ ElvDB = {
 },
 },
 },
-["movers"] = {
-["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
-["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
-["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
-},
-},
-["Pvpracial - Sargeras"] = {
 ["chat"] = {
 ["panelColorConverted"] = true,
 },
-["v11NamePlateReset"] = true,
-["unitframe"] = {
-["units"] = {
-["targettargettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
+},
+["Forkebomb - Sargeras"] = {
+["databars"] = {
+["azerite"] = {
+["enable"] = false,
+},
+["experience"] = {
+["enable"] = false,
+["height"] = 5,
+},
+["honor"] = {
+["enable"] = false,
 },
 },
-["focustarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
+["currentTutorial"] = 5,
+["general"] = {
+["totems"] = {
+["enable"] = false,
 },
+["threat"] = {
+["enable"] = false,
 },
-["pet"] = {
-["health"] = {
-["frequentUpdates"] = true,
+["altPowerBar"] = {
+["enable"] = false,
 },
-},
-["boss"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["player"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["focus"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["target"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["arena"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["targettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-["pettarget"] = {
-["health"] = {
-["frequentUpdates"] = true,
-},
-},
-},
+["objectiveFrameHeight"] = 489,
+["bottomPanel"] = false,
 },
 ["movers"] = {
-["ElvUF_Raid40Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
-["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
-["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
-["ElvUF_RaidMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
+["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
+["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,861,444",
+["LeftChatMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,302,4",
+["TooltipMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,384",
+["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,876,451",
+["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-80,-432",
+["RightChatMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,4",
+["LootFrameMover"] = "TOP,ElvUIParent,TOP,0,-164",
+["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,624,756",
+["ElvUF_TankMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,126,952",
+},
+["convertPages"] = true,
+["v11NamePlateReset"] = true,
+["chat"] = {
+["panelColorConverted"] = true,
+["panelTabTransparency"] = true,
+["panelHeight"] = 370,
+["lockPositions"] = false,
+["panelBackdrop"] = "HIDEBOTH",
+},
+["dbConverted"] = 13.81,
+["datatexts"] = {
+["minimapPanels"] = false,
+["battleground"] = false,
+["leftChatPanel"] = false,
+["panelBackdrop"] = false,
+["panels"] = {
+["LeftMiniPanel"] = "",
+["RightMiniPanel"] = "",
+["RightChatDataPanel"] = {
+["right"] = "",
+["left"] = "",
+["middle"] = "",
+},
+["LeftChatDataPanel"] = {
+["right"] = "",
+["left"] = "",
+["middle"] = "",
 },
 },
-["Daneyellsun - Turalyon"] = {
-["dbConverted"] = 13.77,
+["rightChatPanel"] = false,
+},
 ["actionbar"] = {
 ["bar6"] = {
 ["enabled"] = true,
@@ -3964,12 +3837,139 @@ ElvDB = {
 ["buttons"] = 12,
 },
 },
+["nameplates"] = {
+["cooldown"] = {
+["override"] = false,
+},
+},
+["cooldown"] = {
+["enable"] = false,
+},
+["unitframe"] = {
+["cooldown"] = {
+["override"] = false,
+},
+["colors"] = {
+["classbackdrop"] = true,
+["healthclass"] = true,
+},
+["units"] = {
+["targettargettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["focustarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["pet"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["targettarget"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["boss"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["raid1"] = {
+["power"] = {
+["enable"] = false,
+},
+},
+["focus"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+["enable"] = false,
+},
+["target"] = {
+["enable"] = false,
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["arena"] = {
+["health"] = {
+["frequentUpdates"] = true,
+},
+},
+["player"] = {
+["debuffs"] = {
+["enable"] = false,
+},
+["health"] = {
+["frequentUpdates"] = true,
+},
+["castbar"] = {
+["enable"] = false,
+},
+["enable"] = false,
+["aurabar"] = {
+["enable"] = false,
+},
+},
+["party"] = {
+["roleIcon"] = {
+["position"] = "TOPLEFT",
+},
+["power"] = {
+["enable"] = false,
+},
+["healPrediction"] = {
+["enable"] = true,
+},
+["colorOverride"] = "FORCE_ON",
+["growthDirection"] = "DOWN_RIGHT",
+["health"] = {
+["text_format"] = "[healthcolor]",
+},
+["height"] = 60,
+["orientation"] = "MIDDLE",
+["buffs"] = {
+["enable"] = true,
+},
+["visibility"] = "[@raid6,exists] hide;show",
+["width"] = 150,
+},
+},
+},
+},
+["Daneyellsun - Turalyon"] = {
+["dbConverted"] = 13.77,
 ["movers"] = {
 ["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,432",
 ["ElvUF_RaidpetMover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,737",
 ["ShiftAB"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,1196",
 ["ElvUF_PartyMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,196",
 ["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,BOTTOMLEFT,4,428",
+},
+["actionbar"] = {
+["bar6"] = {
+["enabled"] = true,
+["buttonsPerRow"] = 6,
+["buttons"] = 6,
+},
+["microbar"] = {
+["buttons"] = 11,
+},
+["bar5"] = {
+["enabled"] = false,
+["buttonsPerRow"] = 12,
+["buttons"] = 12,
+},
 },
 ["convertPages"] = true,
 ["v11NamePlateReset"] = true,
@@ -3995,7 +3995,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pettarget"] = {
+["pet"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -4020,7 +4020,7 @@ ElvDB = {
 ["frequentUpdates"] = true,
 },
 },
-["pet"] = {
+["pettarget"] = {
 ["health"] = {
 ["frequentUpdates"] = true,
 },
@@ -4033,132 +4033,206 @@ ElvDB = {
 },
 },
 ["faction"] = {
-["Turalyon"] = {
-["Releyna"] = "Horde",
-["Supadane"] = "Alliance",
-["Dotemupdane"] = "Alliance",
-["Dabelas"] = "Alliance",
-["Schmidtyy"] = "Alliance",
-["Rxflexican"] = "Horde",
-["Hoofboy"] = "Horde",
-["Noodler"] = "Horde",
-["Edgedrad"] = "Horde",
-["Daneyellsun"] = "Horde",
-["Daneling"] = "Horde",
-["Yojimbosun"] = "Horde",
-["Nachobolt"] = "Horde",
-["Daneirin"] = "Horde",
-["Alderson"] = "Horde",
-["Flexican"] = "Horde",
-},
 ["Mal'Ganis"] = {
-["Tahlro"] = "Horde",
 ["Landfall"] = "Horde",
+["Tahlro"] = "Horde",
 },
-["Caelestrasz"] = {
-["Buyrecipe"] = "Alliance",
-},
-["Tichondrius"] = {
-["Coachdrad"] = "Horde",
-["Yesdrad"] = "Horde",
-},
-["Dalaran"] = {
-["Dotemupdane"] = "Alliance",
-},
-["Area 52"] = {
-["Legendane"] = "Alliance",
+["Illidan"] = {
+["Bowdelete"] = "Horde",
+["Daneyellsun"] = "Horde",
 },
 ["Sargeras"] = {
 ["Reppanda"] = "Horde",
 ["Rxdotemupdan"] = "Horde",
 ["Danetest"] = "Alliance",
 ["Wafflestomp"] = "Horde",
+["Euclid"] = "Alliance",
 ["Rxdaddyo"] = "Alliance",
-["Rmdrudane"] = "Horde",
 ["Furdrad"] = "Alliance",
 ["Rxforkebomb"] = "Alliance",
-["Rxdanedrad"] = "Horde",
+["Toenisdrad"] = "Horde",
 ["Bursday"] = "Horde",
 ["Deletememog"] = "Alliance",
 ["Danecage"] = "Alliance",
-["Meatballdrad"] = "Alliance",
-["Flexxican"] = "Alliance",
+["Dawnforgeram"] = "Alliance",
+["Gimmemounta"] = "Alliance",
 ["Automaton"] = "Alliance",
 ["Rxrelena"] = "Horde",
-["Danebankgear"] = "Alliance",
-["Questcomp"] = "Alliance",
-["Rxnacho"] = "Alliance",
+["Rxdaneyelsun"] = "Alliance",
+["Hoofgoofin"] = "Horde",
+["Danedrad"] = "Alliance",
 ["Kahunnaa"] = "Alliance",
 ["Edgemasters"] = "Alliance",
-["Ratdrad"] = "Horde",
-["Drtotemman"] = "Horde",
-["Dijkstras"] = "Alliance",
-["Danedrad"] = "Alliance",
 ["Swogranka"] = "Alliance",
 ["Rahylan"] = "Horde",
+["Dijkstras"] = "Alliance",
+["Rxnacho"] = "Alliance",
+["Ratdrad"] = "Horde",
+["Drtotemman"] = "Horde",
 ["Skullslapper"] = "Horde",
 ["Lanqaffair"] = "Alliance",
-["Anakin"] = "Alliance",
-["Danerecipes"] = "Alliance",
-["Danedred"] = "Alliance",
 ["Earthenussy"] = "Alliance",
-["Rxjessgemstn"] = "Horde",
 ["Awwuugaa"] = "Alliance",
+["Danedred"] = "Alliance",
+["Beardlotion"] = "Alliance",
+["Rxjessgemstn"] = "Horde",
+["Rxkoto"] = "Horde",
 ["Rxyojimbo"] = "Alliance",
 ["Daneyellsun"] = "Alliance",
-["Forkebomb"] = "Alliance",
+["Umknowm"] = "Horde",
 ["Jessgemstone"] = "Neutral",
 ["Rmdruidtwoda"] = "Alliance",
-["Danebank"] = "Alliance",
-["Judygemstne"] = "Horde",
-["Barcaner"] = "Horde",
-["Auraeaa"] = "Alliance",
 ["Helkeira"] = "Alliance",
-["Umknowm"] = "Horde",
-["Rxkoto"] = "Horde",
-["Beardlotion"] = "Alliance",
+["Auraeaa"] = "Alliance",
+["Barcaner"] = "Horde",
+["Judygemstne"] = "Horde",
+["Danebank"] = "Alliance",
+["Forkebomb"] = "Alliance",
+["Danerecipes"] = "Alliance",
+["Anakin"] = "Alliance",
 ["Hagdrad"] = "Horde",
 ["Dracodrad"] = "Alliance",
 ["Rxflex"] = "Horde",
-["Gimmemounta"] = "Alliance",
-["Rxdaneyelsun"] = "Alliance",
-["Hoofgoofin"] = "Horde",
-["Toenisdrad"] = "Horde",
-["Dawnforgeram"] = "Alliance",
-["Euclid"] = "Alliance",
+["Questcomp"] = "Alliance",
+["Danebankgear"] = "Alliance",
+["Flexxican"] = "Alliance",
+["Meatballdrad"] = "Alliance",
+["Rxdanedrad"] = "Horde",
+["Rmdrudane"] = "Horde",
 ["Rxanakin"] = "Alliance",
 ["Dotemupdane"] = "Alliance",
 },
-["Illidan"] = {
-["Bowdelete"] = "Horde",
+["Tichondrius"] = {
+["Coachdrad"] = "Horde",
+["Yesdrad"] = "Horde",
+},
+["Area 52"] = {
+["Legendane"] = "Alliance",
+},
+["Dalaran"] = {
+["Dotemupdane"] = "Alliance",
+},
+["Caelestrasz"] = {
+["Buyrecipe"] = "Alliance",
+},
+["Turalyon"] = {
+["Releyna"] = "Horde",
+["Supadane"] = "Alliance",
+["Flexican"] = "Horde",
+["Dabelas"] = "Alliance",
+["Schmidtyy"] = "Alliance",
+["Alderson"] = "Horde",
+["Hoofboy"] = "Horde",
+["Noodler"] = "Horde",
+["Edgedrad"] = "Horde",
 ["Daneyellsun"] = "Horde",
+["Daneirin"] = "Horde",
+["Yojimbosun"] = "Horde",
+["Nachobolt"] = "Horde",
+["Daneling"] = "Horde",
+["Rxflexican"] = "Horde",
+["Dotemupdane"] = "Alliance",
 },
 },
-["serverID"] = {
-[11] = {
-["Tichondrius"] = true,
+["gold"] = {
+["Illidan"] = {
+["Bowdelete"] = 0,
+["Daneyellsun"] = 203269930,
+["Danedrad"] = 0,
 },
-[3683] = {
-["Dalaran"] = true,
+["Mal'Ganis"] = {
+["Landfall"] = 587107,
+["Tahlro"] = 456931,
 },
-[3721] = {
-["Caelestrasz"] = true,
+["Sargeras"] = {
+["Reppanda"] = 10000,
+["Rxdotemupdan"] = 0,
+["Danetest"] = 0,
+["Pvpracial"] = 0,
+["Furdrad"] = 205,
+["Rxforkebomb"] = 0,
+["Bursday"] = 10000,
+["Deletememog"] = 0,
+["Danecage"] = 10600,
+["Automaton"] = 750494551,
+["Rxrelena"] = 0,
+["Rxdanedrad"] = 10000,
+["Danedrad"] = 10991922513,
+["Rmdrudane"] = 0,
+["Kahunnaa"] = 78540,
+["Edgemasters"] = 2440708,
+["Swogranka"] = 11052691,
+["Dawnforgeram"] = 0,
+["Dijkstras"] = 53157655,
+["Rxnacho"] = 10000,
+["Flexxican"] = 539720210,
+["Drtotemman"] = 0,
+["Skullslapper"] = 10200,
+["Lanqaffair"] = 205,
+["Ratdrad"] = 10200,
+["Rxdaneyelsun"] = 10000,
+["Danedred"] = 20251442,
+["Earthenussy"] = 210327373,
+["Rxjessgemstn"] = 0,
+["Rxkoto"] = 0,
+["Hoofgoofin"] = 0,
+["Danerecipes"] = 10400,
+["Euclid"] = 10000,
+["Jessgemstone"] = 0,
+["Rmdruidtwoda"] = 0,
+["Daneyellsun"] = 55658519,
+["Danebank"] = 0,
+["Barcaner"] = 10200,
+["Judygemstne"] = 0,
+["Forkebomb"] = 195235806,
+["Helkeira"] = 60041158,
+["Toenisdrad"] = 10200,
+["Beardlotion"] = 0,
+["Hagdrad"] = 0,
+["Dracodrad"] = 8876022,
+["Anakin"] = 212,
+["Gimmemounta"] = 110000,
+["Danebankgear"] = 10000,
+["Yesitisi"] = 0,
+["Meatballdrad"] = 205,
+["Wafflestomp"] = 0,
+["Rxdaddyo"] = 0,
+["Umknowm"] = 10000,
+["Dotemupdane"] = 10250,
 },
-[3676] = {
-["Area 52"] = true,
+["Tichondrius"] = {
+["Coachdrad"] = 100000,
+["Yesdrad"] = 0,
 },
-[3684] = {
-["Mal'Ganis"] = true,
+["Area 52"] = {
+["Legendane"] = 442560,
 },
-[3685] = {
-["Turalyon"] = true,
+["Turalyon"] = {
+["Releyna"] = 1770601,
+["Supadane"] = 481563,
+["Flexican"] = 0,
+["Dabelas"] = 0,
+["Schmidtyy"] = 0,
+["Alderson"] = 10200,
+["Hoofboy"] = 10200,
+["Noodler"] = 3802603,
+["Edgedrad"] = 16980,
+["Daneyellsun"] = 53257968,
+["Daneirin"] = 0,
+["Yojimbosun"] = 6235493,
+["Nachobolt"] = 5509974,
+["Daneling"] = 365520,
+["Rxflexican"] = 10000,
+["Dotemupdane"] = 0,
 },
-[76] = {
-["Sargeras"] = true,
+["Caelestrasz"] = {
+["Buyrecipe"] = 2600,
 },
-[57] = {
-["Illidan"] = true,
+["Dalaran"] = {
+["Dotemupdane"] = 3239080,
 },
+},
+["LuaErrorDisabledAddOns"] = {
 },
 ["global"] = {
 ["general"] = {
@@ -4169,8 +4243,8 @@ ElvDB = {
 },
 ["WorldMapCoordinates"] = {
 ["enable"] = false,
-["position"] = "TOP",
 ["yOffset"] = 100,
+["position"] = "TOP",
 },
 },
 ["ignoreIncompatible"] = true,
@@ -4180,6 +4254,13 @@ ElvDB = {
 ["spells"] = {
 [2823] = {
 ["enable"] = true,
+["priority"] = 0,
+["stackThreshold"] = 0,
+},
+[3408] = {
+["enable"] = false,
+["priority"] = 0,
+["stackThreshold"] = 0,
 },
 },
 },
@@ -4209,15 +4290,10 @@ ElvDB = {
 ["point"] = "BOTTOM",
 ["style"] = "texturedIcon",
 },
-[203554] = {
-["point"] = "BOTTOMRIGHT",
-["xOffset"] = -22,
-["color"] = {
-["g"] = 0,
-["b"] = 0,
-},
+[48438] = {
+["point"] = "RIGHT",
 ["style"] = "texturedIcon",
-["yOffset"] = 2,
+["xOffset"] = -22,
 },
 [8936] = {
 ["point"] = "TOPRIGHT",
@@ -4231,10 +4307,15 @@ ElvDB = {
 ["style"] = "texturedIcon",
 ["xOffset"] = -2,
 },
-[48438] = {
-["point"] = "RIGHT",
-["style"] = "texturedIcon",
+[203554] = {
+["point"] = "BOTTOMRIGHT",
 ["xOffset"] = -22,
+["color"] = {
+["g"] = 0,
+["b"] = 0,
+},
+["style"] = "texturedIcon",
+["yOffset"] = 2,
 },
 },
 },
@@ -4263,13 +4344,6 @@ nil,
 nil,
 nil,
 nil,
-{
-nil,
-nil,
-nil,
-true,
-},
-nil,
 nil,
 nil,
 nil,
@@ -4284,6 +4358,48 @@ nil,
 nil,
 nil,
 nil,
+nil,
+nil,
+{
+nil,
+nil,
+nil,
+true,
+},
+nil,
+nil,
+nil,
+nil,
+nil,
+nil,
+{
+nil,
+nil,
+nil,
+true,
+},
+nil,
+nil,
+nil,
+{
+nil,
+nil,
+nil,
+true,
+},
+{
+nil,
+nil,
+nil,
+true,
+},
+nil,
+nil,
+nil,
+nil,
+nil,
+nil,
+nil,
 {
 nil,
 nil,
@@ -4300,6 +4416,17 @@ true,
 },
 nil,
 nil,
+nil,
+{
+nil,
+nil,
+nil,
+true,
+},
+nil,
+nil,
+nil,
+nil,
 {
 nil,
 nil,
@@ -4313,61 +4440,30 @@ nil,
 nil,
 true,
 },
-[35] = {
+nil,
+nil,
+nil,
+{
 nil,
 nil,
 nil,
 true,
 },
-[39] = {
+nil,
+nil,
+nil,
+nil,
+{
 nil,
 nil,
 nil,
 true,
 },
-[40] = {
 nil,
 nil,
 nil,
-true,
-},
-[43] = {
 nil,
-nil,
-nil,
-true,
-},
-[49] = {
-nil,
-nil,
-nil,
-true,
-},
-[58] = {
-nil,
-nil,
-nil,
-true,
-},
-[66] = {
-nil,
-nil,
-nil,
-true,
-},
-[74] = {
-nil,
-nil,
-nil,
-true,
-},
-[79] = {
-nil,
-nil,
-nil,
-true,
-},
-[84] = {
+{
 nil,
 nil,
 nil,
@@ -4387,104 +4483,30 @@ true,
 },
 },
 },
-["LuaErrorDisabledAddOns"] = {
+["serverID"] = {
+[11] = {
+["Tichondrius"] = true,
 },
-["gold"] = {
-["Dalaran"] = {
-["Dotemupdane"] = 3239080,
+[57] = {
+["Illidan"] = true,
 },
-["Illidan"] = {
-["Bowdelete"] = 0,
-["Daneyellsun"] = 203269930,
-["Danedrad"] = 0,
+[76] = {
+["Sargeras"] = true,
 },
-["Caelestrasz"] = {
-["Buyrecipe"] = 2600,
+[3676] = {
+["Area 52"] = true,
 },
-["Tichondrius"] = {
-["Coachdrad"] = 100000,
-["Yesdrad"] = 0,
+[3684] = {
+["Mal'Ganis"] = true,
 },
-["Turalyon"] = {
-["Releyna"] = 1770601,
-["Supadane"] = 481563,
-["Dotemupdane"] = 0,
-["Dabelas"] = 0,
-["Schmidtyy"] = 0,
-["Rxflexican"] = 10000,
-["Hoofboy"] = 10200,
-["Noodler"] = 3802603,
-["Edgedrad"] = 16980,
-["Daneyellsun"] = 53257968,
-["Daneling"] = 365520,
-["Yojimbosun"] = 6235493,
-["Nachobolt"] = 5509974,
-["Daneirin"] = 0,
-["Alderson"] = 10200,
-["Flexican"] = 0,
+[3685] = {
+["Turalyon"] = true,
 },
-["Area 52"] = {
-["Legendane"] = 442560,
+[3721] = {
+["Caelestrasz"] = true,
 },
-["Sargeras"] = {
-["Reppanda"] = 10000,
-["Rxdotemupdan"] = 0,
-["Danetest"] = 0,
-["Pvpracial"] = 0,
-["Furdrad"] = 205,
-["Rxforkebomb"] = 0,
-["Bursday"] = 10000,
-["Deletememog"] = 0,
-["Danecage"] = 10600,
-["Automaton"] = 750494551,
-["Rxrelena"] = 0,
-["Rxdanedrad"] = 10000,
-["Umknowm"] = 10000,
-["Rxdaddyo"] = 0,
-["Kahunnaa"] = 78540,
-["Edgemasters"] = 2440708,
-["Wafflestomp"] = 0,
-["Meatballdrad"] = 205,
-["Dijkstras"] = 53157655,
-["Danedrad"] = 10991922513,
-["Swogranka"] = 11052691,
-["Drtotemman"] = 0,
-["Skullslapper"] = 10200,
-["Lanqaffair"] = 205,
-["Ratdrad"] = 10200,
-["Danebankgear"] = 10000,
-["Danedred"] = 20251442,
-["Earthenussy"] = 210327373,
-["Rxjessgemstn"] = 0,
-["Rxkoto"] = 0,
-["Gimmemounta"] = 110000,
-["Danerecipes"] = 10400,
-["Anakin"] = 212,
-["Jessgemstone"] = 0,
-["Rmdruidtwoda"] = 0,
-["Daneyellsun"] = 55658519,
-["Barcaner"] = 10200,
-["Danebank"] = 0,
-["Judygemstne"] = 0,
-["Beardlotion"] = 0,
-["Toenisdrad"] = 10200,
-["Helkeira"] = 60041158,
-["Forkebomb"] = 195235806,
-["Hagdrad"] = 0,
-["Dracodrad"] = 8876022,
-["Euclid"] = 10000,
-["Hoofgoofin"] = 0,
-["Rxdaneyelsun"] = 10000,
-["Yesitisi"] = 0,
-["Dawnforgeram"] = 0,
-["Flexxican"] = 539720210,
-["Rmdrudane"] = 0,
-["Rxnacho"] = 10000,
-["Dotemupdane"] = 10250,
-},
-["Mal'Ganis"] = {
-["Tahlro"] = 456931,
-["Landfall"] = 587107,
+[3683] = {
+["Dalaran"] = true,
 },
 },
 }
@@ -4526,80 +4548,80 @@ ElvPrivateDB = {
 ["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
 ["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
 ["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Rahylan - Sargeras"] = "Rahylan - Sargeras",
 ["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Reppanda - Sargeras"] = "Reppanda - Sargeras",
+["Rxkoto - Sargeras"] = "Rxkoto - Sargeras",
 ["Flexican - Turalyon"] = "Flexican - Turalyon",
-["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Rxanakin - Sargeras"] = "Rxanakin - Sargeras",
 ["Danedrad - Illidan"] = "Danedrad - Illidan",
-["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
+["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
 ["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
-["Rxdanedrad - Sargeras"] = "Rxdanedrad - Sargeras",
+["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
 ["Noodler - Turalyon"] = "Noodler - Turalyon",
 ["Furdrad - Sargeras"] = "Furdrad - Sargeras",
 ["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
-["Rxflex - Sargeras"] = "Rxflex - Sargeras",
+["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
 ["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
+["Rxflex - Sargeras"] = "Rxflex - Sargeras",
 ["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
-["Rxnacho - Sargeras"] = "Rxnacho - Sargeras",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
+["Rxnacho - Sargeras"] = "Rxnacho - Sargeras",
 ["Rxyojimbo - Sargeras"] = "Rxyojimbo - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
 ["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Bowdelete - Illidan"] = "Bowdelete - Illidan",
-["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
-["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
-["Barcaner - Sargeras"] = "Barcaner - Sargeras",
-["Dabelas - Turalyon"] = "Dabelas - Turalyon",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
-["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
-["Legendane - Area 52"] = "Legendane - Area 52",
-["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
-["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
-["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
-["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
 ["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
+["Drtotemman - Sargeras"] = "Drtotemman - Sargeras",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
+["Barcaner - Sargeras"] = "Barcaner - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
+["Legendane - Area 52"] = "Legendane - Area 52",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
 ["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
-["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Rxdaddyo - Sargeras"] = "Rxdaddyo - Sargeras",
-["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
-["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
-["Rxanakin - Sargeras"] = "Rxanakin - Sargeras",
-["Rxkoto - Sargeras"] = "Rxkoto - Sargeras",
-["Rahylan - Sargeras"] = "Rahylan - Sargeras",
+["Rxdanedrad - Sargeras"] = "Rxdanedrad - Sargeras",
+["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
+["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Reppanda - Sargeras"] = "Reppanda - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
 },
 ["profiles"] = {
 ["Danedrad - Sargeras"] = {
 ["general"] = {
-["nameplateLargeFont"] = "Fira Sans Medium",
-["loot"] = false,
-["dmgfont"] = "Fira Sans Medium",
-["namefont"] = "Fira Sans Medium",
 ["minimap"] = {
 ["hideTracking"] = true,
 },
-["chatBubbleFont"] = "Fira Sans Medium",
 ["nameplateFont"] = "Fira Sans Medium",
+["nameplateLargeFont"] = "Fira Sans Medium",
+["chatBubbleFont"] = "Fira Sans Medium",
 ["chatBubbleFontOutline"] = "OUTLINE",
+["namefont"] = "Fira Sans Medium",
+["loot"] = false,
+["dmgfont"] = "Fira Sans Medium",
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
 },
 ["bags"] = {
 ["enable"] = false,
 },
 ["nameplates"] = {
 ["enable"] = false,
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
 },
 ["install_complete"] = 11.41,
 },
@@ -4966,29 +4988,29 @@ ElvPrivateDB = {
 ["install_complete"] = 13.93,
 },
 ["Kahunnaa - Sargeras"] = {
+["install_complete"] = 13.74,
 ["bags"] = {
 ["enable"] = false,
 },
-["install_complete"] = 13.74,
 },
 ["Dotemupdane - Turalyon"] = {
 ["install_complete"] = 13.72,
 },
-["Auraeaa - Sargeras"] = {
+["Rahylan - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
 ["minimap"] = {
 ["hideTracking"] = true,
 },
 },
-["nameplates"] = {
-["enable"] = false,
+["skins"] = {
+["parchmentRemoverEnable"] = true,
 },
 ["bags"] = {
 ["enable"] = false,
 },
-["skins"] = {
-["parchmentRemoverEnable"] = true,
+["nameplates"] = {
+["enable"] = false,
 },
 ["install_complete"] = 14.04,
 },
@@ -4999,6 +5021,24 @@ ElvPrivateDB = {
 ["hideTracking"] = true,
 },
 },
+["bags"] = {
+["enable"] = false,
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["nameplates"] = {
+["enable"] = false,
+},
+["install_complete"] = 12.02,
+},
+["Rxkoto - Sargeras"] = {
+["general"] = {
+["loot"] = false,
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
 ["skins"] = {
 ["parchmentRemoverEnable"] = true,
 },
@@ -5008,10 +5048,7 @@ ElvPrivateDB = {
 ["nameplates"] = {
 ["enable"] = false,
 },
-["install_complete"] = 12.02,
-},
-["Reppanda - Sargeras"] = {
-["install_complete"] = 13.9,
+["install_complete"] = 14.02,
 },
 ["Flexican - Turalyon"] = {
 ["nameplates"] = {
@@ -5027,23 +5064,42 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 13.72,
 },
-["Danebank - Sargeras"] = {
+["Rxanakin - Sargeras"] = {
+["general"] = {
+["loot"] = false,
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
 ["nameplates"] = {
 ["enable"] = false,
 },
 ["bags"] = {
 ["enable"] = false,
 },
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["install_complete"] = 14.02,
+},
+["Danedrad - Illidan"] = {
+},
+["Rxrelena - Sargeras"] = {
 ["general"] = {
+["loot"] = false,
 ["minimap"] = {
 ["hideTracking"] = true,
 },
 },
-["install_complete"] = 13.06,
+["nameplates"] = {
+["enable"] = false,
 },
-["Danedrad - Illidan"] = {
+["bags"] = {
+["enable"] = false,
 },
-["Rxflexican - Turalyon"] = {
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
 ["install_complete"] = 14.02,
 },
 ["Skullslapper - Sargeras"] = {
@@ -5055,23 +5111,29 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 13.74,
 },
-["Rxdanedrad - Sargeras"] = {
+["Rxforkebomb - Sargeras"] = {
 ["general"] = {
-["loot"] = false,
 ["minimap"] = {
 ["hideTracking"] = true,
 },
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["bags"] = {
-["enable"] = false,
+["nameplateLargeFont"] = "Fira Sans Medium",
+["loot"] = false,
+["chatBubbleFont"] = "Fira Sans Medium",
+["chatBubbleFontOutline"] = "OUTLINE",
+["namefont"] = "Fira Sans Medium",
+["nameplateFont"] = "Fira Sans Medium",
+["dmgfont"] = "Fira Sans Medium",
 },
 ["nameplates"] = {
 ["enable"] = false,
 },
-["install_complete"] = 14.02,
+["bags"] = {
+["enable"] = false,
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["install_complete"] = 14.01,
 },
 ["Noodler - Turalyon"] = {
 ["nameplates"] = {
@@ -5115,7 +5177,7 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 13.72,
 },
-["Edgemasters - Sargeras"] = {
+["Rxdaneyelsun - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
 ["minimap"] = {
@@ -5131,60 +5193,7 @@ ElvPrivateDB = {
 ["nameplates"] = {
 ["enable"] = false,
 },
-["install_complete"] = 11.5,
-},
-["Rxflex - Sargeras"] = {
-["general"] = {
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["bags"] = {
-["enable"] = false,
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["install_complete"] = 14.02,
-},
-["Dotemupdane - Dalaran"] = {
-["install_complete"] = 13.72,
-},
-["Danebankgear - Sargeras"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["install_complete"] = 13.92,
-},
-["Rxdotemupdan - Sargeras"] = {
-["general"] = {
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["bags"] = {
-["enable"] = false,
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["install_complete"] = 14.02,
+["install_complete"] = 14.01,
 },
 ["Danedred - Sargeras"] = {
 ["unitframe"] = {
@@ -5205,6 +5214,73 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 13.79,
 },
+["Dotemupdane - Dalaran"] = {
+["install_complete"] = 13.72,
+},
+["Danebankgear - Sargeras"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["install_complete"] = 13.92,
+},
+["Rxflex - Sargeras"] = {
+["general"] = {
+["loot"] = false,
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["bags"] = {
+["enable"] = false,
+},
+["nameplates"] = {
+["enable"] = false,
+},
+["install_complete"] = 14.02,
+},
+["Rxdotemupdan - Sargeras"] = {
+["general"] = {
+["loot"] = false,
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["bags"] = {
+["enable"] = false,
+},
+["nameplates"] = {
+["enable"] = false,
+},
+["install_complete"] = 14.02,
+},
+["Ratdrad - Sargeras"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["install_complete"] = 13.74,
+},
 ["Rxnacho - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
@@ -5222,20 +5298,6 @@ ElvPrivateDB = {
 ["parchmentRemoverEnable"] = true,
 },
 ["install_complete"] = 14.02,
-},
-["Ratdrad - Sargeras"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["install_complete"] = 13.74,
 },
 ["Rxyojimbo - Sargeras"] = {
 ["general"] = {
@@ -5272,8 +5334,20 @@ ElvPrivateDB = {
 ["Supadane - Turalyon"] = {
 ["install_complete"] = 13.72,
 },
-["Bowdelete - Illidan"] = {
-["install_complete"] = 13.94,
+["Hoofgoofin - Sargeras"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["loot"] = false,
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["install_complete"] = 13.74,
 },
 ["Forkebomb - Sargeras"] = {
 ["general"] = {
@@ -5293,22 +5367,8 @@ ElvPrivateDB = {
 },
 ["install_complete"] = "11.24",
 },
-["Anakin - Sargeras"] = {
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["install_complete"] = 12.02,
+["Toenisdrad - Sargeras"] = {
+["install_complete"] = 13.77,
 },
 ["Drtotemman - Sargeras"] = {
 ["nameplates"] = {
@@ -5325,8 +5385,8 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 13.92,
 },
-["Buyrecipe - Caelestrasz"] = {
-["install_complete"] = 13.8,
+["Dabelas - Turalyon"] = {
+["install_complete"] = 13.72,
 },
 ["Barcaner - Sargeras"] = {
 ["nameplates"] = {
@@ -5336,83 +5396,6 @@ ElvPrivateDB = {
 ["enable"] = false,
 },
 ["install_complete"] = 13.74,
-},
-["Dabelas - Turalyon"] = {
-["install_complete"] = 13.72,
-},
-["Euclid - Sargeras"] = {
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["bags"] = {
-["enable"] = false,
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["install_complete"] = 12.06,
-},
-["Meatballdrad - Sargeras"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["install_complete"] = 13.74,
-},
-["Danerecipes - Sargeras"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["general"] = {
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["install_complete"] = 13.94,
-},
-["Hoofboy - Turalyon"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["general"] = {
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["install_complete"] = 13.74,
-},
-["Legendane - Area 52"] = {
-["install_complete"] = 13.72,
-},
-["Daneyellsun - Turalyon"] = {
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["install_complete"] = 13.72,
-},
-["Yesdrad - Tichondrius"] = {
 },
 ["Beardlotion - Sargeras"] = {
 ["general"] = {
@@ -5431,10 +5414,52 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 11.52,
 },
-["Toenisdrad - Sargeras"] = {
-["install_complete"] = 13.77,
+["Euclid - Sargeras"] = {
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
 },
-["Hoofgoofin - Sargeras"] = {
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["bags"] = {
+["enable"] = false,
+},
+["nameplates"] = {
+["enable"] = false,
+},
+["install_complete"] = 12.06,
+},
+["Yesdrad - Tichondrius"] = {
+},
+["Legendane - Area 52"] = {
+["install_complete"] = 13.72,
+},
+["Hoofboy - Turalyon"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["install_complete"] = 13.74,
+},
+["Daneyellsun - Turalyon"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["install_complete"] = 13.72,
+},
+["Danerecipes - Sargeras"] = {
 ["nameplates"] = {
 ["enable"] = false,
 },
@@ -5447,7 +5472,44 @@ ElvPrivateDB = {
 ["hideTracking"] = true,
 },
 },
+["install_complete"] = 13.94,
+},
+["Meatballdrad - Sargeras"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
 ["install_complete"] = 13.74,
+},
+["Buyrecipe - Caelestrasz"] = {
+["install_complete"] = 13.8,
+},
+["Anakin - Sargeras"] = {
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["skins"] = {
+["parchmentRemoverEnable"] = true,
+},
+["install_complete"] = 12.02,
+},
+["Bowdelete - Illidan"] = {
+["install_complete"] = 13.94,
 },
 ["Yesitisi - Sargeras"] = {
 },
@@ -5493,7 +5555,7 @@ ElvPrivateDB = {
 ["Tahlro - Mal'Ganis"] = {
 ["install_complete"] = 13.72,
 },
-["Rxdaneyelsun - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
 ["minimap"] = {
@@ -5509,7 +5571,7 @@ ElvPrivateDB = {
 ["nameplates"] = {
 ["enable"] = false,
 },
-["install_complete"] = 14.01,
+["install_complete"] = 11.5,
 },
 ["Rxdaddyo - Sargeras"] = {
 ["general"] = {
@@ -5528,67 +5590,7 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 14.01,
 },
-["Rxforkebomb - Sargeras"] = {
-["general"] = {
-["dmgfont"] = "Fira Sans Medium",
-["nameplateFont"] = "Fira Sans Medium",
-["nameplateLargeFont"] = "Fira Sans Medium",
-["namefont"] = "Fira Sans Medium",
-["chatBubbleFontOutline"] = "OUTLINE",
-["chatBubbleFont"] = "Fira Sans Medium",
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["install_complete"] = 14.01,
-},
-["Rxrelena - Sargeras"] = {
-["general"] = {
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["install_complete"] = 14.02,
-},
-["Rxanakin - Sargeras"] = {
-["general"] = {
-["loot"] = false,
-["minimap"] = {
-["hideTracking"] = true,
-},
-},
-["nameplates"] = {
-["enable"] = false,
-},
-["bags"] = {
-["enable"] = false,
-},
-["skins"] = {
-["parchmentRemoverEnable"] = true,
-},
-["install_complete"] = 14.02,
-},
-["Rxkoto - Sargeras"] = {
+["Rxdanedrad - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
 ["minimap"] = {
@@ -5606,21 +5608,41 @@ ElvPrivateDB = {
 },
 ["install_complete"] = 14.02,
 },
-["Rahylan - Sargeras"] = {
+["Rxflexican - Turalyon"] = {
+["install_complete"] = 14.02,
+},
+["Danebank - Sargeras"] = {
+["nameplates"] = {
+["enable"] = false,
+},
+["bags"] = {
+["enable"] = false,
+},
+["general"] = {
+["minimap"] = {
+["hideTracking"] = true,
+},
+},
+["install_complete"] = 13.06,
+},
+["Reppanda - Sargeras"] = {
+["install_complete"] = 13.9,
+},
+["Auraeaa - Sargeras"] = {
 ["general"] = {
 ["loot"] = false,
 ["minimap"] = {
 ["hideTracking"] = true,
 },
 },
-["skins"] = {
-["parchmentRemoverEnable"] = true,
+["nameplates"] = {
+["enable"] = false,
 },
 ["bags"] = {
 ["enable"] = false,
 },
-["nameplates"] = {
-["enable"] = false,
+["skins"] = {
+["parchmentRemoverEnable"] = true,
 },
 ["install_complete"] = 14.04,
 },
