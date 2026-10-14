@@ -256,6 +256,21 @@ local BULLDOZE_UNBINDS = {
 }
 
 -- ============
+-- Action bar visibility, forced both ways: Action Bars 2 to 6 on, 7 and 8 off. They go
+-- through the Settings proxy variables, not SetActionBarToggles, because only a setting
+-- change makes Blizzard's UI re-run MultiActionBar_Update and actually show or hide the bar.
+-- ============
+local BULLDOZE_ACTION_BARS = {
+    [2] = true,
+    [3] = true,
+    [4] = true,
+    [5] = true,
+    [6] = true,
+    [7] = false,
+    [8] = false,
+}
+
+-- ============
 -- Apply / dry-run
 -- ============
 -- Sorted so report output has a stable order; pairs() over a keyed table
@@ -398,11 +413,42 @@ local function EvaluateUnbinds(dryRun)
     return results, counts
 end
 
-local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, dryRun)
+local function EvaluateActionBars(dryRun)
+    local results = {}
+    local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
+    if not (Settings and Settings.GetValue and Settings.SetValue) then
+        return results, counts
+    end
+
+    for _, bar in ipairs(SortedKeys(BULLDOZE_ACTION_BARS)) do
+        local want = BULLDOZE_ACTION_BARS[bar]
+        local variable = "PROXY_SHOW_ACTIONBAR_" .. bar
+        local r = { label = (want and "Show" or "Hide") .. " Action Bar " .. bar }
+        local ok, shown = pcall(Settings.GetValue, variable)
+        if not ok then
+            r.status = "FAILED"
+            r.reason = "setting not registered"
+        elseif (shown and true or false) == want then
+            r.status = "UNCHANGED"
+        elseif dryRun then
+            r.status = "CHANGED"
+        else
+            local sok = pcall(Settings.SetValue, variable, want)
+            r.status = sok and "CHANGED" or "FAILED"
+            if not sok then r.reason = "Settings.SetValue failed" end
+        end
+
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+    return results, counts
+end
+
+local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, dryRun)
     local counts = {
-        CHANGED = cvarCounts.CHANGED + keybindCounts.CHANGED + unbindCounts.CHANGED,
-        UNCHANGED = cvarCounts.UNCHANGED + keybindCounts.UNCHANGED + unbindCounts.UNCHANGED,
-        FAILED = cvarCounts.FAILED + keybindCounts.FAILED + unbindCounts.FAILED,
+        CHANGED = cvarCounts.CHANGED + keybindCounts.CHANGED + unbindCounts.CHANGED + barCounts.CHANGED,
+        UNCHANGED = cvarCounts.UNCHANGED + keybindCounts.UNCHANGED + unbindCounts.UNCHANGED + barCounts.UNCHANGED,
+        FAILED = cvarCounts.FAILED + keybindCounts.FAILED + unbindCounts.FAILED + barCounts.FAILED,
     }
 
     Print(dryRun and "bulldoze (dry run)" or "bulldoze")
@@ -429,7 +475,17 @@ local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCount
             Print(string.format("  CHANGED  %s", r.label))
         end
     end
+    for _, r in ipairs(barResults) do
+        if r.status == "CHANGED" then
+            Print(string.format("  CHANGED  %s", r.label))
+        end
+    end
     for _, r in ipairs(cvarResults) do
+        if r.status == "FAILED" then
+            Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
+        end
+    end
+    for _, r in ipairs(barResults) do
         if r.status == "FAILED" then
             Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
         end
@@ -450,7 +506,8 @@ local function RunBulldoze(dryRun)
     local cvarResults, cvarCounts = EvaluateCVars(dryRun)
     local keybindResults, keybindCounts = EvaluateKeybinds(dryRun)
     local unbindResults, unbindCounts = EvaluateUnbinds(dryRun)
-    PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, dryRun)
+    local barResults, barCounts = EvaluateActionBars(dryRun)
+    PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, dryRun)
 end
 
 -- ============

@@ -1,8 +1,9 @@
 -- Cull: Resource Bars
 -- A primary power bar and a segmented class resource bar (combo points, holy power, runes, ...)
 -- under one draggable anchor. Adapted from SenseiClassResourceBar, minus Edit Mode, libraries,
--- health bar, import/export and styling. Values are polled every TICK_INTERVAL, so no
--- per-resource event wiring differs between clients; events only re-resolve what to show.
+-- health bar, import/export and styling. Values and the width are polled every TICK_INTERVAL, so no
+-- per-resource event wiring differs between clients; events only re-resolve what to show. The width follows
+-- the Essential cooldown viewer while it is shown, and falls back to BAR_WIDTH.
 -- Non-secure frames only, safe in combat. Specs are used when the client has them, otherwise
 -- the class and current power type decide, so a client without specs still gets its bars.
 -- Usage: /cull bars unlock | lock | idle | reset. Edit Mode also unlocks them while it is open.
@@ -11,7 +12,8 @@ local BAR_WIDTH = 270
 local PRIMARY_HEIGHT = 15
 local SECONDARY_HEIGHT = 14
 local BAR_GAP = 4
-local SEGMENT_GAP = 1
+local TICK_THICKNESS = 1
+local TICK_COLOR = { 0, 0, 0, 1 }
 local BORDER = 1
 local BORDER_SUBLEVEL = -8
 local OVERLAY_LEVEL_OFFSET = 2
@@ -21,6 +23,9 @@ local EMPTY_COLOR = { 0.1, 0.05, 0.12, 0.9 }
 local TICK_INTERVAL = 0.1
 local MAX_SEGMENTS = 10
 local DEFAULT_POINT, DEFAULT_X, DEFAULT_Y = "CENTER", 0, -180
+local VIEWER_FRAME = "EssentialCooldownViewer"
+local MIN_SYNC_WIDTH = 1
+local SAVED_POINT = "BOTTOMLEFT"
 local FLAT_TEXTURE = [[Interface\Buttons\WHITE8X8]]
 local UNLOCK_ALPHA = 0.35
 local TEXT_FONT = "GameFontHighlightSmall"
@@ -63,6 +68,13 @@ local COLORS = {
     maelstromWeapon = { 0.0, 0.5, 1.0 },
     tipOfTheSpear = { 0.6, 0.8, 0.2 },
     icicles = { 0.020, 0.714, 0.910 },
+}
+
+local SPEC_BLOOD, SPEC_FROST, SPEC_UNHOLY = 250, 251, 252
+local RUNE_COLORS = {
+    [SPEC_BLOOD] = { 1, 0.2, 0.3 },
+    [SPEC_FROST] = { 0, 0.6, 1 },
+    [SPEC_UNHOLY] = { 0.1, 1, 0.1 },
 }
 
 local function Power(id, color) return { kind = "power", id = id, segmented = true, color = color } end
@@ -110,6 +122,9 @@ end
 local issecretvalue = issecretvalue or function() return false end
 local hasSpecialization = GetSpecialization ~= nil
 
+local SMOOTH = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut
+local snapPrimary, snapSecondary = true, true
+
 local playerClass
 local primaryID, primaryToken
 local secondary, laidOutResource, laidOutMax, segmentCount
@@ -145,11 +160,22 @@ local function PowerColor(id, token)
 end
 
 local function ResourceColor(resource)
-    if resource.color then return resource.color[1], resource.color[2], resource.color[3] end
+    local color = resource.kind == "runes" and RUNE_COLORS[GetSpecID()] or resource.color
+    if color then return color[1], color[2], color[3] end
     return PowerColor(resource.id)
 end
 
-local container = CreateFrame("Frame", "CullResourceBars", UIParent)
+local barWidth = BAR_WIDTH
+
+local function ViewerWidth()
+    local viewer = _G[VIEWER_FRAME]
+    if not (viewer and viewer:IsShown()) then return nil end
+    local width = viewer:GetWidth()
+    if not width or issecretvalue(width) or width <= MIN_SYNC_WIDTH then return nil end
+    return width
+end
+
+local container = CreateFrame("Frame", "CullResourceBarsFrame", UIParent)
 container:SetSize(BAR_WIDTH, PRIMARY_HEIGHT + BAR_GAP + SECONDARY_HEIGHT)
 container:SetPoint(DEFAULT_POINT, UIParent, DEFAULT_POINT, DEFAULT_X, DEFAULT_Y)
 container:SetMovable(true)
@@ -182,11 +208,17 @@ local function CreateBar(parent, width, height)
     return bar
 end
 
-local function ColorBar(bar, r, g, b)
+local function Shade(position)
+    return GRADIENT_DARK + (1 - GRADIENT_DARK) * position
+end
+
+-- from and to are where this bar starts and ends along the whole display, so segments continue one sweep.
+local function ColorBar(bar, r, g, b, from, to)
     bar:SetStatusBarColor(r, g, b)
     local texture = bar:GetStatusBarTexture()
     if CreateColor and texture and texture.SetGradient then
-        texture:SetGradient("HORIZONTAL", CreateColor(r * GRADIENT_DARK, g * GRADIENT_DARK, b * GRADIENT_DARK, 1), CreateColor(r, g, b, 1))
+        local dark, light = Shade(from or 0), Shade(to or 1)
+        texture:SetGradient("HORIZONTAL", CreateColor(r * dark, g * dark, b * dark, 1), CreateColor(r * light, g * light, b * light, 1))
     end
 end
 
@@ -218,24 +250,44 @@ local segments = {}
 
 local function EnsureSegment(index)
     if not segments[index] then
-        segments[index] = CreateBar(secondaryFrame, BAR_WIDTH, SECONDARY_HEIGHT)
+        segments[index] = CreateBar(secondaryFrame, barWidth, SECONDARY_HEIGHT)
     end
     return segments[index]
 end
 
+local ticks = {}
+
+-- Lines over the fill at each segment boundary, as one continuous bar with dividers rather than gapped pieces.
+local function LayoutTicks(count)
+    for i = 1, count - 1 do
+        local tick = ticks[i]
+        if not tick then
+            tick = secondaryOverlay:CreateTexture(nil, "OVERLAY")
+            tick:SetColorTexture(unpack(TICK_COLOR))
+            ticks[i] = tick
+        end
+        tick:ClearAllPoints()
+        tick:SetSize(TICK_THICKNESS, SECONDARY_HEIGHT)
+        tick:SetPoint("LEFT", secondaryFrame, "LEFT", i / count * barWidth, 0)
+        tick:Show()
+    end
+    for i = count, #ticks do ticks[i]:Hide() end
+end
+
 local function Layout(resource, max)
     laidOutResource, laidOutMax = resource, max
+    snapSecondary = true
     local discrete = resource.segmented and max <= MAX_SEGMENTS
     local count = discrete and max or 1
     segmentCount = count
-    local width = (BAR_WIDTH - (count - 1) * SEGMENT_GAP) / count
+    local width = barWidth / count
     local r, g, b = ResourceColor(resource)
     for i = 1, count do
         local segment = EnsureSegment(i)
         segment:ClearAllPoints()
-        segment:SetPoint("LEFT", secondaryFrame, "LEFT", (i - 1) * (width + SEGMENT_GAP), 0)
+        segment:SetPoint("LEFT", secondaryFrame, "LEFT", (i - 1) * width, 0)
         segment:SetSize(width, SECONDARY_HEIGHT)
-        ColorBar(segment, r, g, b)
+        ColorBar(segment, r, g, b, (i - 1) / count, i / count)
         if resource.kind == "runes" then
             segment:SetMinMaxValues(0, 1)
         elseif discrete then
@@ -246,6 +298,7 @@ local function Layout(resource, max)
         segment:Show()
     end
     for i = count + 1, #segments do segments[i]:Hide() end
+    LayoutTicks(count)
 end
 
 local function ReadPower(id)
@@ -295,7 +348,7 @@ local function ReadSecondary(resource)
     return nil
 end
 
-local function UpdateRuneSegments(max)
+local function UpdateRuneSegments(max, interpolation)
     local now = GetTime()
     for i = 1, max do
         local start, duration, ready = GetRuneCooldown(i)
@@ -303,7 +356,7 @@ local function UpdateRuneSegments(max)
         if not ready and start and duration and duration > 0 then
             fill = math.min(1, math.max(0, (now - start) / duration))
         end
-        segments[i]:SetValue(fill)
+        segments[i]:SetValue(fill, interpolation)
     end
 end
 
@@ -314,11 +367,14 @@ local function UpdatePrimary()
     end
     if not (max and max > 0) then
         primary:Hide()
+        snapPrimary = true
         return
     end
     primary:Show()
-    primary:SetMinMaxValues(0, max)
-    primary:SetValue(current)
+    local interpolation = not snapPrimary and SMOOTH or nil
+    snapPrimary = false
+    primary:SetMinMaxValues(0, max, interpolation)
+    primary:SetValue(current, interpolation)
     primaryText:SetFormattedText("%s", FormatValue(current))
 end
 
@@ -327,19 +383,33 @@ local function UpdateSecondary()
     if secondary then max, current = ReadSecondary(secondary) end
     if not (max and max > 0) then
         secondaryFrame:Hide()
+        snapSecondary = true
         return
     end
     secondaryFrame:Show()
     if secondary ~= laidOutResource or max ~= laidOutMax then Layout(secondary, max) end
     secondaryText:SetFormattedText("%s", FormatValue(current))
+    local interpolation = not snapSecondary and SMOOTH or nil
+    snapSecondary = false
     if secondary.kind == "runes" then
-        UpdateRuneSegments(segmentCount)
+        UpdateRuneSegments(segmentCount, interpolation)
         return
     end
-    for i = 1, segmentCount do segments[i]:SetValue(current) end
+    for i = 1, segmentCount do segments[i]:SetValue(current, interpolation) end
+end
+
+local function ApplyWidth()
+    local width = ViewerWidth() or BAR_WIDTH
+    if width == barWidth then return end
+    barWidth = width
+    container:SetWidth(width)
+    primary:SetWidth(width)
+    secondaryFrame:SetWidth(width)
+    laidOutResource = nil
 end
 
 local function Tick()
+    ApplyWidth()
     UpdatePrimary()
     UpdateSecondary()
 end
@@ -354,6 +424,7 @@ end
 local function Refresh()
     CachePlayerClass()
     primaryID, primaryToken = UnitPowerType(UNIT)
+    snapPrimary = true
     secondary = Resolve(playerClass, GetSpecID(), primaryID)
     laidOutResource = nil
     ColorBar(primary, PowerColor(primaryID, primaryToken))
@@ -363,16 +434,18 @@ end
 
 local function SavePosition()
     CullResourceBarsDB = CullResourceBarsDB or {}
-    local point, _, relPoint, x, y = container:GetPoint()
-    CullResourceBarsDB.point, CullResourceBarsDB.relPoint = point, relPoint
-    CullResourceBarsDB.x, CullResourceBarsDB.y = x, y
+    CullResourceBarsDB.point, CullResourceBarsDB.relPoint = SAVED_POINT, SAVED_POINT
+    CullResourceBarsDB.x, CullResourceBarsDB.y = container:GetLeft(), container:GetBottom()
 end
 
 local function RestorePosition()
     local db = CullResourceBarsDB
+    local anchor = _G[VIEWER_FRAME]
     container:ClearAllPoints()
     if db and db.point then
         container:SetPoint(db.point, UIParent, db.relPoint, db.x, db.y)
+    elseif anchor then
+        container:SetPoint("BOTTOM", anchor, "TOP", 0, BAR_GAP)
     else
         container:SetPoint(DEFAULT_POINT, UIParent, DEFAULT_POINT, DEFAULT_X, DEFAULT_Y)
     end
@@ -452,6 +525,15 @@ CullResourceBars = {
     Refresh = Refresh,
     Tick = Tick,
     Current = function() return primaryID, secondary end,
+    Width = function() return barWidth end,
+    Ticks = function()
+        local shown = 0
+        for _, tick in ipairs(ticks) do
+            if tick:IsShown() then shown = shown + 1 end
+        end
+        return shown
+    end,
+    ResourceColor = ResourceColor,
     ReadSecondary = function()
         if secondary then return ReadSecondary(secondary) end
     end,
@@ -461,6 +543,6 @@ CullResourceBars = {
 table.insert(CullFeatures, {
     module = "Resource Bars",
     label = "Primary and class resource bars",
-    description = "Power bar plus segmented combo points, holy power, runes and other class resources. Drag them in Edit Mode, or /cull bars unlock",
+    description = "Power bar plus segmented combo points, holy power, runes and other class resources, as wide as the Essential cooldown viewer. Drag them in Edit Mode, or /cull bars unlock",
 })
 -- GENERATED, edit src/modules/resourcebars.lua
