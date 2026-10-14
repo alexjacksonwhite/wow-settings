@@ -30,6 +30,7 @@
 # Any file that differs and is newer on the destination is listed as [NEWER] before a copy overwrites it.
 # push mac refuses to run while WoW is open unless --force is given.
 # After a push, the destination is compared with the source and the script exits 6 if anything differs.
+# Files that exist only on the destination (e.g. Blizzard_*.lua the game writes into SavedVariables) are not counted.
 # POSIX sh: runs under dash, busybox, and bash.
 
 set -eu
@@ -279,9 +280,14 @@ if [ "$MODE" = push ] && [ "$DRY" = 0 ]; then
   sync_all "$LOCAL_ROOT" "$REMOTE_ROOT" "$WITH_ADDONS" 1 >"$verify_log"
   DRY=0
   TAG=COPY
-  verify_diffs="$(grep -E -c '^  (Files|Only in|new directory)' "$verify_log" || true)"
-  grep -E '^  (Files|Only in|new directory)' "$verify_log" || true
+  verify_found="$(grep -E '^  (Files|Only in|new directory)' "$verify_log" | grep -v -F "  Only in $REMOTE_ROOT" || true)"
   rm -f "$verify_log"
+  if [ -n "$verify_found" ]; then
+    verify_diffs="$(printf '%s\n' "$verify_found" | wc -l | tr -d ' ')"
+    printf '%s\n' "$verify_found"
+  else
+    verify_diffs=0
+  fi
   if [ "$verify_diffs" -gt 0 ]; then
     echo "[ERROR] $verify_diffs difference(s) remain after push"
     exit "$EXIT_VERIFY_FAILED"
