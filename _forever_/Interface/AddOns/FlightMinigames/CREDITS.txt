@@ -1,0 +1,19 @@
+Frugal's Flight Minigames: credits
+==================================
+
+Author: Tom. All code, text and art in this package were written or made for it:
+
+  * The window, hub, sidebar, options, score lists, guild records and flight timer.
+  * Peg'gul and GemWaves, with their art (media\pegs, media\gemwaves).
+  * The hub card frames and shading and the Peg'gul night sky, drawn in code from
+    flat colour and gradients.
+  * The six interface sounds in media\sounds, synthesised from sine waves and
+    filtered noise. No samples were used.
+  * Where the game client has a fitting sound or piece of interface art (menu
+    clicks, action-button frames, window borders), the addon uses the client's own
+    and falls back to its own only when the client lacks one.
+
+Blizzard Entertainment: spell, item and class icons, sound kits and interface art
+are read from the game's own files at run time. No Blizzard art or audio is in this
+package. World of Warcraft is a trademark of Blizzard Entertainment, Inc. This addon
+is not affiliated with or endorsed by Blizzard.

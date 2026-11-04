@@ -1,0 +1,46 @@
+## Interface: 11509, 16001, 20506, 120100, 120105
+## Title: Frugal's Flight Minigames
+## Notes: Peg'gul and GemWaves, /games to open
+## Author: Tom
+## Version: 2.6.3
+## Category: Miscellaneous
+## IconTexture: Interface\Icons\INV_Misc_Dice_02
+## SavedVariables: FrugalFlightMinigamesDB
+
+Locale.lua
+Core\Debug.lua
+Core\Flight.lua
+Core\Scores.lua
+Core\Cosmetics.lua
+Core\Guild.lua
+Core\Version.lua
+UI\Media.lua
+UI\Border.lua
+UI\Widgets.lua
+UI\EndScreen.lua
+UI\Window.lua
+UI\Table.lua
+UI\Settings.lua
+UI\OptionsView.lua
+Games\PegCraft\Locale.lua
+Games\PegCraft\Game.lua
+Games\PegCraft\HardSpots.lua
+Games\PegCraft\Trails.lua
+Games\PegCraft\Buckets.lua
+Games\PegCraft\Finales.lua
+Games\PegCraft\PegCraft.lua
+Games\PegCraft\Fidget.lua
+Games\PegCraft\Mascot.lua
+Games\PegCraft\Duel.lua
+Games\PegCraft\GroupRoll.lua
+Games\PegCraft\Guide.lua
+Games\PegCraft\Records.lua
+Games\PegCraft\Quests.lua
+Games\PegCraft\Charm.lua
+Games\PegCraft\Trinkets.lua
+Games\GemWaves\Locale.lua
+Games\GemWaves\Data.lua
+Games\GemWaves\Game.lua
+Games\GemWaves\GemWaves.lua
+Main.lua
+MinimapButton.lua

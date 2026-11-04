@@ -1,0 +1,6 @@
+Frugal's Flight Minigames
+Copyright (c) 2026 Tom. All rights reserved.
+
+You may install and use this addon for personal play. Redistribution or
+modification requires the author's permission. This notice covers the author's
+own code and art only; see CREDITS.txt for material from other sources.
