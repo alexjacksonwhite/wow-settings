@@ -1,0 +1,5426 @@
+
+
+
+
+
+
+
+
+local DF = DandersFrames
+local format = string.format
+function DF._SetupGUIPagesPart4(GUI, CreateCategory, CreateSubTab, BuildPage, L, AddColorsPageLink, CreateCopyButton, pagePinnedFrames, pageBuffs, pageIcons)
+    BuildPage(pageBuffs, function(self, db, Add, AddSpace, AddSyncPoint)
+
+
+
+
+
+
+
+
+
+
+
+        local adBanner = GUI:CreateInfoBanner(self.child, { dismissKey = "buffbar_ad_state", notice = true,tone = "info"})
+
+
+
+        local function adLink(data, text)
+            return "|cffffffff|H" .. data .. "|h" .. text .. "|h|r"
+        end
+        local function adOnLink(data)
+            if data == "enableBuffs" then
+                db.showBuffs = true
+                self:RefreshStates()
+                DF:InvalidateAuraLayout()
+                DF:UpdateAllFrames()
+
+
+
+
+                DF:RefreshAllVisibleFrames()
+            elseif data == "openAD" then
+                if GUI.SelectTab then GUI.SelectTab("auras_auradesigner") end
+            end
+        end
+
+
+        adBanner.refreshContent = function(b, d)
+
+
+
+            local adEnabled = DF.IsAuraDesignerEnabledForMode
+                and DF:IsAuraDesignerEnabledForMode(((d == DF.db.raid) and "raid" or "party"))
+            if adEnabled and d.showBuffs then
+                b:SetHTML(L["Aura Designer is active alongside Buffs."] .. " " ..
+                    adLink("openAD", L["Open Aura Designer"]), adOnLink)
+            elseif adEnabled and not d.showBuffs then
+
+
+
+
+
+                b:SetHTML(L["Buffs are disabled. Aura Designer is managing your auras."] .. " " ..
+                    format(L["%s or %s"],
+                        adLink("enableBuffs", L["Enable Buffs"]),
+                        adLink("openAD", L["Open Aura Designer"])), adOnLink)
+            end
+        end
+
+        adBanner.hideOn = function(d)
+            return not (DF.IsAuraDesignerEnabledForMode
+                and DF:IsAuraDesignerEnabledForMode(((d == DF.db.raid) and "raid" or "party")))
+        end
+
+        Add(adBanner, 32, "both")
+
+
+
+
+
+
+
+
+
+
+
+
+        local adPromoBanner = GUI:CreateInfoBanner(self.child, {tone = "success", dismissKey = "buffbar_adpromo"})
+        adPromoBanner:SetIconTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\widget_small.png")
+        adPromoBanner.refreshContent = function(b)
+            b:SetHTML(L["The buff bar shows auras. The Aura Designer makes the frame react to them — recolour the health bar, ring the frame, flash a corner icon, play a sound. Per spell, or per filter."] .. " " ..
+                adLink("openAD", L["Open Aura Designer"]), adOnLink)
+        end
+        adPromoBanner.hideOn = function(d)
+
+            return (DF.IsAuraDesignerEnabledForMode
+                and DF:IsAuraDesignerEnabledForMode(((d == DF.db.raid) and "raid" or "party"))) and true or false
+        end
+        Add(adPromoBanner, 32, "both")
+
+
+
+
+
+
+
+
+
+
+        Add(CreateCopyButton(self.child, {"buff", "showBuffs", "directBuff", "buffFilterSelection"}, L["Buff Bar"], "auras_buffs"), 25, 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tools = GUI:CreatePopoutPageTools(self)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+            return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                { twoTrack = true, quietLabels = true, collapsed = true })
+        end
+
+
+
+        local function CloseSection(band)
+            tools.CloseSection(Add, band)
+        end
+
+
+
+
+
+
+
+
+
+
+        local anchorOptions = {
+            CENTER= L["Center"], TOP= L["Top"], BOTTOM= L["Bottom"], LEFT= L["Left"], RIGHT= L["Right"],
+            TOPLEFT= L["Top Left"], TOPRIGHT= L["Top Right"], BOTTOMLEFT= L["Bottom Left"], BOTTOMRIGHT= L["Bottom Right"],
+        }
+        local buffSortOptions = {
+            DEFAULT = L["Default (Slot Order)"],
+            TIME = L["Time Remaining"],
+            NAME = L["Alphabetical"],
+            APPLIED = L["Order Applied"],
+            _order = { "DEFAULT", "TIME", "NAME", "APPLIED" },
+        }
+
+
+
+
+        local durationFormatOptions = { NUMBER = L["Standard"], SHORT = L["Units"],
+            TIMER = L["Timer"], PERCENT = L["Percent"],
+            _order = { "NUMBER", "SHORT", "TIMER", "PERCENT" } }
+        local durBarPositionOptions = { BOTTOM = L["Bottom"], TOP = L["Top"] }
+
+        local R = DF.FilterRegistry
+
+
+
+
+        local function BuffFilterChanged()
+            if DF.RebuildDirectFilterStrings then DF:RebuildDirectFilterStrings() end
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+        end
+        local BuffOrderChanged = function()
+            if DF.RebuildDirectFilterStrings then DF:RebuildDirectFilterStrings() end
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+        end
+
+
+
+        local function BuffBarChanged() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end
+
+
+
+
+
+        local function HideDurationBar(d) return not DF:FactoryOwnsBuffRow(d) end
+
+
+
+
+
+
+
+        local function BuffsOffRow(d) return not (d or db).showBuffs end
+
+
+
+
+
+
+
+
+
+        local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+
+
+
+
+        local function BuildVisibilityGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                local showBuffsCb = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Buffs"], db, "showBuffs", function()
+                    tools2.refreshStates()
+
+
+
+
+                    DF:RefreshAllVisibleFrames()
+                end), 30)
+
+                showBuffsCb.refreshContent = function(self)
+                    local onShow = self:GetScript("OnShow")
+                    if onShow then onShow(self) end
+                end
+            end
+
+            local buffMax = group:AddWidget(GUI:CreateSlider(parent, L["Max Buffs"], 0, 8, 1, db, "buffMax", nil, function()
+                DF:RefreshAllVisibleFrames()
+                tools2.refreshStates()
+            end, true), 55)
+            buffMax.disableOn = function(d) return not d.showBuffs end
+
+
+
+
+
+            local maxNote = group:AddWidget(GUI:CreateNote(parent, "",
+                { tone = "caution", prefix = "Note", width = GUI:GroupInnerWidth(group) }))
+            maxNote.hideOn = function(d)
+                return not d.showBuffs or (tonumber(d.buffMax) or 0) <= 0
+                    or not d.buffDeduplicateDefensives or d.directBuffOnlyMine
+            end
+            maxNote.refreshContent = function(w, d)
+                local per = tonumber(d.buffMax) or 0
+                w:SetText(("|c%s%s:|r "):format(GUI:ToneHex("caution"), (L and L["Note"]) or "Note")
+                    .. L["When My Buffs in the Aura Designer tracks a buff, your casts and other players' casts are limited separately, so up to %d buffs can show at once."]:format(per * 2))
+            end
+            maxNote:refreshContent(db)
+        end
+
+        local function VisibilitySummary(d)
+            if not d then return "" end
+            local n = tonumber(d.buffMax)
+            if not n then return "" end
+            return format("%s %d", L["Max Buffs"], n)
+        end
+
+        tools.DeferCard("buffs_visibility", function()
+
+
+
+            local band = OpenSection(L["Visibility"], "buffs_visibility", 1, VisibilitySummary)
+            BuildVisibilityGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuffSelection()
+            local mdb = DF.db and DF.db[GUI.SelectedMode or "party"]
+            if not mdb then return nil end
+            mdb.buffFilterSelection = mdb.buffFilterSelection or {}
+            local sel = mdb.buffFilterSelection
+            sel.presets = sel.presets or {}
+            sel.customs = sel.customs or {}
+            return sel
+        end
+
+
+        local function ShowAllOn() return (db.directBuffShowAll) and true or false end
+
+
+
+
+
+
+
+
+
+
+
+
+        local function RegistrySignature()
+            local parts = {}
+            for _, cat in ipairs(R.Categories) do
+                local enabled, total = R:PresetCounts(cat.key)
+                parts[#parts + 1] = format("%s:%d/%d%s", cat.key, enabled, total,
+                    R:IsPresetModified(cat.key) and "*" or "")
+            end
+            for cfId, f in pairs(R:ReadStore().customFilters) do
+                parts[#parts + 1] = cfId .. "=" .. (f.name or "")
+            end
+            table.sort(parts)
+            return table.concat(parts, ";")
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuffFilterSummary(d)
+            if not d then return "" end
+            local parts = {}
+            if d.directBuffShowAll then
+                parts[#parts + 1] = L["All Buffs"]
+            else
+                local sel = d.buffFilterSelection or {}
+                local presets, customs = sel.presets or {}, sel.customs or {}
+                local on, total = 0, #R.Categories + 1
+                for _, cat in ipairs(R.Categories) do
+                    if presets[cat.key] then on = on + 1 end
+                end
+                for cfId in pairs(R:ReadStore().customFilters) do
+                    total = total + 1
+                    if customs[cfId] then on = on + 1 end
+                end
+                if sel.uncategorised then on = on + 1 end
+                parts[#parts + 1] = format("%d/%d", on, total)
+            end
+            if d.directBuffOnlyMine then parts[#parts + 1] = L["Only My Buffs"] end
+            return Join(parts)
+        end
+
+        local function BuildBuffFilterGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+
+
+            group.disableChildrenOn = function(d) return not d.showBuffs end
+
+            local showAllCb = group:AddWidget(GUI:CreateCheckbox(parent, L["All Buffs"], db, "directBuffShowAll", function()
+                tools2.refreshStates()
+                BuffFilterChanged()
+            end), 30)
+
+
+
+
+
+            showAllCb.tooltip = L["Show every buff with no filtering."]
+
+            local onlyMineCb = group:AddWidget(GUI:CreateCheckbox(parent, L["Only My Buffs"], db, "directBuffOnlyMine", function()
+                BuffFilterChanged()
+            end), 30)
+            onlyMineCb.tooltip = L["Only show buffs that you cast. Applies to all buff filters."]
+
+
+
+
+
+
+
+            group:AddWidget(GUI:CreateSeparator(parent), 14)
+
+
+
+
+
+
+
+
+
+
+            group:AddWidget(GUI:CreateLabel(parent,
+                "|cff888888" .. L["Selected filters are combined — a buff matching any of them is shown."] .. "|r", 250), 35)
+
+            local function SelectionCheckbox(labelText, getSel, setSel)
+                local cb = group:AddWidget(GUI:CreateCheckbox(parent, labelText, nil, nil,
+                    BuffFilterChanged, getSel, setSel), 30)
+                cb.disableOn = ShowAllOn
+                return cb
+            end
+
+            for _, cat in ipairs(R.Categories) do
+                local key = cat.key
+                local enabled, total = R:PresetCounts(key)
+                local counts = R:IsPresetModified(key)
+                    and format("(%d/%d, %s)", enabled, total, L["Modified"])
+                    or  format("(%d/%d)", enabled, total)
+                SelectionCheckbox(format("%s |cff888888%s|r", L[cat.name], counts),
+                    function() local s = BuffSelection(); return (s and s.presets[key]) or false end,
+                    function(v) local s = BuffSelection(); if s then s.presets[key] = v or nil end end)
+            end
+
+
+            local sortedCustoms = {}
+            for cfId in pairs(R:ReadStore().customFilters) do
+                sortedCustoms[#sortedCustoms + 1] = cfId
+            end
+            table.sort(sortedCustoms, function(a, b)
+                local fa, fb = R:GetCustomFilter(a), R:GetCustomFilter(b)
+                local na, nb = (fa and fa.name or ""), (fb and fb.name or "")
+                if na ~= nb then return na < nb end
+                return a < b
+            end)
+            for _, cfId in ipairs(sortedCustoms) do
+                local f = R:GetCustomFilter(cfId)
+                SelectionCheckbox(format("%s |c%s(%s)|r", f.name or cfId, GUI:ToneHex("info"), L["Custom"]),
+                    function() local s = BuffSelection(); return (s and s.customs[cfId]) or false end,
+                    function(v) local s = BuffSelection(); if s then s.customs[cfId] = v or nil end end)
+            end
+
+
+            local uncatCb = SelectionCheckbox(L["Uncategorised Buffs"],
+                function() local s = BuffSelection(); return (s and s.uncategorised) or false end,
+                function(v) local s = BuffSelection(); if s then s.uncategorised = v and true or false end end)
+            uncatCb.tooltip = L["Buffs that belong to none of the filters above."]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local countLabel = group:AddWidget(GUI:CreateLabel(parent, "", 250), 24)
+            countLabel.refreshContent = function(w, d)
+                local text
+                if d.directBuffShowAll then
+                    text = L["Tracking every buff."]
+                else
+                    local n = R.CountSelection and R:CountSelection(d.buffFilterSelection)
+                    text = n and format(L["Tracking %d auras."], n) or L["Tracking every buff."]
+                end
+                if w._dfCountText ~= text then
+                    w._dfCountText = text
+                    w:SetText("|cff8a8f9f" .. text .. "|r")
+                end
+            end
+
+
+
+
+
+
+            local manageBtn = group:AddWidget(GUI:CreateButton(parent, L["Manage Filters"], 140, 22, function()
+                if GUI.SelectTab and GUI.Pages and GUI.Pages["auras_filterdesigner"] then
+                    GUI.SelectTab("auras_filterdesigner")
+                end
+            end), 30)
+            manageBtn.disableOn = function() return not (GUI.Pages and GUI.Pages["auras_filterdesigner"]) end
+        end
+
+
+
+
+
+
+
+        local function DedupChanged()
+
+
+
+            DF:InvalidateAuraLayout()
+            DF:UpdateAllAuras()
+        end
+        local DEDUP_TIP = L["Hides buffs that are already shown elsewhere — by an Aura Designer indicator, or on the Defensive Bar — so they don't appear twice."]
+
+        tools.DeferCard("buffs_filters", function()
+
+
+            local band = OpenSection(L["Buff Filters"], "buffs_filters", 1, BuffFilterSummary, BuffsOffRow)
+            BuildBuffFilterGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+
+
+            local dedupCb = band:AddWidget(GUI:CreateCheckbox(self.child, L["Hide Duplicate Buffs"], db, "buffDeduplicateDefensives", DedupChanged), 30)
+            dedupCb.tooltip = DEDUP_TIP
+
+
+            dedupCb.fullRow = true
+            CloseSection(band)
+        end)
+
+
+
+        self.dfBuffFilterSignature = RegistrySignature()
+        if not self.dfBuffFilterSigHooked then
+            self.dfBuffFilterSigHooked = true
+            self:HookScript("OnShow", function(page)
+                if page.dfBuffFilterSignature ~= RegistrySignature() then
+                    page:Invalidate()
+                end
+            end)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildBuffOrderGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            group.disableChildrenOn = function(d) return not d.showBuffs end
+
+            group:AddWidget(GUI:CreateDropdown(parent, L["Sort Order"], buffSortOptions, db, "directBuffSortOrder", function()
+                BuffOrderChanged()
+                tools2.refreshStates()
+            end), 55)
+
+
+            local bfSortMine = group:AddWidget(GUI:CreateCheckbox(parent, L["My Auras First"], db, "directBuffSortMineFirst", BuffOrderChanged), 30)
+            bfSortMine.hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end
+            bfSortMine.disableOn = function(d) return not DF:SortOrderSupportsMineFirst(d.directBuffSortOrder) end
+            bfSortMine.tooltip = L["Sort your own auras before other players'. Unavailable on Default (which already shows yours first) and on Order Applied (which keeps one fixed order)."]
+            local bfSortRev = group:AddWidget(GUI:CreateCheckbox(parent, L["Reverse Order"], db, "directBuffSortReverse", BuffOrderChanged), 30)
+            bfSortRev.hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end
+            bfSortRev.tooltip = L["Reverse the sort direction."]
+
+
+
+            local bfMaxDur = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Long Buffs"], db, "buffMaxDurationEnabled", function()
+                BuffOrderChanged()
+                tools2.refreshStates()
+            end), 30)
+            bfMaxDur.hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end
+            bfMaxDur.tooltip = L["Hide buffs whose total duration is longer than the threshold - e.g. hour-long food and flask buffs. Buffs with no duration (permanent auras) are also hidden while this is on."]
+            local bfMaxDurSlider = group:AddWidget(GUI:CreateSlider(parent, L["Hide Longer Than (minutes)"], 1, 30, 1, db, "buffMaxDurationMinutes", nil, BuffOrderChanged), 55)
+            bfMaxDurSlider.hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end
+            bfMaxDurSlider.disableOn = function(d) return not d.buffMaxDurationEnabled end
+
+
+
+            local bfHidePerm = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Permanent Auras"], db, "buffHidePermanent", BuffOrderChanged), 30)
+            bfHidePerm.hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end
+            bfHidePerm.tooltip = L["Hide buffs with no duration, such as auras that last until cancelled. Hide Long Buffs also hides these while it is on."]
+        end
+
+
+
+        local function BuffOrderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local sort = buffSortOptions[d.directBuffSortOrder]
+            if sort then parts[#parts + 1] = sort end
+            if d.directBuffSortReverse then parts[#parts + 1] = L["Reverse Order"] end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_order", function()
+            local band = OpenSection(L["Order & Limits"], "buffs_order", 1, BuffOrderSummary, BuffsOffRow)
+            BuildBuffOrderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+        local function BuildBuffAppearanceGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local buffSize = group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 10, 40, 1, db, "buffSize", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffSize.disableOn = function(d) return not d.showBuffs end
+            local buffScale = group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.05, db, "buffScale", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffScale.disableOn = function(d) return not d.showBuffs end
+            local buffAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Alpha"], 0.0, 1.0, 0.05, db, "buffAlpha", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffAlpha.disableOn = function(d) return not d.showBuffs end
+        end
+
+
+
+
+        local function BuffAppearanceSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.buffSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local scale = tonumber(d.buffScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            local alpha = tonumber(d.buffAlpha)
+            if alpha and alpha < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], alpha) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_appearance", function()
+            local band = OpenSection(L["Icon Style"], "buffs_appearance", 2, BuffAppearanceSummary, BuffsOffRow, nil, BuildBuffAppearanceGroup)
+            BuildBuffAppearanceGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildBuffLayoutGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            local buffWrap = group:AddWidget(GUI:CreateSlider(parent, L["Icons Per Row"], 1, 8, 1, db, "buffWrap", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            buffWrap.disableOn = function(d)
+                if not d.showBuffs then return true end
+                local g = d.buffGrowth or ""
+
+                return DF:FactoryOwnsBuffRow(d) and (g:sub(1, 2) == "UP" or g:sub(1, 4) == "DOWN"
+                    or g == "CENTER_LEFT" or g == "CENTER_RIGHT")
+            end
+
+
+
+            local buffPaddingX = group:AddWidget(GUI:CreateSlider(parent, L["Spacing X"], -5, 10, 1, db, "buffPaddingX", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffPaddingX.disableOn = function(d) return not d.showBuffs end
+            local buffPaddingY = group:AddWidget(GUI:CreateSlider(parent, L["Spacing Y"], -5, 10, 1, db, "buffPaddingY", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffPaddingY.disableOn = function(d) return not d.showBuffs end
+        end
+
+        local function BuffLayoutSummary(d)
+            if not d then return "" end
+            local n = tonumber(d.buffWrap)
+            if not n then return "" end
+            return format("%s %d", L["Icons Per Row"], n)
+        end
+
+        tools.DeferCard("buffs_layout", function()
+            local band = OpenSection(L["Layout"], "buffs_layout", 2, BuffLayoutSummary, BuffsOffRow, nil, BuildBuffLayoutGroup)
+            BuildBuffLayoutGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildBuffPositionGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            local buffAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "buffAnchor", nil), 55)
+            buffAnchor.disableOn = function(d) return not d.showBuffs end
+            local buffGrowth = group:AddWidget(GUI:CreateGrowthControl(parent, db, "buffGrowth", nil), 155)
+            buffGrowth.disableOn = function(d) return not d.showBuffs end
+            local buffOffsetX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 1, db, "buffOffsetX", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffOffsetX.disableOn = function(d) return not d.showBuffs end
+            local buffOffsetY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 1, db, "buffOffsetY", nil, function() DF:LightweightUpdateAuraPosition("buff") end, true), 55)
+            buffOffsetY.disableOn = function(d) return not d.showBuffs end
+        end
+
+        local function BuffPositionSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.buffAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local x, y = tonumber(d.buffOffsetX) or 0, tonumber(d.buffOffsetY) or 0
+            if x ~= 0 or y ~= 0 then parts[#parts + 1] = format("%d, %d", x, y) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_position", function()
+            local band = OpenSection(L["Position"], "buffs_position", 2, BuffPositionSummary, BuffsOffRow, nil, BuildBuffPositionGroup)
+            BuildBuffPositionGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildBuffBorderGroup(tools2)
+            GUI:CreateBorderControls(tools2.group, db, "buff", {
+                parent        = tools2.parent,
+                include       = { inset = true, offset = true, blendMode = true,
+                                  gradient = true, shadow = true, alpha = true },
+                sizeMin = 0, sizeMax = 8, sizeStep = 1,
+
+
+
+
+
+
+                fullUpdate    = function()
+                    if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+                    if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+                end,
+                lightUpdate   = function() DF:LightweightUpdateAuraBorder("buff") end,
+                lightColors   = function() DF:LightweightUpdateAuraBorder("buff") end,
+                refreshStates = tools2.refreshStates,
+
+
+
+
+                disableWhen   = function(d) return not d.showBuffs end,
+                noShowToggle  = tools2.hoistToggle or nil,
+            })
+        end
+
+
+
+
+        local function BuffBorderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.buffBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.buffBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.buffBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_border", function()
+
+
+
+
+
+
+            local band = OpenSection(L["Border"], "buffs_border", 2, BuffBorderSummary, BuffsOffRow, nil, BuildBuffBorderGroup, {
+                db = db, key = "buffShowBorder", label = L["Show Border"],
+                isOn = function(d) return d.buffShowBorder ~= false end,
+                disableOn = BuffsOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+                    if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+                end,
+            })
+            BuildBuffBorderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+        local function DurationFormatRefresh(tools2)
+            DF:InvalidateAuraLayout()
+            DF:UpdateAllFrames()
+            if tools2.popout then
+                tools2.refreshStates()
+            else
+                GUI.RelayoutCurrentPage()
+            end
+        end
+
+        local function BuildBuffDurationGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], db, "buffShowDuration", function()
+                    tools2.refreshStates()
+                    DF:UpdateAllFrames()
+                end), 30)
+            end
+
+
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Cooldown Swipe"], db, "buffHideSwipe", nil), 30)
+            local durFormat = GUI:CreateDurationFormatControls(parent, group, durationFormatOptions, db, "buffDurationFormat", function() DurationFormatRefresh(tools2) end)
+            durFormat.disableOn = function(d) return not d.buffShowDuration end
+
+
+            GUI:CreateTextControls(group, db, "buffDuration", {
+                parent     = parent,
+                include    = { color = true },
+                colorLabel = L["Duration Color"],
+                disableOn  = function(d) return not d.buffShowDuration end,
+                colorDisableOn = function(d) return d.buffDurationColorByTime end,
+                onChange   = function() DF:LightweightUpdateAuraDurationText("buff") end,
+                onDrag     = function() DF:LightweightUpdateAuraDurationText("buff") end,
+            })
+            local durColor = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Time Remaining"], db, "buffDurationColorByTime", function() tools2.refreshStates(); DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durColor.disableOn = function(d) return not d.buffShowDuration end
+            AddColorsPageLink(group, parent)
+
+
+            local durHideAbove = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Above Threshold"], db, "buffDurationHideAboveEnabled", function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durHideAbove.disableOn = function(d) return not d.buffShowDuration or DF:IsPercentDurationFormat(d.buffDurationFormat) end
+            local durHideAboveSlider = group:AddWidget(GUI:CreateSlider(parent, L["Hide Above (seconds)"], 1, 60, 1, db, "buffDurationHideAboveThreshold", nil, function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 55)
+            durHideAboveSlider.disableOn = function(d) return not d.buffShowDuration or not d.buffDurationHideAboveEnabled or DF:IsPercentDurationFormat(d.buffDurationFormat) end
+            local durHidePerm = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Duration on Permanent Auras"], db, "buffDurationHideOnPermanent", function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durHidePerm.disableOn = function(d) return not d.buffShowDuration end
+
+
+            group.disableChildrenOn = function(d) return not d.showBuffs end
+        end
+
+
+
+
+        local function BuffDurationSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local fmt = durationFormatOptions[d.buffDurationFormat]
+            if fmt then parts[#parts + 1] = fmt end
+            if d.buffDurationColorByTime then parts[#parts + 1] = L["Color by Time Remaining"] end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_duration", function()
+
+
+
+            local band = OpenSection(L["Duration Text"], "buffs_duration", 1, BuffDurationSummary, BuffsOffRow, nil, BuildBuffDurationGroup, {
+                db = db, key = "buffShowDuration", label = L["Show Duration"],
+                disableOn = BuffsOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    DF:UpdateAllFrames()
+                end,
+            })
+            BuildBuffDurationGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildBuffStackGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            GUI:CreateTextControls(group, db, "buffStack", {
+                parent   = parent,
+                include  = { color = true },
+                onChange = function() DF:LightweightUpdateAuraStackText("buff") end,
+                onDrag   = function() DF:LightweightUpdateAuraStackText("buff") end,
+            })
+
+
+
+
+
+            group.disableChildrenOn = function(d) return not d.showBuffs end
+        end
+
+
+
+
+        local function BuffStackSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.buffStackAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local scale = tonumber(d.buffStackScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_stack", function()
+            local band = OpenSection(L["Stack Count"], "buffs_stack", 1, BuffStackSummary, BuffsOffRow, nil, BuildBuffStackGroup)
+            BuildBuffStackGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+        local function ApplyBuffCasterText() DF:UpdateAllFrames() end
+
+
+
+
+
+        local function NoCasterRow(d) return not DF:FactoryOwnsBuffRow(d) end
+
+        local function BuildBuffCasterGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local function Changed()
+                tools2.refreshStates()
+                DF:UpdateAllFrames()
+            end
+
+
+            if not tools2.hoistToggle then
+                local enable = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Caster Name"], db, "buffCasterName", Changed), 30)
+                enable.keepEnabled = true
+                enable.disableOn = function(d) return not d.showBuffs end
+            end
+            local realm = group:AddWidget(GUI:CreateCheckbox(parent, L["Include Realm Name"], db, "buffCasterRealm", Changed), 30)
+            realm.disableOn = function(d) return not d.buffCasterName end
+            local classCol = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Class"], db, "buffCasterClassColor", Changed), 30)
+            classCol.disableOn = function(d) return not d.buffCasterName end
+
+
+
+
+            GUI:CreateTextControls(group, db, "buffCaster", {
+                parent         = parent,
+                include        = { color = true },
+                disableOn      = function(d) return not d.buffCasterName end,
+                colorDisableOn = function(d) return d.buffCasterClassColor and true or false end,
+                onChange       = ApplyBuffCasterText,
+
+
+                onDrag         = function() DF:InvalidateAuraLayout() end,
+            })
+            group.disableChildrenOn = function(d) return not d.showBuffs end
+        end
+
+        local function BuffCasterSummary(d)
+            if not d then return "" end
+            if not d.buffCasterName then return L["Off"] end
+            local parts = {}
+            local anchor = anchorOptions[d.buffCasterAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            if d.buffCasterClassColor then parts[#parts + 1] = L["Class Color"] end
+            return Join(parts)
+        end
+
+
+
+        tools.DeferCard("buffs_caster", function()
+            local band = OpenSection(L["Caster Name"], "buffs_caster", 1, BuffCasterSummary, BuffsOffRow, NoCasterRow,
+                BuildBuffCasterGroup, {
+                    db = db, key = "buffCasterName", label = L["Show Caster Name"],
+                    disableOn = BuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ApplyBuffCasterText()
+                    end,
+                })
+            BuildBuffCasterGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+        local function BuildBuffDurationBarGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows a bar on each icon that drains with the aura's remaining time."], 250), 30)
+            if not tools2.hoistToggle then
+                local buffBarEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Duration Bar"], db, "buffDurationBarEnabled", function()
+                    tools2.refreshStates()
+                    BuffBarChanged()
+                end), 30)
+                buffBarEnable.keepEnabled = true
+                buffBarEnable.disableOn = function(d) return not d.showBuffs end
+            end
+            group.disableChildrenOn = function(d) return not d.showBuffs or not d.buffDurationBarEnabled end
+
+
+
+
+            group:AddWidget(GUI:CreateDropdown(parent, L["Position"], durBarPositionOptions, db, "buffDurationBarPosition", BuffBarChanged), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Height"], 1, 12, 1, db, "buffDurationBarHeight", nil, BuffBarChanged, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Gap"], 0, 10, 1, db, "buffDurationBarGap", nil, BuffBarChanged, true), 55)
+            group:AddWidget(GUI:CreateDropdown(parent, L["Color Mode"], DF:GetDurationBarColorModes(), db, "buffDurationBarColorMode", function()
+                tools2.refreshStates()
+                BuffBarChanged()
+            end), 55)
+            local buffBarTex = group:AddWidget(GUI:CreateTextureDropdown(parent, L["Texture"], db, "buffDurationBarTexture", BuffBarChanged), 55)
+            local buffBarCol = group:AddWidget(GUI:CreateColorPicker(parent, L["Bar Color"], db, "buffDurationBarColor", true, BuffBarChanged), 30)
+
+
+            buffBarTex.disableOn = function(d) return DF:IsDurationBarCurveMode(d.buffDurationBarColorMode) end
+            buffBarCol.disableOn = buffBarTex.disableOn
+            group:AddWidget(GUI:CreateColorPicker(parent, L["Background Color"], db, "buffDurationBarBGColor", true, BuffBarChanged), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Reverse Fill"], db, "buffDurationBarReverseFill", BuffBarChanged), 30)
+        end
+
+        local function BuffDurationBarSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local pos = durBarPositionOptions[d.buffDurationBarPosition]
+            if pos then parts[#parts + 1] = pos end
+            local h = tonumber(d.buffDurationBarHeight)
+            if h then parts[#parts + 1] = format("%dpx", math.floor(h)) end
+            local modes = DF:GetDurationBarColorModes()
+            local mode = modes and modes[d.buffDurationBarColorMode]
+            if mode then parts[#parts + 1] = mode end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_durationbar", function()
+
+
+
+
+
+
+
+            local band = OpenSection(L["Duration Bar"], "buffs_durationbar", 2,
+                BuffDurationBarSummary, BuffsOffRow, HideDurationBar, BuildBuffDurationBarGroup, {
+                    db = db, key = "buffDurationBarEnabled", label = L["Enable Duration Bar"],
+                    disableOn = BuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        BuffBarChanged()
+                    end,
+                })
+            BuildBuffDurationBarGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local pandemicSupported = true
+        if DF.Pandemic and DF.Pandemic.IsSupported then
+            pandemicSupported = DF.Pandemic:IsSupported() and true or false
+        end
+
+        local function BuildBuffPandemicGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            group:AddWidget(GUI:CreateLabel(parent, L["Highlights each icon once the aura can be refreshed without losing time."], 250), 30)
+            GUI:CreatePandemicControls(group, db, {
+                parent     = parent,
+                prefix     = "buff",
+
+
+                masterGate = function(d) return not d.showBuffs end,
+                fullUpdate = function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end,
+                refreshStates = tools2.refreshStates,
+                noEnableToggle = tools2.hoistToggle or nil,
+            })
+        end
+
+
+
+
+        local function BuffPandemicSummary(d)
+            if not d then return "" end
+            if not d.buffPandemicEnabled then return "" end
+            local parts = {}
+            parts[#parts + 1] = (d.buffPandemicMode == "TINT") and L["Tint"] or L["Border"]
+            if d.buffPandemicFlash then parts[#parts + 1] = L["Flash"] end
+            return Join(parts)
+        end
+
+        tools.DeferCard("buffs_pandemic", function()
+
+
+
+
+
+
+
+
+
+            local band = OpenSection(L["Pandemic"], "buffs_pandemic", 1, BuffPandemicSummary,
+                function(d) return not pandemicSupported or BuffsOffRow(d) end, HideDurationBar,
+                BuildBuffPandemicGroup, {
+                    db = db, key = "buffPandemicEnabled", label = L["Enable"],
+                    disableOn = function(d) return not pandemicSupported or BuffsOffRow(d) end,
+                    onChanged = function()
+                        self:RefreshStates()
+                        DF:InvalidateAuraLayout(); DF:UpdateAllFrames()
+                    end,
+                })
+            BuildBuffPandemicGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        local controls = Add(tools.SectionControls(self.child), 24, "both")
+
+        controls.AdoptTip(adPromoBanner)
+        tools.MountCardGroups(Add, {
+            { label = L["Content"], col = 1, keys = {
+                "buffs_visibility", "buffs_filters", "buffs_order",
+            } },
+            { label = L["Layout"], col = 2, keys = {
+                "buffs_layout", "buffs_position",
+            } },
+            { label = L["Appearance"], col = 2, keys = {
+                "buffs_appearance", "buffs_border", "buffs_durationbar",
+            } },
+            { label = L["Text"], col = 1, keys = {
+                "buffs_duration", "buffs_stack", "buffs_caster",
+            } },
+
+            { label = L["Effects"], col = 1, keys = {
+                "buffs_pandemic",
+            }, hideOn = function(d) return not DF:FactoryOwnsBuffRow(d) end },
+        })
+
+
+        AddSpace(GUI.Space.block, "both")
+        Add(GUI:CreateSeeAlso(self.child, {
+            {pageId = "auras_filterdesigner", label = L["Filter Designer"]},
+            {pageId = "display_tooltips", label = L["Buff Tooltips"]},
+            {pageId = "general_integrations", label = L["Integrations"]},
+            {pageId = "auras_missingbuffs", label = L["Missing Buffs"]},
+        }), 30, "both")
+    end)
+
+
+
+
+    local pageDebuffs = CreateSubTab("auras", "auras_debuffs", L["Debuff Bar"])
+    BuildPage(pageDebuffs, function(self, db, Add, AddSpace, AddSyncPoint)
+
+
+
+
+
+
+
+
+
+
+
+
+        Add(CreateCopyButton(self.child, {"debuff", "showDebuffs", "directDebuff", "debuffBlacklist"}, L["Debuff Bar"], "auras_debuffs"), 25, 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tools = GUI:CreatePopoutPageTools(self)
+
+
+
+
+
+
+        local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+            return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                { twoTrack = true, quietLabels = true, collapsed = true })
+        end
+
+        local function CloseSection(band)
+            tools.CloseSection(Add, band)
+        end
+
+
+
+
+
+
+
+
+
+
+        local anchorOptions = {
+            CENTER= L["Center"], TOP= L["Top"], BOTTOM= L["Bottom"], LEFT= L["Left"], RIGHT= L["Right"],
+            TOPLEFT= L["Top Left"], TOPRIGHT= L["Top Right"], BOTTOMLEFT= L["Bottom Left"], BOTTOMRIGHT= L["Bottom Right"],
+        }
+        local debuffSortOptions = {
+            DEFAULT = L["Default (Slot Order)"],
+            TIME = L["Time Remaining"],
+            NAME = L["Alphabetical"],
+            APPLIED = L["Order Applied"],
+            _order = { "DEFAULT", "TIME", "NAME", "APPLIED" },
+        }
+
+        local debuffDurationFormatOptions = { NUMBER = L["Standard"], SHORT = L["Units"],
+            TIMER = L["Timer"], PERCENT = L["Percent"],
+            _order = { "NUMBER", "SHORT", "TIMER", "PERCENT" } }
+        local durBarPositionOptions = { BOTTOM = L["Bottom"], TOP = L["Top"] }
+
+
+        local badgePoints = { TOPRIGHT = L["Top Right"], TOPLEFT = L["Top Left"],
+                              BOTTOMRIGHT = L["Bottom Right"], BOTTOMLEFT = L["Bottom Left"] }
+
+
+
+
+
+
+
+        local dispelModeOptions = {
+            PLAYER = L["By Me"],
+            ALL    = L["All"],
+            _order = { "PLAYER", "ALL" },
+        }
+
+        local DEBUFF_CATEGORIES = {
+            { key = "debuffFilterBoss",         name = "Boss Debuffs",        desc = "Debuffs applied by dungeon and raid bosses." },
+            { key = "debuffFilterRole",         name = "Role Debuffs",        desc = "Debuffs Blizzard flags as important for your role." },
+            { key = "debuffFilterPriority",     name = "Priority Debuffs",    desc = "Debuffs Blizzard flags as high priority." },
+            { key = "debuffFilterCrowdControl", name = "Crowd Control",       desc = "CC effects like stuns, roots, and incapacitates." },
+            { key = "debuffFilterNonPlayer",    name = "Non-Player Debuffs",  desc = "Debuffs applied by enemies and the environment, never by a player or their pet. Use it to keep boss and trash effects while dropping player-cast clutter such as Sated or Forbearance." },
+
+            { key = "debuffFilterDispellable",  name = "Dispellable Debuffs", desc = "Debuffs that can be dispelled. Which dispels count is set just below." },
+            { key = "debuffFilterImportant",        name = "Important",                 desc = "Debuffs Blizzard flags as important (its IMPORTANT filter). Not the same set as the Highlight card, which marks boss, role and priority debuffs." },
+            { key = "debuffFilterRaidInCombat",     name = "Raid In Combat",            desc = "Debuffs Blizzard flags to show on raid frames in combat." },
+            { key = "debuffFilterMagic",   name = "Magic",   desc = "Magic debuffs, whoever can dispel them." },
+            { key = "debuffFilterCurse",   name = "Curse",   desc = "Curse debuffs, whoever can dispel them." },
+            { key = "debuffFilterPoison",  name = "Poison",  desc = "Poison debuffs, whoever can dispel them." },
+            { key = "debuffFilterDisease", name = "Disease", desc = "Disease debuffs, whoever can dispel them." },
+            { key = "debuffFilterBleed",   name = "Bleed",   desc = "Bleed effects." },
+            { key = "debuffFilterPlayer",  name = "From Any Player", desc = "Debuffs a player or their pet applied, including you: Sated, Forbearance and the like. Show adds them; Hide removes them." },
+            { key = "debuffFilterMine",    name = "Cast By You",     desc = "Debuffs you or your pet applied. Show adds them; Hide removes them." },
+        }
+
+
+
+        local DEBUFF_TYPE_SHOW_KEYS = {
+            debuffFilterMagic = true, debuffFilterCurse = true, debuffFilterPoison = true,
+            debuffFilterDisease = true, debuffFilterBleed = true,
+        }
+        local DEBUFF_HIDES = {
+            { key = "debuffHideBoss" },
+            { key = "debuffHideRole" },
+            { key = "debuffHidePriority" },
+            { key = "debuffHideCrowdControl" },
+            { key = "debuffHideDispellable" },
+            { key = "debuffHideNonPlayer" },
+            { key = "debuffHidePlayer" },
+            { key = "debuffHideImportant" },
+            { key = "debuffHideRaidInCombat" },
+            { key = "debuffHideMagic" },
+            { key = "debuffHideMine" },
+            { key = "debuffHideCurse" },
+            { key = "debuffHidePoison" },
+            { key = "debuffHideDisease" },
+            { key = "debuffHideBleed" },
+        }
+
+
+
+        local function DescFor(showKey)
+            for _, c in ipairs(DEBUFF_CATEGORIES) do if c.key == showKey then return c.desc end end
+        end
+        local function Row(name, show, hide, desc, byAll, extra)
+            local r = { name = name, show = show, hide = hide, desc = desc or DescFor(show), byAll = byAll }
+            for k, v in pairs(extra or {}) do r[k] = v end
+            return r
+        end
+
+
+
+
+        local function NonPlayerHideOff(d) return d.debuffHidePlayer and not d.debuffHideNonPlayer end
+        local function PlayerHideOff(d) return d.debuffHideNonPlayer and not d.debuffHidePlayer end
+        local function MineOff(d) return d.debuffHidePlayer and true or false end
+        local DEBUFF_ROW_SECTIONS = {
+            { caption = "Blizzard Flags", rows = {
+                Row("Boss",                    "debuffFilterBoss",         "debuffHideBoss"),
+                Row("Role",                    "debuffFilterRole",         "debuffHideRole"),
+                Row("Priority",                "debuffFilterPriority",     "debuffHidePriority"),
+                Row("Important",               "debuffFilterImportant",    "debuffHideImportant"),
+                Row("Raid In Combat",          "debuffFilterRaidInCombat", "debuffHideRaidInCombat"),
+                Row("Crowd Control",           "debuffFilterCrowdControl", "debuffHideCrowdControl"),
+            } },
+            { caption = "Dispels", rows = {
+                Row("Dispellable", "debuffFilterDispellable", "debuffHideDispellable"),
+            } },
+
+
+
+            { caption = "Dispel Type", byAll = true, rows = {
+                Row("Magic",   "debuffFilterMagic",   "debuffHideMagic",   nil, true),
+                Row("Curse",   "debuffFilterCurse",   "debuffHideCurse",   nil, true),
+                Row("Poison",  "debuffFilterPoison",  "debuffHidePoison",  nil, true),
+                Row("Disease", "debuffFilterDisease", "debuffHideDisease", nil, true),
+                Row("Bleed",   "debuffFilterBleed",   "debuffHideBleed",   nil, true),
+            } },
+            { caption = "Who Cast It", rows = {
+                Row("Non-Player",      "debuffFilterNonPlayer", "debuffHideNonPlayer",
+                    "Debuffs no player or pet applied: from bosses, mobs and the environment. Show adds them; Hide removes them, leaving only player-cast debuffs.",
+                    nil, { hideOffWhen = NonPlayerHideOff }),
+                Row("From Any Player", "debuffFilterPlayer",    "debuffHidePlayer", nil, nil, { hideOffWhen = PlayerHideOff }),
+                Row("Cast By You",     "debuffFilterMine",      "debuffHideMine",   nil, nil, { offWhen = MineOff }),
+            } },
+        }
+
+
+
+
+        local blacklistCatalog = (DF.AuraBlacklist and DF.AuraBlacklist.DebuffSpells) or {}
+
+
+
+
+
+        local function DebuffFilterChanged()
+            if DF.RebuildDirectFilterStrings then DF:RebuildDirectFilterStrings() end
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+        end
+
+
+
+        local function DebuffBarChanged() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end
+
+
+
+
+
+
+        local function NoFactoryRow(d) return not DF:FactoryOwnsDebuffRow(d) end
+
+
+
+
+
+
+
+
+        local function DebuffsOffRow(d) return not (d or db).showDebuffs end
+
+
+
+
+
+
+
+
+
+
+        local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+
+        local function BuildDebuffVisibilityGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Show Debuffs"], db, "showDebuffs", function()
+                    tools2.refreshStates()
+
+
+                    DF:RefreshAllVisibleFrames()
+                end), 30)
+            end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local debuffMax = group:AddWidget(GUI:CreateSlider(parent, L["Max Debuffs"], 0, 8, 1, db, "debuffMax", nil, function()
+                DF:RefreshAllVisibleFrames()
+                tools2.refreshStates()
+            end, true), 55)
+            debuffMax.disableOn = function(d) return not d.showDebuffs end
+
+
+
+
+
+
+            local function debuffGroupCount(d)
+                return (DF.GetDebuffRowGroupCount and DF:GetDebuffRowGroupCount(d)) or 1
+            end
+
+
+
+
+
+
+
+            local maxNote = group:AddWidget(GUI:CreateNote(parent, "",
+                { tone = "caution", prefix = "Note", width = GUI:GroupInnerWidth(group) }))
+            maxNote.hideOn = function(d)
+                return not d.showDebuffs or (tonumber(d.debuffMax) or 0) <= 0
+                    or debuffGroupCount(d) <= 1
+            end
+            maxNote.refreshContent = function(w, d)
+                local n = debuffGroupCount(d)
+                local per = tonumber(d.debuffMax) or 0
+                w:SetText(("|c%s%s:|r "):format(GUI:ToneHex("caution"), (L and L["Note"]) or "Note")
+                    .. L["The game applies this limit to each category separately. Your filters use %d categories, so up to %d debuffs can show at once."]:format(n, n * per))
+            end
+            maxNote:refreshContent(db)
+        end
+
+        local function DebuffVisibilitySummary(d)
+            if not d then return "" end
+            local n = tonumber(d.debuffMax)
+            if not n then return "" end
+            return format("%s %d", L["Max Debuffs"], n)
+        end
+
+        tools.DeferCard("debuffs_visibility", function()
+
+
+
+            local band = OpenSection(L["Visibility"], "debuffs_visibility", 1, DebuffVisibilitySummary)
+            BuildDebuffVisibilityGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildDebuffFilterGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+            local function Changed()
+                tools2.refreshStates()
+                DebuffFilterChanged()
+            end
+
+
+            if DF.MigrateRaidDebuffRow and (db.debuffFilterRaid == true or db.debuffHideRaid == true) then
+                DF:MigrateRaidDebuffRow(db)
+            end
+
+            group:AddWidget(GUI:CreateLabel(parent,
+                "|cff888888" .. L["These categories are Blizzard's and cannot be edited."] .. "|r", 250), 35)
+
+            local showAllCb = group:AddWidget(GUI:CreateCheckbox(parent, L["All Debuffs"], db, "directDebuffShowAll", Changed), 30)
+            showAllCb.tooltip = L["Show every debuff. Tick Hide on a category to take it away."]
+
+
+            showAllCb.fullRow = true
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local catCaution = GUI:CreateInfoBanner(parent, { dismissKey = "debuff_categories_note",
+                tone = "caution",
+                text = L["Only All Debuffs shows every debuff: all the categories combined still miss some debuffs."],
+                minHeight = 30,
+            })
+
+
+
+
+            catCaution.hideOn = function(d) return (d.directDebuffShowAll and true) or false end
+            group:AddWidget(catCaution, catCaution.layoutHeight or 45)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            if db.directDebuffDispellableMode == "ANY" then
+                db.directDebuffDispellableMode = "ALL"
+            end
+
+
+
+            local function InAll(d) return d.directDebuffShowAll and true or false end
+            local function AllDispelShown(d)
+                local m = d.directDebuffDispellableMode
+                return d.debuffFilterDispellable and (m == "ALL" or m == "ANY")
+            end
+            local function TypeShowMoot(d) return InAll(d) or AllDispelShown(d) end
+
+            local function AllDispelHidden(d)
+                local m = d.directDebuffDispellableMode
+                return d.debuffHideDispellable and (m == "ALL" or m == "ANY") and true or false
+            end
+            for i, section in ipairs(DEBUFF_ROW_SECTIONS) do
+                if i > 1 then
+                    local sep = group:AddWidget(GUI:CreateSeparator(parent), 14)
+                    sep.fullRow = true
+                end
+                local head = group:AddWidget(GUI:CreateShowHideHeader(parent, L[section.caption], db,
+                    { showOffWhen = section.byAll and TypeShowMoot or InAll }), 24)
+                head.fullRow = true
+                for _, r in ipairs(section.rows) do
+                    local row = group:AddWidget(GUI:CreateShowHideRow(parent, L[r.name], db, r.show, r.hide, Changed,
+                        { showOffWhen = r.byAll and TypeShowMoot or InAll, hideOffWhen = r.hideOffWhen,
+                          offWhen = r.offWhen or (r.byAll and AllDispelHidden) or nil }), 26)
+                    row.tooltip = L[r.desc]
+                    row.fullRow = true
+                    if r.show == "debuffFilterDispellable" then
+
+
+                        local dispelDD = group:AddWidget(GUI:CreateDropdown(parent, L["Dispellable"], dispelModeOptions, db, "directDebuffDispellableMode", Changed), 55)
+
+
+                        dispelDD.disableOn = function(d)
+                            return not ((not d.directDebuffShowAll and d.debuffFilterDispellable) or d.debuffHideDispellable)
+                        end
+                        dispelDD.tooltip = L["Which debuffs the Dispellable row means."]
+                            .. "\n|cffffffff" .. L["By Me"] .. ":|r " .. L["ones you can dispel."]
+                            .. "\n|cffffffff" .. L["All"] .. ":|r " .. L["any debuff with a dispel type."]
+                    end
+                end
+            end
+        end
+
+
+
+        local DEDUP_TIP = L["Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."]
+
+
+
+
+
+        local function DebuffFilterSummary(d)
+            if not d then return "" end
+            local parts = {}
+            if d.directDebuffShowAll then
+                parts[#parts + 1] = L["All Debuffs"]
+            else
+
+
+                local m = d.directDebuffDispellableMode
+                local typesMoot = d.debuffFilterDispellable and (m == "ALL" or m == "ANY")
+                local on = 0
+                for _, cat in ipairs(DEBUFF_CATEGORIES) do
+                    if d[cat.key] and not (typesMoot and DEBUFF_TYPE_SHOW_KEYS[cat.key]) then
+                        on = on + 1
+                    end
+                end
+                parts[#parts + 1] = format("%d/%d", on, #DEBUFF_CATEGORIES)
+            end
+            local hidden = 0
+            for _, h in ipairs(DEBUFF_HIDES) do
+                if d[h.key] then hidden = hidden + 1 end
+            end
+
+            if d.debuffHidePermanent and not d.debuffMaxDurationEnabled then hidden = hidden + 1 end
+            if hidden > 0 then parts[#parts + 1] = format(L["Hiding %d"], hidden) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_filters", function()
+
+            local band = OpenSection(L["Debuff Filters"], "debuffs_filters", 1, DebuffFilterSummary, DebuffsOffRow)
+            BuildDebuffFilterGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+
+
+
+
+            local dedupCb = band:AddWidget(GUI:CreateCheckbox(self.child, L["Hide Duplicate Debuffs"], db, "debuffDeduplicateDesigner", DebuffFilterChanged), 30)
+            dedupCb.tooltip = DEDUP_TIP
+            dedupCb.fullRow = true
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildDebuffBlacklistGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+
+            group:AddWidget(GUI:CreateLabel(parent,
+                "|cff888888" .. L["Select a debuff to hide it from this bar. These are the only debuffs the game lets us hide."] .. "|r", 250), 45)
+
+            local function BlacklistSet()
+                db.debuffBlacklist = db.debuffBlacklist or {}
+                return db.debuffBlacklist
+            end
+
+            for _, e in ipairs(blacklistCatalog) do
+                local id = e.spellId
+
+
+                local name = e.display
+                if C_Spell and C_Spell.GetSpellName then
+                    local ok, v = pcall(C_Spell.GetSpellName, id)
+                    if ok and type(v) == "string" and v ~= "" then name = v end
+                end
+
+                group:AddWidget(GUI:CreateCheckbox(parent, name, nil, nil, DebuffFilterChanged,
+                    function() return BlacklistSet()[id] and true or false end,
+                    function(v)
+                        local s = BlacklistSet()
+                        s[id] = v or nil
+                    end), 30)
+            end
+
+
+
+
+            local resetBtn = group:AddWidget(GUI:CreateButton(parent, L["Reset"], 140, 22, function()
+                local defaults = (db == DF.db.raid) and DF.RaidDefaults or DF.PartyDefaults
+                local def = defaults and defaults.debuffBlacklist
+                local s = BlacklistSet()
+                for id in pairs(s) do s[id] = nil end
+                if type(def) == "table" then
+                    for id, on in pairs(def) do s[id] = on or nil end
+                end
+                tools2.refreshStates()
+                DebuffFilterChanged()
+            end), 30)
+            resetBtn.tooltip = L["Debuff Blacklist"]
+        end
+
+
+
+
+
+        local function DebuffBlacklistSummary(d)
+            if not d then return "" end
+            local set = d.debuffBlacklist or {}
+            local on = 0
+            for _, e in ipairs(blacklistCatalog) do
+                if set[e.spellId] then on = on + 1 end
+            end
+            return format("%d/%d", on, #blacklistCatalog)
+        end
+
+
+
+
+        if #blacklistCatalog > 0 then
+            tools.DeferCard("debuffs_blacklist", function()
+
+                local band = OpenSection(L["Debuff Blacklist"], "debuffs_blacklist", 1, DebuffBlacklistSummary, DebuffsOffRow)
+                BuildDebuffBlacklistGroup({
+                    group = band, parent = self.child,
+                    refreshStates = function() self:RefreshStates() end,
+                })
+                CloseSection(band)
+            end)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function HideDebuffMaxDurControls(d)
+            return not DF:FactoryOwnsDebuffRow(d)
+        end
+        local maxDurUnitOptions = {
+            MINUTES = L["Minutes"],
+            SECONDS = L["Seconds"],
+            _order = { "MINUTES", "SECONDS" },
+        }
+
+        local function BuildDebuffOrderGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+
+
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+
+            group:AddWidget(GUI:CreateDropdown(parent, L["Sort Order"], debuffSortOptions, db, "directDebuffSortOrder", function()
+                DebuffFilterChanged()
+                tools2.refreshStates()
+            end), 55)
+
+            local dfSortMine = group:AddWidget(GUI:CreateCheckbox(parent, L["My Auras First"], db, "directDebuffSortMineFirst", DebuffFilterChanged), 30)
+            dfSortMine.hideOn = function(d) return not DF:FactoryOwnsDebuffRow(d) end
+            dfSortMine.disableOn = function(d) return not DF:SortOrderSupportsMineFirst(d.directDebuffSortOrder) end
+            dfSortMine.tooltip = L["Sort your own auras before other players'. Unavailable on Default (which already shows yours first) and on Order Applied (which keeps one fixed order)."]
+            local dfSortRev = group:AddWidget(GUI:CreateCheckbox(parent, L["Reverse Order"], db, "directDebuffSortReverse", DebuffFilterChanged), 30)
+            dfSortRev.hideOn = function(d) return not DF:FactoryOwnsDebuffRow(d) end
+            dfSortRev.tooltip = L["Reverse the sort direction."]
+
+            local dfMaxDur = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Long Debuffs"], db, "debuffMaxDurationEnabled", function()
+                DebuffFilterChanged()
+                tools2.refreshStates()
+            end), 30)
+            dfMaxDur.hideOn = HideDebuffMaxDurControls
+            dfMaxDur.tooltip = L["Hide debuffs whose total duration is longer than the threshold. Debuffs with no duration (permanent auras) are also hidden while this is on."]
+
+
+            local dfMaxDurUnit = group:AddWidget(GUI:CreateDropdown(parent, L["Threshold Unit"], maxDurUnitOptions, db, "debuffMaxDurationUnit", function()
+                DebuffFilterChanged()
+                tools2.refreshStates()
+            end), 55)
+            dfMaxDurUnit.hideOn = HideDebuffMaxDurControls
+            dfMaxDurUnit.disableOn = function(d) return not d.debuffMaxDurationEnabled end
+            local dfMaxDurSlider = group:AddWidget(GUI:CreateSlider(parent, L["Hide Longer Than (minutes)"], 1, 30, 1, db, "debuffMaxDurationMinutes", nil, DebuffFilterChanged), 55)
+            dfMaxDurSlider.hideOn = function(d)
+                return HideDebuffMaxDurControls(d) or d.debuffMaxDurationUnit == "SECONDS"
+            end
+            dfMaxDurSlider.disableOn = function(d) return not d.debuffMaxDurationEnabled end
+            local dfMaxDurSecSlider = group:AddWidget(GUI:CreateSlider(parent, L["Hide Longer Than (seconds)"], 1, 60, 1, db, "debuffMaxDurationSeconds", nil, DebuffFilterChanged), 55)
+            dfMaxDurSecSlider.hideOn = function(d)
+                return HideDebuffMaxDurControls(d) or d.debuffMaxDurationUnit ~= "SECONDS"
+            end
+            dfMaxDurSecSlider.disableOn = function(d) return not d.debuffMaxDurationEnabled end
+
+            local dfKeepImportant = group:AddWidget(GUI:CreateCheckbox(parent, L["Keep important debuffs"], db, "debuffMaxDurationKeepImportant", DebuffFilterChanged), 30)
+            dfKeepImportant.hideOn = HideDebuffMaxDurControls
+
+            dfKeepImportant.disableOn = function(d)
+                return d.directDebuffShowAll or not d.debuffMaxDurationEnabled
+                    or not (d.debuffFilterBoss or d.debuffFilterRole or d.debuffFilterPriority)
+            end
+            dfKeepImportant.tooltip = L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."]
+
+            local dfHidePerm = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Permanent Auras"], db, "debuffHidePermanent", DebuffFilterChanged), 30)
+            dfHidePerm.hideOn = HideDebuffMaxDurControls
+
+            dfHidePerm.disableOn = function(d) return d.debuffMaxDurationEnabled end
+            dfHidePerm.tooltip = L["Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."]
+        end
+
+
+
+        local function DebuffOrderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local sort = debuffSortOptions[d.directDebuffSortOrder]
+            if sort then parts[#parts + 1] = sort end
+            if d.directDebuffSortReverse then parts[#parts + 1] = L["Reverse Order"] end
+            if d.debuffMaxDurationEnabled then
+                if d.debuffMaxDurationUnit == "SECONDS" then
+                    parts[#parts + 1] = format(L["Under %ds"], tonumber(d.debuffMaxDurationSeconds) or 0)
+                else
+                    parts[#parts + 1] = format(L["Under %dm"], tonumber(d.debuffMaxDurationMinutes) or 0)
+                end
+            end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_order", function()
+
+
+            local band = OpenSection(L["Order & Limits"], "debuffs_order", 1, DebuffOrderSummary, DebuffsOffRow)
+            BuildDebuffOrderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildDebuffAppearanceGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local debuffSize = group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 10, 40, 1, db, "debuffSize", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffSize.disableOn = function(d) return not d.showDebuffs end
+            local debuffScale = group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.05, db, "debuffScale", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffScale.disableOn = function(d) return not d.showDebuffs end
+            local debuffAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Alpha"], 0.0, 1.0, 0.05, db, "debuffAlpha", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffAlpha.disableOn = function(d) return not d.showDebuffs end
+        end
+
+
+
+
+        local function DebuffAppearanceSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.debuffSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local scale = tonumber(d.debuffScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            local alpha = tonumber(d.debuffAlpha)
+            if alpha and alpha < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], alpha) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_appearance", function()
+            local band = OpenSection(L["Icon Style"], "debuffs_appearance", 2, DebuffAppearanceSummary, DebuffsOffRow, nil,
+                BuildDebuffAppearanceGroup)
+            BuildDebuffAppearanceGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildDebuffLayoutGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local debuffWrap = group:AddWidget(GUI:CreateSlider(parent, L["Icons Per Row"], 1, 8, 1, db, "debuffWrap", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+
+
+
+
+
+
+
+
+
+
+
+
+
+            debuffWrap.disableOn = function(d)
+                if not d.showDebuffs then return true end
+                local g = d.debuffGrowth or ""
+
+                return DF:FactoryOwnsDebuffRow(d) and (g:sub(1, 2) == "UP" or g:sub(1, 4) == "DOWN"
+                    or g == "CENTER_LEFT" or g == "CENTER_RIGHT")
+            end
+            local debuffPaddingX = group:AddWidget(GUI:CreateSlider(parent, L["Spacing X"], -5, 10, 1, db, "debuffPaddingX", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffPaddingX.disableOn = function(d) return not d.showDebuffs end
+            local debuffPaddingY = group:AddWidget(GUI:CreateSlider(parent, L["Spacing Y"], -5, 10, 1, db, "debuffPaddingY", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffPaddingY.disableOn = function(d) return not d.showDebuffs end
+        end
+
+        local function DebuffLayoutSummary(d)
+            if not d then return "" end
+            local n = tonumber(d.debuffWrap)
+            if not n then return "" end
+            return format("%s %d", L["Icons Per Row"], n)
+        end
+
+        tools.DeferCard("debuffs_layout", function()
+            local band = OpenSection(L["Layout"], "debuffs_layout", 2, DebuffLayoutSummary, DebuffsOffRow, nil, BuildDebuffLayoutGroup)
+            BuildDebuffLayoutGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildDebuffPositionGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local debuffAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "debuffAnchor", nil), 55)
+            debuffAnchor.disableOn = function(d) return not d.showDebuffs end
+            local debuffGrowth = group:AddWidget(GUI:CreateGrowthControl(parent, db, "debuffGrowth", nil), 155)
+            debuffGrowth.disableOn = function(d) return not d.showDebuffs end
+            local debuffOffsetX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 1, db, "debuffOffsetX", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffOffsetX.disableOn = function(d) return not d.showDebuffs end
+            local debuffOffsetY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 1, db, "debuffOffsetY", nil, function() DF:LightweightUpdateAuraPosition("debuff") end, true), 55)
+            debuffOffsetY.disableOn = function(d) return not d.showDebuffs end
+        end
+
+        local function DebuffPositionSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.debuffAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local x, y = tonumber(d.debuffOffsetX) or 0, tonumber(d.debuffOffsetY) or 0
+            if x ~= 0 or y ~= 0 then parts[#parts + 1] = format("%d, %d", x, y) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_position", function()
+
+
+
+
+            local band = OpenSection(L["Position"], "debuffs_position", 2, DebuffPositionSummary, DebuffsOffRow, nil, BuildDebuffPositionGroup)
+            BuildDebuffPositionGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+        local function InvalidateAndUpdate()
+            if DF.InvalidateDispelColorCurve then
+                DF:InvalidateDispelColorCurve()
+            else
+                DF.debuffBorderCurve = nil
+            end
+            DF:UpdateAllFrames()
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+        local function ApplyDebuffBorder()
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+            if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+            DF:LightweightUpdateAuraBorder("debuff")
+        end
+
+        local function BuildDebuffBorderGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            GUI:CreateBorderControls(group, db, "debuff", {
+                parent        = parent,
+                include       = { inset = true, offset = true, blendMode = true,
+                                  gradient = true, shadow = true, alpha = true },
+                sizeMin = 0, sizeMax = 8, sizeStep = 1,
+
+                fullUpdate    = function()
+                    if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+                    if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+                end,
+                lightUpdate   = function() DF:LightweightUpdateAuraBorder("debuff") end,
+                lightColors   = function() DF:LightweightUpdateAuraBorder("debuff") end,
+                refreshStates = tools2.refreshStates,
+
+
+
+
+                disableWhen   = function(d) return not d.showDebuffs end,
+                noShowToggle  = tools2.hoistToggle or nil,
+            })
+
+
+
+            local colorByType = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Dispel Type"], db, "debuffBorderColorByType", InvalidateAndUpdate), 30)
+            colorByType.disableOn = function(d) return not d.showDebuffs or not d.debuffShowBorder end
+
+
+            local dispelInset = group:AddWidget(GUI:CreateSlider(parent, L["Dispel Border Inset"], -8, 8, 1, db, "debuffDispelBorderInset", nil, function() DF:LightweightUpdateAuraBorder("debuff") end, true), 55)
+            dispelInset.disableOn = function(d) return not d.showDebuffs or not d.debuffBorderColorByType end
+            dispelInset.hideOn = function(d) return not DF:FactoryOwnsDebuffRow(d) end
+            dispelInset.tooltip = L["How far the dispel-type ring sits inside the icon edge. Negative values push it outward into a halo around the icon instead."]
+
+
+
+            local dispelColorsLink = GUI:CreateDispelColorsPageLink(parent, 260)
+            group:AddWidget(dispelColorsLink, (dispelColorsLink.layoutHeight or 16) + 2)
+        end
+
+
+
+
+        local function DebuffBorderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.debuffBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.debuffBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.debuffBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_border", function()
+
+
+
+
+
+
+
+            local band = OpenSection(L["Border"], "debuffs_border", 2, DebuffBorderSummary, DebuffsOffRow, nil, BuildDebuffBorderGroup, {
+                db = db, key = "debuffShowBorder", label = L["Show Border"],
+                isOn = function(d) return d.debuffShowBorder ~= false end,
+                disableOn = DebuffsOffRow,
+                onChanged = function()
+                    ApplyDebuffBorder()
+                    self:RefreshStates()
+                    tools.ReflowMounted()
+                end,
+            })
+            BuildDebuffBorderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local UpdateImportantSwatch
+        local function ImportantMarkerLayers(d)
+            return {
+                { texture = "Interface\\AddOns\\DandersFrames\\Media\\DF_AlertBadge",
+                  color = d.debuffImportantBadgeColor },
+                { texture = "Interface\\AddOns\\DandersFrames\\Media\\DF_AlertMark",
+                  color = d.debuffImportantMarkColor },
+            }
+        end
+        local function ImportantMarkerOff(d)
+            return not d.showDebuffs or not d.debuffImportantHighlight or d.debuffImportantBadge == false
+        end
+        local function ImportantChanged()
+            if DF.RebuildDirectFilterStrings then DF:RebuildDirectFilterStrings() end
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+
+
+            if UpdateImportantSwatch then UpdateImportantSwatch() end
+        end
+        local function ImportantOff(d) return not d.showDebuffs or not d.debuffImportantHighlight end
+
+        local function BuildImportantDebuffsGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent,
+                L["Makes boss, role and priority debuffs stand out in the normal debuff row."], 250), 30)
+
+
+            if not tools2.hoistToggle then
+                local impOn = group:AddWidget(GUI:CreateCheckbox(parent, L["Highlight Important Debuffs"],
+                    db, "debuffImportantHighlight", ImportantChanged), 30)
+                impOn.disableOn = function(d) return not d.showDebuffs end
+                impOn.tooltip = L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."]
+            end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local impScale = group:AddWidget(GUI:CreateSlider(parent, L["Size Step"], 1.0, 2.0, 0.05,
+                db, "debuffImportantScale", ImportantChanged), 55)
+            impScale.disableOn = ImportantOff
+            impScale.tooltip = L["How much larger an important debuff renders. 1.00 keeps it the same size as the rest of the row."]
+
+            local impBadge = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Corner Marker"],
+                db, "debuffImportantBadge", ImportantChanged), 30)
+            impBadge.disableOn = ImportantOff
+            impBadge.tooltip = L["A small marker on the corner of the icon. It survives being shrunk better than a colour change, and it does not compete with the dispel border."]
+
+            local impBadgeSize = group:AddWidget(GUI:CreateSlider(parent, L["Marker Size"], 6, 20, 1,
+                db, "debuffImportantBadgeSize", ImportantChanged), 55)
+            impBadgeSize.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+
+
+
+
+            local impBadgePt = group:AddWidget(GUI:CreateDropdown(parent, L["Marker Corner"],
+                badgePoints, db, "debuffImportantBadgePoint", ImportantChanged), 55)
+            impBadgePt.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+
+            local impBadgeX = group:AddWidget(GUI:CreateSlider(parent, L["Marker Offset X"], -20, 20, 1,
+                db, "debuffImportantBadgeX", ImportantChanged), 55)
+            impBadgeX.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+
+            local impBadgeY = group:AddWidget(GUI:CreateSlider(parent, L["Marker Offset Y"], -20, 20, 1,
+                db, "debuffImportantBadgeY", ImportantChanged), 55)
+            impBadgeY.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+
+            local impBadgeCol = group:AddWidget(GUI:CreateColorPicker(parent, L["Marker Color"],
+                db, "debuffImportantBadgeColor", false, ImportantChanged, nil, false), 35)
+            impBadgeCol.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+
+            local impMarkCol = group:AddWidget(GUI:CreateColorPicker(parent, L["Marker Symbol Color"],
+                db, "debuffImportantMarkColor", false, ImportantChanged, nil, false), 35)
+            impMarkCol.disableOn = function(d) return ImportantOff(d) or not d.debuffImportantBadge end
+        end
+
+
+
+
+        local function ImportantDebuffsSummary(d)
+            if not d then return "" end
+            if not d.debuffImportantHighlight then return "" end
+            local parts = {}
+            local step = tonumber(d.debuffImportantScale)
+            if step and step ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Size Step"], step) end
+            if d.debuffImportantBadge then
+                local corner = badgePoints[d.debuffImportantBadgePoint]
+                if corner then parts[#parts + 1] = corner end
+            end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_important", function()
+
+
+
+
+
+
+
+            local band = OpenSection(L["Highlight"], "debuffs_important", 2, ImportantDebuffsSummary, DebuffsOffRow, nil,
+                BuildImportantDebuffsGroup, {
+                    db = db, key = "debuffImportantHighlight", label = L["Highlight Important Debuffs"],
+                    tooltip = L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."],
+                    disableOn = DebuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ImportantChanged()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildImportantDebuffsGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+
+
+
+            local section = band.collapsibleSection
+            UpdateImportantSwatch = function(d)
+                d = d or DF.db[GUI.SelectedMode]
+                if not d then return end
+                section:SetPreviewIcons({ { size = 14, layers = ImportantMarkerLayers(d),
+                                            desaturate = ImportantMarkerOff(d) } })
+            end
+            local refreshContent = section.refreshContent
+            section.refreshContent = function(s, d)
+                if refreshContent then refreshContent(s, d) end
+                UpdateImportantSwatch(d)
+            end
+            UpdateImportantSwatch(db)
+        end)
+
+
+
+
+
+        local function DurationFormatRefresh(tools2)
+            DF:InvalidateAuraLayout()
+            DF:UpdateAllFrames()
+            if tools2.popout then
+                tools2.refreshStates()
+            else
+                GUI.RelayoutCurrentPage()
+            end
+        end
+
+        local function BuildDebuffDurationGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], db, "debuffShowDuration", function()
+                    tools2.refreshStates()
+                    DF:UpdateAllFrames()
+                end), 30)
+            end
+
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Cooldown Swipe"], db, "debuffHideSwipe", nil), 30)
+            local durFormat = GUI:CreateDurationFormatControls(parent, group, debuffDurationFormatOptions, db, "debuffDurationFormat", function() DurationFormatRefresh(tools2) end)
+            durFormat.disableOn = function(d) return not d.debuffShowDuration end
+            local durFont = group:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], db, "debuffDurationFont", nil), 55)
+            durFont.disableOn = function(d) return not d.debuffShowDuration end
+            local durScale = group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.05, db, "debuffDurationScale", nil, function() DF:LightweightUpdateAuraDurationText("debuff") end, true), 55)
+            durScale.disableOn = function(d) return not d.debuffShowDuration end
+            local durOutline = group:AddWidget(GUI:CreateOutlineDropdown(parent, L["Outline"], db, "debuffDurationOutline", function() DF:LightweightUpdateAuraDurationText("debuff") end), 55)
+            durOutline.disableOn = function(d) return not d.debuffShowDuration end
+            local durShadow = group:AddWidget(GUI:CreateShadowCheckbox(parent, L["Shadow"], db, "debuffDurationOutline", function() DF:LightweightUpdateAuraDurationText("debuff") end), 30)
+            durShadow.disableOn = function(d) return not d.debuffShowDuration end
+            local durAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "debuffDurationAnchor", function() DF:LightweightUpdateAuraDurationText("debuff") end), 55)
+            durAnchor.disableOn = function(d) return not d.debuffShowDuration end
+            local durX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 1, db, "debuffDurationX", nil, function() DF:LightweightUpdateAuraDurationText("debuff") end, true), 55)
+            durX.disableOn = function(d) return not d.debuffShowDuration end
+            local durY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 1, db, "debuffDurationY", nil, function() DF:LightweightUpdateAuraDurationText("debuff") end, true), 55)
+            durY.disableOn = function(d) return not d.debuffShowDuration end
+            local durColorPick = group:AddWidget(GUI:CreateColorPicker(parent, L["Duration Color"], db, "debuffDurationColor", false, function() DF:LightweightUpdateAuraDurationText("debuff") end, function() DF:LightweightUpdateAuraDurationText("debuff") end, true), 30)
+            durColorPick.disableOn = function(d) return not d.debuffShowDuration or d.debuffDurationColorByTime end
+            local durColor = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Time Remaining"], db, "debuffDurationColorByTime", function() tools2.refreshStates(); DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durColor.disableOn = function(d) return not d.debuffShowDuration end
+            AddColorsPageLink(group, parent)
+
+            local durHideAbove = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Above Threshold"], db, "debuffDurationHideAboveEnabled", function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durHideAbove.disableOn = function(d) return not d.debuffShowDuration or DF:IsPercentDurationFormat(d.debuffDurationFormat) end
+            local durHideAboveSlider = group:AddWidget(GUI:CreateSlider(parent, L["Hide Above (seconds)"], 1, 60, 1, db, "debuffDurationHideAboveThreshold", nil, function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 55)
+            durHideAboveSlider.disableOn = function(d) return not d.debuffShowDuration or not d.debuffDurationHideAboveEnabled or DF:IsPercentDurationFormat(d.debuffDurationFormat) end
+            local durHidePerm = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Duration on Permanent Auras"], db, "debuffDurationHideOnPermanent", function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end), 30)
+            durHidePerm.disableOn = function(d) return not d.debuffShowDuration end
+
+
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+        end
+
+
+
+
+        local function DebuffDurationSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local fmt = debuffDurationFormatOptions[d.debuffDurationFormat]
+            if fmt then parts[#parts + 1] = fmt end
+            if d.debuffDurationColorByTime then parts[#parts + 1] = L["Color by Time Remaining"] end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_duration", function()
+
+
+
+
+            local band = OpenSection(L["Duration Text"], "debuffs_duration", 1, DebuffDurationSummary, DebuffsOffRow, nil,
+                BuildDebuffDurationGroup, {
+                    db = db, key = "debuffShowDuration", label = L["Show Duration"],
+                    disableOn = DebuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        DF:UpdateAllFrames()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDebuffDurationGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+        local function BuildDebuffStackGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            group:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], db, "debuffStackFont", function() DF:LightweightUpdateAuraStackText("debuff") end), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.05, db, "debuffStackScale", nil, function() DF:LightweightUpdateAuraStackText("debuff") end, true), 55)
+            group:AddWidget(GUI:CreateOutlineDropdown(parent, L["Outline"], db, "debuffStackOutline", function() DF:LightweightUpdateAuraStackText("debuff") end), 55)
+            group:AddWidget(GUI:CreateShadowCheckbox(parent, L["Shadow"], db, "debuffStackOutline", function() DF:LightweightUpdateAuraStackText("debuff") end), 30)
+            group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "debuffStackAnchor", function() DF:LightweightUpdateAuraStackText("debuff") end), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 1, db, "debuffStackX", nil, function() DF:LightweightUpdateAuraStackText("debuff") end, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 1, db, "debuffStackY", nil, function() DF:LightweightUpdateAuraStackText("debuff") end, true), 55)
+            group:AddWidget(GUI:CreateColorPicker(parent, L["Color"], db, "debuffStackColor", false, function() DF:LightweightUpdateAuraStackText("debuff") end, function() DF:LightweightUpdateAuraStackText("debuff") end, true), 30)
+
+
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+        end
+
+
+
+
+        local function DebuffStackSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.debuffStackAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local scale = tonumber(d.debuffStackScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_stack", function()
+            local band = OpenSection(L["Stack Count"], "debuffs_stack", 1, DebuffStackSummary, DebuffsOffRow, nil, BuildDebuffStackGroup)
+            BuildDebuffStackGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+        local function ApplyDispelText()
+            if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+            if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+        end
+
+        local function BuildDebuffDispelTextGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                local symbolEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Dispel Text"], db, "debuffDispelSymbolEnabled", function()
+                    tools2.refreshStates()
+
+                    DF:InvalidateAuraLayout()
+                    DF:UpdateAllFrames()
+                end), 30)
+                symbolEnable.tooltip = L["Shows a short letter code on each debuff for its dispel type — Ma for Magic, Po for Poison, and so on. Uses the game's own wording for your language."]
+                symbolEnable.keepEnabled = true
+                symbolEnable.disableOn = function(d) return not d.showDebuffs end
+            end
+            GUI:CreateTextControls(group, db, "debuffDispelSymbol", {
+                parent    = parent,
+                include   = { color = true },
+                disableOn = function(d) return not d.debuffDispelSymbolEnabled end,
+                onChange  = function() DF:InvalidateAuraLayout() end,
+                onDrag    = function() DF:InvalidateAuraLayout() end,
+            })
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+        end
+
+
+
+        local function DebuffDispelSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.debuffDispelSymbolAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local scale = tonumber(d.debuffDispelSymbolScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_dispeltext", function()
+
+
+
+
+
+
+
+            local band = OpenSection(L["Dispel Text"], "debuffs_dispeltext", 1, DebuffDispelSummary, DebuffsOffRow, NoFactoryRow,
+                BuildDebuffDispelTextGroup, {
+                    db = db, key = "debuffDispelSymbolEnabled", label = L["Show Dispel Text"],
+                    tooltip = L["Shows a short letter code on each debuff for its dispel type — Ma for Magic, Po for Poison, and so on. Uses the game's own wording for your language."],
+                    disableOn = DebuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ApplyDispelText()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDebuffDispelTextGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        local function ApplyDebuffCasterText() DF:UpdateAllFrames() end
+
+        local function BuildDebuffCasterGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+            local function Changed()
+                tools2.refreshStates()
+                DF:UpdateAllFrames()
+            end
+            if not tools2.hoistToggle then
+                local enable = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Caster Name"], db, "debuffCasterName", Changed), 30)
+                enable.keepEnabled = true
+                enable.disableOn = function(d) return not d.showDebuffs end
+            end
+            local realm = group:AddWidget(GUI:CreateCheckbox(parent, L["Include Realm Name"], db, "debuffCasterRealm", Changed), 30)
+            realm.disableOn = function(d) return not d.debuffCasterName end
+            local classCol = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Class"], db, "debuffCasterClassColor", Changed), 30)
+            classCol.disableOn = function(d) return not d.debuffCasterName end
+            GUI:CreateTextControls(group, db, "debuffCaster", {
+                parent         = parent,
+                include        = { color = true },
+                disableOn      = function(d) return not d.debuffCasterName end,
+                colorDisableOn = function(d) return d.debuffCasterClassColor and true or false end,
+                onChange       = ApplyDebuffCasterText,
+                onDrag         = function() DF:InvalidateAuraLayout() end,
+            })
+            group.disableChildrenOn = function(d) return not d.showDebuffs end
+        end
+
+        local function DebuffCasterSummary(d)
+            if not d then return "" end
+            if not d.debuffCasterName then return L["Off"] end
+            local parts = {}
+            local anchor = anchorOptions[d.debuffCasterAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            if d.debuffCasterClassColor then parts[#parts + 1] = L["Class Color"] end
+            return Join(parts)
+        end
+
+
+
+        tools.DeferCard("debuffs_caster", function()
+
+
+            local band = OpenSection(L["Caster Name"], "debuffs_caster", 1, DebuffCasterSummary, DebuffsOffRow, NoFactoryRow,
+                BuildDebuffCasterGroup, {
+                    db = db, key = "debuffCasterName", label = L["Show Caster Name"],
+                    disableOn = DebuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ApplyDebuffCasterText()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDebuffCasterGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        local function BuildDebuffDurationBarGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows a bar on each icon that drains with the aura's remaining time."], 250), 30)
+            if not tools2.hoistToggle then
+                local debuffBarEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Duration Bar"], db, "debuffDurationBarEnabled", function()
+                    tools2.refreshStates()
+                    DebuffBarChanged()
+                end), 30)
+                debuffBarEnable.keepEnabled = true
+                debuffBarEnable.disableOn = function(d) return not d.showDebuffs end
+            end
+            group.disableChildrenOn = function(d) return not d.showDebuffs or not d.debuffDurationBarEnabled end
+
+
+
+
+
+            group:AddWidget(GUI:CreateDropdown(parent, L["Position"], durBarPositionOptions, db, "debuffDurationBarPosition", DebuffBarChanged), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Height"], 1, 12, 1, db, "debuffDurationBarHeight", nil, DebuffBarChanged, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Gap"], 0, 10, 1, db, "debuffDurationBarGap", nil, DebuffBarChanged, true), 55)
+            group:AddWidget(GUI:CreateDropdown(parent, L["Color Mode"], DF:GetDurationBarColorModes(), db, "debuffDurationBarColorMode", function()
+                tools2.refreshStates()
+                DebuffBarChanged()
+            end), 55)
+            local debuffBarTex = group:AddWidget(GUI:CreateTextureDropdown(parent, L["Texture"], db, "debuffDurationBarTexture", DebuffBarChanged), 55)
+            local debuffBarCol = group:AddWidget(GUI:CreateColorPicker(parent, L["Bar Color"], db, "debuffDurationBarColor", true, DebuffBarChanged), 30)
+
+
+            debuffBarTex.disableOn = function(d) return DF:IsDurationBarCurveMode(d.debuffDurationBarColorMode) end
+            debuffBarCol.disableOn = debuffBarTex.disableOn
+            group:AddWidget(GUI:CreateColorPicker(parent, L["Background Color"], db, "debuffDurationBarBGColor", true, DebuffBarChanged), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Reverse Fill"], db, "debuffDurationBarReverseFill", DebuffBarChanged), 30)
+        end
+
+        local function DebuffDurationBarSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local pos = durBarPositionOptions[d.debuffDurationBarPosition]
+            if pos then parts[#parts + 1] = pos end
+            local h = tonumber(d.debuffDurationBarHeight)
+            if h then parts[#parts + 1] = format("%dpx", math.floor(h)) end
+            local modes = DF:GetDurationBarColorModes()
+            local mode = modes and modes[d.debuffDurationBarColorMode]
+            if mode then parts[#parts + 1] = mode end
+            return Join(parts)
+        end
+
+        tools.DeferCard("debuffs_durationbar", function()
+
+
+
+
+
+
+
+            local band = OpenSection(L["Duration Bar"], "debuffs_durationbar", 2, DebuffDurationBarSummary, DebuffsOffRow, NoFactoryRow,
+                BuildDebuffDurationBarGroup, {
+                    db = db, key = "debuffDurationBarEnabled", label = L["Enable Duration Bar"],
+                    disableOn = DebuffsOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        DebuffBarChanged()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDebuffDurationBarGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        Add(tools.SectionControls(self.child), 24, "both")
+        tools.MountCardGroups(Add, {
+            { label = L["Content"], col = 1, keys = {
+                "debuffs_visibility", "debuffs_filters", "debuffs_blacklist", "debuffs_order",
+            } },
+            { label = L["Layout"], col = 2, keys = {
+                "debuffs_layout", "debuffs_position",
+            } },
+            { label = L["Appearance"], col = 2, keys = {
+                "debuffs_appearance", "debuffs_border", "debuffs_important", "debuffs_durationbar",
+            } },
+            { label = L["Text"], col = 1, keys = {
+                "debuffs_duration", "debuffs_stack", "debuffs_dispeltext", "debuffs_caster",
+            } },
+        })
+
+
+
+
+
+
+
+
+
+        AddSpace(GUI.Space.block, "both")
+        Add(GUI:CreateSeeAlso(self.child, {
+            {pageId = "auras_filterdesigner", label = L["Filter Designer"]},
+            {pageId = "display_tooltips", label = L["Debuff Tooltips"]},
+            {pageId = "general_integrations", label = L["Integrations"]},
+            {pageId = "auras_dispel", label = L["Dispel Overlay"]},
+        }), 30, "both")
+    end)
+
+
+    local pageMissingBuffs = CreateSubTab("auras", "auras_missingbuffs", L["Missing Buffs"])
+    BuildPage(pageMissingBuffs, function(self, db, Add, AddSpace, AddSyncPoint)
+
+        Add(CreateCopyButton(self.child, {"missingBuff"}, L["Missing Buffs"], "auras_missingbuffs"), 25, 2)
+
+
+        local function HideMissingBuffOptions(d)
+            return not d.missingBuffIconEnabled
+        end
+
+
+
+        local function HideManualBuffVariant(d)
+            return d.missingBuffClassDetection
+        end
+
+
+
+
+        local function refreshMissing()
+            if DF.FactoryOwnsMissingBuff and DF:FactoryOwnsMissingBuff(db) then
+                DF:InvalidateAuraLayout()
+            end
+            if DF.UpdateAllMissingBuffIcons then DF:UpdateAllMissingBuffIcons() end
+        end
+
+        local anchorOptions = {
+            ["TOPLEFT"]= L["Top Left"], ["TOP"]= L["Top"], ["TOPRIGHT"]= L["Top Right"],
+            ["LEFT"]= L["Left"], ["CENTER"]= L["Center"], ["RIGHT"]= L["Right"],
+            ["BOTTOMLEFT"]= L["Bottom Left"], ["BOTTOM"]= L["Bottom"], ["BOTTOMRIGHT"]= L["Bottom Right"],
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tools = GUI:CreatePopoutPageTools(self)
+
+
+
+        local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+            return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                { twoTrack = true, quietLabels = true })
+        end
+
+        local function CloseSection(band)
+            tools.CloseSection(Add, band)
+        end
+
+
+
+
+
+
+
+        local function MissingOffRow(d) return not (d or db).missingBuffIconEnabled end
+
+
+
+
+        local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+        local function BuildMissingSettingsGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows icon when party members are missing raid buffs."], 250), 30)
+
+
+
+            local mbOwns = DF.FactoryOwnsMissingBuff and DF:FactoryOwnsMissingBuff(db)
+            local mPlusWarn = GUI:CreateInfoBanner(parent, { dismissKey = "missingbuff_mplus", tone = mbOwns and "info" or "caution" })
+            mPlusWarn:SetText(mbOwns
+                and L["Updates instantly, including in combat and Mythic+. Each tracked buff that is missing shows its own icon."]
+                or L["Does NOT work in Mythic+ keystones. In combat, results may be slightly delayed."])
+            group:AddWidget(mPlusWarn, 60)
+
+
+            if not tools2.hoistToggle then
+                local missingBuffEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Missing Buff Icon"], db, "missingBuffIconEnabled", function()
+                    tools2.refreshStates()
+                    refreshMissing()
+                end), 30)
+                missingBuffEnable.keepEnabled = true
+            end
+            group.disableChildrenOn = HideMissingBuffOptions
+            local mbAutoDetect = group:AddWidget(GUI:CreateCheckbox(parent, L["Auto-detect (your class's buff)"], db, "missingBuffClassDetection", function()
+
+
+
+
+                tools2.refreshStates()
+                refreshMissing()
+            end), 30)
+            mbAutoDetect.tooltip = L["Watches whichever raid buff your own class provides, and follows you when you change character. Turn it off to pick the buffs to watch by hand below."]
+            local mbHideFromBar = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Raid Buffs from Buff Bar"], db, "missingBuffHideFromBar", function()
+
+
+                refreshMissing()
+                DF:UpdateAllAuras()
+            end), 30)
+            mbHideFromBar.tooltip = L["Stops the raid buffs tracked here from also taking up a slot in the normal buff row, so the missing-buff icon is the only place they appear."]
+
+
+
+        end
+
+
+
+        local function MissingSettingsSummary(d)
+            if not d then return "" end
+            local parts = {}
+            if d.missingBuffClassDetection then parts[#parts + 1] = L["Auto-detect (your class's buff)"] end
+            if d.missingBuffHideFromBar then parts[#parts + 1] = L["Hide Raid Buffs from Buff Bar"] end
+            return Join(parts)
+        end
+
+        tools.DeferCard("missingbuffs_settings", function()
+
+
+
+
+            local band = OpenSection(L["Settings"], "missingbuffs_settings", 1, MissingSettingsSummary)
+            BuildMissingSettingsGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+        local function BuildMissingBuffsToCheckGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["When auto-detect is OFF, select which raid buffs to monitor manually."], 250), 35)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Arcane Intellect (Mage)"], db, "missingBuffCheckIntellect", function()
+                refreshMissing()
+            end), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Power Word: Fortitude (Priest)"], db, "missingBuffCheckStamina", function()
+                refreshMissing()
+            end), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Battle Shout (Warrior)"], db, "missingBuffCheckAttackPower", function()
+                refreshMissing()
+            end), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Mark of the Wild (Druid)"], db, "missingBuffCheckVersatility", function()
+                refreshMissing()
+            end), 30)
+
+
+            if not DF.IS_FOREVER then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Skyfury (Shaman)"], db, "missingBuffCheckSkyfury", function()
+                    refreshMissing()
+                end), 30)
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Blessing of the Bronze (Evoker)"], db, "missingBuffCheckBronze", function()
+                    refreshMissing()
+                end), 30)
+            end
+            group.disableChildrenOn = HideMissingBuffOptions
+        end
+
+
+
+
+
+        local MISSING_BUFF_KEYS = {
+            "missingBuffCheckIntellect", "missingBuffCheckStamina",
+            "missingBuffCheckAttackPower", "missingBuffCheckVersatility",
+            "missingBuffCheckSkyfury", "missingBuffCheckBronze",
+        }
+        if DF.IS_FOREVER then
+            MISSING_BUFF_KEYS[6], MISSING_BUFF_KEYS[5] = nil, nil
+        end
+
+
+
+        local function MissingBuffsToCheckSummary(d)
+            if not d then return "" end
+            local on = 0
+            for _, k in ipairs(MISSING_BUFF_KEYS) do
+                if d[k] then on = on + 1 end
+            end
+            return format("%d/%d", on, #MISSING_BUFF_KEYS)
+        end
+
+        tools.DeferCard("missingbuffs_buffs", function()
+
+
+
+
+
+            local band = OpenSection(L["Buffs to Check (Manual Mode)"], "missingbuffs_buffs", 1, MissingBuffsToCheckSummary,
+                MissingOffRow, HideManualBuffVariant)
+            BuildMissingBuffsToCheckGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildMissingAppearanceGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideMissingBuffOptions
+            group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 12, 48, 1, db, "missingBuffIconSize", function()
+                refreshMissing()
+            end, function() DF:LightweightUpdateMissingBuff() end, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 3.0, 0.1, db, "missingBuffIconScale", function()
+                refreshMissing()
+            end, function() DF:LightweightUpdateMissingBuff() end, true), 55)
+            group:AddWidget(GUI:SetFrameLevelTooltip(GUI:CreateSlider(parent, L["Frame Level"], 0, 100, 1, db, "missingBuffIconFrameLevel", function()
+                refreshMissing()
+            end, function() DF:LightweightUpdateFrameLevel("missingBuff") end, true)), 55)
+        end
+
+
+
+
+
+        local function MissingAppearanceSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.missingBuffIconSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local scale = tonumber(d.missingBuffIconScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("missingbuffs_appearance", function()
+
+            local band = OpenSection(L["Icon Style"], "missingbuffs_appearance", 2, MissingAppearanceSummary, MissingOffRow, nil,
+                BuildMissingAppearanceGroup)
+            BuildMissingAppearanceGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+        local function BuildMissingPositionGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideMissingBuffOptions
+            group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "missingBuffIconAnchor", function()
+                refreshMissing()
+            end), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 1, db, "missingBuffIconX", function()
+                refreshMissing()
+            end, function() DF:LightweightUpdateMissingBuff() end, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 1, db, "missingBuffIconY", function()
+                refreshMissing()
+            end, function() DF:LightweightUpdateMissingBuff() end, true), 55)
+        end
+
+        local function MissingPositionSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.missingBuffIconAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local x, y = tonumber(d.missingBuffIconX) or 0, tonumber(d.missingBuffIconY) or 0
+            if x ~= 0 or y ~= 0 then parts[#parts + 1] = format("%d, %d", x, y) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("missingbuffs_position", function()
+
+            local band = OpenSection(L["Position"], "missingbuffs_position", 1, MissingPositionSummary, MissingOffRow, nil,
+                BuildMissingPositionGroup)
+            BuildMissingPositionGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildMissingBorderGroup(tools2)
+            GUI:CreateBorderControls(tools2.group, db, "missingBuffIcon", {
+                parent       = tools2.parent,
+                include      = { alpha = true, inset = true, offset = true, blendMode = true,
+                                 gradient = true, shadow = true, animate = true,
+                                 classColor = true, roleColor = true },
+                fullUpdate   = function() refreshMissing() end,
+                lightUpdate  = function() DF:LightweightUpdateMissingBuff() end,
+                lightColors  = function() DF:LightweightUpdateMissingBuffBorderColor() end,
+                refreshStates = tools2.refreshStates,
+                sizeMin = 0, sizeMax = 6, sizeStep = 1,
+                noShowToggle = tools2.hoistToggle or nil,
+            })
+
+
+
+            tools2.group.disableChildrenOn = HideMissingBuffOptions
+        end
+
+
+
+        local function MissingBorderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.missingBuffIconBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.missingBuffIconBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.missingBuffIconBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+        tools.DeferCard("missingbuffs_border", function()
+
+
+
+
+
+
+            local band = OpenSection(L["Border"], "missingbuffs_border", 2, MissingBorderSummary, MissingOffRow, nil,
+                BuildMissingBorderGroup, {
+                    db = db, key = "missingBuffIconShowBorder", label = L["Show Border"],
+                    isOn = function(d) return d.missingBuffIconShowBorder ~= false end,
+                    disableOn = MissingOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        refreshMissing()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildMissingBorderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        Add(tools.SectionControls(self.child), 24, "both")
+        tools.MountCardGroups(Add, {
+            { label = L["Content"], col = 1, keys = {
+                "missingbuffs_settings", "missingbuffs_buffs",
+            } },
+            { label = L["Layout"], col = 1, keys = {
+                "missingbuffs_position",
+            } },
+            { label = L["Appearance"], col = 2, keys = {
+                "missingbuffs_appearance", "missingbuffs_border",
+            } },
+        })
+
+
+        AddSpace(GUI.Space.block, "both")
+        Add(GUI:CreateSeeAlso(self.child, {
+            {pageId = "auras_buffs", label = L["Buff Bar"]},
+        }), 30, "both")
+    end)
+    
+
+    local pageDefensiveIcon = CreateSubTab("auras", "auras_defensiveicon", L["Defensive Icon"])
+
+
+
+
+
+
+    BuildPage(pageDefensiveIcon, function(self, db, Add, AddSpace, AddSyncPoint)
+
+
+
+
+
+
+        Add(CreateCopyButton(self.child, {"defensiveIcon", "defensiveFilterSelection", "defensiveSortOrder", "defensiveDurationBar", "defensiveBar"}, L["Defensive Icon"], "auras_defensiveicon"), 25, 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tools = GUI:CreatePopoutPageTools(self)
+
+
+
+
+
+
+        local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+            return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                { twoTrack = true, quietLabels = true, collapsed = true })
+        end
+
+        local function CloseSection(band)
+            tools.CloseSection(Add, band)
+        end
+
+
+
+
+
+
+
+
+
+
+        local anchorOptions = {
+            CENTER= L["Center"], TOP= L["Top"], BOTTOM= L["Bottom"], LEFT= L["Left"], RIGHT= L["Right"],
+            TOPLEFT= L["Top Left"], TOPRIGHT= L["Top Right"], BOTTOMLEFT= L["Bottom Left"], BOTTOMRIGHT= L["Bottom Right"],
+        }
+
+        local defSortOptions = {
+            DEFAULT = L["Default (Slot Order)"],
+            TIME = L["Most Urgent"],
+            EXTERNALS = L["Externals First"],
+        }
+
+
+        local defDurFormatOptions = { NUMBER = L["Standard"], SHORT = L["Units"],
+            TIMER = L["Timer"], PERCENT = L["Percent"],
+            _order = { "NUMBER", "SHORT", "TIMER", "PERCENT" } }
+        local defBarPositionOptions = { BOTTOM = L["Bottom"], TOP = L["Top"] }
+
+        local R = DF.FilterRegistry
+
+
+        local function HideDefensiveIconOptions(d)
+            return not d.defensiveIconEnabled
+        end
+
+
+
+
+
+
+
+
+        local function NoFactoryRow(d) return not DF:FactoryOwnsDefensiveRow(d) end
+
+
+
+
+        local function ApplyDefensive()
+            if DF.UpdateAllDefensiveBars then DF:UpdateAllDefensiveBars() end
+        end
+        local function DefBarChanged()
+            if DF.UpdateAllDefensiveBars then DF:UpdateAllDefensiveBars() end
+        end
+
+
+
+
+        local function DefensiveFilterChanged()
+            if DF.RebuildDirectFilterStrings then
+                DF:RebuildDirectFilterStrings()
+            end
+            if DF.InvalidateAuraLayout then
+                DF:InvalidateAuraLayout()
+            end
+        end
+
+
+
+
+
+
+
+
+        local function DefensiveOffRow(d) return not (d or db).defensiveIconEnabled end
+
+
+
+
+        local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+        local function BuildDefensiveSettingsGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows an icon when party members have a defensive cooldown active (Pain Suppression, Ironbark, etc.)."], 250), 45)
+
+            if not tools2.hoistToggle then
+                local defensiveEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Defensive Icon"], db, "defensiveIconEnabled", function()
+                    tools2.refreshStates()
+                    ApplyDefensive()
+                end), 30)
+                defensiveEnable.keepEnabled = true
+            end
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Cooldown Swipe"], db, "defensiveIconHideSwipe", function()
+                ApplyDefensive()
+            end), 30)
+        end
+
+
+
+        local function DefensiveSettingsSummary(d)
+            if not d then return "" end
+            if not d.defensiveIconEnabled then return L["Off"] end
+            if not d.defensiveIconHideSwipe then return L["On"] end
+            return format("%s \194\183 %s", L["On"], L["Hide Cooldown Swipe"])
+        end
+
+        tools.DeferCard("defensiveicon_settings", function()
+
+
+
+
+            local band = OpenSection(L["Settings"], "defensiveicon_settings", 1, DefensiveSettingsSummary)
+            BuildDefensiveSettingsGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildDefensiveFilterGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+
+
+
+
+            group:AddWidget(GUI:CreateLabel(parent,
+                "|cff888888" .. L["Selected filters are combined — a buff matching any of them is shown."] .. "|r", 250), 35)
+
+            local function SelectionCheckbox(labelText, getSel, setSel)
+                return group:AddWidget(GUI:CreateCheckbox(parent, labelText, nil, nil, DefensiveFilterChanged, getSel, setSel), 30)
+            end
+
+            for _, cat in ipairs(R.Categories) do
+                local key = cat.key
+                local enabled, total = R:PresetCounts(key)
+                local counts = R:IsPresetModified(key)
+                    and format("(%d/%d, %s)", enabled, total, L["Modified"])
+                    or  format("(%d/%d)", enabled, total)
+                SelectionCheckbox(format("%s |cff888888%s|r", L[cat.name], counts),
+                    function() return db.defensiveFilterSelection.presets[key] or false end,
+                    function(v) db.defensiveFilterSelection.presets[key] = v or nil end)
+            end
+
+
+            local sortedCustoms = {}
+            for cfId in pairs(R:ReadStore().customFilters) do
+                sortedCustoms[#sortedCustoms + 1] = cfId
+            end
+            table.sort(sortedCustoms, function(a, b)
+                local fa, fb = R:GetCustomFilter(a), R:GetCustomFilter(b)
+                local na, nb = (fa and fa.name or ""), (fb and fb.name or "")
+                if na ~= nb then return na < nb end
+                return a < b
+            end)
+            for _, cfId in ipairs(sortedCustoms) do
+                local f = R:GetCustomFilter(cfId)
+                SelectionCheckbox(format("%s |c%s(%s)|r", f.name or cfId, GUI:ToneHex("info"), L["Custom"]),
+                    function() return db.defensiveFilterSelection.customs[cfId] or false end,
+                    function(v) db.defensiveFilterSelection.customs[cfId] = v or nil end)
+            end
+
+
+            SelectionCheckbox(L["Uncategorised Buffs"],
+                function() return db.defensiveFilterSelection.uncategorised end,
+                function(v) db.defensiveFilterSelection.uncategorised = v and true or false end)
+
+
+
+
+
+
+            local defManage = group:AddWidget(GUI:CreateButton(parent, L["Manage Filters"], 140, 22, function()
+                if GUI.SelectTab and GUI.Pages and GUI.Pages["auras_filterdesigner"] then
+                    GUI.SelectTab("auras_filterdesigner")
+                end
+            end), 30)
+            defManage.disableOn = function() return not (GUI.Pages and GUI.Pages["auras_filterdesigner"]) end
+        end
+
+
+
+
+
+
+
+
+
+
+        local function RegistrySignature()
+            local parts = {}
+            for _, cat in ipairs(R.Categories) do
+                local enabled, total = R:PresetCounts(cat.key)
+                parts[#parts + 1] = format("%s:%d/%d%s", cat.key, enabled, total,
+                    R:IsPresetModified(cat.key) and "*" or "")
+            end
+            for cfId, f in pairs(R:ReadStore().customFilters) do
+                parts[#parts + 1] = cfId .. "=" .. (f.name or "")
+            end
+            table.sort(parts)
+            return table.concat(parts, ";")
+        end
+
+
+
+
+        local function DefensiveFilterSummary(d)
+            if not d then return "" end
+            local sel = d.defensiveFilterSelection or {}
+            local presets, customs = sel.presets or {}, sel.customs or {}
+            local on, total = 0, #R.Categories + 1
+            for _, cat in ipairs(R.Categories) do
+                if presets[cat.key] then on = on + 1 end
+            end
+            for cfId in pairs(R:ReadStore().customFilters) do
+                total = total + 1
+                if customs[cfId] then on = on + 1 end
+            end
+            if sel.uncategorised then on = on + 1 end
+            return format("%d/%d", on, total)
+        end
+
+
+        local function BuildDefensiveLayoutGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Controls how multiple defensive icons are arranged."], 250), 45)
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+            group:AddWidget(GUI:CreateGrowthControl(parent, db, "defensiveBarGrowth", function()
+                ApplyDefensive()
+            end), 155)
+            group:AddWidget(GUI:CreateSlider(parent, L["Max Icons"], 1, 5, 1, db, "defensiveBarMax", function()
+                ApplyDefensive()
+            end, nil, true), 55)
+
+            local defSortDrop = group:AddWidget(GUI:CreateDropdown(parent, L["Sort Order"], defSortOptions, db, "defensiveSortOrder", function()
+                ApplyDefensive()
+            end), 55)
+            defSortDrop.hideOn = NoFactoryRow
+            defSortDrop.tooltip = L["Externals First: defensives cast on this player by others show first, their own last. Most Urgent: soonest to expire first."]
+
+            local defWrap = group:AddWidget(GUI:CreateSlider(parent, L["Icons Per Row"], 1, 5, 1, db, "defensiveBarWrap", function()
+                ApplyDefensive()
+            end, nil, true), 55)
+
+
+
+
+
+
+
+
+
+            defWrap.disableOn = function(d)
+                local g = d.defensiveBarGrowth or ""
+
+                return DF:FactoryOwnsDefensiveRow(d) and (g:sub(1, 2) == "UP" or g:sub(1, 4) == "DOWN"
+                    or g == "CENTER_LEFT" or g == "CENTER_RIGHT")
+            end
+
+            group:AddWidget(GUI:CreateSlider(parent, L["Spacing"], -10, 10, 1, db, "defensiveBarSpacing", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateDefensiveIcons() end, true), 55)
+        end
+
+
+
+
+        local function DefensiveLayoutSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local n = tonumber(d.defensiveBarMax)
+            if n then parts[#parts + 1] = format("%s %d", L["Max Icons"], n) end
+            local sort = defSortOptions[d.defensiveSortOrder]
+            if sort and not NoFactoryRow(d) then parts[#parts + 1] = sort end
+            return Join(parts)
+        end
+
+
+        local function BuildDefensiveAppearanceGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+            group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 12, 48, 1, db, "defensiveIconSize", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateDefensiveIcons() end, true), 55)
+
+            group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 4.0, 0.1, db, "defensiveIconScale", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateDefensiveIcons() end, true), 55)
+
+            group:AddWidget(GUI:SetFrameLevelTooltip(GUI:CreateSlider(parent, L["Frame Level"], 0, 100, 1, db, "defensiveIconFrameLevel", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateFrameLevel("defensive") end, true)), 55)
+        end
+
+
+
+
+        local function DefensiveAppearanceSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.defensiveIconSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local scale = tonumber(d.defensiveIconScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+
+        local function BuildDefensivePositionGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+            group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, db, "defensiveIconAnchor", function()
+                ApplyDefensive()
+            end), 55)
+
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -100, 100, 1, db, "defensiveIconX", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateDefensiveIcons() end, true), 55)
+
+            group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -100, 100, 1, db, "defensiveIconY", function()
+                ApplyDefensive()
+            end, function() DF:LightweightUpdateDefensiveIcons() end, true), 55)
+        end
+
+        local function DefensivePositionSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.defensiveIconAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local x, y = tonumber(d.defensiveIconX) or 0, tonumber(d.defensiveIconY) or 0
+            if x ~= 0 or y ~= 0 then parts[#parts + 1] = format("%d, %d", x, y) end
+            return Join(parts)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildDefensiveBorderGroup(tools2)
+            GUI:CreateBorderControls(tools2.group, db, "defensiveIcon", {
+                parent       = tools2.parent,
+
+
+
+
+
+
+                include      = { inset = true, offset = true, blendMode = true,
+                                 gradient = true, shadow = true, alpha = true,
+                                 classColor = true, roleColor = true, animate = true },
+                animIntroInert = true,
+                fullUpdate   = function() ApplyDefensive() end,
+                lightUpdate  = function() DF:LightweightUpdateDefensiveIcons() end,
+                lightColors  = function() DF:LightweightUpdateDefensiveIconColors() end,
+                refreshStates = tools2.refreshStates,
+                noShowToggle = tools2.hoistToggle or nil,
+            })
+
+
+
+            tools2.group.disableChildrenOn = HideDefensiveIconOptions
+        end
+
+
+
+        local function DefensiveBorderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.defensiveIconBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.defensiveIconBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.defensiveIconBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            local anim = d.defensiveIconBorderAnimationType
+            if anim and anim ~= "NONE" then parts[#parts + 1] = GUI:AnimationTypeNames()[anim] end
+            return Join(parts)
+        end
+
+
+
+
+
+        local function HideDefensiveDurationOptions(d)
+            return not d.defensiveIconShowDuration
+        end
+
+        local function BuildDefensiveDurationGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group.disableChildrenOn = HideDefensiveIconOptions
+
+            if not tools2.hoistToggle then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], db, "defensiveIconShowDuration", function()
+                    tools2.refreshStates()
+                    ApplyDefensive()
+                end), 30)
+            end
+
+
+
+            local defDurFormat = GUI:CreateDurationFormatControls(parent, group, defDurFormatOptions, db, "defensiveIconDurationFormat", function() DF:InvalidateAuraLayout(); DF:UpdateAllFrames() end)
+            defDurFormat.hideOn = HideDefensiveDurationOptions
+
+
+
+
+            GUI:CreateTextControls(group, db, "defensiveIconDuration", {
+                parent     = parent,
+                include    = { color = true },
+                colorLabel = L["Duration Color"],
+                hideOn     = HideDefensiveDurationOptions,
+                colorDisableOn = function(d) return d.defensiveIconDurationColorByTime end,
+                onChange   = function() ApplyDefensive() end,
+                onDrag     = function() DF:LightweightUpdateDefensiveIcons() end,
+            })
+
+            local diDurColorByTime = group:AddWidget(GUI:CreateCheckbox(parent, L["Color by Time Remaining"], db, "defensiveIconDurationColorByTime", function()
+                tools2.refreshStates()
+                ApplyDefensive()
+            end), 30)
+            diDurColorByTime.hideOn = HideDefensiveDurationOptions
+            local diColorsLink = AddColorsPageLink(group, parent)
+            diColorsLink.hideOn = HideDefensiveDurationOptions
+
+            local diDurHidePerm = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Duration on Permanent Auras"], db, "defensiveIconDurationHideOnPermanent", function()
+                ApplyDefensive()
+            end), 30)
+            diDurHidePerm.hideOn = HideDefensiveDurationOptions
+        end
+
+
+
+
+        local function DefensiveDurationSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local fmt = defDurFormatOptions[d.defensiveIconDurationFormat]
+            if fmt then parts[#parts + 1] = fmt end
+            if d.defensiveIconDurationColorByTime then parts[#parts + 1] = L["Color by Time Remaining"] end
+            return Join(parts)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildDefensiveStackGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            GUI:CreateTextControls(group, db, "defensiveIconStack", {
+                parent     = parent,
+                include    = { color = true },
+                colorLabel = L["Stack Text Color"],
+                onChange   = function() ApplyDefensive() end,
+                onDrag     = function() DF:LightweightUpdateDefensiveIcons() end,
+            })
+
+            group.disableChildrenOn = HideDefensiveIconOptions
+        end
+
+
+
+
+        local function DefensiveStackSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local anchor = anchorOptions[d.defensiveIconStackAnchor]
+            if anchor then parts[#parts + 1] = anchor end
+            local scale = tonumber(d.defensiveIconStackScale)
+            if scale and scale ~= 1 then parts[#parts + 1] = format("%s %.2f", L["Scale"], scale) end
+            return Join(parts)
+        end
+
+
+
+
+        local function BuildDefensiveDurationBarGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows a bar on each icon that drains with the aura's remaining time."], 250), 30)
+            if not tools2.hoistToggle then
+                local defBarEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Duration Bar"], db, "defensiveDurationBarEnabled", function()
+                    tools2.refreshStates()
+                    DefBarChanged()
+                end), 30)
+                defBarEnable.keepEnabled = true
+                defBarEnable.disableOn = HideDefensiveIconOptions
+            end
+            group.disableChildrenOn = function(d) return not d.defensiveIconEnabled or not d.defensiveDurationBarEnabled end
+            group:AddWidget(GUI:CreateDropdown(parent, L["Position"], defBarPositionOptions, db, "defensiveDurationBarPosition", DefBarChanged), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Height"], 1, 12, 1, db, "defensiveDurationBarHeight", nil, DefBarChanged, true), 55)
+            group:AddWidget(GUI:CreateSlider(parent, L["Gap"], 0, 10, 1, db, "defensiveDurationBarGap", nil, DefBarChanged, true), 55)
+            group:AddWidget(GUI:CreateDropdown(parent, L["Color Mode"], DF:GetDurationBarColorModes(), db, "defensiveDurationBarColorMode", function()
+                tools2.refreshStates()
+                DefBarChanged()
+            end), 55)
+            local defBarTex = group:AddWidget(GUI:CreateTextureDropdown(parent, L["Texture"], db, "defensiveDurationBarTexture", DefBarChanged), 55)
+            local defBarCol = group:AddWidget(GUI:CreateColorPicker(parent, L["Bar Color"], db, "defensiveDurationBarColor", true, DefBarChanged), 30)
+
+
+            defBarTex.disableOn = function(d) return DF:IsDurationBarCurveMode(d.defensiveDurationBarColorMode) end
+            defBarCol.disableOn = defBarTex.disableOn
+            group:AddWidget(GUI:CreateColorPicker(parent, L["Background Color"], db, "defensiveDurationBarBGColor", true, DefBarChanged), 30)
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Reverse Fill"], db, "defensiveDurationBarReverseFill", DefBarChanged), 30)
+        end
+
+        local function DefensiveDurationBarSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local pos = defBarPositionOptions[d.defensiveDurationBarPosition]
+            if pos then parts[#parts + 1] = pos end
+            local h = tonumber(d.defensiveDurationBarHeight)
+            if h then parts[#parts + 1] = format("%dpx", math.floor(h)) end
+            local modes = DF:GetDurationBarColorModes()
+            local mode = modes and modes[d.defensiveDurationBarColorMode]
+            if mode then parts[#parts + 1] = mode end
+            return Join(parts)
+        end
+
+
+
+
+        tools.DeferCard("defensiveicon_filters", function()
+            local fband = OpenSection(L["Defensive Filters"], "defensiveicon_filters", 1, DefensiveFilterSummary, DefensiveOffRow)
+            BuildDefensiveFilterGroup({
+                group = fband, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(fband)
+        end)
+
+
+        tools.DeferCard("defensiveicon_layout", function()
+            local band = OpenSection(L["Layout"], "defensiveicon_layout", 2, DefensiveLayoutSummary, DefensiveOffRow, nil,
+                BuildDefensiveLayoutGroup)
+            BuildDefensiveLayoutGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+        tools.DeferCard("defensiveicon_appearance", function()
+            local band = OpenSection(L["Icon Style"], "defensiveicon_appearance", 2, DefensiveAppearanceSummary, DefensiveOffRow, nil,
+                BuildDefensiveAppearanceGroup)
+            BuildDefensiveAppearanceGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+        tools.DeferCard("defensiveicon_position", function()
+            local band = OpenSection(L["Position"], "defensiveicon_position", 2, DefensivePositionSummary, DefensiveOffRow, nil,
+                BuildDefensivePositionGroup)
+            BuildDefensivePositionGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+        tools.DeferCard("defensiveicon_border", function()
+
+
+
+
+
+            local band = OpenSection(L["Border"], "defensiveicon_border", 2, DefensiveBorderSummary, DefensiveOffRow, nil,
+                BuildDefensiveBorderGroup, {
+                    db = db, key = "defensiveIconShowBorder", label = L["Show Border"],
+                    isOn = function(d) return d.defensiveIconShowBorder ~= false end,
+                    disableOn = DefensiveOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ApplyDefensive()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDefensiveBorderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        self.dfDefFilterSignature = RegistrySignature()
+        if not self.dfDefFilterSigHooked then
+            self.dfDefFilterSigHooked = true
+            self:HookScript("OnShow", function(page)
+                if page.dfDefFilterSignature ~= RegistrySignature() then
+                    page:Invalidate()
+                end
+            end)
+        end
+
+        tools.DeferCard("defensiveicon_duration", function()
+
+
+
+
+
+            local band = OpenSection(L["Duration Text"], "defensiveicon_duration", 1, DefensiveDurationSummary, DefensiveOffRow, nil,
+                BuildDefensiveDurationGroup, {
+                    db = db, key = "defensiveIconShowDuration", label = L["Show Duration"],
+                    disableOn = DefensiveOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        ApplyDefensive()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDefensiveDurationGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+        tools.DeferCard("defensiveicon_stack", function()
+
+
+
+
+            local band = OpenSection(L["Stack Count"], "defensiveicon_stack", 1, DefensiveStackSummary, DefensiveOffRow, NoFactoryRow,
+                BuildDefensiveStackGroup)
+            BuildDefensiveStackGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+        end)
+
+        tools.DeferCard("defensiveicon_durationbar", function()
+
+
+
+
+
+            local band = OpenSection(L["Duration Bar"], "defensiveicon_durationbar", 2, DefensiveDurationBarSummary, DefensiveOffRow, NoFactoryRow,
+                BuildDefensiveDurationBarGroup, {
+                    db = db, key = "defensiveDurationBarEnabled", label = L["Enable Duration Bar"],
+                    disableOn = DefensiveOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        DefBarChanged()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildDefensiveDurationBarGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+        end)
+
+
+
+        Add(tools.SectionControls(self.child), 24, "both")
+        tools.MountCardGroups(Add, {
+            { label = L["Content"], col = 1, keys = {
+                "defensiveicon_settings", "defensiveicon_filters",
+            } },
+            { label = L["Layout"], col = 2, keys = {
+                "defensiveicon_layout", "defensiveicon_position",
+            } },
+            { label = L["Appearance"], col = 2, keys = {
+                "defensiveicon_appearance", "defensiveicon_border", "defensiveicon_durationbar",
+            } },
+            { label = L["Text"], col = 1, keys = {
+                "defensiveicon_duration", "defensiveicon_stack",
+            } },
+        })
+
+
+        AddSpace(GUI.Space.block, "both")
+        Add(GUI:CreateSeeAlso(self.child, {
+            {pageId = "auras_buffs", label = L["Buff Bar"]},
+            {pageId = "auras_debuffs", label = L["Debuff Bar"]},
+            {pageId = "auras_filterdesigner", label = L["Filter Designer"]},
+            {pageId = "general_integrations", label = L["Integrations"]},
+        }), 30, "both")
+    end)
+    
+
+
+
+    CreateCategory("indicators", L["Indicators"])
+
+
+
+
+
+
+
+    local pageTargetedList = CreateSubTab("indicators", "indicators_targetedlist", L["Targeted List"])
+    BuildPage(pageTargetedList, function(self, db, Add, AddSpace, AddSyncPoint)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local tools = GUI:CreatePopoutPageTools(self)
+
+
+            if GUI.SelectedMode == "raid" then
+                Add(GUI:CreateHeader(self.child, L["Targeted List"]), 40, "both")
+                Add(GUI:CreateLabel(self.child,
+                    L["Targeted List is a Party-only feature. Switch to Party mode to configure."],
+                    500, {r = 0.6, g = 0.6, b = 0.6}), 60, "both")
+                return
+            end
+
+
+            Add(CreateCopyButton(self.child, {"targetedList"}, L["Targeted List"], "indicators_targetedlist"), 25, 2)
+
+
+
+            local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+                return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                    { twoTrack = true, quietLabels = true })
+            end
+
+            local function CloseSection(band)
+                tools.CloseSection(Add, band)
+            end
+
+
+
+
+
+
+
+
+
+
+            local growthOptions = { UP = L["Up"], DOWN = L["Down"] }
+            local iconPosOptions = { LEFT = L["Left"], RIGHT = L["Right"] }
+            local stylePresetOptions = {
+                DEFAULT = L["Default"],
+                COMPACT = L["Compact"],
+                DETAILED = L["Detailed"],
+                MINIMAL = L["Minimal"],
+            }
+            local sortOptions = { NEWEST = L["Newest First"], OLDEST = L["Oldest First"], STATIC = L["Static (No Reorder)"] }
+
+
+
+
+            local textAnchorOptions = { LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
+            local textAlignOptions = { LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
+
+            local function HideTLOptions(d) return not d.targetedListEnabled end
+            local function HideIconOptions(d) return not d.targetedListEnabled or not d.targetedListShowIcon end
+            local function HideTargetNameOptions(d) return not d.targetedListEnabled or not d.targetedListShowTargetName end
+            local function HideSelfTargetOptions(d) return not d.targetedListEnabled or not d.targetedListSelfTargetColorEnabled end
+            local function HideHighlightOptions(d) return not d.targetedListEnabled or not d.targetedListHighlightImportant end
+            local function HideDurationPosOptions(d) return not d.targetedListEnabled or not d.targetedListShowDuration end
+
+
+
+
+            local function TLOffRow(d) return not (d or db).targetedListEnabled end
+
+            local function TargetedListUpdate()
+                if DF.UpdateTargetedListLayout then DF:UpdateTargetedListLayout() end
+            end
+
+
+
+
+
+            local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+            local function BuildTargetedListSettingsGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                group:AddWidget(GUI:CreateLabel(parent,
+                    L["Shows a bar when an enemy is casting a spell targeting a party/raid member."], 250), 35)
+                group:AddWidget(GUI:CreateLabel(parent,
+                    "|cff888888" .. L["To reposition: Unlock frames (/df unlock) and drag the mover."] .. "|r", 250), 30)
+
+                if not tools2.hoistToggle then
+                    group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Targeted List"], db, "targetedListEnabled", function()
+                        tools2.refreshStates()
+                        if DF.ToggleTargetedList then DF:ToggleTargetedList(db.targetedListEnabled) end
+
+
+                        if DF.UpdateAllTestTargetedList then DF:UpdateAllTestTargetedList() end
+                    end), 30)
+                end
+                local tlImportantOnly = group:AddWidget(GUI:CreateCheckbox(parent, L["Important Spells Only"], db, "targetedListImportantOnly", TargetedListUpdate), 30)
+                tlImportantOnly.disableOn = HideTLOptions
+                local tlHideOwn = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Casts Targeting You"], db, "targetedListHideOwnCasts", TargetedListUpdate), 30)
+                tlHideOwn.disableOn = HideTLOptions
+                local tlShowUntargeted = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Untargeted Casts"], db, "targetedListShowUntargeted", TargetedListUpdate), 30)
+                tlShowUntargeted.disableOn = HideTLOptions
+                local tlHideOOC = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Out-of-Combat Casts"], db, "targetedListHideOutOfCombat", TargetedListUpdate), 30)
+                tlHideOOC.disableOn = HideTLOptions
+                tlHideOOC.tooltip = L["Hides the ambient spells idle NPCs cast while standing around: casts with no target, from an enemy that is not in combat. Casts aimed at you or a group member always show, so the opening cast of a pull is never hidden."]
+
+
+
+
+
+
+
+
+
+
+
+                local tlOffscreen = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Offscreen Nameplates"], nil, nil, nil,
+                    function() return DF:GetNameplateOffscreen() end,
+                    function(val) DF:SetNameplateOffscreen(val) end), 30)
+                tlOffscreen.disableOn = HideTLOptions
+                tlOffscreen.tooltip = L["Changes the Blizzard game setting 'nameplateShowOffscreen', which decides whether enemies outside your view still get a nameplate. This feature spots casts by watching the game's enemy nameplates, so with the setting off an enemy casting behind you is missed until you turn to face it — even if you have it targeted. Note that this is a game setting, not a DandersFrames one: it applies to your whole account and changes the game's nameplates everywhere."]
+                local tlMaxBars = group:AddWidget(GUI:CreateSlider(parent, L["Max Bars"], 1, 20, 1, db, "targetedListMaxBars", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlMaxBars.disableOn = HideTLOptions
+            end
+
+
+
+
+
+            local function TargetedListSettingsSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local n = tonumber(d.targetedListMaxBars)
+                if n then parts[#parts + 1] = format("%s %d", L["Max Bars"], math.floor(n)) end
+                if d.targetedListImportantOnly then parts[#parts + 1] = L["Important Spells Only"] end
+                if d.targetedListHideOwnCasts then parts[#parts + 1] = L["Hide Casts Targeting You"] end
+                if d.targetedListHideOutOfCombat then parts[#parts + 1] = L["Hide Out-of-Combat Casts"] end
+                return Join(parts)
+            end
+
+
+
+            Add(tools.SectionControls(self.child), 24, "both")
+
+            Add(GUI:CreateHeader(self.child, L["Content"]), 40, 1)
+
+
+
+            local band = OpenSection(L["Settings"], "targetedlist_settings", 1, TargetedListSettingsSummary)
+            BuildTargetedListSettingsGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+            local function BuildTargetedListLayoutGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlW = group:AddWidget(GUI:CreateSlider(parent, L["Bar Width"], 120, 600, 1, db, "targetedListWidth", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlW.disableOn = HideTLOptions
+                local tlH = group:AddWidget(GUI:CreateSlider(parent, L["Bar Height"], 14, 48, 1, db, "targetedListHeight", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlH.disableOn = HideTLOptions
+                local tlSpace = group:AddWidget(GUI:CreateSlider(parent, L["Spacing"], 0, 10, 1, db, "targetedListSpacing", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlSpace.disableOn = HideTLOptions
+                local tlGrowth = group:AddWidget(GUI:CreateDropdown(parent, L["Growth Direction"], growthOptions, db, "targetedListGrowth", TargetedListUpdate), 55)
+                tlGrowth.disableOn = HideTLOptions
+                local tlSort = group:AddWidget(GUI:CreateDropdown(parent, L["Sort Order"], sortOptions, db, "targetedListSortOrder", TargetedListUpdate), 55)
+                tlSort.disableOn = HideTLOptions
+            end
+
+
+
+
+            local function TargetedListLayoutSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local w, h = tonumber(d.targetedListWidth), tonumber(d.targetedListHeight)
+                if w and h then parts[#parts + 1] = format("%d x %d", math.floor(w), math.floor(h)) end
+                local g = growthOptions[d.targetedListGrowth]
+                if g then parts[#parts + 1] = g end
+                local s = sortOptions[d.targetedListSortOrder]
+                if s then parts[#parts + 1] = s end
+                local sp = tonumber(d.targetedListSpacing)
+                if sp and sp ~= 0 then parts[#parts + 1] = format("%s %d", L["Spacing"], math.floor(sp)) end
+                return Join(parts)
+            end
+
+
+            Add(GUI:CreateHeader(self.child, L["Layout"]), 40, 1)
+            local band = OpenSection(L["Size & Spacing"], "targetedlist_layout", 1, TargetedListLayoutSummary, TLOffRow, nil,
+                BuildTargetedListLayoutGroup)
+            BuildTargetedListLayoutGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local function TargetedListPresetChanged(tools2)
+                if DF.ApplyTargetedListPreset then
+                    DF:ApplyTargetedListPreset(db.targetedListStylePreset)
+                end
+                if not tools2.popout then
+                    for _, w in ipairs(self.children or {}) do
+                        if w.RefreshChildValues then w:RefreshChildValues() end
+                    end
+                end
+                tools.ReflowMounted(true)
+                self:RefreshStates()
+                if GUI.RefreshAllOverrideIndicators then
+                    GUI.RefreshAllOverrideIndicators()
+                end
+                TargetedListUpdate()
+            end
+
+            local function BuildTargetedListPresetGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlPreset = group:AddWidget(GUI:CreateDropdown(parent, L["Bar Style"], stylePresetOptions, db, "targetedListStylePreset", function()
+                    TargetedListPresetChanged(tools2)
+                end), 55)
+                tlPreset.disableOn = HideTLOptions
+                local tlTexture = group:AddWidget(GUI:CreateTextureDropdown(parent, L["Texture"], db, "targetedListTexture", TargetedListUpdate), 55)
+                tlTexture.disableOn = HideTLOptions
+                local tlBgAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Background Alpha"], 0, 1, 0.05, db, "targetedListBackgroundAlpha", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlBgAlpha.disableOn = HideTLOptions
+            end
+
+
+
+            local function TargetedListPresetSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local p = stylePresetOptions[d.targetedListStylePreset]
+                if p then parts[#parts + 1] = p end
+                local t = d.targetedListTexture
+                if type(t) == "string" and t ~= "" then parts[#parts + 1] = t end
+                local a = tonumber(d.targetedListBackgroundAlpha)
+                if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+                return Join(parts)
+            end
+
+
+
+            Add(GUI:CreateHeader(self.child, L["Appearance"]), 40, 1)
+            local band = OpenSection(L["Bar Style"], "targetedlist_barstyle", 1, TargetedListPresetSummary, TLOffRow, nil,
+                BuildTargetedListPresetGroup)
+            BuildTargetedListPresetGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+            local function BuildTargetedListColorGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlInterColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Interruptible Color"], db, "targetedListInterruptibleColor", true, TargetedListUpdate, function() if DF.LightweightUpdateTargetedListBarColor then DF:LightweightUpdateTargetedListBarColor() end end, true), 35)
+                tlInterColor.disableOn = HideTLOptions
+                local tlUninterColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Uninterruptible Color"], db, "targetedListUninterruptibleColor", true, TargetedListUpdate, function() if DF.LightweightUpdateTargetedListBarColor then DF:LightweightUpdateTargetedListBarColor() end end, true), 35)
+                tlUninterColor.disableOn = HideTLOptions
+                local tlSelfTargetEnabled = group:AddWidget(GUI:CreateCheckbox(parent, L["Self-Target Color"], db, "targetedListSelfTargetColorEnabled", function()
+                    tools2.refreshStates()
+                    TargetedListUpdate()
+                end), 30)
+                tlSelfTargetEnabled.disableOn = HideTLOptions
+                tlSelfTargetEnabled.tooltip = L["Highlight the bar when the enemy is casting at you."]
+                local tlSelfTargetColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Self-Target Color"], db, "targetedListSelfTargetColor", true, TargetedListUpdate, nil, true), 35)
+                tlSelfTargetColor.disableOn = HideSelfTargetOptions
+                local tlHighlight = group:AddWidget(GUI:CreateCheckbox(parent, L["Highlight Important Spells"], db, "targetedListHighlightImportant", function()
+                    tools2.refreshStates()
+                    TargetedListUpdate()
+                end), 30)
+                tlHighlight.disableOn = HideTLOptions
+                local tlHighlightColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Highlight Color"], db, "targetedListHighlightColor", true, TargetedListUpdate, function() if DF.LightweightUpdateTargetedListHighlightColor then DF:LightweightUpdateTargetedListHighlightColor() end end, true), 35)
+                tlHighlightColor.disableOn = HideHighlightOptions
+
+
+
+
+
+
+
+                local tlResetColors = group:AddWidget(GUI:CreateButton(parent, L["Reset Colors to Default"], 200, 24, function()
+                    db.targetedListInterruptibleColor = {r = 1, g = 0.494, b = 0.137, a = 1}
+                    db.targetedListUninterruptibleColor = {r = 0.8, g = 0.302, b = 0.302, a = 1}
+                    db.targetedListSelfTargetColor = {r = 0.02, g = 0.776, b = 0.4, a = 0.2}
+                    db.targetedListHighlightColor = {r = 1, g = 0.8, b = 0, a = 1}
+                    db.targetedListBorderColor = {r = 0.18, g = 0.18, b = 0.18, a = 1}
+
+                    if tlInterColor.UpdateSwatch then tlInterColor:UpdateSwatch() end
+                    if tlUninterColor.UpdateSwatch then tlUninterColor:UpdateSwatch() end
+                    if tlSelfTargetColor.UpdateSwatch then tlSelfTargetColor:UpdateSwatch() end
+                    if tlHighlightColor.UpdateSwatch then tlHighlightColor:UpdateSwatch() end
+                    TargetedListUpdate()
+                    tools2.refreshStates()
+                end), 30)
+                tlResetColors.disableOn = HideTLOptions
+            end
+
+
+
+            local function TargetedListColorSummary(d)
+                if not d then return "" end
+                local parts = {}
+                if d.targetedListSelfTargetColorEnabled then parts[#parts + 1] = L["Self-Target Color"] end
+                if d.targetedListHighlightImportant then parts[#parts + 1] = L["Highlight Important Spells"] end
+                return Join(parts)
+            end
+
+
+
+
+            local band = OpenSection(L["Bar Color"], "targetedlist_barcolor", 1, TargetedListColorSummary, TLOffRow, nil,
+                BuildTargetedListColorGroup)
+            BuildTargetedListColorGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            local function BuildTargetedListBorderGroup(tools2)
+                GUI:CreateBorderControls(tools2.group, db, "targetedList", {
+                    parent       = tools2.parent,
+                    include      = { alpha = true, inset = true, blendMode = true,
+                                     gradient = true, shadow = true },
+                    fullUpdate   = TargetedListUpdate,
+                    lightUpdate  = TargetedListUpdate,
+                    lightColors  = function() if DF.LightweightUpdateTargetedListBorderColor then DF:LightweightUpdateTargetedListBorderColor() end end,
+                    refreshStates = tools2.refreshStates,
+                    sizeMin = 1, sizeMax = 6, sizeStep = 1,
+
+
+
+                    disableWhen  = HideTLOptions,
+                    noShowToggle = tools2.hoistToggle or nil,
+                })
+            end
+
+
+
+            local function TargetedListBorderSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local size = tonumber(d.targetedListBorderSize)
+                if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+                local style = d.targetedListBorderStyle
+                parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                                 or (style == "TEXTURE" and L["Texture"])
+                                 or L["Solid"]
+                local c = d.targetedListBorderColor
+                local a = type(c) == "table" and tonumber(c.a) or nil
+                if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+                return Join(parts)
+            end
+
+
+
+
+
+
+
+            local band = OpenSection(L["Border"], "targetedlist_border", 1, TargetedListBorderSummary, TLOffRow, nil,
+                BuildTargetedListBorderGroup, {
+                    db = db, key = "targetedListShowBorder", label = L["Show Border"],
+                    isOn = function(d) return d.targetedListShowBorder ~= false end,
+                    disableOn = TLOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        TargetedListUpdate()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildTargetedListBorderGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+
+
+
+
+
+
+
+            local function BuildTargetedListTimingGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlFadeOut = group:AddWidget(GUI:CreateSlider(parent, L["Fade Out Duration"], 0, 1, 0.05, db, "targetedListFadeOutDuration", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlFadeOut.disableOn = HideTLOptions
+                local tlFlashDur = group:AddWidget(GUI:CreateSlider(parent, L["Interrupted Flash Duration"], 0, 2, 0.1, db, "targetedListInterruptedFlashDuration", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlFlashDur.disableOn = HideTLOptions
+            end
+
+
+
+            local function TargetedListTimingSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local flash = tonumber(d.targetedListInterruptedFlashDuration)
+                if flash then parts[#parts + 1] = format("%.1fs", flash) end
+                local fade = tonumber(d.targetedListFadeOutDuration)
+                if fade then parts[#parts + 1] = format("%.2fs", fade) end
+                return Join(parts)
+            end
+
+
+            local function BuildTargetedListIconGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+
+                if not tools2.hoistToggle then
+                    local tlShowIcon = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Icon"], db, "targetedListShowIcon", function()
+                        tools2.refreshStates()
+                        TargetedListUpdate()
+                    end), 30)
+                    tlShowIcon.disableOn = HideTLOptions
+                end
+                local tlIconPos = group:AddWidget(GUI:CreateDropdown(parent, L["Icon Position"], iconPosOptions, db, "targetedListIconPosition", TargetedListUpdate), 55)
+                tlIconPos.disableOn = HideIconOptions
+                local tlZoom = group:AddWidget(GUI:CreateCheckbox(parent, L["Zoom Icon"], db, "targetedListZoomIcon", TargetedListUpdate), 30)
+                tlZoom.disableOn = HideIconOptions
+            end
+
+
+            local function TargetedListIconSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local p = iconPosOptions[d.targetedListIconPosition]
+                if p then parts[#parts + 1] = p end
+                if d.targetedListZoomIcon then parts[#parts + 1] = L["Zoom Icon"] end
+                return Join(parts)
+            end
+
+
+
+
+            local band = OpenSection(L["Icon"], "targetedlist_icon", 1, TargetedListIconSummary, TLOffRow, nil,
+                BuildTargetedListIconGroup, {
+                    db = db, key = "targetedListShowIcon", label = L["Show Icon"],
+                    disableOn = TLOffRow,
+                    onChanged = function()
+                        self:RefreshStates()
+                        TargetedListUpdate()
+                        tools.ReflowMounted()
+                    end,
+                })
+            BuildTargetedListIconGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(band)
+
+
+
+
+
+            Add(GUI:CreateHeader(self.child, L["Effects"]), 40, 1)
+            local tband = OpenSection(L["Timing"], "targetedlist_timing", 1, TargetedListTimingSummary, TLOffRow)
+            BuildTargetedListTimingGroup({
+                group = tband, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(tband)
+
+
+            local function BuildTargetedListShowTextGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlShowSpellName = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Spell Name"], db, "targetedListShowSpellName", TargetedListUpdate), 30)
+                tlShowSpellName.disableOn = HideTLOptions
+                local tlShowTargetName = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Target Name"], db, "targetedListShowTargetName", function()
+                    tools2.refreshStates()
+                    TargetedListUpdate()
+                end), 30)
+                tlShowTargetName.disableOn = HideTLOptions
+                local tlShowDuration = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], db, "targetedListShowDuration", TargetedListUpdate), 30)
+                tlShowDuration.disableOn = HideTLOptions
+                local tlClassColor = group:AddWidget(GUI:CreateCheckbox(parent, L["Target Name Class Color"], db, "targetedListTargetNameClassColor", TargetedListUpdate), 30)
+                tlClassColor.disableOn = HideTargetNameOptions
+                local tlArrow = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Arrow Prefix"], db, "targetedListShowArrowPrefix", TargetedListUpdate), 30)
+                tlArrow.disableOn = HideTargetNameOptions
+                local tlArrowSuffix = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Arrow Suffix"], db, "targetedListShowArrowSuffix", TargetedListUpdate), 30)
+                tlArrowSuffix.disableOn = HideTargetNameOptions
+            end
+
+
+
+
+            local function TargetedListShowTextSummary(d)
+                if not d then return "" end
+                local parts = {}
+                if d.targetedListShowSpellName then parts[#parts + 1] = L["Show Spell Name"] end
+                if d.targetedListShowTargetName then parts[#parts + 1] = L["Show Target Name"] end
+                if d.targetedListShowDuration then parts[#parts + 1] = L["Show Duration"] end
+                return Join(parts)
+            end
+
+
+
+
+            Add(GUI:CreateHeader(self.child, L["Text"]), 40, 2)
+            local band = OpenSection(L["Show Text"], "targetedlist_showtext", 2, TargetedListShowTextSummary, TLOffRow)
+            BuildTargetedListShowTextGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+            local function BuildTargetedListFontGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlFont = group:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], db, "targetedListFont", TargetedListUpdate), 55)
+                tlFont.disableOn = HideTLOptions
+                local tlFontSize = group:AddWidget(GUI:CreateSlider(parent, L["Font Size"], 8, 24, 1, db, "targetedListFontSize", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlFontSize.disableOn = HideTLOptions
+                local tlFontOutline = group:AddWidget(GUI:CreateOutlineDropdown(parent, L["Outline"], db, "targetedListFontOutline", TargetedListUpdate), 55)
+                tlFontOutline.disableOn = HideTLOptions
+                local tlFontShadow = group:AddWidget(GUI:CreateShadowCheckbox(parent, L["Shadow"], db, "targetedListFontOutline", TargetedListUpdate), 30)
+                tlFontShadow.disableOn = HideTLOptions
+            end
+
+
+
+
+            local function TargetedListFontSummary(d)
+                if not d then return "" end
+                local parts = {}
+                local f = d.targetedListFont
+                if type(f) == "string" and f ~= "" then parts[#parts + 1] = f end
+                local s = tonumber(d.targetedListFontSize)
+                if s then parts[#parts + 1] = format("%dpx", math.floor(s)) end
+                return Join(parts)
+            end
+
+            local band = OpenSection(L["Text Font"], "targetedlist_font", 2, TargetedListFontSummary, TLOffRow, nil,
+                BuildTargetedListFontGroup)
+            BuildTargetedListFontGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+
+
+
+
+
+
+
+            local function TargetedTextSummary(d, prefix)
+                if not d then return "" end
+                local parts = {}
+                local fs = tonumber(d["targetedList" .. prefix .. "FontSize"])
+                if fs then parts[#parts + 1] = format("%dpx", math.floor(fs)) end
+                local a = textAnchorOptions[d["targetedList" .. prefix .. "Anchor"]]
+                if a then parts[#parts + 1] = a end
+                local x = tonumber(d["targetedList" .. prefix .. "X"]) or 0
+                local y = tonumber(d["targetedList" .. prefix .. "Y"]) or 0
+                if x ~= 0 or y ~= 0 then parts[#parts + 1] = format("%d, %d", x, y) end
+                return Join(parts)
+            end
+            local function TargetedListSpellNameSummary(d) return TargetedTextSummary(d, "SpellName") end
+            local function TargetedListTargetNameSummary(d) return TargetedTextSummary(d, "TargetName") end
+            local function TargetedListDurationPosSummary(d) return TargetedTextSummary(d, "Duration") end
+            local function TargetedListInterruptPosSummary(d) return TargetedTextSummary(d, "InterruptText") end
+
+            local function BuildTargetedListSpellNamePosGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlSNFontSize = group:AddWidget(GUI:CreateSlider(parent, L["Font Size"], 6, 24, 1, db, "targetedListSpellNameFontSize", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlSNFontSize.disableOn = HideTLOptions
+                local tlSNWidth = group:AddWidget(GUI:CreateSlider(parent, L["Max Text Width"], 0, 400, 1, db, "targetedListSpellNameWidth", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlSNWidth.disableOn = HideTLOptions
+                local tlSNAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], textAnchorOptions, db, "targetedListSpellNameAnchor", TargetedListUpdate), 55)
+                tlSNAnchor.disableOn = HideTLOptions
+                local tlSNAlign = group:AddWidget(GUI:CreateDropdown(parent, L["Alignment"], textAlignOptions, db, "targetedListSpellNameAlign", TargetedListUpdate), 55)
+                tlSNAlign.disableOn = HideTLOptions
+                local tlSNX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -500, 500, 1, db, "targetedListSpellNameX", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlSNX.disableOn = HideTLOptions
+                local tlSNY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -500, 500, 1, db, "targetedListSpellNameY", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlSNY.disableOn = HideTLOptions
+            end
+
+            local band = OpenSection(L["Spell Name Position"], "targetedlist_spellnamepos", 2, TargetedListSpellNameSummary, TLOffRow, nil,
+                BuildTargetedListSpellNamePosGroup)
+            BuildTargetedListSpellNamePosGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+            local function BuildTargetedListTargetNamePosGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlTNFontSize = group:AddWidget(GUI:CreateSlider(parent, L["Font Size"], 6, 24, 1, db, "targetedListTargetNameFontSize", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlTNFontSize.disableOn = HideTargetNameOptions
+                local tlTNWidth = group:AddWidget(GUI:CreateSlider(parent, L["Max Text Width"], 0, 400, 1, db, "targetedListTargetNameWidth", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlTNWidth.disableOn = HideTargetNameOptions
+                local tlTNAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], textAnchorOptions, db, "targetedListTargetNameAnchor", TargetedListUpdate), 55)
+                tlTNAnchor.disableOn = HideTargetNameOptions
+                local tlTNAlign = group:AddWidget(GUI:CreateDropdown(parent, L["Alignment"], textAlignOptions, db, "targetedListTargetNameAlign", TargetedListUpdate), 55)
+                tlTNAlign.disableOn = HideTargetNameOptions
+                local tlTNX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -500, 500, 1, db, "targetedListTargetNameX", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlTNX.disableOn = HideTargetNameOptions
+                local tlTNY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -500, 500, 1, db, "targetedListTargetNameY", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlTNY.disableOn = HideTargetNameOptions
+            end
+
+
+
+
+            local band = OpenSection(L["Target Name Position"], "targetedlist_targetnamepos", 2, TargetedListTargetNameSummary, TLOffRow, nil,
+                BuildTargetedListTargetNamePosGroup)
+            BuildTargetedListTargetNamePosGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+            local function BuildTargetedListDurationPosGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlDurFontSize = group:AddWidget(GUI:CreateSlider(parent, L["Font Size"], 6, 24, 1, db, "targetedListDurationFontSize", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlDurFontSize.disableOn = HideDurationPosOptions
+                local tlDurAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], textAnchorOptions, db, "targetedListDurationAnchor", TargetedListUpdate), 55)
+                tlDurAnchor.disableOn = HideDurationPosOptions
+                local tlDurAlign = group:AddWidget(GUI:CreateDropdown(parent, L["Alignment"], textAlignOptions, db, "targetedListDurationAlign", TargetedListUpdate), 55)
+                tlDurAlign.disableOn = HideDurationPosOptions
+                local tlDurX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -500, 500, 1, db, "targetedListDurationX", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlDurX.disableOn = HideDurationPosOptions
+                local tlDurY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -500, 500, 1, db, "targetedListDurationY", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlDurY.disableOn = HideDurationPosOptions
+            end
+
+            local band = OpenSection(L["Duration Position"], "targetedlist_durationpos", 2, TargetedListDurationPosSummary, TLOffRow, nil,
+                BuildTargetedListDurationPosGroup)
+            BuildTargetedListDurationPosGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+            local function BuildTargetedListInterruptPosGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                local tlIntFontSize = group:AddWidget(GUI:CreateSlider(parent, L["Font Size"], 6, 24, 1, db, "targetedListInterruptTextFontSize", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlIntFontSize.disableOn = HideTLOptions
+                local tlIntWidth = group:AddWidget(GUI:CreateSlider(parent, L["Max Text Width"], 0, 400, 1, db, "targetedListInterruptTextWidth", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlIntWidth.disableOn = HideTLOptions
+                local tlIntAnchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], textAnchorOptions, db, "targetedListInterruptTextAnchor", TargetedListUpdate), 55)
+                tlIntAnchor.disableOn = HideTLOptions
+                local tlIntAlign = group:AddWidget(GUI:CreateDropdown(parent, L["Alignment"], textAlignOptions, db, "targetedListInterruptTextAlign", TargetedListUpdate), 55)
+                tlIntAlign.disableOn = HideTLOptions
+                local tlIntX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -500, 500, 1, db, "targetedListInterruptTextX", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlIntX.disableOn = HideTLOptions
+                local tlIntY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -500, 500, 1, db, "targetedListInterruptTextY", TargetedListUpdate, TargetedListUpdate, true), 55)
+                tlIntY.disableOn = HideTLOptions
+            end
+
+            local band = OpenSection(L["Interrupt Text Position"], "targetedlist_interruptpos", 2, TargetedListInterruptPosSummary, TLOffRow, nil,
+                BuildTargetedListInterruptPosGroup)
+            BuildTargetedListInterruptPosGroup({
+                group = band, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(band)
+
+
+
+
+
+
+
+
+
+            AddSpace(GUI.Space.block, "both")
+            Add(GUI:CreateSeeAlso(self.child, {
+
+                {pageId = "indicators_personal_targeted", label = L["Personal Targeted"]},
+            }), 30, "both")
+        end)
+
+
+    local pagePersonalTargeted = CreateSubTab("indicators", "indicators_personal_targeted", L["Personal Targeted"])
+    BuildPage(pagePersonalTargeted, function(self, db, Add, AddSpace, AddSyncPoint)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tools = GUI:CreatePopoutPageTools(self)
+
+
+        Add(CreateCopyButton(self.child, {"personalTargeted"}, L["Personal Targeted"], "indicators_personal_targeted"), 25, 2)
+
+
+
+        local function OpenSection(label, key, col, summaryFn, dimFn, hideFn, builder, toggle)
+            return tools.OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle,
+                { twoTrack = true, quietLabels = true })
+        end
+
+        local function CloseSection(band)
+            tools.CloseSection(Add, band)
+        end
+
+
+
+
+
+
+
+
+        local growthOptions = { UP= L["Up"], DOWN= L["Down"], LEFT= L["Left"], RIGHT= L["Right"], CENTER_H= L["Center (Horizontal)"], CENTER_V= L["Center (Vertical)"] }
+
+        local function HidePersonalOptions(d) return not d.personalTargetedSpellEnabled end
+        local function HidePersonalDurationOptions(d) return not d.personalTargetedSpellEnabled or not d.personalTargetedSpellShowDuration end
+        local function HidePersonalHighlightOptions(d) return not d.personalTargetedSpellEnabled or not d.personalTargetedSpellHighlightImportant end
+        local function HideInterruptOptions(d) return not d.personalTargetedSpellEnabled or not d.personalTargetedSpellShowInterrupted end
+        local function HideInterruptXOptions(d) return not d.personalTargetedSpellEnabled or not d.personalTargetedSpellShowInterrupted or not d.personalTargetedSpellInterruptedShowX end
+
+
+
+
+        local function PersonalOffRow(d) return not (d or db).personalTargetedSpellEnabled end
+
+
+        local function InterruptOffRow(d)
+            local t = d or db
+            return not t.personalTargetedSpellEnabled or not t.personalTargetedSpellShowInterrupted
+        end
+
+
+        local function HighlightOffRow(d)
+            local t = d or db
+            return not t.personalTargetedSpellEnabled or not t.personalTargetedSpellHighlightImportant
+        end
+
+        local function PersonalTargetedUpdate()
+            if DF.UpdatePersonalTargetedSpellsPosition then DF:UpdatePersonalTargetedSpellsPosition() end
+            if DF.UpdateTestPersonalTargetedSpells then DF:UpdateTestPersonalTargetedSpells() end
+        end
+
+
+
+
+
+        local function Join(parts) return table.concat(parts, " \194\183 ") end
+
+
+
+
+
+        local function BuildPersonalSettingsGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Shows incoming targeted spells on YOU in the center of your screen."], 250), 30)
+            group:AddWidget(GUI:CreateLabel(parent, L["To reposition: Unlock frames (/df unlock) and drag the mover."], 250), 30)
+
+            if not tools2.hoistToggle then
+                group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Personal Targeted Spells"], db, "personalTargetedSpellEnabled", function()
+                    tools2.refreshStates()
+                    if DF.TogglePersonalTargetedSpells then DF:TogglePersonalTargetedSpells(db.personalTargetedSpellEnabled) end
+
+
+
+                    if DF.UpdateAllTestTargetedSpell then DF:UpdateAllTestTargetedSpell() end
+                end), 30)
+            end
+
+
+            group:AddWidget(GUI:CreateCheckbox(parent, L["Important Spells Only"], db, "personalTargetedSpellImportantOnly", PersonalTargetedUpdate), 30)
+
+
+
+
+
+
+
+
+
+            local ptsOffscreen = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Offscreen Nameplates"], nil, nil, nil,
+                function() return DF:GetNameplateOffscreen() end,
+                function(val) DF:SetNameplateOffscreen(val) end), 30)
+            ptsOffscreen.disableOn = HidePersonalOptions
+            ptsOffscreen.tooltip = L["Changes the Blizzard game setting 'nameplateShowOffscreen', which decides whether enemies outside your view still get a nameplate. This feature spots casts by watching the game's enemy nameplates, so with the setting off an enemy casting behind you is missed until you turn to face it — even if you have it targeted. Note that this is a game setting, not a DandersFrames one: it applies to your whole account and changes the game's nameplates everywhere."]
+        end
+
+
+
+        local function PersonalSettingsSummary(d)
+            if not d then return "" end
+            if not d.personalTargetedSpellEnabled then return L["Off"] end
+            return d.personalTargetedSpellImportantOnly and L["Important Spells Only"] or L["All Spells"]
+        end
+
+
+
+        Add(tools.SectionControls(self.child), 24, "both")
+
+        Add(GUI:CreateHeader(self.child, L["Content"]), 40, 1)
+
+
+
+        local band = OpenSection(L["Settings"], "personaltargeted_settings", 1, PersonalSettingsSummary)
+        BuildPersonalSettingsGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+        })
+        CloseSection(band)
+
+
+        local function BuildPersonalContentGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            group:AddWidget(GUI:CreateLabel(parent, L["Show in content types:"], 250), 25)
+
+
+
+            local ptsOpenWorld = group:AddWidget(GUI:CreateCheckbox(parent, L["Open World"], db, "personalTargetedSpellInOpenWorld", nil), 25)
+            ptsOpenWorld.disableOn = HidePersonalOptions
+            ptsOpenWorld.hideOn = function() return GUI.SelectedMode == "raid" end
+            local ptsDungeons = group:AddWidget(GUI:CreateCheckbox(parent, L["Dungeons"], db, "personalTargetedSpellInDungeons", nil), 25)
+            ptsDungeons.disableOn = HidePersonalOptions
+            ptsDungeons.hideOn = function() return GUI.SelectedMode == "raid" end
+            local ptsRaids = group:AddWidget(GUI:CreateCheckbox(parent, L["Raids"], db, "personalTargetedSpellInRaids", nil), 25)
+            ptsRaids.disableOn = HidePersonalOptions
+            ptsRaids.hideOn = function() return GUI.SelectedMode == "raid" end
+            local ptsArena = group:AddWidget(GUI:CreateCheckbox(parent, L["Arena"], db, "personalTargetedSpellInArena", nil), 25)
+            ptsArena.disableOn = HidePersonalOptions
+            ptsArena.hideOn = function() return GUI.SelectedMode == "raid" end
+            local ptsBattlegrounds = group:AddWidget(GUI:CreateCheckbox(parent, L["Battlegrounds"], db, "personalTargetedSpellInBattlegrounds", nil), 25)
+            ptsBattlegrounds.disableOn = HidePersonalOptions
+            ptsBattlegrounds.hideOn = function() return GUI.SelectedMode == "raid" end
+            group:AddWidget(GUI:CreateLabel(parent, L["Content type filters configured in Party tab."], 250), 25)
+        end
+
+
+
+
+        local function PersonalContentSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local off = 0
+            if d.personalTargetedSpellInOpenWorld then parts[#parts + 1] = L["Open World"] else off = off + 1 end
+            if d.personalTargetedSpellInDungeons then parts[#parts + 1] = L["Dungeons"] else off = off + 1 end
+            if d.personalTargetedSpellInRaids then parts[#parts + 1] = L["Raids"] else off = off + 1 end
+            if d.personalTargetedSpellInArena then parts[#parts + 1] = L["Arena"] else off = off + 1 end
+            if d.personalTargetedSpellInBattlegrounds then parts[#parts + 1] = L["Battlegrounds"] else off = off + 1 end
+            if off == 0 then return L["All Content"] end
+            if #parts == 0 then return L["None"] end
+            return Join(parts)
+        end
+
+
+        local band = OpenSection(L["Content Types"], "personaltargeted_content", 1, PersonalContentSummary, PersonalOffRow)
+        BuildPersonalContentGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+        })
+        CloseSection(band)
+
+
+        local function BuildPersonalSizeGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            local ptsSize = group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 20, 80, 1, db, "personalTargetedSpellSize", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsSize.disableOn = HidePersonalOptions
+            local ptsScale = group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.05, db, "personalTargetedSpellScale", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsScale.disableOn = HidePersonalOptions
+            local ptsAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Alpha"], 0.0, 1.0, 0.05, db, "personalTargetedSpellAlpha", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsAlpha.disableOn = HidePersonalOptions
+            local ptsSpacing = group:AddWidget(GUI:CreateSlider(parent, L["Spacing"], 0, 20, 1, db, "personalTargetedSpellSpacing", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsSpacing.disableOn = HidePersonalOptions
+            local ptsMaxIcons = group:AddWidget(GUI:CreateSlider(parent, L["Max Icons"], 1, 10, 1, db, "personalTargetedSpellMaxIcons", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsMaxIcons.disableOn = HidePersonalOptions
+        end
+
+
+
+
+
+        local function BuildPersonalSizeCardGroup(tools2)
+            BuildPersonalSizeGroup(tools2)
+            local ptsGrowth = tools2.group:AddWidget(GUI:CreateDropdown(tools2.parent, L["Growth Direction"], growthOptions, db, "personalTargetedSpellGrowth", PersonalTargetedUpdate), 55)
+            ptsGrowth.disableOn = HidePersonalOptions
+        end
+
+
+
+
+        local function PersonalSizeSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.personalTargetedSpellSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local n = tonumber(d.personalTargetedSpellMaxIcons)
+            if n then parts[#parts + 1] = format("%s %d", L["Max Icons"], math.floor(n)) end
+            local sc = tonumber(d.personalTargetedSpellScale)
+            if sc and sc ~= 1 then parts[#parts + 1] = format("x%.2f", sc) end
+            local a = tonumber(d.personalTargetedSpellAlpha)
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+
+
+        Add(GUI:CreateHeader(self.child, L["Layout"]), 40, 2)
+
+
+        local band = OpenSection(L["Size"], "personaltargeted_size", 2, PersonalSizeSummary, PersonalOffRow, nil,
+            BuildPersonalSizeCardGroup)
+        BuildPersonalSizeCardGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+        })
+        CloseSection(band)
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildPersonalBorderGroup(tools2)
+            GUI:CreateBorderControls(tools2.group, db, "personalTargetedSpell", {
+                parent       = tools2.parent,
+                include      = { alpha = true, inset = true, blendMode = true,
+                                 gradient = true, shadow = true, animate = true },
+                fullUpdate   = PersonalTargetedUpdate,
+                lightUpdate  = PersonalTargetedUpdate,
+                lightColors  = PersonalTargetedUpdate,
+                refreshStates = tools2.refreshStates,
+
+
+                disableWhen  = HidePersonalOptions,
+                sizeMin = 0, sizeMax = 5, sizeStep = 1,
+                noShowToggle = tools2.hoistToggle or nil,
+            })
+        end
+
+
+
+        local function PersonalBorderSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.personalTargetedSpellBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.personalTargetedSpellBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.personalTargetedSpellBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+
+
+
+
+
+
+        Add(GUI:CreateHeader(self.child, L["Appearance"]), 40, 2)
+        local band = OpenSection(L["Border"], "personaltargeted_border", 2, PersonalBorderSummary, PersonalOffRow, nil,
+            BuildPersonalBorderGroup, {
+                db = db, key = "personalTargetedSpellShowBorder", label = L["Show Border"],
+                isOn = function(d) return d.personalTargetedSpellShowBorder ~= false end,
+                disableOn = PersonalOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    PersonalTargetedUpdate()
+                    tools.ReflowMounted()
+                end,
+            })
+        BuildPersonalBorderGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(band)
+
+
+
+
+
+
+
+        local function BuildPersonalDurationGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            local ptsDuration = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], db, "personalTargetedSpellShowDuration", function()
+                tools2.refreshStates()
+                PersonalTargetedUpdate()
+            end), 30)
+            ptsDuration.disableOn = HidePersonalOptions
+
+
+            local ptsSwipe = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Cooldown Swipe"], db, "personalTargetedSpellShowSwipe", PersonalTargetedUpdate), 30)
+            ptsSwipe.disableOn = HidePersonalOptions
+            local ptsDurFont = group:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], db, "personalTargetedSpellDurationFont", PersonalTargetedUpdate), 55)
+            ptsDurFont.disableOn = HidePersonalDurationOptions
+            local ptsDurScale = group:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.1, db, "personalTargetedSpellDurationScale", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsDurScale.disableOn = HidePersonalDurationOptions
+            local ptsDurOutline = group:AddWidget(GUI:CreateOutlineDropdown(parent, L["Outline"], db, "personalTargetedSpellDurationOutline", PersonalTargetedUpdate), 55)
+            ptsDurOutline.disableOn = HidePersonalDurationOptions
+            local ptsDurShadow = group:AddWidget(GUI:CreateShadowCheckbox(parent, L["Shadow"], db, "personalTargetedSpellDurationOutline", PersonalTargetedUpdate), 30)
+            ptsDurShadow.disableOn = HidePersonalDurationOptions
+            local ptsDurX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -20, 20, 1, db, "personalTargetedSpellDurationX", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsDurX.disableOn = HidePersonalDurationOptions
+            local ptsDurY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -20, 20, 1, db, "personalTargetedSpellDurationY", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsDurY.disableOn = HidePersonalDurationOptions
+            local ptsDurColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Color"], db, "personalTargetedSpellDurationColor", false, PersonalTargetedUpdate), 35)
+            ptsDurColor.disableOn = HidePersonalDurationOptions
+        end
+
+
+
+
+        local function PersonalDurationSummary(d)
+            if not d then return "" end
+            local parts = {}
+            if d.personalTargetedSpellShowDuration then
+                parts[#parts + 1] = L["Show Duration"]
+                local sc = tonumber(d.personalTargetedSpellDurationScale)
+                if sc and sc ~= 1 then parts[#parts + 1] = format("x%.2f", sc) end
+            end
+            if d.personalTargetedSpellShowSwipe then parts[#parts + 1] = L["Show Cooldown Swipe"] end
+            return Join(parts)
+        end
+
+
+
+        Add(GUI:CreateHeader(self.child, L["Text"]), 40, 2)
+        local band = OpenSection(L["Duration Text"], "personaltargeted_duration", 2, PersonalDurationSummary, PersonalOffRow, nil,
+            BuildPersonalDurationGroup)
+        BuildPersonalDurationGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+        })
+        CloseSection(band)
+
+
+
+        local function PersonalHighlightSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.personalTargetedSpellImportantBorderSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            local style = d.personalTargetedSpellImportantBorderStyle
+            parts[#parts + 1] = (style == "GRADIENT" and L["Gradient"])
+                             or (style == "TEXTURE" and L["Texture"])
+                             or L["Solid"]
+            local c = d.personalTargetedSpellImportantBorderColor
+            local a = type(c) == "table" and tonumber(c.a) or nil
+            if a and a < 1 then parts[#parts + 1] = format("%s %.2f", L["Alpha"], a) end
+            return Join(parts)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+        local function BuildPersonalHighlightRingGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                local ptsHighlight = group:AddWidget(GUI:CreateCheckbox(parent, L["Highlight Important Spells"], db, "personalTargetedSpellHighlightImportant", function()
+                    tools2.refreshStates()
+                    PersonalTargetedUpdate()
+                end), 30)
+                ptsHighlight.disableOn = HidePersonalOptions
+            end
+            GUI:CreateBorderControls(group, db, "personalTargetedSpellImportant", {
+                parent        = parent,
+                noShowToggle  = true,
+                include       = { alpha = true, inset = true, blendMode = true, gradient = true },
+                fullUpdate    = PersonalTargetedUpdate,
+                lightUpdate   = PersonalTargetedUpdate,
+                lightColors   = PersonalTargetedUpdate,
+                refreshStates = tools2.refreshStates,
+                disableWhen   = HidePersonalHighlightOptions,
+                sizeMin = 0, sizeMax = 8, sizeStep = 1,
+            })
+        end
+
+        local function BuildPersonalHighlightShadowGroup(tools2)
+            GUI:CreateBorderShadowControls(tools2.group, db, "personalTargetedSpellImportant", {
+                parent         = tools2.parent,
+                fullUpdate     = PersonalTargetedUpdate,
+                lightUpdate    = PersonalTargetedUpdate,
+                refreshStates  = tools2.refreshStates,
+                disableWhen    = HidePersonalHighlightOptions,
+
+                noEnableToggle = tools2.hoistToggle or nil,
+            })
+        end
+
+        local function BuildPersonalHighlightAnimationGroup(tools2)
+            GUI:CreateAnimationControls(tools2.group, db, "personalTargetedSpellImportantBorderAnimation", {
+                parent       = tools2.parent,
+                fullUpdate   = PersonalTargetedUpdate,
+                lightUpdate  = PersonalTargetedUpdate,
+                lightColors  = PersonalTargetedUpdate,
+                typeLabel    = L["Border Animation"],
+                onTypeChange = function()
+                    tools2.refreshStates()
+                    PersonalTargetedUpdate()
+                end,
+            })
+            tools2.group.disableChildrenOn = HidePersonalHighlightOptions
+        end
+
+
+
+        local function PersonalHighlightShadowSummary(d)
+            if not d then return "" end
+            local s = tonumber(d.personalTargetedSpellImportantBorderShadowSize)
+            if not s then return "" end
+            return format("%s %d", L["Shadow Size"], math.floor(s))
+        end
+
+
+
+
+
+        local function PersonalHighlightAnimationSummary(d)
+            if not d then return "" end
+            local t = d.personalTargetedSpellImportantBorderAnimationType or "NONE"
+            if t == "NONE" then return L["Off"] end
+            return GUI:AnimationTypeNames()[t] or ""
+        end
+
+
+        Add(GUI:CreateHeader(self.child, L["Effects"]), 40, 1)
+
+
+
+        local band = OpenSection(L["Highlight"], "personaltargeted_highlight", 1, PersonalHighlightSummary, PersonalOffRow, nil,
+            BuildPersonalHighlightRingGroup, {
+                db = db, key = "personalTargetedSpellHighlightImportant", label = L["Highlight Important Spells"],
+                disableOn = PersonalOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    PersonalTargetedUpdate()
+                    tools.ReflowMounted()
+                end,
+            })
+        BuildPersonalHighlightRingGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(band)
+
+
+
+
+
+        local sband = OpenSection(L["Highlight Shadow"], "personaltargeted_highlightshadow", 1, PersonalHighlightShadowSummary, HighlightOffRow, nil,
+            BuildPersonalHighlightShadowGroup, {
+                db = db, key = "personalTargetedSpellImportantBorderShadowEnabled", label = L["Border Shadow"],
+                disableOn = HighlightOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    PersonalTargetedUpdate()
+                    tools.ReflowMounted()
+                end,
+            })
+        BuildPersonalHighlightShadowGroup({
+            group = sband, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(sband)
+
+
+
+
+        local aband = OpenSection(L["Highlight Animation"], "personaltargeted_highlightanim", 1, PersonalHighlightAnimationSummary, HighlightOffRow, nil,
+            BuildPersonalHighlightAnimationGroup)
+        BuildPersonalHighlightAnimationGroup({
+            group = aband, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+        })
+        CloseSection(aband)
+
+
+        local function BuildPersonalInterruptGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            if not tools2.hoistToggle then
+                local ptsInterrupted = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Interrupted Visual"], db, "personalTargetedSpellShowInterrupted", function()
+                    tools2.refreshStates()
+                    PersonalTargetedUpdate()
+                end), 30)
+                ptsInterrupted.disableOn = HidePersonalOptions
+            end
+            local ptsInterruptDur = group:AddWidget(GUI:CreateSlider(parent, L["Duration"], 0.1, 2.0, 0.1, db, "personalTargetedSpellInterruptedDuration", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsInterruptDur.disableOn = HideInterruptOptions
+            local ptsInterruptTint = group:AddWidget(GUI:CreateColorPicker(parent, L["Tint Color"], db, "personalTargetedSpellInterruptedTintColor", false, PersonalTargetedUpdate), 35)
+            ptsInterruptTint.disableOn = HideInterruptOptions
+            local ptsInterruptTintAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Tint Opacity"], 0, 1, 0.1, db, "personalTargetedSpellInterruptedTintAlpha", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsInterruptTintAlpha.disableOn = HideInterruptOptions
+        end
+
+
+        local function PersonalInterruptSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local dur = tonumber(d.personalTargetedSpellInterruptedDuration)
+            if dur then parts[#parts + 1] = format("%.1fs", dur) end
+            local a = tonumber(d.personalTargetedSpellInterruptedTintAlpha)
+            if a then parts[#parts + 1] = format("%s %.1f", L["Tint Opacity"], a) end
+            return Join(parts)
+        end
+
+
+
+
+        local band = OpenSection(L["Interrupted Visual"], "personaltargeted_interrupt", 1, PersonalInterruptSummary, PersonalOffRow, nil,
+            BuildPersonalInterruptGroup, {
+                db = db, key = "personalTargetedSpellShowInterrupted", label = L["Show Interrupted Visual"],
+                disableOn = PersonalOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    PersonalTargetedUpdate()
+                    tools.ReflowMounted()
+                end,
+            })
+        BuildPersonalInterruptGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(band)
+
+
+        local function BuildPersonalXMarkGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+            if not tools2.hoistToggle then
+                local ptsShowX = group:AddWidget(GUI:CreateCheckbox(parent, L["Show X Mark"], db, "personalTargetedSpellInterruptedShowX", function()
+                    tools2.refreshStates()
+                    PersonalTargetedUpdate()
+                end), 30)
+                ptsShowX.disableOn = HideInterruptOptions
+            end
+            local ptsXColor = group:AddWidget(GUI:CreateColorPicker(parent, L["X Color"], db, "personalTargetedSpellInterruptedXColor", false, PersonalTargetedUpdate), 35)
+            ptsXColor.disableOn = HideInterruptXOptions
+            local ptsXSize = group:AddWidget(GUI:CreateSlider(parent, L["X Size"], 8, 40, 1, db, "personalTargetedSpellInterruptedXSize", PersonalTargetedUpdate, PersonalTargetedUpdate, true), 55)
+            ptsXSize.disableOn = HideInterruptXOptions
+
+
+        end
+
+
+        local function PersonalXMarkSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local size = tonumber(d.personalTargetedSpellInterruptedXSize)
+            if size then parts[#parts + 1] = format("%dpx", math.floor(size)) end
+            return Join(parts)
+        end
+
+
+
+
+
+
+        local band = OpenSection(L["X Mark"], "personaltargeted_xmark", 1, PersonalXMarkSummary, InterruptOffRow, nil,
+            BuildPersonalXMarkGroup, {
+                db = db, key = "personalTargetedSpellInterruptedShowX", label = L["Show X Mark"],
+                disableOn = InterruptOffRow,
+                onChanged = function()
+                    self:RefreshStates()
+                    PersonalTargetedUpdate()
+                    tools.ReflowMounted()
+                end,
+            })
+        BuildPersonalXMarkGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(band)
+
+
+
+
+
+
+
+
+        AddSpace(GUI.Space.block, "both")
+        Add(GUI:CreateSeeAlso(self.child, {
+
+
+
+
+            {pageId = "indicators_targetedlist", label = L["Targeted List"]},
+        }), 30, "both")
+    end)
+    
+
+    local pageIcons = CreateSubTab("indicators", "indicators_icons", L["Icons"])
+    DF._SetupGUIPagesPart5(GUI, CreateCategory, CreateSubTab, BuildPage, L, AddColorsPageLink, CreateCopyButton, pagePinnedFrames, pageBuffs, pageIcons)
+end

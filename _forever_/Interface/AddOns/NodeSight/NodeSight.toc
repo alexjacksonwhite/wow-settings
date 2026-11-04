@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: NodeSight
+## Notes: See what every herb and ore on your minimap is, with an arrow to the nearest one and gold sparkles on it when you're close.
+## Author: Krelock
+## Version: 1.5.3
+## SavedVariables: NodeSightDB
+## IconTexture: Interface\Icons\INV_Misc_Herb_01
+## Category: Professions
+
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Zones.lua
+Names.lua
+RareNames.lua
+MinimapShape.lua
+NodeSight.lua
+Sparkles.lua
+FarSparkles.lua
+SparkleWindow.lua
+WhatsNew.lua
+Settings.lua

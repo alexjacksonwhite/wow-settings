@@ -1,0 +1,248 @@
+-- NodeSight's What's New dialog (the patch notes).
+
+local ADDON_NAME, ns = ...
+
+local ipairs = ipairs
+
+---------------------------------------------------------------------------
+-- What's new
+---------------------------------------------------------------------------
+-- Newest version first; one without a version uses the .toc's.
+local ShowWhatsNew
+do
+    local WHATS_NEW = {
+        { version = "1.5.3",
+            { "Changes", {
+                { "Sparkle window.", "The preview shows the sparkles where and how big they are in the world next to each node, and the herbs are a little closer" },
+                { "When gathered.", "The finish is a little quicker" },
+                { "Height.", "The sparkles go down to -150 now" },
+            } },
+            { "Fixes", {
+                "Silverleaf's sparkles floated over the plant: they sit 15 lower than other herbs' now (-75 at the default Height)",
+                "Chunk of Amber and Large Chunk of Amber in Teldrassil showed an empty ring instead of their amber picture",
+            } },
+        },
+        { version = "1.5.2",
+            { "New", {
+                { "Minimap shape (Automatic by default).", "Herbs and ore in the corners of a square minimap get symbols now: NodeSight asks your UI addon (EllesmereUI included) for the shape. If the corners stay empty, choose Square in Minimap shape under Symbols. Thanks to tester617 for this on GitHub" },
+            } },
+            { "Changes", {
+                { "Far away sparkles (Beta).", "A new herb's sparkles fade in instead of popping up" },
+            } },
+            { "Fixes", {
+                "Far away sparkles (Beta): your own map pin came back untracked after a herb was marked, even if you were tracking it",
+            } },
+        },
+        { version = "1.5.1",
+            { "New", {
+                { "Colored ring and Colored gem (Red when too low by default).", "Symbols can show your chance of a skill-up in the profession window's colors: red when your skill is too low, then orange, yellow, green and gray. Pick one in Skill colors under Symbols" },
+            } },
+            { "Changes", {
+                { "Skill colors.", "The Red symbols when too low checkbox is now a dropdown: Red when too low, Colored ring, Colored gem or Off. If you had it off, it stays off" },
+                { "Herbs and ore in caves.", "Their symbols fade out now instead of turning dark gray" },
+            } },
+            { "Fixes", {
+                "Nightmare Moss, Dreamroot and Star Lotus never got a symbol. Thanks to tester617 for this on GitHub",
+                "An error in the minimap scan, the symbols, the arrow or Far away sparkles (Beta) could repeat on every frame. Now it shows once, and Far away sparkles stay off until a /reload. Thanks to tester617 for this on GitHub",
+            } },
+        },
+        { version = "1.5.0",
+            { "New", {
+                { "Sparkle window.", "All the sparkle settings in one window, with a tab for each kind and a 3D preview of the node. It opens with the Sparkles page in Options" },
+                { "Sparkle styles (Twinkle by default).", "13 new styles made from the game's own art. Glints, Pollen, Star crown, Wisp, Light beam, Settling dust and Fireflies work on everything. Butterflies, Pickaxe sparks, Spilling coins, Quest mark, Glowing mark and Bubbles are made for herbs, ore, chests, quest objects and your bobber" },
+                { "Second color and color sets.", "Sparkles now support two colors" },
+                { "Sparkles on chests and Sparkles on quest objects (on if you had Sparkles on other objects on).", "They have their own boxes now" },
+                { "Sparkles on your fishing bobber (Beta) (off by default).", "Makes your bobber easier to spot on the water" },
+                { "New sparkle settings:", "Brightness, Dimmer out of reach, Hide in combat, Hide in instances, Gray when your skill is too low, Rare nodes stand out, Sparkle sound, Dim while gathering and When gathered. Dim while gathering is on and When gathered is Fade away by default, the rest are off" },
+            } },
+            { "Changes", {
+                { "Sparkles page.", "The sparkle settings are in the sparkle window now. With the gamepad UI on, the page has the basic settings instead" },
+                { "Far away sparkles (Beta).", "They use the color and size of the herb or ore they're on" },
+            } },
+            { "Fixes", {
+                "Gold ring symbols could look wrong after turning off High visibility tin and iron",
+                "With Switch between herbs and ore on, standing still could leave minutes between scans",
+                "The minimap scan no longer runs nonstop in dungeons when there's nothing to find",
+                "A vein that also gave a gem could keep its symbol after you mined it with Switch between herbs and ore on",
+                "A chest that only gave bars could show up as ore, and opening one could take away a nearby herb's or ore's symbol with Switch between herbs and ore on",
+                "Far away sparkles (Beta): sparkles could stay on screen after being turned off, and the game's map marker could stay hidden after an error",
+            } },
+        },
+        { version = "1.4.3",
+            { "New", {
+                { "Arrow size (40 by default).", "How big the arrow is, from 20 to 100. Change it under Arrow" },
+                { "Node names in more languages (always on).", "French, Spanish, Portuguese, Korean and Chinese clients now get the symbols, red and skill line right away too, like German ones. Thanks to tester617 for adding them on GitHub" },
+            } },
+            { "Changes", {
+                { "Rares on the minimap (Beta).", "Rares now show on every client, not only English ones. The first time you log in, they show once the game has loaded their names. Thanks to tester617 for this on GitHub" },
+            } },
+        },
+        { version = "1.4.2",
+            { "New", {
+                { "German node names (always on).", "On German clients, herbs, ore, chests, leylines and convergences get their symbols, red and skill line right away, without gathering them first. Other languages still learn herbs and ore when you gather them once. Thanks to tester617 for adding them on GitHub" },
+            } },
+            { "Changes", {
+                { "What's New button.", "Now there with the gamepad UI on too" },
+            } },
+            { "Fixes", {
+                { "See-through near you", "Symbols far from you no longer stay see-through. It happened most with Switch between herbs and ore on" },
+            } },
+        },
+        { version = "1.4.1",
+            { "New", {
+                { "Skill colors on herbs and ore (always on).", "Hover a herb or ore in the world to see the skill it needs, colored like on the minimap" },
+                { "Keep the game's icons (off by default).", "The game's own icon stays over the herb, ore, chest or corpse you can interact with while sparkles are on. Turn it on under Sparkles" },
+            } },
+            { "Changes", {
+                { "Switch between herbs and ore.", "No more click each time it switches" },
+            } },
+        },
+        { version = "1.4.0",
+            { "New", {
+                { "Rares on the minimap (Beta) (on by default).", "Rare humanoids get a rare symbol now too, with Track Humanoids on (hunters and druids). Rares friendly to your faction don't get one. Turn it off under Beta" },
+                { "Round, slim gold ring.", "A new Symbol shape" },
+                { "Leylines and convergences (on by default).", "For Skyborne: High Order Skyborne get a symbol on leylines while Read Leyline is ready, Windshaper Skyborne on elemental convergences while Skysight is ready. Turn it off under Symbols. Thanks to Truth- for adding the leylines on GitHub" },
+                { "Skill colors in the minimap tooltip (always on).", "Hover any herb or ore on the minimap to see the skill it needs, colored like the profession window. Red still means your skill is too low" },
+                { "Arrow page.", "Every arrow setting in one place: what it points to, herbs and ore first (off by default) and skip the node you're at (on by default). Under Arrow" },
+                { "Lock the arrow in place (off by default).", "The arrow can't be dragged by accident, and your clicks go through it. Turn it on under Arrow. Thanks to lug_2121 for the patch" },
+                { "See-through near you (off by default).", "A symbol over your own arrow on the minimap is see-through, so you still see which way you're facing. Turn it on under Symbols" },
+            } },
+            { "Changes", {
+                "Shorter setting names",
+                { "Amber in Teldrassil.", "Chunk of Amber and Large Chunk of Amber, Teldrassil's new mining nodes, get a symbol with an amber picture" },
+            } },
+            { "Fixes", {
+                { "Chests", "Crates, sacks and other things you open no longer get the chest symbol and the arrow, only chests do" },
+                { "Rares on the minimap (Beta)", "No more Lua error when you change zones or call your pet while a rare beast is on the minimap" },
+            } },
+        },
+        { version = "1.3.0",
+            { "New", {
+                { "Sparkles on far away herbs and ore (Beta) (off by default).", "Sparkles on the herb or ore you are facing, and on up to four more, from as far away as your minimap shows them. This does not work perfectly: on hills the sparkles can be above or below the herb, and it uses a lot more CPU than with it off. It will be improved in further updates. While it is on it uses the game's map pin and In-Game Navigation, in place of your own map pin and tracked quest. Turn it on under Beta, with Sparkles on herbs or Sparkles on ore on" },
+                { "Rare beasts on the minimap (Beta) (on by default).", "For hunters. Track Beasts shows every beast as the same dot: with this on, a rare beast's dot gets a rare symbol (three to pick from), and the arrow, if you have it on, points to the nearest one. It needs Track Beasts on, and can be turned off under Beta. It knows the rare beasts by their English names" },
+                { "Gray symbols in caves.", "A herb or ore in a cave has a gray symbol." },
+                { "Sound when something new shows up (off by default).", "Plays a sound when a new herb, ore, chest or rare beast shows up on your minimap. Turn it on in NodeSight's settings" },
+                { "Key binding for the symbols (no key set by default).", "Turns the herb and ore symbols on the minimap on and off with a key" },
+            } },
+            { "Changes", {
+                "Switch between herbs and ore and Yards between switches are out of Beta and on NodeSight's own page",
+                "The settings are sorted into pages. The basics are on NodeSight's own page, and Symbols, Sparkles and Beta have pages of their own under it",
+                "What's New has arrows now: the right one shows the notes of the version before",
+                "Small performance improvements",
+            } },
+        },
+        { version = "1.2.0",
+            { "New", {
+                { "Switch between herbs and ore (Beta) (off by default).", "NodeSight turns on Find Herbs and Find Minerals on and off as you move so you find both without switching yourself. The symbols of the one that is off stay on your minimap, so you see herbs and ore together. You need both Find Herbs and Find Minerals, with one of them turned on, and it never switches in combat. Turn it on under Arrow and minimap. Thank you W8kingNightmare for the amazing suggestion" },
+                { "Treasure chests for dwarves (Beta)", "With Find Treasure on, the chests on your minimap get a chest symbol the way herbs and ore get theirs, and the arrow points to the nearest one" },
+                { "You can move the arrow now!", "Drag the arrow to put it where you want it" },
+            } },
+            { "Changes", {
+                "While you stand still, NodeSight scans the minimap less and less",
+                "With Sparkles on other objects on, mailboxes and things you only use, like chairs and doors no longer sparkle. Chests and quest objects still do",
+            } },
+            { "Fixes", {
+                "The arrow no longer points to a herb or ore you don't have the skill for. It goes to the nearest one you can gather, and there is no arrow when you can't gather anything in sight.",
+                "Minor fixes to the scanning logic",
+                "NodeSight now only scans the minimap while Find Herbs, Find Minerals or Find Treasure is on. A character with none would still be scanning the minimap before",
+                "Opening the game's Options no longer gives an error from NodeSight",
+            } },
+        },
+    }
+    -- No parent in CreateFrame (see NewSparkles in Sparkles.lua).
+    local function NewFrame(kind, parent)
+        local frame = CreateFrame(kind)
+        frame:SetParent(parent)
+        return frame
+    end
+    local function DialogButton(parent, text, onClick)
+        local button = NewFrame("Button", parent)
+        button:SetSize(128, 21) -- StaticPopupButtonTemplate's size
+        button:SetNormalTexture("Interface\\Buttons\\UI-DialogBox-Button-Up")
+        button:GetNormalTexture():SetTexCoord(0, 1, 0, 0.71875)
+        button:SetPushedTexture("Interface\\Buttons\\UI-DialogBox-Button-Down")
+        button:GetPushedTexture():SetTexCoord(0, 1, 0, 0.71875)
+        button:SetHighlightTexture("Interface\\Buttons\\UI-DialogBox-Button-Highlight", "ADD")
+        button:GetHighlightTexture():SetTexCoord(0, 1, 0, 0.71875)
+        button:SetNormalFontObject(GameFontNormal)
+        button:SetHighlightFontObject(GameFontHighlight)
+        button:SetText(text)
+        button:SetScript("OnClick", onClick)
+        return button
+    end
+    local dialog = { page = 1 } -- the dialog's frames and current page
+    local WIDTHS = { 480, 720, 960 } -- tried in turn until the notes fit on the screen
+    -- Shows a version's notes, sizing the dialog to fit.
+    function dialog.ShowPage()
+        local notes = WHATS_NEW[dialog.page]
+        local lines = { NORMAL_FONT_COLOR:WrapTextInColorCode(("NodeSight %s"):format(
+            notes.version or C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version"))) }
+        for _, section in ipairs(notes) do
+            lines[#lines + 1] = "\n" .. NORMAL_FONT_COLOR:WrapTextInColorCode(section[1])
+            for _, item in ipairs(section[2]) do
+                if type(item) == "table" then item = NORMAL_FONT_COLOR:WrapTextInColorCode(item[1]) .. " " .. item[2] end
+                lines[#lines + 1] = "- " .. item
+            end
+        end
+        local frame, text = dialog.frame, dialog.text
+        text:SetText(table.concat(lines, "\n"))
+        for _, width in ipairs(WIDTHS) do
+            frame:SetWidth(width)
+            text:SetWidth(width - 40)
+            if text:GetStringHeight() + 73 <= UIParent:GetHeight() - 145 then break end -- the dialog's top is 135 below the screen's
+        end
+        frame:SetHeight(text:GetStringHeight() + 73)
+        dialog.older:SetEnabled(dialog.page < #WHATS_NEW)
+        dialog.newer:SetEnabled(dialog.page > 1)
+    end
+    -- Page arrows: 1 = older, -1 = newer.
+    function dialog.Turn(by)
+        if not WHATS_NEW[dialog.page + by] then return end
+        dialog.page = dialog.page + by
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        dialog.ShowPage()
+    end
+    function ShowWhatsNew()
+        if not dialog.frame then
+            local frame = NewFrame("Frame", UIParent)
+            frame:SetFrameStrata("DIALOG")
+            frame:SetToplevel(true)
+            frame:EnableMouse(true)
+            frame:SetPoint("TOP", UIParent, "TOP", 0, -135)
+            local background = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+            background:SetAtlas("UI-DialogBox-Background-Dark", true)
+            background:SetPoint("TOPLEFT", 7, -7)
+            background:SetPoint("BOTTOMRIGHT", -7, 7)
+            local edge = frame:CreateTexture(nil, "BACKGROUND", nil, -4)
+            edge:SetAtlas("UI-DiamondDialogBox-Border", true)
+            edge:SetAllPoints()
+            local text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+            text:SetPoint("TOP", 0, -20)
+            text:SetJustifyH("LEFT")
+            text:SetSpacing(3)
+            text:SetIndentedWordWrap(true) -- indent wrapped lines
+            -- Blizzard's page arrows, top right: right = older, left = newer.
+            local function ArrowButton(way, by)
+                local button = NewFrame("Button", frame)
+                button:SetSize(32, 32)
+                button:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. way .. "Page-Up")
+                button:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. way .. "Page-Down")
+                button:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. way .. "Page-Disabled")
+                button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+                button:SetScript("OnClick", function() dialog.Turn(by) end)
+                return button
+            end
+            dialog.frame, dialog.text = frame, text
+            dialog.older = ArrowButton("Next", 1)
+            dialog.older:SetPoint("TOPRIGHT", -14, -10)
+            dialog.newer = ArrowButton("Prev", -1)
+            dialog.newer:SetPoint("RIGHT", dialog.older, "LEFT", 0, 0)
+            DialogButton(frame, OKAY, function() frame:Hide() end):SetPoint("BOTTOM", 0, 16)
+        end
+        dialog.page = 1 -- open on the newest
+        dialog.ShowPage()
+        dialog.frame:Show()
+    end
+end
+
+ns.ShowWhatsNew = ShowWhatsNew

@@ -1,0 +1,15 @@
+## Author: Allara
+## Interface: 120105, 120107, 50504, 20506, 11509, 16001
+## X-Min-Interface: 120105, 120107, 50504, 20506, 11509, 16001
+## Notes: Rarity configuration. Should be loaded automatically on demand.
+## Title: Rarity [|caaedc99fOptions|r]
+## Dependencies: Rarity
+## X-Part-Of: Rarity
+## LoadOnDemand: 1
+## LoadSavedVariablesFirst: 1
+## X-LoadOn-Slash: /rarity, /rare
+## X-LoadOn-InterfaceOptions: Rarity
+
+## IconTexture: Interface\Addons\Rarity\Icons\rarity_icon.tga
+
+Options.lua
