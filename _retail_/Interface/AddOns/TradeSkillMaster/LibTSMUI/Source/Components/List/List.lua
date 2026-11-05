@@ -5,15 +5,12 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local ListRow = LibTSMUI:IncludeClassType("ListRow")
+local Range = LibTSMUI:From("LibTSMUtil"):IncludeClassType("Range")
 local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local ObjectPool = LibTSMUI:From("LibTSMUtil"):IncludeClassType("ObjectPool")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local private = {
-	rowPool = ObjectPool.New("LIST_ROWS", ListRow, 1),
-}
 
 
 
@@ -21,9 +18,11 @@ local private = {
 -- Element Definition
 -- ============================================================================
 
-local List = UIElements.Define("List", "Element", "ABSTRACT")
-List:_ExtendStateSchema()
-	:AddStringField("backgroundColor", "PRIMARY_BG", Theme.IsValidColor)
+local List = ComponentRegistry.Define("List", "Element", "ABSTRACT")
+List.ROW_HEIGHT = 20
+List._STATE_SCHEMA = List._STATE_SCHEMA:Extend("ListState")
+	:AddStringField("backgroundColor", "container/lowest", Theme.IsValidColor)
+	:AddNumberField("headerCornerRadius", 0)
 	:Commit()
 
 
@@ -33,10 +32,25 @@ List:_ExtendStateSchema()
 -- ============================================================================
 
 function List:__init()
+	assert(type(self.ROW_HEIGHT) == "number" and self.ROW_HEIGHT > 0)
+
 	local frame = self:_CreateFrame()
+	self._frame = frame
 	self.__super:__init(frame)
 
-	self._hScrollFrame = self:_CreateScrollFrame(frame)
+	self._rowElements = {} ---@type ListRow[]
+	self._numRows = 0
+	self._hScrollValue = 0
+	self._vScrollValue = 0
+	self._prevDataOffset = nil
+	self._ignoreScrollDraw = false
+
+	local backgroundColorPublisher = self._state:Publisher("backgroundColor")
+		:Share()
+
+	self._frame:TSMSubscribeBackdropColor(self._state:Publisher([[headerCornerRadius == 0 and backgroundColor or "TRANSPARENT"]]))
+
+	self._hScrollFrame = self:_CreateScrollFrame()
 	self._hScrollFrame:SetPoint("TOPLEFT")
 	self._hScrollFrame:SetPoint("BOTTOMRIGHT")
 	self._hScrollFrame:EnableMouseWheel(true)
@@ -60,57 +74,40 @@ function List:__init()
 	self._content:SetPoint("TOPLEFT")
 	self._vScrollFrame:SetScrollChild(self._content)
 
-	self._hScrollbar = self:_CreateScrollbar(frame, true)
-	self._vScrollbar = self:_CreateScrollbar(frame)
+	self._hScrollbar = self:_CreateScrollbar(true)
+	self._vScrollbar = self:_CreateScrollbar()
 
-	self._rowHeight = nil
-	self._rowElements = {} ---@type ListRow[]
-	self._numRows = 0
-	self._hScrollValue = 0
-	self._vScrollValue = 0
-	self._prevDataOffset = nil
-	self._registeredItemInfoObjects = {}
-	self._registeredItemInfoBaseItemStrings = {}
-	self._itemInfoPublisher = nil
+	backgroundColorPublisher:CallFunction(self:__closure("_UpdateRowBackground"))
+
+	backgroundColorPublisher:EndShare()
 end
 
-function List:Acquire(rowHeight)
-	assert(type(rowHeight) == "number" and rowHeight > 0)
+function List:Acquire()
 	assert(#self._rowElements == 0)
-	self._rowHeight = rowHeight
 
 	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
-
-	-- Set the background color
-	self._state:PublisherForKeyChange("backgroundColor")
-		:CallMethod(frame, "TSMSubscribeBackdropColor")
-	self._state:PublisherForKeyChange("backgroundColor")
-		:CallMethodForEachListValue(self._rowElements, "SetBackgroundColor")
 
 	self._hScrollFrame:SetHorizontalScroll(0)
 	self._hScrollValue = 0
 	self._vScrollValue = 0
 
 	self._vScrollbar:TSMSetScript("OnValueChanged", self:__closure("_OnVScrollbarValueChangedNoDraw"))
-	-- don't want to cause this element to be drawn for this initial scrollbar change
+	-- Don't want to cause this element to be drawn for this initial scrollbar change
 	self._vScrollbar:SetValue(0)
 	self._vScrollbar:TSMSetScript("OnValueChanged", self:__closure("_OnVScrollbarValueChanged"))
 
 	self._hScrollbar:TSMSetScript("OnValueChanged", self:__closure("_OnHScrollbarValueChangedNoDraw"))
-	-- don't want to cause this element to be drawn for this initial scrollbar change
+	-- Don't want to cause this element to be drawn for this initial scrollbar change
 	self._hScrollbar:SetValue(0)
 	self._hScrollbar:TSMSetScript("OnValueChanged", self:__closure("_OnHScrollbarValueChanged"))
 end
 
 function List:Release()
 	self._prevDataOffset = nil
+	self._ignoreScrollDraw = false
 	for _, row in ipairs(self._rowElements) do
-		self:_HandleRowReleased(row)
 		row:Release()
-		private.rowPool:Recycle(row)
 	end
-	assert(not self._itemInfoPublisher and not next(self._registeredItemInfoObjects) and not next(self._registeredItemInfoBaseItemStrings))
 	wipe(self._rowElements)
 	self._numRows = 0
 	self.__super:Release()
@@ -123,12 +120,18 @@ end
 -- ============================================================================
 
 ---Sets the background of the list.
----@generic T: List
----@param self T
 ---@param color ThemeColorKey The background color as a theme color key
----@return T
+---@return self
 function List:SetBackgroundColor(color)
 	self._state.backgroundColor = color
+	return self
+end
+
+---Rounds the top corners of the header to match a rounded container, which then provides the top line and background.
+---@param radius number The corner radius
+---@return self
+function List:SetHeaderCornerRadius(radius)
+	self._state.headerCornerRadius = radius
 	return self
 end
 
@@ -142,8 +145,7 @@ function List:Draw()
 	local backgroundColor = self._state.backgroundColor
 	local maxVisibleRows = self:_GetMaxVisibleRows()
 	for i = #self._rowElements + 1, maxVisibleRows do
-		local row = private.rowPool:Get()
-		row:Acquire(self._content, self._rowHeight, self:__closure("_HandleRowFrameEvent"))
+		local row = ListRow.Get(self._content, self.ROW_HEIGHT, self:__closure("_HandleRowFrameEvent"))
 		row:SetOffset(i - 1)
 		row:SetBackgroundColor(backgroundColor)
 		self:_HandleRowAcquired(row)
@@ -176,10 +178,6 @@ function List.__protected:_SetNumRows(numRows)
 	return self
 end
 
-function List.__protected:_IsBackgroundColorLight()
-	return Theme.GetColor(self._state.backgroundColor):IsLight()
-end
-
 function List.__protected:_GetRow(index)
 	local dataOffset = self:_GetDataOffset()
 	local numVisibleRows = self:_GetNumVisibleRows()
@@ -190,22 +188,15 @@ function List.__protected:_GetRow(index)
 	return self._rowElements[rowIndex]
 end
 
-function List.__protected:_GetMouseOverRow()
-	for _, row in ipairs(self._rowElements) do
-		if row:IsHovering() then
-			return row
-		end
-	end
-end
-
-function List.__protected:_AddRows(dataIndex, num)
+---@param addDataRange Range
+function List.__protected:_AddRows(addDataRange)
 	local dataOffset = self:_GetDataOffset()
-	self:_SetNumRows(self._numRows + num)
+	self:_SetNumRows(self._numRows + addDataRange:GetLength())
 	self:_DrawVFrames()
 	local numVisibleRows = self:_GetNumVisibleRows()
 	assert(dataOffset == self:_GetDataOffset())
-	local firstRowIndex = dataIndex - dataOffset
-	local lastRowIndex = firstRowIndex + num - 1
+	local firstRowIndex = addDataRange:GetStart() - dataOffset
+	local lastRowIndex = addDataRange:GetEnd() - dataOffset
 	firstRowIndex = max(firstRowIndex, 1)
 	if firstRowIndex > numVisibleRows then
 		-- Adding all the rows below the visible range, so don't need to do anything
@@ -214,49 +205,129 @@ function List.__protected:_AddRows(dataIndex, num)
 		self:_DrawRows(firstRowIndex, numVisibleRows)
 	else
 		-- Update the dataIndex of all the rows which we're shifting down
-		for i = firstRowIndex, numVisibleRows - num do
+		for i = firstRowIndex, numVisibleRows - addDataRange:GetLength() do
 			local row = self._rowElements[i]
-			row:UpdateDataIndex(row:GetDataIndex() + num)
+			row:UpdateDataIndex(row:GetDataIndex() + addDataRange:GetLength())
 		end
 		-- Rotate the existing rows down to just redraw the new rows
-		self:_RotateRowsDown(num, firstRowIndex, numVisibleRows)
+		self:_RotateRowsDown(addDataRange:GetLength(), firstRowIndex, numVisibleRows)
 	end
 end
 
-function List.__protected:_RemoveRows(dataIndex, num)
+---@param removeDataRange Range
+function List.__protected:_RemoveRows(removeDataRange)
+	local maxVisibleRows = self:_GetMaxVisibleRows()
 	local dataOffset = self:_GetDataOffset()
-	local numVisibleRows = self:_GetNumVisibleRows()
-	self:_SetNumRows(self._numRows - num)
-	self:_DrawVFrames()
-	local newDataOffset = self:_GetDataOffset()
-	local newNumVisibleRows = self:_GetNumVisibleRows()
-	local rowIndex = dataIndex - newDataOffset
-	assert(newNumVisibleRows <= numVisibleRows)
-	assert(newNumVisibleRows == numVisibleRows or newDataOffset == 0)
-	if numVisibleRows ~= newNumVisibleRows then
-		-- We removed enough rows that we have less total now than were previously visible, so
-		-- redraw the rows which got shifted into view, and hide the extra ones
-		self:_DrawRows(rowIndex, newNumVisibleRows)
-		self:_HideExtraRows()
-	elseif dataOffset ~= newDataOffset then
-		-- The scroll changed which will already take care of drawing the new rows at the top
-		-- which got shifted in, so do nothing
-	elseif rowIndex > numVisibleRows then
-		-- None of the removed rows were visible, so don't need to draw any
-	elseif num > numVisibleRows - rowIndex then
-		-- We're removing enough rows that all the ones being shifted up are coming from off the
-		-- visible area, so just need to draw them
-		self:_DrawRows(rowIndex, numVisibleRows)
-	else
-		-- Update the dataIndex of all the rows which we're shifting up
-		local startIndex = dataIndex - dataOffset
-		for i = max(startIndex + num, 1), numVisibleRows do
-			local row = self._rowElements[i]
-			row:UpdateDataIndex(row:GetDataIndex() - num)
+	local numRows = self._numRows
+	local newNumRows = numRows - removeDataRange:GetLength()
+	local maxNewDataOffset = max(newNumRows - maxVisibleRows, 0)
+	local visibleDataRange = self:_AcquireVisibleDataRange()
+	local removeVisibleRangeLength = removeDataRange:IntersectionLength(visibleDataRange)
+
+	-- Update the number of rows
+	self:_SetNumRows(newNumRows)
+	if removeVisibleRangeLength == 0 then
+		if removeDataRange:StartsBefore(visibleDataRange) then
+			-- Only removing rows above the visible range
+			-- Shift the data offset
+			local newDataOffset = dataOffset - removeDataRange:GetLength()
+			assert(newDataOffset >= 0 and newDataOffset <= maxNewDataOffset)
+			self:_UpdateDataOffsetNoDraw(newDataOffset)
+		else
+			-- Only removing rows below the visible range
+			-- Shouldn't need to update the data offset
+			assert(dataOffset <= maxNewDataOffset)
 		end
-		-- Rotate the existing rows up to just redraw the new rows
-		self:_RotateRowsDown(-num, startIndex, numVisibleRows)
+		-- Don't need to redraw anything
+	elseif removeDataRange:Contains(visibleDataRange) then
+		-- Removing the entire visible range (and potentially some outside the visible range)
+		if dataOffset > maxNewDataOffset then
+			-- Update the data offset
+			self:_UpdateDataOffsetNoDraw(maxNewDataOffset)
+		end
+		-- Draw everything
+		self:_DrawRows()
+	elseif removeDataRange:GetStart() <= visibleDataRange:GetStart() then
+		-- Removing visible rows from the top of the visible range (and potentially also above)
+		-- Calculate the ideal new data offset which leaves all remaining visible rows alone
+		local idealNewDataOffset = dataOffset - removeDataRange:GetLength()
+		local newDataOffset = max(idealNewDataOffset, 0)
+		assert(idealNewDataOffset <= maxNewDataOffset)
+		if newDataOffset ~= dataOffset then
+			-- Update the data offset
+			self:_UpdateDataOffsetNoDraw(newDataOffset)
+		end
+		if idealNewDataOffset >= 0 then
+			-- Draw the rows which were shifted in from the top
+			self:_DrawRows(1, removeVisibleRangeLength)
+		else
+			-- Rotate rows up to compensate for the new data offset
+			local shiftUpStartIndex = removeDataRange:GetEnd() - dataOffset + 1 + idealNewDataOffset
+			self:_RotateRowsDown(idealNewDataOffset, shiftUpStartIndex, min(numRows, maxVisibleRows))
+			if shiftUpStartIndex > 1 then
+				-- Draw the rows which were shifted in from the top
+				self:_DrawRows(1, shiftUpStartIndex - 1)
+			end
+		end
+	elseif removeDataRange:GetEnd() >= visibleDataRange:GetEnd() then
+		-- Removing visible rows from the bottom of the visible range (and potentially also below)
+		local newDataOffset = min(dataOffset, maxNewDataOffset)
+		if newDataOffset ~= dataOffset then
+			-- Update the data offset
+			self:_UpdateDataOffsetNoDraw(newDataOffset)
+		end
+		if dataOffset <= maxNewDataOffset then
+			if removeDataRange:GetEnd() < numRows then
+				-- Draw the new rows which got shifted in from the bottom
+				self:_DrawRows(removeDataRange:GetStart() - dataOffset)
+			else
+				assert(dataOffset == 0)
+			end
+		else
+			local numExtraScroll = dataOffset - maxNewDataOffset
+			-- Rotate rows down to compensate for the new data offset
+			self:_RotateRowsDown(numExtraScroll, 1, maxVisibleRows)
+			local numShiftFromBottom = removeVisibleRangeLength - numExtraScroll
+			if numShiftFromBottom > 0 then
+				-- Draw the rows which were shifted in from the bottom
+				self:_DrawRows(maxVisibleRows - numShiftFromBottom + 1)
+			end
+		end
+	elseif visibleDataRange:Contains(removeDataRange) then
+		-- Removing rows from the middle of the visible range
+		local newDataOffset = min(dataOffset, maxNewDataOffset)
+		if newDataOffset ~= dataOffset then
+			-- Update the data offset
+			self:_UpdateDataOffsetNoDraw(newDataOffset)
+		end
+		if dataOffset <= maxNewDataOffset then
+			-- Rotate the remaining rows up
+			self:_RotateRowsDown(-removeDataRange:GetLength(), removeDataRange:GetStart() - dataOffset, min(numRows, maxVisibleRows))
+		else
+			local numExtraScroll = dataOffset - maxNewDataOffset
+			if numExtraScroll == removeDataRange:GetLength() then
+				-- Rotate rows in from the top
+				self:_RotateRowsDown(numExtraScroll, 1, removeDataRange:GetEnd() - dataOffset)
+			else
+				local shiftUpEndIndex = removeDataRange:GetStart() - dataOffset + numExtraScroll
+				-- Rotate rows in from the top
+				self:_RotateRowsDown(numExtraScroll, 1, shiftUpEndIndex - 1)
+				-- Rotate rows in from the bottom
+				self:_RotateRowsDown(-(removeDataRange:GetLength() - numExtraScroll), shiftUpEndIndex)
+			end
+		end
+	else
+		-- Shouldn't ever get here
+		error("Unexpected range")
 	end
+	self:_HideExtraRows()
+	-- Update the dataIndex of all rows (could optimize this, but not really worth it)
+	local newDataOffset = self:_GetDataOffset()
+	for i = 1, self:_GetNumVisibleRows() do
+		local row = self._rowElements[i]
+		row:UpdateDataIndex(newDataOffset + i)
+	end
+	visibleDataRange:Release()
 end
 
 function List.__protected:_MoveRow(fromDataIndex, toDataIndex)
@@ -294,12 +365,11 @@ function List.__protected:_ScrollToRow(dataIndex)
 	local firstVisibleIndex = self:_GetDataOffset() + 1
 	local lastVisibleIndex = firstVisibleIndex + self:_GetNumVisibleRows() - 2
 	if lastVisibleIndex > firstVisibleIndex and (dataIndex < firstVisibleIndex or dataIndex > lastVisibleIndex) then
-		local rowHeight = self._rowHeight
-		local vScrollOffset = min((dataIndex - 1) * rowHeight, self:_GetMaxVScroll())
+		local vScrollOffset = min((dataIndex - 1) * self.ROW_HEIGHT, self:_GetMaxVScroll())
 		if self._vScrollbar:GetValue() ~= vScrollOffset then
 			self._vScrollbar:SetValue(vScrollOffset)
 		end
-		self._vScrollFrame:SetVerticalScroll(vScrollOffset % rowHeight)
+		self._vScrollFrame:SetVerticalScroll(vScrollOffset % self.ROW_HEIGHT)
 	end
 end
 
@@ -342,28 +412,8 @@ function List.__protected:_DrawHFrames()
 	self._hScrollFrame:SetHorizontalScroll(hScrollOffset)
 end
 
-function List.__protected:_DrawVFrames()
-	self._hContent:SetHeight(self._hScrollFrame:GetHeight())
-
-	local rowHeight = self._rowHeight
-	local totalHeight = self._numRows * rowHeight
-	local visibleHeight = self._vScrollFrame:GetHeight()
-	local numVisibleRows = self:_GetNumVisibleRows()
-	local maxScroll = self:_GetMaxVScroll()
-	local vScrollOffset = min(self._vScrollValue, maxScroll)
-
-	self._vScrollbar:TSMUpdateThumbLength(totalHeight, visibleHeight)
-	self._vScrollbar:SetMinMaxValues(0, maxScroll)
-	-- FIXME: this causes a double-draw on first show(?) and is super hacky
-	if self._vScrollbar:GetValue() ~= vScrollOffset or self._numRows > 0 then
-		self._vScrollbar:SetValue(vScrollOffset)
-	end
-	self._content:SetHeight(numVisibleRows * rowHeight)
-	self._vScrollFrame:SetVerticalScroll(vScrollOffset % rowHeight)
-end
-
 function List.__protected:_GetRowVerticalOffset(dataIndex)
-	return (dataIndex - 1) * self._rowHeight - self._vScrollValue
+	return (dataIndex - 1) * self.ROW_HEIGHT - self._vScrollValue
 end
 
 function List.__protected:_HideExtraRows()
@@ -373,10 +423,6 @@ function List.__protected:_HideExtraRows()
 end
 
 function List.__protected:_HandleRowAcquired(row)
-	-- Do nothing if not implemented by the subclass
-end
-
-function List.__protected:_HandleRowReleased(row)
 	-- Do nothing if not implemented by the subclass
 end
 
@@ -406,11 +452,36 @@ end
 -- List - Private Class Methods
 -- ============================================================================
 
+function List.__private:_UpdateRowBackground(color)
+	for _, row in ipairs(self._rowElements) do
+		row:SetBackgroundColor(color)
+	end
+end
+
+function List.__private:_DrawVFrames()
+	self._hContent:SetHeight(self._hScrollFrame:GetHeight())
+
+	local totalHeight = self._numRows * self.ROW_HEIGHT
+	local visibleHeight = self._vScrollFrame:GetHeight()
+	local numVisibleRows = self:_GetNumVisibleRows()
+	local maxScroll = self:_GetMaxVScroll()
+	local vScrollOffset = min(self._vScrollValue, maxScroll)
+
+	self._vScrollbar:TSMUpdateThumbLength(totalHeight, visibleHeight)
+	self._vScrollbar:SetMinMaxValues(0, maxScroll)
+	-- FIXME: this causes a double-draw on first show(?) and is super hacky
+	if self._vScrollbar:GetValue() ~= vScrollOffset or self._numRows > 0 then
+		self._vScrollbar:SetValue(vScrollOffset)
+	end
+	self._content:SetHeight(numVisibleRows * self.ROW_HEIGHT)
+	self._vScrollFrame:SetVerticalScroll(vScrollOffset % self.ROW_HEIGHT)
+end
+
 function List.__private:_HandleRowFrameEvent(row, event, ...)
 	if event == "OnEnter" then
 		local focus = GetMouseFoci()[1]
 		if not focus or (focus ~= row._frame and focus ~= row._frame:GetParent() and focus:GetParent() ~= row._frame) then
-			-- Sometimes we get erronous OnEnter events - just ignore them
+			-- Sometimes we get erroneous OnEnter events - just ignore them
 			return
 		end
 		assert(select("#", ...) == 0)
@@ -436,7 +507,7 @@ function List.__private:_HandleRowFrameEvent(row, event, ...)
 end
 
 function List.__private:_GetMaxVScroll()
-	return max(self._numRows * self._rowHeight - self._vScrollFrame:GetHeight(), 0)
+	return max(self._numRows * self.ROW_HEIGHT - self._vScrollFrame:GetHeight(), 0)
 end
 
 function List.__protected:_GetMaxHScroll()
@@ -444,7 +515,7 @@ function List.__protected:_GetMaxHScroll()
 end
 
 function List.__private:_GetMaxVisibleRows()
-	return ceil(self._vScrollFrame:GetHeight() / self._rowHeight)
+	return ceil(self._vScrollFrame:GetHeight() / self.ROW_HEIGHT)
 end
 
 function List.__private:_GetNumVisibleRows()
@@ -452,23 +523,53 @@ function List.__private:_GetNumVisibleRows()
 end
 
 function List.__private:_GetDataOffset()
-	return floor(min(self._vScrollValue, self:_GetMaxVScroll()) / self._rowHeight)
+	return floor(min(self._vScrollValue, self:_GetMaxVScroll()) / self.ROW_HEIGHT)
 end
 
-function List.__private:_RotateRowsDown(amount, startIndex, endIndex)
+function List.__private:_RotateRowsDown(amount, startIndex, endIndex, noDraw)
+	local numVisible = self:_GetNumVisibleRows()
 	startIndex = startIndex or 1
-	endIndex = endIndex or self:_GetNumVisibleRows()
-	Table.RotateRight(self._rowElements, amount, startIndex, endIndex)
+	endIndex = endIndex or numVisible
+	if not Table.RotateRight(self._rowElements, amount, startIndex, endIndex) and noDraw then
+		-- Nothing changed
+		return
+	end
 	-- Fix the points of all the rows
 	for i, row in ipairs(self._rowElements) do
 		row:SetOffset(i - 1)
+	end
+	if noDraw then
+		return
 	end
 	-- Just draw the rows which were rotated in, not the ones which were shifted
 	if amount > 0 then
 		self:_DrawRows(startIndex, min(startIndex + amount - 1, endIndex))
 	else
-		self:_DrawRows(endIndex + amount + 1, endIndex)
+		local newRowStartIndex = endIndex + amount + 1
+		if newRowStartIndex <= numVisible then
+			self:_DrawRows(newRowStartIndex, min(endIndex, numVisible))
+		end
 	end
+end
+
+function List.__private:_AcquireVisibleDataRange()
+	local dataOffset = self:_GetDataOffset()
+	local maxVisibleRows = self:_GetMaxVisibleRows()
+	if self._numRows < maxVisibleRows then
+		assert(dataOffset == 0)
+		return Range.AcquireStartLength(1, self._numRows)
+	else
+		assert(dataOffset + maxVisibleRows <= self._numRows)
+		return Range.AcquireStartLength(dataOffset + 1, maxVisibleRows)
+	end
+end
+
+function List.__private:_UpdateDataOffsetNoDraw(dataOffset)
+	self._ignoreScrollDraw = true
+	self:_ScrollToRow(dataOffset + 1)
+	self:_DrawVFrames()
+	self._ignoreScrollDraw = false
+	assert(self:_GetDataOffset() == dataOffset)
 end
 
 
@@ -518,6 +619,9 @@ function List.__private:_OnVScrollbarValueChanged(frame, value)
 	local dataOffset = self:_GetDataOffset()
 	local scrollDiff = dataOffset - (self._prevDataOffset or 0)
 	self._prevDataOffset = dataOffset
+	if self._ignoreScrollDraw then
+		return
+	end
 	if scrollDiff == 0 then
 		-- Didn't actually scroll
 		return

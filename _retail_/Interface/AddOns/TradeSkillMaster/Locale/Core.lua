@@ -20,7 +20,7 @@ local private = {
 -- ============================================================================
 
 ---Gets the locale table.
----@return table<string,string>
+---@return table<string,string!>
 function Locale.GetTable()
 	assert(private.tbl)
 	return private.tbl
@@ -56,7 +56,8 @@ end
 
 do
 	local version = C_AddOns.GetAddOnMetadata("TradeSkillMaster", "Version")
-	private.hasNoLocaleTable = strmatch(version, "^@tsm%-project%-version@$") or version == "v4.99.99"
+	assert(version)
+	private.hasNoLocaleTable = strmatch(version, "project%-version@$") or version == "v0.0.0"
 	private.locale = GetLocale()
 	if private.locale == "enGB" then
 		private.locale = "enUS"

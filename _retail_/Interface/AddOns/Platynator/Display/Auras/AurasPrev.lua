@@ -15,9 +15,71 @@ local dispelColorMap = {
   ["Bleed"] = CreateColorFromHexString("fffc0318"),
 }
 
+local function GeneratePandemicAnimation(frame)
+  frame.Pandemic = CreateFrame("Frame", nil, frame)
+  frame.Pandemic:SetAllPoints()
+  frame.Pandemic.Animation = frame.Pandemic:CreateAnimationGroup()
+  frame.Pandemic:SetFrameLevel(frame.Cooldown:GetFrameLevel() + 5)
+  do
+    frame.Pandemic.Top = frame.Pandemic:CreateTexture()
+    frame.Pandemic.Top:SetPoint("TOPLEFT")
+    frame.Pandemic.Top:SetPoint("TOPRIGHT")
+    frame.Pandemic.Top:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic.png")
+    frame.Pandemic.Bottom = frame.Pandemic:CreateTexture()
+    frame.Pandemic.Bottom:SetPoint("BOTTOMLEFT")
+    frame.Pandemic.Bottom:SetPoint("BOTTOMRIGHT")
+    frame.Pandemic.Bottom:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic.png")
+    frame.Pandemic.Bottom:SetRotation(math.pi)
+    frame.Pandemic.Left = frame.Pandemic:CreateTexture()
+    frame.Pandemic.Left:SetPoint("TOPLEFT")
+    frame.Pandemic.Left:SetPoint("BOTTOMLEFT")
+    frame.Pandemic.Left:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic-90.png")
+    frame.Pandemic.Right = frame.Pandemic:CreateTexture()
+    frame.Pandemic.Right:SetPoint("TOPRIGHT")
+    frame.Pandemic.Right:SetPoint("BOTTOMRIGHT")
+    frame.Pandemic.Right:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic-90.png")
+    frame.Pandemic.Right:SetRotation(math.pi)
+
+    local pandemicDim = 1
+    frame.Pandemic.Top:SetHeight(pandemicDim)
+    frame.Pandemic.Bottom:SetHeight(pandemicDim)
+    frame.Pandemic.Left:SetWidth(pandemicDim)
+    frame.Pandemic.Right:SetWidth(pandemicDim)
+
+    local fb = frame.Pandemic.Animation:CreateAnimation("Flipbook")
+    fb:SetFlipBookColumns(1)
+    fb:SetFlipBookRows(11)
+    fb:SetDuration(0.5)
+    fb:SetTarget(frame.Pandemic.Top)
+    local fb = frame.Pandemic.Animation:CreateAnimation("Flipbook")
+    fb:SetFlipBookColumns(1)
+    fb:SetFlipBookRows(11)
+    fb:SetDuration(0.5)
+    fb:SetTarget(frame.Pandemic.Bottom)
+    local fb = frame.Pandemic.Animation:CreateAnimation("Flipbook")
+    fb:SetFlipBookColumns(11)
+    fb:SetFlipBookRows(1)
+    fb:SetDuration(0.5)
+    fb:SetTarget(frame.Pandemic.Left)
+    local fb = frame.Pandemic.Animation:CreateAnimation("Flipbook")
+    fb:SetFlipBookColumns(11)
+    fb:SetFlipBookRows(1)
+    fb:SetDuration(0.5)
+    fb:SetTarget(frame.Pandemic.Right)
+    frame.Pandemic.Animation:SetLooping("REPEAT")
+    frame.Pandemic.Animation:Stop()
+    function frame.Pandemic:SetVertexColor(...)
+      frame.Pandemic.Top:SetVertexColor(...)
+      frame.Pandemic.Bottom:SetVertexColor(...)
+      frame.Pandemic.Left:SetVertexColor(...)
+      frame.Pandemic.Right:SetVertexColor(...)
+    end
+  end
+end
+
 local function GetAurasPoolLegacy(self)
-  local borderAsset = LSM:Fetch("nineslice", "Platy: 1px")
-  local dispelAsset = LSM:Fetch("nineslice", "Platy: 4px")
+  local borderAsset = LSM:Fetch("nineslice", "MM: 1px")
+  local dispelAsset = LSM:Fetch("nineslice", "MM: 4px")
   return CreateFramePool("Frame", self, "PlatynatorNameplateBuffButtonTemplate", nil, false, function(frame)
     frame.Border = frame:CreateTexture(nil, "OVERLAY")
     frame.Border:SetAllPoints(true)
@@ -26,7 +88,7 @@ local function GetAurasPoolLegacy(self)
     frame.Border:SetTextureSliceMargins(borderAsset.margins.left, borderAsset.margins.top, borderAsset.margins.right, borderAsset.margins.bottom)
     frame.Border:SetVertexColor(0, 0, 0)
     frame.Cooldown.Text = frame.Cooldown:GetRegions()
-    addonTable.Display.GeneratePandemicAnimation(frame)
+    GeneratePandemicAnimation(frame)
     frame.Dispel = CreateFrame("Frame", nil, frame)
     frame.Dispel:SetAllPoints()
     do
@@ -109,13 +171,11 @@ local function StyleAura(auraFrame, details)
     end
     local c2 = details.texts.countdown.color
     auraFrame.Cooldown.Text:SetTextColor(c2.r, c2.g, c2.b)
-    if addonTable.Constants.IsCooldownFormattingAvailable then
-      if details.texts.countdown.showFractions then
-        auraFrame.Cooldown:SetCountdownFormatter(auraFormatter)
-      else
-        auraFrame.Cooldown:SetCountdownFormatter(nil)
-        auraFrame.Cooldown:SetCountdownAbbrevThreshold(20)
-      end
+    if details.texts.countdown.showFractions then
+      auraFrame.Cooldown:SetCountdownFormatter(auraFormatter)
+    else
+      auraFrame.Cooldown:SetCountdownFormatter(nil)
+      auraFrame.Cooldown:SetCountdownAbbrevThreshold(20)
     end
   end
 
@@ -200,7 +260,7 @@ function addonTable.Display.SetupLegacyAuras(self)
         if auraFrame.styleIndex ~= self.styleIndex then
           auraFrame.styleIndex = self.styleIndex
           StyleAura(auraFrame, details)
-          if details.showStealable then
+          if details.purgeable and details.purgeable.show then
             auraFrame.Pandemic:SetVertexColor(1, 171/255, 26/255)
           elseif details.showPandemic then
             auraFrame.Pandemic:SetVertexColor(1, 1, 1)

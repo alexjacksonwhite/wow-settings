@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -19,14 +19,25 @@ local VALID_VALUE_TYPES = { ---@type table<SmartMapValueType,true>
 	boolean = true,
 }
 
+---@class SmartMap<K:SmartMapKeyType,V:SmartMapValueType>
+
 ---@class SmartMapReaderContext
----@field map SmartMapReader
+---@field map SmartMap
 ---@field callback? fun(reader: SmartMapReader, pendingChanges: table)
----@field pendingChanges table<SmartMapKeyType,SmartMapValueType>
+---@field pendingChanges table<SmartMapKey,SmartMapValue>
+
+---@alias SmartMapKey
+---|string
+---|number
 
 ---@alias SmartMapKeyType
 ---|'"string"'
 ---|'"number"'
+
+---@alias SmartMapValue
+---|string
+---|number
+---|boolean
 
 ---@alias SmartMapValueType
 ---|'"string"'
@@ -41,10 +52,10 @@ local VALID_VALUE_TYPES = { ---@type table<SmartMapValueType,true>
 
 ---Create a new smart map object.
 ---@generic K, V
----@param keyType SmartMapKeyType The type of the keys
----@param valueType SmartMapValueType The type of the values
+---@param keyType `K` The type of the keys
+---@param valueType `V` The type of the values
 ---@param lookupFunc fun(key: K): V A function which looks up the value for a specific key
----@return SmartMap
+---@return SmartMap<K,V>
 function SmartMap.__static.New(keyType, valueType, lookupFunc)
 	assert(VALID_KEY_TYPES[keyType] and VALID_VALUE_TYPES[valueType])
 	return SmartMap(keyType, valueType, lookupFunc)
@@ -56,10 +67,17 @@ end
 -- SmartMapReader Metatable
 -- ============================================================================
 
----@class SmartMapReader
+---@class SmartMapReader<K, V>
+---@operator call(K): V
+---@field [K] V
 
-local READER_MT = {
+local READER_MT = nil
+READER_MT = {
 	__index = function(self, key)
+		if key == "ToDebugString" then
+			-- Wow calls this - defer to __tostring
+			return READER_MT.__tostring
+		end
 		-- check if the map already has the value for this key cached
 		local readerContext = private.readerContext[self]
 		local value = readerContext.map:_Get(key)
@@ -74,7 +92,9 @@ local READER_MT = {
 		error("Reader is read-only", 2)
 	end,
 	__tostring = function(self)
-		return "SmartMapReader:"..strmatch(tostring(private.readerContext[self]), "table:[^0-9a-fA-F]*([0-9a-fA-F]+)")
+		local idStr = strmatch(tostring(private.readerContext[self]), "table:[^1-9a-fA-F]*([0-9a-fA-F]+)")
+		assert(idStr)
+		return "SmartMapReader:"..idStr
 	end,
 	__metatable = false,
 }
@@ -82,9 +102,12 @@ local READER_MT = {
 
 
 -- ============================================================================
--- SmartMap Class Meta Methods
+-- SmartMap Meta Class Methods
 -- ============================================================================
 
+---@param keyType `K`
+---@param valueType `V`
+---@param lookupFunc fun(key: K): V A function which looks up the value for a specific key
 function SmartMap.__private:__init(keyType, valueType, lookupFunc)
 	self._keyType = keyType
 	self._valueType = valueType
@@ -102,7 +125,7 @@ end
 -- ============================================================================
 
 ---Called when the value has changed for a given key to fetch the new one and notify the readers.
----@param key SmartMapKeyType The key which changed
+---@param key K The key which changed
 function SmartMap:ValueChanged(key)
 	local oldValue = self._data[key]
 	if oldValue == nil then
@@ -169,8 +192,8 @@ function SmartMap:SetCallbacksPaused(paused)
 end
 
 ---Creates a new reader.
----@param callback? fun(reader: SmartMapReader, pendingChanges: table) The function to call when a value within the map changes
----@return SmartMapReader
+---@param callback? fun(reader: SmartMapReader<K,V>, pendingChanges: table) The function to call when a value within the map changes
+---@return SmartMapReader<K,V>
 function SmartMap:CreateReader(callback)
 	assert(callback == nil or type(callback) == "function")
 	local reader = setmetatable({}, READER_MT)
@@ -185,19 +208,20 @@ function SmartMap:CreateReader(callback)
 end
 
 ---Gets the type of the smart map's keys.
----@return SmartMapKeyType
+---@return `K`
 function SmartMap:GetKeyType()
 	return self._keyType
 end
 
 ---Gets the type of the smart map's values.
----@return SmartMapValueType
+---@return `V`
 function SmartMap:GetValueType()
 	return self._valueType
 end
 
 ---Iterates over all data in the smart map.
----@return fun(): SmartMapKeyType, SmartMapValueType @An iterator with fields: `key`, `value`
+---@return fun(): K, V @Iterator with fields: `key`, `value`
+---@return table
 function SmartMap:Iterator()
 	return pairs(self._data)
 end

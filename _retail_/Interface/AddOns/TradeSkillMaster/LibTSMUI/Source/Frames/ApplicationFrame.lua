@@ -5,32 +5,29 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Tooltip = LibTSMUI:Include("Tooltip")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
+local UIElements = LibTSMUI:Include("UIElements")
 local L = LibTSMUI.Locale.GetTable()
-local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local TempTable = LibTSMUI:From("LibTSMUtil"):Include("BaseType.TempTable")
+local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local ClientInfo = LibTSMUI:From("LibTSMWoW"):Include("Util.ClientInfo")
-local SessionInfo = LibTSMUI:From("LibTSMWoW"):Include("Util.SessionInfo")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
 local private = {}
-local SECONDS_PER_HOUR = 60 * 60
-local SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR
-local APP_UPDATE_AGE_WARNING = SECONDS_PER_HOUR
-local APP_UPDATE_AGE_ERROR = SECONDS_PER_DAY
-local AUCTIONDB_REALM_AGE_WARNING = 12 * SECONDS_PER_HOUR
-local AUCTIONDB_REALM_AGE_ERROR = 7 * SECONDS_PER_DAY
-local AUCTIONDB_REGION_AGE_ERROR = 7 * SECONDS_PER_DAY
 local CONTENT_FRAME_OFFSET = 8
-local DIALOG_RELATIVE_LEVEL = 18
+local DIALOG_RELATIVE_LEVEL = 25
 local HEADER_HEIGHT = 40
 local MIN_SCALE = 0.3
-local DIALOG_OPACITY_PCT = 65
 local MIN_ON_SCREEN_PX = 50
 local CORNER_RADIUS = 6
 local function NoOp() end
+
+---@class ApplicationFrameContextTable
+---@field width number
+---@field height number
+---@field centerX number
+---@field centerY number
+---@field scale number
 
 
 
@@ -38,7 +35,20 @@ local function NoOp() end
 -- Element Definition
 -- ============================================================================
 
-local ApplicationFrame = UIElements.Define("ApplicationFrame", "Frame")
+local ApplicationFrame = ComponentRegistry.Define("ApplicationFrame", "BaseFrame")
+ApplicationFrame:_AddActionScripts("OnSwitchButtonClick")
+ApplicationFrame._STATE_SCHEMA = ApplicationFrame._STATE_SCHEMA:Extend("ApplicationFrameState")
+	:UpdateFieldDefault("strata", "HIGH")
+	:AddDeferredUIElementField("contentFrame", "BaseFrame")
+	:AddDeferredUIElementField("titleFrame", "BaseFrame")
+	:AddDeferredUIElementField("closeBtn", "BaseButton")
+	:AddStringField("title", "")
+	:AddBooleanField("addedAppStatus", false)
+	:AddBooleanField("addedPlayerGold", false)
+	:AddBooleanField("addedSwitchButton", false)
+	:AddBooleanField("hideSwitchButton", false)
+	:AddBooleanField("disableSwitchButton", false)
+	:Commit()
 
 
 
@@ -48,42 +58,48 @@ local ApplicationFrame = UIElements.Define("ApplicationFrame", "Frame")
 
 function ApplicationFrame:__init()
 	self.__super:__init()
-	self._contentFrame = nil
-	self._contextTable = nil
-	self._defaultContextTable = nil
-	self._isScaling = nil
+	self._contextTable = nil ---@type ApplicationFrameContextTable!
+	self._defaultContextTable = nil ---@type ApplicationFrameContextTable!
+	self._resizeLeft = 0
+	self._resizeTop = 0
+	self._resizeOffsetX = 0
+	self._resizeOffsetY = 0
 	self._protected = nil
 	self._minWidth = 0
 	self._minHeight = 0
 	self._dialogStack = {}
-	self._appRegion = "???"
-	self._appTimes = {
-		sync = 0,
-		realm = 0,
-		region = 0,
-	}
 
-	local frame = self:_GetBaseFrame()
+	local frame = self._frame
+	if LibTSMUI.IsRetail() or LibTSMUI.IsForever() then
+		frame:SetRoundLayoutToNearestPixel(true)
+	end
 	local globalFrameName = tostring(frame)
 	_G[globalFrameName] = frame
 	-- Insert our frames before other addons (i.e. Skillet) to avoid conflicts
 	tinsert(UISpecialFrames, 1, globalFrameName)
 
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
+		:SuppressActionLog("ACTION_HANDLE_DRAG_START")
+		:SuppressActionLog("ACTION_HANDLE_DRAG_STOP")
+		:SuppressActionLog("ACTION_HANDLE_RESIZE_MOUSE_DOWN")
+		:SuppressActionLog("ACTION_HANDLE_RESIZE_MOUSE_UP")
+
 	self._backgroundTexture = self:_CreateRectangle()
 	self._backgroundTexture:SetCornerRadius(CORNER_RADIUS)
+	self._backgroundTexture:SubscribeColor(self:_GetOneShotPublisher("surface/main"))
 
-	frame.resizeIcon = self:_CreateTexture(frame)
+	frame.resizeIcon = self:_CreateTexture() ---@diagnostic disable-line: inject-field
 	frame.resizeIcon:SetPoint("BOTTOMRIGHT")
 	frame.resizeIcon:TSMSetTextureAndSize("iconPack.14x14/Resize")
 
-	frame.resizeBtn = self:_CreateButton(frame)
+	frame.resizeBtn = self:_CreateButton() ---@diagnostic disable-line: inject-field
 	frame.resizeBtn:SetAllPoints(frame.resizeIcon)
 	frame.resizeBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	frame.resizeBtn:TSMSetScript("OnEnter", private.ResizeOnEnter)
 	frame.resizeBtn:TSMSetScript("OnLeave", private.ResizeOnLeave)
-	frame.resizeBtn:TSMSetScript("OnMouseDown", self:__closure("_HandleResizeMouseDown"))
-	frame.resizeBtn:TSMSetScript("OnMouseUp", self:__closure("_HandleResizeMouseUp"))
-	frame.resizeBtn:TSMSetScript("OnClick", self:__closure("_HandleResizeClick"))
+	frame.resizeBtn:TSMSetScript("OnMouseDown", self._childManager:CallbackToProcessAction("ACTION_HANDLE_RESIZE_MOUSE_DOWN"))
+	frame.resizeBtn:TSMSetScript("OnMouseUp", self._childManager:CallbackToProcessAction("ACTION_HANDLE_RESIZE_MOUSE_UP"))
+	frame.resizeBtn:TSMSetScript("OnClick", self._childManager:CallbackToProcessAction("ACTION_HANDLE_RESIZE_CLICK"))
 	Theme.RegisterChangeCallback(function()
 		if self:IsVisible() then
 			self:Draw()
@@ -92,172 +108,203 @@ function ApplicationFrame:__init()
 end
 
 function ApplicationFrame:Acquire()
-	self:AddChildNoLayout(UIElements.New("Frame", "titleFrame")
-		:SetLayout("HORIZONTAL")
-		:SetHeight(24)
-		:AddAnchor("TOPLEFT", 8, -8)
-		:AddAnchor("TOPRIGHT", -8, -8)
-		:SetBackgroundColor("FRAME_BG")
-		:AddChild(UIElements.New("Texture", "icon")
-			:SetMargin(0, 16, 0, 0)
-			:SetTextureAndSize("uiFrames.SmallLogo")
-		)
-		:AddChild(UIElements.New("Text", "title")
-			:AddAnchor("CENTER")
-			:SetWidth("AUTO")
-			:SetFont("BODY_BODY2_BOLD")
-			:SetTextColor("TEXT_ALT")
-		)
-		:AddChild(UIElements.New("Spacer", "spacer"))
-		:AddChild(UIElements.New("Button", "closeBtn")
-			:SetBackgroundAndSize("iconPack.24x24/Close/Default")
-			:SetScript("OnClick", private.CloseButtonOnClick)
-		)
-	)
 	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
-	frame:EnableMouse(true)
-	frame:SetMovable(true)
-	frame:SetResizable(true)
-	frame:RegisterForDrag("LeftButton")
-	self:SetScript("OnDragStart", self:__closure("_HandleDragStart"))
-	self:SetScript("OnDragStop", self:__closure("_HandleDragStop"))
-
-	self._backgroundTexture:SubscribeColor("FRAME_BG")
+	self:SetParent(UIParent)
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddChildNoLayout(UIElements.New("BaseFrame", "titleFrame")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(24)
+			:AddAnchor("TOPLEFT", 8, -8)
+			:AddAnchor("TOPRIGHT", -8, -8)
+			:BindElement(self._state, "titleFrame")
+			:SetManager(self._childManager)
+			:AddChild(UIElements.New("BaseTexture", "icon")
+				:SetMargin(0, 16, 0, 0)
+				:SetTextureAndSize("uiFrames.SmallLogo")
+			)
+			:AddChild(UIElements.New("Text", "title")
+				:AddAnchor("CENTER")
+				:SetWidth("AUTO")
+				:SetFont("BODY_SMALL_SEMIBOLD")
+				:SetTextColor("on/surface/low")
+				:SetText(self._state:Publisher("title"))
+			)
+			:AddChild(UIElements.New("Spacer", "spacer"))
+			:AddChild(UIElements.New("AppStatusIcon", "appStatus")
+				:SetMargin(0, 8, 0, 0)
+				:SetShown(self._state:Publisher("addedAppStatus"))
+			)
+			:AddChild(UIElements.New("PlayerGoldText", "playerGold")
+				:SetWidth("AUTO")
+				:SetMargin(0, 8, 0, 0)
+				:SetShown(self._state:Publisher("addedPlayerGold"))
+			)
+			:AddChild(UIElements.New("SmallSecondaryActionButton", "switchBtn")
+				:SetWidth(83)
+				:SetMargin(0, 8, 0, 0)
+				:SetText(L["WoW UI"])
+				:SetShown(self._state:Publisher([[addedSwitchButton and not hideSwitchButton]]))
+				:SetDisabled(self._state:Publisher("disableSwitchButton"))
+				:SetAction("OnClick", "ACTION_SWITCH_TO_DEFAULT")
+			)
+			:AddChild(UIElements.New("BaseButton", "closeBtn")
+				:SetBackgroundAndSize("iconPack.24x24/Close/Default")
+				:BindElement(self._state, "closeBtn")
+				:SetAction("OnClick", "ACTION_HIDE")
+			)
+		)
+	end
+	self._frame:EnableMouse(true)
+	self._frame:SetMovable(true)
+	self._frame:RegisterForDrag("LeftButton")
+	self:SetScript("OnDragStart", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DRAG_START"))
+	self:SetScript("OnDragStop", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DRAG_STOP"))
 end
 
 function ApplicationFrame:Release()
 	if self._protected then
-		tinsert(UISpecialFrames, 1, tostring(self:_GetBaseFrame()))
+		tinsert(UISpecialFrames, 1, tostring(self._frame))
 	end
-	self._contentFrame = nil
 	self._contextTable = nil
 	self._defaultContextTable = nil
-	self:_GetBaseFrame():SetResizeBounds(0, 0, 0, 0)
-	self._isScaling = nil
+	self:_StopResizing()
 	self._protected = nil
 	self._minWidth = 0
 	self._minHeight = 0
-	self._appRegion = "???"
-	self._appTimes.sync = 0
-	self._appTimes.realm = 0
-	self._appTimes.region = 0
 	self.__super:Release()
 end
 
 ---Adds player gold text to the title frame.
----@param settings SettingsView The settings view to pass to `PlayerGoldText:SetSettings()`
----@return ApplicationFrame
-function ApplicationFrame:AddPlayerGold(settings)
-	local titleFrame = self:GetElement("titleFrame")
-	local prevId = titleFrame:HasChildById("switchBtn") and "switchBtn" or "closeBtn"
-	titleFrame:AddChildBeforeById(prevId, UIElements.New("PlayerGoldText", "playerGold")
-		:SetWidth("AUTO")
-		:SetMargin(0, 8, 0, 0)
-		:SetSettings(settings)
-	)
+---@return self
+function ApplicationFrame:AddPlayerGold()
+	self._state.addedPlayerGold = true
 	return self
 end
 
 ---Adds the app status icon to the title frame.
----@return ApplicationFrame
----@param regionName string The name of the current region
----@param syncTime number The last sync
----@param realmTime number The last realm data update
----@param regionTime number The last region data update
----@return ApplicationFrame
-function ApplicationFrame:AddAppStatusIcon(regionName, syncTime, realmTime, regionTime)
-	self._appRegion = regionName
-	self._appTimes.sync = syncTime
-	self._appTimes.realm = realmTime
-	self._appTimes.region = regionTime
-	local color, texture = nil, nil
-	local appUpdateAge = LibTSMUI.GetTime() - syncTime
-	local auctionDBRealmAge = LibTSMUI.GetTime() - realmTime
-	local auctionDBRegionAge = LibTSMUI.GetTime() - regionTime
-	if appUpdateAge >= APP_UPDATE_AGE_ERROR or auctionDBRealmAge > AUCTIONDB_REALM_AGE_ERROR or auctionDBRegionAge > AUCTIONDB_REALM_AGE_ERROR then
-		color = "FEEDBACK_RED"
-		texture = "iconPack.14x14/Attention"
-	elseif appUpdateAge >= APP_UPDATE_AGE_WARNING or auctionDBRealmAge >= AUCTIONDB_REALM_AGE_WARNING then
-		color = "FEEDBACK_YELLOW"
-		texture = "iconPack.14x14/Attention"
-	else
-		color = "FEEDBACK_GREEN"
-		texture = "iconPack.14x14/Checkmark/Circle"
-	end
-	local titleFrame = self:GetElement("titleFrame")
-	titleFrame:AddChildBeforeById("playerGold", UIElements.New("Button", "appStatus")
-		:SetBackgroundAndSize(TextureAtlas.GetColoredKey(texture, color))
-		:SetMargin(0, 8, 0, 0)
-		:SetTooltip(self:__closure("_GetAppStatusTooltip"))
-	)
+---@return self
+function ApplicationFrame:AddAppStatusIcon()
+	self._state.addedAppStatus = true
 	return self
 end
 
 ---Adds a switch button to the title frame.
----@param onClickHandler function The handler for the OnClick script for the button
----@return ApplicationFrame
-function ApplicationFrame:AddSwitchButton(onClickHandler)
-	local titleFrame = self:GetElement("titleFrame")
-	titleFrame:AddChildBeforeById("closeBtn", UIElements.New("ActionButton", "switchBtn")
-		:SetSize(95, 20)
-		:SetMargin(0, 8, 0, 0)
-		:SetFont("BODY_BODY3_MEDIUM")
-		:SetText(L["WOW UI"])
-		:SetScript("OnClick", onClickHandler)
-	)
+---@return self
+function ApplicationFrame:AddSwitchButton()
+	self._state.addedSwitchButton = true
+	return self
+end
+
+---Set the shown state of the switch button.
+---@param value boolean|ReactivePublisherSchemaBase The shown state or a publisher
+---@return self
+function ApplicationFrame:SetSwitchShown(value)
+	assert(self._state.addedSwitchButton)
+	if type(value) == "boolean" then
+		self._state.hideSwitchButton = not value
+	else
+		self:_MethodPublisher(value, "SetSwitchShown")
+	end
+	return self
+end
+
+---Set the disabled state of the switch button.
+---@param value boolean|ReactivePublisherSchemaBase The disabled state or a publisher
+---@return self
+function ApplicationFrame:SetSwitchDisabled(value)
+	assert(self._state.addedSwitchButton)
+	if type(value) == "boolean" then
+		self._state.disableSwitchButton = value
+	else
+		self:_MethodPublisher(value, "SetSwitchDisabled")
+	end
+	return self
+end
+
+---Set the disabled state of the close button.
+---@param value boolean|ReactivePublisherSchemaBase The disabled state or a publisher
+---@return self
+function ApplicationFrame:SetCloseDisabled(value)
+	if type(value) == "boolean" then
+		self._state.closeBtn:SetDisabled(value)
+	else
+		self:_MethodPublisher(value, "SetCloseDisabled")
+	end
+	return self
+end
+
+---Overrides the close button action.
+---@param action string The action for the OnClick script of the close button
+---@param manager UIManager The UI manager
+---@return self
+function ApplicationFrame:OverrideCloseAction(action, manager)
+	self._state.closeBtn:OverrideAction("OnClick", action)
+		:SetManager(manager)
 	return self
 end
 
 ---Sets whether or not the frame is protected (doesn't close with ESC).
----@param protected boolean
----@return ApplicationFrame
-function ApplicationFrame:SetProtected(protected)
-	self._protected = protected
-	local globalFrameName = tostring(self:_GetBaseFrame())
-	if protected then
-		Table.RemoveByValue(UISpecialFrames, globalFrameName)
-	else
-		if not Table.KeyByValue(UISpecialFrames, globalFrameName) then
-			-- Insert our frames before other addons (i.e. Skillet) to avoid conflicts
-			tinsert(UISpecialFrames, 1, globalFrameName)
+---@param value boolean|ReactivePublisherSchemaBase The protected state or a publisher
+---@return self
+function ApplicationFrame:SetProtected(value)
+	if type(value) == "boolean" then
+		self._protected = value
+		local globalFrameName = tostring(self._frame)
+		if value then
+			Table.RemoveByValue(UISpecialFrames, globalFrameName)
+		else
+			if not Table.KeyByValue(UISpecialFrames, globalFrameName) then
+				-- Insert our frames before other addons (i.e. Skillet) to avoid conflicts
+				tinsert(UISpecialFrames, 1, globalFrameName)
+			end
 		end
+	else
+		self:_MethodPublisher(value, "SetProtected")
 	end
 	return self
 end
 
 ---Sets the title text.
----@param title string The title text
----@return ApplicationFrame
-function ApplicationFrame:SetTitle(title)
-	local titleFrame = self:GetElement("titleFrame")
-	titleFrame:GetElement("title"):SetText(title)
-	titleFrame:Draw()
+---@param value string|ReactivePublisherSchemaBase The title text or a publisher
+---@return self
+function ApplicationFrame:SetTitle(value)
+	if type(value) == "string" then
+		self._state.title = value
+		self:DrawTitleFrame()
+	else
+		self:_MethodPublisher(value, "SetTitle")
+	end
+	return self
+end
+
+---Draws the title frame.
+---@return self
+function ApplicationFrame:DrawTitleFrame()
+	self._state.titleFrame:Draw()
 	return self
 end
 
 ---Sets the content frame.
----@param frame Frame The frame's content frame
----@return ApplicationFrame
+---@param frame BaseFrame The frame's content frame
+---@return self
 function ApplicationFrame:SetContentFrame(frame)
-	assert(UIElements.IsType(frame, "Frame"))
-	frame:WipeAnchors()
-	frame:AddAnchor("TOPLEFT", CONTENT_FRAME_OFFSET, -HEADER_HEIGHT)
-	frame:AddAnchor("BOTTOMRIGHT", -CONTENT_FRAME_OFFSET, CONTENT_FRAME_OFFSET)
-	frame:SetPadding(2)
-	frame:SetBorderColor("ACTIVE_BG", 2)
-	self._contentFrame = frame
-	self:AddChildNoLayout(frame)
+	assert(UIElements.IsType(frame, "BaseFrame"))
+	self:AddChildNoLayout(frame
+		:WipeAnchors()
+		:AddAnchor("TOPLEFT", CONTENT_FRAME_OFFSET, -HEADER_HEIGHT)
+		:AddAnchor("BOTTOMRIGHT", -CONTENT_FRAME_OFFSET, CONTENT_FRAME_OFFSET)
+		:BindElement(self._state, "contentFrame")
+	)
 	return self
 end
 
 ---Sets the context table which is used to persist position and size info.
 ---@param tbl table The context table
----@param defaultTbl table Default values (required attributes: `width`, `height`, `centerX`, `centerY`)
----@return ApplicationFrame
+---@param defaultTbl ApplicationFrameContextTable Default values
+---@return self
 function ApplicationFrame:SetContextTable(tbl, defaultTbl)
 	assert(defaultTbl.width > 0 and defaultTbl.height > 0)
-	assert(defaultTbl.centerX and defaultTbl.centerY)
+	assert(defaultTbl.centerX and defaultTbl.centerY) ---@diagnostic disable-line: redundant-and
 	tbl.width = tbl.width or defaultTbl.width
 	tbl.height = tbl.height or defaultTbl.height
 	tbl.centerX = tbl.centerX or defaultTbl.centerX
@@ -269,9 +316,9 @@ function ApplicationFrame:SetContextTable(tbl, defaultTbl)
 end
 
 ---Sets the context table from a settings object.
----@param settings Settings The settings object
+---@param settings SettingsView The settings object
 ---@param key string The setting key
----@return ApplicationFrame
+---@return self
 function ApplicationFrame:SetSettingsContext(settings, key)
 	return self:SetContextTable(settings[key], settings:GetDefaultReadOnly(key))
 end
@@ -279,7 +326,7 @@ end
 ---Sets the minimum size the application frame can be resized to.
 ---@param minWidth number The minimum width
 ---@param minHeight number The minimum height
----@return ApplicationFrame
+---@return self
 function ApplicationFrame:SetMinResize(minWidth, minHeight)
 	self._minWidth = minWidth
 	self._minHeight = minHeight
@@ -288,22 +335,22 @@ end
 
 ---Shows a dialog frame.
 ---@param frame Element The element to show in a dialog
----@param context any The context to set on the dialog frame
+---@param context? any The context to set on the dialog frame
 function ApplicationFrame:ShowDialogFrame(frame, context)
-	local dialogFrame = UIElements.New("Frame", "_dialog_"..random(1, 1000000))
+	local dialogFrame = UIElements.New("BaseFrame", "_dialog_"..random(1, 1000000))
 		:SetRelativeLevel(DIALOG_RELATIVE_LEVEL * (#self._dialogStack + 1))
-		:SetBackgroundColor("FULL_BLACK%"..DIALOG_OPACITY_PCT)
-		:AddAnchor("TOPLEFT")
-		:AddAnchor("BOTTOMRIGHT")
+		:SetBackgroundColor("scrim/main")
+		:AddAnchor("TOPLEFT", self._frame)
+		:AddAnchor("BOTTOMRIGHT", self._frame)
 		:SetMouseEnabled(true)
 		:SetMouseWheelEnabled(true)
 		:SetContext(context)
 		:SetScript("OnMouseWheel", NoOp)
 		:SetScript("OnMouseUp", private.DialogOnMouseUp)
-		:SetScript("OnHide", private.DialogOnHide)
+		:SetScript("OnHide", self:__closure("_HandleDialogHide"))
 		:AddChildNoLayout(frame)
 	tinsert(self._dialogStack, dialogFrame)
-	self._contentFrame:AddChildNoLayout(dialogFrame)
+	self._state.contentFrame:AddChildNoLayout(dialogFrame)
 	dialogFrame:Show()
 	dialogFrame:Draw()
 end
@@ -316,79 +363,59 @@ end
 function ApplicationFrame:ShowConfirmationDialog(title, subTitle, callback, ...)
 	local context = TempTable.Acquire(...)
 	context.callback = callback
-	local frame = UIElements.New("Frame", "frame")
+	local frame = UIElements.New("BaseFrame", "frame")
 		:SetLayout("VERTICAL")
 		:SetSize(328, 158)
 		:SetPadding(12, 12, 8, 12)
 		:AddAnchor("CENTER")
-		:SetRoundedBackgroundColor("FRAME_BG")
+		:SetRoundedBackgroundColor("container/low")
+		:SetBorderColor("outline/variant")
 		:SetMouseEnabled(true)
-		:AddChild(UIElements.New("Frame", "header")
+		:SetManager(self._childManager)
+		:AddChild(UIElements.New("BaseFrame", "header")
 			:SetLayout("HORIZONTAL")
 			:SetHeight(24)
 			:AddChild(UIElements.New("Text", "title")
 				:SetHeight(20)
 				:SetMargin(32, 8, 0, 0)
-				:SetFont("BODY_BODY2_BOLD")
+				:SetFont("BODY_SMALL_SEMIBOLD")
 				:SetJustifyH("CENTER")
 				:SetText(title)
 			)
-			:AddChild(UIElements.New("Button", "closeBtn")
+			:AddChild(UIElements.New("BaseButton", "closeBtn")
 				:SetBackgroundAndSize("iconPack.24x24/Close/Default")
-				:SetScript("OnClick", private.DialogCancelBtnOnClick)
+				:SetAction("OnClick", "ACTION_CLOSE_DIALOG")
 			)
 		)
 		:AddChild(UIElements.New("Text", "desc")
 			:SetMargin(0, 0, 16, 16)
-			:SetFont("BODY_BODY3")
+			:SetFont("BODY_XSMALL")
 			:SetJustifyH("LEFT")
 			:SetJustifyV("TOP")
 			:SetText(subTitle)
 		)
-		:AddChild(UIElements.New("ActionButton", "confirmBtn")
-			:SetHeight(24)
+		:AddChild(UIElements.New("MediumPrimaryActionButton", "confirmBtn")
 			:SetText(L["Confirm"])
-			:SetScript("OnClick", private.DialogConfirmBtnOnClick)
+			:SetAction("OnClick", "ACTION_DIALOG_CONFIRMED")
 		)
 	self:ShowDialogFrame(frame, context)
 end
 
----Show a dialog triggered by a "more" button.
----@param moreBtn Button The "more" button
----@param iter function A dialog menu row iterator with the following fields: `index, text, callback`
-function ApplicationFrame:ShowMoreButtonDialog(moreBtn, iter)
-	local frame = UIElements.New("PopupFrame", "moreDialog")
-		:SetLayout("VERTICAL")
-		:SetWidth(200)
-		:SetPadding(0, 0, 8, 4)
-		:AddAnchor("TOPRIGHT", moreBtn, "BOTTOM", 22, -16)
-	local numRows = 0
-	for i, text, callback in iter do
-		frame:AddChild(UIElements.New("Button", "row"..i)
-			:SetHeight(20)
-			:SetFont("BODY_BODY2_MEDIUM")
-			:SetText(text)
-			:SetScript("OnClick", callback)
-		)
-		numRows = numRows + 1
-	end
-	frame:SetHeight(12 + numRows * 20)
-	self:ShowDialogFrame(frame)
-end
-
 ---Hides the current dialog.
 function ApplicationFrame:HideDialog()
-	local dialogFrame = tremove(self._dialogStack)
+	local dialogFrame = self._dialogStack[#self._dialogStack]
 	if not dialogFrame then
 		return
 	end
-	dialogFrame:GetParentElement():RemoveChild(dialogFrame)
+	local parent = dialogFrame:GetParentElement()
+	assert(parent)
+	---@cast parent Container
+	parent:RemoveChild(dialogFrame)
 end
 
 function ApplicationFrame:Draw()
-	local frame = self:_GetBaseFrame()
-	frame:SetToplevel(true)
-	frame:Raise()
+	self._frame:SetToplevel(true)
+	self._frame:Raise()
 
 	-- update the size if it's less than the set min size
 	assert(self._minWidth > 0 and self._minHeight > 0)
@@ -415,10 +442,6 @@ function ApplicationFrame:Draw()
 		self._contextTable.centerY = max(min(self._contextTable.centerY, maxAbsCenterY), effectiveScale)
 	end
 
-	-- adjust the position of the frame based on the UI scale to make rendering more consistent
-	self._contextTable.centerX = Math.Round(self._contextTable.centerX, effectiveScale)
-	self._contextTable.centerY = Math.Round(self._contextTable.centerY, effectiveScale)
-
 	-- set the frame position from the contextTable
 	self:WipeAnchors()
 	self:AddAnchor("CENTER", self._contextTable.centerX, self._contextTable.centerY)
@@ -432,134 +455,118 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
-function ApplicationFrame.__private:_SavePositionAndSize(wasScaling)
-	local frame = self:_GetBaseFrame()
+---@param manager UIManager<ApplicationFrameState>
+---@param state ApplicationFrameState
+function ApplicationFrame.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_HIDE" then
+		self:Hide()
+	elseif action == "ACTION_HANDLE_RESIZE_MOUSE_DOWN" then
+		local _, mouseButton = ...
+		if mouseButton ~= "LeftButton" then
+			return
+		end
+		self:_StartResizing()
+	elseif action == "ACTION_HANDLE_RESIZE_MOUSE_UP" then
+		local _, mouseButton = ...
+		if mouseButton ~= "LeftButton" then
+			return
+		end
+		self:_StopResizing()
+	elseif action == "ACTION_HANDLE_RESIZE_CLICK" then
+		local _, mouseButton = ...
+		if mouseButton ~= "RightButton" then
+			return
+		end
+		self._contextTable.scale = self._defaultContextTable.scale
+		self._contextTable.width = self._defaultContextTable.width
+		self._contextTable.height = self._defaultContextTable.height
+		self._contextTable.centerX = self._defaultContextTable.centerX
+		self._contextTable.centerY = self._defaultContextTable.centerY
+		self:Draw()
+	elseif action == "ACTION_HANDLE_DRAG_START" then
+		self._frame:StartMoving()
+	elseif action == "ACTION_HANDLE_DRAG_STOP" then
+		self._frame:StopMovingOrSizing()
+		self:_SavePosition()
+		self:Draw()
+	elseif action == "ACTION_CLOSE_DIALOG" then
+		self:HideDialog()
+	elseif action == "ACTION_DIALOG_CONFIRMED" then
+		local dialogFrame = self._dialogStack[#self._dialogStack]
+		local context = dialogFrame:GetContext()
+		dialogFrame:SetContext(nil)
+		self:HideDialog()
+		context.callback(TempTable.UnpackAndRelease(context))
+	elseif action == "ACTION_SWITCH_TO_DEFAULT" then
+		self:_SendActionScript("OnSwitchButtonClick")
+	else
+		error("Unknown action: "..tostring(action))
+	end
+end
+
+function ApplicationFrame.__private:_SavePosition()
+	local frame = self._frame
 	local parentFrame = frame:GetParent()
 	local width = frame:GetWidth()
 	local height = frame:GetHeight()
-	if wasScaling then
-		-- the anchor is in our old frame's scale, so convert the parent measurements to our old scale and then the resuslt to our new scale
-		local scaleAdjustment = width / self._contextTable.width
-		local frameLeftOffset = frame:GetLeft() - parentFrame:GetLeft() / self._contextTable.scale
-		self._contextTable.centerX = (frameLeftOffset - (parentFrame:GetWidth() / self._contextTable.scale - width) / 2) / scaleAdjustment
-		local frameBottomOffset = frame:GetBottom() - parentFrame:GetBottom() / self._contextTable.scale
-		self._contextTable.centerY = (frameBottomOffset - (parentFrame:GetHeight() / self._contextTable.scale - height) / 2) / scaleAdjustment
-		self._contextTable.scale = self._contextTable.scale * scaleAdjustment
-	else
-		self._contextTable.width = width
-		self._contextTable.height = height
-		-- the anchor is in our frame's scale, so convert the parent measurements to our scale
-		local frameLeftOffset = frame:GetLeft() - parentFrame:GetLeft() / self._contextTable.scale
-		self._contextTable.centerX = (frameLeftOffset - (parentFrame:GetWidth() / self._contextTable.scale - width) / 2)
-		local frameBottomOffset = frame:GetBottom() - parentFrame:GetBottom() / self._contextTable.scale
-		self._contextTable.centerY = (frameBottomOffset - (parentFrame:GetHeight() / self._contextTable.scale - height) / 2)
-	end
+	-- the anchor is in our frame's scale, so convert the parent measurements to our scale
+	local frameLeftOffset = frame:GetLeft() - parentFrame:GetLeft() / self._contextTable.scale
+	self._contextTable.centerX = (frameLeftOffset - (parentFrame:GetWidth() / self._contextTable.scale - width) / 2)
+	local frameBottomOffset = frame:GetBottom() - parentFrame:GetBottom() / self._contextTable.scale
+	self._contextTable.centerY = (frameBottomOffset - (parentFrame:GetHeight() / self._contextTable.scale - height) / 2)
 end
 
-function ApplicationFrame.__protected:_SetResizing(resizing)
-	if resizing then
-		self:GetElement("titleFrame"):Hide()
-		self._contentFrame:_GetBaseFrame():SetAlpha(0)
-		self._contentFrame:_GetBaseFrame():SetFrameStrata("LOW")
-		self._contentFrame:Draw()
-	else
-		self:GetElement("titleFrame"):Show()
-		self._contentFrame:_GetBaseFrame():SetAlpha(1)
-		self._contentFrame:_GetBaseFrame():SetFrameStrata(self._strata)
-	end
+function ApplicationFrame.__private:_StartResizing()
+	local frame = self._frame
+	local scale = self._contextTable.scale
+	local cursorX, cursorY = private.GetCursorPositionInParent()
+	self._resizeLeft = frame:GetLeft() * scale
+	self._resizeTop = frame:GetTop() * scale
+	self._resizeOffsetX = frame:GetRight() * scale - cursorX
+	self._resizeOffsetY = frame:GetBottom() * scale - cursorY
+	frame.resizeBtn:TSMSetOnUpdate(self:__closure("_HandleResizeUpdate"))
 end
 
-function ApplicationFrame.__private:_GetAppStatusTooltip()
-	local tooltipLines = TempTable.Acquire()
-	local regionRealmName = self._appRegion.."-"..SessionInfo.GetRealmName()
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.CONNECTED_FACTION_AH) then
-		regionRealmName = regionRealmName.."-"..SessionInfo.GetFactionName()
-	end
-	tinsert(tooltipLines, format(L["TSM Desktop App Status (%s)"], regionRealmName))
-
-	local appUpdateAge = LibTSMUI.GetTime() - self._appTimes.sync
-	if appUpdateAge < APP_UPDATE_AGE_WARNING then
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_GREEN"):ColorText(format(L["App Synced %s Ago"], SecondsToTime(appUpdateAge))))
-	elseif appUpdateAge < APP_UPDATE_AGE_ERROR then
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_YELLOW"):ColorText(format(L["App Synced %s Ago"], SecondsToTime(appUpdateAge))))
-	else
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_RED"):ColorText(L["App Not Synced"]))
-	end
-
-	local auctionDBRealmAge = LibTSMUI.GetTime() - self._appTimes.realm
-	local auctionDBRegionAge = LibTSMUI.GetTime() - self._appTimes.region
-	if auctionDBRealmAge < AUCTIONDB_REALM_AGE_WARNING then
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_GREEN"):ColorText(format(L["AuctionDB Realm Data is %s Old"], SecondsToTime(auctionDBRealmAge))))
-	elseif auctionDBRealmAge < AUCTIONDB_REALM_AGE_ERROR then
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_YELLOW"):ColorText(format(L["AuctionDB Realm Data is %s Old"], SecondsToTime(auctionDBRealmAge))))
-	else
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_RED"):ColorText(L["No AuctionDB Realm Data"]))
-	end
-	if auctionDBRegionAge < AUCTIONDB_REGION_AGE_ERROR then
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_GREEN"):ColorText(format(L["AuctionDB Region Data is %s Old"], SecondsToTime(auctionDBRegionAge))))
-	else
-		tinsert(tooltipLines, Theme.GetColor("FEEDBACK_RED"):ColorText(L["No AuctionDB Region Data"]))
-	end
-
-	return strjoin("\n", TempTable.UnpackAndRelease(tooltipLines)), true, 16
+function ApplicationFrame.__private:_StopResizing()
+	self._frame.resizeBtn:TSMSetOnUpdate(nil)
 end
 
-function ApplicationFrame.__private:_HandleResizeMouseDown(_, mouseButton)
-	if mouseButton ~= "LeftButton" then
+function ApplicationFrame.__private:_HandleResizeUpdate()
+	if not IsMouseButtonDown("LeftButton") then
+		self:_StopResizing()
 		return
 	end
-	self._isScaling = IsShiftKeyDown()
-	local frame = self:_GetBaseFrame()
-	local width = frame:GetWidth()
-	local height = frame:GetHeight()
-	if self._isScaling then
-		local minWidth = width * MIN_SCALE / self._contextTable.scale
-		local minHeight = height * MIN_SCALE / self._contextTable.scale
-		frame:SetResizeBounds(minWidth, minHeight, width * 10, height * 10)
+	local context = self._contextTable
+	local cursorX, cursorY = private.GetCursorPositionInParent()
+	local parentWidth = UIParent:GetWidth()
+	local parentHeight = UIParent:GetHeight()
+	local spanX = cursorX + self._resizeOffsetX - self._resizeLeft
+	local spanY = self._resizeTop - (cursorY + self._resizeOffsetY)
+	local scale, width, height = context.scale, context.width, context.height
+	if IsShiftKeyDown() then
+		scale = Math.Round(max(min((spanX / width + spanY / height) / 2, parentWidth / width, parentHeight / height), MIN_SCALE), 0.001)
 	else
-		frame:SetResizeBounds(self._minWidth, self._minHeight, width * 10, height * 10)
+		width = Math.Round(max(min(spanX, parentWidth) / scale, self._minWidth))
+		height = Math.Round(max(min(spanY, parentHeight) / scale, self._minHeight))
 	end
-	self:_SetResizing(true)
-	frame:StartSizing("BOTTOMRIGHT", true)
-end
-
-function ApplicationFrame.__private:_HandleResizeMouseUp(_, mouseButton)
-	if mouseButton ~= "LeftButton" then
+	if scale == context.scale and width == context.width and height == context.height then
 		return
 	end
-	self:_GetBaseFrame():StopMovingOrSizing()
-	self:_SetResizing(false)
-	self:_SavePositionAndSize(self._isScaling)
-	self._isScaling = nil
+	context.scale = scale
+	context.width = width
+	context.height = height
+	context.centerX = (self._resizeLeft - parentWidth / 2) / scale + width / 2
+	context.centerY = (self._resizeTop - parentHeight / 2) / scale - height / 2
 	self:Draw()
 end
 
-function ApplicationFrame.__private:_HandleResizeClick(_, mouseButton)
-	if mouseButton ~= "RightButton" then
-		return
+function ApplicationFrame.__private:_HandleDialogHide()
+	local dialog = tremove(self._dialogStack)
+	assert(dialog)
+	local context = dialog:GetContext()
+	if context then
+		TempTable.Release(context)
 	end
-	self._contextTable.scale = self._defaultContextTable.scale
-	self._contextTable.width = self._defaultContextTable.width
-	self._contextTable.height = self._defaultContextTable.height
-	self._contextTable.centerX = self._defaultContextTable.centerX
-	self._contextTable.centerY = self._defaultContextTable.centerY
-	self:Draw()
-end
-
-function ApplicationFrame.__private:_HandleDragStart()
-	if self:_GetBaseFrame():IsProtected() and ClientInfo.IsInCombat() then
-		return
-	end
-	self:_GetBaseFrame():StartMoving()
-end
-
-function ApplicationFrame.__private:_HandleDragStop()
-	if self:_GetBaseFrame():IsProtected() and ClientInfo.IsInCombat() then
-		return
-	end
-	self:_GetBaseFrame():StopMovingOrSizing()
-	self:_SavePositionAndSize()
-	self:Draw()
 end
 
 
@@ -574,37 +581,19 @@ function private.ResizeOnEnter(btn)
 		L["Hold SHIFT while dragging to scale the window instead."],
 		L["Right-Click to reset the window size, scale, and position to their defaults."]
 	)
-	Tooltip.Show(btn, text, true)
+	TooltipUI.Show(btn, text, true)
 end
 
 function private.ResizeOnLeave()
-	Tooltip.Hide()
+	TooltipUI.Hide()
 end
 
-function private.CloseButtonOnClick(button)
-	button:GetElement("__parent.__parent"):Hide()
+function private.GetCursorPositionInParent()
+	local cursorX, cursorY = GetCursorPosition()
+	local effectiveScale = UIParent:GetEffectiveScale()
+	return cursorX / effectiveScale, cursorY / effectiveScale
 end
 
 function private.DialogOnMouseUp(dialog)
 	dialog:GetParentElement():GetParentElement():HideDialog()
-end
-
-function private.DialogOnHide(dialog)
-	local context = dialog:GetContext()
-	if context then
-		TempTable.Release(context)
-	end
-end
-
-function private.DialogCancelBtnOnClick(button)
-	button:GetBaseElement():HideDialog()
-end
-
-function private.DialogConfirmBtnOnClick(button)
-	local self = button:GetBaseElement()
-	local dialogFrame = button:GetParentElement():GetParentElement()
-	local context = dialogFrame:GetContext()
-	dialogFrame:SetContext(nil)
-	self:HideDialog()
-	context.callback(TempTable.UnpackAndRelease(context))
 end

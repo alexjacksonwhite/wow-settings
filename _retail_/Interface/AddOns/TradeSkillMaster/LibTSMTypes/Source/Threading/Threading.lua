@@ -65,7 +65,7 @@ end
 
 ---Send a synchronous message to a thread and blocks until the message is delivered.
 ---
----NOTE: The msg value must not evalulate as equal with any other messages sent to the thread.
+---NOTE: The msg value must not evaluate as equal with any other messages sent to the thread.
 ---@param threadId string The thread ID to send to
 ---@param msg any The message
 function Threading.SendSyncMessage(threadId, msg)
@@ -73,7 +73,7 @@ function Threading.SendSyncMessage(threadId, msg)
 end
 
 ---Kills the specified thread.
----@param thread Thread
+---@param threadId string The thread ID to kill
 function Threading.Kill(threadId)
 	Scheduler.GetThread(threadId):Kill()
 end
@@ -81,7 +81,7 @@ end
 ---Returns whether or not we're currently in a thread context.
 ---@return boolean
 function Threading.IsThreadContext()
-	return Thread.GetRunningThread() ~= nil
+	return Thread.IsThreadContext()
 end
 
 ---Check if the current thread has any pending messages (must be in a thread context).
@@ -99,7 +99,7 @@ end
 ---Allows yielding from a thread if it has used up its elapsed time (must be in a thread context).
 ---
 ---This should be called regularly to allow threads to yield when they've used up their allotted time.
----@param force boolean Whether or not to force a yield
+---@param force? boolean Whether or not to force a yield
 function Threading.Yield(force)
 	Thread.GetRunningThread():Yield(force)
 end
@@ -133,6 +133,12 @@ function Threading.WaitForFuture(future)
 	return Thread.GetRunningThread():WaitForFuture(future)
 end
 
+---Wait for a signal to be set (must be in a thread context).
+---@param signal Signal The signal to wait for
+function Threading.WaitForSignal(signal)
+	Thread.GetRunningThread():WaitForSignal(signal)
+end
+
 ---Acquire a temp table which is owned by the current thread (must be in a thread context).
 ---
 ---Any time a thread needs to maintain a temp table across a potential yield, it should use this API.
@@ -143,16 +149,16 @@ function Threading.AcquireSafeTempTable(...)
 	return Thread.GetRunningThread():AcquireSafeTempTable(...)
 end
 
----Assign ownership of a database query to the thread so that if the thread is killed it'll get released safely (must be in a thread context).
----@param query DatabaseQuery The query object
-function Threading.GuardDatabaseQuery(query)
-	Thread.GetRunningThread():GuardDatabaseQuery(query)
+---Assign ownership of an iterator to the thread so that if the thread is killed it'll get released safely (must be in a thread context).
+---@param iter IteratorObject The iterator object
+function Threading.GuardIterator(iter)
+	Thread.GetRunningThread():GuardIterator(iter)
 end
 
----Removes ownership of a database query from the thread (must be in a thread context).
----@param query DatabaseQuery The query object
-function Threading.UnguardDatabaseQuery(query)
-	Thread.GetRunningThread():UnguardDatabaseQuery(query)
+---Removes ownership of an iterator from the thread (must be in a thread context).
+---@param iter IteratorObject The iterator object
+function Threading.UnguardIterator(iter)
+	Thread.GetRunningThread():UnguardIterator(iter)
 end
 
 ---Runs the scheduler.
@@ -167,7 +173,7 @@ function Threading.RunScheduler(totalTime)
 end
 
 ---Notifies all threads of a WoW event.
----@param name WowEvent The event name
+---@param event WowEvent The event name
 ---@param ... any The event arguments
 function Threading.HandleEvent(event, ...)
 	local startTime = LibTSMTypes.GetTime()
@@ -177,12 +183,6 @@ function Threading.HandleEvent(event, ...)
 		Log.Warn("Scheduler took %.5fs to process %s", timeTaken, tostring(event))
 	end
 
-end
-
----Returns whether or not the scheduler as at least one alive thread.
----@return boolean
-function Threading.HasAliveThread()
-	return Scheduler.HasAliveThread()
 end
 
 ---Gets a debug string which represents the state of all threads.

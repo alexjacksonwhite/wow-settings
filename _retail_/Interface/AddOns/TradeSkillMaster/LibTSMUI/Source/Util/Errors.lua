@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Errors = LibTSMUI:Init("Util.Errors")
+local Errors = LibTSMUI:InitInternal("Util.Errors")
 local L = LibTSMUI.Locale.GetTable()
 local CustomString = LibTSMUI:From("LibTSMTypes"):Include("CustomString")
 local CUSTOM_STRING_LOOKUP = {

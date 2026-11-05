@@ -8,7 +8,7 @@ local LibTSMApp = select(2, ...).LibTSMApp
 local ThreadingConfig = LibTSMApp:Init("Config.ThreadingConfig")
 local ErrorHandler = LibTSMApp:From("LibTSMService"):Include("Debug.ErrorHandler")
 local Threading = LibTSMApp:From("LibTSMTypes"):Include("Threading")
-local ClientInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.ClientInfo")
+local CombatLockdown = LibTSMApp:From("LibTSMWoW"):Include("Service.CombatLockdown")
 local Log = LibTSMApp:From("LibTSMUtil"):Include("Util.Log")
 local private = {
 	schedulerFrame = nil,
@@ -28,7 +28,7 @@ ThreadingConfig:OnModuleLoad(function()
 	private.schedulerFrame:Hide()
 	private.schedulerFrame:SetScript("OnUpdate", function(_, elapsed)
 		-- Don't run the scheduler while in combat
-		if ClientInfo.IsInCombat() then
+		if CombatLockdown.IsActive() then
 			return
 		end
 		Threading.RunScheduler(min(elapsed * MAX_TIME_USAGE_RATIO, MAX_QUANTUM))

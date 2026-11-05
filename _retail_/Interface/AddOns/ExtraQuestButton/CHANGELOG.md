@@ -1,4 +1,4 @@
-### Changes in 120100.72-Release:
+### Changes in 120100.73-Release:
 
-- Changed: Update embeds for gamepad editmode fixes in Forever
+- Changed: Update Interface version
 

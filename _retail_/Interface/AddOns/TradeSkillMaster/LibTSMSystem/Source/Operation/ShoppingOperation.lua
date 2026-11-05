@@ -8,6 +8,7 @@ local LibTSMSystem = select(2, ...).LibTSMSystem
 local ShoppingOperation = LibTSMSystem:Init("ShoppingOperation")
 local Util = LibTSMSystem:Include("Operation.Util")
 local EnumType = LibTSMSystem:From("LibTSMUtil"):Include("BaseType.EnumType")
+local Range = LibTSMSystem:From("LibTSMUtil"):IncludeClassType("Range")
 local CustomString = LibTSMSystem:From("LibTSMTypes"):Include("CustomString")
 local Operation = LibTSMSystem:From("LibTSMTypes"):Include("Operation")
 local private = {
@@ -19,8 +20,13 @@ ShoppingOperation.ERROR = EnumType.New("SHOPPING_OPERATION_ERROR", {
 	RESTOCK_INVALID_RANGE = EnumType.NewValue(),
 })
 local OPERATION_TYPE = "Shopping"
-local MIN_RESTOCK_VALUE = 0
-local MAX_RESTOCK_VALUE = 50000
+local RESTOCK_VALUE_RANGE = Range.StaticStartEnd(0, 50000)
+
+---@class ShoppingOperationSettings: OperationSettings
+---@field restockQuantity string
+---@field maxPrice string
+---@field showAboveMaxPrice boolean
+---@field restockSources table<"alts"|"auctions"|"bank"|"guild",boolean>
 
 
 
@@ -42,18 +48,17 @@ function ShoppingOperation.Load(localizedName, inventoryNumFunc)
 	Operation.RegisterType(operationType)
 end
 
----Gets the range of valid restock quantity values.
----@return number minValue
----@return number maxValue
-function ShoppingOperation.GetRestockRange()
-	return MIN_RESTOCK_VALUE, MAX_RESTOCK_VALUE
+---Gets the valid restock value range.
+---@return Range
+function ShoppingOperation.GetRestockValueRange()
+	return RESTOCK_VALUE_RANGE
 end
 
 ---Gets the max price for an item.
 ---@param itemString string The item string
 ---@return number?
 function ShoppingOperation.GetMaxPrice(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetSettingsByItem(itemString)
 	if not operationSettings then
 		return nil
 	end
@@ -65,7 +70,7 @@ end
 ---@param itemString string The item string
 ---@return boolean
 function ShoppingOperation.ShouldShowAboveMaxPrice(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetSettingsByItem(itemString)
 	return operationSettings and operationSettings.showAboveMaxPrice or false
 end
 
@@ -75,29 +80,29 @@ end
 ---@return boolean isFiltered
 ---@return boolean aboveMax
 function ShoppingOperation.IsFiltered(itemString, itemBuyout)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetSettingsByItem(itemString)
 	if not operationSettings then
-		return true
+		return true, false
 	end
 	if operationSettings.showAboveMaxPrice then
-		return false
+		return false, false
 	end
 	local maxPrice = CustomString.GetValue(operationSettings.maxPrice, itemString)
 	if itemBuyout > (maxPrice or 0) then
 		return true, true
 	end
-	return false
+	return false, false
 end
 
 ---Validates and gets the restock quantity for an item.
 ---@param itemString string The item string
----@return boolean isValid
----@return number|EnumValue|nil maxQuantityOrErrType
----@return any errArg
+---@return (true isValid, number? maxQuantity, nil)
+---|       (false isValid, nil, nil)
+---|       (false isValid, EnumValue errType, string errArg)
 function ShoppingOperation.ValidateAndGetRestockQuantity(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetSettingsByItem(itemString)
 	if not operationSettings then
-		return false, nil
+		return false, nil, nil
 	end
 	if not CustomString.Validate(operationSettings.maxPrice) then
 		return false, ShoppingOperation.ERROR.MAX_PRICE_INVALID, operationSettings.maxPrice
@@ -105,20 +110,33 @@ function ShoppingOperation.ValidateAndGetRestockQuantity(itemString)
 	local restockQuantity = CustomString.GetValue(operationSettings.restockQuantity, itemString, true)
 	if not restockQuantity then
 		return false, ShoppingOperation.ERROR.RESTOCK_INVALID, operationSettings.restockQuantity
-	elseif restockQuantity < MIN_RESTOCK_VALUE or restockQuantity > MAX_RESTOCK_VALUE then
+	elseif not RESTOCK_VALUE_RANGE:Includes(restockQuantity) then
 		return false, ShoppingOperation.ERROR.RESTOCK_INVALID_RANGE, operationSettings.restockQuantity
 	end
 	local maxQuantity = nil
 	if restockQuantity > 0 then
 		local numHave = private.inventoryNumFunc(itemString, operationSettings.restockSources.bank, operationSettings.restockSources.auctions, operationSettings.restockSources.alts, operationSettings.restockSources.guild)
 		if numHave >= restockQuantity then
-			return false, nil
+			return false, nil, nil
 		end
 		maxQuantity = restockQuantity - numHave
 	end
 	if not operationSettings.showAboveMaxPrice and not CustomString.GetValue(operationSettings.maxPrice, itemString) then
 		-- We're not showing auctions above the max price and the max price isn't valid for this item, so skip it
-		return false, nil
+		return false, nil, nil
 	end
-	return true, maxQuantity
+	return true, maxQuantity, nil
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+---@return ShoppingOperationSettings?
+---@return string?
+function private.GetSettingsByItem(itemString)
+	local settings, name = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	return settings --[[@as ShoppingOperationSettings?]], name
 end

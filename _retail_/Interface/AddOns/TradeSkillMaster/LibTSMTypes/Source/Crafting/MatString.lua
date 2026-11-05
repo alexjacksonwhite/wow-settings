@@ -6,6 +6,7 @@
 
 local LibTSMTypes = select(2, ...).LibTSMTypes
 local MatString = LibTSMTypes:Init("Crafting.MatString")
+local ItemString = LibTSMTypes:Include("Item.ItemString")
 local String = LibTSMTypes:From("LibTSMUtil"):Include("Lua.String")
 local EnumType = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.EnumType")
 MatString.TYPE = EnumType.New("MAT_STRING_TYPE", {
@@ -15,7 +16,9 @@ MatString.TYPE = EnumType.New("MAT_STRING_TYPE", {
 	FINISHING = EnumType.NewValue(),
 	REQUIRED = EnumType.NewValue(),
 })
-local private = {}
+local private = {
+	itemIdsTemp = {},
+}
 local TYPE_TO_PREFIX_LOOKUP = {
 	[MatString.TYPE.NORMAL] = "i",
 	[MatString.TYPE.OPTIONAL] = "o",
@@ -49,13 +52,19 @@ local QUALITY_MAT_STRING_ITEM_ID_PATTERNS = {
 ---Creates a new mat string.
 ---@param matType table The type of the mat
 ---@param dataSlotIndex number The data slot index
----@param itemIds number[] The list of itemIds
+---@param itemStrings string[] The list of item strings
 ---@return string
-function MatString.Create(matType, dataSlotIndex, itemIds)
+function MatString.Create(matType, dataSlotIndex, itemStrings)
 	assert(matType ~= MatString.TYPE.NORMAL)
 	local prefix = TYPE_TO_PREFIX_LOOKUP[matType]
 	assert(prefix)
-	return strjoin(":", prefix, dataSlotIndex, table.concat(itemIds, ","))
+	assert(not next(private.itemIdsTemp))
+	for _, itemString in ipairs(itemStrings) do
+		tinsert(private.itemIdsTemp, ItemString.ToId(itemString))
+	end
+	local itemsStr = table.concat(private.itemIdsTemp, ",")
+	wipe(private.itemIdsTemp)
+	return strjoin(":", prefix, dataSlotIndex, itemsStr)
 end
 
 ---Gets the type of the mat string.
@@ -77,18 +86,11 @@ function MatString.GetSlotId(matString)
 	return slotId
 end
 
----Gets the mat list from a mat string.
----@param matString string The mat string
----@return string
-function MatString.GetMatList(matString)
-	local prefix, _, matList = strsplit(":", matString)
-	assert(matList and prefix ~= TYPE_TO_PREFIX_LOOKUP[MatString.TYPE.NORMAL])
-	return matList
-end
-
 ---Iterates through the items in the mat string.
 ---@param matString string The mat string
----@return fun(): string @An iterator with fields: `itemString`
+---@return fun(): string @Iterator with fields: `itemString`
+---@return string?
+---@return number?
 function MatString.ItemIterator(matString)
 	local matType = MatString.GetType(matString)
 	if matType == MatString.TYPE.NORMAL then
@@ -102,11 +104,11 @@ end
 
 ---Returns whether or not a mat string contains an item.
 ---@param matString string The mat string
----@param itemId number The itemId to check for
+---@param itemString string The item string to check for
 ---@return boolean
-function MatString.ContainsItem(matString, itemId)
+function MatString.ContainsItem(matString, itemString)
 	local matList = select(3, strsplit(":", matString))
-	return String.SeparatedContains(matList, ",", tostring(itemId))
+	return String.SeparatedContains(matList, ",", tostring(ItemString.ToId(itemString)))
 end
 
 ---Gets the number of quality tiers for a quality mat string.
@@ -121,7 +123,10 @@ end
 ---@param quality number The quality
 ---@return string
 function MatString.GetQualityItem(matString, quality)
-	return "i:"..strmatch(matString, private.IsMidnightMaterial(matString) and QUALITY_MAT_STRING_ITEM_ID_PATTERNS_MIDNIGHT[quality] or QUALITY_MAT_STRING_ITEM_ID_PATTERNS[quality])
+	local itemId = strmatch(matString, private.IsMidnightMaterial(matString) and QUALITY_MAT_STRING_ITEM_ID_PATTERNS_MIDNIGHT[quality] or QUALITY_MAT_STRING_ITEM_ID_PATTERNS[quality])
+	itemId = itemId and tonumber(itemId)
+	assert(itemId)
+	return ItemString.FromItemId(itemId)
 end
 
 ---Gets the itemString for a required mat at the specified index.
@@ -131,7 +136,9 @@ end
 function MatString.GetRequiredItem(matString, index)
 	local matList = select(3, strsplit(":", matString))
 	local itemId = select(index, strsplit(",", matList))
-	return "i:"..itemId
+	itemId = tonumber(itemId)
+	assert(itemId)
+	return ItemString.FromItemId(itemId)
 end
 
 
@@ -147,5 +154,5 @@ function private.SingleItemIterator(itemString, prev)
 end
 
 function private.IsMidnightMaterial(matString)
-	return strmatch(matString, QUALITY_MAT_STRING_ITEM_ID_PATTERNS_MIDNIGHT[1]) and true or false
+	return strmatch(matString, "^q:%d+:%d+,%d+$")
 end

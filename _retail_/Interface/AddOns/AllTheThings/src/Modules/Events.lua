@@ -91,9 +91,9 @@ app.AddEventHandler("OnLoad", function()
 	remapping[1710] = 1703; --
 
 	-- Remap DF Timewalking => US
-    remapping[1719] = 1722; -- TW
-    remapping[1720] = 1722; -- EU
-    remapping[1721] = 1722; -- KO
+	remapping[1719] = 1722; -- TW
+	remapping[1720] = 1722; -- EU
+	remapping[1721] = 1722; -- KO
 end);
 
 -- Event Cache
@@ -149,6 +149,11 @@ local function GetEventCache()
 		-- app.PrintDebug("GetEventCache.lease",cache.lease)
 		SessionEventCache = cache;
 		return cache;
+	end
+
+	-- Calendar is secret while in combat keklol, so just don't build a new cache if that's the case...
+	if InCombatLockdown() then
+		return {lease = 0}
 	end
 
 	-- Create a new cache with a week long lease (24hr for Git)
@@ -465,7 +470,7 @@ if PlayerGetTimerunningSeasonID and IsTimerunningActive then
 		-- app.PrintDebug("F:TR",group.e,TimerunningSeasonEventID,group.__type,ThingKeys[group.key],group.e == TimerunningSeasonEventID)
 		if not ThingKeys[group.key] then return true end
 
-		-- Things which are NOT Timerunning need to recusrively see if they should be included due to nested Timerunning Things
+		-- Things which are NOT Timerunning need to recursively see if they should be included due to nested Timerunning Things
 		return CheckNestedTimerunning(group)
 	end
 	local function NotTimerunning(group)

@@ -8,6 +8,7 @@ local LibTSMService = select(2, ...).LibTSMService
 local ErrorHandler = LibTSMService:Init("Debug.ErrorHandler")
 local Event = LibTSMService:From("LibTSMWoW"):Include("Service.Event")
 local Addon = LibTSMService:From("LibTSMWoW"):Include("API.Addon")
+local CombatLockdown = LibTSMService:From("LibTSMWoW"):Include("Service.CombatLockdown")
 local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local Debug = LibTSMService:From("LibTSMWoW"):Include("Util.Debug")
 local Threading = LibTSMService:From("LibTSMTypes"):Include("Threading")
@@ -18,6 +19,7 @@ local JSON = LibTSMService:From("LibTSMUtil"):Include("Format.JSON")
 local TempTable = LibTSMService:From("LibTSMUtil"):Include("BaseType.TempTable")
 local ObjectPool = LibTSMService:From("LibTSMUtil"):IncludeClassType("ObjectPool")
 local private = {
+	pendingEarlyError = nil,
 	uiShowFunc = nil,
 	uiHideFunc = nil,
 	isShown = false,
@@ -44,14 +46,18 @@ local PRINT_PREFIX = "|cffff0000TSM:|r "
 ---@param uiShowFunc function The function to call to show the UI
 ---@param uiHideFunc function The function to call to hide the UI
 function ErrorHandler.ConfigureUI(uiShowFunc, uiHideFunc)
-	assert(uiShowFunc and uiHideFunc and not private.uiShowFunc and not private.uiHideFunc)
+	assert(not private.uiShowFunc and not private.uiHideFunc)
 	private.uiShowFunc = uiShowFunc
 	private.uiHideFunc = uiHideFunc
+	if private.pendingEarlyError then
+		uiShowFunc(unpack(private.pendingEarlyError))
+		private.pendingEarlyError = nil
+	end
 end
 
 ---Shows an error for the specified thread.
 ---@param err string The error message
----@param thread thread The thread
+---@param thread? thread The thread
 function ErrorHandler.ShowForThread(err, thread)
 	if type(thread) ~= "thread" then
 		thread = nil
@@ -121,13 +127,26 @@ end
 -- Error Handler
 -- ============================================================================
 
+---@param msg string
 function private.ErrorHandler(msg, thread, isSilent, isManual)
 	-- Ignore errors while we are handling this error
 	private.ignoreErrors = true
+	local status, ret = pcall(private.HandleError, msg, thread, isSilent, isManual)
+	private.ignoreErrors = false
+	if status then
+		return ret
+	end
+	if not private.hitInternalError then
+		private.hitInternalError = true
+		print("Internal TSM error: "..tostring(ret))
+	end
+	return false
+end
 
+---@param msg string
+function private.HandleError(msg, thread, isSilent, isManual)
 	if private.isShown and private.errorSuppressed then
 		-- Already showing an error and suppressed another one, so silently ignore this one
-		private.ignoreErrors = false
 		return true
 	end
 
@@ -159,7 +178,6 @@ function private.ErrorHandler(msg, thread, isSilent, isManual)
 	end
 	if not isManual and addonName ~= "TradeSkillMaster" then
 		-- Not a TSM error
-		private.ignoreErrors = false
 		return false
 	end
 
@@ -178,13 +196,13 @@ function private.ErrorHandler(msg, thread, isSilent, isManual)
 	private.num = private.num + 1
 	local clientVersion, clientBuild = ClientInfo.GetBuildInfo()
 	local errorInfo = {
-		msg = #stackInfo > 0 and gsub(msg, String.Escape(stackInfo[1].file)..":"..stackInfo[1].line..": ", "") or msg,
+		msg = #stackInfo > 0 and msg and gsub(msg, String.Escape(stackInfo[1].file)..":"..stackInfo[1].line..": ", "") or msg,
 		stackInfo = stackInfo,
 		time = floor(LibTSMService.GetTime()),
 		debugTime = LibTSMService.GetTime(),
 		client = format("%s (%s)", clientVersion, clientBuild),
 		locale = ClientInfo.GetLocale(),
-		inCombat = tostring(ClientInfo.IsInCombat() and true or false),
+		inCombat = tostring(CombatLockdown.IsActive() and true or false),
 		version = LibTSMService.GetVersionStr(),
 	}
 
@@ -196,8 +214,15 @@ function private.ErrorHandler(msg, thread, isSilent, isManual)
 	errorInfo.tempTableStr = table.concat(tempTableLines, "\n")
 
 	-- Object pool info
+	local objectPoolInfo = ObjectPool.GetDebugInfo()
+	local objectPools = {}
+	for name in pairs(objectPoolInfo) do
+		tinsert(objectPools, name)
+	end
+	sort(objectPools)
 	local objectPoolLines = {}
-	for name, objectInfo in pairs(ObjectPool.GetDebugInfo()) do
+	for _, name in ipairs(objectPools) do
+		local objectInfo = objectPoolInfo[name]
 		tinsert(objectPoolLines, format("%s (%d created, %d in use)", name, objectInfo.numCreated, objectInfo.numInUse))
 		for _, info in ipairs(objectInfo.info) do
 			tinsert(objectPoolLines, "  "..info)
@@ -265,7 +290,7 @@ function private.ErrorHandler(msg, thread, isSilent, isManual)
 	-- Build the error string
 	local errorStr = strjoin("\n",
 		private.FormatErrorMessageSection("Message", msg),
-		private.FormatErrorMessageSection("Time", date("%m/%d/%y %H:%M:%S", errorInfo.time).." ("..floor(errorInfo.debugTime)..")"),
+		private.FormatErrorMessageSection("Time", date("%m/%d/%y %H:%M:%S", errorInfo.time).." ("..floor(errorInfo.debugTime)..")"), ---@diagnostic disable-line: invalid-op
 		private.FormatErrorMessageSection("Client", errorInfo.client),
 		private.FormatErrorMessageSection("Locale", errorInfo.locale),
 		private.FormatErrorMessageSection("Combat", errorInfo.inCombat),
@@ -281,16 +306,17 @@ function private.ErrorHandler(msg, thread, isSilent, isManual)
 	errorStr = gsub(errorStr, "[%z\001-\008\011-\031]", "?")
 
 	-- Show the error
+	private.isShown = true
 	if private.uiShowFunc then
-		private.isShown = true
 		private.uiShowFunc(errorStr, errorInfo, fullErrorInfo, isManual)
+	else
+		private.pendingEarlyError = {errorStr, errorInfo, fullErrorInfo, isManual}
 	end
 	print(PRINT_PREFIX.."Looks like TradeSkillMaster has encountered an error. Please help the author fix this error by following the instructions shown.")
 	if LibTSMService.IsTestVersion() then
 		print(errorStr)
 	end
 
-	private.ignoreErrors = false
 	return true
 end
 
@@ -305,7 +331,7 @@ function private.GetStackInfo(msg, thread)
 	local stackFrames = private.GetStackFrames(thread)
 	local startIndex = nil
 	for i, frame in ipairs(stackFrames) do
-		local prevFrame = stackFrames[i - 1]
+		local prevFrame = stackFrames[i-1]
 		if prevFrame and strfind(frame.file, "LibTSMClass%.lua") then
 			-- TODO: Ignore stack frames from the class code's wrapper function
 			if frame.func ~= "?" and prevFrame.func and not strmatch(frame.func, "^.+:[0-9]+$") and strmatch(prevFrame.func, "^.+:[0-9]+$") then
@@ -326,13 +352,13 @@ function private.GetStackInfo(msg, thread)
 		if not startIndex then
 			if errLocation and strmatch(frame.file..":"..frame.line, "[A-Za-z]+%.lua:[0-9]+") == errLocation then
 				startIndex = strfind(frame.file, "LibTSMClass%.lua") and (i - 1) or i
-			elseif not errLocation and i > (thread and 1 or 4) and frame.file ~= "[C]" then
+			elseif not errLocation and i > (thread and 1 or 6) and frame.file ~= "[C]" then
 				startIndex = i
 			end
 		end
 	end
 	if not startIndex then
-		return {}
+		return {}, msg
 	end
 
 	-- Remove the extra frames from the top
@@ -375,14 +401,14 @@ end
 function private.GetStackFrame(level, thread)
 	local stackLine = nil
 	if thread then
-		stackLine = Debug.Stack(thread, level, 1, 0) or ""
+		stackLine = Debug.Stack(thread, level, 1, 0)
 	else
 		level = level + 1
-		stackLine = Debug.Stack(level, 1, 0) or ""
+		stackLine = Debug.Stack(level, 1, 0)
 	end
 	stackLine = gsub(stackLine, "^%[string \"@([^%.]+%.lua)\"%]", "%1")
 	stackLine = gsub(stackLine, "^%[(Interface[^%.]+%.lua)%]", "%1")
-	local locals = nil
+	local locals = not thread and Debug.GetLocals(level) or nil
 	stackLine = gsub(stackLine, "%.%.%.T?r?a?d?e?S?k?i?l?l?M?a?ster([_A-Za-z]*[\\/])", "TradeSkillMaster%1")
 	stackLine = gsub(stackLine, "%.%.%.", "")
 	stackLine = gsub(stackLine, "in function '([^']+)'", "in function <%1>")
@@ -412,7 +438,7 @@ function private.GetStackFrame(level, thread)
 	file = file or locationStr
 	line = tonumber(line) or 0
 
-	local func = strsub(functionStr, strfind(functionStr, "`") and 2 or 1, -1) or "?"
+	local func = strsub(functionStr, strfind(functionStr, "`") and 2 or 1, -1)
 	func = func ~= "" and func or "?"
 	return file, line, func, locals
 end
@@ -453,7 +479,7 @@ function private.ParseLocals(locals, file)
 			shouldIgnoreLine = true
 		end
 		if not shouldIgnoreLine then
-			level = #strmatch(localLine, "^ *")
+			level = #String.StrictMatch(localLine, "^ *")
 			localLine = strrep("  ", level)..strtrim(localLine)
 			localLine = gsub(localLine, "Interface[\\/][Aa]dd[Oo]ns[\\/]TradeSkillMaster", "TSM")
 			localLine = gsub(localLine, "\124", "\\124")
@@ -491,7 +517,7 @@ function private.ParseLocals(locals, file)
 				tinsert(private.localLinesTemp, localLine)
 			end
 			if level == 0 then
-				isPackageTable = strmatch(localLine, "%s*"..fileName.." = {") and true or false
+				isPackageTable = strmatch(localLine, "%s*"..(fileName or "").." = {") and true or false
 				isPrivateTable = strmatch(localLine, "%s*private = {") and true or false
 				isLocaleTable = strmatch(localLine, "%s*L = {") and true or false
 				isSelfTable = strmatch(localLine, "%s*self = {") and true or false
@@ -528,10 +554,10 @@ function private.ParseLocals(locals, file)
 end
 
 function private.IsTSMAddon(str)
-	if strfind(str, "Auc-Adcanced[\\/]CoreScan.lua") then
+	if strfind(str, "Auc-Advanced[\\/]CoreScan.lua") then
 		-- ignore auctioneer errors
 		return nil
-	elseif strfind(str, "Master[\\/]External[\\/]") then
+	elseif strfind(str, "Master[\\/]EmbeddedLibs[\\/]") then
 		-- ignore errors from libraries
 		return nil
 	elseif strfind(str, "Master[\\/]Core[\\/]API.lua") then
@@ -555,15 +581,11 @@ function private.AddonBlockedHandler(event, addonName, addonFunc)
 	if not strmatch(addonName, "TradeSkillMaster") then
 		return
 	end
-	-- just log it - it might not be TSM that cause the taint
-	Log.Err("[%s] AddOn '%s' tried to call the protected function '%s'.", event, addonName or "<name>", addonFunc or "<func>")
+	-- Just log it - it might not be TSM that cause the taint
+	Log.Err("[%s] AddOn '%s' tried to call the protected function '%s'.", event, addonName, addonFunc or "<func>")
 
 	if LibTSMService.IsDevVersion() then
-		local status, ret = pcall(private.ErrorHandler, "BLOCKED", nil, false, false)
-		if not status and not private.hitInternalError then
-			private.hitInternalError = true
-			print("Internal TSM error: "..tostring(ret))
-		end
+		private.ErrorHandler("BLOCKED", nil, false, false)
 	end
 end
 
@@ -591,39 +613,27 @@ do
 		local tsmErrMsg = strtrim(tostring(errMsg))
 		if private.ignoreErrors then
 			-- we're ignoring errors
-			tsmErrMsg = nil
+			return false
 		elseif strmatch(tsmErrMsg, "auc%-stat%-wowuction") or strmatch(tsmErrMsg, "TheUndermineJournal%.lua") or strmatch(tsmErrMsg, "[\\/]SavedVariables[\\/]TradeSkillMaster") or strmatch(tsmErrMsg, "AddOn TradeSkillMaster[_a-zA-Z]* attempted") then
 			-- explicitly ignore these errors
-			tsmErrMsg = nil
+			return false
 		elseif strmatch(tsmErrMsg, "Blizzard_AuctionUI%.lua:751") then
 			-- suppress this Blizzard error
 			return true
 		end
-		if tsmErrMsg then
-			-- look at the stack trace to see if this is a TSM error
-			for i = 2, MAX_STACK_DEPTH do
-				local stackLine = Debug.Stack(i, 1, 0)
-				if not strmatch(stackLine, "^%[C%]:") and not strmatch(stackLine, "[%(%[]tail call[%)%]]:") and not strmatch(stackLine, "%[tsm error check%]") and not strmatch(stackLine, "^%[string \"[^@]") and not strmatch(stackLine, "lMaster[\\/]External[\\/][A-Za-z0-9%-_%.]+[\\/]") and not strmatch(stackLine, "SharedXML") and not strmatch(stackLine, "CallbackHandler") and not strmatch(stackLine, "!BugGrabber") and not strmatch(stackLine, "ErrorHandler%.lua") then
-					if not private.IsTSMAddon(stackLine) then
-						tsmErrMsg = nil
-					end
-					break
+		-- look at the stack trace to see if this is a TSM error
+		for i = 2, MAX_STACK_DEPTH do
+			local stackLine = Debug.Stack(i, 1, 0) --[[@as string]]
+			if not strmatch(stackLine, "^%[C%]:") and not strmatch(stackLine, "[%(%[]tail call[%)%]]:") and not strmatch(stackLine, "%[tsm error check%]") and not strmatch(stackLine, "^%[string \"[^@]") and not strmatch(stackLine, "lMaster[\\/]EmbeddedLibs[\\/][A-Za-z0-9%-_%.]+[\\/]") and not strmatch(stackLine, "SharedXML") and not strmatch(stackLine, "CallbackHandler") and not strmatch(stackLine, "!BugGrabber") and not strmatch(stackLine, "ErrorHandler%.lua") then
+				if not private.IsTSMAddon(stackLine) then
+					return false
 				end
+				break
 			end
 		end
-		if tsmErrMsg then
-			local status, ret = pcall(private.ErrorHandler, tsmErrMsg, nil, false, false)
-			if status and ret then
-				return ret
-			elseif not status and not private.hitInternalError then
-				private.hitInternalError = true
-				print("Internal TSM error: "..tostring(ret))
-			end
-		end
-		return false
+		return private.ErrorHandler(tsmErrMsg, nil, false, false)
 	end
 	Debug.SetErrorHandler(ErrorHandlerFunc)
-	-- luacheck: globals BugGrabber
 	if BugGrabber and BugGrabber.RegisterCallback then
 		BugGrabber.RegisterCallback({}, "BugGrabber_BugGrabbed", function(_, errObj)
 			ErrorHandlerFunc(errObj.message)

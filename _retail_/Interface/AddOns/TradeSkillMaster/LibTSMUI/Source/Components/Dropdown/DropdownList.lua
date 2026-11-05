@@ -5,10 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local ROW_HEIGHT = 20
-local CHECK_TEXTURE = "iconPack.12x12/Checkmark/Default"
 
 
 
@@ -16,14 +14,13 @@ local CHECK_TEXTURE = "iconPack.12x12/Checkmark/Default"
 -- Element Definition
 -- ============================================================================
 
-local DropdownList = UIElements.Define("DropdownList", "List")
-DropdownList:_ExtendStateSchema()
-	:Commit()
+local DropdownList = ComponentRegistry.Define("DropdownList", "List")
+DropdownList:_AddActionScripts("OnSelectionChanged")
 
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function DropdownList:__init()
@@ -31,19 +28,12 @@ function DropdownList:__init()
 	self._items = {}
 	self._selectedItems = {}
 	self._multiselect = nil
-	self._onSelectionChangedHandler = nil
-end
-
-function DropdownList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
-	self:SetBackgroundColor("ACTIVE_BG")
 end
 
 function DropdownList:Release()
 	wipe(self._items)
 	wipe(self._selectedItems)
 	self._multiselect = nil
-	self._onSelectionChangedHandler = nil
 	self.__super:Release()
 end
 
@@ -64,11 +54,7 @@ function DropdownList:SetItems(items, selection)
 	for _, item in ipairs(items) do
 		tinsert(self._items, item)
 	end
-	if self._multiselect then
-		self:_SetSelectionHelper(selection)
-	else
-		assert(self._multiselect == false and selection == nil)
-	end
+	self:_SetSelectionHelper(selection)
 	self:_SetNumRows(#self._items)
 	return self
 end
@@ -76,17 +62,13 @@ end
 function DropdownList:SelectAll()
 	assert(self._multiselect)
 	self:_SetSelectionHelper(true)
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler(self._selectedItems)
-	end
+	self:_SendActionScript("OnSelectionChanged", self._selectedItems)
 end
 
 function DropdownList:DeselectAll()
 	assert(self._multiselect)
 	self:_SetSelectionHelper(false)
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler(self._selectedItems)
-	end
+	self:_SendActionScript("OnSelectionChanged", self._selectedItems)
 end
 
 function DropdownList:IsNoneSelected()
@@ -107,15 +89,6 @@ function DropdownList:IsAllSelected()
 	return true
 end
 
-function DropdownList:SetScript(script, handler)
-	if script == "OnSelectionChanged" then
-		self._onSelectionChangedHandler = handler
-	else
-		error("Invalid DropdownList script: "..tostring(script))
-	end
-	return self
-end
-
 
 
 -- ============================================================================
@@ -128,38 +101,31 @@ function DropdownList.__protected:_HandleRowAcquired(row)
 
 	-- Add the text
 	local text = row:AddText("text")
-	text:TSMSetFont("BODY_BODY3")
+	text:TSMSetFont("BODY_SMALL")
 	text:SetJustifyH("LEFT")
-	text:SetHeight(ROW_HEIGHT)
-	text:SetPoint("RIGHT", -Theme.GetColSpacing(), 0)
+	text:SetHeight(self.ROW_HEIGHT)
+	text:SetPoint("LEFT", Theme.GetColSpacing() / 2, 0)
 
-	if self._multiselect then
-		-- Add the check texture
-		local check = row:AddTexture("check")
-		check:SetDrawLayer("ARTWORK", 1)
-		check:TSMSetTextureAndSize(CHECK_TEXTURE)
-		check:SetPoint("LEFT", Theme.GetColSpacing() / 2, 0)
-		text:SetPoint("LEFT", check, "RIGHT", Theme.GetColSpacing() / 2, 0)
-	else
-		text:SetPoint("LEFT", Theme.GetColSpacing() / 2, 0)
-	end
+	-- Add the check texture
+	local check = row:AddTexture("check")
+	check:SetDrawLayer("ARTWORK", 1)
+	check:TSMSetTextureAndSize("iconPack.12x12/Checkmark/Default")
+	check:SetPoint("RIGHT", -Theme.GetColSpacing() / 2, 0)
+	text:SetPoint("RIGHT", check, "LEFT", -Theme.GetColSpacing() / 2, 0)
 end
 
 ---@param row ListRow
 function DropdownList.__protected:_HandleRowDraw(row)
 	local item = self._items[row:GetDataIndex()]
-	if self._multiselect then
-		self:_DrawRowSelectedState(row, self._selectedItems[item])
-	end
+	self:_DrawRowSelectedState(row, self._selectedItems[item])
 	local text = row:GetText("text")
 	text:SetText(item)
-	-- The text color should have maximum contrast with the background color, so set it to white/black based on the background color
-	text:TSMSetTextColor(self:_IsBackgroundColorLight() and "FULL_BLACK" or "FULL_WHITE")
+	text:TSMSetTextColor("on/surface")
 end
 
 ---@param row ListRow
 function DropdownList.__private:_DrawRowSelectedState(row, selected)
-	row:GetTexture("check"):TSMSetShown(selected)
+	row:GetTexture("check"):TSMSetShown(selected and true or false)
 end
 
 ---@param row ListRow
@@ -168,28 +134,41 @@ function DropdownList.__protected:_HandleRowClick(row, mouseButton)
 	if self._multiselect then
 		self._selectedItems[item] = not self._selectedItems[item] or nil
 		self:_DrawRowSelectedState(row, self._selectedItems[item])
+	else
+		wipe(self._selectedItems)
+		self._selectedItems[item] = true
+		self:_DrawRowSelectedState(row, true)
 	end
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler(self._multiselect and self._selectedItems or item)
-	end
+	self:_SendActionScript("OnSelectionChanged", self._multiselect and self._selectedItems or item)
 end
 
 function DropdownList.__private:_SetSelectionHelper(selection)
-	assert(self._multiselect)
 	wipe(self._selectedItems)
-	for i, item in ipairs(self._items) do
-		if selection == true then
-			-- Select all
-			self._selectedItems[item] = true
-		elseif selection == false then
-			-- Deselect all - do nothing
-		else
-			-- Selection table
-			self._selectedItems[item] = selection[item] and true or nil
+	if self._multiselect then
+		for i, item in ipairs(self._items) do
+			if selection == true then
+				-- Select all
+				self._selectedItems[item] = true
+			elseif selection == false then
+				-- Deselect all - do nothing
+			else
+				-- Selection table
+				self._selectedItems[item] = selection[item] and true or nil
+			end
+			local row = self:_GetRow(i)
+			if row then
+				self:_DrawRowSelectedState(row, self._selectedItems[item])
+			end
 		end
-		local row = self:_GetRow(i)
-		if row then
-			self:_DrawRowSelectedState(row, self._selectedItems[item])
+	else
+		if selection then
+			self._selectedItems[selection] = true
+		end
+		for i, item in ipairs(self._items) do
+			local row = self:_GetRow(i)
+			if row then
+				self:_DrawRowSelectedState(row, self._selectedItems[item])
+			end
 		end
 	end
 end

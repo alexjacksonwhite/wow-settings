@@ -1,16 +1,16 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- ============================================================
--- AURA DESIGNER - OPTIONS GUI
--- Custom S.page layout: left content area + fixed 280px right panel
--- Called from Options/Options.lua via DF.BuildAuraDesignerPage()
--- ============================================================
+
+
+
+
+
 
 local pairs, ipairs, type = pairs, ipairs, type
 local tinsert = table.insert
@@ -18,58 +18,55 @@ local tremove = table.remove
 local max, min = math.max, math.min
 local L = DF.L
 
--- Mutable editor state.
--- These were file-scope locals. A `local` re-declared on the far side of a
--- file split becomes a SECOND variable, so the halves silently stop sharing
--- state -- no error, just a tab that will not switch or a preview that will
--- not refresh. One table keeps a split honest: each part reads the same
--- state via `local S = DF.AuraDesigner._uiState`.
--- GUI and Adapter are NOT here: both are load-time constants (DF.GUI and
--- DF.AuraDesigner.Adapter), so each part can simply re-declare them.
--- Shared private helpers.
--- A `local function` is invisible to any other file, so a helper called far
--- from its declaration pins this file together -- it cannot be split while a
--- later section still calls it. This editor is densely coupled: 75 helpers
--- reach across the chosen boundaries. Publishing them lets each part
--- re-declare `local X = P.X` -- the same function object, so no call site
--- changes and behaviour is identical.
--- Private by convention -- nothing outside AuraDesigner/ should touch this.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local P = {}
 local S = {}
 DF.AuraDesigner = DF.AuraDesigner or {}
 DF.AuraDesigner._uiState = S
 DF.AuraDesigner._priv    = P
 
--- Load-time constants. Both used to be assigned inside BuildAuraDesignerPage,
--- which made them mutable and so un-splittable. Neither ever actually varies:
--- every caller arrives as DF.GUI -> SetupGUIPages -> here, and Adapter was only
--- ever assigned DF.AuraDesigner.Adapter. Resolving them at load lets each split
--- part re-declare them as plain aliases -- which is why 412 of this file's
--- reference sites needed no change at all.
--- Both source files load earlier in the TOC, so these are populated here.
+
+
+
+
+
 local GUI = DF.GUI
 local Adapter = DF.AuraDesigner.Adapter
--- (S.page and S.db are set per build on the state table)
 
--- State
-S.selectedSpec = nil         -- Current spec key being viewed
 
--- Reusable color constants: reference the shared GUI palette (same numeric
--- values, zero visual change) so they track any future palette change in
--- lockstep. GUI.lua loads before this file (see .toc), so DF.GUI.Colors is
--- populated at parse time.
--- (C_PANEL removed — unreferenced; reclaimed for the 200-locals ceiling.)
+
+S.selectedSpec = nil
+
+
+
+
+
 local C_ELEMENT    = DF.GUI.Colors.element
 local C_TEXT_DIM   = DF.GUI.Colors.textDim
 
--- Indicator type definitions
--- These option/label tables read L["..."]; at file scope that returns the enUS
--- baseline (the languageOverride overlay runs later, at ADDON_LOADED). Build
--- them in a registered refresh fn so Core rebuilds them after the overlay —
--- otherwise these dropdowns stay English. Value-keys (CENTER, RIGHT, …) and
--- the _order arrays are raw identifiers and must NOT be localized.
--- One namespace table instead of one local per option table (the main chunk
--- rides the Lua 5.1 200-locals ceiling; seven locals reclaimed to one).
+
+
+
+
+
+
+
+
 local OPTS = {}
 P.OPTS = OPTS
 
@@ -83,11 +80,9 @@ local function RefreshLocaleStrings()
         { key = "background", label = L["Background Color"],  placed = false },
         { key = "nametext",   label = L["Name Text Color"],  placed = false },
         { key = "healthtext", label = L["Health Text Color"], placed = false },
-        -- (framealpha removed 2026-07-25 — 12.1 casualty, see the Factory's CASUALTIES note.
-        --  Whole-frame alpha needs frame:SetAlpha gated on SECRET aura presence, and it also
-        --  fights the range / out-of-range alpha owners for the same property. It never had a
-        --  render path on the container engine — only the editor canvas applied it — so the
-        --  effect showed in the preview and did nothing in game.)
+
+
+
         { key = "sound",      label = L["Sound Alert"],      placed = false },
     }
 
@@ -118,7 +113,7 @@ local function RefreshLocaleStrings()
         _order = {"HORIZONTAL", "VERTICAL"},
     }
 
-    -- Per-group Sort Order (Wave 2) — mirrors the aura rows' dropdown exactly.
+
     OPTS.SORT_OPTIONS = {
         DEFAULT = L["Default (Slot Order)"], TIME = L["Time Remaining"], NAME = L["Alphabetical"],
         APPLIED = L["Order Applied"],
@@ -131,31 +126,31 @@ DF:RegisterLocaleRefresh(RefreshLocaleStrings)
 
 
 local function GetAuraDesignerDB()
-    -- The editor is mode-tabbed: it edits the preset the active mode uses
-    -- (party → its assigned preset, etc.). Because edited == used, live
-    -- frames stay in sync with the editor automatically.
-    -- Base variant: the editor edits your base raid preset, not the active runtime
-    -- auto-layout's overlay (it edits the layout only while IN edit-auto-layout).
+
+
+
+
+
     local adDB
     if DF.GetModeBaseAuraDesigner then
         local mode = (GUI and GUI.SelectedMode) or "party"
         adDB = DF:GetModeBaseAuraDesigner(mode)
     end
-    -- Pre-migration / very-early fallback to the legacy inline config.
+
     adDB = adDB or (S.db and S.db.auraDesigner)
-    -- The migrations now live in AuraDesigner/Migrations.lua, which stays
-    -- resident so saved data is migrated whether or not this editor is loaded.
-    -- Same functions, reached by their published names instead of file locals.
+
+
+
     if adDB and (not adDB._specScopedV1 or not adDB._specScopedV2) then
         DF.MigrateAuraDesignerSpecScope(adDB)
     end
     DF.MigrateAuraDesignerInstancesLazy(adDB)
     DF.MigrateAuraDesignerBorderKeysLazy(adDB)
     DF.MigrateAuraDesignerPrioritiesLazy(adDB)
-    -- MUST match the render-path list in Factory.lua exactly. If the editor resolves an adDB
-    -- the render has not touched yet (a preset, or an auto-layout overlay not currently shown)
-    -- and skips a migration, the editor shows UN-migrated values -- and anything saved from that
-    -- state gets migrated a second time when the render finally runs.
+
+
+
+
     DF.MigrateAuraDesignerAbsoluteLevelsLazy(adDB)
     DF.MigrateAuraDesignerAbsoluteLevelsV2Lazy(adDB)
     DF.MigrateAuraDesignerDefaultRefreshLazy(adDB)
@@ -171,9 +166,9 @@ end
 P.GetThemeColor = GetThemeColor
 
 local function ApplyBackdrop(frame, bgColor, borderColor)
-    -- Build through the shared GUI backdrop once per frame, then push only
-    -- vertex colours below. SetBackdrop is a full rebuild, so keeping it off the
-    -- re-render path still matters when the AD effects list rebuilds.
+
+
+
     if not frame.dfAD_backdropApplied then
         DF.GUI:CreateElementBackdrop(frame)
         frame.dfAD_backdropApplied = true
@@ -199,63 +194,95 @@ local function ApplyBackdrop(frame, bgColor, borderColor)
 end
 P.ApplyBackdrop = ApplyBackdrop
 
--- ============================================================
--- COLLAPSIBLE CARD SHELL
--- The effects list, the groups list and the debuff-category list each build the
--- same thing: a card pinned to the parent's width, a 30px header button on top,
--- and a chevron at its left edge that flips with the expanded state. Past that
--- point the three diverge completely -- a spell icon and type badge, a group
--- name and link count, a list of categories -- so this owns only the shell and
--- hands back the chevron for the caller to anchor its own content to.
---
--- opts = { yPos, expanded, borderColor, chevronColor (default C_TEXT_DIM) }
--- Returns card, header, chevron.
--- ============================================================
-local CARD_HEADER_HEIGHT = 30
-local CHEVRON_EXPANDED = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more"
-local CHEVRON_COLLAPSED = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF.IsPIHelperAvailable()
+    local _, class = UnitClass("player")
+    return class == "PRIEST"
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function CreateCardShell(parent, opts)
-    local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    local card = CreateFrame("Frame", nil, parent)
     card:SetPoint("TOPLEFT", 8, opts.yPos)
     card:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
 
-    local header = CreateFrame("Button", nil, card, "BackdropTemplate")
-    header:SetHeight(CARD_HEADER_HEIGHT)
+    local header = CreateFrame("Button", nil, card)
     header:SetPoint("TOPLEFT", 0, 0)
     header:SetPoint("TOPRIGHT", 0, 0)
-    ApplyBackdrop(header, C_ELEMENT, opts.borderColor)
 
-    local chevron = header:CreateTexture(nil, "OVERLAY")
-    chevron:SetSize(12, 12)
-    chevron:SetPoint("LEFT", 8, 0)
-    chevron:SetTexture(opts.expanded and CHEVRON_EXPANDED or CHEVRON_COLLAPSED)
-    local cc = opts.chevronColor or C_TEXT_DIM
-    chevron:SetVertexColor(cc.r, cc.g, cc.b)
-
-    return card, header, chevron
+    local chrome = GUI:CreateCardChrome(card, header, { expanded = opts.expanded })
+    card.dfChrome = chrome
+    return card, header, chrome.chevron, chrome
 end
 P.CreateCardShell = CreateCardShell
 
--- ============================================================
--- CARD STACK (in-place reflow of a card list)
--- The groups list and the debuff-category list both stack their cards by hand:
--- each card is pinned at a running y offset, sized once its body is built, and
--- the accumulator carries the next card's offset. That is fine at build time and
--- useless afterwards -- a card whose body changes height (a collapsible section
--- swapping its widget set) leaves every card BELOW it anchored where the old
--- height put them, which is why those edits used to rebuild the whole tab via
--- S.SwitchTab. This owns the re-anchor pass so they don't have to.
---
---   local stack = CreateCardStack(parent, yPos)   -- yPos = the FIRST card's offset
---   stack:Add(card)                               -- once per card, in visual order
---   stack:Reflow()                                -- after any card's height changes
---
--- Reflow reads each card's CURRENT height, so the caller only has to keep the
--- card itself correctly sized. Card gap (5) and the parent's bottom padding (20)
--- mirror the build-time loop exactly.
--- ============================================================
-local CARD_GAP = 5
+
+
+P.CardHeaderHeight = function() return GUI.SectionCard.header end
+P.CardGap = function() return GUI.SectionCard.gap end
+
+
+
+
+
+local function CreateCardBody(card, header)
+    local inset = GUI.SectionCard.pad - 8
+    local body = CreateFrame("Frame", nil, card, "BackdropTemplate")
+    body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", inset, 0)
+    body:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", -inset, 0)
+    if card.dfChrome then card.dfChrome:SetExpanded(true, body) end
+    return body
+end
+P.CreateCardBody = CreateCardBody
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local function CreateCardStack(parent, topY)
     local stack = { cards = {} }
@@ -270,11 +297,11 @@ local function CreateCardStack(parent, topY)
             card:ClearAllPoints()
             card:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, y)
             card:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
-            y = y - card:GetHeight() - CARD_GAP
+            y = y - card:GetHeight() - P.CardGap()
         end
         parent:SetHeight(max(-y + 20, 200))
-        -- Content that SHRANK leaves the scroll frame parked past its new end.
-        -- Clamp it the same way S.SwitchTab does after a rebuild.
+
+
         if S.tabScrollFrame then
             local sf = S.tabScrollFrame
             sf:SetVerticalScroll(min(sf:GetVerticalScroll(), sf:GetVerticalScrollRange()))
@@ -285,18 +312,18 @@ local function CreateCardStack(parent, topY)
 end
 P.CreateCardStack = CreateCardStack
 
--- ============================================================
--- BUFF COEXISTENCE POPUP
--- Shown once when the user enables Aura Designer, asking whether
--- to keep standard buff icons or let AD fully replace them.
--- ============================================================
 
--- (S.buffCoexistPopup declared on the state table)
+
+
+
+
+
+
 
 local function ShowBuffCoexistPopup(onConfirm, onCancel)
     if not S.buffCoexistPopup then
         local f = CreateFrame("Frame", "DFADBuffPopup", UIParent, "BackdropTemplate")
-        -- UIParent-parented: register or it draws at 100% over a scaled GUI.
+
         if GUI.RegisterScaledSurface then GUI:RegisterScaledSurface(f) end
         f:SetSize(420, 130)
         f:SetPoint("CENTER")
@@ -306,7 +333,7 @@ local function ShowBuffCoexistPopup(onConfirm, onCancel)
         local tc = GetThemeColor()
         ApplyBackdrop(f, {r = 0.10, g = 0.10, b = 0.10, a = 0.98}, {r = tc.r, g = tc.g, b = tc.b, a = 1})
 
-        -- Thin accent stripe along the top
+
         local stripe = f:CreateTexture(nil, "OVERLAY")
         stripe:SetColorTexture(tc.r, tc.g, tc.b, 0.8)
         stripe:SetHeight(2)
@@ -338,9 +365,9 @@ local function ShowBuffCoexistPopup(onConfirm, onCancel)
         f.keepBtn = MakeButton(f, L["Keep Buffs"], -95)
         f.replaceBtn = MakeButton(f, L["Replace Buffs"], 95)
 
-        -- Close on Escape. SetPropagateKeyboardInput is protected in combat
-        -- for insecure code: skip it there (keys propagate anyway — ESC just
-        -- hides the popup).
+
+
+
         f:SetScript("OnKeyDown", function(self, key)
             if key == "ESCAPE" then
                 if not InCombatLockdown() then self:SetPropagateKeyboardInput(false) end
@@ -357,16 +384,16 @@ local function ShowBuffCoexistPopup(onConfirm, onCancel)
     local f = S.buffCoexistPopup
     f._onCancel = onCancel
 
-    -- ☠ RE-THEME ON EVERY SHOW. The popup is a singleton built on first use, and the
-    -- three theme-coloured pieces above (border, stripe, title) were written once at
-    -- CREATION -- so it kept the accent of whichever mode tab happened to open it first
-    -- and wore party orange in raid for the rest of the session: "the text box inherits
-    -- the color of the tab it was first enabled at the start of the session or after a
-    -- reload" (Aphoex, 2026-08-14). The mode tabs recolour their own widgets through
-    -- ThemeListeners; a UIParent-parented singleton has no such parent to listen to, so
-    -- it has to re-read the theme itself.
-    -- ⚠ Through ApplyBackdrop, not a raw SetBackdropBorderColor: it caches the last
-    -- colour it wrote, and a raw write would leave that cache lying about the border.
+
+
+
+
+
+
+
+
+
+
     local tc = GetThemeColor()
     ApplyBackdrop(f, nil, {r = tc.r, g = tc.g, b = tc.b, a = 1})
     if f._stripe then f._stripe:SetColorTexture(tc.r, tc.g, tc.b, 0.8) end
@@ -385,7 +412,7 @@ local function ShowBuffCoexistPopup(onConfirm, onCancel)
 end
 P.ShowBuffCoexistPopup = ShowBuffCoexistPopup
 
--- Get or resolve the active spec key from settings
+
 local function ResolveSpec()
     local adDB = GetAuraDesignerDB()
     if adDB.spec == "auto" then
@@ -395,11 +422,11 @@ local function ResolveSpec()
 end
 P.ResolveSpec = ResolveSpec
 
--- Track which spec aura tables have already been sanitized this session
+
 local sanitizedSpecAuras = {}
 
--- Returns the spec-scoped auras sub-table, creating it if needed
--- Also sanitizes corrupted entries (non-table values like stray nextIndicatorID)
+
+
 local function GetSpecAuras(spec)
     local adDB = GetAuraDesignerDB()
     if not adDB then return {} end
@@ -408,7 +435,7 @@ local function GetSpecAuras(spec)
     if not spec then return {} end
     if not adDB.auras[spec] then adDB.auras[spec] = {} end
     local specAuras = adDB.auras[spec]
-    -- One-time cleanup: remove non-table entries that ended up at the wrong level
+
     if not sanitizedSpecAuras[specAuras] then
         local toRemove
         for k, v in pairs(specAuras) do
@@ -429,23 +456,23 @@ local function GetSpecAuras(spec)
 end
 P.GetSpecAuras = GetSpecAuras
 
--- Returns the spec-INDEPENDENT "Other Buffs" pool (B1): a flat map auraName -> auraCfg
--- with the EXACT record shape of adDB.auras[spec] entries (indicators array, frame-level
--- sub-tables, sound, priority, nextIndicatorID), created + sanitized like GetSpecAuras.
--- Deliberately a SIBLING key of adDB.auras (never a pseudo-spec inside it) so every
--- adDB.auras consumer stays spec-scoped; a future per-spec expansion of this pool would
--- land under its own sibling key, so this flat map never needs a migration. Aura names
--- here must be SpellDB names (rec.n / localized) or ad-hoc "#<id>" keys — identity
--- resolves spec-independently via DF:BuildADIdentityFilters(nil, name).
--- (B2 wires the Other Buffs tab/editor to this accessor; the factory reads
--- adDB.otherAuras directly, mirroring how it reads adDB.auras[spec].)
+
+
+
+
+
+
+
+
+
+
 local function GetOtherAuras()
     local adDB = GetAuraDesignerDB()
     if not adDB then return {} end
     if not adDB.otherAuras then adDB.otherAuras = {} end
     local otherAuras = adDB.otherAuras
-    -- One-time cleanup, same as GetSpecAuras (registry is keyed by table identity, so
-    -- profile/preset switches re-sanitize the new table naturally).
+
+
     if not sanitizedSpecAuras[otherAuras] then
         local toRemove
         for k, v in pairs(otherAuras) do
@@ -466,23 +493,23 @@ local function GetOtherAuras()
 end
 P.GetOtherAuras = GetOtherAuras
 
--- Returns the preset's DEBUFF CATEGORY GROUPS array (C1): a flat, spec-INDEPENDENT
--- array of group records (mirror of the otherAuras siblings-not-pseudo-spec rule —
--- a future per-spec expansion would land under its own key, so this array never
--- needs a migration). Lazily created on first WRITE access only — merely opening
--- the editor must not create adDB.debuffGroups (mirror GetOtherAuras). Each record:
--- { id, name, enabled, anchor, offsetX, offsetY, growDirection, iconsPerRow,
---   spacing, iconSize, maxIcons, selection = { boss, role, priority, crowdControl,
---   raid, dispellable, dispellableMode, hideLong, hideLongMinutes, keepImportant } }.
--- The factory reads adDB.debuffGroups directly (as it reads otherAuras); the
--- C2 group editor reaches it via CreateDebuffGroup / DebuffGroupsRead.
+
+
+
+
+
+
+
+
+
+
 local function GetDebuffGroups()
     local adDB = GetAuraDesignerDB()
     if not adDB then return {} end
     if not adDB.debuffGroups then adDB.debuffGroups = {} end
     local groups = adDB.debuffGroups
-    -- One-time cleanup, same table-identity registry as GetSpecAuras/GetOtherAuras
-    -- (profile/preset switches swap the table and re-sanitize naturally).
+
+
     if not sanitizedSpecAuras[groups] then
         for i = #groups, 1, -1 do
             if type(groups[i]) ~= "table" then
@@ -495,25 +522,24 @@ local function GetDebuffGroups()
     return groups
 end
 
--- Default DISPLAY NAME for a new group: one above the HIGHEST number currently in
--- use for this prefix.
---
--- The id counters (nextLayoutGroupID / nextOtherLayoutGroupID / nextDebuffGroupID)
--- stay strictly monotonic on purpose — ids are stable references (indicator ->
--- group links), so reusing one would rebind stale links to the wrong group. The
--- visible LABEL has no such constraint, and deriving it from the raw id made it
--- climb forever ("Group 7" on an empty designer after six create/deletes).
---
--- Why highest+1 and NOT the lowest free number: the list renders in CREATION order
--- (every site iterates ipairs(groups); nothing sorts them) and new groups are
--- tinsert-APPENDED. Filling a gap would therefore drop a low number at the BOTTOM
--- of the list — "Group 2" above "Group 1" — which reads worse than a gap. A gap is
--- also honest: it says something was deleted. Because this scans the CURRENT set
--- rather than a persisted counter, an emptied designer still restarts at 1.
---
--- Prefixes are distinct and anchored, so "Group" won't match "Filter Group 3" (or
--- vice versa); none contain Lua pattern magic characters. A user-renamed group drops
--- out of the numbering pool.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function NextGroupName(groups, prefix)
     local highest = 0
     for _, g in ipairs(groups or {}) do
@@ -524,10 +550,10 @@ local function NextGroupName(groups, prefix)
 end
 P.NextGroupName = NextGroupName
 
--- Create a new debuff category group (C1 data model; C2 wires the UI). Defaults:
--- Boss + Role selected (the classic "important debuffs" baseline), everything
--- else off, Hide Long staged at 5 minutes with Keep Important on. Layout mirrors
--- the filter-group creation defaults (compact 4x4).
+
+
+
+
 local function CreateDebuffGroup(name)
     local adDB = GetAuraDesignerDB()
     if not adDB then return nil end
@@ -557,7 +583,7 @@ local function CreateDebuffGroup(name)
 end
 P.CreateDebuffGroup = CreateDebuffGroup
 
--- Returns the spec-scoped layout groups array, creating it if needed
+
 local function GetSpecLayoutGroups(spec)
     local adDB = GetAuraDesignerDB()
     if not adDB then return {} end
@@ -569,72 +595,151 @@ local function GetSpecLayoutGroups(spec)
 end
 P.GetSpecLayoutGroups = GetSpecLayoutGroups
 
--- ============================================================
--- MAIN POOL TABS (B2) — My Buffs / Other Buffs
--- The tab strip above the workspace decides which aura pool the ENTIRE
--- editor operates on: "my" = the spec-scoped adDB.auras[spec] pool,
--- "other" = the spec-INDEPENDENT adDB.otherAuras pool (B1). Every editor
--- read routes through CurrentAuraPool(); spec-only surfaces (layout
--- groups, migrations, the spec dropdown itself) deliberately do not.
--- ============================================================
 
-S.activeBuffTab = "my"   -- "my" | "debuffs" | "other"
+
+
+
+
+
+
+
+
+S.activeBuffTab = "my"
+
+
+
+
+
+
+
+
+
+
+local function IsPIHelperTab()
+    return S.activeBuffTab == "pihelper"
+end
+P.IsPIHelperTab = IsPIHelperTab
+
+
+
+
+
+
 
 local function IsOtherTab()
-    return S.activeBuffTab == "other"
+    return S.activeBuffTab == "other" or S.activeBuffTab == "pihelper"
 end
 P.IsOtherTab = IsOtherTab
 
--- C2: the Debuffs tab hosts debuff CATEGORY groups (spec-independent, no
--- spell pool, no placed indicators). Its Effects sub-tab frosts, the spec
--- dropdown greys, and CurrentAuraPool reads empty.
+
+
+
+
+
+
+
+
+local function ShowsOthersOnly()
+    return IsOtherTab() and not IsPIHelperTab()
+end
+P.ShowsOthersOnly = ShowsOthersOnly
+
+
+
+
 local function IsDebuffTab()
     return S.activeBuffTab == "debuffs"
 end
 P.IsDebuffTab = IsDebuffTab
 
--- Read-only placeholder returned while the other pool doesn't exist yet.
--- Merely VISITING the Other Buffs tab must not create adDB.otherAuras —
--- only the first ADD does (via CurrentAuraPoolWrite). Never written.
+
+
+
 local EMPTY_POOL = {}
 P.EMPTY_POOL = EMPTY_POOL
 
--- READ access to the active tab's pool. Never creates adDB.otherAuras.
--- `spec` is forwarded to GetSpecAuras on the My Buffs tab only.
+
+
 local function CurrentAuraPool(spec)
+
+
+
+
+
+
+
+
+    if S.activeBuffTab == "pihelper" then
+        return (S.PIH_PreviewPool and S.PIH_PreviewPool()) or EMPTY_POOL
+    end
     if S.activeBuffTab == "other" then
         local adDB = GetAuraDesignerDB()
         if adDB and adDB.otherAuras then return GetOtherAuras() end
         return EMPTY_POOL
     end
-    -- The Debuffs tab has no aura pool: no placed indicators and no
-    -- frame-level effects, so every pool-routed surface (preview passes,
-    -- effect list) reads empty. Category groups live in adDB.debuffGroups.
+
+
+
     if S.activeBuffTab == "debuffs" then return EMPTY_POOL end
     return GetSpecAuras(spec)
 end
 P.CurrentAuraPool = CurrentAuraPool
 
--- WRITE access: creates the pool table (the other pool is born lazily on
--- the first add — drag-drop, picker click, or add-by-ID).
+
+
+
+
+
+
+
+
+
+P.RefuseNoSpecWrite = function(quiet)
+    if IsOtherTab() then return false end
+    if ResolveSpec() then return false end
+    if not quiet then
+        local now = GetTime and GetTime() or 0
+        if P.noSpecSaidAt ~= now then
+            P.noSpecSaidAt = now
+            DF:Say(L["No trackable spells found for this spec.\n\nYou can select a different spec using the dropdown above."])
+        end
+    end
+    DF:DebugWarn("AD", "Refused a My Buffs write: no spec resolved")
+    return true
+end
+
+
+
 local function CurrentAuraPoolWrite()
-    if S.activeBuffTab == "other" then return GetOtherAuras() end
+
+
+
+
+    if S.activeBuffTab == "other" or S.activeBuffTab == "pihelper" then return GetOtherAuras() end
+
+
+
+    if P.RefuseNoSpecWrite() then return {} end
     return GetSpecAuras()
 end
 
--- B1 key-prefix contract: wherever an editor key embeds an aura's name,
--- the other-pool record embeds "other:" .. auraName in the name segment
--- (expandedCards "placed:other:<name>#<id>" / "frame:<type>:other:<name>",
--- preview slot keys). The auraName itself never carries the prefix.
+
+
+
+
+
+
+
+
 local function PoolKeyPrefix()
-    return (S.activeBuffTab == "other") and "other:" or ""
+    return IsOtherTab() and "other:" or ""
 end
 P.PoolKeyPrefix = PoolKeyPrefix
 
--- READ access to the debuff category groups array (C2). Never creates
--- adDB.debuffGroups — merely visiting the Debuffs tab must not write
--- (the EMPTY_POOL rule above); the first "+ Debuff Group" add creates it
--- via CreateDebuffGroup → GetDebuffGroups.
+
+
+
+
 local function DebuffGroupsRead()
     local adDB = GetAuraDesignerDB()
     if adDB and adDB.debuffGroups then return GetDebuffGroups() end
@@ -642,19 +747,19 @@ local function DebuffGroupsRead()
 end
 P.DebuffGroupsRead = DebuffGroupsRead
 
--- Other Buffs LAYOUT GROUPS: a flat, spec-INDEPENDENT array of group records
--- over the other pool (sibling of otherAuras/debuffGroups — never a pseudo-spec
--- inside adDB.layoutGroups, so no migration can ever touch it). Records are
--- shape-identical to the spec-keyed layoutGroups entries (member kind with
--- {auraName, indicatorID} members referencing OTHER-pool placed indicators,
--- and filter kind with filterSelection). Own id counter
--- (adDB.nextOtherLayoutGroupID — ids can collide with the spec counter's, so
--- every derived key carries a pool marker). One accessor for both access
--- modes (the file-scope 200-locals ceiling forbids the two-function
--- GetDebuffGroups/DebuffGroupsRead split): `create` follows the lazy-write
--- rule — read access returns EMPTY_POOL while the store doesn't exist
--- (visiting the tab must never create it; the first "+ Create/Filter Group"
--- add passes create=true).
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function GetOtherLayoutGroups(create)
     local adDB = GetAuraDesignerDB()
     if not adDB then return EMPTY_POOL end
@@ -663,7 +768,7 @@ local function GetOtherLayoutGroups(create)
         adDB.otherLayoutGroups = {}
     end
     local groups = adDB.otherLayoutGroups
-    -- One-time cleanup, same table-identity registry as GetDebuffGroups.
+
     if not sanitizedSpecAuras[groups] then
         for i = #groups, 1, -1 do
             if type(groups[i]) ~= "table" then
@@ -677,18 +782,47 @@ local function GetOtherLayoutGroups(create)
 end
 P.GetOtherLayoutGroups = GetOtherLayoutGroups
 
--- Active tab's layout groups (READ — never creates the other store): the
--- flat other store on Other Buffs, the spec-keyed array on My Buffs.
--- (Debuffs never reaches these — its Layout Groups tab builds debuff
--- category groups instead.)
+
+
+
+
 local function CurrentLayoutGroups()
-    if S.activeBuffTab == "other" then return GetOtherLayoutGroups(false) end
+
+
+
+
+
+    if IsOtherTab() then return GetOtherLayoutGroups(false) end
     return GetSpecLayoutGroups()
 end
 P.CurrentLayoutGroups = CurrentLayoutGroups
 
--- Display name for an OTHER-pool aura key: ad-hoc "#<id>" resolves live,
--- SpellDB names resolve through GetSpellDisplay (localized), else the raw key.
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function VisibleLayoutGroups()
+    local want = IsPIHelperTab()
+    local out = {}
+    for _, g in ipairs(CurrentLayoutGroups()) do
+        local mine = (type(g) == "table" and g.pihSignal) and true or false
+        if mine == want then out[#out + 1] = g end
+    end
+    return out
+end
+P.VisibleLayoutGroups = VisibleLayoutGroups
+
+
+
 local function OtherPoolDisplayName(auraName)
     local id = type(auraName) == "string" and auraName:match("^#(%d+)$")
     if id then
@@ -705,24 +839,19 @@ local function OtherPoolDisplayName(auraName)
 end
 P.OtherPoolDisplayName = OtherPoolDisplayName
 
--- Union of every spell ID tracked by one pool of an adDB (cross-tab
--- used-affordance). which = "my" walks ALL spec pools (the preset object is
--- one: a spell tracked for ANY spec would double-render for that spec when
--- also in the shared other pool); "other" walks the flat other pool with
--- nil-spec identity. Pure — no editor state.
---
--- ⚠ It used to say "exposed for the SDD harness". There is no SDD harness: that
--- comment was the only mention of one anywhere in the repo, and the DF.* export it
--- justified had no readers either. The local below is live and used by
--- CrossPoolTrackedIDs; only the export is gone.
--- ☠ AN EMPTIED AURA RECORD IS NOT AN ABSENT ONE. Deleting an aura's last effect
--- leaves its config table behind on purpose: S.CleanupAdHocAura prunes only the
--- SYNTHETIC records (ad-hoc "#id" and filter-owned "@preset:"/"@custom:"), and its
--- own comment says curated spells keep the linger deliberately. So "the pool holds a
--- key for this spell" and "this spell renders anything" are different questions, and
--- every consumer that means the second one has to ask it.
--- ⚠ ONE list, captured from here by Groups.lua rather than restated there — two lists
--- that agree today is how the next effect type gets added to only one of them.
+
+
+
+
+
+
+
+
+
+
+
+
+
 local FRAME_LEVEL_TYPE_KEYS = { "border", "healthbar", "background", "nametext", "healthtext", "sound" }
 P.FRAME_LEVEL_TYPE_KEYS = FRAME_LEVEL_TYPE_KEYS
 
@@ -740,28 +869,23 @@ local function PoolTrackedIDs(adDB, which)
     local out = {}
     if type(adDB) ~= "table" then return out end
     local function addIDs(spec, auraName)
-        -- ☠ Full union on purpose — see the matching note in Cards.lua's
-        -- IsCandidateCrossBlocked. This is cross-pool duplicate detection, which is a
-        -- question about the aura; per-indicator mutes narrow what one PLACEMENT renders.
+
+
+
         local f = DF:BuildADIdentityFilters(spec, auraName)
         local map = f and f.includeSpellIDs
         if map then
             for id in pairs(map) do out[id] = true end
         end
     end
-    -- ☠ RECORDS THAT RENDER NOTHING DO NOT COUNT. This accepted every table in the
-    -- pool, so an aura whose effects had all been deleted still blocked the spell in
-    -- the opposite pool -- permanently, since the record it was reading is one nothing
-    -- prunes. Field: "I added effects for Feather and Apotheosis to My Buffs, deleted
-    -- them, and Any Buffs still says they are In My Buffs" (Vindagor, 2026-08-19), with
-    -- the My Buffs pane visibly empty beside it. The question here is whether adding
-    -- the spell to the other pool would DOUBLE-RENDER it; an aura with no effects left
-    -- cannot render at all, so the honest answer is no.
-    -- ★ Fixed at the read, not by pruning on delete: pruning would change what a
-    -- curated record's linger means (S.CleanupAdHocAura's comment keeps it on purpose,
-    -- and a user who deletes an icon still owns that aura's priority and its type
-    -- configs), and it would leave every profile already carrying an emptied record
-    -- blocked until it was deleted again. This heals those on read.
+
+
+
+
+
+
+
+
     if which == "my" then
         if type(adDB.auras) == "table" then
             for specKey, specAuras in pairs(adDB.auras) do
@@ -772,7 +896,7 @@ local function PoolTrackedIDs(adDB, which)
                 end
             end
         end
-    else -- "other"
+    else
         if type(adDB.otherAuras) == "table" then
             for auraName, cfg in pairs(adDB.otherAuras) do
                 if not AuraHoldsNoEffects(cfg) then addIDs(nil, auraName) end
@@ -782,16 +906,16 @@ local function PoolTrackedIDs(adDB, which)
     return out
 end
 
--- IDs tracked by the OPPOSITE pool of the active tab (drives the picker's
--- cross-tab blocked rows and the add-by-ID gate).
+
+
 local function CrossPoolTrackedIDs()
     return PoolTrackedIDs(GetAuraDesignerDB(), IsOtherTab() and "my" or "other")
 end
 P.CrossPoolTrackedIDs = CrossPoolTrackedIDs
 
--- Ensure an aura config table exists, creating it with defaults if needed.
--- `pool` (optional) pins the target pool — proxies capture their pool at
--- creation so a stale color-picker callback can't write across tabs.
+
+
+
 local function EnsureAuraConfig(auraName, pool)
     local auras = pool or CurrentAuraPoolWrite()
     if not auras[auraName] then
@@ -803,41 +927,41 @@ local function EnsureAuraConfig(auraName, pool)
 end
 P.EnsureAuraConfig = EnsureAuraConfig
 
--- Ensure a type sub-table exists within an aura config
+
 local function EnsureTypeConfig(auraName, typeKey, pool)
     local auraCfg = EnsureAuraConfig(auraName, pool)
     if not auraCfg[typeKey] then
-        -- Read global defaults so new configs inherit user-configured values
+
         local adDB = GetAuraDesignerDB()
         local gd = adDB and adDB.defaults or {}
 
-        -- Create default config for each type
+
         if typeKey == "icon" then
             auraCfg[typeKey] = {
-                -- Placement
+
                 anchor = "TOPLEFT", offsetX = 0, offsetY = 0,
-                -- Size & appearance (from global defaults)
+
                 size = gd.iconSize or 24, scale = gd.iconScale or 1.0, alpha = 1.0,
-                -- Border
-                -- Canonical border keys (Stage 5.1b/c). Legacy names were
-                -- borderEnabled / borderThickness / borderInset; migrated
-                -- via DF:MigrateAuraDesignerIconBorderKeys on ADDON_LOADED.
-                -- ShowBorder/BorderSize/BorderInset are stored on the
-                -- aura's icon sub-config; everything else (style, colour,
-                -- gradient, shadow, offset, blend) reads from TYPE_DEFAULTS
-                -- via proxy fall-through until the user overrides it.
-                -- Seed Show/Size from the global icon-border defaults so the
-                -- "Import Buffs Tab Defaults" border toggle actually carries over.
+
+
+
+
+
+
+
+
+
+
                 ShowBorder = (gd.iconBorderEnabled ~= false), BorderSize = gd.iconBorderThickness or 1, BorderInset = 0,
                 hideSwipe = false,
-                -- Duration text
+
                 showDuration = gd.showDuration ~= false,
                 durationFont = gd.durationFont or "DF Roboto SemiBold",
                 durationScale = gd.durationScale or 1.0,
                 durationOutline = gd.durationOutline or "SHADOW;OUTLINE",
                 durationAnchor = "CENTER", durationX = 0, durationY = 0,
-                durationColorByTime = true,   -- DELIBERATE hardcode (v4 parity): new placements always start coloured, even in profiles whose global default is OFF — Krathe's call. Already-placed indicators are never touched.
-                -- Stack count
+                durationColorByTime = true,
+
                 showStacks = gd.showStacks ~= false,
                 stackFont = gd.stackFont or "DF Roboto SemiBold",
                 stackScale = gd.stackScale or 1.0,
@@ -847,22 +971,22 @@ local function EnsureTypeConfig(auraName, typeKey, pool)
                 }
         elseif typeKey == "square" then
             auraCfg[typeKey] = {
-                -- Placement
+
                 anchor = "TOPLEFT", offsetX = 0, offsetY = 0,
-                -- Appearance (from global defaults)
+
                 size = gd.iconSize or 24, scale = gd.iconScale or 1.0, alpha = 1.0,
                 color = {r = 1, g = 1, b = 1, a = 1},
-                -- Border (canonical keys, Stage 5.2; legacy migrated on load)
+
                 ShowBorder = true, BorderSize = 1, BorderInset = 0,
                 hideSwipe = false,
-                -- Duration text
+
                 showDuration = gd.showDuration ~= false,
                 durationFont = gd.durationFont or "DF Roboto SemiBold",
                 durationScale = gd.durationScale or 1.0,
                 durationOutline = gd.durationOutline or "SHADOW;OUTLINE",
                 durationAnchor = "CENTER", durationX = 0, durationY = 0,
-                durationColorByTime = true,   -- DELIBERATE hardcode (v4 parity): new placements always start coloured, even in profiles whose global default is OFF — Krathe's call. Already-placed indicators are never touched.
-                -- Stack count
+                durationColorByTime = true,
+
                 showStacks = gd.showStacks ~= false,
                 stackFont = gd.stackFont or "DF Roboto SemiBold",
                 stackScale = gd.stackScale or 1.0,
@@ -872,38 +996,38 @@ local function EnsureTypeConfig(auraName, typeKey, pool)
                 }
         elseif typeKey == "bar" then
             auraCfg[typeKey] = {
-                -- Placement
+
                 anchor = "BOTTOM", offsetX = 0, offsetY = 0,
-                -- Size & orientation
+
                 orientation = "HORIZONTAL", width = 60, height = 6,
                 matchFrameWidth = true, matchFrameHeight = false,
-                matchInset = 0,   -- extra per-side trim on the matched axes (see resolveBarSize)
-                -- Texture & colors
-                -- DF Minimalist (Krathe, 2026-08-08; was Blizzard UI-StatusBar) — every
-                -- other DF bar default is DF_Minimalist, this one was the odd one out.
-                -- ⚠ Keep in sync with TYPE_DEFAULTS.bar.texture below.
+                matchInset = 0,
+
+
+
+
                 texture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
                 fillColor = {r = 1, g = 1, b = 1, a = 1},
                 bgColor = {r = 0, g = 0, b = 0, a = 0.5},
-                -- Border (canonical keys, Stage 5.3; legacy migrated on load)
+
                 ShowBorder = true, BorderSize = 1, BorderInset = 0,
                 BorderColor = {r = 0, g = 0, b = 0, a = 1},
-                -- Alpha
+
                 alpha = 1.0,
-                -- Bar color by time
+
                 barColorByTime = false,
-                -- Duration text
+
                 showDuration = true,
                 durationFont = gd.durationFont or "DF Roboto SemiBold",
                 durationScale = gd.durationScale or 1.0,
                 durationOutline = gd.durationOutline or "SHADOW;OUTLINE",
                 durationAnchor = "CENTER", durationX = 0, durationY = 0,
-                durationColorByTime = true,   -- DELIBERATE hardcode (v4 parity): new placements always start coloured, even in profiles whose global default is OFF — Krathe's call. Already-placed indicators are never touched.
+                durationColorByTime = true,
             }
         elseif typeKey == "border" then
             auraCfg[typeKey] = {
-                -- Border (canonical keys, Stage 5.4; legacy style/thickness/
-                -- inset/color migrated on load)
+
+
                 ShowBorder = true, BorderStyle = "SOLID", BorderSize = 2, BorderInset = 0,
                 BorderColor = {r = 1, g = 1, b = 1, a = 1},
                 drawAboveFrameBorder = true,
@@ -916,8 +1040,8 @@ local function EnsureTypeConfig(auraName, typeKey, pool)
                 mode = "Replace", color = {r = 1, g = 1, b = 1, a = 1}, blend = 0.5,
                 tintWholeBar = false,
                 showWhenMissing = false,
-                -- Second colour shown inside the engine's refresh window. Health bar
-                -- only — the background band has no spare level to draw it over.
+
+
                 pandemicColorEnabled = false,
                 pandemicColor = {r = 1, g = 0.5, b = 0, a = 1},
             }
@@ -944,11 +1068,11 @@ local function EnsureTypeConfig(auraName, typeKey, pool)
                 soundFile = nil,
                 soundLSMKey = nil,
                 volume = 0.8,
-                -- Per-event native sounds (12.1 AddAuraSound triggers). The flat sound
-                -- above is the APPLIED sound (Added trigger). dropped = Removed (buff
-                -- fell off), stackGained = ApplicationsIncreased (stack gained). There is
-                -- no stacks-lost (no ApplicationsDecreased trigger). Distinct from the
-                -- blocked Missing/Expire alerts, which need sealed presence/remaining-time.
+
+
+
+
+
                 appliedEnabled = true,
                 dropped     = { enabled = false, soundLSMKey = nil, soundFile = nil },
                 stackGained = { enabled = false, soundLSMKey = nil, soundFile = nil },
@@ -959,18 +1083,18 @@ local function EnsureTypeConfig(auraName, typeKey, pool)
 end
 P.EnsureTypeConfig = EnsureTypeConfig
 
--- Default values per type key, used as fallback when a saved config is missing new keys
+
 local TYPE_DEFAULTS = {
     icon = {
         anchor = "TOPLEFT", offsetX = 0, offsetY = 0,
         size = 24, scale = 1.0, alpha = 1.0,
-        -- Canonical border keys (Stage 5.1b/c).  Legacy borderEnabled /
-        -- borderThickness / borderInset migrated on ADDON_LOADED via
-        -- DF:MigrateAuraDesignerIconBorderKeys.  BorderColor defaults to
-        -- the pre-migration hardcoded translucent black so existing users
-        -- see no visual change.  Style / Gradient* / Shadow* defaults seed
-        -- CreateBorderControls' dropdowns and pickers so they read sensible
-        -- values on first open.
+
+
+
+
+
+
+
         ShowBorder = true, BorderSize = 1, BorderInset = 0,
         BorderColor             = {r = 0, g = 0, b = 0, a = 0.8},
         BorderStyle             = "SOLID",
@@ -985,19 +1109,19 @@ local TYPE_DEFAULTS = {
         BorderShadowSize         = 1,
         BorderShadowOffsetX      = 1,
         BorderShadowOffsetY      = -1,
-        -- Animation defaults match Frame Border's Stage 3 defaults so the
-        -- behaviour of "pick PULSATE" reads the same across the addon.
-        -- BorderAnimationType = "NONE" means no continuous animation; the
-        -- spec.animation block is omitted by BuildSpec so Apply doesn't
-        -- start anything.  Picking a non-NONE type surfaces the relevant
-        -- tunables (helper handles hide/show per effect).
+
+
+
+
+
+
         BorderAnimationType         = "NONE",
         BorderAnimationColor        = {r = 0.95, g = 0.95, b = 0.32, a = 1},
-        -- 1 Hz default ≈ 1-second cycle, matching the legacy AD Pulsate
-        -- Border pulse rate.  Frame Border / Defensive Icon use 0.25 which
-        -- reads as a slow gentle pulse at full-frame scale; at icon scale
-        -- (24px) the same rate looks like a static dim border because the
-        -- transitions are too gradual to perceive.
+
+
+
+
+
         BorderAnimationFrequency    = 1,
         BorderAnimationParticles    = 8,
         BorderAnimationLength       = 8,
@@ -1016,25 +1140,25 @@ local TYPE_DEFAULTS = {
         durationColorByTime = true,
         durationColor = {r = 1, g = 1, b = 1, a = 1},
         durationHideAboveEnabled = false, durationHideAboveThreshold = 10,
-        durationHideOnPermanent = true,   -- Wave 4: no timer text on permanent auras
+        durationHideOnPermanent = true,
         expiryAlertEnabled = false, expiryAlertMode = "BORDER", expiryAlertThreshold = 5, expiryAlertThresholdPercent = 30, expiryAlertThresholdUnit = "SECONDS",
         expiryAlertText = "", expiryAlertGlyph = "WARNING",
         expiryAlertAnchor = "TOP", expiryAlertOffsetX = 0, expiryAlertOffsetY = 0,
         expiryAlertSize = 14,
-        -- Expiry Alert BORDER mode (secret-safe expiring frame): colour + auto-match + inset.
+
         expiryAlertBorderMatchIcon = true, expiryAlertBorderInset = 0,
         expiryAlertBorderColorMode = "STATIC", expiryAlertBorderThickness = "MEDIUM",
         expiryAlertBorderAlpha = 1,
         expiryAlertBorderColor = {r = 1, g = 0.2, b = 0.2, a = 1},
-        -- Pandemic (12.1 PTR 8): the GAME's refresh window — no threshold of any kind, by
-        -- design (Features/Pandemic.lua). Green by default so it never reads as the same
-        -- signal as the red expiry alert above; the two are meant to run together.
+
+
+
         pandemicEnabled = false, pandemicMode = "BORDER",
         pandemicFlash = false, pandemicFlashSpeed = 1,
         pandemicTintColor = {r = 0.2, g = 1, b = 0.2, a = 1},
         pandemicTintAlpha = 0.4, pandemicTintInset = 0,
-        -- BORDER: a real DF.Border under the engine's own key prefix, so
-        -- CreateBorderControls and Border:BuildSpec both drive it unmodified.
+
+
         pandemicShowBorder = true, pandemicBorderStyle = "SOLID",
         pandemicBorderSize = 2, pandemicBorderInset = 0,
         pandemicBorderOffsetX = 0, pandemicBorderOffsetY = 0,
@@ -1054,21 +1178,21 @@ local TYPE_DEFAULTS = {
         stackOutline = "SHADOW;OUTLINE", stackAnchor = "BOTTOMRIGHT",
         stackX = 2, stackY = -2,
         stackColor = {r = 1, g = 1, b = 1, a = 1},
-        -- ☠ (Removed) ~25 lines documenting the EXPIRING key family -- the tint
-        -- overlay, the master enable, ExpiringAnimationType, and the Stage 5.1d
-        -- per-state thickness/alpha overrides. Not one of those keys is in this table
-        -- any more, or anywhere else: a case-insensitive sweep for expiring* across
-        -- both addons returns comments only. The block sat between stackColor and the
-        -- durationBar* keys with nothing of its own, so it read as documentation for
-        -- whichever keys happened to follow it.
-        --
-        -- ⚠ Do not confuse this with the LIVE feature that replaced it. Expiry alerts
-        -- ship as expiryAlert* (just above) and the reveal work is pandemic*; the
-        -- "Expiry Alert BORDER mode" comments elsewhere in this file are about those
-        -- and are correct.
-        -- Duration bar strip (mirrors the buff/debuff rows + filter-group cards):
-        -- a native SetDurationBar-driven strip under/over the icon. OFF by default;
-        -- render fallbacks live in DF:BuildDurationBarSpec — these seed the editor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         durationBarEnabled = false, durationBarPosition = "BOTTOM",
         durationBarHeight = 4, durationBarGap = 1, durationBarColorMode = "STATIC",
         durationBarTexture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
@@ -1082,11 +1206,11 @@ local TYPE_DEFAULTS = {
         anchor = "TOPLEFT", offsetX = 0, offsetY = 0,
         size = 24, scale = 1.0, alpha = 1.0,
         color = {r = 1, g = 1, b = 1, a = 1},
-        -- Canonical border keys (Stage 5.2).  Legacy showBorder /
-        -- borderThickness / borderInset migrated on ADDON_LOADED.  BorderColor
-        -- defaults to opaque black, matching the square's pre-migration
-        -- hardcoded border so existing users see no change.  The rest seed
-        -- CreateBorderControls' dropdowns / pickers on first open.
+
+
+
+
+
         ShowBorder = true, BorderSize = 1, BorderInset = 0,
         BorderColor             = {r = 0, g = 0, b = 0, a = 1},
         BorderStyle             = "SOLID",
@@ -1121,25 +1245,25 @@ local TYPE_DEFAULTS = {
         durationColorByTime = true,
         durationColor = {r = 1, g = 1, b = 1, a = 1},
         durationHideAboveEnabled = false, durationHideAboveThreshold = 10,
-        durationHideOnPermanent = true,   -- Wave 4: no timer text on permanent auras
+        durationHideOnPermanent = true,
         expiryAlertEnabled = false, expiryAlertMode = "BORDER", expiryAlertThreshold = 5, expiryAlertThresholdPercent = 30, expiryAlertThresholdUnit = "SECONDS",
         expiryAlertText = "", expiryAlertGlyph = "WARNING",
         expiryAlertAnchor = "TOP", expiryAlertOffsetX = 0, expiryAlertOffsetY = 0,
         expiryAlertSize = 14,
-        -- Expiry Alert BORDER mode (secret-safe expiring frame): colour + auto-match + inset.
+
         expiryAlertBorderMatchIcon = true, expiryAlertBorderInset = 0,
         expiryAlertBorderColorMode = "STATIC", expiryAlertBorderThickness = "MEDIUM",
         expiryAlertBorderAlpha = 1,
         expiryAlertBorderColor = {r = 1, g = 0.2, b = 0.2, a = 1},
-        -- Pandemic (12.1 PTR 8): the GAME's refresh window — no threshold of any kind, by
-        -- design (Features/Pandemic.lua). Green by default so it never reads as the same
-        -- signal as the red expiry alert above; the two are meant to run together.
+
+
+
         pandemicEnabled = false, pandemicMode = "BORDER",
         pandemicFlash = false, pandemicFlashSpeed = 1,
         pandemicTintColor = {r = 0.2, g = 1, b = 0.2, a = 1},
         pandemicTintAlpha = 0.4, pandemicTintInset = 0,
-        -- BORDER: a real DF.Border under the engine's own key prefix, so
-        -- CreateBorderControls and Border:BuildSpec both drive it unmodified.
+
+
         pandemicShowBorder = true, pandemicBorderStyle = "SOLID",
         pandemicBorderSize = 2, pandemicBorderInset = 0,
         pandemicBorderOffsetX = 0, pandemicBorderOffsetY = 0,
@@ -1159,12 +1283,9 @@ local TYPE_DEFAULTS = {
         stackOutline = "SHADOW;OUTLINE", stackAnchor = "BOTTOMRIGHT",
         stackX = 2, stackY = -2,
         stackColor = {r = 1, g = 1, b = 1, a = 1},
-        -- (Removed) the square card's Expiring block -- the Stage 5.2 master enable
-        -- and expiring-border overrides. Same story as the icon card above: none of
-        -- those keys exist any more, so the paragraphs headed nothing.
-        -- Duration bar strip (mirrors the icon card): a native SetDurationBar-driven
-        -- strip under/over the square. OFF by default; render fallbacks live in
-        -- DF:BuildDurationBarSpec — these seed the editor.
+
+
+
         durationBarEnabled = false, durationBarPosition = "BOTTOM",
         durationBarHeight = 4, durationBarGap = 1, durationBarColorMode = "STATIC",
         durationBarTexture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
@@ -1178,16 +1299,16 @@ local TYPE_DEFAULTS = {
         anchor = "BOTTOM", offsetX = 0, offsetY = 0,
         orientation = "HORIZONTAL", width = 60, height = 6,
         matchFrameWidth = true, matchFrameHeight = false,
-        matchInset = 0,   -- extra per-side trim on the matched axes (see resolveBarSize)
-        barColorMode = "STATIC",   -- STATIC / DF / DFSTOPS / CLASSIC (curve = green->red ramp as it drains)
-        -- ⚠ Mirrors the inline literal in EnsureTypeConfig's "bar" branch — change both.
+        matchInset = 0,
+        barColorMode = "STATIC",
+
         texture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
         fillColor = {r = 1, g = 1, b = 1, a = 1},
         bgColor = {r = 0, g = 0, b = 0, a = 0.5},
-        -- Canonical border keys (Stage 5.3).  Legacy showBorder /
-        -- borderThickness / borderColor migrated on ADDON_LOADED.  BorderInset
-        -- defaults to 0 so the ring sits FLUSH outside the bar as before.
-        -- BorderColor defaults to opaque black (the bar's pre-migration look).
+
+
+
+
         ShowBorder = true, BorderSize = 1, BorderInset = 0,
         BorderColor             = {r = 0, g = 0, b = 0, a = 1},
         BorderStyle             = "SOLID",
@@ -1215,35 +1336,35 @@ local TYPE_DEFAULTS = {
         BorderAnimationCornerLength = 10,
         alpha = 1.0,
         barColorByTime = false,
-        -- #FF3333 @ 50% (matches expiring border red)
-        -- FALSE to match the factory's bar render default (buildDurationTextSpec is
-        -- called with defaultShow = false for bars — no text out of the box). It was
-        -- `true` here, so a never-toggled bar showed a TICKED checkbox while rendering
-        -- no text — and durationFmtKey's early-return ("") meant Duration Format
-        -- changes never moved the struct sig, reading as "stale until I toggle
-        -- Show Duration" (Krathe, 2026-07-24). Instances are created SPARSE
-        -- (CreateIndicatorInstance), so this fallback IS the checkbox for new bars.
+
+
+
+
+
+
+
+
         showDuration = false, durationFormat = "NUMBER", durationFont = "DF Roboto SemiBold",
         durationScale = 1.2, durationOutline = "SHADOW;OUTLINE",
         durationAnchor = "CENTER", durationX = 0, durationY = 0,
         durationColorByTime = true,
         durationHideAboveEnabled = false, durationHideAboveThreshold = 10,
-        durationHideOnPermanent = true,   -- Wave 4: no timer text on permanent auras
-        -- A bar's expiry COLOUR is its own fill (the Duration Bar Color Mode reddens as it
-        -- drains); the |T reveal only offers Text / Glyph here, so default to a warning Glyph.
+        durationHideOnPermanent = true,
+
+
         expiryAlertEnabled = false, expiryAlertMode = "GLYPH", expiryAlertThreshold = 5, expiryAlertThresholdPercent = 30, expiryAlertThresholdUnit = "SECONDS",
         expiryAlertText = "", expiryAlertGlyph = "WARNING",
         expiryAlertAnchor = "TOP", expiryAlertOffsetX = 0, expiryAlertOffsetY = 0,
         expiryAlertSize = 14,
-        -- Pandemic — see the icon block above. A bar DOES get Border/Tint (a real texture
-        -- anchored to the bar's edges, not a |T escape), so the default type is the same
-        -- BORDER the other shapes use rather than the bar's Glyph-only expiry fallback.
+
+
+
         pandemicEnabled = false, pandemicMode = "BORDER",
         pandemicFlash = false, pandemicFlashSpeed = 1,
         pandemicTintColor = {r = 0.2, g = 1, b = 0.2, a = 1},
         pandemicTintAlpha = 0.4, pandemicTintInset = 0,
-        -- BORDER: a real DF.Border under the engine's own key prefix, so
-        -- CreateBorderControls and Border:BuildSpec both drive it unmodified.
+
+
         pandemicShowBorder = true, pandemicBorderStyle = "SOLID",
         pandemicBorderSize = 2, pandemicBorderInset = 0,
         pandemicBorderOffsetX = 0, pandemicBorderOffsetY = 0,
@@ -1260,12 +1381,12 @@ local TYPE_DEFAULTS = {
         pandemicBorderShadowOffsetY = -1,
         frameLevel = 40, frameStrata = "INHERIT",
     },
-    -- Frame-level types: mirror the inline literals in EnsureTypeConfig so the
-    -- colour-picker Default button (and any other consumer of __dfDefaults) can
-    -- resolve a default value for keys like "color" and "expiringColor".
-    -- Border-type (Stage 5.4): full canonical DF.Border defaults so
-    -- CreateBorderControls' dropdowns / pickers read sensible values.  The
-    -- legacy style/thickness/inset/color are migrated on load.
+
+
+
+
+
+
     border = {
         ShowBorder = true, BorderSize = 2, BorderInset = 0,
         BorderColor             = {r = 1, g = 1, b = 1, a = 1},
@@ -1294,11 +1415,8 @@ local TYPE_DEFAULTS = {
         BorderAnimationMask         = false,
         BorderAnimationSidesAxis    = "HORIZONTAL",
         BorderAnimationCornerLength = 10,
-        -- Draw above the frame's class border (parent+10) / aggro (parent+9).
+
         drawAboveFrameBorder = true,
-        -- (The "Expiring-border overrides (Stage 5.4)" label that sat here belonged to
-        -- keys that no longer exist -- it was heading showWhenMissing, which is
-        -- unrelated.)
         showWhenMissing = false,
         pandemicColorEnabled = false,
         pandemicColor = {r = 1, g = 0.5, b = 0, a = 1},
@@ -1326,8 +1444,8 @@ local TYPE_DEFAULTS = {
     },
 }
 
--- ☠ Published HERE, in the part that DEFINES it. A publish must never be
--- separated from its definition by a split boundary: this one originally
--- landed in the next part, which then aliased P.TYPE_DEFAULTS before anything
--- had published it -- nil, and a crash on the first effect card.
+
+
+
+
 P.TYPE_DEFAULTS = TYPE_DEFAULTS

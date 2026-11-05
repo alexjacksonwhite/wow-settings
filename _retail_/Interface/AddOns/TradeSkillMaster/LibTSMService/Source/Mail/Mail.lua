@@ -6,10 +6,12 @@
 
 local LibTSMService = select(2, ...).LibTSMService
 local Mail = LibTSMService:Init("Mail")
+local Send = LibTSMService:Include("Mail.Send")
 local Scanner = LibTSMService:Include("Mail.Scanner")
 local Util = LibTSMService:Include("Mail.Util")
 local PendingMail = LibTSMService:Include("Mail.PendingMail")
 local Expiring = LibTSMService:Include("Mail.Expiring")
+local CheckTimer = LibTSMService:Include("Mail.CheckTimer")
 local Contacts = LibTSMService:Include("Mail.Contacts")
 
 
@@ -25,11 +27,13 @@ local Contacts = LibTSMService:Include("Mail.Contacts")
 ---@param settingsDB SettingsDB The settings DB which is used for looking up alt characters
 ---@param recentlyMailedData table<string,number> Recently mailed character data
 ---@param characterValidationFunc fun(character: string): string? Function used to validate character names for tracking pending mail
-function Mail.Load(quantityData, pendingMailData, expiringData, settingsDB, recentlyMailedData, characterValidationFunc)
+---@param defaultSubject string The default mail subject
+function Mail.Load(quantityData, pendingMailData, expiringData, settingsDB, recentlyMailedData, characterValidationFunc, defaultSubject)
 	Scanner.Load(quantityData)
 	PendingMail.Load(pendingMailData, characterValidationFunc)
 	Expiring.Load(expiringData)
 	Contacts.Load(settingsDB, recentlyMailedData)
+	Send.Configure(defaultSubject)
 end
 
 ---Starts the mail code.
@@ -45,13 +49,13 @@ function Mail.RegisterQuantityCallback(callback)
 end
 
 ---Registers a callback for when the expiring time changes.
----@param func fun()
+---@param callback fun()
 function Mail.RegisterExpiresCallback(callback)
 	Expiring.RegisterCallback(callback)
 end
 
 ---Iterates over all known mail items and their quantity.
----@return fun(): number, string, number @Iterator with fields: `index`, `levelItemString`, `mailQuantity`
+---@return IteratorObject<fun(): number, string, number> @Iterator with fields: `index`, `levelItemString`, `mailQuantity`
 function Mail.QuantityIterator()
 	return Scanner.QuantityIterator()
 end
@@ -92,6 +96,7 @@ end
 
 ---Iterates over recently mailed characters.
 ---@return fun(): string @Iterator with fields: `name`
+---@return table
 function Mail.RecentContactsIterator()
 	return Contacts.RecentIterator()
 end
@@ -99,18 +104,24 @@ end
 ---Iterates over alt characters.
 ---@param regionWide boolean Whether or not to include region-wide data.
 ---@return fun(): string @Iterator with fields: `name`
+---@return table
+---@return nil
 function Mail.AltContactsIterator(regionWide)
 	return Contacts.AltIterator(regionWide)
 end
 
 ---Iterates over friend characters.
 ---@return fun(): string @Iterator with fields: `name`
+---@return table
+---@return nil
 function Mail.FriendContactsIterator()
 	return Contacts.FriendsIterator()
 end
 
 ---Iterates over guild characters.
 ---@return fun(): string @Iterator with fields: `name`
+---@return table
+---@return nil
 function Mail.GuildContactsIterator()
 	return Contacts.GuildIterator()
 end
@@ -119,4 +130,66 @@ end
 ---@param name string The character name
 function Mail.RemoveRecentContact(name)
 	Contacts.RemoveRecent(name)
+end
+
+---Returns whether or not a recipient is valid.
+---@param recipient string The recipient name
+---@return boolean
+function Mail.IsValidRecipient(recipient)
+	return Send.IsValidRecipient(recipient)
+end
+
+---Starts sending mail with items.
+---@param items table<string,number> The items to send
+---@param recipient string The recipient name
+---@param subject? string The subject of the mail
+---@param callback fun() The callback function called when sending is complete
+function Mail.SendItems(items, recipient, subject, callback)
+	Send.StartItems(items, recipient, subject, callback)
+end
+
+---Starts sending mail with items from a group.
+---@param items table<string,number> The items to send
+---@param recipient string The recipient name
+---@param sendIndividually boolean Whether or not to send different items in separate mails
+---@param callback fun() The callback function called when sending is complete
+function Mail.SendGroupItems(items, recipient, sendIndividually, callback)
+	Send.StartGroupItems(items, recipient, sendIndividually, callback)
+end
+
+---Starts sending mail with gold.
+---@param money number The amount to send
+---@param recipient string The recipient name
+---@param subject string The subject of the mail
+---@param callback fun() The callback function called when sending is complete
+function Mail.SendGold(money, recipient, subject, callback)
+	Send.StartGold(money, recipient, subject, callback)
+end
+
+---Starts sending letters.
+---@param recipient string The recipient name
+---@param subject string The subject of the mail
+---@param body string The body of the mail
+---@param money number The amount of money to send (negative for CoD)
+---@param items? table<string,number> The items to send
+---@param callback fun() The callback function called when sending is complete
+function Mail.SendLetter(recipient, subject, body, money, items, callback)
+	Send.StartLetter(recipient, subject, body, money, items, callback)
+end
+
+---Stops any in progress sending.
+function Mail.StopSending()
+	Send.Stop()
+end
+
+---Gets the last inbox check time.
+---@return number
+function Mail.GetLastInboxCheckTime()
+	return CheckTimer.GetLastCheckTime()
+end
+
+---Sets whether or not the inbox check timer should be bypassed.
+---@param bypassed boolean Whether or not it should be bypassed
+function Mail.SetInboxCheckTimerBypassed(bypassed)
+	CheckTimer.SetBypassed(bypassed)
 end

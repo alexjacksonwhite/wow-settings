@@ -7,13 +7,12 @@
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local ChatEvent = LibTSMWoW:Init("Service.ChatEvent")
 local Event = LibTSMWoW:Include("Service.Event")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local CallbackRegistry = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local String = LibTSMWoW:From("LibTSMUtil"):Include("Lua.String")
 local private = {
-	lootHandlers = {},
+	patternStrings = {},
+	lootHandlers = CallbackRegistry.NewList(),
 }
-local LOOT_PATTERN_STR = "^"..String.FormatToMatchPattern(LOOT_ITEM_PUSHED_SELF).."$"
-local LOOT_MULTIPLE_PATTERN_STR = "^"..String.FormatToMatchPattern(LOOT_ITEM_PUSHED_SELF_MULTIPLE).."$"
 
 
 
@@ -22,7 +21,11 @@ local LOOT_MULTIPLE_PATTERN_STR = "^"..String.FormatToMatchPattern(LOOT_ITEM_PUS
 -- ============================================================================
 
 ChatEvent:OnModuleLoad(function()
-	Event.Register("CHAT_MSG_LOOT", private.HandleLootEvent)
+	tinsert(private.patternStrings, "^"..String.FormatToMatchPattern(LOOT_ITEM_PUSHED_SELF_MULTIPLE).."$")
+	tinsert(private.patternStrings, "^"..String.FormatToMatchPattern(LOOT_ITEM_PUSHED_SELF).."$")
+	tinsert(private.patternStrings, "^"..String.FormatToMatchPattern(LOOT_ITEM_CREATED_SELF_MULTIPLE).."$")
+	tinsert(private.patternStrings, "^"..String.FormatToMatchPattern(LOOT_ITEM_CREATED_SELF).."$")
+	Event.Register("CHAT_MSG_LOOT", private.HandleChatMessage)
 end)
 
 
@@ -31,10 +34,10 @@ end)
 -- Module Functions
 -- ============================================================================
 
----Registers a handler for player loot messages.
+---Registers a handler for loot messages.
 ---@param handler fun(itemLink: string, quantity: number) The handler
 function ChatEvent.RegisterLootHandler(handler)
-	tinsert(private.lootHandlers, handler)
+	private.lootHandlers:Add(handler)
 end
 
 
@@ -43,32 +46,20 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.HandleLootEvent(_, msg)
-	if ClientInfo.IsRetail() and issecretvalue(msg) then
+function private.HandleChatMessage(_, msg)
+	if (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and issecretvalue(msg) then
 		-- The message is a secret, so just ignore it
 		return
 	end
-	if #private.lootHandlers == 0 then
+	if private.lootHandlers:IsEmpty() then
 		return
 	end
-
-	-- Check if this was a loot multiple message
-	local itemLink, quantity = strmatch(msg, LOOT_MULTIPLE_PATTERN_STR)
-	if itemLink then
-		private.CallLootHandlers(itemLink, tonumber(quantity))
-		return
-	end
-
-	-- Check if this was a loot message
-	itemLink = strmatch(msg, LOOT_PATTERN_STR)
-	if itemLink then
-		private.CallLootHandlers(itemLink, 1)
-		return
-	end
-end
-
-function private.CallLootHandlers(itemLink, quantity)
-	for _, handler in ipairs(private.lootHandlers) do
-		handler(itemLink, quantity)
+	for _, pattern in ipairs(private.patternStrings) do
+		local itemLink, quantity = strmatch(msg, pattern)
+		if itemLink then
+			quantity = quantity or 1
+			private.lootHandlers:CallAll(itemLink, tonumber(quantity))
+			return
+		end
 	end
 end

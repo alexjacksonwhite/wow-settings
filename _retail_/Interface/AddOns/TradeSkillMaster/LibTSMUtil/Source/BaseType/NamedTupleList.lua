@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -25,7 +25,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function NamedTupleList.__private:__init(...)
@@ -46,9 +46,9 @@ end
 -- Public Class Methods
 -- ============================================================================
 
----Insert a row into the list.
+---Insert a row into the list and returns its index.
 ---@param ... any The row values
----@return number @The index of the new row
+---@return number
 function NamedTupleList:InsertRow(...)
 	local numFields = self._numFields
 	if select("#", ...) ~= self._numFields then
@@ -85,7 +85,7 @@ end
 
 ---Gets the data for a given row.
 ---@param rowIndex number The row index
----@return ... @The row values
+---@return ...
 function NamedTupleList:GetRow(rowIndex)
 	local data = self._data
 	local numFields = self._numFields
@@ -143,7 +143,9 @@ function NamedTupleList:RemoveRow(rowIndex)
 end
 
 ---Iterates over each row in the list.
----@return fun(): number, ... @An iterator with fields: `rowIndex`, ...
+---@return fun(): number, ... @Iterator with fields: `rowIndex`, ...
+---@return table
+---@return number
 function NamedTupleList:Iterator()
 	return private.IteratorHelper, self, 0
 end

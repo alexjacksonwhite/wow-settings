@@ -6,7 +6,7 @@
 
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local DelayTimer = LibTSMWoW:DefineClassType("DelayTimer")
-local Log = LibTSMWoW:From("LibTSMUtil"):Include("Util.Log")
+local ExecutionTime = LibTSMWoW:From("LibTSMUtil"):Include("Util.ExecutionTime")
 local private = {
 	activeTimers = {},
 	frameNumber = 0,
@@ -14,7 +14,6 @@ local private = {
 }
 local MIN_TIME_DURATION = 0.0001
 local MIN_FRAMES = 1
-local TIME_WARNING_THRESHOLD = 0.05
 
 
 
@@ -34,7 +33,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function DelayTimer.__private:__init(name, callback)
@@ -102,11 +101,8 @@ function DelayTimer:_CheckIfDone()
 		self._endTime = nil
 		self._endFrame = nil
 		private.activeTimers[self] = nil
-		local startTime = LibTSMWoW.GetTime()
-		self._callback()
-		local timeTaken = LibTSMWoW.GetTime() - startTime
-		if timeTaken > TIME_WARNING_THRESHOLD then
-			Log.Warn("Delay callback (%s) took %0.5fs", self._name, timeTaken)
+		for _ in ExecutionTime.WithMeasurement("Delay callback (%s)", self._name) do
+			self._callback()
 		end
 		return true
 	end

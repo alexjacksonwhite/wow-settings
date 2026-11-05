@@ -1,0 +1,25 @@
+
+HandyNotesDB = {
+["profileKeys"] = {
+["Bank Whitehorse"] = "Bank Whitehorse",
+["Anakin Whitehorse"] = "Anakin Whitehorse",
+},
+["profiles"] = {
+["Bank Whitehorse"] = {
+},
+["Anakin Whitehorse"] = {
+},
+},
+}
+HandyNotes_HandyNotesDB = {
+["profileKeys"] = {
+["Bank Whitehorse"] = "Bank Whitehorse",
+["Anakin Whitehorse"] = "Anakin Whitehorse",
+},
+["profiles"] = {
+["Bank Whitehorse"] = {
+},
+["Anakin Whitehorse"] = {
+},
+},
+}

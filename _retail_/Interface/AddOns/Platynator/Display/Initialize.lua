@@ -79,6 +79,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
   if C_Secrets and C_Secrets.HasSecretRestrictions() then
     self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
   end
+  self:RegisterEvent("PLAYER_TARGET_CHANGED")
 
   addonTable.CallbackRegistry:RegisterCallback("UnitDesignChange", function(_, unit)
     local display = self.nameplateDisplays[unit]
@@ -98,19 +99,12 @@ function addonTable.Display.ManagerMixin:OnLoad()
   addonTable.CallbackRegistry:RegisterCallback("RefreshStateChange", function(_, state)
     if state[addonTable.Constants.RefreshReason.Design] then
       self:SetScript("OnUpdate", function()
-        local defaultEnemyDesign = addonTable.Core.GetDesignByName(addonTable.Display.Context:GetDefaultEnemyNPCDesign())
-        addonTable.CurrentFont, addonTable.CurrentFontUsesSmoothing = addonTable.Core.GetFontByDesign(defaultEnemyDesign)
+        self:SetScript("OnUpdate", nil)
         self:UpdateFriendlyFont()
         self:UpdateNamePlateSize()
         self:RestylePoolsStaggered()
-        self:SetScript("OnUpdate", nil)
-        for unit in pairs(self.nameplateDisplays) do
-          self:Uninstall(unit)
-          self:Install(unit)
-        end
-        if self.lastInteract and self.lastInteract.interactUnit then
-          self.lastInteract:UpdateSoftInteract()
-        end
+        self:UpdateActivePlates()
+        self:UpdateSoftInteract()
         self:UpdateStacking()
         self:UpdateAllClickRegions()
         self:UpdateTargetScale()
@@ -124,10 +118,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
       self:UpdateNamePlateSize()
       self:RestylePoolsStaggered()
 
-      for unit in pairs(self.nameplateDisplays) do
-        self:Uninstall(unit)
-        self:Install(unit)
-      end
+      self:UpdateActivePlates()
       self:UpdateAllClickRegions()
       self:UpdateTargetScale()
     end
@@ -135,10 +126,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
       self:UpdateNamePlateSize()
       self:UpdateStacking()
       self:RestylePoolsStaggered()
-      for unit in pairs(self.nameplateDisplays) do
-        self:Uninstall(unit)
-        self:Install(unit)
-      end
+      self:UpdateActivePlates()
     end
     if state[addonTable.Constants.RefreshReason.Movement] then
       self:UpdateMovement()
@@ -151,14 +139,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
     end
     if state[addonTable.Constants.RefreshReason.Simplified] then
       self:RestylePoolsStaggered()
-      local allUnits = GetKeysArray(self.nameplateDisplays)
-      for _, unit in ipairs(allUnits) do
-        self:Uninstall(unit)
-        local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
-        if nameplate then
-          self:Install(unit)
-        end
-      end
+      self:UpdateActivePlates()
       self:RepositionDisplays()
     end
     if state[addonTable.Constants.RefreshReason.Clickable] then
@@ -166,10 +147,9 @@ function addonTable.Display.ManagerMixin:OnLoad()
       self:UpdateClickable()
     end
     if state[addonTable.Constants.RefreshReason.DesignSelection] then
-      self.styleIndex = self.styleIndex + 1
-      local defaultEnemyDesign = addonTable.Core.GetDesignByName(addonTable.Display.Context:GetDefaultEnemyNPCDesign())
-      addonTable.CurrentFont, addonTable.CurrentFontUsesSmoothing = addonTable.Core.GetFontByDesign(defaultEnemyDesign)
+      self:UpdateFont()
       self:RestylePoolsStaggered()
+      self:UpdateActivePlates()
       self:UpdateFriendlyFont()
       self:UpdateNamePlateSize()
       self:UpdateAllClickRegions()
@@ -183,9 +163,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
       or settingName == addonTable.Config.Options.VERTICAL_OFFSET
     then
       self:UpdateNamePlateSize()
-      for unit in pairs(self.nameplateDisplays) do
-        self:UpdateStackingRegion(unit)
-      end
+      self:UpdateStackRegionsOnly()
       self:RepositionDisplays()
       self:UpdateAllClickRegions()
       self:UpdateStacking()
@@ -194,13 +172,7 @@ function addonTable.Display.ManagerMixin:OnLoad()
     elseif settingName == addonTable.Config.Options.OBSCURED_ALPHA then
       self:UpdateObscuredAlpha()
     elseif settingName == addonTable.Config.Options.BLIZZARD_WIDGET_SCALE then
-      for unit in pairs(self.nameplateDisplays) do
-        local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
-        local WidgetContainer = nameplate.UnitFrame.WidgetContainer
-        if WidgetContainer then
-          WidgetContainer:SetScale(addonTable.Config.Get(addonTable.Config.Options.BLIZZARD_WIDGET_SCALE))
-        end
-      end
+      self:UpdateWidgetScale()
     elseif settingName == addonTable.Config.Options.NAMEPLATE_POSITION then
       self:UpdateNamePlateSize()
       self:RepositionDisplays()
@@ -224,6 +196,71 @@ function addonTable.Display.ManagerMixin:OnLoad()
       end
     end
   end)
+
+  hooksecurefunc(NamePlateDriverFrame, "OnNamePlateAdded", function(_, unit)
+    if unit == "preview" then
+      return
+    end
+    local nameplate = C_NamePlate.GetNamePlateForUnit(unit, false)
+    if nameplate then
+      nameplate.UnitFrame:SetParent(addonTable.hiddenFrame)
+      nameplate.UnitFrame:UnregisterAllEvents()
+
+      if nameplate.UnitFrame.castBar then
+        nameplate.UnitFrame.castBar:UnregisterAllEvents()
+      elseif nameplate.UnitFrame.CastBarsContainer then
+        nameplate.UnitFrame.CastBarsContainer.castBar:UnregisterAllEvents()
+      end
+
+      if nameplate.UnitFrame.WidgetContainer then
+        nameplate.UnitFrame.WidgetContainer:SetParent(nameplate)
+        nameplate.UnitFrame.WidgetContainer:SetScale(addonTable.Config.Get(addonTable.Config.Options.BLIZZARD_WIDGET_SCALE))
+      end
+      if nameplate:CanChangeHitTestPoints() then
+        local clickRegion = self.nameplateClickRegions[nameplate:GetName()]
+        nameplate:SetAllHitTestPoints(clickRegion)
+      end
+      local stackRegion = self.nameplateStackRegions[nameplate:GetName()]
+      nameplate:SetStackingBoundsFrame(stackRegion)
+    end
+  end)
+end
+
+function addonTable.Display.ManagerMixin:UpdateFont()
+  local defaultEnemyDesign = addonTable.Core.GetDesignByName(addonTable.Display.Context:GetDefaultEnemyNPCDesign())
+  addonTable.CurrentFont, addonTable.CurrentFontUsesSmoothing = addonTable.Core.GetFontByDesign(defaultEnemyDesign)
+end
+
+function addonTable.Display.ManagerMixin:UpdateSoftInteract()
+  if self.lastInteract and self.lastInteract.interactUnit then
+    self.lastInteract:UpdateSoftInteract()
+  end
+end
+
+function addonTable.Display.ManagerMixin:UpdateWidgetScale()
+  for unit in pairs(self.nameplateDisplays) do
+    local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
+    if nameplate.UnitFrame then
+      local WidgetContainer = nameplate.UnitFrame.WidgetContainer
+      if WidgetContainer then
+        WidgetContainer:SetScale(addonTable.Config.Get(addonTable.Config.Options.BLIZZARD_WIDGET_SCALE))
+      end
+    end
+  end
+end
+
+function addonTable.Display.ManagerMixin:UpdateActivePlates()
+  local allUnits = GetKeysArray(self.nameplateDisplays)
+  for _, unit in pairs(allUnits) do
+    self:Uninstall(unit)
+    self:Install(unit)
+  end
+end
+
+function addonTable.Display.ManagerMixin:UpdateStackRegionsOnly()
+  for unit in pairs(self.nameplateDisplays) do
+    self:UpdateStackingRegion(unit)
+  end
 end
 
 local function StyleSettingsKey(settings)
@@ -244,7 +281,7 @@ function addonTable.Display.ManagerMixin:GeneratePoolForIndex(index)
 end
 
 function addonTable.Display.ManagerMixin:GeneratePools()
-  if addonTable.Constants.IsForever or addonTable.Constants.IsMidnightNext then
+  if addonTable.Constants.IsForever or addonTable.Constants.IsRetail then
     self:RestylePools()
   else
     self:RestylePoolsStaggered(1)
@@ -372,41 +409,22 @@ function addonTable.Display.ManagerMixin:UpdateTargetScale()
 end
 
 local function GetCVarsForNameplates()
-  if C_CVar.GetCVarInfo("nameplateShowFriendlyPlayers") ~= nil then
-    return {
-      friendlyPlayer = "nameplateShowFriendlyPlayers",
-      friendlyNPC = "nameplateShowFriendlyNpcs",
-      friendlyMinion = "nameplateShowFriendlyPlayerMinions",
-      enemy = "nameplateShowEnemies",
-      enemyMinion = "nameplateShowEnemyMinions",
-      enemyMinor = "nameplateShowEnemyMinus",
-    }, {
-      friendlyMinionPet = "nameplateShowFriendlyPlayerPets",
-      friendlyMinionTotem = "nameplateShowFriendlyPlayerTotems",
-      friendlyMinionGuardian = "nameplateShowFriendlyPlayerGuardians",
-    }, {
-      enemyMinionPet = "nameplateShowEnemyPets",
-      enemyMinionTotem = "nameplateShowEnemyTotems",
-      enemyMinionGuardian = "nameplateShowEnemyGuardians",
-    }
-  else
-    return {
-      friendlyPlayer = "nameplateShowFriends",
-      friendlyNPC = "nameplateShowFriendlyNPCs",
-      friendlyMinion = "nameplateShowFriendlyMinions",
-      enemy = "nameplateShowEnemies",
-      enemyMinion = "nameplateShowEnemyMinions",
-      enemyMinor = "nameplateShowEnemyMinus",
-    }, {
-      friendlyMinionPet = "nameplateShowFriendlyPets",
-      friendlyMinionTotem = "nameplateShowFriendlyTotems",
-      friendlyMinionGuardian = "nameplateShowFriendlyGuardians",
-    }, {
-      enemyMinionPet = "nameplateShowEnemyPets",
-      enemyMinionTotem = "nameplateShowEnemyTotems",
-      enemyMinionGuardian = "nameplateShowEnemyGuardians",
-    }
-  end
+  return {
+    friendlyPlayer = "nameplateShowFriendlyPlayers",
+    friendlyNPC = "nameplateShowFriendlyNpcs",
+    friendlyMinion = "nameplateShowFriendlyPlayerMinions",
+    enemy = "nameplateShowEnemies",
+    enemyMinion = "nameplateShowEnemyMinions",
+    enemyMinor = "nameplateShowEnemyMinus",
+  }, {
+    friendlyMinionPet = "nameplateShowFriendlyPlayerPets",
+    friendlyMinionTotem = "nameplateShowFriendlyPlayerTotems",
+    friendlyMinionGuardian = "nameplateShowFriendlyPlayerGuardians",
+  }, {
+    enemyMinionPet = "nameplateShowEnemyPets",
+    enemyMinionTotem = "nameplateShowEnemyTotems",
+    enemyMinionGuardian = "nameplateShowEnemyGuardians",
+  }
 end
 
 function addonTable.Display.ManagerMixin:UpdateShowState()
@@ -419,12 +437,8 @@ function addonTable.Display.ManagerMixin:UpdateShowState()
   local currentShow = addonTable.Config.Get(addonTable.Config.Options.SHOW_NAMEPLATES)
 
   local baseValues, friendlyMinions, enemyMinions = GetCVarsForNameplates()
-  if C_CVar.GetCVarInfo("nameplateShowOnlyNameForFriendlyPlayerUnits") then
-    C_CVar.SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", "0")
-  end
-  if C_CVar.GetCVarInfo("nameplateUseClassColorForFriendlyPlayerUnitNames") then
-    C_CVar.SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", "0")
-  end
+  C_CVar.SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", "0")
+  C_CVar.SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", "0")
 
   for key, cvar in pairs(baseValues) do
     local newValue = currentShow[key] and "1" or "0"
@@ -459,7 +473,7 @@ function addonTable.Display.ManagerMixin:UpdateInstanceShowState()
   local relevantInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true})
   local isDelve = addonTable.Display.Utilities.IsInRelevantInstance({delve = true})
 
-  if state == "name_only" and C_CVar.GetCVarInfo("nameplateShowOnlyNameForFriendlyPlayerUnits") then
+  if state == "name_only" then
     C_CVar.SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", relevantInstance and "1" or "0")
     C_CVar.SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", relevantInstance and self.friendlyNameOnlyClassColors and "1" or "0")
   end
@@ -521,7 +535,7 @@ function addonTable.Display.ManagerMixin:UpdateStackingRegion(unit)
 end
 
 function addonTable.Display.ManagerMixin:UpdateClickRegion(unit)
-  local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
+  local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
   if nameplate and nameplate:CanChangeHitTestPoints() then
     local clickRegion = self.nameplateClickRegions[nameplate:GetName()]
     if not clickRegion.parented then
@@ -568,10 +582,7 @@ function addonTable.Display.ManagerMixin:UpdateAllClickRegions()
 end
 
 function addonTable.Display.ManagerMixin:Install(unit)
-  if unit == "preview" then
-    return
-  end
-  local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
+  local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
   -- NOTE: the nameplate _name_ does not correspond to the unit
   if nameplate and unit and (addonTable.Constants.IsRetail or not UnitIsUnit("player", unit)) then
     addonTable.Cache:AddUnit(unit)
@@ -586,9 +597,7 @@ function addonTable.Display.ManagerMixin:Install(unit)
     local design = addonTable.Core.GetDesignByName(designName)
     local nameplateIndex = tonumber(nameplate:GetName():match("%d+"))
     local newDisplay = self.preallocatedDisplaysByIndex[self.seenStyleIndexes[StyleSettingsKey(settings)]][nameplateIndex]
-    if C_NamePlateManager and C_NamePlateManager.SetNamePlateSimplified then
-      C_NamePlateManager.SetNamePlateSimplified(unit, shouldSimplify)
-    end
+    C_NamePlateManager.SetNamePlateSimplified(unit, shouldSimplify)
     self.nameplateDisplays[unit] = newDisplay
     if nameplate.SetStackingBoundsFrame then
       if not self.nameplateStackRegions[nameplate:GetName()].parented then
@@ -617,10 +626,10 @@ function addonTable.Display.ManagerMixin:Install(unit)
   end
 end
 
-function addonTable.Display.ManagerMixin:Uninstall(unit)
+function addonTable.Display.ManagerMixin:Uninstall(unit, removed)
   local display = self.nameplateDisplays[unit]
   if display then
-    addonTable.Cache:RemoveUnit(unit)
+    addonTable.Cache:RemoveUnit(unit, removed)
     addonTable.Display.Context:RevokedUnitListeners(unit)
     display:SetUnit(nil)
     display:ClearAllPoints()
@@ -666,7 +675,7 @@ function addonTable.Display.ManagerMixin:UpdateNamePlateSize()
   self.baseOffsetFriendly = - height / 2 - bottom * globalScale + verticalOffset * globalScale / 2
   self.baseOffsetEnemy = self.baseOffsetFriendly
   if addonTable.Config.Get(addonTable.Config.Options.NAMEPLATE_POSITION) == "bottom" then
-    self.baseOffsetEnemy = - self.baseOffsetEnemy
+    self.baseOffsetEnemy = height / 2 - top * globalScale + verticalOffset * globalScale / 2
   end
 
   height = height + verticalOffset * globalScale
@@ -852,8 +861,10 @@ function addonTable.Display.ManagerMixin:UpdateFriendlyFont()
         end
       end
     end
-    C_CVar.SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true}) and self.friendlyNameOnlyClassColors and "1" or "0")
-    C_CVar.SetCVar("nameplateSize", addonTable.Config.Get(addonTable.Config.Options.INSTANCES_NAME_ONLY_SIZE))
+    local newFriendlyColor = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true}) and self.friendlyNameOnlyClassColors and "1" or "0"
+    local newNameplateSize = addonTable.Config.Get(addonTable.Config.Options.INSTANCES_NAME_ONLY_SIZE)
+    C_CVar.SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", newFriendlyColor)
+    C_CVar.SetCVar("nameplateSize", newNameplateSize)
     ChangeFont(SystemFont_NamePlate_Outlined, _G[addonTable.CurrentFont])
     ChangeFont(SystemFont_NamePlate, _G[addonTable.CurrentFont])
   else
@@ -878,30 +889,18 @@ end
 function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
   if eventName == "NAME_PLATE_UNIT_ADDED" then
     local unit = ...
-    local nameplate = C_NamePlate.GetNamePlateForUnit(unit, issecure())
-    nameplate.UnitFrame:SetParent(addonTable.hiddenFrame)
-    nameplate.UnitFrame:UnregisterAllEvents()
-
-    if nameplate.UnitFrame.castBar then
-      nameplate.UnitFrame.castBar:UnregisterAllEvents()
-    elseif nameplate.UnitFrame.CastBarsContainer then
-      nameplate.UnitFrame.CastBarsContainer.castBar:UnregisterAllEvents()
-    end
-
-    if nameplate.UnitFrame.WidgetContainer then
-      nameplate.UnitFrame.WidgetContainer:SetParent(nameplate)
-      nameplate.UnitFrame.WidgetContainer:SetScale(addonTable.Config.Get(addonTable.Config.Options.BLIZZARD_WIDGET_SCALE))
-    end
     self:Install(unit)
   elseif eventName == "NAME_PLATE_UNIT_REMOVED" then
     local unit = ...
-    self:Uninstall(unit)
+    self:Uninstall(unit, true)
   elseif eventName == "NAME_PLATE_CREATED" then
     local nameplate = ...
     local index = tonumber(nameplate:GetName():match("%d+"))
     for _, list in ipairs(self.preallocatedDisplaysByIndex) do
       list[index]:SetParent(nameplate)
     end
+  elseif eventName == "PLAYER_TARGET_CHANGED" then
+    addonTable.CallbackRegistry:TriggerEvent("TargetChanged")
   elseif eventName == "PLAYER_SOFT_INTERACT_CHANGED" then
     if self.lastInteract and self.lastInteract.interactUnit then
       self.lastInteract:UpdateSoftInteract()
@@ -953,9 +952,7 @@ function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
   elseif eventName == "GARRISON_UPDATE" then
     self:UpdateInstanceShowState()
   elseif eventName == "PLAYER_LOGIN" then
-    local defaultEnemyDesign = addonTable.Core.GetDesignByName(addonTable.Display.Context:GetDefaultEnemyNPCDesign())
-
-    addonTable.CurrentFont, addonTable.CurrentFontUsesSmoothing = addonTable.Core.GetFontByDesign(defaultEnemyDesign)
+    self:UpdateFont()
     self:UpdateFriendlyFont()
 
     self:GeneratePools()

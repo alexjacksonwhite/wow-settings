@@ -6,28 +6,31 @@
 
 local LibTSMTypes = select(2, ...).LibTSMTypes
 local GroupExport = LibTSMTypes:DefineClassType("GroupExport")
-local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local Operation = LibTSMTypes:Include("Operation")
 local Group = LibTSMTypes:Include("Group")
 local GroupOperation = LibTSMTypes:Include("GroupOperation")
 local CustomString = LibTSMTypes:Include("CustomString")
-local LibDeflate = LibStub("LibDeflate")
-local LibSerialize = LibStub("LibSerialize")
+local Encoder = LibTSMTypes:From("LibTSMUtil"):IncludeClassType("Encoder")
+local Memory = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Memory")
+local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local private = {
+	encoder = nil,
 	isOperationSettingsTable = {},
 	commonSettingKeys = {},
 }
 local MAGIC_STR = "TSM_EXPORT"
 local VERSION = 1
-local SERIALIZE_OPTIONS = {
-	stable = true,
-	filter = function(tbl, key)
-		return not private.isOperationSettingsTable[tbl] or not private.commonSettingKeys[key]
-	end,
-}
 local EMPTY_OPERATIONS = {}
 local EMPTY_GROUP_OPERATIONS = {}
 local EMPTY_CUSTOM_SOURCES = {}
+do
+	private.encoder = Encoder.Create()
+		:SetEncodingType("PRINT")
+		:SetSerializationType("STABLE")
+		:SetSerializationFilter(function(tbl, key)
+			return not private.isOperationSettingsTable[tbl] or not private.commonSettingKeys[key]
+		end)
+end
 
 
 
@@ -36,7 +39,7 @@ local EMPTY_CUSTOM_SOURCES = {}
 -- ============================================================================
 
 ---Creates a new group export object.
----@param ignoredOperationTypes string[] A list of operation types to exlucde from the export
+---@param ignoredOperationTypes string[] A list of operation types to exclude from the export
 ---@return GroupExport
 function GroupExport.__static.New(ignoredOperationTypes)
 	if not next(private.commonSettingKeys) then
@@ -51,7 +54,7 @@ function GroupExport.__static.New(ignoredOperationTypes)
 end
 
 ---Generates a group export string.
----@param groupName name The name of the group
+---@param groupName string The name of the group
 ---@param items table<string,GroupPathValue> The items
 ---@param groups table<GroupPathValue,boolean> The groups
 ---@param groupOperations? table<GroupPathValue,table> The group operations
@@ -68,22 +71,21 @@ function GroupExport.__static.GenerateString(groupName, items, groups, groupOper
 			private.isOperationSettingsTable[operationSettings] = true
 		end
 	end
-	local serialized = LibSerialize:SerializeEx(SERIALIZE_OPTIONS, MAGIC_STR, VERSION, groupName, items, groups, groupOperations, operations, customSources)
-	wipe(private.isOperationSettingsTable)
-	local str = LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(serialized))
-	collectgarbage()
+	local str = private.encoder:Serialize(MAGIC_STR, VERSION, groupName, items, groups, groupOperations, operations, customSources)
+	Table.WipeAndDeallocate(private.isOperationSettingsTable)
+	Memory.CollectGarbage()
 	return str
 end
 
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function GroupExport.__private:__init()
 	self._ignoredOperationTypes = nil
-	self._groupPath = nil
+	self._groupPath = nil ---@type string!
 	self._includedSubGroups = {}
 	self._includeOperations = false
 	self._includeCustomSources = false
@@ -93,7 +95,7 @@ function GroupExport.__private:__init()
 	self._operations = {}
 	self._groupOperations = {}
 	self._customSources = {}
-	self._str = nil
+	self._str = nil ---@type string!
 end
 
 
@@ -124,7 +126,7 @@ function GroupExport:Reset()
 	wipe(self._groupOperations)
 	wipe(self._customSources)
 	self._str = nil
-	collectgarbage()
+	Memory.CollectGarbage()
 end
 
 ---Sets the group path.
@@ -140,7 +142,7 @@ function GroupExport:SetPath(groupPath)
 end
 
 ---Sets the subgroups to include in the export.
----@param subGroups table<GroupPathValue, true> Relative group paths to include as keys
+---@param subGroups table<GroupPathValue,true> Relative group paths to include as keys
 function GroupExport:SetSubGroupsIncluded(subGroups)
 	assert(self._ignoredOperationTypes and self._groupPath)
 	if Table.Equal(self._includedSubGroups, subGroups) then
@@ -290,7 +292,7 @@ function GroupExport.__private:_ExportCustomSources()
 end
 
 function GroupExport.__private:_GetCustomSources(str)
-	for _, name, customSourceStr in CustomString.DependantCustomSourceIterator(str) do
+	for _, name, customSourceStr in CustomString.DependantCustomSourceIterator(tostring(str)) do
 		if not self._customSources[name] then
 			self._customSources[name] = customSourceStr
 			self:_GetCustomSources(customSourceStr)

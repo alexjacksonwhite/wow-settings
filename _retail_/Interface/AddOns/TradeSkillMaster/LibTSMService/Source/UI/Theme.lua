@@ -6,81 +6,114 @@
 
 local LibTSMService = select(2, ...).LibTSMService
 local Theme = LibTSMService:Init("UI.Theme")
+local CallbackRegistry = LibTSMService:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local Color = LibTSMService:From("LibTSMUtil"):IncludeClassType("Color")
 local Table = LibTSMService:From("LibTSMUtil"):Include("Lua.Table")
-local Reactive = LibTSMService:From("LibTSMUtil"):Include("Reactive")
+local Reactive = LibTSMService:From("LibTSMReactive"):Include("Reactive")
 local TradeSkill = LibTSMService:From("LibTSMWoW"):Include("API.TradeSkill")
 local FontObject = LibTSMService:From("LibTSMWoW"):IncludeClassType("FontObject")
 local private = {
-	callbacks = {},
+	callbacks = CallbackRegistry.NewList(),
 	names = {},
 	colorSets = {},
 	currentColorSetKey = nil,
 	currentFontSet = nil,
-	streams = {},
-	publisherKey = {},
-	publishKeysTemp = {},
+	streams = {}, ---@type table<string,ReactiveStream>
+	streamInitialValueFunc = {},
 }
 ---@alias ThemeColorKey
----|'"PRIMARY_BG"'
----|'"PRIMARY_BG_ALT"'
----|'"FRAME_BG"'
----|'"ACTIVE_BG"'
----|'"ACTIVE_BG_ALT"'
----|'"INDICATOR"'
----|'"INDICATOR_ALT"'
----|'"INDICATOR_DISABLED"'
----|'"TEXT"'
----|'"TEXT_ALT"'
----|'"TEXT_DISABLED"'
----|'"FEEDBACK_RED"'
----|'"FEEDBACK_YELLOW"'
----|'"FEEDBACK_GREEN"'
----|'"FEEDBACK_BLUE"'
----|'"FEEDBACK_ORANGE"'
 ---|'"GROUP_ONE"'
 ---|'"GROUP_TWO"'
 ---|'"GROUP_THREE"'
 ---|'"GROUP_FOUR"'
 ---|'"GROUP_FIVE"'
----|'"FULL_BLACK"'
 ---|'"FULL_WHITE"'
 ---|'"TRANSPARENT"'
----|'"SEMI_TRANSPARENT"'
 ---|'"BLIZZARD_YELLOW"'
 ---|'"BLIZZARD_GM"'
+---|'"surface/main"'
+---|'"surface/variant"'
+---|'"container/lowest"'
+---|'"container/low"'
+---|'"container/medium"'
+---|'"container/high"'
+---|'"container/highest"'
+---|'"outline/main"'
+---|'"outline/variant"'
+---|'"on/accent"'
+---|'"on/accent/variant"'
+---|'"on/error"'
+---|'"on/error/variant"'
+---|'"on/primary"'
+---|'"on/primary/variant"'
+---|'"on/secondary"'
+---|'"on/secondary/variant"'
+---|'"on/surface"'
+---|'"on/surface/low"'
+---|'"on/positive"'
+---|'"on/positive/variant"'
+---|'"on/warning"'
+---|'"on/warning/variant"'
+---|'"primary/main"'
+---|'"primary/variant"'
+---|'"secondary/main"'
+---|'"secondary/variant"'
+---|'"accent/main"'
+---|'"accent/variant"'
+---|'"error/main"'
+---|'"error/variant"'
+---|'"positive/main"'
+---|'"positive/variant"'
+---|'"warning/main"'
+---|'"warning/variant"'
+---|'"scrim/main"'
 local THEME_COLOR_KEYS = {
-	PRIMARY_BG = true,
-	PRIMARY_BG_ALT = true,
-	FRAME_BG = true,
-	ACTIVE_BG = true,
-	ACTIVE_BG_ALT = true,
+	["surface/main"] = true,
+	["surface/variant"] = true,
+	["container/lowest"] = true,
+	["container/low"] = true,
+	["container/medium"] = true,
+	["container/high"] = true,
+	["container/highest"] = true,
+	["outline/main"] = true,
+	["outline/variant"] = true,
+	["on/accent"] = true,
+	["on/accent/variant"] = true,
+	["on/error"] = true,
+	["on/error/variant"] = true,
+	["on/primary"] = true,
+	["on/primary/variant"] = true,
+	["on/secondary"] = true,
+	["on/secondary/variant"] = true,
+	["on/surface"] = true,
+	["on/surface/low"] = true,
+	["on/positive"] = true,
+	["on/positive/variant"] = true,
+	["on/warning"] = true,
+	["on/warning/variant"] = true,
+	["primary/main"] = true,
+	["primary/variant"] = true,
+	["secondary/main"] = true,
+	["secondary/variant"] = true,
+	["accent/main"] = true,
+	["accent/variant"] = true,
+	["error/main"] = true,
+	["error/variant"] = true,
+	["positive/main"] = true,
+	["positive/variant"] = true,
+	["warning/main"] = true,
+	["warning/variant"] = true,
+	["scrim/main"] = true,
 }
 local STATIC_COLORS = {
-	INDICATOR = Color.NewFromHex("#ffd839"),
-	INDICATOR_ALT = Color.NewFromHex("#79a2ff"),
-	INDICATOR_DISABLED = Color.NewFromHex("#6f5819"),
-
-	TEXT = Color.NewFromHex("#ffffff"),
-	TEXT_ALT = Color.NewFromHex("#e2e2e2"),
-	TEXT_DISABLED = Color.NewFromHex("#424242"),
-
-	FEEDBACK_RED = Color.NewFromHex("#f72d20"),
-	FEEDBACK_YELLOW = Color.NewFromHex("#e1f720"),
-	FEEDBACK_GREEN = Color.NewFromHex("#4ff720"),
-	FEEDBACK_BLUE = Color.NewFromHex("#2076f7"),
-	FEEDBACK_ORANGE = Color.NewFromHex("#f77a20"),
-
 	GROUP_ONE = Color.NewFromHex("#fcf141"),
 	GROUP_TWO = Color.NewFromHex("#bdaec6"),
 	GROUP_THREE = Color.NewFromHex("#06a2cb"),
 	GROUP_FOUR = Color.NewFromHex("#ffb85c"),
 	GROUP_FIVE = Color.NewFromHex("#51b599"),
 
-	FULL_BLACK = Color.NewFromHex("#000000"),
 	FULL_WHITE = Color.NewFromHex("#ffffff"),
 	TRANSPARENT = Color.NewFromHex("#00000000"),
-	SEMI_TRANSPARENT = Color.NewFromHex("#20ffffff"),
 
 	BLIZZARD_YELLOW = Color.NewFromHex("#ffff00"),
 	BLIZZARD_GM = Color.NewFromHex("#00b4ff"),
@@ -116,7 +149,7 @@ local PROFESSION_DIFFICULTY_COLORS = {
 	[TradeSkill.RECIPE_DIFFICULTY.OPTIMAL] = Color.NewFromHex("#ff8040"),
 	[TradeSkill.RECIPE_DIFFICULTY.MEDIUM] = Color.NewFromHex("#ffff00"),
 	[TradeSkill.RECIPE_DIFFICULTY.EASY] = Color.NewFromHex("#40c040"),
-	[TradeSkill.RECIPE_DIFFICULTY.TRIVIAL] = Color.NewFromHex("#808080"),
+	[TradeSkill.RECIPE_DIFFICULTY.TRIVIAL] = Color.NewFromHex("#9d9d9d"),
 	header = Color.NewFromHex("#ffd100"),
 	subheader = Color.NewFromHex("#ffd100"),
 	nodifficulty = Color.NewFromHex("#f5f5f5"),
@@ -135,27 +168,36 @@ local TSM_ITEM_QUALITY_COLORS = {
 }
 local AUCTION_PCT_COLORS = {
 	{ -- blue
-		color = "FEEDBACK_BLUE",
+		color = Color.NewFromHex("#2076f7"),
 		value = 50,
 	},
 	{ -- green
-		color = "FEEDBACK_GREEN",
+		color = Color.NewFromHex("#4ff720"),
 		value = 80,
 	},
 	{ -- yellow
-		color = "FEEDBACK_YELLOW",
+		color = Color.NewFromHex("#e1f720"),
 		value = 110,
 	},
 	{ -- orange
-		color = "FEEDBACK_ORANGE",
+		color = Color.NewFromHex("#f77a20"),
 		value = 135,
 	},
 	{ -- red
-		color = "FEEDBACK_RED",
+		color = Color.NewFromHex("#f72d20"),
 		value = math.huge,
 	},
-	default = "TEXT",
-	bid = "TEXT_ALT",
+	default = "on/surface",
+	bid = "on/surface/low",
+}
+local OPACITY_VALUES = {
+	HIGHLIGHT = 50,
+}
+local TINT_VALUES = {
+	SELECTED = 5,
+	HOVER = 5,
+	SELECTED_HOVER = 8,
+	DISABLED = -40,
 }
 local CONSTANTS = {
 	COL_SPACING = 8,
@@ -167,13 +209,15 @@ local OVERRIDE_FONT_PATHS = {
 	[FontObject.ALPHABET.ROMAN] = {
 		[FontObject.TYPE.BODY_REGULAR] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Regular.ttf",
 		[FontObject.TYPE.BODY_MEDIUM] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Medium.ttf",
-		[FontObject.TYPE.BODY_BOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Bold.ttf",
+		[FontObject.TYPE.BODY_SEMIBOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-SemiBold.ttf",
+		[FontObject.TYPE.BODY_EXTRABOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-ExtraBold.ttf",
 		[FontObject.TYPE.TABLE] = "Interface\\Addons\\TradeSkillMaster\\Media\\Roboto-Medium.ttf",
 	},
 	[FontObject.ALPHABET.CYRILLIC] = {
 		[FontObject.TYPE.BODY_REGULAR] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Regular.ttf",
 		[FontObject.TYPE.BODY_MEDIUM] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Medium.ttf",
-		[FontObject.TYPE.BODY_BOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-Bold.ttf",
+		[FontObject.TYPE.BODY_SEMIBOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-SemiBold.ttf",
+		[FontObject.TYPE.BODY_EXTRABOLD] = "Interface\\Addons\\TradeSkillMaster\\Media\\Montserrat-ExtraBold.ttf",
 		[FontObject.TYPE.TABLE] = "Interface\\Addons\\TradeSkillMaster\\Media\\Roboto-Medium.ttf",
 	},
 }
@@ -195,19 +239,19 @@ Theme:OnModuleLoad(function()
 	-- TODO: eventually allow for different font sets?
 	FontObject.LoadPaths(OVERRIDE_FONT_PATHS)
 	private.currentFontSet = {
-		HEADING_H5 = FontObject.New(FontObject.TYPE.BODY_REGULAR, 20, 28),
 		BODY_BODY1 = FontObject.New(FontObject.TYPE.BODY_REGULAR, 16, 24),
-		BODY_BODY1_BOLD = FontObject.New(FontObject.TYPE.BODY_BOLD, 16, 24),
-		BODY_BODY2 = FontObject.New(FontObject.TYPE.BODY_REGULAR, 14, 20),
-		BODY_BODY2_MEDIUM = FontObject.New(FontObject.TYPE.BODY_MEDIUM, 14, 20),
-		BODY_BODY2_BOLD = FontObject.New(FontObject.TYPE.BODY_BOLD, 14, 20),
-		BODY_BODY3 = FontObject.New(FontObject.TYPE.BODY_REGULAR, 12, 20),
+		BODY_BODY1_MEDIUM = FontObject.New(FontObject.TYPE.BODY_MEDIUM, 16, 24),
+		BODY_BODY1_EXTRABOLD = FontObject.New(FontObject.TYPE.BODY_EXTRABOLD, 16, 24),
+		BODY_SMALL = FontObject.New(FontObject.TYPE.BODY_REGULAR, 13, 20),
+		BODY_SMALL_MEDIUM = FontObject.New(FontObject.TYPE.BODY_MEDIUM, 13, 20),
+		BODY_SMALL_SEMIBOLD = FontObject.New(FontObject.TYPE.BODY_SEMIBOLD, 13, 20),
 		BODY_BODY3_MEDIUM = FontObject.New(FontObject.TYPE.BODY_MEDIUM, 12, 20),
+		BODY_XSMALL = FontObject.New(FontObject.TYPE.BODY_REGULAR, 11, 16),
 		ITEM_BODY1 = FontObject.New(FontObject.TYPE.ITEM, 16, 24),
 		ITEM_BODY2 = FontObject.New(FontObject.TYPE.ITEM, 14, 20),
-		ITEM_BODY3 = FontObject.New(FontObject.TYPE.ITEM, 12, 20),
-		TABLE_TABLE1 = FontObject.New(FontObject.TYPE.TABLE, 12, 20),
+		ITEM_XSMALL = FontObject.New(FontObject.TYPE.ITEM, 11, 16),
 		TABLE_TABLE1_OUTLINE = FontObject.New(FontObject.TYPE.TABLE, 12, 20, "OUTLINE"),
+		TABLE_XSMALL = FontObject.New(FontObject.TYPE.TABLE, 11, 16),
 	}
 end)
 
@@ -219,8 +263,7 @@ end)
 ---Registers a callback when the theme changes.
 ---@param callback function The callback function
 function Theme.RegisterChangeCallback(callback)
-	assert(type(callback) == "function")
-	tinsert(private.callbacks, callback)
+	private.callbacks:Add(callback)
 end
 
 ---Registers a new color set.
@@ -238,21 +281,20 @@ end
 
 ---Gets a theme color publisher which publishes deduplicated color values.
 ---@param key string The theme color key
----@return ReactivePublisher
+---@return ReactivePublisherSchema
 function Theme.GetPublisher(key)
 	assert(Theme.IsValidColor(key))
-	local colorKey = private.GetColorKeyInfo(key)
-	if not private.streams[colorKey] then
-		local stream = Reactive.CreateStream()
-		stream:SetScript("OnPublisherCancelled", private.HandlePublisherCancel)
-		private.streams[colorKey] = stream
+	if not private.streams[key] then
+		if not private.streamInitialValueFunc[key] then
+			private.streamInitialValueFunc[key] = function()
+				return Theme.GetColor(key)
+			end
+		end
+		private.streams[key] = Reactive.GetStream(private.streamInitialValueFunc[key])
+			:SetNoPublishersCallback(private.HandleNoStreamPublishers)
 	end
-	local publisher = private.streams[colorKey]:PublisherWithInitialValue(key)
-		:IgnoreIfNotEquals(key)
-		:MapWithFunction(Theme.GetColor)
-		:IgnoreDuplicatesWithMethod("GetHex")
-	private.publisherKey[publisher] = key
-	return publisher
+	return private.streams[key]:Publisher()
+		:IgnoreDuplicates("GetHex()")
 end
 
 ---Sets the active color set.
@@ -264,9 +306,7 @@ function Theme.SetActiveColorSet(colorSetKey)
 	end
 	private.currentColorSetKey = colorSetKey
 	private.HandleColorChange(colorSetKey, nil)
-	for _, callback in ipairs(private.callbacks) do
-		callback()
-	end
+	private.callbacks:CallAll()
 end
 
 ---Replaces a specific color within a theme (for user-generated themes)
@@ -283,9 +323,7 @@ function Theme.UpdateColor(colorSetKey, colorKey, r, g, b)
 	color:SetRGBA(r, g, b, 255)
 	private.HandleColorChange(colorSetKey, colorKey)
 	if colorSetKey == private.currentColorSetKey then
-		for _, callback in ipairs(private.callbacks) do
-			callback()
-		end
+		private.callbacks:CallAll()
 	end
 end
 
@@ -365,7 +403,7 @@ function Theme.GetItemQualityColor(quality)
 end
 
 ---Gets the color for an auction percentage.
----@param pct number
+---@param pct number|"BID"
 ---@return Color
 function Theme.GetAuctionPercentColor(pct)
 	if pct == "BID" then
@@ -373,7 +411,7 @@ function Theme.GetAuctionPercentColor(pct)
 	end
 	for _, info in ipairs(AUCTION_PCT_COLORS) do
 		if pct < info.value then
-			return Theme.GetColor(info.color)
+			return info.color
 		end
 	end
 	return Theme.GetColor(AUCTION_PCT_COLORS.default)
@@ -382,9 +420,10 @@ end
 ---Gets the color key for a crafted quality.
 ---@param quality number The crafted quality
 ---@param useMidnightIcon boolean The quality icon to use
----@return ThemeColorKey
+---@return string
 function Theme.GetCraftedQualityColorKey(quality, useMidnightIcon)
 	local key = useMidnightIcon and CRAFTED_QUALITY_KEYS_MIDNIGHT[quality] or CRAFTED_QUALITY_KEYS[quality]
+	---@cast key string?
 	assert(key and Theme.IsValidColor(key))
 	return key
 end
@@ -397,7 +436,7 @@ end
 
 ---Gets the font object from the current active font set.
 ---@param key string The key of the font to get
----@return FontObjectValue
+---@return FontObject
 function Theme.GetFont(key)
 	assert(Theme.IsValidFont(key))
 	return private.currentFontSet[key]
@@ -427,12 +466,6 @@ function Theme.GetMouseWheelScrollAmount()
 	return CONSTANTS.MOUSE_WHEEL_SCROLL_AMOUNT
 end
 
----Iterates over the theme color keys.
----@return fun(): string @An iterator with fields: `key`
-function Theme.ThemeColorKeyIterator()
-	return Table.KeyIterator(THEME_COLOR_KEYS)
-end
-
 
 
 -- ============================================================================
@@ -440,27 +473,44 @@ end
 -- ============================================================================
 
 function private.GetColorKeyInfo(key)
-	local colorKey, tintPct, opacityPct, colorSetKey = strmatch(key, "^([A-Z_]+)([%-%+]?[0-9A-Z_]*)%%?([0-9A-Z_]*):?([a-zA-Z]*)$")
+	local colorKey, tintPct, opacityPct, colorSetKey = strmatch(key, "^([A-Z_a-z/]+)([%-%+]?[0-9A-Z_]*)%%?([0-9A-Z_]*):?([a-zA-Z]*)$")
 	tintPct = tonumber(tintPct) or (tintPct ~= "" and tintPct or nil)
+	if type(tintPct) == "string" then
+		local sign, tintKey = strmatch(tintPct, "^([%+%-])([A-Z_]+)$")
+		assert(sign)
+		local value = TINT_VALUES[tintKey]
+		if not value then
+			error("Invalid tint: "..tintPct)
+		end
+		tintPct = tonumber(TINT_VALUES[tintKey])
+		assert(tintPct)
+		tintPct = tintPct * (sign == "+" and 1 or -1)
+	end
 	opacityPct = tonumber(opacityPct) or (opacityPct ~= "" and opacityPct or nil)
+	if type(opacityPct) == "string" then
+		local value = OPACITY_VALUES[opacityPct]
+		if not value then
+			error("Invalid opacity: "..tostring(opacityPct))
+		end
+		opacityPct = value
+	end
 	colorSetKey = colorSetKey ~= "" and colorSetKey or nil
 	return colorKey, tintPct, opacityPct, colorSetKey
 end
 
 function private.HandleColorChange(changedColorSetKey, changedColorKey)
-	assert(not next(private.publishKeysTemp))
-	for _, key in pairs(private.publisherKey) do
+	for key, stream in pairs(private.streams) do
 		local colorKey, _, _, colorSetKey = private.GetColorKeyInfo(key)
 		colorSetKey = colorSetKey or private.currentColorSetKey
-		if not private.publishKeysTemp[key] and colorSetKey == changedColorSetKey and (not changedColorKey or colorKey == changedColorKey) then
-			private.publishKeysTemp[key] = true
-			private.streams[colorKey]:Send(key)
+		if colorSetKey == changedColorSetKey and (not changedColorKey or colorKey == changedColorKey) then
+			stream:Send(Theme.GetColor(key))
 		end
 	end
-	wipe(private.publishKeysTemp)
 end
 
-function private.HandlePublisherCancel(_, publisher)
-	assert(private.publisherKey[publisher])
-	private.publisherKey[publisher] = nil
+function private.HandleNoStreamPublishers(stream)
+	local key = Table.KeyByValue(private.streams, stream)
+	assert(key)
+	private.streams[key]:Release()
+	private.streams[key] = nil
 end

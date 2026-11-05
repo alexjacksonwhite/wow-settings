@@ -4,25 +4,27 @@
 --    All Rights Reserved - Detailed license information included with addon.     --
 -- ------------------------------------------------------------------------------ --
 
-if not TSMDEV then
+if not TSMDEV then ---@diagnostic disable-line: redundant-condition
 	return
 end
-local LibTSMDev = select(2, ...).LibTSMDev
+local ADDON_NAME = ...
 local Profiling = {}
 TSMDEV.Profiling = Profiling
-local Math = LibTSMDev:From("LibTSMUtil"):Include("Lua.Math")
 local private = {
-	startTime = nil,
+	mode = nil, ---@type ProfilingMode?
+	startValue = nil,
 	nodes = {},
 	nodeRuns = {},
 	nodeStart = {},
 	nodeTotal = {},
 	nodeMaxContext = {},
-	nodeMaxTime = {},
+	nodeMaxValue = {},
 	nodeParent = {},
 	nodeStack = {},
 }
 local NODE_PATH_SEP = "`"
+
+---@alias ProfilingMode "TIME"|"MEM"
 
 
 
@@ -30,10 +32,13 @@ local NODE_PATH_SEP = "`"
 -- Module Functions
 -- ============================================================================
 
----Starts profiling
-function Profiling.Start()
-	assert(not private.startTime, "Profiling already started")
-	private.startTime = GetTimePreciseSec()
+---Starts profiling.
+---@param mode ProfilingMode The mode of the profiling
+function Profiling.Start(mode)
+	assert(mode == "TIME" or mode == "MEM")
+	assert(not private.mode, "Profiling already started")
+	private.mode = mode
+	private.startValue = private.GetCurrentValue()
 end
 
 ---Starts profiling of a node.
@@ -41,8 +46,8 @@ end
 ---Profiling must have been started for this to have any effect.
 ---@param node string The name of the profiling node
 function Profiling.StartNode(node)
-	if not private.startTime then
-		-- profiling is not running
+	if not private.mode then
+		-- Profiling is not running
 		return
 	end
 	local nodeStackLen = #private.nodeStack
@@ -57,12 +62,12 @@ function Profiling.StartNode(node)
 		private.nodeTotal[node] = 0
 		private.nodeRuns[node] = 0
 		private.nodeMaxContext[node] = nil
-		private.nodeMaxTime[node] = 0
+		private.nodeMaxValue[node] = 0
 		private.nodeParent[node] = parentNode
 	elseif private.nodeParent[node] ~= parentNode then
 		error("Node changed parents", 2)
 	end
-	private.nodeStart[node] = GetTimePreciseSec()
+	private.nodeStart[node] = private.GetCurrentValue()
 end
 
 ---Ends profiling of a node.
@@ -71,11 +76,11 @@ end
 ---@param node string The name of the profiling node
 ---@param arg? any Any extra argument which is printed if this invocation represents the max duration for the node
 function Profiling.EndNode(node, arg)
-	if not private.startTime then
-		-- profiling is not running
+	if not private.mode then
+		-- Profiling is not running
 		return
 	end
-	local endTime = GetTimePreciseSec()
+	local endValue = private.GetCurrentValue()
 	local nodeStackLen = #private.nodeStack
 	if node ~= private.nodeStack[nodeStackLen] then
 		error("Node isn't at the top of the stack", 2)
@@ -85,46 +90,46 @@ function Profiling.EndNode(node, arg)
 		error("Node hasn't been started", 2)
 	end
 	private.nodeStack[nodeStackLen] = nil
-	local nodeTime = endTime - private.nodeStart[node]
+	local nodeValue = endValue - private.nodeStart[node]
 	private.nodeRuns[node] = private.nodeRuns[node] + 1
-	private.nodeTotal[node] = private.nodeTotal[node] + nodeTime
+	private.nodeTotal[node] = private.nodeTotal[node] + nodeValue
 	private.nodeStart[node] = nil
-	if nodeTime > private.nodeMaxTime[node] then
+	if nodeValue > private.nodeMaxValue[node] then
 		private.nodeMaxContext[node] = arg
-		private.nodeMaxTime[node] = nodeTime
+		private.nodeMaxValue[node] = nodeValue
 	end
 end
 
 ---Ends profiling and prints the results to chat.
----@param minTotalTime? number The minimum total time to print the profiling info
-function Profiling.End(minTotalTime)
-	if not private.startTime then
-		-- profiling is not running
+---@param minTotalValue? number The minimum total value in order to print the profiling info
+function Profiling.End(minTotalValue)
+	if not private.mode then
+		-- Profiling is not running
 		return
 	end
 	assert(#private.nodeStack == 0)
-	local totalTime = GetTimePreciseSec() - private.startTime
-	if totalTime > (minTotalTime or 0) then
-		print(format("Total: %.06f", Math.Round(totalTime, 0.000001)))
+	local totalValue = private.GetCurrentValue() - private.startValue
+	if totalValue > (minTotalValue or 0) then
+		print(format("Total: %s", private.FormatValue(totalValue)))
 		for _, node in ipairs(private.nodes) do
 			local parentNode = private.nodeParent[node]
-			local parentTotalTime = nil
+			local parentTotalValue = nil
 			if parentNode then
-				parentTotalTime = private.nodeTotal[parentNode]
+				parentTotalValue = private.nodeTotal[parentNode]
 			else
-				parentTotalTime = totalTime
+				parentTotalValue = totalValue
 			end
-			local nodeTotalTime = Math.Round(private.nodeTotal[node], 0.000001)
-			local pctTime = Math.Round(nodeTotalTime * 100 / parentTotalTime)
+			local nodeTotalValue = private.nodeTotal[node]
+			local pctValue = nodeTotalValue * 100 / parentTotalValue
 			local nodeRuns = private.nodeRuns[node]
 			local nodeMaxContext = private.nodeMaxContext[node]
 			local level = private.GetLevel(node)
 			local name = strmatch(node, NODE_PATH_SEP.."?([^"..NODE_PATH_SEP.."]+)$")
 			if nodeMaxContext ~= nil then
-				local nodeMaxTime = private.nodeMaxTime[node]
-				print(format("%s%s | %d%% | %.06f | %d | %.06f | %s", strrep("  ", level), name, pctTime, nodeTotalTime, nodeRuns, nodeMaxTime, tostring(nodeMaxContext)))
+				local nodeMaxValue = private.nodeMaxValue[node]
+				print(format("%s%s | %d%% | %s | %d | %s | %s", strrep("  ", level), name, pctValue, private.FormatValue(nodeTotalValue), nodeRuns, private.FormatValue(nodeMaxValue), tostring(nodeMaxContext)))
 			else
-				print(format("%s%s | %d%% | %.06f | %d", strrep("  ", level), name, pctTime, nodeTotalTime, nodeRuns))
+				print(format("%s%s | %d%% | %s | %d", strrep("  ", level), name, pctValue, private.FormatValue(nodeTotalValue), nodeRuns))
 			end
 		end
 	end
@@ -140,15 +145,16 @@ end
 ---Checks whether or not we're currently profiling.
 ---@return boolean
 function Profiling.IsActive()
-	return private.startTime and true or false
+	return private.mode and true or false
 end
 
 ---Gets the total memory used by TSM in bytes.
 ---@return number
 function Profiling.GetMemoryUsage()
-	collectgarbage()
-	C_AddOns.UpdateAddOnMemoryUsage()
-	return C_AddOns.GetAddOnMemoryUsage("TradeSkillMaster") * 1024
+	collectgarbage("collect")
+	collectgarbage("collect")
+	UpdateAddOnMemoryUsage()
+	return GetAddOnMemoryUsage(ADDON_NAME) * 1024
 end
 
 
@@ -156,6 +162,16 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+function private.GetCurrentValue()
+	if private.mode == "TIME" then
+		return GetTimePreciseSec()
+	elseif private.mode == "MEM" then
+		return Profiling.GetMemoryUsage()
+	else
+		error("Profiling is not running")
+	end
+end
 
 function private.GetLevel(node)
 	local level = 0
@@ -167,12 +183,23 @@ function private.GetLevel(node)
 end
 
 function private.Reset()
-	private.startTime = nil
+	private.mode = nil
+	private.startValue = nil
 	wipe(private.nodes)
 	wipe(private.nodeRuns)
 	wipe(private.nodeStart)
 	wipe(private.nodeTotal)
 	wipe(private.nodeMaxContext)
-	wipe(private.nodeMaxTime)
+	wipe(private.nodeMaxValue)
 	wipe(private.nodeParent)
+end
+
+function private.FormatValue(value)
+	if private.mode == "TIME" then
+		return format("%.06f", value)
+	elseif private.mode == "MEM" then
+		return format("%.1fKB", value / 1024)
+	else
+		error("Profiling is not running")
+	end
 end

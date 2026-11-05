@@ -6,9 +6,9 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local ErrorFrame = LibTSMUI:DefineClassType("ErrorFrame")
-local ErrorHandler = LibTSMUI:From("LibTSMService"):Include("Debug.ErrorHandler")
-local ReactiveState = LibTSMUI:From("LibTSMUtil"):Include("Reactive.Type.State")
 local String = LibTSMUI:From("LibTSMUtil"):Include("Lua.String")
+local ReactiveDebug = LibTSMUI:From("LibTSMReactive"):Include("Debug")
+local ErrorHandler = LibTSMUI:From("LibTSMService"):Include("Debug.ErrorHandler")
 local LibTSMClass = LibStub("LibTSMClass")
 local private = {}
 local STEPS_TEXT = "Steps leading up to the error:\n1) List\n2) Steps\n3) Here"
@@ -31,18 +31,19 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function ErrorFrame.__private:__init()
-	self._errorStr = nil
-	self._fullErrorInfo = nil
-	self._errorInfo = nil
+	self._errorStr = nil ---@type string!
+	--TODO: Stronger typing for the tables
+	self._fullErrorInfo = nil ---@type table!
+	self._errorInfo = nil ---@type table!
 	self._isManual = nil
 	self._showingError = nil
 	self._details = nil
 
-	local frame = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	local frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
 	self._frame = frame
 	frame:Hide()
 	frame:SetWidth(500)
@@ -52,6 +53,7 @@ function ErrorFrame.__private:__init()
 	frame:SetBackdrop(FRAME_BACKDROP)
 	frame:SetBackdropColor(0, 0, 0, 1)
 	frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
+	---@cast frame Frame
 	frame:SetScript("OnHide", self:__closure("_HandleHide"))
 
 	local title = frame:CreateFontString()
@@ -138,13 +140,16 @@ function ErrorFrame.__private:__init()
 	hLine3:SetPoint("BOTTOMLEFT", frame, 0, 35)
 	hLine3:SetPoint("BOTTOMRIGHT", frame, 0, 35)
 
-	local reloadBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	local reloadBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate, SecureActionButtonTemplate")
 	frame.reloadBtn = reloadBtn
 	reloadBtn:SetPoint("BOTTOMLEFT", 4, 4)
 	reloadBtn:SetWidth(120)
 	reloadBtn:SetHeight(30)
-	reloadBtn:SetText(RELOADUI)
-	reloadBtn:SetScript("OnClick", self:__closure("_HandleReloadClick"))
+	reloadBtn:SetText("Reload UI")
+	reloadBtn:SetAttribute("*type1", "macro")
+	reloadBtn:SetAttribute("*macrotext1", "/reload")
+	reloadBtn:RegisterForClicks(GetCVarBool("ActionButtonUseKeyDown") and "LeftButtonDown" or "LeftButtonUp")
+	reloadBtn:SetScript("PreClick", self:__closure("_HandleCloseClick"))
 
 	local closeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 	frame.closeBtn = closeBtn
@@ -249,6 +254,7 @@ function ErrorFrame.__private:_HandleSwitchClick(button)
 	else
 		button:SetText("Show Error")
 		self._fullErrorInfo.str = nil
+		assert(self._details)
 		self._frame.editBox:SetText(self._details)
 		if LibTSMUI.IsDevVersion() then
 			self._frame.fullBtn:Hide()
@@ -262,6 +268,7 @@ function ErrorFrame.__private:_HandleFullErrorClick()
 	local str = self._errorStr
 	for placeholderStr, objectName in pairs(self._fullErrorInfo) do
 		local fullStr = LibTSMClass.GetDebugInfo(objectName, 5, private.LocalTableLookupFunc)
+		assert(fullStr)
 		fullStr = gsub(fullStr, "[%z\001-\008\011-\031]", "?")
 		fullStr = gsub(fullStr, "\n", "\n    ")
 		str = gsub(str, String.Escape(placeholderStr), fullStr)
@@ -299,11 +306,6 @@ function ErrorFrame.__private:_HandleEditEscapePressed(editBox)
 	editBox:ClearFocus()
 end
 
-function ErrorFrame.__private:_HandleReloadClick()
-	self._frame:Hide()
-	ReloadUI()
-end
-
 function ErrorFrame.__private:_HandleCloseClick()
 	self._frame:Hide()
 end
@@ -315,6 +317,6 @@ end
 -- ============================================================================
 
 function private.LocalTableLookupFunc(tbl)
-	local status, result = pcall(function() return ReactiveState.GetDebugInfo(tbl) end)
+	local status, result = pcall(function() return ReactiveDebug.GetStateInfo(tbl) end)
 	return status and result ~= "" and result or nil
 end

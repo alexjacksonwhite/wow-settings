@@ -9,7 +9,7 @@
 local DEBUG = false
 
 local function dbg(msg)
-  if DEBUG then print("|cff00ff00[Cull Fonts]|r " .. msg) end
+  if DEBUG then CullPrint("Fonts: " .. msg) end
 end
 
 local FONTS = {

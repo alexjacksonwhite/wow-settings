@@ -5,8 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local DEFAULT_LINE_THICKNESS = 2
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local DEFAULT_LINE_THICKNESS = 1
 
 
 
@@ -14,9 +14,9 @@ local DEFAULT_LINE_THICKNESS = 2
 -- Element Definition
 -- ============================================================================
 
-local HorizontalLine = UIElements.Define("HorizontalLine", "Texture")
-HorizontalLine:_ExtendStateSchema()
-	:UpdateFieldDefault("color", "ACTIVE_BG")
+local HorizontalLine = ComponentRegistry.Define("HorizontalLine", "BaseTexture")
+HorizontalLine._STATE_SCHEMA = HorizontalLine._STATE_SCHEMA:Extend("HorizontalLineState")
+	:UpdateFieldDefault("color", "outline/variant")
 	:Commit()
 
 

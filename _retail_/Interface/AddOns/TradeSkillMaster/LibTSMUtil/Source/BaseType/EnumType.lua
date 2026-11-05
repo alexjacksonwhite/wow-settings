@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -11,9 +11,14 @@ local private = {
 	valueStr = {},
 	valueTypeMap = {},
 }
-local TEMP_VALUE = newproxy(false)
+local TEMP_VALUE = newproxy(false) ---@type EnumValue
+
 ---@class EnumObject
+---@field [string] EnumValue
+---@field HasValue fun(self: EnumObject, value: EnumValue|any): boolean
+
 ---@class EnumValue
+---@field GetType fun(self: EnumValue): EnumObject
 
 
 
@@ -21,28 +26,43 @@ local TEMP_VALUE = newproxy(false)
 -- Metatables
 -- ============================================================================
 
-local TYPE_MT = {
+local TYPE_MT = nil
+TYPE_MT = {
 	__newindex = function()
 		error("Enum is read-only")
 	end,
 	__index = function(_, key)
-		error("Unknown enum value: "..tostring(key))
+		if key == "HasValue" then
+			return private.TypeHasValue
+		elseif key == "ToDebugString" then
+			-- Wow calls this - defer to __tostring
+			return TYPE_MT.__tostring
+		else
+			error("Unknown enum value: "..tostring(key))
+		end
 	end,
 	__tostring = function(self)
 		return private.typeStr[self]
 	end,
 	__metatable = newproxy(false),
 }
-local VALUE_MT = {
+local VALUE_MT = nil
+VALUE_MT = {
 	__newindex = function()
 		error("Enum value is read-only")
 	end,
 	__index = function(_, key)
-		-- Wow's table inspector checks for this key - so just silently ignore it
 		if key == "GetDebugName" then
+			-- Wow's table inspector checks for this key - so just silently ignore it
 			return nil
+		elseif key == "GetType" then
+			return private.ValueGetType
+		elseif key == "ToDebugString" then
+			-- Wow calls this - defer to __tostring
+			return VALUE_MT.__tostring
+		else
+			error("Unknown enum value property: "..tostring(key))
 		end
-		error("Unknown enum value: "..tostring(key))
 	end,
 	__tostring = function(self)
 		local str = private.valueStr[self]
@@ -82,8 +102,9 @@ NESTED_VALUE_MT.__eq = EQ_METHOD
 -- ============================================================================
 
 ---Creates an enum object.
----@generic T
----@param name string
+---@generic T: EnumObject
+---@defclass T: EnumObject
+---@param name `T`
 ---@param values T
 ---@return T
 function EnumType.New(name, values)
@@ -95,8 +116,9 @@ function EnumType.New(name, values)
 end
 
 ---Creates an enum object which allows for nested values (performance will be worse).
----@generic T
----@param name string
+---@generic T: EnumObject
+---@defclass T: EnumObject
+---@param name `T`
 ---@param values T
 ---@return T
 function EnumType.NewNested(name, values)
@@ -117,23 +139,7 @@ end
 ---@param value EnumObject|any The value to check
 ---@return boolean
 function EnumType.IsType(value)
-	return private.typeStr[value] and not private.valueTypeMap[value] and type(value) == "table" and getmetatable(value) == TYPE_MT.__metatable
-end
-
----Check if the value belongs to the specified enum type.
----@param value EnumValue|any The enum value
----@param enumType EnumObject The enum type
-function EnumType.IsValue(value, enumType)
-	assert(EnumType.IsType(enumType))
-	-- Walk up the tree to handle nested enums
-	local checkType = private.valueTypeMap[value]
-	while checkType do
-		if checkType == enumType then
-			return true
-		end
-		checkType = private.valueTypeMap[checkType]
-	end
-	return false
+	return private.typeStr[value] and not private.valueTypeMap[value] and type(value) == "table" and getmetatable(value) == TYPE_MT.__metatable or false
 end
 
 
@@ -169,4 +175,25 @@ function private.TrackValue(parentType, key, isNested)
 		private.valueStr[value] = tostring(parentType).."."..key
 		private.valueTypeMap[value] = parentType
 	end
+end
+
+function private.TypeHasValue(enumType, value)
+	-- Walk up the tree to handle nested enums
+	local checkType = private.valueTypeMap[value]
+	while checkType do
+		if checkType == enumType then
+			return true
+		end
+		checkType = private.valueTypeMap[checkType]
+	end
+	return false
+end
+
+function private.ValueGetType(value)
+	local valueType = private.valueTypeMap[value]
+	assert(valueType)
+	while private.valueTypeMap[valueType] do
+		valueType = private.valueTypeMap[valueType]
+	end
+	return valueType
 end

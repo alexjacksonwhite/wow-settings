@@ -7,10 +7,17 @@
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local TooltipScanning = LibTSMWoW:Init("Service.TooltipScanning")
 local Container = LibTSMWoW:Include("API.Container")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local SlotId = LibTSMWoW:Include("Type.SlotId")
+local String = LibTSMWoW:From("LibTSMUtil"):Include("Lua.String")
 local private = {
-	tooltip = nil
+	tooltip = nil, ---@type GameTooltip!
 }
+
+---@class BattlePetTooltipData: TooltipData
+---@correlated battlePetSpeciesID, battlePetLevel, battlePetBreedQuality
+---@field battlePetSpeciesID number?
+---@field battlePetLevel number?
+---@field battlePetBreedQuality number?
 
 
 
@@ -19,26 +26,33 @@ local private = {
 -- ============================================================================
 
 ---Gets whether or not there are used charges for an item in the inventory (can not be used on clients with C_TooltipInfo).
----@param bag number The bag index
----@param slot number The slot index
+---@param slotId number The slot ID
 ---@return boolean
-function TooltipScanning.HasUsedCharges(bag, slot)
-	assert(not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO))
-	local itemId = Container.GetItemId(bag, slot)
+function TooltipScanning.HasUsedCharges(slotId)
+	assert(not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever())
+	local itemId = Container.GetItemId(slotId)
 	if not itemId then
 		-- No item in this slot
 		return false
 	end
 
 	-- Check if the item has max charges
-	local info = private.SetItemId(itemId)
+	private.PrepareTooltip()
+	local info = nil
+	private.tooltip:SetItemByID(itemId)
 	local maxCharges = private.ScanTooltipCharges(info)
 	if not maxCharges then
 		return false
 	end
 
 	-- Check if there are used charges on the container item
-	info = private.SetContainerItem(bag, slot)
+	private.PrepareTooltip()
+	local bag, slot = SlotId.Split(slotId)
+	if (not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever()) and bag == BANK_CONTAINER then
+		private.tooltip:SetInventoryItem("player", BankButtonIDToInvSlotID(slot))
+	else
+		private.tooltip:SetBagItem(bag, slot)
+	end
 	if maxCharges and private.ScanTooltipCharges(info) ~= maxCharges then
 		return true
 	end
@@ -50,14 +64,13 @@ end
 ---@param attachIndex number The attachment index
 ---@return number
 function TooltipScanning.GetInboxMaxUnique(index, attachIndex)
-	attachIndex = attachIndex or 1
-
 	local speciesId, info = nil, nil
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		info = private.SetInboxItem(index, attachIndex)
+	private.PrepareTooltip()
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		info = C_TooltipInfo.GetInboxItem(index, attachIndex) --[[@as BattlePetTooltipData]]
 		speciesId = info.battlePetSpeciesID
 	else
-		speciesId = private.SetInboxItem(index, attachIndex)
+		speciesId = select(2, private.tooltip:SetInboxItem(index, attachIndex)) ---@diagnostic disable-line: redundant-parameter
 	end
 	if speciesId and speciesId > 0 then
 		-- No max for battle pets
@@ -72,7 +85,7 @@ function TooltipScanning.GetInboxMaxUnique(index, attachIndex)
 		else
 			local match = strmatch(text, "^"..ITEM_UNIQUE.." %((%d+)%)$")
 			if match then
-				return tonumber(match)
+				return tonumber(match) --[[@as number]]
 			end
 		end
 	end
@@ -83,36 +96,28 @@ end
 ---Gets battle pet info for an inbox item.
 ---@param index number The index
 ---@param attachIndex number The attachment index
----@return number speciesId
----@return number level
----@return number quality
+---@return (number speciesId, number level, number quality)
+---|       (nil, nil, nil)
 function TooltipScanning.GetInboxBattlePetInfo(index, attachIndex)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		local info = private.SetInboxItem(index, attachIndex)
-		return info.battlePetSpeciesID, info.battlePetLevel, info.battlePetBreedQuality
-	else
-		return private.SetInboxItem(index, attachIndex)
-	end
-end
-
----Gets battlepet info for a guild bank slot.
----@param tab number The tab
----@param slot number The slot
----@return number? speciesId
----@return number? level
----@return number? quality
-function TooltipScanning.GetGuildBankBattlePetInfo(tab, slot)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		local info = private.SetGuildBankItem(tab, slot)
-		if not info then
+	private.PrepareTooltip()
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		local info = C_TooltipInfo.GetInboxItem(index, attachIndex) --[[@as BattlePetTooltipData]]
+		if not info.battlePetSpeciesID then
 			return nil, nil, nil
 		end
 		return info.battlePetSpeciesID, info.battlePetLevel, info.battlePetBreedQuality
 	else
-		return private.SetGuildBankItem(tab, slot)
+		local speciesId, level, quality = select(2, private.tooltip:SetInboxItem(index, attachIndex)) ---@diagnostic disable-line: redundant-parameter
+		---@cast speciesId number?
+		---@cast level number?
+		---@cast quality number?
+		---@correlated speciesId, level, quality
+		if not speciesId then
+			return nil, nil, nil
+		end
+		return speciesId, level, quality
 	end
 end
-
 
 
 
@@ -120,62 +125,8 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.SetContainerItem(bag, slot)
-	private.PrepareTooltip()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		local info = nil
-		if ClientInfo.IsRetail() then
-			info = C_TooltipInfo.GetBagItem(bag, slot)
-		else
-			if bag == BANK_CONTAINER then
-				info = C_TooltipInfo.GetInventoryItem("player", BankButtonIDToInvSlotID(slot), true)
-			else
-				info = C_TooltipInfo.GetBagItem(bag, slot)
-			end
-		end
-		return info
-	else
-		if ClientInfo.IsRetail() then
-			private.tooltip:SetBagItem(bag, slot)
-		else
-			if bag == BANK_CONTAINER then
-				private.tooltip:SetInventoryItem("player", BankButtonIDToInvSlotID(slot))
-			else
-				private.tooltip:SetBagItem(bag, slot)
-			end
-		end
-	end
-end
-
-function private.SetItemId(itemId)
-	private.PrepareTooltip()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		return C_TooltipInfo.GetItemByID(itemId)
-	else
-		private.tooltip:SetItemByID(itemId)
-	end
-end
-
-function private.SetInboxItem(index, attachIndex)
-	private.PrepareTooltip()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		return C_TooltipInfo.GetInboxItem(index, attachIndex)
-	else
-		return select(2, private.tooltip:SetInboxItem(index, attachIndex))
-	end
-end
-
-function private.SetGuildBankItem(tab, slot)
-	private.PrepareTooltip()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
-		return C_TooltipInfo.GetGuildBankItem(tab, slot)
-	else
-		return private.tooltip:SetGuildBankItem(tab, slot)
-	end
-end
-
 function private.PrepareTooltip()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		return
 	end
 	private.tooltip = private.tooltip or CreateFrame("GameTooltip", "TSMScanTooltip", UIParent, "GameTooltipTemplate")
@@ -190,9 +141,9 @@ function private.ScanTooltipCharges(info)
 		end
 		local maxCharges = nil
 		if strfind(ITEM_SPELL_CHARGES, ":") then
-			maxCharges = tonumber(strmatch(text, "^(%d+) "..strmatch(ITEM_SPELL_CHARGES, "\1244.+:(.+);").."$")) or tonumber(strmatch(text, "^(%d+) "..strmatch(ITEM_SPELL_CHARGES, "\1244(.+):.+;").."$"))
+			maxCharges = tonumber(strmatch(text, "^(%d+) "..String.StrictMatch(ITEM_SPELL_CHARGES, "\1244.+:(.+);").."$")) or tonumber(strmatch(text, "^(%d+) "..String.StrictMatch(ITEM_SPELL_CHARGES, "\1244(.+):.+;").."$"))
 		else
-			maxCharges = tonumber(strmatch(text, "^(%d+)"..strmatch(ITEM_SPELL_CHARGES, "%%d(.+)").."$"))
+			maxCharges = tonumber(strmatch(text, "^(%d+)"..String.StrictMatch(ITEM_SPELL_CHARGES, "%%d(.+)").."$"))
 		end
 		if maxCharges then
 			return maxCharges
@@ -202,7 +153,7 @@ function private.ScanTooltipCharges(info)
 end
 
 function private.TooltipLineIterator(info)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		assert(info)
 		return private.TooltipLineIteratorHelper, info, 1
 	else
@@ -214,12 +165,12 @@ end
 function private.TooltipLineIteratorHelper(info, index)
 	while true do
 		index = index + 1
-		local numLines = ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) and #info.lines or private.tooltip:NumLines()
+		local numLines = (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and #info.lines or private.tooltip:NumLines()
 		if index > numLines then
 			return
 		end
 		local text = nil
-		if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
+		if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 			text = info.lines[index].leftText
 		else
 			local tooltipText = _G["TSMScanTooltipTextLeft"..index]

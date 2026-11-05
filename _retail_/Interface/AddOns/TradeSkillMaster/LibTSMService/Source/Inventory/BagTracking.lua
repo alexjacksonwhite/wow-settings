@@ -7,26 +7,25 @@
 local LibTSMService = select(2, ...).LibTSMService
 local BagTracking = LibTSMService:Init("Inventory.BagTracking")
 local ItemInfo = LibTSMService:Include("Item.ItemInfo")
-local TempTable = LibTSMService:From("LibTSMUtil"):Include("BaseType.TempTable")
-local Database = LibTSMService:From("LibTSMUtil"):Include("Database")
+local Lifecycle = LibTSMService:Include("Util.Lifecycle")
+local CallbackRegistry = LibTSMService:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local Table = LibTSMService:From("LibTSMUtil"):Include("Lua.Table")
+local Database = LibTSMService:From("LibTSMDatabase"):Include("Database")
 local ItemString = LibTSMService:From("LibTSMTypes"):Include("Item.ItemString")
 local AuctionHouse = LibTSMService:From("LibTSMWoW"):Include("API.AuctionHouse")
 local Container = LibTSMService:From("LibTSMWoW"):Include("API.Container")
 local Item = LibTSMService:From("LibTSMWoW"):Include("API.Item")
 local DelayTimer = LibTSMService:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local Event = LibTSMService:From("LibTSMWoW"):Include("Service.Event")
-local Lifecycle = LibTSMService:From("LibTSMWoW"):Include("Util.Lifecycle")
 local TooltipScanning = LibTSMService:From("LibTSMWoW"):Include("Service.TooltipScanning")
 local SlotId = LibTSMService:From("LibTSMWoW"):Include("Type.SlotId")
 local DefaultUI = LibTSMService:From("LibTSMWoW"):Include("UI.DefaultUI")
-local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local private = {
 	slotDB = nil,
 	quantityDB = nil,
 	storage = {
-		bagQuantity = nil,
-		bankQuantity = nil,
+		bagQuantity = nil, ---@type table<string,number?>
+		bankQuantity = nil, ---@type table<string,number?>
 	},
 	bagUpdates = {
 		pending = {},
@@ -39,17 +38,23 @@ local private = {
 	},
 	isFirstBankOpen = true,
 	baseItemQuantityQuery = nil,
-	callbackQuery = nil, -- luacheck: ignore 1004 - just stored for GC reasons
-	quantityCallbackQuery = nil, -- luacheck: ignore 1004 - just stored for GC reasons
-	callbacks = {},
-	quantityCallbacks = {},
+	callbackQuery = nil, ---@diagnostic disable-line: tsm-private
+	quantityCallbackQuery = nil, ---@diagnostic disable-line: tsm-private
+	callbacks = CallbackRegistry.NewList(),
+	quantityCallbacks = CallbackRegistry.NewList(),
 	bagUpdateTimer = nil,
 	bagUpdateDelayedTimer = nil,
 	bankSlotUpdateTimer = nil,
 	bagTrackingCallbackTimer = nil,
 	bagTrackingQuantityCallbackTimer = nil,
+	updateTemp = {
+		newQuantities = {},
+		items = {},
+	},
 	prevQuantities = {},
+	updatesTemp = {},
 }
+local TOTAL_QUANTITY_ARG_FIELDS = { "bagQuantity", "bankQuantity" }
 
 
 
@@ -60,8 +65,6 @@ local private = {
 BagTracking:OnModuleLoad(function()
 	private.slotDB = Database.NewSchema("BAG_TRACKING_SLOTS")
 		:AddUniqueNumberField("slotId")
-		:AddNumberField("bag")
-		:AddNumberField("slot")
 		:AddStringField("itemLink")
 		:AddStringField("itemString")
 		:AddSmartMapField("baseItemString", ItemString.GetBaseMap(), "itemString")
@@ -71,7 +74,6 @@ BagTracking:OnModuleLoad(function()
 		:AddBooleanField("isBound")
 		:AddBooleanField("isWarBound")
 		:AddIndex("slotId")
-		:AddIndex("bag")
 		:AddIndex("itemString")
 		:AddIndex("baseItemString")
 		:AddIndex("levelItemString")
@@ -83,15 +85,14 @@ BagTracking:OnModuleLoad(function()
 		:AddSmartMapField("baseItemString", ItemString.GetBaseMap(), "levelItemString")
 		:AddIndex("baseItemString")
 		:Commit()
-	private.baseItemQuantityQuery = private.quantityDB:NewQuery()
-		:Select("bagQuantity", "bankQuantity")
+	private.baseItemQuantityQuery = private.quantityDB:NewOwnedQuery()
 		:Equal("baseItemString", Database.BoundQueryParam())
-	private.callbackQuery = private.slotDB:NewQuery()
+	private.callbackQuery = private.slotDB:NewOwnedQuery()
 		:SetUpdateCallback(private.OnCallbackQueryUpdated)
-	private.quantityCallbackQuery = private.quantityDB:NewQuery()
+	private.quantityCallbackQuery = private.quantityDB:NewOwnedQuery()
 		:SetUpdateCallback(private.OnQuantityCallbackQueryUpdated)
 	private.bagUpdateTimer = DelayTimer.New("BAG_TRACKING_BAG_UPDATE", private.BagUpdateDelayedHandler)
-	if not ClientInfo.IsRetail() then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		private.bankSlotUpdateTimer = DelayTimer.New("BAG_TRACKING_BANK_SLOT_UPDATE", private.BankSlotUpdateDelayed)
 	end
 	private.bagTrackingCallbackTimer = DelayTimer.New("BAG_TRACKING_CALLBACK", private.DelayedBagTrackingCallback)
@@ -106,13 +107,13 @@ end)
 
 ---Loads and sets the stored data tables.
 ---@param bagQuantityData table<string,number> Bag item quantities
----@param bankQuantityData table<string,number> Bank item quantityes
+---@param bankQuantityData table<string,number> Bank item quantities
 function BagTracking.Load(bagQuantityData, bankQuantityData)
 	private.storage.bagQuantity = bagQuantityData
 	private.storage.bankQuantity = bankQuantityData
 	Table.Filter(private.storage.bagQuantity, private.FilterNonItemLevelStrings)
 	Table.Filter(private.storage.bankQuantity, private.FilterNonItemLevelStrings)
-	local items = TempTable.Acquire()
+	local items = {}
 	for levelItemString in pairs(private.storage.bagQuantity) do
 		items[levelItemString] = true
 	end
@@ -128,24 +129,23 @@ function BagTracking.Load(bagQuantityData, bankQuantityData)
 		end
 	end
 	private.quantityDB:BulkInsertEnd()
-	TempTable.Release(items)
 end
 
 ---Starts running the bag tracking code.
 function BagTracking.Start()
 	Event.Register("BAG_UPDATE", private.BagUpdateHandler)
-	if LibTSMService.IsPandaClassic() or LibTSMService.IsRetail() then
-		-- In Cata 4.4.0 and in Retail 10.0.5, BAG_UPDATE_DELAYED doesnt fire for non-backpack slots, so emulate it
+	if LibTSMService.IsMistsClassic() or LibTSMService.IsRetail() or LibTSMService.IsForever() then
+		-- In Cata 4.4.0 and in Retail 10.0.5, BAG_UPDATE_DELAYED doesn't fire for non-backpack slots, so emulate it
 		private.bagUpdateDelayedTimer = DelayTimer.New("BAG_TRACKING_BAG_UPDATE_DELAYED", private.BagUpdateDelayedHandler)
 		Event.Register("BAG_UPDATE", function() private.bagUpdateDelayedTimer:RunForFrames(0) end)
 	else
 		Event.Register("BAG_UPDATE_DELAYED", private.BagUpdateDelayedHandler)
 	end
 	DefaultUI.RegisterBankVisibleCallback(private.BankVisible, true)
-	if not ClientInfo.IsRetail() then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		Event.Register("PLAYERBANKSLOTS_CHANGED", private.BankSlotChangedHandler)
 	end
-	if LibTSMService.IsRetail() then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		Event.Register("BAG_UPDATE", private.HandleLogin)
 	else
 		Lifecycle.RegisterCallback(private.HandleLogin, Lifecycle.EVENT.LOGIN)
@@ -155,21 +155,20 @@ end
 ---Registers a callback for when the bags change.
 ---@param callback fun() The callback function
 function BagTracking.RegisterCallback(callback)
-	tinsert(private.callbacks, callback)
+	private.callbacks:Add(callback)
 end
 
 ---Registers a callback for when the bag quantities change.
 ---@param callback fun(updatedItems: table<string,true>) The callback function which is passed a table with the changed base item strings as keys
 function BagTracking.RegisterQuantityCallback(callback)
-	tinsert(private.quantityCallbacks, callback)
+	private.quantityCallbacks:Add(callback)
 end
 
 ---Iterates over the bag quantities.
----@return fun(): number, string, number, number, number @Iterator with fields: `index`, `levelItemString`, `bagQuantity`, `bankQuantity`
+---@return IteratorObject<fun(): number, string, number, number> @Iterator with fields: `index`, `levelItemString`, `bagQuantity`, `bankQuantity`
 function BagTracking.QuantityIterator()
-	return private.quantityDB:NewQuery()
-		:Select("levelItemString", "bagQuantity", "bankQuantity")
-		:IteratorAndRelease()
+	return private.quantityDB:NewAutoReleaseQuery()
+		:Iterator("levelItemString", "bagQuantity", "bankQuantity")
 end
 
 ---Adds a filter to a DB query to restrict it to just the bags.
@@ -184,13 +183,13 @@ end
 ---Creates a new query for just the bags.
 ---@return DatabaseQuery
 function BagTracking.CreateQueryBags()
-	return BagTracking.FilterQueryBags(private.slotDB:NewQuery())
+	return BagTracking.FilterQueryBags(private.slotDB:NewOwnedQuery())
 end
 
 ---Creates a new query for the bags and bank.
 ---@return DatabaseQuery
 function BagTracking.CreateQueryBagsBank()
-	return private.slotDB:NewQuery()
+	return private.slotDB:NewOwnedQuery()
 end
 
 ---Creates a new query of auctionable items in the bags.
@@ -198,22 +197,25 @@ end
 function BagTracking.CreateQueryBagsAuctionable()
 	return BagTracking.CreateQueryBags()
 		:Equal("isBound", false)
-		:Custom(private.IsAuctionableQueryFilter)
+		:Function("slotId", private.IsAuctionableQueryFilter)
+end
+
+---Creates a new query of mailable items in the bags.
+---@return DatabaseQuery
+function BagTracking.CreateQueryBagsMailable()
+	return BagTracking.CreateQueryBags()
+		:Or()
+			:Equal("isBound", false)
+			:Equal("isWarBound", true)
+		:End()
 end
 
 ---Creates a query of bag slots with the specified item.
 ---@param itemString string The item string
 ---@return DatabaseQuery
 function BagTracking.CreateQueryBagsItem(itemString)
-	local query = BagTracking.CreateQueryBags()
-	if itemString == ItemString.GetBaseFast(itemString) then
-		query:Equal("baseItemString", itemString)
-	elseif ItemString.IsLevel(itemString) then
-		query:Equal("levelItemString", itemString)
-	else
-		query:Equal("itemString", itemString)
-	end
-	return query
+	return BagTracking.CreateQueryBags()
+		:Equal(private.GetItemStringField(itemString), itemString)
 end
 
 ---Creates a query of bag slots with the specified item that are auctionable.
@@ -222,38 +224,22 @@ end
 function BagTracking.CreateQueryBagsItemAuctionable(itemString)
 	return BagTracking.CreateQueryBagsItem(itemString)
 		:Equal("isBound", false)
-		:Custom(private.IsAuctionableQueryFilter)
+		:Function("slotId", private.IsAuctionableQueryFilter)
 end
 
----Gets the mailable quantity for the specified item from the bags.
----@param itemString string The item string
----@return number
-function BagTracking.GetNumMailable(itemString)
-	return BagTracking.CreateQueryBagsItem(itemString)
-		:Equal("isBound", false)
-		:SumAndRelease("quantity")
-end
-
----Creates a query of the bank bank.
+---Creates a query of the bank.
 ---@return DatabaseQuery
 function BagTracking.CreateQueryBank()
-	return private.slotDB:NewQuery()
-		:Function("bag", Container.IsBank)
+	return private.slotDB:NewOwnedQuery()
+		:Function("slotId", private.IsWithinBank)
 end
 
----Creates a query of the bank bank for the specified item.
+---Creates a query of the bank for the specified item.
 ---@param itemString string The item string
 ---@return DatabaseQuery
 function BagTracking.CreateQueryBankItem(itemString)
-	local query = BagTracking.CreateQueryBank()
-	if itemString == ItemString.GetBaseFast(itemString) then
-		query:Equal("baseItemString", itemString)
-	elseif ItemString.IsLevel(itemString) then
-		query:Equal("levelItemString", itemString)
-	else
-		query:Equal("itemString", itemString)
-	end
-	return query
+	return BagTracking.CreateQueryBank()
+		:Equal(private.GetItemStringField(itemString), itemString)
 end
 
 ---Forces a deduction in the item quantity.
@@ -268,70 +254,56 @@ function BagTracking.ForceBankQuantityDeduction(itemString, quantity)
 		-- Haven't scanned yet, so just deduct the quantity
 		local bankQuantity = private.storage.bankQuantity[levelItemString] or -math.huge
 		if bankQuantity >= quantity then
-			local bag = LibTSMService.IsRetail() and Container.GetFirstBankTabIndex() or Container.GetBankContainer()
+			local bag = (LibTSMService.IsRetail() or LibTSMService.IsForever()) and Container.GetFirstBankTabIndex() or Container.GetBankContainer()
 			private.ChangeBagItemTotal(bag, levelItemString, -quantity)
 		end
 		return
 	end
-	private.slotDB:SetQueryUpdatesPaused(true)
-	local query = private.slotDB:NewQuery()
+	local iter = private.slotDB:NewAutoReleaseQuery()
+		:AutoPauseDBQueryUpdates()
 		:Equal("itemString", itemString)
-		:Function("bag", Container.IsBank)
-	for _, row in query:Iterator() do
-		if quantity > 0 then
-			local rowQuantity, rowBag = row:GetFields("quantity", "bag")
-			if rowQuantity <= quantity then
-				private.ChangeBagItemTotal(rowBag, levelItemString, -rowQuantity)
-				private.slotDB:DeleteRow(row)
-				quantity = quantity - rowQuantity
-			else
-				row:SetField("quantity", rowQuantity - quantity)
-					:Update()
-				private.ChangeBagItemTotal(rowBag, levelItemString, -quantity)
-				quantity = 0
-			end
+		:Function("slotId", private.IsWithinBank)
+		:Iterator("slotId", "quantity")
+	for uuid, slotId, rowQuantity in iter do
+		if quantity <= 0 then
+			iter:Release()
+			break
+		end
+		local bag = SlotId.Split(slotId)
+		if rowQuantity <= quantity then
+			private.ChangeBagItemTotal(bag, levelItemString, -rowQuantity)
+			private.slotDB:DeleteRow(uuid)
+			quantity = quantity - rowQuantity
+		else
+			private.slotDB:UpdateRow(uuid, "quantity", rowQuantity - quantity)
+			private.ChangeBagItemTotal(bag, levelItemString, -quantity)
+			quantity = 0
 		end
 	end
-	query:Release()
-	private.slotDB:SetQueryUpdatesPaused(false)
 end
 
 ---Gets the stack size in a given slot.
 ---@param slotId number The slot ID
 ---@return number
 function BagTracking.GetQuantityBySlotId(slotId)
-	return private.slotDB:GetUniqueRowField("slotId", slotId, "quantity")
+	return private.slotDB:GetRowFields(private.slotDB:GetUniqueRow("slotId", slotId), "quantity") or 0
 end
 
 ---Gets the number of an item in the bags.
 ---@param itemString string The item string
 ---@return number
 function BagTracking.GetBagQuantity(itemString)
-	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
-		return private.baseItemQuantityQuery
-			:BindParams(itemString)
-			:Sum("bagQuantity")
-	else
-		local levelItemString = ItemString.ToLevel(itemString)
-		return private.quantityDB:GetUniqueRowField("levelItemString", levelItemString, "bagQuantity") or 0
-	end
+	return private.GetQuantityDBField(itemString, "bagQuantity")
 end
 
 ---Gets the number of an item in the bank.
 ---@param itemString string The item string
 ---@return number
 function BagTracking.GetBankQuantity(itemString)
-	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
-		return private.baseItemQuantityQuery
-			:BindParams(itemString)
-			:Sum("bankQuantity")
-	else
-		local levelItemString = ItemString.ToLevel(itemString)
-		return private.quantityDB:GetUniqueRowField("levelItemString", levelItemString, "bankQuantity") or 0
-	end
+	return private.GetQuantityDBField(itemString, "bankQuantity")
 end
 
----Gets the bag / bank bank quantities for the specified item.
+---Gets the bag / bank quantities for the specified item.
 ---@param itemString string The item string
 ---@return number bagQuantity
 ---@return number bankQuantity
@@ -339,11 +311,12 @@ function BagTracking.GetQuantities(itemString)
 	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
 		private.baseItemQuantityQuery:BindParams(itemString)
 		return private.baseItemQuantityQuery:Sum("bagQuantity"), private.baseItemQuantityQuery:Sum("bankQuantity")
-	else
-		local levelItemString = ItemString.ToLevel(itemString)
-		local bagQuantity, bankQuantity = private.quantityDB:GetUniqueRowFields("levelItemString", levelItemString, "bagQuantity", "bankQuantity")
-		return bagQuantity or 0, bankQuantity or 0
 	end
+	local levelItemString = ItemString.ToLevel(itemString)
+	if not private.quantityDB:HasUniqueRow("levelItemString", levelItemString) then
+		return 0, 0
+	end
+	return private.quantityDB:GetRowFields(private.quantityDB:GetUniqueRow("levelItemString", levelItemString), "bagQuantity", "bankQuantity")
 end
 
 ---Gets the total quantity for the specified item.
@@ -358,7 +331,7 @@ end
 ---@param itemString string The item string
 ---@return number
 function BagTracking.GetCraftingMatQuantity(itemString)
-	if LibTSMService.IsRetail() then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		return BagTracking.GetTotalQuantity(itemString)
 	else
 		return BagTracking.GetBagQuantity(itemString)
@@ -370,10 +343,13 @@ end
 ---@param bag number The bag index
 ---@return boolean
 function BagTracking.ItemWillGoInBag(itemString, bag)
-	if bag == Container.GetBackpackContainer() or bag == Container.GetBankContainer() or Container.IsWarbankBag(bag) then
+	if bag == Container.GetBackpackContainer() or Container.IsWarbankBag(bag) then
+		return true
+	elseif (not LibTSMService.IsRetail() and not LibTSMService.IsForever()) and bag == Container.GetBankContainer() then
 		return true
 	end
-	local itemFamily = Item.GetFamily(ItemInfo.GetLink(itemString), ItemInfo.GetClassId(itemString))
+	local link = ItemInfo.GetLink(itemString)
+	local itemFamily = Item.GetFamily(link, ItemInfo.GetClassId(itemString) or -1)
 	local _, bagFamily = Container.GetNumFreeSlots(bag)
 	if not bagFamily then
 		return false
@@ -388,49 +364,46 @@ end
 -- ============================================================================
 
 function private.HandleLogin()
-	if LibTSMService.IsRetail() then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		Event.Unregister("BAG_UPDATE", private.HandleLogin)
 	end
 	-- We'll scan all the bags right away, so wipe the existing quantities
 	wipe(private.storage.bagQuantity)
-	private.quantityDB:SetQueryUpdatesPaused(true)
-	local query = private.quantityDB:NewQuery()
-	for _, row in query:Iterator() do
-		local oldBagQuantity = row:GetField("bagQuantity")
-		local oldTotalBankQuantity = row:GetField("bankQuantity")
+	local query = private.quantityDB:NewAutoReleaseQuery()
+		:AutoPauseDBQueryUpdates()
+	for uuid, levelItemString, oldBagQuantity, oldBankQuantity in query:Iterator("levelItemString", "bagQuantity", "bankQuantity") do
+		local oldTotalBankQuantity = oldBankQuantity
 		if oldTotalBankQuantity == 0 then
 			-- Remove this row
 			assert(oldBagQuantity > 0)
-			private.quantityDB:DeleteRow(row)
+			private.quantityDB:DeleteRow(uuid)
 		else
 			local updated = false
-			if LibTSMService.IsRetail() and oldTotalBankQuantity > 0 then
+			if (LibTSMService.IsRetail() or LibTSMService.IsForever()) and oldTotalBankQuantity > 0 then
 				-- Update commodity quantities using GetItemCount()
-				local levelItemString = row:GetField("levelItemString")
 				if levelItemString == ItemString.GetBaseFast(levelItemString) and ItemInfo.IsCommodity(levelItemString) then
 					local itemId = ItemString.ToId(levelItemString)
 					local _, bankQuantity = Container.GetItemCount(itemId)
-					if bankQuantity ~= row:GetField("bankQuantity") then
+					if bankQuantity ~= oldBankQuantity then
 						updated = true
 						if bankQuantity == 0 then
-							private.quantityDB:DeleteRow(row)
+							private.quantityDB:DeleteRow(uuid)
 						else
-							row:SetField("bagQuantity", 0)
-								:SetField("bankQuantity", bankQuantity)
-								:Update()
+							assert(not next(private.updatesTemp))
+							private.updatesTemp.bagQuantity = 0
+							private.updatesTemp.bankQuantity = bankQuantity
+							private.quantityDB:UpdateRow(uuid, private.updatesTemp)
+							wipe(private.updatesTemp)
 						end
 					end
 				end
 			end
 			if not updated and oldBagQuantity ~= 0 then
 				-- Update this row
-				row:SetField("bagQuantity", 0)
-					:Update()
+				private.quantityDB:UpdateRow(uuid, "bagQuantity", 0)
 			end
 		end
 	end
-	query:Release()
-	private.quantityDB:SetQueryUpdatesPaused(false)
 
 	-- WoW does not fire an update event for the backpack when you log in, so trigger one
 	private.BagUpdateHandler(nil, 0)
@@ -443,31 +416,31 @@ function private.BankVisible()
 		private.isFirstBankOpen = false
 		-- this is the first time opening the bank so we'll scan all the items so wipe our existing quantities
 		wipe(private.storage.bankQuantity)
-		private.quantityDB:SetQueryUpdatesPaused(true)
-		local query = private.quantityDB:NewQuery()
-		for _, row in query:Iterator() do
-			local oldValue = row:GetField("bankQuantity")
-			if row:GetField("bagQuantity") == 0 then
-				-- remove this row
+		local query = private.quantityDB:NewAutoReleaseQuery()
+			:AutoPauseDBQueryUpdates()
+		for uuid, bagQuantity, bankQuantity in query:Iterator("bagQuantity", "bankQuantity") do
+			local oldValue = bankQuantity
+			if bagQuantity == 0 then
+				-- Remove this row
 				assert(oldValue > 0)
-				private.quantityDB:DeleteRow(row)
+				private.quantityDB:DeleteRow(uuid)
 			elseif oldValue ~= 0 then
-				-- update this row
-				row:SetField("bankQuantity", 0)
-					:Update()
+				-- Update this row
+				assert(not next(private.updatesTemp))
+				private.updatesTemp.bankQuantity = 0
+				private.quantityDB:UpdateRow(uuid, private.updatesTemp)
+				wipe(private.updatesTemp)
 			end
 		end
-		query:Release()
-		private.quantityDB:SetQueryUpdatesPaused(false)
 	end
-	if not ClientInfo.IsRetail() then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		private.BagUpdateHandler(nil, Container.GetBankContainer())
 	end
 	for bag in Container.BankBagIterator() do
 		private.BagUpdateHandler(nil, bag)
 	end
 	private.BagUpdateDelayedHandler()
-	if not ClientInfo.IsRetail() then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		private.BankSlotUpdateDelayed()
 	end
 end
@@ -487,48 +460,48 @@ function private.BagUpdateHandler(_, bag)
 end
 
 function private.BagUpdateDelayedHandler()
-	private.slotDB:SetQueryUpdatesPaused(true)
-
-	-- Scan any pending bags
-	for i, bag in Table.ReverseIPairs(private.bagUpdates.bagList) do
-		if private.ScanBagOrBank(bag) then
-			private.bagUpdates.pending[bag] = nil
-			tremove(private.bagUpdates.bagList, i)
-		end
-	end
-	if #private.bagUpdates.bagList > 0 then
-		-- Some failed to scan so try again
-		private.bagUpdateTimer:RunForFrames(2)
-	end
-
-	if DefaultUI.IsBankVisible() then
-		-- Scan any pending bank bags
-		for i, bag in Table.ReverseIPairs(private.bagUpdates.bankList) do
+	for _ in private.slotDB:WithQueryUpdatesPaused() do
+		-- Scan any pending bags
+		for i, bag in Table.ReverseIPairs(private.bagUpdates.bagList) do
 			if private.ScanBagOrBank(bag) then
 				private.bagUpdates.pending[bag] = nil
-				tremove(private.bagUpdates.bankList, i)
+				tremove(private.bagUpdates.bagList, i)
 			end
 		end
-		if #private.bagUpdates.bankList > 0 then
+		if #private.bagUpdates.bagList > 0 then
 			-- Some failed to scan so try again
 			private.bagUpdateTimer:RunForFrames(2)
 		end
-	end
 
-	private.slotDB:SetQueryUpdatesPaused(false)
+		if DefaultUI.IsBankVisible() then
+			-- Scan any pending bank bags
+			for i, bag in Table.ReverseIPairs(private.bagUpdates.bankList) do
+				if private.ScanBagOrBank(bag) then
+					private.bagUpdates.pending[bag] = nil
+					tremove(private.bagUpdates.bankList, i)
+				end
+			end
+			if #private.bagUpdates.bankList > 0 then
+				-- Some failed to scan so try again
+				private.bagUpdateTimer:RunForFrames(2)
+			end
+		end
+	end
 end
 
 function private.BankSlotChangedHandler(_, slot)
-	local numBankContainerSlots = Container.GetNumSlots(Container.GetBankContainer())
+	local bag = Container.GetBankContainer()
+	local numBankContainerSlots = Container.GetNumSlots(bag)
 	if slot > numBankContainerSlots then
 		private.BagUpdateHandler(nil, slot - numBankContainerSlots)
 		return
 	end
-	if private.bankSlotUpdates.pending[slot] then
+	local slotId = SlotId.Join(bag, slot)
+	if private.bankSlotUpdates.pending[slotId] then
 		return
 	end
-	private.bankSlotUpdates.pending[slot] = true
-	tinsert(private.bankSlotUpdates.list, slot)
+	private.bankSlotUpdates.pending[slotId] = true
+	tinsert(private.bankSlotUpdates.list, slotId)
 	private.bankSlotUpdateTimer:RunForFrames(2)
 end
 
@@ -537,21 +510,20 @@ function private.BankSlotUpdateDelayed()
 	if not DefaultUI.IsBankVisible() then
 		return
 	end
-	private.slotDB:SetQueryUpdatesPaused(true)
 
-	-- scan any pending slots
-	for i, slot in Table.ReverseIPairs(private.bankSlotUpdates.list) do
-		if private.ScanBankSlot(slot) then
-			private.bankSlotUpdates.pending[slot] = nil
-			tremove(private.bankSlotUpdates.list, i)
+	for _ in private.slotDB:WithQueryUpdatesPaused() do
+		-- Scan any pending slots
+		for i, slotId in Table.ReverseIPairs(private.bankSlotUpdates.list) do
+			if private.ScanBagSlot(slotId) then
+				private.bankSlotUpdates.pending[slotId] = nil
+				tremove(private.bankSlotUpdates.list, i)
+			end
+		end
+		if #private.bankSlotUpdates.list > 0 then
+			-- Some failed to scan so try again
+			private.bankSlotUpdateTimer:RunForFrames(2)
 		end
 	end
-	if #private.bankSlotUpdates.list > 0 then
-		-- some failed to scan so try again
-		private.bankSlotUpdateTimer:RunForFrames(2)
-	end
-
-	private.slotDB:SetQueryUpdatesPaused(false)
 end
 
 
@@ -561,19 +533,14 @@ end
 -- ============================================================================
 
 function private.ScanBagOrBank(bag)
-	local numSlots = Container.GetNumSlots(bag)
-	private.RemoveExtraSlots(bag, numSlots)
+	private.RemoveExtraSlots(bag, Container.GetNumSlots(bag))
 	local result = true
-	for slot = 1, numSlots do
-		if not private.ScanBagSlot(bag, slot) then
+	for slotId in Container.SlotIdIterator(bag) do
+		if not private.ScanBagSlot(slotId) then
 			result = false
 		end
 	end
 	return result
-end
-
-function private.ScanBankSlot(slot)
-	return private.ScanBagSlot(Container.GetBankContainer(), slot)
 end
 
 
@@ -582,30 +549,28 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.IsAuctionableQueryFilter(row)
-	local bag, slot = row:GetFields("bag", "slot")
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-		return AuctionHouse.IsSellable(bag, slot)
+function private.IsAuctionableQueryFilter(slotId)
+	if LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic() then
+		return not TooltipScanning.HasUsedCharges(slotId)
 	else
-		return not TooltipScanning.HasUsedCharges(bag, slot)
+		return AuctionHouse.IsSellable(slotId)
 	end
 end
 
 function private.RemoveExtraSlots(bag, numSlots)
-	-- the number of slots of this bag may have changed, in which case we should remove any higher ones from our DB
-	local query = private.slotDB:NewQuery()
-		:Equal("bag", bag)
-		:GreaterThan("slot", numSlots)
-	for _, row in query:Iterator() do
-		local levelItemString, quantity = row:GetFields("levelItemString", "quantity")
+	-- The number of slots of this bag may have changed, in which case we should remove any higher ones from our DB
+	local query = private.slotDB:NewOwnedQuery()
+		:GreaterThan("slotId", SlotId.Join(bag, numSlots))
+		:LessThan("slotId", SlotId.Join(bag + 1, 0))
+	for _, levelItemString, quantity in query:Iterator("levelItemString", "quantity") do
 		private.ChangeBagItemTotal(bag, levelItemString, -quantity)
-		private.slotDB:DeleteRow(row)
 	end
+	query:Delete()
 	query:Release()
 end
 
-function private.ScanBagSlot(bag, slot)
-	local texture, quantity, _, link, itemId, isBound = Container.GetItemInfo(bag, slot)
+function private.ScanBagSlot(slotId)
+	local texture, quantity, _, link, itemId, isBound = Container.GetItemInfo(slotId)
 	if quantity and not itemId then
 		-- We are pending item info for this slot so try again later to scan it
 		return false
@@ -613,93 +578,78 @@ function private.ScanBagSlot(bag, slot)
 		-- This item is going away, so try again later to scan it
 		return false
 	end
-	local itemString = ItemString.Get(link)
+	local itemString = link and ItemString.Get(link)
 	local levelItemString = itemString and ItemString.ToLevel(itemString)
-	local slotId = SlotId.Join(bag, slot)
-	local row = private.slotDB:GetUniqueRow("slotId", slotId)
+	local bag = SlotId.Split(slotId)
 	if levelItemString then
-		local isWarBound = isBound and Container.CanDepositIntoWarbank(bag, slot)
-		if row then
-			if row:GetField("itemLink") ~= link then
-				row:SetField("itemLink", link)
-					:SetField("itemString", ItemString.Get(link))
-					:SetField("itemTexture", texture or ItemInfo.GetTexture(link))
-					:SetField("isBound", isBound)
-					:SetField("isWarBound", isWarBound)
+		texture = texture or (link and ItemInfo.GetTexture(link))
+		if not texture then
+			return false
+		end
+		assert(quantity)
+		local isWarBound = isBound and Container.CanDepositIntoWarbank(slotId)
+		if private.slotDB:HasUniqueRow("slotId", slotId) then
+			local uuid = private.slotDB:GetUniqueRow("slotId", slotId)
+			local oldItemLink, oldLevelItemString, oldQuantity = private.slotDB:GetRowFields(uuid, "itemLink", "levelItemString", "quantity")
+			assert(not next(private.updatesTemp))
+			if oldItemLink ~= link then
+				private.updatesTemp.itemLink = link
+				private.updatesTemp.itemString = itemString
+				private.updatesTemp.itemTexture = texture
+				private.updatesTemp.isBound = isBound
+				private.updatesTemp.isWarBound = isWarBound
 			end
-			local oldLevelItemString, oldQuantity = row:GetFields("levelItemString", "quantity")
 			if levelItemString ~= oldLevelItemString then
 				-- Remove the old item and add the new one
 				private.ChangeBagItemTotal(bag, oldLevelItemString, -oldQuantity)
 				private.ChangeBagItemTotal(bag, levelItemString, quantity)
-				row:SetField("quantity", quantity)
+				private.updatesTemp.quantity = quantity
 			elseif quantity ~= oldQuantity then
 				-- Update the quantity
 				private.ChangeBagItemTotal(bag, levelItemString, quantity - oldQuantity)
-				row:SetField("quantity", quantity)
+				private.updatesTemp.quantity = quantity
 			end
-			row:CreateOrUpdateAndRelease()
+			private.slotDB:UpdateRow(uuid, private.updatesTemp)
+			wipe(private.updatesTemp)
 		else
 			-- There was nothing here previously so create a new row
-			private.slotDB:NewRow()
-				:SetField("slotId", slotId)
-				:SetField("bag", bag)
-				:SetField("slot", slot)
-				:SetField("itemLink", link)
-				:SetField("itemString", ItemString.Get(link))
-				:SetField("itemTexture", texture or ItemInfo.GetTexture(link))
-				:SetField("quantity", quantity)
-				:SetField("isBound", isBound)
-				:SetField("isWarBound", isWarBound)
-				:CreateOrUpdateAndRelease()
+			private.slotDB:InsertRow(slotId, link, itemString, texture, quantity, isBound, isWarBound)
 			-- Add to the item totals
 			private.ChangeBagItemTotal(bag, levelItemString, quantity)
 		end
-	elseif row then
+	elseif private.slotDB:HasUniqueRow("slotId", slotId) then
 		-- Nothing here now so delete the row and remove from the item totals
-		local oldLevelItemString, oldQuantity = row:GetFields("levelItemString", "quantity")
+		local uuid = private.slotDB:GetUniqueRow("slotId", slotId)
+		local oldLevelItemString, oldQuantity = private.slotDB:GetRowFields(uuid, "levelItemString", "quantity")
 		private.ChangeBagItemTotal(bag, oldLevelItemString, -oldQuantity)
-		private.slotDB:DeleteRow(row)
-		row:Release()
+		private.slotDB:DeleteRow(uuid)
 	end
 	return true
 end
 
 function private.DelayedBagTrackingCallback()
-	for _, callback in ipairs(private.callbacks) do
-		callback()
-	end
+	private.callbacks:CallAll()
 end
 
 function private.DelayedBagTrackingQuantityCallback()
-	local newQuantities = TempTable.Acquire()
-	private.quantityDB:NewQuery()
-		:VirtualField("totalQuantity", "number", private.TotalQuantityVirtualField)
-		:Select("levelItemString", "totalQuantity")
-		:AsTable(newQuantities)
-		:Release()
-	local updatedItems = TempTable.Acquire()
-	Table.GetChangedKeys(private.prevQuantities, newQuantities, updatedItems)
-	if next(updatedItems) then
-		-- Add the base items
-		local baseItemStrings = TempTable.Acquire()
-		for levelItemString in pairs(updatedItems) do
-			baseItemStrings[ItemString.GetBaseFast(levelItemString)] = true
-		end
-		for baseItemString in pairs(baseItemStrings) do
-			updatedItems[baseItemString] = true
-		end
-		TempTable.Release(baseItemStrings)
-		wipe(private.prevQuantities)
-		for levelItemString, quantity in pairs(newQuantities) do
-			private.prevQuantities[levelItemString] = quantity
-		end
-		for _, callback in ipairs(private.quantityCallbacks) do
-			callback(updatedItems)
-		end
+	local updateTemp = private.updateTemp
+	for _, tbl in pairs(updateTemp) do
+		assert(not next(tbl))
 	end
-	TempTable.Release(newQuantities)
-	TempTable.Release(updatedItems)
+	private.quantityDB:NewAutoReleaseQuery()
+		:VirtualField("totalQuantity", "number", private.TotalQuantityVirtualField, TOTAL_QUANTITY_ARG_FIELDS)
+		:AsTable(updateTemp.newQuantities, "levelItemString", "totalQuantity")
+	Table.GetChangedKeys(private.prevQuantities, updateTemp.newQuantities, updateTemp.items)
+	if next(updateTemp.items) then
+		-- Add the base items
+		ItemString.AddBaseItemStringKeys(updateTemp.items)
+		wipe(private.prevQuantities)
+		Table.CopyFrom(private.prevQuantities, updateTemp.newQuantities)
+		private.quantityCallbacks:CallAll(updateTemp.items)
+	end
+	for _, tbl in pairs(updateTemp) do
+		Table.WipeAndDeallocate(tbl)
+	end
 end
 
 function private.OnCallbackQueryUpdated()
@@ -725,33 +675,34 @@ function private.ChangeBagItemTotal(bag, levelItemString, changeQuantity)
 	end
 	totalsTable[levelItemString] = (totalsTable[levelItemString] or 0) + changeQuantity
 
-	local row = private.quantityDB:GetUniqueRow("levelItemString", levelItemString)
-	if row then
-		local oldTotalQuantity = row:GetField("bagQuantity") + row:GetField("bankQuantity")
-		local oldValue = row:GetField(field)
+	if private.quantityDB:HasUniqueRow("levelItemString", levelItemString) then
+		local uuid = private.quantityDB:GetUniqueRow("levelItemString", levelItemString)
+		local bagQuantity, bankQuantity, oldValue = private.quantityDB:GetRowFields(uuid, "bagQuantity", "bankQuantity", field)
+		local oldTotalQuantity = bagQuantity + bankQuantity
 		local newValue = oldValue + changeQuantity
 		assert(newValue >= 0)
 		if newValue == 0 and oldTotalQuantity == oldValue then
 			-- Remove this row
-			private.quantityDB:DeleteRow(row)
+			private.quantityDB:DeleteRow(uuid)
 		else
 			-- Update this row
-			row:SetField(field, oldValue + changeQuantity)
-				:Update()
+			private.quantityDB:UpdateRow(uuid, field, oldValue + changeQuantity)
 		end
-		row:Release()
 	else
 		-- Create a new row
 		assert(changeQuantity > 0)
-		private.quantityDB:NewRow()
-			:SetField("levelItemString", levelItemString)
-			:SetField("bagQuantity", 0)
-			:SetField("bankQuantity", 0)
-			:SetField(field, changeQuantity)
-			:Create()
+		local bagQuantity, bankQuantity = 0, 0
+		if Container.IsBag(bag) then
+			bagQuantity = changeQuantity
+		elseif Container.IsBank(bag) then
+			bankQuantity = changeQuantity
+		else
+			error("Unexpected bag: "..tostring(bag))
+		end
+		private.quantityDB:InsertRow(levelItemString, bagQuantity, bankQuantity)
 	end
 
-	assert(totalsTable[levelItemString] >= 0)
+	assert((totalsTable[levelItemString] or 0) >= 0)
 	if totalsTable[levelItemString] == 0 then
 		totalsTable[levelItemString] = nil
 	end
@@ -761,6 +712,34 @@ function private.FilterNonItemLevelStrings(levelItemString)
 	return levelItemString ~= ItemString.ToLevel(levelItemString)
 end
 
-function private.TotalQuantityVirtualField(row)
-	return row:GetField("bagQuantity") + row:GetField("bankQuantity")
+function private.TotalQuantityVirtualField(bagQuantity, bankQuantity)
+	return bagQuantity + bankQuantity
+end
+
+function private.GetItemStringField(itemString)
+	if itemString == ItemString.GetBaseFast(itemString) then
+		return "baseItemString"
+	elseif ItemString.IsLevel(itemString) then
+		return "levelItemString"
+	else
+		return "itemString"
+	end
+end
+
+function private.IsWithinBank(slotId)
+	local bag = SlotId.Split(slotId)
+	return Container.IsBank(bag)
+end
+
+function private.GetQuantityDBField(itemString, field)
+	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
+		return private.baseItemQuantityQuery
+			:BindParams(itemString)
+			:Sum(field)
+	end
+	local levelItemString = ItemString.ToLevel(itemString)
+	if not private.quantityDB:HasUniqueRow("levelItemString", levelItemString) then
+		return 0
+	end
+	return private.quantityDB:GetRowFields(private.quantityDB:GetUniqueRow("levelItemString", levelItemString), field)
 end

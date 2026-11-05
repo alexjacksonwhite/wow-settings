@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
 local private = {}
@@ -20,11 +20,11 @@ local CORNER_RADIUS = 4
 -- Element Definition
 -- ============================================================================
 
-local RangeInput = UIElements.Define("RangeInput", "Element")
-RangeInput:_ExtendStateSchema()
-	:AddOptionalStringField("value")
-	:AddStringField("font", "BODY_BODY2")
-	:AddStringField("textColor", "TEXT")
+local RangeInput = ComponentRegistry.Define("RangeInput", "Element")
+RangeInput._STATE_SCHEMA = RangeInput._STATE_SCHEMA:Extend("RangeInputState")
+	:AddDeferredStringField("value")
+	:AddStringField("font", "BODY_SMALL")
+	:AddStringField("textColor", "on/surface")
 	:Commit()
 RangeInput:_AddActionScripts("OnValueChanged")
 
@@ -36,97 +36,86 @@ RangeInput:_AddActionScripts("OnValueChanged")
 
 function RangeInput:__init()
 	local frame = self:_CreateFrame()
+	self._frame = frame
 	self.__super:__init(frame)
-	frame:EnableMouse(true)
-	frame:TSMSetScript("OnMouseDown", self:__closure("_HandleFrameMouseDown"))
-	frame:TSMSetScript("OnMouseUp", self:__closure("_HandleFrameMouseUp"))
-	frame:TSMSetOnUpdate(self:__closure("_HandleFrameUpdate"))
+	self._frame:EnableMouse(true)
+	self._frame:TSMSetScript("OnMouseDown", self:__closure("_HandleFrameMouseDown"))
+	self._frame:TSMSetScript("OnMouseUp", self:__closure("_HandleFrameMouseUp"))
+	self._frame:TSMSetOnUpdate(self:__closure("_HandleFrameUpdate"))
+
+	self._minValue = nil ---@type number!
+	self._maxValue = nil ---@type number!
+	self._dragging = nil
+
+	local fontPublisher = self._state:Publisher("font")
+		:Share()
+	local textColorPublisher = self._state:Publisher("textColor")
+		:Share()
+	local valuePublisher = self._state:Publisher("value")
+		:IgnoreNil()
+		:Share()
+	local inputBgPublisher = self:_GetOneShotPublisher("container/highest")
+		:Share()
 
 	-- Create the textures
-	frame.barTexture = self:_CreateTexture(frame, "BACKGROUND", 1)
-	frame.activeBarTexture = self:_CreateTexture(frame, "BACKGROUND", 2)
-	frame.thumbTextureLeft = self:_CreateTexture(frame, "ARTWORK")
-	TextureAtlas.SetTextureAndSize(frame.thumbTextureLeft, "iconPack.14x14/Circle")
-	frame.thumbTextureRight = self:_CreateTexture(frame, "ARTWORK")
-	TextureAtlas.SetTextureAndSize(frame.thumbTextureRight, "iconPack.14x14/Circle")
+	self._barTexture = self:_CreateTexture(self._frame, "BACKGROUND", 1)
+	self._barTexture:TSMSubscribeColorTexture(self:_GetOneShotPublisher("container/medium"))
+	self._activeBarTexture = self:_CreateTexture(self._frame, "BACKGROUND", 2)
+	self._activeBarTexture:TSMSubscribeColorTexture(self:_GetOneShotPublisher("on/surface"))
+	self._thumbTextureLeft = self:_CreateTexture(self._frame, "ARTWORK")
+	TextureAtlas.SetTextureAndSize(self._thumbTextureLeft, "iconPack.14x14/Circle")
+	self._thumbTextureRight = self:_CreateTexture(self._frame, "ARTWORK")
+	TextureAtlas.SetTextureAndSize(self._thumbTextureRight, "iconPack.14x14/Circle")
 
-	frame.inputLeft = self:_CreateEditBox(frame)
-	frame.inputLeft:SetJustifyH("CENTER")
-	frame.inputLeft:SetWidth(INPUT_WIDTH)
-	frame.inputLeft:SetHeight(24)
-	frame.inputLeft:SetAutoFocus(false)
-	frame.inputLeft:SetNumeric(true)
-	frame.inputLeft:TSMSetScript("OnEscapePressed", self:__closure("_HandleInputEscapePressed"))
-	frame.inputLeft:TSMSetScript("OnEnterPressed", self:__closure("_HandleInputEnterPressed"))
+	self._inputLeft = self:_CreateEditBox()
+	self._inputLeft:SetJustifyH("CENTER")
+	self._inputLeft:SetWidth(INPUT_WIDTH)
+	self._inputLeft:SetHeight(24)
+	self._inputLeft:SetAutoFocus(false)
+	self._inputLeft:SetNumeric(true)
+	self._inputLeft:TSMSetFont(fontPublisher)
+	self._inputLeft:TSMSubscribeTextColor(textColorPublisher)
+	self._inputLeft:TSMSetNumber(valuePublisher:Map(private.ValueToLeftValue))
+	self._inputLeft:TSMSetScript("OnEscapePressed", self:__closure("_HandleInputEscapePressed"))
+	self._inputLeft:TSMSetScript("OnEnterPressed", self:__closure("_HandleInputEnterPressed"))
 
-	frame.dash = self:_CreateFontString(frame)
-	frame.dash:SetJustifyH("CENTER")
-	frame.dash:SetJustifyV("MIDDLE")
-	frame.dash:SetWidth(12)
-	frame.dash:TSMSetFont("BODY_BODY2")
-	frame.dash:SetText("-")
+	self._dash = self:_CreateFontString()
+	self._dash:SetJustifyH("CENTER")
+	self._dash:SetJustifyV("MIDDLE")
+	self._dash:SetWidth(12)
+	self._dash:TSMSetFont(fontPublisher)
+	self._dash:TSMSubscribeTextColor(textColorPublisher)
+	self._dash:SetText("-")
 
-	frame.inputRight = self:_CreateEditBox(frame)
-	frame.inputRight:SetJustifyH("CENTER")
-	frame.inputRight:SetWidth(INPUT_WIDTH)
-	frame.inputRight:SetHeight(24)
-	frame.inputRight:SetNumeric(true)
-	frame.inputRight:SetAutoFocus(false)
-	frame.inputRight:TSMSetScript("OnEscapePressed", self:__closure("_HandleInputEscapePressed"))
-	frame.inputRight:TSMSetScript("OnEnterPressed", self:__closure("_HandleInputEnterPressed"))
+	self._inputRight = self:_CreateEditBox()
+	self._inputRight:SetJustifyH("CENTER")
+	self._inputRight:SetWidth(INPUT_WIDTH)
+	self._inputRight:SetHeight(24)
+	self._inputRight:SetNumeric(true)
+	self._inputRight:SetAutoFocus(false)
+	self._inputRight:TSMSetFont(fontPublisher)
+	self._inputRight:TSMSubscribeTextColor(textColorPublisher)
+	self._inputRight:TSMSetNumber(valuePublisher:Map(private.ValueToRightValue))
+	self._inputRight:TSMSetScript("OnEscapePressed", self:__closure("_HandleInputEscapePressed"))
+	self._inputRight:TSMSetScript("OnEnterPressed", self:__closure("_HandleInputEnterPressed"))
 
-	frame.barTexture:SetPoint("LEFT", 0, 0)
-	frame.barTexture:SetPoint("RIGHT", frame.inputLeft, "LEFT", -16, 0)
-	frame.inputRight:SetPoint("RIGHT", 0)
-	frame.dash:SetPoint("RIGHT", frame.inputRight, "LEFT", 0, 0)
-	frame.inputLeft:SetPoint("RIGHT", frame.dash, "LEFT", 0)
+	self._barTexture:SetPoint("LEFT", 0, 0)
+	self._barTexture:SetPoint("RIGHT", self._inputLeft, "LEFT", -16, 0)
+	self._inputRight:SetPoint("RIGHT", 0)
+	self._dash:SetPoint("RIGHT", self._inputRight, "LEFT", 0, 0)
+	self._inputLeft:SetPoint("RIGHT", self._dash, "LEFT", 0)
 
-	self._inputLeftBackground = self:_CreateRectangle(nil, frame.inputLeft)
+	self._inputLeftBackground = self:_CreateRectangle(nil, self._inputLeft)
 	self._inputLeftBackground:SetCornerRadius(CORNER_RADIUS)
-	self._inputRightBackground = self:_CreateRectangle(nil, frame.inputRight)
+	self._inputLeftBackground:SubscribeColor(inputBgPublisher)
+	self._inputRightBackground = self:_CreateRectangle(nil, self._inputRight)
 	self._inputRightBackground:SetCornerRadius(CORNER_RADIUS)
+	self._inputRightBackground:SubscribeColor(inputBgPublisher)
 
-	self._minValue = nil
-	self._maxValue = nil
-	self._dragging = nil
-end
-
-function RangeInput:Acquire()
-	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
-
-	frame.barTexture:TSMSubscribeColorTexture("FRAME_BG")
-	frame.activeBarTexture:TSMSubscribeColorTexture("TEXT")
-
-	-- Font
-	self._state:PublisherForKeyChange("font")
-		:CallMethod(frame.inputLeft, "TSMSetFont")
-	self._state:PublisherForKeyChange("font")
-		:CallMethod(frame.dash, "TSMSetFont")
-	self._state:PublisherForKeyChange("font")
-		:CallMethod(frame.inputRight, "TSMSetFont")
-
-	-- Text color
-	self._state:PublisherForKeyChange("textColor")
-		:CallMethod(frame.inputLeft, "TSMSubscribeTextColor")
-	self._state:PublisherForKeyChange("textColor")
-		:CallMethod(frame.dash, "TSMSubscribeTextColor")
-	self._state:PublisherForKeyChange("textColor")
-		:CallMethod(frame.inputRight, "TSMSubscribeTextColor")
-
-	-- Values
-	self._state:PublisherForKeyChange("value")
-		:IgnoreNil()
-		:MapWithFunction(private.ValueToLeftValue)
-		:CallMethod(frame.inputLeft, "SetNumber")
-	self._state:PublisherForKeyChange("value")
-		:IgnoreNil()
-		:MapWithFunction(private.ValueToRightValue)
-		:CallMethod(frame.inputRight, "SetNumber")
-
-	-- Input background color
-	self._inputLeftBackground:SubscribeColor("ACTIVE_BG")
-	self._inputRightBackground:SubscribeColor("ACTIVE_BG")
+	fontPublisher:EndShare()
+	textColorPublisher:EndShare()
+	valuePublisher:EndShare()
+	inputBgPublisher:EndShare()
 end
 
 function RangeInput:Release()
@@ -138,7 +127,7 @@ end
 
 ---Set the extents of the possible range.
 ---@param value string The range value with the lower and upper ends separated by a comma
----@return RangeInput
+---@return self
 function RangeInput:SetRange(value)
 	local minValue, maxValue = private.SplitValue(value)
 	self._minValue = minValue
@@ -148,21 +137,17 @@ function RangeInput:SetRange(value)
 end
 
 ---Sets the current value.
----@param value string The range value with the lower and upper ends separated by a comma
----@return RangeInput
+---@param value string|ReactivePublisherSchemaBase The range value with the lower and upper ends separated by a comma or a publisher
+---@return self
 function RangeInput:SetValue(value)
-	local leftValue, rightValue = private.SplitValue(value)
-	assert(leftValue <= rightValue and leftValue >= self._minValue and rightValue <= self._maxValue)
-	self._state.value = value
-	self:_SendActionScript("OnValueChanged")
-	return self
-end
-
----Subscribes to a publisher to set the value.
----@param publisher ReactivePublisher The publisher
----@return RangeInput
-function RangeInput:SetValuePublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetValue"))
+	if type(value) == "string" then
+		local leftValue, rightValue = private.SplitValue(value)
+		assert(leftValue <= rightValue and leftValue >= self._minValue and rightValue <= self._maxValue)
+		self._state.value = value
+		self:_SendActionScript("OnValueChanged")
+	else
+		self:_MethodPublisher(value, "SetValue")
+	end
 	return self
 end
 
@@ -173,24 +158,34 @@ function RangeInput:GetValue()
 	return self._state.value
 end
 
+---Mirrors the value with the specified state.
+---@param state ReactiveState The state to mirror
+---@param key string The state key to mirror
+---@return self
+function RangeInput:MirrorValueState(state, key)
+	self:AddCancellable(state:Publisher(key):CallMethod(self, "SetValue"))
+	self._state:Publisher("value")
+		:AssignToTableKey(state, key)
+	return self
+end
+
 function RangeInput:Draw()
 	self.__super:Draw()
 
-	local frame = self:_GetBaseFrame()
 	local sliderHeight = self:_GetDimension("HEIGHT") / 2
 	local width = self:_GetDimension("WIDTH") - INPUT_AREA_SPACE
 	local leftValue, rightValue = private.SplitValue(self._state.value)
 	local leftPos = Math.Scale(leftValue, self._minValue, self._maxValue, 0, width - THUMB_WIDTH)
 	local rightPos = Math.Scale(rightValue, self._minValue, self._maxValue, 0, width - THUMB_WIDTH)
 
-	frame.barTexture:SetHeight(sliderHeight / 3)
+	self._barTexture:SetHeight(sliderHeight / 3)
 
-	frame.thumbTextureLeft:SetPoint("LEFT", frame.barTexture, leftPos, 0)
-	frame.thumbTextureRight:SetPoint("LEFT", frame.barTexture, rightPos, 0)
+	self._thumbTextureLeft:SetPoint("LEFT", self._barTexture, leftPos, 0)
+	self._thumbTextureRight:SetPoint("LEFT", self._barTexture, rightPos, 0)
 
-	frame.activeBarTexture:SetPoint("LEFT", frame.thumbTextureLeft, "CENTER")
-	frame.activeBarTexture:SetPoint("RIGHT", frame.thumbTextureRight, "CENTER")
-	frame.activeBarTexture:SetHeight(sliderHeight / 3)
+	self._activeBarTexture:SetPoint("LEFT", self._thumbTextureLeft, "CENTER")
+	self._activeBarTexture:SetPoint("RIGHT", self._thumbTextureRight, "CENTER")
+	self._activeBarTexture:SetHeight(sliderHeight / 3)
 end
 
 
@@ -200,10 +195,9 @@ end
 -- ============================================================================
 
 function RangeInput:_GetCursorPositionValue()
-	local frame = self:_GetBaseFrame()
-	local x = GetCursorPosition() / frame:GetEffectiveScale()
-	local left = frame:GetLeft() + THUMB_WIDTH / 2
-	local right = frame:GetRight() - THUMB_WIDTH - INPUT_AREA_SPACE * 2 / 2
+	local x = GetCursorPosition() / self._frame:GetEffectiveScale()
+	local left = self._frame:GetLeft() + THUMB_WIDTH / 2
+	local right = self._frame:GetRight() - THUMB_WIDTH / 2 - INPUT_AREA_SPACE
 	x = min(max(x, left), right)
 	local value = Math.Scale(x, left, right, self._minValue, self._maxValue)
 	return min(max(Math.Round(value), self._minValue), self._maxValue)
@@ -213,7 +207,7 @@ function RangeInput:_UpdateLeftValue(value)
 	local leftValue, rightValue = private.SplitValue(self._state.value)
 	local newValue = max(min(value, rightValue), self._minValue)
 	if newValue == leftValue then
-		self:_GetBaseFrame().inputLeft:SetNumber(leftValue)
+		self._inputLeft:SetNumber(leftValue)
 		return
 	end
 	self:SetValue(newValue..","..rightValue)
@@ -224,7 +218,7 @@ function RangeInput:_UpdateRightValue(value)
 	local leftValue, rightValue = private.SplitValue(self._state.value)
 	local newValue = min(max(value, leftValue), self._maxValue)
 	if newValue == rightValue then
-		self:_GetBaseFrame().inputRight:SetNumber(rightValue)
+		self._inputRight:SetNumber(rightValue)
 		return
 	end
 	self:SetValue(leftValue..","..newValue)
@@ -232,9 +226,8 @@ function RangeInput:_UpdateRightValue(value)
 end
 
 function RangeInput:_HandleFrameMouseDown()
-	local frame = self:_GetBaseFrame()
-	frame.inputLeft:ClearFocus()
-	frame.inputRight:ClearFocus()
+	self._inputLeft:ClearFocus()
+	self._inputRight:ClearFocus()
 	local value = self:_GetCursorPositionValue()
 	local leftValue, rightValue = private.SplitValue(self._state.value)
 	local leftDiff = abs(value - leftValue)
@@ -275,11 +268,10 @@ end
 
 function RangeInput:_HandleInputEscapePressed(input)
 	input:ClearFocus()
-	local frame = self:_GetBaseFrame()
 	local leftValue, rightValue = private.SplitValue(self._state.value)
-	if input == frame.inputLeft then
+	if input == self._inputLeft then
 		input:SetNumber(leftValue)
-	elseif input == frame.inputRight then
+	elseif input == self._inputRight then
 		input:SetNumber(rightValue)
 	else
 		error("Invalid input")
@@ -289,10 +281,9 @@ end
 function RangeInput:_HandleInputEnterPressed(input)
 	local value = input:GetNumber()
 	input:ClearFocus()
-	local frame = self:_GetBaseFrame()
-	if input == frame.inputLeft then
+	if input == self._inputLeft then
 		self:_UpdateLeftValue(value)
-	elseif input == frame.inputRight then
+	elseif input == self._inputRight then
 		self:_UpdateRightValue(value)
 	else
 		error("Invalid input")

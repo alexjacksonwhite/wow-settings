@@ -5,8 +5,13 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
+
+---@class ViewContainerContextTable
+---@field pathIndex number
+
+---@alias ViewContainerNavCallback fun(viewContainer: ViewContainer, path: string): Element
 
 
 
@@ -14,7 +19,10 @@ local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 -- Element Definition
 -- ============================================================================
 
-local ViewContainer = UIElements.Define("ViewContainer", "Element")
+local ViewContainer = ComponentRegistry.Define("ViewContainer", "Element")
+ViewContainer._STATE_SCHEMA = ViewContainer._STATE_SCHEMA:Extend("ViewContainerState")
+	:AddDeferredStringField("path")
+	:Commit()
 
 
 
@@ -24,22 +32,18 @@ local ViewContainer = UIElements.Define("ViewContainer", "Element")
 
 function ViewContainer:__init()
 	self.__super:__init(self:_CreateFrame())
-	self._child = nil
+	self._child = nil ---@type Element!
 	self._pathsList = {}
-	self._contextTable = nil
-	self._defaultContextTable = nil
-end
-
-function ViewContainer:Acquire()
-	self._path = nil
-	self._navCallback = nil
-	self.__super:Acquire()
+	self._contextTable = nil ---@type ViewContainerContextTable!
+	self._defaultContextTable = nil ---@type ViewContainerContextTable!
+	self._navCallback = nil ---@type ViewContainerNavCallback!
 end
 
 function ViewContainer:Release()
 	wipe(self._pathsList)
 	self._child = nil
 	self.__super:Release()
+	self._navCallback = nil
 	self._contextTable = nil
 	self._defaultContextTable = nil
 end
@@ -51,23 +55,22 @@ end
 -- ============================================================================
 
 ---Sets the navigation callback.
----@alias NavCallback fun(viewContainer: ViewContainer, path: string): Element
----@param callback NavCallback The function called when the selected path changes to get the new content
----@return ViewContainer
+---@param callback ViewContainerNavCallback The function called when the selected path changes to get the new content
+---@return self
 function ViewContainer:SetNavCallback(callback)
 	self._navCallback = callback
 	return self
 end
 
----Add a path to the view container.
+---Add a path.
 ---@param path string The path
 ---@param setSelected? boolean Sets this as the selected path (false by default)
----@return ViewContainer
+---@return self
 function ViewContainer:AddPath(path, setSelected)
 	tinsert(self._pathsList, path)
 	if self._contextTable then
 		assert(setSelected == nil, "Cannot set selected path when using a context table")
-		local newPathIndex = Table.KeyByValue(self._pathsList, path)
+		local newPathIndex = self:_PathToIndex(path)
 		if self._contextTable.pathIndex == newPathIndex then
 			self:SetPath(path)
 		end
@@ -77,36 +80,31 @@ function ViewContainer:AddPath(path, setSelected)
 	return self
 end
 
----Renames a path.
----@param path string The new path
----@param index number The index of the path to change
----@return ViewContainer
-function ViewContainer:RenamePath(path, index)
-	local changePath = self._pathsList[index] == self._path
-	self._pathsList[index] = path
-	if changePath then
-		self:SetPath(path)
+---Sets the path list.
+---@param paths string[] The paths
+---@param selectedPath? string The selected path
+---@return self
+function ViewContainer:SetPathList(paths, selectedPath)
+	assert(#self._pathsList == 0)
+	for _, path in ipairs(paths) do
+		self:AddPath(path, path == selectedPath)
 	end
 	return self
 end
 
 ---Sets the selected path.
 ---@param path string The selected path
----@param redraw boolean Whether or not to redraw the view container
----@return ViewContainer
+---@param redraw? boolean Whether or not to redraw the view container
+---@return self
 function ViewContainer:SetPath(path, redraw)
-	if path ~= self._path then
+	if path ~= self._state.path then
 		if self._child then
 			self:_RemoveChild(self._child)
 		end
 		self._child = self:_navCallback(path)
 		assert(self._child)
 		self:_AddChild(self._child)
-		self._path = path
-		-- Save the path index of the new selected path to the context table
-		if self._contextTable then
-			self._contextTable.pathIndex = Table.KeyByValue(self._pathsList, path)
-		end
+		self._state.path = path
 	end
 	if redraw then
 		self:Draw()
@@ -116,39 +114,37 @@ end
 
 ---Reloads the currently selected path.
 function ViewContainer:ReloadContent()
-	local path = self._path
-	self._path = nil
+	local path = self._state.path --[[@as string]]
+	self._state.path = nil
 	self:SetPath(path, true)
 end
 
 ---Get the current path.
 ---@return string
 function ViewContainer:GetPath()
-	return self._path
-end
-
----Get a list of the paths for the view container.
----@return table
-function ViewContainer:GetPathList()
-	return self._pathsList
+	return self._state.path
 end
 
 ---Sets the context table which can be used to save the active tab (by index).
 ---@param tbl table The context table
----@param defaultTbl table The default context table values
----@return ViewContainer
+---@param defaultTbl ViewContainerContextTable Default values
+---@return self
 function ViewContainer:SetContextTable(tbl, defaultTbl)
 	assert(defaultTbl.pathIndex ~= nil)
 	tbl.pathIndex = tbl.pathIndex or defaultTbl.pathIndex
 	self._contextTable = tbl
 	self._defaultContextTable = defaultTbl
+	self._state:Publisher("path")
+		:IgnoreNil()
+		:Map(self:__closure("_PathToIndex"))
+		:AssignToTableKey(tbl, "pathIndex")
 	return self
 end
 
 ---Sets the context table from a settings object.
 ---@param settings any The settings object
----@param key string THe settings key
----@return ViewContainer
+---@param key string The settings key
+---@return self
 function ViewContainer:SetSettingsContext(settings, key)
 	return self:SetContextTable(settings[key], settings:GetDefaultReadOnly(key))
 end
@@ -178,16 +174,20 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+function ViewContainer.__private:_PathToIndex(path)
+	return Table.KeyByValue(self._pathsList, path)
+end
+
 function ViewContainer:_GetMinimumDimension(dimension)
 	if dimension == "WIDTH" then
-		local width = self._width
+		local width = self._state.width
 		if width then
 			return width, false
 		else
 			return self._child:_GetMinimumDimension(dimension)
 		end
 	elseif dimension == "HEIGHT" then
-		local height = self._height
+		local height = self._state.height
 		if height then
 			return height, false
 		else

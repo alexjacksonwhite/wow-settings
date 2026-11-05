@@ -5,8 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local UIManager = LibTSMUI:From("LibTSMUtil"):IncludeClassType("UIManager")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local MenuDialogData = LibTSMUI:IncludeClassType("MenuDialogData")
 
 
@@ -15,7 +15,13 @@ local MenuDialogData = LibTSMUI:IncludeClassType("MenuDialogData")
 -- Element Definition
 -- ============================================================================
 
-local MenuDialog = UIElements.Define("MenuDialog", "Frame")
+local MenuDialog = ComponentRegistry.Define("MenuDialog", "BaseFrame")
+MenuDialog._STATE_SCHEMA = MenuDialog._STATE_SCHEMA:Extend("MenuDialogState")
+	:AddDeferredUIElementField("list", "MenuDialogList")
+	:AddOptionalUIElementField("subMenu", "MenuDialog")
+	:AddOptionalStringField("id")
+	:AddDeferredClassField("data", MenuDialogData)
+	:Commit()
 MenuDialog:_AddActionScripts("OnRowClick", "OnRowDelete")
 
 
@@ -24,12 +30,10 @@ MenuDialog:_AddActionScripts("OnRowClick", "OnRowDelete")
 -- Public Class Methods
 -- ============================================================================
 
-function MenuDialog:__init(frame)
-	self.__super:__init(frame)
-	self._childManager = UIManager.Create("MENU_DIALOG", self._state, self:__closure("_ActionHandler"))
+function MenuDialog:__init()
+	self.__super:__init()
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 		:SuppressActionLog(true)
-	self._data = nil
-	self._currentId = nil
 end
 
 function MenuDialog:Acquire()
@@ -37,44 +41,44 @@ function MenuDialog:Acquire()
 	self:SetLayout("VERTICAL")
 	self:SetWidth(250)
 	self:SetPadding(2)
-	self:SetBackgroundColor("PRIMARY_BG_ALT")
-	self:SetBorderColor("ACTIVE_BG_ALT")
+	self:SetBackgroundColor("container/low")
+	self:SetBorderColor("outline/variant")
 	self:AddChild(UIElements.New("MenuDialogList", "list")
 		:SetManager(self._childManager)
 		:SetAction("OnRowsChanged", "ACTION_UPDATE_HEIGHT")
 		:SetAction("OnRowEnter", "ACTION_HANDLE_ROW_ENTER")
 		:SetAction("OnRowClick", "ACTION_HANDLE_ROW_CLICK")
 		:SetAction("OnRowDelete", "ACTION_HANDLE_ROW_DELETE")
+		:BindElement(self._state, "list")
 	)
 end
 
 function MenuDialog:Release()
 	-- Need to explicitly remove the sub menu first since it has a reference to the data
-	if self:HasChildById("subMenu") then
-		self:RemoveChild(self:GetElement("subMenu"))
+	if self._state.subMenu then
+		self:RemoveChild(self._state.subMenu)
+		self._state.subMenu = nil
 	end
-	self._data = nil
-	self._currentId = nil
 	self.__super:Release()
 end
 
 ---Sets the data.
 ---@param parentId string The parentId for this menu dialog
 ---@param data? MenuDialogData The data
----@return MenuDialog
+---@return self
 function MenuDialog:Configure(parentId, data)
-	assert(not self._data)
+	assert(not self._state.data)
 	data = data or MenuDialogData.Get()
-	self._data = data
-	self:GetElement("list"):Configure(parentId, data)
+	self._state.data = data
+	self._state.list:Configure(parentId, data)
 	return self
 end
 
 ---Sets whether or not data updates are paused.
 ---@param paused boolean Whether or not to pause data updates
----@return MenuDialog
+---@return self
 function MenuDialog:SetDataUpdatesPaused(paused)
-	self:GetElement("list"):SetDataUpdatesPaused(paused)
+	self._state.list:SetDataUpdatesPaused(paused)
 	return self
 end
 
@@ -83,9 +87,9 @@ end
 ---@param parentId string The id of the parent row (or an empty string to indicate no parent)
 ---@param label string The text to display
 ---@param beforeId? string The id of an existing row to add this new row before
----@return MenuDialog
+---@return self
 function MenuDialog:AddRow(id, parentId, label, beforeId)
-	self._data:AddEntry(id, parentId, label, beforeId)
+	self._state.data:AddEntry(id, parentId, label, beforeId)
 	return self
 end
 
@@ -93,20 +97,20 @@ end
 ---@param id string The id of the row
 ---@param label string The text to display
 function MenuDialog:UpdateRow(id, label)
-	self._data:UpdateEntry(id, label)
+	self._state.data:UpdateEntry(id, label)
 end
 
 ---Removes a row.
 ---@param id string The id of the row
 function MenuDialog:RemoveRow(id)
-	self._data:RemoveEntry(id)
+	self._state.data:RemoveEntry(id)
 end
 
 ---Enables a delete icon for a row.
 ---@param id string The id of the row or the parentId of a set of rows to enable deletion for
----@return MenuDialog
+---@return self
 function MenuDialog:EnableDeletion(id)
-	self._data:EnableDeletion(id)
+	self._state.data:EnableDeletion(id)
 	return self
 end
 
@@ -116,7 +120,8 @@ end
 -- Private Class Methods
 -- ============================================================================
 
----@param manager UIManager
+---@param manager UIManager<MenuDialogState>
+---@param state MenuDialogState
 function MenuDialog.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_HEIGHT" then
 		local listMaxHeight = ...
@@ -124,7 +129,7 @@ function MenuDialog.__private:_ActionHandler(manager, state, action, ...)
 		self:Draw()
 	elseif action == "ACTION_HANDLE_ROW_ENTER" then
 		local id, hasChildren = ...
-		if id == self._currentId then
+		if id == state.id then
 			return
 		end
 		manager:ProcessAction("ACTION_SET_CURRENT_ID", id)
@@ -133,25 +138,26 @@ function MenuDialog.__private:_ActionHandler(manager, state, action, ...)
 		end
 	elseif action == "ACTION_SET_CURRENT_ID" then
 		local id = ...
-		if self._currentId == id then
+		if state.id == id then
 			return
 		end
-		if self:HasChildById("subMenu") then
-			self:RemoveChild(self:GetElement("subMenu"))
+		if state.subMenu then
+			self:RemoveChild(state.subMenu)
+			state.subMenu = nil
 			self:Draw()
 		end
-		self:GetElement("list"):SetSelection(id)
-		self._currentId = id
+		state.list:SetSelection(id)
+		state.id = id
 	elseif action == "ACTION_SHOW_SUB_MENU" then
-		assert(self._currentId and self._currentId ~= "")
-		local subMenu = UIElements.New("MenuDialog", "subMenu")
-			:AddAnchor("TOPLEFT", self, "TOPRIGHT", 4, -self:GetElement("list"):GetVerticalOffset(self._currentId))
-			:Configure(self._currentId, self._data)
+		assert(state.id and state.id ~= "")
+		state.subMenu = UIElements.New("MenuDialog", "subMenu")
+			:AddAnchor("TOPLEFT", self, "TOPRIGHT", 4, -state.list:GetVerticalOffset(state.id))
+			:Configure(state.id, state.data)
 			:SetManager(manager)
 			:SetAction("OnRowClick", "ACTION_HANDLE_SUB_MENU_ROW_CLICK")
 			:SetAction("OnRowDelete", "ACTION_HANDLE_SUB_MENU_ROW_DELETE")
-		self:AddChildNoLayout(subMenu)
-		subMenu:Draw()
+		self:AddChildNoLayout(state.subMenu)
+		state.subMenu:Draw()
 	elseif action == "ACTION_HANDLE_ROW_CLICK" then
 		local id = ...
 		self:_SendActionScript("OnRowClick", self, id)
@@ -159,11 +165,11 @@ function MenuDialog.__private:_ActionHandler(manager, state, action, ...)
 		local id = ...
 		self:_SendActionScript("OnRowDelete", self, id)
 	elseif action == "ACTION_HANDLE_SUB_MENU_ROW_CLICK" then
-		assert(self._currentId)
-		self:_SendActionScript("OnRowClick", self, self._currentId, select(2, ...))
+		assert(state.id)
+		self:_SendActionScript("OnRowClick", self, state.id, select(2, ...))
 	elseif action == "ACTION_HANDLE_SUB_MENU_ROW_DELETE" then
-		assert(self._currentId)
-		self:_SendActionScript("OnRowDelete", self, self._currentId, select(2, ...))
+		assert(state.id)
+		self:_SendActionScript("OnRowDelete", self, state.id, select(2, ...))
 	else
 		error("Unknown action: "..tostring(action))
 	end

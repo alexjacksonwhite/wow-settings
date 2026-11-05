@@ -1,12 +1,13 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local Log = LibTSMUtil:Init("Util.Log")
 local DebugStack = LibTSMUtil:Include("Lua.DebugStack")
+local Table = LibTSMUtil:Include("Lua.Table")
 local private = {
 	severity = {},
 	location = {},
@@ -14,8 +15,8 @@ local private = {
 	msg = {},
 	writeIndex = 1,
 	len = 0,
-	temp = {},
-	logToChat = false,
+	argTemp = {},
+	logToChat = LibTSMUtil.IsTestVersion(),
 	currentThreadNameFunc = nil,
 	stackLevel = 3,
 	overrideLocation = nil,
@@ -27,7 +28,7 @@ local MAX_MSG_LEN = 200
 ---|'"INFO"'
 ---|'"WARN"'
 ---|'"ERR"'
-local CHAT_LOG_COLOR_PREFIX = {
+local CHAT_LOG_COLOR_PREFIX = { ---@type table<LogSeverity,string>
 	TRACE = "|cff2076f7",
 	INFO = "|cff4ff720",
 	WARN = "|cffe1f720",
@@ -41,14 +42,14 @@ local CHAT_LOG_COLOR_PREFIX = {
 -- ============================================================================
 
 ---Registers a function for getting the name of the current thread to include in log messages.
----@param func fun(): string A function which returns the name of the currently-running thread
+---@param func fun(): string? A function which returns the name of the currently-running thread
 function Log.SetCurrentThreadNameFunction(func)
 	private.currentThreadNameFunc = func
 end
 
 ---Enables or disables printing log messages to chat.
 ---@param enabled boolean The logging state to set
----@param ignoreBuffered boolean Ignore any buffered logs
+---@param ignoreBuffered? boolean Ignore any buffered logs
 function Log.SetLoggingToChatEnabled(enabled, ignoreBuffered)
 	if private.logToChat == enabled then
 		return
@@ -86,13 +87,17 @@ function Log.Get(index)
 end
 
 ---Raises the stack level of log messages.
-function Log.RaiseStackLevel()
-	private.stackLevel = private.stackLevel + 1
+---@param amount? number The amount to raise the stack level by (defaults to 1)
+function Log.RaiseStackLevel(amount)
+	assert(amount == nil or amount > 0)
+	private.stackLevel = private.stackLevel + (amount or 1)
 end
 
 ---Lowers the stack level of log messages.
-function Log.LowerStackLevel()
-	private.stackLevel = private.stackLevel - 1
+---@param amount? number The amount to lower the stack level by (defaults to 1)
+function Log.LowerStackLevel(amount)
+	assert(amount == nil or amount > 0)
+	private.stackLevel = private.stackLevel - (amount or 1)
 end
 
 ---Logs a stack trace.
@@ -111,31 +116,52 @@ function Log.StackTrace(maxLines)
 end
 
 ---Logs a formatted message at the info level.
----@param ... string
-function Log.Info(...)
-	private.Log("INFO", ...)
+---@param message string The message or format string
+---@param ... string|number|boolean The format arguments
+function Log.Info(message, ...)
+	private.Log("INFO", message, ...)
 end
 
 ---Logs a formatted message at the warning level.
----@param ... string
-function Log.Warn(...)
-	private.Log("WARN", ...)
+---@param message string The message or format string
+---@param ... string|number|boolean The format arguments
+function Log.Warn(message, ...)
+	private.Log("WARN", message, ...)
 end
 
 ---Logs a formatted message at the error level.
----@param ... string
-function Log.Err(...)
-	private.Log("ERR", ...)
+---@param message string The message or format string
+---@param ... string|number|boolean The format arguments
+function Log.Err(message, ...)
+	private.Log("ERR", message, ...)
 end
 
 ---Logs a formatted message with custom options.
 ---@param severity LogSeverity
 ---@param location string The location for the log message
----@param ... string
-function Log.Custom(severity, location, ...)
+---@param message string The message or format string
+---@param ... string|number|boolean The format arguments
+function Log.Custom(severity, location, message, ...)
 	private.overrideLocation = location
-	private.Log(severity, ...)
+	private.Log(severity, message, ...)
 	assert(not private.overrideLocation)
+end
+
+---Prepares format args for logging.
+---@param ... string|number|boolean The format arguments
+---@return ...
+function Log.PrepareFormatArgs(...)
+	wipe(private.argTemp)
+	for i = 1, select("#", ...) do
+		local arg = select(i, ...)
+		if type(arg) == "boolean" then
+			arg = arg and "T" or "F"
+		elseif type(arg) ~= "string" and type(arg) ~= "number" then
+			arg = tostring(arg)
+		end
+		private.argTemp[i] = arg
+	end
+	return Table.UnpackAndWipe(private.argTemp)
 end
 
 
@@ -146,18 +172,8 @@ end
 
 function private.Log(severity, fmtStr, ...)
 	assert(type(fmtStr) == "string" and CHAT_LOG_COLOR_PREFIX[severity])
-	wipe(private.temp)
-	for i = 1, select("#", ...) do
-		local arg = select(i, ...)
-		if type(arg) == "boolean" then
-			arg = arg and "T" or "F"
-		elseif type(arg) ~= "string" and type(arg) ~= "number" then
-			arg = tostring(arg)
-		end
-		private.temp[i] = arg
-	end
-	-- ignore anything after a newline in the log message
-	local msg = strsplit("\n", format(fmtStr, unpack(private.temp)))
+	-- Ignore anything after a newline in the log message
+	local msg = strsplit("\n", format(fmtStr, Log.PrepareFormatArgs(...)))
 	if #msg > MAX_MSG_LEN then
 		msg = strsub(msg, 1, -4).."..."
 	end
@@ -176,7 +192,7 @@ function private.Log(severity, fmtStr, ...)
 	local timeMs = LibTSMUtil.GetTime() * 1000
 	local timeStr = format("%s.%03d", date("%H:%M:%S", floor(timeMs / 1000)), timeMs % 1000)
 
-	-- append the log
+	-- Append the log
 	private.severity[private.writeIndex] = severity
 	private.location[private.writeIndex] = location
 	private.timeStr[private.writeIndex] = timeStr

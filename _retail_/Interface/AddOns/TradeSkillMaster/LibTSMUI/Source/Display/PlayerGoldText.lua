@@ -6,25 +6,34 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local TempTable = LibTSMUI:From("LibTSMUtil"):Include("BaseType.TempTable")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
+local UISettings = LibTSMUI:Include("Util.UISettings")
 local Money = LibTSMUI:From("LibTSMUtil"):Include("UI.Money")
 local SessionInfo = LibTSMUI:From("LibTSMWoW"):Include("Util.SessionInfo")
 local Auction = LibTSMUI:From("LibTSMService"):Include("Auction")
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local Tooltip = LibTSMUI:Include("Tooltip")
-local private = {}
+local private = {
+	tooltipTemp = {},
+}
+
+---@class PlayerGoldTextSettings: SettingsView
+---@field money number
+---@field showTotalMoney boolean
+---@field regionWide boolean
+---@field warbankMoney number
 
 
 
 -- ============================================================================
--- Element Definition
+-- Element Definition / Static Class Functions
 -- ============================================================================
 
-local PlayerGoldText = UIElements.Define("PlayerGoldText", "Button")
-PlayerGoldText:_ExtendStateSchema()
+local PlayerGoldText = ComponentRegistry.Define("PlayerGoldText", "BaseButton")
+PlayerGoldText._STATE_SCHEMA = PlayerGoldText._STATE_SCHEMA:Extend("PlayerGoldTextState")
 	:UpdateFieldDefault("justifyH", "RIGHT")
-	:UpdateFieldDefault("font", "TABLE_TABLE1")
+	:UpdateFieldDefault("font", "TABLE_XSMALL")
 	:Commit()
+UISettings.RegisterKeys("money", "showTotalMoney", "regionWide", "warbankMoney")
 
 
 
@@ -32,21 +41,15 @@ PlayerGoldText:_ExtendStateSchema()
 -- Public Class Methods
 -- ============================================================================
 
-function PlayerGoldText:Release()
-	self._settings = nil
-	self.__super:Release()
+function PlayerGoldText:__init()
+	self.__super:__init()
+	self._uiSettings = UISettings.Get() --[[@as PlayerGoldTextSettings]]
 end
 
----Sets the settings object (should have `money`, `showTotalMoney`, `regionWide`, `warbankMoney` keys).
----@param settings SettingsView
-function PlayerGoldText:SetSettings(settings)
-	assert(settings and not self._settings)
-	self._settings = settings
+function PlayerGoldText:Acquire()
+	self.__super:Acquire()
 	self:SetTooltip(self:__closure("_GetTooltip"))
-	self:SetTextPublisher(settings:PublisherForKeys("money", "showTotalMoney", "regionWide", "warbankMoney")
-		:MapWithFunction(private.SettingsToText)
-	)
-	return self
+	self:SetText(self._uiSettings:PublisherForKeys("money", "showTotalMoney", "regionWide", "warbankMoney"):Map(private.SettingsToText))
 end
 
 
@@ -56,29 +59,31 @@ end
 -- ============================================================================
 
 function PlayerGoldText.__private:_GetTooltip()
-	local tooltipLines = TempTable.Acquire()
-	local playerMoney = self._settings.money
+	assert(not next(private.tooltipTemp))
+	local playerMoney = self._uiSettings.money
 	local total = playerMoney
-	tinsert(tooltipLines, private.GetTooltipLine(SessionInfo.GetCharacterName(), playerMoney))
+	tinsert(private.tooltipTemp, private.GetTooltipLine(SessionInfo.GetCharacterName(), playerMoney))
 	local numPosted, numSold, postedGold, soldGold = Auction.GetSummaryInfo()
 	if numPosted then
-		tinsert(tooltipLines, private.GetTooltipLine(format("  "..L["%s Sold Auctions"], numSold), soldGold))
-		tinsert(tooltipLines, private.GetTooltipLine(format("  "..L["%s Posted Auctions"], numPosted), postedGold))
+		tinsert(private.tooltipTemp, private.GetTooltipLine(format("  "..L["%s Sold Auctions"], numSold), soldGold))
+		tinsert(private.tooltipTemp, private.GetTooltipLine(format("  "..L["%s Posted Auctions"], numPosted), postedGold))
 	end
-	for _, money, character, factionrealm in self._settings:AccessibleValueIterator("money") do
+	for _, money, character, factionrealm in self._uiSettings:AccessibleValueIterator("money") do
 		if money > 0 and not SessionInfo.IsPlayer(character, factionrealm) then
 			character = SessionInfo.FormatCharacterName(character, factionrealm)
-			tinsert(tooltipLines, private.GetTooltipLine(character, money))
+			tinsert(private.tooltipTemp, private.GetTooltipLine(character, money))
 			total = total + money
 		end
 	end
 	if LibTSMUI.IsRetail() then
-		local warbankMoney = self._settings.warbankMoney
-		tinsert(tooltipLines, private.GetTooltipLine(L["Warbank"], warbankMoney))
+		local warbankMoney = self._uiSettings.warbankMoney
+		tinsert(private.tooltipTemp, private.GetTooltipLine(L["Warbank"], warbankMoney))
 		total = total + warbankMoney
 	end
-	tinsert(tooltipLines, 1, private.GetTooltipLine(L["Total Gold"], total))
-	return strjoin("\n", TempTable.UnpackAndRelease(tooltipLines))
+	tinsert(private.tooltipTemp, 1, private.GetTooltipLine(L["Total Gold"], total))
+	local result = table.concat(private.tooltipTemp, "\n")
+	wipe(private.tooltipTemp)
+	return result
 end
 
 
@@ -87,6 +92,7 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+---@param settings PlayerGoldTextSettings
 function private.SettingsToText(settings)
 	local amount = settings.money
 	if settings.showTotalMoney then
@@ -101,5 +107,5 @@ function private.SettingsToText(settings)
 end
 
 function private.GetTooltipLine(label, value)
-	return strjoin(Tooltip.GetSepChar(), label..":", Money.ToStringForUI(value))
+	return strjoin(TooltipUI.GetSepChar(), label..":", Money.ToStringForUI(value))
 end

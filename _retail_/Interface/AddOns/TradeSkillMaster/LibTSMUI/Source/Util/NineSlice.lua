@@ -6,7 +6,7 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local NineSlice = LibTSMUI:DefineClassType("NineSlice")
-local WidgetExtensions = LibTSMUI:Include("Util.WidgetExtensions")
+local Widgets = LibTSMUI:Include("Util.Widgets")
 local private = {
 	styles = {},
 }
@@ -68,27 +68,25 @@ function NineSlice.__static.RegisterStyle(key, info)
 	end
 end
 
----Create an nine-slice object.
+---Create a nine-slice object.
 ---@param frame table The parent frame
 ---@param subLayer? number The texture subLayer
----@param cancellables table The cancellables table to use
 ---@return NineSlice
-function NineSlice.__static.New(frame, subLayer, cancellables)
-	assert(frame and cancellables)
-	return NineSlice(frame, subLayer, cancellables)
+function NineSlice.__static.New(frame, subLayer)
+	assert(frame)
+	return NineSlice(frame, subLayer)
 end
 
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
-function NineSlice.__private:__init(frame, subLayer, cancellables)
+function NineSlice.__private:__init(frame, subLayer)
 	self._frame = frame
 	self._parts = {} ---@type table<string,TextureExtended>
 	self._styleKey = nil
-	self._cancellables = cancellables
 
 	-- Create all the textures
 	for part in pairs(PART_ANCHORS) do
@@ -98,15 +96,15 @@ function NineSlice.__private:__init(frame, subLayer, cancellables)
 	-- Set the points for all the textures
 	for part, info in pairs(PART_ANCHORS) do
 		for _, point in ipairs(info) do
-			if #point == 1 then
-				self._parts[part]:SetPoint(unpack(point))
-			elseif #point == 3 then
-				local anchor, relFrame, relAnchor = unpack(point)
+			local anchor, relFrame, relAnchor = unpack(point)
+			assert(anchor)
+			---@cast relAnchor FramePoint?
+			if relAnchor then
 				relFrame = self._parts[relFrame]
 				assert(relFrame)
 				self._parts[part]:SetPoint(anchor, relFrame, relAnchor)
 			else
-				error("Invalid point")
+				self._parts[part]:SetPoint(anchor)
 			end
 		end
 	end
@@ -145,21 +143,21 @@ function NineSlice:SetStyle(key)
 		local partStyle = style[part]
 		if partStyle then
 			texture:ClearAllPoints()
-			for i, point in ipairs(PART_ANCHORS[part]) do
-				local anchor, relFrame, relAnchor, xOff, yOff = nil, nil, nil, 0, 0
+			local anchors = PART_ANCHORS[part]
+			assert(anchors)
+			for i, point in ipairs(anchors) do
+				local xOff, yOff = 0, 0
 				if partStyle.offset then
 					xOff, yOff = unpack(partStyle.offset[i])
 				end
-				if #point == 1 then
-					anchor = unpack(point)
-				elseif #point == 3 then
-					anchor, relFrame, relAnchor = unpack(point)
-					relFrame = self._parts[relFrame]
+				local anchor, relFrame, relAnchor = unpack(point)
+				---@cast anchor FramePoint?
+				---@cast relFrame string?
+				---@cast relAnchor FramePoint?
+				assert(anchor)
+				if relAnchor then
+					relFrame = relFrame and self._parts[relFrame] or nil
 					assert(relFrame)
-				else
-					error("Invalid point")
-				end
-				if relFrame then
 					texture:SetPoint(anchor, relFrame, relAnchor, xOff, yOff)
 				else
 					texture:SetPoint(anchor, xOff, yOff)
@@ -172,19 +170,11 @@ function NineSlice:SetStyle(key)
 	end
 end
 
----Subscribes the vertex color.
----@param colorKey ThemeColorKey The color key
-function NineSlice:SubscribeVertexColor(colorKey)
-	for part in pairs(PART_ANCHORS) do
-		self:SubscribePartVertexColor(part, colorKey)
-	end
-end
-
 ---Subscribes the vertex color of a single part.
 ---@param part string The nine slice part
----@param colorKey ThemeColorKey The color key
-function NineSlice:SubscribePartVertexColor(part, colorKey)
-	self._parts[part]:TSMSubscribeVertexColor(colorKey)
+---@param publisher ReactivePublisherSchemaBase A publisher for the vertex color
+function NineSlice:SubscribePartVertexColor(part, publisher)
+	self._parts[part]:TSMSubscribeVertexColor(publisher)
 end
 
 
@@ -194,8 +184,7 @@ end
 -- ============================================================================
 
 function NineSlice.__private:_CreateTexture(subLayer)
-	local texture = WidgetExtensions.CreateTexture(self._frame, "BACKGROUND", subLayer or 0)
-	texture:TSMSetCancellablesTable(self._cancellables)
+	local texture = Widgets.CreateTexture(self, self._frame, "BACKGROUND", subLayer or 0)
 	texture:SetBlendMode("BLEND")
 	return texture
 end

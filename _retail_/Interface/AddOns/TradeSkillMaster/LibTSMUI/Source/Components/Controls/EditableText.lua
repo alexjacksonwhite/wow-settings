@@ -5,10 +5,9 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local ItemLinked = LibTSMUI:Include("Util.ItemLinked")
-local UIElements = LibTSMUI:Include("Util.UIElements")
 local EnumType = LibTSMUI:From("LibTSMUtil"):Include("BaseType.EnumType")
-local private = {}
 local STRING_RIGHT_PADDING = 16
 local ITEM_INSERT_MODE = EnumType.New("ITEM_INSERT_MODE", {
 	DISABLED = EnumType.NewValue(),
@@ -22,10 +21,11 @@ local ITEM_INSERT_MODE = EnumType.New("ITEM_INSERT_MODE", {
 -- Element Definition
 -- ============================================================================
 
-local EditableText = UIElements.Define("EditableText", "Text")
-EditableText:_ExtendStateSchema()
+local EditableText = ComponentRegistry.Define("EditableText", "Text")
+EditableText._STATE_SCHEMA = EditableText._STATE_SCHEMA:Extend("EditableTextState")
 	:AddBooleanField("editing", false)
 	:Commit()
+EditableText:_AddActionScripts("OnValueChanged", "OnEditingChanged")
 
 
 
@@ -34,102 +34,57 @@ EditableText:_ExtendStateSchema()
 -- ============================================================================
 
 function EditableText:__init()
-	local frame = self:_CreateEditBox()
-	self.__super:__init(frame)
+	local button = self:_CreateButton()
+	self._frame = button
+	self.__super:__init(button)
 
-	frame:SetShadowColor(0, 0, 0, 0)
-	frame:SetAutoFocus(false)
-	frame:TSMSetScript("OnEscapePressed", self:__closure("_HandleEscapePressed"))
-	frame:TSMSetScript("OnEnterPressed", self:__closure("_HandleEnterPressed"))
-	frame:TSMSetScript("OnEditFocusLost", self:__closure("_HandleEditFocusLost"))
-
+	self._editBox = self:_CreateEditBox(button)
+	self._editBox:SetAllPoints()
 	self._itemInsertMode = ITEM_INSERT_MODE.DISABLED
-	self._onValueChangedHandler = nil
-	self._onEditingChangedHandler = nil
+
+	local editingPublisher = self._state:Publisher("editing")
+		:Share()
+		:CallFunction(self:__closure("_HandleEditingChanged"))
+		:CallFunction(self:__closure("_DrawForAutoWidth"))
+
+	self._editBox:SetShadowColor(0, 0, 0, 0)
+	self._editBox:SetAutoFocus(false)
+	self._editBox:TSMSetScript("OnEscapePressed", self:__closure("_HandleEscapePressed"))
+	self._editBox:TSMSetScript("OnEnterPressed", self:__closure("_HandleEnterPressed"))
+	self._editBox:TSMSetScript("OnEditFocusLost", self:__closure("_HandleEditFocusLost"))
+	self._editBox:TSMSetFont(self._state:Publisher("font"))
+	self._editBox:TSMSetSpacing(self._state:Publisher("textSpacing"))
+	self._editBox:TSMSetJustifyH(self._state:Publisher("justifyH"))
+	self._editBox:TSMSetJustifyV(self._state:Publisher("justifyV"))
+	self._editBox:TSMSubscribeTextColor(self._state:Publisher("color"))
+	self._editBox:TSMSetText(self._state:Publisher([[editing and textStr or ""]]))
+	self._editBox:TSMSetShown(editingPublisher)
+	self._editBox:TSMSetFocused(editingPublisher)
+	self._editBox:TSMSetAllHighlighted(editingPublisher)
+
+	self._text:TSMSetShown(editingPublisher:InvertBoolean())
+
+	self._frame:TSMSetScript("OnDoubleClick", self:__closure("_HandleDoubleClick"))
+
+	editingPublisher:EndShare()
 end
 
 function EditableText:Acquire()
 	self.__super:Acquire()
+	self._frame:RegisterForClicks("LeftButtonUp")
 	ItemLinked.RegisterCallback(self:__closure("_HandleItemLinked"))
-	local frame = self:_GetBaseFrame()
-
-	-- Set the editbox font
-	self._state:PublisherForKeyChange("font")
-		:CallMethod(frame, "TSMSetFont")
-
-	-- Set the editbox text spacing
-	self._state:PublisherForKeyChange("textSpacing")
-		:CallMethod(frame, "SetSpacing")
-
-	-- Set the editbox justification
-	self._state:PublisherForKeyChange("justifyH")
-		:CallMethod(frame, "SetJustifyH")
-	self._state:PublisherForKeyChange("justifyV")
-		:CallMethod(frame, "SetJustifyV")
-
-	-- Set the editbox text color
-	self._state:PublisherForKeyChange("color")
-		:CallMethod(frame, "TSMSubscribeTextColor")
-
-	-- Call the script handler when editing state changes
-	self._state:PublisherForKeyChange("editing")
-		:CallMethodIfNotNil(self, "_onEditingChangedHandler")
-
-	-- Redraw when editing state changes
-	self._state:PublisherForKeyChange("editing")
-		:CallMethod(self, "_DrawForAutoWidth")
-
-	-- Set the text visibility
-	self._state:PublisherForKeyChange("editing")
-		:InvertBoolean()
-		:CallMethod(frame.text, "TSMSetShown")
-
-	-- Set the editbox text
-	self._state:PublisherForKeys("editing", "textStr")
-		:MapWithFunction(private.StateToEditboxText)
-		:CallMethod(frame, "SetText")
-
-	-- Set the editbox state
-	self._state:PublisherForKeyChange("editing")
-		:CallMethod(frame, "TSMSetEnabled")
-	self._state:PublisherForKeyChange("editing")
-		:CallMethod(frame, "TSMSetFocused")
-	self._state:PublisherForKeyChange("editing")
-		:CallMethod(frame, "TSMSetAllHighlighted")
 end
 
 function EditableText:Release()
-	local frame = self:_GetBaseFrame()
-	frame:ClearFocus()
-	frame:Disable()
+	self._editBox:ClearFocus()
 	ItemLinked.UnregisterCallback(self:__closure("_HandleItemLinked"))
 	self._itemInsertMode = ITEM_INSERT_MODE.DISABLED
-	self._onValueChangedHandler = nil
-	self._onEditingChangedHandler = nil
 	self.__super:Release()
-end
-
----Registers a script handler.
----@param script string The script to register for (supported scripts: `OnValueChanged`, `OnEditingChanged`)
----@param handler function The script handler which will be called with the editable text object followed by any
----arguments to the script
----@return EditableText
-function EditableText:SetScript(script, handler)
-	if script == "OnValueChanged" then
-		self._onValueChangedHandler = handler
-	elseif script == "OnEditingChanged" then
-		self._onEditingChangedHandler = handler
-	elseif script == "OnEnter" or script == "OnLeave" or script == "OnMouseDown" then
-		self.__super:SetScript(script, handler)
-	else
-		error("Unknown EditableText script: "..tostring(script))
-	end
-	return self
 end
 
 ---Sets whether or not the text is currently being edited.
 ---@param editing boolean The editing state to set
----@return EditableText
+---@return self
 function EditableText:SetEditing(editing)
 	self._state.editing = editing
 	return self
@@ -137,10 +92,26 @@ end
 
 ---Allows inserting an item into the editable text by linking it while the editable text has focus.
 ---@param insertLink boolean Insert the link instead of the item name
----@return EditableText
+---@return self
 function EditableText:AllowItemInsert(insertLink)
 	assert(insertLink == nil or type(insertLink) == "boolean")
 	self._itemInsertMode = insertLink and ITEM_INSERT_MODE.LINK or ITEM_INSERT_MODE.NAME
+	return self
+end
+
+---Binds a state property to whether or not the text is currently being edited.
+---@param state ReactiveState The state to store the value in
+---@param key string The state key to store the value at
+---@return self
+function EditableText:BindEditing(state, key)
+	self._bindings:Add("EDITING", state, key)
+	return self
+end
+
+---Highlights all the text.
+---@return self
+function EditableText:HighlightAll()
+	self._editBox:HighlightText(1, -1)
 	return self
 end
 
@@ -162,17 +133,20 @@ function EditableText.__private:_HandleItemLinked(name, link)
 	if not self:IsVisible() or not self._state.editing then
 		return false
 	end
-	local frame = self:_GetBaseFrame()
 	if self._itemInsertMode == ITEM_INSERT_MODE.DISABLED then
 		return false
 	elseif self._itemInsertMode == ITEM_INSERT_MODE.LINK then
-		frame:Insert(link)
+		self._editBox:Insert(link)
 	elseif self._itemInsertMode == ITEM_INSERT_MODE.NAME then
-		frame:Insert(name)
+		self._editBox:Insert(name)
 	else
 		error("Invalid item insert mode: "..tostring(self._itemInsertMode))
 	end
 	return true
+end
+
+function EditableText.__private:_HandleDoubleClick()
+	self:SetEditing(true)
 end
 
 function EditableText.__private:_HandleEscapePressed()
@@ -180,21 +154,16 @@ function EditableText.__private:_HandleEscapePressed()
 end
 
 function EditableText.__private:_HandleEnterPressed()
-	local newText = self:_GetBaseFrame():GetText()
+	local newText = self._editBox:GetText()
 	self:SetEditing(false)
-	self:_onValueChangedHandler(newText)
+	self:_SendActionScript("OnValueChanged", newText)
 end
 
 function EditableText.__private:_HandleEditFocusLost()
 	self:SetEditing(false)
 end
 
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.StateToEditboxText(state)
-	return state.editing and state.textStr or ""
+function EditableText.__private:_HandleEditingChanged(editing)
+	self._bindings:Process("EDITING", editing)
+	self:_SendActionScript("OnEditingChanged")
 end

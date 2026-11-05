@@ -131,6 +131,7 @@ local function presetStore()
 		["Thing:Quests"] = settings:Get("Thing:Quests"),
 		["Thing:QuestsLocked"] = settings:Get("Thing:QuestsLocked"),
 		["Thing:QuestsHidden"] = settings:Get("Thing:QuestsHidden"),
+		["Thing:QuestObjectives"] = settings:Get("Thing:QuestObjectives"),
 		["Thing:Recipes"] = settings:Get("Thing:Recipes"),
 		["Thing:Reputations"] = settings:Get("Thing:Reputations"),
 		["Thing:Titles"] = settings:Get("Thing:Titles"),
@@ -223,6 +224,7 @@ modeButton:SetScript("OnClick", function()
 				settings:Set("Thing:Quests", settings:Get("PresetRestore")["Thing:Quests"])
 				settings:Set("Thing:QuestsLocked", settings:Get("PresetRestore")["Thing:QuestsLocked"])
 				settings:Set("Thing:QuestsHidden", settings:Get("PresetRestore")["Thing:QuestsHidden"])
+				settings:Set("Thing:QuestObjectives", settings:Get("PresetRestore")["Thing:QuestObjectives"])
 				settings:Set("Thing:Recipes", settings:Get("PresetRestore")["Thing:Recipes"])
 				settings:Set("Thing:Reputations", settings:Get("PresetRestore")["Thing:Reputations"])
 				settings:Set("Thing:Titles", settings:Get("PresetRestore")["Thing:Titles"])
@@ -520,7 +522,7 @@ modeButton:SetScript("OnClick", function()
 			-- General Things
 			settings:Set("Thing:Achievements", true)
 			settings:Set("Thing:CharacterUnlocks", true)
-			settings:Set("Thing:Exploration", app.GameBuildVersion < 100000)	-- CRIEVE NOTE: For now, until Blizzard adds an exploration API that doesn't suck
+			settings:Set("Thing:Exploration", app.GameBuildVersion < 100000 and not app.IsForever)	-- CRIEVE NOTE: For now, until Blizzard adds an exploration API that doesn't suck
 			settings:Set("Thing:FirstCrafts", true)
 			settings:Set("Thing:FlightPaths", true)
 			settings:Set("Thing:Quests", true)
@@ -946,7 +948,7 @@ child:CreateAccountWideCheckbox("EXPLORATION", "Exploration")
 	:AlignBelow(accwideCheckboxCharacterUnlocks)
 local explorationCheckbox = child:CreateTrackingCheckbox("EXPLORATION", "Exploration", true)
 	:AlignAfter(accwideCheckboxExploration)
-if app.IsRetail then
+if app.IsRetail or app.IsForever then
 	explorationCheckbox:MarkAsWIP();
 end
 
@@ -965,8 +967,8 @@ child:CreateTrackingCheckbox("QUESTS", "Quests", true)
 local checkboxQuestsLocked =
 child:CreateTrackingCheckbox("QUESTS_LOCKED", "QuestsLocked", true)
 	:AlignAfter(checkboxQuests)
-	child:CreateTrackingCheckbox("QUESTS_HIDDEN_TRACKER", "QuestsHidden", true)
-		:AlignAfter(checkboxQuestsLocked)
+local checkboxQuestsHidden = child:CreateTrackingCheckbox("QUESTS_HIDDEN_TRACKER", "QuestsHidden", true)
+	:AlignAfter(checkboxQuestsLocked)
 
 local accwideCheckboxRecipes =
 child:CreateAccountWideCheckbox("RECIPES", "Recipes")

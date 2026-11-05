@@ -5,9 +5,9 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local Operation = LibTSMUI:From("LibTSMTypes"):Include("Operation")
-local UIManager = LibTSMUI:From("LibTSMUtil"):IncludeClassType("UIManager")
 
 
 
@@ -15,12 +15,13 @@ local UIManager = LibTSMUI:From("LibTSMUtil"):IncludeClassType("UIManager")
 -- Element Definition
 -- ============================================================================
 
-local OperationLinkedSettingLine = UIElements.Define("OperationLinkedSettingLine", "Frame")
-OperationLinkedSettingLine:_ExtendStateSchema()
+local OperationLinkedSettingLine = ComponentRegistry.Define("OperationLinkedSettingLine", "BaseFrame")
+OperationLinkedSettingLine._STATE_SCHEMA = OperationLinkedSettingLine._STATE_SCHEMA:Extend("OperationLinkedSettingLineState")
+	:AddDeferredUIElementField("linkButton", "OperationLinkButton")
+	:AddStringField("labelText", "")
 	:AddBooleanField("relationshipSet", false)
 	:AddBooleanField("disabled", false)
 	:Commit()
-OperationLinkedSettingLine:_AddActionScripts("OnRelationshipChanged")
 
 
 
@@ -28,84 +29,96 @@ OperationLinkedSettingLine:_AddActionScripts("OnRelationshipChanged")
 -- Public Class Methods
 -- ============================================================================
 
-function OperationLinkedSettingLine:__init(frame)
-	self.__super:__init(frame)
-	self._childManager = UIManager.Create("OPERATION_LINK_SETTING_LINE", self._state, self:__closure("_ActionHandler"))
-	self._operationType = nil
-	self._operationName = nil
-	self._settingKey = nil
+function OperationLinkedSettingLine:__init()
+	self.__super:__init()
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
+	self._typeName = nil ---@type string!
+	self._operationName = nil ---@type string!
+	self._settingKey = nil ---@type string!
 end
 
 function OperationLinkedSettingLine:Acquire()
 	self.__super:Acquire()
-	self._state:SetAutoStorePaused(true)
-	self:AddChild(UIElements.New("Frame", "line")
-		:SetLayout("HORIZONTAL")
-		:AddChild(UIElements.New("Text", "label")
-			:SetWidth("AUTO")
-			:SetFont("BODY_BODY2_MEDIUM")
-			:SetTextColorPublisher(self._state:PublisherForExpression([[relationshipSet or disabled]])
-				:MapBooleanWithValues("TEXT_DISABLED", "TEXT")
+	self:SetLayout("VERTICAL")
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddChild(UIElements.New("BaseFrame", "line")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(20)
+			:SetMargin(0, 0, 0, 2)
+			:AddChild(UIElements.New("Text", "label")
+				:SetWidth("AUTO")
+				:SetFont("BODY_SMALL_SEMIBOLD")
+				:SetTextColor(self._state:Publisher([[relationshipSet or disabled]]):ReplaceBooleanWith("on/surface%40", "on/surface"))
+				:SetText(self._state:Publisher("labelText"))
 			)
+			:AddChild(UIElements.New("OperationLinkButton", "linkBtn")
+				:SetMargin(4, 4, 0, 0)
+				:SetDisabled(self._state:Publisher("disabled"))
+				:BindElement(self._state, "linkButton")
+				:SetManager(self._childManager)
+				:SetAction("OnValueChanged", "ACTION_HANDLE_RELATIONSHIP_CHANGED")
+			)
+			:AddChild(UIElements.New("Spacer", "spacer"))
 		)
-		:AddChild(UIElements.New("OperationLinkButton", "linkBtn")
-			:SetMargin(4, 4, 0, 0)
-			:SetDisabledPublisher(self._state:PublisherForKeyChange("disabled"))
-			:SetManager(self._childManager)
-			:SetAction("OnValueChanged", "ACTION_HANDLE_RELATIONSHIP_CHANGED")
-		)
-		:AddChild(UIElements.New("Spacer", "spacer"))
-	)
-	self._state:SetAutoStorePaused(false)
+	end
 end
 
 function OperationLinkedSettingLine:Release()
-	self._operationType = nil
+	self._typeName = nil
 	self._operationName = nil
 	self._settingKey = nil
 	self.__super:Release()
 end
 
 ---Sets the operation setting to display in the dialog.
----@param operationType string The type of the operation
+---@param typeName string The type of the operation
 ---@param operationName string The name of the operation
 ---@param settingKey string The setting key
----@return OperationLinkedSettingLine
-function OperationLinkedSettingLine:SetOperationSetting(operationType, operationName, settingKey)
-	self._operationType = operationType
+---@return self
+function OperationLinkedSettingLine:SetOperationSetting(typeName, operationName, settingKey)
+	self._typeName = typeName
 	self._operationName = operationName
 	self._settingKey = settingKey
-	self._state.relationshipSet = Operation.HasRelationship(operationType, operationName, settingKey)
-	self:GetElement("line.linkBtn"):SetOperationSetting(operationType, operationName, settingKey)
+	self._state.relationshipSet = Operation.HasRelationship(typeName, operationName, settingKey)
+	self._state.linkButton:SetOperationSetting(typeName, operationName, settingKey)
 	return self
 end
 
 ---Sets the label text.
 ---@param text string The label text
----@return OperationLinkedSettingLine
+---@return self
 function OperationLinkedSettingLine:SetLabel(text)
-	self:GetElement("line.label"):SetText(text)
+	self._state.labelText = text
 	return self
 end
 
 ---Sets whether or not the settings line is disabled.
----@param disabled boolean The disabled value
----@return OperationLinkedSettingLine
-function OperationLinkedSettingLine:SetDisabled(disabled)
-	self._state.disabled = disabled
+---@param value boolean|ReactivePublisherSchemaBase The disabled value or a publisher
+---@return self
+function OperationLinkedSettingLine:SetDisabled(value)
+	if type(value) == "boolean" then
+		self._state.disabled = value
+	else
+		self:_MethodPublisher(value, "SetDisabled")
+	end
 	return self
 end
 
 
 
 -- ============================================================================
--- Private Class Methods
+-- Protected Class Methods
 -- ============================================================================
 
-function OperationLinkedSettingLine.__private:_ActionHandler(manager, state, action, ...)
+function OperationLinkedSettingLine.__protected:_ActionHandler(_, _, action, ...)
 	if action == "ACTION_HANDLE_RELATIONSHIP_CHANGED" then
-		self:_SendActionScript("OnRelationshipChanged")
+		self:_HandleRelationshipChanged()
 	else
 		error("Unknown action: "..tostring(action))
 	end
+end
+
+function OperationLinkedSettingLine.__protected:_HandleRelationshipChanged()
+	self._state.relationshipSet = Operation.HasRelationship(self._typeName, self._operationName, self._settingKey)
+	self._state.linkButton:SetOperationSetting(self._typeName, self._operationName, self._settingKey)
 end

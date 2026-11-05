@@ -2,7 +2,7 @@
 ..\FrameXML\UI.xsd">
     <Script file="Source\Core.lua" />
 
-    <Script file="Source\Operation\Classes\Util.lua" />
+    <Script file="Source\Operation\Util.lua" />
     <Script file="Source\Operation\AuctioningOperation.lua" />
     <Script file="Source\Operation\CraftingOperation.lua" />
     <Script file="Source\Operation\MailingOperation.lua" />

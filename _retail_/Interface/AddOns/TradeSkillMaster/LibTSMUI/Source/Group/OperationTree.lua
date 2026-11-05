@@ -6,10 +6,10 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
+local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
 local Operation = LibTSMUI:From("LibTSMTypes"):Include("Operation")
-local ROW_HEIGHT = 28
 local DATA_SEP = "\001"
 local EXPANDER_TEXTURE_EXPANDED = "iconPack.14x14/Caret/Down"
 local EXPANDER_TEXTURE_COLLAPSED = "iconPack.14x14/Caret/Right"
@@ -17,6 +17,8 @@ local DUPLICATE_TEXTURE = "iconPack.14x14/Duplicate"
 local ADD_TEXTURE = "iconPack.14x14/Add/Circle"
 local DELETE_TEXTURE = "iconPack.14x14/Delete"
 local ICON_SPACING = 4
+local INDENT_WIDTH = 13
+local EXPANDER_SLOT_WIDTH = 16
 
 
 
@@ -24,10 +26,12 @@ local ICON_SPACING = 4
 -- Element Definition
 -- ============================================================================
 
-local OperationTree = UIElements.Define("OperationTree", "List")
-OperationTree:_ExtendStateSchema()
-	:UpdateFieldDefault("backgroundColor", "PRIMARY_BG_ALT")
+local OperationTree = ComponentRegistry.Define("OperationTree", "List")
+OperationTree.ROW_HEIGHT = 28
+OperationTree._STATE_SCHEMA = OperationTree._STATE_SCHEMA:Extend("OperationTreeState")
+	:UpdateFieldDefault("backgroundColor", "container/low")
 	:Commit()
+OperationTree:_AddActionScripts("OnOperationSelected", "OnOperationAdded", "OnOperationDeleted")
 
 
 -- ============================================================================
@@ -37,19 +41,16 @@ OperationTree:_ExtendStateSchema()
 function OperationTree:__init()
 	self.__super:__init()
 
-	self._data = {}
+	self._data = {} ---@type string[]
 	self._operationNameFilter = ""
 	self._selected = nil
 	self._expandedModule = nil
 	self._selectedOperation = nil
 	self._prevSelectedOperation = nil
-	self._onOperationSelectedHandler = nil
-	self._onOperationAddedHandler = nil
-	self._onOperationDeletedHandler = nil
 end
 
 function OperationTree:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
+	self.__super:Acquire()
 	self:_UpdateData()
 end
 
@@ -60,9 +61,6 @@ function OperationTree:Release()
 	self._expandedModule = nil
 	self._selectedOperation = nil
 	self._prevSelectedOperation = nil
-	self._onOperationSelectedHandler = nil
-	self._onOperationAddedHandler = nil
-	self._onOperationDeletedHandler = nil
 	self.__super:Release()
 end
 
@@ -85,27 +83,10 @@ function OperationTree:SetOperationNameFilter(filter)
 	self:_UpdateData()
 end
 
----Registers a script handler.
----@param script "OnOperationSelected"|"OnOperationAdded"|"OnOperationDeleted" The script to register for
----@param handler function The script handler which will be called with the operation tree object followed by any arguments
----@return OperationTree
-function OperationTree:SetScript(script, handler)
-	if script == "OnOperationSelected" then
-		self._onOperationSelectedHandler = handler
-	elseif script == "OnOperationAdded" then
-		self._onOperationAddedHandler = handler
-	elseif script == "OnOperationDeleted" then
-		self._onOperationDeletedHandler = handler
-	else
-		error("Unknown OperationTree script: "..tostring(script))
-	end
-	return self
-end
-
 ---Sets the selected operation.
----@param moduleName string The name of the module which the operation belongs to
+---@param moduleName? string The name of the module which the operation belongs to
 ---@param operationName? string The name of the operation
----@return OperationTree
+---@return self
 function OperationTree:SetSelectedOperation(moduleName, operationName)
 	if moduleName and operationName then
 		self._selectedOperation = moduleName..DATA_SEP..operationName
@@ -118,9 +99,7 @@ function OperationTree:SetSelectedOperation(moduleName, operationName)
 		self._expandedModule = nil
 	end
 	self:_UpdateData()
-	if self._onOperationSelectedHandler then
-		self:_onOperationSelectedHandler(moduleName, operationName)
-	end
+	self:_SendActionScript("OnOperationSelected", moduleName, operationName)
 	return self
 end
 
@@ -166,8 +145,8 @@ function OperationTree.__protected:_HandleRowAcquired(row)
 
 	-- Text
 	local text = row:AddText("text")
-	text:SetHeight(ROW_HEIGHT)
-	text:TSMSetFont("BODY_BODY2_MEDIUM")
+	text:SetHeight(self.ROW_HEIGHT)
+	text:TSMSetFont("BODY_BODY1")
 	text:SetJustifyH("LEFT")
 
 	-- Add
@@ -183,8 +162,7 @@ function OperationTree.__protected:_HandleRowAcquired(row)
 	delete:TSMSetTextureAndSize(DELETE_TEXTURE)
 
 	-- Layout the elements
-	expander:SetPoint("LEFT", ICON_SPACING, 0)
-	text:SetPoint("LEFT", expander, "RIGHT", ICON_SPACING, 0)
+	expander:SetPoint("LEFT", ICON_SPACING + (EXPANDER_SLOT_WIDTH - TextureAtlas.GetWidth(EXPANDER_TEXTURE_COLLAPSED)) / 2, 0)
 	add:SetPoint("RIGHT", -Theme.GetColSpacing(), 0)
 	delete:SetPoint("RIGHT", -Theme.GetColSpacing(), 0)
 	duplicate:SetPoint("RIGHT", delete, "LEFT", -ICON_SPACING, 0)
@@ -201,13 +179,14 @@ function OperationTree.__protected:_HandleRowDraw(row)
 	local add = row:GetTexture("add")
 	add:TSMSetShown(not operationName)
 	local duplicate = row:GetTexture("duplicate")
-	duplicate:TSMSetShown(operationName and isSelected)
+	duplicate:TSMSetShown(operationName and isSelected and true or false)
 	local delete = row:GetTexture("delete")
-	delete:TSMSetShown(operationName and isSelected)
+	delete:TSMSetShown(operationName and isSelected and true or false)
 
 	local text = row:GetText("text")
-	text:TSMSubscribeTextColor(operationName and "TEXT" or "INDICATOR")
+	text:TSMSetTextColor(operationName and "on/surface" or "accent/main")
 	text:SetText(operationName or format(L["%s Operations"], moduleName))
+	text:SetPoint("LEFT", ICON_SPACING + (operationName and INDENT_WIDTH or 0) + EXPANDER_SLOT_WIDTH, 0)
 	if not operationName then
 		text:SetPoint("RIGHT", add, "LEFT", -ICON_SPACING, 0)
 	elseif isSelected then
@@ -237,14 +216,15 @@ function OperationTree.__protected:_HandleRowClick(row, mouseButton)
 	elseif not operationName and row:GetTexture("add"):IsMouseOver() then
 		operationName = Operation.GetDeduplicatedName(moduleName, L["New Operation"])
 		self._expandedModule = moduleName
-		self:_onOperationAddedHandler(moduleName, operationName)
+		self:_SendActionScript("OnOperationAdded", moduleName, operationName)
 		self:SetSelectedOperation(moduleName, operationName)
 	elseif self._selectedOperation == data and row:GetTexture("duplicate"):IsMouseOver() then
+		assert(operationName)
 		local newOperationName = Operation.GetDeduplicatedName(moduleName, operationName)
-		self:_onOperationAddedHandler(moduleName, newOperationName, operationName)
+		self:_SendActionScript("OnOperationAdded", moduleName, newOperationName, operationName)
 		self:SetSelectedOperation(moduleName, newOperationName)
 	elseif self._selectedOperation == data and row:GetTexture("delete"):IsMouseOver() then
-		self:_onOperationDeletedHandler(moduleName, operationName)
+		self:_SendActionScript("OnOperationDeleted", moduleName, operationName)
 	else
 		self:SetSelectedOperation(moduleName, operationName)
 	end
@@ -252,6 +232,7 @@ end
 
 function OperationTree.__private:_SplitOperationKey(data)
 	local moduleName, operationName = strmatch(data, "([^"..DATA_SEP.."]+)"..DATA_SEP.."?(.*)")
+	assert(moduleName and operationName)
 	operationName = operationName ~= "" and operationName or nil
 	return moduleName, operationName
 end

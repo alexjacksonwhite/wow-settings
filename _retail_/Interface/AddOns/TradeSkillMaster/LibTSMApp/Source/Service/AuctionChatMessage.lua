@@ -8,20 +8,22 @@ local LibTSMApp = select(2, ...).LibTSMApp
 local L = LibTSMApp.Locale.GetTable()
 local AuctionChatMessage = LibTSMApp:Init("Service.AuctionChatMessage")
 local AddonSettings = LibTSMApp:Include("Service.AddonSettings")
-local TempTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.TempTable")
+local Table = LibTSMApp:From("LibTSMUtil"):Include("Lua.Table")
 local Money = LibTSMApp:From("LibTSMUtil"):Include("UI.Money")
 local AuctionHouse = LibTSMApp:From("LibTSMWoW"):Include("API.AuctionHouse")
 local ChatFrame = LibTSMApp:From("LibTSMWoW"):Include("API.ChatFrame")
 local SoundAlert = LibTSMApp:From("LibTSMWoW"):Include("UI.SoundAlert")
-local ClientInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.ClientInfo")
-local Lifecycle = LibTSMApp:From("LibTSMWoW"):Include("Util.Lifecycle")
 local Auction = LibTSMApp:From("LibTSMService"):Include("Auction")
 local ItemInfo = LibTSMApp:From("LibTSMService"):Include("Item.ItemInfo")
 local ChatMessage = LibTSMApp:From("LibTSMService"):Include("UI.ChatMessage")
 local Theme = LibTSMApp:From("LibTSMService"):Include("UI.Theme")
+local Lifecycle = LibTSMApp:From("LibTSMService"):Include("Util.Lifecycle")
+local ItemString = LibTSMApp:From("LibTSMTypes"):Include("Item.ItemString")
 local private = {
 	settings = nil,
 	prevLineId = nil,
+	freeTablesTemp = {},
+	nameTemp = {},
 }
 
 
@@ -30,25 +32,24 @@ local private = {
 -- Module Loading
 -- ============================================================================
 
-AuctionChatMessage:OnModuleLoad(function()
-	AddonSettings.RegisterOnLoad("Service.AuctionChatMessage", function(db)
-		private.settings = db:NewView()
-			:AddKey("char", "internalData", "auctionPrices")
-			:AddKey("char", "internalData", "auctionMessages")
-			:AddKey("global", "coreOptions", "auctionSaleSound")
+AddonSettings.RegisterOnLoad(AuctionChatMessage, function(db)
+	private.settings = db:NewView("AuctionChatMessageSettings")
+		:AddKey("char", "internalData", "auctionPrices")
+		:AddKey("char", "internalData", "auctionMessages")
+		:AddKey("global", "coreOptions", "auctionSaleSound")
+		:Commit()
 
-		Auction.RegisterThrottledIndexCallback(private.HandleThrottledAuctionsUpdate)
+	Auction.RegisterThrottledIndexCallback(private.HandleThrottledAuctionsUpdate)
 
-		-- Setup enhanced sale / buy messages
-		if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-			AuctionHouse.RegisterNotificationCallback(private.HandleNotification)
-		else
-			ChatFrame.AddMessageFilter(private.FilterSystemMsg)
-			-- Setup auction created / cancelled filtering
-			-- NOTE: This is delayed until the game is loaded to avoid taint issues
-			Lifecycle.RegisterCallback(private.HandleLogin, Lifecycle.EVENT.LOGIN)
-		end
-	end)
+	-- Setup enhanced sale / buy messages
+	if LibTSMApp.IsVanillaClassic() or LibTSMApp.IsBCClassic() then
+		ChatFrame.AddMessageFilter(private.FilterSystemMsg)
+		-- Setup auction created / cancelled filtering
+		-- NOTE: This is delayed until the game is loaded to avoid taint issues
+		Lifecycle.RegisterCallback(private.HandleLogin, Lifecycle.EVENT.LOGIN)
+	else
+		AuctionHouse.RegisterNotificationCallback(private.HandleNotification)
+	end
 end)
 
 
@@ -63,46 +64,39 @@ function private.HandleLogin()
 end
 
 function private.HandleThrottledAuctionsUpdate()
-	local INVALID_STACK_SIZE = -1
 	-- Recycle tables from private.settings.auctionPrices if we can so we're not creating a ton of garbage
-	local freeTables = TempTable.Acquire()
+	assert(not next(private.freeTablesTemp))
 	for _, tbl in pairs(private.settings.auctionPrices) do
-		wipe(tbl)
-		tinsert(freeTables, tbl)
+		Table.WipeAndDeallocate(tbl)
+		tinsert(private.freeTablesTemp, tbl)
 	end
 	wipe(private.settings.auctionPrices)
 	wipe(private.settings.auctionMessages)
-	local auctionPrices = TempTable.Acquire()
-	local auctionStackSizes = TempTable.Acquire()
+	assert(not next(private.nameTemp))
 	local query = Auction.NewIndexQuery()
-		:Select("itemLink", "stackSize", "buyout", "isSold")
+		:AutoRelease()
 		:Equal("isSold", false)
 		:GreaterThan("buyout", 0)
 		:OrderBy("index", true)
-	for _, link, stackSize, buyout, isSold in query:IteratorAndRelease() do
-		if buyout > 0 and not isSold then
-			auctionPrices[link] = auctionPrices[link] or tremove(freeTables) or {}
-			if stackSize ~= auctionStackSizes[link] then
-				auctionStackSizes[link] = stackSize
-			end
-			tinsert(auctionPrices[link], buyout)
-		end
-	end
-	for link, prices in pairs(auctionPrices) do
-		local name = ItemInfo.GetName(link)
-		if auctionStackSizes[link] ~= INVALID_STACK_SIZE then
-			sort(prices)
-			private.settings.auctionPrices[link] = prices
-			if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-				private.settings.auctionMessages[name] = link
-			else
-				private.settings.auctionMessages[AuctionHouse.GetPurchaseMessage(name)] = link
+	for _, link, buyout in query:Iterator("itemLink", "buyout") do
+		if not private.nameTemp[link] then
+			local name = ItemInfo.GetName(link) or false
+			private.nameTemp[link] = name
+			if name then
+				local msg = (LibTSMApp.IsVanillaClassic() or LibTSMApp.IsBCClassic()) and AuctionHouse.GetSoldMessage(name) or name
+				private.settings.auctionMessages[msg] = link
 			end
 		end
+		if private.nameTemp[link] then
+			private.settings.auctionPrices[link] = private.settings.auctionPrices[link] or tremove(private.freeTablesTemp) or {}
+			tinsert(private.settings.auctionPrices[link], buyout)
+		end
 	end
-	TempTable.Release(freeTables)
-	TempTable.Release(auctionPrices)
-	TempTable.Release(auctionStackSizes)
+	for _, prices in pairs(private.settings.auctionPrices) do
+		sort(prices)
+	end
+	wipe(private.freeTablesTemp)
+	Table.WipeAndDeallocate(private.nameTemp)
 end
 
 function private.FilterSystemMsg(_, _, msg, ...)
@@ -132,7 +126,7 @@ end
 function private.GetLastPurchase()
 	local link, name, quantity, buyout = AuctionHouse.GetLastPurchase()
 	if type(link) == "number" then
-		link = ItemInfo.GetLink("i:"..link)
+		link = ItemInfo.GetLink(ItemString.FromItemId(link))
 	end
 	if not link then
 		return nil, nil, nil, nil
@@ -184,7 +178,7 @@ end
 
 function private.GetAuctionWonMessage(forceQuantity)
 	local link, _, quantity, buyout = private.GetLastPurchase()
-	if not link then
+	if not link or not buyout then
 		return nil
 	end
 	return format(L["You won an auction for %sx%d for %s"], link, forceQuantity or quantity, Money.ToStringForAH(buyout, "|cffffffff"))

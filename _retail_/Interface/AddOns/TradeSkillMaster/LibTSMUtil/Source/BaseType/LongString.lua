@@ -1,12 +1,30 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local LongString = LibTSMUtil:Init("BaseType.LongString")
-local String = LibTSMUtil:Include("Lua.String")
+local Encoder = LibTSMUtil:IncludeClassType("Encoder")
+local private = {
+	encoder = nil
+}
+local MAX_STRING_LENGTH = 100000
+
+---@alias EncodedLongString string[]&{compressed: true}
+
+
+
+-- ============================================================================
+-- Module Loading
+-- ============================================================================
+
+LongString:OnModuleLoad(function()
+	private.encoder = Encoder.Create()
+		:SetEncodingType("BASE64")
+		:SetSerializationType("NONE")
+end)
 
 
 
@@ -14,41 +32,35 @@ local String = LibTSMUtil:Include("Lua.String")
 -- Module Functions
 -- ============================================================================
 
----Encodes a long list of values into a string or array of strings as needed.
----@param values string[] The values to encode
----@param sep string The separator to use
----@param maxValues number The maximum values to encode into a single array entry
----@return string|string[]
-function LongString.Encode(values, sep, maxValues)
-	assert(type(values) == "table" and #sep == 1)
-	if #values == 0 then
-		return nil
-	elseif #values <= maxValues then
-		return table.concat(values, sep)
-	else
-		local result = {}
-		for i = 1, #values, maxValues do
-			local endIndex = min(i + maxValues - 1, #values)
-			tinsert(result, table.concat(values, sep, i, endIndex))
-		end
-		return result
+---Encodes a long string into a value which is safe to store in WoW's SV file.
+---@param str string The string to encode
+---@return EncodedLongString
+function LongString.Encode(str)
+	assert(type(str) == "string")
+	str = private.encoder:Serialize(str)
+	local len = #str
+	local index = 1
+	local result = { compressed = true }
+	while index <= len do
+		local partLen = min(len - index + 1, MAX_STRING_LENGTH)
+		local part = strsub(str, index, index + partLen - 1)
+		tinsert(result, part)
+		index = index + partLen
 	end
+	return result
 end
 
----Decodes a previously-encoded string or array of strings into the raw values.
----@param value string|string[] The encoded values
----@param sep string The separator to use
----@return string[]
-function LongString.Decode(value, sep)
-	local result = {}
-	if type(value) == "string" then
-		String.SafeSplit(value, sep, result)
-	elseif type(value) == "table" then
-		for _, part in ipairs(value) do
-			String.SafeSplit(part, sep, result)
+---Decodes a previously-encoded value back into a long string.
+---@param value EncodedLongString The value to decode
+---@return string
+function LongString.Decode(value)
+	local result = table.concat(value)
+	if value.compressed then
+		local success = nil
+		success, result = private.encoder:Deserialize(result)
+		if not success then
+			return ""
 		end
-	else
-		assert(value == nil)
 	end
 	return result
 end

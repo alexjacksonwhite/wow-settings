@@ -1,11 +1,11 @@
--- Part 4 of the Aura Designer editor, split from Options.lua.
--- Aliases of objects the first part created; they add no state.
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 local L = DF.L
 local GUI = DF.GUI
@@ -17,16 +17,19 @@ local C_BORDER = GUI.Colors.border
 local C_HOVER = GUI.Colors.hover
 local C_TEXT = GUI.Colors.text
 local C_TEXT_DIM = GUI.Colors.textDim
--- The editor's "configured, but this will not render" amber (GUI.Colors.notice).
+
 local C_NOTICE = GUI.Colors.notice
 local OPTS = P.OPTS
 local GetAuraDesignerDB = P.GetAuraDesignerDB
 local GetThemeColor = P.GetThemeColor
+
 local ApplyBackdrop = P.ApplyBackdrop
 local CreateCardShell = P.CreateCardShell
 local ShowBuffCoexistPopup = P.ShowBuffCoexistPopup
 local ResolveSpec = P.ResolveSpec
 local IsOtherTab = P.IsOtherTab
+local IsPIHelperTab = P.IsPIHelperTab
+local ShowsOthersOnly = P.ShowsOthersOnly
 local IsDebuffTab = P.IsDebuffTab
 local CurrentAuraPool = P.CurrentAuraPool
 local PoolKeyPrefix = P.PoolKeyPrefix
@@ -72,11 +75,2006 @@ local RefreshPlacedIndicators = P.RefreshPlacedIndicators
 local RefreshPreviewEffects = P.RefreshPreviewEffects
 local BuildTypeContent = P.BuildTypeContent
 
--- ============================================================
--- GLOBAL VIEW (used by Global tab)
--- ============================================================
 
--- Hardcoded fallbacks for global defaults (used when profile is missing new keys)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local PIH_K = {}
+PIH_K.FILTERS  = {
+    cooldowns  = "Power Infusion Helper",
+    amplifiers = "Power Infusion Helper (amplifiers)",
+    infused    = "Power Infusion Helper (infused)",
+
+
+
+
+
+    racials    = "Power Infusion Helper (racials)",
+}
+
+PIH_K.PI_SPELL_ID  = 10060
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.RACIAL_IDS  = {
+    273104,
+    274739,
+    20572,
+    26297,
+}
+
+PIH_K.SEED  = {
+    cooldowns  = { "offensiveCooldowns" },
+    amplifiers = { potions = "consumables", trinkets = "trinketsItems" },
+}
+
+
+
+
+
+
+PIH_K.EXCLUDE  = {
+
+
+
+    [442204] = true,
+
+
+    [325153] = true,
+
+
+    [1234189] = true,
+
+
+
+
+
+
+
+
+    [202770] = true,
+    [357210] = true,
+    [204066] = true,
+}
+
+
+
+
+PIH_K.EXTRA_IDS  = {
+    31884,
+}
+
+
+
+local function pihSeedRecords()
+    local R = DF.FilterRegistry
+    local out, seen = {}, {}
+    for _, catKey in ipairs(PIH_K.SEED.cooldowns) do
+        for _, rec in ipairs((R and R.ByCategory and R.ByCategory[catKey]) or {}) do
+            if rec.id and not PIH_K.EXCLUDE[rec.id] and not seen[rec.id] then
+                seen[rec.id] = true
+                out[#out + 1] = rec
+            end
+        end
+    end
+    for _, id in ipairs(PIH_K.EXTRA_IDS) do
+        local rec = R and R.ByID and R.ByID[id]
+        if rec and rec.id and not seen[rec.id] then
+            seen[rec.id] = true
+            out[#out + 1] = rec
+        end
+    end
+    return out
+end
+
+
+
+
+
+
+
+local function pihSeedIDs()
+    local out = {}
+    for _, rec in ipairs(pihSeedRecords()) do out[#out + 1] = rec.id end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.SIGNALS  = {
+    burst   = { surface = "border", color = { 1.00, 0.82, 0.25 }, list = "cooldowns" },
+    infused = { surface = "icon",   color = { 0.55, 0.35, 0.95 }, list = "infused"   },
+}
+
+
+
+
+
+
+
+
+
+local function pihColorKey(surface)
+    return (surface == "border") and "BorderColor" or "color"
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihLabel(key, cfg)
+    if key == "infused" then return L["PI Helper — Already has active Power Infusion"] end
+    if key ~= "burst" then return nil end
+    if type(cfg) == "table" and cfg.type == "icon" then
+        return cfg.staticSpellID and L["PI Helper — PI Icon"] or L["PI Helper — Icon"]
+    end
+    return L["PI Helper"]
+end
+
+
+
+P.PIH_SignalLabel = pihLabel
+
+local function pihFilterIdByName(name)
+    local R = DF.FilterRegistry
+    if not (R and R.ReadStore) then return nil end
+    local store = R:ReadStore()
+    for id, f in pairs((store and store.customFilters) or {}) do
+        if f and f.name == name then return id end
+    end
+    return nil
+end
+
+
+
+
+
+
+
+local function pihEnsureFilter(name, presetKeys, extraIDs, wipeFirst)
+    local R = DF.FilterRegistry
+    if not (R and R.CreateCustomFilter) then return nil end
+    local existing = pihFilterIdByName(name)
+    local id = existing or R:CreateCustomFilter(name)
+    if not id then return nil end
+    if wipeFirst then
+        local f = R:GetCustomFilter(id)
+        if f then f.spells, f.rawIDs = {}, {} end
+    end
+
+
+
+    if (not existing) or wipeFirst then
+        for _, catKey in ipairs(presetKeys or {}) do
+            local recs = R.ByCategory and R.ByCategory[catKey]
+            for _, rec in ipairs(recs or {}) do R:AddSpellToCustom(id, rec.id) end
+        end
+        for _, sid in ipairs(extraIDs or {}) do R:AddSpellToCustom(id, sid) end
+    end
+
+
+
+
+
+
+
+
+
+
+    do
+        local defaults = {}
+        for _, catKey in ipairs(presetKeys or {}) do
+            for _, rec in ipairs((R.ByCategory and R.ByCategory[catKey]) or {}) do
+                defaults[#defaults + 1] = rec.id
+            end
+        end
+        for _, sid in ipairs(extraIDs or {}) do defaults[#defaults + 1] = sid end
+        if R.SetCuratedDefaults then R:SetCuratedDefaults(id, defaults) end
+    end
+    return id
+end
+
+
+
+
+
+
+
+
+
+local function pihEnsureRacialFilter()
+    return pihEnsureFilter(PIH_K.FILTERS.racials, nil, PIH_K.RACIAL_IDS)
+end
+
+
+
+
+
+
+
+
+
+local function pihCustomFilterIDs(cfId, everything)
+    local R = DF.FilterRegistry
+    local f = cfId and R and R.GetCustomFilter and R:GetCustomFilter(cfId)
+    if not f then return nil end
+    local out = {}
+    for _, bucket in ipairs({ f.spells, f.rawIDs }) do
+        for sid in pairs(bucket or {}) do
+            if everything or not R.IsCustomSpellEnabled or R:IsCustomSpellEnabled(cfId, sid) then
+                out[#out + 1] = sid
+            end
+        end
+    end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihOtherPoolRead()
+    local adDB = GetAuraDesignerDB()
+    local pool = adDB and adDB.otherAuras
+    return (type(pool) == "table") and pool or nil
+end
+
+local function pihOtherPoolWrite()
+    return P.GetOtherAuras and P.GetOtherAuras() or nil
+end
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.RANK  = {
+    border = 1, healthbar = 2, background = 3, nametext = 4, healthtext = 5,
+    icon = 6, square = 7, bar = 8,
+}
+local function pihSurfaceRank(typeKey) return PIH_K.RANK[typeKey] or 99 end
+
+local function pihFoundAll()
+    local out = {}
+    local pool = pihOtherPoolRead()
+    if type(pool) ~= "table" then return out end
+    local keys = P.FRAME_LEVEL_TYPE_KEYS or {}
+    for auraName, auraCfg in pairs(pool) do
+        if type(auraCfg) == "table" then
+            for _, typeKey in ipairs(keys) do
+                local cfg = auraCfg[typeKey]
+                if type(cfg) == "table" and cfg.pihSignal then
+                    local l = out[cfg.pihSignal] or {}
+                    l[#l + 1] = { auraName = auraName, typeKey = typeKey, cfg = cfg }
+                    out[cfg.pihSignal] = l
+                end
+            end
+            for _, inst in ipairs(auraCfg.indicators or {}) do
+                if type(inst) == "table" and inst.pihSignal then
+                    local l = out[inst.pihSignal] or {}
+                    l[#l + 1] = { auraName = auraName, typeKey = inst.type,
+                                  cfg = inst, indicatorID = inst.id }
+                    out[inst.pihSignal] = l
+                end
+            end
+        end
+    end
+    for _, l in pairs(out) do
+        table.sort(l, function(a, b) return pihSurfaceRank(a.typeKey) < pihSurfaceRank(b.typeKey) end)
+    end
+    return out
+end
+
+local function pihFound()
+    local out = {}
+    local pool = pihOtherPoolRead()
+    if type(pool) ~= "table" then return out end
+    local keys = P.FRAME_LEVEL_TYPE_KEYS or {}
+    for auraName, auraCfg in pairs(pool) do
+        if type(auraCfg) == "table" then
+            for _, typeKey in ipairs(keys) do
+                local cfg = auraCfg[typeKey]
+                if type(cfg) == "table" and cfg.pihSignal then
+                    out[cfg.pihSignal] = { auraName = auraName, typeKey = typeKey, cfg = cfg }
+                end
+            end
+
+
+
+            for _, inst in ipairs(auraCfg.indicators or {}) do
+                if type(inst) == "table" and inst.pihSignal then
+                    out[inst.pihSignal] = { auraName = auraName, typeKey = inst.type,
+                                            cfg = inst, indicatorID = inst.id }
+                end
+            end
+        end
+    end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihAllGroupStores(adDB)
+    local out = {}
+    if type(adDB.otherLayoutGroups) == "table" then out[#out + 1] = adDB.otherLayoutGroups end
+    local lg = adDB.layoutGroups
+    if type(lg) == "table" then
+
+
+
+        if type(lg[1]) == "table" and lg[1].id then
+            out[#out + 1] = lg
+        else
+            for _, arr in pairs(lg) do
+                if type(arr) == "table" then out[#out + 1] = arr end
+            end
+        end
+    end
+    return out
+end
+
+local function pihAllAuraPools(adDB)
+    local out = {}
+    if type(adDB.otherAuras) == "table" then out[#out + 1] = adDB.otherAuras end
+    if type(adDB.auras) == "table" then
+
+        for _, poolT in pairs(adDB.auras) do
+            if type(poolT) == "table" then out[#out + 1] = poolT end
+        end
+    end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function S.PIH_PreviewPool()
+    local out = {}
+    local pool = pihOtherPoolRead()
+    if type(pool) ~= "table" then return out end
+    local keys = P.FRAME_LEVEL_TYPE_KEYS or {}
+    for auraName, auraCfg in pairs(pool) do
+        if type(auraCfg) == "table" then
+            local mine = false
+            for _, typeKey in ipairs(keys) do
+                local cfg = auraCfg[typeKey]
+                if type(cfg) == "table" and cfg.pihSignal then mine = true break end
+            end
+            if not mine then
+                for _, inst in ipairs(auraCfg.indicators or {}) do
+                    if type(inst) == "table" and inst.pihSignal then mine = true break end
+                end
+            end
+            if mine then out[auraName] = auraCfg end
+        end
+    end
+    return out
+end
+
+
+
+function P.PIH_Exists()
+    return next(pihFound()) ~= nil
+end
+
+
+
+
+
+
+
+
+function P.PIH_Settings()
+    local adDB = GetAuraDesignerDB()
+    if not adDB then return {} end
+
+
+
+    adDB.pihelper = adDB.pihelper or
+        { roles = { TANK = true, HEALER = true }, gateEnabled = true }
+    adDB.pihelper.roles = adDB.pihelper.roles or {}
+    return adDB.pihelper
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_IsEnabled()
+    local s = P.PIH_Settings()
+    if s.enabled == nil then s.enabled = P.PIH_Exists() end
+    return s.enabled and true or false
+end
+
+function P.PIH_Apply()
+    local s = P.PIH_Settings()
+    if DF.AuraContainer and DF.AuraContainer.SetHelperExcludedRoles then
+        local any = false
+        for _ in pairs(s.roles or {}) do any = true break end
+        DF.AuraContainer.SetHelperExcludedRoles(any and s.roles or nil)
+    end
+
+
+
+
+
+
+
+
+
+
+
+    if DF.AuraContainer and DF.AuraContainer.SetHelperAllowedPlayers then
+        local map
+        if s.playersOn ~= false then
+            for _, fullName in ipairs(s.players or {}) do
+                if type(fullName) == "string" and fullName ~= "" then
+                    map = map or {}
+                    map[fullName] = true
+                end
+            end
+        end
+        DF.AuraContainer.SetHelperAllowedPlayers(map)
+    end
+    local Engine = DF.AuraDesigner and DF.AuraDesigner.Engine
+
+
+
+
+    if Engine and Engine.PIH_SetCombatOnly then Engine:PIH_SetCombatOnly(s.combatOnly == true) end
+
+    if Engine and Engine.PIH_SetGateEnabled then Engine:PIH_SetGateEnabled(s.gateEnabled ~= false) end
+
+
+
+    if Engine and Engine.PIH_SetEnabled then Engine:PIH_SetEnabled(P.PIH_IsEnabled()) end
+
+
+    if P.PIH_ApplySound then P.PIH_ApplySound() end
+
+    if Engine and Engine.PIH_SyncWatcher then Engine:PIH_SyncWatcher() end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihRefresh()
+
+
+
+
+
+
+
+
+    if not P.PIH_Exists() then
+        local E2 = DF.AuraDesigner and DF.AuraDesigner.Engine
+        if E2 and E2.PIH_ApplySaved then E2:PIH_ApplySaved() end
+    end
+    if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+    if DF.UpdateAllFrames then DF:UpdateAllFrames() end
+    local Engine = DF.AuraDesigner and DF.AuraDesigner.Engine
+    if Engine and Engine.ForceRefreshAllFrames then Engine:ForceRefreshAllFrames() end
+
+
+
+
+    if RefreshPlacedIndicators then RefreshPlacedIndicators() end
+    if RefreshPreviewEffects then RefreshPreviewEffects() end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihAmplifierIDs(s, everything)
+    local R = DF.FilterRegistry
+    local out = {}
+
+
+
+
+
+
+    local function addCat(catKey)
+        for _, rec in ipairs((R and R.ByCategory and R.ByCategory[catKey]) or {}) do
+            if rec.id and (everything or not R.IsSpellEnabled
+                or R:IsSpellEnabled(catKey, rec)) then
+                out[#out + 1] = rec.id
+            end
+        end
+    end
+    if s.potions  then addCat(PIH_K.SEED.amplifiers.potions)  end
+    if s.trinkets then addCat(PIH_K.SEED.amplifiers.trinkets) end
+    if s.racials  then
+
+
+
+
+
+        local rids = pihCustomFilterIDs(pihFilterIdByName(PIH_K.FILTERS.racials), everything)
+        for _, id in ipairs(rids or PIH_K.RACIAL_IDS) do out[#out + 1] = id end
+    end
+    return out
+end
+
+PIH_K.ALL_AMPLIFIERS  = { potions = true, trinkets = true, racials = true }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+P.PIH_PI_SPELL_ID = PIH_K.PI_SPELL_ID
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_SourceIDs(key)
+    if key == "cooldowns" then return pihSeedIDs() end
+    local one = { trinkets = false, potions = false, racials = false }
+    one[key] = true
+    return pihAmplifierIDs(one, true)
+end
+
+
+
+
+
+function P.PIH_IconSourceOn(rec, key)
+    if not P.PIH_IconSourceAvailable(key) then return false end
+    local ids = P.PIH_SourceIDs(key)
+    if not ids[1] then return false end
+    local m = type(rec) == "table" and rec.mutedSpellIDs
+    if type(m) ~= "table" then return true end
+    for _, id in ipairs(ids) do
+        if not m[id] then return true end
+    end
+    return false
+end
+
+
+
+function P.PIH_IconSourceAvailable(key)
+    if key == "cooldowns" then return true end
+    return P.PIH_Settings()[key] == true
+end
+
+function P.PIH_SetIconSourceOn(rec, key, on)
+    if type(rec) ~= "table" then return end
+    local ids = P.PIH_SourceIDs(key)
+    if on then
+        if type(rec.mutedSpellIDs) == "table" then
+            for _, id in ipairs(ids) do rec.mutedSpellIDs[id] = nil end
+
+
+            if not next(rec.mutedSpellIDs) then rec.mutedSpellIDs = nil end
+        end
+    else
+        rec.mutedSpellIDs = rec.mutedSpellIDs or {}
+        for _, id in ipairs(ids) do rec.mutedSpellIDs[id] = true end
+    end
+    pihRefresh()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_SetIconShowsAura(rec, on)
+    if type(rec) ~= "table" then return end
+
+
+
+    if on then
+        rec.staticSpellID = nil
+    else
+        rec.staticSpellID = PIH_K.PI_SPELL_ID
+    end
+    pihRefresh()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihSyncTriggerExtras(s)
+    local R = DF.FilterRegistry
+    if not R then return end
+    local id = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    local f = id and R.GetCustomFilter and R:GetCustomFilter(id)
+    if not f then return end
+    local presets, customs = {}, {}
+    if s.trinkets then presets[PIH_K.SEED.amplifiers.trinkets] = true end
+    if s.potions  then presets[PIH_K.SEED.amplifiers.potions]  = true end
+    if s.racials  then
+        local rid = pihFilterIdByName(PIH_K.FILTERS.racials)
+
+
+
+
+        if rid then customs[rid] = true end
+    end
+
+
+    local want = (next(presets) or next(customs))
+        and { presets = presets, customs = customs } or nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function sameSet(a, b)
+        for k in pairs(a or {}) do if not (b and b[k]) then return false end end
+        for k in pairs(b or {}) do if not (a and a[k]) then return false end end
+        return true
+    end
+    local had = f.includes
+    local changed = (had == nil) ~= (want == nil)
+        or (had and want and not (sameSet(had.presets, want.presets)
+                                  and sameSet(had.customs, want.customs)))
+    f.includes = want
+    if changed and DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+end
+
+local function pihCreateSignal(key, surfaceOverride, showsAura)
+    local def = PIH_K.SIGNALS[key]
+    if not def then return false, "no such signal" end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local existing = pihFoundAll()[key]
+    if surfaceOverride then
+        for _, hit in ipairs(existing or {}) do
+            if hit.typeKey == surfaceOverride then
+                if surfaceOverride ~= "icon" then return true, "already on" end
+
+
+                local pinned = (type(hit.cfg) == "table") and hit.cfg.staticSpellID ~= nil
+                if pinned == (not showsAura) then return true, "already on" end
+            end
+        end
+    elseif existing and existing[1] then
+        return true, "already on"
+    end
+
+    local s = P.PIH_Settings()
+
+
+
+    local tgt = surfaceOverride or def.surface
+
+    local cdId = pihEnsureFilter(PIH_K.FILTERS.cooldowns, nil, pihSeedIDs())
+    if not cdId then return false, "could not build the cooldown list" end
+
+
+
+    pihEnsureRacialFilter()
+
+
+
+
+    s.cooldownFilterID = cdId
+
+
+
+
+
+
+    pihSyncTriggerExtras(s)
+    local cdRef = DF:MakeADFilterRef("custom", cdId)
+    if not cdRef then return false, "could not name the cooldown list" end
+
+    local ref = cdRef
+    if def.list == "infused" then
+        local infId = pihEnsureFilter(PIH_K.FILTERS.infused, nil, { PIH_K.PI_SPELL_ID })
+        if not infId then return false, "could not build the infused list" end
+        ref = DF:MakeADFilterRef("custom", infId)
+        if not ref then return false, "could not name the infused list" end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if tgt == "icon" or tgt == "square" or tgt == "bar" then
+
+
+        local siblings = 0
+        if tgt == "icon" then
+            for _, hit in ipairs(pihFoundAll()[key] or {}) do
+                if hit.typeKey == "icon" then siblings = siblings + 1 end
+            end
+        end
+        local inst = CreateIndicatorInstance and CreateIndicatorInstance(ref, tgt)
+        if not inst then return false, "could not create the indicator" end
+        inst.pihSignal = key
+
+
+
+
+        inst.othersOnly = (key ~= "infused") or nil
+
+        if tgt == "square" or tgt == "bar" then
+            inst.color = { r = def.color[1], g = def.color[2], b = def.color[3], a = 1 }
+        end
+
+
+
+
+
+
+
+
+
+
+
+        if tgt == "icon" then
+            inst.staticSpellID = (not showsAura) and PIH_K.PI_SPELL_ID or nil
+        end
+
+
+
+
+
+
+        if siblings > 0 then
+            local step = ((TYPE_DEFAULTS and TYPE_DEFAULTS.icon and TYPE_DEFAULTS.icon.size)
+                or 24) + 2
+            local a = inst.anchor or ""
+            inst.offsetX = (inst.offsetX or 0)
+                + (a:find("RIGHT") and -step or step) * siblings
+        end
+
+
+
+
+
+
+        inst.showStacks = false
+
+
+
+
+
+
+
+
+
+        if key == "infused" then inst.anchor = "TOPRIGHT" end
+        return true
+    end
+
+
+
+
+    local pool = pihOtherPoolRead()
+    local occupant = pool and pool[ref] and pool[ref][tgt]
+    if type(occupant) == "table" and occupant.pihSignal and occupant.pihSignal ~= key then
+        return false, "that surface is already taken by another signal"
+    end
+
+    local cfg = EnsureTypeConfig(ref, tgt, pihOtherPoolWrite())
+    if not cfg then return false, "could not create the effect" end
+
+    cfg.pihSignal = key
+    cfg[pihColorKey(tgt)] = { r = def.color[1], g = def.color[2], b = def.color[3], a = 1 }
+
+
+
+    if tgt == "healthbar" then cfg.mode = "Tint" end
+
+
+
+
+
+
+
+    cfg.othersOnly = (key ~= "infused") or nil
+    cfg.enabled = true
+
+
+    cfg.conditions = nil
+    return true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihPurgeStrayMarks()
+    local adDB = GetAuraDesignerDB()
+    if type(adDB) ~= "table" then return 0, 0 end
+    local groups, effects = 0, 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local keepGroup = P.PIH_IconGroup and P.PIH_IconGroup() or nil
+    for _, store in ipairs(pihAllGroupStores(adDB)) do
+        for i = #store, 1, -1 do
+            local g = store[i]
+            if type(g) == "table" and g.pihSignal and g ~= keepGroup then
+                table.remove(store, i)
+
+
+                if P.ForgetGroupExpandState and g.id then P.ForgetGroupExpandState(g.id) end
+                groups = groups + 1
+            end
+        end
+    end
+
+    local home = adDB.otherAuras
+    for _, poolT in ipairs(pihAllAuraPools(adDB)) do
+        if poolT ~= home then
+            for auraName, auraCfg in pairs(poolT) do
+                if type(auraCfg) == "table" then
+                    for _, typeKey in ipairs(P.FRAME_LEVEL_TYPE_KEYS or {}) do
+                        local cfg = auraCfg[typeKey]
+                        if type(cfg) == "table" and cfg.pihSignal then
+                            auraCfg[typeKey] = nil
+                            effects = effects + 1
+                        end
+                    end
+                    for i = #(auraCfg.indicators or {}), 1, -1 do
+                        local inst = auraCfg.indicators[i]
+                        if type(inst) == "table" and inst.pihSignal then
+                            table.remove(auraCfg.indicators, i)
+                            effects = effects + 1
+                        end
+                    end
+
+
+
+                    if P.AuraHoldsNoEffects and P.AuraHoldsNoEffects(auraCfg) then
+                        poolT[auraName] = nil
+                    end
+                end
+            end
+        end
+    end
+
+    return groups, effects
+end
+
+
+
+
+
+
+
+
+
+
+PIH_K.CONTENDED  = { border = true, nametext = true, healthtext = true }
+
+
+
+
+
+
+
+
+local function pihContends(surface, cfg)
+    if type(cfg) ~= "table" or cfg.enabled == false then return false end
+    if surface == "border" then
+        return cfg.ShowBorder ~= false and cfg.borderMode ~= "custom"
+    end
+    return cfg.color ~= nil and not cfg.showWhenMissing
+end
+
+
+
+
+local function pihPools()
+    local out = {}
+    local adDB = GetAuraDesignerDB()
+    if not adDB then return out end
+    local spec = ResolveSpec and ResolveSpec()
+    local mine = spec and adDB.auras and adDB.auras[spec]
+    if type(mine) == "table" then out[#out + 1] = mine end
+    if type(adDB.otherAuras) == "table" then out[#out + 1] = adDB.otherAuras end
+    return out
+end
+
+
+
+
+local function pihEffectName(auraName, cfg)
+
+    if type(cfg) == "table" and cfg.pihSignal then return pihLabel(cfg.pihSignal) end
+    local named = DF.ADFilterRefDisplayName and DF:ADFilterRefDisplayName(auraName)
+    return named or auraName
+end
+
+
+
+
+
+
+
+
+
+function P.PIH_ClashOn(surface)
+    if not PIH_K.CONTENDED[surface] then return 0, nil end
+    local n, name = 0, nil
+    for _, pool in ipairs(pihPools()) do
+        for auraName, auraCfg in pairs(pool) do
+            if type(auraCfg) == "table" then
+                local cfg = auraCfg[surface]
+                if type(cfg) == "table" and not cfg.pihSignal and pihContends(surface, cfg) then
+                    n = n + 1
+                    if not name then name = pihEffectName(auraName, cfg) end
+                end
+            end
+        end
+    end
+    return n, name
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_ClashText(cfg, surface)
+    if not PIH_K.CONTENDED[surface] then return nil end
+    if not pihContends(surface, cfg) then return nil end
+    local n, name = P.PIH_ClashOn(surface)
+    if n == 0 then return nil end
+    local who = name or L["Another effect"]
+    if n > 1 then who = format(L["%s and %d more"], who, n - 1) end
+    if surface == "border" then
+        return format(
+            L["%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."],
+            who, L["Give this aura its own border"])
+    end
+    return format(
+        L["%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."],
+        who)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihPlace(key, auraName, surface, carried)
+
+
+    if surface == "icon" or surface == "square" or surface == "bar" then
+        local inst = CreateIndicatorInstance and CreateIndicatorInstance(auraName, surface)
+        if not inst then return false end
+        inst.pihSignal  = key
+        inst.othersOnly = (key ~= "infused") or nil
+
+
+        if key == "infused" then inst.anchor = "TOPRIGHT" end
+        if surface == "icon" then inst.staticSpellID = PIH_K.PI_SPELL_ID end
+        if surface == "square" or surface == "bar" then
+
+
+            local c = carried and carried.colour
+            if not c then
+                local d = PIH_K.SIGNALS[key] and PIH_K.SIGNALS[key].color
+                c = d and { r = d[1], g = d[2], b = d[3], a = 1 } or nil
+            end
+            if c then inst.color = { r = c.r, g = c.g, b = c.b, a = c.a or 1 } end
+        end
+        return true
+    end
+    local cfg = EnsureTypeConfig(auraName, surface, pihOtherPoolWrite())
+    if not cfg then return false end
+    cfg.pihSignal  = key
+    cfg.othersOnly = (key ~= "infused") or nil
+    cfg.enabled    = true
+    cfg.conditions = carried and carried.conditions or nil
+
+
+
+
+    local c = carried and carried.colour
+    if not c then
+        local d = PIH_K.SIGNALS[key] and PIH_K.SIGNALS[key].color
+        c = d and { r = d[1], g = d[2], b = d[3], a = 1 } or nil
+    end
+    if c then cfg[pihColorKey(surface)] = { r = c.r, g = c.g, b = c.b, a = c.a or 1 } end
+    if surface == "healthbar" then cfg.mode = "Tint" end
+    return true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_AddSurface(key, surface, showsAura)
+    if not PIH_K.SIGNALS[key] then return false, "no such signal" end
+    if not surface or surface == "none" then return false, "no surface" end
+
+
+
+
+
+    local ok, why = pihCreateSignal(key, surface, showsAura)
+    if ok then P.PIH_Apply() end
+    pihRefresh()
+    return ok, why
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_ReDerive()
+    if P.PIH_Exists() then return end
+    local E = DF.AuraDesigner and DF.AuraDesigner.Engine
+    if E and E.PIH_ApplySaved then E:PIH_ApplySaved() end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.ICON_GROUP_NAME  = "PI Helper — Icons"
+
+function P.PIH_IconGroup()
+    for _, g in ipairs((P.GetOtherLayoutGroups and P.GetOtherLayoutGroups(false)) or {}) do
+        if type(g) == "table" and g.pihSignal then return g end
+    end
+    return nil
+end
+
+
+
+
+
+
+
+function P.PIH_GroupSourceSection(group)
+    return {
+        header  = L["Show"],
+        caption = L["SHOW"],
+        build   = function(env)
+            local place, host = env.place, env.host
+            local defs = {
+                { key = "cooldowns", label = L["Class Cooldowns"] },
+                { key = "trinkets",  label = L["Trinkets"] },
+                { key = "potions",   label = L["Potions"] },
+                { key = "racials",   label = L["Racials"] },
+            }
+            for _, d in ipairs(defs) do
+                local key = d.key
+                local cb = GUI:CreateCheckbox(host, d.label, nil, nil, nil,
+                    function() return P.PIH_GroupSources(group)[key] end,
+                    function(v)
+                        P.PIH_SetGroupSource(group, key, v)
+
+
+                        env.Rebuild()
+                    end)
+                place(cb, 26, { indent = 8 })
+            end
+
+
+
+
+            if P.PIH_GroupFollowsTriggers(group) then
+                local note = GUI:CreateNote(host, L["Following the Triggers tab. Changing one of these stops that."])
+                note.fullRow = true
+                place(note, 34, { indent = 8, stretch = true })
+            else
+                local btn = GUI:CreateButton(host, L["Follow Triggers"], 120, 20, function()
+                    P.PIH_ResetGroupSources(group)
+                    env.Rebuild()
+                end)
+                place(btn, 28, { indent = 8, width = false })
+            end
+        end,
+    }
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_IconGroupSummary(group)
+    local n = P.PIH_WatchedCount and P.PIH_WatchedCount(P.PIH_GroupSources(group)) or 0
+    if P.PIH_GroupFollowsTriggers(group) then
+        return format(L["%d spells, from your Triggers"], n)
+    end
+    return format(L["%d spells"], n)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_GroupSources(g)
+    local st = P.PIH_Settings()
+    local src = type(g) == "table" and g.pihSources or nil
+    if type(src) == "table" then
+        return {
+            cooldowns = src.cooldowns ~= false,
+            trinkets  = src.trinkets  == true,
+            potions   = src.potions   == true,
+            racials   = src.racials   == true,
+        }
+    end
+    return {
+        cooldowns = true,
+        trinkets  = st.trinkets == true,
+        potions   = st.potions  == true,
+        racials   = st.racials  == true,
+    }
+end
+
+function P.PIH_GroupFollowsTriggers(g)
+    return not (type(g) == "table" and type(g.pihSources) == "table")
+end
+
+
+
+local function pihApplyGroupSelection(g)
+    if type(g) ~= "table" then return end
+    local cdId = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    if P.PIH_GroupFollowsTriggers(g) then
+
+        g.filterSelection = { presets = {}, customs = cdId and { [cdId] = true } or {} }
+        return
+    end
+    local s = P.PIH_GroupSources(g)
+    local presets, customs = {}, {}
+    if s.cooldowns and cdId then customs[cdId] = true end
+    if s.trinkets then presets[PIH_K.SEED.amplifiers.trinkets] = true end
+    if s.potions  then presets[PIH_K.SEED.amplifiers.potions]  = true end
+    if s.racials then
+        local rid = pihFilterIdByName(PIH_K.FILTERS.racials)
+        if rid then customs[rid] = true end
+    end
+
+
+    g.filterSelection = { presets = presets, customs = customs, noIncludes = true }
+end
+P.PIH_ApplyGroupSelection = pihApplyGroupSelection
+
+function P.PIH_SetGroupSource(g, key, on)
+    if type(g) ~= "table" then return end
+
+
+    local s = P.PIH_GroupSources(g)
+    s[key] = on and true or false
+    g.pihSources = s
+    pihApplyGroupSelection(g)
+    pihRefresh()
+end
+
+
+
+function P.PIH_ResetGroupSources(g)
+    if type(g) ~= "table" then return end
+    g.pihSources = nil
+    pihApplyGroupSelection(g)
+    pihRefresh()
+end
+
+function P.PIH_AddIconGroup()
+    if P.PIH_IconGroup() then return true end
+    local adDB = GetAuraDesignerDB()
+    if not adDB then return false, "no config" end
+    local cdId = pihEnsureFilter(PIH_K.FILTERS.cooldowns, nil, pihSeedIDs())
+    if not cdId then return false, "could not build the cooldown list" end
+
+
+
+    pihEnsureRacialFilter()
+
+
+    local groups = P.GetOtherLayoutGroups and P.GetOtherLayoutGroups(true)
+    if not groups then return false, "layout groups unavailable" end
+    if not adDB.nextOtherLayoutGroupID then adDB.nextOtherLayoutGroupID = 1 end
+    local id = adDB.nextOtherLayoutGroupID
+    adDB.nextOtherLayoutGroupID = id + 1
+
+
+
+
+
+
+
+
+
+    local g = P.NewLayoutGroupRecord(id, PIH_K.ICON_GROUP_NAME, "filter")
+
+
+    g.pihSignal = "burst"
+
+
+
+    g.othersOnly = true
+
+
+
+    pihApplyGroupSelection(g)
+
+
+
+    g.anchor = "TOPRIGHT"
+    g.growDirection = "LEFT_DOWN"
+    groups[#groups + 1] = g
+    pihRefresh()
+    return true
+end
+
+
+
+
+
+
+
+function P.PIH_IconArtHeld(key)
+    local pinned, dynamic = false, false
+    for _, hit in ipairs(pihFoundAll()[key] or {}) do
+        if hit.typeKey == "icon" and type(hit.cfg) == "table" then
+            if hit.cfg.staticSpellID ~= nil then pinned = true else dynamic = true end
+        end
+    end
+    return pinned, dynamic
+end
+
+
+
+
+function P.PIH_SurfacesOf(key)
+    local out = {}
+    for _, hit in ipairs(pihFoundAll()[key] or {}) do out[#out + 1] = hit.typeKey end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+function P.PIH_ApplySound()
+    local s = P.PIH_Settings()
+    local Engine = DF.AuraDesigner and DF.AuraDesigner.Engine
+    if Engine and Engine.PIH_SetSound then
+        Engine:PIH_SetSound(s.soundOn and s.soundLSMKey or nil)
+    end
+end
+
+function P.PIH_SetSoundOn(on)
+    P.PIH_Settings().soundOn = on and true or nil
+    P.PIH_ApplySound()
+end
+
+
+
+
+
+
+
+
+
+local function pihClassList()
+    local R = DF.FilterRegistry
+    local present = {}
+    for _, rec in ipairs(pihSeedRecords()) do
+        if rec.class and rec.class ~= "ALL" then present[rec.class] = true end
+    end
+    local out = {}
+
+
+
+    for _, token in ipairs((R and R.PickerClassOrder) or {}) do
+        if present[token] then out[#out + 1] = token end
+    end
+
+
+    return out
+end
+P.PIH_ClassList = pihClassList
+
+
+
+
+
+
+function P.PIH_ClassOn(classFile)
+    local R = DF.FilterRegistry
+    local id = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    local f = id and R and R.GetCustomFilter and R:GetCustomFilter(id)
+
+    if not f then return true end
+    for _, rec in ipairs(pihSeedRecords()) do
+        if rec.class == classFile and (f.spells[rec.id] or f.rawIDs[rec.id]) then
+            return true
+        end
+    end
+    return false
+end
+
+
+
+
+local function pihApplyClass(classFile, on)
+    local R = DF.FilterRegistry
+    local id = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    if not (id and R) then return end
+    for _, rec in ipairs(pihSeedRecords()) do
+        if rec.class == classFile then
+            if on then R:AddSpellToCustom(id, rec.id)
+            else R:RemoveSpellFromCustom(id, rec.id) end
+        end
+    end
+end
+
+
+
+
+function P.PIH_SetClassOn(classFile, on)
+    pihApplyClass(classFile, on)
+    pihRefresh()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_SetEnabled(on)
+    local s = P.PIH_Settings()
+    s.enabled = on and true or false
+    if s.enabled and not P.PIH_Exists() then
+        local ok, why = pihCreateSignal("burst")
+        if not ok then
+            DF:DebugWarn("AURADESIGNER", "PIH: could not seed the helper -- %s", tostring(why))
+        end
+    end
+    P.PIH_Apply()
+    pihRefresh()
+    return s.enabled
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_SetRole(role, on)
+    local s = P.PIH_Settings()
+
+
+    s.roles = s.roles or {}
+    s.roles[role] = on and true or nil
+    P.PIH_Apply()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_CooldownCounts()
+    local R = DF.FilterRegistry
+    local id = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    local f = id and R and R.GetCustomFilter and R:GetCustomFilter(id)
+    local ids = pihSeedIDs()
+    if not f then return 0, #ids end
+    local on = 0
+    for _, sid in ipairs(ids) do
+        if (f.spells[sid] or f.rawIDs[sid])
+            and (not R.IsCustomSpellEnabled or R:IsCustomSpellEnabled(id, sid)) then
+            on = on + 1
+        end
+    end
+    return on, #ids
+end
+
+function P.PIH_SetAmplifier(which, on)
+    local s = P.PIH_Settings()
+    s[which] = on and true or false
+    pihSyncTriggerExtras(s)
+    pihRefresh()
+end
+
+function P.PIH_SetGateEnabled(on)
+    P.PIH_Settings().gateEnabled = on and true or false
+    P.PIH_Apply()
+end
+
+
+
+
+
+function P.PIH_SetCombatOnly(on)
+    P.PIH_Settings().combatOnly = on and true or nil
+    P.PIH_Apply()
+end
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_Players()
+    return P.PIH_Settings().players or {}
+end
+
+function P.PIH_SetPlayers(list)
+    local s = P.PIH_Settings()
+    local out
+    for _, fullName in ipairs(list or {}) do
+        if type(fullName) == "string" and fullName ~= "" then
+            out = out or {}
+            out[#out + 1] = fullName
+        end
+    end
+    s.players = out
+    P.PIH_Apply()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_PlayersOn()
+    return P.PIH_Settings().playersOn ~= false
+end
+
+function P.PIH_SetPlayersOn(on)
+
+
+    if on then
+        P.PIH_Settings().playersOn = nil
+    else
+        P.PIH_Settings().playersOn = false
+    end
+    P.PIH_Apply()
+end
+
+
+
+function P.PIH_CooldownFilterID()
+    return pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+end
+
+
+
+function P.PIH_RacialFilterID()
+    return pihFilterIdByName(PIH_K.FILTERS.racials)
+end
+
+
+
+
+
+
+function P.PIH_PresetCounts(catKey)
+    local R = DF.FilterRegistry
+    local recs = (R and R.ByCategory and R.ByCategory[catKey]) or {}
+    local on = 0
+    for _, rec in ipairs(recs) do
+        if not R.IsSpellEnabled or R:IsSpellEnabled(catKey, rec) then on = on + 1 end
+    end
+    return on, #recs
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function P.PIH_WatchedCount(sources)
+    local R = DF.FilterRegistry
+    local s = sources
+    if not s then
+        local st = P.PIH_Settings()
+        s = { cooldowns = true, trinkets = st.trinkets == true,
+              potions = st.potions == true, racials = st.racials == true }
+    end
+    local total = 0
+    local id = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+    if s.cooldowns and id and R and R.CustomFilterCounts then
+        total = R:CustomFilterCounts(id)
+    end
+    if s.trinkets then total = total + P.PIH_PresetCounts(PIH_K.SEED.amplifiers.trinkets) end
+    if s.potions  then total = total + P.PIH_PresetCounts(PIH_K.SEED.amplifiers.potions)  end
+    if s.racials  then total = total + P.PIH_RacialCounts() end
+    return total
+end
+
+
+
+
+function P.PIH_RacialCounts()
+    local R = DF.FilterRegistry
+    local id = pihFilterIdByName(PIH_K.FILTERS.racials)
+    if id and R and R.CustomFilterCounts then
+        local on, total = R:CustomFilterCounts(id)
+        if total > 0 then return on, total end
+    end
+    return #PIH_K.RACIAL_IDS, #PIH_K.RACIAL_IDS
+end
+
+
+
+
+
+
 local GLOBAL_DEFAULTS_FALLBACK = {
     iconSize = 24, iconScale = 1.0,
     showDuration = true, showStacks = true,
@@ -91,32 +2089,106 @@ local GLOBAL_DEFAULTS_FALLBACK = {
     stackColor = {r = 1, g = 1, b = 1, a = 1},
     iconBorderEnabled = true, iconBorderThickness = 1,
     hideSwipe = false, hideIcon = false,
-}
 
-local function BuildGlobalView(parent)
-    local adDB = GetAuraDesignerDB()
-    local rawDefaults = adDB.defaults
-    -- Proxy so every write triggers a full preview rebuild
-    -- (global defaults affect ALL indicators, need full teardown/rebuild)
-    -- Falls back to GLOBAL_DEFAULTS_FALLBACK for keys missing from existing profiles.
-    -- __dfDefaults exposes the fallback table to GUI:CreateColorPicker's Default button.
-    local defaults = setmetatable({ _skipOverrideIndicators = true, __dfDefaults = GLOBAL_DEFAULTS_FALLBACK }, {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    indicatorFrameLevel = 40,
+}
+P.GLOBAL_DEFAULTS_FALLBACK = GLOBAL_DEFAULTS_FALLBACK
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function CreateGlobalDefaultsProxy()
+    local function stored()
+        local adDB = GetAuraDesignerDB()
+        return adDB and adDB.defaults
+    end
+    local function refresh()
+        RefreshPlacedIndicators()
+        RefreshPreviewEffects()
+        RefreshLiveFramesThrottled()
+    end
+    local adapter = {
+        GetDefault = function(k) return GLOBAL_DEFAULTS_FALLBACK[k] end,
+        GetStored  = function(k)
+            local t = stored()
+            if not t then return nil end
+            return rawget(t, k)
+        end,
+        ClearKey = function(k)
+            local t = stored()
+            if not t then return end
+            t[k] = nil
+            refresh()
+        end,
+    }
+
+    return setmetatable({ _skipOverrideIndicators = true,
+                          __dfDefaults = GLOBAL_DEFAULTS_FALLBACK,
+                          __dfDefaultsAdapter = adapter }, {
         __index = function(_, k)
-            local v = rawDefaults[k]
+            local t = stored()
+            local v = t and t[k]
             if v ~= nil then return v end
             return GLOBAL_DEFAULTS_FALLBACK[k]
         end,
         __newindex = function(_, k, v)
-            rawDefaults[k] = v
-            RefreshPlacedIndicators()
-            RefreshPreviewEffects()
-            RefreshLiveFramesThrottled()
+            local t = stored()
+            if not t then return end
+            t[k] = v
+            refresh()
         end,
     })
+end
+P.CreateGlobalDefaultsProxy = CreateGlobalDefaultsProxy
+
+local function BuildGlobalView(parent)
+    local defaults = CreateGlobalDefaultsProxy()
 
     local parentW = parent:GetWidth()
     if parentW < 50 then parentW = 280 end
-    local contentWidth = parentW - 16  -- 8px padding each side
+    local contentWidth = parentW - 16
     local totalHeight = 8
     local widgets = {}
     local function RPL() if S.RefreshPreviewLightweight then S.RefreshPreviewLightweight() end end
@@ -128,25 +2200,34 @@ local function BuildGlobalView(parent)
         totalHeight = totalHeight + (height or 30)
     end
 
+
+
+    local GLOBAL_KIND = {
+        [L["General"]] = "settings", [L["Sound Alerts"]] = "notifications",
+        [L["Duration Text"]] = "text", [L["Stack Text"]] = "text",
+        [L["Import from Buffs Tab"]] = "autopopulate", [L["Standard Buffs"]] = "filters",
+        [L["Actions"]] = "settings",
+    }
     local function AddGroup(header, buildFn)
-        local group = GUI:CreateSettingsGroup(parent, contentWidth - 10)
-        group.padding = 10   -- match the main Options groups' inner padding (airier scale)
-        group:AddWidget(GUI:CreateHeader(parent, header), GUI.RowHeight.sectionHeader)
-        buildFn(group)
-        local h = group:LayoutChildren()
-        AddWidget(group, h)
+        local section, group = P.ADCardSection(parent, header, contentWidth - 10,
+            GLOBAL_KIND[header], "adGlobal:" .. header)
+        AddWidget(section, section.layoutHeight)
+        if section.expanded then
+            buildFn(group)
+            AddWidget(group, P.ADCardFinish(group))
+        end
     end
 
-    -- ── GENERAL ──
+
     AddGroup(L["General"], function(g)
         g:AddWidget(GUI:CreateSlider(parent, L["Default Icon Size"], 8, 64, 1, defaults, "iconSize"), 50)
         g:AddWidget(GUI:CreateSlider(parent, L["Default Scale"], 0.5, 3.0, 0.05, defaults, "iconScale"), 50)
-        -- Both LIVE on the container path: Factory.ResolveDefaults bundles them into the
-        -- per-pass `defs` table, resolveLevel/resolveStrata walk instance -> global default
-        -- (the same chain GLOBAL_DEFAULT_MAP gives the editor proxy, so the two agree), and
-        -- AuraContainer's _applyZOrder sets level and strata from the resolved config.
-        -- Both ship as no-ops -- level 0, strata INHERIT -- so an untouched profile renders
-        -- exactly where it did before they were wired.
+
+
+
+
+
+
         g:AddWidget(GUI:SetFrameLevelTooltip(GUI:CreateSlider(parent, L["Default Frame Level"], 0, 100, 1, defaults, "indicatorFrameLevel")), 50)
         g:AddWidget(GUI:CreateCheckbox(parent, L["Show Duration"], defaults, "showDuration"), 24)
         g:AddWidget(GUI:CreateCheckbox(parent, L["Show Stacks"], defaults, "showStacks"), 24)
@@ -154,11 +2235,11 @@ local function BuildGlobalView(parent)
         g:AddWidget(GUI:CreateCheckbox(parent, L["Hide Icon (Text Only)"], defaults, "hideIcon"), 24)
     end)
 
-    -- ── SOUND ALERTS ──
-    -- Set-once settings, relocated here from the enable banner (§11.6 redesign).
-    -- Storage keys unchanged: soundEnabled (nil/true = on, false = muted) and
-    -- soundChannel (Master default: alerts should stay audible when the player
-    -- mutes Sound Effects/Music to cut combat noise).
+
+
+
+
+
     AddGroup(L["Sound Alerts"], function(g)
         local SOUND_CHANNELS = {
             Master   = L["Master"],
@@ -169,15 +2250,15 @@ local function BuildGlobalView(parent)
             _order   = { "Master", "SFX", "Music", "Ambience", "Dialog" },
         }
         g:AddWidget(GUI:CreateCheckbox(parent, L["Enabled"], nil, nil, nil,
-            function() return GetAuraDesignerDB().soundEnabled ~= false end,   -- customGet
-            function(v)                                                        -- customSet
+            function() return GetAuraDesignerDB().soundEnabled ~= false end,
+            function(v)
                 local adDB = GetAuraDesignerDB()
                 adDB.soundEnabled = v and true or false
-                -- ☠ RE-RECONCILE, don't just write the flag. reconcileSoundNow honours
-                -- soundEnabled, but nothing here asked it to run -- so a mute would not take
-                -- effect until the next UNIT_AURA happened to re-sync each frame, which in a
-                -- quiet moment is never. SyncSound registers/unregisters the native handles,
-                -- which is exactly what muting has to do.
+
+
+
+
+
                 if DF.AuraDesigner.SoundEngine and not adDB.soundEnabled then
                     DF.AuraDesigner.SoundEngine:StopAll()
                 end
@@ -190,11 +2271,11 @@ local function BuildGlobalView(parent)
             end), 24)
         g:AddWidget(GUI:CreateDropdown(parent, L["Channel"], SOUND_CHANNELS,
             nil, nil, nil,
-            function() return (GetAuraDesignerDB().soundChannel) or "Master" end,  -- customGet
-            function(key) GetAuraDesignerDB().soundChannel = key end), 50)         -- customSet
+            function() return (GetAuraDesignerDB().soundChannel) or "Master" end,
+            function(key) GetAuraDesignerDB().soundChannel = key end), 50)
     end)
 
-    -- ── DURATION TEXT ──
+
     AddGroup(L["Duration Text"], function(g)
         g:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], defaults, "durationFont"), 50)
         g:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.1, defaults, "durationScale"), 50)
@@ -223,7 +2304,7 @@ local function BuildGlobalView(parent)
         UpdateHideAboveState()
     end)
 
-    -- ── STACK TEXT ──
+
     AddGroup(L["Stack Text"], function(g)
         g:AddWidget(GUI:CreateFontDropdown(parent, L["Font"], defaults, "stackFont"), 50)
         g:AddWidget(GUI:CreateSlider(parent, L["Scale"], 0.5, 2.0, 0.1, defaults, "stackScale"), 50)
@@ -235,7 +2316,7 @@ local function BuildGlobalView(parent)
         g:AddWidget(GUI:CreateColorPicker(parent, L["Stack Text Color"], defaults, "stackColor", true, RPL, RPL, true), 32)
     end)
 
-    -- ── IMPORT FROM BUFFS TAB ──
+
     AddGroup(L["Import from Buffs Tab"], function(g)
         local descFrame = CreateFrame("Frame", nil, parent)
         descFrame:SetHeight(36)
@@ -248,7 +2329,7 @@ local function BuildGlobalView(parent)
         descText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
         g:AddWidget(descFrame, 36)
 
-        -- Compatibility list
+
         local compatItems = {
             {true,  L["Icon size, scale & border"]},
             {true,  L["Duration & stack display"]},
@@ -263,15 +2344,15 @@ local function BuildGlobalView(parent)
             local lbl = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
             lbl:SetPoint("TOPLEFT", 8, 0)
             if isCompat then
-                lbl:SetText("|TInterface\\AddOns\\DandersFrames\\Media\\Icons\\check:12:12|t  " .. item[2])
+                lbl:SetText("|TInterface\\AddOns\\DandersFrames\\Media\\Icons\\check.png:12:12|t  " .. item[2])
             else
-                lbl:SetText("|TInterface\\AddOns\\DandersFrames\\Media\\Icons\\close:12:12|t  " .. item[2])
+                lbl:SetText("|TInterface\\AddOns\\DandersFrames\\Media\\Icons\\close.png:12:12|t  " .. item[2])
             end
             lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             g:AddWidget(row, 16)
         end
 
-        -- Import button
+
         local importBtn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         DF.GUI:StyleButton(importBtn, { height = 26, text = L["Import Buffs Tab Defaults"] })
         importBtn:SetScript("OnClick", function()
@@ -298,9 +2379,9 @@ local function BuildGlobalView(parent)
         g:AddWidget(importBtn, 32)
     end)
 
-    -- ── STANDARD BUFFS ──
-    -- Replaces the old coexistence banner's "Disable Buffs" shortcut: standard
-    -- buff visibility is Aura Filters' job now, so this just links there.
+
+
+
     AddGroup(L["Standard Buffs"], function(g)
         local descFrame = CreateFrame("Frame", nil, parent)
         descFrame:SetHeight(24)
@@ -325,9 +2406,9 @@ local function BuildGlobalView(parent)
         g:AddWidget(filtersBtn, 28)
     end)
 
-    -- ── ACTIONS ──
+
     AddGroup(L["Actions"], function(g)
-        -- Copy Settings to Other Mode button
+
         local currentMode = (GUI and GUI.SelectedMode) or "party"
         local targetMode = (currentMode == "party") and "raid" or "party"
         local targetLabel = (targetMode == "raid") and L["Raid"] or L["Party"]
@@ -337,12 +2418,12 @@ local function BuildGlobalView(parent)
         copyBtn:SetScript("OnClick", function()
             local srcMode = (GUI and GUI.SelectedMode) or "party"
             local dstMode = (srcMode == "party") and "raid" or "party"
-            -- Copy at the preset level: the source mode's preset content is
-            -- copied INTO the dest mode's preset, in place, so the dest preset
-            -- object identity (and every consumer bound to it) is preserved.
-            -- BASE resolvers: this S.page edits the user's BASE presets — with a
-            -- runtime auto-layout active, the ACTIVE resolver would copy
-            -- from/into the layout's preset instead.
+
+
+
+
+
+
             local source = (DF.GetModeBaseAuraDesigner and DF:GetModeBaseAuraDesigner(srcMode))
                 or (DF.GetModeAuraDesigner and DF:GetModeAuraDesigner(srcMode))
                 or (DF:GetDB(srcMode) and DF:GetDB(srcMode).auraDesigner)
@@ -356,7 +2437,7 @@ local function BuildGlobalView(parent)
                     for k, v in pairs(src) do copy[k] = DeepCopy(v) end
                     return copy
                 end
-                -- Clear stale dest keys the source no longer has, then overwrite.
+
                 for k in pairs(dest) do dest[k] = nil end
                 for k, v in pairs(source) do dest[k] = DeepCopy(v) end
             end
@@ -364,11 +2445,11 @@ local function BuildGlobalView(parent)
         end)
         g:AddWidget(copyBtn, 32)
 
-        -- Reset All button
+
         local resetBtn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         resetBtn:SetHeight(26)
-        -- Persistent-red destructive button via the shared styler, now gated by a
-        -- confirmation (was a one-click wipe).
+
+
         DF.GUI:StyleButton(resetBtn, { height = 26, primary = true, accent = { r = 0.8, g = 0.25, b = 0.25 }, text = L["Reset All Aura Configs"] })
         resetBtn:SetScript("OnClick", function()
             DF:ShowPopupAlert({
@@ -379,7 +2460,7 @@ local function BuildGlobalView(parent)
                         label = L["Reset"],
                         onClick = function()
                             wipe(GetAuraDesignerDB().auras)
-                            -- "Reset ALL" covers the Other Buffs pool too (B2)
+
                             if GetAuraDesignerDB().otherAuras then
                                 wipe(GetAuraDesignerDB().otherAuras)
                             end
@@ -397,90 +2478,79 @@ local function BuildGlobalView(parent)
 
     parent:SetHeight(totalHeight + 10)
 end
+P.BuildGlobalView = BuildGlobalView
 
--- BuildPerAuraView + RefreshRightPanel removed in v4 redesign
--- Per-aura configuration is now done via flat effect cards in the Effects tab
--- (their dummy stubs were unreferenced — reclaimed for the 200-locals ceiling)
 
--- ============================================================
--- ENABLE BANNER
--- ============================================================
+
+
 
 local function CreateEnableBanner(parent)
     local banner = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    -- Two-row layout: row 1 (36px) has Enable toggle (left) + Sync/Copy buttons
-    -- (right); row 2 (32px) is the preset bar (anchored into the banner by the
-    -- S.page build; the spec dropdown moved onto the B2 main tab strip). Sound
-    -- Alerts live on the Global tab (set-once settings).
+
+
+
+
     banner:SetHeight(68)
     banner:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
     banner:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
     GUI:CreatePanelBackdrop(banner, {borderColor = {r = 0.30, g = 0.30, b = 0.30, a = 0.5}})
 
-    -- Subtle divider between the two rows
+
     local rowDivider = banner:CreateTexture(nil, "BACKGROUND")
     rowDivider:SetHeight(1)
     rowDivider:SetPoint("TOPLEFT", banner, "TOPLEFT", 0, -36)
     rowDivider:SetPoint("TOPRIGHT", banner, "TOPRIGHT", 0, -36)
     rowDivider:SetColorTexture(0.25, 0.25, 0.25, 1)
 
-    -- Themed checkbox (matches GUI:CreateCheckbox style)
-    -- Row 1 centre = 18px from top. Banner centre = 34px from top.
-    -- Offset from banner centre to row 1 centre = +16.
+
+
+
     local cb = CreateFrame("CheckButton", nil, banner, "BackdropTemplate")
     cb:SetPoint("LEFT", banner, "LEFT", 10, 16)
     DF.GUI:StyleCheckButton(cb)
 
-    -- ☠ THE ENABLE IS PER-MODE NOW, not a field on the shared template. Reading it off
-    -- the preset made this box show -- and set -- the OTHER mode's value whenever both
-    -- modes pointed at the same template. See DF:IsAuraDesignerEnabledForMode.
+
+
+
     local adDB = GetAuraDesignerDB()
     cb:SetChecked(DF.IsAuraDesignerEnabledForMode and DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")))
 
     cb:SetScript("OnClick", function(self)
         local checked = self:GetChecked()
-        -- ⚠ STILL NIL-GUARDED, THOUGH IT NO LONGER CARRIES THE ENABLE. GetAuraDesignerDB
-        -- can answer nil before the profile DB exists, and a click with no config behind it
-        -- cannot mean anything: the toggle writes through the MODE db now, but the designer
-        -- being switched on still has to exist.
-        -- (This used to say the build above "guards its own read (`adDB and adDB.enabled`)
-        -- and this has to match". That stopped being true when the enable moved to the mode
-        -- -- the build reads DF:IsAuraDesignerEnabledForMode, and this guard is about the
-        -- CONFIG existing, not about its enable field.)
+
+
+
         local clickDB = GetAuraDesignerDB()
         if not clickDB then
             self:SetChecked(false)
             return
         end
         if checked then
-            -- ☠ NEVER RE-RUN THE ENABLE FLOW ON AN ALREADY-ENABLED DESIGNER. The popup's
-            -- answer WRITES db.showBuffs, so every spurious trip through here silently
-            -- flipped the Buff Bar's own Show Buffs behind the user's back -- reported as
-            -- "enabling an already 'enabled' Aura Designer can corrupt other settings and
-            -- cascade", and as buffs being on with the Buff Bar option off (Aphoex,
-            -- 2026-08-14). A checkbox that is already checked has nothing to ask and
-            -- nothing to write; re-sync it and stop.
+
+
+
+
             if DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")) then
                 self:SetChecked(true)
                 return
             end
-            -- ⚠ CAPTURE THE MODE NOW, at the click, not when the answer arrives. The
-            -- popup is modeless: the user can change the mode tab while it is open, and
-            -- S.db is rebound by the page build — reading it in the callback would land
-            -- BOTH writes (the enable and Show Buffs) on whichever mode they happened
-            -- to switch to. targetMode is the same capture the targetDB line has always
-            -- been; the first cut of the per-mode enable read GUI.SelectedMode inside
-            -- the callback, which was this comment's warning re-instantiated.
+
+
+
+
+
+
+
             local targetDB = S.db
             local targetMode = (GUI and GUI.SelectedMode) or "party"
-            -- Show popup asking about buff coexistence
+
             ShowBuffCoexistPopup(function(keepBuffs)
-                -- targetMode/targetDB, captured above and for the same reason: the
-                -- answer must land on the mode the click was made against.
+
+
                 DF:SetAuraDesignerEnabledForMode(targetMode, true)
-                -- This is a real edit to another page's setting, so SAY so. It is the
-                -- whole point of the question, but the page that owns the key is two
-                -- clicks away and the user has no other way to know it moved.
+
+
+
                 local buffsChanged = false
                 if targetDB.showBuffs ~= keepBuffs then
                     targetDB.showBuffs = keepBuffs
@@ -491,16 +2561,16 @@ local function CreateEnableBanner(parent)
                 DF:AuraDesigner_RefreshPage()
                 DF:InvalidateAuraLayout()
                 DF:UpdateAllFrames()
-                -- ☠ UpdateAllFrames IS LAYOUT-ONLY, and this popup WRITES showBuffs. The
-                -- buff row's show/hide gate lives in the UNIT_AURA-driven UpdateAuras
-                -- path, so a layout pass leaves already-shown buff icons on screen until
-                -- the next aura event on that unit -- the row stayed up after answering
-                -- "replace my buffs" until Show Buffs was toggled by hand or the UI
-                -- reloaded (Krathe, 2026-08-19). The Show Buffs checkbox itself carries
-                -- exactly this call, with this reasoning written next to it; the popup
-                -- that writes the same key never got it.
-                -- ⚠ Gated on an actual change: this re-scans auras on every visible frame
-                -- and is not free, and the popup can be answered with the value unchanged.
+
+
+
+
+
+
+
+
+
+
                 if buffsChanged and DF.RefreshAllVisibleFrames then
                     DF:RefreshAllVisibleFrames()
                 end
@@ -508,12 +2578,12 @@ local function CreateEnableBanner(parent)
                     DF.AuraDesigner.Engine:ForceRefreshAllFrames()
                 end
             end, function()
-                -- Cancelled — revert checkbox
+
                 self:SetChecked(false)
             end)
         else
-            -- Mirror of the guard above: an already-disabled designer has nothing to turn
-            -- off, and the teardown below is not free (ForceRefreshAllFrames).
+
+
             if not DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")) then
                 self:SetChecked(false)
                 return
@@ -522,8 +2592,8 @@ local function CreateEnableBanner(parent)
             DF:AuraDesigner_RefreshPage()
             DF:InvalidateAuraLayout()
             DF:UpdateAllFrames()
-            -- Sync AD indicators to the now-disabled state — clears the leftover
-            -- indicators instead of leaving them frozen on screen until /reload.
+
+
             if DF.AuraDesigner and DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
                 DF.AuraDesigner.Engine:ForceRefreshAllFrames()
             end
@@ -540,23 +2610,23 @@ local function CreateEnableBanner(parent)
 end
 P.CreateEnableBanner = CreateEnableBanner
 
--- ============================================================
--- SPEC DROPDOWN (B2: relocated from the enable banner onto the
--- main tab strip's right end — it only applies to My Buffs; the
--- Other Buffs tab greys it with a "shared across specs" caption)
--- ============================================================
+
+
+
+
+
 
 local function CreateSpecDropdown(parent)
-    -- Spec selector. Ported to the shared GUI:CreateDropdown (inline mode, so the
-    -- container is just the opener button — the "Spec:" label beside it is
-    -- hand-placed by the S.page build). optionsFunc rebuilds the list each open so
-    -- the "Auto (Spec Name)" text always reflects the live detected spec.
-    -- The shared dropdown supports per-option colour (the `color` field), so the
-    -- class-coloured menu entries are preserved. (The OPENER text stays standard
-    -- colour — the shared opener isn't per-value colourable.)
+
+
+
+
+
+
+
     local SPEC_ORDER = {
         "auto",
-        -- Grouped by class (class order), specs in spec-index order
+
         "ArmsWarrior", "FuryWarrior", "ProtectionWarrior",
         "HolyPaladin", "ProtectionPaladin", "RetributionPaladin",
         "BeastMasteryHunter", "MarksmanshipHunter", "SurvivalHunter",
@@ -589,9 +2659,9 @@ local function CreateSpecDropdown(parent)
         if cc then return { r = cc.r, g = cc.g, b = cc.b } end
         return nil
     end
-    -- All-spec menu: "Auto (<detected>)" pinned first, then every spec grouped
-    -- under a class-coloured header row, with the shared dropdown's inline
-    -- search (opts.searchable) so 41 entries stay navigable.
+
+
+
     local function BuildSpecOptions()
         local order = {}
         local options = { _order = order }
@@ -631,19 +2701,19 @@ local function CreateSpecDropdown(parent)
     local specDrop = GUI:CreateDropdown(
         parent, "", BuildSpecOptions(),
         nil, nil, nil,
-        function() return GetAuraDesignerDB().spec or "auto" end,   -- customGet
-        function(key)                                                -- customSet
+        function() return GetAuraDesignerDB().spec or "auto" end,
+        function(key)
             GetAuraDesignerDB().spec = key
-            -- Clear expanded cards (auras change with spec), and close the
-            -- shared spell picker — its records/handlers captured the OLD
-            -- spec's state at open time (same staleness as a tab switch).
+
+
+
             wipe(expandedCards)
             CloseADPicker()
             DF:AuraDesigner_RefreshPage()
         end,
-        -- menuAlign RIGHT: the opener sits near the strip's right side and the
-        -- menu is wider than it, so surplus width grows leftward (menu TOPRIGHT
-        -- pinned to the opener's BOTTOMRIGHT) instead of spilling off the edge.
+
+
+
         { inline = true, optionsFunc = BuildSpecOptions, searchable = true, menuAlign = "RIGHT" }
     )
 
@@ -656,14 +2726,148 @@ local function CreateSpecDropdown(parent)
 end
 P.CreateSpecDropdown = CreateSpecDropdown
 
--- ============================================================
--- FRAME PREVIEW
--- Mock unit frame with health bar, power bar, name, health %,
--- and 9 anchor point dots for indicator placement
--- ============================================================
 
-local function CreateFramePreview(parent, yOffset, rightPanelRef)
-    -- Read current frame settings for the preview
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local CANVAS_FURNITURE, CANVAS_PAD, CANVAS_DY = 22, 10, 6
+
+
+
+
+
+
+
+
+
+local scaleHosts   = {}
+local scaleProxies = {}
+local function ScaleProxy(key)
+    local proxy = scaleProxies[key]
+    if not proxy then
+        proxy = setmetatable({}, {
+            __index = function(_, k)
+                local h = scaleHosts[key]
+                return h and h.db and h.db[k] or nil
+            end,
+            __newindex = function(_, k, v)
+                local h = scaleHosts[key]
+                if h and h.db then h.db[k] = v end
+            end,
+        })
+        scaleProxies[key] = proxy
+    end
+    return proxy
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function MakeMouseInert(f)
+    if not f then return end
+    if f.EnableMouse then f:EnableMouse(false) end
+    if f.EnableMouseMotion then f:EnableMouseMotion(false) end
+
+    if f.SetMouseClickEnabled then f:SetMouseClickEnabled(false) end
+    if f.SetMouseMotionEnabled then f:SetMouseMotionEnabled(false) end
+    if f.GetChildren then
+        for i = 1, select("#", f:GetChildren()) do
+            MakeMouseInert((select(i, f:GetChildren())))
+        end
+    end
+end
+P.MakeMouseInert = MakeMouseInert
+
+
+local THUMB_PAD = 4
+
+local function CreateFramePreview(parent, yOffset, rightPanelRef, opts)
+    local compact = opts and opts.compact or false
+
+    local placement = not (opts and opts.placement == false)
+    local unitText  = not (opts and opts.unitText == false)
+    local thumb     = opts and opts.thumb or nil
+
     local mode = (GUI and GUI.SelectedMode) or "party"
     local frameDB = DF:GetDB(mode) or DF.PartyDefaults
     local FRAME_W = frameDB.frameWidth or 125
@@ -671,80 +2875,201 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
     local POWER_H = frameDB.powerBarHeight or 4
     local showPower = frameDB.showPowerBar
 
-    -- Preview scale from AD settings
-    local adDB = GetAuraDesignerDB()
-    local previewScale = adDB.previewScale or 1.0
 
-    -- Outer container with label
+    local adDB = GetAuraDesignerDB()
+    local scaleDB = (opts and opts.scaleDB) or adDB
+    local previewScale = (scaleDB.previewScale or 1.0) * (GUI.PreviewUnscale and GUI.PreviewUnscale() or 1)
+
+
     local container = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    if thumb then
+
+
+
+
+        container:SetSize(thumb.w or 76, thumb.h or 44)
+        container:SetPoint("TOPLEFT", parent, "TOPLEFT", thumb.x or 0, yOffset)
+    else
     local rightInset = rightPanelRef and (rightPanelRef:GetWidth() + 6) or 0
     container:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yOffset)
     container:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -rightInset, yOffset)
     container:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
     container:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -rightInset, 0)
-    -- Dark bg + DIM border (matches Text Designer; no solid white outline).
+
     ApplyBackdrop(container, {r = 0.10, g = 0.10, b = 0.10, a = 1}, {r = C_BORDER.r, g = C_BORDER.g, b = C_BORDER.b, a = 0.5})
-    -- Apply the subtle spec class-color hint immediately. CreateFramePreview runs
-    -- on every S.page build — including a party/raid rebuild (S.page:Refresh always
-    -- rebuilds) — so without this the new preview falls back to the dim default
-    -- border until the next AuraDesigner_RefreshPage (spec change / tab revisit).
+
+
+
+
     local cbSpec = ResolveSpec()
     local cbInfo = cbSpec and DF.AuraDesigner.SpecInfo and DF.AuraDesigner.SpecInfo[cbSpec]
     local cbColor = cbInfo and cbInfo.class and RAID_CLASS_COLORS[cbInfo.class]
     if cbColor then
         container:SetBackdropBorderColor(cbColor.r, cbColor.g, cbColor.b, 0.5)
     end
+    end
 
-    -- "Frame Preview" label
+
+
+
+
+
+
+    container:SetClipsChildren(true)
+
+
     local previewLabel = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     previewLabel:SetPoint("TOPLEFT", 8, -4)
     previewLabel:SetText(L["FRAME PREVIEW"])
     previewLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
-    -- Mock unit frame (centered in container)
+
+
+
+    if thumb or (opts and opts.hideLabel) then previewLabel:Hide() end
+
+
     local mockFrame = CreateFrame("Frame", nil, container, "BackdropTemplate")
     mockFrame:SetSize(FRAME_W, FRAME_H)
-    mockFrame:SetPoint("CENTER", container, "CENTER", 0, -4)
+
+
+
+
+
+    mockFrame:SetPoint("CENTER", container, "CENTER", 0,
+                       thumb and 0 or (compact and -CANVAS_DY or -4))
     mockFrame:SetScale(previewScale)
     ApplyBackdrop(mockFrame, {r = 0.07, g = 0.07, b = 0.07, a = 1}, {r = 0.27, g = 0.27, b = 0.27, a = 1})
     container.mockFrame = mockFrame
 
-    -- Live geometry. Frame width/height and Preview Scale were read ONCE, above, so
-    -- the preview only caught up when something else forced a full page rebuild —
-    -- resizing the window, or leaving and returning (Aphoex, 2026-08-12). Re-read
-    -- them from AuraDesigner_RefreshPage instead, which is where every other surface
-    -- on this page already refreshes.
-    --
-    -- ☠ CLAMP BOTH AXES. The container is anchored to its panel on all four sides,
-    -- and the mock is centred inside at the configured size times the user's scale.
-    -- Nothing bounded the vertical, so a tall frame or a high Preview Scale spilled
-    -- the mock out through the top and bottom of its box while the width stayed
-    -- inside. Fitting to the smaller of the two ratios keeps the preview honest
-    -- about proportions — it shrinks, it does not letterbox.
+
+
+
+
+
+
+
+
+
+
+
+
     container.RefreshGeometry = function()
         local fdb = DF:GetDB((GUI and GUI.SelectedMode) or "party") or DF.PartyDefaults
         local w = fdb.frameWidth or 125
         local h = fdb.frameHeight or 64
         mockFrame:SetSize(w, h)
 
-        local want = (GetAuraDesignerDB() or {}).previewScale or 1.0
-        -- Before the first layout pass the container has no size yet; honour the
-        -- user's scale rather than clamping against a zero and collapsing the mock.
+
+        local want = ((scaleDB or {}).previewScale or 1.0) * (GUI.PreviewUnscale and GUI.PreviewUnscale() or 1)
+
+
+
+
+
+
+        local function place(scale)
+            mockFrame:SetScale(scale)
+            if compact then
+                mockFrame:ClearAllPoints()
+                mockFrame:SetPoint("CENTER", container, "CENTER", 0, -CANVAS_DY / scale)
+            end
+        end
+
         local cw, ch = container:GetWidth() or 0, container:GetHeight() or 0
-        if cw < 2 or ch < 2 then
-            mockFrame:SetScale(want)
+
+
+
+
+
+
+
+
+        if thumb then
+            if cw < 2 or ch < 2 then place(0.5) return end
+            place(math.max(0.1, math.min((cw - THUMB_PAD * 2) / w,
+                                         (ch - THUMB_PAD * 2) / h)))
             return
         end
-        -- 16 = the container's own left/right padding; 28 = that plus the
-        -- "FRAME PREVIEW" label strip along the top.
-        local fit = math.min((cw - 16) / w, (ch - 28) / h)
-        mockFrame:SetScale(math.max(0.2, math.min(want, fit)))
+
+
+
+
+        if cw < 2 or ch < 2 then
+            place(want)
+            return
+        end
+
+
+
+
+
+
+        local fit = compact and ((cw - 16) / w)
+                            or math.min((cw - 16) / w, (ch - 28) / h)
+
+
+
+
+
+
+
+        place(math.max(0.2, math.min(want, fit)))
     end
 
-    -- Resolve health texture
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function container.DisableMouseTree()
+        MakeMouseInert(container)
+    end
+
+    container:SetScript("OnSizeChanged", function() container.RefreshGeometry() end)
+    if not thumb and GUI.OnWindowScaleChanged then
+        GUI.OnWindowScaleChanged(container, container.RefreshGeometry)
+    end
+
+
+
+
+
+
+    if thumb then container.RefreshGeometry() end
+
+
+
+
+
+
+
+
+
+
+    container.WantedHeight = function() return P.CanvasWantedHeight(compact, scaleDB) end
+
+
     local healthTexPath = frameDB.healthTexture or DF.STOCK_BAR_TEXTURE
 
-    -- Health bar background
+
     local healthBg = mockFrame:CreateTexture(nil, "BACKGROUND")
     healthBg:SetPoint("TOPLEFT", 1, -1)
     if showPower then
@@ -753,11 +3078,11 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         healthBg:SetPoint("BOTTOMRIGHT", mockFrame, "BOTTOMRIGHT", -1, 1)
     end
     healthBg:SetColorTexture(0, 0, 0, 0.4)
-    -- Exposed so the preview can tint the background when an AD Background Color
-    -- effect is configured.
+
+
     container.healthBg = healthBg
 
-    -- Health bar fill (72% health)
+
     local healthFill = mockFrame:CreateTexture(nil, "ARTWORK")
     healthFill:SetPoint("TOPLEFT", 1, -1)
     if showPower then
@@ -770,7 +3095,7 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
     healthFill:SetVertexColor(0.18, 0.80, 0.44, 0.85)
     container.healthFill = healthFill
 
-    -- Missing health region
+
     local missingHealth = mockFrame:CreateTexture(nil, "ARTWORK")
     missingHealth:SetPoint("TOPRIGHT", mockFrame, "TOPRIGHT", -1, -1)
     if showPower then
@@ -780,11 +3105,11 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
     end
     missingHealth:SetWidth(FRAME_W * 0.28)
     missingHealth:SetColorTexture(0, 0, 0, 0.4)
-    -- Exposed so the preview can tint the missing-health region when the
-    -- health-bar indicator is in Tint mode with "Tint Entire Bar" enabled.
+
+
     container.missingHealth = missingHealth
 
-    -- Power bar (only if enabled in settings)
+
     if showPower then
         local powerBg = mockFrame:CreateTexture(nil, "ARTWORK")
         powerBg:SetPoint("BOTTOMLEFT", 1, 1)
@@ -798,7 +3123,7 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         powerFill:SetWidth(FRAME_W * 0.85)
         powerFill:SetColorTexture(0.27, 0.53, 1, 0.9)
 
-        -- Power bar top border
+
         local powerBorder = mockFrame:CreateTexture(nil, "ARTWORK", nil, 2)
         powerBorder:SetPoint("BOTTOMLEFT", mockFrame, "BOTTOMLEFT", 1, POWER_H)
         powerBorder:SetPoint("BOTTOMRIGHT", mockFrame, "BOTTOMRIGHT", -1, POWER_H)
@@ -806,13 +3131,16 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         powerBorder:SetColorTexture(0.2, 0.2, 0.2, 1)
     end
 
-    -- Resolve fonts from settings
+
+
+    if unitText then
+
     local nameFontPath = DF:GetFontPath(frameDB.nameFont) or "Fonts\\FRIZQT__.TTF"
     local nameFontSize = frameDB.nameFontSize or 11
     local healthFontPath = DF:GetFontPath(frameDB.healthFont) or "Fonts\\FRIZQT__.TTF"
     local healthFontSize = frameDB.healthFontSize or 10
 
-    -- Name text (uses user's font + anchor settings)
+
     local nameAnchor = frameDB.nameTextAnchor or "TOP"
     local nameOffX = frameDB.nameTextX or 0
     local nameOffY = frameDB.nameTextY or -10
@@ -824,7 +3152,7 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
     nameText:SetTextColor(0.18, 0.80, 0.44, 1)
     container.nameText = nameText
 
-    -- Health percentage (uses user's font + anchor settings)
+
     local healthAnchor = frameDB.healthTextAnchor or "CENTER"
     local healthOffX = frameDB.healthTextX or 0
     local healthOffY = frameDB.healthTextY or 4
@@ -837,30 +3165,34 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         hpText:SetTextColor(0.87, 0.87, 0.87, 1)
         container.hpText = hpText
     end
+    end
 
-    -- Border overlay (used when border effect is active) — Stage 5.4: a
-    -- DF.Border widget covering the mock frame, mirroring the runtime.
+
+
     container.borderOverlay = DF.Border:New(mockFrame, { frameLevelOffset = 5, layer = "OVERLAY" })
 
-    -- Click background — no-op in new UI (was used to deselect aura in old tile view)
+
     local bgClick = CreateFrame("Button", nil, mockFrame)
     bgClick:SetAllPoints()
-    bgClick:SetFrameLevel(mockFrame:GetFrameLevel() + 1)  -- Below dots and indicators
+    bgClick:SetFrameLevel(mockFrame:GetFrameLevel() + 1)
     bgClick:RegisterForClicks("LeftButtonUp")
 
-    -- ========================================
-    -- 9 ANCHOR POINT DOTS
-    -- ========================================
+
+
+
+
+
+    if placement then
     wipe(anchorDots)
     for anchorName, pos in pairs(ANCHOR_POSITIONS) do
         local dotFrame = CreateFrame("Frame", nil, mockFrame)
         dotFrame:SetSize(20, 20)
         dotFrame:SetFrameLevel(mockFrame:GetFrameLevel() + 10)
 
-        -- Position the dot zone
+
         dotFrame:SetPoint(pos.ax, mockFrame, pos.ay, 0, 0)
 
-        -- The visible dot
+
         local dc = GetThemeColor()
         local dot = dotFrame:CreateTexture(nil, "OVERLAY")
         dot:SetSize(6, 6)
@@ -868,18 +3200,18 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         dot:SetColorTexture(dc.r, dc.g, dc.b, 0.3)
         dotFrame.dot = dot
 
-        -- Hover zone (invisible button) -- also acts as drop target during drag
+
         local hoverBtn = CreateFrame("Button", nil, dotFrame)
         hoverBtn:SetAllPoints()
         local capturedAnchorName = anchorName
         hoverBtn:SetScript("OnEnter", function()
             if dragState.isDragging then
-                -- Drag hover: enlarge and accent-color the dot
+
                 local tc = GetThemeColor()
                 dot:SetSize(14, 14)
                 dot:SetColorTexture(tc.r, tc.g, tc.b, 0.9)
                 dragState.dropAnchor = capturedAnchorName
-                -- Update hint to show target anchor
+
                 if S.dragHintText and dragState.auraInfo then
                     S.dragHintText:SetText(format(L["Place %s at %s"], dragState.auraInfo.display, capturedAnchorName))
                 end
@@ -891,12 +3223,12 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         end)
         hoverBtn:SetScript("OnLeave", function()
             if dragState.isDragging then
-                -- Revert to drag-active state (not default)
+
                 local tc = GetThemeColor()
                 dot:SetSize(10, 10)
                 dot:SetColorTexture(tc.r, tc.g, tc.b, 0.5)
                 dragState.dropAnchor = nil
-                -- Revert hint to generic drag message
+
                 if S.dragHintText and dragState.auraInfo then
                     S.dragHintText:SetText(format(L["Drop on an anchor point to place %s"], dragState.auraInfo.display))
                     S.dragHintText:SetTextColor(tc.r, tc.g, tc.b, 0.9)
@@ -909,22 +3241,41 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         end)
 
         dotFrame.anchorName = anchorName
-        dotFrame:Hide()  -- Only visible during active drags
+        dotFrame:Hide()
         anchorDots[anchorName] = dotFrame
     end
+    end
 
-    -- Instructions with keyboard badge styling
+
     local instrRows = {
         { key = L["Click"],       desc = L["an indicator on the frame to expand its settings"] },
         { key = L["Drag"],        desc = L["a placed indicator to reposition it on the frame"] },
         { key = L["Right-click"], desc = L["a placed indicator to remove it from the frame"] },
     }
 
+
+    if not placement then instrRows = {} end
+
+
+
+    if compact and placement then
+        local lines = {}
+        for _, row in ipairs(instrRows) do
+            lines[#lines + 1] = row.key .. " " .. row.desc
+        end
+        container:EnableMouse(true)
+        container:SetScript("OnEnter", function(self)
+            GUI:ShowTooltip(self, { title = L["FRAME PREVIEW"], lines = lines })
+        end)
+        container:SetScript("OnLeave", function() GUI:HideTooltip() end)
+        instrRows = {}
+    end
+
     local instrCount = #instrRows
     for i, row in ipairs(instrRows) do
         local rowBottomOffset = 10 + (instrCount - i) * 18
 
-        -- Key badge background
+
         local badge = CreateFrame("Frame", nil, container, "BackdropTemplate")
         badge:SetHeight(13)
         badge:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 8, rowBottomOffset)
@@ -937,7 +3288,7 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         local keyWidth = keyText:GetStringWidth()
         badge:SetWidth(max(keyWidth + 10, 20))
 
-        -- Description text (word-wrapped within container bounds)
+
         local descText = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         descText:SetPoint("LEFT", badge, "RIGHT", 5, 0)
         descText:SetPoint("RIGHT", container, "RIGHT", -8, 0)
@@ -947,73 +3298,191 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef)
         descText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.8)
     end
 
-    -- ========================================
-    -- PREVIEW SCALE SLIDER
-    -- ========================================
-    -- ⚠ BOTH callbacks go through RefreshGeometry, never SetScale directly. They used
-    -- to set the scale raw, which is how the slider could push the mock straight out
-    -- through the top and bottom of its box: the container bounds the width, nothing
-    -- bounded the height, and 2.5x on a tall frame does not fit either way.
+
+
+
+
+
+
     local function ApplyPreviewScale()
         if container.RefreshGeometry then container.RefreshGeometry() end
-    end
-    local scaleSlider = GUI:CreateSlider(container, L["Preview Scale"], 0.75, 2.5, 0.05, adDB, "previewScale",
-        ApplyPreviewScale,   -- on release
-        ApplyPreviewScale    -- during drag
-    )
-    scaleSlider:SetPoint("TOPLEFT", previewLabel, "BOTTOMLEFT", -4, -4)
-    scaleSlider:SetSize(220, 30)
 
-    -- Drag-state hint text (shows contextual guidance during drag operations)
+
+
+
+
+        if container.onWantHeight then container.onWantHeight(container.WantedHeight()) end
+    end
+    if compact then
+
+
+
+
+
+
+
+        local popKey = (opts and opts.scaleKey) or "df.previewscale.aura"
+
+
+        scaleHosts[popKey] = { db = scaleDB, apply = ApplyPreviewScale }
+
+        local scaleBtn = GUI:CreateGlyphButton(container, {
+            size = 20, iconSize = 13,
+            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\open_in_full.png",
+            tooltip = { title = L["Preview Scale"],
+                        lines = { L["How large the mock frame is drawn here. Changes nothing in game."] } },
+        })
+        scaleBtn:SetPoint("TOPRIGHT", container, "TOPRIGHT", -6, -2)
+        container.scaleButton = scaleBtn
+
+        local pop
+        scaleBtn:SetScript("OnClick", function(self)
+
+            if pop and not pop.closed and pop:IsShown() then
+                pop:Close("api")
+                return
+            end
+            pop = GUI:CreatePopout({
+                key   = popKey,
+                title = L["Preview Scale"],
+                icon  = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\open_in_full.png",
+                width = 190,
+                build = function(po, content)
+                    local sl = GUI:CreateSlider(content, L["Preview Scale"], 0.75, 2.5, 0.05,
+                        ScaleProxy(popKey), "previewScale",
+                        function() local h = scaleHosts[popKey]; if h and h.apply then h.apply() end end,
+                        function() local h = scaleHosts[popKey]; if h and h.apply then h.apply() end end)
+                    sl:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+                    sl:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, 0)
+                    sl:SetHeight(30)
+                    po.dfScaleSlider = sl
+
+
+                    content:SetHeight(30)
+                end,
+            })
+
+
+
+            if pop.dfScaleSlider and pop.dfScaleSlider.RefreshValue then
+                pop.dfScaleSlider:RefreshValue()
+            end
+            pop:Follow(self, { outsideOf = DF.GUIFrame })
+            container.scalePopout = pop
+        end)
+
+
+
+
+
+        container:HookScript("OnHide", function()
+            if pop and not pop.closed then pop:Close("source") end
+        end)
+    elseif not thumb then
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local scaleSlider = GUI:CreateSlider(container, L["Preview Scale"], 0.75, 2.5, 0.05, scaleDB, "previewScale",
+            ApplyPreviewScale,
+            ApplyPreviewScale
+        )
+        scaleSlider:SetPoint("TOPLEFT", previewLabel, "BOTTOMLEFT", -4, -4)
+        scaleSlider:SetSize(220, 30)
+    end
+
+
+
+    if placement then
     S.dragHintText = container:CreateFontString(nil, "OVERLAY")
     GUI:SetSettingsFont(S.dragHintText, 9, "OUTLINE")
     S.dragHintText:SetPoint("TOP", mockFrame, "BOTTOM", 0, -6)
     S.dragHintText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.8)
     S.dragHintText:SetText("")
+    end
 
     return container
 end
+
+
+
+function P.CanvasWantedHeight(compact, scaleDB)
+    if not compact then return 132 end
+    local fdb  = (DF.GetDB and DF:GetDB((GUI and GUI.SelectedMode) or "party")) or DF.PartyDefaults or {}
+    local fh   = fdb.frameHeight or 64
+
+
+    local want = (((scaleDB or GetAuraDesignerDB()) or {}).previewScale or 1.0)
+        * (GUI.PreviewUnscale and GUI.PreviewUnscale() or 1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local top    = 2 * CANVAS_FURNITURE - 2 * CANVAS_DY + fh * want
+    local bottom = 2 * CANVAS_PAD       + 2 * CANVAS_DY + fh * want
+    return math.max(132, math.ceil(math.max(top, bottom)))
+end
+
 P.CreateFramePreview = CreateFramePreview
 
--- ============================================================
--- TAB SYSTEM, SPELL PICKER & EFFECT CARDS (v4 redesign)
--- Functions for the new tabbed right panel, spell picker overlay,
--- and collapsible effect card rendering.
--- ============================================================
 
--- Forward declarations (mutually referencing functions)
--- (S.SwitchTab declared on the state table)
--- (S.BuildEffectsTab, S.BuildGlobalTab, S.BuildLayoutGroupsTab, S.BuildDebuffGroupsTab declared on the state table)
--- (S.CreateEffectCard declared on the state table)
 
--- (S.spellPickerBlockedIDs declared on the state table)
-                                   -- cross-tab block; rebuilt per picker open)
-local spellPickerBlockCache = {}   -- auraName -> bool memo over S.spellPickerBlockedIDs
-                                   -- (wiped whenever the set is rebuilt) so blocked
-                                   -- checks don't re-resolve identity per row bind
 
--- Cross-tab used check for one picker candidate: any of its identity IDs
--- (nil-spec identity on the Other tab — the naming contract's resolver —
--- else the spec identity) already tracked by the opposite pool.
+
+
+
+
+
+
+
+
+
+
+local spellPickerBlockCache = {}
+
+
+
+
+
+
 local function IsCandidateCrossBlocked(auraName, spec)
     if not S.spellPickerBlockedIDs or not next(S.spellPickerBlockedIDs) then return false end
-    -- ☠ THE SPEC IS AN INPUT TO THE ANSWER, SO IT BELONGS IN THE KEY. This memoised on
-    -- auraName alone while the value came from BuildADIdentityFilters(spec, ...), and the
-    -- memo is wiped only when the picker OPENS -- but the spec dropdown lives on a bar the
-    -- picker does not hide, so the spec can change under an open picker and a candidate
-    -- resolved beforehand kept the previous spec's verdict.
+
+
+
+
+
     local effSpec = (not IsOtherTab()) and spec or nil
     local key = tostring(effSpec) .. "\0" .. tostring(auraName)
     local cached = spellPickerBlockCache[key]
     if cached ~= nil then return cached end
     local blocked = false
-    -- ☠ NO per-placement mutes here, deliberately. This asks "would adding this spell
-    -- collide with something already tracked", and the honest answer is about the AURA, not
-    -- about one indicator's narrowing: an aura can carry several indicators and only some of
-    -- them may have muted an id. Narrowing on one of them would let a real duplicate through,
-    -- which is a worse failure than the cautious answer. A properly narrowed version has to
-    -- union each indicator's own set — worth doing, but it is a different question from
-    -- "which ids does this placement render".
+
+
+
+
+
+
+
     local f = DF:BuildADIdentityFilters(effSpec, auraName)
     local map = f and f.includeSpellIDs
     if map then
@@ -1025,13 +3494,13 @@ local function IsCandidateCrossBlocked(auraName, spec)
     return blocked
 end
 
--- Check if a specific aura has a frame-level effect of given type
+
 local function HasFrameEffect(auraName, typeKey)
     local auraCfg = CurrentAuraPool()[auraName]
     return auraCfg and auraCfg[typeKey] ~= nil
 end
 
--- Clear all child frames and regions from the tab content area
+
 local function ClearTabContent()
     if not S.tabContentFrame then return end
     local children = { S.tabContentFrame:GetChildren() }
@@ -1045,12 +3514,16 @@ local function ClearTabContent()
     end
 end
 
--- ── SHARED PICKER PLUMBING ──
--- Restore hook for the shared picker: fires on ANY close (back/ESC/
--- programmatic/ancestor hide). Brings the tab surfaces back and rebuilds
--- the active tab when an add landed while the picker stayed open.
+
+
+
+
 local function ADPickerClosed()
-    S.spellPickerBlockedIDs = nil -- recomputed on next open (memo wiped with it)
+    S.spellPickerBlockedIDs = nil
+
+
+
+    GUI:ClearPopoutTetherOverride()
     if S.tabBar then S.tabBar:Show() end
     if S.tabScrollFrame then S.tabScrollFrame:Show() end
     if S.adPickerDirty then
@@ -1059,24 +3532,47 @@ local function ADPickerClosed()
     end
 end
 
--- Open prelude shared by the three AD contexts: fresh cross-tab block set
--- (the memo over it persists across row rebinds while the picker is up),
--- hide the tab surfaces the overlay replaces, and open the shared picker
--- over the right panel.
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function SwapOutADPicker()
+    local carry = S.adPickerDirty and true or false
+    if S.adPickerHandle and S.adPickerHandle:IsOpen() then
+        S.adPickerDirty = false
+        S.adPickerHandle:Close()
+    end
+    return carry
+end
 local function OpenADPicker(opts)
+    local carry = SwapOutADPicker()
     S.spellPickerBlockedIDs = CrossPoolTrackedIDs()
     wipe(spellPickerBlockCache)
-    S.adPickerDirty = false
+    S.adPickerDirty = carry
     if S.tabBar then S.tabBar:Hide() end
     if S.tabScrollFrame then S.tabScrollFrame:Hide() end
-    opts.parent = S.rightPanel
+
+
+
+
+
+    opts.parent = S.rightPanel or (GUI and GUI.contentFrame)
     opts.onClose = ADPickerClosed
-    -- Row tooltips list the ID set the PLACEMENT will track, which on My Buffs
-    -- is the curated set and not just what the row's canonical id implies —
-    -- HolyArmaments deliberately fuses two spells the database keeps apart. The
-    -- row's own `id` is a TOOLTIP id (Config's TooltipSpellIDs sends Ebon Might
-    -- to its buff 395296), so without this the only ID a user could see was one
-    -- that named a different spell to the one the picker was about to place.
+
+
+
+
+
+
     opts.rowSpellIDs = function(rec)
         local spec = (not IsOtherTab()) and ResolveSpec() or nil
         if not (spec and rec and rec.auraName and Adapter and Adapter.GetAuraSpellIDs) then
@@ -1084,24 +3580,52 @@ local function OpenADPicker(opts)
         end
         return Adapter:GetAuraSpellIDs(spec, rec.auraName)
     end
-    -- Empty record list on My Buffs = unsupported/undetected spec: keep
-    -- the old picker's guidance instead of a bare "No results found".
-    -- (Other Buffs records are the full SpellDB — never empty.)
+
+
+
     if not IsOtherTab() then
         opts.emptyText = L["No trackable spells found for this spec.\n\nYou can select a different spec using the dropdown above."]
     end
     S.adPickerHandle = DF.FilterRegistry:OpenSpellPicker(opts)
+
+
+
+
+
+
+
+    GUI:SetPopoutTetherOverride(opts.parent)
 end
 
--- ── PICKER RECORDS ──
--- Shared-picker record list for the ACTIVE tab. My Buffs adapts the spec's
--- merged trackable list (curated Config entries + the SpellDB class pool +
--- class="ALL"); Other Buffs adapts the full SpellDB pool. includeAdHoc adds
--- configured "#<id>" auras (group + trigger pickers — never in the
--- trackable pool). Records carry the SpellDB-compatible shape the shared
--- picker renders (id / class / cats plus display and icon overrides — the
--- icon override keeps the static IconTextures talent-guard) plus
--- `auraName`, the stable AD config key the row handlers write.
+
+
+
+
+
+
+
+
+
+
+local function OpenADFilterPicker(opts)
+    S.adPickerDirty = SwapOutADPicker()
+    if S.tabBar then S.tabBar:Hide() end
+    if S.tabScrollFrame then S.tabScrollFrame:Hide() end
+    opts.parent = S.rightPanel or (GUI and GUI.contentFrame)
+    opts.onClose = ADPickerClosed
+    S.adPickerHandle = DF.FilterRegistry:OpenFilterPicker(opts)
+    GUI:SetPopoutTetherOverride(opts.parent)
+end
+
+
+
+
+
+
+
+
+
+
 local function BuildADPickerRecords(includeAdHoc)
     local isOther = IsOtherTab()
     local spec = (not isOther) and ResolveSpec() or nil
@@ -1122,11 +3646,11 @@ local function BuildADPickerRecords(includeAdHoc)
     local specIDs = spec and DF.AuraDesigner.SpellIDs and DF.AuraDesigner.SpellIDs[spec]
     local out = {}
     for _, ai in ipairs(auras) do
-        -- Tooltip/canonical id: override table, else the spec whitelist,
-        -- else the pool entry's canonical id (same chain as the old cards)
+
+
         local id = (tooltipOverrides and tooltipOverrides[ai.name])
             or (specIDs and specIDs[ai.name]) or ai.spellID
-        if type(id) == "table" then id = id[1] end -- rare multi-id entries
+        if type(id) == "table" then id = id[1] end
         local rec = R and R.ByID and id and R.ByID[id]
         out[#out + 1] = {
             id = id or 0,
@@ -1134,8 +3658,8 @@ local function BuildADPickerRecords(includeAdHoc)
             cats = rec and rec.cats or nil,
             display = ai.display or ai.name,
             icon = GetAuraIcon(spec, ai.name),
-            -- Letter/colour-swatch fallback for auras whose icon texture
-            -- doesn't resolve (the old card fallback)
+
+
             iconColor = type(ai.color) == "table" and ai.color or nil,
             auraName = ai.name,
         }
@@ -1143,9 +3667,9 @@ local function BuildADPickerRecords(includeAdHoc)
     return out
 end
 
--- Cross-tab block caption for one picker record (B2): a spell tracked by
--- the OPPOSITE pool renders dimmed, captioned with the tab it lives in,
--- and every add path is blocked.
+
+
+
 local function ADCrossBlockText(rec)
     if IsCandidateCrossBlocked(rec.auraName, ResolveSpec()) then
         return IsOtherTab() and L["In My Buffs"] or L["In Any Buff"]
@@ -1153,15 +3677,70 @@ local function ADCrossBlockText(rec)
     return nil
 end
 
--- ── SWITCH TAB ──
-S.SwitchTab = function(tabKey)
-    -- Effects is frosted on the Debuffs tab (C2: category groups have no
-    -- placed indicators) — coerce to Layout Groups (belt-and-braces; the
-    -- sub-tab button is also frosted).
-    if tabKey == "effects" and IsDebuffTab() then
-        tabKey = "layout"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function SubTabDefs()
+    if IsPIHelperTab() then
+
+
+
+
+        return {
+            { key = "global",  label = L["Triggers"], accent = { r = 0.51, g = 0.86, b = 0.51 } },
+            { key = "effects", label = L["Effects"],  accent = nil },
+        }
     end
-    -- Preserve scroll position when refreshing the same tab
+    return {
+        { key = "effects", label = L["Effects"],       accent = nil },
+        { key = "layout",  label = L["Layout Groups"], accent = { r = 0.91, g = 0.66, b = 0.25 } },
+        { key = "global",  label = L["Global"],        accent = { r = 0.51, g = 0.86, b = 0.51 } },
+    }
+end
+P.SubTabDefs = SubTabDefs
+
+
+
+
+
+local function CoerceTabForPool(tabKey)
+    if IsPIHelperTab() then
+
+
+
+
+        if tabKey == "effects" or tabKey == "layout" then return "effects" end
+        return "global"
+    end
+    if tabKey == "effects" and IsDebuffTab() then return "layout" end
+    return tabKey
+end
+P.CoerceTabForPool = CoerceTabForPool
+
+
+S.SwitchTab = function(tabKey)
+
+
+
+
+    tabKey = CoerceTabForPool(tabKey)
+
+
     local prevTab = S.activeTab
     local savedScroll = 0
     if tabKey == prevTab and S.tabScrollFrame then
@@ -1169,14 +3748,18 @@ S.SwitchTab = function(tabKey)
     end
 
     S.activeTab = tabKey
-    -- This switch rebuilds the tab anyway — skip the close hook's own
-    -- dirty rebuild so the tab isn't built twice.
+
+
     S.adPickerDirty = false
     CloseADPicker()
-    if GUI then GUI:CloseAllMenus() end   -- an open dropdown (e.g. spec) must not outlive the tab
+    if GUI then GUI:CloseAllMenus() end
+
+
+
+    if S.SyncAddFlow then S.SyncAddFlow(tabKey) end
 
     for key, btn in pairs(tabButtons) do
-        btn:SetActive(key == tabKey)  -- underline + accent/dim label (tab mode)
+        btn:SetActive(key == tabKey)
     end
 
     ClearTabContent()
@@ -1184,9 +3767,9 @@ S.SwitchTab = function(tabKey)
     if tabKey == "effects" then
         S.BuildEffectsTab()
     elseif tabKey == "layout" then
-        -- The Debuffs tab's Layout Groups list shows ONLY debuff category
-        -- groups; My Buffs / Other Buffs each build their OWN pool's
-        -- member+filter groups (S.BuildLayoutGroupsTab is pool-routed).
+
+
+
         if IsDebuffTab() then
             S.BuildDebuffGroupsTab()
         else
@@ -1198,7 +3781,7 @@ S.SwitchTab = function(tabKey)
 
     if S.tabScrollFrame then
         if tabKey == prevTab then
-            -- Clamp to new max scroll range (content may have changed height)
+
             local maxScroll = S.tabScrollFrame:GetVerticalScrollRange()
             S.tabScrollFrame:SetVerticalScroll(min(savedScroll, maxScroll))
         else
@@ -1207,14 +3790,81 @@ S.SwitchTab = function(tabKey)
     end
 end
 
--- ── MAIN POOL TAB SWITCH (B2/C2: My Buffs / Debuffs / Other Buffs) ──
 
--- Grey/restore the sub-tabs: frosted (SetDisabled — stays mouse-enabled so
--- the tooltip can explain why; OnClick early-outs on dfDisabled). Effects
--- frosts on the Debuffs tab (category groups have no placed indicators).
--- Layout Groups is live on BOTH buff tabs (the Other tab hosts the flat
--- other-pool group store) — it never frosts anymore.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local SUBTAB_GAP = 4
+local function ApplySubTabStrip()
+    if not (tabButtons and S.tabBar) then return end
+    local defs = SubTabDefs()
+    local wanted, prev = {}, nil
+    for _, def in ipairs(defs) do
+        local btn = tabButtons[def.key]
+        if btn then
+            wanted[def.key] = true
+            btn:ClearAllPoints()
+            if prev then
+                btn:SetPoint("TOPLEFT", prev, "TOPRIGHT", SUBTAB_GAP, 0)
+            else
+                btn:SetPoint("TOPLEFT", S.tabBar, "TOPLEFT", 0, 0)
+            end
+
+
+
+
+            if btn.Text then btn.Text:SetText(def.label) end
+            btn:Show()
+            prev = btn
+        end
+    end
+
+
+
+
+    for key, btn in pairs(tabButtons) do
+        if not wanted[key] then
+            btn:ClearAllPoints()
+            btn:Hide()
+        end
+    end
+    local w = S.tabBar:GetWidth() or 0
+    local n = #defs
+    if w > 10 and n > 0 then
+        local tabW = (w - (n - 1) * SUBTAB_GAP) / n
+        for _, def in ipairs(defs) do
+            if tabButtons[def.key] then tabButtons[def.key]:SetWidth(tabW) end
+        end
+    end
+end
+P.ApplySubTabStrip = ApplySubTabStrip
+
+
+
+
+local function SyncPoolTabs()
+    for key, btn in pairs(mainTabButtons) do
+        if btn.SetActive then btn:SetActive(key == S.activeBuffTab) end
+    end
+end
+P.SyncPoolTabs = SyncPoolTabs
+
 local function UpdateLayoutTabState()
+    ApplySubTabStrip()
     local layoutBtn = tabButtons and tabButtons.layout
     if layoutBtn and layoutBtn.SetDisabled then
         layoutBtn:SetDisabled(false)
@@ -1226,9 +3876,9 @@ local function UpdateLayoutTabState()
 end
 P.UpdateLayoutTabState = UpdateLayoutTabState
 
--- Grey the spec dropdown + swap its opener text on the Other and Debuffs
--- tabs (both pools are shared across specs); restore the live spec text on
--- My Buffs.
+
+
+
 local function UpdateSpecDropdownState()
     if not S.specDropdown then return end
     if IsOtherTab() or IsDebuffTab() then
@@ -1249,81 +3899,91 @@ P.UpdateSpecDropdownState = UpdateSpecDropdownState
 local function SetMainTab(tabKey)
     if S.activeBuffTab == tabKey then return end
     S.activeBuffTab = tabKey
-    -- Editor keys are pool-prefixed (B1) so cards can't collide across tabs,
-    -- but mirror the spec dropdown's behavior: a pool switch collapses all
-    -- expanded cards (wipe, not per-tab preservation).
+
+
+
     wipe(expandedCards)
-    -- The shared picker captures its pool/effect at open time — never let
-    -- it survive a pool switch.
+
+
     CloseADPicker()
-    if GUI then GUI:CloseAllMenus() end   -- an open dropdown (e.g. spec) must not outlive the tab
-    for key, btn in pairs(mainTabButtons) do
-        btn:SetActive(key == tabKey)
-    end
+    if GUI then GUI:CloseAllMenus() end
+    SyncPoolTabs()
     UpdateSpecDropdownState()
     UpdateLayoutTabState()
-    -- Effects is frosted on the Debuffs tab, so land on Layout Groups (the
-    -- tab's primary surface). Layout Groups is live on both buff tabs — no
-    -- coercion needed when arriving there.
-    if S.activeBuffTab == "debuffs" and S.activeTab == "effects" then
-        S.activeTab = "layout"
-    end
-    -- One entry point swaps every surface: RefreshPage → S.SwitchTab(S.activeTab)
-    -- (list, chips, add menu) + RefreshPlacedIndicators/RefreshPreviewEffects
-    -- (preview, drag targets) — all pool-routed through CurrentAuraPool.
+
+
+
+
+    S.activeTab = CoerceTabForPool(S.activeTab)
+
+
+
     DF:AuraDesigner_RefreshPage()
 end
 P.SetMainTab = SetMainTab
 
--- ── ADD FROM PICKER (shared path) ──
--- What accepting a spell in the picker DOES: create the placed indicator
--- instance (or the frame-level type config, mode = "frame") and pre-expand
--- its effect card. Used by both the row handler and add-by-ID so the two
--- entry points can never drift apart.
-local function AddPickedSpell(auraName, typeKey, mode)
-    -- Card keys embed the B1 pool prefix in the name segment
-    -- ("placed:other:<name>#<id>" / "frame:<type>:other:<name>").
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function AddPickedSpell(auraName, typeKey, mode, anchor)
+    if P.RefuseNoSpecWrite and P.RefuseNoSpecWrite() then return false end
+
+
     if mode == "placed" then
         local instance = CreateIndicatorInstance(auraName, typeKey)
         if instance then
+            if anchor and ANCHOR_POSITIONS[anchor] then instance.anchor = anchor end
             expandedCards["placed:" .. PoolKeyPrefix() .. auraName .. "#" .. instance.id] = true
         end
     else
         EnsureTypeConfig(auraName, typeKey)
         expandedCards["frame:" .. typeKey .. ":" .. PoolKeyPrefix() .. auraName] = true
     end
-    -- Structural change: drive the LIVE frames, not just the editor. The callers only run
-    -- RefreshPlacedIndicators / RefreshPreviewEffects (editor chips + preview canvas), so
-    -- without this a freshly added indicator never builds its live container until some other
-    -- action (move / eye toggle / reload) fires ForceRefreshAllFrames. Mirrors AddSpellToGroup.
+
+
+
+
     DF:InvalidateAuraLayout()
     DF:UpdateAllFrames()
     if DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
         DF.AuraDesigner.Engine:ForceRefreshAllFrames()
     end
+    return true
 end
 
--- ── ADD TO LAYOUT GROUP ("group" picker context) ──
--- One click on a row's Icon/Square button (or the ID row's, for add-by-ID):
--- create a NEW placed indicator of that type and enrol it in the target group.
--- The picker stays open for multi-add, and the same spell can be added again —
--- every add mints a fresh indicator id, so AddGroupMember's (auraName,
--- indicatorID) dedup never blocks it. skipEcho lets add-by-ID substitute its
--- own unknown-ID echo. Refresh chain mirrors the group card's member ✕.
+
+
+
+
+
+
+
 local function AddSpellToGroup(groupID, auraName, display, typeKey, skipEcho, picker)
     if not groupID then return end
     local instance = CreateIndicatorInstance(auraName, typeKey)
     if not instance then return end
     AddGroupMember(groupID, auraName, instance.id)
-    S.adPickerDirty = true  -- layout tab behind the picker is stale; rebuilt on close
+    S.adPickerDirty = true
     if not skipEcho and picker then
         local typeLabel = S.PLACED_TYPE_LABELS[typeKey] or typeKey
         picker:Echo(format(L["Added %s."],
             format("%s (%s)", display or auraName, typeLabel)))
     end
     RefreshPlacedIndicators()
-    -- Structural change: same full refresh as the member ✕
-    -- (new indicator container + group positions + buff-row dedup).
+
+
     DF:InvalidateAuraLayout()
     DF:UpdateAllFrames()
     if DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
@@ -1331,9 +3991,9 @@ local function AddSpellToGroup(groupID, auraName, display, typeKey, skipEcho, pi
     end
 end
 
--- The trackable-pool entry for a name, or nil when the name is not in this
--- spec's pool at all. Doubles as the pool-MEMBERSHIP test below: a config key
--- outside the pool is a key no editor surface can name.
+
+
+
 local function TrackableInfo(spec, auraName)
     local list = spec and Adapter and Adapter:GetTrackableAuras(spec)
     if not list then return nil end
@@ -1343,10 +4003,10 @@ local function TrackableInfo(spec, auraName)
     return nil
 end
 
--- The curated aura that owns a SpellDB record, by any ID the record carries.
--- GetTrackableAuras dedups a record OUT of the pool when its ids overlap a
--- curated entry's, so "record exists but its name isn't in the pool" always
--- means some curated entry already speaks for it — this finds which.
+
+
+
+
 local function CuratedOwnerForRecord(spec, rec)
     if not (spec and rec and Adapter and Adapter.GetAuraNameForSpellID) then return nil end
     local owner = Adapter:GetAuraNameForSpellID(spec, rec.id)
@@ -1360,33 +4020,42 @@ local function CuratedOwnerForRecord(spec, rec)
     return nil
 end
 
--- ── ADD BY ID (shared picker ID row) ──
--- Snap known ids to their pool/curated record (then behave exactly like
--- clicking that spell's row — same AddPickedSpell / AddSpellToGroup paths);
--- unknown ids become an ad-hoc "#<id>" aura whose key IS its identity
--- (S.CleanupAdHocAura drops the config again once its last effect is
--- removed). The picker stays open (echo confirms), so several ids can be
--- added in a row. The shared picker has already validated the digits and
--- normalized leading zeros; idText is that validated digit STRING. Returns
--- truthy when the add landed (the picker clears its ID box on that).
-local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function ADResolveByID(idNum, idText)
     local isOther = IsOtherTab()
     local spec = ResolveSpec()
-    -- The Other Buffs pool is spec-independent — no spec required there.
-    if not spec and not isOther then return end
 
-    -- Snap. My Buffs: the spec's curated identity index first, then the SpellDB
-    -- (R.ByID indexes canonical + alt ids), else ad-hoc. Other Buffs: SpellDB
-    -- ONLY — the B1 naming contract (other-pool keys are SpellDB rec.n or ad-hoc
-    -- "#<id>"; curated internal names don't resolve with a nil spec).
+    if not spec and not isOther then return nil end
+
+
+
+
+
     local auraName
     if not isOther and Adapter and Adapter.GetAuraNameForSpellID then
-        -- The SHARED identity index — primaries, curated alternates and the
-        -- alternates inherited from the SpellDB, i.e. exactly the ID set
-        -- DF:BuildADIdentityFilters will make the placement track. Typing any ID
-        -- an indicator responds to therefore lands on that indicator's spell,
-        -- which matters because our own AD tooltip hands the user the BUFF id
-        -- (Config's TooltipSpellIDs), not the curated primary.
+
+
+
+
+
+
         auraName = Adapter:GetAuraNameForSpellID(spec, idNum)
     end
     if not auraName then
@@ -1394,15 +4063,15 @@ local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
         local rec = R and R.ByID and R.ByID[idNum]
         if rec then
             auraName = rec.n
-            -- ☠ MY BUFFS ONLY STORES POOL NAMES. `rec.n` is a SpellDB name
-            -- ("Ebon Might"); curated keys are internal ("EbonMight"). When a
-            -- curated entry has deduped this record out of the spec pool, storing
-            -- rec.n mints a config key nothing can name — and CollectAllEffects
-            -- DROPS records it cannot name, so the indicator renders on the frame
-            -- while being invisible in the editor and impossible to delete. That
-            -- was the reported bug. Snap to the curated owner instead; if there
-            -- somehow isn't one, degrade to an ad-hoc "#<id>" key, which is always
-            -- nameable (resolved live) and always deletable.
+
+
+
+
+
+
+
+
+
             if not isOther and not TrackableInfo(spec, auraName) then
                 auraName = CuratedOwnerForRecord(spec, rec)
             end
@@ -1410,13 +4079,13 @@ local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
     end
 
     local isAdHoc = not auraName
-    -- Key from the validated TEXT, not tonumber output — number formatting
-    -- must never leak into config keys (AdHocSpellID parses "^#(%d+)$").
+
+
     if isAdHoc then auraName = "#" .. idText end
 
-    -- Cross-tab block (B2): the spell — snapped name's FULL identity set,
-    -- or the raw id for ad-hoc — is already tracked by the OPPOSITE pool.
-    -- Checked before the group branch so group adds are blocked too.
+
+
+
     local crossBlocked = false
     if S.spellPickerBlockedIDs and next(S.spellPickerBlockedIDs) then
         if S.spellPickerBlockedIDs[idNum] then
@@ -1426,12 +4095,12 @@ local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
         end
     end
     if crossBlocked then
-        picker:Echo(isOther and L["Already tracked in My Buffs."] or L["Already tracked in Any Buff."])
-        return
+        return nil, nil, nil,
+            (isOther and L["Already tracked in My Buffs."] or L["Already tracked in Any Buff."])
     end
 
-    -- Display name: the trackable pool entry when it has one (curated
-    -- display or localized SpellDB name), else the raw key.
+
+
     local display = auraName
     if not isAdHoc then
         if isOther then
@@ -1441,14 +4110,31 @@ local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
             if info then display = info.display or auraName end
         end
     end
+    return auraName, display, isAdHoc, nil
+end
+P.ADResolveByID = ADResolveByID
 
-    -- Group context: no already-used gate (a spell can hold several
-    -- indicators in one group). AddSpellToGroup echoes and refreshes.
+local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
+    local auraName, display, isAdHoc, blocked = ADResolveByID(idNum, idText)
+    if blocked then
+        picker:Echo(blocked)
+        return
+    end
+    if not auraName then return end
+
+
+    if P.RefuseNoSpecWrite and P.RefuseNoSpecWrite(true) then
+        picker:Echo(L["No trackable spells found for this spec.\n\nYou can select a different spec using the dropdown above."])
+        return
+    end
+
+
+
     if mode == "group" then
         AddSpellToGroup(groupID, auraName, display, typeKey or "icon", isAdHoc, picker)
         if isAdHoc then
             picker:Echo(format(L["Added #%d as an unknown spell ID — name and icon will show if the ID is valid."], idNum))
-            picker:RefreshRecords()  -- the new ad-hoc aura gets a row of its own
+            picker:RefreshRecords()
         end
         return true
     end
@@ -1471,71 +4157,18 @@ local function ADAddByID(idNum, idText, picker, mode, typeKey, groupID)
     else
         picker:Echo(format(L["Added %s."], display))
     end
-    picker:Refresh()             -- the row flips to its blocked state
-    RefreshPlacedIndicators()    -- live preview updates behind the picker
+    picker:Refresh()
+    RefreshPlacedIndicators()
     RefreshPreviewEffects()
     return true
 end
 
--- ── OPEN: ADD INDICATOR (placed + frame contexts) ──
--- typeKey: "icon"|"square"|"bar" (placed) or "border"|"healthbar"|etc.
--- (frame); mode: "placed" or "frame". Single-pick — choosing a spell
--- creates the indicator (or frame-level type config), closes the picker
--- and lands on its expanded effect card. My Buffs locks the picker to the
--- resolved spec's class (class dropdown hidden, records limited to the
--- class + "ALL"); Other Buffs offers the full database with both filters.
-local function OpenIndicatorPicker(typeKey, mode)
-    local isOther = IsOtherTab()
-    local spec = (not isOther) and ResolveSpec() or nil
-    local specInfo = spec and DF.AuraDesigner.SpecInfo[spec]
-    local badgeColor = BADGE_COLORS[typeKey] or BADGE_COLORS.icon
-    local title
-    if mode == "frame" then
-        title = format(L["Select trigger for %s"], S.FRAME_LEVEL_LABELS[typeKey] or typeKey)
-    else
-        title = L["Select a spell"]
-    end
-    OpenADPicker({
-        title = title,
-        subtitle = S.PLACED_TYPE_LABELS[typeKey] or S.FRAME_LEVEL_LABELS[typeKey] or typeKey,
-        subtitleColor = badgeColor,
-        records = function() return BuildADPickerRecords(false) end,
-        classLock = (not isOther) and specInfo and specInfo.class or nil,
-        isBlocked = function(rec)
-            local cross = ADCrossBlockText(rec)
-            if cross then return cross end
-            if mode == "placed" then
-                if IsAuraTypePlaced(rec.auraName, typeKey) then return L["Placed"] end
-            elseif HasFrameEffect(rec.auraName, typeKey) then
-                return L["Active"]
-            end
-            return nil
-        end,
-        rowActions = {
-            {
-                label = L["Add"], -- labels the ID-row button; rows are click-to-add
-                handler = function(rec, _, picker)
-                    AddPickedSpell(rec.auraName, typeKey, mode)
-                    picker:Close()
-                    S.SwitchTab("effects")
-                    RefreshPlacedIndicators()
-                    RefreshPreviewEffects()
-                end,
-            },
-        },
-        allowAddByID = true,
-        onAddByID = function(idNum, _, picker, idText)
-            return ADAddByID(idNum, idText, picker, mode, typeKey, nil)
-        end,
-    })
-end
 
--- ── OPEN: ADD TO LAYOUT GROUP ──
--- Every row carries Icon / Square buttons that create the indicator and
--- enrol it in the target group in one click (the picker stays open for
--- adding several in a row); the ID row gets the same two buttons, Enter
--- defaulting to Icon. Records include the pool's configured ad-hoc
--- "#<id>" auras — the old picker offered them too.
+
+
+
+
+
 local function OpenGroupSpellPicker(groupID)
     local isOther = IsOtherTab()
     local spec = (not isOther) and ResolveSpec() or nil
@@ -1547,8 +4180,8 @@ local function OpenGroupSpellPicker(groupID)
         subtitleColor = GetThemeColor(),
         records = function() return BuildADPickerRecords(true) end,
         classLock = (not isOther) and specInfo and specInfo.class or nil,
-        -- Duplicates are allowed (each add is its own indicator instance),
-        -- so only the cross-tab block dims a row.
+
+
         isBlocked = ADCrossBlockText,
         rowActions = {
             {
@@ -1576,13 +4209,561 @@ local function OpenGroupSpellPicker(groupID)
 end
 P.OpenGroupSpellPicker = OpenGroupSpellPicker
 
--- ── CREATE EFFECT CARD ──
--- Creates a collapsible card for one effect in the effects list.
--- Returns the new yPos after the card.
+
+
+
+
+
+
+
+
+
+
+
+
+
+S.BuildEffectTriggersBlock = function(body, effect, bodyWidth, baseH)
+    baseH = baseH or 0
+    local triggersH = 0
+
+        local condGroups = GetEffectConditionGroups(effect.auraName, effect.typeKey)
+        local condMode   = GetEffectConditionMode(effect.auraName, effect.typeKey)
+        local multiCond  = #condGroups > 1
+
+
+
+
+
+
+        local innerOp = (multiCond and condMode == "ANY") and L["AND"] or L["OR"]
+        local trigContainer = CreateFrame("Frame", nil, body)
+        trigContainer:SetPoint("TOPLEFT", 8, -(baseH + 12))
+        trigContainer:SetPoint("RIGHT", body, "RIGHT", -8, 0)
+
+        local trigLabel = trigContainer:CreateFontString(nil, "OVERLAY")
+        GUI:SetSettingsFont(trigLabel, 9, "")
+        trigLabel:SetPoint("TOPLEFT", 0, 0)
+        trigLabel:SetText(L["TRIGGERED BY"])
+        trigLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+
+
+
+
+
+
+        local isOtherCard = IsOtherTab()
+        local spec = (not isOtherCard) and ResolveSpec() or nil
+        local trackable = spec and Adapter and Adapter:GetTrackableAuras(spec)
+        local displayNames = {}
+        if trackable then
+            for _, info in ipairs(trackable) do
+                displayNames[info.name] = info.display
+            end
+        end
+        if isOtherCard then
+            setmetatable(displayNames, { __index = function(_, name)
+                return OtherPoolDisplayName(name)
+            end })
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+        local TAG_H = 20
+        local TAG_GAP = 4
+        local TAG_ROW_GAP = 3
+        local tagX, tagY = 0, -(14 + 6)
+
+        for gi = 1, #condGroups do
+        local triggers = condGroups[gi].triggers or {}
+
+
+        local canRemove = multiCond or #triggers > 1
+
+
+
+        if multiCond and gi > 1 then
+            tagY = tagY - 6
+
+
+
+            local sep = trigContainer:CreateFontString(nil, "OVERLAY")
+            GUI:SetSettingsFont(sep, 9, "OUTLINE")
+            sep:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
+            sep:SetText(condMode == "ALL" and L["AND"] or L["OR"])
+            sep:SetTextColor(C_NOTICE.r, C_NOTICE.g, C_NOTICE.b)
+
+
+
+            local delG = DF.GUI:CreateCloseButton(trigContainer, {
+                size = 14, tone = "danger",
+                onClick = function()
+                    RemoveEffectConditionGroup(effect.auraName, effect.typeKey, gi)
+                    S.SwitchTab("effects")
+                    RefreshPreviewEffects()
+                    RefreshLiveFramesThrottled()
+                end,
+            })
+            delG:SetPoint("TOPRIGHT", trigContainer, "TOPRIGHT", 0, tagY - 1)
+            delG.tooltip = L["Remove this condition group."]
+
+
+
+
+
+
+            local rule = trigContainer:CreateTexture(nil, "ARTWORK")
+            rule:SetPoint("LEFT", sep, "RIGHT", 8, 0)
+            rule:SetPoint("RIGHT", delG, "LEFT", -8, 0)
+            rule:SetHeight(1)
+            rule:SetColorTexture(C_NOTICE.r, C_NOTICE.g, C_NOTICE.b, 0.22)
+            tagY = tagY - 22
+            tagX = 0
+        end
+
+        for ti, trigName in ipairs(triggers) do
+            local tagFrame = CreateFrame("Frame", nil, trigContainer, "BackdropTemplate")
+            tagFrame:SetHeight(TAG_H)
+
+            local tagText = tagFrame:CreateFontString(nil, "OVERLAY")
+            GUI:SetSettingsFont(tagText, 9, "")
+            tagText:SetPoint("LEFT", 6, 0)
+
+
+            tagText:SetText((DF.ADFilterRefDisplayName and DF:ADFilterRefDisplayName(trigName))
+                or displayNames[trigName] or trigName)
+            tagText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+
+
+
+
+
+
+
+
+
+
+
+            local trigFKind, trigFKey
+            if DF.ParseADFilterRef then
+                trigFKind, trigFKey = DF:ParseADFilterRef(trigName)
+            end
+
+            local tagW = tagText:GetStringWidth() + 12
+            if canRemove then tagW = tagW + 16 end
+            if trigFKind then tagW = tagW + 16 end
+            tagW = max(tagW, 40)
+
+
+            local containerW = trigContainer:GetWidth()
+            if containerW < 50 then containerW = bodyWidth - 16 end
+            if tagX > 0 and (tagX + tagW) > containerW then
+                tagX = 0
+                tagY = tagY - (TAG_H + TAG_ROW_GAP)
+            end
+
+            tagFrame:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
+            tagFrame:SetWidth(tagW)
+            ApplyBackdrop(tagFrame,
+                {r = 0.14, g = 0.14, b = 0.17, a = 1},
+                {r = 0.30, g = 0.30, b = 0.35, a = 0.8})
+
+
+
+
+
+
+
+
+
+            local removeBtn
+            if canRemove then
+                local capturedTrigName = trigName
+
+                removeBtn = DF.GUI:CreateCloseButton(tagFrame, {
+                    size = 14,
+                    tone = "danger",
+                    onClick = function()
+                        RemoveEffectTriggerFromGroup(effect.auraName, effect.typeKey, gi, capturedTrigName)
+                        S.SwitchTab("effects")
+                        RefreshPreviewEffects()
+                        RefreshLiveFramesThrottled()
+                    end,
+                })
+                removeBtn:SetPoint("RIGHT", -2, 0)
+            end
+
+
+
+
+            if trigFKind then
+                local editBtn = CreateFrame("Button", nil, tagFrame)
+                editBtn:SetSize(14, 14)
+                if canRemove then
+                    editBtn:SetPoint("RIGHT", removeBtn, "LEFT", -1, 0)
+                else
+                    editBtn:SetPoint("RIGHT", -2, 0)
+                end
+                local ei = editBtn:CreateTexture(nil, "OVERLAY")
+                ei:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit.png")
+                ei:SetSize(11, 11)
+                ei:SetPoint("CENTER")
+                ei:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+                editBtn:SetScript("OnEnter", function(self)
+                    ei:SetVertexColor(1, 1, 1)
+                    GUI:ShowTooltip(self, {
+                        title = L["Edit this filter"],
+                        lines = { L["Opens it in the Filter Designer, where you can change which auras it holds."] },
+                    })
+                end)
+                editBtn:SetScript("OnLeave", function()
+                    ei:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+                    GUI:HideTooltip()
+                end)
+                local ek, eq = trigFKind, trigFKey
+                editBtn:SetScript("OnClick", function()
+                    if GUI.OpenFilterInDesigner then GUI:OpenFilterInDesigner(ek, eq) end
+                end)
+            end
+
+            tagX = tagX + tagW + TAG_GAP
+
+            if ti < #triggers then
+                local OP_W = 24
+                if tagX > 0 and (tagX + OP_W) > containerW then
+                    tagX = 0
+                    tagY = tagY - (TAG_H + TAG_ROW_GAP)
+                end
+                local opTxt = trigContainer:CreateFontString(nil, "OVERLAY")
+                GUI:SetSettingsFont(opTxt, 8, "")
+                opTxt:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX + 2, tagY - 5)
+                opTxt:SetText(innerOp)
+                opTxt:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+                tagX = tagX + OP_W
+            end
+        end
+
+
+
+
+        local addTrigW = 80
+        tagX = 0
+        tagY = tagY - (TAG_H + TAG_ROW_GAP)
+        local addTrigBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
+        addTrigBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
+        GUI:StyleButton(addTrigBtn, { width = addTrigW, height = TAG_H, primary = true, accent = { r = 0.25, g = 0.40, b = 0.25 }, icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add.png", size = 11 }, text = L["Add Trigger"] })
+        GUI:SetSettingsFont(addTrigBtn.Text, 9, "")
+        addTrigBtn.Text:SetTextColor(0.5, 0.8, 0.5)
+        addTrigBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
+
+
+
+
+
+
+
+
+
+
+        addTrigBtn:SetScript("OnClick", function()
+
+
+
+
+
+
+            local capturedPool = CurrentAuraPool()
+            local isOtherTrig = IsOtherTab()
+            local trigSpec = (not isOtherTrig) and ResolveSpec() or nil
+            local trigSpecInfo = trigSpec and DF.AuraDesigner.SpecInfo[trigSpec]
+
+
+
+
+
+
+            local trigLookup = {}
+            for _, t in ipairs(condGroups[gi].triggers or {}) do trigLookup[t] = true end
+
+            OpenADPicker({
+                title = format(L["Select trigger for %s"], S.FRAME_LEVEL_LABELS[effect.typeKey] or effect.typeKey),
+                subtitle = effect.displayName,
+                records = function() return BuildADPickerRecords(true) end,
+                classLock = (not isOtherTrig) and trigSpecInfo and trigSpecInfo.class or nil,
+                isBlocked = function(rec)
+                    return trigLookup[rec.auraName] and true or nil
+                end,
+                rowActions = {
+                    {
+                        handler = function(rec, _, picker)
+                            AddEffectTriggerToGroup(effect.auraName, effect.typeKey, gi, rec.auraName, capturedPool)
+                            picker:Close()
+                            S.SwitchTab("effects")
+                            RefreshPreviewEffects()
+                            RefreshLiveFramesThrottled()
+                        end,
+                    },
+                },
+            })
+        end)
+
+
+
+
+
+
+
+        tagX = tagX + addTrigW + TAG_GAP
+        local addFilterW = 66
+        local addTrigFilterBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
+        addTrigFilterBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
+        GUI:StyleButton(addTrigFilterBtn, { width = addFilterW, height = TAG_H, primary = true,
+            accent = { r = 0.25, g = 0.40, b = 0.25 },
+
+
+
+            icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\filter_list.png", size = 11 },
+            text = L["Filter"] })
+        GUI:SetSettingsFont(addTrigFilterBtn.Text, 9, "")
+        addTrigFilterBtn.Text:SetTextColor(0.5, 0.8, 0.5)
+        addTrigFilterBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
+        addTrigFilterBtn:SetScript("OnClick", function()
+
+            local capturedPool = CurrentAuraPool()
+            local existing = {}
+            for _, t in ipairs(condGroups[gi].triggers or {}) do
+                existing[t] = true
+            end
+            OpenFilterPicker({
+                anchor = addTrigFilterBtn,
+                isLinked = function(kind, key)
+                    local ref = DF:MakeADFilterRef(kind, key)
+                    return ref ~= nil and existing[ref] or false
+                end,
+                onPick = function(kind, key)
+                    local ref = DF:MakeADFilterRef(kind, key)
+                    if not ref then return end
+                    AddEffectTriggerToGroup(effect.auraName, effect.typeKey, gi, ref, capturedPool)
+                    S.SwitchTab("effects")
+                    RefreshPreviewEffects()
+                    RefreshLiveFramesThrottled()
+                end,
+            })
+        end)
+
+        tagX = 0
+        tagY = tagY - (TAG_H + TAG_ROW_GAP + 4)
+        end
+
+
+
+
+
+
+
+
+
+
+
+        local trigColW = max((bodyWidth or 260) - 16, 60)
+        if multiCond then
+            local modeBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
+            modeBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
+            GUI:StyleButton(modeBtn, { width = 150, height = TAG_H, primary = true,
+                accent = { r = 0.91, g = 0.66, b = 0.25 },
+                text = condMode == "ALL" and L["Match ALL groups"] or L["Match ANY group"] })
+            GUI:SetSettingsFont(modeBtn.Text, 9, "")
+            modeBtn:SetScript("OnClick", function()
+                SetEffectConditionMode(effect.auraName, effect.typeKey,
+                    condMode == "ALL" and "ANY" or "ALL", CurrentAuraPool())
+                S.SwitchTab("effects")
+                RefreshPreviewEffects()
+                RefreshLiveFramesThrottled()
+            end)
+            tagX = 154
+        end
+
+        if #condGroups < 5 then
+
+
+
+
+            if tagX > 0 and (tagX + 110) > trigColW then
+                tagX = 0
+                tagY = tagY - (TAG_H + TAG_ROW_GAP)
+            end
+            local addGroupBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
+            addGroupBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
+            GUI:StyleButton(addGroupBtn, { width = 110, height = TAG_H, primary = true,
+                accent = { r = 0.25, g = 0.40, b = 0.25 },
+                icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add.png", size = 11 },
+                text = L["Condition"] })
+            GUI:SetSettingsFont(addGroupBtn.Text, 9, "")
+            addGroupBtn.Text:SetTextColor(0.5, 0.8, 0.5)
+            addGroupBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
+            addGroupBtn:SetScript("OnClick", function()
+                AddEffectConditionGroup(effect.auraName, effect.typeKey, CurrentAuraPool())
+                S.SwitchTab("effects")
+                RefreshPreviewEffects()
+                RefreshLiveFramesThrottled()
+            end)
+        end
+        tagY = tagY - (TAG_H + TAG_ROW_GAP)
+
+
+
+        if multiCond then
+            local links = EffectChainLinkCount(effect.auraName, effect.typeKey)
+            local emptyG = false
+            for _, g in ipairs(condGroups) do
+                if #(g.triggers or {}) == 0 then emptyG = true break end
+            end
+            if emptyG or links > 9 then
+                local warn = trigContainer:CreateFontString(nil, "OVERLAY")
+                GUI:SetSettingsFont(warn, 9, "")
+                warn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
+
+
+
+
+                warn:SetWidth(trigColW)
+                warn:SetJustifyH("LEFT")
+                warn:SetWordWrap(true)
+                warn:SetText(emptyG and L["A condition group is empty and is being ignored."]
+                    or format(L["Too many combinations (%d). Simplify the conditions."], links))
+                warn:SetTextColor(0.95, 0.45, 0.35)
+
+
+                tagY = tagY - (max(warn:GetStringHeight() or 0, 14) + 12)
+            end
+        end
+
+        triggersH = -(tagY) + TAG_H + 8
+        trigContainer:SetHeight(triggersH)
+    return triggersH
+end
+
+S.BuildEffectPriorityBlock = function(body, effect, proxy, bodyWidth, baseH)
+    baseH = baseH or 0
+    local h = 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local priNote, SyncPriorityNote
+
+        if effect.typeKey == "border" then
+            local function OwnBorderOn()
+                local a = CurrentAuraPool()[effect.auraName]
+                local t = a and a[effect.typeKey]
+                return (t and t.borderMode == "custom") and true or false
+            end
+
+
+
+
+
+
+            SyncPriorityNote = function()
+                priNote:SetText(OwnBorderOn()
+                    and L["This aura's border always shows. Priority still applies to its other effects."]
+                    or L["Higher priority wins"])
+            end
+
+
+
+            local ownBorderCb = GUI:CreateCheckbox(body, L["Give this aura its own border"],
+                nil, nil,
+                function()
+                    SyncPriorityNote()
+                    S.SwitchTab("effects")
+                    RefreshPreviewEffects()
+
+
+
+                    RefreshLiveFramesThrottled()
+                end,
+                OwnBorderOn,
+                function(val)
+                    local cfg = EnsureTypeConfig(effect.auraName, effect.typeKey)
+                    cfg.borderMode = val and "custom" or nil
+                end)
+            ownBorderCb:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(baseH + h + 10))
+            ownBorderCb:SetWidth(bodyWidth - 16)
+            ownBorderCb.tooltip = {
+                title = L["Give this aura its own border"],
+                lines = {
+                    L["Off: this aura shares the frame's single border. If two auras both want it, the higher Priority one shows."],
+                    L["On: it draws its own border alongside the others. Give them different Insets so they nest instead of covering each other."],
+                },
+            }
+            h = h + 36
+        end
+
+
+
+        local auraProxy = CreateAuraProxy(effect.auraName)
+        local priSlider = GUI:CreateSlider(body, L["Priority"], 1, 10, 1, auraProxy, "priority")
+
+
+
+
+
+        priSlider:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(baseH + h + 14))
+        priSlider:SetWidth(bodyWidth - 16)
+
+
+        priNote = GUI:CreateLabel(body, L["Higher priority wins"], bodyWidth - 16)
+        priNote:SetPoint("TOPLEFT", priSlider, "BOTTOMLEFT", 0, -2)
+
+
+
+        if SyncPriorityNote then SyncPriorityNote() end
+        h = h + 84
+    return h
+end
+
+
+
+
+
+
+
+S.EffectOthersOnlyChanged = function(redraw)
+    if type(redraw) == "function" then redraw() else DF:AuraDesigner_RefreshPage() end
+    DF:InvalidateAuraLayout()
+    DF:UpdateAllFrames()
+    if DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
+        DF.AuraDesigner.Engine:ForceRefreshAllFrames()
+    end
+end
+
 S.CreateEffectCard = function(parent, yPos, effect)
     local isPlaced = (effect.source == "placed")
-    -- B1 key scheme: the pool prefix rides the NAME segment, so the two
-    -- pools' expandedCards entries can never collide.
+
+
     local keyPrefix = PoolKeyPrefix()
     local cardKey
     if isPlaced then
@@ -1593,32 +4774,33 @@ S.CreateEffectCard = function(parent, yPos, effect)
 
     local isExpanded = expandedCards[cardKey] or false
 
-    -- ── CARD + HEADER ──
-    local card, header, chevron = CreateCardShell(parent, {
+
+    local card, header, chevron, chrome = CreateCardShell(parent, {
         yPos        = yPos,
         expanded    = isExpanded,
-        borderColor = {r = C_BORDER.r, g = C_BORDER.g, b = C_BORDER.b, a = 0.5},
     })
 
-    -- Spell icon (small, before type badge). Other-pool records resolve
-    -- icon/identity spec-independently (nil spec → ad-hoc / SpellDB fallback).
-    local spec = IsOtherTab() and nil or ResolveSpec()
+
+
+
+
+    local spec
+    if not IsOtherTab() then spec = ResolveSpec() end
     local iconTex = GetAuraIcon(spec, effect.auraName)
-    -- ⚠ A filter-owned record shows our GLYPH here, not a spell icon, and the two
-    -- need different treatment. The 0.08/0.92 crop below exists to trim the border
-    -- baked into Blizzard's spell art; applied to a clean glyph it just zooms in,
-    -- which is why the filter mark read as far too heavy beside the type badge. So:
-    -- no crop, and smaller, since a glyph carries no border to lose.
+
+
+
+
+
     local isGlyphIcon = (DF.ParseADFilterRef and DF:ParseADFilterRef(effect.auraName)) and true or false
 
-    -- ☠ A FIXED 20px SLOT, and the badge anchors to the SLOT, not to the art. The
-    -- badge used to hang off the icon's own right edge, so the moment the glyph was
-    -- drawn at 13 the badge -- and the name, the eye and the ✕ behind it -- slid 4px
-    -- left, and a filter row no longer lined up with the Square and Icon rows above
-    -- it. Every row now reserves the same width whatever it draws inside.
+
+
+
+
     local iconSlot = CreateFrame("Frame", nil, header)
     iconSlot:SetSize(20, 20)
-    iconSlot:SetPoint("LEFT", chevron, "RIGHT", 6, 0)
+    iconSlot:SetPoint("LEFT", chevron, "RIGHT", GUI.SectionCard.titleGap, 0)
 
     local spellIcon = iconSlot:CreateTexture(nil, "ARTWORK")
     spellIcon:SetSize(isGlyphIcon and 13 or 20, isGlyphIcon and 13 or 20)
@@ -1629,7 +4811,7 @@ S.CreateEffectCard = function(parent, yPos, effect)
             spellIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         end
     else
-        -- Color swatch fallback using aura color
+
         local trackable3 = spec and Adapter and Adapter:GetTrackableAuras(spec)
         local auraColor = nil
         if trackable3 then
@@ -1644,7 +4826,7 @@ S.CreateEffectCard = function(parent, yPos, effect)
         end
     end
 
-    -- Type badge
+
     local badgeColor = BADGE_COLORS[effect.typeKey] or BADGE_COLORS.icon
     local typeLabel = isPlaced
         and (S.PLACED_TYPE_LABELS[effect.typeKey] or effect.typeKey)
@@ -1664,9 +4846,16 @@ S.CreateEffectCard = function(parent, yPos, effect)
     badgeText:SetTextColor(1, 1, 1)
     badgeBg:SetWidth(max(badgeText:GetStringWidth() + 12, 32))
 
-    -- Warning badge for auras with API-level tracking limitations
-    -- (positioned to the right of the type badge)
+
+
+
+
+
+
+
     local warnKey = GetAuraWarningKey(spec, effect.auraName)
+    local clashText = (effect.config and effect.config.pihSignal and P.PIH_ClashText)
+        and P.PIH_ClashText(effect.config, effect.typeKey) or nil
     AttachWarningBadge(header, warnKey, {
         point = "LEFT",
         relativeTo = badgeBg,
@@ -1674,71 +4863,80 @@ S.CreateEffectCard = function(parent, yPos, effect)
         offsetX = 4,
         offsetY = 0,
         size = 16,
+        text = clashText,
     })
 
-    -- Aura name + anchor/trigger/group info
-    local infoStr = effect.displayName
-    local indicatorGroup = nil  -- layout group this indicator belongs to
+
+
+
+    local summaryStr = ""
+    local function addFact(fact)
+        summaryStr = (summaryStr == "") and fact or (summaryStr .. " · " .. fact)
+    end
+    local indicatorGroup = nil
     if isPlaced then
         indicatorGroup = GetIndicatorLayoutGroup(effect.auraName, effect.indicatorID)
         if indicatorGroup then
-            infoStr = infoStr .. "  -  " .. indicatorGroup.name
+            addFact(indicatorGroup.name)
         elseif effect.anchor then
-            infoStr = infoStr .. "  -  " .. (OPTS.ANCHOR_OPTIONS[effect.anchor] or effect.anchor)
+            addFact(OPTS.ANCHOR_OPTIONS[effect.anchor] or effect.anchor)
         end
     else
-        -- Show trigger count for frame-level effects
+
         local triggers = GetFrameEffectTriggers(effect.auraName, effect.typeKey)
         if #triggers > 1 then
-            -- No "(AND)" suffix: the operator toggle is gone (12.1 cannot evaluate
-            -- triggers together read-free), so multiple triggers always mean ANY/OR.
-            infoStr = infoStr .. "  -  " .. format(L["+%d triggers"], #triggers - 1)
+
+
+            addFact(format(L["+%d triggers"], #triggers - 1))
         end
     end
-    -- Other Buffs: surface the per-effect Others Only state on the collapsed
-    -- header (prototype's "Others only" chip, as a text suffix).
-    if IsOtherTab() and effect.config and effect.config.othersOnly then
-        infoStr = infoStr .. "  -  " .. L["Others Only"]
-    end
-    local infoText = header:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    if warnKey and header.dfWarningBadge and header.dfWarningBadge:IsShown() then
-        infoText:SetPoint("LEFT", header.dfWarningBadge, "RIGHT", 6, 0)
-    else
-        infoText:SetPoint("LEFT", badgeBg, "RIGHT", 6, 0)
-    end
-    -- Right inset clears the action icons: eye only (grouped) or eye + ✕.
-    infoText:SetPoint("RIGHT", header, "RIGHT", indicatorGroup and -30 or -52, 0)
-    infoText:SetMaxLines(1)
-    infoText:SetText(infoStr)
-    if indicatorGroup then
-        -- Use dimmed text for grouped indicators — they're managed by the group
-        infoText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    else
-        infoText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    end
 
-    -- Delete button — hidden for grouped indicators (managed by layout group)
+
+
+
+    if ShowsOthersOnly() and effect.config and effect.config.othersOnly then
+        addFact(L["Others Only"])
+    end
+    chrome.title:SetText(effect.displayName)
+
+    if indicatorGroup then chrome.titleColor = C_TEXT_DIM end
+    chrome:SetSummary(summaryStr)
+
+    if warnKey and header.dfWarningBadge and header.dfWarningBadge:IsShown() then
+        chrome:LayoutText(header.dfWarningBadge, 6, indicatorGroup and 30 or 52)
+    else
+        chrome:LayoutText(badgeBg, 6, indicatorGroup and 30 or 52)
+    end
+    chrome:Paint()
+
+
     local delBtn
     if not indicatorGroup then
         delBtn = GUI:CreateCloseButton(header, {
             size = 22,
             onClick = function()
+
+
+
+
+                local wasPIH = effect.config and effect.config.pihSignal
                 if isPlaced then
                     RemoveIndicatorInstance(effect.auraName, effect.indicatorID)
                 else
                     local auraCfg = CurrentAuraPool()[effect.auraName]
                     if auraCfg then auraCfg[effect.typeKey] = nil end
-                    S.CleanupAdHocAura(effect.auraName)  -- drop emptied ad-hoc "#<id>" entries
+                    S.CleanupAdHocAura(effect.auraName)
                 end
+                if wasPIH and P.PIH_ReDerive then P.PIH_ReDerive() end
                 expandedCards[cardKey] = nil
                 S.SwitchTab("effects")
                 RefreshPlacedIndicators()
                 RefreshPreviewEffects()
-                -- Structural change: the container must rebuild AND the buff-row
-                -- dedup union shrinks (deleted = no longer tracked), so run the
-                -- full refresh path (mirror the eye toggle) — without this the
-                -- deleted indicator's buff-row icon stays suppressed until an
-                -- unrelated rebuild.
+
+
+
+
+
                 DF:InvalidateAuraLayout()
                 DF:UpdateAllFrames()
                 if DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
@@ -1750,12 +4948,12 @@ S.CreateEffectCard = function(parent, yPos, effect)
         delBtn:SetFrameLevel(header:GetFrameLevel() + 2)
     end
 
-    -- Eye icon (visibility toggle) — left of the ✕; grouped indicators keep it
-    -- even though their ✕ is hidden. Asset + toggle idiom mirror Text Designer's
-    -- eye (TextDesigner/Options.lua): visibility / visibility_off from
-    -- Media/Icons, bright when shown, dim when hidden, hover brighten.
-    -- State lives on the raw config table: enabled == false is hidden;
-    -- nil/true (legacy records) is shown.
+
+
+
+
+
+
     do
         local cfgTable = effect.config
         local mediaPath = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
@@ -1766,60 +4964,60 @@ S.CreateEffectCard = function(parent, yPos, effect)
             eyeBtn:SetPoint("RIGHT", header, "RIGHT", -6, 0)
         end
         local function shown() return not cfgTable or cfgTable.enabled ~= false end
-        -- ★ TRACKS NOTHING = GREYED, WITHOUT TOUCHING THE STORED VALUE.
-        -- With every spell id unticked the indicator cannot render, so the eye shows the
-        -- inactive glyph whatever `enabled` says. It is a DERIVED look, not a write: tick
-        -- an id back on and the eye simply resumes reflecting what the user set — on if
-        -- they had it on, still off if they had it off. Nothing "forces the eye on",
-        -- because nothing ever writes it but the click below.
-        -- Dimmer than the ordinary hidden state so the two read apart: hidden-by-choice is
-        -- 0.45, cannot-show is 0.3.
+
+
+
+
+
+
+
+
         local function tracksNothing()
             return DF.ADPlacementTracksNothing
                 and DF:ADPlacementTracksNothing((not IsOtherTab()) and ResolveSpec() or nil,
                         effect.auraName, cfgTable) or false
         end
-        -- SetGlyph makes the state colour the new REST colour, so OnLeave
-        -- restores the state; hover is suppressed while hidden.
+
+
         local function updateEyeIcon()
             local dead = tracksNothing()
             if dead then
-                eyeBtn:SetGlyph(mediaPath .. "visibility_off", { 0.3, 0.3, 0.3 })
+                eyeBtn:SetGlyph(mediaPath .. "visibility_off.png", { 0.3, 0.3, 0.3 })
             elseif shown() then
-                eyeBtn:SetGlyph(mediaPath .. "visibility", { 0.95, 0.95, 0.95 })
+                eyeBtn:SetGlyph(mediaPath .. "visibility.png", { 0.95, 0.95, 0.95 })
             else
-                eyeBtn:SetGlyph(mediaPath .. "visibility_off", { 0.45, 0.45, 0.45 })
+                eyeBtn:SetGlyph(mediaPath .. "visibility_off.png", { 0.45, 0.45, 0.45 })
             end
             eyeBtn:SetGlyphHover(shown() and not dead)
-            -- Only in the dead state: a tooltip on a working eye would explain a problem
-            -- it does not have.
+
+
             eyeBtn.tooltip = dead and L["Nothing ticked — this indicator will not show."] or nil
         end
         updateEyeIcon()
         eyeBtn:RegisterForClicks("LeftButtonUp")
         eyeBtn:SetFrameLevel(header:GetFrameLevel() + 2)
-        -- ☠ INERT WHEN IT TRACKS NOTHING, AND IT HAS TO SAY WHY. The glyph already goes
-        -- dead-grey and drops its hover for this state, but the click still fired: it
-        -- flipped `enabled`, ran the whole refresh path, and changed nothing on screen,
-        -- because tracksNothing() wins in updateEyeIcon regardless of the flag. A control
-        -- that responds to a click by doing nothing visible reads as broken. Refusing it
-        -- is only half the fix — a refusal with no reason reads as broken too, so the
-        -- tooltip names the actual cause (set in updateEyeIcon), which is fixable one card
-        -- down: tick an effect in Tracked IDs.
+
+
+
+
+
+
+
+
         eyeBtn:SetScript("OnClick", function()
             if not cfgTable then return end
             if tracksNothing() then return end
             cfgTable.enabled = (cfgTable.enabled == false) and true or false
             updateEyeIcon()
-            -- Sound rides the same flag as its "Enable Sound Alert" checkbox —
-            -- stop a playing alert immediately when hidden (mirror that checkbox).
+
+
             if effect.typeKey == "sound" and cfgTable.enabled == false
                 and DF.AuraDesigner.SoundEngine then
                 DF.AuraDesigner.SoundEngine:StopAura(effect.auraName)
             end
-            -- Structural change: the factory must tear down / stand up the
-            -- container and the buff-row dedup union changes (hidden = not
-            -- tracked), so run the full refresh path (mirror the enable toggle).
+
+
+
             S.SwitchTab("effects")
             RefreshPlacedIndicators()
             RefreshPreviewEffects()
@@ -1830,40 +5028,31 @@ S.CreateEffectCard = function(parent, yPos, effect)
             end
         end)
 
-        -- Hidden rows dim (name/icon), like Text Designer's disabled elements.
-        -- ☠ The SAME condition the eye uses, or the row half-greys: the eye went inactive
-        -- for a placement tracking nothing while the name and icon beside it stayed bright,
-        -- which reads as the eye being wrong rather than the row being inert. Both states
-        -- mean "this is not going to render", so both dim the row.
+
+
+
+
+
+
         if not shown() or tracksNothing() then
             spellIcon:SetAlpha(0.4)
-            infoText:SetAlpha(0.5)
+            chrome:SetDimmed(true)
         end
     end
 
-    -- Header click → toggle expansion
+
     header:SetScript("OnClick", function()
         expandedCards[cardKey] = not expandedCards[cardKey]
         S.SwitchTab("effects")
     end)
-    header:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
-    end)
-    header:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1)
-    end)
 
-    local totalCardH = 30
+    local totalCardH = P.CardHeaderHeight()
 
-    -- ── BODY (only when expanded) ──
+
     if isExpanded then
-        local body = CreateFrame("Frame", nil, card, "BackdropTemplate")
-        body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
-        body:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
-        ApplyBackdrop(body, {r = 0.09, g = 0.09, b = 0.09, a = 1},
-            {r = C_BORDER.r, g = C_BORDER.g, b = C_BORDER.b, a = 0.3})
+        local body = P.CreateCardBody(card, header)
 
-        -- Create the appropriate proxy
+
         local proxy
         if isPlaced then
             proxy = CreateInstanceProxy(effect.auraName, effect.indicatorID)
@@ -1871,526 +5060,30 @@ S.CreateEffectCard = function(parent, yPos, effect)
             proxy = CreateProxy(effect.auraName, effect.typeKey)
         end
 
-        -- Build type-specific widgets (derive width from parent scroll frame)
+
         local bodyWidth = (S.tabContentFrame and S.tabContentFrame:GetWidth() or 260) - 24
         if bodyWidth < 100 then bodyWidth = 240 end
 
         local triggersH = 0
 
-        -- ── TRIGGER TAGS (frame-level effects only) ──
+
         if not isPlaced then
-            -- Normalised view: one group for a plain effect, N for a conditional one.
-            local condGroups = GetEffectConditionGroups(effect.auraName, effect.typeKey)
-            local condMode   = GetEffectConditionMode(effect.auraName, effect.typeKey)
-            local multiCond  = #condGroups > 1
-            -- ☠ WITHIN a group the operator is the OPPOSITE of the one BETWEEN groups, and
-            -- that is not arbitrary: ALL means every group must match, so a group is a bag
-            -- of alternatives (OR); ANY means one group must match, so its members have to
-            -- hold together (AND). An ungrouped effect is a single OR group -- the legacy
-            -- behaviour, unchanged. Drawn between the tags because pressing the mode button
-            -- otherwise reverses what every existing trigger means with no visual change.
-            local innerOp = (multiCond and condMode == "ANY") and L["AND"] or L["OR"]
-            local trigContainer = CreateFrame("Frame", nil, body)
-            trigContainer:SetPoint("TOPLEFT", 8, -12)
-            trigContainer:SetPoint("RIGHT", body, "RIGHT", -8, 0)
-
-            local trigLabel = trigContainer:CreateFontString(nil, "OVERLAY")
-            GUI:SetSettingsFont(trigLabel, 9, "")
-            trigLabel:SetPoint("TOPLEFT", 0, 0)
-            trigLabel:SetText(L["TRIGGERED BY"])
-            trigLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-
-            -- AND/OR operator toggle (only shown with 2+ triggers)
-            -- (No multi-trigger ALL/ANY operator button: evaluating every trigger together
-            --  needs a read the 12.1 aura system cannot do for secret-anchored triggers, so
-            --  it was permanently frosted. Removed 2026-07-25 -- triggerOperator was never
-            --  read by the render path either, only by this editor's own label, so the
-            --  toggle changed nothing. Triggers combine as ANY/OR. The tags stay editable.)
-
-            -- Build display name lookup for tags. Other-pool trigger names are
-            -- SpellDB names / ad-hoc keys — resolved live per tag below.
-            local isOtherCard = IsOtherTab()
-            local spec = (not isOtherCard) and ResolveSpec() or nil
-            local trackable = spec and Adapter and Adapter:GetTrackableAuras(spec)
-            local displayNames = {}
-            if trackable then
-                for _, info in ipairs(trackable) do
-                    displayNames[info.name] = info.display
-                end
-            end
-            if isOtherCard then
-                setmetatable(displayNames, { __index = function(_, name)
-                    return OtherPoolDisplayName(name)
-                end })
-            end
-
-            -- ☠ EVERY trigger edit below must drive the LIVE frames, not just the editor.
-            -- A trigger change moves the effect's resolved spell map, which rides the
-            -- TUNING signature — so it only lands when SyncFrame next runs and compares
-            -- sigs. S.SwitchTab rebuilds this tab and RefreshPreviewEffects repaints the
-            -- mock frame; neither touches a real unit frame. Without the throttled live
-            -- refresh the edit sat in the DB doing nothing until some unrelated action
-            -- (or a reload) happened to fire ForceRefreshAllFrames — reported from the
-            -- field as "removed a trigger and the border kept showing until I reloaded".
-            -- Same class of bug AddPickedSpell's own comment already warns about.
-
-            -- Tag flow layout
-            local TAG_H = 20
-            local TAG_GAP = 4
-            local TAG_ROW_GAP = 3
-            local tagX, tagY = 0, -(14 + 6)  -- below label
-
-            for gi = 1, #condGroups do
-            local triggers = condGroups[gi].triggers or {}
-            -- A grouped effect may empty a group out (the card warns); an ungrouped one
-            -- keeps the legacy minimum of one trigger.
-            local canRemove = multiCond or #triggers > 1
-
-            -- Operator caption BETWEEN groups, so the card reads downward as
-            -- "these ... AND ... these". Only present once the effect is conditional.
-            if multiCond and gi > 1 then
-                tagY = tagY - 6
-                -- A RULE across the card, not a floating word: the previous layout put the
-                -- operator and a bare X into the same wrapping flow as the tags, so nothing
-                -- said where one group ended and the next began, or which X removed what.
-                local sep = trigContainer:CreateFontString(nil, "OVERLAY")
-                GUI:SetSettingsFont(sep, 9, "OUTLINE")
-                sep:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
-                sep:SetText(condMode == "ALL" and L["AND"] or L["OR"])
-                sep:SetTextColor(C_NOTICE.r, C_NOTICE.g, C_NOTICE.b)
-
-                -- Removal belongs to the group BELOW the rule, and sits at the far right so
-                -- it can never be mistaken for a tag's own X.
-                local delG = DF.GUI:CreateCloseButton(trigContainer, {
-                    size = 14, tone = "danger",
-                    onClick = function()
-                        RemoveEffectConditionGroup(effect.auraName, effect.typeKey, gi)
-                        S.SwitchTab("effects")
-                        RefreshPreviewEffects()
-                        RefreshLiveFramesThrottled()
-                    end,
-                })
-                delG:SetPoint("TOPRIGHT", trigContainer, "TOPRIGHT", 0, tagY - 1)
-                delG.tooltip = L["Remove this condition group."]
-
-                -- ☠ The rule spans the GAP between the caption and the remove button, rather
-                -- than running the full width behind them. Masking the line under the text
-                -- needed the card's exact background colour and still clipped at whatever
-                -- width the translated word happened to be; anchoring between the two makes
-                -- overlap impossible in any language and at any font size.
-                local rule = trigContainer:CreateTexture(nil, "ARTWORK")
-                rule:SetPoint("LEFT", sep, "RIGHT", 8, 0)
-                rule:SetPoint("RIGHT", delG, "LEFT", -8, 0)
-                rule:SetHeight(1)
-                rule:SetColorTexture(C_NOTICE.r, C_NOTICE.g, C_NOTICE.b, 0.22)
-                tagY = tagY - 22
-                tagX = 0
-            end
-
-            for ti, trigName in ipairs(triggers) do
-                local tagFrame = CreateFrame("Frame", nil, trigContainer, "BackdropTemplate")
-                tagFrame:SetHeight(TAG_H)
-
-                local tagText = tagFrame:CreateFontString(nil, "OVERLAY")
-                GUI:SetSettingsFont(tagText, 9, "")
-                tagText:SetPoint("LEFT", 6, 0)
-                -- Filter triggers name themselves from the registry; a raw
-                -- "@preset:raidBuffs" on the tag would be meaningless.
-                tagText:SetText((DF.ADFilterRefDisplayName and DF:ADFilterRefDisplayName(trigName))
-                    or displayNames[trigName] or trigName)
-                tagText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-                -- A tag naming a FILTER gets a route to that filter. A tag naming a
-                -- spell does not -- there is nothing to open -- so this is per-tag,
-                -- not per-row: in "Healing OR Tank Cooldowns" only the second one
-                -- earns a pencil.
-                --
-                -- ⚠ Guarded, like every other call to it from this addon: the parser
-                -- is resident and this file is the options companion, so the symbol
-                -- is not guaranteed present at load. The neighbouring
-                -- DF.ADFilterRefDisplayName guard above does NOT cover this -- a
-                -- guard on one function tells you nothing about another.
-                local trigFKind, trigFKey
-                if DF.ParseADFilterRef then
-                    trigFKind, trigFKey = DF:ParseADFilterRef(trigName)
-                end
-
-                local tagW = tagText:GetStringWidth() + 12
-                if canRemove then tagW = tagW + 16 end  -- room for × button
-                if trigFKind then tagW = tagW + 16 end  -- room for the edit pencil
-                tagW = max(tagW, 40)
-
-                -- Wrap to next row if needed
-                local containerW = trigContainer:GetWidth()
-                if containerW < 50 then containerW = bodyWidth - 16 end
-                if tagX > 0 and (tagX + tagW) > containerW then
-                    tagX = 0
-                    tagY = tagY - (TAG_H + TAG_ROW_GAP)
-                end
-
-                tagFrame:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
-                tagFrame:SetWidth(tagW)
-                ApplyBackdrop(tagFrame,
-                    {r = 0.14, g = 0.14, b = 0.17, a = 1},
-                    {r = 0.30, g = 0.30, b = 0.35, a = 0.8})
-
-                -- Remove × button on each tag (unless it's the last one)
-                -- ☠ DECLARED OUTSIDE the branch: the edit pencil below anchors to it,
-                -- and a `local` inside the `if` is invisible out here. Read from there
-                -- it was a nil GLOBAL, and SetPoint treats a nil relativeTo as the
-                -- PARENT -- so the pencil anchored to the tag's own left edge and drew
-                -- off the frame instead of erroring. Visible with one trigger (where
-                -- canRemove is false and the else branch runs) and silently gone with
-                -- two, which is exactly how it was reported.
-                local removeBtn
-                if canRemove then
-                    local capturedTrigName = trigName
-                    -- Shared red-at-rest "×" (tone="danger") on each removable tag.
-                    removeBtn = DF.GUI:CreateCloseButton(tagFrame, {
-                        size = 14,
-                        tone = "danger",
-                        onClick = function()
-                            RemoveEffectTriggerFromGroup(effect.auraName, effect.typeKey, gi, capturedTrigName)
-                            S.SwitchTab("effects")
-                            RefreshPreviewEffects()
-                            RefreshLiveFramesThrottled()   -- see the trigger-edit note above
-                        end,
-                    })
-                    removeBtn:SetPoint("RIGHT", -2, 0)
-                end
-
-                -- The pencil sits INSIDE the ×, i.e. further left, so the destructive
-                -- control keeps the corner it has always had. Moving × to make room
-                -- would retrain the muscle memory of every existing tag on the page.
-                if trigFKind then
-                    local editBtn = CreateFrame("Button", nil, tagFrame)
-                    editBtn:SetSize(14, 14)
-                    if canRemove then
-                        editBtn:SetPoint("RIGHT", removeBtn, "LEFT", -1, 0)
-                    else
-                        editBtn:SetPoint("RIGHT", -2, 0)
-                    end
-                    local ei = editBtn:CreateTexture(nil, "OVERLAY")
-                    ei:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit")
-                    ei:SetSize(11, 11)
-                    ei:SetPoint("CENTER")
-                    ei:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-                    editBtn:SetScript("OnEnter", function(self)
-                        ei:SetVertexColor(1, 1, 1)
-                        GUI:ShowTooltip(self, {
-                            title = L["Edit this filter"],
-                            lines = { L["Opens it in the Filter Designer, where you can change which auras it holds."] },
-                        })
-                    end)
-                    editBtn:SetScript("OnLeave", function()
-                        ei:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-                        GUI:HideTooltip()
-                    end)
-                    local ek, eq = trigFKind, trigFKey
-                    editBtn:SetScript("OnClick", function()
-                        if GUI.OpenFilterInDesigner then GUI:OpenFilterInDesigner(ek, eq) end
-                    end)
-                end
-
-                tagX = tagX + tagW + TAG_GAP
-
-                if ti < #triggers then
-                    local OP_W = 24
-                    if tagX > 0 and (tagX + OP_W) > containerW then
-                        tagX = 0
-                        tagY = tagY - (TAG_H + TAG_ROW_GAP)
-                    end
-                    local opTxt = trigContainer:CreateFontString(nil, "OVERLAY")
-                    GUI:SetSettingsFont(opTxt, 8, "")
-                    opTxt:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX + 2, tagY - 5)
-                    opTxt:SetText(innerOp)
-                    opTxt:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-                    tagX = tagX + OP_W
-                end
-            end
-
-            -- "+ Add Trigger" button
-            -- ☠ ALWAYS a fresh row. Sharing the tag flow made the add buttons wrap into the
-            -- middle of a spell list, so which group they belonged to was pure guesswork.
-            local addTrigW = 80
-            tagX = 0
-            tagY = tagY - (TAG_H + TAG_ROW_GAP)
-            local addTrigBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
-            addTrigBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
-            GUI:StyleButton(addTrigBtn, { width = addTrigW, height = TAG_H, primary = true, accent = { r = 0.25, g = 0.40, b = 0.25 }, icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add", size = 11 }, text = L["Add Trigger"] })
-            GUI:SetSettingsFont(addTrigBtn.Text, 9, "")
-            addTrigBtn.Text:SetTextColor(0.5, 0.8, 0.5)
-            addTrigBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
-
-            -- Trigger picker: the shared spell database picker, single-pick.
-            -- My Buffs locks it to the resolved spec's class; Other Buffs
-            -- offers the full database (the old plain dropdown restricted
-            -- Other-tab triggers to already-configured auras only because
-            -- the full DB was unusable without search/filters — the shared
-            -- picker has both, so the restriction is lifted). Records also
-            -- include the pool's configured ad-hoc "#<id>" auras. Rows
-            -- already in the effect's trigger list render with the dimmed
-            -- check ("already added").
-            addTrigBtn:SetScript("OnClick", function()
-                -- Pin the pool at OPEN time (pool pinning carried over from
-                -- the old floating dropdown): a pick must keep writing the
-                -- trigger into the pool this card's record lives in, no
-                -- matter how the surrounding UI state moves while the
-                -- picker is up (the record exists, so the read accessor
-                -- returns the real table, never EMPTY_POOL).
-                local capturedPool = CurrentAuraPool()
-                local isOtherTrig = IsOtherTab()
-                local trigSpec = (not isOtherTrig) and ResolveSpec() or nil
-                local trigSpecInfo = trigSpec and DF.AuraDesigner.SpecInfo[trigSpec]
-
-                -- ☠ THIS GROUP's triggers, not the flat list. GetFrameEffectTriggers returns
-                -- group 1 for a grouped effect, so a spell already in group 1 was blocked
-                -- everywhere -- which made (A and B) or (A and C) impossible to build, the
-                -- exact shape ANY mode exists for. A spell may legitimately appear in several
-                -- groups; only a duplicate WITHIN one group is meaningless.
-                local trigLookup = {}
-                for _, t in ipairs(condGroups[gi].triggers or {}) do trigLookup[t] = true end
-
-                OpenADPicker({
-                    title = format(L["Select trigger for %s"], S.FRAME_LEVEL_LABELS[effect.typeKey] or effect.typeKey),
-                    subtitle = effect.displayName,
-                    records = function() return BuildADPickerRecords(true) end,
-                    classLock = (not isOtherTrig) and trigSpecInfo and trigSpecInfo.class or nil,
-                    isBlocked = function(rec)
-                        return trigLookup[rec.auraName] and true or nil
-                    end,
-                    rowActions = {
-                        {
-                            handler = function(rec, _, picker)
-                                AddEffectTriggerToGroup(effect.auraName, effect.typeKey, gi, rec.auraName, capturedPool)
-                                picker:Close()
-                                S.SwitchTab("effects")
-                                RefreshPreviewEffects()
-                                RefreshLiveFramesThrottled()   -- see the trigger-edit note above
-                            end,
-                        },
-                    },
-                })
-            end)
-
-            -- "+ Filter" — the same trigger list, but the entry is a whole registry
-            -- filter rather than one spell. It rides the identical code path:
-            -- DF:BuildADIdentityFilters resolves an "@preset:"/"@custom:" entry exactly
-            -- as it resolves a spell name, so the effect fires on anything the filter
-            -- matches. Its own button rather than a mode on the one above, because a
-            -- hidden modifier is not a discoverable way to reach half a feature.
-            tagX = tagX + addTrigW + TAG_GAP
-            local addFilterW = 66
-            local addTrigFilterBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
-            addTrigFilterBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
-            GUI:StyleButton(addTrigFilterBtn, { width = addFilterW, height = TAG_H, primary = true,
-                accent = { r = 0.25, g = 0.40, b = 0.25 },
-                -- ☠ ".png" IS MANDATORY in the path. A .tga or .blp resolves without
-                -- its extension; a PNG does not, and a missing one fails SILENTLY --
-                -- no error, just no texture.
-                icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\filter_list.png", size = 11 },
-                text = L["Filter"] })
-            GUI:SetSettingsFont(addTrigFilterBtn.Text, 9, "")
-            addTrigFilterBtn.Text:SetTextColor(0.5, 0.8, 0.5)
-            addTrigFilterBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
-            addTrigFilterBtn:SetScript("OnClick", function()
-                -- Pool pinned at open time, same reason as the spell picker above.
-                local capturedPool = CurrentAuraPool()
-                local existing = {}
-                for _, t in ipairs(condGroups[gi].triggers or {}) do
-                    existing[t] = true
-                end
-                OpenFilterPicker({
-                    anchor = addTrigFilterBtn,
-                    isLinked = function(kind, key)
-                        local ref = DF:MakeADFilterRef(kind, key)
-                        return ref ~= nil and existing[ref] or false
-                    end,
-                    onPick = function(kind, key)
-                        local ref = DF:MakeADFilterRef(kind, key)
-                        if not ref then return end
-                        AddEffectTriggerToGroup(effect.auraName, effect.typeKey, gi, ref, capturedPool)
-                        S.SwitchTab("effects")
-                        RefreshPreviewEffects()
-                        RefreshLiveFramesThrottled()   -- see the trigger-edit note above
-                    end,
-                })
-            end)
-
-            tagX = 0
-            tagY = tagY - (TAG_H + TAG_ROW_GAP + 4)
-            end  -- for gi
-
-            -- CONDITION CONTROLS. The operator flips the whole expression's shape, which
-            -- is why it is ONE switch rather than per-group: ALL means the groups are ORs
-            -- ANDed together, ANY means they are ANDs ORed together. Between them that is
-            -- every two-level expression, and the factory renders both (ANY is distributed
-            -- into ALL form so it still draws through a single chain, one visual).
-            if multiCond then
-                local modeBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
-                modeBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
-                GUI:StyleButton(modeBtn, { width = 150, height = TAG_H, primary = true,
-                    accent = { r = 0.91, g = 0.66, b = 0.25 },
-                    text = condMode == "ALL" and L["Match ALL groups"] or L["Match ANY group"] })
-                GUI:SetSettingsFont(modeBtn.Text, 9, "")
-                modeBtn:SetScript("OnClick", function()
-                    SetEffectConditionMode(effect.auraName, effect.typeKey,
-                        condMode == "ALL" and "ANY" or "ALL", CurrentAuraPool())
-                    S.SwitchTab("effects")
-                    RefreshPreviewEffects()
-                    RefreshLiveFramesThrottled()
-                end)
-                tagX = 154
-            end
-
-            if #condGroups < 5 then
-                local addGroupBtn = CreateFrame("Button", nil, trigContainer, "BackdropTemplate")
-                addGroupBtn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", tagX, tagY)
-                GUI:StyleButton(addGroupBtn, { width = 110, height = TAG_H, primary = true,
-                    accent = { r = 0.25, g = 0.40, b = 0.25 },
-                    icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add", size = 11 },
-                    text = L["Condition"] })
-                GUI:SetSettingsFont(addGroupBtn.Text, 9, "")
-                addGroupBtn.Text:SetTextColor(0.5, 0.8, 0.5)
-                addGroupBtn.Icon:SetVertexColor(0.5, 0.8, 0.5)
-                addGroupBtn:SetScript("OnClick", function()
-                    AddEffectConditionGroup(effect.auraName, effect.typeKey, CurrentAuraPool())
-                    S.SwitchTab("effects")
-                    RefreshPreviewEffects()
-                    RefreshLiveFramesThrottled()
-                end)
-            end
-            tagY = tagY - (TAG_H + TAG_ROW_GAP)
-
-            -- The factory REFUSES to render an empty group or an over-cap expansion rather
-            -- than draw a truncated conjunction, so the card has to say why nothing shows.
-            if multiCond then
-                local links = EffectChainLinkCount(effect.auraName, effect.typeKey)
-                local emptyG = false
-                for _, g in ipairs(condGroups) do
-                    if #(g.triggers or {}) == 0 then emptyG = true break end
-                end
-                if emptyG or links > 9 then
-                    local warn = trigContainer:CreateFontString(nil, "OVERLAY")
-                    GUI:SetSettingsFont(warn, 9, "")
-                    warn:SetPoint("TOPLEFT", trigContainer, "TOPLEFT", 0, tagY)
-                    warn:SetPoint("RIGHT", trigContainer, "RIGHT", 0, 0)
-                    warn:SetJustifyH("LEFT")
-                    warn:SetText(emptyG and L["A condition group is empty and is being ignored."]
-                        or format(L["Too many combinations (%d). Simplify the conditions."], links))
-                    warn:SetTextColor(0.95, 0.45, 0.35)
-                    tagY = tagY - 26
-                end
-            end
-
-            triggersH = -(tagY) + TAG_H + 8  -- total height of trigger section
-            trigContainer:SetHeight(triggersH)
-
-            -- "Own border" opt-out (border effects only). BELOW Priority on purpose: this
-            -- is a border-specific override sitting next to the Border appearance controls
-            -- it belongs with.
-            --
-            -- ☠ A MEMBERSHIP choice, not a mode. It was a Priority/Stacked button PAIR,
-            -- which read as a per-aura policy and raised the obvious question: what if one
-            -- indicator says Priority and another says Stacked? (They coexist fine -- the
-            -- stacked one opts out of the contest and the priority one takes the shared
-            -- ring.) Unticked = share the frame's one border, resolve by Priority; ticked =
-            -- draw your own alongside.
-            -- ☠ THE STORED VALUE IS UNCHANGED -- nil / "custom" -- so no migration and old
-            -- profiles keep working. Do not "tidy" it to a boolean without one.
-            -- ☠ HOISTED ON PURPOSE. SyncPriorityNote (border block below) writes to
-            -- priNote, but the label isn't built until after that block. Declaring both
-            -- here makes them shared upvalues -- a `local` further down never back-fills
-            -- a closure that was already compiled, which is exactly what made this card
-            -- error out and abort the whole Effects tab build.
-            local priNote, SyncPriorityNote
-
-            if effect.typeKey == "border" then
-                local function OwnBorderOn()
-                    local a = CurrentAuraPool()[effect.auraName]
-                    local t = a and a[effect.typeKey]
-                    return (t and t.borderMode == "custom") and true or false
-                end
-
-                -- ☠ RE-WORD THE PRIORITY NOTE, DO NOT DISABLE THE SLIDER. "Higher priority
-                -- wins" is false once this aura opts out of the contest, but the slider is
-                -- still live: priority is per-AURA, so it still resolves this aura's health
-                -- bar / background / text effects, and collectStackedBorders sorts by it so
-                -- it orders the stacked rings too.
-                SyncPriorityNote = function()
-                    priNote:SetText(OwnBorderOn()
-                        and L["This aura's border always shows. Priority still applies to its other effects."]
-                        or L["Higher priority wins"])
-                end
-
-                -- customGet/customSet rather than a db key: the stored value is nil /
-                -- "custom", not a boolean, and the checkbox maps ticked -> "custom".
-                local ownBorderCb = GUI:CreateCheckbox(body, L["Give this aura its own border"],
-                    nil, nil,
-                    function()
-                        SyncPriorityNote()
-                        S.SwitchTab("effects")
-                        RefreshPreviewEffects()
-                        -- Live frames too: borderMode picks which container renders the
-                        -- ring, so the editor repaint alone left real frames on the old
-                        -- mode until a reload.
-                        RefreshLiveFramesThrottled()
-                    end,
-                    OwnBorderOn,
-                    function(val)
-                        local cfg = EnsureTypeConfig(effect.auraName, effect.typeKey)
-                        cfg.borderMode = val and "custom" or nil
-                    end)
-                ownBorderCb:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(triggersH + 10))
-                ownBorderCb:SetWidth(bodyWidth - 16)
-                ownBorderCb.tooltip = {
-                    title = L["Give this aura its own border"],
-                    lines = {
-                        L["Off: this aura shares the frame's single border. If two auras both want it, the higher Priority one shows."],
-                        L["On: it draws its own border alongside the others. Give them different Insets so they nest instead of covering each other."],
-                    },
-                }
-                triggersH = triggersH + 36
-            end
-
-            -- Priority slider (frame-level effects only — resolves conflicts when
-            -- multiple auras set the same frame effect, e.g. two health bar colors)
-            local auraProxy = CreateAuraProxy(effect.auraName)
-            local priSlider = GUI:CreateSlider(body, L["Priority"], 1, 10, 1, auraProxy, "priority")
-            -- Extra gap above (was +4) so the slider isn't squished against the
-            -- triggers / Add Trigger row, plus a little breathing room below before
-            -- the effect's Appearance group (increment 54 → 68 → 84 with the note).
-            -- x=8 matches the "TRIGGERED BY" section above (Options.lua trigContainer)
-            -- so the Priority slider + note line up with the card's other elements.
-            priSlider:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(triggersH + 14))
-            priSlider:SetWidth(bodyWidth - 16)
-            -- Direction note in the standard GUI label style (dim, wrapped) so it
-            -- matches every other settings note: HIGHER number = higher priority.
-            priNote = GUI:CreateLabel(body, L["Higher priority wins"], bodyWidth - 16)
-            priNote:SetPoint("TOPLEFT", priSlider, "BOTTOMLEFT", 0, -2)
-            -- Only now does the label exist, so this is where the border-aware wording
-            -- gets applied. Non-border effects never assign SyncPriorityNote and keep the
-            -- default text the label was built with.
-            if SyncPriorityNote then SyncPriorityNote() end
-            triggersH = triggersH + 84
+            triggersH = S.BuildEffectTriggersBlock(body, effect, bodyWidth, 0)
+            triggersH = triggersH + S.BuildEffectPriorityBlock(body, effect, proxy, bodyWidth, triggersH)
         end
 
-        -- ── OTHERS ONLY (Other Buffs tab; placed AND frame-level effects) ──
-        -- Not offered for sound: the on-apply sound path has no caster filter
-        -- (the sound card carries an explanatory banner instead, see
-        -- BuildTypeContent). Writes instance.othersOnly / typeCfg.othersOnly
-        -- through the pool-pinned proxy; the filter string ("HELPFUL|!PLAYER")
-        -- binds at container build, so toggling is STRUCTURAL (B1 folds it
-        -- into every struct sig → the factory Rebuilds).
-        if IsOtherTab() and effect.typeKey ~= "sound" then
-            local ooCb = GUI:CreateCheckbox(body, L["Others Only"], proxy, "othersOnly", function()
-                DF:AuraDesigner_RefreshPage()
-                DF:InvalidateAuraLayout()
-                DF:UpdateAllFrames()
-                if DF.AuraDesigner.Engine and DF.AuraDesigner.Engine.ForceRefreshAllFrames then
-                    DF.AuraDesigner.Engine:ForceRefreshAllFrames()
-                end
-            end)
+
+
+
+
+
+
+
+
+
+        if ShowsOthersOnly() and effect.typeKey ~= "sound" then
+            local ooCb = GUI:CreateCheckbox(body, L["Others Only"], proxy, "othersOnly",
+                                            S.EffectOthersOnlyChanged)
             ooCb:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(triggersH + 12))
             ooCb:SetWidth(bodyWidth - 16)
             ooCb.tooltip = L["Only show this effect for other players' casts of the buff."]
@@ -2399,7 +5092,7 @@ S.CreateEffectCard = function(parent, yPos, effect)
 
         local _, bodyH = BuildTypeContent(body, effect.typeKey, effect.auraName, bodyWidth, proxy, triggersH, indicatorGroup, effect.indicatorID)
 
-        -- Bottom collapse bar for the indicator card
+
         local collapseBarH = 14
         local collapseBar = CreateFrame("Button", nil, body)
         collapseBar:SetHeight(collapseBarH)
@@ -2413,7 +5106,7 @@ S.CreateEffectCard = function(parent, yPos, effect)
         local barIcon = collapseBar:CreateTexture(nil, "OVERLAY")
         barIcon:SetSize(8, 8)
         barIcon:SetPoint("CENTER", 0, 0)
-        barIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+        barIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
         barIcon:SetVertexColor(1, 1, 1, 0.3)
 
         collapseBar:SetScript("OnEnter", function()
@@ -2435,211 +5128,1472 @@ S.CreateEffectCard = function(parent, yPos, effect)
     end
 
     card:SetHeight(totalCardH)
-    return yPos - totalCardH - 5
+    return yPos - totalCardH - P.CardGap()
 end
 
--- ── BUILD EFFECTS TAB ──
-S.BuildEffectsTab = function()
-    if not S.tabContentFrame then return end
-    local parent = S.tabContentFrame
-    local yPos = -10
-    local tc = GetThemeColor()
 
-    -- ══ ADDING AN INDICATOR ══════════════════════════════════════════════
-    -- Was a "+ Add Indicator" button opening a 14-row dropdown across three
-    -- headed sections. Two problems that a flat card list would have made
-    -- WORSE, not better: fourteen entries is a long column at card height, and
-    -- the "from a filter" section repeats five labels from the section above it
-    -- word for word -- only the heading told them apart.
-    --
-    -- So the choice is split in two. Three pinned scope cards say what KIND of
-    -- change you want; picking one takes the column over with just that scope's
-    -- options, each with room for a description. No duplicate labels can appear,
-    -- because a scope is settled before any type is shown.
-    local PLACED_ITEMS = {
-        { label = L["Icon"],   type = "icon",   desc = L["The spell's own artwork"]          },
-        { label = L["Square"], type = "square", desc = L["A small coloured square"]          },
-        { label = L["Bar"],    type = "bar",    desc = L["A bar that drains as it expires"]  },
-    }
-    -- Sound is absent from the filter list by design: the native sound path
-    -- registers per spell ID, so a 600-spell filter would mean 600 registrations.
-    local FRAME_ITEMS = {
-        { label = L["Border"],            type = "border",     desc = L["Outlines the whole frame"]        },
-        { label = L["Health Bar Color"],  type = "healthbar",  desc = L["Recolours the health bar"]        },
-        { label = L["Background Color"],  type = "background", desc = L["Recolours the frame background"]  },
-        { label = L["Name Text Color"],   type = "nametext",   desc = L["Recolours the player's name"]     },
-        { label = L["Health Text Color"], type = "healthtext", desc = L["Recolours the health numbers"]    },
-        { label = L["Sound Alert"],       type = "sound",      desc = L["Plays a sound. Nothing changes on the frame."] },
-    }
-    local FRAME_FILTER_ITEMS = {
-        { label = L["Border"],            type = "border",     desc = L["Outlines the whole frame"]        },
-        { label = L["Health Bar Color"],  type = "healthbar",  desc = L["Recolours the health bar"]        },
-        { label = L["Background Color"],  type = "background", desc = L["Recolours the frame background"]  },
-        { label = L["Name Text Color"],   type = "nametext",   desc = L["Recolours the player's name"]     },
-        { label = L["Health Text Color"], type = "healthtext", desc = L["Recolours the health numbers"]    },
-    }
 
-    local SCOPES = {
-        placed = { items = PLACED_ITEMS,       title = L["Placed on the Frame"],
-                   desc = L["An icon, square or bar, wherever you put it"] },
-        frame  = { items = FRAME_ITEMS,        title = L["Frame-Level Effect"],
-                   desc = L["Recolours the frame itself"] },
-        filter = { items = FRAME_FILTER_ITEMS, title = L["From a Filter"],
-                   desc = L["The same frame changes, driven by a whole filter"] },
-    }
 
-    -- The picker is a transient mode, so it must not outlive the thing it was
-    -- opened against. Anything that changes which pool or spec is on screen
-    -- rebuilds this tab, and the context check below drops a stale picker on
-    -- that rebuild rather than leaving the player staring at options for a pool
-    -- they have already left.
-    local pickerCtx = tostring(IsOtherTab()) .. "|" .. tostring(ResolveSpec())
-    if S.effectsPicker and S.effectsPickerCtx ~= pickerCtx then
-        S.effectsPicker = nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function AddFlowEffects()
+    return {
+        { type = "icon",       mode = "placed", label = L["Icon"],
+          desc = L["The spell's own artwork"],          filterable = false },
+        { type = "square",     mode = "placed", label = L["Square"],
+          desc = L["A small coloured square"],          filterable = false },
+        { type = "bar",        mode = "placed", label = L["Bar"],
+          desc = L["A bar that drains as it expires"],  filterable = false },
+        { type = "border",     mode = "frame",  label = L["Border"],
+          desc = L["Outlines the whole frame"],         filterable = true  },
+        { type = "healthbar",  mode = "frame",  label = L["Health Bar Color"],
+          desc = L["Recolours the health bar"],         filterable = true  },
+        { type = "background", mode = "frame",  label = L["Background Color"],
+          desc = L["Recolours the frame background"],   filterable = true  },
+        { type = "nametext",   mode = "frame",  label = L["Name Text Color"],
+          desc = L["Recolours the player's name"],      filterable = true  },
+        { type = "healthtext", mode = "frame",  label = L["Health Text Color"],
+          desc = L["Recolours the health numbers"],     filterable = true  },
+
+
+        { type = "sound",      mode = "frame",  label = L["Sound Alert"],
+          desc = L["Plays a sound. Nothing changes on the frame."], filterable = false },
+    }
+end
+P.AddFlowEffects = AddFlowEffects
+
+
+
+
+
+
+
+local DEFAULT_TILE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+
+
+
+
+
+
+
+
+local function PaintEffectOnThumb(pv, typeKey, staticSpellID)
+    local mock = pv.mockFrame
+    if not mock then return end
+    local c = BADGE_COLORS[typeKey] or GetThemeColor()
+    local defs = TYPE_DEFAULTS and TYPE_DEFAULTS[typeKey] or nil
+    local anchorName = (defs and defs.anchor) or "TOPLEFT"
+    local pos = ANCHOR_POSITIONS[anchorName] or ANCHOR_POSITIONS.TOPLEFT
+
+    if typeKey == "icon" then
+        local size = (defs and defs.size) or 24
+        local ring = mock:CreateTexture(nil, "OVERLAY", nil, 1)
+        ring:SetColorTexture(0, 0, 0, 0.85)
+        ring:SetSize(size + 2, size + 2)
+        ring:SetPoint(pos.ax, mock, pos.ay, 0, 0)
+        local ico = mock:CreateTexture(nil, "OVERLAY", nil, 2)
+        ico:SetSize(size, size)
+        ico:SetPoint("CENTER", ring, "CENTER", 0, 0)
+        local pinned = staticSpellID and C_Spell and C_Spell.GetSpellTexture
+            and C_Spell.GetSpellTexture(staticSpellID) or nil
+        ico:SetTexture(pinned or DEFAULT_TILE_ICON)
+        ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+
+
+
+
+
+
+        if not pinned then pv.spellIcon = ico end
+
+    elseif typeKey == "square" then
+        local size = (defs and defs.size) or 24
+        local ring = mock:CreateTexture(nil, "OVERLAY", nil, 1)
+        ring:SetColorTexture(0, 0, 0, 1)
+        ring:SetSize(size + 2, size + 2)
+        ring:SetPoint(pos.ax, mock, pos.ay, 0, 0)
+        local sq = mock:CreateTexture(nil, "OVERLAY", nil, 2)
+        sq:SetColorTexture(c.r, c.g, c.b, 1)
+        sq:SetSize(size, size)
+        sq:SetPoint("CENTER", ring, "CENTER", 0, 0)
+
+    elseif typeKey == "bar" then
+
+        local barH = (defs and defs.height) or 6
+        local bg = mock:CreateTexture(nil, "OVERLAY", nil, 1)
+        bg:SetColorTexture(0, 0, 0, 0.5)
+        bg:SetHeight(barH)
+        bg:SetPoint("BOTTOMLEFT", mock, "BOTTOMLEFT", 1, 1)
+        bg:SetPoint("BOTTOMRIGHT", mock, "BOTTOMRIGHT", -1, 1)
+        local fill = mock:CreateTexture(nil, "OVERLAY", nil, 2)
+        fill:SetColorTexture(c.r, c.g, c.b, 1)
+        fill:SetHeight(barH)
+        fill:SetPoint("BOTTOMLEFT", bg, "BOTTOMLEFT", 0, 0)
+        fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
+
+
+        fill:SetWidth(((mock:GetWidth() or 125) - 2) * 0.66)
+
+    elseif typeKey == "border" then
+
+
+        local T = 2
+        for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", nil, T }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, T },
+                             { "TOPLEFT", "BOTTOMLEFT", T, nil }, { "TOPRIGHT", "BOTTOMRIGHT", T, nil } }) do
+            local t = mock:CreateTexture(nil, "OVERLAY", nil, 3)
+            t:SetColorTexture(c.r, c.g, c.b, 1)
+            t:SetPoint(e[1], mock, e[1], 0, 0)
+            t:SetPoint(e[2], mock, e[2], 0, 0)
+            if e[3] then t:SetWidth(e[3]) end
+            if e[4] then t:SetHeight(e[4]) end
+        end
+
+    elseif typeKey == "healthbar" then
+
+
+        if pv.healthFill then pv.healthFill:SetVertexColor(c.r, c.g, c.b, 1) end
+
+    elseif typeKey == "background" then
+
+
+
+        if pv.healthBg then pv.healthBg:SetColorTexture(c.r, c.g, c.b, 0.85) end
+
+    elseif typeKey == "nametext" then
+        if pv.nameText then pv.nameText:SetTextColor(c.r, c.g, c.b, 1) end
+
+    elseif typeKey == "healthtext" then
+        if pv.hpText then pv.hpText:SetTextColor(c.r, c.g, c.b, 1) end
+
+    elseif typeKey == "sound" then
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local size = 26
+
+
+        local plate = mock:CreateTexture(nil, "OVERLAY", nil, 1)
+        plate:SetColorTexture(0, 0, 0, 0.55)
+        plate:SetSize(size + 6, size + 6)
+        plate:SetPoint("CENTER", mock, "CENTER", 0, 0)
+        local note = mock:CreateTexture(nil, "OVERLAY", nil, 2)
+        note:SetSize(size, size)
+        note:SetPoint("CENTER", plate, "CENTER", 0, 0)
+        note:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\music_note.png")
+        note:SetVertexColor(c.r, c.g, c.b, 1)
+
     end
+end
 
-    local function StartType(itemType, scope, anchor)
-        S.effectsPicker = nil
-        if scope == "filter" then
-            -- The effect hangs off the FILTER: its record is stored under the
-            -- "@preset:"/"@custom:" key, which DF:BuildADIdentityFilters resolves
-            -- to the filter's whole spell set. Nothing downstream changes.
-            OpenFilterPicker({
-                anchor = anchor,
-                isLinked = function(kind, key)
-                    local ref = DF:MakeADFilterRef(kind, key)
-                    return ref ~= nil and HasFrameEffect(ref, itemType) or false
-                end,
-                onPick = function(kind, key)
-                    local ref = DF:MakeADFilterRef(kind, key)
-                    if not ref then return end
-                    AddPickedSpell(ref, itemType, "frame")
-                    S.SwitchTab("effects")
-                    RefreshPlacedIndicators()
-                    RefreshPreviewEffects()
-                end,
-            })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local TILE_PAD, TILE_PIC_H, TILE_LABEL_H = 3, 44, 22
+
+local function CreateFrameTile(parent, opts)
+    opts = opts or {}
+    local W = opts.width or 82
+    local picH = opts.picHeight or TILE_PIC_H
+    local accent = opts.accent or GetThemeColor()
+
+    local tile = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    tile:SetSize(W, TILE_PAD * 2 + picH + TILE_LABEL_H)
+    GUI:StyleButton(tile, { accent = accent })
+
+
+
+    tile.layoutHeight = tile:GetHeight()
+
+    local pv = CreateFramePreview(tile, -TILE_PAD, nil, {
+        thumb     = { w = W - TILE_PAD * 2, h = picH, x = TILE_PAD },
+        placement = false,
+        hideLabel = true,
+    })
+    tile.preview = pv
+    if opts.Paint then opts.Paint(pv) end
+
+
+    if pv.DisableMouseTree then pv.DisableMouseTree() end
+
+    local lbl = tile:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(lbl, 10, "")
+    lbl:SetPoint("TOPLEFT", TILE_PAD, -(TILE_PAD + picH))
+    lbl:SetPoint("TOPRIGHT", -TILE_PAD, -(TILE_PAD + picH))
+    lbl:SetHeight(TILE_LABEL_H)
+    lbl:SetJustifyH("CENTER")
+    lbl:SetJustifyV("TOP")
+    lbl:SetWordWrap(true)
+    lbl:SetText(opts.label or "")
+    lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+    tile.label = lbl
+
+
+
+
+
+    tile.SetTileState = function(self, state)
+        self.dfTileState = state
+        if state == "disabled" then
+            self:SetActive(false)
+            self:SetDisabled(true)
+        else
+            self:SetDisabled(false)
+            self:SetActive(state == "selected")
+        end
+        local a = (state == "disabled") and 0.35 or 1
+        if pv then pv:SetAlpha(a) end
+        lbl:SetAlpha(a)
+    end
+    tile:SetTileState("normal")
+
+
+
+
+
+
+
+
+
+
+    local capFrame
+    tile.SetCaption = function(self, text)
+        local cap = capFrame
+        if not (text and text ~= "") then
+            if cap then cap:Hide() end
             return
         end
-        OpenIndicatorPicker(itemType, scope)
+        if not cap then
+            cap = CreateFrame("Frame", nil, self)
+            cap:SetPoint("BOTTOMLEFT", self, "TOPLEFT", TILE_PAD, -(TILE_PAD + picH))
+            cap:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", -TILE_PAD, -(TILE_PAD + picH))
+            cap:SetHeight(14)
+            local plate = cap:CreateTexture(nil, "BACKGROUND")
+            plate:SetAllPoints(cap)
+            plate:SetColorTexture(0, 0, 0, 0.75)
+            local fs = cap:CreateFontString(nil, "OVERLAY")
+            GUI:SetSettingsFont(fs, 9, "")
+            fs:SetPoint("LEFT", 2, 0)
+            fs:SetPoint("RIGHT", -2, 0)
+            fs:SetJustifyH("CENTER")
+            fs:SetWordWrap(false)
+            fs:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+            cap.text = fs
+            capFrame = cap
+            self.dfCaption = cap
+        end
+        cap:SetFrameLevel(((pv and pv.GetFrameLevel and pv:GetFrameLevel()) or self:GetFrameLevel() or 1) + 5)
+        cap.text:SetText(text)
+        cap:Show()
     end
 
-    -- ── PICKER MODE: the column belongs to one scope's options ──
-    if S.effectsPicker then
-        local scope = SCOPES[S.effectsPicker]
-        local scopeKey = S.effectsPicker
+    tile:SetScript("OnClick", function(self)
+        if self.dfDisabled then return end
+        if opts.onClick then opts.onClick(self) end
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+    end)
 
-        local head = CreateFrame("Frame", nil, parent)
-        head:SetHeight(22)
-        head:SetPoint("TOPLEFT", 8, yPos)
-        head:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
 
-        local headText = head:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-        headText:SetPoint("LEFT", 0, 0)
-        headText:SetText(scope.title)
-        headText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+    tile.dfTooltip = opts.tooltip
+    tile:HookScript("OnEnter", function(self)
+        local t = self.dfTooltip
+        if type(t) == "table" then GUI:ShowTooltip(self, t) end
+    end)
+    tile:HookScript("OnLeave", function() GUI:HideTooltip() end)
 
-        -- The only way out that does not commit to anything.
-        local close = GUI:CreateCloseButton(head, { size = 18, iconSize = 11 })
-        close:SetPoint("RIGHT", 0, 0)
-        close:SetScript("OnClick", function()
-            S.effectsPicker = nil
-            S.SwitchTab("effects")
-        end)
-        yPos = yPos - 26
+    return tile
+end
+P.CreateFrameTile = CreateFrameTile
 
-        for _, item in ipairs(scope.items) do
-            local bc = BADGE_COLORS[item.type]
-            local capturedType = item.type
-            -- Sound changes nothing on the frame, so it gets the untouched mock
-            -- frame -- which is the honest picture of what it does.
-            local art = (item.type ~= "sound")
-                and { kind = item.type, color = { bc.r, bc.g, bc.b } } or nil
-            local card = GUI:CreateChoiceCard(parent, {
-                title = item.label, desc = item.desc, art = art, accent = bc,
-                onClick = function(self) StartType(capturedType, scopeKey, self) end,
-            })
-            card:SetPoint("TOPLEFT", 8, yPos)
-            card:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
-            yPos = yPos - (card.layoutHeight + 6)
+
+
+
+
+local ANCHOR_GRID_ROWS = {
+    { "TOPLEFT",    "TOP",    "TOPRIGHT"    },
+    { "LEFT",       "CENTER", "RIGHT"       },
+    { "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" },
+}
+local ANCHOR_CELL, ANCHOR_GUTTER = 18, 2
+
+local function CreateAnchorPicker(parent, opts)
+    opts = opts or {}
+    local grid = CreateFrame("Frame", nil, parent)
+    local span = ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2
+
+    grid:SetSize(span, span)
+
+    local btns, current = {}, nil
+    local function Paint()
+        for point, b in pairs(btns) do
+            b:SetActive(point == current)
+        end
+    end
+
+    for row = 1, 3 do
+        for col = 1, 3 do
+            local point = ANCHOR_GRID_ROWS[row][col]
+            local b = CreateFrame("Button", nil, grid, "BackdropTemplate")
+            b:SetPoint("TOPLEFT", grid, "TOPLEFT",
+                       (col - 1) * (ANCHOR_CELL + ANCHOR_GUTTER),
+                       -((row - 1) * (ANCHOR_CELL + ANCHOR_GUTTER)))
+            GUI:StyleButton(b, { width = ANCHOR_CELL, height = ANCHOR_CELL })
+            btns[point] = b
+            b:SetScript("OnClick", function(self)
+                if self.dfDisabled then return end
+                current = point
+                Paint()
+                if opts.onChanged then opts.onChanged(point) end
+                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            end)
+            b:HookScript("OnEnter", function(self)
+                GUI:ShowTooltip(self, { title = (OPTS.ANCHOR_OPTIONS or {})[point] or point })
+            end)
+            b:HookScript("OnLeave", function() GUI:HideTooltip() end)
+        end
+    end
+
+    grid.Get = function() return current end
+    grid.Set = function(_, point)
+        current = point
+        Paint()
+    end
+    grid.SetGridEnabled = function(_, enabled)
+        for _, b in pairs(btns) do b:SetDisabled(not enabled) end
+
+
+        if enabled then Paint() end
+    end
+    grid.buttons = btns
+    return grid
+end
+
+
+
+
+
+local SECTION_HEAD_H = 16
+
+local SOURCE_LINE_H = 18
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local SEC_TODO     = "todo"
+local SEC_ACTIVE   = "active"
+local SEC_ANSWERED = "answered"
+local SEC_NA       = "na"
+P.SectionStates = { TODO = SEC_TODO, ACTIVE = SEC_ACTIVE,
+                    ANSWERED = SEC_ANSWERED, NA = SEC_NA }
+
+
+
+
+
+local function CreateNumberedHeading(parent, number, caption, y, width, x)
+    local head = CreateFrame("Frame", nil, parent)
+    head:SetSize(width, SECTION_HEAD_H)
+    head:SetPoint("TOPLEFT", x or 0, y)
+
+    local num = head:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(num, 9, "")
+    num:SetPoint("LEFT", 0, 0)
+    num:SetText(tostring(number))
+    local tc = GetThemeColor()
+    num:SetTextColor(tc.r, tc.g, tc.b)
+
+
+
+
+
+
+
+    local tag = head:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(tag, 9, "")
+    tag:SetPoint("RIGHT", head, "RIGHT", 0, 0)
+    tag:SetJustifyH("RIGHT")
+    tag:SetWordWrap(false)
+    tag:SetText("")
+    tag:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+    local cap = head:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(cap, 9, "")
+    cap:SetPoint("LEFT", num, "RIGHT", 6, 0)
+    cap:SetPoint("RIGHT", tag, "LEFT", -6, 0)
+    cap:SetJustifyH("LEFT")
+    cap:SetWordWrap(false)
+    cap:SetText(caption)
+    cap:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+    head.caption = cap
+    head.tag = tag
+
+
+
+
+    local tick = head:CreateTexture(nil, "OVERLAY")
+    tick:SetSize(12, 12)
+    tick:SetPoint("RIGHT", head, "RIGHT", 0, 0)
+    tick:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\check.png")
+    tick:SetVertexColor(tc.r, tc.g, tc.b, 1)
+    tick:Hide()
+    head.tick = tick
+
+
+
+
+
+
+
+
+
+    local speaks = false
+    head.SetSpeaks = function(_, on) speaks = on and true or false end
+    head.SetHeadState = function(self, state, tagText)
+        state = state or SEC_TODO
+        local speak = speaks
+
+
+        local a = (state == SEC_TODO) and 0.4 or 1
+        num:SetAlpha(a)
+        cap:SetAlpha(a)
+        tag:SetAlpha(a)
+
+
+        if state == SEC_ACTIVE or state == SEC_NA then
+            cap:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+        else
+            cap:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
         end
 
-        parent:SetHeight(max(-yPos + 20, 200))
-        return
+
+
+
+        local tagStr = ""
+        if state == SEC_NA then
+            tagStr = tagText or ""
+        elseif speak and state == SEC_ACTIVE then
+            tagStr = L["Next"]
+        end
+        tag:SetText(tagStr)
+        if speak and state == SEC_ACTIVE then
+            tag:SetTextColor(tc.r, tc.g, tc.b)
+        else
+            tag:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        end
+        local ticked = speak and state == SEC_ANSWERED
+        if ticked then tick:Show() else tick:Hide() end
+
+        cap:SetPoint("RIGHT", ticked and tick or tag, "LEFT", -6, 0)
+        self.dfHeadState = state
     end
 
-    -- ── NORMAL: three pinned scope cards ──
-    local addBlock = GUI:CreateChoiceCardGroup(parent, {
-        title    = L["ADD AN INDICATOR"],
-        accent   = tc,
-        onToggle = function() S.SwitchTab("effects") end,
-        cards = {
-            {
-                title = SCOPES.placed.title, desc = SCOPES.placed.desc,
-                art   = { kind = "icon", color = { tc.r, tc.g, tc.b } },
-                onClick = function()
-                    S.effectsPicker, S.effectsPickerCtx = "placed", pickerCtx
-                    S.SwitchTab("effects")
-                end,
-            },
-            {
-                title = SCOPES.frame.title, desc = SCOPES.frame.desc,
-                art   = { kind = "border", color = { tc.r, tc.g, tc.b } },
-                onClick = function()
-                    S.effectsPicker, S.effectsPickerCtx = "frame", pickerCtx
-                    S.SwitchTab("effects")
-                end,
-            },
-            {
-                -- Filter green, the colour Aura Filters owns everywhere else: the
-                -- effects are identical to the card above, only the source differs.
-                title = SCOPES.filter.title, desc = SCOPES.filter.desc,
-                art   = { kind = "border", color = { 0.51, 0.86, 0.51 } },
-                onClick = function()
-                    S.effectsPicker, S.effectsPickerCtx = "filter", pickerCtx
-                    S.SwitchTab("effects")
-                end,
-                -- The ONLY card in this block about filters, which is why the route
-                -- to the library is here and not on the block header.
-                --
-                -- ⚠ The filter glyph, not the edit pencil, and no filter argument.
-                -- Nothing is chosen yet on this card -- it creates an effect and then
-                -- asks which filter -- so there is no "this filter" to open. The
-                -- pencils elsewhere target one named filter; this opens the library.
-                -- Same distinction the tooltip draws.
-                action = {
-                    -- ☠ Extension included: CreateChoiceCard concatenates this onto
-                    -- the Icons path verbatim, and a PNG needs it.
-                    icon    = "filter_list.png",
-                    tooltip = {
-                        title = L["Manage Filters"],
-                        lines = { L["Build and edit your buff filters in the Filter Designer."] },
-                    },
-                    onClick = function()
-                        if GUI.OpenFilterInDesigner then GUI:OpenFilterInDesigner() end
+
+
+
+    head:SetHeadState(SEC_ANSWERED)
+    return head
+end
+P.CreateNumberedHeading = CreateNumberedHeading
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local PANE_GUTTER = 6
+local SECTION_RING_PAD = PANE_GUTTER
+
+
+
+
+
+
+
+
+
+local SECTION_GAP = PANE_GUTTER + 2
+local SECTION_RING_LIFT = 6
+
+local function CreateSectionOutline(parent, width)
+    local ring = CreateFrame("Frame", nil, parent)
+    ring:SetWidth(width)
+
+
+
+    ring:SetHeight(1)
+    local tc = GetThemeColor()
+
+
+
+
+
+    local style = GUI.GetSurfaceStyle and GUI:GetSurfaceStyle() or nil
+    GUI:CreateRoundedSurface(ring, {
+        radius      = style and style.radius or 6,
+        borderWidth = style and (style.rowBorderWidth or style.borderWidth) or 1,
+        fill        = false,
+        border      = { tc.r, tc.g, tc.b, 1 },
+    })
+    MakeMouseInert(ring)
+    ring:Hide()
+
+
+
+
+    ring.SetSpan = function(self, topY, bottomY)
+        local top = min(topY + SECTION_RING_PAD, 0)
+        local h = max((top - bottomY) + SECTION_RING_PAD, 1)
+        self:ClearAllPoints()
+        self:SetPoint("TOPLEFT", 0, top)
+        self:SetHeight(h)
+    end
+    ring.Lift = function(self)
+        local p = self:GetParent()
+        local lvl = (p and p.GetFrameLevel and p:GetFrameLevel()) or 0
+        self:SetFrameLevel(lvl + SECTION_RING_LIFT)
+    end
+    return ring
+end
+P.CreateSectionOutline = CreateSectionOutline
+
+
+
+
+local function SetOutlineActive(ring, active)
+    if active then
+
+
+
+        ring:Lift()
+        ring:Show()
+    else
+        ring:Hide()
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+S.BuildAddIndicatorPane = function(host, opts)
+    opts = opts or {}
+    local W = opts.width or 260
+    local srcOnly = (opts.source == "spell" or opts.source == "filter") and opts.source or nil
+    local inline = opts.inline and true or false
+
+
+
+
+    local G = PANE_GUTTER
+    local CW = W - G * 2
+    local tc = GetThemeColor()
+    local EFFECTS = AddFlowEffects()
+    local EFFECT_BY_TYPE = {}
+    for _, e in ipairs(EFFECTS) do EFFECT_BY_TYPE[e.type] = e end
+
+
+
+    local source
+
+    local selected
+
+
+    local anchor
+    local Sync
+
+    local tiles = {}
+    local sec1Head, sec2Head, sec3Head, grid, gridNote, addBtn, spellBtn, filterBtn, sourceText
+
+
+    local sec1Ring, sec2Ring, sec3Ring, pointer
+
+
+
+    local secTop, secEnd = {}, {}
+
+
+
+    local sec2Note, tileBlock, tilesH, sec2BodyTop, sec3Line, noteBox, Relayout
+
+
+
+    local function Finish()
+        if opts.Close then opts.Close() end
+        S.SwitchTab("effects")
+        RefreshPlacedIndicators()
+        RefreshPreviewEffects()
+    end
+
+
+
+
+    local function AlreadyHas(typeKey)
+        if not source then return false end
+        if source.kind == "filter" then
+            return HasFrameEffect(source.ref, typeKey)
+        end
+        local eff = EFFECT_BY_TYPE[typeKey]
+        if eff and eff.mode == "placed" then
+            return IsAuraTypePlaced(source.auraName, typeKey)
+        end
+        return HasFrameEffect(source.auraName, typeKey)
+    end
+
+
+
+    local function Available(typeKey)
+        if not source then return false end
+        if source.kind ~= "filter" then return true end
+        local eff = EFFECT_BY_TYPE[typeKey]
+        return (eff and eff.filterable) or false
+    end
+
+
+
+
+
+
+    local function SelectType(typeKey)
+        if not EFFECT_BY_TYPE[typeKey] then return false end
+        if not source then return false end
+        if not Available(typeKey) then return false end
+        if AlreadyHas(typeKey) then
+            DF:Say(L["Already added."])
+            return false
+        end
+        selected = typeKey
+        local defs = TYPE_DEFAULTS and TYPE_DEFAULTS[typeKey] or nil
+        anchor = (defs and defs.anchor) or "TOPLEFT"
+        Sync()
+        return true
+    end
+
+    local function PickSpell(auraName, display)
+        if not auraName then return false end
+        source = { kind = "spell", auraName = auraName, display = display or auraName }
+
+
+        Sync()
+        return true
+    end
+
+    local function PickFilter(kind, key)
+        local ref = DF:MakeADFilterRef(kind, key)
+        if not ref then return false end
+        source = { kind = "filter", ref = ref,
+                   display = DF:ADFilterRefDisplayName(ref) or ref }
+        Sync()
+        return true
+    end
+
+    local function Commit()
+        if not (source and selected) then return false end
+        if not Available(selected) then return false end
+        if AlreadyHas(selected) then
+
+
+
+            DF:Say(L["Already added."])
+            Sync()
+            return false
+        end
+        local eff = EFFECT_BY_TYPE[selected]
+
+
+
+        local ok
+        if source.kind == "filter" then
+            ok = AddPickedSpell(source.ref, selected, "frame")
+        else
+            ok = AddPickedSpell(source.auraName, selected, eff.mode,
+                                (eff.mode == "placed") and anchor or nil)
+        end
+        if ok == false then return false end
+        Finish()
+        return true
+    end
+
+
+
+
+
+
+
+    local y = -SECTION_RING_PAD
+
+
+    secTop[1] = y
+    sec1Head = CreateNumberedHeading(host, 1, L["WHICH AURA?"], y, CW, G)
+    y = y - (SECTION_HEAD_H + 4)
+
+    local function OpenSpellStep()
+        local isOther = IsOtherTab()
+        local spec = (not isOther) and ResolveSpec() or nil
+        local specInfo = spec and DF.AuraDesigner.SpecInfo[spec]
+        OpenADPicker({
+            title = L["Select a spell"],
+            subtitle = L["Add Indicator"],
+            subtitleColor = tc,
+            records = function() return BuildADPickerRecords(false) end,
+            classLock = (not isOther) and specInfo and specInfo.class or nil,
+
+
+
+
+            isBlocked = ADCrossBlockText,
+            rowActions = {
+                {
+                    label = L["Select"],
+                    handler = function(rec, _, picker)
+                        PickSpell(rec.auraName, rec.display or rec.auraName)
+                        picker:Close()
                     end,
                 },
             },
-        },
+            allowAddByID = true,
+            onAddByID = function(idNum, _, picker, idText)
+                local auraName, display, _, blocked = ADResolveByID(idNum, idText)
+                if blocked then picker:Echo(blocked) return end
+                if not auraName then return end
+                PickSpell(auraName, display or auraName)
+                picker:Close()
+                return true
+            end,
+        })
+    end
+
+
+
+
+
+
+
+
+
+
+
+    local function OpenFilterStep()
+        OpenADFilterPicker({
+            title = L["Filters"],
+            subtitle = L["Add Indicator"],
+            subtitleColor = tc,
+
+
+
+            actionLabel = L["Select"],
+            onPick = function(kind, key) PickFilter(kind, key) end,
+        })
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local SRC_GAP = 7
+    local SRC_W = floor((CW - SRC_GAP) / 2)
+
+
+
+
+
+    if srcOnly ~= "filter" then
+        spellBtn = CreateFrame("Button", nil, host, "BackdropTemplate")
+        spellBtn:SetPoint("TOPLEFT", G, y)
+        GUI:StyleButton(spellBtn, {
+            width = srcOnly and CW or SRC_W, height = 30, primary = true, align = "left",
+            fitText = false,
+            icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png", size = 14 },
+            text = L["Select a spell"], font = "DFFontHighlight",
+        })
+        spellBtn:SetScript("OnClick", OpenSpellStep)
+    end
+
+    if srcOnly ~= "spell" then
+        filterBtn = CreateFrame("Button", nil, host, "BackdropTemplate")
+        filterBtn:SetPoint("TOPLEFT", srcOnly and G or (G + SRC_W + SRC_GAP), y)
+        GUI:StyleButton(filterBtn, {
+            width = srcOnly and CW or (CW - SRC_W - SRC_GAP), height = 30, primary = true,
+            align = "left", fitText = false,
+            icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\filter_list.png", size = 14 },
+            text = L["Select a filter"], font = "DFFontHighlight",
+        })
+        filterBtn:SetScript("OnClick", OpenFilterStep)
+    end
+    y = y - 34
+
+
+
+
+    local srcBox = CreateFrame("Frame", nil, host)
+    srcBox:SetSize(CW, SOURCE_LINE_H)
+    srcBox:SetPoint("TOPLEFT", G, y)
+    sourceText = srcBox:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(sourceText, 10, "")
+    sourceText:SetPoint("LEFT", 0, 0)
+    sourceText:SetPoint("RIGHT", 0, 0)
+    sourceText:SetJustifyH("LEFT")
+    sourceText:SetWordWrap(false)
+    secEnd[1] = y - SOURCE_LINE_H
+    y = y - (SOURCE_LINE_H + SECTION_GAP)
+
+
+    secTop[2] = y
+    sec2Head = CreateNumberedHeading(host, 2, L["HOW SHOULD IT SHOW?"], y, CW, G)
+    y = y - (SECTION_HEAD_H + 4)
+
+
+
+
+
+
+    local tileParent, tileX0, rowTop0 = host, G, y
+    if inline then
+        sec2BodyTop = y
+        sec2Note = CreateFrame("Frame", nil, host)
+        sec2Note:SetSize(CW, SOURCE_LINE_H)
+        sec2Note:SetPoint("TOPLEFT", G, y)
+        local nt = sec2Note:CreateFontString(nil, "OVERLAY")
+        GUI:SetSettingsFont(nt, 10, "")
+        nt:SetPoint("LEFT", 0, 0)
+        nt:SetPoint("RIGHT", 0, 0)
+        nt:SetJustifyH("LEFT")
+        nt:SetWordWrap(false)
+        nt:SetText(L["Choose an aura first."])
+        nt:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+        sec2Note.text = nt
+        tileBlock = CreateFrame("Frame", nil, host)
+        tileBlock:SetWidth(CW)
+        tileBlock:SetHeight(1)
+        tileBlock:SetPoint("TOPLEFT", G, y)
+        tileParent, tileX0, rowTop0 = tileBlock, 0, 0
+    end
+
+    local TILE_COLS, TILE_GAP = 3, 7
+    local TILE_PIC_FIT
+    if opts.fitWidth then
+
+
+
+
+
+        local fits = floor((CW + TILE_GAP) / (78 + TILE_GAP))
+        local n = #EFFECTS
+        if fits >= n then
+            TILE_COLS = n
+        elseif fits > 3 then
+            local rows = math.ceil(n / fits)
+            TILE_COLS = math.ceil(n / rows)
+        end
+    end
+    local TILE_W = floor((CW - TILE_GAP * (TILE_COLS - 1)) / TILE_COLS)
+    if opts.fitWidth then
+
+
+
+        TILE_PIC_FIT = max(TILE_PIC_H, min(floor((TILE_W - TILE_PAD * 2) * 44 / 72), 64))
+    end
+    local rowTop, rowH = rowTop0, 0
+    for i, eff in ipairs(EFFECTS) do
+        local col = (i - 1) % TILE_COLS
+        local capturedType = eff.type
+        local tile = CreateFrameTile(tileParent, {
+            width = TILE_W, picHeight = TILE_PIC_FIT,
+            label = eff.label,
+            accent = BADGE_COLORS[eff.type] or tc,
+            tooltip = { title = eff.label, lines = { eff.desc } },
+            Paint = function(pv) PaintEffectOnThumb(pv, capturedType) end,
+            onClick = function() SelectType(capturedType) end,
+        })
+        tile:SetPoint("TOPLEFT", tileX0 + col * (TILE_W + TILE_GAP), rowTop)
+        rowH = max(rowH, tile.layoutHeight or 72)
+        tiles[eff.type] = tile
+        if col == TILE_COLS - 1 or i == #EFFECTS then
+            rowTop = rowTop - (rowH + TILE_GAP)
+            rowH = 0
+        end
+    end
+    if inline then
+
+        tilesH = -(rowTop + TILE_GAP)
+        tileBlock:SetHeight(max(tilesH, 1))
+        rowTop = y + rowTop
+    end
+
+    secEnd[2] = rowTop + TILE_GAP
+
+
+    y = rowTop + TILE_GAP - SECTION_GAP
+
+
+    secTop[3] = y
+    sec3Head = CreateNumberedHeading(host, 3, L["WHERE?"], y, CW, G)
+    y = y - (SECTION_HEAD_H + 4)
+
+
+
+
+
+    grid = CreateAnchorPicker(host, { onChanged = function(point)
+        anchor = point
+        Sync()
+    end })
+    grid:SetPoint("TOPLEFT", G, y)
+
+
+
+    noteBox = CreateFrame("Frame", nil, host)
+    noteBox:SetSize(CW - (ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2) - 10,
+                    ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2)
+    noteBox:SetPoint("TOPLEFT", G + ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2 + 10, y)
+    gridNote = noteBox:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(gridNote, 10, "")
+    gridNote:SetPoint("TOPLEFT", 0, 0)
+    gridNote:SetPoint("TOPRIGHT", 0, 0)
+    gridNote:SetJustifyH("LEFT")
+    gridNote:SetWordWrap(true)
+    gridNote:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+
+
+
+
+
+    if inline then
+        sec3Line = CreateFrame("Frame", nil, host)
+        sec3Line:SetSize(CW, SOURCE_LINE_H)
+        sec3Line:SetPoint("TOPLEFT", G, y)
+        local lt = sec3Line:CreateFontString(nil, "OVERLAY")
+        GUI:SetSettingsFont(lt, 10, "")
+        lt:SetPoint("TOPLEFT", 0, -2)
+        lt:SetPoint("TOPRIGHT", 0, -2)
+        lt:SetJustifyH("LEFT")
+        lt:SetWordWrap(true)
+        sec3Line.text = lt
+        sec3Line:Hide()
+    end
+    secEnd[3] = y - (ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2)
+
+
+    y = y - (ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2 + SECTION_GAP)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local POINTER_H = 14
+    pointer = CreateFrame("Frame", nil, host)
+    pointer:SetSize(CW, POINTER_H)
+    pointer:SetPoint("TOPLEFT", G, y)
+    local ptrText = pointer:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(ptrText, 10, "")
+    ptrText:SetPoint("CENTER", pointer, "CENTER", -9, 0)
+    ptrText:SetJustifyH("CENTER")
+    ptrText:SetWordWrap(false)
+    ptrText:SetText(L["Ready to add"])
+    ptrText:SetTextColor(tc.r, tc.g, tc.b)
+
+
+
+    local ptrArrow = pointer:CreateTexture(nil, "OVERLAY")
+    ptrArrow:SetSize(12, 12)
+    ptrArrow:SetPoint("LEFT", ptrText, "RIGHT", 4, 0)
+    ptrArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
+    ptrArrow:SetVertexColor(tc.r, tc.g, tc.b, 1)
+    MakeMouseInert(pointer)
+    pointer:Hide()
+    y = y - (POINTER_H + 2)
+
+
+    addBtn = CreateFrame("Button", nil, host, "BackdropTemplate")
+    addBtn:SetPoint("TOPLEFT", G, y)
+    addBtn:SetPoint("TOPRIGHT", -G, y)
+    GUI:StyleButton(addBtn, {
+        height = 30, primary = true,
+        text = L["Add to my frames"], font = "DFFontHighlight",
     })
-    addBlock:SetPoint("TOPLEFT", 8, yPos)
-    addBlock:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
-    yPos = yPos - (addBlock.layoutHeight + 10)
+    addBtn:SetScript("OnClick", function(self)
+        if self.dfDisabled then return end
+        Commit()
+    end)
+    y = y - 32
 
-    -- ── ACTIVE INDICATORS heading ──
-    local activeHeader = parent:CreateFontString(nil, "OVERLAY")
-    GUI:SetSettingsFont(activeHeader, 9, "")
-    activeHeader:SetPoint("TOPLEFT", 8, yPos)  -- align with chips/cards/add button
-    activeHeader:SetText(L["ACTIVE INDICATORS"])
-    activeHeader:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    yPos = yPos - 16
 
-    -- ── FILTER CHIPS (wrapping layout) ──
-    local chipsFrame = CreateFrame("Frame", nil, parent)
-    chipsFrame:SetPoint("TOPLEFT", 8, yPos)
-    chipsFrame:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
 
-    local FILTER_CHIPS = {
+
+
+
+
+
+
+
+
+    sec1Ring = CreateSectionOutline(host, W)
+    sec1Ring:SetSpan(secTop[1], secEnd[1])
+    sec2Ring = CreateSectionOutline(host, W)
+    sec2Ring:SetSpan(secTop[2], secEnd[2])
+    sec3Ring = CreateSectionOutline(host, W)
+    sec3Ring:SetSpan(secTop[3], secEnd[3])
+
+    local paneH = max(-y + 2, 1)
+
+
+
+
+
+
+    if inline then
+        for _, e in ipairs({ sec1Head, sec2Head, sec3Head }) do e:SetSpeaks(true) end
+        local GRID_SPAN = ANCHOR_CELL * 3 + ANCHOR_GUTTER * 2
+        Relayout = function(noAura, placedPick)
+            local ry = sec2BodyTop
+            if noAura then
+                sec2Note:Show()
+                ry = ry - SOURCE_LINE_H
+            else
+                sec2Note:Hide()
+            end
+            tileBlock:ClearAllPoints()
+            tileBlock:SetPoint("TOPLEFT", G, ry)
+            ry = ry - tilesH
+            secEnd[2] = ry
+            ry = ry - SECTION_GAP
+
+            secTop[3] = ry
+            sec3Head:ClearAllPoints()
+            sec3Head:SetPoint("TOPLEFT", G, ry)
+            ry = ry - (SECTION_HEAD_H + 4)
+            if placedPick then
+                grid:ClearAllPoints()
+                grid:SetPoint("TOPLEFT", G, ry)
+                grid:Show()
+                noteBox:ClearAllPoints()
+                noteBox:SetPoint("TOPLEFT", G + GRID_SPAN + 10, ry)
+                noteBox:Show()
+                sec3Line:Hide()
+                ry = ry - GRID_SPAN
+            else
+                grid:Hide()
+                noteBox:Hide()
+                sec3Line:ClearAllPoints()
+                sec3Line:SetPoint("TOPLEFT", G, ry)
+                local sh = sec3Line.text:GetStringHeight()
+                local lineH = max(SOURCE_LINE_H, (type(sh) == "number" and math.ceil(sh) or 0) + 4)
+                sec3Line:SetHeight(lineH)
+                sec3Line:Show()
+                ry = ry - lineH
+            end
+            secEnd[3] = ry
+            ry = ry - SECTION_GAP
+
+            pointer:ClearAllPoints()
+            pointer:SetPoint("TOPLEFT", G, ry)
+            ry = ry - (POINTER_H + 2)
+            addBtn:ClearAllPoints()
+            addBtn:SetPoint("TOPLEFT", G, ry)
+            addBtn:SetPoint("TOPRIGHT", -G, ry)
+            ry = ry - 32
+
+            sec2Ring:SetSpan(secTop[2], secEnd[2])
+            sec3Ring:SetSpan(secTop[3], secEnd[3])
+            local h = max(-ry + 2, 1)
+            host:SetHeight(h)
+            if h ~= paneH then
+                paneH = h
+                if opts.SetHeight then opts.SetHeight(h) end
+            end
+        end
+    end
+
+
+
+
+
+
+
+    Sync = function()
+
+
+        if selected and (not Available(selected) or AlreadyHas(selected)) then
+            selected = nil
+        end
+
+
+
+
+
+
+
+        if source then
+            sourceText:SetText(source.display or "")
+            sourceText:SetTextColor(tc.r, tc.g, tc.b)
+        else
+
+
+            sourceText:SetText(inline and "" or L["Choose an aura first."])
+            sourceText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        end
+        if spellBtn then spellBtn:SetActive(source ~= nil and source.kind == "spell") end
+        if filterBtn then filterBtn:SetActive(source ~= nil and source.kind == "filter") end
+
+
+        local iconTile = tiles.icon
+        local iconTex = iconTile and iconTile.preview and iconTile.preview.spellIcon
+        if iconTex then
+            if source and source.kind == "spell" then
+                iconTex:SetTexture(GetAuraIcon(ResolveSpec(), source.auraName)
+                                   or DEFAULT_TILE_ICON)
+            else
+                iconTex:SetTexture(DEFAULT_TILE_ICON)
+            end
+        end
+
+
+
+        local blockDim = inline and not source
+        if tileBlock then tileBlock:SetAlpha(blockDim and 0.4 or 1) end
+        for _, eff in ipairs(EFFECTS) do
+            local tile = tiles[eff.type]
+            if tile then
+                local state = "normal"
+                if blockDim then
+                    state = "normal"
+                elseif not source or not Available(eff.type) or AlreadyHas(eff.type) then
+                    state = "disabled"
+                elseif selected == eff.type then
+                    state = "selected"
+                end
+                tile:SetTileState(state)
+                if inline then
+                    tile:EnableMouse(not blockDim)
+
+
+                    local caption
+                    if source and not Available(eff.type) then
+                        caption = L["Not for filters"]
+                    elseif source and AlreadyHas(eff.type) then
+                        caption = L["Added"]
+                    end
+                    tile:SetCaption(caption)
+                end
+
+
+                local lines = { eff.desc }
+                if not source then
+                    lines = { eff.desc, L["Choose an aura first."] }
+                elseif not Available(eff.type) then
+                    lines = { eff.desc, L["A filter cannot drive this effect."] }
+                elseif AlreadyHas(eff.type) then
+                    lines = { eff.desc, L["Already added."] }
+                end
+                tile.dfTooltip = { title = eff.label, lines = lines }
+            end
+        end
+
+        local pick = selected and EFFECT_BY_TYPE[selected] or nil
+        local placedPick = (pick and pick.mode == "placed") and true or false
+
+
+
+
+
+
+
+        local sec3NA = (pick ~= nil) and not placedPick
+
+
+
+
+
+        local s1 = source and SEC_ANSWERED or SEC_ACTIVE
+        local s2 = (not source) and SEC_TODO
+                   or (selected and SEC_ANSWERED or SEC_ACTIVE)
+        local s3 = sec3NA and SEC_NA
+                   or (placedPick and SEC_ANSWERED or SEC_TODO)
+        sec1Head:SetHeadState(s1)
+        sec2Head:SetHeadState(s2)
+        sec3Head:SetHeadState(s3, L["Not needed"])
+
+
+
+        SetOutlineActive(sec1Ring, s1 == SEC_ACTIVE)
+        SetOutlineActive(sec2Ring, s2 == SEC_ACTIVE)
+        SetOutlineActive(sec3Ring, s3 == SEC_ACTIVE)
+
+
+
+
+        grid:Set(placedPick and anchor or nil)
+        grid:SetGridEnabled(placedPick and true or false)
+        if placedPick then
+            gridNote:SetText((OPTS.ANCHOR_OPTIONS or {})[anchor] or anchor or "")
+        else
+            gridNote:SetText(selected and L["This effect changes the whole frame."]
+                                       or L["Pick a look above."])
+        end
+
+
+
+        if sec3NA then
+            gridNote:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+        else
+            gridNote:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        end
+
+        if sec3Line then
+            sec3Line.text:SetText(selected and L["This effect changes the whole frame."]
+                                            or L["Pick a look above."])
+            if sec3NA then
+                sec3Line.text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+            else
+                sec3Line.text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+            end
+        end
+
+        local ready = (source and selected) and true or false
+        addBtn:SetDisabled(not ready)
+
+
+        if ready then pointer:Show() else pointer:Hide() end
+
+
+        if Relayout then Relayout(not source, placedPick) end
+    end
+
+
+
+
+
+
+    local r = opts.restore
+    if type(r) == "table" and r.source and (not srcOnly or r.source.kind == srcOnly) then
+        source, selected, anchor = r.source, r.selected, r.anchor
+    end
+
+    Sync()
+    host:SetHeight(paneH)
+    if opts.SetHeight then opts.SetHeight(paneH) end
+
+    return {
+        Sync = Sync, PickSpell = PickSpell, PickFilter = PickFilter,
+        SelectType = SelectType, Commit = Commit,
+
+
+        Snapshot = function()
+            return { source = source, selected = selected, anchor = anchor }
+        end,
+    }
+end
+
+
+
+
+
+
+
+
+
+
+local function FilterChips()
+    return {
         { key = "all",         label = L["All"]    },
         { key = "icon",        label = L["Icon"]   },
         { key = "square",      label = L["Square"] },
@@ -2649,14 +6603,21 @@ S.BuildEffectsTab = function()
         { key = "nametext",    label = L["Name"]   },
         { key = "healthtext",  label = L["HP"]     },
     }
+end
+P.FilterChips = FilterChips
 
-    local CHIP_H = 22
-    local CHIP_GAP = 4
-    local CHIP_ROW_GAP = 4
+local CHIP_H, CHIP_GAP, CHIP_ROW_GAP = 22, 4, 4
+
+
+
+
+
+
+
+S.BuildFilterChips = function(host, width)
     local chipBtns = {}
-
-    for _, chip in ipairs(FILTER_CHIPS) do
-        local chipBtn = CreateFrame("Button", nil, chipsFrame, "BackdropTemplate")
+    for _, chip in ipairs(FilterChips()) do
+        local chipBtn = CreateFrame("Button", nil, host, "BackdropTemplate")
         chipBtn:SetHeight(CHIP_H)
 
         local chipTxt = chipBtn:CreateFontString(nil, "OVERLAY")
@@ -2668,24 +6629,29 @@ S.BuildEffectsTab = function()
         local tw = chipTxt:GetStringWidth()
         chipBtn:SetWidth(max(tw + 16, 32))
 
-        -- Shared styling: standard hover + an active (selected) state marked by a
-        -- prominent accent border. The row rebuilds on click, so set active here.
+
+
         GUI:StyleButton(chipBtn)
-        chipBtn:SetActive(S.activeFilter == chip.key)
+        chipBtn.dfChipKey = chip.key
+        chipBtn:SetActive((S.activeFilter or "all") == chip.key)
 
         local capturedKey = chip.key
         chipBtn:SetScript("OnClick", function()
             S.activeFilter = capturedKey
+
+
+
+
+
             S.SwitchTab("effects")
         end)
 
         tinsert(chipBtns, chipBtn)
     end
 
-    -- Flow-layout: position chips with wrapping on parent resize
-    local function LayoutChips()
-        local maxW = chipsFrame:GetWidth()
-        if maxW < 20 then maxW = 260 end
+    local function LayoutChips(w)
+        local maxW = tonumber(w) or host:GetWidth() or 0
+        if maxW < 20 then maxW = width or 260 end
         local cx, cy = 0, 0
         for _, btn in ipairs(chipBtns) do
             local bw = btn:GetWidth()
@@ -2694,20 +6660,1935 @@ S.BuildEffectsTab = function()
                 cy = cy - (CHIP_H + CHIP_ROW_GAP)
             end
             btn:ClearAllPoints()
-            btn:SetPoint("TOPLEFT", chipsFrame, "TOPLEFT", cx, cy)
+            btn:SetPoint("TOPLEFT", host, "TOPLEFT", cx, cy)
             cx = cx + bw + CHIP_GAP
         end
-        chipsFrame:SetHeight(max(-cy + CHIP_H, CHIP_H))
+        host:SetHeight(max(-cy + CHIP_H, CHIP_H))
     end
-    LayoutChips()
-    chipsFrame:SetScript("OnSizeChanged", LayoutChips)
+    LayoutChips(width)
+    return LayoutChips
+end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.SCHEMA  = 12
+
+local function pihSweep()
+    local s = P.PIH_Settings()
+    if not s then return end
+
+
+
+
+
+
+
+    local from = tonumber(s.schema) or 0
+    if from == PIH_K.SCHEMA then return end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local prevPool = S.activeBuffTab
+    S.activeBuffTab = "other"
+
+    local R = DF.FilterRegistry
+    local pool = pihOtherPoolRead()
+
+
+
+
+
+
+    if from < 4 then
+
+    if type(pool) == "table" then
+        for auraName, auraCfg in pairs(pool) do
+            if type(auraCfg) == "table" then
+                for _, typeKey in ipairs(P.FRAME_LEVEL_TYPE_KEYS or {}) do
+                    local cfg = auraCfg[typeKey]
+                    if type(cfg) == "table" and cfg.pihSignal == "strong" then
+                        auraCfg[typeKey] = nil
+                    end
+                end
+                for i = #(auraCfg.indicators or {}), 1, -1 do
+                    local inst = auraCfg.indicators[i]
+                    if type(inst) == "table" and inst.pihSignal == "strong" then
+                        table.remove(auraCfg.indicators, i)
+                    end
+                end
+            end
+
+            if type(auraCfg) == "table" and not next(auraCfg) then pool[auraName] = nil end
+        end
+    end
+
+
+
+
+    if R then
+        local cdId = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+        local f = cdId and R.GetCustomFilter and R:GetCustomFilter(cdId)
+        local had = false
+        if f then
+            for _, sid in ipairs(PIH_K.RACIAL_IDS) do
+                if f.spells[sid] or f.rawIDs[sid] then had = true end
+                if R.RemoveSpellFromCustom then R:RemoveSpellFromCustom(cdId, sid) end
+            end
+        end
+
+
+
+        if had then s.racials = true end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if type(pool) == "table" then
+        for auraName, auraCfg in pairs(pool) do
+            if type(auraCfg) == "table" then
+                for i = #(auraCfg.indicators or {}), 1, -1 do
+                    local inst = auraCfg.indicators[i]
+                    if type(inst) == "table" and inst.pihSignal and inst.type == "icon" then
+                        local sig = inst.pihSignal
+
+
+
+
+                        local carried = { conditions = inst.conditions }
+                        table.remove(auraCfg.indicators, i)
+                        pihPlace(sig, auraName, "square", carried)
+                    end
+                end
+            end
+        end
+    end
+
+
+
+
+
+
+
+
+
+    end
+
+
+
+
+
+
+
+
+
+    do
+        local nGroups, nEffects = pihPurgeStrayMarks()
+
+
+        if (nGroups + nEffects) > 0 then
+            DF:Debug("AURADESIGNER",
+                "PIH sweep: removed %d retired icon group(s) and %d unreachable effect(s)",
+                nGroups, nEffects)
+        end
+        if s.retainedCfg then s.retainedCfg.iconGroups = nil end
+    end
+
+
+
+
+
+
+
+    pihSyncTriggerExtras(s)
+    if R then
+        local ampId = pihFilterIdByName(PIH_K.FILTERS.amplifiers)
+        if ampId and R.DeleteCustomFilter then R:DeleteCustomFilter(ampId) end
+    end
+
+
+
+
+
+
+
+    do
+        local adDB7 = GetAuraDesignerDB()
+        for _, poolT in ipairs(adDB7 and pihAllAuraPools(adDB7) or {}) do
+            for _, auraCfg in pairs(poolT) do
+                if type(auraCfg) == "table" then
+                    for _, inst in ipairs(auraCfg.indicators or {}) do
+                        if type(inst) == "table" and inst.pihSignal then
+                            inst.showStacks = false
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+
+
+
+
+
+
+    if R and R.SetCuratedDefaults and R.IsCuratedFilter then
+        local cdId = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+        if cdId and not R:IsCuratedFilter(cdId) then
+            R:SetCuratedDefaults(cdId, pihSeedIDs())
+        end
+        local infId = pihFilterIdByName(PIH_K.FILTERS.infused)
+        if infId and not R:IsCuratedFilter(infId) then
+            R:SetCuratedDefaults(infId, { PIH_K.PI_SPELL_ID })
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+    if pihFilterIdByName(PIH_K.FILTERS.cooldowns) then pihEnsureRacialFilter() end
+
+
+
+
+
+
+
+
+
+
+
+
+    do
+        local cdId = pihFilterIdByName(PIH_K.FILTERS.cooldowns)
+        local f = cdId and R and R.GetCustomFilter and R:GetCustomFilter(cdId)
+        if f and R.RemoveSpellFromCustom then
+            local seeded = f.dfDefaults or {}
+            local n = 0
+            for _, sid in ipairs(pihAmplifierIDs(PIH_K.ALL_AMPLIFIERS, true)) do
+                if not seeded[sid] and (f.spells[sid] or f.rawIDs[sid]) then
+                    R:RemoveSpellFromCustom(cdId, sid)
+                    if f.disabled then f.disabled[sid] = nil end
+                    n = n + 1
+                end
+            end
+            if f.disabled and not next(f.disabled) then f.disabled = nil end
+            if n > 0 then
+                DF:Debug("AURADESIGNER",
+                    "PIH sweep: removed %d amplifier spell(s) copied into the cooldown list; "
+                    .. "they are referenced now", n)
+            end
+        end
+    end
+
+
+    pihSyncTriggerExtras(s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+    do
+        local g = P.PIH_IconGroup and P.PIH_IconGroup()
+        if g and P.NewLayoutGroupRecord then
+            local def = P.NewLayoutGroupRecord(g.id, g.name, "filter")
+            for _, k in ipairs({ "iconSize", "maxIcons", "iconsPerRow", "spacing",
+                                 "offsetX", "offsetY" }) do
+                if g[k] == nil then g[k] = def[k] end
+            end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+    do
+        local g = P.PIH_IconGroup and P.PIH_IconGroup()
+        local RENAMED_FROM = {
+            ["PI Helper — Cooldown icons"] = true,
+            ["PI Helper — Cooldowns"]      = true,
+        }
+        if g and g.name and RENAMED_FROM[g.name] then
+            g.name = PIH_K.ICON_GROUP_NAME
+        end
+    end
+
+    s.schema = PIH_K.SCHEMA
+    S.activeBuffTab = prevPool
+    if P.RefreshPlacedIndicators then P.RefreshPlacedIndicators() end
+end
+
+
+
+
+
+P.PIH_Sweep = pihSweep
+
+S.BuildPIHelperCard = function(parent, opts)
+    opts = opts or {}
+
+
+    pihSweep()
+
+
+
+
+
+    pihSyncTriggerExtras(P.PIH_Settings())
+    local yPos = opts.startY or 0
+    local Refresh = opts.Refresh or function() end
+
+
+
+
+    local enabled = P.PIH_IsEnabled()
+
+
+
+
+
+
+    local banner = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+
+
+
+
+
+    banner:SetHeight(32)
+    banner:SetPoint("TOPLEFT", 8, yPos)
+    banner:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+    GUI:CreatePanelBackdrop(banner, { borderColor = { r = 0.30, g = 0.30, b = 0.30, a = 0.5 } })
+
+    local cb = CreateFrame("CheckButton", nil, banner, "BackdropTemplate")
+    cb:SetPoint("TOPLEFT", banner, "TOPLEFT", 10, -10)
+    DF.GUI:StyleCheckButton(cb)
+    cb:SetChecked(enabled)
+    cb:SetScript("OnClick", function(self)
+
+
+
+
+        P.PIH_SetEnabled(not P.PIH_IsEnabled())
+        self:SetChecked(P.PIH_IsEnabled())
+        Refresh()
+    end)
+
+    local cbLabel = banner:CreateFontString(nil, "OVERLAY", "DFFontNormal")
+    cbLabel:SetPoint("LEFT", cb, "RIGHT", 8, 0)
+    cbLabel:SetText(L["Enable Power Infusion Helper"])
+    cbLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+
+
+
+    banner:EnableMouse(true)
+    banner:SetScript("OnEnter", function(self)
+        GUI:ShowTooltip(self, {
+            title = L["Power Infusion Helper"],
+            lines = { L["Shows who is worth infusing, and goes dark while your Power Infusion is on cooldown."] },
+        })
+    end)
+    banner:SetScript("OnLeave", function() GUI:HideTooltip() end)
+
+    banner.checkbox = cb
+    yPos = yPos - (banner:GetHeight() + GUI.Space.section)
+
+    return yPos, enabled
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PIH_K.INDENT  = 20
+
+
+PIH_K.NOTE_LINE  = 13
+PIH_K.CB_TEXT  = 24
+
+
+
+
+local function pihMakeTools(parent, opts)
+    opts = opts or {}
+    local t = {}
+    t.Refresh = opts.Refresh or function() end
+    t.indent  = opts.indent or PIH_K.INDENT
+    t.groupW  = (parent:GetWidth() or 320) - (t.indent + 18)
+    t.parent  = parent
+
+
+
+
+
+    function t.group(header, buildFn, startY, gopts)
+        if header and P.ADCardSection then
+            local section, body = P.ADCardSection(parent, header, t.groupW, gopts and gopts.kind,
+                (gopts and gopts.collapseKey) or ("pihelper:" .. header))
+            section:SetPoint("TOPLEFT", t.indent, startY)
+            section:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+            local y = startY - section.layoutHeight
+            if not section.expanded then return y end
+            buildFn(body, t)
+            local h = body:LayoutChildren()
+            body:SetPoint("TOPLEFT", t.indent, y)
+            body:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+            return y - h
+        end
+        local group = GUI:CreateSettingsGroup(parent, t.groupW, gopts)
+        group.padding = 10
+        if header then
+            group:AddWidget(GUI:CreateHeader(parent, header), GUI.RowHeight.sectionHeader)
+        end
+        buildFn(group, t)
+        local h = group:LayoutChildren()
+        group:SetPoint("TOPLEFT", t.indent, startY)
+        group:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+
+
+
+        return startY - (h + GUI.Space.section)
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    t.noteW = t.groupW - 24
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function t.linesAt(text, w)
+        local cpl = math.max(20, math.floor(w / 6))
+
+
+
+        local plain = tostring(text):gsub("||r", "")
+        return math.max(1, math.ceil(#plain / cpl))
+    end
+    function t.lines(text) return t.linesAt(text, t.noteW) end
+
+
+
+
+
+
+
+
+    function t.note(g, text, tone)
+        if not text or text == "" then return end
+
+
+
+
+        local w = GUI:CreateNote(parent, text, { tone = tone })
+        w.fullRow = true
+        g:AddWidget(w, t.lines(text) * PIH_K.NOTE_LINE + (GUI.RowHeight.labelPad or 19))
+        return w
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function t.check(g, label, get, set, wrapW)
+        local w = GUI:CreateCheckbox(parent, label, nil, nil, nil, get, set)
+        w.label:SetPoint("RIGHT", w, "RIGHT", 0, 0)
+        w.label:SetJustifyH("LEFT")
+        w.label:SetWordWrap(true)
+        local lines = t.linesAt(label, (wrapW or t.noteW) - PIH_K.CB_TEXT)
+        if lines > 1 then
+            w:SetHeight(24 + (lines - 1) * PIH_K.NOTE_LINE)
+            w.preferredHeight = (GUI.RowHeight.checkbox or 35)
+                + (lines - 1) * PIH_K.NOTE_LINE
+        end
+        g:AddWidget(w)
+        return w
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function t.settingLabel(g, text)
+        local w = GUI:CreateLabel(parent, text, nil, C_TEXT)
+        w.fullRow = true
+        g:AddWidget(w, t.lines(text) * PIH_K.NOTE_LINE + (GUI.RowHeight.labelPad or 19))
+        return w
+    end
+
+    function t.subCheck(g, label, get, set)
+        local w = t.check(g, label, get, set, (t.noteW or 0) - PIH_K.INDENT)
+        w.indent = true
+        return w
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    return t
+end
+
+
+
+
+
+
+
+
+
+
+local function pihAddGateAndNotes(g, t)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local gateCb = t.check(g, L["Show when Power Infusion is on Cooldown"],
+        function() return P.PIH_Settings().gateEnabled == false end,
+        function(v) P.PIH_SetGateEnabled(not v) end)
+
+
+
+
+
+
+
+
+
+
+    if gateCb then
+        gateCb.tooltip = { lines = {
+            L["Off: the helper's effects only appear while your Power Infusion is off cooldown."],
+            L["On: they appear even while it is on cooldown."],
+        } }
+    end
+
+
+
+
+
+
+
+    local combatCb = t.check(g, L["In Combat Only"],
+        function() return P.PIH_Settings().combatOnly == true end,
+        function(v) P.PIH_SetCombatOnly(v) end)
+    if combatCb then
+        combatCb.tooltip = { lines = {
+            L["Off: the helper works wherever you are."],
+            L["On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."],
+        } }
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihAddRoles(g, t)
+    local function roleCheck(label, token)
+        t.check(g, label,
+            function() return (P.PIH_Settings().roles or {})[token] ~= true end,
+            function(v) P.PIH_SetRole(token, not v) end)
+    end
+    roleCheck(L["DPS"],     "DAMAGER")
+    roleCheck(L["Tanks"],   "TANK")
+    roleCheck(L["Healers"], "HEALER")
+    t.note(g,
+        L["Groups without assigned roles show everyone."])
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihOpenFilter(kind, key)
+    if not (key and GUI.OpenFilterInDesigner and GUI.Pages and GUI.Pages["auras_filterdesigner"]) then
+        return
+    end
+    GUI:OpenFilterInDesigner(kind, key)
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0, function() GUI:OpenFilterInDesigner(kind, key) end)
+    end
+end
+
+local function pihAddClasses(g, t)
+    local parent = t.parent
+    t.settingLabel(g, L["Classes"])
+
+
+
+
+
+
+
+    local wrapW
+    if t.classColumns and t.classColumns > 1 then
+
+
+        wrapW = ((t.groupW - 20) - (GUI.SettingsBox and GUI.SettingsBox.innerGap or 10)
+            * (t.classColumns - 1)) / t.classColumns
+    end
+    for _, token in ipairs(P.PIH_ClassList()) do
+        local classFile = token
+
+
+        local name = (DF.FilterRegistry and DF.FilterRegistry.ClassDisplayName
+            and DF.FilterRegistry.ClassDisplayName(classFile)) or classFile
+        local w = t.check(g, name,
+            function() return P.PIH_ClassOn(classFile) end,
+
+
+
+
+
+
+
+
+
+            function(v) P.PIH_SetClassOn(classFile, v); t.Refresh() end,
+            wrapW)
+
+
+
+
+
+
+
+        local R2 = DF.FilterRegistry
+        if w and w.label and R2 and R2.ApplyClassNameColor then
+            R2.ApplyClassNameColor(w.label, classFile)
+        end
+    end
+    t.note(g, L["Untick a class to stop watching its cooldowns."])
+
+
+
+
+
+
+
+
+    local cdID = P.PIH_CooldownFilterID and P.PIH_CooldownFilterID()
+    local cdBtn = GUI:CreateButton(parent, L["Edit Cooldowns"], 140, 22, function()
+        pihOpenFilter("custom", cdID)
+    end)
+    if not (cdID and GUI.Pages and GUI.Pages["auras_filterdesigner"]) then
+
+
+
+
+        if cdBtn.SetDisabled then cdBtn:SetDisabled(true)
+        else cdBtn:Disable(); cdBtn.Text:SetTextColor(0.4, 0.4, 0.4) end
+    end
+
+    cdBtn.fullRow = true
+    g:AddWidget(cdBtn, 28)
+
+
+end
+
+
+local function pihAddSound(g, t)
+    local parent, Refresh = t.parent, t.Refresh
+
+
+
+
+
+
+
+
+
+
+    local soundCb = t.check(g, L["Enable"],
+        function() return P.PIH_Settings().soundOn == true end,
+        function(v) P.PIH_SetSoundOn(v); Refresh() end)
+    if soundCb then
+        soundCb.tooltip = {
+            title = L["Sound Alert"],
+            lines = { L["Plays your chosen sound when a group member's cooldown makes them worth infusing."] },
+        }
+    end
+    if P.PIH_Settings().soundOn then
+        g:AddWidget(GUI:CreateSoundDropdown(parent, L["Sound"],
+            P.PIH_Settings(), "soundLSMKey",
+            function() P.PIH_ApplySound() end), GUI.RowHeight.dropdown)
+
+
+
+        t.note(g,
+            L["Only plays while the helper is showing."])
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function pihCountLabel(text, a, b)
+        if b and b ~= a then return text .. "   " .. a .. "/" .. b end
+        return text .. "   " .. (b or a)
+    end
+
+    local function pihSourceRow(g, t, label, on, total, get, set, link)
+        local w
+        if set then
+            w = t.subCheck(g, pihCountLabel(label, on, total), get, set)
+        else
+            w = t.settingLabel(g, pihCountLabel(label, on, total))
+        end
+
+
+
+        if w and link and GUI.CreateGlyphButton then
+            local glyph = GUI:CreateGlyphButton(w, {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                width = 26, height = 22, iconSize = 14,
+
+
+
+
+
+
+
+
+
+                texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit.png",
+                color   = C_TEXT_DIM,
+                tooltip = { title = L["Edit this list"], lines = { L["Open it in the Filter Designer."] } },
+                onClick = link,
+            })
+            glyph:SetPoint("RIGHT", w, "RIGHT", -2, 0)
+
+
+
+
+
+            local base = w:GetFrameLevel() or 0
+            local hit = w.dfTooltipHit
+            if hit then base = max(base, hit:GetFrameLevel() or 0) end
+            glyph:SetFrameLevel(base + 1)
+
+
+
+
+
+
+
+            if hit and w.label then
+                hit:ClearAllPoints()
+                hit:SetPoint("TOPLEFT", w.label, "TOPLEFT", 0, 2)
+                hit:SetPoint("BOTTOMRIGHT", w.label, "BOTTOMRIGHT", -30, -2)
+            end
+        end
+        return w
+    end
+
+    local function pihAddTriggerSources(g, t)
+        local st = P.PIH_Settings()
+
+
+
+
+
+
+
+
+        local trink, potion = PIH_K.SEED.amplifiers.trinkets, PIH_K.SEED.amplifiers.potions
+        local trinkOn, trinkAll = P.PIH_PresetCounts(trink)
+        pihSourceRow(g, t, L["Trinkets"], trinkOn, trinkAll,
+            function() return st.trinkets == true end,
+            function(v) P.PIH_SetAmplifier("trinkets", v) end,
+            function() pihOpenFilter("preset", trink) end)
+        local potOn, potAll = P.PIH_PresetCounts(potion)
+        pihSourceRow(g, t, L["Potions"], potOn, potAll,
+            function() return st.potions == true end,
+            function(v) P.PIH_SetAmplifier("potions", v) end,
+            function() pihOpenFilter("preset", potion) end)
+
+
+
+
+
+
+
+        local racOn, racAll = P.PIH_RacialCounts()
+        local racID = P.PIH_RacialFilterID and P.PIH_RacialFilterID()
+        pihSourceRow(g, t, L["Racials"], racOn, racAll,
+            function() return st.racials == true end,
+            function(v) P.PIH_SetAmplifier("racials", v) end,
+            racID and function() pihOpenFilter("custom", racID) end or nil)
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function pihAddPlayers(g, t)
+
+
+
+
+
+
+
+        local onCb = t.check(g, L["Only watch these players"],
+            function() return P.PIH_PlayersOn() end,
+            function(v) P.PIH_SetPlayersOn(v); t.Refresh() end)
+
+
+
+        if onCb then
+            onCb.tooltip = { lines = {
+                L["Off: the helper watches everyone. Your list is kept for next time."],
+                L["On: only the players listed below. An empty list still means everyone."],
+            } }
+        end
+        t.note(g, L["Add players here to watch only them."])
+        if not GUI.CreateCompactRosterWidget then return end
+        local w = GUI:CreateCompactRosterWidget(t.parent, {
+            width = (t.noteW or 230),
+            rows = 6,
+            getPlayers = function() return P.PIH_Players() end,
+            setPlayers = function(list) P.PIH_SetPlayers(list) end,
+
+
+            onChange = function() t.Refresh() end,
+        })
+        w.fullRow = true
+
+        g:AddWidget(w, (w:GetHeight() or 160) + 6)
+    end
+
+
+
+
+
+
+
+
+
+
+
+local pihAddPick = nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function pihExampleSpellIDs(n)
+    local ids = pihSeedIDs()
+    table.sort(ids)
+    local out = {}
+    for _, sid in ipairs(ids) do
+        if C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(sid) then
+            out[#out + 1] = sid
+            if #out >= n then break end
+        end
+    end
+    return out
+end
+
+
+
+
+
+
+
+
+
+
+
+local function PaintIconRowOnThumb(pv, ids, n)
+    local mock = pv.mockFrame
+    if not mock then return end
+    local size = (TYPE_DEFAULTS and TYPE_DEFAULTS.icon and TYPE_DEFAULTS.icon.size) or 24
+    local SPACING = 2
+    for i = 1, (n or 3) do
+        local x = -((i - 1) * (size + SPACING))
+        local ring = mock:CreateTexture(nil, "OVERLAY", nil, 1)
+        ring:SetColorTexture(0, 0, 0, 0.85)
+        ring:SetSize(size + 2, size + 2)
+        ring:SetPoint("TOPRIGHT", mock, "TOPRIGHT", x, 0)
+        local ico = mock:CreateTexture(nil, "OVERLAY", nil, 2)
+        ico:SetSize(size, size)
+        ico:SetPoint("CENTER", ring, "CENTER", 0, 0)
+        local sid = ids and ids[i]
+        local tex = sid and C_Spell and C_Spell.GetSpellTexture
+            and C_Spell.GetSpellTexture(sid) or nil
+        ico:SetTexture(tex or DEFAULT_TILE_ICON)
+        ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+
+
+
+end
+
+local function pihBuildAddTiles(parent, yPos, Refresh)
+    local tc = GetThemeColor()
+    local CW = (parent:GetWidth() or 320) - 16
+    local TILE_COLS, TILE_GAP = 3, 7
+    local TILE_W = math.floor((CW - TILE_GAP * (TILE_COLS - 1)) / TILE_COLS)
+
+
+
+
+
+
+
+
+
+
+    if pihAddPick then
+        local head = CreateFrame("Frame", nil, parent)
+        head:SetHeight(22)
+        head:SetPoint("TOPLEFT", 8, yPos)
+        head:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+
+        local headText = head:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        headText:SetPoint("LEFT", 0, 0)
+        headText:SetText(L["Which icon?"])
+        headText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+
+        local close = GUI:CreateCloseButton(head, { size = 18, iconSize = 11 })
+        close:SetPoint("RIGHT", 0, 0)
+        close:SetScript("OnClick", function()
+            pihAddPick = nil
+            if Refresh then Refresh() end
+        end)
+        yPos = yPos - 26
+    else
+        local head = parent:CreateFontString(nil, "OVERLAY")
+        GUI:SetSettingsFont(head, 9, "")
+        head:SetPoint("TOPLEFT", 8, yPos)
+        head:SetText(L["ADD AN INDICATOR"])
+        head:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        yPos = yPos - 18
+    end
+
+
+
+
+    local function grid(items, y)
+        local rowTop, rowH = y, 0
+        for i, it in ipairs(items) do
+            local col = (i - 1) % TILE_COLS
+            local tile = CreateFrameTile(parent, {
+                width   = TILE_W,
+                label   = it.label,
+                accent  = it.accent or tc,
+
+
+                tooltip = { title = it.label, lines = { it.desc, it.taken } },
+                Paint   = it.Paint,
+                onClick = it.onClick,
+            })
+
+
+
+            if it.taken then tile:SetTileState("disabled") end
+            tile:SetPoint("TOPLEFT", 8 + col * (TILE_W + TILE_GAP), rowTop)
+            rowH = math.max(rowH, tile.layoutHeight or 72)
+            if col == TILE_COLS - 1 or i == #items then
+                rowTop = rowTop - (rowH + TILE_GAP)
+                rowH = 0
+            end
+        end
+        return rowTop - 4
+    end
+
+
+
+    local held = {}
+    for _, s in ipairs(P.PIH_SurfacesOf("burst")) do held[s] = true end
+    local hasGroup = (P.PIH_IconGroup and P.PIH_IconGroup()) and true or false
+
+
+
+    if pihAddPick == "icon" then
+        local function add(showsAura)
+            local ok, why = P.PIH_AddSurface("burst", "icon", showsAura)
+            if not ok then DF:DebugWarn("AURADESIGNER",
+                "PIH: could not add the icon -- %s", tostring(why)) end
+            pihAddPick = nil
+            if Refresh then Refresh() end
+        end
+        local accent = BADGE_COLORS.icon or tc
+
+
+
+        local egIDs = pihExampleSpellIDs(3)
+
+
+
+
+
+        local pinnedHeld, dynamicHeld = P.PIH_IconArtHeld("burst")
+        local alreadyAdded = L["Already added. Remove it from the list below to change it."]
+        yPos = grid({
+            { label = L["Power Infusion"], accent = accent,
+              taken = pinnedHeld and alreadyAdded or nil,
+              desc  = L["The same picture on everyone worth infusing."],
+              Paint = function(pv) PaintEffectOnThumb(pv, "icon", PIH_K.PI_SPELL_ID) end,
+              onClick = function() add(false) end },
+
+
+
+
+            { label = L["Their cooldown"], accent = accent,
+              taken = dynamicHeld and alreadyAdded or nil,
+              desc  = L["The buff they actually used — one of them, if several are up at once."],
+              Paint = function(pv) PaintEffectOnThumb(pv, "icon", egIDs[1]) end,
+              onClick = function() add(true) end },
+
+
+
+            { label = L["Cooldown Icons"], accent = accent,
+              taken = hasGroup and L["Already added. Remove it from the list below to change it."] or nil,
+              desc  = L["One icon per cooldown they have up, each showing its own."],
+              Paint = function(pv) PaintIconRowOnThumb(pv, egIDs, 3) end,
+              onClick = function()
+                  local ok, why = P.PIH_AddIconGroup()
+                  if not ok then DF:DebugWarn("AURADESIGNER",
+                      "PIH: could not add the cooldown icons -- %s", tostring(why)) end
+                  pihAddPick = nil
+                  if Refresh then Refresh() end
+              end },
+        }, yPos)
+
+
+        return yPos
+    end
+
+
+
+
+
+    local items = {}
+    for _, eff in ipairs(P.AddFlowEffects and P.AddFlowEffects() or {}) do
+        local isIcon = eff.type == "icon"
+
+
+
+
+        local exhausted
+        if isIcon then
+            local pinnedHeld, dynamicHeld = P.PIH_IconArtHeld("burst")
+            exhausted = pinnedHeld and dynamicHeld and hasGroup
+        else
+            exhausted = held[eff.type]
+        end
+        if eff.type ~= "sound" and not exhausted then
+            local capturedType = eff.type
+            items[#items + 1] = {
+                label  = eff.label,
+                accent = BADGE_COLORS[eff.type] or tc,
+
+                desc   = isIcon and L["Power Infusion, their cooldown, or one per cooldown they have up."] or eff.desc,
+                Paint  = function(pv)
+                    PaintEffectOnThumb(pv, capturedType, isIcon and PIH_K.PI_SPELL_ID or nil)
+                end,
+                onClick = function()
+                    if isIcon then
+                        pihAddPick = "icon"
+                        if Refresh then Refresh() end
+                        return
+                    end
+                    local ok, why = P.PIH_AddSurface("burst", capturedType)
+                    if not ok then DF:DebugWarn("AURADESIGNER",
+                        "PIH: could not add %s -- %s", tostring(capturedType), tostring(why)) end
+                    if Refresh then Refresh() end
+                end,
+            }
+        end
+    end
+
+    if #items == 0 then
+
+
+        local none = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        none:SetPoint("TOPLEFT", 8, yPos)
+        none:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+        none:SetJustifyH("LEFT")
+        none:SetText(L["Every indicator is already in use. Remove one below to add it again."])
+        none:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.8)
+        return yPos - (max(none:GetStringHeight(), 12) + 10)
+    end
+
+    return grid(items, yPos)
+end
+
+
+
+
+
+
+
+
+local function pihBuildSoundBox(parent, yPos, Refresh)
+    local t = pihMakeTools(parent, { Refresh = Refresh, indent = 8 })
+    return t.group(L["Sound Alert"], pihAddSound, yPos, { collapseKey = "pihelper:sound", kind = "notifications" })
+end
+
+
+
+
+S.BuildPIHelperAddArea = function(parent, yPos, Refresh)
+    yPos = pihBuildAddTiles(parent, yPos, Refresh)
+    return pihBuildSoundBox(parent, yPos, Refresh)
+end
+
+
+
+
+
+
+
+
+
+S.BuildPIHelperBody = function(parent, opts)
+    opts = opts or {}
+    local yPos = opts.startY or 0
+    local t = pihMakeTools(parent, opts)
+
+    do
+
+
+
+
+
+
+
+
+
+
+
+
+
+        yPos = t.group(L["Roles"], function(g)
+            pihAddRoles(g, t)
+            pihAddGateAndNotes(g, t)
+        end, yPos, { collapseKey = "pihelper:roles", kind = "filters" })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local cdOn, cdTotal = P.PIH_CooldownCounts()
+        local cdHead = L["Classes and Cooldowns"] .. "   "
+            .. ((cdOn == cdTotal) and tostring(cdTotal) or (cdOn .. "/" .. cdTotal))
+        yPos = t.group(cdHead, function(g)
+            pihAddClasses(g, t)
+        end, yPos, { collapsible = true, collapseKey = "pihelper:onlywatch", kind = "filters" })
+
+        yPos = t.group(L["Additional Filters"], function(g)
+            pihAddTriggerSources(g, t)
+        end, yPos, { collapseKey = "pihelper:sources", kind = "filters" })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local pn = P.PIH_PlayersOn() and #P.PIH_Players() or 0
+        local pHead = L["Players"] .. (pn > 0 and ("   " .. pn) or "")
+        yPos = t.group(pHead, function(g)
+            pihAddPlayers(g, t)
+        end, yPos, { collapsible = true, collapseKey = "pihelper:players", kind = "autopopulate" })
+    end
+
+    return yPos
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+S.AddContext = function()
+    local shared = IsOtherTab() or IsDebuffTab()
+    return tostring((GUI and GUI.SelectedMode) or "party") .. "|" .. tostring(S.activeBuffTab)
+        .. "|" .. (shared and "-" or tostring(ResolveSpec()))
+end
+
+
+S.AddEnabled = function()
+    return (DF.IsAuraDesignerEnabledForMode
+        and DF:IsAuraDesignerEnabledForMode((GUI and GUI.SelectedMode) or "party")) and true or false
+end
+
+
+
+
+
+
+
+
+
+S.AddBlockReason = function(kind)
+    if kind == "debuff" then return nil end
+    if IsOtherTab() or IsDebuffTab() or IsPIHelperTab() then return nil end
+    if ResolveSpec() then return nil end
+    return L["No trackable spells found for this spec.\n\nYou can select a different spec using the dropdown above."]
+end
+
+
+
+
+S.AddGate = function(kind)
+    if not S.AddEnabled() then return false end
+    local blocked = S.AddBlockReason(kind)
+    if blocked then
+        DF:Say(blocked)
+        return false
+    end
+    return true
+end
+
+
+
+S.AddFlowTab = function(kind)
+    return (kind == "indicator") and "effects" or "layout"
+end
+
+
+
+
+
+
+
+
+S.AddSourceDefs = function()
+    return {
+        { source = "spell",  label = L["Add from a Spell"],
+          desc = L["Any look, driven by one spell"],
+          colors = { { 0.45, 0.45, 0.95 } }, ghost = false },
+        { source = "filter", label = L["Add from a Filter"],
+          desc = L["The same frame changes, driven by a whole filter"],
+          colors = { { 0.30, 0.61, 0.36 }, { 0.30, 0.61, 0.36 }, { 0.30, 0.61, 0.36 } },
+          ghost = true },
+    }
+end
+
+
+
+S.SyncAddFlow = function(tabKey)
+
+
+    S.addFlowStale = nil
+    local flow = S.addFlow
+    if not flow then return end
+    if tabKey ~= S.AddFlowTab(flow.kind)
+        or flow.ctx ~= S.AddContext()
+        or not S.AddEnabled() then
+        S.addFlow = nil
+    end
+end
+
+
+
+
+
+
+S.EndAddFlow = function(rebuild, kind)
+    local flow = S.addFlow
+    S.addFlow = nil
+    if flow and S.tabScrollFrame and flow.listScroll then
+        S.tabScrollFrame:SetVerticalScroll(flow.listScroll)
+    end
+    kind = (flow and flow.kind) or kind
+    if rebuild and kind and S.SwitchTab then S.SwitchTab(S.AddFlowTab(kind)) end
+end
+
+
+
+S.StartAddFlow = function(kind, source)
+
+    if kind ~= "indicator" then return false end
+    if not S.AddEnabled() then return false end
+    if IsPIHelperTab() then return false end
+    if not S.AddGate(kind) then return false end
+    S.addFlow = {
+        kind = kind, source = source, ctx = S.AddContext(),
+        listScroll = S.tabScrollFrame and S.tabScrollFrame:GetVerticalScroll() or nil,
+    }
+    S.SwitchTab(S.AddFlowTab(kind))
+
+    if S.tabScrollFrame then S.tabScrollFrame:SetVerticalScroll(0) end
+    return true
+end
+
+
+
+
+
+
+
+
+S.WatchAddPage = function()
+    local rp = S.rightPanel
+    if rp and not rp.dfAddFlowHooked then
+        rp.dfAddFlowHooked = true
+        rp:HookScript("OnHide", function()
+            if S.addFlow then
+                S.addFlow = nil
+                S.addFlowStale = true
+            end
+        end)
+        rp:HookScript("OnShow", function()
+            if not S.addFlowStale then return end
+            S.addFlowStale = nil
+            if S.rightPanel == rp and S.SwitchTab then
+                S.SwitchTab(S.activeTab or "effects")
+            end
+        end)
+    end
+    local cf = S.tabContentFrame
+    if cf and not cf.dfAddFlowSizeHooked then
+        cf.dfAddFlowSizeHooked = true
+
+
+
+
+
+        cf:HookScript("OnSizeChanged", function(self, w)
+            local flow = S.addFlow
+            if not (flow and flow.parentWidth and w) or math.abs(w - flow.parentWidth) < 1 then return end
+            if flow.relayoutPending or not (C_Timer and C_Timer.After) then return end
+            flow.relayoutPending = true
+            C_Timer.After(0.15, function()
+                flow.relayoutPending = nil
+                if S.addFlow ~= flow or S.tabContentFrame ~= self then return end
+                if math.abs((self:GetWidth() or 0) - flow.parentWidth) < 1 then return end
+                S.SwitchTab(S.AddFlowTab(flow.kind))
+            end)
+        end)
+    end
+end
+
+
+
+
+
+
+
+
+
+
+S.BuildAddTiles = function(parent, yPos, kind)
+
+
+    local headText = (kind == "indicator") and L["ADD AN INDICATOR"]
+        or ((kind == "debuff") and L["ADD A DEBUFF GROUP"] or L["ADD A LAYOUT GROUP"])
+    local head = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+    if GUI.SetSettingsFont then GUI:SetSettingsFont(head, 9, "") end
+    head:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, yPos)
+    head:SetText(headText)
+    head:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+    yPos = yPos - 18
+    local blocked = S.AddBlockReason(kind)
+    local enabled = S.AddEnabled() and not blocked
+    local colW = floor((parent:GetWidth() or 0) - 16)
+    if colW < 200 then colW = GUI.PopoutContentWidth or 260 end
+    local host = CreateFrame("Frame", nil, parent)
+    host:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, yPos)
+    host:SetWidth(colW)
+    host:SetHeight(1)
+    local h
+    if kind == "indicator" then
+        local m = P.GroupTileMetrics or { picH = 40, gap = 6 }
+        local tileW = floor((colW - m.gap) / 2)
+        local rowH = 0
+        for i, def in ipairs(S.AddSourceDefs()) do
+            local colors, ghost, source = def.colors, def.ghost, def.source
+            local tile = CreateFrameTile(host, {
+                width = tileW, picHeight = m.picH,
+                label = def.label,
+                tooltip = { title = def.label, lines = { def.desc } },
+                Paint = function(pv)
+                    if P.PaintGroupIconRow then P.PaintGroupIconRow(pv, colors, ghost) end
+                end,
+
+
+                onClick = function() S.StartAddFlow(kind, source) end,
+            })
+            tile:SetPoint("TOPLEFT", (i - 1) * (tileW + m.gap), 0)
+            if not enabled then tile:SetTileState("disabled") end
+            rowH = max(rowH, tile.layoutHeight or 68)
+        end
+        h = rowH
+        host:SetHeight(h)
+    else
+
+
+        local Build = (kind == "debuff") and S.BuildAddDebuffGroupPane or S.BuildAddLayoutGroupPane
+        h = Build and Build(host, {
+            width = colW, onPage = true, blocked = not enabled,
+            gate = function() return S.AddGate(kind) end,
+        }) or 0
+    end
+    S.WatchAddPage()
+    yPos = yPos - ((h or 0) + 10)
+
+    if blocked then
+        local note = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        note:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, yPos)
+        note:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+        note:SetJustifyH("LEFT")
+        note:SetWordWrap(true)
+        note:SetText(blocked)
+        note:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        yPos = yPos - (math.ceil(note:GetStringHeight() or 28) + 12)
+    end
+    return yPos
+end
+
+
+
+
+
+
+
+
+
+S.BuildAddFlow = function(parent, kind)
+    local flow = S.addFlow
+    if not (flow and parent and flow.kind == kind) then return false end
+    S.WatchAddPage()
+    local accent = GetThemeColor()
+    local y = -10
+
+
+
+
+
+    local backLabel = L["Back to Effects"]
+    local back = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    back:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, y)
+    GUI:StyleButton(back, {
+        width = 170, height = 24, ghost = true, align = "left",
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_left.png", size = 14 },
+        text = backLabel,
+    })
+    back:SetScript("OnClick", function() S.EndAddFlow(true, kind) end)
+    y = y - 30
+
+
+
+
+    local heading
+    for _, def in ipairs(S.AddSourceDefs()) do
+        if def.source == flow.source then heading = def.label end
+    end
+    local title = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
+    title:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, y)
+    title:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    title:SetText(heading or "")
+    title:SetTextColor(accent.r, accent.g, accent.b)
+    y = y - 24
+
+
+
+
+
+    local inset = 2
+    local W = floor((parent:GetWidth() or 0) - inset * 2)
+    if W < 200 then W = GUI.PopoutContentWidth or 260 end
+
+
+    flow.hostTop = y
+    local host = flow.host
+    local restore
+    if host and (host:GetParent() ~= parent or flow.width ~= W) then
+        restore = flow.api and flow.api.Snapshot and flow.api.Snapshot() or nil
+        host:Hide()
+        host = nil
+    end
+    if host then
+        host:SetPoint("TOPLEFT", parent, "TOPLEFT", inset, y)
+        host:Show()
+        if flow.api and flow.api.Sync then flow.api.Sync() end
+    else
+        host = CreateFrame("Frame", nil, parent)
+        host:SetPoint("TOPLEFT", parent, "TOPLEFT", inset, y)
+        host:SetWidth(W)
+        local paneOpts = {
+            width = W,
+            source = flow.source, fitWidth = true, restore = restore,
+
+
+
+            inline = true,
+            SetHeight = function(h)
+                if S.addFlow ~= flow then return end
+                local p = host:GetParent()
+                if not p then return end
+                p:SetHeight(max(-(flow.hostTop or 0) + h + 20, 200))
+                local sf = S.tabScrollFrame
+                if sf and sf.GetVerticalScrollRange then
+                    sf:SetVerticalScroll(min(sf:GetVerticalScroll(), sf:GetVerticalScrollRange()))
+                end
+            end,
+
+            Close = function()
+                if S.addFlow == flow then S.EndAddFlow(false) end
+            end,
+        }
+        flow.api = nil
+        flow.host = host
+        flow.api = S.BuildAddIndicatorPane(host, paneOpts)
+        flow.width = W
+    end
+    flow.parentWidth = parent:GetWidth() or 0
+    y = y - (host:GetHeight() or 0)
+
+    parent:SetHeight(max(-y + 20, 200))
+    return true
+end
+
+
+
+S.BuildEffectsHeadArea = function(parent, yPos)
+
+
+
+
+
+
+    local hostW = parent:GetWidth() or 0
+    local COL_W = (hostW > 40) and (hostW - 16) or nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if IsPIHelperTab() and S.BuildPIHelperAddArea then
+        yPos = S.BuildPIHelperAddArea(parent, yPos, function() S.SwitchTab("effects") end)
+        yPos = yPos - 4
+    else
+        yPos = S.BuildAddTiles(parent, yPos, "indicator")
+    end
+
+
+
+
+
+
+
+
+
+
+
+    local activeHeader = parent:CreateFontString(nil, "OVERLAY")
+    GUI:SetSettingsFont(activeHeader, 9, "")
+    activeHeader:SetPoint("TOPLEFT", 8, yPos)
+    activeHeader:SetText(L["ACTIVE INDICATORS"])
+    activeHeader:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+    yPos = yPos - 16
+
+
+    local chipsFrame = CreateFrame("Frame", nil, parent)
+    chipsFrame:SetPoint("TOPLEFT", 8, yPos)
+    chipsFrame:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
+    local Relayout = S.BuildFilterChips(chipsFrame, COL_W)
+    chipsFrame:SetScript("OnSizeChanged", function(_, w) Relayout(w) end)
     yPos = yPos - (chipsFrame:GetHeight() + 10)
 
-    -- ── OTHER BUFFS HINT ──
-    if IsOtherTab() then
-        local obHint = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-        obHint:SetPoint("TOPLEFT", 8, yPos)
+
+
+
+
+
+
+
+
+
+    local obHint
+    if IsOtherTab() and not IsPIHelperTab() then
+        obHint = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        obHint:SetPoint("TOPLEFT", chipsFrame, "BOTTOMLEFT", 0, -10)
         obHint:SetPoint("RIGHT", parent, "RIGHT", -8, 0)
         obHint:SetJustifyH("LEFT")
         obHint:SetWordWrap(true)
@@ -2716,10 +8597,30 @@ S.BuildEffectsTab = function()
         yPos = yPos - (max(obHint:GetStringHeight(), 12) + 10)
     end
 
-    -- ── EFFECTS LIST ──
-    local effects = CollectAllEffects()
+    return yPos, false
+end
 
-    -- Apply filter
+S.BuildEffectsTab = function()
+    if not S.tabContentFrame then return end
+    local parent = S.tabContentFrame
+
+
+
+    if S.BuildAddFlow and S.BuildAddFlow(parent, "indicator") then return end
+    local yPos, pickerOpen = S.BuildEffectsHeadArea(parent, -10)
+
+    if pickerOpen then return end
+
+
+
+
+
+
+
+
+
+    local effects = CollectAllEffects({ includePIH = IsPIHelperTab() })
+
     local filtered = {}
     for _, effect in ipairs(effects) do
         if S.activeFilter == "all" or effect.typeKey == S.activeFilter then
@@ -2727,18 +8628,39 @@ S.BuildEffectsTab = function()
         end
     end
 
-    if #filtered == 0 then
+
+
+
+
+
+
+
+
+
+
+
+    local pihGroup = nil
+    if IsPIHelperTab() and P.PIH_IconGroup and S.CreateLayoutGroupCard then
+        local af = S.activeFilter or "all"
+        if af == "all" or af == "icon" then pihGroup = P.PIH_IconGroup() end
+    end
+
+    if #filtered == 0 and not pihGroup then
         local empty = parent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         empty:SetPoint("TOP", parent, "TOP", 0, yPos - 30)
         empty:SetWidth(220)
         local spec = ResolveSpec()
         local specAuras = spec and Adapter:GetTrackableAuras(spec)
-        -- The Other Buffs pool is spec-independent — never show the
-        -- unsupported-spec message there.
+
+
         if not IsOtherTab() and (not spec or not specAuras or #specAuras == 0) then
             empty:SetText(L["No trackable spells found for this spec.\n\nYou can select a different spec using the dropdown above."])
         elseif S.activeFilter == "all" then
-            empty:SetText(L["No effects configured yet.\nPick a style above to get started."])
+
+
+            empty:SetText(IsPIHelperTab()
+                and L["No effects configured yet.\nPick a style above to get started."]
+                or  L["No effects configured yet.\nAdd one from a spell or a filter above."])
         else
             empty:SetText(format(L["No %s effects configured."], (S.PLACED_TYPE_LABELS[S.activeFilter] or S.FRAME_LEVEL_LABELS[S.activeFilter] or S.activeFilter)))
         end
@@ -2750,49 +8672,65 @@ S.BuildEffectsTab = function()
         end
     end
 
+    if pihGroup then
+
+
+
+
+
+        local stack = P.CreateCardStack and P.CreateCardStack(parent, yPos)
+        yPos = S.CreateLayoutGroupCard(parent, yPos, pihGroup, stack,
+            { refreshTab = "effects", asEffect = true,
+              filtersSection = P.PIH_GroupSourceSection(pihGroup),
+              Summary = P.PIH_IconGroupSummary })
+    end
+
     parent:SetHeight(max(-yPos + 20, 200))
 end
 
--- ── BUILD GLOBAL TAB ──
--- Wraps the existing BuildGlobalView into the tab content frame
+
+
 S.BuildGlobalTab = function()
     if not S.tabContentFrame then return end
+
+
+
+
+
+
+
+
+    if P.IsPIHelperTab and P.IsPIHelperTab() and S.BuildPIHelperCard then
+        local parent = S.tabContentFrame
+        local Refresh = function() if S.SwitchTab then S.SwitchTab("global") end end
+        local yPos, open = S.BuildPIHelperCard(parent, { startY = -10, Refresh = Refresh })
+        if open and S.BuildPIHelperBody then
+            S.BuildPIHelperBody(parent, { startY = yPos, Refresh = Refresh })
+        end
+        return
+    end
     BuildGlobalView(S.tabContentFrame)
 end
 
--- ── BUILD LAYOUT GROUPS TAB ──
--- ============================================================
--- GROUP APPEARANCE SECTION (filter-group + debuff-group cards)
--- Collapsible "Appearance" SettingsGroup (the effect-card section idiom)
--- holding the per-group icon styling the container genuinely supports:
--- cooldown swipe, border (full CreateBorderControls set incl. the DF-owned
--- animations), duration text (show / font / scale / outline / anchor /
--- offsets / colour-by-time / colour / hide-above) and stack count (show +
--- text styling). Controls bind to group.style via a defaults proxy
--- (CreateInstanceProxy's idiom): nil keys read the pre-style defaults, so
--- an untouched section changes nothing — the factory renders a style-less
--- (or all-default) group byte-identically to before. Omitted vs the placed
--- effect card, by capability: Min Stacks (no formatter on the native stack
--- path — secret trap), Hide Icon / size / scale / alpha / frame level
--- (group-level layout already owns size; the rest are per-indicator
--- concepts), Expiring / Show When Missing (remaining-time / presence reads).
--- Structural fields (show toggles, colour-by-time, hide-above, border
--- on/off) move the group struct sig -> the factory Rebuilds; everything
--- else hot-applies via the cosmetic sig. Collapse state persists PER CARD
--- under "adGroupStyle:<cardKey>" — cardKey is the caller's expand-key form
--- (raw id / "othergroup:<id>" / "dgroup:<id>"), so the three stores' keys
--- stay disjoint from each other and from the effect cards' header keys.
-local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
+
+
+
+
+
+
+
+
+local function CreateGroupStyleProxy(group)
     local s = group.style
     if type(s) ~= "table" then s = {}; group.style = s end
 
-    -- Defaults = today's uniform group rendering (Factory buildFilterGroupStyle's
-    -- pre-style values) + the icon indicator's Border* seeds so CreateBorderControls
-    -- reads sensible values on first open (ShowBorder overridden OFF — a group has
-    -- no ring until the user enables one).
+
+
+
+
     local defaults = {
-        -- "icon" is what every group shipped as, so an untouched group reads the same
-        -- value it always rendered with and its struct sig does not move on upgrade.
+
+
         shape = "icon", color = { r = 1, g = 1, b = 1, a = 1 },
         hideSwipe = false, showDuration = true, showStacks = true,
         durationFormat = "NUMBER",
@@ -2800,13 +8738,13 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         durationAnchor = "CENTER", durationX = 0, durationY = 0,
         durationColorByTime = false, durationColor = { r = 1, g = 1, b = 1, a = 1 },
         durationHideAboveEnabled = false, durationHideAboveThreshold = 10,
-        durationHideOnPermanent = true,   -- Wave 4: absent key = ON (style-less identity)
+        durationHideOnPermanent = true,
         stackFont = "DF Roboto SemiBold", stackScale = 1.0, stackOutline = "SHADOW;OUTLINE",
         stackAnchor = "BOTTOMRIGHT", stackX = 2, stackY = -1,
         stackColor = { r = 1, g = 1, b = 1, a = 1 },
         ShowBorder = false,
-        -- Duration bar strip (Wave 3) — mirrors the row pages' defaults
-        -- (Config.lua buffDurationBar*). OFF until the user enables it.
+
+
         durationBarEnabled = false, durationBarPosition = "BOTTOM",
         durationBarHeight = 4, durationBarGap = 1, durationBarColorMode = "STATIC",
         durationBarTexture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
@@ -2818,11 +8756,32 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         if k:find("^Border") and defaults[k] == nil then defaults[k] = v end
     end
 
-    -- Defaults proxy (CreateInstanceProxy's idiom, group.style-backed): reads fall
-    -- through to the defaults (table fallbacks copy-on-read so colour sub-key edits
-    -- persist); writes land in group.style and refresh the live frames. The factory
-    -- reads the RAW style table with the same defaults, so UI and render agree.
-    local proxy = setmetatable({ _skipOverrideIndicators = true, __dfDefaults = defaults }, {
+
+
+
+
+
+
+
+
+
+
+
+
+    local styleAdapter = {
+        GetDefault = function(k) return defaults[k] end,
+        GetStored  = function(k) return rawget(s, k) end,
+
+
+
+        ClearKey   = function(k)
+            s[k] = nil
+            RefreshPlacedIndicators()
+            RefreshLiveFramesThrottled()
+        end,
+    }
+    local proxy = setmetatable({ _skipOverrideIndicators = true, __dfDefaults = defaults,
+                                 __dfDefaultsAdapter = styleAdapter }, {
         __index = function(_, k)
             local val = s[k]
             if val ~= nil then return val end
@@ -2841,33 +8800,59 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
             RefreshLiveFramesThrottled()
         end,
     })
+    return proxy
+end
+P.CreateGroupStyleProxy = CreateGroupStyleProxy
 
-    -- Cosmetic edits hot-apply (coSig -> ApplyStyle); structural toggles move the
-    -- struct sig -> Rebuild. Both ride the same throttled factory re-sync. The
-    -- canvas placeholder's sample icons render the group style too, so every
-    -- appearance edit re-draws them (RefreshPlacedIndicators — the same direct
-    -- call the card's layout sliders run per edit/drag).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
+    local proxy = CreateGroupStyleProxy(group)
+
+
+
+
+
+
     local function refresh()
         RefreshPlacedIndicators()
         RefreshLiveFramesThrottled()
     end
 
-    -- ── SECTION REFLOW ──
-    -- Visibility changes inside a section (the border style dropdown swapping its
-    -- widget set) change that section's height. AddSection pins each section at a
-    -- FIXED y computed at build time, so without a re-anchor pass the sections
-    -- below either overlap it (grew) or leave a gap (shrank) — which is why this
-    -- used to answer with S.SwitchTab("layout"), a full tab rebuild.
-    --
-    -- Same shape as BuildTypeContent's reflow (Indicators.lua): walk the stack
-    -- re-anchoring at the running total, reading each section's CURRENT
-    -- calculatedHeight (LayoutChildren keeps it up to date) and falling back to
-    -- the at-build-time height for anything that doesn't track one.
-    --
-    -- ☠ The final y IS the caller's `by` — this section is the LAST thing placed
-    -- in the card body at both call sites, so dfAD_ReflowCard can size the body
-    -- from it. Anything added to the body BELOW this section must be folded into
-    -- that hook too, or the body will size short.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local sections = {}
     local sectionsStartBy = by
 
@@ -2877,67 +8862,70 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
             local g = entry.widget
             g:ClearAllPoints()
             g:SetPoint("TOPLEFT", body, "TOPLEFT", 5, y)
-            y = y - (g.calculatedHeight or entry.height)
+
+            y = y - ((g.isCard and g.layoutHeight) or g.calculatedHeight or entry.height)
         end
         if body.dfAD_ReflowCard then body.dfAD_ReflowCard(y) end
     end
-    -- Published under the name the toolkit looks for: SettingsWidgets' measured-label
-    -- converge walks up from a resized widget for exactly this key, so a wrapped note
-    -- inside one of these sections now re-flows the card instead of walking past it.
+
+
+
     body.dfAD_ReflowWidgets = ReflowSections
 
-    -- One collapsible box PER CATEGORY — the expanded effect card's section
-    -- structure (Appearance / Border / Duration Text / Stack Count, same names
-    -- and order as the icon card's AddGroup boxes; group-inapplicable sections
-    -- — Position, Show When Missing, Expiring — have no group-level analogue).
-    -- Collapse persists per card per section ("adGroupStyle:<cardKey>:<section>"),
-    -- so each section toggles independently; the toggle rides the widget's
-    -- built-in AuraDesigner_RefreshPage rebuild like the effect cards'.
+
+
+
+
+
+
+    local GROUP_SECTION_KIND = {
+        appearance = "appearance", border = "border", duration = "text",
+        stacks = "text", durationbar = "timer",
+    }
     local function AddSection(header, sectionKey, buildFn)
-        local g = GUI:CreateSettingsGroup(body, bodyWidth - 10, {
-            collapsible = true,
-            collapseKey = "adGroupStyle:" .. tostring(cardKey) .. ":" .. sectionKey,
-        })
-        g.padding = 10   -- match the main Options groups' inner padding (airier scale)
-        g:AddWidget(GUI:CreateHeader(body, header), GUI.RowHeight.sectionHeader)
+        local section, g = P.ADCardSection(body, header, bodyWidth - 10, GROUP_SECTION_KIND[sectionKey],
+            "adGroupStyle:" .. tostring(cardKey) .. ":" .. sectionKey)
+        section:SetPoint("TOPLEFT", body, "TOPLEFT", 5, by)
+        tinsert(sections, { widget = section, height = section.layoutHeight })
+        by = by - section.layoutHeight
+        if not section.expanded then return end
         buildFn(g)
-        local h = g:LayoutChildren()   -- includes the group's own bottom margin
+        local h = P.ADCardFinish(g)
         g:SetPoint("TOPLEFT", body, "TOPLEFT", 5, by)
         tinsert(sections, { widget = g, height = h })
         by = by - h
     end
 
-    -- ── APPEARANCE ── (the effect card's Appearance box; of its controls only
-    -- the swipe applies at group level — size/scale live in the card's layout
-    -- sliders, alpha/level/strata/text-only are per-indicator concepts)
+
+
+
     AddSection(L["Appearance"], "appearance", function(g)
-        -- SHAPE. A group used to be spell icons and nothing else, so a filter could only
-        -- ever be shown as icons — the reason someone with a filtered set of Beacons could
-        -- not render them as squares the way a placed indicator can. Icon and square only:
-        -- a bar is its own sized widget with its own layout reservation, not a cell the
-        -- group flow lays out, so offering it here would promise something the row cannot do.
-        --
-        -- ☠ Both controls are ALWAYS shown rather than hiding the colour on icon groups.
-        -- AddSection pins each section at a fixed y and greys imperatively — it never runs
-        -- hideOn/disableOn (the same limitation that kept pandemic controls off this card),
-        -- so a conditionally-present widget would leave a gap or an overlap. The label says
-        -- what the colour is for instead.
+
+
+
+
+
+
+
+
+
+
         g:AddWidget(GUI:CreateDropdown(body, L["Shape"], {
             icon   = L["Spell Icon"],
             square = L["Solid Square"],
             _order = { "icon", "square" },
         }, proxy, "shape", refresh), 54)
-        -- ⚠ Held in a local BEFORE AddWidget: nothing else in this file reads AddWidget's
-        -- return, so it is not a contract to lean on.
+
+
         local sqColor = GUI:CreateColorPicker(body, L["Square Color"], proxy, "color", true, refresh, refresh, true)
         g:AddWidget(sqColor, 32)
-        -- ⚠ ALWAYS PRESENT, BUT GREYED OFF-SHAPE. The note above is right that this card
-        -- cannot HIDE a widget — AddSection pins each one at a fixed y, so a conditional
-        -- widget leaves a gap. It can still GREY one, which is what the duration-bar block
-        -- further down does by hand, and a live-but-inert picker was the remaining half of
-        -- the problem: on an icon group the colour changed nothing and said nothing. The
-        -- Shape dropdown's callback is `refresh`, so the card rebuilds on every change and
-        -- this is evaluated fresh each time.
+
+
+
+
+
+
+
         if sqColor and (proxy.shape or "icon") ~= "square" then
             if sqColor.SetEnabled then sqColor:SetEnabled(false)
             else
@@ -2948,13 +8936,12 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         g:AddWidget(GUI:CreateCheckbox(body, L["Hide Cooldown Swipe"], proxy, "hideSwipe", refresh), 28)
     end)
 
-    -- ── BORDER ── (the placed icon's control set; gradient degrades to solid on
-    -- container slots — same known casualty as placed indicators. Animation
-    -- restored 2026-08-29 with the button-mode reopening: the group's style
-    -- table carries the BorderAnimation* keys, buildGroupBorderSpec feeds them
-    -- through the same builder as the placed indicators, and a key edit
-    -- rebuilds the group container — groupStyleStructSig folds
-    -- rawBorderAnimStructTok.)
+
+
+
+
+
+
     AddSection(L["Border"], "border", function(g)
         GUI:CreateBorderControls(g, proxy, "", {
             parent  = body,
@@ -2963,35 +8950,37 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
                 gradient = true, shadow = true, alpha = true,
                 animate = true,
             },
-            animIntroInert = true,   -- pooled buttons never see the intro burst
+            animIntroInert = true,
             fullUpdate    = refresh,
             lightUpdate   = refresh,
             lightColors   = refresh,
-            -- Re-evaluate this section's own hideOn, then slide the sections
-            -- below it (and the sibling cards) to the new height. No
-            -- RefreshChildStates: this section never applies disableOn at build
-            -- either, so adding it here would grey on toggle and un-grey on the
-            -- next rebuild. Matches the placed icon card's border exactly.
+
+
             refreshStates = function()
                 g:LayoutChildren()
+                g:RefreshChildStates()
                 ReflowSections()
             end,
             sizeMin = 1, sizeMax = 5, sizeStep = 1,
         })
+
+
+
+        g:RefreshChildStates()
     end)
 
-    -- ── DURATION TEXT ── (shared text controls; keys mirror the placed cards')
+
     AddSection(L["Duration Text"], "duration", function(g)
         g:AddWidget(GUI:CreateCheckbox(body, L["Show Duration"], proxy, "showDuration", refresh), 28)
-        -- Icon-sized formats only — a group renders icon rows (see the placed icon
-        -- card's Duration Format note). Structural: the proxy write's refresh moves
-        -- durationFmtKey -> the factory Rebuilds. Forward-declared
-        -- UpdateHideAboveState (assigned below): re-greys Hide Above, which can't
-        -- compose with the percent-family formats.
+
+
+
+
+
         local UpdateHideAboveState
         GUI:CreateDurationFormatControls(body, g, {
-            -- Icon surfaces: FULL and the percent composite stay bar-only (width), so
-            -- this list is the three time formats plus Percent.
+
+
             NUMBER = L["Standard"], SHORT = L["Units"], TIMER = L["Timer"], PERCENT = L["Percent"],
             _order = { "NUMBER", "SHORT", "TIMER", "PERCENT" },
         }, proxy, "durationFormat", function() if UpdateHideAboveState then UpdateHideAboveState() end end)
@@ -3028,8 +9017,8 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         UpdateHideAboveState()
     end)
 
-    -- ── STACK COUNT ── (no Min Stacks — not expressible on the native no-formatter
-    -- stack path, see Features/Auras.lua's stacks-formatter warning)
+
+
     AddSection(L["Stack Count"], "stacks", function(g)
         g:AddWidget(GUI:CreateCheckbox(body, L["Show Stacks"], proxy, "showStacks", refresh), 28)
         GUI:CreateTextControls(g, proxy, "stack", {
@@ -3040,16 +9029,16 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         })
     end)
 
-    -- ── DURATION BAR ── (Wave 3: strip below/above each icon, drained by the
-    -- native SetDurationBar fill — render-side, works on secret auras. The keys
-    -- mirror the row pages' buffDurationBar* block; enable/position/height/gap
-    -- are structural (group struct sig -> Rebuild), texture/colours hot-apply.)
+
+
+
+
     AddSection(L["Duration Bar"], "durationbar", function(g)
-        -- Greys IMPERATIVELY, not via widget.disableOn: this is an AD editor card, which
-        -- has no disableOn/RefreshStates loop (that seam only runs on the SettingsGroup
-        -- row pages). The enable gate AND the curve-mode dimming of Texture/Bar Color are
-        -- driven by hand from the Enable + Color Mode callbacks. curveGated flags the two
-        -- controls a curve mode overrides.
+
+
+
+
+
         local dbWidgets, curveGated = {}, {}
         local function UpdateBarGrey()
             local on = proxy.durationBarEnabled and true or false
@@ -3079,9 +9068,9 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
         barChild(GUI:CreateDropdown(body, L["Color Mode"],
             DF:GetDurationBarColorModes(),
             proxy, "durationBarColorMode", function() UpdateBarGrey(); refresh() end), 54)
-        -- A curve mode brings its own ramp texture and forces a white tint, so these two
-        -- do nothing while it is selected - dim them (curveGated) rather than leave dead
-        -- controls live.
+
+
+
         local adBarTex = barChild(GUI:CreateTextureDropdown(body, L["Bar Texture"], proxy, "durationBarTexture", refresh), 54)
         local adBarCol = barChild(GUI:CreateColorPicker(body, L["Bar Color"], proxy, "durationBarColor", true, refresh, refresh, true), 28)
         curveGated[adBarTex] = true; curveGated[adBarCol] = true
@@ -3093,5 +9082,5 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
     return by
 end
 
--- ☠ Published HERE, in the part that DEFINES it -- see the note in Options.lua.
+
 P.AddGroupAppearanceSection = AddGroupAppearanceSection

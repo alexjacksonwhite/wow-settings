@@ -5,12 +5,15 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Scrollbar = LibTSMUI:Init("Util.Scrollbar")
-local WidgetExtensions = LibTSMUI:Include("Util.WidgetExtensions")
+local Scrollbar = LibTSMUI:InitInternal("Util.Scrollbar")
+local Widgets = LibTSMUI:Include("Util.Widgets")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local private = {
 	scrollbars = {},
 }
+
+---@class Scrollbar: SliderExtended
+---@field dragging boolean?
 
 
 
@@ -29,20 +32,16 @@ end)
 -- ============================================================================
 
 ---Creates a scrollbar.
+---@generic T: Class
+---@param owner T The class object which owns the new scrollbar (for debug purposes)
 ---@param parent Frame The parent frame
 ---@param isHorizontal boolean Whether the scrollbar is horizontal or not (vertical)
----@param cancellables? table The cancellables table to use
----@return SliderExtended
-function Scrollbar.Create(parent, isHorizontal, cancellables)
-	local scrollbar = WidgetExtensions.CreateSlider(parent)
-	if cancellables then
-		scrollbar:TSMSetCancellablesTable(cancellables)
-	end
+---@return Scrollbar
+function Scrollbar.Create(owner, parent, isHorizontal)
+	local scrollbar = Widgets.CreateSlider(owner, parent)
 	scrollbar:ClearAllPoints()
 	if isHorizontal then
 		scrollbar:SetOrientation("HORIZONTAL")
-		scrollbar:SetPoint("BOTTOMLEFT", 4, 0)
-		scrollbar:SetPoint("BOTTOMRIGHT", -4, 0)
 		scrollbar:SetHitRectInsets(-4, -4, -6, -10)
 		scrollbar:SetHeight(Theme.GetScrollbarWidth())
 		scrollbar:SetPoint("BOTTOMLEFT", Theme.GetScrollbarMargin(), Theme.GetScrollbarMargin())
@@ -64,10 +63,11 @@ function Scrollbar.Create(parent, isHorizontal, cancellables)
 	scrollbar:TSMSetScript("OnMouseDown", private.ScrollbarOnMouseDown)
 	scrollbar:TSMSetScript("OnMouseUp", private.ScrollbarOnMouseUp)
 
-	scrollbar:TSMCreateThumbTexture("ACTIVE_BG_ALT")
+	scrollbar:TSMCreateThumbTexture(owner)
+	scrollbar:TSMSetThumbColorTexture("outline/main")
 	tinsert(private.scrollbars, scrollbar)
 
-	return scrollbar
+	return scrollbar --[[@as Scrollbar]]
 end
 
 
@@ -76,22 +76,27 @@ end
 -- Local Script Handlers
 -- ============================================================================
 
+---@param scrollbar Scrollbar
 function private.ScrollbarOnUpdate(scrollbar)
 	scrollbar:SetFrameLevel(scrollbar:GetParent():GetFrameLevel() + 5)
 end
 
+---@param scrollbar Scrollbar
 function private.ScrollbarOnEnter(scrollbar)
-	scrollbar:TSMSetThumbColorTexture("ACTIVE_BG_ALT+SELECTED_HOVER")
+	scrollbar:TSMSetThumbColorTexture("outline/main+SELECTED_HOVER")
 end
 
+---@param scrollbar Scrollbar
 function private.ScrollbarOnLeave(scrollbar)
-	scrollbar:TSMSetThumbColorTexture("ACTIVE_BG_ALT")
+	scrollbar:TSMSetThumbColorTexture("outline/main")
 end
 
+---@param scrollbar Scrollbar
 function private.ScrollbarOnMouseDown(scrollbar)
 	scrollbar.dragging = true
 end
 
+---@param scrollbar Scrollbar
 function private.ScrollbarOnMouseUp(scrollbar)
 	scrollbar.dragging = nil
 end
@@ -104,6 +109,6 @@ end
 
 function private.OnThemeChange()
 	for _, scrollbar in ipairs(private.scrollbars) do
-		scrollbar:TSMSetThumbColorTexture("ACTIVE_BG_ALT")
+		scrollbar:TSMSetThumbColorTexture("outline/main")
 	end
 end

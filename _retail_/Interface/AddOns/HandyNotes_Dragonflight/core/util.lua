@@ -4,24 +4,43 @@ local ADDON_NAME, ns = ...
 ------------------------------- DATAMINE TOOLTIP ------------------------------
 -------------------------------------------------------------------------------
 
-local NameResolver = {cache = {}, prepared = {}}
+local NameResolver = {cache = {}, persisted = {}, prepared = {}}
+
+function NameResolver:Load(db)
+    if not (db and db.global) then return end
+    db.global.npcNames = db.global.npcNames or {}
+    -- names are localized: drop the cache when the client language changes
+    if db.global.npcNameLocale ~= GetLocale() then
+        wipe(db.global.npcNames)
+        db.global.npcNameLocale = GetLocale()
+    end
+    self.persisted = db.global.npcNames
+end
+
+function NameResolver:ResetPrepared() wipe(self.prepared) end
 
 function NameResolver:IsLink(link)
     if link == nil then return link end
     return strsub(link, 1, 5) == 'unit:'
 end
 
-function NameResolver:Prepare(link)
-    if self:IsLink(link) and not (self.cache[link] or self.prepared[link]) then
-        -- use a separate tooltip to spam load NPC names, doing this with the
-        -- main tooltip can sometimes cause it to become unresponsive and never
-        -- update its text until a reload
-        C_TooltipInfo.GetHyperlink(link)
+function NameResolver:Prepare(link, refresh)
+    if self:IsLink(link) and not self.prepared[link] then
+        -- Resolve loads the name from a separate tooltip (not the main one,
+        -- which can become unresponsive) and caches it when possible; inside
+        -- restricted content it is a secret value and stays unresolved until
+        -- the next zone change.
+        -- Preparing is speculative: a name may not be loaded yet when a map is
+        -- prepared, so failures are not reported here (the render path still
+        -- reports them).
         self.prepared[link] = true
+        if refresh or not (self.cache[link] or self.persisted[link]) then
+            self:Resolve(link, refresh, true)
+        end
     end
 end
 
-function NameResolver:Resolve(link)
+function NameResolver:Resolve(link, refresh, quiet)
     -- may be passed a raw name or a hyperlink to be resolved
     if not self:IsLink(link) then return link or UNKNOWN end
 
@@ -30,9 +49,13 @@ function NameResolver:Resolve(link)
         ns.Debug('ERROR: npc link not prepared:', link)
     end
 
-    local name = self.cache[link]
+    -- refresh ignores the cached name so renames get picked up; on failure
+    -- the old cached name is left untouched
+    local name
+    if not refresh then name = self.cache[link] or self.persisted[link] end
     if name == nil then
         name = UNKNOWN
+        local secret = false
         local tooltipData = C_TooltipInfo.GetHyperlink(link)
         if tooltipData then
             local line = tooltipData.lines and tooltipData.lines[1]
@@ -40,11 +63,17 @@ function NameResolver:Resolve(link)
                 name = line.leftText or UNKNOWN
                 -- 11.x+: NPC names from tooltips can be secret values;
                 -- these can't be compared or cached, fall back to UNKNOWN
-                if issecretvalue(name) then name = UNKNOWN end
+                if issecretvalue(name) then
+                    secret = true
+                    name = UNKNOWN
+                end
             end
         end
         if name == UNKNOWN then
-            ns.Debug('NameResolver returned UNKNOWN')
+            -- secret values are expected inside restricted content
+            if not secret and not quiet then
+                ns.Debug('NameResolver returned UNKNOWN:', link)
+            end
         else
             self.cache[link] = name
         end
@@ -136,6 +165,11 @@ local function RenderLinks(str, nameOnly)
             end
         elseif type == 'faction' then
             local name = ns.api.GetFactionInfoByID(id)
+            if not name and C_MajorFactions then
+                local data = C_MajorFactions.GetMajorFactionData(id)
+                name = data and data.name
+            end
+            if not name then return type .. '+' .. id end
             if nameOnly then return name end
             return ns.color.NPC(name) -- TODO: colorize based on standing?
         elseif type == 'item' then
@@ -211,6 +245,53 @@ local function RenderLinks(str, nameOnly)
     end
     links = renderNonNumeric(links, nameOnly)
     return links
+end
+
+local nodeTextKeys = {'label', 'sublabel', 'note', 'rlabel', 'location'}
+
+-- Resolve npc references in maps marked secret up front while the player is
+-- outside, since unit names inside restricted content are secret values and
+-- cannot be resolved on demand. Only these names are saved; everything else
+-- resolved during play stays in the session cache and is dropped on reload.
+local function PreloadSecretNPCs(refresh)
+    if not ns.maps then return end
+    -- names cannot be resolved inside restricted content, so only prime the
+    -- cache while outside; the saved names cover the rest of the session
+    local inInstance = IsInInstance()
+    local keep = {}
+    local function preload(text)
+        if type(text) ~= 'string' then return end
+        for id in text:gmatch('{npc:(%d+)}') do
+            local link = ('unit:Creature-0-0-0-0-%s'):format(id)
+            keep[link] = true
+            if not inInstance then
+                NameResolver:Prepare(link, refresh)
+                local name = NameResolver.cache[link]
+                name = name or NameResolver.persisted[link]
+                if name then NameResolver.persisted[link] = name end
+            end
+        end
+    end
+    for _, map in pairs(ns.maps) do
+        if map.secret then
+            for _, node in pairs(map.nodes or {}) do
+                for _, key in ipairs(nodeTextKeys) do
+                    preload(node[key])
+                end
+                for _, poi in ipairs(node.pois or {}) do
+                    preload(poi.label)
+                    preload(poi.sublabel)
+                    preload(poi.note)
+                end
+            end
+        end
+    end
+    -- saved names are limited to what the secret maps reference
+    if not inInstance then
+        for link in pairs(NameResolver.persisted) do
+            if not keep[link] then NameResolver.persisted[link] = nil end
+        end
+    end
 end
 
 -------------------------------------------------------------------------------
@@ -323,6 +404,7 @@ ns.NewLocale = NewLocale
 ns.PlayerHasItem = PlayerHasItem
 ns.PlayerHasProfession = PlayerHasProfession
 ns.PrepareLinks = PrepareLinks
+ns.PreloadSecretNPCs = PreloadSecretNPCs
 ns.RenderLinks = RenderLinks
 ns.UpdateActiveCalendarEvents = UpdateActiveCalendarEvents
 ns.FormatReputation = FormatReputation

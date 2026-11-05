@@ -6,7 +6,6 @@
 
 local LibTSMService = select(2, ...).LibTSMService
 local ItemInfo = LibTSMService:Init("Item.ItemInfo")
-local TempTable = LibTSMService:From("LibTSMUtil"):Include("BaseType.TempTable")
 local EnumType = LibTSMService:From("LibTSMUtil"):Include("BaseType.EnumType")
 local Table = LibTSMService:From("LibTSMUtil"):Include("Lua.Table")
 local Log = LibTSMService:From("LibTSMUtil"):Include("Util.Log")
@@ -16,6 +15,7 @@ local BonusIds = LibTSMService:From("LibTSMTypes"):Include("Item.BonusIds")
 local ItemInfoCache = LibTSMService:From("LibTSMTypes"):IncludeClassType("ItemInfoCache")
 local DelayTimer = LibTSMService:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local Item = LibTSMService:From("LibTSMWoW"):Include("API.Item")
+local CombatLockdown = LibTSMService:From("LibTSMWoW"):Include("Service.CombatLockdown")
 local Event = LibTSMService:From("LibTSMWoW"):Include("Service.Event")
 local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local CharacterInfo = LibTSMService:From("LibTSMWoW"):Include("Util.CharacterInfo")
@@ -36,13 +36,16 @@ local private = {
 	processAvailableTimer = nil,
 	deferredSetSingleField = {},
 	deferredSetSingleFieldTimer = nil,
+	itemsTemp = {},
+	pendingItemsTemp = {},
+	priorityPendingItemsTemp = {},
 }
 local ITEM_MAX_ID = 999999
 local ITEM_INFO_INTERVAL = 0.05
 local MAX_REQUESTED_ITEM_INFO = 50
 local MAX_REQUESTS_PER_ITEM = 5
 local UNKNOWN_ITEM_TEXTURE = 136254
-local DB_VERSION = 19
+local DB_VERSION = 20
 local PENDING_STATE = EnumType.New("ITEM_INFO_PENDING_STATE", {
 	NEW = EnumType.NewValue(),
 	CREATED = EnumType.NewValue(),
@@ -81,7 +84,6 @@ end)
 ---@param rebuildCallback fun(isDone: boolean) Function called to notify the application when the cache rebuild has started / finished
 ---@param unknownItemName string The name to use for the unknown item string
 ---@param placeholderItemName string The name to use for the placeholder item string
----@return boolean
 function ItemInfo.Configure(rebuildCallback, unknownItemName, placeholderItemName)
 	private.rebuildCallback = rebuildCallback
 	private.unknownItemName = unknownItemName
@@ -101,7 +103,7 @@ function ItemInfo.Start()
 		if not success or itemId <= 0 or itemId > ITEM_MAX_ID or private.numRequests[itemId] == math.huge then
 			return
 		end
-		private.availableItems["i:"..itemId] = true
+		private.availableItems[ItemString.FromItemId(itemId)] = true
 		private.processAvailableTimer:RunForTime(0)
 	end)
 
@@ -109,7 +111,7 @@ function ItemInfo.Start()
 	private.processInfoTimer:RunForTime(0)
 
 	-- Cache battle pet names
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.BATTLE_PETS) then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() or LibTSMService.IsMistsClassic() then
 		Item.LoadPetInfo()
 	end
 end
@@ -127,15 +129,20 @@ function ItemInfo.StreamSend(itemString)
 end
 
 ---Gets a publisher for item info changes.
----@return ReactivePublisher
+---@return ReactivePublisherSchema<string?>
 function ItemInfo.GetPublisher()
 	return private.cache:Publisher()
 end
 
----Sets whether or not query updates are paused on the item info DB
----@param paused boolean Whether or not query updates are paused
-function ItemInfo.SetQueryUpdatesPaused(paused)
-	private.cache:SetQueryUpdatesPaused(paused)
+---Returns an iterator which executes to completion with item info DB query updates paused.
+---@param func? fun(obj: any, key?: any): ... The iterator function or nil to iterate exactly once
+---@param obj? any The object to pass to the iterator function
+---@param key? any The initial key to pass to the iterator function
+---@return function
+---@return any
+---@return any
+function ItemInfo.WithQueryUpdatesPaused(func, obj, key)
+	return private.cache:WithQueryUpdatesPaused(func, obj, key)
 end
 
 ---Store the name of an item.
@@ -155,22 +162,23 @@ end
 ---@return string?
 function ItemInfo.ItemNameToItemString(name)
 	local result = nil
-	local query = private.cache:NewQuery()
-		:Select("itemString")
+	local iter = private.cache:NewAutoReleaseQuery()
 		:Equal("name", name)
-	for _, itemString in query:Iterator() do
+		:Iterator("itemString")
+	for _, itemString in iter do
 		if not result then
 			result = itemString
-		elseif result ~= ItemString.GetUnknown() then
-			-- multiple matching items
-			if ItemString.GetBase(itemString) == ItemString.GetBase(result) then
-				result = ItemString.GetBase(itemString)
+		else
+			-- Multiple matching items
+			local baseItemString = ItemString.GetBaseFast(itemString)
+			if baseItemString == ItemString.GetBaseFast(result) then
+				result = baseItemString
 			else
-				result = ItemString.GetUnknown()
+				iter:Release()
+				return ItemString.GetUnknown()
 			end
 		end
 	end
-	query:Release()
 	return result
 end
 
@@ -189,14 +197,14 @@ function ItemInfo.GetName(item)
 	if ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local name = private.cache:GetField(itemString, "name")
+	local name = private.cache:GetField(itemString, "name") --[[@as string?]]
 	if not name then
-		-- we can fetch info instantly for pets, so try again afterwards
+		-- We can fetch info instantly for pets, so try again afterwards
 		ItemInfo.FetchInfo(itemString)
-		name = private.cache:GetField(itemString, "name")
+		name = private.cache:GetField(itemString, "name") --[[@as string?]]
 	end
 	if not name then
-		-- if we got passed an item link, we can maybe extract the name from it
+		-- If we got passed an item link, we can maybe extract the name from it
 		name = strmatch(item, "^\124cff[0-9a-z]+\124[Hh].+\124h%[(.+)%]\124h\124r$")
 		if not name then
 			name = strmatch(item, "^\124cnIQ[0-9]:\124[Hh].+\124h%[(.+)%]\124h\124r$")
@@ -216,25 +224,29 @@ end
 
 ---Get the link (or an "Unknown Item" link).
 ---@param item string The item
----@return string?
+---@return string
 function ItemInfo.GetLink(item)
 	local itemString = ItemString.Get(item)
-	if not itemString then
-		return nil
-	end
+	assert(itemString)
 	local link = nil
 	local itemStringType, speciesId, level, quality, health, power, speed, petId = strsplit(":", itemString)
+	---@cast level string?
+	---@cast quality string?
+	---@cast health string?
+	---@cast power string?
+	---@cast speed string?
+	---@cast petId string?
 	local name = ItemInfo.GetName(item) or private.unknownItemName
 	local wowItemString = nil
 	if itemStringType == "p" then
 		quality = tonumber(quality) or 0
 		level = level and strmatch(level, "^i(%d+)$") or level
-		wowItemString = strjoin(":", "battlepet", speciesId, level or "", quality or "", health or "", power or "", speed or "", petId or "")
+		wowItemString = strjoin(":", "battlepet", speciesId, level or "", quality, health or "", power or "", speed or "", petId or "")
 	else
 		quality = ItemInfo.GetQuality(item)
 		wowItemString = private.ToWowItemString(itemString)
 	end
-	local qualityColor = Item.GetQualityColor(quality) or "|cffff0000"
+	local qualityColor = quality and Item.GetQualityColor(quality) or "|cffff0000"
 	link = qualityColor.."|H"..wowItemString.."|h["..name.."]|h|r"
 	return link
 end
@@ -249,16 +261,15 @@ function ItemInfo.GetExpansion(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local expansionId = private.GetFieldValueHelper(itemString, "expansionId", true, true, 0)
-	return expansionId
+	return private.GetFieldValueHelper(itemString, "expansionId", true, true, 0) --[[@as number?]]
 end
 
 ---Gets the crafted quality.
 ---@param item string The item
----@return number? craftedQuality
+---@return number?
 ---@return boolean? useMidnightIcon
 function ItemInfo.GetCraftedQuality(item)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.CRAFTING_QUALITY) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		return nil, nil
 	end
 	local itemString = ItemString.Get(item)
@@ -293,19 +304,19 @@ function ItemInfo.GetQuality(item)
 	randOrLevel = tonumber(randOrLevel)
 	bonusOrQuality = tonumber(bonusOrQuality)
 	local petDefault = itemType == "p" and (bonusOrQuality or 0) or nil
-	local quality = private.GetFieldValueHelper(itemString, "quality", false, false, petDefault)
+	local quality = private.GetFieldValueHelper(itemString, "quality", false, false, petDefault) --[[@as number?]]
 	if quality then
 		return quality
 	end
 	if itemType == "i" and randOrLevel and not bonusOrQuality then
 		-- there is a random enchant, but no bonusIds, so the quality is the same as the base item
-		quality = ItemInfo.GetQuality(ItemString.GetBase(itemString))
+		quality = ItemInfo.GetQuality(ItemString.GetBaseFast(itemString))
 	elseif itemType == "i" and bonusOrQuality then
 		-- this item has bonusIds
 		local classId = ItemInfo.GetClassId(itemString)
 		if classId and not Item.VariationImpactsQualityByClass(classId) then
 			-- the bonusId does not affect the quality of this item
-			quality = ItemInfo.GetQuality(ItemString.GetBase(itemString))
+			quality = ItemInfo.GetQuality(ItemString.GetBaseFast(itemString))
 		end
 	end
 	if quality then
@@ -321,6 +332,9 @@ end
 ---@return string?
 function ItemInfo.GetQualityColor(item)
 	local itemString = ItemString.Get(item)
+	if not itemString then
+		return nil
+	end
 	if itemString == ItemString.GetUnknown() then
 		return "|cffff0000"
 	elseif itemString == ItemString.GetPlaceholder() then
@@ -342,7 +356,7 @@ function ItemInfo.GetItemLevel(item)
 	if itemStringLevel then
 		return itemStringLevel
 	end
-	local itemLevel = private.cache:GetField(itemString, "itemLevel")
+	local itemLevel = private.cache:GetField(itemString, "itemLevel") --[[@as number?]]
 	if itemLevel then
 		return itemLevel
 	end
@@ -352,7 +366,7 @@ function ItemInfo.GetItemLevel(item)
 	if itemType == "p" then
 		-- We can fetch info instantly for pets so try again
 		ItemInfo.FetchInfo(itemString)
-		itemLevel = private.cache:GetField(itemString, "itemLevel")
+		itemLevel = private.cache:GetField(itemString, "itemLevel") --[[@as number?]]
 		if not itemLevel then
 			-- Just get the level from the item string
 			itemLevel = randOrLevel or ItemString.GetItemLevel(itemString) or 0
@@ -390,10 +404,10 @@ function ItemInfo.GetMinLevel(item)
 	end
 	-- if there is a random enchant, but no bonusIds, so the itemLevel is the same as the base item
 	local baseIsSame = strmatch(itemString, "^i:[0-9]+:[%-0-9]+$") and true or false
-	local minLevel = private.GetFieldValueHelper(itemString, "minLevel", baseIsSame, true, 0)
+	local minLevel = private.GetFieldValueHelper(itemString, "minLevel", baseIsSame, true, 0) --[[@as number?]]
 	if not minLevel then
 		if ItemString.IsItem(itemString) then
-			local baseItemString = ItemString.GetBase(itemString)
+			local baseItemString = ItemString.GetBaseFast(itemString)
 			local canHaveVariations = ItemInfo.CanHaveVariations(itemString)
 			if itemString ~= baseItemString and canHaveVariations == false then
 				-- the bonusId does not affect the minLevel of this item
@@ -420,7 +434,7 @@ function ItemInfo.GetMaxStack(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local maxStack = private.GetFieldValueHelper(itemString, "maxStack", true, true, 1)
+	local maxStack = private.GetFieldValueHelper(itemString, "maxStack", true, true, 1) --[[@as number?]]
 	if not maxStack and ItemString.IsItem(itemString) then
 		-- we might be able to deduce the maxStack based on the classId and subClassId
 		local classId = ItemInfo.GetClassId(item)
@@ -463,8 +477,7 @@ function ItemInfo.GetInvSlotId(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local invSlotId = private.GetFieldValueHelper(itemString, "invSlotId", true, true, 0)
-	return invSlotId
+	return private.GetFieldValueHelper(itemString, "invSlotId", true, true, 0) --[[@as number?]]
 end
 
 ---Get the texture.
@@ -479,12 +492,12 @@ function ItemInfo.GetTexture(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local texture = private.GetFieldValueHelper(itemString, "texture", true, false, nil)
+	local texture = private.GetFieldValueHelper(itemString, "texture", true, false, nil) --[[@as number?]]
 	if texture then
 		return texture
 	end
 	private.StoreGetItemInfoInstant(itemString)
-	return private.cache:GetField(itemString, "texture")
+	return private.cache:GetField(itemString, "texture") --[[@as number?]]
 end
 
 ---Get the vendor sell price.
@@ -504,7 +517,7 @@ function ItemInfo.GetVendorSell(item)
 		itemString = ItemString.Get(private.ToWowItemString(itemString))
 		assert(itemString)
 	end
-	local vendorSell = private.GetFieldValueHelper(itemString, "vendorSell", false, false, 0)
+	local vendorSell = private.GetFieldValueHelper(itemString, "vendorSell", false, false, 0) --[[@as number?]]
 	return (vendorSell or 0) > 0 and vendorSell or nil
 end
 
@@ -518,12 +531,12 @@ function ItemInfo.GetClassId(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local classId = private.GetFieldValueHelper(itemString, "classId", true, true, ItemClass.GetPetClassId())
+	local classId = private.GetFieldValueHelper(itemString, "classId", true, true, ItemClass.GetPetClassId()) --[[@as number?]]
 	if classId then
 		return classId
 	end
 	private.StoreGetItemInfoInstant(itemString)
-	return private.cache:GetField(itemString, "classId")
+	return private.cache:GetField(itemString, "classId") --[[@as number?]]
 end
 
 ---Get the sub-class id.
@@ -536,12 +549,12 @@ function ItemInfo.GetSubClassId(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local subClassId = private.GetFieldValueHelper(itemString, "subClassId", true, true, nil)
+	local subClassId = private.GetFieldValueHelper(itemString, "subClassId", true, true, nil) --[[@as number?]]
 	if subClassId then
 		return subClassId
 	end
 	private.StoreGetItemInfoInstant(itemString)
-	return private.cache:GetField(itemString, "subClassId")
+	return private.cache:GetField(itemString, "subClassId") --[[@as number?]]
 end
 
 ---Get whether or not the item is bind on pickup.
@@ -554,16 +567,18 @@ function ItemInfo.IsSoulbound(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local isBOP = private.GetFieldValueHelper(itemString, "isBOP", true, true, false)
+	local isBOP = private.GetFieldValueHelper(itemString, "isBOP", true, true, false) --[[@as number|boolean?]]
 	if type(isBOP) == "number" then
 		isBOP = isBOP == 1
 	end
 	return isBOP
 end
 
+-- TODO: Remove this since it's unused
 ---Get whether or not the item is a crafting reagent.
 ---@param item string The item
 ---@return boolean?
+---@diagnostic disable-next-line:unused-function
 function ItemInfo.IsCraftingReagent(item)
 	local itemString = ItemString.Get(item)
 	if not itemString then
@@ -571,7 +586,7 @@ function ItemInfo.IsCraftingReagent(item)
 	elseif ItemString.ParseLevel(itemString) then
 		itemString = ItemString.GetBaseFast(itemString)
 	end
-	local isCraftingReagent = private.GetFieldValueHelper(itemString, "isCraftingReagent", true, true, false)
+	local isCraftingReagent = private.GetFieldValueHelper(itemString, "isCraftingReagent", true, true, false) --[[@as number|boolean?]]
 	if type(isCraftingReagent) == "number" then
 		isCraftingReagent = isCraftingReagent == 1
 	end
@@ -589,7 +604,7 @@ function ItemInfo.IsDisenchantable(item)
 		itemString = ItemString.GetBaseFast(itemString)
 	end
 	local invSlotId = ItemInfo.GetInvSlotId(itemString)
-	if not Item.IsInventorySlotDisenchantable(invSlotId) or NonDisenchantable.All[itemString] then
+	if not invSlotId or not Item.IsInventorySlotDisenchantable(invSlotId) or NonDisenchantable.All[itemString] then
 		return nil
 	end
 	local quality = ItemInfo.GetQuality(itemString)
@@ -604,7 +619,7 @@ end
 ---@param item string The item
 ---@return boolean?
 function ItemInfo.IsCommodity(item)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.COMMODITY_ITEMS) then
+	if LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic() then
 		return false
 	end
 	local stackSize = ItemInfo.GetMaxStack(item)
@@ -638,12 +653,15 @@ end
 ---@param item? string The item
 ---@return boolean
 function ItemInfo.FetchInfo(item)
-	if item == ItemString.GetUnknown() or item == ItemString.GetPlaceholder() or ItemString.ParseLevel(item) then
+	if not item or item == ItemString.GetUnknown() or item == ItemString.GetPlaceholder() or ItemString.ParseLevel(item) then
 		return false
 	end
 	local itemString = ItemString.Get(item)
 	if not itemString then
 		return false
+	elseif private.cache:HaveInfo(itemString) then
+		-- Already have info for this item
+		return true
 	elseif ItemString.IsPet(itemString) then
 		if not private.cache:GetField(itemString, "name") then
 			private.StoreGetItemInfoInstant(itemString)
@@ -666,18 +684,22 @@ end
 
 ---Generalize an item link.
 ---@param itemLink string The item link
----@return string?
+---@return string
 function ItemInfo.GeneralizeLink(itemLink)
 	local itemString = ItemString.Get(itemLink)
-	if not itemString then return end
+	assert(itemString)
 	if ItemString.IsItem(itemString) and not strmatch(itemString, "i:[0-9]+:[0-9%-]*:[0-9]*") then
 		-- swap out the itemString part of the link
 		local leader, quality, _, name, trailer, trailer2, extra = strsplit("\124", itemLink)
+		---@cast trailer2 string?
+		---@cast extra string?
 		if trailer2 and not extra then
 			return strjoin("\124", leader, quality, "H"..private.ToWowItemString(itemString), name, trailer, trailer2)
 		end
 	end
-	return ItemInfo.GetLink(itemString)
+	local generalizedItemLink = ItemInfo.GetLink(itemString)
+	assert(generalizedItemLink)
+	return generalizedItemLink
 end
 
 ---Creates a query which matches the specified item filter.
@@ -688,7 +710,7 @@ function ItemInfo.MatchItemFilterQuery(itemFilter, query)
 	if query then
 		query:Reset()
 	else
-		query = private.cache:NewQuery()
+		query = private.cache:NewOwnedQuery()
 	end
 
 	local str = itemFilter:GetStr()
@@ -742,7 +764,7 @@ end
 
 
 -- ============================================================================
--- Helper Functions
+-- Private Helper Functions
 -- ============================================================================
 
 function private.GetFieldValueHelper(itemString, field, baseIsSame, storeBaseValue, petDefaultValue)
@@ -761,7 +783,7 @@ function private.GetFieldValueHelper(itemString, field, baseIsSame, storeBaseVal
 	end
 	if value == nil and baseIsSame then
 		-- The value is the same for the base item
-		local baseItemString = ItemString.GetBase(itemString)
+		local baseItemString = ItemString.GetBaseFast(itemString)
 		if baseItemString ~= itemString then
 			value = private.GetFieldValueHelper(baseItemString, field)
 			if value ~= nil and storeBaseValue then
@@ -773,15 +795,17 @@ function private.GetFieldValueHelper(itemString, field, baseIsSame, storeBaseVal
 end
 
 function private.ProcessPendingItemInfo(itemString)
-	local name = private.cache:GetField(itemString, "name")
-	local quality = private.cache:GetField(itemString, "quality")
-	local itemLevel = private.cache:GetField(itemString, "itemLevel")
-	if (private.numRequests[itemString] or 0) > MAX_REQUESTS_PER_ITEM then
+	if private.cache:HaveInfo(itemString) then
+		-- We have info for this item
+		private.pendingItems[itemString] = nil
+		private.priorityPendingItems[itemString] = nil
+		private.numRequests[itemString] = nil
+	elseif (private.numRequests[itemString] or 0) > MAX_REQUESTS_PER_ITEM then
 		-- Give up on this item
 		if private.numRequests[itemString] ~= math.huge then
 			private.numRequests[itemString] = math.huge
 			local itemId = ItemString.IsItem(itemString) and ItemString.ToId(itemString) or nil
-			if LibTSMService.IsRetail() then
+			if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 				Log.Err("Giving up on item info for %s", itemString)
 			end
 			if itemId and itemString == ItemString.GetBaseFast(itemString) then
@@ -790,11 +814,6 @@ function private.ProcessPendingItemInfo(itemString)
 		end
 		private.pendingItems[itemString] = nil
 		private.priorityPendingItems[itemString] = nil
-	elseif name and name ~= "" and quality and quality >= 0 and itemLevel and itemLevel >= 0 then
-		-- We have info for this item
-		private.pendingItems[itemString] = nil
-		private.priorityPendingItems[itemString] = nil
-		private.numRequests[itemString] = nil
 	else
 		-- Request info for this item
 		if not private.StoreGetItemInfo(itemString) then
@@ -807,67 +826,52 @@ end
 
 function private.ProcessItemInfo()
 	private.processInfoTimer:RunForTime(ITEM_INFO_INTERVAL)
-	if ClientInfo.IsInCombat() then
+	if CombatLockdown.IsActive() then
 		return
 	end
 	local startTime = LibTSMService.GetTime()
-	private.cache:SetQueryUpdatesPaused(true)
-
-	-- Create rows for items which don't exist at all in the DB in bulk
-	local newItems = TempTable.Acquire()
-	for itemString, state in pairs(private.pendingItems) do
-		if state == PENDING_STATE.NEW then
-			newItems[itemString] = true
-			private.pendingItems[itemString] = PENDING_STATE.CREATED
-		end
-	end
-	private.cache:BulkPrepareRows(newItems, true)
-	TempTable.Release(newItems)
-
-	-- Get the pending items
-	local priorityPendingItems = TempTable.Acquire()
-	local pendingItems = TempTable.Acquire()
-	for itemString in pairs(private.pendingItems) do
-		if private.priorityPendingItems[itemString] then
-			tinsert(priorityPendingItems, itemString)
-		else
-			tinsert(pendingItems, itemString)
-		end
-	end
-
-	-- Throttle the max number of item info requests based on the frame rate
-	local framerate = ClientInfo.GetFrameRate()
-	local maxRequests = nil
-	if framerate < 30 then
-		maxRequests = MAX_REQUESTED_ITEM_INFO / 5
-	elseif framerate < 60 then
-		maxRequests = MAX_REQUESTED_ITEM_INFO / 3
-	elseif framerate < 100 then
-		maxRequests = MAX_REQUESTED_ITEM_INFO / 2
-	else
-		maxRequests = MAX_REQUESTED_ITEM_INFO
-	end
-
-	local shouldStop = false
-	local numRequested = 0
-	-- Do the priority items first
-	for i = 1, #priorityPendingItems do
-		if private.ProcessPendingItemInfo(priorityPendingItems[i]) then
-			numRequested = numRequested + 1
-			if numRequested >= maxRequests then
-				shouldStop = true
-				break
+	for _ in private.cache:WithQueryUpdatesPaused() do
+		-- Create rows for items which don't exist at all in the DB in bulk
+		assert(not next(private.itemsTemp))
+		for itemString, state in pairs(private.pendingItems) do
+			if state == PENDING_STATE.NEW then
+				private.itemsTemp[itemString] = true
+				private.pendingItems[itemString] = PENDING_STATE.CREATED
 			end
 		end
-		if (LibTSMService.GetTime() - startTime) > ITEM_INFO_INTERVAL / 5 and numRequested >= maxRequests / 2 then
-			-- Bail early since we've already used a good number of CPU cycles this frame
-			shouldStop = true
-			break
+		private.cache:BulkPrepareRows(private.itemsTemp, true)
+		Table.WipeAndDeallocate(private.itemsTemp)
+
+		-- Get the pending items
+		assert(not next(private.priorityPendingItemsTemp) and not next(private.pendingItemsTemp))
+		local priorityPendingItems = private.priorityPendingItemsTemp
+		local pendingItems = private.pendingItemsTemp
+		for itemString in pairs(private.pendingItems) do
+			if private.priorityPendingItems[itemString] then
+				tinsert(priorityPendingItems, itemString)
+			else
+				tinsert(pendingItems, itemString)
+			end
 		end
-	end
-	if not shouldStop then
-		for i = 1, #pendingItems do
-			if private.ProcessPendingItemInfo(pendingItems[i]) then
+
+		-- Throttle the max number of item info requests based on the frame rate
+		local framerate = ClientInfo.GetFrameRate()
+		local maxRequests = nil
+		if framerate < 30 then
+			maxRequests = MAX_REQUESTED_ITEM_INFO / 5
+		elseif framerate < 60 then
+			maxRequests = MAX_REQUESTED_ITEM_INFO / 3
+		elseif framerate < 100 then
+			maxRequests = MAX_REQUESTED_ITEM_INFO / 2
+		else
+			maxRequests = MAX_REQUESTED_ITEM_INFO
+		end
+
+		local shouldStop = false
+		local numRequested = 0
+		-- Do the priority items first
+		for i = 1, #priorityPendingItems do
+			if private.ProcessPendingItemInfo(priorityPendingItems[i]) then
 				numRequested = numRequested + 1
 				if numRequested >= maxRequests then
 					shouldStop = true
@@ -880,29 +884,43 @@ function private.ProcessItemInfo()
 				break
 			end
 		end
-	end
-	if #pendingItems > 0 and LibTSMService.GetTime() - private.lastDebugLog > 5 then
-		private.lastDebugLog = LibTSMService.GetTime()
-		Log.Info("%d/%d pending items (just requested %d)", #pendingItems, #priorityPendingItems, numRequested)
-	end
-	TempTable.Release(pendingItems)
-	TempTable.Release(priorityPendingItems)
-
-	if private.rebuildStage == REBUILD_STAGE.IDLE and numRequested >= maxRequests / 2 and Table.Count(private.pendingItems) >= REBUILD_MSG_THRESHOLD then
-		private.rebuildStage = REBUILD_STAGE.TRIGGERED
-		-- Delay this message to make it more likely to be seen and make sure we're actually rebuilding
-		local timer = DelayTimer.New("ITEM_INFO_REBUILD_MESSAGE", private.ShowRebuildMessage)
-		timer:RunForTime(1)
-	end
-	if not next(private.pendingItems) then
-		if private.rebuildStage == REBUILD_STAGE.NOTIFIED then
-			private.rebuildCallback(true)
-			private.rebuildStage = REBUILD_STAGE.IDLE
+		if not shouldStop then
+			for i = 1, #pendingItems do
+				if private.ProcessPendingItemInfo(pendingItems[i]) then
+					numRequested = numRequested + 1
+					if numRequested >= maxRequests then
+						shouldStop = true
+						break
+					end
+				end
+				if (LibTSMService.GetTime() - startTime) > ITEM_INFO_INTERVAL / 5 and numRequested >= maxRequests / 2 then
+					-- Bail early since we've already used a good number of CPU cycles this frame
+					shouldStop = true
+					break
+				end
+			end
 		end
-		private.processInfoTimer:Cancel()
-	end
+		if #pendingItems > 0 and LibTSMService.GetTime() - private.lastDebugLog > 5 then
+			private.lastDebugLog = LibTSMService.GetTime()
+			Log.Info("%d/%d pending items (just requested %d)", #pendingItems, #priorityPendingItems, numRequested)
+		end
+		Table.WipeAndDeallocate(pendingItems)
+		Table.WipeAndDeallocate(priorityPendingItems)
 
-	private.cache:SetQueryUpdatesPaused(false)
+		if private.rebuildStage == REBUILD_STAGE.IDLE and numRequested >= maxRequests / 2 and Table.Count(private.pendingItems) >= REBUILD_MSG_THRESHOLD then
+			private.rebuildStage = REBUILD_STAGE.TRIGGERED
+			-- Delay this message to make it more likely to be seen and make sure we're actually rebuilding
+			local timer = DelayTimer.New("ITEM_INFO_REBUILD_MESSAGE", private.ShowRebuildMessage)
+			timer:RunForTime(1)
+		end
+		if not next(private.pendingItems) then
+			if private.rebuildStage == REBUILD_STAGE.NOTIFIED then
+				private.rebuildCallback(true)
+				private.rebuildStage = REBUILD_STAGE.IDLE
+			end
+			private.processInfoTimer:Cancel()
+		end
+	end
 end
 
 function private.ShowRebuildMessage()
@@ -930,11 +948,13 @@ function private.HandleDeferredSetSingleField()
 	for _, itemString, key, value in Table.StrideIterator(private.deferredSetSingleField, 3) do
 		private.cache:UpdateField(itemString, key, value)
 	end
+	Table.WipeAndDeallocate(private.deferredSetSingleField)
 end
 
 function private.StoreGetItemInfoInstant(itemString)
 	local itemStringType, id, extra1, extra2 = strmatch(itemString, "^([pi]):([0-9]+):?([0-9]*):?([0-9]*)")
 	id = tonumber(id)
+	assert(id)
 	if private.cache:GetField(itemString, "texture") and private.cache:GetField(itemString, "invSlotId") then
 		-- we already have info cached for this item
 		return
@@ -948,16 +968,16 @@ function private.StoreGetItemInfoInstant(itemString)
 
 	if itemStringType == "i" then
 		local texture, classId, subClassId, invSlotId = Item.GetInfoInstant(id)
-		if not texture then
+		if not texture or not classId or not subClassId or not invSlotId then
 			return
 		end
 		private.cache:SetPreloadedFields(itemString, texture, classId, subClassId, invSlotId)
 	elseif itemStringType == "p" then
-		if not ClientInfo.HasFeature(ClientInfo.FEATURES.BATTLE_PETS) then
+		if not LibTSMService.IsRetail() and not LibTSMService.IsForever() and not LibTSMService.IsMistsClassic() then
 			return
 		end
 		local name, texture, petTypeId = Item.GetPetInfo(id)
-		if not texture then
+		if not name or not texture then
 			return
 		end
 		-- We can now store all the info for this pet
@@ -974,7 +994,7 @@ function private.StoreGetItemInfoInstant(itemString)
 		local expansionId = -1
 		local craftedQuality = -1
 		private.cache:SetAllFields(itemString, texture, classId, subClassId, invSlotId, name, minLevel, itemLevel, maxStack, vendorSell, quality, isBOP, isCraftingReagent, expansionId, craftedQuality)
-		local baseItemString = ItemString.GetBase(itemString)
+		local baseItemString = ItemString.GetBaseFast(itemString)
 		if baseItemString ~= itemString then
 			minLevel = 0
 			itemLevel = 0
@@ -982,7 +1002,7 @@ function private.StoreGetItemInfoInstant(itemString)
 			private.cache:SetAllFields(baseItemString, texture, classId, subClassId, invSlotId, name, minLevel, itemLevel, maxStack, vendorSell, quality, isBOP, isCraftingReagent, expansionId, craftedQuality)
 		end
 	else
-		assert("Invalid itemString: "..itemString)
+		error("Invalid itemString: "..itemString)
 	end
 end
 
@@ -990,26 +1010,28 @@ function private.StoreGetItemInfo(itemString)
 	private.StoreGetItemInfoInstant(itemString)
 	assert(ItemString.IsItem(itemString))
 	local wowItemString = private.ToWowItemString(itemString)
-	local baseItemString = ItemString.GetBase(itemString)
+	local baseItemString = ItemString.GetBaseFast(itemString)
 	local baseWowItemString = private.ToWowItemString(baseItemString)
 
-	local name, link, quality, itemLevel, minLevel, maxStack, vendorSell, isBOP, expansionId, isCraftingReagent = Item.GetInfo(baseWowItemString)
+	local name, link, quality, itemLevel, minLevel, maxStack, vendorSell, isBOP, expansionId, isCraftingReagentRaw = Item.GetInfo(baseWowItemString)
 	if NON_VENDORABLE_ITEMS[baseItemString] then
 		vendorSell = 0
 	end
 	local craftedQuality = nil
 	local craftedQualityExp = nil
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.CRAFTING_QUALITY) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		expansionId = -1
 		craftedQuality = -1
 	elseif link then
 		craftedQualityExp, craftedQuality = strmatch(link, "\124A:Professions%-ChatIcon%-Quality([%-%d]*)-Tier([0-9]+)")
-		craftedQuality = (tonumber(craftedQualityExp) and craftedQuality) and tonumber(craftedQuality) + 10 or tonumber(craftedQuality) or -1
+		craftedQualityExp = tonumber(craftedQualityExp)
+		craftedQuality = tonumber(craftedQuality)
+		craftedQuality = (craftedQualityExp and craftedQuality) and (craftedQuality + 10) or craftedQuality or -1
 	end
-	isCraftingReagent = isCraftingReagent and 1 or 0
+	local isCraftingReagent = isCraftingReagentRaw and 1 or 0
 
 	-- Store info for the base item
-	if name and quality and craftedQuality then
+	if name and quality and craftedQuality and minLevel and itemLevel and maxStack and vendorSell and expansionId then
 		private.cache:SetQueriedFields(baseItemString, name, minLevel, itemLevel, maxStack, vendorSell, quality, isBOP, isCraftingReagent, expansionId, craftedQuality)
 	end
 	local gotInfo = true
@@ -1033,9 +1055,11 @@ function private.StoreGetItemInfo(itemString)
 				name = ""
 				minLevel = -1
 			end
-			quality = quality or -1
+			quality = quality or -1 --[[@as number]]
+			minLevel = minLevel or -1
 			itemLevel = itemLevel or -1
 			expansionId = expansionId or -1
+			vendorSell = vendorSell or -1
 			if not maxStack then
 				maxStack = -1
 				vendorSell = -1
@@ -1054,31 +1078,29 @@ function private.StoreGetItemInfo(itemString)
 end
 
 function private.ProcessAvailableItems()
-	private.cache:SetQueryUpdatesPaused(true)
+	for _ in private.cache:WithQueryUpdatesPaused() do
+		-- Bulk insert items we didn't previously know about
+		private.cache:BulkPrepareRows(private.availableItems)
 
-	-- Bulk insert items we didn't previously know about
-	private.cache:BulkPrepareRows(private.availableItems)
-
-	-- Remove the items we process after processing them all because GET_ITEM_INFO_RECEIVED events may fire as we do this
-	local processedItems = TempTable.Acquire()
-	for itemString in pairs(private.availableItems) do
-		processedItems[itemString] = true
-		if private.StoreGetItemInfo(itemString) then
-			private.pendingItems[itemString] = nil
-			private.priorityPendingItems[itemString] = nil
+		-- Remove the items we process after processing them all because GET_ITEM_INFO_RECEIVED events may fire as we do this
+		assert(not next(private.itemsTemp))
+		for itemString in pairs(private.availableItems) do
+			private.itemsTemp[itemString] = true
+			if private.StoreGetItemInfo(itemString) then
+				private.pendingItems[itemString] = nil
+				private.priorityPendingItems[itemString] = nil
+			end
 		end
+		for itemString in pairs(private.itemsTemp) do
+			private.availableItems[itemString] = nil
+		end
+		Table.WipeAndDeallocate(private.itemsTemp)
 	end
-	for itemString in pairs(processedItems) do
-		private.availableItems[itemString] = nil
-	end
-	TempTable.Release(processedItems)
-
-	private.cache:SetQueryUpdatesPaused(false)
 end
 
 function private.GetDBVersionStr()
 	local buildVersion, buildNum = ClientInfo.GetBuildInfo()
-	return strjoin(",", DB_VERSION, ClientInfo.GetLocale(), buildVersion, buildNum)
+	return strjoin(",", tostring(DB_VERSION), ClientInfo.GetLocale(), buildVersion, buildNum)
 end
 
 function private.ToWowItemString(itemString)
@@ -1088,7 +1110,7 @@ function private.ToWowItemString(itemString)
 		itemId, rand = select(2, strsplit(":", itemString))
 		extraPart = BonusIds.GetBonusStringForLevel(itemStringLevel) or ""
 	else
-		local _, extra = nil, nil
+		local extra = nil
 		itemId, rand, extra = select(2, strsplit(":", itemString))
 		extraPart = extra and strmatch(itemString, "i:[0-9]+:[0-9%-]*:(.+)") or ""
 	end

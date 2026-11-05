@@ -1,30 +1,20 @@
 local addonName, DF = ...
 
--- ============================================================
--- FRAMES CORE MODULE
--- Contains shared containers, helpers, and utilities
--- ============================================================
 
--- ============================================================
--- FRAME CONTAINERS
--- ============================================================
 
--- NOTE: Party/raid frames are now created by SecureGroupHeaderTemplate in Headers.lua
--- These legacy tables are kept empty for backwards compatibility
--- Access frames via DF:IteratePartyFrames() and DF:IterateRaidFrames() instead
--- Legacy frame references for backward compatibility
--- In the old (pre-header) system, these were populated directly:
---   DF.playerFrame = CreatePartyFrame("player")
---   DF.partyFrames[i] = CreatePartyFrame("party"..i)
---   DF.raidFrames[i] = CreateRaidFrame("raid"..i)
--- Now frames are managed by SecureGroupHeaderTemplate, so these use
--- proxy tables that dynamically resolve via the header-based getters.
--- This preserves the API for external addons using AllowAddOnTableAccess.
--- (CreatePartyFrame / CreateRaidFrame themselves were deleted 2026-07-25 — by then
---  they were thin wrappers over DF:CreateUnitFrame with no callers left. The three
---  lines above are kept deliberately, as history: they are what the proxy tables
---  below are standing in for.)
-DF.playerFrame = nil  -- Updated by Headers.lua OnAttributeChanged when unit=="player"
+
+
+
+
+
+
+
+
+
+
+
+
+DF.playerFrame = nil
 DF.partyFrames = setmetatable({}, {
     __index = function(_, k)
         if type(k) == "number" and DF.GetPartyFrame then
@@ -41,56 +31,54 @@ DF.raidFrames = setmetatable({}, {
 })
 
 DF.container = nil
-DF.moverFrame = nil
 DF.testMode = false
 
--- Raid frame containers
-DF.raidContainer = nil
-DF.raidMoverFrame = nil
 
--- Color curve cache for gradient mode
+DF.raidContainer = nil
+
+
 DF.CurveCache = {}
 
--- ============================================================
--- SECRET VALUE HANDLING (WoW 12.0+ / Midnight Beta)
--- ============================================================
--- In WoW 12.0+, certain Unit APIs may return "secret values" that cannot
--- be used in arithmetic operations. The proper handling is:
---
--- 1. HEALTH BARS: Use GetSafeHealthPercent() helper which tries CurveConstants
---    first, then falls back to old boolean API
--- 2. POWER BARS: Check type(value) ~= "number" to detect secrets, then either
---    hide the bar or pass values directly to StatusBar APIs
--- 3. ABSORB BARS: UnitHealthMax is safe, but UnitGetTotalAbsorbs/HealAbsorbs
---    may be secret - pass directly to StatusBar:SetValue() without comparison
--- 4. HEALTH TEXT: Use SetFormattedText which handles secret values internally
--- 5. COLORS: Use UnitHealthPercent(unit, true, curve) to get colors directly
--- ============================================================
 
--- Helper to get health percent safely with proper scale (0-100)
--- Uses CurveConstants.ScaleTo100 which returns 0-100 directly
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function GetSafeHealthPercent(unit)
-    -- Use ScaleTo100 curve - returns 0-100 directly
+
     return UnitHealthPercent(unit, true, CurveConstants.ScaleTo100)
 end
 
--- Export for use in other files
+
 DF.GetSafeHealthPercent = GetSafeHealthPercent
 
--- ============================================================
--- THE ONE SMOOTHED SetValue
--- The 12.0.5 StatusBar interpolation or a plain write, chosen by an ALREADY-RESOLVED
--- flag -- resolved, because the callers disagree about where the flag comes from and
--- they are each right: the health/missing-health pair reads db.smoothBars off the
--- frame's own resolved db, the resource bar has its own resourceBarSmooth key, and
--- DF.SetBarValue (Frames/Colors.lua) takes an explicit override for exactly that. Only
--- the BRANCH is shared, so no caller's db resolution changes.
---   This branch had been hand-written at five sites and the preview's ANIMATION ticker
--- was the one that never got it: an animated test frame wrote a bare SetValue while its
--- own missing-health companion smoothed, so the two halves of one bar moved on different
--- rules and Smooth Bar Animation read as doing nothing in test mode (Aphoex, 2026-08-14).
--- `value` is passed straight through and never read, so a SECRET is safe here.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function SetBarValueSmoothed(bar, value, smoothEnabled)
     if not bar or not bar.SetValue then return end
     if smoothEnabled and Enum and Enum.StatusBarInterpolation
@@ -102,19 +90,19 @@ local function SetBarValueSmoothed(bar, value, smoothEnabled)
 end
 DF.SetBarValueSmoothed = SetBarValueSmoothed
 
--- Helper to set health bar value safely
--- Uses CurveConstants.ScaleTo100 for the bar value, then delegates
--- threshold fading to HealthFade.lua's curve-based system.
+
+
+
 local function SetHealthBarValue(bar, unit, frame)
     if not bar then return end
 
-    -- Get health percent (0-100) via CurveConstants.ScaleTo100
+
     local pct = GetSafeHealthPercent(unit)
 
-    -- Set bar range and value
+
     bar:SetMinMaxValues(0, 100)
 
-    -- Get the appropriate db for this frame
+
     local db
     if frame and frame.isRaidFrame then
         db = DF.GetRaidDB and DF:GetRaidDB()
@@ -123,7 +111,7 @@ local function SetHealthBarValue(bar, unit, frame)
     end
     SetBarValueSmoothed(bar, pct, db and db.smoothBars)
 
-    -- Health threshold fading (curve-based, no Lua-side secret comparison)
+
     if frame then
         if DF.UpdateHealthFade then
             DF:UpdateHealthFade(frame)
@@ -131,49 +119,47 @@ local function SetHealthBarValue(bar, unit, frame)
     end
 end
 
--- Export for use in other files
+
 DF.SetHealthBarValue = SetHealthBarValue
 
--- Feed a DUPLICATE / mirror StatusBar the same SECRET health percent as the real bar,
--- render-side only (SetMinMaxValues + SetValue pass the secret straight through — never
--- read or branched). Value passthrough ONLY: unlike SetHealthBarValue it does NOT re-run
--- health-threshold fading (UpdateHealthFade). Smoothing mirrors the real bar's per-mode
--- smoothBars setting so the mirror's fill motion tracks the real bar. Used by the Aura
--- Designer filled health-mirror overlay (AuraDesigner/Factory.lua). A nil bar is a no-op.
--- (Removed 2026-08-04) MirrorHealthValue + its export. It fed a StatusBar parented
--- under an aura slot, which DenyTaintedAccessWhenAurasAreSecret forbids outright --
--- every call was refused in game. The AD health-bar indicator now anchors a texture
--- to the real bar's fill texture instead, which needs no feed at all. See the HEALTH
--- FILL COVER note in Frames/AuraContainer.lua.
 
--- Helper to set missing health bar value safely
--- Uses UnitHealthMissing API which is safe with secret values
--- IMPORTANT: We pass values directly to StatusBar APIs without arithmetic
--- ★ SHARED WITH THE PREVIEW. UpdateTestFrame used to restate this whole function
--- (~55 lines: value, texture, all four colour modes) because every read here is a
--- unit API and a test frame carries a REAL token, so live's reads would answer about
--- an actual group member. The preview stamps (dfHealthPct / dfIsDead / dfClassToken)
--- replace exactly those reads and nothing else -- a DATA fork, not a second renderer.
--- (Audit, 2026-08-07.)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function SetMissingHealthBarValue(bar, unit, frame)
     if not bar then return end
 
-    -- ☠ WAS isRaidFrame ? raidDB : partyDB, which skips the pinned-set resolution
-    -- every other renderer goes through. GetFrameDB is that resolver.
+
+
     local db = (frame and DF.GetFrameDB and DF:GetFrameDB(frame))
         or (DF.GetDB and DF:GetDB())
 
     local backgroundMode = db and db.backgroundMode or "BACKGROUND"
     
-    -- Only show if mode includes missing health
+
     if backgroundMode == "BACKGROUND" then
         bar:Hide()
         return
     end
     
-    -- The preview has a plain fraction; live has secret values.
-    -- CRITICAL on the live branch: do NOT do arithmetic on these -- pass them straight
-    -- to the StatusBar, which does the math internally.
+
+
+
     local testPct = frame and frame.dfHealthPct
     local missingHealth
     if testPct then
@@ -186,23 +172,23 @@ local function SetMissingHealthBarValue(bar, unit, frame)
 
     SetBarValueSmoothed(bar, missingHealth, db and db.smoothBars)
 
-    -- Update texture before color (SetStatusBarTexture resets vertex color)
+
     local texture = db and db.missingHealthTexture
     if not texture or texture == "" then
         texture = db and db.healthTexture or DF.STOCK_BAR_TEXTURE
     end
     DF:SafeSetStatusBarTexture(bar, texture)
 
-    -- Update color based on color mode
+
     local colorMode = db and db.missingHealthColorMode or "CUSTOM"
     local r, g, b, a
     
-    -- Check for dead/offline state with custom dead color enabled
+
     local isDeadOrOffline
     if frame and frame.dfIsDead ~= nil then
         isDeadOrOffline = frame.dfIsDead
     else
-        -- Offline term gated to players — an NPC has no connection (#989).
+
         isDeadOrOffline = unit and UnitExists(unit)
             and (UnitIsDeadOrGhost(unit)
                 or (UnitIsPlayer(unit) and not UnitIsConnected(unit)))
@@ -210,14 +196,14 @@ local function SetMissingHealthBarValue(bar, unit, frame)
     local useDeadColor = isDeadOrOffline and db.fadeDeadFrames and db.fadeDeadUseCustomColor
     
     if useDeadColor then
-        -- Use custom dead color (same as background uses)
+
         local c = db.fadeDeadBackgroundColor or {r = 0.3, g = 0, b = 0}
         r, g, b = c.r, c.g, c.b
         a = db.fadeDeadBackground or 0.4
     elseif colorMode == "PERCENT" and testPct then
-        -- Preview: the same gradient, resolved from the stamped fraction. The live
-        -- branch below cannot run here -- GetCurveForUnit + UnitHealthPercent need a
-        -- real unit, and a test frame's token points at someone else.
+
+
+
         local color = DF:GetHealthGradientColor(testPct, db,
             frame and frame.dfClassToken, "missingHealthColor")
         if color then
@@ -227,7 +213,7 @@ local function SetMissingHealthBarValue(bar, unit, frame)
         end
         a = db.missingHealthGradientAlpha or 0.8
     elseif colorMode == "PERCENT" and unit and UnitExists(unit) then
-        -- Use health gradient curve
+
         local applied = false
         local curve = DF:GetCurveForUnit(unit, db, "missingHealthColor", DF.MissingHealthCurveCache)
         if curve and UnitHealthPercent then
@@ -244,18 +230,18 @@ local function SetMissingHealthBarValue(bar, unit, frame)
             a = db.missingHealthGradientAlpha or 0.8
         end
     elseif colorMode == "CLASS" and ((frame and frame.dfClassToken) or (unit and UnitExists(unit))) then
-        -- Use class color
+
         local class = frame and frame.dfClassToken
         if not class then class = select(2, UnitClass(unit)) end
         local classColor = DF:GetClassColor(class)
         if classColor then
             r, g, b = classColor.r, classColor.g, classColor.b
         else
-            r, g, b = 0.5, 0, 0  -- Fallback dark red
+            r, g, b = 0.5, 0, 0
         end
         a = db and db.missingHealthClassAlpha or 0.8
     else
-        -- Use custom color
+
         local missingColor = db and db.missingHealthColor or {r = 0.5, g = 0, b = 0, a = 0.8}
         r, g, b, a = missingColor.r, missingColor.g, missingColor.b, missingColor.a or 0.8
     end
@@ -266,26 +252,23 @@ local function SetMissingHealthBarValue(bar, unit, frame)
     bar:Show()
 end
 
--- Export for use in other files
+
 DF.SetMissingHealthBarValue = SetMissingHealthBarValue
 
--- ============================================================
--- HEALTH TEXT
--- ============================================================
--- ★ THE ONE LEGACY HEALTH-TEXT FORMATTER. There were FOUR: Frames/Update.lua wrote
--- it out twice verbatim, and TestMode wrote two more that disagreed with them and with
--- each other -- different default format, a hardcoded "%%" that ignored Hide % Symbol,
--- a different DEFICIT sign test, and two format aliases (CURRENT_MAX, CURRENT_PERCENT)
--- that only the preview rendered even though old profiles can still hold them.
---
--- ⚠ The whole subsystem is parked, not dead: DF:IsLegacyTextHidden returns a hardcoded
--- true for every non-pet frame, so nothing here reaches the screen today. The per-profile
--- expression it replaced is commented out directly above it. Parked code that exists in
--- four disagreeing copies is exactly what comes back wrong when the switch flips.
---
--- The preview supplies numbers through stamps; live reads the unit. Values from the unit
--- APIs may be SECRET -- pass them straight to SetFormattedText("%%s", ...), never compare
--- or do arithmetic on them. (Audit, 2026-08-07.)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:ApplyHealthText(frame, db, hideLegacyText)
     local fs = frame and frame.healthText
     if not fs then return end
@@ -349,9 +332,8 @@ function DF:ApplyHealthText(frame, db, hideLegacyText)
         end
 
     elseif fmt == "CURRENT_PERCENT" then
-        -- Legacy stored value; TextDesigner/Migration.lua still translates it, so a
-        -- profile can hold it. Live used to fall through and leave whatever text was
-        -- there from the previous format.
+
+
         local curr = testPct and frame.dfTestCurrentHealth or UnitHealth(unit, true)
         local pct = testPct and (testPct * 100) or DF.GetSafeHealthPercent(unit)
         local pctFmt = db.healthTextHidePercent and " %.0f" or " %.0f%%"
@@ -363,28 +345,28 @@ function DF:ApplyHealthText(frame, db, hideLegacyText)
     fs:Show()
 end
 
--- ============================================================
--- PIXEL-PERFECT SCALING
--- ============================================================
 
--- Cached pixel scale value (updated on UI scale changes)
+
+
+
+
 local cachedPixelScale = nil
 
--- Calculate the pixel-perfect scale factor
--- This ensures 1 unit in WoW coordinates equals exactly 1 screen pixel
+
+
 function DF:UpdatePixelScale()
     local physicalWidth, physicalHeight = GetPhysicalScreenSize()
     local uiScale = UIParent:GetEffectiveScale()
-    -- WoW's reference resolution is 768 pixels high
+
     local pixelScale = 768 / physicalHeight
     local newScale = pixelScale / uiScale
-    -- When the value actually CHANGES with a previous cache in place, every
-    -- pixel-snapped size already baked (aura container borders / art insets /
-    -- quantized layouts) was computed with the stale value — at login UIParent's
-    -- scale settles AFTER the first builds. The factory coSigs carry a
-    -- pixel-scale token, so a layout invalidation makes the next drive restyle
-    -- everything with the fresh value (exactly what a manual settings toggle
-    -- did). Deferred a frame: this can fire mid-event-storm during loading.
+
+
+
+
+
+
+
     local changed = cachedPixelScale ~= nil and math.abs(cachedPixelScale - newScale) > 1e-6
     cachedPixelScale = newScale
     if changed and C_Timer and C_Timer.After then
@@ -394,7 +376,7 @@ function DF:UpdatePixelScale()
     end
 end
 
--- Get the cached pixel scale (calculates if not yet cached)
+
 function DF:GetPixelScale()
     if not cachedPixelScale then
         self:UpdatePixelScale()
@@ -402,18 +384,18 @@ function DF:GetPixelScale()
     return cachedPixelScale
 end
 
--- Snap a value to the nearest pixel boundary
--- Returns the adjusted value that will render pixel-perfectly
+
+
 function DF:PixelPerfect(value)
     local scale = self:GetPixelScale()
     return math.floor(value / scale + 0.5) * scale
 end
 
--- Snap a value to the nearest pixel boundary, but ensure minimum 1 pixel for thickness values
+
 function DF:PixelPerfectThickness(value)
     local scale = self:GetPixelScale()
     local result = math.floor(value / scale + 0.5) * scale
-    -- Ensure minimum 1 pixel thickness
+
     if result < scale then
         result = scale
     end
@@ -421,14 +403,14 @@ function DF:PixelPerfectThickness(value)
 end
 
 
--- Nudge an already-anchored, SINGLE-point frame onto the physical pixel grid by
--- shifting its anchor offset by the sub-pixel remainder (<=0.5px). A 1px DF.Border
--- on a fractionally-positioned frame straddles two physical rows so a side drops;
--- this lands all four edges on the grid. Anchor/offset-agnostic and BOUNDED — it
--- can never move the frame more than half a pixel from where it was placed, so it
--- cannot mis-position. No-op unless pp is true, the frame has exactly one anchor
--- point, and it's laid out — so call it AFTER positioning, on a path that re-runs
--- post-layout (e.g. an icon's per-update placement), not at one-time creation.
+
+
+
+
+
+
+
+
 function DF:SnapPointToPixelGrid(frame, pp)
     if not pp or not frame or not frame.GetNumPoints or frame:GetNumPoints() ~= 1 then return end
     local point, relTo, relPoint, x, y = frame:GetPoint(1)
@@ -437,7 +419,7 @@ function DF:SnapPointToPixelGrid(frame, pp)
     local l, b = frame:GetLeft(), frame:GetBottom()
     local _, physH = GetPhysicalScreenSize()
     if not (l and b and eff and eff > 0 and physH and physH > 0) then return end
-    local ppu = eff * physH / 768  -- physical pixels per UI unit
+    local ppu = eff * physH / 768
     local dx = (math.floor(l * ppu + 0.5) - l * ppu) / ppu
     local dy = (math.floor(b * ppu + 0.5) - b * ppu) / ppu
     if dx ~= 0 or dy ~= 0 then
@@ -445,11 +427,11 @@ function DF:SnapPointToPixelGrid(frame, pp)
     end
 end
 
--- Pixel-perfect SetSize helper
--- Only applies pixel snapping if pixelPerfect is enabled in the given db
--- Skips SetSize for secure header children during combat
+
+
+
 function DF:SetPixelPerfectSize(frame, width, height, db)
-    -- Skip for secure header children during combat (protected frame restriction)
+
     if frame.dfIsHeaderChild and InCombatLockdown() then
         return
     end
@@ -461,13 +443,13 @@ function DF:SetPixelPerfectSize(frame, width, height, db)
     end
 end
 
--- Register for UI scale change events to update pixel scale
+
 local pixelScaleFrame = CreateFrame("Frame")
 pixelScaleFrame:RegisterEvent("UI_SCALE_CHANGED")
 pixelScaleFrame:RegisterEvent("DISPLAY_SIZE_CHANGED")
 pixelScaleFrame:SetScript("OnEvent", function()
     DF:UpdatePixelScale()
-    -- Refresh all frames to apply new pixel scale
+
     if DF.initialized then
         if DF.UpdateAllFrames then
             DF:UpdateAllFrames()
@@ -477,14 +459,14 @@ pixelScaleFrame:SetScript("OnEvent", function()
         end
     end
 end)
--- Login settle net (own frame — the handler above full-refreshes on ANY of its
--- events, which we don't want per loading screen): UI_SCALE_CHANGED doesn't
--- always fire for the scale UIParent lands on during loading, so the first
--- builds can bake pixel-snapped values with a scale that's stale by the time
--- the world is up — and nothing restyled them (field-caught: aura icon borders
--- uneven after every reload, perfect after any settings toggle). Re-derive
--- shortly after entering world; UpdatePixelScale invalidates the aura layout
--- only when the value actually CHANGED, so the quiet case costs nothing.
+
+
+
+
+
+
+
+
 local pixelSettleFrame = CreateFrame("Frame")
 pixelSettleFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 pixelSettleFrame:SetScript("OnEvent", function()
@@ -493,35 +475,35 @@ pixelSettleFrame:SetScript("OnEvent", function()
     end
 end)
 
--- ============================================================
--- HELPER FUNCTIONS
--- ============================================================
 
--- External lookup table for raid frame status
--- WoW 12.0's SecureGroupHeader_Update (C code) clears custom Lua fields on child
--- frames during template processing. This table lives OUTSIDE the frame object,
--- so the secure template can't touch it.
+
+
+
+
+
+
+
 DF.raidFrameRegistry = DF.raidFrameRegistry or setmetatable({}, {__mode = "k"})
 
--- Register a frame as a raid frame (call from InitializeHeaderChild and FlatRaidFrames)
+
 function DF:RegisterRaidFrame(frame)
     if frame then
         self.raidFrameRegistry[frame] = true
-        frame.isRaidFrame = true  -- Also set the field (fast path if it sticks)
+        frame.isRaidFrame = true
     end
 end
 
--- Check if a frame is a raid frame (checks external registry first, then field)
+
 function DF:IsRaidFrame(frame)
     if not frame then return false end
     return frame.isRaidFrame or self.raidFrameRegistry[frame] or false
 end
 
--- Helper to get correct DB based on frame type
+
 function DF:GetFrameDB(frame)
-    -- Pinned frames with Hide Auras / Hide Status Icons carry an effective DB that
-    -- forces the relevant show flags off over the mode base — so every aura/icon
-    -- updater (which all read GetFrameDB(frame).<flag>) hides via its existing path.
+
+
+
     if frame and frame.dfPinnedEffDB then return frame.dfPinnedEffDB end
     if frame and DF:IsRaidFrame(frame) then
         return DF:GetRaidDB()
@@ -530,36 +512,35 @@ function DF:GetFrameDB(frame)
     end
 end
 
--- Returns true when the user has flipped the Text Designer
--- "Hide Legacy Text" toggle on for the frame's mode (party/raid).
--- Used by legacy text-widget update paths (nameText / healthText /
--- statusText / pet equivalents) to early-return-with-Hide so Phase C
--- live TD rendering can be tested without visual overlap.
+
+
+
+
 function DF:IsLegacyTextHidden(frame)
-    -- LEGACY-TEXT-CLEANUP (v4.4.x): Legacy name/health/status text is retired in
-    -- favour of the Text Designer. Every legacy text render path funnels through
-    -- this single gate (Frames/Bars.lua, Frames/Update.lua, Frames/Pets.lua,
-    -- TestMode/TestMode.lua), so returning true force-hides legacy text addon-wide
-    -- without touching each call site. The per-profile "Hide Legacy Text" toggle
-    -- and the legacy text settings pages are hidden from the UI. To temporarily
-    -- restore the old per-profile behaviour, return the commented expression below.
-    --
-    -- EXCEPTION: pet frames are not part of the Text Designer. Their name/health text
-    -- is driven by the legacy fontstrings with pet-specific settings (petNameFont,
-    -- petShowHealthText, petNameMaxLength, …), so they must keep it — otherwise pet
-    -- name/health text disappears entirely and those settings have no effect.
+
+
+
+
+
+
+
+
+
+
+
+
     if frame and frame.isPetFrame then return false end
     return true
-    -- local db = DF:GetFrameDB(frame)
-    -- return db and db.textDesigner and db.textDesigner.hideLegacyText or false
+
+
 end
 
--- Note: FormatNumber should only be used with known-accessible values
--- For secret values from Unit APIs, use SetFormattedText with %s directly
+
+
 function DF:FormatNumber(num)
     if not num then return "0" end
     
-    -- Use Blizzard's abbreviation if available (handles large numbers)
+
     if AbbreviateNumbers then
         return AbbreviateNumbers(num)
     elseif AbbreviateLargeNumbers then
@@ -570,23 +551,23 @@ function DF:FormatNumber(num)
 end
 
 
--- ============================================================
--- EXTERNAL ADDON API
--- Provides methods for other addons (like RG_Aliases) to hook
--- ============================================================
 
--- Get unit name - can be overridden by other addons (like RG_Aliases)
--- This is the primary hook point for nickname addons
+
+
+
+
+
+
 function DF:GetUnitName(unit)
     return UnitName(unit) or unit
 end
 
--- Display name used by our own frame rendering. DandersFrames' native nicknames
--- resolve FIRST here, so they stay authoritative on our frames even when another
--- nickname addon (e.g. NSRT) overwrites DF:GetUnitName. NK:HasPrecedence() gates
--- this: it returns false only when the user has explicitly chosen to let the
--- other addon win, in which case we fall through to DF:GetUnitName (which that
--- addon may own) and finally the raw name.
+
+
+
+
+
+
 function DF:GetFrameName(unit)
     local NK = DF.Nicknames
     if NK and NK.GetDisplayName then
@@ -595,14 +576,14 @@ function DF:GetFrameName(unit)
     return DF:GetUnitName(unit)
 end
 
--- Iterator for all compact unit frames (player, party, raid)
--- Accepts a callback function OR returns an iterator if no callback provided
--- Usage with callback: DF:IterateCompactFrames(function(frame) ... end)
--- Usage as iterator: for frame in DF:IterateCompactFrames() do ... end
+
+
+
+
 function DF:IterateCompactFrames(callback)
     local frames = {}
 
-    -- Arena first (IsInRaid()=true in arena, so must check before raid)
+
     if DF.IsInArena and DF:IsInArena() then
         if DF.IterateArenaFrames then
             DF:IterateArenaFrames(function(frame)
@@ -612,7 +593,7 @@ function DF:IterateCompactFrames(callback)
             end)
         end
     else
-        -- Add party frames (includes player via headers)
+
         if DF.IteratePartyFrames then
             DF:IteratePartyFrames(function(frame)
                 if frame then
@@ -621,7 +602,7 @@ function DF:IterateCompactFrames(callback)
             end)
         end
 
-        -- Add raid frames
+
         if DF.IterateRaidFrames then
             DF:IterateRaidFrames(function(frame)
                 if frame then
@@ -631,7 +612,7 @@ function DF:IterateCompactFrames(callback)
         end
     end
     
-    -- If callback provided, call it for each frame (RG_Aliases style)
+
     if callback and type(callback) == "function" then
         for _, frame in ipairs(frames) do
             callback(frame)
@@ -639,7 +620,7 @@ function DF:IterateCompactFrames(callback)
         return
     end
     
-    -- Otherwise return an iterator
+
     local i = 0
     return function()
         i = i + 1
@@ -647,11 +628,11 @@ function DF:IterateCompactFrames(callback)
     end
 end
 
--- Get all visible frames as a table (alternative to iterator)
+
 function DF:GetAllFrames()
     local frames = {}
 
-    -- Arena first (IsInRaid()=true in arena, so must check before raid)
+
     if DF.IsInArena and DF:IsInArena() then
         if DF.IterateArenaFrames then
             DF:IterateArenaFrames(function(frame)
@@ -663,7 +644,7 @@ function DF:GetAllFrames()
         return frames
     end
 
-    -- Add party frames (includes player via headers)
+
     if DF.IteratePartyFrames then
         DF:IteratePartyFrames(function(frame)
             if frame and frame:IsShown() then
@@ -672,7 +653,7 @@ function DF:GetAllFrames()
         end)
     end
 
-    -- Add raid frames
+
     if DF.IterateRaidFrames then
         DF:IterateRaidFrames(function(frame)
             if frame and frame:IsShown() then
@@ -684,42 +665,42 @@ function DF:GetAllFrames()
     return frames
 end
 
--- Get frame for a specific unit
+
 function DF:GetFrameForUnit(unit)
     if not unit then return nil end
 
     local foundFrame = nil
 
-    -- Arena first (IsInRaid()=true in arena, so must check before raid)
+
     if DF.IsInArena and DF:IsInArena() then
         if DF.IterateArenaFrames then
             DF:IterateArenaFrames(function(frame)
                 if frame and frame.unit == unit then
                     foundFrame = frame
-                    return true  -- Stop iteration
+                    return true
                 end
             end)
         end
         return foundFrame
     end
 
-    -- Check party frames (includes player)
+
     if DF.IteratePartyFrames then
         DF:IteratePartyFrames(function(frame)
             if frame and frame.unit == unit then
                 foundFrame = frame
-                return true  -- Stop iteration
+                return true
             end
         end)
         if foundFrame then return foundFrame end
     end
 
-    -- Check raid frames
+
     if DF.IterateRaidFrames then
         DF:IterateRaidFrames(function(frame)
             if frame and frame.unit == unit then
                 foundFrame = frame
-                return true  -- Stop iteration
+                return true
             end
         end)
     end
@@ -727,10 +708,10 @@ function DF:GetFrameForUnit(unit)
     return foundFrame
 end
 
--- ============================================================
--- ROLE ICON TEXTURE HELPER
--- Centralizes texture resolution for all role icon styles
--- ============================================================
+
+
+
+
 local ROLE_ICON_TEXTURES = {
     TANK = "Interface\\AddOns\\DandersFrames\\Media\\DF_Tank",
     HEALER = "Interface\\AddOns\\DandersFrames\\Media\\DF_Healer",
@@ -743,9 +724,9 @@ local BLIZZARD_ROLE_COORDS = {
     DAMAGER = {0.296875, 0.59375, 0.296875, 0.65},
 }
 
--- Modern micro role atlases — sharper than the legacy PORTRAITROLES texcoord
--- crop. Preferred when present; GetRoleIconTexture falls back to the legacy
--- texture below so older / edge-case clients still render.
+
+
+
 local BLIZZARD_ROLE_ATLAS = {
     TANK    = "UI-LFG-RoleIcon-Tank-Micro",
     HEALER  = "UI-LFG-RoleIcon-Healer-Micro",
@@ -761,11 +742,11 @@ function DF:GetRoleIconTexture(db, role)
         elseif role == "HEALER" then path = db.roleIconExternalHealer
         elseif role == "DAMAGER" then path = db.roleIconExternalDPS
         end
-        -- Fall back to DF Icons if path is empty
+
         if path and path ~= "" then
-            -- Strip everything before "Interface" (e.g. full filesystem paths)
+
             path = path:gsub("^.*[/\\]([Ii]nterface)", "%1")
-            -- Strip file extensions (.tga, .blp, .png) — WoW expects paths without them
+
             path = path:gsub("%.[tT][gG][aA]$", "")
             path = path:gsub("%.[bB][lL][pP]$", "")
             path = path:gsub("%.[pP][nN][gG]$", "")
@@ -777,31 +758,34 @@ function DF:GetRoleIconTexture(db, role)
     if style == "CUSTOM" then
         return ROLE_ICON_TEXTURES[role], 0, 1, 0, 1
     else
-        -- BLIZZARD — prefer the modern micro role atlas, fall back to the legacy
-        -- portrait-roles texture + texcoords when the atlas isn't available.
+
+
         local atlas = BLIZZARD_ROLE_ATLAS[role]
         if atlas and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
-            return atlas  -- atlas name, no texcoords
+            return atlas
         end
         local c = BLIZZARD_ROLE_COORDS[role]
-        -- Unknown/missing role (e.g. "NONE" or nil for a roleless unit): no icon.
-        -- Callers pass the result to SetIconTextureOrAtlas, which no-ops on nil.
-        -- Guard prevents indexing a nil coord table (a roleless test/raid unit
-        -- otherwise crashed GetRoleIconTexture).
+
+
+
+
         if not c then return nil end
         return "Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES", c[1], c[2], c[3], c[4]
     end
 end
 
--- Sets a texture region from EITHER a Blizzard atlas name or a texture file
--- path, preferring the atlas (sharper, modern) when the name resolves and
--- falling back to the file path otherwise. Mirrors oUF's approach so status
--- icons render crisply on current clients but never break on older ones.
---   value   : atlas name OR texture path
---   l,r,t,b : optional tex coords, applied only on the texture-file path
+
+
+
+
+
 function DF:SetIconTextureOrAtlas(region, value, l, r, t, b)
     if not region or not value then return end
     if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(value) then
+
+
+
+        region:SetTexCoord(0, 1, 0, 1)
         region:SetAtlas(value)
     else
         region:SetTexture(value)
@@ -813,10 +797,10 @@ function DF:SetIconTextureOrAtlas(region, value, l, r, t, b)
     end
 end
 
--- Legacy raid-frame status icon textures → their modern atlas equivalents.
--- The atlas versions (used by Blizzard's own raid frames) are sharper; we keep
--- the legacy path as the lookup key AND the fallback so nothing breaks if an
--- atlas is ever absent.
+
+
+
+
 local LEGACY_STATUS_ICON_ATLAS = {
     ["Interface\\RaidFrame\\ReadyCheck-Ready"]         = "UI-LFG-ReadyMark-Raid",
     ["Interface\\RaidFrame\\ReadyCheck-NotReady"]      = "UI-LFG-DeclineMark-Raid",
@@ -833,10 +817,10 @@ local LEGACY_STATUS_ICON_ATLAS = {
     ["Interface\\GroupFrame\\UI-Group-MainAssistIcon"] = "RaidFrame-Icon-MainAssist",
 }
 
--- Render a known legacy status-icon texture as its modern atlas (sharper),
--- falling back to the legacy file when the atlas isn't available. Owns the
--- texcoord state, so call sites must NOT add a trailing SetTexCoord — passing
--- the legacy path as the single source of truth is enough.
+
+
+
+
 function DF:SetUpgradedStatusIcon(region, legacyTexture)
     if not region or not legacyTexture then return end
     local atlas = LEGACY_STATUS_ICON_ATLAS[legacyTexture]
@@ -848,10 +832,10 @@ function DF:SetUpgradedStatusIcon(region, legacyTexture)
     end
 end
 
--- Icon-section header previews (options) register a refresher here. Hooked
--- frame-update functions call DF:RefreshIconPreviews so previews track live
--- setting changes (enable/text toggles). Each refresher self-guards on its
--- section being visible, so this is nearly free when options are closed.
+
+
+
+
 DF.iconPreviewRefreshers = {}
 function DF:RefreshIconPreviews()
     local list = self.iconPreviewRefreshers
@@ -859,15 +843,15 @@ function DF:RefreshIconPreviews()
     for i = 1, #list do list[i]() end
 end
 
--- Precomputed secure-header child attribute names: CHILD_ATTR[i] == "child"..i.
---
--- Header iteration is written as `header:GetAttribute("child" .. i)`, which is
--- fine once but not inside per-unit event handlers -- the pinned-frame lookup
--- alone rebuilds up to 80 of these strings on every UNIT_HEALTH, UNIT_POWER and
--- UNIT_AURA. Indexing a ready table is a hash lookup instead of a concat.
---
--- Only the hot scans use this. The ~80 cold sites (setup, options, one-off
--- sweeps) still concatenate, which reads better and costs nothing there.
+
+
+
+
+
+
+
+
+
 DF.CHILD_ATTR = {}
 for i = 1, 40 do
     DF.CHILD_ATTR[i] = "child" .. i

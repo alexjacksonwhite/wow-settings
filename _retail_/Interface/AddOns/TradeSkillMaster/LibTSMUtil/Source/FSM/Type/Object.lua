@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -9,9 +9,6 @@ local FSMObject = LibTSMUtil:DefineClassType("FSMObject")
 local FSMState = LibTSMUtil:IncludeClassType("FSMState")
 local TempTable = LibTSMUtil:Include("BaseType.TempTable")
 local Log = LibTSMUtil:Include("Util.Log")
-local private = {
-	eventTransitionHandlerCache = {},
-}
 
 
 
@@ -29,7 +26,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function FSMObject.__private:__init(name)
@@ -37,9 +34,10 @@ function FSMObject.__private:__init(name)
 	self._currentState = nil
 	self._context = nil
 	self._loggingDisabledCount = 0
-	self._stateObjs = {}
+	self._stateObjs = {} ---@type table<string,FSMState>
 	self._defaultEvents = {}
 	self._handlingEvent = nil
+	self._inTransition = false
 end
 
 
@@ -50,49 +48,26 @@ end
 
 ---Add an FSM state.
 ---@param stateObj FSMState The FSM state object to add
----@return FSMObject @The FSM object
+---@return self
 function FSMObject:AddState(stateObj)
 	assert(stateObj:__isa(FSMState))
-	local name = stateObj:_GetName()
+	local name = stateObj:_GetName() ---@diagnostic disable-line: invisible
 	assert(not self._stateObjs[name], "state already exists")
-	self._stateObjs[stateObj:_GetName()] = stateObj
+	self._stateObjs[name] = stateObj
 	return self
-end
-
----Add a default event handler.
----@param event string The event name
----@param handler function The default event handler
----@return FSM @The FSM object
-function FSMObject:AddDefaultEvent(event, handler)
-	assert(not self._defaultEvents[event], "event already exists")
-	self._defaultEvents[event] = handler
-	return self
-end
-
----Add a simple default event-based transition.
----@param event string The event name
----@param toState string The state to transition to
----@return FSMObject @The FSM object
-function FSMObject:AddDefaultEventTransition(event, toState)
-	if not private.eventTransitionHandlerCache[toState] then
-		private.eventTransitionHandlerCache[toState] = function(context, ...)
-			return toState, ...
-		end
-	end
-	return self:AddDefaultEvent(event, private.eventTransitionHandlerCache[toState])
 end
 
 ---Initialize the FSM.
 ---@param initialState string The name of the initial state
 ---@param context? table The FSM context table which gets passed to all state and event handlers
----@return FSMObject @The FSM object
+---@return self
 function FSMObject:Init(initialState, context)
 	assert(self._stateObjs[initialState], "invalid initial state")
 	self._currentState = initialState
 	self._context = context or {}
 	-- validate all the transitions
 	for name, obj in pairs(self._stateObjs) do
-		for _, toState in obj:_ToStateIterator() do
+		for toState in obj:_ToStateIterator() do ---@diagnostic disable-line: invisible
 			assert(self._stateObjs[toState], format("toState doesn't exist (%s -> %s)", name, toState))
 		end
 	end
@@ -102,7 +77,7 @@ end
 ---Process an event.
 ---@param event string The name of the event
 ---@param ... any Additional arguments to pass to the handler function
----@return FSMObject @The FSM object
+---@return self
 function FSMObject:ProcessEvent(event, ...)
 	assert(self._currentState, "FSM not initialized")
 	if self._handlingEvent then
@@ -124,8 +99,8 @@ function FSMObject:ProcessEvent(event, ...)
 	end
 	self._handlingEvent = event
 	local currentStateObj = self._stateObjs[self._currentState]
-	if currentStateObj:_HasEventHandler(event) then
-		self:_Transition(TempTable.Acquire(currentStateObj:_ProcessEvent(event, self._context, ...)))
+	if currentStateObj:_HasEventHandler(event) then ---@diagnostic disable-line: invisible
+		self:_Transition(TempTable.Acquire(currentStateObj:_ProcessEvent(event, self._context, ...))) ---@diagnostic disable-line: invisible
 	elseif self._defaultEvents[event] then
 		self:_Transition(TempTable.Acquire(self._defaultEvents[event](self._context, ...)))
 	end
@@ -135,7 +110,7 @@ end
 
 ---Enable or disable event and state transition logs (can be called recursively).
 ---@param enabled boolean Whether or not logging should be enabled
----@return FSMObject @The FSM object
+---@return self
 function FSMObject:SetLoggingEnabled(enabled)
 	self._loggingDisabledCount = self._loggingDisabledCount + (enabled and -1 or 1)
 	assert(self._loggingDisabledCount >= 0)
@@ -156,17 +131,18 @@ function FSMObject.__private:_Transition(eventResult)
 		local toState = tremove(result, 1)
 		local toStateObj = self._stateObjs[toState]
 		if self._loggingDisabledCount == 0 then
-			Log.RaiseStackLevel()
-			Log.RaiseStackLevel()
+			Log.RaiseStackLevel(2)
 			Log.Info("[%s] %s -> %s", self._name, self._currentState, toState)
-			Log.LowerStackLevel()
-			Log.LowerStackLevel()
+			Log.LowerStackLevel(2)
 		end
-		assert(toStateObj and currentStateObj:_IsTransitionValid(toState), "invalid transition")
+		if not toStateObj or not currentStateObj:_IsTransitionValid(toState) then ---@diagnostic disable-line: invisible
+			TempTable.Release(result)
+			error("Invalid transition")
+		end
 		self._inTransition = true
-		currentStateObj:_Exit(self._context)
+		currentStateObj:_Exit(self._context) ---@diagnostic disable-line: invisible
 		self._currentState = toState
-		result = TempTable.Acquire(toStateObj:_Enter(self._context, TempTable.UnpackAndRelease(result)))
+		result = TempTable.Acquire(toStateObj:_Enter(self._context, TempTable.UnpackAndRelease(result))) ---@diagnostic disable-line: invisible
 		self._inTransition = false
 	end
 	TempTable.Release(result)

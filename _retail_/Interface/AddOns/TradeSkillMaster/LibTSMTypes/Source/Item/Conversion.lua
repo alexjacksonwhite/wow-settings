@@ -25,12 +25,22 @@ Conversion.METHOD = EnumType.New("ITEM_CONVERSION_METHOD", {
 Conversion.DISENCHANT_ITEM_CLASSES = DisenchantData.ITEM_CLASSES
 local private = {
 	disenchantData = nil,
-	data = {},
+	data = {}, ---@type table<string,table<string,Conversion.Info>>
 	sourceItemCache = {},
 	skippedConversions = {},
 }
 local MAX_CONVERSION_DEPTH = 3
-local EMPTY_CONVERSION = newproxy()
+local EMPTY_CONVERSION = newproxy(false)
+
+---@class Conversion.Info
+---@field method EnumValue
+---@field rate number
+---@field amount number?
+---@field minAmount number?
+---@field maxAmount number?
+---@field targetQuality number?
+---@field sourceQuality number?
+---@field skillRequired number?
 
 
 
@@ -69,8 +79,8 @@ end)
 -- ============================================================================
 
 function Conversion.AddCraft(targetItemString, sourceItemString, rate)
-	targetItemString = ItemString.GetBase(targetItemString)
-	sourceItemString = ItemString.GetBase(sourceItemString)
+	targetItemString = ItemString.GetBaseFast(targetItemString)
+	sourceItemString = ItemString.GetBaseFast(sourceItemString)
 	private.Add(targetItemString, sourceItemString, Conversion.METHOD.CRAFT, rate)
 end
 
@@ -78,11 +88,13 @@ function Conversion.TargetItemIterator()
 	return private.TargetItemIteratorHelper, private.data
 end
 
+---@return fun(): string, number, number?, number?, number?, number?, number?, number?, EnumValue @Iterator with fields: `sourceItemString`, `rate`, `amount`, `minAmount`, `maxAmount`, `targetQuality`, `sourceQuality`, `skillRequired`, `method`
+---@return table context
 function Conversion.TargetItemsByMethodIterator(sourceItemString, method)
 	local context = TempTable.Acquire()
 	context.sourceItemString = sourceItemString
 	context.method = method
-	return private.TargetItemsByMethodIteratorHelper, context, nil
+	return private.TargetItemsByMethodIteratorHelper, context
 end
 
 function Conversion.GetSourceItems(targetItemString)
@@ -154,7 +166,7 @@ function private.Add(targetItemString, sourceItemString, method, rate, amount, m
 		maxAmount = maxAmount,
 		targetQuality = targetQuality,
 		sourceQuality = sourceQuality,
-		skillRequired = skillRequired
+		skillRequired = skillRequired,
 	}
 	wipe(private.sourceItemCache)
 end
@@ -173,10 +185,11 @@ function private.GetSourceItemsHelper(targetItemString, result, depthLookup, cur
 	end
 end
 
+---@param index string
 function private.TargetItemsByMethodIteratorHelper(context, index)
 	while true do
 		index = next(private.data, index)
-		local items = private.data[index]
+		local items = private.data[index] ---@diagnostic disable-line: nil-index
 		if not items then
 			TempTable.Release(context)
 			return
@@ -188,6 +201,7 @@ function private.TargetItemsByMethodIteratorHelper(context, index)
 	end
 end
 
+---@param index string
 function private.SourceItemsByMethodIteratorHelper(context, index)
 	if not private.data[context.targetItemString] then
 		TempTable.Release(context)
@@ -195,7 +209,7 @@ function private.SourceItemsByMethodIteratorHelper(context, index)
 	end
 	while true do
 		index = next(private.data[context.targetItemString], index)
-		local info = private.data[context.targetItemString][index]
+		local info = private.data[context.targetItemString][index] ---@diagnostic disable-line: nil-index
 		if not info then
 			TempTable.Release(context)
 			return

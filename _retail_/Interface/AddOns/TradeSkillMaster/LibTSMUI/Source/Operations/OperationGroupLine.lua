@@ -6,12 +6,11 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local Group = LibTSMUI:From("LibTSMTypes"):Include("Group")
 local GroupOperation = LibTSMUI:From("LibTSMTypes"):Include("GroupOperation")
-local UIManager = LibTSMUI:From("LibTSMUtil"):IncludeClassType("UIManager")
-local private = {}
 
 
 
@@ -19,11 +18,11 @@ local private = {}
 -- Element Definition
 -- ============================================================================
 
-local OperationGroupLine = UIElements.Define("OperationGroupLine", "Frame")
-OperationGroupLine:_ExtendStateSchema()
-	:AddOptionalStringField("groupPath")
-	:AddOptionalStringField("operationType")
-	:AddOptionalStringField("operationName")
+local OperationGroupLine = ComponentRegistry.Define("OperationGroupLine", "BaseFrame")
+OperationGroupLine._STATE_SCHEMA = OperationGroupLine._STATE_SCHEMA:Extend("OperationGroupLineState")
+	:AddDeferredStringField("groupPath")
+	:AddDeferredStringField("operationType")
+	:AddDeferredStringField("operationName")
 	:Commit()
 OperationGroupLine:_AddActionScripts("OnViewGroup", "OnRemoved")
 
@@ -33,50 +32,43 @@ OperationGroupLine:_AddActionScripts("OnViewGroup", "OnRemoved")
 -- Public Class Methods
 -- ============================================================================
 
-function OperationGroupLine:__init(frame)
-	self.__super:__init(frame)
-	self._childManager = UIManager.Create("OPERATION_GROUP_LINE", self._state, self:__closure("_ActionHandler"))
+function OperationGroupLine:__init()
+	self.__super:__init()
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 end
 
 function OperationGroupLine:Acquire()
 	self.__super:Acquire()
 	self:SetLayout("HORIZONTAL")
-	self._state:SetAutoStorePaused(true)
-	self:AddChild(UIElements.New("Text", "text")
-		:SetWidth("AUTO")
-		:SetFont("BODY_BODY2")
-		:SetTextColorPublisher(self._state:PublisherForKeyChange("groupPath")
-			:IgnoreNil()
-			:MapWithFunction(Group.GetLevel)
-			:MapWithFunction(Theme.GetGroupColorKey)
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddChild(UIElements.New("Text", "text")
+			:SetWidth("AUTO")
+			:SetFont("BODY_SMALL")
+			:SetTextColor(self._state:Publisher("groupPath"):IgnoreNil():Map(Group.GetLevel):Map(Theme.GetGroupColorKey))
+			:SetText(self._state:Publisher(format([[groupPath ~= "%s" and groupPath or nil]], Group.GetRootPath())):MapNonNil(Group.GetName):CoalesceNil(L["Base Group"]))
 		)
-		:SetTextPublisher(self._state:PublisherForKeyChange("groupPath")
-			:IgnoreNil()
-			:MapWithFunction(private.GroupPathToName)
+		self:AddChild(UIElements.New("BaseButton", "viewBtn")
+			:SetMargin(2, 2, 0, 0)
+			:SetBackgroundAndSize("iconPack.14x14/Groups")
+			:SetManager(self._childManager)
+			:SetAction("OnClick", "ACTION_VIEW_GROUP")
+			:SetTooltip(L["Open this group."], true)
 		)
-	)
-	self:AddChild(UIElements.New("Button", "viewBtn")
-		:SetMargin(2, 2, 0, 0)
-		:SetBackgroundAndSize("iconPack.14x14/Groups")
-		:SetManager(self._childManager)
-		:SetAction("OnClick", "ACTION_VIEW_GROUP")
-		:SetTooltip(L["Open this group."], "__parent")
-	)
-	self:AddChild(UIElements.New("Button", "removeBtn")
-		:SetBackgroundAndSize("iconPack.14x14/Close/Default")
-		:SetManager(self._childManager)
-		:SetAction("OnClick", "ACTION_REMOVE_GROUP")
-		:SetTooltip(L["Remove this operation from the group."], "__parent")
-	)
-	self:AddChild(UIElements.New("Spacer", "spacer"))
-	self._state:SetAutoStorePaused(false)
+		self:AddChild(UIElements.New("BaseButton", "removeBtn")
+			:SetBackgroundAndSize("iconPack.14x14/Close/Default")
+			:SetManager(self._childManager)
+			:SetAction("OnClick", "ACTION_REMOVE_GROUP")
+			:SetTooltip(L["Remove this operation from the group."], true)
+		)
+		self:AddChild(UIElements.New("Spacer", "spacer"))
+	end
 end
 
 ---Sets the group and operation info.
 ---@param groupPath string The group path
 ---@param operationType string The type of the operation
 ---@param operationName string The name of the operation
----@return OperationGroupLine
+---@return self
 function OperationGroupLine:SetGroupAndOperation(groupPath, operationType, operationName)
 	self._state.groupPath = groupPath
 	self._state.operationType = operationType
@@ -90,7 +82,8 @@ end
 -- Private Class Methods
 -- ============================================================================
 
-function OperationGroupLine.__private:_ActionHandler(manager, state, action, ...)
+---@param state OperationGroupLineState
+function OperationGroupLine.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		self:_SendActionScript("OnViewGroup", state.groupPath)
 	elseif action == "ACTION_REMOVE_GROUP" then
@@ -99,14 +92,4 @@ function OperationGroupLine.__private:_ActionHandler(manager, state, action, ...
 	else
 		error("Unknown action: "..tostring(action))
 	end
-end
-
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.GroupPathToName(groupPath)
-	return groupPath == Group.GetRootPath() and L["Base Group"] or Group.GetName(groupPath)
 end

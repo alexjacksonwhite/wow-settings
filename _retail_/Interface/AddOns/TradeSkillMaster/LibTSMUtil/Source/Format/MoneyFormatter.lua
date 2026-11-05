@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -21,7 +21,7 @@ MoneyFormatter.COPPER_HANDLING = EnumType.New("MONEY_COPPER_HANDLING", {
 	REMOVE = EnumType.NewValue(),
 })
 local private = {
-	largeNumberSeperator = ","
+	largeNumberSeparator = ","
 }
 ---@class MoneyFormatTokens
 ---@field gold string
@@ -65,16 +65,16 @@ function MoneyFormatter.__static.New()
 	return MoneyFormatter()
 end
 
----Sets the large number seperator.
+---Sets the large number separator.
 ---@param value string The string value
-function MoneyFormatter.__static.SetLargeNumberSeperator(value)
-	private.largeNumberSeperator = value
+function MoneyFormatter.__static.SetLargeNumberSeparator(value)
+	private.largeNumberSeparator = value
 end
 
----Gets the large number seperator.
+---Gets the large number separator.
 ---@return string
-function MoneyFormatter.__static.GetLargeNumberSeperator()
-	return private.largeNumberSeperator
+function MoneyFormatter.__static.GetLargeNumberSeparator()
+	return private.largeNumberSeparator
 end
 
 ---Returns the colored copper indicator text.
@@ -105,14 +105,14 @@ function MoneyFormatter.__static.FromString(value)
 	value = gsub(gsub(strtrim(value), "|c[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]", ""), "|r", "")
 
 	-- Remove any separators
-	value = gsub(value, String.Escape(private.largeNumberSeperator), "")
+	value = gsub(value, String.Escape(private.largeNumberSeparator), "")
 
 	-- Extract gold/silver/copper values
 	local gold = tonumber(strmatch(value, "([0-9]+)g"))
 	local silver = tonumber(strmatch(value, "([0-9]+)s"))
 	local copper = tonumber(strmatch(value, "([0-9]+)c"))
 	if not gold and not silver and not copper then
-		return
+		return nil
 	end
 	gold = gold or 0
 	silver = silver or 0
@@ -124,7 +124,7 @@ function MoneyFormatter.__static.FromString(value)
 	testValue = gsub(testValue, "[0-9]+s", "", 1)
 	testValue = gsub(testValue, "[0-9]+c", "", 1)
 	if strtrim(testValue) ~= "" then
-		return
+		return nil
 	end
 
 	return gold * COPPER_PER_GOLD + silver * COPPER_PER_SILVER + copper
@@ -133,7 +133,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function MoneyFormatter.__private:__init()
@@ -151,26 +151,27 @@ end
 -- ============================================================================
 
 ---Sets the format.
----@param format MoneyFormatter.FORMAT The format to use
----@return MoneyFormatter
+---@param format EnumValue The format to use
+---@return self
 function MoneyFormatter:SetFormat(format)
+	assert(MoneyFormatter.FORMAT:HasValue(format))
 	self._tokens = TOKENS[format]
 	assert(self._tokens)
 	return self
 end
 
 ---Changes how copper is handled.
----@param handling MoneyFormatter.COPPER_HANDLING How to handle copper
----@return MoneyFormatter
+---@param handling EnumValue How to handle copper
+---@return self
 function MoneyFormatter:SetCopperHandling(handling)
-	assert(EnumType.IsValue(handling, MoneyFormatter.COPPER_HANDLING))
+	assert(MoneyFormatter.COPPER_HANDLING:HasValue(handling))
 	self._copperHandling = handling
 	return self
 end
 
 ---Sets a color prefix to use for the text components.
 ---@param colorPrefix? string The color prefix string or nil to remove coloring
----@return MoneyFormatter
+---@return self
 function MoneyFormatter:SetColor(colorPrefix)
 	assert(colorPrefix == nil or (type(colorPrefix) == "string" and #colorPrefix == 10))
 	self._color = colorPrefix
@@ -179,7 +180,7 @@ end
 
 ---Sets whether or not trailing 0 values should be trimmed.
 ---@param enabled boolean Whether or not trimming should be enabled
----@return MoneyFormatter
+---@return self
 function MoneyFormatter:SetTrimEnabled(enabled)
 	assert(type(enabled) == "boolean")
 	self._trim = enabled
@@ -187,13 +188,10 @@ function MoneyFormatter:SetTrimEnabled(enabled)
 end
 
 ---Converts a money value to a string.
----@param value number|string The value in copper
----@return string?
+---@param value number The value in copper
+---@return string
 function MoneyFormatter:ToString(value)
-	value = tonumber(value)
-	if not value then
-		return nil
-	end
+	assert(type(value) == "number")
 	assert(#self._partsTemp == 0)
 
 	-- Shortcut for zero
@@ -249,7 +247,7 @@ function MoneyFormatter.__private:_FormatNumber(num)
 		num = tostring(num)
 		local result = ""
 		for i = 4, #num, 3 do
-			result = private.largeNumberSeperator..strsub(num, -(i - 1), -(i - 3))..result
+			result = private.largeNumberSeparator..strsub(num, -(i - 1), -(i - 3))..result
 		end
 		result = strsub(num, 1, (#num % 3 == 0) and 3 or (#num % 3))..result
 		num = result

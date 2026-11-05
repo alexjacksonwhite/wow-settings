@@ -6,15 +6,16 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local Analytics = LibTSMUI:From("LibTSMUtil"):Include("Util.Analytics")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local DragContext = LibTSMUI:Include("Util.DragContext")
+local UIElements = LibTSMUI:Include("UIElements")
 local String = LibTSMUI:From("LibTSMUtil"):Include("Lua.String")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local ChatMessage = LibTSMUI:From("LibTSMService"):Include("UI.ChatMessage")
 local Group = LibTSMUI:From("LibTSMTypes"):Include("Group")
 local GroupOperation = LibTSMUI:From("LibTSMTypes"):Include("GroupOperation")
-local DragContext = LibTSMUI:Include("Util.DragContext")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
+local ChatMessage = LibTSMUI:From("LibTSMService"):Include("UI.ChatMessage")
+local Analytics = LibTSMUI:From("LibTSMService"):Include("Util.Analytics")
 local DRAG_SCROLL_SPEED_FACTOR = 12
 local MOVE_FRAME_PADDING = 8
 local ADD_TEXTURE = "iconPack.14x14/Add/Circle"
@@ -27,9 +28,11 @@ local ICON_SPACING = 4
 -- Element Definition
 -- ============================================================================
 
-local ManagementGroupTree = UIElements.Define("ManagementGroupTree", "GroupTree")
-ManagementGroupTree:_ExtendStateSchema()
+local ManagementGroupTree = ComponentRegistry.Define("ManagementGroupTree", "GroupTree")
+ManagementGroupTree._STATE_SCHEMA = ManagementGroupTree._STATE_SCHEMA:Extend("ManagementGroupTreeState")
+	:AddDeferredUIElementField("moveText", "Text")
 	:Commit()
+ManagementGroupTree:_AddActionScripts("OnGroupSelected", "OnAddGroup", "OnDragReceived")
 
 
 
@@ -40,29 +43,27 @@ ManagementGroupTree:_ExtendStateSchema()
 function ManagementGroupTree:__init()
 	self.__super:__init()
 
-	self._moveFrame = nil
+	self._moveFrame = nil ---@type BaseFrame!
 	self._dragButton = nil
 	self._dragGroupPath = nil
-	self._selectedGroup = nil
-	self._onGroupSelectedHandler = nil
-	self._onNewGroupHandler = nil
-	self._onDragRecievedHandler = nil
+	self._selectedGroup = nil ---@type string!
 	self._scrollAmount = 0
 end
 
 function ManagementGroupTree:Acquire()
-	self._moveFrame = UIElements.New("Frame", self._id.."_MoveFrame")
+	self._moveFrame = UIElements.New("BaseFrame", self._id.."_MoveFrame")
 		:SetLayout("VERTICAL")
 		:SetHeight(20)
 		:SetStrata("TOOLTIP")
-		:SetRoundedBackgroundColor("PRIMARY_BG_ALT")
-		:SetBorderColor("INDICATOR")
+		:SetRoundedBackgroundColor("container/low")
+		:SetBorderColor("accent/main")
 		:SetContext(self)
 		:AddChild(UIElements.New("Text", "text")
-			:SetFont("BODY_BODY3")
+			:SetFont("BODY_XSMALL")
 			:SetJustifyH("CENTER")
+			:BindElement(self._state, "moveText")
 		)
-	self._moveFrame:SetParent(self:_GetBaseFrame())
+	self._moveFrame:SetParent(self._frame)
 	self._moveFrame:Hide()
 	self._moveFrame:SetScript("OnShow", self:__closure("_HandleMoveFrameShow"))
 	self._moveFrame:SetScript("OnUpdate", self:__closure("_HandleMoveFrameUpdate"))
@@ -72,9 +73,6 @@ end
 
 function ManagementGroupTree:Release()
 	self._selectedGroup = nil
-	self._onGroupSelectedHandler = nil
-	self._onNewGroupHandler = nil
-	self._onDragRecievedHandler = nil
 	self._moveFrame:Release()
 	self._moveFrame = nil
 	self._dragButton = nil
@@ -84,20 +82,18 @@ end
 
 ---Sets the selected group.
 ---@param groupPath string The selected group's path
----@param redraw boolean Whether or not to redraw the management group tree
----@return ManagementGroupTree
+---@param redraw? boolean Whether or not to redraw the management group tree
+---@return self
 function ManagementGroupTree:SetSelectedGroup(groupPath, redraw)
 	if groupPath == self._selectedGroup then
-		return
+		return self
 	end
 	local prevSelectedGroup = self._selectedGroup
 	self._selectedGroup = groupPath
 
-	if groupPath then
-		local row = self:_GetRowForGroupPath(groupPath)
-		if row then
-			self:_DrawSelectedState(row)
-		end
+	local row = self:_GetRowForGroupPath(groupPath)
+	if row then
+		self:_DrawSelectedState(row)
 	end
 	if prevSelectedGroup then
 		local prevRow = self:_GetRowForGroupPath(prevSelectedGroup)
@@ -107,9 +103,7 @@ function ManagementGroupTree:SetSelectedGroup(groupPath, redraw)
 	end
 
 	self._selectedGroup = groupPath
-	if self._onGroupSelectedHandler then
-		self:_onGroupSelectedHandler(groupPath)
-	end
+	self:_SendActionScript("OnGroupSelected", groupPath)
 
 	if redraw then
 		-- Make sure this group is visible (its parent is expanded)
@@ -131,27 +125,7 @@ function ManagementGroupTree:SetSelectedGroup(groupPath, redraw)
 		end
 		self:_ScrollToRow(Table.KeyByValue(self._groupPath, groupPath))
 	end
-	if self._onGroupSelectedHandler then
-		self:_onGroupSelectedHandler(groupPath)
-	end
-	return self
-end
-
----Registers a script handler.
----@param script string The script to register for (supported scripts: `OnGroupSelected`)
----@param handler function The script handler which will be called with the management group tree object followed by
--- any arguments to the script
----@return ManagementGroupTree
-function ManagementGroupTree:SetScript(script, handler)
-	if script == "OnGroupSelected" then
-		self._onGroupSelectedHandler = handler
-	elseif script == "OnNewGroup" then
-		self._onNewGroupHandler = handler
-	elseif script == "OnDragRecieved" then
-		self._onDragRecievedHandler = handler
-	else
-		error("Unknown ManagementGroupTree script: "..tostring(script))
-	end
+	self:_SendActionScript("OnGroupSelected", groupPath)
 	return self
 end
 
@@ -270,9 +244,7 @@ function ManagementGroupTree.__protected:_HandleRowClick(row, mouseButton)
 	end
 
 	self._selectedGroup = groupPath
-	if self._onGroupSelectedHandler then
-		self:_onGroupSelectedHandler(groupPath)
-	end
+	self:_SendActionScript("OnGroupSelected", groupPath)
 end
 
 function ManagementGroupTree.__private:_HandleAddClick(groupPath)
@@ -287,9 +259,7 @@ function ManagementGroupTree.__private:_HandleAddClick(groupPath)
 	GroupOperation.CreateGroup(newGroupPath)
 	Analytics.Action("CREATED_GROUP", newGroupPath)
 	self:SetSelectedGroup(newGroupPath, true)
-	if self._onNewGroupHandler then
-		self:_onNewGroupHandler()
-	end
+	self:_SendActionScript("OnAddGroup")
 end
 
 function ManagementGroupTree.__private:_HandleDeleteClick(groupPath)
@@ -314,13 +284,13 @@ function ManagementGroupTree.__private:_HandleDragStart(row, mouseButton)
 	self._dragButton = mouseButton
 	self._dragGroupPath = groupPath
 	self._moveFrame:Show()
-	self._moveFrame:SetHeight(self._rowHeight)
-	local moveFrameText = self._moveFrame:GetElement("text")
-	moveFrameText:SetTextColor(Theme.GetGroupColorKey(Group.GetLevel(groupPath)))
-	moveFrameText:SetText(Group.GetName(groupPath))
-	moveFrameText:SetWidth(1000)
-	moveFrameText:Draw()
-	self._moveFrame:SetWidth(moveFrameText:GetStringWidth() + MOVE_FRAME_PADDING * 2)
+	self._moveFrame:SetHeight(self.ROW_HEIGHT)
+	self._state.moveText
+		:SetTextColor(Theme.GetGroupColorKey(Group.GetLevel(groupPath)))
+		:SetText(Group.GetName(groupPath))
+		:SetWidth(1000)
+		:Draw()
+	self._moveFrame:SetWidth(self._state.moveText:GetStringWidth() + MOVE_FRAME_PADDING * 2)
 	self._moveFrame:Draw()
 end
 
@@ -348,8 +318,8 @@ function ManagementGroupTree.__private:_HandleDragReceived(row)
 		self:SetSelectedGroup(newPath, true)
 	else
 		local context = DragContext.Get()
-		if self._onDragRecievedHandler and context then
-			self:_onDragRecievedHandler(context, self._groupPath[row:GetDataIndex()])
+		if context then
+			self:_SendActionScript("OnDragReceived", context, self._groupPath[row:GetDataIndex()])
 		end
 	end
 end
@@ -367,15 +337,16 @@ function ManagementGroupTree.__private:_HandleMoveFrameUpdate()
 		return
 	end
 
-	local uiScale = self._moveFrame:_GetBaseFrame():GetEffectiveScale()
+	-- TODO: Fix the private _frame access
+	local uiScale = self._moveFrame._frame:GetEffectiveScale() ---@diagnostic disable-line: invisible
 	local x, y = GetCursorPosition()
 	x = x / uiScale
 	y = y / uiScale
-	self._moveFrame:_GetBaseFrame():SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+	self._moveFrame._frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y) ---@diagnostic disable-line: invisible
 
 	-- Figure out if we're above or below the frame for scrolling while dragging
-	local top = self:_GetBaseFrame():GetTop()
-	local bottom = self:_GetBaseFrame():GetBottom()
+	local top = self._frame:GetTop()
+	local bottom = self._frame:GetBottom()
 	if y > top then
 		self._scrollAmount = top - y
 	elseif y < bottom then

@@ -31,7 +31,7 @@ end
 ---@return table
 function TextureAtlas.ExtractFileInfo(key)
 	local fileInfo, coord, colorKey, flip = private.SplitTexturePath(key)
-	assert(not colorKey and not flip)
+	assert(not colorKey and not flip and fileInfo and coord)
 	return {
 		texture = fileInfo.path,
 		coord = { private.GetTexCoord(fileInfo, coord) },
@@ -48,7 +48,7 @@ end
 
 ---Gets the color key component of a texture key.
 ---@param key string The texture key
----@return ThemeColorKey
+---@return ThemeColorKey?
 function TextureAtlas.GetColorKey(key)
 	local fileInfo, _, colorKey = private.SplitTexturePath(key)
 	assert(fileInfo)
@@ -76,19 +76,12 @@ function TextureAtlas.GetWidth(key)
 	return width
 end
 
----Gets the height of a texture.
----@param key string The texture key
----@return number
-function TextureAtlas.GetHeight(key)
-	local _, height = TextureAtlas.GetSize(key)
-	return height
-end
-
 ---Sets the visible texture of a texture widget.
 ---@param texture Texture The texture widget
 ---@param key string The texture key
 function TextureAtlas.SetTexture(texture, key)
 	local fileInfo, coord, colorKey, flip = private.SplitTexturePath(key)
+	assert(fileInfo and coord)
 	texture:SetTexture(fileInfo.path)
 	texture:SetTexCoord(private.GetTexCoord(fileInfo, coord, flip))
 	if colorKey then
@@ -105,36 +98,6 @@ function TextureAtlas.SetSize(texture, key)
 	local width, height = TextureAtlas.GetSize(key)
 	texture:SetWidth(width)
 	texture:SetHeight(height)
-end
-
----Sets the widget of a texture widget to match a texture key.
----@param texture Texture The texture widget
----@param key string The texture key
-function TextureAtlas.SetWidth(texture, key)
-	texture:SetWidth(TextureAtlas.GetWidth(key))
-end
-
----Sets the height of a texture widget to match a texture key.
----@param texture Texture The texture widget
----@param key string The texture key
-function TextureAtlas.SetHeight(texture, key)
-	texture:SetHeight(TextureAtlas.GetHeight(key))
-end
-
----Sets the visible texture and width of a texture widget to match a texture key.
----@param texture Texture The texture widget
----@param key string The texture key
-function TextureAtlas.SetTextureAndWidth(texture, key)
-	TextureAtlas.SetTexture(texture, key)
-	TextureAtlas.SetWidth(texture, key)
-end
-
----Sets the visible texture and height of a texture widget to match a texture key.
----@param texture Texture The texture widget
----@param key string The texture key
-function TextureAtlas.SetTextureAndHeight(texture, key)
-	TextureAtlas.SetTexture(texture, key)
-	TextureAtlas.SetHeight(texture, key)
 end
 
 ---Sets the visible texture and size of a texture widget to match a texture key.
@@ -163,17 +126,17 @@ end
 
 ---Creates a colored texture key.
 ---@param key string The texture key to add the color to
----@param colorKey ThemeColorKey The theme color key
+---@param colorKey ThemeColorKey|string The theme color key
 ---@return string
 function TextureAtlas.GetColoredKey(key, colorKey)
 	local fileInfo, _, existingColor = private.SplitTexturePath(key)
 	assert(fileInfo and not existingColor)
 	local color = Theme.GetColor(colorKey)
-	assert(color and not color:Equals(Theme.GetColor("TRANSPARENT")))
+	assert(color ~= Theme.GetColor("TRANSPARENT"))
 	return key.."#"..colorKey
 end
 
----Crestes a vertically flipped texture key.
+---Creates a vertically flipped texture key.
 ---@param key string The texture key to flip
 ---@return string
 function TextureAtlas.GetFlippedVerticallyKey(key)
@@ -182,7 +145,7 @@ function TextureAtlas.GetFlippedVerticallyKey(key)
 	return key.."@v"
 end
 
----Crestes a horizontally flipped texture key.
+---Creates a horizontally flipped texture key.
 ---@param key string The texture key to flip
 ---@return string
 function TextureAtlas.GetFlippedHorizontallyKey(key)
@@ -198,13 +161,13 @@ end
 -- ============================================================================
 
 function private.SplitTexturePath(key)
-	local file, entry, colorKey, flip, colorKey2 = strmatch(key, "^([^%.]+)%.([^#@]+)(#?[0-9a-fA-Z_%+%-]*)@?([hv]?)(#?[0-9a-fA-Z_%+%-]*)$")
+	local file, entry, colorKey, flip, colorKey2 = strmatch(key, "^([^%.]+)%.([^#@]+)(#?[%w_/%%%+%-]*)@?([hv]?)(#?[%w_/%%%+%-]*)$")
 	colorKey = (colorKey ~= "" and colorKey) or (colorKey2 ~= "" and colorKey2) or nil
 	flip = flip ~= "" and flip or nil
 	local fileInfo = file and private.files[file]
-	-- remove the leading '#' from theme color keys
+	-- Remove the leading '#' from theme color keys
 	colorKey = colorKey and strsub(colorKey, 2) or nil
-	return fileInfo, fileInfo and fileInfo.coord[entry], colorKey, flip
+	return fileInfo, fileInfo and entry and fileInfo.coord[entry], colorKey, flip
 end
 
 function private.GetTexCoord(fileInfo, coord, flip, nonNormalized)

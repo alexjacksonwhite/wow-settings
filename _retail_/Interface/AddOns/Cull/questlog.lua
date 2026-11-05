@@ -21,14 +21,13 @@ local function GetStandardQuestCount()
   return count
 end
 
-local function CheckQuestLogCapacity()
+local function CheckQuestLogCapacity(threshold)
   local count = GetStandardQuestCount()
   local max = C_QuestLog.GetMaxNumQuestsCanAccept()
   local remaining = max - count
-  if remaining <= SLOTS_REMAINING_WARNING then
+  if remaining <= (threshold or SLOTS_REMAINING_WARNING) then
     local color = remaining <= 0 and "|cffff0000" or "|cffffcc00"
-    local label = remaining <= 0 and "FULL" or "almost full"
-    print(color .. "[Cull] Quest log " .. label .. ": " .. count .. "/" .. max .. " (" .. remaining .. " remaining)|r")
+    CullPrint("Quests: " .. count .. "/" .. max, color)
   end
 end
 
@@ -43,6 +42,11 @@ ev:SetScript("OnEvent", function(_, event)
     CheckQuestLogCapacity()
   end
 end)
+
+-- A full log rejects the accept server side, so QUEST_ACCEPTED never fires.
+if AcceptQuest then
+  hooksecurefunc("AcceptQuest", function() CheckQuestLogCapacity(0) end)
+end
 
 -- Slash command: /cull questlog — dumps all quest data to SavedVariables
 SLASH_CULLQUEST1 = "/cullquest"
@@ -78,7 +82,7 @@ SlashCmdList["CULLQUEST"] = function()
     end
   end
   CullQuestDump = quests
-  print("[Cull] Dumped " .. #quests .. " quests to SavedVariables. /reload to flush.")
+  CullPrint("Dumped " .. #quests .. " quests to SavedVariables. /reload to flush.")
 end
 
 -- Feature Registry

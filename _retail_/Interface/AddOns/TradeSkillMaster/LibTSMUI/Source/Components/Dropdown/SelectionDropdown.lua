@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 
 
@@ -14,8 +14,8 @@ local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 -- Element Definition
 -- ============================================================================
 
-local SelectionDropdown = UIElements.Define("SelectionDropdown", "BaseDropdown")
-SelectionDropdown:_ExtendStateSchema()
+local SelectionDropdown = ComponentRegistry.Define("SelectionDropdown", "BaseDropdown")
+SelectionDropdown._STATE_SCHEMA = SelectionDropdown._STATE_SCHEMA:Extend("SelectionDropdownState")
 	:AddOptionalStringField("selectedItem")
 	:Commit()
 
@@ -26,14 +26,11 @@ SelectionDropdown:_ExtendStateSchema()
 -- ============================================================================
 
 function SelectionDropdown:__init()
-	self.__super:__init()
-	self._itemKeyLookup = {}
-end
+	self.__super:__init(false)
 
-function SelectionDropdown:Acquire()
-	self.__super:Acquire()
-	self._state:PublisherForKeys("selectedItem", "hintText")
-		:MapWithKeyCoalesced("selectedItem", "hintText")
+	self._itemKeyLookup = {}
+
+	self._state:Publisher([[selectedItem or ""]])
 		:AssignToTableKey(self._state, "currentSelectionStr")
 end
 
@@ -50,10 +47,10 @@ end
 
 ---Add an item to be shown in the dropdown dialog list.
 ---@param item string The item to add to the list (for display)
----@param itemKey string The key to use for the item
----@return SelectionDropdown
+---@param itemKey string|number The key to use for the item
+---@return self
 function SelectionDropdown:AddItem(item, itemKey)
-	assert(item and itemKey and not self._itemKeyLookup[item] and not Table.KeyByValue(self._itemKeyLookup, itemKey))
+	assert(not self._itemKeyLookup[item] and not Table.KeyByValue(self._itemKeyLookup, itemKey))
 	tinsert(self._items, item)
 	self._itemKeyLookup[item] = itemKey
 	return self
@@ -61,8 +58,8 @@ end
 
 ---Set the items to show in the dropdown dialog list.
 ---@param items string[] A list of items to be shown in the dropdown list
----@param itemKeys string[] A list of keys which go with the item at the corresponding index in the items list
----@return SelectionDropdown
+---@param itemKeys (string|number)[] A list of keys which go with the item at the corresponding index in the items list
+---@return self
 function SelectionDropdown:SetItems(items, itemKeys)
 	assert(#itemKeys == #items)
 	wipe(self._items)
@@ -74,24 +71,21 @@ function SelectionDropdown:SetItems(items, itemKeys)
 end
 
 ---Set the currently selected item.
----@param item? string The selected item or nil if nothing should be selected
----@param silent boolean Don't call the OnSelectionChanged callback
----@return SelectionDropdown
+---@param item? string|number The selected item or nil if nothing should be selected
+---@param silent? boolean Don't call the OnSelectionChanged callback
+---@return self
 function SelectionDropdown:SetSelectedItem(item, silent)
 	self._state.selectedItem = item
 	if not silent then
 		self:_SendActionScript("OnSelectionChanged")
-		if self._onSelectionChangedHandler then
-			self:_onSelectionChangedHandler()
-		end
 	end
 	return self
 end
 
 ---Set the currently selected item by key.
----@param itemKey? string The key for the selected item or nil if nothing should be selected
----@param silent boolean Don't call the OnSelectionChanged callback
----@return SelectionDropdown
+---@param itemKey? string|number The key for the selected item or nil if nothing should be selected
+---@param silent? boolean Don't call the OnSelectionChanged callback
+---@return self
 function SelectionDropdown:SetSelectedItemByKey(itemKey, silent)
 	local item = itemKey and Table.GetDistinctKey(self._itemKeyLookup, itemKey) or nil
 	self:SetSelectedItem(item, silent)
@@ -113,11 +107,11 @@ end
 ---Sets the setting info to have the value of the dropdown automatically correspond with the value of a field in a settings table.
 ---@param tbl table The table which the field to set belongs to
 ---@param key string The key into the table to be set based on the dropdown state
----@return SelectionDropdown
+---@return self
 function SelectionDropdown:SetSettingInfo(tbl, key)
 	self:SetSelectedItemByKey(tbl[key])
-	self._state:PublisherForKeyChange("selectedItem")
-		:MapWithLookupTable(self._itemKeyLookup)
+	self._state:Publisher("selectedItem")
+		:Map(self._itemKeyLookup)
 		:AssignToTableKey(tbl, key)
 	return self
 end
@@ -128,15 +122,19 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
-function SelectionDropdown.__protected:_CreateDialog()
-	return self.__super:_CreateDialog()
-		:SetMultiselect(false)
-		:SetItems(self._items)
-		:SetScript("OnSelectionChanged", self:__closure("_HandleSelectionChanged"))
+---@param manager UIManager<SelectionDropdownState>
+---@param state SelectionDropdownState
+function SelectionDropdown.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_HANDLE_SELECTION_CHANGED" then
+		local selection = ...
+		self:GetBaseElement():HideDialog()
+		self:SetSelectedItem(selection)
+		self:Draw()
+	else
+		return self.__super:_ActionHandler(manager, state, action, ...)
+	end
 end
 
-function SelectionDropdown.__private:_HandleSelectionChanged(selection)
-	self:GetBaseElement():HideDialog()
-	self:SetSelectedItem(selection)
-	self:Draw()
+function SelectionDropdown.__protected:_GetDialogSelection()
+	return self._state.selectedItem
 end

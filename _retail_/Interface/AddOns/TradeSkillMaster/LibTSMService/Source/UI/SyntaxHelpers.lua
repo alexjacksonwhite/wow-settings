@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMService = select(2, ...).LibTSMService
-local SyntaxHelpers = LibTSMService:Init("UI.SyntaxHelpers") ---@class UI.SyntaxHelpers
+local SyntaxHelpers = LibTSMService:Init("UI.SyntaxHelpers")
 local Theme = LibTSMService:Include("UI.Theme")
 local MoneyFormatter = LibTSMService:From("LibTSMUtil"):IncludeClassType("MoneyFormatter")
 local CustomString = LibTSMService:From("LibTSMTypes"):Include("CustomString")
@@ -28,8 +28,8 @@ local MATH_COLOR = "GROUP_FOUR"
 local FUNCTION_COLOR = "GROUP_THREE"
 local SOURCE_COLOR = "GROUP_TWO"
 local CUSTOM_SOURCE_COLOR = "GROUP_FIVE"
-local NUMBER_COLOR = "TEXT"
-local UNKNOWN_COLOR = "FEEDBACK_RED"
+local NUMBER_COLOR = "on/surface"
+local UNKNOWN_COLOR = "error/main"
 
 
 
@@ -37,17 +37,26 @@ local UNKNOWN_COLOR = "FEEDBACK_RED"
 -- Module Functions
 -- ============================================================================
 
+---Remove whitespace from the text.
+---@param text string
+---@return string
 function SyntaxHelpers.StripWhitespace(text)
 	text = gsub(text, "[\n\r ]", "")
 	return text
 end
 
+---Remove colors from the text.
+---@param value string
+---@return string
 function SyntaxHelpers.StripColors(value)
 	value = gsub(value, "|c%x%x%x%x%x%x%x%x", "")
 	value = gsub(value, TEXT_COLOR_SUFFIX, "")
 	return value
 end
 
+---Update the indentation of the function.
+---@param text string
+---@return string
 function SyntaxHelpers.SetAutoIndent(text)
 	assert(#private.result == 0)
 	local writeIndex = 1
@@ -76,12 +85,22 @@ function SyntaxHelpers.SetAutoIndent(text)
 	return result
 end
 
+---Adds syntax coloring to the text.
+---@param text string The text to add coloring for
+---@param cursor number The cursor position
+---@return string text
+---@return number? cursor
 function SyntaxHelpers.SetSyntaxColor(text, cursor)
 	private.PrepareContext(private.StripColorsAtPos(text, cursor))
 	private.SetSyntaxColor()
 	return private.ClearContextAndReturnResult()
 end
 
+---Updates the indentation value.
+---@param text string The text
+---@param cursor number The cursor position
+---@return string text
+---@return number? cursor
 function SyntaxHelpers.SetIndent(text, cursor)
 	private.PrepareContext(private.StripColorsAtPos(text, cursor))
 	private.SetIndent()

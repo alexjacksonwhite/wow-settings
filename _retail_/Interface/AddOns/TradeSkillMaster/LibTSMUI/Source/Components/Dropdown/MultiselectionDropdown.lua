@@ -6,7 +6,7 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 local private = {}
 
@@ -16,8 +16,8 @@ local private = {}
 -- Element Definition
 -- ============================================================================
 
-local MultiselectionDropdown = UIElements.Define("MultiselectionDropdown", "BaseDropdown")
-MultiselectionDropdown:_ExtendStateSchema()
+local MultiselectionDropdown = ComponentRegistry.Define("MultiselectionDropdown", "BaseDropdown")
+MultiselectionDropdown._STATE_SCHEMA = MultiselectionDropdown._STATE_SCHEMA:Extend("MultiselectionDropdownState")
 	:AddNumberField("numSelected", 0)
 	:AddNumberField("numItems", 0)
 	:AddStringField("noneSelectionText", L["None Selected"])
@@ -32,16 +32,13 @@ MultiselectionDropdown:_ExtendStateSchema()
 -- ============================================================================
 
 function MultiselectionDropdown:__init()
-	self.__super:__init()
+	self.__super:__init(true)
+
 	self._itemKeyLookup = {}
 	self._itemIsSelected = {}
 	self._settingTableDirect = nil
-end
 
-function MultiselectionDropdown:Acquire()
-	self.__super:Acquire()
-	self._state:PublisherForKeys("numSelected", "numItems", "noneSelectionText", "partialSelectionText", "allSelectionText")
-		:MapWithFunction(private.StateToCurrentSelectionStr)
+	self._state:PublisherForFunctionWithKeys(private.StateToCurrentSelectionStr, "numSelected", "numItems", "noneSelectionText", "partialSelectionText", "allSelectionText")
 		:AssignToTableKey(self._state, "currentSelectionStr")
 end
 
@@ -60,8 +57,8 @@ end
 
 ---Set the items to show in the dropdown dialog list.
 ---@param items string[] A list of items to be shown in the dropdown list
----@param itemKeys string[] A list of keys which go with the item at the corresponding index in the items list
----@return MultiselectionDropdown
+---@param itemKeys? (string|number)[] A list of keys which go with the item at the corresponding index in the items list
+---@return self
 function MultiselectionDropdown:SetItems(items, itemKeys)
 	wipe(self._items)
 	wipe(self._itemKeyLookup)
@@ -77,7 +74,7 @@ end
 ---Set whether the item is selected.
 ---@param item string The item
 ---@param selected boolean Whether or not the item should be selected
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetItemSelected(item, selected)
 	local wasSelected = self:ItemIsSelected(item)
 	self:_SetItemSelectedHelper(item, selected)
@@ -87,16 +84,13 @@ function MultiselectionDropdown:SetItemSelected(item, selected)
 		self._state.numSelected = self._state.numSelected - 1
 	end
 	self:_SendActionScript("OnSelectionChanged")
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
 	return self
 end
 
 ---Set whether the item is selected by key.
 ---@param itemKey string The key for the item
 ---@param selected boolean Whether or not the item should be selected
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetItemSelectedByKey(itemKey, selected)
 	self:SetItemSelected(Table.GetDistinctKey(self._itemKeyLookup, itemKey), selected)
 	return self
@@ -104,7 +98,7 @@ end
 
 ---Set the selected items.
 ---@param selected table A table where the keys are the items to be selected
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetSelectedItems(selected)
 	wipe(self._itemIsSelected)
 	if self._settingTableDirect then
@@ -120,15 +114,12 @@ function MultiselectionDropdown:SetSelectedItems(selected)
 	end
 	self._state.numSelected = numSelected
 	self:_SendActionScript("OnSelectionChanged")
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
 	return self
 end
 
 ---Set the selected items.
 ---@param selected table A table where the keys are the items to be selected
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetSelectedItemKeys(selected)
 	wipe(self._itemIsSelected)
 	if self._settingTableDirect then
@@ -144,15 +135,12 @@ function MultiselectionDropdown:SetSelectedItemKeys(selected)
 	end
 	self._state.numSelected = numSelected
 	self:_SendActionScript("OnSelectionChanged")
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
 	return self
 end
 
 ---Set the unselected items.
 ---@param unselected table A table where the keys are the items which aren't selected
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetUnselectedItemKeys(unselected)
 	wipe(self._itemIsSelected)
 	if self._settingTableDirect then
@@ -168,9 +156,6 @@ function MultiselectionDropdown:SetUnselectedItemKeys(unselected)
 	end
 	self._state.numSelected = numSelected
 	self:_SendActionScript("OnSelectionChanged")
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
 	return self
 end
 
@@ -189,11 +174,12 @@ function MultiselectionDropdown:ItemIsSelectedByKey(itemKey)
 end
 
 ---Sets the setting info.
--- This method is used to have the selected keys of the dropdown automatically correspond with the value of a field in a
--- table. This is useful for dropdowns which are tied directly to settings.
+---
+---This method is used to have the selected keys of the dropdown automatically correspond with the value of a field in a
+---table. This is useful for dropdowns which are tied directly to settings.
 ---@param tbl table The table which the field to set belongs to
 ---@param key string The key into the table to be set based on the dropdown state
----@return MultiselectionDropdown
+---@return self
 function MultiselectionDropdown:SetSettingInfo(tbl, key)
 	local directTbl = tbl[key]
 	assert(type(directTbl) == "table")
@@ -217,7 +203,7 @@ end
 ---@param noneText string The selection text string when none are selected
 ---@param partialText string The selection text string for a partial selection
 ---@param allText string The selection text string when all are selected
----@return BaseDropdown
+---@return self
 function MultiselectionDropdown:SetSelectionText(noneText, partialText, allText)
 	assert(type(partialText) == "string" and type(partialText) == "string" and type(allText) == "string")
 	self._state.noneSelectionText = noneText
@@ -232,18 +218,19 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
-function MultiselectionDropdown.__protected:_CreateDialog()
-	return self.__super:_CreateDialog()
-		:SetMultiselect(true)
-		:SetItems(self._items, self._itemIsSelected)
-		:SetScript("OnSelectionChanged", self:__closure("SetSelectedItems"))
+---@param manager UIManager<MultiselectionDropdownState>
+---@param state MultiselectionDropdownState
+function MultiselectionDropdown.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_HANDLE_SELECTION_CHANGED" then
+		local selection = ...
+		self:SetSelectedItems(selection)
+	else
+		return self.__super:_ActionHandler(manager, state, action, ...)
+	end
 end
 
-function MultiselectionDropdown.__protected:_GetDialogSize()
-	local width, height = self.__super:_GetDialogSize()
-	width = max(width + 12, 200) -- check icon, and big enough for select all / deselect all buttons
-	height = height + 26 -- header + line
-	return width, height
+function MultiselectionDropdown.__protected:_GetDialogSelection()
+	return self._itemIsSelected
 end
 
 function MultiselectionDropdown.__private:_SetItemSelectedHelper(item, selected)
@@ -259,12 +246,12 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.StateToCurrentSelectionStr(state)
-	if state.numSelected == 0 then
-		return state.hintText ~= "" and state.hintText or state.noneSelectionText
-	elseif state.numSelected == state.numItems then
-		return state.allSelectionText.." ("..state.numSelected..")"
+function private.StateToCurrentSelectionStr(numSelected, numItems, noneSelectionText, partialSelectionText, allSelectionText)
+	if numSelected == 0 then
+		return noneSelectionText
+	elseif numSelected == numItems then
+		return allSelectionText.." ("..numSelected..")"
 	else
-		return format(state.partialSelectionText, state.numSelected)
+		return format(partialSelectionText, numSelected)
 	end
 end

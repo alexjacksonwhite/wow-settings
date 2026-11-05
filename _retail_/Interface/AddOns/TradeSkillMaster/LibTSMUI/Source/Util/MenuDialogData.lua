@@ -5,11 +5,11 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local MenuDialogData = LibTSMUI:DefineClassType("MenuDialogData")
+local MenuDialogData = LibTSMUI:DefineInternalClassType("MenuDialogData")
 local TempTable = LibTSMUI:From("LibTSMUtil"):Include("BaseType.TempTable")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 local ObjectPool = LibTSMUI:From("LibTSMUtil"):IncludeClassType("ObjectPool")
-local Reactive = LibTSMUI:From("LibTSMUtil"):Include("Reactive")
+local Reactive = LibTSMUI:From("LibTSMReactive"):Include("Reactive")
 local private = {
 	objectPool = ObjectPool.New("MENU_DIALOG_DATA", MenuDialogData, 1),
 	removeTemp = {},
@@ -30,7 +30,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function MenuDialogData:__init()
@@ -38,7 +38,7 @@ function MenuDialogData:__init()
 	self._parentId = {}
 	self._label = {}
 	self._enableDelete = {}
-	self._updateStream = Reactive.CreateStream()
+	self._updateStream = Reactive.GetStream(function() return nil end)
 end
 
 
@@ -58,9 +58,9 @@ function MenuDialogData:Release()
 end
 
 ---Gets a publisher for data changes.
----@return ReactivePublisher
+---@return ReactivePublisherSchema
 function MenuDialogData:Publisher()
-	return self._updateStream:PublisherWithInitialValue(nil)
+	return self._updateStream:Publisher()
 end
 
 ---Adds a menu entry.
@@ -69,7 +69,6 @@ end
 ---@param label string The text to display
 ---@param beforeId? string The id of an existing entry to add this new entry before
 function MenuDialogData:AddEntry(id, parentId, label, beforeId)
-	assert(id and parentId and label)
 	local insertIndex = nil
 	if beforeId then
 		insertIndex = Table.KeyByValue(self._ids, beforeId)
@@ -146,6 +145,8 @@ end
 ---Iterates over the data entries which match the specified filter.
 ---@param parentId string The parent id to filter on
 ---@return fun(): number, string, string, boolean @Iterator with fields: `index`, `id`, `label`, `hasChildren`
+---@return table
+---@return number
 function MenuDialogData:Iterator(parentId)
 	local result = TempTable.Acquire()
 	for i, id in ipairs(self._ids) do

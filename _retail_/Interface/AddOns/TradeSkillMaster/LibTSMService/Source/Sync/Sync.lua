@@ -10,6 +10,7 @@ local Comm = LibTSMService:Include("Sync.Comm")
 local Mirror = LibTSMService:Include("Sync.Mirror")
 local RPC = LibTSMService:Include("Sync.RPC")
 local Connection = LibTSMService:Include("Sync.Connection")
+local SessionInfo = LibTSMService:From("LibTSMWoW"):Include("Util.SessionInfo")
 Sync.CONNECTION_ERROR = Connection.ERROR
 
 
@@ -24,6 +25,9 @@ Sync.CONNECTION_ERROR = Connection.ERROR
 function Sync.Load(db, svCopyError)
 	local localAccountKey = db:GetLocalSyncAccountKey()
 
+	-- Store the class of this character
+	db:Set("sync", nil, "internalData", "classKey", SessionInfo.GetCharacterClass())
+
 	-- Load the comm code
 	local function GetOwnerSyncAccountKey(character)
 		return db:GetOwnerSyncAccountKey(character)
@@ -37,10 +41,8 @@ function Sync.Load(db, svCopyError)
 	local function AccountIteratorFunc()
 		return db:SyncAccountIterator()
 	end
-	local function AccessibleCharactersFunc(accountKeyFilter, resultTbl)
-		for _, character in db:AccessibleCharacterIterator(accountKeyFilter) do
-			tinsert(resultTbl, character)
-		end
+	local function AccessibleCharactersIterFunc(accountKeyFilter)
+		return db:AccessibleCharacterIterator(accountKeyFilter)
 	end
 	local function HandleNewAccount(accountKey, character)
 		db:NewSyncCharacter(accountKey, character)
@@ -48,14 +50,14 @@ function Sync.Load(db, svCopyError)
 	local function RemoveAccount(accountKey)
 		db:RemoveSyncAccount(accountKey)
 	end
-	Connection.Load(localAccountKey, AccountIteratorFunc, AccessibleCharactersFunc, HandleNewAccount, RemoveAccount)
+	Connection.Load(localAccountKey, AccountIteratorFunc, AccessibleCharactersIterFunc, HandleNewAccount, RemoveAccount)
 
 	-- Load the mirror code
 	Mirror.Load(db)
 end
 
 ---Registers a callback for when a connection changes.
----@param handler fun(accountKey: string, character: string, connected: boolean|nil)
+---@param callback fun(accountKey: string, character: string, connected: boolean|nil)
 function Sync.RegisterConnectionChangedCallback(callback)
 	Connection.RegisterConnectionChangedCallback(callback)
 end
@@ -79,7 +81,7 @@ function Sync.CallRPC(name, targetPlayer, handler, ...)
 end
 
 ---Gets the connection status for an account.
----@param accountKey string The account key
+---@param account string The account key
 ---@return boolean isConnected
 ---@return string? character
 function Sync.GetConnectionStatus(account)
@@ -87,7 +89,7 @@ function Sync.GetConnectionStatus(account)
 end
 
 ---Gets the mirror status for an account.
----@param accountKey string The account key
+---@param account string The account key
 ---@return boolean isConnected
 ---@return boolean isSynced
 function Sync.GetMirrorStatus(account)
@@ -101,9 +103,9 @@ function Sync.RegisterMirrorCallback(callback)
 end
 
 ---Establishes a new connection.
----@param targetCharacter string The character to connect to
+---@param character string The character to connect to
 ---@return boolean isConnecting
----@return EnumValue errType
+---@return EnumValue? errType
 function Sync.EstablishConnection(character)
 	return Connection.Establish(character)
 end
@@ -115,7 +117,7 @@ function Sync.GetConnectingCharacter()
 end
 
 ---Removes the connection to an account.
----@param accountKey string The account key
+---@param account string The account key
 function Sync.RemoveAccount(account)
 	Connection.Remove(account)
 end

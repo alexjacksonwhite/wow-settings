@@ -30,6 +30,7 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSQuestTracker = private.ImportLib("RareScannerQuestTracker")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSHyperlinks = private.ImportLib("RareScannerHyperlinks")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
@@ -476,7 +477,7 @@ scanner_button.LootBar.itemFramesPool.ShowIfReady = function(self)
 		end
 	end
 end
-scanner_button.LootBar.LootBarToolTip = CreateFrame("GameTooltip", "LootBarToolTip", scanner_button, "ShoppingTooltipTemplate")
+scanner_button.LootBar.LootBarToolTip = CreateFrame("GameTooltip", "LootBarToolTip", scanner_button, "GameTooltipTemplate")
 scanner_button.LootBar.LootBarToolTip:SetScale(0.9)
 scanner_button.LootBar.LootBarToolTipComp1 = CreateFrame("GameTooltip", "LootBarToolTipComp1", nil, "ShoppingTooltipTemplate")
 scanner_button.LootBar.LootBarToolTipComp1:SetScale(0.7)
@@ -509,7 +510,15 @@ end
 function scanner_button:DisplayMessages(entityID, name)
 	if (name) then
 		if (RSConfigDB.IsDisplayingRaidWarning()) then
-			RaidNotice_AddMessage(RaidWarningFrame, string.format(AL["ALARM_MESSAGE"], name), ChatTypeInfo["RAID_WARNING"], RSConstants.RAID_WARNING_SHOWING_TIME)
+			-- Avoids using RaidWarningFrame directly to avoid taint
+			if (not scanner_button.raidWarningFrame) then
+				local frame = CreateFrame("Frame", "RareScannerRaidWarningFrame", UIParent, "RaidWarningFrameTemplate")
+				frame:UnregisterAllEvents()
+				frame:SetPoint("TOP", RaidWarningFrame, "TOP")
+				scanner_button.raidWarningFrame = frame
+			end
+
+			scanner_button.raidWarningFrame:AddMessage(string.format(AL["ALARM_MESSAGE"], name), ChatTypeInfo["RAID_WARNING"], RSConstants.RAID_WARNING_SHOWING_TIME)
 		end
 
 		-- Print message in chat if user wants
@@ -587,10 +596,9 @@ function scanner_button:ShowButton()
 	-- Config the macro
 	local macrotext = "/cleartarget\n/targetexact "..self.name
 	if (RSConfigDB.IsDisplayingMarkerOnTarget()) then
-		macrotext = string.format("%s\n/tm %s", macrotext, RSConfigDB.GetMarkerOnTarget())
+		macrotext = string.format("%s\n/tm 0\n/tm %s", macrotext, RSConfigDB.GetMarkerOnTarget())
 	end
-	local isInInstance, _ = IsInInstance()
-	if (isInInstance) then
+	if (self.entityID == RSConstants.DUNDUN_DELVES or (RSConstants.IsNpcAtlas(self.atlasName) and RSConfigDB.IsPingingTarget())) then
 		local pingCmd = SLASH_PING1 or "/ping"
 		macrotext = string.format("%s\n%s [@target]", macrotext, pingCmd)
 	end
@@ -928,6 +936,11 @@ local function RefreshDatabaseData(previousDbVersion)
 		RSGeneralDB.SetLastCleanDb()
 	end
 	
+	-- Clean the telemetry data and prepare the proposals for the spawn info database
+	if (RSConfigDB.IsTelemetryEnabled()) then
+		table.insert(routines, RSTelemetry.CreateMaintenanceRoutine())
+	end
+
 	-- Update dragon glyph names database
 	local dragonGlyphsNamesRoutine = RSRoutines.LoopRoutineNew()
 	dragonGlyphsNamesRoutine:Init(
@@ -1164,6 +1177,9 @@ function RareScanner:InitializeDataBase()
 	private.db = self.db.profile
 	private.dbchar = self.db.char
 	private.dbglobal = self.db.global
+
+	-- The option of the telemetry is already available, so it can be enabled or disabled
+	RSEventHandler.RefreshTelemetry()
 
 	-- Initialize char database
 	RSGeneralDB.InitCompletedQuestDB()

@@ -54,6 +54,9 @@ local muteFileIDs = {
   7430751,7430754,7430778,7430781,7430784,7430787,7430790,7430793,7430796,7430799,
   7430864,7430867,7430870,7430881,7430973,7430985,7430989,7431077,7431084,7431087,
   7431093,7431103,7431106,7431109,7431112,7431115,7431119,7431123,7440991,7461759,
+
+  -- Error and spell fizzle sounds (interface/error.ogg, spells/fizzle/*)
+  567415, 569772, 569773, 569774, 569775, 569776,
 }
 
 for _, id in ipairs(muteFileIDs) do
@@ -68,4 +71,5 @@ end
 
 table.insert(CullFeatures, { module = "Sounds", label = "Mount Vendor Voices", description = "Mutes Yak, Brutosaur, Mammoth vendor NPCs" })
 table.insert(CullFeatures, { module = "Sounds", label = "Delve Companion Voices", description = "Mutes Brann, Magni, Valeera voice lines" })
+table.insert(CullFeatures, { module = "Sounds", label = "Error Sounds", description = "Mutes the generic error sound and spell fizzle sounds" })
 -- GENERATED, edit src/modules/sounds.lua

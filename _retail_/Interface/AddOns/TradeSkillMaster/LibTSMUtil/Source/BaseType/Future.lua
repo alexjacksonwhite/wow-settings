@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -12,6 +12,8 @@ local STATE = EnumType.New("FUTURE_STATE", {
 	STARTED = EnumType.NewValue(),
 	DONE = EnumType.NewValue(),
 })
+
+---@class Future<T>
 
 
 
@@ -29,13 +31,13 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function Future.__private:__init(name)
 	self._name = name
 	self._state = STATE.RESET
-	self._value = nil
+	self._value = nil ---@type T!
 	self._onDone = nil
 	self._onCleanup = nil
 end
@@ -57,8 +59,10 @@ function Future:GetName()
 end
 
 ---Registers a script handler.
----@param script FutureScript The script to register for
+---@param script "OnDone"|"OnCleanup" The script to register for
 ---@param handler function The script handler
+---@overload fun(self: Future, script: "OnDone", handler: fun(self: Future))
+---@overload fun(self: Future, script: "OnCleanup", handler: fun())
 function Future:SetScript(script, handler)
 	assert(type(handler) == "function")
 	if script == "OnDone" then
@@ -86,13 +90,13 @@ function Future:Cancel()
 end
 
 ---Marks the future as done with the specified result value.
----@param value any The reuslt value
+---@param value T The result value
 function Future:Done(value)
 	assert(self._state == STATE.STARTED)
 	self._state = STATE.DONE
 	self._value = value
 	if self._onDone then
-		self._onDone(self)
+		self:_onDone()
 	end
 end
 
@@ -104,7 +108,7 @@ function Future:IsDone()
 end
 
 ---Gets the result value from a future in the done state.
----@return any
+---@return T
 function Future:GetValue()
 	assert(self._state == STATE.DONE)
 	local value = self._value

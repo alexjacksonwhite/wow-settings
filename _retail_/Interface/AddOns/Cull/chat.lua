@@ -1,5 +1,5 @@
 -- Cull: Chat Enhancements
--- Clickable URLs in chat + /chatcopy bulk copy
+-- Clickable URLs in chat, short channel names, /chatcopy bulk copy
 
 -- ============
 -- URL patterns
@@ -85,6 +85,85 @@ local function URLFilter(_, _, msg, ...)
     end
     if changed then
         return false, msg, ...
+    end
+end
+
+-- ============
+-- Short channel names
+-- ============
+-- The numbered-channel prefix is built in code, not a global string, so rewrite it in AddMessage.
+-- Group labels are read from the client's own CHAT_*_GET strings, so every client and locale works.
+local CHANNEL_LINK = "(|Hchannel:channel:%d+|h)%[(%d+)%. [^%]]*%](|h) ?"
+local LABEL_LINK = "(|Hchannel:[^|]*|h)%[([^%]]*)%](|h) ?"
+local SHORT_LABELS_BY_CHAT_TYPE = {
+    PARTY = "P", PARTY_LEADER = "PL", PARTY_GUIDE = "DG",
+    RAID = "R", RAID_LEADER = "RL", RAID_WARNING = "RW",
+    INSTANCE_CHAT = "I", INSTANCE_CHAT_LEADER = "IL",
+    GUILD = "G", OFFICER = "O",
+}
+-- "%s says: " style formats lose the verb, since the line color already tells you the type.
+local VERB_CHAT_TYPES = { "SAY", "YELL", "WHISPER" }
+local PLAYER_LINK = "(|Hplayer:[^|]*|h%[[^%]]*%]|h)"
+local linkLabels = {}
+local bareLabels = {}
+local verbPatterns = {}
+
+local function BuildShortLabels()
+    linkLabels, bareLabels, verbPatterns = {}, {}, {}
+    for chatType, short in pairs(SHORT_LABELS_BY_CHAT_TYPE) do
+        local format = _G["CHAT_" .. chatType .. "_GET"]
+        local label = format and format:match("%[(.-)%]")
+        if label then
+            if format:find("|h%[") then
+                linkLabels[label] = short
+            else
+                bareLabels[#bareLabels + 1] = { pattern = "%[" .. (label:gsub("%p", "%%%0")) .. "%] ?", short = "[" .. short .. "]" }
+            end
+        end
+    end
+    for _, chatType in ipairs(VERB_CHAT_TYPES) do
+        local format = _G["CHAT_" .. chatType .. "_GET"]
+        local verb = format and format:match("^%%s( .+):%s$")
+        if verb then
+            verbPatterns[#verbPatterns + 1] = PLAYER_LINK .. (verb:gsub("%p", "%%%0")) .. ": "
+        end
+    end
+end
+
+local function ShortenLabel(link, label, close)
+    local short = linkLabels[label]
+    if short then return link .. "[" .. short .. "]" .. close end
+end
+
+local function ShortenChannelNames(text)
+    text = text:gsub(CHANNEL_LINK, "%1[%2]%3")
+    text = text:gsub(LABEL_LINK, ShortenLabel)
+    for _, bare in ipairs(bareLabels) do
+        text = text:gsub(bare.pattern, bare.short, 1)
+    end
+    for _, pattern in ipairs(verbPatterns) do
+        text = text:gsub(pattern, "%1: ", 1)
+    end
+    return text
+end
+
+local function WrapAddMessage(chatFrame)
+    local original = chatFrame.AddMessage
+    if chatFrame.__cullShortChannels or not original then return end
+    chatFrame.__cullShortChannels = true
+    chatFrame.AddMessage = function(self, text, ...)
+        if type(text) == "string" and not issecretvalue(text) then
+            text = ShortenChannelNames(text)
+        end
+        return original(self, text, ...)
+    end
+end
+
+local function WrapAllChatFrames()
+    BuildShortLabels()
+    for i = 1, (NUM_CHAT_WINDOWS or 50) do
+        local cf = _G["ChatFrame" .. i]
+        if cf then WrapAddMessage(cf) end
     end
 end
 
@@ -186,7 +265,7 @@ local function ShowChatCopy(chatFrame)
 
     chatFrame = chatFrame or SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
     if not chatFrame or not chatFrame.GetNumMessages then
-        print("|cffff6600Cull:|r No active chat frame found.")
+        CullPrint("No active chat frame found.", "|cffff6600")
         return
     end
 
@@ -271,6 +350,10 @@ f:SetScript("OnEvent", function(self)
     AttachCopyButtons()
     hooksecurefunc("FCF_OpenTemporaryWindow", AttachCopyButtons)
     hooksecurefunc("FCF_OpenNewWindow", AttachCopyButtons)
+
+    WrapAllChatFrames()
+    hooksecurefunc("FCF_OpenTemporaryWindow", WrapAllChatFrames)
+    hooksecurefunc("FCF_OpenNewWindow", WrapAllChatFrames)
 end)
 
 -- Slash command
@@ -282,4 +365,5 @@ SlashCmdList["CHATCOPY"] = ShowChatCopy
 -- ============
 table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy" })
 table.insert(CullFeatures, { module = "Chat", label = "Copy Chat", description = "Copy button on chat frames + /chatcopy slash command" })
+table.insert(CullFeatures, { module = "Chat", label = "Short Channel Names", description = "Shows numbered chat channels as [1] instead of [1. General - Zone]" })
 -- GENERATED, edit src/modules/chat.lua

@@ -6,7 +6,6 @@
 
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local Merchant = LibTSMWoW:Init("API.Merchant")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
 
 
 
@@ -15,9 +14,9 @@ local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
 -- ============================================================================
 
 ---Gets all currencies (by ID) used by the merchant.
----@return number ...
+---@return number[]
 function Merchant.GetCurrencies()
-	return GetMerchantCurrencies()
+	return C_MerchantFrame.GetMerchantCurrencies()
 end
 
 ---Gets the number of available merchant items.
@@ -35,17 +34,16 @@ end
 
 ---Gets info about a merchant item.
 ---@param index number The index
----@return number price
----@return number stackSize
----@return number numAvailable
+---@return (number price, number stackSize, number numAvailable)|(nil, nil, nil)
 function Merchant.GetItemInfo(index)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_MERCHANTFRAME) then
-		local info = C_MerchantFrame.GetItemInfo(index)
-		if info then
-			return info.price, info.stackCount, info.numAvailable
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		local info = C_MerchantFrame.GetItemInfo(index) --[[@as MerchantItemInfo?]]
+		if not info then
+			return nil, nil, nil
 		end
+		return info.price, info.stackCount, info.numAvailable ---@diagnostic disable-line: grouped-return-mismatch
 	else
-		local _, _, price, stackSize, numAvailable = GetMerchantItemInfo(index)
+		local _, _, price, stackSize, numAvailable = GetMerchantItemInfo(index) ---@diagnostic disable-line: deprecated
 		return price, stackSize, numAvailable
 	end
 end
@@ -129,18 +127,35 @@ end
 ---Returns whether or not the merchant can repair from the guild bank.
 ---@return boolean
 function Merchant.CanGuildBankRepair()
-	return ClientInfo.HasFeature(ClientInfo.FEATURES.GUILD_BANK) and CanGuildBankRepair() and true or false
+	return not LibTSMWoW.IsVanillaClassic() and CanGuildBankRepair() and true or false
 end
 
 ---Gets the repair all cost and whether or not the player needs to repair.
 ---@return number cost
 ---@return boolean needsRepair
 function Merchant.GetRepairAllCost()
-	return GetRepairAllCost()
+	local cost, needsRepair = GetRepairAllCost()
+	return cost, needsRepair or false
 end
 
 ---Performs a repair.
 ---@param fromGuildBank? boolean Repair from the guild bank
 function Merchant.RepairAllItems(fromGuildBank)
 	RepairAllItems(fromGuildBank)
+end
+
+---Gets the default UI frame.
+---@return Frame
+function Merchant.GetDefaultUIFrame()
+	return MerchantFrame
+end
+
+---Updates the default UI frame.
+function Merchant.UpdateDefaultUIFrame()
+	MerchantFrame_Update()
+end
+
+---Closes the merchant UI.
+function Merchant.Close()
+	CloseMerchant()
 end

@@ -1,11 +1,11 @@
 local addonName, DF = ...
 
--- ============================================================
--- VERSION CHECK & /df users
--- Broadcasts and receives DF version info over addon comms.
--- Nags the user once per session if a newer stable release is
--- seen. Powers /df users listing for group/raid.
--- ============================================================
+
+
+
+
+
+
 
 local ipairs, type = ipairs, type
 local tonumber, tostring = tonumber, tostring
@@ -15,23 +15,23 @@ local GetTime = GetTime
 DF.VersionCheck = DF.VersionCheck or {}
 local VC = DF.VersionCheck
 
--- In-memory state (reset each session)
-VC.seenUsers = {}       -- [playerFullName] = { version = "vX.Y.Z", lastSeen = GetTime() }
+
+VC.seenUsers = {}
 VC.hasNagged = false
 VC.initialized = false
 
--- Constants
+
 VC.PREFIX = "DF_VerCheck"
 VC.STALE_SECONDS = 600
 
--- ============================================================
--- VERSION PARSING & COMPARISON
--- Handles strings like "v4.3.2", "4.3.2", "v4.3.2-alpha.3",
--- "4.3.3-beta.1". Leading "v" is optional.
--- ============================================================
 
--- Returns: major, minor, patch, prerelease (string or nil), prereleaseNum (number or nil)
--- Returns nil on parse failure.
+
+
+
+
+
+
+
 function VC:ParseVersion(str)
     if type(str) ~= "string" then return nil end
     local s = str:gsub("^v", "")
@@ -54,15 +54,15 @@ function VC:ParseVersion(str)
     return major, minor, patch, pre, preNum
 end
 
--- Returns true if version string has a pre-release suffix (alpha/beta)
+
 function VC:IsPreRelease(str)
     local _, _, _, pre = self:ParseVersion(str)
     return pre == "alpha" or pre == "beta"
 end
 
--- Compare a vs b. Returns -1 if a<b, 0 if a==b, 1 if a>b. Returns nil on parse error.
--- Semver rule: higher base triple wins; if equal, no-suffix > has-suffix; if both have
--- suffixes, compare (pre, preNum) lex/numerically.
+
+
+
 function VC:CompareVersions(a, b)
     local aM, am, ap, aPre, aPreN = self:ParseVersion(a)
     local bM, bm, bp, bPre, bPreN = self:ParseVersion(b)
@@ -72,51 +72,51 @@ function VC:CompareVersions(a, b)
     if am ~= bm then return am < bm and -1 or 1 end
     if ap ~= bp then return ap < bp and -1 or 1 end
 
-    -- Base equal. Suffix rules:
+
     if not aPre and not bPre then return 0 end
-    if not aPre and bPre then return 1 end   -- stable > pre
-    if aPre and not bPre then return -1 end  -- pre < stable
-    -- Both pre: alpha < beta, else by number
+    if not aPre and bPre then return 1 end
+    if aPre and not bPre then return -1 end
+
     if aPre ~= bPre then return aPre < bPre and -1 or 1 end
     if aPreN ~= bPreN then return aPreN < bPreN and -1 or 1 end
     return 0
 end
 
--- ============================================================
--- ADDON COMM DISPATCH
--- ============================================================
 
--- Cached on Init
+
+
+
+
 VC.playerFullName = nil
 
 local function getPlayerFullName()
     local name = UnitName("player")
-    -- ☠ NORMALIZED realm, matching NicknamesComm.lua's getPlayerFullName. CHAT_MSG_ADDON
-    -- hands back a sender whose realm is normalized (punctuation stripped, not just
-    -- spaces), so space-stripping GetRealmName() diverges on apostrophe/hyphen realms
-    -- (Kil'jaeden, Zul'jin, "Aggra (Portugues)"). On those realms the self-guard
-    -- `sender == self.playerFullName` never matched -- we answered our own broadcast and
-    -- recorded ourselves -- and CollectGroupMembers built keys with the punctuation intact
-    -- that could never be found in seenUsers, so every same-realm member read as "not
-    -- detected". The sibling file has carried this fix AND its reasoning; this one was
-    -- never updated.
+
+
+
+
+
+
+
+
+
     local realm = (GetNormalizedRealmName and GetNormalizedRealmName())
         or (GetRealmName() or ""):gsub("%s", "")
     return name .. "-" .. realm
 end
 
--- Handler table: messageType -> function(sender, payload, channel)
+
 VC.handlers = {}
 
 function VC:Dispatch(messageType, sender, payload, channel)
-    if sender == self.playerFullName then return end  -- ignore self
+    if sender == self.playerFullName then return end
     local handler = self.handlers[messageType]
     if handler then
         handler(self, sender, payload, channel)
     end
 end
 
--- Parse incoming tab-separated message: "TYPE\tPAYLOAD..."
+
 function VC:OnAddonMessage(prefix, message, channel, sender)
     if prefix ~= self.PREFIX then return end
     local msgType, payload = match(message, "^([^\t]+)\t?(.*)$")
@@ -124,7 +124,7 @@ function VC:OnAddonMessage(prefix, message, channel, sender)
     self:Dispatch(msgType, sender, payload, channel)
 end
 
--- Public entry point, called from Core.lua after PLAYER_LOGIN.
+
 function VC:Init()
     if self.initialized then return end
     self.initialized = true
@@ -158,23 +158,23 @@ function VC:Init()
     end)
 end
 
--- ============================================================
--- BROADCAST HELPERS
--- ============================================================
 
--- Returns true if the player's HOME party/raid contains at least one real
--- player other than the player themselves. Follower dungeons and NPC-companion
--- delves report IsInGroup()=true with only NPCs; sending to PARTY in that
--- state produces a repeating "You aren't in a party." chat error.
--- Only meaningful for home PARTY/RAID validation -- INSTANCE_CHAT doesn't
--- need this check because instance groups can't contain NPC followers.
+
+
+
+
+
+
+
+
+
 function VC:HasPlayerGroupMembers()
     if not IsInGroup(LE_PARTY_CATEGORY_HOME) then return false end
     if IsInRaid(LE_PARTY_CATEGORY_HOME) then
         local n = GetNumGroupMembers()
         for i = 1, n do
             local token = "raid" .. i
-            if UnitExists(token) and UnitIsPlayer(token) and not UnitIsUnit(token, "player") then
+            if UnitExists(token) and UnitIsPlayer(token) and not DF.UnitIsUnit(token, "player") then
                 return true
             end
         end
@@ -189,17 +189,17 @@ function VC:HasPlayerGroupMembers()
     return false
 end
 
--- Single source of truth for "is this addon-message channel usable right now?"
--- Used by both GetAvailableChannels (broadcast targeting) and SendMessage
--- (send-time re-validation). Because every send funnels through SendMessage,
--- a false return here means C_ChatInfo.SendAddonMessage is never called for
--- that channel and ERR_NOT_IN_GROUP cannot fire from this addon.
---
--- LFG / LFR / scenarios / battlegrounds put the player in an INSTANCE group
--- (LE_PARTY_CATEGORY_INSTANCE) with no HOME group. PARTY/RAID addon messages
--- only target the HOME group, so sending PARTY/RAID in that state produces
--- "You aren't in a party./raid." chat spam. INSTANCE_CHAT is the correct
--- channel for instance-group comms.
+
+
+
+
+
+
+
+
+
+
+
 function VC:IsChannelValid(channel)
     if channel == "INSTANCE_CHAT" then
         return IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and IsInInstance()
@@ -215,10 +215,10 @@ function VC:IsChannelValid(channel)
     return false
 end
 
--- Returns a list of channel strings ({"GUILD", "INSTANCE_CHAT"}, etc.)
--- currently available to the player. Empty when solo + no guild.
--- Prefers INSTANCE_CHAT over home RAID/PARTY when both apply -- instance
--- group members are reachable via INSTANCE_CHAT, no need to double-send.
+
+
+
+
 function VC:GetAvailableChannels()
     local out = {}
     if self:IsChannelValid("GUILD") then out[#out+1] = "GUILD" end
@@ -233,36 +233,36 @@ function VC:GetAvailableChannels()
 end
 
 function VC:SendMessage(msgType, payload, channel)
-    -- Final chokepoint. Timer-deferred replies (H handler's 1-3s jitter)
-    -- and any future caller can race a state change such as zoning into
-    -- an instance, leaving the group, or transitioning between home and
-    -- instance group categories. If the channel isn't valid right now,
-    -- return without ever calling SendAddonMessage so ERR_NOT_IN_GROUP
-    -- cannot fire.
+
+
+
+
+
+
     if not self:IsChannelValid(channel) then return end
     local body = payload and (msgType .. "\t" .. payload) or msgType
     C_ChatInfo.SendAddonMessage(self.PREFIX, body, channel)
 end
 
--- Broadcasts H on every available channel.
+
 function VC:BroadcastHello()
     for _, ch in ipairs(self:GetAvailableChannels()) do
         self:SendMessage("H", nil, ch)
     end
 end
 
--- Sends V (our version) on one specific channel, unless we're on pre-release.
+
 function VC:SendVersion(channel)
-    if self:IsPreRelease(DF.VERSION) then return end  -- pre-release clients don't advertise
+    if self:IsPreRelease(DF.VERSION) then return end
     self:SendMessage("V", tostring(DF.VERSION), channel)
 end
 
--- ============================================================
--- NAG LOGIC
--- ============================================================
+
+
+
 
 function VC:ShouldNag(incomingVersion)
-    -- Incoming pre-release never triggers nag.
+
     if self:IsPreRelease(incomingVersion) then return false end
     local cmp = self:CompareVersions(incomingVersion, DF.VERSION)
     return cmp == 1
@@ -277,28 +277,28 @@ function VC:ShowNag(newVersion)
     DF:Say(format(L["A newer version is available (%s). Get it on CurseForge."], tostring(newVersion)))
 end
 
--- Receive H: respond with our version on the same channel type, with small jitter.
--- ☠ ONE REPLY IN FLIGHT AT A TIME. The jitter spreads a legitimate group-wide hello, but
--- it caps nothing: this scheduled a timer and a SendAddonMessage per RECEIVED message,
--- with no per-sender or global limit. Any peer in guild or raid spamming "DF_VerCheck\tH"
--- therefore made OUR client emit one addon message each -- enough to hit the client's
--- outbound throttle and disconnect us. A third party causing our disconnect is not
--- something jitter can fix.
---
--- A pending reply already answers everyone on that channel, so dropping duplicates loses
--- nothing: the reply is a broadcast, not a per-sender response.
+
+
+
+
+
+
+
+
+
+
 VC.handlers["H"] = function(self, sender, _, channel)
     self.pendingHelloReply = self.pendingHelloReply or {}
     if self.pendingHelloReply[channel] then return end
     self.pendingHelloReply[channel] = true
-    local delay = 1 + math.random() * 2  -- 1-3s jitter to avoid response storms
+    local delay = 1 + math.random() * 2
     C_Timer.After(delay, function()
         self.pendingHelloReply[channel] = nil
         self:SendVersion(channel)
     end)
 end
 
--- Real V handler: record + nag
+
 VC.handlers["V"] = function(self, sender, payload, channel)
     if not payload or payload == "" then return end
     self.seenUsers[sender] = { version = payload, lastSeen = GetTime() }
@@ -307,15 +307,15 @@ VC.handlers["V"] = function(self, sender, payload, channel)
     end
 end
 
--- ============================================================
--- ROSTER CHANGE TRIGGERS (debounced)
--- ============================================================
+
+
+
 
 VC.pendingRebroadcast = false
 VC.lastGroupKey = nil
 
--- Returns a compact string describing current group composition. Used to
--- skip GROUP_ROSTER_UPDATE when only unit data changed (not membership).
+
+
 function VC:GroupCompositionKey()
     if not IsInGroup() then return "solo" end
     local parts = {}
@@ -339,11 +339,11 @@ function VC:ScheduleRebroadcast(delay)
     end)
 end
 
--- ============================================================
--- /df users OUTPUT
--- ============================================================
 
--- Returns { name, realm, fullName, version (or nil), detected (bool) } for each group member.
+
+
+
+
 function VC:CollectGroupMembers()
     local out = {}
     if not IsInGroup() then return out end
@@ -359,18 +359,18 @@ function VC:CollectGroupMembers()
         end
         local name, realm = UnitName(token)
         if name then
-            -- ☠ The other half of the realm fix above. UnitName returns an EMPTY realm for
-            -- same-realm players, so this fallback supplies ours -- and it must be
-            -- normalized the same way, or every same-realm member's fullName fails to
-            -- match a seenUsers key built from the CHAT_MSG_ADDON sender. That is the
-            -- whole "reports everyone as not detected" symptom.
+
+
+
+
+
             if not realm or realm == "" then
                 realm = (GetNormalizedRealmName and GetNormalizedRealmName())
                     or (GetRealmName() or ""):gsub("%s", "")
             end
             local fullName = name .. "-" .. realm
             local entry = { name = name, realm = realm, fullName = fullName }
-            -- Self: always considered "detected" with local version
+
             if fullName == self.playerFullName then
                 entry.version = DF.VERSION
                 entry.detected = true

@@ -5,10 +5,9 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local ROW_HEIGHT = 20
 
 
 
@@ -16,7 +15,7 @@ local ROW_HEIGHT = 20
 -- Element Definition
 -- ============================================================================
 
-local MenuDialogList = UIElements.Define("MenuDialogList", "List")
+local MenuDialogList = ComponentRegistry.Define("MenuDialogList", "List")
 MenuDialogList:_AddActionScripts("OnRowEnter", "OnRowClick", "OnRowsChanged", "OnRowDelete")
 
 
@@ -30,15 +29,11 @@ function MenuDialogList:__init()
 	self._ids = {}
 	self._labels = {}
 	self._hasChildren = {}
-	self._data = nil
+	self._data = nil ---@type MenuDialogData!
 	self._parentId = nil
 	self._dataUpdatePaused = 0
 	self._queuedDataUpdate = false
 	self._selection = nil
-end
-
-function MenuDialogList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
 end
 
 function MenuDialogList:Release()
@@ -60,7 +55,7 @@ end
 ---Configures the list.
 ---@param parentId string The parentId to filter the data with
 ---@param data MenuDialogData The data
----@return MenuDialogList
+---@return self
 function MenuDialogList:Configure(parentId, data)
 	assert(not self._parentId and not self._data)
 	self._parentId = parentId
@@ -68,11 +63,12 @@ function MenuDialogList:Configure(parentId, data)
 	self:AddCancellable(data:Publisher()
 		:CallFunction(self:__closure("_HandleDataChanged"))
 	)
+	return self
 end
 
 ---Sets whether or not data updates re paused
 ---@param paused any
----@return MenuDialogList
+---@return self
 function MenuDialogList:SetDataUpdatesPaused(paused)
 	self._dataUpdatePaused = self._dataUpdatePaused + (paused and 1 or -1)
 	assert(self._dataUpdatePaused >= 0)
@@ -131,7 +127,7 @@ function MenuDialogList.__private:_HandleDataChanged()
 	end
 	self:_SetNumRows(#self._ids)
 	self:Draw()
-	self:_SendActionScript("OnRowsChanged", #self._ids * ROW_HEIGHT)
+	self:_SendActionScript("OnRowsChanged", #self._ids * self.ROW_HEIGHT)
 end
 
 ---@param row ListRow
@@ -139,8 +135,8 @@ function MenuDialogList.__protected:_HandleRowAcquired(row)
 	local colSpacing = Theme.GetColSpacing()
 
 	local text = row:AddText("text")
-	text:SetHeight(ROW_HEIGHT)
-	text:TSMSetFont("BODY_BODY3_MEDIUM")
+	text:SetHeight(self.ROW_HEIGHT)
+	text:TSMSetFont("BODY_XSMALL")
 	text:SetJustifyH("LEFT")
 	text:SetPoint("LEFT", colSpacing / 2, 0)
 	text:SetPoint("RIGHT", -colSpacing, 0)

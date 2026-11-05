@@ -2,24 +2,24 @@ local _, MDT = ...
 
 MDT.changeLog = {
   {
-    tag = "6.3.6",
-    date = "2026-10-12",
+    tag = "6.3.30",
+    date = "2026-11-04",
     notes = {
-      "Added WoW 12.1.5 PTR support.",
+      "Fixed route names not showing when importing or exporting multiple routes.",
     },
   },
   {
-    tag = "6.3.5",
-    date = "2026-10-08",
+    tag = "6.3.29",
+    date = "2026-11-01",
     notes = {
-      "The Barrel of Apples, Berry Bush and Salmon Pool offerings in Den of Nalorakk can now be assigned to players",
+      "Added the four Curious Yearlings next to the lone Territorial Matriarch in Den of Nalorakk.",
     },
   },
   {
-    tag = "6.3.4",
-    date = "2026-10-08",
+    tag = "6.3.28",
+    date = "2026-10-31",
     notes = {
-      "Added one missing Unleashed Imp to group 45.",
+      "The Sporeblight Belcher and Leafy Grovecrawler in The Blinding Vale can now be selected separately.",
     },
   },
 }

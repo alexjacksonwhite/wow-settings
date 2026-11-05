@@ -7,12 +7,28 @@
 local LibTSMData = select(2, ...).LibTSMData
 local Disenchant = LibTSMData:Init("Disenchant")
 Disenchant.ITEM_CLASSES = {
-	ARMOR = newproxy(),
-	WEAPON = newproxy(),
-	PROFESSION = newproxy(),
+	ARMOR = newproxy(false),
+	WEAPON = newproxy(false),
+	PROFESSION = newproxy(false),
 }
 local DATA = {}
 
+---@class DisenchantData
+---@field expansion number?
+---@field minLevel number
+---@field maxLevel number
+---@field sourceInfo DisenchantSourceInfo[]
+
+---@class DisenchantSourceInfo
+---@field class userdata
+---@field quality number
+---@field minItemLevel number
+---@field maxItemLevel number
+---@field matRate number
+---@field minAmount number
+---@field maxAmount number
+---@field amountOfMats number
+---@field requiredSkill number?
 
 
 
@@ -20,14 +36,16 @@ local DATA = {}
 -- Module Functions
 -- ============================================================================
 
+---Gets the disenchant data.
+---@return table<string,DisenchantData?>
 function Disenchant.Get()
 	if LibTSMData.IsRetail() then
 		return DATA.Retail
-	elseif LibTSMData.IsPandaClassic() then
-		return DATA.Panda
+	elseif LibTSMData.IsMistsClassic() then
+		return DATA.Mists
 	elseif LibTSMData.IsBCClassic() then
 		return DATA.BCC
-	elseif LibTSMData.IsVanillaClassic() then
+	elseif LibTSMData.IsVanillaClassic() or LibTSMData.IsForever() then
 		return DATA.Vanilla
 	else
 		error("Unknown game version")
@@ -627,11 +645,12 @@ DATA.BCC = {
 }
 
 
+
 -- ============================================================================
--- Panda
+-- Mists
 -- ============================================================================
 
-DATA.Panda = {
+DATA.Mists = {
 	-- Dust
 	["i:10940"] = { -- Strange Dust
 		minLevel = 1,
@@ -1056,22 +1075,23 @@ DATA.Panda = {
 		minLevel = 86,
 		maxLevel = 90,
 		sourceInfo = {
-			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 378, maxItemLevel = 424, requiredSkill = 525, matRate = 0.950, minAmount = 1, maxAmount = 2, amountOfMats = 0.950},
-			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 425, maxItemLevel = 999, requiredSkill = 550, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
-			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 378, maxItemLevel = 424, requiredSkill = 525, matRate = 0.950, minAmount = 1, maxAmount = 2, amountOfMats = 0.950},
-			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 425, maxItemLevel = 999, requiredSkill = 550, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
+			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 378, maxItemLevel = 424,  requiredSkill = 525, matRate = 0.950, minAmount = 1, maxAmount = 2, amountOfMats = 0.950},
+			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 425, maxItemLevel = 999,  requiredSkill = 550, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
+			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 378, maxItemLevel = 424,  requiredSkill = 525, matRate = 0.950, minAmount = 1, maxAmount = 2, amountOfMats = 0.950},
+			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 425, maxItemLevel = 999,  requiredSkill = 550, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
 		},
 	},
 	["i:74247"] = { -- Ethereal Shard
 		minLevel = 86,
 		maxLevel = 90,
 		sourceInfo = {
-			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 378, maxItemLevel = 424, requiredSkill = 525, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
-			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 425, maxItemLevel = 999, requiredSkill = 550, matRate = 0.950, minAmount = 1, maxAmount = 1, amountOfMats = 0.950},
-			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 378, maxItemLevel = 424, requiredSkill = 525, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
-			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 425, maxItemLevel = 999, requiredSkill = 550, matRate = 0.950, minAmount = 1, maxAmount = 1, amountOfMats = 0.950},
+			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 378, maxItemLevel = 424,  requiredSkill = 525, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
+			{class = Disenchant.ITEM_CLASSES.ARMOR, quality = 3, minItemLevel = 425, maxItemLevel = 999,  requiredSkill = 550, matRate = 0.950, minAmount = 1, maxAmount = 1, amountOfMats = 0.950},
+			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 378, maxItemLevel = 424,  requiredSkill = 525, matRate = 0.050, minAmount = 1, maxAmount = 1, amountOfMats = 0.050},
+			{class = Disenchant.ITEM_CLASSES.WEAPON, quality = 3, minItemLevel = 425, maxItemLevel = 999,  requiredSkill = 550, matRate = 0.950, minAmount = 1, maxAmount = 1, amountOfMats = 0.950},
 		},
 	},
+
 
 	-- Crystals
 	["i:20725"] = { -- Nexus Crystal

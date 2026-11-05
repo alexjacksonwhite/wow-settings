@@ -7,10 +7,12 @@
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local TradeSkill = LibTSMWoW:Init("API.TradeSkill")
 local Spell = LibTSMWoW:Include("API.Spell")
+local Currency = LibTSMWoW:Include("API.Currency")
 local SlotId = LibTSMWoW:Include("Type.SlotId")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local Event = LibTSMWoW:Include("Service.Event")
 local Item = LibTSMWoW:Include("API.Item")
 local EnumType = LibTSMWoW:From("LibTSMUtil"):Include("BaseType.EnumType")
+local CallbackRegistry = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local private = {
 	buggedQuantityRangeSpells = {},
 	categoryRootCache = {
@@ -21,8 +23,7 @@ local private = {
 	},
 	iteratorContext = {},
 	categoryInfoTemp = {},
-	itemIdsTemp = {},
-	itemLocation = ItemLocation:CreateEmpty(),
+	craftingOrderFulfilledCallbacks = CallbackRegistry.NewList(),
 }
 local TYPE = EnumType.New("TRADE_SKILL_TYPE", {
 	PLAYER = EnumType.NewValue(),
@@ -53,10 +54,10 @@ local MAT_TYPE = EnumType.New("TRADE_SKILL_MAT_TYPE", {
 })
 TradeSkill.MAT_TYPE = MAT_TYPE
 local NAMES = {
-	ENCHANTING = Spell.GetInfo(7411),
-	MINING = Spell.GetInfo(2575),
-	SMELTING = Spell.GetInfo(2656),
-	POISONS = Spell.GetInfo(2842),
+	ENCHANTING = Spell.GetInfo(7411) --[[@as string]],
+	MINING = Spell.GetInfo(2575) --[[@as string]],
+	SMELTING = Spell.GetInfo(2656) --[[@as string]],
+	POISONS = Spell.GetInfo(2842) --[[@as string]],
 }
 TradeSkill.NAMES = NAMES
 local EMPTY_TABLE = {}
@@ -84,6 +85,19 @@ local BUGGED_QUANTITY_RANGE_SPELLS = {
 	[209664] = {42, 42}, -- Felwort (amount is variable but the values are conservative)
 	[247861] = {4, 4}, -- Astral Glory (amount is variable but the values are conservative)
 }
+local CONCENTRATION_ICON = "Interface\\ICONS\\UI_Concentration"
+
+
+
+-- ============================================================================
+-- Module Loading
+-- ============================================================================
+
+TradeSkill:OnModuleLoad(function()
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		Event.Register("CRAFTINGORDERS_DISPLAY_CRAFTER_FULFILLED_MSG", private.HandleCraftingOrderFulfilled)
+	end
+end)
 
 
 
@@ -99,7 +113,9 @@ function TradeSkill.IsClassicSubName(name)
 end
 
 ---Adds bugged quantity info.
----@param spells table<number,number[]> An table of the min/max quantity with the spell ID as the key
+---@param spellId number The spell ID
+---@param minQuantity number The minimum quantity created by the craft
+---@param maxQuantity number The maximum quantity created by the craft
 function TradeSkill.AddBuggedQuantityInfo(spellId, minQuantity, maxQuantity)
 	assert(type(spellId) == "number" and minQuantity <= maxQuantity)
 	private.buggedQuantityRangeSpells[spellId] = { minQuantity, maxQuantity }
@@ -107,7 +123,7 @@ end
 
 ---Loads the Blizzard Craft UI addon.
 function TradeSkill.LoadBlizzardCraftUI()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) or C_AddOns.IsAddOnLoaded("Blizzard_CraftUI") then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() or C_AddOns.IsAddOnLoaded("Blizzard_CraftUI") then
 		return
 	end
 	C_AddOns.LoadAddOn("Blizzard_CraftUI")
@@ -117,27 +133,28 @@ end
 ---Opens a trade skill.
 ---@param profession string|Enum.Profession The name of the profession (classic) or the profession enum value (retail)
 function TradeSkill.OpenUI(profession)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	assert(not LibTSMWoW.IsForever())
+	if LibTSMWoW.IsRetail() then
 		assert(type(profession) == "number")
 		C_TradeSkillUI.OpenTradeSkill(profession)
 	else
 		assert(type(profession) == "string")
-		-- Mining needs to be opened as smelting
-		if profession == NAMES.MINING then
-			profession = NAMES.SMELTING
-		end
-		local mappedName = PROFESSION_NAME_MAP[profession]
-		if mappedName then
-			profession = mappedName
-		end
-		CastSpellByName(profession)
+		CastSpellByName(private.GetProfessionSpellName(profession))
 	end
+end
+
+---Gets the name of the spell which a secure action button needs to cast to open a trade skill.
+---@param profession string The name of the profession
+---@return string
+function TradeSkill.GetOpenUISpellName(profession)
+	assert(LibTSMWoW.IsForever())
+	return private.GetProfessionSpellName(profession)
 end
 
 ---Close the open trade skill.
 ---@param closeBoth boolean Whether to close both the craft and tradeskill on classic
 function TradeSkill.CloseUI(closeBoth)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		C_TradeSkillUI.CloseTradeSkill()
 		C_Garrison.CloseGarrisonTradeskillNPC()
 	elseif closeBoth then
@@ -153,26 +170,26 @@ end
 ---Gets the type of the current open trade skill.
 ---@return EnumValue
 function TradeSkill.GetType()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
-		if C_TradeSkillUI.IsNPCCrafting() then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		if C_TradeSkillUI.IsNPCCrafting() and C_TradeSkillUI.GetBaseProfessionInfo().profession then
 			return TYPE.NPC
 		elseif C_TradeSkillUI.IsTradeSkillGuild() then
 			return TYPE.GUILD
 		elseif C_TradeSkillUI.IsTradeSkillLinked() then
 			return TYPE.LINKED
 		end
-	elseif not LibTSMWoW.IsVanillaClassic() and IsTradeSkillLinked() then
+	elseif not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic() and IsTradeSkillLinked() then
 		return TYPE.LINKED
 	end
 	return TYPE.PLAYER
 end
 
----Gets the crafting quality index table for a given recipe.
+--Gets the crafting quality index table for a given recipe.
 ---@param spellId number The recipe spell to check.
----@return number[]
+---@return number[]?
 function TradeSkill.GetQualitiesForRecipe(spellId)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
-		return false
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
+		return nil
 	end
 	return C_TradeSkillUI.GetQualitiesForRecipe(spellId)
 end
@@ -195,7 +212,7 @@ end
 
 ---Returns whether or not the current trade skill is classic crafting.
 function TradeSkill.IsClassicCrafting()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		return false
 	end
 	local name, _, maxLevel = GetTradeSkillLine()
@@ -209,7 +226,7 @@ end
 ---Gets the name of the player who linked the current trade skill (for TYPE.LINKED).
 ---@return string?
 function TradeSkill.GetLinkedPlayer()
-	if LibTSMWoW.IsVanillaClassic() or ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() or LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		return nil
 	end
 	local _, playerName = IsTradeSkillLinked()
@@ -219,7 +236,7 @@ end
 ---Returns whether or not the trade skill data is ready.
 ---@return boolean
 function TradeSkill.IsDataReady()
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
 		return true
 	end
 	return C_TradeSkillUI.IsTradeSkillReady() and not C_TradeSkillUI.IsDataSourceChanging()
@@ -228,7 +245,7 @@ end
 ---Gets the current trade skill's link.
 ---@return string?
 function TradeSkill.GetLink()
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
 		return nil
 	end
 	return C_TradeSkillUI.GetTradeSkillListLink()
@@ -238,7 +255,7 @@ end
 ---@return string name
 ---@return Enum.Profession? skillId
 function TradeSkill.GetName()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local info = C_TradeSkillUI.GetBaseProfessionInfo()
 		return info.parentProfessionName or info.professionName, info.profession
 	else
@@ -250,7 +267,7 @@ end
 ---Clears all trade skill filters and returns whether or not filters were previously set.
 ---@return boolean
 function TradeSkill.ClearFilters()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local hadFilter = false
 		if C_TradeSkillUI.GetShowUnlearned() then
 			C_TradeSkillUI.SetShowLearned(true)
@@ -262,7 +279,7 @@ function TradeSkill.ClearFilters()
 			hadFilter = true
 		end
 		if C_TradeSkillUI.GetOnlyShowSkillUpRecipes() then
-			C_TradeSkillUI.SetOnlyShowSkillUpRecipes(false)
+			C_TradeSkillUI.SetOnlyShowSkillUpRecipes(false) ---@diagnostic disable-line: redundant-parameter
 			hadFilter = true
 		end
 		if C_TradeSkillUI.AnyRecipeCategoriesFiltered() then
@@ -281,7 +298,7 @@ function TradeSkill.ClearFilters()
 			end
 		end
 		if C_TradeSkillUI.GetRecipeItemNameFilter() ~= "" then
-			C_TradeSkillUI.SetRecipeItemNameFilter(nil)
+			C_TradeSkillUI.SetRecipeItemNameFilter(nil) ---@diagnostic disable-line: redundant-parameter
 			hadFilter = true
 		end
 		local minItemLevel, maxItemLevel = C_TradeSkillUI.GetRecipeItemLevelFilter()
@@ -298,13 +315,13 @@ end
 
 ---Sets the default filter values.
 function TradeSkill.SetDefaultFilters()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		Professions.SetDefaultFilters()
 	else
 		ExpandTradeSkillSubClass(0)
 		SetTradeSkillInvSlotFilter(0, 1, 0)
 		SetTradeSkillSubClassFilter(0, 1, 0)
-		if ClientInfo.HasFeature(ClientInfo.FEATURES.TRADE_SKILL_FILTERS) then
+		if LibTSMWoW.IsMistsClassic() then
 			SetTradeSkillItemNameFilter(nil)
 			SetTradeSkillItemLevelFilter(0, 0)
 			TradeSkillOnlyShowSkillUps(false)
@@ -319,16 +336,17 @@ end
 ---@return number? indirectSpellId
 ---@return number? indirectResultId
 function TradeSkill.GetResult(spellId)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		return C_TradeSkillUI.GetRecipeQualityItemIDs(spellId) or C_TradeSkillUI.GetRecipeItemLink(spellId)
 	else
-		local itemLink = TradeSkill.IsClassicCrafting() and GetCraftItemLink(spellId) or GetTradeSkillItemLink(spellId)
+		local itemLink = TradeSkill.IsClassicCrafting() and GetCraftItemLink(spellId) or GetTradeSkillItemLink(spellId) --[[@as string?]]
 		local indirectResultId = nil
 		-- Filter out invalid item links
 		itemLink = not strfind(itemLink or "", "item::") and itemLink or nil
-		if LibTSMWoW.IsPandaClassic() then
+		if LibTSMWoW.IsMistsClassic() then
 			itemLink = itemLink or GetTradeSkillRecipeLink(spellId)
 		end
+		assert(itemLink)
 		local indirectSpellId = strmatch(itemLink, "enchant:(%d+)")
 		if not indirectSpellId then
 			indirectResultId = strmatch(itemLink, "item:(%d+)") or strmatch(itemLink, "spell:(%d+)")
@@ -346,11 +364,13 @@ function TradeSkill.IsEnchant(spellId)
 	if TradeSkill.GetName() ~= NAMES.ENCHANTING then
 		return false
 	end
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		if not strfind(C_TradeSkillUI.GetRecipeItemLink(spellId), "enchant:") then
 			return false
 		end
-		return C_TradeSkillUI.GetRecipeInfo(spellId).isEnchantingRecipe
+		local info = C_TradeSkillUI.GetRecipeInfo(spellId)
+		assert(info)
+		return info.isEnchantingRecipe and true or false
 	else
 		local _, indirectSpellId = TradeSkill.GetResult(spellId)
 		return indirectSpellId and true or false
@@ -368,8 +388,9 @@ end
 ---@return boolean isDailyCooldown
 ---@return number? remainingCooldown
 function TradeSkill.GetCooldownInfo(spellId)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local cooldown, isDailyCooldown, charges, maxCharges = C_TradeSkillUI.GetRecipeCooldown(spellId)
+		---@cast isDailyCooldown boolean
 		if (maxCharges or 0) > 0 and charges and (charges > 0 or not cooldown) then
 			return isDailyCooldown, nil
 		end
@@ -384,11 +405,11 @@ end
 ---@param index number The recipe index
 ---@return number
 function TradeSkill.GetIcon(index)
-	assert(not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever())
 	if TradeSkill.IsClassicCrafting() then
-		return GetCraftIcon(index)
+		return GetCraftIcon(index) --[[@as number]]
 	else
-		return GetTradeSkillIcon(index)
+		return GetTradeSkillIcon(index) --[[@as number]]
 	end
 end
 
@@ -396,16 +417,19 @@ end
 ---@param itemId number The item ID
 ---@return number?
 function TradeSkill.GetItemCraftedQuality(itemId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	return C_TradeSkillUI.GetItemCraftedQualityByItemInfo(itemId) or C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemId)
 end
 
 ---Gets the chat icon for a given crafted quality.
----@param craftedQuality number The crafted quality
----@param useMidnightIcon boolean The expansion check to get which atlas to apply
+---@param craftedQuality number? The crafted quality
+---@param useMidnightIcon boolean? The expansion check to get which atlas to apply
 ---@param large? boolean Get the large version of the icon
 ---@return string
 function TradeSkill.GetCraftedQualityChatIcon(craftedQuality, useMidnightIcon, large)
+	if not craftedQuality then
+		return ""
+	end
 	local atlas = format(useMidnightIcon and "Professions-ChatIcon-Quality-12-Tier%d" or "Professions-ChatIcon-Quality-Tier%d", craftedQuality)
 	return CreateAtlasMarkupWithAtlasSize(atlas, nil, large and 1 or 0, nil, nil, nil, large and 0.5 or 0.4)
 end
@@ -414,12 +438,11 @@ end
 ---@param spellId number The recipe spell ID
 ---@return number[]? qualityIlvlBonuses
 function TradeSkill.GetItemLevelBonuses(spellId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
-	local bonusTable = C_TradeSkillUI.GetRecipeInfo(spellId).qualityIlvlBonuses
-	if not bonusTable or #bonusTable < 2 then
-		return nil
-	end
-	return bonusTable
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
+	local info = C_TradeSkillUI.GetRecipeInfo(spellId)
+	assert(info)
+	local bonusTable = info.qualityIlvlBonuses
+	return bonusTable and #bonusTable >= 2 and bonusTable or nil
 end
 
 ---Gets the range of quantities crafted by a recipe.
@@ -433,7 +456,7 @@ function TradeSkill.GetNumMade(spellId)
 		return unpack(BUGGED_QUANTITY_RANGE_SPELLS[spellId])
 	elseif private.buggedQuantityRangeSpells[spellId] then
 		return unpack(private.buggedQuantityRangeSpells[spellId])
-	elseif ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	elseif LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false)
 		return info.quantityMin, info.quantityMax
 	elseif TradeSkill.IsClassicCrafting() then
@@ -445,10 +468,12 @@ end
 
 ---Iterates over the available trade skill recipes (must be run to completion).
 ---@return fun(): number, string?, number?, EnumValue?, TradeSkillRecipeInfo? @Iterator with fields: `index`, `name`, `categoryId`, `difficulty`, `info`
+---@return table
+---@return number
 function TradeSkill.RecipeIterator()
 	assert(not next(private.iteratorContext))
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
-		assert(C_TradeSkillUI.GetFilteredRecipeIDs(private.iteratorContext) == private.iteratorContext)
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		assert(C_TradeSkillUI.GetFilteredRecipeIDs(private.iteratorContext) == private.iteratorContext) ---@diagnostic disable-line: redundant-parameter
 	else
 		private.iteratorContext.lastHeaderIndex = 0
 	end
@@ -460,7 +485,7 @@ end
 ---@return number numSkillUps
 ---@return EnumValue difficulty
 function TradeSkill.ExtractInfo(info)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	local numSkillUps = info.relativeDifficulty == Enum.TradeskillRelativeDifficulty.Optimal and info.numSkillUps or 1
 	local difficulty = private.MapDifficulty(info.relativeDifficulty)
 	return numSkillUps, difficulty
@@ -470,7 +495,7 @@ end
 ---@param spellId number The recipe spell ID
 ---@return string
 function TradeSkill.GetRecipeDescription(spellId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	return C_TradeSkillUI.GetRecipeDescription(spellId, EMPTY_TABLE)
 end
 
@@ -478,7 +503,7 @@ end
 ---@param spellId number The recipe spell ID
 ---@return EnumValue recipeType
 function TradeSkill.GetRecipeType(spellId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	return private.MapRecipeType(C_TradeSkillUI.GetRecipeSchematic(spellId, false).recipeType)
 end
 
@@ -488,7 +513,7 @@ end
 ---@return number[]? itemIds
 ---@return number? quantityMin
 function TradeSkill.GetSalvageInfo(spellId, level)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false, level)
 	if private.MapRecipeType(info.recipeType) ~= RECIPE_TYPE.SALVAGE then
 		return nil, nil
@@ -501,20 +526,22 @@ end
 ---@return number? baseDifficulty
 ---@return number? quality
 ---@return boolean? hasQualityMats
+---@return number? resourcefulnessChance
+---@return number? multicraftChance
 function TradeSkill.GetRecipeQualityInfo(spellId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false, 1)
 	local recipeType = private.MapRecipeType(info.recipeType)
-	if not info.hasCraftingOperationInfo or info.hasGatheringOperationInfo then
-		return nil, nil, nil
+	if not info.hasCraftingOperationInfo then
+		return nil, nil, nil, nil, nil
 	elseif recipeType == RECIPE_TYPE.UNKNOWN then
-		return nil, nil, nil
+		return nil, nil, nil, nil, nil
 	elseif recipeType == RECIPE_TYPE.ITEM and not info.outputItemID then
-		return nil, nil, nil
+		return nil, nil, nil, nil, nil
 	end
 	local operationInfo = C_TradeSkillUI.GetCraftingOperationInfo(spellId, EMPTY_TABLE, nil, false)
 	if not operationInfo then
-		return nil, nil, nil
+		return nil, nil, nil, nil, nil
 	end
 	local hasQualityMats = false
 	for _, data in ipairs(info.reagentSlotSchematics) do
@@ -523,26 +550,77 @@ function TradeSkill.GetRecipeQualityInfo(spellId)
 			break
 		end
 	end
-	return operationInfo.baseDifficulty, operationInfo.quality, hasQualityMats
+	local resourcefulnessChance, multicraftChance = 0, 0
+	if LibTSMWoW.IsRetail() then
+		for _, statInfo in ipairs(operationInfo.bonusStats) do
+			if statInfo.bonusStatName == ITEM_MOD_RESOURCEFULNESS_SHORT then
+				resourcefulnessChance = statInfo.ratingPct / 100
+			elseif statInfo.bonusStatName == ITEM_MOD_MULTICRAFT_SHORT then
+				multicraftChance = statInfo.ratingPct / 100
+			end
+		end
+	end
+	return operationInfo.baseDifficulty, operationInfo.quality, hasQualityMats, resourcefulnessChance, multicraftChance
 end
 
----Gets the item IDs which can be used with a salvage recipe.
+---Gets the skill lines of a recipe.
 ---@param spellId number The recipe spell ID
----@return number[]
-function TradeSkill.GetSalvageItems(spellId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
-	return C_TradeSkillUI.GetSalvagableItemIDs(spellId)
+---@return number? skillLine
+---@return number? rootSkillLine
+function TradeSkill.GetRecipeSkillLines(spellId)
+	assert(LibTSMWoW.IsRetail())
+	local skillLine, _, rootSkillLine = C_TradeSkillUI.GetTradeSkillLineForRecipe(spellId)
+	return skillLine, rootSkillLine
+end
+
+---Gets the rank the current character has in a specialization node.
+---@param skillLine number The skill line of the specialization
+---@param nodeId number The specialization node ID
+---@return number
+function TradeSkill.GetSpecializationNodeRank(skillLine, nodeId)
+	assert(LibTSMWoW.IsRetail())
+	local configId = C_ProfSpecs.GetConfigIDForSkillLine(skillLine)
+	if not configId or configId == 0 then
+		return 0
+	end
+	local nodeInfo = C_Traits.GetNodeInfo(configId, nodeId)
+	if nodeInfo.maxRanks > 1 then
+		local unlockEntryInfo = C_Traits.GetEntryInfo(configId, C_ProfSpecs.GetUnlockEntryForPath(nodeId))
+		return max(nodeInfo.currentRank - unlockEntryInfo.maxRanks, 0)
+	end
+	return C_ProfSpecs.GetStateForPerk(nodeId, configId) == Enum.ProfessionsSpecPerkState.Earned and 1 or 0
+end
+
+---Gets the concentration cost of a craft and the amount of concentration the player has.
+---@param spellId number The recipe spell ID
+---@param reagents CraftingReagentInfo[] The reagents being used
+---@return number? cost
+---@return number? available
+---@return number? currencyId
+function TradeSkill.GetConcentrationInfo(spellId, reagents)
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
+		return nil, nil, nil
+	end
+	local operationInfo = C_TradeSkillUI.GetCraftingOperationInfo(spellId, reagents, nil, true)
+	if not operationInfo or operationInfo.concentrationCurrencyID == 0 or operationInfo.concentrationCost <= 0 then
+		return nil, nil, nil
+	end
+	local _, _, quantity = Currency.GetInfo(operationInfo.concentrationCurrencyID)
+	if not quantity then
+		return nil, nil, nil
+	end
+	return operationInfo.concentrationCost, quantity, operationInfo.concentrationCurrencyID
 end
 
 ---Get information on a trade skill category.
----@param categoryId? number The category ID
+---@param categoryId number The category ID
 ---@return string? name
 ---@return number numIndents
 ---@return number? parentCategoryId
 ---@return number? skillLevel
 ---@return number? maxSkillLevel
 function TradeSkill.CategoryInfo(categoryId)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		C_TradeSkillUI.GetCategoryInfo(categoryId, private.categoryInfoTemp)
 		local name = private.categoryInfoTemp.name
 		local parentCategoryId = private.categoryInfoTemp.numIndents ~= 0 and private.categoryInfoTemp.parentCategoryID or nil
@@ -560,8 +638,9 @@ function TradeSkill.CategoryInfo(categoryId)
 		wipe(private.categoryInfoTemp)
 		return name, numIndents, parentCategoryId, currentSkillLevel, maxSkillLevel
 	else
-		if categoryId and categoryId ~= 0 then
+		if categoryId ~= 0 then
 			local name, skillType, _, _, _, _, numIndents = GetTradeSkillInfo(categoryId)
+			---@cast name string?
 			if skillType == "subheader" then
 				local parentCategoryId = private.GetParentCategory(categoryId)
 				return name, numIndents, parentCategoryId, nil, nil
@@ -579,17 +658,15 @@ end
 ---@param categoryId number The category ID
 ---@return number
 function TradeSkill.GetRootCategoryId(categoryId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	if private.categoryRootCache.lastUpdate ~= GetTime() then
 		wipe(private.categoryRootCache)
 		private.categoryRootCache.lastUpdate = GetTime()
 	end
 	if not private.categoryRootCache[categoryId] then
-		local categoryInfo = C_TradeSkillUI.GetCategoryInfo(categoryId)
-		while not categoryInfo.skillLineCurrentLevel and categoryInfo.parentCategoryID do
-			categoryInfo = C_TradeSkillUI.GetCategoryInfo(categoryInfo.parentCategoryID)
-		end
-		private.categoryRootCache[categoryId] = categoryInfo and categoryInfo.categoryID or -1
+		private.GetRootCategoryInfo(categoryId, private.categoryInfoTemp)
+		private.categoryRootCache[categoryId] = private.categoryInfoTemp.categoryID or -1
+		wipe(private.categoryInfoTemp)
 	end
 	return private.categoryRootCache[categoryId]
 end
@@ -598,17 +675,15 @@ end
 ---@param categoryId number The category ID
 ---@return number
 function TradeSkill.GetCurrentCategorySkillLevel(categoryId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	if private.categorySkillLevelCache.lastUpdate ~= GetTime() then
 		wipe(private.categorySkillLevelCache)
 		private.categorySkillLevelCache.lastUpdate = GetTime()
 	end
 	if not private.categorySkillLevelCache[categoryId] then
-		local categoryInfo = C_TradeSkillUI.GetCategoryInfo(categoryId)
-		while not categoryInfo.skillLineCurrentLevel and categoryInfo.parentCategoryID do
-			categoryInfo = C_TradeSkillUI.GetCategoryInfo(categoryInfo.parentCategoryID)
-		end
-		private.categorySkillLevelCache[categoryId] = categoryInfo.skillLineCurrentLevel or 0
+		private.GetRootCategoryInfo(categoryId, private.categoryInfoTemp)
+		private.categorySkillLevelCache[categoryId] = private.categoryInfoTemp.skillLineCurrentLevel or 0
+		wipe(private.categoryInfoTemp)
 	end
 	return private.categorySkillLevelCache[categoryId]
 end
@@ -617,21 +692,17 @@ end
 ---@param spellId number The recipe spell ID
 ---@return string?
 function TradeSkill.GetRequiredTool(spellId)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		for _, requirement in ipairs(C_TradeSkillUI.GetRecipeRequirements(spellId)) do
 			if requirement.type == Enum.RecipeRequirementType.Totem and not requirement.met then
 				return requirement.name
 			end
 		end
 		return nil
+	elseif TradeSkill.IsClassicCrafting() then
+		return private.GetMissingClassicTools(GetCraftSpellFocus(spellId))
 	else
-		local toolsStr, hasTools = nil, nil
-		if TradeSkill.IsClassicCrafting() then
-			toolsStr, hasTools = GetCraftSpellFocus(spellId)
-		else
-			toolsStr, hasTools = GetTradeSkillTools(spellId)
-		end
-		return not hasTools and toolsStr or nil
+		return private.GetMissingClassicTools(GetTradeSkillTools(spellId))
 	end
 end
 
@@ -640,7 +711,7 @@ end
 ---@param level? number The recipe level
 ---@return number
 function TradeSkill.GetNumMats(spellId, level)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local num = 0
 		for _, data in ipairs(C_TradeSkillUI.GetRecipeSchematic(spellId, false, level).reagentSlotSchematics) do
 			if private.IsRegularMat(data) then
@@ -658,12 +729,15 @@ end
 ---Gets info on a material by its data slot index.
 ---@param spellId number The recipe spell ID
 ---@param dataSlotIndex number The material data slot index
----@return number quantityRequired
----@return string itemLink
+---@return number? quantityRequired
+---@return string? itemLink
 function TradeSkill.GetMatInfoByDataSlotId(spellId, dataSlotIndex)
 	local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false, nil)
 	for _, reagentSlotInfo in ipairs(info.reagentSlotSchematics) do
 		if reagentSlotInfo.dataSlotIndex == dataSlotIndex then
+			if not reagentSlotInfo.reagents[1].itemID then
+				return nil, nil
+			end
 			local _, itemLink = Item.GetInfo(reagentSlotInfo.reagents[1].itemID)
 			return reagentSlotInfo.quantityRequired, itemLink
 		end
@@ -679,7 +753,7 @@ end
 ---@return number quantity
 ---@return boolean isModifiedReagent
 function TradeSkill.GetMatInfo(spellId, level, index)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false, level)
 		local reagentSlotInfo = nil
 		local reagentOffset = index - 1
@@ -699,16 +773,24 @@ function TradeSkill.GetMatInfo(spellId, level, index)
 			item = C_TradeSkillUI.GetRecipeQualityReagentLink(spellId, reagentSlotInfo.dataSlotIndex, 1)
 			isModifiedReagent = true
 		elseif reagentSlotInfo.reagentType == Enum.CraftingReagentType.Basic and reagentSlotInfo.dataSlotType == Enum.TradeskillSlotDataType.Reagent then
+			if not reagentSlotInfo.reagents[1].itemID then
+				-- FIXME: handle currencies
+				return ---@diagnostic disable-line: missing-return-value
+			end
 			local _, itemLink = Item.GetInfo(reagentSlotInfo.reagents[1].itemID)
-			item = itemLink
+			item = itemLink or reagentSlotInfo.reagents[1].itemID
 			isModifiedReagent = false
 		elseif reagentSlotInfo.reagentType == Enum.CraftingReagentType.Basic and reagentSlotInfo.dataSlotType == Enum.TradeskillSlotDataType.ModifiedReagent then
+			if not reagentSlotInfo.reagents[1].itemID then
+				-- FIXME: handle currencies
+				return ---@diagnostic disable-line: missing-return-value
+			end
 			item = C_TradeSkillUI.GetRecipeQualityReagentLink(spellId, reagentSlotInfo.dataSlotIndex, 1)
 			-- NOTE: For some reason, the above API doesn't always work (i.e. with 'Handful of Serevite Bolts')
 			item = item or reagentSlotInfo.reagents[1].itemID
 			isModifiedReagent = true
 		else
-			error("Invalid mat: %s, %s", tostring(spellId), tostring(index))
+			error(format("Invalid mat: %s, %s", tostring(spellId), tostring(index)))
 		end
 		return item, nil, reagentSlotInfo.quantityRequired, isModifiedReagent
 	elseif TradeSkill.IsClassicCrafting() then
@@ -722,34 +804,15 @@ function TradeSkill.GetMatInfo(spellId, level, index)
 	end
 end
 
----Gets info on a recipe material slot.
----@param data any The reagent data
----@return EnumValue matType
----@return string|number slotTextOrItemId
-function TradeSkill.GetMatSlotInfo(data)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
-	if data.reagentType == Enum.CraftingReagentType.Basic and data.dataSlotType == Enum.TradeskillSlotDataType.ModifiedReagent then
-		return MAT_TYPE.QUALITY, data.reagents[1].itemID
-	elseif data.reagentType == Enum.CraftingReagentType.Optional or data.reagentType == Enum.CraftingReagentType.Modifying then
-		if data.required then
-			return MAT_TYPE.REQUIRED, data.slotInfo.slotText or REQUIRED_REAGENT_TOOLTIP_CLICK_TO_ADD
-		else
-			return MAT_TYPE.OPTIONAL, data.slotInfo.slotText or OPTIONAL_REAGENT_POSTFIX
-		end
-	elseif data.reagentType == Enum.CraftingReagentType.Finishing then
-		return MAT_TYPE.FINISHING, data.slotInfo.slotText or OPTIONAL_REAGENT_POSTFIX
-	else
-		error("Unexpected optional mat type: "..tostring(data.reagentType)..", "..tostring(data.dataSlotType))
-	end
-end
-
 ---Iterates over special recipe materials.
 ---@param spellId number The recipe spell ID
 ---@param level? number The recipe level
 ---@param categorySkillLevel number The category skill level for filtering mats with required skill
 ---@return fun(): number, EnumValue, number, number, string|number, CraftingReagent[] @Iterator with fields: `index`, `matType`, `quantityRequired`, `dataSlotIndex`, `slotTextOrId`, `reagents`
+---@return table
+---@return number
 function TradeSkill.SpecialMatIterator(spellId, level, categorySkillLevel)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
 	local info = C_TradeSkillUI.GetRecipeSchematic(spellId, false, level)
 	local mats = info.reagentSlotSchematics
 	mats.categorySkillLevel = categorySkillLevel
@@ -763,10 +826,11 @@ end
 function TradeSkill.GetBasicInfo(spellId)
 	if TradeSkill.IsClassicCrafting() then
 		local name = GetCraftInfo(spellId)
-		local icon = GetCraftIcon(spellId)
+		local icon = GetCraftIcon(spellId) --[[@as number]]
 		return name, icon
 	else
 		local name, icon = Spell.GetInfo(spellId)
+		assert(name and icon)
 		return name, icon
 	end
 end
@@ -779,59 +843,72 @@ end
 ---@param enchantSlotId? number The slotId of the item to enchant
 ---@param salvageSlotId? number The slotId of the item to salvage
 ---@param applyConcentration? boolean Whether or not to apply concentration
----@return string?
 function TradeSkill.Craft(spellId, quantity, optionalMats, level, enchantSlotId, salvageSlotId, applyConcentration)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		if enchantSlotId then
 			assert(not level and not salvageSlotId)
-			private.itemLocation:SetBagAndSlot(SlotId.Split(enchantSlotId))
-			C_TradeSkillUI.CraftEnchant(spellId, quantity, optionalMats, private.itemLocation, applyConcentration)
+			local itemLocation = SlotId.AcquireItemLocation(enchantSlotId)
+			C_TradeSkillUI.CraftEnchant(spellId, quantity, optionalMats, itemLocation, applyConcentration)
+			SlotId.ReleaseItemLocation(itemLocation)
 		elseif salvageSlotId then
 			assert(not level)
-			if TradeSkill.IsValiMatSlotId(salvageSlotId) then
-				private.itemLocation:SetBagAndSlot(SlotId.Split(salvageSlotId))
-				C_TradeSkillUI.CraftSalvage(spellId, quantity, private.itemLocation, optionalMats, applyConcentration)
+			local itemLocation = SlotId.AcquireItemLocation(salvageSlotId)
+			if private.IsValidMatItemLocation(itemLocation) then
+				C_TradeSkillUI.CraftSalvage(spellId, quantity, itemLocation, optionalMats, applyConcentration)
 			end
+			SlotId.ReleaseItemLocation(itemLocation)
 		else
 			C_TradeSkillUI.CraftRecipe(spellId, quantity, optionalMats, level, nil, applyConcentration)
 		end
-		return nil
 	else
 		assert(not level and not optionalMats and not enchantSlotId and not salvageSlotId)
-		local craftName = nil
 		if TradeSkill.IsClassicCrafting() then
 			assert(quantity == 1)
-			craftName = GetCraftInfo(spellId)
 			DoCraft(spellId)
 		else
-			craftName = GetTradeSkillInfo(spellId)
 			DoTradeSkill(spellId, quantity)
 		end
-		return craftName
 	end
+end
+
+---Gets the name of a recipe on classic.
+---@param index number The recipe index
+---@return string?
+function TradeSkill.GetClassicCraftName(index)
+	assert(not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever())
+	local name = nil
+	if TradeSkill.IsClassicCrafting() then
+		name = GetCraftInfo(index)
+	else
+		name = GetTradeSkillInfo(index)
+	end
+	return name
 end
 
 ---Checks if the specified slot ID Is a valid salvage target.
 ---@param slotId number
 ---@return boolean
-function TradeSkill.IsValiMatSlotId(slotId)
-	private.itemLocation:SetBagAndSlot(SlotId.Split(slotId))
-	local success = pcall(C_Item.DoesItemExist, private.itemLocation)
+function TradeSkill.IsValidMatSlotId(slotId)
+	local itemLocation = SlotId.AcquireItemLocation(slotId)
+	local success = private.IsValidMatItemLocation(itemLocation)
+	SlotId.ReleaseItemLocation(itemLocation)
 	return success
 end
 
 ---Securely hook the CraftSalvage API.
----@param func fun(spellId: number, numCasts: number, target: ItemLocationMixin) The function to call
+---@param func fun(spellId: number, slotId: number) The function to call
 function TradeSkill.SecureHookCraftSalvage(func)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI))
-	hooksecurefunc(C_TradeSkillUI, "CraftSalvage", func)
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
+	hooksecurefunc(C_TradeSkillUI, "CraftSalvage", function(spellId, _, itemLocation)
+		func(spellId, SlotId.GetFromItemLocation(itemLocation))
+	end)
 end
 
 ---Links a recipe into the chat window.
 ---@param spellId number The recipe spell ID
 function TradeSkill.LinkRecipe(spellId)
 	local link = nil
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		link = C_TradeSkillUI.GetRecipeLink(spellId)
 	else
 		if TradeSkill.IsClassicCrafting() then
@@ -843,11 +920,121 @@ function TradeSkill.LinkRecipe(spellId)
 	ChatEdit_InsertLink(link)
 end
 
+---Register a callback for when crafting orders are fulfilled.
+---@param callback fun(tipAmount: number, character: string) The callback function
+function TradeSkill.RegisterCraftingOrderFulfilledCallback(callback)
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
+	private.craftingOrderFulfilledCallbacks:Add(callback)
+end
+
+---Gets the constants used to represent concentration in the UI.
+---@return string localizedStr
+---@return string iconLink
+---@return string icon
+function TradeSkill.GetConcentrationUIConstants()
+	return PROFESSIONS_CRAFTING_STAT_CONCENTRATION, "|T"..CONCENTRATION_ICON..":0|t", CONCENTRATION_ICON
+end
+
+---Gets the visible default UI frame.
+---@param isCraft boolean Whether or not a crafting profession is open (i.e. Enchanting on Classic Era)
+---@return Frame
+function TradeSkill.GetVisibleDefaultFrame(isCraft)
+	if isCraft then
+		return CraftFrame
+	elseif LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		return ProfessionsFrame
+	else
+		return TradeSkillFrame
+	end
+end
+
+---Registers a callback for when the default trade skill frame is shown.
+---@param callback fun()
+function TradeSkill.RegisterDefaultFrameShowCallback(callback)
+	assert(LibTSMWoW.IsForever())
+	TradeSkill.GetVisibleDefaultFrame(false):HookScript("OnShow", callback)
+end
+
+---Returns whether or not the default UI is showing the professions book page.
+---@return boolean
+function TradeSkill.IsDefaultUIBookPageShown()
+	assert(LibTSMWoW.IsForever())
+	return ProfessionsFrame.BookPage:IsShown() ---@diagnostic disable-line: undefined-field
+end
+
+---Registers a callback for when the default UI's professions book page is shown or hidden.
+---@param callback fun()
+function TradeSkill.RegisterDefaultUIBookPageCallback(callback)
+	assert(LibTSMWoW.IsForever())
+	local bookPage = ProfessionsFrame.BookPage ---@diagnostic disable-line: undefined-field
+	bookPage:HookScript("OnShow", callback)
+	bookPage:HookScript("OnHide", callback)
+end
+
+---Shows or hides the default UI's craft button as based on the current crafting state.
+function TradeSkill.ShowOrHideDefaultUICraftButton()
+	if not CraftCreateButton then
+		return
+	end
+	if TradeSkill.IsClassicCrafting() then
+		CraftCreateButton:Show()
+	else
+		CraftCreateButton:Hide()
+	end
+end
+
+---Updates the position of the default UI's craft button.
+function TradeSkill.UpdateDefaultUICraftButton()
+	if not CraftFrame or not CraftCreateButton then
+		return
+	end
+	CraftCreateButton:SetParent(CraftFrame)
+	CraftCreateButton:ClearAllPoints()
+	CraftCreateButton:SetPoint("CENTER", CraftFrame, "TOPLEFT", 224, -422)
+	CraftCreateButton:SetFrameLevel(2)
+	CraftCreateButton:EnableDrawLayer("BACKGROUND")
+	CraftCreateButton:EnableDrawLayer("ARTWORK")
+end
+
+---Closes the default trade skill UI.
+function TradeSkill.CloseDefaultUI()
+	CloseTradeSkill()
+end
+
+---Closes the crafting trade skill UI.
+function TradeSkill.CloseDefaultCraftUI()
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
+		CloseCraft()
+	end
+end
+
+---Loads the default UI addon.
+function TradeSkill.LoadAddon()
+	if not C_AddOns.IsAddOnLoaded("Blizzard_Professions") then
+		C_AddOns.LoadAddOn("Blizzard_Professions")
+	end
+	if (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and not C_AddOns.IsAddOnLoaded("Blizzard_ProfessionsBook") then
+		C_AddOns.LoadAddOn("Blizzard_ProfessionsBook")
+	end
+end
+
 
 
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+function private.HandleCraftingOrderFulfilled(_, _, _, character, tipAmount)
+	private.craftingOrderFulfilledCallbacks:CallAll(tipAmount, character)
+end
+
+function private.GetProfessionSpellName(profession)
+	-- Mining needs to be opened as smelting
+	if profession == NAMES.MINING then
+		profession = NAMES.SMELTING
+	end
+	return PROFESSION_NAME_MAP[profession] or profession
+end
 
 function private.MapRecipeType(recipeType)
 	if recipeType == Enum.TradeskillRecipeType.Item then
@@ -874,6 +1061,7 @@ end
 function private.GetParentCategory(categoryId)
 	for i = categoryId - 1, 1, -1 do
 		local name, skillType = GetTradeSkillInfo(i)
+		---@cast name string?
 		if name and name ~= "" and skillType == "header" then
 			return i
 		end
@@ -883,14 +1071,14 @@ end
 function private.RecipeIterator(context, index)
 	while true do
 		index = index + 1
-		if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+		if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 			if index > #context then
 				wipe(context)
 				return
 			end
 			local spellId = context[index]
 			local info = C_TradeSkillUI.GetRecipeInfo(spellId)
-			assert(info.recipeID == spellId)
+			assert(info and info.recipeID == spellId)
 			return index, nil, nil, nil, info
 		else
 			local name, skillType = nil, nil
@@ -909,7 +1097,7 @@ function private.RecipeIterator(context, index)
 				name, skillType = GetTradeSkillInfo(index)
 			end
 			if skillType == "header" or skillType == "subheader" then
-				-- Ignore categories with no name as they are bugged (i.e. Tinkers in Cata)
+				-- Ignore categories with no name as they are bugged (i.e. Tinkers in Mists)
 				if name ~= "" then
 					context.lastHeaderIndex = index
 				end
@@ -928,12 +1116,12 @@ function private.SpecialMatIterator(mats, index)
 		end
 		local data = mats[index] ---@type CraftingReagentSlotSchematic
 		if private.IsValidSpecialMat(data, mats.categorySkillLevel) then
-			wipe(private.itemIdsTemp)
 			local matType, slotText = nil, nil
 			if data.reagentType == Enum.CraftingReagentType.Basic and data.dataSlotType == Enum.TradeskillSlotDataType.ModifiedReagent then
 				matType = MAT_TYPE.QUALITY
 				slotText = data.reagents[1].itemID
-			elseif data.reagentType == Enum.CraftingReagentType.Optional or data.reagentType == Enum.CraftingReagentType.Modifying then
+			elseif data.reagentType == Enum.CraftingReagentType.Modifying then
+				assert(data.slotInfo)
 				if data.required then
 					matType = MAT_TYPE.REQUIRED
 					slotText = data.slotInfo.slotText or REQUIRED_REAGENT_TOOLTIP_CLICK_TO_ADD
@@ -942,6 +1130,7 @@ function private.SpecialMatIterator(mats, index)
 					slotText = data.slotInfo.slotText or OPTIONAL_REAGENT_POSTFIX
 				end
 			elseif data.reagentType == Enum.CraftingReagentType.Finishing then
+				assert(data.slotInfo)
 				matType = MAT_TYPE.FINISHING
 				slotText = data.slotInfo.slotText or OPTIONAL_REAGENT_POSTFIX
 			else
@@ -958,7 +1147,7 @@ function private.IsValidSpecialMat(data, categorySkillLevel)
 	end
 	if data.reagentType == Enum.CraftingReagentType.Basic and data.dataSlotType == Enum.TradeskillSlotDataType.ModifiedReagent then
 		-- Pass
-	elseif data.reagentType == Enum.CraftingReagentType.Optional or data.reagentType == Enum.CraftingReagentType.Modifying or data.reagentType == Enum.CraftingReagentType.Finishing then
+	elseif data.reagentType == Enum.CraftingReagentType.Modifying or data.reagentType == Enum.CraftingReagentType.Finishing then
 		-- Pass
 	else
 		return false
@@ -967,7 +1156,7 @@ function private.IsValidSpecialMat(data, categorySkillLevel)
 end
 
 function private.MapDifficulty(value)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		if value == Enum.TradeskillRelativeDifficulty.Optimal then
 			return RECIPE_DIFFICULTY.OPTIMAL
 		elseif value == Enum.TradeskillRelativeDifficulty.Medium then
@@ -992,4 +1181,29 @@ function private.MapDifficulty(value)
 			error("Unknown difficulty: "..tostring(value))
 		end
 	end
+end
+
+function private.GetRootCategoryInfo(categoryId, resultTbl)
+	C_TradeSkillUI.GetCategoryInfo(categoryId, resultTbl)
+	while not resultTbl.skillLineCurrentLevel and resultTbl.parentCategoryID do
+		local parentCategoryId = resultTbl.parentCategoryID
+		wipe(resultTbl)
+		C_TradeSkillUI.GetCategoryInfo(parentCategoryId, resultTbl)
+	end
+end
+
+function private.IsValidMatItemLocation(itemLocation)
+	local success = pcall(C_Item.DoesItemExist, itemLocation)
+	return success
+end
+
+function private.GetMissingClassicTools(...)
+	local missingTools = nil
+	for i = 1, select("#", ...), 2 do
+		local name, hasTool = select(i, ...)
+		if not hasTool then
+			missingTools = missingTools and (missingTools..", "..name) or name
+		end
+	end
+	return missingTools
 end

@@ -10,7 +10,6 @@ local DATA = {}
 
 
 
-
 -- ============================================================================
 -- Module Functions
 -- ============================================================================
@@ -18,11 +17,11 @@ local DATA = {}
 function Prospect.Get()
 	if LibTSMData.IsRetail() then
 		return DATA.Retail
-	elseif LibTSMData.IsPandaClassic() then
-		return DATA.Panda
+	elseif LibTSMData.IsMistsClassic() then
+		return DATA.Mists
 	elseif LibTSMData.IsBCClassic() then
 		return DATA.BCC
-	elseif LibTSMData.IsVanillaClassic() then
+	elseif LibTSMData.IsVanillaClassic() or LibTSMData.IsForever() then
 		return DATA.Vanilla
 	else
 		error("Unknown game version")
@@ -158,10 +157,10 @@ DATA.BCC = {
 
 
 -- ============================================================================
--- Panda
+-- Mists
 -- ============================================================================
 
-DATA.Panda = {
+DATA.Mists = {
 	-- Uncommon Gems
 	["i:774"] = { -- Malachite
 		["i:2770"] = {requiredSkill = 20, matRate = 0.5000, minAmount = 1, maxAmount = 1, amountOfMats = 0.1000}, -- Copper Ore

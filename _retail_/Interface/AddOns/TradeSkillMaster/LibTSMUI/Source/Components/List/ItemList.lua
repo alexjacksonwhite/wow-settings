@@ -5,21 +5,22 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Tooltip = LibTSMUI:Include("Tooltip")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
 local DragContext = LibTSMUI:Include("Util.DragContext")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local UIElements = LibTSMUI:Include("UIElements")
 local UIUtils = LibTSMUI:Include("Util.UIUtils")
 local L = LibTSMUI.Locale.GetTable()
 local Hash = LibTSMUI:From("LibTSMUtil"):Include("Util.Hash")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local TempTable = LibTSMUI:From("LibTSMUtil"):Include("BaseType.TempTable")
+local Range = LibTSMUI:From("LibTSMUtil"):IncludeClassType("Range")
 local DelayTimer = LibTSMUI:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local private = {
 	dragContextTimer = DelayTimer.New("ITEM_LIST_DRAG_CONTEXT", DragContext.Clear),
 	prevSelectedTemp = {},
+	uuidsTemp = {},
 }
-local ROW_HEIGHT = 20
 local ICON_SIZE = 12
 local ICON_SPACING = 4
 local INDENT_WIDTH = 8
@@ -34,7 +35,11 @@ local CHECK_TEXTURE = "iconPack.14x14/Checkmark/Default"
 -- Element Definition
 -- ============================================================================
 
-local ItemList = UIElements.Define("ItemList", "List")
+local ItemList = ComponentRegistry.Define("ItemList", "List")
+ItemList._STATE_SCHEMA = ItemList._STATE_SCHEMA:Extend("ItemListState")
+	:AddDeferredUIElementField("moveText", "Text")
+	:Commit()
+ItemList:_AddActionScripts("OnSelectionChanged")
 
 
 
@@ -44,11 +49,12 @@ local ItemList = UIElements.Define("ItemList", "List")
 
 function ItemList:__init()
 	self.__super:__init()
-	self._moveFrame = nil
+	self._moveFrame = nil ---@type BaseFrame!
 	self._headings = {}
 	self._sectionNumRows = {}
 	self._sectionCollapsed = {}
 	self._queries = {}
+	self._queryFields = {}
 	self._autoReleaseQuery = {}
 	self._data = {}
 	self._itemString = {}
@@ -56,23 +62,23 @@ function ItemList:__init()
 	self._text = {}
 	self._selectedData = {}
 	self._dragItems = {}
-	self._onSelectionChangedHandler = nil
 end
 
 function ItemList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
-	self._moveFrame = UIElements.New("Frame", self._id.."_MoveFrame")
+	self.__super:Acquire()
+	self._moveFrame = UIElements.New("BaseFrame", self._id.."_MoveFrame")
 		:SetLayout("VERTICAL")
 		:SetHeight(20)
 		:SetStrata("TOOLTIP")
-		:SetRoundedBackgroundColor("PRIMARY_BG_ALT")
-		:SetBorderColor("INDICATOR")
+		:SetRoundedBackgroundColor("container/low")
+		:SetBorderColor("accent/main")
 		:SetContext(self)
 		:AddChild(UIElements.New("Text", "text")
-			:SetFont("BODY_BODY3")
+			:SetFont("BODY_XSMALL")
 			:SetJustifyH("CENTER")
+			:BindElement(self._state, "moveText")
 		)
-	self._moveFrame:SetParent(self:_GetBaseFrame())
+	self._moveFrame:SetParent(self._frame)
 	self._moveFrame:Hide()
 	self._moveFrame:SetScript("OnUpdate", private.MoveFrameOnUpdate)
 end
@@ -89,7 +95,6 @@ function ItemList:Release()
 	wipe(self._text)
 	wipe(self._selectedData)
 	wipe(self._dragItems)
-	self._onSelectionChangedHandler = nil
 	self.__super:Release()
 	for _, query in ipairs(self._queries) do
 		if self._autoReleaseQuery[query] then
@@ -97,6 +102,7 @@ function ItemList:Release()
 		end
 	end
 	wipe(self._queries)
+	wipe(self._queryFields)
 	wipe(self._autoReleaseQuery)
 end
 
@@ -108,51 +114,38 @@ end
 
 ---Sets a single query to use to populate the list (no sections).
 ---@param query DatabaseQuery The query
----@param noAutoRelease boolean Don't auto-release the query when the ItemList is released
----@return ItemList
-function ItemList:SetSingleQuery(query, noAutoRelease)
+---@param itemStringField string The item string field
+---@param iconField string The icon field
+---@param textField string The text field
+---@return self
+function ItemList:SetSingleQuery(query, itemStringField, iconField, textField)
 	assert(#self._headings == 0 and #self._queries == 0 and #self._sectionNumRows == 0)
 	tinsert(self._queries, query)
-	self._autoReleaseQuery[query] = not noAutoRelease
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallMethod(self, "_HandleQueryUpdate")
-	)
+	self._queryFields[query] = #self._queryFields + 1
+	Table.InsertMultiple(self._queryFields, itemStringField, iconField, textField)
+	self._autoReleaseQuery[query] = true
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
 ---Adds a section with a specified query to use to populate the section's list of items.
 ---@param heading string The heading text
 ---@param query DatabaseQuery The query
----@param noAutoRelease boolean Don't auto-release the query when the ItemList is released
----@return ItemList
-function ItemList:AddSectionQuery(heading, query, noAutoRelease)
+---@param itemStringField string The item string field
+---@param iconField string The icon field
+---@param textField string The text field
+---@param noAutoRelease? boolean Don't auto-release the query when the ItemList is released
+---@return self
+function ItemList:AddSectionQuery(heading, query, itemStringField, iconField, textField, noAutoRelease)
 	assert(#self._headings == #self._queries and #self._headings == #self._sectionNumRows)
 	assert(not Table.KeyByValue(self._headings, heading))
 	tinsert(self._headings, heading)
 	tinsert(self._sectionNumRows, 0)
 	tinsert(self._queries, query)
+	self._queryFields[query] = #self._queryFields + 1
+	Table.InsertMultiple(self._queryFields, itemStringField, iconField, textField)
 	self._autoReleaseQuery[query] = not noAutoRelease
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallMethod(self, "_HandleQueryUpdate")
-	)
-	return self
-end
-
----Registers a script handler.
----@generic T: ItemList
----@param self T
----@param script string The script to register for (supported scripts: `OnSelectionChanged`)
----@param handler function The script handler which will be called with the item list object followed by any arguments
--- to the script
----@return T
-function ItemList:SetScript(script, handler)
-	if script == "OnSelectionChanged" then
-		self._onSelectionChangedHandler = handler
-	else
-		error("Unknown ItemList script: "..tostring(script))
-	end
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
@@ -162,12 +155,19 @@ function ItemList:GetNumSelected()
 	return Table.Count(self._selectedData)
 end
 
+---Binds a state property to the number of selected items.
+---@param state ReactiveState The state to store the value in
+---@param key string The state key to store the value at
+---@return self
+function ItemList:BindNumSelected(state, key)
+	self._bindings:Add("NUM_ITEMS", state, key)
+	return self
+end
+
 ---Populates a table with the list of selected items.
 ---@param resultTbl string[] The table to populate
 function ItemList:GetSelectedItems(resultTbl)
-	for itemString in pairs(self._selectedData) do
-		tinsert(resultTbl, itemString)
-	end
+	Table.GetKeys(self._selectedData, resultTbl)
 end
 
 ---Toggle the selection state of all items.
@@ -185,9 +185,7 @@ function ItemList:ToggleSelectAll()
 			self:_DrawItemRowSelectedState(row, self._selectedData[self._itemString[uuid]])
 		end
 	end
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
+	self:_HandleSelectionChanged()
 	self:Draw()
 end
 
@@ -197,6 +195,7 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
+---@param query DatabaseQuery
 function ItemList:_HandleQueryUpdate(query)
 	query:SetUpdatesPaused(true)
 	local oldUUIDs, dataStartOffset, dataLen, rowStartOffset = nil, nil, nil, nil
@@ -213,8 +212,9 @@ function ItemList:_HandleQueryUpdate(query)
 			end
 			dataStartOffset = dataStartOffset + numRows
 		end
-		assert(dataLen)
-		oldUUIDs = TempTable.Acquire()
+		assert(dataLen and rowStartOffset)
+		assert(not next(private.uuidsTemp))
+		oldUUIDs = private.uuidsTemp
 		for i = 1, dataLen do
 			tinsert(oldUUIDs, self._data[dataStartOffset + i])
 		end
@@ -228,6 +228,7 @@ function ItemList:_HandleQueryUpdate(query)
 
 	local selectionChanged = false
 	local sectionIndex = #self._sectionNumRows > 0 and Table.KeyByValue(self._queries, query) or nil
+	local queryFieldsStartIndex = self._queryFields[query]
 	-- TODO: Support updating collapsed sections with a UUID diff
 	if not isCollapsed and #oldUUIDs > 0 and query:UUIDDiffPrepare(oldUUIDs) then
 		for _, action, startIndex, uuids in query:UUIDDiffIterator() do
@@ -250,7 +251,9 @@ function ItemList:_HandleQueryUpdate(query)
 						selectionChanged = true
 					end
 				end
-				self:_RemoveRows(rowStartOffset + startIndex, #uuids)
+				local range = Range.AcquireStartLength(rowStartOffset + startIndex, #uuids)
+				self:_RemoveRows(range)
+				range:Release()
 				dataLen = dataLen - #uuids
 			elseif action == "INSERT" then
 				if sectionIndex then
@@ -259,12 +262,14 @@ function ItemList:_HandleQueryUpdate(query)
 				Table.InsertFill(self._data, startIndex, #uuids, 0)
 				for i, uuid in ipairs(uuids) do
 					self._data[startIndex + i - 1] = uuid
-					local itemString, icon, text = query:GetSelectedFieldsByUUID(uuid)
+					local itemString, icon, text = query:GetResultByUUID(uuid, unpack(self._queryFields, queryFieldsStartIndex, queryFieldsStartIndex + 2))
 					self._itemString[uuid] = itemString
 					self._icon[uuid] = icon
 					self._text[uuid] = text
 				end
-				self:_AddRows(rowStartOffset + startIndex, #uuids)
+				local range = Range.AcquireStartLength(rowStartOffset + startIndex, #uuids)
+				self:_AddRows(range)
+				range:Release()
 				dataLen = dataLen + #uuids
 			else
 				error("Invalid action: "..tostring(action))
@@ -273,7 +278,7 @@ function ItemList:_HandleQueryUpdate(query)
 
 		for i = 1, dataLen do
 			local uuid = self._data[dataStartOffset + i]
-			local itemString, icon, text = query:GetSelectedFieldsByUUID(uuid)
+			local itemString, icon, text = query:GetResultByUUID(uuid, unpack(self._queryFields, queryFieldsStartIndex, queryFieldsStartIndex + 2))
 			local prevItemString = self._itemString[uuid]
 			if prevItemString ~= itemString then
 				self._itemString[uuid] = itemString
@@ -286,7 +291,10 @@ function ItemList:_HandleQueryUpdate(query)
 			if self._icon[uuid] ~= icon or self._text[uuid] ~= text then
 				self._icon[uuid] = icon
 				self._text[uuid] = text
-				self:_DrawItemRowIconAndText(self:_GetRow(rowStartOffset + i), uuid)
+				local row = self:_GetRow(rowStartOffset + i)
+				if row then
+					self:_DrawItemRowIconAndText(row, uuid)
+				end
 			end
 		end
 	else
@@ -323,9 +331,10 @@ function ItemList:_HandleQueryUpdate(query)
 		if dataLen > 0 then
 			Table.InsertFill(self._data, dataStartOffset + 1, dataLen, 0)
 		end
-		for i, uuid in query:UUIDIterator() do
-			self._data[dataStartOffset + i] = uuid
-			local itemString, icon, text = query:GetSelectedFieldsByUUID(uuid)
+		local index = 0
+		for uuid, itemString, icon, text in query:Iterator(unpack(self._queryFields, queryFieldsStartIndex, queryFieldsStartIndex + 2)) do
+			index = index + 1
+			self._data[dataStartOffset + index] = uuid
 			self._itemString[uuid] = itemString
 			self._icon[uuid] = icon
 			self._text[uuid] = text
@@ -352,12 +361,10 @@ function ItemList:_HandleQueryUpdate(query)
 		selectionChanged = Hash.Calculate(self._selectedData) ~= prevSelectionHash
 	end
 
-	if sectionIndex then
-		TempTable.Release(oldUUIDs)
-	end
+	wipe(private.uuidsTemp)
 
-	if self._onSelectionChangedHandler and selectionChanged then
-		self:_onSelectionChangedHandler()
+	if selectionChanged then
+		self:_HandleSelectionChanged()
 	end
 	query:SetUpdatesPaused(false)
 end
@@ -374,7 +381,7 @@ function ItemList.__protected:_HandleRowAcquired(row)
 
 	-- Add the text
 	local text = row:AddText("text")
-	text:TSMSetFont("ITEM_BODY3")
+	text:TSMSetFont("ITEM_XSMALL")
 	text:SetJustifyH("LEFT")
 
 	-- Add the expander texture and its button
@@ -491,12 +498,13 @@ function ItemList.__protected:_HandleRowEnter(row)
 	end
 end
 
-function ItemList.__protected:_HandleRowLeave(row)
+function ItemList.__protected:_HandleRowLeave()
 	-- TODO: Could this be handled by the ListRow code?
 	-- The data might not exist anymore, so just hide the tooltip to be safe
-	Tooltip.Hide()
+	TooltipUI.Hide()
 end
 
+---@param row ListRow
 function ItemList.__protected:_HandleRowClick(row, mouseButton)
 	if mouseButton ~= "LeftButton" then
 		-- right-clicks are translated into left clicks via RowOnMouseDown, so this just ignores the extra call
@@ -510,9 +518,7 @@ function ItemList.__protected:_HandleRowClick(row, mouseButton)
 		else
 			self._selectedData[itemString] = not self._selectedData[itemString] or nil
 			self:_DrawItemRowSelectedState(row, self._selectedData[itemString])
-			if self._onSelectionChangedHandler then
-				self:_onSelectionChangedHandler()
-			end
+			self:_HandleSelectionChanged()
 		end
 	else
 		self._sectionCollapsed[sectionIndex] = not self._sectionCollapsed[sectionIndex]
@@ -523,14 +529,18 @@ function ItemList.__protected:_HandleRowClick(row, mouseButton)
 				-- The section is empty, so don't need to do anything
 				return
 			end
-			self:_RemoveRows(row:GetDataIndex() + 1, numRows)
+			local range = Range.AcquireStartLength(row:GetDataIndex() + 1, numRows)
+			self:_RemoveRows(range)
+			range:Release()
 		else
 			local numRows = self._sectionNumRows[sectionIndex]
 			if numRows == 0 then
 				-- The section is empty, so don't need to do anything
 				return
 			end
-			self:_AddRows(row:GetDataIndex() + 1, numRows)
+			local range = Range.AcquireStartLength(row:GetDataIndex() + 1, numRows)
+			self:_AddRows(range)
+			range:Release()
 		end
 	end
 end
@@ -553,19 +563,19 @@ function ItemList.__private:_HandleRowDragStart(row)
 	local itemString = self._itemString[uuid]
 	local text = self._text[uuid]
 	self._moveFrame:Show()
-	self._moveFrame:SetHeight(ROW_HEIGHT)
-	local moveFrameText = self._moveFrame:GetElement("text")
+	self._moveFrame:SetHeight(self.ROW_HEIGHT)
 	wipe(self._dragItems)
 	if self:GetNumSelected() == 0 then
-		moveFrameText:SetText(text)
+		self._state.moveText:SetText(text)
 		tinsert(self._dragItems, itemString)
 	else
-		moveFrameText:SetFormattedText(L["Selected Items (%d)"], self:GetNumSelected())
+		self._state.moveText:SetFormattedText(L["Selected Items (%d)"], self:GetNumSelected())
 		self:GetSelectedItems(self._dragItems)
 	end
-	moveFrameText:SetWidth(1000)
-	moveFrameText:Draw()
-	self._moveFrame:SetWidth(moveFrameText:GetStringWidth() + MOVE_FRAME_PADDING * 2)
+	self._state.moveText
+		:SetWidth(1000)
+		:Draw()
+	self._moveFrame:SetWidth(self._state.moveText:GetStringWidth() + MOVE_FRAME_PADDING * 2)
 	self._moveFrame:Draw()
 	DragContext.Set(self._dragItems)
 end
@@ -575,6 +585,7 @@ function ItemList.__private:_HandleRowDragStop()
 	private.dragContextTimer:RunForFrames(1)
 end
 
+---@param row ListRow
 function ItemList.__private:_GetRowDataIndex(row)
 	local visibleDataIndex = row:GetDataIndex()
 	if #self._sectionNumRows > 0 then
@@ -601,6 +612,11 @@ function ItemList.__private:_GetRowDataIndex(row)
 	else
 		return nil, visibleDataIndex
 	end
+end
+
+function ItemList.__private:_HandleSelectionChanged()
+	self._bindings:Process("NUM_ITEMS", self:GetNumSelected())
+	self:_SendActionScript("OnSelectionChanged")
 end
 
 

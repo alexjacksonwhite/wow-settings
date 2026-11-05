@@ -8,10 +8,32 @@ local LibTSMWoW = select(2, ...).LibTSMWoW
 local SessionInfo = LibTSMWoW:Init("Util.SessionInfo")
 local PLAYER_SEP = " - "
 local CHARACTER = UnitName("player")
+local CLASS = select(2, UnitClass("player"))
 local FACTION = UnitFactionGroup("player")
 local REALM = GetRealmName()
+local CHARACTER_WITH_REALM = gsub(CHARACTER.."-"..REALM, "%s+", "")
+if LibTSMWoW.IsForever() then
+	local surname = select(2, UnitName("player")) --[[@as string?]]
+	if surname then
+		CHARACTER = CHARACTER..Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR..surname ---@diagnostic disable-line: undefined-field
+	end
+	CHARACTER_WITH_REALM = CHARACTER
+	local isRP = C_GameRules.IsGameRuleActive(Enum.GameRule.RPRuleset) ---@diagnostic disable-line: undefined-field
+	local isPvP = C_GameRules.IsGameRuleActive(Enum.GameRule.PvPRuleset) ---@diagnostic disable-line: undefined-field
+	if C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) then
+		REALM = "Hardcore"
+	elseif isRP and isPvP then
+		REALM = "Roleplay PvP"
+	elseif isRP then
+		REALM = "Roleplay"
+	elseif isPvP then
+		REALM = "PvP"
+	else
+		REALM = "Normal"
+	end
+end
 local FACTIONREALM = FACTION..PLAYER_SEP..REALM
-local CHARACTER_WITH_REALM = gsub(CHARACTER.."-"..GetRealmName(), "%s+", "")
+local REALM_ID = GetRealmID()
 
 
 
@@ -23,6 +45,12 @@ local CHARACTER_WITH_REALM = gsub(CHARACTER.."-"..GetRealmName(), "%s+", "")
 ---@return string
 function SessionInfo.GetCharacterName()
 	return CHARACTER
+end
+
+---Get the class of the current character.
+---@return string
+function SessionInfo.GetCharacterClass()
+	return CLASS
 end
 
 ---Gets the disambiguated character name (with the realm).
@@ -41,6 +69,12 @@ end
 ---@return string
 function SessionInfo.GetRealmName()
 	return REALM
+end
+
+---Gets the ID of the current realm.
+---@return number
+function SessionInfo.GetRealmId()
+	return REALM_ID
 end
 
 ---Get the name of the current factionrealm.
@@ -75,12 +109,16 @@ end
 ---Gets the region from the C-var.
 ---@return string
 function SessionInfo.GetRegion()
-	return GetCVar("Portal")
+	local result = GetCVar("Portal")
+	return result ~= "public-test" and result or "PTR"
 end
 
 ---Checks if we're on a hardcore realm.
 ---@return boolean
 function SessionInfo.IsHardcore()
+	if LibTSMWoW.IsForever() then
+		return C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset)
+	end
 	return C_Seasons.HasActiveSeason() and C_Seasons.GetActiveSeason() == Enum.SeasonID.Hardcore
 end
 
@@ -90,15 +128,8 @@ function SessionInfo.IsSeasonOfDiscovery()
 	return C_Seasons.HasActiveSeason() and C_Seasons.GetActiveSeason() == Enum.SeasonID.SeasonOfDiscovery
 end
 
----Checks if we're on a fresh realm.
+---Returns whether or not limited mode is active.
 ---@return boolean
-function SessionInfo.IsFresh()
-	if LibTSMWoW.IsBCClassic() then
-		return true
-	end
-	if not C_Seasons.HasActiveSeason() then
-		return false
-	end
-	local season = C_Seasons.GetActiveSeason()
-	return season == Enum.SeasonID.Fresh or season == Enum.SeasonID.FreshHardcore
+function SessionInfo.IsLimited()
+	return GameLimitedMode_IsActive()
 end

@@ -6,20 +6,23 @@
 
 local LibTSMService = select(2, ...).LibTSMService
 local Profession = LibTSMService:Init("Profession")
-local State = LibTSMService:Include("Profession.State")
+local CategoryCache = LibTSMService:Include("Profession.CategoryCache")
+local CraftInfo = LibTSMService:Include("Profession.CraftInfo")
 local Data = LibTSMService:Include("Profession.Data")
+local PlayerProfessions = LibTSMService:Include("Profession.PlayerProfessions")
 local Quality = LibTSMService:Include("Profession.Quality")
 local Scanner = LibTSMService:Include("Profession.Scanner")
-local CategoryCache = LibTSMService:Include("Profession.CategoryCache")
+local State = LibTSMService:Include("Profession.State")
 local ItemInfo = LibTSMService:Include("Item.ItemInfo")
+local BagTracking = LibTSMService:Include("Inventory.BagTracking")
 local EngineeringData = LibTSMService:From("LibTSMData"):Include("Engineering")
 local OptionalMat = LibTSMService:From("LibTSMData"):Include("OptionalMat")
-local TradeSkill = LibTSMService:From("LibTSMWoW"):Include("API.TradeSkill")
-local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local ItemString = LibTSMService:From("LibTSMTypes"):Include("Item.ItemString")
 local CraftString = LibTSMService:From("LibTSMTypes"):Include("Crafting.CraftString")
+local MatQuantityString = LibTSMService:From("LibTSMTypes"):Include("Crafting.MatQuantityString")
 local MatString = LibTSMService:From("LibTSMTypes"):Include("Crafting.MatString")
 local RecipeString = LibTSMService:From("LibTSMTypes"):Include("Crafting.RecipeString")
+local TradeSkill = LibTSMService:From("LibTSMWoW"):Include("API.TradeSkill")
 
 
 
@@ -54,8 +57,8 @@ function Profession.SetClassicCraftingOpen(open)
 end
 
 ---Gets the current stable and open profession info.
----@return string @The name of the profession
----@return Enum.Profession? @The profession enum value (retail only)
+---@return string? name
+---@return number? skillId
 function Profession.GetCurrentProfession()
 	return State.GetCurrentProfession()
 end
@@ -65,7 +68,7 @@ end
 ---@return boolean
 function Profession.HasCooldown(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	local hasCooldown = TradeSkill.GetCooldownInfo(spellId)
@@ -77,20 +80,20 @@ end
 ---@return number?
 function Profession.GetRemainingCooldown(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	local _, cooldown = TradeSkill.GetCooldownInfo(spellId)
 	return cooldown
 end
 
----Gets the range of quantitys which the recipe crafts.
+---Gets the range of quantities which the recipe crafts.
 ---@param craftString string The craft string for the recipe
----@return number @The lower bound of the crafted quantity
----@return number @The upper bound of the crafted quantity
+---@return number lowerBound
+---@return number upperBound
 function Profession.GetCraftedQuantityRange(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	return TradeSkill.GetNumMade(spellId)
@@ -98,7 +101,8 @@ end
 
 ---Gets the result of a recipe.
 ---@param craftString string The craft string for the recipe
----@return string|string[]?
+---@return string|string[]|nil
+---@return number?
 function Profession.GetResultItem(craftString)
 	return Scanner.GetResultItem(craftString)
 end
@@ -135,7 +139,7 @@ function Profession.GetResultInfo(craftString)
 		-- Result of craft is not an item
 		local spellId = CraftString.GetSpellId(craftString)
 		local indirectSpellId = nil
-		if LibTSMService.IsPandaClassic() then
+		if LibTSMService.IsMistsClassic() then
 			indirectSpellId = strmatch(resultItem, "enchant:(%d+)")
 			indirectSpellId = indirectSpellId and tonumber(indirectSpellId)
 			if not indirectSpellId then
@@ -153,7 +157,7 @@ function Profession.GetResultInfo(craftString)
 		elseif EngineeringData.Tinkers[spellId] then
 			local name, icon = TradeSkill.GetBasicInfo(spellId)
 			return nil, icon, name
-		elseif LibTSMService.IsPandaClassic() then
+		elseif LibTSMService.IsMistsClassic() then
 			local name, icon = TradeSkill.GetBasicInfo(indirectSpellId)
 			return nil, icon, name
 		elseif TradeSkill.IsClassicCrafting() then
@@ -176,17 +180,17 @@ end
 ---@return boolean
 function Profession.IsEnchant(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	return TradeSkill.IsEnchant(spellId)
 end
 
----Returns whether or not a recipe is an salvage.
+---Returns whether or not a recipe is a salvage.
 ---@param craftString string The craft string for the recipe
 ---@return boolean
 function Profession.IsSalvage(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		return false
 	end
 	return Scanner.GetRecipeTypeByCraftString(craftString) == TradeSkill.RECIPE_TYPE.SALVAGE
@@ -201,10 +205,10 @@ end
 
 ---Gets the needed tools string for a recipe.
 ---@param craftString string The craft string for the recipe
----@return string
+---@return string?
 function Profession.NeededTools(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	return TradeSkill.GetRequiredTool(spellId)
@@ -214,7 +218,7 @@ end
 ---@param craftString string The craft string for the recipe
 ---@return string
 function Profession.GetRecipeDescription(craftString)
-	if not craftString or not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not craftString or (not LibTSMService.IsRetail() and not LibTSMService.IsForever()) then
 		return ""
 	end
 	return TradeSkill.GetRecipeDescription(CraftString.GetSpellId(craftString))
@@ -224,7 +228,7 @@ end
 ---@param craftString string The craft string for the recipe
 function Profession.LinkRecipe(craftString)
 	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
 		spellId = Scanner.GetClassicSpellId(spellId)
 	end
 	return TradeSkill.LinkRecipe(spellId)
@@ -234,11 +238,7 @@ end
 ---@param craftString string The craft string for the recipe
 ---@return number
 function Profession.GetNumMats(craftString)
-	local spellId = CraftString.GetSpellId(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
-		spellId = Scanner.GetClassicSpellId(spellId)
-	end
-	return TradeSkill.GetNumMats(spellId, CraftString.GetLevel(craftString))
+	return CraftInfo.GetNumMats(craftString)
 end
 
 ---Gets information on a material.
@@ -252,14 +252,45 @@ function Profession.GetMatInfo(craftString, index)
 	return Scanner.GetMatInfo(craftString, index)
 end
 
+---Returns whether or not the character has all the materials needed for a recipe.
+---@param craftString string The craft string
+---@return boolean
+function Profession.HasMaterials(craftString)
+	return CraftInfo.HasMaterials(craftString)
+end
+
+---Gets the number of a craft that can be crafted.
+---@param craftString string The craft string
+---@return number num
+---@return number numAll
+function Profession.GetNumCraftable(craftString)
+	return CraftInfo.GetNumCraftable(craftString)
+end
+
+---Returns whether or not the character has the required vellum for enchant crafts.
+---@param recipeString string The recipe string
+---@return boolean
+function Profession.HasVellum(recipeString)
+	if LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic() then
+		return false
+	end
+	local craftString = CraftString.FromRecipeString(recipeString)
+	if not Profession.IsEnchant(craftString) then
+		return false
+	end
+	return BagTracking.GetBagQuantity(Scanner.GetVellumItemString(craftString)) > 0
+end
+
 ---Gets quality info for a quality recipe.
 ---@param craftString string The craft string for the recipe
 ---@return number? baseDifficulty
 ---@return number? quality
 ---@return boolean? hasQualityMats
+---@return number? resourcefulnessChance
+---@return number? multicraftChance
 function Profession.GetRecipeQualityInfo(craftString)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_TRADE_SKILL_UI) then
-		return nil, nil, nil
+	if not LibTSMService.IsRetail() and not LibTSMService.IsForever() then
+		return nil, nil, nil, nil, nil
 	end
 	local spellId = CraftString.GetSpellId(craftString)
 	return TradeSkill.GetRecipeQualityInfo(spellId)
@@ -302,56 +333,56 @@ end
 
 ---Gets the item string for a craft string.
 ---@param craftString string
----@return string
+---@return string?
 function Profession.GetItemStringByCraftString(craftString)
 	return Scanner.GetItemStringByCraftString(craftString)
 end
 
 ---Gets the index for a craft string.
 ---@param craftString string
----@return number
+---@return number?
 function Profession.GetIndexByCraftString(craftString)
 	return Scanner.GetIndexByCraftString(craftString)
 end
 
 ---Gets the category ID for a craft string.
 ---@param craftString string
----@return number
+---@return number?
 function Profession.GetCategoryIdByCraftString(craftString)
 	return Scanner.GetCategoryIdByCraftString(craftString)
 end
 
 ---Gets the name for a craft string.
 ---@param craftString string
----@return string
+---@return string?
 function Profession.GetNameByCraftString(craftString)
 	return Scanner.GetNameByCraftString(craftString)
 end
 
 ---Gets the craft name for a craft string.
 ---@param craftString string
----@return string
+---@return string?
 function Profession.GetCraftNameByCraftString(craftString)
 	return Scanner.GetCraftNameByCraftString(craftString)
 end
 
 ---Gets the current experience for a craft string.
 ---@param craftString string
----@return number
+---@return number?
 function Profession.GetCurrentExpByCraftString(craftString)
 	return Scanner.GetCurrentExpByCraftString(craftString)
 end
 
 ---Gets the next experience for a craft string.
 ---@param craftString string
----@return number
+---@return number?
 function Profession.GetNextExpByCraftString(craftString)
 	return Scanner.GetNextExpByCraftString(craftString)
 end
 
 ---Gets the difficulty for a craft string.
 ---@param craftString string
----@return number
+---@return EnumValue?
 function Profession.GetDifficultyByCraftString(craftString)
 	return Scanner.GetDifficultyByCraftString(craftString)
 end
@@ -365,7 +396,7 @@ end
 
 ---Returns an iterator for materials of a craft string.
 ---@param craftString string
----@return fun(): number, string, number, string @Iterator with fields: `index`, `matString`, `quantity`, `slotText`
+---@return IteratorObject<fun(): number, string, number, string> @Iterator with fields: `index`, `matString`, `quantity`, `slotText`
 function Profession.MatIterator(craftString)
 	return Scanner.MatIterator(craftString)
 end
@@ -373,7 +404,7 @@ end
 ---Gets the mat string for a specified slot id.
 ---@param craftString string
 ---@param slotId number
----@return string
+---@return string?
 function Profession.GetOptionalMatString(craftString, slotId)
 	return Scanner.GetOptionalMatString(craftString, slotId)
 end
@@ -386,18 +417,10 @@ function Profession.GetNumOptionalMats(craftString, matType)
 	return Scanner.GetNumOptionalMats(craftString, matType)
 end
 
----Gets the quantity for a mat by item id within the current profession.
----@param CraftString string
----@param matItemId number
----@return number
-function Profession.GetMatQuantity(craftString, matItemId)
-	return Scanner.GetMatQuantity(craftString, matItemId)
-end
-
 ---Gets the slot text for a mat within the current profession.
 ---@param craftString string
 ---@param matString string
----@param string
+---@return string
 function Profession.GetMatSlotText(craftString, matString)
 	return Scanner.GetMatSlotText(craftString, matString)
 end
@@ -409,25 +432,9 @@ end
 ---@param recipeMaxQuality number The max number of qualities for the recipe
 ---@param hasQualityMats boolean Whether or not the recipe has quality mats
 ---@param maxMatContribution number The max material contribution
----@return number neededSkill
----@return number maxAddedSkill
----@return number maxQualityMatSkill
+---@return (number neededSkill, number maxAddedSkill, number maxQualityMatSkill, number concentration)|(nil, nil, nil, nil)
 function Profession.GetNeededSkill(targetQuality, recipeDifficulty, recipeQuality, recipeMaxQuality, hasQualityMats, maxMatContribution)
 	return Quality.GetNeededSkill(targetQuality, recipeDifficulty, recipeQuality, recipeMaxQuality, hasQualityMats, maxMatContribution)
-end
-
----Iterates over the possible combinations of quality mats.
----@param mats table<string,any> The mats as keys
----@return fun(): table<string,number> @Iterator with fields: `mats`
-function Profession.MatCombationIterator(mats)
-	return Quality.MatCombationIterator(mats)
-end
-
----Iterates over the quality mats provided by `Quality.MatCombationIterator`.
----@param qualities table<string,number> The mat qualities
----@return fun(): string, number, number @Iterator with fields: `matString`, `quality`, `matWeight`
-function Profession.MatQualityItemIterator(qualities)
-	return Quality.MatQualityItemIterator(qualities)
 end
 
 ---Generates an item string from a recipe string.
@@ -436,15 +443,16 @@ end
 ---@return string
 function Profession.GenerateResultItemString(recipeString, itemString)
 	local absItemLevel = nil
-	for _, _, itemId in RecipeString.OptionalMatIterator(recipeString) do
-		local matItemString = ItemString.Get(itemId)
-		local matInfo = OptionalMat.Info[matItemString]
-		if matInfo then
-			absItemLevel = absItemLevel or matInfo.absItemLevel
+	for _, _, matQuantityString in RecipeString.OptionalMatIterator(recipeString) do
+		for _, matItemString in MatQuantityString.Iterator(matQuantityString) do
+			local matInfo = OptionalMat.Info[matItemString]
+			if matInfo then
+				absItemLevel = absItemLevel or matInfo.absItemLevel
+			end
 		end
 	end
 	if absItemLevel then
-		local baseItemString = ItemString.GetBase(itemString)
+		local baseItemString = ItemString.GetBaseFast(itemString)
 		return baseItemString.."::i"..absItemLevel
 	else
 		return itemString
@@ -454,14 +462,19 @@ end
 ---Check if an optional mat is valid for a given craft and slot.
 ---@param craftString string The craft string
 ---@param slotId number The optional mat slot ID
----@param itemId number The item ID to check
+---@param matQuantityString string The matQuantityString to check
 ---@return boolean
-function Profession.IsValidOptionalMat(craftString, slotId, itemId)
+function Profession.IsValidOptionalMat(craftString, slotId, matQuantityString)
 	local matString = Profession.GetOptionalMatString(craftString, slotId)
 	if not matString then
 		return false
-	elseif not MatString.ContainsItem(matString, itemId) then
-		return false
+	end
+	local iter = MatQuantityString.Iterator(matQuantityString)
+	for _, itemString in iter do
+		if not MatString.ContainsItem(matString, itemString) then
+			iter:Release()
+			return false
+		end
 	end
 	return true
 end
@@ -482,7 +495,7 @@ end
 
 ---Gets the name of the category
 ---@param categoryId number The category ID
----@return string
+---@return string?
 function Profession.GetCategoryName(categoryId)
 	return CategoryCache.GetName(categoryId)
 end
@@ -493,4 +506,49 @@ end
 ---@return number? maxSkillLevel
 function Profession.GetCategorySkillLevel(categoryId)
 	return CategoryCache.GetSkillLevel(categoryId)
+end
+
+---Checks if a profession is ignored due to it not being a primary profession.
+---@param name string The name of the profession
+---@param skillId? number The profession skill ID
+---@return boolean
+function Profession.IsIgnored(name, skillId)
+	return Data.IsIgnored(name, skillId)
+end
+
+---Loads the player professions settings.
+---@param settings PlayerProfessionsSettings The settings object
+function Profession.LoadPlayerProfessions(settings)
+	PlayerProfessions.Load(settings)
+end
+
+---Iterates over the player profession info.
+---@return IteratorObject<fun(): number, string, string, number, number, number> @Iterator with fields: `index`, `player`, `profession`, `skillId`, `level`, `maxLevel`
+function Profession.PlayerProfessionsIterator()
+	return PlayerProfessions.Iterator()
+end
+
+---Creates a query for the player professions.
+---@return DatabaseQuery
+function Profession.CreatePlayerProfessionsQuery()
+	return PlayerProfessions.CreateQuery()
+end
+
+---Gets the current skill level for a given profession.
+---@param profession string The profession name
+---@return number?
+function Profession.GetSkill(profession)
+	return PlayerProfessions.GetSkill(profession)
+end
+
+---Returns whether or not the specified character has the specified profession.
+---@param character string The character name
+---@param profession string The profession name
+function Profession.HasProfession(character, profession)
+	return PlayerProfessions.HasProfession(character, profession)
+end
+
+---Updates the current profession's link.
+function Profession.UpdateProfessionLink()
+	PlayerProfessions.UpdateLink()
 end

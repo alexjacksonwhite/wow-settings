@@ -102,10 +102,10 @@ function addonTable.Display.Utilities.IsInRelevantInstance(state)
 end
 
 local interruptMap
-if addonTable.Constants.IsClassic then
+if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
-    ["WARRIOR"] = {6552},
+    ["WARRIOR"] = {1672, --[[Shield Bash, ranks 3-1]] 1671, 72, 6552},
     ["WARLOCK"] = {19647, 89766},
     ["SHAMAN"] = {57994, --[[Earth Shock, ranks 10-1:]] 49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1766},
@@ -467,7 +467,7 @@ do
     end
   end
 
-  local function AssignRange()
+  local function AssignRange(isPEW)
     if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsForever then
       rangeLimit = addonTable.Constants.DefaultRange[playerClass]
     else
@@ -479,8 +479,18 @@ do
         end
       end
     end
-    harmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange) or function() return nil end
-    harmMeleeChecker = RangeCheck:GetHarmMaxChecker(RangeCheck.MeleeRange) or function() return nil end
+    local newHarmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange)
+    local newHarmMeleeChecker = RangeCheck:GetHarmMaxChecker(RangeCheck.MeleeRange)
+
+    -- Avoid overwriting harm checker when changing zone
+
+    if newHarmChecker or not isPEW and not newHarmChecker or not harmChecker then
+      harmChecker = newHarmChecker or function() return false end
+    end
+
+    if newHarmMeleeChecker or not isPEW and not newHarmMeleeChecker or not harmMeleeChecker then
+      harmMeleeChecker = newHarmMeleeChecker or function() return false end
+    end
   end
 
   local function UpdateAuraFilters()
@@ -497,12 +507,14 @@ do
     if not allHighlights[specializationID] then
       allHighlights[specializationID] = {
         buffs = {
+          mode = "health",
           showAll = {color = GetColor("ff0000"), enabled = false},
           showNone = {color = GetColor("00ff00"), enabled = false},
           showIndividualColors = true,
           auras = {}
         },
         debuffs = {
+          mode = "health",
           showAll = {color = GetColor("ff0000"), enabled = false},
           showNone = {color = GetColor("00ff00"), enabled = false},
           showIndividualColors = true,
@@ -553,7 +565,7 @@ do
         specializationID = C_SpecializationInfo.GetSpecializationInfo(specIndex)
       end
 
-      AssignRange()
+      AssignRange(e == "PLAYER_ENTERING_WORLD")
       UpdateAuraFilters()
 
       if e ~= "SPELLS_CHANGED" then
@@ -602,31 +614,6 @@ do
 end
 
 do
-  local instanceTracker = CreateFrame("Frame")
-  instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
-  instanceTracker:RegisterEvent("PLAYER_LEVEL_UP")
-  instanceTracker:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-  instanceTracker:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
-  instanceTracker:SetScript("OnEvent", function(_, event)
-    local inInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true, pvp = true})
-    local _, _, _, _, _, _, _, _, _, lfgDungeonID = GetInstanceInfo()
-    if PLATYNATOR_LAST_INSTANCE == nil
-      or inInstance ~= PLATYNATOR_LAST_INSTANCE.inInstance
-      or PLATYNATOR_LAST_INSTANCE.lastLFGInstanceID ~= lfgDungeonID
-      or not inInstance then
-      PLATYNATOR_LAST_INSTANCE = {
-        lastLFGInstanceID = lfgDungeonID,
-        inInstance = inInstance,
-        instanceLieutenantLevel = nil,
-      }
-      if lfgDungeonID and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true}) then
-        PLATYNATOR_LAST_INSTANCE.level = GetMaxLevelForExpansionLevel(GetMaximumExpansionLevel())
-      else
-        PLATYNATOR_LAST_INSTANCE.level = UnitEffectiveLevel("player")
-      end
-    end
-  end)
-
   local HasMana
   if UnitHasPowerType then
     HasMana = function(unit)
@@ -638,42 +625,161 @@ do
     end
   end
 
-  function addonTable.Display.Utilities.GetEliteType(unit, casterOverride)
-    local classification = UnitClassification(unit)
-    if classification == "elite" then
-      local level = UnitEffectiveLevel(unit)
-      local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
-      local isRetail = addonTable.Constants.IsRetail
-      local lieutentantLevel = PLATYNATOR_LAST_INSTANCE.instanceLieutenantLevel
-      if isRetail and (level == dungeonLevel + 1 or UnitIsLieutenant(unit)) then
-        PLATYNATOR_LAST_INSTANCE.instanceLieutenantLevel = level
-        return "miniboss"
-      elseif isRetail and (level == dungeonLevel + 2 or lieutentantLevel and level == lieutentantLevel + 1) or level == -1 then
-        return "boss"
+  local maxLevel = GetMaxLevelForExpansionLevel(GetMaximumExpansionLevel())
+
+  local instanceTracker = CreateFrame("Frame")
+  instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
+  instanceTracker:RegisterEvent("PLAYER_LEVEL_UP")
+  instanceTracker:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+  instanceTracker:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
+  instanceTracker:SetScript("OnEvent", function(_, event)
+    local inInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true, pvp = true})
+
+    local inRaid = addonTable.Display.Utilities.IsInRelevantInstance({raid = true})
+    local inDungeon = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true})
+    local inDelve = addonTable.Display.Utilities.IsInRelevantInstance({delve = true})
+
+    local _, _, _, _, _, _, _, _, _, lfgDungeonID = GetInstanceInfo()
+    if PLATYNATOR_LAST_INSTANCE == nil
+      or inInstance ~= PLATYNATOR_LAST_INSTANCE.inInstance
+      or PLATYNATOR_LAST_INSTANCE.lastLFGInstanceID ~= lfgDungeonID
+      or not inInstance then
+      PLATYNATOR_LAST_INSTANCE = {
+        lastLFGInstanceID = lfgDungeonID,
+        inInstance = inInstance,
+        inRaid = inRaid,
+        inDelve = inDelve,
+        inDungeon = inDungeon,
+      }
+      if lfgDungeonID and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true}) then
+        PLATYNATOR_LAST_INSTANCE.level = maxLevel
       else
-        return HasMana(unit) and "caster" or "melee"
+        PLATYNATOR_LAST_INSTANCE.level = UnitEffectiveLevel("player")
       end
-    elseif classification == "normal" or classification == "trivial" or classification == "minus" then
-      return casterOverride and HasMana(unit) and "caster" or "trivial"
+    end
+  end)
+
+  local defaultEnabled = {
+    boss = true,
+    miniboss = true,
+    caster = true,
+    melee = true,
+    trivial = true,
+    elite = true,
+    rare = true,
+  }
+
+  local GetDungeonEliteType, GetRaidEliteType
+  if addonTable.Constants.IsRetail then
+    local levelTracker = CreateFrame("Frame")
+    levelTracker:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+    levelTracker:RegisterEvent("UNIT_LEVEL")
+    local delveInvalid = {
+      ["trival"] = true,
+      ["minus"] = true,
+    }
+    levelTracker:SetScript("OnEvent", function(_, event, unit)
+      if unit:match("nameplate%d+") and (PLATYNATOR_LAST_INSTANCE.inDelve and not delveInvalid[UnitClassification(unit)] or PLATYNATOR_LAST_INSTANCE.inDungeon and UnitClassification(unit) == "elite") and
+        not (UnitIsPlayer(unit) or UnitTreatAsPlayerForDisplay and UnitTreatAsPlayerForDisplay(unit))
+        and not UnitIsFriend("player", unit)
+      then
+        local level = UnitLevel(unit)
+        local prev = PLATYNATOR_LAST_INSTANCE.level
+        if level < prev and level > 0 then
+          PLATYNATOR_LAST_INSTANCE.level = level
+          addonTable.CallbackRegistry:TriggerEvent("DungeonLevelUpdate")
+        end
+      end
+    end)
+
+    GetDungeonEliteType = function(unit, casterOverride, enabled)
+      enabled = enabled or defaultEnabled
+      local classification = UnitClassification(unit)
+      if classification == "elite" then
+        local level = UnitEffectiveLevel(unit)
+        local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
+        if level == dungeonLevel + 1 and enabled.miniboss then
+          return "miniboss"
+        elseif ((level == dungeonLevel + 2) or level == -1) and enabled.boss then
+          return "boss"
+        else
+          return HasMana(unit) and "caster" or "melee"
+        end
+      elseif classification == "normal" or classification == "trivial" or classification == "minus" then
+        return casterOverride and HasMana(unit) and "caster" or "trivial"
+      end
+    end
+
+    GetRaidEliteType = function(unit, casterOverride, enabled)
+      enabled = enabled or defaultEnabled
+      local classification = UnitClassification(unit)
+      if classification == "elite" then
+        local level = UnitEffectiveLevel(unit)
+        local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
+        if (level == -1 or UnitIsBossMob and UnitIsBossMob(unit)) and enabled.boss then
+          return "boss"
+        elseif level >= dungeonLevel + 2 and enabled.miniboss then
+          return "miniboss"
+        else
+          return HasMana(unit) and "caster" or "melee"
+        end
+      elseif classification == "normal" or classification == "trivial" or classification == "minus" then
+        return casterOverride and HasMana(unit) and "caster" or "trivial"
+      end
+    end
+  else
+    GetDungeonEliteType = function(unit, casterOverride, enabled)
+      enabled = enabled or defaultEnabled
+      local classification = UnitClassification(unit)
+      if classification == "elite" then
+        local level = UnitEffectiveLevel(unit)
+        if level == -1 and enabled.boss then
+          return "boss"
+        else
+          return HasMana(unit) and "caster" or "melee"
+        end
+      elseif classification == "normal" or classification == "trivial" or classification == "minus" then
+        return casterOverride and HasMana(unit) and "caster" or "trivial"
+      end
+    end
+
+    GetRaidEliteType = function(unit, casterOverride, enabled)
+      enabled = enabled or defaultEnabled
+      local classification = UnitClassification(unit)
+      if classification == "elite" then
+        local level = UnitEffectiveLevel(unit)
+        if level == -1 and enabled.boss then
+          return "boss"
+        else
+          return HasMana(unit) and "caster" or "melee"
+        end
+      elseif classification == "normal" or classification == "trivial" or classification == "minus" then
+        return casterOverride and HasMana(unit) and "caster" or "trivial"
+      end
     end
   end
 
-  function addonTable.Display.Utilities.GetDelveType(unit)
+  function addonTable.Display.Utilities.GetEliteType(...)
+    if PLATYNATOR_LAST_INSTANCE.inRaid then
+      return GetRaidEliteType(...)
+    else
+      return GetDungeonEliteType(...)
+    end
+  end
+
+  function addonTable.Display.Utilities.GetDelveType(unit, enabled)
+    enabled = enabled or defaultEnabled
     local classification = UnitClassification(unit)
     if classification == "elite" then
       local level = UnitEffectiveLevel(unit)
       local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
       local isRetail = addonTable.Constants.IsRetail
-      local lieutentantLevel = PLATYNATOR_LAST_INSTANCE.instanceLieutenantLevel
-      if isRetail and UnitIsLieutenant(unit) then
-        PLATYNATOR_LAST_INSTANCE.instanceLieutenantLevel = level
-        return "elite"
-      elseif isRetail and (level == dungeonLevel + 2 or lieutentantLevel and level == lieutentantLevel + 1) or level == -1 then
+      if (isRetail and level == dungeonLevel + 2 or level == -1) and enabled.boss then
         return "boss"
       else
-        return "elite"
+        return enabled.elite and "elite" or HasMana(unit) and "caster" or "melee"
       end
-    elseif classification == "rareelite" then
+    elseif classification == "rareelite" and enabled.rare then
       return "rare"
     elseif classification == "normal" then
       return HasMana(unit) and "caster" or "melee"
@@ -788,11 +894,13 @@ do
       threshold = 0,
       step = 0.1,
       format = "%.1f",
+      rounding = Enum.NumericRuleFormatRounding.Down,
     },
     {
       threshold = 3,
       step = 1,
       format = "%d",
+      rounding = Enum.NumericRuleFormatRounding.Down,
     },
     {
       threshold = 60,
@@ -801,6 +909,7 @@ do
         {
           div = 60,
           step = 1,
+          rounding = Enum.NumericRuleFormatRounding.Down,
         }
       }
     }
@@ -812,6 +921,7 @@ do
       threshold = 0,
       step = 1,
       format = "%d",
+      rounding = Enum.NumericRuleFormatRounding.Down,
     },
     {
       threshold = 60,
@@ -820,6 +930,7 @@ do
         {
           div = 60,
           step = 1,
+          rounding = Enum.NumericRuleFormatRounding.Down,
         }
       }
     }

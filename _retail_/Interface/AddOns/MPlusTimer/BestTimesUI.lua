@@ -359,7 +359,7 @@ function MPT:CreatePBFrame()
 
         local version = "v"..C_AddOns.GetAddOnMetadata("MPlusTimer", "Version")
         --[==[@debug@
-        if version == "v1.0.44" then
+        if version == "v1.0.46" then
             version = L["Dev Build"]
         end
         --@end-debug@]==]

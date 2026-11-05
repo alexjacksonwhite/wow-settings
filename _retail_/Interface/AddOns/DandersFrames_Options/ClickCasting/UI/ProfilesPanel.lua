@@ -1,21 +1,21 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- Get module namespace
+
 local CC = DF.ClickCast
 local L = DF.L
 local format = string.format
 
--- Local aliases for helper functions (defined in Constants.lua and Profiles.lua)
+
 local IsDefaultProfile = function(name) return CC.IsDefaultProfile(name) end
 
--- PROFILES PANEL UI
--- =========================================================================
+
+
 
 function CC:CreateProfilesPanelContent()
     local panel = self.profilesPanel
@@ -24,17 +24,17 @@ function CC:CreateProfilesPanelContent()
     local C = self.UI_COLORS
     local themeColor = C.theme
     
-    -- Two-column layout
+
     local leftCol = CreateFrame("Frame", nil, panel)
     leftCol:SetPoint("TOPLEFT", 10, -10)
     leftCol:SetPoint("BOTTOMLEFT", 10, 10)
-    leftCol:SetWidth(200)  -- Narrower for more right space
+    leftCol:SetWidth(200)
     
     local rightCol = CreateFrame("Frame", nil, panel)
     rightCol:SetPoint("TOPLEFT", leftCol, "TOPRIGHT", 10, 0)
     rightCol:SetPoint("BOTTOMRIGHT", -10, 10)
     
-    -- ===== LEFT COLUMN: Profile List =====
+
     local profilesLabel = leftCol:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     profilesLabel:SetPoint("TOPLEFT", 0, 0)
     profilesLabel:SetText(L["YOUR PROFILES"])
@@ -45,10 +45,10 @@ function CC:CreateProfilesPanelContent()
     profileList:SetPoint("RIGHT", 0, 0)
     profileList:SetHeight(180)
     DF.GUI:CreatePanelBackdrop(profileList, { borderColor = { r = C.border.r, g = C.border.g, b = C.border.b, a = 0.5 } })
-    profileList:SetBackdropColor(0.06, 0.06, 0.06, 1)  -- darker than the shared panel fill
+    profileList:SetBackdropColor(0.06, 0.06, 0.06, 1)
     CC.profileListFrame = profileList
     
-    -- Profile list scroll frame
+
     local profileScroll = CreateFrame("ScrollFrame", nil, profileList, "ScrollFrameTemplate")
     profileScroll:SetPoint("TOPLEFT", 2, -2)
     profileScroll:SetPoint("BOTTOMRIGHT", -22, 2)
@@ -60,7 +60,7 @@ function CC:CreateProfilesPanelContent()
     profileScroll:SetScrollChild(profileContent)
     CC.profileListContent = profileContent
     
-    -- Profile buttons
+
     local btnRow = CreateFrame("Frame", nil, leftCol)
     btnRow:SetPoint("TOPLEFT", profileList, "BOTTOMLEFT", 0, -8)
     btnRow:SetPoint("RIGHT", 0, 0)
@@ -73,15 +73,14 @@ function CC:CreateProfilesPanelContent()
         return btn
     end
     
-    -- Row 1: New and Copy buttons
-    local newBtn = CreateSmallButton(btnRow, L["New"], 10)  -- Width will be set by anchors
+
+    local newBtn = CreateSmallButton(btnRow, L["New"], 10)
     newBtn:SetPoint("LEFT", 0, 0)
     newBtn:SetPoint("RIGHT", btnRow, "CENTER", -2, 0)
-    -- Leading icon + persistent accent tint (replaces the hand-rolled texture and
-    -- the post-StyleButton SetBackdropColor that used to clobber the styler).
+
     DF.GUI:StyleButton(newBtn, {
         text = L["New"], accent = themeColor, tinted = true,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add", size = 12, color = C.text },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add.png", size = 12, color = C.text },
     })
     newBtn:SetScript("OnClick", function()
         CC:ShowNewProfileDialog()
@@ -92,7 +91,7 @@ function CC:CreateProfilesPanelContent()
     copyBtn:SetPoint("RIGHT", 0, 0)
     DF.GUI:StyleButton(copyBtn, {
         text = L["Copy"], accent = themeColor,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\content_copy", size = 12, color = C.text },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\content_copy.png", size = 12, color = C.text },
     })
     copyBtn:SetScript("OnClick", function()
         if CC.selectedProfileName then
@@ -101,7 +100,7 @@ function CC:CreateProfilesPanelContent()
     end)
     CC.profileCopyBtn = copyBtn
     
-    -- Row 2: Rename and Delete buttons
+
     local btnRow2 = CreateFrame("Frame", nil, leftCol)
     btnRow2:SetPoint("TOPLEFT", btnRow, "BOTTOMLEFT", 0, -3)
     btnRow2:SetPoint("RIGHT", btnRow, "RIGHT", 0, 0)
@@ -112,7 +111,7 @@ function CC:CreateProfilesPanelContent()
     renameBtn:SetPoint("RIGHT", btnRow2, "CENTER", -2, 0)
     DF.GUI:StyleButton(renameBtn, {
         text = L["Rename"], accent = themeColor,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit", size = 12, color = C.text },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit.png", size = 12, color = C.text },
     })
     renameBtn:SetScript("OnClick", function()
         if CC.selectedProfileName then
@@ -124,12 +123,12 @@ function CC:CreateProfilesPanelContent()
     local deleteBtn = CreateSmallButton(btnRow2, L["Delete"], 10)
     deleteBtn:SetPoint("LEFT", btnRow2, "CENTER", 2, 0)
     deleteBtn:SetPoint("RIGHT", 0, 0)
-    -- Destructive styling via the shared helper (neutral-at-rest + red hover wash
-    -- and red hover border) plus the red trash icon. Replaces the hand-rolled red
-    -- border + hover scripts and the hand-attached icon texture.
+
+
+
     DF.GUI:StyleButton(deleteBtn, {
         text = L["Delete"], tone = "danger",
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete", size = 12, color = { r = 1, g = 0.5, b = 0.5 } },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete.png", size = 12, color = { r = 1, g = 0.5, b = 0.5 } },
     })
     deleteBtn.text:SetTextColor(1, 0.5, 0.5)
     deleteBtn:SetScript("OnClick", function()
@@ -139,7 +138,7 @@ function CC:CreateProfilesPanelContent()
     end)
     CC.profileDeleteBtn = deleteBtn
     
-    -- Import/Export section
+
     local ioLabel = leftCol:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     ioLabel:SetPoint("TOPLEFT", btnRow2, "BOTTOMLEFT", 0, -12)
     ioLabel:SetText(L["Import/Export"])
@@ -153,11 +152,10 @@ function CC:CreateProfilesPanelContent()
     local exportBtn = CreateSmallButton(ioRow, L["Export"], 10)
     exportBtn:SetPoint("LEFT", 0, 0)
     exportBtn:SetPoint("RIGHT", ioRow, "CENTER", -2, 0)
-    -- Leading icon + persistent accent tint (replaces the hand-rolled texture and
-    -- the post-StyleButton SetBackdropColor that used to clobber the styler).
+
     DF.GUI:StyleButton(exportBtn, {
         text = L["Export"], accent = themeColor, tinted = true,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\upload", size = 12, color = C.text },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\upload.png", size = 12, color = C.text },
     })
     exportBtn:SetScript("OnClick", function()
         CC:ShowExportDialog()
@@ -168,19 +166,19 @@ function CC:CreateProfilesPanelContent()
     importBtn:SetPoint("RIGHT", 0, 0)
     DF.GUI:StyleButton(importBtn, {
         text = L["Import"], accent = themeColor,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\download", size = 12, color = C.text },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\download.png", size = 12, color = C.text },
     })
     importBtn:SetScript("OnClick", function()
         CC:ShowImportDialog()
     end)
     
-    -- Auto-create profiles checkbox
+
     local autoCreateCb = DF.GUI:CreateCheckRow(leftCol, {
         label  = L["Auto-create profiles for loadouts"],
         accent = CC.ACCENT,
         get = function()
             local v = CC.db and CC.db.global and CC.db.global.autoCreateProfiles
-            if v == nil then v = true end   -- default on
+            if v == nil then v = true end
             return v
         end,
         set = function(val)
@@ -192,7 +190,7 @@ function CC:CreateProfilesPanelContent()
             else
                 DF:Say(L["Auto-create profiles disabled. Profiles will not be created for new loadouts."], nil, "WARN")
             end
-            -- Refresh to update the status text
+
             CC:RefreshProfilesPanel()
         end,
         tooltip = {
@@ -212,7 +210,7 @@ function CC:CreateProfilesPanelContent()
 
     CC.autoCreateCb = autoCreateCb
     
-    -- Disable while mounted checkbox
+
     local mountCb = DF.GUI:CreateCheckRow(leftCol, {
         label  = L["Disable while mounted/flying"],
         accent = CC.ACCENT,
@@ -220,9 +218,9 @@ function CC:CreateProfilesPanelContent()
             return CC.db and CC.db.global and CC.db.global.disableWhileMounted or false
         end,
         set = function(val)
-            -- Mutually exclusive with fly-only: turning on mounted turns off fly-only.
-            -- CC.flyingCb:Apply keeps the native checked state and the manual check
-            -- texture in step — they were set separately here and could disagree.
+
+
+
             local disableFlying = CC.db and CC.db.global and CC.db.global.disableWhileFlying or false
             if val and disableFlying then
                 disableFlying = false
@@ -239,7 +237,7 @@ function CC:CreateProfilesPanelContent()
             else
                 DF:Say(L["Click-casting will stay active while mounted/flying."], nil, "WARN")
             end
-            -- Rebuild bindings with new macro conditions (if not in combat)
+
             if not InCombatLockdown() then
                 CC:ApplyBindings()
             else
@@ -260,7 +258,7 @@ function CC:CreateProfilesPanelContent()
 
     CC.mountCb = mountCb
 
-    -- Disable while flying only checkbox
+
     local flyingCb = DF.GUI:CreateCheckRow(leftCol, {
         label  = L["Disable Only While Flying"],
         accent = CC.ACCENT,
@@ -268,7 +266,7 @@ function CC:CreateProfilesPanelContent()
             return CC.db and CC.db.global and CC.db.global.disableWhileFlying or false
         end,
         set = function(val)
-            -- Mutually exclusive with mounted: turning on fly-only turns off mounted.
+
             local disableMounted = CC.db and CC.db.global and CC.db.global.disableWhileMounted or false
             if val and disableMounted then
                 disableMounted = false
@@ -306,7 +304,7 @@ function CC:CreateProfilesPanelContent()
 
     CC.flyingCb = flyingCb
 
-    -- Target unit when click-casting checkbox
+
     local targetCb = DF.GUI:CreateCheckRow(leftCol, {
         label  = L["Target unit when click-casting"],
         accent = CC.ACCENT,
@@ -338,7 +336,7 @@ function CC:CreateProfilesPanelContent()
 
     CC.targetCb = targetCb
 
-    -- ===== RIGHT COLUMN: Loadout Assignments =====
+
     local loadoutLabel = rightCol:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     loadoutLabel:SetPoint("TOPLEFT", 0, 0)
     loadoutLabel:SetText(L["LOADOUT ASSIGNMENTS"])
@@ -349,9 +347,9 @@ function CC:CreateProfilesPanelContent()
     loadoutContainer:SetPoint("RIGHT", 0, 0)
     loadoutContainer:SetPoint("BOTTOM", 0, 0)
     DF.GUI:CreatePanelBackdrop(loadoutContainer, { borderColor = { r = C.border.r, g = C.border.g, b = C.border.b, a = 0.5 } })
-    loadoutContainer:SetBackdropColor(0.06, 0.06, 0.06, 1)  -- darker than the shared panel fill
+    loadoutContainer:SetBackdropColor(0.06, 0.06, 0.06, 1)
     
-    -- Loadout scroll frame
+
     local loadoutScroll = CreateFrame("ScrollFrame", nil, loadoutContainer, "ScrollFrameTemplate")
     loadoutScroll:SetPoint("TOPLEFT", 2, -2)
     loadoutScroll:SetPoint("BOTTOMRIGHT", -22, 2)
@@ -363,15 +361,15 @@ function CC:CreateProfilesPanelContent()
     CC.loadoutContent = loadoutContent
     CC.loadoutScroll = loadoutScroll
     
-    -- Update content width on size change
+
     loadoutContainer:SetScript("OnSizeChanged", function()
         loadoutContent:SetWidth(math.max(loadoutScroll:GetWidth() - 10, 100))
     end)
     
-    -- Auto-link indicator at bottom
+
     local autoLinkInfo = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     autoLinkInfo:SetPoint("BOTTOMLEFT", 10, 10)
-    autoLinkInfo:SetPoint("RIGHT", panel, "RIGHT", -220, 0) -- Limit width so it doesn't overlap right column
+    autoLinkInfo:SetPoint("RIGHT", panel, "RIGHT", -220, 0)
     autoLinkInfo:SetJustifyH("LEFT")
     autoLinkInfo:SetTextColor(C.textDim.r, C.textDim.g, C.textDim.b)
     CC.autoLinkInfo = autoLinkInfo
@@ -383,46 +381,40 @@ function CC:RefreshProfilesPanel()
     local C = self.UI_COLORS
     local themeColor = C.theme
     
-    -- Clear existing profile items
+
     if self.profileListContent then
         for _, child in ipairs({self.profileListContent:GetChildren()}) do
             child:Hide()
             child:SetParent(nil)
         end
-        -- StyleButton registers each row on the parent's ThemeListeners. This
-        -- content frame OUTLIVES its rows (a settings page throws its whole
-        -- child away and starts over), so without this the table would keep
-        -- growing a reference to every row we just discarded.
+
+
+
+
         self.profileListContent.ThemeListeners = nil
     end
     
-    -- Repaint the option checkboxes from the db. Each row owns its own `get`, so the
-    -- default-on rule for autoCreateProfiles lives in ONE place now instead of being
-    -- restated here -- the two copies were free to disagree.
-    --
-    -- ⚠ targetCb is included; it was missing from this block, so the "Target unit when
-    -- click-casting" box did not repaint on a panel refresh.
+
+
     for _, cb in ipairs({ self.autoCreateCb, self.mountCb, self.flyingCb, self.targetCb }) do
         if cb and cb.Refresh then cb:Refresh() end
     end
 
-    -- Get profiles
+
     local profiles = self:GetProfileList()
     local activeProfile = self:GetActiveProfileName()
     local yOffset = 0
     
-    -- Both row states ride the shared styler, so the hover is the same theme wash
-    -- as every other button in the addon. These rows used to hand-roll a flat
-    -- 0.15 grey in OnEnter and restate all three rest fills in OnLeave, which is
-    -- how they ended up as the one hover that ignored the theme entirely.
-    --   SELECTED (what Rename/Delete act on) -> SetActive's accent fill + border
-    --   ACTIVE   (the profile actually in use) -> green rest border + the dot
-    -- Two separate cues, so a row that is selected but NOT active still reads
-    -- apart from the active one. The green is the styler's own affirmative tone
-    -- (opts.tone = "success"), not a fourth colour invented here.
+
+
+
+
+
+
+
     local ACTIVE_BORDER = { r = 0.4, g = 0.85, b = 0.5, a = 0.8 }
 
-    -- Create profile items
+
     for _, profileName in ipairs(profiles) do
         local isActive = (profileName == activeProfile)
         local isSelected = (profileName == self.selectedProfileName)
@@ -436,7 +428,7 @@ function CC:RefreshProfilesPanel()
         })
         item:SetActive(isSelected)
 
-        -- Active indicator
+
         if isActive then
             local dot = item:CreateTexture(nil, "OVERLAY")
             dot:SetSize(8, 8)
@@ -445,7 +437,7 @@ function CC:RefreshProfilesPanel()
             dot:SetVertexColor(themeColor.r, themeColor.g, themeColor.b)
         end
         
-        -- Binding count (create first so nameText can anchor to it)
+
         local classData = self:GetClassData()
         local profile = classData.profiles[profileName]
         local bindCount = profile and profile.bindings and #profile.bindings or 0
@@ -463,33 +455,33 @@ function CC:RefreshProfilesPanel()
         nameText:SetText(profileName)
         nameText:SetTextColor(C.text.r, C.text.g, C.text.b)
         
-        -- Store full name for tooltip
+
         item.fullProfileName = profileName
         
         item:SetScript("OnClick", function()
             self.selectedProfileName = profileName
-            -- Switch to the profile on single click (if not in combat and not already active)
+
             if profileName ~= activeProfile and not InCombatLockdown() then
                 if self:SetActiveProfile(profileName) then
                     self:ApplyBindings()
-                    self:RefreshClickCastingUI()  -- Refresh entire UI including bindings list
+                    self:RefreshClickCastingUI()
                 end
             elseif InCombatLockdown() then
                 DF:Say(L["Cannot switch profiles during combat"], nil, "WARN")
             else
-                -- Already active, just refresh to update selection highlight
+
                 self:RefreshProfilesPanel()
             end
         end)
         
         item:SetScript("OnDoubleClick", function()
-            -- Double-click does the same as single-click
+
         end)
         
-        -- Hooked, not Set: the styler owns OnEnter/OnLeave now, and overwriting
-        -- them would take the hover wash straight back out again.
+
+
         item:HookScript("OnEnter", function(self)
-            -- Show tooltip with full profile name
+
             if self.fullProfileName and #self.fullProfileName > 20 then
                 DF.GUI:ShowTooltip(self, { title = self.fullProfileName, anchor = "ANCHOR_RIGHT" })
             end
@@ -499,14 +491,14 @@ function CC:RefreshProfilesPanel()
             DF.GUI:HideTooltip()
         end)
 
-        -- 4px between rows: the rows carry a real border now, and at the old
-        -- 2px pitch two adjacent borders read as one thick divider.
+
+
         yOffset = yOffset + 32
     end
     
     self.profileListContent:SetHeight(math.max(yOffset, 1))
     
-    -- Update button states
+
     local canModify = self.selectedProfileName and not IsDefaultProfile(self.selectedProfileName)
     if self.profileDeleteBtn then
         self.profileDeleteBtn:SetEnabled(canModify)
@@ -517,15 +509,15 @@ function CC:RefreshProfilesPanel()
         self.profileRenameBtn:SetAlpha(canModify and 1 or 0.5)
     end
     
-    -- Refresh loadout assignments
+
     self:RefreshLoadoutAssignments()
     
-    -- Update auto-link info
+
     if self.autoLinkInfo then
-        -- No `or 1` mask: with spec unresolved, GetProfileForLoadout(1, ...) would
-        -- return SPEC 1's assignment and this label would claim "[Linked]" or name
-        -- an "[Override]" profile that isn't yours. Report nothing instead.
-        local specIndex = GetSpecialization()
+
+
+
+        local specIndex = C_SpecializationInfo.GetSpecialization()
         local loadoutID = 0
         if C_ClassTalents and C_ClassTalents.GetActiveConfigID then
             loadoutID = C_ClassTalents.GetActiveConfigID() or 0
@@ -535,7 +527,7 @@ function CC:RefreshProfilesPanel()
             assignedProfile, isSpecific = self:GetProfileForLoadout(specIndex, loadoutID)
         end
 
-        -- Check auto-create setting
+
         local autoCreate = self.db and self.db.global and self.db.global.autoCreateProfiles
         if autoCreate == nil then autoCreate = true end
 
@@ -563,17 +555,17 @@ function CC:RefreshLoadoutAssignments()
     local C = self.UI_COLORS
     local themeColor = C.theme
     
-    -- Update content width
+
     if self.loadoutScroll then
         local scrollWidth = self.loadoutScroll:GetWidth()
         if scrollWidth and scrollWidth > 0 then
             self.loadoutContent:SetWidth(scrollWidth - 10)
         else
-            self.loadoutContent:SetWidth(200)  -- Fallback width
+            self.loadoutContent:SetWidth(200)
         end
     end
     
-    -- Clear existing
+
     for _, child in ipairs({self.loadoutContent:GetChildren()}) do
         child:Hide()
         child:SetParent(nil)
@@ -584,9 +576,9 @@ function CC:RefreshLoadoutAssignments()
     local numSpecs = self:GetNumSpecs()
     
     for specIndex = 1, numSpecs do
-        local _, specName, _, specIcon = GetSpecializationInfo(specIndex)
+        local _, specName, _, specIcon = C_SpecializationInfo.GetSpecializationInfo(specIndex)
         if specName then
-            -- Spec header
+
             local specHeader = CreateFrame("Frame", nil, self.loadoutContent, "BackdropTemplate")
             specHeader:SetPoint("TOPLEFT", 0, -yOffset)
             specHeader:SetPoint("RIGHT", 0, 0)
@@ -608,20 +600,20 @@ function CC:RefreshLoadoutAssignments()
             
             yOffset = yOffset + 26
             
-            -- Get loadouts for this spec
+
             local loadouts = self:GetSpecLoadouts(specIndex)
             
-            -- Always show spec default row (fallback when no specific loadout matches)
+
             local row = self:CreateLoadoutRow(self.loadoutContent, specIndex, 0, L["Spec Default"], profiles, yOffset)
             yOffset = yOffset + 24
             
-            -- Show individual loadout rows if any exist
+
             for _, loadout in ipairs(loadouts) do
                 local row = self:CreateLoadoutRow(self.loadoutContent, specIndex, loadout.configID, loadout.name, profiles, yOffset)
                 yOffset = yOffset + 24
             end
             
-            yOffset = yOffset + 4  -- Spacing between specs
+            yOffset = yOffset + 4
         end
     end
     
@@ -632,28 +624,28 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
     local C = self.UI_COLORS
 
     local row = CreateFrame("Frame", nil, parent)
-    row:SetPoint("TOPLEFT", 12, -yOffset)  -- Reduced indent
+    row:SetPoint("TOPLEFT", 12, -yOffset)
     row:SetPoint("RIGHT", -4, 0)
     row:SetHeight(22)
     
-    -- Profile dropdown opener (create first so nameText can anchor to it)
-    -- Use noFallback=true to only show specifically assigned profiles
+
+
     local assignedProfile = self:GetProfileForLoadout(specIndex, configID, true)
 
-    -- Truncate text helper
+
     local function TruncText(text, maxLen)
         if not text or #text <= maxLen then return text or "" end
         return string.sub(text, 1, maxLen - 2) .. ".."
     end
 
-    -- Sentinel key for the "no assignment" / "Clear Assignment" entry
-    -- (table keys can't be nil). Its display text doubles as the opener label
-    -- when the loadout has no specific profile assigned ("Not Set").
+
+
+
     local CLEAR_KEY = "\0__df_clear__"
 
-    -- Build the current profile option set fresh on each open (dynamic list).
-    -- The sentinel is keyed by assignment state: "Clear Assignment" when there
-    -- is something to clear, otherwise the inert "Not Set" opener label.
+
+
+
     local function BuildProfileOptions()
         local options = {}
         local order = {}
@@ -662,12 +654,12 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
             options[CLEAR_KEY] = { text = "|cff888888"..L["Clear Assignment"].."|r" }
             table.insert(order, CLEAR_KEY)
         else
-            -- Inert entry so the opener can render "Not Set"; selecting it is a no-op.
+
             options[CLEAR_KEY] = { text = L["Not Set"] }
             table.insert(order, CLEAR_KEY)
         end
         for _, profileName in ipairs(self:GetProfileList()) do
-            -- Truncate the opener/menu label but keep the full name as the key.
+
             options[profileName] = { text = TruncText(profileName, 14) }
             table.insert(order, profileName)
         end
@@ -675,15 +667,15 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
         return options
     end
 
-    -- Opener text reflects the assigned profile, or the sentinel ("Not Set").
+
     local function GetAssigned()
         return self:GetProfileForLoadout(specIndex, configID, true) or CLEAR_KEY
     end
 
     local dropdown = DF.GUI:CreateDropdown(row, nil, BuildProfileOptions(), nil, nil,
-        nil,  -- callback
-        GetAssigned,  -- customGet
-        function(key)  -- customSet: assign (or clear) then rebuild the rows
+        nil,
+        GetAssigned,
+        function(key)
             local profileName = (key ~= CLEAR_KEY) and key or nil
             CC:AssignProfileToLoadout(specIndex, configID, profileName)
             CC:RefreshLoadoutAssignments()
@@ -693,15 +685,15 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
     local dropBtn = dropdown
     dropBtn:ClearAllPoints()
     dropBtn:SetPoint("RIGHT", 0, 0)
-    dropBtn:SetSize(115, 18)  -- Reduced width to give more space for loadout name
+    dropBtn:SetSize(115, 18)
 
-    -- Name text (constrained to not overlap opener)
+
     local nameText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     nameText:SetPoint("LEFT", 0, 0)
     nameText:SetPoint("RIGHT", dropBtn, "LEFT", -4, 0)
     nameText:SetJustifyH("LEFT")
     nameText:SetWordWrap(false)
-    -- Truncate loadout name if needed
+
     local displayName = loadoutName
     if #loadoutName > 12 then
         displayName = string.sub(loadoutName, 1, 10) .. ".."
@@ -709,9 +701,9 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
     nameText:SetText(displayName)
     nameText:SetTextColor(C.text.r, C.text.g, C.text.b)
     
-    -- Hover tooltip on the opener (assignment state + hint). Hook the builder's
-    -- internal button (the container's sole frame child) so we add the tooltip
-    -- without clobbering the builder's own hover/click handling.
+
+
+
     local openerBtn = select(1, dropBtn:GetChildren())
     if openerBtn then
         openerBtn:HookScript("OnEnter", function(btn)
@@ -743,14 +735,13 @@ function CC:CreateLoadoutRow(parent, specIndex, configID, loadoutName, profiles,
     return row
 end
 
--- =========================================================================
 
--- PROFILE DIALOGS
--- =========================================================================
 
--- These all used to be Blizzard StaticPopups raised above our UI by hand, because
--- the settings window sits at FULLSCREEN_DIALOG and a StaticPopup opens behind it.
--- DF's own popup lives at that strata already, so the raise helper is gone.
+
+
+
+
+
 
 function CC:ShowNewProfileDialog()
     DF.GUI:PromptName({
@@ -836,18 +827,18 @@ function CC:ShowClearAllConfirmation()
     })
 end
 
--- Reset bindings to Blizzard-style defaults (Target + Menu)
--- Same as what Blizzard uses when you reset click-casting
+
+
 function CC:ResetBindingsToDefaults()
     if not self.profile then return end
     
     local count = #self.profile.bindings
     
-    -- Clear all bindings
+
     wipe(self.profile.bindings)
     
-    -- Add default bindings (same as Blizzard defaults)
-    -- Left Click = Target Unit
+
+
     table.insert(self.profile.bindings, {
         enabled = true,
         bindType = "mouse",
@@ -859,7 +850,7 @@ function CC:ResetBindingsToDefaults()
         fallback = { mouseover = false, target = false, selfCast = false },
     })
     
-    -- Right Click = Open Menu
+
     table.insert(self.profile.bindings, {
         enabled = true,
         bindType = "mouse",
@@ -871,27 +862,27 @@ function CC:ResetBindingsToDefaults()
         fallback = { mouseover = false, target = false, selfCast = false },
     })
     
-    -- Rebuild secure bindings
+
     self:RefreshKeyboardBindings()
     
-    -- ☠ THE MISSING else. ApplyBindings ALREADY self-defers via Defer("bindingRefresh"),
-    -- so this guard protected nothing -- it converted a QUEUED reapply into a DROPPED one.
-    -- Worse, RefreshKeyboardBindings above DOES defer, and at drain it rebuilds every
-    -- snippet from unifiedMacroMap -- which is only rebuilt inside ApplyBindings, i.e. the
-    -- call just skipped. So resetting mid-fight left the list showing Target + Menu while
-    -- every frame kept the old macro attributes, and at combat end the deferred keyboard
-    -- refresh re-wrote the OLD hover snippets back over them. State stayed wrong until
-    -- something unrelated (roster, talent, zone) triggered another ApplyBindings.
-    --
-    -- The three checkbox handlers in this same file (mounted, flying, targeting) all carry
-    -- this else branch. Reset was the only sibling missing it.
+
+
+
+
+
+
+
+
+
+
+
     if not InCombatLockdown() then
         self:ApplyBindings()
     else
         self:Defer("bindingRefresh")
     end
 
-    -- Refresh the UI
+
     self:RefreshClickCastingUI()
     
     DF:Say(format(L["Reset bindings to defaults (Target + Menu). %d custom binding(s) removed."], count))
@@ -901,7 +892,7 @@ function CC:ShowExportDialog()
     local exportString = self:ExportProfile()
     
     if not exportString or exportString == "" then
-        -- Error message already printed by ExportProfile
+
         DF:ShowPopupAlert({
             title   = L["Export Failed"],
             tone    = "danger",
@@ -911,8 +902,8 @@ function CC:ShowExportDialog()
         return
     end
 
-    -- readOnly: the string is there to be selected and copied, not edited. It
-    -- opens fully selected, so Ctrl+C alone is enough.
+
+
     DF:ShowPopupInput({
         title       = L["Export Profile"],
         message     = L["Copy this string to share your profile:"],
@@ -944,4 +935,4 @@ function CC:ShowImportDialog()
     })
 end
 
--- =========================================================================
+

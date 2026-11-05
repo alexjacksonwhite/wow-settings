@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 local private = {}
 
@@ -15,7 +15,7 @@ local private = {}
 -- Element Definition
 -- ============================================================================
 
-local Container = UIElements.Define("Container", "Element", "ABSTRACT")
+local Container = ComponentRegistry.Define("Container", "Element", "ABSTRACT")
 
 
 
@@ -42,28 +42,26 @@ end
 -- ============================================================================
 
 ---Release all child elements.
+---@return self
 function Container:ReleaseAllChildren()
 	self.__super:ReleaseAllChildren()
 	wipe(self._layoutChildren)
 	wipe(self._noLayoutChildren)
+	return self
 end
 
 ---Adds a child element.
----@generic T: Container
----@param self T
 ---@param child Element The child element
----@return T
+---@return self
 function Container:AddChild(child)
 	self:_AddChildHelper(child, true)
 	return self
 end
 
 ---Add a child element when the required condition is true.
----@generic T: Container
----@param self T
 ---@param condition boolean The required condition
 ---@param child Element The child element
----@return T
+---@return self
 function Container:AddChildIf(condition, child)
 	if not condition then
 		child:Release()
@@ -73,33 +71,18 @@ function Container:AddChildIf(condition, child)
 	return self
 end
 
----Add a child element before another one.
----@generic T: Container
----@param self T
----@param beforeId string The id of the child element to add this one before
----@param child Element The child element
----@return T
-function Container:AddChildBeforeById(beforeId, child)
-	self:_AddChildHelper(child, true, beforeId)
-	return self
-end
-
 ---Add child elements using a function.
----@generic T: Container
----@param self T
 ---@param func fun(container: Container, ...: any) The function to call which will add children
 ---@param ... any Additional arguments to pass to the function
----@return T
+---@return self
 function Container:AddChildrenWithFunction(func, ...)
 	func(self, ...)
 	return self
 end
 
 ---Add a child element which has explicit layout performed by the application code.
----@generic T: Container
----@param self T
 ---@param child Element The child element
----@return T
+---@return self
 function Container:AddChildNoLayout(child)
 	self:_AddChildHelper(child, false)
 	return self
@@ -107,36 +90,20 @@ end
 
 ---Remove a child element.
 ---@param child Element The child element to remove
+---@return self
 function Container:RemoveChild(child)
 	Table.RemoveByValue(self._layoutChildren, child)
 	Table.RemoveByValue(self._noLayoutChildren, child)
 	self:_RemoveChild(child)
+	return self
 end
 
 ---Iterates over all child elements involved in layout.
----@return fun(): index, Element @An iterator with fields: `index`, `child`
+---@return fun(): number, Element @Iterator with fields: `index`, `child`
+---@return table
+---@return number
 function Container:LayoutChildrenIterator()
 	return private.VisibleChildrenIterator, self._layoutChildren, 0
-end
-
----Iterates over all child elements involved in layout.
----@return fun(): index, Element @An iterator with fields: `index`, `child`
-function Container:NoLayoutChildrenIterator()
-	return private.VisibleChildrenIterator, self._noLayoutChildren, 0
-end
-
----Shows all child elements.
-function Container:ShowAllChildren()
-	for _, child in ipairs(self._layoutChildren) do
-		if not child:IsVisible() then
-			child:Show()
-		end
-	end
-	for _, child in ipairs(self._noLayoutChildren) do
-		if not child:IsVisible() then
-			child:Show()
-		end
-	end
 end
 
 function Container.Draw(self)
@@ -160,13 +127,9 @@ function Container:_GetNumLayoutChildren()
 	return count
 end
 
-function Container:_AddChildHelper(child, layout, beforeId)
-	self:_AddChild(child, beforeId)
-	if layout then
-		tinsert(self._layoutChildren, private.GetElementInsertIndex(self._layoutChildren, beforeId), child)
-	else
-		tinsert(self._noLayoutChildren, private.GetElementInsertIndex(self._noLayoutChildren, beforeId), child)
-	end
+function Container:_AddChildHelper(child, layout)
+	self:_AddChild(child)
+	tinsert(layout and self._layoutChildren or self._noLayoutChildren, child)
 end
 
 
@@ -174,18 +137,6 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
-
-function private.GetElementInsertIndex(tbl, beforeId)
-	if not beforeId then
-		return #tbl + 1
-	end
-	for i, element in ipairs(tbl) do
-		if element._id == beforeId then
-			return i
-		end
-	end
-	error("Invalid beforeId: "..tostring(beforeId))
-end
 
 function private.VisibleChildrenIterator(tbl, index)
 	while true do

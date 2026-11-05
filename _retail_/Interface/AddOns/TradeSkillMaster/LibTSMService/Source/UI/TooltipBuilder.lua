@@ -8,14 +8,15 @@ local LibTSMService = select(2, ...).LibTSMService
 local TooltipBuilder = LibTSMService:DefineClassType("TooltipBuilder")
 local ItemInfo = LibTSMService:Include("Item.ItemInfo")
 local Theme = LibTSMService:Include("UI.Theme")
-local TempTable = LibTSMService:From("LibTSMUtil"):Include("BaseType.TempTable")
+local Iterator = LibTSMService:From("LibTSMUtil"):Include("BaseType.Iterator")
 local Math = LibTSMService:From("LibTSMUtil"):Include("Lua.Math")
+local Vararg = LibTSMService:From("LibTSMUtil"):Include("Lua.Vararg")
 local Money = LibTSMService:From("LibTSMUtil"):Include("UI.Money")
 local ItemString = LibTSMService:From("LibTSMTypes"):Include("Item.ItemString")
 local TradeSkill = LibTSMService:From("LibTSMWoW"):Include("API.TradeSkill")
+local CombatLockdown = LibTSMService:From("LibTSMWoW"):Include("Service.CombatLockdown")
 local Event = LibTSMService:From("LibTSMWoW"):Include("Service.Event")
 local ModifierKey = LibTSMService:From("LibTSMWoW"):Include("Service.ModifierKey")
-local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local private = {
 	inCombatText = nil,
 	moneyUseIcon = nil,
@@ -33,7 +34,7 @@ local DISABLED_TINT = -30
 ---Sets the placeholder text to show while in combat.
 ---@param inCombatText string The localized string to display while in combat
 function TooltipBuilder.__static.SetInCombatPlaceholder(inCombatText)
-	assert(inCombatText and not private.inCombatText)
+	assert(not private.inCombatText)
 	private.inCombatText = inCombatText
 end
 
@@ -53,7 +54,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function TooltipBuilder.__private:__init()
@@ -78,10 +79,10 @@ end
 -- ============================================================================
 
 ---Colors value text for display in the tooltip.
----@param text string The text to color
+---@param text string|number The text to color
 ---@return string
 function TooltipBuilder:ApplyValueColor(text)
-	local color = Theme.GetColor("TEXT")
+	local color = Theme.GetColor("on/surface")
 	if self._disabled then
 		color = color:GetTint(DISABLED_TINT)
 	end
@@ -89,11 +90,11 @@ function TooltipBuilder:ApplyValueColor(text)
 end
 
 ---Formats money for display in the tooltip.
----@param value number The money value
+---@param value? number The money value
 ---@param color? Color The color
 ---@return string
 function TooltipBuilder:FormatMoney(value, color)
-	color = color or Theme.GetColor("TEXT")
+	color = color or Theme.GetColor("on/surface")
 	if self._disabled then
 		color = color:GetTint(DISABLED_TINT)
 	end
@@ -105,13 +106,13 @@ end
 
 ---Adds a line to the tooltip.
 ---@param lineLeft string The left text
----@param lineRight string The right text
+---@param lineRight? string The right text
 function TooltipBuilder:AddLine(lineLeft, lineRight)
 	if lineRight then
 		lineLeft = strjoin(LINE_PART_SEP, lineLeft, lineRight)
 	end
 	local line = strrep("  ", self._level)..lineLeft
-	local color = "INDICATOR_ALT"
+	local color = "on/surface"
 	if self._disabled then
 		color = color.."+DISABLED"
 	end
@@ -123,24 +124,26 @@ end
 
 ---Adds a line with a label on the left and text on the right to the tooltip.
 ---@param label string The label text
----@param text string The contents text
----@param ... string Additional text components to add in parans
-function TooltipBuilder:AddTextLine(label, text, ...)
-	if select("#", ...) == 0 then
-		self:AddLine(label, self:ApplyValueColor(text))
-	else
-		self:AddLine(label, self:ApplyValueColor(text).." ("..self:_TextsToStr(...)..")")
-	end
+---@param text string|number The contents text
+function TooltipBuilder:AddTextLine(label, text)
+	self:AddLine(label, self:ApplyValueColor(text))
+end
+
+---Adds a line with a label on the left and an amount scaled to the tooltip's item quantity on the right.
+---@param label string The label text
+---@param amount number The amount for a single item
+function TooltipBuilder:AddQuantityLine(label, amount)
+	self:AddTextLine(label, Math.Round(amount * self._quantity, 0.001))
 end
 
 ---Adds an item value line to the tooltip.
 ---@param label string The label text
----@param value number The value
----@param prefixText? string Prefix text to add before the formated value
+---@param value? number The value
+---@param prefixText? string Prefix text to add before the formatted value
 function TooltipBuilder:AddItemValueLine(label, value, prefixText)
 	if self._quantity > 1 then
 		label = label.." x"..self._quantity
-		value = value * self._quantity
+		value = value and value * self._quantity or nil
 	end
 	local text = self:FormatMoney(value)
 	if prefixText then
@@ -151,29 +154,35 @@ end
 
 ---Adds a line with multiple item values to the tooltip.
 ---@param label string The label text
----@param ... number The values
+---@param ... number? The values
 function TooltipBuilder:AddItemValuesLine(label, ...)
 	if self._quantity > 1 then
 		label = label.." x"..self._quantity
 	end
-	self:AddLine(label, self:_ValuesToStr(self._quantity, ...))
+	local valuesStr = Iterator.Acquire(Vararg.Iterator(...))
+		:SetMapFunc(self:__closure("_FormatMoneyWithQuantityPart"))
+		:ToJoinedValueString(" / ")
+	self:AddLine(label, valuesStr)
 end
 
 ---Adds a quantity value line to the tooltip.
 ---@param label string The label text
 ---@param quantity number The quantity value
----@param ... number Additinoal quantity values
+---@param ... number Additional quantity values
 function TooltipBuilder:AddQuantityValueLine(label, quantity, ...)
-	self:AddLine(label, self:ApplyValueColor(quantity).." ("..self:_ValuesToStr(1, ...)..")")
+	local valuesStr = Iterator.Acquire(Vararg.Iterator(...))
+		:SetMapFunc(self:__closure("_FormatMoneyPart"))
+		:ToJoinedValueString(" / ")
+	self:AddLine(label, self:ApplyValueColor(quantity).." ("..valuesStr..")")
 end
 
 ---Adds a sub item value line to the tooltip.
 ---@param itemString string The item string
----@param value number The value
+---@param value? number The value
 ---@param multiplier number The multiplier for the sub item
----@param matRate number The rate of the sub item
----@param minAmount number The min amount of the range
----@param maxAmount number The max amount of the range
+---@param matRate? number The rate of the sub item
+---@param minAmount? number The min amount of the range
+---@param maxAmount? number The max amount of the range
 function TooltipBuilder:AddSubItemValueLine(itemString, value, multiplier, matRate, minAmount, maxAmount)
 	local name = ItemInfo.GetName(itemString)
 	local color = ItemInfo.GetQualityColor(itemString)
@@ -194,13 +203,15 @@ function TooltipBuilder:AddSubItemValueLine(itemString, value, multiplier, matRa
 end
 
 ---Starts a new tooltip section.
----@param headingTextLeft string The left heading text
----@param headingTextRight string The right heading text
+---@param headingTextLeft? string The left heading text
+---@param headingTextRight? string The right heading text
 function TooltipBuilder:StartSection(headingTextLeft, headingTextRight)
 	if self._level == 0 then
-		headingTextLeft = Theme.GetColor("INDICATOR"):ColorText(headingTextLeft)
+		assert(headingTextLeft)
+		headingTextLeft = Theme.GetColor("accent/main"):ColorText(headingTextLeft)
 	end
 	if headingTextRight then
+		assert(headingTextLeft)
 		self:AddLine(headingTextLeft, headingTextRight)
 	elseif headingTextLeft then
 		self:AddLine(headingTextLeft)
@@ -239,7 +250,7 @@ end
 ---@param index number The index of the line
 ---@return string left
 ---@return string? right
----@return Color color
+---@return ThemeColorKey color
 function TooltipBuilder:GetLine(index)
 	local line = self._lines[index]
 	local left, right = strsplit(LINE_PART_SEP, line)
@@ -256,27 +267,12 @@ function TooltipBuilder.__private:_InvalidateLastUpdate()
 	self._lastUpdate = 0
 end
 
-function TooltipBuilder.__private:_TextsToStr(...)
-	local valueParts = TempTable.Acquire(...)
-	for i = 1, #valueParts do
-		valueParts[i] = self:ApplyValueColor(valueParts[i])
-	end
-	local result = table.concat(valueParts, " / ")
-	TempTable.Release(valueParts)
-	return result
+function TooltipBuilder.__private:_FormatMoneyPart(_, value)
+	return self:FormatMoney(value)
 end
 
-function TooltipBuilder.__private:_ValuesToStr(quantity, ...)
-	-- can't just build the table with the vararg as there may be nils
-	local valueParts = TempTable.Acquire()
-	for i = 1, select("#", ...) do
-		local value = select(i, ...)
-		value = value and value * quantity or nil
-		valueParts[i] = self:FormatMoney(value)
-	end
-	local result = table.concat(valueParts, " / ")
-	TempTable.Release(valueParts)
-	return result
+function TooltipBuilder.__private:_FormatMoneyWithQuantityPart(_, value)
+	return self:FormatMoney(value and value * self._quantity or nil)
 end
 
 ---@private
@@ -293,12 +289,12 @@ function TooltipBuilder:_Prepare(itemString, quantity)
 	self._level = 0
 	self._levelNumLines[self._level] = 0
 	self._lastUpdate = LibTSMService.GetTime()
-	self._inCombat = ClientInfo.IsInCombat()
+	self._inCombat = CombatLockdown.IsActive()
 	self._itemString = itemString
 	self._quantity = quantity
 	self._disabled = false
 
-	if ClientInfo.IsInCombat() and itemString ~= ItemString.GetPlaceholder() then
+	if CombatLockdown.IsActive() and itemString ~= ItemString.GetPlaceholder() then
 		self:AddLine(private.inCombatText)
 		return true
 	else
@@ -316,7 +312,7 @@ function TooltipBuilder.__private:_IsCached(itemString, quantity)
 	if LibTSMService.GetTime() - self._lastUpdate >= TOOLTIP_CACHE_TIME then
 		return false
 	end
-	if ClientInfo.IsInCombat() ~= self._inCombat then
+	if CombatLockdown.IsActive() ~= self._inCombat then
 		return false
 	end
 	return true

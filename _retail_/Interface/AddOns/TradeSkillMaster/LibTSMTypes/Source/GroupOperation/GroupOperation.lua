@@ -8,16 +8,20 @@ local LibTSMTypes = select(2, ...).LibTSMTypes
 local GroupOperation = LibTSMTypes:Init("GroupOperation")
 local Group = LibTSMTypes:Include("Group")
 local Operation = LibTSMTypes:Include("Operation")
-local Database = LibTSMTypes:From("LibTSMUtil"):Include("Database")
+local Iterator = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.Iterator")
 local TempTable = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.TempTable")
 local String = LibTSMTypes:From("LibTSMUtil"):Include("Lua.String")
 local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local Log = LibTSMTypes:From("LibTSMUtil"):Include("Util.Log")
+local Database = LibTSMTypes:From("LibTSMDatabase"):Include("Database")
 local private = {
 	groups = nil,
 	db = nil,
 	groupListCache = {},
-	groupsTemp = {},
+	groupsTemp = {}, ---@type GroupPathValue[]|table<GroupPathValue,string>
+	rowTemp = {},
+	changesTemp = {},
+	importTemp = {},
 }
 local DEFAULT_OPERATION_NAME = "#Default"
 
@@ -27,9 +31,7 @@ local DEFAULT_OPERATION_NAME = "#Default"
 -- Module Functions
 -- ============================================================================
 
----Returns whether or not a group name is valid.
----@param name string The name
----@return boolean
+---Configures the group operation module.
 function GroupOperation.Configure()
 	assert(not private.db)
 	local schema = Database.NewSchema("GROUP_OPERATION")
@@ -61,26 +63,24 @@ end
 function GroupOperation.RebuildDB()
 	private.db:TruncateAndBulkInsertStart()
 	wipe(private.groupListCache)
-	local rowTemp = TempTable.Acquire()
 	for groupPath in pairs(private.groups) do
 		local orderStr = Group.GetSortableString(groupPath)
-		assert(not next(rowTemp))
+		assert(not next(private.rowTemp))
 		for _, typeName in Operation.TypeIterator() do
 			local has, hasAny = private.HasOperation(groupPath, typeName)
-			tinsert(rowTemp, has)
-			tinsert(rowTemp, hasAny)
+			tinsert(private.rowTemp, has)
+			tinsert(private.rowTemp, hasAny)
 		end
-		private.db:BulkInsertNewRow(groupPath, orderStr, unpack(rowTemp))
-		wipe(rowTemp)
+		private.db:BulkInsertNewRow(groupPath, orderStr, unpack(private.rowTemp))
+		wipe(private.rowTemp)
 	end
-	TempTable.Release(rowTemp)
 	private.db:BulkInsertEnd()
 end
 
 ---Creates a group operation DB query.
 ---@return DatabaseQuery
 function GroupOperation.CreateQuery()
-	return private.db:NewQuery()
+	return private.db:NewOwnedQuery()
 		:OrderBy("orderStr", true)
 end
 
@@ -88,18 +88,29 @@ end
 ---@param groupPath GroupPathValue The group path
 ---@param typeName string The type of the operation
 ---@return fun(): number, string @Iterator with fields: `index`, `operationName`
+---@return table
+---@return number
 function GroupOperation.Iterator(groupPath, typeName)
 	return ipairs(private.groups[groupPath][typeName])
 end
 
+---Gets the number of operations assigned to a group.
+---@param groupPath GroupPathValue The group path
+---@param typeName string The type of the operation
+---@return number
+function GroupOperation.NumOperations(groupPath, typeName)
+	return #private.groups[groupPath][typeName]
+end
+
 ---Iterates over all groups.
 ---@return fun(): number, string @Iterator with fields: `index`, `groupPath`
+---@return table
+---@return number
 function GroupOperation.GroupIterator()
 	if #private.groupListCache == 0 then
 		GroupOperation.CreateQuery()
-			:Select("groupPath")
 			:NotEqual("groupPath", Group.GetRootPath())
-			:AsTable(private.groupListCache)
+			:AsTable(private.groupListCache, "groupPath")
 			:Release()
 	end
 	return ipairs(private.groupListCache)
@@ -110,6 +121,8 @@ end
 ---@param operationName string The name of the operation
 ---@param overrideOnly? boolean Only include groups with override set
 ---@return fun(): number, string @Iterator with fields: `index`, `groupPath`
+---@return table
+---@return number
 function GroupOperation.GroupIteratorByOperation(typeName, operationName, overrideOnly)
 	local result = TempTable.Acquire()
 	assert(not next(private.groupsTemp))
@@ -121,7 +134,7 @@ function GroupOperation.GroupIteratorByOperation(typeName, operationName, overri
 		end
 	end
 	Table.SortWithValueLookup(result, sortValue)
-	wipe(sortValue)
+	Table.WipeAndDeallocate(sortValue)
 	return TempTable.Iterator(result)
 end
 
@@ -132,6 +145,19 @@ end
 ---@return boolean
 function GroupOperation.HasOperation(groupPath, typeName, operationName)
 	return tContains(private.groups[groupPath][typeName], operationName) and true or false
+end
+
+---Returns whether or not a group has a non-ignored operation applied to it.
+---@param groupPath GroupPathValue The group path
+---@param typeName string The type of the operation
+function GroupOperation.HasAnyNonIgnoredOperation(groupPath, typeName)
+	for _, operationName in ipairs(private.groups[groupPath][typeName]) do
+		Operation.UpdateFromRelationships(typeName, operationName)
+		if not Operation.IsIgnored(typeName, operationName) then
+			return true
+		end
+	end
+	return false
 end
 
 ---Returns whether or not a group is overriding operations of a given type.
@@ -154,17 +180,9 @@ end
 ---Iterates over the operations of a group.
 ---@param groupPath GroupPathValue The group path
 ---@param typeName string The type of the operation
----@return fun(): number, string, OperationSettings @Iterator with fields: `index`, `operationName`, `operationSettings`
+---@return IteratorObject<fun(): number, string, OperationSettings> @Iterator with fields: `index`, `operationName`, `operationSettings`
 function GroupOperation.OperationIterator(groupPath, typeName)
-	local result = TempTable.Acquire()
-	for _, operationName in GroupOperation.Iterator(groupPath, typeName) do
-		Operation.UpdateFromRelationships(typeName, operationName)
-		if not Operation.IsIgnored(typeName, operationName) then
-			tinsert(result, operationName)
-			tinsert(result, Operation.GetSettings(typeName, operationName))
-		end
-	end
-	return TempTable.Iterator(result, 2)
+	return Iterator.Acquire(private.OperationIterator, private.groups[groupPath][typeName], 0, typeName)
 end
 
 ---Adds an operation to a group and returns the operation that was removed to make room if applicable.
@@ -194,10 +212,10 @@ function GroupOperation.Add(groupPath, typeName, operationName)
 	return removedOperationName
 end
 
----Appens an operation to the group.
+---Appends an operation to the group.
 ---@param groupPath GroupPathValue The group path
 ---@param typeName string The type of the operation
----@param operation number|string Either the index or name of the operation to remove
+---@param operationName string The name of the operation
 function GroupOperation.Append(groupPath, typeName, operationName)
 	private.AppendOperation(groupPath, typeName, operationName)
 	GroupOperation.RebuildDB()
@@ -239,51 +257,51 @@ function GroupOperation.MoveGroup(oldGroupPath, newGroupPath)
 	assert(Group.Exists(oldGroupPath) and not Group.Exists(newGroupPath))
 	local newParentPath = Group.GetParent(newGroupPath)
 	assert(newParentPath and Group.Exists(newParentPath))
-	Group.SetItemDBQueriesPaused(true)
 
-	-- Get a list of group path changes for this group and all its subgroups
-	local changes = TempTable.Acquire()
-	local gsubEscapedNewGroupPath = gsub(newGroupPath, "%%", "%%%%")
-	for path in pairs(private.groups) do
-		if path == oldGroupPath or Group.IsChild(path, oldGroupPath) then
-			changes[path] = gsub(path, "^"..String.Escape(oldGroupPath), gsubEscapedNewGroupPath)
+	for _ in Group.WithItemDBQueryUpdatesPaused() do
+		-- Get a list of group path changes for this group and all its subgroups
+		assert(not next(private.changesTemp))
+		local gsubEscapedNewGroupPath = gsub(newGroupPath, "%%", "%%%%")
+		for path in pairs(private.groups) do
+			if path == oldGroupPath or Group.IsChild(path, oldGroupPath) then
+				private.changesTemp[path] = gsub(path, "^"..String.Escape(oldGroupPath), gsubEscapedNewGroupPath)
+			end
 		end
-	end
 
-	-- Make the changes
-	for oldPath, newPath in pairs(changes) do
-		assert(Group.Exists(oldPath) and not Group.Exists(newPath))
-		private.groups[newPath] = private.groups[oldPath]
-		private.groups[oldPath] = nil
-	end
-	Group.HandleGroupMoved(changes)
-	TempTable.Release(changes)
-
-	for _, typeName in Operation.TypeIterator() do
-		if not private.HasOperationOverride(newGroupPath, typeName) then
-			private.InheritParentOperations(newGroupPath, typeName)
-			private.UpdateChildGroupOperations(oldGroupPath, typeName)
+		-- Make the changes
+		for oldPath, newPath in pairs(private.changesTemp) do
+			assert(Group.Exists(oldPath) and not Group.Exists(newPath))
+			private.groups[newPath] = private.groups[oldPath]
+			private.groups[oldPath] = nil
 		end
+		Group.HandleGroupMoved(private.changesTemp)
+		Table.WipeAndDeallocate(private.changesTemp)
+
+		for _, typeName in Operation.TypeIterator() do
+			if not private.HasOperationOverride(newGroupPath, typeName) then
+				private.InheritParentOperations(newGroupPath, typeName)
+				private.UpdateChildGroupOperations(newGroupPath, typeName)
+			end
+		end
+		GroupOperation.RebuildDB()
 	end
-	GroupOperation.RebuildDB()
-	Group.SetItemDBQueriesPaused(false)
 end
 
 ---Deletes a group.
 ---@param groupPath GroupPathValue The group path
 function GroupOperation.DeleteGroup(groupPath)
-	Group.SetItemDBQueriesPaused(true)
 	assert(groupPath ~= Group.GetRootPath() and private.groups[groupPath])
-	-- Delete this group and all subgroups
-	for path in pairs(private.groups) do
-		if path == groupPath or Group.IsChild(path, groupPath) then
-			-- Delete this group
-			private.groups[path] = nil
+	for _ in Group.WithItemDBQueryUpdatesPaused() do
+		-- Delete this group and all subgroups
+		for path in pairs(private.groups) do
+			if path == groupPath or Group.IsChild(path, groupPath) then
+				-- Delete this group
+				private.groups[path] = nil
+			end
 		end
+		Group.HandleGroupDeleted(groupPath)
+		GroupOperation.RebuildDB()
 	end
-	Group.HandleGroupDeleted(groupPath)
-	GroupOperation.RebuildDB()
-	Group.SetItemDBQueriesPaused(false)
 end
 
 ---Renames an operation.
@@ -326,41 +344,41 @@ end
 ---@param groupName GroupPathValue The top-level group name to import into
 ---@param groups table<GroupPathValue,any> The groups to import
 ---@param items table<string,GroupPathValue> The items and their relative group paths
----@param moveExisting boolean Whether or not to move items which are already in a group
+---@param moveExistingItems boolean Whether or not to move items which are already in a group
 ---@param groupOperations table<GroupPathValue,table> The operations to import to the group
 ---@return number
 function GroupOperation.Import(groupName, groups, items, moveExistingItems, groupOperations)
-	Group.SetItemDBQueriesPaused(true)
-
-	-- Create the groups
 	assert(not Group.Exists(groupName) and groups[""])
-	local groupPaths = TempTable.Acquire()
-	for relGroupPath in pairs(groups) do
-		tinsert(groupPaths, relGroupPath == "" and groupName or Group.JoinPath(groupName, relGroupPath))
-	end
-	Group.SortPaths(groupPaths)
-	for _, groupPath in ipairs(groupPaths) do
-		assert(not Group.Exists(groupPath))
-		private.CreateGroup(groupPath)
-	end
-	TempTable.Release(groupPaths)
+	local numItems = nil
+	for _ in Group.WithItemDBQueryUpdatesPaused() do
+		-- Create the groups
+		assert(not next(private.importTemp))
+		for relGroupPath in pairs(groups) do
+			tinsert(private.importTemp, relGroupPath == "" and groupName or Group.JoinPath(groupName, relGroupPath))
+		end
+		Group.SortPaths(private.importTemp)
+		for _, groupPath in ipairs(private.importTemp) do
+			assert(not Group.Exists(groupPath))
+			private.CreateGroup(groupPath)
+		end
+		wipe(private.importTemp)
 
-	-- Import the items
-	local numItems = Group.ImportItems(groupName, items, moveExistingItems)
+		-- Import the items
+		numItems = Group.ImportItems(groupName, items, moveExistingItems)
 
-	-- Improt the operations
-	for relGroupPath, moduleOperations in pairs(groupOperations) do
-		local groupPath = relGroupPath == "" and groupName or Group.JoinPath(groupName, relGroupPath)
-		for moduleName, operations in pairs(moduleOperations) do
-			if operations.override then
-				private.groups[groupPath][moduleName] = operations
-				private.UpdateChildGroupOperations(groupPath, moduleName)
+		-- Import the operations
+		for relGroupPath, moduleOperations in pairs(groupOperations) do
+			local groupPath = relGroupPath == "" and groupName or Group.JoinPath(groupName, relGroupPath)
+			for moduleName, operations in pairs(moduleOperations) do
+				if operations.override then
+					private.groups[groupPath][moduleName] = operations
+					private.UpdateChildGroupOperations(groupPath, moduleName)
+				end
 			end
 		end
-	end
 
-	GroupOperation.RebuildDB()
-	Group.SetItemDBQueriesPaused(false)
+		GroupOperation.RebuildDB()
+	end
 	return numItems
 end
 
@@ -446,24 +464,29 @@ function private.SanitizeGroups()
 		local groupOperations = {}
 		private.groups[Group.GetRootPath()] = groupOperations
 		for _, typeName in Operation.TypeIterator() do
-			groupOperations[typeName] = { DEFAULT_OPERATION_NAME, override = true }
+			groupOperations[typeName] = { override = true }
+			if not Operation.IsDefaultExcludedFromBaseGroup(typeName) then
+				tinsert(groupOperations[typeName], DEFAULT_OPERATION_NAME)
+			end
 		end
 	end
 
-	local orderedGroupPaths = TempTable.Acquire()
+	assert(not next(private.groupsTemp))
 	for groupPath in pairs(private.groups) do
 		if groupPath ~= Group.GetRootPath() then
-			tinsert(orderedGroupPaths, groupPath)
+			tinsert(private.groupsTemp, groupPath)
 		end
 	end
-	Group.SortPaths(orderedGroupPaths)
-	for _, groupPath in TempTable.Iterator(orderedGroupPaths) do
-		if not private.groups[Group.GetParent(groupPath)] then
+	Group.SortPaths(private.groupsTemp)
+	for _, groupPath in ipairs(private.groupsTemp) do
+		local parentGroupPath = Group.GetParent(groupPath)
+		assert(parentGroupPath)
+		if not private.groups[parentGroupPath] then
 			-- The parent group doesn't exist, so remove this group
 			Log.Err("Removing group with non-existent parent: %s", tostring(groupPath))
 			private.groups[groupPath] = nil
 		else
-			-- Clean up operation inheritence
+			-- Clean up operation inheritance
 			for _, typeName in Operation.TypeIterator() do
 				if not private.HasOperationOverride(groupPath, typeName) then
 					private.InheritParentOperations(groupPath, typeName)
@@ -471,6 +494,7 @@ function private.SanitizeGroups()
 			end
 		end
 	end
+	wipe(private.groupsTemp)
 end
 
 function private.HasOperation(groupPath, typeName)
@@ -485,6 +509,20 @@ function private.HasOperation(groupPath, typeName)
 		end
 	end
 	return hasNonIgnored, hasAny
+end
+
+function private.OperationIterator(groups, index, typeName)
+	while true do
+		index = index + 1
+		local operationName = groups[index]
+		if not operationName then
+			return
+		end
+		Operation.UpdateFromRelationships(typeName, operationName)
+		if not Operation.IsIgnored(typeName, operationName) then
+			return index, operationName, Operation.GetSettings(typeName, operationName)
+		end
+	end
 end
 
 function private.SetOperationOverride(groupPath, typeName, override)
@@ -536,6 +574,7 @@ end
 
 function private.InheritParentOperations(groupPath, typeName)
 	local parentGroupPath = Group.GetParent(groupPath)
+	assert(parentGroupPath)
 	local groupOperations = private.groups[groupPath][typeName]
 	local override = groupOperations.override
 	wipe(groupOperations)
@@ -546,11 +585,17 @@ function private.InheritParentOperations(groupPath, typeName)
 end
 
 function private.UpdateChildGroupOperations(groupPath, typeName)
+	assert(not next(private.groupsTemp))
 	for childGroupPath in pairs(private.groups) do
 		if Group.IsChild(childGroupPath, groupPath) and not private.HasOperationOverride(childGroupPath, typeName) then
-			private.InheritParentOperations(childGroupPath, typeName)
+			tinsert(private.groupsTemp, childGroupPath)
 		end
 	end
+	Group.SortPaths(private.groupsTemp)
+	for _, childGroupPath in ipairs(private.groupsTemp) do
+		private.InheritParentOperations(childGroupPath, typeName)
+	end
+	wipe(private.groupsTemp)
 end
 
 function private.CreateGroup(groupPath)
@@ -562,6 +607,7 @@ function private.CreateGroup(groupPath)
 	while parentPath ~= Group.GetRootPath() and not Group.Exists(parentPath) do
 		tinsert(private.groupsTemp, parentPath)
 		parentPath = Group.GetParent(parentPath)
+		assert(parentPath)
 	end
 	-- Create from the top of the tree down
 	Table.Reverse(private.groupsTemp)

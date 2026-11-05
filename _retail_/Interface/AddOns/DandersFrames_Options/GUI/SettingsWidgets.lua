@@ -1,22 +1,23 @@
--- ============================================================
--- SETTINGS-PANEL WIDGETS
--- ============================================================
--- Widget factories used only by the settings panel, lifted out of the resident
--- GUI toolkit so they are neither parsed nor held in memory for players who
--- never open it. GUI.lua and Widgets.lua keep everything the live addon uses --
--- the movers, the search box, tooltips and the styling primitives.
---
--- ☠ Nothing the resident toolkit calls may live here, including calls from its
--- own file-local helpers -- that is subtler than it sounds and cost five
--- functions a pull-back when this file was built. lod_gate_check.py guards the
--- main addon; alias_check.py checks the aliases below still resolve.
+
+
+
+
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 local GUI = DF.GUI
 local L = DF.L
 local P = GUI._priv
--- Aliases of objects the toolkit created; they add no state.
+
 local C_PANEL, C_ELEMENT, C_BORDER, C_HOVER, C_TEXT, C_TEXT_DIM =
       GUI.Colors.panel, GUI.Colors.element, GUI.Colors.border, GUI.Colors.hover, GUI.Colors.text, GUI.Colors.textDim
+local C_NOTICE = GUI.Colors.notice
 local GetThemeColor = GUI.GetThemeColor
 local SnapLen = GUI.SnapLen
 local AddOverrideIndicators = P.AddOverrideIndicators
@@ -28,24 +29,47 @@ local OUTLINE_FLAG_ORDER = P.OUTLINE_FLAG_ORDER
 local LayoutPixelBorder = P.LayoutPixelBorder
 local pixelBordered = P.pixelBordered
 
--- ---- from GUI.lua ----
--- Sync a widget's slot height into its host SettingsGroup and re-flow. Used by any
--- widget that only learns its true height AFTER construction (a measured label, an
--- info banner): update the group's stored entry, re-lay out the group, then bubble to
--- the page so sibling groups in the same column re-anchor to the group's new bottom.
--- Without the bubble a grown group's backdrop overshoots the next group's anchor and
--- renders as an empty rectangle of backdrop above it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function RefreshOwnerStates(parent)
+    if parent and rawget(parent, "RefreshStates") then parent:RefreshStates() end
+end
+P.RefreshOwnerStates = RefreshOwnerStates
+
+
+
+
+
+
+
+
 function GUI:RelayoutHost(widget, slotHeight)
     if not widget then return end
     local g = widget.settingsGroup
-    -- RETIRED widgets must not re-flow anything. A measured label arms a next-frame
-    -- converge; if the page rebuilds first (any Refresh — e.g. flipping the Colours
-    -- page's Seconds/Percent tabs), that timer still fires against the PREVIOUS build.
-    -- Its group is by then parented to the trash frame with its anchors cleared, so
-    -- re-laying it out sizes children off a dead frame, and the parent walk below still
-    -- reaches the LIVE page and makes it re-lay out mid-flight. IsShown() does not catch
-    -- this — a frame keeps its own shown flag when an ancestor is hidden — so test the
-    -- ancestry instead.
+
+
+
+
+
+
+
+
     local trash = GUI._trashFrame
     if trash then
         local p = (g or widget)
@@ -65,21 +89,30 @@ function GUI:RelayoutHost(widget, slotHeight)
     end
     local p = (g or widget):GetParent()
     while p do
-        -- ☠ AD INDICATOR CARDS FIRST. A card stacks its groups by hand at fixed y offsets
-        -- and has no RefreshStates seam, so the walk below used to run past it to the page
-        -- (or off the top) and the card never re-anchored. The group's own LayoutChildren
-        -- had already run, so the group KNEW its new height and its siblings still sat
-        -- where the old one put them — seen as the Duration Bar header overlapping the
-        -- Pandemic section's collapse bar, which cleared the moment anything toggled that
-        -- section and forced a manual reflow.
-        --
-        -- This is the tail of the measured-label path: a wrapped note cannot know its
-        -- height until it has been drawn, so it converges a frame after build and calls
-        -- back here. Pages self-healed; cards did not. dfAD_ReflowWidgets re-anchors the
-        -- whole stack reading each group's calculatedHeight, which is exactly what
-        -- LayoutChildren above just refreshed.
+
+
+
+
+
+
+
+
+
         if type(p.dfAD_ReflowWidgets) == "function" then
             p.dfAD_ReflowWidgets()
+            return
+        end
+
+
+
+
+
+
+
+
+
+        if type(p.dfReflowPane) == "function" then
+            p.dfReflowPane()
             return
         end
         if type(p.RefreshStates) == "function" and p.children then
@@ -90,14 +123,14 @@ function GUI:RelayoutHost(widget, slotHeight)
     end
 end
 
--- Add a gold "New" badge to the right of a section header's text. Returns the
--- badge FontString, or nil if the section isn't registered in NewSections or
--- has already been marked seen. The badge clears (and is persisted as seen)
--- the next time the user navigates away from `tabName`.
+
+
+
+
 function GUI:AddSectionNewBadge(widget, tabName, sectionId)
-    -- Anchor to whichever label FontString the widget exposes:
-    --   * CreateHeader containers use `.text`
-    --   * CreateDropdown containers use `.label`
+
+
+
     local anchor = widget and (widget.text or widget.label)
     if not anchor or not tabName or not sectionId then return end
     local key = tabName .. "." .. sectionId
@@ -117,18 +150,20 @@ function GUI:AddSectionNewBadge(widget, tabName, sectionId)
     return badge
 end
 
--- Returns true if the given tab should be disabled for the currently
--- selected mode (i.e. the tab is mode-specific and that mode is off).
+
+
 function GUI:IsTabDisabledForCurrentMode(tabName)
     if not tabName then return false end
     if GUI.AlwaysAccessiblePages[tabName] then return false end
+
+    if GUI.IsGlobalPage and GUI.IsGlobalPage(tabName) then return false end
     if GUI.SelectedMode == "party" and DF.db and DF.db.partyEnabled == false then return true end
     if GUI.SelectedMode == "raid"  and DF.db and DF.db.raidEnabled  == false then return true end
     return false
 end
 
--- Walk all registered tabs and update their .disabled flag + visuals
--- based on the current mode and enable flags. Call after mode switches.
+
+
 function GUI:UpdateTabAvailability()
     if not GUI.Tabs then return end
     for name, btn in pairs(GUI.Tabs) do
@@ -146,41 +181,55 @@ function GUI:UpdateTabAvailability()
         end
     end
 
-    -- Refresh the sidebar so party-only tabs (e.g. Visibility) hide/show for
-    -- the current mode.
+
+
     if GUI.UpdateTabLayout then GUI:UpdateTabLayout() end
 
-    -- If the active tab just became hidden (party-only while in raid), move to a
-    -- safe always-present tab so the user isn't left on a hidden/empty page.
-    if not GUI._redirectingTab and GUI.SelectedMode == "raid" and GUI.CurrentPageName then
+
+
+
+    if not GUI._redirectingTab and GUI.CurrentPageName and GUI.IsTabInView and GUI.SelectTab then
         local cur = GUI.Tabs[GUI.CurrentPageName]
-        if cur and cur.partyOnly and GUI.SelectTab then
-            GUI._redirectingTab = true
-            GUI.SelectTab("general_settings")
-            GUI._redirectingTab = false
+        if cur and not GUI:IsTabInView(cur) then
+            local to = GUI:LastTabInView()
+            if to then
+                GUI._redirectingTab = true
+                GUI.SelectTab(to)
+                GUI._redirectingTab = false
+            end
         end
     end
 end
 
--- Re-derive thickness on a scale change. Rides the same sweep that already
--- re-derives backdrop edge widths, so there is no new per-frame work.
+
+
 function GUI:RefreshPixelBorders()
     for frame in pairs(pixelBordered) do
         if frame:IsVisible() then LayoutPixelBorder(frame) end
     end
 end
 
-function GUI:CreateHeader(parent, text)
-    -- Use a frame container so we can position text at bottom (padding above)
+
+
+
+function GUI:CreateHeader(parent, text, opts)
+
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(200, 25)
     container:Show()
     container.rowKind = "header"
-    -- Factory-owned slot, and fixed so ResolveRowHeight ignores whatever the call
-    -- site passes. Headers were handed 25 in collapsible groups and 40 in plain
-    -- ones -- the same widget, two rhythms, across ~200 sites. Owning it here
-    -- unifies them without touching any of those call sites, which is exactly the
-    -- rule the other factory rows already follow (see GUI.RowHeight).
+
+
+
+
+
+
+    container.isSectionHeader = true
+
+
+
+
+
     container.preferredHeight = GUI.RowHeight.sectionHeader
     container.fixedRowHeight = true
 
@@ -194,128 +243,387 @@ function GUI:CreateHeader(parent, text)
     if not parent.ThemeListeners then parent.ThemeListeners = {} end
     table.insert(parent.ThemeListeners, h)
     
-    -- Store text reference
+
     container.text = h
     
-    -- Forward IsShown to ensure layout works
+
     container.GetText = function() return h:GetText() end
     
-    -- SEARCH: Track current section
-    if DF.Search then
+
+    if DF.Search and not (opts and opts.keepSearchSection) then
         DF.Search:SetCurrentSection(text)
     end
 
     return container
 end
 
---- Attach a small live preview swatch to a header built by GUI:CreateHeader —
---- the plain-header counterpart of a collapsible section's SetPreviewIcons, for
---- sections whose setting produces ONE small piece of art (the important-debuff
---- corner marker). It sits immediately right of the title rather than at the
---- group's right edge: a lone swatch only reads as "this is the thing this
---- section makes" when it sits with the words.
----
---- `layers` draws 1..N textures in order with their own colours, because the real
---- art is often layered (the marker is a tinted disc plus a tinted glyph) — a
---- one-texture swatch would preview a white blob and lie about the colours, which
---- is the exact fault the section-preview swatches were corrected for.
----
---- Greying: pass dimmed=true and every layer desaturates and drops alpha, matching
---- the icon sections' `desaturate` convention. Drive it from the owning header's
---- `refreshContent` so RefreshChildStates keeps it live (see CreateSettingsGroup).
-function GUI:AttachHeaderSwatch(header, size, layerCount)
-    if not header or not header.text then return nil end
-    if header.swatch then return header.swatch end
-    local SZ = size or 16
-    local sw = CreateFrame("Frame", nil, header)
-    sw:SetSize(SZ, SZ)
-    sw:SetPoint("LEFT", header.text, "RIGHT", 6, 0)
-    sw.layers = {}
-    for i = 1, (layerCount or 2) do
-        -- Ascending sublevel so layer 2 draws over layer 1 (disc, then glyph).
-        local t = sw:CreateTexture(nil, "OVERLAY", nil, i)
-        t:SetAllPoints()
-        t:Hide()
-        sw.layers[i] = t
-    end
-    --- layers: { { texture = path, color = {r,g,b,a}? }, ... }
-    sw.SetSwatch = function(self, layers, dimmed)
-        for i, t in ipairs(self.layers) do
-            local d = layers and layers[i]
-            if d and d.texture then
-                t:SetTexture(d.texture)
-                t:SetDesaturated(dimmed and true or false)
-                -- ⚠ AFTER the texture call — SetTexture/SetAtlas reset vertex colour.
-                -- Same trap documented on the section preview swatches.
-                if dimmed then
-                    t:SetVertexColor(0.5, 0.5, 0.5, 0.55)
-                elseif d.color then
-                    t:SetVertexColor(d.color.r or 1, d.color.g or 1, d.color.b or 1, d.color.a or 1)
-                else
-                    t:SetVertexColor(1, 1, 1, 1)
-                end
-                t:Show()
-            else
-                t:Hide()
-            end
-        end
-    end
-    header.swatch = sw
-    return sw
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+GUI.SectionCard = {
+    header      = 40,
+    edge        = 12,
+    chevron     = 10,
+    titleGap    = 8,
+    icon        = 16,
+    iconGlyph   = 14,
+    iconGap     = 8,
+    titleLead   = 12,
+
+
+
+
+
+
+
+
+
+    iconAccent  = true,
+    pad         = 12,
+    gap         = 8,
+    radius      = 6,
+    pin         = 24,
+    pinIcon     = 14,
+    pinEdge     = 8,
+    borderAlpha = 0.6,
+    lineAlpha   = 0.4,
+
+
+
+    hoverAlpha  = 0.6,
+
+
+
+
+    headerAlpha = 0.35,
+    cornersAll  = { tl = true, tr = true, bl = true, br = true },
+    cornersTop  = { tl = true, tr = true },
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local ICONS = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
+    GUI.SectionCard.kinds = {
+        appearance = ICONS .. "palette.png",
+        layout     = ICONS .. "grid_view.png",
+        size       = ICONS .. "open_in_full.png",
+        position   = ICONS .. "open_with.png",
+        visibility = ICONS .. "visibility.png",
+        text       = ICONS .. "text_fields.png",
+        colours    = ICONS .. "format_color_fill.png",
+        filters    = ICONS .. "filter_header.png",
+        tooltips   = ICONS .. "chat_info.png",
+        effects    = ICONS .. "auto_awesome.png",
+        border     = ICONS .. "border_style.png",
+        order      = ICONS .. "swap_vert.png",
+        timer      = ICONS .. "timer.png",
+        settings   = ICONS .. "tune.png",
+        language   = ICONS .. "language.png",
+        notifications = ICONS .. "notifications.png",
+        colorpicker = ICONS .. "colorize.png",
+        shield     = ICONS .. "shield.png",
+        important  = ICONS .. "priority_high.png",
+        minimap    = ICONS .. "map.png",
+        framemodes = ICONS .. "dashboard.png",
+        rendering  = ICONS .. "display_settings.png",
+        autopopulate = ICONS .. "group_add.png",
+        health     = ICONS .. "favorite.png",
+        missinghealth = ICONS .. "heart_minus.png",
+        healabsorb = ICONS .. "shield_with_heart.png",
+        alpha      = ICONS .. "transition_fade.png",
+        range      = ICONS .. "social_distance.png",
+        interrupt  = ICONS .. "flash_off.png",
+
+
+        dead       = ICONS .. "skull.png",
+    }
 end
 
--- Collapsible section for grouping related settings.
--- Collapsed state is persisted in DandersFramesDB_v2.collapsedGroups keyed by
--- `text` (shared store with CreateSettingsGroup's collapsible header), so the
--- user's fold preference survives reloads.
-function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:AttachCardModifiedMark(section, clickArea)
+    local DOT = GUI.ModifiedDotTopLeft
+    local mark = section:CreateTexture(nil, "OVERLAY")
+    mark:SetSize(DOT.size, DOT.size)
+    mark:SetTexture(GUI.MEDIA .. "Icons\\dot.png")
+    mark:SetVertexColor(C_NOTICE.r, C_NOTICE.g, C_NOTICE.b)
+    mark:SetPoint("CENTER", section.title, "TOPLEFT", DOT.x, DOT.y)
+    mark:Hide()
+    section.modifiedMark = mark
+
+    local changedCount, overrideCount, runtimeCount = 0, 0, 0
+
+    local markHit = CreateFrame("Frame", nil, section)
+    markHit:SetSize(DOT.hit, DOT.hit)
+    markHit:SetPoint("CENTER", mark, "CENTER", 0, 0)
+    markHit:SetFrameLevel(clickArea:GetFrameLevel() + 3)
+    markHit:EnableMouse(true)
+    markHit:SetMouseClickEnabled(false)
+    markHit:SetScript("OnEnter", function(self)
+
+        local lines = {}
+        local defaultCount = changedCount - overrideCount - runtimeCount
+        if defaultCount > 0 then lines[#lines + 1] = format(L["%d changed from default"], defaultCount) end
+        if overrideCount > 0 then lines[#lines + 1] = format(L["%d set by this auto layout"], overrideCount) end
+        if runtimeCount > 0 then lines[#lines + 1] = format(L["%d set by the active auto layout"], runtimeCount) end
+        GUI:ShowTooltip(self, { title = L["Changed in this section"], lines = lines })
+    end)
+    markHit:SetScript("OnLeave", function() GUI:HideTooltip() end)
+    markHit:Hide()
+    section.modifiedMarkHit = markHit
+
+    local walking, queued = false, false
+    local scan
+    local function each(...)
+        for i = 1, select("#", ...) do scan((select(i, ...))) end
+    end
+    scan = function(frame)
+        if rawget(frame, "UpdateModifiedDot") then
+            local on, kind = frame:UpdateModifiedDot()
+            if on then
+                changedCount = changedCount + 1
+                if kind == "overridden" then
+                    overrideCount = overrideCount + 1
+                elseif kind == "runtime" then
+                    runtimeCount = runtimeCount + 1
+                end
+            end
+            return
+        end
+        each(frame:GetChildren())
+    end
+    section.RefreshModifiedMark = function(self)
+        walking = true
+        changedCount, overrideCount, runtimeCount = 0, 0, 0
+        for _, child in ipairs(self.sectionChildren) do scan(child) end
+        local tick = rawget(self, "headerToggle")
+        local tickChanged = tick and rawget(tick, "UpdateModifiedDot") and tick:UpdateModifiedDot() or false
+        walking = false
+        local show = changedCount > 0 and not tickChanged
+        if show then
+            local c = (overrideCount + runtimeCount > 0) and GUI:Call("accentFor", true) or C_NOTICE
+            mark:SetVertexColor(c.r, c.g, c.b)
+        end
+        mark:SetShown(show)
+        markHit:SetShown(show)
+    end
+
+    section.QueueModifiedMark = function(self)
+        if walking or queued then return end
+        queued = true
+        C_Timer.After(0, function()
+            queued = false
+            self:RefreshModifiedMark()
+        end)
+    end
+
+    section:QueueModifiedMark()
+    section:HookScript("OnShow", function(self) self:QueueModifiedMark() end)
+end
+
+function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width, opts)
     local section = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    section:SetSize(width or 500, 28)  -- Header height
-    -- Resolve initial expanded state: SavedVariables override the default.
+    section:SetSize(width or 500, 28)
+    local CARD = opts and opts.card and GUI.SectionCard or nil
+    section.isCard = CARD and true or false
+    if CARD then section:SetHeight(CARD.header) end
+
+
+    section.collapseKey = opts and opts.collapseKey or nil
+    local stateKey = section.collapseKey or text
+
     local savedStates = GUI:GetCollapsedGroups()
-    if text and savedStates[text] ~= nil then
-        section.expanded = not savedStates[text]
+    if stateKey and savedStates[stateKey] ~= nil then
+        section.expanded = not savedStates[stateKey]
     else
         section.expanded = defaultExpanded ~= false
     end
     section.sectionTitleText = text
     section.sectionChildren = {}
-    -- Same contract as CreateHeader's container.GetText: it is how a section is FOUND
-    -- by title (Search:ScrollToSection, and every GUI:LinkToSetting{ section = ... }
-    -- cross-link through it). Without it a collapsible section is invisible to those
-    -- lookups, so a link to it silently does nothing — which is exactly what happened
-    -- to the Colours page's "Color by Time" links when that box was promoted from a
-    -- plain header to a collapsible section.
-    section.GetText = function(self) return self.sectionTitleText end
-    section.paddingAfter = 8  -- Padding space after header before first child
-    
-    -- Header bar with background. Same look as before, via the shared backdrop
-    -- helper rather than a private copy of it, so it picks up the pixel border
-    -- (and anything else that lands there) without its own wiring.
-    GUI:CreateElementBackdrop(section, {
-        bgColor     = { r = C_PANEL.r,  g = C_PANEL.g,  b = C_PANEL.b,  a = 0.8 },
-        borderColor = { r = C_BORDER.r, g = C_BORDER.g, b = C_BORDER.b, a = 0.5 },
-    })
 
-    -- Click area
+
+
+
+
+
+    section.GetText = function(self) return self.sectionTitleText end
+    section.paddingAfter = 8
+    
+
+
+
+    local cardRect, cardSurface, cardHover, cardLine
+    if not CARD then
+        GUI:CreateElementBackdrop(section, {
+            bgColor     = { r = C_PANEL.r,  g = C_PANEL.g,  b = C_PANEL.b,  a = 0.8 },
+            borderColor = { r = C_BORDER.r, g = C_BORDER.g, b = C_BORDER.b, a = 0.5 },
+        })
+    else
+
+
+
+        cardRect = CreateFrame("Frame", nil, section)
+        cardRect:SetPoint("TOPLEFT", section, "TOPLEFT", 0, 0)
+        cardRect:SetPoint("BOTTOMRIGHT", section, "BOTTOMRIGHT", 0, 0)
+
+
+
+        local style = GUI:GetSurfaceStyle()
+        local bw = style and (style.rowBorderWidth or style.borderWidth) or 1
+        cardSurface = GUI:CreateRoundedSurface(section, {
+            radius      = CARD.radius,
+            borderWidth = bw,
+            fill        = { C_PANEL.r, C_PANEL.g, C_PANEL.b, 1 },
+            border      = { C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.borderAlpha },
+            anchorTo    = cardRect,
+        })
+
+
+
+
+
+        cardHover = GUI:CreateRoundedSurface(section, {
+            radius   = CARD.radius,
+            border   = false,
+            fill     = { C_HOVER.r, C_HOVER.g, C_HOVER.b, CARD.headerAlpha },
+            sublevel = GUI.RoundStripSublevel,
+        })
+
+
+
+        cardLine = section:CreateTexture(nil, "BORDER")
+        cardLine:SetPoint("BOTTOMLEFT", section, "BOTTOMLEFT", bw, 0)
+        cardLine:SetPoint("BOTTOMRIGHT", section, "BOTTOMRIGHT", -bw, 0)
+        cardLine:SetHeight(1)
+        cardLine:Hide()
+    end
+
+    local cardHovered = false
+    local function SetCardHover(on)
+        if not cardHover then return end
+        cardHovered = on and true or false
+        cardHover:SetFillColor(C_HOVER.r, C_HOVER.g, C_HOVER.b,
+            cardHovered and CARD.hoverAlpha or CARD.headerAlpha)
+    end
+
+
     local clickArea = CreateFrame("Button", nil, section)
     clickArea:SetAllPoints()
     clickArea:EnableMouse(true)
     
-    -- Expand/collapse arrow icon
+
     section.arrow = section:CreateTexture(nil, "OVERLAY")
-    section.arrow:SetPoint("LEFT", 8, 0)
-    section.arrow:SetSize(12, 12)
+    section.arrow:SetPoint("LEFT", CARD and CARD.edge or 8, 0)
+    section.arrow:SetSize(CARD and CARD.chevron or 12, CARD and CARD.chevron or 12)
     if section.expanded then
-        section.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+        section.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
     else
-        section.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+        section.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
     end
     section.arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Section title
+
+
+
+
+    local toggleOpts = opts and type(opts.toggle) == "table" and type(opts.toggle.key) == "string"
+        and type(opts.toggle.db) == "table" and opts.toggle or nil
+    local TICK_SIZE = 18
+
+    local TICK_X = CARD and (CARD.edge + CARD.chevron + CARD.titleGap) or 26
+
+
+
+
+
+
+
+
+
+    if CARD then
+        local iconX = TICK_X
+        section._dfIconSlotX = iconX
+        TICK_X = iconX + CARD.icon + CARD.iconGap
+        local tex = opts.kind and CARD.kinds and CARD.kinds[opts.kind]
+        if tex then
+            section.kind = opts.kind
+            section.kindIcon = section:CreateTexture(nil, "OVERLAY")
+            section.kindIcon:SetSize(CARD.iconGlyph, CARD.iconGlyph)
+            section.kindIcon:SetPoint("LEFT", section, "LEFT", iconX + (CARD.icon - CARD.iconGlyph) / 2, 0)
+            section.kindIcon:SetTexture(tex)
+        end
+    end
+
+
+
+
+
+
+    local TITLE_X = TICK_X
+    if CARD or toggleOpts then TITLE_X = TICK_X + TICK_SIZE + (CARD and CARD.titleLead or 8) end
     section.title = section:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    section.title:SetPoint("LEFT", 26, 0)
+    section.title:SetPoint("LEFT", TITLE_X, 0)
     section.title:SetText(text)
     local c = GetThemeColor()
     section.title:SetTextColor(c.r, c.g, c.b)
@@ -327,8 +635,8 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
             section.title:SetTextColor(nc.r, nc.g, nc.b)
         end
     end
-    -- Grey the header title when the section's feature is disabled (driven by
-    -- the preview wiring). Routes through UpdateTheme so theme changes respect it.
+
+
     section.SetPreviewDimmed = function(self, dimmed)
         self.previewDimmed = dimmed and true or false
         self.title.UpdateTheme()
@@ -336,12 +644,43 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
     if not parent.ThemeListeners then parent.ThemeListeners = {} end
     table.insert(parent.ThemeListeners, section.title)
 
-    -- Optional inline tag — small yellow text placed after the title to
-    -- stand out as a status summary (e.g. "[Normal Dispels]"). Call
-    -- section:SetTag(text) at any time; pass nil or empty string to clear.
+
+
+
+
+
+    if CARD then
+        section.title.UpdateTheme = function()
+            local icon = section.kindIcon
+            if section.previewDimmed then
+                section.title:SetTextColor(0.5, 0.5, 0.5)
+                section.arrow:SetVertexColor(0.5, 0.5, 0.5)
+                if icon then icon:SetVertexColor(0.5, 0.5, 0.5) end
+            else
+                section.title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+                local nc = GetThemeColor()
+                section.arrow:SetVertexColor(nc.r, nc.g, nc.b)
+
+
+                if icon then
+                    local ic = CARD.iconAccent and nc or C_TEXT_DIM
+                    icon:SetVertexColor(ic.r, ic.g, ic.b)
+                end
+            end
+            cardSurface:SetFillColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 1)
+            cardSurface:SetBorderColor(C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.borderAlpha)
+            SetCardHover(cardHovered)
+            cardLine:SetColorTexture(C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.lineAlpha)
+        end
+        section.title.UpdateTheme()
+    end
+
+
+
+
     section.tag = section:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     section.tag:SetPoint("LEFT", section.title, "RIGHT", 8, 0)
-    section.tag:SetTextColor(1, 0.82, 0, 1)  -- WoW standard gold/yellow
+    section.tag:SetTextColor(1, 0.82, 0, 1)
     section.tag:SetText("")
     section.SetTag = function(self, text)
         if text and text ~= "" then
@@ -351,61 +690,632 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
             self.tag:SetText("")
             self.tag:Hide()
         end
+        if self._dfApplyHeaderWidths then self._dfApplyHeaderWidths() end
     end
 
-    -- SEARCH: Track current section
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local pinOpts = opts and type(opts.pin) == "table" and opts.pin or nil
+    local pinRightInset
+    if pinOpts and type(pinOpts.build) == "function" then
+        local PIN_SIZE, PIN_EDGE = 14, 10
+
+
+        if CARD then PIN_SIZE, PIN_EDGE = CARD.pin, CARD.pinEdge end
+
+
+
+
+
+
+        local row
+        local function ensureRow()
+            if row then return row end
+
+
+
+            if type(GUI.CreatePopoutRow) ~= "function" then return nil end
+            row = GUI:CreatePopoutRow(section, {
+                label   = section.sectionTitleText,
+                title   = pinOpts.title or section.sectionTitleText,
+                db      = pinOpts.db,
+                window  = pinOpts.window,
+                clipTo  = pinOpts.clipTo,
+                accent  = pinOpts.accent,
+                build   = pinOpts.build,
+
+
+
+
+                tetherTo = section,
+
+
+
+
+                recyclePinned = true,
+
+
+
+
+                onClose = function() section:SetPinLit(false) end,
+            })
+
+
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", section, "TOPLEFT", 0, 0)
+            row:Hide()
+            row:SetOnPanelPinned(function() section:SetPinLit(true) end)
+            return row
+        end
+
+
+
+
+
+
+
+
+
+        local pinBtn = GUI:CreateGlyphButton(section, {
+
+
+            texture = LibStub("DandersUI-1.0").MEDIA .. "Icons\\pin.png",
+            size    = PIN_SIZE,
+            iconSize = CARD and CARD.pinIcon or nil,
+            tooltip = { title = L["Pin settings in popout"] },
+            onClick = function()
+                local r = ensureRow()
+                if not r then return end
+                r:TogglePopout()
+
+
+
+
+                local po = r.popout
+                if po and not po.closed and not po.pinned then po:Pin(true) end
+
+
+
+
+                local rec = po and not po.closed and rawget(po, "_rowActive")
+                local pane = rec and rec.pane
+                if pane and type(rawget(pane, "dfReflowPane")) == "function" then
+                    pane.dfReflowPane()
+                end
+                section:SetPinLit(po and not po.closed and true or false)
+            end,
+        })
+        pinBtn:SetPoint("RIGHT", section, "RIGHT", -PIN_EDGE, 0)
+        pinBtn:SetFrameLevel(clickArea:GetFrameLevel() + 2)
+        section.pinBtn = pinBtn
+
+
+
+
+        section.SetPinLit = function(self, lit)
+            self.pinLit = lit and true or false
+            if self.pinLit then
+                self.pinBtn:SetGlyph(nil, GetThemeColor())
+            else
+                self.pinBtn:SetGlyph(nil, C_TEXT_DIM)
+            end
+
+
+            if self.isCard then
+                if self.pinLit then
+                    local ac = GetThemeColor()
+                    GUI:ApplyPixelBorder(self.pinBtn, { ac.r, ac.g, ac.b, 1 })
+                else
+                    GUI:HidePixelBorder(self.pinBtn)
+                end
+            end
+        end
+        section:SetPinLit(false)
+        table.insert(parent.ThemeListeners, {
+            UpdateTheme = function() section:SetPinLit(section.pinLit) end,
+        })
+
+
+
+
+        pinRightInset = PIN_EDGE + PIN_SIZE + 6
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local summaryFn = opts and opts.summary or nil
+    local dimFn     = opts and opts.dimOn or nil
+
+    if summaryFn or dimFn or toggleOpts then
+        if summaryFn or toggleOpts then
+
+
+
+            section.summary = section:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+
+
+
+
+
+
+
+
+
+
+            if section.pinBtn then
+                section.summary:SetPoint("RIGHT", section.pinBtn, "LEFT", -6, 0)
+            else
+                section.summary:SetPoint("LEFT", section.tag, "RIGHT", 8, 0)
+                section.summary:SetPoint("RIGHT", section, "RIGHT", -10, 0)
+            end
+            section.summary:SetJustifyH("RIGHT")
+            section.summary:SetWordWrap(false)
+            section.summary:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+            section.summary:SetText("")
+        end
+
+
+
+
+
+
+
+
+        section.refreshContent = function(self, d)
+            if dimFn then self:SetPreviewDimmed(dimFn(d) and true or false) end
+
+
+
+            local tick = self.headerToggle
+            local tickOff = false
+            if tick then
+                tick:Refresh()
+                local tdb = d or toggleOpts.db
+                if toggleOpts.isOn then
+                    tickOff = not toggleOpts.isOn(tdb)
+                else
+                    tickOff = not tdb[toggleOpts.key]
+                end
+                local enabled = not (toggleOpts.disableOn and toggleOpts.disableOn(tdb))
+                if self._dfTickEnabled ~= enabled then
+                    self._dfTickEnabled = enabled
+                    tick:SetEnabled(enabled)
+                end
+            end
+            local fs = self.summary
+            if not fs then return end
+            local text = ""
+
+
+
+            if not self.expanded and tickOff then
+                text = L["Off"]
+            elseif not self.expanded and summaryFn then
+                text = summaryFn(d) or ""
+            end
+            if self._dfSummaryText ~= text then
+                self._dfSummaryText = text
+                fs:SetText(text)
+                if self._dfApplyHeaderWidths then self._dfApplyHeaderWidths() end
+            end
+
+
+
+            if self.previewDimmed and not self.isCard then
+                fs:SetTextColor(0.5, 0.5, 0.5)
+            else
+                fs:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+            end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    section.SetHeaderRightInset = function(self, inset)
+        self.headerRightInset = tonumber(inset) or 0
+        local function apply()
+            local w = self:GetWidth() or 0
+            local free = w - TITLE_X - self.headerRightInset
+            if free < 40 then return end
+
+
+
+
+
+
+
+
+            local function shown(fs)
+                local t = fs and fs:GetText()
+                if not t or t == "" then return 0 end
+                return (fs:GetUnboundedStringWidth() or 0) + 8
+            end
+            local tagW = shown(self.tag)
+            local sumW = (self.summary and self.pinBtn) and shown(self.summary) or 0
+            local titleNat = math.ceil(self.title:GetUnboundedStringWidth() or 0)
+            local avail = free - tagW - sumW
+            local titleW = avail
+            if avail < titleNat then
+                titleW = math.max(math.min(titleNat, math.floor(free * 0.55)), avail)
+            end
+            titleW = math.max(40, math.min(free, titleW))
+            self.title:SetWordWrap(false)
+
+
+            self.title:SetJustifyH("LEFT")
+            self.title:SetWidth(titleW)
+            self.tag:SetWordWrap(false)
+            self.tag:SetJustifyH("LEFT")
+            self.tag:ClearAllPoints()
+            self.tag:SetPoint("LEFT", self.title, "RIGHT", 8, 0)
+            if self.summary and self.pinBtn then
+
+
+                self.summary:SetWidth(math.max(20, free - titleW - tagW - 8))
+                self.tag:SetPoint("RIGHT", self.summary, "LEFT", -8, 0)
+            else
+                self.tag:SetPoint("RIGHT", self, "RIGHT", -self.headerRightInset, 0)
+            end
+        end
+        self:HookScript("OnSizeChanged", apply)
+        self._dfApplyHeaderWidths = apply
+
+
+
+
+        if not self._dfWidthTextHooked then
+            self._dfWidthTextHooked = true
+            local function reapply()
+                if self._dfApplyHeaderWidths then self._dfApplyHeaderWidths() end
+            end
+            for _, fs in ipairs({ self.title, self.tag, self.summary }) do
+                hooksecurefunc(fs, "SetText", reapply)
+            end
+        end
+        apply()
+
+
+        if self._previewIconData then self:SetPreviewIcons(self._previewIconData) end
+    end
+
+
+
+
+    if pinRightInset then section:SetHeaderRightInset(pinRightInset) end
+
+
     if DF.Search then
         DF.Search:SetCurrentSection(text)
     end
-    
-    -- Toggle function
-    section.Toggle = function(self)
-        self.expanded = not self.expanded
-        if self.expanded then
-            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
-        else
-            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if toggleOpts then
+        local tick = GUI:CreateCheckbox(section, toggleOpts.label, toggleOpts.db,
+            toggleOpts.key, toggleOpts.onChanged)
+        local box = tick.checkButton
+        tick:SetSize(TICK_SIZE, TICK_SIZE)
+        tick:ClearAllPoints()
+        tick:SetPoint("LEFT", section, "LEFT", TICK_X, 0)
+        tick:SetFrameLevel(clickArea:GetFrameLevel() + 2)
+        if box then box:SetFrameLevel(tick:GetFrameLevel() + 1) end
+        if tick.label then tick.label:Hide() end
+        if tick.dfTooltipHit then tick.dfTooltipHit:Hide() end
+        tick.tooltip = toggleOpts.tooltip
+        if box then
+            local spec = type(toggleOpts.tooltip) == "table" and toggleOpts.tooltip
+                or { title = toggleOpts.label,
+                     lines = type(toggleOpts.tooltip) == "string" and { toggleOpts.tooltip } or nil }
+            if spec.title == nil then spec.title = toggleOpts.label end
+            box:HookScript("OnEnter", function(self) GUI:ShowTooltip(self, spec) end)
+            box:HookScript("OnLeave", function() GUI:HideTooltip() end)
+
+
+            if not parent.ThemeListeners then parent.ThemeListeners = {} end
+            table.insert(parent.ThemeListeners, box)
         end
-        -- Persist collapsed state to SavedVariables (only store true, remove when expanded)
-        if self.sectionTitleText then
-            local saved = GUI:GetCollapsedGroups()
-            saved[self.sectionTitleText] = (not self.expanded) or nil
+        section.headerToggle = tick
+
+
+        tick.dfDotTopLeftOf = section.title
+        if CARD then tick.dfCardSection = section end
+        if rawget(tick, "UpdateModifiedDot") then tick:UpdateModifiedDot() end
+    end
+
+    if CARD then GUI:AttachCardModifiedMark(section, clickArea) end
+
+
+
+
+
+
+
+
+
+
+
+
+
+    section.SetExpanded = function(self, want)
+        want = want and true or false
+        if self.expanded == want then return false end
+        self.expanded = want
+        if self.expanded then
+            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
+        else
+            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
         end
 
-        -- Trigger layout refresh (RefreshStates handles show/hide based on expanded state)
+
+        local persistKey = self.collapseKey or self.sectionTitleText
+        if persistKey then
+            local saved = GUI:GetCollapsedGroups()
+            saved[persistKey] = (not self.expanded) or nil
+        end
+        if self._ApplyCardFold then self:_ApplyCardFold() end
+        return true
+    end
+
+
+    section.Toggle = function(self)
+        self:SetExpanded(not self.expanded)
+
+
         if parent.RefreshStates then
             parent:RefreshStates()
         end
     end
     
-    -- Register child widgets to this section
+
     section.RegisterChild = function(self, widget)
         table.insert(self.sectionChildren, widget)
         widget.parentSection = self
         
-        -- Use a marker to check section state during RefreshStates
+
         widget.collapsibleSection = self
+
+
+
+
+
+        if self._ApplyCardFold and widget.isSettingsGroup and not self.cardBody then
+            self.cardBody = widget
+            widget.padding = CARD.pad
+            widget.margin = CARD.gap
+            self:_ApplyCardFold()
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+    if CARD then
+        section.fixedRowHeight = true
+        section._ApplyCardFold = function(self)
+            local body = self.cardBody
+            local open = (body and self.expanded) and true or false
+            cardRect:ClearAllPoints()
+            cardRect:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+            cardRect:SetPoint("BOTTOMRIGHT", open and body or self, "BOTTOMRIGHT", 0, 0)
+            cardLine:SetShown(open)
+            cardHover:SetCorners(open and CARD.cornersTop or CARD.cornersAll)
+            local slot = open and CARD.header or (CARD.header + CARD.gap)
+            self.preferredHeight = slot
+            self.layoutHeight = slot
+
+
+            self.title.UpdateTheme()
+        end
+        section:_ApplyCardFold()
     end
     
-    -- Optional header preview thumbnails — a right-aligned row of small icon
-    -- swatches on the header bar, used to show the actual icon(s) a section
-    -- controls (e.g. the Role Icon section previews the Tank/Healer/DPS icons in
-    -- the currently selected style). Always visible on the header, so the page
-    -- reads as a gallery whether sections are expanded or collapsed.
-    --
-    -- icons: array of entries, each EITHER an icon or a text label:
-    --   { texture = "atlas-or-path", coords = {l,r,t,b}?, desaturate = bool? }
-    --   { text = "MT", desaturate = bool? }
-    -- Icon entries are fixed-width swatches; text entries are sized to the
-    -- string. Entries flow right-to-left from the header's right edge so the
-    -- first entry sits leftmost. nil/empty clears the preview.
+
+
+
+
+
+
+
+
+
+
+
+
     section.previewIcons = {}
     section.SetPreviewIcons = function(self, icons)
         local pool = self.previewIcons
+
+
+
+        self._previewIconData = icons
+
+
+
+
+
+
+
+
+
+
+
+
+        if CARD then
+            local pick
+            for _, e in ipairs(icons or {}) do
+                local drawable = e.texture or e.layers
+                if drawable and not pick then pick = e end
+                if drawable and not e.desaturate then pick = e break end
+            end
+            local layers = pick and (pick.layers or { pick }) or {}
+            local pool = self.previewLayers or {}
+            self.previewLayers = pool
+            local dim = pick and pick.desaturate and true or false
+            for i, layer in ipairs(layers) do
+                local tex = pool[i]
+                if not tex then
+
+                    tex = self:CreateTexture(nil, "OVERLAY", nil, i)
+                    pool[i] = tex
+                end
+                local size = (pick.size or CARD.icon) - 2 * (pick.inset or 0)
+                tex:SetSize(size, size)
+                tex:ClearAllPoints()
+                tex:SetPoint("CENTER", self, "LEFT", (self._dfIconSlotX or 0) + CARD.icon / 2, 0)
+                local co = layer.coords
+                DF:SetIconTextureOrAtlas(tex, layer.texture, co and co[1], co and co[2], co and co[3], co and co[4])
+                tex:SetDesaturated(dim)
+
+                local c = layer.color
+                if c and dim then
+                    local grey = 0.3 * (c.r or 1) + 0.59 * (c.g or 1) + 0.11 * (c.b or 1)
+                    tex:SetVertexColor(grey, grey, grey, c.a or 1)
+                elseif c then
+                    tex:SetVertexColor(c.r or 1, c.g or 1, c.b or 1, c.a or 1)
+                else
+                    tex:SetVertexColor(1, 1, 1, 1)
+                end
+                tex:Show()
+            end
+            for i = #layers + 1, #pool do pool[i]:Hide() end
+            self.previewSlot = pool[1]
+            if self.kindIcon then self.kindIcon:SetShown(not pick) end
+
+
+
+
+
+
+
+
+
+            local TIP_ICON = CARD.icon
+            local all = {}
+            for _, e in ipairs(icons or {}) do
+                if e.texture then
+                    all[#all + 1] = { texture = e.texture, coords = e.coords, color = e.color,
+                                      desaturate = e.desaturate, inset = e.inset }
+                end
+            end
+            self._previewAll = all
+            local hit = self.previewHit
+            if #all > 1 and not hit then
+                hit = CreateFrame("Frame", nil, self)
+                hit:SetSize(CARD.icon + 4, CARD.icon + 4)
+                hit:SetPoint("CENTER", self, "LEFT", (self._dfIconSlotX or 0) + CARD.icon / 2, 0)
+                hit:SetFrameLevel(clickArea:GetFrameLevel() + 3)
+                hit:EnableMouse(true)
+                hit:SetMouseClickEnabled(false)
+                hit:SetScript("OnEnter", function(h)
+                    SetCardHover(true)
+                    GUI:ShowTooltip(h, { title = self.sectionTitleText, icons = self._previewAll, iconSize = TIP_ICON })
+                end)
+                hit:SetScript("OnLeave", function()
+                    GUI:HideTooltip()
+                    if not clickArea:IsMouseOver() then SetCardHover(false) end
+                end)
+                self.previewHit = hit
+            end
+            if hit then hit:SetShown(#all > 1) end
+            return
+        end
         local n = icons and #icons or 0
         local SIZE, GAP, RIGHT_INSET = 18, 4, -10
-        local x = RIGHT_INSET
-        for i = n, 1, -1 do  -- right-to-left so entry 1 ends up leftmost
+
+
+
+
+
+        local x = RIGHT_INSET - (self.headerRightInset or 0)
+        for i = n, 1, -1 do
             local data = icons[i]
             local slot = pool[i]
             if not slot then
@@ -434,27 +1344,23 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
                 w = math.max(SIZE, (slot.fs:GetStringWidth() or 0) + 4)
             else
                 slot.fs:Hide()
-                -- data.texture may be an atlas name or a texture path; the helper
-                -- prefers the atlas and falls back to the path (+ optional coords).
+
+
                 local co = data.coords
                 DF:SetIconTextureOrAtlas(slot.tex, data.texture, co and co[1], co and co[2], co and co[3], co and co[4])
                 slot.tex:SetDesaturated(dim)
-                -- ☠ TINT THE SWATCH. data.color was honoured for TEXT entries only, so an
-                -- icon whose frame appearance comes from a colour setting previewed at its
-                -- RAW texture colour. For a white mask that means WHITE — the AFK clock
-                -- renders gold on a frame but showed white here, and its baked-black
-                -- interior then read as a heavy dark outline rather than as clock hands
-                -- (Krathe, 2026-08-08: "still looks bad on the preview ... almost like it
-                -- still has a black border around it"). The art was fine; the swatch lied.
-                -- ⚠ Must come AFTER the texture call — SetTexture/SetAtlas reset vertex colour.
+
+
+
+
                 if not dim and data.color then
                     slot.tex:SetVertexColor(data.color.r or 1, data.color.g or 1, data.color.b or 1, data.color.a or 1)
                 else
                     slot.tex:SetVertexColor(1, 1, 1, 1)
                 end
-                -- Optional per-entry inset: textures that fill their cell edge-to-edge
-                -- (e.g. raid-target markers) read bigger than the padded status-icon
-                -- atlases. data.inset shrinks the swatch to match.
+
+
+
                 local pad = data.inset or 0
                 slot.tex:ClearAllPoints()
                 slot.tex:SetPoint("TOPLEFT", slot, "TOPLEFT", pad, -pad)
@@ -470,11 +1376,18 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
         for i = n + 1, #pool do pool[i]:Hide() end
     end
 
-    -- Hover effects
-    clickArea:SetScript("OnEnter", function()
+
+
+    clickArea:SetScript("OnEnter", function(self)
+        if section.title:IsTruncated() then
+            GUI:ShowTooltip(self, { title = section.title:GetText() })
+        end
+        if cardHover then SetCardHover(true) return end
         section:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 0.8)
     end)
     clickArea:SetScript("OnLeave", function()
+        GUI:HideTooltip()
+        if cardHover then SetCardHover(false) return end
         section:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.8)
     end)
     clickArea:SetScript("OnClick", function()
@@ -485,8 +1398,8 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width)
     return section
 end
 
--- Collapsed state persistence (stored in SavedVariables, survives logout)
--- Lazily initialized from DandersFramesDB_v2.collapsedGroups on first access
+
+
 function GUI:GetCollapsedGroups()
     if not DandersFramesDB_v2 then return {} end
     if not DandersFramesDB_v2.collapsedGroups then
@@ -495,13 +1408,174 @@ function GUI:GetCollapsedGroups()
     return DandersFramesDB_v2.collapsedGroups
 end
 
--- ---- from Widgets.lua ----
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:CreateCardChrome(card, header, opts)
+    local CARD = GUI.SectionCard
+    opts = opts or {}
+    local chrome = { expanded = opts.expanded and true or false, summaryText = "" }
+    header:SetHeight(CARD.header)
+
+    local style = GUI:GetSurfaceStyle()
+    local bw = style and (style.rowBorderWidth or style.borderWidth) or 1
+
+    local rect = CreateFrame("Frame", nil, card)
+    chrome.rect = rect
+    chrome.surface = GUI:CreateRoundedSurface(card, {
+        radius      = CARD.radius,
+        borderWidth = bw,
+        fill        = { C_PANEL.r, C_PANEL.g, C_PANEL.b, 1 },
+        border      = { C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.borderAlpha },
+        anchorTo    = rect,
+    })
+
+
+
+    chrome.hover = GUI:CreateRoundedSurface(card, {
+        radius   = CARD.radius,
+        border   = false,
+        fill     = { C_HOVER.r, C_HOVER.g, C_HOVER.b, CARD.headerAlpha },
+        sublevel = GUI.RoundStripSublevel,
+        anchorTo = header,
+    })
+    chrome.line = card:CreateTexture(nil, "BORDER")
+    chrome.line:SetPoint("TOPLEFT", header, "BOTTOMLEFT", bw, 0)
+    chrome.line:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", -bw, 0)
+    chrome.line:SetHeight(1)
+    chrome.line:Hide()
+
+    chrome.chevron = header:CreateTexture(nil, "OVERLAY")
+    chrome.chevron:SetPoint("LEFT", header, "LEFT", CARD.edge, 0)
+    chrome.chevron:SetSize(CARD.chevron, CARD.chevron)
+
+    chrome.title = header:CreateFontString(nil, "OVERLAY", "DFFontNormal")
+    chrome.title:SetJustifyH("LEFT")
+    chrome.title:SetWordWrap(false)
+    chrome.summary = header:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+    chrome.summary:SetJustifyH("RIGHT")
+    chrome.summary:SetWordWrap(false)
+
+    function chrome:Paint()
+        if self.dimmed then
+            self.title:SetTextColor(0.5, 0.5, 0.5)
+            self.chevron:SetVertexColor(0.5, 0.5, 0.5)
+        else
+            local tc = self.titleColor or C_TEXT
+            self.title:SetTextColor(tc.r, tc.g, tc.b)
+            local nc = GetThemeColor()
+            self.chevron:SetVertexColor(nc.r, nc.g, nc.b)
+        end
+
+
+        self.summary:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+        self.surface:SetFillColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 1)
+        self.surface:SetBorderColor(C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.borderAlpha)
+        self.hover:SetFillColor(C_HOVER.r, C_HOVER.g, C_HOVER.b,
+            self.hovered and CARD.hoverAlpha or CARD.headerAlpha)
+        self.line:SetColorTexture(C_BORDER.r, C_BORDER.g, C_BORDER.b, CARD.lineAlpha)
+    end
+
+    function chrome:SetDimmed(on)
+        self.dimmed = on and true or false
+        self:Paint()
+    end
+
+
+
+    function chrome:FitSummary()
+        local fs = self.summary
+        local text = (not self.expanded) and self.summaryText or ""
+        fs:SetText(text)
+        if text == "" then
+            fs:SetWidth(1)
+            return
+        end
+        local sw = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth() or 0
+        local hw = header:GetWidth() or 0
+        local cap = (hw > 0) and math.floor(hw * 0.45) or 160
+        fs:SetWidth(math.max(1, math.min(math.ceil(sw) + 1, cap)))
+    end
+
+    function chrome:SetSummary(text)
+        self.summaryText = text or ""
+        self:FitSummary()
+    end
+
+    function chrome:LayoutText(after, gap, rightInset)
+        self.summary:ClearAllPoints()
+        self.summary:SetPoint("RIGHT", header, "RIGHT", -(rightInset or CARD.edge), 0)
+        self.title:ClearAllPoints()
+        self.title:SetPoint("LEFT", after or self.chevron, "RIGHT", gap or CARD.titleGap, 0)
+        self.title:SetPoint("RIGHT", self.summary, "LEFT", -8, 0)
+        self:FitSummary()
+    end
+
+    function chrome:SetExpanded(open, body)
+        self.expanded = open and true or false
+        self.chevron:SetTexture(self.expanded
+            and "Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png"
+            or  "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
+        local withBody = (self.expanded and body) and true or false
+        rect:ClearAllPoints()
+        rect:SetPoint("TOPLEFT", card, "TOPLEFT", 0, 0)
+        rect:SetPoint("RIGHT", card, "RIGHT", 0, 0)
+        rect:SetPoint("BOTTOM", withBody and body or header, "BOTTOM", 0, 0)
+        self.line:SetShown(withBody)
+        self.hover:SetCorners(withBody and CARD.cornersTop or CARD.cornersAll)
+        self:FitSummary()
+
+        self:Paint()
+    end
+
+    header:HookScript("OnEnter", function() chrome.hovered = true; chrome:Paint() end)
+    header:HookScript("OnLeave", function() chrome.hovered = false; chrome:Paint() end)
+    header:HookScript("OnSizeChanged", function() chrome:FitSummary() end)
+
+    chrome:LayoutText()
+    chrome:SetExpanded(chrome.expanded)
+    return chrome
+end
+
+
 function GUI:CreateButton(parent, text, width, height, func, iconName)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     local opts = { width = width or 120, height = height or 22, text = text }
-    -- Optional leading icon by Media\Icons name (14px to suit the small buttons).
+
     if iconName then
-        opts.icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName, size = 14 }
+        opts.icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName .. ".png", size = 14 }
     end
     GUI:StyleButton(btn, opts)
     btn:SetScript("OnClick", function(self)
@@ -511,22 +1585,16 @@ function GUI:CreateButton(parent, text, width, height, func, iconName)
     return btn
 end
 
--- Standard close/dismiss button: a small square danger-toned button showing a
--- "×" glyph. Replaces the many hand-rolled red close buttons on dialogs/panels.
--- opts = { size (20), onClick, tooltip, tone }.
---   tone = nil      → dim grey "×" at rest → white on hover (close/dismiss; default)
---   tone = "danger" → RED "×" at rest → brighter red on hover (inline destructive
---                     removes: list-item / tag removes). Both keep the red hover wash.
--- A horizontal row of buttons, chained left-to-right with one gap, sized as a
--- single layout slot. Pages were building this by hand every time -- a bare
--- CreateFrame, then SetPoint("LEFT", prev, "RIGHT", 6, 0) per button, plus the
--- HookScript/ShowTooltip pair on any button that needed a tooltip.
---
--- buttons = { { label, width, onClick, icon, tooltip, key }, ... }
---   tooltip is a ShowTooltip spec ({title, lines, tone}); a button IS its own
---   label, so it takes the whole-widget hover rather than AttachTooltip's
---   label-only hit area (AttachTooltip returns early without a label region).
---   key names the button on row.buttons for a caller that needs it later.
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateButtonRow(parent, buttons, opts)
     opts = opts or {}
     local gap, h = opts.gap or 6, opts.height or 24
@@ -569,19 +1637,19 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         return DF:GetModeDesignerPresetName(kind, getMode())
     end
 
-    -- True while editing a raid auto-layout (the only context with an "inherit
-    -- the global preset" choice — normal party/raid modes ARE the base).
-    -- Mode-gated: auto-layouts are RAID-only, but the GUI can be reopened on
-    -- the party tab while editing (ToggleGUI re-derives SelectedMode) — the
-    -- PARTY preset bar must not show layout state, and its "Inherit (Global)"
-    -- click must never clear the RAID layout's override.
+
+
+
+
+
+
     local function IsEditingLayout()
         return getMode() == "raid"
             and DF.AutoProfilesUI and DF.AutoProfilesUI.IsEditing and DF.AutoProfilesUI:IsEditing()
     end
 
-    -- The label to show on the dropdown button: "Inherit (Global)" when the
-    -- edited layout has no override, otherwise the resolved preset name.
+
+
     local function CurrentLabel()
         if IsEditingLayout() and DF.IsLayoutDesignerInheriting and DF:IsLayoutDesignerInheriting(kind) then
             return L["Inherit (Global)"]
@@ -589,9 +1657,15 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         return CurrentName()
     end
 
-    -- Dropdown button + menu (rebuilt on each open so it always reflects the lib)
+
+
+
+
+
+
+
     local ddBtn = CreateFrame("Button", nil, bar, "BackdropTemplate")
-    ddBtn:SetSize(150, 22)
+    ddBtn:SetHeight(22)
     ddBtn:SetPoint("LEFT", label, "RIGHT", 6, 0)
     CreateElementBackdrop(ddBtn)
     ddBtn.text = ddBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -602,20 +1676,22 @@ function GUI:CreateDesignerPresetBar(parent, opts)
     local arrow = ddBtn:CreateTexture(nil, "OVERLAY")
     arrow:SetPoint("RIGHT", -4, 0)
     arrow:SetSize(10, 10)
-    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
     arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
     local menu = CreateFrame("Frame", nil, ddBtn, "BackdropTemplate")
     menu:SetFrameStrata("FULLSCREEN_DIALOG")
     GUI:RegisterMenu(menu)
     menu:SetPoint("TOPLEFT", ddBtn, "BOTTOMLEFT", 0, -1)
-    menu:SetWidth(150)
+
+
+    menu:SetPoint("TOPRIGHT", ddBtn, "BOTTOMRIGHT", 0, -1)
     CreatePanelBackdrop(menu)
     menu:Hide()
 
-    -- Row pool: frames can't be garbage-collected in WoW, so recreating the
-    -- items on every open (the old Hide+SetParent(nil) approach) leaked a row
-    -- set per click. Reuse instead.
+
+
+
     local menuRows = {}
     local function BuildMenu()
         for _, row in ipairs(menuRows) do row:Hide() end
@@ -648,8 +1724,8 @@ function GUI:CreateDesignerPresetBar(parent, opts)
             item:Show()
             y = y - 20
         end
-        -- "Inherit (Global)" — only while editing a raid auto-layout. Clears the
-        -- layout's preset override so it follows your global preset.
+
+
         if IsEditingLayout() then
             AddItem(L["Inherit (Global)"], function()
                 if DF.InheritLayoutDesignerPreset then DF:InheritLayoutDesignerPreset(kind) end
@@ -661,40 +1737,48 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         menu:SetHeight(-y + 4)
     end
     ddBtn:SetScript("OnClick", function()
-        if menu:IsShown() then menu:Hide() else BuildMenu(); menu:Show() end
+        if menu:IsShown() then
+            menu:Hide()
+        else
+            BuildMenu()
+
+
+
+
+            if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(menu, ddBtn) end
+            menu:Show()
+        end
     end)
 
-    -- SHARING MARKER. A template can be pointed at by the other mode, a pinned
-    -- set or an auto layout, and editing it then changes every one of them —
-    -- which nothing on this bar used to say. The dropdown is a fixed 150px, so
-    -- the FACT rides as a glyph and the NAMES go in the tooltip, which is free.
-    --
-    -- Deliberately NOT clickable. Splitting a shared template off for this mode
-    -- is exactly what Duplicate does, two buttons to the right, and Duplicate
-    -- also lets you name the copy.
+
+
+
+
+
+
     local shareIcon = ddBtn:CreateTexture(nil, "OVERLAY")
     shareIcon:SetSize(12, 12)
     shareIcon:SetPoint("RIGHT", arrow, "LEFT", -3, 0)
-    shareIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\sync")
+    shareIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\sync.png")
     shareIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     shareIcon:Hide()
 
-    -- Read off the REFS, not the party/raid sync flag: sharing by hand (picking
-    -- the other mode's preset from this dropdown) counts exactly the same, and a
-    -- ref can't fall out of step with itself.
+
+
+
     local function SharedWith()
         if IsEditingLayout() and DF.IsLayoutDesignerInheriting and DF:IsLayoutDesignerInheriting(kind) then
-            return {}   -- inheriting: this bar isn't sitting on a preset of its own
+            return {}
         end
         return (DF.ListDesignerPresetUsers and DF:ListDesignerPresetUsers(kind, CurrentName(), getMode())) or {}
     end
 
-    -- The consumers (Party/Raid, Auto Layouts, Pinned Frames) are spread across
-    -- three other pages, so naming them is the one thing this tooltip has to do
-    -- — the bar itself already shows what a template is. "can" holds for all
-    -- four: Auto Layouts and Pinned Frames may inherit their mode's instead
-    -- (a nil ref), and Party/Raid resolve to a default when nothing is set.
-    -- Names match their page titles so they are findable.
+
+
+
+
+
+
     ddBtn:SetScript("OnEnter", function(self)
         local lines = {
             L["Templates can be used by Party, Raid, Auto Layouts and Pinned Frames."],
@@ -703,22 +1787,22 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         if #shared > 0 then
             lines[#lines + 1] = " "
             lines[#lines + 1] = { text = format(L["Also used by: %s"], table.concat(shared, ", ")), accent = true }
-            -- "there" points back at the list above, so the consequence needs no
-            -- nouns of its own. It has to be said: a shared template's edits
-            -- reach a screen you are not looking at, and naming the users is
-            -- only the fact, not the warning.
+
+
+
+
             lines[#lines + 1] = L["Edits apply there too."]
         end
         GUI:ShowTooltip(self, { title = L["Templates"], lines = lines })
     end)
     ddBtn:SetScript("OnLeave", function() GUI:HideTooltip() end)
 
-    -- When editing a raid auto-layout, default the NEW preset name to the
-    -- layout's name (e.g. editing "31-40" → prefill "31-40") so making a
-    -- per-layout preset is one click + Enter. nil (blank) otherwise. (Duplicate
-    -- names after its source preset, not the layout.)
+
+
+
+
     local function EditingLayoutName()
-        if not IsEditingLayout() then return nil end  -- mode-gated (raid only)
+        if not IsEditingLayout() then return nil end
         local apu = DF.AutoProfilesUI
         if apu and apu.editingProfile then
             return apu.editingProfile.name
@@ -726,17 +1810,17 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         return nil
     end
 
-    -- Action buttons. opts.iconButtons = true swaps the labeled buttons for
-    -- compact tooltipped icon-only buttons (22x22) — used where the bar shares
-    -- a row with other controls (Aura Designer header). Default stays labeled
-    -- (Text Designer) so existing callers are untouched.
+
+
+
+
     local function CreateAction(labelText, iconName, width, onClick)
         if opts.iconButtons then
             local b = CreateFrame("Button", nil, bar, "BackdropTemplate")
             GUI:StyleButton(b, {
                 width = 22, height = 22,
                 icon = {
-                    texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName,
+                    texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName .. ".png",
                     size = 14, color = C_TEXT,
                 },
             })
@@ -762,12 +1846,11 @@ function GUI:CreateDesignerPresetBar(parent, opts)
             end
         end)
     end)
-    newBtn:SetPoint("LEFT", ddBtn, "RIGHT", 6, 0)
 
     local dupBtn = CreateAction(L["Duplicate"], "content_copy", 72, function()
         local cur = CurrentName()
-        -- Duplicate defaults to "<source> copy" (New uses the layout name, but a
-        -- duplicate is of a specific preset, so name it after the source).
+
+
         PromptPresetName(L["Name the duplicated template:"], cur .. " copy", L["Duplicate"], function(text)
             local n = DF:DuplicateDesignerPreset(kind, cur, text)
             if n then
@@ -776,7 +1859,6 @@ function GUI:CreateDesignerPresetBar(parent, opts)
             end
         end)
     end)
-    dupBtn:SetPoint("LEFT", newBtn, "RIGHT", 4, 0)
 
     local renameBtn = CreateAction(L["Rename"], "edit", 62, function()
         local cur = CurrentName()
@@ -786,14 +1868,148 @@ function GUI:CreateDesignerPresetBar(parent, opts)
             bar:Refresh(); onChange()
         end)
     end)
-    renameBtn:SetPoint("LEFT", dupBtn, "RIGHT", 4, 0)
 
     local delBtn = CreateAction(L["Delete"], "delete", 56, function()
         local cur = CurrentName()
         if cur == DF.DEFAULT_PRESET then return end
         ConfirmDeletePreset(kind, cur, function() bar:Refresh(); onChange() end)
     end)
-    delBtn:SetPoint("LEFT", renameBtn, "RIGHT", 4, 0)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local overflowBtn, overflowMenu
+    if opts.overflowActions then
+        overflowBtn = GUI:CreateGlyphButton(bar, {
+            size = 22, iconSize = 14,
+
+
+
+
+            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\menu.png",
+            tooltip = { title = L["Templates"],
+                        lines = { L["Create, duplicate, rename or delete a template."] } },
+        })
+        CreateElementBackdrop(overflowBtn)
+
+        overflowMenu = CreateFrame("Frame", nil, overflowBtn, "BackdropTemplate")
+        overflowMenu:SetFrameStrata("FULLSCREEN_DIALOG")
+        GUI:RegisterMenu(overflowMenu)
+
+
+        overflowMenu:SetPoint("TOPRIGHT", overflowBtn, "BOTTOMRIGHT", 0, -1)
+        overflowMenu:SetWidth(130)
+        CreatePanelBackdrop(overflowMenu)
+        overflowMenu:Hide()
+
+        local overflowRows = {}
+        local ACTIONS = {
+            { label = L["New"],       btn = function() return newBtn    end },
+            { label = L["Duplicate"], btn = function() return dupBtn    end },
+            { label = L["Rename"],    btn = function() return renameBtn end },
+            { label = L["Delete"],    btn = function() return delBtn    end },
+        }
+        local function BuildOverflow()
+            local y = -4
+            for i, def in ipairs(ACTIONS) do
+                local item = overflowRows[i]
+                if not item then
+                    item = CreateFrame("Button", nil, overflowMenu)
+                    item:SetHeight(20)
+                    item.text = item:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+                    item.text:SetPoint("LEFT", 6, 0)
+                    item:SetScript("OnEnter", function(s)
+                        if s.dfOff then return end
+                        s.text:SetTextColor(1, 1, 1)
+                    end)
+                    item:SetScript("OnLeave", function(s)
+                        s.text:SetTextColor(s.dfOff and 0.4 or C_TEXT.r,
+                                            s.dfOff and 0.4 or C_TEXT.g,
+                                            s.dfOff and 0.4 or C_TEXT.b)
+                    end)
+
+
+
+
+                    item:SetScript("OnClick", function(s)
+                        if s.dfOff then return end
+                        overflowMenu:Hide()
+                        local b = s.dfBtn and s.dfBtn()
+                        if b and b:GetScript("OnClick") then b:GetScript("OnClick")(b) end
+                    end)
+                    overflowRows[i] = item
+                end
+                item:ClearAllPoints()
+                item:SetPoint("TOPLEFT", 4, y)
+                item:SetPoint("TOPRIGHT", -4, y)
+                item.text:SetText(def.label)
+                item.dfBtn = def.btn
+
+
+
+
+                local b = def.btn()
+                item.dfOff = (b and b.IsEnabled and not b:IsEnabled()) or false
+                if item.dfOff then
+                    item.text:SetTextColor(0.4, 0.4, 0.4)
+                else
+                    item.text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+                end
+                item:Show()
+                y = y - 20
+            end
+            overflowMenu:SetHeight(-y + 4)
+        end
+        overflowBtn:SetScript("OnClick", function()
+            if overflowMenu:IsShown() then
+                overflowMenu:Hide()
+            else
+                BuildOverflow()
+
+                if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(overflowMenu, overflowBtn) end
+                overflowMenu:Show()
+            end
+        end)
+
+
+
+
+        for _, b in ipairs({ newBtn, dupBtn, renameBtn, delBtn }) do
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+            b:Hide()
+        end
+    end
+
+
+
+
+
+
+
+
+
+    if overflowBtn then
+        overflowBtn:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
+        ddBtn:SetPoint("RIGHT", overflowBtn, "LEFT", -6, 0)
+    else
+    delBtn:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
+    renameBtn:SetPoint("RIGHT", delBtn, "LEFT", -4, 0)
+    dupBtn:SetPoint("RIGHT", renameBtn, "LEFT", -4, 0)
+    newBtn:SetPoint("RIGHT", dupBtn, "LEFT", -4, 0)
+    ddBtn:SetPoint("RIGHT", newBtn, "LEFT", -6, 0)
+    end
 
     local function SetActionEnabled(btn, on)
         if on then
@@ -802,7 +2018,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
             if btn.Icon then btn.Icon:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b) end
         else
             btn:Disable()
-            -- greyed: Default can't be renamed/deleted
+
             if btn.Text then btn.Text:SetTextColor(0.4, 0.4, 0.4) end
             if btn.Icon then btn.Icon:SetVertexColor(0.4, 0.4, 0.4) end
         end
@@ -810,16 +2026,16 @@ function GUI:CreateDesignerPresetBar(parent, opts)
 
     function bar:Refresh()
         ddBtn.text:SetText(CurrentLabel())
-        -- Make room for the share glyph only while it's up, so an unshared
-        -- preset keeps the full label width.
+
+
         local isShared = #SharedWith() > 0
         shareIcon:SetShown(isShared)
         ddBtn.text:ClearAllPoints()
         ddBtn.text:SetPoint("LEFT", 6, 0)
         ddBtn.text:SetPoint("RIGHT", isShared and -30 or -16, 0)
-        -- Rename/Delete act on the resolved preset; disable for the non-editable
-        -- Default and while a layout is inheriting (you're following the global,
-        -- not sitting on a layout-specific preset).
+
+
+
         local inheriting = IsEditingLayout() and DF.IsLayoutDesignerInheriting
             and DF:IsLayoutDesignerInheriting(kind)
         local canModify = (CurrentName() ~= DF.DEFAULT_PRESET) and not inheriting
@@ -828,13 +2044,13 @@ function GUI:CreateDesignerPresetBar(parent, opts)
     end
 
     bar:Refresh()
-    -- The sharing glyph reflects OTHER refs (the other mode, a pinned set, an
-    -- auto layout), which can change without changing THIS mode's — and both
-    -- designer pages early-return their rebuild when their own preset is
-    -- unchanged, so the glyph would sit stale. Register the live bar so the
-    -- shared page refresh can reach it. One slot per kind: a rebuilt page
-    -- overwrites its own entry, and a torn-down bar is hidden, so nothing
-    -- accumulates.
+
+
+
+
+
+
+
     GUI._designerPresetBars = GUI._designerPresetBars or {}
     GUI._designerPresetBars[kind] = bar
     return bar
@@ -846,19 +2062,19 @@ function GUI:RefreshDesignerPresetBars()
     end
 end
 
--- Open a named filter in the Filter Designer: switch to the page, then scroll to
--- that filter, select it and pulse it.
---
--- One helper because the Aura Designer names filters in several places (linked-filter
--- chips, filter trigger tags) and every one of them wants the same trip. Written out
--- at each site it was three lines of page-existence guarding, and the sites drifted --
--- most did a bare SelectTab and landed you on the page with nothing indicated, which
--- is indistinguishable from a broken link.
---
--- ⚠ The page id is checked because the page is BUILT ON FIRST SHOW: SelectTab builds
--- it, which is why _fdFocusFilter can only be read after that call and not before.
---
--- Returns true when it actually got somewhere, so a caller can fall back.
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:OpenFilterInDesigner(kind, key)
     if not (GUI.SelectTab and GUI.Pages and GUI.Pages["auras_filterdesigner"]) then return false end
     GUI.SelectTab("auras_filterdesigner")
@@ -869,11 +2085,11 @@ function GUI:OpenFilterInDesigner(kind, key)
     return true
 end
 
--- Creates a button with an icon and text
--- iconName is the name of the icon file (without path/extension)
--- iconSize is optional (defaults to 16)
--- align: "center" (default) or "left". Pass "left" for wide / full-width
--- list-style buttons where centred content floats (see GUI:StyleButton).
+
+
+
+
+
 function GUI:CreateIconButton(parent, iconName, text, width, height, func, iconSize, align)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     GUI:StyleButton(btn, {
@@ -881,7 +2097,7 @@ function GUI:CreateIconButton(parent, iconName, text, width, height, func, iconS
         text = text,
         align = align,
         icon = {
-            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName,
+            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. iconName .. ".png",
             size = iconSize or 18,
             color = C_TEXT,
         },
@@ -894,22 +2110,68 @@ function GUI:CreateIconButton(parent, iconName, text, width, height, func, iconS
     return btn
 end
 
--- A hairline rule for use INSIDE a settings group: separates a sub-option from the
--- controls it belongs to, or a scope switch from the list it governs, without the
--- weight of a second header.
---
--- ⚠ It was hand-rolled inline on the Blizzard Frames group and copied from there
--- each time it was wanted again — five lines of texture plumbing per site, each free
--- to drift in alpha, height and inset. This is that same rule, once.
---
--- Returns a Frame ready for AddWidget; the CALLER supplies the slot height, because
--- the rule is 1px and everything else in the slot is deliberate air. 14 is the
--- established value and what every current caller passes.
---
--- opts.width   frame width (default 260, the settings-group content width)
--- opts.alpha   line alpha (default 0.08 — visible on the panel, invisible as a box)
--- opts.inset   pixels held back from each end, for a rule that should not run the
---              full width of its group
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local ICON_ESCAPE_PATH   = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
+local ICON_ESCAPE_TEXELS = 64
+
+function GUI:InlineIcon(name, size, color)
+    size = size or 12
+    local c = color or C_TEXT
+    local function byte(v)
+        v = math.floor((v or 1) * 255 + 0.5)
+        if v < 0 then return 0 elseif v > 255 then return 255 end
+        return v
+    end
+    return format("|T%s%s.png:%d:%d:0:0:%d:%d:0:%d:0:%d:%d:%d:%d|t",
+        ICON_ESCAPE_PATH, name, size, size,
+        ICON_ESCAPE_TEXELS, ICON_ESCAPE_TEXELS,
+        ICON_ESCAPE_TEXELS, ICON_ESCAPE_TEXELS,
+        byte(c.r), byte(c.g), byte(c.b))
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateSeparator(parent, opts)
     opts = opts or {}
     local inset = opts.inset or 0
@@ -920,346 +2182,18 @@ function GUI:CreateSeparator(parent, opts)
     tex:SetPoint("LEFT", inset, 0)
     tex:SetPoint("RIGHT", -inset, 0)
     tex:SetHeight(1)
-    f.Texture = tex   -- exposed so a caller can re-tint without rebuilding
+    f.Texture = tex
     return f
 end
 
--- ============================================================
--- CHOICE CARDS
--- ============================================================
--- A create action drawn as a small picture of what it produces, its name, and
--- one line saying where its contents come from.
---
--- A card REPLACES the compact "+ Add" button it stands in for rather than sitting
--- above it -- it is itself the create action, so running both would be two paths
--- to the same thing. Cards are pinned, not shown only while a list is empty; see
--- GUI:CreateChoiceCardGroup for the collapse that keeps a permanent block
--- affordable in a column this narrow.
---
--- The thumbnail is SYNTHETIC on purpose rather than a render of the player's own
--- config: an illustration that reads identically for everyone is what makes it
--- teachable, and it has to work before anything is configured. So it needs none
--- of the frame preview's rendering machinery.
---
---   opts.art      { kind = "iconRow", colors = { {r,g,b}, ... }, ghost = true }
---   opts.title    card heading (localised)
---   opts.desc     one short line -- roughly 24 characters before it wraps
---   opts.accent   border / hover tint, defaults to the mode theme
---   opts.onClick  fired on click
---
--- ⚠ CARD HEIGHT IS FIXED, so it has to clear the TALLEST card, not the average
--- one: the desc wraps and nothing re-measures it. 58 = 2 top + 13 title + 3 gap
--- + 3 wrapped desc lines at 10px. It was 54, which cleared the 8px text with
--- room to spare and would have clipped a third line at the larger size -- and a
--- clipped line is invisible until someone writes a longer desc or plays in a
--- language whose translation runs long. Raising the text is what pulled this
--- number up; if the text ever grows again, do this arithmetic again.
-local CHOICE_CARD_H, CHOICE_THUMB_W, CHOICE_THUMB_H = 58, 62, 38
 
--- A unit frame in miniature. The name line and health bar are what make the
--- icons above them read as "on a frame" rather than as loose squares.
-local function BuildChoiceThumb(parent, art)
-    local thumb = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    thumb:SetSize(CHOICE_THUMB_W, CHOICE_THUMB_H)
-    CreateElementBackdrop(thumb, {
-        bgColor     = { 0.14, 0.14, 0.14, 1 },
-        borderColor = { 0.23, 0.23, 0.23, 1 },
-    })
 
-    local name = thumb:CreateTexture(nil, "ARTWORK")
-    name:SetColorTexture(0.43, 0.43, 0.43, 1)
-    name:SetPoint("TOPLEFT", 4, -4)
-    name:SetSize(20, 3)
-
-    local hpBg = thumb:CreateTexture(nil, "ARTWORK")
-    hpBg:SetColorTexture(0.17, 0.17, 0.17, 1)
-    hpBg:SetPoint("BOTTOMLEFT", 4, 4)
-    hpBg:SetPoint("BOTTOMRIGHT", -4, 4)
-    hpBg:SetHeight(8)
-
-    local hp = thumb:CreateTexture(nil, "OVERLAY")
-    hp:SetColorTexture(0.25, 0.48, 0.29, 1)
-    hp:SetPoint("TOPLEFT", hpBg, "TOPLEFT")
-    hp:SetPoint("BOTTOMLEFT", hpBg, "BOTTOMLEFT")
-    hp:SetWidth(36)
-
-    local kind = art and art.kind
-    local c = (art and art.color) or { 0.45, 0.45, 0.95 }
-
-    if kind == "iconRow" then
-        local x = 4
-        for _, col in ipairs(art.colors or {}) do
-            local ico = thumb:CreateTexture(nil, "OVERLAY")
-            ico:SetColorTexture(col[1], col[2], col[3], 1)
-            ico:SetPoint("TOPLEFT", x, -11)
-            ico:SetSize(8, 8)
-            x = x + 10
-        end
-        -- One unfilled slot. A layout group's row grows and shrinks with what is
-        -- actually up, and an empty space says that faster than a sentence can.
-        if art.ghost then
-            local ghost = thumb:CreateTexture(nil, "OVERLAY")
-            ghost:SetColorTexture(1, 1, 1, 0.07)
-            ghost:SetPoint("TOPLEFT", x, -11)
-            ghost:SetSize(8, 8)
-        end
-
-    elseif kind == "icon" then
-        -- Sits ON the frame at a corner.
-        local box = thumb:CreateTexture(nil, "OVERLAY")
-        box:SetColorTexture(c[1], c[2], c[3], 1)
-        box:SetPoint("TOPLEFT", 5, -11)
-        box:SetSize(13, 13)
-
-    elseif kind == "border" then
-        -- Drawn as four edges rather than a backdrop swap: the thumb's own border
-        -- is the "no effect" state, and this has to read as sitting on top of it.
-        for _, e in ipairs({ {"TOPLEFT","TOPRIGHT",0,0,nil,2}, {"BOTTOMLEFT","BOTTOMRIGHT",0,0,nil,2},
-                             {"TOPLEFT","BOTTOMLEFT",0,0,2,nil}, {"TOPRIGHT","BOTTOMRIGHT",0,0,2,nil} }) do
-            local t = thumb:CreateTexture(nil, "OVERLAY")
-            t:SetColorTexture(c[1], c[2], c[3], 1)
-            t:SetPoint(e[1], e[3], e[4])
-            t:SetPoint(e[2], e[3], e[4])
-            if e[5] then t:SetWidth(e[5]) end
-            if e[6] then t:SetHeight(e[6]) end
-        end
-
-    end
-    -- ☠ (Removed) the "square", "bar", "healthbar", "background", "nametext" and
-    -- "healthtext" arms. Every art.kind in the codebase is a string LITERAL -- there
-    -- is no computed `kind =` anywhere -- and across the six call sites only three
-    -- values are ever passed: "iconRow" (3), "border" (2) and "icon" (1). The other
-    -- six could not be reached.
-    --
-    -- ⚠ `name` and `hp` above are still built for every thumb and are NOT dead: they
-    -- draw the little name line and health bar that make the thumbnail read as a unit
-    -- frame at all. Only the arms that RE-TINTED them are gone.
-
-    return thumb
-end
-
--- A titled, collapsible block of choice cards.
---
--- Collapse state persists through GUI:GetCollapsedGroups() -- the same
--- account-wide store the settings pages' collapsible sections use -- keyed by
--- opts.title. Give every block a DISTINCT title or two of them share one state.
--- (Keying by display text means the state resets if the player changes language.
--- That is pre-existing behaviour for every collapsible section in the panel.)
---
--- ⚠ Toggling does not relayout by itself. The host is expected to rebuild from
--- opts.onToggle -- which suits the Aura Designer, where every edit already
--- rebuilds the tab. Without onToggle the state is saved but nothing moves.
-local CHOICE_GROUP_HEADER_H, CHOICE_CARD_GAP = 22, 6
-
-function GUI:CreateChoiceCardGroup(parent, opts)
-    opts = opts or {}
-    local accent = opts.accent or GetThemeColor()
-    local key = opts.title
-    local saved = GUI:GetCollapsedGroups()
-    local expanded = not (key and saved[key])
-
-    local group = CreateFrame("Frame", nil, parent)
-
-    local header = CreateFrame("Button", nil, group)
-    header:SetHeight(CHOICE_GROUP_HEADER_H)
-    header:SetPoint("TOPLEFT")
-    header:SetPoint("TOPRIGHT")
-
-    local arrow = header:CreateTexture(nil, "OVERLAY")
-    arrow:SetPoint("LEFT", 0, 0)
-    arrow:SetSize(12, 12)
-    arrow:SetTexture(expanded
-        and "Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more"
-        or  "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
-    arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-
-    local label = header:CreateFontString(nil, "OVERLAY")
-    GUI:SetSettingsFont(label, 9, "")
-    label:SetPoint("LEFT", arrow, "RIGHT", 6, 0)
-    label:SetText(opts.title or "")
-    label:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-
-    header:SetScript("OnEnter", function()
-        label:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    end)
-    header:SetScript("OnLeave", function()
-        label:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    end)
-    header:SetScript("OnClick", function()
-        if key then
-            -- Store only the collapsed state, matching CreateCollapsibleSection:
-            -- an expanded block leaves no key behind at all.
-            GUI:GetCollapsedGroups()[key] = expanded or nil
-        end
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-        if opts.onToggle then opts.onToggle() end
-    end)
-
-    local h = CHOICE_GROUP_HEADER_H
-    if expanded then
-        local y = -h
-        for _, def in ipairs(opts.cards or {}) do
-            -- ⚠ This is a WHITELIST, not a pass-through: a field not named here never
-            -- reaches the card, and does so silently. `action` had to be added when
-            -- the filter cards grew a corner button.
-            local card = GUI:CreateChoiceCard(group, {
-                title = def.title, desc = def.desc, art = def.art,
-                accent = accent, onClick = def.onClick, action = def.action,
-            })
-            card:SetPoint("TOPLEFT", 0, y)
-            card:SetPoint("RIGHT", group, "RIGHT", 0, 0)
-            y = y - (card.layoutHeight + CHOICE_CARD_GAP)
-            h = h + card.layoutHeight + CHOICE_CARD_GAP
-        end
-    end
-
-    group:SetHeight(h)
-    group.layoutHeight = h
-    group.expanded = expanded
-    return group
-end
-
-function GUI:CreateChoiceCard(parent, opts)
-    opts = opts or {}
-    local accent = opts.accent or GetThemeColor()
-    local idleBorder = { accent.r * 0.45, accent.g * 0.45, accent.b * 0.45, 0.8 }
-
-    local card = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    card:SetHeight(CHOICE_CARD_H)
-    CreateElementBackdrop(card, {
-        bgColor     = { C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1 },
-        borderColor = idleBorder,
-    })
-
-    local thumb = BuildChoiceThumb(card, opts.art)
-    thumb:SetPoint("LEFT", 8, 0)
-
-    -- 11px, up from DFFontHighlightSmall's 10. Outline left nil so the user's
-    -- Settings Font Outline choice still wins -- that is what the font object this
-    -- replaces did, and passing "" would force the outline off for this string
-    -- alone. (The desc below passes "" deliberately: dim supporting text.)
-    -- The text stops short when this card carries a corner action, so a wrapped
-    -- description cannot run under the button.
-    local textRightPad = opts.action and 32 or 10
-
-    local title = card:CreateFontString(nil, "OVERLAY")
-    GUI:SetSettingsFont(title, 11)
-    title:SetPoint("TOPLEFT", thumb, "TOPRIGHT", 9, -2)
-    title:SetPoint("RIGHT", card, "RIGHT", -textRightPad, 0)
-    title:SetJustifyH("LEFT")
-    title:SetText(opts.title or "")
-    title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-    -- 10px, up from 8. 8 was the smallest text anywhere in the settings UI and it
-    -- read as unfinished next to the card it explains (Krathe, 2026-08-10).
-    local desc = card:CreateFontString(nil, "OVERLAY")
-    GUI:SetSettingsFont(desc, 10, "")
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
-    desc:SetPoint("RIGHT", card, "RIGHT", -textRightPad, 0)
-    desc:SetJustifyH("LEFT")
-    desc:SetWordWrap(true)
-    desc:SetText(opts.desc or "")
-    desc:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-
-    card:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
-        self:SetBackdropBorderColor(accent.r, accent.g, accent.b, 1)
-    end)
-    card:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1)
-        self:SetBackdropBorderColor(unpack(idleBorder))
-    end)
-    card:SetScript("OnClick", function(self)
-        if opts.onClick then opts.onClick(self) end
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-    end)
-
-    -- opts.action = { icon, tooltip, onClick } -- an optional second action in the
-    -- card's bottom-right corner, for a card whose SUBJECT has somewhere else to be
-    -- managed. Only "From a Filter" / "Filter Group" pass one; the block header would
-    -- have been the cheaper place to put it, but a header spans every card in the
-    -- block and only one of them is about filters, so it would claim a scope it does
-    -- not have.
-    --
-    -- ☠ A BUTTON INSIDE A BUTTON. The card is itself the create action, over its
-    -- whole area, so this control has to be unmissable about which of the two you are
-    -- about to fire:
-    --
-    --   * The child takes the click. A moused-over child Button captures the input
-    --     and the card's OnClick does not run, so there is no double-fire -- the risk
-    --     is purely one of AIM, which is why this is a 20px target with real padding
-    --     and not a 12px glyph.
-    --   * The card's hover is SUPPRESSED while the cursor is on the child, and the
-    --     child lights instead. Without that the card stays lit saying "click here to
-    --     create", which is a promise it will not keep for this click. That swap is
-    --     the entire reason this is safe to nest.
-    --   * Miss it and you create an effect -- recoverable, but an object you did not
-    --     want, so the padding is not cosmetic.
-    if opts.action then
-        -- Sized to be FOUND, not to be tidy. At 20px with a 13px dim glyph this read
-        -- as decoration on the card rather than a control -- and a control nobody
-        -- sees is the same as one that is not there. It also has to hold its own
-        -- against a 62px thumbnail and two lines of text on the same card.
-        local ACT = 24
-        local actionBtn = CreateFrame("Button", nil, card)
-        actionBtn:SetSize(ACT, ACT)
-        actionBtn:SetPoint("BOTTOMRIGHT", -4, 4)
-        actionBtn:SetFrameLevel(card:GetFrameLevel() + 2)
-
-        local ai = actionBtn:CreateTexture(nil, "OVERLAY")
-        ai:SetSize(16, 16)
-        ai:SetPoint("CENTER")
-        ai:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. (opts.action.icon or "edit"))
-        -- Full text colour at REST, accent on hover. Dim-at-rest is the idiom for a
-        -- glyph sitting beside a label that already names it; this one has no label.
-        ai:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-        actionBtn:SetScript("OnEnter", function(self)
-            -- Card back to REST, child lit: one of the two is always the live target
-            -- and the highlight says which.
-            card:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1)
-            card:SetBackdropBorderColor(unpack(idleBorder))
-            ai:SetVertexColor(accent.r, accent.g, accent.b)
-            -- Same contract as CreateGlyphButton's: a full ShowTooltip spec, or a
-            -- bare string for a title-only tooltip. Prefer the spec -- this button
-            -- has no label, so a title alone would just name the glyph again.
-            local t = opts.action.tooltip
-            if type(t) == "table" then
-                GUI:ShowTooltip(self, t)
-            elseif type(t) == "string" and t ~= "" then
-                GUI:ShowTooltip(self, { title = t })
-            end
-        end)
-        actionBtn:SetScript("OnLeave", function()
-            ai:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-            if opts.action.tooltip then GUI:HideTooltip() end
-            -- The cursor is still inside the CARD on the way out, and leaving a child
-            -- does not re-fire the parent's OnEnter -- so restore the hover by hand or
-            -- the card sits at rest under a cursor that is still on it.
-            if card:IsMouseOver() then
-                card:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
-                card:SetBackdropBorderColor(accent.r, accent.g, accent.b, 1)
-            end
-        end)
-        actionBtn:SetScript("OnClick", function(self)
-            if opts.action.onClick then opts.action.onClick(self) end
-            PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-        end)
-        card.ActionButton = actionBtn
-    end
-
-    card.layoutHeight = CHOICE_CARD_H
-    return card
-end
-
--- Creates a \"See Also:\" section with clickable links to related pages
--- links = { {pageId = \"display_tooltips\", label = \"Tooltips\"}, ... }
 function GUI:CreateSeeAlso(parent, links)
     local container = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     container:SetHeight(32)
-    -- The page's own footer: pinned to the bottom of the viewport on a SHORT
-    -- page instead of floating wherever the content happened to end. See the
-    -- footer block in the page layout.
+
+
+
     container.isPageFooter = true
     CreateElementBackdrop(container, {
         bgColor     = { 0.1, 0.1, 0.1, 0.5 },
@@ -1302,7 +2236,7 @@ function GUI:CreateSeeAlso(parent, links)
         
         table.insert(linkButtons, link)
         
-        -- Create separator (hidden by default, shown as needed)
+
         if i < #links then
             local sep = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
             sep:SetText("•")
@@ -1311,20 +2245,20 @@ function GUI:CreateSeeAlso(parent, links)
         end
     end
     
-    -- Layout function that handles wrapping
+
     local function LayoutLinks()
         local containerWidth = container:GetWidth()
-        if containerWidth < 50 then return end  -- Not sized yet
+        if containerWidth < 50 then return end
         
         local labelWidth = label:GetStringWidth() + 16
-        local firstLinkX = labelWidth  -- Where first link starts
+        local firstLinkX = labelWidth
         local xOffset = labelWidth
         local yOffset = -9
         local lineHeight = 18
         local maxX = containerWidth - 10
         local rowCount = 1
         
-        -- First pass: determine which links are on which row
+
         local linkRows = {}
         local tempX = labelWidth
         local currentRow = 1
@@ -1333,7 +2267,7 @@ function GUI:CreateSeeAlso(parent, links)
             local linkWidth = link.textWidth
             local sepWidth = (i < #linkButtons) and 14 or 0
             
-            -- Check if we need to wrap
+
             if tempX + linkWidth > maxX and tempX > labelWidth then
                 currentRow = currentRow + 1
                 tempX = firstLinkX
@@ -1345,14 +2279,14 @@ function GUI:CreateSeeAlso(parent, links)
         
         rowCount = currentRow
         
-        -- Second pass: position elements
+
         xOffset = labelWidth
         local lastRowForLink = 1
         
         for i, link in ipairs(linkButtons) do
             local linkWidth = link.textWidth
             
-            -- Check if we need to wrap to new line
+
             if linkRows[i] > lastRowForLink then
                 xOffset = firstLinkX
                 yOffset = yOffset - lineHeight
@@ -1364,7 +2298,7 @@ function GUI:CreateSeeAlso(parent, links)
             
             xOffset = xOffset + linkWidth + 2
             
-            -- Position separator only if next link is on same row
+
             if separators[i] then
                 if linkRows[i + 1] == linkRows[i] then
                     separators[i]:ClearAllPoints()
@@ -1377,15 +2311,15 @@ function GUI:CreateSeeAlso(parent, links)
             end
         end
         
-        -- Adjust container height based on rows.
-        --
-        -- Snapped HERE, where the number is computed, because this widget
-        -- MEASURES ITSELF: LayoutLinks runs from OnSizeChanged and from a
-        -- C_Timer.After(0), i.e. a frame AFTER the page layout has run.
-        -- Correcting the height after the fact cannot win -- whatever sets a
-        -- grid-aligned height, this function overwrites it on the next frame,
-        -- and the bar's bottom edge ends up split across two device rows.
-        -- Measured: 28 units at 1.40625 px/unit is 39.375px, 0.375 off.
+
+
+
+
+
+
+
+
+
         local newHeight = SnapLen(container, 10 + (rowCount * lineHeight))
         container:SetHeight(newHeight)
         container.layoutHeight = newHeight + 5
@@ -1393,43 +2327,43 @@ function GUI:CreateSeeAlso(parent, links)
     
     container:SetScript("OnSizeChanged", LayoutLinks)
     
-    -- Initial layout after a frame (to let width be set)
+
     C_Timer.After(0, LayoutLinks)
     
     return container
 end
 
--- A bare checkbox sized for a LIST ROW — no label, no db binding, no settings-row
--- geometry. GUI:CreateCheckbox is a whole 30px settings row with its own label and
--- hit rect, which is the wrong shape entirely inside a 22px pooled list row that
--- already owns its own text, count and selection accent.
---
--- The caller drives it: :SetChecked(bool) to paint, opts.onClick to react. It does
--- NOT read or write the db itself, because a list row's meaning changes per bind
--- (a pooled row is a different filter every refresh) and a captured dbKey would go
--- stale the moment the pool rebinds.
---
--- ⚠ Clicks deliberately do NOT propagate. The override marker above lets them fall
--- through because it is a passive marker; this is a control, and on a clickable row
--- the two gestures must stay separate — tick the box to switch the filter on, click
--- anywhere else to select it. Nothing here calls SetPropagateMouseClicks, which is
--- PROTECTED on 12.1 anyway (see the note in CreateOverrideMarker).
---
--- ⚠ The BOX ITSELF is GUI:StyleCheckButton, the addon's one checkbox look — do not
--- hand-roll it again. This was hand-rolled once and drifted four ways: it drew the
--- Media\Icons\check GLYPH where every other checkbox in the addon draws a filled
--- WHITE8x8 square (a different SYMBOL, not a different style), it skipped PixelUtil
--- so it alone was unsnapped, it had no hover wash, and it recoloured its BORDER when
--- checked, which nothing else does. CreateDebugCategoryRow is the precedent for this
--- exact case — a list row with a checkbox — at the same size.
---
--- manualCheck because this is a plain Button, not a CheckButton: SetChecked below
--- drives the mark. A real CheckButton would draw its checked mark through the native
--- checked state, which has no disabled-checked texture here — so a greyed-but-ticked
--- row (every filter row while All Buffs is on) would lose its tick entirely.
---
--- opts: { size = 16, checkSize = 9, onClick = function(checked) end,
---         tooltip = title, tooltipDesc = line }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateRowToggle(parent, opts)
     opts = opts or {}
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
@@ -1442,12 +2376,12 @@ function GUI:CreateRowToggle(parent, opts)
     btn.checked = false
     function btn:SetChecked(on)
         self.checked = on and true or false
-        -- Re-tint on every paint. StyleCheckButton registers its theme listener on
-        -- this button's PARENT, which for a pooled list row is a frame inside a
-        -- scroll child that the page's theme walk never visits (same trap as
-        -- StyleButton's wash). The list rebinds every row on refresh, and a refresh
-        -- is what a mode switch produces, so painting the accent here is what
-        -- actually carries party purple -> raid orange.
+
+
+
+
+
+
         self.ApplyThemeColor(GetThemeColor())
         self.Check:SetShown(self.checked)
     end
@@ -1469,80 +2403,75 @@ function GUI:CreateRowToggle(parent, opts)
     return btn
 end
 
--- ============================================================
--- LABELLED CHECK ROW — for standalone DIALOGS, not settings pages.
---
--- ☠ WHY THIS IS NOT GUI:CreateCheckbox. CreateCheckbox is a SETTINGS-PAGE control and
--- carries the machinery that goes with one: auto-profile override indicators, a
--- DF.Search registration, DF:UpdateAll() on every click, parent:RefreshStates(), and a
--- factory-owned row slot for AddWidget layout. The ClickCasting window is a standalone
--- dialog that anchors its own widgets with SetPoint and drives CC:ApplyBindings() rather
--- than a full frame repaint, so pushing it through CreateCheckbox would import four
--- subsystems it has no business in — and register its toggles in the settings search,
--- pointing at a panel the search cannot navigate to.
---
--- What WAS worth sharing is the assembly every one of those call sites hand-rolled:
--- frame + StyleCheckButton + label + state + click + tooltip, ~30 lines apiece.
---
--- ⚠ RETURNS THE CheckButton, not a container. Existing call sites anchor the NEXT
--- widget off the checkbox itself ("TOPLEFT", prevCb, "BOTTOMLEFT", 0, -8), so returning
--- a wrapper would move every row. The label is parented to the checkbox's own parent and
--- pinned LEFT +8, which is exactly what the hand-rolled versions did — pixel-identical.
---
--- ⚠ opts.accent is REQUIRED to preserve a non-default check colour. StyleCheckButton
--- falls back to GetThemeColor(), so omitting it silently repaints ClickCasting's green
--- check in the party/raid theme colour.
---
--- ⚠ labelGap and nativeCheck EXIST TO PRESERVE EXISTING PIXELS, not as taste options.
--- The ClickCasting call sites were not uniform: the profile panel drives the check
--- texture itself and sits its label 8px out, while the header rows use the native
--- checked texture and a 3px gap. Hard-coding either would have visibly moved half of
--- them, so both are parameters and every converted site passes what it already had.
---
--- opts: label, accent, font, labelGap, nativeCheck,
---       sound, tooltip = { title, lines, anchor }, get, set, onClick
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateCheckRow(parent, opts)
     opts = opts or {}
     local cb = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
-    -- manualCheck (the default here) means the row drives cb.check:SetShown() itself;
-    -- nativeCheck hands that to WoW via SetCheckedTexture. Mixing them desyncs the box.
+
+
     local manual = not opts.nativeCheck
     cb.check = GUI:StyleCheckButton(cb, { accent = opts.accent, manualCheck = manual })
     cb.manualCheck = manual
 
-    -- ☠ PARENTED TO THE CHECKBOX, NOT TO `parent`.
-    --
-    -- A FontString hung off the container survives cb:Hide(), so a hidden checkbox
-    -- leaves its text on screen. The binding editor's Enable box is hidden except for
-    -- macros and items, and with the label on the panel its "Enable" floated over the
-    -- Active radios underneath. The hand-rolled version this replaced parented to the
-    -- checkbox for exactly this reason; parenting to the container was my regression.
-    --
-    -- Safe for the call sites that used to parent to a column: cb is a child of that
-    -- column, so anything hiding the column still hides the label.
+
+
+
+
+
     local txt = cb:CreateFontString(nil, "OVERLAY", opts.font or "DFFontHighlightSmall")
     txt:SetPoint("LEFT", cb, "RIGHT", opts.labelGap or 8, 0)
     txt:SetText(opts.label or "")
-    -- labelColor exists for the same pixel-preserving reason as labelGap: the
-    -- "don't show this warning again" line is a dimmer grey than body text, on purpose.
+
+
     local lc = opts.labelColor or C_TEXT
     txt:SetTextColor(lc.r or lc[1], lc.g or lc[2], lc.b or lc[3])
     cb.label = txt
 
-    -- ☠ ON A MANUAL ROW, SetChecked MUST ALSO PAINT.
-    --
-    -- With nativeCheck the client owns the texture and plain SetChecked repaints for
-    -- free. With manualCheck nothing does — so an existing `widget:SetChecked(v)`
-    -- anywhere in the codebase would flip the logical state and leave the box looking
-    -- exactly as it was. The binding editor alone has ten such calls, and they are the
-    -- refresh path: open the editor on a saved binding and every tick would be missing.
-    --
-    -- So the override goes HERE, once, and makes the widget behave like the native
-    -- control callers already expect. This is deliberately NOT the old monkey-patch it
-    -- replaces: that one also overrode GetChecked (to read a private `isChecked`) and
-    -- SetScript (to intercept one script type by string), which meant which calls were
-    -- hijacked depended on the argument you passed. The native checked state stays the
-    -- single source of truth; only the texture is kept in step with it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if manual then
         local baseSetChecked = cb.SetChecked
         cb.SetChecked = function(self, on)
@@ -1552,35 +2481,35 @@ function GUI:CreateCheckRow(parent, opts)
         end
     end
 
-    -- Keep the checked state and the texture in step. Equivalent to SetChecked above on
-    -- a manual row; kept as the explicit name for call sites that mean "repaint too".
+
+
     function cb:Apply(on)
         self:SetChecked(on and true or false)
     end
 
-    -- Re-read the source of truth and repaint. Dialogs rebuild on refresh, and several
-    -- of these are changed behind the widget's back by a sibling control.
+
+
     function cb:Refresh()
         if opts.get then self:Apply(opts.get()) end
     end
 
-    -- ⚠ ASSIGNABLE, and read at click time rather than captured. Call sites that used to
-    -- do cb:SetScript("OnClick", fn) set `cb.onClick = fn` instead -- if they kept using
-    -- SetScript they would REPLACE the handler below and silently lose set/veto/texture.
+
+
+
     cb.onClick = opts.onClick
 
-    -- ⚠ NO "veto" HOOK HERE, and that is a considered omission. The one call site that
-    -- looked like it wanted one -- click-casting's Enabled box, which opens a popup and
-    -- writes in that popup's callback -- actually needs the OPPOSITE: the tick must
-    -- stand while the popup is up, because the popup's cancel path is what unchecks it.
-    -- A hook that reverted on the spot would leave the box unticked after a confirm.
-    -- A call site that genuinely defers its write simply passes no `set`.
+
+
+
+
+
+
     cb:SetScript("OnClick", function(self)
         local val = self:GetChecked() and true or false
         if self.manualCheck then self.check:SetShown(val) end
-        -- Before set/onClick so the click still sounds if a handler errors. Opt-in:
-        -- the settings pages deliberately do not sound their checkboxes, but the
-        -- binding editor's always have and that is a behaviour, not a style.
+
+
+
         if opts.sound then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
         if opts.set then opts.set(val) end
         if self.onClick then self.onClick(val) end
@@ -1597,34 +2526,43 @@ function GUI:CreateCheckRow(parent, opts)
     return cb
 end
 
-function GUI:CreateCheckbox(parent, label, dbTable, dbKey, callback, customGet, customSet, overrideKey)
+function GUI:CreateCheckbox(parent, label, dbTable, dbKey, callback, customGet, customSet, overrideKey, opts)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(220, 24)
-    container.preferredHeight = GUI.RowHeight.checkbox   -- factory-owned slot height (see GUI.RowHeight)
-    container.rowKind = "checkbox"       -- /df debug gapcheck groups the spacing report by this
+    container.preferredHeight = GUI.RowHeight.checkbox
+    container.rowKind = "checkbox"
     container.fixedRowHeight = true
 
     local cb = CreateFrame("CheckButton", nil, container, "BackdropTemplate")
     cb:SetPoint("LEFT", 0, 0)
-    -- Box + themed check come from the shared styler (single source of truth).
+
     GUI:StyleCheckButton(cb, { themeRoot = parent })
 
-    -- Label
+
+    container.checkButton = cb
+
+
     local txt = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    txt:SetPoint("LEFT", cb, "RIGHT", 8, 0)
+    txt:SetPoint("LEFT", cb, "RIGHT", 12, 0)
     txt:SetText(label)
     txt:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    container.label = txt  -- exposed so callers can re-font / anchor a subtitle
+    container.label = txt
 
-    -- Determine the key to use for override indicators
+
+
+    container.NaturalWidth = function()
+        return cb:GetWidth() + 12 + txt:GetStringWidth()
+    end
+
+
     local effectiveOverrideKey = overrideKey or dbKey
     
-    -- Add override indicators if we have a key (either dbKey or overrideKey)
+
     if effectiveOverrideKey and type(effectiveOverrideKey) == "string" then
         local function onReset()
             if DF.AutoProfilesUI then
                 DF.AutoProfilesUI:ResetProfileSetting(effectiveOverrideKey)
-                -- Refresh to global value
+
                 local globalVal = DF.AutoProfilesUI:GetGlobalValue(effectiveOverrideKey)
                 cb:SetChecked(globalVal)
                 if dbTable and dbKey then
@@ -1639,68 +2577,112 @@ function GUI:CreateCheckbox(parent, label, dbTable, dbKey, callback, customGet, 
                 if callback then callback() end
             end
         end
-        AddOverrideIndicators(container, txt, effectiveOverrideKey, onReset, nil, nil, dbTable)
+        AddOverrideIndicators(GUI, container, txt, effectiveOverrideKey, onReset, nil, nil, dbTable)
+        GUI:PinModifiedDotTopLeft(container, txt)
     end
     
     local function UpdateState()
         local val = false
         if customGet then val = customGet() elseif dbTable and dbKey then val = dbTable[dbKey] end
         cb:SetChecked(val)
-        -- Update override indicators
+
         if container.UpdateOverrideIndicators then
             container:UpdateOverrideIndicators(val)
         end
     end
     
     container:SetScript("OnShow", UpdateState)
-    -- Re-read the source and repaint the box, for a caller that changed the value
-    -- behind the widget's back (a "set all" button). Same contract as
-    -- CreateSegmentToggle:Refresh(); before this, call sites reached for a
-    -- Hide()/Show() bounce to fire the OnShow above.
+
+
+
     container.Refresh = UpdateState
-    cb:SetScript("OnClick", function(self)
+
+
+
+    container.refreshValue = UpdateState
+
+
+    local function OnCheckClick(self)
         local val = self:GetChecked()
-        -- Was gated on DF.debugEnabled and printed straight to CHAT, bypassing the
-        -- console entirely. GUI is the right category and it is already declared.
         DF:Debug("GUI", "checkbox OnClick: dbKey=%s overrideKey=%s value=%s",
             tostring(dbKey), tostring(overrideKey), tostring(val))
 
-        -- Runtime override protection: redirect to baseline, skip refresh
-        if GUI.SelectedMode == "raid" and DF.AutoProfilesUI
-           and DF.AutoProfilesUI:HandleRuntimeWrite(effectiveOverrideKey, val) then
-            if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(val) end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local stored = val
+        if opts and opts.storedValue then stored = opts.storedValue(val) end
+        if GUI:Call("interceptWrite", dbTable, effectiveOverrideKey, stored) then
+            if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(stored) end
             return
         end
 
         if customSet then customSet(val) elseif dbTable and dbKey then dbTable[dbKey] = val end
 
-        -- If editing a profile, also set the override (use effectiveOverrideKey)
-        if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and effectiveOverrideKey then
-            DF.AutoProfilesUI:SetProfileSetting(effectiveOverrideKey, val)
-        end
-        
-        -- Update override indicators
+
+
+
+
+        GUI:Call("onSettingWritten", dbTable, effectiveOverrideKey, stored, label, callback)
+
+
         if container.UpdateOverrideIndicators then
-            container:UpdateOverrideIndicators(val)
+            container:UpdateOverrideIndicators(stored)
         end
         
-        -- ☠ (Removed) three "calling X" entry traces, one immediately above each call.
-        -- Pure narration: the click itself is already logged above with its dbKey and
-        -- value, and the third restated DF:UpdateAll, which logs its own marker one line
-        -- later. Three log lines to say what the next statement says.
+
+
+
+
         if callback then 
             callback() 
         end
-        if parent.RefreshStates then 
-            parent:RefreshStates() 
+        if parent.RefreshStates then
+            parent:RefreshStates()
         end
         DF:UpdateAll()
-    end)
-    
+    end
+    cb:SetScript("OnClick", OnCheckClick)
+
+
+
+
+
+    container.DotWrite = function(v)
+        cb:SetChecked(v and true or false)
+        OnCheckClick(cb)
+    end
+    container.DotAccepts = function(v) return type(v) == "boolean" end
+    container.DotReadValue = function()
+        if customGet then return customGet() end
+        return dbTable and dbKey and dbTable[dbKey]
+    end
+    container.FormatDotValue = function(v)
+        if type(v) == "boolean" then return v and L["On"] or L["Off"] end
+    end
+
     container.SetEnabled = function(self, enabled)
-        -- Dim the whole widget (box + check fill + label) so a disabled CHECKED
-        -- box greys too: native SetEnabled has no DisabledCheckedTexture, so the
-        -- accent check would otherwise stay full-bright.
+
+
+
+        self.dotLocked = not enabled
         self:SetAlpha(enabled and 1 or 0.4)
         cb:SetEnabled(enabled)
         if enabled then
@@ -1710,24 +2692,28 @@ function GUI:CreateCheckbox(parent, label, dbTable, dbKey, callback, customGet, 
         end
     end
 
-    -- Tooltip: shared attach on the LABEL only (see GUI:AttachTooltip). The
-    -- earlier hit-rect arithmetic here is gone with it — the hit frame is anchored
-    -- to the FontString, so a label overflowing the fixed 220 container is covered
-    -- for free rather than by widening the container's hit rect to match.
+
+
+
+
     GUI:AttachTooltip(container, label, txt)
 
     UpdateState()
     
-    -- SEARCH: Register this setting
-    if DF.Search then
+
+
+
+
+
+    if DF.Search and not (opts and opts.noSearch) then
         local hasCustomGetSet = (customGet ~= nil or customSet ~= nil)
         if dbKey and type(dbKey) == "string" then
             container.searchEntry = DF.Search:RegisterCheckbox(label, dbKey, nil, false, callback)
         elseif hasCustomGetSet then
             container.searchEntry = DF.Search:RegisterCheckbox(label, nil, nil, true, callback)
         end
-        -- Hand the entry a reference back, so the inline search result can read
-        -- the tooltip this caller is about to set on us.
+
+
         DF.Search:LinkSourceWidget(container)
     end
     
@@ -1738,15 +2724,15 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
     opts = opts or {}
     local segW = opts.segmentWidth or 26
     local h = opts.height or 18
-    local pad = 1   -- track lip around the buttons
+    local pad = 1
 
     local container = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     container:SetSize(segW * #segments + pad * 2, h + pad * 2)
-    CreateElementBackdrop(container)   -- the recessed track behind every segment
+    CreateElementBackdrop(container)
 
-    -- One read/write pair for both pathways, so the click handler and Refresh
-    -- can't drift apart. Explicit ifs, not `a and b or c` — a stored value of
-    -- false/nil is legitimate.
+
+
+
     local function GetValue()
         if opts.customGet then return opts.customGet() end
         if dbTable and dbKey then return dbTable[dbKey] end
@@ -1779,9 +2765,9 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
         buttons[i] = btn
     end
 
-    -- Selection: the shared accent border/fill via SetActive, plus a bright/dim
-    -- label so the state still reads at a glance in a themed accent that is close
-    -- to the resting border colour.
+
+
+
     function container:Refresh()
         local cur = GetValue()
         local matched = false
@@ -1798,6 +2784,9 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
     end
     container.refreshContent = function(self) self:Refresh() end
 
+
+    container.refreshValue = function(self) self:Refresh() end
+
     container.SetEnabled = function(self, enabled)
         self:SetAlpha(enabled and 1 or 0.4)
         for _, b in ipairs(buttons) do b:EnableMouse(enabled) end
@@ -1811,29 +2800,153 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
     return container
 end
 
--- opts.noisy marks a firehose category: one user action can produce dozens of
--- lines, which evicts the trace the log was opened to capture. It renders as the
--- shared caution icon with its own tooltip rather than a "(noisy)" suffix baked
--- into the description string -- the suffix was untranslatable in place, and it
--- competed with the description for the same line of text.
+
+
+
+
+local function BracketWrite(dbTable, key, value, label, callback, plain)
+    if plain then
+        dbTable[key] = value
+        return
+    end
+    if GUI:Call("interceptWrite", dbTable, key, value) then return end
+    dbTable[key] = value
+    GUI:Call("onSettingWritten", dbTable, key, value, label, callback)
+end
+
+
+
+
+
+
+
+
+
+
+local SHOWHIDE_HIDE_X, SHOWHIDE_SHOW_X = 14, 60
+
+function GUI:CreateShowHideRow(parent, label, dbTable, showKey, hideKey, callback, opts)
+    opts = opts or {}
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(260, 22)
+    row.preferredHeight = 26
+    row.fixedRowHeight = true
+    row.rowKind = "showhide"
+
+    local txt = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+    txt:SetPoint("LEFT", 0, 0)
+    txt:SetText(label)
+    txt:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+    row.label = txt
+
+    local function Box(key, otherKey, x)
+        local cb = CreateFrame("CheckButton", nil, row, "BackdropTemplate")
+        GUI:StyleCheckButton(cb, { themeRoot = parent })
+        cb:SetPoint("CENTER", row, "RIGHT", -x, 0)
+        cb:SetScript("OnClick", function(self)
+            local on = self:GetChecked() and true or false
+            BracketWrite(dbTable, key, on, label, callback, opts.plain)
+            if on and otherKey and dbTable[otherKey] then
+                BracketWrite(dbTable, otherKey, false, label, callback, opts.plain)
+            end
+            row:Refresh()
+            if callback then callback() end
+        end)
+        return cb
+    end
+    local hideBox = Box(hideKey, showKey, SHOWHIDE_HIDE_X)
+    local showBox = showKey and Box(showKey, hideKey, SHOWHIDE_SHOW_X) or nil
+    row.showBox, row.hideBox = showBox, hideBox
+
+    local function PaintShow()
+        if showBox and opts.showOffWhen then showBox:SetShown(not opts.showOffWhen(dbTable)) end
+        if opts.hideOffWhen then hideBox:SetShown(not opts.hideOffWhen(dbTable)) end
+    end
+    row.Refresh = function()
+        if showBox then showBox:SetChecked(dbTable[showKey] and true or false) end
+        hideBox:SetChecked(dbTable[hideKey] and true or false)
+        PaintShow()
+    end
+    row.refreshValue = row.Refresh
+
+    row.disableOn = function()
+        PaintShow()
+        return opts.offWhen and opts.offWhen(dbTable) and true or false
+    end
+    row.SetEnabled = function(self, enabled)
+        self:SetAlpha(enabled and 1 or 0.4)
+        hideBox:EnableMouse(enabled)
+        if showBox then showBox:EnableMouse(enabled) end
+        if enabled then PaintShow() end
+    end
+    row.NaturalWidth = function() return txt:GetStringWidth() + 12 + SHOWHIDE_SHOW_X + 8 end
+    row:SetScript("OnShow", row.Refresh)
+    GUI:AttachTooltip(row, label, txt)
+    row:Refresh()
+    if opts.offWhen and opts.offWhen(dbTable) then row:SetEnabled(false) end
+    return row
+end
+
+
+
+
+function GUI:CreateShowHideHeader(parent, caption, dbTable, opts)
+    opts = opts or {}
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(260, 18)
+    row.preferredHeight = 22
+    row.fixedRowHeight = true
+    row.rowKind = "showhideheader"
+    local function Cap(text, point, x)
+        local title = point == "LEFT"
+        local fs = row:CreateFontString(nil, "OVERLAY", title and "DFFontNormal" or "DFFontHighlightSmall")
+        if title then
+            fs:SetPoint("LEFT", row, "LEFT", 0, 0)
+        else
+            fs:SetPoint("CENTER", row, "RIGHT", -x, 0)
+        end
+        fs:SetText(text)
+        local c = title and C_TEXT or C_TEXT_DIM
+        fs:SetTextColor(c.r, c.g, c.b)
+        return fs
+    end
+    if caption then row.label = Cap(caption, "LEFT") end
+    local showCap = Cap(L["Show"], nil, SHOWHIDE_SHOW_X)
+    Cap(L["Hide"], nil, SHOWHIDE_HIDE_X)
+    local function PaintShow()
+        if dbTable and opts.showOffWhen then showCap:SetShown(not opts.showOffWhen(dbTable)) end
+    end
+
+
+    row.refreshContent = function() PaintShow() end
+    row:SetScript("OnShow", PaintShow)
+    PaintShow()
+    return row
+end
+
+
+
+
+
+
 function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noisy)
     local row = CreateFrame("Frame", nil, parent)
     row:SetSize(width or 520, 28)
     row:EnableMouse(true)
 
-    -- Hover background
+
     row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
     row.hoverBg:SetAllPoints()
     row.hoverBg:SetColorTexture(1, 1, 1, 0.05)
     row.hoverBg:Hide()
 
-    -- Checkbox
+
     local cb = CreateFrame("CheckButton", nil, row, "BackdropTemplate")
     cb:SetPoint("LEFT", 4, 0)
     GUI:StyleCheckButton(cb, { size = 16, checkSize = 9, themeRoot = parent })
-    cb:EnableMouse(false)  -- forward clicks to the row
+    cb:EnableMouse(false)
 
-    -- Category name (bold, full opacity)
+
     local nameTxt = row:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     nameTxt:SetPoint("LEFT", cb, "RIGHT", 8, 0)
     nameTxt:SetWidth(86)
@@ -1841,10 +2954,10 @@ function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noi
     nameTxt:SetText(categoryKey)
     nameTxt:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-    -- Caution icon for a firehose category. Its own hit area, so it can carry a
-    -- different tooltip from the row without stealing the row's click: the frame
-    -- only enables mouse, it has no OnMouseUp, so a click still falls through to
-    -- the row underneath and toggles the category like anywhere else on it.
+
+
+
+
     local noisyIcon
     if noisy then
         noisyIcon = CreateFrame("Frame", nil, row)
@@ -1854,20 +2967,19 @@ function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noi
         noisyIcon:SetFrameLevel(row:GetFrameLevel() + 2)
         local tex = noisyIcon:CreateTexture(nil, "OVERLAY")
         tex:SetAllPoints()
-        tex:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\warning")
-        -- The caution tone's ICON colour, read straight from the shared tone table
-        -- so this stays in step with every banner and note that uses it.
-        -- ☠ Read at CALL time, not through a file-scope alias. INFO_BANNER_TONES
-        -- is defined in GUI/Sections.lua, which lives in the load-on-demand
-        -- companion, while this file is resident -- an alias captured at load
-        -- would be nil forever and never see the companion's later publish.
-        -- This function is only ever called from a settings page, so the
-        -- companion is loaded by the time it runs.
+        tex:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\warning.png")
+
+
+
+
+
+
+
         local ic = GUI._priv.INFO_BANNER_TONES.caution.iconColor
         tex:SetVertexColor(ic[1], ic[2], ic[3])
         noisyIcon:SetScript("OnEnter", function(self)
-            -- Keep the row's wash up: the pointer is still over the row, and
-            -- letting it drop would read as the row losing focus.
+
+
             row.hoverBg:Show()
             GUI:ShowTooltip(self, {
                 title = L["Noisy category"],
@@ -1883,11 +2995,11 @@ function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noi
         row.noisyIcon = noisyIcon
     end
 
-    -- Description (dim, fills remaining space, wraps if too long)
+
     if description and description ~= "" then
         local descTxt = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         descTxt:SetPoint("LEFT", nameTxt, "RIGHT", 12, 0)
-        -- Stop short of the icon rather than running under it.
+
         if noisyIcon then
             descTxt:SetPoint("RIGHT", noisyIcon, "LEFT", -6, 0)
         else
@@ -1899,8 +3011,8 @@ function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noi
         row.descTxt = descTxt
     end
 
-    -- State helpers — read/write filters[categoryKey]
-    -- Absent or true = logged, explicit false = not logged
+
+
     row.RefreshState = function()
         local filters = DandersFramesDB_v2 and DandersFramesDB_v2.debug and DandersFramesDB_v2.debug.filters
         local checked = (not filters) or filters[categoryKey] ~= false
@@ -1910,7 +3022,7 @@ function GUI:CreateDebugCategoryRow(parent, categoryKey, description, width, noi
     local function ToggleState()
         local filters = DandersFramesDB_v2 and DandersFramesDB_v2.debug and DandersFramesDB_v2.debug.filters
         if not filters then return end
-        -- Toggle: false -> true, anything else -> false
+
         if filters[categoryKey] == false then
             filters[categoryKey] = true
         else
@@ -1951,20 +3063,20 @@ function GUI:CreateInput(parent, label, width)
     lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
     local editbox = CreateFrame("EditBox", nil, frame)
-    -- Two-corner anchored, so the offset and the height are the ONLY levers --
-    -- Nothing corrects a frame's position at runtime, and controls are not
-    -- position-corrected at all any more. Snap both and all four edges land.
+
+
+
     local ebY = SnapLen(editbox, -15) or -15
     editbox:SetPoint("TOPLEFT", 0, ebY)
     editbox:SetPoint("TOPRIGHT", 0, ebY)
     editbox:SetHeight(SnapLen(editbox, 24) or 24)
-    GUI:StyleEditBox(editbox)   -- shared input chrome: fill, border, font, insets
+    GUI:StyleEditBox(editbox)
     editbox:SetAutoFocus(false)
     editbox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     editbox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
-    -- Grey-when-disabled parity with CreateEditBox (cheap insurance if ever placed
-    -- in a gated group): dim the whole widget + block editing.
+
+
     frame.SetEnabled = function(self, enabled)
         self:SetAlpha(enabled and 1 or 0.4)
         editbox:SetEnabled(enabled)
@@ -1976,20 +3088,17 @@ function GUI:CreateInput(parent, label, width)
     end
 
     frame.EditBox = editbox
-    -- Tooltip: shared attach on the LABEL only. This factory carried no tooltip
-    -- support at all, so a caller that set .tooltip on it got silence —
-    -- Options.lua's custom range-spell input did exactly that, and its
-    -- explanation never appeared. Keeping it off the edit box also means it can't
-    -- cover what you are typing.
+
+
     GUI:AttachTooltip(frame, label, lbl)
     return frame
 end
 
--- CreateEditBox: Text input with db binding (for settings like custom text)
+
 function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, placeholder)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(width or 180, 44)
-    frame.preferredHeight = GUI.RowHeight.editbox   -- factory-owned slot height (see GUI.RowHeight)
+    frame.preferredHeight = GUI.RowHeight.editbox
     frame.rowKind = "editbox"
     frame.fixedRowHeight = true
     
@@ -1998,7 +3107,7 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
     lbl:SetText(label)
     lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Add override indicators if dbKey is provided
+
     if dbKey and type(dbKey) == "string" then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -2017,40 +3126,48 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
                 if callback then callback() end
             end
         end
-        AddOverrideIndicators(frame, lbl, dbKey, onReset, 6, nil, dbTable)
+        AddOverrideIndicators(GUI, frame, lbl, dbKey, onReset, 6, nil, dbTable)
+        GUI:PinModifiedDotTopLeft(frame, lbl)
     end
     
     local editbox = CreateFrame("EditBox", nil, frame)
-    -- Two-corner anchored, so the offset and the height are the ONLY levers --
-    -- Nothing corrects a frame's position at runtime, and controls are not
-    -- position-corrected at all any more. Snap both and all four edges land.
+
+
+
     local ebY = SnapLen(editbox, -15) or -15
     editbox:SetPoint("TOPLEFT", 0, ebY)
     editbox:SetPoint("TOPRIGHT", 0, ebY)
     editbox:SetHeight(SnapLen(editbox, 24) or 24)
-    GUI:StyleEditBox(editbox)   -- shared input chrome: fill, border, font, insets
+    GUI:StyleEditBox(editbox)
     editbox:SetAutoFocus(false)
 
-    -- Set initial value from db
+
     if dbTable and dbKey then
         editbox:SetText(dbTable[dbKey] or "")
     end
     
-    -- Save on enter or focus lost
+
     local function SaveValue()
         if dbTable and dbKey then
             local val = editbox:GetText()
-            -- Runtime override protection
-            if GUI.SelectedMode == "raid" and DF.AutoProfilesUI
-               and DF.AutoProfilesUI:HandleRuntimeWrite(dbKey, val) then
+
+
+
+
+
+
+
+
+
+
+            if GUI:Call("interceptWrite", dbTable, dbKey, val) then
                 if frame.UpdateOverrideIndicators then frame:UpdateOverrideIndicators(val) end
                 return
             end
             dbTable[dbKey] = val
-            -- Track override when editing a profile
-            if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() then
-                DF.AutoProfilesUI:SetProfileSetting(dbKey, val)
-            end
+
+
+            GUI:Call("onSettingWritten", dbTable, dbKey, val, label, callback)
             if frame.UpdateOverrideIndicators then
                 frame:UpdateOverrideIndicators(val)
             end
@@ -2064,9 +3181,22 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
         self:ClearFocus()
     end)
     editbox:SetScript("OnEditFocusLost", SaveValue)
-    
-    -- Optional placeholder: greyed example text shown while the box is empty
-    -- and unfocused. Purely cosmetic — never written to the db.
+
+
+
+
+
+    frame.DotWrite = function(v)
+        editbox:SetText(v)
+        SaveValue()
+    end
+    frame.DotAccepts = function(v) return type(v) == "string" end
+    frame.FormatDotValue = function(v)
+        if v == "" then return L["None"] end
+    end
+
+
+
     if placeholder and placeholder ~= "" then
         local ph = editbox:CreateFontString(nil, "ARTWORK", "DFFontHighlightSmall")
         ph:SetPoint("LEFT", 5, 0)
@@ -2077,8 +3207,8 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
         local function UpdatePlaceholder()
             ph:SetShown(not editbox:HasFocus() and editbox:GetText() == "")
         end
-        -- Exposed so a caller that puts something INSIDE the box (see
-        -- GUI:AddEditBoxIcon) can move the placeholder clear of it.
+
+
         editbox.Placeholder = ph
         editbox.UpdatePlaceholder = UpdatePlaceholder
         editbox:HookScript("OnTextChanged", UpdatePlaceholder)
@@ -2087,8 +3217,8 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
         UpdatePlaceholder()
     end
 
-    -- Refresh override indicators on show
-    frame:SetScript("OnShow", function()
+
+    local function RefreshDisplay()
         if dbTable and dbKey then
             editbox:SetText(dbTable[dbKey] or "")
         end
@@ -2096,12 +3226,24 @@ function GUI:CreateEditBox(parent, label, dbTable, dbKey, callback, width, place
             frame:UpdateOverrideIndicators(dbTable and dbTable[dbKey])
         end
         if editbox.UpdatePlaceholder then editbox.UpdatePlaceholder() end
-    end)
+    end
+    frame:SetScript("OnShow", RefreshDisplay)
 
-    -- Grey-when-disabled: the grey loop (RefreshChildStates) calls widget:SetEnabled,
-    -- but this frame had none, so a disabled group left the input full-bright AND
-    -- editable. Dim the whole widget + block editing, matching the other helpers.
+
+
+
+
+
+
+
+
+
+    frame.refreshValue = RefreshDisplay
+
+
+
     frame.SetEnabled = function(self, enabled)
+        self.dotLocked = not enabled
         self:SetAlpha(enabled and 1 or 0.4)
         editbox:SetEnabled(enabled)
         if enabled then
@@ -2134,32 +3276,49 @@ function GUI:AddEditBoxIcon(editbox, texture, size)
     return icon
 end
 
--- Stamp the shared Frame Level explanation onto a slider. One helper rather than the same
--- two strings at 21 call sites, and it keeps the wording in ONE place -- the old per-page
--- label went stale the moment the scale changed (it still read "0=Auto" afterwards).
--- Takes the CONTAINER that CreateSlider returns, which is what every call site has.
-function GUI:SetFrameLevelTooltip(container)
-    if not container then return end
-    container.tooltipText    = L["Frame Level"]
-    container.tooltipSubText = L["Higher numbers draw on top of lower ones. Every Frame Level in DandersFrames uses the same scale, counted up from the unit frame, so you can compare them directly."]
-    return container   -- chainable, so it wraps a CreateSlider call in place
+
+
+
+
+
+
+
+
+
+function GUI:FrameLevelTooltip()
+    return {
+        title = L["Frame Level"],
+        lines = { L["Higher numbers draw on top of lower ones. Every Frame Level in DandersFrames uses the same scale, counted up from the unit frame, so you can compare them directly."] },
+    }
 end
 
--- Dual-handle range slider: two draggable handles select a [lo, hi] sub-range of
--- [minRange, maxRange]. Self-contained — the caller anchors the returned track
--- frame and reads values via the onChange callback. (:GetValues() also exists and
--- completes the SetValues pair, but no current consumer polls it.) Drag is
--- tracked on the track's own OnUpdate (no dependence on parent scripts), and a
--- mouse-button check releases the drag even if the cursor leaves the handle.
--- opts:
---   width(336), accent({r,g,b}=theme), minRange, maxRange, lo, hi,
---   scaleLabels({...} optional tick labels), scaleMin/scaleMax (label scale,
---   default minRange/maxRange — lets ticks stay on a fixed scale while the
---   handle range changes), display(FontString updated each change),
---   formatRange(fn(lo,hi)->str), formatOne(fn(v)->str),
---   onChange(fn(lo,hi) — fired on user-driven changes only, not SetValues).
--- Methods on the returned frame: :SetRange(min,max), :SetValues(lo,hi),
--- :GetValues()->lo,hi.
+
+
+
+
+function GUI:SetFrameLevelTooltip(container)
+    if not container then return end
+    local spec = GUI:FrameLevelTooltip()
+    container.tooltipText    = spec.title
+    container.tooltipSubText = spec.lines[1]
+    return container
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateRangeSlider(parent, opts)
     opts = opts or {}
     local width = opts.width or 336
@@ -2294,37 +3453,84 @@ function GUI:CreateRangeSlider(parent, opts)
     return track
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local pickerGestureOpen = false
+local pickerCloseHooked = false
+
+
+
+
+
+
+
+local function ClosePickerGesture()
+    if not pickerGestureOpen then return end
+    pickerGestureOpen = false
+    local SU = DF.SettingsUndo
+    if SU then SU:EndGesture() end
+end
+
+
+
+
+local function EnsurePickerCloseHook()
+    if pickerCloseHooked then return end
+    pickerCloseHooked = true
+    ColorPickerFrame:HookScript("OnHide", ClosePickerGesture)
+end
+
 function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback, lightweightCallback, useLightweight)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(260, 28)
-    container.preferredHeight = GUI.RowHeight.colorpicker   -- factory-owned slot height (see GUI.RowHeight)
+    container.preferredHeight = GUI.RowHeight.colorpicker
     container.rowKind = "colorpicker"
     container.fixedRowHeight = true
     
-    -- Button - use relative anchoring so it resizes with container
+
     local btn = CreateFrame("Button", nil, container, "BackdropTemplate")
     btn:SetPoint("TOPLEFT", 0, 0)
     btn:SetPoint("TOPRIGHT", 0, 0)
     btn:SetHeight(SnapLen(btn, 24) or 24)
     CreateElementBackdrop(btn)
 
-    -- Label
+
     local txt = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     txt:SetPoint("LEFT", 8, 0)
     txt:SetText(label)
     txt:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Color swatch
+
     local swatch = btn:CreateTexture(nil, "OVERLAY")
     swatch:SetSize(40, 16)
     swatch:SetPoint("RIGHT", -6, 0)
     
-    -- Add override indicators if dbKey is provided (for auto profiles)
+
     if dbKey and type(dbKey) == "string" then
         local function onReset()
             if DF.AutoProfilesUI then
                 DF.AutoProfilesUI:ResetProfileSetting(dbKey)
-                -- Refresh to global value
+
                 local globalVal = DF.AutoProfilesUI:GetGlobalValue(dbKey)
                 if globalVal then
                     dbTable[dbKey].r = globalVal.r
@@ -2341,21 +3547,64 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
                 DF:UpdateAll()
             end
         end
-        AddOverrideIndicators(container, txt, dbKey, onReset, nil, nil, dbTable)
+        AddOverrideIndicators(GUI, container, txt, dbKey, onReset, nil, nil, dbTable)
     end
     
     local function UpdateSwatch()
         if dbTable and dbKey and dbTable[dbKey] then
             local c = dbTable[dbKey]
             swatch:SetColorTexture(c.r, c.g, c.b, c.a or 1)
-            -- Update override indicators
+
             if container.UpdateOverrideIndicators then
                 container:UpdateOverrideIndicators(c)
             end
         end
     end
-    container.UpdateSwatch = UpdateSwatch  -- Expose for reset
-    
+    container.UpdateSwatch = UpdateSwatch
+
+
+    container.refreshValue = UpdateSwatch
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function CopyColor(c)
+        local t = {}
+        for k, v in pairs(c) do t[k] = v end
+        return t
+    end
+    container.DotWrite = function(v)
+        if GUI:Call("interceptWrite", dbTable, dbKey, CopyColor(v)) then
+            UpdateSwatch()
+            return
+        end
+        local c = dbTable[dbKey]
+        if type(c) ~= "table" then
+            c = {}
+            dbTable[dbKey] = c
+        end
+        for k in pairs(c) do c[k] = nil end
+        for k, val in pairs(v) do c[k] = val end
+        GUI:Call("onSettingWritten", dbTable, dbKey, CopyColor(c), label, callback)
+        UpdateSwatch()
+        DF:UpdateAll()
+        if callback then callback() end
+        RefreshOwnerStates(parent)
+    end
+    container.DotAccepts = function(v) return type(v) == "table" and v.r ~= nil end
+    container.FormatDotValue = function(v)
+        if type(v) == "table" then return GUI.FormatColorValue(v) end
+    end
+
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
     end)
@@ -2363,9 +3612,8 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
         self:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1)
     end)
 
-    -- Tooltip: shared attach on the LABEL only. This factory carried none, across
-    -- 87 colour pickers. The btn keeps its own hover scripts untouched — the hit
-    -- frame is over the text, not the swatch.
+
+
     GUI:AttachTooltip(container, label, txt)
 
     btn:SetScript("OnClick", function()
@@ -2376,15 +3624,22 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
             dbTable[dbKey] = c
         end
         
-        -- Store original values for cancel
+
         local originalColor = {r = c.r, g = c.g, b = c.b, a = c.a or 1}
 
-        -- Blizzard's SetupColorPickerAndShow fires swatchFunc once DURING
-        -- setup (its SetColorRGB triggers OnColorSelect — the source comments
-        -- it). That spurious fire re-writes the unchanged colour and runs the
-        -- change callbacks on mere open: it commits per-element override flags
-        -- (Text Designer) and triggers a pointless full refresh. Suppress
-        -- callbacks until setup has returned.
+
+
+
+
+        EnsurePickerCloseHook()
+        local SU = DF.SettingsUndo
+
+
+
+
+
+
+
         local settingUp = true
         
         local info = {
@@ -2395,18 +3650,31 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
                 if hasAlpha and ColorPickerFrame.GetColorAlpha then
                     a = ColorPickerFrame:GetColorAlpha() or 1
                 end
+
+
+
+                if SU then SU:OnInterceptWrite(dbTable, dbKey, nil) end
                 dbTable[dbKey].r = r
                 dbTable[dbKey].g = g
                 dbTable[dbKey].b = b
                 dbTable[dbKey].a = a
-                
-                -- If editing a profile, also set the override
+
+
                 if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
                     DF.AutoProfilesUI:SetProfileSetting(dbKey, {r = r, g = g, b = b, a = a})
                 end
-                
+
+
+
+
+
+
+
+
+                if SU then SU:OnSettingWritten(dbTable, dbKey, dbTable[dbKey], label, callback) end
+
                 UpdateSwatch()
-                -- Use lightweight callback during dragging if available
+
                 if useLightweight and lightweightCallback then
                     lightweightCallback()
                 else
@@ -2420,9 +3688,13 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
                 if ColorPickerFrame.GetColorAlpha then
                     local a = ColorPickerFrame:GetColorAlpha()
                     if a then
+
+
+                        if SU then SU:OnInterceptWrite(dbTable, dbKey, nil) end
                         dbTable[dbKey].a = a
+                        if SU then SU:OnSettingWritten(dbTable, dbKey, dbTable[dbKey], label, callback) end
                         UpdateSwatch()
-                        -- Use lightweight callback during dragging if available
+
                         if useLightweight and lightweightCallback then
                             lightweightCallback()
                         else
@@ -2433,11 +3705,25 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
                 end
             end or nil,
             cancelFunc = function(restore)
-                -- Restore original color on cancel
+
+
+
+
+
+
+                if SU then SU:OnInterceptWrite(dbTable, dbKey, nil) end
                 dbTable[dbKey].r = originalColor.r
                 dbTable[dbKey].g = originalColor.g
                 dbTable[dbKey].b = originalColor.b
                 dbTable[dbKey].a = originalColor.a
+                if SU then SU:OnSettingWritten(dbTable, dbKey, dbTable[dbKey], label, callback) end
+
+
+
+
+
+
+                ClosePickerGesture()
                 UpdateSwatch()
                 DF:UpdateAll()
                 if callback then callback() end
@@ -2448,57 +3734,83 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
             opacity = hasAlpha and (c.a or 1) or nil,
         }
         
-        -- Hook the OK button to run full update when confirmed
-        if useLightweight and lightweightCallback then
-            -- We need to run full update when picker is closed via OK
-            -- Use a frame to detect when color picker closes
-            if not container.colorPickerWatcher then
-                container.colorPickerWatcher = CreateFrame("Frame")
-            end
-            container.colorPickerWatcher:SetScript("OnUpdate", function(self)
-                if not ColorPickerFrame:IsShown() then
-                    self:SetScript("OnUpdate", nil)
-                    -- Only run if color changed (not cancelled)
-                    local cur = dbTable[dbKey]
-                    if cur.r ~= originalColor.r or cur.g ~= originalColor.g or 
-                       cur.b ~= originalColor.b or cur.a ~= originalColor.a then
+
+
+
+
+
+
+
+
+
+
+        if not container.colorPickerWatcher then
+            container.colorPickerWatcher = CreateFrame("Frame")
+        end
+        container.colorPickerWatcher:SetScript("OnUpdate", function(self)
+            if not ColorPickerFrame:IsShown() then
+                self:SetScript("OnUpdate", nil)
+
+                local cur = dbTable[dbKey]
+                if cur.r ~= originalColor.r or cur.g ~= originalColor.g or 
+                   cur.b ~= originalColor.b or cur.a ~= originalColor.a then
+                    if useLightweight and lightweightCallback then
                         DF:UpdateAll()
                         if callback then callback() end
                     end
+                    RefreshOwnerStates(parent)
                 end
-            end)
-        end
+            end
+        end)
         
-        -- Attach default colour so the picker can offer a Default button
-        -- dbTable.__dfDefaults is set by callers (e.g. Aura Designer proxies) that
-        -- store their defaults outside DF.PartyDefaults / DF.RaidDefaults. Read via
-        -- rawget so proxies' __index doesn't see this lookup as a regular setting.
+
+
+
+
         local defaultVal = (dbTable and rawget(dbTable, "__dfDefaults") and dbTable.__dfDefaults[dbKey])
                         or (DF.PartyDefaults and DF.PartyDefaults[dbKey])
                         or (DF.RaidDefaults  and DF.RaidDefaults[dbKey])
-        -- Fallback: power bar colours use WoW's PowerBarColor table as their default
+
         if not defaultVal and PowerBarColor and dbKey then
             defaultVal = PowerBarColor[dbKey]
         end
         if defaultVal and type(defaultVal) == "table" and defaultVal.r then
             info.dfDefaultColor = {r = defaultVal.r or 1, g = defaultVal.g or 1, b = defaultVal.b or 1, a = defaultVal.a or 1}
-            -- Populate ElvUI's "Default" button (ColorPPDefault) so it enables and
-            -- pastes the DF setting default when the native Blizzard picker is shown
+
+
             local elvDefault = _G["ColorPPDefault"]
             if elvDefault then
                 elvDefault.colors = info.dfDefaultColor
             end
         end
 
-        -- Mark this as a DandersFrames color picker call
+
         GUI:MarkColorPickerCall()
         ColorPickerFrame:SetupColorPickerAndShow(info)
         settingUp = false
+
+
+
+
+
+
+
+
+
+
+
+
+        if SU then
+            ClosePickerGesture()
+            SU:BeginGesture()
+            pickerGestureOpen = true
+        end
     end)
     
     container.SetEnabled = function(self, enabled)
-        -- Dim the whole widget so the colour swatch greys even when it's a dark
-        -- colour (SetDesaturated alone is invisible on near-black swatches).
+
+
+        self.dotLocked = not enabled
         self:SetAlpha(enabled and 1 or 0.4)
         btn:SetEnabled(enabled)
         if enabled then
@@ -2513,7 +3825,7 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
     btn:SetScript("OnShow", UpdateSwatch)
     UpdateSwatch()
     
-    -- SEARCH: Register this setting
+
     if DF.Search and dbKey and type(dbKey) == "string" then
         container.searchEntry = DF.Search:RegisterColorPicker(label, dbKey, hasAlpha, nil, callback)
         DF.Search:LinkSourceWidget(container)
@@ -2522,34 +3834,73 @@ function GUI:CreateColorPicker(parent, label, dbTable, dbKey, hasAlpha, callback
     return container
 end
 
-function GUI:CreateOutlineDropdown(parent, label, dbTable, dbKey, callback, inheritKey)
-    local options = {
+
+local function OutlineNames()
+    return {
         NONE = L["None"],
         OUTLINE = L["Outline"],
         THICKOUTLINE = L["Thick Outline"],
         MONOCHROME = L["Monochrome"],
         ["MONOCHROME, OUTLINE"] = L["Monochrome Outline"],
         ["MONOCHROME, THICKOUTLINE"] = L["Monochrome Thick Outline"],
-        _order = OUTLINE_FLAG_ORDER,
     }
+end
+
+
+
+function GUI:OutlineName(stored)
+    return OutlineNames()[DF:OutlineFlag(stored)]
+end
+
+function GUI:CreateOutlineDropdown(parent, label, dbTable, dbKey, callback, inheritKey)
+    local options = OutlineNames()
+    options._order = OUTLINE_FLAG_ORDER
     local get = function() return DF:OutlineFlag(dbTable[dbKey] or (inheritKey and dbTable[inheritKey])) end
     local set = function(flag) dbTable[dbKey] = DF:ComposeOutline(flag, DF:OutlineHasShadow(dbTable[dbKey] or (inheritKey and dbTable[inheritKey]))) end
     return GUI:CreateDropdown(parent, label or L["Outline"], options, dbTable, dbKey, callback, get, set)
 end
 
--- ⚠ inheritKey mirrors CreateOutlineDropdown's 5th argument, and exists for the same
--- reason: an outline key may be deliberately UNSET so it falls through to a shared one
--- (afkIconTimerOutline -> statusIconFontOutline). Without it this widget reads
--- dbTable[dbKey] raw, so on an inheriting key it would:
---   * report UNCHECKED while the inherited outline actually carries a shadow, and
---   * on first tick, compose from OutlineFlag(nil) and PIN the outline to NONE --
---     silently discarding the inherited style rather than just adding a shadow.
--- Both halves must consult the fallback, exactly as the dropdown does.
+
+
+
+
+
+
+
+
 function GUI:CreateShadowCheckbox(parent, label, dbTable, dbKey, callback, inheritKey)
     local function effective() return dbTable[dbKey] or (inheritKey and dbTable[inheritKey]) end
     local get = function() return DF:OutlineHasShadow(effective()) end
-    local set = function(val) dbTable[dbKey] = DF:ComposeOutline(DF:OutlineFlag(effective()), val) end
-    return GUI:CreateCheckbox(parent, label or L["Shadow"], dbTable, dbKey, callback, get, set)
+    local function compose(val) return DF:ComposeOutline(DF:OutlineFlag(effective()), val) end
+    local set = function(val) dbTable[dbKey] = compose(val) end
+    return GUI:CreateCheckbox(parent, label or L["Shadow"], dbTable, dbKey, callback, get, set, nil,
+        { storedValue = compose })
+end
+
+
+
+
+
+
+
+
+
+function GUI:AnimationTypeNames()
+    return {
+        NONE = L["None"],
+        DF_PULSATE = L["DF Pulsate"],
+        DF_ORBIT = L["DF Chase"],
+        DF_DASH = L["DF Dash"],
+        DF_FLASH = L["DF Flash"],
+        DF_PIXEL = L["DF Pixel"],
+        DF_PROC = L["DF Proc"],
+        BLINK = L["Blink"],
+
+
+
+
+        MARCHING_ANTS = MarchingAnts_CreateAsChildOf and L["Marching Ants"] or nil,
+    }
 end
 
 function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
@@ -2559,7 +3910,7 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
     local lightUpdate  = opts.lightUpdate
     local lightColors  = opts.lightColors
     local typeLabel    = opts.typeLabel or L["Border Animation"]
-    local excludeTypes = opts.excludeTypes   -- optional set of animation-type keys to omit from the dropdown
+    local excludeTypes = opts.excludeTypes
     local hideExtra    = opts.hideExtra
     local onTypeChange = opts.onTypeChange or function() end
     local showPerfBanner = opts.perfBanner ~= false
@@ -2570,31 +3921,40 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
     local function extraOff() return (hideExtra and hideExtra()) or false end
     local function animOff()  return extraOff() or animType() == "NONE" end
 
-    -- Sets of effect types each tunable applies to (truthiness on a
-    -- string-keyed set). Mirrors the per-effect parameter map — keep in
-    -- sync with StartAnimation's branches in Frames/Border.lua.
-    -- DF_DASH: Frequency = march SPEED (0 = static dashed), Thickness = dash
-    -- thickness, Inset = dash inset.
-    local hasFrequency = { DF_PULSATE=1,
+
+
+
+
+
+
+
+
+
+    local hasFrequency = { DF_PULSATE=1, MARCHING_ANTS=1,
                            DF_DASH=1, BLINK=1, DF_ORBIT=1, DF_PROC=1, DF_FLASH=1, DF_PIXEL=1 }
     local hasParticles = { DF_ORBIT=1, DF_PIXEL=1 }
-    -- CORNERS_ONLY is hidden from the type dropdown below, but keep its param
-    -- entries so an indicator that still carries a saved CORNERS_ONLY value shows
-    -- the right controls.
-    local hasThickness = { CORNERS_ONLY=1, DF_DASH=1, BLINK=1, DF_PIXEL=1 }
-    -- Inset / Offset apply to every non-NONE effect EXCEPT DF_PULSATE (which
-    -- modulates the border's own edges and has no separate animRect).
-    local hasPositioning = { CORNERS_ONLY=1, DF_DASH=1, BLINK=1, DF_ORBIT=1, DF_PROC=1, DF_FLASH=1, DF_PIXEL=1 }
-    -- Scale slider = how big the effect draws. Sparkle size on DF Chase; on DF Proc and
-    -- DF Flash it multiplies how far the glow reaches past the border. That reach cannot
-    -- be a constant: both are a square glow texture stretched over the host, its bright
-    -- band is a soft gradient baked into the art (no line to pin), and frames come in
-    -- every shape — the value that hugs a 125x60 frame is wrong on a tall one. The
-    -- per-axis geometry puts the band's midline on the frame edge; Scale is the one knob
-    -- that moves the band in or out from there.
+
+
+
+    local hasThickness = { CORNERS_ONLY=1, DF_DASH=1, BLINK=1, DF_PIXEL=1, MARCHING_ANTS=1 }
+
+
+    local hasPositioning = { CORNERS_ONLY=1, DF_DASH=1, BLINK=1, DF_ORBIT=1, DF_PROC=1, DF_FLASH=1, DF_PIXEL=1,
+                             MARCHING_ANTS=1 }
+
+
+
+
+
+
+
     local hasScale     = { DF_ORBIT=1, DF_PROC=1, DF_FLASH=1 }
-    -- Length slider = bar length (DF Pixel's chasing bars).
+
     local hasLength    = { DF_PIXEL=1 }
+
+
+
+    local hasBlendMode = { DF_DASH=1, BLINK=1, DF_ORBIT=1, DF_PROC=1, DF_FLASH=1, DF_PIXEL=1 }
     local cornersOnly  = { CORNERS_ONLY=1 }
     local function hideUnless(set)
         return function()
@@ -2605,26 +3965,22 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
 
     local w = {}
 
-    -- All DF-owned border effects (no external glow library). The "DF " labels
-    -- are kept from when they sat alongside the retired LCG glows.
-    local animTypeOptions = {
-        NONE = L["None"],
-        DF_PULSATE = L["DF Pulsate"],
-        DF_ORBIT = L["DF Chase"],
-        DF_DASH = L["DF Dash"],
-        DF_FLASH = L["DF Flash"],
-        DF_PIXEL = L["DF Pixel"],
-        DF_PROC = L["DF Proc"],
-        BLINK = L["Blink"],
-        -- None first (the "off" option), then alphabetical by label. CORNERS_ONLY
-        -- is intentionally absent — it's kept in the engine (an existing saved
-        -- value still renders) but no longer offered as a pickable animation.
-        _order = { "NONE", "BLINK", "DF_ORBIT",
-                   "DF_DASH", "DF_FLASH", "DF_PIXEL", "DF_PROC", "DF_PULSATE" },
-    }
-    -- Optional caller filter: drop any excluded type from both the value map and
-    -- the display order (e.g. the Aura Designer border offers only the taint-safe,
-    -- overlay-recoverable animations — no LCG glows).
+
+
+
+    local animTypeOptions = GUI:AnimationTypeNames()
+
+
+    animTypeOptions._order = { "NONE", "BLINK", "DF_ORBIT",
+                               "DF_DASH", "DF_FLASH", "DF_PIXEL", "DF_PROC", "DF_PULSATE" }
+
+
+    if animTypeOptions.MARCHING_ANTS then
+        animTypeOptions._order[#animTypeOptions._order + 1] = "MARCHING_ANTS"
+    end
+
+
+
     if excludeTypes then
         for k in pairs(excludeTypes) do animTypeOptions[k] = nil end
         local filteredOrder = {}
@@ -2636,23 +3992,22 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
     w.animationType = group:AddWidget(GUI:CreateDropdown(parent, typeLabel,
         animTypeOptions,
         dbTable, animTypeKey, onTypeChange), 55)
-    -- Type dropdown respects only the extra gate (e.g. Show Border). With no
-    -- extra gate (Expiring override) it's always visible.
+
+
     w.animationType.hideOn = hideExtra or function() return false end
 
-    -- Perf warning: animations run an OnUpdate (or LCG internal animation)
-    -- per active border, which adds up in 20-30 player raids.
+
     if showPerfBanner then
-        -- staticHeight ONLY where the host reflows widget WIDTHS on every layout
-        -- pass — i.e. the Aura Designer indicator card (its parent carries
-        -- dfAD_ReflowWidgets). There a self-sizing banner feeds a SetHeight ->
-        -- OnSizeChanged -> relayout -> SetWidth loop that drops FPS, so we predict
-        -- a fixed height instead. On normal settings pages the host lays out once,
-        -- so the banner MUST self-size to its wrapped text: a fixed height
-        -- overflows (text spills past the box) on narrow windows until a manual
-        -- drag forces a relayout.
+
+
+
+
+
+
+
+
         local reflowingHost = parent and parent.dfAD_ReflowWidgets ~= nil
-        local perfBanner = GUI:CreateInfoBanner(parent, {
+        local perfBanner = GUI:CreateInfoBanner(parent, { dismissKey = "border_animation_perf",
             tone = "caution",
             text = L["Animations run per-border and may impact FPS in larger raids. Use sparingly on high-priority alerts."],
             staticHeight = reflowingHost or nil,
@@ -2662,25 +4017,24 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
         w.animationPerfBanner.hideOn = animOff
     end
 
-    -- Animation colour applies to every effect except DF_PULSATE (which
-    -- modulates the border's own edge alpha — no separate colour). lightColors
-    -- is threaded through so AD's proxy gets live preview while dragging.
+
+
+
     w.animationColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Animation Color"],
         dbTable, aKey("Color"), true, fullUpdate, lightColors, lightColors ~= nil), 35)
     w.animationColor.hideOn = function()
         return animOff() or animType() == "DF_PULSATE"
     end
 
-    -- Min 0: DF_DASH reads Frequency as march speed, so 0 = static dashed.
-    -- The LCG glows treat 0 as their default rate (clamped in StartAnimation),
-    -- and the OnUpdate effects fall back to a sensible default period at 0.
+
+
     w.animationFrequency = group:AddWidget(GUI:CreateSlider(parent, L["Animation Frequency"],
         0, 4, 0.05, dbTable, aKey("Frequency"),
         fullUpdate, lightUpdate, true), 55)
     w.animationFrequency.hideOn = hideUnless(hasFrequency)
-    -- ⚠ This slider genuinely means different things per effect (see the comment
-    -- above), which is exactly why it needs saying out loud — nobody discovers
-    -- "0 = hold still" by dragging.
+
+
+
     w.animationFrequency.tooltip = L["How fast the effect runs. On DF Dash this is how quickly the dashes march around the edge, and 0 holds them still. On the others it is the pulse rate, where 0 means the effect's own default speed."]
 
     w.animationParticles = group:AddWidget(GUI:CreateSlider(parent, L["Animation Particles"],
@@ -2705,9 +4059,9 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
         0.5, 3, 0.05, dbTable, aKey("Scale"),
         fullUpdate, lightUpdate, true), 55)
     w.animationScale.hideOn = hideUnless(hasScale)
-    -- Effect names go in as ARGUMENTS, not baked into the sentence: they are the
-    -- dropdown's own labels (localised in their own right), so a translator gets a
-    -- reorderable sentence and the tooltip always names what the dropdown shows.
+
+
+
     w.animationScale.tooltip = format(L["How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."],
         L["DF Chase"], L["DF Proc"], L["DF Flash"])
 
@@ -2727,32 +4081,52 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
         fullUpdate, lightUpdate, true), 55)
     w.animationOffsetY.hideOn = hideUnless(hasPositioning)
 
-    -- DF Flash / DF Proc: skip the one-shot intro burst (glow-only).
-    -- ☠ introInert SHOWS THE FORCED VALUE, NOT THE STORED ONE. The runtime pins
-    -- procStart = true (intro suppressed) on every row-mode button, so binding the
-    -- box to the saved key would render it greyed-UNCHECKED on any profile that
-    -- never turned it on — a greyed "off" sitting directly above a tooltip saying
-    -- the intro can never play. customGet returns the forced state so the two agree.
-    -- The key stays wired (override indicators, export) and customSet is deliberately
-    -- absent: the box is disabled below, so there is no write to redirect.
+
+
+
+
+
+
+
+
+
+    w.animationBlendMode = group:AddWidget(GUI:CreateDropdown(parent, L["Animation Blend Mode"],
+
+
+        { DEFAULT = L["Default"], BLEND = L["Blend"], ADD = L["Add"],
+          MOD = L["Modulate"], DISABLE = L["Disable"],
+          _order = { "DEFAULT", "BLEND", "ADD", "MOD", "DISABLE" } },
+        dbTable, aKey("BlendMode"), fullUpdate,
+
+
+
+        function() return dbTable[aKey("BlendMode")] or "DEFAULT" end,
+        function(v) dbTable[aKey("BlendMode")] = (v ~= "DEFAULT") and v or nil end), 55)
+    w.animationBlendMode.hideOn = hideUnless(hasBlendMode)
+    w.animationBlendMode.tooltip = L["How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."]
+
+
+
+
+
+
+
+
+
     local hideIntroGet = opts.introInert and function() return true end or nil
     w.animationHideIntro = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide Intro Flash"],
         dbTable, aKey("ProcStart"), fullUpdate, hideIntroGet), 30)
     w.animationHideIntro.hideOn = hideUnless({ DF_FLASH = 1, DF_PROC = 1 })
     w.animationHideIntro.tooltip = L["These effects open with a one-off burst before settling into their loop. Turn this on to skip the burst and go straight to the loop."]
-    -- introInert (aura-button border cards): the intro cannot fire on a pooled
-    -- container button — animation timelines advance while the button is hidden
-    -- and no OnShow script runs in the restricted subtree, so a build-time
-    -- one-shot is spent before the first aura ever shows. The runtime forces the
-    -- intro off for row-mode buttons (AuraContainer's ANIMATION FILTER), so this
-    -- checkbox is permanently greyed there and the tooltip explains why instead
-    -- of describing a burst the user will never see.
-    -- ☠ GREY DIRECTLY at build, not only via disableOn: the AD cards never run
-    -- the RefreshChildStates pass that applies disableOn predicates (the group
-    -- card's refreshStates comment documents this on purpose), so a
-    -- predicate-only grey renders enabled there — field-caught on the AD icon
-    -- card, 2026-08-29. disableOn stays as well, so a context that DOES apply
-    -- predicates cannot re-enable it.
+
+
+
+
+
+
+
+
+
     if opts.introInert then
         w.animationHideIntro.disableOn = function() return true end
         w.animationHideIntro:SetEnabled(false)
@@ -2766,6 +4140,115 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
     w.animationCornerLength.tooltip = L["How far the effect runs along each edge from the corner before stopping. Small values leave four short brackets instead of a full outline."]
 
     return w
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function BuildBorderShadowWidgets(group, dbTable, prefix, opts, hideOff)
+    local parent        = opts.parent
+    local fullUpdate    = opts.fullUpdate or function() end
+    local lightUpdate   = opts.lightUpdate
+    local refreshStates = opts.refreshStates
+
+    local function key(suffix) return prefix .. suffix end
+    local shadowOnKey = key("BorderShadowEnabled")
+    local w = {}
+
+
+
+
+
+    if not opts.noEnableToggle then
+        w.shadowEnabled = group:AddWidget(GUI:CreateCheckbox(parent, L["Border Shadow"], dbTable, shadowOnKey, function()
+            if refreshStates then refreshStates() end
+            fullUpdate()
+        end), 30)
+        w.shadowEnabled.hideOn = hideOff
+    end
+
+
+
+    local function shadowOff() return dbTable[shadowOnKey] == false end
+
+    w.shadowColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Shadow Color"],
+        dbTable, key("BorderShadowColor"), true, fullUpdate), 35)
+    w.shadowColor.hideOn = hideOff
+    w.shadowColor.disableOn = shadowOff
+    w.shadowSize = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Size"], 0, 10, 1,
+        dbTable, key("BorderShadowSize"), fullUpdate, lightUpdate, true), 55)
+    w.shadowSize.hideOn = hideOff
+    w.shadowSize.disableOn = shadowOff
+    w.shadowOffsetX = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Offset X"], -10, 10, 1,
+        dbTable, key("BorderShadowOffsetX"), fullUpdate, lightUpdate, true), 55)
+    w.shadowOffsetX.hideOn = hideOff
+    w.shadowOffsetX.disableOn = shadowOff
+    w.shadowOffsetY = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Offset Y"], -10, 10, 1,
+        dbTable, key("BorderShadowOffsetY"), fullUpdate, lightUpdate, true), 55)
+    w.shadowOffsetY.hideOn = hideOff
+    w.shadowOffsetY.disableOn = shadowOff
+
+    return w
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:BorderStyleOptions(includeGradient)
+    local L = DF.L
+    if includeGradient then
+        return { SOLID = L["Solid"], GRADIENT = L["Gradient"], TEXTURE = L["Texture"],
+                 _order = { "SOLID", "GRADIENT", "TEXTURE" } }
+    end
+    return { SOLID = L["Solid"], TEXTURE = L["Texture"], _order = { "SOLID", "TEXTURE" } }
+end
+
+
+
+
+
+
+function GUI:SeedBorderTexture(dbTable, prefix)
+    if type(dbTable) ~= "table" or type(prefix) ~= "string" then return end
+    if dbTable[prefix .. "BorderStyle"] ~= "TEXTURE" then return end
+    local list = DF.GetBorderList and DF:GetBorderList() or nil
+
+
+
+
+
+
+
+
+
+
+
+    local first = list and next(list)
+    local t = dbTable[prefix .. "BorderTexture"]
+    if first and (not t or t == "" or t == "SOLID" or not list[t]) then
+        dbTable[prefix .. "BorderTexture"] = first
+    end
 end
 
 function GUI:CreateBorderControls(group, dbTable, prefix, opts)
@@ -2784,33 +4267,31 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
 
     local function key(suffix) return prefix .. suffix end
     local showKey = key("ShowBorder")
-    -- The Show toggle only respects the parent-level hideWhen. Everything
-    -- else respects hideWhen OR the Show toggle being off.
-    --
-    -- hideOn predicates IGNORE the table arg LayoutChildren passes (which is
-    -- always `DF.db[GUI.SelectedMode]`) and read from the captured `dbTable`
-    -- instead.  For consumers whose dbTable == DF.db[mode] (Frame Border,
-    -- Defensive Icon, etc.) the two are identical so behaviour is unchanged.
-    -- For consumers with a different dbTable — notably Aura Designer's
-    -- per-aura proxy — this is the only way the visibility predicates see
-    -- the actual border state (e.g. proxy.BorderStyle, not the unrelated
-    -- DF.db.party.BorderStyle which doesn't exist).
+
+
+
+
+
+
+
+
+
+
+
     local function hideShow() return hideWhen and hideWhen(dbTable) or false end
-    -- Show Border OFF no longer HIDES the border controls — they stay visible and
-    -- GREY OUT (disableOn = borderOff, applied by the loop at the end of this
-    -- function) so the panel previews them. `hideOff` now means "hidden by the
-    -- parent/variant gate only" (whatever the consumer passes via hideWhen); the
-    -- name is kept so the existing `.hideOn = hideOff` references read unchanged.
+
+
+
     local function hideOff()  return hideShow() end
     local function borderOff() return dbTable[showKey] == false end
 
     local w = {}
 
-    -- opts.noShowToggle: suppress the built-in "Show Border" checkbox for
-    -- consumers that gate the whole border on an external toggle (e.g. the
-    -- Targeted Spells "Highlight Important Spells" master). With the checkbox
-    -- gone, showKey stays nil so hideOff() reduces to hideShow() — the toolkit
-    -- shows/hides purely on the external hideWhen.
+
+
+
+
+
     if not opts.noShowToggle then
         w.show = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Border"], dbTable, showKey, function()
             if refreshStates then refreshStates() end
@@ -2819,45 +4300,27 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.show.hideOn = hideShow
     end
 
-    -- Slider label reads "Border Thickness" (more meaningful than "Size") but
-    -- the underlying db key stays `<prefix>BorderSize` and spec.size in the
-    -- backend stays the same — purely a user-facing rename, no migration.
+
+
+
     w.size = group:AddWidget(GUI:CreateSlider(parent, L["Border Thickness"], sizeMin, sizeMax, sizeStep,
         dbTable, key("BorderSize"), fullUpdate, lightUpdate, true), 55)
     w.size.hideOn = hideOff
 
-    -- Gradient is a STYLE, not a separate toggle. When the consumer opts into
-    -- gradient via include.gradient, we expose GRADIENT as a third dropdown
-    -- option. Otherwise the dropdown is the original SOLID / TEXTURE pair.
-    local styleOptions = { SOLID = L["Solid"], TEXTURE = L["Texture"],
-        _order = { "SOLID", "TEXTURE" } }
-    if include.gradient then
-        styleOptions.GRADIENT = L["Gradient"]
-        -- Insert GRADIENT between SOLID and TEXTURE so the order reads
-        -- "simple colour → two colours → custom texture" in the dropdown.
-        styleOptions._order = { "SOLID", "GRADIENT", "TEXTURE" }
-    end
+    local styleOptions = GUI:BorderStyleOptions(include.gradient)
     w.style = group:AddWidget(GUI:CreateDropdown(parent, L["Border Style"],
         styleOptions, dbTable, key("BorderStyle"), function()
-            -- Match the frame border: pick the first LSM border when switching
-            -- to Texture without one configured.
-            if dbTable[key("BorderStyle")] == "TEXTURE" then
-                local list = DF.GetBorderList and DF:GetBorderList() or nil
-                local t = dbTable[key("BorderTexture")]
-                if list and (not t or t == "" or t == "SOLID") then
-                    dbTable[key("BorderTexture")] = next(list)
-                end
-            end
+            GUI:SeedBorderTexture(dbTable, prefix)
             if refreshStates then refreshStates() end
             fullUpdate()
         end), 55)
     w.style.hideOn = hideOff
 
-    -- isGradient is declared up here so the Style-dependent widget cluster
-    -- (Texture under TEXTURE style, gradient pickers under GRADIENT style)
-    -- can sit immediately below the Style dropdown — the consequence of the
-    -- user's style choice reads top-to-bottom without scrolling past
-    -- unrelated inset / offset / blend controls first.
+
+
+
+
+
     local function isGradient() return dbTable[key("BorderStyle")] == "GRADIENT" end
 
     w.texture = group:AddWidget(GUI:CreateDropdown(parent, L["Border Texture"],
@@ -2866,15 +4329,13 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         return hideOff() or dbTable[key("BorderStyle")] ~= "TEXTURE"
     end
 
-    -- Gradient pickers — only visible under Style = GRADIENT.  Grouped here
-    -- (between Texture and the Colour Source dropdown) so all style-dependent
-    -- widgets sit directly under the Style dropdown that controls them.
-    -- The standalone "Border Gradient" checkbox was removed when Style
-    -- absorbed it; Style is now the single source of truth so it's not
-    -- possible to pick "Solid + Class Color" then have a Gradient checkbox
-    -- stomp the class colour (the previous UX bug).  Legacy
-    -- `<prefix>BorderGradientEnabled = true` profiles are migrated to
-    -- `<prefix>BorderStyle = "GRADIENT"` on db load.
+
+
+
+
+
+
+
     if include.gradient then
         local function gradHide() return hideOff() or not isGradient() end
 
@@ -2890,12 +4351,12 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.gradientDirection.hideOn = gradHide
     end
 
-    -- Colour Source dropdown sits ABOVE the colour picker so the relationship
-    -- "source → resulting colour" reads top-to-bottom in the panel. The
-    -- options table is built dynamically: Static is always present; Class
-    -- and Role are added if the consumer opted in via the matching include.
-    -- Hidden in GRADIENT style — gradient owns its own colours, no resolver
-    -- chain applies (see Border:BuildSpec).
+
+
+
+
+
+
     local sourceKey = key("BorderColorSource")
     local hasSourceDropdown = include.classColor or include.roleColor
     if hasSourceDropdown then
@@ -2908,7 +4369,7 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
             sourceOptions.ROLE = L["Role"]
             sourceOptions._order[#sourceOptions._order + 1] = "ROLE"
         end
-        -- Default the source from the legacy boolean keys when first opened.
+
         if dbTable[sourceKey] == nil then
             if dbTable[key("BorderUseClassColor")]     then dbTable[sourceKey] = "CLASS"
             elseif dbTable[key("BorderUseRoleColor")]  then dbTable[sourceKey] = "ROLE"
@@ -2923,9 +4384,9 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.colorSource.tooltip = L["Where the border colour comes from. Static uses the colour below; Class and Role read it from the unit, so the border tells you who you are looking at without reading the name."]
     end
 
-    -- Static colour picker — only visible when source is STATIC (or when the
-    -- consumer didn't enable any resolver at all, so source doesn't exist).
-    -- Hidden in GRADIENT style (gradient uses its own start/end pickers).
+
+
+
     w.color = group:AddWidget(GUI:CreateColorPicker(parent, L["Border Color"], dbTable, key("BorderColor"),
         true, fullUpdate, lightColors, lightColors ~= nil), 35)
     w.color.hideOn = function()
@@ -2937,17 +4398,17 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         return false
     end
 
-    -- Unified Border Alpha slider — opt-in via include.alpha. Reads / writes
-    -- the SAME alpha component the colour picker exposes
-    -- (<prefix>BorderColor.a), so the slider is just a convenient handle for
-    -- the picker's alpha bar — no separate alpha key to migrate or keep in
-    -- sync. Visible in STATIC / CLASS / ROLE; hidden in GRADIENT (where the
-    -- two gradient pickers each carry their own alpha, and a single slider
-    -- has no obvious meaning).
+
+
+
+
+
+
+
     if include.alpha then
-        -- Ensure the underlying colour table has an alpha component so the
-        -- slider doesn't read nil on first open. The picker also seeds .a but
-        -- we don't depend on widget-creation order.
+
+
+
         local c = dbTable[key("BorderColor")]
         if type(c) ~= "table" then
             c = { r = 0, g = 0, b = 0, a = 1 }
@@ -2955,12 +4416,12 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         end
         if c.a == nil then c.a = 1 end
 
-        -- Read-time nil-guard: these closures fire on the slider's OnShow at
-        -- arbitrary later times (tab/page re-show, mode switch), NOT just at
-        -- creation. The seed above only guarantees the table exists NOW — a proxy
-        -- dbTable can resolve BorderColor to nil later (e.g. re-showing the AD page
-        -- for a mode whose config doesn't surface the key), so re-read and guard
-        -- each call instead of assuming the table is still there.
+
+
+
+
+
+
         w.alpha = group:AddWidget(GUI:CreateSlider(parent, L["Border Alpha"], 0, 1, 0.05,
             nil, nil, fullUpdate, lightColors or lightUpdate, true,
             function()
@@ -2978,9 +4439,9 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.inset = group:AddWidget(GUI:CreateSlider(parent, L["Border Inset"], -20, 20, 1,
             dbTable, key("BorderInset"), fullUpdate, lightUpdate, true), 55)
         w.inset.hideOn = hideOff
-        -- Thickness / Inset / Offset are three similar-sounding sliders that do
-        -- different things; the tooltip lives here because Inset is the one
-        -- nobody guesses.
+
+
+
         w.inset.tooltip = L["Pulls the border inward (positive) or pushes it outward (negative) from the edge. Thickness is how heavy the line is, Inset is how far in it sits, Offset slides the whole border sideways."]
     end
 
@@ -2991,13 +4452,11 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.offsetY = group:AddWidget(GUI:CreateSlider(parent, L["Border Offset Y"], offMin, offMax, offStep,
             dbTable, key("BorderOffsetY"), fullUpdate, lightUpdate, true), 55)
         w.offsetY.hideOn = hideOff
-        -- No tooltip on Offset X/Y, deliberately, and the same goes for every
-        -- other Offset slider in the addon (~60 of them): an offset is a well
-        -- understood control and a tooltip restating it is noise. Inset is the
-        -- one that needs explaining, so the Thickness / Inset / Offset
-        -- distinction is spelled out THERE, once. Krathe's call, 2026-07-27 —
-        -- these two briefly had tooltips and Border Shadow's offsets did not,
-        -- which is the inconsistency that prompted it.
+
+
+
+
+
     end
 
     if include.blendMode then
@@ -3008,43 +4467,22 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         w.blendMode.tooltip = L["How the border colour mixes with whatever is behind it. Blend is normal. Add brightens and is what makes a colour glow. Modulate darkens. Disable ignores opacity entirely and draws the colour flat."]
     end
 
-    if include.shadow then
-        local shadowOnKey = key("BorderShadowEnabled")
-        w.shadowEnabled = group:AddWidget(GUI:CreateCheckbox(parent, L["Border Shadow"], dbTable, shadowOnKey, function()
-            if refreshStates then refreshStates() end
-            fullUpdate()
-        end), 30)
-        w.shadowEnabled.hideOn = hideOff
-        -- Border Shadow OFF greys (not hides) its sub-controls — a nested boolean
-        -- toggle, same grey-everything rule. The end-of-function loop OR-composes
-        -- borderOff, so these also grey when Show Border is off.
-        local function shadowOff() return dbTable[shadowOnKey] == false end
 
-        w.shadowColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Shadow Color"],
-            dbTable, key("BorderShadowColor"), true, fullUpdate), 35)
-        w.shadowColor.hideOn = hideOff
-        w.shadowColor.disableOn = shadowOff
-        w.shadowSize = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Size"], 0, 10, 1,
-            dbTable, key("BorderShadowSize"), fullUpdate, lightUpdate, true), 55)
-        w.shadowSize.hideOn = hideOff
-        w.shadowSize.disableOn = shadowOff
-        w.shadowOffsetX = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Offset X"], -10, 10, 1,
-            dbTable, key("BorderShadowOffsetX"), fullUpdate, lightUpdate, true), 55)
-        w.shadowOffsetX.hideOn = hideOff
-        w.shadowOffsetX.disableOn = shadowOff
-        w.shadowOffsetY = group:AddWidget(GUI:CreateSlider(parent, L["Shadow Offset Y"], -10, 10, 1,
-            dbTable, key("BorderShadowOffsetY"), fullUpdate, lightUpdate, true), 55)
-        w.shadowOffsetY.hideOn = hideOff
-        w.shadowOffsetY.disableOn = shadowOff
+
+
+
+    if include.shadow then
+        local sw = BuildBorderShadowWidgets(group, dbTable, prefix, opts, hideOff)
+        for k, v in pairs(sw) do w[k] = v end
     end
 
-    -- ===== Animation (Stage 3) =====
-    -- include.animate drops the full Border Animation control set (Type
-    -- dropdown + per-effect tunables, each with a hideOn keyed to the effect
-    -- it applies to). Built from the shared GUI:CreateAnimationControls so the
-    -- base panel and AD's Expiring override never drift. The whole block folds
-    -- under Show Border via hideExtra = hideOff. Widget handles are merged back
-    -- onto `w` so existing references (w.animationType, …) are preserved.
+
+
+
+
+
+
+
     if include.animate then
         local aw = GUI:CreateAnimationControls(group, dbTable, key("BorderAnimation"), {
             parent       = parent,
@@ -3052,12 +4490,12 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
             lightUpdate  = lightUpdate,
             lightColors  = lightColors,
             typeLabel    = L["Border Animation"],
-            -- Optional caller filter, forwarded from the CreateBorderControls call
-            -- site (e.g. the Aura Designer border restricts to overlay-recoverable
-            -- animation types). nil for every other caller → full type list.
+
+
+
             excludeTypes = opts.animExcludeTypes,
-            -- Aura-button border cards grey the intro checkbox — see introInert
-            -- in CreateAnimationControls. nil everywhere else.
+
+
             introInert   = opts.animIntroInert,
             hideExtra    = hideOff,
             onTypeChange = function()
@@ -3068,47 +4506,47 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
         for k, v in pairs(aw) do w[k] = v end
     end
 
-    -- ===== Colour resolver toggles (Stage 2) =====
-    -- These flip BorderColor's source from the static picker to a per-unit /
-    -- per-aura / per-tick computation. BuildSpec applies them in priority
-    -- order (type > time > class > role > static) when the consumer passes
-    -- ctx to BuildSpec. The static colour picker still controls the fallback
-    -- (when ctx is missing or the resolver yields nil).
 
-    -- (Colour Source dropdown + Static colour picker + Alpha slider are wired
-    -- earlier, above the inset/offset/blendMode/gradient/shadow block, so the
-    -- relationship "source → colour" reads top-to-bottom in the panel.)
 
-    -- ☠ (Removed) the include.colorByTime and include.colorByType branches. No caller
-    -- passes either flag -- across all 18 CreateBorderControls call sites the include
-    -- tables only ever carry inset / offset / blendMode / gradient / shadow / alpha /
-    -- animate / classColor / roleColor. They are NOT the same story though, and the
-    -- difference matters if either is ever revived:
-    --
-    --   * COLOR BY TYPE IS A LIVE FEATURE, just not wired through this factory. The
-    --     key is seeded, read by Frames/Border.lua and Features/Auras.lua, carried in
-    --     profile export, and written by a real "Color by Dispel Type" checkbox --
-    --     hand-rolled on the Indicators page against debuffBorderColorByType. This
-    --     branch was a second, unused route to it, so removing it takes nothing away.
-    --
-    --   * COLOR BY TIME HAS NO WRITER AT ALL, and its read is unreachable for a
-    --     second reason too: Border.lua gates it on ctx.timeCurve, which NOTHING
-    --     passes, so Border:ResolveTimeColor cannot run either. ⚠ That resolver is
-    --     kept deliberately -- it is built on C_CurveUtil colour curves, which are
-    --     12.1-legal (same family as the pandemic regions), so it is a capability
-    --     nobody wired up rather than one the lockdown killed. Reviving it needs a
-    --     curve supplied through ctx, not a checkbox here.
 
-    -- Two independent greys, both composed on top of whatever disableOn a control
-    -- already carries (e.g. the shadow sub-controls), and both leaving the
-    -- variant hideOn untouched:
-    --   disableWhen — the CONSUMER's gate: the feature this border belongs to is
-    --     switched off. Applies to EVERY widget including the Show Border
-    --     checkbox, since with the feature off there is nothing for it to show.
-    --   borderOff   — Show Border itself is off. Applies to everything EXCEPT the
-    --     Show Border checkbox, which has to stay clickable to turn it back on.
-    -- RefreshChildStates applies disableOn to group children, and CreateCheckbox
-    -- auto-refreshes on toggle, so both greys update live.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     for k, widget in pairs(w) do
         if type(widget) == "table" and widget.SetEnabled then
             local prev = widget.disableOn
@@ -3116,6 +4554,43 @@ function GUI:CreateBorderControls(group, dbTable, prefix, opts)
             widget.disableOn = function(d)
                 if disableWhen and disableWhen(dbTable) then return true end
                 if not isShow and borderOff() then return true end
+                return (prev and prev(d)) or false
+            end
+        end
+    end
+
+    return w
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:CreateBorderShadowControls(group, dbTable, prefix, opts)
+    opts = opts or {}
+    local hideWhen    = opts.hideWhen
+    local disableWhen = opts.disableWhen
+
+
+
+    local function hideOff() return hideWhen and hideWhen(dbTable) or false end
+
+    local w = BuildBorderShadowWidgets(group, dbTable, prefix, opts, hideOff)
+
+
+
+    for _, widget in pairs(w) do
+        if type(widget) == "table" and widget.SetEnabled then
+            local prev = widget.disableOn
+            widget.disableOn = function(d)
+                if disableWhen and disableWhen(dbTable) then return true end
                 return (prev and prev(d)) or false
             end
         end
@@ -3138,7 +4613,7 @@ function GUI:CreateTextControls(group, dbTable, prefix, opts)
     local function key(suffix) return prefix .. suffix end
     local widgets = {}
 
-    -- Apply the shared page gates to a widget, composing with any the widget factory set.
+
     local function gate(w)
         if opts.disableOn then
             local prev = w.disableOn
@@ -3167,8 +4642,8 @@ function GUI:CreateTextControls(group, dbTable, prefix, opts)
             TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
         }
         widgets.anchor = gate(group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], anchorOptions, dbTable, key("Anchor"), onChange), 55))
-        -- Anchor vs Justify is the pair people get wrong: one places the text,
-        -- the other arranges it within its own box. Both say so, from their side.
+
+
         widgets.anchor.tooltip = L["Which part of the element the text is pinned to. Offset X and Y then nudge it from there."]
     end
 
@@ -3177,10 +4652,10 @@ function GUI:CreateTextControls(group, dbTable, prefix, opts)
         widgets.offsetY = gate(group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], offMin, offMax, 1, dbTable, key("Y"), nil, onDrag, true), 55))
     end
 
-    -- Justify is OPT-IN (include.justify = true). It's redundant with Anchor for short
-    -- single-token text on a small icon (duration/stacks) and boxing to justify TRUNCATES
-    -- wide text like "59m" — so the aura pages don't expose it. The DF.TextStyle engine
-    -- still honors JustifyH/JustifyV keys for a future wide/fixed-region consumer.
+
+
+
+
     if include.justify then
         local justifyHOptions = { [""] = L["Default"], LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
         local justifyVOptions = { [""] = L["Default"], TOP = L["Top"], MIDDLE = L["Middle"], BOTTOM = L["Bottom"] }

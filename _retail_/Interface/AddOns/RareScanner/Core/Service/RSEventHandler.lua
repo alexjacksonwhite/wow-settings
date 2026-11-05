@@ -22,6 +22,8 @@ local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RareScannerBlizzardMapProvider
 local RSMacro = private.ImportLib("RareScannerMacro")
+local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -46,6 +48,7 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 	
 	local unitType, _, _, _, _, entityID = strsplit("-", unitGuid)
 	if (unitType == "Creature" or unitType == "Vehicle") then
+		RSTelemetry.OnCreatureSeen(unitGuid)
 		local npcID = entityID and tonumber(entityID) or nil
 		
 		-- Ignore if friendly
@@ -69,15 +72,34 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 			local x, y = RSNpcDB.GetBestInternalNpcCoordinates(npcID, mapID)
 			rareScannerButton:SimulateRareFound(npcID, unitGuid, nameplateUnitName, x, y, RSConstants.NPC_VIGNETTE, trackingSystem)
 		end
-	elseif (unitType == "Object") then
+	elseif (unitType == "Object" or unitType == "GameObject") then
 		local containerID = entityID and tonumber(entityID) or nil
+		if (not containerID) then
+			return
+		end
+
 		local containerName = UnitName(unitID)
 		local containerDbName = RSContainerDB.GetContainerName(containerID)
 		-- If the container didn't have a vignette this is the last chance to get the name
-		if (RSContainerDB.GetInternalContainerInfo(containerID) and (containerDbName or (not issecretvalue(containerName) and containerDbName ~= containerName))) then
-			if (containerName) then
-				RSContainerDB.SetContainerName(containerName)
+		if (containerName and not issecretvalue(containerName) and containerName ~= UNKNOWNOBJECT and containerDbName ~= containerName) then
+			RSContainerDB.SetContainerName(containerID, containerName)
+		end
+		
+		-- If it's a supported container and not completed/opened
+		if (RSGeneralDB.GetAlreadyFoundEntity(containerID, RSConstants.CONTAINER_VIGNETTE) or RSContainerDB.GetInternalContainerInfo(containerID)) then
+			-- Don't trigger if it's already opened and user ignores completed entities
+			if (RSConfigDB.IsIgnoringCompletedEntities() and RSContainerDB.IsContainerOpened(containerID)) then
+				return
 			end
+			
+			local mapID = C_Map.GetBestMapForUnit("player")
+			if (not mapID) then
+				return
+			end
+			
+			local x, y = RSContainerDB.GetBestInternalContainerCoordinates(containerID, mapID)
+			local finalContainerName = (containerName and not issecretvalue(containerName) and containerName ~= UNKNOWNOBJECT) and containerName or containerDbName or AL["CONTAINER"]
+			rareScannerButton:SimulateRareFound(containerID, unitGuid, finalContainerName, x, y, RSConstants.CONTAINER_VIGNETTE, trackingSystem)
 		end
 	end
 end
@@ -180,6 +202,23 @@ local function OnPartyKill(attackerUnitguid, targetGUID)
 end
 
 ---============================================================================
+-- Event: UNIT_DIED
+-- Fired in Retail when any unit dies
+---============================================================================
+
+local function OnUnitDied(unitGUID)
+	if (issecretvalue(unitGUID) or not unitGUID) then
+		return
+	end
+
+	local npcID = C_CreatureInfo.GetCreatureID(unitGUID)
+	if (npcID) then
+		RSTelemetry.OnEntityDied(npcID, unitGUID)
+	end
+end
+
+
+---============================================================================
 -- Event: PLAYER_TARGET_CHANGED
 -- Fired when changing the target
 ---============================================================================
@@ -204,6 +243,24 @@ local function OnPlayerTargetChanged(rareScannerButton)
 				end
 			end
 		end
+	end
+end
+
+---============================================================================
+-- Event: PLAYER_SOFT_INTERACT_CHANGED
+-- Fired when soft interact unit changes
+---============================================================================
+
+local function OnPlayerSoftInteractChanged(rareScannerButton)
+	if (not RSConfigDB.IsScanningSoftInteract()) then
+		return
+	end
+
+	local unitExists = UnitExists("softinteract")
+	local unitIsPlayer = UnitIsUnit("player", "softinteract")
+	local unitIsDead = UnitIsDead("softinteract")
+	if (not issecretvalue(unitExists) and unitExists and not issecretvalue(unitIsPlayer) and not unitIsPlayer and not issecretvalue(unitIsDead) and not unitIsDead) then
+		HandleEntityWithoutVignette(rareScannerButton, "softinteract", RSConstants.TRACKING_SYSTEM.SOFT_INTERACT)
 	end
 end
 
@@ -637,7 +694,51 @@ local function OnPlayerLogin(rareScannerButton)
 	-- Init macro
 	RSMacro.CreateMacro()
 	
+	-- Apply Soft Interact CVars if enabled
+	if (RSConfigDB.IsScanningSoftInteract()) then
+		RSEventHandler.UpdateSoftInteractCVars(true)
+	end
+	
 	rareScannerButton:UnregisterEvent("PLAYER_LOGIN")
+end
+
+function RSEventHandler.UpdateSoftInteractCVars(enable)
+	if (enable) then
+		-- Save original CVars if not already saved
+		if (not RSConfigDB.GetOriginalSoftInteractCVars()) then
+			local originalCVars = {
+				softTargetInteract = C_CVar.GetCVar("softTargetInteract"),
+				SoftTargetInteractArc = C_CVar.GetCVar("SoftTargetInteractArc"),
+				SoftTargetInteractRange = C_CVar.GetCVar("SoftTargetInteractRange"),
+			}
+
+			RSConfigDB.SetOriginalSoftInteractCVars(originalCVars)
+		end
+
+		C_CVar.SetCVar("softTargetInteract", "3")
+		C_CVar.SetCVar("SoftTargetInteractArc", "2")
+		C_CVar.SetCVar("SoftTargetInteractRange", "30")
+	else
+		-- Restore original CVars if previously saved
+		local originalCVars = RSConfigDB.GetOriginalSoftInteractCVars()
+		if (originalCVars and type(originalCVars) == "table") then
+			if (originalCVars.softTargetInteract) then
+				C_CVar.SetCVar("softTargetInteract", originalCVars.softTargetInteract)
+			end
+
+			if (originalCVars.SoftTargetInteractArc) then
+				C_CVar.SetCVar("SoftTargetInteractArc", originalCVars.SoftTargetInteractArc)
+			end
+
+			if (originalCVars.SoftTargetInteractRange) then
+				C_CVar.SetCVar("SoftTargetInteractRange", originalCVars.SoftTargetInteractRange)
+			end
+
+			RSConfigDB.SetOriginalSoftInteractCVars(false)
+		else
+			C_CVar.SetCVar("softTargetInteract", "0")
+		end
+	end
 end
 
 ---============================================================================
@@ -681,6 +782,18 @@ end
 ---============================================================================
 
 local function OnPlayerEnteringWorld(rareScannerButton)
+	-- Ensure Soft Interact CVars are active if the option is enabled by default
+	if (RSConfigDB.IsScanningSoftInteract()) then
+		RSEventHandler.UpdateSoftInteractCVars(true)
+	end
+
+	-- Start or stop class skills minimap tracking depending on user option
+	if (RSConfigDB.IsScanningClassSkills()) then
+		RSMinimapTracking.Start()
+	else
+		RSMinimapTracking.Stop()
+	end
+
 	if (not RSConfigDB.IsAutohidingInIntances()) then
 		return
 	end
@@ -853,6 +966,8 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnPlayerRegenEnabled(rareScannerButton)
 	elseif (event == "PLAYER_TARGET_CHANGED") then
 		OnPlayerTargetChanged(rareScannerButton)
+	elseif (event == "PLAYER_SOFT_INTERACT_CHANGED") then
+		OnPlayerSoftInteractChanged(rareScannerButton)
 	elseif (event == "LOOT_OPENED") then
 		OnLootOpened()
 	elseif (event == "CHAT_MSG_MONSTER_YELL") then
@@ -891,17 +1006,29 @@ local function HandleEvent(rareScannerButton, event, ...)
 	elseif (event == "HOUSE_DECOR_ADDED_TO_CHEST") then
 		OnHouseDecorAddedToChest(...)
 	elseif (event == "PLAYER_ENTERING_WORLD") then
+		local _, isReloadingUi = ...
+		RSTelemetry.OnZoneChanged(isReloadingUi)
 		OnPlayerEnteringWorld(rareScannerButton)
 	elseif (event == "PLAYER_STARTED_MOVING") then
 		OnPlayerStartedMoving()
 	elseif (event == "PLAYER_STOPPED_MOVING") then
 		OnPlayerStopsMoving()
 	elseif (event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS") then
+		if (event == "ZONE_CHANGED_NEW_AREA") then
+			RSTelemetry.OnZoneChanged(false)
+		end
 		RSMacro.UpdateMacro(true)
 	elseif (event == "DISPLAY_EVENT_TOASTS") then
 		OnDisplayEventToasts(rareScannerButton)
 	elseif (event == "PARTY_KILL") then
 		OnPartyKill(...)
+	elseif (event == "UNIT_DIED") then
+		local unitGUID = ...
+		OnUnitDied(unitGUID)
+	elseif (event == "GROUP_ROSTER_UPDATE") then
+		RSTelemetry.OnGroupRosterUpdate()
+	elseif (event == "PLAYER_LOGOUT") then
+		RSTelemetry.OnLogout()
 	elseif (event == "UNIT_AURA") then
 		local unitTarget, updateInfo = ...
 		local cleanUpdateInfo = scrubsecretvalues(updateInfo)
@@ -911,8 +1038,26 @@ local function HandleEvent(rareScannerButton, event, ...)
 	end
 end
 
+local scannerButton
+
+--- Registers or unregisters what the telemetry needs, depending on the option of the player
+function RSEventHandler.RefreshTelemetry()
+	if (RSConfigDB.IsTelemetryEnabled()) then
+		scannerButton:RegisterEvent("UNIT_DIED")
+		scannerButton:RegisterEvent("GROUP_ROSTER_UPDATE")
+		scannerButton:RegisterEvent("PLAYER_LOGOUT")
+		RSTelemetry.InitializeComm()
+	else
+		scannerButton:UnregisterEvent("UNIT_DIED")
+		scannerButton:UnregisterEvent("GROUP_ROSTER_UPDATE")
+		scannerButton:UnregisterEvent("PLAYER_LOGOUT")
+		RSTelemetry.DisableComm()
+	end
+end
+
 function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	RareScanner = addon
+	scannerButton = rareScannerButton
 	rareScannerButton:RegisterEvent("PLAYER_LOGIN")
 	rareScannerButton:RegisterEvent("VIGNETTE_MINIMAP_UPDATED")
 	rareScannerButton:RegisterEvent("VIGNETTES_UPDATED")
@@ -920,6 +1065,7 @@ function RSEventHandler.RegisterEvents(rareScannerButton, addon)
 	rareScannerButton:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 	rareScannerButton:RegisterEvent("PLAYER_REGEN_ENABLED")
 	rareScannerButton:RegisterEvent("PLAYER_TARGET_CHANGED")
+	rareScannerButton:RegisterEvent("PLAYER_SOFT_INTERACT_CHANGED")
 	rareScannerButton:RegisterEvent("LOOT_OPENED")
 	rareScannerButton:RegisterEvent("CINEMATIC_START")
 	rareScannerButton:RegisterEvent("CINEMATIC_STOP")

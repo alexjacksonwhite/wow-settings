@@ -8,6 +8,7 @@ local LibTSMSystem = select(2, ...).LibTSMSystem
 local CraftingOperation = LibTSMSystem:Init("CraftingOperation")
 local Util = LibTSMSystem:Include("Operation.Util")
 local EnumType = LibTSMSystem:From("LibTSMUtil"):Include("BaseType.EnumType")
+local Range = LibTSMSystem:From("LibTSMUtil"):IncludeClassType("Range")
 local Operation = LibTSMSystem:From("LibTSMTypes"):Include("Operation")
 local CustomString = LibTSMSystem:From("LibTSMTypes"):Include("CustomString")
 local private = {}
@@ -19,8 +20,15 @@ CraftingOperation.ERROR = EnumType.New("CRAFTING_OPERATION_ERROR", {
 	MAX_RESTOCK_INVALID_RANGE = EnumType.NewValue(),
 })
 local OPERATION_TYPE = "Crafting"
+local RESTOCK_VALUE_RANGE = Range.StaticStartEnd(0, 50000)
 local MIN_RESTOCK_VALUE = 0
-local MAX_RESTOCK_VALUE = 2000
+local MAX_RESTOCK_VALUE = 50000
+
+---@class CraftingOperationSettings: OperationSettings
+---@field minRestock string
+---@field maxRestock string
+---@field minProfit string
+---@field craftPriceMethod string
 
 
 
@@ -30,7 +38,7 @@ local MAX_RESTOCK_VALUE = 2000
 
 ---Loads the Crafting operation code.
 ---@param localizedName string The localized operation type name
----@param validateCraftPriceMethodFunc fun(value: string, operationName: string): string Function which validates a craft price method value
+---@param validateCraftPriceMethodFunc fun(value: string, operationName: string): boolean Function which validates a craft price method value
 function CraftingOperation.Load(localizedName, validateCraftPriceMethodFunc)
 	local operationType = Operation.NewType(OPERATION_TYPE, localizedName, 1)
 		:AddCustomStringSetting("minRestock", "10")
@@ -39,38 +47,44 @@ function CraftingOperation.Load(localizedName, validateCraftPriceMethodFunc)
 		:AddCustomStringSetting("craftPriceMethod", "")
 	Operation.RegisterType(operationType)
 	for _, operationName in Operation.Iterator(OPERATION_TYPE) do
-		local operation = Operation.GetSettings(OPERATION_TYPE, operationName)
+		local operation = CraftingOperation.GetSettings(operationName)
 		if operation.craftPriceMethod ~= "" and not validateCraftPriceMethodFunc(operation.craftPriceMethod, operationName) then
 			operation.craftPriceMethod = ""
 		end
 	end
 end
 
----Returns whether or not the item has a Crafting operation.
----@param itemString string The item string
----@return boolean
-function CraftingOperation.HasOperation(itemString)
-	return Util.GetFirstOperationByItem(OPERATION_TYPE, itemString) and true or false
+---Gets the settings for a given operation.
+---@param operationName string The operation name
+---@return CraftingOperationSettings
+function CraftingOperation.GetSettings(operationName)
+	return Operation.GetSettings(OPERATION_TYPE, operationName) --[[@as CraftingOperationSettings]]
 end
 
----Gets the valid restock range.
----@return number minValue
----@return number maxValue
-function CraftingOperation.GetRestockRange()
-	return MIN_RESTOCK_VALUE, MAX_RESTOCK_VALUE
+---Gets the name of the first operation for a given item.
+---@param itemString string The itemString
+---@return string? name
+function CraftingOperation.GetFirstOperationNameByItem(itemString)
+	local _, name = private.GetByItem(itemString)
+	return name
+end
+
+---Gets the valid restock value range.
+---@return Range
+function CraftingOperation.GetRestockValueRange()
+	return RESTOCK_VALUE_RANGE
 end
 
 ---Returns whether or not the crafting operation applied to an item is valid.
 ---@param itemString string The item string
----@return boolean isValid
----@return string? operationName
----@return EnumValue? errType
----@return string? errArg
----@return string? errArg2
+---@return (true isValid, string operationName)
+---|       (false, nil)
+---|       (false, string, EnumValue errType, string errArg)
+---|       (false, string, EnumValue errType, number errArg, number errArg2)
 function CraftingOperation.IsValid(itemString)
-	local operationSettings, operationName = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings, operationName = private.GetByItem(itemString)
 	if not operationSettings then
-		return false, operationName
+		return false, nil
 	end
 	local minRestock, maxRestock, errType, errArg = nil, nil, nil, nil
 	minRestock, errType, errArg = private.GetMinRestock(operationSettings, itemString)
@@ -90,10 +104,10 @@ end
 
 ---Gets the restock quantity for an item.
 ---@param itemString string The item string
----@param haveQuantity haveQuantity How many of the item the player already has
+---@param haveQuantity number How many of the item the player already has
 ---@return number
 function CraftingOperation.GetRestockQuantity(itemString, haveQuantity)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetByItem(itemString)
 	if not operationSettings then
 		return 0
 	end
@@ -118,7 +132,7 @@ end
 ---@return boolean hasMinProfit
 ---@return number? minProfit
 function CraftingOperation.GetMinProfit(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetByItem(itemString)
 	if not operationSettings then
 		return false
 	end
@@ -129,20 +143,12 @@ function CraftingOperation.GetMinProfit(itemString)
 	return true, value
 end
 
----Gets the crafted item value for an item.
+---Gets the crafted item value method for an item.
 ---@param itemString string The item string
----@return boolean hasCraftPriceMethod
----@return number? value
-function CraftingOperation.GetCraftedItemValue(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
-	if not operationSettings then
-		return false
-	end
-	if operationSettings.craftPriceMethod == "" then
-		return false
-	end
-	local value = CustomString.GetValue(operationSettings.craftPriceMethod, itemString)
-	return true, value
+---@return string?
+function CraftingOperation.GetCraftPriceMethod(itemString)
+	local operationSettings = private.GetByItem(itemString)
+	return operationSettings and operationSettings.craftPriceMethod ~= "" and operationSettings.craftPriceMethod or nil
 end
 
 
@@ -151,6 +157,12 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+function private.GetByItem(itemString)
+	local settings, name = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	return settings --[[@as CraftingOperationSettings?]], name
+end
+
+---@param operationSettings CraftingOperationSettings
 function private.GetMinRestock(operationSettings, itemString)
 	local minRestock = CustomString.GetValue(operationSettings.minRestock, itemString, true)
 	if not minRestock then
@@ -161,6 +173,7 @@ function private.GetMinRestock(operationSettings, itemString)
 	return minRestock
 end
 
+---@param operationSettings CraftingOperationSettings
 function private.GetMaxRestock(operationSettings, itemString)
 	local maxRestock = CustomString.GetValue(operationSettings.maxRestock, itemString, true)
 	if not maxRestock then

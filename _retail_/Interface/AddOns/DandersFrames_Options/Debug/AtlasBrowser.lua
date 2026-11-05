@@ -1,28 +1,28 @@
--- Atlas Icon Browser for DandersFrames
--- Opens with /df debug atlas or /dfatlas (dev builds only)
 
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 
 local atlasFrame = nil
 local ICONS_PER_ROW = 12
 local ICON_SIZE = 32
 local ICON_PADDING = 4
-local PAGE_SIZE = 120  -- 10 rows of 12
+local PAGE_SIZE = 120
 
--- Validated atlas icons that are known to exist in modern WoW
+
 local ATLAS_LIST = {
-    -- Checkmarks and confirmations
+
     "common-icon-checkmark",
     "common-icon-checkmark-yellow",
     "common-icon-redx",
     
-    -- Navigation arrows
+
     "common-icon-backarrow",
     "common-icon-forwardarrow",
     "common-icon-undo",
@@ -30,24 +30,24 @@ local ATLAS_LIST = {
     "common-icon-rotateleft",
     "common-icon-rotateright",
     
-    -- Dropdown arrows
+
     "common-dropdown-icon-up",
     "common-dropdown-icon-down",
     
-    -- Search
+
     "common-search-magnifyingglass",
     
-    -- Zoom
+
     "common-icon-zoomin",
     "common-icon-zoomout",
     
-    -- Bags
+
     "bags-icon-addslots",
     "bags-greenarrow",
     "bags-redarrow",
     "bags-newitem",
     
-    -- Ping markers
+
     "ping_marker_star",
     "ping_marker_warning",
     "ping_marker_assist",
@@ -55,7 +55,7 @@ local ATLAS_LIST = {
     "ping_marker_onmyway",
     "ping_marker_threat",
     
-    -- Group finder / roles
+
     "groupfinder-icon-class-healer",
     "groupfinder-icon-class-tank",
     "groupfinder-icon-class-dps",
@@ -66,54 +66,54 @@ local ATLAS_LIST = {
     "UI-LFG-RoleIcon-Healer",
     "UI-LFG-RoleIcon-DPS",
     
-    -- Voice chat
+
     "voicechat-icon-mic",
     "voicechat-icon-mic-mute",
     "voicechat-icon-speaker",
     "voicechat-icon-speaker-mute",
     
-    -- Collections
+
     "collections-icon-favorites",
     "Favorites-Star",
     
-    -- Transmog
+
     "transmog-icon-hidden",
     "transmog-icon-remove",
     
-    -- Professions
+
     "Professions-Icon-Lock",
     
-    -- Edit mode
+
     "editmode-up",
     "editmode-down",
     
-    -- Garrison
+
     "Garr_Building-Plus",
     
-    -- Communities
+
     "communities-icon-addgroupplus",
     "communities-icon-searchmagnifyingglass",
     
-    -- Chat
+
     "chatframe-button-icon-voicechat",
     
-    -- Social
+
     "socialqueuing-icon-group",
     "socialqueuing-icon-eye",
     
-    -- Calendar
+
     "Calendar_EventIcon_PVP01",
     "Calendar_EventIcon_Raid01",
     "Calendar_EventIcon_Dungeon01",
     
-    -- Quest
+
     "QuestNormal",
     "QuestRepeatableTurnin",
     "QuestLegendaryTurnin",
     "QuestBonusObjective",
     "QuestDaily",
     
-    -- Minimap tracking
+
     "Minimap_tracking_mailbox",
     "Minimap_tracking_banker",
     "Minimap_tracking_auctioneer",
@@ -122,12 +122,12 @@ local ATLAS_LIST = {
     "Minimap_tracking_repair",
     "Minimap_tracking_battlemaster",
     
-    -- HUD elements
+
     "UI-HUD-ActionBar-IconFrame-AddRow",
     "UI-HUD-ActionBar-PageDownArrow",
     "UI-HUD-ActionBar-PageUpArrow",
     
-    -- Target markers (raid icons)
+
     "Raid-Icon-Star",
     "Raid-Icon-Circle",
     "Raid-Icon-Diamond",
@@ -137,12 +137,12 @@ local ATLAS_LIST = {
     "Raid-Icon-Cross",
     "Raid-Icon-Skull",
     
-    -- Pet battle
+
     "petbattle-health",
     "petbattle-speed", 
     "petbattle-attack",
     
-    -- Misc UI
+
     "GM_ChatIcon",
     "services-icon-warning",
     "services-icon-info",
@@ -150,79 +150,79 @@ local ATLAS_LIST = {
     "Newplayertutorial-icon-mouse-rightbutton",
     "NPE_ExclamationPoint",
     
-    -- Coins
+
     "nameplates-icon-elite-gold",
     "nameplates-icon-elite-silver",
     
-    -- Death
+
     "poi-graveyard-neutral",
     
-    -- Level up
+
     "levelup-icon-bag",
     
-    -- Auction house
+
     "auctionhouse-icon-bid",
     "auctionhouse-icon-buyout",
     "auctionhouse-icon-favorite",
     
-    -- Close/X buttons
+
     "common-icon-redx",
     
-    -- Difficulty icons
+
     "UI-HUD-Minimap-GuildBanner-Up",
     "UI-HUD-Minimap-GuildBanner-Down",
     
-    -- Copy-like icons (document/page)
+
     "poi-workorders",
     "questlog-icon-lore",
     "QuestSharing-QuestLog-Active",
     "QuestSharing-QuestLog-ButtonIcon",
     
-    -- Settings/gear
+
     "options-icon",
     "mechagon-projects",
     
-    -- Plus/Add
+
     "communities-icon-addchannelplus",
     "Garr_Building-Plus",
     "communities-icon-addgroupplus",
     
-    -- Minus/Remove
+
     "communities-icon-redx",
     
-    -- Info
+
     "QuestTurnin",
     "QuestBang",
     
-    -- Lock
+
     "Professions-Icon-Lock",
     "transmog-icon-locked",
     
-    -- Eye/View
+
     "socialqueuing-icon-eye",
     "groupfinder-eye-flipbook",
     
-    -- Refresh
+
     "UI-RefreshButton",
     
-    -- Star/Favorite
+
     "loottoast-star-normal",
     "bags-icon-star",
     
-    -- Warning/Alert
+
     "services-icon-warning",
     "Ping_Marker_Warning",
     
-    -- Question mark
+
     "QuestRepeatableTurnin",
     
-    -- Checkboxes
+
     "common-checkbox-unchecked",
     "common-checkbox-checked",
     "common-checkbox-checked-disabled",
     "common-checkbox-unchecked-disabled",
     
-    -- Radio buttons  
+
     "common-radiobutton-unchecked",
     "common-radiobutton-checked",
 }
@@ -233,18 +233,18 @@ local filteredList = {}
 local validatedAtlases = {}
 local searchText = ""
 
--- Validate which atlases actually exist
+
 local function ValidateAtlases()
     validatedAtlases = {}
     for _, atlasName in ipairs(ATLAS_LIST) do
-        -- Try to get atlas info - if it exists, the info won't be nil
+
         local info = C_Texture.GetAtlasInfo(atlasName)
         if info then
             table.insert(validatedAtlases, atlasName)
         end
     end
     
-    -- Remove duplicates
+
     local seen = {}
     local unique = {}
     for _, atlas in ipairs(validatedAtlases) do
@@ -280,10 +280,10 @@ local function UpdateDisplay()
     totalPages = math.max(1, math.ceil(#filteredList / PAGE_SIZE))
     currentPage = math.min(currentPage, totalPages)
     
-    -- Update page label
+
     atlasFrame.pageLabel:SetText(string.format("Page %d / %d (%d icons)", currentPage, totalPages, #filteredList))
     
-    -- Hide ALL icons first and clear their textures
+
     for i, icon in ipairs(atlasFrame.icons) do
         icon:Hide()
         icon.texture:SetTexture(nil)
@@ -291,7 +291,7 @@ local function UpdateDisplay()
         icon.atlasName = nil
     end
     
-    -- Show current page's icons
+
     local startIdx = (currentPage - 1) * PAGE_SIZE + 1
     local endIdx = math.min(startIdx + PAGE_SIZE - 1, #filteredList)
     
@@ -308,7 +308,7 @@ local function UpdateDisplay()
         end
     end
     
-    -- Update button states
+
     atlasFrame.prevBtn:SetEnabled(currentPage > 1)
     atlasFrame.nextBtn:SetEnabled(currentPage < totalPages)
     
@@ -326,7 +326,7 @@ local function UpdateDisplay()
 end
 
 local function CreateAtlasBrowser()
-    -- Validate atlases on first open
+
     if #validatedAtlases == 0 then
         ValidateAtlases()
     end
@@ -342,7 +342,7 @@ local function CreateAtlasBrowser()
         return
     end
     
-    -- Colors
+
     local C_BG = {r = 0.12, g = 0.12, b = 0.14}
     local C_ELEMENT = {r = 0.18, g = 0.18, b = 0.20}
     local C_BORDER = {r = 0.25, g = 0.25, b = 0.25}
@@ -365,7 +365,7 @@ local function CreateAtlasBrowser()
     atlasFrame:EnableMouse(true)
     atlasFrame:SetClampedToScreen(true)
     
-    -- Header
+
     local header = CreateFrame("Frame", nil, atlasFrame)
     header:SetHeight(30)
     header:SetPoint("TOPLEFT", 0, 0)
@@ -380,7 +380,7 @@ local function CreateAtlasBrowser()
     title:SetText("Atlas Icon Browser")
     title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Close button
+
     local closeBtn = CreateFrame("Button", nil, header)
     closeBtn:SetSize(20, 20)
     closeBtn:SetPoint("RIGHT", -5, 0)
@@ -391,7 +391,7 @@ local function CreateAtlasBrowser()
     closeBtn:SetScript("OnEnter", function(self) self:GetFontString():SetTextColor(1, 0.3, 0.3) end)
     closeBtn:SetScript("OnLeave", function(self) self:GetFontString():SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b) end)
     
-    -- Search box
+
     local searchFrame = CreateFrame("Frame", nil, atlasFrame, "BackdropTemplate")
     searchFrame:SetSize(200, 24)
     searchFrame:SetPoint("TOPLEFT", 10, -35)
@@ -419,12 +419,12 @@ local function CreateAtlasBrowser()
     end)
     atlasFrame.searchBox = searchBox
     
-    -- Page label
+
     atlasFrame.pageLabel = atlasFrame:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     atlasFrame.pageLabel:SetPoint("TOP", 0, -40)
     atlasFrame.pageLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Prev/Next buttons
+
     local function CreateNavButton(text, xOffset)
         local btn = CreateFrame("Button", nil, atlasFrame, "BackdropTemplate")
         btn:SetSize(60, 22)
@@ -468,12 +468,12 @@ local function CreateAtlasBrowser()
         end
     end)
     
-    -- Icon container
+
     local iconContainer = CreateFrame("Frame", nil, atlasFrame)
     iconContainer:SetPoint("TOPLEFT", 15, -65)
     iconContainer:SetPoint("BOTTOMRIGHT", -15, 40)
     
-    -- Create icon buttons
+
     atlasFrame.icons = {}
     for i = 1, PAGE_SIZE do
         local row = math.floor((i - 1) / ICONS_PER_ROW)
@@ -507,7 +507,7 @@ local function CreateAtlasBrowser()
         end)
         icon:SetScript("OnClick", function(self)
             if self.atlasName then
-                -- Show copy popup
+
                 if not atlasFrame.copyPopup then
                     local popup = CreateFrame("Frame", nil, atlasFrame, "BackdropTemplate")
                     popup:SetSize(300, 70)
@@ -566,7 +566,7 @@ local function CreateAtlasBrowser()
         atlasFrame.icons[i] = icon
     end
     
-    -- Instructions
+
     local instructions = atlasFrame:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     instructions:SetPoint("BOTTOM", 0, 12)
     instructions:SetText("Hover for name • Click to copy • Search to filter")
@@ -575,14 +575,14 @@ local function CreateAtlasBrowser()
     UpdateDisplay()
 end
 
--- Slash command
+
 DF:RegisterDebugSlash("DFATLAS", "Atlas texture browser", true, "/dfatlas")
 SlashCmdList["DFATLAS"] = function()
     CreateAtlasBrowser()
 end
 
--- (Removed) The same dispatcher monkey-patch MemoryTest.lua carried under its
--- former name PerformanceTest.lua, on a
--- PLAYER_LOGIN + 2s timer, to make "/df atlas" work. It wrapped the dispatcher and
--- so ran ahead of every routing rule inside it. "/df debug atlas" comes from the
--- RegisterDebugSlash entry above. ☠ Never wrap the dispatcher.
+
+
+
+
+

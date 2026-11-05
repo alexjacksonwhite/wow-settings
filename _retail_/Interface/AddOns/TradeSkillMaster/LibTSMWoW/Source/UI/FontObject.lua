@@ -22,7 +22,8 @@ FontObject.ALPHABET = ALPHABET
 local TYPE = EnumType.New("FONT_TYPE", {
 	BODY_REGULAR = EnumType.NewValue(),
 	BODY_MEDIUM = EnumType.NewValue(),
-	BODY_BOLD = EnumType.NewValue(),
+	BODY_SEMIBOLD = EnumType.NewValue(),
+	BODY_EXTRABOLD = EnumType.NewValue(),
 	ITEM = EnumType.NewValue(),
 	TABLE = EnumType.NewValue(),
 })
@@ -54,7 +55,7 @@ local DEFAULT_FONT_PATH = {
 -- ============================================================================
 
 ---Loads font path data.
----@param overrides table<EnumValue,table<EnumValue,string>> Overrides by alphabet and type
+---@param overrides table<EnumValue,table<EnumValue,string?>> Overrides by alphabet and type
 function FontObject.__static.LoadPaths(overrides)
 	private.alphabet = ALPHABET_LOOKUP[GetLocale()]
 	assert(private.alphabet)
@@ -75,14 +76,14 @@ function FontObject.__static.LoadPaths(overrides)
 	end
 end
 
----Create an font object from a path and height.
+---Create a font object from a path and height.
 ---@param fontType EnumValue The font type (FontObject.TYPE)
 ---@param size number The size of the font in pixels
 ---@param lineHeight number The height of each line of text in pixels
 ---@param flags? 'OUTLINE'|'THICK'|'MONOCHROME' A set of flags
 ---@return FontObject
 function FontObject.__static.New(fontType, size, lineHeight, flags)
-	assert(EnumType.IsValue(fontType, TYPE))
+	assert(TYPE:HasValue(fontType))
 	local path = private.paths[fontType]
 	assert(path and type(size) == "number" and type(lineHeight) == "number" and (flags == nil or type(flags) == "string"))
 	return FontObject(path, size, lineHeight, flags or "")
@@ -91,7 +92,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function FontObject.__private:__init(path, size, lineHeight, flags)
@@ -128,6 +129,7 @@ end
 
 ---Gets the spacing of the font.
 ---@return number
+---@diagnostic disable-next-line: duplicate-set-field
 function FontObject:GetSpacing()
 	assert(self._lineHeight >= self._size)
 	return self._lineHeight - self._size

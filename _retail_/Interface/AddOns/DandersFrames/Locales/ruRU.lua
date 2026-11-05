@@ -252,10 +252,8 @@ L["3. Click %sGeneral%s at the top"] = "3. Нажмите %sОбщие%s све�
 L["4. Scroll down to %sDisabled Blizzard Frames%s"] = "4. Прокрутите вниз до %sОтключенные рамки Blizzard%s"
 L["5. Under %sGroup Units%s, uncheck %sParty%s and %sRaid%s"] = "5. В разделе %sГруппы%s снимите галочки с %sГруппа%s и %sРейд%s"
 L["6. Click the reload button when prompted"] = "6. Нажмите кнопку перезагрузки при появлении запроса"
---[[Translation missing --]]
---[[ L["A bar that drains as it expires"] = "A bar that drains as it expires"--]] 
---[[Translation missing --]]
---[[ L["A condition group is empty and is being ignored."] = "A condition group is empty and is being ignored."--]] 
+L["A bar that drains as it expires"] = "Полоса, которая убывает по мере истечения времени"
+L["A condition group is empty and is being ignored."] = "Группа условий пуста и игнорируется."
 L[ [=[A few things to know:
 
 - Party only — raid frames aren't supported.
@@ -269,21 +267,15 @@ L[ [=[A few things to know:
 ]=]
 L["A layout with this name already exists in %s"] = "Макет с таким названием уже существует в %s"
 L["A newer version is available (%s). Get it on CurseForge."] = "Доступна более новая версия (%s). Скачайте её на CurseForge."
---[[Translation missing --]]
---[[ L["A page in this category has an overridden setting."] = "A page in this category has an overridden setting."--]] 
+L["A page in this category has an overridden setting."] = "У страницы в этой категории есть переопределенный параметр."
 L["a placed indicator to remove it from the frame"] = "размещенный индикатор, чтобы удалить его из рамки"
 L["a placed indicator to reposition it on the frame"] = "размещенный индикатор, чтобы изменить его положение"
 L["A profile with this name already exists"] = "Профиль с таким названием уже существует"
---[[Translation missing --]]
---[[ L["A resurrection is being cast on this player."] = "A resurrection is being cast on this player."--]] 
---[[Translation missing --]]
---[[ L["A row of icons that arranges itself as auras come and go."] = "A row of icons that arranges itself as auras come and go."--]] 
---[[Translation missing --]]
---[[ L["A short guide to filters and the displays that use them."] = "A short guide to filters and the displays that use them."--]] 
---[[Translation missing --]]
---[[ L["A small coloured square"] = "A small coloured square"--]] 
---[[Translation missing --]]
---[[ L["A small marker on the corner of the icon. It survives being shrunk better than a colour change, and it does not compete with the dispel border."] = "A small marker on the corner of the icon. It survives being shrunk better than a colour change, and it does not compete with the dispel border."--]] 
+L["A resurrection is being cast on this player."] = "Этого игрока сейчас воскрешают."
+L["A row of icons that arranges itself as auras come and go."] = "Ряд иконок, который автоматически перестраивается при появлении и исчезновении аур."
+L["A short guide to filters and the displays that use them."] = "Краткое руководство по фильтрам и отображениям, которые их используют."
+L["A small coloured square"] = "Маленький цветной квадрат"
+L["A small marker on the corner of the icon. It survives being shrunk better than a colour change, and it does not compete with the dispel border."] = "Маленький маркер в углу иконки. При уменьшении масштаба он виден лучше, чем изменение цвета, и не перекрывает рамку рассеивания."
 L["A to Z"] = "От А до Я"
 L[ [=[A WoW API change prevents addons from detecting which party or raid member an enemy is targeting. Group-frame Targeted Spells can no longer function and has been disabled.
 
@@ -298,8 +290,7 @@ L["Absorb Amount"] = "Объем поглощения"
 L["Absorb Shield"] = "Щит поглощения"
 L["Absorbs"] = "Поглощение"
 L["Accept from"] = "Принимать от"
---[[Translation missing --]]
---[[ L["Accepted Text"] = "Accepted Text"--]] 
+L["Accepted Text"] = "Принятый текст"
 L["Actions"] = "Действия"
 L["active"] = "активен"
 L["Active"] = "Активен"
@@ -311,184 +302,122 @@ L["Actually, disable it"] = "На самом деле, отключить"
 L["Add"] = "Добавить"
 L["Add #showtooltip"] = "Добавить #showtooltip"
 L["Add /stopcasting"] = "Добавить /stopcasting"
---[[Translation missing --]]
---[[ L["ADD A DEBUFF GROUP"] = "ADD A DEBUFF GROUP"--]] 
---[[Translation missing --]]
---[[ L["ADD A LAYOUT GROUP"] = "ADD A LAYOUT GROUP"--]] 
+L["ADD A DEBUFF GROUP"] = "ДОБАВИТЬ ГРУППУ ОТРИЦАТЕЛЬНЫХ ЭФФЕКТОВ"
+L["ADD A LAYOUT GROUP"] = "ДОБАВИТЬ ГРУППУ МАКЕТА"
 L["Add a nickname"] = "Добавить имя персонажа"
---[[Translation missing --]]
---[[ L["ADD AN INDICATOR"] = "ADD AN INDICATOR"--]] 
---[[Translation missing --]]
---[[ L["Add aura"] = "Add aura"--]] 
---[[Translation missing --]]
---[[ L["Add Color Stop"] = "Add Color Stop"--]] 
---[[Translation missing --]]
---[[ L["Add Filter"] = "Add Filter"--]] 
+L["ADD AN INDICATOR"] = "ДОБАВИТЬ ИНДИКАТОР"
+L["Add aura"] = "Добавить ауру"
+L["Add Color Stop"] = "Добавить цветовую контрольную точку"
+L["Add Filter"] = "Добавить фильтр"
 L["Add from"] = "Добавить из"
---[[Translation missing --]]
---[[ L["Add from Database"] = "Add from Database"--]] 
+L["Add from Database"] = "Добавить из базы данных"
 L["Add from:"] = "Добавить из:"
 L["Add Group"] = "Добавить группу"
 L["Add Item"] = "Добавить предмет"
 L["Add Layout"] = "Добавить макет"
 L["Add New Binding"] = "Добавить новую привязку"
---[[Translation missing --]]
---[[ L["Add Nickname"] = "Add Nickname"--]] 
+L["Add Nickname"] = "Добавить имя"
 L["Add Offline Player"] = "Добавить игрока не в сети"
 L[ [=[Add players from the roster
 or use quick add buttons]=] ] = "Добавьте игроков из списка состава или используйте кнопки быстрого добавления"
 L[ [=[Add players from the roster
 or use quick add buttons]=] ] = "Добавьте игроков из списка состава или используйте кнопки быстрого добавления"
 L["Add Text Element"] = "Добавить текстовый элемент"
---[[Translation missing --]]
---[[ L["Add Trigger"] = "Add Trigger"--]] 
+L["Add Trigger"] = "Добавить триггер"
 L["Added"] = "Добавить"
---[[Translation missing --]]
---[[ L["Added #%d as an unknown spell ID — name and icon will show if the ID is valid."] = "Added #%d as an unknown spell ID — name and icon will show if the ID is valid."--]] 
---[[Translation missing --]]
---[[ L["Added %s."] = "Added %s."--]] 
+L["Added #%d as an unknown spell ID — name and icon will show if the ID is valid."] = "Добавлен неизвестный ID заклинания #%d - название и иконка отобразятся, если этот ID существует."
+L["Added %s."] = "Добавлено: %s."
 L["Additive (ADD)"] = "Аддитивное (ADD)"
 L["Addon Language"] = "Язык аддона"
 L["Addon nicknames conflict"] = "Обнаружен конфликт никнеймов в аддоне"
---[[Translation missing --]]
---[[ L["Adjust For Frame Border"] = "Adjust For Frame Border"--]] 
---[[Translation missing --]]
---[[ L["ADVANCED"] = "ADVANCED"--]] 
+L["Adjust For Frame Border"] = "Корректировать по рамке фрейма"
+L["ADVANCED"] = "ДОПОЛНИТЕЛЬНО"
 L["Advanced"] = "Расширенные"
 L["Affected Elements"] = "Затронутые элементы"
 L["AFK"] = "АФК"
 L["AFK Icon"] = "Иконка АФК"
---[[Translation missing --]]
---[[ L["Aggro"] = "Aggro"--]] 
---[[Translation missing --]]
---[[ L["AGGRO"] = "AGGRO"--]] 
---[[Translation missing --]]
---[[ L["Aggro Flag"] = "Aggro Flag"--]] 
+L["Aggro"] = "Аггро"
+L["AGGRO"] = "АГГРО"
+L["Aggro Flag"] = "Флаг аггро"
 L["Aggro Highlight"] = "Подсветка угрозы"
 L["Aggro Settings"] = "Настройки угрозы"
---[[Translation missing --]]
---[[ L["Alert Below (%)"] = "Alert Below (%)"--]] 
---[[Translation missing --]]
---[[ L["Alert Below (seconds)"] = "Alert Below (seconds)"--]] 
+L["Alert Below (%)"] = "Оповещение при уровне ниже (%)"
+L["Alert Below (seconds)"] = "Оповещение при остатке менее (сек.)"
 L["Alert if anyone is missing the buff"] = "Оповещать, если баф отсутствует на ком-либо"
 L["Alert only if nobody has the buff"] = "Оповещать, только если бафа нет ни на ком"
---[[Translation missing --]]
---[[ L["Alert Text"] = "Alert Text"--]] 
+L["Alert Text"] = "Текст оповещения"
 L["Alert When Expiring"] = "Оповещать об истечении"
---[[Translation missing --]]
---[[ L["Alignment"] = "Alignment"--]] 
+L["Alignment"] = "Выравнивание"
 L["All"] = "Все"
---[[Translation missing --]]
---[[ L["All %s movers are turned off under DandersFrames in /mover config."] = "All %s movers are turned off under DandersFrames in /mover config."--]] 
+L["All %s movers are turned off under DandersFrames in /mover config."] = "Все элементы перемещения %s отключены в настройках DandersFrames по команде /mover."
 L["ALL (AND)"] = "ВСЕ (И)"
 L["All Buffs"] = "Все бафы"
---[[Translation missing --]]
---[[ L["All buffs"] = "All buffs"--]] 
---[[Translation missing --]]
---[[ L["All Categories"] = "All Categories"--]] 
---[[Translation missing --]]
---[[ L["All Classes"] = "All Classes"--]] 
+L["All buffs"] = "Все положительные эффекты"
+L["All Categories"] = "Все категории"
+L["All Classes"] = "Все классы"
 L["All Debuffs"] = "Все дебаффы"
 L["All Dispellable"] = "Все рассеиваемые"
---[[Translation missing --]]
---[[ L["All Frames"] = "All Frames"--]] 
---[[Translation missing --]]
---[[ L["All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."] = "All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."--]] 
---[[Translation missing --]]
---[[ L["All Incoming"] = "All Incoming"--]] 
---[[Translation missing --]]
---[[ L["All macros already imported."] = "All macros already imported."--]] 
---[[Translation missing --]]
---[[ L["All nicknames"] = "All nicknames"--]] 
+L["All Frames"] = "Все фреймы"
+L["All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."] = "Режим «Все фреймы» выдвигает на передний план каждый фрейм игрока/цели, пока на него наведен курсор мыши, делая всю группу удобной для чтения и кликов."
+L["All Incoming"] = "Все входящие"
+L["All macros already imported."] = "Все макросы уже импортированы."
+L["All nicknames"] = "Все имена"
 L["All players in a unified grid. Sorting applies raid-wide."] = "Все игроки в единой сетке. Сортировка применяется ко всему рейду."
 L["ALL triggers must be active"] = "ДОЛЖНЫ быть активны ВСЕ триггеры"
 L["Alpha"] = "Прозрачность"
 L["Alphabetical"] = "По алфавиту"
 L["Alphabetical (within class/role)"] = "По алфавиту (внутри класса/роли)"
---[[Translation missing --]]
---[[ L["Already added."] = "Already added."--]] 
---[[Translation missing --]]
---[[ L["Already in this filter."] = "Already in this filter."--]] 
---[[Translation missing --]]
---[[ L["Already tracked in Any Buff."] = "Already tracked in Any Buff."--]] 
---[[Translation missing --]]
---[[ L["Already tracked in My Buffs."] = "Already tracked in My Buffs."--]] 
---[[Translation missing --]]
---[[ L["Also make this unit your target when you click-cast on it. Overrides the global 'Target unit when click-casting' setting."] = "Also make this unit your target when you click-cast on it. Overrides the global 'Target unit when click-casting' setting."--]] 
---[[Translation missing --]]
---[[ L["Also used by: %s"] = "Also used by: %s"--]] 
+L["Already added."] = "Уже добавлено."
+L["Already in this filter."] = "Уже есть в этом фильтре."
+L["Already tracked in Any Buff."] = "Уже отслеживается во «Всех эффектах»."
+L["Already tracked in My Buffs."] = "Уже отслеживается в «Моих эффектах»."
+L["Also make this unit your target when you click-cast on it. Overrides the global 'Target unit when click-casting' setting."] = "Также выбирать этого персонажа в цель при применении заклинания по клику. Переопределяет глобальный параметр 'Выбирать цель при клик-касте'."
+L["Also used by: %s"] = "Также используется: %s"
 L["Always"] = "Всегда"
 L["Always First"] = "Всегда первый"
 L["Always Green"] = "Всегда зеленый"
 L["Always Last"] = "Всегда последний"
---[[Translation missing --]]
---[[ L["Ambience"] = "Ambience"--]] 
---[[Translation missing --]]
---[[ L["An icon, square or bar, wherever you put it"] = "An icon, square or bar, wherever you put it"--]] 
+L["Ambience"] = "Окружение"
+L["An icon, square or bar, wherever you put it"] = "Иконка, квадрат или полоса, где бы вы их ни разместили"
 L["an indicator on the frame to expand its settings"] = "индикатор на рамке, чтобы развернуть его настройки"
 L["Anchor"] = "Привязка"
 L["Anchor Point"] = "Точка привязки"
 L["Anchor Position"] = "Позиция привязки"
 L["Anchor To"] = "Привязать к"
---[[Translation missing --]]
---[[ L["Anchor To Frames"] = "Anchor To Frames"--]] 
---[[Translation missing --]]
---[[ L["Anchor To Party Frames"] = "Anchor To Party Frames"--]] 
---[[Translation missing --]]
---[[ L["Anchor To Raid Frames"] = "Anchor To Raid Frames"--]] 
---[[Translation missing --]]
---[[ L["AND"] = "AND"--]] 
---[[Translation missing --]]
---[[ L["and"] = "and"--]] 
---[[Translation missing --]]
---[[ L["Angle  <name>"] = "Angle  <name>"--]] 
---[[Translation missing --]]
---[[ L["Animate Health"] = "Animate Health"--]] 
---[[Translation missing --]]
---[[ L["Animate Targeted List"] = "Animate Targeted List"--]] 
+L["Anchor To Frames"] = "Привязать к фреймам"
+L["Anchor To Party Frames"] = "Привязать к фреймам группы"
+L["Anchor To Raid Frames"] = "Привязать к фреймам рейда"
+L["AND"] = "И"
+L["and"] = "и"
+L["Angle  <name>"] = "Угол  <имя>"
+L["Animate Health"] = "Анимация здоровья"
+L["Animate Targeted List"] = "Анимация списка целей"
 L["Animated Border"] = "Анимированная рамка"
---[[Translation missing --]]
---[[ L["Animation Color"] = "Animation Color"--]] 
---[[Translation missing --]]
---[[ L["Animation Colour"] = "Animation Colour"--]] 
---[[Translation missing --]]
---[[ L["Animation Frequency"] = "Animation Frequency"--]] 
---[[Translation missing --]]
---[[ L["Animation Inset"] = "Animation Inset"--]] 
---[[Translation missing --]]
---[[ L["Animation Length"] = "Animation Length"--]] 
---[[Translation missing --]]
---[[ L["Animation Offset X"] = "Animation Offset X"--]] 
---[[Translation missing --]]
---[[ L["Animation Offset Y"] = "Animation Offset Y"--]] 
---[[Translation missing --]]
---[[ L["Animation Particles"] = "Animation Particles"--]] 
---[[Translation missing --]]
---[[ L["Animation Scale"] = "Animation Scale"--]] 
---[[Translation missing --]]
---[[ L["Animation Thickness"] = "Animation Thickness"--]] 
---[[Translation missing --]]
---[[ L["Animations run per-border and may impact FPS in larger raids. Use sparingly on high-priority alerts."] = "Animations run per-border and may impact FPS in larger raids. Use sparingly on high-priority alerts."--]] 
+L["Animation Color"] = "Цвет анимации"
+L["Animation Colour"] = "Цвет анимации"
+L["Animation Frequency"] = "Частота анимации"
+L["Animation Inset"] = "Внутрь от границы (смещение анимации)"
+L["Animation Length"] = "Длина анимации"
+L["Animation Offset X"] = "Смещение анимации по X"
+L["Animation Offset Y"] = "Смещение анимации по Y"
+L["Animation Particles"] = "Частицы анимации"
+L["Animation Scale"] = "Масштаб анимации"
+L["Animation Thickness"] = "Толщина анимации"
+L["Animations run per-border and may impact FPS in larger raids. Use sparingly on high-priority alerts."] = "Анимация запускается для каждой рамки отдельно и может снизить FPS в больших рейдах. Используйте ее умеренно и только для приоритетных оповещений."
 L["ANY (OR)"] = "ЛЮБОЙ (ИЛИ)"
---[[Translation missing --]]
---[[ L["Any Buff"] = "Any Buff"--]] 
---[[Translation missing --]]
---[[ L["Any buff in the spell database, from any caster — including your own."] = "Any buff in the spell database, from any caster — including your own."--]] 
---[[Translation missing --]]
---[[ L["Any debuff that can be dispelled, regardless of whether you can dispel it."] = "Any debuff that can be dispelled, regardless of whether you can dispel it."--]] 
---[[Translation missing --]]
---[[ L["Any Dispel Type"] = "Any Dispel Type"--]] 
+L["Any Buff"] = "Любой положительный эффект"
+L["Any buff in the spell database, from any caster — including your own."] = "Любой положительный эффект из базы данных заклинаний от любого заклинателя, включая ваши собственные."
+L["Any debuff that can be dispelled, regardless of whether you can dispel it."] = "Любой отрицательный эффект, который можно рассеять, независимо от того, умеете ли вы его рассеивать."
+L["Any Dispel Type"] = "Любой тип рассеивания"
 L["Any Target"] = "Любая цель"
 L["ANY trigger activates the effect"] = "ЛЮБОЙ триггер активирует эффект"
 L["Appearance"] = "Внешний вид"
 L["Apply"] = "Применить"
---[[Translation missing --]]
---[[ L["Apply to"] = "Apply to"--]] 
+L["Apply to"] = "Применить к"
 L["Apply to All"] = "Применить ко всем"
 L["Apply to Frames:"] = "Применить к рамкам:"
 L["Arcane Intellect (Mage)"] = "Чародейский интеллект (Маг)"
---[[Translation missing --]]
---[[ L["are independent of Aura Filters."] = "are independent of Aura Filters."--]] 
+L["are independent of Aura Filters."] = "не зависят от фильтров аур."
 L["are secret-tracked"] = "отслеживаются скрыто"
 L["Are you sure?"] = "Вы уверены?"
 L["Arena"] = "Арена"
@@ -498,89 +427,65 @@ L["Arena mode %sENABLED%s for testing"] = "Режим арены %sВКЛЮЧЕ�
 L["Arrange Groups In"] = "Расположить группы в"
 L["Arrange In"] = "Расположить в"
 L["Arrange Players In"] = "Расположить игроков в"
---[[Translation missing --]]
---[[ L["Assist"] = "Assist"--]] 
---[[Translation missing --]]
---[[ L["Assist Text"] = "Assist Text"--]] 
---[[Translation missing --]]
---[[ L["Asterisk  name*"] = "Asterisk  name*"--]] 
---[[Translation missing --]]
---[[ L["At least one spell ID must stay ticked. Untick the spell itself to stop tracking it."] = "At least one spell ID must stay ticked. Untick the spell itself to stop tracking it."--]] 
+L["Assist"] = "Содействие"
+L["Assist Text"] = "Текст содействия"
+L["Asterisk  name*"] = "Имя со звездочкой*"
+L["At least one spell ID must stay ticked. Untick the spell itself to stop tracking it."] = "По крайней мере один ID заклинания должен оставаться отмеченным. Чтобы прекратить отслеживание, снимите галочку с самого заклинания."
 L["Attach the handle to the container, the first visible unit, or the last visible unit."] = "Прикрепите якорь к контейнеру, первому или последнему видимому юниту."
 L["Attach To"] = "Прикрепить к"
 L["Attached + Overflow"] = "Прикреплено + Переполнение"
---[[Translation missing --]]
---[[ L["Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."] = "Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."--]] 
+L["Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."] = "Вариант Прикрепленный размещает каждого питомца рядом с рамкой его владельца, чтобы они воспринимались вместе. Отдельная группа питомцев собирает всех питомцев в один блок, который можно разместить где угодно. Содержимое этой страницы изменится в зависимости от вашего выбора."
 L["Attached to Health"] = "Привязано к полосе здоровья"
 L["Attached to Owner"] = "Привязано к владельцу"
---[[Translation missing --]]
---[[ L["Attack Ping"] = "Attack Ping"--]] 
+L["Attack Ping"] = "Сигнал атаки"
 L["Aura Blacklist"] = "Черный список аур"
---[[Translation missing --]]
---[[ L["Aura Blacklist reset to defaults."] = "Aura Blacklist reset to defaults."--]] 
+L["Aura Blacklist reset to defaults."] = "Черный список аур сброшен до настроек по умолчанию."
 L["Aura Data Source"] = "Источник данных аур"
 L["Aura Designer"] = "Конструктор аур"
---[[Translation missing --]]
---[[ L["Aura Designer (incl. sounds)"] = "Aura Designer (incl. sounds)"--]] 
+L["Aura Designer (incl. sounds)"] = "Конструктор аур (включая звуки)"
 L["Aura Designer Alpha"] = "Конструктор аур (Альфа)"
---[[Translation missing --]]
---[[ L["Aura Designer filter groups and effects can use any of these filters."] = "Aura Designer filter groups and effects can use any of these filters."--]] 
+L["Aura Designer filter groups and effects can use any of these filters."] = "Группы фильтров и эффекты в конструкторе аур могут использовать любой из этих фильтров."
 L["Aura Designer is active alongside Buffs."] = "Конструктор аур активен вместе с бафами."
 L["Aura Designer is disabled"] = "Конструктор аур отключен"
---[[Translation missing --]]
---[[ L["Aura Designer Preset"] = "Aura Designer Preset"--]] 
+L["Aura Designer Preset"] = "Шаблон конструктора аур"
 L[ [=[Aura Designer supports healer specs and Augmentation Evoker.
 
 You can manually select a spec using the dropdown above to configure indicators in advance.]=] ] = "Конструктор аур поддерживает специализации лекарей и «Насыщателей» (пробудителей). Вы можете вручную выбрать специализацию в выпадающем списке выше, чтобы заранее настроить индикаторы."
 L[ [=[Aura Designer supports healer specs and Augmentation Evoker.
 
 You can manually select a spec using the dropdown above to configure indicators in advance.]=] ] = "Конструктор аур поддерживает специализации лекарей и «Насыщателей» (пробудителей). Вы можете вручную выбрать специализацию в выпадающем списке выше, чтобы заранее настроить индикаторы."
---[[Translation missing --]]
---[[ L["Aura Designer Template"] = "Aura Designer Template"--]] 
---[[Translation missing --]]
---[[ L["Aura Designer Tooltips"] = "Aura Designer Tooltips"--]] 
---[[Translation missing --]]
---[[ L["Aura Duration Update Rate"] = "Aura Duration Update Rate"--]] 
+L["Aura Designer Template"] = "Заготовка конструктора аур"
+L["Aura Designer Tooltips"] = "Подсказки конструктора аур"
+L["Aura Duration Update Rate"] = "Частота обновления длительности аур"
 L["Aura Filter Setup"] = "Настройка фильтров аур"
 L["Aura Filters"] = "Фильтры аур"
---[[Translation missing --]]
---[[ L["Aura Filters only affect the"] = "Aura Filters only affect the"--]] 
---[[Translation missing --]]
---[[ L["Aura row drivers: rebuild vs tuning vs style, retargets"] = "Aura row drivers: rebuild vs tuning vs style, retargets"--]] 
+L["Aura Filters only affect the"] = "Фильтры аур влияют только на"
+L["Aura row drivers: rebuild vs tuning vs style, retargets"] = "Драйверы строк аур: пересборка, настройка, стиль, переназначение целей"
 L["Auras"] = "Ауры"
 L["Auras Alpha"] = "Прозрачность аур"
---[[Translation missing --]]
---[[ L["Auras displayed in the"] = "Auras displayed in the"--]] 
+L["Auras displayed in the"] = "Ауры, отображаемые в"
 L["Auto (%s)"] = "Авто (%s)"
 L["Auto (detect class)"] = "Авто (опред. класс)"
 L["Auto (detect spec)"] = "Авто (опред. специализацию)"
 L["Auto (detect)"] = "Авто (определение)"
 L["Auto (Spec Default)"] = "Авто (спец. по умолчанию)"
---[[Translation missing --]]
---[[ L["Auto (use client language)"] = "Auto (use client language)"--]] 
---[[Translation missing --]]
---[[ L["Auto Layout"] = "Auto Layout"--]] 
---[[Translation missing --]]
---[[ L["Auto layout \"%s\" is active. Unlock it from the Auto Layouts page to move its frames."] = "Auto layout \"%s\" is active. Unlock it from the Auto Layouts page to move its frames."--]] 
+L["Auto (use client language)"] = "Авто (язык клиента игры)"
+L["Auto Layout"] = "Автоматический макет"
+L["Auto layout \"%s\" is active. Unlock it from the Auto Layouts page to move its frames."] = "Активен автоматический макет \\\"%s\\\". Разблокируйте его на странице Автоматические макеты, чтобы переместить его рамки."
 L["Auto Layouts"] = "Авто-макеты"
---[[Translation missing --]]
---[[ L["Auto layouts can only change whether pinned frames are shown (Enable). All other pinned frame settings are shared across layouts."] = "Auto layouts can only change whether pinned frames are shown (Enable). All other pinned frame settings are shared across layouts."--]] 
+L["Auto layouts can only change whether pinned frames are shown (Enable). All other pinned frame settings are shared across layouts."] = "Автоматические макеты могут изменять только отображение закрепленных рамок (Включить). Все остальные настройки закрепленных рамок являются общими для всех макетов."
 L["Auto Layouts is a Raid-only feature. Switch to Raid mode to configure automatic layout switching based on content type and group size."] = "Авто-макеты - функция только для рейдов. Переключитесь в режим рейда, чтобы настроить автоматическую смену макета в зависимости от типа контента и размера группы."
---[[Translation missing --]]
---[[ L["Auto Layouts is disabled"] = "Auto Layouts is disabled"--]] 
+L["Auto Layouts is disabled"] = "Автоматические макеты отключены"
 L["Auto Layouts module not loaded."] = "Модуль авто-макетов не загружен."
 L["Auto-add DPS"] = "Авто-добавление ДД"
 L["Auto-add Healers"] = "Авто-добавление лекарей"
 L["Auto-add Tanks"] = "Авто-добавление танков"
 L["Auto-create disabled"] = "Авто-создание отключено"
 L["Auto-Create Profiles"] = "Авто-создание профилей"
---[[Translation missing --]]
---[[ L["Auto-create profiles disabled. Profiles will not be created for new loadouts."] = "Auto-create profiles disabled. Profiles will not be created for new loadouts."--]] 
---[[Translation missing --]]
---[[ L["Auto-create profiles enabled."] = "Auto-create profiles enabled."--]] 
+L["Auto-create profiles disabled. Profiles will not be created for new loadouts."] = "Автоматическое создание профилей отключено. Профили не будут создаваться для новых наборов экипировки/талантов."
+L["Auto-create profiles enabled."] = "Автоматическое создание профилей включено."
 L["Auto-create profiles for loadouts"] = "Создавать профили для наборов талантов"
---[[Translation missing --]]
---[[ L["Auto-created profile: %s"] = "Auto-created profile: %s"--]] 
+L["Auto-created profile: %s"] = "Автоматически созданный профиль: %s"
 L["Auto-detect (your class's buff)"] = "Авто-определение (баф вашего класса)"
 L["Auto-Fit Border to Frame Size"] = "Подгонять рамку под размер фрейма"
 L["Automatically add players by role when they join your group."] = "Автоматически добавлять игроков по ролям, когда они вступают в группу."
@@ -589,19 +494,15 @@ L["Auto-Populate"] = "Авто-заполнение"
 L["Auto-profile \"%s\" activated (%s, %d players)"] = "Авто-профиль \"%s\" активирован (%s, %d игроков)"
 L["Auto-profile deactivated (profile deleted)"] = "Авто-профиль деактивирован (профиль удален)"
 L["Auto-profile deactivated, using global settings"] = "Авто-профиль деактивирован, используются общие настройки"
---[[Translation missing --]]
---[[ L["Auto-profile evaluation and runtime overlay"] = "Auto-profile evaluation and runtime overlay"--]] 
---[[Translation missing --]]
---[[ L["Auto-Profile Overrides"] = "Auto-Profile Overrides"--]] 
---[[Translation missing --]]
---[[ L["Auto-share on group join"] = "Auto-share on group join"--]] 
+L["Auto-profile evaluation and runtime overlay"] = "Вычисление автопрофиля и оверлей времени выполнения"
+L["Auto-Profile Overrides"] = "Переопределение автопрофилей"
+L["Auto-share on group join"] = "Автоматически делиться при вступлении в группу"
 L["Auto-Switch by Spec"] = "Авто-смена по специализации"
 L["Auto-switched to profile: %s"] = "Автоматическое переключение на профиль: %s"
 L["Auto-switching disabled"] = "Авто-переключение отключено"
 L["Available Profiles"] = "Доступные профили"
 L["A-Z"] = "А-Я"
---[[Translation missing --]]
---[[ L["B.net"] = "B.net"--]] 
+L["B.net"] = "B.net"
 L["Back"] = "Назад"
 L["Back to List"] = "Вернуться к списку"
 L["Background"] = "Фон"
@@ -619,33 +520,24 @@ Both: Shows both]=] ] = "Только фон: Обычный сплошной ф
 L["Background Texture"] = "Текстура фона"
 L["Bar"] = "Полоса"
 L["Bar Color"] = "Цвет полосы"
---[[Translation missing --]]
---[[ L["Bar Height"] = "Bar Height"--]] 
---[[Translation missing --]]
---[[ L["Bar Style"] = "Bar Style"--]] 
+L["Bar Height"] = "Высота полосы"
+L["Bar Style"] = "Стиль полосы"
 L["Bar Texture"] = "Текстура полосы"
---[[Translation missing --]]
---[[ L["Bar Width"] = "Bar Width"--]] 
+L["Bar Width"] = "Ширина полосы"
 L["Bars"] = "Полосы"
---[[Translation missing --]]
---[[ L["Bars & Overlays"] = "Bars & Overlays"--]] 
---[[Translation missing --]]
---[[ L["Based on"] = "Based on"--]] 
+L["Bars & Overlays"] = "Полосы и оверлеи"
+L["Based on"] = "На основе"
 L["Battle Shout (Warrior)"] = "Боевой крик (Воин)"
 L["Battlegrounds"] = "Поля боя"
 L["Before You Enable"] = "Прежде чем включить"
---[[Translation missing --]]
---[[ L["Before you turn it on"] = "Before you turn it on"--]] 
---[[Translation missing --]]
---[[ L["Behavior"] = "Behavior"--]] 
+L["Before you turn it on"] = "Прежде чем включить это"
+L["Behavior"] = "Поведение"
 L["Below Health Bar"] = "Под полосой здоровья"
 L["Below Owner"] = "Под владельцем"
 L["Below Party"] = "Под группой"
 L["Below Raid"] = "Под рейдом"
---[[Translation missing --]]
---[[ L["BG Carrier"] = "BG Carrier"--]] 
---[[Translation missing --]]
---[[ L["BG Carrier Icon"] = "BG Carrier Icon"--]] 
+L["BG Carrier"] = "Несущий флаг на БГ"
+L["BG Carrier Icon"] = "Иконка несущего флаг на БГ"
 L["Big Defensives"] = "Сильные защитные способности"
 L["Bind Action"] = "Назначить действие"
 L["Bind Item"] = "Назначить предмет"
@@ -655,26 +547,20 @@ L["Binding:"] = "Назначение:"
 L["Bindings only cast their assigned spell"] = "Назначения применяют только выбранное заклинание"
 L["BINDS"] = "КЛАВИШИ"
 L["Bleed / Enrage"] = "Кровотечение / Иступление"
---[[Translation missing --]]
---[[ L["Blend"] = "Blend"--]] 
+L["Blend"] = "Смешивание"
 L["Blend %"] = "% смешивания"
---[[Translation missing --]]
---[[ L["Blend Colors Smoothly"] = "Blend Colors Smoothly"--]] 
+L["Blend Colors Smoothly"] = "Плавное смешивание цветов"
 L["Blend Mode"] = "Режим смешивания"
 L["Blessing of the Bronze (Evoker)"] = "Дар бронзовых драконов (Пробудитель)"
---[[Translation missing --]]
---[[ L["Blink"] = "Blink"--]] 
+L["Blink"] = "Мигание"
 L["Blizzard"] = "Blizzard"
 L["Blizzard (Default)"] = "Blizzard (По умолчанию)"
 L["Blizzard Click-Casting"] = "Назначение клавиш Blizzard"
---[[Translation missing --]]
---[[ L["Blizzard click-casting profile reset to default."] = "Blizzard click-casting profile reset to default."--]] 
+L["Blizzard click-casting profile reset to default."] = "Профиль назначения кликов Blizzard сброшен по умолчанию."
 L["Blizzard Frame Settings"] = "Настройки фреймов Blizzard"
 L["Blizzard Frames"] = "Фреймы Blizzard"
---[[Translation missing --]]
---[[ L["Blizzard Mode"] = "Blizzard Mode"--]] 
---[[Translation missing --]]
---[[ L["Blizzard Overlay"] = "Blizzard Overlay"--]] 
+L["Blizzard Mode"] = "Режим Blizzard"
+L["Blizzard Overlay"] = "Оверлей Blizzard"
 L[ [=[Blizzard:
 • Mirrors the buffs/debuffs from default Blizzard frames
 • Requires Blizzard raid settings to be configured correctly
@@ -707,95 +593,65 @@ DandersFrames click-casting settings.
 
 We recommend clearing Blizzard's bindings from
 frames where you use DandersFrames bindings.]=] ] = "Встроенное «назначение клавиш» Blizzard может конфликтовать с настройками DandersFrames. Рекомендуется очистить стандартные привязки Blizzard для фреймов, на которых вы используете DandersFrames."
---[[Translation missing --]]
---[[ L["Blizzard's debuff categories"] = "Blizzard's debuff categories"--]] 
---[[Translation missing --]]
---[[ L["Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."] = "Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."--]] 
---[[Translation missing --]]
---[[ L["Blocked"] = "Blocked"--]] 
---[[Translation missing --]]
---[[ L["Blocked by you"] = "Blocked by you"--]] 
---[[Translation missing --]]
---[[ L["Blocked: contained formatting codes"] = "Blocked: contained formatting codes"--]] 
---[[Translation missing --]]
---[[ L["Blocked: contains a filtered word"] = "Blocked: contains a filtered word"--]] 
---[[Translation missing --]]
---[[ L["Blocked: empty"] = "Blocked: empty"--]] 
---[[Translation missing --]]
---[[ L["Blocked: too long"] = "Blocked: too long"--]] 
---[[Translation missing --]]
---[[ L["Blue"] = "Blue"--]] 
+L["Blizzard's debuff categories"] = "Категории дебаффов Blizzard"
+L["Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."] = "Стандартный оверлей Blizzard отображает как обычные дебаффы, так и дебаффы боссов (приватные ауры), но имеет ограниченные возможности настройки."
+L["Blocked"] = "Заблокировано"
+L["Blocked by you"] = "Заблокировано вами"
+L["Blocked: contained formatting codes"] = "Заблокировано: содержит коды форматирования"
+L["Blocked: contains a filtered word"] = "Заблокировано: содержит отфильтрованное слово"
+L["Blocked: empty"] = "Заблокировано: пустое сообщение"
+L["Blocked: too long"] = "Заблокировано: слишком длинное"
+L["Blue"] = "Синий"
 L["Border"] = "Граница"
---[[Translation missing --]]
---[[ L["Border & Tint"] = "Border & Tint"--]] 
---[[Translation missing --]]
---[[ L["Border Alpha"] = "Border Alpha"--]] 
---[[Translation missing --]]
---[[ L["Border Animation"] = "Border Animation"--]] 
---[[Translation missing --]]
---[[ L["Border Blend Mode"] = "Border Blend Mode"--]] 
+L["Border & Tint"] = "Граница и оттенок"
+L["Border Alpha"] = "Прозрачность границы"
+L["Border Animation"] = "Анимация границы"
+L["Border Blend Mode"] = "Режим смешивания границы"
 L["Border Color"] = "Цвет границы"
---[[Translation missing --]]
---[[ L["Border Color Source"] = "Border Color Source"--]] 
---[[Translation missing --]]
---[[ L["Border Gradient"] = "Border Gradient"--]] 
+L["Border Color Source"] = "Источник цвета границы"
+L["Border Gradient"] = "Градиент границы"
 L["Border Inset"] = "Отступ границы"
 L["Border Mode:"] = "Режим границы:"
---[[Translation missing --]]
---[[ L["Border Offset X"] = "Border Offset X"--]] 
---[[Translation missing --]]
---[[ L["Border Offset Y"] = "Border Offset Y"--]] 
+L["Border Offset X"] = "Смещение границы по X"
+L["Border Offset Y"] = "Смещение границы по Y"
 L["Border Opacity"] = "Непрозрачность границы"
 L["Border Scale"] = "Масштаб границы"
---[[Translation missing --]]
---[[ L["Border Shadow"] = "Border Shadow"--]] 
+L["Border Shadow"] = "Тень границы"
 L["Border Size"] = "Размер границы"
---[[Translation missing --]]
---[[ L["Border Style"] = "Border Style"--]] 
---[[Translation missing --]]
---[[ L["Border Texture"] = "Border Texture"--]] 
+L["Border Style"] = "Стиль границы"
+L["Border Texture"] = "Текстура границы"
 L["Border Thickness"] = "Толщина границы"
 L["Boss Debuffs"] = "Дебаффы боссов"
 L["Boss Debuffs (Private Auras) are special debuffs that Blizzard hides from addons."] = "Дебаффы боссов (Скрытые ауры) - это особые эффекты, которые Blizzard скрывает от аддонов."
---[[Translation missing --]]
---[[ L["Boss Debuffs only trigger"] = "Boss Debuffs only trigger"--]] 
---[[Translation missing --]]
---[[ L["Boss NPCs"] = "Boss NPCs"--]] 
---[[Translation missing --]]
---[[ L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."] = "Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."--]] 
---[[Translation missing --]]
---[[ L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."] = "Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."--]] 
+L["Boss Debuffs only trigger"] = "Триггер только для дебаффов боссов"
+L["Boss NPCs"] = "НПС-боссы"
+L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."] = "Дебаффы боссов, ролей и приоритетные дебаффы уже сортируются в начало ряда. Это также увеличивает их размер и помечает их, чтобы они легко считывались с первого взгляда без необходимости отдельного размещения."
+L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."] = "Дебаффы боссов, ролей и приоритетные дебаффы остаются видимыми, даже если их длительность превышает установленный порог."
 L["Both"] = "Оба"
---[[Translation missing --]]
---[[ L[ [=[Both %s and %s are set to show nicknames on your frames.
+L[ [=[Both %s and %s are set to show nicknames on your frames.
 
-Which one should decide the names shown here?]=] ] = [=[Both %s and %s are set to show nicknames on your frames.
+Which one should decide the names shown here?]=] ] = [=[В настройках ваших фреймов для %s и %s задано отображение никнеймов.
 
-Which one should decide the names shown here?]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Both %s and %s are set to show nicknames on your frames.
+Какой из этих вариантов должен определять отображаемые здесь имена?]=]
+L[ [=[Both %s and %s are set to show nicknames on your frames.
 
-Which one should decide the names shown here?]=] ] = [=[Both %s and %s are set to show nicknames on your frames.
+Which one should decide the names shown here?]=] ] = [=[В настройках ваших фреймов для %s и %s задано отображение никнеймов.
 
-Which one should decide the names shown here?]=]--]] 
+Какой из этих вариантов должен определять отображаемые здесь имена?]=]
 L["Bottom"] = "Внизу"
---[[Translation missing --]]
---[[ L["Bottom Center"] = "Bottom Center"--]] 
+L["Bottom Center"] = "Снизу по центру"
 L["Bottom Edge"] = "Нижний край"
 L["Bottom Left"] = "Внизу слева"
 L["Bottom Right"] = "Внизу справа"
 L["Bottom to Top"] = "Снизу вверх"
 L["Bounce"] = "Отскок"
 L["Bound: %s"] = "Назначено: %s"
---[[Translation missing --]]
---[[ L["Brackets  [name]"] = "Brackets  [name]"--]] 
+L["Brackets  [name]"] = "Квадратные скобки  [name]"
 L["Branch"] = "Ветка"
 L["Branching Rules"] = "Условия ветвления"
---[[Translation missing --]]
---[[ L["Buff Bar"] = "Buff Bar"--]] 
+L["Buff Bar"] = "Полоса баффов"
 L["BUFF BLACKLIST"] = "СПИСОК ИГНОРИРУЕМЫХ БАФФОВ"
---[[Translation missing --]]
---[[ L["Buff Dropped"] = "Buff Dropped"--]] 
+L["Buff Dropped"] = "Бафф спал"
 L["Buff Filters"] = "Фильтр баффов"
 L["Buff Icon"] = "Иконка баффа"
 L["Buff Icons"] = "Иконки баффов"
@@ -805,34 +661,23 @@ L["Buffs"] = "Баффы"
 L["Buffs are disabled. Aura Designer is managing your auras."] = "Баффы отключены. Управление аурами передано в конструктор аур."
 L["Buffs flagged by Blizzard to show up on raid frames."] = "Баффы, отмеченные Blizzard для отображения на рейдовых фреймах."
 L["Buffs flagged to show on raid frames during combat, such as self-cast HoTs."] = "Баффы, отображаемые на рейдовых фреймах в бою (например, ваши HoT-эффекты)."
---[[Translation missing --]]
---[[ L["Buffs from your own class, and only when you cast them."] = "Buffs from your own class, and only when you cast them."--]] 
---[[Translation missing --]]
---[[ L["Buffs kept alongside Aura Designer."] = "Buffs kept alongside Aura Designer."--]] 
---[[Translation missing --]]
---[[ L["Buffs that belong to none of the filters above."] = "Buffs that belong to none of the filters above."--]] 
+L["Buffs from your own class, and only when you cast them."] = "Баффы вашего собственного класса, и только когда их применяете вы сами."
+L["Buffs kept alongside Aura Designer."] = "Баффы, сохраненные вместе с Конструктором аур."
+L["Buffs that belong to none of the filters above."] = "Баффы, не подошедшие ни под один из фильтра выше."
 L["Buffs that can be right-click cancelled."] = "Баффы, которые можно отменить нажатием ПКМ."
 L["Buffs that cannot be cancelled by the player."] = "Баффы, которые игрок не может отменить."
 L["Buffs to Check (Manual Mode)"] = "Проверка баффов (ручной режим)"
---[[Translation missing --]]
---[[ L["Buffs turned off — Aura Designer is replacing them."] = "Buffs turned off — Aura Designer is replacing them."--]] 
---[[Translation missing --]]
---[[ L["Buffs:"] = "Buffs:"--]] 
---[[Translation missing --]]
---[[ L["Bug Fixes"] = "Bug Fixes"--]] 
---[[Translation missing --]]
---[[ L["Build and edit your buff filters in the Filter Designer."] = "Build and edit your buff filters in the Filter Designer."--]] 
+L["Buffs turned off — Aura Designer is replacing them."] = "Баффы отключены - Конструктор аур заменяет их."
+L["Buffs:"] = "Баффы:"
+L["Bug Fixes"] = "Исправления ошибок"
+L["Build and edit your buff filters in the Filter Designer."] = "Создавайте и редактируйте фильтры баффов в Конструкторе фильтров."
 L["Building: "] = "Сборка: "
---[[Translation missing --]]
---[[ L["Built-In Filters"] = "Built-In Filters"--]] 
---[[Translation missing --]]
---[[ L["Built-in filters are curated"] = "Built-in filters are curated"--]] 
---[[Translation missing --]]
---[[ L["Built-in filters can't be renamed or deleted."] = "Built-in filters can't be renamed or deleted."--]] 
+L["Built-In Filters"] = "Встроенные фильтры"
+L["Built-in filters are curated"] = "Встроенные фильтры модерируются"
+L["Built-in filters can't be renamed or deleted."] = "Встроенные фильтры нельзя переименовать или удалить."
 L["Built-in Wizards"] = "Встроенные помощники"
 L["By Health %"] = "По % здоровья"
---[[Translation missing --]]
---[[ L["By Power Type"] = "By Power Type"--]] 
+L["By Power Type"] = "По типу ресурса"
 L["Cancel"] = "Отмена"
 L["Cancel Fade on Dispellable Debuff"] = "Отменять 'Уход в тень' при дебаффе, который можно снять"
 L["Cancelable"] = "Можно отменить"

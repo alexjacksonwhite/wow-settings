@@ -74,11 +74,11 @@ function Auction.GetQuantity(itemString)
 end
 
 ---Iterates over each item and its auction quantity.
----@return fun(): number, string, number @Iterator with fields: `index`, `levelItemString`, `auctionQuantity`
+---@return IteratorObject<fun(): number, string, number> @Iterator with fields: `index`, `levelItemString`, `auctionQuantity`
 function Auction.QuantityIterator()
 	return Scanner.NewQuantityQuery()
-		:Select("levelItemString", "auctionQuantity")
-		:IteratorAndRelease()
+		:AutoRelease()
+		:Iterator("levelItemString", "auctionQuantity")
 end
 
 ---Gets the item string for a given auction sale based on tracked sale hints.
@@ -91,17 +91,14 @@ function Auction.GetSaleHintItemString(name, stackSize, buyout)
 end
 
 ---Gets the most recent black market scan data.
----@return string? scanData
----@return number? scanTime
+---@return (string scanData, number scanTime)|(nil, nil)
 function Auction.GetBlackMarketScanData()
 	return BlackMarket.GetScanData()
 end
 
 ---Gets summary info if the AH is visible.
----@return number? numPosted
----@return number? numSold
----@return number? postedGold
----@return number? soldGold
+---@return (number numPosted, number numSold, number postedGold, number soldGold)
+---|       (nil, nil, nil, nil)
 function Auction.GetSummaryInfo()
 	return Scanner.GetSummaryInfo()
 end

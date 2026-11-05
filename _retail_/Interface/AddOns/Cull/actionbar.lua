@@ -42,9 +42,6 @@ fadeDriver:Hide()
 
 fadeDriver:SetScript("OnUpdate", function(_, dt)
   local any = false
-  if InCombatLockdown() then
-    return
-  end
   for bar, fade in pairs(activeFades) do
     fade.elapsed = fade.elapsed + dt
     local progress = fade.elapsed / fade.duration
@@ -63,7 +60,7 @@ fadeDriver:SetScript("OnUpdate", function(_, dt)
 end)
 
 local function FadeBar(bar, targetAlpha, duration)
-  if InCombatLockdown() or InProtectedActionBarState() then return end
+  if InProtectedActionBarState() then return end
   local currentAlpha = bar:GetAlpha()
   if math.abs(currentAlpha - targetAlpha) < 0.01 then
     bar:SetAlpha(targetAlpha)
@@ -141,7 +138,7 @@ local function SetupBar(cfg)
 
     -- Enforcement ticker: snap to 0 if Blizzard resets alpha while not hovered
     bar.__cullTicker = C_Timer.NewTicker(0.2, function()
-      if InCombatLockdown() or InProtectedActionBarState() then return end
+      if InProtectedActionBarState() then return end
       if not bar.__cullHovered and not activeFades[bar] then
         if bar:GetAlpha() > 0 then
           bar:SetAlpha(0)

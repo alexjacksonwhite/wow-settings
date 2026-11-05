@@ -1,0 +1,11 @@
+
+BuffTimersDB = {
+["profileKeys"] = {
+["Bank Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+},
+["profiles"] = {
+["Default"] = {
+},
+},
+}

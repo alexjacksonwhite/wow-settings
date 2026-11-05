@@ -1,42 +1,42 @@
--- ============================================================
--- TEST MODE — SECTION LABELS
--- ============================================================
--- "Which bar is this, and which page changes it?" — the question every new user asks
--- of test mode, where every element renders at once. ONE opt-in setting
--- (db.testShowLabels) answers it two ways at once, because nobody wants half:
---
---   * the element under the cursor is HIGHLIGHTED (corner brackets + a faint tint)
---     and TAGGED with its name;
---   * its tooltip names the element and the settings page that owns it — appended to
---     the game's own tooltip where there is one, shown standalone where there is not.
---
--- ☠ ONLY ONE REGION IS EVER MARKED. Marking them all at once was tried and is
--- unreadable at real frame sizes: three tags, three bracket sets and three tints on a
--- 130px frame, with regions that legitimately overlap (an Aura Designer indicator sits
--- inside the buff row). Don't "improve" this by showing everything again.
---
--- ☠ EVERY WIDGET HERE IS DF-OWNED AND ANCHORED **OVER** ITS TARGET, NEVER PARENTED
--- UNDER IT. A frame created as a child of a native aura button inherits its forbidden
--- aspects and access restrictions and can never be styled or scripted again
--- (rules_12_1_engine_constraints). Everything below parents to the unit frame and
--- anchors to the target's rect, which is the standing anchor-proxy pattern.
---
--- ☠ NOTHING HERE MAY TAKE THE MOUSE. An overlay with EnableMouse swallows the aura
--- button's own tooltip — this feature shipped that bug once. Hover is detected by
--- comparing the cursor against cached rects instead.
---
--- Each element is labelled on whichever test frame actually renders it: the preview
--- spreads its samples deliberately (the defensive icon only on a tank/healer slot, the
--- missing-buff badge on another), so the marks spread with them.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local DF = DandersFrames
 local L = DF.L
 local TL = {}
 DF.TestLabels = TL
 
--- Element identity colours. Deliberately NOT the addon's own semantic colours: these
--- must not be confused with the dispel ring or the important-debuff marker, which are
--- usually the things being judged when test mode is open.
+
+
+
 local TARGETS = {
     { key = "buff",      color = { 0.37, 0.76, 0.48 } },
     { key = "debuff",    color = { 0.88, 0.37, 0.42 } },
@@ -45,16 +45,16 @@ local TARGETS = {
     { key = "ad",        color = { 0.88, 0.66, 0.29 } },
 }
 
--- Localised at call time, not at file scope: this file loads before the locale refresh
--- on some paths, and a cached English string would survive a locale change.
--- ⚠ The second return is the SETTINGS PAGE, and these strings must stay identical to
--- the CreateSubTab labels in GUI/Pages — a tooltip naming a page that does not exist
--- under that name is worse than no tooltip. (Note "Missing Buffs" is plural on the
--- page while the test toggle beside it is singular; the page wins here.)
+
+
+
+
+
+
 local function labelFor(key)
-    -- ☠ PLAIN ">" — the game's fonts have no glyph for "▸" (U+25B8) and rendered it as
-    -- a filled diamond in game. Nothing else in the addon uses that character; the
-    -- breadcrumbs elsewhere are plain ASCII for exactly this reason.
+
+
+
     local auras = L["Auras"] .. " > "
     if key == "buff"      then return L["Buff Bar"],       auras .. L["Buff Bar"] end
     if key == "debuff"    then return L["Debuff Bar"],     auras .. L["Debuff Bar"] end
@@ -64,35 +64,32 @@ local function labelFor(key)
     return key, ""
 end
 
--- ============================================================
--- TARGET RESOLUTION
--- ============================================================
--- Every row hands back the DF-owned window frame it renders into. A row that is
--- disabled, parked or not previewing has no rect worth labelling, so it drops out
--- here rather than producing a tag pointing at nothing.
--- ☠☠ THE ROW'S REAL RECT CANNOT BE MEASURED. Two dead ends, both learned the hard way:
---   * `handle.frame` is only SIZED in `missing` mode; for the buff / debuff / defensive
---     rows it is a bare anchor ORIGIN the container pins to, so it has no rect at all.
---   * the CustomAuraContainer's own rect is SECRET — `GetRight()` on it returns a secret
---     number and the first subtraction throws ("attempt to perform arithmetic on local
---     'r' (a secret number value)"). The no-rect-math rule covers the container, not
---     just its buttons.
---
--- ★ So the region is obtained the way every other preview surface obtains one: ask the
--- LIVE flow. AuraContainer.FlowSlots pins a box and lays plain DF frames into it with
--- the same AnchorUtil flow, growth, wrap headroom and strip reservation the real
--- container uses — and OUR frames are plain, so their rects are readable. This is the
--- shared entry point the AD canvas uses; its contract says a caller must never
--- substitute maths of its own, and this one does not: when the flow is unavailable the
--- element simply goes unlabelled.
--- ⚠ COST, stated because it scales with the raid preview: one probe box plus `count`
--- slot frames per labelled element per visible test frame. The three fixed rows are
--- ~9 frames a frame; the Aura Designer adds one probe per PLACEMENT on top, and since
--- layout groups became measurable those are no longer one slot each — a group probes
--- its own `_slotCount()`, so a design with a few multi-icon groups can double the
--- per-frame figure. Pooled and created once, never per pass, and only while the option
--- is on; WoW never frees a frame, so if that ceiling ever matters the fix is to probe
--- fewer frames rather than to rebuild them.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function ensureProbe(frame, key, count)
     frame.dfTestLabelProbes = frame.dfTestLabelProbes or {}
     local p = frame.dfTestLabelProbes[key]
@@ -106,8 +103,8 @@ local function ensureProbe(frame, key, count)
         local s = p.slots[i]
         if not s then
             s = CreateFrame("Frame", nil, p.box)
-            -- Invisible and inert: this is a measuring stick, not art. It must never
-            -- take the mouse (that was the tooltip-stealing bug) and never draw.
+
+
             s:EnableMouse(false)
             p.slots[i] = s
         end
@@ -117,16 +114,16 @@ local function ensureProbe(frame, key, count)
     return p
 end
 
--- Union of the flowed probe slots = the region the row occupies.
+
 local function flowedRect(frame, key, h)
     local cfg = h and h.config
     if type(cfg) ~= "table" then return nil end
     local FS = DF.AuraContainer and DF.AuraContainer.FlowSlots
     if not FS then return nil end
 
-    -- How many icons the row is actually laying out. _slotCount is the live answer
-    -- (it already folds in test mode's count slider and the preview pool cap), so the
-    -- box matches what is on screen rather than the configured maximum.
+
+
+
     local okCount, count = pcall(function() return h:_slotCount() end)
     if not okCount then count = nil end
     count = tonumber(count) or tonumber(cfg.max) or 0
@@ -134,23 +131,23 @@ local function flowedRect(frame, key, h)
 
     local p = ensureProbe(frame, key, count)
     p.box:Show()
-    -- The slots must carry the row's cell size before flowing: the flow reads each
-    -- element's size when the group declares none.
+
+
     local L = cfg.layout or {}
     local sx = tonumber(L.sizeX) or tonumber(L.size) or 16
     local sy = tonumber(L.sizeY) or sx
 
-    -- ★ IMPORTANT DEBUFFS RENDER BIGGER, and the box has to contain them (field: the
-    -- scaled icon poked out of the highlight). The preview's own choice of WHICH slots
-    -- wear a record style is deterministic -- Handle._build's test branch: when every
-    -- record carries a style, there is more than one, AND THE STYLES DIFFER, slot k wears
-    -- style k; otherwise exactly ONE slot wears the first style -- so the probe mirrors
-    -- that rather than guessing, and the measured cells match the rendered ones instead of
-    -- being padded to a worst case.
-    -- ☠ THE DISTINCTNESS TERM MUST MATCH Frames/AuraContainer.lua's TWO COPIES, where the
-    -- long note lives. Without it, two debuff records sharing one importantStyle table read
-    -- as a layout group and every slot measures enlarged — the mark would then be sized for
-    -- a row that is not what renders, which is the one thing this probe may never do.
+
+
+
+
+
+
+
+
+
+
+
     local styles, allStyled, stylesDiffer = {}, true, false
     for _, rec in ipairs(type(cfg.filter) == "table" and cfg.filter or {}) do
         if type(rec) == "table" and rec.style then
@@ -166,12 +163,12 @@ local function flowedRect(frame, key, h)
     for i = 1, count do
         local s = p.slots[i]
         local style = (perSlot and perSlot[i]) or (single and i == 1 and single) or nil
-        -- Stamping the style is what makes the FLOW hand this element the scaled CELL
-        -- (its GetElementSize checks dfImpRecStyle), so spacing comes out right...
+
+
         s.dfImpRecStyle = style
-        -- ...and the element itself is sized the way applyRecordStyle sizes the real
-        -- button, so the measured UNION covers the bigger icon rather than just the
-        -- space reserved for it.
+
+
+
         local ex, ey = sx, sy
         if style then
             local sz = style.layout and style.layout.size
@@ -202,13 +199,13 @@ local function flowedRect(frame, key, h)
     return l, r, t, b, anchor
 end
 
--- `missing` mode is the one row whose window IS sized (it is a clip window exactly the
--- badge's size), so it needs no flow probe. Takes a handle OR a plain frame, because
--- the missing-buff STRIP is a bare frame with no handle wrapping it.
+
+
+
 local function windowRect(h)
     local f
     if type(h) == "table" and h.GetLeft then
-        f = h                                   -- already a frame
+        f = h
     else
         f = (h and h.GetFrame and h:GetFrame()) or (h and h.frame)
     end
@@ -230,32 +227,29 @@ local function handleRect(frame, key, h)
     return windowRect(h)
 end
 
--- The Aura Designer has no single window: every placement is its own handle in the
--- per-frame factory store, bucketed by family.
--- ☠ ALL THREE ICON-BEARING FAMILIES, NOT JUST `placed`. This walked `placed` alone,
--- so LAYOUT GROUPS — filter groups and member groups (store.fgroups, keyed "fgroup:"
--- / "mgroup:") and debuff category groups (store.dgroups) — were invisible to the
--- whole feature: unhoverable, and with `placed` empty the element read as switched
--- OFF entirely, so a design built only from groups got no marks at all (Krathe,
--- 2026-08-21). ⚠ Keep in sync with the Factory's own family list (SyncFrame's unit
--- retarget loop, and AD_GATE_FAMILIES beside DebugDumpADGate).
--- The frame-level families are deliberately NOT here: `healthbar` / `background` /
--- `border` / `nametext` / `healthtext` tint or edge an existing element rather than
--- placing an icon, so a region for one would span the whole health bar and swallow
--- the rows drawn over it. They are Aura Designer output too, and if they ever want
--- naming it has to be as a distinct element key, not folded in with the icons.
+
+
+
+
+
+
+
+
+
+
+
 local AD_FAMILIES = { "placed", "fgroups", "dgroups" }
 
--- ☠ ONE REGION PER PLACEMENT, NOT ONE UNION OF THEM ALL. The union was written when
--- every element was marked at once, where one box per system beat one per indicator.
--- With only the hovered region marked that reasoning is gone and the union actively
--- breaks the feature twice over: it draws brackets around the empty space BETWEEN
--- scattered indicators, and because the hit test resolves smallest-region-wins, a
--- union spanning the frame loses to every row nested inside it — so the thing under
--- the cursor is named as the buff row rather than as the indicator sitting on it.
--- Per-placement regions all carry the same key, so they all tag "Aura Designer" and
--- exactly one is ever on screen; the difference is that it is the right one, tight
--- around what the cursor is actually over.
+
+
+
+
+
+
+
+
+
+
 local function adRegions(frame, out)
     local store = frame.dfADFactory
     if type(store) ~= "table" then return end
@@ -265,9 +259,9 @@ local function adRegions(frame, out)
         if type(bucket) == "table" then
             for _, entry in pairs(bucket) do
                 i = i + 1
-                -- Give each placement its own probe key so they do not share (and
-                -- overwrite) one measuring box. Numbered across ALL families in one
-                -- run, so a group never collides with a placed indicator.
+
+
+
                 local l, r, t, b, anchor = handleRect(frame, "ad" .. i, entry and entry.handle)
                 if l and anchor then
                     out[#out + 1] = { l = l, r = r, t = t, b = b, host = anchor, hosts = { anchor } }
@@ -277,45 +271,45 @@ local function adRegions(frame, out)
     end
 end
 
--- Returns the rect AND the frame to anchor against. ☠ ANCHOR TO THE TARGET, never to
--- UIParent with these numbers: GetLeft/GetBottom report in the frame's own effective
--- scale, so feeding them to a UIParent anchor misplaces every widget the moment the
--- frames are scaled — which is exactly why the first cut drew its tags in roughly the
--- right place and its outlines nowhere useful. The rect is still returned because the
--- tag-collision pass compares rects, and every rect it compares comes from this same
--- space.
--- Returns rect, the frame to ANCHOR the overlay against, and the list of frames whose
--- tooltips belong to this element. The two are not always the same: the AD union spans
--- several indicator frames, so it anchors to the shared unit frame — and ☠ the unit
--- frame must NEVER be registered as a tooltip host, or every aura on the frame would
--- claim to be an Aura Designer indicator (the parent walk reaches it from everything).
--- ☠ IS THIS ELEMENT ACTUALLY ON SCREEN RIGHT NOW? Two things needed this, and the
--- first cut only did the first:
---   * `flowedRect` measures a row from its CONFIG — it asks the live flow to lay out
---     `_slotCount()` cells — and a row that is switched off still has a perfectly good
---     config, so an unticked Buff Bar or a Defensives-at-0 row measured to a rect and
---     got a mark over empty space.
---   * ☠☠ AND THE ANSWER HAS TO BE RE-ASKED AT HOVER TIME, NOT ONLY AT SCAN TIME. The
---     region list is rebuilt by TL:Update, so a check made only there freezes whatever
---     was on when the list was last built: rows switched off after that kept their
---     marks and rows switched on never got one, which reads exactly as "it only checks
---     what was on when you opened test mode" (Krathe, 2026-08-17). The hover driver
---     therefore re-asks per tick — and that is also why this must be CHEAP.
--- ★ RENDERED STATE, NOT A SHOWN-CACHE and not a re-reading of the test toggles. The
--- first cut used `dfBuffFactoryShown` and friends: correct as far as it went, but it is
--- a description of what a drive last decided, and this asks the frame itself. One read
--- covers every reason a row can be absent — the test toggle, the feature's own setting,
--- the identity gate, the death and cinematic latches — because all of them actuate
--- through the same `SetShown` on the handle's plain anchor frame.
--- ⚠ Fail OPEN on a refused or secret read. A row that is genuinely rendering must never
--- lose its mark because a probe misfired; the failure this guards against is a mark
--- over EMPTY SPACE, which a false positive here cannot produce.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function elementShown(frame, key)
     if key == "ad" then
-        -- The AD has no row frame: Factory:ClearFrame empties every family, so an
-        -- empty store IS the off state (and adRegions then finds no rect anyway).
-        -- ☠ ASKED OF ALL THREE FAMILIES. Asking only `placed` meant a design built
-        -- from layout groups alone answered "off" and never got a mark.
+
+
+
+
         local store = frame.dfADFactory
         if type(store) ~= "table" then return false end
         for _, family in ipairs(AD_FAMILIES) do
@@ -332,10 +326,10 @@ local function elementShown(frame, key)
            or (key == "debuff" and frame.debuffFactory)
            or (key == "defensive" and frame.defensiveFactory)
     if not (h and h.GetFrame) then return false end
-    -- ☠ A PARENT-DRIVEN handle inherits its host slot's SECRET shown state, so testing
-    -- it taints ("attempt to compare a secret boolean"). None of these three are ever
-    -- parent-driven — that is for containers nested in another container's slot — so
-    -- this is belt-and-braces rather than a live branch.
+
+
+
+
     if h.config and h.config.parentDrivenVisibility then return true end
     local f = h:GetFrame()
     if not (f and f.IsShown) then return false end
@@ -345,20 +339,19 @@ local function elementShown(frame, key)
     return shown and true or false
 end
 
--- Single-region elements only. The Aura Designer produces MANY regions per frame and
--- goes through adRegions instead — which is also why the unit frame is no longer
--- handed back as an anchor here: the union needed a shared parent to anchor against,
--- a per-placement region anchors to the placement itself, and the standing warning
--- (never register the unit frame as a tooltip host, or the parent walk makes every
--- aura on the frame claim to be an indicator) stops being something to work around.
+
+
+
+
+
 local function targetOf(frame, key)
     if not elementShown(frame, key) then return nil end
-    -- ☠ MISSING BUFF IS NOT ONE HANDLE. `frame.missingFactory` is a MAP of spell key
-    -- -> handle, one cell per tracked buff, so passing it where a handle is expected
-    -- found nothing and the element never labelled at all (field-reported). Its cells
-    -- are all parented to `frame.missingBuffStrip`, which IS a plain sized DF frame --
-    -- so the strip is both the right region and the right tooltip host: the owner walk
-    -- reaches it from any badge inside it.
+
+
+
+
+
+
     if key == "missing" then
         local l, r, t, b, anchor = windowRect(frame.missingBuffStrip)
         if not l then return nil end
@@ -372,59 +365,58 @@ local function targetOf(frame, key)
     return l, r, t, b, anchor, { anchor }
 end
 
--- ============================================================
--- WIDGET POOL
--- ============================================================
--- Pooled per unit frame and per element key, so a re-place reuses widgets rather than
--- leaking frames — WoW never frees a frame, and this runs on every settings change.
+
+
+
+
+
 local function ensureWidgets(frame, key)
     frame.dfTestLabels = frame.dfTestLabels or {}
     local w = frame.dfTestLabels[key]
     if w then return w end
 
     local host = CreateFrame("Frame", nil, frame)
-    -- ☠ ONE STRATA ABOVE THE FRAME'S OWN, not a fixed "HIGH". The first cut pinned HIGH
-    -- with a capped level and the outline landed BEHIND the very icons it was meant to
-    -- bound — invisible, because it sits exactly on their edges. Strata beats level
-    -- across unrelated frames, so derive it rather than guessing a number.
+
+
+
+
     local order = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5,
                     FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8 }
     local names = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG",
                     "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP" }
     local at = order[frame:GetFrameStrata() or "MEDIUM"] or 3
-    -- Stop below TOOLTIP: that is the game tooltip's own layer, and an outline drawn
-    -- over a tooltip is worse than one drawn under an icon.
+
+
     host:SetFrameStrata(names[math.min(at + 1, 7)])
     host:SetFrameLevel(20)
 
-    -- ☠ A TEXTURE'S DRAW LAYER ONLY ORDERS IT WITHIN ITS OWN FRAME. Strata wins across
-    -- frames, so the "BACKGROUND" tint that used to live on this host was drawing OVER
-    -- the icons, not under them — the comment claiming otherwise was simply wrong, and
-    -- raising its alpha would have washed out the very art being judged.
-    --
-    -- So the fill gets its OWN frame UNDER the row. Backing the region rather than
-    -- washing it is what makes a section of tightly-packed icons read as one block:
-    -- the colour shows in the inflation margin and between the icons while the icons
-    -- themselves stay untouched, so it can carry real weight.
-    -- ⚠ Its strata/level are DERIVED from the row it backs at place() time (one level
-    -- below), never hardcoded — the row's own level moves with the frame's.
+
+
+
+
+
+
+
+
+
+
     local under = CreateFrame("Frame", nil, frame)
     local fill = under:CreateTexture(nil, "BACKGROUND")
     fill:SetAllPoints()
 
-    -- A much fainter wash ON TOP, purely to tie the backing to the brackets over
-    -- opaque icons. Kept low: this one does touch the art.
+
+
     local wash = host:CreateTexture(nil, "BACKGROUND")
     wash:SetAllPoints()
 
-    -- ☠ CORNER BRACKETS, NOT A CONTINUOUS BOX. A full rectangle hugging an icon is
-    -- exactly what the addon's OWN art looks like -- the dispel ring, the AD border,
-    -- the important-debuff marker -- so a coloured box read as another aura state
-    -- rather than as an annotation (field: "they blend into the actual borders").
-    -- Four L-shaped brackets with open edges are a mark the addon never draws for
-    -- content, so they cannot be mistaken for one; it is the crop-marks language,
-    -- which is what this overlay actually is.
-    -- 8 arms: two per corner (horizontal + vertical).
+
+
+
+
+
+
+
+
     local edges = {}
     for i = 1, 8 do edges[i] = host:CreateTexture(nil, "OVERLAY") end
 
@@ -438,8 +430,8 @@ local function ensureWidgets(frame, key)
     return w
 end
 
--- The mark is TWO frames (backing under the row, brackets over it), so every
--- show/hide/alpha path has to drive both or the halves separate.
+
+
 local function setMarkAlpha(w, a)
     if not w then return end
     w.host:SetAlpha(a)
@@ -457,8 +449,8 @@ local function hideWidgets(frame)
     if set then
         for _, w in pairs(set) do hideMark(w) end
     end
-    -- The measuring probes are invisible either way, but a pooled frame handed back to
-    -- live rendering should not keep a flowed box parented to it.
+
+
     local probes = frame.dfTestLabelProbes
     if probes then
         for _, p in pairs(probes) do
@@ -468,27 +460,27 @@ local function hideWidgets(frame)
     end
 end
 
--- ============================================================
--- TOOLTIPS — APPEND, NEVER REPLACE
--- ============================================================
--- ☠ NO INVISIBLE HIT FRAME OVER THE ICONS. The first cut laid a mouse-enabled frame
--- across each element to catch hover, which SWALLOWED the mouse before it reached the
--- aura button underneath — so the game's own spell tooltip never appeared and ours
--- showed in its place, anchored to a frame the user could not see. Wrong on both
--- counts: it replaced the information people actually want, and it broke hover on the
--- element it was describing.
---
--- Instead the game tooltip is left entirely alone and simply APPENDED to: when it
--- shows for anything living inside a labelled region, the element name and its
--- settings page are added underneath the spell's own text. Nothing is intercepted,
--- nothing is blocked, and an element that shows no tooltip of its own simply gets none
--- (the outline and tag already identify it).
-local regionOf = setmetatable({}, { __mode = "k" })   -- targetFrame -> element key
 
--- Walk up from the tooltip's owner looking for a registered region. The owner is an
--- aura BUTTON, whose parent chain runs button -> container -> the row's window frame,
--- which is what gets registered. Bounded rather than while-true: a parent cycle would
--- otherwise hang the client, and nothing legitimate is deeper than a few links.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local regionOf = setmetatable({}, { __mode = "k" })
+
+
+
+
+
 local function regionForOwner(owner)
     local node, depth = owner, 0
     while node and depth < 10 do
@@ -502,8 +494,8 @@ local function regionForOwner(owner)
     return nil
 end
 
--- Is either test pool asking for labels? One toggle now drives both halves, and the
--- tooltip hook fires from anywhere, so it has to ask both dbs rather than assume a mode.
+
+
 local function labelsWanted()
     if not (DF.testMode or DF.raidTestMode) then return false end
     if DF.testMode then
@@ -528,32 +520,32 @@ local function ensureTooltipHook()
         local key = regionForOwner(owner)
         if not key then return end
         local name, page = labelFor(key)
-        -- A blank spacer keeps DF's two lines visibly separate from the spell's own
-        -- text rather than reading as part of it.
+
+
         tt:AddLine(" ")
         tt:AddLine(name, 0.58, 0.51, 0.79)
         if page ~= "" then tt:AddLine(page, 0.62, 0.6, 0.66) end
-        tt:Show()   -- re-layout: added lines do not resize an already-shown tooltip
+        tt:Show()
     end)
 end
 
--- ============================================================
--- TAG PLACEMENT — the anti-clash pass
--- ============================================================
--- Each tag gets a preference order of corners derived from where its element sits on
--- the frame (an element hugging the bottom-left prefers to label below-left, and so
--- on), then takes the first candidate whose rect overlaps nothing already placed.
--- If every candidate collides, it takes the one that collides LEAST — a slightly
--- overlapping tag still reads, a hidden one does not.
+
+
+
+
+
+
+
+
 local TAG_H, PAD, GAP = 12, 2, 3
--- How far the bracket sits OUTSIDE the region. 3px rather than 1: hugging the art is
--- what made the first cut read as another border on the icon. Standing clear of it is
--- half of why the brackets now read as annotation.
+
+
+
 local PUSH = 3
 
--- Anchor origin of the frame an overlay is measured against. Zero when the rect is not
--- resolvable, which only happens mid-layout — the caller has already established the
--- target has a rect, so this is a guard rather than a path.
+
+
+
 local function lOf(f) return (f and f.GetLeft and f:GetLeft()) or 0 end
 local function bOf(f) return (f and f.GetBottom and f:GetBottom()) or 0 end
 
@@ -564,9 +556,9 @@ local function overlapArea(a, b)
     return dx * dy
 end
 
--- Candidate tag rects for an element rect, in preference order. `above` and `left`
--- describe which half of the FRAME the element occupies, so tags radiate outward
--- rather than crossing the frame.
+
+
+
 local function candidates(l, r, t, b, tw, above, left)
     local outT, outB = t + GAP, b - GAP - TAG_H
     local inL, inR = l, r - tw
@@ -579,14 +571,14 @@ local function candidates(l, r, t, b, tw, above, left)
         if left then add(inL, outB); add(inR, outB); add(inL, outT); add(inR, outT)
         else       add(inR, outB); add(inL, outB); add(inR, outT); add(inL, outT) end
     end
-    -- Clear of the element's sides entirely.
+
     add(l - tw - GAP, b + (t - b - TAG_H) / 2)
     add(r + GAP,      b + (t - b - TAG_H) / 2)
-    -- ☠ FAR RANKS, so "the tag always shows" is actually true. A full spell tooltip is
-    -- big enough to sit over every close candidate at once; without somewhere further
-    -- out to go, the least-overlapping pick is still underneath it. One row further
-    -- above and below, at both ends, gives the scorer a clear spot in every realistic
-    -- case while staying close enough to read as this element's label.
+
+
+
+
+
     local farT, farB = outT + TAG_H + GAP, outB - TAG_H - GAP
     add(inL, farT); add(inR, farT); add(inL, farB); add(inR, farB)
     return c
@@ -598,9 +590,9 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     w.tag:SetText(name)
     local tw = (w.tag:GetStringWidth() or 20) + PAD * 2
 
-    -- Which half of the frame does this element live in? Decided from the element's
-    -- CENTRE against the frame's, so an element that has been dragged elsewhere still
-    -- labels outward rather than at a hardcoded corner.
+
+
+
     local fl, fr = frame:GetLeft(), frame:GetRight()
     local ft, fb = frame:GetTop(), frame:GetBottom()
     if not (fl and fr and ft and fb) then return end
@@ -611,8 +603,8 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     for _, cand in ipairs(candidates(l, r, t, b, tw, above, left)) do
         local cost = 0
         for _, used in ipairs(taken) do cost = cost + overlapArea(cand, used) end
-        -- Off-screen is worse than any overlap: a tag drawn past the screen edge is
-        -- simply gone, which reads as "that element has no label".
+
+
         if cand.l < 0 or cand.r > UIParent:GetWidth() then cost = cost + 1e6 end
         if cost == 0 then best, bestCost = cand, 0; break end
         if not bestCost or cost < bestCost then best, bestCost = cand, cost end
@@ -620,11 +612,11 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     if not best then return end
     taken[#taken + 1] = best
 
-    -- ☠ ANCHOR TO THE TARGET, NOT TO UIParent WITH THESE NUMBERS. Every coordinate
-    -- here is in the target's effective scale; handing it to a UIParent anchor is only
-    -- correct while the two scales happen to match. Offsets FROM the target are exact
-    -- at any scale and track whatever the element's own anchors do afterwards.
-    -- Inflated by PUSH so the brackets stand clear of the art rather than tracing it.
+
+
+
+
+
     local host = w.host
     local bw, bh = math.max(1, r - l) + PUSH * 2, math.max(1, t - b) + PUSH * 2
     local ox, oy = (l - lOf(target)) - PUSH, (b - bOf(target)) - PUSH
@@ -632,10 +624,10 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     host:SetPoint("BOTTOMLEFT", target, "BOTTOMLEFT", ox, oy)
     host:SetSize(bw, bh)
 
-    -- Backing plate, same rect, but UNDER the row it marks. Strata and level are
-    -- derived from the target every pass rather than set once: the row's own level
-    -- moves with the frame, and a stale number would put the plate over the icons (or
-    -- behind the health bar, where it is invisible).
+
+
+
+
     local under = w.under
     if under then
         under:ClearAllPoints()
@@ -649,21 +641,21 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     end
 
     local cr, cg, cb = color[1], color[2], color[3]
-    -- The backing can be bold — it never touches the icon art, only the margin around
-    -- it and the gaps between icons, which is exactly what makes a packed row read as
-    -- one block. The wash over the top stays faint for the opposite reason: that one
-    -- DOES tint the icons, so it may hint at the region but must never recolour what
-    -- is being judged. Raise FILL, not WASH, if the effect wants more weight.
+
+
+
+
+
     w.fill:SetColorTexture(cr, cg, cb, 0.80)
     w.wash:SetColorTexture(cr, cg, cb, 0.12)
-    -- Arm length scales with the region but stays short: a bracket that grows to meet
-    -- its neighbour is a box again, which is the thing being avoided. Capped at a
-    -- third of the shorter side so even a single-icon region keeps open edges.
+
+
+
     local bw, bh = math.max(1, r - l) + PUSH * 2, math.max(1, t - b) + PUSH * 2
     local arm = math.max(3, math.min(9, math.min(bw, bh) / 3))
     local e = w.edges
     for i = 1, 8 do e[i]:SetColorTexture(cr, cg, cb, 1); e[i]:ClearAllPoints() end
-    -- Two arms per corner, anchored AT the corner and growing inward along each edge.
+
     local function bracket(hArm, vArm, point)
         hArm:SetPoint(point); hArm:SetSize(arm, 2)
         vArm:SetPoint(point); vArm:SetSize(2, arm)
@@ -673,11 +665,11 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     bracket(e[5], e[6], "BOTTOMLEFT")
     bracket(e[7], e[8], "BOTTOMRIGHT")
 
-    -- ☠ THE TAG ALWAYS SHOWS. An earlier cut stood it down while a spell tooltip was
-    -- naming the element, on the theory that the name was already on screen -- Krathe's
-    -- call is that the tag is the thing tying the name to the region and it must never
-    -- disappear. The tooltip is avoided by MOVING the tag (see the obstacle pass), not
-    -- by hiding it.
+
+
+
+
+
     local tx, ty = best.l - lOf(target), best.b - bOf(target)
     w.tag:ClearAllPoints()
     w.tag:SetPoint("BOTTOMLEFT", target, "BOTTOMLEFT", tx + PAD, ty + 1)
@@ -689,33 +681,33 @@ local function place(frame, key, color, l, r, t, b, target, taken)
     host:Show()
 end
 
--- ============================================================
--- DRIVE
--- ============================================================
--- Called from the test-mode refresh, and from the two toggles. Cheap enough to run on
--- every refresh: a handful of rect reads over one frame.
--- Label ONE frame per active preview. Party test frames are keyed 0-4 and raid ones
--- 1-N, so the "first" differs per pool -- taking [1] for both would silently label
--- nothing in party mode.
--- ★★ ONE SECTION AT A TIME, UNDER THE CURSOR. Marking every element at once is what
--- the concept warned about and the field confirmed: three tags, three bracket sets and
--- three tints on a 130px frame is unreadable no matter how the marks are styled, and
--- overlapping regions (an Aura Designer indicator sitting inside the buff row) make it
--- worse. Highlighting only what the mouse is over removes the clutter completely and
--- answers the actual question -- "what is THIS?" -- at the moment it is asked.
---
--- Hover is detected by comparing the cursor against the cached region rects rather
--- than by a mouse-enabled frame: an overlay that takes the mouse swallows the aura
--- button's own tooltip, which is the bug this feature already shipped once.
-local hoverRegions = {}   -- { frame, key, color, l, r, t, b, host, scale }
 
--- ★ EVERY ELEMENT ON EVERY VISIBLE TEST FRAME IS REGISTERED. An earlier cut let each
--- element claim the FIRST frame that rendered it, which was a holdover from marking
--- everything at once — with only the hovered region marked there is no clutter to
--- avoid, and pointing at unit 3's buffs should name them just as readily as unit 1's.
--- It also stops the preview lying by omission: the defensive icon previews on a
--- tank/healer slot and the missing-buff badge on another, so a single claimed frame
--- left whole elements unhoverable with nothing to say why.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local hoverRegions = {}
+
+
+
+
+
+
+
+
 local function addRegion(frame, target, reg)
     for _, hf in ipairs(reg.hosts or {}) do
         if hf ~= frame then regionOf[hf] = target.key end
@@ -728,8 +720,8 @@ local function addRegion(frame, target, reg)
     }
 end
 
--- Returns whether anything on this frame is RENDERING BUT NOT YET MEASURABLE, which is
--- what the settle retry needs to know. See TL:Update.
+
+
 local function scanFrame(frame)
     if not frame or not frame.GetLeft or not frame:GetLeft() or not frame:IsShown() then
         return false
@@ -738,9 +730,9 @@ local function scanFrame(frame)
     for _, target in ipairs(TARGETS) do
         local before = #hoverRegions
         if target.key == "ad" then
-            -- Many regions, one per placement. Gathered into a scratch list rather
-            -- than appended directly so the "did this element produce anything"
-            -- test below reads the same for every key.
+
+
+
             if elementShown(frame, target.key) then
                 local regs = {}
                 adRegions(frame, regs)
@@ -752,11 +744,10 @@ local function scanFrame(frame)
                 addRegion(frame, target, { l = l, r = r, t = t, b = b, host = host, hosts = hosts })
             end
         end
-        -- ★ THE ELEMENT SAYS IT IS ON SCREEN AND YET MEASURED TO NOTHING. That is the
-        -- signal a container has been rebuilt this tick and has no rect yet — the
-        -- creation-tick rule — and it is the ONLY thing that distinguishes "not ready"
-        -- from "legitimately switched off". Both used to look identical here, which is
-        -- what let a partial pass declare itself finished.
+
+
+
+
         if #hoverRegions == before and elementShown(frame, target.key) then
             pending = true
         end
@@ -764,18 +755,18 @@ local function scanFrame(frame)
     return pending
 end
 
--- Smallest containing region wins, so an Aura Designer indicator sitting inside the
--- buff row identifies as the indicator rather than as the row around it.
+
+
 local function regionUnderCursor()
     local cx, cy = GetCursorPosition()
     local best, bestArea
     for _, reg in ipairs(hoverRegions) do
         local s = reg.scale
-        -- ☠ RE-ASKED HERE, not just when the list was built. See elementShown: a scan-time
-        -- check freezes the answer until something rebuilds the list, which is what made
-        -- the marks reflect only what was switched on when test mode opened. The rect can
-        -- go stale the same way, but a rebuild follows every settings change that MOVES a
-        -- row — where an on/off flip has to read true the moment it happens.
+
+
+
+
+
         if s and s > 0 and elementShown(reg.frame, reg.key) then
             local x, y = cx / s, cy / s
             if x >= reg.l and x <= reg.r and y >= reg.b and y <= reg.t then
@@ -787,21 +778,25 @@ local function regionUnderCursor()
     return best
 end
 
--- ★ OUR OWN TOOLTIP, shown only when the element has none of its own. Aura tooltips
--- are a setting people switch off, and icons outside the aura rows never had one, so
--- appending to the game tooltip alone left those elements silently unnamed. A separate
--- tooltip object rather than GameTooltip: nothing to fight over, and no chance of
--- clearing a tooltip the game owns.
+
+
+
+
+
 local ownTip
 local function ensureOwnTip()
     if ownTip then return ownTip end
     ownTip = CreateFrame("GameTooltip", "DFTestLabelTooltip", UIParent, "GameTooltipTemplate")
+
+
+
+    ownTip:EnableMouse(false)
     return ownTip
 end
 
--- Stands down when the GAME's tooltip is already naming this element (our hook has
--- appended to it) — two tooltips saying the same thing is worse than one. The on-frame
--- tag is never suppressed either way; it moves instead.
+
+
+
 local function showOwnTip(reg)
     local tt = ensureOwnTip()
     if GameTooltip:IsShown() then
@@ -816,14 +811,14 @@ local function showOwnTip(reg)
     tt:Show()
 end
 
--- ★ A VISIBLE TOOLTIP IS AN OBSTACLE, not a thing to work around by hand. The tag and
--- the tooltip both want the free space beside the element, so the tooltip covered the
--- tag whenever it opened on that side. Rather than picking a fixed opposite corner --
--- which just moves the collision somewhere else, since the tooltip's own side depends
--- on where the frame sits on screen — its rect is fed to the same candidate-scoring
--- pass the tags already use against each other, and the tag steps aside on its own.
--- ⚠ Converted into the REGION's coordinate space: a tooltip carries its own effective
--- scale, and comparing raw rects across scales silently misjudges the overlap.
+
+
+
+
+
+
+
+
 local function tipObstacle(tt, scale)
     if not (tt and tt.IsShown and tt:IsShown()) then return nil end
     local ok, l, r, t, b, ts = pcall(function()
@@ -835,9 +830,11 @@ local function tipObstacle(tt, scale)
 end
 
 local hoverDriver, hoverShown
-local clearFades   -- forward declaration: defined with the fade machinery below
-local function stopHover()
-    if hoverDriver then hoverDriver:Hide() end
+local clearFades
+
+
+
+local function dropHover()
     if ownTip then ownTip:Hide() end
     if clearFades then clearFades() end
     if hoverShown then
@@ -848,22 +845,46 @@ local function stopHover()
     end
 end
 
--- ============================================================
--- FADE
--- ============================================================
--- Snapping a mark on and off as the cursor crosses a frame reads as aggressive, which
--- is the opposite of what an explanatory overlay should feel like. Three timings:
---   * FADE_IN   — quick enough to feel responsive to the point.
---   * LINGER    — a beat of hold after the cursor leaves EVERYTHING, so a mark that was
---                 glanced at does not vanish before it has been read.
---   * FADE_OUT  — the ease-off itself.
--- ☠ MOVING BETWEEN two regions does NOT linger: holding the old one while the new one
--- rises puts two marks on screen at once, which is the clutter this whole design was
--- rebuilt to avoid. Only leaving to empty space holds.
+local function stopHover()
+    if hoverDriver then hoverDriver:Hide() end
+    dropHover()
+end
+
+
+
+
+
+
+
+
+
+
+
+local moverLib
+local function moverSessionOpen()
+    if not moverLib then
+        moverLib = LibStub and LibStub("DandersMover-1.0", true)
+        if not moverLib then return false end
+    end
+    return moverLib.IsUnlocked and moverLib:IsUnlocked() and true or false
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
 local FADE_IN, FADE_OUT, LINGER = 0.12, 0.28, 0.6
 
--- Marks that are on their way out. Small by construction (one per region crossed
--- during a fade), and entries are removed as they finish.
+
+
 local fadingOut = {}
 
 local function widgetFor(reg)
@@ -874,10 +895,10 @@ end
 local function beginFadeOut(reg, linger)
     local w = widgetFor(reg)
     if not w then return end
-    -- ☠ MATCHED BY WIDGET, NOT BY REGION. The pool is keyed (frame, element key) and
-    -- the Aura Designer now registers one region per placement, so several regions on
-    -- one frame legitimately share a single widget. Comparing region tables let the
-    -- same widget be queued twice and fought over.
+
+
+
+
     for _, f in ipairs(fadingOut) do
         if widgetFor(f.reg) == w then f.wait = linger; f.state = "wait"; return end
     end
@@ -899,7 +920,7 @@ local function advanceFades(dt)
             else
                 f.alpha = f.alpha - dt / FADE_OUT
                 if f.alpha <= 0 then
-                    setMarkAlpha(w, 1)   -- restore for the next show
+                    setMarkAlpha(w, 1)
                     hideMark(w)
                     table.remove(fadingOut, i)
                 else
@@ -910,10 +931,10 @@ local function advanceFades(dt)
     end
 end
 
--- Drop every in-flight fade immediately (settings changed, test mode ended): a mark
--- fading toward a rect that no longer exists is worse than one that simply vanishes.
--- Assigns the forward-declared local above — a `local function` here would shadow it
--- and leave stopHover calling nil.
+
+
+
+
 function clearFades()
     for i = #fadingOut, 1, -1 do
         local w = widgetFor(fadingOut[i].reg)
@@ -927,32 +948,37 @@ local function ensureHoverDriver()
     hoverDriver = CreateFrame("Frame")
     local elapsed, inAlpha = 0, 0
     hoverDriver:SetScript("OnUpdate", function(_, dt)
-        -- ⚠ The FADES advance every frame; only the HIT TEST is throttled. Running the
-        -- alpha maths at the poll rate made the fade visibly step.
+
+        if moverSessionOpen() then
+            if hoverShown or fadingOut[1] or (ownTip and ownTip:IsShown()) then dropHover() end
+            return
+        end
+
+
         advanceFades(dt)
 
         elapsed = elapsed + dt
         if elapsed >= 0.05 then
             elapsed = 0
-            -- Polled rather than event-driven: a mouse-enabled overlay would swallow
-            -- the aura button's own tooltip. A handful of rect comparisons, only while
-            -- the option is on and only in test mode.
+
+
+
             local reg = regionUnderCursor()
             if reg ~= hoverShown then
                 local w = reg and widgetFor(reg)
-                -- ☠ NEVER FADE OUT THE WIDGET WE ARE ABOUT TO FADE IN. Crossing between
-                -- two Aura Designer placements on one frame moves between two regions
-                -- that SHARE a pooled widget: queuing the old one for fade-out would
-                -- drive the very widget the new one is raising, and the mark would sink
-                -- while the cursor sat on it. Same widget = a re-place, not a crossing.
+
+
+
+
+
                 if hoverShown and widgetFor(hoverShown) ~= w then
-                    -- Crossing to another region ends the old one promptly; leaving to
-                    -- nothing gets the hold.
+
+
                     beginFadeOut(hoverShown, reg and 0 or LINGER)
                 end
                 if reg then
-                    -- Pick up where a fade left off, so sweeping back onto a region
-                    -- that is still visible does not restart it from transparent.
+
+
                     inAlpha = (w and w.host:IsShown() and w.host:GetAlpha()) or 0
                     for i = #fadingOut, 1, -1 do
                         if widgetFor(fadingOut[i].reg) == w then table.remove(fadingOut, i) end
@@ -966,13 +992,13 @@ local function ensureHoverDriver()
         local reg = hoverShown
         if not reg then return end
 
-        -- Re-evaluated every tick rather than only on entry: the game tooltip can
-        -- appear or vanish while the cursor sits still (moving between two icons
-        -- inside one region), and both the fallback tooltip and the tag's placement
-        -- have to follow that.
+
+
+
+
         showOwnTip(reg)
-        -- Re-placed WITH the live tooltip rects as obstacles, so the tag moves out from
-        -- under a tooltip the moment one opens and returns when it closes.
+
+
         local taken = {}
         local o1 = tipObstacle(GameTooltip, reg.scale)
         if o1 then taken[#taken + 1] = o1 end
@@ -1000,8 +1026,8 @@ local function eachTestFrame(fn)
     end
 end
 
--- One toggle drives both halves, asked per pool: party and raid keep separate test
--- settings, so each pool answers for itself.
+
+
 local function poolWants(isRaid)
     if isRaid then
         if not (DF.raidTestMode and DF.testRaidFrames) then return false end
@@ -1013,48 +1039,48 @@ local function poolWants(isRaid)
     return (db and db.testShowLabels) and true or false
 end
 
--- ☠ THE FIRST PASS AFTER A RELOAD MEASURES NOTHING, AND ONE TICK IS NOT ENOUGH.
--- Test-mode ENTRY already knows this about itself -- DF:ShowTestFrames repaints on
--- the next tick with the note "an anchor-derived rect is 0 for the whole creation
--- tick ... which is why only the first entry per reload was broken and any toggle
--- fixed it". The marks are a harder case of the same thing: a region is only
--- measurable once its aura container has been built AND laid out, so on a fresh
--- login the scan found no rects at all and left the registry empty. Nothing rebuilt
--- it until a settings change came along -- hence "they don't show until you toggle
--- Indicator Info off and on" (Krathe, 2026-08-17).
--- ★ RETRY ON AN EMPTY RESULT rather than guessing a longer fixed delay: it converges
--- as soon as the rects exist, whether that is the next frame or the tenth, and it
--- cannot outlive the budget. Bounded at ~1.5s total.
--- ⚠ A pool with every indicator switched off legitimately scans to zero, so it burns
--- the full budget of (cheap, self-cancelling) timers before going quiet. Accepted:
--- the alternative is distinguishing "nothing to show" from "not measurable yet",
--- which is the very question the scan cannot answer while the rects are zero.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SETTLE_GAP, SETTLE_TRIES = 0.15, 10
 local settleGen, settleLeft = 0, 0
 
 local function scheduleSettle()
     local gen = settleGen
     C_Timer.After(SETTLE_GAP, function()
-        -- Superseded by a newer full pass: that one owns the budget now.
+
         if gen ~= settleGen then return end
         if not (poolWants(false) or poolWants(true)) then return end
         TL:Update(true)
     end)
 end
 
--- `settling` marks a retry from scheduleSettle: it keeps the current budget and
--- generation, where any other caller starts a fresh one.
+
+
 function TL:Update(settling)
     ensureTooltipHook()
     if not settling then
         settleGen = settleGen + 1
         settleLeft = SETTLE_TRIES
     end
-    -- Hide first, then label the one frame per pool: a frame count reduced since the
-    -- last pass would otherwise strand its tags on a hidden frame.
+
+
     eachTestFrame(hideWidgets)
-    -- Rebuilt every pass: the regions move whenever a setting does, and a stale rect
-    -- would highlight where an element used to be.
+
+
     stopHover()
     for i = #hoverRegions, 1, -1 do hoverRegions[i] = nil end
     for k in pairs(regionOf) do regionOf[k] = nil end
@@ -1067,23 +1093,23 @@ function TL:Update(settling)
         for i = 1, 40 do if scanFrame(DF.testRaidFrames[i]) then pending = true end end
     end
 
-    -- Drive whatever DID measure straight away; a partial answer beats a blank one
-    -- while the rest settles.
+
+
     if #hoverRegions > 0 then ensureHoverDriver():Show() end
 
-    -- ☠☠ A PASS THAT FOUND *SOMETHING* IS NOT A PASS THAT FOUND *EVERYTHING*. This
-    -- stood the retry down the moment one region measured, and elements rebuilt on the
-    -- same tick were never scanned again: switch the Aura Designer preset with test
-    -- mode open and the defensive icon — untouched, still measurable — ended the budget
-    -- on pass one, so every indicator the new preset had just created stayed unlabelled
-    -- until Indicator Info was toggled off and on (Krathe, 2026-08-21). The `pending`
-    -- term is the fix: keep going while anything reports itself rendering and refuses
-    -- to measure. The empty-result term stays exactly as it was, because on a fresh
-    -- login the handles do not exist yet and nothing can report itself pending at all.
-    -- ⚠ An element that reports shown but can never measure burns the whole budget on
-    -- every settings change (~1.5s of cheap self-cancelling timers). That is the state
-    -- worth retrying into, and elementShown fails OPEN on a refused read, so the cost
-    -- is bounded and the alternative is dropping the case this exists for.
+
+
+
+
+
+
+
+
+
+
+
+
+
     if (pending or #hoverRegions == 0)
         and settleLeft > 0 and (poolWants(false) or poolWants(true)) then
         settleLeft = settleLeft - 1
@@ -1093,13 +1119,13 @@ function TL:Update(settling)
     end
 end
 
--- Teardown on test-mode exit. The widgets are pooled on the frames, so they only need
--- hiding; the region registry is wiped too, or a pooled frame handed back to live
--- rendering would keep appending "Buff Bar" to real spell tooltips. (The hook itself
--- stays — it is a no-op outside test mode, and HookScript cannot be undone.)
+
+
+
+
 function TL:Clear()
-    -- Cancel any pending settle retry: test mode is going away, and a retry that
-    -- landed after teardown would re-scan pooled frames handed back to live rendering.
+
+
     settleGen = settleGen + 1
     settleLeft = 0
     stopHover()
@@ -1108,28 +1134,28 @@ function TL:Clear()
     for k in pairs(regionOf) do regionOf[k] = nil end
 end
 
--- ============================================================
--- INVALIDATION — the Aura Designer moved underneath us
--- ============================================================
--- ☠ HOOKED TO THE MUTATION, NOT TO ITS CALLERS. The region list is rebuilt from
--- DF:RefreshTestFrames / DF:UpdateRaidTestFrames. Every TEST PANEL control reaches
--- those -- tick "Buffs" and the mark appears, which is why the feature looked fine --
--- and nothing on a DESIGNER PRESET path reaches them at all. Switching the preset
--- therefore rebuilt every indicator behind a list nobody rebuilt: the new ones were
--- unhoverable until Indicator Info was toggled off and on, while the elements the
--- switch had not touched kept their marks throughout, which is what made it read as
--- "only the defensive icon has info" (Krathe, 2026-08-21).
--- ⚠ Hooking Engine:ForceRefreshAllFrames was tried first and fixed the editor's own
--- actions only — the preset bar does not go through it. Chasing callers was the error,
--- not the choice of caller.
--- ★ The one thing true of EVERY path, present and future: if an indicator appeared,
--- moved or vanished on a test frame, Factory:SyncFrame or Factory:ClearFrame ran on
--- that frame. That is where this is called from, and it is why no caller has to know
--- this feature exists.
--- Coalesced onto a single next-tick pass: a refresh calls SyncFrame once per test
--- frame (10 by default, 40 at most) and they all want the same one rebuild. The tick
--- of delay is needed regardless — a container built this tick has no rect until the
--- layout settles — and TL:Update's settle retry covers a tick not being enough.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local invalidatePending = false
 function TL:Invalidate()
     if invalidatePending then return end
@@ -1137,8 +1163,8 @@ function TL:Invalidate()
     invalidatePending = true
     C_Timer.After(0, function()
         invalidatePending = false
-        -- Re-asked on arrival: test mode can end, or the option be switched off,
-        -- between the request and the pass.
+
+
         if labelsWanted() then TL:Update() end
     end)
 end

@@ -30,6 +30,12 @@ local function hideActionButton(button)
 	purgeFromDispatchers(button)
 end
 
+function env.UIHandler:HideBagsBar()
+	if BagsBar and ( BagsBar:GetParent() ~= self ) then
+		hideEditModeFrame(BagsBar, true)
+	end
+end
+
 local function NPE_LoadUI()
 	if not (Tutorials and Tutorials.AddSpellToActionBar) then return end
 
@@ -108,7 +114,7 @@ function env.UIHandler:HideBlizzard()
 
 	---------------------------------------------------------------
 	-- Misc
-	if CPAPI.IsAddOnLoaded('Blizzard_NewPlayerExperience') then
+	if C_AddOns.IsAddOnLoaded('Blizzard_NewPlayerExperience') then
 		NPE_LoadUI()
 	elseif _G.NPE_LoadUI ~= nil then
 		hooksecurefunc('NPE_LoadUI', NPE_LoadUI)

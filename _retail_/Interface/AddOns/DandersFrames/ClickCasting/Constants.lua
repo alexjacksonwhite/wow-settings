@@ -1,19 +1,19 @@
 local addonName, DF = ...
 
--- Get module namespace
+
 local CC = DF.ClickCast
 
--- ============================================================
--- CONSTANTS
--- ============================================================
 
--- The Click-Casting UI uses a fixed GREEN accent — intentionally distinct from
--- the party (purple) / raid (orange) theme — to signal it's neither party nor
--- raid mode. Single source for that green; pass it to GUI:StyleCheckButton (and
--- other styling) as `accent` so the whole Binds UI stays consistent.
+
+
+
+
+
+
+
 CC.ACCENT = { r = 0.2, g = 0.8, b = 0.4 }
 
--- Mouse buttons we support (WoW supports up to Button31 for gaming mice)
+
 CC.MOUSE_BUTTONS = {
     "LeftButton",
     "RightButton", 
@@ -48,7 +48,7 @@ CC.MOUSE_BUTTONS = {
     "Button31",
 }
 
--- Display names for mouse buttons
+
 CC.BUTTON_DISPLAY_NAMES = {
     LeftButton = "Left Click",
     RightButton = "Right Click",
@@ -83,7 +83,7 @@ CC.BUTTON_DISPLAY_NAMES = {
     Button31 = "Mouse 31",
 }
 
--- Scroll wheel bindings
+
 CC.SCROLL_BUTTONS = {
     "SCROLLUP",
     "SCROLLDOWN",
@@ -94,16 +94,16 @@ CC.SCROLL_DISPLAY_NAMES = {
     SCROLLDOWN = "Scroll Down",
 }
 
--- Keyboard keys for hover-casting
+
 CC.KEYBOARD_KEYS = {
-    -- Letters
+
     "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
     "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
-    -- Numbers
+
     "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
-    -- Function keys
+
     "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
-    -- Special keys
+
     "BACKQUOTE", "MINUS", "EQUALS", "BACKSPACE", "TAB",
     "LEFTBRACKET", "RIGHTBRACKET", "BACKSLASH", "SEMICOLON", "QUOTE",
     "COMMA", "PERIOD", "SLASH", "SPACE", "INSERT", "DELETE", "HOME", "END",
@@ -150,9 +150,9 @@ CC.KEY_DISPLAY_NAMES = {
     NUMPADPLUS = "Num +",
 }
 
--- Modifier keys (meta = Command on Mac)
+
 CC.MODIFIERS = {
-    "", -- No modifier
+    "",
     "shift-",
     "ctrl-",
     "alt-",
@@ -170,7 +170,7 @@ CC.MODIFIERS = {
     "shift-ctrl-alt-meta-",
 }
 
--- Action types
+
 CC.ACTION_TYPES = {
     SPELL = "spell",
     MACRO = "macro",
@@ -181,50 +181,50 @@ CC.ACTION_TYPES = {
     ASSIST = "assist",
 }
 
--- Bind types
+
 CC.BIND_TYPES = {
     MOUSE = "mouse",
     KEY = "key",
     SCROLL = "scroll",
 }
 
--- ============================================================
--- SMART RESURRECTION DATA
--- ============================================================
--- Resurrection spells by class
--- normal = out of combat single target res
--- mass = out of combat mass res (retail only) - each class has unique name!
--- combat = in-combat battle res
--- Using spell IDs for reliable detection
+
+
+
+
+
+
+
+
 CC.RESURRECTION_SPELLS = {
     ["DRUID"] = {
         normal = { name = "Revive", id = 50769 },
-        mass = { name = "Revitalize", id = 212040 },  -- Druid-specific mass res
+        mass = { name = "Revitalize", id = 212040 },
         combat = { name = "Rebirth", id = 20484 },
     },
     ["PALADIN"] = {
         normal = { name = "Redemption", id = 7328 },
-        mass = { name = "Absolution", id = 212056 },  -- Paladin-specific mass res
+        mass = { name = "Absolution", id = 212056 },
         combat = { name = "Intercession", id = 391054 },
     },
     ["PRIEST"] = {
         normal = { name = "Resurrection", id = 2006 },
-        mass = { name = "Mass Resurrection", id = 212036 },  -- Priest keeps the generic name
+        mass = { name = "Mass Resurrection", id = 212036 },
         combat = nil,
     },
     ["SHAMAN"] = {
         normal = { name = "Ancestral Spirit", id = 2008 },
-        mass = { name = "Ancestral Vision", id = 212048 },  -- Shaman-specific mass res
+        mass = { name = "Ancestral Vision", id = 212048 },
         combat = nil,
     },
     ["MONK"] = {
         normal = { name = "Resuscitate", id = 115178 },
-        mass = { name = "Reawaken", id = 212051 },  -- Monk-specific mass res
+        mass = { name = "Reawaken", id = 212051 },
         combat = nil,
     },
     ["EVOKER"] = {
         normal = { name = "Return", id = 361227 },
-        mass = { name = "Mass Return", id = 361178 },  -- Evoker-specific mass res
+        mass = { name = "Mass Return", id = 361178 },
         combat = nil,
     },
     ["DEATHKNIGHT"] = {
@@ -239,7 +239,7 @@ CC.RESURRECTION_SPELLS = {
     },
 }
 
--- Spell IDs for all resurrection spells (used for locale-safe detection)
+
 CC.RESURRECTION_SPELL_IDS = {}
 for _, classData in pairs(CC.RESURRECTION_SPELLS) do
     for _, spellData in pairs(classData) do
@@ -248,22 +248,22 @@ for _, classData in pairs(CC.RESURRECTION_SPELLS) do
         end
     end
 end
--- Engineering items (spell IDs)
-CC.RESURRECTION_SPELL_IDS[8342] = true   -- Goblin Jumper Cables
-CC.RESURRECTION_SPELL_IDS[22999] = true  -- Goblin Jumper Cables XL
-CC.RESURRECTION_SPELL_IDS[54732] = true  -- Gnomish Army Knife
 
--- Smart Resurrection mode options
+CC.RESURRECTION_SPELL_IDS[8342] = true
+CC.RESURRECTION_SPELL_IDS[22999] = true
+CC.RESURRECTION_SPELL_IDS[54732] = true
+
+
 CC.SMART_RES_MODES = {
     DISABLED = "disabled",
-    NORMAL = "normal",           -- Normal + Mass res only
-    NORMAL_COMBAT = "normal+combat",  -- Normal + Mass + Combat res
+    NORMAL = "normal",
+    NORMAL_COMBAT = "normal+combat",
 }
 
--- ============================================================
--- EQUIPMENT SLOT DATA
--- ============================================================
--- Equipment slots that commonly have on-use effects
+
+
+
+
 CC.EQUIPMENT_SLOTS = {
     { slot = 13, name = "Trinket 1", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket" },
     { slot = 14, name = "Trinket 2", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Trinket" },
@@ -276,28 +276,28 @@ CC.EQUIPMENT_SLOTS = {
     { slot = 17, name = "Off Hand", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-SecondaryHand" },
 }
 
--- Common consumable items (can be expanded)
+
 CC.COMMON_CONSUMABLES = {
     { itemId = 5512, name = "Healthstone" },
 }
 
--- ============================================================
--- SAVED VARIABLES STRUCTURE
--- ============================================================
 
--- Default binding structure
+
+
+
+
 local DEFAULT_BINDING = {
     enabled = true,
-    bindType = "mouse", -- "mouse", "key", or "scroll"
-    button = "LeftButton", -- For mouse bindings
-    key = nil, -- For keyboard bindings (e.g., "F", "1", "F1") or scroll ("SCROLLUP", "SCROLLDOWN")
-    modifiers = "", -- "shift-", "ctrl-", "alt-", or combinations
-    actionType = "spell", -- "spell", "macro", "target", "menu"
+    bindType = "mouse",
+    button = "LeftButton",
+    key = nil,
+    modifiers = "",
+    actionType = "spell",
     spellId = nil,
     spellName = nil,
     macroText = nil,
-    targetType = "all", -- "all", "friendly", "hostile" - filter by target reaction
-    -- Targeting fallbacks (all opt-in, default to off)
+    targetType = "all",
+
     fallback = {
         mouseover = false,
         target = false,
@@ -305,38 +305,37 @@ local DEFAULT_BINDING = {
         stopSpellTarget = false,
         alwaysCast = false,
     },
-    -- Load conditions
-    -- (loadSpec, the per-binding spec gate, was retired: no UI ever wrote it
-    --  and per-spec click casting is done via loadout-assigned profiles)
-    loadCombat = nil, -- nil = always, "combat" = in combat only, "nocombat" = out of combat only
+
+
+    loadCombat = nil,
 }
 CC.DEFAULT_BINDING = DEFAULT_BINDING
 
--- Default saved variables
+
 local DEFAULTS = {
-    enabled = false,  -- Disabled by default, opt-in feature
+    enabled = false,
     bindings = {},
     options = {
-        castOnDown = true,  -- Cast on key down vs key up
-        viewLayout = "grid",  -- "grid" or "list" layout for spell selection
-        viewSort = "sectioned",  -- "sectioned" or "alphabetical" sorting
-        quickBindEnabled = true,  -- Quick bind mode (instant binding on click)
-        smartResurrection = "disabled",  -- "disabled", "normal", "normal+combat"
+        castOnDown = true,
+        viewLayout = "grid",
+        viewSort = "sectioned",
+        quickBindEnabled = true,
+        smartResurrection = "disabled",
     },
 }
 CC.DEFAULTS = DEFAULTS
 
--- Profile system constants
-local DB_VERSION = 2  -- Increment when DB structure changes
-local DEFAULT_PROFILE_NAME = "Default"  -- Legacy name for migration
+
+local DB_VERSION = 2
+local DEFAULT_PROFILE_NAME = "Default"
 CC.DB_VERSION = DB_VERSION
 CC.DEFAULT_PROFILE_NAME = DEFAULT_PROFILE_NAME
 
--- Get class-specific default profile name
+
 local function GetDefaultProfileName()
     local _, className = UnitClass("player")
     if className then
-        -- Capitalize first letter, lowercase rest
+
         local displayName = className:sub(1,1):upper() .. className:sub(2):lower()
         return displayName .. " Default"
     end
@@ -344,21 +343,21 @@ local function GetDefaultProfileName()
 end
 CC.GetDefaultProfileName = GetDefaultProfileName
 
--- Check if a profile name is a default profile (current class default or legacy "Default")
+
 local function IsDefaultProfile(profileName)
     if not profileName then return false end
     return profileName == GetDefaultProfileName() or profileName == "Default"
 end
 CC.IsDefaultProfile = IsDefaultProfile
 
--- Default profile template (what goes inside each profile)
+
 local PROFILE_TEMPLATE = {
-    -- Born in the new higher-wins priority scale, so the lazy priority migration
-    -- (CC:MigratePrioritiesLazy) never flips a freshly-created / copied profile.
+
+
     _priorityHigherWinsV1 = true,
     bindings = {},
     customMacros = {},
-    consumables = {},  -- Saved consumable item IDs
+    consumables = {},
     options = {
         enabled = true,
         castOnDown = true,
@@ -370,26 +369,26 @@ local PROFILE_TEMPLATE = {
 }
 CC.PROFILE_TEMPLATE = PROFILE_TEMPLATE
 
--- Global settings template (shared across all profiles)
+
 local GLOBAL_SETTINGS_TEMPLATE = {
     minimapIcon = { hide = false },
-    autoCreateProfiles = true, -- Auto-create profiles when switching talent loadouts
-    disableWhileMounted = false, -- Disable click casting while mounted or flying
-    disableWhileFlying = false,  -- Disable click casting only while flying (not ground mounts)
-    targetOnCast = false,        -- Target the unit when click-casting on it (per-binding override available)
-    -- UI positions can go here
+    autoCreateProfiles = true,
+    disableWhileMounted = false,
+    disableWhileFlying = false,
+    targetOnCast = false,
+
 }
 CC.GLOBAL_SETTINGS_TEMPLATE = GLOBAL_SETTINGS_TEMPLATE
 
--- Default settings for new bindings
-local DEFAULT_BINDING_SCOPE = "blizzard"  -- "unitframes", "blizzard", "onhover"
-local DEFAULT_BINDING_COMBAT = "always"   -- "always", "incombat", "outofcombat"
-local DEFAULT_TARGET_TYPE = "all"         -- "all", "friendly", "hostile"
+
+local DEFAULT_BINDING_SCOPE = "blizzard"
+local DEFAULT_BINDING_COMBAT = "always"
+local DEFAULT_TARGET_TYPE = "all"
 CC.DEFAULT_BINDING_SCOPE = DEFAULT_BINDING_SCOPE
 CC.DEFAULT_BINDING_COMBAT = DEFAULT_BINDING_COMBAT
 CC.DEFAULT_TARGET_TYPE = DEFAULT_TARGET_TYPE
 
--- Target type descriptions for UI
+
 local TARGET_INFO = {
     all = {
         name = "Any Target",
@@ -406,7 +405,7 @@ local TARGET_INFO = {
 }
 CC.TARGET_INFO = TARGET_INFO
 
--- Scope descriptions for UI (legacy, kept for migration)
+
 local SCOPE_INFO = {
     unitframes = {
         name = "Unit Frames Only",
@@ -427,7 +426,7 @@ local SCOPE_INFO = {
 }
 CC.SCOPE_INFO = SCOPE_INFO
 
--- Frame Application info (checkboxes - where does clicking work)
+
 local FRAME_INFO = {
     dandersFrames = {
         name = "DandersFrames",
@@ -440,12 +439,12 @@ local FRAME_INFO = {
 }
 CC.FRAME_INFO = FRAME_INFO
 
--- Targeting Fallback info (checkboxes - for keyboard/hover bindings)
--- Shared warning: every fallback below forces the binding's key onto the
--- PERMANENT global bind list (BuildHovercastSetupScript) — the key then does
--- this binding everywhere and stops performing its normal action, even away
--- from the frames. The editor also confirms via ConfirmGlobalKeyCapture when
--- the key already has a Blizzard binding.
+
+
+
+
+
+
 local GLOBAL_CAPTURE_WARNING = " While enabled, the key is captured everywhere — it performs this binding instead of its normal action, even away from the frames."
 local FALLBACK_INFO = {
     mouseover = {
@@ -471,7 +470,7 @@ local FALLBACK_INFO = {
 }
 CC.FALLBACK_INFO = FALLBACK_INFO
 
--- Combat setting descriptions for UI
+
 local COMBAT_INFO = {
     always = {
         name = "Always",
@@ -488,11 +487,11 @@ local COMBAT_INFO = {
 }
 CC.COMBAT_INFO = COMBAT_INFO
 
--- ============================================================
--- BLIZZARD FRAME LISTS (for global click-casting)
--- ============================================================
 
--- Static frames that always exist
+
+
+
+
 local BLIZZARD_FRAMES = {
     "PlayerFrame",
     "TargetFrame",
@@ -503,7 +502,7 @@ local BLIZZARD_FRAMES = {
 }
 CC.BLIZZARD_FRAMES = BLIZZARD_FRAMES
 
--- Dynamic frames (boss encounters)
+
 local BLIZZARD_BOSS_FRAMES = {
     "Boss1TargetFrame",
     "Boss2TargetFrame",
@@ -513,7 +512,7 @@ local BLIZZARD_BOSS_FRAMES = {
 }
 CC.BLIZZARD_BOSS_FRAMES = BLIZZARD_BOSS_FRAMES
 
--- Dynamic frames (arena)
+
 local BLIZZARD_ARENA_FRAMES = {
     "ArenaEnemyFrame1",
     "ArenaEnemyFrame2",
@@ -523,25 +522,25 @@ local BLIZZARD_ARENA_FRAMES = {
 }
 CC.BLIZZARD_ARENA_FRAMES = BLIZZARD_ARENA_FRAMES
 
--- Modifier prefixes whose type1/type2 attributes get blanked to "" to suppress
--- Blizzard's own click-casting on a frame we have taken over
--- (ClearBlizzardClickCastFromFrame), and back to nil when the frame is handed
--- back (RestoreBlizzardDefaults). Shared so the two sides cannot drift: they
--- must name EXACTLY the same attributes, or the suppression outlives the
--- takeover and modified clicks on that frame stay dead until a reload.
---
--- Note the ordering. For the multi-modifier entries this is NOT WoW's canonical
--- attribute order (canonical is alt-ctrl-shift-meta -- see MODIFIER_COMBOS in
--- Bindings.lua), so SecureActionButtonTemplate almost certainly never looks
--- those names up and they are inert. They are still written today, so the
--- restore side has to name them to be sure it undoes everything. Deliberately
--- not "corrected" here: making them canonical would START suppressing
--- multi-modifier Blizzard click-casting that is not suppressed today, which is
--- a behaviour change and not this change's business.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local BLIZZARD_SUPPRESSED_MODIFIERS = {
     "shift-", "ctrl-", "alt-",
     "shift-ctrl-", "shift-alt-", "ctrl-alt-", "shift-ctrl-alt-",
 }
 CC.BLIZZARD_SUPPRESSED_MODIFIERS = BLIZZARD_SUPPRESSED_MODIFIERS
 
--- ============================================================
+

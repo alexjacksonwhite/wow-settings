@@ -1,13 +1,13 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local Math = LibTSMUtil:Init("Lua.Math")
 local NAN = math.huge * 0
-local IS_NAN_GT_INF = (NAN or 0) > math.huge
+local IS_NAN_GT_INF = NAN > math.huge
 local NAN_STR = tostring(NAN)
 
 
@@ -19,19 +19,15 @@ local NAN_STR = tostring(NAN)
 ---Returns NAN.
 ---@return number
 function Math.GetNan()
-	assert(NAN)
 	return NAN
 end
 
 ---Checks if a value is NAN.
 ---@param value number The number to check
----@return boolean @Whether or not the value is NAN
+---@return boolean
 function Math.IsNan(value)
-	if not NAN then
-		error("NAN not set")
-	end
 	if IS_NAN_GT_INF then
-		-- Optimization if NAN > math.huge (which it is in Wow's version of lua)
+		-- Optimization if NAN > math.huge (which it is in WoW's version of lua)
 		return value > math.huge and tostring(value) == NAN_STR
 	else
 		return tostring(value) == NAN_STR

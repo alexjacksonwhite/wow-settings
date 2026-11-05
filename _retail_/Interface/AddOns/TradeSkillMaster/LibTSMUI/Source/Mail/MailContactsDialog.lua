@@ -6,12 +6,16 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UISettings = LibTSMUI:Include("Util.UISettings")
 local Mail = LibTSMUI:From("LibTSMService"):Include("Mail")
 local private = {
 	charactersTemp = {},
 }
 local ID_SEP = "`"
+
+---@class MailContactsDialogSettings: SettingsView
+---@field regionWide boolean
 
 
 
@@ -19,7 +23,8 @@ local ID_SEP = "`"
 -- Element Definition
 -- ============================================================================
 
-local MailContactsDialog = UIElements.Define("MailContactsDialog", "MenuDialog")
+local MailContactsDialog = ComponentRegistry.Define("MailContactsDialog", "MenuDialog")
+UISettings.RegisterKeys("regionWide")
 
 
 
@@ -27,25 +32,27 @@ local MailContactsDialog = UIElements.Define("MailContactsDialog", "MenuDialog")
 -- Public Class Methods
 -- ============================================================================
 
----Configures the mail contacts dialog.
----@param regionWide boolean Whether or not to show region-wide alt characters.
----@return MailContactsDialog
-function MailContactsDialog:Configure(regionWide)
-	self.__super:Configure("")
+function MailContactsDialog:__init()
+	self.__super:__init()
+	self._uiSettings = UISettings.Get() --[[@as MailContactsDialogSettings]]
+end
+
+function MailContactsDialog:Acquire()
+	self.__super:Acquire()
+	self:Configure("")
 	self:SetDataUpdatesPaused(true)
 	self:_AddMenuDialogCharacterRows("RECENT", L["Recent"], Mail.RecentContactsIterator())
 	self:EnableDeletion("RECENT")
-	self:_AddMenuDialogCharacterRows("ALTS", L["Alts"], Mail.AltContactsIterator(regionWide))
+	self:_AddMenuDialogCharacterRows("ALTS", L["Alts"], Mail.AltContactsIterator(self._uiSettings.regionWide))
 	self:_AddMenuDialogCharacterRows("FRIENDS", L["Friends"], Mail.FriendContactsIterator())
 	self:_AddMenuDialogCharacterRows("GUILD", L["Guild"], Mail.GuildContactsIterator())
 	self:SetDataUpdatesPaused(false)
-	return self
 end
 
 ---Sets the UI manager action to send for one of the element's scripts.
 ---@param script string The script to send the action for
 ---@param action string The action to send (along with any arguments)
----@return MailContactsDialog
+---@return self
 function MailContactsDialog:SetAction(script, action)
 	assert(script == "OnRowClick")
 	self.__super:SetAction(script, action)
@@ -94,7 +101,9 @@ function MailContactsDialog.__protected:_SendActionScript(script, menuDialog, id
 			self:RemoveRow(id2)
 		else
 			self:RemoveRow("RECENT")
-			self:RemoveChild(self:GetElement("subMenu"))
+			assert(self._state.subMenu)
+			self:RemoveChild(self._state.subMenu)
+			self._state.subMenu = nil
 			self:Draw()
 		end
 	else

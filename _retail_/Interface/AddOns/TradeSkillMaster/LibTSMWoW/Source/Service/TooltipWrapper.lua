@@ -10,9 +10,9 @@ local Guild = LibTSMWoW:Include("API.Guild")
 local Merchant = LibTSMWoW:Include("API.Merchant")
 local TradeSkill = LibTSMWoW:Include("API.TradeSkill")
 local ExtraTooltip = LibTSMWoW:IncludeClassType("ExtraTooltip")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local SlotId = LibTSMWoW:Include("Type.SlotId")
 local private = {
-	tooltipRegistry = {},
+	tooltipRegistry = {}, ---@type table<any,TooltipWrapper.Registry>
 	hookedBattlepetGlobal = nil,
 	tooltipMethodPrehooks = nil,
 	tooltipMethodPosthooks = {},
@@ -23,6 +23,15 @@ local private = {
 	populateTooltipFunc = nil,
 }
 
+---@alias TooltipWrapperPrepareFunc fun(link: string, quantity: number, shiftKeyDown: boolean, controlKeyDown: boolean, altKeyDown: boolean): boolean
+---@alias TooltipWrapperPopulateFunc fun(link: string, tooltip: GameTooltip|ExtraTooltip, addItemName: boolean)
+---@class TooltipWrapper.Registry
+---@field extraTip ExtraTooltip
+---@field hasItem true?
+---@field ignoreOnCleared boolean?
+---@field item string?
+---@field quantity number?
+
 
 
 -- ============================================================================
@@ -30,14 +39,14 @@ local private = {
 -- ============================================================================
 
 ---Loads and configures the tooltip wrapper code.
----@param prepareTooltipFunc fun(link: string, quantity: number): boolean Function which prepares the tooltip and returns whether or not it should be shown
----@param populateTooltipFunc fun(link: string, tooltip: GameTooltip, addItemName: boolean) Function which populates the tooltip
+---@param prepareTooltipFunc TooltipWrapperPrepareFunc Function which prepares the tooltip and returns whether or not it should be shown
+---@param populateTooltipFunc TooltipWrapperPopulateFunc Function which populates the tooltip
 function TooltipWrapper.Load(prepareTooltipFunc, populateTooltipFunc)
 	private.prepareTooltipFunc = prepareTooltipFunc
 	private.populateTooltipFunc = populateTooltipFunc
 	private.RegisterTooltip(GameTooltip)
 	private.RegisterTooltip(ItemRefTooltip)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.BATTLE_PETS) then
+	if not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic() then
 		private.RegisterTooltip(BattlePetTooltip)
 		private.RegisterTooltip(FloatingBattlePetTooltip)
 	end
@@ -85,12 +94,13 @@ function private.RegisterTooltip(tooltip)
 		tooltip:HookScript("OnHide", private.OnTooltipCleared)
 	else
 		tooltip:HookScript("OnTooltipCleared", private.OnTooltipCleared)
-		if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) then
+		if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 			TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, private.OnTooltipSetItem)
 		else
 			tooltip:HookScript("OnTooltipSetItem", private.OnTooltipSetItem)
 			for method, prehook in pairs(private.tooltipMethodPrehooks) do
 				local posthook = private.tooltipMethodPosthooks[method]
+				assert(posthook)
 				local orig = tooltip[method]
 				tooltip[method] = function(...)
 					prehook(...)
@@ -104,7 +114,7 @@ function private.RegisterTooltip(tooltip)
 end
 
 function private.IsBattlePetTooltip(tooltip)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.BATTLE_PETS) then
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		return false
 	end
 	return tooltip == BattlePetTooltip or tooltip == FloatingBattlePetTooltip
@@ -118,14 +128,14 @@ function private.OnTooltipSetItem(tooltip, data)
 	if reg.hasItem then
 		return
 	end
-	local itemLocation = ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) and data.guid and C_Item.GetItemLocation(data.guid)
+	local itemLocation = (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and data.guid and C_Item.GetItemLocation(data.guid)
 	if itemLocation and itemLocation:IsBagAndSlot() then
-		reg.quantity = C_Container.GetContainerItemInfo(itemLocation.bagID, itemLocation.slotIndex).stackCount
+		reg.quantity = C_Container.GetContainerItemInfo(itemLocation.bagID --[[@as Enum.BagIndex]], itemLocation.slotIndex).stackCount
 	end
 
 	tooltip:Show()
 	local testName, item = tooltip:GetItem()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_TOOLTIP_INFO) and item and data.id and not strmatch(item, "item:"..data.id..":") then
+	if (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and item and data.id and not strmatch(item, "item:"..data.id..":") then
 		-- GetItem() seems to be broken for recipes on retail, so just look it up by ID
 		item = "i:"..data.id
 	elseif not item then
@@ -189,7 +199,7 @@ end
 function private.SetTooltipItem(tooltip, link)
 	local reg = private.tooltipRegistry[tooltip]
 	local quantity = max(IsShiftKeyDown() and reg.quantity or 1, 1)
-	if not private.prepareTooltipFunc(link, quantity) then
+	if not private.prepareTooltipFunc(link, quantity, IsShiftKeyDown(), IsControlKeyDown(), IsAltKeyDown()) then
 		return
 	end
 
@@ -265,8 +275,9 @@ do
 			PreHookHelper(self, C_Container.GetContainerItemInfo, "stackCount", ...)
 		end,
 		SetGuildBankItem = function(self, ...)
-			local reg = PreHookHelper(self, Guild.GetItemCount, 1, ...)
-			reg.item = Guild.GetItemLink(...)
+			local slotId = SlotId.Join(...)
+			local reg = PreHookHelper(self, Guild.GetItemCount, 1, slotId)
+			reg.item = Guild.GetItemLink(slotId)
 		end,
 		SetVoidItem = function(self, ...) PreHookHelper(self, 1) end,
 		SetVoidDepositItem = function(self, ...) PreHookHelper(self, 1) end,

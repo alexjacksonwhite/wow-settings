@@ -1,7 +1,7 @@
 
 BugGrabberDB = {
-["session"] = 400,
 ["lastSanitation"] = 3,
+["session"] = 405,
 ["errors"] = {
 {
 ["message"] = "...dOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua:1382: bad argument #1 to 'find' (string expected, got nil)",
@@ -253,20 +253,20 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Platynator/Platynator.toc:41 Error loading Interface/AddOns/Platynator/Display/Cache.lua",
-["time"] = 1776817590,
 ["session"] = 94,
+["time"] = 1776817590,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Platynator/Platynator.toc:61 Error loading Interface/AddOns/Platynator/Display/MythicPlusForcesText.lua",
-["time"] = 1776817590,
 ["session"] = 94,
+["time"] = 1776817590,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/TokenTransmogs/TokenTransmogs.toc:23 Error loading Interface/AddOns/TokenTransmogs/Data.lua",
-["time"] = 1776817590,
 ["session"] = 94,
+["time"] = 1776817590,
 ["counter"] = 1,
 },
 {
@@ -478,8 +478,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: ...eSkillMaster/LibTSMUtil/Source/BaseType/EnumType.lua:45: Unknown enum value: ToDebugString",
-["session"] = 173,
 ["time"] = 1779028509,
+["session"] = 173,
 ["counter"] = 1,
 },
 {
@@ -500,62 +500,62 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:109 Couldn't open Interface/AddOns/Baganator/SingleViews/GuildView.xml",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:111 Error loading Interface/AddOns/Baganator/CategoryViews/Constants.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:112 Error loading Interface/AddOns/Baganator/CategoryViews/Utilities.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:113 Error loading Interface/AddOns/Baganator/CategoryViews/ComposeCategories.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:114 Error loading Interface/AddOns/Baganator/CategoryViews/Packing.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:115 Error loading Interface/AddOns/Baganator/CategoryViews/BagLayout.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:116 Error loading Interface/AddOns/Baganator/CategoryViews/CategoryFilter.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:117 Error loading Interface/AddOns/Baganator/CategoryViews/CategoryGrouping.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:118 Error loading Interface/AddOns/Baganator/CategoryViews/CategorySort.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/Baganator/Baganator.toc:119 Error loading Interface/AddOns/Baganator/CategoryViews/ItemsPreparation.lua",
-["time"] = 1781226546,
 ["session"] = 184,
+["time"] = 1781226546,
 ["counter"] = 1,
 },
 {
@@ -600,8 +600,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/!BugGrabber/BugGrabber.lua:-1: insecure scripts exceeded execution limit for addon !BugGrabber",
-["session"] = 227,
 ["time"] = 1786493547,
+["session"] = 227,
 ["counter"] = 10,
 },
 {
@@ -766,38 +766,38 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_OrderHallMissionUI.xml:317>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_BFAMissionUI.xml:116>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: .../Blizzard_AdventureMap/AM_QuestOfferDataProvider.lua:46: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
 ["message"] = "LUA_WARNING: ...Blizzard_AdventureMap/AM_QuestChoiceDataProvider.lua:52: 'for' limit must be a number\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_MapCanvas/Blizzard_MapCanvas.lua]:125: in function 'OnEvent' with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n[Interface/AddOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua]:65: in function <...dOns/Blizzard_AdventureMap/Blizzard_AdventureMap.lua:60> with args (self=Frame <Blizzard_CovenantMissionUI.xml:508>, event=\"ADVENTURE_MAP_UPDATE_POIS\")\n",
-["session"] = 274,
 ["time"] = 1787481168,
+["session"] = 274,
 ["counter"] = 3,
 },
 {
@@ -930,8 +930,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/HandyNotes_MidnightTreasures/handler/handler.xml:6 Error loading Interface/AddOns/HandyNotes_MidnightTreasures/util.lua",
-["time"] = 1787650034,
 ["session"] = 284,
+["time"] = 1787650034,
 ["counter"] = 1,
 },
 {
@@ -1168,8 +1168,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: Interface/AddOns/LittleWigs/LittleWigs_Mainline.toc:1 Couldn't open Interface/AddOns/LittleWigs/LittleWigs_Mainline.toc",
-["time"] = 1790113884,
 ["session"] = 386,
+["time"] = 1790113884,
 ["counter"] = 1,
 },
 {
@@ -1179,6 +1179,22 @@ BugGrabberDB = {
 ["stack"] = "[Interface/AddOns/!BugGrabber/BugGrabber.lua]:554: in function '?'\n[Interface/AddOns/!BugGrabber/BugGrabber.lua]:538: in function <Interface/AddOns/!BugGrabber/BugGrabber.lua:538>\n[C]: in function 'Show'\n[Interface/AddOns/Blizzard_ActionBarController/ActionBarController.lua]:200: in function 'BeginActionBarTransition'\n[Interface/AddOns/Blizzard_ActionBarController/ActionBarController.lua]:219: in function 'ValidateActionBarTransition'\n[Interface/AddOns/Blizzard_ActionBarController/ActionBarController.lua]:175: in function 'ActionBarController_UpdateAll'\n[Interface/AddOns/Blizzard_ActionBarController/ActionBarController.lua]:66: in function <...Blizzard_ActionBarController/ActionBarController.lua:55>\n",
 ["session"] = 399,
 ["counter"] = 1,
+},
+{
+["message"] = "...terface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua:225: attempt to call a nil value",
+["time"] = 1793917856,
+["locals"] = "(for index)=1\n(for limit)=30\n(for step)=1\n_=1\n(*temporary)=nil\n(*temporary)=273773\n(*temporary)=\"attempt to call a nil value\"\nphase=1\nPHASE1_BATCH=30\nphase1Idx=1\nallItemIDs=<table>{\n 1=273773\n 2=273774\n 3=273775\n 4=273776\n 5=273777\n 6=273778\n 7=273779\n 8=273780\n 9=273781\n 10=273782\n 11=273783\n 12=273784\n 13=273785\n 14=273786\n 15=273787\n 16=273789\n 17=273791\n 18=273792\n 19=273793\n 20=273794\n 21=273795\n 22=273796\n 23=273797\n 24=275070\n 25=250229\n 26=250244\n 27=250248\n 28=251143\n 29=251144\n 30=251145\n 31=251146\n 32=251147\n 33=251148\n 34=251149\n 35=251150\n 36=251151\n 37=251152\n 38=251153\n 39=251154\n 40=251155\n 41=251156\n 42=251158\n 43=251159\n 44=251160\n 45=251173\n 46=251214\n 47=271681\n 48=250215\n 49=250228\n 50=250243\n 51=250255\n 52=251123\n 53=251124\n 54=251125\n 55=251126\n 56=251127\n 57=251128\n 58=251129\n 59=251130\n 60=251131\n 61=251132\n 62=251133\n 63=251134\n 64=251135\n 65=251136\n 66=251137\n 67=251138\n 68=251139\n 69=251140\n 70=251141\n 71=251142\n 72=271680\n 73=250214\n 74=250238\n 75=250254\n 76=250259\n 77=251165\n 78=251180\n 79=251181\n 80=251182\n 81=251183\n 82=251184\n 83=251185\n 84=251186\n 85=251187\n 86=251188\n 87=251189\n 88=251190\n 89=251191\n 90=251192\n 91=251193\n 92=251194\n 93=251195\n 94=251196\n 95=251197\n 96=251198\n 97=251199\n 98=251200\n 99=250224\n 100=250225\n 101=250245\n 102=251218\n 103=251219\n 104=251220\n 105=251221\n 106=251222\n 107=251223\n 108=251224\n 109=251225\n 110=251226\n 111=251227\n 112=251228\n 113=251229\n 114=251230\n 115=251231\n 116=251232\n 117=251233\n 118=251234\n 119=251235\n 120=252258\n 121=159136\n 122=159137\n 123=159234\n 124=159243\n 125=159288\n 126=159300\n 127=159301\n 128=159304\n 129=159312\n 130=159313\n 131=159369\n 132=159371\n 133=159409\n 134=159412\n 135=159413\n 136=159418\n 137=159459\n 138=159617\n 139=159618\n 140=159642\n 141=159643\n 142=159644\n 143=159645\n 144=159667\n 145=160213\n 146=160216\n 147=239045\n 148=239046\n 149=239047\n 150=239048\n 151=239049\n 152=239050\n 153=239051\n 154=273649\n 155=193691\n 156=193728\n 157=193748\n 158=193750\n 159=193751\n 160=193752\n 161=193753\n 162=193754\n 163=193755\n 164=193756\n 165=193757\n 166=193758\n 167=193759\n 168=193761\n 169=193762\n 170=193763\n 171=193764\n 172=193765\n 173=193766\n 174=193767\n 175=158366\n 176=158367\n 177=158368\n 178=158369\n 179=158370\n 180=158373\n 181=158374\n 182=158714\n 183=159247\n 184=159255\n 185=159259\n 186=159263\n 187=159317\n 188=159327\n 189=159329\n 190=159337\n 191=159375\n 192=159380\n 193=159388\n 194=159425\n 195=159435\n 196=159442\n 197=159636\n 198=159637\n 199=159664\n 200=162544\n 201=239031\n 202=239032\n 203=239033\n 204=239034\n 205=239035\n 206=239036\n 207=239037\n 208=268197\n 209=268198\n 210=268204\n 211=268219\n 212=268224\n 213=268228\n 214=268250\n 215=270165\n 216=270910\n 217=270911\n 218=270912\n 219=270913\n 220=268205\n 221=268214\n 222=268246\n 223=268249\n 224=268254\n 225=268260\n 226=270161\n 227=270166\n 228=270926\n 229=270927\n 230=270928\n 231=270929\n 232=268209\n 233=268211\n 234=268213\n 235=268222\n 236=268225\n 237=268231\n 238=268237\n 239=268243\n 240=268253\n 241=268255\n 242=268256\n 243=268259\n 244=270169\n 245=270173\n 246=268201\n 247=268206\n 248=268233\n 249=268234\n 250=268252\n 251=268257\n 252=270163\n 253=270174\n 254=270918\n 255=270919\n 256=270920\n 257=270921\n 258=268196\n 259=268200\n 260=268210\n 261=268227\n 262=268239\n 263=268242\n 264=268258\n 265=270160\n 266=270164\n 267=270922\n 268=270923\n 269=270924\n 270=270925\n 271=268220\n 272=268223\n 273=268241\n 274=268251\n 275=268261\n 276=268264\n 277=270170\n 278=270171\n 279=270914\n 280=270915\n 281=270916\n 282=270917\n 283=268202\n 284=268207\n 285=268215\n 286=268265\n 287=270168\n 288=270175\n 289=270909\n 290=271092\n 291=271093\n 292=271874\n 293=271875\n 294=271876\n 295=271878\n 296=268203\n 297=268208\n 298=268216\n 299=268218\n 300=268229\n 301=268230\n 302=268235\n 303=268236\n 304=268240\n 305=268245\n 306=268248\n 307=270162\n 308=270930\n 309=268199\n 310=268217\n 311=268221\n 312=268226\n 313=268232\n 314=268238\n 315=268244\n 316=268247\n 317=268262\n 318=268263\n 319=268266\n 320=270167\n}\nPHASE2_BATCH=5\nphase2Idx=0\nworkQueue=<table>{\n 1=<table>\n 2=<table>\n 3=<table>\n 4=<table>\n 5=<table>\n 6=<table>\n 7=<table>\n 8=<table>\n 9=<table>\n 10=<table>\n 11=<table>\n 12=<table",
+["stack"] = "[Interface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua]:225: in function <...terface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua:216>\n",
+["session"] = 402,
+["counter"] = 408,
+},
+{
+["message"] = "Interface/AddOns/VoidcoreAdvisor/Core/LootPool.lua:235: attempt to call a nil value",
+["time"] = 1793917857,
+["locals"] = "itemID=273776\n(*temporary)=nil\n(*temporary)=273776\n(*temporary)=\"attempt to call a nil value\"\n",
+["stack"] = "[Interface/AddOns/VoidcoreAdvisor/Core/LootPool.lua]:235: in function <Interface/AddOns/VoidcoreAdvisor/Core/LootPool.lua:234>\n[Interface/AddOns/VoidcoreAdvisor/Core/LootPool.lua]:402: in function 'GetInstanceItems'\n[Interface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua]:187: in function <...terface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua:183>\n[Interface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua]:256: in function <...terface/AddOns/VoidcoreAdvisor/Core/LootPoolWarm.lua:216>\n",
+["session"] = 402,
+["counter"] = 33,
 },
 },
 }

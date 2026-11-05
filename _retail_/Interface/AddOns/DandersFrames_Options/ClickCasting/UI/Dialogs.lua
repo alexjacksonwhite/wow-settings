@@ -1,35 +1,35 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- Get module namespace
+
 local CC = DF.ClickCast
 local L = DF.L
 local format = string.format
 
--- Local aliases for shared constants (defined in Constants.lua)
+
 local PROFILE_TEMPLATE = CC.PROFILE_TEMPLATE
 
--- Local aliases for helper functions (defined in Profiles.lua)
+
 local GetPlayerClass = function() return CC.GetPlayerClass() end
 
--- IMPORT POPUP DIALOG
--- ============================================================
+
+
 
 local ImportPopupFrame = nil
 local pendingImportData = nil
 local pendingImportCallback = nil
 
--- The shared dialog palette (same tables as GUI.DialogColors, so a change there
--- flows through), with two deliberate substitutions:
---   * accent is the ClickCasting green (CC.ACCENT), not the party purple.
---   * orange is a brighter warning than the dialog default -- it marks a
---     "valid, but wrong spec" row and has to read apart from the green next to it.
-local GUIColors = DF.GUI.Colors          -- page neutrals, used directly further down
+
+
+
+
+
+local GUIColors = DF.GUI.Colors
 local DialogColors = DF.GUI.DialogColors
 local POPUP_COLORS = {
     background = DialogColors.background,
@@ -45,20 +45,14 @@ local POPUP_COLORS = {
     orange     = {r = 1.0, g = 0.6, b = 0.1},
 }
 
--- ☠ PASS `text` THROUGH StyleButton -- do not build the label by hand.
---
--- This used to create its own FontString as btn.label. StyleButton's grow-only
--- auto-width (Widgets.lua) lives INSIDE `if opts.text ~= nil then` and measures
--- btn.Text, so for these buttons it did not merely miss -- it never ran at all, and
--- Import All / Compatible Only / Cancel stayed pinned to a width measured against
--- their ENGLISH labels. That is exactly the clipping the auto-width default was added
--- to end. The sibling helpers in this same file (CreateChoiceButton, CreateButton)
--- always passed text through and never had the problem.
---
--- btn.label is kept as an alias so existing callers that relabel through it still work.
+
+
+
+
+
 local function CreateStyledButton(parent, text, width, height)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    -- Shared button look; ClickCasting green accent on hover (matches its checkboxes).
+
     DF.GUI:StyleButton(btn, {
         width  = width or 120,
         height = height or 28,
@@ -76,8 +70,8 @@ end
 local function CreateImportPopup()
     if ImportPopupFrame then return ImportPopupFrame end
     
-    -- UIParent-parented: register or it draws at 100% over a scaled GUI. Same for
-    -- every other dialog in this file.
+
+
     local frame = CreateFrame("Frame", "DFClickCastingImportPopup", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(frame) end
     frame:SetSize(520, 460)
@@ -90,13 +84,13 @@ local function CreateImportPopup()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     
-    -- Shared dialog-root chrome; restore the darker 0.08 background fill the
-    -- popups use (CreatePanelBackdrop's default is the lighter 0.12 panel).
+
+
     DF.GUI:CreatePanelBackdrop(frame, { bgAlpha = POPUP_COLORS.background.a, borderColor = POPUP_COLORS.border })
     frame:SetBackdropColor(POPUP_COLORS.background.r, POPUP_COLORS.background.g, POPUP_COLORS.background.b, POPUP_COLORS.background.a)
     frame:Hide()
     
-    -- Title bar
+
     local titleBar = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     titleBar:SetPoint("TOPLEFT", 2, -2)
     titleBar:SetPoint("TOPRIGHT", -2, -2)
@@ -113,7 +107,7 @@ local function CreateImportPopup()
     title:SetTextColor(POPUP_COLORS.text.r, POPUP_COLORS.text.g, POPUP_COLORS.text.b)
     frame.title = title
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(titleBar, { onClick = function()
         if pendingImportCallback then
             pendingImportCallback("cancel")
@@ -122,21 +116,21 @@ local function CreateImportPopup()
     end })
     closeBtn:SetPoint("RIGHT", -6, 0)
 
-    -- Warning text panel (shared caution/warning banner; auto-resizes to its text).
-    -- frame.warning keeps a SetText interface (the banner exposes :SetText), so the
-    -- later PopulateImportPopup calls work unchanged.
-    local warningPanel = DF.GUI:CreateInfoBanner(frame, { tone = "caution" })
+
+
+
+    local warningPanel = DF.GUI:CreateInfoBanner(frame, { dismissKey = "clickcast_warning", notice = true, tone = "caution" })
     warningPanel:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 10, -10)
     warningPanel:SetPoint("TOPRIGHT", titleBar, "BOTTOMRIGHT", -10, -10)
     frame.warning = warningPanel
 
-    -- Content area
+
     local contentArea = CreateFrame("Frame", nil, frame)
     contentArea:SetPoint("TOPLEFT", warningPanel, "BOTTOMLEFT", 0, -10)
     contentArea:SetPoint("TOPRIGHT", warningPanel, "BOTTOMRIGHT", 0, -10)
     contentArea:SetHeight(200)
     
-    -- Valid bindings section
+
     local validPanel = CreateFrame("Frame", nil, contentArea, "BackdropTemplate")
     validPanel:SetPoint("TOPLEFT", 0, 0)
     validPanel:SetSize(240, 200)
@@ -148,7 +142,7 @@ local function CreateImportPopup()
     local validIcon = validPanel:CreateTexture(nil, "OVERLAY")
     validIcon:SetPoint("TOPLEFT", 10, -8)
     validIcon:SetSize(14, 14)
-    validIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\check")
+    validIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\check.png")
     validIcon:SetVertexColor(POPUP_COLORS.green.r, POPUP_COLORS.green.g, POPUP_COLORS.green.b)
     
     local validLabel = validPanel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
@@ -167,7 +161,7 @@ local function CreateImportPopup()
     frame.validList = validList
     frame.validScroll = validScroll
     
-    -- Invalid bindings section
+
     local invalidPanel = CreateFrame("Frame", nil, contentArea, "BackdropTemplate")
     invalidPanel:SetPoint("TOPRIGHT", 0, 0)
     invalidPanel:SetSize(240, 200)
@@ -179,7 +173,7 @@ local function CreateImportPopup()
     local invalidIcon = invalidPanel:CreateTexture(nil, "OVERLAY")
     invalidIcon:SetPoint("TOPLEFT", 10, -8)
     invalidIcon:SetSize(14, 14)
-    invalidIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close")
+    invalidIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png")
     invalidIcon:SetVertexColor(POPUP_COLORS.red.r, POPUP_COLORS.red.g, POPUP_COLORS.red.b)
     
     local invalidLabel = invalidPanel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
@@ -198,7 +192,7 @@ local function CreateImportPopup()
     frame.invalidList = invalidList
     frame.invalidScroll = invalidScroll
     
-    -- Legend
+
     local legend = frame:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     legend:SetPoint("TOPLEFT", contentArea, "BOTTOMLEFT", 0, -8)
     legend:SetWidth(500)
@@ -206,7 +200,7 @@ local function CreateImportPopup()
     legend:SetTextColor(POPUP_COLORS.textDim.r, POPUP_COLORS.textDim.g, POPUP_COLORS.textDim.b)
     frame.legend = legend
     
-    -- Summary panel
+
     local summaryPanel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     summaryPanel:SetPoint("TOPLEFT", legend, "BOTTOMLEFT", 0, -8)
     summaryPanel:SetPoint("TOPRIGHT", contentArea, "BOTTOMRIGHT", 0, -8)
@@ -222,13 +216,13 @@ local function CreateImportPopup()
     summary:SetTextColor(POPUP_COLORS.text.r, POPUP_COLORS.text.g, POPUP_COLORS.text.b)
     frame.summary = summary
     
-    -- Buttons - positioned relative to bottom of frame with proper spacing
+
     local btnWidth = 150
     local btnSpacing = 12
     local totalWidth = (btnWidth * 3) + (btnSpacing * 2)
     local startX = -totalWidth / 2 + btnWidth / 2
     
-    -- Import All button
+
     local importAllBtn = CreateStyledButton(frame, L["Import All"], btnWidth, 30)
     importAllBtn:SetPoint("BOTTOM", frame, "BOTTOM", startX, 18)
     importAllBtn:SetScript("OnClick", function()
@@ -239,7 +233,7 @@ local function CreateImportPopup()
     end)
     frame.importAllBtn = importAllBtn
     
-    -- Import Compatible button
+
     local importCompatibleBtn = CreateStyledButton(frame, L["Compatible Only"], btnWidth, 30)
     importCompatibleBtn:SetPoint("BOTTOM", frame, "BOTTOM", startX + btnWidth + btnSpacing, 18)
     importCompatibleBtn:SetScript("OnClick", function()
@@ -250,7 +244,7 @@ local function CreateImportPopup()
     end)
     frame.importCompatibleBtn = importCompatibleBtn
     
-    -- Cancel button
+
     local cancelBtn = CreateStyledButton(frame, L["Cancel"], btnWidth, 30)
     cancelBtn:SetPoint("BOTTOM", frame, "BOTTOM", startX + (btnWidth + btnSpacing) * 2, 18)
     cancelBtn:SetScript("OnClick", function()
@@ -266,7 +260,7 @@ local function CreateImportPopup()
 end
 
 local function GetBindingDisplayText(binding)
-    -- Display names for mouse buttons
+
     local MOUSE_BUTTON_NAMES = {
         LeftButton = L["Left Click"],
         RightButton = L["Right Click"],
@@ -278,13 +272,13 @@ local function GetBindingDisplayText(binding)
         Button8 = L["Mouse 8"],
     }
 
-    -- Display names for scroll
+
     local SCROLL_NAMES = {
         SCROLLUP = L["Scroll Up"],
         SCROLLDOWN = L["Scroll Down"],
     }
     
-    -- Determine the key/button display text based on binding type
+
     local keyCombo = "?"
     local bindType = binding.bindType or "mouse"
     
@@ -295,23 +289,23 @@ local function GetBindingDisplayText(binding)
     elseif bindType == "key" and binding.key then
         keyCombo = binding.key
     elseif binding.button then
-        -- Fallback for old format without bindType
+
         keyCombo = MOUSE_BUTTON_NAMES[binding.button] or binding.button
     elseif binding.key then
         keyCombo = binding.key
     end
     
-    -- Add modifiers (handle both table and string formats)
+
     if binding.modifiers then
         local mods = {}
         if type(binding.modifiers) == "table" then
-            -- Table format: {shift = true, ctrl = false, ...}
+
             if binding.modifiers.shift then table.insert(mods, "Shift") end
             if binding.modifiers.ctrl then table.insert(mods, "Ctrl") end
             if binding.modifiers.alt then table.insert(mods, "Alt") end
             if binding.modifiers.meta then table.insert(mods, "Cmd") end
         elseif type(binding.modifiers) == "string" and binding.modifiers ~= "" then
-            -- String format: "shift-ctrl-alt-meta-"
+
             local modStr = binding.modifiers:lower()
             if modStr:find("shift") then table.insert(mods, "Shift") end
             if modStr:find("ctrl") then table.insert(mods, "Ctrl") end
@@ -348,7 +342,7 @@ end
 local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, profileName)
     local frame = CreateImportPopup()
     
-    -- Clear existing items
+
     for _, child in pairs({frame.validList:GetChildren()}) do
         child:Hide()
         child:SetParent(nil)
@@ -358,7 +352,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
         child:SetParent(nil)
     end
     
-    -- Set warning text
+
     local currentClass = GetPlayerClass()
     if sourceClass and sourceClass ~= currentClass then
         frame.warning:SetText(format(L["This profile was created for %s%s%s.\nSome bindings may not be compatible with %s%s%s."], "|cffffffff", sourceClass, "|r", "|cffffffff", currentClass, "|r"))
@@ -366,7 +360,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
         frame.warning:SetText(L["Some bindings use spells that are not available\nto your current class or specialization."])
     end
     
-    -- Helper to create a colored dot texture
+
     local function CreateDot(parent, r, g, b)
         local dot = parent:CreateTexture(nil, "ARTWORK")
         dot:SetSize(8, 8)
@@ -374,7 +368,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
         return dot
     end
     
-    -- Populate valid bindings list
+
     local yOffset = 0
     local lineHeight = 18
     
@@ -406,7 +400,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
     end
     frame.validList:SetHeight(math.max(170, yOffset + 10))
     
-    -- Populate invalid bindings list
+
     yOffset = 0
     for _, entry in ipairs(invalidBindings) do
         local row = CreateFrame("Frame", nil, frame.invalidList)
@@ -427,10 +421,10 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
     end
     frame.invalidList:SetHeight(math.max(170, yOffset + 10))
     
-    -- Update legend with inline colored squares using textures
+
     frame.legend:SetText("|cff33ee33[A]|r Available   |cffffaa00[S]|r Different Spec   |cffee3333[X]|r Not Available")
     
-    -- Update summary
+
     local validCount = #validBindings
     local invalidCount = #invalidBindings
     local totalCount = validCount + invalidCount
@@ -443,7 +437,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
         "|cff888888", totalCount, "|r"
     ))
 
-    -- Update button text
+
     if invalidCount == 0 then
         frame.importAllBtn.label:SetText(L["Import All"])
         frame.importCompatibleBtn:SetAlpha(0.5)
@@ -458,7 +452,7 @@ local function PopulateImportPopup(validBindings, invalidBindings, sourceClass, 
     return frame
 end
 
--- Import profile from string
+
 function CC:ImportProfile(importString, newProfileName)
     if not importString or importString == "" then
         return false, L["Empty import string"]
@@ -466,11 +460,11 @@ function CC:ImportProfile(importString, newProfileName)
     
     local data
     
-    -- Check for new format (!DFC1!)
+
     if string.sub(importString, 1, 6) == "!DFC1!" then
         local payload = string.sub(importString, 7)
         data = self:DeserializeString(payload)
-    -- Legacy format (DF01:)
+
     elseif string.sub(importString, 1, 5) == "DF01:" then
         local payload = string.sub(importString, 6)
         data = self:DeserializeStringLegacy(payload)
@@ -482,21 +476,25 @@ function CC:ImportProfile(importString, newProfileName)
         return false, L["Failed to decode import data"]
     end
     
-    -- Validate
-    -- ☠ TYPE CHECKS, not truthiness. An import string comes from another player, and the
-    -- only guard here was `if not data.profile` -- so `{profile = 5}` passed it and threw
-    -- on `data.profile.bindings`, `{profile = {bindings = 1}}` threw inside ipairs, and
-    -- `{profile = {bindings = {5}}}` threw on `binding.actionType`. The UI caller has no
-    -- pcall and neither does the public API entry point, so a malformed paste took the
-    -- whole call stack with it. The profile-import twin guards exactly this and says so.
+
+
+
+
+
+
+
     if type(data.profile) ~= "table" then
         return false, L["Invalid profile data"]
     end
     if data.profile.bindings ~= nil and type(data.profile.bindings) ~= "table" then
         return false, L["Invalid profile data"]
     end
+
+
+    local refusal = DF.FlavorCorrection and DF.FlavorCorrection.ClickCastImportRefusal(data)
+    if refusal then return false, refusal end
     
-    -- Analyze bindings for compatibility
+
     local sourceClass = data.class
     local currentClass = GetPlayerClass()
     local validBindings = {}
@@ -504,14 +502,14 @@ function CC:ImportProfile(importString, newProfileName)
     
     if data.profile.bindings then
         for _, binding in ipairs(data.profile.bindings) do
-            -- Each ELEMENT is untrusted too: a non-table here threw on binding.actionType.
+
             if type(binding) ~= "table" then
                 binding = nil
             end
             if binding then
             local status = "valid_spec"
             
-            -- Check spell bindings for class compatibility
+
             if binding.actionType == "spell" and binding.spellName then
                 status = self:GetSpellValidityStatus(binding.spellName)
             end
@@ -527,15 +525,15 @@ function CC:ImportProfile(importString, newProfileName)
             else
                 table.insert(validBindings, entry)
             end
-            end  -- type(binding) == "table"
+            end
         end
     end
     
-    -- If there are invalid bindings, show popup
+
     if #invalidBindings > 0 then
         local frame = PopulateImportPopup(validBindings, invalidBindings, sourceClass, data.profileName)
         
-        -- Store data for callback
+
         pendingImportData = {
             data = data,
             validBindings = validBindings,
@@ -543,7 +541,7 @@ function CC:ImportProfile(importString, newProfileName)
             newProfileName = newProfileName,
         }
         
-        -- Set callback
+
         pendingImportCallback = function(choice)
             if choice == "cancel" then
                 DF:Say(L["Import cancelled"])
@@ -554,11 +552,11 @@ function CC:ImportProfile(importString, newProfileName)
             local importData = pendingImportData
             if not importData then return end
             
-            -- Build bindings list based on choice
+
             local bindingsToImport = {}
             
             if choice == "all" then
-                -- Import all bindings
+
                 for _, entry in ipairs(importData.validBindings) do
                     table.insert(bindingsToImport, entry.binding)
                 end
@@ -566,13 +564,13 @@ function CC:ImportProfile(importString, newProfileName)
                     table.insert(bindingsToImport, entry.binding)
                 end
             else
-                -- Import only compatible bindings
+
                 for _, entry in ipairs(importData.validBindings) do
                     table.insert(bindingsToImport, entry.binding)
                 end
             end
             
-            -- Perform the import
+
             CC:DoImportProfile(importData.data, bindingsToImport, importData.newProfileName, choice == "all")
             pendingImportData = nil
         end
@@ -581,7 +579,7 @@ function CC:ImportProfile(importString, newProfileName)
         return true, "Showing import dialog"
     end
     
-    -- No invalid bindings, import directly
+
     local allBindings = {}
     for _, entry in ipairs(validBindings) do
         table.insert(allBindings, entry.binding)
@@ -590,13 +588,13 @@ function CC:ImportProfile(importString, newProfileName)
     return self:DoImportProfile(data, allBindings, newProfileName, false)
 end
 
--- Actually perform the import (called after popup choice or directly if no conflicts)
+
 function CC:DoImportProfile(data, bindings, newProfileName, importedInvalid)
-    -- Use provided name or generate one
+
     local profileName = newProfileName or data.profileName or "Imported"
     local classData = self:GetClassData()
     
-    -- Ensure unique name
+
     local baseName = profileName
     local counter = 1
     while classData.profiles[profileName] do
@@ -604,14 +602,14 @@ function CC:DoImportProfile(data, bindings, newProfileName, importedInvalid)
         profileName = baseName .. " " .. counter
     end
     
-    -- Create the profile with the selected bindings
+
     local profile = CopyTable(data.profile)
     profile.bindings = bindings
     
-    -- Import the profile
+
     classData.profiles[profileName] = profile
     
-    -- Ensure all required fields exist
+
     if not classData.profiles[profileName].bindings then
         classData.profiles[profileName].bindings = {}
     end
@@ -622,14 +620,14 @@ function CC:DoImportProfile(data, bindings, newProfileName, importedInvalid)
         classData.profiles[profileName].options = CopyTable(PROFILE_TEMPLATE.options)
     end
     
-    -- Print result
+
     local bindingCount = #bindings
     DF:Say(format(L["Imported profile: %s"], profileName) .. " (" .. bindingCount .. " bindings)")
     if importedInvalid then
         DF:Say(L["Note: Some imported spells may not work with your current class/spec"])
     end
     
-    -- Refresh the UI to show the new profile
+
     if self.UpdateProfileDropdown then
         self.UpdateProfileDropdown()
     end
@@ -640,14 +638,14 @@ function CC:DoImportProfile(data, bindings, newProfileName, importedInvalid)
     return true, profileName
 end
 
--- ============================================================
 
--- CLICK-CASTING CONFLICT POPUP
--- =========================================================================
+
+
+
 function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
-    -- Check if user has chosen to ignore conflict warnings
+
     if self.db and self.db.ignoreConflictWarning then
-        -- Skip conflict popup, proceed to Blizzard warning / enable
+
         CC:ShowBlizzardClickCastWarning(enableCheckbox, function()
             CC.db.enabled = true
             CC:SetEnabled(true)
@@ -656,23 +654,23 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     end
     
     local C = self.UI_COLORS
-    -- Fallback colors if UI_COLORS not yet initialized
+
     local themeColor = C and C.theme or { r = 0.2, g = 0.8, b = 0.2 }
     local borderColor = C and C.border or { r = 0.3, g = 0.3, b = 0.3 }
     
-    -- Close any existing conflict popup
+
     if self.conflictPopup then
         self.conflictPopup:Hide()
     end
     
     local conflictList = table.concat(conflicts, " and ")
     
-    -- Create popup frame
+
     local popup = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(popup) end
-    popup:SetSize(400, 280)  -- Taller to fit all buttons
+    popup:SetSize(400, 280)
     popup:SetPoint("CENTER")
-    -- Shared dialog-root chrome with the CC theme-coloured border + 0.1 fill.
+
     DF.GUI:CreatePanelBackdrop(popup, { bgAlpha = 0.98, borderColor = themeColor })
     popup:SetBackdropColor(0.1, 0.1, 0.1, 0.98)
     popup:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -684,14 +682,14 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     popup:SetScript("OnDragStop", popup.StopMovingOrSizing)
     self.conflictPopup = popup
     
-    -- Title
+
     local title = popup:CreateFontString(nil, "OVERLAY", "DFFontNormalLarge")
     title:SetPoint("TOP", 0, -15)
     title:SetText(L["Click-Casting Addon Conflict"])
     title:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     popup.title = title
     
-    -- Message
+
     local msg = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     msg:SetPoint("TOP", title, "BOTTOM", 0, -15)
     msg:SetPoint("LEFT", 20, 0)
@@ -701,7 +699,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     msg:SetTextColor(1, 1, 1)
     popup.msg = msg
     
-    -- Warning
+
     local warning = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     warning:SetPoint("TOP", msg, "BOTTOM", 0, -10)
     warning:SetPoint("LEFT", 20, 0)
@@ -711,7 +709,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     warning:SetTextColor(0.7, 0.7, 0.7)
     popup.warning = warning
     
-    -- Helper function to create buttons
+
     local function CreateChoiceButton(parent, text, yOffset, isPrimary)
         local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         btn:SetPoint("TOP", warning, "BOTTOM", 0, yOffset)
@@ -720,14 +718,14 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
         else
             DF.GUI:StyleButton(btn, { width = 180, height = 30, text = text, accent = CC.ACCENT })
         end
-        btn.label = btn.Text  -- keep legacy .label accessor (callers SetText on it)
+        btn.label = btn.Text
         return btn
     end
     
-    -- DandersFrames button (primary)
+
     local dfBtn = CreateChoiceButton(popup, L["Use DandersFrames"], -20, true)
     dfBtn:SetScript("OnClick", function()
-        -- Disable conflicting addons
+
         for _, addonName in ipairs(conflicts) do
             if C_AddOns and C_AddOns.DisableAddOn then
                 C_AddOns.DisableAddOn(addonName)
@@ -736,7 +734,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
             end
         end
         
-        -- Enable DandersFrames click casting
+
         CC.db.enabled = true
         if CC.profile and CC.profile.options then
             CC.profile.options.enabled = true
@@ -744,37 +742,37 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
         
         popup:Hide()
         
-        -- Reload UI
+
         ReloadUI()
     end)
     popup.dfBtn = dfBtn
     
-    -- Conflicting addon button
+
     local otherBtn = CreateChoiceButton(popup, format(L["Use %s"], conflicts[1]), -55, false)
     otherBtn:SetScript("OnClick", function()
-        -- Disable DandersFrames click casting
+
         CC.db.enabled = false
         if CC.profile and CC.profile.options then
             CC.profile.options.enabled = false
         end
         
-        -- Uncheck the enable checkbox
+
         if enableCheckbox then
             enableCheckbox:SetChecked(false)
         end
         
         popup:Hide()
         
-        -- Reload UI to ensure clean state
+
         ReloadUI()
     end)
     popup.otherBtn = otherBtn
     
-    -- Cancel button
+
     local cancelBtn = CreateChoiceButton(popup, L["Cancel"], -90, false)
     cancelBtn:SetSize(100, 26)
     cancelBtn:SetScript("OnClick", function()
-        -- Revert checkbox state
+
         if enableCheckbox then
             enableCheckbox:SetChecked(false)
         end
@@ -782,10 +780,10 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     end)
     popup.cancelBtn = cancelBtn
     
-    -- Ignore button (next to Cancel) - both centered as a group.
-    -- NOT a StyleButton: this is a non-theme orange/red WARNING button whose
-    -- resting colour toggles orange->red in the confirmation state, so it keeps
-    -- its own backdrop + hover handlers (the accent fill would fight that).
+
+
+
+
     local ignoreBtn = CreateFrame("Button", nil, popup, "BackdropTemplate")
     ignoreBtn:SetSize(100, 26)
     ignoreBtn:SetPoint("TOP", warning, "BOTTOM", 0, -90)
@@ -799,21 +797,21 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     ignoreText:SetTextColor(1, 1, 1)
     ignoreBtn.label = ignoreText
     
-    -- Center both buttons as a group (100 + 10 + 100 = 210 total width)
+
     cancelBtn:ClearAllPoints()
-    cancelBtn:SetPoint("TOP", warning, "BOTTOM", -55, -90)  -- Half of 100 + half of 10 gap
+    cancelBtn:SetPoint("TOP", warning, "BOTTOM", -55, -90)
     ignoreBtn:ClearAllPoints()
-    ignoreBtn:SetPoint("TOP", warning, "BOTTOM", 55, -90)   -- Half of 100 + half of 10 gap
+    ignoreBtn:SetPoint("TOP", warning, "BOTTOM", 55, -90)
     
-    -- Track if we're in confirmation state
+
     local confirmationState = false
     
     ignoreBtn:SetScript("OnClick", function()
         if not confirmationState then
-            -- Switch to confirmation state
+
             confirmationState = true
             
-            -- Update popup to show warning
+
             title:SetText(L["Are you sure?"])
             title:SetTextColor(1, 0.6, 0.2)
             
@@ -822,22 +820,22 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
             warning:SetText(L["This warning will not appear again after confirming."])
             warning:SetTextColor(1, 0.8, 0.3)
             
-            -- Hide the main buttons
+
             dfBtn:Hide()
             otherBtn:Hide()
             
-            -- Update buttons
+
             cancelBtn.label:SetText(L["Go Back"])
             ignoreBtn.label:SetText(L["Confirm"])
             ignoreBtn:SetBackdropColor(0.5, 0.2, 0.1, 1)
             ignoreBtn:SetBackdropBorderColor(0.8, 0.3, 0.1, 1)
         else
-            -- Confirmed - save setting and proceed to enable
+
             CC.db.ignoreConflictWarning = true
             DF:Say(L["Conflict warning disabled. Both addons will remain enabled."])
             DF:Say(L["You can re-enable this warning by typing: /df debug cc resetconflict"])
             popup:Hide()
-            -- Proceed to Blizzard warning / enable
+
             CC:ShowBlizzardClickCastWarning(enableCheckbox, function()
                 CC.db.enabled = true
                 CC:SetEnabled(true)
@@ -847,7 +845,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     
     cancelBtn:SetScript("OnClick", function()
         if confirmationState then
-            -- Go back to normal state
+
             confirmationState = false
             
             title:SetText(L["Click-Casting Addon Conflict"])
@@ -866,7 +864,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
             ignoreBtn:SetBackdropColor(0.3, 0.2, 0.1, 1)
             ignoreBtn:SetBackdropBorderColor(0.6, 0.4, 0.1, 1)
         else
-            -- Normal cancel
+
             if enableCheckbox then
                 enableCheckbox:SetChecked(false)
             end
@@ -875,7 +873,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     end)
     popup.ignoreBtn = ignoreBtn
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(popup, { onClick = function()
         if enableCheckbox then
             enableCheckbox:SetChecked(false)
@@ -887,15 +885,15 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
     popup:Show()
 end
 
--- =========================================================================
 
--- BLIZZARD CLICK-CASTING WARNING DIALOG
--- =========================================================================
+
+
+
 
 function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
-    -- Check if user has chosen to ignore this warning
+
     if self.db and self.db.ignoreBlizzardWarning then
-        -- Proceed directly
+
         if onConfirm then onConfirm() end
         return
     end
@@ -903,17 +901,17 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     local C = self.UI_COLORS
     local themeColor = C and C.theme or { r = 0.2, g = 0.8, b = 0.2 }
     
-    -- Close any existing warning popup
+
     if self.blizzardWarningPopup then
         self.blizzardWarningPopup:Hide()
     end
     
-    -- Create popup frame
+
     local popup = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(popup) end
     popup:SetSize(420, 224)
     popup:SetPoint("CENTER")
-    -- Shared dialog-root chrome with the CC theme-coloured border + 0.1 fill.
+
     DF.GUI:CreatePanelBackdrop(popup, { bgAlpha = 0.98, borderColor = themeColor })
     popup:SetBackdropColor(0.1, 0.1, 0.1, 0.98)
     popup:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -925,13 +923,13 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     popup:SetScript("OnDragStop", popup.StopMovingOrSizing)
     self.blizzardWarningPopup = popup
     
-    -- Title
+
     local title = popup:CreateFontString(nil, "OVERLAY", "DFFontNormalLarge")
     title:SetPoint("TOP", 0, -15)
     title:SetText(L["Blizzard Click-Casting"])
-    title:SetTextColor(1, 0.8, 0.2)  -- Yellow/orange warning color
+    title:SetTextColor(1, 0.8, 0.2)
     
-    -- Message
+
     local msg = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     msg:SetPoint("TOP", title, "BOTTOM", 0, -15)
     msg:SetPoint("LEFT", 25, 0)
@@ -940,9 +938,9 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     msg:SetText(L["Blizzard's built-in click-casting may conflict with\nDandersFrames click-casting settings.\n\nWe recommend clearing Blizzard's bindings from\nframes where you use DandersFrames bindings."])
     msg:SetTextColor(0.9, 0.9, 0.9)
 
-    -- Permanence warning: ResetCurrentProfile is irreversible — the user's
-    -- native click-cast profile cannot be restored afterwards. Must be said
-    -- BEFORE the button is pressed.
+
+
+
     local permWarn = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     permWarn:SetPoint("TOP", msg, "BOTTOM", 0, -10)
     permWarn:SetPoint("LEFT", 25, 0)
@@ -951,7 +949,7 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     permWarn:SetText(L["Clearing is permanent — Blizzard's click-casting bindings cannot be restored afterwards."])
     permWarn:SetTextColor(1, 0.55, 0.3)
     
-    -- Helper function to create buttons
+
     local function CreateButton(parent, text, isPrimary)
         local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         if isPrimary then
@@ -959,48 +957,45 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
         else
             DF.GUI:StyleButton(btn, { width = 160, height = 30, text = text, accent = CC.ACCENT })
         end
-        btn.label = btn.Text  -- keep legacy .label accessor
+        btn.label = btn.Text
         return btn
     end
     
-    -- "Clear Blizzard Bindings" button (primary)
+
     local clearBtn = CreateButton(popup, L["Clear Blizzard Bindings"], true)
     clearBtn:SetPoint("BOTTOMLEFT", 25, 20)
     clearBtn:SetScript("OnClick", function()
-        -- Reset Blizzard's click-casting profile to default (removes all custom bindings)
+
         if C_ClickBindings and C_ClickBindings.ResetCurrentProfile then
             C_ClickBindings.ResetCurrentProfile()
             DF:Say(L["Blizzard click-casting profile reset to default."])
         end
         
-        -- Deliberately NOT persisted: clearing is a destructive one-time action
-        -- the user just confirmed. The old clearBlizzardOnEnable flag silently
-        -- re-wiped the profile on every future enable; it is retired (and the
-        -- stored key is stripped in InitializeSavedVariables).
 
-        -- Also clear from our registered frames
+
+
+
+
+
         CC:RefreshBlizzardClickCastClearing()
         
         popup:Hide()
         
-        -- Proceed with enabling
+
         if onConfirm then onConfirm() end
     end)
     
-    -- "Ignore" button
+
     local ignoreBtn = CreateButton(popup, L["Ignore"], false)
     ignoreBtn:SetPoint("BOTTOMRIGHT", -25, 20)
     ignoreBtn:SetScript("OnClick", function()
-        -- Just proceed without clearing
+
         popup:Hide()
         
         if onConfirm then onConfirm() end
     end)
     
-    -- "Don't show again" checkbox (small, bottom center)
-    -- ⚠ Its state used to be read off the TEXTURE (`if self.check:IsShown()`), with the
-    -- native checked state left behind entirely. The row keeps the two in step and makes
-    -- the checked state authoritative, so the db no longer depends on what is painted.
+
     local dontShowCb = DF.GUI:CreateCheckRow(popup, {
         label      = L["Don't show this warning again"],
         accent     = CC.ACCENT,
@@ -1011,9 +1006,9 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     })
     dontShowCb:SetPoint("BOTTOM", 0, 55)
 
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(popup, { onClick = function()
-        -- Revert checkbox state
+
         if enableCheckbox then
             enableCheckbox:SetChecked(false)
         end
@@ -1024,20 +1019,20 @@ function CC:ShowBlizzardClickCastWarning(enableCheckbox, onConfirm)
     popup:Show()
 end
 
--- =========================================================================
 
--- MACRO EDITOR DIALOG
--- ============================================================
+
+
+
 
 local macroEditorDialog = nil
 
 function CC:ShowMacroEditorDialog(existingMacro)
-    -- Close all other macro dialogs first
+
     self:CloseAllMacroDialogs()
     
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or {r = 0.2, g = 0.8, b = 0.4}
-    -- Shared neutral palette (same table refs as GUI.Colors); alpha is passed
-    -- explicitly at each call site, so the r/g/b-only references are sufficient.
+
+
     local C_BACKGROUND = GUIColors.background
     local C_BORDER = GUIColors.border
     local C_TEXT = GUIColors.text
@@ -1046,15 +1041,15 @@ function CC:ShowMacroEditorDialog(existingMacro)
     local isEditing = existingMacro ~= nil
     local isImported = existingMacro and (existingMacro.source == "global_import" or existingMacro.source == "char_import")
     
-    -- Create dialog
+
     macroEditorDialog = CreateFrame("Frame", "DFMacroEditorDialog", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(macroEditorDialog) end
-    local thisDialog = macroEditorDialog  -- Local capture for closures
+    local thisDialog = macroEditorDialog
     macroEditorDialog:SetSize(400, 380)
     macroEditorDialog:SetPoint("CENTER", 0, 50)
     macroEditorDialog:SetFrameStrata("FULLSCREEN_DIALOG")
     macroEditorDialog:SetFrameLevel(100)
-    -- Shared dialog-root chrome with the popups' darker 0.08 fill + black border.
+
     DF.GUI:CreatePanelBackdrop(macroEditorDialog, { bgAlpha = 0.98, borderColor = { 0, 0, 0, 1 } })
     macroEditorDialog:SetBackdropColor(C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b, 0.98)
     macroEditorDialog:EnableMouse(true)
@@ -1063,7 +1058,7 @@ function CC:ShowMacroEditorDialog(existingMacro)
     macroEditorDialog:SetScript("OnDragStart", macroEditorDialog.StartMoving)
     macroEditorDialog:SetScript("OnDragStop", macroEditorDialog.StopMovingOrSizing)
     
-    -- Title
+
     local title = macroEditorDialog:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     title:SetPoint("TOPLEFT", 12, -12)
     if isEditing then
@@ -1077,13 +1072,13 @@ function CC:ShowMacroEditorDialog(existingMacro)
     end
     title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(macroEditorDialog, { onClick = function() thisDialog:Hide() end })
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
 
-    -- Icon button
+
     local selectedIcon = existingMacro and existingMacro.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
-    local userSelectedIcon = existingMacro and existingMacro.icon and true or false -- Track if user manually picked
+    local userSelectedIcon = existingMacro and existingMacro.icon and true or false
     
     local iconBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
     iconBtn:SetSize(48, 48)
@@ -1099,9 +1094,9 @@ function CC:ShowMacroEditorDialog(existingMacro)
     iconTexture:SetTexture(selectedIcon)
     iconTexture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     
-    -- Function to auto-update icon from body text
+
     local function TryAutoUpdateIcon(bodyText)
-        if userSelectedIcon then return end -- Don't override user selection
+        if userSelectedIcon then return end
         local autoIcon = CC:GetIconFromMacroBody(bodyText)
         if autoIcon then
             selectedIcon = autoIcon
@@ -1113,7 +1108,7 @@ function CC:ShowMacroEditorDialog(existingMacro)
         if not isImported then
             CC:ShowIconPickerDialog(function(iconId)
                 selectedIcon = iconId
-                userSelectedIcon = true -- Mark as user-selected
+                userSelectedIcon = true
                 iconTexture:SetTexture(iconId)
             end)
         end
@@ -1127,16 +1122,16 @@ function CC:ShowMacroEditorDialog(existingMacro)
         self:SetBackdropBorderColor(C_BORDER.r, C_BORDER.g, C_BORDER.b, 1)
     end)
     
-    -- Store function for use by body input
+
     macroEditorDialog.TryAutoUpdateIcon = TryAutoUpdateIcon
     
-    -- Name label
+
     local nameLabel = macroEditorDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     nameLabel:SetPoint("TOPLEFT", iconBtn, "TOPRIGHT", 10, -2)
     nameLabel:SetText(L["Name:"])
     nameLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Name input
+
     local nameInput = CreateFrame("EditBox", nil, macroEditorDialog, "BackdropTemplate")
     nameInput:SetSize(310, 24)
     nameInput:SetPoint("TOPLEFT", nameLabel, "BOTTOMLEFT", 0, -4)
@@ -1145,11 +1140,11 @@ function CC:ShowMacroEditorDialog(existingMacro)
     nameInput:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     nameInput:SetTextInsets(6, 6, 0, 0)
     nameInput:SetAutoFocus(false)
-    -- ⚠ RELEASE FOCUS ON ESCAPE/ENTER. Without these the EditBox swallows both
-    -- keys while focused, so Escape cannot reach the dialog to close it and the
-    -- field keeps the keyboard until something else is clicked. GUI:CreateInput and
-    -- the auto-profile name dialogs already wire exactly this pair; these three
-    -- dialog inputs were the only ones that did not.
+
+
+
+
+
     nameInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     nameInput:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     nameInput:SetText(existingMacro and existingMacro.name or "")
@@ -1158,18 +1153,18 @@ function CC:ShowMacroEditorDialog(existingMacro)
         nameInput:SetBackdropColor(0, 0, 0, 0.7)
     end
     
-    -- Body label
+
     local bodyLabel = macroEditorDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     bodyLabel:SetPoint("TOPLEFT", 12, -105)
     bodyLabel:SetText(L["Macro Text:"])
     bodyLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Character count
+
     local charCount = macroEditorDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     charCount:SetPoint("TOPRIGHT", -12, -105)
     charCount:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Body text area
+
     local bodyArea = DF.GUI:CreateTextArea(macroEditorDialog, {
         width = 370, height = 160,
         fontSize = 11,
@@ -1186,7 +1181,7 @@ function CC:ShowMacroEditorDialog(existingMacro)
         local color = len > 255 and "|cffff4444" or (len > 230 and "|cffffaa00" or "|cff88ff88")
         charCount:SetText(color .. len .. "/255|r")
         
-        -- Also try to auto-update icon based on body text
+
         if macroEditorDialog.TryAutoUpdateIcon then
             macroEditorDialog.TryAutoUpdateIcon(text)
         end
@@ -1194,15 +1189,15 @@ function CC:ShowMacroEditorDialog(existingMacro)
     UpdateCharCount()
     bodyInput:SetScript("OnTextChanged", UpdateCharCount)
     
-    -- Buttons at bottom
+
     
-    -- Cancel button
+
     local cancelBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
     cancelBtn:SetPoint("BOTTOMLEFT", 12, 12)
     DF.GUI:StyleButton(cancelBtn, { width = 80, height = 28, text = L["Cancel"], accent = CC.ACCENT })
     cancelBtn:SetScript("OnClick", function() thisDialog:Hide() end)
     
-    -- Delete button (for editing)
+
     if isEditing and not isImported then
         local deleteBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
         deleteBtn:SetPoint("LEFT", cancelBtn, "RIGHT", 8, 0)
@@ -1226,9 +1221,9 @@ function CC:ShowMacroEditorDialog(existingMacro)
         end)
     end
     
-    -- Import-specific buttons
+
     if isImported then
-        -- Delete button for imported macros (positioned next to cancel)
+
         local deleteBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
         deleteBtn:SetPoint("LEFT", cancelBtn, "RIGHT", 8, 0)
         DF.GUI:StyleButton(deleteBtn, { width = 80, height = 28, text = L["Delete"], tone = "danger" })
@@ -1250,7 +1245,7 @@ function CC:ShowMacroEditorDialog(existingMacro)
             })
         end)
 
-        -- Sync button
+
         local syncBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
         syncBtn:SetPoint("BOTTOMRIGHT", -100, 12)
         DF.GUI:StyleButton(syncBtn, { width = 100, height = 28, text = L["Sync from WoW"], accent = CC.ACCENT })
@@ -1265,19 +1260,19 @@ function CC:ShowMacroEditorDialog(existingMacro)
             end
         end)
         
-        -- Convert to Custom button (primary CTA)
+
         local convertBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
         convertBtn:SetPoint("BOTTOMRIGHT", -12, 12)
         DF.GUI:StyleButton(convertBtn, { width = 80, height = 28, text = L["Edit Copy"], primary = true, accent = CC.ACCENT })
         convertBtn:SetScript("OnClick", function()
             CC:ConvertToCustomMacro(existingMacro.id)
-            -- Converted
+
             thisDialog:Hide()
             CC:ShowMacroEditorDialog(CC:GetMacroById(existingMacro.id))
             CC:RefreshSpellGrid()
         end)
     else
-        -- Save button (primary CTA)
+
         local saveBtn = CreateFrame("Button", nil, macroEditorDialog, "BackdropTemplate")
         saveBtn:SetPoint("BOTTOMRIGHT", -12, 12)
         DF.GUI:StyleButton(saveBtn, { width = 80, height = 28, text = L["Save"], primary = true, accent = CC.ACCENT })
@@ -1310,17 +1305,17 @@ function CC:ShowMacroEditorDialog(existingMacro)
             CC:ApplyBindings()
             CC:RefreshSpellGrid()
             thisDialog:Hide()
-            -- Macro saved
+
         end)
     end
     
     macroEditorDialog:Show()
 end
 
--- ============================================================
 
--- ICON PICKER DIALOG
--- ============================================================
+
+
+
 
 local iconPickerDialog = nil
 
@@ -1330,7 +1325,7 @@ function CC:ShowIconPickerDialog(onSelect)
     end
     
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or {r = 0.2, g = 0.8, b = 0.4}
-    -- Shared neutral palette (same table refs as GUI.Colors); alpha passed per call.
+
     local C_BACKGROUND = GUIColors.background
     local C_BORDER = GUIColors.border
     local C_TEXT = GUIColors.text
@@ -1342,7 +1337,7 @@ function CC:ShowIconPickerDialog(onSelect)
     iconPickerDialog:SetPoint("CENTER", 0, 50)
     iconPickerDialog:SetFrameStrata("FULLSCREEN_DIALOG")
     iconPickerDialog:SetFrameLevel(110)
-    -- Shared dialog-root chrome with the popups' darker 0.08 fill + black border.
+
     DF.GUI:CreatePanelBackdrop(iconPickerDialog, { bgAlpha = 0.98, borderColor = { 0, 0, 0, 1 } })
     iconPickerDialog:SetBackdropColor(C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b, 0.98)
     iconPickerDialog:EnableMouse(true)
@@ -1351,17 +1346,17 @@ function CC:ShowIconPickerDialog(onSelect)
     iconPickerDialog:SetScript("OnDragStart", iconPickerDialog.StartMoving)
     iconPickerDialog:SetScript("OnDragStop", iconPickerDialog.StopMovingOrSizing)
     
-    -- Title
+
     local title = iconPickerDialog:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     title:SetPoint("TOPLEFT", 12, -12)
     title:SetText(L["Choose Icon"])
     title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(iconPickerDialog, { onClick = function() iconPickerDialog:Hide() end })
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
 
-    -- Icon grid
+
     local iconSize = 32
     local padding = 4
     local cols = 8
@@ -1397,7 +1392,7 @@ function CC:ShowIconPickerDialog(onSelect)
         end)
     end
     
-    -- Manual ID input
+
     local idLabel = iconPickerDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     idLabel:SetPoint("BOTTOMLEFT", 12, 50)
     idLabel:SetText(L["Or enter Icon ID:"])
@@ -1411,11 +1406,11 @@ function CC:ShowIconPickerDialog(onSelect)
     idInput:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     idInput:SetTextInsets(6, 6, 0, 0)
     idInput:SetAutoFocus(false)
-    -- ⚠ RELEASE FOCUS ON ESCAPE/ENTER. Without these the EditBox swallows both
-    -- keys while focused, so Escape cannot reach the dialog to close it and the
-    -- field keeps the keyboard until something else is clicked. GUI:CreateInput and
-    -- the auto-profile name dialogs already wire exactly this pair; these three
-    -- dialog inputs were the only ones that did not.
+
+
+
+
+
     idInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     idInput:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     idInput:SetNumeric(true)
@@ -1431,7 +1426,7 @@ function CC:ShowIconPickerDialog(onSelect)
         end
     end)
     
-    -- Cancel button
+
     local cancelBtn = CreateFrame("Button", nil, iconPickerDialog, "BackdropTemplate")
     cancelBtn:SetPoint("BOTTOMRIGHT", -12, 12)
     DF.GUI:StyleButton(cancelBtn, { width = 80, height = 28, text = L["Cancel"], accent = CC.ACCENT })
@@ -1440,19 +1435,19 @@ function CC:ShowIconPickerDialog(onSelect)
     iconPickerDialog:Show()
 end
 
--- ============================================================
 
--- IMPORT MACRO DIALOG
--- ============================================================
+
+
+
 
 local importMacroDialog = nil
 
 function CC:ShowImportMacroDialog()
-    -- Close all other macro dialogs first
+
     self:CloseAllMacroDialogs()
     
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or {r = 0.2, g = 0.8, b = 0.4}
-    -- Shared neutral palette (same table refs as GUI.Colors); alpha passed per call.
+
     local C_BACKGROUND = GUIColors.background
     local C_ELEMENT = GUIColors.element
     local C_BORDER = GUIColors.border
@@ -1461,12 +1456,12 @@ function CC:ShowImportMacroDialog()
 
     importMacroDialog = CreateFrame("Frame", "DFImportMacroDialog", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(importMacroDialog) end
-    local thisDialog = importMacroDialog  -- Local capture for closures
+    local thisDialog = importMacroDialog
     importMacroDialog:SetSize(400, 400)
     importMacroDialog:SetPoint("CENTER", 0, 50)
     importMacroDialog:SetFrameStrata("FULLSCREEN_DIALOG")
     importMacroDialog:SetFrameLevel(100)
-    -- Shared dialog-root chrome with the popups' darker 0.08 fill + black border.
+
     DF.GUI:CreatePanelBackdrop(importMacroDialog, { bgAlpha = 0.98, borderColor = { 0, 0, 0, 1 } })
     importMacroDialog:SetBackdropColor(C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b, 0.98)
     importMacroDialog:EnableMouse(true)
@@ -1475,17 +1470,17 @@ function CC:ShowImportMacroDialog()
     importMacroDialog:SetScript("OnDragStart", importMacroDialog.StartMoving)
     importMacroDialog:SetScript("OnDragStop", importMacroDialog.StopMovingOrSizing)
     
-    -- Title
+
     local title = importMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     title:SetPoint("TOPLEFT", 12, -12)
     title:SetText(L["Import WoW Macros"])
     title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(importMacroDialog, { onClick = function() thisDialog:Hide() end })
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
 
-    -- Tab buttons
+
     local selectedTab = "general"
     local selectedMacros = {}
     local macroRows = {}
@@ -1498,10 +1493,10 @@ function CC:ShowImportMacroDialog()
         else
             btn:SetPoint("TOPLEFT", 12, -35)
         end
-        -- Shared underline-tab style (CC green accent); StyleButton provides :SetActive.
+
         DF.GUI:StyleButton(btn, { tab = true, text = text, width = 80, height = 24, accent = CC.ACCENT, font = "DFFontHighlight" })
         
-        -- (active state handled by StyleButton tab mode)
+
         
         return btn
     end
@@ -1509,7 +1504,7 @@ function CC:ShowImportMacroDialog()
     local globalTab = CreateImportTab(L["General"], "general")
     local charTab = CreateImportTab(L["Character"], "character", nil, globalTab)
     
-    -- Scroll frame for macro list
+
     local scrollContainer = CreateFrame("Frame", nil, importMacroDialog, "BackdropTemplate")
     scrollContainer:SetPoint("TOPLEFT", 12, -65)
     scrollContainer:SetPoint("BOTTOMRIGHT", -12, 50)
@@ -1528,7 +1523,7 @@ function CC:ShowImportMacroDialog()
     scrollContent:SetHeight(1)
     scrollFrame:SetScrollChild(scrollContent)
     
-    -- Selected count
+
     local selectedCount = importMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     selectedCount:SetPoint("BOTTOMLEFT", 12, 18)
     selectedCount:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
@@ -1540,7 +1535,7 @@ function CC:ShowImportMacroDialog()
     end
     
     local function RefreshMacroList()
-        -- Clear existing rows
+
         for _, row in ipairs(macroRows) do
             row:Hide()
             row:SetParent(nil)
@@ -1565,7 +1560,7 @@ function CC:ShowImportMacroDialog()
                 bgColor     = { 0, 0, 0, 0 },
             })
             
-            -- Checkbox
+
             local cb = CreateFrame("CheckButton", nil, row, "BackdropTemplate")
             cb:SetPoint("LEFT", 2, 0)
             DF.GUI:StyleCheckButton(cb, { accent = CC.ACCENT })
@@ -1578,11 +1573,11 @@ function CC:ShowImportMacroDialog()
                 UpdateSelectedCount()
             end)
             
-            -- Icon
+
             local icon = row:CreateTexture(nil, "ARTWORK")
             icon:SetSize(22, 22)
             icon:SetPoint("LEFT", cb, "RIGHT", 4, 0)
-            -- Try auto-detect icon from macro body first
+
             local autoIcon = CC:GetIconFromMacroBody(macro.body)
             if autoIcon then
                 icon:SetTexture(autoIcon)
@@ -1593,7 +1588,7 @@ function CC:ShowImportMacroDialog()
             end
             icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             
-            -- Name
+
             local name = row:CreateFontString(nil, "OVERLAY", "DFFontNormal")
             name:SetPoint("LEFT", icon, "RIGHT", 8, 0)
             name:SetText(macro.name)
@@ -1635,18 +1630,18 @@ function CC:ShowImportMacroDialog()
         RefreshMacroList()
     end)
     
-    -- Cancel button
+
     local cancelBtn = CreateFrame("Button", nil, importMacroDialog, "BackdropTemplate")
     cancelBtn:SetPoint("BOTTOMLEFT", 12, 12)
     DF.GUI:StyleButton(cancelBtn, { width = 80, height = 28, text = L["Cancel"], accent = CC.ACCENT })
     cancelBtn:SetScript("OnClick", function() thisDialog:Hide() end)
 
-    -- Import All button
+
     local importAllBtn = CreateFrame("Button", nil, importMacroDialog, "BackdropTemplate")
     importAllBtn:SetPoint("LEFT", cancelBtn, "RIGHT", 6, 0)
     DF.GUI:StyleButton(importAllBtn, { width = 80, height = 28, text = L["Import All"], accent = CC.ACCENT })
     importAllBtn:SetScript("OnClick", function()
-        -- Import all macros from both general and character
+
         local globalMacros = CC:GetWoWGlobalMacros()
         local charMacros = CC:GetWoWCharacterMacros()
         local imported = 0
@@ -1683,7 +1678,7 @@ function CC:ShowImportMacroDialog()
         CC:RefreshSpellGrid()
     end)
     
-    -- Import button (primary CTA)
+
     local importBtn = CreateFrame("Button", nil, importMacroDialog, "BackdropTemplate")
     importBtn:SetPoint("BOTTOMRIGHT", -12, 12)
     DF.GUI:StyleButton(importBtn, { width = 80, height = 28, text = L["Import"], primary = true, accent = CC.ACCENT })
@@ -1710,38 +1705,38 @@ function CC:ShowImportMacroDialog()
         CC:RefreshSpellGrid()
     end)
     
-    -- Initialize
+
     globalTab:SetActive(true)
     RefreshMacroList()
     
     importMacroDialog:Show()
 end
 
--- ============================================================
 
--- QUICK MACRO BUILDER DIALOG
--- ============================================================
+
+
+
 
 local quickMacroDialog = nil
 
 function CC:ShowQuickMacroDialog()
-    -- Close all other macro dialogs first
+
     self:CloseAllMacroDialogs()
     
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or {r = 0.2, g = 0.8, b = 0.4}
-    -- Shared neutral palette (same table refs as GUI.Colors); alpha passed per call.
+
     local C_BACKGROUND = GUIColors.background
     local C_TEXT = GUIColors.text
     local C_TEXT_DIM = GUIColors.textDim
 
     quickMacroDialog = CreateFrame("Frame", "DFQuickMacroDialog", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(quickMacroDialog) end
-    local thisDialog = quickMacroDialog  -- Local capture for closures
+    local thisDialog = quickMacroDialog
     quickMacroDialog:SetSize(420, 400)
     quickMacroDialog:SetPoint("CENTER", 0, 50)
     quickMacroDialog:SetFrameStrata("FULLSCREEN_DIALOG")
     quickMacroDialog:SetFrameLevel(100)
-    -- Shared dialog-root chrome with the popups' darker 0.08 fill + black border.
+
     DF.GUI:CreatePanelBackdrop(quickMacroDialog, { bgAlpha = 0.98, borderColor = { 0, 0, 0, 1 } })
     quickMacroDialog:SetBackdropColor(C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b, 0.98)
     quickMacroDialog:EnableMouse(true)
@@ -1750,23 +1745,23 @@ function CC:ShowQuickMacroDialog()
     quickMacroDialog:SetScript("OnDragStart", quickMacroDialog.StartMoving)
     quickMacroDialog:SetScript("OnDragStop", quickMacroDialog.StopMovingOrSizing)
     
-    -- Title
+
     local title = quickMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     title:SetPoint("TOPLEFT", 12, -12)
     title:SetText(L["Quick Macro Builder"])
     title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(quickMacroDialog, { onClick = function() thisDialog:Hide() end })
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
 
-    -- State
+
     local selectedSpell = nil
     local selectedPattern = "mouseover_target_self"
     local showTooltip = true
     local stopCasting = false
     
-    -- Spell search
+
     local spellLabel = quickMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     spellLabel:SetPoint("TOPLEFT", 12, -40)
     spellLabel:SetText(L["Spell:"])
@@ -1780,22 +1775,22 @@ function CC:ShowQuickMacroDialog()
     spellInput:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     spellInput:SetTextInsets(6, 6, 0, 0)
     spellInput:SetAutoFocus(false)
-    -- ⚠ RELEASE FOCUS ON ESCAPE/ENTER. Without these the EditBox swallows both
-    -- keys while focused, so Escape cannot reach the dialog to close it and the
-    -- field keeps the keyboard until something else is clicked. GUI:CreateInput and
-    -- the auto-profile name dialogs already wire exactly this pair; these three
-    -- dialog inputs were the only ones that did not.
+
+
+
+
+
     spellInput:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     spellInput:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     
-    -- Spell icon display
+
     local spellIcon = quickMacroDialog:CreateTexture(nil, "ARTWORK")
     spellIcon:SetSize(24, 24)
     spellIcon:SetPoint("LEFT", spellInput, "RIGHT", 8, 0)
     spellIcon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     spellIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     
-    -- Pattern selection
+
     local patternLabel = quickMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     patternLabel:SetPoint("TOPLEFT", 12, -95)
     patternLabel:SetText(L["Pattern:"])
@@ -1834,7 +1829,7 @@ function CC:ShowQuickMacroDialog()
         
         local radio = CreateFrame("Button", nil, btn, "BackdropTemplate")
         radio:SetPoint("LEFT", 4, 0)
-        radio:EnableMouse(false)  -- the whole row handles the click
+        radio:EnableMouse(false)
         btn.radioFill = DF.GUI:StyleCheckButton(radio, { size = 14, checkSize = 8, accent = CC.ACCENT, manualCheck = true })
         btn.radioFill:SetShown(false)
         btn.radio = radio
@@ -1872,7 +1867,7 @@ function CC:ShowQuickMacroDialog()
         yOffset = yOffset - 24
     end
     
-    -- Options
+
     yOffset = yOffset - 10
     
     local tooltipCb = DF.GUI:CreateCheckRow(quickMacroDialog, {
@@ -1900,7 +1895,7 @@ function CC:ShowQuickMacroDialog()
     })
     stopCb:SetPoint("LEFT", tooltipLabel, "RIGHT", 20, 0)
 
-    -- Preview
+
     yOffset = yOffset - 35
     local previewLabel = quickMacroDialog:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     previewLabel:SetPoint("TOPLEFT", 12, yOffset)
@@ -1921,7 +1916,7 @@ function CC:ShowQuickMacroDialog()
     previewText:SetText(L["Enter a spell name above..."])
     quickMacroDialog.previewText = previewText
     
-    -- Spell input handling
+
     spellInput:SetScript("OnTextChanged", function(self)
         local text = self:GetText():trim()
         if text == "" then
@@ -1931,26 +1926,26 @@ function CC:ShowQuickMacroDialog()
             return
         end
         
-        -- Try to find exact spell
+
         local spellInfo = C_Spell.GetSpellInfo(text)
         if spellInfo then
             selectedSpell = spellInfo.name
             spellIcon:SetTexture(spellInfo.iconID or "Interface\\Icons\\INV_Misc_QuestionMark")
             UpdatePreview()
         else
-            selectedSpell = text -- Use raw text
+            selectedSpell = text
             spellIcon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
             UpdatePreview()
         end
     end)
     
-    -- Cancel button
+
     local cancelBtn = CreateFrame("Button", nil, quickMacroDialog, "BackdropTemplate")
     cancelBtn:SetPoint("BOTTOMLEFT", 12, 12)
     DF.GUI:StyleButton(cancelBtn, { width = 80, height = 28, text = L["Cancel"], accent = CC.ACCENT })
     cancelBtn:SetScript("OnClick", function() thisDialog:Hide() end)
     
-    -- Create Macro button (primary CTA)
+
     local createBtn = CreateFrame("Button", nil, quickMacroDialog, "BackdropTemplate")
     createBtn:SetPoint("BOTTOMRIGHT", -12, 12)
     DF.GUI:StyleButton(createBtn, { width = 100, height = 28, text = L["Create Macro"], primary = true, accent = CC.ACCENT })
@@ -1965,7 +1960,7 @@ function CC:ShowQuickMacroDialog()
             stopCasting = stopCasting,
         })
         
-        -- Try to get spell icon
+
         local iconId = "Interface\\Icons\\INV_Misc_QuestionMark"
         local spellInfo = C_Spell.GetSpellInfo(selectedSpell)
         if spellInfo and spellInfo.iconID then
@@ -1982,26 +1977,26 @@ function CC:ShowQuickMacroDialog()
         CC:SaveMacro(macroData)
         CC:RefreshSpellGrid()
         thisDialog:Hide()
-        -- Macro created
+
     end)
 
     quickMacroDialog:Show()
 end
 
 
--- Debug slash command for global bindings
+
 SlashCmdList["DFCCGLOBAL"] = function(msg)
     if msg == "debug" then
         DF:Say("Click-casting tracing moved to the debug console — enable the CLICK category there.")
     elseif msg == "apply" then
-        -- Reapplied
+
         CC:ApplyBindings()
     elseif msg == "mouseover" then
-        -- Check what WoW sees as mouseover
+
         local mo = UnitExists("mouseover")
         local moName = mo and UnitName("mouseover") or "nil"
         local moGuid = mo and UnitGUID("mouseover") or "nil"
-        -- GetMouseFoci returns a table in modern WoW
+
         local frames = GetMouseFoci and GetMouseFoci() or {}
         local frame = frames[1]
         local frameName = frame and frame:GetName() or "nil"
@@ -2011,12 +2006,12 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
         print("  UnitGUID('mouseover'): " .. tostring(moGuid))
         print("  GetMouseFoci()[1]: " .. frameName)
     elseif msg == "testclick" then
-        -- Manually click the first global binding button
+
         if DFGlobalBinding1 then
             print("|cff33cc66Testing /click DFGlobalBinding1|r")
             local mo = UnitExists("mouseover") and UnitName("mouseover") or "nil"
             print("  mouseover before click: " .. mo)
-            -- This won't actually click due to secure restrictions, but shows the info
+
         end
     elseif msg == "list" then
         DF:Say("Bindings by scope:")
@@ -2032,7 +2027,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
         print("  On Hover (@mouseover): " .. counts.onhover)
         print("  Target Cast: " .. counts.targetcast)
         
-        -- Count registered frames
+
         local frameCount = 0
         if CC.registeredFrames then
             for frame in pairs(CC.registeredFrames) do
@@ -2041,7 +2036,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
         end
         print("|cff33cc66Total registered frames:|r " .. frameCount)
     elseif msg == "inspect" then
-        -- Inspect what frame is under the mouse
+
         local frames = GetMouseFoci and GetMouseFoci() or {}
         local frame = frames[1]
         if frame then
@@ -2056,17 +2051,17 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("  dfClickCastRegistered: " .. (frame.dfClickCastRegistered and "yes" or "no"))
             print("  dfKeyboardHandlersSetup: " .. tostring(frame.dfKeyboardHandlersSetup or false))
             
-            -- Check if it's a Button
+
             local isButton = frame:IsObjectType("Button")
             print("  Is Button: " .. tostring(isButton))
             
-            -- Check for RegisterForClicks
+
             if frame.GetRegisteredClicks then
                 local clicks = frame:GetRegisteredClicks()
                 print("  RegisteredClicks: " .. (clicks or "none"))
             end
             
-            -- Walk the parent chain: a registered frame is often an ancestor
+
             local parent = frame:GetParent()
             local depth = 0
             while parent and depth < 5 do
@@ -2078,14 +2073,14 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("|cffff6666No frame under mouse|r")
         end
     elseif msg == "bindings" then
-        -- Show all active bindings on the current hovered frame
+
         local frames = GetMouseFoci and GetMouseFoci() or {}
         local frame = frames[1]
         if frame then
             local frameName = frame:GetName() or "unnamed"
             print("|cff33cc66Bindings for " .. frameName .. ":|r")
             
-            -- Check if registered
+
             if not CC.registeredFrames or not CC.registeredFrames[frame] then
                 print("  Frame is NOT registered for click-casting!")
                 print("  Trying to find registered parent...")
@@ -2102,7 +2097,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
                 end
             end
             
-            -- Show what bindings SHOULD be on this frame
+
             local scopesApplicable = {}
             if frame.dfClickCastRegistered then
                 scopesApplicable.unitframes = true
@@ -2114,7 +2109,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
                 print("    " .. scope .. ": " .. tostring(active))
             end
             
-            -- List enabled bindings
+
             print("  Enabled bindings:")
             for i, binding in ipairs(CC.db.bindings) do
                 if binding.enabled ~= false then
@@ -2126,7 +2121,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
                 end
             end
             
-            -- Show frame attributes
+
             print("  Frame attributes:")
             for i = 1, 5 do
                 local typeAttr = frame:GetAttribute("type" .. i)
@@ -2140,7 +2135,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("|cffff6666No frame under mouse|r")
         end
     elseif msg == "register" then
-        -- Try to register the frame under mouse
+
         local frames = GetMouseFoci and GetMouseFoci() or {}
         local frame = frames[1]
         if frame then
@@ -2157,14 +2152,14 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("|cffff6666No frame under mouse|r")
         end
     elseif msg == "onhover" then
-        -- Show onhover button status
+
         print("|cff33cc66On Hover Button Status:|r")
         if CC.hovercastButton then
             print("  Button exists: yes")
             print("  Button name: " .. (CC.hovercastButton:GetName() or "nil"))
             print("  Button shown: " .. tostring(CC.hovercastButton:IsShown()))
             
-            -- Show some attributes
+
             local attrs = {"type1", "spell1", "unit1", "typeshiftf", "spellshiftf", "unitshiftf"}
             print("  Sample attributes:")
             for _, attr in ipairs(attrs) do
@@ -2174,14 +2169,14 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
                 end
             end
             
-            -- Show the setup script
+
             if CC.hovercastButton.clearScript then
                 print("  Clear script exists: yes")
             else
                 print("  Clear script exists: no")
             end
             
-            -- List onhover/targetcast bindings
+
             print("  On Hover / Target Cast bindings configured:")
             local count = 0
             for i, binding in ipairs(CC.db.bindings) do
@@ -2203,7 +2198,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("  Try: /dfccglobal apply")
         end
     elseif msg == "smartres" then
-        -- Debug smart resurrection settings
+
         print("|cff33cc66Smart Resurrection Debug:|r")
         local mode = CC.profile and CC.profile.options and CC.profile.options.smartResurrection or "disabled"
         print("  Current mode: " .. mode)
@@ -2218,7 +2213,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("  No resurrection spells available for your class")
         end
         
-        -- Show what a sample macro would look like
+
         local sampleParts = CC:GetSmartResurrectionParts("Regrowth", "friendly")
         if sampleParts then
             print("  Sample macro parts for Regrowth (friendly):")
@@ -2229,10 +2224,10 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             print("  Smart res would NOT be added to spells (mode disabled or no spells)")
         end
     elseif msg == "deferred" then
-        -- Inspect the combat-deferred work queue (see CC:Defer in Events.lua).
-        -- Anything listed here was blocked by combat lockdown and runs on
-        -- PLAYER_REGEN_ENABLED. A non-empty queue OUT of combat means the
-        -- drain did not fire, which is a bug.
+
+
+
+
         print("|cff33cc66Deferred work queue:|r")
         print("  In combat: " .. tostring(InCombatLockdown()))
         local q = CC.deferred
@@ -2257,9 +2252,9 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             end
         end
     elseif msg == "scrub" then
-        -- Manual recovery: full attribute sweep on every registered frame,
-        -- then a complete reapply. Use if a binding seems stuck in a way
-        -- /dfccglobal apply does not fix (suspected stale manifest).
+
+
+
         if InCombatLockdown() then
             print("|cffff6666Cannot scrub in combat.|r")
         else
@@ -2275,7 +2270,7 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             CC:ApplyBindings()
         end
     elseif msg == "drain" then
-        -- Force a drain, to test the queue without waiting for combat to end
+
         print("|cff33cc66Forcing deferred drain...|r")
         CC:DrainDeferred()
         local left = CC.deferred and next(CC.deferred)

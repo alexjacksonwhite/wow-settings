@@ -1699,7 +1699,7 @@ L["Hide Above (seconds)"] = "높으면 숨김 (초)"
 L["Hide Above Threshold"] = "기준값보다 높으면 숨기기"
 L["Hide Auras"] = "오라 숨기기"
 L["Hide Blizzard Party Frames"] = "블리자드 파티 프레임 숨기기"
-L["Hide Blizzard Player Frame"] = "블리자드 플레이어 프레임 숨기기"
+L["Hide Blizzard Player Frame"] = "블리자드 기본 내 프레임 숨기기"
 L["Hide Blizzard Raid Frames"] = "블리자드 공격대 프레임 숨기기"
 L["Hide buffs from the buff bar when they are already displayed by the Defensive Bar or Aura Designer."] = "생존기 바 또는 오라 디자이너에 이미 표시된 버프를 버프 바에서 숨깁니다."
 L["Hide buffs whose total duration is longer than the threshold - e.g. hour-long food and flask buffs. Buffs with no duration (permanent auras) are also hidden while this is on."] = "전체 지속시간이 기준값보다 긴 버프를 숨깁니다 - 1시간 짜리 음식이나 영약 버프 같은 것들입니다. 지속시간이 없는 버프도 (영구 오라) 함께 숨겨집니다."
@@ -1743,7 +1743,7 @@ L["Hides Blizzard frames but keeps them active for aura filtering."] = "오라 �
 L["Hides buffs that are already shown elsewhere — by an Aura Designer indicator, or on the Defensive Bar — so they don't appear twice."] = "다른데서 표시되고 있는 버프는 숨깁니다 — 오라 디자이너 표시기나 생존기 바 — 따라서 2번씩 표시되지 않습니다."
 L["Hides debuffs that an Aura Designer group is already showing, so they don't appear twice."] = "오라 디자이너 그룹에서 표시중인 디버프는 숨겨서 두번씩 표시되지 않습니다."
 L["Hides the ambient spells idle NPCs cast while standing around: casts with no target, from an enemy that is not in combat. Casts aimed at you or a group member always show, so the opening cast of a pull is never hidden."] = "비활동 상태인 주변 NPC가 시전하는 주문을 숨깁니다: 비전투 상태의 적들이 대상 없는 시전을 하고 있습니다. 자신 또는 그룹 구성원을 향한 주문은 항상 표시하기 때문에 풀링 후 첫 시전은 절대 숨겨지지 않습니다."
-L["Hides the default Blizzard player portrait and health bar."] = "기본 블리자드 플레이어 초상화 및 생명력 바를 숨깁니다."
+L["Hides the default Blizzard player portrait and health bar."] = "기본 블리자드 내 초상화와 생명력 바를 숨깁니다."
 L["Hides the handle during combat. If disabled, the handle changes color to indicate it is locked."] = "전투 중 핸들을 숨깁니다. 비활성화하면 핸들 색상이 변경되어 전투 중에 잠금 여부를 표시합니다."
 L["High"] = "높음"
 L["High Health (100%)"] = "높은 생명력 (100%)"
@@ -1757,8 +1757,8 @@ L["Highlight Color"] = "강조 색상"
 L["Highlight Dispellable"] = "해제 가능 디버프 강조"
 L["Highlight for User"] = "사용자에게 강조 표시"
 L["Highlight for user to configure"] = "사용자가 직접 설정하도록 강조 표시"
-L["Highlight Important Debuffs"] = "주요 디버프 강조"
-L["Highlight Important Spells"] = "주요 주문 강조"
+L["Highlight Important Debuffs"] = "중요 디버프 강조"
+L["Highlight Important Spells"] = "중요 주문 강조"
 L["Highlight Settings"] = "강조 효과 설정"
 L["Highlight Settings (comma-separated dbKeys)"] = "강조 효과 설정 (쉼표로 구분된 dbKey)"
 L["Highlight Style"] = "강조 효과 스타일"
@@ -1794,7 +1794,7 @@ L["How long each moving segment is. Short values read as darting sparks, long on
 L["How many groups sit in a column before a new column starts. At 8, every group shares one column."] = "새로 줄 하나를 만들기 전에 세로 줄에 배치할 파티 수입니다. 8로 설정하면 모든 파티가 하나의 세로 줄을 공유합니다."
 L["How many groups sit on a row before a new row starts. At 8, every group shares one row."] = "새로 줄 하나를 만들기 전에 가로 줄에 배치할 파티 수입니다. 8로 설정하면 모든 파티가 하나의 가로 줄을 공유합니다."
 L["How many separate lights travel around the border. More reads as busier and costs a little more to draw."] = "테두리를 따라 이동하는 빛의 개수를 설정합니다. 개수가 많을수록 더 자주 읽고 그릴때 컴퓨터 자원을 좀 더 소모합니다."
-L["How much larger an important debuff renders. 1.00 keeps it the same size as the rest of the row."] = "주요 디버프를 얼마나 크게 표시할지 설정합니다. 1.00은 줄의 다른 아이콘들과 같은 크기를 유지합니다."
+L["How much larger an important debuff renders. 1.00 keeps it the same size as the rest of the row."] = "중요 디버프를 얼마나 크게 표시할지 설정합니다. 1.00은 줄의 다른 아이콘들과 같은 크기를 유지합니다."
 L["How often aura countdown text refreshes. Smooth updates ten times a second, Performance once a second. Normal keeps the standard rate."] = "오라 카운트 텍스트의 갱신 주기입니다. 부드럽게는 초당 10회, 성능 모드는 초당 1회, 보통은 기본 갱신 빈도를 유지합니다."
 L["How often to check range (seconds). Lower = more responsive but higher CPU. Default: 0.5s"] = "거리 확인 빈도입니다. (초단위) 낮은 값 = 빠르게 반응하지만 더 많은 CPU 자원 사용. 기본값: 0.5초"
 L["How the border colour mixes with whatever is behind it. Blend is normal. Add brightens and is what makes a colour glow. Modulate darkens. Disable ignores opacity entirely and draws the colour flat."] = "테두리 색상이 뒤에 있는 것들과 혼합되는 방식을 설정합니다. 혼합은 일반적인 방식입니다. 더하기는 밝게 만들어 색이 들어간 광원 효과를 냅니다. 변조는 어둡게 만듭니다. 비활성화는 불투명도를 완전히 무시하고 단색으로 그립니다."
@@ -1865,9 +1865,9 @@ L["Import Wizard"] = "설정 마법사 가져오기"
 L["Import WoW Macros"] = "WoW 매크로 가져오기"
 L["Import your existing Buffs tab settings as defaults for all auras. Compatible settings will be applied automatically."] = "버프 탭 설정을 모든 오라의 기본값으로 가져옵니다. 호환 가능한 설정이 자동으로 적용됩니다."
 L["Import/Export"] = "가져오기/내보내기"
-L["Important Debuffs"] = "주요 디버프"
-L["Important Spells"] = "주요 주문"
-L["Important Spells Only"] = "주요 주문만"
+L["Important Debuffs"] = "중요 디버프"
+L["Important Spells"] = "중요 주문"
+L["Important Spells Only"] = "중요 주문만"
 L["Imported %d macro(s). "] = "매크로를 %d개 가져왔습니다. "
 L["Imported Profile"] = "가져온 프로필"
 L["Imported profile: %s"] = "가져온 프로필: %s"
@@ -1927,7 +1927,7 @@ L["Just Reload"] = "재시작"
 L["Justify H"] = "가로 정렬"
 L["Justify V"] = "세로 정렬"
 L["Keep Buffs"] = "버프 유지"
-L["Keep important debuffs"] = "주요 디버프 유지"
+L["Keep important debuffs"] = "중요 디버프 유지"
 L["Keep when offline/left"] = "오프라인/퇴장 시 유지"
 L["Keep when offline/left Tooltip"] = "당신이 직접 추가(드래그, 역할 버튼이나 오프라인 플레이어 추가)한 플레이어는 항상 고정됩니다. 이 옵션은 역할 기준으로 자동 추가된 구성원에게만 자동으로 적용됩니다: 켜놓으면 오프라인이 되거나 그룹을 떠나도 세트에 남아있고 끄면 제거됩니다."
 L["Keeps the resource bar exactly as long as the health bar, following the frame when it resizes. The matched size slider greys out while this is on; Thickness stays yours. Because the bar is pinned by its ends, the Anchor only takes effect along the other axis."] = "자원 바의 길이를 생명력 바와 동일하게 유지하며 프레임 크기가 변경될 때 함께 조절됩니다. 이 옵션이 켜져 있으면 크기 조정 슬라이더가 비활성화되며 두께는 설정값이 유지됩니다. 바의 양 끝이 고정되기 때문에 고정 지점은 다른 축 방향으로만 적용됩니다."
@@ -2117,8 +2117,8 @@ L["My added"] = "내가 추가함"
 L["My Auras First"] = "내 오라부터"
 L["My Buffs"] = "내 버프"
 L["My Group First"] = "내 파티 먼저"
-L["My Heals"] = "내 치유"
-L["My Heals Color"] = "내 치유 색상"
+L["My Heals"] = "나의 치유"
+L["My Heals Color"] = "나의 치유 색상"
 L["My Party Frame"] = "내 파티 프레임"
 L["My Raid Frame"] = "내 공격대 프레임"
 L["My Wizards"] = "내 설정 마법사"
@@ -2273,7 +2273,7 @@ L["Nothing ticked — this indicator will not show."] = "체크한 항목 없음
 L["Notice"] = "알림"
 L["Notifications"] = "알림"
 L["Notify me when a newer version is available"] = "새 버전이 있을 때 알림"
-L["Off"] = "없음"
+L["Off"] = "꺼짐"
 L["Off Mode"] = "끄기 모드"
 L["Off: this aura shares the frame's single border. If two auras both want it, the higher Priority one shows."] = "꺼짐: 이 오라는 프레임의 단일 테두리를 공유합니다. 두 오라 모두 테두리 표시가 필요한 경우 우선순위가 더 높은 오라에 표시됩니다."
 L["Offensive Cooldowns"] = "공격 쿨기"
@@ -2500,7 +2500,7 @@ L["Preview Scale"] = "미리보기 크기"
 L["Preview Sound"] = "효과음 미리듣기"
 L["Preview:"] = "미리보기:"
 L["Priest"] = "사제"
-L["Priority"] = "우선순위"
+L["Priority"] = "우선순위 높음"
 L["Priority Debuffs"] = "최우선 디버프"
 L["Priority:"] = "우선순위:"
 L["Private Aura Dispel Overlay"] = "프라이빗 오라 해제 오버레이"
@@ -2570,7 +2570,7 @@ L["Raid frames centered."] = "공격대 프레임 중앙 배치됨."
 L["Raid Group %d"] = "공격대 %d파티"
 L["Raid Group %d (header)"] = "공격대 %d파티 (헤더)"
 L["Raid Group Labels"] = "공격대 파티 라벨"
-L["Raid In Combat"] = "공격대 전투 중"
+L["Raid In Combat"] = "공격대 전투"
 L["Raid Layout Mode"] = "공격대 레이아웃 모드"
 L["Raid Pinned %d"] = "공격대 고정 %d"
 L["Raid Position"] = "공격대 위치"
@@ -3320,7 +3320,7 @@ Reload now?]=] ] = [=[새 프로필이 활성화된 프레임 모드를 변경�
 
 재시작할까요?]=]
 L["The one-line greeting printed to chat when you log in. Takes effect at your next login."] = "로그인할 때 대화창에 출력되는 한 줄 짜리 인사말입니다. 다음 로그인부터 적용됩니다."
-L["The same frame changes, driven by a whole filter"] = "전체 필터에 따라 적용되는 동일 프레임 변경 사항"
+L["The same frame changes, driven by a whole filter"] = "동일한 프레임 변경 효과이지만 필터 전체 단위로 작동합니다"
 L["The shape each line of frames takes. Rows run left to right, Columns run top to bottom."] = "프레임의 각 줄 형태입니다. 가로 줄은 왼쪽에서 오른쪽으로, 세로 줄은 위에서 아래로 배열됩니다."
 L[ [=[The shape each raid group takes. Columns stack the five players downward and run the groups across; Rows lay them out sideways and stack the groups down.
 
@@ -3352,7 +3352,7 @@ The appearance of the border is controlled by Blizzard and cannot be customised 
 
 Would you like to set up this feature now?]=] ] = [=[프라이빗 오라 보스 디버프에 걸리면 프레임을 둘러싸는 테두리를 추가하는 기능입니다.
 
-중요: 테두리는 해제 가능한 것을 포함 모든 보스 디버프에 표시됩니다. 해제 불가능한 디버프엔 실선 테두리가 표시됩니다.
+중요 사항: 테두리는 해제 가능한 것을 포함 모든 보스 디버프에 표시됩니다. 해제 불가능한 디버프엔 실선 테두리가 표시됩니다.
 
 테두리 외형은 블리자드가 제어하며 임의로 바꿀 수 없습니다 — 크기만 조정 가능합니다.
 
@@ -3365,7 +3365,7 @@ The appearance of the border is controlled by Blizzard and cannot be customised 
 
 Would you like to set up this feature now?]=] ] = [=[프라이빗 오라 보스 디버프에 걸리면 프레임을 둘러싸는 테두리를 추가하는 기능입니다.
 
-중요: 테두리는 해제 가능한 것을 포함 모든 보스 디버프에 표시됩니다. 해제 불가능한 디버프엔 실선 테두리가 표시됩니다.
+중요 사항: 테두리는 해제 가능한 것을 포함 모든 보스 디버프에 표시됩니다. 해제 불가능한 디버프엔 실선 테두리가 표시됩니다.
 
 테두리 외형은 블리자드가 제어하며 임의로 바꿀 수 없습니다 — 크기만 조정 가능합니다.
 

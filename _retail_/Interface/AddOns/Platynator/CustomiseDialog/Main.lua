@@ -43,7 +43,7 @@ local function SetupGeneral(parent)
   end
 
   do
-    local header = addonTable.CustomiseDialog.Components.GetHeader(container, addonTable.Locales.DEVELOPMENT_IS_TIME_CONSUMING)
+    local header = addonTable.CustomiseDialog.Components.GetHeader(container, addonTable.Locales.DEVELOPMENT_IS_DONE_BY_A_HUMAN)
     header:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
     table.insert(allFrames, header)
 
@@ -461,7 +461,7 @@ function addonTable.CustomiseDialog.GetStyleDropdown(parent)
             for _, a in ipairs(assignments) do
               if a.style == entry.value then
                 if a.simplified then
-                  a.style = "_hare_simplified"
+                  a.style = "_deer_simplified"
                 else
                   a.style = addonTable.Constants.CustomName
                 end

@@ -1,17 +1,24 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local ObjectPool = LibTSMUtil:DefineClassType("ObjectPool")
 local DebugStack = LibTSMUtil:Include("Lua.DebugStack")
 local private = {
-	debugLeaks = false,
-	instances = {}, ---@type table<string, ObjectPool>
+	debugLeaks = LibTSMUtil.IsTestVersion(),
+	instances = {}, ---@type table<string,ObjectPool>
 }
 local DEBUG_STATS_MIN_COUNT = 1
+
+---@class ObjectPool<T>
+
+---@class ObjectPoolDebugInfo
+---@field numCreated number The total number of objects created
+---@field numInUse number The number of objects currently in use
+---@field info string[] The debug info strings
 
 
 
@@ -20,10 +27,11 @@ local DEBUG_STATS_MIN_COUNT = 1
 -- ============================================================================
 
 ---Create a new object pool.
+---@generic T
 ---@param name string The name of the object pool for debug purposes
----@param createFunc function|Class The function which is called to create a new object
+---@param createFunc (fun(): T)|T The function which is called to create a new object, or a Class
 ---@param extraStackOffset? number The extra stack offset for tracking where objects are being used from or nil to disable stack info
----@return ObjectPool
+---@return ObjectPool<T>
 function ObjectPool.__static.New(name, createFunc, extraStackOffset)
 	assert(createFunc)
 	assert(not private.instances[name])
@@ -38,7 +46,7 @@ function ObjectPool.__static.EnableLeakDebug()
 end
 
 ---Gets debug information which represents the current state of all the created object pools
----@return table<string,ObjectPool.PoolDebugInfo>
+---@return table<string,ObjectPoolDebugInfo>
 function ObjectPool.__static.GetDebugInfo()
 	local debugInfo = {}
 	for name, pool in pairs(private.instances) do
@@ -50,7 +58,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function ObjectPool.__private:__init(createFunc, extraStackOffset)
@@ -68,7 +76,6 @@ end
 -- ============================================================================
 
 --- Either returns a recycled instance of the object or creates a new one as applicable.
----@generic T
 ---@return T
 function ObjectPool:Get()
 	local obj = tremove(self._freeList)
@@ -86,8 +93,7 @@ function ObjectPool:Get()
 end
 
 --- Recycles an instance of the object back into the pool.
----@generic T
----@param obj T @The object to recycle
+---@param obj T The object to recycle
 function ObjectPool:Recycle(obj)
 	assert(self._state[obj])
 	self._state[obj] = nil
@@ -110,16 +116,17 @@ function ObjectPool.__private:_GetDebugInfo()
 	local debugInfo = {}
 	for info, count in pairs(counts) do
 		if count > DEBUG_STATS_MIN_COUNT then
-			tinsert(debugInfo, format("[%d] %s", count, info))
+			tinsert(debugInfo, info)
 		end
 	end
 	if #debugInfo == 0 then
 		tinsert(debugInfo, "<none>")
+	else
+		sort(debugInfo, function(a, b) return counts[a] > counts[b] end)
+		for i, info in ipairs(debugInfo) do
+			debugInfo[i] = format("[%d] %s", counts[info], info)
+		end
 	end
-	---@class ObjectPool.PoolDebugInfo
-	---@field numCreated number The total number of objects created
-	---@field numInUse number The number of objects currently in use
-	---@field info string[] The debug info strings
 	return {
 		numCreated = self._numCreated,
 		numInUse = totalCount,

@@ -6,7 +6,7 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 local private = {
@@ -16,13 +16,13 @@ local COL_INFO = {
 	selected = {
 		titleIcon = "iconPack.14x14/Checkmark/Default",
 		justifyH = "CENTER",
-		font = "ITEM_BODY3",
+		font = "ITEM_XSMALL",
 		disableHiding = true,
 	},
 	name = {
 		title = L["Operation"],
 		justifyH = "LEFT",
-		font = "TABLE_TABLE1",
+		font = "TABLE_XSMALL",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "operationName",
@@ -30,13 +30,13 @@ local COL_INFO = {
 	groups = {
 		title = L["Groups Using"],
 		justifyH = "LEFT",
-		font = "TABLE_TABLE1",
+		font = "TABLE_XSMALL",
 		sortField = "numGroups",
 	},
 	items = {
 		title = L["Items Using"],
 		justifyH = "LEFT",
-		font = "TABLE_TABLE1",
+		font = "TABLE_XSMALL",
 		hasTooltip = true,
 		sortField = "numItems",
 	},
@@ -48,7 +48,8 @@ local COL_INFO = {
 -- Element Definition
 -- ============================================================================
 
-local OperationSummaryScrollTable = UIElements.Define("OperationSummaryScrollTable", "ScrollTable")
+local OperationSummaryScrollTable = ComponentRegistry.Define("OperationSummaryScrollTable", "ScrollTable")
+OperationSummaryScrollTable:_AddActionScripts("OnOperationConfigure")
 
 
 
@@ -59,18 +60,14 @@ local OperationSummaryScrollTable = UIElements.Define("OperationSummaryScrollTab
 function OperationSummaryScrollTable:__init()
 	self.__super:__init(COL_INFO)
 	self._data.slotId = {}
-	self._query = nil
+	self._query = nil ---@type DatabaseQuery!
 	self._selectedOperations = {}
-	self._onSelectionChangedHandler = nil
-	self._onOperationConfigure = nil
 end
 
 function OperationSummaryScrollTable:Release()
 	local query = self._query
 	self._query = nil
 	wipe(self._selectedOperations)
-	self._onSelectionChangedHandler = nil
-	self._onOperationConfigure = nil
 	self.__super:Release()
 	if query then
 		query:Release()
@@ -79,50 +76,33 @@ end
 
 ---Sets the query used to populate the table.
 ---@param query DatabaseQuery The query object
----@return OperationSummaryScrollTable
+---@return self
 function OperationSummaryScrollTable:SetQuery(query)
 	assert(self._settings)
-	assert(query and not self._query)
+	assert(not self._query)
 	self._query = query
-	local settingsValue = self._settings[self._settingsKey]
 	query
 		:ResetOrderBy()
-		:OrderBy(COL_INFO[settingsValue.sortCol].sortField, settingsValue.sortAscending)
+		:OrderBy(self:_GetSortFieldInfo())
 	self:_DrawSortFlag()
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallFunction(self:__closure("_HandleQueryUpdate"))
-	)
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
 ---Iterates over the selected operations.
 ---@return fun(): string @Iterator with fields: `operationName`
+---@return table
 function OperationSummaryScrollTable:SelectedOperationsIterator()
 	return Table.KeyIterator(self._selectedOperations)
 end
 
----Gets the selection state.
----@return boolean allSelected
----@return boolean noneSelected
-function OperationSummaryScrollTable:GetSelectionState()
-	local allSelected, noneSelected = true, true
-	for _, row in self._query:Iterator() do
-		local selected = self._selectedOperations[row:GetField("operationName")]
-		allSelected = allSelected and selected
-		noneSelected = noneSelected and not selected
-	end
-	return allSelected, noneSelected
-end
-
 ---Sets the selection state.
 ---@param allSelected boolean Whether to set the selection to all or none
----@return OperationSummaryScrollTable
+---@return self
 function OperationSummaryScrollTable:SetSelectionState(allSelected)
 	local changed = false
 	if allSelected then
-		for _, row in self._query:Iterator() do
-			local operationName = row:GetField("operationName")
+		for _, operationName in self._query:Iterator("operationName") do
 			if not self._selectedOperations[operationName] then
 				self._selectedOperations[operationName] = true
 				changed = true
@@ -137,24 +117,17 @@ function OperationSummaryScrollTable:SetSelectionState(allSelected)
 	end
 
 	self:_HandleQueryUpdate()
-	if self._onSelectionChangedHandler then
-		self:_onSelectionChangedHandler()
-	end
 	return self
 end
 
----Registers a script handler.
----@param script "OnSelectionChanged"|"OnOperationConfigure" The script to register for
----@param handler function The script handler which will be called with the scrolling table followed by any arguments
----@return OperationSummaryScrollTable
-function OperationSummaryScrollTable:SetScript(script, handler)
-	if script == "OnSelectionChanged" then
-		self._onSelectionChangedHandler = handler
-	elseif script == "OnOperationConfigure" then
-		self._onOperationConfigure = handler
-	else
-		error("Unknown OperationSummaryScrollTable script: "..tostring(script))
-	end
+---Binds state properties to the selection state.
+---@param state ReactiveState The state to store the values in
+---@param numSelectedKey string The state key to store the numSelected value at
+---@param allSelectedKey string The state key to store the allSelected value at
+---@return self
+function OperationSummaryScrollTable:BindSelectionstate(state, numSelectedKey, allSelectedKey)
+	self._bindings:Add("NUM_SELECTED", state, numSelectedKey)
+	self._bindings:Add("ALL_SELECTED", state, allSelectedKey)
 	return self
 end
 
@@ -170,8 +143,7 @@ function OperationSummaryScrollTable.__private:_HandleQueryUpdate()
 		wipe(tbl)
 	end
 	assert(not next(private.selectedTemp))
-	for _, row in self._query:Iterator() do
-		local operationName, numGroups, numItems = row:GetFields("operationName", "numGroups", "numItems")
+	for _, operationName, numGroups, numItems in self._query:Iterator("operationName", "numGroups", "numItems") do
 		local selected = self._selectedOperations[operationName]
 		private.selectedTemp[operationName] = selected
 		tinsert(self._data.selected, selected and TextureAtlas.GetTextureLink("iconPack.14x14/Checkmark/Default") or "")
@@ -190,8 +162,15 @@ function OperationSummaryScrollTable.__private:_HandleQueryUpdate()
 		self._selectedOperations[operationName] = true
 	end
 	wipe(private.selectedTemp)
+	self:_HandleSelectionChanged()
 	self:_SetNumRows(#self._data.name)
 	self:Draw()
+end
+
+function OperationSummaryScrollTable.__private:_HandleSelectionChanged()
+	local numSelected = Table.Count(self._selectedOperations)
+	self._bindings:Process("NUM_SELECTED", numSelected)
+	self._bindings:Process("ALL_SELECTED", numSelected == self._query:Count())
 end
 
 ---@param row ListRow
@@ -206,19 +185,15 @@ end
 ---@param row ListRow
 function OperationSummaryScrollTable.__protected:_HandleRowClick(row, mouseButton)
 	local dataIndex = row:GetDataIndex()
-	local operationName = self._query:GetNthResult(dataIndex):GetField("operationName")
+	local operationName = self._query:GetNthResult(dataIndex, "operationName")
 	if mouseButton == "LeftButton" then
 		local selected = not self._selectedOperations[operationName] or nil
 		self._selectedOperations[operationName] = selected
 		self._data.selected[dataIndex] = selected and TextureAtlas.GetTextureLink("iconPack.14x14/Checkmark/Default") or ""
 		self:_HandleRowDraw(row)
-		if self._onSelectionChangedHandler then
-			self:_onSelectionChangedHandler()
-		end
+		self:_HandleSelectionChanged()
 	elseif mouseButton == "RightButton" then
-		if self._onOperationConfigure then
-			self:_onOperationConfigure(operationName)
-		end
+		self:_SendActionScript("OnOperationConfigure", operationName)
 	end
 end
 
@@ -230,8 +205,7 @@ function OperationSummaryScrollTable.__protected:_HandleHeaderCellClick(button, 
 	elseif not self.__super:_HandleHeaderCellClick(button, mouseButton) then
 		return
 	end
-	local settingsValue = self._settings[self._settingsKey]
 	self._query:ResetOrderBy()
-		:OrderBy(COL_INFO[settingsValue.sortCol].sortField, settingsValue.sortAscending)
+		:OrderBy(self:_GetSortFieldInfo())
 	self:_HandleQueryUpdate()
 end

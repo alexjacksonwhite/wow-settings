@@ -11,19 +11,15 @@ local Threading = LibTSMService:From("LibTSMTypes"):Include("Threading")
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
----Creates a new shopping search context object.
+---Creates a new auction search context object.
 ---@param threadId string The thread ID for running the scan
 ---@param marketValueFunc fun(subRow: AuctionSubRow): number? The function for looking up the market value of an item
----@param gatheringResultsFunction function The gathering results function
----@return AuctionSearchContext
-function AuctionSearchContext:__init(threadId, marketValueFunc, gatheringResultsFunction)
-	assert(threadId and marketValueFunc)
+function AuctionSearchContext:__init(threadId, marketValueFunc)
 	self._threadId = threadId
 	self._marketValueFunc = marketValueFunc
-	self._gatheringResultsFunction = gatheringResultsFunction
 	self._name = nil
 	self._filterInfo = nil
 	self._postContext = nil
@@ -41,9 +37,9 @@ end
 ---Sets the scan context.
 ---@param name string The name of the scan
 ---@param filterInfo any
----@param postContext AuctionPostContext The post context
+---@param postContext? AuctionPostContext The post context
 ---@param pctTooltip string The percent tooltip
----@return AuctionSearchContext
+---@return self
 function AuctionSearchContext:SetScanContext(name, filterInfo, postContext, pctTooltip)
 	assert(name)
 	self._name = name
@@ -59,7 +55,7 @@ end
 ---Sets callbacks.
 ---@param buyCallback fun(itemString: string, quantity: number) Callback for items purchased
 ---@param stateCallback fun(state: string) Callback for state updates
----@return AuctionSearchContext
+---@return self
 function AuctionSearchContext:SetCallbacks(buyCallback, stateCallback)
 	self._buyCallback = buyCallback
 	self._stateCallback = stateCallback
@@ -80,15 +76,15 @@ function AuctionSearchContext:KillThread()
 end
 
 ---Gets the market value function.
----@return function
+---@return fun(subRow: AuctionSubRow): number?
 function AuctionSearchContext:GetMarketValueFunc()
 	return self._marketValueFunc
 end
 
----Gets the gathering results function.
----@return function
+---Gets the gathering results function (can be overridden to provide one).
+---@return function?
 function AuctionSearchContext:GetGatheringResultsFunc()
-	return self._gatheringResultsFunction
+	return nil
 end
 
 ---Gets the percent tooltip.
@@ -128,7 +124,7 @@ function AuctionSearchContext:GetName()
 end
 
 ---Returns the post context.
----@return AuctionPostContext
+---@return AuctionPostContext?
 function AuctionSearchContext:GetPostContext()
 	return self._postContext
 end

@@ -40,7 +40,7 @@ DefaultUI:OnModuleLoad(function()
 			private.HandleEvent(FRAMES.MAIL, false)
 		elseif frameType == Enum.PlayerInteractionType.Auctioneer then
 			private.HandleEvent(FRAMES.AUCTION_HOUSE, false)
-		elseif frameType == Enum.PlayerInteractionType.Banker then
+		elseif frameType == Enum.PlayerInteractionType.Banker or frameType == Enum.PlayerInteractionType.CharacterBanker then
 			private.HandleEvent(FRAMES.BANK, false)
 		elseif frameType == Enum.PlayerInteractionType.AccountBanker then
 			private.HandleEvent(FRAMES.ACCOUNTBANK, false)
@@ -153,7 +153,7 @@ function private.PlayerInteractionShowHandler(_, interactionType)
 		private.HandleEvent(FRAMES.MAIL, true)
 	elseif interactionType == Enum.PlayerInteractionType.Auctioneer then
 		private.HandleEvent(FRAMES.AUCTION_HOUSE, true)
-	elseif interactionType == Enum.PlayerInteractionType.Banker then
+	elseif interactionType == Enum.PlayerInteractionType.Banker or interactionType == Enum.PlayerInteractionType.CharacterBanker then
 		private.HandleEvent(FRAMES.BANK, true)
 	elseif interactionType == Enum.PlayerInteractionType.AccountBanker then
 		private.HandleEvent(FRAMES.ACCOUNTBANK, true)

@@ -43,10 +43,11 @@ end
 ---@param recipeString string The recipe string
 ---@return string
 function CraftString.FromRecipeString(recipeString)
-	local spellId = strmatch(recipeString, "^r:(%d+)")
+	local spellId = tonumber(strmatch(recipeString, "^r:(%d+)"))
 	local rank = tonumber(strmatch(recipeString, ":r(%d+)"))
 	local level = tonumber(strmatch(recipeString, ":l(%d+)"))
 	local quality = tonumber(strmatch(recipeString, ":q(%d+)"))
+	assert(spellId)
 	return CraftString.Get(spellId, rank, level, quality)
 end
 
@@ -54,7 +55,9 @@ end
 ---@param craftString string The craft string
 ---@return number
 function CraftString.GetSpellId(craftString)
-	return tonumber(strmatch(craftString, "^c:(%d+)"))
+	local spellId = tonumber(strmatch(craftString, "^c:(%d+)"))
+	assert(spellId)
+	return spellId
 end
 
 ---Gets the rank from the craft string.
@@ -87,9 +90,9 @@ function CraftString.SetLevel(craftString, level)
 	return CraftString.Get(spellId, nil, level, nil)
 end
 
----Gets a new craft string with the specified level.
+---Gets a new craft string with the specified quality.
 ---@param craftString string The craft string
----@param level number The new level
+---@param quality number The new quality
 function CraftString.SetQuality(craftString, quality)
 	local spellId = CraftString.GetSpellId(craftString)
 	assert(not CraftString.GetRank(craftString) and not CraftString.GetLevel(craftString))

@@ -5,11 +5,14 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local SyntaxHelpers = LibTSMUI:From("LibTSMService"):Include("UI.SyntaxHelpers")
 local CORNER_RADIUS = 4
+
+---@alias SyntaxInputValidateFunc fun(value: string, context?: any): boolean, string?
 
 
 
@@ -17,10 +20,11 @@ local CORNER_RADIUS = 4
 -- Element Definition
 -- ============================================================================
 
-local SyntaxInput = UIElements.Define("SyntaxInput", "Element")
-SyntaxInput:_ExtendStateSchema()
+local SyntaxInput = ComponentRegistry.Define("SyntaxInput", "Element")
+SyntaxInput._STATE_SCHEMA = SyntaxInput._STATE_SCHEMA:Extend("SyntaxInputState")
 	:AddOptionalStringField("validationError")
 	:Commit()
+SyntaxInput:_AddActionScripts("OnValueChanged", "OnDoneEditing")
 
 
 
@@ -30,6 +34,7 @@ SyntaxInput:_ExtendStateSchema()
 
 function SyntaxInput:__init()
 	local frame = self:_CreateScrollFrame()
+	self._frame = frame
 	frame:EnableMouseWheel(true)
 	frame:SetClipsChildren(true)
 	self._editBox = self:_CreateEditBox(frame)
@@ -41,14 +46,15 @@ function SyntaxInput:__init()
 	frame:TSMSetScript("OnMouseWheel", self:__closure("_HandleFrameMouseWheel"))
 	frame:TSMSetScript("OnMouseUp", self:__closure("_HandleFrameMouseUp"))
 
-	self._scrollbar = self:_CreateScrollbar(frame)
+	self._scrollbar = self:_CreateScrollbar()
 	self._scrollbar:TSMSetScript("OnValueChanged", self:__closure("_HandleScrollbarValueChanged"))
 
 	self._backgroundTexture = self:_CreateRectangle(1)
 	self._backgroundTexture:SetCornerRadius(CORNER_RADIUS)
+	self._backgroundTexture:SubscribeColor(self:_GetOneShotPublisher("container/lowest"))
 
-	self._editBox:TSMSetFont("BODY_BODY2")
-	self._editBox:TSMSubscribeTextColor("TEXT")
+	self._editBox:TSMSetFont("BODY_SMALL")
+	self._editBox:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface"))
 	-- TODO: Better highlight color
 	self._editBox:SetHighlightColor(0.2, 0.2, 0.2, 1)
 	self._editBox:SetShadowColor(0, 0, 0, 0)
@@ -67,17 +73,15 @@ function SyntaxInput:__init()
 	self._prevValue = nil
 	self._prevIndentValue = nil
 	self._numLinesCache = nil
-	self._validateFunc = nil
+	self._validateFunc = nil ---@type SyntaxInputValidateFunc!
 	self._validateContext = nil
 	self._scrollValue = 0
-	self._onDoneEditing = nil
-	self._onValueChanged = nil
+	self._lastClickPos = nil
+	self._lastClickTime = nil
 end
 
 function SyntaxInput:Acquire()
 	self.__super:Acquire()
-
-	self._backgroundTexture:SubscribeColor("PRIMARY_BG")
 
 	self._editBox:TSMSetScript("OnEnterPressed", self:__closure("_HandleEnterPressed"))
 	self._editBox:TSMSetScript("OnTextChanged", self:__closure("_HandleTextChanged"))
@@ -105,33 +109,26 @@ function SyntaxInput:Release()
 	self._numLinesCache = nil
 	self._validateFunc = nil
 	self._validateContext = nil
-	self._onDoneEditing = nil
-	self._onValueChanged = nil
 	self.__super:Release()
 end
 
 ---Sets the current value.
 ---@param value string The value
----@return SyntaxInput
+---@return self
 function SyntaxInput:SetValue(value)
-	if type(value) == "number" then
-		value = tostring(value)
-	end
 	assert(type(value) == "string")
 	self._prevValue = nil
 	self._prevIndentValue = nil
 	self._numLinesCache = nil
 	self:_SetValueHelper(value)
-	self:_SetSyntax(SyntaxHelpers.SetAutoIndent(value or ""))
+	self:_SetSyntax(SyntaxHelpers.SetAutoIndent(value))
 	return self
 end
 
 ---Sets the function to use to validate the input text.
----@alias SyntaxInputValidateFunc fun(input: SyntaxInput, value: string, context?: any): boolean, string?
----@param validateFunc SyntaxInputValidateFunc A function which returns whether or not the value is
----valid and an error message if not
+---@param validateFunc SyntaxInputValidateFunc A function which returns whether or not the value is valid and an error message if not
 ---@param context? any Extra context to pass to the validate function
----@return SyntaxInput
+---@return self
 function SyntaxInput:SetValidateFunc(validateFunc, context)
 	assert(type(validateFunc) == "function")
 	self._validateFunc = validateFunc
@@ -146,24 +143,8 @@ function SyntaxInput:GetValue()
 	return self._value, self._state.validationError
 end
 
----Registers a script handler.
----@param script "OnDoneEditing"|"OnValueChanged" The script to register for
----@param handler function The script handler which will be called with the syntax input object
----followed by any arguments to the script
----@return SyntaxInput
-function SyntaxInput:SetScript(script, handler)
-	if script == "OnDoneEditing" then
-		self._onDoneEditing = handler
-	elseif script == "OnValueChanged" then
-		self._onValueChanged = handler
-	else
-		error("Unknown SyntaxInput script: "..tostring(script))
-	end
-	return self
-end
-
 function SyntaxInput:Draw()
-	self._editBox:SetWidth(self:_GetBaseFrame():GetWidth())
+	self._editBox:SetWidth(self._frame:GetWidth())
 	self.__super:Draw()
 
 	local maxScroll = self:_GetMaxScroll()
@@ -182,13 +163,11 @@ function SyntaxInput:_SetValueHelper(value)
 	local sanitizedValue = SyntaxHelpers.StripColors(value)
 	sanitizedValue = SyntaxHelpers.StripWhitespace(sanitizedValue)
 	sanitizedValue = strtrim(sanitizedValue)
-	local isValid, errMsg = self:_validateFunc(sanitizedValue, self._validateContext)
+	local isValid, errMsg = self._validateFunc(sanitizedValue, self._validateContext)
 	assert(type(isValid) == "boolean" and isValid == not errMsg)
 	self._value = isValid and sanitizedValue or nil
 	self._state.validationError = errMsg
-	if self._onValueChanged then
-		self:_onValueChanged()
-	end
+	self:_SendActionScript("OnValueChanged", self._value, self._state.validationError)
 	return isValid
 end
 
@@ -232,47 +211,36 @@ function SyntaxInput:_GetMaxScroll()
 end
 
 function SyntaxInput:_HandleFrameUpdate()
-	if (self:_GetBaseFrame():IsMouseOver() and self:_GetMaxScroll() > 0) or self._scrollbar.dragging then
+	if (self._frame:IsMouseOver() and self:_GetMaxScroll() > 0) or self._scrollbar.dragging then
 		self._scrollbar:Show()
 	else
 		self._scrollbar:Hide()
 	end
 end
 
-function SyntaxInput:_HandleFrameMouseWheel(_, direction)
-	local parentScroll = nil
+function SyntaxInput.__private:_HandleFrameMouseWheel(_, direction)
+	local minValue, maxValue = self._scrollbar:GetMinMaxValues()
+	if self._scrollbar:GetValue() ~= (direction > 0 and minValue or maxValue) then
+		-- Scroll this input
+		self:_ApplyMouseWheel(direction)
+		return
+	end
+	-- Try to scroll the parent
 	local parent = self:GetParentElement()
 	while parent do
-		if UIElements.IsType(parent, "ScrollFrame") then
-			parentScroll = parent
-			break
+		if UIElements.IsType(parent, "BaseScrollFrame") then
+			parent:_ApplyMouseWheel(direction)
+			return
 		else
 			parent = parent:GetParentElement()
 		end
 	end
-	if parentScroll then
-		local minValue, maxValue = self._scrollbar:GetMinMaxValues()
-		if direction > 0 then
-			if self._scrollbar:GetValue() == minValue then
-				local scrollAmount = min(parentScroll:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				parentScroll._scrollbar:SetValue(parentScroll._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			else
-				local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			end
-		else
-			if self._scrollbar:GetValue() == maxValue then
-				local scrollAmount = min(parentScroll:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				parentScroll._scrollbar:SetValue(parentScroll._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			else
-				local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			end
-		end
-	else
-		local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-		self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-	end
+end
+
+---@private
+function SyntaxInput:_ApplyMouseWheel(direction)
+	local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
+	self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
 end
 
 function SyntaxInput:_HandleFrameMouseUp()
@@ -281,13 +249,13 @@ end
 
 function SyntaxInput:_HandleScrollbarValueChanged(_, value)
 	value = max(min(value, self:_GetMaxScroll()), 0)
-	self:_GetBaseFrame():SetVerticalScroll(value)
+	self._frame:SetVerticalScroll(value)
 	self._scrollValue = value
 end
 
 function SyntaxInput:_HandleEscapePressed()
 	self._editBox:ClearFocus()
-	self:_onDoneEditing(false)
+	self:_SendActionScript("OnDoneEditing", false)
 end
 
 function SyntaxInput:_HandleKeyDown()
@@ -305,7 +273,7 @@ function SyntaxInput:_HandleMouseUp()
 	end
 	local cursorPos = self._editBox:GetUTF8CursorPosition()
 	if self._lastClickTime and self._lastClickPos == cursorPos then
-		if (self._lastClickTime or 0) > (LibTSMUI.GetTime() - 0.5) then
+		if self._lastClickTime > (LibTSMUI.GetTime() - 0.5) then
 			local value = self._editBox:GetText()
 			local starPos, endPos = 0, 0
 			for i = 1, cursorPos do
@@ -345,7 +313,7 @@ end
 function SyntaxInput:_HandleEnterPressed()
 	self._editBox:ClearFocus()
 	self._editBox:HighlightText(0, 0)
-	self:_onDoneEditing(self._value and true or false)
+	self:_SendActionScript("OnDoneEditing", self._value and true or false)
 end
 
 function SyntaxInput:_HandleTextChanged(_, isUserInput)

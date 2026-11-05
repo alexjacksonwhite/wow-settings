@@ -7,7 +7,7 @@
 local LibTSMApp = select(2, ...).LibTSMApp
 local L = LibTSMApp.Locale.GetTable()
 local SlashCommands = LibTSMApp:Init("Service.SlashCommands")
-local Log = LibTSMApp:From("LibTSMUtil"):Include("Util.Log")
+local ExecutionTime = LibTSMApp:From("LibTSMUtil"):Include("Util.ExecutionTime")
 local ChatMessage = LibTSMApp:From("LibTSMService"):Include("UI.ChatMessage")
 local SlashCommandList = LibTSMApp:From("LibTSMWoW"):Include("UI.SlashCommandList")
 local private = {
@@ -16,7 +16,6 @@ local private = {
 	commandOrder = {},
 	debugCommandInfo = {},
 }
-local CALLBACK_TIME_WARNING = 0.02
 
 
 
@@ -75,12 +74,17 @@ end
 function private.OnChatCommand(input)
 	input = strtrim(input)
 	local cmd, args = strmatch(input, "^([^ ]*) ?(.*)$")
+	assert(cmd)
 	cmd = strlower(cmd)
 	if cmd == "debug" then
 		cmd, args = strmatch(args, "^([^ ]*) ?(.*)$")
+		assert(cmd)
 		local info = private.debugCommandInfo[cmd]
 		if not info then
-			-- Just silently ignore invalid debug commands
+			-- Just silently ignore invalid debug commands on non-dev versions
+			if LibTSMApp.IsDevVersion() then
+				ChatMessage.PrintfUser("Unknown debug command '%s'", cmd)
+			end
 			return
 		end
 		info.callback(args)
@@ -106,10 +110,7 @@ function private.PrintHelp()
 end
 
 function private.RunCommand(info, args, input)
-	local startTime = LibTSMApp.GetTime()
-	info.callback(args)
-	local timeTaken = LibTSMApp.GetTime() - startTime
-	if timeTaken > CALLBACK_TIME_WARNING then
-		Log.Warn("Handler for slash command (/tsm%s) took %0.5fs", input ~= "" and " "..input or input, timeTaken)
+	for _ in ExecutionTime.WithMeasurement("Handler for slash command (/tsm%s)", input ~= "" and " "..input or input) do
+		info.callback(args)
 	end
 end

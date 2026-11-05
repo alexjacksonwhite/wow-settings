@@ -1,12 +1,11 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local BinarySearch = LibTSMUtil:Init("Util.BinarySearch")
-local private = {}
 
 
 
@@ -26,7 +25,8 @@ function BinarySearch.Raw(numEntries, searchValue, valueFunc, ...)
 	local insertIndex = 1
 	local low, high = 1, numEntries
 	while low <= high do
-		local mid = floor((low + high) / 2)
+		local sum = low + high
+		local mid = (sum - (sum % 2)) / 2
 		local value = valueFunc(mid, ...)
 		if value == searchValue then
 			return mid, mid
@@ -51,19 +51,25 @@ end
 ---@return number|nil index
 ---@return number insertIndex
 function BinarySearch.Table(tbl, searchValue, valueFunc)
-	return BinarySearch.Raw(#tbl, searchValue, private.TableLookup, tbl, valueFunc)
-end
-
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.TableLookup(index, tbl, valueFunc)
-	if valueFunc then
-		return valueFunc(tbl[index])
-	else
-		return tbl[index]
+	local insertIndex = 1
+	local low, high = 1, #tbl
+	while low <= high do
+		local sum = low + high
+		local mid = (sum - (sum % 2)) / 2
+		local value = tbl[mid]
+		if valueFunc then
+			value = valueFunc(value)
+		end
+		if value == searchValue then
+			return mid, mid
+		elseif value < searchValue then
+			-- We're too low
+			low = mid + 1
+		else
+			-- We're too high
+			high = mid - 1
+		end
+		insertIndex = low
 	end
+	return nil, insertIndex
 end

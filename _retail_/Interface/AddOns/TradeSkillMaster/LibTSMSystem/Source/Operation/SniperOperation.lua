@@ -9,7 +9,11 @@ local SniperOperation = LibTSMSystem:Init("SniperOperation")
 local Util = LibTSMSystem:Include("Operation.Util")
 local CustomString = LibTSMSystem:From("LibTSMTypes"):Include("CustomString")
 local Operation = LibTSMSystem:From("LibTSMTypes"):Include("Operation")
+local private = {}
 local OPERATION_TYPE = "Sniper"
+
+---@class SniperOperationSettings: OperationSettings
+---@field belowPrice string
 
 
 
@@ -25,33 +29,34 @@ function SniperOperation.Load(localizedName)
 	Operation.RegisterType(operationType)
 end
 
----Returns whether or not the Sniper operation is valid for an item.
----@param itemString string The item string
----@return boolean
-function SniperOperation.IsValid(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
-	if not operationSettings then
-		return false
-	end
-	local isValid = CustomString.Validate(operationSettings.belowPrice)
-	return isValid
-end
-
 ---Returns whether or not an item has a Sniper operation.
 ---@param itemString any
 ---@return boolean
 function SniperOperation.HasOperation(itemString)
-	return Util.GetFirstOperationByItem(OPERATION_TYPE, itemString) and true or false
+	return private.GetSettingsByItem(itemString) and true or false
 end
 
 ---Gets the max price for an item.
 ---@param itemString string The item string
 ---@return number?
 function SniperOperation.GetMaxPrice(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = private.GetSettingsByItem(itemString)
 	if not operationSettings then
 		return nil
 	end
 	local value = CustomString.GetValue(operationSettings.belowPrice, itemString)
 	return value
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+---@return SniperOperationSettings?
+---@return string?
+function private.GetSettingsByItem(itemString)
+	local settings, name = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	return settings --[[@as SniperOperationSettings?]], name
 end

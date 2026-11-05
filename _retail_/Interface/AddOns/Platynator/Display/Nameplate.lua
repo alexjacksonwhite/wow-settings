@@ -27,6 +27,12 @@ function addonTable.Display.NameplateMixin:OnLoad()
   self.CrowdControlDisplay:SetFrameStrata("MEDIUM")
   self.CrowdControlDisplay:SetFlattensRenderLayers(true)
 
+  if addonTable.Constants.IsPixelPerfectPlus then
+    self.DebuffDisplay:SetRoundLayoutToNearestPixel(true)
+    self.BuffDisplay:SetRoundLayoutToNearestPixel(true)
+    self.CrowdControlDisplay:SetRoundLayoutToNearestPixel(true)
+  end
+
   self:SetSize(10, 10)
 
   self.casting = false
@@ -83,13 +89,20 @@ function addonTable.Display.NameplateMixin:ApplyPixelPerfectSizing(force)
   if self:ShouldNotSize() and not force then
     return
   end
-  for _, w in ipairs(self.widgets) do
-    if w:IsShown() then
-      w.pixelPerfectRequired = nil
+  if addonTable.Constants.IsPixelPerfectPlus then
+    for _, w in ipairs(self.widgets) do
       w:ApplyAnchor()
       w:ApplySize()
-    else
-      w.pixelPerfectRequired = true
+    end
+  else
+    for _, w in ipairs(self.widgets) do
+      if w:IsShown() then
+        w.pixelPerfectRequired = nil
+        w:ApplyAnchor()
+        w:ApplySize()
+      else
+        w.pixelPerfectRequired = true
+      end
     end
   end
   if self.aurasInfo then
@@ -133,7 +146,7 @@ function addonTable.Display.NameplateMixin:InitializeWidgets(design, scaleOffset
     self.AurasManager:InitializeWidgets(self, designInfo)
   end
 
-  if self:GetScript("OnSizeChanged") == nil then
+  if self:GetScript("OnSizeChanged") == nil and not addonTable.Constants.IsPixelPerfectPlus then
     self:SetScript("OnSizeChanged", self.OnSizeChanged)
   end
   self:SetScript("OnUpdate", nil)
@@ -162,10 +175,11 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
   self.SoftTargetIcon:Hide()
 
   self.interactUnit = unit
-  if unit and (not UnitNameplateShowsWidgetsOnly or not UnitNameplateShowsWidgetsOnly(unit)) and not UnitIsGameObject(unit) then
+  if unit and not UnitNameplateShowsWidgetsOnly(unit) and not UnitIsGameObject(unit) then
     self.unit = unit
 
-    if UnitCanAttack("player", self.unit) and addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA) ~= 1 then
+    local canAttack = addonTable.Cache:Get(unit, "canAttack")
+    if canAttack and addonTable.Config.Get(addonTable.Config.Options.OUT_OF_RANGE_ALPHA) ~= 1 then
       addonTable.Cache:RegisterCallback(self.unit, "range", function(state)
         self.inRange = state
         self:UpdateVisual()
@@ -175,7 +189,7 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
       self.inRange = true
     end
 
-    if UnitCanAttack("player", self.unit) and addonTable.Config.Get(addonTable.Config.Options.NOT_IN_PULL_ALPHA) ~= 1 then
+    if canAttack and addonTable.Config.Get(addonTable.Config.Options.NOT_IN_PULL_ALPHA) ~= 1 then
       self:RegisterEvent("PLAYER_REGEN_ENABLED")
       self:RegisterEvent("PLAYER_REGEN_DISABLED")
 
@@ -197,6 +211,9 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
 
     addonTable.Cache:Get(unit, "mouseover")
 
+    if addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA) ~= addonTable.Config.Get(addonTable.Config.Options.WHEN_NO_TARGET_ALPHA) then
+      addonTable.CallbackRegistry:RegisterCallback("TargetChanged", self.UpdateVisual, self)
+    end
     addonTable.Cache:RegisterCallback(unit, "target", function()
       self:UpdateVisual()
     end)
@@ -253,10 +270,16 @@ function addonTable.Display.NameplateMixin:SetUnit(unit)
     self.casting = false
 
     addonTable.CallbackRegistry:UnregisterCallback("TextOverrideUpdated", self)
+    addonTable.CallbackRegistry:UnregisterCallback("TargetChanged", self)
   end
 
   self:UpdateVisual()
+  if self.interactUnit then
+    self:UpdateSoftInteract()
+  end
 end
+
+local SmartSize = addonTable.Constants.IsPixelPerfectPlus and UIParent.SetSize or PixelUtil.SetSize
 
 function addonTable.Display.NameplateMixin:AnchorAuras(designInfo)
   self.DebuffDisplay.enabled = false
@@ -268,7 +291,7 @@ function addonTable.Display.NameplateMixin:AnchorAuras(designInfo)
     self.DebuffDisplay:ClearAllPoints()
     self.DebuffDisplay:SetFrameLevel(addonTable.Constants.LayerFrameLevelStep * designInfo.debuffs.layer + 450)
     self.DebuffDisplay.details = designInfo.debuffs
-    PixelUtil.SetSize(self.DebuffDisplay, defaultSize * designInfo.debuffs.scale, defaultSize * designInfo.debuffs.scale * designInfo.debuffs.height)
+    SmartSize(self.DebuffDisplay, defaultSize * designInfo.debuffs.scale, defaultSize * designInfo.debuffs.scale * designInfo.debuffs.height)
     addonTable.Display.ApplyAnchor(self.DebuffDisplay, designInfo.debuffs.anchor)
   end
   if designInfo.buffs then
@@ -276,7 +299,7 @@ function addonTable.Display.NameplateMixin:AnchorAuras(designInfo)
     self.BuffDisplay:ClearAllPoints()
     self.BuffDisplay:SetFrameLevel(addonTable.Constants.LayerFrameLevelStep * designInfo.buffs.layer + 450 + 10)
     self.BuffDisplay.details = designInfo.buffs
-    PixelUtil.SetSize(self.BuffDisplay, defaultSize * designInfo.buffs.scale, defaultSize * designInfo.buffs.scale * designInfo.buffs.height)
+    SmartSize(self.BuffDisplay, defaultSize * designInfo.buffs.scale, defaultSize * designInfo.buffs.scale * designInfo.buffs.height)
     addonTable.Display.ApplyAnchor(self.BuffDisplay, designInfo.buffs.anchor)
   end
   if designInfo.crowdControl then
@@ -284,7 +307,7 @@ function addonTable.Display.NameplateMixin:AnchorAuras(designInfo)
     self.CrowdControlDisplay:ClearAllPoints()
     self.CrowdControlDisplay:SetFrameLevel(addonTable.Constants.LayerFrameLevelStep * designInfo.crowdControl.layer + 450 + 20)
     self.CrowdControlDisplay.details = designInfo.crowdControl
-    PixelUtil.SetSize(self.CrowdControlDisplay, defaultSize * designInfo.crowdControl.scale, defaultSize * designInfo.crowdControl.scale * designInfo.crowdControl.height)
+    SmartSize(self.CrowdControlDisplay, defaultSize * designInfo.crowdControl.scale, defaultSize * designInfo.crowdControl.scale * designInfo.crowdControl.height)
     addonTable.Display.ApplyAnchor(self.CrowdControlDisplay, designInfo.crowdControl.anchor)
   end
 end
@@ -320,7 +343,11 @@ function addonTable.Display.NameplateMixin:UpdateVisual()
       alpha = math.max(alpha, addonTable.Config.Get(addonTable.Config.Options.CAST_ALPHA))
     end
     if not isMouseover and not self.casting then
-      alpha = addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA)
+      if (UnitExists("target") or UnitExists("softenemy") or UnitExists("softfriend")) then
+        alpha = addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA)
+      else
+        alpha = addonTable.Config.Get(addonTable.Config.Options.WHEN_NO_TARGET_ALPHA)
+      end
     end
   end
   if not self.inRange then
@@ -333,11 +360,19 @@ function addonTable.Display.NameplateMixin:UpdateVisual()
   self:SetAlpha(alpha)
 end
 
+local doEnemyIcon, doFriendIcon, doInteractIcon
+
+local cvarMonitor = CreateFrame("Frame")
+cvarMonitor:RegisterEvent("CVAR_UPDATE")
+cvarMonitor:RegisterEvent("VARIABLES_LOADED")
+cvarMonitor:SetScript("OnEvent", function()
+  doEnemyIcon = GetCVarBool("SoftTargetIconEnemy")
+  doFriendIcon = GetCVarBool("SoftTargetIconFriend")
+  doInteractIcon = GetCVarBool("SoftTargetIconInteract")
+end)
+
 function addonTable.Display.NameplateMixin:UpdateSoftInteract()
   -- From Blizzard code, modified
-  local doEnemyIcon = GetCVarBool("SoftTargetIconEnemy")
-  local doFriendIcon = GetCVarBool("SoftTargetIconFriend")
-  local doInteractIcon = GetCVarBool("SoftTargetIconInteract")
   local hasCursorTexture = false
   if ((doEnemyIcon and UnitIsUnit(self.interactUnit, "softenemy")) or
     (doFriendIcon and UnitIsUnit(self.interactUnit, "softfriend")) or
@@ -346,25 +381,4 @@ function addonTable.Display.NameplateMixin:UpdateSoftInteract()
     hasCursorTexture = SetUnitCursorTexture(self.SoftTargetIcon, self.interactUnit)
   end
   self.SoftTargetIcon:SetShown(hasCursorTexture)
-end
-
-local pandemicPercentage = 0.3
-local pandemicCurve
-if C_CurveUtil then
-  pandemicCurve = C_CurveUtil.CreateCurve()
-  pandemicCurve:SetType(Enum.LuaCurveType.Step)
-  pandemicCurve:AddPoint(0, 1)
-  pandemicCurve:AddPoint(pandemicPercentage, 0)
-end
-function addonTable.Display.NameplateMixin:UpdateAurasForPandemic()
-  local time = GetTime()
-  if self.DebuffDisplay.details and self.DebuffDisplay.details.showPandemic and self.DebuffDisplay.Wrapped.items then
-    for _, item in ipairs(self.DebuffDisplay.Wrapped.items) do
-      if item.durationSecret then
-        item.Pandemic:SetAlpha(C_CurveUtil.EvaluateColorValueFromBoolean(item.durationSecret:IsZero(), 0, item.durationSecret:EvaluateRemainingPercent(pandemicCurve)))
-      elseif item.expirationTime then
-        item.Pandemic:SetAlpha(item.duration > 0 and item.expirationTime - time <= item.duration * pandemicPercentage and 1 or 0)
-      end
-    end
-  end
 end

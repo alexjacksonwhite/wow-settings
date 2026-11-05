@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 
 
@@ -14,10 +14,16 @@ local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 -- Element Definition
 -- ============================================================================
 
-local SelectionGroupTree = UIElements.Define("SelectionGroupTree", "GroupTree")
-SelectionGroupTree:_ExtendStateSchema()
+local SelectionGroupTree = ComponentRegistry.Define("SelectionGroupTree", "GroupTree")
+SelectionGroupTree._STATE_SCHEMA = SelectionGroupTree._STATE_SCHEMA:Extend("SelectionGroupTreeState")
 	:AddOptionalStringField("selectedGroup")
 	:Commit()
+
+---@class SelectionGroupTreeContextTable: GroupTreeContextTable
+---@field selected table<string,true?>
+
+---@class SelectionGroupTree
+---@field _contextTable SelectionGroupTreeContextTable
 
 
 
@@ -27,19 +33,17 @@ SelectionGroupTree:_ExtendStateSchema()
 
 function SelectionGroupTree:__init()
 	self.__super:__init()
-	self._selectedGroupChangedHandler = nil
 	self._firstDraw = true
 end
 
 function SelectionGroupTree:Release()
-	self._selectedGroupChangedHandler = nil
 	self._firstDraw = true
 	self.__super:Release()
 end
 
 ---Sets the selected group path.
 ---@param groupPath GroupPathValue The group path to select
----@return SelectionGroupTree
+---@return self
 function SelectionGroupTree:SetSelection(groupPath)
 	assert(groupPath)
 	self._state.selectedGroup = groupPath
@@ -47,16 +51,10 @@ function SelectionGroupTree:SetSelection(groupPath)
 	return self
 end
 
----Gets the selected group path.
----@return GroupPathValue
-function SelectionGroupTree:GetSelection()
-	return self._state.selectedGroup
-end
-
 ---Sets the context table which is used to persist the selected and collapsed state.
 ---@param tbl table The context table
 ---@param defaultTbl table The default table (required fields: `selected`, `collapsed`)
----@return SelectionGroupTree
+---@return self
 function SelectionGroupTree:SetContextTable(tbl, defaultTbl)
 	assert(not self._contextTable)
 	assert(type(defaultTbl.selected) == "table")
@@ -68,30 +66,17 @@ function SelectionGroupTree:SetContextTable(tbl, defaultTbl)
 	if selection then
 		self._state.selectedGroup = selection
 	end
-	self._state:PublisherForKeyChange("selectedGroup")
+	self._state:Publisher("selectedGroup")
 		:IgnoreNil()
-		:SetSingleTableKey(tbl.selected)
+		:CallFunction(self:__closure("_SetSelectedGroupContext"))
 	return self
 end
 
 ---Sets the query used to populate the group tree.
 ---@param query DatabaseQuery The database query object
----@return GroupTree
+---@return self
 function SelectionGroupTree:SetQuery(query)
 	self.__super:SetQuery(query)
-	return self
-end
-
----Registers a script handler.
----@param script "OnGroupSelectionChanged" The script to register for (supported scripts: `OnGroupSelectionChanged`)
----@param handler function The script handler which will be called with the item list object followed by any arguments
----@return SelectionGroupTree
-function SelectionGroupTree:SetScript(script, handler)
-	if script == "OnGroupSelectionChanged" then
-		self._selectedGroupChangedHandler = handler
-	else
-		error("Unknown SelectionGroupTree script: "..tostring(script))
-	end
 	return self
 end
 
@@ -115,10 +100,10 @@ function SelectionGroupTree.__protected:_HandleRowClick(row, mouseButton)
 	end
 
 	local groupPath = self._groupPath[row:GetDataIndex()]
-	if self._selectedGroup == groupPath then
+	local prevSelectedGroup = self._state.selectedGroup
+	if prevSelectedGroup == groupPath then
 		return
 	end
-	local prevSelectedGroup = self._state.selectedGroup
 	self._state.selectedGroup = groupPath
 
 	self:_DrawSelectedState(row)
@@ -128,12 +113,13 @@ function SelectionGroupTree.__protected:_HandleRowClick(row, mouseButton)
 			self:_DrawSelectedState(prevRow)
 		end
 	end
-
-	if self._selectedGroupChangedHandler then
-		self:_selectedGroupChangedHandler(groupPath)
-	end
 end
 
 function SelectionGroupTree.__protected:_IsSelected(groupPath)
 	return groupPath == self._state.selectedGroup
+end
+
+function SelectionGroupTree.__private:_SetSelectedGroupContext(selectedGroup)
+	wipe(self._contextTable.selected)
+	self._contextTable.selected[selectedGroup] = true
 end

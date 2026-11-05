@@ -13,6 +13,11 @@ local Addon = LibTSMWoW:Init("API.Addon")
 -- Module Functions
 -- ============================================================================
 
+---Triggers a reload of the UI.
+function Addon.ReloadUI()
+	C_UI.Reload()
+end
+
 ---Gets the number of installed addons.
 ---@return number
 function Addon.GetNum()
@@ -37,7 +42,7 @@ end
 ---@param name string The name of the addon
 ---@return boolean
 function Addon.IsInstalled(name)
-	return select(2, C_AddOns.GetAddOnInfo(name)) and true or false
+	return (select(2, C_AddOns.GetAddOnInfo(name)) --[[@as string?]]) and true or false
 end
 
 ---Checks if an addon is currently enabled.

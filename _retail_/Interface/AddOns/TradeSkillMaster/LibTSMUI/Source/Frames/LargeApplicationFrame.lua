@@ -5,11 +5,10 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local private = {}
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local NAV_BAR_SPACING = 16
 local NAV_BAR_HEIGHT = 24
-local NAV_BAR_RELATIVE_LEVEL = 21
 local NAV_BAR_TOP_OFFSET = -8
 
 
@@ -18,10 +17,10 @@ local NAV_BAR_TOP_OFFSET = -8
 -- Element Definition
 -- ============================================================================
 
-local LargeApplicationFrame = UIElements.Define("LargeApplicationFrame", "ApplicationFrame")
-LargeApplicationFrame:_ExtendStateSchema()
+local LargeApplicationFrame = ComponentRegistry.Define("LargeApplicationFrame", "ApplicationFrame")
+LargeApplicationFrame._STATE_SCHEMA = LargeApplicationFrame._STATE_SCHEMA:Extend("LargeApplicationFrameState")
 	:AddOptionalNumberField("pulsingButtonIndex")
-	:AddOptionalNumberField("selectedButtonIndex")
+	:AddDeferredNumberField("selectedButtonIndex")
 	:AddOptionalNumberField("mouseOverButtonIndex")
 	:Commit()
 
@@ -33,14 +32,13 @@ LargeApplicationFrame:_ExtendStateSchema()
 
 function LargeApplicationFrame:__init()
 	self.__super:__init()
-	self._buttons = {} ---@type FlashingButton[]
+	self._buttons = {} ---@type FlashingNavButton[]
 	self._buttonText = {}
 end
 
 function LargeApplicationFrame:Acquire()
-	self:SetContentFrame(UIElements.New("Frame", "content")
+	self:SetContentFrame(UIElements.New("BaseFrame", "content")
 		:SetLayout("VERTICAL")
-		:SetBackgroundColor("FRAME_BG")
 	)
 	self.__super:Acquire()
 end
@@ -60,10 +58,10 @@ end
 ---Sets the context table which is used to persist position and size info.
 ---@param tbl table The context table
 ---@param defaultTbl table Default values (required attributes: `width`, `height`, `centerX`, `centerY`, `page`)
----@return LargeApplicationFrame
+---@return self
 function LargeApplicationFrame:SetContextTable(tbl, defaultTbl)
 	assert(defaultTbl.page)
-	self._state:PublisherForKeyChange("selectedButtonIndex")
+	self._state:Publisher("selectedButtonIndex")
 		:IgnoreNil()
 		:AssignToTableKey(tbl, "page")
 	self._state.selectedButtonIndex = tbl.page or defaultTbl.page
@@ -73,33 +71,28 @@ end
 
 ---Adds a top-level navigation button.
 ---@param text string The button text
----@param drawCallback fun(frame: LargeApplicationFrame) The function called when the button is clicked to get the corresponding content
----@return LargeApplicationFrame
+---@param drawCallback fun(frame: LargeApplicationFrame): Element The function called when the button is clicked to get the corresponding content
+---@return self
 function LargeApplicationFrame:AddNavButton(text, drawCallback)
-	local button = UIElements.New("FlashingButton", "NavBar_"..text)
-		:SetRelativeLevel(NAV_BAR_RELATIVE_LEVEL)
-		:SetContext(drawCallback)
-		:SetText(text)
-		:SetFont("BODY_BODY1_BOLD")
-		:SetScript("OnEnter", self:__closure("_HandleButtonEnter"))
-		:SetScript("OnLeave", self:__closure("_HandleButtonLeave"))
-		:SetScript("OnClick", self:__closure("_HandleButtonClick"))
+	local index = #self._buttons + 1
+	local button = nil
+	for _ in self._state:WithAutoStorePaused() do
+		button = UIElements.New("FlashingNavButton", "NavBar_"..text)
+			:SetManager(self._childManager)
+			:SetContext(drawCallback)
+			:SetText(text)
+			:SetPlaying(self._state:Publisher("pulsingButtonIndex"):ToBooleanEquals(index))
+			:SetSelected(self._state:Publisher("selectedButtonIndex"):ToBooleanEquals(index))
+			:SetAction("OnClick", "ACTION_HANDLE_NAV_CLICK")
+	end
 	self:AddChildNoLayout(button)
 	tinsert(self._buttons, button)
-	local index = #self._buttons
-
-	self._state:PublisherForKeyChange("pulsingButtonIndex")
-		:MapBooleanEquals(index)
-		:CallMethod(button, "SetPlaying")
-	self._state:PublisherForKeys("selectedButtonIndex", "mouseOverButtonIndex")
-		:MapWithFunction(private.StateToButtonTextColor, index)
-		:CallMethod(button, "SetTextColor")
 
 	self._buttonText[index] = text
 	self._buttonText[text] = index
 	if self._buttonText[text] == self._state.selectedButtonIndex then
-		self._contentFrame:ReleaseAllChildren()
-		self._contentFrame:AddChild(drawCallback(self))
+		self._state.contentFrame:ReleaseAllChildren()
+		self._state.contentFrame:AddChild(drawCallback(self))
 	end
 
 	return self
@@ -107,15 +100,16 @@ end
 
 ---Set the selected nav button.
 ---@param buttonText string The button text
----@param redraw boolean Whether or not to redraw the frame
+---@param redraw? boolean Whether or not to redraw the frame
+---@return self
 function LargeApplicationFrame:SetSelectedNavButton(buttonText, redraw)
 	local index = self._buttonText[buttonText]
 	if index == self._state.selectedButtonIndex then
-		return
+		return self
 	end
 	self._state.selectedButtonIndex = index
-	self._contentFrame:ReleaseAllChildren()
-	self._contentFrame:AddChild(self._buttons[index]:GetContext()(self))
+	self._state.contentFrame:ReleaseAllChildren()
+	self._state.contentFrame:AddChild(self._buttons[index]:GetContext()(self))
 	if redraw then
 		self:Draw()
 	end
@@ -132,6 +126,15 @@ end
 ---@param buttonText? string The button text or nil if no nav button should be pulsing
 function LargeApplicationFrame:SetPulsingNavButton(buttonText)
 	self._state.pulsingButtonIndex = buttonText and self._buttonText[buttonText] or nil
+end
+
+---Removes the border from the content frame.
+---@return self
+function LargeApplicationFrame:RemoveContentBorder()
+	self._state.contentFrame
+		:SetPadding(0)
+		:SetBorderColor(nil)
+	return self
 end
 
 function LargeApplicationFrame:Draw()
@@ -159,37 +162,13 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
-function LargeApplicationFrame.__protected:_SetResizing(resizing)
-	for _, button in ipairs(self._buttons) do
-		button:SetShown(not resizing)
-	end
-	self.__super:_SetResizing(resizing)
-end
-
-function LargeApplicationFrame.__private:_HandleButtonEnter(button)
-	self._state.mouseOverButtonIndex = self._buttonText[button:GetText()]
-end
-
-function LargeApplicationFrame.__private:_HandleButtonLeave(button)
-	self._state.mouseOverButtonIndex = nil
-end
-
-function LargeApplicationFrame.__private:_HandleButtonClick(button)
-	self:SetSelectedNavButton(button:GetText(), true)
-end
-
-
-
--- ============================================================================
--- Local Script Handlers
--- ============================================================================
-
-function private.StateToButtonTextColor(state, index)
-	if state.selectedButtonIndex == index then
-		return "INDICATOR"
-	elseif state.mouseOverButtonIndex == index then
-		return "TEXT"
+---@param manager UIManager<LargeApplicationFrameState>
+---@param state LargeApplicationFrameState
+function LargeApplicationFrame.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_HANDLE_NAV_CLICK" then
+		local buttonText = ...
+		self:SetSelectedNavButton(buttonText, true)
 	else
-		return "TEXT_ALT"
+		return self.__super:_ActionHandler(manager, state, action, ...)
 	end
 end

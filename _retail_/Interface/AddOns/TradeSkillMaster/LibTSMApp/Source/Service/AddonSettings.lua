@@ -7,20 +7,30 @@
 local LibTSMApp = select(2, ...).LibTSMApp
 local L = LibTSMApp.Locale.GetTable()
 local AddonSettings = LibTSMApp:Init("Service.AddonSettings")
-local SessionInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.SessionInfo")
-local StaticPopupDialog = LibTSMApp:From("LibTSMWoW"):IncludeClassType("StaticPopupDialog")
-local Settings = LibTSMApp:From("LibTSMTypes"):Include("Settings")
-local Schema = LibTSMApp:From("LibTSMSystem"):Include("AddonSettings.Schema")
-local TempTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.TempTable")
-local CSV = LibTSMApp:From("LibTSMUtil"):Include("Format.CSV")
+local SlashCommands = LibTSMApp:Include("Service.SlashCommands")
+local Iterator = LibTSMApp:From("LibTSMUtil"):Include("BaseType.Iterator")
+local OrderedTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.OrderedTable")
 local Table = LibTSMApp:From("LibTSMUtil"):Include("Lua.Table")
-local Log = LibTSMApp:From("LibTSMUtil"):Include("Util.Log")
-local LibRealmInfo = LibStub("LibRealmInfo")
+local ExecutionTime = LibTSMApp:From("LibTSMUtil"):Include("Util.ExecutionTime")
+local Schema = LibTSMApp:From("LibTSMSystem"):Include("AddonSettings.Schema")
+local Group = LibTSMApp:From("LibTSMTypes"):Include("Group")
+local Settings = LibTSMApp:From("LibTSMTypes"):Include("Settings")
+local SessionInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.SessionInfo")
+local RealmInfo = LibTSMApp:From("LibTSMService"):Include("Data.RealmInfo")
+local Sync = LibTSMApp:From("LibTSMService"):Include("Sync")
+local ChatMessage = LibTSMApp:From("LibTSMService"):Include("UI.ChatMessage")
+local Lifecycle = LibTSMApp:From("LibTSMService"):Include("Util.Lifecycle")
 local private = {
 	db = nil,
-	loadCallbacks = {},
+	loadCallbacks = {}, ---@type OrderedTable.Table<AddonSettingsCallbackFunction,string>
 }
-local LOAD_WARNING_THRESHOLD = 0.02
+local FOREVER_REALM_RENAMES = {
+	PvE = "Normal",
+	RP = "Roleplay",
+	["RP PvP"] = "Roleplay PvP",
+}
+
+---@alias AddonSettingsCallbackFunction fun(db: SettingsDB)
 
 
 
@@ -28,26 +38,27 @@ local LOAD_WARNING_THRESHOLD = 0.02
 -- Module Loading
 -- ============================================================================
 
+AddonSettings:OnModuleLoad(function()
+	SlashCommands.Register("profile", private.ChangeProfile, L["Changes to the specified profile (i.e. '/tsm profile Default' changes to the 'Default' profile)"])
+	Lifecycle.RegisterCallback(private.HandleLoaded, Lifecycle.EVENT.LOADED)
+end)
+
+
+
+-- ============================================================================
+-- Module Functions
+-- ============================================================================
+
 ---Loads the addon settings database.
 function AddonSettings.LoadDB()
-	local connectedRealms = nil
-	if LibTSMApp then
-		connectedRealms = {}
-		local realmId, _, _, _, _, _, _, _, connectedRealmIds = LibRealmInfo:GetRealmInfo(SessionInfo.GetRealmName())
-		if connectedRealmIds then
-			for _, id in ipairs(connectedRealmIds) do
-				if id ~= realmId then
-					local _, connectedRealmName = LibRealmInfo:GetRealmInfoByID(id)
-					if connectedRealmName then
-						tinsert(connectedRealms, connectedRealmName)
-					end
-				end
-			end
-		end
+	-- Load the settings DB
+	local connectedRealms = {}
+	for _, name in RealmInfo.ConnectedRealmIterator() do
+		tinsert(connectedRealms, name)
 	end
 	local factionName = SessionInfo.GetFactionName()
 	local accessibleFactions = nil
-	if LibTSMApp.IsRetail() then
+	if LibTSMApp.IsRetail() or LibTSMApp.IsForever() then
 		accessibleFactions = { "Horde", "Alliance", "Neutral" }
 	else
 		accessibleFactions = { factionName }
@@ -57,24 +68,26 @@ function AddonSettings.LoadDB()
 		private.ProcessUpgrade(db, upgradeObj)
 	end
 	private.db = db
-	for _, callback in ipairs(private.loadCallbacks) do
-		local startTime = LibTSMApp.GetTime()
-		callback(db)
-		local timeTaken = LibTSMApp.GetTime() - startTime
-		if timeTaken > LOAD_WARNING_THRESHOLD then
-			Log.Warn("Loading settings for %s took %0.5fs", private.loadCallbacks[callback], timeTaken)
+
+	-- Call the load callbacks
+	for _, callback, debugName in OrderedTable.Iterator(private.loadCallbacks) do
+		for _ in ExecutionTime.WithMeasurement("Loading settings for %s", debugName) do
+			callback(db)
 		end
 	end
 	wipe(private.loadCallbacks)
+
+	-- Configure the sync code
+	local svCopyError = L["It appears that you've manually copied your saved variables between accounts which will cause TSM's automatic sync'ing to not work. You'll need to undo this, and/or delete the TradeSkillMaster saved variables files on both accounts (with WoW closed) in order to fix this."]
+	Sync.Load(db, svCopyError)
 end
 
 ---Register a callback when the settings are loaded.
----@param debugName string A name used for debugging
----@param callback fun(db: SettingsDB) The callback function
+---@param debugName any A name used for debugging or the module / class registering the callback
+---@param callback AddonSettingsCallbackFunction The callback function
 function AddonSettings.RegisterOnLoad(debugName, callback)
 	assert(not private.db and not private.loadCallbacks[callback])
-	tinsert(private.loadCallbacks, callback)
-	private.loadCallbacks[callback] = debugName
+	OrderedTable.Insert(private.loadCallbacks, callback, tostring(debugName))
 end
 
 ---Gets the addon settings DB
@@ -90,168 +103,16 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+function private.HandleLoaded()
+	AddonSettings.LoadDB()
+	return true
+end
+
+---@param db SettingsDB
+---@param upgradeObj SettingsMigration
 function private.ProcessUpgrade(db, upgradeObj)
 	local prevVersion = upgradeObj:GetPrevVersion()
-	if prevVersion < 19 then
-		-- migrate inventory data to the sync scope
-		local oldInventoryData = TempTable.Acquire()
-		local oldSyncMetadata = TempTable.Acquire()
-		local oldAccountKey = TempTable.Acquire()
-		local oldCharacters = TempTable.Acquire()
-		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, nil, "inventory") do
-			oldInventoryData[upgradeObj:GetScopeKey(key)] = value
-		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, nil, "syncMetadata") do
-			oldSyncMetadata[upgradeObj:GetScopeKey(key)] = value
-		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, nil, "accountKey") do
-			oldAccountKey[upgradeObj:GetScopeKey(key)] = value
-		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, nil, "characters") do
-			oldCharacters[upgradeObj:GetScopeKey(key)] = value
-		end
-		for factionrealm, characters in pairs(oldInventoryData) do
-			local syncMetadata = oldSyncMetadata[factionrealm] and oldSyncMetadata[factionrealm].TSM_CHARACTERS
-			for character, inventoryData in pairs(characters) do
-				if not syncMetadata or not syncMetadata[character] or syncMetadata[character].owner == oldAccountKey[factionrealm] then
-					db:NewSyncCharacter(db:GetLocalSyncAccountKey(factionrealm), character, factionrealm)
-					local syncScopeKey = db:GetSyncScopeKeyByCharacter(character, factionrealm)
-					local class = oldCharacters[factionrealm] and oldCharacters[factionrealm][character]
-					if type(class) == "string" then
-						db:Set("sync", syncScopeKey, "internalData", "classKey", class)
-					end
-					db:Set("sync", syncScopeKey, "internalData", "bagQuantity", inventoryData.bag)
-					db:Set("sync", syncScopeKey, "internalData", "bankQuantity", inventoryData.bank)
-					db:Set("sync", syncScopeKey, "internalData", "auctionQuantity", inventoryData.auction)
-					db:Set("sync", syncScopeKey, "internalData", "mailQuantity", inventoryData.mail)
-				end
-			end
-		end
-		TempTable.Release(oldInventoryData)
-		TempTable.Release(oldSyncMetadata)
-		TempTable.Release(oldAccountKey)
-		TempTable.Release(oldCharacters)
-	end
-	if prevVersion < 25 then
-		-- migrate gold log info
-		local NEW_CSV_COLS = { "minute", "copper" }
-		local function ConvertGoldLogFormat(data)
-			local decodedData = select(2, CSV.Decode(data))
-			if not decodedData then
-				return
-			end
-			for _, entry in ipairs(decodedData) do
-				local minute = entry.startMinute
-				local copper = entry.copper
-				wipe(entry)
-				entry.minute = minute
-				entry.copper = copper
-			end
-			return CSV.Encode(NEW_CSV_COLS, decodedData)
-		end
-		local GOLD_LOG_FACTIONS = {
-			"Horde",
-			"Alliance",
-			"Neutral",
-		}
-		local function ProcessGoldLogData(character, data, realm)
-			if type(data) ~= "string" then
-				return
-			end
-			-- check if we know about this character and under what faction
-			local syncScopeKey = nil
-			for _, faction in ipairs(GOLD_LOG_FACTIONS) do
-				local factionrealm = faction.." - "..realm
-				local testSyncScopeKey = db:GetSyncScopeKeyByCharacter(character, factionrealm)
-				if db:Get("sync", testSyncScopeKey, "internalData", "classKey") then
-					syncScopeKey = testSyncScopeKey
-				end
-			end
-			if syncScopeKey then
-				db:Set("sync", syncScopeKey, "internalData", "goldLog", ConvertGoldLogFormat(data))
-			else
-				-- check if this is a known guild
-				local found = false
-				for _, faction in ipairs(GOLD_LOG_FACTIONS) do
-					local factionrealm = faction.." - "..realm
-					local characterGuilds = db:Get("factionrealm", factionrealm, "internalData", "characterGuilds")
-					if not found and characterGuilds and Table.KeyByValue(characterGuilds, character) then
-						local guildGoldLog = db:Get("factionrealm", factionrealm, "internalData", "guildGoldLog") or {}
-						guildGoldLog[character] = ConvertGoldLogFormat(data)
-						db:Set("factionrealm", factionrealm, "internalData", "guildGoldLog", guildGoldLog)
-						found = true
-					end
-				end
-			end
-		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("realm", nil, nil, "goldLog") do
-			local scopeKey = upgradeObj:GetScopeKey(key)
-			for character, data in pairs(value) do
-				ProcessGoldLogData(character, data, scopeKey)
-			end
-		end
-	end
-	if prevVersion < 36 then
-		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, nil, "playerProfessions") do
-			local factionrealm = upgradeObj:GetScopeKey(key)
-			for character, data in pairs(value) do
-				-- check if we know about this character
-				local syncScopeKey = db:GetSyncScopeKeyByCharacter(character, factionrealm)
-				if db:Get("sync", syncScopeKey, "internalData", "classKey") then
-					db:Set("sync", syncScopeKey, "internalData", "playerProfessions", data)
-				end
-			end
-		end
-	end
-	if prevVersion < 64 then
-		local hadValue = false
-		for _, _, value in upgradeObj:RemovedSettingIterator("global", nil, "accountingOptions", "smartBuyPrice") do
-			hadValue = hadValue or value
-		end
-		if hadValue then
-			-- show a dialog to inform the user that this was removed
-			StaticPopupDialog.ShowWithOk(L["The 'use smart average for purchase price' setting has been removed from TSM and replaced with a new 'SmartAvgBuy' price source. Please update your custom prices appropriately."])
-		end
-	end
-	if prevVersion < 89 then
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "craftingOptions", "defaultCraftPriceMethod") do
-			-- preserve the previous value
-			db:Set("global", upgradeObj:GetScopeKey(key), "craftingOptions", "defaultCraftPriceMethod", value)
-		end
-	end
-	if prevVersion < 96 then
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "userData", "savedShoppingSearches") do
-			-- convert how they are stored
-			local newTbl = db:Get("global", upgradeObj:GetScopeKey(key), "userData", "savedShoppingSearches")
-			for i, searchInfo in ipairs(value) do
-				local filter = searchInfo.filter
-				if searchInfo.name ~= filter then
-					newTbl.name[filter] = searchInfo.name
-				end
-				if searchInfo.isFavorite then
-					newTbl.isFavorite[filter] = true
-				end
-				newTbl.filters[i] = filter
-			end
-		end
-
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "userData", "savedAuctioningSearches") do
-			-- convert how they are stored
-			local newTbl = db:Get("global", upgradeObj:GetScopeKey(key), "userData", "savedAuctioningSearches")
-			for i, searchInfo in ipairs(value) do
-				local filter = searchInfo.filter
-				if searchInfo.name ~= filter then
-					newTbl.name[filter] = searchInfo.name
-				end
-				if searchInfo.isFavorite then
-					newTbl.isFavorite[filter] = true
-				end
-				newTbl.filters[i] = filter
-				newTbl.searchTypes[i] = searchInfo.searchType
-			end
-		end
-	end
-	if prevVersion < 105 and LibTSMApp.IsRetail() then
+	if prevVersion < 105 and (LibTSMApp.IsRetail() or LibTSMApp.IsForever()) then
 		for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, "userData", "craftingCooldownIgnore") do
 			if prevVersion < 99 then
 				local IGNORED_COOLDOWN_SEP = "\001"
@@ -338,7 +199,7 @@ function private.ProcessUpgrade(db, upgradeObj)
 		MigrateScrollTableContext("auctionUIContext", "sniperScrollingTable")
 	end
 	if prevVersion < 129 then
-		if LibTSMApp.IsRetail() then
+		if LibTSMApp.IsRetail() or LibTSMApp.IsForever() then
 			for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, "internalData", "crafts") do
 				if prevVersion < 99 then
 					local newValue = {}
@@ -376,25 +237,67 @@ function private.ProcessUpgrade(db, upgradeObj)
 			end
 		end
 	end
-	if prevVersion >= 122 and prevVersion < 133 and not LibTSMApp.IsPandaClassic() then
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "auctionUIContext", "auctioningAuctionScrollingTable") do
-			db:Set("global", upgradeObj:GetScopeKey(key), "auctionUIContext", "auctioningAuctionScrollingTable", value)
+	if prevVersion < 146 then
+		for _, profile in db:ScopeKeyIterator("profile") do
+			local groups = db:Get("profile", profile, "userData", "groups")
+			private.RemoveBaseGroupDefaultOperation(groups, "Warehousing")
+			private.RemoveBaseGroupDefaultOperation(groups, "Mailing")
+			private.RemoveBaseGroupDefaultOperation(groups, "Vendoring")
 		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "auctionUIContext", "myAuctionsScrollingTable") do
-			db:Set("global", upgradeObj:GetScopeKey(key), "auctionUIContext", "myAuctionsScrollingTable", value)
+	end
+	if prevVersion < 150 and LibTSMApp.IsForever() then
+		for oldRealmName, newRealmName in pairs(FOREVER_REALM_RENAMES) do
+			db:RenameRealm(oldRealmName, newRealmName)
 		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "auctionUIContext", "shoppingAuctionScrollingTable") do
-			db:Set("global", upgradeObj:GetScopeKey(key), "auctionUIContext", "shoppingAuctionScrollingTable", value)
-		end
-		for _, key, value in upgradeObj:RemovedSettingIterator("global", nil, "auctionUIContext", "sniperScrollingTable") do
-			db:Set("global", upgradeObj:GetScopeKey(key), "auctionUIContext", "sniperScrollingTable", value)
-		end
-		if not LibTSMApp.IsRetail() then
-			for _, key, value in upgradeObj:RemovedSettingIterator("factionrealm", nil, "auctioningOptions", "whitelist") do
-				db:Set("factionrealm", upgradeObj:GetScopeKey(key), "auctioningOptions", "whitelist", value)
+		local IGNORED_COOLDOWN_SEP = "\001"
+		for _, factionrealm in db:ScopeKeyIterator("factionrealm") do
+			local ignored = {}
+			for entry, value in pairs(db:Get("factionrealm", factionrealm, "userData", "craftingCooldownIgnore")) do
+				local character, realm, craftString = strmatch(entry, "^(.+) %- (.+)"..IGNORED_COOLDOWN_SEP.."(.+)$")
+				if realm and FOREVER_REALM_RENAMES[realm] then
+					entry = character.." - "..FOREVER_REALM_RENAMES[realm]..IGNORED_COOLDOWN_SEP..craftString
+				end
+				ignored[entry] = value
 			end
+			db:Set("factionrealm", factionrealm, "userData", "craftingCooldownIgnore", ignored)
 		end
 	end
 	-- NOTE: When adding migrations, be careful of multiple migrations modifying the same key, as
 	-- the RemovedSettingIterator value could be stale.
+end
+
+function private.RemoveBaseGroupDefaultOperation(groups, typeName)
+	local baseGroupInfo = groups[Group.GetRootPath()]
+	local operations = baseGroupInfo and baseGroupInfo[typeName]
+	if not operations or Table.RemoveByValue(operations, "#Default") == 0 then
+		return
+	end
+	for groupPath, groupInfo in pairs(groups) do
+		if type(groupPath) == "string" and Group.GetParent(groupPath) == Group.GetRootPath() and groupInfo[typeName] then
+			groupInfo[typeName].override = true
+		end
+	end
+end
+
+function private.ChangeProfile(targetProfile)
+	targetProfile = strtrim(targetProfile)
+	if targetProfile == "" then
+		ChatMessage.PrintfUser(L["No profile specified. Possible profiles: '%s'"], private.GetProfileListStr())
+	else
+		for _, profile in private.db:ScopeKeyIterator("profile") do
+			if profile == targetProfile then
+				if profile ~= private.db:GetCurrentProfile() then
+					private.db:SetProfile(profile)
+				end
+				ChatMessage.PrintfUser(L["Profile changed to '%s'."], profile)
+				return
+			end
+		end
+		ChatMessage.PrintfUser(L["Could not find profile '%s'. Possible profiles: '%s'"], targetProfile, private.GetProfileListStr())
+	end
+end
+
+function private.GetProfileListStr()
+	return Iterator.Acquire(private.db:ScopeKeyIterator("profile"))
+		:ToJoinedValueString("', '")
 end

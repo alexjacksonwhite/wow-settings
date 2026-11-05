@@ -1,21 +1,21 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- ============================================================
--- NICKNAMES - SOURCE PICKER  (Phase 2)
--- A popup to browse a source (current group / guild / in-game friends) and
--- add chosen characters as EXACT nickname rules, tagged with their source.
--- Candidates come from DF.Nicknames:Get*Candidates(); adds go through
--- NK:AddTyped, which fires NK.onChange so the main panel updates live.
---
--- NOTE: this file loads (Options/) BEFORE Features/Nicknames.lua, so we must
--- reference DF.Nicknames lazily inside functions, never at file scope.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
 
 local ipairs = ipairs
 local tsort = table.sort
@@ -26,9 +26,9 @@ local CreateFrame = CreateFrame
 
 local L = DF.L
 
--- sourceKey -> { label, tag (Source column value), getter method name }
--- Labels read L["..."]; build them in a registered refresh fn so they pick up
--- the active locale (the overlay is applied after this file's scope runs).
+
+
+
 local SOURCES = {}
 local function RefreshLocaleStrings()
     SOURCES = {
@@ -41,7 +41,7 @@ end
 RefreshLocaleStrings()
 DF:RegisterLocaleRefresh(RefreshLocaleStrings)
 
-local picker  -- single reusable frame, built on first use
+local picker
 
 local function classColor(token)
     local c = token and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
@@ -61,16 +61,16 @@ local function styleEditBox(eb)
 end
 
 local ROW_H = 28
-local SEP_H = 11   -- height of the favourites/rest divider band
+local SEP_H = 11
 
 local function buildPicker()
     local GUI = DF.GUI
 
     local f = CreateFrame("Frame", "DFNicknamePicker", UIParent, "BackdropTemplate")
-    -- Parented to UIParent (see the pixel-grid note below), which also means it does
-    -- not inherit the GUI scale -- register it.
+
+
     if GUI.RegisterScaledSurface then GUI:RegisterScaledSurface(f) end
-    -- Ride the shared GUI pixel grid: this surface is parented to UIParent, so it
+
     f:SetSize(380, 440)
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:SetToplevel(true)
@@ -86,19 +86,19 @@ local function buildPicker()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
 
-    -- Title
+
     f.title = f:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     f.title:SetPoint("TOPLEFT", 12, -12)
     local tc = (GUI.GetThemeColor and GUI.GetThemeColor()) or { r = 0.9, g = 0.55, b = 0.15 }
     f.title:SetTextColor(tc.r, tc.g, tc.b)
 
-    -- Close
+
     f.close = GUI:CreateIconButton(f, "close", "", 24, 24, function() f:Hide() end, 12)
     f.close:SetPoint("TOPRIGHT", -8, -8)
     f.close.Icon:ClearAllPoints()
     f.close.Icon:SetPoint("CENTER")
 
-    -- Search
+
     f.search = CreateFrame("EditBox", nil, f, "BackdropTemplate")
     f.search:SetPoint("TOPLEFT", 12, -40)
     f.search:SetPoint("TOPRIGHT", -12, -40)
@@ -111,7 +111,7 @@ local function buildPicker()
     f.search:SetScript("OnEditFocusGained", function() f.searchPH:Hide() end)
     f.search:SetScript("OnEditFocusLost", function(self) if self:GetText() == "" then f.searchPH:Show() end end)
 
-    -- List
+
     local listBg = CreateFrame("Frame", nil, f, "BackdropTemplate")
     listBg:SetPoint("TOPLEFT", 12, -70)
     listBg:SetPoint("BOTTOMRIGHT", -12, 12)
@@ -130,11 +130,11 @@ local function buildPicker()
     scroll:SetScrollChild(content)
     f.content = content
 
-    -- Divider between the favourites block and the rest (Blizzard-style),
-    -- shown/positioned per Repopulate.
+
+
     f.sep = content:CreateTexture(nil, "ARTWORK")
     f.sep:SetHeight(1)
-    f.sep:SetColorTexture(0.95, 0.78, 0.25, 0.35)  -- faint gold, ties to star/tint
+    f.sep:SetColorTexture(0.95, 0.78, 0.25, 0.35)
     f.sep:Hide()
 
     f.empty = listBg:CreateFontString(nil, "OVERLAY", "DFFontDisableSmall")
@@ -149,13 +149,13 @@ local function buildPicker()
         r = CreateFrame("Frame", nil, content)
         r:SetSize(320, ROW_H)
 
-        -- Favourite-row tint (behind everything; shown only when favourited).
+
         r.bg = r:CreateTexture(nil, "BACKGROUND")
         r.bg:SetAllPoints()
-        r.bg:SetColorTexture(0.95, 0.78, 0.25, 0.10)  -- subtle warm gold
+        r.bg:SetColorTexture(0.95, 0.78, 0.25, 0.10)
         r.bg:Hide()
 
-        -- Favourite star toggle (leads the row).
+
         r.fav = CreateFrame("Button", nil, r)
         r.fav:SetSize(16, 16)
         r.fav:SetPoint("LEFT", 4, 0)
@@ -200,8 +200,8 @@ local function buildPicker()
 
         local isBnet = cfg.bnet
         local cands = NK[cfg.get](NK) or {}
-        -- Annotate favourite state, then sort into 3 tiers: favourites, then
-        -- online, then offline — alphabetical within each tier.
+
+
         for _, c in ipairs(cands) do
             local bucket, key = NK:FavoriteKey(c, isBnet)
             c._favBucket, c._favKey = bucket, key
@@ -227,8 +227,8 @@ local function buildPicker()
                 shown = shown + 1
                 local r = getRow(shown)
 
-                -- Favourite star + row tint (hidden if this candidate can't be
-                -- favourited, e.g. a B.net friend with no BattleTag).
+
+
                 if c._favBucket and c._favKey then
                     r.fav:Show()
                     local favCand = c
@@ -249,9 +249,9 @@ local function buildPicker()
                     local extra = c.currentChar and ("  |cff7f7f7f(" .. c.currentChar .. ")|r") or ""
                     r.nameFS:SetText((display or "?") .. extra)
                     if c.online then
-                        r.nameFS:SetTextColor(0.4, 0.85, 0.4)   -- online: green
+                        r.nameFS:SetTextColor(0.4, 0.85, 0.4)
                     else
-                        r.nameFS:SetTextColor(0.7, 0.7, 0.7)    -- offline: grey
+                        r.nameFS:SetTextColor(0.7, 0.7, 0.7)
                     end
                 else
                     r.nameFS:SetText(display)
@@ -280,11 +280,11 @@ local function buildPicker()
                         else
                             NK:AddTyped("exact", cand.fullName, nick, cfg.tag)
                         end
-                        f:Repopulate()  -- reflect the new "Added" state
+                        f:Repopulate()
                     end
                 end
 
-                -- Blizzard-style divider between the favourites block and the rest.
+
                 if c._fav then
                     sawFav = true
                 elseif sawFav and not sepPlaced then
@@ -312,13 +312,13 @@ local function buildPicker()
     return f
 end
 
--- Public entry point — called by the "Add from..." buttons on the page.
+
 function DF.OpenNicknamePicker(sourceKey)
     local cfg = SOURCES[sourceKey]
     if not cfg then return end
     if not picker then picker = buildPicker() end
 
-    -- Per-source empty-list message.
+
     if sourceKey == "guild" and not IsInGuild() then
         cfg.emptyText = L["You are not in a guild."]
     elseif sourceKey == "group" then

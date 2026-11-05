@@ -7,17 +7,19 @@
 local LibTSMTypes = select(2, ...).LibTSMTypes
 local ItemString = LibTSMTypes:Init("Item.ItemString")
 local BonusIds = LibTSMTypes:Include("Item.BonusIds")
+local String = LibTSMTypes:From("LibTSMUtil"):Include("Lua.String")
+local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local SmartMap = LibTSMTypes:From("LibTSMUtil"):IncludeClassType("SmartMap")
 local private = {
 	itemStringCache = {},
 	baseItemStringMap = nil,
 	baseItemStringReader = nil,
 	levelItemStringMap = nil,
-	hasNonBaseItemStrings = {},
 	bonusIdsTemp = {},
 	modifiersTemp = {},
 	modifiersValueTemp = {},
 	extraStatModifiersTemp = {},
+	baseItemStringsTemp = {},
 }
 local ITEM_MAX_ID = 999999
 local UNKNOWN_ITEM_STRING = "i:0"
@@ -39,7 +41,7 @@ local EXTRA_STAT_MODIFIER_TYPES = {
 
 ItemString:OnModuleLoad(function()
 	private.baseItemStringMap = SmartMap.New("string", "string", private.ToBaseItemString)
-	private.baseItemStringReader = private.baseItemStringMap:CreateReader()
+	private.baseItemStringReader = private.baseItemStringMap:CreateReader() ---@type SmartMapReader<string, string>
 	private.levelItemStringMap = SmartMap.New("string", "string", ItemString.ToLevel)
 end)
 
@@ -68,20 +70,20 @@ function ItemString.GetPetCage()
 end
 
 ---Gets the base itemString smart map.
----@return SmartMapObject
+---@return SmartMap
 function ItemString.GetBaseMap()
 	return private.baseItemStringMap
 end
 
 ---Gets the level itemString smart map.
----@return SmartMapObject
+---@return SmartMap
 function ItemString.GetLevelMap()
 	return private.levelItemStringMap
 end
 
 ---Converts the parameter into an itemString.
 ---@param item number|string Either an itemId, itemLink, or itemString to be converted
----@return string
+---@return string?
 function ItemString.Get(item)
 	if not item then
 		return nil
@@ -92,37 +94,45 @@ function ItemString.Get(item)
 	return private.itemStringCache[item]
 end
 
----Converts the parameter into an itemId.
----@param item string An item to get the id of
----@return number
-function ItemString.ToId(item)
-	local itemString = ItemString.Get(item)
-	if type(itemString) ~= "string" then
-		return
-	end
-	return tonumber(strmatch(itemString, "^[ip]:(%d+)"))
+---Converts an item ID into an itemString.
+---@param itemId number The item ID
+---@return string
+function ItemString.FromItemId(itemId)
+	assert(type(itemId) == "number")
+	assert(itemId <= ITEM_MAX_ID)
+	return "i:"..itemId
 end
 
----Converts the parameter into a base itemString.
+---Converts the parameter into an item ID.
+---@param itemString string An itemString to get the id of
+---@return number
+function ItemString.ToId(itemString)
+	return String.StrictMatchNumber(itemString, "^[ip]:(%d+)")
+end
+
+---Converts the parameter into a base itemString and asserts that it's successful.
 ---@param itemString string An itemString to get the base itemString of
 ---@return string
 function ItemString.GetBaseFast(itemString)
-	if not itemString then
-		return nil
-	end
-	return private.baseItemStringReader[itemString]
+	local baseItemString = private.baseItemStringReader[itemString]
+	assert(baseItemString)
+	return baseItemString
 end
 
 ---Converts the parameter into a base itemString.
 ---@param item string An item to get the base itemString of
----@return string
+---@return string?
 function ItemString.GetBase(item)
-	-- make sure it's a valid itemString
+	-- Make sure it's a valid itemString
 	local itemString = ItemString.Get(item)
-	if not itemString then return end
+	if not itemString then
+		return nil
+	end
 
-	-- quickly return if we're certain it's already a valid baseItemString
-	if type(itemString) == "string" and strmatch(itemString, "^[ip]:[0-9]+$") then return itemString end
+	-- Quickly return if we're certain it's already a valid baseItemString
+	if type(itemString) == "string" and strmatch(itemString, "^[ip]:[0-9]+$") then
+		return itemString
+	end
 	return ItemString.GetBaseFast(itemString)
 end
 
@@ -130,18 +140,11 @@ end
 ---@param itemKey ItemKey An itemKey to get the itemString of
 ---@return string
 function ItemString.GetBaseFromItemKey(itemKey)
-	if itemKey.battlePetSpeciesID > 0 then
+	if (itemKey.battlePetSpeciesID or 0) > 0 then
 		return "p:"..itemKey.battlePetSpeciesID
 	else
 		return "i:"..itemKey.itemID
 	end
-end
-
----Returns whether or not a non-base version of an item has been seen.
----@param baseItemString string A base itemString to check
----@return boolean
-function ItemString.HasNonBase(baseItemString)
-	return private.hasNonBaseItemStrings[baseItemString] or false
 end
 
 ---Converts an itemString to a level itemString
@@ -170,7 +173,7 @@ end
 
 ---Parse the level modifier from a (potential) level itemString
 ---@param itemString string An itemString to parse
----@return number? @The item level
+---@return number?
 function ItemString.ParseLevel(itemString)
 	local petLevel = strmatch(itemString, "^p:[0-9]+:i([0-9]+)$")
 	if petLevel then
@@ -220,7 +223,7 @@ end
 ---@param itemString string The itemString to check
 ---@return boolean
 function ItemString.IsLevel(itemString)
-	return strmatch(itemString, "^i:[0-9]+:[0-9%-]*:[i%+%-][0-9]+$") or strmatch(itemString, "^p:[0-9]+:i[0-9]+$") and true or false
+	return (strmatch(itemString, "^i:[0-9]+:[0-9%-]*:[i%+%-][0-9]+$") or strmatch(itemString, "^p:[0-9]+:i[0-9]+$")) and true or false
 end
 
 ---Returns whether or not the itemString is for a pet
@@ -230,10 +233,23 @@ function ItemString.IsPet(itemString)
 	return strmatch(itemString, "^p:[%-:0-9i]+$") and true or false
 end
 
+---Takes a table with itemString keys ands adds new keys for all the base itemStrings.
+---@param tbl table<string,true> The table to add keys to
+function ItemString.AddBaseItemStringKeys(tbl)
+	assert(not next(private.baseItemStringsTemp))
+	for itemString in pairs(tbl) do
+		private.baseItemStringsTemp[ItemString.GetBaseFast(itemString)] = true
+	end
+	for baseItemString in pairs(private.baseItemStringsTemp) do
+		tbl[baseItemString] = true
+	end
+	Table.WipeAndDeallocate(private.baseItemStringsTemp)
+end
+
 
 
 -- ============================================================================
--- Helper Functions
+-- Private Helper Functions
 -- ============================================================================
 
 function private.ToItemString(item)
@@ -246,22 +262,22 @@ function private.ToItemString(item)
 		else
 			itemId = strmatch(item, "^[ip]:(%d+)$")
 		end
+		itemId = itemId and tonumber(itemId) or nil
 		if itemId then
-			if tonumber(itemId) > ITEM_MAX_ID then
+			if itemId > ITEM_MAX_ID then
 				return nil
 			end
 			-- This is already an itemString
 			return item
 		end
-	elseif paramType == "number" or tonumber(item) then
+	else
 		local itemId = tonumber(item)
+		assert(itemId)
 		if itemId > ITEM_MAX_ID then
 			return nil
 		end
-		-- assume this is an itemId
+		-- Assume this is an itemId
 		return "i:"..item
-	else
-		error("Invalid item parameter type: "..tostring(item))
 	end
 
 	-- test if it's already (likely) an item string or battle pet string
@@ -276,41 +292,46 @@ function private.ToItemString(item)
 		result = strmatch(item, "^\124cnIQ[0-9]:\124[Hh](.+)\124h%[.+%]\124h\124r$")
 	end
 	if result then
-		-- it was a full item link which we've extracted the itemString from
+		-- It was a full item link which we've extracted the itemString from
 		item = result
 	end
 
-	-- test if it's an old style item string
-	result = strjoin(":", strmatch(item, "^(i)tem:([0-9%-]+):[0-9%-]+:[0-9%-]+:[0-9%-]+:[0-9%-]+:[0-9%-]+:([0-9%-]+)$"))
+	-- Test if it's an old style item string
+	result = private.ExtractItemString(item, "^item:([0-9%-]+):[0-9%-]+:[0-9%-]+:[0-9%-]+:[0-9%-]+:[0-9%-]+:([0-9%-]+).*$", "i:%1:%2")
 	if result then
 		return private.FixItemString(result)
 	end
 
-	-- test if it's an old style battle pet string (or if it was a link)
-	result = strjoin(":", strmatch(item, "^battle(p)et:(%d+:%d+:%d+)"))
+	-- Test if it's an old style battle pet string (or if it was a link)
+	result = private.ExtractItemString(item, "^battlepet:(%d+:%d+:%d+).*$", "p:%1")
 	if result then
 		return private.FixPet(result)
 	end
-	result = strjoin(":", strmatch(item, "^battle(p)et:(%d+)[:]*$"))
-	if result then
+	result = private.ExtractItemString(item, "^battlepet:(%d+):*$", "p:%1")
+	if result  then
 		return result
 	end
-	result = strjoin(":", strmatch(item, "^(p):(%d+:%d+:%d+)"))
+	result = private.ExtractItemString(item, "^p:(%d+:%d+:%d+).*$", "p:%1")
 	if result then
 		return private.FixPet(result)
 	end
 
-	-- test if it's a long item string
-	result = strjoin(":", strmatch(item, "(i)tem:([0-9%-]+):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-]*):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-:]+)"))
+	-- Test if it's a long item string
+	result = private.ExtractItemString(item, "^.*item:([0-9%-]+):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-]*):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-:]+).*$", "i:%1:%2:%3")
 	if result and result ~= "" then
 		return private.FixItemString(result)
 	end
 
-	-- test if it's a shorter item string (without bonuses)
-	result = strjoin(":", strmatch(item, "(i)tem:([0-9%-]+):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-]*)"))
+	-- Test if it's a shorter item string (without bonuses)
+	result = private.ExtractItemString(item, "^.*item:([0-9%-]+):[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:[0-9%-]*:([0-9%-]*).*$", "i:%1:%2")
 	if result and result ~= "" then
 		return result
 	end
+end
+
+function private.ExtractItemString(item, pattern, replacement)
+	local result, numSubs = gsub(item, pattern, replacement)
+	return numSubs > 0 and result or nil
 end
 
 function private.RemoveExtra(itemString)
@@ -339,7 +360,7 @@ function private.FilterBonusIdsAndModifiers(itemString, itemType, itemId, rand, 
 	local numParts = select("#", ...)
 	if numParts == 0 then
 		return itemString
-	elseif not LibTSMTypes.IsRetail() then
+	elseif not LibTSMTypes.IsRetail() and not LibTSMTypes.IsForever() then
 		-- No bonus IDs or modifiers on classic
 		return rand and strjoin(":", itemType, itemId, rand) or itemString
 	end
@@ -352,8 +373,8 @@ function private.FilterBonusIdsAndModifiers(itemString, itemType, itemId, rand, 
 		wipe(private.modifiersValueTemp)
 		wipe(private.extraStatModifiersTemp)
 		local num, modifierType = nil, nil
-		for modifier in gmatch(modifiersStr, "[0-9]+") do
-			modifier = tonumber(modifier)
+		for modifierStr in gmatch(modifiersStr, "[0-9]+") do
+			local modifier = tonumber(modifierStr)
 			if not num then
 				num = modifier
 			elseif not modifierType then
@@ -405,17 +426,13 @@ function private.FilterBonusIdsAndModifiers(itemString, itemType, itemId, rand, 
 	end
 
 	-- Rebuild the itemString
-	itemString = strjoin(":", itemType, itemId, rand, bonusIdsStr, modifiersStr)
+	itemString = strjoin(":", itemType, itemId, rand or "", bonusIdsStr, modifiersStr)
 	itemString = gsub(itemString, ":0:", "::") -- Remove 0s which are in the middle
 	return private.RemoveExtra(itemString)
 end
 
 function private.ToBaseItemString(itemString)
-	local baseItemString = strmatch(itemString, "[ip]:%d+")
-	if baseItemString ~= itemString then
-		private.hasNonBaseItemStrings[baseItemString] = true
-	end
-	return baseItemString
+	return String.StrictMatch(itemString, "[ip]:%d+")
 end
 
 function private.GetStatModifiersHelper(resultTbl, fromBonusIds, numBonusIds, ...)
@@ -447,8 +464,8 @@ function private.GetStatModifiersHelper(resultTbl, fromBonusIds, numBonusIds, ..
 		return
 	end
 	local num, modifierType = nil, nil
-	for modifier in gmatch(modifiersStr, "[0-9]+") do
-		modifier = tonumber(modifier)
+	for modifierStr in gmatch(modifiersStr, "[0-9]+") do
+		local modifier = tonumber(modifierStr)
 		if not num then
 			num = modifier
 		elseif not modifierType then

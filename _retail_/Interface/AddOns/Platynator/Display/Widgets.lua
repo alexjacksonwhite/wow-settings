@@ -3,15 +3,19 @@ local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
 
+local SmartSize = addonTable.Constants.IsPixelPerfectPlus and UIParent.SetSize or PixelUtil.SetSize
+local SmartPoint = addonTable.Constants.IsPixelPerfectPlus and UIParent.SetPoint or PixelUtil.SetPoint
+local SmartConvert = addonTable.Constants.IsPixelPerfectPlus and function(a) return a end or PixelUtil.ConvertPixelsToUIForRegion
+
 function addonTable.Display.ApplyAnchor(frame, anchor, scale)
   scale = scale or 1
   frame:ClearAllPoints()
   if #anchor == 0 then
     frame:SetPoint("CENTER")
   elseif #anchor == 3 then
-    PixelUtil.SetPoint(frame, anchor[1], frame:GetParent(), "CENTER", anchor[2] * scale, anchor[3] * scale)
+    SmartPoint(frame, anchor[1], frame:GetParent(), "CENTER", anchor[2] * scale, anchor[3] * scale)
   elseif #anchor == 2 then
-    PixelUtil.SetPoint(frame, "CENTER", frame:GetParent(), "CENTER", anchor[1] * scale, anchor[2] * scale)
+    SmartPoint(frame, "CENTER", frame:GetParent(), "CENTER", anchor[1] * scale, anchor[2] * scale)
   elseif #anchor == 1 then
     frame:SetPoint(anchor[1], frame:GetParent(), "CENTER")
   end
@@ -28,7 +32,7 @@ local function InitBar(frame, details)
     frame:Strip()
   end
 
-  local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "Platy: 4px")
+  local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 4px")
   assert(borderDetails)
   local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
   assert(borderSliceDetails)
@@ -38,14 +42,14 @@ local function InitBar(frame, details)
   frame.borderWidth = frame.rawWidth + (borderSliceDetails.padding.left + borderSliceDetails.padding.right) / 2
   frame.borderHeight = frame.rawHeight + (borderSliceDetails.padding.top + borderSliceDetails.padding.bottom) / 2
 
-  local foreground = LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "Platy: Solid White")
+  local foreground = LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
   frame.statusBar:SetScale(borderSliceDetails.scaleModifier * details.scale)
   frame.statusBar:SetMinMaxValues(0, 1)
   frame.statusBar:SetValue(1)
   frame.statusBar:SetStatusBarTexture(foreground)
   frame.statusBar:GetStatusBarTexture():SetDrawLayer("ARTWORK")
 
-  local background = LSM:Fetch("statusbar", details.background.asset, true) or LSM:Fetch("statusbar", "Platy: Solid Grey")
+  local background = LSM:Fetch("statusbar", details.background.asset, true) or LSM:Fetch("statusbar", "MM: Solid Grey")
   frame.background:SetTexture(background)
   frame.background:SetAllPoints()
   frame.background:SetScale(borderSliceDetails.scaleModifier * details.scale)
@@ -55,17 +59,22 @@ local function InitBar(frame, details)
   frame.border:SetVertexColor(details.border.color.r, details.border.color.g, details.border.color.b, details.border.color.a)
   frame.border:SetTextureSliceMargins(borderSliceDetails.margins.left, borderSliceDetails.margins.top, borderSliceDetails.margins.right, borderSliceDetails.margins.bottom)
   frame.statusBar:GetStatusBarTexture():RemoveMaskTexture(frame.edgeMask)
-  if details.marker.asset ~= "none" then
-    frame.marker:Show()
-    local markerDetails = addonTable.Assets.BarPositionHighlights[details.marker.asset]
-    frame.marker:SetTexture(markerDetails.file)
-    if markerDetails.mask then
-      frame.edgeMask:SetBlockingLoadsRequested(true)
-      frame.edgeMask:SetTexture(markerDetails.mask, "CLAMPTOWHITE", "CLAMPTOWHITE")
-      frame.statusBar:GetStatusBarTexture():AddMaskTexture(frame.edgeMask)
+  frame.marker:Hide()
+  if details.marker.asset ~= "MM: Transparency" then
+    local markerDetails = LSM:Fetch("spark", details.marker.asset)
+    if markerDetails then
+      frame.marker:Show()
+      frame.marker:SetTexture(markerDetails.file)
+      frame.marker.rawWidth = markerDetails.width
+      frame.marker.rawOffset = markerDetails.offset
+      local color = details.marker.color
+      frame.marker:SetVertexColor(color.r, color.g, color.b)
+      if markerDetails.mask then
+        frame.edgeMask:SetBlockingLoadsRequested(true)
+        frame.edgeMask:SetTexture(markerDetails.mask, "CLAMPTOWHITE", "CLAMPTOWHITE")
+        frame.statusBar:GetStatusBarTexture():AddMaskTexture(frame.edgeMask)
+      end
     end
-  else
-    frame.marker:Hide()
   end
 
   frame.statusBar:GetStatusBarTexture():RemoveMaskTexture(frame.mask)
@@ -86,56 +95,141 @@ local function InitBar(frame, details)
 end
 
 local function SizeBar(frame, details)
-  PixelUtil.SetSize(frame, frame.rawWidth * details.scale, frame.rawHeight * details.scale)
+  SmartSize(frame, frame.rawWidth * details.scale, frame.rawHeight * details.scale)
 
-  PixelUtil.SetSize(frame.statusBar, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
-  PixelUtil.SetSize(frame.border, frame.borderWidth * frame.lowerScale, frame.borderHeight * frame.lowerScale)
-  if details.marker.asset ~= "none" then
-    local markerDetails = addonTable.Assets.BarPositionHighlights[details.marker.asset]
-    PixelUtil.SetSize(frame.marker, markerDetails.width * details.scale * frame.lowerScale, frame.rawHeight * frame.lowerScale)
-    PixelUtil.SetSize(frame.edgeMask, markerDetails.width * details.scale, frame.rawHeight * details.scale)
+  SmartSize(frame.statusBar, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
+  SmartSize(frame.border, frame.borderWidth * frame.lowerScale, frame.borderHeight * frame.lowerScale)
+  if frame.marker:IsShown() then
+    SmartSize(frame.marker, frame.marker.rawWidth * details.scale * frame.lowerScale, frame.rawHeight * frame.lowerScale)
+    SmartSize(frame.edgeMask, frame.marker.rawWidth * details.scale, frame.rawHeight * details.scale)
   end
 end
 
 local function AnchorBar(frame, details)
   ApplyAnchor(frame, frame.details.anchor)
-  if details.marker.asset ~= "none" then
-    local markerDetails = addonTable.Assets.BarPositionHighlights[details.marker.asset]
-    PixelUtil.SetPoint(frame.marker, "RIGHT", frame.statusBar:GetStatusBarTexture(), "RIGHT", markerDetails.width * details.scale * frame.lowerScale * markerDetails.offset, 0)
-    PixelUtil.SetPoint(frame.edgeMask, "RIGHT", frame.statusBar:GetStatusBarTexture(), "RIGHT", markerDetails.width * details.scale * markerDetails.offset + 1, 0)
+  if frame.marker:IsShown() then
+    SmartPoint(frame.marker, "RIGHT", frame.statusBar:GetStatusBarTexture(), "RIGHT", details.scale * frame.lowerScale * frame.marker.rawOffset, 0)
+    SmartPoint(frame.edgeMask, "RIGHT", frame.statusBar:GetStatusBarTexture(), "RIGHT", details.scale * frame.marker.rawOffset + 1, 0)
+  end
+end
+
+local function ArrangeAuras(frame, auraManager, height, kind, filterString)
+  local settings = GetAuraSettings()[kind]
+  local allocated = 0
+  if settings.showAll.enabled or settings.showNone.enabled then
+    local lastAura
+    local firstAura
+    for i = 1, #settings.auras do
+      local point = {"BOTTOM", lastAura, "TOP"}
+      if not lastAura then
+        point = {"BOTTOM", frame, "BOTTOM", 0, - height * #settings.auras}
+      end
+      local aura = auraManager:AcquireSlot(height, point, filterString, settings.auras[i].spellID)
+      if not firstAura then
+        firstAura = aura
+      end
+      lastAura = aura
+    end
+
+    if settings.showAll.enabled then
+      allocated = allocated + 1
+      local current = frame.auras[kind].textures[allocated]
+      current.mask:SetHeight(height)
+      local color = settings.showAll.color
+      current.texture:SetVertexColor(color.r, color.g, color.b)
+      current.texture:SetDrawLayer("OVERLAY", 6)
+      current.mask:SetPoint("BOTTOM", lastAura, "TOP")
+    end
+
+    if settings.showNone.enabled then
+      allocated = allocated + 1
+      local current = frame.auras[kind].textures[allocated]
+      current.mask:SetHeight(height)
+      current.texture:SetDrawLayer("OVERLAY", 6)
+      local color = settings.showNone.color
+      current.texture:SetVertexColor(color.r, color.g, color.b)
+      frame.auras[kind].pillar:SetSize(10, #settings.auras * height)
+      frame.auras[kind].pillar:SetPoint("BOTTOM", lastAura, "TOP")
+      current.mask:SetPoint("BOTTOM", frame.auras[kind].pillar, "TOP")
+      frame.auras[kind].showNone = current.texture
+    end
+  end
+
+  if settings.showIndividualColors then
+    for index, details in ipairs(settings.auras) do
+      allocated = allocated + 1
+      local current = frame.auras[kind].textures[allocated]
+      current.mask:SetHeight(height)
+      local aura = auraManager:AcquireSlot(height, {"BOTTOM", frame, "BOTTOM", 0, -height}, filterString, details.spellID)
+      local color = details.color
+      current.texture:SetVertexColor(color.r, color.g, color.b)
+      current.texture:SetDrawLayer("OVERLAY", math.max(-8, (6 - index)))
+      current.mask:SetPoint("BOTTOM", aura, "TOP")
+    end
+  end
+
+  frame.auras[kind].allocated = allocated
+end
+
+local function UpdateAurasForKind(frame, kind, unit)
+  local settings = GetAuraSettings()[kind]
+  for i = 1, frame.auras[kind].allocated do
+    frame.auras[kind].textures[i].texture:Show()
+  end
+  if frame.auras[kind].allocated < #frame.auras[kind].textures then
+    for i = frame.auras[kind].allocated + 1, #frame.auras[kind].textures do
+      frame.auras[kind].textures[i].texture:Hide()
+    end
+  end
+  if settings.showNone.enabled then
+    frame.auras[kind].showNone:SetShown(addonTable.Cache:Get(unit, "combat"))
+    addonTable.Cache:RegisterCallback(unit, "combat", function(state)
+      frame.auras[kind].showNone:SetShown(state)
+    end)
+  end
+end
+
+local function UpdateAuras(frame, unit, auraManager)
+  if frame.auras.debuffs and frame.auras.debuffs.active then
+    if not UnitCanAssist("player", unit, true, true) then
+      UpdateAurasForKind(frame, "debuffs", unit)
+    else
+      for _, details in ipairs(frame.auras.debuffs.textures) do
+        details.texture:Hide()
+      end
+    end
+  end
+  if frame.auras.buffs and frame.auras.buffs.active then
+    if UnitCanAssist("player", unit, true, true) then
+      UpdateAurasForKind(frame, "buffs", unit)
+    else
+      for _, details in ipairs(frame.auras.buffs.textures) do
+        details.texture:Hide()
+      end
+    end
   end
 end
 
 function addonTable.Display.GetHealthBar(frame, parent)
   frame = frame or CreateFrame("Frame", nil, parent or UIParent)
 
-  frame:SetFlattensRenderLayers(true)
-
   frame.statusBarAbsorb = CreateFrame("StatusBar", nil, frame)
-
-  frame.statusBarCutaway = CreateFrame("StatusBar", nil, frame)
-  frame.statusBarCutawayAnimation = frame.statusBarCutaway:CreateAnimationGroup()
-  frame.statusBarCutawayAnimation:SetToFinalAlpha(true)
-  local alpha = frame.statusBarCutawayAnimation:CreateAnimation("Alpha")
-  alpha:SetSmoothing("IN_OUT")
-  alpha:SetFromAlpha(1)
-  alpha:SetToAlpha(0)
-  alpha:SetDuration(0.3)
-  frame.statusBarCutawayMask = frame.statusBarCutaway:CreateMaskTexture()
-  frame.statusBarCutawayMask:SetBlockingLoadsRequested(true)
-  frame.statusBarCutawayMask:SetTexture("Interface/AddOns/Platynator/Assets/Special/white.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-  frame.statusBarCutawayMask:SetTextureSliceMargins(1, 1, 1, 1)
+  frame.statusBarAbsorb:SetStatusBarTexture("Interface/AddOns/Platynator/Assets/Special/transparent.png")
 
   frame.statusBar = CreateFrame("StatusBar", nil, frame)
   frame.statusBar:SetPoint("CENTER")
+  frame.statusBar:SetStatusBarTexture("Interface/AddOns/Platynator/Assets/Special/white.png")
 
-  frame.statusBarCutaway:SetAllPoints(frame.statusBar)
+  frame.absorbClipping = CreateFrame("Frame", nil, frame)
+  frame.absorbClipping:SetAllPoints(frame.statusBarAbsorb:GetStatusBarTexture())
+  frame.absorbClipping:SetClipsChildren(true)
+  frame.absorbTexture = frame.absorbClipping:CreateTexture(nil, "ARTWORK", nil, -1)
+  frame.absorbTexture:SetAllPoints(frame.statusBar)
 
   frame.marker = frame.statusBar:CreateTexture(nil, "OVERLAY", nil, 7)
   frame.marker:SetSnapToPixelGrid(false)
 
   local borderHolder = CreateFrame("Frame", nil, frame)
-  borderHolder:SetFlattensRenderLayers(true)
   frame.border = borderHolder:CreateTexture()
   frame.border:SetDrawLayer("OVERLAY")
   frame.border:SetPoint("CENTER", frame)
@@ -154,29 +248,37 @@ function addonTable.Display.GetHealthBar(frame, parent)
   function frame:Init(details)
     InitBar(frame, details)
 
-    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "Platy: 4px")
+    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 4px")
     assert(borderDetails)
     local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
     assert(borderSliceDetails)
 
-    frame.statusBarCutaway:SetShown(details.animate)
-
-    frame.statusBarAbsorb:SetStatusBarTexture(LSM:Fetch("statusbar", details.absorb.asset, true) or LSM:Fetch("statusbar", "Platy: Absorb Wide"))
-    frame.statusBarAbsorb:GetStatusBarTexture():SetVertexColor(details.absorb.color.r, details.absorb.color.g, details.absorb.color.b, details.absorb.color.a)
+    frame.absorbTexture:SetTexture(LSM:Fetch("statusbar", details.absorb.asset, true) or LSM:Fetch("statusbar", "MM: Absorb Wide"))
+    frame.absorbTexture:SetVertexColor(details.absorb.color.r, details.absorb.color.g, details.absorb.color.b, details.absorb.color.a)
     frame.statusBarAbsorb:SetPoint("LEFT", frame.statusBar:GetStatusBarTexture(), "RIGHT")
-    frame.statusBarAbsorb:SetScale(borderSliceDetails.scaleModifier * details.scale)
-    frame.statusBarAbsorb:GetStatusBarTexture():RemoveMaskTexture(frame.mask)
+    frame.absorbTexture:RemoveMaskTexture(frame.mask)
 
-    frame.statusBarCutaway:SetStatusBarTexture(LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "Platy: Solid White"))
-    frame.statusBarCutaway:SetScale(borderSliceDetails.scaleModifier * details.scale)
-    frame.statusBarCutaway:GetStatusBarTexture():RemoveMaskTexture(frame.mask)
-    frame.statusBarCutaway:SetAlpha(0)
-    frame.statusBarCutawayMask:SetPoint("LEFT", frame.statusBar:GetStatusBarTexture(), "RIGHT")
-    frame.statusBarCutawayMask:SetScale(details.scale)
+    frame:GenerateCutaway(details)
 
-    frame.statusBarAbsorb:GetStatusBarTexture():AddMaskTexture(frame.mask)
-    frame.statusBarCutaway:GetStatusBarTexture():AddMaskTexture(frame.statusBarCutawayMask)
-    frame.statusBarCutaway:GetStatusBarTexture():AddMaskTexture(frame.mask)
+    if frame.statusBarCutaway then
+      frame.statusBarCutaway:SetShown(details.animate)
+    end
+    if details.animate then
+      frame.statusBarCutaway:SetStatusBarTexture(LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White"))
+      frame.statusBarCutaway:SetScale(borderSliceDetails.scaleModifier * details.scale)
+      frame.statusBarCutaway:GetStatusBarTexture():RemoveMaskTexture(frame.mask)
+      frame.statusBarCutaway:SetAlpha(0)
+      frame.statusBarCutawayMask:SetPoint("LEFT", frame.statusBar:GetStatusBarTexture(), "RIGHT")
+      frame.statusBarCutawayMask:SetScale(details.scale)
+
+      frame.statusBarCutaway:GetStatusBarTexture():AddMaskTexture(frame.statusBarCutawayMask)
+      frame.statusBarCutaway:GetStatusBarTexture():AddMaskTexture(frame.mask)
+    end
+
+    frame.statusBarAbsorb:SetScale(details.scale)
+    frame.absorbClipping:SetScale(borderSliceDetails.scaleModifier * details.scale)
+
+    frame.absorbTexture:AddMaskTexture(frame.mask)
 
     if details.kind == "health" then
       Mixin(frame, addonTable.Display.HealthBarMixin)
@@ -191,8 +293,31 @@ function addonTable.Display.GetHealthBar(frame, parent)
     end
   end
 
+  function frame:GenerateCutaway(details)
+    if frame.statusBarCutaway or not details.animate then
+      return
+    end
+
+    frame.statusBarCutaway = CreateFrame("StatusBar", nil, frame)
+    frame.statusBarCutawayAnimation = frame.statusBarCutaway:CreateAnimationGroup()
+    frame.statusBarCutawayAnimation:SetToFinalAlpha(true)
+    local alpha = frame.statusBarCutawayAnimation:CreateAnimation("Alpha")
+    alpha:SetSmoothing("IN_OUT")
+    alpha:SetFromAlpha(1)
+    alpha:SetToAlpha(0)
+    alpha:SetDuration(0.3)
+    frame.statusBarCutawayMask = frame.statusBarCutaway:CreateMaskTexture()
+    frame.statusBarCutawayMask:SetBlockingLoadsRequested(true)
+    frame.statusBarCutawayMask:SetTexture("Interface/AddOns/Platynator/Assets/Special/white.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    frame.statusBarCutawayMask:SetTextureSliceMargins(1, 1, 1, 1)
+
+    frame.statusBarCutaway:SetAllPoints(frame.statusBar)
+  end
+
   function frame:ApplyFrameLevels()
-    frame.statusBarCutaway:SetFrameLevel(frame:GetFrameLevel() + 1)
+    if frame.statusBarCutaway then
+      frame.statusBarCutaway:SetFrameLevel(frame:GetFrameLevel() + 1)
+    end
     frame.statusBarAbsorb:SetFrameLevel(frame:GetFrameLevel() + 2)
     frame.statusBar:SetFrameLevel(frame:GetFrameLevel() + 3)
     borderHolder:SetFrameLevel(frame:GetFrameLevel() + 5)
@@ -204,8 +329,10 @@ function addonTable.Display.GetHealthBar(frame, parent)
 
   function frame:ApplySize()
     SizeBar(frame, frame.details)
-    PixelUtil.SetSize(frame.statusBarAbsorb, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
-    PixelUtil.SetSize(frame.statusBarCutawayMask, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
+    SmartSize(frame.statusBarAbsorb, frame.rawWidth, frame.rawHeight)
+    if frame.statusBarCutaway then
+      SmartSize(frame.statusBarCutawayMask, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
+    end
   end
 
   function frame:SetMarkerAlpha(a)
@@ -217,7 +344,7 @@ function addonTable.Display.GetHealthBar(frame, parent)
       return
     end
     local settings = GetAuraSettings()[kind]
-    if #settings.auras == 0 then
+    if #settings.auras == 0 or settings.mode ~= "health" then
       if frame.auras[kind] then
         frame.auras[kind].active = false
         for _, details in ipairs(frame.auras[kind].textures) do
@@ -233,7 +360,7 @@ function addonTable.Display.GetHealthBar(frame, parent)
       frame.auras[kind].pillar = CreateFrame("Frame", nil, frame, "DisableUntrustedLayoutScriptsTemplate")
     end
     frame.auras[kind].active = true
-    local foreground = LSM:Fetch("statusbar", frame.details.foreground.asset, true) or LSM:Fetch("statusbar", "Platy: Solid White")
+    local foreground = LSM:Fetch("statusbar", frame.details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
 
     local limit = #settings.auras + (settings.showAll.enabled and 1 or 0) + (settings.showNone.enabled and 1 or 0)
     if #frame.auras[kind].textures < limit then
@@ -251,75 +378,20 @@ function addonTable.Display.GetHealthBar(frame, parent)
       end
     end
 
-    for _, details in ipairs(frame.auras[kind].textures) do
+    for index, details in ipairs(frame.auras[kind].textures) do
       details.texture:RemoveMaskTexture(frame.edgeMask)
+      details.texture:SetTexture(foreground)
     end
 
-    local markerDetails = addonTable.Assets.BarPositionHighlights[frame.details.marker.asset]
+    local markerDetails = LSM:Fetch("spark", frame.details.marker.asset)
     if markerDetails and markerDetails.mask then
       for _, details in ipairs(frame.auras[kind].textures) do
         details.texture:AddMaskTexture(frame.edgeMask)
       end
     end
 
-    local height = PixelUtil.ConvertPixelsToUIForRegion(frame.rawHeight * frame.details.scale, frame) + 1
-    local allocated = 0
-    if settings.showAll.enabled or settings.showNone.enabled then
-      local lastAura
-      local firstAura
-      for i = 1, #settings.auras do
-        local point = {"BOTTOM", lastAura, "TOP"}
-        if not lastAura then
-          point = {"BOTTOM", frame, "BOTTOM", 0, - height * #settings.auras}
-        end
-        local aura = auraManager:AcquireSlot(height, point, filterString, settings.auras[i].spellID)
-        if not firstAura then
-          firstAura = aura
-        end
-        lastAura = aura
-      end
-
-      if settings.showAll.enabled then
-        allocated = allocated + 1
-        local current = frame.auras[kind].textures[allocated]
-        current.mask:SetHeight(height)
-        current.texture:SetTexture(foreground)
-        local color = settings.showAll.color
-        current.texture:SetVertexColor(color.r, color.g, color.b)
-        current.texture:SetDrawLayer("OVERLAY", 6)
-        current.mask:SetPoint("BOTTOM", lastAura, "TOP")
-      end
-
-      if settings.showNone.enabled then
-        allocated = allocated + 1
-        local current = frame.auras[kind].textures[allocated]
-        current.mask:SetHeight(height)
-        current.texture:SetTexture(foreground)
-        current.texture:SetDrawLayer("OVERLAY", 6)
-        local color = settings.showNone.color
-        current.texture:SetVertexColor(color.r, color.g, color.b)
-        frame.auras[kind].pillar:SetSize(10, #settings.auras * height)
-        frame.auras[kind].pillar:SetPoint("BOTTOM", lastAura, "TOP")
-        current.mask:SetPoint("BOTTOM", frame.auras[kind].pillar, "TOP")
-        frame.auras[kind].showNone = current.texture
-      end
-    end
-
-    if settings.showIndividualColors then
-      for index, details in ipairs(settings.auras) do
-        allocated = allocated + 1
-        local current = frame.auras[kind].textures[allocated]
-        current.mask:SetHeight(height)
-        current.texture:SetTexture(foreground)
-        local aura = auraManager:AcquireSlot(height, {"BOTTOM", frame, "BOTTOM", 0, -height}, filterString, details.spellID)
-        local color = details.color
-        current.texture:SetVertexColor(color.r, color.g, color.b)
-        current.texture:SetDrawLayer("OVERLAY", math.max(-8, (6 - index)))
-        current.mask:SetPoint("BOTTOM", aura, "TOP")
-      end
-    end
-
-    frame.auras[kind].allocated = allocated
+    local height = SmartConvert(frame.rawHeight * frame.details.scale, frame) + 1
+    ArrangeAuras(frame, auraManager, height, kind, filterString)
   end
 
   function frame:InstallAuras(auraManager)
@@ -327,44 +399,7 @@ function addonTable.Display.GetHealthBar(frame, parent)
     self:InstallAurasForKind(auraManager, "buffs", "HELPFUL|PLAYER")
   end
 
-  function frame:UpdateAurasForKind(kind, unit)
-    local settings = GetAuraSettings()[kind]
-    for i = 1, frame.auras[kind].allocated do
-      frame.auras[kind].textures[i].texture:Show()
-    end
-    if frame.auras[kind].allocated < #frame.auras[kind].textures then
-      for i = frame.auras[kind].allocated + 1, #frame.auras[kind].textures do
-        frame.auras[kind].textures[i].texture:Hide()
-      end
-    end
-    if settings.showNone.enabled then
-      frame.auras[kind].showNone:SetShown(addonTable.Cache:Get(unit, "combat"))
-      addonTable.Cache:RegisterCallback(unit, "combat", function(state)
-        frame.auras[kind].showNone:SetShown(state)
-      end)
-    end
-  end
-
-  function frame:UpdateAuras(unit, auraManager)
-    if frame.auras.debuffs and frame.auras.debuffs.active then
-      if not UnitCanAssist("player", unit, true, true) then
-        self:UpdateAurasForKind("debuffs", unit)
-      else
-        for _, details in ipairs(frame.auras.debuffs.textures) do
-          details.texture:Hide()
-        end
-      end
-    end
-    if frame.auras.buffs and frame.auras.buffs.active then
-      if UnitCanAssist("player", unit, true, true) then
-        self:UpdateAurasForKind("buffs", unit)
-      else
-        for _, details in ipairs(frame.auras.buffs.textures) do
-          details.texture:Hide()
-        end
-      end
-    end
-  end
+  frame.UpdateAuras = UpdateAuras
 
   return frame
 end
@@ -379,7 +414,6 @@ function addonTable.Display.GetCastBar(frame, parent)
   frame.marker:SetSnapToPixelGrid(false)
 
   local borderHolder = CreateFrame("Frame", nil, frame)
-  borderHolder:SetFlattensRenderLayers(true)
   frame.border = borderHolder:CreateTexture()
   frame.border:SetDrawLayer("OVERLAY")
   frame.border:SetPoint("CENTER", frame)
@@ -426,18 +460,24 @@ function addonTable.Display.GetCastBar(frame, parent)
   function frame:Init(details)
     InitBar(frame, details)
 
-    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "Platy: 4px")
+    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 4px")
     assert(borderDetails)
     local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
     assert(borderSliceDetails)
 
     frame.interruptMarker:SetScale(borderSliceDetails.scaleModifier * details.scale)
     frame.interruptPositioner:SetScale(borderSliceDetails.scaleModifier * details.scale)
-    if details.interruptMarker.asset ~= "none" then
-      local markerDetails = addonTable.Assets.BarPositionHighlights[details.interruptMarker.asset]
-      frame.interruptMarkerPoint:SetTexture(markerDetails.file)
-      local color = details.interruptMarker.color
-      frame.interruptMarkerPoint:SetVertexColor(color.r, color.g, color.b)
+    frame.interruptMarker.active = false
+    if details.interruptMarker.asset ~= "MM: Transparency" then
+      local markerDetails = LSM:Fetch("spark", details.interruptMarker.asset)
+      if markerDetails then
+        frame.interruptMarker.active = true
+        frame.interruptMarker.rawWidth = markerDetails.width
+        frame.interruptMarker.rawOffset = markerDetails.offset
+        frame.interruptMarkerPoint:SetTexture(markerDetails.file)
+        local color = details.interruptMarker.color
+        frame.interruptMarkerPoint:SetVertexColor(color.r, color.g, color.b)
+      end
     end
 
     frame.interruptMarkerPoint:RemoveMaskTexture(frame.mask)
@@ -476,9 +516,8 @@ function addonTable.Display.GetCastBar(frame, parent)
     frame.interruptMarkerPoint:SetHeight(frame.rawHeight * lowerScale)
     frame.interruptMarker:SetSize(frame.rawWidth * lowerScale, frame.rawHeight * lowerScale)
     frame.interruptPositioner:SetSize(frame.rawWidth * lowerScale, frame.rawHeight * lowerScale)
-    if details.interruptMarker.asset ~= "none" then
-      local markerDetails = addonTable.Assets.BarPositionHighlights[details.interruptMarker.asset]
-      PixelUtil.SetSize(frame.interruptMarkerPoint, markerDetails.width * details.scale * lowerScale, frame.rawHeight * lowerScale)
+    if details.interruptMarker.asset ~= "MM: Transparency" then
+      SmartSize(frame.interruptMarkerPoint, frame.interruptMarker.rawWidth * details.scale * lowerScale, frame.rawHeight * lowerScale)
     end
   end
 
@@ -495,7 +534,6 @@ function addonTable.Display.GetEnergyBar(frame, parent)
   frame.marker:SetSnapToPixelGrid(false)
 
   local borderHolder = CreateFrame("Frame", nil, frame)
-  borderHolder:SetFlattensRenderLayers(true)
   frame.border = borderHolder:CreateTexture()
   frame.border:SetDrawLayer("OVERLAY")
   frame.border:SetPoint("CENTER", frame)
@@ -581,7 +619,7 @@ function addonTable.Display.GetPower(frame, parent)
   function frame:ApplySize()
     local maxPower = self.lastMaxPower
     self.lastMaxPower = nil
-    PixelUtil.SetSize(self, (self.asset.width - self.asset.inset) * (self.points and #self.points or 0), self.asset.height)
+    SmartSize(self, (self.asset.width - self.asset.inset) * (self.points and #self.points or 0), self.asset.height)
     if self.points then
       self:SetValue(self.points)
     elseif self.currentPower and maxPower then
@@ -593,8 +631,8 @@ function addonTable.Display.GetPower(frame, parent)
     local maxPower = #points
     self.points = points
     if self.lastMaxPower ~= maxPower then
-      local width = PixelUtil.ConvertPixelsToUIForRegion(self.asset.width * self.details.scale, self)
-      local height = PixelUtil.ConvertPixelsToUIForRegion(self.asset.height * self.details.scale, self)
+      local width = SmartConvert(self.asset.width * self.details.scale, self)
+      local height = SmartConvert(self.asset.height * self.details.scale, self)
       while #self.powerTextures < maxPower do
         local t = self:CreateTexture(nil, "ARTWORK")
         t:SetTexture(self.asset.file)
@@ -608,8 +646,8 @@ function addonTable.Display.GetPower(frame, parent)
         end
       end
 
-      local offset = PixelUtil.ConvertPixelsToUIForRegion((-(self.asset.width - self.asset.inset) * maxPower/2 - self.asset.inset / 2) * self.details.scale, self)
-      local step = PixelUtil.ConvertPixelsToUIForRegion((self.asset.width - self.asset.inset) * self.details.scale, self)
+      local offset = SmartConvert((-(self.asset.width - self.asset.inset) * maxPower/2 - self.asset.inset / 2) * self.details.scale, self)
+      local step = SmartConvert((self.asset.width - self.asset.inset) * self.details.scale, self)
       for i = 1, maxPower do
         local t = self.powerTextures[i]
         t:ClearAllPoints()
@@ -621,7 +659,7 @@ function addonTable.Display.GetPower(frame, parent)
 
       self.lastMaxPower = maxPower
 
-      PixelUtil.SetSize(self, (self.asset.width - self.asset.inset) * self.details.scale * maxPower, (self.asset.height - self.asset.inset) * self.details.scale)
+      SmartSize(self, (self.asset.width - self.asset.inset) * self.details.scale * maxPower, (self.asset.height - self.asset.inset) * self.details.scale)
     end
 
     if maxPower > 0 then
@@ -637,8 +675,8 @@ function addonTable.Display.GetPower(frame, parent)
     self.currentPower = currentPower
     self.lastColor = color
     if self.lastMaxPower ~= maxPower then
-      local width = PixelUtil.ConvertPixelsToUIForRegion(self.asset.width * self.details.scale, self)
-      local height = PixelUtil.ConvertPixelsToUIForRegion(self.asset.height * self.details.scale, self)
+      local width = SmartConvert(self.asset.width * self.details.scale, self)
+      local height = SmartConvert(self.asset.height * self.details.scale, self)
       while #self.powerStatusPips < maxPower do
         local sb = CreateFrame("StatusBar", nil, self)
         sb:SetStatusBarTexture("Interface/AddOns/Platynator/Special/transparent.png")
@@ -663,8 +701,8 @@ function addonTable.Display.GetPower(frame, parent)
         end
       end
 
-      local offset = PixelUtil.ConvertPixelsToUIForRegion((-(self.asset.width - self.asset.inset) * maxPower/2 - self.asset.inset / 2) * self.details.scale, self)
-      local step = PixelUtil.ConvertPixelsToUIForRegion((self.asset.width - self.asset.inset) * self.details.scale, self)
+      local offset = SmartConvert((-(self.asset.width - self.asset.inset) * maxPower/2 - self.asset.inset / 2) * self.details.scale, self)
+      local step = SmartConvert((self.asset.width - self.asset.inset) * self.details.scale, self)
       for i = 1, maxPower do
         local sb = self.powerStatusPips[i]
         sb:ClearAllPoints()
@@ -677,7 +715,7 @@ function addonTable.Display.GetPower(frame, parent)
 
       self.lastMaxPower = maxPower
 
-      PixelUtil.SetSize(self, (self.asset.width - self.asset.inset) * self.details.scale * maxPower, (self.asset.height - self.asset.inset) * self.details.scale)
+      SmartSize(self, (self.asset.width - self.asset.inset) * self.details.scale * maxPower, (self.asset.height - self.asset.inset) * self.details.scale)
     end
 
     if maxPower > 0 then
@@ -698,7 +736,7 @@ function addonTable.Display.GetHighlight(frame, parent)
   frame.highlight:SetAllPoints()
 
   function frame:Init(details)
-    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "Platy: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "Platy: Glow"))
+    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "MM: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "MM: Glow"))
     assert(highlightDetails)
     frame.details = details
 
@@ -725,6 +763,8 @@ function addonTable.Display.GetHighlight(frame, parent)
       Mixin(frame, addonTable.Display.AutomaticHighlightMixin)
     elseif details.kind == "fixed" then
       Mixin(frame, addonTable.Display.FixedHighlightMixin)
+    elseif details.kind == "auras" then
+      Mixin(frame, addonTable.Display.FixedHighlightMixin)
     else
       assert(false)
     end
@@ -742,15 +782,17 @@ function addonTable.Display.GetHighlight(frame, parent)
 
   function frame:ApplySize()
     local details = frame.details
-    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "Platy: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "Platy: Glow"))
+    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "MM: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "MM: Glow"))
     assert(highlightDetails)
     if details.sliced then
       local width, height = details.width * addonTable.Assets.BarBordersSize.width, details.height * addonTable.Assets.BarBordersSize.height
-      PixelUtil.SetSize(frame, width * details.scale, height * details.scale)
-      PixelUtil.SetSize(frame.highlight, (width + (highlightDetails.padding.left + highlightDetails.padding.right) / 2) / highlightDetails.scaleModifier, (height + (highlightDetails.padding.top + highlightDetails.padding.bottom) / 2) / highlightDetails.scaleModifier)
+      frame.rawWidth, frame.rawHeight = width * details.scale, height * details.scale
+      SmartSize(frame, frame.rawWidth, frame.rawHeight)
+      SmartSize(frame.highlight, (width + (highlightDetails.padding.left + highlightDetails.padding.right) / 2) / highlightDetails.scaleModifier, (height + (highlightDetails.padding.top + highlightDetails.padding.bottom) / 2) / highlightDetails.scaleModifier)
     else
-      PixelUtil.SetSize(frame, highlightDetails.width * details.width * details.scale, highlightDetails.height * details.height * details.scale)
-      PixelUtil.SetSize(frame.highlight, highlightDetails.width * details.width, highlightDetails.height * details.height)
+      frame.rawWidth, frame.rawHeight = highlightDetails.width * details.width * details.scale, highlightDetails.height * details.height * details.scale
+      SmartSize(frame, frame.rawWidth, frame.rawHeight)
+      SmartSize(frame.highlight, highlightDetails.width * details.width, highlightDetails.height * details.height)
     end
   end
 
@@ -838,9 +880,9 @@ function addonTable.Display.GetAnimatedBorderHighlight(frame, parent)
 
   function frame:ApplySize()
     local details = frame.details
-    PixelUtil.SetSize(frame, addonTable.Assets.BarBordersSize.width * details.width * details.scale, addonTable.Assets.BarBordersSize.height * details.height * details.scale)
+    SmartSize(frame, addonTable.Assets.BarBordersSize.width * details.width * details.scale, addonTable.Assets.BarBordersSize.height * details.height * details.scale)
 
-    local dim = PixelUtil.ConvertPixelsToUIForRegion(details.borderWidth * frame.defaultBorderDim, frame)
+    local dim = SmartConvert(details.borderWidth * frame.defaultBorderDim, frame)
     frame.Top:SetHeight(dim)
     frame.Bottom:SetHeight(dim)
     frame.Left:SetWidth(dim)
@@ -867,7 +909,7 @@ function addonTable.Display.GetFlashingHighlight(frame, parent)
   frame.Animation:Stop()
 
   function frame:Init(details)
-    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "Platy: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "Platy: Glow"))
+    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "MM: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "MM: Glow"))
     assert(highlightDetails)
     frame.details = details
     frame.highlight:SetAlpha(1)
@@ -904,15 +946,15 @@ function addonTable.Display.GetFlashingHighlight(frame, parent)
 
   function frame:ApplySize()
     local details = frame.details
-    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "Platy: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "Platy: Glow"))
+    local highlightDetails = (details.sliced and (LSM:Fetch("nineslice", details.asset, true) or LSM:Fetch("nineslice", "MM: 7px"))) or (LSM:Fetch("platynator/sizedtexture", details.asset, true) or LSM:Fetch("platynator/sizedtexture", "MM: Glow"))
     assert(highlightDetails)
     if details.sliced then
       local width, height = details.width * addonTable.Assets.BarBordersSize.width, details.height * addonTable.Assets.BarBordersSize.height
-      PixelUtil.SetSize(frame, width * details.scale, height * details.scale)
-      PixelUtil.SetSize(frame.highlight, (width + (highlightDetails.padding.left + highlightDetails.padding.right) / 2) / highlightDetails.scaleModifier, (height + (highlightDetails.padding.top + highlightDetails.padding.bottom) / 2) / highlightDetails.scaleModifier)
+      SmartSize(frame, width * details.scale, height * details.scale)
+      SmartSize(frame.highlight, (width + (highlightDetails.padding.left + highlightDetails.padding.right) / 2) / highlightDetails.scaleModifier, (height + (highlightDetails.padding.top + highlightDetails.padding.bottom) / 2) / highlightDetails.scaleModifier)
     else
-      PixelUtil.SetSize(frame, highlightDetails.width * details.width * details.scale, highlightDetails.height * details.height * details.scale)
-      PixelUtil.SetSize(frame.highlight, highlightDetails.width * details.width, highlightDetails.height * details.height)
+      SmartSize(frame, highlightDetails.width * details.width * details.scale, highlightDetails.height * details.height * details.scale)
+      SmartSize(frame.highlight, highlightDetails.width * details.width, highlightDetails.height * details.height)
     end
   end
 
@@ -950,7 +992,7 @@ function addonTable.Display.GetBorderedHighlight(frame, parent)
 
     frame.details = details
 
-    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "Platy: 4px")
+    local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 4px")
     assert(borderDetails)
     local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
     assert(borderSliceDetails)
@@ -960,7 +1002,7 @@ function addonTable.Display.GetBorderedHighlight(frame, parent)
     frame.borderWidth = frame.rawWidth + (borderSliceDetails.padding.left + borderSliceDetails.padding.right) / 2
     frame.borderHeight = frame.rawHeight + (borderSliceDetails.padding.top + borderSliceDetails.padding.bottom) / 2
 
-    local background = LSM:Fetch("statusbar", details.background.asset, true) or LSM:Fetch("statusbar", "Platy: Solid Grey")
+    local background = LSM:Fetch("statusbar", details.background.asset, true) or LSM:Fetch("statusbar", "MM: Solid Grey")
     frame.background:SetTexture(background)
     frame.background:SetAllPoints()
     frame.background:SetScale(borderSliceDetails.scaleModifier * details.scale)
@@ -999,13 +1041,80 @@ function addonTable.Display.GetBorderedHighlight(frame, parent)
 
   function frame:ApplySize()
     local details = frame.details
-    PixelUtil.SetSize(frame, frame.rawWidth * details.scale, frame.rawHeight * details.scale)
+    SmartSize(frame, frame.rawWidth * details.scale, frame.rawHeight * details.scale)
 
-    PixelUtil.SetSize(frame.background, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
-    PixelUtil.SetSize(frame.border, frame.borderWidth * frame.lowerScale, frame.borderHeight * frame.lowerScale)
+    SmartSize(frame.background, frame.rawWidth * frame.lowerScale, frame.rawHeight * frame.lowerScale)
+    SmartSize(frame.border, frame.borderWidth * frame.lowerScale, frame.borderHeight * frame.lowerScale)
   end
 
   return frame
+end
+
+function addonTable.Display.GetAuraHighlight(frame, parent)
+  local frame = addonTable.Display.GetHighlight(frame, parent)
+
+  frame.auras = {}
+
+  function frame:InstallAurasForKind(auraManager, kind, filterString)
+    frame.highlight:Hide()
+    if addonTable.Utilities.IsChangesRestricted() then
+      return
+    end
+    local settings = GetAuraSettings()[kind]
+    if #settings.auras == 0 or settings.mode ~= "highlight" then
+      if frame.auras[kind] then
+        frame.auras[kind].active = false
+        for _, details in ipairs(frame.auras[kind].textures) do
+          details.texture:Hide()
+        end
+      end
+      return
+    end
+    if not frame.auras[kind] then
+      frame.auras[kind] = {textures = {}}
+      frame.auras[kind].maskWrapper = CreateFrame("Frame", nil, frame, "DisableUntrustedLayoutScriptsTemplate")
+      frame.auras[kind].maskWrapper:SetAllPoints()
+      frame.auras[kind].pillar = CreateFrame("Frame", nil, frame, "DisableUntrustedLayoutScriptsTemplate")
+    end
+    frame.auras[kind].active = true
+    local highlightDetails = (frame.details.sliced and (LSM:Fetch("nineslice", frame.details.asset, true) or LSM:Fetch("nineslice", "MM: 7px"))) or (LSM:Fetch("platynator/sizedtexture", frame.details.asset, true) or LSM:Fetch("platynator/sizedtexture", "MM: Glow"))
+
+    local limit = #settings.auras + (settings.showAll.enabled and 1 or 0) + (settings.showNone.enabled and 1 or 0)
+    if #frame.auras[kind].textures < limit then
+      for i = #frame.auras[kind].textures + 1, limit do
+        local t = frame:CreateTexture(nil, "OVERLAY", nil, 5)
+        local m = frame.auras[kind].maskWrapper:CreateMaskTexture()
+        t:SetAllPoints(frame.highlight)
+        m:SetBlockingLoadsRequested(true)
+        m:SetTexture("Interface/AddOns/Platynator/Assets/Special/white.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
+        m:SetPoint("LEFT", frame, 0, 0)
+        m:SetPoint("RIGHT", frame, 0, 0)
+        t:AddMaskTexture(m)
+        table.insert(frame.auras[kind].textures, {texture = t, mask = m})
+      end
+    end
+
+    for _, details in ipairs(frame.auras[kind].textures) do
+      details.texture:SetTexture(highlightDetails.file)
+      details.texture:SetVertexColor(frame.details.color.r, frame.details.color.g, frame.details.color.b, frame.details.color.a)
+      details.texture:SetScale(frame.details.scale)
+
+      if frame.details.sliced then
+        details.texture:SetScale(highlightDetails.scaleModifier * frame.details.scale)
+        details.texture:SetTextureSliceMargins(highlightDetails.margins.left, highlightDetails.margins.top, highlightDetails.margins.right, highlightDetails.margins.bottom)
+      else
+        details.texture:ClearTextureSlice()
+      end
+    end
+
+    ArrangeAuras(frame, auraManager, frame.rawHeight, kind, filterString)
+  end
+  function frame:InstallAuras(auraManager)
+    self:InstallAurasForKind(auraManager, "debuffs", "HARMFUL|PLAYER")
+    self:InstallAurasForKind(auraManager, "buffs", "HELPFUL|PLAYER")
+  end
+
+  frame.UpdateAuras = UpdateAuras
 end
 
 function addonTable.Display.GetMarker(frame, parent)
@@ -1043,6 +1152,8 @@ function addonTable.Display.GetMarker(frame, parent)
       Mixin(frame, addonTable.Display.PvPMarkerMixin)
     elseif details.kind == "faction" then
       Mixin(frame, addonTable.Display.FactionMarkerMixin)
+    elseif details.kind == "boss" then
+      Mixin(frame, addonTable.Display.BossMarkerMixin)
     else
       assert(false)
     end
@@ -1064,7 +1175,7 @@ function addonTable.Display.GetMarker(frame, parent)
   function frame:ApplySize()
     local details = frame.details
     local markerDetails = addonTable.Assets.Markers[details.asset]
-    PixelUtil.SetSize(frame, markerDetails.width * details.scale, markerDetails.height * details.scale)
+    SmartSize(frame, markerDetails.width * details.scale, markerDetails.height * details.scale)
   end
 
   return frame
@@ -1257,6 +1368,7 @@ local livePools = {
   animatedBorderHighlights = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Display.GetAnimatedBorderHighlight),
   flashingHighlights = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Display.GetFlashingHighlight),
   fixedBorderedHighlights = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Display.GetBorderedHighlight),
+  aurasHighlights = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Display.GetAuraHighlight),
   markers = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Display.GetMarker),
 }
 
@@ -1363,16 +1475,20 @@ function addonTable.Display.GetWidgets(design, parent, isEditor)
   end
 
   for _, w in ipairs(widgets) do
+    if addonTable.Constants.IsPixelPerfectPlus then
+      PixelUtil.SetRoundLayoutToNearestPixelRecursively(w, true)
+    else
+      w.pixelPerfectRequired = nil
+      w:SetScript("OnShow", function()
+        if w.pixelPerfectRequired and w.unit then
+          w.pixelPerfectRequired = nil
+          w:ApplyAnchor()
+          w:ApplySize()
+        end
+      end)
+    end
     w:ApplyAnchor()
     w:ApplySize()
-    w.pixelPerfectRequired = nil
-    w:SetScript("OnShow", function()
-      if w.pixelPerfectRequired and w.unit then
-        w.pixelPerfectRequired = nil
-        w:ApplyAnchor()
-        w:ApplySize()
-      end
-    end)
   end
 
   return widgets

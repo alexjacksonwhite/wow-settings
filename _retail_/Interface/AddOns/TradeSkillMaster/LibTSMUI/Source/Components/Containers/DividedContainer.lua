@@ -5,9 +5,12 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local private = {}
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local DIVIDER_SIZE = 2
+
+---@class DividedContainerContextTable
+---@field leftWidth number
 
 
 
@@ -15,8 +18,11 @@ local DIVIDER_SIZE = 2
 -- Element Definition
 -- ============================================================================
 
-local DividedContainer = UIElements.Define("DividedContainer", "Frame")
-DividedContainer:_ExtendStateSchema()
+local DividedContainer = ComponentRegistry.Define("DividedContainer", "BaseFrame")
+DividedContainer._STATE_SCHEMA = DividedContainer._STATE_SCHEMA:Extend("DividedContainerState")
+	:AddDeferredUIElementField("divider", "BaseButton")
+	:AddDeferredUIElementField("leftContent", "BaseFrame")
+	:AddDeferredUIElementField("rightContent", "BaseFrame")
 	:AddBooleanField("resizing", false)
 	:AddBooleanField("dividerHidden", false)
 	:AddBooleanField("mouseOver", false)
@@ -30,62 +36,50 @@ DividedContainer:_ExtendStateSchema()
 
 function DividedContainer:__init()
 	self.__super:__init()
-	self._leftChild = nil
-	self._rightChild = nil
 	self._resizeOffset = 0
-	self._contextTable = nil
-	self._defaultContextTable = nil
-	self._minLeftWidth = nil
-	self._minRightWidth = nil
+	self._contextTable = nil ---@type DividedContainerContextTable!
+	self._defaultContextTable = nil ---@type DividedContainerContextTable!
+	self._minLeftWidth = nil ---@type number!
+	self._minRightWidth = nil ---@type number!
 	self._resizeStartX = nil
+	self._isVertical = false
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
+		:SuppressActionLog("ACTION_HANDLE_DIVIDER_ENTER")
+		:SuppressActionLog("ACTION_HANDLE_DIVIDER_LEAVE")
+		:SuppressActionLog("ACTION_HANDLE_DIVIDER_UPDATE")
 end
 
 function DividedContainer:Acquire()
-	self.__super:AddChildNoLayout(UIElements.New("Frame", "leftEmpty")
-		:AddAnchor("TOPLEFT")
-		:AddAnchor("BOTTOMRIGHT", "divider", "BOTTOMLEFT")
-	)
-	self.__super:AddChild(UIElements.New("Button", "divider")
-		:SetSize(DIVIDER_SIZE, nil)
-		:SetHitRectInsets(-2, -2, 0, 0)
-		:SetRelativeLevel(2)
-		:EnableRightClick()
-		:SetBackground("ACTIVE_BG", true)
-		:SetScript("OnMouseDown", self:__closure("_HandleOnMouseDown"))
-		:SetScript("OnMouseUp", self:__closure("_HandleOnMouseUp"))
-		:SetScript("OnClick", self:__closure("_HandleOnClick"))
-		:SetScript("OnEnter", self:__closure("_HandleOnEnter"))
-		:SetScript("OnLeave", self:__closure("_HandleOnLeave"))
-	)
-	self.__super:AddChildNoLayout(UIElements.New("Frame", "rightEmpty")
-		:AddAnchor("TOPLEFT", "divider", "TOPRIGHT")
-		:AddAnchor("BOTTOMRIGHT")
-	)
 	self.__super:Acquire()
 	self.__super:SetLayout("HORIZONTAL")
-
-	-- Set the empty frame state
-	self._state:PublisherForKeyChange("resizing")
-		:Share(2)
-		:CallMethod(self:GetElement("leftEmpty"), "SetShown")
-		:CallMethod(self:GetElement("rightEmpty"), "SetShown")
-
-	-- Set the OnUpdate handler while resizing
-	self._state:PublisherForKeyChange("resizing")
-		:MapBooleanWithValues(self:__closure("_HandleOnUpdate"), nil)
-		:CallFunction(self:__closure("_SetDividerOnUpdate"))
-
-	-- Set the divider background
-	self._state:PublisherForKeys("dividerHidden", "mouseOver", "resizing")
-		:MapWithFunction(private.StateToDividerBackground)
-		:IgnoreDuplicates()
-		:CallFunction(self:__closure("_SetDividerBackground"))
+	for _ in self._state:WithAutoStorePaused() do
+		self.__super:AddChild(UIElements.New("BaseFrame", "leftContent")
+			:SetLayout("FILL")
+			:BindElement(self._state, "leftContent")
+		)
+		self.__super:AddChild(UIElements.New("BaseButton", "divider")
+			:SetSize(DIVIDER_SIZE, nil)
+			:SetHitRectInsets(-2, -2, 0, 0)
+			:SetRelativeLevel(2)
+			:EnableRightClick()
+			:BindElement(self._state, "divider")
+			:SetManager(self._childManager)
+			:SetBackgroundWithHighlight(self._state:Publisher([[(not dividerHidden or mouseOver or resizing) and "outline/variant" or nil]]))
+			:SetScript("OnMouseDown", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DIVIDER_MOUSE_DOWN"))
+			:SetScript("OnMouseUp", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DIVIDER_MOUSE_UP"))
+			:SetAction("OnClick", "ACTION_HANDLE_DIVIDER_CLICK")
+			:SetScript("OnEnter", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DIVIDER_ENTER"))
+			:SetScript("OnLeave", self._childManager:CallbackToProcessAction("ACTION_HANDLE_DIVIDER_LEAVE"))
+		)
+		self.__super:AddChild(UIElements.New("BaseFrame", "rightContent")
+			:SetLayout("FILL")
+			:BindElement(self._state, "rightContent")
+		)
+	end
 end
 
 function DividedContainer:Release()
 	self._isVertical = false
-	self._leftChild = nil
-	self._rightChild = nil
 	self._resizeOffset = 0
 	self._contextTable = nil
 	self._defaultContextTable = nil
@@ -96,54 +90,38 @@ function DividedContainer:Release()
 end
 
 ---Sets the divided container as vertical.
----@return DividedContainer
+---@return self
 function DividedContainer:SetVertical()
-	assert(not self._leftChild and not self._rightChild and not self._isVertical)
+	assert(not self._isVertical)
 	self._isVertical = true
-	self:GetElement("leftEmpty")
-		:WipeAnchors()
-		:AddAnchor("TOPLEFT")
-		:AddAnchor("BOTTOMRIGHT", "divider", "TOPRIGHT")
-	self:GetElement("divider")
+	self._state.divider
 		:SetSize(nil, DIVIDER_SIZE)
 		:SetHitRectInsets(0, 0, -2, -2)
-	self:GetElement("rightEmpty")
-		:WipeAnchors()
-		:AddAnchor("TOPLEFT", "divider", "BOTTOMLEFT")
-		:AddAnchor("BOTTOMRIGHT")
 	self.__super:SetLayout("VERTICAL")
 	return self
 end
 
 ---Hides the divider
----@return DividedContainer
+---@return self
 function DividedContainer:HideDivider()
 	self._state.dividerHidden = true
 	return self
 end
 
----@private
-function DividedContainer:SetLayout(layout)
+---@deprecated
+function DividedContainer:SetLayout()
 	error("DividedContainer doesn't support this method")
 end
 
----@private
-function DividedContainer:AddChild(child)
+---@deprecated
+function DividedContainer:AddChild()
 	error("DividedContainer doesn't support this method")
 end
 
----@private
-function DividedContainer:AddChildBeforeById(beforeId, child)
-	error("DividedContainer doesn't support this method")
-end
-
----Sets the context table.
----
--- This table can be used to preserve the divider position across lifecycles of the divided container and even WoW
--- sessions if it's within the settings DB. The position is stored as the width of the left child element.
+---Sets the context table to preserve the divider position.
 ---@param tbl table The context table
----@param defaultTbl table The default table (required fields: `leftWidth`)
----@return DividedContainer
+---@param defaultTbl DividedContainerContextTable Default values
+---@return self
 function DividedContainer:SetContextTable(tbl, defaultTbl)
 	assert(defaultTbl.leftWidth > 0)
 	tbl.leftWidth = tbl.leftWidth or defaultTbl.leftWidth
@@ -153,9 +131,9 @@ function DividedContainer:SetContextTable(tbl, defaultTbl)
 end
 
 ---Sets the context table from a settings object.
----@param settings Settings The settings object
+---@param settings SettingsView The settings object
 ---@param key string The setting key
----@return DividedContainer
+---@return self
 function DividedContainer:SetSettingsContext(settings, key)
 	return self:SetContextTable(settings[key], settings:GetDefaultReadOnly(key))
 end
@@ -163,7 +141,7 @@ end
 ---Sets the minimum width of the child element.
 ---@param minLeftWidth number The minimum width of the left child element
 ---@param minRightWidth number The minimum width of the right child element
----@return DividedContainer
+---@return self
 function DividedContainer:SetMinWidth(minLeftWidth, minRightWidth)
 	self._minLeftWidth = minLeftWidth
 	self._minRightWidth = minRightWidth
@@ -172,7 +150,7 @@ end
 
 ---Sets the left child element.
 ---@param child Element The left child element
----@return DividedContainer
+---@return self
 function DividedContainer:SetLeftChild(child)
 	assert(not self._isVertical)
 	self:_AddDividedChild(child, true)
@@ -181,7 +159,7 @@ end
 
 ---Sets the right child element.
 ---@param child Element The right child element
----@return DividedContainer
+---@return self
 function DividedContainer:SetRightChild(child)
 	assert(not self._isVertical)
 	self:_AddDividedChild(child, false)
@@ -190,7 +168,7 @@ end
 
 ---Sets the top child element in vertical mode.
 ---@param child Element The top child element
----@return DividedContainer
+---@return self
 function DividedContainer:SetTopChild(child)
 	assert(self._isVertical)
 	self:_AddDividedChild(child, true)
@@ -199,7 +177,7 @@ end
 
 ---Sets the bottom child element in vertical mode.
 ---@param child Element The bottom child element
----@return DividedContainer
+---@return self
 function DividedContainer:SetBottomChild(child)
 	assert(self._isVertical)
 	self:_AddDividedChild(child, false)
@@ -222,11 +200,9 @@ function DividedContainer:Draw()
 	self._contextTable.leftWidth = leftWidth - self._resizeOffset
 
 	if self._isVertical then
-		self:GetElement("leftEmpty"):SetHeight(leftWidth)
-		self._leftChild:SetHeight(leftWidth)
+		self._state.leftContent:SetHeight(leftWidth)
 	else
-		self:GetElement("leftEmpty"):SetWidth(leftWidth)
-		self._leftChild:SetWidth(leftWidth)
+		self._state.leftContent:SetWidth(leftWidth)
 	end
 	self.__super:Draw()
 end
@@ -237,95 +213,60 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param manager UIManager<DividedContainerState>
+---@param state DividedContainerState
+function DividedContainer.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_HANDLE_DIVIDER_MOUSE_DOWN" then
+		local _, mouseButton = ...
+		if mouseButton ~= "LeftButton" then
+			return
+		end
+		self._resizeStartX = select(self._isVertical and 2 or 1, GetCursorPosition()) / self._frame:GetEffectiveScale()
+		self._resizeOffset = 0
+		state.resizing = true
+		state.divider:SetScript("OnUpdate", manager:CallbackToProcessAction("ACTION_HANDLE_DIVIDER_UPDATE"))
+	elseif action == "ACTION_HANDLE_DIVIDER_MOUSE_UP" then
+		local _, mouseButton = ...
+		if mouseButton ~= "LeftButton" then
+			return
+		end
+		self._contextTable.leftWidth = max(self._contextTable.leftWidth + self._resizeOffset, self._minLeftWidth)
+		self._resizeOffset = 0
+		self._resizeStartX = nil
+		state.resizing = false
+		state.divider:SetScript("OnUpdate", nil)
+		self:Draw()
+	elseif action == "ACTION_HANDLE_DIVIDER_CLICK" then
+		local mouseButton = ...
+		if mouseButton ~= "RightButton" then
+			return
+		end
+		self._contextTable.leftWidth = self._defaultContextTable.leftWidth
+		self:Draw()
+	elseif action == "ACTION_HANDLE_DIVIDER_ENTER" then
+		self._state.mouseOver = true
+	elseif action == "ACTION_HANDLE_DIVIDER_LEAVE" then
+		self._state.mouseOver = false
+	elseif action == "ACTION_HANDLE_DIVIDER_UPDATE" then
+		assert(self._resizeStartX)
+		if self._isVertical then
+			local currY = select(2, GetCursorPosition()) / self._frame:GetEffectiveScale()
+			self._resizeOffset = self._resizeStartX - currY
+		else
+			local currX = GetCursorPosition() / self._frame:GetEffectiveScale()
+			self._resizeOffset = currX - self._resizeStartX
+		end
+		self:Draw()
+	else
+		error("Unknown action: "..tostring(action))
+	end
+end
+
+---@param child Element
 function DividedContainer.__private:_AddDividedChild(child, isLeft)
-	assert(child)
 	if isLeft then
-		assert(not self._leftChild)
-		self._leftChild = child
-		self.__super:AddChildBeforeById("divider", child)
+		self._state.leftContent:AddChild(child)
 	else
-		assert(self._leftChild and not self._rightChild)
-		self._rightChild = child
-		self.__super:AddChild(child)
-	end
-	-- Update for resizing
-	self._state:PublisherForKeyChange("resizing")
-		:MapBooleanWithValues(0, 1)
-		:CallMethod(child:_GetBaseFrame(), "SetAlpha")
-	self._state:PublisherForKeyChange("resizing")
-		:MapWithFunction(private.ResizingToStrata, self:_GetBaseFrame())
-		:CallMethod(child:_GetBaseFrame(), "SetFrameStrata")
-end
-
-function DividedContainer.__private:_SetDividerBackground(background)
-	self:GetElement("divider"):SetBackground(background, background and true or false)
-end
-
-function DividedContainer.__private:_SetDividerOnUpdate(handler)
-	self:GetElement("divider"):SetScript("OnUpdate", handler)
-end
-
-function DividedContainer.__private:_HandleOnUpdate()
-	if self._isVertical then
-		local currY = select(2, GetCursorPosition()) / self:_GetBaseFrame():GetEffectiveScale()
-		self._resizeOffset = self._resizeStartX - currY
-	else
-		local currX = GetCursorPosition() / self:_GetBaseFrame():GetEffectiveScale()
-		self._resizeOffset = currX - self._resizeStartX
-	end
-	self:Draw()
-end
-
-function DividedContainer.__private:_HandleOnMouseDown(_, mouseButton)
-	if mouseButton ~= "LeftButton" then
-		return
-	end
-	self._resizeStartX = select(self._isVertical and 2 or 1, GetCursorPosition()) / self:_GetBaseFrame():GetEffectiveScale()
-	self._resizeOffset = 0
-	self._state.resizing = true
-end
-
-function DividedContainer.__private:_HandleOnMouseUp(_, mouseButton)
-	if mouseButton ~= "LeftButton" then
-		return
-	end
-	self._contextTable.leftWidth = max(self._contextTable.leftWidth + self._resizeOffset, self._minLeftWidth)
-	self._resizeOffset = 0
-	self._resizeStartX = nil
-	self._state.resizing = false
-	self:Draw()
-end
-
-function DividedContainer.__private:_HandleOnClick(_, mouseButton)
-	if mouseButton ~= "RightButton" then
-		return
-	end
-	self._contextTable.leftWidth = self._defaultContextTable.leftWidth
-	self:Draw()
-end
-
-function DividedContainer.__private:_HandleOnEnter()
-	self._state.mouseOver = true
-end
-
-function DividedContainer.__private:_HandleOnLeave()
-	self._state.mouseOver = false
-end
-
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.ResizingToStrata(resizing, frame)
-	return resizing and "LOW" or frame:GetFrameStrata()
-end
-
-function private.StateToDividerBackground(state)
-	if state.dividerHidden and not state.mouseOver and not state.resizing then
-		return nil
-	else
-		return "ACTIVE_BG"
+		self._state.rightContent:AddChild(child)
 	end
 end

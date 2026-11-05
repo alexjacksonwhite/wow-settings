@@ -1,11 +1,12 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local String = LibTSMUtil:Init("Lua.String")
+local private = {}
 local MAGIC_CHARACTERS = {
 	["["] = true,
 	["]"] = true,
@@ -77,20 +78,31 @@ end
 ---@param value string The value to search for
 ---@return boolean
 function String.SeparatedContains(str, sep, value)
-	return str == value or strmatch(str, "^"..value..sep) or strmatch(str, sep..value..sep) or strmatch(str, sep..value.."$")
+	return str == value or strfind(sep..str..sep, sep..value..sep, 1, true) ~= nil
+end
+
+---Gets the count of separated string parts.
+---@param str string The string to count the parts in
+---@param sep string The separating string
+---@return number
+function String.SeparatedCount(str, sep)
+	if str == "" then
+		return 0
+	end
+	local _, count = gsub(str, sep, "")
+	return count + 1
 end
 
 ---Iterates over the parts of a string which are separated by a character.
 ---@param str string The string to be split
 ---@param sep string The separator to use to split the string
----@param allowEmpty? boolean Allow empty string parts
----@return fun(): string @An iterator with fields: `part`
-function String.SplitIterator(str, sep, allowEmpty)
+---@return fun(): string @Iterator with fields: `part`
+function String.SplitIterator(str, sep)
 	assert(#sep == 1)
 	if MAGIC_CHARACTERS[sep] then
 		sep = "%"..sep
 	end
-	return gmatch(str, "([^"..sep.."]"..(allowEmpty and "*" or "+")..")")
+	return gmatch(str, "[^"..sep.."]+")
 end
 
 ---Generates a pattern matching string from a format string.
@@ -105,4 +117,37 @@ function String.FormatToMatchPattern(str)
 	assert(not strmatch(str, "%%"))
 	str = gsub(str, "\001", "%%")
 	return str
+end
+
+---Calls strmatch() and enforces that there's a match.
+---@param str string
+---@param pattern string
+---@param pos? number
+---@return ...string
+function String.StrictMatch(str, pattern, pos)
+	return private.StrictMatchHelper(strmatch(str, pattern, pos))
+end
+
+---Calls strmatch() and converts the result to a number, erroring if it's not a valid number.
+---@param str string
+---@param pattern string
+---@param pos? number
+---@return number
+function String.StrictMatchNumber(str, pattern, pos)
+	local num = strmatch(str, pattern, pos)
+	num = tonumber(num)
+	assert(num)
+	return num
+end
+
+
+
+-- ============================================================================
+-- Module Functions
+-- ============================================================================
+
+function private.StrictMatchHelper(...)
+	local first = ...
+	assert(first)
+	return ...
 end

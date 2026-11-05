@@ -6,6 +6,7 @@
 
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local Guild = LibTSMWoW:Init("API.Guild")
+local SlotId = LibTSMWoW:Include("Type.SlotId")
 local private = {}
 -- Don't use MAX_GUILDBANK_SLOTS_PER_TAB since it isn't available right away
 local GUILD_BANK_TAB_SLOTS = 98
@@ -37,6 +38,8 @@ end
 
 ---Iterates over the members in the guild.
 ---@return fun(): number, string, boolean @Iterator with fields: `index`, `name`, `isLeader`
+---@return nil
+---@return number
 function Guild.MemberIterator()
 	return private.MemberIterator, nil, 0
 end
@@ -47,22 +50,25 @@ function Guild.GetMoney()
 	return GetGuildBankMoney()
 end
 
----Gets the amount of money that can be widthdrawn from the guild bank.
+---Gets the amount of money that can be withdrawn from the guild bank.
 ---@return number
-function Guild.GetWidthdrawMoney()
+function Guild.GetWithdrawMoney()
 	return GetGuildBankWithdrawMoney()
 end
 
----Gets the number of slots available in a guild bank tab.
+---Iterate over all the slot IDs within a guild bank tab.
+---@param tab number The tab index
+---@return fun(): number @Iterator with fields: `slotId`
 ---@return number
-function Guild.GetNumTabSlots()
-	return GUILD_BANK_TAB_SLOTS
+---@return number
+function Guild.SlotIdIterator(tab)
+	return private.SlotIdIterator, SlotId.Join(tab, GUILD_BANK_TAB_SLOTS), SlotId.Join(tab, 0)
 end
 
 ---Gets the currently-loaded guild bank tab.
 ---@return number
 function Guild.GetCurrentTab()
-	return GetCurrentGuildBankTab()
+	return GetCurrentGuildBankTab() --[[@as number]]
 end
 
 ---Queries a guild bank tab to load its data.
@@ -83,7 +89,7 @@ end
 ---Gets the number of guild bank tabs.
 ---@return number
 function Guild.GetNumTabs()
-	return GetNumGuildBankTabs()
+	return GetNumGuildBankTabs() --[[@as number]]
 end
 
 ---Gets the number of daily withdrawals for a guild bank tab.
@@ -94,21 +100,44 @@ function Guild.GetNumDailyWithdrawals(tab)
 	return numWithdrawals
 end
 
----Gets the item link for a given guild bank slot.
+---Checks whether or not the player has permissions to withdraw at least the entire tab.
 ---@param tab number The tab index
----@param slot number The slot index
+---@return boolean
+function Guild.CanWithdrawEntireTab(tab)
+	local numWithdrawals = Guild.GetNumDailyWithdrawals(tab)
+	return numWithdrawals == -1 or numWithdrawals >= GUILD_BANK_TAB_SLOTS
+end
+
+---Gets the item link for a given guild bank slot.
+---@param slotId number The slot ID
 ---@return string
-function Guild.GetItemLink(tab, slot)
-	return GetGuildBankItemLink(tab, slot)
+function Guild.GetItemLink(slotId)
+	return GetGuildBankItemLink(SlotId.Split(slotId))
 end
 
 ---Gets the number of items in a guild bank slot.
----@param tab number The tab index
----@param slot number The slot index
+---@param slotId number The slot ID
 ---@return number
-function Guild.GetItemCount(tab, slot)
-	local _, itemCount = GetGuildBankItemInfo(tab, slot)
-	return itemCount or 0
+function Guild.GetItemCount(slotId)
+	local _, itemCount = GetGuildBankItemInfo(SlotId.Split(slotId))
+	return itemCount
+end
+
+---Places part of a stack of items from a guild bank slot onto the cursor.
+---@param slotId number The slot ID
+---@param quantity number The quantity to split
+function Guild.SplitItem(slotId, quantity)
+	local tab, slot = SlotId.Split(slotId)
+	SplitGuildBankItem(tab, slot, quantity)
+end
+
+---Places the item from the cursor into a guild bank slot.
+---@param slotId number The slot ID
+function Guild.PlaceItemFromCursor(slotId)
+	if GetCursorInfo() == "item" then
+		PickupGuildBankItem(SlotId.Split(slotId))
+	end
+	ClearCursor()
 end
 
 
@@ -124,4 +153,12 @@ function private.MemberIterator(_, index)
 	end
 	local name, _, rankIndex = GetGuildRosterInfo(index)
 	return index, name, rankIndex == 0
+end
+
+function private.SlotIdIterator(maxSlotId, slotId)
+	slotId = slotId + 1
+	if slotId > maxSlotId then
+		return
+	end
+	return slotId
 end

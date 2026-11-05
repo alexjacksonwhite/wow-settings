@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 
 
 
@@ -13,7 +13,7 @@ local UIElements = LibTSMUI:Include("Util.UIElements")
 -- Element Definition
 -- ============================================================================
 
-local Spacer = UIElements.Define("Spacer", "Element")
+local Spacer = ComponentRegistry.Define("Spacer", "Element")
 
 
 

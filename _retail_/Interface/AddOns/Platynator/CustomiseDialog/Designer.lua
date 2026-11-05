@@ -349,7 +349,7 @@ local function GetAurasTextPositioning(rootParent, iconID)
   wrapper.Icon:SetTexture(iconID)
   wrapper.Icon:SetPoint("CENTER")
   wrapper.Icon:SetAllPoints()
-  local asset = LSM:Fetch("nineslice", "Platy: 1px")
+  local asset = LSM:Fetch("nineslice", "MM: 1px")
   assert(asset)
   wrapper.Border = wrapper:CreateTexture(nil, "OVERLAY")
   wrapper.Border:SetAllPoints()
@@ -528,7 +528,7 @@ local function GetAurasTextPositioning(rootParent, iconID)
       end
       text:SetPoint(textDetails.anchor[1] or "CENTER")
       text:SetTextColor(textDetails.color.r, textDetails.color.g, textDetails.color.b)
-      if key == "countdown" and addonTable.Constants.IsCooldownFormattingAvailable then
+      if key == "countdown" then
         if textDetails.showFractions then
           text:SetText("2.9")
         else
@@ -1070,9 +1070,9 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
       debuffs = {135959},
       crowdControl = {135860},
     }
-    local asset = LSM:Fetch("nineslice", "Platy: 1px")
+    local asset = LSM:Fetch("nineslice", "MM: 1px")
     assert(asset)
-    local dispelAsset = LSM:Fetch("nineslice", "Platy: 4px")
+    local dispelAsset = LSM:Fetch("nineslice", "MM: 4px")
     local dispelColor = CreateColorFromHexString("fffc982f")
     assert(dispelAsset and dispelColor)
     for kind, w in pairs(auraContainers) do
@@ -1157,7 +1157,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
     w.visual:SetAllPoints()
     w.border = w:CreateTexture()
     w.border:SetAllPoints()
-    local borderSliceDetails = LSM:Fetch("nineslice", "Platy: 4px")
+    local borderSliceDetails = LSM:Fetch("nineslice", "MM: 4px")
     assert(borderSliceDetails)
     w.border:SetTexture(borderSliceDetails.file)
     w.border:SetScale(borderSliceDetails.scaleModifier)
@@ -1228,7 +1228,7 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
         w.statusBar:SetMinMaxValues(0, 100)
         w.statusBar:SetValue(70)
         if w.details.kind == "cast" then
-          if w.details.interruptMarker.asset ~= "none" then
+          if w.details.interruptMarker.asset ~= "MM: Transparency" then
             w.interruptPositioner:SetMinMaxValues(0, 100)
             w.interruptPositioner:SetValue(0)
             w.interruptMarker:Show()
@@ -1247,7 +1247,12 @@ function addonTable.CustomiseDialog.GetMainDesigner(parent)
           w.statusBarAbsorb:SetMinMaxValues(0, 100)
           w.statusBarAbsorb:SetValue(10)
         end
-        w.marker:SetVertexColor(defaultColor.r, defaultColor.g, defaultColor.b)
+        if w.details.marker.applyColor then
+          w.marker:SetVertexColor(defaultColor.r, defaultColor.g, defaultColor.b)
+        else
+          local color = w.details.marker.color
+          w.marker:SetVertexColor(color.r, color.g, color.b)
+        end
       elseif w.kind == "texts" then
         local display
         if w.details.kind == "health" then

@@ -25,25 +25,27 @@ addonTable.CustomiseDialog.DesignWidgets = {
       layer = 1,
       animate = false,
       background = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
         color = GetColor("FFFFFF", 1),
         applyColor = false,
       },
       foreground = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
       },
       border = {
-        asset = "Platy: 7px",
+        asset = "MM: 7px",
         color = GetColor("000000", 1),
         width = 1,
         height = 1,
       },
       absorb = {
-        asset = "Platy: Absorb Wide",
+        asset = "MM: Absorb Wide",
         color = GetColor("FFFFFF", 1)
       },
       marker = {
-        asset = "none",
+        asset = "MM: Transparency",
+        applyColor = true,
+        color = GetColor("FFFFFF"),
       },
       autoColors = {
         CopyTable(addonTable.CustomiseDialog.ColorsConfig["classColors"].default),
@@ -91,22 +93,24 @@ addonTable.CustomiseDialog.DesignWidgets = {
         CopyTable(addonTable.CustomiseDialog.ColorsConfig["cast"].default),
       },
       marker = {
-        asset = "none",
+        asset = "MM: Transparency",
+        applyColor = true,
+        color = GetColor("FFFFFF"),
       },
       interruptMarker = {
-        asset = "none",
+        asset = "MM: Transparency",
         color = GetColor("FFFFFF"),
       },
       background = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
         color = GetColor("FFFFFF", 1),
         applyColor = false,
       },
       foreground = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
       },
       border = {
-        asset = "Platy: 7px",
+        asset = "MM: 7px",
         color = GetColor("000000", 1),
         width = 1,
         height = 1,
@@ -135,17 +139,19 @@ addonTable.CustomiseDialog.DesignWidgets = {
       },
       marker = {
         asset = "none",
+        applyColor = true,
+        color = GetColor("FFFFFF"),
       },
       background = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
         color = GetColor("FFFFFF", 1),
         applyColor = false,
       },
       foreground = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
       },
       border = {
-        asset = "Platy: 7px",
+        asset = "MM: 7px",
         color = GetColor("000000", 1),
         width = 1,
         height = 1,
@@ -177,7 +183,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "automatic",
-      asset = "Platy: Soft Glow",
+      asset = "MM: Soft Glow",
       sliced = true,
       width = 1.07,
       height = 1.54,
@@ -195,7 +201,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "target",
-      asset = "Platy: Glow",
+      asset = "MM: Glow",
       sliced = false,
       width = 1,
       height = 1,
@@ -210,7 +216,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "softTarget",
-      asset = "Platy: Glow",
+      asset = "MM: Glow",
       sliced = false,
       width = 1,
       height = 1,
@@ -225,7 +231,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "focus",
-      asset = "Platy: Glow",
+      asset = "MM: Glow",
       sliced = false,
       width = 1,
       height = 1,
@@ -240,7 +246,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "mouseover",
-      asset = "Platy: Glow",
+      asset = "MM: Glow",
       sliced = false,
       width = 1,
       height = 1,
@@ -256,7 +262,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "fixed",
-      asset = "Platy: Feathered",
+      asset = "MM: Feathered",
       sliced = true,
       height = 1.1,
       width = 1,
@@ -272,12 +278,12 @@ addonTable.CustomiseDialog.DesignWidgets = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "fixedBordered",
       background = {
-        asset = "Platy: Fade Bottom",
+        asset = "MM: Fade Bottom",
         color = GetColor("FFFFFF", 1),
         applyColor = false,
       },
       border = {
-        asset = "Platy: 7px",
+        asset = "MM: 7px",
         color = GetColor("000000", 1),
         width = 1,
         height = 1,
@@ -286,6 +292,21 @@ addonTable.CustomiseDialog.DesignWidgets = {
       sliced = true,
       scale = 1,
       layer = 0,
+    },
+  },
+  {
+    name = addonTable.Locales.AURAS,
+    kind = "highlights",
+    default = {
+      anchor = {"TOPLEFT", -140, 50},
+      kind = "auras",
+      asset = "MM: Soft Glow",
+      sliced = true,
+      width = 1.07,
+      height = 1.54,
+      color = GetColor("FFFFFF", 1),
+      scale = 1,
+      layer = 3,
     },
   },
   {
@@ -312,7 +333,7 @@ addonTable.CustomiseDialog.DesignWidgets = {
     default = {
       anchor = {"TOPLEFT", -140, 50},
       kind = "flashing",
-      asset = "Platy: Feathered",
+      asset = "MM: Feathered",
       sliced = true,
       height = 1.1,
       width = 1,
@@ -508,7 +529,8 @@ addonTable.CustomiseDialog.DesignWidgets = {
       truncate = false,
       significantFigures = 0,
       showPercentSymbol = true,
-      formatMultiple = "%s (%s)"
+      formatMultiple = "%s (%s)",
+      abbreviate = true,
     },
   },
   {
@@ -813,6 +835,18 @@ addonTable.CustomiseDialog.DesignWidgets = {
       scale = 1,
       layer = 3,
       asset = "normal/blizzard-raid",
+      color = GetColor("ffffff"),
+      anchor = {"TOPLEFT", -140, 50},
+    },
+  },
+  {
+    name = addonTable.Locales.BOSS,
+    kind = "markers",
+    default = {
+      kind = "boss",
+      scale = 1,
+      layer = 3,
+      asset = "boss-torghast",
       color = GetColor("ffffff"),
       anchor = {"TOPLEFT", -140, 50},
     },

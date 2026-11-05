@@ -1,18 +1,28 @@
--- Part 5 of the GUI toolkit, split from the original GUI.lua.
--- These re-declarations are aliases of the SAME objects the first part
--- created; they add no state. See docs/reorg-tools/splits.manifest.
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 local GUI = DF.GUI
 local L = DF.L
 local S = GUI._state
 local C_PANEL, C_ELEMENT, C_BORDER, C_ACCENT, C_RAID, C_HOVER, C_TEXT, C_TEXT_DIM =
       GUI.Colors.panel, GUI.Colors.element, GUI.Colors.border, GUI.Colors.accent, GUI.Colors.raid, GUI.Colors.hover, GUI.Colors.text, GUI.Colors.textDim
+
+
+local C_BACKGROUND = GUI.Colors.background
+
+
+
+
+local C_CLICKS = { r = 0.2, g = 0.8, b = 0.4 }
+
+local C_GLOBAL = GUI.GlobalAccent
 local ResolveRowHeight = GUI.ResolveRowHeight
 local GetThemeColor = GUI.GetThemeColor
 local SnapLen = GUI.SnapLen
@@ -21,30 +31,125 @@ local CreateElementBackdrop = GUI._priv.CreateElementBackdrop
 local CreatePanelBackdrop = GUI._priv.CreatePanelBackdrop
 local StyleScrollBar = GUI.StyleScrollBar
 local RefreshAllOverrideIndicators = GUI.RefreshAllOverrideIndicators
--- ★ ONE PLACE THAT APPLIES THE GUI SCALE. It was open-coded at three sites (creation,
--- slider drag, slider release), each listing the surfaces it knew about — so a surface
--- added later was scaled by whichever of the three someone remembered. DFPopupFrame was
--- in none of them and rendered at 100% forever (Krathe, 2026-08-09).
--- ⚠ DFPopupFrame is created LAZILY, so it is resolved through _G each call rather than
--- captured: it usually does not exist yet when the scale is first applied. Popup.lua
--- seeds the saved scale at creation for exactly that gap.
---
--- ☠ AND THE HAND-WRITTEN LIST FAILED AGAIN. DFPopupFrame was the first surface it
--- missed; the Aura Designer's filter picker, its drag ghost and its buff popup were
--- the next three, all rendering at 100% beside a GUI at 70% (Krathe, 2026-08-10).
--- The list cannot work: it lives here, and the surfaces are created in five other
--- files by people who have no reason to come and edit this function.
---
--- So surfaces REGISTER THEMSELVES at creation, and this walks the registry. A new
--- UIParent-parented surface is scaled by the one line it adds to its own builder, in
--- the file where it is already looking.
---
--- ⚠ Anything parented INSIDE the GUI frame inherits the scale and must NOT register --
--- it would be scaled twice. This is only for surfaces that hang off UIParent.
---
--- ⚠ A full-screen click-catcher must NOT register either. Scaling a frame that is
--- SetAllPoints(UIParent) shrinks the area it actually covers, so the click-away stops
--- working near the screen edges. The filter picker's overlay is deliberately absent.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local PageBox = {
+    windowPad = 12,
+    navGap    = 8,
+    inset     = 8,
+    gutter    = GUI.Scroll.gutter,
+}
+GUI.PageBox = PageBox
+
+
+local SettingsBox = GUI.SettingsBox
+
+
+
+
+
+function GUI.PageChildWidth(contentWidth)
+    return (contentWidth or 0) - PageBox.inset - PageBox.gutter
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI.UsesTwoColumns()
+    local contentWidth = GUI.contentFrame and GUI.contentFrame:GetWidth() or 540
+    local childWidth = GUI.PageChildWidth(contentWidth)
+    return contentWidth >= (GUI.SettingsBox.minCol * 2 + GUI.SettingsBox.colGutter)
+       and (math.floor(contentWidth / 2) + GUI.SettingsBox.group) <= childWidth
+end
+
+
+
+
+
+
+
+function GUI.ColumnWidth()
+    local usable = GUI.PageUsableWidth(GUI.PageChildWidth(
+        GUI.contentFrame and GUI.contentFrame:GetWidth() or 0))
+    return math.max(math.floor((usable - GUI.SettingsBox.colGutter) / 2),
+                    GUI.SettingsBox.group)
+end
+
+function GUI.PageUsableWidth(childWidth)
+    return (childWidth or 0) - 2 * SettingsBox.colMargin
+end
+
+
+
+function GUI.Column2X(contentWidth)
+    return math.floor((contentWidth or 0) / 2)
+end
+
+
+
+
+
+
+
+function GUI.ColumnSplitX()
+    if not GUI.UsesTwoColumns() then return nil end
+    local contentWidth = GUI.contentFrame and GUI.contentFrame:GetWidth() or 540
+    local col1Right = SettingsBox.colMargin + GUI.ColumnWidth()
+    return (col1Right + GUI.Column2X(contentWidth)) / 2
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 GUI._scaledSurfaces = GUI._scaledSurfaces or {}
 
 function GUI:RegisterScaledSurface(f)
@@ -53,120 +158,786 @@ function GUI:RegisterScaledSurface(f)
         if existing == f then return end
     end
     GUI._scaledSurfaces[#GUI._scaledSurfaces + 1] = f
-    -- Seed immediately. These frames are built lazily, on first use, so one first
-    -- opened after the slider moved would otherwise never be told the scale at all --
-    -- which is the gap DFPopupFrame needed a hand-written seed of its own to cover.
+
+
+
     local ws = DF.GetWindowState and DF:GetWindowState()
     f:SetScale((ws and ws.scale) or 1)
 end
 
-local function ApplyGUIScale(frame, value)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function ApplyGUIScale(frame, value, keepPlace)
+    local cx, cy, ue
+    if frame and keepPlace and frame.GetCenter then
+        local fx, fy = frame:GetCenter()
+        ue = UIParent:GetEffectiveScale()
+        if fx and ue and ue > 0 then
+            local fe = frame:GetEffectiveScale()
+
+            cx, cy = fx * fe / ue, fy * fe / ue
+        end
+    end
     if frame then frame:SetScale(value) end
-    if DF.positionPanel then DF.positionPanel:SetScale(value) end
+    if cx then
+        local fe = frame:GetEffectiveScale()
+        local ux, uy = UIParent:GetCenter()
+        if fe and fe > 0 and ux then
+            frame:ClearAllPoints()
+            frame:SetPoint("CENTER", UIParent, "CENTER",
+                           (cx - ux) * ue / fe, (cy - uy) * ue / fe)
+        end
+    end
     if DF.TestPanel then DF.TestPanel:SetScale(value) end
     local popup = _G and _G.DFPopupFrame
     if popup then popup:SetScale(value) end
     for _, f in ipairs(GUI._scaledSurfaces) do
         f:SetScale(value)
     end
+    for _, fn in pairs(GUI._windowScaleListeners) do pcall(fn) end
+end
+
+
+
+
+
+
+GUI._windowScaleListeners = GUI._windowScaleListeners or setmetatable({}, { __mode = "k" })
+
+function GUI.PreviewUnscale()
+    local ws = DF.GetWindowState and DF:GetWindowState()
+    local s = tonumber(ws and ws.scale) or 1
+    return (s > 0) and (1 / s) or 1
+end
+
+function GUI.OnWindowScaleChanged(owner, fn)
+    if owner and fn then GUI._windowScaleListeners[owner] = fn end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function LayoutWidthFor(widget, usesTwoColumns, usableWidth)
+
+    local indentOffset = 0
+    if widget.indent then
+        indentOffset = type(widget.indent) == "number" and widget.indent * 20 or 20
+    end
+    if widget.layoutCol == "both" then
+        return usableWidth - indentOffset
+    elseif indentOffset > 0 then
+
+        return math.floor((usableWidth - SettingsBox.colGutter) / 2) - indentOffset
+    elseif widget.layoutColFill then
+        return usesTwoColumns and GUI.ColumnWidth() or usableWidth
+    end
+    return nil
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function PageRefreshStates(self)
+    if not self.children then return end
+    local db = DF.db[GUI.SelectedMode]
+    if not db then return end
+
+
+
+
+
+    local usesTwoColumns = GUI.UsesTwoColumns()
+    local contentWidth = GUI.contentFrame and GUI.contentFrame:GetWidth() or 540
+    local childWidth = GUI.PageChildWidth(contentWidth)
+
+
+
+
+
+
+
+    local usableWidth = GUI.PageUsableWidth(childWidth)
+
+
+    for _, widget in ipairs(self.children) do
+        if widget.isSettingsGroup then
+
+
+            local w = LayoutWidthFor(widget, usesTwoColumns, usableWidth)
+            if w then widget:SetWidth(SnapLen(widget, w)) end
+
+            widget:LayoutChildren()
+
+            widget:RefreshChildStates()
+        end
+    end
+    
+
+    for _, widget in ipairs(self.children) do
+
+
+        if widget.settingsGroup then
+
+        elseif widget.isSettingsGroup then
+
+            local shouldHide = false
+            
+
+            if widget.collapsibleSection and not widget.collapsibleSection.expanded then
+                shouldHide = true
+            end
+            
+
+            if not shouldHide and widget.hideOn then
+                shouldHide = widget.hideOn(db)
+            end
+            
+            if shouldHide then
+
+
+
+
+
+
+
+
+                local wasShown = widget:IsShown()
+                widget:Hide()
+                if wasShown and GUI.NotifyLayoutHidden then
+                    GUI:NotifyLayoutHidden(widget)
+                end
+            else
+                widget:Show()
+            end
+        else
+
+            if widget.disableOn then
+                local shouldDisable = widget.disableOn(db)
+                if widget.SetEnabled then
+                    widget:SetEnabled(not shouldDisable)
+                end
+            end
+            
+
+            local shouldHide = false
+            
+
+            if widget.collapsibleSection and not widget.collapsibleSection.expanded then
+                shouldHide = true
+            end
+            
+
+            if not shouldHide and widget.hideOn then
+                shouldHide = widget.hideOn(db)
+            end
+            
+            if shouldHide then
+
+
+
+                local wasShown = widget:IsShown()
+                widget:Hide()
+                if wasShown and GUI.NotifyLayoutHidden then
+                    GUI:NotifyLayoutHidden(widget)
+                end
+            else
+                widget:Show()
+
+                if widget.refreshContent then
+                    widget:refreshContent(db)
+                end
+            end
+        end
+    end
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local bannerOffset = 0
+    if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() then
+        bannerOffset = 50
+    end
+    
+
+    local x1, maxY = SettingsBox.colMargin, 0
+    local col2X = usesTwoColumns and GUI.Column2X(contentWidth) or x1
+
+
+
+    local y1, y2 = -5 - bannerOffset, -5 - bannerOffset
+    
+
+    for _, widget in ipairs(self.children) do
+        if widget.rightAlign and widget:IsShown() then
+            widget:ClearAllPoints()
+
+
+
+            widget:SetPoint("TOPRIGHT", self.child, "TOPRIGHT",
+                SnapLen(self.child, -10), SnapLen(self.child, -5 - bannerOffset))
+        end
+    end
+    
+
+
+
+
+
+
+
+
+    local RIGHT_ROW_PAD = 14
+    local rightRowH = 0
+    for _, widget in ipairs(self.children) do
+        if widget.rightAlign and widget:IsShown() then
+            rightRowH = math.max(rightRowH, widget:GetHeight() or 0)
+        end
+    end
+    if rightRowH > 0 then
+
+
+        local reserve = SnapLen(self.child, rightRowH + RIGHT_ROW_PAD)
+        y1 = y1 - reserve
+        y2 = y2 - reserve
+    end
+    
+    for _, widget in ipairs(self.children) do
+
+        if widget.settingsGroup then
+
+        elseif widget.rightAlign then
+
+        elseif widget.isSyncPoint then
+
+            local syncY = math.min(y1, y2)
+            y1 = syncY
+            y2 = syncY
+        elseif widget:IsShown() then
+
+            local h = widget.layoutHeight or 0
+            if widget.isSettingsGroup and widget.calculatedHeight then
+                h = widget.calculatedHeight
+            end
+            
+            widget:ClearAllPoints()
+
+
+            if widget.text and widget.SetHeight and h > 0 then
+                widget:SetHeight(h)
+            end
+            
+
+
+            local indentOffset = 0
+            if widget.indent then
+                if type(widget.indent) == "number" then
+                    indentOffset = widget.indent * 20
+                else
+                    indentOffset = 20
+                end
+            end
+            
+
+
+
+
+
+            local snapX = SnapLen(widget, x1 + indentOffset)
+
+            if widget.layoutCol == "both" then
+                local startY = math.min(y1, y2)
+                widget:SetPoint("TOPLEFT", snapX, SnapLen(widget, startY))
+                y1 = startY - h
+                y2 = startY - h
+            elseif widget.layoutCol == 2 and usesTwoColumns then
+                widget:SetPoint("TOPLEFT", SnapLen(widget, col2X + indentOffset),
+                                SnapLen(widget, y2))
+                y2 = y2 - h
+            else
+
+                widget:SetPoint("TOPLEFT", snapX, SnapLen(widget, y1))
+                y1 = y1 - h
+            end
+            local w = LayoutWidthFor(widget, usesTwoColumns, usableWidth)
+            if w then widget:SetWidth(SnapLen(widget, w)) end
+            
+            local currentBottom = math.min(y1, y2)
+            if math.abs(currentBottom) > maxY then maxY = math.abs(currentBottom) end
+        end
+    end
+    local contentH = maxY + 40 + bannerOffset
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local footer
+    for _, w in ipairs(self.children) do
+        if w.isPageFooter and w:IsShown() then footer = w break end
+    end
+
+
+
+
+
+
+    if footer then
+        local _, _, _, fx, fy = footer:GetPoint(1)
+        self._footerFit = { footer = footer, flowH = contentH, x = fx, y = fy,
+            x1 = x1, width = usableWidth }
+        if not self._footerFitHooked then
+            self._footerFitHooked = true
+            self:HookScript("OnSizeChanged", function(page) GUI.FitPageFooter(page) end)
+        end
+    else
+        self._footerFit = nil
+    end
+    self.child:SetHeight(contentH)
+    if footer then GUI.FitPageFooter(self) end
+
+
+
+
+
+    if self.child and GUI.contentFrame then
+        self.child:SetWidth(GUI.PageChildWidth(GUI.contentFrame:GetWidth()))
+    end
+end
+GUI.PageRefreshStates = PageRefreshStates
+
+
+
+
+
+
+
+
+local designerPreviewW, designerPreviewProbe
+function GUI.DesignerPreviewWidth()
+    if designerPreviewW then return designerPreviewW end
+    local probe = designerPreviewProbe
+    if not probe then
+        probe = UIParent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        probe:Hide()
+        designerPreviewProbe = probe
+    end
+    local need = 300
+    for _, row in ipairs({
+        { L["Click"],       L["an indicator on the frame to expand its settings"] },
+        { L["Drag"],        L["a placed indicator to reposition it on the frame"] },
+        { L["Right-click"], L["a placed indicator to remove it from the frame"] },
+    }) do
+        probe:SetText(row[1])
+        local badgeW = math.max((probe:GetStringWidth() or 0) + 10, 20)
+        probe:SetText(row[2])
+        local w = 8 + badgeW + 5 + math.ceil(probe:GetUnboundedStringWidth() or 0) + 8
+        if w > need then need = w end
+    end
+
+    if need > 300 then designerPreviewW = need end
+    return need
+end
+
+
+
+
+
+function GUI.PinChildToViewport(page)
+    if not page or page._childPinned then return end
+    page._childPinned = true
+    page:HookScript("OnSizeChanged", function(p)
+        if p.child then p.child:SetHeight(p:GetHeight()) end
+    end)
+end
+
+
+
+
+function GUI.FitPageFooter(page)
+    local fit = page and page._footerFit
+    if not (fit and page.child) then return end
+    local footer = fit.footer
+    local viewH = page:GetHeight() or 0
+    footer:ClearAllPoints()
+    if viewH > fit.flowH then
+        page.child:SetHeight(viewH)
+        footer:SetPoint("BOTTOMLEFT", page.child, "BOTTOMLEFT",
+            SnapLen(page.child, fit.x1), SnapLen(page.child, GUI.Space.footer))
+        footer:SetWidth(SnapLen(footer, fit.width))
+    else
+        page.child:SetHeight(fit.flowH)
+        footer:SetPoint("TOPLEFT", fit.x or 0, fit.y or 0)
+    end
 end
 
 function DF:CreateGUI()
     if DF.GUIFrame then return end
     
-    -- Default and saved sizes
-    local defaultWidth, defaultHeight = 760, 520
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local defaultWidth  = GUI.WindowDefaults.width
+    local defaultHeight = GUI.WindowDefaults.height
     local minWidth, minHeight = 520, 400
     local maxWidth, maxHeight = 1200, 900
     
-    -- Load saved position and size. Account-wide, NOT per-profile: see
-    -- DF:GetWindowState in Core/Profile.lua for why it must not follow profiles.
+
+
     local guiDb = DF:GetWindowState()
     local savedScale = guiDb.scale or 1.0
     local savedWidth = guiDb.width or defaultWidth
     local savedHeight = guiDb.height or defaultHeight
     
-    -- Main frame (matching old addon approach - no BackdropTemplate in CreateFrame)
+
     local frame = CreateFrame("Frame", "DandersFramesGUI", UIParent)
     frame:SetSize(savedWidth, savedHeight)
-    -- Restore saved position, or default to center
+
+
+
+
+
+
+
+
+
+
+
+
+
+    frame:SetClampedToScreen(true)
+
     if guiDb.point and guiDb.x then
         frame:SetPoint(guiDb.point, UIParent, guiDb.relPoint or "CENTER", guiDb.x, guiDb.y)
     else
         frame:SetPoint("CENTER")
     end
-    frame:SetFrameStrata("DIALOG")  -- Match old addon
-    frame:SetToplevel(true)         -- Match old addon
+    frame:SetFrameStrata("DIALOG")
+    frame:SetToplevel(true)
     frame:SetMovable(true)
     frame:SetResizable(true)
     frame:SetResizeBounds(minWidth, minHeight, maxWidth, maxHeight)
     frame:EnableMouse(true)
     ApplyGUIScale(frame, savedScale)
-    -- Note: Dragging is handled by titleBar, not main frame
-    CreatePanelBackdrop(frame)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local SURFACE = GUI:GetSurfaceStyle()
+    if SURFACE then
+        GUI:ApplyRoundedChrome(frame, {
+            radius      = SURFACE.radius,
+            borderWidth = SURFACE.borderWidth,
+            fill        = { C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b,
+                            C_BACKGROUND.a or 0.95 },
+            border      = { 0, 0, 0, 1 },
+        })
+    else
+        CreatePanelBackdrop(frame)
+    end
     frame:Hide()
     DF.GUIFrame = frame
-    
-    -- Allow closing with Escape key
-    tinsert(UISpecialFrames, "DandersFramesGUI")
-    
-    -- Exit profile editing when GUI is closed
-    frame:SetScript("OnHide", function()
-        local AutoProfilesUI = DF.AutoProfilesUI
-        if AutoProfilesUI and AutoProfilesUI:IsEditing() then
-            AutoProfilesUI:ExitEditing(true)  -- Skip UI updates since GUI is closing
+    GUI:AddFontRoot(frame)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    frame:HookScript("OnShow", function(f)
+        if GUI.AdoptPage and GUI.Pages and GUI.CurrentPageName then
+            GUI:AdoptPage(GUI.Pages[GUI.CurrentPageName])
         end
+        GUI.Fx.FadeIn(f, 0.3)
     end)
     
-    -- Title bar (handles dragging like old addon)
-    -- Uses FULLSCREEN_DIALOG strata so it stays above dropdown menus and popups,
-    -- allowing the window to be dragged even when settings panels are open.
-    local titleBar = CreateFrame("Frame", nil, frame)
-    titleBar:SetHeight(30)
-    titleBar:SetPoint("TOPLEFT", 0, 0)
-    titleBar:SetPoint("TOPRIGHT", -30, 0)
-    titleBar:EnableMouse(true)
-    titleBar:RegisterForDrag("LeftButton")
-    titleBar:SetScript("OnDragStart", function() frame:StartMoving() end)
-    titleBar:SetScript("OnDragStop", function()
+
+    tinsert(UISpecialFrames, "DandersFramesGUI")
+    
+
+    frame:SetScript("OnHide", function()
+        local AutoProfilesUI = DF.AutoProfilesUI
+
+
+        if AutoProfilesUI and AutoProfilesUI:IsEditing() and not DF._guiHiddenForMoverSession then
+            AutoProfilesUI:ExitEditing(true)
+
+
+
+
+            if GUI.InvalidateAllPages then GUI:InvalidateAllPages() end
+        end
+
+
+
+
+
+
+
+        if GUI.CloseAllPopoutRows then GUI:CloseAllPopoutRows("windowClosed") end
+
+
+
+
+
+
+        if GUI.ScalePopout and not GUI.ScalePopout.closed then
+            GUI.ScalePopout:Close("windowClosed")
+        end
+
+
+
+
+
+
+        if GUI.ParkPage and GUI.Pages and GUI.CurrentPageName then
+            GUI:ParkPage(GUI.Pages[GUI.CurrentPageName])
+        end
+
+
+
+        if GUI._pageCover then GUI._pageCover:Hide() end
+    end)
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function SaveWindowPos()
         frame:StopMovingOrSizing()
-        -- Save position so it persists across sessions
+
         local point, _, relPoint, x, y = frame:GetPoint()
         local ws = DF:GetWindowState()
         ws.point, ws.relPoint, ws.x, ws.y = point, relPoint, x, y
-    end)
+    end
+
+    local titleBar = CreateFrame("Frame", nil, frame)
+    titleBar:SetHeight(30)
+    titleBar:SetPoint("TOPLEFT", 0, 0)
+
+
+
+    titleBar:SetPoint("TOPRIGHT", 0, 0)
+    titleBar:EnableMouse(true)
+    titleBar:RegisterForDrag("LeftButton")
+    titleBar:SetScript("OnDragStart", function() frame:StartMoving() end)
+    titleBar:SetScript("OnDragStop", SaveWindowPos)
     titleBar:SetFrameStrata("FULLSCREEN_DIALOG")
     titleBar:SetFrameLevel(200)
-    
+    GUI.HeaderDeck1 = titleBar
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local titleFill = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    titleFill:SetPoint("TOPLEFT", titleBar, "TOPLEFT", 0, 0)
+    titleFill:SetPoint("BOTTOMRIGHT", titleBar, "BOTTOMRIGHT", 0, 0)
+    titleFill:SetColorTexture(C_PANEL.r, C_PANEL.g, C_PANEL.b, GUI.PopoutTitle.fill)
+    GUI.HeaderDeck1Fill = titleFill
+
+    local titleSep = frame:CreateTexture(nil, "ARTWORK", nil, 2)
+    titleSep:SetPoint("BOTTOMLEFT", titleBar, "BOTTOMLEFT", 0, 0)
+    titleSep:SetPoint("BOTTOMRIGHT", titleBar, "BOTTOMRIGHT", 0, 0)
+    titleSep:SetHeight(1)
+    titleSep:SetColorTexture(C_BORDER.r, C_BORDER.g, C_BORDER.b, GUI.PopoutTitle.sepAlpha)
+    GUI.HeaderDeck1Sep = titleSep
+
+    if SURFACE then
+        titleFill:Hide()
+        GUI:ApplyRoundedStrip(frame, titleBar, SURFACE.radius,
+            { C_PANEL.r, C_PANEL.g, C_PANEL.b, GUI.PopoutTitle.fill })
+    end
+
+
+
+
+
+
     local title = titleBar:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     title:SetPoint("LEFT", 12, 0)
+    title:SetText("DandersFrames")
+    GUI.HeaderProductLabel = title
     local versionStr = DF.VERSION or "Unknown"
     local channelTags = { alpha = " |cffff8800alpha|r", beta = " |cffff8800beta|r" }
     local channelTag = channelTags[DF.RELEASE_CHANNEL] or ""
-    title:SetText("DandersFrames " .. versionStr .. channelTag)
+    local versionTag = titleBar:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+    versionTag:SetPoint("LEFT", title, "RIGHT", 6, 0)
+    versionTag:SetText(versionStr .. channelTag)
+    versionTag:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     local c = GetThemeColor()
     title:SetTextColor(c.r, c.g, c.b)
     title.UpdateTheme = function()
         local nc = GetThemeColor()
         title:SetTextColor(nc.r, nc.g, nc.b)
     end
-    
-    -- Close button with icon
-    local closeBtn = GUI:CreateCloseButton(frame, { size = 20, onClick = function() frame:Hide() end })
-    closeBtn:SetPoint("TOPRIGHT", -8, -5)
+
+
+    local closeBtn = GUI:CreateCloseButton(frame, { size = 20, onClick = function()
+
+
+        GUI.Fx.FadeOut(frame, 0.25, function() frame:Hide() end)
+    end })
+
+
+
+    closeBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -5)
     closeBtn:SetFrameStrata("FULLSCREEN_DIALOG")
     closeBtn:SetFrameLevel(210)
 
-    -- Info button (changelog)
+
     local infoBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    infoBtn:SetPoint("TOPRIGHT", -32, -5)
+    infoBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -32, -5)
     infoBtn:SetFrameStrata("FULLSCREEN_DIALOG")
     infoBtn:SetFrameLevel(210)
-    -- Icon-only changelog button via the shared styler (backdrop + hover); the hook
-    -- brightens the icon to the theme colour on hover.
+
+
     GUI:StyleButton(infoBtn, {
         width = 20, height = 20,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\notes", size = 16, color = C_TEXT_DIM },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\notes.png", size = 16, color = C_TEXT_DIM },
     })
     infoBtn:HookScript("OnEnter", function(self)
         local tc = GetThemeColor()
@@ -176,7 +947,117 @@ function DF:CreateGUI()
         self.Icon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     end)
 
-    -- Changelog overlay (covers full content area below title bar)
+
+
+
+
+
+
+
+
+
+
+
+    GUI:InsetTitleButton(closeBtn, SURFACE and SURFACE.radius or nil)
+    GUI:InsetTitleButton(infoBtn,  SURFACE and SURFACE.radius or nil)
+
+
+
+
+
+
+
+
+
+
+
+
+    local OpenScalePopout
+    local scaleBtn = GUI:CreateGlyphButton(frame, {
+        texture  = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\open_in_full.png",
+        width = 20, height = 20, iconSize = 15,
+        color    = C_TEXT_DIM,
+        tooltip  = { title = L["Scale"], lines = { L["Scale the settings window."] } },
+        onClick  = function() OpenScalePopout() end,
+    })
+    scaleBtn:SetPoint("TOPRIGHT", infoBtn, "TOPLEFT", -4, 0)
+    scaleBtn:SetFrameStrata("FULLSCREEN_DIALOG")
+    scaleBtn:SetFrameLevel(210)
+    GUI.ScaleButton = scaleBtn
+
+
+
+
+
+
+
+
+
+
+
+    local function BuildProfileOptions()
+        local order = {}
+        local options = { _order = order }
+        for _, name in ipairs(DF:GetProfiles()) do
+            order[#order + 1] = name
+            options[name] = { value = name, text = name }
+        end
+        return options
+    end
+    local profileChip = GUI:CreateDropdown(
+        titleBar, "", BuildProfileOptions(),
+        nil, nil, nil,
+        function() return DF:GetCurrentProfile() end,
+        function(name)
+            if name == DF:GetCurrentProfile() then return end
+            DF:SetProfile(name)
+
+            if GUI.RefreshCurrentPageAfterFullRefresh then GUI.RefreshCurrentPageAfterFullRefresh() end
+        end,
+        { inline = true, optionsFunc = BuildProfileOptions, menuAlign = "RIGHT" }
+    )
+    profileChip:SetSize(126, 20)
+    profileChip:SetPoint("TOPRIGHT", scaleBtn, "TOPLEFT", -8, 0)
+    profileChip.openerTooltip = { title = L["Quick Switch Profile"] }
+    GUI.ProfileChip = profileChip
+
+
+
+
+
+
+    local profileOverrideStar = GUI:CreateOverrideMarker(titleBar, 12)
+    profileOverrideStar:SetPoint("RIGHT", profileChip, "LEFT", -2, 0)
+    profileOverrideStar.tooltipText = L["Set by the active auto layout"]
+
+
+
+
+    local function UpdateProfileChip()
+
+
+
+
+
+        if profileChip.UpdateText then profileChip:UpdateText() end
+        local AP = DF.AutoProfilesUI
+        local layout = AP and AP.IsLayoutActive and AP:IsLayoutActive()
+            and AP.GetActiveLayoutName and AP:GetActiveLayoutName()
+        if layout then
+            profileOverrideStar.tooltipSubText = format(L["Layout: %s"], layout)
+        end
+        GUI:ShowLayoutOverrideMarker(profileOverrideStar, layout)
+    end
+    GUI.UpdateProfileChip = UpdateProfileChip
+
+
+
+
+    versionTag:SetPoint("RIGHT", profileOverrideStar, "LEFT", -8, 0)
+    versionTag:SetJustifyH("LEFT")
+    versionTag:SetWordWrap(false)
+
+
     local changelogOverlay = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     changelogOverlay:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -30)
     changelogOverlay:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
@@ -186,7 +1067,7 @@ function DF:CreateGUI()
     changelogOverlay:Hide()
     GUI.changelogOverlay = changelogOverlay
 
-    -- Header bar within the overlay
+
     local changelogHeader = CreateFrame("Frame", nil, changelogOverlay)
     changelogHeader:SetPoint("TOPLEFT", 8, -8)
     changelogHeader:SetPoint("TOPRIGHT", -8, -8)
@@ -202,29 +1083,26 @@ function DF:CreateGUI()
     GUI:StyleButton(backBtn, { width = 60, height = 22, text = L["Close"] })
     backBtn:SetScript("OnClick", function() changelogOverlay:Hide() end)
 
-    -- =========================================================================
-    -- CHANGELOG — RENDERED, NOT DUMPED
-    -- =========================================================================
-    -- ★ This used to be one EditBox holding the whole markdown as colour-coded
-    -- text: every release, every section, every entry at the same size and
-    -- weight — a wall. It now renders the same CHANGELOG.md structure as typed
-    -- pieces (the shape EllesmereUI's patch-notes page uses, reached from the
-    -- same complaint): a version title with a hairline underline, caps section
-    -- labels, feature CARDS (category as the accent-coloured title, wrapping
-    -- body, faint panel behind, 2px accent line on top) and compact fix ROWS
-    -- (accent bullet, category chip, wrapping dim body). Hierarchy comes from
-    -- size and alpha, and from actual space between things.
-    --
-    -- The data pipeline is untouched: DF.CHANGELOG_TEXT is still the generated
-    -- markdown, parsed here into version → section → entry. Only the newest
-    -- releases render up front (frames cost more than a text box); "Show older
-    -- releases" appends the next batch. All pieces are pooled so reopening or
-    -- resizing rebuilds without leaking frames.
-    -- =========================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local CL_INITIAL_VERSIONS = 5
     local CL_BATCH_VERSIONS   = 5
 
-    -- Parse the markdown into { {version, sections = { {name, entries = { {category, text, author} } } } } }.
+
     local function ParseChangelog(text)
         local versions = {}
         if not text or text == "" then return versions end
@@ -249,9 +1127,9 @@ function DF:CreateGUI()
                         end
                         local category, rest = body:match("^%(([^%)]+)%)%s*(.*)$")
                         if not category then category, rest = nil, body end
-                        -- ⚠ gsub returns (string, COUNT): capture the author from the
-                        -- match, and let the count fall into a throwaway — an earlier
-                        -- cut assigned the count to `author` and every row ended in "1".
+
+
+
                         local author = rest:match("%(by%s+([^%)]+)%)%s*$")
                         rest = rest:gsub("%s*%(by%s+[^%)]+%)%s*$", "")
                         sec.entries[#sec.entries + 1] = { category = category, text = rest, author = author }
@@ -262,14 +1140,14 @@ function DF:CreateGUI()
         return versions
     end
 
-    -- ★ DEEP LINKS. A feature card whose category names a settings page is a
-    -- button: click closes the changelog and lands on that page (EUI's rule —
-    -- no target, no click, mouse off so nothing invites a dead click). Keys are
-    -- the changelog's own "(Category)" tags, normalised to lowercase alnum, so
-    -- "Click-Casting" / "Click Casting" / "click casting" all resolve. Targets
-    -- are either a sub-tab id (party/raid mode) or the "clicks" mode.
-    -- ⚠ Not every category has a page (Test Mode is a toolbar button; Debug
-    -- has a console tab): those cards stay static, on purpose.
+
+
+
+
+
+
+
+
     local CL_NAV = {
         auradesigner = "auras_auradesigner",
         auras = "auras_buffs", buffs = "auras_buffs", buffbar = "auras_buffs",
@@ -310,15 +1188,15 @@ function DF:CreateGUI()
             if GUI.ClicksButton then GUI.ClicksButton:Click() end
             return
         end
-        -- Sub-tabs live under the party/raid modes; from Clicks, step back to
-        -- Party first (the toolbar button owns that transition and its cleanup).
+
+
         if GUI.SelectedMode == "clicks" and GUI.PartyButton then GUI.PartyButton:Click() end
         C_Timer.After(0, function()
             if GUI.LinkToSetting then GUI:LinkToSetting({ page = target, flash = false }) end
         end)
     end
 
-    -- Scroll surface. ScrollFrameTemplate + the themed pill, like every list.
+
     local clScroll = CreateFrame("ScrollFrame", nil, changelogOverlay, "ScrollFrameTemplate")
     clScroll:SetPoint("TOPLEFT", 8, -38)
     clScroll:SetPoint("BOTTOMRIGHT", -26, 8)
@@ -327,8 +1205,8 @@ function DF:CreateGUI()
     clChild:SetWidth(100)
     clScroll:SetScrollChild(clChild)
 
-    -- Pools. Kinds: "fs" (FontString), "tex" (Texture), "card" (backdrop frame),
-    -- "sep" (separator frame). Everything is parented to clChild.
+
+
     local clPool, clUsed = {}, {}
     local function acquire(kind)
         local p = clPool[kind]; if not p then p = {}; clPool[kind] = p end
@@ -340,16 +1218,16 @@ function DF:CreateGUI()
             elseif kind == "tex" then
                 obj = clChild:CreateTexture(nil, "ARTWORK")
             elseif kind == "card" then
-                -- ★ A FEATURE CALLOUT, not a card. No box, no fill, no grid: DF's own
-                -- note/banner idiom — a left accent RAIL with a STAR at its head (the
-                -- changelog's "new feature" glyph; fixes get a dot), title line, wrapping
-                -- body, and a CHEVRON at the title's right edge only when the feature
-                -- links to a settings page (the "go here" affordance the panel already
-                -- uses). Rail colour says clickable: theme when linked, dim when not.
-                -- A Button so a linked callout is one click; static ones mouse off.
+
+
+
+
+
+
+
                 obj = CreateFrame("Button", nil, clChild)
-                -- Faint fill so the callout reads as a surface you can press — no
-                -- border and no top accent (the rail is the accent). Hover lifts it.
+
+
                 obj.fill = obj:CreateTexture(nil, "BACKGROUND")
                 obj.fill:SetAllPoints()
                 obj.fill:SetColorTexture(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 0.35)
@@ -360,10 +1238,10 @@ function DF:CreateGUI()
                 obj.star = obj:CreateTexture(nil, "OVERLAY")
                 obj.star:SetSize(14, 14)
                 obj.star:SetPoint("TOPLEFT", 10, -9)
-                obj.star:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\star")
+                obj.star:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\star.png")
                 obj.chev = obj:CreateTexture(nil, "OVERLAY")
                 obj.chev:SetSize(14, 14)
-                obj.chev:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+                obj.chev:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
                 obj.title = obj:CreateFontString(nil, "OVERLAY")
                 obj.body  = obj:CreateFontString(nil, "OVERLAY")
                 obj.by    = obj:CreateFontString(nil, "OVERLAY")
@@ -387,9 +1265,9 @@ function DF:CreateGUI()
             elseif kind == "sep" then
                 obj = GUI:CreateSeparator(clChild, { width = 100, alpha = 0.10 })
             elseif kind == "band" then
-                -- Version band: a full-width theme-tinted strip with a 2px theme line
-                -- under it. THE patch divider — a hairline under a title was not
-                -- enough once sections got real headings of their own.
+
+
+
                 obj = CreateFrame("Frame", nil, clChild)
                 obj.fill = obj:CreateTexture(nil, "BACKGROUND")
                 obj.fill:SetAllPoints()
@@ -404,8 +1282,8 @@ function DF:CreateGUI()
             p[u] = obj
         end
         obj:ClearAllPoints()
-        -- A pooled FontString carries its last role's width and leading; reset
-        -- so a title reused from a row does not inherit a wrap width or spacing.
+
+
         if kind == "fs" then obj:SetWidth(0); obj:SetHeight(0); obj:SetSpacing(0) end
         obj:Show()
         return obj
@@ -417,7 +1295,7 @@ function DF:CreateGUI()
         end
     end
 
-    -- Section names come from CHANGELOG.md headings; translate when a key exists.
+
     local function sectionLabel(name)
         local key = name and L[name]
         return (type(key) == "string" and key ~= name and key) or name or ""
@@ -451,8 +1329,8 @@ function DF:CreateGUI()
 
         for vi = 1, math.min(#clParsed, clShown) do
             local ver = clParsed[vi]
-            -- Version band: the patch divider. Extra air above every band but the first
-            -- so a release starts with an unmistakable break, not a title in the flow.
+
+
             if vi > 1 then y = y - 18 end
             local band = acquire("band")
             local bandH = vi == 1 and 34 or 30
@@ -467,9 +1345,9 @@ function DF:CreateGUI()
 
             for _, sec in ipairs(ver.sections) do
                 if #sec.entries > 0 then
-                    -- Section title: a real heading (13px, full text colour) with its own
-                    -- hairline underneath, so New Features / Bug Fixes / Improvements read
-                    -- as three blocks rather than one grey caption in a wall of rows.
+
+
+
                     if sec.name ~= "" then
                         local lab = acquire("fs")
                         GUI:SetSettingsFont(lab, 13, "")
@@ -484,9 +1362,9 @@ function DF:CreateGUI()
                     end
                     local isFeatures = sec.name:lower():find("feature", 1, true) ~= nil
                     if isFeatures then
-                        -- FEATURE CALLOUTS, one per row, full width. See the pool
-                        -- constructor for the shape; this only lays out and measures.
-                        local RAIL_X = 32   -- text starts right of rail + star, inside the fill
+
+
+                        local RAIL_X = 32
                         local TOP_PAD, BOT_PAD = 9, 9
                         local dimRail = { r = C_TEXT_DIM.r, g = C_TEXT_DIM.g, b = C_TEXT_DIM.b }
                         for _, e in ipairs(sec.entries) do
@@ -501,7 +1379,7 @@ function DF:CreateGUI()
                             co.fill:SetColorTexture(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 0.35)
                             co.rail:SetColorTexture(rc.r, rc.g, rc.b, target and 0.7 or 0.45)
                             co.star:SetVertexColor(tc.r, tc.g, tc.b, 0.95)
-                            -- Title line: category in small caps; chevron only when linked.
+
                             GUI:SetSettingsFont(co.title, 11, "")
                             co.title:ClearAllPoints()
                             co.title:SetPoint("TOPLEFT", RAIL_X, -TOP_PAD)
@@ -514,12 +1392,12 @@ function DF:CreateGUI()
                             co.chev:SetPoint("TOPRIGHT", -8, -TOP_PAD + 1)
                             co.chev:SetVertexColor(rc.r, rc.g, rc.b, 0.6)
                             co.chev:SetShown(target ~= nil)
-                            -- ☠ EXPLICIT WIDTH, NOT AN ANCHOR-DERIVED ONE. Wrapped height is
-                            -- only measurable once the FontString knows its width, and a
-                            -- two-anchor width is not guaranteed resolved in the frame that
-                            -- set it — measured that way the rows came back one line tall
-                            -- and every entry overlapped the next. A set width wraps
-                            -- deterministically, so the callout always grows to fit.
+
+
+
+
+
+
                             GUI:SetSettingsFont(co.body, 11, "")
                             co.body:ClearAllPoints()
                             co.body:SetPoint("TOPLEFT", co.title, "BOTTOMLEFT", 0, -5)
@@ -533,7 +1411,7 @@ function DF:CreateGUI()
                                 C_TEXT_DIM.r * 255, C_TEXT_DIM.g * 255, C_TEXT_DIM.b * 255, e.author) or ""
                             co.body:SetText(e.text .. by)
                             co.body:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b, 0.82)
-                            co.by:Hide()   -- byline rides the body's tail now
+                            co.by:Hide()
                             local bh = math.ceil(co.body:GetStringHeight() or 14)
                             local h = TOP_PAD + 14 + 5 + bh + BOT_PAD
                             co:SetHeight(h)
@@ -541,14 +1419,11 @@ function DF:CreateGUI()
                         end
                         y = y - 4
                     else
-                        -- ROWS, GROUPED BY CATEGORY. The tag used to sit inline at the
-                        -- start of every sentence, so "Bars" appeared six times in a row
-                        -- and each line began with a coloured word the eye had to parse
-                        -- past. Now: a stable sort by category (authored order kept within
-                        -- one), ONE small caps sub-heading per category, and plain
-                        -- wrapping bullets under it with a little leading. Same scan-
-                        -- ability a category column would give, without spending a fixed
-                        -- column's width on every row.
+
+
+
+
+
                         local ordered = {}
                         for i, e in ipairs(sec.entries) do ordered[i] = { e = e, i = i } end
                         table.sort(ordered, function(a, b)
@@ -563,7 +1438,7 @@ function DF:CreateGUI()
                             local e = o.e
                             local cat = e.category
                             if cat ~= lastCat then
-                                if lastCat ~= false then y = y - 6 end   -- gap between groups
+                                if lastCat ~= false then y = y - 6 end
                                 lastCat = cat
                                 if cat then
                                     local sub = acquire("fs")
@@ -584,12 +1459,12 @@ function DF:CreateGUI()
                             local fs = acquire("fs")
                             GUI:SetSettingsFont(fs, 11, "")
                             fs:SetPoint("TOPLEFT", PAD + 20, y)
-                            fs:SetWidth(innerW - 20)   -- explicit: see the card body note
+                            fs:SetWidth(innerW - 20)
                             fs:SetJustifyH("LEFT")
                             fs:SetJustifyV("TOP")
                             fs:SetWordWrap(true)
                             fs:SetNonSpaceWrap(false)
-                            fs:SetSpacing(2)           -- leading: a wrapped entry is a paragraph, not a block
+                            fs:SetSpacing(2)
                             local by = e.author and format("  |cff%s%s|r", dimHex, e.author) or ""
                             fs:SetText(e.text .. by)
                             fs:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b, 0.75)
@@ -603,7 +1478,7 @@ function DF:CreateGUI()
             y = y - 14
         end
 
-        -- "Show older releases" — appends the next batch; hidden once everything is out.
+
         if #clParsed > clShown then
             if not clMoreBtn then
                 clMoreBtn = CreateFrame("Button", nil, clChild, "BackdropTemplate")
@@ -625,15 +1500,15 @@ function DF:CreateGUI()
         clScroll:SetVerticalScroll(0)
     end
 
-    -- ONE opener for both the info button and the first-open-after-update path.
+
     function GUI:ShowChangelog()
         clShown = CL_INITIAL_VERSIONS
-        -- Show FIRST, then build: the scroll frame's width is what every wrap
-        -- measures against, and it is only trustworthy once the overlay is laid out.
+
+
         changelogOverlay:Show()
         BuildChangelog()
     end
-    -- A resize while the overlay is open changes every wrap; rebuild at the new width.
+
     changelogOverlay:SetScript("OnSizeChanged", function()
         if changelogOverlay:IsShown() and clBuiltWidth
             and math.abs(math.floor(clScroll:GetWidth()) - clBuiltWidth) >= 2 then
@@ -649,107 +1524,411 @@ function DF:CreateGUI()
         end
     end)
 
-    -- =========================================================================
-    -- RESIZE HANDLE (bottom-right corner)
-    -- =========================================================================
+
+
+
     local resizeHandle = CreateFrame("Button", nil, frame)
     resizeHandle:SetSize(16, 16)
     resizeHandle:SetPoint("BOTTOMRIGHT", -2, 2)
     resizeHandle:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
     resizeHandle:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
     resizeHandle:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+
+
+
+    local lastW, lastH
+    local function InnerTracks(cardW)
+        local min = GUI.SectionTwoTrackMin
+        local pad = GUI.SectionCard and GUI.SectionCard.pad or 12
+        if not min then return 1 end
+        return ((cardW or 0) - 2 * pad >= min) and 2 or 1
+    end
+
+
+
+
+
+
+
+    local splitGuide, splitLine
+
+
+
+
+
+
+    local function PageUsesColumn2()
+        local page = GUI.CurrentPageName and GUI.Pages and GUI.Pages[GUI.CurrentPageName]
+        if not (page and page.children) then return false end
+        for _, widget in ipairs(page.children) do
+            if widget.layoutCol == 2 and not widget.rightAlign
+               and not widget.settingsGroup and widget:IsShown() then
+                local h = widget.layoutHeight or 0
+                if widget.isSettingsGroup and widget.calculatedHeight then
+                    h = widget.calculatedHeight
+                end
+                if h > 0 then return true end
+            end
+        end
+        return false
+    end
+    local function UpdateSplitGuide()
+        local content = GUI.contentFrame
+
+        local x = content and GUI.SelectedMode ~= "clicks" and GUI.ColumnSplitX
+                  and PageUsesColumn2() and GUI.ColumnSplitX() or nil
+        if not x then
+            if splitGuide then splitGuide:Hide() end
+            return
+        end
+        if not splitGuide then
+            splitGuide = CreateFrame("Frame", nil, content)
+            splitGuide:EnableMouse(false)
+            splitGuide:SetAllPoints(content)
+            splitLine = splitGuide:CreateTexture(nil, "OVERLAY")
+        end
+
+        splitGuide:SetFrameLevel(content:GetFrameLevel() + 100)
+        local c = GetThemeColor()
+        splitLine:SetColorTexture(c.r, c.g, c.b, 0.35)
+
+
+        local ppu = GUI._priv.PixelsPerUnit and GUI._priv.PixelsPerUnit(splitGuide)
+        local lineW = (ppu and ppu > 0) and (1 / ppu) or 1
+        local inset = SnapLen(content, PageBox.inset) or PageBox.inset
+        local left = SnapLen(splitGuide, inset + x - lineW / 2)
+        splitLine:ClearAllPoints()
+        splitLine:SetPoint("TOPLEFT", content, "TOPLEFT", left, -inset)
+        splitLine:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", left, inset)
+        splitLine:SetWidth(lineW)
+        splitGuide:Show()
+    end
+    local function HideSplitGuide()
+        if splitGuide then splitGuide:Hide() end
+    end
+
+    local function ShowSizeReadout(owner)
+        local w, h = math.floor(frame:GetWidth() + 0.5), math.floor(frame:GetHeight() + 0.5)
+        if w == lastW and h == lastH then return end
+        lastW, lastH = w, h
+
+        UpdateSplitGuide()
+        local cols = GUI.UsesTwoColumns and GUI.UsesTwoColumns() and 2 or 1
+
+        local half = GUI.ColumnWidth and GUI.ColumnWidth() or 0
+        local colW = (cols == 2) and half or (2 * half + (GUI.SettingsBox and GUI.SettingsBox.colGutter or 0))
+        GUI:ShowTooltip(owner, {
+            title = format("%d × %d", w, h),
+            anchor = "ANCHOR_TOPLEFT",
+            lines = {
+                format("%s: %d · %d px", L["Columns"], cols, math.floor(colW)),
+
+
+                format(L["Inside cards: %d per row"], InnerTracks(colW)),
+            },
+        })
+    end
     resizeHandle:SetScript("OnMouseDown", function(self, button)
         if button == "LeftButton" then
             frame:StartSizing("BOTTOMRIGHT")
+            lastW, lastH = nil, nil
+            self:SetScript("OnUpdate", ShowSizeReadout)
         end
     end)
+
+
+    resizeHandle:HookScript("OnHide", HideSplitGuide)
     resizeHandle:SetScript("OnMouseUp", function(self, button)
+        self:SetScript("OnUpdate", nil)
+        HideSplitGuide()
+        GUI:HideTooltip()
         frame:StopMovingOrSizing()
-        -- Save new size
         local ws = DF:GetWindowState()
         ws.width, ws.height = frame:GetWidth(), frame:GetHeight()
-        -- Update content layout
+
         if GUI.SelectedMode == "clicks" then
-            -- Refresh click casting UI on resize (skip scroll reset)
+
             if DF.ClickCast and DF.ClickCast.RefreshSpellGrid then
                 DF.ClickCast:RefreshSpellGrid(true)
             end
-        elseif GUI.RefreshCurrentPage then
-            GUI:RefreshCurrentPage()
+        elseif GUI.RelayoutCurrentPage then
+
+
+
+            GUI.RelayoutCurrentPage()
         end
     end)
     
-    -- Party/Raid mode toggle buttons
-    local btnParty = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    -- Head of the toolbar chain (Party <- Raid <- Clicks <- Test <- Unlock), so
-    -- this offset is what every button along it inherits.
-    btnParty:SetPoint("TOPLEFT", SnapLen(frame, 12), SnapLen(frame, -32))
-    -- Shared underline-tab style; SetActive (in UpdateThemeColors) drives it.
-    GUI:StyleButton(btnParty, { tab = true, text = L["PARTY"], accent = C_ACCENT, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.PartyButton = btnParty  -- Store for external access
-    
-    local btnRaid = CreateFrame("Button", nil, frame, "BackdropTemplate")
+
+
+
+
+
+
+
+
+
+
+
+
+    local deck2 = CreateFrame("Frame", nil, frame)
+    deck2:SetPoint("TOPLEFT", 0, -30)
+    deck2:SetPoint("TOPRIGHT", 0, -30)
+    deck2:SetHeight(30)
+    deck2:EnableMouse(true)
+    deck2:RegisterForDrag("LeftButton")
+    deck2:SetScript("OnDragStart", function() frame:StartMoving() end)
+    deck2:SetScript("OnDragStop", SaveWindowPos)
+    deck2:SetFrameLevel(frame:GetFrameLevel() + 1)
+    GUI.HeaderDeck2 = deck2
+
+
+    local btnGlobal = CreateFrame("Button", nil, deck2, "BackdropTemplate")
+
+
+
+    btnGlobal:SetPoint("LEFT", deck2, "LEFT", SnapLen(btnGlobal, 12), 1)
+
+
+
+
+    GUI:StyleButton(btnGlobal, { tab = true, tabStripe = false, text = L["GLOBAL"], accent = C_GLOBAL, width = 70, height = 24, font = "DFFontHighlight" })
+    GUI.GlobalButton = btnGlobal
+
+    local btnParty = CreateFrame("Button", nil, deck2, "BackdropTemplate")
+    btnParty:SetPoint("LEFT", btnGlobal, "RIGHT", SnapLen(btnParty, 4), 0)
+    GUI:StyleButton(btnParty, { tab = true, tabStripe = false, text = L["PARTY"], accent = C_ACCENT, width = 70, height = 24, font = "DFFontHighlight" })
+    GUI.PartyButton = btnParty
+
+    local btnRaid = CreateFrame("Button", nil, deck2, "BackdropTemplate")
     btnRaid:SetPoint("LEFT", btnParty, "RIGHT", SnapLen(btnRaid, 4), 0)
-    GUI:StyleButton(btnRaid, { tab = true, text = L["RAID"], accent = C_RAID, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.RaidButton = btnRaid  -- Store for external access
-    
-    -- Click Casting tab button
-    local btnClicks = CreateFrame("Button", nil, frame, "BackdropTemplate")
+    GUI:StyleButton(btnRaid, { tab = true, tabStripe = false, text = L["RAID"], accent = C_RAID, width = 70, height = 24, font = "DFFontHighlight" })
+    GUI.RaidButton = btnRaid
+
+
+    local btnClicks = CreateFrame("Button", nil, deck2, "BackdropTemplate")
     btnClicks:SetPoint("LEFT", btnRaid, "RIGHT", SnapLen(btnClicks, 4), 0)
-    GUI:StyleButton(btnClicks, { tab = true, text = L["BINDS"], accent = { r = 0.2, g = 0.8, b = 0.4 }, width = 70, height = 24, font = "DFFontHighlight" })
+    GUI:StyleButton(btnClicks, { tab = true, tabStripe = false, text = L["BINDS"], accent = C_CLICKS, width = 70, height = 24, font = "DFFontHighlight" })
     GUI.ClicksButton = btnClicks
 
-    -- =========================================================================
-    -- TEST MODE BUTTON (next to CLICKS tab)
-    -- =========================================================================
-    local btnTest = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    -- Snapped gap + snapped width below: the toolbar is a CHAIN (Clicks <- Test
-    -- <- Unlock <- override marker) and controls are not position-corrected after
-    -- the fact, so every offset and width in the chain has to be a whole number
-    -- of device pixels or the fraction accumulates rightwards.
-    btnTest:SetPoint("LEFT", btnClicks, "RIGHT", SnapLen(btnTest, 12), 0)
-    GUI:StyleButton(btnTest, {
-        width = 75, height = 24,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\preview_off", size = 18, color = C_TEXT_DIM },
-        text = L["Test"],
-    })
-    GUI:SetSettingsFont(btnTest.Text, 11, "")  -- 11px (between Small 10 and Highlight 12)
-    btnTest.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    -- Content-fit width (less dead space)
-    btnTest:SetWidth(SnapLenUp(btnTest, math.ceil(btnTest.Text:GetStringWidth()) + 38))
-    GUI.TestButton = btnTest
-    
-    -- =========================================================================
-    -- LOCK/UNLOCK BUTTON (next to Test button)
-    -- =========================================================================
-    local btnLock = CreateFrame("Button", nil, frame, "BackdropTemplate")
-    btnLock:SetPoint("LEFT", btnTest, "RIGHT", SnapLen(btnLock, 4), 0)
+
+
+
+
+    local modeUnderline = GUI:CreateSelectionMarker(deck2, { axis = "x", thickness = 3 })
+    GUI.ModeUnderline = modeUnderline
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local btnLock = CreateFrame("Button", nil, deck2, "BackdropTemplate")
+    btnLock:SetPoint("RIGHT", deck2, "RIGHT", SnapLen(btnLock, -33), 1)
     GUI:StyleButton(btnLock, {
         width = 80, height = 24,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\lock", size = 18, color = C_TEXT_DIM },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\lock.png", size = 18, color = C_TEXT_DIM },
         text = L["Unlock"],
     })
-    GUI:SetSettingsFont(btnLock.Text, 11, "")  -- 11px (between Small 10 and Highlight 12)
+    GUI:SetSettingsFont(btnLock.Text, 11, "")
     btnLock.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    -- Size to the wider "Unlock" label so toggling Lock/Unlock doesn't resize the
-    -- button (real label set in UpdateLockButtonState).
+
+
     btnLock:SetWidth(SnapLenUp(btnLock, math.ceil(btnLock.Text:GetStringWidth()) + 38))
     GUI.LockButton = btnLock
-    
-    -- Position override marker (shown next to the lock button when the frame
-    -- position is overridden in the layout being edited). Shared marker helper →
-    -- dot + hover tooltip, one colour with every other override marker.
-    local positionOverrideStar = GUI:CreateOverrideMarker(frame, 14)
+
+
+
+
+    local positionOverrideStar = GUI:CreateOverrideMarker(deck2, 14)
     positionOverrideStar:SetPoint("LEFT", btnLock, "RIGHT", SnapLen(positionOverrideStar, 4), 0)
-    positionOverrideStar.tooltipText = L["Override active"]
-    positionOverrideStar.tooltipSubText = L["The frame position is overridden in this layout."]
+    positionOverrideStar.tooltipText = L["Set by this auto layout"]
+    positionOverrideStar.tooltipSubText = L["This layout moves the frames."]
     GUI.PositionOverrideStar = positionOverrideStar
-    
-    -- Function to update position override indicator
+
+    local btnTest = CreateFrame("Button", nil, deck2, "BackdropTemplate")
+    btnTest:SetPoint("RIGHT", btnLock, "LEFT", SnapLen(btnTest, -4), 0)
+    GUI:StyleButton(btnTest, {
+        width = 75, height = 24,
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\preview_off.png", size = 18, color = C_TEXT_DIM },
+        text = L["Test"],
+    })
+    GUI:SetSettingsFont(btnTest.Text, 11, "")
+    btnTest.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
+
+    btnTest:SetWidth(SnapLenUp(btnTest, math.ceil(btnTest.Text:GetStringWidth()) + 38))
+    GUI.TestButton = btnTest
+
+
+
+
+
+
+
+
+
+
+
+
+    local DoUndo, DoRedo
+    local btnRedo = GUI:CreateGlyphButton(deck2, {
+        texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\redo.png",
+        width = 22, height = 22, iconSize = 16,
+        color = C_TEXT_DIM,
+        tooltip = { title = L["Redo"] },
+        onClick = function() if DoRedo then DoRedo() end end,
+    })
+    btnRedo:SetPoint("RIGHT", btnTest, "LEFT", SnapLen(btnRedo, -12), 0)
+    local btnUndo = GUI:CreateGlyphButton(deck2, {
+        texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\undo.png",
+        width = 22, height = 22, iconSize = 16,
+        color = C_TEXT_DIM,
+        tooltip = { title = L["Undo"] },
+        onClick = function() if DoUndo then DoUndo() end end,
+    })
+    btnUndo:SetPoint("RIGHT", btnRedo, "LEFT", SnapLen(btnUndo, -4), 0)
+    GUI.UndoButton, GUI.RedoButton = btnUndo, btnRedo
+    if not DF.SettingsUndo then
+        btnUndo:Hide()
+        btnRedo:Hide()
+    else
+        local Undo = DF.SettingsUndo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local toastArrow = GUI:InlineIcon("chevron_right", 10, C_TEXT_DIM)
+        local function Detail(entry)
+            if type(entry.old) == "number" and type(entry.new) == "number" then
+                return string.format(" (%.4g %s %.4g)", entry.old, toastArrow, entry.new)
+            end
+            return ""
+        end
+
+        local function Announce(pattern, entry)
+            if not entry then return end
+            GUI:ShowToast({
+                parent = frame,
+                text = string.format(pattern, entry.label or "") .. Detail(entry),
+            })
+        end
+
+        function DoUndo()
+            local ok, entry = Undo:Undo()
+            if ok then Announce(L["Undid: %s"], entry) end
+        end
+
+        function DoRedo()
+            local ok, entry = Undo:Redo()
+            if ok then Announce(L["Redid: %s"], entry) end
+        end
+
+
+
+
+
+
+        local undoOwner = {}
+        local function RefreshUndoButtons()
+            btnUndo:SetGlyphEnabled(Undo:CanUndo())
+            btnRedo:SetGlyphEnabled(Undo:CanRedo())
+        end
+        RefreshUndoButtons()
+        local stack = Undo:GetStack()
+        if stack and stack.RegisterCallback then
+            stack.RegisterCallback(undoOwner, "Changed", RefreshUndoButtons)
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function OnUndoKeyDown(f, key)
+            local handled = false
+            if IsControlKeyDown() then
+                if key == "Z" then
+                    if IsShiftKeyDown() then DoRedo() else DoUndo() end
+                    handled = true
+                elseif key == "Y" then
+                    DoRedo()
+                    handled = true
+                end
+            end
+            f:SetPropagateKeyboardInput(not handled)
+        end
+
+        local function ArmUndoKeys(on)
+            if on and InCombatLockdown() then on = false end
+            frame:EnableKeyboard(on and true or false)
+            frame:SetScript("OnKeyDown", on and OnUndoKeyDown or nil)
+        end
+
+        frame:HookScript("OnShow", function() ArmUndoKeys(true) end)
+        frame:HookScript("OnHide", function() ArmUndoKeys(false) end)
+
+        local undoCombatWatcher = CreateFrame("Frame")
+        undoCombatWatcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+        undoCombatWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+        undoCombatWatcher:SetScript("OnEvent", function(_, event)
+            if event == "PLAYER_REGEN_DISABLED" then
+                ArmUndoKeys(false)
+            elseif frame:IsShown() then
+                ArmUndoKeys(true)
+            end
+        end)
+    end
+
+
     local function UpdatePositionOverrideIndicator()
-        -- Debug mode shows indicator
+
         if S.overrideDebugMode then
-            positionOverrideStar:Show()
+            GUI:ShowLayoutOverrideMarker(positionOverrideStar, true)
             return
         end
         
@@ -764,42 +1943,38 @@ function DF:CreateGUI()
             return
         end
         
-        -- Check if position is overridden (either X or Y)
+
         local xOverridden = AutoProfilesUI:IsSettingOverridden("raidAnchorX")
         local yOverridden = AutoProfilesUI:IsSettingOverridden("raidAnchorY")
         
-        if xOverridden or yOverridden then
-            positionOverrideStar:Show()
-        else
-            positionOverrideStar:Hide()
-        end
+        GUI:ShowLayoutOverrideMarker(positionOverrideStar, xOverridden or yOverridden)
     end
     GUI.UpdatePositionOverrideIndicator = UpdatePositionOverrideIndicator
     
-    -- Forward declaration (defined after UpdateThemeColors)
+
     local UpdateTestButtonState
     
     local function UpdateLockButtonState()
         local db = DF.db[GUI.SelectedMode]
-        -- Raid mode uses raidLocked, party mode uses locked. Use an explicit
-        -- branch (NOT `a and b or c`) so an unlocked raid (raidLocked=false)
-        -- doesn't fall through to the party `locked` value and read as locked.
+
+
+
         local isLocked
         if db then
             if GUI.SelectedMode == "raid" then isLocked = db.raidLocked else isLocked = db.locked end
         end
 
-        -- While an auto layout drives the raid frames, dragging the base position by
-        -- accident is the bug we're preventing: disable the toolbar Unlock and steer
-        -- users to the active layout's own Unlock button (Auto Layouts page). Only the
-        -- UNLOCK action is blocked (isLocked) — locking from here still works to finish
-        -- a session.
+
+
+
+
+
         local layoutActive = (GUI.SelectedMode == "raid") and DF.AutoProfilesUI
             and DF.AutoProfilesUI.IsLayoutActive and DF.AutoProfilesUI:IsLayoutActive()
         if layoutActive and isLocked then
             btnLock.dfDisabled = true
             btnLock.Text:SetText(L["Unlock"])
-            btnLock.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\lock")
+            btnLock.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\lock.png")
             btnLock:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 0.5)
             btnLock:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.5)
             btnLock.Text:SetTextColor(0.4, 0.4, 0.4)
@@ -810,27 +1985,26 @@ function DF:CreateGUI()
         btnLock.dfDisabled = false
 
         btnLock.Text:SetText(isLocked and L["Unlock"] or L["Lock"])
-        btnLock.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. (isLocked and "lock" or "lock_open"))
+        btnLock.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. (isLocked and "lock" or "lock_open") .. ".png")
         
         if not isLocked then
-            -- Unlocked - active/selected toggle look (white text/icon like the others)
+
             btnLock:SetActive(true)
             btnLock.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             btnLock.Icon:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
         else
-            -- Locked - normal rest (white text/icon; state shown by the border/fill)
+
             btnLock:SetActive(false)
             btnLock.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             btnLock.Icon:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
         end
         
-        -- Update position override indicator
         UpdatePositionOverrideIndicator()
     end
     GUI.UpdateLockButtonState = UpdateLockButtonState
     
-    -- HookScript (not SetScript) so the disabled tooltip composes with the
-    -- StyleButton hover instead of clobbering it.
+
+
     btnLock:HookScript("OnEnter", function(self)
         if self.dfDisabled then
             local name = DF.AutoProfilesUI and DF.AutoProfilesUI.GetActiveLayoutName
@@ -855,8 +2029,8 @@ function DF:CreateGUI()
         local db = DF.db[GUI.SelectedMode]
         if not db then return end
 
-        -- Check current lock state using the correct key per mode (explicit
-        -- branch — `a and b or c` would misread an unlocked raid as locked).
+
+
         local isLocked
         if GUI.SelectedMode == "raid" then isLocked = db.raidLocked else isLocked = db.locked end
         
@@ -874,117 +2048,222 @@ function DF:CreateGUI()
             end
         end
         
-        -- Lock/Unlock functions now call UpdateLockButtonState themselves,
-        -- but call it here too as a safety net
+
+
         UpdateLockButtonState()
         UpdateTestButtonState()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     end)
     
-    -- =========================================================================
-    -- UI SCALE SLIDER (top right, always visible with larger min frame size)
-    -- =========================================================================
-    local scaleContainer = CreateFrame("Frame", nil, frame)
-    scaleContainer:SetSize(155, 24)
-    scaleContainer:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -32)
-    
-    -- ★ ANCHORED FROM THE RIGHT, so a longer label grows LEFTWARD into empty title-bar
-    -- space instead of pushing the slider and the percentage out of a fixed-width box.
-    --
-    -- The container is 155px and pinned TOPRIGHT, and this row used to flow the other way
-    -- -- label at the container's LEFT, slider anchored to the label's right, percentage
-    -- to the slider's right. In English "UI Scale:" fits and the row lands inside the box;
-    -- German "UI Skalierung:" is far wider, so everything after it was shoved past the
-    -- right edge of the window. Reversing the chain (percentage pinned RIGHT, slider left
-    -- of it, label left of that) makes the row's right edge fixed and its left edge free,
-    -- which is the direction there is room in.
-    local scaleLabel = scaleContainer:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    scaleLabel:SetText(L["UI Scale:"])
-    scaleLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
-    
-    local scaleSlider = CreateFrame("Slider", nil, scaleContainer, "BackdropTemplate")
-    scaleSlider:SetSize(65, 14)
-    scaleSlider:SetOrientation("HORIZONTAL")
-    scaleSlider:SetMinMaxValues(0.6, 1.4)
-    scaleSlider:SetValueStep(0.05)
-    scaleSlider:SetObeyStepOnDrag(true)
-    scaleSlider:SetValue(savedScale)
-    CreateElementBackdrop(scaleSlider)
-    
-    -- Thumb texture
-    local thumb = scaleSlider:CreateTexture(nil, "OVERLAY")
-    thumb:SetSize(12, 14)
-    thumb:SetColorTexture(0.5, 0.5, 0.5, 1)
-    scaleSlider:SetThumbTexture(thumb)
-    
-    -- The RIGHT-hand end of the reversed chain: percentage pinned to the container's right
-    -- edge, slider to its left, label to the slider's left. Declared here rather than at
-    -- each widget's creation so the whole chain reads in one place.
-    local scaleValue = scaleContainer:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    -- ⚠ FIXED WIDTH, because the slider hangs off this string's LEFT edge. Unsized,
-    -- the string narrows when "100%" drops to "95%" and the whole chain -- slider
-    -- included -- shifts under the cursor MID-DRAG, the exact drift the comment on
-    -- OnValueChanged below exists to prevent. Wide enough for "100%".
-    scaleValue:SetWidth(34)
-    scaleValue:SetJustifyH("RIGHT")
-    scaleValue:SetPoint("RIGHT", scaleContainer, "RIGHT", 0, 0)
-    scaleSlider:SetPoint("RIGHT", scaleValue, "LEFT", -4, 0)
-    scaleLabel:SetPoint("RIGHT", scaleSlider, "LEFT", -6, 0)
-    scaleValue:SetText(string.format("%.0f%%", savedScale * 100))
-    scaleValue:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    
-    -- Only update text while dragging (not main frame scale - that causes cursor drift)
-    -- But DO update popup panels live
-    scaleSlider:SetScript("OnValueChanged", function(self, value)
-        value = math.floor(value * 20 + 0.5) / 20  -- Round to 0.05
-        scaleValue:SetText(string.format("%.0f%%", value * 100))
-        -- Update popup panels live (they don't cause cursor drift)
-        ApplyGUIScale(nil, value)   -- panels only; the main frame waits for mouse-up
-    end)
-    
-    -- Apply scale only on mouse release to avoid cursor drift issues
-    scaleSlider:SetScript("OnMouseUp", function(self)
-        local value = math.floor(self:GetValue() * 20 + 0.5) / 20
-        ApplyGUIScale(frame, value)
-        DF:GetWindowState().scale = value
-        -- A new scale changes how many device pixels a UI unit covers, so
-        -- every border on screen has to be re-derived at the new thickness.
-        -- This is the ONLY action that does: nothing else in the GUI writes
-        -- windowState.scale, and moving or resizing the window leaves it alone.
-        GUI:RefreshPixelBorders()
-    end)
 
-    GUI.ScaleSlider = scaleSlider
-    GUI.ScaleContainer = scaleContainer
-    -- =========================================================================
-    -- END TOP BAR CONTROLS
-    -- =========================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local scalePopout
+    OpenScalePopout = function()
+
+        if scalePopout and not scalePopout.closed and scalePopout:IsShown() then
+            scalePopout:Close("api")
+            return
+        end
+        scalePopout = GUI:CreatePopout({
+            key      = "df.uiscale",
+            title    = L["Scale"],
+            icon     = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\open_in_full.png",
+            width    = 150,
+            pinnable = true,
+            build    = function(po, content)
+                local current = (DF:GetWindowState().scale) or 1
+
+                local scaleSlider = CreateFrame("Slider", nil, content, "BackdropTemplate")
+                scaleSlider:SetHeight(14)
+                scaleSlider:SetOrientation("HORIZONTAL")
+                scaleSlider:SetMinMaxValues(0.6, 1.4)
+                scaleSlider:SetValueStep(0.05)
+                scaleSlider:SetObeyStepOnDrag(true)
+                scaleSlider:SetValue(current)
+                CreateElementBackdrop(scaleSlider)
+
+
+                local thumb = scaleSlider:CreateTexture(nil, "OVERLAY")
+                thumb:SetSize(12, 14)
+                thumb:SetColorTexture(0.5, 0.5, 0.5, 1)
+                scaleSlider:SetThumbTexture(thumb)
+
+                local scaleValue = content:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+
+
+
+
+
+                scaleValue:SetWidth(34)
+                scaleValue:SetJustifyH("RIGHT")
+
+
+
+
+                scaleValue:SetPoint("RIGHT", content, "RIGHT", 0, 0)
+                scaleSlider:SetPoint("LEFT", content, "LEFT", 0, 0)
+                scaleSlider:SetPoint("RIGHT", scaleValue, "LEFT", -6, 0)
+                scaleValue:SetText(string.format("%.0f%%", current * 100))
+                scaleValue:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+
+
+
+                scaleSlider:SetScript("OnValueChanged", function(self, value)
+                    value = math.floor(value * 20 + 0.5) / 20
+                    scaleValue:SetText(string.format("%.0f%%", value * 100))
+
+                    ApplyGUIScale(nil, value)
+                end)
+
+
+                scaleSlider:SetScript("OnMouseUp", function(self)
+                    local value = math.floor(self:GetValue() * 20 + 0.5) / 20
+
+
+                    ApplyGUIScale(frame, value, true)
+
+
+                    SaveWindowPos()
+                    DF:GetWindowState().scale = value
+
+
+
+
+                    GUI:RefreshPixelBorders()
+
+
+
+
+
+
+
+
+
+
+                    if GUI.RelayoutCurrentPage then GUI.RelayoutCurrentPage() end
+                end)
+
+
+
+                content:SetHeight(20)
+
+
+
+
+                GUI.ScaleSlider = scaleSlider
+            end,
+        })
+
+
+
+
+
+        scalePopout:Follow(scaleBtn, { outsideOf = frame })
+        GUI.ScalePopout = scalePopout
+    end
+
+
+
     
+
+
+
+    local switchMarks
+    local function SwitchMark(label)
+        if not switchMarks then return end
+        local t = debugprofilestop()
+        switchMarks[#switchMarks + 1] = format("%s %.1f", label, t - switchMarks.last)
+        switchMarks.last = t
+    end
+
+
+    local repaintNodes = 0
+    local function RepaintTree(frame, depth)
+        if type(frame) ~= "table" or depth > 40 then return end
+        repaintNodes = repaintNodes + 1
+        local list = rawget(frame, "ThemeListeners")
+        if type(list) == "table" then
+            for _, w in ipairs(list) do
+                if type(w) == "table" and w.UpdateTheme then w:UpdateTheme() end
+            end
+        end
+        if frame.GetChildren then
+            local kids = { frame:GetChildren() }
+            for i = 1, #kids do RepaintTree(kids[i], depth + 1) end
+        end
+    end
+
     local function UpdateThemeColors()
-        -- Mode buttons use the shared underline-tab style; SetActive drives the
-        -- underline + accent label (each button's per-mode accent set at creation).
-        btnParty:SetActive(GUI.SelectedMode == "party")
-        btnRaid:SetActive(GUI.SelectedMode == "raid")
-        btnClicks:SetActive(GUI.SelectedMode == "clicks")
 
-        -- Test button look via the shared toggle styling (matches how the Lock
-        -- button is refreshed below). The old inline version painted a stray
-        -- theme-coloured border even at rest.
+
+
+
+        local globalView = GUI.GlobalView and true or false
+        btnGlobal:SetActive(globalView)
+        btnParty:SetActive(not globalView and GUI.SelectedMode == "party")
+        btnRaid:SetActive(not globalView and GUI.SelectedMode == "raid")
+        btnClicks:SetActive(not globalView and GUI.SelectedMode == "clicks")
+
+        if GUI.SelectedMode == "party" or GUI.SelectedMode == "raid" then
+            GUI._lastFrameMode = GUI.SelectedMode
+        end
+
+
+
+
+
+
+
+        local activeMode = (globalView and btnGlobal)
+            or (GUI.SelectedMode == "raid" and btnRaid)
+            or (GUI.SelectedMode == "clicks" and btnClicks)
+            or btnParty
+        local activeModeAccent = (activeMode == btnGlobal and C_GLOBAL)
+            or (activeMode == btnRaid and C_RAID)
+            or (activeMode == btnClicks and C_CLICKS)
+            or C_ACCENT
+        modeUnderline:SetTo(activeMode, activeModeAccent, not frame:IsShown())
+        SwitchMark("t:modes")
+
+
+
+
         if UpdateTestButtonState then UpdateTestButtonState() end
 
-        -- Refresh the toolbar buttons' hover wash to the current mode accent.
-        -- They live on the main frame (not a page child), so the page
-        -- ThemeListeners loop below never reaches them — without this their hover
-        -- stays the party colour after switching to raid. (UpdateTestButtonState/
-        -- SetActive only fix the resting backdrop, not the HIGHLIGHT wash.)
+
+
+
+
+
         if btnTest.UpdateTheme then btnTest.UpdateTheme() end
         if btnLock.UpdateTheme then btnLock.UpdateTheme() end
-        -- infoBtn (changelog) also lives on the main frame, not a page child, so
-        -- the ThemeListeners loop below never reaches it either — refresh its hover
-        -- wash to the current mode accent here alongside Test/Lock.
+
+
+
         if infoBtn and infoBtn.UpdateTheme then infoBtn.UpdateTheme() end
+        SwitchMark("t:toolbar")
         
-        -- Show/hide Test and Lock buttons based on mode
+
         if GUI.SelectedMode == "clicks" then
             btnTest:Hide()
             btnLock:Hide()
@@ -994,167 +2273,260 @@ function DF:CreateGUI()
         end
         
         title.UpdateTheme()
-        
-        -- Update active tab
+        SwitchMark("t:title")
+
+
+
+
+
+        UpdateProfileChip()
+        SwitchMark("t:profile")
+
+
         local nc = GetThemeColor()
+
+
+
+
+
+        local rail = GUI.navMarker
         for name, btn in pairs(GUI.Tabs) do
             if btn.isActive and not btn.disabled then
-                btn.accent:SetColorTexture(nc.r, nc.g, nc.b, 1)
+
+
+                if rail then rail:SetTo(btn, nc, true) end
                 btn.Text:SetTextColor(nc.r, nc.g, nc.b)
                 btn.Text:SetAlpha(1)
             elseif btn.disabled then
                 btn.Text:SetTextColor(0.4, 0.4, 0.4)
                 btn.Text:SetAlpha(1)
-                if btn.accent then btn.accent:Hide() end
+                if rail then rail:ClearIf(btn) end
             end
         end
         
-        -- Update theme listeners
+        SwitchMark("t:nav")
+
+
+
+
+
+
+
+
         if GUI.CurrentPageName and GUI.Pages[GUI.CurrentPageName] then
             local page = GUI.Pages[GUI.CurrentPageName]
-            if page.child and page.child.ThemeListeners then
-                for _, widget in ipairs(page.child.ThemeListeners) do
-                    if widget.UpdateTheme then widget:UpdateTheme() end
+            local built = page.children
+            local stamp = format("%.3f,%.3f,%.3f", nc.r, nc.g, nc.b)
+
+
+
+            GUI._lastRepaintNodes = nil
+            if built and not GUI._holdPageRepaint and built._themedAccent ~= stamp then
+                built._themedAccent = stamp
+                repaintNodes = 0
+
+
+
+
+
+
+                if page.child then RepaintTree(page.child, 0) end
+                for _, slot in pairs(page._modeBuilds or {}) do
+                    if slot.children then slot.children._themedAccent = nil end
                 end
+                GUI._lastRepaintNodes = repaintNodes
             end
+            SwitchMark("t:page")
         end
         
-        -- Update test panel if open (but don't trigger circular updates)
+
         if DF.TestPanel and DF.TestPanel:IsShown() then
             DF.TestPanel:UpdateStateNoCallback()
         end
+        SwitchMark("t:testpanel")
         
-        -- Update lock button state
+
         UpdateLockButtonState()
+        SwitchMark("t:lock")
     end
     GUI.UpdateThemeColors = UpdateThemeColors
 
-    -- ☠ RE-THEME EVERY TIME THE WINDOW SHOWS, not only when a mode tab is clicked.
-    -- Field report (Neosaro, v5.1.3; still reported current 2026-08-22): the title
-    -- text keeps "the color of the tab it was first enabled at the start of the
-    -- session or after a reload". Every mode-tab handler and DF:ToggleGUI call
-    -- UpdateThemeColors, so the ordinary paths are covered -- but any path that
-    -- shows the frame WITHOUT going through them presents the chrome in whatever
-    -- colour the last pass painted (/df resetgui's direct GUIFrame:Show() is one
-    -- such path in-repo, and nothing stops another appearing). Hooking OnShow makes
-    -- the invariant structural: a visible window is a re-themed window, whoever
-    -- showed it. Idempotent and cheap (a handful of SetTextColor/SetActive calls),
-    -- and HookScript so an existing or future OnShow handler is composed with, not
-    -- replaced.
+
+
+
+
+
+
+
+
     frame:HookScript("OnShow", function() UpdateThemeColors() end)
 
-    -- Function to update test button state (called externally)
+
     UpdateTestButtonState = function()
-        -- Both cues read the USER's claim -- the same thing the panel's toggle shows
-        -- -- so the two controls the user thinks of as one can never disagree.
-        --
-        -- ⚠ Deliberately NOT "is a preview on screen". Unlocking puts frames up under
-        -- its OWN claim, and driving the glyph off that made a plain unlock look like
-        -- the user had switched test mode on. Frames being visible during an unlock is
-        -- unlock's business; the chat line explains it.
+
+
+
+
+
+
+
         local panelOpen = DF.TestPanel and DF.TestPanel:IsShown()
         local scope = (GUI.SelectedMode == "raid") and "raid" or "party"
         local userWants = DF.IsTestModeOwnedBy and DF:IsTestModeOwnedBy(scope, "user")
         btnTest:SetActive(panelOpen)
         btnTest.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
-            .. (userWants and "preview" or "preview_off"))
-        -- White text/icon in both states (state shown by the toggle border/fill).
+            .. (userWants and "preview" or "preview_off") .. ".png")
+
         btnTest.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
         btnTest.Icon:SetVertexColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     end
     GUI.UpdateTestButtonState = UpdateTestButtonState
     
-    -- Test button scripts
+
     btnTest:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     btnTest:SetScript("OnClick", function(self, button)
         if button == "RightButton" then
-            -- Quick toggle test mode
+
             DF:ToggleTestMode()
             UpdateThemeColors()
         else
-            -- Open/close test panel
+
             DF:ToggleTestPanel()
             UpdateTestButtonState()
         end
     end)
     
-    -- Hover is handled by StyleButton (resets to grey on leave). The old manual
-    -- OnEnter/OnLeave left a stuck theme-coloured border because its OnLeave reset
-    -- to themeColor@0.5 rather than the neutral border.
+
+
+
+
+
+
+    btnGlobal:SetScript("OnClick", function()
+        if GUI.GlobalView then return end
+        GUI:EnterView(true)
+        GUI.SelectTab(GUI:LastTabInView())
+    end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function DeferForMoverSession(btn, mode)
+        if GUI._moverOwnedClick then return false end
+        if mode and GUI.SelectedMode == mode and not GUI.GlobalView then return false end
+        local B = DF.MoverBridge
+        if not (B and B.IsSessionActive and B:IsSessionActive()) then return false end
+        B:EndSessionThen(function() btn:Click() end)
+        return true
+    end
+    local function LeaveGlobalTo(mode)
+        if not (GUI.GlobalView and GUI.SelectedMode == mode) then return false end
+        GUI:EnterView(false)
+        GUI.SelectTab(GUI:LastTabInView())
+        return true
+    end
 
     btnParty:SetScript("OnClick", function()
+        if DeferForMoverSession(btnParty, "party") then return end
+        if LeaveGlobalTo("party") then return end
+
+
+        GUI.GlobalView = false
+
+
         DF:SyncLinkedSections()
 
-        -- Carry test mode across the mode switch (raid test -> party test)
+
         local carryTest = false
-        -- Before switching tabs, clean up current mode's test mode and unlock state
+
         if GUI.SelectedMode == "raid" then
-            -- Lock raid frames if unlocked. LockRaidFrames owns the WHOLE transition:
-            -- the db flag, the container, the mover, grid, panel and pinned chrome.
-            -- ⚠ This block used to stamp raidLocked = true and poke the container
-            -- ITSELF before calling -- so when LockRaidFrames' combat guard refused,
-            -- the db said locked while every mover stayed on screen for the rest of
-            -- the fight, and the Lock button then offered Unlock. In combat the state
-            -- now stays consistently UNLOCKED (the guard says so in chat) and the
-            -- user locks after regen; the direct SetMovable poke also fought
-            -- UpdatePermanentMoverVisibility, which owns container movability.
+
+
+
+
+
+
+
+
             local raidDb = DF:GetRaidDB()
             if not raidDb.raidLocked then
                 if DF.LockRaidFrames then DF:LockRaidFrames() end
             end
-            -- Disable raid test mode if active
+
             if DF.raidTestMode then
                 carryTest = true
-                -- Hand-over: stay in container/pinned test mode across the swap rather
-                -- than tearing every aura container down for live data we never show
-                -- and rebuilding it a moment later. Cleared below.
+
+
+
                 DF._testModeHandover = true
-                DF:HideRaidTestFrames(true)  -- silent
-                -- Hides directly rather than through the owners, so drop raid's
-                -- claims to match. carryTest re-claims in the scope we land in.
+                DF:HideRaidTestFrames(true)
+
+
                 if DF.ClearTestModeOwners then DF:ClearTestModeOwners("raid") end
             end
         end
 
         GUI.SelectedMode = "party"
+        GUI:SetAccent(GUI.GetThemeColorFor(false))
         if DF.Search then
             DF.Search:InvalidateRegistry()
             DF.Search:RefreshIfActive()
         end
+
+
+        GUI._holdPageRepaint = true
         UpdateThemeColors()
+        GUI._holdPageRepaint = nil
         GUI:ShowNormalContent()
         GUI:UpdateTabAvailability()
-        GUI:RefreshCurrentPage()
 
-        -- Keep test mode active when switching modes (just switch which mode it runs in).
-        -- Carried as the USER's claim: they had a preview up and are still asking for
-        -- one, just in the other scope.
+
+        GUI:RefreshCurrentPageForModeSwitch()
+
+
+
+
         if carryTest and DF.SetTestModeOwner then
-            DF:SetTestModeOwner("party", "user", true, true)   -- silent: the mode swap is the visible event
-            -- ShowTestFrames (unlike ShowRaidTestFrames) doesn't refresh the GUI,
-            -- so the test panel's toggle label would stay on "Enable Test Mode".
-            -- Refresh it now that party test mode is active.
+            DF:SetTestModeOwner("party", "user", true, true)
+
+
+
             if DF.TestPanel and DF.TestPanel:IsShown() then
                 DF.TestPanel:UpdateStateNoCallback()
             end
         end
         if carryTest then
-            -- End the hand-over and settle: ShowTestFrames can bail (combat, party
-            -- frames disabled), which would otherwise leave the engines parked in
-            -- test mode with nothing testing. Teardown re-reads the real flags, so
-            -- it is a no-op when the incoming mode did start.
+
+
+
+
             DF._testModeHandover = nil
             if DF.TeardownTestModeEngines then DF:TeardownTestModeEngines() end
         end
     end)
     btnRaid:SetScript("OnClick", function()
+        if DeferForMoverSession(btnRaid, "raid") then return end
+        if LeaveGlobalTo("raid") then return end
+
+        GUI.GlobalView = false
+
+
         DF:SyncLinkedSections()
 
-        -- Carry test mode across the mode switch (party test -> raid test)
+
         local carryTest = false
-        -- Before switching tabs, clean up current mode's test mode and unlock state
+
         if GUI.SelectedMode == "party" then
-            -- Lock party frames if unlocked
+
             local partyDb = DF:GetDB()
             if not partyDb.locked then
                 partyDb.locked = true
@@ -1164,46 +2536,54 @@ function DF:CreateGUI()
                 end
                 if DF.LockFrames then DF:LockFrames() end
             end
-            -- Disable party test mode if active
+
             if DF.testMode then
                 carryTest = true
-                -- Hand-over: see the raid->party handler above.
+
                 DF._testModeHandover = true
-                DF:HideTestFrames(true)  -- silent
-                -- Hides directly rather than through the owners, so drop party's
-                -- claims to match. carryTest re-claims in the scope we land in.
+                DF:HideTestFrames(true)
+
+
                 if DF.ClearTestModeOwners then DF:ClearTestModeOwners("party") end
             end
         end
 
         GUI.SelectedMode = "raid"
+        GUI:SetAccent(GUI.GetThemeColorFor(true))
         if DF.Search then
             DF.Search:InvalidateRegistry()
             DF.Search:RefreshIfActive()
         end
+
+        GUI._holdPageRepaint = true
         UpdateThemeColors()
+        GUI._holdPageRepaint = nil
         GUI:ShowNormalContent()
         GUI:UpdateTabAvailability()
-        GUI:RefreshCurrentPage()
 
-        -- Keep test mode active when switching modes (just switch which mode it runs in).
-        -- Carried as the USER's claim: they had a preview up and are still asking for
-        -- one, just in the other scope.
+
+        GUI:RefreshCurrentPageForModeSwitch()
+
+
+
+
         if carryTest and DF.SetTestModeOwner then
-            DF:SetTestModeOwner("raid", "user", true, true)    -- silent: the mode swap is the visible event
+            DF:SetTestModeOwner("raid", "user", true, true)
         elseif carryTest and DF.ShowRaidTestFrames then
             DF:ShowRaidTestFrames()
         end
         if carryTest then
-            -- End the hand-over and settle; see the raid->party handler above.
+
             DF._testModeHandover = nil
             if DF.TeardownTestModeEngines then DF:TeardownTestModeEngines() end
         end
     end)
     
-    -- Click Casting tab click handler
+
     btnClicks:SetScript("OnClick", function()
-        -- Clean up any test/unlock state from previous mode
+        if DeferForMoverSession(btnClicks) then return end
+        GUI.GlobalView = false
+
         if GUI.SelectedMode == "party" then
             local partyDb = DF:GetDB()
             if partyDb and not partyDb.locked then
@@ -1211,8 +2591,8 @@ function DF:CreateGUI()
                 if DF.LockFrames then DF:LockFrames() end
             end
             if DF.testMode then DF:HideTestFrames(true) end
-            -- Leaving for a tab with no frames: nobody is asking for a preview
-            -- any more, so drop the claims rather than let them outlive it.
+
+
             if DF.ClearTestModeOwners then DF:ClearTestModeOwners("party") end
         elseif GUI.SelectedMode == "raid" then
             local raidDb = DF:GetRaidDB()
@@ -1221,11 +2601,12 @@ function DF:CreateGUI()
                 if DF.LockRaidFrames then DF:LockRaidFrames() end
             end
             if DF.raidTestMode then DF:HideRaidTestFrames(true) end
-            -- As above: no preview is wanted on a tab that has no frames.
+
             if DF.ClearTestModeOwners then DF:ClearTestModeOwners("raid") end
         end
 
         GUI.SelectedMode = "clicks"
+        GUI:SetAccent(GUI.GetThemeColorFor(false))
         if DF.Search then 
             DF.Search:HideResults()
         end
@@ -1233,30 +2614,35 @@ function DF:CreateGUI()
         GUI:ShowClickCastingContent()
     end)
     
-    -- Tab container (left side) - with scrolling
-    -- ★ Every offset in the nav chain is SNAPPED, for the same structural reason
-    -- the page viewport is: these frames are anchored by two corners, nothing
-    -- nudges them afterwards, and the numbers going in are the only
-    -- lever. Unsnapped, the whole list inherits the fraction -- /df debug navprobe
-    -- measured every one of 42 rows at top+0.38, which is the 4-unit inset below
-    -- (5.625 device px at 1.4062 px/unit) propagated down the chain. A row that
-    -- starts on a fractional device row draws its hover plate's top and bottom
-    -- edges across two rows each at partial intensity, and its label on a
-    -- fractional baseline -- which is what is left of the nav ghost now that the
-    -- dead band between rows is gone.
+
+
+
+
+
+
+
+
+
+
+
     local tabFrame = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    tabFrame:SetPoint("TOPLEFT", SnapLen(frame, 12), SnapLen(frame, -64))
-    tabFrame:SetPoint("BOTTOMLEFT", SnapLen(frame, 12), SnapLen(frame, 36))
+    tabFrame:SetPoint("TOPLEFT", SnapLen(frame, PageBox.windowPad), SnapLen(frame, -64))
+    tabFrame:SetPoint("BOTTOMLEFT", SnapLen(frame, PageBox.windowPad), SnapLen(frame, 36))
     tabFrame:SetWidth(SnapLen(frame, 155))
     CreateElementBackdrop(tabFrame)
     tabFrame:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.5)
     
-    -- =========================================================================
-    -- SEARCH BAR
-    -- =========================================================================
+
+
+
     local searchBar = nil
-    local navPad = SnapLen(tabFrame, 4) or 4
-    local navRight = SnapLen(tabFrame, -14) or -14
+
+
+
+
+
+    local navPad = SnapLen(tabFrame, GUI.Scroll.pad) or GUI.Scroll.pad
+    local navRight = SnapLen(tabFrame, -GUI.Scroll.gutter) or -GUI.Scroll.gutter
     local tabScrollStartY = -navPad
     if DF.Search then
         searchBar = DF.Search:CreateSearchBar(tabFrame)
@@ -1269,8 +2655,14 @@ function DF:CreateGUI()
     tabScroll:SetPoint("TOPLEFT", navPad, tabScrollStartY)
     tabScroll:SetPoint("BOTTOMRIGHT", navRight, navPad)
 
-    StyleScrollBar(tabScroll)
-    -- Custom positioning for tab scrollbar
+
+
+
+
+
+
+    StyleScrollBar(tabScroll, { overlay = true })
+
     if tabScroll.ScrollBar then
         tabScroll.ScrollBar:ClearAllPoints()
         tabScroll.ScrollBar:SetPoint("TOPRIGHT", tabFrame, "TOPRIGHT", -navPad, tabScrollStartY)
@@ -1279,30 +2671,30 @@ function DF:CreateGUI()
 
     local tabContainer = CreateFrame("Frame", nil, tabScroll)
     tabContainer:SetWidth(SnapLen(tabScroll, 130) or 130)
-    tabContainer:SetHeight(600) -- Will be updated dynamically
+    tabContainer:SetHeight(600)
     tabScroll:SetScrollChild(tabContainer)
     GUI.tabContainer = tabContainer
     GUI.tabScroll = tabScroll
 
-    -- ONE hover plate for the whole nav, MOVED to the row under the cursor --
-    -- rather than 42 plates that each switch themselves off and on.
-    --
-    -- Why, after the geometry was already proven clean: navprobe showed no dead
-    -- band, no overlap, no stale plate, no focus thrash, and every row at
-    -- top-0.00. Two facts then rule out layout entirely -- the ghost is on LIVE
-    -- too, which shares none of this branch's GUI work, and its severity varies
-    -- across identical crossings. Geometry is deterministic; the same path would
-    -- give the same result every time. Something that varies run to run is
-    -- timing: the frame in which one row's colour change lands relative to the
-    -- next row's, which Lua cannot observe and cannot control.
-    --
-    -- So stop relying on the two changes landing in the same frame. With a single
-    -- plate there is no pair to synchronise: the texture is already on screen and
-    -- only its anchors move, so no frame can ever show two plates or none.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local navHover = CreateFrame("Frame", nil, tabContainer, "BackdropTemplate")
-    navHover:EnableMouse(false)   -- must never take focus from the row beneath it
-    -- Container level, i.e. strictly below the rows (children default to +1), so
-    -- the plate stays behind every label and accent bar.
+    navHover:EnableMouse(false)
+
+
     navHover:SetFrameLevel(math.max(0, tabContainer:GetFrameLevel() or 1))
     CreateElementBackdrop(navHover, { outline = false, bgColor = { 0, 0, 0, 0 } })
     navHover:Hide()
@@ -1316,11 +2708,11 @@ function DF:CreateGUI()
         navHover:Show()
     end
 
-    -- Deferred by one frame ON PURPOSE. The rows tile, so leaving one and
-    -- entering the next happens in the same frame and WoW does not guarantee
-    -- which handler runs first. Hiding immediately would put back exactly the
-    -- dark frame this exists to remove; instead the hide only lands if no row
-    -- claimed the plate in the meantime.
+
+
+
+
+
     local function NavHoverHide(row)
         if navHover.owner ~= row then return end
         C_Timer.After(0, function()
@@ -1336,37 +2728,171 @@ function DF:CreateGUI()
     end
 
 
-    -- Content area (right side) - no BackdropTemplate in CreateFrame
-    -- ★ THE content panel, and therefore the ancestor of every page viewport --
-    -- so its edges are the surface every page is clipped against. Snapped for
-    -- the same structural reason the nav chain is: it is anchored by two corners,
-    -- Nothing nudges it afterwards, and the offsets going in are the only
-    -- lever.
-    --
-    -- The BOTTOM one is what mattered. A raw 36 is 50.625 device px at 1.4062
-    -- px/unit, i.e. 0.625 above a grid line -- and /df debug pixelcheck reported
-    -- exactly that on every page it was ever run on: "viewport top+0.00
-    -- bot-0.375". The page's own inset was already snapped, but a snapped inset
-    -- off a fractional PARENT edge is still fractional, so the viewport's bottom
-    -- clip boundary sat between two device rows. Anything resting against it --
-    -- now the See-Also bar, since it was made a footer -- loses part of its
-    -- border to the cut.
-    --
-    -- Same shape as the original bug at the TOP of the page: the box measures
-    -- perfect and the surface it is clipped against is what is wrong. Krathe
-    -- spotted the symmetry before the numbers did.
+
+
+
+
+
+
+
+
+    local navMarker = GUI:CreateSelectionMarker(tabContainer, { axis = "y", thickness = 3 })
+    GUI.navMarker = navMarker
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", tabFrame, "TOPRIGHT", SnapLen(frame, 8), 0)
+    content:SetPoint("TOPLEFT", tabFrame, "TOPRIGHT", SnapLen(frame, PageBox.navGap), 0)
     content:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT",
-        SnapLen(frame, -12), SnapLen(frame, 36))
+        SnapLen(frame, -PageBox.windowPad), SnapLen(frame, 36))
     CreateElementBackdrop(content)
     content:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.3)
     GUI.contentFrame = content
+
+
+
+
+
+    local pageCover = CreateFrame("Frame", nil, content)
+    local coverInset = SnapLen(content, 1) or 1
+    pageCover:SetPoint("TOPLEFT", coverInset, -coverInset)
+    pageCover:SetPoint("BOTTOMRIGHT", -coverInset, coverInset)
+    pageCover:SetFrameLevel(content:GetFrameLevel() + 500)
+    pageCover:EnableMouse(false)
+    local coverBg = pageCover:CreateTexture(nil, "BACKGROUND")
+    coverBg:SetAllPoints()
+    local coverTint = pageCover:CreateTexture(nil, "BORDER")
+    coverTint:SetAllPoints()
+    pageCover:Hide()
+    GUI._pageCover = pageCover
+    local function PlayPageCover()
+
+
+
+        local r, g, b, a
+        if frame.GetBackdropColor then
+            r, g, b, a = frame:GetBackdropColor()
+        else
+            r, g, b, a = C_BACKGROUND.r, C_BACKGROUND.g, C_BACKGROUND.b, C_BACKGROUND.a or 0.95
+        end
+        coverBg:SetColorTexture(r or 0, g or 0, b or 0, a or 1)
+        local cr, cg, cb, ca = content:GetBackdropColor()
+        coverTint:SetColorTexture(cr or 0, cg or 0, cb or 0, ca or 0)
+        pageCover:SetAlpha(1)
+        pageCover:Show()
+        GUI.Fx.FadeOut(pageCover, 0.12, function() pageCover:Hide() end)
+    end
+
     GUI.tabFrame = tabFrame
-    
-    -- =========================================================================
-    -- CLICK CASTING PANEL (full width, replaces normal content when active)
-    -- =========================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    GUI._pageDock = CreateFrame("Frame")
+    GUI._pageDock:Hide()
+    GUI._pageDock:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+    GUI._pageDock:SetSize(1, 1)
+    GUI:AddFontRoot(GUI._pageDock)
+
+
+
+
+
+
+
+
+    function GUI:ParkPage(page)
+        if not page or page._parked then return end
+        if GUI.Fx and GUI.Fx.Cancel then GUI.Fx.Cancel(page) end
+        local w, h = page:GetWidth(), page:GetHeight()
+        if not (w and w > 0 and h and h > 0) then
+            local inset = page._contentInset or PageBox.inset
+            local gutter = page._contentGutter or PageBox.gutter
+            w = (content:GetWidth() or 0) - inset - gutter
+            h = (content:GetHeight() or 0) - 2 * inset
+        end
+        page:SetParent(GUI._pageDock)
+        page:ClearAllPoints()
+        page:SetPoint("TOPLEFT", GUI._pageDock, "TOPLEFT", 0, 0)
+        page:SetSize(w, h)
+        page._parked = true
+        page._parkedW = w
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function GUI:AdoptPage(page)
+        if not page or not page._parked then return false end
+        page:SetParent(content)
+        page._parked = nil
+        local inset = page._contentInset or PageBox.inset
+
+
+
+
+        local gutter = page._contentGutter or PageBox.gutter
+        page:ClearAllPoints()
+        page:SetPoint("TOPLEFT", content, "TOPLEFT", inset, -inset)
+        page:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -gutter, inset)
+        local w = page:GetWidth()
+        return (w and page._parkedW and math.abs(w - page._parkedW) > 0.5) and true or false
+    end
+
+
+
+
     local clickCastPanel = CreateFrame("Frame", nil, frame)
     clickCastPanel:SetPoint("TOPLEFT", 12, -64)
     clickCastPanel:SetPoint("BOTTOMRIGHT", -12, 36)
@@ -1375,15 +2901,15 @@ function DF:CreateGUI()
     clickCastPanel:Hide()
     GUI.clickCastPanel = clickCastPanel
 
-    -- =========================================================================
-    -- FOOTER BAR (Discord & Donation links + bottom drag handle)
-    -- =========================================================================
 
-    -- Bottom drag bar (mirrors titleBar for dragging from the bottom)
+
+
+
+
     local bottomBar = CreateFrame("Frame", nil, frame)
     bottomBar:SetHeight(30)
     bottomBar:SetPoint("BOTTOMLEFT", 0, 0)
-    bottomBar:SetPoint("BOTTOMRIGHT", -16, 0)  -- Leave space for resize handle
+    bottomBar:SetPoint("BOTTOMRIGHT", -16, 0)
     bottomBar:EnableMouse(true)
     bottomBar:RegisterForDrag("LeftButton")
     bottomBar:SetScript("OnDragStart", function() frame:StartMoving() end)
@@ -1399,13 +2925,13 @@ function DF:CreateGUI()
     footer:SetPoint("BOTTOMRIGHT", -12, 8)
     footer:SetHeight(22)
     
-    -- URL copy popup helper
+
     local function ShowURLPopup(url, label)
         local popup = GUI.urlPopup
         if not popup then
             popup = CreateFrame("Frame", "DFURLPopup", UIParent, "BackdropTemplate")
-            -- In the same file as ApplyGUIScale and still missed by it, which is the
-            -- clearest argument for the registry over a hand-written list.
+
+
             GUI:RegisterScaledSurface(popup)
             popup:SetSize(380, 80)
             popup:SetPoint("CENTER")
@@ -1445,7 +2971,7 @@ function DF:CreateGUI()
     end
     GUI.ShowURLPopup = ShowURLPopup
 
-    -- Create a footer link button
+
     local function CreateFooterLink(parent, text, color, url, popupLabel)
         local btn = CreateFrame("Button", nil, parent)
         btn:SetHeight(22)
@@ -1471,103 +2997,105 @@ function DF:CreateGUI()
         return btn
     end
     
-    -- Discord link
+
     local discordColor = { r = 0.45, g = 0.53, b = 0.85 }
     local discordBtn = CreateFooterLink(footer, L["Need support? Join our Discord"], discordColor,
         "https://discord.gg/SDWtduCqnT", L["Join the DandersFrames Discord"])
     discordBtn:SetPoint("LEFT", footer, "LEFT", 2, 0)
     
-    -- Separator
+
     local sep = footer:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     sep:SetPoint("LEFT", discordBtn, "RIGHT", 8, 0)
     sep:SetText("|")
     sep:SetTextColor(C_BORDER.r, C_BORDER.g, C_BORDER.b)
     
-    -- PayPal link
+
     local paypalColor = { r = 0.35, g = 0.65, b = 0.45 }
     local donateBtn = CreateFooterLink(footer, L["Support with PayPal"], paypalColor,
         "https://paypal.me/dandersframesaddon", L["Support DandersFrames Development"])
     donateBtn:SetPoint("LEFT", sep, "RIGHT", 8, 0)
 
-    -- Separator 2
+
     local sep2 = footer:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     sep2:SetPoint("LEFT", donateBtn, "RIGHT", 8, 0)
     sep2:SetText("|")
     sep2:SetTextColor(C_BORDER.r, C_BORDER.g, C_BORDER.b)
 
-    -- Patreon link
+
     local patreonColor = { r = 0.90, g = 0.35, b = 0.30 }
     local patreonBtn = CreateFooterLink(footer, L["Support with Patreon"], patreonColor,
         "https://www.patreon.com/DandersFrames", L["Support DandersFrames on Patreon"])
     patreonBtn:SetPoint("LEFT", sep2, "RIGHT", 8, 0)
 
-    -- Version on the right
+
     local versionText = footer:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     versionText:SetPoint("RIGHT", footer, "RIGHT", -2, 0)
     versionText:SetText(versionStr .. channelTag)
     versionText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.5)
     
-    -- Create the click casting UI content
+
     if DF.ClickCast then
         DF.ClickCast:CreateClickCastUI(clickCastPanel)
     end
     
-    -- Store min width references for tab switching
-    local normalMinWidth = minWidth  -- 520
-    -- Shared minimum width for the "wide" pages (Binds/Click Casting, Aura
-    -- Designer, Text Designer, Pinned Frames) — their two-panel / tab-strip
-    -- layouts squash below this.
+
+    local normalMinWidth = minWidth
+
+
     local wideMinWidth = 850
 
-    -- Pages whose two-panel / tab-strip layouts squash below wideMinWidth.
-    -- ☠ Hoisted to panel scope on purpose. This lived INSIDE SelectTab, which meant
-    -- (a) it was rebuilt on every tab click, and (b) ShowNormalContent could not see it --
-    -- so returning from BINDS to PARTY/RAID reset the minimum to 520 while a wide page was
-    -- still the visible one, and it could then be dragged narrow. Any new consumer of the
-    -- wide-page rule reads THIS table; do not re-declare a local copy.
+
+
+
+
+
+
+
     local WIDE_PAGES = {
-        auras_auradesigner   = true,  -- two-panel preview + controls
-        auras_filterdesigner = true,  -- Aura Filters: two-column preset list + spell list
-        text_designer        = true,  -- two-panel preview + controls
-        general_pinnedframes = true,  -- tab strip + active-set meter
-        general_nicknames    = true,  -- wide add-row (Match+Char+Nick+Add) + list columns
+        auras_auradesigner   = true,
+        auras_filterdesigner = true,
+        text_designer        = true,
+        general_pinnedframes = true,
+        general_nicknames    = true,
     }
 
-    -- Apply the right minimum for a page id, expanding if we are currently under it.
+
+
     local function ApplyPageWidthBounds(name)
         local wanted = WIDE_PAGES[name] and wideMinWidth or normalMinWidth
         frame:SetResizeBounds(wanted, minHeight, maxWidth, maxHeight)
+        local widened = false
         if frame:GetWidth() < wanted then
             frame:SetWidth(wanted)
+            widened = true
         end
-        return WIDE_PAGES[name]
+        return WIDE_PAGES[name], widened
     end
 
-    -- Function to show normal Party/Raid content
+
     function GUI:ShowNormalContent()
         if clickCastPanel then clickCastPanel:Hide() end
         if tabFrame then tabFrame:Show() end
         if content then content:Show() end
 
-        -- Restore the minimum width FOR THE PAGE WE ARE RETURNING TO -- not a blanket
-        -- normalMinWidth. This used to reset to 520 unconditionally, so coming back from
-        -- BINDS onto a wide page (Aura Filters, AD/TD, Pinned) left that page draggable
-        -- down to 520 and squashed.
+
+
+
         ApplyPageWidthBounds(GUI.CurrentPageName)
 
-        -- Update tab availability for current mode (greys out tabs for disabled modes)
+
         GUI:UpdateTabAvailability()
     end
     
-    -- Function to show Click Casting content
+
     function GUI:ShowClickCastingContent()
         if tabFrame then tabFrame:Hide() end
         if content then content:Hide() end
         
-        -- Set larger minimum width for clicks tab
+
         frame:SetResizeBounds(wideMinWidth, minHeight, maxWidth, maxHeight)
         
-        -- If current width is less than clicks min, expand it
+
         local currentWidth = frame:GetWidth()
         if currentWidth < wideMinWidth then
             frame:SetWidth(wideMinWidth)
@@ -1575,16 +3103,85 @@ function DF:CreateGUI()
         
         if clickCastPanel then 
             clickCastPanel:Show()
-            -- Refresh the spell grid
+
             if DF.ClickCast and DF.ClickCast.RefreshSpellGrid then
                 DF.ClickCast:RefreshSpellGrid()
             end
         end
     end
     
-    -- =========================================================================
-    -- SEARCH RESULTS PANEL (inside content area)
-    -- =========================================================================
+
+
+
+
+
+    function GUI:IsTabInView(btn)
+        if btn.partyOnly and GUI.SelectedMode == "raid" then return false end
+        return GUI.IsGlobalPage(btn.tabName) == (GUI.GlobalView == true)
+    end
+
+
+
+    local function TabsInOrder(cat)
+        local placeable, out, taken = {}, {}, {}
+        for _, btn in ipairs(cat.children) do placeable[btn] = true end
+        for _, entry in ipairs(cat.navSpec or {}) do
+            local btn = type(entry) == "string" and GUI.Tabs[entry]
+            if btn and placeable[btn] then out[#out + 1] = btn; taken[btn] = true end
+        end
+        for _, btn in ipairs(cat.children) do
+            if not taken[btn] then out[#out + 1] = btn end
+        end
+        return out
+    end
+
+    function GUI:FirstTabInView()
+        for _, catName in ipairs(GUI.CategoryOrder or {}) do
+            local cat = GUI.Categories[catName]
+            if cat then
+                for _, btn in ipairs(TabsInOrder(cat)) do
+                    if GUI:IsTabInView(btn) then return btn.tabName end
+                end
+            end
+        end
+    end
+
+
+    function GUI:LastTabInView()
+        local last = GUI.GlobalView and GUI._lastGlobalPage or GUI._lastModePage
+        local btn = last and GUI.Tabs[last]
+        if btn and GUI:IsTabInView(btn) then return last end
+        return GUI:FirstTabInView()
+    end
+
+
+
+
+
+    function GUI:EnterView(global)
+        if GUI.SelectedMode == "clicks" then
+            GUI.SelectedMode = GUI._lastFrameMode or "party"
+        end
+        if not switchMarks and DF.DebugActive and DF:DebugActive("GUI") then
+            local t0 = debugprofilestop()
+            switchMarks = { last = t0, t0 = t0 }
+        end
+        GUI.GlobalView = global and true or false
+        GUI:SetAccent(GUI.CurrentAccent())
+        SwitchMark("accent")
+        local held = GUI._redirectingTab
+        GUI._redirectingTab = true
+        GUI:ShowNormalContent()
+        GUI._redirectingTab = held
+        SwitchMark("sidebar")
+
+
+
+    end
+
+
+
+
     if DF.Search then
         DF.Search:CreateResultsPanel(content)
     end
@@ -1593,23 +3190,45 @@ function DF:CreateGUI()
     GUI.Pages = {}
     
     local function SelectTab(name)
-        -- ☠ CLOSE OPEN MENUS FIRST. A dropdown menu is parented to its own button, so a
-        -- tab change hides it by ANCESTOR — which fires its OnHide (clearing the
-        -- single-slot tracker) while leaving the menu's own shown flag set. Come back to
-        -- that tab and it reappears, untracked: it floats over the page, overlaps the next
-        -- dropdown you open, and only closes if you click its own button
-        -- (Krathe, 2026-08-09). Hiding them here is what stops them being stranded.
-        -- ⚠ Before HideResults and the page swap, so nothing is mid-teardown when it runs.
+
+
+        local ownsTrace = false
+        if DF.DebugActive and DF:DebugActive("GUI") then
+            if not switchMarks then
+                local t0 = debugprofilestop()
+                switchMarks = { last = t0, t0 = t0, owned = true }
+                ownsTrace = true
+            elseif not switchMarks.owned then
+                switchMarks.owned = true
+                ownsTrace = true
+            end
+        end
+
+
+
+        if GUI.Tabs[name] and (GUI.IsGlobalPage(name) ~= (GUI.GlobalView == true)
+                               or GUI.SelectedMode == "clicks") then
+            GUI:EnterView(GUI.IsGlobalPage(name))
+            SwitchMark("view")
+        end
+
+
+
+
+
+
+
+
         if GUI.CloseAllMenus then GUI:CloseAllMenus() end
 
-        -- Hide search results when navigating to a tab
+
         if DF.Search then
             DF.Search:HideResults()
         end
 
-        -- Clear any "New" section-header badges on the tab we're leaving.
-        -- The user has had their chance to see the badges; mark them seen
-        -- persistently so they don't reappear on the next visit.
+
+
+
         local leavingTab = GUI.CurrentPageName
         if leavingTab and leavingTab ~= name and GUI.pendingSectionBadges[leavingTab] then
             for key, badge in pairs(GUI.pendingSectionBadges[leavingTab]) do
@@ -1622,10 +3241,47 @@ function DF:CreateGUI()
             GUI.pendingSectionBadges[leavingTab] = nil
         end
 
-        for k, page in pairs(GUI.Pages) do page:Hide() end
+
+
+
+
+
+
+        if GUI.CloseUnpinnedPopoutRows then GUI:CloseUnpinnedPopoutRows("pageSwitch") end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local leaving = leavingTab and GUI.Pages[leavingTab]
+        local crossfade = frame:IsShown() and leavingTab ~= name
+            and leaving and leaving:IsShown() and true or false
+
+
+
+
+
+        for k, page in pairs(GUI.Pages) do
+            page:Hide()
+            if k ~= name then GUI:ParkPage(page) end
+        end
+        SwitchMark("leave")
+
+
+
         for k, btn in pairs(GUI.Tabs) do
-            if btn.accent then btn.accent:Hide() end
-            -- Check if tab is disabled (e.g., during Auto Profile editing)
+
             if btn.disabled then
                 btn.Text:SetTextColor(0.4, 0.4, 0.4)
                 btn.Text:SetAlpha(1)
@@ -1634,17 +3290,17 @@ function DF:CreateGUI()
                 btn.Text:SetAlpha(1)
             end
             btn.isActive = false
-            btn:SetBackdropColor(0, 0, 0, 0)  -- Reset background when deselected
+            btn:SetBackdropColor(0, 0, 0, 0)
         end
         
-        -- Auto-expand parent category so the selected tab is visible
+
         local tab = GUI.Tabs[name]
         if tab and tab.categoryName then
             local cat = GUI.Categories[tab.categoryName]
             if cat and not cat.expanded then
                 cat.expanded = true
                 cat.arrow:SetText("-")
-                -- Persist state
+
                 if DF.db and DF.db.party then
                     if not DF.db.party.guiExpandedCategories then
                         DF.db.party.guiExpandedCategories = {}
@@ -1655,15 +3311,21 @@ function DF:CreateGUI()
             end
         end
         
-        -- Wide pages need extra width; set the resize bounds + expand BEFORE building the
-        -- page so its content lays out at the final width instead of building narrow and
-        -- staying squashed until a resize. (WIDE_PAGES + ApplyPageWidthBounds live at panel
-        -- scope so ShowNormalContent shares them -- see the note there.)
-        if ApplyPageWidthBounds(name) then
-            -- Belt-and-braces: re-assert the width next frame so size-dependent
-            -- layout settles without a manual resize. A page can build at a
-            -- pre-layout width (tabs overflow the panel / cards squashed); nudging
-            -- the width fires the same OnSizeChanged re-flows a resize would.
+
+
+
+
+        local isWide, widened = ApplyPageWidthBounds(name)
+        local pageNow = GUI.Pages[name]
+
+
+
+        if isWide and (widened or (pageNow and not pageNow._widthSettled)) then
+            if pageNow then pageNow._widthSettled = true end
+
+
+
+
             C_Timer.After(0, function()
                 if GUI.CurrentPageName ~= name or not frame:IsShown() then return end
                 local w = frame:GetWidth()
@@ -1673,34 +3335,63 @@ function DF:CreateGUI()
         end
 
         if GUI.Pages[name] then
-            -- Set current tab for Search registration
+
             if DF.Search then
                 local page = GUI.Pages[name]
                 DF.Search:SetCurrentTab(page.tabName, page.tabLabel)
                 DF.Search.CurrentSection = nil
             end
             
+
+
+
+            SwitchMark("bounds")
+            local resized = GUI:AdoptPage(GUI.Pages[name])
             GUI.Pages[name]:Show()
-            -- Tab switching uses the cache-aware path so revisiting a tab is cheap.
+            SwitchMark("show")
+
+            local before = GUI.Pages[name].children
             GUI.Pages[name]:RefreshCached()
-            if GUI.Pages[name].RefreshStates then GUI.Pages[name]:RefreshStates() end
+
+
+            SwitchMark((GUI.Pages[name].children == before) and "cached"
+                or (GUI._lastBuildReason and ("BUILT(" .. GUI._lastBuildReason .. ")"))
+                or "swapped")
+            GUI._lastBuildReason = nil
+            if GUI.Pages[name].RefreshStates then
+                GUI.Pages[name]:RefreshStates()
+
+                if resized then GUI.Pages[name]:RefreshStates() end
+            end
+            SwitchMark("states")
+        end
+
+
+
+
+
+
+
+        if crossfade then
+            PlayPageCover()
+            SwitchMark("cover")
         end
         local nc = GetThemeColor()
         if GUI.Tabs[name] then
-            if GUI.Tabs[name].accent then
-                GUI.Tabs[name].accent:Show()
-                GUI.Tabs[name].accent:SetColorTexture(nc.r, nc.g, nc.b, 1)
-            end
+
+
+
+            navMarker:SetTo(GUI.Tabs[name], nc, not frame:IsShown())
             GUI.Tabs[name].Text:SetTextColor(nc.r, nc.g, nc.b)
             GUI.Tabs[name].isActive = true
-            -- Mark "New" badge as seen
+
             if GUI.Tabs[name].newBadge and GUI.Tabs[name].newBadge:IsShown() then
                 GUI.Tabs[name].newBadge:Hide()
                 if DandersFramesDB_v2 then
                     DandersFramesDB_v2.seenTabs = DandersFramesDB_v2.seenTabs or {}
                     DandersFramesDB_v2.seenTabs[name] = true
                 end
-                -- Hide parent category badge if no remaining children have new badges
+
                 local catName = GUI.Tabs[name].categoryName
                 local cat = catName and GUI.Categories[catName]
                 if cat and cat.newBadge and cat.newBadge:IsShown() then
@@ -1716,56 +3407,197 @@ function DF:CreateGUI()
             end
         end
         GUI.CurrentPageName = name
+
+        if GUI.Tabs[name] then
+            if GUI.IsGlobalPage(name) then GUI._lastGlobalPage = name else GUI._lastModePage = name end
+        end
+        SwitchMark("nav")
         UpdateThemeColors()
+        if ownsTrace and switchMarks then
+            SwitchMark(GUI._lastRepaintNodes and format("theme(walked %d)", GUI._lastRepaintNodes) or "theme")
+            local t0 = switchMarks.t0
+            DF:Debug("GUI", "switch to %s: %s | total %.1fms", name,
+                table.concat(switchMarks, " | "), debugprofilestop() - t0)
+            switchMarks = nil
+            C_Timer.After(0, function()
+                DF:Debug("GUI", "switch to %s: next frame began at +%.1fms", name, debugprofilestop() - t0)
+            end)
+        end
     end
     GUI.SelectTab = SelectTab
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    GUI.RelayoutCurrentPage = function()
+        if DF.Search and DF.Search.LayoutResults
+            and DF.Search.ResultsPanel and DF.Search.ResultsPanel:IsShown() then
+            DF.Search:LayoutResults()
+        end
+        if GUI.SelectedMode == "clicks" then return end
+        local page = GUI.CurrentPageName and GUI.Pages[GUI.CurrentPageName]
+        if not page then return end
+        GUI:AdoptPage(page)
+        if page.RefreshStates then
+            page:RefreshStates()
+            page:RefreshStates()
+        end
+
+
+
+
+
+
+
+
+
+
+        if page.GetVerticalScroll and C_Timer and C_Timer.After then
+            C_Timer.After(0, function()
+                if not page:IsVisible() then return end
+                local v = page:GetVerticalScroll() or 0
+                page:SetVerticalScroll(v > 0 and v - 1 or v + 1)
+                page:SetVerticalScroll(v)
+            end)
+        end
+    end
+
     GUI.RefreshCurrentPage = function()
-        -- ☠ THE SEARCH RESULTS RE-FLOW HERE TOO, and this is the only place they can.
-        -- The results panel is not a page, so the page loop below never reaches it — yet
-        -- it lays out in the same two columns and needs the same recompute when the
-        -- window is resized (this function is what the resize handle's OnMouseUp calls).
-        -- Without this the search grid kept whatever column geometry it had when the
-        -- query ran, and its gutter did not track the window like every page does.
-        -- It re-lays out only; it does not re-run the query.
+
+
+
+        local cached = GUI._refreshCurrentPageCached
+        GUI._refreshCurrentPageCached = nil
+
+
+
+
+
+
+
+
         if DF.Search and DF.Search.LayoutResults
             and DF.Search.ResultsPanel and DF.Search.ResultsPanel:IsShown() then
             DF.Search:LayoutResults()
         end
 
-        -- Don't refresh regular pages when in clicks mode (they use DF.db which doesn't have "clicks")
+
         if GUI.SelectedMode == "clicks" then
             return
         end
         if GUI.CurrentPageName and GUI.Pages[GUI.CurrentPageName] then
-            GUI.Pages[GUI.CurrentPageName]:Refresh()
+
+
+
+
+
+            GUI:AdoptPage(GUI.Pages[GUI.CurrentPageName])
+            local page = GUI.Pages[GUI.CurrentPageName]
+
+
+            if cached and (cached == "all" or not page.singleModeBuild) and page.RefreshCached then
+                page:RefreshCached()
+            else
+                page:Refresh()
+            end
             if GUI.Pages[GUI.CurrentPageName].RefreshStates then
                 GUI.Pages[GUI.CurrentPageName]:RefreshStates()
             end
             UpdateThemeColors()
         end
-        -- Refresh override indicators
+
         RefreshAllOverrideIndicators()
-        -- A designer preset bar can need re-reading even when its page skipped
-        -- the rebuild (the sharing glyph tracks the OTHER mode's preset).
+
+
         if GUI.RefreshDesignerPresetBars then GUI:RefreshDesignerPresetBars() end
     end
 
-    -- Invalidate EVERY page's build cache so the next time each tab is shown it
-    -- rebuilds from scratch (via RefreshCached -> DoBuild). The page cache is
-    -- keyed on mode (party/raid) only, NOT on the active auto-layout/profile, so
-    -- switching between raid auto-layouts leaves cacheValid=true and tabs re-show
-    -- stale geometry — most visibly the Aura Designer / Text Designer frame
-    -- previews, which size their mock frame to the layout's frameWidth/Height at
-    -- build time and so stay stuck at the first-edited layout's size. Call this
-    -- whenever the active layout changes (enter/exit auto-profile editing).
-    -- ☠ GUI.InvalidateAllPages was DEFINED TWICE, both inside DF:CreateGUI, so both ran on
-    -- every panel build and the later one silently won. The copy that used to sit here had
-    -- the `if not GUI.Pages` guard; the survivor did not, so the version actually in force
-    -- was the less defensive of the pair. There is now one definition, further down, with
-    -- the guard folded into it. Do not reintroduce a second.
 
-    -- Category system
+
+
+
+
+
+
+    GUI.RefreshCurrentPageForModeSwitch = function()
+        GUI._refreshCurrentPageCached = true
+        GUI:RefreshCurrentPage()
+        GUI._refreshCurrentPageCached = nil
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    GUI.RefreshCurrentPageCached = function()
+        GUI._refreshCurrentPageCached = true
+        GUI:RefreshCurrentPage()
+        GUI._refreshCurrentPageCached = nil
+    end
+
+
+
+
+
+
+
+
+    GUI.RefreshCurrentPageAfterFullRefresh = function()
+        if InCombatLockdown() then
+            GUI:RefreshCurrentPage()
+            return
+        end
+        GUI._refreshCurrentPageCached = "all"
+        GUI:RefreshCurrentPage()
+        GUI._refreshCurrentPageCached = nil
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     GUI.Categories = {}
     local categoryY = -8
     
@@ -1773,21 +3605,21 @@ function DF:CreateGUI()
         local cat = CreateFrame("Button", nil, tabContainer, "BackdropTemplate")
         cat:SetPoint("TOPLEFT", 4, categoryY)
         cat:SetPoint("TOPRIGHT", -4, categoryY)
-        -- Placeholder only: UpdateTabLayout owns the real height and sets it to
-        -- the row STRIDE so the rows tile with no dead band between them (see the
-        -- comment there -- that band was the hover flash). Matched here so the
-        -- row is never briefly the wrong size before the first layout pass.
+
+
+
+
         cat:SetHeight(SnapLen(cat, 30) or 30)
-        -- Hover plate only: transparent at rest, tinted by OnEnter/OnLeave.
+
         CreateElementBackdrop(cat, { outline = false, bgColor = { 0, 0, 0, 0 } })
         cat.name = name
         cat.children = {}
         
-        -- Restore saved state (default collapsed)
+
         local savedStates = DF.db and DF.db.party and DF.db.party.guiExpandedCategories
         cat.expanded = savedStates and savedStates[name] or false
         
-        -- Expand/collapse indicator (simple minus/plus)
+
         cat.arrow = cat:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         cat.arrow:SetPoint("LEFT", 6, 0)
         cat.arrow:SetText(cat.expanded and "-" or "+")
@@ -1798,7 +3630,7 @@ function DF:CreateGUI()
         cat.Text:SetText(label)
         cat.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-        -- "New" badge for categories — shown when any child tab has a new badge
+
         local catNewBadge = cat:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         catNewBadge:SetPoint("RIGHT", cat, "RIGHT", -8, 0)
         catNewBadge:SetText(L["New"])
@@ -1806,15 +3638,15 @@ function DF:CreateGUI()
         catNewBadge:Hide()
         cat.newBadge = catNewBadge
 
-        -- Hover is the SHARED moving plate, not this row's own backdrop -- see
-        -- navHover. The row's backdrop stays permanently transparent (SelectTab
-        -- still resets it, harmlessly).
+
+
+
         cat:SetScript("OnEnter", function(self) NavHoverShow(self, 0.3) end)
         cat:SetScript("OnLeave", function(self) NavHoverHide(self) end)
         cat:SetScript("OnClick", function(self)
             self.expanded = not self.expanded
             self.arrow:SetText(self.expanded and "-" or "+")
-            -- Persist state
+
             if DF.db and DF.db.party then
                 if not DF.db.party.guiExpandedCategories then
                     DF.db.party.guiExpandedCategories = {}
@@ -1826,7 +3658,7 @@ function DF:CreateGUI()
         end)
         
         GUI.Categories[name] = cat
-        -- Only add to CategoryOrder if not already in the explicit list (Options.lua sets it)
+
         local found = false
         for _, v in ipairs(GUI.CategoryOrder) do
             if v == name then found = true break end
@@ -1838,36 +3670,34 @@ function DF:CreateGUI()
         return cat
     end
     
-    -- `hidden`: build and register the page exactly as normal, but keep its row
-    -- OUT of the sidebar. For a page that is DEPRECATED but not yet deleted --
-    -- the code stays whole and greppable, GUI.Pages/GUI.Tabs still resolve so
-    -- nothing that walks them has to special-case it, and deleting one word at
-    -- the call site puts the page back. See DEPRECATED-TARGETED-SPELLS.
+
+
+
+
+
     local function CreateSubTab(categoryName, name, label, hidden)
         local cat = GUI.Categories[categoryName]
         if not cat then return end
         
         local btn = CreateFrame("Button", nil, tabContainer, "BackdropTemplate")
-        btn:SetHeight(SnapLen(btn, 28) or 28)   -- placeholder; see CreateCategory
-        -- Hover/selected plate only: the accent bar carries the selected state.
+        btn:SetHeight(SnapLen(btn, 28) or 28)
+
         CreateElementBackdrop(btn, { outline = false, bgColor = { 0, 0, 0, 0 } })
         btn.isTab = true
         btn.tabName = name
         btn.categoryName = categoryName
         
-        -- Left accent bar
-        btn.accent = btn:CreateTexture(nil, "OVERLAY")
-        btn.accent:SetPoint("TOPLEFT", 0, 0)
-        btn.accent:SetPoint("BOTTOMLEFT", 0, 0)
-        btn.accent:SetWidth(3)
-        btn.accent:Hide()
-        
+
+
+
+
+
         btn.Text = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         btn.Text:SetPoint("LEFT", 24, 0)
         btn.Text:SetText(label)
         btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-        -- "New" badge — shown for tabs in GUI.NewTabs until the user opens them
+
         local newBadge = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         newBadge:SetPoint("RIGHT", btn, "RIGHT", -8, 0)
         newBadge:SetText(L["New"])
@@ -1878,15 +3708,15 @@ function DF:CreateGUI()
            and not (DandersFramesDB_v2 and DandersFramesDB_v2.seenTabs
                     and DandersFramesDB_v2.seenTabs[name]) then
             newBadge:Show()
-            -- Also show "New" on the parent category
+
             if cat and cat.newBadge then
                 cat.newBadge:Show()
             end
         end
 
-        -- Shared moving plate (see navHover). The active tab still shows no hover
-        -- tint -- its accent bar and label colour are its state -- so crossing it
-        -- parks the plate rather than moving it.
+
+
+
         btn:SetScript("OnEnter", function(self)
             if not self.isActive then NavHoverShow(self, 0.5) end
         end)
@@ -1897,34 +3727,59 @@ function DF:CreateGUI()
             PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         end)
         
-        -- Create the page
-        local page = CreateFrame("ScrollFrame", nil, content, "ScrollFrameTemplate")
-        -- ★ The insets are SNAPPED, and this is the frame the whole pixel grid
-        -- was hanging off. A ScrollFrame clips to its own rect, so its top edge is
-        -- the boundary every box near the top of a page is cut against -- and a
-        -- raw 8-unit inset is 11.25 DEVICE PIXELS at 0.75 scale, i.e. a quarter
-        -- pixel off the grid. /df debug pixelcheck measured exactly that: viewport
-        -- top-0.25, scroll child top-0.25 (it inherits the phase), while every
-        -- box inside reported a flawless top+0.00. The boxes were never the
-        -- problem; the surface they are clipped against was.
-        --
-        -- Nothing corrects it afterwards -- this frame is anchored by TWO
-        -- corners, so even the geometry correction that used to exist skipped it
-        -- (nudging a two-corner frame resizes it rather than moving it). The one
-        -- surface every page is measured against was the one it could not touch.
-        -- Snapping the OFFSETS is the fix that works for a two-corner frame:
-        -- correct the numbers going in, since the box itself can't be nudged.
-        local inset = SnapLen(content, 8) or 8
-        page:SetPoint("TOPLEFT", inset, -inset)
-        page:SetPoint("BOTTOMRIGHT", -inset, inset)
 
-        StyleScrollBar(page)
+        local page = CreateFrame("ScrollFrame", nil, content, "ScrollFrameTemplate")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local inset = SnapLen(content, PageBox.inset) or PageBox.inset
+        local gutter = SnapLen(content, PageBox.gutter) or PageBox.gutter
+        page._contentInset = inset
+        page._contentGutter = gutter
+        page:SetPoint("TOPLEFT", content, "TOPLEFT", inset, -inset)
+        page:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -gutter, inset)
+
+
+
+
+        StyleScrollBar(page, { overlay = true })
+
+
+
+
+
+        GUI.PinScrollBar(page, content, -inset, inset)
 
         local child = CreateFrame("Frame", nil, page)
-        -- Snapped for the same reason: content is positioned against this child,
-        -- so a fractional width put every right edge inside it off-grid too
-        -- (pixelcheck reported w-0.16).
-        child:SetSize(SnapLen(page, (content:GetWidth() or 0) - 30) or 1, 1)
+
+
+
+        child:SetSize(SnapLen(page, GUI.PageChildWidth(content:GetWidth() or 0)) or 1, 1)
         page:SetScrollChild(child)
         page.child = child
         page.tabName = name
@@ -1935,9 +3790,9 @@ function DF:CreateGUI()
         GUI.Tabs[name] = btn
         GUI.Pages[name] = page
         if hidden then
-            -- Staying out of cat.children is what actually hides it: UpdateTabLayout
-            -- only ever anchors and sizes that list, so this row is never given a
-            -- position. Hidden explicitly too, so nothing rests on that detail.
+
+
+
             btn:Hide()
         else
             table.insert(cat.children, btn)
@@ -1946,67 +3801,62 @@ function DF:CreateGUI()
         return page
     end
     
-    -- Declared PRESENTATION order for a category, plus the caption rows that break
-    -- it into groups. Entries are page ids, or { caption = "..." }.
-    --
-    -- ⚠ Separate from creation order on purpose. A category's pages are created
-    -- across several files in a chain (the Auras rows come from three), so the order
-    -- they land in cat.children is a build detail -- reshuffling THAT to change the
-    -- sidebar would mean moving page builders between files and rethreading the
-    -- arguments they are handed. This declares what the reader sees and leaves the
-    -- build alone.
-    --
-    -- Resolved lazily in UpdateTabLayout rather than here, so it does not matter
-    -- whether the pages this names exist yet when it is called.
+
+
+
+
+
+
+
+
+
+
+
+
     function GUI:SetNavOrder(categoryName, spec)
         local cat = self.Categories[categoryName]
         if cat then cat.navSpec = spec end
     end
 
-    -- Update tab positions based on expanded/collapsed state
+
     function GUI:UpdateTabLayout()
-        -- Every number here is snapped, and the running `y` is built ONLY out of
-        -- snapped steps, so each row lands on the pixel grid rather than each one
-        -- picking up a different sub-pixel phase down the list. The nav rows are
-        -- two-corner anchored, so nothing downstream could correct
-        -- them (and would not anyway -- they are not structural boxes): the
-        -- offsets going in are the only lever, same as the page viewport.
-        --
-        -- The rows TILE: each one's height IS the stride to the next, so there is
-        -- no strip between them where the cursor is over nothing.
-        --
-        -- They used to be 28 tall on a 30 stride (and 26 on 28), leaving a 2-unit
-        -- dead band -- about 3 device pixels -- between every pair. /df debug navprobe
-        -- caught what that costs: crossing the band puts mouse focus on the plain
-        -- container Frame behind the list for a single frame, with NO row lit, so
-        -- the hover plate blinks off and back on mid-sweep. That one dark frame is
-        -- the "ghost" -- and because whether you land in the band depends on how
-        -- fast you are moving, the same crossing sometimes flashed and sometimes
-        -- did not, which is why it looked like a render hitch rather than layout.
-        --
-        -- Tiling costs nothing visually: only one row is ever lit, so the plates
-        -- have no neighbour to sit flush against. The height is taken FROM the
-        -- stride rather than snapped separately, so they cannot disagree by a
-        -- pixel and reopen a hairline gap.
-        -- Park the shared hover plate: expanding or collapsing can hide the row it
-        -- is anchored to, and a plate anchored to a hidden frame is a stray.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         if GUI.HideNavHover then GUI.HideNavHover() end
 
         local container = GUI.tabContainer
         local y = SnapLen(container, -8) or -8
         local catStride = SnapLen(container, 30) or 30
         local tabStride = SnapLen(container, 28) or 28
-        -- Captions get a shorter stride than a tab: they are a label, not a target,
-        -- and giving them a full row makes the group they head look detached from it.
+
+
         local capStride = SnapLen(container, 20) or 20
 
-        -- The rows to lay out for a category, in reading order. Without a navSpec
-        -- that is just cat.children (creation order, as before).
-        --
-        -- ⚠ Only rows that are ALREADY in cat.children may be placed. A hidden page
-        -- stays out of that list -- that absence is the entire hiding mechanism (see
-        -- CreateSubTab) -- while remaining present in GUI.Tabs, so resolving the spec
-        -- through GUI.Tabs alone would put hidden pages back on screen.
+
+
+
+
+
+
+
         local function NavRows(cat)
             if not cat.navSpec then return cat.children end
             local placeable, rows, taken = {}, {}, {}
@@ -2014,18 +3864,18 @@ function DF:CreateGUI()
             cat.navCaptions = cat.navCaptions or {}
             for i, entry in ipairs(cat.navSpec) do
                 if type(entry) == "table" and entry.caption then
-                    -- Materialised on first layout and reused by spec INDEX, so a
-                    -- relayout does not leak a frame per pass.
+
+
                     local f = cat.navCaptions[i]
                     if not f then
                         f = CreateFrame("Frame", nil, container)
                         f.isNavCaption = true
                         f.Text = f:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-                        -- 9px: a step under Small (10) and well under the page rows
-                        -- it heads, so it reads as a divider rather than as another
-                        -- entry in the list. The caption text is written UPPERCASE in
-                        -- the locale, not upper-cased here -- see the note on
-                        -- L["FILTERS"].
+
+
+
+
+
                         GUI:SetSettingsFont(f.Text, 9, "")
                         f.Text:SetPoint("BOTTOMLEFT", 14, 3)
                         f.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
@@ -2041,31 +3891,48 @@ function DF:CreateGUI()
                     end
                 end
             end
-            -- Anything the spec does not name still gets placed, at the end. A page
-            -- added later must appear in the sidebar even if nobody updated the spec;
-            -- silently dropping it would be a page you cannot reach.
+
+
+
             for _, btn in ipairs(cat.children) do
                 if not taken[btn] then rows[#rows + 1] = btn end
             end
             return rows
         end
 
+
+
+
+
+
+        local function ViewRows(rows)
+            local out, caption = {}, nil
+            for _, btn in ipairs(rows) do
+                if btn.isNavCaption then
+                    caption = btn
+                elseif GUI:IsTabInView(btn) then
+                    if caption then out[#out + 1] = caption; caption = nil end
+                    out[#out + 1] = btn
+                end
+            end
+            return out
+        end
+
         for _, catName in ipairs(GUI.CategoryOrder) do
             local cat = GUI.Categories[catName]
             if cat then
-                cat:ClearAllPoints()
-                cat:SetPoint("TOPLEFT", 0, y)
-                cat:SetPoint("TOPRIGHT", 0, y)
-                cat:SetHeight(catStride)
-                y = y - catStride
-
                 local rows = NavRows(cat)
-                if cat.expanded then
-                    for _, btn in ipairs(rows) do
-                        -- Party-only tabs are hidden entirely in raid mode.
-                        if btn.partyOnly and GUI.SelectedMode == "raid" then
-                            btn:Hide()
-                        else
+                for _, btn in ipairs(rows) do btn:Hide() end
+                local shown = ViewRows(rows)
+                cat:SetShown(#shown > 0)
+                if #shown > 0 then
+                    cat:ClearAllPoints()
+                    cat:SetPoint("TOPLEFT", 0, y)
+                    cat:SetPoint("TOPRIGHT", 0, y)
+                    cat:SetHeight(catStride)
+                    y = y - catStride
+                    if cat.expanded then
+                        for _, btn in ipairs(shown) do
                             local stride = btn.isNavCaption and capStride or tabStride
                             btn:Show()
                             btn:ClearAllPoints()
@@ -2075,23 +3942,19 @@ function DF:CreateGUI()
                             y = y - stride
                         end
                     end
-                else
-                    for _, btn in ipairs(rows) do
-                        btn:Hide()
-                    end
                 end
             end
         end
         
-        -- Update scroll child height
+
         local totalHeight = math.abs(y) + 20
         GUI.tabContainer:SetHeight(totalHeight)
     end
 
-    -- Re-sync each category's expanded state from the current profile's saved
-    -- state and relayout the sidebar. Categories read their state once at
-    -- creation, so a profile switch needs this to reflect the new profile's
-    -- expanded/collapsed tabs without a /reload.
+
+
+
+
     function GUI:RefreshCategoryStates()
         local saved = DF.db and DF.db.party and DF.db.party.guiExpandedCategories
         for name, cat in pairs(self.Categories) do
@@ -2101,73 +3964,242 @@ function DF:CreateGUI()
         self:UpdateTabLayout()
     end
 
-    -- Store category order
+
     GUI.CategoryOrder = {}
     
-    -- (Removed) CreateTab — "legacy single tab support", a thin wrapper over
-    -- CreateSubTab("tools", ...). Every page registers through CreateSubTab directly
-    -- now, so it had no callers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local MODE_BUILD_FIELDS = {
+        "children", "builtForMode", "builtForDisabled", "builtCacheKey", "cacheValid",
+        "_builtDb", "_popoutHolders", "_pendingShown",
+
+
+        "_searchEntries",
+        "_builtRealDb",
+    }
+
+
+
+
+
+
+
+
+    local function RealModeTable(db)
+        local mt = getmetatable(db)
+        return (mt and mt.__realTable) or db
+    end
+    local function BuildDbMatches(build, db)
+        return build._builtDb == db and build._builtRealDb == RealModeTable(db)
+    end
+
+
+
+
+
+    local function RetireChildren(children)
+        if not children then return end
+        local trash = GUI._trashFrame
+        for _, child in ipairs(children) do
+            child:Hide()
+            child:ClearAllPoints()
+            if trash then child:SetParent(trash) end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+
+    local SINGLE_MODE_TABS = {
+        profiles_auto = true,
+        profiles_importexport = true,
+        debug_console = true,
+    }
 
     local function BuildPage(page, builderFunc)
-        -- Internal: construct all widget frames for the current mode.
-        -- Called on first visit and whenever the cache is invalidated.
-        -- Always finishes by calling RefreshStates() so callers don't need to.
+        if page and SINGLE_MODE_TABS[page.tabName] then page.singleModeBuild = true end
+
+
+        local function StashActiveBuild(self)
+            local mode = self.builtForMode
+            if not self.children then return end
+            if not mode then
+
+                RetireChildren(self.children)
+                self.children = nil
+                return
+            end
+            local slot = {}
+            for _, k in ipairs(MODE_BUILD_FIELDS) do slot[k] = self[k] end
+            if self.modeBuildFields then
+                for _, k in ipairs(self.modeBuildFields) do slot[k] = self[k] end
+            end
+            slot.themeListeners = self.child and self.child.ThemeListeners
+
+
+
+
+            if not slot._pendingShown then
+                local shown = {}
+                for i, child in ipairs(self.children) do
+                    shown[i] = child:IsShown() and true or false
+                end
+                slot._pendingShown = shown
+            end
+            for _, child in ipairs(self.children) do child:Hide() end
+            self._modeBuilds = self._modeBuilds or {}
+            self._modeBuilds[mode] = slot
+        end
+
+
+
+
+        local function LoadModeBuild(self, mode)
+            local slots = self._modeBuilds
+            local slot = slots and slots[mode]
+            if slots then slots[mode] = nil end
+            slot = slot or {}
+            for _, k in ipairs(MODE_BUILD_FIELDS) do self[k] = slot[k] end
+            if self.modeBuildFields then
+                for _, k in ipairs(self.modeBuildFields) do self[k] = slot[k] end
+            end
+            if self.child then self.child.ThemeListeners = slot.themeListeners or {} end
+        end
+
+
+        local function SwapToMode(self, mode)
+            if self.builtForMode == mode then return end
+            if self.children then
+
+
+
+
+                if GUI.CloseAllPopoutRows then GUI:CloseAllPopoutRows("modeSwitch") end
+                StashActiveBuild(self)
+            end
+            LoadModeBuild(self, mode)
+        end
+
+
+        local function RestorePendingShown(self)
+            local shown = self._pendingShown
+            if not shown then return end
+            self._pendingShown = nil
+            for i, child in ipairs(self.children or {}) do
+                if shown[i] then child:Show() end
+            end
+        end
+
+
+
+
         local function DoBuild(self)
             local db = DF.db[GUI.SelectedMode]
             if not db then return end
 
-            -- Retire old children: hide, detach anchors, and reparent to the
-            -- trash frame so they leave the GUI frame hierarchy entirely.
-            -- WoW cannot GC frames, but a detached subtree is not traversed
-            -- during drag layout recalculation.
-            if self.children then
-                local trash = GUI._trashFrame
-                for _, child in ipairs(self.children) do
-                    child:Hide()
-                    child:ClearAllPoints()
-                    if trash then child:SetParent(trash) end
-                end
+
+
+            if not self.singleModeBuild then
+                SwapToMode(self, GUI.SelectedMode)
+                self._pendingShown = nil
             end
+
+            RetireChildren(self.children)
             self.children = {}
+
+
+            self._searchEntries = nil
+            if not self.singleModeBuild then
+
+
+
+                self.builtForMode = GUI.SelectedMode
+                self.cacheValid = false
+            end
             self.child.ThemeListeners = {}
-            -- Propagate RefreshStates to child so widgets can call it
+
             self.child.RefreshStates = function() self:RefreshStates() end
             local parent = self.child
 
-            -- col = 1, 2, or "both". THE PAGE LAYOUT STANDARD lives here, because
-            -- this is the call that decides it and the only thing every page has
-            -- in common:
-            --
-            --   column 1 -- structure and geometry, in this order:
-            --               Settings -> [Layout] -> [Size] -> Position
-            --   column 2 -- styling, in this order:
-            --               Appearance -> Border -> element extras (text, bars)
-            --   "both"   -- ONLY on a page that genuinely needs the width
-            --               (Pinned Frames, Nicknames). It is also a sync point:
-            --               it takes the lower of the two columns and drops both
-            --               to it, whether or not you wanted that.
-            --
-            -- Columns rather than a flat order, because a page is read as two
-            -- columns and not as a sequence -- putting Appearance third and
-            -- Border fifth still separates them on screen if they land on
-            -- opposite sides. Grouping by column keeps the two natural pairs
-            -- (Layout+Position, Appearance+Border) together where the eye is.
-            --
-            -- ⚠ The split only MEANS anything where both categories are present.
-            -- A surface holding nothing but geometry (an aura page's Layout
-            -- section) or nothing but styling (its Appearance section) has no
-            -- left/right distinction to preserve, so its boxes fill both columns
-            -- for balance and reading order instead. Forcing the rule there
-            -- empties one column, which is worse than the inconsistency it was
-            -- meant to fix.
-            --
-            -- Sections (GUI:CreateCollapsibleSection) hold a page's boxes when
-            -- the page needs a second level -- either PARALLEL SUB-FEATURES
-            -- (Icons, Highlights, Health Bar) or broad CATEGORIES whose box
-            -- names only make sense inside them (the aura pages, where Layout
-            -- and Duration Bar each contain their own "Settings" box). The rule
-            -- above then applies within each section rather than across the
-            -- page. A page that needs neither stays as plain boxes.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             local function Add(widget, height, col)
                 table.insert(self.children, widget)
                 widget:SetParent(parent)
@@ -2176,12 +4208,12 @@ function DF:CreateGUI()
                 return widget
             end
 
-            -- Disabled-mode handling: when the current mode is off in General
-            -- settings, replace the page content with a single banner instead
-            -- of rendering any controls. Whitelisted pages (General, Profiles,
-            -- Debug, Targeted List, Personal Targeted) always render normally.
+
+
+
+
             if GUI:IsTabDisabledForCurrentMode(self.tabName) then
-                local banner = GUI:CreateInfoBanner(parent, { tone = "info" })
+                local banner = GUI:CreateInfoBanner(parent, { dismissKey = "mode_disabled", notice = true, tone = "info" })
                 banner:SetText(GUI.SelectedMode == "raid"
                     and (L["Raid frames are currently disabled. Changes here will apply after re-enabling Raid in the General tab and reloading."])
                     or  (L["Party frames are currently disabled. Changes here will apply after re-enabling Party in the General tab and reloading."]))
@@ -2190,6 +4222,10 @@ function DF:CreateGUI()
                 self.builtForMode = GUI.SelectedMode
                 self.builtForDisabled = true
                 self.cacheValid = true
+                self._builtDb = db
+                self._builtRealDb = RealModeTable(db)
+
+                self._searchEntries = {}
                 self:RefreshStates()
                 return
             end
@@ -2203,7 +4239,7 @@ function DF:CreateGUI()
                 return spacer
             end
 
-            -- Sync point: forces both columns to align to the same Y position
+
             local function AddSyncPoint()
                 local sync = CreateFrame("Frame", nil, parent)
                 sync:SetSize(1, 1)
@@ -2213,351 +4249,319 @@ function DF:CreateGUI()
                 table.insert(self.children, sync)
             end
 
+
+
+
+
+
+
+
+
+
+            local Search = DF.Search
+            local capture = {}
+            local prevCapture, prevTab, prevTabLabel, prevSection
+            if Search then
+                prevCapture = Search._captureEntries
+                prevTab, prevTabLabel, prevSection =
+                    Search.CurrentTab, Search.CurrentTabLabel, Search.CurrentSection
+                Search._captureEntries = capture
+                Search.CurrentTab = self.tabName
+                Search.CurrentTabLabel = self.tabLabel or self.tabName
+                Search.CurrentSection = nil
+            end
             builderFunc(self, db, Add, AddSpace, AddSyncPoint)
+            if Search then
+                Search._captureEntries = prevCapture
+                Search.CurrentTab, Search.CurrentTabLabel, Search.CurrentSection =
+                    prevTab, prevTabLabel, prevSection
+            end
+            self._searchEntries = capture
             self.builtForMode = GUI.SelectedMode
             self.builtForDisabled = false
             self.cacheValid = true
+            self._builtDb = db
+            self._builtRealDb = RealModeTable(db)
+
+
+
+
+            local keyFn = GUI.PageCacheKeys and GUI.PageCacheKeys[self.tabName]
+            self.builtCacheKey = keyFn and keyFn() or nil
             self:RefreshStates()
         end
 
-        -- Invalidate this page's cache so the next RefreshCached() rebuilds.
-        page.Invalidate = function(self)
-            self.cacheValid = false
-            self.builtForMode = nil
+
+
+
+
+        page.Invalidate = function(self, mode)
+            if self.singleModeBuild then
+                self.cacheValid = false
+                self.builtForMode = nil
+                return
+            end
+
+
+            if mode == nil or self.builtForMode == mode then self.cacheValid = false end
+            if self._modeBuilds then
+                for m, slot in pairs(self._modeBuilds) do
+                    if mode == nil or m == mode then slot.cacheValid = false end
+                end
+            end
         end
 
-        -- Cache-aware refresh — used ONLY by tab switching. If the cached build
-        -- is still valid for the current mode and enabled/disabled state, run the
-        -- cheap visibility/layout pass; otherwise rebuild. This is the perf path
-        -- that makes revisiting a tab cheap.
+
+
+
+
         page.RefreshCached = function(self)
             local db = DF.db[GUI.SelectedMode]
-            -- Guard against nil db (e.g., when "clicks" mode is selected)
+
             if not db then return end
 
+
+
+            if not self.singleModeBuild then SwapToMode(self, GUI.SelectedMode) end
+
             local isDisabled = GUI:IsTabDisabledForCurrentMode(self.tabName)
+
+
+            local keyFn = GUI.PageCacheKeys and GUI.PageCacheKeys[self.tabName]
             if self.cacheValid
                and self.builtForMode == GUI.SelectedMode
-               and self.builtForDisabled == isDisabled then
+               and self.builtForDisabled == isDisabled
+               and (self.singleModeBuild or BuildDbMatches(self, db))
+               and (not keyFn or keyFn() == self.builtCacheKey) then
+
+
+                RestorePendingShown(self)
                 self:RefreshStates()
                 return
             end
 
-            -- Cache miss: build fresh for this mode.
-            -- DoBuild sets cacheValid and calls RefreshStates() before returning.
+
+
+
+            GUI._lastBuildReason = (not self.cacheValid and "invalid")
+                or (self.builtForMode ~= GUI.SelectedMode and "mode")
+                or (self.builtForDisabled ~= isDisabled and "disabled")
+                or (not self.singleModeBuild and not BuildDbMatches(self, db) and "db")
+                or "key"
             DoBuild(self)
         end
 
-        -- Refresh() ALWAYS rebuilds. This is its historical contract: callers
-        -- invoke it after mutating data (adding/removing list items, reset/copy/
-        -- sync, profile changes, etc.) and rely on the page being reconstructed.
-        -- Only tab switching uses the cache, via RefreshCached().
+
+
+
+
+
+
+
         page.Refresh = function(self)
             local db = DF.db[GUI.SelectedMode]
-            -- Guard against nil db (e.g., when "clicks" mode is selected)
+
+            if not db then return end
+            DoBuild(self)
+            if self._modeBuilds then
+                for _, slot in pairs(self._modeBuilds) do slot.cacheValid = false end
+            end
+        end
+
+
+
+
+        page.RefreshForIndex = function(self)
+            local db = DF.db[GUI.SelectedMode]
             if not db then return end
             DoBuild(self)
         end
 
-        page.RefreshStates = function(self)
-            if not self.children then return end
-            local db = DF.db[GUI.SelectedMode]
-            if not db then return end
-            
-            -- First pass: handle SettingsGroups - layout their children and calculate heights
-            for _, widget in ipairs(self.children) do
-                if widget.isSettingsGroup then
-                    -- Layout children within the group (handles hideOn internally)
-                    widget:LayoutChildren()
-                    -- Process disableOn for group children
-                    widget:RefreshChildStates()
-                end
-            end
-            
-            -- Second pass: handle regular widgets and group visibility
-            for _, widget in ipairs(self.children) do
-                -- Keep any blocked-overlay (top-level widget or group) in sync.
-                -- Skip SettingsGroup children - they're handled by their parent group
-                if widget.settingsGroup then
-                    -- Already handled by group's LayoutChildren
-                elseif widget.isSettingsGroup then
-                    -- For groups, check collapsible section state AND group-level hideOn
-                    local shouldHide = false
-                    
-                    -- Check if parent collapsible section is collapsed
-                    if widget.collapsibleSection and not widget.collapsibleSection.expanded then
-                        shouldHide = true
-                    end
-                    
-                    -- Check group's own hideOn
-                    if not shouldHide and widget.hideOn then
-                        shouldHide = widget.hideOn(db)
-                    end
-                    
-                    if shouldHide then
-                        widget:Hide()
-                    else
-                        widget:Show()
-                    end
-                else
-                    -- Regular widget processing
-                    if widget.disableOn then
-                        local shouldDisable = widget.disableOn(db)
-                        if widget.SetEnabled then
-                            widget:SetEnabled(not shouldDisable)
-                        end
-                    end
-                    
-                    -- Check if widget should be hidden
-                    local shouldHide = false
-                    
-                    -- First check if parent collapsible section is collapsed
-                    if widget.collapsibleSection and not widget.collapsibleSection.expanded then
-                        shouldHide = true
-                    end
-                    
-                    -- Then check widget's own hideOn
-                    if not shouldHide and widget.hideOn then
-                        shouldHide = widget.hideOn(db)
-                    end
-                    
-                    if shouldHide then
-                        widget:Hide()
-                    else
-                        widget:Show()
-                        -- Call refreshContent hook for dynamic content updates
-                        if widget.refreshContent then
-                            widget:refreshContent(db)
-                        end
-                    end
-                end
-            end
-            
-            -- Determine column layout based on content area width.
-            -- Two-column settings groups are 280px wide and placed at x=5 (right
-            -- edge 285), while column 2 starts at contentWidth/2 — so they begin to
-            -- overlap once contentWidth drops below ~570. minColumnWidth must exceed
-            -- the 280 group width (was a stale 270) so the layout collapses to one
-            -- column BEFORE the columns touch, leaving a ~10px gutter at the cutover
-            -- instead of overlapping for the last ~10px.
-            local contentWidth = GUI.contentFrame and GUI.contentFrame:GetWidth() or 540
-            local minColumnWidth = 285  -- ≥ the 280 group width + a small gutter
-            local usesTwoColumns = contentWidth >= (minColumnWidth * 2 + 20)
-            
-            -- Account for scrollbar and padding when calculating usable width
-            local usableWidth = contentWidth - 40  -- Extra padding for scrollbar
-            
-            -- Check if editing banner is active (adds 50px at top)
-            local bannerOffset = 0
-            if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() then
-                bannerOffset = 50
-            end
-            
-            -- Layout - adjust column positions based on available width
-            local x1, maxY = 5, 0
-            local col2X = usesTwoColumns and math.floor(contentWidth / 2) or x1
-            local y1, y2 = -5 - bannerOffset, -5 - bannerOffset
-            
-            -- First, position any right-aligned elements (like Copy buttons) at absolute top-right
-            for _, widget in ipairs(self.children) do
-                if widget.rightAlign and widget:IsShown() then
-                    widget:ClearAllPoints()
-                    -- Both offsets snapped: this widget is the HEAD of the
-                    -- Reset/Sync/Copy chain, so a fraction here is inherited by
-                    -- every button to its left, and the buttons are no longer
-                    -- nudged back onto the grid individually.
-                    widget:SetPoint("TOPRIGHT", self.child, "TOPRIGHT",
-                        SnapLen(self.child, -10), SnapLen(self.child, -5 - bannerOffset))
-                end
-            end
-            
-            -- Reserve space below the right-aligned row (Reset Page / Sync / Copy).
-            --
-            -- This used to subtract a flat 40 with the comment "button height ~26 +
-            -- 14 padding" -- a GUESS, not a measurement. Any page whose row is not
-            -- exactly 26 tall got a different gap under it, so the first box sat at
-            -- a different height on every page and the row appeared to shift.
-            -- Measure the row instead and add a fixed pad, so the gap below the
-            -- buttons is identical everywhere by construction.
-            --
-            -- The scan is ALSO gated on IsShown() now, matching the positioning loop
-            -- above. It was not, so a page carrying a HIDDEN right-aligned widget
-            -- still reserved the 40 and opened with an empty band above its first
-            -- box -- the pages Krathe saw "starting further down" with nothing there.
-            local RIGHT_ROW_PAD = 14
-            local rightRowH = 0
-            for _, widget in ipairs(self.children) do
-                if widget.rightAlign and widget:IsShown() then
-                    rightRowH = math.max(rightRowH, widget:GetHeight() or 0)
-                end
-            end
-            if rightRowH > 0 then
-                -- Snapped for the same reason every other layout number is: an
-                -- unsnapped offset puts everything below it off the pixel grid.
-                local reserve = SnapLen(self.child, rightRowH + RIGHT_ROW_PAD)
-                y1 = y1 - reserve
-                y2 = y2 - reserve
-            end
-            
-            for _, widget in ipairs(self.children) do
-                -- Skip widgets that belong to a SettingsGroup (they're positioned by the group)
-                if widget.settingsGroup then
-                    -- Do nothing - parent group handles positioning
-                elseif widget.rightAlign then
-                    -- Already positioned above, skip
-                elseif widget.isSyncPoint then
-                    -- Sync point: align both columns to the lowest Y position
-                    local syncY = math.min(y1, y2)
-                    y1 = syncY
-                    y2 = syncY
-                elseif widget:IsShown() then
-                    -- For SettingsGroups, use calculated height
-                    local h = widget.layoutHeight or 0
-                    if widget.isSettingsGroup and widget.calculatedHeight then
-                        h = widget.calculatedHeight
-                    end
-                    
-                    widget:ClearAllPoints()
 
-                    -- Set height for frame-based widgets (like header containers)
-                    if widget.text and widget.SetHeight and h > 0 then
-                        widget:SetHeight(h)
-                    end
-                    
-                    -- Apply indent offset if specified (for child/sub-options)
-                    -- Supports: true (20px), or a number for multiple levels (e.g. 2 = 40px)
-                    local indentOffset = 0
-                    if widget.indent then
-                        if type(widget.indent) == "number" then
-                            indentOffset = widget.indent * 20
-                        else
-                            indentOffset = 20
-                        end
-                    end
-                    
-                    -- Snap the offsets and widths this loop hands out, for the same
-                    -- reason CreateSettingsGroup:LayoutChildren does: a widget placed
-                    -- straight onto the page (a banner, a full-width note, a
-                    -- collapsible section) never passes through a group, so this is
-                    -- the only place its geometry can be put on the grid. See SnapLen.
-                    local snapX = SnapLen(widget, x1 + indentOffset)
 
-                    if widget.layoutCol == "both" then
-                        local startY = math.min(y1, y2)
-                        widget:SetPoint("TOPLEFT", snapX, SnapLen(widget, startY))
-                        -- Set width to span both columns (with scrollbar padding)
-                        widget:SetWidth(SnapLen(widget, usableWidth - indentOffset))
-                        y1 = startY - h
-                        y2 = startY - h
-                    elseif widget.layoutCol == 2 and usesTwoColumns then
-                        widget:SetPoint("TOPLEFT", SnapLen(widget, col2X + indentOffset),
-                                        SnapLen(widget, y2))
-                        -- Reduce width for indented widgets to maintain alignment
-                        if indentOffset > 0 and widget.SetWidth then
-                            local defaultColWidth = math.floor((usableWidth - 20) / 2)
-                            widget:SetWidth(SnapLen(widget, defaultColWidth - indentOffset))
-                        end
-                        y2 = y2 - h
-                    else
-                        -- Column 1, or column 2 when in single-column mode
-                        widget:SetPoint("TOPLEFT", snapX, SnapLen(widget, y1))
-                        -- Reduce width for indented widgets to maintain alignment
-                        if indentOffset > 0 and widget.SetWidth then
-                            local defaultColWidth = math.floor((usableWidth - 20) / 2)
-                            widget:SetWidth(SnapLen(widget, defaultColWidth - indentOffset))
-                        end
-                        y1 = y1 - h
-                    end
-                    
-                    local currentBottom = math.min(y1, y2)
-                    if math.abs(currentBottom) > maxY then maxY = math.abs(currentBottom) end
-                end
-            end
-            local contentH = maxY + 40 + bannerOffset
 
-            -- FOOTER: the See-Also bar is designed as one, so on a page whose
-            -- content does not fill the viewport it should sit at the BOTTOM
-            -- rather than floating halfway down with dead space under it. On a
-            -- page that does fill (or overflow) the viewport it already lands at
-            -- the end of the flow, which reads correctly -- so this only moves it
-            -- when there is spare room, and the long-page case is untouched.
-            --
-            -- Done by stretching the scroll child to the viewport height and
-            -- anchoring the footer to the child's BOTTOM: the child is what the
-            -- flow is measured against, so this keeps the footer inside the
-            -- scrolled content (it still scrolls with a long page) instead of
-            -- floating over it.
-            local footer
-            for _, w in ipairs(self.children) do
-                if w.isPageFooter and w:IsShown() then footer = w break end
-            end
-            if footer then
-                local viewH = self:GetHeight() or 0
-                if viewH > contentH then
-                    contentH = viewH
-                    footer:ClearAllPoints()
-                    footer:SetPoint("BOTTOMLEFT", self.child, "BOTTOMLEFT",
-                        SnapLen(self.child, x1), SnapLen(self.child, GUI.Space.footer))
-                    footer:SetWidth(SnapLen(footer, usableWidth))
-                end
-            end
 
-            self.child:SetHeight(contentH)
 
-            -- Update scroll child width to match content area
-            if self.child and GUI.contentFrame then
-                self.child:SetWidth(GUI.contentFrame:GetWidth() - 30)
+
+
+
+        page.GetIndexEntries = function(self)
+            local mode = GUI.SelectedMode
+            local db = DF.db[mode]
+            if not db then return nil end
+            if GUI.PageCacheKeys and GUI.PageCacheKeys[self.tabName] then return nil end
+            local build
+            if self.builtForMode == mode then
+                build = self
+            elseif self._modeBuilds then
+                build = self._modeBuilds[mode]
             end
+            if not build or not build.cacheValid or build.builtForMode ~= mode then return nil end
+            if not self.singleModeBuild and not BuildDbMatches(build, db) then return nil end
+            if build.builtForDisabled ~= GUI:IsTabDisabledForCurrentMode(self.tabName) then return nil end
+            return build._searchEntries
         end
+
+
+
+
+
+
+        page.RefreshStates = function(self) return GUI.PageRefreshStates(self) end
     end
     
-    -- Trash frame: detached from the GUI hierarchy. Old page children are
-    -- reparented here on rebuild so they don't contribute to the frame
-    -- traversal cost during window drag layout recalculation.
+
+
+
     GUI._trashFrame = CreateFrame("Frame")
     GUI._trashFrame:Hide()
 
-    -- Invalidate all page caches (call before profile/mode switches so each
-    -- page rebuilds with a fresh db reference on its next visit).
-    -- ☠ THE ONLY DEFINITION. A second one used to exist earlier in this same function and
-    -- was shadowed by this one at every panel build; the guard below came from that copy.
-    -- Callers guard the FUNCTION but not the TABLE, so the guard has to live here.
-    function GUI:InvalidateAllPages()
+
+
+
+
+
+
+    function GUI:InvalidateAllPages(mode)
         if not self.Pages then return end
         for _, page in pairs(self.Pages) do
-            if page.Invalidate then page:Invalidate() end
+            if page.Invalidate then page:Invalidate(mode) end
         end
     end
 
-    -- Invalidate a single page by name.
+
+
     function GUI:InvalidatePage(name)
         local page = self.Pages[name]
         if page and page.Invalidate then page:Invalidate() end
     end
 
-    -- Load pages from Options file
+
     if DF.SetupGUIPages then
         DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
     end
     
-    -- Setup Auto Profiles editing banner
+
     if DF.AutoProfilesUI and DF.AutoProfilesUI.SetupEditingBanner then
         DF.AutoProfilesUI:SetupEditingBanner()
     end
     
-    -- Update tab layout after all tabs created
+
     GUI:UpdateTabLayout()
 
     UpdateThemeColors()
 
-    -- Apply tab availability for current mode (greys out disabled-mode tabs)
+
     GUI:UpdateTabAvailability()
 
-    -- Select first subtab
-    if GUI.CategoryOrder[1] then
-        local firstCat = GUI.Categories[GUI.CategoryOrder[1]]
-        if firstCat and firstCat.children[1] then
-            SelectTab(firstCat.children[1].tabName)
+
+
+    local first = GUI:FirstTabInView()
+    if first then SelectTab(first) end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local origToggleGUI = DF.ToggleGUI
+function DF:ToggleGUI(...)
+    local f = DF.GUIFrame
+    if f and f:IsShown() then
+        if f.fxOut and f.fxOut:IsPlaying() then
+            GUI.Fx.FadeIn(f, 0.3)
+            return
+        end
+        GUI.Fx.FadeOut(f, 0.25, function() f:Hide() end)
+        return
+    end
+    return origToggleGUI(self, ...)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local function ReplaceInPlace(dst, src, seen)
+        if seen[dst] then return end
+        seen[dst] = true
+        for k, v in pairs(src) do
+            local cur = rawget(dst, k)
+            if type(v) == "table" and type(cur) == "table" and cur ~= v then
+                ReplaceInPlace(cur, v, seen)
+            else
+                dst[k] = v
+            end
+        end
+        for k in pairs(dst) do
+            if src[k] == nil then dst[k] = nil end
+        end
+    end
+
+    local origCopySectionSettingsRaw = DF.CopySectionSettingsRaw
+    if origCopySectionSettingsRaw then
+        function DF:CopySectionSettingsRaw(prefixes, srcMode, ...)
+            local db = DF.db
+            local destMode = ((srcMode or "party") == "party") and "raid" or "party"
+            local dest = db and db[destMode]
+            if type(dest) ~= "table" then
+                return origCopySectionSettingsRaw(self, prefixes, srcMode, ...)
+            end
+            local mt = getmetatable(dest)
+            local real = (mt and mt.__realTable) or dest
+
+
+
+            local owns = DF.SectionOwnsKey
+            local before
+            for k, v in pairs(real) do
+                if type(v) == "table" and (not owns or owns(DF, prefixes, k)) then
+                    before = before or {}
+                    before[k] = v
+                end
+            end
+            local r1, r2 = origCopySectionSettingsRaw(self, prefixes, srcMode, ...)
+            if before then
+                for k, old in pairs(before) do
+                    local new = rawget(real, k)
+                    if type(new) == "table" and new ~= old then
+                        ReplaceInPlace(old, new, {})
+                        real[k] = old
+                    end
+                end
+            end
+            return r1, r2
         end
     end
 end

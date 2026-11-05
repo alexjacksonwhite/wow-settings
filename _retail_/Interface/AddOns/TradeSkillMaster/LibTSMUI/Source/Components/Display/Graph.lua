@@ -5,10 +5,10 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local private = {}
+local LINE_TEXTURE = "Interface\\AddOns\\TradeSkillMaster\\Media\\line_soft.png"
 local PLOT_X_LABEL_WIDTH = 48
 local PLOT_X_LABEL_HEIGHT = 16
 local PLOT_X_LABEL_MARGIN = 6
@@ -19,14 +19,19 @@ local PLOT_HIGHLIGHT_TEXT_WIDTH = 80
 local PLOT_HIGHLIGHT_TEXT_HEIGHT = 16
 local PLOT_X_EXTRA_HIT_RECT = 4
 local PLOT_Y_MARGIN = 4
-local LINE_THICKNESS = 1
-local LINE_THICKNESS_RATIO = 16
+local LINE_THICKNESS = 3
+local AXIS_LINE_THICKNESS = 1
 local PLOT_MIN_X_LINE_SPACING = PLOT_X_LABEL_WIDTH * 1.5 + 8
 local PLOT_MIN_Y_LINE_SPACING = PLOT_Y_LABEL_HEIGHT * 1.5 + 8
 local HOVER_LINE_THICKNESS = 1
-local MAX_FILL_ALPHA = 0.5
 local SELECTION_ALPHA = 0.2
 local MAX_PLOT_POINTS = 300
+
+---@alias GraphXStepFunc fun(prev: number, suggestedStep: number): number
+---@alias GraphYStepFunc fun(mode: "RANGE"|"NEXT", ...: any): number, number?
+---@alias GraphYValueFunc fun(x: number): number
+---@alias GraphXFormatFunc fun(x: number, suggestedStep: number): string
+---@alias GraphYFormatFunc fun(y: number, isTooltip?: boolean): string
 
 
 
@@ -34,12 +39,13 @@ local MAX_PLOT_POINTS = 300
 -- Element Definition
 -- ============================================================================
 
-local Graph = UIElements.Define("Graph", "Element")
-Graph:_ExtendStateSchema()
+local Graph = ComponentRegistry.Define("Graph", "Element")
+Graph._STATE_SCHEMA = Graph._STATE_SCHEMA:Extend("GraphState")
 	:AddBooleanField("mouseOver", false)
 	:AddOptionalNumberField("selectionStartX")
 	:AddBooleanField("hovered", false)
 	:Commit()
+Graph:_AddActionScripts("OnZoomChanged", "OnHoverUpdate")
 
 
 
@@ -49,77 +55,60 @@ Graph:_ExtendStateSchema()
 
 function Graph:__init()
 	local frame = self:_CreateFrame()
-
+	self._frame = frame
 	self.__super:__init(frame)
 
-	frame.plot = self:_CreateFrame(frame)
-	frame.plot:SetPoint("BOTTOMLEFT", PLOT_Y_LABEL_WIDTH, PLOT_X_LABEL_HEIGHT)
-	frame.plot:SetPoint("TOPRIGHT", -PLOT_X_EXTRA_HIT_RECT, -PLOT_HIGHLIGHT_TEXT_HEIGHT - PLOT_Y_MARGIN)
-	frame.plot:SetHitRectInsets(-PLOT_X_EXTRA_HIT_RECT, -PLOT_X_EXTRA_HIT_RECT, 0, 0)
-	frame.plot:EnableMouse(true)
-	frame.plot:TSMSetScript("OnEnter", self:__closure("_HandlePlotEnter"))
-	frame.plot:TSMSetScript("OnLeave", self:__closure("_HandlePlotLeave"))
-	frame.plot:TSMSetScript("OnMouseDown", self:__closure("_HandlePlotMouseDown"))
-	frame.plot:TSMSetScript("OnMouseUp", self:__closure("_HandlePlotMouseUp"))
-
-	frame.plot.dot = self:_CreateTexture(frame.plot, "ARTWORK", 3)
-	frame.plot.dot:TSMSetTextureAndSize("uiFrames.HighlightDot")
-
-	frame.plot.hoverLine = self:_CreateTexture(frame.plot, "ARTWORK", 2)
-	frame.plot.hoverLine:SetWidth(HOVER_LINE_THICKNESS)
-	frame.plot.hoverLine:Hide()
-
-	frame.plot.hoverText = self:_CreateFontString(frame.plot)
-	frame.plot.hoverText:SetSize(PLOT_HIGHLIGHT_TEXT_WIDTH, PLOT_HIGHLIGHT_TEXT_HEIGHT)
-	frame.plot.hoverText:Hide()
-
-	frame.plot.selectionBox = self:_CreateTexture(frame.plot, "ARTWORK", 2)
-	frame.plot.selectionBox:Hide()
-
-	self._slices = {}
-	self._xAxisLines = {}
+	self._lines = {} ---@type Line[]
+	self._xAxisLabels = {}
 	self._yAxisLines = {}
 	self._xValuesFiltered = {}
 	self._yLookup = {}
 	self._xAxisValues = {}
 	self._yAxisValues = {}
-	self._yValueFunc = nil
-	self._xFormatFunc = nil
-	self._yFormatFunc = nil
-	self._xStepFunc = nil
-	self._yStepFunc = nil
-	self._xMin = nil
-	self._xMax = nil
-	self._yMin = nil
-	self._yMax = nil
-	self._zoomStart = nil
-	self._zoomEnd = nil
-	self._onZoomChanged = nil
-	self._onHoverUpdate = nil
-end
+	self._yValueFunc = nil ---@type GraphYValueFunc!
+	self._xFormatFunc = nil ---@type GraphXFormatFunc!
+	self._yFormatFunc = nil ---@type GraphYFormatFunc!
+	self._xStepFunc = nil ---@type GraphXStepFunc!
+	self._yStepFunc = nil ---@type GraphYStepFunc!
+	self._xMin = nil ---@type number!
+	self._xMax = nil ---@type number!
+	self._xStepInterval = nil ---@type number!
+	self._yMin = nil ---@type number!
+	self._yMax = nil ---@type number!
+	self._zoomStart = nil ---@type number!
+	self._zoomEnd = nil ---@type number!
 
-function Graph:Acquire()
-	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
+	self._frame:TSMSubscribeBackdropColor(self:_GetOneShotPublisher("container/lowest"))
 
-	-- Set the background colors and fonts
-	frame:TSMSubscribeBackdropColor("PRIMARY_BG")
-	frame.plot.hoverText:TSMSetFont("TABLE_TABLE1")
-	frame.plot.hoverText:TSMSubscribeTextColor("INDICATOR_ALT")
-	frame.plot.hoverLine:TSMSubscribeColorTexture("INDICATOR_ALT")
+	self._plot = self:_CreateFrame()
+	self._plot:SetPoint("BOTTOMLEFT", PLOT_Y_LABEL_WIDTH, PLOT_X_LABEL_HEIGHT)
+	self._plot:SetPoint("TOPRIGHT", -PLOT_X_EXTRA_HIT_RECT, -PLOT_HIGHLIGHT_TEXT_HEIGHT - PLOT_Y_MARGIN)
+	self._plot:SetHitRectInsets(-PLOT_X_EXTRA_HIT_RECT, -PLOT_X_EXTRA_HIT_RECT, 0, 0)
+	self._plot:EnableMouse(true)
+	self._plot:TSMSetScript("OnEnter", self:__closure("_HandlePlotEnter"))
+	self._plot:TSMSetScript("OnLeave", self:__closure("_HandlePlotLeave"))
+	self._plot:TSMSetScript("OnMouseDown", self:__closure("_HandlePlotMouseDown"))
+	self._plot:TSMSetScript("OnMouseUp", self:__closure("_HandlePlotMouseUp"))
 
-	-- Setup subscriptions on previously-created lines
-	for _, line in ipairs(self._xAxisLines) do
-		line:TSMSubscribeVertexColor("ACTIVE_BG")
-		line.text:TSMSubscribeTextColor("TEXT")
-	end
-	for _, line in ipairs(self._yAxisLines) do
-		line:TSMSubscribeVertexColor("ACTIVE_BG")
-		line.text:TSMSubscribeTextColor("TEXT")
-	end
+	self._plot.dot = self:_CreateTexture(self._plot, "ARTWORK", 3)
+	self._plot.dot:TSMSetTextureAndSize("uiFrames.HighlightDot")
 
-	self._state:PublisherForKeys("mouseOver", "selectionStartX")
-		:MapWithFunction(private.StateToHovered)
+	self._plot.hoverLine = self:_CreateTexture(self._plot, "ARTWORK", 2)
+	self._plot.hoverLine:SetWidth(HOVER_LINE_THICKNESS)
+	self._plot.hoverLine:TSMSubscribeColorTexture(self:_GetOneShotPublisher("accent/main"))
+	self._plot.hoverLine:Hide()
+
+	self._plot.hoverText = self:_CreateFontString(self._plot)
+	self._plot.hoverText:SetSize(PLOT_HIGHLIGHT_TEXT_WIDTH, PLOT_HIGHLIGHT_TEXT_HEIGHT)
+	self._plot.hoverText:TSMSetFont("TABLE_XSMALL")
+	self._plot.hoverText:TSMSubscribeTextColor(self:_GetOneShotPublisher("accent/main"))
+	self._plot.hoverText:Hide()
+
+	self._plot.selectionBox = self:_CreateTexture(self._plot, "ARTWORK", 2)
+	self._plot.selectionBox:Hide()
+
+	-- Computed state properties
+	self._state:Publisher([[(mouseOver or selectionStartX) and true or false]])
 		:AssignToTableKey(self._state, "hovered")
 end
 
@@ -135,19 +124,18 @@ function Graph:Release()
 	self._yStepFunc = nil
 	self._xMin = nil
 	self._xMax = nil
+	self._xStepInterval = nil
 	self._yMin = nil
 	self._yMax = nil
 	self._zoomStart = nil
 	self._zoomEnd = nil
-	self._onZoomChanged = nil
-	self._onHoverUpdate = nil
 	self.__super:Release()
 end
 
 ---Sets the step size of the axes.
----@param x fun(prev: number, suggestedStep: number): number A function which gets the next x-axis step value
----@param y fun(prev: number, suggestedStep: number): number A function which gets the next y-axis step value
----@return Graph
+---@param x GraphXStepFunc A function which gets the next x-axis step value
+---@param y GraphYStepFunc A function which gets the next y-axis step value
+---@return self
 function Graph:SetAxisStepFunctions(x, y)
 	self._xStepFunc = x
 	self._yStepFunc = y
@@ -158,7 +146,7 @@ end
 ---@param xMin number The minimum x value
 ---@param xMax number The maximum x value
 ---@param stepInterval number The step interval
----@return Graph
+---@return self
 function Graph:SetXRange(xMin, xMax, stepInterval)
 	assert(xMin <= xMax)
 	self._xMin = xMin
@@ -172,7 +160,7 @@ end
 ---Sets the current zoom window.
 ---@param zoomStart number The start x value
 ---@param zoomEnd number The end x value
----@return Graph
+---@return self
 function Graph:SetZoom(zoomStart, zoomEnd)
 	self._zoomStart = zoomStart
 	self._zoomEnd = zoomEnd
@@ -213,41 +201,26 @@ function Graph:GetYRange()
 end
 
 ---Set the function used to get the y value for a given x value.
----@param func fun(x: number): number
----@return Graph
+---@param func GraphYValueFunc The function
+---@return self
 function Graph:SetYValueFunction(func)
 	self._yValueFunc = func
 	return self
 end
 
 ---Sets functions for formatting values.
----@param xFormatFunc fun(x: number): string A function which formats an x value
----@param yFormatFunc fun(y: number): string A function which formats a y value
----@return Graph
+---@param xFormatFunc GraphXFormatFunc A function which formats an x value
+---@param yFormatFunc GraphYFormatFunc A function which formats a y value
+---@return self
 function Graph:SetFormatFunctions(xFormatFunc, yFormatFunc)
 	self._xFormatFunc = xFormatFunc
 	self._yFormatFunc = yFormatFunc
 	return self
 end
 
----Registers a script handler.
----@param script "OnZoomChanged"|"OnHoverUpdate" The script to register for
----@param handler function The script handler which will be called with the element plus any arguments to the script
----@return Graph
-function Graph:SetScript(script, handler)
-	if script == "OnZoomChanged" then
-		self._onZoomChanged = handler
-	elseif script == "OnHoverUpdate" then
-		self._onHoverUpdate = handler
-	else
-		error("Unknown Graph script: "..tostring(script))
-	end
-	return self
-end
-
 function Graph:Draw()
 	self.__super:Draw()
-	local plot = self:_GetBaseFrame().plot
+	local plot = self._plot
 	local plotWidth = plot:GetWidth()
 	local plotHeight = plot:GetHeight()
 
@@ -258,7 +231,7 @@ function Graph:Draw()
 
 	-- Create Y axis lines as needed and hide any extra
 	while #self._yAxisLines < #self._yAxisValues do
-		tinsert(self._yAxisLines, self:_CreateAxisLine("Y"))
+		tinsert(self._yAxisLines, self:_CreateAxisLine())
 	end
 	for i = #self._yAxisValues + 1, #self._yAxisLines do
 		local line = self._yAxisLines[i]
@@ -275,46 +248,42 @@ function Graph:Draw()
 		self:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight)
 	end
 
-	-- Create X axis lines as needed and hide any extra
-	while #self._xAxisLines < #self._xAxisValues do
-		tinsert(self._xAxisLines, self:_CreateAxisLine("X"))
+	-- Create X axis labels as needed and hide any extra
+	while #self._xAxisLabels < #self._xAxisValues do
+		tinsert(self._xAxisLabels, self:_CreateAxisLabel())
 	end
-	for i = #self._xAxisValues + 1, #self._xAxisLines do
-		local line = self._xAxisLines[i]
-		line:Hide()
-		line.text:Hide()
+	for i = #self._xAxisValues + 1, #self._xAxisLabels do
+		self._xAxisLabels[i]:Hide()
 	end
 
-	-- Draw the x axis lines and labels
+	-- Draw the x axis labels
 	local xSuggestedStep = Math.Scale(PLOT_MIN_X_LINE_SPACING, 0, plotWidth, 0, self._zoomEnd - self._zoomStart)
 	for i, value in ipairs(self._xAxisValues) do
 		local offset = Math.Scale(value, self._zoomStart, self._zoomEnd, 0, plotWidth)
-		local line = self._xAxisLines[i]
-		line:Show()
-		line.text:Show()
-		self:_DrawXAxisLine(line, offset, value, plotWidth, plotHeight, xSuggestedStep)
+		local label = self._xAxisLabels[i]
+		label:Show()
+		self:_DrawXAxisLabel(label, offset, value, plotWidth, xSuggestedStep)
 	end
 
 	-- Create slices as needed and hide any extra slices
 	local numVisibleSlices = #self._xValuesFiltered - 1
-	while #self._slices < numVisibleSlices do
-		tinsert(self._slices, self:_CreateSlice())
+	while #self._lines < numVisibleSlices do
+		local line = self._plot:CreateLine(nil, "ARTWORK")
+		line:SetTexture(LINE_TEXTURE)
+		tinsert(self._lines, line)
 	end
-	for i = numVisibleSlices + 1, #self._slices do
-		local slice = self._slices[i]
-		slice:Hide()
-		slice.fillTop:Hide()
-		slice.fillBar:Hide()
+	for i = numVisibleSlices + 1, #self._lines do
+		self._lines[i]:Hide()
 	end
 
 	-- Draw all the slices
 	local color = nil
 	if self._state.hovered then
-		color = "INDICATOR_ALT"
+		color = "accent/main"
 	elseif self._yLookup[self._xValuesFiltered[1]] <= self._yLookup[self._xValuesFiltered[#self._xValuesFiltered]] then
-		color = "FEEDBACK_GREEN"
+		color = "positive/main"
 	else
-		color = "FEEDBACK_RED"
+		color = "error/main"
 	end
 	local xPrev, yPrev = nil, nil
 	for i, x in ipairs(self._xValuesFiltered) do
@@ -322,12 +291,12 @@ function Graph:Draw()
 		local xCoord = Math.Scale(x, self._zoomStart, self._zoomEnd, 0, plotWidth)
 		local yCoord = Math.Scale(y, self._yMin, self._yMax, 0, plotHeight)
 		if i > 1 then
-			local slice = self._slices[i - 1]
-			slice:Show()
-			slice.fillTop:Show()
-			slice.fillBar:Show()
-			self:_LayoutSlice(slice, xPrev, yPrev, xCoord, yCoord, LINE_THICKNESS)
-			self:_SetSliceColor(slice, color, yPrev, yCoord, plotHeight)
+			local line = self._lines[i - 1]
+			line:Show()
+			line:SetThickness(LINE_THICKNESS)
+			line:SetStartPoint("BOTTOMLEFT", self._plot, xPrev, yPrev)
+			line:SetEndPoint("BOTTOMLEFT", self._plot, xCoord, yCoord)
+			line:SetVertexColor(Theme.GetColor(color):GetFractionalRGBA())
 		end
 		xPrev = xCoord
 		yPrev = yCoord
@@ -349,6 +318,7 @@ function Graph.__private:_ComputeData(plotWidth, plotHeight)
 	self._yMax = -math.huge
 	local minStep = Math.Ceil((self._zoomEnd - self._zoomStart) / min(plotWidth / 3, MAX_PLOT_POINTS), self._xStepInterval)
 	local x = self._zoomStart
+	assert(x)
 	while x <= self._zoomEnd do
 		local prevX = self._xValuesFiltered[#self._xValuesFiltered]
 		if not prevX or x == self._zoomEnd or (x - prevX > minStep and self._zoomEnd - x > minStep) then
@@ -400,36 +370,32 @@ function Graph.__private:_ComputeData(plotWidth, plotHeight)
 	return true
 end
 
-function Graph.__private:_CreateAxisLine(axis)
-	local plot = self:_GetBaseFrame().plot
-	local line = self:_CreateTexture(plot, "BACKGROUND")
-	line:SetTexture("Interface\\AddOns\\TradeSkillMaster\\Media\\line.tga")
-	line:TSMSubscribeVertexColor("ACTIVE_BG")
-	line.text = self:_CreateFontString(plot)
-	line.text:TSMSubscribeTextColor("TEXT")
-	if axis == "X" then
-		-- Trim the texture a bit on the ends since it's not completely filled to the edges which is noticeable on long lines
-		line:SetTexCoord(0.9, 1, 0.1, 1, 0.9, 0, 0.1, 0)
-		line.text:SetSize(PLOT_X_LABEL_WIDTH, PLOT_X_LABEL_HEIGHT)
-		line.text:TSMSetFont("BODY_BODY3_MEDIUM")
-		line.text:SetJustifyV("TOP")
-	elseif axis == "Y" then
-		-- Trim the texture a bit on the ends since it's not completely filled to the edges which is noticeable on long lines
-		line:SetTexCoord(0.1, 1, 0.1, 0, 0.9, 1, 0.9, 0)
-		line.text:SetSize(PLOT_Y_LABEL_WIDTH, PLOT_Y_LABEL_HEIGHT)
-		line.text:TSMSetFont("TABLE_TABLE1")
-		line.text:SetJustifyH("RIGHT")
-	else
-		error("Invalid axis: "..tostring(axis))
-	end
+function Graph.__private:_CreateAxisLine()
+	local plot = self._plot
+	local line = plot:CreateLine(nil, "BACKGROUND")
+	line:SetTexture(LINE_TEXTURE)
+	line:SetThickness(AXIS_LINE_THICKNESS)
+	line:SetVertexColor(Theme.GetColor("outline/variant"):GetFractionalRGBA())
+	line.text = self:_CreateFontString(plot) ---@diagnostic disable-line: inject-field
+	line.text:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface", true))
+	line.text:SetSize(PLOT_Y_LABEL_WIDTH, PLOT_Y_LABEL_HEIGHT)
+	line.text:TSMSetFont("TABLE_XSMALL")
+	line.text:SetJustifyH("RIGHT")
 	return line
 end
 
-function Graph.__private:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight, suggestedStep)
-	local plot = self:_GetBaseFrame().plot
-	local textureHeight = LINE_THICKNESS * LINE_THICKNESS_RATIO
-	line:SetPoint("BOTTOMLEFT", 0 - LINE_THICKNESS / 2, offset - textureHeight / 2)
-	line:SetPoint("TOPRIGHT", plot, "BOTTOMLEFT", plotWidth + LINE_THICKNESS / 2, offset + textureHeight / 2)
+function Graph.__private:_CreateAxisLabel()
+	local label = self:_CreateFontString(self._plot)
+	label:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface", true))
+	label:SetSize(PLOT_X_LABEL_WIDTH, PLOT_X_LABEL_HEIGHT)
+	label:TSMSetFont("BODY_XSMALL")
+	label:SetJustifyV("TOP")
+	return label
+end
+
+function Graph.__private:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight)
+	line:SetStartPoint("BOTTOMLEFT", self._plot, 0, offset)
+	line:SetEndPoint("BOTTOMLEFT", self._plot, plotWidth, offset)
 	local textOffset = 0
 	if PLOT_Y_LABEL_HEIGHT / 2 > offset then
 		line.text:SetJustifyV("BOTTOM")
@@ -440,92 +406,29 @@ function Graph.__private:_DrawYAxisLine(line, offset, value, plotWidth, plotHeig
 	else
 		line.text:SetJustifyV("MIDDLE")
 	end
-	line.text:SetPoint("RIGHT", line, "LEFT", -PLOT_Y_LABEL_MARGIN, textOffset)
-	line.text:SetText(self._yFormatFunc(value, suggestedStep))
+	line.text:SetPoint("RIGHT", self._plot, "BOTTOMLEFT", -PLOT_Y_LABEL_MARGIN, offset + textOffset)
+	line.text:SetText(self._yFormatFunc(value))
 end
 
-function Graph.__private:_DrawXAxisLine(line, offset, value, plotWidth, plotHeight, suggestedStep)
-	local plot = self:_GetBaseFrame().plot
-	local thickness = LINE_THICKNESS
-	local textureHeight = thickness * LINE_THICKNESS_RATIO
-	line:SetPoint("BOTTOMLEFT", offset - textureHeight / 2, thickness / 2)
-	line:SetPoint("TOPRIGHT", plot, "BOTTOMLEFT", offset + textureHeight / 2, plotHeight + thickness / 2)
+function Graph.__private:_DrawXAxisLabel(label, offset, value, plotWidth, suggestedStep)
 	local textOffset = 0
 	if PLOT_X_LABEL_WIDTH / 2 > offset then
-		line.text:SetJustifyH("LEFT")
+		label:SetJustifyH("LEFT")
 		textOffset = max(PLOT_X_LABEL_WIDTH / 2 - offset, 0)
 	elseif offset + PLOT_X_LABEL_WIDTH / 2 > plotWidth then
-		line.text:SetJustifyH("RIGHT")
+		label:SetJustifyH("RIGHT")
 		textOffset = plotWidth - offset - PLOT_X_LABEL_WIDTH / 2
 	else
-		line.text:SetJustifyH("CENTER")
+		label:SetJustifyH("CENTER")
 	end
-	line.text:SetPoint("TOP", line, "BOTTOM", textOffset, -PLOT_X_LABEL_MARGIN)
-	line.text:SetText(self._xFormatFunc(value, suggestedStep))
-end
-
-function Graph.__private:_CreateSlice()
-	local plot = self:_GetBaseFrame().plot
-	local slice = self:_CreateTexture(plot, "ARTWORK")
-	slice:SetTexture("Interface\\AddOns\\TradeSkillMaster\\Media\\line.tga")
-	slice.fillTop = self:_CreateTexture(plot, "ARTWORK", -1)
-	slice.fillTop:SetTexture("Interface\\AddOns\\TradeSkillMaster\\Media\\triangle")
-	slice.fillBar = self:_CreateTexture(plot, "ARTWORK", -1)
-	slice.fillBar:SetTexture("Interface\\Buttons\\WHITE8X8")
-	return slice
-end
-
-function Graph.__private:_LayoutSlice(slice, xFrom, yFrom, xTo, yTo, thickness)
-	assert(xFrom <= xTo)
-	local plot = self:_GetBaseFrame().plot
-	local textureHeight = thickness * LINE_THICKNESS_RATIO
-	local xDiff = xTo - xFrom
-	local yDiff = yTo - yFrom
-
-	-- Set line tex coord
-	slice:SetTexCoord(private.CalculateTexCoords(xDiff, yDiff, textureHeight))
-
-	-- Flip the triangle based on whether the line is going up or down
-	if yFrom < yTo then
-		slice.fillTop:SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
-	else
-		slice.fillTop:SetTexCoord(1, 0, 1, 1, 0, 0, 0, 1)
-	end
-
-	-- Set fill anchors
-	local minY = min(yFrom, yTo)
-	local maxY = max(yFrom, yTo)
-	slice.fillTop:SetPoint("BOTTOMLEFT", xFrom, minY)
-	slice.fillTop:SetPoint("TOPRIGHT", plot, "BOTTOMLEFT", xTo, maxY)
-	slice.fillBar:SetPoint("BOTTOMLEFT", xFrom, 0)
-	slice.fillBar:SetPoint("TOPRIGHT", plot, "BOTTOMLEFT", xTo, minY)
-
-	-- Set line anchors
-	local length = sqrt(xDiff * xDiff + yDiff * yDiff)
-	local invAspectRatio = textureHeight / length
-	local xCenter = (xFrom + xTo) / 2
-	local yCenter = (yFrom + yTo) / 2
-	local halfWidth = (xDiff + invAspectRatio * abs(yDiff) + thickness) / 2
-	local halfHeight = (abs(yDiff) + invAspectRatio * xDiff + thickness) / 2
-	slice:SetPoint("BOTTOMLEFT", xCenter - halfWidth, yCenter - halfHeight)
-	slice:SetPoint("TOPRIGHT", plot, "BOTTOMLEFT", xCenter + halfWidth, yCenter + halfHeight)
-end
-
-function Graph.__private:_SetSliceColor(slice, color, y1, y2, plotHeight)
-	local colorObj = Theme.GetColor(color)
-	local r, g, b, a = colorObj:GetFractionalRGBA()
-	slice:SetVertexColor(r, g, b, a)
-	local barMaxAlpha = Math.Scale(min(y1, y2), 0, plotHeight, 0, MAX_FILL_ALPHA * a)
-	local topMaxAlpha = Math.Scale(max(y1, y2), 0, plotHeight, 0, MAX_FILL_ALPHA * a)
-	slice.fillTop:TSMSetVerticalGradient(colorObj, barMaxAlpha, topMaxAlpha)
-	slice.fillBar:TSMSetVerticalGradient(colorObj, 0, barMaxAlpha)
+	label:SetPoint("TOP", self._plot, "BOTTOMLEFT", offset + textOffset, -PLOT_X_LABEL_MARGIN)
+	label:SetText(self._xFormatFunc(value, suggestedStep))
 end
 
 function Graph.__private:_GetCursorClosestPoint()
-	local plot = self:_GetBaseFrame().plot
-	local xPos = GetCursorPosition() / plot:GetEffectiveScale()
-	local fromMin = plot:GetLeft()
-	local fromMax = plot:GetRight()
+	local xPos = GetCursorPosition() / self._plot:GetEffectiveScale()
+	local fromMin = self._plot:GetLeft()
+	local fromMax = self._plot:GetRight()
 	-- Convert the cursor position to be relative to the plotted x values
 	xPos = Math.Scale(Math.Bound(xPos, fromMin, fromMax), fromMin, fromMax, self._zoomStart, self._zoomEnd)
 	-- Find the closest point to the cursor (based on the x distance)
@@ -543,15 +446,13 @@ function Graph.__private:_GetCursorClosestPoint()
 end
 
 function Graph.__private:_XValueToPlotCoord(xValue)
-	local plot = self:_GetBaseFrame().plot
-	return Math.Scale(xValue, self._zoomStart, self._zoomEnd, 0, plot:GetWidth())
+	return Math.Scale(xValue, self._zoomStart, self._zoomEnd, 0, self._plot:GetWidth())
 end
 
 function Graph.__private:_HandlePlotEnter()
 	self._state.mouseOver = true
 	self:Draw()
-	local plot = self:_GetBaseFrame().plot
-	plot:TSMSetScript("OnUpdate", self:__closure("_HandlePlotUpdate"))
+	self._plot:TSMSetScript("OnUpdate", self:__closure("_HandlePlotUpdate"))
 end
 
 function Graph.__private:_HandlePlotLeave()
@@ -574,21 +475,18 @@ function Graph.__private:_HandlePlotMouseUp(_, mouseButton)
 	local startX = min(self._state.selectionStartX, currentX)
 	local endX = max(self._state.selectionStartX, currentX)
 	self._state.selectionStartX = nil
-	local plot = self:_GetBaseFrame().plot
-	plot.selectionBox:Hide()
+	self._plot.selectionBox:Hide()
 
 	if startX ~= endX and (startX ~= self._zoomStart or endX ~= self._zoomEnd) then
 		self._zoomStart = startX
 		self._zoomEnd = endX
 		self:Draw()
-		if self._onZoomChanged then
-			self:_onZoomChanged()
-		end
+		self:_SendActionScript("OnZoomChanged")
 	end
 end
 
 function Graph.__private:_HandlePlotUpdate()
-	local plot = self:_GetBaseFrame().plot
+	local plot = self._plot
 	local closestX, closestY = self:_GetCursorClosestPoint()
 	local xCoord = self:_XValueToPlotCoord(closestX)
 	local yCoord = Math.Scale(closestY, self._yMin, self._yMax, 0, plot:GetHeight())
@@ -605,7 +503,7 @@ function Graph.__private:_HandlePlotUpdate()
 
 		plot.hoverText:Show()
 		plot.hoverText:SetWidth(1000)
-		plot.hoverText:SetText(self._yFormatFunc(closestY, nil, true))
+		plot.hoverText:SetText(self._yFormatFunc(closestY, true))
 		local textWidth = plot.hoverText:GetStringWidth()
 		plot.hoverText:SetWidth(textWidth)
 		plot.hoverText:ClearAllPoints()
@@ -627,7 +525,7 @@ function Graph.__private:_HandlePlotUpdate()
 		local selectionMinX = min(startXCoord, xCoord)
 		local selectionMaxX = max(startXCoord, xCoord)
 		plot.selectionBox:Show()
-		local r, g, b, a = Theme.GetColor("INDICATOR_ALT"):GetFractionalRGBA()
+		local r, g, b, a = Theme.GetColor("accent/main"):GetFractionalRGBA()
 		assert(a == 1)
 		plot.selectionBox:SetColorTexture(r, g, b, SELECTION_ALPHA)
 		plot.selectionBox:ClearAllPoints()
@@ -642,47 +540,5 @@ function Graph.__private:_HandlePlotUpdate()
 		self:Draw()
 		plot:TSMSetScript("OnUpdate", nil)
 	end
-	if self._onHoverUpdate then
-		self:_onHoverUpdate(isHovered and closestX or nil)
-	end
-end
-
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.StateToHovered(state)
-	return (state.mouseOver or state.selectionStartX) and true or false
-end
-
-function private.CalculateTexCoords(xDiff, yDiff, textureHeight)
-	local length = sqrt(xDiff * xDiff + yDiff * yDiff)
-	local sinValue = -yDiff / length
-	local cosValue = xDiff / length
-	local sinCosValue = sinValue * cosValue
-	local aspectRatio = length / textureHeight
-	local invAspectRatio = textureHeight / length
-	local ULx, ULy, LLx, LLy, URx, URy, LRx, LRy = nil, nil, nil, nil, nil, nil, nil, nil
-	if yDiff >= 0 then
-		LLx = invAspectRatio * sinCosValue
-		LLy = sinValue * sinValue
-		LRy = aspectRatio * sinCosValue
-		LRx = 1 - LLy
-		ULx = LLy
-		ULy = 1 - LRy
-		URx = 1 - LLx
-		URy = LRx
-	else
-		LLx = sinValue * sinValue
-		LLy = -aspectRatio * sinCosValue
-		LRx = 1 + invAspectRatio * sinCosValue
-		LRy = LLx
-		ULx = 1 - LRx
-		ULy = 1 - LLx
-		URy = 1 - LLy
-		URx = ULy
-	end
-	return ULx, ULy, LLx, LLy, URx, URy, LRx, LRy
+	self:_SendActionScript("OnHoverUpdate", isHovered and closestX or nil)
 end

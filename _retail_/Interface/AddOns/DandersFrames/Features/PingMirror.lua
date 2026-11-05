@@ -9,44 +9,44 @@ local hooksecurefunc = hooksecurefunc
 local GetCVarBool, SetCVar = GetCVarBool, SetCVar
 local CreateFrame = CreateFrame
 
--- ============================================================
--- PING MIRROR
--- Shows a group member's ping on the DF frame of the unit they pinged, the way
--- Blizzard's 12.1 raid frames do.
---
--- ☠ WHY THIS IS A MIRROR AND NOT A LISTENER. Blizzard drives its icon from two
--- events, UNIT_PING_PIN_ADDED / UNIT_PING_PIN_REMOVED. Both are protected:
--- addon code calling RegisterEvent on them is ADDON_ACTION_FORBIDDEN (verified on
--- 12.1.0.69404), and the icon template (UnitPingIconFrameTemplate) plus its mixin
--- live in a forbidden scope, so we cannot build one of Blizzard's icons either.
--- What IS allowed: the icon frames Blizzard already created on its own compact
--- frames (`CompactRaidFrameN.pingIconFrame` etc.) are ordinary, non-forbidden
--- objects, and hooksecurefunc on their ShowPing / ClearPing methods fires with the
--- texture kit. Blizzard resolves the event's GUID to a unit for us; we read the
--- owner frame's `.unit`, remember the ping by GUID, and paint our own icon on
--- whichever DF frame shows that GUID.
---
--- Two things this depends on, both handled here or in HardDisableBlizzardFrames:
---   * Blizzard's hidden compact frames must keep getting units. Party tokens are
---     fixed, but raid frames are created and assigned by CompactRaidFrameContainer
---     on roster events — so the hard-disable skips unregistering the container
---     while this feature is on (see Features/Auras.lua).
---   * The CVar showPingsOnRaidFrames must be on: Blizzard's handler returns before
---     ShowPing when it is off. EnsurePingCVar turns it on.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local PING_CVAR = "showPingsOnRaidFrames"
--- Blizzard clears pins from the engine side (UNIT_PING_PIN_REMOVED). If a ClearPing is
--- ever missed (frame recycled under us), this stops the icon sticking forever.
+
+
 local SAFETY_EXPIRE = 20
 
-local activePings  = {}   -- guid -> texture kit ("Attack", "Warning", ...)
-local expireTokens = {}   -- guid -> token for the safety timer
+local activePings  = {}
+local expireTokens = {}
 local hookedIcons  = 0
 
--- ============================================================
--- HELPERS
--- ============================================================
+
+
+
 
 function DF:IsPingIconEnabledAnywhere()
     local p = DF.GetDB and DF:GetDB("party")
@@ -63,7 +63,7 @@ end
 
 local function ForEachFrame(fn)
     if DF.IterateAllFrames then DF:IterateAllFrames(fn) end
-    -- The pinned walker takes a bare callback and is called with a DOT.
+
     if DF.IteratePinnedFrames then DF.IteratePinnedFrames(fn) end
 end
 
@@ -75,9 +75,9 @@ local function RefreshFramesForGUID(guid)
     end)
 end
 
--- ============================================================
--- BLIZZARD ICON HOOKS
--- ============================================================
+
+
+
 
 local function OnBlizzardShowPing(icon, kit)
     if not DF:IsPingIconEnabledAnywhere() then return end
@@ -131,9 +131,9 @@ local function HookOwner(frame)
     if frame and frame.pingIconFrame then HookIcon(frame.pingIconFrame) end
 end
 
--- Every compact frame Blizzard may have built already. Frames built later are caught
--- by the setup hooks below; this sweep is cheap (a few dozen table reads) and guarded
--- per icon, so it is safe to run on every roster change as a belt-and-braces.
+
+
+
 local function SweepBlizzardFrames()
     for i = 1, 40 do HookOwner(_G["CompactRaidFrame" .. i]) end
     for g = 1, 8 do
@@ -146,8 +146,8 @@ local setupHooked = false
 local function InstallSetupHooks()
     if setupHooked then return end
     setupHooked = true
-    -- Blizzard runs these on every compact frame it sets up (it is where it calls
-    -- SetGUIDMatch on the ping icon), so new raid frames get hooked as they appear.
+
+
     if type(DefaultCompactUnitFrameSetup) == "function" then
         hooksecurefunc("DefaultCompactUnitFrameSetup", HookOwner)
     end
@@ -164,9 +164,9 @@ function DF:EnsurePingCVar()
     end
 end
 
--- ============================================================
--- DF FRAME ICON
--- ============================================================
+
+
+
 
 function DF:CreatePingIcon(frame)
     if not frame or frame.pingIcon or not frame.contentOverlay then return end
@@ -174,13 +174,13 @@ function DF:CreatePingIcon(frame)
     icon:SetSize(30, 30)
     icon:SetPoint("CENTER", frame, "CENTER", 0, 0)
     icon:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 5)
-    -- Same contract as the status icons: alpha is set explicitly by ApplyIconSettings
-    -- (base alpha × range/dead fade), so the whole-frame cascade must not stack on it.
+
+
     icon:SetIgnoreParentAlpha(true)
     icon:Hide()
 
-    -- Atlas-sized like Blizzard's: the marker backing and the ping glyph are different
-    -- sizes and both sit centred.
+
+
     icon.bg = icon:CreateTexture(nil, "OVERLAY", nil, 6)
     icon.bg:SetPoint("CENTER")
     icon.texture = icon:CreateTexture(nil, "OVERLAY", nil, 7)
@@ -189,10 +189,10 @@ function DF:CreatePingIcon(frame)
     frame.pingIcon = icon
 end
 
--- Paint (or hide) the ping icon on one DF frame from the active-ping table.
+
 function DF:UpdatePingIcon(frame)
     if not frame or not frame.pingIcon then return end
-    -- Test mode paints its own sample ping; the live table has nothing for test units.
+
     if DF.testMode or DF.raidTestMode then return end
 
     local db = DF:GetFrameDB(frame)
@@ -217,7 +217,7 @@ function DF:UpdatePingIcon(frame)
     frame.pingIcon:Show()
 end
 
--- Shared with test mode so the preview uses the real atlases.
+
 function DF:SetPingIconKit(icon, kit)
     if not icon then return end
     icon.bg:SetAtlas("Ping_Frame_BG_" .. kit, true)
@@ -230,9 +230,9 @@ function DF:UpdateAllPingIcons()
     end)
 end
 
--- GUI toggle callback. Raid frames only work if Blizzard's container is still
--- running; if this session already killed it (hard-disable ran before the feature
--- was turned on), the only way back is a reload.
+
+
+
 function DF:OnPingIconToggled()
     DF:EnsurePingCVar()
     SweepBlizzardFrames()
@@ -252,9 +252,9 @@ function DF:OnPingIconToggled()
     end
 end
 
--- ============================================================
--- INIT
--- ============================================================
+
+
+
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_LOGIN")

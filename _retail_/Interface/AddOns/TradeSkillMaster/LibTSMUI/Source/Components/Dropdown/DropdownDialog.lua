@@ -5,8 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 
 
 
@@ -14,11 +14,13 @@ local UIElements = LibTSMUI:Include("Util.UIElements")
 -- Element Definition
 -- ============================================================================
 
-local DropdownDialog = UIElements.Define("DropdownDialog", "Frame")
-DropdownDialog:_ExtendStateSchema()
+local DropdownDialog = ComponentRegistry.Define("DropdownDialog", "BaseFrame")
+DropdownDialog._STATE_SCHEMA = DropdownDialog._STATE_SCHEMA:Extend("DropdownDialogState")
+	:AddDeferredUIElementField("list", "DropdownList")
 	:AddBooleanField("noneSelected", false)
 	:AddBooleanField("allSelected", false)
 	:Commit()
+DropdownDialog:_AddActionScripts("OnSelectionChanged")
 
 
 
@@ -28,85 +30,39 @@ DropdownDialog:_ExtendStateSchema()
 
 function DropdownDialog:__init()
 	self.__super:__init()
-	self._mutliselect = nil
-	self._onSelectionChange = nil
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 end
 
 function DropdownDialog:Acquire()
 	self.__super:Acquire()
 	self:SetLayout("VERTICAL")
-	self:SetPadding(0, 0, 4, 4)
-	self:SetRoundedBackgroundColor("ACTIVE_BG")
-	self:AddChild(UIElements.New("DropdownList", "list"))
-end
-
-function DropdownDialog:Release()
-	self._mutliselect = nil
-	self._onSelectionChange = nil
-	self.__super:Release()
+	self:AddChild(UIElements.New("DropdownList", "list")
+		:BindElement(self._state, "list")
+		:SetManager(self._childManager)
+	)
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddCancellable(self._state:Publisher("backgroundColor")
+			:IgnoreNil()
+			:CallMethod(self._state.list, "SetBackgroundColor")
+		)
+	end
 end
 
 function DropdownDialog:SetMultiselect(multiselect)
-	assert(self._mutliselect == nil and type(multiselect) == "boolean")
-	self._mutliselect = multiselect
-	if multiselect then
-		self:AddChildBeforeById("list", UIElements.New("Frame", "header")
-			:SetLayout("HORIZONTAL")
-			:SetPadding(8, 8, 2, 2)
-			:SetHeight(24)
-			:AddChild(UIElements.New("Button", "selectAll")
-				:SetWidth("AUTO")
-				:SetMargin(0, 8, 0, 0)
-				:SetFont("BODY_BODY2_BOLD")
-				:SetText(L["Select All"])
-				:SetScript("OnClick", self:__closure("_HandleSelectAllClick"))
-			)
-			:AddChild(UIElements.New("Button", "deselectAll")
-				:SetWidth("AUTO")
-				:SetMargin(0, 8, 0, 0)
-				:SetFont("BODY_BODY2_BOLD")
-				:SetText(L["Deselect All"])
-				:SetScript("OnClick", self:__closure("_HandleDeselectAllClick"))
-			)
-			:AddChild(UIElements.New("Spacer", "spacer"))
-		)
-		self:AddChildBeforeById("list", UIElements.New("HorizontalLine", "line")
-			:SetColor("ACTIVE_BG_ALT")
-		)
-		self._state:PublisherForKeyChange("allSelected")
-			:Share(2)
-			:CallMethod(self:GetElement("header.selectAll"), "SetDisabled")
-			:MapBooleanWithValues("ACTIVE_BG_ALT", "TEXT")
-			:CallMethod(self:GetElement("header.selectAll"), "SetTextColor")
-		self._state:PublisherForKeyChange("noneSelected")
-			:Share(2)
-			:CallMethod(self:GetElement("header.deselectAll"), "SetDisabled")
-			:MapBooleanWithValues("ACTIVE_BG_ALT", "TEXT")
-			:CallMethod(self:GetElement("header.deselectAll"), "SetTextColor")
-	end
-	self:GetElement("list")
+	self._state.list
 		:SetMultiselect(multiselect)
-		:SetScript("OnSelectionChanged", self:__closure("_HandleSelectionChanged"))
+		:SetAction("OnSelectionChanged", "ACTION_HANDLE_SELECTION_CHANGED")
 	return self
 end
 
 function DropdownDialog:SetItems(items, selection)
-	self:GetElement("list"):SetItems(items, selection)
-	self:_HandleSelectionChanged(nil, selection)
+	self._state.list:SetItems(items, selection)
+	self._childManager:ProcessAction("ACTION_HANDLE_SELECTION_CHANGED", selection)
 	return self
 end
 
----Registers a script handler.
----@param script "OnSelectionChanged" The script to register for
----@param handler function The script handler function
----@return DropdownDialog
-function DropdownDialog:SetScript(script, handler)
-	if script == "OnSelectionChanged" then
-		self._onSelectionChange = handler
-	else
-		error("Invalid DropdownDialog script: "..tostring(script))
-	end
-	return self
+function DropdownDialog:ToggleSelectAll()
+	self._childManager:ProcessAction("ACTION_TOGGLE_SELECT_ALL")
 end
 
 
@@ -115,18 +71,21 @@ end
 -- Private Class Methods
 -- ============================================================================
 
-function DropdownDialog.__private:_HandleSelectionChanged(_, selected)
-	self._state.noneSelected = self:GetElement("list"):IsNoneSelected()
-	self._state.allSelected = self:GetElement("list"):IsAllSelected()
-	if self._onSelectionChange then
-		self._onSelectionChange(selected)
+---@param manager UIManager<DropdownDialogState>
+---@param state DropdownDialogState
+function DropdownDialog.__private:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_TOGGLE_SELECT_ALL" then
+		if state.list:IsAllSelected() then
+			state.list:DeselectAll()
+		else
+			state.list:SelectAll()
+		end
+	elseif action == "ACTION_HANDLE_SELECTION_CHANGED" then
+		local selected = ...
+		state.noneSelected = state.list:IsNoneSelected()
+		state.allSelected = state.list:IsAllSelected()
+		self:_SendActionScript("OnSelectionChanged", selected)
+	else
+		error("Unknown action: "..tostring(action))
 	end
-end
-
-function DropdownDialog.__private:_HandleSelectAllClick()
-	self:GetElement("list"):SelectAll()
-end
-
-function DropdownDialog.__private:_HandleDeselectAllClick()
-	self:GetElement("list"):DeselectAll()
 end

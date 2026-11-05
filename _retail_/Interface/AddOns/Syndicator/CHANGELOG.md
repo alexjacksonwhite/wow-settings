@@ -1,6 +1,7 @@
 # Syndicator
 
-## [286](https://github.com/TheMouseNest/Syndicator/tree/286) (2026-10-08)
-[Full Changelog](https://github.com/TheMouseNest/Syndicator/compare/285...286) 
+## [289](https://github.com/TheMouseNest/Syndicator/tree/289) (2026-10-30)
+[Full Changelog](https://github.com/TheMouseNest/Syndicator/compare/288...289) 
 
-- Forever: Correct slots for keyring  
+- Prevent loading in Talebound  
+- Fix bonus id list using array rather than keys format  

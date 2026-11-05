@@ -1,20 +1,20 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- Get module namespace
+
 local CC = DF.ClickCast
 local L = DF.L
 local format = string.format
 
--- HOOKS INTO DANDERSFRAMES
--- ============================================================
 
--- Hook frame creation to auto-register new frames
+
+
+
 local originalCreateUnitFrame = DF.CreateUnitFrame
 if originalCreateUnitFrame then
     DF.CreateUnitFrame = function(self, ...)
@@ -26,44 +26,44 @@ if originalCreateUnitFrame then
     end
 end
 
--- ============================================================
--- INITIALIZATION HOOK
--- ============================================================
 
--- ============================================================
 
--- NEW CLICK CASTING UI (Spell Grid with instant binding)
--- ============================================================
 
--- Shared tables for UI elements (accessible from other files)
+
+
+
+
+
+
+
 CC.spellCells = CC.spellCells or {}
 CC.bindingRows = CC.bindingRows or {}
 local spellCells = CC.spellCells
 local bindingRows = CC.bindingRows
 local clickCastUIFrame = nil
 
--- Constants for Active Bindings section (shared with BindingEditor.lua)
-CC.BINDING_ROW_HEIGHT = 48  -- Taller for two-line display with wrapping
-CC.LEFT_PANEL_WIDTH = 300   -- Width of expanded bindings panel
-CC.LEFT_PANEL_COLLAPSED_WIDTH = 85  -- Width when collapsed (wider for scrollbar)
+
+CC.BINDING_ROW_HEIGHT = 48
+CC.LEFT_PANEL_WIDTH = 300
+CC.LEFT_PANEL_COLLAPSED_WIDTH = 85
 
 local BINDING_ROW_HEIGHT = CC.BINDING_ROW_HEIGHT
 local LEFT_PANEL_WIDTH = CC.LEFT_PANEL_WIDTH
 local LEFT_PANEL_COLLAPSED_WIDTH = CC.LEFT_PANEL_COLLAPSED_WIDTH
 
--- Local alias for helper functions (defined in Bindings.lua)
+
 local function GetSpellDisplayInfo(a, b) 
     if CC.GetSpellDisplayInfo then 
         return CC.GetSpellDisplayInfo(a, b) 
     else
-        -- Fallback if function not available
+
         local name = b or (a and C_Spell.GetSpellName and C_Spell.GetSpellName(a)) or "Unknown"
         local icon = a and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(a) or 134400
         return name, icon, a
     end
 end
 
--- Helper function to convert fallback settings to human-readable text
+
 local function GetFallbackDisplayText(fallback)
     if not fallback then return nil end
     
@@ -76,7 +76,7 @@ local function GetFallbackDisplayText(fallback)
     return table.concat(parts, L[" then "])
 end
 
--- Export to CC namespace for use in other UI files
+
 CC.GetFallbackDisplayText = GetFallbackDisplayText
 
 function CC:CreateClickCastUI(parent)
@@ -85,9 +85,9 @@ function CC:CreateClickCastUI(parent)
     CC.clickCastUIFrame = parent
     
     local themeColor = CC.ACCENT
-    -- Neutral chrome colours alias the shared GUI palette (identical RGB values),
-    -- so theme tweaks stay in one place. The CC accent is green (themeColor) and
-    -- the combat/no-combat status colours are CC-specific, so those stay local.
+
+
+
     local Colors = DF.GUI.Colors
     local C_BACKGROUND = Colors.background
     local C_PANEL = Colors.panel
@@ -98,7 +98,7 @@ function CC:CreateClickCastUI(parent)
     local C_COMBAT = {r = 1.0, g = 0.3, b = 0.3}
     local C_NOCOMBAT = {r = 0.3, g = 1.0, b = 0.3}
     
-    -- Store colors for later use
+
     CC.UI_COLORS = {
         theme = themeColor,
         background = C_BACKGROUND,
@@ -111,49 +111,49 @@ function CC:CreateClickCastUI(parent)
         nocombat = C_NOCOMBAT,
     }
     
-    -- =========================================================================
-    -- HEADER: Two rows for better organization
-    -- =========================================================================
-    -- Panel row only -- deliberately NOT stored on CC. `CC.header` holds the
-    -- SECURE click-cast header (DandersFramesClickCastHeader), which owns every
-    -- hover bind, the mouseoverstate driver, and all WrapScript install/removal.
-    -- Assigning this plain panel row over that field replaced the secure frame
-    -- for the rest of the session, silently disabling hover-bind setup on every
-    -- frame created afterwards. Nothing ever read it back.
+
+
+
+
+
+
+
+
+
     local header = CreateFrame("Frame", nil, parent)
     header:SetPoint("TOPLEFT", 10, -8)
     header:SetPoint("TOPRIGHT", -10, -8)
-    header:SetHeight(48)  -- Two rows
+    header:SetHeight(48)
 
-    -- === ROW 1: Title + Enable + Profile Dropdown ===
+
     local row1 = CreateFrame("Frame", nil, header)
     row1:SetPoint("TOPLEFT", 0, 0)
     row1:SetPoint("TOPRIGHT", 0, 0)
     row1:SetHeight(22)
     
-    -- Title
+
     local title = row1:CreateFontString(nil, "OVERLAY", "DFFontNormalLarge")
     title:SetPoint("LEFT", 0, 0)
     title:SetText(L["Click-Casting"])
     title:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     
-    -- Enable checkbox (next to title)
-    --
-    -- ⚠ NO `set` HERE, DELIBERATELY, and no veto either.
-    --
-    -- Enabling is asynchronous: a Clique/Clicked conflict or the Blizzard warning opens
-    -- a popup, and the write happens in that popup's confirm callback, not on the click.
-    -- The box stays ticked optimistically while the popup is up, and the popup's CANCEL
-    -- path unchecks it (Dialogs.lua:762, 779, 871, 881, 1024) -- so the click must leave
-    -- the visual alone. An "abort and revert" hook is exactly wrong for this shape: it
-    -- would put the box back before the user has answered, and confirming would then
-    -- leave click-casting enabled with the box unticked.
-    -- ☠ DECLARED BEFORE THE INITIALIZER, on purpose. The onClick closure below hands
-    -- `enableCb` to both popups so their cancel paths can untick it -- but a local's
-    -- scope begins at the statement AFTER its declaration, so inside a one-statement
-    -- `local enableCb = CreateCheckRow{ onClick = ... }` those references compiled
-    -- against a nil GLOBAL: both popups received nil, and cancelling left the box
-    -- ticked while CC.db.enabled stayed false.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local enableCb
     enableCb = DF.GUI:CreateCheckRow(row1, {
         label       = L["Enabled"],
@@ -163,7 +163,7 @@ function CC:CreateClickCastUI(parent)
         get         = function() return CC.db and CC.db.enabled end,
         onClick     = function(wantEnabled)
         if wantEnabled then
-            -- Check for conflicting addons
+
             local conflicts = {}
             if C_AddOns and C_AddOns.IsAddOnLoaded then
                 if C_AddOns.IsAddOnLoaded("Clique") then
@@ -182,36 +182,36 @@ function CC:CreateClickCastUI(parent)
             end
             
             if #conflicts > 0 then
-                -- The popup owns the decision from here; it unchecks on cancel.
+
                 CC:ShowClickCastConflictPopup(conflicts, enableCb)
                 return
             end
 
-            -- No addon conflicts - show Blizzard warning
+
             CC:ShowBlizzardClickCastWarning(enableCb, function()
-                -- Proceed with enabling
+
                 CC.db.enabled = true
                 CC:SetEnabled(true)
             end)
-            -- The warning's confirm callback owns the write; it unchecks on cancel.
+
             return
         end
 
-        -- Disabling - proceed normally (no popup, so write it here).
+
         CC.db.enabled = false
         CC:SetEnabled(false)
         end,
     })
     enableCb:SetPoint("LEFT", title, "RIGHT", 15, 0)
 
-    -- Profile settings cogwheel (far right of row 1)
+
     local profileCogwheel = CreateFrame("Button", nil, row1, "BackdropTemplate")
     profileCogwheel:SetPoint("RIGHT", 0, 0)
     profileCogwheel:SetSize(18, 18)
-    -- Icon-only button: shared styler owns the backdrop + accent-wash hover and
-    -- builds the centred icon. The hook adds the icon-brighten + tooltip.
+
+
     DF.GUI:StyleButton(profileCogwheel, {
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\settings", size = 18, color = C_TEXT_DIM },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\settings.png", size = 18, color = C_TEXT_DIM },
     })
 
     profileCogwheel:HookScript("OnEnter", function(self)
@@ -231,11 +231,11 @@ function CC:CreateClickCastUI(parent)
         end
     end)
     
-    -- Profile dropdown (to the left of cogwheel) -- DYNAMIC list.
-    -- Ported to the shared DF.GUI:CreateDropdown builder (inline opener, CC
-    -- green accent). The profile list changes at runtime, so opts.optionsFunc
-    -- rebuilds the options on every open. customGet = active profile name;
-    -- customSet = switch + load the profile (with combat guard).
+
+
+
+
+
     local function GetProfileOptions()
         local opts = { _order = {} }
         for _, profileName in ipairs(CC:GetProfileList()) do
@@ -270,7 +270,7 @@ function CC:CreateClickCastUI(parent)
     profileLabel:SetText(L["Profile:"])
     profileLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
-    -- External refreshers expect this to repaint the button text only.
+
     local function UpdateProfileDropdown()
         profileDropdown:UpdateText()
     end
@@ -278,14 +278,14 @@ function CC:CreateClickCastUI(parent)
     CC.profileDropdown = profileDropdown
     CC.UpdateProfileDropdown = UpdateProfileDropdown
     
-    -- === ROW 2: Options (Cast on DOWN, Quick Bind, Smart Res, Search) ===
+
     local row2 = CreateFrame("Frame", nil, header)
     row2:SetPoint("TOPLEFT", 0, -24)
     row2:SetPoint("TOPRIGHT", 0, -24)
     row2:SetHeight(22)
     
-    -- Cast on down checkbox
-    -- nativeCheck + labelGap 3: what this row already had. See CreateCheckRow's note.
+
+
     local downCb = DF.GUI:CreateCheckRow(row2, {
         label       = L["Cast on mouse down"],
         accent      = themeColor,
@@ -303,9 +303,9 @@ function CC:CreateClickCastUI(parent)
     downCb:SetPoint("LEFT", 0, 0)
     local downLabel = downCb.label
     
-    -- Quick Bind toggle
-    -- No anchor on this tooltip, deliberately — it already used the default cursor
-    -- anchor while its neighbour uses ANCHOR_RIGHT. Preserved rather than unified.
+
+
+
     local quickBindCb = DF.GUI:CreateCheckRow(row2, {
         label       = L["Quick Bind"],
         accent      = themeColor,
@@ -324,17 +324,17 @@ function CC:CreateClickCastUI(parent)
     quickBindCb:SetPoint("LEFT", downLabel, "RIGHT", 15, 0)
     local quickBindLabel = quickBindCb.label
 
-    -- Smart Resurrection dropdown
+
     local smartResLabel = row2:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     smartResLabel:SetPoint("LEFT", quickBindLabel, "RIGHT", 15, 0)
     smartResLabel:SetText(L["Smart Res:"])
     smartResLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Smart Res options are fixed; what changes is the CURRENT value source
-    -- (CC.profile.options.smartResurrection — the active-profile reference
-    -- swaps when profiles change). The shared builder reads that via customGet
-    -- on every open / UpdateText, so the displayed selection always tracks the
-    -- active profile without rebuilding the (static) option list.
+
+
+
+
+
     local smartResOptions = {
         disabled = L["Disabled"],
         normal = L["Res + Mass"],
@@ -356,21 +356,21 @@ function CC:CreateClickCastUI(parent)
     smartResDropdown:SetPoint("LEFT", smartResLabel, "RIGHT", 4, 0)
     smartResDropdown:SetSize(110, 16)
 
-    -- External refreshers expect this to repaint the button text only.
+
     local function UpdateSmartResText()
         smartResDropdown:UpdateText()
     end
 
-    -- Re-attach the rich Smart Res tooltip. The builder puts its hover scripts
-    -- on the inner button (the container's sole child since dbKey is nil), so
-    -- hook the tooltip there to ride alongside the builder's backdrop hover.
+
+
+
     local smartResBtn = select(1, smartResDropdown:GetChildren())
     if smartResBtn then
         smartResBtn:HookScript("OnEnter", function(self)
-            -- ANCHOR_RIGHT, not TOP: this dropdown sits near the frame top, so a
-            -- tall ANCHOR_TOP tooltip gets clamped down over the dropdown itself.
-            -- Sub-headers use the CC green accent explicitly (color=themeColor)
-            -- rather than the shared accent line, which tracks the mode colour.
+
+
+
+
             DF.GUI:ShowTooltip(self, {
                 title = L["Smart Resurrection"],
                 anchor = "ANCHOR_RIGHT",
@@ -398,7 +398,7 @@ function CC:CreateClickCastUI(parent)
     CC.smartResDropdown = smartResDropdown
     CC.UpdateSmartResText = UpdateSmartResText
     
-    -- Search box (right side of row 2)
+
     local searchBox = CreateFrame("EditBox", nil, row2, "BackdropTemplate")
     searchBox:SetPoint("RIGHT", 0, 0)
     searchBox:SetSize(120, 16)
@@ -411,7 +411,7 @@ function CC:CreateClickCastUI(parent)
     local searchIcon = searchBox:CreateTexture(nil, "OVERLAY")
     searchIcon:SetPoint("LEFT", 4, 0)
     searchIcon:SetSize(10, 10)
-    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search")
+    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
     searchIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
     local searchPlaceholder = searchBox:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -435,17 +435,17 @@ function CC:CreateClickCastUI(parent)
     CC.downCb = downCb
     CC.quickBindCb = quickBindCb
     
-    -- =========================================================================
-    -- MAIN CONTENT: Side-by-side layout
-    -- =========================================================================
+
+
+
     local mainContent = CreateFrame("Frame", nil, parent)
     mainContent:SetPoint("TOPLEFT", 10, -60)
     mainContent:SetPoint("BOTTOMRIGHT", -10, 10)
     CC.mainContent = mainContent
     
-    -- =========================================================================
-    -- LEFT PANEL: Active Bindings (collapsible)
-    -- =========================================================================
+
+
+
     local leftPanel = CreateFrame("Frame", nil, mainContent, "BackdropTemplate")
     leftPanel:SetPoint("TOPLEFT", 0, 0)
     leftPanel:SetPoint("BOTTOMLEFT", 0, 0)
@@ -455,15 +455,15 @@ function CC:CreateClickCastUI(parent)
         borderColor = {C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.8},
     })
     CC.leftPanel = leftPanel
-    CC.bindingsSection = leftPanel  -- Alias for compatibility
+    CC.bindingsSection = leftPanel
     
-    -- Panel header
+
     local bindingsHeader = CreateFrame("Frame", nil, leftPanel)
     bindingsHeader:SetPoint("TOPLEFT", 0, 0)
     bindingsHeader:SetPoint("TOPRIGHT", 0, 0)
     bindingsHeader:SetHeight(28)
     
-    -- Collapse/Expand button (left side of header)
+
     local collapseBtn = CreateFrame("Button", nil, bindingsHeader, "BackdropTemplate")
     collapseBtn:SetPoint("LEFT", 4, 0)
     collapseBtn:SetSize(20, 20)
@@ -475,8 +475,8 @@ function CC:CreateClickCastUI(parent)
     local collapseIcon = collapseBtn:CreateTexture(nil, "OVERLAY")
     collapseIcon:SetPoint("CENTER")
     collapseIcon:SetSize(12, 12)
-    collapseIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
-    collapseIcon:SetTexCoord(1, 0, 0, 1)  -- Flip horizontally to point left (expanded state)
+    collapseIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
+    collapseIcon:SetTexCoord(1, 0, 0, 1)
     collapseIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     collapseBtn.icon = collapseIcon
     
@@ -493,29 +493,29 @@ function CC:CreateClickCastUI(parent)
     CC.collapseIcon = collapseIcon
     CC.leftPanelCollapsed = false
     
-    -- Title
+
     local bindingsTitle = bindingsHeader:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     bindingsTitle:SetPoint("LEFT", collapseBtn, "RIGHT", 6, 0)
     bindingsTitle:SetText(L["Active Bindings"])
     bindingsTitle:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     CC.bindingsTitle = bindingsTitle
     
-    -- Hint text
+
     local bindingsHint = bindingsHeader:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     bindingsHint:SetPoint("LEFT", bindingsTitle, "RIGHT", 6, 0)
     bindingsHint:SetText(L["— click to edit"])
     bindingsHint:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     CC.bindingsHint = bindingsHint
     
-    -- Clear All button
+
     local clearAllBtn = CreateFrame("Button", nil, bindingsHeader, "BackdropTemplate")
     clearAllBtn:SetPoint("RIGHT", -6, 0)
-    -- Destructive Clear: shared danger tone (red label/icon + red hover) + delete
-    -- icon; tooltip via HookScript so it composes with the styler's hover.
+
+
     DF.GUI:StyleButton(clearAllBtn, {
         width = 72, height = 18,
         tone = "danger",
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete", size = 12 },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete.png", size = 12 },
         text = L["Clear All"],
     })
     clearAllBtn:HookScript("OnEnter", function(self)
@@ -531,7 +531,7 @@ function CC:CreateClickCastUI(parent)
     end)
     CC.clearAllBtn = clearAllBtn
     
-    -- Bindings scroll frame (full height)
+
     local bindingsScroll = CreateFrame("ScrollFrame", nil, leftPanel, "ScrollFrameTemplate")
     bindingsScroll:SetPoint("TOPLEFT", 5, -30)
     bindingsScroll:SetPoint("BOTTOMRIGHT", -25, 5)
@@ -546,7 +546,7 @@ function CC:CreateClickCastUI(parent)
     CC.bindingsScroll = bindingsScroll
     CC.bindingsContent = bindingsContent
     
-    -- Mouse wheel scrolling for bindings
+
     bindingsScroll:SetScript("OnMouseWheel", function(self, delta)
         local maxScroll = self:GetVerticalScrollRange()
         if maxScroll <= 0 then return end
@@ -568,35 +568,35 @@ function CC:CreateClickCastUI(parent)
         bindingsScroll:SetVerticalScroll(newScroll)
     end)
     
-    -- Collapse/Expand functionality
+
     local function ToggleLeftPanel()
         CC.leftPanelCollapsed = not CC.leftPanelCollapsed
         
         if CC.leftPanelCollapsed then
-            -- Collapse
+
             leftPanel:SetWidth(LEFT_PANEL_COLLAPSED_WIDTH)
-            collapseIcon:SetTexCoord(0, 1, 0, 1)  -- Point right (expand direction)
+            collapseIcon:SetTexCoord(0, 1, 0, 1)
             bindingsTitle:Hide()
             bindingsHint:Hide()
             clearAllBtn:Hide()
-            bindingsContent:SetWidth(LEFT_PANEL_COLLAPSED_WIDTH - 20)  -- Narrower for icons only
-            -- Adjust scroll frame to use less padding when collapsed
+            bindingsContent:SetWidth(LEFT_PANEL_COLLAPSED_WIDTH - 20)
+
             bindingsScroll:SetPoint("TOPLEFT", 3, -30)
             bindingsScroll:SetPoint("BOTTOMRIGHT", -18, 5)
-            -- Update binding rows to collapsed mode
+
             CC:RefreshActiveBindings()
         else
-            -- Expand
+
             leftPanel:SetWidth(LEFT_PANEL_WIDTH)
-            collapseIcon:SetTexCoord(1, 0, 0, 1)  -- Point left (collapse direction)
+            collapseIcon:SetTexCoord(1, 0, 0, 1)
             bindingsTitle:Show()
             bindingsHint:Show()
             clearAllBtn:Show()
             bindingsContent:SetWidth(LEFT_PANEL_WIDTH - 35)
-            -- Restore scroll frame padding
+
             bindingsScroll:SetPoint("TOPLEFT", 5, -30)
             bindingsScroll:SetPoint("BOTTOMRIGHT", -25, 5)
-            -- Update binding rows to expanded mode
+
             CC:RefreshActiveBindings()
         end
     end
@@ -604,38 +604,38 @@ function CC:CreateClickCastUI(parent)
     collapseBtn:SetScript("OnClick", ToggleLeftPanel)
     CC.ToggleLeftPanel = ToggleLeftPanel
     
-    -- Store expand button references for compatibility
-    CC.bindingsExpanded = true  -- Now means "not collapsed"
+
+    CC.bindingsExpanded = true
     CC.expandBtn = collapseBtn
     CC.expandIcon = collapseIcon
     
-    -- =========================================================================
-    -- RIGHT PANEL: Selection Section (Tabs + Spell Grid)
-    -- =========================================================================
+
+
+
     local rightPanel = CreateFrame("Frame", nil, mainContent)
     rightPanel:SetPoint("TOPLEFT", leftPanel, "TOPRIGHT", 5, 0)
     rightPanel:SetPoint("BOTTOMRIGHT", 0, 0)
     CC.rightPanel = rightPanel
-    CC.selectionSection = rightPanel  -- Alias for compatibility
-    local selectionSection = rightPanel  -- Local alias for use below
+    CC.selectionSection = rightPanel
+    local selectionSection = rightPanel
     
-    -- Selection header - TWO ROWS: tabs row + filter row
+
     local selectionHeader = CreateFrame("Frame", nil, rightPanel, "BackdropTemplate")
     selectionHeader:SetPoint("TOPLEFT", 0, 0)
     selectionHeader:SetPoint("TOPRIGHT", 0, 0)
-    selectionHeader:SetHeight(60)  -- Two rows: 28 + 28 + spacing
-    -- Solid panel fill, no border (matches the original bgFile-only backdrop).
+    selectionHeader:SetHeight(60)
+
     DF.GUI:CreatePanelBackdrop(selectionHeader, { bgAlpha = 1, border = false })
     selectionHeader:SetFrameLevel(rightPanel:GetFrameLevel() + 1)
     CC.selectionHeader = selectionHeader
     
-    -- ROW 1: Tabs
+
     local tabsRow = CreateFrame("Frame", nil, selectionHeader)
     tabsRow:SetPoint("TOPLEFT", 0, 0)
     tabsRow:SetPoint("TOPRIGHT", 0, 0)
     tabsRow:SetHeight(28)
 
-    -- Baseline under the tabs (the active tab's underline sits on it) — matches AD/TD/Pinned.
+
     local tabBaseline = tabsRow:CreateTexture(nil, "ARTWORK")
     tabBaseline:SetTexture("Interface\\Buttons\\WHITE8x8")
     tabBaseline:SetHeight(1)
@@ -643,48 +643,48 @@ function CC:CreateClickCastUI(parent)
     tabBaseline:SetPoint("BOTTOMRIGHT", 0, 0)
     tabBaseline:SetColorTexture(C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5)
     
-    -- ROW 2: Filters and view controls
+
     local filterRow = CreateFrame("Frame", nil, selectionHeader)
     filterRow:SetPoint("TOPLEFT", 0, -30)
     filterRow:SetPoint("TOPRIGHT", 0, -30)
     filterRow:SetHeight(26)
     CC.filterRow = filterRow
     
-    -- Helper to create a tab button
+
     local function CreateTabButton(parent, text, width)
         local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-        -- Shared underline-tab style (CC green accent), matching the Aura/Text
-        -- Designer + Pinned Frames tabs. StyleButton provides :SetActive.
+
+
         DF.GUI:StyleButton(btn, { tab = true, text = text, width = width, height = 28, accent = CC.ACCENT, font = "DFFontHighlight" })
         
-        -- (label handled by StyleButton)
+
         
-        -- (hover handled by StyleButton)
+
         
-        -- (active state handled by StyleButton tab mode)
+
         
         return btn
     end
     
-    -- Helper to create a dropdown button.
-    -- Delegates to the shared DF.GUI:CreateDropdown builder (inline opener,
-    -- CC green accent). Preserves the legacy signature
-    -- (parent, defaultText, width, {{key=,label=},...}, onSelect) and the
-    -- return contract: callers do :Hide()/:SetShown()/:SetPoint()/:SetValue(key).
-    -- Note: this file shadows the global CreateDropdown, so the shared builder
-    -- must be called explicitly as DF.GUI:CreateDropdown.
+
+
+
+
+
+
+
     local function CreateDropdown(parent, defaultText, width, options, onSelect)
-        -- Map the {key,label} array into the builder's value->display table
-        -- plus an explicit _order so menu order matches the source array.
+
+
         local builderOptions = { _order = {} }
         for _, opt in ipairs(options) do
             builderOptions[opt.key] = opt.label
             table.insert(builderOptions._order, opt.key)
         end
 
-        -- Current selection lives locally; seed from the option whose label
-        -- matches defaultText, else the first option. customGet/customSet keep
-        -- the button text + selected-item highlight in sync and fire onSelect.
+
+
+
         local currentKey = options[1] and options[1].key
         for _, opt in ipairs(options) do
             if opt.label == defaultText then currentKey = opt.key break end
@@ -700,8 +700,8 @@ function CC:CreateClickCastUI(parent)
 
         container:SetWidth(width)
 
-        -- Legacy contract: callers (e.g. BindingEditor) call dropdown:SetValue(key)
-        -- to set the selection without firing onSelect.
+
+
         container.SetValue = function(_, key)
             currentKey = key
             container:UpdateText()
@@ -710,15 +710,15 @@ function CC:CreateClickCastUI(parent)
         return container
     end
     
-    -- Helper to create view toggle buttons
+
     local function CreateViewButton(parent, tooltip)
         local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-        -- Shared styler: backdrop + accent-wash hover + the active/selected look.
-        -- Icon-only (no text=); the icon textures/text are added by callers.
+
+
         DF.GUI:StyleButton(btn, { width = 22, height = 22, accent = CC.ACCENT })
         btn.iconLines = {}
 
-        -- Tooltip rides on top of the styler's own hover scripts.
+
         if tooltip then
             btn:HookScript("OnEnter", function(self)
                 DF.GUI:ShowTooltip(self, { title = tooltip })
@@ -728,8 +728,8 @@ function CC:CreateClickCastUI(parent)
             end)
         end
 
-        -- Route the selected state through the styler's SetActive (accent fill +
-        -- toned accent border), then tint the icon lines / AZ text to match.
+
+
         local styleSetActive = btn.SetActive
         function btn:SetActive(active)
             self.isActive = active
@@ -750,7 +750,7 @@ function CC:CreateClickCastUI(parent)
         return btn
     end
     
-    -- Create tabs (in tabs row)
+
     local spellsTab = CreateTabButton(tabsRow, L["Spells"], 58)
     spellsTab:SetPoint("BOTTOMLEFT", 4, 0)
     spellsTab:SetActive(true)
@@ -774,8 +774,8 @@ function CC:CreateClickCastUI(parent)
     CC.activeTab = "spells"
     CC.selectedMacroSource = "all"
     
-    -- Macro-specific controls (in filter row, anchored from LEFT to avoid overlap)
-    -- Macro source dropdown (leftmost)
+
+
     local macroSourceDropdown = CreateDropdown(filterRow, L["All"], 65, {
         {key = "all", label = L["All"]},
         {key = "custom", label = L["Custom"]},
@@ -788,13 +788,13 @@ function CC:CreateClickCastUI(parent)
     macroSourceDropdown:Hide()
     CC.macroSourceDropdown = macroSourceDropdown
     
-    -- New Macro button (green, prominent)
+
     local newMacroBtn = CreateFrame("Button", nil, filterRow, "BackdropTemplate")
-    -- Green primary CTA: shared styler owns fill/border/hover + the leading icon
-    -- and centred label. Force white icon/label to match the original.
+
+
     DF.GUI:StyleButton(newMacroBtn, {
         width = 55, height = 20, primary = true, accent = CC.ACCENT,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add", size = 12, color = { r = 1, g = 1, b = 1 } },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\add.png", size = 12, color = { r = 1, g = 1, b = 1 } },
         text = L["New"],
     })
     newMacroBtn.Text:SetTextColor(1, 1, 1)
@@ -804,13 +804,13 @@ function CC:CreateClickCastUI(parent)
     newMacroBtn:Hide()
     CC.newMacroBtn = newMacroBtn
     
-    -- Import button
+
     local importMacroBtn = CreateFrame("Button", nil, filterRow, "BackdropTemplate")
-    -- Shared styler owns fill/border/hover + the leading icon and centred label
-    -- (neutral C_TEXT icon/label is the styler default).
+
+
     DF.GUI:StyleButton(importMacroBtn, {
         width = 60, height = 20, accent = CC.ACCENT,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\download", size = 12, color = C_TEXT },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\download.png", size = 12, color = C_TEXT },
         text = L["Import"],
     })
     importMacroBtn:SetScript("OnClick", function()
@@ -819,12 +819,12 @@ function CC:CreateClickCastUI(parent)
     importMacroBtn:Hide()
     CC.importMacroBtn = importMacroBtn
     
-    -- Quick Macro button
+
     local quickMacroBtn = CreateFrame("Button", nil, filterRow, "BackdropTemplate")
-    -- Shared styler owns fill/border/hover + the leading icon and centred label.
+
     DF.GUI:StyleButton(quickMacroBtn, {
         width = 86, height = 20, accent = CC.ACCENT,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit", size = 12, color = C_TEXT },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\edit.png", size = 12, color = C_TEXT },
         text = L["Quick Macro"],
     })
     quickMacroBtn:HookScript("OnEnter", function(self)
@@ -842,30 +842,30 @@ function CC:CreateClickCastUI(parent)
     quickMacroBtn:Hide()
     CC.quickMacroBtn = quickMacroBtn
     
-    -- Macro hint (after buttons)
+
     local macroHint = filterRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     macroHint:SetText(L["Click macro to bind"])
     macroHint:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     macroHint:Hide()
     CC.macroHint = macroHint
     
-    -- Remove macroSourceLabel since dropdown is self-explanatory
+
     local macroSourceLabel = filterRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    macroSourceLabel:SetPoint("LEFT", 0, 0)  -- Hidden, not used
+    macroSourceLabel:SetPoint("LEFT", 0, 0)
     macroSourceLabel:SetText("")
     macroSourceLabel:Hide()
     CC.macroSourceLabel = macroSourceLabel
     
-    -- =============================================
-    -- SPELLS TAB CONTROLS (in filter row, anchor left of view buttons)
-    -- =============================================
-    -- "Click spell to bind" hint
+
+
+
+
     local bindHint = filterRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    -- Anchored dynamically after view buttons are created
+
     bindHint:SetText(L["Click spell to bind"])
     bindHint:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Show dropdown
+
     local showDropdown = CreateDropdown(filterRow, L["All"], 70, {
         {key = "all", label = L["All"]},
         {key = "helpful", label = L["Helpful"]},
@@ -881,16 +881,16 @@ function CC:CreateClickCastUI(parent)
     showLabel:SetText(L["Show:"])
     showLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- =============================================
-    -- ITEMS TAB CONTROLS
-    -- =============================================
+
+
+
     local itemsHint = filterRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     itemsHint:SetText(L["Click item slot to bind"])
     itemsHint:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     itemsHint:Hide()
     CC.itemsHint = itemsHint
     
-    -- Tab switching function (defined after all controls exist)
+
     local function SetActiveTab(tabName)
         CC.activeTab = tabName
         spellsTab:SetActive(tabName == "spells")
@@ -898,13 +898,13 @@ function CC:CreateClickCastUI(parent)
         itemsTab:SetActive(tabName == "items")
         profilesTab:SetActive(tabName == "profiles")
         
-        -- Toggle spell controls
+
         local showSpellControls = (tabName == "spells")
         showLabel:SetShown(showSpellControls)
         showDropdown:SetShown(showSpellControls)
         bindHint:SetShown(showSpellControls)
         
-        -- Toggle macro controls
+
         local showMacroControls = (tabName == "macros")
         macroSourceLabel:SetShown(showMacroControls)
         macroSourceDropdown:SetShown(showMacroControls)
@@ -913,11 +913,11 @@ function CC:CreateClickCastUI(parent)
         quickMacroBtn:SetShown(showMacroControls)
         macroHint:SetShown(showMacroControls)
         
-        -- Toggle items controls
+
         local showItemsControls = (tabName == "items")
         itemsHint:SetShown(showItemsControls)
         
-        -- Toggle profiles panel
+
         local showProfiles = (tabName == "profiles")
         if CC.profilesPanel then
             CC.profilesPanel:SetShown(showProfiles)
@@ -938,10 +938,10 @@ function CC:CreateClickCastUI(parent)
     itemsTab:SetScript("OnClick", function() SetActiveTab("items") end)
     profilesTab:SetScript("OnClick", function() SetActiveTab("profiles") end)
     
-    -- Store reference for external access (e.g., from profile settings cogwheel)
+
     CC.SetActiveTab = SetActiveTab
     
-    -- View buttons (in filter row, far right side)
+
     local alphabeticalSortBtn = CreateViewButton(filterRow, L["A-Z"])
     alphabeticalSortBtn:SetPoint("RIGHT", -4, 0)
     local az = alphabeticalSortBtn:CreateFontString(nil, "ARTWORK", "DFFontNormalSmall")
@@ -989,7 +989,7 @@ function CC:CreateClickCastUI(parent)
         table.insert(listViewBtn.iconLines, line)
     end
     
-    -- Layout/Sort toggle functions
+
     local function SetActiveLayout(layout)
         listViewBtn:SetActive(layout == "list")
         gridViewBtn:SetActive(layout == "grid")
@@ -1035,42 +1035,32 @@ function CC:CreateClickCastUI(parent)
     CC.SetActiveLayout = SetActiveLayout
     CC.SetActiveSort = SetActiveSort
     
-    -- Now anchor the tab-specific controls relative to view buttons
+
     bindHint:SetPoint("RIGHT", listViewBtn, "LEFT", -15, 0)
     showDropdown:SetPoint("RIGHT", bindHint, "LEFT", -8, 0)
     showLabel:SetPoint("RIGHT", showDropdown, "LEFT", -4, 0)
     itemsHint:SetPoint("RIGHT", listViewBtn, "LEFT", -15, 0)
 
-    -- ☠ MACRO CONTROLS GROW RIGHTWARDS FROM THE LEFT EDGE, not leftwards from the hint.
-    --
-    -- This row carries four more controls than the Spells/Items rows, and it used to
-    -- chain dropdown <- New <- Import <- Quick Macro <- hint <- view buttons. Every
-    -- width in that chain therefore positioned the DROPDOWN: the leftmost control landed
-    -- wherever the arithmetic put it, lined up with nothing above it, and any button
-    -- getting wider walked the entire row further left -- past this panel's own edge and
-    -- over the bindings list beside it. A longer translated label does the same thing.
-    --
-    -- The dropdown now pins to LEFT 4, the inset the tab strip above already uses
-    -- (spellsTab is BOTTOMLEFT 4), so the two rows line up and stay lined up whatever
-    -- the labels measure. The rest chain rightwards into the middle of the row, which is
-    -- where the slack actually is: ~280px of controls in a ~900px row, with the hint
-    -- still right-anchored to the view buttons and a wide gap between the two groups.
-    --
-    -- ⚠ The declaration site already claimed these were "anchored from LEFT to avoid
-    -- overlap". That is true again rather than aspirational.
+
+
+
+
+
+
+
     macroSourceDropdown:SetPoint("LEFT", 4, 0)
     newMacroBtn:SetPoint("LEFT", macroSourceDropdown, "RIGHT", 8, 0)
     importMacroBtn:SetPoint("LEFT", newMacroBtn, "RIGHT", 4, 0)
     quickMacroBtn:SetPoint("LEFT", importMacroBtn, "RIGHT", 4, 0)
     macroHint:SetPoint("RIGHT", listViewBtn, "LEFT", -15, 0)
     
-    -- Load saved preferences
+
     CC.viewLayout = CC.db.options.viewLayout or "grid"
     CC.viewSort = CC.db.options.viewSort or "sectioned"
     
-    -- =========================================================================
-    -- SPELL GRID CONTAINER
-    -- =========================================================================
+
+
+
     local gridContainer = CreateFrame("Frame", nil, selectionSection, "BackdropTemplate")
     gridContainer:SetPoint("TOPLEFT", selectionHeader, "BOTTOMLEFT", 0, -2)
     gridContainer:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -1080,7 +1070,7 @@ function CC:CreateClickCastUI(parent)
     })
     CC.gridContainer = gridContainer
     
-    -- Scroll frame for spell grid
+
     local scrollFrame = CreateFrame("ScrollFrame", nil, gridContainer, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 5, -5)
     scrollFrame:SetPoint("BOTTOMRIGHT", -25, 5)
@@ -1094,9 +1084,9 @@ function CC:CreateClickCastUI(parent)
     CC.scrollContent = scrollContent
     CC.scrollFrame = scrollFrame
 
-    -- Mouse wheel scrolling with smaller step
-    -- Override the template's default scroll behavior
-    local SCROLL_STEP = 30 -- Smaller step for smoother feel
+
+
+    local SCROLL_STEP = 30
     
     scrollFrame:SetScript("OnMouseWheel", function(self, delta)
         local maxScroll = self:GetVerticalScrollRange()
@@ -1108,7 +1098,7 @@ function CC:CreateClickCastUI(parent)
         self:SetVerticalScroll(newScroll)
     end)
     
-    -- Also handle on container for when cursor is outside scroll frame
+
     gridContainer:EnableMouseWheel(true)
     gridContainer:SetScript("OnMouseWheel", function(self, delta)
         local maxScroll = scrollFrame:GetVerticalScrollRange()
@@ -1120,7 +1110,7 @@ function CC:CreateClickCastUI(parent)
         scrollFrame:SetVerticalScroll(newScroll)
     end)
     
-    -- Handle resize
+
     local resizeTimer = nil
     gridContainer:SetScript("OnSizeChanged", function(self, width, height)
         if resizeTimer then resizeTimer:Cancel() end
@@ -1135,9 +1125,9 @@ function CC:CreateClickCastUI(parent)
         end)
     end)
     
-    -- =========================================================================
-    -- PROFILES PANEL (hidden by default, shown when Profiles tab is active)
-    -- =========================================================================
+
+
+
     local profilesPanel = CreateFrame("Frame", nil, selectionSection, "BackdropTemplate")
     profilesPanel:SetPoint("TOPLEFT", selectionHeader, "BOTTOMLEFT", 0, -2)
     profilesPanel:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -1148,71 +1138,71 @@ function CC:CreateClickCastUI(parent)
     profilesPanel:Hide()
     CC.profilesPanel = profilesPanel
     
-    -- Store reference for spellGrid (so we can show/hide it)
+
     CC.spellGrid = gridContainer
     
-    -- Create the keybind capture popup
+
     CC:CreateKeybindPopup()
     
-    -- Create the profiles panel content
+
     CC:CreateProfilesPanelContent()
 end
 
--- =========================================================================
 
--- REFRESH ACTIVE BINDINGS LIST
--- =========================================================================
+
+
+
 function CC:RefreshActiveBindings()
     if not self.bindingsContent then return end
     
-    -- Clear existing rows
+
     for _, row in ipairs(bindingRows) do
         row:Hide()
         row:SetParent(nil)
     end
     wipe(bindingRows)
     
-    -- Get all bindings
+
     local bindings = self.db.bindings or {}
     
-    -- Count enabled bindings (default to enabled if not specified)
+
     local enabledCount = 0
     for _, binding in ipairs(bindings) do
-        if binding.enabled ~= false then  -- Default to enabled
+        if binding.enabled ~= false then
             enabledCount = enabledCount + 1
         end
     end
     
-    -- Update title with count (only shown when expanded)
+
     if self.bindingsTitle then
         self.bindingsTitle:SetText(format(L["Active Bindings (%d)"], enabledCount))
     end
     
-    -- Determine content width based on collapsed state
+
     local isCollapsed = self.leftPanelCollapsed
     local contentWidth
     if isCollapsed then
-        contentWidth = LEFT_PANEL_COLLAPSED_WIDTH - 20  -- Narrower for icons only
+        contentWidth = LEFT_PANEL_COLLAPSED_WIDTH - 20
     else
         contentWidth = LEFT_PANEL_WIDTH - 35
     end
     self.bindingsContent:SetWidth(contentWidth)
     
-    -- Create rows for each binding
+
     local yOffset = 0
-    local rowHeight = isCollapsed and 60 or BINDING_ROW_HEIGHT  -- Taller rows when collapsed for icon + text
+    local rowHeight = isCollapsed and 60 or BINDING_ROW_HEIGHT
     
     for i, binding in ipairs(bindings) do
-        if binding.enabled ~= false then  -- Default to enabled
+        if binding.enabled ~= false then
             if isCollapsed then
-                -- Create collapsed binding row (icon + keybind vertically)
+
                 local row = self:CreateCollapsedBindingRow(self.bindingsContent, binding, i)
                 row:SetPoint("TOPLEFT", 0, -yOffset)
                 row:SetPoint("TOPRIGHT", 0, -yOffset)
                 table.insert(bindingRows, row)
                 yOffset = yOffset + rowHeight
             else
-                -- Create full binding row
+
                 local row = self:CreateBindingRow(self.bindingsContent, binding, i)
                 row:SetPoint("TOPLEFT", 0, -yOffset)
                 row:SetPoint("TOPRIGHT", 0, -yOffset)
@@ -1222,11 +1212,11 @@ function CC:RefreshActiveBindings()
         end
     end
     
-    -- Update content height
+
     self.bindingsContent:SetHeight(math.max(yOffset, 1))
 end
 
--- Create a collapsed binding row (icon + keybind stacked vertically)
+
 function CC:CreateCollapsedBindingRow(parent, binding, index)
     local C = self.UI_COLORS
     local themeColor = C.theme
@@ -1238,16 +1228,16 @@ function CC:CreateCollapsedBindingRow(parent, binding, index)
         borderColor = { C.border.r, C.border.g, C.border.b, 0.5 },
     })
     
-    -- Icon (centered, larger)
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(36, 36)
     icon:SetPoint("TOP", 0, -3)
     
-    -- Icon for the binding's action (shared resolver in Bindings.lua)
+
     icon:SetTexture(CC:GetBindingDisplayIcon(binding))
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     
-    -- Keybind text (below icon, centered)
+
     local bindText = ""
     if binding.bindType == "mouse" then
         local modDisplay = ""
@@ -1295,7 +1285,7 @@ function CC:CreateCollapsedBindingRow(parent, binding, index)
     row.binding = binding
     row.bindingIndex = index
     
-    -- Hover effect
+
     local displayName = CC:GetActionDisplayString(binding)
     row:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C.element.r + 0.08, C.element.g + 0.08, C.element.b + 0.08, 1)
@@ -1315,7 +1305,7 @@ function CC:CreateCollapsedBindingRow(parent, binding, index)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click to edit
+
     row:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
             local bindingIcon = nil
@@ -1344,37 +1334,37 @@ function CC:CreateCollapsedBindingRow(parent, binding, index)
     return row
 end
 
--- Full UI refresh - call this when talents or profiles change
+
 function CC:RefreshClickCastingUI()
-    -- Refresh spell grid (includes bindings list)
+
     if self.scrollContent then
         self:RefreshSpellGrid()
     end
     
-    -- Refresh profiles panel if visible
+
     if self.activeTab == "profiles" and self.profilesPanel then
         self:RefreshProfilesPanel()
     end
     
-    -- Update profile dropdown
+
     if self.UpdateProfileDropdown then
         self.UpdateProfileDropdown()
     end
     
-    -- Update smart res dropdown
+
     if self.UpdateSmartResText then
         self.UpdateSmartResText()
     end
 end
 
--- Keybind capture popup
+
 function CC:CreateKeybindPopup()
     if self.keybindPopup then return end
     
     local themeColor = CC.ACCENT
-    local C_BACKGROUND = DF.GUI.Colors.background  -- shared neutral (identical RGB)
+    local C_BACKGROUND = DF.GUI.Colors.background
 
-    -- Global capture frame (invisible, captures input anywhere on screen)
+
     local captureFrame = CreateFrame("Frame", "DFKeybindCapture", UIParent)
     captureFrame:SetFrameStrata("FULLSCREEN_DIALOG")
     captureFrame:SetAllPoints(UIParent)
@@ -1383,18 +1373,18 @@ function CC:CreateKeybindPopup()
     captureFrame:EnableMouseWheel(true)
     captureFrame:Hide()
     
-    -- Helper to check if a key is a valid bindable key
+
     local function IsBindableKey(key)
-        -- Modifier keys shouldn't be captured as the main key
+
         if key == "LSHIFT" or key == "RSHIFT" or key == "LCTRL" or key == "RCTRL" or key == "LALT" or key == "RALT" or key == "LMETA" or key == "RMETA" then
             return false
         end
-        -- Accept any other key that WoW reports - this supports international keyboards
-        -- Keys like ^ on German keyboards, ñ on Spanish, etc.
+
+
         return key and key ~= ""
     end
     
-    -- Keyboard capture on global frame
+
     captureFrame:SetScript("OnKeyDown", function(self, key)
         if key == "ESCAPE" then
             CC:HideKeybindPopup()
@@ -1406,9 +1396,9 @@ function CC:CreateKeybindPopup()
         end
     end)
     
-    -- Mouse capture moved after popup creation to allow cancel button check
+
     
-    -- Scroll wheel capture on global frame
+
     captureFrame:SetScript("OnMouseWheel", function(self, delta)
         local scrollKey = delta > 0 and "SCROLLUP" or "SCROLLDOWN"
         CC:ProcessKeybind("scroll", scrollKey)
@@ -1416,10 +1406,10 @@ function CC:CreateKeybindPopup()
     
     self.keybindCaptureFrame = captureFrame
     
-    -- Visual popup (displays info, positioned on our UI)
-    -- UIParent-parented: register or it draws at 100% over a scaled GUI. NOT the
-    -- captureFrame above -- that is SetAllPoints(UIParent) and exists purely to
-    -- swallow input, so scaling it would shrink what it captures.
+
+
+
+
     local popup = CreateFrame("Frame", "DFKeybindPopup", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(popup) end
     local popupHeight = (IsMacClient and IsMacClient()) and 155 or 140
@@ -1433,26 +1423,26 @@ function CC:CreateKeybindPopup()
     })
     popup:Hide()
     
-    -- Title
+
     local title = popup:CreateFontString(nil, "OVERLAY", "DFFontNormalLarge")
     title:SetPoint("TOP", 0, -12)
     title:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     popup.title = title
     
-    -- Spell name
+
     local spellName = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     spellName:SetPoint("TOP", title, "BOTTOM", 0, -8)
     spellName:SetTextColor(1, 1, 1)
     popup.spellName = spellName
     
-    -- Instructions
+
     local instructions = popup:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     instructions:SetPoint("TOP", spellName, "BOTTOM", 0, -12)
     instructions:SetText(L["Press any key, mouse button, or scroll wheel\n(with modifiers if desired)"])
     instructions:SetTextColor(0.7, 0.7, 0.7)
     instructions:SetJustifyH("CENTER")
     
-    -- Mac warning (only visible on Mac)
+
     local isMac = IsMacClient and IsMacClient()
     local macWarning = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     macWarning:SetPoint("TOP", instructions, "BOTTOM", 0, -4)
@@ -1465,21 +1455,21 @@ function CC:CreateKeybindPopup()
     end
     popup.macWarning = macWarning
     
-    -- Modifier display
+
     local modDisplay = popup:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     modDisplay:SetPoint("TOP", instructions, "BOTTOM", 0, isMac and -18 or -8)
     modDisplay:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     popup.modDisplay = modDisplay
     
-    -- Cancel button - create as separate frame at highest strata to avoid capture frame blocking
-    -- Its own UIParent child rather than a child of the popup (it needs TOOLTIP
-    -- strata, above the capture frame), so it needs the scale explicitly too -- and
-    -- more than most: an unscaled button beside a scaled popup is visibly mismatched.
+
+
+
+
     local cancelBtn = CreateFrame("Button", "DFKeybindCancelBtn", UIParent, "BackdropTemplate")
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(cancelBtn) end
-    cancelBtn:SetFrameStrata("TOOLTIP")  -- Highest strata, above FULLSCREEN_DIALOG
-    cancelBtn:SetFrameLevel(9999)  -- Very high frame level
-    cancelBtn:EnableMouse(true)  -- Ensure mouse is enabled
+    cancelBtn:SetFrameStrata("TOOLTIP")
+    cancelBtn:SetFrameLevel(9999)
+    cancelBtn:EnableMouse(true)
     DF.GUI:StyleButton(cancelBtn, { width = 80, height = 24, text = L["Cancel"], accent = CC.ACCENT })
     cancelBtn:Hide()
 
@@ -1487,13 +1477,13 @@ function CC:CreateKeybindPopup()
         CC:HideKeybindPopup()
     end)
     
-    -- Store reference and link to popup
+
     popup.cancelBtn = cancelBtn
     CC.keybindCancelBtn = cancelBtn
     
-    -- Update the capture frame mouse handler - check if over cancel button first
+
     captureFrame:SetScript("OnMouseDown", function(self, button)
-        -- Check if left-clicking on the cancel button using bounds check
+
         if button == "LeftButton" and cancelBtn and cancelBtn:IsShown() then
             local x, y = GetCursorPosition()
             local scale = cancelBtn:GetEffectiveScale()
@@ -1505,13 +1495,13 @@ function CC:CreateKeybindPopup()
             end
         end
         
-        -- Accept standard buttons and Button4-Button31 for gaming mice
+
         if button == "LeftButton" or button == "RightButton" or button == "MiddleButton" or button:match("^Button%d+$") then
             CC:ProcessKeybind("mouse", button)
         end
     end)
     
-    -- Update modifier display on update
+
     popup:SetScript("OnUpdate", function(self)
         local mods = ""
         if IsShiftKeyDown() then mods = mods .. "Shift + " end
@@ -1528,7 +1518,7 @@ function CC:CreateKeybindPopup()
     self.keybindPopup = popup
 end
 
--- Hide the keybind popup and capture frame
+
 function CC:HideKeybindPopup()
     if self.keybindPopup then
         self.keybindPopup:Hide()
@@ -1542,28 +1532,28 @@ function CC:HideKeybindPopup()
     self.pendingSpellData = nil
 end
 
--- Show the keybind popup for a spell or action
+
 function CC:ShowKeybindPopup(spellData)
     if not self.keybindPopup then return end
     
     self.pendingSpellData = spellData
     
     if spellData.isItem then
-        -- Item binding
+
         self.keybindPopup.title:SetText(L["Bind Item"])
         self.keybindPopup.spellName:SetText(spellData.name or "Unknown Item")
     elseif spellData.actionType and not spellData.spellName then
-        -- Special action (Target, Menu)
+
         self.keybindPopup.title:SetText(L["Bind Action"])
         self.keybindPopup.spellName:SetText(spellData.name or spellData.actionType)
     else
-        -- Regular spell - show current override name for display
+
         self.keybindPopup.title:SetText(L["Bind Spell"])
         local displayName = GetSpellDisplayInfo(spellData.spellId, spellData.spellName or spellData.name)
         self.keybindPopup.spellName:SetText(displayName or spellData.spellName or spellData.name or "Unknown")
     end
     
-    -- Position centered on our click casting UI frame
+
     self.keybindPopup:ClearAllPoints()
     if self.clickCastUIFrame then
         self.keybindPopup:SetPoint("CENTER", self.clickCastUIFrame, "CENTER", 0, 0)
@@ -1571,12 +1561,12 @@ function CC:ShowKeybindPopup(spellData)
         self.keybindPopup:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
     
-    -- Show both capture frame and popup
+
     self.keybindCaptureFrame:Show()
     self.keybindPopup:Show()
     self.keybindPopup:Raise()
     
-    -- Position and show cancel button (separate frame at TOOLTIP strata)
+
     if self.keybindCancelBtn then
         self.keybindCancelBtn:ClearAllPoints()
         self.keybindCancelBtn:SetPoint("BOTTOM", self.keybindPopup, "BOTTOM", 0, 10)
@@ -1585,4 +1575,4 @@ function CC:ShowKeybindPopup(spellData)
     end
 end
 
--- ============================================================
+

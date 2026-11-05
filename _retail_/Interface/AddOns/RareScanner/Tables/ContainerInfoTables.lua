@@ -512,7 +512,7 @@ private.CONTAINER_INFO = {
 	[245529] = { zoneID = 750, artID = { 775 }, x = 3237, y = 4175, overlay = { "3237-4175" }, reset = false, questID = { 40475 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[245545] = { zoneID = 750, artID = { 775 }, x = 1370, y = 5540, overlay = { "1370-5540" }, reset = false, questID = { 40491 }, achievementID = { 11257 }, minieventID = 43 }; --Small Treasure Chest
 	[257978] = { zoneID = 750, artID = { 775 }, x = 3190, y = 3840, overlay = { "3190-3840" }, reset = false, questID = { 44352 }, achievementID = { 11257 }, minieventID = 43 }; --Treasure Chest
-	[253974] = { zoneID = 751, artID = { 776 }, x = 6461, y = 7658, overlay = { "6461-7658" }, reset = true }; --null
+	[253974] = { zoneID = 752, artID = { 777 }, x = 6461, y = 7658, overlay = { "6461-7658" }, reset = true }; --null
 	[253981] = { zoneID = 761, artID = { 786 }, x = 6724, y = 4199, overlay = { "6724-4199" }, reset = true }; --Extravagant Chest
 	[271849] = { zoneID = 830, artID = { 855 }, x = 5859, y = 7986, overlay = { "5270-7610","5310-7310","5520-8110","5610-8020","5680-7220","5800-8050","5820-7180","5920-7350","6020-7600" }, questReset = true, questID = { 47753 } }; --Eredar War Supplies
 	[271850] = { zoneID = 830, artID = { 855 }, x = 4678, y = 7984, overlay = { "4593-6796","4040-7400","4060-7530","4110-7990","4160-8380","4240-8770","4270-7530","4280-8580","4380-6700","4380-6970","4400-8130","4410-8650","4580-7740","4590-7300","4640-8660","4650-8510","4660-8340","4680-7980","4830-7370","4980-7580" }, questReset = true, questID = { 47997 } }; --Eredar War Supplies
@@ -1376,15 +1376,15 @@ private.CONTAINER_INFO = {
 				[2199] = { x = 4970, y = 4850, artID = { 1805 }, overlay = { "4970-4850" } };
 			  }, reset = false, questID = { 75038 }, event = 3, minieventID = 8 }; --null
 	[376123] = { zoneID = {
-				[2026] = { x = 6230, y = 4330, artID = { 1709 }, overlay = { "6230-4330" } };
+				[2151] = { x = 6230, y = 4330, artID = { 1781 }, overlay = { "6230-4330" } };
 				[2118] = { x = 6226, y = 4321, artID = { 1709 }, overlay = { "6226-4321" } };
 			  }, reset = false, questID = { 65908 } }; --null
 	[376124] = { zoneID = {
-				[2026] = { x = 4200, y = 3450, artID = { 1709 }, overlay = { "4200-3450" } };
+				[2151] = { x = 4200, y = 3450, artID = { 1781 }, overlay = { "4200-3450" } };
 				[2118] = { x = 4201, y = 3450, artID = { 1709 }, overlay = { "4201-3450" } };
 			  }, reset = false, questID = { 65909 } }; --null
 	[377317] = { zoneID = {
-				[2026] = { x = 7110, y = 3730, artID = { 1709 }, overlay = { "7110-3730" } };
+				[2151] = { x = 7110, y = 3730, artID = { 1781 }, overlay = { "7110-3730" } };
 				[2118] = { x = 7110, y = 3727, artID = { 1709 }, overlay = { "7110-3727" } };
 			  }, reset = false, questID = { 66932 } }; --null
 	[375493] = { zoneID = 2027, artID = { 1710 }, x = 6558, y = 5026, overlay = { "6556-5031","6670-4930" }, reset = false, questID = { 65566 }, achievementID = { 15331 } }; --Ripened Protopear
@@ -2567,4 +2567,46 @@ private.CONTAINER_INFO = {
 	[655980] = { zoneID = 2635, artID = { 2131 }, x = 5241, y = 4088, overlay = { "5241-4088" }, reset = false, questID = { 96804 }, achievementID = { 63170 } }; --Sturdy Chest
 	[655981] = { zoneID = 2635, artID = { 2131 }, x = 2866, y = 4171, overlay = { "2866-4171" }, reset = false, questID = { 96805 }, achievementID = { 63170 } }; --Sturdy Chest
 	[654986] = { zoneID = 2512, artID = { 2189 }, x = 2730, y = 7050, overlay = { "2730-7040","3110-8410","4470-4760","5710-6590","6010-8240","6670-3130","6690-4810","6770-4060","6930-5510","7210-4360" }, reset = true, repeatable = true }; --Decrepit Cache
+	[676585] = { zoneID = 2647, artID = { 2123 }, x = 3693, y = 6983, overlay = { "3693-6983" }, reset = false, questID = { 98602 }, achievementID = { 63717 } }; --Ancient Treasure
+	[659517] = { zoneID = 2647, artID = { 2123 }, x = 4690, y = 6437, overlay = { "4690-6437" }, reset = false, questID = { 97131 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676624] = { zoneID = 2647, artID = { 2123 }, x = 2174, y = 6857, overlay = { "2174-6857" }, reset = false, questID = { 98607 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676625] = { zoneID = 2647, artID = { 2123 }, x = 2996, y = 7473, overlay = { "2996-7473" }, reset = false, questID = { 98608 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676628] = { zoneID = 2647, artID = { 2123 }, x = 1384, y = 3511, overlay = { "1384-3511" }, reset = false, questID = { 98611 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676629] = { zoneID = 2647, artID = { 2123 }, x = 2644, y = 4035, overlay = { "2644-4035" }, reset = false, questID = { 98612 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676661] = { zoneID = 2647, artID = { 2123 }, x = 7243, y = 6597, overlay = { "7243-6597" }, reset = false, questID = { 98637 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676663] = { zoneID = 2647, artID = { 2123 }, x = 6922, y = 7105, overlay = { "6922-7105" }, reset = false, questID = { 98638 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676653] = { zoneID = 2647, artID = { 2123 }, x = 8130, y = 5505, overlay = { "8130-5505" }, reset = false, questID = { 98633 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676657] = { zoneID = 2647, artID = { 2123 }, x = 8691, y = 6324, overlay = { "8691-6324" }, reset = false, questID = { 98634 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676760] = { zoneID = 2647, artID = { 2123 }, x = 4770, y = 3999, overlay = { "4770-3999" }, reset = false, questID = { 98649 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676759] = { zoneID = 2647, artID = { 2123 }, x = 4060, y = 4552, overlay = { "4060-4552" }, reset = false, questID = { 98648 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676648] = { zoneID = 2647, artID = { 2123 }, x = 6826, y = 3421, overlay = { "6826-3421" }, reset = false, questID = { 98628 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676649] = { zoneID = 2647, artID = { 2123 }, x = 6789, y = 2771, overlay = { "6789-2771" }, reset = false, questID = { 98629 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676645] = { zoneID = 2647, artID = { 2123 }, x = 4059, y = 2029, overlay = { "4059-2029" }, reset = false, questID = { 98625 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676643] = { zoneID = 2647, artID = { 2123 }, x = 4608, y = 1113, overlay = { "4608-1113" }, reset = false, questID = { 98624 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676640] = { zoneID = 2647, artID = { 2123 }, x = 2214, y = 2957, overlay = { "2214-2957" }, reset = false, questID = { 98621 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676639] = { zoneID = 2647, artID = { 2123 }, x = 2868, y = 2313, overlay = { "2868-2313" }, reset = false, questID = { 98620 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676660] = { zoneID = 2647, artID = { 2123 }, x = 8853, y = 7727, overlay = { "8853-7727" }, reset = false, questID = { 98636 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676658] = { zoneID = 2647, artID = { 2123 }, x = 8902, y = 7803, overlay = { "8902-7803" }, reset = false, questID = { 98635 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676646] = { zoneID = 2647, artID = { 2123 }, x = 3057, y = 1567, overlay = { "3057-1567" }, reset = false, questID = { 98626 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676647] = { zoneID = 2647, artID = { 2123 }, x = 3046, y = 1505, overlay = { "3046-1505" }, reset = false, questID = { 98627 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676623] = { zoneID = 2647, artID = { 2123 }, x = 3803, y = 8349, overlay = { "3803-8349" }, reset = false, questID = { 98606 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676622] = { zoneID = 2647, artID = { 2123 }, x = 3882, y = 8348, overlay = { "3882-8348" }, reset = false, questID = { 98605 }, achievementID = { 63717 }, renown = 3 }; --Ancient Treasure
+	[676632] = { zoneID = 2647, artID = { 2123 }, x = 2796, y = 3446, overlay = { "2796-3446" }, reset = false, questID = { 98615 }, achievementID = { 63717 }, renown = 5 }; --Ancient Treasure
+	[676630] = { zoneID = 2647, artID = { 2123 }, x = 2748, y = 3296, overlay = { "2748-3296" }, reset = false, questID = { 98613 }, achievementID = { 63717 }, renown = 5 }; --Ancient Treasure
+	[676651] = { zoneID = 2647, artID = { 2123 }, x = 6116, y = 4479, overlay = { "6116-4479" }, reset = false, questID = { 98631 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676637] = { zoneID = 2647, artID = { 2123 }, x = 6152, y = 4474, overlay = { "6152-4474" }, reset = false, questID = { 98619 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676621] = { zoneID = 2647, artID = { 2123 }, x = 6167, y = 4414, overlay = { "6167-4414" }, reset = false, questID = { 98604 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676666] = { zoneID = 2647, artID = { 2123 }, x = 6153, y = 4358, overlay = { "6153-4358" }, reset = false, questID = { 98640 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676631] = { zoneID = 2647, artID = { 2123 }, x = 6116, y = 4346, overlay = { "6116-4346" }, reset = false, questID = { 98614 }, achievementID = { 63717 } }; --Ancient Treasure
+	[676641] = { zoneID = 2647, artID = { 2123 }, x = 2243, y = 1206, overlay = { "2243-1206" }, reset = false, questID = { 98622 }, achievementID = { 63717 }, renown = 5 }; --Ancient Treasure
+	[676642] = { zoneID = 2647, artID = { 2123 }, x = 2299, y = 1161, overlay = { "2299-1161" }, reset = false, questID = { 98623 }, achievementID = { 63717 }, renown = 5 }; --Ancient Treasure
+	[676627] = { zoneID = 2647, artID = { 2123 }, x = 2682, y = 8115, overlay = { "2682-8115" }, reset = false, questID = { 98610 }, achievementID = { 63717 }, renown = 7 }; --Ancient Treasure
+	[676626] = { zoneID = 2647, artID = { 2123 }, x = 2729, y = 8097, overlay = { "2729-8097" }, reset = false, questID = { 98609 }, achievementID = { 63717 }, renown = 7 }; --Ancient Treasure
+	[676652] = { zoneID = 2647, artID = { 2123 }, x = 6470, y = 4308, overlay = { "6470-4308" }, reset = false, questID = { 98632 }, achievementID = { 63717 }, renown = 7 }; --Ancient Treasure
+	[676650] = { zoneID = 2647, artID = { 2123 }, x = 6538, y = 4254, overlay = { "6538-4254" }, reset = false, questID = { 98630 }, achievementID = { 63717 }, renown = 7 }; --Ancient Treasure
+	[676668] = { zoneID = 2647, artID = { 2123 }, x = 6734, y = 5176, overlay = { "6734-5176" }, reset = false, questID = { 98641 }, achievementID = { 63717 }, renown = 9 }; --Ancient Treasure
+	[676664] = { zoneID = 2647, artID = { 2123 }, x = 6633, y = 5177, overlay = { "6633-5177" }, reset = false, questID = { 98639 }, achievementID = { 63717 }, renown = 9 }; --Ancient Treasure
+	[676633] = { zoneID = 2647, artID = { 2123 }, x = 1174, y = 5475, overlay = { "1174-5475" }, reset = false, questID = { 98616 }, achievementID = { 63717 }, renown = 9 }; --Ancient Treasure
+	[676636] = { zoneID = 2647, artID = { 2123 }, x = 1049, y = 5565, overlay = { "1049-5565" }, reset = false, questID = { 98618 }, achievementID = { 63717 }, renown = 9 }; --Ancient Treasure
+	[676635] = { zoneID = 2647, artID = { 2123 }, x = 0929, y = 5474, overlay = { "0929-5474" }, reset = false, questID = { 98617 }, achievementID = { 63717 }, renown = 9 }; --Ancient Treasure
 }

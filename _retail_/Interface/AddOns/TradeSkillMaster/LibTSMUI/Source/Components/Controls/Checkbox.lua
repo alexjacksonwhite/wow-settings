@@ -5,19 +5,15 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local private = {}
 local THEME_TEXTURES = {
-	RADIO = {
-		checked = "iconPack.Misc/Radio/Checked",
-		unchecked = "iconPack.Misc/Radio/Unchecked",
-	},
-	CHECK = {
-		checked = "iconPack.Misc/Checkbox/Checked",
-		unchecked = "iconPack.Misc/Checkbox/Unchecked",
-	},
+	RADIO_CHECKED = "iconPack.Misc/Radio/Checked",
+	RADIO_UNCHECKED = "iconPack.Misc/Radio/Unchecked",
+	CHECK_CHECKED = "iconPack.Misc/Checkbox/Checked",
+	CHECK_UNCHECKED = "iconPack.Misc/Checkbox/Unchecked",
 }
 local CHECKBOX_SPACING = 4
 
@@ -27,13 +23,13 @@ local CHECKBOX_SPACING = 4
 -- Element Definition
 -- ============================================================================
 
-local Checkbox = UIElements.Define("Checkbox", "Text")
-Checkbox:_ExtendStateSchema()
-	:UpdateFieldDefault("font", "BODY_BODY3")
+local Checkbox = ComponentRegistry.Define("Checkbox", "Text")
+Checkbox._STATE_SCHEMA = Checkbox._STATE_SCHEMA:Extend("CheckboxState")
+	:UpdateFieldDefault("font", "BODY_SMALL")
 	:AddStringField("theme", "CHECK", private.ValidateTheme)
 	:AddBooleanField("checked", false)
-	:AddBooleanField("enabled", true)
-	:AddStringField("enabledColor", "TEXT", Theme.IsValidColor)
+	:AddBooleanField("disabled", false)
+	:AddStringField("enabledColor", "on/surface", Theme.IsValidColor)
 	:Commit()
 Checkbox:_AddActionScripts("OnValueChanged")
 
@@ -45,52 +41,40 @@ Checkbox:_AddActionScripts("OnValueChanged")
 
 function Checkbox:__init()
 	local frame = self:_CreateButton()
+	self._frame = frame
 	self.__super:__init(frame)
-	frame:TSMSetScript("OnClick", self:__closure("_HandleClick"))
 
-	-- Create the check texture
-	frame.check = self:_CreateTexture(frame)
-
-	-- Layout the text and check
-	frame.text:ClearAllPoints()
-	frame.check:ClearAllPoints()
-	frame.check:SetPoint("LEFT")
-	frame.text:SetJustifyH("LEFT")
-	frame.text:SetPoint("LEFT", frame.check, "RIGHT", CHECKBOX_SPACING, 0)
-	frame.text:SetPoint("TOPRIGHT")
-	frame.text:SetPoint("BOTTOMRIGHT")
-
-	self._onValueChangedHandler = nil
 	self._settingTable = nil
 	self._settingKey = nil
-end
 
-function Checkbox:Acquire()
-	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
+	local disabledPublisher = self._state:Publisher("disabled")
+		:Share()
 
-	-- Set the check texture
-	self._state:PublisherForKeys("theme", "checked")
-		:MapWithFunction(private.StateToCheckTexture)
-		:CallMethod(frame.check, "TSMSetTextureAndSize")
+	self._frame:TSMSetDisabled(disabledPublisher)
+	self._frame:TSMSetScript("OnClick", self:__closure("_HandleClick"))
 
-	-- Set the text color
-	self._state:PublisherForKeys("enabled", "enabledColor")
-		:MapWithFunction(private.StateToTextColor)
+	-- Create the check texture
+	self._check = self:_CreateTexture()
+	self._check:TSMSetTextureAndSize(self._state:Publisher([[theme .. (checked and "_CHECKED" or "_UNCHECKED")]]):Map(THEME_TEXTURES))
+	self._check:TSMSetAlpha(disabledPublisher:ReplaceBooleanWith(0.3, 1))
+
+	-- Layout the text and check
+	self._text:ClearAllPoints()
+	self._check:ClearAllPoints()
+	self._check:SetPoint("LEFT")
+	self._text:SetJustifyH("LEFT")
+	self._text:SetPoint("LEFT", self._check, "RIGHT", CHECKBOX_SPACING, 0)
+	self._text:SetPoint("TOPRIGHT")
+	self._text:SetPoint("BOTTOMRIGHT")
+
+	disabledPublisher:EndShare()
+
+	-- Computed color
+	self._state:Publisher([[disabled and "on/surface%40" or enabledColor]])
 		:AssignToTableKey(self._state, "color")
-
-	-- Set the check alpha
-	self._state:PublisherForKeyChange("enabled")
-		:MapWithFunction(private.EnabledToCheckAlpha)
-		:CallMethod(frame.check, "SetAlpha")
-
-	-- Set the enabled / disabled state
-	self._state:PublisherForKeyChange("enabled")
-		:CallMethod(frame, "TSMSetEnabled")
 end
 
 function Checkbox:Release()
-	self._onValueChangedHandler = nil
 	self._settingTable = nil
 	self._settingKey = nil
 	self.__super:Release()
@@ -98,7 +82,7 @@ end
 
 ---Sets the color of the text when not disabled.
 ---@param color ThemeColorKey The text color as a theme color key
----@return Checkbox
+---@return self
 function Checkbox:SetTextColor(color)
 	self._state.enabledColor = color
 	return self
@@ -106,48 +90,45 @@ end
 
 ---Sets the checkbox theme
 ---@param theme "RADIO"|"CHECK" The checkbox theme
----@return Checkbox
+---@return self
 function Checkbox:SetTheme(theme)
 	self._state.theme = theme
 	return self
 end
 
 ---Sets whether or not the checkbox is disabled.
----@param disabled boolean Whether or not the checkbox is disabled
----@return Checkbox
-function Checkbox:SetDisabled(disabled)
-	self._state.enabled = not disabled
+---@param value boolean|ReactivePublisherSchemaBase Whether or not the checkbox is disabled
+---@return self
+function Checkbox:SetDisabled(value)
+	if type(value) == "boolean" then
+		self._state.disabled = value
+	else
+		self:_MethodPublisher(value, "SetDisabled")
+	end
 	return self
 end
 
 ---Sets whether or not the checkbox is checked.
 ---@param value boolean Whether or not the checkbox is checked
----@param silent boolean If true, will not trigger the `OnValueChanged` script
----@return Checkbox
+---@param silent? boolean If true, will not trigger the `OnValueChanged` script
+---@return self
 function Checkbox:SetChecked(value, silent)
 	self:SetCheckedSilent(value)
 	if not silent then
 		self:_SendActionScript("OnValueChanged")
-		if self._onValueChangedHandler then
-			self:_onValueChangedHandler(value)
-		end
 	end
 	return self
 end
 
 ---Sets whether or not the checkbox is checked without calling the value changed handler.
----@param value boolean Whether or not the checkbox is checked
----@return Checkbox
+---@param value boolean|ReactivePublisherSchemaBase Whether or not the checkbox is checked or a publisher
+---@return self
 function Checkbox:SetCheckedSilent(value)
-	self._state.checked = value and true or false
-	return self
-end
-
----Subscribes to a publisher to set whether or not the checkbox is checked silently.
----@param publisher ReactivePublisher The publisher
----@return Checkbox
-function Checkbox:SetCheckedSilentPublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetCheckedSilent"))
+	if type(value) == "boolean" then
+		self._state.checked = value
+	else
+		self:_MethodPublisher(value, "SetCheckedSilent")
+	end
 	return self
 end
 
@@ -157,11 +138,11 @@ end
 ---a table. This is useful for checkboxes which are tied directly to settings.
 ---@param tbl table The table which the field to set belongs to
 ---@param key string The key into the table to be set based on the checkbox state
----@return Checkbox
+---@return self
 function Checkbox:SetSettingInfo(tbl, key)
 	self._settingTable = tbl
 	self._settingKey = key
-	self:SetChecked(tbl[key])
+	self:SetChecked(tbl[key] and true or false)
 	return self
 end
 
@@ -171,19 +152,14 @@ function Checkbox:IsChecked()
 	return self._state.checked
 end
 
----Registers a script handler.
----@param script string The script to register for (supported scripts: `OnValueChanged`)
----@param handler function The script handler which will be called with the checkbox object followed by any arguments
----to the script
----@return Checkbox
-function Checkbox:SetScript(script, handler)
-	if script == "OnValueChanged" then
-		self._onValueChangedHandler = handler
-	elseif script == "OnEnter" or script == "OnLeave" then
-		return self.__super:SetScript(script, handler)
-	else
-		error("Unknown Checkbox script: "..tostring(script))
-	end
+---Mirrors the checked value with the specified state.
+---@param state ReactiveState The state to mirror
+---@param key string The state key to mirror
+---@return self
+function Checkbox:MirrorIsCheckedState(state, key)
+	self:SetCheckedSilent(state:Publisher(key))
+	self._state:Publisher("checked")
+		:AssignToTableKey(state, key)
 	return self
 end
 
@@ -203,7 +179,9 @@ end
 
 function Checkbox:_GetMinimumDimension(dimension)
 	if dimension == "WIDTH" and self._state.autoWidth then
-		local checkboxWidth = TextureAtlas.GetWidth(THEME_TEXTURES[self._state.theme].checked)
+		local texture = THEME_TEXTURES[self._state.theme.."_CHECKED"]
+		assert(texture)
+		local checkboxWidth = TextureAtlas.GetWidth(texture)
 		return self:GetStringWidth() + CHECKBOX_SPACING + checkboxWidth, nil
 	else
 		return self.__super:_GetMinimumDimension(dimension)
@@ -217,17 +195,5 @@ end
 -- ============================================================================
 
 function private.ValidateTheme(theme)
-	return THEME_TEXTURES[theme] and true or false
-end
-
-function private.StateToCheckTexture(state)
-	return THEME_TEXTURES[state.theme][state.checked and "checked" or "unchecked"]
-end
-
-function private.StateToTextColor(state)
-	return state.enabled and state.enabledColor or "TEXT_DISABLED"
-end
-
-function private.EnabledToCheckAlpha(enabled)
-	return enabled and 1 or 0.3
+	return THEME_TEXTURES[theme.."_CHECKED"] and true or false
 end

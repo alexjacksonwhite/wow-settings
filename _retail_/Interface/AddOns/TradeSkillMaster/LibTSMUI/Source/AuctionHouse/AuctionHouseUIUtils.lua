@@ -11,8 +11,8 @@ local BagTracking = LibTSMUI:From("LibTSMService"):Include("Inventory.BagTrackin
 local ItemString = LibTSMUI:From("LibTSMTypes"):Include("Item.ItemString")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local Group = LibTSMUI:From("LibTSMTypes"):Include("Group")
+local AuctionHouse = LibTSMUI:From("LibTSMWoW"):Include("API.AuctionHouse")
 local AuctionHouseWrapper = LibTSMUI:From("LibTSMWoW"):Include("API.AuctionHouseWrapper")
-local ClientInfo = LibTSMUI:From("LibTSMWoW"):Include("Util.ClientInfo")
 local Money = LibTSMUI:From("LibTSMUtil"):Include("UI.Money")
 local private = {}
 local COPPER_PER_SILVER = 100
@@ -26,8 +26,7 @@ local COPPER_PER_SILVER = 100
 ---Parses and validates an auction price value entered by the user.
 ---@param value string The bid value
 ---@param canBeZero boolean Whether or not 0 is a valid value
----@return number? value
----@return string? errStr
+---@return (number value, nil)|(nil, string errStr)
 function AuctionHouseUIUtils.ParseAuctionPrice(value, canBeZero)
 	return private.ParseCommon(value, canBeZero)
 end
@@ -39,20 +38,20 @@ end
 ---@param stackSize number The stack size
 ---@param bid number The bid
 ---@param buyout number The buyout
----@return number
+---@return number?
 function AuctionHouseUIUtils.CalculateDeposit(itemString, useAutoBaseItemString, postTime, stackSize, bid, buyout)
-	local query = BagTracking.CreateQueryBagsAuctionable()
+	local slotId = BagTracking.CreateQueryBagsAuctionable()
+		:AutoRelease()
 		:OrderBy("slotId", true)
-		:Select("bag", "slot")
-	if useAutoBaseItemString then
-		query:Equal("baseItemString", ItemString.GetBaseFast(itemString))
+		:If(useAutoBaseItemString)
+			:Equal("baseItemString", ItemString.GetBaseFast(itemString))
 			:VirtualField("autoBaseItemString", "string", Group.TranslateItemString, "itemString")
 			:Equal("autoBaseItemString", itemString)
-	else
-		query:Equal("itemString", itemString)
-	end
-	local postBag, postSlot = query:GetFirstResultAndRelease()
-	return (postBag and postSlot) and AuctionHouseWrapper.GetDepositCost(postBag, postSlot, stackSize, postTime, bid, buyout) or nil
+		:Else()
+			:Equal("itemString", itemString)
+		:End()
+		:GetFirstResult("slotId")
+	return slotId and AuctionHouseWrapper.GetDepositCost(slotId, stackSize, postTime, bid, buyout) or nil
 end
 
 ---Gets the display text for a market value percent.
@@ -73,13 +72,13 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.ParseCommon(value, canBeZero)
-	local wasRawNumber = tonumber(value) and true or false
-	value = Money.FromString(value)
+function private.ParseCommon(valueStr, canBeZero)
+	local wasRawNumber = tonumber(valueStr) and true or false
+	local value = Money.FromString(valueStr)
 	if not value then
 		return nil, L["The price must contain g/s/c labels. For example '1g 2s' means 1 gold and 2 silver."]
 	end
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.AH_COPPER) and value % COPPER_PER_SILVER ~= 0 then
+	if LibTSMUI.IsRetail() and value % COPPER_PER_SILVER ~= 0 then
 		if wasRawNumber then
 			return nil, L["The price must contain g/s/c labels. For example '1g 2s' means 1 gold and 2 silver."]
 		else
@@ -90,7 +89,7 @@ function private.ParseCommon(value, canBeZero)
 		return nil, L["The value must be greater than 0."]
 	elseif canBeZero and value < 0 then
 		return nil, L["The value must be greater than or equal of 0."]
-	elseif value > MAXIMUM_BID_PRICE then
+	elseif value > AuctionHouse.GetMaxPrice() then
 		return nil, L["The value was greater than the maximum allowed auction house price."]
 	end
 	return value

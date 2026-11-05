@@ -1,39 +1,44 @@
 local addonName, DF = ...
 
--- ============================================================
--- FILTER REGISTRY — SHIPPED SPELL DATABASE
--- Curated spell records for the buff filter presets. Source:
--- WCL harvest v5.5, 2026-09-09 (lab discussion
--- ee16e59f-d4c9-4680-b2ca-17a754a3e102), 15 categories /
--- 609 ids in 430 records.
--- One record per SPELL; alts carry every other known
--- spellID for the same spell — but IDs are merged into one record
--- ONLY when they share the identical category set (per-ID category
--- divergences ship as separate records). `n` is an English
--- fallback name — display prefers C_Spell at runtime.
--- `off = true` ships the spell disabled-by-default (still listed
--- in the Filter Designer). Regenerate per patch from the WCL
--- pipeline; bump DBStamp when you do.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
 
 local pairs, ipairs = pairs, ipairs
 
 DF.FilterRegistry = DF.FilterRegistry or {}
 local R = DF.FilterRegistry
 
-R.DBStamp = { harvest = "2026-09-09", gameBuild = 69497 }
 
--- Hand-maintained exclusion list — harvest ids DF refuses to carry, with the
--- reason. Regeneration (/update-spelldb) DROPS these ids from records (a record
--- whose only id is excluded vanishes entirely) and the diff tool treats their
--- absence as intentional, so they stay gone across re-harvests. Remove an entry
--- to let the next regeneration re-add the spell.
-R.Excluded = {
-    -- Maintainer curation 2026-07-19 (Krathe filter pass; kept in sync via lab discussion)
-    -- Halo: a real aura, but HIDDEN - the server applies it (WCL logs 19-47M ms
-    -- of uptime per id) and the client never draws it on the buff bar. 100% self,
-    -- Priest-only. Its visible children (Echo of Light, Resonant Energy, Power
-    -- Surge) are carried as their own records instead.
+
+
+
+
+
+
+R.DBStamp = DF.IS_FOREVER and (R.ForeverStamp or { flavor = "forever" })
+    or { harvest = "2026-09-09", gameBuild = 69497 }
+
+
+
+
+
+
+R.Excluded = DF.IS_FOREVER and {} or {
+
+
+
+
+
     [120517]  = "Halo - hidden self-only aura, never on allies; track its visible children instead",
     [120644]  = "Halo (variant) - hidden self-only aura; see 120517",
     [453094]  = "Halo (variant) - hidden self-only aura; see 120517",
@@ -48,61 +53,61 @@ R.Excluded = {
     [59752]   = "Will to Survive — 100ms stun-immunity blip; nothing to display",
     [422382]  = "Wild Growth log-side id — no client-side spell data (audit INVALID)",
     [1308649] = "Vampiric Insight — no client-side spell data (audit INVALID); re-add with the corrected id from the harvest",
-    -- (Removed 2026-08-15) 443113/443112 Strength of the Black Ox — un-excluded on
-    -- Krathe's ruling after user demand (lab thread dfc19c2f): "add it, default off".
-    -- Both ids already live upstream, so the next regen lands the record; the lab
-    -- side flags it as an off-by-default candidate so the flag arrives with it.
+
+
+
+
 }
 
--- Maintainer category overrides — the FINAL category set for these ids, replacing
--- the harvest's placement (one home per spell; picked by Danders 2026-07-15 to kill
--- cross-filter duplicates). Regeneration applies these AFTER building records and
--- re-runs the merge step (ids whose patched sets now match collapse into one
--- record); the diff tool compares against the PATCHED expectation. List EVERY id
--- of the spell. Remove an entry to return to the harvest's placement.
-R.CategoryPatch = {
-    -- Maintainer curation 2026-07-19 (Krathe filter pass; kept in sync via lab discussion)
-    -- kept in the DB/picker but in no preset (empty final category set):
-    [1278914] = {},  -- Dream Guide (out of Healing)
-    [388513]  = {},  -- Overflowing Mists (out of Healing)
-    -- Dream Flight: all three same-named ids under Raid Cooldowns (ally HoT 363502 + self-buff 359816/362361), never split into Healing
+
+
+
+
+
+
+R.CategoryPatch = DF.IS_FOREVER and {} or {
+
+
+    [1278914] = {},
+    [388513]  = {},
+
     [363502]  = { raidDefensives = true },
     [359816]  = { raidDefensives = true },
     [362361]  = { raidDefensives = true },
-    -- Power Surge (Priest/Archon, self-only) - pin to Healing beside its siblings:
+
     [453113]  = { healing = true },
     [453112]  = { healing = true },
-    -- Moved into Healing (Holy Paladin healing-adjacent auras):
-    [1241717] = { healing = true },  -- Seraphic Barrier
-    [378412]  = { healing = true, tankCooldowns = true },  -- Light of the Titans (tank pass 2026-08-06)
-    [157128]  = { healing = true },  -- Saved by the Light
-    [370889]  = { utility = true, movement = true },  -- Twin Guardian (moved off External Defensives)
+
+    [1241717] = { healing = true },
+    [378412]  = { healing = true, tankCooldowns = true },
+    [157128]  = { healing = true },
+    [370889]  = { utility = true, movement = true },
     [370888]  = { utility = true, movement = true },
-    [406732]  = { movement = true, utility = true },  -- Spatial Paradox (also copied into Utility)
+    [406732]  = { movement = true, utility = true },
     [406789]  = { movement = true, utility = true },
-    [431698]  = { movement = true, utility = true },  -- Temporal Burst (also into Utility; off by default)
-    [53563]   = { healing = true },             -- Beacon of Light
-    [17]      = { healing = true },             -- Power Word: Shield
+    [431698]  = { movement = true, utility = true },
+    [53563]   = { healing = true },
+    [17]      = { healing = true },
     [1246768] = { healing = true },
     [1254306] = { healing = true },
     [1300008] = { healing = true },
-    [47788]   = { externalDefensives = true },  -- Guardian Spirit
-    [102342]  = { externalDefensives = true },  -- Ironbark
-    [116849]  = { externalDefensives = true },  -- Life Cocoon
-    [33206]   = { externalDefensives = true },  -- Pain Suppression
-    [1022]    = { externalDefensives = true },  -- Blessing of Protection
+    [47788]   = { externalDefensives = true },
+    [102342]  = { externalDefensives = true },
+    [116849]  = { externalDefensives = true },
+    [33206]   = { externalDefensives = true },
+    [1022]    = { externalDefensives = true },
     [1309794] = { externalDefensives = true },
-    [6940]    = { externalDefensives = true },  -- Blessing of Sacrifice
-    [357170]  = { externalDefensives = true },  -- Time Dilation
-    [363534]  = { raidDefensives = true },      -- Rewind
-    [1044]    = { movement = true },            -- Blessing of Freedom
+    [6940]    = { externalDefensives = true },
+    [357170]  = { externalDefensives = true },
+    [363534]  = { raidDefensives = true },
+    [1044]    = { movement = true },
     [299256]  = { movement = true },
-    [10060]   = { powerExternals = true },      -- Power Infusion
-    [47585]   = { defensives = true },          -- Dispersion
+    [10060]   = { powerExternals = true },
+    [47585]   = { defensives = true },
 }
 
--- Sidebar/list display order. `name` keys are looked up through L at
--- display time (Options code does L[cat.name]); keep them stable.
+
+
 R.Categories = {
     { key = "healing",            name = "Healing" },
     { key = "raidBuffs",          name = "Raid Buffs" },
@@ -121,12 +126,12 @@ R.Categories = {
     { key = "racials",            name = "Racials" },
 }
 
--- Records are grouped by the section they FIRST appear in within the
--- source data; multi-category spells carry every category in `cats`.
-R.Spells = {
-    -- ------------------------------------------------------------
-    -- Healing
-    -- ------------------------------------------------------------
+
+
+R.Spells = DF.IS_FOREVER and (R.ForeverSpells or {}) or {
+
+
+
     { id = 774, alts = { 419204 }, n = "Rejuvenation", class = "DRUID", cats = { healing = true } },
     { id = 8936, alts = { 419287 }, n = "Regrowth", class = "DRUID", cats = { healing = true } },
     { id = 33763, alts = { 419207, 1227806 }, n = "Lifebloom", class = "DRUID", cats = { healing = true } },
@@ -182,7 +187,7 @@ R.Spells = {
     { id = 373862, n = "Temporal Anomaly", class = "EVOKER", cats = { healing = true } },
     { id = 409678, n = "Chrono Ward", class = "EVOKER", cats = { healing = true } },
     { id = 431415, n = "Sun Sear", class = "PALADIN", off = true, cats = { healing = true } },
-    { id = 1278914, n = "Dream Guide", class = "DRUID", cats = {} },  -- DB-only: out of Healing preset, still addable via the picker
+    { id = 1278914, n = "Dream Guide", class = "DRUID", cats = {} },
     { id = 390677, n = "Inspiration", class = "PRIEST", off = true, cats = { healing = true } },
     { id = 1301739, n = "Blessed Word", class = "PALADIN", cats = { healing = true } },
     { id = 1239091, n = "Lesser Weapon", class = "PALADIN", off = true, cats = { healing = true } },
@@ -194,7 +199,7 @@ R.Spells = {
     { id = 469703, n = "Tempered in Battle", class = "PALADIN", cats = { healing = true } },
     { id = 1292922, n = "Coalescence", class = "MONK", cats = { healing = true } },
     { id = 450805, n = "Purified Spirit", class = "MONK", cats = { healing = true } },
-    { id = 388513, n = "Overflowing Mists", class = "MONK", cats = {} },  -- DB-only: out of Healing preset, still addable via the picker
+    { id = 388513, n = "Overflowing Mists", class = "MONK", cats = {} },
     { id = 467281, alts = { 427296 }, n = "Healing Elixir", class = "MONK", cats = { healing = true } },
     { id = 54149, n = "Infusion of Light", class = "PALADIN", off = true, cats = { healing = true } },
     { id = 428737, alts = { 428735 }, n = "Harmony of the Grove", class = "DRUID", cats = { healing = true } },
@@ -205,9 +210,9 @@ R.Spells = {
     { id = 383235, n = "Undercurrent", class = "SHAMAN", cats = { healing = true } },
     { id = 1280172, n = "Shadowfiend", class = "PRIEST", cats = { healing = true } },
 
-    -- ------------------------------------------------------------
-    -- Raid Buffs
-    -- ------------------------------------------------------------
+
+
+
     { id = 1459, n = "Arcane Intellect", class = "MAGE", cats = { raidBuffs = true } },
     { id = 21562, n = "Power Word: Fortitude", class = "PRIEST", cats = { raidBuffs = true } },
     { id = 6673, n = "Battle Shout", class = "WARRIOR", cats = { raidBuffs = true } },
@@ -218,9 +223,9 @@ R.Spells = {
     { id = 32223, n = "Crusader Aura", class = "PALADIN", cats = { raidBuffs = true } },
     { id = 317920, n = "Concentration Aura", class = "PALADIN", cats = { raidBuffs = true } },
 
-    -- ------------------------------------------------------------
-    -- Raid Cooldowns
-    -- ------------------------------------------------------------
+
+
+
     { id = 97463, alts = { 97462 }, n = "Rallying Cry", class = "WARRIOR", cats = { raidDefensives = true } },
     { id = 145629, alts = { 51052 }, n = "Anti-Magic Zone", class = "DEATHKNIGHT", cats = { raidDefensives = true } },
     { id = 209426, alts = { 196718 }, n = "Darkness", class = "DEMONHUNTER", cats = { raidDefensives = true } },
@@ -247,9 +252,9 @@ R.Spells = {
     { id = 472433, n = "Evangelism", class = "PRIEST", cats = { raidDefensives = true } },
     { id = 117679, alts = { 33891 }, n = "Incarnation: Tree of Life", class = "DRUID", cats = { raidDefensives = true } },
 
-    -- ------------------------------------------------------------
-    -- Movement
-    -- ------------------------------------------------------------
+
+
+
     { id = 48265, n = "Death's Advance", class = "DEATHKNIGHT", cats = { movement = true } },
     { id = 212552, n = "Wraith Walk", class = "DEATHKNIGHT", cats = { movement = true } },
     { id = 457343, alts = { 457333 }, n = "Death's Arrival", class = "ROGUE", cats = { movement = true } },
@@ -299,9 +304,9 @@ R.Spells = {
     { id = 358267, n = "Hover", class = "EVOKER", cats = { movement = true } },
     { id = 444347, n = "Death Charge", class = "DEATHKNIGHT", cats = { movement = true } },
 
-    -- ------------------------------------------------------------
-    -- Power Externals
-    -- ------------------------------------------------------------
+
+
+
     { id = 29166, n = "Innervate", class = "DRUID", cats = { powerExternals = true } },
     { id = 410089, n = "Prescience", class = "EVOKER", cats = { powerExternals = true } },
     { id = 395152, alts = { 395296 }, n = "Ebon Might", class = "EVOKER", cats = { powerExternals = true } },
@@ -311,9 +316,9 @@ R.Spells = {
     { id = 410686, n = "Symbiotic Bloom", class = "EVOKER", cats = { powerExternals = true } },
     { id = 369459, n = "Source of Magic", class = "EVOKER", cats = { powerExternals = true } },
 
-    -- ------------------------------------------------------------
-    -- External Defensives
-    -- ------------------------------------------------------------
+
+
+
     { id = 204018, n = "Blessing of Spellwarding", class = "PALADIN", cats = { externalDefensives = true } },
     { id = 387804, n = "Echoing Protection", class = "PALADIN", cats = { externalDefensives = true } },
     { id = 53480, n = "Roar of Sacrifice", class = "HUNTER", cats = { externalDefensives = true } },
@@ -324,9 +329,9 @@ R.Spells = {
     { id = 387792, n = "Empyreal Ward", class = "PALADIN", cats = { externalDefensives = true } },
     { id = 410651, n = "Molten Blood", class = "EVOKER", cats = { externalDefensives = true } },
 
-    -- ------------------------------------------------------------
-    -- Defensives
-    -- ------------------------------------------------------------
+
+
+
     { id = 190456, alts = { 1277297 }, n = "Ignore Pain", class = "WARRIOR", cats = { defensives = true, tankCooldowns = true } },
     { id = 118038, n = "Die by the Sword", class = "WARRIOR", cats = { defensives = true } },
     { id = 23920, alts = { 385391 }, n = "Spell Reflection", class = "WARRIOR", cats = { defensives = true } },
@@ -401,12 +406,11 @@ R.Spells = {
     { id = 125174, alts = { 122470 }, n = "Touch of Karma", class = "MONK", cats = { defensives = true } },
     { id = 109304, n = "Exhilaration", class = "HUNTER", cats = { defensives = true } },
 
-    -- ------------------------------------------------------------
-    -- Tank Cooldowns
-    -- Tank pass 2026-08-06 (curation by Krathe). Real cooldowns are
-    -- multi-homed here and in Defensives; rotational mitigation lives
-    -- here only and ships disabled by default.
-    -- ------------------------------------------------------------
+
+
+
+
+
     { id = 195181, n = "Bone Shield", class = "DEATHKNIGHT", off = true, cats = { tankCooldowns = true } },
     { id = 273947, n = "Hemostasis", class = "DEATHKNIGHT", off = true, cats = { tankCooldowns = true } },
     { id = 77535, n = "Blood Shield", class = "DEATHKNIGHT", off = true, cats = { tankCooldowns = true } },
@@ -415,12 +419,12 @@ R.Spells = {
     { id = 203819, n = "Demon Spikes", class = "DEMONHUNTER", off = true, cats = { tankCooldowns = true } },
     { id = 1241059, n = "Celestial Infusion", class = "MONK", cats = { tankCooldowns = true } },
 
-    -- ------------------------------------------------------------
-    -- Offensive Cooldowns
-    -- Burst-window signal rather than a defensive read: 60s+ cooldown,
-    -- a real aura, harvest evidence. Flagged exceptions are noted in
-    -- the lab thread rather than filtered out here.
-    -- ------------------------------------------------------------
+
+
+
+
+
+
     { id = 107574, n = "Avatar", class = "WARRIOR", cats = { offensiveCooldowns = true } },
     { id = 1719, n = "Recklessness", class = "WARRIOR", cats = { offensiveCooldowns = true } },
     { id = 446035, alts = { 227847 }, n = "Bladestorm", class = "WARRIOR", cats = { offensiveCooldowns = true } },
@@ -479,9 +483,9 @@ R.Spells = {
     { id = 1247908, n = "Splinterstorm", class = "MAGE", cats = { offensiveCooldowns = true } },
     { id = 5217, n = "Tiger's Fury", class = "DRUID", off = true, cats = { offensiveCooldowns = true } },
 
-    -- ------------------------------------------------------------
-    -- Utility
-    -- ------------------------------------------------------------
+
+
+
     { id = 2825, alts = { 204361 }, n = "Bloodlust", class = "SHAMAN", cats = { utility = true } },
     { id = 32182, alts = { 204362 }, n = "Heroism", class = "SHAMAN", cats = { utility = true } },
     { id = 80353, n = "Time Warp", class = "MAGE", cats = { utility = true } },
@@ -500,9 +504,9 @@ R.Spells = {
     { id = 132158, n = "Nature's Swiftness", class = "DRUID", cats = { utility = true } },
     { id = 378081, n = "Nature's Swiftness", class = "SHAMAN", cats = { utility = true } },
 
-    -- ------------------------------------------------------------
-    -- Pet Buffs
-    -- ------------------------------------------------------------
+
+
+
     { id = 118455, alts = { 433984, 268877 }, n = "Beast Cleave", class = "HUNTER", cats = { petBuffs = true } },
     { id = 392054, n = "Piercing Fangs", class = "HUNTER", off = true, cats = { petBuffs = true } },
     { id = 272790, n = "Frenzy", class = "HUNTER", cats = { petBuffs = true } },
@@ -515,9 +519,9 @@ R.Spells = {
     { id = 211947, n = "Dark Empowerment", class = "DEATHKNIGHT", cats = { petBuffs = true } },
     { id = 136, alts = { 290819 }, n = "Mend Pet", class = "HUNTER", cats = { petBuffs = true } },
 
-    -- ------------------------------------------------------------
-    -- Racials
-    -- ------------------------------------------------------------
+
+
+
     { id = 273104, n = "Fireblood", class = "ALL", cats = { racials = true } },
     { id = 59547, alts = { 59542, 59543, 59544, 59545, 416250, 121093, 59548, 28880 }, n = "Gift of the Naaru", class = "ALL", cats = { racials = true } },
     { id = 65116, n = "Stoneform", class = "ALL", cats = { racials = true } },
@@ -532,14 +536,14 @@ R.Spells = {
     { id = 68992, n = "Darkflight", class = "ALL", cats = { racials = true } },
     { id = 291944, n = "Regeneratin'", class = "ALL", cats = { racials = true } },
 
-    -- ------------------------------------------------------------
-    -- Tier Set Auras
-    -- ------------------------------------------------------------
+
+
+
     { id = 1310372, n = "Blood Debt", class = "DEATHKNIGHT", cats = { tierSetAuras = true } },
     { id = 1297365, n = "Freezing Tempest", class = "DEATHKNIGHT", cats = { tierSetAuras = true } },
     { id = 1302255, n = "Genesis", class = "DRUID", cats = { tierSetAuras = true } },
     { id = 1301286, n = "Gorestained Claws", class = "DRUID", cats = { tierSetAuras = true } },
-    { id = 1265479, alts = { 1301600 }, n = "Halazzi's Fury", class = "DRUID", cats = { tierSetAuras = true } },  -- canonical moved to the 10s aura (v4); 1301600 is the 1s trigger pulse
+    { id = 1265479, alts = { 1301600 }, n = "Halazzi's Fury", class = "DRUID", cats = { tierSetAuras = true } },
     { id = 1247577, alts = { 1301768 }, n = "Akil'zon's Clarity", class = "DRUID", cats = { tierSetAuras = true } },
     { id = 1297728, n = "Magnified Fate", class = "EVOKER", cats = { tierSetAuras = true } },
     { id = 1299389, n = "Cobra Fang", class = "HUNTER", cats = { tierSetAuras = true } },
@@ -558,9 +562,9 @@ R.Spells = {
     { id = 1300681, n = "Vengeful Shield", class = "WARRIOR", cats = { tierSetAuras = true } },
     { id = 1300670, n = "Winding Up", class = "WARRIOR", cats = { tierSetAuras = true } },
 
-    -- ------------------------------------------------------------
-    -- Consumables
-    -- ------------------------------------------------------------
+
+
+
     { id = 1236998, n = "Draught of Rampant Abandon", class = "ALL", cats = { consumables = true } },
     { id = 1236616, n = "Light's Potential", class = "ALL", cats = { consumables = true } },
     { id = 1235568, n = "Light's Preservation", class = "ALL", cats = { consumables = true } },
@@ -568,9 +572,9 @@ R.Spells = {
     { id = 1236994, n = "Potion of Recklessness", class = "ALL", cats = { consumables = true } },
     { id = 1295132, alts = { 1295147 }, n = "Liquid Luster", class = "ALL", cats = { consumables = true } },
 
-    -- ------------------------------------------------------------
-    -- Trinkets & Items
-    -- ------------------------------------------------------------
+
+
+
     { id = 1250587, n = "Binding Flame", class = "ALL", cats = { trinketsItems = true } },
     { id = 1272482, n = "Cosmic Bell", class = "ALL", cats = { trinketsItems = true } },
     { id = 1250533, n = "Freightrunner's Flask", class = "ALL", cats = { trinketsItems = true } },
@@ -621,9 +625,9 @@ R.Spells = {
     { id = 1317581, n = "Venomcursed Ascendance", class = "ALL", cats = { trinketsItems = true } },
 }
 
--- ============================================================
--- INDEXES (built once at load)
--- ============================================================
+
+
+
 R.ByID = {}
 R.ByCategory = {}
 for _, cat in ipairs(R.Categories) do R.ByCategory[cat.key] = {} end

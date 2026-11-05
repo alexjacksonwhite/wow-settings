@@ -22,12 +22,33 @@ function ChatFrame.SetActive(name)
 	private.active = strlower(name)
 end
 
+---Gets the name of the default chat frame.
+---@return string?
+function ChatFrame.GetDefault()
+	for i = 1, NUM_CHAT_WINDOWS do
+		if DEFAULT_CHAT_FRAME == _G["ChatFrame"..i] then
+			return strlower(private.GetChatWindowName(i))
+		end
+	end
+end
+
+---Gets the names of the available chat frames.
+---@param result string[] The result list to populate
+function ChatFrame.GetFrames(result)
+	for i = 1, NUM_CHAT_WINDOWS do
+		local name = strlower(private.GetChatWindowName(i))
+		if name ~= "" and _G["ChatFrame"..i.."Tab"]:IsVisible() and not tContains(result, name) then
+			tinsert(result, name)
+		end
+	end
+end
+
 ---Adds a message to the active chat frame.
 ---@param str string The message
 function ChatFrame.AddMessage(str)
 	local frame = DEFAULT_CHAT_FRAME
 	for i = 1, NUM_CHAT_WINDOWS do
-		local name = strlower(GetChatWindowInfo(i) or "")
+		local name = strlower(private.GetChatWindowName(i))
 		if name ~= "" and name == private.active then
 			frame = _G["ChatFrame" .. i]
 			break
@@ -45,7 +66,6 @@ end
 ---Suppresses auction messages from showing in chat.
 function ChatFrame.SuppressAuctionMessages()
 	local funcTable = _G
-	-- luacheck: globals ElvUI
 	if C_AddOns.IsAddOnLoaded("ElvUI") and ElvUI then
 		local tbl, _, settings = unpack(ElvUI)
 		if settings.chat.enable then
@@ -60,4 +80,15 @@ function ChatFrame.SuppressAuctionMessages()
 		end
 		return origChatFrameOnEvent(self, event, msg, ...)
 	end
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+function private.GetChatWindowName(index)
+	local name = GetChatWindowInfo(index) --[[@as string?]]
+	return name or ""
 end

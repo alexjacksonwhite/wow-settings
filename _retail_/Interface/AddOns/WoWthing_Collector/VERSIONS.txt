@@ -1,3 +1,32 @@
+v12.1.5.6
+---------
+- Added Traveler's Log scanning.
+- Changed decor scanning to just brute force check every possible ID.
+- Fixed garrison level 0 not saving correctly.
+
+v12.1.5.5
+---------
+- Fixed error when a calling/emissary quest had nil time remaining.
+
+v12.1.5.4
+---------
+- Added covenant callings scanning.
+
+v12.1.5.3
+---------
+- Added EmissaryQuests module for Legion/BfA emissaries.
+
+v12.1.5.2
+---------
+- Fixed some more account-wide faction-specific reputations (BfA).
+- Fixed account-wide faction-specific paragons.
+
+v12.1.5.1
+---------
+- Added Barbaric Iron Hauberk to wonky profession list.
+- Fixed handling of account-wide faction-specific reputations (Nazjatar bodyguards).
+- Updated TOC for 12.1.5.
+
 v12.1.0.5
 ---------
 - Disable pre-Midnight world quest scanning to see if that helps with quest lag.

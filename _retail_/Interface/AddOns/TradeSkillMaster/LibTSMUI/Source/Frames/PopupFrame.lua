@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 
 
 
@@ -13,7 +13,7 @@ local UIElements = LibTSMUI:Include("Util.UIElements")
 -- Element Definition
 -- ============================================================================
 
-local PopupFrame = UIElements.Define("PopupFrame", "Frame")
+local PopupFrame = ComponentRegistry.Define("PopupFrame", "BaseFrame")
 
 
 
@@ -25,10 +25,6 @@ function PopupFrame:__init()
 	self.__super:__init()
 	self._nineSlice = self:_CreateNineSlice()
 	self._nineSlice:SetStyle("popup")
-end
-
-function PopupFrame:Acquire()
-	self.__super:Acquire()
 	-- TODO: Proper color
-	self._nineSlice:SubscribePartVertexColor("center", "PRIMARY_BG_ALT:duskwood")
+	self._nineSlice:SubscribePartVertexColor("center", self:_GetOneShotPublisher("container/low"))
 end

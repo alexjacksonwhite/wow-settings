@@ -1,14 +1,14 @@
 local addonName, DF = ...
 
--- ============================================================
--- AURA DESIGNER - SOUND ENGINE
--- Plays looping alert sounds when configured buffs are missing
--- from party/raid members. Runs an independent 1 Hz evaluation
--- ticker separate from the visual indicator pipeline.
---
--- State machine per aura: IDLE → DELAYED → PLAYING
--- Uses CVar-swap technique for per-indicator volume control.
--- ============================================================
+
+
+
+
+
+
+
+
+
 
 local pairs = pairs
 local GetCVar, SetCVar = GetCVar, SetCVar
@@ -21,31 +21,31 @@ DF.AuraDesigner = DF.AuraDesigner or {}
 local SoundEngine = {}
 DF.AuraDesigner.SoundEngine = SoundEngine
 
--- States. ⚠ There was a third, STATE_DELAYED = 1, that nothing ever assigned or
--- compared — the delayed leg of this state machine was never wired, so a sound with
--- a configured delay goes straight IDLE -> PLAYING. Removed as dead, but worth
--- revisiting if per-sound delay is meant to work.
+
+
+
+
 local STATE_IDLE    = 0
 local STATE_PLAYING = 2
 
--- Per-aura state: { state, delayStart, ticker, lastHandle }
+
 local soundStates = {}
 
--- ⚠ (Removed) `suppressUntil`, commented "Evaluation suppression (instance
--- transitions)", and `presenceData`, "Reusable presence table (wiped each
--- evaluation)". Both were declared and never read, so the suppression was never
--- implemented: nothing stops aura sounds evaluating across a loading screen or an
--- instance change. Flagged rather than quietly dropped — that is a MISSING feature,
--- not just unused storage.
 
--- ============================================================
--- SOUND PLAYBACK (CVar-swap for per-indicator volume)
--- ============================================================
 
--- Output channel for alert sounds. Default MASTER: alerts must be audible
--- even when the player mutes Sound Effects/Music to cut combat noise —
--- which is exactly when they rely on audio cues. The per-indicator volume
--- CVar-swap must target the SAME channel's volume CVar or it has no effect.
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SOUND_CHANNEL_CVARS = {
     Master   = "Sound_MasterVolume",
     SFX      = "Sound_SFXVolume",
@@ -85,9 +85,9 @@ function SoundEngine:PlayWithVolume(soundFile, volume)
     return willPlay, handle
 end
 
--- ============================================================
--- STATE MACHINE
--- ============================================================
+
+
+
 
 local function StopTicker(state)
     if state.ticker then
@@ -110,7 +110,7 @@ function SoundEngine:TransitionTo(auraName, newState)
         soundStates[auraName] = s
     end
 
-    -- Cleanup previous state
+
     if s.state == STATE_PLAYING then
         StopTicker(s)
         StopLastSound(s)
@@ -123,9 +123,9 @@ function SoundEngine:TransitionTo(auraName, newState)
 end
 
 
--- ============================================================
--- CLEANUP
--- ============================================================
+
+
+
 
 function SoundEngine:StopAll()
     for auraName, s in pairs(soundStates) do

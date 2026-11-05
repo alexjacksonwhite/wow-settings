@@ -1,300 +1,226 @@
 # AllTheThings
 
-## [5.3.13](https://github.com/ATTWoWAddon/AllTheThings/tree/5.3.13) (2026-09-20)
-[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.3.12...5.3.13) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
+## [5.4.7](https://github.com/ATTWoWAddon/AllTheThings/tree/5.4.7) (2026-11-05)
+[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.4.6...5.4.7) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
 
-- parse  
-- [DB] Fix typo.  
-- [FOREVER] Pruned Teldrassil.  
-- brewstuff, coords missing  
-- [FOREVER] Pruned Durotar.  
-- [FOREVER] Pruned Mulgore.  
-- [DB] Remove the header that is unique to Forever CE.  
-- [FOREVER] Added a bunch of achievements.  
-- [FOREVER] Pruned Molten Core, The Stockades, World Bosses, Dungeons Sets.  
-    Removed SOD specific versions of outdoor world bosses and instances. (Perhaps they'll add them back in for forever? We have the data stored elsewhere)  
-- [Locale] Update zhCN/TW: Forever upgrade.  
-- [DB] Update Collector's Edition.  
-    A clearer distinction between product packages.  
-- [FOREVER] Ragefire Chasm pruned.  
-    Fixed a parsing bug in Zephras Isle.  
-- [FOREVER] Since Stormwind City uses Wrath harbor coordinates, updated the rest of the coordinates that reference stormwind to match.  
-- [FOREVER] Since Stormwind City uses Wrath harbor coordinates, updated the coordinates for the barrens that reference stormwind to match.  
-- Marked WoW Forever Collection as time limited  
-- [FOREVER] Stormwind Partially pruned (using Wrath coords since forever is using wrath map of stormwind with harbour)  
-- [FOREVER] Update Zephras Isle.  
-- [FOREVER] Arathi Highlands Pruned  
-- [CD] Delete git-merge hook.  
-- [VSCode] Ignore more DBs.  
-- [VSCode] Ignore more DBs.  
-- [VSCode] Ignore DBs.  
-- [DB] Deprecated and removed all references to the unused "TransmogPresets" database module. This was originally used for RWP transmog detection in Classic prior to transmog being a thing.  
-    [DB] Added Skyborne to their respective faction presets.  
-    [DB] No longer exporting class presets for expansions that do not have that class.  
-    [DB] Rebuild DB to remove all references to newly deprecated database features.  
-- Moved the ClassPresets and Category DB modules to the shared modules folder.  
-- The Warband header now properly timelines itself out of older game flavors.  
-- [FOREVER] Crude Throwing Axe is also Starting Gear for Dwarf Rogue.  
-- Missed Human Rogue on the Worn Dagger starter gear list.  
-- Fixed a bug with the Deaths class.  
-- [FOREVER] Cleaned up the Starter Gear section and segregated the data by class.  
-- [Classic/SoD/Forever] Fixed Nat's Measuring Tape  
-- [FOREVER] Alterac Mountains pruned  
-- [FOREVER] Added a base timeline for ATT's root and explicitly assigned 1.60.1 for all new content in Elwynn Forest.  
-- Some maproot changes  
-- [FOREVER] Ironforge Pruned  
-- [DB] Pirate's Day: Note about where to find Harlan Sweete.  
-- [FOREVER] Loch Modan pruned of all timelines  
-- Fixed Primitive Kilt.  
-- Fixed Trapper's Boots and Trapper's Shirt (previously used by rogues as the Thug boots and shirts.  
-- Fixed Trapper's Pants.  
-- [FOREVER] Added flight master information for Gretchen Mayberry in the Riverlands.  
-- Temporarily turning on itemID, creatureID, and achID by default since the beta doesn't currently save variables and I'm TIRED OF CLICKING THIS BUTTON FOR THE LOVE OF GOD.  
-- [Retail] Refactor Zul'Aman quest item definitions to use "qi"  
-- Quests: Remove a couple of Crafted Items from quest rewards from bad API  
-- Moved the FilterDB over to "modules", this should prevent the modules within from executing before the functions folder so that they have access to both function definitions and constants.  
-- [FOREVER] Added the flight path for Farholde Keep, Riverglades. (still missing the flight master and race requirements)  
-- Timeline out some Blizzcon items  
-- Removed Pirate's Eyepatch from Unsorted  
-- [FOREVER] updated dun morogh  
-- Updated build to 12.1.0.69875  
-- [FOREVER] Updated the remaining holiday files and moved them into the forver database.  
-- [Era] With the removal of trash tracking, we no longer need to write the item's quality directly to the database. INCLUDE\_QUALITY can now be removed from the configs.  
-- [FOREVER] Updated The Barrens by removing old timeline and preprocessor data. (nothing new to forever has been added yet)  
-- New item for Pirates' Day - Pirate's Eyepatch  
-- [FOREVER] Northern Stranglethorn isn't a standalone map in Forever.  
-- [DB] Rebuilt all DBs to get rid of all traces of those deprecated fields and localization.  
-- [Era] Deprecated and removed the filterForRWP, Filter Trash Items, and Only RWP settings. They didn't work very well and transmog isn't officially supported in Era anyways.  
-- [Parser] Moved the Dynamic Header IDs file into the .contrib/.db/shared/constants directory and rebuilt Parser to account for that new location.  
-- [FOREVER] Appearance Collection is now turned on by default and required for Insane, Core, and Ranked Modes.  
-- [PARSER] Parser now expects object data in the .contrib/.db/shared/objects folder.  
-- [ERA] Apparently the reputation for Timbermaw Hold stops at Revered killing the winterfall rurbolgs.  
-- [FOREVER] Imported Chrales' item database.  
-- [Forever] Initialize ItemDB (#2563)  
-    * [Forever] Initialize ItemDB  
-    from very instable /attfinditems on beta  
-    * 0 - 50000  
-    * 50000 - 150000  
-    * 150000 - 200000  
-    * 200000 - 250000  
-    * 250000 - 300000  
-    * fully updated from 1 to 300000  
-- [FOREVER] Removed Draenei, Blood Elf, and modern starter gear from the character section. Added template data for forever starter gear using races\_disp.  
-- [FOREVER] Updated Wago DB to 1.60.1.69913  
-- [FOREVER] Migrated all PvP related content to the forever datase.  
-    [FOREVER] Added placeholder Darkspear Islands battleground data.  
-- [Misc.] Remove annotations.  
-    Remove function, class, and alias annotations.  
-- Timeline vanilla noblegarden items  
-    [Locale][Vanilla/TBC/Forever] Add missing entries to Hallow's end, Love is in the air and Noblegarden to DE, FR, IT, KO, RU, TW  
-- [FORVER] Added map constant for COLDRIDGE\_VALLEY.  
-- [Logic] Don't pull Quest Objectives by themselves into profession list  
-- [Logic] Added a debug print table for orphaned quest objectives  
-- [Logic] Force questID when objective is orphaned for now  
-- [Logic] Add Lua error workaround protection for Quest Objective losing its parent Quest (not sure where or how this is happening currently) (will print in chat with /att debug-print)  
-- [Forever] Update lore: Riverglades & Mount Hyjal.  
-- [Forever] Update Zephras Isle: Lore.  
-- [Logic] Use a non-colored minimap button name  
-- [Debug] RawFields information types now include the Link of field tables for easier reference  
-- [Logic] Fixed an issue where Minilists with multiple root groups can result in a sourceParent on sub-groups that alter the filtering in unexpected ways (fixes #2528)  
-    [Misc] Some semantic type comments for coloring  
-- [Forever]: Newlines at the end of the files  
-- [FOREVER] Removed a bunch of preprocessors.  
-    [FOREVER] Added the first part of The Adventurer quest chain to Elwynn Forest.  
-- [TOC] Update forever.  
-- [FOREVER] Updated the structure of stranglethorn vale.  
-- [FOREVER] Fixed a bug where forever thought it was on the same timeline as TLT.  
-- [FOREVER] Purged battlepets, petbattles, heroscall, warchiefscommand, tbc, wrath, cata maps.  
-    [FOREVER] Cleaned up darkmoon faire, hallow's end, feast of the winter veil, shadowfang keep, and children's week.  
-- Forever Dun Morogh  
-- [CI] Update Forever config.  
-- [FOREVER] Updated the Wetlands.  
-- [FOREVER] Updated a bunch of holidays and added template maps for shendralas, mount hyjal, and the riverlands.  
-- [FOREVER] Updated all dungeon map constants.  
-- [FOREVER] Removed duplicated versions of the adjusted forever maps.  
-- [FOREVER] Moved all Forever related zones to the forever database.  
-- [FOREVER] Enabled Classic-Style Dynamic Categories.  
-- [FOREVER] Updated all non-dungeon Map Constants to utilize the MAP.* prefix.  
-- [FOREVER] Updated Alterac Valley, Arathi Basin, and Warsong Gulch.  
-- [FOREVER] Copied all relevant database files over to .contrib/.db/forever/zzOld.  
-    Now pointing Forever database builds to the respective folder.  
-- [FOREVER] Added initial version of Elwynn Forest.  
-- [CI] Update Forever config.  
-- [Forever] Update ZePhras Isle.  
-- [FOREVER] Achievements now use the Retail implementation.  
-- Restore some delve nemesis drops  
-- Unremove perfectly good prisoner key  
-- Adjusted some more constants and made it so that an empty database no longer kills ATT.  
-- [Forever] Update ZePhras Isle.  
-- [DB] Rebuilt all flavors (to make sure it still builds correctly)  
-- [Parser] Added the ability to define a shared-data folder where source files will execute first. Files prefixed with a period will execute first within their given folders.  
-    [Parser] No longer crashes if any of the common DB files are empty. (Fixed Forever parsing in the empty database folder)  
-    Moved a number of shared constants to the .contrib/.db/constants folder.  
-- [Logic] Check if GetNumTalentGroups is available.  
-- Sort Recipes  
-- Harvest: 1.60.1.69893  
-- Harvest: 1.60.1.69876  
-- Some changes of harvester for forever  
-- Correct version number for Warlords classes  
-- Warlords classes shouldn't load in Forever  
-- [FOREVER] Moved the forever database configuration files to .contrib/.db/forever. This will eventually be the primary development folder for this environment.  
-- [Logic] Transmog reporting should coalesce into fewer report dialogs now when learning unsourced ensembles and similar situations  
-- [FOREVER] ATT now loads correctly on Forever. Use /att debugger to gather data!  
-- Several fixes to prevent retail exclusive data from appearing in Forever.  
-- [CD] New CI only in forever-beta.  
-- Legion classes shouldn't load in Forever.  
-- [DB] MoP: KLS and VoEB battle pets + misc  
-- [Perf] Fix tooltip/minilist caches evicting under GC pressure, O(n) strip (#2533)  
-    * [Perf] Fix tooltip/minilist caches evicting under GC pressure, O(n) strip  
-    - TooltipInfoCache: \_\_mode "kv" -> "k". GC could evict the expensive  
-      computed tooltip content per item/NPC/quest and force a recompute on  
-      re-hover even though explicit invalidation already handles staleness.  
-    - StripColorAndTextureData: rewritten from repeated str = str .. c  
-      (O(n^2)) to a table + table.concat build (O(n)); adds the  
-      table\_concat local alias needed for it. Runs on nearly every tooltip  
-      that merges ATT progress text into an existing line.  
-    - Mini List RetailMapDataStyleMetatable: removed \_\_mode = "kv". Same  
-      class of bug as the tooltip cache, but for the per-mapID cache - GC  
-      could silently drop the built map/quest hierarchy despite the  
-      60-second reuse design and existing explicit invalidation, causing  
-      rebuild stutters when revisiting zones.  
-    Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>  
-    * [Perf] Revert RetailMapDataStyleMetatable weak-mode change per review  
-    ImUnicke pointed out on PR #2533 that the map cache's \_\_mode = "kv" is  
-    intentional: the cache isn't meant to persist for the whole session  
-    since each generation's content is large, so GC-driven eviction is  
-    desired. Removing \_\_mode = "kv" also wouldn't have addressed the  
-    concern the PR was written for anyway, since the cache keys are plain  
-    numeric mapIDs rather than held references. Reinstating \_\_mode = "kv"  
-    and keeping only the Tooltip.lua fix from this PR.  
-    Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>  
-    ---------  
-    Co-authored-by: Claude Sonnet 5 <noreply@anthropic.com>  
-- [PARSER] Now supports hosting a .config folder within the root-data directory that will always execute before the rest of the content.  
-- The Labyrinth of Kindo'Jan: Minor updates  
-    Note: File rename is intentional. Will be fixed in next commit.  
-- PTR: Parse  
-- Raids/The Unbinding of Kith'ix: Restore proper UpgradeMapping  
-- Raids: The Unbinding of Kith'ix  
-- [Tool] Add commit-matched database synchronization  
-    Download public release assets for the current Git commit, verify checksums before replacement, and provide optional non-blocking Git hooks.  
-- [CI] Publish commit-addressed database snapshots  
-    Build Parser output for selected commits, upload short-lived Actions bundles, and publish checksum-verified release assets with retention metadata.  
-- PTR: Update Wago  
-- Moved some QI fields and updated Standard.lua  
-- Fixed mistake in QI refactor for Zul'Aman WQs  
-- [Timeline] Update forever beta.  
-- [Misc.] Update annotated: InstanceHelper.  
-- Refactor quest item definitions to use "qi" for quest items in Zul'Aman WQs  
-- [Misc.] Update annotated: shortcuts.  
-- [Locale] Update zhCN: Forever.  
-- Fix a few more reported errors  
-- [ERA] Adjusted blacklisted criteria data types.  
-- Deprecated some IsClassic conditionals that had weird requirements.  
-- Updated requirement for Exploration being required. (Forever is technically not IsClassic flagged)  
-- Fix a few reported errors, add Blizzcon gacha pets  
-- Moved the TAXIMAP\_OPENED handler to the FlightPath file where it is used.  
-- Refactored the No Skill Level filter to only exist in the Season of Discovery environment.  
-    You can now add an event handler for OnUpdateModeFilters events.  
-- [DB] Barter Boulder forced as BoP so it works properly with Costs prior to being loaded in the game client  
-- Deprecated app.AfterCata as its only reference is no longer required.  
-- Deprecated app.GetSpellName as all classic environments seem to support C\_Spell.GetSpellName now.  
-- [FOREVER] Updated Wago DB to 1.60.1.69893. This appears to have fixed a number of column names.  
-- [Logic] Moved some field cache assignments to the classes which define them  
-- [Misc.] Add function annotation.  
-- [Logic] Remove debug print from social updates & use ATT print for target request  
-- [Misc.] Add function annotation.  
-- [CLASSIC] Removed the SkillLineAbility wago file as it was causing some weird issues with skills that don't have a valid ATT spellID assigned.  
-- Fix expansion filter for content added in later patches (#2499)  
-    * fix: honor parent expansion in expansion filter  
-    * Enhance ExpansionContent filter logic  
-    Add logic to keep non-collectible containers traversable for mixed-expansion content.  
-    * Reduce comments  
-- [CLASSIC]: Call in the Cavalry: restrict criteria to the races that can use them (#2536)  
-    Call in the Cavalry: restrict criteria to the races that can use each mount  
-    The criteria of achievement 727 are automated from the War Mount each one is  
-    earned by, but the restrictions that mount carries are not carried with it, so  
-    every mount in the achievement counts against every character.  
-    On a pre-2.0.1 client the War Mounts need the matching riding skill, which is  
-    why the items themselves are race restricted (Whistle of the Black War Raptor  
-    is Orc/Undead/Troll, Black Battlestrider is Dwarf/Gnome, and so on). A Human  
-    therefore sees seven criteria it can never complete: the four Horde mounts, the  
-    Gnome mechanostrider, and the two Draenei/Blood Elf mounts that do not exist  
-    yet. The same race restrictions are already on the vendor items in Stormwind  
-    City and Orgrimmar and in the item DB; this puts them on the criteria too.  
-    2.0.1 replaced those items with unrestricted versions, so the race data is  
-    fenced to before that patch. Swift Warstrider and Black War Elekk get the  
-    timeline of the mounts they are earned by, which keeps them out of builds where  
-    those mounts do not exist.  
-    Co-authored-by: Claude Opus 5 <noreply@anthropic.com>  
-- The Labyrinth of Kindo'Jan: Introductory Quests  
-- Cache GetTradeSkillDisplayName for performance.  
-- [UI] Move the default window handler registers prior to OnInit for each window (don't assume to register every event just because a window has defined it)  
-- [UI] Window handler registration is now performed automatically following the OnInit action of a window when it is built. Manually calling self:RegisterEvent within Window OnLoad is no longer necessary  
-- [Phase] Forever: update build.  
-- [DB] Forever: Update timeline.  
-- [DB] Forever: update Ruins of Lordaeron.  
-- [DB] Forever: Update Hall of Thanes.  
-- [DB] Forever: Update timeline.  
-- [DB] Forever: Update timeline.  
-- [DB] Removed some obsolete ALL\_BOSSES variables  
-    [Parser] InstanceHelper.TreatBossesAsNpcOnly can now be set for old/non-Retail Instance definitions to expect utilization of NPCIDs directly instead of EncounterID  
-- PTR: Parse  
-- [ERA] New DB files broke Beast Training.  
-- [DB] Forever: Update raceid.  
-- [DB] Forever: Update mapid.  
-- [ERA] Updated Wago DB files.  
-- [FOREVER] Added initial Wago DB 1.60.1.69876  
-- [DB] Couple new Heritage quests added to LockedQuestDB  
-    [Logic] Fixed the Once-per-account indicator not showing on some OPA quests  
-    [Logic] Fixed completed Locked quests no longer being considered collectible once they became Locked Account-wide  
-- [DB] Forgot Highmountain...  
-- [DB] Added source achievements & lock criteria for Heritage quests  
-- [Logic] Fix possible issue with Coroutine handling  
-- [Logic] Use a simple StackIndex var for running a stack since Stack and StackParams will always be in sync  
-- Merge branch 'master' of https://github.com/ATTWoWAddon/AllTheThings  
-- [Logic] Double OnInit functions combined into one  
-    [Logic] Commented out all handling for 'achievement\_criteria' symlink. This is obsolete and no longer used in any game flavor.  
-- Fix a few reported errors, update Mount/ToyDB for 12.1.5.69848, setup Wow Forever collector items  
-- [UI] Window Definition adjustments  
-    * Moved logic from BuildSettingsForWindow directly into RecordSettings since it had no other callers  
-    * Removed the report if a window loaded with no Settings (technically we can allow this)  
-    * Window Definition Defaults are now applied to window settings as a fallback table  
-- [UI] Window Definition refactoring  
-    * Moved more functionality into self-referencing Window functions  
-    * DefaultWindowSettings is now a static table and only referenced in the metatable of regular window settings tables  
-    * Separated ApplyWindowSettings & ApplyGlobalWindowSettings (driven by app.Settings)  
-    * Window loading delayed from OnSavedVariablesAvailable to OnInit (still prior to loading screen completion) so that Settings will always be initialized  
-    * Applying window settings always removes RecordSettings to prevent inaccurate current window states from being recorded  
-    * Load/Save are now reserved window-based functions (OnLoad/OnSave can be provided by the Definition as normal) and cleaned up their usage  
-    * Pre-called Windows are now shown during OnLoad instead of OnRefreshCollectionsDone (much earlier in intro sequence)  
-- [Logic] Adjusted Profile window settings being copied into window settings table (noop)  
-    [Debug] PrintTable can now accept a 3rd param for a preface text to display prior to printing the table  
-- [Logic] Save the 'visible' state of a window into the Profile properly (how did this ever work before wtf)  
-- [UI] Apply proper visibility to windows based on their settings when loading  
-    [Logic] Moved RecordSettings as a direct function  
-- Fix several reported errors, adjust tabs  
-- [Locale] Update zhCN. (#2549)  
-    * [Locale] Update zhCN: punctuation, spacing and terminology cleanup  
-    * [Locale] Update zhCN: fill in remaining TODO cn strings  
-    * [Locale] Update zhCN: fill remaining commented-out cn placeholders  
-    * [Locale] Update zhCN: fill in missing cn and drop duplicated ones  
-- Fixed timelines of:  
-    Vanilla hallow's end  
-    Cata rework of hallow's end  
-    Harvest festival  
-    Vanilla love is the air  
-    Vanilla lunar festival elders  
-    Vanilla midsummer fire festival  
-    Vanilla winter veil original quests  
-    Vanilla second winter veil quest chain and gifts  
-    Vanilla children´s week  
-    TBC children´s week  
-    TBC brewfest  
-- [DB] Forever: add Ruins of Lordaeron.  
-- [DB] Forever: add Hall of Thanes.  
-- Zul'Aman/Achievements: Fix an issue of ach62413 re-appearing as NYI  
-    - ach 62413 was deleted with the launch of 12.1.0 and was replaced by ach62297  
-    Parser: Silence warnings related to shop cosmetics added in 7f8155322361d95018daf2049ddf4a7fe6423e51  
-- The Labyrinth of Kindo'Jan: Add Achievement Titles  
-- [Misc.] Fix typo.  
+- [Forever] The Engraved Ring should also appear in the tirisfal glades mini list.  
+- [Forever] Ivar the Foul now requires Return to Quinn (Again).  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnjwdcL4Sgcv7Gq527s  
+- [Forever] Ruins of Lordaeron prerequisites, Murloc Eye world drop, Wild Eyes cost.  
+    - The New Plague requires A Recipe For Death (3/3); The Wrath of Rath'mael  
+      requires Rear Guard Patrol (2/2) (both changed at launch).  
+    - Add Murloc Eye (730) to world drops (Cooking reagents) with its droppers.  
+    - Wild Eyes: Murloc Eye as a cost.  
+    - Update the compiled DB.  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnjwdcL4Sgcv7Gq527s  
+- [Forever] Minor Discolored Healing Potion is now rewarded from Wild Eyes, not Wild Hearts.  
+- [DB] Eyaball :eyes:  
+- Correct required English across WoW flavors (#2736)  
+    * [Text] Correct English spelling and grammar.  
+    - Correct required English spelling and grammar in shared comments,  
+      Standard/Forever descriptions, and contributor-tool documentation.  
+    - Correct corroborated WoW names while preserving official spellings,  
+      accepted variants, identifiers, data relationships, and line endings.  
+    - Validate 49 Lua files with Lua 5.1.5 and compare identical stripped  
+      bytecode for 38 comment-only files. Preserve executable Python AST  
+      and C# text outside documentation and comments.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol.  
+    * [Text] Retain necessary English corrections.  
+    Restore non-English localization rows and optional English wording  
+    changes. Retain spelling corrections, redundant-word repairs, and  
+    clear singular/plural agreement fixes.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol.  
+- [Forever] Sort all quest lists by name; Wild Hearts objective.  
+    - Every n(QUESTS) list in the Forever DB is now alphabetical (case-insensitive,  
+      natural number order). Silverpine, Moonglade, Undercity, Duskwood, Orgrimmar,  
+      Ashenvale, Stonetalon and Thousand Needles were sorted by ID; other files had  
+      newly added quests appended at the end. Nested quests move with their parent.  
+    - Wild Hearts: Discolored Worg Heart is now an objective with its droppers  
+      instead of a cost.  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnjwdcL4Sgcv7Gq527s  
+- [Logic] Fixed a Lua error when a Bonus Reputation Quest loads before it's parent has retrieved a valid name  
+- [Logic] Fixed a bunch of world quests with reputation not properly being treated as the new World Quest type (the maxReputation field now modifies the Quest variant rather than the sub-type)  
+- [Forever] Adjusted Redemption for Paladins.  
+- [Build] Restore source packages via NuGet.  
+    - Switch the three Lua projects to exact-version NuGet references.  
+    - Remove vendored packages and legacy package manifests.  
+    - Delete four obsolete Item Database Consolidator Debug outputs.  
+    - Refresh six Release binaries from the successful Windows Actions run.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol.  
+- [Build] Upgrade source Lua dependencies.  
+    - Upgrade legacy projects and binding redirects to NLua 1.7.9 and KeraLua 1.4.11.  
+    - Replace vendored package contents and refresh tool outputs at their existing paths.  
+    - Verify 19 Windows builds and runtime checks; Skill parsing uses its offline helper.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol.  
+- Move Quest Objectives toggle to Tooltip settings (Interface)  
+- [Locale] Add zhCN for logistics & objectives. (#2735)  
+    - Fill in the missing Simplified Chinese text for the Trade Logistics and  
+    Waylaid Crates headers, including their descriptions, and for the  
+    OBJECTIVES\_CHECKBOX and OBJECTIVES\_CHECKBOX\_TOOLTIP strings.  
+    - The tw and other locales for these entries remain TODO. The generated  
+    db/*/LocalizationDB.lua files are produced by the Parser workflow from  
+    these sources and are intentionally not updated here.  
+    Assisted-by: deepseek-v4.1-flash.  
+- [Style] Merge CSVCleaner release settings.  
+    Merge the duplicate `Release|x64` property groups, keeping `DebugType=none`, the `.contrib/.tools` output path, and `AppendTargetFrameworkToOutputPath=false` under the same condition.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra.  
+- [Forever] Tirisfal Glades: add Coldrasp and A Righteous Cause prerequisites.  
+    - As Above, So Below and The One That Got Away require A Righteous Cause.  
+    - Add the rare Coldrasp (274300).  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnjwdcL4Sgcv7Gq527s  
+- [Forever] Tirisfal Glades: fill in missing quest objectives and sort quests by name.  
+    - The Tarnished: objective counts, Rudolph Gelhardt as the head's dropper with coords.  
+    - Making Repairs: Sturdy Lumber from Lumber Piles with coords.  
+    - Rediscovering the Light: Injured Deathguard healing objective.  
+    - A Lesson in Divinity: Billmuth / Falgan objectives, Scarlet Friar and Zealot as attack plan droppers.  
+    - Sort the zone's quests alphabetically.  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnjwdcL4Sgcv7Gq527s  
+- [Tools] Move Skill Level Requirements to .NET 10.  
+    Retarget Skill Level Requirements to net10.0 and replace its stored executable quartet with Windows CI artifacts from [source run](https://github.com/NORPG/AllTheThings/actions/runs/41973764169) (source commit `10679a693fa2cb76cd9febeebd78bb8c19fe2ac1`); the final build reproduced these hashes in [verification run](https://github.com/NORPG/AllTheThings/actions/runs/41975191188).  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra.  
+- [Tools] Upgrade IconID Converter to .NET 10.  
+    Retarget IconID Converter to net10.0. Replace its stored executable quartet with Windows CI artifacts from [source run](https://github.com/NORPG/AllTheThings/actions/runs/41973764169) (source commit `10679a693fa2cb76cd9febeebd78bb8c19fe2ac1`); the final build reproduced these hashes in [verification run](https://github.com/NORPG/AllTheThings/actions/runs/41975191188).  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra.  
+- [Tools] Upgrade AssetDB Builder to .NET 10.  
+    Retarget AssetDB Builder to net10.0. Replace its stored executable quartet with Windows CI artifacts from [source run](https://github.com/NORPG/AllTheThings/actions/runs/41973764169) (source commit `10679a693fa2cb76cd9febeebd78bb8c19fe2ac1`); the final build reproduced these hashes in [verification run](https://github.com/NORPG/AllTheThings/actions/runs/41975191188).  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra.  
+- [Tools] Upgrade CSVCleaner to .NET 10.  
+    Target net10.0 and keep Release x64 output in .contrib/.tools independent of the target framework. Replace the stored executable quartet with CI artifacts from [source run](https://github.com/NORPG/AllTheThings/actions/runs/41973764169) (source commit `10679a693fa2cb76cd9febeebd78bb8c19fe2ac1`); the final build reproduced these hashes in [verification run](https://github.com/NORPG/AllTheThings/actions/runs/41975191188).  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol, gpt-6-astra.  
+- [Forever] Fixed quest objective data for The Lich's Identity.  
+- [Forever] The WRIGGLE quest is repeatable.  
+- [Forever] Fixed Weapon Masters.  
+- Fixed the new +Objectives setting.  
+- [Forever] Fixed some tooltips caused by cost and objective existing at the same time.  
+- Update Eremeir Contrib Tooltip  
+- Added a +Objectives tracking option (Classic and Forever) so the objectives of quests you're on count as collectible, with its OBJECTIVES\_CHECKBOX and OBJECTIVES\_CHECKBOX\_TOOLTIP locale strings, and re-exported the compiled databases.  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnnyK9wEXgYjgZPXeKD  
+- [Forever] Fixed a missing map constant.  
+- [Forever] Updated quest objective data for Tomb Weed.  
+- [Forever] Pouch of Violet Dust: the Twitch drop is available again until November 12th (4 hours of watch time); the toy is ephemeral and will be removed from collections when the Launch Celebration ends.  
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+    Claude-Session: https://claude.ai/code/session\_01LyuRnnyK9wEXgYjgZPXeKD  
+- [Forever] Added objective data for Doom Weed.  
+- [Forever] Added missing quest objective for A Light in the Darkness.  
+- [Forever] Added missing objective for Coming to Terms.  
+- [Logic] Switched some common field accesses to rawget since they can never be dynamic from a Class  
+    [Debug] Added an optional debugging check to verify if particular fields are ever defined within an Class. This allows us to know whether direct access or rawget can potentially be used in order to save on metatable misses in a Class (e.g. Class field misses cost ~93 ns vs ~60 ns for rawget (about 50% more), but a direct field hit costs only ~10-20% of a rawget call. rawget therefore only pays off for keys that no class defines dynamically and that are absent on more than ~60% of reads (e.g. sourceParent in the recursive filter walks), so it is limited to the most heavily-used paths)  
+- [Forever] Added the Pouch of Violet Dust Twitch drop. It is no longer obtainable. A one-hour, luck-based window announced only shortly beforehand is exactly the kind of FOMO that disheartens collectors: it couldn't be earned by playing the game at all, and anyone who was at work, asleep, or simply in-game instead of on Twitch missed it permanently.  
+- Fix more decor  
+- [Fix] Wrap GetSpecializationInfo.  
+    Read the existing app.WOWAPI specialization member directly for  
+    item requirement inference. Keep unavailable specialization data  
+    false in the wrapper, preserving the existing fallback helper.  
+    Cover modern selection, native fallback and direct unavailable access.  
+    Assisted-by: gpt-6.1-sol.  
+- Fix some decor sorting, add Labyrinth hqt  
+- [Fix] Wrap GetMerchantItemInfo.  
+    Select the current merchant API and normalize native Classic tuples  
+    to the table contract consumed by the debugger. Cover modern result  
+    identity and Classic price, stack and extended-cost fields.  
+    Assisted-by: gpt-6.1-sol.  
+- [Forever] Updated Wago to 1.60.1.70790.  
+- Updated build to 12.1.5.70783; Added Shifty Chest decor to D&D promo  
+- [Fix] Wrap ChatEdit\_InsertLink.  
+    Route modified link clicks through app.WOWAPI using direct member  
+    access, with the current chat utility and a legacy fallback. Keep  
+    unavailable insertion false in the wrapper and preserve click guards.  
+    Cover link arguments, return behavior and unavailable direct access.  
+    Assisted-by: gpt-6.1-sol.  
+- [Test] Cover Battle.net transport wrappers.  
+    Verify modern SendGameData selection and direct access when the transport is unavailable. Exercise the actual app.WOWAPI binding in the character-whisper fixture.  
+    Assisted-by: gpt-6.1-sol.  
+- [Fix] Wrap GetAddOnMetadata.  
+    Select C\_AddOns.GetAddOnMetadata before the legacy metadata API.  
+    Route version and window metadata lookups through app.WOWAPI and  
+    cover modern selection and argument forwarding.  
+    Assisted-by: gpt-6.1-sol.  
+- [Logic] Simplify CollectibleAsQuest for some very tiny micro improvements  
+- [Logic] Moved World Quests to a new sub-class QuestAsWorldQuest and moved out isWorldQuest conditions from standard Quest logic  
+    * World Quests are now only considered 'trackable' when they are active  
+- [Logic] Remove duplicate Quest variants now that they aren't contaminated from the Quest class  
+- [Logic] Fixed variant generation logic to not corrupt the source variant arrays for classes  
+- [Logic] Ignore some Vignettes  
+    [DB] Link some Vignettes & cleanup Kyrian Anima Conductor file  
+- Add another Wah'du quest  
+- Add D&D promo, timeline out twitch drop, fix Mogu'Shan ach  
+- [DB] M Ula'tek HQT  
+- [DB] MoP instances: Achievements and misc  
+- [DB] Re-fixed Amirdrassil catalysts :weary: pls Gold  
+- [MOP] Bump wago files to 5.5.4.70631  
+- [DB] Rebuilt all DBs to include missing locales for Git users.  
+- moving catalyst to the bottom of each difficulty  
+    reason1: for lfr, having the catalyst at the top displays all missing tier items, which pushes out the specific drops from each boss. even if you are only missing say 3 tier items from each tier, it fills the tooltip with say tier from vault>aberrus>amir until you finally see the specific items from each part. especially in accountmode, you never see the direct items you are misisng  
+    reason2: the gear you get and then can transform into tier, feels more like a bonus, so its more fitting to have it show at the end.  
+- [Logic] Modified AddSimpleCollectibleSwap to call AddCollectibleSwap to allow for more complex 'collectible' function swaps  
+- [Logic] Move some NPCWithQuest handling into a dedicated NPCWithDualQuest class to reduce ineffective field checks during updates  
+- Unremove Nemesis delves which never actually get removed  
+- Talebound: A Couple of items grabbed before PTR ended  
+- [Docs] Use one AI attribution trailer.  
+    Require one Assisted-by line listing all contributing models, separated by commas and spaces, and ending with a period. Clarify that the final period is trailer punctuation, not part of a model name. Preserve actual model names and attribution when amending or squashing commits.  
+    Assisted-by: gpt-6-luna, gpt-6.1-terra, gpt-6.1-sol.  
+- [Locale] Add zhTW transmog window text.  
+    Add the zhTW window title “灰白塑形” and a localized description. Follow existing zhTW terminology for shaping and appearance sources while retaining the game-version and tracking-settings qualification.  
+    Assisted-by: gpt-6-luna  
+    Assisted-by: gpt-6.1-terra  
+    Assisted-by: gpt-6.1-sol  
+- Fix a few minor errors  
+- [UI] Rename white and gray transmog window.  
+    Rename the window suffix, runtime file, and XML entry while preserving the prior commands as aliases. Migrate saved global and profile settings, and prebuild the renamed frame when saved window anchors reference it. Document persisted global/profile window layouts and migration timing with LuaLS annotations.  
+    Assisted-by: gpt-6-luna  
+    Assisted-by: gpt-6.1-terra  
+    Assisted-by: gpt-6.1-sol  
+- [Locale] Rename transmog labels.  
+    Use the White/Gray title and a localized description. Point the existing window definition and content at the new exported constants.  
+    Assisted-by: gpt-6-luna  
+    Assisted-by: gpt-6.1-terra  
+    Assisted-by: gpt-6.1-sol  
+- [Locale] Update All: CategoryDB.  
+    Update category names across supported locales.  
+    Scope differing client names by locale and flavor.  
+    Assisted-by: gpt-6.1-sol  
+    Assisted-by: gpt-6-luna  
+    Assisted-by: gpt-6.1-terra  
+- [Style] Order contributor project settings.  
+    - Order existing properties and configuration groups across five contributor projects.  
+    - Remove extra blank lines from the CSVCleaner project.  
+    - Preserve declared platforms, defaults, and effective build settings.  
+    Assisted-by: gpt-6.1-sol  
+    Assisted-by: gpt-6.1-terra  
+    Assisted-by: gpt-6-luna  
+- [Contrib] Ignore an object  
+- [DB] Added Pristine WoD Archaelogy items so the currency properly chains to the nested content  
+- [DB] Cleaned up Archaeology achievements which are automated  
+- [DB] Remove two inaccurate sourceQuests  
+- [Logic] Found a fix for loading ATT in Talebound flavor (hopefully Blizzard fixes the TOC path loading and renames the [Game] variable properly)  
+- [DB] Bunch of objects from other flavors harvested  
+- [Locale] Update zhCN: settings & windows. (#2731)  
+    - Add four localization strings for auction settings, window commands,  
+      and the White Collectible Transmog window.  
+    - Fill in missing zhCN translations for character information,  
+      grouping options, dungeon headers, and SoD Phase 8 lore.  
+    - Replace hardcoded UI strings with localization constants and  
+      register the White Collectible Transmog window name.  
+    Assisted-by: deepseek-v4.1-flash  
+- [Misc] Added a build batchfile for Talebound flavor  
+    [Parser] Added a WARN if config JSON is successfully parsed but results in null  
+- [Locale] Update zhTW.  
+    Update zhTW interface strings, headers, and world-data text.  
+    Retain English fallback names and TODO markers for unverified terminology.  
+    Assisted-by: gpt-6.1-sol  
+    Assisted-by: gpt-6-luna  
+    Assisted-by: gpt-6.1-terra  
+- Fix Timelost Saddle  
+- [Build] Ship SDK contributor tools.  
+    - Convert four .NET Framework tools to SDK-style projects.  
+    - Use SDK source inclusion and deterministic defaults.  
+    - Include validated executables and runtime configuration files.  
+    Assisted-by: gpt-6.1-sol  
+    Assisted-by: gpt-6.1-terra  
+    Assisted-by: gpt-6-luna  

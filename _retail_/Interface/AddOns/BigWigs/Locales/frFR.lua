@@ -825,10 +825,9 @@ L.selectPlayer = "Sélectionne un joueur"
 L.myself = "Moi-même"
 L.trigger = "Déclencheur"
 L.remove = "Supprimer"
-L.auraCountdownDesc = "Si activé, un CàR vocal sera ajouté sur les 3 dernières secondes de l'aura."
-L.auraDuration = "Durée d'Aura"
-L.auraDurationDesc = "La durée de l'aura en secondes."
 L.currentUnit = "(Actuel : %s)"
+L.throttle = "Régulateur"
+L.throttleDesc = "À quelle fréquence ce son est autorisé à jouer (en secondes) entre chaque déclenchement d'aura. Si réglé à 0, le son sera joué à chaque déclenchement d'aura."
 
 -----------------------------------------------------------------------
 -- AutoReply.lua

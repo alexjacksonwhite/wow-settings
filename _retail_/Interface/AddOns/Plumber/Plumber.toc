@@ -1,5 +1,5 @@
-## Interface: 120105, 120100, 50504, 20506, 11509, 16001
-## Version: 1.9.6 c
+## Interface: 120107, 120105, 50504, 20506, 11509, 16001
+## Version: 1.9.7 c
 
 ## Title: Plumber
 
@@ -13,8 +13,11 @@
 
 ## IconTexture: Interface\AddOns\Plumber\Art\Logo\PlumberLogo64
 
-## X-Game: [Game]
-## X-Family: [Family]
+## X-GameType: Camelot [AllowLoadGameType camelot]
+## X-GameType: Standard [AllowLoadGameType standard]
+## X-GameType: Mists [AllowLoadGameType mists]
+## X-GameType: TBC [AllowLoadGameType tbc]
+## X-GameType: Vanilla [AllowLoadGameType vanilla]
 
 
 Initialization.lua
@@ -28,7 +31,7 @@ Modules\ReputationTracker.lua [AllowLoadGameType standard, camelot]
 #Modules\DirectionArrow.lua [AllowLoadGameType standard]
 #Modules\SuperTrack.xml [AllowLoadGameType standard]
 
-#Modules\DevTool.lua [AllowLoadGameType standard]
+#Modules\DevTool.lua [AllowLoadGameType standard, camelot]
 #Modules\DevTool_HyperlinkEditor.lua [AllowLoadGameType standard]
 
 Modules\ControlCenter\ControlCenter.xml
@@ -51,7 +54,7 @@ Modules\QuickSlot.xml [AllowLoadGameType standard, camelot]
 Modules\QuestAreaTrigger.lua [AllowLoadGameType standard]
 Modules\Dreamseed.lua [AllowLoadGameType standard]
 #Modules\EventMap.lua [AllowLoadGameType standard]
-#Modules\MapPin.xml [AllowLoadGameType standard]
+Modules\MapPin.xml [AllowLoadGameType standard, camelot]
 Modules\RareAnnouncement.lua [AllowLoadGameType standard]
 Modules\PlayerChoiceUI.lua [AllowLoadGameType standard]
 Modules\Lockpicking.lua [AllowLoadGameType standard]
@@ -77,7 +80,7 @@ Modules\PlayerTitleUI.lua [AllowLoadGameType standard]
 Modules\BlizzardSuperTrack.lua [AllowLoadGameType standard]
 Modules\ItemUpgradeUI.xml [AllowLoadGameType standard]
 Modules\ProfessionsBook.lua [AllowLoadGameType standard]
-Modules\HolidayDungeon.lua [AllowLoadGameType standard]
+Modules\HolidayDungeon.lua [AllowLoadGameType standard, mists]
 Modules\QueueStatus.lua [AllowLoadGameType standard]
 Modules\RaidCheck\RaidCheck.xml [AllowLoadGameType standard]
 Modules\TransmogUtil.lua [AllowLoadGameType standard, mists, camelot]

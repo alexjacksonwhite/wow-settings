@@ -36,7 +36,7 @@ end
 ---@param key string The source key
 ---@param sourceFormat EnumValue The format
 function CustomStringFormat.SetFormat(key, sourceFormat)
-	assert(EnumType.IsValue(sourceFormat, FORMAT))
+	assert(FORMAT:HasValue(sourceFormat))
 	key = strlower(key)
 	private.sourceFormats[key] = sourceFormat
 end

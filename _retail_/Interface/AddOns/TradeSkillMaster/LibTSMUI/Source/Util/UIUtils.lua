@@ -7,23 +7,23 @@
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
 local UIUtils = LibTSMUI:Init("Util.UIUtils")
-local Analytics = LibTSMUI:From("LibTSMUtil"):Include("Util.Analytics")
 local Item = LibTSMUI:From("LibTSMWoW"):Include("API.Item")
 local TradeSkill = LibTSMUI:From("LibTSMWoW"):Include("API.TradeSkill")
 local ItemInfo = LibTSMUI:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
+local Analytics = LibTSMUI:From("LibTSMService"):Include("Util.Analytics")
 local private = {
 	analyticsPath = {},
 }
 local TIME_LEFT_STRINGS = {}
+local TIME_LEFT_COLOR_KEYS = {
+	"error/main",
+	"error/main",
+	"warning/main",
+	"positive/main",
+}
 do
 	-- Set the TIME_LEFT_STRINGS values
-	local colors = {
-		Theme.GetColor("FEEDBACK_RED"),
-		Theme.GetColor("FEEDBACK_RED"),
-		Theme.GetColor("FEEDBACK_YELLOW"),
-		Theme.GetColor("FEEDBACK_GREEN"),
-	}
 	local hours = {}
 	if LibTSMUI.IsVanillaClassic() then
 		hours = { 0.5, 2, 8, 24 }
@@ -32,13 +32,12 @@ do
 	else
 		hours = { 1, 2, 24, 48 }
 	end
-	assert(#hours == #colors)
-	for i, color in ipairs(colors) do
-		local hourValue = hours[i]
+	assert(#hours == #TIME_LEFT_COLOR_KEYS)
+	for i, hourValue in ipairs(hours) do
 		if hourValue >= 1 then
-			TIME_LEFT_STRINGS[i] = color:ColorText(format(L["%dh"], hourValue))
+			TIME_LEFT_STRINGS[i] = format(L["%dh"], hourValue)
 		else
-			TIME_LEFT_STRINGS[i] = color:ColorText(format(L["%dm"], hourValue * 60))
+			TIME_LEFT_STRINGS[i] = format(L["%dm"], hourValue * 60)
 		end
 	end
 end
@@ -61,6 +60,7 @@ local SOUND_DESCRIPTIONS = {
 	["UI_QuestObjectivesComplete"] = L["Quest Objectives Complete"],
 	["RaidWarning"] = L["Raid Warning"],
 	["ReadyCheck"] = L["Ready Check"],
+	["Repair"] = L["Repair"],
 	["UnwrapGift"] = L["Unwrap Gift"],
 }
 
@@ -73,22 +73,26 @@ local SOUND_DESCRIPTIONS = {
 ---Gets an item name formatted for display.
 ---@param item string The item to display
 ---@param tintPct? number The tintPct to apply to the quality color
+---@return string?
 function UIUtils.GetDisplayItemName(item, tintPct)
 	local name = ItemInfo.GetName(item)
 	local quality = ItemInfo.GetQuality(item)
 	local craftedQuality, useMidnightIcon = ItemInfo.GetCraftedQuality(item)
+	if not name or not quality then
+		return nil
+	end
 	return UIUtils.GetQualityColoredText(name, quality, craftedQuality, useMidnightIcon, tintPct)
 end
 
 ---Colors text based on an item quality.
----@param name string The name of the item
----@param quality number The quality of the item
+---@param name? string The name of the item
+---@param quality? number The quality of the item
 ---@param craftedQuality? number The crafted quality of the item
 ---@param tintPct? number The tintPct to apply to the quality color
----@return string
+---@return string?
 function UIUtils.GetQualityColoredText(name, quality, craftedQuality, useMidnightIcon, tintPct)
 	if not name or not quality then
-		return
+		return nil
 	end
 	local color = Theme.GetItemQualityColor(quality)
 	local result = color:GetTint(tintPct or 0):ColorText(name)
@@ -105,7 +109,7 @@ end
 function UIUtils.GetTimeLeftString(timeLeft)
 	local str = TIME_LEFT_STRINGS[timeLeft]
 	assert(str, "Invalid timeLeft: "..tostring(timeLeft))
-	return str
+	return Theme.GetColor(TIME_LEFT_COLOR_KEYS[timeLeft]):ColorText(str)
 end
 
 ---Registers a UI for analytics tracking.
@@ -142,11 +146,7 @@ end
 ---Handles a modified item click from a UI.
 ---@param itemString string The itemString for the item which was clicked on
 function UIUtils.HandleModifiedItemClick(itemString)
-	local link = ItemInfo.GetLink(itemString)
-	if not link then
-		return
-	end
-	Item.HandleModifiedItemClick(link)
+	Item.HandleModifiedItemClick(ItemInfo.GetLink(itemString))
 end
 
 ---Gets the localized description of a sound.
@@ -156,4 +156,17 @@ function UIUtils.GetSoundDescription(soundKey)
 	local description = SOUND_DESCRIPTIONS[soundKey]
 	assert(description)
 	return description
+end
+
+---Configures tab navigation between a set of inputs (in the order provided, looping at the end).
+---@param ... BaseInput The input elements to configure navigation between
+function UIUtils.ConfigureInputTabNavigation(...)
+	local numInputs = select("#", ...)
+	assert(numInputs > 1)
+	for i = 1, numInputs do
+		local prevInput = select((i == 1) and numInputs or (i - 1), ...)
+		local input = select(i, ...)
+		local nextInput = select((i == numInputs) and 1 or (i + 1), ...)
+		input:SetTabElements(prevInput, nextInput)
+	end
 end

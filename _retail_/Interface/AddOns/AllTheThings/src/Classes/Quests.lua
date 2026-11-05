@@ -3,29 +3,41 @@ local app = select(2, ...);
 local L = app.L;
 
 -- App locals
+---@type function,function,function,function,function
 local AssignChildren, GetRelativeField, GetRelativeValue, SearchForField, GetRelativeByFunc =
 	app.AssignChildren, app.GetRelativeField, app.GetRelativeValue, app.SearchForField, app.GetRelativeByFunc;
+---@type function
 local IsRetrieving = app.Modules.RetrievingData.IsRetrieving;
+---@type function
 local Search = app.SearchForObject
 
 -- Global locals
+---@type function,function,function,function,function,function,function,function,function,function,function,function,function,function
 local ipairs, pairs, rawset, rawget, tinsert, math_floor, RETRIEVING_DATA, wipe, select, tonumber,type,unpack,tostring,next
 	= ipairs, pairs, rawset, rawget, tinsert, math.floor, RETRIEVING_DATA, wipe, select, tonumber,type,unpack,tostring,next
+---@type function,function
 local C_QuestLog_GetAllCompletedQuestIDs, C_QuestLog_GetQuestObjectives = C_QuestLog.GetAllCompletedQuestIDs, C_QuestLog.GetQuestObjectives;
 ---@diagnostic disable-next-line: undefined-global
+---@type function
 local GetQuestLogIndexByID = C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID;
+---@type function
 local C_QuestLog_IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
+---@type function
 ---@diagnostic disable-next-line: undefined-global
 local C_QuestLog_ReadyForTurnIn = C_QuestLog.ReadyForTurnIn or IsQuestComplete;
+---@type function
 local C_QuestLog_IsOnQuest = C_QuestLog.IsOnQuest;
-local GetQuestLogRewardInfo =
-	  GetQuestLogRewardInfo;
+---@type function
+local GetQuestLogRewardInfo
+	= GetQuestLogRewardInfo;
 
 -- WoW API Cache
+---@type function
 local GetSpellName = app.WOWAPI.GetSpellName;
+---@type function
 local GetSpellIcon = app.WOWAPI.GetSpellIcon;
+---@type function
 local GetQuestRewardCurrencies = app.WOWAPI.GetQuestRewardCurrencies;
-local IsQuestFlaggedCompletedOnAccount = app.WOWAPI.IsQuestFlaggedCompletedOnAccount;
 
 -- Class locals
 local LastQuestTurnedIn, MostRecentQuestTurnIns;
@@ -41,10 +53,13 @@ local Runner = app.CreateRunner("quests")
 Runner.SetPerFrameDefault(10)
 
 -- Quest Name Lib
+---@type function,function
 local GetTitleForQuestID, GetQuestTimeLeftMinutes;
+---@type function
 local C_QuestLog_GetTitleForQuestID = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo;
 if C_TaskQuest then
 	GetQuestTimeLeftMinutes = C_TaskQuest.GetQuestTimeLeftMinutes;
+	---@type function
 	local C_TaskQuest_GetQuestInfoByQuestID = C_TaskQuest.GetQuestInfoByQuestID;
 	if C_TaskQuest_GetQuestInfoByQuestID then
 		GetTitleForQuestID = function(questID)
@@ -57,12 +72,14 @@ else
 end
 
 -- Load Quest Lib
+---@type function,function,table
 local RequestLoadQuestByID, ResetQuestName, QuestNameFromID;
 local RefreshQuestIDs = {}
 local function QuestAsyncRefreshFunc(t)
 	RefreshQuestIDs[t.questID] = t
 	return true
 end
+---@type function
 local C_QuestLog_RequestLoadQuestByID = C_QuestLog.RequestLoadQuestByID;
 if C_QuestLog_RequestLoadQuestByID and pcall(app.RegisterEvent, app, "QUEST_DATA_LOAD_RESULT") then
 	local QuestsRequested = {};
@@ -317,13 +334,18 @@ local function PrintQuestInfoViaCallback(questID, new)
 	RequestLoadQuestByID(questID, PrintQuestInfoCallback, new)
 end
 local DirtyQuests = {}
-local IsQuestFlaggedCompletedForObject;
 local CACHE = "Quests"
 app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, accountWideData, characterData)
 	if not currentCharacter[CACHE] then currentCharacter[CACHE] = {} end
 	if not accountWideData[CACHE] then accountWideData[CACHE] = {} end
 	if not currentCharacter.PriorQuests then currentCharacter.PriorQuests = {} end
 	if not accountWideData.OneTimeQuests then accountWideData.OneTimeQuests = {} end
+
+	-- Current character collections shouldn't use '2' ever... so clear any 'inaccurate' data
+	local currentQuestsCache = currentCharacter[CACHE]
+	for questID,completion in pairs(currentQuestsCache) do
+		if completion == 2 then currentQuestsCache[questID] = nil; end
+	end
 
 	ATTCharacterData = characterData;
 	OneTimeQuests = accountWideData.OneTimeQuests
@@ -394,11 +416,12 @@ app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, acco
 	})
 end)
 local CacheQuestsByScope, CacheQuestByScope
+local FirstRefresh = true
 if app.AccountWideQuestsDB and next(app.AccountWideQuestsDB) ~= nil then
 	local AccountWide = app.AccountWideQuestsDB
 	local acctQuests = {}
 	local charQuests = {}
-	CacheQuestsByScope = function(quests, flag)
+	CacheQuestsByScope = function(quests, flag, manyQuests)
 		wipe(acctQuests)
 		wipe(charQuests)
 		flag = flag and 1 or nil
@@ -411,7 +434,17 @@ if app.AccountWideQuestsDB and next(app.AccountWideQuestsDB) ~= nil then
 				charQuests[questID] = true
 			end
 		end
-		-- app.PrintDebug("ACCT")
+		if not FirstRefresh and not manyQuests then
+			-- app.PrintDebug("CacheQuestsByScope:Repeat")
+			---@type function
+			local SetThingCollected = app.SetThingCollected
+			for questID in pairs(acctQuests) do
+				SetThingCollected("questID", questID, true, flag)
+			end
+			for questID in pairs(charQuests) do
+				SetThingCollected("questID", questID, false, flag)
+			end
+		end
 		-- app.PrintTable(acctQuests)
 		-- app.PrintDebug("CHAR")
 		-- app.PrintTable(charQuests)
@@ -433,8 +466,17 @@ if app.AccountWideQuestsDB and next(app.AccountWideQuestsDB) ~= nil then
 		end
 	end
 else
-	CacheQuestsByScope = function(quests, flag)
+	CacheQuestsByScope = function(quests, flag, manyQuests)
 		flag = flag and 1 or nil
+		-- first refresh or many Quests is simply caching
+		if not FirstRefresh and not manyQuests then
+			---@type function
+			local SetThingCollected = app.SetThingCollected
+			-- repeat refresh assumes direct collection
+			for questID in pairs(quests) do
+				SetThingCollected("questID", questID, false, flag)
+			end
+		end
 		app.SetBatchCached(CACHE, quests, flag)
 	end
 	CacheQuestByScope = function(questID, flag)
@@ -484,69 +526,80 @@ local CompletedQuests = setmetatable({}, {
 local function IsQuestFlaggedCompleted(questID)
 	return questID and CompletedQuests[questID];
 end
-local IsPartySyncActive = false;
-IsQuestFlaggedCompletedForObject = function(t)
-	local questID = t.questID;
-	if questID then
-		if IsQuestFlaggedCompleted(questID) then return 1; end
-		if not t.repeatable then
-			-- ATT Account cache tracking (may eventually remove)
-			if app.IsAccountTracked("Quests", questID) then return 2 end
-			-- WoW Account tracking
-			if app.Settings.AccountWide.Quests and IsQuestFlaggedCompletedOnAccount(questID) then return 2 end
+local OtherCharacterCompletedQuests = setmetatable({}, {
+	__index = function(t,key)
+		local charquests
+		for _,character in next,ATTCharacterData do
+			charquests = character.Quests
+			if charquests and charquests[key] then
+				t[key] = true
+				return true
+			end
 		end
+		t[key] = false
+		-- app.PrintDebug("AnyCharacterCompletedQuests=false",key)
 	end
-	-- account-mode: any character is viable to complete the quest, so alt quest completion shouldn't count for this quest
-	-- this quest cannot be obtained if any altQuest is completed on this character and not tracking as account mode
-	-- If the quest has an altQuest which was completed on this character and this character is not in Party Sync nor tracking Locked Quests, return shared completed
-	if not app.MODE_DEBUG_OR_ACCOUNT and not IsPartySyncActive and not app.Settings.Collectibles.QuestsLocked and t.altcollected then
-		return 2;
-	end
-end
+})
+local IsPartySyncActive = false;
 local CollectibleAsQuest = function(t)
 	-- consolidated representation of whether a Thing can be collectible via QuestID
-	local questID = t.questID;
-	return
+	local questID = t.questID
 	-- must have a questID associated
-	questID
-	and
-	(
-		-- Quest collectible type is being collected
-		-- TODO: will probably need to split this method into separate types
-		-- and use in separate Quest types...
-		-- but really need a revision of the Variant/Subclass logic to make this
-		-- viable and not chaos like it is becoming
-		app.Settings.Collectibles[t.CollectibleType or "Quests"]
-		and
-		(
+	if not questID then return end
+	-- Quest collectible type is being collected
+	-- TODO: will probably need to split this method into separate types
+	-- and use in separate Quest types...
+	-- but really need a revision of the Variant/Subclass logic to make this
+	-- viable and not chaos like it is becoming
+	local Settings = app.Settings
+	if not Settings.Collectibles[t.CollectibleType or "Quests"] then return end
+	-- must not be repeatable
+	if not t.repeatable then
+		-- collectible by any character
+		if Settings.AccountWide.Quests then return true end
+		-- or not OTQ or is OTQ not yet known to be completed by any character, or is OTQ completed by this character
+		local otq = OneTimeQuests[questID]
+		if not otq or otq == app.GUID then return true end
+	end
+	-- If it is an active quest with an associated item/cost
+	-- TODO: add t.requiredForQuestID
+	return (t.cost or t.itemID) and C_QuestLog_IsOnQuest(questID)	-- sometimes this causes repeatable quests with a cost to show as 'collected' in chat
+end
+
+-- Returns whether a locked quest is actually in a state where it should be considered collectible given possible completion
+local function QuestRemainsCollectibleAsLocked(questID, DisablePartySync)
+	local onetime = OneTimeQuests[questID]
+	local awlocked = AccountWideLockedQuestsCache[questID]
+	-- not one-time quest so it remains collectible if not locked account-wide and not disable party sync or has valid collection state
+	if onetime == nil then
+		return
+			(not awlocked and not DisablePartySync)
+			or
 			(
-				-- must not be repeatable
-				not t.repeatable
-				and
+				-- this character specifically completed it
+				CompletedQuests[questID]
+				or
 				(
 					-- collectible by any character
 					app.Settings.AccountWide.Quests
-					-- or not OTQ or is OTQ not yet known to be completed by any character, or is OTQ completed by this character
-					or (not OneTimeQuests[questID] or OneTimeQuests[questID] == app.GUID)
+					and
+					-- another character completed it
+					OtherCharacterCompletedQuests[questID]
 				)
 			)
-			-- If it is an active quest with an associated item/cost
-			-- TODO: add t.requiredForQuestID
-			or
-			(
-				not t.isWorldQuest
-				and
-				(
-					t.cost
-					or
-					t.itemID
-				)
-				and C_QuestLog_IsOnQuest(questID)	-- sometimes this causes repeatable quests with a cost to show as 'collected' in chat
-			)
-		)
-	)
-end
+	end
 
+	-- incomplete/uncached one-time quest, remains collectible if not locked account-wide and not disable party sync
+	if not onetime then return not awlocked and not DisablePartySync end
+
+	-- onetime collected on a character
+	return
+		-- collectible by any character
+		app.Settings.AccountWide.Quests
+		or
+		-- one-time quest collected as this character
+		onetime == app.GUID
+end
 local function CollectibleAsLocked(t, locked)
 	local questID = t.questID
 	return
@@ -556,32 +609,7 @@ local function CollectibleAsLocked(t, locked)
 	and (locked or t.locked)
 	-- not a repeatable quest
 	and not t.repeatable
-	and
-	(
-		-- Not Locked by a OPA/AW Quest
-		not AccountWideLockedQuestsCache[questID]
-		or
-		(
-			-- one-time and collected on any character
-			OneTimeQuests[questID] ~= false
-			and
-			(
-				-- collectible by any character
-				app.Settings.AccountWide.Quests
-				or
-				-- one-time quest collected as this character
-				OneTimeQuests[questID] == app.GUID
-			)
-		)
-	)
-	and
-	(
-		-- debug/account mode
-		app.MODE_DEBUG_OR_ACCOUNT
-		or
-		-- available in party sync
-		not t.DisablePartySync
-	)
+	and QuestRemainsCollectibleAsLocked(questID, t.DisablePartySync)
 end
 local function CollectibleAsQuestOrAsLocked(t)
 	local locked = t.locked
@@ -683,62 +711,16 @@ end
 local function BuildDiscordQuestInfoTable(id, infoText, questChange, questRef, checks)
 	-- Builds a table to be used in the SetupReportDialog to display text which is copied into Discord for player reports
 	local info = {
-		infoText,
-		questChange..": \""..((questRef and questRef.name) or QuestNameFromID[id] or "???").."\"",
-		OBJREF = questRef,
+		reason=infoText,
+		questChange=questChange,
+		OBJREF=questRef,
 	};
 	if checks then
 		for k,v in pairs(checks) do
-			tinsert(info, k..":"..tostring(v))
+			info["Check-"..k]=v
 		end
 	end
-
-	if C_Covenants then	-- Covenants and Renown
-		local covInfo = "cov:";
-		local covID = C_Covenants.GetActiveCovenantID();
-		if covID and covID > 0 then
-			local covData = C_Covenants.GetCovenantData(covID);
-			if covData then
-				covInfo = covInfo .. covID..":"..covData.name;
-				local covRenown = C_CovenantSanctumUI.GetRenownLevel();
-				if covRenown then
-					covInfo = covInfo .. ":"..covRenown;
-				end
-			else
-				covInfo = covInfo .. "N/A";
-			end
-		else
-			covInfo = covInfo .. "N/A";
-		end
-		tinsert(info, covInfo);
-	end
-	if C_MajorFactions then
-		local MajorFactionIDs, majorFactionInfo, data = C_MajorFactions.GetMajorFactionIDs(10), {}, nil;
-		if MajorFactionIDs then
-			for _,factionID in ipairs(MajorFactionIDs) do
-				tinsert(majorFactionInfo, "|");
-				tinsert(majorFactionInfo, factionID);
-				data = C_MajorFactions.GetMajorFactionData(factionID);
-				if data then
-					tinsert(majorFactionInfo, ":");
-					tinsert(majorFactionInfo, data.name:sub(1,4));
-					tinsert(majorFactionInfo, ":");
-					tinsert(majorFactionInfo, data.renownLevel);
-				end
-			end
-			tinsert(info, "renown:"..app.TableConcat(majorFactionInfo));
-		end
-	end
-
-	if app.GameBuildVersion >= 100000 then	-- Only include this after Dragonflight
-		local acctUnlocks = {
-			IsQuestFlaggedCompleted(72366) and "DF_CA" or "N",	-- Dragonflight Campaign Complete
-			IsQuestFlaggedCompleted(75658) and "DF_ZC" or "N",	-- Dragonflight Zaralek Caverns Complete
-			IsQuestFlaggedCompleted(79573) and "WW_CA" or "N",	-- The War Within Campaign Complete
-		}
-		tinsert(info, "unlocks:"..app.TableConcat(acctUnlocks, nil, nil, "/"))
-	end
-	tinsert(info, "sq:"..GenerateSourceQuestString(questRef or id));
+	info.sq = GenerateSourceQuestString(questRef or id)
 	return info;
 end
 local function SearchForQuestData(questID)
@@ -813,7 +795,7 @@ PrintQuestInfo = function(questID, new)
 
 		-- tack on an 'HQT' tag if ATT thinks this QuestID is a Hidden Quest Trigger
 		-- (sometimes 'real' quests are triggered complete when other 'real' quests are turned in and contribs may consider them HQT if not yet sourced
-		-- so when a quest flagged as HQT is accepted/completed directly, it will be more noticable of being incorrectly sourced
+		-- so when a quest flagged as HQT is accepted/completed directly, it will be more noticeable when it is incorrectly sourced
 		if hqt then
 			text = app:Linkify(text .. " [HQT]", app.Colors.ChatLinkHQT, "search:questID:" .. questID);
 		else
@@ -896,7 +878,7 @@ app.CheckInaccurateQuestInfo = function(questRef, questChange, forceShow)
 				RealQuest = realQuest and true or false,
 			};
 			app.Modules.Contributor.AddReportData(
-				questType,
+				"Quest",
 				id,
 				BuildDiscordQuestInfoTable(id, "inaccurate-quest", questChange, questRef, checks),
 				L.REPORT_INACCURATE_QUEST)
@@ -954,9 +936,8 @@ local RefreshQuestInfo = function(questID)
 		RefreshAllQuestInfo();
 	end
 end
-local FirstRefresh = true
 if C_QuestLog_GetAllCompletedQuestIDs then
-	local MAX = 999999;
+	local MAX = math.huge;
 	local UnflaggedQuests = {}
 	local FlaggedQuests = {}
 	local CompleteQuestSequence = {};
@@ -994,28 +975,38 @@ if C_QuestLog_GetAllCompletedQuestIDs then
 		-- Dual Step tracking method
 		-- app.PrintDebug("DualStep")
 		local Ci, Ni = 1, 1
-		local c, n = CompleteQuestSequence[Ci] or MAX, freshCompletes[Ni] or MAX
-		while c ~= MAX or n ~= MAX do
-			-- same questID, complete and new, no change
+		local completeCount, freshCount = #CompleteQuestSequence, #freshCompletes
+
+		while Ci <= completeCount and Ni <= freshCount do
+			local c = CompleteQuestSequence[Ci]
+			local n = freshCompletes[Ni]
+
 			if c == n then
 				Ci = Ci + 1
 				Ni = Ni + 1
-				c, n = CompleteQuestSequence[Ci] or MAX, freshCompletes[Ni] or MAX
+			elseif c < n then
+				CompletedQuests[c] = nil
+				UnflaggedQuests[c] = true
+				Ci = Ci + 1
 			else
-				if c < n then
-					-- unflagged quest
-					CompletedQuests[c] = nil
-					UnflaggedQuests[c] = true
-					Ci = Ci + 1
-					c = CompleteQuestSequence[Ci] or MAX
-				else
-					-- new completed quest
-					CompletedQuests[n] = true
-					FlaggedQuests[n] = true
-					Ni = Ni + 1
-					n = freshCompletes[Ni] or MAX
-				end
+				CompletedQuests[n] = true
+				FlaggedQuests[n] = true
+				Ni = Ni + 1
 			end
+		end
+
+		while Ci <= completeCount do
+			local c = CompleteQuestSequence[Ci]
+			CompletedQuests[c] = nil
+			UnflaggedQuests[c] = true
+			Ci = Ci + 1
+		end
+
+		while Ni <= freshCount do
+			local n = freshCompletes[Ni]
+			CompletedQuests[n] = true
+			FlaggedQuests[n] = true
+			Ni = Ni + 1
 		end
 		CompleteQuestSequence = freshCompletes
 		-- app.PrintDebugPrior("---")
@@ -1026,10 +1017,10 @@ if C_QuestLog_GetAllCompletedQuestIDs then
 			app.wipearray(DirtyQuests)
 		end
 		if next(FlaggedQuests) then
-			CacheQuestsByScope(FlaggedQuests,1)
+			CacheQuestsByScope(FlaggedQuests,1,manyQuests)
 		end
 		if next(UnflaggedQuests) then
-			CacheQuestsByScope(UnflaggedQuests)
+			CacheQuestsByScope(UnflaggedQuests,false,manyQuests)
 		end
 
 		if manyQuests then
@@ -1070,6 +1061,7 @@ if C_QuestLog_GetAllCompletedQuestIDs then
 		app.CallbackHandlers.DelayedCallback(SyncDirtyQuests, 0.5)
 	end
 
+	-- Setup Retail PriorQuests
 	app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, accountWideData, characterData)
 		-- convert cached quests into the current CompleteQuestSequence so unflagged quests can be properly tracked and reported at startup
 		local priorQuests = currentCharacter.PriorQuests
@@ -1096,7 +1088,7 @@ else	-- no C_QuestLog_GetAllCompletedQuestIDs
 			for i=1,#DirtyQuests do
 				UpdateQuestIDs[DirtyQuests[i]] = true
 			end
-			CacheQuestsByScope(UpdateQuestIDs, 1);
+			CacheQuestsByScope(UpdateQuestIDs, 1, #DirtyQuests < 50);
 		end
 		BatchRefresh = nil
 		if FirstRefresh then
@@ -1106,6 +1098,7 @@ else	-- no C_QuestLog_GetAllCompletedQuestIDs
 			app.CallbackHandlers.DelayedCallback(SyncDirtyQuests, 0.5)
 		end
 	end
+	-- Setup Classic PriorQuests
 	app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, accountWideData, characterData)
 		-- convert cached quests into the current RawQuests so they don't all appear 'dirty' on first refresh
 		local priorQuests = currentCharacter.PriorQuests
@@ -1189,10 +1182,14 @@ local function CheckFollowupQuests(questID)
 	if questID then
 		local nextQuests = SearchForField("nextQuests", questID);
 		if #nextQuests > 0 then
+			local filters = app.Modules.Filter.Filters
+			---@type function,function,function
+			local RecursiveCharacterRequirementsFilter, RecursiveUnobtainableFilter
+				= filters.RecursiveCharacterRequirementsFilter, filters.RecursiveUnobtainableFilter
 			-- should never use CreateQuest since it would mean we have sourceQuests linked to a QuestID which isn't cached
 			local accepted = Search("questID", questID) or app.CreateQuest(questID)
 			for _,bc in pairs(nextQuests) do
-				if bc.collectible and not bc.collected and not bc.locked and app.RecursiveCharacterRequirementsFilter(bc) and app.RecursiveUnobtainableFilter(bc) then
+				if bc.collectible and not bc.collected and not bc.locked and RecursiveCharacterRequirementsFilter(bc) and RecursiveUnobtainableFilter(bc) then
 					Runner.Run(PrintBreadcrumbWarning, accepted, bc)
 				end
 			end
@@ -1573,6 +1570,7 @@ local QuestWithReputationCostCollectibles = setmetatable({}, {
 		return costCollectibles
 	end,
 });
+local QuestBonusReputationFormat = LFG_BONUS_REPUTATION.." %s [%s]"
 app.AddEventHandler("OnSettingsNeedsRefresh", function()
 	-- since the quest costCollectibles depends on Filtering, it needs to be reset when Settings are changed which can change filtering
 	wipe(QuestWithReputationCostCollectibles)
@@ -1588,6 +1586,28 @@ app.AddEventHandler("OnRefreshCollectionsDone", function()
 		CostRunner.Run(CollectibleAsCost, quest)
 	end
 end)
+app.GlobalVariants.AndMaxReputation = {
+	__name = "AndMaxReputation",
+	__condition = function(t)
+		return t.maxReputation
+	end,
+	description = QuestWithReputationDescription,
+	collectibleAsCost = app.CollectibleAsCost,
+	costCollectibles = function(t)
+		return QuestWithReputationCostCollectibles[t]
+	end,
+}
+
+app.GlobalVariants.Combine(
+	app.GlobalVariants.AndLockCriteria,
+	app.GlobalVariants.AndMaxReputation)
+app.GlobalVariants.Combine(
+	app.GlobalVariants.WithAutoName,
+	app.GlobalVariants.AndMaxReputation)
+app.GlobalVariants.Combine(
+	app.GlobalVariants.AndLockCriteriaWithAutoName,
+	app.GlobalVariants.AndMaxReputation)
+
 local createQuest = app.CreateClass("Quest", "questID", {
 	CACHE = function() return CACHE end,
 	AsyncRefreshFunc = function()
@@ -1601,12 +1621,11 @@ local createQuest = app.CreateClass("Quest", "questID", {
 	icon = function(t)
 		-- TODO: need app.GetAutomaticHeaderData to provide icon
 		return app.GetIconFromProviders(t)
-			or (t.isWorldQuest and GetWorldQuestIcon(t))
 			or (t.repeatable and RepeatableQuestIcon)
 			or DefaultQuestIcon;
 	end,
 	repeatable = function(t)
-		return t.isDaily or t.isWeekly or t.isMonthly or t.isYearly or t.isWorldQuest
+		return t.isDaily or t.isWeekly or t.isMonthly or t.isYearly
 	end,
 	model = function(t)
 		if t.providers then
@@ -1650,16 +1669,6 @@ local createQuest = app.CreateClass("Quest", "questID", {
 	saved = function(t)
 		return IsQuestSaved(t.questID);
 	end,
-	timeRemaining = function(t)
-		if t.isWorldQuest then
-			local timeLeft = GetQuestTimeLeftMinutes(t.questID)
-			if timeLeft then
-				return timeLeft * 60
-			end
-		end
-	end,
-
-	-- These are Retail fields that aren't used in Classic... yet?
 	missingSourceQuests = function(t)
 		if t.sourceQuests and #t.sourceQuests > 0 then
 			local includeBreadcrumbs = app.Settings:Get("Thing:QuestsLocked");
@@ -1718,33 +1727,36 @@ local createQuest = app.CreateClass("Quest", "questID", {
 	end,
 	indicatorIcon = GetQuestIndicator,
 	variants = {
+		app.GlobalVariants.AndLockCriteriaWithAutoNameAndMaxReputation,
+		app.GlobalVariants.AndLockCriteriaAndMaxReputation,
+		app.GlobalVariants.WithAutoNameAndMaxReputation,
 		app.GlobalVariants.AndLockCriteriaWithAutoName,
 		app.GlobalVariants.AndLockCriteria,
 		app.GlobalVariants.WithAutoName,
+		app.GlobalVariants.AndMaxReputation,
 	}
 },
-"WithReputation", {
-	description = QuestWithReputationDescription,
-	-- Retail: Quests which have a maxrepuation can be considered a Cost for the respective Faction
-	collectibleAsCost = app.CollectibleAsCost,
-	costCollectibles = function(t)
-		return QuestWithReputationCostCollectibles[t]
+"AsBonusReputation", {
+	RootConstructor = "CreateHQTBonusRep",
+	CollectibleType = function() return "QuestsHidden" end,
+	isHQT = app.ReturnTrue,
+	name = function(t)
+		local parent = rawget(t, "sourceParent") or t.parent
+		local parentName = parent.name
+		if IsRetrieving(parentName) then return end
+
+		local factionID = t.maxReputation[1]
+		local faction = app.SearchForObject("factionID", factionID, "key") or app.CreateFaction(factionID)
+		-- "Bonus Reputation: Faction [SourceName]"
+		local name = QuestBonusReputationFormat:format(faction.name, parentName)
+		t.name = name
+		return name
 	end,
-	variants = {
-		app.GlobalVariants.AndLockCriteriaWithAutoName,
-		app.GlobalVariants.AndLockCriteria,
-		app.GlobalVariants.WithAutoName,
-	}
-}, (function(t) return t.maxReputation; end),
+}, (function(t) return t.type == "hqtbr"; end),
 "AsHQT", {
 	RootConstructor = "CreateHQT",
 	CollectibleType = function() return "QuestsHidden" end,
 	isHQT = app.ReturnTrue,
-	variants = {
-		app.GlobalVariants.AndLockCriteriaWithAutoName,
-		app.GlobalVariants.AndLockCriteria,
-		app.GlobalVariants.WithAutoName,
-	},
 }, (function(t) return t.type == "hqt" end),
 -- Both: Breadcrumbs
 "AsBreadcrumb", {
@@ -1753,21 +1765,21 @@ local createQuest = app.CreateClass("Quest", "questID", {
 	variants = {
 		AndBreadcrumbWithLockCriteria,
 	},
-}, (function(t) return t.isBreadcrumb; end)
--- Both: World Quests (Baked back into Quest for now since multiple types can be WorldQuests)
---[[
-,"AsWorldQuest", {
-	icon = function(t)
-		return app.GetIconFromProviders(t) or GetWorldQuestIcon(t);
-	end,
-	repeatable = function(t)
-		return true;
-	end,
+}, (function(t) return t.isBreadcrumb; end),
+"AsWorldQuest", {
+	collectible = app.ReturnFalse,
+	repeatable = app.ReturnTrue,
 	timeRemaining = function(t)
-		return (GetQuestTimeLeftMinutes(t.questID) or 0) * 60
+		local timeLeft = GetQuestTimeLeftMinutes(t.questID)
+		if timeLeft then
+			return timeLeft * 60
+		end
 	end,
-}, (function(t) return (t.isWorldQuest or IsWorldQuest(t)); end)
---]]
+	trackable = function(t)
+		return C_QuestLog_IsOnQuest(t.questID) or t.timeRemaining
+	end,
+	icon = GetWorldQuestIcon,
+}, function(t) return t.isWorldQuest end
 );
 
 app.CreateQuest = createQuest;
@@ -1820,10 +1832,13 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 	end,
 	RefreshCollectionOnly = true,
 	collectible = function(t)
-		if not t.questID then
-			return false;
+		if app.Settings.Collectibles.Quests and t.questID then
+			if not app.Settings.Collectibles.QuestObjectives then
+				return false;
+			end
+			return C_QuestLog_IsOnQuest(t.questID);
 		end
-		return app.Settings.Collectibles.Quests and C_QuestLog_IsOnQuest(t.questID);
+		return false;
 	end,
 	trackable = function(t)
 		if not t.questID then
@@ -1868,7 +1883,7 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 		end
 	end,
 	objectiveCost = function(t)
-		-- This is only used to calculate how many things are required for an objective when its using a provider.
+		-- This is only used to calculate how many things are required for an objective when it's using a provider.
 		local questID = t.questID;
 		if questID then
 			-- If the player isn't on that quest or has completed it, return.
@@ -2102,7 +2117,7 @@ app.AddEventHandler("OnLoad", function()
 						}
 						AddQuestInfoToTooltip(tooltipInfo, nextq, reference);
 					elseif not reference.DisablePartySync then
-						-- The character wont be able to accept this quest without the help of a lower level character using Party Sync
+						-- The character won't be able to accept this quest without the help of a lower level character using Party Sync
 						tooltipInfo[#tooltipInfo + 1] = {
 							left = L.BREADCRUMB_PARTYSYNC_2,
 							color = app.Colors.LockedWarning,
@@ -2293,7 +2308,7 @@ local CreateNestedQuest = app.ExtendClass("Quest", "QuestNested", "questID", {
 			t.nestedSkipped = true
 			return
 		end
-		-- force collectible for normally un-collectible but trackable (repeatable) Quests to make sure it shows in list if the quest needs to be completed to progess
+		-- force collectible for normally un-collectible but trackable (repeatable) Quests to make sure it shows in list if the quest needs to be completed to progress
 		-- unless a quest is specifically set to be non-collectible directly
 		if t.trackable and rawget(t, "collectible") then
 			return
@@ -2475,7 +2490,7 @@ local function NestSourceQuests(questChainRoot, group)
 					-- Create a Quest Object.
 					sourceQuest = createQuest(sourceQuestID, { ['visible'] = true, ['collectible'] = true });
 				else
-					-- Create a NPC Object.
+					-- Create an NPC Object.
 					sourceQuest = app.CreateNPC(math.abs(sourceQuestID), { ['visible'] = true });
 				end
 
@@ -2653,7 +2668,7 @@ local function BuildSourceQuestChain(group)
 			skipContains = true,
 			SortPriority = 1.0,	-- follow any raw content in group
 			SortType = "Total",
-			-- copy any sourceQuests into the header incase the root is not actually a quest
+			-- copy any sourceQuests into the header in case the root is not actually a quest
 			sourceQuests = group.sourceQuests,
 		});
 		if useNested then
@@ -2697,8 +2712,8 @@ local SuperSpammyWorldQuestDrops = {
 local QuestHarvester = CreateFrame("GameTooltip", "AllTheThingsQuestHarvester", UIParent, "GameTooltipTemplate");
 QuestHarvester.AllTheThingsIgnored = true;
 
-local GetNumQuestLogRewards,HaveQuestRewardData =
-	  GetNumQuestLogRewards,HaveQuestRewardData;
+local GetNumQuestLogRewards, HaveQuestRewardData
+	= GetNumQuestLogRewards, HaveQuestRewardData;
 local function TryPopulateQuestRewards(questObject)
 	-- Will attempt to populate the rewards of the quest object into itself or request itself to be loaded
 	if not questObject then return end
@@ -2865,6 +2880,7 @@ local function TryPopulateQuestRewards(questObject)
 				-- ref: quest 49675/58703
 				if data.e then questObject.e = data.e; end
 				if data.u then questObject.u = data.u; end
+				if data.phase then questObject.phase = data.phase; end
 				datag = data.g
 				if datag and #datag > 0 then
 					-- append sourced things under this quest object
@@ -2946,7 +2962,7 @@ app.GetQuestName = function(questID)
 	return QuestNameFromID[questID];
 end;
 app.IsQuestFlaggedCompleted = IsQuestFlaggedCompleted;
-app.IsQuestFlaggedCompletedForObject = IsQuestFlaggedCompletedForObject;
+app.IsQuestFlaggedCompletedForObject = function() app.print("IsQuestFlaggedCompletedForObject is no longer implemented") end
 app.IsQuestReadyForTurnIn = C_QuestLog_ReadyForTurnIn;
 app.IsQuestSaved = IsQuestSaved;
 end

@@ -37,27 +37,25 @@ BINDING_NAME_ALLTHETHINGS_TOGGLERANDOM = L.TOGGLE_RANDOM
 BINDING_NAME_ALLTHETHINGS_REROLL_RANDOM = L.REROLL_RANDOM
 
 -- Performance Cache
+--- @type function,function,function,function,function,function,function,function,function,function,function,function,function
 local print,rawget,rawset,tostring,ipairs,pairs,tonumber,select,setmetatable,getmetatable,tinsert,type,math_floor,GetTime
 	= print,rawget,rawset,tostring,ipairs,pairs,tonumber,select,setmetatable,getmetatable,tinsert,type,math.floor,GetTime
 
 -- Global WoW API Cache
+--- @type function
 local C_Map_GetMapInfo = C_Map.GetMapInfo;
 
 -- App & Module locals
-local SearchForField, SearchForObject
-	= app.SearchForField, app.SearchForObject
-local IsRetrieving = app.Modules.RetrievingData.IsRetrieving;
-local TryColorizeName = app.TryColorizeName;
-local MergeProperties = app.MergeProperties
-local DESCRIPTION_SEPARATOR = app.DESCRIPTION_SEPARATOR;
-local GetRelativeValue = app.GetRelativeValue
+--- @type function,function,function,function,function,function
+local SearchForField,SearchForObject,IsRetrieving,TryColorizeName,MergeProperties,GetRelativeValue
+	= app.SearchForField, app.SearchForObject,app.Modules.RetrievingData.IsRetrieving,app.TryColorizeName,app.MergeProperties,app.GetRelativeValue
+--- @type function,function
+local GetGroupItemIDWithModID, GroupMatchesParams
+	= app.GetGroupItemIDWithModID, app.GroupMatchesParams
+local DESCRIPTION_SEPARATOR = app.DESCRIPTION_SEPARATOR
 
-local
-CreateObject,
-NestObject,
-MergeObjects,
-NestObjects,
-PriorityNestObjects
+--- @type function,function,function,function,function
+local CreateObject,NestObject,MergeObjects,NestObjects,PriorityNestObjects
 =
 app.__CreateObject,
 app.NestObject,
@@ -65,17 +63,9 @@ app.MergeObjects,
 app.NestObjects,
 app.PriorityNestObjects
 
--- Coroutine Helper Functions
-app.FillRunner = app.CreateRunner("fill");
-
--- Data Lib
-local AllTheThingsAD = {};			-- For account-wide data.
-
-local GetGroupItemIDWithModID, GroupMatchesParams
-	= app.GetGroupItemIDWithModID, app.GroupMatchesParams
-
 do
 local ContainsLimit, ContainsExceeded;
+--- @type function,function
 local GetProgressTextForRow, GetUnobtainableTexture
 app.AddEventHandler("OnLoad", function()
 	GetProgressTextForRow = app.GetProgressTextForRow
@@ -150,7 +140,15 @@ local function GenerateSourcePath(group, l)
 		if l < 1 then
 			return GenerateSourcePath(parent, l + 1);
 		else
-			return GenerateSourcePath(parent, l + 1) .. " > " .. (group.sourceText or group.text or RETRIEVING_DATA);
+			local prefix = GenerateSourcePath(parent, l + 1)
+			local text = group.sourceText or group.text or RETRIEVING_DATA
+			-- secret segments make the whole path secret, which can't be abbreviated later,
+			-- so abbreviate the plain prefix before appending one
+			local issecretvalue = app.WOWAPI.issecretvalue
+			if issecretvalue(text) and not issecretvalue(prefix) then
+				prefix = app.AbbreviateString(prefix)
+			end
+			return prefix .. " > " .. text;
 		end
 	end
 	return group.text or RETRIEVING_DATA;
@@ -162,7 +160,7 @@ local function AddContainsData(group, tooltipInfo)
 	if not thingCheck or (app.ActiveRowReference and thingCheck ~= true) then return end
 
 	local working = group.working
-	-- Sort by the heirarchy of the group if not the raw group of an ATT list
+	-- Sort by the hierarchy of the group if not the raw group of an ATT list
 	if not working and not app.ActiveRowReference then
 		app.Sort(group.g, app.SortDefaults.Hierarchy, true);
 	end
@@ -302,7 +300,7 @@ local function AddContainsData(group, tooltipInfo)
 				end
 			end
 
-			-- If this entry is an Achievement Criteria (whose raw parent is not the Achievement) then show the Achievement
+			-- If this entry is an Achievement Criterion (whose raw parent is not the Achievement) then show the Achievement
 			if entry.criteriaID and entry.achievementID then
 				local rawParent = rawget(entry, "parent");
 				if not rawParent or rawParent.achievementID ~= entry.achievementID then
@@ -392,8 +390,10 @@ local function AddSourceLinesForTooltip(tooltipInfo, paramA, paramB)
 	local showUnsorted = settings:GetTooltipSetting("SourceLocations:Unsorted");
 	local showCompleted = settings:GetTooltipSetting("SourceLocations:Completed");
 	local issecretvalue = app.WOWAPI.issecretvalue
+	local filters = app.Modules.Filter.Filters
+	---@type function,function,function,function
 	local FilterSettings, FilterInGame, FilterCharacter, FirstParent
-		= app.RecursiveGroupRequirementsFilter, app.Modules.Filter.Filters.InGame, app.RecursiveCharacterRequirementsFilter, app.GetRelativeGroup
+		= filters.RecursiveGroupRequirementsFilter, filters.InGame, filters.RecursiveCharacterRequirementsFilter, app.GetRelativeGroup
 	local sourcesToShow
 	-- paramB is the modItemID for itemID searches, so we may have to fallback to the base itemID if nothing sourced for the modItemID
 	-- TODO: Rings from raid showing all difficulties, need fallback matching for items... modItemID, modID, itemID
@@ -422,7 +422,7 @@ local function AddSourceLinesForTooltip(tooltipInfo, paramA, paramB)
 						sourcesToShow[#sourcesToShow + 1] = text..NotCurrentCharacterTexture
 					else
 						-- check if this needs a status icon even though it's being shown
-						right = GetUnobtainableTexture(FirstParent(parent, "e", true) or FirstParent(parent, "u", true) or parent)
+						right = GetUnobtainableTexture(FirstParent(parent, "e", true) or FirstParent(parent, "u", true) or FirstParent(parent, "phase", true) or parent)
 							or (parent.rwp and app.asset("status-prerequisites"))
 						if right then
 							sourcesToShow[#sourcesToShow + 1] = text.." |T" .. right .. ":0|t"
@@ -537,8 +537,10 @@ local function GetSearchResults(method, paramA, paramB, options)
 	if paramB then paramB = tonumber(paramB);
 	else rawlink = paramA; end
 
-	local RecursiveCharacterRequirementsFilter, RecursiveGroupRequirementsFilter
-		= app.RecursiveCharacterRequirementsFilter, app.RecursiveGroupRequirementsFilter
+	local filters = app.Modules.Filter.Filters
+	---@type function,function,function
+	local RecursiveCharacterRequirementsFilter, RecursiveGroupRequirementsFilter, RecursiveUnobtainableFilter
+		= filters.RecursiveCharacterRequirementsFilter, filters.RecursiveGroupRequirementsFilter, filters.RecursiveUnobtainableFilter
 
 	-- Call to the method to search the database.
 	local group, a, b
@@ -570,7 +572,7 @@ local function GetSearchResults(method, paramA, paramB, options)
 				local rank = options and options.Rank
 				if app.MODE_ACCOUNT then
 					for i,j in ipairs(group) do
-						if j.rank == rank and app.RecursiveUnobtainableFilter(j) then
+						if j.rank == rank and RecursiveUnobtainableFilter(j) then
 							if j.mapID or j.parent == nil or j.parent.parent == nil then
 								tinsert(regroup, setmetatable({["g"] = {}}, { __index = j }));
 							else
@@ -580,7 +582,7 @@ local function GetSearchResults(method, paramA, paramB, options)
 					end
 				else
 					for i,j in ipairs(group) do
-						if j.rank == rank and RecursiveCharacterRequirementsFilter(j) and app.RecursiveUnobtainableFilter(j) and RecursiveGroupRequirementsFilter(j) then
+						if j.rank == rank and RecursiveCharacterRequirementsFilter(j) and RecursiveUnobtainableFilter(j) and RecursiveGroupRequirementsFilter(j) then
 							if j.mapID or j.parent == nil or j.parent.parent == nil then
 								tinsert(regroup, setmetatable({["g"] = {}}, { __index = j }));
 							else
@@ -596,13 +598,13 @@ local function GetSearchResults(method, paramA, paramB, options)
 				local regroup = {};
 				if app.MODE_ACCOUNT then
 					for i,j in ipairs(group) do
-						if app.RecursiveUnobtainableFilter(j) then
+						if RecursiveUnobtainableFilter(j) then
 							tinsert(regroup, setmetatable({["g"] = {}}, { __index = j }));
 						end
 					end
 				else
 					for i,j in ipairs(group) do
-						if RecursiveCharacterRequirementsFilter(j) and app.RecursiveUnobtainableFilter(j) and RecursiveGroupRequirementsFilter(j) then
+						if RecursiveCharacterRequirementsFilter(j) and RecursiveUnobtainableFilter(j) and RecursiveGroupRequirementsFilter(j) then
 							tinsert(regroup, setmetatable({["g"] = {}}, { __index = j }));
 						end
 					end
@@ -1047,13 +1049,14 @@ local function BuildSourceParent(group)
 			if isDirectSources then
 				parents[#parents + 1] = CreateObject(thing)
 			elseif isAchievement or GroupMatchesParams(thing, groupKey, keyValue) then
+				--- Ancestor object inspected when building a list of sources for a collectible.
 				---@class ATTTempParentObject
-				---@field key string
-				---@field hash string
-				---@field npcID number
-				---@field creatureID number
-				---@field _keepSource boolean
-				---@field parent ATTTempParentObject
+				---@field key string # Name of the field that identifies the source parent object.
+				---@field hash string # Object hash used to exclude the original group from its source list.
+				---@field npcID number # NPC ID associated with this source parent.
+				---@field creatureID number # Creature ID identifying this source parent.
+				---@field _keepSource boolean # Source-retention flag declared for temporary parent objects.
+				---@field parent ATTTempParentObject # Next ancestor to inspect when searching for a source parent.
 				parent = thing.parent;
 				while parent do
 					-- app.PrintDebug("parent",parent.text,parent.key)
@@ -1163,12 +1166,12 @@ local function BuildSourceParent(group)
 							pRef = CreateObject(pRef, true);
 							parents[#parents + 1] = pRef
 						else
-							pRef = app.CreateNPC(id);
+							pRef = app.CreateItem(id);
 							parents[#parents + 1] = pRef
 						end
 					end
 				end
-				-- Things which are a Item output of one or more Crafting Recipes should show those Recipes as a Source
+				-- Things which are an Item output of one or more Crafting Recipes should show those Recipes as a Source
 				if thing.itemID then
 					local recipes = GetCraftingOutputRecipes(thing)
 					if recipes then
@@ -1223,41 +1226,37 @@ local function BuildSourceParent(group)
 			-- otherwise the visibility can be driven by the nested thing
 			parent.OnSetVisibility = not parent.g and app.AlwaysShowUpdate or nil	-- TODO: filter actual unobtainable sources...
 		end
-		PriorityNestObjects(sourceGroup, parents, nil, app.RecursiveCharacterRequirementsFilter, app.RecursiveGroupRequirementsFilter);
+		PriorityNestObjects(sourceGroup, parents, nil, app.Modules.Filter.Filters.RecursiveCharacterRequirementsFilter, app.Modules.Filter.Filters.RecursiveGroupRequirementsFilter);
 		NestObject(group, sourceGroup, nil, 1);
 	end
 end
 app.AddEventHandler("OnNewPopoutGroup", BuildSourceParent)
 end)();
 
+-- Main Data
+-- Initial Data Loading Events
+-- TODO: with Progressive loading, these cache events might also need to be per-frame spread...
+app.AddEventHandler("OnHiddenDataCached", function(categories)
+	for key,category in pairs(categories) do
+		--print("Found Hidden Category:", key);
+		category.RootCategory = key;
+		-- hidden data fields are only cached when hooked to a Window
+	end
+end)
+app.AddEventHandler("OnDataCached", function(categories, rootData)
+	for key,category in pairs(categories) do
+		--print("Found Category:", key);
+		category.RootCategory = key;
+		NestObject(rootData, category)
+	end
 
-
-do	-- Main Data
-
-do -- Initial Data Loading Events
-	-- TODO: with Progressive loading, these cache events might also need to be per-frame spread...
-	app.AddEventHandler("OnHiddenDataCached", function(categories)
-		for key,category in pairs(categories) do
-			--print("Found Hidden Category:", key);
-			category.RootCategory = key;
-			-- hidden data fields are only cached when hooked to a Window
-		end
-	end)
-	app.AddEventHandler("OnDataCached", function(categories, rootData)
-		for key,category in pairs(categories) do
-			--print("Found Category:", key);
-			category.RootCategory = key;
-			NestObject(rootData, category)
-		end
-
-		-- app.PrintMemoryUsage()
-		-- app.PrintDebug("Begin Cache Prime")
-		app.AssignChildren(rootData);
-		app.CacheFields(rootData);
-		-- app.PrintDebugPrior("Ended Cache Prime")
-		-- app.PrintMemoryUsage()
-	end)
-end
+	-- app.PrintMemoryUsage()
+	-- app.PrintDebug("Begin Cache Prime")
+	app.AssignChildren(rootData);
+	app.CacheFields(rootData);
+	-- app.PrintDebugPrior("Ended Cache Prime")
+	-- app.PrintMemoryUsage()
+end)
 
 function app:GetDatabaseRoot()
 	-- app.PrintMemoryUsage("app:GetDatabaseRoot init")
@@ -1299,7 +1298,7 @@ function app:GetDatabaseRoot()
 		text = L.TITLE,
 		icon = app.asset("logo_32x32"),
 		preview = app.asset("Discord_2_128"),
-		awp = app.IsForever and 16000 or 10000,
+		awp = app.IsForever and 16000 or nil,
 		description = L.DESCRIPTION,
 		font = "GameFontNormalLarge",
 		SortType = "Global",
@@ -1334,31 +1333,6 @@ function app:GetDatabaseRoot()
 	return rootData;
 end
 
-end	-- Dynamic/Main Data
---[[ -- achievement_criteria symlink is obsolete
-local function PrePopulateAchievementSymlinks()
-	local achCache = app.GetRawFieldContainer("achievementID")
-	-- app.PrintDebug("FillAchSym")
-	if achCache then
-		local FillSym = app.FillAchievementCriteriaAsync
-		app.FillRunner.SetPerFrame(500)
-		local Run = app.FillRunner.Run
-		local group
-		for achID,groups in pairs(achCache) do
-			for i=1,#groups do
-				group = groups[i]
-				if group.__type == "Achievement" and not GetRelativeValue(group, "sourceIgnored") then
-					-- app.PrintDebug("FillAchSym",group.hash)
-					Run(FillSym, group)
-				end
-			end
-		end
-		app.FillRunner.SetPerFrame(25)
-	end
-	-- app.PrintDebug("Done:FillAchSym")
-end
-app.AddEventHandlerOnce("OnRefreshCollectionsDone", PrePopulateAchievementSymlinks)--]]
-
 app.AddEventHandler("OnReady", function()
 	-- warning about debug logging in case it sneaks in we can realize quicker
 	app.PrintDebug("NOTE: ATT debug prints enabled!")
@@ -1367,7 +1341,7 @@ end);
 -- Startup Event
 app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	-- Old Saved Variables
-	AllTheThingsAD = app.LocalizeGlobalIfAllowed("AllTheThingsAD", true);	-- For account-wide data.
+	local AllTheThingsAD = app.LocalizeGlobalIfAllowed("AllTheThingsAD", true);	-- For account-wide data.
 
 	-- Cache the Localized Category Data
 	AllTheThingsAD.LocalizedCategoryNames = setmetatable(AllTheThingsAD.LocalizedCategoryNames or {}, { __index = app.CategoryNames });
@@ -1388,8 +1362,8 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 		characterData[app.GUID] = currentCharacter;
 	end
 	currentCharacter.build = app.GameBuildVersion;
-	local name, realm = UnitName("player");
-	if not realm then realm = GetRealmName(); end
+	local name = GetUnitName("player");
+	local realm = GetRealmName();
 	if name then currentCharacter.name = name; end
 	if realm then currentCharacter.realm = realm; end
 	if app.Me then currentCharacter.text = app.Me; end
@@ -1400,33 +1374,16 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	if app.RaceIndex then currentCharacter.raceID = app.RaceIndex; end
 	if app.Class then currentCharacter.class = app.Class; end
 	if app.Race then currentCharacter.race = app.Race; end
-	if not currentCharacter.Achievements then currentCharacter.Achievements = {}; end
 	if not currentCharacter.ActiveSkills then currentCharacter.ActiveSkills = {}; end
 	if not currentCharacter.CustomCollects then currentCharacter.CustomCollects = {}; end
-	if not currentCharacter.Quests then currentCharacter.Quests = {}; end
 	if not currentCharacter.Professions then currentCharacter.Professions = {}; end
 	app.CurrentCharacter = currentCharacter;
 	app.AddEventHandler("OnPlayerLevelUp", function()
 		currentCharacter.lvl = app.Level;
 	end);
 
-	-- Current character collections shouldn't use '2' ever... so clear any 'inaccurate' data
-	local currentQuestsCache = currentCharacter.Quests;
-	for questID,completion in pairs(currentQuestsCache) do
-		if completion == 2 then currentQuestsCache[questID] = nil; end
-	end
-
 	-- Account Wide Data Storage
 	local accountWideData = app.LocalizeGlobalIfAllowed("ATTAccountWideData", true);
-	if not accountWideData.Achievements then accountWideData.Achievements = {}; end
-	if not accountWideData.BattlePets then accountWideData.BattlePets = {}; end
-	if not accountWideData.Exploration then accountWideData.Exploration = {}; end
-	if not accountWideData.HeirloomRanks then accountWideData.HeirloomRanks = {}; end
-	if not accountWideData.Quests then accountWideData.Quests = {}; end
-	if not accountWideData.Spells then accountWideData.Spells = {}; end
-	if not accountWideData.Titles then accountWideData.Titles = {}; end
-	if not accountWideData.Transmog then accountWideData.Transmog = {}; end
-	if not accountWideData.OneTimeQuests then accountWideData.OneTimeQuests = {}; end
 
 	-- Notify Event Handlers that Saved Variable Data is available.
 	app.HandleEvent("OnSavedVariablesAvailable", currentCharacter, accountWideData, characterData);
@@ -1439,91 +1396,93 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	accountWideData.CommonItems = nil
 
 	-- Clean up other matching Characters with identical Name-Realm but differing GUID
-	local myGUID = app.GUID;
-	local myName, myRealm = currentCharacter.name, currentCharacter.realm;
-	local myRegex = "%|cff[A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9]"..myName.."%-"..myRealm.."%|r";
-	local otherName, otherRealm, otherText;
-	local toClean;
-	for guid,character in pairs(characterData) do
-		-- simple check on name/realm first
-		otherName = character.name;
-		otherRealm = character.realm;
-		otherText = character.text;
-		if guid ~= myGUID then
-			if otherName == myName and otherRealm == myRealm then
-				if toClean then tinsert(toClean, guid)
-				else toClean = { guid }; end
-			elseif otherText and otherText:match(myRegex) then
-				if toClean then tinsert(toClean, guid)
-				else toClean = { guid }; end
+	app.AddEventHandler("OnLoad", function()
+		local myGUID = app.GUID;
+		local myName, myRealm = currentCharacter.name, currentCharacter.realm;
+		local myRegex = "%|cff[A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9]"..myName.."%-"..myRealm.."%|r";
+		local otherName, otherRealm, otherText;
+		local toClean;
+		for guid,character in pairs(characterData) do
+			-- simple check on name/realm first
+			otherName = character.name;
+			otherRealm = character.realm;
+			otherText = character.text;
+			if guid ~= myGUID then
+				if otherName == myName and otherRealm == myRealm then
+					if toClean then toClean[#toClean+1] = guid
+					else toClean = { guid } end
+				elseif otherText and otherText:match(myRegex) then
+					if toClean then toClean[#toClean+1] = guid
+					else toClean = { guid } end
+				end
 			end
 		end
-	end
-	if toClean then
-		local copyTables = { "Buildings","GarrisonBuildings","Factions","FlightPaths" };
-		local cleanCharacterFunc = function(guid)
-			-- copy the set of QuestIDs from the duplicate character (to persist repeatable Quests collection)
-			local character = characterData[guid];
-			for _,tableName in ipairs(copyTables) do
-				local copyTable = character[tableName];
-				if copyTable then
-					-- app.PrintDebug("Copying Dupe",tableName)
-					local currentTable = currentCharacter[tableName];
-					if not currentTable then
-						-- old/restored character missing copied data
-						currentTable = {}
-						currentCharacter[tableName] = currentTable
-					end
-					for ID,complete in pairs(copyTable) do
-						-- app.PrintDebug("Check",ID,complete,"?",currentTable[ID])
-						if complete and not currentTable[ID] then
-							-- app.PrintDebug("Copied Completed",ID)
-							currentTable[ID] = complete;
+		if toClean then
+			local copyTables = { "Buildings","GarrisonBuildings","FlightPaths" };
+			local cleanCharacterFunc = function(guid)
+				-- copy the set of IDs from the duplicate character which are not easily refreshed
+				local character = characterData[guid];
+				for _,tableName in ipairs(copyTables) do
+					local copyTable = character[tableName];
+					if copyTable then
+						-- app.PrintDebug("Copying Dupe",tableName)
+						local currentTable = currentCharacter[tableName];
+						if not currentTable then
+							-- old/restored character missing copied data
+							currentTable = {}
+							currentCharacter[tableName] = currentTable
+						end
+						for ID,complete in pairs(copyTable) do
+							-- app.PrintDebug("Check",ID,complete,"?",currentTable[ID])
+							if complete and not currentTable[ID] then
+								-- app.PrintDebug("Copied Completed",ID)
+								currentTable[ID] = complete;
+							end
 						end
 					end
 				end
+				-- Remove the actual dupe data afterwards
+				-- move to a backup table temporarily in case anyone reports weird issues, we could potentially resolve them?
+				local backups = accountWideData._CharacterBackups;
+				if not backups then
+					backups = {};
+					accountWideData._CharacterBackups = backups;
+				end
+				backups[guid] = character;
+				characterData[guid] = nil;
+				local count = 0
+				for guid,char in pairs(backups) do
+					count = count + 1
+				end
+				app.print("Removed & Backed up Duplicate Data of Current Character:",character.text,guid,"[You have",count,"total character backups]")
+				app.print("Use '/att remove-deleted-character-backups help' for more info")
 			end
-			-- Remove the actual dupe data afterwards
-			-- move to a backup table temporarily in case anyone reports weird issues, we could potentially resolve them?
-			local backups = accountWideData._CharacterBackups;
-			if not backups then
-				backups = {};
-				accountWideData._CharacterBackups = backups;
+			for _,guid in ipairs(toClean) do
+				app.FunctionRunner.Run(cleanCharacterFunc, guid);
 			end
-			backups[guid] = character;
-			characterData[guid] = nil;
-			local count = 0
-			for guid,char in pairs(backups) do
-				count = count + 1
-			end
-			app.print("Removed & Backed up Duplicate Data of Current Character:",character.text,guid,"[You have",count,"total character backups]")
-			app.print("Use '/att remove-deleted-character-backups help' for more info")
 		end
-		for _,guid in ipairs(toClean) do
-			app.FunctionRunner.Run(cleanCharacterFunc, guid);
-		end
-	end
 
-	-- Allows removing the character backups that ATT automatically creates for duplicated characters which are replaced by new ones
-	app.ChatCommands.Add("remove-deleted-character-backups", function(args)
-		local backups = 0
-		for guid,char in pairs(accountWideData._CharacterBackups or app.EmptyTable) do
-			backups = backups + 1
-		end
-		accountWideData._CharacterBackups = nil
-		app.print("Cleaned up",backups,"character backups!")
-		return true
-	end, {
-		"Usage : /att remove-deleted-character-backups",
-		"Allows permanently removing all deleted character backup data",
-		"-- ATT removes and cleans out character-specific cached data which is stored by a character with the same Name-Realm as the logged-in character but a different character GUID. If you find yourself creating and deleting a lot of repeated characters, this will clean up those characters' data backups",
-	})
+		-- Allows removing the character backups that ATT automatically creates for duplicated characters which are replaced by new ones
+		app.ChatCommands.Add("remove-deleted-character-backups", function(args)
+			local backups = 0
+			for guid,char in pairs(accountWideData._CharacterBackups or app.EmptyTable) do
+				backups = backups + 1
+			end
+			accountWideData._CharacterBackups = nil
+			app.print("Cleaned up",backups,"character backups!")
+			return true
+		end, {
+			"Usage : /att remove-deleted-character-backups",
+			"Allows permanently removing all deleted character backup data",
+			"-- ATT removes and cleans out character-specific cached data which is stored by a character with the same Name-Realm as the logged-in character but a different character GUID. If you find yourself creating and deleting a lot of repeated characters, this will clean up those characters' data backups",
+		})
+	end)
 
 	-- Initialize Settings
 	app.Settings:Initialize();
 
 	-- Event handlers which need Saved Variable data which is added by OnSavedVariablesAvailable handlers into saved variables
-	app.HandleEvent("OnAfterSavedVariablesAvailable", currentCharacter, accountWideData);
+	app.HandleEvent("OnAfterSavedVariablesAvailable", currentCharacter, accountWideData, characterData);
 
 	-- Determine the load style for ATT data
 	if AllTheThingsSavedVariables.LoadStyle == 1 then
@@ -1557,4 +1516,10 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	app.HandleEvent("OnDataCached", AllCategories, app:GetDatabaseRoot())
 	AllHiddenCategories = nil
 	AllCategories = nil
+
+	-- TEMP
+	-- Talebound fallback since we skip loading the entire file due to having no way to detect within the file itself
+	if not app.CreateDecor then
+		app.CreateDecor = app.ExtendClass("Item", "Decor", "decorID", {});
+	end
 end)

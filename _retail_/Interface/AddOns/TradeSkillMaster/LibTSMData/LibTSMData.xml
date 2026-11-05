@@ -15,8 +15,10 @@
     <Script file="Item\NonDisenchantable.lua" />
     <Script file="Item\VendorSell.lua" />
 
+    <Script file="Profession\CraftingStat.lua" />
     <Script file="Profession\Enchant.lua" />
     <Script file="Profession\Engineering.lua" />
     <Script file="Profession\OptionalMat.lua" />
+    <Script file="Profession\Professions.lua" />
     <Script file="Profession\Salvage.lua" />
 </Ui>

@@ -20,6 +20,7 @@ function addonTable.Display.HealthTextMixin:PostInit()
     self.abbreviateData = significantFiguresCaches[self.details.significantFigures]
   end
 
+  self.abbreviateAbsolute = self.details.abbreviate and AbbreviateNumbers or BreakUpLargeNumbers
   if self.details.showPercentSymbol then
     self.percentTail = "%"
   else
@@ -32,8 +33,10 @@ end
 function addonTable.Display.HealthTextMixin:SetUnit(unit)
   self.unit = unit
   if self.unit then
-    self:RegisterUnitEvent("UNIT_HEALTH", self.unit)
-    self:UpdateText()
+    self:UpdateText(addonTable.Cache:Get(self.unit, "health"))
+    addonTable.Cache:RegisterCallback(self.unit, "health", function(state)
+      self:UpdateText(state)
+    end)
   else
     self:UnregisterAllEvents()
   end
@@ -43,42 +46,32 @@ function addonTable.Display.HealthTextMixin:Strip()
   self:UnregisterAllEvents()
   self.abbreviateData = nil
   self.abbreviateCallback = nil
+  self.abbreviateAbsolute = nil
   self.percentTail = nil
   self.formatMultiple = nil
   self.PostInit = nil
   self.text:SetAlpha(1)
 end
 
-function addonTable.Display.HealthTextMixin:OnEvent()
-  self:UpdateText()
-end
-
-function addonTable.Display.HealthTextMixin:UpdateText()
-  if UnitIsDeadOrGhost(self.unit) then
-    self.text:SetText("0")
-    if self.hideAuto then
-      self.text:SetAlpha(0)
-    end
+function addonTable.Display.HealthTextMixin:UpdateText(state)
+  local values = {
+    percentage = "",
+    absolute = self.abbreviateAbsolute(state.absolute),
+  }
+  local types = self.details.displayTypes
+  local value = state.percent
+  if self.abbreviateData then
+    values.percentage = AbbreviateNumbers(value, self.abbreviateData) .. self.percentTail
   else
-    local values = {
-      percentage = "",
-      absolute = AbbreviateNumbers(UnitHealth(self.unit)),
-    }
-    local types = self.details.displayTypes
-    local value = UnitHealthPercent(self.unit, true, CurveConstants.ScaleTo100)
-    if self.abbreviateData then
-      values.percentage = AbbreviateNumbers(value, self.abbreviateData) .. self.percentTail
-    else
-      values.percentage = C_StringUtil.RoundToNearestString(value) .. self.percentTail
-    end
-    if #types == 2 then
-      self.text:SetFormattedText(self.formatMultiple, values[types[1]], values[types[2]])
-    elseif #types == 1 then
-      self.text:SetFormattedText("%s", values[types[1]])
-    end
+    values.percentage = C_StringUtil.RoundToNearestString(value) .. self.percentTail
+  end
+  if #types == 2 then
+    self.text:SetFormattedText(self.formatMultiple, values[types[1]], values[types[2]])
+  elseif #types == 1 then
+    self.text:SetFormattedText("%s", values[types[1]])
+  end
 
-    if self.hideAuto then
-      self.text:SetAlpha(UnitHealthPercent(self.unit, true, curve))
-    end
+  if self.hideAuto then
+    self.text:SetAlpha(state.markerAlpha)
   end
 end

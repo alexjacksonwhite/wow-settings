@@ -1,42 +1,43 @@
 local addonName, DF = ...
 
--- ============================================================
--- TEXT DESIGNER — DATA SOURCE
--- Abstraction layer between the Resolver and the underlying
--- data (real unit-frame state OR synthetic mock values).
--- Both factories return an object implementing the same getter
--- interface, so the Resolver is phase-agnostic.
--- ============================================================
+
+
+
+
+
+
+
 
 DF.TextDesigner = DF.TextDesigner or {}
 local DataSource = {}
 DF.TextDesigner.DataSource = DataSource
 
-local MS = nil  -- resolved lazily; MidnightSafe loads before Resolver but file load order is TextDesigner→MidnightSafe→DataSource
+local MS = nil
 
 local function getMS()
     if not MS then MS = DF.TextDesigner.MidnightSafe end
     return MS
 end
 
--- ============================================================
--- MOCK DATA — synthetic values for the preview
---
--- The unit is alive, connected, in-range, with a slight max-HP debuff,
--- a small absorb + heal absorb, and some threat. This exercises
--- as many content types as possible in a single static state.
---
--- Content types that INTENTIONALLY render empty in this baseline:
---   - status_text  (the unit is alive + connected — no status to show)
---   - range_text   (in range — no "OOR" prefix)
---   - custom_static (defaults to empty user-supplied text)
---
--- For full state coverage, see /df test (whole-frame multi-state preview).
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local MOCK_DATA = {
-    -- Identity
+
     name             = "Danders",
+    surname          = "Frames",
     classToken       = "SHAMAN",
     classLocalized   = "Shaman",
     level            = 80,
@@ -44,51 +45,52 @@ local MOCK_DATA = {
     raceLocalized    = "Draenei",
     faction          = "Alliance",
     groupNumber      = 2,
-    -- Health (slight max-reduction added)
+
     hpCurrent        = 287456,
     hpMax            = 471140,
     hpPercent        = 61,
     hpDeficit        = 183684,
-    hpMaxReductionPct = 0.05,  -- 5% reduction → -5%
-    -- Power
+    hpMaxReductionPct = 0.05,
+
     powerCurrent     = 154000,
     powerMax         = 278460,
     powerPercent     = 55,
     powerDeficit     = 124460,
     powerTypeToken   = "MANA",
     powerTypeString  = "Mana",
-    -- Shields & Heals (absorb + heal_absorb)
+
     absorbAmount     = 25000,
     healAbsorbAmount = 5000,
     incomingHealTotal = 12000,
     incomingHealFromPlayer = 8000,
-    -- Status / Threat / Range (still alive/connected/in-range — those types are "" by design)
+
     isDead           = false,
     isGhost          = false,
     isConnected      = true,
     isFeignDeath     = false,
-    aggroFlag        = 2,        -- "++"
-    threatPercent    = 75,       -- "75%"
+    aggroFlag        = 2,
+    threatPercent    = 75,
     isInRange        = true,
 }
 
--- ============================================================
--- MOCK FACTORY
--- Returns a source that reads from MOCK_DATA. Used for the preview.
--- ============================================================
 
-local mockSourceInstance  -- singleton — mock data is shared
+
+
+
+
+local mockSourceInstance
 
 local MockSource = {}
 MockSource.__index = MockSource
 
--- Marks the single preview mock unit (NOT the per-frame test source). The
--- status_text resolver uses this to show a sample status in the preview even
--- though the mock unit is "alive", so the element is visible/stylable. Test
--- frames must NOT set this — they show real per-unit status (no overlap).
+
+
+
+
 function MockSource:_isPreviewSample() return true end
 
 function MockSource:GetName() return MOCK_DATA.name end
+function MockSource:GetNameParts() return MOCK_DATA.name, MOCK_DATA.surname end
 function MockSource:GetClassToken() return MOCK_DATA.classToken end
 function MockSource:GetClassLocalized() return MOCK_DATA.classLocalized end
 function MockSource:GetLevel() return MOCK_DATA.level end
@@ -127,15 +129,15 @@ function DataSource.Mock()
     return mockSourceInstance
 end
 
-DataSource.MOCK_DATA = MOCK_DATA  -- expose so Preview can read it for chrome rendering
+DataSource.MOCK_DATA = MOCK_DATA
 
--- ============================================================
--- LIVE FACTORY
--- Returns a source bound to a real DF frame.unit. Reads from
--- cached frame state where available, falls back to direct API.
--- Note: this is fully implemented now so Phase C plugs in cleanly,
--- but isn't yet consumed by the preview pipeline.
--- ============================================================
+
+
+
+
+
+
+
 
 local LiveSource = {}
 LiveSource.__index = LiveSource
@@ -145,25 +147,31 @@ function LiveSource:GetName()
     return UnitName(self.unit) or ""
 end
 
+
+
+function LiveSource:GetNameParts()
+    return UnitName(self.unit)
+end
+
 function LiveSource:GetClassToken()
     local _, token = UnitClass(self.unit)
-    -- ☠ SECRET class token (boss/hostile units on 12.1): both consumers index
-    -- RAID_CLASS_COLORS with the return, which throws on a secret — and a
-    -- secret is truthy, so the "or WARRIOR" fallback would pass it through.
-    -- nil is the contract for "no class colour": both call sites (Render.lua's
-    -- updateOne, Resolver.lua's per-item colour) skip the override on nil and
-    -- keep the element's configured colour.
+
+
+
+
+
+
     if issecretvalue and issecretvalue(token) then return nil end
-    return token or "WARRIOR"  -- fallback so RAID_CLASS_COLORS lookup never returns nil
+    return token or "WARRIOR"
 end
 
 function LiveSource:GetClassLocalized()
     local localized = UnitClass(self.unit)
-    -- Secret class string: return verbatim; the `~= ""` below would throw on it.
+
     if getMS().IsSecret(localized) then return localized end
     if localized and localized ~= "" then return localized end
-    -- Match GetClassToken's "WARRIOR" fallback so downstream gets
-    -- consistent class info even on missing unit data.
+
+
     return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE.WARRIOR) or "Warrior"
 end
 
@@ -237,8 +245,8 @@ function LiveSource:GetPowerDeficit()
     return nil
 end
 
--- "RUNIC_POWER" -> "Runic Power", "FOCUS" -> "Focus". Used as a guaranteed
--- fallback so we never leak a raw token like "POWER_TYPE_FOCUS" to the display.
+
+
 local function prettyPowerToken(token)
     local parts = {}
     for word in token:gmatch("[^_]+") do
@@ -250,11 +258,11 @@ end
 function LiveSource:GetPowerTypeString()
     local _, token = UnitPowerType(self.unit)
     if not token then return "" end
-    -- WoW exposes localized power-type names as BARE-token global strings
-    -- (FOCUS = "Focus", MANA = "Mana", RUNIC_POWER = "Runic Power"). The old
-    -- "POWER_TYPE_"..token lookup hit no such global and leaked the raw key
-    -- ("POWER_TYPE_FOCUS"). Prefer the localized global; fall back to a
-    -- title-cased token if it's missing.
+
+
+
+
+
     local name = _G[token]
     if type(name) == "string" and name ~= "" then
         return name
@@ -271,11 +279,11 @@ function LiveSource:GetHealAbsorbAmount()
 end
 
 function LiveSource:GetIncomingHealTotal()
-    -- Prefer the value stashed by UpdateHealPrediction. It may be a SECRET
-    -- number on Midnight, so test IsSecret BEFORE the `~= nil` comparison —
-    -- comparing a secret with ~= throws "execution tainted" (same class as
-    -- the dfInRange guard in Range.lua). A secret value is, by definition,
-    -- present, so the IsSecret branch short-circuits the nil check.
+
+
+
+
+
     if self.frame then
         local v = self.frame.dfTotalHeals
         if getMS().IsSecret(v) then return v end
@@ -310,8 +318,8 @@ function LiveSource:IsFeignDeath()
 end
 
 function LiveSource:GetAggroFlag()
-    -- Prefer the value stashed by UpdateHighlights (Features/Highlights.lua)
-    -- so we don't call UnitThreatSituation a second time per refresh.
+
+
     if self.frame and self.frame.dfThreatStatus ~= nil then
         return self.frame.dfThreatStatus
     end
@@ -319,37 +327,37 @@ function LiveSource:GetAggroFlag()
 end
 
 function LiveSource:GetThreatPercent()
-    -- This unit's scaled threat % against its current target (e.g. a raid
-    -- member's threat on the boss). The old ("player", unit) form measured the
-    -- PLAYER's threat against this unit, which is always nil on friendly frames.
+
+
+
     local _, _, pct = UnitDetailedThreatSituation(self.unit, self.unit .. "target")
     return pct
 end
 
 function LiveSource:IsInRange()
-    -- frame.dfInRange is populated by the Range module. May be secret —
-    -- guard via MidnightSafe.
+
+
     if self.frame and self.frame.dfInRange ~= nil then
         return getMS().SafeBoolean(self.frame.dfInRange, true)
     end
-    -- Fallback: direct API call (also potentially secret)
+
     return getMS().SafeBoolean(UnitInRange(self.unit), true)
 end
 
--- Cached per frame. This wrapper carries nothing but the frame and its unit, and every
--- LiveSource method is a pure read -- none of them write to self -- so a fresh table
--- plus setmetatable on each call was pure churn. It ran once per frame per Text
--- Designer update and accounted for 100% of DataSource.Live's allocation (520 KB in a
--- boss trace). The instance never outlives the update either: Render:UpdateFrame only
--- calls methods on it and never stores it.
---
--- Both fields are re-stamped every call, so a retargeted or recycled frame still gets
--- the correct unit rather than a stale one.
+
+
+
+
+
+
+
+
+
 function DataSource.Live(frame)
     local instance = frame and frame._tdLiveSource
     if not instance then
         instance = setmetatable({}, LiveSource)
-        -- No frame means nothing to hang the cache off; fall back to a one-off.
+
         if frame then frame._tdLiveSource = instance end
     end
     instance.frame = frame
@@ -357,22 +365,22 @@ function DataSource.Live(frame)
     return instance
 end
 
--- ============================================================
--- TEST FACTORY
--- Reads per-unit simulated data (DF:GetTestUnitData) so TD text renders on
--- /df test frames with values that vary per frame. Crucially, status text and
--- range text come from each unit's own test data, so "Dead" / "OOR" only show
--- on the units actually simulated in those states (no overlapping text).
--- ============================================================
+
+
+
+
+
+
+
 
 local TestSource = {}
 TestSource.__index = TestSource
 
 local function tdata(self) return self.data or {} end
 
--- Health as 0-1. While the "Animate Health" test demo is running, the bar
--- follows frame.testAnimatedHealth — use it so TD health text tracks the
--- animation. Otherwise fall back to the static simulated value.
+
+
+
 local function animHP01(self)
     local f = self.frame
     if f and f.testAnimatedHealth ~= nil and DF.TestData and DF.TestData.animationTimer then
@@ -382,6 +390,11 @@ local function animHP01(self)
 end
 
 function TestSource:GetName() return tdata(self).name or "" end
+
+local TEST_SURNAMES = { "Ashford", "Brightwood", "Coldwater", "Duskwalker", "Everhart" }
+function TestSource:GetNameParts()
+    return tdata(self).name or "", TEST_SURNAMES[((self.index or 0) % #TEST_SURNAMES) + 1]
+end
 function TestSource:GetClassToken() return tdata(self).class end
 function TestSource:GetClassLocalized()
     local c = tdata(self).class
@@ -428,13 +441,13 @@ function TestSource:GetIncomingHealTotal()
 end
 function TestSource:GetIncomingHealFromPlayer() return self:GetIncomingHealTotal() end
 
--- Status comes straight from this unit's simulated state. Test data only sets
--- status = "Dead" (on a few indices); offline/feign/ghost aren't simulated.
+
+
 function TestSource:IsDead() return tdata(self).status == "Dead" end
 function TestSource:IsGhost() return tdata(self).status == "Ghost" end
 function TestSource:IsConnected() return tdata(self).status ~= "Offline" end
 function TestSource:IsFeignDeath() return tdata(self).status == "FD" end
-function TestSource:GetAggroFlag() return 0 end          -- threat not simulated in test
+function TestSource:GetAggroFlag() return 0 end
 function TestSource:GetThreatPercent() return nil end
 function TestSource:IsInRange() return not tdata(self).outOfRange end
 

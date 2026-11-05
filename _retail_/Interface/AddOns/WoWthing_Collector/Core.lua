@@ -15,7 +15,7 @@ local ModulePrototype = {
 }
 Addon:SetDefaultModulePrototype(ModulePrototype)
 
-local mfloor = math.floor
+local mceil, mfloor = math.ceil, math.floor
 local CT_After = C_Timer.After
 local CTI_GetHyperlink = C_TooltipInfo.GetHyperlink
 
@@ -60,8 +60,9 @@ function Addon:OnInitialize()
     self.workloads = {}
 
     self.regionName = GetCurrentRegion()
+    self.charFaction = select(1, UnitFactionGroup('player'))
     self.charName = UnitGUID('player')
-    self.charClassID = select(3, UnitClass("player"))
+    self.charClassID = select(3, UnitClass('player'))
 
     -- Set up character data table
     self.charData = WWTCSaved.chars[self.charName] or {}
@@ -229,8 +230,16 @@ function Addon:PLAYER_MONEY()
 end
 
 -- Utils
-function Addon:Round(n)
-    return mfloor(n + 0.5)
+function Addon:Round(num)
+    return mfloor(num + 0.5)
+end
+
+function Addon:RoundToNearest(num, n)
+    return mfloor((num / n) + 0.5) * n
+end
+
+function Addon:RoundUpToNearest(num, n)
+    return mceil(num / n) * n
 end
 
 function Addon:TableKeys(tbl)

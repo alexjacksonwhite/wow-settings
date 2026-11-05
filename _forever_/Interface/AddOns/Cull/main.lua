@@ -2,6 +2,19 @@
 local ADDON_NAME = ...
 CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 
+-- Every chat line Cull prints goes through here so they all start with "[Cull]".
+-- With a color the whole line takes it; without one only the prefix is tinted.
+local PREFIX = "[Cull] "
+local PREFIX_COLOR = "|cff33ff99"
+
+function CullPrint(message, color)
+  if color then
+    print(color .. PREFIX .. message .. "|r")
+  else
+    print(PREFIX_COLOR .. PREFIX .. "|r" .. message)
+  end
+end
+
 -- ============
 -- Frame lists Cull hides
 -- ============
@@ -503,20 +516,40 @@ local function HideDefaultXPBar()
   HideStatusTrackingContainer("SecondaryStatusTrackingBarContainer")
 end
 
--- Health-only player frame dimensions (default: 19px bar, 31px mask, mask offset +6)
-local HEALTH_ONLY_BAR_HEIGHT = 32
-local HEALTH_ONLY_MASK_HEIGHT = 50
+-- Health-only player frame: the bar spans from its own top edge down to just past the mana bar.
+local HEALTH_ONLY_OVERSHOOT = 2
+local HEALTH_ONLY_MASK_EXTRA_HEIGHT = 18
 local HEALTH_ONLY_MASK_TOP_OFFSET = 10
 
 -- Solid backdrop painted under the health fill to hide the chrome's baked-in
 -- health/mana divider line when health depletes. Uses the same rounded atlas
 -- as the fill so it matches the bar's corner shape.
-local HEALTH_BACKDROP_ATLAS        = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health"
+local HEALTH_BAR_ATLAS             = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health"
 local HEALTH_BACKDROP_COLOR        = { 0, 0, 0, 1 }
 local HEALTH_BACKDROP_INSET_LEFT   = -0.25
 local HEALTH_BACKDROP_INSET_RIGHT  = 0.0
 local HEALTH_BACKDROP_INSET_TOP    = 0.0
 local HEALTH_BACKDROP_INSET_BOTTOM = 1.5
+
+-- The health fill keeps a stale size after the load-time resize on some clients; a later height change refreshes it.
+local HEALTH_REFRESH_DELAY = 0.5
+local HEALTH_REFRESH_NUDGE = 1
+
+local function RefreshHealthFill(bar, height)
+  if bar.__cullRefreshPending then return end
+  bar.__cullRefreshPending = true
+  C_Timer.After(HEALTH_REFRESH_DELAY, function()
+    if InCombatLockdown() then
+      bar.__cullRefreshPending = false
+      return
+    end
+    bar:SetHeight(height + HEALTH_REFRESH_NUDGE)
+    C_Timer.After(0, function()
+      if not InCombatLockdown() then bar:SetHeight(height) end
+      bar.__cullRefreshPending = false
+    end)
+  end)
+end
 
 -- Resize health bar to fill the power bar slot (health-only look).
 local function EnlargeHealthBar()
@@ -526,21 +559,41 @@ local function EnlargeHealthBar()
 
   local main = GetPlayerFrameContentMain()
   local hbc = main and main.HealthBarsContainer
-  if not hbc then return end
+  local manaBar = GetPlayerManaBar()
+  if not (hbc and hbc.HealthBar and manaBar) then return end
 
+  -- Each flavor anchors these differently, so read the live offsets instead of assuming them.
   local hb = hbc.HealthBar
-  if hb then hb:SetHeight(HEALTH_ONLY_BAR_HEIGHT) end
-  hbc:SetHeight(HEALTH_ONLY_BAR_HEIGHT)
-  if hbc.HealthBarMask and hb then
-    hbc.HealthBarMask:SetHeight(HEALTH_ONLY_MASK_HEIGHT)
+  local _, _, _, _, containerY = hbc:GetPoint(1)
+  local _, _, _, _, barY = hb:GetPoint(1)
+  local _, _, _, _, manaY = manaBar:GetPoint(1)
+  if not (containerY and barY and manaY) then return end
+
+  local bottom = manaY - manaBar:GetHeight() - HEALTH_ONLY_OVERSHOOT
+  local barHeight = containerY + barY - bottom
+  hb:SetHeight(barHeight)
+  hbc:SetHeight(barHeight - barY)
+  if hbc.HealthBarMask then
+    hbc.HealthBarMask:SetHeight(barHeight + HEALTH_ONLY_MASK_EXTRA_HEIGHT)
     hbc.HealthBarMask:SetPoint("TOPLEFT", hb, "TOPLEFT", -2, HEALTH_ONLY_MASK_TOP_OFFSET)
   end
+
+  -- Forever draws the fill with the flat classic texture; mainline's rounded atlas is the look to match.
+  local fill = hb:GetStatusBarTexture()
+  if fill and fill:GetAtlas() ~= HEALTH_BAR_ATLAS then
+    local r, g, b, a = hb:GetStatusBarColor()
+    hb:SetStatusBarTexture(HEALTH_BAR_ATLAS)
+    if r then hb:SetStatusBarColor(r, g, b, a) end
+  end
+  -- Something desaturates the forever fill; the colourful atlas turns dull mauve under it.
+  fill = hb:GetStatusBarTexture()
+  if fill then fill:SetDesaturated(false) end
 
   -- Paint a solid backdrop under the health fill so the chrome's baked-in
   -- health/mana divider line doesn't show through when health depletes.
   if hb and not hbc.__cullBackdrop then
     local bd = hbc:CreateTexture(nil, "BACKGROUND")
-    bd:SetAtlas(HEALTH_BACKDROP_ATLAS)
+    bd:SetAtlas(HEALTH_BAR_ATLAS)
     bd:SetVertexColor(unpack(HEALTH_BACKDROP_COLOR))
     bd:SetPoint("TOPLEFT", hb, "TOPLEFT", HEALTH_BACKDROP_INSET_LEFT, HEALTH_BACKDROP_INSET_TOP)
     bd:SetPoint("BOTTOMRIGHT", hb, "BOTTOMRIGHT", HEALTH_BACKDROP_INSET_RIGHT, HEALTH_BACKDROP_INSET_BOTTOM)
@@ -548,6 +601,7 @@ local function EnlargeHealthBar()
   end
 
   AnchorCullXPBar(hbc)
+  RefreshHealthFill(hb, barHeight)
 end
 
 -- Hides the power bar and frame chrome for a health-only player frame.
@@ -557,6 +611,11 @@ local function HidePowerBar()
   if not _G.__CULL_HealthBarHooked and PlayerFrame_ToPlayerArt then
     hooksecurefunc("PlayerFrame_ToPlayerArt", function() EnlargeHealthBar() end)
     _G.__CULL_HealthBarHooked = true
+  end
+  -- Blizzard resets the bar to its stock height from several callers, not just ToPlayerArt.
+  if not _G.__CULL_HealthVisualsHooked and PlayerFrame_UpdateHealthBarVisuals then
+    hooksecurefunc("PlayerFrame_UpdateHealthBarVisuals", function() EnlargeHealthBar() end)
+    _G.__CULL_HealthVisualsHooked = true
   end
 
   -- Hide power bar content

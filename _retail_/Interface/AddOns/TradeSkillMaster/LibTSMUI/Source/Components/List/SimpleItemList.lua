@@ -5,12 +5,11 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Tooltip = LibTSMUI:Include("Tooltip")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
 local UIUtils = LibTSMUI:Include("Util.UIUtils")
 local ItemInfo = LibTSMUI:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local ROW_HEIGHT = 20
 
 
 
@@ -18,7 +17,7 @@ local ROW_HEIGHT = 20
 -- Element Definition
 -- ============================================================================
 
-local SimpleItemList = UIElements.Define("SimpleItemList", "List")
+local SimpleItemList = ComponentRegistry.Define("SimpleItemList", "List")
 SimpleItemList:_AddActionScripts("OnItemClick")
 
 
@@ -29,14 +28,9 @@ SimpleItemList:_AddActionScripts("OnItemClick")
 
 function SimpleItemList:__init()
 	self.__super:__init()
-	self._query = nil
+	self._query = nil ---@type DatabaseQuery!
 	self._text = {}
 	self._itemString = {}
-	self._onItemClick = nil
-end
-
-function SimpleItemList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
 end
 
 function SimpleItemList:Release()
@@ -44,7 +38,6 @@ function SimpleItemList:Release()
 	self._query = nil
 	wipe(self._text)
 	wipe(self._itemString)
-	self._onItemClick = nil
 	self.__super:Release()
 	if query then
 		query:Release()
@@ -53,29 +46,13 @@ end
 
 ---Sets the query used to populate the list.
 ---@param query DatabaseQuery The query object
----@return SimpleItemList
+---@return self
 function SimpleItemList:SetQuery(query)
 	if self._query then
 		self._query:Release()
 	end
 	self._query = query
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallFunction(self:__closure("_HandleQueryUpdate"))
-	)
-	return self
-end
-
----Registers a script handler.
----@param script "OnItemClick" The script to register for
----@param handler fun(list: SimpleItemList, ...) The script handler which will be passed any arguments to the script
----@return SimpleItemList
-function SimpleItemList:SetScript(script, handler)
-	if script == "OnItemClick" then
-		self._onItemClick = handler
-	else
-		error("Unknown SimpleItemList script: "..tostring(script))
-	end
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
@@ -89,8 +66,7 @@ function SimpleItemList.__private:_HandleQueryUpdate()
 	-- TODO: Optimize this using diffs
 	wipe(self._text)
 	wipe(self._itemString)
-	for _, row in self._query:Iterator() do
-		local itemString = row:GetFields("itemString")
+	for _, itemString in self._query:Iterator("itemString") do
 		tinsert(self._text, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._itemString, itemString)
 	end
@@ -102,8 +78,8 @@ end
 function SimpleItemList.__protected:_HandleRowAcquired(row)
 	local colSpacing = Theme.GetColSpacing()
 	local text = row:AddText("text")
-	text:SetHeight(ROW_HEIGHT)
-	text:TSMSetFont("ITEM_BODY3")
+	text:SetHeight(self.ROW_HEIGHT)
+	text:TSMSetFont("ITEM_XSMALL")
 	text:SetJustifyH("LEFT")
 	text:SetPoint("LEFT", colSpacing / 2, 0)
 	text:SetPoint("RIGHT", -colSpacing, 0)
@@ -118,9 +94,6 @@ end
 ---@param row ListRow
 function SimpleItemList.__protected:_HandleRowClick(row)
 	local dataIndex = row:GetDataIndex()
-	if self._onItemClick then
-		self:_onItemClick(self._itemString[dataIndex])
-	end
 	self:_SendActionScript("OnItemClick", self._itemString[dataIndex])
 end
 
@@ -133,5 +106,5 @@ end
 ---@param row ListRow
 function SimpleItemList.__protected:_HandleRowLeave(row)
 	-- TODO: Could this be handled by the ListRow code?
-	Tooltip.Hide()
+	TooltipUI.Hide()
 end

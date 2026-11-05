@@ -31,6 +31,7 @@ local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
 local RSNotes = private.ImportLib("RareScannerNotes")
 local RSLoot = private.ImportLib("RareScannerLoot")
+local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 --=====================================================
 -- Shared tooltip
@@ -44,7 +45,7 @@ RSTooltip.Tooltip = RSGameTooltip
 
 local provider, cellPrototype = RareScannerMapTooltip:CreateCellProvider()
 
-local pinFramePool = CreateFramePool("FRAME", UIParent, "RSEntityPinTemplate");
+local pinFramePool = CreateFramePool("BUTTON", UIParent, "RSEntityPinTemplate");
 
 local function GetTipAnchor(frame)
 	local x, y = frame:GetCenter()
@@ -79,6 +80,7 @@ function cellPrototype:SetupCell(cell, args)
 		end
 	end)
 	self.pin.POI = POI
+	self.pin.groupPin = parentPin
 	self.pin.Texture:SetTexture(POI.Texture)
 	self.pin.IconTexture:SetAtlas(POI.iconAtlas)
 	self.pin.Texture:SetScale(0.7)
@@ -96,12 +98,11 @@ end
 -- Auxiliar tooltips functions
 --=====================================================
 
-local ItemToolTip = CreateFrame("GameTooltip", "RSMapItemToolTip", nil, "ShoppingTooltipTemplate")
+local ItemToolTip = CreateFrame("GameTooltip", "RSMapItemToolTip", nil, "GameTooltipTemplate")
 local ItemToolTipComp1 = CreateFrame("GameTooltip", "RSMapItemToolTipComp1", nil, "ShoppingTooltipTemplate")
 local ItemToolTipComp2 = CreateFrame("GameTooltip", "RSMapItemToolTipComp2", nil, "ShoppingTooltipTemplate")
 local InfoToolTip = CreateFrame("GameTooltip", "RSMapInfoToolTip", nil, "GameTooltipTemplate")
 ItemToolTip.shoppingTooltips = { ItemToolTipComp1, ItemToolTipComp2 }
-
 local function showItemToolTip(cell, args)
 	local itemID, itemLink, itemClassID, itemSubClassID, isLink = unpack(args)
 	if (isLink) then
@@ -243,6 +244,72 @@ local function AddLastTimeSeenTooltip(tooltip, pin, isLink)
 	end
 end
 
+local function GetRespawnWindowText(est)
+	if (est.secondsUntilWindowEnd <= 0) then
+		return RSUtils.TextColor(AL["MAP_TOOLTIP_RESPAWN_OVERDUE"], "00FF00")
+	end
+
+	if (est.secondsUntilWindowStart <= 0) then
+		local maxStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowEnd), "00FFCC")
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_POSSIBLE"], maxStr)
+	end
+
+	local startStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowStart), "00FFCC")
+	if (est.isExactRespawn) then
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_IN"], startStr)
+	elseif (est.minRespawn == est.maxRespawn) then
+		return string.format(AL["MAP_TOOLTIP_RESPAWN_IN_APPROX"], startStr)
+	end
+
+	local endStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilWindowEnd), "00FFCC")
+	return string.format(AL["MAP_TOOLTIP_RESPAWN_IN_RANGE"], startStr, endStr)
+end
+
+local function AddTelemetryTooltip(tooltip, pin)
+	if (not RSConfigDB.IsTelemetryEnabled() or not RSConfigDB.IsShowingTooltipsRespawn()) then
+		return
+	end
+	if (not pin or not pin.POI or not pin.POI.isNpc or not pin.POI.entityID) then
+		return
+	end
+
+	local est = RSTelemetry.GetEstimatedRespawn(pin.POI.entityID)
+	if (not est) then
+		return
+	end
+
+	local text = nil
+	if (est.isTriggered) then
+		text = RSUtils.TextColor(AL["MAP_TOOLTIP_RESPAWN_MANUAL"], "FFCC00")
+	elseif (est.secondsUntilNext and est.nextClock) then
+		local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.secondsUntilNext), "00FFCC")
+		text = string.format(AL["MAP_TOOLTIP_NEXT_SPAWN"], timeStr, RSUtils.TextColor(est.nextClock, "FFFFCC"))
+	elseif (est.hasRecentDeath) then
+		text = GetRespawnWindowText(est)
+	elseif (est.minRespawn and est.maxRespawn) then
+		if (est.isExactRespawn) then
+			local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			text = string.format(AL["MAP_TOOLTIP_RESPAWN_EXACT"], timeStr)
+		elseif (est.minRespawn == est.maxRespawn) then
+			local timeStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			text = string.format(AL["MAP_TOOLTIP_RESPAWN_APPROX"], timeStr)
+		else
+			local minStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.minRespawn), "00FFCC")
+			local maxStr = RSUtils.TextColor(RSTimeUtils.FormatShortDuration(est.maxRespawn), "00FFCC")
+			if (est.hasStaticConfig) then
+				text = string.format(AL["MAP_TOOLTIP_RESPAWN_RANGE"], minStr, maxStr)
+			elseif (est.respawnSamples > 0) then
+				text = string.format(AL["MAP_TOOLTIP_RESPAWN_ESTIMATE"], minStr, maxStr)
+			end
+		end
+	end
+
+	if (text) then
+		local line = tooltip:AddLine()
+		tooltip:SetCell(line, 1, text, nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+	end
+end
+
 local function AddAchievementTooltip(tooltip, pin, addSeparator, isLink)
 	local achievementAdded = false
 	
@@ -300,10 +367,15 @@ local function AddNotesTooltip(tooltip, pin)
 		return
 	end
 	
-	local note = RSNotes.GetNote(pin.POI.entityID, pin.POI.mapID, pin.POI.minieventID)
+	local note = RSNotes.GetNote(pin.POI.entityID, pin.POI.mapID, pin.POI.minieventID, function()
+		if (tooltip and tooltip:IsShown() and pin and pin.OnEnter) then
+			pin:OnEnter()
+		end
+	end)
 	if (note) then
 		local line = tooltip:AddLine()
 		tooltip:SetCell(line, 1, RSUtils.TextColor(note, "FFFFCC"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+		tooltip:SetCellTextColor(line, 1, 1, 1, 0.8, 1)
 	end
 end
 
@@ -319,11 +391,15 @@ local function AddLootTooltip(tooltip, pin, isLink)
 	end
 	
 	local itemsIDs
+	local chances
 	if (pin.POI.isNpc) then
 		itemsIDs = RSNpcDB.GetNpcLoot(pin.POI.entityID)
+		chances = RSNpcDB.GetNpcLootChance(pin.POI.entityID)
 	elseif (pin.POI.isContainer) then
 		itemsIDs = RSContainerDB.GetContainerLoot(pin.POI.entityID)
+		chances = RSContainerDB.GetContainerLootChance(pin.POI.entityID)
 	end
+	chances = chances or {}
 
 	-- Apply loot filters
 	local itemsIDsFiltered = {}
@@ -337,13 +413,24 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		end
 	end
 		
-	-- Sort loot by Class and SubClass
-	table.sort(itemsIDsFiltered, function(a, b) 
-		if a[6] == b[6] then
-			return a[7] < b[7]
-		else
-			return a[6] < b[6] 
+	-- Sort loot by quality, then by drop chance and finally by name (same order as the explorer)
+	table.sort(itemsIDsFiltered, function(a, b)
+		local qualityA, qualityB = a[3] or 1, b[3] or 1
+		if (qualityA ~= qualityB) then
+			return qualityA > qualityB
 		end
+
+		local chanceA, chanceB = tonumber(chances[a[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE, tonumber(chances[b[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+		if (chanceA ~= chanceB) then
+			return chanceA > chanceB
+		end
+
+		local nameA, nameB = C_Item.GetItemNameByID(a[1]), C_Item.GetItemNameByID(b[1])
+		if (nameA and nameB and nameA ~= nameB) then
+			return strcmputf8i(nameA, nameB) < 0
+		end
+
+		return a[1] < b[1]
 	end)
 
 	-- Add loot to the tooltip
@@ -438,7 +525,7 @@ local function AddStateTooltip(tooltip, pin)
 		
 		if (respawnTimer) then
 			local line = tooltip:AddLine()	
-			tooltip:SetCell(line, 1, RSUtils.TextColor(string.format(AL["MAP_TOOLTIP_RESPAWN"], respawnTimer), "FF0000"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
+			tooltip:SetCell(line, 1, RSUtils.TextColor(string.format(AL["MAP_TOOLTIP_RESET"], respawnTimer), "FF0000"), nil, "LEFT", 10, nil, nil, nil, RSConstants.TOOLTIP_MAX_WIDTH, RSConstants.TOOLTIP_MIN_WIDTH)
 		end
 	end
 end
@@ -755,6 +842,9 @@ function RSTooltip.ShowSimpleTooltip(pin, parentTooltip, isBlizzardPin)
 	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin)
 
+	-- Telemetry Respawn Info (DEBUG mode only)
+	AddTelemetryTooltip(tooltip, pin)
+
 	-- State
 	AddStateTooltip(tooltip, pin)
 
@@ -837,6 +927,9 @@ function RSTooltip.ShowLinkTooltip(pin, chatFrame)
 	
 	-- Last time seen
 	AddLastTimeSeenTooltip(tooltip, pin, true)
+
+	-- Telemetry Respawn Info (DEBUG mode only)
+	AddTelemetryTooltip(tooltip, pin)
 
 	-- Times completed
 	AddCounterTooltip(tooltip, pin, true)

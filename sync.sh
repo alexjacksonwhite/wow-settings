@@ -3,6 +3,7 @@
 # Usage:
 #   ./sync.sh pull {win|deck|mac}
 #   ./sync.sh push {win|deck|mac}
+#   ./sync.sh push win --addons-only --flavor=_forever_   # one flavor folder only
 #   ./sync.sh {pull|push} {win|deck|mac} --dry    # list what differs, copy nothing
 #   ./sync.sh pull win --sv-only                  # SavedVariables only
 #   ./sync.sh push win --addons-only              # AddOns only, replacing each folder whole
@@ -37,7 +38,7 @@ set -eu
 
 MODE="${1:-}"
 PLATFORM="${2:-}"
-USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry] [--force] [--sv-only|--addons-only]"
+USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry] [--force] [--sv-only|--addons-only] [--flavor=_name_]"
 
 case "$MODE/$PLATFORM" in
   pull/win | pull/deck | pull/mac | push/win | push/deck | push/mac) ;;
@@ -52,9 +53,11 @@ if [ "$#" -ge 2 ]; then shift 2; else set --; fi
 DRY=0
 FORCE=0
 SCOPE=""
+FLAVOR=""
 for arg in "$@"; do
   case "$arg" in
     --dry) DRY=1 ;;
+    --flavor=_*_) FLAVOR="${arg#--flavor=}" ;;
     --force) FORCE=1 ;;
     --sv-only | --addons-only)
       if [ -n "$SCOPE" ] && [ "$SCOPE" != "$arg" ]; then
@@ -221,7 +224,9 @@ sync_flavor() {
 sync_all() {
   for sa_flavor_dir in "$1"/_*_/; do
     [ -d "$sa_flavor_dir" ] || continue
-    sync_flavor "$1" "$2" "$(basename "$sa_flavor_dir")" "$3" "$4"
+    sa_flavor="$(basename "$sa_flavor_dir")"
+    [ -z "$FLAVOR" ] || [ "$FLAVOR" = "$sa_flavor" ] || continue
+    sync_flavor "$1" "$2" "$sa_flavor" "$3" "$4"
   done
 }
 

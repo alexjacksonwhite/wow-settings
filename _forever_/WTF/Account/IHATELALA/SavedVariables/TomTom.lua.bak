@@ -1,0 +1,49 @@
+
+TomTomDB = {
+["profileKeys"] = {
+["Bank Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+},
+["profiles"] = {
+["Default"] = {
+["arrow"] = {
+["position"] = {
+"CENTER",
+nil,
+"CENTER",
+0,
+0,
+},
+},
+["paste"] = {
+["button"] = {
+["showInCompartment"] = true,
+},
+},
+["block"] = {
+["position"] = {
+"TOPRIGHT",
+nil,
+"TOPRIGHT",
+-84.16787719726562,
+-278.3334350585938,
+},
+},
+},
+},
+}
+TomTomWaypointsM = {
+["global"] = {
+["pinFlagsLive"] = true,
+},
+["profileKeys"] = {
+["Bank Whitehorse"] = "Bank Whitehorse",
+["Anakin Whitehorse"] = "Anakin Whitehorse",
+},
+["profiles"] = {
+["Bank Whitehorse"] = {
+},
+["Anakin Whitehorse"] = {
+},
+},
+}

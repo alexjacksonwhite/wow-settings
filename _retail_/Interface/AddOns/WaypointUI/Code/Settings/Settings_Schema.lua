@@ -53,6 +53,7 @@ local Config = env.Config
 local L = env.L
 local Sound = env.modules:Import("packages\\sound")
 local UIFont = env.modules:Import("packages\\ui-font")
+local InputHandler = env.modules:Import("packages\\input-handler")
 local SharedUtil = env.modules:Import("@\\SharedUtil")
 local Navigation = env.modules:Import("@\\Navigation\\DataProvider")
 local Waypoint_Enum = env.modules:Import("@\\Waypoint\\Enum")
@@ -60,6 +61,8 @@ local Settings_Define = env.modules:Import("@\\Settings\\Define")
 local Settings_Enum = env.modules:Import("@\\Settings\\Enum")
 local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 local Settings_Schema = env.modules:New("@\\Settings\\Schema")
+
+Settings_Schema.BINDING_BUTTON_OPTIONS = nil
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local SettingsPrompt = _G[Settings_Preload.FRAME_NAME].Prompt
@@ -152,6 +155,32 @@ do -- Schema
                     key                      = "WaypointSystemType"
                 },
                 {
+                    widgetName = L["CONFIG_WAYPOINTSYSTEM_TRACKING"],
+                    widgetType = Settings_Enum.WidgetType.Container,
+                    children   = {
+                        {
+                            widgetName = L["CONFIG_WAYPOINTSYSTEM_TRACKING_QUESTS"],
+                            widgetType = Settings_Enum.WidgetType.CheckButton,
+                            key        = "TrackingQuestsEnabled"
+                        },
+                        {
+                            widgetName = L["CONFIG_WAYPOINTSYSTEM_TRACKING_MAPPINS"],
+                            widgetType = Settings_Enum.WidgetType.CheckButton,
+                            key        = "TrackingMapPinsEnabled"
+                        },
+                        {
+                            widgetName = L["CONFIG_WAYPOINTSYSTEM_TRACKING_POIS"],
+                            widgetType = Settings_Enum.WidgetType.CheckButton,
+                            key        = "TrackingPOIsEnabled"
+                        },
+                        {
+                            widgetName = L["CONFIG_WAYPOINTSYSTEM_TRACKING_GUIDEPINS"],
+                            widgetType = Settings_Enum.WidgetType.CheckButton,
+                            key        = "GuidePinAssistantEnabled"
+                        }
+                    }
+                },
+                {
                     widgetName = L["CONFIG_WAYPOINTSYSTEM_GENERAL"],
                     widgetType = Settings_Enum.WidgetType.Container,
                     children   = {
@@ -203,15 +232,25 @@ do -- Schema
                     children   = {
                         {
                             widgetName               = L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE"],
-                            widgetType               = Settings_Enum.WidgetType.SelectionMenu,
-                            widgetSelectionMenu_data = {
-                                L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_BOTH"],
-                                L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_DISTANCE"],
-                                L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_ARRIVALTIME"],
-                                L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_DESTINATIONNAME"],
-                                L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_NONE"]
-                            },
-                            key                      = "WaypointDistanceTextType"
+                            widgetType               = Settings_Enum.WidgetType.Container,
+                            widgetContainer_isNested = true,
+                            children                 = {
+                                {
+                                    widgetName = L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_DESTINATIONNAME"],
+                                    widgetType = Settings_Enum.WidgetType.CheckButton,
+                                    key        = "WaypointShowDestinationName"
+                                },
+                                {
+                                    widgetName = L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_DISTANCE"],
+                                    widgetType = Settings_Enum.WidgetType.CheckButton,
+                                    key        = "WaypointShowDistance"
+                                },
+                                {
+                                    widgetName = L["CONFIG_WAYPOINTSYSTEM_WAYPOINT_FOOTER_TYPE_ARRIVALTIME"],
+                                    widgetType = Settings_Enum.WidgetType.CheckButton,
+                                    key        = "WaypointShowArrivalTime"
+                                }
+                            }
                         }
                     }
                 },
@@ -269,12 +308,21 @@ do -- Schema
                             widgetType        = Settings_Enum.WidgetType.CheckButton,
                             widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_ENABLE_DESCRIPTION"] },
                             key               = "CustomMapPinsEnabled"
-                        }, {
-                        widgetName        = L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN"],
-                        widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] },
-                        widgetType        = Settings_Enum.WidgetType.CheckButton,
-                        key               = "AutoTrackPlacedPinEnabled"
-                    },
+                        },
+                        {
+                            widgetName        = L["CONFIG_MAP_PINS_MINIMAPPLACEMENT"],
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_MINIMAPPLACEMENT_DESCRIPTION"] },
+                            key               = "MinimapPinPlacementEnabled",
+                            showWhen          = function() return Config.DBGlobal:GetVariable("CustomMapPinsEnabled") == true end,
+                            indent            = 1
+                        },
+                        {
+                            widgetName        = L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN"],
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] },
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            key               = "AutoTrackPlacedPinEnabled"
+                        },
                         {
                             widgetName        = L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN"],
                             widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN_DESCRIPTION"] },
@@ -282,12 +330,6 @@ do -- Schema
                             key               = "AutoTrackChatLinkPinEnabled",
                             showWhen          = function() return Config.DBGlobal:GetVariable("AutoTrackPlacedPinEnabled") == false end,
                             indent            = 1
-                        },
-                        {
-                            widgetName        = L["CONFIG_MAP_PINS_GUIDEPINASSISTANT"],
-                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_MAP_PINS_GUIDEPINASSISTANT_DESCRIPTION"] },
-                            widgetType        = Settings_Enum.WidgetType.CheckButton,
-                            key               = "GuidePinAssistantEnabled"
                         }
                     }
                 }
@@ -441,13 +483,12 @@ do -- Schema
                         {
                             widgetName = L["CONFIG_APPEARANCE_WAYPOINT_FOOTER"],
                             widgetType = Settings_Enum.WidgetType.CheckButton,
-                            key        = "WaypointDistanceText",
-                            showWhen   = function() return Config.DBGlobal:GetVariable("waypointwaypointDistanceTextType") ~= Waypoint_Enum.WaypointDistanceTextType.None end
+                            key        = "WaypointDistanceText"
                         },
                         {
                             widgetName                     = L["CONFIG_APPEARANCE_WAYPOINT_FOOTER_SCALE"],
                             widgetType                     = Settings_Enum.WidgetType.Range,
-                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true and Config.DBGlobal:GetVariable("waypointwaypointDistanceTextType") ~= Waypoint_Enum.WaypointDistanceTextType.None end,
+                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true end,
                             indent                         = 1,
                             widgetRange_min                = 0.1,
                             widgetRange_max                = 2,
@@ -458,7 +499,7 @@ do -- Schema
                         {
                             widgetName                     = L["CONFIG_APPEARANCE_WAYPOINT_FOOTER_ALPHA"],
                             widgetType                     = Settings_Enum.WidgetType.Range,
-                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true and Config.DBGlobal:GetVariable("waypointwaypointDistanceTextType") ~= Waypoint_Enum.WaypointDistanceTextType.None end,
+                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true end,
                             indent                         = 1,
                             widgetRange_min                = 0,
                             widgetRange_max                = 1,
@@ -469,7 +510,7 @@ do -- Schema
                         {
                             widgetName                     = L["CONFIG_APPEARANCE_WAYPOINT_FOOTER_SUBTEXTALPHA"],
                             widgetType                     = Settings_Enum.WidgetType.Range,
-                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true and Config.DBGlobal:GetVariable("waypointwaypointDistanceTextType") ~= Waypoint_Enum.WaypointDistanceTextType.None end,
+                            showWhen                       = function() return Config.DBGlobal:GetVariable("WaypointDistanceText") == true end,
                             indent                         = 1,
                             widgetRange_min                = 0,
                             widgetRange_max                = 1,
@@ -1121,7 +1162,7 @@ do -- Schema
         {
             widgetName = L["CONFIG_EXTENSIONS"],
             widgetType = Settings_Enum.WidgetType.Tab,
-            showWhen   = function() return IsAddOnLoaded("TomTom") or IsAddOnLoaded("DugisGuideViewerZ") or IsAddOnLoaded("APR") or IsAddOnLoaded("SilverDragon") end,
+            showWhen   = function() return IsAddOnLoaded("TomTom") or IsAddOnLoaded("Mapzeroth") or IsAddOnLoaded("RXPGuides") or IsAddOnLoaded("DugisGuideViewerZ") or IsAddOnLoaded("APR") or IsAddOnLoaded("SilverDragon") end,
             children   = {
                 {
                     widgetName = L["CONFIG_EXTENSIONS_TOMTOMSUPPORT"],
@@ -1140,6 +1181,48 @@ do -- Schema
                             widgetType        = Settings_Enum.WidgetType.CheckButton,
                             key               = "TomTomAutoReplaceWaypoint",
                             showWhen          = function() return Config.DBGlobal:GetVariable("TomTomSupportEnabled") == true end,
+                            indent            = 1
+                        }
+                    }
+                },
+                {
+                    widgetName = L["CONFIG_EXTENSIONS_MAPZEROTHSUPPORT"],
+                    widgetType = Settings_Enum.WidgetType.Container,
+                    showWhen   = function() return IsAddOnLoaded("Mapzeroth") end,
+                    children   = {
+                        {
+                            widgetName        = L["CONFIG_EXTENSIONS_MAPZEROTHSUPPORT_ENABLE"],
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_EXTENSIONS_MAPZEROTHSUPPORT_ENABLE_DESCRIPTION"] },
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            key               = "MapzerothSupportEnabled"
+                        },
+                        {
+                            widgetName        = L["CONFIG_EXTENSIONS_MAPZEROTHSUPPORT_AUTOREPLACEWAYPOINT"],
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_EXTENSIONS_MAPZEROTHSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] },
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            key               = "MapzerothAutoReplaceWaypoint",
+                            showWhen          = function() return Config.DBGlobal:GetVariable("MapzerothSupportEnabled") == true end,
+                            indent            = 1
+                        }
+                    }
+                },
+                {
+                    widgetName = L["CONFIG_EXTENSIONS_RESTEDXPSUPPORT"],
+                    widgetType = Settings_Enum.WidgetType.Container,
+                    showWhen   = function() return IsAddOnLoaded("RXPGuides") end,
+                    children   = {
+                        {
+                            widgetName        = L["CONFIG_EXTENSIONS_RESTEDXPSUPPORT_ENABLE"],
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_EXTENSIONS_RESTEDXPSUPPORT_ENABLE_DESCRIPTION"] },
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            key               = "RestedXPSupportEnabled"
+                        },
+                        {
+                            widgetName        = L["CONFIG_EXTENSIONS_RESTEDXPSUPPORT_AUTOREPLACEWAYPOINT"],
+                            widgetDescription = Settings_Define.Descriptor{ description = L["CONFIG_EXTENSIONS_RESTEDXPSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] },
+                            widgetType        = Settings_Enum.WidgetType.CheckButton,
+                            key               = "RestedXPAutoReplaceWaypoint",
+                            showWhen          = function() return Config.DBGlobal:GetVariable("RestedXPSupportEnabled") == true end,
                             indent            = 1
                         }
                     }

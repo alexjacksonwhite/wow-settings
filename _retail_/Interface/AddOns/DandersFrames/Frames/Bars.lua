@@ -1,11 +1,11 @@
 local addonName, DF = ...
 
--- ============================================================
--- FRAMES BARS MODULE
--- Contains resource bar and absorb bar logic
--- ============================================================
 
--- Local caching of frequently used globals for performance
+
+
+
+
+
 local InCombatLockdown = InCombatLockdown
 local UnitIsAFK = UnitIsAFK
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
@@ -20,70 +20,62 @@ local pcall = pcall
 
 local ResolveBarTextureForFill = function(...) return DF:ResolveBarTextureForFill(...) end
 
--- ============================================================
--- RESOURCE BAR LOGIC
--- ============================================================
 
--- Centralized role and class filter check for resource bar visibility
--- Returns true if the resource bar should be shown for this unit
--- Unit must pass BOTH role filter AND class filter
--- `roleOverride` supplies the role as DATA instead of resolving it from a real unit,
--- which is how test mode drives this. The preview must run the LIVE gate: it used to
--- carry its own copy of the role logic and that copy had drifted, losing BOTH solo arms
--- below. resourceBarShowInSoloMode defaults to true and test mode is almost always driven
--- solo, so live showed the bar on every frame while the preview showed it only on the
--- role-filtered subset -- a setting you could not judge from the preview at all.
---
--- ☠ THE SOLO ARM IS SCOPED, and that scope is the whole point.
--- "Show in Solo Mode" answers "when I'm not in a group, put a resource bar on the frame
--- I actually asked for, regardless of the role filters". Solo, the party header holds
--- exactly one frame -- yours -- so an UNSCOPED arm read as correct for years. It is not:
--- a preview renders five fake party members while the client is solo and every one of
--- them took the bypass. Field-reported as "enabling Show in Solo Mode enables the
--- resource bar for every frame" (Aphoex, 2026-08-14).
---
--- ⚠ PINNED FRAMES KEEP THE BYPASS, deliberately. They are the other thing on screen
--- while solo, and unlike a preview slot they are there because the user pinned that unit
--- by hand -- an explicit request, the same kind of claim your own frame makes. Scoping
--- them out silently took the power bar off pinned boss/NPC frames (no role resolves, so
--- they fall to the DPS toggle, off by default), which no report asked for.
---
--- `selfOverride` is the DATA half, exactly like roleOverride/classOverride -- a preview
--- has no real unit to answer UnitIsUnit with. `frame` is the live half: pinned-ness is a
--- property of the FRAME, not of the unit token, so the gate cannot see it from `unit`.
--- Exactly one of the two is ever supplied.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:ShouldShowResourceBar(unit, db, roleOverride, classOverride, selfOverride, frame)
     if not db.resourceBarEnabled then return false end
 
-    -- Does the solo bypass apply to THIS frame? nil selfOverride = resolve it live.
-    -- ⚠ `unit and` guards the nil-unit preview call the same way the class filter below
-    -- has to: 12.1 rejects UnitIsUnit(nil, ...) with a Usage error rather than returning
-    -- nil, and a SECRET answer (boss units) must be folded to false before anything
-    -- branches on it -- branching on a secret throws, and this is read twice below.
+
+
+
+
+
     local soloScoped = selfOverride
     if soloScoped == nil then
         if frame and frame.isPinnedFrame then
             soloScoped = true
         else
-            local isSelf = unit and UnitIsUnit(unit, "player")
+            local isSelf = unit and DF.UnitIsUnit(unit, "player")
             if issecretvalue(isSelf) then isSelf = false end
             soloScoped = isSelf and true or false
         end
     end
 
-    -- Role filter
+
     local roleAllowed = false
     local hasAnyRoleFilter = db.resourceBarShowHealer or db.resourceBarShowTank or db.resourceBarShowDPS
 
     if hasAnyRoleFilter then
-        -- ☠ DF:GetUnitRole, not UnitGroupRolesAssigned. The raw call returns
-        -- "NONE" for the player whenever the group has not assigned a role --
-        -- solo, open world, and inside a delve until a spec change forces one --
-        -- and the NONE arm below reads as DAMAGER. So a solo Holy Paladin was
-        -- gated by the DPS toggle: the Healers checkbox did nothing, and ticking
-        -- DPS showed the bar for every spec. GetUnitRole falls the PLAYER back to
-        -- the spec role; other units have no public spec API and still arrive
-        -- NONE, which is why the arm stays.
+
+
+
+
+
+
+
+
         local role = roleOverride or DF:GetUnitRole(unit)
         local inSoloMode = not IsInGroup() and not IsInRaid()
 
@@ -96,7 +88,7 @@ function DF:ShouldShowResourceBar(unit, db, roleOverride, classOverride, selfOve
         elseif role == "DAMAGER" then
             roleAllowed = db.resourceBarShowDPS == true
         elseif not role or role == "NONE" then
-            -- Still unresolved: another unit with no assigned role. Treat as DPS.
+
             roleAllowed = db.resourceBarShowDPS == true
         end
     else
@@ -106,25 +98,25 @@ function DF:ShouldShowResourceBar(unit, db, roleOverride, classOverride, selfOve
 
     if not roleAllowed then return false end
 
-    -- Class filter (unit must also pass)
+
     local classFilter = db.resourceBarClassFilter
     if classFilter then
-        -- classOverride is the DATA half of the same arrangement as roleOverride: with a
-        -- nil unit UnitClass returns nil and this filter would silently never apply, so a
-        -- preview would have to re-implement it -- which is how these copies start.
+
+
+
         local classToken = classOverride
-        -- ⚠ `and unit`: the preview hands unit=nil with class as DATA — and a
-        -- boss-NPC preview has no class either, so both are nil and this fell
-        -- through to UnitClass(nil), which 12.1 rejects with a Usage error (the
-        -- old "returns nil" behaviour this comment block relied on is gone).
-        -- No token = the filter silently doesn't apply, per the contract above.
+
+
+
+
+
         if not classToken and unit then
             local _
             _, classToken = UnitClass(unit)
-            -- Secret class (boss units): may not key the filter table. Treat as
-            -- "no token" — the filter silently doesn't apply, same as a unit
-            -- with no class. This site was masked by the GetUnitRole throw
-            -- above until that was guarded; it is the very next error in line.
+
+
+
+
             if issecretvalue(classToken) then classToken = nil end
         end
         if classToken and classFilter[classToken] == false then
@@ -135,12 +127,12 @@ function DF:ShouldShowResourceBar(unit, db, roleOverride, classOverride, selfOve
     return true
 end
 
--- Shared resource-bar GEOMETRY + appearance: texture, orientation/fill, size
--- (incl. the border inset), anchor, frame level, background, and border. Both the
--- live layout (DF:ApplyResourceBarLayout) and the test render (DF:UpdateTestPowerBar)
--- call this so the two can never drift. The caller does the enabled/role checks and
--- sets the bar VALUE + fill COLOUR (live UnitPower vs test mock) — the only per-caller
--- part. Assumes the bar should be shown.
+
+
+
+
+
+
 function DF:LayoutResourceBar(frame, db)
     local bar = frame and frame.dfPowerBar
     if not bar then return end
@@ -148,16 +140,20 @@ function DF:LayoutResourceBar(frame, db)
     bar:Show()
     bar:ClearAllPoints()
 
-    -- Fill texture (configurable; defaults to the DF house texture)
+
     DF:SafeSetStatusBarTexture(bar, db.resourceBarTexture or "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist")
 
-    -- Orientation & Fill Direction
+
     local resourceOrient = db.resourceBarOrientation or "HORIZONTAL"
     bar:SetOrientation(resourceOrient)
     bar:SetReverseFill(db.resourceBarReverseFill)
-    -- Suppresses rotation for a tiled texture and swaps in its rotated companion.
-    -- Safe to call unconditionally — a stretched texture just rotates as before.
+
+
     DF:ApplyBarFillOrientation(bar, resourceOrient == "VERTICAL")
+
+    if DF:BarTextureLayersWanted(bar, db, "resourceBar") then
+        DF:ApplyBarTextureLayers(bar, "resourceBar", db, { span = bar, isVertical = resourceOrient == "VERTICAL" })
+    end
 
     local isVertical = (db.resourceBarOrientation == "VERTICAL")
     local length = db.resourceBarWidth or 50
@@ -165,11 +161,11 @@ function DF:LayoutResourceBar(frame, db)
     local ppLength = db.pixelPerfect and DF:PixelPerfect(length) or length
     local ppThickness = db.pixelPerfect and DF:PixelPerfect(thickness) or thickness
 
-    -- Compute health bar dimensions from settings instead of GetWidth/GetHeight
-    -- which can return stale values before WoW's layout engine processes anchor changes.
-    -- Prefer a pinned set's resolved size (Match baseline + Width/Height override) so a
-    -- "Match Frame Width" resource bar tracks the pinned frame, not the shared per-mode
-    -- db width. Main frames have no stamp and use the mode db.
+
+
+
+
+
     local padding = db.framePadding or 0
     local frameWidth = frame.dfPinnedWidth or db.frameWidth or 120
     local frameHeight = frame.dfPinnedHeight or db.frameHeight or 50
@@ -181,62 +177,62 @@ function DF:LayoutResourceBar(frame, db)
     local healthBarWidth = frameWidth - (2 * padding)
     local healthBarHeight = frameHeight - (2 * padding)
 
-    -- Account for frame border inset (matches other bar calculations)
+
     local borderInset = 0
     if db.frameShowBorder ~= false then
         borderInset = db.frameBorderSize or 1
     end
-    -- When Pixel Perfect is on, borderInset must be snapped to a whole screen pixel
-    -- before being subtracted from healthBarWidth — otherwise barW is fractional and
-    -- WoW rounds it differently per frame, producing a 1px gap alternating left/right.
+
+
+
     local bInset = db.pixelPerfect and DF:PixelPerfect(borderInset) or borderInset
 
     local anchor = db.resourceBarAnchor or "CENTER"
     local offX = db.resourceBarX or 0
     local offY = db.resourceBarY or 0
-    -- Match Width defines the bar by its ENDS, anchored to the same frame
-    -- corners the border edges use. The old single-point anchor + SetWidth
-    -- spread the bar from its anchor, so each end could round onto a different
-    -- physical pixel than the corner-anchored border band — a hairline gap of
-    -- health bar beside the border at small border sizes (UI-scale dependent;
-    -- the bInset snap above fixed only the fractional-width half of it).
-    -- Corner-relative ends round identically to the border by construction.
-    -- The anchor's other axis still places the bar; X/Y offsets still shift it.
-    -- max(), not sum: the historical padding + borderInset inset pushed the bar
-    -- one border-width PAST the border's inner edge whenever framePadding > 0,
-    -- leaving a constant padding-wide sliver of health bar beside the bar at
-    -- every border size (field-confirmed: bar x = 1.6 vs border width = 0.8).
-    -- Flush against whichever boundary is innermost: the border band when it
-    -- is thicker than the padding, the health bar's own inset otherwise.
-    --
-    -- ☠ WHETHER THE FRAME BORDER SHORTENS THE MATCHED BAR IS THE USER'S CALL, NOT AN
-    -- ALPHA TEST'S. Two designs preceded this one, and each earned a report:
-    --   * always inset by max(padding, border): Border Thickness read as padding on
-    --     the resource bar and the bar stopped matching the health bar, which insets
-    --     by framePadding alone (Aphoex 5);
-    --   * auto — inset only when the border is TRANSLUCENT (alpha < 1), borrowed from
-    --     DF:GetAbsorbEdgeInset's "if alpha >= 1 then return 0": correct-looking in
-    --     both states, but the toggle gating it then "does not seem to do anything"
-    --     (Krathe, 2026-08-22) with the opaque border nearly everyone runs, because
-    --     both positions produced identical geometry. An option whose two states can
-    --     render the same pixels reads as broken, whatever the tooltip says.
-    -- So it is DETERMINISTIC now: Adjust For Frame Border ON = the bar tucks inside
-    -- the border band (max(padding, bInset) — max, not sum, per the sliver note
-    -- above); OFF = full health-bar length, padding only, and the border
-    -- overlaps the bar's ends (the bar draws at frame level +20, above the border's
-    -- +13, so with a see-through border the overlap is visible art-on-art — which is
-    -- now a look the user chose rather than one an alpha test chose for them).
-    -- ⚠ Default ON (Krathe, 2026-08-22): it matches what stable 5.2.0 already renders,
-    -- so no upgrading profile changes look — see the key's note in Config.lua. Aphoex
-    -- 5's resolution is the OFF position being one click away, not the default:
-    -- continuity for every existing profile won over the new ideal.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local edgeInset = padding
     if db.resourceBarMatchAdjustFrameBorder and db.frameShowBorder ~= false then
         edgeInset = math.max(padding, bInset)
     end
 
     if isVertical then
-        -- SWAP: "Width" applies to Height (Length), "Height" applies to Width (Thickness)
+
         bar:SetWidth(ppThickness)
         if db.resourceBarMatchWidth and healthBarHeight > 1 then
             local topPoint, bottomPoint
@@ -264,19 +260,17 @@ function DF:LayoutResourceBar(frame, db)
         end
     end
 
-    -- Frame level - relative to the main frame. The default 20 puts it ABOVE the frame
-    -- border (+13, see Frames/Create.lua CreateFrameBorder); below 13 renders under it.
-    -- ⚠ This comment used to read "Default 2 ... below the frame border (at +10)" — the
-    -- default has been 20 on the line below, and the border moved to 13 on 2026-08-14.
+
+
     local frameLevelOffset = db.resourceBarFrameLevel or 20
     bar:SetFrameLevel(frame:GetFrameLevel() + frameLevelOffset)
     if bar.border then
         bar.border:SetFrameLevel(bar:GetFrameLevel() + 1)
     end
 
-    -- Background visibility and color
+
     if bar.bg then
-        if db.resourceBarBackgroundEnabled ~= false then  -- Default to enabled
+        if db.resourceBarBackgroundEnabled ~= false then
             bar.bg:Show()
             local bgC = db.resourceBarBackgroundColor or {r = 0.1, g = 0.1, b = 0.1, a = 0.8}
             bar.bg:SetColorTexture(bgC.r, bgC.g, bgC.b, bgC.a or 0.8)
@@ -285,9 +279,9 @@ function DF:LayoutResourceBar(frame, db)
         end
     end
 
-    -- Border via unified DF.Border backend (Stage 4.2). ctx.unit / ctx.frame let the
-    -- Class / Role colour resolvers fire on live and test frames alike (test frames
-    -- resolve via ctx.frame's dfIsTestFrame).
+
+
+
     if bar.border then
         DF.Border:Apply(bar.border, DF.Border:BuildSpec(db, "resourceBar", {
             unit  = frame.unit,
@@ -299,23 +293,23 @@ end
 function DF:ApplyResourceBarLayout(frame)
     if not frame then return end
 
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
 
-    -- The power bar is created in Frames/Create.lua
+
     if not frame.dfPowerBar then return end
     local bar = frame.dfPowerBar
 
-    -- Enabled + unit + role gates
+
     if not db.resourceBarEnabled then bar:Hide() return end
     if not frame.unit then bar:Hide() return end
-    -- `frame` last: the gate reads isPinnedFrame off it for the solo-bypass scope.
+
     if not DF:ShouldShowResourceBar(frame.unit, db, nil, nil, nil, frame) then bar:Hide() return end
 
-    -- Shared geometry/appearance (size, anchor, level, background, border).
+
     DF:LayoutResourceBar(frame, db)
 
-    -- Live value + fill colour (the only part the test path does differently).
+
     local unit = frame.unit
     if unit and UnitExists(unit) then
         local power = UnitPower(unit)
@@ -330,7 +324,7 @@ end
 function DF:UpdateResourceBar(frame)
     if not frame or not frame.unit then return end
     
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     if not db.resourceBarEnabled then return end
     if not frame.dfPowerBar or not frame.dfPowerBar:IsShown() then return end
@@ -338,19 +332,19 @@ function DF:UpdateResourceBar(frame)
     local bar = frame.dfPowerBar
     local unit = frame.unit
     
-    -- Only process player, party, and raid units
+
     if unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$") then
         bar:Hide()
         return
     end
     
-    -- Check unit exists
+
     if not UnitExists(unit) then 
         bar:Hide()
         return 
     end
     
-    -- Get power values - check if they're secret values
+
     local power = UnitPower(unit)
     local maxPower = UnitPowerMax(unit)
     
@@ -358,7 +352,7 @@ function DF:UpdateResourceBar(frame)
         bar:SetMinMaxValues(0, maxPower)
         DF.SetBarValue(bar, power, frame, db.resourceBarSmooth)
 
-        -- Resolve fill colour per the configured colour mode (power / class / custom).
+
         local cr, cg, cb = DF:GetResourceBarColor(unit, db)
         bar:SetStatusBarColor(cr, cg, cb, 1)
     else
@@ -366,87 +360,79 @@ function DF:UpdateResourceBar(frame)
     end
 end
 
--- ============================================================
--- ABSORB BAR LOGIC
--- ============================================================
---
--- UpdateAbsorb performance pattern (2026-04-09):
---
--- UpdateAbsorb fires on UNIT_ABSORB_AMOUNT_CHANGED (plus cascading
--- calls from UpdateHealthFast, UpdateUnitFrame, FullFrameRefresh, and
--- several other sites). In raid combat it hits 90-100 calls per game
--- frame during Peak/tk bursts.
---
--- Pre-refactor the function did a full layout rebuild on every call:
--- 20+ frame API calls for anchors/strata/level/orientation, texture/
--- color/blend mode re-apply, overshield glow repositioning (another
--- 12+ API calls), etc. Almost all of this is layout state that only
--- changes when the user adjusts settings or the parent frame resizes.
--- The only things that genuinely change per-event are:
---
---   * maxHealth (UnitHealthMax) — occasionally (level up, stat procs)
---   * absorbs (UnitGetTotalAbsorbs) — every event (that's why we fire)
---   * For ATTACHED modes: `isClamped` from the absorb calculator —
---     this is secret-safe and changes per-event independently of
---     absorbs (the absorb amount vs current-missing-health ratio)
---
--- Fix: AbsorbLayoutStateChanged compares ~25 layout settings + parent
--- frame dimensions against values cached on frame.dfAbsorbState. If
--- nothing changed, we take a minimal fast path that only does the
--- value-related work. If anything changed, we run the full rebuild
--- (same code as before this refactor) and cache the new state at the
--- end.
---
--- This is the same pattern as the Dispel overlay refactor (commit
--- cd6746e), applied to UpdateAbsorb.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local DEFAULT_ABSORB_COLOR = {r = 0, g = 0.835, b = 1, a = 0.7}
 local DEFAULT_ABSORB_BG_COLOR = {r = 0, g = 0, b = 0, a = 0.5}
 
--- Compare current absorb-bar layout settings against the cached state
--- on the frame. Returns true if anything that affects layout has
--- changed since the last full rebuild — which means we need to run
--- the full rebuild path. Returns false when everything matches, which
--- means we can take the minimal fast path.
+
+
+
+
+
 local function AbsorbLayoutStateChanged(frame, db)
     local s = frame.dfAbsorbState
     if not s then return true end
 
-    -- Mode + appearance (all modes)
+
     if s.mode            ~= (db.absorbBarMode or "OVERLAY")               then return true end
-    -- ☠ THE ONE INPUT HERE THAT IS NOT A DB SETTING. Test frames are POOLED, nothing
-    -- clears this cache on a test toggle, and the bar is usually still IsShown() from the
-    -- last session -- so the first pass of a new session took the fast path with anchors
-    -- left over from a torn-down layout, and the shield did not appear until you toggled
-    -- test mode again. The token is bumped where testMode/raidTestMode are set.
+
+
+
+
+
     if s.testSession     ~= (DF.testSessionId or 0)                       then return true end
-    -- ☠☠ THE FILL TEXTURE OBJECT IS REPLACED when a health bar texture is applied
-    -- (styling on test entry, texture dropdown live). SetStatusBarTexture does not simply
-    -- retexture the existing fill: it can hand back a NEW object, so anything anchored to
-    -- the old one has to be re-anchored every time the texture is set.
-    -- The attached absorb anchors to that OBJECT, so a swap orphans its anchors: the
-    -- bar keeps rendering against a dead rect (usually invisible), and this cache --
-    -- which compared only db settings -- said "nothing changed" forever after. THAT is
-    -- why absorbs were missing on first test entry until any toggle, on exactly the
-    -- non-clamped units: the clamped ones show the OVERFLOW bar, which anchors to the
-    -- stable healthBar frame and never breaks. The prediction survives the same swap
-    -- because it has no cache and re-anchors on every call. Comparing the live object
-    -- identity makes the next UpdateAbsorb call take the full path and re-anchor.
+
+
+
+
+
+
+
+
+
+
+
+
     if s.healthFillTex   ~= (frame.healthBar and frame.healthBar:GetStatusBarTexture()) then return true end
-    -- Which chain segment the absorb hangs off (live-derived, never a stamp).
+
     if s.chainEnd        ~= DF.ChainEndKey(frame, db)                     then return true end
-    -- ☠ AND THE SEGMENT'S OWN FILL OBJECT. The line above watches the HEALTH fill, which
-    -- is only the anchor while the chain end is "fill"; chained behind the prediction the
-    -- absorb hangs off the PREDICTION bar's fill texture (ResolveAbsorbChainAnchor), and
-    -- that object is replaced by exactly the same SetStatusBarTexture swap -- a Heal
-    -- Prediction texture change, or LibSharedMedia registering the real file late. The key
-    -- string does not move when that happens, so the fast path kept saying "nothing
-    -- changed" while the shield rendered against a dead rect: the identical orphan class,
-    -- fixed for the health fill and not for its sibling. (Danders's review, PR #236 B5.)
-    -- Kept ALONGSIDE the two checks above rather than replacing them: the key still drives
-    -- the clamp's heals subtraction, and the health fill still matters when the chain end
-    -- is "fill". One extra identity compare on a path that is already comparing thirty.
+
+
+
+
+
+
+
+
+
+
+
     if s.chainAnchorTex  ~= DF:ResolveAbsorbChainAnchor(frame, db)        then return true end
     if s.texture         ~= (db.absorbBarTexture or DF.STOCK_BAR_TEXTURE)  then return true end
     if s.blendMode       ~= (db.absorbBarBlendMode or "BLEND")            then return true end
@@ -456,14 +442,14 @@ local function AbsorbLayoutStateChanged(frame, db)
     local col = db.absorbBarColor or DEFAULT_ABSORB_COLOR
     if s.colR ~= col.r or s.colG ~= col.g or s.colB ~= col.b or s.colA ~= (col.a or 0.7) then return true end
 
-    -- Border settings (affect inset calculations for attached/overlay modes).
-    -- Alpha matters too: GetAbsorbEdgeInset flips flush(0) <-> inset at the
-    -- opaque<->translucent threshold, so a Border Alpha change must invalidate.
+
+
+
     if s.frameShowBorder ~= (db.frameShowBorder ~= false)                 then return true end
     if s.frameBorderSize ~= (db.frameBorderSize or 1)                     then return true end
     if s.frameBorderAlpha ~= ((db.frameBorderColor and (db.frameBorderColor.a or db.frameBorderColor[4])) or 1) then return true end
 
-    -- Floating-mode specific
+
     if s.orientation     ~= (db.absorbBarOrientation or "HORIZONTAL")     then return true end
     if s.width           ~= (db.absorbBarWidth or 50)                     then return true end
     if s.height          ~= (db.absorbBarHeight or 6)                     then return true end
@@ -475,18 +461,18 @@ local function AbsorbLayoutStateChanged(frame, db)
     local bgC = db.absorbBarBackgroundColor or DEFAULT_ABSORB_BG_COLOR
     if s.bgR ~= bgC.r or s.bgG ~= bgC.g or s.bgB ~= bgC.b or s.bgA ~= bgC.a then return true end
 
-    -- Attached/overlay-mode specific
+
     if s.healthOrient    ~= (db.healthOrientation or "HORIZONTAL")        then return true end
     if s.overlayReverse  ~= db.absorbBarOverlayReverse                    then return true end
     if s.clampMode       ~= (db.absorbBarAttachedClampMode or 1)          then return true end
 
-    -- Parent dimensions (detects frame resize — relevant for attached/overlay modes)
+
     if frame.healthBar then
         if s.parentW ~= frame.healthBar:GetWidth()  then return true end
         if s.parentH ~= frame.healthBar:GetHeight() then return true end
     end
 
-    -- Overshield settings (ATTACHED mode)
+
     if s.showOvershield    ~= db.absorbBarShowOvershield                  then return true end
     if s.overshieldStyle   ~= (db.absorbBarOvershieldStyle or "SPARK")    then return true end
     if s.overshieldAlpha   ~= (db.absorbBarOvershieldAlpha or 0.8)        then return true end
@@ -494,12 +480,15 @@ local function AbsorbLayoutStateChanged(frame, db)
     local osc = db.absorbBarOvershieldColor or db.absorbBarColor or DEFAULT_ABSORB_COLOR
     if s.overshieldR ~= osc.r or s.overshieldG ~= osc.g or s.overshieldB ~= osc.b then return true end
 
+
+    if DF:BarTextureLayersChanged(s.textureLayers, db, "absorbBar") then return true end
+
     return false
 end
 
--- Cache the current layout settings on frame.dfAbsorbState. Called at
--- the end of a full rebuild so subsequent calls can short-circuit via
--- AbsorbLayoutStateChanged.
+
+
+
 local function CacheAbsorbLayoutState(frame, db)
     local s = frame.dfAbsorbState
     if not s then
@@ -507,12 +496,14 @@ local function CacheAbsorbLayoutState(frame, db)
         frame.dfAbsorbState = s
     end
     s.mode            = db.absorbBarMode or "OVERLAY"
-    s.testSession     = DF.testSessionId or 0   -- not a db setting; see the note above
-    -- Frame state, re-derived from the same reads the comparisons use.
+    s.testSession     = DF.testSessionId or 0
+    s.textureLayers   = s.textureLayers or {}
+    DF:CacheBarTextureLayers(s.textureLayers, db, "absorbBar")
+
     s.healthFillTex   = frame.healthBar and frame.healthBar:GetStatusBarTexture()
     s.chainEnd        = DF.ChainEndKey(frame, db)
-    -- The OBJECT the absorb actually anchors to — the health fill or the prediction
-    -- segment's fill, whichever the chain resolved. See the note on the matching compare.
+
+
     s.chainAnchorTex  = DF:ResolveAbsorbChainAnchor(frame, db)
     s.texture         = db.absorbBarTexture or DF.STOCK_BAR_TEXTURE
     s.blendMode       = db.absorbBarBlendMode or "BLEND"
@@ -549,19 +540,16 @@ local function CacheAbsorbLayoutState(frame, db)
     s.overshieldR, s.overshieldG, s.overshieldB = osc.r, osc.g, osc.b
 end
 
--- Edge inset for absorb / heal-absorb overlays. Returns 0 (flush to the health
--- bar) when the frame border is off or fully OPAQUE. This works by Z-ORDER, not
--- geometry: the border frame draws at parent frame level +13 while the absorb
--- overlay sits at +11, so an opaque border paints OVER a flush overlay and the
--- shield covers the health fill exactly with nothing showing through — no inset
--- needed.
--- ☠ THIS PREMISE WAS SILENTLY FALSE between 2026-08-13 and 2026-08-14: the z-order
--- convergence lifted the absorb overlay to +11 and left the border at +10, so the
--- border stopped painting over it and this function kept returning 0 for a case it
--- no longer covered. The border moving to +13 is what makes the sentence above true
--- again. If either number moves, RE-READ THIS — it is a dependency, not a note. Returns the pixel-snapped border size only when the border is
--- TRANSLUCENT, so the shield doesn't bleed through the border's edge band.
--- dfReducedMaxHealthClipping => 0 (the clip edge is internal, no border there).
+
+
+
+
+
+
+
+
+
+
 function DF:GetAbsorbEdgeInset(frame, db)
     if not db or db.frameShowBorder == false then return 0 end
     local bc = db.frameBorderColor
@@ -572,124 +560,110 @@ function DF:GetAbsorbEdgeInset(frame, db)
     return inset
 end
 
--- ☠ THE ONE DERIVATION OF THE ABSORB BAR'S FRAME LEVEL. Two paths set it and they
--- disagreed: this file's layout pass (mode-aware) and the Frame Level slider's live
--- preview in Core.lua, which applied absorbBarFrameLevel UNCONDITIONALLY -- even
--- though that slider is FLOATING-only by design (Pages/Auras.lua, levelSlider.hideOn).
--- A bound bar therefore landed at frame+11, BELOW the dispel overlay's gradient at
--- ~frame+17, and UpdateAbsorb's fast path returns before the level block, so the wrong
--- value stuck for the rest of the session.
---
--- Field-reported (Kaldoran, 5.1.0): with a shield up and a dispellable debuff applied,
--- the absorb vanished behind the dispel wash. ★ It only became visible when the
--- day-one fix made "Show On Current Health Only" clip correctly to the FILLED health
--- -- which is exactly where a bound absorb lives. The layering conflict predates that
--- fix; the fix is what gave it something to collide with.
---
--- A bound absorb MUST sit above the wash: the wash covers the filled health, so an
--- absorb underneath it is invisible for as long as any dispellable debuff is up --
--- i.e. the shield is hidden precisely when the frame matters most (Krathe's call).
--- FLOATING is a free-standing bar the user places and levels themselves, so it keeps
--- the slider.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:ResolveAbsorbBarLevel(frame, db)
     if not frame or not frame.GetFrameLevel then return nil end
     local mode = (db and db.absorbBarMode) or "ATTACHED_OVERFLOW"
     if mode == "FLOATING" then
         return frame:GetFrameLevel() + ((db and db.absorbBarFrameLevel) or 11)
     end
-    -- Bound to the health bar (OVERLAY / ATTACHED / ATTACHED_OVERFLOW): the ladder's
-    -- own slot, +11 (see the map in Features/Dispel.lua). NOT the slider -- that is
-    -- FLOATING-only, so reading it here would drag a bound bar to wherever a floating
-    -- bar was last placed.
-    --
-    -- ☠ This deliberately does NOT try to out-rank the dispel wash. An earlier cut did
-    -- (+15 off the health bar, landing above the gradient) and that was wrong: it made
-    -- the absorb poke through FULL FRAME too, which is the mode whose whole point is
-    -- covering the frame. Whether the wash hides the absorb is the WASH's business, and
-    -- it is now conditional on "Show On Current Health Only" -- see
-    -- DF:ResolveDispelGradientLevel in Features/Dispel.lua.
+
+
+
+
+
+
+
+
+
+
+
     return frame:GetFrameLevel() + 11
 end
 
--- ★ THE OTHER TWO BOUND BARS. Same contract as the absorb resolver above and for the
--- same reason: the ladder is stated ONCE, here, and every mode branch asks for its slot
--- rather than doing its own arithmetic off the health bar.
---
--- ☠ What these replace was not a near-miss, it was a different ladder. Each updater
--- computed a level up top, applied it, then EVERY mode branch overwrote it with
--- healthLevel + 1..3. The real band was health +3, prediction +4, heal-absorb +5,
--- absorb +5, overflow +6 -- packed into four levels -- while the comments, the db keys
--- and DF:ResolveDispelGradientLevel all reasoned about +8/+11/+12. The dispel wash's
--- current-health slot of +4 was chosen to sit under that documented band and in fact
--- TIED with heal prediction; it drew correctly on creation order alone
--- (/df debug zorder on a live frame, 2026-08-13).
--- ⚠ The old branch comments justified themselves with "below dispel overlay (+6) and
--- aggro highlight (+9)". The overlay has been at +16 since 2026-08-07, and there is no
--- aggro-highlight level anywhere in the addon -- both numbers were fiction, and fiction
--- is what the arithmetic was protecting.
+
+
+
+
 function DF:ResolveHealAbsorbBarLevel(frame, db)
     if not frame or not frame.GetFrameLevel then return nil end
     return frame:GetFrameLevel() + 8
 end
 
--- ⚠ The key is user-facing so it wins; 12 is the ladder's slot and the shipped default.
+
 function DF:ResolveHealPredictionBarLevel(frame, db)
     if not frame or not frame.GetFrameLevel then return nil end
-    -- ☠ DEFAULT 10, AND IT MUST STAY UNDER THE ABSORB (+11). Krathe's rule, 2026-08-14:
-    -- "incoming heals ... never sitting above absorbs, as they are more important." The
-    -- two bars share the missing-health region, so whichever is higher HIDES the other
-    -- where they overlap -- and the shield is the one you must not lose. This was 12,
-    -- which put the heal on top and buried the absorb behind it.
-    -- Band around it: heal-absorb +8 · >> heal prediction +10 << · absorb / overflow +11.
-    -- ⚠ Still a user slider (0-100): raising it past 11 puts the heal back over the
-    -- shield, which is then the user's explicit choice rather than the default.
+
+
+
+
+
+
     return frame:GetFrameLevel() + ((db and db.healPredictionFrameLevel) or 10)
 end
 
--- ★ THE HEALTH BAR IS A CHAIN: health -> incoming heals -> absorb. Blizzard's
--- CompactUnitFrameUtil_UpdateFillBar walks a running cursor, anchoring each segment to
--- the previous one's far edge and returning the cursor UNCHANGED for an empty segment --
--- which is what makes a missing middle segment collapse instead of leaving a gap. The
--- clamp that belongs with that chain is Enum 0, MissingHealth: the heals-subtracted one,
--- because the heals have already taken their share of the bar by the time the shield is
--- measured.
---
--- ONE live read, used by the resolver, the cache and the prediction-tail prompt alike.
--- ☠ A cache key MUST derive from the same read as the thing it guards: an earlier cut
--- compared a stamp written only at UpdateHealPrediction's tail, which four hide paths
--- bypass, and the cache froze on "segment 1" while the resolver picked "fill".
--- ☠☠ TOMBSTONE: BLIZZARD'S HEAL-ABSORB NETTING WAS BUILT HERE AND REVERTED SAME-DAY
--- (2026-08-14). The model is right — a consuming heal absorb eats the first N points
--- of an incoming heal, so Blizzard back-shifts the heal to start at the heal-absorb
--- region's inner edge and hangs the shield at the health edge. The anchor-only
--- implementation rode the ATTACHED heal-absorb bar's fill texture. IT CANNOT BE MADE
--- SAFE ON LIVE: the heal-absorb amount is SECRET, so Lua can never ask "is it zero",
--- the bar stays shown once created, and the whole design silently rested on a
--- zero-value fill texture's rect collapsing exactly to the health edge. Krathe's
--- in-game test disproved that trust in minutes — Healsworth's heal moved with a heal
--- absorb of ZERO. ⇒ Do not rebuild this on IsShown()+fill-rect; it needs a handle
--- that is reliable at zero, or it stays divergent-from-Blizzard by design.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function ChainEndKey(frame, db)
     if not frame then return "fill" end
-    -- A FLOATING prediction is not on the health bar, so it never joins the chain.
+
     if db and (db.healPredictionMode or "OVERLAY") == "FLOATING" then return "fill" end
     local s2, s1 = frame.dfHealPredictionBar2, frame.dfHealPredictionBar
     if s2 and s2.IsShown and s2:IsShown() then return "seg2" end
     if s1 and s1.IsShown and s1:IsShown() then return "seg1" end
     return "fill"
 end
-DF.ChainEndKey = ChainEndKey   -- read by the /df debug zorder line
+DF.ChainEndKey = ChainEndKey
 
--- The texture the attached absorb hangs off: the last VISIBLE heal-prediction segment,
--- else the health fill. Returning a TEXTURE keeps the engine re-resolving the absorb
--- whenever the prediction resizes -- no arithmetic, no update-order coupling, and
--- nothing here can touch a secret value. ⚠ A hidden StatusBar keeps its last rect, so
--- the visible test is the whole trick (Blizzard's "return previousTexture" rule).
+
+
+
+
+
 function DF:ResolveAbsorbChainAnchor(frame, db)
     local hb = frame and frame.healthBar
     local fill = hb and hb.GetStatusBarTexture and hb:GetStatusBarTexture() or nil
     local key = ChainEndKey(frame, db)
-    frame.dfAbsorbChainPick = key   -- diagnostic only; the cache re-derives, never reads this
+    frame.dfAbsorbChainPick = key
     local seg = (key == "seg2" and frame.dfHealPredictionBar2)
         or (key == "seg1" and frame.dfHealPredictionBar) or nil
     if seg and seg.GetStatusBarTexture then
@@ -699,17 +673,121 @@ function DF:ResolveAbsorbChainAnchor(frame, db)
     return fill
 end
 
--- ☠ TEST FRAMES ARE PAINTED ONLY BY CALLERS THAT BRING TEST DATA. Styling and
--- health-change passes call the three bar updaters WITHOUT testIndex; on a test
--- frame whose unit happens to exist for real (the player's own), that call fell
--- through to the live branch and repainted the bar from real values -- solo, zero:
--- the heal prediction the test drive had just painted was hidden again, and the
--- chained absorb was left hanging behind an empty segment (the "black gap"). The
--- test drives are the only writers for a test frame; everyone else must leave it
--- alone. Previews differ in DATA, never in which caller happens to run last.
+
+
+
+
+
+
+
+
 local function testFrameNeedsData(frame, testIndex)
     return (DF.testMode or DF.raidTestMode) and testIndex == nil
         and frame and frame.dfIsTestFrame
+end
+
+
+
+
+
+
+
+
+
+
+local function SetTextureMask(tex, mask)
+    if tex.dfMask == mask then return end
+    if tex.dfMask then tex:RemoveMaskTexture(tex.dfMask) end
+    if mask then tex:AddMaskTexture(mask) end
+    tex.dfMask = mask
+end
+DF.SetTextureMask = SetTextureMask
+
+function DF:MaskBarToHealthBar(frame, bar, on)
+    if not (bar and frame.healthBar) then return end
+    local mask
+    if on then
+        mask = bar.dfHealthMaskTex
+        if not mask then
+            mask = bar:CreateMaskTexture()
+
+
+            mask:SetTexture("Interface\\Buttons\\WHITE8X8", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
+            bar.dfHealthMaskTex = mask
+        end
+        if mask.dfAnchor ~= frame.healthBar then
+            mask:ClearAllPoints()
+            mask:SetAllPoints(frame.healthBar)
+            mask.dfAnchor = frame.healthBar
+        end
+    end
+
+    bar.dfHealthMask = mask
+    local fill = bar:GetStatusBarTexture()
+    if fill then SetTextureMask(fill, mask) end
+    local layers = bar.dfTextureLayers
+    if layers then
+        for _, tex in pairs(layers.textures) do SetTextureMask(tex, mask) end
+
+        layers.canvas:SetAlpha(bar.dfFillHeld and 0 or 1)
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+local FILL_HOLD_MAX_FRAMES = 5
+local heldBars = {}
+local fillHoldWatcher = CreateFrame("Frame")
+fillHoldWatcher:Hide()
+
+
+
+local function SetFillColor(bar, r, g, b, a)
+    bar.dfFillR, bar.dfFillG, bar.dfFillB, bar.dfFillA = r, g, b, a
+    bar:SetStatusBarColor(r, g, b, bar.dfFillHeld and 0 or a)
+end
+
+
+local function ReapplyFillColor(bar)
+    if bar.dfFillA then SetFillColor(bar, bar.dfFillR, bar.dfFillG, bar.dfFillB, bar.dfFillA) end
+    if bar.dfTextureLayers then bar.dfTextureLayers.canvas:SetAlpha(bar.dfFillHeld and 0 or 1) end
+end
+
+fillHoldWatcher:SetScript("OnUpdate", function(self)
+    local any = false
+    for bar, frames in pairs(heldBars) do
+        local fill = bar:GetStatusBarTexture()
+
+        local okN, n = true, nil
+        if fill then okN, n = pcall(fill.GetNumPoints, fill) end
+        local placed = not fill or (okN and not (issecretvalue and issecretvalue(n)) and n ~= 2)
+        if placed or frames >= FILL_HOLD_MAX_FRAMES then
+            heldBars[bar] = nil
+            bar.dfFillHeld = nil
+            ReapplyFillColor(bar)
+        else
+            heldBars[bar] = frames + 1
+            any = true
+        end
+    end
+    if not any then self:Hide() end
+end)
+
+local function HoldFillUntilPlaced(bar)
+    if not (bar and bar:GetStatusBarTexture()) then return end
+    bar.dfFillHeld = true
+    ReapplyFillColor(bar)
+    heldBars[bar] = 0
+    fillHoldWatcher:Show()
 end
 
 function DF:UpdateAbsorb(frame, testIndex)
@@ -717,12 +795,12 @@ function DF:UpdateAbsorb(frame, testIndex)
     if not frame.healthBar then return end
     if testFrameNeedsData(frame, testIndex) then return end
 
-    -- MEMORY TEST: Skip if disabled (but allow test mode to still work)
+
     if DF:MemTestDisabled("enableAbsorbs") and not DF.testMode and not DF.raidTestMode then
         if frame.absorbBar then frame.absorbBar:Hide() end
         if frame.absorbOvershieldGlow then frame.absorbOvershieldGlow:Hide() end
         if frame.absorbOverflowBar then frame.absorbOverflowBar:Hide() end
-        frame.dfAbsorbState = nil  -- invalidate so re-enabling does a full rebuild
+        frame.dfAbsorbState = nil
         return
     end
 
@@ -730,18 +808,18 @@ function DF:UpdateAbsorb(frame, testIndex)
     local db = DF:GetFrameDB(frame)
     local mode = db.absorbBarMode or "OVERLAY"
 
-    -- Get values - either from test data or real unit
+
     local maxHealth, absorbs
-    -- testIncomingPercent / testReducedPct / testHealAbsorbPct feed the clamp: chained
-    -- behind the incoming heal, the space left to the shield is missing health minus the
-    -- NET heal (the consuming heal absorb eats the first share of it) -- and the bar
-    -- physically ends at the reduced max, so the reduced share is never available either.
+
+
+
+
     local isTestRender, testHealthPercent, testIncomingPercent, testReducedPct, testHealAbsorbPct =
         false, nil, nil, nil, nil
 
     if DF.testMode and testIndex ~= nil then
-        -- testIndex may be a numeric index or a ready testData TABLE (the
-        -- TestMode render/animation loop passes its per-tick data directly)
+
+
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex)
         if testData then
             maxHealth = testData.maxHealth
@@ -756,7 +834,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             absorbs = 0
         end
     elseif DF.raidTestMode and testIndex ~= nil then
-        local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)  -- true = raid
+        local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)
         if testData then
             maxHealth = testData.maxHealth
             absorbs = testData.absorbPercent * maxHealth
@@ -770,49 +848,49 @@ function DF:UpdateAbsorb(frame, testIndex)
             absorbs = 0
         end
     else
-        -- Only process player, party, and raid units for real data
+
         if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
 
-        -- Ensure unit exists before querying
+
         if not UnitExists(unit) then
             return
         end
 
-        -- Get values - StatusBar API handles secret values internally via SetMinMaxValues
+
         maxHealth = UnitHealthMax(unit)
         absorbs = UnitGetTotalAbsorbs(unit)
     end
 
-    -- ========================================================
-    -- FAST PATH: layout state unchanged since last rebuild
-    -- ========================================================
-    -- The common case in combat: settings/mode/dimensions are stable,
-    -- only the absorb value (and possibly isClamped for ATTACHED modes)
-    -- has changed. Skip ~90% of the function body.
+
+
+
+
+
+
     local customBar = frame.dfAbsorbBar
-    -- Diagnostic for /df debug zorder: did this call short-circuit or re-anchor?
+
     frame.dfAbsorbFastPath = false
     if customBar and customBar:IsShown() and not AbsorbLayoutStateChanged(frame, db) then
         frame.dfAbsorbFastPath = true
         if mode == "ATTACHED" or mode == "ATTACHED_OVERFLOW" then
-            -- Need the calculator for clamped state (secret, can't cache).
-            -- The calculator object itself is already cached on the frame.
+
+
             local attachedAbsorbs = absorbs
             local isClamped = false
             if isTestRender then
-                -- Test data: the calculator can only query the REAL unit (0 solo),
-                -- so derive the clamped value from the mock percentages instead.
-                -- ☠ SAME SUM AND SAME GATE AS THE FULL PATH, always. This fast-path copy
-                -- once kept an older formula and the shield's length depended on which
-                -- path ran; then it missed the clamp-mode gate the same way. One rule:
-                -- only "Missing Health" (1) space-clamps; clipping-aware reduced share
-                -- (see the full path's ONE RULER note); heals subtracted only when the
-                -- shield chains behind them.
+
+
+
+
+
+
+
+
                 if (db.absorbBarAttachedClampMode or 1) == 1 then
-                    -- Render-derived, same rule as the full path: reduced subtracts only
-                    -- when its overlay bar is actually SHOWN and the bar is not clipped.
+
+
                     local rmb = frame.dfReducedMaxHealthBar
                     local reducedShare = (rmb and rmb:IsShown()
                         and not frame.dfReducedMaxHealthClipping) and (testReducedPct or 0) or 0
@@ -828,6 +906,10 @@ function DF:UpdateAbsorb(frame, testIndex)
                 end
             elseif frame.absorbCalculator and unit and CreateUnitHealPredictionCalculator then
                 UnitGetDetailedHealPrediction(unit, nil, frame.absorbCalculator)
+
+                if frame.absorbCalculator.GetMaximumHealth then
+                    maxHealth = frame.absorbCalculator:GetMaximumHealth()
+                end
                 if frame.absorbCalculator.GetDamageAbsorbs then
                     local r1, r2 = frame.absorbCalculator:GetDamageAbsorbs()
                     if r1 then
@@ -841,11 +923,11 @@ function DF:UpdateAbsorb(frame, testIndex)
             DF.SetBarValue(customBar, attachedAbsorbs, frame)
 
             if mode == "ATTACHED_OVERFLOW" and frame.absorbOverflowBar then
-                -- Overflow bar gets the unclamped absorb amount
+
                 frame.absorbOverflowBar:SetMinMaxValues(0, maxHealth)
                 DF.SetBarValue(frame.absorbOverflowBar, absorbs, frame)
 
-                -- Compute the OOR-adjusted "visible" alpha
+
                 local visAlpha = 1
                 if db.oorEnabled then
                     local inRange = frame.dfInRange
@@ -854,9 +936,9 @@ function DF:UpdateAbsorb(frame, testIndex)
                     end
                 end
 
-                -- Secret-safe visibility toggle via visibility helpers.
-                -- When clamped: show overflow, hide attached.
-                -- When not clamped: show attached, hide overflow.
+
+
+
                 if customBar.visibilityHelper then
                     customBar.visibilityHelper:SetAlphaFromBoolean(isClamped, 0, visAlpha)
                     customBar:SetAlpha(customBar.visibilityHelper:GetAlpha())
@@ -866,24 +948,24 @@ function DF:UpdateAbsorb(frame, testIndex)
                     frame.absorbOverflowBar:SetAlpha(frame.absorbOverflowBar.visibilityHelper:GetAlpha())
                 end
             elseif mode == "ATTACHED" and frame.absorbOvershieldGlow and db.absorbBarShowOvershield then
-                -- ATTACHED mode: overshield glow visibility toggles with isClamped
+
                 frame.absorbOvershieldGlow:SetAlphaFromBoolean(isClamped, db.absorbBarOvershieldAlpha or 0.8, 0)
             end
         else
-            -- OVERLAY / FLOATING mode: simplest fast path — just value + OOR
+
             customBar:SetMinMaxValues(0, maxHealth)
             DF.SetBarValue(customBar, absorbs, frame)
         end
 
-        -- OOR alpha refresh on the main bar. Range state can change
-        -- independently of settings (Range.lua updates frame.dfInRange
-        -- from the range ticker), so we always re-apply even on the
-        -- fast path.
+
+
+
+
         if db.oorEnabled and customBar.SetAlphaFromBoolean then
             local inRange = frame.dfInRange
             if not (issecretvalue and issecretvalue(inRange)) and inRange == nil then inRange = true end
-            -- ATTACHED_OVERFLOW's visibility helpers already encode OOR into
-            -- their alpha calculation above, so don't double-apply there.
+
+
             if mode ~= "ATTACHED_OVERFLOW" then
                 customBar:SetAlphaFromBoolean(inRange, 1, db.oorAbsorbBarAlpha or 0.5)
             end
@@ -892,12 +974,12 @@ function DF:UpdateAbsorb(frame, testIndex)
         return
     end
 
-    -- ========================================================
-    -- FULL REBUILD PATH (something changed, reapply all layout)
-    -- ========================================================
 
-    -- ALWAYS hide overshield glow and overflow bar when switching modes
-    -- This must happen before any early returns to prevent stuck visuals
+
+
+
+
+
     if frame.absorbOvershieldGlow then
         frame.absorbOvershieldGlow:Hide()
     end
@@ -905,20 +987,13 @@ function DF:UpdateAbsorb(frame, testIndex)
         frame.absorbOverflowBar:Hide()
     end
 
-    -- NOTE (2026-04-09): the old code used to hide frame.totalAbsorb,
-    -- frame.overAbsorbGlow, and frame.totalAbsorbOverlay here. Those
-    -- fields are Blizzard CompactUnitFrame elements and DF frames are
-    -- built from SecureUnitButtonTemplate, not CompactUnitFrame — so
-    -- those fields are ALWAYS nil on our frames. The old Hide() calls
-    -- were literally no-ops guarded by always-nil checks. Removed.
-    
-    -- Create custom absorb bar if needed
+
     if not frame.dfAbsorbBar then
         frame.dfAbsorbBar = CreateFrame("StatusBar", nil, frame)
         frame.dfAbsorbBar:SetMinMaxValues(0, 1)
         frame.dfAbsorbBar:EnableMouse(false)
         
-        -- Background for floating mode
+
         local bg = frame.dfAbsorbBar:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints(true)
         bg:SetColorTexture(0, 0, 0, 0.5)
@@ -927,20 +1002,14 @@ function DF:UpdateAbsorb(frame, testIndex)
     
     local customBar = frame.dfAbsorbBar
     
-    -- Level. In the health-bar-BOUND modes (OVERLAY / ATTACHED / ATTACHED_OVERFLOW) the
-    -- level is DERIVED, by design: the Frame Level slider is FLOATING-only
-    -- (Pages/Auras.lua, `levelSlider.hideOn`), because a bar pinned to the health bar has
-    -- no meaningful level of its own to expose. FLOATING and ATTACHED override this below.
-    --
-    -- ☠ This +15 used to be one of three branches selected by an `absorbBarStrata` key that
-    -- had NO UI, no migration and no writer of any kind -- so every profile held the
-    -- "MEDIUM" default and the other two branches (+3 / +1) were unreachable. Collapsed to
-    -- the value that actually shipped. NOTHING MOVED; see the commit for the audit.
-    -- ⚠ OPEN, deliberately not changed here: healthBar sits at frame+3, so this lands the
-    -- bar at ~frame+18 -- above the dispel overlay's +16/+17 band -- while
-    -- absorbBarFrameLevel (the FLOATING slider), Core.lua's re-level and the z-order map all
-    -- say +11. Whether the bound modes SHOULD move to +11 is a design call needing in-game
-    -- measurement, not arithmetic. See [[zorder_layer_map]].
+
+
+
+
+
+
+
+
     local healthLevel = frame.healthBar:GetFrameLevel()
     local absorbLevel = DF:ResolveAbsorbBarLevel(frame, db) or (healthLevel + 15)
 
@@ -948,24 +1017,24 @@ function DF:UpdateAbsorb(frame, testIndex)
     customBar:SetFrameStrata(frame:GetFrameStrata())
     customBar:SetFrameLevel(absorbLevel)
     
-    -- Texture and color
+
     local tex = db.absorbBarTexture or DF.STOCK_BAR_TEXTURE
     local isVerticalFill
     tex, isVerticalFill = ResolveBarTextureForFill(db, tex, mode, "absorbBarOrientation")
     local col = db.absorbBarColor or {r = 0, g = 0.835, b = 1, a = 0.7}
     local blendMode = db.absorbBarBlendMode or "BLEND"
     
-    -- Apply texture only if changed to prevent flickering
+
     if customBar.currentTexture ~= tex then
         customBar.currentTexture = tex
         if tex == "Interface\\RaidFrame\\Shield-Overlay" then
             customBar:SetStatusBarTexture(tex)
             local barTex = customBar:GetStatusBarTexture()
             if barTex then
-                -- Wrap set WITH the file, as Blizzard's own template declares for
-                -- this texture (UnitFrame.xml, horizTile/vertTile on the node) --
-                -- SetStatusBarTexture alone leaves the sampler clamped. Same rule
-                -- as DF's tiled textures; see ☠ in DF:ApplyBarTextureTiling.
+
+
+
+
                 barTex:SetTexture(tex, "REPEAT", "REPEAT")
                 barTex:SetHorizTile(true)
                 barTex:SetVertTile(true)
@@ -974,9 +1043,9 @@ function DF:UpdateAbsorb(frame, testIndex)
                 barTex:SetDrawLayer("ARTWORK", 2)
             end
         else
-            -- Tiling follows the texture that actually LANDED: if the safe setter
-            -- substituted the stock fallback, tile against that, not the path we
-            -- asked for (the fallback is a stretched texture).
+
+
+
             local applied = DF:SafeSetStatusBarTexture(customBar, tex)
             DF:ApplyBarTextureTiling(customBar, applied == false and DF.STOCK_BAR_TEXTURE or tex)
             local barTex = customBar:GetStatusBarTexture()
@@ -985,25 +1054,38 @@ function DF:UpdateAbsorb(frame, testIndex)
                 barTex:SetDrawLayer("ARTWORK", 1)
             end
         end
+        HoldFillUntilPlaced(customBar)
     end
     
-    -- Always apply blend mode (may have changed without texture change)
+
     local barTex = customBar:GetStatusBarTexture()
     if barTex then
         barTex:SetBlendMode(blendMode)
     end
     
-    -- Always apply color (fast operation, doesn't cause flicker)
+
+    local absorbBaseColor
     if tex == "Interface\\RaidFrame\\Shield-Overlay" and blendMode == "ADD" then
-        customBar:SetStatusBarColor(col.r * 2, col.g * 2, col.b * 2, 1)
+        SetFillColor(customBar, col.r * 2, col.g * 2, col.b * 2, 1)
+        absorbBaseColor = { r = col.r * 2, g = col.g * 2, b = col.b * 2, a = 1 }
     else
-        customBar:SetStatusBarColor(col.r, col.g, col.b, col.a or 0.7)
+        SetFillColor(customBar, col.r, col.g, col.b, col.a or 0.7)
+        absorbBaseColor = col
     end
+
+
+
+    if DF:BarTextureLayersWanted(customBar, db, "absorbBar") then
+        DF:ApplyBarTextureLayers(customBar, "absorbBar", db, DF:BarLayerOpts(
+            (mode == "FLOATING") and customBar or frame.healthBar, isVerticalFill,
+            absorbBaseColor, blendMode, tex == "Interface\\RaidFrame\\Shield-Overlay"))
+    end
+    DF:MaskBarToHealthBar(frame, customBar, mode ~= "FLOATING")
     
     customBar:Show()
     customBar:ClearAllPoints()
-    -- Reset frame alpha (may have been set to 0 by ATTACHED_OVERFLOW mode)
-    -- Respect OOR fade: use SetAlphaFromBoolean to handle secret values from UnitInRange
+
+
     if db.oorEnabled and customBar.SetAlphaFromBoolean then
         local inRange = frame.dfInRange
         if not (issecretvalue and issecretvalue(inRange)) and inRange == nil then inRange = true end
@@ -1012,38 +1094,38 @@ function DF:UpdateAbsorb(frame, testIndex)
         customBar:SetAlpha(1)
     end
     
-    -- ============================================================
-    -- MODE: FLOATING
-    -- ============================================================
+
+
+
     if mode == "FLOATING" then
-        -- Clear any existing anchors first
+
         customBar:ClearAllPoints()
         
-        -- Set parent first
+
         customBar:SetParent(frame)
         
-        -- Apply strata - must be done after SetParent
-        -- Hide briefly to force strata change to take effect
+
+
         local wasShown = customBar:IsShown()
         if wasShown then customBar:Hide() end
 
-        -- ☠ MEDIUM, not the parent's strata. This is the ONE place absorbBarStrata was a
-        -- real frame strata rather than a level selector, and with the key unwritable its
-        -- value was always "MEDIUM" -- so a floating bar has always been pinned to MEDIUM
-        -- regardless of the frame's own strata. Preserved verbatim; see the commit.
-        -- ⚠ Latent oddity, NOT changed here: frames on a higher strata would render OVER
-        -- their own floating absorb bar. Nobody has reported it, and "follow the parent"
-        -- is a behaviour change, so it wants a decision rather than a quiet fix. Note that
-        -- heal prediction, whose key defaulted to SANDWICH, takes the opposite branch and
-        -- DOES follow the parent -- the asymmetry is accident, not design.
+
+
+
+
+
+
+
+
+
         customBar:SetFrameStrata("MEDIUM")
 
-        -- Use user-configured frame level for floating mode
+
         customBar:SetFrameLevel(frame:GetFrameLevel() + (db.absorbBarFrameLevel or 11))
         
         if wasShown then customBar:Show() end
         
-        -- Dimensions & Orientation
+
         local orientation = db.absorbBarOrientation or "HORIZONTAL"
         customBar:SetOrientation(orientation)
         customBar:SetReverseFill(db.absorbBarReverse or false)
@@ -1051,7 +1133,7 @@ function DF:UpdateAbsorb(frame, testIndex)
         local w = db.absorbBarWidth or 50
         local h = db.absorbBarHeight or 6
         
-        -- Apply pixel-perfect adjustments
+
         if db.pixelPerfect then
             w = DF:PixelPerfect(w)
             h = DF:PixelPerfect(h)
@@ -1078,32 +1160,29 @@ function DF:UpdateAbsorb(frame, testIndex)
             customBar.bg:SetColorTexture(bgC.r, bgC.g, bgC.b, bgC.a)
         end
         
-        -- Hide any existing border elements
+
         if customBar.border then customBar.border:Hide() end
         customBar:SetScript("OnUpdate", nil)
         
-        -- Set bar value
+
         DF.SetBarValue(customBar, absorbs, frame)
         
-    -- ============================================================
-    -- MODE: ATTACHED (anchors to health bar fill texture)
-    -- Uses SetDamageAbsorbClampMode(2) for max health clamping
-    -- ============================================================
+
+
+
+
     elseif mode == "ATTACHED" then
         customBar:ClearAllPoints()
         customBar:SetParent(frame.healthBar)
         customBar:SetFrameStrata(frame:GetFrameStrata())
-        -- ☠ The ladder's absorb slot, resolved once at the top of this function.
-        -- Was healthLevel + 2 (frame+5), justified by a dispel overlay at +6 that has
-        -- been at +16 since 2026-08-07 -- see DF:ResolveHealAbsorbBarLevel.
+
+
         customBar:SetFrameLevel(absorbLevel)
         
-        -- Re-assert the texture's tiling mode. This block used to force tiling OFF
-        -- unconditionally "to prevent dense repeating in narrow bars" — which is
-        -- still the right default, and ApplyBarTextureTiling keeps it for every
-        -- stretched texture. But it runs AFTER the texture is applied above, so a
-        -- blanket SetHorizTile(false) here silently undid the tiling for textures
-        -- that opt into it (DF.TILED_BAR_TEXTURES). Ask the texture instead.
+
+
+
+
         DF:ApplyBarTextureTiling(customBar, tex)
         
         if customBar.bg then customBar.bg:Hide() end
@@ -1114,38 +1193,34 @@ function DF:UpdateAbsorb(frame, testIndex)
             return
         end
         
-        -- Use the calculator API for ATTACHED mode
+
         local attachedAbsorbs = absorbs
         local isClamped = false
         
-        -- Create/reuse the calculator (test data: derive from mock percentages
-        -- instead — the calculator can only query the REAL unit, 0 when solo)
+
+
         if isTestRender then
-            -- Preview values are plain numbers, so the sum the live path defers to the
-            -- calculator is done directly. The space left to the shield is the USABLE bar
-            -- (reduced max subtracted -- the bar physically ends there) minus current
-            -- health minus, when the shield is chained behind it, the incoming heal.
-            -- ☠ ONE RULER. When reduced-max CLIPPING is active the health bar is
-            -- physically shrunk to the usable width, so every test percentage already
-            -- renders on the USABLE ruler -- subtracting the reduced share here as well
-            -- double-counts it, and the shield reads "no room" on a bar with visible
-            -- missing health (Xx: black + overshield at once; the per-frame forensics
-            -- proved it -- same 25% heal, 27px of fill on an unclipped bar, 17px on
-            -- Xx's clipped one). Only a non-clipped reduced render, where percentages
-            -- still span the full bar and the striped zone merely overlays it, needs
-            -- the subtraction.
-            -- Honour the Clamp Mode setting, mirroring live: only "Missing Health" (1)
-            -- space-clamps. "None" (0) and "Max Health" (2) don't constrain the preview
-            -- (test values never exceed max), so the shield may overrun — exactly what
-            -- those settings mean on live frames.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             if (db.absorbBarAttachedClampMode or 1) == 1 then
-                -- ☠ KEYED ON WHAT IS RENDERED, NOT ON A SETTINGS KEY. This read the LIVE
-                -- enable (reducedMaxHealthEnabled) and subtracted the reduced share even
-                -- while the test panel's Reduced Max Health display was OFF -- no stripes
-                -- on screen, full-width bar, and the clamp still gave away 45% of it
-                -- (Xx: detached band again, 2026-08-14). The ruler is whatever the frame
-                -- DRAWS: reduced subtracts only when its overlay bar is actually shown
-                -- and the bar is not clipped (clipping already shrinks the ruler itself).
+
+
+
+
                 local rmb = frame.dfReducedMaxHealthBar
                 local reducedShare = (rmb and rmb:IsShown()
                     and not frame.dfReducedMaxHealthClipping) and (testReducedPct or 0) or 0
@@ -1165,59 +1240,50 @@ function DF:UpdateAbsorb(frame, testIndex)
             end
             local calc = frame.absorbCalculator
             
-            -- Clamp mode from settings. ☠ DF's DROPDOWN LABELS ARE NOT BLIZZARD'S ENUM:
-            -- the UI says 0=None / 1=Missing Health / 2=Max Health, but the value goes
-            -- straight to SetDamageAbsorbClampMode, where Blizzard defines
-            -- 0=MissingHealth (incoming heals SUBTRACTED), 1=MissingHealthWithoutIncomingHeals,
-            -- 2=MaximumHealth. So the user's "Missing Health" (1) ignores heals -- fine
-            -- while the shield started at the health fill, but chained BEHIND the heal it
-            -- hands the bar a length that no longer fits and it runs off the end. When the
-            -- chain is active, 1 is promoted to 0: the same "Missing Health" intent the
-            -- label promises, but heals-aware, which is what a chained bar has to mean. The
-            -- arithmetic stays inside the calculator, where secret values are legal.
-            -- 0 ("None") and 2 ("Max Health") pass through untouched.
+
+
+
+
+
+
+
             local clampMode = db.absorbBarAttachedClampMode or 1
             if clampMode == 1 and DF.ChainEndKey(frame, db) ~= "fill" then clampMode = 0 end
-            -- DF's "None (no clamping)" stores 0 — which in BLIZZARD's enum is
-            -- MissingHealth-with-heals, the HARSHEST clamp, the opposite of the label.
-            -- The enum has no true "off"; MaximumHealth (2) is the nearest thing (the
-            -- bar can never draw past max anyway), so "None" maps there.
-            if (db.absorbBarAttachedClampMode or 1) == 0 then clampMode = 2 end
             if calc.SetDamageAbsorbClampMode then calc:SetDamageAbsorbClampMode(clampMode) end
-            -- Same heal-absorb netting as the PREDICTION (mode 0), so the shield's
-            -- missing-health clamp measures against the NET heal.
-            -- ⚠ NOT "and the wash". The wash runs mode 1 (Total) on purpose — the netting
-            -- is ASYMMETRIC, and netting both sides guarantees one is always zero (see the
-            -- note on the heal-absorb calculator). This comment claimed all three agreed
-            -- on mode 0, which would have been an argument for the exact symmetry that was
-            -- tried and reverted. The rule is: everything measuring SPACE nets; the wash,
-            -- which reports how much healing will be eaten, does not.
+
+
+
+
+
+
             if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(0) end
 
-            -- Populate the calculator
+
             UnitGetDetailedHealPrediction(unit, nil, calc)
 
-            -- Get clamped absorbs and clamped bool
+
+
+
+            if calc.GetMaximumHealth then maxHealth = calc:GetMaximumHealth() end
+
+
             if calc.GetDamageAbsorbs then
                 local result1, result2 = calc:GetDamageAbsorbs()
                 if result1 then
                     attachedAbsorbs = result1
-                    isClamped = result2  -- This is a secret bool in M+
+                    isClamped = result2
                 end
             end
         end
 
-        -- Create/update overshield glow at max health position
+
         if db.absorbBarShowOvershield then
-            -- ★ THE GLOW NEEDS ITS OWN HOST, ABOVE THE WHOLE BAND.
-            -- It used to be a texture created straight on frame.healthBar (frame+3). A
-            -- draw layer only orders textures WITHIN one frame, so against any bar that
-            -- is a separate frame the level wins and the glow was buried whatever OVERLAY
-            -- sublevel it was given. Blizzard puts the equivalent (overAbsorbGlow) at
-            -- ARTWORK sublevel 2, above the prediction and the absorb both: it is the
-            -- alert that the shield ran past the bar, so it is the one element that wins.
-            -- ⚠ Every glow anchor below names frame.healthBar explicitly, so re-parenting
-            -- the texture moves nothing.
+
+
+
+
+
+
             if not frame.dfOvershieldHost then
                 frame.dfOvershieldHost = CreateFrame("Frame", nil, frame)
                 frame.dfOvershieldHost:SetAllPoints(frame.healthBar)
@@ -1230,7 +1296,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             
             local glow = frame.absorbOvershieldGlow
             local glowStyle = db.absorbBarOvershieldStyle or "SPARK"
-            -- Default to absorb bar color if not set
+
             local glowColor = db.absorbBarOvershieldColor or db.absorbBarColor or {r = 1, g = 1, b = 1}
             local glowAlpha = db.absorbBarOvershieldAlpha or 0.8
             local reversePos = db.absorbBarOvershieldReverse or false
@@ -1239,10 +1305,10 @@ function DF:UpdateAbsorb(frame, testIndex)
             local isHorizontal = (healthOrient == "HORIZONTAL" or healthOrient == "HORIZONTAL_INV")
             local isReversed = (healthOrient == "HORIZONTAL_INV" or healthOrient == "VERTICAL_INV")
             
-            -- For absorbs, default is max HP side. Reverse option flips to no HP side.
+
             local atMaxHP = not reversePos
-            -- Determine which side based on orientation and whether we want max HP side
-            local atEnd = (atMaxHP ~= isReversed)  -- XOR: if both true or both false, we're at right/top
+
+            local atEnd = (atMaxHP ~= isReversed)
             
             glow:ClearAllPoints()
             glow:SetRotation(0)
@@ -1346,7 +1412,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             
             glow:SetVertexColor(glowColor.r, glowColor.g, glowColor.b, 1)
             glow:Show()
-            -- In test mode or if clamped, show the glow
+
             if testIndex then
                 glow:SetAlpha(glowAlpha)
             else
@@ -1359,22 +1425,22 @@ function DF:UpdateAbsorb(frame, testIndex)
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local inset = 0
         if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)  -- 0 when clipped: the clip edge is internal, no frame border there
+            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
         end
         if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
         
-        -- Use StatusBar API to handle proportional fill - no manual division needed.
-        -- Pixel-perfect: pin the CROSS axis to the health fill's two edges so the
-        -- shield matches the fill with no sliver/gap. edgeInset insets that axis ONLY
-        -- when the frame border is translucent (so the shield doesn't show through it);
-        -- it is 0 for an opaque/absent border. The PRIMARY axis keeps its sized extent.
+
+
+
+
+
         local edgeInset = DF:GetAbsorbEdgeInset(frame, db)
-        -- ★ CHAIN: hang off the last visible heal-prediction segment so the shield sits
-        -- BESIDE the incoming heal (Blizzard order: health -> heals -> absorb). With no
-        -- heal inbound the anchor IS the health fill, so that case is unchanged.
+
+
+
         local chainTex = DF:ResolveAbsorbChainAnchor(frame, db) or healthFillTexture
         if healthOrient == "HORIZONTAL" then
             customBar:SetOrientation("HORIZONTAL")
@@ -1402,31 +1468,28 @@ function DF:UpdateAbsorb(frame, testIndex)
             customBar:SetPoint("TOPRIGHT", chainTex, "BOTTOMRIGHT", -edgeInset, 0)
         end
         
-        -- Let WoW's StatusBar handle the percentage calculation internally
+
         customBar:SetMinMaxValues(0, maxHealth)
         DF.SetBarValue(customBar, attachedAbsorbs, frame)
         
         if customBar.border then customBar.border:Hide() end
         customBar:SetScript("OnUpdate", nil)
 
-    -- ============================================================
-    -- MODE: ATTACHED_OVERFLOW (attached bar + overlay when clamped)
-    -- ============================================================
+
+
+
     elseif mode == "ATTACHED_OVERFLOW" then
         customBar:ClearAllPoints()
         customBar:SetParent(frame.healthBar)
         customBar:SetFrameStrata(frame:GetFrameStrata())
-        -- ☠ The ladder's absorb slot, resolved once at the top of this function.
-        -- Was healthLevel + 2 (frame+5), justified by a dispel overlay at +6 that has
-        -- been at +16 since 2026-08-07 -- see DF:ResolveHealAbsorbBarLevel.
+
+
         customBar:SetFrameLevel(absorbLevel)
         
-        -- Re-assert the texture's tiling mode. This block used to force tiling OFF
-        -- unconditionally "to prevent dense repeating in narrow bars" — which is
-        -- still the right default, and ApplyBarTextureTiling keeps it for every
-        -- stretched texture. But it runs AFTER the texture is applied above, so a
-        -- blanket SetHorizTile(false) here silently undid the tiling for textures
-        -- that opt into it (DF.TILED_BAR_TEXTURES). Ask the texture instead.
+
+
+
+
         DF:ApplyBarTextureTiling(customBar, tex)
         
         if customBar.bg then customBar.bg:Hide() end
@@ -1438,38 +1501,34 @@ function DF:UpdateAbsorb(frame, testIndex)
             return
         end
         
-        -- Use the calculator API for ATTACHED mode
+
         local attachedAbsorbs = absorbs
         local isClamped = false
         
-        -- Create/reuse the calculator (test data: derive from mock percentages
-        -- instead — the calculator can only query the REAL unit, 0 when solo)
+
+
         if isTestRender then
-            -- Preview values are plain numbers, so the sum the live path defers to the
-            -- calculator is done directly. The space left to the shield is the USABLE bar
-            -- (reduced max subtracted -- the bar physically ends there) minus current
-            -- health minus, when the shield is chained behind it, the incoming heal.
-            -- ☠ ONE RULER. When reduced-max CLIPPING is active the health bar is
-            -- physically shrunk to the usable width, so every test percentage already
-            -- renders on the USABLE ruler -- subtracting the reduced share here as well
-            -- double-counts it, and the shield reads "no room" on a bar with visible
-            -- missing health (Xx: black + overshield at once; the per-frame forensics
-            -- proved it -- same 25% heal, 27px of fill on an unclipped bar, 17px on
-            -- Xx's clipped one). Only a non-clipped reduced render, where percentages
-            -- still span the full bar and the striped zone merely overlays it, needs
-            -- the subtraction.
-            -- Honour the Clamp Mode setting, mirroring live: only "Missing Health" (1)
-            -- space-clamps. "None" (0) and "Max Health" (2) don't constrain the preview
-            -- (test values never exceed max), so the shield may overrun — exactly what
-            -- those settings mean on live frames.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             if (db.absorbBarAttachedClampMode or 1) == 1 then
-                -- ☠ KEYED ON WHAT IS RENDERED, NOT ON A SETTINGS KEY. This read the LIVE
-                -- enable (reducedMaxHealthEnabled) and subtracted the reduced share even
-                -- while the test panel's Reduced Max Health display was OFF -- no stripes
-                -- on screen, full-width bar, and the clamp still gave away 45% of it
-                -- (Xx: detached band again, 2026-08-14). The ruler is whatever the frame
-                -- DRAWS: reduced subtracts only when its overlay bar is actually shown
-                -- and the bar is not clipped (clipping already shrinks the ruler itself).
+
+
+
+
                 local rmb = frame.dfReducedMaxHealthBar
                 local reducedShare = (rmb and rmb:IsShown()
                     and not frame.dfReducedMaxHealthClipping) and (testReducedPct or 0) or 0
@@ -1489,44 +1548,38 @@ function DF:UpdateAbsorb(frame, testIndex)
             end
             local calc = frame.absorbCalculator
             
-            -- Clamp mode from settings. ☠ DF's DROPDOWN LABELS ARE NOT BLIZZARD'S ENUM:
-            -- the UI says 0=None / 1=Missing Health / 2=Max Health, but the value goes
-            -- straight to SetDamageAbsorbClampMode, where Blizzard defines
-            -- 0=MissingHealth (incoming heals SUBTRACTED), 1=MissingHealthWithoutIncomingHeals,
-            -- 2=MaximumHealth. So the user's "Missing Health" (1) ignores heals -- fine
-            -- while the shield started at the health fill, but chained BEHIND the heal it
-            -- hands the bar a length that no longer fits and it runs off the end. When the
-            -- chain is active, 1 is promoted to 0: the same "Missing Health" intent the
-            -- label promises, but heals-aware, which is what a chained bar has to mean. The
-            -- arithmetic stays inside the calculator, where secret values are legal.
-            -- 0 ("None") and 2 ("Max Health") pass through untouched.
+
+
+
+
+
+
+
             local clampMode = db.absorbBarAttachedClampMode or 1
             if clampMode == 1 and DF.ChainEndKey(frame, db) ~= "fill" then clampMode = 0 end
-            -- DF's "None (no clamping)" stores 0 — which in BLIZZARD's enum is
-            -- MissingHealth-with-heals, the HARSHEST clamp, the opposite of the label.
-            -- The enum has no true "off"; MaximumHealth (2) is the nearest thing (the
-            -- bar can never draw past max anyway), so "None" maps there.
-            if (db.absorbBarAttachedClampMode or 1) == 0 then clampMode = 2 end
             if calc.SetDamageAbsorbClampMode then calc:SetDamageAbsorbClampMode(clampMode) end
-            -- Same heal-absorb netting as the PREDICTION (mode 0), so the shield's
-            -- missing-health clamp measures against the NET heal.
-            -- ⚠ NOT "and the wash". The wash runs mode 1 (Total) on purpose — the netting
-            -- is ASYMMETRIC, and netting both sides guarantees one is always zero (see the
-            -- note on the heal-absorb calculator). This comment claimed all three agreed
-            -- on mode 0, which would have been an argument for the exact symmetry that was
-            -- tried and reverted. The rule is: everything measuring SPACE nets; the wash,
-            -- which reports how much healing will be eaten, does not.
+
+
+
+
+
+
             if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(0) end
 
-            -- Populate the calculator
+
             UnitGetDetailedHealPrediction(unit, nil, calc)
 
-            -- Get clamped absorbs and clamped bool
+
+
+
+            if calc.GetMaximumHealth then maxHealth = calc:GetMaximumHealth() end
+
+
             if calc.GetDamageAbsorbs then
                 local result1, result2 = calc:GetDamageAbsorbs()
                 if result1 then
                     attachedAbsorbs = result1
-                    isClamped = result2  -- This is a secret bool in M+
+                    isClamped = result2
                 end
             end
         end
@@ -1534,21 +1587,21 @@ function DF:UpdateAbsorb(frame, testIndex)
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local inset = 0
         if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)  -- 0 when clipped: the clip edge is internal, no frame border there
+            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
         end
         if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
         
-        -- Use StatusBar API to handle proportional fill - no manual division needed.
-        -- Pixel-perfect: pin the CROSS axis to the health fill's two edges so the
-        -- shield matches the fill with no sliver/gap. edgeInset insets that axis ONLY
-        -- when the frame border is translucent (so the shield doesn't show through it).
+
+
+
+
         local edgeInset = DF:GetAbsorbEdgeInset(frame, db)
-        -- ★ CHAIN: hang off the last visible heal-prediction segment so the shield sits
-        -- BESIDE the incoming heal (Blizzard order: health -> heals -> absorb). With no
-        -- heal inbound the anchor IS the health fill, so that case is unchanged.
+
+
+
         local chainTex = DF:ResolveAbsorbChainAnchor(frame, db) or healthFillTexture
         if healthOrient == "HORIZONTAL" then
             customBar:SetOrientation("HORIZONTAL")
@@ -1576,28 +1629,28 @@ function DF:UpdateAbsorb(frame, testIndex)
             customBar:SetPoint("TOPRIGHT", chainTex, "BOTTOMRIGHT", -edgeInset, 0)
         end
         
-        -- Let WoW's StatusBar handle the percentage calculation internally
+
         customBar:SetMinMaxValues(0, maxHealth)
         DF.SetBarValue(customBar, attachedAbsorbs, frame)
         
         if customBar.border then customBar.border:Hide() end
         customBar:SetScript("OnUpdate", nil)
         
-        -- Create visibility helper for the attached bar if needed
+
         if not customBar.visibilityHelper then
             customBar.visibilityHelper = customBar:CreateTexture(nil, "BACKGROUND")
             customBar.visibilityHelper:SetSize(1, 1)
             customBar.visibilityHelper:SetColorTexture(0, 0, 0, 0)
         end
         
-        -- Handle overflow bar (shown when clamped)
+
         if not frame.absorbOverflowBar then
             frame.absorbOverflowBar = CreateFrame("StatusBar", nil, frame.healthBar)
             frame.absorbOverflowBar:SetMinMaxValues(0, 1)
             frame.absorbOverflowBar:EnableMouse(false)
         end
         
-        -- Ensure overflow bar has visibility helper (may have been created by test mode without it)
+
         if not frame.absorbOverflowBar.visibilityHelper then
             frame.absorbOverflowBar.visibilityHelper = frame.absorbOverflowBar:CreateTexture(nil, "BACKGROUND")
             frame.absorbOverflowBar.visibilityHelper:SetSize(1, 1)
@@ -1606,60 +1659,55 @@ function DF:UpdateAbsorb(frame, testIndex)
         
         local overflowBar = frame.absorbOverflowBar
 
-        -- ☠ THE OVERFLOW BAR HAD NO LEVEL OF ITS OWN. Created as a healthBar child and
-        -- never levelled, it inherited frame+3 -- the health bar's own level -- while its
-        -- sibling (the attached bar) sits at +11. That was invisible for as long as the
-        -- dispel wash lived above the whole band, and surfaced the moment the wash
-        -- dropped under it for "Show On Current Health Only": the attached absorb came
-        -- through and the overflow stripe stayed washed (field-caught, Krathe).
-        -- Two halves of ONE readout must share a level; anything else is a coin-flip the
-        -- next z-order change re-tosses.
+
+
+
+
+
+
+
+
         local overflowVisHelper = overflowBar.visibilityHelper
         local attachedVisHelper = customBar.visibilityHelper
 
-        -- Configure the overflow bar (always, so it's ready when needed)
+
         overflowBar:ClearAllPoints()
-        -- ☠ DERIVED FROM THE ATTACHED BAR, one above it. The two are halves of one
-        -- readout, and their ORDER is the contract -- the absolute number is not.
-        -- A DF:ResolveAbsorbBarLevel call used to sit ten lines above this one and was
-        -- overwritten right here on every pass: dead code that read as a fix, and it
-        -- survived an in-game confirmation because what actually fixed that report was
-        -- the dispel wash dropping to +4, not this bar moving. Proved by
-        -- /df debug zorder -- attached +5, overflow +6, resolver claims +11 (2026-08-13).
-        -- ⚠ The comment here used to say "below dispel overlay (+6)". The overlay has
-        -- been at +16 since the 2026-08-07 z-order review, so that number was fiction
-        -- and it is what justified the hardcoded arithmetic.
-        -- ☠ SHARES the attached bar's level rather than sitting one above it. At the
-        -- old squashed levels +1 was free; on the real ladder absorb is +11 and +12 is
-        -- heal prediction's slot. The two segments are adjacent and never overlap, so
-        -- one level is correct and needs no tie-break.
+
+
+
+
         overflowBar:SetFrameLevel(customBar:GetFrameLevel())
         
-        -- Apply same texture/color as main absorb bar
+
         local texture = db.absorbBarTexture or DF.STOCK_BAR_TEXTURE
         if type(texture) == "table" then
             texture = texture.path or DF.STOCK_BAR_TEXTURE
         end
-        -- Same vertical-companion resolution as the main bar. It has to match, or
-        -- the two halves of a single shield would use different art.
-        texture = DF:ResolveBarTexture(texture, isVerticalFill)
+
+
+        texture = DF:ResolveBarTexture(texture, isVerticalFill, db.absorbBarTileMirror)
         local overflowApplied = DF:SafeSetStatusBarTexture(overflowBar, texture)
 
         local color = db.absorbBarColor or {r = 1, g = 1, b = 1, a = 0.7}
         overflowBar:SetStatusBarColor(color.r, color.g, color.b, color.a or 0.7)
 
-        -- Tiling per the texture (off for everything except DF.TILED_BAR_TEXTURES).
-        -- The overflow bar must match the main absorb bar or the pattern breaks
-        -- across the seam where one hands over to the other.
+
+
+
         DF:ApplyBarTextureTiling(overflowBar, overflowApplied == false and DF.STOCK_BAR_TEXTURE or texture)
+        if DF:BarTextureLayersWanted(overflowBar, db, "absorbBar") then
+            DF:ApplyBarTextureLayers(overflowBar, "absorbBar", db, DF:BarLayerOpts(
+                frame.healthBar, isVerticalFill, color, db.absorbBarBlendMode or "BLEND"))
+        end
+        DF:MaskBarToHealthBar(frame, overflowBar, true)
         
-        -- Position like OVERLAY mode — flush when opaque/off, inset when translucent
+
         local overflowInset = DF:GetAbsorbEdgeInset(frame, db)
         overflowBar:SetPoint("TOPLEFT", frame.healthBar, "TOPLEFT", overflowInset, -overflowInset)
         overflowBar:SetPoint("BOTTOMRIGHT", frame.healthBar, "BOTTOMRIGHT", -overflowInset, overflowInset)
         overflowBar:SetMinMaxValues(0, maxHealth)
         
-        -- Match health bar orientation for overlay
+
         local overlayReverse = db.absorbBarOverlayReverse or false
         
         if healthOrient == "HORIZONTAL" then
@@ -1676,15 +1724,15 @@ function DF:UpdateAbsorb(frame, testIndex)
             overflowBar:SetReverseFill(overlayReverse)
         end
         
-        -- Set bar value to full absorbs (not clamped)
+
         DF.SetBarValue(overflowBar, absorbs, frame)
         
-        -- Use SetAlphaFromBoolean to toggle between attached and overflow bars
-        -- Frame alpha: visAlpha when visible, 0 when hidden (bar texture alpha controlled by SetStatusBarColor)
-        -- When clamped: show overflow, hide attached
-        -- When not clamped: hide overflow, show attached
-        -- Respect OOR fade: use OOR alpha instead of 1 when unit is out of range
-        -- dfInRange may be a secret boolean from UnitInRange fallback
+
+
+
+
+
+
         local visAlpha = 1
         if db.oorEnabled then
             local inRange = frame.dfInRange
@@ -1693,7 +1741,7 @@ function DF:UpdateAbsorb(frame, testIndex)
                     visAlpha = db.oorAbsorbBarAlpha or 0.5
                 end
             end
-            -- Secret values: can't compare, leave visAlpha at 1 (OOR handled by frame-level fade)
+
         end
         overflowVisHelper:Show()
         overflowVisHelper:SetAlphaFromBoolean(isClamped, visAlpha, 0)
@@ -1701,34 +1749,34 @@ function DF:UpdateAbsorb(frame, testIndex)
         overflowBar:Show()
 
         attachedVisHelper:Show()
-        attachedVisHelper:SetAlphaFromBoolean(isClamped, 0, visAlpha)  -- Inverse: 0 when clamped, visAlpha when not
+        attachedVisHelper:SetAlphaFromBoolean(isClamped, 0, visAlpha)
         customBar:SetAlpha(attachedVisHelper:GetAlpha())
 
-    -- ============================================================
-    -- MODE: OVERLAY
-    -- ============================================================
+
+
+
     else
-        -- Clear any existing anchors first
+
         customBar:ClearAllPoints()
         
-        -- Set parent to health bar for overlay mode
+
         customBar:SetParent(frame.healthBar)
         customBar:SetFrameStrata(frame:GetFrameStrata())
-        -- ☠ The ladder's absorb slot, resolved once at the top of this function.
-        -- Was healthLevel + 2 (frame+5) -- see DF:ResolveHealAbsorbBarLevel.
+
+
         customBar:SetFrameLevel(absorbLevel)
         
         if customBar.bg then customBar.bg:Hide() end
         
-        -- Cover the health fill: flush when the border is opaque/off, inset by the
-        -- (snapped) border size when the border is translucent so the shield doesn't
-        -- bleed through the border's edge band.
+
+
+
         local overlayInset = DF:GetAbsorbEdgeInset(frame, db)
         customBar:SetPoint("TOPLEFT", frame.healthBar, "TOPLEFT", overlayInset, -overlayInset)
         customBar:SetPoint("BOTTOMRIGHT", frame.healthBar, "BOTTOMRIGHT", -overlayInset, overlayInset)
         customBar:SetMinMaxValues(0, maxHealth)
         
-        -- Match health bar orientation
+
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local overlayReverse = db.absorbBarOverlayReverse or false
         
@@ -1746,7 +1794,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             customBar:SetReverseFill(overlayReverse)
         end
         
-        -- Hide any existing border elements
+
         if customBar.borderLines then
             for i = 1, 4 do
                 customBar.borderLines[i]:Hide()
@@ -1757,33 +1805,33 @@ function DF:UpdateAbsorb(frame, testIndex)
         end
         customBar:SetScript("OnUpdate", nil)
 
-        -- Set bar value
+
         DF.SetBarValue(customBar, absorbs, frame)
     end
 
-    -- Cache the current layout settings so subsequent calls can
-    -- short-circuit via AbsorbLayoutStateChanged. Done at the end of
-    -- the full rebuild so the cache reflects the state the bar was
-    -- just configured for.
+
+
+
+
     CacheAbsorbLayoutState(frame, db)
 end
 
--- Re-apply ATTACHED_OVERFLOW absorb visibility on every range tick.
---
--- Why this exists: in ATTACHED_OVERFLOW mode the attached/overflow bar alphas
--- are written by UpdateAbsorb above, which only fires on UNIT_ABSORB events
--- (and friends). Between those events, range transitions don't touch the
--- overflow bar — so OOR fade can stay stuck at the last value UpdateAbsorb
--- gave it (typically full opacity if the user was in range at the previous
--- absorb tick). The range ticker (UpdateAbsorbBarAppearance in
--- Features/ElementAppearance.lua) calls this on every tick to refresh.
---
--- We re-run the visibility helpers with a freshly-computed isClamped (cheap:
--- the calculator object is already cached on the frame) and a freshly-
--- computed visAlpha. We CANNOT cache isClamped as a number and read it back
--- on the next tick to combine with a fresh visAlpha — a number obtained from
--- SetAlphaFromBoolean(secretBool, ...) is itself secret and arithmetic on it
--- taints execution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:RefreshAbsorbBarVisibility(frame)
     if not frame or not frame.dfAbsorbBar or not frame.absorbOverflowBar then return end
     if not frame.dfAbsorbBar:IsShown() then return end
@@ -1798,9 +1846,9 @@ function DF:RefreshAbsorbBarVisibility(frame)
     if not db then return end
     if (db.absorbBarMode or "OVERLAY") ~= "ATTACHED_OVERFLOW" then return end
 
-    -- Refresh isClamped via the cached calculator (same call UpdateAbsorb makes).
-    -- Mirror UpdateAbsorb's pattern exactly — gating the secret r2 assignment on
-    -- truthy r1 — to stay on a known-safe code path with secret return values.
+
+
+
     local isClamped = false
     local unit = frame.unit
     if frame.absorbCalculator and unit and CreateUnitHealPredictionCalculator then
@@ -1813,11 +1861,11 @@ function DF:RefreshAbsorbBarVisibility(frame)
         end
     end
 
-    -- visAlpha matches UpdateAbsorb's fast-path logic at the helper-apply step.
-    -- The secret-bool branch deliberately leaves visAlpha at 1: the safe path
-    -- there is frame-level OOR fade (set by the OOR system upstream); we'd need
-    -- a separate cascade to fade individually in element-specific mode for
-    -- secret-bool classes, which is a wider change than this fix.
+
+
+
+
+
     local visAlpha = 1
     if db.oorEnabled then
         local inRange = frame.dfInRange
@@ -1826,8 +1874,8 @@ function DF:RefreshAbsorbBarVisibility(frame)
         end
     end
 
-    -- Apply via the existing visibility helpers (created lazily by UpdateAbsorb's
-    -- full-rebuild path; if absent, this frame hasn't been laid out yet — skip).
+
+
     local attachedHelper = frame.dfAbsorbBar.visibilityHelper
     local overflowHelper = frame.absorbOverflowBar.visibilityHelper
     if attachedHelper then
@@ -1840,39 +1888,39 @@ function DF:RefreshAbsorbBarVisibility(frame)
     end
 end
 
--- ============================================================
--- HEAL ABSORB BAR LOGIC (Necrotic, etc.)
--- ============================================================
--- NOTE: In WoW Midnight (12.0), UnitGetTotalHealAbsorbs() returns a
--- "secret value" that cannot be compared with ANY Lua operators.
--- We must pass it directly to SetValue() without any checks.
--- The StatusBar will show 0 width if the value is 0, effectively hiding it.
--- ============================================================
+
+
+
+
+
+
+
+
 
 function DF:UpdateHealAbsorb(frame, testIndex)
     if not frame then return end
     if not frame.healthBar then return end
-    -- Test frames only accept test data — see testFrameNeedsData above UpdateAbsorb.
+
     if (DF.testMode or DF.raidTestMode) and testIndex == nil and frame.dfIsTestFrame then return end
     
     local unit = frame.unit
     local db = DF:GetFrameDB(frame)
     local mode = db.healAbsorbBarMode or "OVERLAY"
     
-    -- Get values - either from test data or real unit
+
     local maxHealth, healAbsorb
     local isTestRender = false
     
     if DF.testMode and testIndex ~= nil then
-        -- testIndex may be a numeric index or a ready testData TABLE (the
-        -- TestMode render/animation loop passes its per-tick data directly)
+
+
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex)
         if testData then
             maxHealth = testData.maxHealth
-            -- FULL amount, not netted — the wash side of the ASYMMETRIC netting (see
-            -- the mode-1 comment in the attached branch): the wash shows everything it
-            -- will eat, the heal PREDICTION is what renders net. Netting both sides
-            -- made one always zero and the interplay invisible.
+
+
+
+
             healAbsorb = (testData.healAbsorbPercent or 0) * maxHealth
             isTestRender = true
         else
@@ -1880,13 +1928,13 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             healAbsorb = 0
         end
     elseif DF.raidTestMode and testIndex ~= nil then
-        local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)  -- true = raid
+        local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)
         if testData then
             maxHealth = testData.maxHealth
-            -- FULL amount, not netted — the wash side of the ASYMMETRIC netting (see
-            -- the mode-1 comment in the attached branch): the wash shows everything it
-            -- will eat, the heal PREDICTION is what renders net. Netting both sides
-            -- made one always zero and the interplay invisible.
+
+
+
+
             healAbsorb = (testData.healAbsorbPercent or 0) * maxHealth
             isTestRender = true
         else
@@ -1894,35 +1942,35 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             healAbsorb = 0
         end
     else
-        -- Only process player, party, and raid units for real data
+
         if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
         
-        -- Ensure unit exists before querying
+
         if not UnitExists(unit) then
             if frame.dfHealAbsorbBar then frame.dfHealAbsorbBar:Hide() end
             return
         end
         
-        -- Get values - StatusBar API handles secret values internally via SetMinMaxValues
+
         maxHealth = UnitHealthMax(unit)
         healAbsorb = UnitGetTotalHealAbsorbs(unit)
     end
     
-    -- Always hide Blizzard elements since we use custom bars
+
     if frame.myHealAbsorb then frame.myHealAbsorb:Hide() end
     if frame.myHealAbsorbLeftShadow then frame.myHealAbsorbLeftShadow:Hide() end
     if frame.myHealAbsorbRightShadow then frame.myHealAbsorbRightShadow:Hide() end
     if frame.myHealAbsorbOverlay then frame.myHealAbsorbOverlay:Hide() end
     
-    -- Create custom bar if needed
+
     if not frame.dfHealAbsorbBar then
         frame.dfHealAbsorbBar = CreateFrame("StatusBar", nil, frame)
         frame.dfHealAbsorbBar:SetMinMaxValues(0, 1)
         frame.dfHealAbsorbBar:EnableMouse(false)
         
-        -- Background for floating mode
+
         local bg = frame.dfHealAbsorbBar:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints(true)
         bg:SetColorTexture(0, 0, 0, 0.5)
@@ -1937,38 +1985,44 @@ function DF:UpdateHealAbsorb(frame, testIndex)
     bar:SetFrameStrata(frame:GetFrameStrata())
     bar:SetFrameLevel(healAbsorbLevel)
     
-    -- Texture and color
-    local tex = ResolveBarTextureForFill(db, db.healAbsorbBarTexture or DF.STOCK_BAR_TEXTURE,
+
+    local tex, healAbsorbVertical = ResolveBarTextureForFill(db, db.healAbsorbBarTexture or DF.STOCK_BAR_TEXTURE,
         mode, "healAbsorbBarOrientation")
     local col = db.healAbsorbBarColor or {r = 0.4, g = 0.1, b = 0.1, a = 0.7}
     local blendMode = db.healAbsorbBarBlendMode or "BLEND"
     
-    -- Apply texture only if changed to prevent flickering
+
     if bar.currentTexture ~= tex then
         bar.currentTexture = tex
-        -- Tiling and texcoords are set by SafeSetStatusBarTexture from the
-        -- texture's own mode; only the bits it can't know are set here.
+
+
         DF:SafeSetStatusBarTexture(bar, tex)
         local barTex = bar:GetStatusBarTexture()
         if barTex then
             barTex:SetDesaturated(false)
             barTex:SetDrawLayer("ARTWORK", 1)
         end
+        HoldFillUntilPlaced(bar)
     end
     
-    -- Always apply blend mode (may have changed without texture change)
+
     local barTex = bar:GetStatusBarTexture()
     if barTex then
         barTex:SetBlendMode(blendMode)
     end
     
-    bar:SetStatusBarColor(col.r, col.g, col.b, col.a or 0.7)
+    SetFillColor(bar, col.r, col.g, col.b, col.a or 0.7)
+    if DF:BarTextureLayersWanted(bar, db, "healAbsorbBar") then
+        DF:ApplyBarTextureLayers(bar, "healAbsorbBar", db, DF:BarLayerOpts(
+            (mode == "FLOATING") and bar or frame.healthBar, healAbsorbVertical, col, blendMode))
+    end
+    DF:MaskBarToHealthBar(frame, bar, mode ~= "FLOATING")
     
     bar:ClearAllPoints()
     
-    -- ============================================================
-    -- MODE: FLOATING
-    -- ============================================================
+
+
+
     if mode == "FLOATING" then
         bar:SetParent(frame)
         bar:SetFrameLevel(healAbsorbLevel)
@@ -1979,11 +2033,11 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             bar.bg:SetColorTexture(bgC.r, bgC.g, bgC.b, bgC.a)
         end
         
-        -- Hide any existing border elements
+
         if bar.border then bar.border:Hide() end
         bar:SetScript("OnUpdate", nil)
         
-        -- Dimensions & Orientation
+
         local orientation = db.healAbsorbBarOrientation or "HORIZONTAL"
         bar:SetOrientation(orientation)
         bar:SetReverseFill(db.healAbsorbBarReverse or false)
@@ -1991,7 +2045,7 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         local w = db.healAbsorbBarWidth or 50
         local h = db.healAbsorbBarHeight or 6
         
-        -- Apply pixel-perfect adjustments
+
         if db.pixelPerfect then
             w = DF:PixelPerfect(w)
             h = DF:PixelPerfect(h)
@@ -2010,21 +2064,19 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         local y = db.healAbsorbBarY or 0
         bar:SetPoint(anchor, frame, anchor, x, y)
         
-    -- ============================================================
-    -- MODE: ATTACHED (anchors to health bar fill texture)
-    -- Extends inward toward 0 health, clamps at current health
-    -- ============================================================
+
+
+
+
     elseif mode == "ATTACHED" then
         bar:ClearAllPoints()
         bar:SetParent(frame.healthBar)
-        -- ☠ The resolved slot, not healthLevel + 3 -- see DF:ResolveHealAbsorbBarLevel.
+
         bar:SetFrameLevel(healAbsorbLevel)
         
-        -- Re-assert the texture's own tiling. This used to force it OFF outright
-        -- "to prevent dense repeating in narrow bars", which is still the default
-        -- for every stretched texture — but it runs after the texture is applied,
-        -- so a blanket clear here silently undid tiling for the textures that opt
-        -- into it. Ask the texture instead.
+
+
+
         DF:ApplyBarTextureTiling(bar, bar.dfAppliedTexture)
         
         if bar.bg then bar.bg:Hide() end
@@ -2035,13 +2087,13 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             return
         end
         
-        -- Use the calculator API for ATTACHED mode.
-        -- ☠ NOT ON TEST FRAMES. This block ran unconditionally and overwrote the test
-        -- value with the REAL unit's heal absorb — zero — so the attached wash rendered
-        -- nothing in test mode while OVERLAY (which never consults the calculator)
-        -- worked. The same poisoning class as the no-testIndex callers, one layer
-        -- deeper: inside the function, after the test value was already correct.
-        -- UpdateAbsorb has forked on isTestRender here all along; now this does too.
+
+
+
+
+
+
+
         local attachedHealAbsorb = healAbsorb
 
         if not isTestRender and CreateUnitHealPredictionCalculator and unit then
@@ -2050,25 +2102,23 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             end
             local calc = frame.healAbsorbCalculator
             
-            -- Set clamp mode: 0 = CurrentHealth (don't go past 0 health)
+
             if calc.SetHealAbsorbClampMode then calc:SetHealAbsorbClampMode(0) end
-            -- ☠☠ THE NETTING IS ASYMMETRIC, AND THAT IS THE WHOLE DESIGN. Blizzard's
-            -- model: the WASH draws at its FULL amount (CompactUnitFrame uses the raw
-            -- heal-absorb value) while the incoming HEAL is what gets netted. Full wash
-            -- + shortened heal = the relationship is VISIBLE: "your 25% heal shows only
-            -- 10% because this 15% wash eats the rest."
-            -- Mode 1, Total, here — this file briefly set 0 (net) on BOTH calculators,
-            -- and symmetric netting mathematically guarantees one side is always zero
-            -- (net wash = max(0, w−h), net heal = max(0, h−w)) — the interplay could
-            -- never be seen, only its survivor (Krathe, 2026-08-14: "the entire idea
-            -- was to see the INCOMING HEAL reducing in relation to the heal absorb").
-            -- ⇒ The wash is Total (1). The PREDICTION is net (0). Do not "align" them.
+
+
+
+
+
+
+
             if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(1) end
             
-            -- Populate the calculator
+
             UnitGetDetailedHealPrediction(unit, nil, calc)
+
+            if calc.GetMaximumHealth then maxHealth = calc:GetMaximumHealth() end
             
-            -- Get clamped heal absorbs
+
             if calc.GetHealAbsorbs then
                 local result = calc:GetHealAbsorbs()
                 if result then
@@ -2077,7 +2127,7 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             end
         end
         
-        -- Hide any existing overshield glow (not used for heal absorbs)
+
         if frame.healAbsorbOvershieldGlow then
             frame.healAbsorbOvershieldGlow:Hide()
         end
@@ -2085,46 +2135,46 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local inset = 0
         if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)  -- 0 when clipped: the clip edge is internal, no frame border there
+            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
         end
         if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
         
-        -- Use StatusBar API to handle proportional fill - no manual division needed.
-        -- Position: anchor to health fill edge, extend INWARD toward 0 health.
-        -- Pixel-perfect: pin the CROSS axis to the health fill's two edges so it
-        -- matches the fill with no sliver/gap. edgeInset insets that axis ONLY when
-        -- the frame border is translucent (so the shield doesn't show through it).
+
+
+
+
+
         local edgeInset = DF:GetAbsorbEdgeInset(frame, db)
         if healthOrient == "HORIZONTAL" then
             bar:SetOrientation("HORIZONTAL")
-            bar:SetReverseFill(true)  -- Fill toward 0 (left)
+            bar:SetReverseFill(true)
             bar:SetWidth(barWidth)
             bar:SetPoint("TOPRIGHT", healthFillTexture, "TOPRIGHT", 0, -edgeInset)
             bar:SetPoint("BOTTOMRIGHT", healthFillTexture, "BOTTOMRIGHT", 0, edgeInset)
         elseif healthOrient == "HORIZONTAL_INV" then
             bar:SetOrientation("HORIZONTAL")
-            bar:SetReverseFill(false)  -- Fill toward 0 (right)
+            bar:SetReverseFill(false)
             bar:SetWidth(barWidth)
             bar:SetPoint("TOPLEFT", healthFillTexture, "TOPLEFT", 0, -edgeInset)
             bar:SetPoint("BOTTOMLEFT", healthFillTexture, "BOTTOMLEFT", 0, edgeInset)
         elseif healthOrient == "VERTICAL" then
             bar:SetOrientation("VERTICAL")
-            bar:SetReverseFill(true)  -- Fill toward 0 (down)
+            bar:SetReverseFill(true)
             bar:SetHeight(barHeight)
             bar:SetPoint("TOPLEFT", healthFillTexture, "TOPLEFT", edgeInset, 0)
             bar:SetPoint("TOPRIGHT", healthFillTexture, "TOPRIGHT", -edgeInset, 0)
         elseif healthOrient == "VERTICAL_INV" then
             bar:SetOrientation("VERTICAL")
-            bar:SetReverseFill(false)  -- Fill toward 0 (up)
+            bar:SetReverseFill(false)
             bar:SetHeight(barHeight)
             bar:SetPoint("BOTTOMLEFT", healthFillTexture, "BOTTOMLEFT", edgeInset, 0)
             bar:SetPoint("BOTTOMRIGHT", healthFillTexture, "BOTTOMRIGHT", -edgeInset, 0)
         end
         
-        -- Let WoW's StatusBar handle the percentage calculation internally
+
         bar:SetMinMaxValues(0, maxHealth)
         DF.SetBarValue(bar, attachedHealAbsorb, frame)
         
@@ -2133,25 +2183,25 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         bar:Show()
         return
         
-    -- ============================================================
-    -- MODE: OVERLAY
-    -- ============================================================
+
+
+
     else
         bar:SetParent(frame.healthBar)
-        -- ☠ The resolved slot, not healthLevel + 2 -- see DF:ResolveHealAbsorbBarLevel.
+
         bar:SetFrameLevel(healAbsorbLevel)
         
         if bar.bg then bar.bg:Hide() end
         
-        -- Cover the health fill: flush when the border is opaque/off, inset when the
-        -- border is translucent so the shield doesn't bleed through the border edge.
+
+
         local overlayInset = DF:GetAbsorbEdgeInset(frame, db)
         bar:ClearAllPoints()
         bar:SetPoint("TOPLEFT", frame.healthBar, "TOPLEFT", overlayInset, -overlayInset)
         bar:SetPoint("BOTTOMRIGHT", frame.healthBar, "BOTTOMRIGHT", -overlayInset, overlayInset)
         
-        -- Match health bar orientation
-        -- Heal absorbs fill from low HP side (opposite of regular absorbs)
+
+
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local overlayReverse = db.healAbsorbBarOverlayReverse or false
         
@@ -2169,7 +2219,7 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             bar:SetReverseFill(not overlayReverse)
         end
         
-        -- Hide any existing border elements
+
         if bar.borderLines then
             for i = 1, 4 do
                 bar.borderLines[i]:Hide()
@@ -2181,28 +2231,28 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         bar:SetScript("OnUpdate", nil)
     end
     
-    -- CRITICAL: Set min/max BEFORE SetValue, and always show the bar
-    -- The bar will render with 0 width if healAbsorb is 0
+
+
     bar:SetMinMaxValues(0, maxHealth)
     DF.SetBarValue(bar, healAbsorb, frame)
     bar:Show()
 end
 
--- ============================================================
--- HEAL PREDICTION BAR
--- Uses the new UnitHealPredictionCalculator API (11.1+)
--- IMPORTANT: All health/heal values may be secret in M+, so we CANNOT do
--- any arithmetic on them. We anchor to the health bar fill texture and
--- pass values directly to StatusBar:SetValue().
---
--- SPLIT mode ("Attached to Health" only) draws two chained segments — your
--- heals then everyone else's — by anchoring the second segment's leading edge
--- to the first segment's fill-texture trailing edge. Same secret-safe trick as
--- the single bar (no arithmetic; the StatusBar fills itself from SetValue).
--- ============================================================
 
--- Anchor a segment's leading edge to the trailing edge of a previous fill
--- texture (the health fill, or the prior segment), per health orientation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function AnchorHealPredSegment(seg, prevTex, orient, w, h)
     seg:ClearAllPoints()
     if orient == "HORIZONTAL_INV" then
@@ -2217,14 +2267,14 @@ local function AnchorHealPredSegment(seg, prevTex, orient, w, h)
         seg:SetOrientation("VERTICAL"); seg:SetReverseFill(true); seg:SetHeight(h)
         seg:SetPoint("TOPLEFT", prevTex, "BOTTOMLEFT", 0, 0)
         seg:SetPoint("TOPRIGHT", prevTex, "BOTTOMRIGHT", 0, 0)
-    else  -- HORIZONTAL (default)
+    else
         seg:SetOrientation("HORIZONTAL"); seg:SetReverseFill(false); seg:SetWidth(w)
         seg:SetPoint("TOPLEFT", prevTex, "TOPRIGHT", 0, 0)
         seg:SetPoint("BOTTOMLEFT", prevTex, "BOTTOMRIGHT", 0, 0)
     end
 end
 
--- Get/create the second heal-prediction segment ("others' heals" in SPLIT mode).
+
 local function GetOrCreateHealPredSegment2(frame)
     if not frame.dfHealPredictionBar2 then
         local seg = CreateFrame("StatusBar", nil, frame)
@@ -2235,25 +2285,130 @@ local function GetOrCreateHealPredSegment2(frame)
     return frame.dfHealPredictionBar2
 end
 
--- Style a segment to match the primary bar (texture, blend, draw layer, colour).
-local function StyleHealPredSegment(seg, tex, blendMode, color)
+
+local function StyleHealPredSegment(seg, tex, blendMode, color, db, layerOpts)
     if seg.currentTexture ~= tex then
         seg.currentTexture = tex
-        DF:SafeSetStatusBarTexture(seg, tex)   -- also sets tiling + texcoords
+        DF:SafeSetStatusBarTexture(seg, tex)
         local t = seg:GetStatusBarTexture()
         if t then t:SetDrawLayer("ARTWORK", 1) end
+        HoldFillUntilPlaced(seg)
     end
     local t = seg:GetStatusBarTexture()
     if t then t:SetBlendMode(blendMode) end
-    seg:SetStatusBarColor(color.r, color.g, color.b, color.a or 0.7)
+    SetFillColor(seg, color.r, color.g, color.b, color.a or 0.7)
+    if db and layerOpts and DF:BarTextureLayersWanted(seg, db, "healPrediction") then
+        DF:ApplyBarTextureLayers(seg, "healPrediction", db, DF:BarLayerOpts(
+            layerOpts.span, layerOpts.isVertical, color, blendMode))
+    end
+end
+
+
+
+
+
+
+local OVERHEAL_SPARK_ALPHA = 0.8
+local OVERHEAL_SPARK_SIZE = 5
+local SPARK_MEDIA = "Interface\\AddOns\\DandersFrames\\Media\\"
+
+
+local function UpdateOverhealSpark(frame, db, color, overhealing, known)
+    local spark = frame.dfOverhealSpark
+    if not (db.healPredictionShowOverheal and known) then
+        if spark then spark:Hide() end
+        return
+    end
+    local host = frame.dfOverhealHost
+    if not host then
+        host = CreateFrame("Frame", nil, frame)
+        host:SetAllPoints(frame.healthBar)
+        frame.dfOverhealHost = host
+    end
+    host:SetFrameLevel(frame:GetFrameLevel() + 13)
+    if not spark then
+        spark = host:CreateTexture(nil, "OVERLAY", nil, 6)
+        spark:SetBlendMode("ADD")
+        frame.dfOverhealSpark = spark
+    end
+
+    local orient = db.healthOrientation or "HORIZONTAL"
+    if spark.dfOrient ~= orient then
+        spark.dfOrient = orient
+        local hb = frame.healthBar
+        spark:ClearAllPoints()
+        if orient == "HORIZONTAL_INV" then
+            spark:SetTexture(SPARK_MEDIA .. "DF_Gradient_H")
+            spark:SetPoint("TOPLEFT", hb, "TOPLEFT", 0, 0)
+            spark:SetPoint("BOTTOMLEFT", hb, "BOTTOMLEFT", 0, 0)
+            spark:SetWidth(OVERHEAL_SPARK_SIZE)
+        elseif orient == "VERTICAL" then
+            spark:SetTexture(SPARK_MEDIA .. "DF_Gradient_V_Rev")
+            spark:SetPoint("TOPLEFT", hb, "TOPLEFT", 0, 0)
+            spark:SetPoint("TOPRIGHT", hb, "TOPRIGHT", 0, 0)
+            spark:SetHeight(OVERHEAL_SPARK_SIZE)
+        elseif orient == "VERTICAL_INV" then
+            spark:SetTexture(SPARK_MEDIA .. "DF_Gradient_V")
+            spark:SetPoint("BOTTOMLEFT", hb, "BOTTOMLEFT", 0, 0)
+            spark:SetPoint("BOTTOMRIGHT", hb, "BOTTOMRIGHT", 0, 0)
+            spark:SetHeight(OVERHEAL_SPARK_SIZE)
+        else
+            spark:SetTexture(SPARK_MEDIA .. "DF_Gradient_H_Rev")
+            spark:SetPoint("TOPRIGHT", hb, "TOPRIGHT", 0, 0)
+            spark:SetPoint("BOTTOMRIGHT", hb, "BOTTOMRIGHT", 0, 0)
+            spark:SetWidth(OVERHEAL_SPARK_SIZE)
+        end
+    end
+    spark:SetVertexColor(color.r, color.g, color.b, 1)
+    spark:SetAlphaFromBoolean(overhealing, OVERHEAL_SPARK_ALPHA, 0)
+    spark:Show()
+end
+
+
+
+local function testHealValues(frame, db, showMode, testData)
+    local maxHealth = (testData and testData.maxHealth) or 100000
+    local healthPct = (testData and testData.healthPercent) or 0.75
+    local healPct = (testData and testData.healPredictionPercent) or 0
+
+
+
+
+
+
+
+
+
+    local haPct = (db.testShowAbsorbs and testData and testData.healAbsorbPercent) or 0
+    local total = math.max(0, healPct - haPct) * maxHealth
+
+
+    local missing = math.max(0, maxHealth - healthPct * maxHealth)
+    local overhealing = total > missing
+    total = math.min(total, missing)
+
+
+    local myHeals, othersHeals = total * 0.5, total * 0.5
+    frame.dfTotalHeals, frame.dfMyHeals, frame.dfOthersHeals = total, myHeals, othersHeals
+    local incomingHeals
+    if showMode == "MINE" or showMode == "SPLIT" then
+        incomingHeals = myHeals
+    elseif showMode == "OTHERS" then
+        incomingHeals = othersHeals
+    else
+        incomingHeals = total
+    end
+    return maxHealth, incomingHeals, myHeals, othersHeals, overhealing
 end
 
 function DF:UpdateHealPrediction(frame, testIndex)
     if not frame or not frame.healthBar then return end
-    -- Test frames only accept test data — see testFrameNeedsData above UpdateAbsorb.
+
     if (DF.testMode or DF.raidTestMode) and testIndex == nil and frame.dfIsTestFrame then return end
+
+    if frame.dfOverhealSpark then frame.dfOverhealSpark:Hide() end
     
-    -- MEMORY TEST: Skip if disabled (but allow test mode to still work)
+
     if DF:MemTestDisabled("enableHealPrediction") and not DF.testMode and not DF.raidTestMode then
         if frame.dfHealPredictionBar then frame.dfHealPredictionBar:Hide() end
         return
@@ -2262,7 +2417,7 @@ function DF:UpdateHealPrediction(frame, testIndex)
     local unit = frame.unit
     local db = DF:GetFrameDB(frame)
     
-    -- Check if heal prediction is enabled
+
     if not db.healPredictionEnabled then
         if frame.dfHealPredictionBar then
             frame.dfHealPredictionBar:Hide()
@@ -2275,105 +2430,65 @@ function DF:UpdateHealPrediction(frame, testIndex)
     
     local mode = db.healPredictionMode or "OVERLAY"
     local showMode = db.healPredictionShowMode or "ALL"
-    -- SPLIT draws my heals + others' heals as two chained segments, in both
-    -- Attached-to-Health (overlay) and Floating display modes.
+
+
     local isSplit = (showMode == "SPLIT")
 
-    -- Get values - either from test data or real unit
-    local maxHealth, incomingHeals
-    local myHeals, othersHeals          -- Per-source breakdown (SPLIT mode)
-    -- ⚠ There is deliberately NO isTestMode flag any more. It existed only to pick
-    -- a different render path, and every one of those forks was a bug waiting to
-    -- happen. If you find yourself wanting it back, the answer is almost certainly
-    -- to feed the shared path a different NUMBER instead.
 
-    -- ★★ THE PREVIEW SUPPLIES AMOUNTS, NEVER GEOMETRY. Everything below this block
-    -- is shared with live: same anchors, same StatusBar values, same clamp.
-    --
-    -- ☠ IT USED TO FORK AT THE RENDER, and that is what this replaced. The overlay
-    -- had a whole parallel geometry branch computing widths from
-    -- healthBar:GetWidth() minus the border inset -- which is NOT the basis the
-    -- health FILL uses (the fill spans the bar's full width). The two therefore
-    -- disagreed by inset * (1 - 2 * health): a hidden overlap at a static health,
-    -- and a visible gap between health and prediction the moment Animate Health
-    -- swung it the other way (Krathe, 2026-08-07). The clamp added hours earlier had
-    -- gone into that same duplicated geometry rather than onto the amount, where
-    -- live's calculator puts it -- the fourth divergence of this shape in two days.
-    --
-    -- ★ Nothing in live's path is secret-bound here, so there is no reason to fork:
-    -- test values are plain numbers, and a StatusBar fed a plain value behaves the
-    -- same as one fed a secret. Standing rule -- test follows live wherever it can.
-    --
-    -- ★ ONE ceiling for live's calculator AND the test mirror, or they drift -- the
-    -- exact fast-path-copy trap this file has sprung twice. 1.05 is the field
-    -- consensus for the overheal tail: Blizzard's own compact party/raid frames cap
-    -- at 5% past the bar, and every surveyed implementation either matches that
-    -- sliver or shows no overhang at all. A first cut used 2.0 ("never the binding
-    -- constraint") -- functionally correct and visually an outlier nobody ships.
-    local OVERHEAL_CEILING = 1.05
-    local function applyTestHeals(testData)
-        maxHealth = (testData and testData.maxHealth) or 100000
-        local healthPct = (testData and testData.healthPercent) or 0.75
-        local healPct = (testData and testData.healPredictionPercent) or 0
-        -- Net of the unit's consuming heal absorb, mirroring the live calculator's
-        -- HealAbsorbMode 0: the absorb eats the first points of incoming healing, so
-        -- only the remainder is a real promise of future health.
-        -- ☠ GATED ON THE TEST PANEL'S ABSORBS TOGGLE. In the preview, what is rendered
-        -- IS the data: Absorbs off means "these units have no absorbs", so a hidden
-        -- wash must not go on eating the heal -- toggling Absorbs off and watching the
-        -- heal NOT grow back is exactly how this shipped wrong (Krathe, 2026-08-14).
-        -- Live is deliberately different: a real heal absorb eats healing whether or
-        -- not it is displayed; only the preview's fiction follows its toggles.
-        local haPct = (db.testShowAbsorbs and testData and testData.healAbsorbPercent) or 0
-        local total = math.max(0, healPct - haPct) * maxHealth   -- safe: nothing is secret in test
-        -- Mirrors SetIncomingHealClampMode + the overflow ceiling. With overheal off
-        -- the calculator never reports more than the missing health, so neither may
-        -- the preview; with it on the overhang spills past the bar (it is parented to
-        -- the frame, not the health bar, for exactly that) but is capped at the SAME
-        -- ceiling live's calculator enforces -- an uncapped preview promised a tail
-        -- live never draws.
-        if not db.healPredictionShowOverheal then
-            total = math.min(total, math.max(0, maxHealth - healthPct * maxHealth))
-        else
-            total = math.min(total, math.max(0, maxHealth * OVERHEAL_CEILING - healthPct * maxHealth))
-        end
-        -- The breakdown live gets from the calculator. An even split is the only
-        -- honest preview: there is no real healer to attribute to.
-        myHeals, othersHeals = total * 0.5, total * 0.5
-        frame.dfTotalHeals, frame.dfMyHeals, frame.dfOthersHeals = total, myHeals, othersHeals
-        if showMode == "MINE" or showMode == "SPLIT" then
-            incomingHeals = myHeals
-        elseif showMode == "OTHERS" then
-            incomingHeals = othersHeals
-        else
-            incomingHeals = total
-        end
-    end
+    local maxHealth, incomingHeals
+    local myHeals, othersHeals
+    local overhealing
+    local haveOverheal = false
+
+
+
+
+
+
+
+
+
+
+
+
 
     if DF.testMode and testIndex ~= nil then
-        -- testIndex may be a numeric index or a ready testData TABLE (the
-        -- TestMode render/animation loop passes its per-tick data directly)
-        applyTestHeals(type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex))
+
+
+        maxHealth, incomingHeals, myHeals, othersHeals, overhealing = testHealValues(frame, db, showMode,
+            type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex))
+        haveOverheal = true
     elseif DF.raidTestMode and testIndex ~= nil then
-        applyTestHeals(type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true))
+        maxHealth, incomingHeals, myHeals, othersHeals, overhealing = testHealValues(frame, db, showMode,
+            type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true))
+        haveOverheal = true
     else
-        -- Only process valid units for real data
+
         if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
         
-        -- Ensure unit exists before querying
+
         if not UnitExists(unit) then
             if frame.dfHealPredictionBar then frame.dfHealPredictionBar:Hide() end
             if frame.dfHealPredictionBar2 then frame.dfHealPredictionBar2:Hide() end
             return
         end
-        
-        -- Get maxHealth - StatusBar API handles secret values internally via SetMinMaxValues
+
+
+
+
+        if (UnitIsPlayer(unit) and not UnitIsConnected(unit)) or UnitIsDead(unit) or UnitIsGhost(unit) then
+            if frame.dfHealPredictionBar then frame.dfHealPredictionBar:Hide() end
+            if frame.dfHealPredictionBar2 then frame.dfHealPredictionBar2:Hide() end
+            return
+        end
+
+
         maxHealth = UnitHealthMax(unit)
         
-        -- Use the new Heal Prediction Calculator API (11.1+) if available
-        -- This supports clamp modes and overflow percent
+
+
         if CreateUnitHealPredictionCalculator then
             if not frame.healPredictionCalculator then
                 frame.healPredictionCalculator = CreateUnitHealPredictionCalculator()
@@ -2381,44 +2496,25 @@ function DF:UpdateHealPrediction(frame, testIndex)
             
             local calc = frame.healPredictionCalculator
             
-            -- ☠ CLAMP MODE 0 IN BOTH STATES — the overheal toggle drives the OVERFLOW
-            -- PERCENT, never the mode. Per the enum docs the overflow belongs to mode 0
-            -- ("clamp to the amount of missing health WITH OVERFLOW APPLIED"), while
-            -- mode 1 (MaximumHealth) is a VALUE cap of the whole health pool with no
-            -- overflow term at all — so under mode 1 the ceiling never binds, the value
-            -- may reach maxHealth on its own, and a near-full unit renders health+heal
-            -- at close to DOUBLE the bar. That was field-caught as a full-bar blue
-            -- overhang (Kesara screenshot, 2026-08-15) the first time overheal actually
-            -- rendered: an earlier cut set mode 1 for ON on the assumption the ceiling
-            -- capped the sum in every mode. It caps only mode 0's.
-            -- Mode 0 + ceiling is also literally Blizzard's compact-frame formula
-            -- (trim when health + heals > max * 1.05): sum <= ceiling * max, i.e. a
-            -- bounded tail with overheal on, flush at the bar edge with it off.
+
+
+
+
             calc:SetIncomingHealClampMode(0)
-            -- ☠ THE OVERFLOW PERCENT IS A CEILING ON THE SUM, NOT A "SHOW THIS MUCH".
-            -- Per the API doc: "Increasing this to a value OVER 1.0 will mean that
-            -- incoming heals can extend beyond maximum health." So 1.0 pins
-            -- health + heal at exactly the bar edge — zero overhang — and the old
-            -- unconditional 1.0 here (commented "Always 100%", read backwards) is why
-            -- Show Overheal never showed overheals: the clamp-mode line above did
-            -- everything right and this line capped the sum anyway.
-            -- ON  -> OVERHEAL_CEILING (1.05, declared above applyTestHeals so the test
-            --        mirror caps at the same number): mode 0's cap becomes
-            --        missing + 5% of max — a bounded tail past the bar, matching
-            --        Blizzard's own compact frames. The render is built for the spill —
-            --        the bar is parented to the frame, not the health bar, precisely so
-            --        it can overhang.
-            -- OFF -> 1.0: mode 0's cap is exactly the missing health — flush at the bar.
-            calc:SetIncomingHealOverflowPercent(db.healPredictionShowOverheal and OVERHEAL_CEILING or 1.0)
-            -- Heals NET of consuming heal absorbs (mode 0, ReducedByIncomingHeals).
-            -- This IS the engine default the bar has ridden all along — pinned
-            -- explicitly so it can never drift, and so the heal-absorb bar (now also
-            -- mode 0) provably agrees with it. The netting is engine-side, where
-            -- arithmetic on secret values is legal.
+
+
+
+
+            calc:SetIncomingHealOverflowPercent(1.0)
+
+
+
+
+
             if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(0) end
             
-            -- SPLIT needs the per-source breakdown, so query with the player as
-            -- the healer for MINE/OTHERS/SPLIT.
+
+
             local healerUnit = nil
             if showMode == "MINE" or showMode == "OTHERS" or showMode == "SPLIT" then
                 healerUnit = "player"
@@ -2426,19 +2522,24 @@ function DF:UpdateHealPrediction(frame, testIndex)
 
             UnitGetDetailedHealPrediction(unit, healerUnit, calc)
 
+            if calc.GetMaximumHealth then maxHealth = calc:GetMaximumHealth() end
+
             local amount, amountFromHealer, amountFromOthers, clamped = calc:GetIncomingHeals()
             myHeals, othersHeals = amountFromHealer, amountFromOthers
+            overhealing = clamped
 
-            -- TD stash: expose the heal breakdown so the TextDesigner LiveSource
-            -- reads it without a second calculator pass. dfTotalHeals is the
-            -- ALL-incoming total (not the showMode-filtered value), so the
-            -- incoming_heal text is correct regardless of the bar's mode.
-            --
-            -- ⚠ Only dfTotalHeals and dfMyHeals have a reader today
-            -- (TextDesigner/DataSource.lua). dfOthersHeals is written for the
-            -- symmetry of the trio and is currently unconsumed -- one assignment, so
-            -- it stays, but do not read this block as evidence that an
-            -- others-heals text token exists.
+            haveOverheal = (issecretvalue and issecretvalue(clamped)) or clamped ~= nil
+
+
+
+
+
+
+
+
+
+
+
             frame.dfTotalHeals = amount
             frame.dfMyHeals = amountFromHealer
             frame.dfOthersHeals = amountFromOthers
@@ -2448,14 +2549,14 @@ function DF:UpdateHealPrediction(frame, testIndex)
             elseif showMode == "OTHERS" then
                 incomingHeals = amountFromOthers
             elseif showMode == "SPLIT" then
-                -- Primary segment = my heals; others are drawn as the second segment.
+
                 incomingHeals = amountFromHealer
             else
                 incomingHeals = amount
             end
         else
-            -- Fallback to simple API if calculator not available (no breakdown,
-            -- so SPLIT degrades to a single combined bar).
+
+
             if showMode == "MINE" then
                 incomingHeals = UnitGetIncomingHeals(unit, "player")
             else
@@ -2463,7 +2564,7 @@ function DF:UpdateHealPrediction(frame, testIndex)
             end
         end
         
-        -- If nil, hide the bar and return
+
         if not incomingHeals then
             if frame.dfHealPredictionBar then
                 frame.dfHealPredictionBar:Hide()
@@ -2472,9 +2573,9 @@ function DF:UpdateHealPrediction(frame, testIndex)
         end
     end
     
-    -- Get color based on show mode. The primary bar uses My colour when split;
-    -- the second segment (bar2) uses Others colour. Floating split shows the
-    -- combined total, so it uses the All colour.
+
+
+
     local color
     local othersColor = db.healPredictionOthersColor or {r = 0.0, g = 0.5, b = 0.8, a = 0.7}
     if showMode == "MINE" or isSplit then
@@ -2485,13 +2586,13 @@ function DF:UpdateHealPrediction(frame, testIndex)
         color = db.healPredictionAllColor or {r = 0.0, g = 0.7, b = 0.4, a = 0.7}
     end
     
-    -- Create heal prediction bar if needed
+
     if not frame.dfHealPredictionBar then
         frame.dfHealPredictionBar = CreateFrame("StatusBar", nil, frame)
         frame.dfHealPredictionBar:SetMinMaxValues(0, 1)
         frame.dfHealPredictionBar:EnableMouse(false)
         
-        -- Background for floating mode
+
         local bg = frame.dfHealPredictionBar:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints(true)
         bg:SetColorTexture(0, 0, 0, 0.5)
@@ -2500,34 +2601,35 @@ function DF:UpdateHealPrediction(frame, testIndex)
     
     local bar = frame.dfHealPredictionBar
 
-    -- Hide the second segment unless we're actively rendering a split overlay.
+
     if not isSplit and frame.dfHealPredictionBar2 then
         frame.dfHealPredictionBar2:Hide()
     end
 
-    -- Level: just below the resource bar (which sits at health +2).
-    -- ☠ Was three branches on a `healPredictionStrata` key with NO UI and no writer, so the
-    -- stored value was always the "SANDWICH" default. Two of the three branches produced
-    -- the SAME +1 anyway, and the third (+14) was unreachable. Collapsed; nothing moved.
+
+
+
+
     local healthLevel = frame.healthBar:GetFrameLevel()
-    -- ☠ The ladder's slot (healPredictionFrameLevel, default 10), not healthLevel + 1.
-    -- The FLOATING branch below already read the key; every other branch used +1, so the
-    -- same bar sat eight levels apart depending only on mode.
+
+
+
     local predictionLevel = DF:ResolveHealPredictionBarLevel(frame, db) or (healthLevel + 1)
 
-    -- Texture and color
-    local tex = ResolveBarTextureForFill(db, db.healPredictionTexture or DF.STOCK_BAR_TEXTURE,
+
+    local tex, healPredVertical = ResolveBarTextureForFill(db, db.healPredictionTexture or DF.STOCK_BAR_TEXTURE,
         mode, "healPredictionOrientation")
     local blendMode = db.healPredictionBlendMode or "BLEND"
     
-    -- Apply texture
+
     if bar.currentTexture ~= tex then
         bar.currentTexture = tex
-        DF:SafeSetStatusBarTexture(bar, tex)   -- also sets tiling + texcoords
+        DF:SafeSetStatusBarTexture(bar, tex)
         local barTex = bar:GetStatusBarTexture()
         if barTex then
             barTex:SetDrawLayer("ARTWORK", 1)
         end
+        HoldFillUntilPlaced(bar)
     end
     
     local barTex = bar:GetStatusBarTexture()
@@ -2535,22 +2637,35 @@ function DF:UpdateHealPrediction(frame, testIndex)
         barTex:SetBlendMode(blendMode)
     end
     
-    bar:SetStatusBarColor(color.r, color.g, color.b, color.a or 0.7)
+    SetFillColor(bar, color.r, color.g, color.b, color.a or 0.7)
+
+
+
+    local healPredLayerOpts = bar.dfLayerOpts
+    if not healPredLayerOpts then
+        healPredLayerOpts = {}
+        bar.dfLayerOpts = healPredLayerOpts
+    end
+    healPredLayerOpts.span = (mode == "FLOATING") and bar or frame.healthBar
+    healPredLayerOpts.isVertical = healPredVertical
+    healPredLayerOpts.baseColor, healPredLayerOpts.baseBlend = color, blendMode
+    if DF:BarTextureLayersWanted(bar, db, "healPrediction") then
+        DF:ApplyBarTextureLayers(bar, "healPrediction", db, healPredLayerOpts)
+    end
+    DF:MaskBarToHealthBar(frame, bar, mode ~= "FLOATING")
     bar:ClearAllPoints()
     
-    -- ============================================================
-    -- MODE: FLOATING
-    -- ============================================================
+
+
+
     if mode == "FLOATING" then
         bar:SetParent(frame)
         
-        -- Follows the frame's own strata. (The removed healPredictionStrata key defaulted to
-        -- SANDWICH, which selected exactly this branch; the other one was unreachable.)
         bar:SetFrameStrata(frame:GetFrameStrata())
 
         bar:SetFrameLevel(frame:GetFrameLevel() + (db.healPredictionFrameLevel or 10))
         
-        -- Dimensions & Orientation
+
         local orientation = db.healPredictionOrientation or "HORIZONTAL"
         bar:SetOrientation(orientation)
         bar:SetReverseFill(db.healPredictionReverse or false)
@@ -2584,29 +2699,30 @@ function DF:UpdateHealPrediction(frame, testIndex)
             bar.bg:SetColorTexture(bgC.r, bgC.g, bgC.b, bgC.a)
         end
 
-        -- Use secret-aware SetBarValue. SPLIT already halved incomingHeals upstream
-        -- (live via the calculator's per-healer breakdown, preview via
-        -- applyTestHeals), so there is nothing test-specific left to do here.
+
+
+
         DF.SetBarValue(bar, incomingHeals, frame)
         bar:Show()
 
-        -- SPLIT: others' segment, chained after the primary within the floating bar.
+
         if isSplit and othersHeals then
             local seg2 = GetOrCreateHealPredSegment2(frame)
-            StyleHealPredSegment(seg2, tex, blendMode, othersColor)
+            StyleHealPredSegment(seg2, tex, blendMode, othersColor, db, healPredLayerOpts)
+            DF:MaskBarToHealthBar(frame, seg2, false)
             seg2:SetParent(frame)
             seg2:SetFrameStrata(bar:GetFrameStrata())
             seg2:SetFrameLevel(bar:GetFrameLevel() + 1)
             if seg2.bg then seg2.bg:Hide() end
-            -- Map floating orientation + reverse fill to the segment anchor side.
+
             local segOrient
             if orientation == "VERTICAL" then
                 segOrient = db.healPredictionReverse and "VERTICAL_INV" or "VERTICAL"
             else
                 segOrient = db.healPredictionReverse and "HORIZONTAL_INV" or "HORIZONTAL"
             end
-            -- w is the bar's length in both orientations; AnchorHealPredSegment uses
-            -- whichever (width for horizontal, height for vertical).
+
+
             AnchorHealPredSegment(seg2, bar:GetStatusBarTexture(), segOrient, w, w)
             seg2:SetMinMaxValues(0, maxHealth)
             DF.SetBarValue(seg2, othersHeals, frame)
@@ -2615,19 +2731,19 @@ function DF:UpdateHealPrediction(frame, testIndex)
             frame.dfHealPredictionBar2:Hide()
         end
 
-    -- ============================================================
-    -- MODE: OVERLAY (anchors to health bar fill texture)
-    -- No arithmetic on secret values - anchor and let StatusBar handle it
-    -- ============================================================
+
+
+
+
     else
-        -- Parent to frame (not healthBar) to avoid clipping when showing overheal
+
         bar:SetParent(frame)
         bar:SetFrameStrata(frame:GetFrameStrata())
         bar:SetFrameLevel(predictionLevel)
         
         if bar.bg then bar.bg:Hide() end
         
-        -- Get the health bar's fill texture - we'll anchor relative to it
+
         local healthFillTexture = frame.healthBar:GetStatusBarTexture()
         if not healthFillTexture then
             bar:Hide()
@@ -2637,27 +2753,26 @@ function DF:UpdateHealPrediction(frame, testIndex)
         local healthOrient = db.healthOrientation or "HORIZONTAL"
         local inset = 0
         if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)  -- 0 when clipped: the clip edge is internal, no frame border there
+            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
         end
         if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
         
-        -- ★ ONE PATH, TEST AND LIVE. Anchoring to the health FILL TEXTURE is what
-        -- makes the prediction start exactly where health ends, at any health value
-        -- and in any orientation, without knowing the value at all. The preview used
-        -- to compute the same position from healthBar:GetWidth() minus the border
-        -- inset -- a different basis to the one the fill actually uses -- and the two
-        -- drifted apart by inset * (1 - 2 * health): overlap below half health, a
-        -- visible gap above it. See the note on the test-data block above.
+
+
+
+
+
+
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
 
-        -- (Heal-absorb netting was here and was reverted — see the tombstone above
-        -- ChainEndKey. The prediction starts at the health fill edge, always.)
+
+
         if healthOrient == "HORIZONTAL" then
             bar:SetOrientation("HORIZONTAL")
             bar:SetReverseFill(false)
             bar:SetWidth(barWidth)
-            -- Use two-point anchoring to match health fill texture height exactly
+
             bar:SetPoint("TOPLEFT", healthFillTexture, "TOPRIGHT", 0, 0)
             bar:SetPoint("BOTTOMLEFT", healthFillTexture, "BOTTOMRIGHT", 0, 0)
         elseif healthOrient == "HORIZONTAL_INV" then
@@ -2680,32 +2795,33 @@ function DF:UpdateHealPrediction(frame, testIndex)
             bar:SetPoint("TOPRIGHT", healthFillTexture, "BOTTOMRIGHT", 0, 0)
         end
 
-        -- Let WoW's StatusBar handle the percentage calculation internally
+
         bar:SetMinMaxValues(0, maxHealth)
         DF.SetBarValue(bar, incomingHeals, frame)
 
         bar:Show()
+        UpdateOverhealSpark(frame, db, color, overhealing, haveOverheal)
 
-        -- ============================================================
-        -- SPLIT: second segment ("others' heals"), chained after the
-        -- primary (my) segment by anchoring to its fill-texture edge.
-        -- Secret-safe: no arithmetic, the StatusBar fills from SetValue.
-        -- ============================================================
-        -- othersHeals is only available from the calculator path; if absent
-        -- (no calculator), there's no breakdown to draw a second segment from.
+
+
+
+
+
+
+
         if isSplit and othersHeals then
             local seg2 = GetOrCreateHealPredSegment2(frame)
-            StyleHealPredSegment(seg2, tex, blendMode, othersColor)
+            StyleHealPredSegment(seg2, tex, blendMode, othersColor, db, healPredLayerOpts)
+            DF:MaskBarToHealthBar(frame, seg2, true)
             seg2:SetParent(frame)
             seg2:SetFrameStrata(frame:GetFrameStrata())
             seg2:SetFrameLevel(predictionLevel)
             local prevTex = bar:GetStatusBarTexture()
             local barWidth = frame.healthBar:GetWidth() - (inset * 2)
             local barHeight = frame.healthBar:GetHeight() - (inset * 2)
-            -- Full-width segment; StatusBar fills the others' proportion. The preview
-            -- reaches here with othersHeals already set (applyTestHeals), so it takes
-            -- the same path -- it used to size the segment by hand and inherited the
-            -- primary's drift on top of its own.
+
+
+
             AnchorHealPredSegment(seg2, prevTex, healthOrient, barWidth, barHeight)
             seg2:SetMinMaxValues(0, maxHealth)
             DF.SetBarValue(seg2, othersHeals, frame)
@@ -2715,15 +2831,15 @@ function DF:UpdateHealPrediction(frame, testIndex)
         end
     end
 
-    -- The absorb hangs off these segments (DF:ResolveAbsorbChainAnchor), and the engine
-    -- follows a segment's RESIZE but cannot re-pick WHICH texture to follow — so when the
-    -- end of the chain changes, prompt an absorb re-anchor. This is only a PROMPT: the
-    -- absorb's own cache re-derives ChainEndKey and the fill-texture identity on every
-    -- call, so a missed prompt costs latency (until the next health tick or event), never
-    -- correctness. ⚠ EDGE-TRIGGERED — this runs on every UNIT_HEAL_PREDICTION; an
-    -- unconditional call would redo the absorb several times a second.
-    -- ⚠ testIndex IS FORWARDED: the preview's absorb amount is a parameter of the same
-    -- live function, and dropping it repaints a test frame's shield from live (zero) data.
+
+
+
+
+
+
+
+
+
     local chainEnd = DF.ChainEndKey and DF.ChainEndKey(frame, db) or "fill"
     if frame.dfHealPredChainEnd ~= chainEnd then
         frame.dfHealPredChainEnd = chainEnd
@@ -2731,17 +2847,16 @@ function DF:UpdateHealPrediction(frame, testIndex)
     end
 end
 
--- `testName` is the only preview fork and it is pure DATA: the name a fabricated unit
--- token cannot answer (DF:GetFrameName reaches UnitName / Nicknames on a real player).
--- Truncation, the ELLIPSIS/CUT mode and the legacy-text suppression then run identically
--- for both. The preview used to restate the truncation block byte-for-byte, so a change
--- to the format only had to land in one of the two copies to desync them. Same shape as
--- DF:UpdatePetName(frame, testName).
+
+
+
+
+
 function DF:UpdateName(frame, testName)
     if not frame or not frame.unit then return end
 
-    -- TD legacy-text suppression: when ON, hide name + health text and skip.
-    -- Lets Phase C live TD rendering be tested without overlap.
+
+
     if DF:IsLegacyTextHidden(frame) then
         if frame.nameText then frame.nameText:Hide() end
         if frame.healthText then frame.healthText:Hide() end
@@ -2750,11 +2865,11 @@ function DF:UpdateName(frame, testName)
         frame.nameText:Show()
     end
 
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     local name = testName or DF:GetFrameName(frame.unit)
 
-    -- Truncate name if needed (UTF-8 aware)
+
     if name then
         local maxLen = db.nameTextLength or 0
         local truncMode = db.nameTextTruncateMode or "ELLIPSIS"
@@ -2762,7 +2877,7 @@ function DF:UpdateName(frame, testName)
         if maxLen > 0 and DF:UTF8Len(name) > maxLen then
             if truncMode == "CUT" then
                 name = DF:UTF8Sub(name, 1, maxLen)
-            else -- ELLIPSIS
+            else
                 name = DF:UTF8Sub(name, 1, maxLen) .. "..."
             end
         end
@@ -2770,12 +2885,12 @@ function DF:UpdateName(frame, testName)
     
     frame.nameText:SetText(name)
     
-    -- Defer color AND alpha to the appearance system so OOR element fading is respected.
-    -- UpdateName fires on UNIT_NAME_UPDATE which would otherwise reset alpha to 1.0.
+
+
     if DF.UpdateNameTextAppearance then
         DF:UpdateNameTextAppearance(frame)
     else
-        -- Fallback if appearance system not loaded yet
+
         local nameAlpha = 1
         if db.fadeDeadFrames and frame.dfDeadFadeApplied then
             nameAlpha = db.fadeDeadName or 1.0
@@ -2794,7 +2909,7 @@ function DF:UpdateName(frame, testName)
         end
     end
     
-    -- Health text class color (independent of name color setting)
+
     if db.healthTextUseClassColor and frame.healthText then
         if DF.UpdateHealthTextAppearance then
             DF:UpdateHealthTextAppearance(frame)
@@ -2807,49 +2922,49 @@ function DF:UpdateName(frame, testName)
         end
     end
 
-    -- NOTE: the TextDesigner "name" refresh is driven from the central event
-    -- dispatcher (Frames/Headers.lua UNIT_NAME_UPDATE branch), not here, for
-    -- consistency with the other live text hooks.
+
+
+
 end
 
--- The role the role ICON should display for `unit` -- may be nil or "NONE",
--- both meaning "show nothing".
---
--- ☠ THE GROUP TEST IS THE POINT, not a cheap guard. In a group the icon answers
--- "what is this unit here to do", so the player's spec role is the right answer
--- when the group has assigned none -- the case throughout a delve, where Brann
--- makes IsInGroup() true but no role is ever assigned, so the icon stayed hidden
--- until a spec change forced one. Solo, that question is not being asked at all:
--- resolving there would put a permanent role icon on your own frame in the open
--- world, where there has never been one. Hence group-only, deliberately NOT the
--- same policy as the resource bar, which wants the spec role everywhere.
---
--- ☠ ProcessRoleUpdate's dirty check MUST call this, not UnitGroupRolesAssigned.
--- That cache decides whether UpdateRoleIcon runs at all, so keying it on the raw
--- value while the icon displays a resolved one makes the resolution unreachable:
--- across a whole delve the raw value never leaves "NONE", the cache sees no
--- change, and the icon is never asked to redraw.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:GetRoleIconRole(unit)
     if not unit then return nil end
     if IsInGroup() or IsInRaid() then
         return DF:GetUnitRole(unit)
     end
-    -- ☠ The raw path needs its own guard: this branch bypasses GetUnitRole (and
-    -- its secret handling) entirely, and a pinned boss frame renders solo — a
-    -- world boss or solo delve boss reaches here with a secret role.
+
+
+
     local role = UnitGroupRolesAssigned(unit)
     if issecretvalue(role) then return nil end
     return role
 end
 
--- ★ roleOverride lets the PREVIEW drive this without a real unit, the same shape
--- ShouldShowResourceBar and GetResourceBarColor use. The per-role visibility filter,
--- the MemTest gate, the texture pick and the positioning are then all live's.
---
--- ☠ Do not reinstate a copy in TestMode. The one that was there duplicated the
--- roleIconShowTank/Healer/DPS filter verbatim and omitted the MemTestDisabled gate
--- entirely, so running the Memory Test panel with role/leader icons unticked left
--- them lit on every test frame while live hid them.
+
+
+
+
+
+
+
+
 function DF:UpdateRoleIcon(frame, source, roleOverride)
     if DF.RosterDebugCount then 
         DF:RosterDebugCount("UpdateRoleIcon")
@@ -2859,29 +2974,29 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
     end
     if not frame or not frame.unit or not frame.roleIcon then return end
 
-    -- MEMORY TEST (enableRoleLeaderIcons): hide rather than skip, so the icon
-    -- leaves the frame instead of freezing in place.
+
+
     if DF:MemTestDisabled("enableRoleLeaderIcons") then
         frame.roleIcon:Hide()
         return
     end
 
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     
     local role = roleOverride or DF:GetRoleIconRole(frame.unit)
 
-    -- Use our tracked combat state (set by PLAYER_REGEN events)
+
     local inCombat = DF.playerInCombat or false
 
     if not role or role == "NONE" then
         frame.roleIcon:Hide()
-        -- ☠ THE LATCH HAS TO BE WRITTEN HERE TOO, OR IT GOES STALE AND SWALLOWS THE RETURN
-        -- EDGE. This return bypassed the edge-trigger below, so a unit whose role dropped
-        -- to NONE and later resolved back to the SAME role compared equal against a latch
-        -- still holding the pre-drop state: no transition, no line, and the icon
-        -- reappearing with no record of having gone. Exactly the bug class the edge-trigger
-        -- was added to prevent, on the reverse edge.
+
+
+
+
+
+
         if frame.dfLastRoleShown ~= false or frame.dfLastRole ~= role then
             DF:Debug("ROLE", "%s: role=%s show=false (no role assigned)",
                 tostring(frame.unit), tostring(role))
@@ -2891,7 +3006,7 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
         return
     end
     
-    -- Per-role visibility filter (global — which roles ever show an icon).
+
     local shouldShow = false
     if role == "TANK" then
         shouldShow = db.roleIconShowTank ~= false
@@ -2901,17 +3016,16 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
         shouldShow = db.roleIconShowDPS ~= false
     end
 
-    -- Hide-in-combat timing gate — independent of the role filter. Refreshed on
-    -- combat transitions because Core's PLAYER_REGEN handlers call
-    -- UpdateAllRoleIcons.
+
+
+
     if db.roleIconHideInCombat and inCombat then
         shouldShow = false
     end
 
-    -- Edge-triggered. This used to be TWO unconditional lines per call, and
-    -- UpdateAllRoleIcons walks every party and raid frame from nine GUI option
-    -- callbacks — so dragging the role-icon scale slider emitted ~80 lines per drag
-    -- frame, none of which said anything had changed. Only a transition is a fact.
+
+
+
     if frame.dfLastRoleShown ~= shouldShow or frame.dfLastRole ~= role then
         DF:Debug("ROLE", "%s: role=%s show=%s (hideInCombat=%s inCombat=%s)",
             tostring(frame.unit), tostring(role), tostring(shouldShow),
@@ -2929,7 +3043,7 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
     
     frame.roleIcon:Show()
     
-    -- Apply positioning
+
     local scale = db.roleIconScale or 1.0
     local anchor = db.roleIconAnchor or "TOPLEFT"
     local x = db.roleIconX or 2
@@ -2938,17 +3052,17 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
     frame.roleIcon:SetScale(scale)
     frame.roleIcon:ClearAllPoints()
     frame.roleIcon:SetPoint(anchor, frame, anchor, x, y)
-    -- ☠ Alpha delegated to the appearance twin — see UpdateRaidTargetIcon.
+
     DF:UpdateRoleIconAppearance(frame)
 
-    -- Apply frame level
+
     frame.roleIcon:SetFrameLevel(frame:GetFrameLevel() + (db.roleIconFrameLevel or 30))
 end
 
 function DF:UpdateAllRoleIcons()
     if DF.RosterDebugCount then DF:RosterDebugCount("UpdateAllRoleIcons") end
     
-    -- Use our tracked combat state
+
     local inCombat = DF.playerInCombat or false
     
     DF:Debug("ROLE", "UpdateAllRoleIcons: inCombat=%s", tostring(inCombat))
@@ -2960,19 +3074,19 @@ function DF:UpdateAllRoleIcons()
         end
     end
     
-    -- Party frames via iterator
+
     if DF.IteratePartyFrames then
         DF:IteratePartyFrames(updateFrame)
     end
     
-    -- Raid frames via iterator
+
     if DF.IterateRaidFrames then
         DF:IterateRaidFrames(updateFrame)
     end
 
-    -- ☠ AND PINNED. This runs on the combat-exit transition (see the HideInCombat note in
-    -- Frames/StatusIcons.lua), and neither iterator above reaches a pinned frame — so a
-    -- pinned role or leader icon hidden by roleIconHideInCombat never came back.
+
+
+
     if DF.IteratePinnedFrames then
         DF.IteratePinnedFrames(updateFrame)
     end
@@ -2981,31 +3095,27 @@ end
 function DF:UpdateLeaderIcon(frame)
     if not frame or not frame.unit or not frame.leaderIcon then return end
 
-    -- MEMORY TEST (enableRoleLeaderIcons): shares the role-icon flag.
+
     if DF:MemTestDisabled("enableRoleLeaderIcons") then
         frame.leaderIcon:Hide()
         return
     end
 
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     
-    -- Check if enabled
+
     if not db.leaderIconEnabled then
         frame.leaderIcon:Hide()
         return
     end
     
-    -- Hide in combat check.
-    -- ☠ DF.playerInCombat, NOT InCombatLockdown(). InCombatLockdown() answers "are
-    -- secure frames locked?", which is NOT the same question as "is the player in
-    -- combat?" -- using it as a combat proxy left this icon (and MT/MA, and five
-    -- others) visible in combat with the option ticked, while the role icon, which
-    -- has always read the tracked flag, hid correctly. Proven in game 2026-08-14 by
-    -- A/B: role hid, leader and MT/MA did not, and the ONLY difference is this call.
-    -- DF.playerInCombat is set in Core.lua from PLAYER_REGEN_DISABLED/ENABLED, and
-    -- is set BEFORE the icon refreshes those handlers drive.
-    -- ⇒ One combat-state source for the whole addon. Do not reintroduce the other.
+
+
+
+
+
+
     if db.leaderIconHideInCombat and DF.playerInCombat then
         frame.leaderIcon:Hide()
         return
@@ -3028,7 +3138,7 @@ function DF:UpdateLeaderIcon(frame)
         return
     end
     
-    -- Apply positioning
+
     local scale = db.leaderIconScale or 1.0
     local anchor = db.leaderIconAnchor or "TOPLEFT"
     local x = db.leaderIconX or -2
@@ -3037,47 +3147,47 @@ function DF:UpdateLeaderIcon(frame)
     frame.leaderIcon:SetScale(scale)
     frame.leaderIcon:ClearAllPoints()
     frame.leaderIcon:SetPoint(anchor, frame, anchor, x, y)
-    -- ☠ Alpha delegated to the appearance twin — this was THE reported flasher
-    -- (crown popping to full alpha on every roster/leadership event while the
-    -- frame sat dimmed out of range). See UpdateRaidTargetIcon for the class.
+
+
+
     DF:UpdateLeaderIconAppearance(frame)
 
-    -- Apply frame level
+
     frame.leaderIcon:SetFrameLevel(frame:GetFrameLevel() + (db.leaderIconFrameLevel or 30))
 end
 
 function DF:UpdateRaidTargetIcon(frame)
     if not frame or not frame.unit or not frame.raidTargetIcon then return end
     
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     
-    -- Check if enabled
+
     if not db.raidTargetIconEnabled then
         frame.raidTargetIcon:Hide()
         return
     end
     
-    -- Hide in combat check
+
     if db.raidTargetIconHideInCombat and DF.playerInCombat then
         frame.raidTargetIcon:Hide()
         return
     end
     
-    -- Get raid target index (secret-safe)
+
     local index = nil
     local isSecret = false
     pcall(function()
         index = GetRaidTargetIndex(frame.unit)
     end)
     
-    -- Check if it's a secret value
+
     if issecretvalue and issecretvalue(index) then
         isSecret = true
     end
     
     if isSecret then
-        -- In Midnight, use SetSpriteSheetCell for secret values
+
         frame.raidTargetIcon.texture:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
         if frame.raidTargetIcon.texture.SetSpriteSheetCell then
             pcall(function()
@@ -3086,7 +3196,7 @@ function DF:UpdateRaidTargetIcon(frame)
         end
         frame.raidTargetIcon:Show()
     elseif index then
-        -- Normal case - index is accessible
+
         frame.raidTargetIcon.texture:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
         SetRaidTargetIconTexture(frame.raidTargetIcon.texture, index)
         frame.raidTargetIcon:Show()
@@ -3095,7 +3205,7 @@ function DF:UpdateRaidTargetIcon(frame)
         return
     end
     
-    -- Apply positioning
+
     local scale = db.raidTargetIconScale or 1.5
     local anchor = db.raidTargetIconAnchor or "TOP"
     local x = db.raidTargetIconX or 0
@@ -3104,29 +3214,29 @@ function DF:UpdateRaidTargetIcon(frame)
     frame.raidTargetIcon:SetScale(scale)
     frame.raidTargetIcon:ClearAllPoints()
     frame.raidTargetIcon:SetPoint(anchor, frame, anchor, x, y)
-    -- ☠ ALPHA IS THE APPEARANCE TWIN'S, not this updater's. A plain SetAlpha here
-    -- stomped the range/dead fade on every event this runs for, so an out-of-range
-    -- unit's icon strobed bright/dim between this writer and the appearance sweep
-    -- (field report: leader icons "flashing in/out of range"). One writer per icon.
+
+
+
+
     DF:UpdateRaidTargetIconAppearance(frame)
 
-    -- Apply frame level
+
     frame.raidTargetIcon:SetFrameLevel(frame:GetFrameLevel() + (db.raidTargetIconFrameLevel or 30))
 end
 
 function DF:UpdateReadyCheckIcon(frame)
     if not frame or not frame.unit or not frame.readyCheckIcon then return end
     
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     
-    -- Check if enabled
+
     if not db.readyCheckIconEnabled then
         frame.readyCheckIcon:Hide()
         return
     end
     
-    -- Hide in combat check
+
     if db.readyCheckIconHideInCombat and DF.playerInCombat then
         frame.readyCheckIcon:Hide()
         return
@@ -3141,17 +3251,17 @@ function DF:UpdateReadyCheckIcon(frame)
         DF:SetUpgradedStatusIcon(frame.readyCheckIcon.texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
         frame.readyCheckIcon:Show()
     elseif readyCheckStatus == "waiting" then
-        -- Check if player is AFK while waiting (enhanced ready check)
+
         local isAFK = nil
         pcall(function()
             isAFK = UnitIsAFK(frame.unit)
         end)
         
-        -- Use issecretvalue check
+
         local afkAccessible = isAFK ~= nil and not (issecretvalue and issecretvalue(isAFK))
         
         if afkAccessible and isAFK then
-            -- AFK state - show not ready icon (they likely won't respond)
+
             DF:SetUpgradedStatusIcon(frame.readyCheckIcon.texture, "Interface\\RaidFrame\\ReadyCheck-NotReady")
         else
             DF:SetUpgradedStatusIcon(frame.readyCheckIcon.texture, "Interface\\RaidFrame\\ReadyCheck-Waiting")
@@ -3162,7 +3272,7 @@ function DF:UpdateReadyCheckIcon(frame)
         return
     end
     
-    -- Apply positioning
+
     local scale = db.readyCheckIconScale or 1.0
     local anchor = db.readyCheckIconAnchor or "CENTER"
     local x = db.readyCheckIconX or 0
@@ -3171,28 +3281,28 @@ function DF:UpdateReadyCheckIcon(frame)
     frame.readyCheckIcon:SetScale(scale)
     frame.readyCheckIcon:ClearAllPoints()
     frame.readyCheckIcon:SetPoint(anchor, frame, anchor, x, y)
-    -- ☠ Alpha delegated to the appearance twin — see UpdateRaidTargetIcon.
+
     DF:UpdateReadyCheckIconAppearance(frame)
 
-    -- Apply frame level
+
     frame.readyCheckIcon:SetFrameLevel(frame:GetFrameLevel() + (db.readyCheckIconFrameLevel or 30))
 end
 
--- Schedule ready check icon to hide after a delay
+
 function DF:ScheduleReadyCheckHide(frame)
     if not frame or not frame.readyCheckIcon then return end
     
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
-    local delay = db.readyCheckIconPersist or 6  -- Default 6 seconds
+    local delay = db.readyCheckIconPersist or 6
     
-    -- Cancel any existing timer for this frame
+
     if frame.readyCheckHideTimer then
         frame.readyCheckHideTimer:Cancel()
         frame.readyCheckHideTimer = nil
     end
     
-    -- Schedule hiding after delay
+
     frame.readyCheckHideTimer = C_Timer.NewTimer(delay, function()
         if frame.readyCheckIcon then
             frame.readyCheckIcon:Hide()
@@ -3204,10 +3314,10 @@ end
 function DF:UpdateCenterStatusIcon(frame)
     if not frame or not frame.unit then return end
     
-    -- Use raid DB for raid frames, party DB for party frames
+
     local db = DF:GetFrameDB(frame)
     
-    -- Update new individual icons
+
     if DF.UpdateSummonIcon then DF:UpdateSummonIcon(frame) end
     if DF.UpdateResurrectionIcon then DF:UpdateResurrectionIcon(frame) end
     if DF.UpdatePhasedIcon then DF:UpdatePhasedIcon(frame) end
@@ -3216,12 +3326,12 @@ function DF:UpdateCenterStatusIcon(frame)
     if DF.UpdateRaidRoleIcon then DF:UpdateRaidRoleIcon(frame) end
 end
 
--- ============================================================
--- RESTED INDICATOR (Solo Mode)
--- ============================================================
+
+
+
 
 function DF:UpdateRestedIndicator()
-    -- Only applies to player frame in solo mode
+
     local playerFrame = DF:GetPlayerFrame()
     if not playerFrame then return end
     if not playerFrame.restedIndicator then return end
@@ -3229,13 +3339,13 @@ function DF:UpdateRestedIndicator()
     local db = DF:GetDB()
     if not db then return end
     
-    -- Check if rested indicator is enabled and we're in solo mode
+
     local inGroup = IsInGroup() or IsInRaid()
     local soloModeEnabled = db.soloMode == true
-    local restedEnabled = db.restedIndicator ~= false  -- Default to true if nil
+    local restedEnabled = db.restedIndicator ~= false
     local showIndicator = restedEnabled and soloModeEnabled and not inGroup
     
-    -- Get individual icon/glow settings (default to true)
+
     local showIcon = db.restedIndicatorIcon ~= false
     local showGlow = db.restedIndicatorGlow ~= false
     
@@ -3247,16 +3357,16 @@ function DF:UpdateRestedIndicator()
         return
     end
     
-    -- Check if player is resting and player frame is visible
+
     if IsResting() and playerFrame:IsShown() then
-        -- Show/hide icon based on setting
+
         if showIcon then
             playerFrame.restedIndicator:Show()
         else
             playerFrame.restedIndicator:Hide()
         end
         
-        -- Show/hide glow based on setting
+
         if playerFrame.restedGlow then
             if showGlow then
                 playerFrame.restedGlow:Show()
@@ -3272,12 +3382,12 @@ function DF:UpdateRestedIndicator()
     end
 end
 
--- Debug function for rested indicator
+
 function DF:DebugRestedIndicator()
     local o = DF:Out("Rested Indicator")
     local playerFrame = DF:GetPlayerFrame()
     o:Section("Widgets")
-    -- No player frame means nothing downstream can render: that IS the fault.
+
     o:Field("playerFrame", playerFrame and "exists" or "missing", playerFrame and "good" or "bad")
     if playerFrame then
         o:Field("playerFrame shown", playerFrame:IsShown() and "yes" or "no",
@@ -3298,7 +3408,7 @@ function DF:DebugRestedIndicator()
     local db = DF:GetDB()
     if db then
         o:Section("Settings")
-        -- These are user choices, so OFF is never a fault - only ever neutral.
+
         local function opt(label, v)
             o:Field(label, v and "on" or "off", v and "good" or "neutral")
         end
@@ -3313,21 +3423,20 @@ function DF:DebugRestedIndicator()
     o:Field("IsInRaid()", IsInRaid() and "yes" or "no", IsInRaid() and "good" or "neutral")
 end
 
--- Raid buff definitions: {spellID, configKey, name, class}
--- Icons are looked up dynamically using GetSpellTexture
--- Raid buff definitions: {spellID or {spellID, spellID2, ...}, configKey, name, class}
--- Some buffs have multiple spell IDs (e.g., cast spell vs applied buff)
+
+
+
 DF.RaidBuffs = {
     {{1459, 432778}, "missingBuffCheckIntellect", "Arcane Intellect", "MAGE"},
     {21562, "missingBuffCheckStamina", "Power Word: Fortitude", "PRIEST"},
     {6673, "missingBuffCheckAttackPower", "Battle Shout", "WARRIOR"},
     {{1126, 432661}, "missingBuffCheckVersatility", "Mark of the Wild", "DRUID"},
     {462854, "missingBuffCheckSkyfury", "Skyfury", "SHAMAN"},
-    -- Blessing of the Bronze: 13 variant buff IDs from different Evoker augment specs
+
     {{381732, 381741, 381746, 381748, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758}, "missingBuffCheckBronze", "Blessing of the Bronze", "EVOKER"},
 }
 
--- Map player class to their raid buff config key
+
 DF.ClassToRaidBuff = {
     ["MAGE"] = "missingBuffCheckIntellect",
     ["PRIEST"] = "missingBuffCheckStamina",
@@ -3337,8 +3446,8 @@ DF.ClassToRaidBuff = {
     ["EVOKER"] = "missingBuffCheckBronze",
 }
 
--- Non-secret raid buff spell IDs (Blizzard-whitelisted, remain readable in combat)
--- Source: Ellesmere whitelist, cross-referenced with our RaidBuffs
+
+
 DF.NonSecretRaidBuffIDs = {}
 do
     local WHITELISTED = {
@@ -3356,5 +3465,5 @@ do
     end
 end
 
--- Get raid buff icons for fallback filtering (when spellId is secret)
--- This is cached after first call
+
+

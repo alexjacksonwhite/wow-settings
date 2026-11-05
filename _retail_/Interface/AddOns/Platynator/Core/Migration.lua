@@ -1,9 +1,9 @@
 ---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
-local function GetColor(rgb)
+local function GetColor(rgb, a)
   local color = CreateColorFromRGBHexString(rgb)
-  return {r = color.r, g = color.g, b = color.b}
+  return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
 local truncateMap = {
@@ -777,6 +777,96 @@ local function UpgradeDesignv23(design)
   end
 end
 
+local function UpgradeDesignv24(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "debuffs" then
+      auras.filters.includeExtras = true
+    elseif auras.kind == "crowdControl" then
+      auras.filters.includeExtras = false
+    end
+  end
+end
+
+local function UpgradeDesignv25(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "debuffs" then
+      auras.pandemic = {
+        show = auras.showPandemic,
+        color = GetColor("FFFFFF", 1),
+      }
+      auras.showPandemic = nil
+    end
+  end
+end
+
+local function UpgradeDesignv26(design)
+  for _, bar in ipairs(design.bars) do
+    bar.marker.applyColor = true
+    bar.marker.color = GetColor("FFFFFF")
+  end
+end
+
+local function UpgradeDesignv27(design)
+  for _, bar in ipairs(design.bars) do
+    bar.marker.color.a = nil
+  end
+end
+
+local function UpgradeDesignv28(design)
+  local function Convert(asset)
+    return asset:gsub("^Platy: ", "MM: "):gsub("^Cooli: ", "MM: ")
+  end
+  for _, bar in ipairs(design.bars) do
+    bar.background.asset = Convert(bar.background.asset)
+    bar.foreground.asset = Convert(bar.foreground.asset)
+    bar.border.asset = Convert(bar.border.asset)
+    if bar.absorb then
+      bar.absorb.asset = Convert(bar.absorb.asset)
+    end
+    bar.marker.asset = addonTable.Assets.SparkLegacyMap[bar.marker.asset] or bar.marker.asset
+    if bar.kind == "cast" then
+      bar.interruptMarker.asset = addonTable.Assets.SparkLegacyMap[bar.interruptMarker.asset] or bar.marker.asset
+    end
+  end
+
+  for _, highlight in ipairs(design.highlights) do
+    if highlight.kind == "fixedBordered" then
+      highlight.background.asset = Convert(highlight.background.asset)
+      highlight.border.asset = Convert(highlight.border.asset)
+    elseif highlight.kind ~= "animatedBorder" then
+      highlight.asset = Convert(highlight.asset or "MM: Transparent")
+    end
+  end
+end
+
+local function UpgradeDesignv29(design)
+  for _, text in ipairs(design.texts) do
+    if text.kind == "health" or text.kind == "damageAbsorb" then
+      text.abbreviate = true
+    end
+  end
+end
+
+local function UpgradeDesignv30(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "buffs" then
+      auras.purgeable = {
+        show = auras.showStealable,
+        color = GetColor("FFFFFF", 1),
+      }
+      auras.showStealable = nil
+    end
+  end
+end
+
+local function UpgradeDesignv31(design)
+  for _, text in ipairs(design.texts) do
+    if text.kind == "creatureName" then
+      text.showFirstNameOnly = false
+    end
+  end
+end
+
 local designUpgrades = {
   UpgradeDesignv1,
   UpgradeDesignv2,
@@ -802,6 +892,13 @@ local designUpgrades = {
   UpgradeDesignv22,
   UpgradeDesignv23,
   UpgradeDesignv23,
+  UpgradeDesignv24,
+  UpgradeDesignv25,
+  UpgradeDesignv26,
+  UpgradeDesignv27,
+  UpgradeDesignv28,
+  UpgradeDesignv29,
+  UpgradeDesignv30,
 }
 
 function addonTable.Core.UpgradeDesign(design)
@@ -999,6 +1096,18 @@ local function MigrateSettingsv9()
   end
 end
 
+local function MigrateSettingsv10()
+  local filters = addonTable.Config.Get(addonTable.Config.Options.AURA_HIGHLIGHTS)
+  for _, details in pairs(filters) do
+    details.debuffs.mode = "health"
+    details.buffs.mode = "health"
+  end
+end
+
+local function MigrateSettingsv11()
+  addonTable.Config.Set(addonTable.Config.Options.WHEN_NO_TARGET_ALPHA, addonTable.Config.Get(addonTable.Config.Options.NOT_TARGET_ALPHA))
+end
+
 local settingUpgrades = {
   MigrateSettingsv1,
   MigrateSettingsv2,
@@ -1010,6 +1119,8 @@ local settingUpgrades = {
   MigrateSettingsv7,
   MigrateSettingsv8,
   MigrateSettingsv9,
+  MigrateSettingsv10,
+  MigrateSettingsv11,
 }
 function addonTable.Core.MigrateSettings()
   if #settingUpgrades + 1 ~= addonTable.Config.Get(addonTable.Config.Options.MIGRATION) then

@@ -1,61 +1,113 @@
--- Part 4 of the GUI toolkit, split from the original GUI.lua.
--- These re-declarations are aliases of the SAME objects the first part
--- created; they add no state. See docs/reorg-tools/splits.manifest.
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 local GUI = DF.GUI
 local L = DF.L
 local S = GUI._state
-local C_PANEL, C_ELEMENT, C_HOVER, C_TEXT, C_TEXT_DIM =
-      GUI.Colors.panel, GUI.Colors.element, GUI.Colors.hover, GUI.Colors.text, GUI.Colors.textDim
+local C_PANEL, C_ELEMENT, C_HOVER, C_TEXT, C_TEXT_DIM, C_TEXT_CAPTION =
+      GUI.Colors.panel, GUI.Colors.element, GUI.Colors.hover, GUI.Colors.text, GUI.Colors.textDim,
+      GUI.Colors.textCaption
 local GetThemeColor = GUI.GetThemeColor
 local SnapLen = GUI.SnapLen
 local CreateElementBackdrop = GUI._priv.CreateElementBackdrop
 local StyleScrollBar = GUI.StyleScrollBar
 local AddOverrideIndicators = GUI._priv.AddOverrideIndicators
 local AddOrderListOverrideIndicators = GUI._priv.AddOrderListOverrideIndicators
--- ============================================================
--- EXPIRATION CONTROLS (shared) — the 12.1-safe Expiration panel. Pairs with the
--- DF.Expiration engine (Features/Expiration.lua): the engine turns the expiryAlert* keys
--- into a secret-safe reveal, this builds the UI for them, so every consumer (AD icon/square
--- now; frame-level indicators later) renders the same flow with no hand-rolled copy.
---
--- Flow: a master Enable toggle, then Threshold, then a Type dropdown (Border / Tint / Text /
--- Glyph — no Off; Enable owns on/off), then the Type-specific controls.
---
--- HIDE-vs-GREY policy (the rework rule): a control that does NOT belong to the current Type is
--- HIDDEN (its row collapses via hideOn + the group's LayoutChildren + the caller's reflow); a
--- control that belongs but is momentarily inactive is GREYED via disableOn / the group's
--- disableChildrenOn (the standard grey-out). So:
---   Enable off -> everything below the toggle GREYS (stays visible to preview), like
---                 CreateBorderControls' "Show Border off => grey".
---   TEXT/GLYPH -> the text box / glyph dropdown + Anchor (plus Threshold/Offsets/Size).
---   BORDER     -> Match, Colour Mode, Colour (GREY under By-Time), Style, Inset, Opacity
---                 (plus Threshold/Offsets/Size — Size GREYS under Match). No Anchor (centres).
---   TINT       -> as BORDER but no Style (a wash has no thickness).
---
--- Keys are the fixed expiryAlert* set on the passed dbTable (the AD per-aura proxy, or any
--- consumer's table) — every consumer stores the same keys, so no key map is needed. hideOn/
--- disableOn predicates read dbTable directly (ignoring the arg LayoutChildren/RefreshChildStates
--- pass, which is DF.db[SelectedMode]) — the CreateBorderControls convention, and the only way
--- a per-aura proxy's state is seen.
---
--- opts:
---   parent         REQUIRED — the card/page scroll child (widgets parent to it).
---   fullUpdate     value-change callback (re-render preview + live frames).
---   refreshStates  relayout callback — MUST re-run hideOn (LayoutChildren), disableOn
---                  (RefreshChildStates) and the sibling reflow so a mode change collapses the
---                  now-irrelevant rows and slides neighbours. The mode / match / colour-mode
---                  controls fire it. Called once by the caller after build for the initial state.
---   include        { text, glyph, border, tint } — default all true; a consumer can drop modes.
---   anchorOptions  the Anchor dropdown's option table (default: the standard 9-anchor set).
--- Returns the widget table keyed by role so a consumer can attach extra gates.
--- ============================================================
+
+
+
+local RefreshOwnerStates = GUI._priv.RefreshOwnerStates
+
+
+
+
+
+
+
+
+
+local MEDIA_GROUPS = {
+    "\\addons\\dandersframes\\",
+    "\\addons\\sharedmedia_mymedia\\",
+}
+local function MediaGroup(path)
+    if path == "Solid" then return 0 end
+    if type(path) ~= "string" then return #MEDIA_GROUPS + 1 end
+    local p = path:lower():gsub("/", "\\")
+    for i, home in ipairs(MEDIA_GROUPS) do
+        if p:find(home, 1, true) then return i end
+    end
+    return #MEDIA_GROUPS + 1
+end
+
+
+local function SortMedia(list, pathOf)
+    for _, o in ipairs(list) do o.group = MediaGroup(pathOf(o)) end
+    table.sort(list, function(a, b)
+        if a.group ~= b.group then return a.group < b.group end
+        return a.value < b.value
+    end)
+end
+
+
+
+local function MarkMediaGroup(row, list, i)
+    local starts = i > 1 and list[i].group ~= list[i - 1].group
+    if starts and not row.GroupDivider then
+        local d = row:CreateTexture(nil, "OVERLAY")
+        local ppu = GUI._priv.PixelsPerUnit and GUI._priv.PixelsPerUnit(row)
+        d:SetPoint("TOPLEFT", 4, 0)
+        d:SetPoint("TOPRIGHT", -4, 0)
+        d:SetHeight((ppu and ppu > 0) and (1 / ppu) or 1)
+        d:SetColorTexture(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.35)
+        row.GroupDivider = d
+    end
+    if row.GroupDivider then row.GroupDivider:SetShown(starts) end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateExpirationControls(group, dbTable, opts)
     opts = opts or {}
     local parent        = opts.parent
@@ -64,57 +116,57 @@ function GUI:CreateExpirationControls(group, dbTable, opts)
     local refreshStates = opts.refreshStates or function() end
     local L = DF.L
 
-    -- include.match (default true): square consumers (icon/square) offer Match Icon Size + a
-    -- manual Size for frame modes. A RECTANGULAR consumer (bar/health) passes match=false — its
-    -- Tint always fills the target, so there's no Match toggle and no manual Size for it.
+
+
+
     local includeMatch = include.match ~= false
     local function enabled() return dbTable.expiryAlertEnabled and true or false end
     local function mode() return dbTable.expiryAlertMode or "BORDER" end
     local function isFrame() local m = mode(); return m == "BORDER" or m == "TINT" end
-    -- A Type / Match / Colour-Mode change alters which rows show and which grey, so it must
-    -- relayout + reflow AND re-render. (Value-only edits ride fullUpdate alone.)
+
+
     local function onStructural() refreshStates(); fullUpdate() end
 
     local w = {}
 
-    -- Master enable. When off, the whole section GREYS (group.disableChildrenOn below) — the
-    -- controls stay visible so the panel still previews them, matching CreateBorderControls'
-    -- "Show Border off => grey, don't hide". keepEnabled keeps this toggle itself clickable.
+
+
+
     w.enable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable"], dbTable,
         "expiryAlertEnabled", onStructural), 28)
     w.enable.keepEnabled = true
 
-    -- Threshold + its UNIT (right under Enable): the "show when remaining time drops below
-    -- N" gate every type shares. The unit is PER INDICATOR — a glyph revealing at 5 seconds
-    -- and a border revealing at 30% are both legitimate — and it also selects which shared
-    -- Colours-page ramp a by-time Border/Tint reads, because the threshold and the bands
-    -- are ONE formatter sampled against ONE duration property (see Features/Auras.lua).
-    -- Percent tops out at 100; seconds keep the original 60s ceiling.
-    -- ONE STORED VALUE PER UNIT (mirrors the ramps, and DF.Expiration:Threshold reads the
-    -- same pair): a threshold cannot be reinterpreted between units, so each keeps its own
-    -- and switching back finds it untouched.
-    -- The shared threshold row (AD's design, six other cards already use it): the slider
-    -- with a compact unit button sitting directly above its value box, so the number and
-    -- the unit read as one control. unitKeys gives it the per-unit key pair, so toggling
-    -- swaps which value is live rather than reinterpreting one.
-    -- Structural: the formatter is bind-frozen, so a unit change must Rebuild the companion
-    -- (DF.Expiration:StructSig folds the unit in) — refreshPage carries onStructural, and
-    -- the row also re-captions and re-ranges itself in place.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     w.threshold = group:AddWidget(GUI:CreateExpiringThresholdRow(parent, dbTable, {
         thresholdModeKey = "expiryAlertThresholdUnit",
         unitKeys  = { SECONDS = "expiryAlertThreshold", PERCENT = "expiryAlertThresholdPercent" },
         labels    = { SECONDS = L["Alert Below (seconds)"], PERCENT = L["Alert Below (%)"] },
         ranges    = { SECONDS = { min = 1, max = 60, step = 1 },
                       PERCENT = { min = 1, max = 100, step = 1 } },
-        -- Seeded on first use: an unset percent threshold would read 1 and hide the
-        -- reveal in the final 1% of the aura.
+
+
         defaults  = { SECONDS = 5,
                       PERCENT = (DF.Expiration and DF.Expiration.PERCENT_THRESHOLD_DEFAULT) or 30 },
         refreshPage = onStructural,
     }), 54)
 
-    -- Type — the reveal kind (no Off; the Enable toggle owns on/off). Border / Tint lead (the
-    -- primary reveals), then the Text / Glyph payloads. Consumers can drop types via include.
+
+
     local modeOptions = { _order = {} }
     local function addMode(key, label, on)
         if on == false then return end
@@ -128,12 +180,12 @@ function GUI:CreateExpirationControls(group, dbTable, opts)
     w.mode = group:AddWidget(GUI:CreateDropdown(parent, L["Type"], modeOptions,
         dbTable, "expiryAlertMode", onStructural), 54)
 
-    -- TEXT: the custom alert string.
+
     w.text = group:AddWidget(GUI:CreateEditBox(parent, L["Alert Text"], dbTable, "expiryAlertText"), 48)
     w.text.hideOn = function() return mode() ~= "TEXT" end
 
-    -- GLYPH: the glyph dropdown. Labels embed the atlas escape as a live preview via the
-    -- shared escape builder, so the dropdown can never drift from the live band string.
+
+
     local glyphOptions = { _order = {} }
     for i, gl in ipairs(DF.ExpiryAlertGlyphs) do
         glyphOptions[gl.key] = DF:GetExpiryAlertGlyphEscape(gl.key, 16) .. " " .. L[gl.name]
@@ -142,27 +194,27 @@ function GUI:CreateExpirationControls(group, dbTable, opts)
     w.glyph = group:AddWidget(GUI:CreateDropdown(parent, L["Glyph"], glyphOptions, dbTable, "expiryAlertGlyph"), 54)
     w.glyph.hideOn = function() return mode() ~= "GLYPH" end
 
-    -- ── BORDER / TINT appearance: a secret-safe |T overlay revealed below the threshold,
-    -- tinted statically OR stepped through the same Colours-page breakpoints the duration text
-    -- uses. Colour Mode, Colour, Style, Opacity — every row here hides outside the frame modes.
+
+
+
     local function hideNonFrame() return not isFrame() end
 
     w.colorMode = group:AddWidget(GUI:CreateDropdown(parent, L["Color Mode"],
         { STATIC = L["Static"], BYTIME = L["Color by Time Remaining"] },
-        dbTable, "expiryAlertBorderColorMode", onStructural), 54)   -- By-Time greys the picker
+        dbTable, "expiryAlertBorderColorMode", onStructural), 54)
     w.colorMode.hideOn = hideNonFrame
 
-    -- Cross-link to the shared Colours-page editor those By-Time breakpoints live in. Frame
-    -- modes only (like Color Mode itself) — a rectangular consumer with no Border/Tint (bar)
-    -- never reaches here, so its fixed ramp gets no link. Fixed-layout note, so size it up front.
+
+
+
     local expLinkW = GUI:GroupInnerWidth(group)
     w.colorsLink = GUI:CreateColorsPageLink(parent, expLinkW)
     group:AddWidget(w.colorsLink, (w.colorsLink.layoutHeight or 16) + 2)
     w.colorsLink.hideOn = hideNonFrame
 
-    -- Say the blend limitation WHERE the by-time mode is chosen, not only on the
-    -- Colours page: the reveal's |T escapes ignore the vertex colour a curve writes,
-    -- so it steps even while duration text blends.
+
+
+
     w.stepNote = group:AddWidget(GUI:CreateNote(parent,
         L["The expiry border and tint always step between colors."], { width = expLinkW }))
     w.stepNote.hideOn = function()
@@ -172,46 +224,46 @@ function GUI:CreateExpirationControls(group, dbTable, opts)
     w.color = group:AddWidget(GUI:CreateColorPicker(parent, L["Border Color"], dbTable,
         "expiryAlertBorderColor", false, fullUpdate, fullUpdate, true), 28)
     w.color.hideOn = hideNonFrame
-    -- By-Time follows the Colours page, so the static picker is inert then — GREY (not hide)
-    -- so it reads as "switch to Static to use this".
+
+
     w.color.disableOn = function() return dbTable.expiryAlertBorderColorMode == "BYTIME" end
 
-    -- Style = the frame outline art (Thin/Medium/Thick — a scaled bitmap can't vary its own
-    -- line weight, hence discrete arts). BORDER only; a Tint is a solid wash with no thickness.
+
+
     w.style = group:AddWidget(GUI:CreateDropdown(parent, L["Style"],
         { THIN = L["Thin"], MEDIUM = L["Medium"], THICK = L["Thick"], _order = { "THIN", "MEDIUM", "THICK" } },
         dbTable, "expiryAlertBorderThickness"), 54)
     w.style.hideOn = function() return mode() ~= "BORDER" end
 
-    -- Opacity: region alpha on the |T overlay (0 = invisible, 1 = full). Multiplies the art's
-    -- own alpha, so a Tint (50% art) tops out at a 50% wash while a frame can be fully opaque.
-    -- Grouped with the other appearance controls, NOT the placement run further down.
+
+
+
     w.opacity = group:AddWidget(GUI:CreateSlider(parent, L["Opacity"], 0, 1, 0.05, dbTable, "expiryAlertBorderAlpha"), 54)
     w.opacity.hideOn = hideNonFrame
 
-    -- ── Size: Match Icon Size (auto) sits directly above Size (manual). Match is the auto/manual
-    -- switch and Size greys under it, so their adjacency shows the relationship. A rectangular
-    -- consumer (include.match = false) has no Match — its Tint always fills the target.
+
+
+
     if includeMatch then
         w.match = group:AddWidget(GUI:CreateCheckbox(parent, L["Match Icon Size"], dbTable,
-            "expiryAlertBorderMatchIcon", onStructural), 28)   -- BORDER/TINT only
+            "expiryAlertBorderMatchIcon", onStructural), 28)
         w.match.hideOn = hideNonFrame
     end
 
-    -- Size: TEXT/GLYPH use it as the font/glyph size. For a frame/tint it's the manual square
-    -- size — HIDDEN for a rectangular consumer (the tint auto-fills), and GREYED for a square
-    -- one while Match is on (auto-sized).
+
+
+
     w.size = group:AddWidget(GUI:CreateSlider(parent, L["Size"], 6, 48, 1, dbTable, "expiryAlertSize"), 54)
     w.size.hideOn = function() return not includeMatch and isFrame() end
     w.size.disableOn = function() return includeMatch and isFrame() and dbTable.expiryAlertBorderMatchIcon ~= false end
 
-    -- ── Placement: Inset (a frame/tint's fit off the icon edge), Anchor (Text/Glyph), Offsets.
+
     w.inset = group:AddWidget(GUI:CreateSlider(parent, L["Inset"], -10, 10, 1, dbTable, "expiryAlertBorderInset"), 54)
     w.inset.hideOn = hideNonFrame
     w.inset.tooltip = L["How far inside the icon edge the reveal sits. Negative values push it outward, so it rings the icon rather than sitting on it."]
 
-    -- Anchor: Text/Glyph only — a frame/tint always centres (the engine forces CENTER), so
-    -- hide it in those modes rather than let a stale anchor de-centre the overlay.
+
+
     w.anchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"],
         opts.anchorOptions or {
             CENTER = L["Center"], TOP = L["Top"], BOTTOM = L["Bottom"], LEFT = L["Left"], RIGHT = L["Right"],
@@ -220,69 +272,69 @@ function GUI:CreateExpirationControls(group, dbTable, opts)
         }, dbTable, "expiryAlertAnchor"), 54)
     w.anchor.hideOn = function() local m = mode(); return m ~= "TEXT" and m ~= "GLYPH" end
 
-    -- 0.5 step: the reveal rides the text engine (sub-pixel positioning we can't snap), so
-    -- half-steps let the user split a stubborn half-pixel offset integer steps jump over.
+
+
     w.offsetX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -150, 150, 0.5, dbTable, "expiryAlertOffsetX"), 54)
     w.offsetY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -150, 150, 0.5, dbTable, "expiryAlertOffsetY"), 54)
 
-    -- Master gate: Enable off greys every control below the toggle (keepEnabled spares it).
-    -- Composes with each control's own disableOn (By-Time colour, Match-Icon size).
+
+
     group.disableChildrenOn = function() return not enabled() end
 
     return w
 end
 
--- ============================================================
--- PANDEMIC CONTROLS (shared) — the refresh-window cue. Pairs with the DF.Pandemic engine
--- (Features/Pandemic.lua) exactly as CreateExpirationControls pairs with DF.Expiration:
--- the engine turns the pandemic* keys into a region spec, this builds the UI for them, and
--- every consumer (AD indicator cards, the Buffs/Debuffs pages) gets the same flow.
---
--- ☠ NO THRESHOLD CONTROLS, deliberately. The window is the GAME's — it opens exactly when
--- a refresh would clip nothing, per spell — so there is nothing to tune. A slider here
--- would be a lie. The explainer note says so where the missing control would have been,
--- because "why can't I set when this fires" is the obvious first question. It also says
--- that many auras never light, which is the other obvious first question (a charge-based
--- aura like Prayer of Mending has no refresh window at all).
---
--- ☠ NO COLOUR MODE. The engine reports a boolean window, not a remaining time, so there is
--- no ramp to walk. That is the one thing Expiration can do and this cannot — and conversely
--- a static wash is trivial here and impossible there, which is why the two are
--- complementary rather than redundant. Keep both.
---
--- ★ TWO TYPES. Custom Text and Glyph were built and dropped (Krathe, 2026-08-05): a
--- boolean "now" cue wants to read at a glance from the edge of vision, which is what a ring
--- or a wash does and what a glyph competes with the icon to do.
---
--- ★ THE BORDER IS THE HOUSE BORDER. GUI:CreateBorderControls over the engine's own key
--- prefix — the same panel the frame border, defensive icon and AD indicators use, with the
--- same style/thickness/inset/offset/colour controls. Nothing about it is special-cased
--- here: DF.Pandemic:BorderPrefix resolves to "pandemic" / "buffPandemic", and DF.Border's
--- standard "<prefix>Border*" keys hang off that.
---
--- opts:
---   parent         REQUIRED — the card/page scroll child.
---   prefix         "" / nil for per-indicator records (Aura Designer), or a row prefix
---                  ("buff" / "debuff") for the flat profile table. Same split the engine
---                  uses; DF.Pandemic:Key is the single source for the resulting names.
---   fullUpdate     value-change callback (re-render preview + live frames).
---   refreshStates  relayout callback — MUST re-run hideOn (LayoutChildren) and disableOn
---                  (RefreshChildStates) plus the sibling reflow, so a Type change collapses
---                  the now-irrelevant rows. Enable / Type fire it.
---   expiryCollision  true only where an Expiration section ALSO exists on the same table
---                  (the AD cards). The rows have no expiry alert at all, so they pass
---                  nothing and never build the collision notes.
---   masterGate     optional predicate(db) for a PAGE-level feature switch above this
---                  section — "Show Buffs" on the row pages. Folded in here rather than
---                  wrapped by the caller for two reasons: a caller wrapping
---                  group.disableChildrenOn has to remember to compose with the one this
---                  helper already installed (drop it and the capability/enable grey stops
---                  working), and it must ALSO reach inside for w.enable, which carries
---                  keepEnabled and so is deliberately spared by the group gate. Both are
---                  easy to get half-right at a call site; there is exactly one correct
---                  answer, so it belongs in the helper.
--- Returns the widget table keyed by role.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreatePandemicControls(group, dbTable, opts)
     opts = opts or {}
     local parent        = opts.parent
@@ -293,16 +345,41 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
     local P = DF.Pandemic
 
     local function K(suffix) return P:Key(prefix, suffix) end
-    -- Read the STORED type, not the engine's resolved Mode(): Mode returns nil on a client
-    -- without the API, and the editor still has to lay its rows out coherently while the
-    -- whole section sits greyed with the unsupported note showing.
-    -- ☠ The unset fallback comes from the ENGINE's constant, not a literal here. Those two
-    -- diverging is exactly how a dropdown ends up displaying a type the renderer never draws.
+
+
+
+
+
     local function mode() return dbTable[K("Mode")] or DF.Pandemic.DEFAULT_MODE end
     local function isTint() return mode() == "TINT" end
     local function isBorder() return mode() == "BORDER" end
     local function enabled() return dbTable[K("Enabled")] and true or false end
     local supported = P:IsSupported()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    if P.SampleUnits then pcall(P.SampleUnits, P, "player", "target") end
+
+    local function noWindow()
+        if not opts.trackedIds then return false end
+        local ok, ids = pcall(opts.trackedIds)
+        if not ok then return false end
+        return not P:MayHaveWindow(ids)
+    end
     local masterGate = opts.masterGate
     local function gated(db) return masterGate and masterGate(db) or false end
     local function onStructural() refreshStates(); fullUpdate() end
@@ -310,48 +387,76 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
     local w = {}
     local noteW = GUI:GroupInnerWidth(group)
 
-    w.enable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable"], dbTable,
-        K("Enabled"), onStructural), 28)
-    -- keepEnabled spares this toggle from the GROUP gate below (so "Enable off" doesn't grey
-    -- the switch you need to turn it back on) — it does NOT spare it from its own disableOn,
-    -- which is why the two compose here rather than fight.
-    w.enable.keepEnabled = true
-    -- On a client without the registrar the toggle itself must go dead, or a user can switch
-    -- on a feature that provably cannot render (the silent-capability-skip rule). The page's
-    -- master switch greys it too — nothing above it being on means nothing below it applies.
-    w.enable.disableOn = function(db) return not supported or gated(db) end
 
-    -- Says why there is no threshold, and why a given spell may never light. Sits directly
-    -- under Enable, where the Alert Below slider lives in the Expiration section —
-    -- answering both questions in the place the missing control would have occupied.
+
+
+
+
+
+
+    if not opts.noEnableToggle then
+        w.enable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable"], dbTable,
+            K("Enabled"), onStructural), 28)
+
+
+
+        w.enable.keepEnabled = true
+
+
+
+        w.enable.disableOn = function(db) return not supported or gated(db) or noWindow() end
+
+
+
+
+
+
+        w.enable.tooltip = L["This aura has no refresh window, so a pandemic highlight would never appear. Use Expiration to warn when it is about to run out."]
+    end
+
+
+
+
     w.explain = group:AddWidget(GUI:CreateNote(parent,
         L["Highlights an aura once you can refresh it without losing any of its remaining time. The game decides when that is, and it differs per spell — auras that can't be refreshed never light up."],
         { width = noteW }))
 
-    -- Shown only on a pre-PTR-8 client. Explicit, because the alternative is a section of
-    -- greyed controls with no stated reason.
+
+
     w.unsupported = group:AddWidget(GUI:CreateNote(parent,
         L["This game build does not support refresh-window highlights."],
         { tone = "caution", prefix = "Note", width = noteW }))
     w.unsupported.hideOn = function() return supported end
 
+
+
+
+
+
+
+
+    w.noWindow = group:AddWidget(GUI:CreateNote(parent,
+        L["This aura has no refresh window, so a pandemic highlight would never appear. Use Expiration to warn when it is about to run out."],
+        { tone = "caution", prefix = "Note", width = noteW }))
+    w.noWindow.hideOn = function() return not noWindow() end
+
     w.mode = group:AddWidget(GUI:CreateDropdown(parent, L["Type"],
         { BORDER = L["Border"], TINT = L["Tint"], _order = { "BORDER", "TINT" } },
         dbTable, K("Mode"), onStructural), 54)
 
-    -- FLASH: a looping alpha pulse. Structural in the engine (the group is built and
-    -- started in the secure init pass), so BOTH controls rebuild the slot rather than
-    -- restyling — hence onStructural on the toggle and on the speed slider.
-    --
-    -- ☠ ONE EFFECT, and that is the honest ceiling here for now.
-    --   * DF.Border's set (Proc, Wipe, Ripple, Segment Reveal, Sides, Corners, DF Dash)
-    --     cannot attach: every one rides Border.lua's shared per-frame OnUpdate, which
-    --     writes to the border's pieces from tainted Lua and errors on a button child
-    --     while auras are secret.
-    --   * A native Scale animation WAS built and tried in game and did nothing, where the
-    --     Alpha one works — see the note in Features/Pandemic.lua.
-    --   * Blizzard have said pandemic animation is being looked at for 12.1.5, so this is
-    --     not worth working around; a supported version is likely to land.
+
+
+
+
+
+
+
+
+
+
+
+
+
     w.flash = group:AddWidget(GUI:CreateCheckbox(parent, L["Flash"], dbTable,
         K("Flash"), onStructural), 28)
     w.flash.tooltip = L["Pulses the highlight in and out instead of holding it steady."]
@@ -359,8 +464,8 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
         dbTable, K("FlashSpeed"), nil, onStructural, true), 54)
     w.flashSpeed.disableOn = function() return not dbTable[K("Flash")] end
 
-    -- ── TINT: a solid wash. Colour, opacity and inset — three controls, because that is
-    -- genuinely all a wash has.
+
+
     local function hideTint() return not isTint() end
     w.tintColor = group:AddWidget(GUI:CreateColorPicker(parent, L["Color"], dbTable,
         K("TintColor"), false, fullUpdate, fullUpdate, true), 28)
@@ -373,55 +478,70 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
     w.tintInset.hideOn = hideTint
     w.tintInset.tooltip = L["How far inside the icon edge the highlight sits. Negative values push it outward, so it rings the icon rather than sitting on it."]
 
-    -- ── BORDER: the house border panel over the engine's key prefix.
-    --   noShowToggle — the section's own Enable IS the master; a second "Show Border"
-    --                  checkbox under it would be a switch that does nothing on its own.
-    --   include      — ☠ EVERY KEY HERE IS OPT-IN. Passing `{ animation = false }` did not
-    --                  drop animations, it dropped Inset, Offset, Blend Mode, Gradient,
-    --                  Shadow and Alpha as well, leaving three controls. This is the same
-    --                  set the AD icon/square/bar border cards pass, so a pandemic ring now
-    --                  offers exactly what any other icon border does.
-    --                  Deliberately NOT opted in:
-    --                    animate     — stripped unconditionally on container borders (it
-    --                                  cannot run on a button child while auras are secret),
-    --                                  so it would be a control that provably never renders.
-    --                    classColor / roleColor — a refresh cue is about the AURA, not who
-    --                                  is wearing it; and the resolver needs a unit the AD
-    --                                  path never threads.
-    --                    colorByTime — there is no ramp: the window is boolean.
-    --                    colorByType — dispel colouring, unrelated.
-    --   hideWhen — collapses the whole border run outside BORDER mode, matching the tint
-    --                  run above. CreateBorderControls applies this to every child it makes,
-    --                  which is exactly why it is passed rather than set per widget here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     w.border = GUI:CreateBorderControls(group, dbTable, P:BorderPrefix(prefix), {
         parent       = parent,
         noShowToggle = true,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         include      = {
             inset = true, offset = true, blendMode = true,
             gradient = true, shadow = true, alpha = true,
+            animate = true,
         },
         hideWhen     = function() return not isBorder() end,
         fullUpdate   = fullUpdate,
         refreshStates = refreshStates,
     })
 
-    -- ── COLLISION NOTES (only where an Expiration section shares this table).
-    --
-    -- ☠ Warn on the same SPACE, never on the same TIME. The two windows overlapping is the
-    -- POINT: on a 15s HoT the refresh window opens at 4.5s and a 20% expiry threshold at
-    -- 3.0s, so the expiry alert fires INSIDE the refresh window — a user who wants "refresh
-    -- me / now you've lost it" gets exactly that. Warning about that would be warning about
-    -- the feature working. What actually goes wrong is two reveals occupying the same
-    -- pixels, and only in two shapes now that the payload types are gone: two washes, or
-    -- two rings at the same inset. A tint and a border never collide.
+
+
+
+
+
+
+
+
+
     if opts.expiryCollision then
         local function bothOn()
             return (enabled() and dbTable.expiryAlertEnabled and dbTable.expiryAlertMode) and true or false
         end
 
-        -- Two tints cover the whole icon, so whichever draws second wins outright and the
-        -- other is not merely cluttered — it is gone. No inset can separate them, so this is
-        -- the one case that is always wrong rather than merely worth a nudge.
+
+
+
         w.tintClash = group:AddWidget(GUI:CreateNote(parent,
             L["Expiration and Pandemic are both set to Tint. They cover the same area, so only one will ever be seen."],
             { tone = "caution", prefix = "Warning", width = noteW }))
@@ -429,10 +549,10 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
             return not (bothOn() and isTint() and dbTable.expiryAlertMode == "TINT")
         end
 
-        -- Two rings at the SAME inset sit on top of each other; at different insets they
-        -- nest, which is a deliberate and rather good look. So this is a hint, not a warning,
-        -- and it names the fix. The pandemic inset here is DF.Border's own key, not a
-        -- pandemic-specific one — the border IS a DF.Border.
+
+
+
+
         w.borderClash = group:AddWidget(GUI:CreateNote(parent,
             L["Expiration and Pandemic both draw a border at this inset. Give one of them a different Inset to show both at once."],
             { tone = "info", prefix = "Tip", width = noteW }))
@@ -443,18 +563,21 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
         end
     end
 
-    -- Master gate: an unsupported client, the page's own feature switch, or Enable off greys
-    -- everything below the toggle. Composed here so a caller never has to wrap this and risk
-    -- dropping one of the three.
+
+
+
+
+
+
     group.disableChildrenOn = function(db)
-        return not supported or gated(db) or not enabled()
+        return not supported or noWindow() or gated(db) or not enabled()
     end
 
     return w
 end
 
--- Small dim inline subheader (section divider inside a SettingsGroup), matching
--- AD's "State Overrides" / "Icon Effects" dividers.
+
+
 function GUI:CreateExpiringSubheader(parent, text)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetHeight(18)
@@ -467,28 +590,28 @@ function GUI:CreateExpiringSubheader(parent, text)
     return frame
 end
 
--- Threshold slider + a compact s / % SEGMENT TOGGLE sitting directly above the
--- slider's value box, so the number and the unit read as one control. The slider's
--- label/range switch with the mode, so the row rebuilds the page on toggle via
--- opts.refreshPage. Keys are parameterised (thresholdKey / thresholdModeKey) so any
--- consumer's DB schema works.
---
--- ⚠ IN PRACTICE ONLY THE unitKeys PATH IS USED. The one caller
--- (CreateExpirationControls) always passes unitKeys, and nothing in either addon ever
--- assigns thresholdKey, resetValues, modeText or modeSegmentWidth -- so the
--- single-key half of this contract, and those four knobs, are advertised but
--- unexercised. Treat the paragraph below as a description of intent, not of tested
--- behaviour, and see the ☠ note on the else branch further down.
---
--- opts.unitKeys = { SECONDS = key, PERCENT = key } switches the row to ONE STORED
--- VALUE PER UNIT instead of a single key reinterpreted between them. A threshold
--- cannot be reinterpreted (5 seconds is not 5 percent), so with this set the toggle
--- swaps which value is live and leaves the other untouched — no clamping, no reset.
--- The slider then binds through customGet/customSet and re-labels/re-ranges itself
--- from refreshContent, so the row is correct even if a consumer's refresh does not
--- rebuild it. opts.labels / opts.ranges override the slider caption and range per
--- unit; opts.modeText overrides the segment labels (default s / %); opts.resetValues
--- the single-key reset pair. Every default preserves the original behaviour.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
     opts = opts or {}
     local tKey = opts.thresholdKey
@@ -506,8 +629,8 @@ function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
     container:SetHeight(54)
     container:SetWidth(width)
 
-    -- Caption + range for a unit. Ranges default to the original pair (seconds
-    -- 1-60 step 1; percent 5-100 step 5).
+
+
     local function unitSpec(sec)
         local r = ranges[sec and "SECONDS" or "PERCENT"]
         if sec then
@@ -521,8 +644,8 @@ function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
     local label, minV, maxV, step = unitSpec(isSeconds)
     local slider
     if unitKeys then
-        -- Per-unit keys: resolve on EVERY access so a toggle can never write one
-        -- unit's number into the other's key, and seed a unit's value on first use.
+
+
         local function keyNow() return secondsNow() and unitKeys.SECONDS or unitKeys.PERCENT end
         local function readValue()
             local k = keyNow()
@@ -541,21 +664,21 @@ function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
             local sec = secondsNow()
             local lbl, lo, hi = unitSpec(sec)
             if self.label then self.label:SetText(lbl) end
-            self:SetRange(lo, hi)   -- also re-reads the value through customGet
+            self:SetRange(lo, hi)
         end
     else
-        -- ☠ UNREACHABLE TODAY, and left in place deliberately rather than deleted.
-        -- This factory has exactly ONE caller (CreateExpirationControls, above), and
-        -- it always passes unitKeys -- so `thresholdKey`/`tKey`, this whole branch,
-        -- and opts.resetValues below it cannot run. Nothing assigns thresholdKey or
-        -- resetValues anywhere in either addon.
-        --
-        -- ⚠ Not removed because deleting it collapses the if/else and turns a
-        -- two-mode factory into a single-mode one -- a restructure of a live widget,
-        -- not a dead-code removal, and the header two paragraphs up still advertises
-        -- the parameterised-keys contract. Decide the contract first, then cut.
-        --
-        -- Single key reinterpreted between units: clamp it into the new range.
+
+
+
+
+
+
+
+
+
+
+
+
         if isSeconds then
             if tKey and dbTable[tKey] and dbTable[tKey] > maxV then dbTable[tKey] = 10 end
         else
@@ -566,42 +689,42 @@ function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
     slider:SetPoint("TOPLEFT", 0, 0)
     slider:SetWidth(width)
 
-    -- Unit picker: a two-segment toggle with the units ON the buttons, boxed in one
-    -- track, sitting directly above the slider's value box. Terse labels (s / %) keep
-    -- it to the button's footprint; each segment tooltips its full name.
+
+
+
     local modeBtn = GUI:CreateSegmentToggle(container, {
         { value = "SECONDS", label = modeText.SECONDS or L["s"], tooltip = L["Seconds"] },
         { value = "PERCENT", label = modeText.PERCENT or L["%"], tooltip = L["Percent"] },
     }, dbTable, mKey, function(newVal)
         local toSeconds = (newVal == "SECONDS")
-        -- Reset the value ONLY when one key is being reinterpreted between units.
-        -- With unitKeys each unit keeps its own, so switching back finds it intact.
+
+
         if not unitKeys and tKey then
             local r = opts.resetValues or {}
             dbTable[tKey] = toSeconds and (r.SECONDS or 10) or (r.PERCENT or 30)
         end
         refresh()
-        -- Re-sync in place as well as asking for a rebuild: a consumer whose refresh
-        -- only re-evaluates states would otherwise leave a stale caption and range.
+
+
         if slider.refreshContent then slider:refreshContent() end
     end, {
         segmentWidth = opts.modeSegmentWidth or 26,
-        fallbackValue = "PERCENT",   -- matches isSeconds: an unset mode key reads as percent
+        fallbackValue = "PERCENT",
         tooltipLines = { L["Threshold Mode"] },
     })
     modeBtn:SetPoint("BOTTOMRIGHT", slider, "TOPRIGHT", -10, 2)
 
-    -- Composite row: forward grey-out (disableOn) to its slider + unit toggle so the
-    -- whole row dims when the expiring feature is off. The row dims uniformly via
-    -- SetAlpha; each child blocks its own interaction (the toggle's SetEnabled dims and
-    -- un-mouses its segments) — deliberately NOT SetDisabled or a raw Button:SetEnabled
-    -- on the segments, both of which fight the shared hover wash / SetActive state.
+
+
+
+
+
     container.SetEnabled = function(_, enabled)
         container:SetAlpha(enabled and 1 or 0.4)
         if slider.SetEnabled then slider:SetEnabled(enabled) end
         modeBtn:SetEnabled(enabled)
     end
-    -- Keep the unit toggle in sync on external changes (profile switch, page refresh).
+
     container.refreshContent = function()
         modeBtn:Refresh()
         if slider.refreshContent then slider:refreshContent() end
@@ -610,22 +733,17 @@ function GUI:CreateExpiringThresholdRow(parent, dbTable, opts)
     return container
 end
 
--- (GUI:CreateExpiringControls removed 2026-07-25 with the pre-12.1 Expiring system:
---  it drove the remaining-time border/tint panel, which is unreadable on the 12.1
---  container path. The 12.1-safe panel is GUI:CreateExpirationControls above --
---  note the near-identical name; that one is current and engine-backed.)
 
--- ============================================================
--- GROWTH DIRECTION CONTROL
--- Three linked dropdowns (Orientation, Wrap, Direction) that
--- compose into a single growth value like "LEFT_UP"
--- ============================================================
 
--- Decompose "LEFT_UP" into {orientation, wrap, direction}
+
+
+
+
+
 local function DecomposeGrowth(growth)
     local primary, secondary = strsplit("_", growth or "LEFT_UP")
     if not secondary then
-        -- Malformed value (no underscore) — fall back to LEFT_UP
+
         return "HORIZONTAL", "UP", "LEFT"
     end
     if primary == "CENTER" then
@@ -641,9 +759,9 @@ local function DecomposeGrowth(growth)
     end
 end
 
--- Compose {orientation, wrap, direction} back into "LEFT_UP"
+
 local function ComposeGrowth(orientation, wrap, direction)
-    -- Safety: if wrap is nil, pick a sensible default for the orientation
+
     if not wrap then
         wrap = (orientation == "HORIZONTAL") and "UP" or "LEFT"
     end
@@ -654,7 +772,7 @@ local function ComposeGrowth(orientation, wrap, direction)
     end
 end
 
--- Map values when switching orientation so the selection stays sensible
+
 local ORIENTATION_MAP = {
     UP = "LEFT", DOWN = "RIGHT", LEFT = "UP", RIGHT = "DOWN",
 }
@@ -663,12 +781,12 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(260, 155)
 
-    -- Read current decomposed state
+
     local curOrientation, curWrap, curDirection = DecomposeGrowth(db[dbKey] or "LEFT_UP")
 
-    -- Option tables per orientation
-    -- Display text is localized; the value-keys (HORIZONTAL, UP, …) and _order
-    -- arrays are raw identifiers and must NOT be localized.
+
+
+
     local ORIENT_OPTIONS = {
         HORIZONTAL = L["Horizontal"],
         VERTICAL = L["Vertical"],
@@ -678,16 +796,16 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         HORIZONTAL = { UP = L["Up"], DOWN = L["Down"], _order = {"UP", "DOWN"} },
         VERTICAL = { LEFT = L["Left"], RIGHT = L["Right"], _order = {"LEFT", "RIGHT"} },
     }
-    -- "From Center" (not "Center"): the row grows OUTWARD in both directions from the
-    -- anchor — a behaviour, not a direction like Left/Right — so the label reads true.
-    -- Stored value stays CENTER (a separate locale key from the generic L["Center"]
-    -- used by anchor pickers elsewhere).
+
+
+
+
     local DIR_OPTIONS = {
         HORIZONTAL = { LEFT = L["Left"], CENTER = L["From Center"], RIGHT = L["Right"], _order = {"LEFT", "CENTER", "RIGHT"} },
         VERTICAL = { UP = L["Up"], CENTER = L["From Center"], DOWN = L["Down"], _order = {"UP", "CENTER", "DOWN"} },
     }
 
-    -- Shared write-back: recompose and save
+
     local function WriteBack()
         db[dbKey] = ComposeGrowth(curOrientation, curWrap, curDirection)
         DF:UpdateAll()
@@ -695,7 +813,7 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         if parent.RefreshStates then parent:RefreshStates() end
     end
 
-    -- Sub-dropdown builder (simplified version of CreateDropdown, no override indicators)
+
     local function BuildMiniDropdown(yOffset, label, options, getValue, setValue)
         local frame = CreateFrame("Frame", nil, container)
         frame:SetPoint("TOPLEFT", 0, yOffset)
@@ -722,13 +840,19 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         local arrow = btn:CreateTexture(nil, "OVERLAY")
         arrow:SetPoint("RIGHT", -8, 0)
         arrow:SetSize(12, 12)
-        arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+        arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
         arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
         local menuFrame = CreateFrame("Frame", nil, btn, "BackdropTemplate")
         menuFrame:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
         menuFrame:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
         menuFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+
+
+
+
+
+        menuFrame:EnableMouse(true)
         GUI:RegisterMenu(menuFrame)
         menuFrame:SetClampedToScreen(true)
         CreateElementBackdrop(menuFrame)
@@ -743,9 +867,14 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
 
         local menuButtons = {}
 
-        -- Rebuild populates menu items from current options
+
+
+
+        local pool = {}
+
+
         frame.Rebuild = function(self, newOptions)
-            for _, mb in ipairs(menuButtons) do mb:Hide() end
+            for _, mb in ipairs(pool) do mb:Hide() end
             wipe(menuButtons)
 
             local sorted = {}
@@ -766,18 +895,21 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
 
             local menuHeight = 0
             for i, opt in ipairs(sorted) do
-                local menuBtn = CreateFrame("Button", nil, menuFrame)
-                menuBtn:SetPoint("TOPLEFT", 2, -2 - (i - 1) * 22)
-                menuBtn:SetPoint("TOPRIGHT", -2, -2 - (i - 1) * 22)
-                menuBtn:SetHeight(22)
-
-                menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-                menuBtn.Text:SetPoint("LEFT", 8, 0)
+                local menuBtn = pool[i]
+                if not menuBtn then
+                    menuBtn = CreateFrame("Button", nil, menuFrame)
+                    menuBtn:SetPoint("TOPLEFT", 2, -2 - (i - 1) * 22)
+                    menuBtn:SetPoint("TOPRIGHT", -2, -2 - (i - 1) * 22)
+                    menuBtn:SetHeight(22)
+                    menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+                    menuBtn.Text:SetPoint("LEFT", 8, 0)
+                    menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
+                    menuBtn.Highlight:SetAllPoints()
+                    pool[i] = menuBtn
+                end
+                menuBtn:Show()
                 menuBtn.Text:SetText(opt.value)
                 menuBtn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-                menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
-                menuBtn.Highlight:SetAllPoints()
                 local c = GetThemeColor()
                 menuBtn.Highlight:SetColorTexture(c.r, c.g, c.b, 0.3)
 
@@ -793,7 +925,7 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
             end
             menuFrame:SetHeight(menuHeight + 4)
 
-            -- Update displayed text
+
             local curVal = getValue()
             btn.Text:SetText(newOptions[curVal] or tostring(curVal) or L["Select..."])
         end
@@ -811,7 +943,7 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
                 S.currentOpenDropdown = nil
             else
                 GUI:CloseAllMenus()
-                -- Highlight current selection
+
                 local curVal = getValue()
                 local curDisplay = options[curVal]
                 for _, mb in ipairs(menuButtons) do
@@ -821,31 +953,33 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
                         mb.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
                     end
                 end
+
+                if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(menuFrame, btn) end
                 menuFrame:Show()
                 S.currentOpenDropdown = menuFrame
             end
         end)
 
-        -- Expose btn for external enable/disable, and the label so the tooltip
-        -- attach at the bottom of this factory has a real region to sit on — lbl
-        -- is local to THIS builder, so reaching for it out there is a nil global.
+
+
+
         frame.btn = btn
         frame.Label = lbl
         frame:Rebuild(options)
         return frame
     end
 
-    -- Build the three dropdowns (forward-declare wrap/dir so orientation callback can reference them)
+
     local wrapDD, dirDD
     local orientDD = BuildMiniDropdown(0, L["Orientation"], ORIENT_OPTIONS,
         function() return curOrientation end,
         function(val)
             if val ~= curOrientation then
-                -- Map wrap and direction to the new orientation
+
                 curWrap = ORIENTATION_MAP[curWrap] or curWrap
                 curDirection = (curDirection == "CENTER") and "CENTER" or (ORIENTATION_MAP[curDirection] or curDirection)
                 curOrientation = val
-                -- Rebuild dependent dropdowns with new options
+
                 wrapDD:Rebuild(WRAP_OPTIONS[curOrientation])
                 dirDD:Rebuild(DIR_OPTIONS[curOrientation])
             end
@@ -857,15 +991,15 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         function(val) curWrap = val end
     )
 
-    -- "Grow" (not "Direction"): the values describe how the row GROWS from the anchor
-    -- (toward a side, or outward from center) — clearer than "Direction", which reads
-    -- oddly against the "From Center" value.
+
+
+
     dirDD = BuildMiniDropdown(-100, L["Grow"], DIR_OPTIONS[curOrientation],
         function() return curDirection end,
         function(val) curDirection = val end
     )
 
-    -- SetEnabled support for disableOn (disable the actual clickable buttons)
+
     container.SetEnabled = function(self, enabled)
         local alpha = enabled and 1.0 or 0.4
         self:SetAlpha(alpha)
@@ -874,7 +1008,7 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         dirDD.btn:SetEnabled(enabled)
     end
 
-    -- Refresh from db (e.g., after profile switch)
+
     container.refreshContent = function(self)
         curOrientation, curWrap, curDirection = DecomposeGrowth(db[dbKey] or "LEFT_UP")
         orientDD:Rebuild(ORIENT_OPTIONS)
@@ -882,34 +1016,34 @@ function GUI:CreateGrowthControl(parent, db, dbKey, callback)
         dirDD:Rebuild(DIR_OPTIONS[curOrientation])
     end
 
-    -- Tooltip: shared attach. This widget has no label of its own — it is three
-    -- stacked mini dropdowns (Orientation / Wrap / Grow), each built by the local
-    -- BuildMiniDropdown rather than CreateDropdown, so none of them carries an
-    -- attach either. The top row's label stands in for the group.
-    --
-    -- ⚠ NOT `lbl`: that name IS in this file, but it is local to
-    -- BuildMiniDropdown, so reading it here is a nil global — legal Lua, parses
-    -- clean, and would have silently left this control with no tooltip at all.
+
+
+
+
+
+
+
+
     GUI:AttachTooltip(container, L["Growth Direction"], orientDD.Label)
 
     return container
 end
 
--- ============================================================
--- TEXTURE DROPDOWN WITH PREVIEW
--- ============================================================
+
+
+
 
 function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, customOptions)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(260, 50)
 
-    -- Label
+
     local lbl = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     lbl:SetPoint("TOPLEFT", 0, 0)
     lbl:SetText(label)
     lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-    -- Add override indicators if dbKey is provided
+
     if dbKey and type(dbKey) == "string" then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -925,32 +1059,43 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
                 if callback then callback() end
             end
         end
-        AddOverrideIndicators(container, lbl, dbKey, onReset, 6, nil, dbTable)
+        AddOverrideIndicators(GUI, container, lbl, dbKey, onReset, 6, nil, dbTable)
+        GUI:PinModifiedDotTopLeft(container, lbl)
     end
     
-    -- Button - use relative anchoring so it resizes with container
+
     local btn = CreateFrame("Button", nil, container, "BackdropTemplate")
     btn:SetPoint("TOPLEFT", 0, -16)
     btn:SetPoint("TOPRIGHT", 0, -16)
     btn:SetHeight(24)
     CreateElementBackdrop(btn)
     
-    -- Texture preview on button
+
     btn.Preview = btn:CreateTexture(nil, "ARTWORK")
     btn.Preview:SetPoint("LEFT", 4, 0)
     btn.Preview:SetSize(80, 16)
     
     btn.Text = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    btn.Text:SetPoint("LEFT", 90, 0)
+    btn.Text:SetPoint("LEFT", btn.Preview, "RIGHT", 6, 0)
     btn.Text:SetPoint("RIGHT", -20, 0)
     btn.Text:SetJustifyH("LEFT")
+
+    btn.Text:SetWordWrap(false)
     btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+
+
+
+
+
+    btn:SetScript("OnSizeChanged", function(self, w)
+        self.Preview:SetWidth(math.max(40, math.min(80, math.floor(((w or 0) - 100) / 2))))
+    end)
     
-    -- Arrow indicator
+
     local arrow = btn:CreateTexture(nil, "OVERLAY")
     arrow:SetPoint("RIGHT", -8, 0)
     arrow:SetSize(12, 12)
-    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
     arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
     local function UpdateText()
@@ -958,29 +1103,29 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
             local val = dbTable[dbKey]
             local displayName
             if customOptions then
-                -- Use custom options lookup
+
                 displayName = customOptions[val]
             else
-                -- Use robust SharedMedia lookup
+
                 displayName = DF:GetTextureNameFromPath(val)
             end
-            -- ☠ A MISSING TEXTURE IS NOT "NOTHING SELECTED". This lookup returns nil
-            -- both when nothing has been chosen and when the choice points at a file
-            -- that is gone — and "Select..." tells the wrong story about the second,
-            -- which is the one the user needs to act on. Name the file instead; the
-            -- bars have already fallen back to a stock texture by this point, so the
-            -- dropdown is the only place the real state is visible.
-            -- ☠ ASK ABOUT THE FILE, NOT ABOUT THE NAME. These are independent:
-            --   * DISABLING the providing addon drops the SharedMedia registration
-            --     but leaves the file on disk — unnamed, still renders perfectly.
-            --     Tagging that "(missing)" would send someone reinstalling an addon
-            --     to fix something that is not broken.
-            --   * REMOVING it takes the file too — and GetTextureNameFromPath STILL
-            --     returns something, because its last resort is the filename. So a
-            --     resolved name proves nothing about whether the file exists.
-            -- An earlier version keyed the tag off `not displayName`, which meant it
-            -- only ever fired on the absorb dropdowns (those pass customOptions, which
-            -- genuinely returns nil) and never on the plain ones.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             local isMissing = type(val) == "string" and val ~= "" and val ~= "Solid"
                 and DF.IsTexturePresent and DF.IsTexturePresent(val) == false
             local shown = displayName
@@ -992,40 +1137,45 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
             else
                 btn.Text:SetText(shown or L["Select..."])
             end
-            -- Handle "Solid" special case (not a valid texture path)
+
             if val == "Solid" then
                 btn.Preview:SetColorTexture(0.3, 0.3, 0.3, 1)
             else
-                -- ☠ SAFE SETTER, NOT A RAW SetTexture. A raw call on a path whose
-                -- file is gone renders WoW's missing-texture GREEN — and because
-                -- the db stores resolved paths, that happens to real users whenever
-                -- a texture is renamed or its addon removed. The frames already
-                -- fall back to the stock texture, so a raw preview showed green
-                -- next to bars that rendered fine, which reads as "DF is broken"
-                -- rather than "this texture is gone".
-                --   Showing the FALLBACK is also the honest preview: it is what the
-                -- bar will actually render. The label independently degrades to
-                -- "Select..." because GetTextureNameFromPath cannot name a dead
-                -- path, so the missing state is still signalled.
-                -- Also applies the texture's tiling: a tiled texture must PREVIEW
-                -- tiled, even though an 80x16 swatch shows a crop of the tile.
+
+
+
+
+
+
+
+
+
+
+
+
                 DF:SafeSetTexture(btn.Preview, val)
-                btn.Preview:SetVertexColor(0.3, 0.7, 0.3)  -- Green tint for preview
+                btn.Preview:SetVertexColor(0.3, 0.7, 0.3)
             end
         end
     end
     
-    -- Menu frame with scroll
+
     local menuFrame = CreateFrame("Frame", nil, btn, "BackdropTemplate")
     menuFrame:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
     menuFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+
+
+
+
+
+    menuFrame:EnableMouse(true)
     GUI:RegisterMenu(menuFrame)
     menuFrame:SetClampedToScreen(true)
     CreateElementBackdrop(menuFrame)
     menuFrame:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.98)
     menuFrame:Hide()
     
-    -- Search box at top of menu
+
     local SEARCH_HEIGHT = 26
     local searchBox = CreateFrame("EditBox", nil, menuFrame, "BackdropTemplate")
     searchBox:SetPoint("TOPLEFT", 4, -4)
@@ -1037,14 +1187,14 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
     CreateElementBackdrop(searchBox)
     searchBox:SetBackdropColor(0.1, 0.1, 0.1, 1)
     
-    -- Search icon
+
     local searchIcon = searchBox:CreateTexture(nil, "OVERLAY")
     searchIcon:SetPoint("LEFT", 6, 0)
     searchIcon:SetSize(12, 12)
-    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search")
+    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
     searchIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Placeholder text
+
     local placeholder = searchBox:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     placeholder:SetPoint("LEFT", 24, 0)
     placeholder:SetText(L["Search textures..."])
@@ -1055,7 +1205,7 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
         if searchBox:GetText() == "" then placeholder:Show() end
     end)
     
-    -- Clear tracking when hidden
+
     menuFrame:SetScript("OnHide", function()
         if S.currentOpenDropdown == menuFrame then
             S.currentOpenDropdown = nil
@@ -1065,35 +1215,72 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
         placeholder:Show()
     end)
     
-    -- Scroll frame - positioned below search box
+
     local scrollFrame = CreateFrame("ScrollFrame", nil, menuFrame, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 2, -(SEARCH_HEIGHT + 4))
     scrollFrame:SetPoint("BOTTOMRIGHT", -20, 2)
     
     local scrollChild = CreateFrame("Frame", nil, scrollFrame)
-    scrollChild:SetWidth(234)  -- Match button width for texture dropdown
+    scrollChild:SetWidth(234)
     scrollFrame:SetScrollChild(scrollChild)
     
     StyleScrollBar(scrollFrame)
 
+
+
+    local function SelectTexture(key)
+
+
+
+
+        if GUI:Call("interceptWrite", dbTable, dbKey, key) then
+            UpdateText()
+            menuFrame:Hide()
+            if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(key) end
+            return
+        end
+        dbTable[dbKey] = key
+
+
+        GUI:Call("onSettingWritten", dbTable, dbKey, key, label, callback)
+        if container.UpdateOverrideIndicators then
+            container:UpdateOverrideIndicators(key)
+        end
+        UpdateText()
+        menuFrame:Hide()
+        DF:UpdateAll()
+        if callback then callback() end
+        RefreshOwnerStates(parent)
+    end
+
+
+
+    container.DotWrite = SelectTexture
+    container.DotAccepts = function(v) return type(v) == "string" end
+    container.FormatDotValue = function(v)
+        if type(v) ~= "string" then return nil end
+        if customOptions then return customOptions[v] end
+        return DF:GetTextureNameFromPath(v) or v:match("([^\\]+)$") or v
+    end
+
     local menuButtons = {}
     local ITEM_HEIGHT = 28
     local MAX_VISIBLE = 8
-    
-    -- Function to rebuild menu with current textures
+
+
+
+
+
+    local rowPool = {}
     local function RebuildMenu(filterText)
-        -- Clear old buttons
-        for _, menuBtn in ipairs(menuButtons) do
-            menuBtn:Hide()
-            menuBtn:SetParent(nil)
-        end
+        for _, menuBtn in ipairs(menuButtons) do menuBtn:Hide() end
         wipe(menuButtons)
-        
-        -- Get fresh texture list (use custom options if provided)
+
+
         local options = customOptions or DF:GetTextureList()
         local sortedOptions = {}
         
-        -- Apply filter if provided
+
         filterText = filterText and filterText:lower() or ""
         
         for k, v in pairs(options) do
@@ -1101,117 +1288,102 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
                 table.insert(sortedOptions, {key = k, value = v})
             end
         end
-        table.sort(sortedOptions, function(a, b) return a.value < b.value end)
+        SortMedia(sortedOptions, function(o) return o.key end)
         
-        -- Resize menu and scroll child
+
         local menuHeight = math.min(#sortedOptions, MAX_VISIBLE) * ITEM_HEIGHT + SEARCH_HEIGHT + 8
         menuFrame:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
         menuFrame:SetHeight(menuHeight)
         scrollChild:SetHeight(#sortedOptions * ITEM_HEIGHT)
         
-        -- Hide scrollbar if not needed
-        if scrollBar then
-            if #sortedOptions <= MAX_VISIBLE then
-                scrollBar:Hide()
-            else
-                scrollBar:Show()
-            end
-        end
-        
-        -- Create new buttons
+
         for i, opt in ipairs(sortedOptions) do
-            local menuBtn = CreateFrame("Button", nil, scrollChild)
-            menuBtn:SetSize(234, ITEM_HEIGHT)
-            menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
-            
-            -- Texture preview
-            menuBtn.Preview = menuBtn:CreateTexture(nil, "ARTWORK")
-            menuBtn.Preview:SetPoint("LEFT", 4, 0)
-            menuBtn.Preview:SetSize(80, 18)
-            -- Handle "Solid" special case
+            local menuBtn = rowPool[i]
+            if not menuBtn then
+                menuBtn = CreateFrame("Button", nil, scrollChild)
+                menuBtn:SetSize(234, ITEM_HEIGHT)
+                menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
+                menuBtn.Preview = menuBtn:CreateTexture(nil, "ARTWORK")
+                menuBtn.Preview:SetPoint("LEFT", 4, 0)
+                menuBtn.Preview:SetSize(80, 18)
+                menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+                menuBtn.Text:SetPoint("LEFT", 90, 0)
+                menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
+                menuBtn.Highlight:SetAllPoints()
+                rowPool[i] = menuBtn
+            end
+            menuBtn:Show()
+            MarkMediaGroup(menuBtn, sortedOptions, i)
+
+
+
             if opt.key == "Solid" then
                 menuBtn.Preview:SetColorTexture(0.3, 0.3, 0.3, 1)
+                menuBtn.Preview:SetVertexColor(1, 1, 1)
             else
-                -- Safe setter + tiling, for the reasons on the button swatch above.
-                -- Menu rows are built from REGISTERED media so a dead path is far
-                -- less likely here, but a stale SharedTextures fallback entry can
-                -- still produce one and it costs nothing to be consistent.
+
+
+
+
                 DF:SafeSetTexture(menuBtn.Preview, opt.key)
-                menuBtn.Preview:SetVertexColor(0.3, 0.7, 0.3)  -- Green tint for preview
+                menuBtn.Preview:SetVertexColor(0.3, 0.7, 0.3)
             end
-            
-            menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-            menuBtn.Text:SetPoint("LEFT", 90, 0)
+
             menuBtn.Text:SetText(opt.value)
             
-            -- Highlight selected item
+
             if dbTable[dbKey] == opt.key then
                 menuBtn.Text:SetTextColor(GetThemeColor().r, GetThemeColor().g, GetThemeColor().b)
             else
                 menuBtn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             end
             
-            menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
-            menuBtn.Highlight:SetAllPoints()
             local c = GetThemeColor()
             menuBtn.Highlight:SetColorTexture(c.r, c.g, c.b, 0.3)
-            
+
             menuBtn:SetScript("OnClick", function()
-                -- Runtime override protection
-                if GUI.SelectedMode == "raid" and DF.AutoProfilesUI
-                   and DF.AutoProfilesUI:HandleRuntimeWrite(dbKey, opt.key) then
-                    UpdateText()
-                    menuFrame:Hide()
-                    if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(opt.key) end
-                    return
-                end
-                dbTable[dbKey] = opt.key
-                -- Track override when editing a profile
-                if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
-                    DF.AutoProfilesUI:SetProfileSetting(dbKey, opt.key)
-                end
-                if container.UpdateOverrideIndicators then
-                    container:UpdateOverrideIndicators(opt.key)
-                end
-                UpdateText()
-                menuFrame:Hide()
-                DF:UpdateAll()
-                if callback then callback() end
+                SelectTexture(opt.key)
             end)
 
             table.insert(menuButtons, menuBtn)
         end
     end
-    
-    -- Search box text changed handler
+
+
     searchBox:SetScript("OnTextChanged", function(self)
         RebuildMenu(self:GetText())
     end)
-    
-    -- Allow escape to close
+
+
     searchBox:SetScript("OnEscapePressed", function()
         menuFrame:Hide()
     end)
-    
+
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
     end)
     btn:SetScript("OnLeave", function(self)
         self:SetBackdropColor(C_ELEMENT.r, C_ELEMENT.g, C_ELEMENT.b, 1)
     end)
-    
+
     btn:SetScript("OnClick", function(self)
         if menuFrame:IsShown() then
             menuFrame:Hide()
             S.currentOpenDropdown = nil
         else
-            -- Close any other open dropdown first
+
             GUI:CloseAllMenus()
-            -- Rebuild menu with current SharedMedia textures
+
             RebuildMenu()
+
+
+
+
+
+            if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(menuFrame, btn) end
             menuFrame:Show()
             S.currentOpenDropdown = menuFrame
-            -- Focus search box
+
             searchBox:SetFocus()
         end
     end)
@@ -1219,49 +1391,70 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
     btn:SetScript("OnShow", UpdateText)
     UpdateText()
 
-    -- ☠☠ ONE DEFERRED RE-APPLY, AND IT IS BUG #1071 AGAIN. ApplyTextureTiling's own note
-    -- records the mechanism: on a FRESH SESSION the file may not be resident when
-    -- SetTexture runs, and the region goes on rendering the PREVIOUS texture -- "the
-    -- texture preview can bug out and not faithfully represent the selected texture,
-    -- most noticeably after a /reload or start of session" (Renegade, 2026-08-22).
-    -- #1071 fixed the half that was ours, a second SetTexture racing the first. This is
-    -- the half that is the client's, and no care at call time avoids it: the file is
-    -- simply not there yet.
-    --
-    -- ★ WHY THE OnShow HOOK ABOVE DOES NOT ALREADY COVER IT -- and why it is section-
-    -- dependent, which is the part of the report that points at the cause. A dropdown
-    -- inside a COLLAPSED section is hidden at build and gets a real OnShow when the user
-    -- expands it, which re-runs this and repairs the swatch. One that is already visible
-    -- when the page is built gets the build-time call and NOTHING AFTER IT: OnShow never
-    -- fires for a frame that was never hidden. Hence "does not happen in the Heal Preview
-    -- section" while both Absorbs dropdowns are wrong, and hence closing and reopening
-    -- settings fixing all of them -- a rebuild gives every one a fresh pass.
-    --
-    -- ⚠ ONE-SHOT, at build only, not a ticker. The first SetTexture has kicked the load
-    -- off, so a single retry on the next frame is enough, and a swatch is not worth
-    -- polling for. Re-runs the whole of UpdateText rather than just the setter, so the
-    -- label, the (missing) tag and the tint stay derived in one place.
-    -- ⚠ TEXTURE DROPDOWNS ONLY. The font and sound dropdowns below carry the same
-    -- OnShow/UpdateText shape, deliberately untouched: neither previews a FILE-BACKED
-    -- TEXTURE, so neither can show a stale one.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if C_Timer and C_Timer.After then
         C_Timer.After(0, function()
-            -- The panel can be torn down between build and this frame.
+
             if btn and btn.Preview then UpdateText() end
         end)
     end
 
-    -- Refresh override indicators on show
-    container:SetScript("OnShow", function()
+
+
+
+
+    local function RefreshDisplay()
         UpdateText()
         if container.UpdateOverrideIndicators then
             container:UpdateOverrideIndicators(dbTable and dbTable[dbKey])
         end
-    end)
-    
+    end
+
+
+    container:SetScript("OnShow", RefreshDisplay)
+
+
+
+
+
+
+
+
+
+
+
+
+
+    container.refreshValue = RefreshDisplay
+
     container.SetEnabled = function(self, enabled)
-        -- Dim the whole widget so its preview/value (texture swatch, font preview,
-        -- selected text) greys with the label rather than staying full-bright.
+
+
+        self.dotLocked = not enabled
         self:SetAlpha(enabled and 1 or 0.4)
         btn:SetEnabled(enabled)
         if enabled then
@@ -1272,39 +1465,39 @@ function GUI:CreateTextureDropdown(parent, label, dbTable, dbKey, callback, cust
             btn.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
         end
     end
-    
-    -- SEARCH: Register this setting (use current texture list)
+
+
     if DF.Search and dbKey and type(dbKey) == "string" then
         local currentOptions = customOptions or DF:GetTextureList()
         container.searchEntry = DF.Search:RegisterDropdown(label, dbKey, currentOptions, nil, callback)
         DF.Search:LinkSourceWidget(container)
     end
 
-    -- Tooltip: shared attach on the LABEL only. Hand-rolled preview dropdown, so
-    -- it never picked up CreateDropdown's tooltip support.
+
+
     GUI:AttachTooltip(container, label or L["Texture"], lbl)
 
     return container
 end
 
--- ============================================================
--- FONT DROPDOWN WITH PREVIEW
--- ============================================================
 
--- inheritKey (optional): when dbTable[dbKey] is nil (no per-element override),
--- the dropdown DISPLAYS dbTable[inheritKey] instead so it shows the inherited
--- (e.g. global) font. Selecting a font still writes dbKey (the override).
+
+
+
+
+
+
 function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inheritKey)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(260, 50)
 
-    -- Label
+
     local lbl = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     lbl:SetPoint("TOPLEFT", 0, 0)
     lbl:SetText(label)
     lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-    -- Add override indicators if dbKey is provided
+
     if dbKey and type(dbKey) == "string" then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -1320,10 +1513,11 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
                 if callback then callback() end
             end
         end
-        AddOverrideIndicators(container, lbl, dbKey, onReset, 6, nil, dbTable)
+        AddOverrideIndicators(GUI, container, lbl, dbKey, onReset, 6, nil, dbTable)
+        GUI:PinModifiedDotTopLeft(container, lbl)
     end
     
-    -- Button - use relative anchoring so it resizes with container
+
     local btn = CreateFrame("Button", nil, container, "BackdropTemplate")
     btn:SetPoint("TOPLEFT", 0, -16)
     btn:SetPoint("TOPRIGHT", 0, -16)
@@ -1334,22 +1528,24 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
     btn.Text:SetPoint("LEFT", 8, 0)
     btn.Text:SetPoint("RIGHT", -20, 0)
     btn.Text:SetJustifyH("LEFT")
+
+    btn.Text:SetWordWrap(false)
     btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Arrow indicator
+
     local arrow = btn:CreateTexture(nil, "OVERLAY")
     arrow:SetPoint("RIGHT", -8, 0)
     arrow:SetSize(12, 12)
-    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
     arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
     local function UpdateText()
         if dbTable and dbKey then
             local val = dbTable[dbKey] or (inheritKey and dbTable[inheritKey])
-            -- Get font display name (handles both names and legacy paths)
+
             local displayName = DF:GetFontNameFromPath(val)
             btn.Text:SetText(displayName or L["Select..."])
-            -- Try to set the button text to the selected font for preview
+
             local fontPath = DF:GetFontPath(val)
             if fontPath then
                 local success = pcall(function()
@@ -1362,17 +1558,23 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
         end
     end
     
-    -- Menu frame with scroll
+
     local menuFrame = CreateFrame("Frame", nil, btn, "BackdropTemplate")
     menuFrame:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
     menuFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+
+
+
+
+
+    menuFrame:EnableMouse(true)
     GUI:RegisterMenu(menuFrame)
     menuFrame:SetClampedToScreen(true)
     CreateElementBackdrop(menuFrame)
     menuFrame:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.98)
     menuFrame:Hide()
     
-    -- Search box at top of menu
+
     local SEARCH_HEIGHT = 26
     local searchBox = CreateFrame("EditBox", nil, menuFrame, "BackdropTemplate")
     searchBox:SetPoint("TOPLEFT", 4, -4)
@@ -1384,14 +1586,14 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
     CreateElementBackdrop(searchBox)
     searchBox:SetBackdropColor(0.1, 0.1, 0.1, 1)
     
-    -- Search icon
+
     local searchIcon = searchBox:CreateTexture(nil, "OVERLAY")
     searchIcon:SetPoint("LEFT", 6, 0)
     searchIcon:SetSize(12, 12)
-    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search")
+    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
     searchIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Placeholder text
+
     local placeholder = searchBox:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     placeholder:SetPoint("LEFT", 24, 0)
     placeholder:SetText(L["Search fonts..."])
@@ -1402,7 +1604,7 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
         if searchBox:GetText() == "" then placeholder:Show() end
     end)
     
-    -- Clear tracking when hidden
+
     menuFrame:SetScript("OnHide", function()
         if S.currentOpenDropdown == menuFrame then
             S.currentOpenDropdown = nil
@@ -1412,35 +1614,69 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
         placeholder:Show()
     end)
     
-    -- Scroll frame - positioned below search box
+
     local scrollFrame = CreateFrame("ScrollFrame", nil, menuFrame, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 2, -(SEARCH_HEIGHT + 4))
     scrollFrame:SetPoint("BOTTOMRIGHT", -20, 2)
     
     local scrollChild = CreateFrame("Frame", nil, scrollFrame)
-    scrollChild:SetWidth(234)  -- Match button width for font dropdown
+    scrollChild:SetWidth(234)
     scrollFrame:SetScrollChild(scrollChild)
     
     StyleScrollBar(scrollFrame)
+
+
+
+    local function SelectFont(key)
+
+
+        if GUI:Call("interceptWrite", dbTable, dbKey, key) then
+            UpdateText()
+            menuFrame:Hide()
+            if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(key) end
+            return
+        end
+
+        dbTable[dbKey] = key
+
+
+        GUI:Call("onSettingWritten", dbTable, dbKey, key, label, callback)
+        if container.UpdateOverrideIndicators then
+            container:UpdateOverrideIndicators(key)
+        end
+        UpdateText()
+        menuFrame:Hide()
+        DF:UpdateAll()
+        if callback then callback() end
+        RefreshOwnerStates(parent)
+    end
+
+
+
+    container.DotWrite = SelectFont
+    container.DotAccepts = function(v) return type(v) == "string" end
+    container.FormatDotValue = function(v)
+        if type(v) == "string" then return DF:GetFontNameFromPath(v) or v end
+    end
 
     local menuButtons = {}
     local ITEM_HEIGHT = 24
     local MAX_VISIBLE = 10
 
-    -- Function to rebuild menu with current fonts
+
+
+
+
+    local rowPool = {}
     local function RebuildMenu(filterText)
-        -- Clear old buttons
-        for _, menuBtn in ipairs(menuButtons) do
-            menuBtn:Hide()
-            menuBtn:SetParent(nil)
-        end
+        for _, menuBtn in ipairs(menuButtons) do menuBtn:Hide() end
         wipe(menuButtons)
-        
-        -- Get fresh font list
+
+
         local options = DF:GetFontList()
         local sortedOptions = {}
         
-        -- Apply filter if provided
+
         filterText = filterText and filterText:lower() or ""
         
         for k, v in pairs(options) do
@@ -1448,38 +1684,36 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
                 table.insert(sortedOptions, {key = k, value = v})
             end
         end
-        table.sort(sortedOptions, function(a, b) return a.value < b.value end)
+        SortMedia(sortedOptions, function(o) return DF:GetFontPath(o.key) end)
         
-        -- Resize menu and scroll child
+
         local menuHeight = math.min(#sortedOptions, MAX_VISIBLE) * ITEM_HEIGHT + SEARCH_HEIGHT + 8
         menuFrame:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
         menuFrame:SetHeight(menuHeight)
         scrollChild:SetHeight(#sortedOptions * ITEM_HEIGHT)
         
-        -- Hide scrollbar if not needed
-        if scrollBar then
-            if #sortedOptions <= MAX_VISIBLE then
-                scrollBar:Hide()
-            else
-                scrollBar:Show()
-            end
-        end
-        
-        -- Create new buttons
+
         for i, opt in ipairs(sortedOptions) do
-            local menuBtn = CreateFrame("Button", nil, scrollChild)
-            menuBtn:SetSize(234, ITEM_HEIGHT)
-            menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
+            local menuBtn = rowPool[i]
+            if not menuBtn then
+                menuBtn = CreateFrame("Button", nil, scrollChild)
+                menuBtn:SetSize(234, ITEM_HEIGHT)
+                menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
+                menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY")
+                menuBtn.Text:SetPoint("LEFT", 8, 0)
+                menuBtn.Text:SetPoint("RIGHT", -8, 0)
+                menuBtn.Text:SetJustifyH("LEFT")
+                menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
+                menuBtn.Highlight:SetAllPoints()
+                rowPool[i] = menuBtn
+            end
+            menuBtn:Show()
+            MarkMediaGroup(menuBtn, sortedOptions, i)
             
-            menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY")
-            menuBtn.Text:SetPoint("LEFT", 8, 0)
-            menuBtn.Text:SetPoint("RIGHT", -8, 0)
-            menuBtn.Text:SetJustifyH("LEFT")
-            
-            -- Set default font first, then try to use the actual font for preview
+
             menuBtn.Text:SetFontObject(DFFontHighlightSmall)
             
-            -- Try to preview in the actual font
+
             local LSM = DF.GetLSM and DF.GetLSM()
             if LSM then
                 local fontPath = LSM:Fetch("font", opt.key)
@@ -1492,7 +1726,7 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
             
             menuBtn.Text:SetText(opt.value)
             
-            -- Highlight selected item (compare with stored font name)
+
             local currentValue = dbTable[dbKey]
             local currentName = DF:GetFontNameFromPath(currentValue)
             if currentName == opt.key or currentValue == opt.key then
@@ -1501,45 +1735,23 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
                 menuBtn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             end
             
-            menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
-            menuBtn.Highlight:SetAllPoints()
             local c = GetThemeColor()
             menuBtn.Highlight:SetColorTexture(c.r, c.g, c.b, 0.3)
-            
+
             menuBtn:SetScript("OnClick", function()
-                -- Runtime override protection
-                if GUI.SelectedMode == "raid" and DF.AutoProfilesUI
-                   and DF.AutoProfilesUI:HandleRuntimeWrite(dbKey, opt.key) then
-                    UpdateText()
-                    menuFrame:Hide()
-                    if container.UpdateOverrideIndicators then container:UpdateOverrideIndicators(opt.key) end
-                    return
-                end
-                -- Store font NAME in database (not path)
-                dbTable[dbKey] = opt.key
-                -- Track override when editing a profile
-                if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
-                    DF.AutoProfilesUI:SetProfileSetting(dbKey, opt.key)
-                end
-                if container.UpdateOverrideIndicators then
-                    container:UpdateOverrideIndicators(opt.key)
-                end
-                UpdateText()
-                menuFrame:Hide()
-                DF:UpdateAll()
-                if callback then callback() end
+                SelectFont(opt.key)
             end)
             
             table.insert(menuButtons, menuBtn)
         end
     end
     
-    -- Search box text changed handler
+
     searchBox:SetScript("OnTextChanged", function(self)
         RebuildMenu(self:GetText())
     end)
     
-    -- Allow escape to close
+
     searchBox:SetScript("OnEscapePressed", function()
         menuFrame:Hide()
     end)
@@ -1556,31 +1768,53 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
             menuFrame:Hide()
             S.currentOpenDropdown = nil
         else
-            -- Close any other open dropdown first
+
             GUI:CloseAllMenus()
-            -- Rebuild menu with current SharedMedia fonts
+
             RebuildMenu()
+
+            if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(menuFrame, btn) end
             menuFrame:Show()
             S.currentOpenDropdown = menuFrame
-            -- Focus search box
+
             searchBox:SetFocus()
         end
     end)
     
     btn:SetScript("OnShow", UpdateText)
     UpdateText()
-    
-    -- Refresh override indicators on show
-    container:SetScript("OnShow", function()
+
+
+
+
+
+    local function RefreshDisplay()
         UpdateText()
         if container.UpdateOverrideIndicators then
             container:UpdateOverrideIndicators(dbTable and dbTable[dbKey])
         end
-    end)
-    
+    end
+
+
+    container:SetScript("OnShow", RefreshDisplay)
+
+
+
+
+
+
+
+
+
+
+
+
+    container.refreshValue = RefreshDisplay
+
     container.SetEnabled = function(self, enabled)
-        -- Dim the whole widget so its preview/value (texture swatch, font preview,
-        -- selected text) greys with the label rather than staying full-bright.
+
+
+        self.dotLocked = not enabled
         self:SetAlpha(enabled and 1 or 0.4)
         btn:SetEnabled(enabled)
         if enabled then
@@ -1592,34 +1826,34 @@ function GUI:CreateFontDropdown(parent, label, dbTable, dbKey, callback, inherit
         end
     end
     
-    -- SEARCH: Register this setting (use current font list)
+
     if DF.Search and dbKey and type(dbKey) == "string" then
         container.searchEntry = DF.Search:RegisterDropdown(label, dbKey, DF:GetFontList(), nil, callback)
         DF.Search:LinkSourceWidget(container)
     end
 
-    -- Tooltip: shared attach on the LABEL only. Hand-rolled preview dropdown, so
-    -- it never picked up CreateDropdown's tooltip support.
+
+
     GUI:AttachTooltip(container, label or L["Font"], lbl)
 
     return container
 end
 
--- ============================================================
--- SOUND DROPDOWN (Searchable, scrollable — mirrors font dropdown)
--- ============================================================
+
+
+
 
 function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(260, 50)
 
-    -- Label
+
     local lbl = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     lbl:SetPoint("TOPLEFT", 0, 0)
     lbl:SetText(label)
     lbl:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-    -- Button
+
     local btn = CreateFrame("Button", nil, container, "BackdropTemplate")
     btn:SetPoint("TOPLEFT", 0, -16)
     btn:SetPoint("TOPRIGHT", 0, -16)
@@ -1632,11 +1866,11 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
     btn.Text:SetJustifyH("LEFT")
     btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
 
-    -- Arrow indicator
+
     local arrow = btn:CreateTexture(nil, "OVERLAY")
     arrow:SetPoint("RIGHT", -8, 0)
     arrow:SetSize(12, 12)
-    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+    arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
     arrow:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
     local function UpdateText()
@@ -1646,17 +1880,23 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
         end
     end
 
-    -- Menu frame with scroll
+
     local menuFrame = CreateFrame("Frame", nil, btn, "BackdropTemplate")
     menuFrame:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
     menuFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+
+
+
+
+
+    menuFrame:EnableMouse(true)
     GUI:RegisterMenu(menuFrame)
     menuFrame:SetClampedToScreen(true)
     CreateElementBackdrop(menuFrame)
     menuFrame:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.98)
     menuFrame:Hide()
 
-    -- Search box at top of menu
+
     local SEARCH_HEIGHT = 26
     local searchBox = CreateFrame("EditBox", nil, menuFrame, "BackdropTemplate")
     searchBox:SetPoint("TOPLEFT", 4, -4)
@@ -1668,14 +1908,14 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
     CreateElementBackdrop(searchBox)
     searchBox:SetBackdropColor(0.1, 0.1, 0.1, 1)
 
-    -- Search icon
+
     local searchIcon = searchBox:CreateTexture(nil, "OVERLAY")
     searchIcon:SetPoint("LEFT", 6, 0)
     searchIcon:SetSize(12, 12)
-    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search")
+    searchIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
     searchIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
-    -- Placeholder text
+
     local searchPlaceholder = searchBox:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     searchPlaceholder:SetPoint("LEFT", 24, 0)
     searchPlaceholder:SetText(L["Search sounds..."])
@@ -1695,7 +1935,7 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
         searchPlaceholder:Show()
     end)
 
-    -- Scroll frame
+
     local scrollFrame = CreateFrame("ScrollFrame", nil, menuFrame, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 2, -(SEARCH_HEIGHT + 4))
     scrollFrame:SetPoint("BOTTOMRIGHT", -20, 2)
@@ -1710,11 +1950,12 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
     local ITEM_HEIGHT = 22
     local MAX_VISIBLE = 10
 
+
+
+
+    local rowPool = {}
     local function RebuildMenu(filterText)
-        for _, menuBtn in ipairs(menuButtons) do
-            menuBtn:Hide()
-            menuBtn:SetParent(nil)
-        end
+        for _, menuBtn in ipairs(menuButtons) do menuBtn:Hide() end
         wipe(menuButtons)
 
         local options = DF:GetSoundList()
@@ -1727,33 +1968,32 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
                 table.insert(sortedOptions, {key = k, value = v})
             end
         end
-        table.sort(sortedOptions, function(a, b) return a.value < b.value end)
+        SortMedia(sortedOptions, function(o) return DF:GetSoundPath(o.key) end)
 
         local menuHeight = math.min(#sortedOptions, MAX_VISIBLE) * ITEM_HEIGHT + SEARCH_HEIGHT + 8
         menuFrame:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -2)
         menuFrame:SetHeight(menuHeight)
         scrollChild:SetHeight(#sortedOptions * ITEM_HEIGHT)
 
-        if scrollBar then
-            if #sortedOptions <= MAX_VISIBLE then
-                scrollBar:Hide()
-            else
-                scrollBar:Show()
-            end
-        end
-
         for i, opt in ipairs(sortedOptions) do
-            local menuBtn = CreateFrame("Button", nil, scrollChild)
-            menuBtn:SetSize(234, ITEM_HEIGHT)
-            menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
-
-            menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-            menuBtn.Text:SetPoint("LEFT", 8, 0)
-            menuBtn.Text:SetPoint("RIGHT", -8, 0)
-            menuBtn.Text:SetJustifyH("LEFT")
+            local menuBtn = rowPool[i]
+            if not menuBtn then
+                menuBtn = CreateFrame("Button", nil, scrollChild)
+                menuBtn:SetSize(234, ITEM_HEIGHT)
+                menuBtn:SetPoint("TOPLEFT", 0, -(i - 1) * ITEM_HEIGHT)
+                menuBtn.Text = menuBtn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+                menuBtn.Text:SetPoint("LEFT", 8, 0)
+                menuBtn.Text:SetPoint("RIGHT", -8, 0)
+                menuBtn.Text:SetJustifyH("LEFT")
+                menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
+                menuBtn.Highlight:SetAllPoints()
+                rowPool[i] = menuBtn
+            end
+            menuBtn:Show()
+            MarkMediaGroup(menuBtn, sortedOptions, i)
             menuBtn.Text:SetText(opt.value)
 
-            -- Highlight selected item
+
             local currentValue = dbTable[dbKey]
             if currentValue == opt.key then
                 menuBtn.Text:SetTextColor(GetThemeColor().r, GetThemeColor().g, GetThemeColor().b)
@@ -1761,8 +2001,6 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
                 menuBtn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
             end
 
-            menuBtn.Highlight = menuBtn:CreateTexture(nil, "HIGHLIGHT")
-            menuBtn.Highlight:SetAllPoints()
             local c = GetThemeColor()
             menuBtn.Highlight:SetColorTexture(c.r, c.g, c.b, 0.3)
 
@@ -1772,6 +2010,7 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
                 menuFrame:Hide()
                 DF:UpdateAll()
                 if callback then callback() end
+                RefreshOwnerStates(parent)
             end)
 
             table.insert(menuButtons, menuBtn)
@@ -1800,6 +2039,8 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
         else
             GUI:CloseAllMenus()
             RebuildMenu()
+
+            if GUI.RaiseMenuOverOpener then GUI:RaiseMenuOverOpener(menuFrame, btn) end
             menuFrame:Show()
             S.currentOpenDropdown = menuFrame
             searchBox:SetFocus()
@@ -1812,15 +2053,15 @@ function GUI:CreateSoundDropdown(parent, label, dbTable, dbKey, callback)
     return container
 end
 
--- ============================================================
--- ROLE ORDER LIST (Drag-Drop)
--- ============================================================
+
+
+
 
 function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMeleeRangedKey)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(220, 130)
     
-    -- Role display info with colors
+
     local ROLE_INFO = {
         TANK = { name = L["Tank"], color = {0.53, 0.77, 0.84}, coords = {0, 19/64, 22/64, 41/64} },
         HEALER = { name = L["Healer"], color = {0.25, 0.78, 0.25}, coords = {20/64, 39/64, 1/64, 20/64} },
@@ -1830,16 +2071,15 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
     }
     
     local roleItems = {}
-    -- Snapped stride + gap: a raw 30-unit stride is 42.19 device px, so every
-    -- row would sit on a different sub-pixel phase and the error would
-    -- ACCUMULATE down the list (row 3 off by twice row 2). Rows are anchored
-    -- by two corners, so nothing corrects them after the fact.
+
+
+
+
     local ITEM_HEIGHT = SnapLen(parent, 30) or 30
     local ITEM_GAP = SnapLen(parent, 2) or 2
     local draggingItem = nil
     local dragOffsetY = 0
     
-    -- Check if we should show separate melee/ranged
     local function IsSeparateMeleeRanged()
         if separateMeleeRangedKey and dbTable then
             return dbTable[separateMeleeRangedKey]
@@ -1847,7 +2087,6 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         return true
     end
     
-    -- Get the roles to display
     local function GetDisplayRoles()
         if IsSeparateMeleeRanged() then
             return { "TANK", "HEALER", "MELEE", "RANGED" }
@@ -1856,7 +2095,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         end
     end
     
-    -- Get current order from db or use default
+
     local function GetCurrentOrder()
         local displayRoles = GetDisplayRoles()
         if dbTable and dbKey and dbTable[dbKey] then
@@ -1890,7 +2129,6 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         return displayRoles
     end
     
-    -- Save order to db
     local function SaveOrder(newOrder)
         if dbTable and dbKey then
             local saveOrder = {}
@@ -1903,7 +2141,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
                 end
             end
             dbTable[dbKey] = saveOrder
-            -- Track override when editing a profile
+
             if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
                 local copy = {}
                 for i, v in ipairs(saveOrder) do copy[i] = v end
@@ -1913,10 +2151,10 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
                 container:UpdateOverrideIndicators(saveOrder)
             end
             if callback then callback() end
+            RefreshOwnerStates(parent)
         end
     end
     
-    -- Get index from Y position
     local function GetIndexFromY(y)
         local containerTop = container:GetTop()
         if not containerTop then return 1 end
@@ -1926,7 +2164,6 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         return math.max(1, math.min(index, #order))
     end
     
-    -- Update visual positions
     local function UpdateItemPositions()
         local order = GetCurrentOrder()
         local numRoles = #order
@@ -1944,10 +2181,10 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
                 item.posIndex = i
                 item.numText:SetText(i .. ".")
                 if item ~= draggingItem then
-                    -- Anchored to BOTH sides: the container is created at a placeholder
-                    -- width and only stretched to its real one by the settings group's
-                    -- LayoutChildren, so a width captured here would be stale. Deriving it
-                    -- from the anchors keeps the rows correct at every layout.
+
+
+
+
                     item:ClearAllPoints()
                     item:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -((i - 1) * ITEM_HEIGHT))
                     item:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -((i - 1) * ITEM_HEIGHT))
@@ -1956,14 +2193,14 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         end
     end
     
-    -- Create grip texture (3 horizontal lines)
+
     local function CreateGripTexture(parentFrame)
         local grip = CreateFrame("Frame", nil, parentFrame)
         grip:SetSize(12, 16)
         
         local icon = grip:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints(grip)
-        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder")
+        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder.png")
         icon:SetVertexColor(0.5, 0.5, 0.5, 1)
         grip.icon = icon
         
@@ -1974,7 +2211,6 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         return grip
     end
     
-    -- Create a single role item
     local function CreateRoleItem(role)
         local info = ROLE_INFO[role]
         if not info then return nil end
@@ -1987,19 +2223,19 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
             borderColor = { 0.3, 0.3, 0.3, 1 },
         })
         
-        -- Grip texture
+
         local grip = CreateGripTexture(item)
         grip:SetPoint("LEFT", 6, 0)
         item.grip = grip
         
-        -- Priority number
+
         local numText = item:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
         numText:SetPoint("LEFT", grip, "RIGHT", 6, 0)
         numText:SetWidth(18)
         numText:SetJustifyH("LEFT")
         item.numText = numText
         
-        -- Role icon
+
         local icon = item:CreateTexture(nil, "ARTWORK")
         icon:SetSize(16, 16)
         icon:SetPoint("LEFT", numText, "RIGHT", 2, 0)
@@ -2007,7 +2243,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         icon:SetTexCoord(unpack(info.coords))
         item.icon = icon
         
-        -- Role name with color
+
         local text = item:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
         text:SetText(info.name)
@@ -2017,7 +2253,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         item.role = role
         item.posIndex = 1
         
-        -- Mouse handlers for dragging
+
         item:SetScript("OnMouseDown", function(self, button)
             if button == "LeftButton" then
                 draggingItem = self
@@ -2077,7 +2313,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
             self:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -offsetFromTop)
             self:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -offsetFromTop)
             
-            -- Update other items based on where this would drop
+
             local dropIndex = GetIndexFromY(cursorY)
             local order = GetCurrentOrder()
             
@@ -2100,7 +2336,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
             end
         end)
         
-        -- Hover effects
+
         item:SetScript("OnEnter", function(self)
             if not draggingItem then
                 self:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
@@ -2118,20 +2354,26 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
         return item
     end
     
-    -- Create all role items
     for _, role in ipairs({"TANK", "HEALER", "MELEE", "RANGED", "DAMAGER"}) do
         roleItems[role] = CreateRoleItem(role)
     end
     
-    -- Initial layout
+
     UpdateItemPositions()
     
-    -- Refresh function
+
     container.Refresh = function()
         UpdateItemPositions()
     end
-    
-    -- Override indicators for profile editing
+
+
+
+
+
+
+    container.refreshValue = container.Refresh
+
+
     if dbKey and type(dbKey) == "string" and not (dbTable and rawget(dbTable, "_skipOverrideIndicators")) then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -2149,7 +2391,7 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
                 if callback then callback() end
             end
         end
-        AddOrderListOverrideIndicators(container, dbKey, onReset)
+        AddOrderListOverrideIndicators(GUI, container, dbKey, onReset, dbTable)
 
         container:SetScript("OnShow", function()
             UpdateItemPositions()
@@ -2162,15 +2404,15 @@ function GUI:CreateRoleOrderList(parent, dbTable, dbKey, callback, separateMelee
     return container
 end
 
--- ============================================================
--- CLASS ORDER LIST (Drag-Drop) - For class sorting within roles
--- ============================================================
+
+
+
 
 function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
     local container = CreateFrame("Frame", nil, parent)
-    container:SetSize(220, 340)  -- Taller to fit all 13 classes
+    container:SetSize(220, 340)
     
-    -- Class display info with colors (using Blizzard class colors)
+
     local CLASS_INFO = {
         DEATHKNIGHT = { name = L["Death Knight"], color = {0.77, 0.12, 0.23} },
         DEMONHUNTER = { name = L["Demon Hunter"], color = {0.64, 0.19, 0.79} },
@@ -2194,16 +2436,16 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
     }
     
     local classItems = {}
-    -- Snapped; see CreateRoleOrderList.
-    local ITEM_HEIGHT = SnapLen(parent, 24) or 24   -- smaller, to fit all classes
+
+    local ITEM_HEIGHT = SnapLen(parent, 24) or 24
     local ITEM_GAP = SnapLen(parent, 2) or 2
     local draggingItem = nil
     local dragOffsetY = 0
     
-    -- Get current order from db or use default
+
     local function GetCurrentOrder()
         if dbTable and dbKey and dbTable[dbKey] then
-            -- Ensure all classes are present
+
             local order = {}
             local seen = {}
             for _, class in ipairs(dbTable[dbKey]) do
@@ -2212,7 +2454,7 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
                     seen[class] = true
                 end
             end
-            -- Add any missing classes
+
             for _, class in ipairs(ALL_CLASSES) do
                 if not seen[class] then
                     table.insert(order, class)
@@ -2223,11 +2465,10 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         return ALL_CLASSES
     end
     
-    -- Save order to db
     local function SaveOrder(newOrder)
         if dbTable and dbKey then
             dbTable[dbKey] = newOrder
-            -- Track override when editing a profile
+
             if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
                 local copy = {}
                 for i, v in ipairs(newOrder) do copy[i] = v end
@@ -2237,10 +2478,10 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
                 container:UpdateOverrideIndicators(newOrder)
             end
             if callback then callback() end
+            RefreshOwnerStates(parent)
         end
     end
     
-    -- Get index from Y position
     local function GetIndexFromY(y)
         local containerTop = container:GetTop()
         if not containerTop then return 1 end
@@ -2250,7 +2491,6 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         return math.max(1, math.min(index, #order))
     end
     
-    -- Update visual positions
     local function UpdateItemPositions()
         local order = GetCurrentOrder()
         local numClasses = #order
@@ -2268,10 +2508,10 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
                 item.posIndex = i
                 item.numText:SetText(i .. ".")
                 if item ~= draggingItem then
-                    -- Anchored to BOTH sides: the container is created at a placeholder
-                    -- width and only stretched to its real one by the settings group's
-                    -- LayoutChildren, so a width captured here would be stale. Deriving it
-                    -- from the anchors keeps the rows correct at every layout.
+
+
+
+
                     item:ClearAllPoints()
                     item:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -((i - 1) * ITEM_HEIGHT))
                     item:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -((i - 1) * ITEM_HEIGHT))
@@ -2280,14 +2520,14 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         end
     end
     
-    -- Create grip texture (3 horizontal lines)
+
     local function CreateGripTexture(parentFrame)
         local grip = CreateFrame("Frame", nil, parentFrame)
         grip:SetSize(10, 12)
         
         local icon = grip:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints(grip)
-        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder")
+        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder.png")
         icon:SetVertexColor(0.5, 0.5, 0.5, 1)
         grip.icon = icon
         
@@ -2298,7 +2538,6 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         return grip
     end
     
-    -- Create a single class item
     local function CreateClassItem(class)
         local info = CLASS_INFO[class]
         if not info then return nil end
@@ -2311,26 +2550,26 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
             borderColor = { 0.3, 0.3, 0.3, 1 },
         })
         
-        -- Grip texture
+
         local grip = CreateGripTexture(item)
         grip:SetPoint("LEFT", 4, 0)
         item.grip = grip
         
-        -- Priority number
+
         local numText = item:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         numText:SetPoint("LEFT", grip, "RIGHT", 4, 0)
         numText:SetWidth(20)
         numText:SetJustifyH("LEFT")
         item.numText = numText
         
-        -- Class color bar
+
         local colorBar = item:CreateTexture(nil, "ARTWORK")
         colorBar:SetSize(3, ITEM_HEIGHT - 6)
         colorBar:SetPoint("LEFT", numText, "RIGHT", 2, 0)
         colorBar:SetColorTexture(info.color[1], info.color[2], info.color[3], 1)
         item.colorBar = colorBar
         
-        -- Class name with color
+
         local text = item:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
         text:SetPoint("LEFT", colorBar, "RIGHT", 6, 0)
         text:SetText(info.name)
@@ -2340,7 +2579,7 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         item.class = class
         item.posIndex = 1
         
-        -- Mouse handlers for dragging
+
         item:SetScript("OnMouseDown", function(self, button)
             if button == "LeftButton" then
                 draggingItem = self
@@ -2400,7 +2639,7 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
             self:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -offsetFromTop)
             self:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -offsetFromTop)
             
-            -- Update other items based on where this would drop
+
             local dropIndex = GetIndexFromY(cursorY)
             local order = GetCurrentOrder()
             
@@ -2423,7 +2662,7 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
             end
         end)
         
-        -- Hover effects
+
         item:SetScript("OnEnter", function(self)
             if not draggingItem then
                 self:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
@@ -2441,20 +2680,24 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
         return item
     end
     
-    -- Create all class items
     for _, class in ipairs(ALL_CLASSES) do
         classItems[class] = CreateClassItem(class)
     end
     
-    -- Initial layout
+
     UpdateItemPositions()
     
-    -- Refresh function
+
     container.Refresh = function()
         UpdateItemPositions()
     end
-    
-    -- Override indicators for profile editing
+
+
+
+
+    container.refreshValue = container.Refresh
+
+
     if dbKey and type(dbKey) == "string" and not (dbTable and rawget(dbTable, "_skipOverrideIndicators")) then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -2472,7 +2715,7 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
                 if callback then callback() end
             end
         end
-        AddOrderListOverrideIndicators(container, dbKey, onReset)
+        AddOrderListOverrideIndicators(GUI, container, dbKey, onReset, dbTable)
 
         container:SetScript("OnShow", function()
             UpdateItemPositions()
@@ -2485,34 +2728,34 @@ function GUI:CreateClassOrderList(parent, dbTable, dbKey, callback)
     return container
 end
 
--- Raid Group Order List (drag-and-drop)
+
 function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupFirstKey)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(180, 250)
     
-    -- Group colors for visual distinction
+
     local GROUP_COLORS = {
-        [1] = {0.95, 0.40, 0.40},  -- Red
-        [2] = {0.40, 0.95, 0.40},  -- Green
-        [3] = {0.40, 0.60, 0.95},  -- Blue
-        [4] = {0.95, 0.95, 0.40},  -- Yellow
-        [5] = {0.95, 0.40, 0.95},  -- Magenta
-        [6] = {0.40, 0.95, 0.95},  -- Cyan
-        [7] = {0.95, 0.70, 0.40},  -- Orange
-        [8] = {0.70, 0.40, 0.95},  -- Purple
+        [1] = {0.95, 0.40, 0.40},
+        [2] = {0.40, 0.95, 0.40},
+        [3] = {0.40, 0.60, 0.95},
+        [4] = {0.95, 0.95, 0.40},
+        [5] = {0.95, 0.40, 0.95},
+        [6] = {0.40, 0.95, 0.95},
+        [7] = {0.95, 0.70, 0.40},
+        [8] = {0.70, 0.40, 0.95},
     }
     
     local groupItems = {}
-    -- Snapped; see CreateRoleOrderList.
+
     local ITEM_HEIGHT = SnapLen(parent, 28) or 28
     local ITEM_GAP = SnapLen(parent, 2) or 2
     local draggingItem = nil
     local dragOffsetY = 0
     
-    -- Get current order from db or use default
+
     local function GetCurrentOrder()
         if dbTable and dbKey and dbTable[dbKey] then
-            -- Validate and return existing order
+
             local order = {}
             local seen = {}
             for _, groupNum in ipairs(dbTable[dbKey]) do
@@ -2521,7 +2764,7 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
                     seen[groupNum] = true
                 end
             end
-            -- Add any missing groups
+
             for i = 1, 8 do
                 if not seen[i] then
                     table.insert(order, i)
@@ -2532,11 +2775,10 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         return {1, 2, 3, 4, 5, 6, 7, 8}
     end
     
-    -- Save order to db
     local function SaveOrder(newOrder)
         if dbTable and dbKey then
             dbTable[dbKey] = newOrder
-            -- Track override when editing a profile
+
             if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() and dbKey then
                 local copy = {}
                 for i, v in ipairs(newOrder) do copy[i] = v end
@@ -2546,10 +2788,10 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
                 container:UpdateOverrideIndicators(newOrder)
             end
             if callback then callback() end
+            RefreshOwnerStates(parent)
         end
     end
     
-    -- Get index from Y position
     local function GetIndexFromY(y)
         local containerTop = container:GetTop()
         if not containerTop then return 1 end
@@ -2558,7 +2800,6 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         return math.max(1, math.min(index, 8))
     end
     
-    -- Update visual positions
     local function UpdateItemPositions()
         local order = GetCurrentOrder()
         
@@ -2573,10 +2814,10 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
                 item.displayPos = displayPos
                 item.numText:SetText(displayPos .. ".")
                 if item ~= draggingItem then
-                    -- Anchored to BOTH sides: the container is created at a placeholder
-                    -- width and only stretched to its real one by the settings group's
-                    -- LayoutChildren, so a width captured here would be stale. Deriving it
-                    -- from the anchors keeps the rows correct at every layout.
+
+
+
+
                     item:ClearAllPoints()
                     item:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -((displayPos - 1) * ITEM_HEIGHT))
                     item:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -((displayPos - 1) * ITEM_HEIGHT))
@@ -2585,14 +2826,14 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         end
     end
     
-    -- Create grip texture (3 horizontal lines)
+
     local function CreateGripTexture(parentFrame)
         local grip = CreateFrame("Frame", nil, parentFrame)
         grip:SetSize(12, 14)
         
         local icon = grip:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints(grip)
-        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder")
+        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder.png")
         icon:SetVertexColor(0.5, 0.5, 0.5, 1)
         grip.icon = icon
         
@@ -2603,7 +2844,6 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         return grip
     end
     
-    -- Create a single group item
     local function CreateGroupItem(groupNum)
         local color = GROUP_COLORS[groupNum]
         
@@ -2615,26 +2855,26 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
             borderColor = { 0.3, 0.3, 0.3, 1 },
         })
         
-        -- Grip texture
+
         local grip = CreateGripTexture(item)
         grip:SetPoint("LEFT", 6, 0)
         item.grip = grip
         
-        -- Display position number
+
         local numText = item:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
         numText:SetPoint("LEFT", grip, "RIGHT", 6, 0)
         numText:SetWidth(18)
         numText:SetJustifyH("LEFT")
         item.numText = numText
         
-        -- Color swatch
+
         local swatch = item:CreateTexture(nil, "ARTWORK")
         swatch:SetSize(14, 14)
         swatch:SetPoint("LEFT", numText, "RIGHT", 4, 0)
         swatch:SetColorTexture(color[1], color[2], color[3], 1)
         item.swatch = swatch
         
-        -- Group name
+
         local text = item:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         text:SetPoint("LEFT", swatch, "RIGHT", 6, 0)
         text:SetText(string.format(L["Group %d"], groupNum))
@@ -2644,7 +2884,7 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         item.groupNum = groupNum
         item.displayPos = groupNum
         
-        -- Mouse handlers for dragging
+
         item:SetScript("OnMouseDown", function(self, button)
             if button == "LeftButton" then
                 draggingItem = self
@@ -2665,7 +2905,7 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
                 local cursorY = select(2, GUI:CursorPos(self))
                 local newIndex = GetIndexFromY(cursorY)
                 
-                -- Reorder
+
                 local currentOrder = GetCurrentOrder()
                 local oldIndex = self.displayPos
                 
@@ -2704,11 +2944,11 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
             self:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -offsetFromTop)
             self:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -offsetFromTop)
             
-            -- Update other items based on where this would drop
+
             local dropIndex = GetIndexFromY(cursorY)
             local order = GetCurrentOrder()
             
-            -- Build temp order: remove self, insert at drop position
+
             local tempOrder = {}
             for i, g in ipairs(order) do
                 if groupItems[g] ~= self then
@@ -2717,7 +2957,7 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
             end
             table.insert(tempOrder, dropIndex, self.groupNum)
             
-            -- Position all other items according to temp order
+
             for i, g in ipairs(tempOrder) do
                 local otherItem = groupItems[g]
                 if otherItem and otherItem ~= self then
@@ -2746,20 +2986,26 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
         return item
     end
     
-    -- Create all group items
     for i = 1, 8 do
         groupItems[i] = CreateGroupItem(i)
     end
     
-    -- Initial layout
+
     UpdateItemPositions()
     
-    -- Refresh function
+
     container.Refresh = function()
         UpdateItemPositions()
     end
+
+
+
+
+
+
+    container.refreshValue = container.Refresh
     
-    -- Override indicators for profile editing
+
     if dbKey and type(dbKey) == "string" and not (dbTable and rawget(dbTable, "_skipOverrideIndicators")) then
         local function onReset()
             if DF.AutoProfilesUI then
@@ -2777,7 +3023,7 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
                 if callback then callback() end
             end
         end
-        AddOrderListOverrideIndicators(container, dbKey, onReset)
+        AddOrderListOverrideIndicators(GUI, container, dbKey, onReset, dbTable)
 
         container:SetScript("OnShow", function()
             UpdateItemPositions()
@@ -2790,48 +3036,114 @@ function GUI:CreateGroupOrderList(parent, dbTable, dbKey, callback, playerGroupF
     return container
 end
 
--- ============================================================
--- HIGHLIGHT FRAMES ROSTER WIDGET
--- ============================================================
--- Dual-column widget for selecting players to highlight
--- Left: Current group roster
--- Right: Selected players (draggable for reorder)
+
+
+
+
+
+
+
+local ROSTER_ROLE_ICONS = {
+    TANK = "Interface\\AddOns\\DandersFrames\\Media\\DF_Tank",
+    HEALER = "Interface\\AddOns\\DandersFrames\\Media\\DF_Healer",
+    DAMAGER = "Interface\\AddOns\\DandersFrames\\Media\\DF_DPS",
+}
+local ROSTER_ROLE_COLORS = {
+    TANK = {0.35, 0.56, 0.82},
+    HEALER = {0.29, 0.62, 0.29},
+    DAMAGER = {0.70, 0.35, 0.35},
+}
+
+
+local ROSTER_ICON_ARROW = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png"
+local ROSTER_ICON_CHECK = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\check.png"
+local ROSTER_ICON_CLOSE = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png"
+
+
+
+
+
+
+
+
+
+local function RosterSnapshot()
+    local roster = {}
+    local numMembers = GetNumGroupMembers()
+    if numMembers == 0 then
+        local name = UnitName("player")
+        local _, class = UnitClass("player")
+        roster[1] = { name = name, fullName = name .. "-" .. GetRealmName(),
+                      class = class or "WARRIOR", role = "DAMAGER", group = 1 }
+        return roster
+    end
+    local isRaid = IsInRaid()
+    for i = 1, numMembers do
+        local unit = isRaid and ("raid" .. i) or (i == 1 and "player" or "party" .. (i - 1))
+        local name, realm = UnitName(unit)
+        if name then
+
+
+
+
+            if realm == "" then realm = nil end
+            realm = realm or GetRealmName()
+            local _, class = UnitClass(unit)
+            local role = UnitGroupRolesAssigned(unit)
+            if role == "NONE" then role = "DAMAGER" end
+            local group = 1
+            if isRaid then
+                local raidIndex = UnitInRaid(unit)
+                if raidIndex then
+                    local _, _, subgroup = GetRaidRosterInfo(raidIndex)
+                    group = subgroup or 1
+                end
+            end
+            roster[#roster + 1] = { name = name, fullName = name .. "-" .. realm,
+                                    class = class or "WARRIOR", role = role, group = group }
+        end
+    end
+    table.sort(roster, function(a, b)
+        if a.group ~= b.group then return a.group < b.group end
+        local order = { TANK = 1, HEALER = 2, DAMAGER = 3 }
+        local ar, br = order[a.role] or 3, order[b.role] or 3
+        if ar ~= br then return ar < br end
+        return a.name < b.name
+    end)
+    return roster
+end
+GUI.RosterSnapshot = RosterSnapshot
+
+
+
+
+
+
+
 
 function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc, onChangeCallback)
     local container = CreateFrame("Frame", nil, parent)
     container:SetSize(460, 340)
     
-    -- Snapped; see CreateRoleOrderList.
+
     local ITEM_HEIGHT = SnapLen(parent, 26) or 26
     local ITEM_GAP = SnapLen(parent, 2) or 2
-    local COL_WIDTH = 224  -- Wider columns
-    local COL_GAP = 12     -- Smaller gap between columns
+    local COL_WIDTH = 224
+    local COL_GAP = 12
     
-    -- State
+
     local rosterItems = {}
     local highlightItems = {}
     local currentRoster = {}
     local draggingItem = nil
     local dragOffsetY = 0
     
-    -- Custom role icons
-    local ROLE_ICONS = {
-        TANK = "Interface\\AddOns\\DandersFrames\\Media\\DF_Tank",
-        HEALER = "Interface\\AddOns\\DandersFrames\\Media\\DF_Healer",
-        DAMAGER = "Interface\\AddOns\\DandersFrames\\Media\\DF_DPS",
-    }
-    local ROLE_COLORS = {
-        TANK = {0.35, 0.56, 0.82},
-        HEALER = {0.29, 0.62, 0.29},
-        DAMAGER = {0.70, 0.35, 0.35},
-    }
-    
-    -- Icon paths
-    local ICON_ARROW = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right"
-    local ICON_CHECK = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\check"
-    local ICON_CLOSE = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\close"
-    
-    -- ========== LEFT COLUMN: Group Roster ==========
+
+    local ROLE_ICONS, ROLE_COLORS = ROSTER_ROLE_ICONS, ROSTER_ROLE_COLORS
+    local ICON_ARROW, ICON_CHECK, ICON_CLOSE =
+        ROSTER_ICON_ARROW, ROSTER_ICON_CHECK, ROSTER_ICON_CLOSE
+
+
     local leftHeader = container:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     leftHeader:SetPoint("TOPLEFT", 0, 0)
     leftHeader:SetText(L["Group Roster"])
@@ -2855,7 +3167,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
     leftScroll:SetScrollChild(leftContent)
     StyleScrollBar(leftScroll)
 
-    -- ========== RIGHT COLUMN: Pinned Units ==========
+
     local rightHeader = container:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     rightHeader:SetPoint("TOPLEFT", leftBg, "TOPRIGHT", COL_GAP, 18)
     rightHeader:SetText(L["Pinned Units"])
@@ -2879,14 +3191,13 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
     rightScroll:SetScrollChild(rightContent)
     StyleScrollBar(rightScroll)
 
-    -- ========== HELPER FUNCTIONS ==========
+
     
-    -- Get current group roster
     local function GetGroupRoster()
         local roster = {}
         local numMembers = GetNumGroupMembers()
         if numMembers == 0 then
-            -- Solo - just show player
+
             local name = UnitName("player")
             local realm = GetRealmName()
             local _, class = UnitClass("player")
@@ -2907,6 +3218,17 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
             local name, realm = UnitName(unit)
             
             if name then
+
+
+
+
+
+
+
+
+
+
+                if realm == "" then realm = nil end
                 realm = realm or GetRealmName()
                 local fullName = name .. "-" .. realm
                 local _, class = UnitClass(unit)
@@ -2916,15 +3238,15 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
                 if isRaid then
                     local raidIndex = UnitInRaid(unit)
                     if raidIndex then
-                        -- ☠ NO `+ 1`. UnitInRaid already returns an index that feeds
-                        -- GetRaidRosterInfo directly — Blizzard passes it straight through in
-                        -- both CompactUnitFrame (GetUnitFrameRaidRole) and
-                        -- CompactRaidFrameManager. The +1 read the NEXT member's subgroup, so
-                        -- every unit reported its neighbour's group and the last member in the
-                        -- raid got nil and silently fell back to group 1. DF's three other
-                        -- UnitInRaid consumers (TextDesigner/DataSource GetGroupNumber and both
-                        -- Frames/Init sites) already pass it through unmodified; this was the
-                        -- only site that disagreed.
+
+
+
+
+
+
+
+
+
                         local _, _, subgroup = GetRaidRosterInfo(raidIndex)
                         group = subgroup or 1
                     end
@@ -2940,7 +3262,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
             end
         end
         
-        -- Sort by group, then role, then name
+
         table.sort(roster, function(a, b)
             if a.group ~= b.group then return a.group < b.group end
             local roleOrder = { TANK = 1, HEALER = 2, DAMAGER = 3 }
@@ -2953,7 +3275,6 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return roster
     end
     
-    -- Check if player is in highlighted list
     local function IsPlayerHighlighted(fullName)
         local players = getPlayersFunc()
         for _, p in ipairs(players) do
@@ -2962,7 +3283,6 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return false
     end
     
-    -- Check if player is in current group
     local function IsPlayerInGroup(fullName)
         for _, p in ipairs(currentRoster) do
             if p.fullName == fullName or p.name == fullName then
@@ -2972,7 +3292,6 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return false, nil
     end
     
-    -- Add player to highlight list
     local function AddPlayer(fullName)
         local players = getPlayersFunc()
         if not IsPlayerHighlighted(fullName) then
@@ -2982,7 +3301,6 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
     end
     
-    -- Remove player from highlight list
     local function RemovePlayer(fullName)
         local players = getPlayersFunc()
         for i, p in ipairs(players) do
@@ -2995,14 +3313,13 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
     end
     
-    -- Create grip texture
     local function CreateGripTexture(parentFrame)
         local grip = CreateFrame("Frame", nil, parentFrame)
         grip:SetSize(12, 14)
         
         local icon = grip:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints(grip)
-        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder")
+        icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\reorder.png")
         icon:SetVertexColor(0.5, 0.5, 0.5, 1)
         grip.icon = icon
         
@@ -3013,7 +3330,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return grip
     end
     
-    -- Create role icon using custom textures
+
     local function CreateRoleIcon(parentFrame, role)
         local icon = parentFrame:CreateTexture(nil, "ARTWORK")
         icon:SetSize(14, 14)
@@ -3021,24 +3338,24 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return icon
     end
     
-    -- ========== ROSTER ITEM (Left Column) ==========
+
     local function CreateRosterItem(playerData, index)
         local item = CreateFrame("Frame", nil, leftContent, "BackdropTemplate")
         item:SetHeight(ITEM_HEIGHT - ITEM_GAP)
         item:SetPoint("TOPLEFT", 0, -((index - 1) * ITEM_HEIGHT))
         item:SetPoint("TOPRIGHT", 0, -((index - 1) * ITEM_HEIGHT))
-        -- Transparent plate: the hover/selected states tint it, so it needs a fill
-        -- to colour but no outline of its own.
+
+
         CreateElementBackdrop(item, { outline = false, bgColor = { 0, 0, 0, 0 } })
         
         item.playerData = playerData
         
-        -- Role icon
+
         local roleIcon = CreateRoleIcon(item, playerData.role)
         roleIcon:SetPoint("LEFT", 4, 0)
         item.roleIcon = roleIcon
         
-        -- Name (class colored)
+
         local nameText = item:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         nameText:SetPoint("LEFT", roleIcon, "RIGHT", 6, 0)
         nameText:SetPoint("RIGHT", -70, 0)
@@ -3052,24 +3369,24 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
         item.nameText = nameText
         
-        -- Group number
+
         local groupText = item:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
         groupText:SetPoint("RIGHT", -34, 0)
         groupText:SetText("G" .. playerData.group)
         groupText:SetTextColor(0.4, 0.4, 0.4)
         item.groupText = groupText
         
-        -- Add button
+
         local addBtn = CreateFrame("Button", nil, item, "BackdropTemplate")
         addBtn:SetSize(26, 20)
         addBtn:SetPoint("RIGHT", -4, 0)
-        -- UpdateAddButton (called below, and on every state change) owns both
-        -- colours, so this only supplies the chrome.
+
+
         CreateElementBackdrop(addBtn)
 
         local themeColor = GetThemeColor()
         
-        -- Icon for button
+
         addBtn.icon = addBtn:CreateTexture(nil, "OVERLAY")
         addBtn.icon:SetSize(12, 12)
         addBtn.icon:SetPoint("CENTER", 0, 0)
@@ -3122,7 +3439,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return item
     end
     
-    -- ========== HIGHLIGHT ITEM (Right Column - Draggable) ==========
+
     local function CreateHighlightItem(fullName, index, totalCount)
         local item = CreateFrame("Frame", nil, rightContent, "BackdropTemplate")
         item:SetHeight(ITEM_HEIGHT - ITEM_GAP)
@@ -3137,15 +3454,15 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         item.fullName = fullName
         item.index = index
         
-        -- Check if player is in current group
+
         local inGroup, playerData = IsPlayerInGroup(fullName)
         
-        -- Grip handle
+
         local grip = CreateGripTexture(item)
         grip:SetPoint("LEFT", 4, 0)
         item.grip = grip
         
-        -- Position number
+
         local themeColor = GetThemeColor()
         local numText = item:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         numText:SetPoint("LEFT", grip, "RIGHT", 6, 0)
@@ -3155,14 +3472,14 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         numText:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
         item.numText = numText
         
-        -- Role icon
+
         local role = playerData and playerData.role or "DAMAGER"
         local roleIcon = CreateRoleIcon(item, role)
         roleIcon:SetPoint("LEFT", numText, "RIGHT", 4, 0)
         item.roleIcon = roleIcon
         
-        -- Name
-        local displayName = fullName:match("([^%-]+)") or fullName  -- Get name before realm
+
+        local displayName = fullName:match("([^%-]+)") or fullName
         local nameText = item:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         nameText:SetPoint("LEFT", roleIcon, "RIGHT", 6, 0)
         nameText:SetPoint("RIGHT", -34, 0)
@@ -3175,7 +3492,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
                 nameText:SetTextColor(classColor.r, classColor.g, classColor.b)
             end
         else
-            -- Player not in group
+
             nameText:SetText(displayName .. " " .. L["(offline)"])
             nameText:SetTextColor(0.5, 0.5, 0.5)
             item:SetBackdropColor(0.1, 0.1, 0.1, 0.7)
@@ -3184,7 +3501,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
         item.nameText = nameText
         
-        -- Remove button
+
         local removeBtn = CreateFrame("Button", nil, item, "BackdropTemplate")
         removeBtn:SetSize(26, 20)
         removeBtn:SetPoint("RIGHT", -4, 0)
@@ -3193,7 +3510,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
             borderColor = { 0.6, 0.25, 0.25, 0.8 },
         })
         
-        -- X icon for remove button
+
         removeBtn.icon = removeBtn:CreateTexture(nil, "OVERLAY")
         removeBtn.icon:SetSize(12, 12)
         removeBtn.icon:SetPoint("CENTER", 0, 0)
@@ -3217,7 +3534,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         
         item.removeBtn = removeBtn
         
-        -- ========== DRAG HANDLERS ==========
+
         item:SetScript("OnMouseDown", function(self, button)
             if button == "LeftButton" then
                 draggingItem = self
@@ -3243,7 +3560,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
                     
                     local oldIndex = self.index
                     if newIndex ~= oldIndex then
-                        -- Reorder the players array
+
                         local players = getPlayersFunc()
                         local removed = table.remove(players, oldIndex)
                         table.insert(players, newIndex, removed)
@@ -3276,7 +3593,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
             self:SetPoint("TOPLEFT", rightContent, "TOPLEFT", 0, -offsetFromTop)
             self:SetPoint("TOPRIGHT", rightContent, "TOPRIGHT", 0, -offsetFromTop)
             
-            -- Update visual positions of other items
+
             local dropIndex = math.floor(offsetFromTop / ITEM_HEIGHT) + 1
             dropIndex = math.max(1, math.min(dropIndex, totalCount))
             
@@ -3284,12 +3601,12 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
                 if otherItem ~= self then
                     local visualIndex = otherItem.index
                     if self.index < dropIndex then
-                        -- Dragging down
+
                         if otherItem.index > self.index and otherItem.index <= dropIndex then
                             visualIndex = otherItem.index - 1
                         end
                     else
-                        -- Dragging up
+
                         if otherItem.index < self.index and otherItem.index >= dropIndex then
                             visualIndex = otherItem.index + 1
                         end
@@ -3302,7 +3619,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
             end
         end)
         
-        -- Hover effects
+
         item:SetScript("OnEnter", function(self)
             if draggingItem ~= self then
                 self:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
@@ -3324,7 +3641,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         return item
     end
     
-    -- ========== QUICK ADD BUTTONS ==========
+
     local buttonRow = CreateFrame("Frame", nil, container)
     buttonRow:SetSize(460, 28)
     buttonRow:SetPoint("TOPLEFT", leftBg, "BOTTOMLEFT", 0, -8)
@@ -3332,8 +3649,8 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
     local function CreateQuickAddButton(text, role, color, xOffset)
         local btn = CreateFrame("Button", nil, buttonRow, "BackdropTemplate")
         btn:SetPoint("LEFT", xOffset, 0)
-        -- Persistent role colour via the shared tinted variant — the colour IS the
-        -- button's identity, so it stays on at rest and brightens on hover.
+
+
         GUI:StyleButton(btn, {
             width = 68, height = 24,
             tinted = true,
@@ -3361,7 +3678,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
     CreateQuickAddButton("+ " .. L["DPS"], "DAMAGER", ROLE_COLORS.DAMAGER, 144)
     CreateQuickAddButton("+ " .. L["All"], "ALL", {0.6, 0.6, 0.6}, 216)
     
-    -- Clear All button (right side) — persistent red via the tinted variant.
+
     local clearBtn = CreateFrame("Button", nil, buttonRow, "BackdropTemplate")
     clearBtn:SetPoint("RIGHT", 0, 0)
     GUI:StyleButton(clearBtn, {
@@ -3376,7 +3693,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         container:Refresh()
     end)
     
-    -- Remove Offline button (next to Clear All) — persistent gold via tinted.
+
     local removeOfflineBtn = CreateFrame("Button", nil, buttonRow, "BackdropTemplate")
     removeOfflineBtn:SetPoint("RIGHT", clearBtn, "LEFT", -6, 0)
     GUI:StyleButton(removeOfflineBtn, {
@@ -3389,7 +3706,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         local players = getPlayersFunc()
         local newPlayers = {}
         
-        -- Keep only players that are in the current roster
+
         for _, fullName in ipairs(players) do
             local inGroup = false
             for _, p in ipairs(currentRoster) do
@@ -3408,7 +3725,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         container:Refresh()
     end)
 
-    -- ========== MANUAL PLAYER ENTRY ==========
+
     local themeColor = GetThemeColor()
     local manualHeader = container:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     manualHeader:SetPoint("TOPLEFT", buttonRow, "BOTTOMLEFT", 0, -12)
@@ -3436,7 +3753,7 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
     manualInput:SetScript("OnEnterPressed", function(self)
         local text = self:GetText():trim()
         if text ~= "" then
-            -- Add realm if not present
+
             if not text:find("-") then
                 text = text .. "-" .. GetRealmName()
             end
@@ -3466,13 +3783,13 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
     end)
 
-    -- ========== REFRESH FUNCTION ==========
+
     function container:Refresh()
-        -- Get current roster
+
         currentRoster = GetGroupRoster()
         local players = getPlayersFunc()
         
-        -- Clear existing items
+
         for _, item in ipairs(rosterItems) do
             item:Hide()
             item:SetParent(nil)
@@ -3485,25 +3802,25 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
         wipe(highlightItems)
         
-        -- Update counts
+
         leftCount:SetText("(" .. #currentRoster .. ")")
         rightCount:SetText("(" .. #players .. ")")
         
-        -- Build left column (roster)
+
         for i, playerData in ipairs(currentRoster) do
             local item = CreateRosterItem(playerData, i)
             table.insert(rosterItems, item)
         end
         leftContent:SetHeight(math.max(1, #currentRoster * ITEM_HEIGHT))
         
-        -- Build right column (highlighted)
+
         for i, fullName in ipairs(players) do
             local item = CreateHighlightItem(fullName, i, #players)
             table.insert(highlightItems, item)
         end
         rightContent:SetHeight(math.max(1, #players * ITEM_HEIGHT))
         
-        -- Show hint if empty
+
         if #players == 0 then
             if not container.emptyHint then
                 container.emptyHint = rightContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
@@ -3518,20 +3835,247 @@ function GUI:CreateHighlightRosterWidget(parent, getPlayersFunc, setPlayersFunc,
         end
     end
     
-    -- Register for roster updates
+
     container:RegisterEvent("GROUP_ROSTER_UPDATE")
     container:RegisterEvent("PLAYER_ENTERING_WORLD")
     container:SetScript("OnEvent", function(self, event)
         self:Refresh()
     end)
     
-    -- Initial refresh
+
     container:Refresh()
-    
+
     return container
 end
 
--- Gradient Preview Bar
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:CreateCompactRosterWidget(parent, opts)
+    opts = opts or {}
+    local getPlayers = opts.getPlayers or function() return {} end
+    local setPlayers = opts.setPlayers or function() end
+    local onChange   = opts.onChange
+
+    local W = opts.width or (parent:GetWidth() or 230)
+    local ROW_H = SnapLen(parent, 22) or 22
+    local ROWS = opts.rows or 6
+    local LIST_H = ROW_H * ROWS + 8
+
+    local container = CreateFrame("Frame", nil, parent)
+    container:SetSize(W, LIST_H + 30)
+
+    local listBg = CreateFrame("Frame", nil, container, "BackdropTemplate")
+    listBg:SetPoint("TOPLEFT", 0, 0)
+    listBg:SetPoint("TOPRIGHT", 0, 0)
+    listBg:SetHeight(LIST_H)
+    GUI:CreateElementBackdrop(listBg, { bgColor = GUI.Colors.background })
+
+    local scroll = CreateFrame("ScrollFrame", nil, listBg, "ScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -22, 4)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(W - 30, 1)
+    scroll:SetScrollChild(content)
+    StyleScrollBar(scroll)
+
+    local rows = {}
+
+    local function IsChosen(fullName)
+        for _, p in ipairs(getPlayers()) do
+            if p == fullName then return true end
+        end
+        return false
+    end
+
+
+
+
+    local function Toggle(fullName)
+        local out, found = {}, false
+        for _, p in ipairs(getPlayers()) do
+            if p == fullName then found = true else out[#out + 1] = p end
+        end
+        if not found then out[#out + 1] = fullName end
+        setPlayers(out)
+        if onChange then onChange() end
+        container:Refresh()
+    end
+
+
+    local function BuildRow(data, index)
+        local row = CreateFrame("Frame", nil, content, "BackdropTemplate")
+        row:SetHeight(ROW_H - 2)
+        row:SetPoint("TOPLEFT", 0, -((index - 1) * ROW_H))
+        row:SetPoint("TOPRIGHT", 0, -((index - 1) * ROW_H))
+        GUI:CreateElementBackdrop(row, { outline = false, bgColor = { 0, 0, 0, 0 } })
+
+        local x = 4
+        if not data.absent then
+            local icon = row:CreateTexture(nil, "OVERLAY")
+            icon:SetSize(14, 14)
+            icon:SetPoint("LEFT", 4, 0)
+            icon:SetTexture(ROSTER_ROLE_ICONS[data.role] or ROSTER_ROLE_ICONS.DAMAGER)
+            local rc = ROSTER_ROLE_COLORS[data.role]
+            if rc then icon:SetVertexColor(rc[1], rc[2], rc[3]) end
+            row.icon = icon
+            x = 22
+        end
+
+        local nameText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
+        nameText:SetPoint("LEFT", x, 0)
+        nameText:SetPoint("RIGHT", -26, 0)
+        nameText:SetJustifyH("LEFT")
+        nameText:SetMaxLines(1)
+
+
+
+
+        nameText:SetText(data.name or data.fullName)
+        local cc = (not data.absent) and DF:GetClassColor(data.class) or nil
+        if cc then nameText:SetTextColor(cc.r, cc.g, cc.b)
+        else nameText:SetTextColor(0.62, 0.62, 0.62) end
+
+        local chosen = IsChosen(data.fullName)
+        local btn = CreateFrame("Button", nil, row, "BackdropTemplate")
+        btn:SetSize(20, 18)
+        btn:SetPoint("RIGHT", -2, 0)
+        GUI:CreateElementBackdrop(btn)
+        btn.icon = btn:CreateTexture(nil, "OVERLAY")
+        btn.icon:SetSize(11, 11)
+        btn.icon:SetPoint("CENTER", 0, 0)
+
+        local tc = GetThemeColor()
+        local function Paint()
+            chosen = IsChosen(data.fullName)
+            if chosen then
+                btn:SetBackdropColor(tc.r * 0.25, tc.g * 0.25, tc.b * 0.25, 0.9)
+                btn:SetBackdropBorderColor(tc.r * 0.6, tc.g * 0.6, tc.b * 0.6, 0.9)
+                btn.icon:SetTexture(ROSTER_ICON_CHECK)
+                btn.icon:SetVertexColor(tc.r, tc.g, tc.b)
+                row:SetBackdropColor(tc.r * 0.12, tc.g * 0.12, tc.b * 0.12, 0.5)
+                nameText:SetAlpha(1)
+                if row.icon then row.icon:SetAlpha(1) end
+            else
+                btn:SetBackdropColor(0.15, 0.15, 0.15, 0.8)
+                btn:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.6)
+                btn.icon:SetTexture(ROSTER_ICON_ARROW)
+                btn.icon:SetVertexColor(0.5, 0.5, 0.5)
+                row:SetBackdropColor(0, 0, 0, 0)
+                nameText:SetAlpha(data.absent and 0.55 or 0.85)
+                if row.icon then row.icon:SetAlpha(0.85) end
+            end
+        end
+        Paint()
+
+        btn:SetScript("OnClick", function() Toggle(data.fullName) end)
+        btn:SetScript("OnEnter", function(self)
+            self:SetBackdropBorderColor(tc.r, tc.g, tc.b, 1)
+
+            GUI:ShowTooltip(self, {
+                title = data.fullName,
+                lines = { chosen and L["Click to stop watching this player."]
+                                 or L["Click to watch this player."] },
+            })
+        end)
+        btn:SetScript("OnLeave", function() Paint(); GUI:HideTooltip() end)
+
+        row.Paint = Paint
+        return row
+    end
+
+
+
+
+
+
+    local input = CreateFrame("EditBox", nil, container, "BackdropTemplate")
+    input:SetPoint("TOPLEFT", listBg, "BOTTOMLEFT", 0, -6)
+    input:SetPoint("RIGHT", container, "RIGHT", -48, 0)
+    input:SetHeight(22)
+    GUI:StyleEditBox(input, { skipFont = true })
+    input:SetFontObject(DFFontHighlight)
+    input:SetTextInsets(6, 6, 0, 0)
+    input:SetAutoFocus(false)
+    input:SetMaxLetters(50)
+
+    local function Commit()
+        local text = input:GetText()
+        text = text and text:trim() or ""
+        if text ~= "" then
+            if not text:find("-") then text = text .. "-" .. GetRealmName() end
+            if not IsChosen(text) then Toggle(text) else container:Refresh() end
+            input:SetText("")
+        end
+        input:ClearFocus()
+    end
+    input:SetScript("OnEnterPressed", Commit)
+    input:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+
+    local addBtn = CreateFrame("Button", nil, container, "BackdropTemplate")
+    addBtn:SetPoint("LEFT", input, "RIGHT", 4, 0)
+    GUI:StyleButton(addBtn, { width = 42, height = 22, tinted = true, text = L["Add"] })
+    addBtn:SetScript("OnClick", Commit)
+
+    function container:Refresh()
+        for _, r in ipairs(rows) do r:Hide(); r:SetParent(nil) end
+        wipe(rows)
+
+        local roster = RosterSnapshot()
+        local inGroup = {}
+        for _, e in ipairs(roster) do inGroup[e.fullName] = true end
+
+        local list = {}
+
+        for _, p in ipairs(getPlayers()) do
+            if not inGroup[p] then list[#list + 1] = { fullName = p, absent = true } end
+        end
+        for _, e in ipairs(roster) do list[#list + 1] = e end
+
+        for i, data in ipairs(list) do rows[i] = BuildRow(data, i) end
+        content:SetHeight(math.max(#list * ROW_H, 1))
+    end
+
+    container:SetScript("OnShow", function(self) self:Refresh() end)
+    container:Refresh()
+    return container
+end
+
+
 function GUI:CreateGradientBar(parent, width, height, db, prefix)
     prefix = prefix or "healthColor"
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -3555,46 +4099,38 @@ function GUI:CreateGradientBar(parent, width, height, db, prefix)
         
         for _, tex in ipairs(f.TexPool) do tex:Hide() end
         
-        -- ☠ THE RAMP IS BUILT IN ONE PLACE, AND THIS IS NOT IT. This function used to
-        -- hold a THIRD copy of the point-array build -- its own GetStageColor, its own
-        -- weight expansion -- alongside the two in Frames/Colors.lua. When the health
-        -- gradient moved to a stop list those two were converged and this one was
-        -- missed, so the strip kept painting the legacy Low/Medium/High stages: editing
-        -- a stop's colour changed the frames and did nothing to the preview above them.
-        -- A preview that disagrees with what it previews is worse than no preview.
-        --
-        -- DF.BuildColorStops is the shared builder. It answers for BOTH shapes (stop
-        -- list, or the legacy stages for a profile the migration has not reached), so
-        -- this reads whatever the renderer would read, by construction.
-        -- ⚠ THE PLAYER'S CLASS, NOT nil. A stop with useClass set resolves against the
-        -- unit's class at render time; passing nil makes BuildColorStops ignore the flag
-        -- and fall back to the stored colour, so the strip would show one thing and the
-        -- frames another the moment class colouring was switched on. Sampling the
-        -- player's own class is the preview differing in DATA, which is allowed -- it
-        -- shows what a frame for someone of your class would look like.
+
+
+
+
+
+
+
+
+
+
         local _, previewClass = UnitClass("player")
         local stops = DF.BuildColorStops and DF.BuildColorStops(db, prefix, previewClass)
         if not stops or #stops < 2 then return end
 
-        -- ⚠ MEASURED, SO IT MUST BE RE-MEASURED. Everything below is laid out in
-        -- absolute pixels off this width, which is why OnSizeChanged has to re-run the
-        -- whole function -- see the note at the bottom.
-        --
-        -- Defensive: a width at or under 4 would give a zero or negative segment width,
-        -- laying segments out backwards over each other. Bail; the next pass repaints.
+
+
+
+
+
+
         local usable = (f:GetWidth() or 0) - 4
         if usable <= 0 then return end
 
-        -- ⚠ SEGMENTS ARE PLACED BY THRESHOLD, NOT BY EQUAL SHARE. The old loop gave every
-        -- segment `usable / numSegments`, which was only right because weights produced
-        -- evenly spaced points. Stops carry their own positions, so a 0/50/90 ramp has a
-        -- wide band and a narrow one -- dividing equally would draw a plausible gradient
-        -- that simply is not the one being rendered on the frames.
+
+
+
+
         for i = 1, #stops - 1 do
             local s1, s2 = stops[i], stops[i + 1]
             local x0 = 2 + s1.pos * usable
             local segWidth = (s2.pos - s1.pos) * usable
-            if segWidth < 1 then segWidth = 1 end   -- two stops a percent apart still draw
+            if segWidth < 1 then segWidth = 1 end
 
             local tex = f.TexPool[i]
             if not tex then
@@ -3615,35 +4151,35 @@ function GUI:CreateGradientBar(parent, width, height, db, prefix)
         end
     end
     
-    -- ☠ ON RESIZE TOO, NOT JUST ON SHOW. This is a layoutCol = "both" widget, so the
-    -- page layout calls SetWidth on it on every relayout -- and dragging the settings
-    -- window edge relayouts continuously. UpdatePreview paints its segments at ABSOLUTE
-    -- pixel offsets and sizes derived from GetWidth at the moment it runs, so with only
-    -- an OnShow binding the frame took its new width while the segments kept the old
-    -- one: the gradient filled part of the bar, and the stale segments sat at stale
-    -- offsets, spilling past the frame's edge (textures are not clipped) as the window
-    -- shrank. Both halves of "the fill goes half and it jumps around".
-    --
-    -- Safe against the SetHeight -> OnSizeChanged -> relayout cascade this file warns
-    -- about elsewhere: UpdatePreview only ever sizes TEXTURES, never the frame, and a
-    -- texture resize does not fire its parent's OnSizeChanged.
+
+
+
+
+
+
+
+
+
+
+
+
     f:SetScript("OnShow", f.UpdatePreview)
     f:SetScript("OnSizeChanged", f.UpdatePreview)
     f.UpdatePreview()
     return f
 end
 
--- ☠ (Removed) four full section banners heading NO CODE: SELECTABLE LIST WIDGET,
--- SEARCHABLE DROPDOWN WIDGET, KEY-VALUE EDITOR WIDGET and BRANCH EDITOR WIDGET.
--- There is no CreateSelectableList, CreateSearchableDropdown, CreateKeyValueEditor or
--- CreateBranchEditor anywhere in the repo -- three of the four described the Wizard
--- Builder, which is gone (WizardBuilder.lua is deleted; see the notes in GUI.lua and
--- Popup.lua). Four banners in a row with nothing between them read as "these widgets
--- are somewhere in this file", which costs a search every time.
 
--- =========================================================================
--- MAIN GUI CREATION
--- =========================================================================
+
+
+
+
+
+
+
+
+
+
 
 function DF:ToggleGUI()
     if DF.GUIFrame and DF.GUIFrame:IsShown() then
@@ -3653,9 +4189,9 @@ function DF:ToggleGUI()
             DF:CreateGUI()
         end
         
-        -- Auto-detect mode based on current group status
-        -- ARENA FIX: Arena returns IsInRaid()=true but uses party-style layout/settings.
-        -- Check for arena first so the settings UI shows party settings, not raid.
+
+
+
         if DF.IsInArena and DF:IsInArena() then
             GUI.SelectedMode = "party"
         elseif IsInRaid() then
@@ -3663,32 +4199,40 @@ function DF:ToggleGUI()
         else
             GUI.SelectedMode = "party"
         end
+
+        GUI:SetAccent(GUI.CurrentAccent())
         
-        -- Update theme colors to match selected mode
         if GUI.UpdateThemeColors then
             GUI.UpdateThemeColors()
         end
         
-        -- Show correct content for the selected mode
         if GUI.ShowNormalContent then
             GUI:ShowNormalContent()
         end
         
-        -- Refresh editing UI state (re-enables tabs that were disabled when closed during editing)
+
         local AutoProfilesUI = DF.AutoProfilesUI
         if AutoProfilesUI and AutoProfilesUI.RefreshEditingUI then
             AutoProfilesUI:RefreshEditingUI()
         end
 
-        -- Refresh override stars (shows if a runtime profile is active)
+
         if AutoProfilesUI and AutoProfilesUI.RefreshTabOverrideStars then
             AutoProfilesUI:RefreshTabOverrideStars()
         end
         
         DF.GUIFrame:Show()
-        GUI:RefreshCurrentPage()
 
-        -- Auto-show changelog on first open after update
+
+
+
+        if GUI.RefreshCurrentPageCached then
+            GUI.RefreshCurrentPageCached()
+        else
+            GUI:RefreshCurrentPage()
+        end
+
+
         if DandersFramesDB_v2 and DandersFramesDB_v2.lastSeenVersion ~= DF.VERSION then
             DandersFramesDB_v2.lastSeenVersion = DF.VERSION
             if GUI.ShowChangelog then GUI:ShowChangelog() end
@@ -3697,26 +4241,26 @@ function DF:ToggleGUI()
 end
 
 
--- ============================================================
--- DURATION FORMAT: dropdown + live example line
--- ============================================================
--- One helper for all seven Duration Format dropdowns (buff/debuff/defensive rows, AD
--- indicator/square/group cards, AD bar), because the example only earns its place if it
--- appears on every one of them — a format list explained in some places and not others
--- is worse than one explained nowhere.
---
--- ★ WHY A LINE UNDER THE CONTROL, not examples in the labels or a per-row tooltip:
---   * A label example can only show ONE duration, and what people get wrong is the
---     ROLL-UP — "Standard (45)" says nothing about what happens past a minute. Three
---     samples is the minimum that explains the difference, and that is far too wide for
---     a dropdown row (and would sit in the closed control forever).
---   * CreateDropdown has no per-row tooltip support, so that route means changing a
---     widget every page depends on, for something you would then have to hover row by
---     row to compare.
---
--- Gap between the "Duration Format" caption and the example sharing its line. Wide
--- enough to clear the override-changed indicator, which AddOverrideIndicators pins just
--- past the caption.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local DURFMT_EXAMPLE_GAP = 16
 
 function GUI:CreateDurationFormatControls(parent, group, options, dbTable, dbKey, callback, opts)
@@ -3733,36 +4277,942 @@ function GUI:CreateDurationFormatControls(parent, group, options, dbTable, dbKey
 
     local dd = GUI:CreateDropdown(parent, L["Duration Format"], options,
         dbTable, dbKey, function(...)
-            -- Example first: the caller's callback may rebuild the page, and on some
-            -- surfaces that discards this widget before we would have refreshed it.
+
+
             RefreshExample()
             if callback then callback(...) end
         end, opts.customGet, opts.customSet)
 
-    -- ☠ THE EXAMPLE SHARES THE CAPTION'S LINE, right-aligned against the control's right
-    -- edge. It was tried twice BELOW the opener — first as its own group row, then pinned
-    -- tight underneath — and read as "a bit lost" both times (Krathe). Distance was never
-    -- the problem: "45s · 3m · 63m" on its own is a fragment with no grammar, so wherever
-    -- it sat the eye had nothing to attach it to. Pairing it with the caption gives it the
-    -- one thing it lacked — caption-left / value-right is a settings idiom people already
-    -- read — and it costs NO extra height, because the caption row is already there.
-    --
-    -- It also stays one widget with the dropdown, so hideOn and disableOn cover it for
-    -- free; as a sibling row hideOn had to be duplicated by hand and disableOn could not
-    -- work at all (the group gate calls SetEnabled, which a FontString/label lacks).
+
+
+
+
+
+
+
+
+
+
+
     example = dd:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     example:SetPoint("TOPRIGHT", dd, "TOPRIGHT", 0, 0)
     example:SetPoint("LEFT", dd.label, "RIGHT", DURFMT_EXAMPLE_GAP, 0)
     example:SetJustifyH("RIGHT")
-    -- No wrap: the two horizontal anchors bound the width, so a narrow column clips the
-    -- example quietly instead of wrapping it into the opener below.
+
+
     example:SetWordWrap(false)
     example:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 1)
     RefreshExample()
 
     group:AddWidget(dd)
 
+
+
+
+
+
+
+    local ddRefreshValue = dd.refreshValue
+    dd.refreshValue = function()
+        if ddRefreshValue then ddRefreshValue() end
+        RefreshExample()
+    end
+
     dd.dfExampleText = example
     dd.dfRefreshExample = RefreshExample
     return dd
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+GUI.SectionKindByKey = {
+
+    frame_size              = "size",
+    frame_border            = "border",
+    frame_bordershadow      = "border",
+    frame_layoutdirection   = "layout",
+    frame_raidmode          = "layout",
+    frame_grouplayout       = "layout",
+    frame_flatgrid          = "layout",
+    frame_groupvisibility   = "visibility",
+    frame_grouporder        = "order",
+    frame_fade              = "visibility",
+
+    visibility_solo         = "visibility",
+    visibility_framedisplay = "visibility",
+    tooltips_frame          = "tooltips",
+    tooltips_binding        = "tooltips",
+    tooltips_buff           = "tooltips",
+    tooltips_debuff         = "tooltips",
+    tooltips_defensive      = "tooltips",
+    tooltips_auradesigner   = "tooltips",
+    tooltips_resurrection   = "tooltips",
+    general_panelappearance = "appearance",
+    pets_layoutmode         = "layout",
+    pets_size               = "size",
+    pets_appearance         = "appearance",
+    pets_border             = "border",
+    pets_position           = "position",
+    pets_nametext           = "text",
+    pets_healthtext         = "text",
+
+    buffs_visibility        = "visibility",
+    buffs_filters           = "filters",
+    buffs_order             = "order",
+    buffs_appearance        = "appearance",
+    buffs_layout            = "layout",
+    buffs_position          = "position",
+    buffs_border            = "border",
+    buffs_duration          = "text",
+    buffs_stack             = "text",
+    buffs_caster            = "text",
+    buffs_durationbar       = "timer",
+    buffs_pandemic          = "effects",
+
+    debuffs_visibility      = "visibility",
+    debuffs_filters         = "filters",
+    debuffs_blacklist       = "filters",
+    debuffs_order           = "order",
+    debuffs_appearance      = "appearance",
+    debuffs_layout          = "layout",
+    debuffs_position        = "position",
+    debuffs_border          = "border",
+    debuffs_duration        = "text",
+    debuffs_stack           = "text",
+    debuffs_dispeltext      = "text",
+    debuffs_caster          = "text",
+    debuffs_durationbar     = "timer",
+
+    missingbuffs_appearance = "appearance",
+    missingbuffs_position   = "position",
+    missingbuffs_border     = "border",
+    missingbuffs_buffs      = "filters",
+
+    defensiveicon_filters     = "filters",
+    defensiveicon_layout      = "layout",
+    defensiveicon_appearance  = "appearance",
+    defensiveicon_position    = "position",
+    defensiveicon_border      = "border",
+    defensiveicon_duration    = "text",
+    defensiveicon_stack       = "text",
+    defensiveicon_durationbar = "timer",
+
+    targetedlist_layout         = "layout",
+    targetedlist_barstyle       = "appearance",
+    targetedlist_barcolor       = "colours",
+    targetedlist_border         = "border",
+    targetedlist_timing         = "timer",
+    targetedlist_showtext       = "text",
+    targetedlist_font           = "text",
+    targetedlist_spellnamepos   = "position",
+    targetedlist_targetnamepos  = "position",
+    targetedlist_durationpos    = "position",
+    targetedlist_interruptpos   = "position",
+
+    personaltargeted_size            = "size",
+    personaltargeted_content         = "filters",
+    personaltargeted_border          = "border",
+    personaltargeted_duration        = "text",
+    personaltargeted_highlight       = "effects",
+    personaltargeted_highlightshadow = "effects",
+    personaltargeted_highlightanim   = "effects",
+    personaltargeted_interrupt       = "interrupt",
+
+    sorting_unitframes      = "order",
+    sorting_rolepriority    = "order",
+    sorting_classpriority   = "order",
+    sorting_framesort       = "order",
+    colors_class            = "colours",
+    colors_role             = "colours",
+    colors_dispel           = "colours",
+    colors_bytime           = "colours",
+    health_color            = "colours",
+    health_texture          = "appearance",
+    health_background       = "appearance",
+    health_missing          = "missinghealth",
+    absorbs_healabsorb      = "healabsorb",
+    resource_classfilter    = "filters",
+    resource_size           = "size",
+    resource_position       = "position",
+    resource_appearance     = "appearance",
+    resource_background     = "appearance",
+    resource_border         = "border",
+    resource_colors         = "colours",
+    healpred_floating       = "position",
+    healpred_anchor         = "position",
+
+    fonts_global            = "text",
+    fonts_shadow            = "text",
+    grouplabels_format      = "text",
+    grouplabels_font        = "text",
+    grouplabels_position    = "position",
+    pinned_layout           = "layout",
+    pinned_framestyle       = "size",
+    pinned_autopopulate     = "autopopulate",
+
+    icons_text              = "text",
+    highlights_selection    = "effects",
+    highlights_hover        = "effects",
+    highlights_aggro        = "effects",
+    highlights_threat       = "colours",
+    dispel_border           = "border",
+    dispel_gradient         = "colours",
+
+    general_language        = "language",
+    general_notifications   = "notifications",
+    general_blizzard        = "visibility",
+    general_minimap         = "minimap",
+    general_framemodes      = "framemodes",
+
+
+    general_rendering       = "rendering",
+
+    frame_permanentmover    = "position",
+    pets_healthbar          = "health",
+    fading_health           = "health",
+    fading_elements         = "alpha",
+    fading_range            = "range",
+    fading_dead             = "dead",
+
+    integrations_colorpicker = "colorpicker",
+    absorbs_shield          = "shield",
+
+    debuffs_important       = "important",
+
+    resource_settings         = "settings",
+    healpred_settings         = "settings",
+    pinned_settings           = "settings",
+    missingbuffs_settings     = "settings",
+    defensiveicon_settings    = "settings",
+    targetedlist_settings     = "settings",
+    personaltargeted_settings = "settings",
+    dispel_settings           = "settings",
+    pets_settings             = "settings",
+    health_reduced            = "settings",
+    grouplabels_settings      = "settings",
+}
+
+
+
+
+
+
+
+
+
+
+
+local SECTION_TWO_TRACK_MIN = 2 * 160 + (GUI.SettingsBox and GUI.SettingsBox.innerGap or 10)
+
+
+GUI.SectionTwoTrackMin = SECTION_TWO_TRACK_MIN
+
+
+
+
+
+
+
+local function StampFullRows(band)
+    for _, entry in ipairs(band.groupChildren or {}) do
+        local w = entry.widget
+        if w and rawget(w, "refreshValue") == nil and rawget(w, "fullRow") == nil then
+            w.fullRow = true
+        end
+    end
+end
+
+
+
+
+
+
+
+
+local function CentreShortSlots(group)
+    local rows = {}
+    for _, entry in ipairs(group.groupChildren or {}) do
+        local w = entry.widget
+        if w and w:IsShown() and not rawget(w, "fullRow") then
+            local _, _, _, _, y = w:GetPoint(1)
+            if y then
+                local r = rows[y]
+                if not r then r = { h = 0 }; rows[y] = r end
+                r[#r + 1] = entry
+                if (entry.height or 0) > r.h then r.h = entry.height or 0 end
+            end
+        end
+    end
+    for y, r in pairs(rows) do
+        if #r > 1 then
+            for _, entry in ipairs(r) do
+                local dy = math.floor((r.h - (entry.height or 0)) / 2)
+                if dy > 0 then
+                    local w = entry.widget
+                    local p, rel, rp, x = w:GetPoint(1)
+                    w:ClearAllPoints()
+                    w:SetPoint(p, rel, rp, x, SnapLen(w, y - dy) or (y - dy))
+                end
+            end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function WidestPairedRow(group)
+    local widest = 0
+    for _, entry in ipairs(group.groupChildren or {}) do
+        local w = entry.widget
+        local natural = w and rawget(w, "NaturalWidth")
+        if natural and not rawget(w, "fullRow") then
+            local n = natural(w) or 0
+            if n > widest then widest = n end
+        end
+    end
+    return widest
+end
+
+local function WireTwoTrack(band)
+    band.dfTwoTrack = true
+    local layout = band.LayoutChildren
+    local gap = GUI.SettingsBox and GUI.SettingsBox.innerGap or 10
+    band.LayoutChildren = function(self)
+        local inner = (self:GetWidth() or 0) - 2 * (self.padding or 0)
+        local fits = inner >= SECTION_TWO_TRACK_MIN
+            and (inner - gap) / 2 >= WidestPairedRow(self)
+        self.innerColumns = fits and 2 or nil
+        local h = layout(self)
+        if self.innerColumns then CentreShortSlots(self) end
+        return h
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function near(a, b) return a and b and math.abs(a - b) < 0.01 end
+local function QuietLabel(fs)
+    if not fs or rawget(fs, "_dfQuiet") then return end
+    fs._dfQuiet = true
+    local set = fs.SetTextColor
+    fs.SetTextColor = function(self, r, g, b, a)
+        if near(r, C_TEXT.r) and near(g, C_TEXT.g) and near(b, C_TEXT.b) then
+            return set(self, C_TEXT_CAPTION.r, C_TEXT_CAPTION.g, C_TEXT_CAPTION.b, a or 1)
+        end
+        return set(self, r, g, b, a or 1)
+    end
+    fs:SetTextColor(fs:GetTextColor())
+end
+
+
+
+
+
+local function firstString(frame)
+    if not frame or not frame.GetRegions then return nil end
+    for _, r in ipairs({ frame:GetRegions() }) do
+        if r.GetObjectType and r:GetObjectType() == "FontString" then return r end
+    end
+    return nil
+end
+local function CaptionOf(w)
+    local fs = rawget(w, "label")
+    if fs and fs.GetObjectType and fs:GetObjectType() == "FontString" then return fs end
+    if rawget(w, "rowKind") == "colorpicker" and w.GetChildren then
+        return firstString((w:GetChildren()))
+    end
+    return firstString(w)
+end
+local function QuietLabels(band)
+    for _, entry in ipairs(band.groupChildren or {}) do
+        local w = entry.widget
+        if w and rawget(w, "refreshValue") ~= nil and rawget(w, "rowKind") ~= "checkbox" then
+            QuietLabel(CaptionOf(w))
+        end
+    end
+end
+
+
+
+GUI.WireTwoTrack  = WireTwoTrack
+GUI.StampFullRows = StampFullRows
+GUI.QuietLabels   = QuietLabels
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function GUI:CreatePopoutPageTools(page)
+    if not page then return nil end
+
+
+
+
+
+
+
+
+
+
+    if GUI.CloseAllPopoutRows then GUI:CloseAllPopoutRows("rebuild") end
+
+
+
+
+
+    if page._popoutHolders then
+        local trash = GUI._trashFrame
+        for _, holder in ipairs(page._popoutHolders) do
+            holder:Hide()
+            holder:ClearAllPoints()
+            if trash then holder:SetParent(trash) end
+        end
+    end
+    page._popoutHolders = {}
+
+    local POPOUT_W = GUI.PopoutContentWidth or 260
+
+
+
+
+
+
+    local mounted = {}
+
+
+
+
+    local function ReflowPane(st, values)
+        local g = st.group
+        if not g then return end
+        g:LayoutChildren()
+        g:RefreshChildStates()
+
+
+
+
+
+
+
+
+
+        if values and g.RefreshChildValues then g:RefreshChildValues() end
+        if st.pane then st.pane:SetHeight(math.max(g:GetHeight() or 1, 1)) end
+
+
+        local po = st.po
+        if po and not po.closed and po.SyncRowPaneHeight then po:SyncRowPaneHeight() end
+    end
+
+
+
+    local function ReflowMounted(values)
+        for _, st in ipairs(mounted) do
+            if not (st.po and st.po.closed) then ReflowPane(st, values) end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function PopoutContent(buildInto, innerColumns)
+        local function fresh()
+            local st = {}
+            local holder = CreateFrame("Frame", nil, page.child)
+            st.holder = holder
+            holder:SetSize(POPOUT_W, 1)
+            holder:Hide()
+            page._popoutHolders[#page._popoutHolders + 1] = holder
+
+
+
+
+            st.group = GUI:CreateSettingsGroup(holder, POPOUT_W,
+                                               { chromeless = true, padding = 0,
+                                                 innerColumns = innerColumns })
+            st.group:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+
+
+
+            local reflow = function()
+                ReflowPane(st)
+                page:RefreshStates()
+            end
+
+
+
+
+
+
+
+
+
+
+
+
+            holder.RefreshStates = reflow
+
+            buildInto(st.group, holder, reflow)
+            return st
+        end
+
+        local pending = fresh()
+
+
+        local eager = pending
+
+
+
+        return function(po, pane)
+            local st = pending or fresh()
+            pending = nil
+            st.po, st.pane = po, pane
+            mounted[#mounted + 1] = st
+            st.group:SetParent(pane)
+            st.group:ClearAllPoints()
+            st.group:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+            st.group:SetWidth(POPOUT_W)
+
+
+
+
+
+
+
+
+
+
+
+            pane.dfReflowPane = function() ReflowPane(st) end
+            st.group:Show()
+            ReflowPane(st)
+        end, eager.group
+    end
+
+
+
+
+    local function RowDB() return DF.db and DF.db[GUI.SelectedMode] end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function BandWidth(col)
+        local full = math.max(
+            GUI.PageUsableWidth(GUI.PageChildWidth(
+                GUI.contentFrame and GUI.contentFrame:GetWidth() or 0)),
+            GUI.SettingsBox.group)
+        if col and GUI.UsesTwoColumns and GUI.UsesTwoColumns() then
+            return GUI.ColumnWidth()
+        end
+        return full
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local sections = {}
+    local function RegisterSection(section)
+        if section then sections[#sections + 1] = section end
+        return section
+    end
+
+
+
+
+
+    local function eachVisibleSection(fn)
+        local n = 0
+        for _, s in ipairs(sections) do
+            if s and s:IsShown() and s.SetExpanded then
+                n = n + 1
+                fn(s)
+            end
+        end
+        return n
+    end
+
+    local function SectionControls(parent)
+        local strip = CreateFrame("Frame", nil, parent)
+        strip:SetHeight(22)
+
+        local function ApplyAll(want)
+            local moved = false
+            eachVisibleSection(function(s)
+                if s:SetExpanded(want) then moved = true end
+            end)
+
+
+
+
+            if moved and page.RefreshStates then page:RefreshStates() end
+        end
+
+
+
+
+
+
+
+        local function mk(text, want, icon)
+            local b = CreateFrame("Button", nil, strip, "BackdropTemplate")
+            b:SetSize(102, 20)
+            GUI:StyleButton(b, {
+                ghost = true, text = text, font = "DFFontHighlightSmall",
+                icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\" .. icon .. ".png", size = 12 },
+            })
+            b:SetScript("OnClick", function() ApplyAll(want) end)
+            return b
+        end
+        local expandBtn   = mk(L["Expand All"], true, "expand_content")
+        local collapseBtn = mk(L["Collapse All"], false, "collapse_content")
+
+
+
+
+
+
+        expandBtn:SetPoint("LEFT", strip, "LEFT", 0, 0)
+        collapseBtn:SetPoint("LEFT", expandBtn, "RIGHT", 6, 0)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local tips = {}
+        strip.AdoptTip = function(banner)
+            local chip = banner and banner.tipChip
+            if not chip then return end
+            local prev = tips[#tips]
+            chip:SetParent(strip)
+            chip:ClearAllPoints()
+            chip:SetPoint("LEFT", prev and prev.chip or collapseBtn, "RIGHT", 6, 0)
+            banner._chipAway = true
+            local own = banner.hideOn
+            banner.hideOn = function(d) return banner._folded or (own and own(d)) or false end
+            banner.onFoldChanged = function()
+                if page.RefreshStates then page:RefreshStates() end
+            end
+            tips[#tips + 1] = { banner = banner, chip = chip, own = own }
+        end
+
+        strip.refreshContent = function(_, d)
+            local shut, open = 0, 0
+            local n = eachVisibleSection(function(s)
+                if s.expanded then open = open + 1 else shut = shut + 1 end
+            end)
+            expandBtn:SetDisabled(n == 0 or shut == 0)
+            collapseBtn:SetDisabled(n == 0 or open == 0)
+            d = d or (DF.db and DF.db[GUI.SelectedMode])
+            for _, t in ipairs(tips) do
+                local b = t.banner
+                t.chip:SetShown(b._folded and not b._tipsOff
+                    and not (t.own and d and t.own(d)) or false)
+            end
+        end
+        strip.refreshContent()
+        return strip
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local function OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle, extra)
+        local pin
+        if builder then
+
+
+
+
+
+
+
+
+
+
+            local Search = DF.Search
+            local held = Search and Search.SuppressRegistration
+            if Search then Search.SuppressRegistration = true end
+            local mount = PopoutContent(function(group, holder, reflow)
+
+
+
+
+                builder({ group = group, parent = holder, refreshStates = reflow, popout = true })
+            end)
+            if Search then Search.SuppressRegistration = held end
+            pin = {
+                build  = mount,
+
+
+
+
+
+                title  = string.format("%s / %s", page.tabLabel or "", label),
+                window = DF.GUIFrame,
+                clipTo = page,
+                db     = RowDB,
+            }
+        end
+
+
+        local section = GUI:CreateCollapsibleSection(page.child, label, not (extra and extra.collapsed),
+            BandWidth(col), { collapseKey = key, summary = summaryFn, dimOn = dimFn, pin = pin, card = true, toggle = toggle,
+                           kind = (extra and extra.kind) or GUI.SectionKindByKey[key] })
+        section.hideOn = hideFn
+
+
+
+
+        section.layoutColFill = true
+
+
+        RegisterSection(section)
+        Add(section, 36, col)
+        local band = GUI:CreateSettingsGroup(page.child, BandWidth(col), { chromeless = true })
+        band.layoutColFill = true
+        band.hideOn = hideFn
+        band.dfSectionCol = col
+        section:RegisterChild(band)
+        if extra and extra.twoTrack then WireTwoTrack(band) end
+        if extra and extra.quietLabels then band.dfQuietLabels = true end
+        return band
+    end
+
+
+
+
+
+
+    local function CloseSection(Add, band)
+        if band.dfTwoTrack then StampFullRows(band) end
+        if band.dfQuietLabels then QuietLabels(band) end
+        Add(band, nil, band.dfSectionCol)
+    end
+
+
+
+
+
+
+
+
+
+    local deferredKeys, deferredMounts = {}, {}
+    local function DeferCard(key, mount)
+        deferredKeys[#deferredKeys + 1] = key
+        deferredMounts[key] = mount
+    end
+    local function MountCardGroups(Add, groups)
+        local mounted = {}
+        for _, grp in ipairs(groups) do
+            local header = GUI:CreateHeader(page.child, grp.label)
+            if grp.hideOn then header.hideOn = grp.hideOn end
+            Add(header, 40, grp.col)
+            for _, key in ipairs(grp.keys) do
+                local mount = deferredMounts[key]
+                if mount and not mounted[key] then
+                    mounted[key] = true
+                    mount()
+                end
+            end
+        end
+        for _, key in ipairs(deferredKeys) do
+            if not mounted[key] then
+                mounted[key] = true
+                deferredMounts[key]()
+            end
+        end
+    end
+
+    return {
+        PopoutContent         = PopoutContent,
+        RowDB                 = RowDB,
+        RegisterSection       = RegisterSection,
+        SectionControls       = SectionControls,
+        OpenSection           = OpenSection,
+        CloseSection          = CloseSection,
+        ReflowMounted         = ReflowMounted,
+        BandWidth             = BandWidth,
+        DeferCard             = DeferCard,
+        MountCardGroups       = MountCardGroups,
+    }
 end

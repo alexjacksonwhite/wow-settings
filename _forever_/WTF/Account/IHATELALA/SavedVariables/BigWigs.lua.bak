@@ -1,0 +1,22 @@
+
+BigWigs3DB = {
+["namespaces"] = {
+},
+["profileKeys"] = {
+["Anakin Whitehorse"] = "Default",
+["Neovim Bytheway"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Danedrad Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Bank Whitehorse"] = "Default",
+["Flexican Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
+},
+["profiles"] = {
+["Default"] = {
+},
+},
+}
+BigWigsIconDB = {
+}
+BigWigsStatsDB = nil

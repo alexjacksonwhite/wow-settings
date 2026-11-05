@@ -8,19 +8,28 @@ local LibTSMApp = select(2, ...).LibTSMApp
 local AltTracking = LibTSMApp:Init("Service.AltTracking")
 local AddonSettings = LibTSMApp:Include("Service.AddonSettings")
 local PlayerInfo = LibTSMApp:Include("Service.PlayerInfo")
+local Iterator = LibTSMApp:From("LibTSMUtil"):Include("BaseType.Iterator")
+local OrderedTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.OrderedTable")
+local CallbackRegistry = LibTSMApp:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
+local Table = LibTSMApp:From("LibTSMUtil"):Include("Lua.Table")
+local Vararg = LibTSMApp:From("LibTSMUtil"):Include("Lua.Vararg")
+local Database = LibTSMApp:From("LibTSMDatabase"):Include("Database")
 local ItemString = LibTSMApp:From("LibTSMTypes"):Include("Item.ItemString")
 local SessionInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.SessionInfo")
 local Sync = LibTSMApp:From("LibTSMService"):Include("Sync")
-local TempTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.TempTable")
-local Database = LibTSMApp:From("LibTSMUtil"):Include("Database")
-local Table = LibTSMApp:From("LibTSMUtil"):Include("Lua.Table")
-local Vararg = LibTSMApp:From("LibTSMUtil"):Include("Lua.Vararg")
 local private = {
 	settings = nil,
 	quantityDB = nil,
 	baseItemQuantityQuery = nil,
-	characterFactionrealmCache = {},
-	quantityCallbacks = {},
+	characterFactionrealmCache = {}, ---@type OrderedTable.Table<string,true>
+	quantityCallbacks = CallbackRegistry.NewList(), ---@type CallbackRegistry<AltTrackingQuantityCallbackFunc>
+	guildIterTemp = {}, ---@type OrderedTable.Table<string,number>
+	updateTemp = {
+		total = {},
+		auction = {},
+		prevQuantity = {},
+		items = {},
+	},
 }
 local CACHE_SEP = "\001"
 local MIRROR_SETTING_KEYS = {
@@ -29,6 +38,8 @@ local MIRROR_SETTING_KEYS = {
 	auctionQuantity = true,
 	mailQuantity = true,
 }
+
+---@alias AltTrackingQuantityCallbackFunc fun(items: table<string,number>)
 
 
 
@@ -45,26 +56,27 @@ AltTracking:OnModuleLoad(function()
 		:AddSmartMapField("baseItemString", ItemString.GetBaseMap(), "levelItemString")
 		:AddIndex("baseItemString")
 		:Commit()
-	private.baseItemQuantityQuery = private.quantityDB:NewQuery()
+	private.baseItemQuantityQuery = private.quantityDB:NewOwnedQuery()
 		:Equal("baseItemString", Database.BoundQueryParam())
+end)
 
-	AddonSettings.RegisterOnLoad("Service.AltTracking", function(db)
-		private.settings = db:NewView()
-			:AddKey("factionrealm", "internalData", "pendingMail")
-			:AddKey("factionrealm", "internalData", "guildVaults")
-			:AddKey("factionrealm", "coreOptions", "ignoreGuilds")
-			:AddKey("sync", "internalData", "bagQuantity")
-			:AddKey("sync", "internalData", "bankQuantity")
-			:AddKey("sync", "internalData", "auctionQuantity")
-			:AddKey("sync", "internalData", "mailQuantity")
-			:AddKey("global", "coreOptions", "regionWide")
+AddonSettings.RegisterOnLoad(AltTracking, function(db)
+	private.settings = db:NewView("AltTrackingSettings")
+		:AddKey("factionrealm", "internalData", "pendingMail")
+		:AddKey("factionrealm", "internalData", "guildVaults")
+		:AddKey("factionrealm", "coreOptions", "ignoreGuilds")
+		:AddKey("sync", "internalData", "bagQuantity")
+		:AddKey("sync", "internalData", "bankQuantity")
+		:AddKey("sync", "internalData", "auctionQuantity")
+		:AddKey("sync", "internalData", "mailQuantity")
+		:AddKey("global", "coreOptions", "regionWide")
+		:Commit()
 
-		private.UpdateDB()
-		Sync.RegisterMirrorCallback(function(settingKey)
-			if MIRROR_SETTING_KEYS[settingKey] then
-				private.UpdateDB()
-			end
-		end)
+	private.UpdateDB()
+	Sync.RegisterMirrorCallback(function(settingKey)
+		if MIRROR_SETTING_KEYS[settingKey] then
+			private.UpdateDB()
+		end
 	end)
 end)
 
@@ -74,24 +86,27 @@ end)
 -- Module Functions
 -- ============================================================================
 
+---Registers a callback when the alt item quantity changes.
+---@param callback AltTrackingQuantityCallbackFunc The callback function
 function AltTracking.RegisterQuantityCallback(callback)
-	tinsert(private.quantityCallbacks, callback)
+	private.quantityCallbacks:Add(callback)
 end
 
 function AltTracking.QuantityIterator()
-	return private.quantityDB:NewQuery()
-		:Select("levelItemString", "total")
-		:IteratorAndRelease()
+	return private.quantityDB:NewAutoReleaseQuery()
+		:Iterator("levelItemString", "total")
 end
 
 function AltTracking.GetTotalQuantity(itemString)
 	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
 		private.baseItemQuantityQuery:BindParams(itemString)
 		return private.baseItemQuantityQuery:Sum("total")
-	else
-		local levelItemString = ItemString.ToLevel(itemString)
-		return private.quantityDB:GetUniqueRowField("levelItemString", levelItemString, "total") or 0
 	end
+	local levelItemString = ItemString.ToLevel(itemString)
+	if not private.quantityDB:HasUniqueRow("levelItemString", levelItemString) then
+		return 0
+	end
+	return private.quantityDB:GetRowFields(private.quantityDB:GetUniqueRow("levelItemString", levelItemString), "total")
 end
 
 function AltTracking.GetTotalGuildQuantity(itemString)
@@ -106,10 +121,12 @@ function AltTracking.GetQuantity(itemString)
 	if not ItemString.IsLevel(itemString) and itemString == ItemString.GetBaseFast(itemString) then
 		private.baseItemQuantityQuery:BindParams(itemString)
 		return private.baseItemQuantityQuery:Sum("inventory"), private.baseItemQuantityQuery:Sum("auctions")
-	else
-		local levelItemString = ItemString.ToLevel(itemString)
-		return private.quantityDB:GetUniqueRowField("levelItemString", levelItemString, "inventory") or 0, private.quantityDB:GetUniqueRowField("levelItemString", levelItemString, "auctions") or 0
 	end
+	local levelItemString = ItemString.ToLevel(itemString)
+	if not private.quantityDB:HasUniqueRow("levelItemString", levelItemString) then
+		return 0, 0
+	end
+	return private.quantityDB:GetRowFields(private.quantityDB:GetUniqueRow("levelItemString", levelItemString), "inventory", "auctions")
 end
 
 function AltTracking.GetBagQuantity(itemString, character, factionrealm)
@@ -129,15 +146,19 @@ function AltTracking.GetMailQuantity(itemString, character, factionrealm)
 	return private.GetInventoryValue(itemString, "mailQuantity", character, factionrealm) + pendingQuantity
 end
 
-function AltTracking.GetGuildItems(result)
+function AltTracking.GuildItemIterator()
+	assert(not next(private.guildIterTemp))
 	for _, guildName, factionrealm in PlayerInfo.GuildIterator() do
 		local guildItems = private.settings:GetForScopeKey("guildVaults", factionrealm)[guildName]
 		if guildItems then
 			for levelItemString, quantity in pairs(guildItems) do
-				result[levelItemString] = (result[levelItemString] or 0) + quantity
+				OrderedTable.InsertIfNotSet(private.guildIterTemp, levelItemString, 0)
+				private.guildIterTemp[levelItemString] = private.guildIterTemp[levelItemString] + quantity
 			end
 		end
 	end
+	return Iterator.Acquire(OrderedTable.Iterator(private.guildIterTemp))
+		:SetCleanupFunc(Table.WipeAndDeallocate)
 end
 
 function AltTracking.GetGuildQuantity(itemString, guild, factionrealm)
@@ -151,23 +172,20 @@ function AltTracking.GetGuildQuantity(itemString, guild, factionrealm)
 end
 
 function AltTracking.CharacterIterator()
-	local result = TempTable.Acquire()
-	for _, cacheKey in ipairs(private.characterFactionrealmCache) do
-		local character, factionrealm = strsplit(CACHE_SEP, cacheKey)
-		Table.InsertMultiple(result, character, factionrealm)
-	end
-	return TempTable.Iterator(result, 2)
+	return Iterator.Acquire(OrderedTable.Iterator(private.characterFactionrealmCache))
+		:SetMapFunc(private.CharacterIteratorMap)
 end
 
 function AltTracking.GuildQuantityIterator(itemString)
-	local result = TempTable.Acquire()
+	assert(not next(private.guildIterTemp))
 	for _, guildName, factionrealm in PlayerInfo.GuildIterator() do
 		local quantity = AltTracking.GetGuildQuantity(itemString, guildName, factionrealm)
 		if quantity > 0 then
-			Table.InsertMultiple(result, guildName, quantity)
+			Table.InsertMultiple(private.guildIterTemp, guildName, quantity)
 		end
 	end
-	return TempTable.Iterator(result, 2)
+	return Iterator.Acquire(Table.StrideIterator(private.guildIterTemp, 2))
+		:SetCleanupFunc(Table.WipeAndDeallocate)
 end
 
 
@@ -177,25 +195,26 @@ end
 -- ============================================================================
 
 function private.UpdateDB()
+	-- Grab our temp tables
+	local updateTemp = private.updateTemp
+	for _, tbl in pairs(updateTemp) do
+		assert(not next(tbl))
+	end
+
 	wipe(private.characterFactionrealmCache)
-	local totalQuantity = TempTable.Acquire()
-	local auctionQuantity = TempTable.Acquire()
 	for _, key in Vararg.Iterator("bagQuantity", "bankQuantity", "auctionQuantity", "mailQuantity") do
 		for _, data, character, factionrealm in private.settings:AccessibleValueIterator(key) do
 			if not SessionInfo.IsPlayer(character, factionrealm) then
 				local cacheKey = character..CACHE_SEP..factionrealm
-				if not private.characterFactionrealmCache[cacheKey] then
-					private.characterFactionrealmCache[cacheKey] = true
-					tinsert(private.characterFactionrealmCache, cacheKey)
-				end
+				OrderedTable.InsertIfNotSet(private.characterFactionrealmCache, cacheKey, true)
 				for levelItemString, quantity in pairs(data) do
 					if quantity <= 0 then
 						data[levelItemString] = nil
 					else
 						if key == "auctionQuantity" then
-							auctionQuantity[levelItemString] = (auctionQuantity[levelItemString] or 0) + quantity
+							updateTemp.auction[levelItemString] = (updateTemp.auction[levelItemString] or 0) + quantity
 						end
-						totalQuantity[levelItemString] = (totalQuantity[levelItemString] or 0) + quantity
+						updateTemp.total[levelItemString] = (updateTemp.total[levelItemString] or 0) + quantity
 					end
 				end
 			end
@@ -210,7 +229,7 @@ function private.UpdateDB()
 					break
 				end
 				if not SessionInfo.IsPlayer(character, factionrealm) then
-					totalQuantity[levelItemString] = (totalQuantity[levelItemString] or 0) + quantity
+					updateTemp.total[levelItemString] = (updateTemp.total[levelItemString] or 0) + quantity
 				end
 			end
 			if not isValid then
@@ -218,39 +237,27 @@ function private.UpdateDB()
 			end
 		end
 	end
-	sort(private.characterFactionrealmCache)
-	local prevQuantities = TempTable.Acquire()
-	private.quantityDB:NewQuery()
-		:Select("levelItemString", "total")
-		:AsTable(prevQuantities)
-		:Release()
+	OrderedTable.SortByKeys(private.characterFactionrealmCache)
+	private.quantityDB:NewAutoReleaseQuery()
+		:AsTable(private.updateTemp.prevQuantity, "levelItemString", "total")
 	private.quantityDB:TruncateAndBulkInsertStart()
-	for levelItemString, quantity in pairs(totalQuantity) do
-		local auction = (auctionQuantity[levelItemString] or 0)
+	for levelItemString, quantity in pairs(updateTemp.total) do
+		local auction = (updateTemp.auction[levelItemString] or 0)
 		assert(quantity >= auction)
 		private.quantityDB:BulkInsertNewRow(levelItemString, quantity, quantity - auction, auction)
 	end
 	private.quantityDB:BulkInsertEnd()
-	local updatedItems = TempTable.Acquire()
-	Table.GetChangedKeys(prevQuantities, totalQuantity, updatedItems)
-	TempTable.Release(prevQuantities)
-	TempTable.Release(totalQuantity)
-	TempTable.Release(auctionQuantity)
-	if next(updatedItems) then
+	Table.GetChangedKeys(updateTemp.prevQuantity, updateTemp.total, updateTemp.items)
+	if next(updateTemp.items) then
 		-- Add the base items
-		local baseItemStrings = TempTable.Acquire()
-		for levelItemString in pairs(updatedItems) do
-			baseItemStrings[ItemString.GetBaseFast(levelItemString)] = true
-		end
-		for baseItemString in pairs(baseItemStrings) do
-			updatedItems[baseItemString] = true
-		end
-		TempTable.Release(baseItemStrings)
-		for _, callback in ipairs(private.quantityCallbacks) do
-			callback(updatedItems)
-		end
+		ItemString.AddBaseItemStringKeys(updateTemp.items)
+		private.quantityCallbacks:CallAll(updateTemp.items)
 	end
-	TempTable.Release(updatedItems)
+
+	-- Wipe our temp tables
+	for _, tbl in pairs(updateTemp) do
+		Table.WipeAndDeallocate(tbl)
+	end
 end
 
 function private.GetInventoryValue(itemString, settingKey, character, factionrealm)
@@ -298,4 +305,9 @@ function private.GetItemQuantityFromSettingsTable(tbl, itemString)
 	end
 
 	return totalQuantity
+end
+
+function private.CharacterIteratorMap(_, cacheKey)
+	local character, factionrealm = strsplit(CACHE_SEP, cacheKey)
+	return character, factionrealm
 end

@@ -45,6 +45,7 @@ local kindToEvent = {
 local kindToCallback = {
   quest = {"QuestInfoUpdate"},
   threat = {"RoleChange"},
+  eliteType = {"DungeonLevelUpdate"},
 }
 local kindToCache = {
   threat = {"combat", "threat"},
@@ -61,6 +62,7 @@ local kindToCache = {
   inRange = {"range"},
   inRangeMelee = {"rangeMelee"},
   outOfRange = {"range"},
+  outOfRangeMelee = {"rangeMelee"},
   target = {"target"},
   notTarget = {"target"},
   softTarget = {"softTarget"},
@@ -158,6 +160,36 @@ local function SplitEvaluate(state, r1, g1, b1, a1, r2, g2, b2, a2)
     C_CurveUtil.EvaluateColorValueFromBoolean(state, a1 or 1, a2 or 1)
 end
 
+local bnetFriendCacheFrame
+local bnetFriendCache = {}
+local function CacheBNetFriends(indexStart, indexEnd)
+  for i = indexStart, indexEnd do
+    for j = 1, C_BattleNet.GetFriendNumGameAccounts(i) do
+      local info = C_BattleNet.GetFriendGameAccountInfo(i,  j)
+      if info.playerGuid then
+        bnetFriendCache[info.playerGuid] = true
+      end
+    end
+  end
+end
+local function CheckFriendGUID(guid)
+  if not bnetFriendCacheFrame then
+    bnetFriendCacheFrame = CreateFrame("Frame")
+    bnetFriendCacheFrame:RegisterEvent("BN_FRIEND_ACCOUNT_ONLINE")
+    bnetFriendCacheFrame:RegisterEvent("BN_FRIEND_INFO_CHANGED")
+    bnetFriendCacheFrame:SetScript("OnEvent", function(_, event, index)
+      if event == "BN_FRIEND_ACCOUNT_ONLINE" or not index then
+        CacheBNetFriends(1, BNGetNumFriends())
+      else
+        CacheBNetFriends(index, index)
+      end
+    end)
+    CacheBNetFriends(1, BNGetNumFriends())
+  end
+
+  return C_FriendList.IsFriend(guid) or bnetFriendCache[guid]
+end
+
 function addonTable.Display.GetColor(settings, state, unit)
   local colorQueue = {}
   for _, s in ipairs(settings) do
@@ -247,7 +279,7 @@ function addonTable.Display.GetColor(settings, state, unit)
       end
     elseif s.kind == "eliteType" then
       if (inRelevantEliteInstance or not s.instancesOnly) and not addonTable.Display.Utilities.IsNeutralUnit(unit) then
-        local t = GetEliteType(unit, s.applyCasterAlways)
+        local t = GetEliteType(unit, s.applyCasterAlways, s.enabled)
         if t and s.enabled[t] then
           table.insert(colorQueue, {color = s.colors[t]})
           break
@@ -255,7 +287,7 @@ function addonTable.Display.GetColor(settings, state, unit)
       end
     elseif s.kind == "delveType" then
       if (inRelevantDelveInstance and s.delves or not inRelevantThreatInstance and s.outsideInstances) and not addonTable.Display.Utilities.IsNeutralUnit(unit) then
-        local t = GetDelveType(unit)
+        local t = GetDelveType(unit, s.enabled)
         if t and s.enabled[t] then
           table.insert(colorQueue, {color = s.colors[t]})
           break
@@ -293,7 +325,7 @@ function addonTable.Display.GetColor(settings, state, unit)
     elseif s.kind == "classColors" then
       if state.isPlayer then
         local _, class = UnitClass(unit)
-        if addonTable.Constants.IsForever or addonTable.Constants.IsMidnightNext then
+        if addonTable.Constants.IsForever or addonTable.Constants.IsRetail then
           local color = C_ClassColor.GetClassColor(class, s.colors.class)
           table.insert(colorQueue, {color = color})
         elseif issecretvalue(class) then
@@ -374,8 +406,8 @@ function addonTable.Display.GetColor(settings, state, unit)
         name = channelInfo[1]
       end
       if name ~= nil then
-        if UnitIsSpellTarget then
-          table.insert(colorQueue, {state = {{value = UnitIsSpellTarget(unit, "player")}}, color = s.colors.targeted})
+        if PlayerIsSpellTarget then
+          table.insert(colorQueue, {state = {{value = PlayerIsSpellTarget(unit)}}, color = s.colors.targeted})
         elseif UnitIsUnit(unit .. "target", "player") then
           table.insert(colorQueue, {color = s.colors.targeted})
           break
@@ -512,6 +544,13 @@ function addonTable.Display.GetColor(settings, state, unit)
     elseif s.kind == "myClassColor" then
       local _, class = UnitClass("player")
       table.insert(colorQueue, {color = s.colors[class] or RAID_CLASS_COLORS[class]})
+    elseif s.kind == "friendList" then
+      if state.isPlayer then
+        local guid = UnitGUID(unit)
+        if not issecretvalue(guid) and CheckFriendGUID(guid) then
+          table.insert(colorQueue, {color = s.colors.friend})
+        end
+      end
     end
   end
 

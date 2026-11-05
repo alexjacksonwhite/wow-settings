@@ -11,12 +11,13 @@ local ItemInfo = LibTSMService:Include("Item.ItemInfo")
 local EnumType = LibTSMService:From("LibTSMUtil"):Include("BaseType.EnumType")
 local String = LibTSMService:From("LibTSMUtil"):Include("Lua.String")
 local Money = LibTSMService:From("LibTSMUtil"):Include("UI.Money")
+local EnumTypes = LibTSMService:From("LibTSMTypes"):Include("EnumTypes")
 local ItemClass = LibTSMService:From("LibTSMWoW"):Include("Util.ItemClass")
-local ClientInfo = LibTSMService:From("LibTSMWoW"):Include("Util.ClientInfo")
 local private = {
 	parts = nil,
 	addedKeys = {},
 	validateDataTemp = {},
+	splitTemp = {},
 }
 ItemFilter.ERROR = EnumType.New("ITEM_FILTER_ERROR", {
 	ITEM_NOT_FOUND = EnumType.NewValue(),
@@ -64,9 +65,7 @@ end
 
 ---Validates a string.
 ---@param str string The string to validate
----@return boolean isValid
----@return EnumValue|nil errType
----@return string|nil errArg
+---@return (true)|(false, EnumValue, string?)
 function ItemFilter.__static.ValidateStr(str)
 	assert(not next(private.validateDataTemp))
 	local isValid, errType, errArg = private.ParseStr(str, private.validateDataTemp)
@@ -79,8 +78,9 @@ end
 
 ---Adds a key match filter part.
 ---@param key string The key to match against
----@param evalFunc fun(item: string): boolean The function which evalulates the filter part
+---@param evalFunc fun(item: string): boolean The function which evaluates the filter part
 function ItemFilter.__static.AddKeyMatchPart(key, evalFunc)
+	assert(not private.addedKeys[key])
 	private.InitializeParts()
 	assert(type(key) == "string" and key ~= "" and strlower(key) == key)
 	for _, part in ipairs(private.parts) do
@@ -108,11 +108,9 @@ end
 -- Public Class Methods
 -- ============================================================================
 
----Parses the specifed string.
+---Parses the specified string.
 ---@param str string The string to validate
----@return boolean isValid
----@return EnumValue|nil errType
----@return string|nil errArg
+---@return (true, nil, nil)|(false, EnumValue, string?)
 function ItemFilter:ParseStr(str)
 	self:_Reset()
 	local isValid, errType, errArg = private.ParseStr(str, self._data)
@@ -228,16 +226,16 @@ function ItemFilter:GetMaxPrice()
 	return self._data.price2 or self._data.price1
 end
 
----Gets whether or not it's a crafting filter.
----@return boolean?
-function ItemFilter:GetCrafting()
-	return self._data.crafting
-end
-
----Gets whether or not it's a disenchant filter.
----@return boolean?
-function ItemFilter:GetDisenchant()
-	return self._data.disenchant
+---Gets the shopping search mode.
+---@return EnumValue
+function ItemFilter:GetShoppingSearchMode()
+	if self._data.crafting then
+		return EnumTypes.SHOPPING_SEARCH_MODE.CRAFTING
+	elseif self._data.disenchant then
+		return EnumTypes.SHOPPING_SEARCH_MODE.DISENCHANT
+	else
+		return EnumTypes.SHOPPING_SEARCH_MODE.NORMAL
+	end
 end
 
 ---Gets the value for an added key match key.
@@ -250,7 +248,7 @@ end
 
 ---Gets whether or not the item matches the filter.
 ---@param item string The item
----@param price number The price value for the item
+---@param price? number The price value for the item
 ---@return boolean
 function ItemFilter:Matches(item, price)
 	if not self._isValid then
@@ -344,10 +342,10 @@ function private.InitializeParts()
 				return quality >= minQuality and quality <= (maxQuality or math.huge)
 			end),
 	}
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.AH_UNCOLLECTED_FILTER) then
+	if not LibTSMService.IsVanillaClassic() and not LibTSMService.IsBCClassic() then
 		tinsert(private.parts, ItemFilterPart.NewKeyMatch("uncollected"))
 	end
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.AH_UPGRADES_FILTER) then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		tinsert(private.parts, ItemFilterPart.NewKeyMatch("upgrades"))
 	end
 end
@@ -362,12 +360,14 @@ function private.ParseStr(str, data)
 
 	-- Parse and validate each symbol
 	local isFirstPart = true
-	for symbol in String.SplitIterator(strtrim(str), "/", true) do
+	assert(#private.splitTemp == 0)
+	String.SafeSplit(strtrim(str), "/", private.splitTemp)
+	for _, symbol in ipairs(private.splitTemp) do
 		symbol = strtrim(symbol)
 		local isValid, errType, errArg = nil, nil, nil
 		if isFirstPart then
 			isFirstPart = false
-			isValid, errType, errArg = private.HandleFirstSymbol(symbol, data)
+			isValid, errType = private.HandleFirstSymbol(symbol, data)
 		elseif symbol == "" then
 			-- Ignore an empty symbol
 			isValid = true
@@ -375,9 +375,11 @@ function private.ParseStr(str, data)
 			isValid, errType, errArg = private.HandleSymbol(symbol, data)
 		end
 		if not isValid then
+			wipe(private.splitTemp)
 			return false, errType, errArg
 		end
 	end
+	wipe(private.splitTemp)
 
 	-- Extra validation
 	if data.maxQuantity == 0 then
@@ -422,16 +424,21 @@ function private.HandleFirstSymbol(symbol, data)
 	return true
 end
 
+---@param symbol string
+---@param data table<string,ItemFilterValue> The data table
 function private.HandleSymbol(symbol, data)
 	for _, part in ipairs(private.parts) do
 		local wasValid = part:HandleSymbol(symbol, data)
-		if wasValid ~= nil then
-			return wasValid, not wasValid and ItemFilter.ERROR.DUPLICATE_FILTER or nil
+		if wasValid == true then
+			return true
+		elseif wasValid == false then
+			return false, ItemFilter.ERROR.DUPLICATE_FILTER
 		end
 	end
 	return false, ItemFilter.ERROR.UNKNOWN_WORD, symbol
 end
 
+---@return number?
 function private.ItemQualityToIndex(str)
 	for i = 0, 7 do
 		local text =  _G["ITEM_QUALITY"..i.."_DESC"]

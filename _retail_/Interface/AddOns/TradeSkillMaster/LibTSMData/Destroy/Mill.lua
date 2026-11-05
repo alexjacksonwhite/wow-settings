@@ -18,11 +18,11 @@ local DATA = {}
 function Mill.Get()
 	if LibTSMData.IsRetail() then
 		return DATA.Retail
-	elseif LibTSMData.IsPandaClassic() then
-		return DATA.Panda
+	elseif LibTSMData.IsMistsClassic() then
+		return DATA.Mists
 	elseif LibTSMData.IsBCClassic() then
 		return DATA.BCC
-	elseif LibTSMData.IsVanillaClassic() then
+	elseif LibTSMData.IsVanillaClassic() or LibTSMData.IsForever() then
 		return DATA.Vanilla
 	else
 		error("Unknown game version")
@@ -50,10 +50,10 @@ DATA.BCC = {
 
 
 -- ============================================================================
--- Panda
+-- Mists
 -- ============================================================================
 
-DATA.Panda = {
+DATA.Mists = {
 	-- Common Pigments
 	["i:39151"] = { -- Alabaster Pigment (Ivory / Moonglow Ink)
 		["i:765"] = {requiredSkill = 1, matRate = 1.0000, minAmount = 2, maxAmount = 4, amountOfMats = 0.5780}, -- Silverleaf

@@ -1,30 +1,30 @@
 local addonName, DF = ...
 
--- ============================================================
--- OUT OF RANGE ALPHA SYSTEM
--- Fades frames/elements when party members are out of range
---
--- RANGE CHECK STRATEGY (matches Grid2's proven approach):
--- 1. Player → always in range
--- 2. Phased units → always out of range (UnitPhaseReason)
--- 3. Hostile → IsSpellInRange(hostileSpell)
--- 4. Dead friendly → IsSpellInRange(rezSpell)
--- 5. Friendly with spell → IsSpellInRange(friendlySpell)
---    OR CheckInteractDistance out of combat
--- 6. No friendly spell → CheckInteractDistance out of combat,
---    UnitInRange() in combat, default in-range as last resort
---
--- IsSpellInRange returns normal booleans - NOT secret values.
--- We trust the result directly (== true) like Grid2 does.
--- UnitInRange() may return secret values so we still guard that.
---
--- DEBUG: /dfrange debug  - toggle debug output
---        /dfrange stats  - show cache statistics
---        /dfrange clear  - clear cache
---        /dfrange spell  - show current range spell
--- ============================================================
 
--- Upvalue frequently used globals
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local pairs = pairs
 local wipe = wipe
 local UnitExists = UnitExists
@@ -33,387 +33,454 @@ local UnitCanAttack = UnitCanAttack
 local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
 local IsPlayerSpell = IsPlayerSpell
-local GetSpecialization = GetSpecialization
-local GetSpecializationInfo = GetSpecializationInfo
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
 local CreateFrame = CreateFrame
 local InCombatLockdown = InCombatLockdown
 local CheckInteractDistance = CheckInteractDistance
 local C_Spell = C_Spell
 local C_Spell_IsSpellInRange = C_Spell.IsSpellInRange
 local C_Spell_GetSpellName = C_Spell.GetSpellName
+local C_Spell_GetOverrideSpell = C_Spell.GetOverrideSpell
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsConnected = UnitIsConnected
 local UnitInRange = UnitInRange
-local issecretvalue = issecretvalue  -- nil pre-Midnight, function in Midnight+
+local GetTime = GetTime
+local issecretvalue = issecretvalue
 local UnitPhaseReason = UnitPhaseReason
 
--- Player info
+
 local _, playerClass = UnitClass("player")
 
--- ============================================================
--- SPEC-BASED RANGE SPELLS
--- Indexed by specID - validated with IsPlayerSpell() before use
--- Format: { friendly = spellID, hostile = spellID, range = "description" }
--- ============================================================
+
+
+
+
+
+
+
+
+
 
 local specSpells = {
-    -- ==================== DEATH KNIGHT ====================
-    -- Death Coil (47541) can only heal undead minions, NOT friendly players.
-    -- IsSpellInRange returns nil on player targets → no friendly spell available.
-    -- Range falls back to CheckInteractDistance (OOC) or UnitInRange (combat).
-    [250] = { -- Blood
+
+
+
+
+    [250] = {
         friendly = nil,
-        hostile = 47541,    -- Death Coil
+        hostile = { 47541, 49576 },
         range = "40yd"
     },
-    [251] = { -- Frost
+    [251] = {
         friendly = nil,
-        hostile = 47541,
+        hostile = { 47541, 49576 },
         range = "40yd"
     },
-    [252] = { -- Unholy
+    [252] = {
         friendly = nil,
-        hostile = 47541,
+        hostile = { 47541, 49576 },
         range = "40yd"
     },
     
-    -- ==================== DEMON HUNTER ====================
-    [577] = { -- Havoc
-        friendly = nil,
-        hostile = 185123,   -- Throw Glaive
-        range = "30yd"
-    },
-    [581] = { -- Vengeance
+
+    [577] = {
         friendly = nil,
         hostile = 185123,
         range = "30yd"
     },
-    -- Devourer (new Midnight spec - ranged DPS, 25yd, Intellect-based)
-    -- specID TBD - using placeholder, will need update when known
-    [1456] = { -- Devourer (specID placeholder - update when known)
+    [581] = {
         friendly = nil,
-        hostile = 452416,   -- Consume (25yd Void spell) - spellID may need update
-        range = "25yd"
+        hostile = 185123,
+        range = "30yd"
+    },
+    [1480] = {
+        friendly = nil,
+        hostile = { 185123, 473728 },
+        range = "30yd"
     },
     
-    -- ==================== DRUID ====================
-    [102] = { -- Balance
-        friendly = 8936,    -- Regrowth (all druids have it in class tree)
-        hostile = 8921,     -- Moonfire
-        range = "40yd"
-    },
-    [103] = { -- Feral
-        friendly = 8936,    -- Regrowth
+
+    [102] = {
+        friendly = { 8936, 774 },
         hostile = 8921,
         range = "40yd"
     },
-    [104] = { -- Guardian
-        friendly = 8936,    -- Regrowth
+    [103] = {
+        friendly = { 8936, 774 },
         hostile = 8921,
         range = "40yd"
     },
-    [105] = { -- Restoration
-        friendly = 774,     -- Rejuvenation (instant cast, better for healers)
+    [104] = {
+        friendly = { 8936, 774 },
+        hostile = 8921,
+        range = "40yd"
+    },
+    [105] = {
+        friendly = { 774, 8936, 88423 },
         hostile = 8921,
         range = "40yd"
     },
     
-    -- ==================== EVOKER ====================
-    [1467] = { -- Devastation
-        friendly = 355913,  -- Emerald Blossom (all evokers have this)
-        hostile = 361469,   -- Living Flame
+
+
+
+
+
+    [1467] = {
+        friendly = { 361469, 431442, 355913 },
+        hostile = { 361469, 431442, 362969 },
         range = "25yd"
     },
-    [1468] = { -- Preservation
-        friendly = 355913,  -- Emerald Blossom
-        hostile = 361469,
-        range = "25yd"      -- Note: Evoker has shorter range!
+    [1468] = {
+        friendly = { 361469, 431442, 355913 },
+        hostile = { 361469, 431442, 362969 },
+        range = "25yd"
     },
-    [1473] = { -- Augmentation
-        friendly = 355913,  -- Emerald Blossom
-        hostile = 361469,
+    [1473] = {
+        friendly = { 361469, 431442, 355913 },
+        hostile = { 361469, 431442, 362969 },
         range = "25yd"
     },
     
-    -- ==================== HUNTER ====================
-    [253] = { -- Beast Mastery
+
+    [253] = {
         friendly = nil,
-        hostile = 193455,   -- Cobra Shot
+        hostile = { 193455, 75 },
         range = "40yd"
     },
-    [254] = { -- Marksmanship
+    [254] = {
         friendly = nil,
-        hostile = 19434,    -- Aimed Shot
+        hostile = { 19434, 75 },
         range = "40yd"
     },
-    [255] = { -- Survival
+    [255] = {
         friendly = nil,
-        hostile = 259491,   -- Kill Command (ranged version)
+        hostile = { 259491, 75 },
         range = "40yd"
     },
     
-    -- ==================== MAGE ====================
-    [62] = { -- Arcane
-        friendly = 1459,    -- Arcane Intellect
-        hostile = 30451,    -- Arcane Blast
+
+    [62] = {
+        friendly = { 1459, 475 },
+        hostile = 30451,
         range = "40yd"
     },
-    [63] = { -- Fire
-        friendly = 1459,
-        hostile = 133,      -- Fireball
+    [63] = {
+        friendly = { 1459, 475 },
+        hostile = 133,
         range = "40yd"
     },
-    [64] = { -- Frost
-        friendly = 1459,
-        hostile = 116,      -- Frostbolt
+    [64] = {
+        friendly = { 1459, 475 },
+        hostile = 116,
         range = "40yd"
     },
     
-    -- ==================== MONK ====================
-    [268] = { -- Brewmaster
-        friendly = 116670,  -- Vivify (all monks)
-        hostile = 115546,   -- Provoke
-        range = "40yd"
-    },
-    [269] = { -- Windwalker
-        friendly = 116670,
+
+    [268] = {
+        friendly = { 116670, 218164 },
         hostile = 115546,
         range = "40yd"
     },
-    [270] = { -- Mistweaver
-        friendly = 116670,  -- Vivify
+    [269] = {
+        friendly = { 116670, 218164 },
+        hostile = 115546,
+        range = "40yd"
+    },
+    [270] = {
+        friendly = { 116670, 115450 },
         hostile = 115546,
         range = "40yd"
     },
     
-    -- ==================== PALADIN ====================
-    [65] = { -- Holy
-        friendly = 19750,   -- Flash of Light
-        hostile = 62124,    -- Hand of Reckoning
-        range = "40yd"
-    },
-    [66] = { -- Protection
-        friendly = 19750,
+
+    [65] = {
+        friendly = { 19750, 85673, 4987 },
         hostile = 62124,
         range = "40yd"
     },
-    [70] = { -- Retribution
-        friendly = 19750,
+    [66] = {
+        friendly = { 19750, 85673, 213644 },
+        hostile = 62124,
+        range = "40yd"
+    },
+    [70] = {
+        friendly = { 19750, 85673, 213644 },
         hostile = 62124,
         range = "40yd"
     },
     
-    -- ==================== PRIEST ====================
-    [256] = { -- Discipline
-        friendly = 17,      -- Power Word: Shield
-        hostile = 585,      -- Smite
+
+    [256] = {
+        friendly = { 17, 2061, 21562, 527 },
+        hostile = { 585, 589 },
         range = "40yd"
     },
-    [257] = { -- Holy
-        friendly = 2061,    -- Flash Heal
-        hostile = 585,
+    [257] = {
+        friendly = { 2061, 17, 21562, 527 },
+        hostile = { 585, 589 },
         range = "40yd"
     },
-    [258] = { -- Shadow
-        friendly = 17,      -- Power Word: Shield
-        hostile = 585,
+    [258] = {
+        friendly = { 17, 2061, 21562, 213634 },
+        hostile = { 585, 589 },
         range = "40yd"
     },
     
-    -- ==================== ROGUE ====================
-    [259] = { -- Assassination
-        friendly = 36554,   -- Shadowstep (if talented)
+
+    [259] = {
+        friendly = 36554,
         hostile = 36554,
         range = "25yd"
     },
-    [260] = { -- Outlaw
+    [260] = {
         friendly = 36554,
-        hostile = 185763,   -- Pistol Shot
+        hostile = 185763,
         range = "20yd"
     },
-    [261] = { -- Subtlety
+    [261] = {
         friendly = 36554,
         hostile = 36554,
         range = "25yd"
     },
     
-    -- ==================== SHAMAN ====================
-    [262] = { -- Elemental
-        friendly = 8004,    -- Healing Surge (all shaman)
-        hostile = 188196,   -- Lightning Bolt
+
+    [262] = {
+        friendly = { 8004, 188070 },
+        hostile = { 188196, 188389 },
         range = "40yd"
     },
-    [263] = { -- Enhancement
-        friendly = 8004,
-        hostile = 188196,
+    [263] = {
+        friendly = { 8004, 188070 },
+        hostile = { 188196, 188389 },
         range = "40yd"
     },
-    [264] = { -- Restoration
-        friendly = 8004,    -- Healing Surge
-        hostile = 188196,
+    [264] = {
+        friendly = { 8004, 188070 },
+        hostile = { 188196, 188389 },
         range = "40yd"
     },
     
-    -- ==================== WARLOCK ====================
-    [265] = { -- Affliction
-        friendly = 20707,   -- Soulstone
-        hostile = 686,      -- Shadow Bolt
-        range = "40yd"
-    },
-    [266] = { -- Demonology
+
+    [265] = {
         friendly = 20707,
         hostile = 686,
         range = "40yd"
     },
-    [267] = { -- Destruction
+    [266] = {
         friendly = 20707,
-        hostile = 29722,    -- Incinerate
+        hostile = 686,
+        range = "40yd"
+    },
+    [267] = {
+        friendly = 20707,
+        hostile = 29722,
         range = "40yd"
     },
     
-    -- ==================== WARRIOR ====================
-    [71] = { -- Arms
-        friendly = nil,
-        hostile = 355,      -- Taunt
-        range = "30yd"
-    },
-    [72] = { -- Fury
+
+    [71] = {
         friendly = nil,
         hostile = 355,
         range = "30yd"
     },
-    [73] = { -- Protection
+    [72] = {
+        friendly = nil,
+        hostile = 355,
+        range = "30yd"
+    },
+    [73] = {
         friendly = nil,
         hostile = 355,
         range = "30yd"
     },
 }
 
--- Class fallbacks (used if spec not detected or not in table)
+
 local classFallbacks = {
-    DEATHKNIGHT = { friendly = nil, hostile = 47541 },
+    DEATHKNIGHT = { friendly = nil, hostile = { 47541, 49576 } },
     DEMONHUNTER = { friendly = nil, hostile = 185123 },
-    DRUID       = { friendly = 8936, hostile = 8921 },  -- Regrowth (all druids have it)
-    EVOKER      = { friendly = 355913, hostile = 361469 },  -- Emerald Blossom
-    HUNTER      = { friendly = nil, hostile = 75 },  -- Auto Shot
-    MAGE        = { friendly = 1459, hostile = 116 },
-    MONK        = { friendly = 116670, hostile = 115546 },
-    PALADIN     = { friendly = 19750, hostile = 62124 },
-    PRIEST      = { friendly = 2061, hostile = 585 },
+    DRUID       = { friendly = { 8936, 774, 88423, 2782 }, hostile = 8921 },
+    EVOKER      = { friendly = { 361469, 431442, 355913 }, hostile = { 361469, 431442, 362969 } },
+    HUNTER      = { friendly = nil, hostile = 75 },
+    MAGE        = { friendly = { 1459, 475 }, hostile = 116 },
+    MONK        = { friendly = { 116670, 115450, 218164 }, hostile = 115546 },
+    PALADIN     = { friendly = { 19750, 85673, 4987, 213644 }, hostile = 62124 },
+    PRIEST      = { friendly = { 2061, 17, 21562, 527, 213634 }, hostile = { 585, 589 } },
     ROGUE       = { friendly = nil, hostile = 36554 },
-    SHAMAN      = { friendly = 8004, hostile = 188196 },
+    SHAMAN      = { friendly = { 8004, 188070 }, hostile = { 188196, 188389 } },
     WARLOCK     = { friendly = 20707, hostile = 686 },
     WARRIOR     = { friendly = nil, hostile = 355 },
 }
 
--- ============================================================
--- REZ SPELL TABLE
--- Used for accurate range checking on dead targets.
--- When a friendly target is dead, IsSpellInRange with the healing
--- spell returns nil. We try the class rez spell to give healers
--- accurate rez-range feedback on corpses.
--- Classes without a rez spell (DH, Hunter, Mage, Rogue, Warrior)
--- will fall through to CheckInteractDistance or show as OOR.
--- ============================================================
+
+
+
+
+if DF.IS_FOREVER then
+    classFallbacks = {
+        DRUID   = { friendly = { 5185, 774, 8936 }, hostile = { 5176, 8921 } },
+        HUNTER  = { friendly = nil, hostile = { 75 } },
+        MAGE    = { friendly = { 1459 }, hostile = { 133, 116 } },
+        PALADIN = { friendly = { 635, 19750 }, hostile = { 879 } },
+        PRIEST  = { friendly = { 2050, 2061 }, hostile = { 585 } },
+        ROGUE   = { friendly = nil, hostile = { 2764, 36554 } },
+        SHAMAN  = { friendly = { 331, 8004 }, hostile = { 403 } },
+        WARLOCK = { friendly = { 20707, 5697 }, hostile = { 686 } },
+        WARRIOR = { friendly = nil, hostile = { 355, 100 } },
+    }
+end
+
+
+local function FirstKnownSpell(entry)
+    if type(entry) == "table" then
+        for _, id in ipairs(entry) do
+            if IsPlayerSpell(id) then return id end
+        end
+        return nil
+    end
+    return entry and IsPlayerSpell(entry) and entry or nil
+end
+
+
+local function AddKnownSpells(list, entry)
+    if type(entry) ~= "table" then entry = { entry } end
+    for _, id in ipairs(entry) do
+        if id and IsPlayerSpell(id) then
+            local seen = false
+            for i = 1, #list do
+                if list[i] == id then seen = true break end
+            end
+            if not seen then list[#list + 1] = id end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
 local rezSpellByClass = {
-    DRUID       = 20484,   -- Rebirth (combat rez - IsSpellInRange works regardless of cooldown)
-    PRIEST      = 2006,    -- Resurrection
-    PALADIN     = 7328,    -- Redemption
-    SHAMAN      = 2008,    -- Ancestral Spirit
-    MONK        = 115178,  -- Resuscitate
-    DEATHKNIGHT = 61999,   -- Raise Ally
-    WARLOCK     = 20707,   -- Soulstone
-    EVOKER      = 361227,  -- Return
+    DRUID       = 20484,
+    PRIEST      = 2006,
+    PALADIN     = { 7328, 391054 },
+    SHAMAN      = 2008,
+    MONK        = 115178,
+    DEATHKNIGHT = 61999,
+    WARLOCK     = 20707,
+    EVOKER      = 361227,
 }
 
--- Resolved once at load time / spec change
-local currentRezSpell = rezSpellByClass[playerClass] or nil
 
--- Current active spell (updated on spec change)
+local rezSpells = {}
+local currentRezSpell = nil
+
+
+
+
+local friendlySpells = {}
+local hostileSpells = {}
 local currentFriendlySpell = nil
 local currentHostileSpell = nil
 local currentSpecID = nil
 
--- ============================================================
--- SPELL DETECTION & UPDATES
--- ============================================================
+
+
+local function DescribeSpells(list)
+    if #list == 0 then return "none" end
+    local parts = {}
+    for i, id in ipairs(list) do
+        local info = C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(id)
+        local range = info and info.maxRange
+        parts[i] = id .. " (" .. (range and range > 0 and (math.floor(range) .. "yd") or "?yd") .. ")"
+    end
+    return table.concat(parts, ", ")
+end
+
+
+
+
 
 local function UpdateRangeSpell()
     local specIndex = GetSpecialization()
     local specID = specIndex and GetSpecializationInfo(specIndex) or nil
     currentSpecID = specID
-    
-    -- Check for user override in DB (check party first, then raid)
+    wipe(friendlySpells)
+    wipe(hostileSpells)
+
+
     local userSpellID = nil
     if DF.db then
         local partyDB = DF.db.party
         local raidDB = DF.db.raid
-        -- Use party setting as the primary (both should be the same usually)
+
         if partyDB and partyDB.rangeCheckSpellID and partyDB.rangeCheckSpellID > 0 then
             userSpellID = partyDB.rangeCheckSpellID
         elseif raidDB and raidDB.rangeCheckSpellID and raidDB.rangeCheckSpellID > 0 then
             userSpellID = raidDB.rangeCheckSpellID
         end
     end
-    
+
+
+
+    local source = "auto"
     if userSpellID and userSpellID > 0 then
-        -- User has set a custom spell - validate it with IsPlayerSpell
         if IsPlayerSpell(userSpellID) then
-            currentFriendlySpell = userSpellID
-            currentHostileSpell = userSpellID
-            DF:Debug("RANGE", "spell from user override: %d", userSpellID)
+            AddKnownSpells(friendlySpells, userSpellID)
+            AddKnownSpells(hostileSpells, userSpellID)
+            source = "user override"
         else
-            -- User spell not known (maybe changed spec/talents) - clear so auto-detect runs next call
-            currentFriendlySpell = nil
-            currentHostileSpell = nil
-            -- Worth a WARN: the user picked this deliberately and it is silently not being
-            -- used, which reads to them as the setting being ignored.
+
+
             DF:DebugWarn("RANGE", "user range spell %d is not known to this character - auto-detect will run instead", userSpellID)
         end
+    end
+
+    local autoFriendly, autoHostile = {}, {}
+    local spells = specID and specSpells[specID]
+    if spells then
+        AddKnownSpells(autoFriendly, spells.friendly)
+        AddKnownSpells(autoHostile, spells.hostile)
+    end
+
+    if #autoFriendly == 0 and #autoHostile == 0 and classFallbacks[playerClass] then
+        spells = classFallbacks[playerClass]
+        AddKnownSpells(autoFriendly, spells.friendly)
+        AddKnownSpells(autoHostile, spells.hostile)
+    end
+    AddKnownSpells(friendlySpells, autoFriendly)
+    AddKnownSpells(hostileSpells, autoHostile)
+    currentFriendlySpell = friendlySpells[1]
+    currentHostileSpell = hostileSpells[1]
+    wipe(rezSpells)
+    AddKnownSpells(rezSpells, rezSpellByClass[playerClass])
+    currentRezSpell = rezSpells[1]
+
+    if currentFriendlySpell or currentHostileSpell then
+        DF:Debug("RANGE", "range spells (%s, spec %s): friendly=%s hostile=%s", source,
+            tostring(specID), DescribeSpells(friendlySpells), DescribeSpells(hostileSpells))
         return
     end
 
-    -- Try spec-specific spells (validated with IsPlayerSpell)
-    if specID and specSpells[specID] then
-        local spells = specSpells[specID]
-        currentFriendlySpell = spells.friendly and IsPlayerSpell(spells.friendly) and spells.friendly or nil
-        currentHostileSpell = spells.hostile and IsPlayerSpell(spells.hostile) and spells.hostile or nil
-        if currentFriendlySpell or currentHostileSpell then
-            DF:Debug("RANGE", "spell from spec %s: friendly=%s hostile=%s",
-                tostring(specID), tostring(currentFriendlySpell), tostring(currentHostileSpell))
-            return
-        end
-    end
-    
-    -- Fallback to class defaults (validated with IsPlayerSpell)
-    if classFallbacks[playerClass] then
-        local spells = classFallbacks[playerClass]
-        currentFriendlySpell = spells.friendly and IsPlayerSpell(spells.friendly) and spells.friendly or nil
-        currentHostileSpell = spells.hostile and IsPlayerSpell(spells.hostile) and spells.hostile or nil
-        DF:Debug("RANGE", "spell from class fallback: friendly=%s hostile=%s",
-            tostring(currentFriendlySpell), tostring(currentHostileSpell))
-        return
-    end
 
-    -- ☠ THE SILENT DEGRADE, AND IT WAS THE WHOLE CATEGORY'S BLIND SPOT. With no spell on
-    -- either side, range checking drops to CheckInteractDistance / always-in-range for the
-    -- rest of the session: fading either stops working or sticks on, which is the most
-    -- common real complaint about this module. It resolved to nil and said nothing, so the
-    -- log was indistinguishable from a healthy session that simply had no range
-    -- transitions -- RANGE only ever logged transitions, so empty meant both "fine" and
-    -- "dead". Every outcome above reports now, so the first line after enabling the
-    -- category answers "which spell did it pick", instead of leaving it to be inferred.
-    currentFriendlySpell = nil
-    currentHostileSpell = nil
+
+
+
     DF:DebugWarn("RANGE", "no range spell for class %s (spec %s) - falling back to interact distance",
         tostring(playerClass), tostring(specID))
 end
 
--- ============================================================
--- DEBUG SYSTEM
--- ============================================================
 
--- (verbose range tracing now lives in the debug console's RANGE category)
+
+
+
+
 local debugStats = {
     checks = 0,
     cacheHits = 0,
@@ -421,7 +488,7 @@ local debugStats = {
     lastReset = time(),
 }
 
--- Routed to the debug console's RANGE category.
+
 local DebugPrint = DF:MakeDebugPrinter("RANGE")
 
 local function ResetStats()
@@ -431,9 +498,9 @@ local function ResetStats()
     debugStats.lastReset = time()
 end
 
--- ============================================================
--- CHANGE DETECTION CACHE
--- ============================================================
+
+
+
 
 local rangeCache = {}
 
@@ -442,17 +509,46 @@ local function ClearRangeCache()
     wipe(rangeCache)
 end
 
--- ============================================================
--- RANGE CHECK FUNCTION
--- Returns: inRange (boolean or secret boolean)
---   Spell-based checks return normal booleans (cacheable, fast).
---   UnitInRange fallback may return secret booleans (Midnight+)
---   which propagate through SetAlphaFromBoolean downstream.
---   Falls back to CheckInteractDistance when spells return nil.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function SpellRangeAnswer(id, unit)
+    local inRange = C_Spell_IsSpellInRange(id, unit)
+    if inRange == nil and C_Spell_GetOverrideSpell then
+        local override = C_Spell_GetOverrideSpell(id)
+        if override and override ~= id then
+            inRange = C_Spell_IsSpellInRange(override, unit)
+        end
+    end
+    return inRange
+end
+
+
+
+
+local lastFallbackNote = {}
+local function NoteSpellFallback(unit)
+    if not (DF.DebugActive and DF:DebugActive("RANGE")) then return end
+    if UnitIsDeadOrGhost(unit) or not UnitIsConnected(unit) then return end
+    local now = GetTime()
+    if (lastFallbackNote[unit] or 0) + 30 > now then return end
+    lastFallbackNote[unit] = now
+    DF:DebugWarn("RANGE", "%s: no range spell answered (%s) - in combat the ~40yd UnitInRange fallback decides",
+        unit, DescribeSpells(friendlySpells))
+end
 
 local function CheckUnitRange(unit)
-    if UnitIsUnit(unit, "player") then
+    if DF.UnitIsUnit(unit, "player") then
         return true
     end
 
@@ -460,97 +556,103 @@ local function CheckUnitRange(unit)
         return true
     end
 
-    -- Phased units are always out of range (matches Grid2)
-    -- UnitPhaseReason returns nil for same-phase, a number if phased
+
+
     if UnitPhaseReason and UnitPhaseReason(unit) then
         return false
     end
 
-    -- Branch on UnitCanAttack (not UnitCanAssist) to handle cross-faction party members.
-    -- In the open world, cross-faction group members may have UnitCanAssist=false
-    -- but UnitCanAttack is also false (they're in your group). Using UnitCanAttack
-    -- ensures they fall through to the friendly path.
+
+
+
+
     if UnitCanAttack("player", unit) then
-        -- HOSTILE UNITS: IsSpellInRange returns clean booleans, trust directly
-        if currentHostileSpell then
-            local inRange = C_Spell_IsSpellInRange(currentHostileSpell, unit)
+
+        for i = 1, #hostileSpells do
+            local inRange = SpellRangeAnswer(hostileSpells[i], unit)
             if inRange ~= nil then
                 return inRange
             end
         end
-        -- No hostile spell or returned nil - assume in range
+
         return true
     end
 
-    -- FRIENDLY UNITS (party/raid members)
-    -- IsSpellInRange returns clean booleans - NOT secret values.
-    -- We trust the result directly (== true/false) like Grid2 does.
-    if currentFriendlySpell then
-        local inRange = C_Spell_IsSpellInRange(currentFriendlySpell, unit)
+
+
+
+
+
+    local nFriendly = #friendlySpells
+    for i = 1, nFriendly do
+        local inRange = SpellRangeAnswer(friendlySpells[i], unit)
         if inRange == true then
             return true
         elseif inRange == false then
-            -- Spell says OOR; OR with CheckInteractDistance out of combat
-            -- for leniency (avoids false OOR from spec/talent edge cases).
-            -- Both Grid2 and LibRangeCheck gate this behind !InCombat.
+
+
+
             if not InCombatLockdown() and CheckInteractDistance(unit, 4) then
                 return true
             end
             return false
         end
-        -- inRange == nil: spell can't target this unit (dead, offline, etc.)
     end
 
-    -- Dead target: try rez spell for accurate range on corpses
-    if currentRezSpell and UnitIsDeadOrGhost(unit) then
-        local inRange = C_Spell_IsSpellInRange(currentRezSpell, unit)
+
+    if UnitIsDeadOrGhost(unit) then
+        for i = 1, #rezSpells do
+            local inRange = SpellRangeAnswer(rezSpells[i], unit)
+            if inRange ~= nil then
+                return inRange
+            end
+        end
+    end
+
+
+
+
+    if not InCombatLockdown() then
+        return CheckInteractDistance(unit, 4) and true or false
+    end
+
+
+    if nFriendly > 0 then
+        NoteSpellFallback(unit)
+    end
+
+
+
+
+
+
+    if UnitInRange then
+        local inRange = UnitInRange(unit)
+        if issecretvalue and issecretvalue(inRange) then
+            return inRange
+        end
         if inRange ~= nil then
             return inRange
         end
     end
 
-    -- No spell result available.
-    -- Out of combat: CheckInteractDistance (~28yd follow distance)
-    -- Both Grid2 and LibRangeCheck avoid CheckInteractDistance in combat.
-    if not InCombatLockdown() then
-        return CheckInteractDistance(unit, 4) and true or false
-    end
 
-    -- IN COMBAT FALLBACKS:
 
-    -- UnitInRange as primary combat fallback (returns secret booleans in Midnight+)
-    -- Secret booleans propagate through the pipeline:
-    --   dfInRange → GetInRange → SetAlphaFromBoolean → SetAlpha
-    -- This gives DK/DH/Hunter/Warrior actual range fading in combat,
-    -- AND acts as a safety net when IsSpellInRange returns nil transiently.
-    if UnitInRange then
-        local inRange = UnitInRange(unit)
-        if issecretvalue and issecretvalue(inRange) then
-            return inRange  -- Secret boolean, handled by SetAlphaFromBoolean downstream
-        end
-        if inRange ~= nil then
-            return inRange  -- Normal boolean
-        end
-    end
 
-    -- If UnitInRange also failed (non-grouped unit, or API unavailable),
-    -- and we had a friendly spell that returned nil on a living connected
-    -- target, they're likely extremely far away — treat as out of range.
-    if currentFriendlySpell and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
+    if nFriendly > 0 and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
         DebugPrint("OOR-NIL", unit, "spell AND UnitInRange both failed on alive/connected target in combat")
         return false
     end
 
-    -- No method available or inconclusive — assume in range.
-    -- This matches Grid2's approach for classes without friendly spells
-    -- in combat: "return InCombat or CheckInteractDistance(unit, 4)"
-    -- which always returns true when in combat.
+
+
+
     return true
 end
 
--- ============================================================
--- APPLY RANGE ALPHA TO A FRAME
--- ============================================================
+
+
+
 
 function DF:UpdateRange(frame)
     if not frame or not frame.unit then return end
@@ -560,11 +662,11 @@ function DF:UpdateRange(frame)
     
     local unit = frame.unit
 
-    -- Player is always in range — skip all checks and cache logic.
-    -- dfInRange may hold a secret boolean from a previous UnitInRange
-    -- fallback (Midnight+), so check issecretvalue before boolean-testing
-    -- it — `not <secret>` raises "execution tainted" and spams errors.
-    if UnitIsUnit(unit, "player") then
+
+
+
+
+    if DF.UnitIsUnit(unit, "player") then
         local dfSecret = issecretvalue and issecretvalue(frame.dfInRange)
         if dfSecret or frame.dfInRange ~= true then
             frame.dfInRange = true
@@ -590,22 +692,22 @@ function DF:UpdateRange(frame)
     
     debugStats.checks = debugStats.checks + 1
     
-    -- Cache comparison: secret values (from UnitInRange fallback) can't be
-    -- compared with == so we always update when secrets are involved.
-    -- Spell-based results are normal booleans and cache efficiently.
+
+
+
     local cached = rangeCache[unit]
     local isSecret = issecretvalue and (issecretvalue(inRange) or issecretvalue(cached))
     if not isSecret and cached == inRange then
         debugStats.cacheHits = debugStats.cacheHits + 1
-        -- (Removed) a "SKIP <unit> cached:<v>" line here. It fired on the cache-HIT
-        -- branch, i.e. it logged that NOTHING changed, once per unit per
-        -- UNIT_IN_RANGE_UPDATE — hundreds of lines a second in a moving raid, every
-        -- one of them uninteresting, and they evicted the real trace under maxLines.
-        -- The cache-MISS branch below already logs the transition, which is the event
-        -- anyone reading RANGE actually wants. debugStats.cacheHits still counts them
-        -- for /df debug range.
-        -- Still need to update THIS frame if it hasn't been initialized
-        -- (multiple frames can share the same unit, e.g. pinned frames)
+
+
+
+
+
+
+
+
+
         local dfSecret = issecretvalue and issecretvalue(frame.dfInRange)
         if dfSecret or frame.dfInRange ~= inRange then
             frame.dfInRange = inRange
@@ -620,40 +722,31 @@ function DF:UpdateRange(frame)
     rangeCache[unit] = inRange
     DebugPrint("UPDATE", unit, "was:", tostring(cached), "now:", tostring(inRange))
 
-    -- ☠ AURA SNAPSHOT AT THE RANGE EDGE — the one moment that answers "did the aura
-    -- really persist, or did Only Mine stop filtering?", and the one moment nobody can
-    -- type a command in. Lives on the cache-MISS branch so it fires once per real
-    -- crossing, not once per range check. Self-gated on the AURACONTAINER debug channel
-    -- (costs nothing while off) and pcall'd, because a diagnostic must never be able to
-    -- break the range pass it rides on. See AuraContainer.NoteRangeTransition for how
-    -- to read the pair of lines it produces.
+
+
+
+
+
+
+
     if DF.AuraContainer and DF.AuraContainer.NoteRangeTransition then
         pcall(DF.AuraContainer.NoteRangeTransition, unit, inRange)
     end
 
-    -- ★★ COMING BACK INTO RANGE CLEARS A STALE VISIBILITY LATCH.
-    -- ☠ NOTHING ELSE WAS ASKING. The latch is set on the frames' full-update path and cleared
-    -- by a reconcile that runs on PLAYER_REGEN_ENABLED and PLAYER_ENTERING_WORLD only -- and a
-    -- party member walking out of visible range and back produces neither. Krathe, 2026-09-09:
-    -- "AD indicators not showing on a player in my party until I reload again, seems to happen
-    -- every time I go out of range and back into range." His trail shows the latch going on at
-    -- 01:53:39, the unit back in range at 01:53:49, and the latch clearing at 01:54:17 -- 38
-    -- seconds later, and only because combat happened to end. Out of combat it never clears.
-    -- ⚠ THIS PATH IS THE RIGHT ONE because it is the only place that knows a unit came BACK.
-    -- Range-in is a strictly stronger condition than visible (spell range is inside the render
-    -- radius), so it cannot fire for a unit that is still away -- and the verb re-asks
-    -- UnitIsVisible anyway rather than trusting the implication.
-    -- ⚠ COSTS A TABLE LOOKUP when the unit is not latched, which is every crossing but the
-    -- ones this exists for: ReconcileUnitLatch reads the registry before it touches the API.
-    -- ⚠ pcall'd for the same reason as the diagnostic above -- a heal must never be able to
-    -- break the range pass it rides on.
-    -- ☠☠ issecretvalue FIRST, AS ITS OWN STATEMENT, and this file is why the rule exists:
-    -- `inRange` comes from the UnitInRange fallback and CAN be secret -- the cache comparison
-    -- twenty lines up says so in as many words. A bare `if inRange then` boolean-tests it and
-    -- throws, taking the range pass with it. The local `isSecret` above is not the right test
-    -- either: it folds in the CACHED value, so it reads true for a clean inRange beside a
-    -- secret cached one, and we would skip a heal we could have made.
-    -- ⚠ A SECRET READ SIMPLY DOES NOT HEAL HERE. The 3s tick is the net under it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local rangeSecret = issecretvalue and issecretvalue(inRange) or false
     if not rangeSecret and inRange
         and DF.AuraContainer and DF.AuraContainer.ReconcileUnitLatch then
@@ -668,9 +761,9 @@ function DF:UpdateRange(frame)
 
 end
 
--- ============================================================
--- PET FRAME RANGE UPDATES
--- ============================================================
+
+
+
 
 function DF:UpdatePetRange(frame)
     if not frame or not frame.unit then return end
@@ -683,7 +776,7 @@ function DF:UpdatePetRange(frame)
     if not ownerUnit then return end
     
     local inRange = true
-    if UnitExists(ownerUnit) and not UnitIsUnit(ownerUnit, "player") then
+    if UnitExists(ownerUnit) and not DF.UnitIsUnit(ownerUnit, "player") then
         if IsInGroup() or IsInRaid() then
             inRange = CheckUnitRange(ownerUnit)
         end
@@ -699,23 +792,23 @@ function DF:UpdatePetRange(frame)
 
     frame.dfInRange = inRange
 
-    -- ⚠ 0.4, matching every other consumer and the Config default. This read 0.55, a
-    -- value that appears nowhere else: ElementAppearance and HealthFade both use
-    -- `db.rangeFadeAlpha or 0.4` and Core/Config seeds 0.4. Invisible while the key is
-    -- present, wrong on an old import or a hand-edited SavedVariables.
+
+
+
+
     local outOfRangeAlpha = db.rangeFadeAlpha or 0.4
 
-    -- ☠ FRAME ONLY -- NOT the health bar as well.
-    -- The pet health bar is a plain child (CreateFrame("StatusBar", nil, frame),
-    -- SetAllPoints) with no SetIgnoreParentAlpha, so setting BOTH multiplied the fades
-    -- together: 0.4 x 0.4 = 0.16 on the bar and the name/health text parented to it, while
-    -- the frame itself sat at 0.4. HealthFade.lua's own header states the rule this broke --
-    -- "only set frame:SetAlpha (cascades to children). Do NOT also set healthBar:SetAlpha
-    -- or the alpha double-stacks."
-    --
-    -- SetAlphaFromBoolean handles the secret boolean UnitInRange returns for non-healer
-    -- specs on Midnight+; the plain branch is the pre-12.1 fallback.
-    -- Frame Fade base (ElementAppearance) multiplied in, so a pet recedes with its owner.
+
+
+
+
+
+
+
+
+
+
+
     local base = DF.GetFrameBaseAlpha and DF:GetFrameBaseAlpha(db, frame) or 1
     if frame.SetAlphaFromBoolean then
         frame:SetAlphaFromBoolean(inRange, base, outOfRangeAlpha * base)
@@ -724,15 +817,15 @@ function DF:UpdatePetRange(frame)
     end
 end
 
--- ============================================================
--- PET RANGE HELPER
--- UNIT_IN_RANGE_UPDATE doesn't fire for pet units. When the
--- owner's range event fires we piggyback a pet range update.
--- ============================================================
+
+
+
+
+
 
 local function UpdatePetForOwner(ownerUnit)
     if ownerUnit == "player" then
-        -- Player's own pet
+
         if DF.petFrames and DF.petFrames.player then
             local petFrame = DF.petFrames.player
             if not petFrame.dfPetHidden then
@@ -740,7 +833,7 @@ local function UpdatePetForOwner(ownerUnit)
             end
         end
     else
-        -- Party/raid pet — parse the index from the owner unit token
+
         local prefix, index = ownerUnit:match("^(%a+)(%d+)$")
         if not index then return end
         index = tonumber(index)
@@ -759,21 +852,21 @@ local function UpdatePetForOwner(ownerUnit)
     end
 end
 
--- ============================================================
--- RANGE UPDATE TIMER
--- Safety-net polling that runs alongside UNIT_IN_RANGE_UPDATE.
--- The event gives instant response for Blizzard's ~38yd range,
--- but doesn't cover spell-based ranges or all edge cases.
--- Both Grid2 and ElvUI use polling; we keep both for reliability.
--- ============================================================
+
+
+
+
+
+
+
 
 local rangeAnimFrame = CreateFrame("Frame")
 local rangeAnimGroup = rangeAnimFrame:CreateAnimationGroup()
 local rangeAnim = rangeAnimGroup:CreateAnimation()
-rangeAnim:SetDuration(0.5)  -- Default 0.5s. Configurable via options.
+rangeAnim:SetDuration(0.5)
 rangeAnimGroup:SetLooping("REPEAT")
 
--- Hoisted callback - avoids creating a new closure every tick
+
 local function RangeCheckFrame(frame)
     if frame and frame:IsShown() then
         DF:UpdateRange(frame)
@@ -785,27 +878,28 @@ end
 
 rangeAnimGroup:SetScript("OnLoop", function()
     if DF:MemTestDisabled("enableRange") then return end
-    if not DF.partyHeader then return end
+
+    if not (DF.GroupHeadersReady and DF:GroupHeadersReady()) then return end
 
     local contentType = DF:GetContentType()
 
     if contentType == "arena" then
-        -- Arena: arena frames + the ARENA pet track. (Highlights are still excluded.)
+
         if DF.IterateArenaFrames then
             DF:IterateArenaFrames(RangeCheckFrame)
         end
-        -- ☠ ARENA PETS WERE OMITTED ENTIRELY. DF.arenaPetFrames appeared nowhere in this
-        -- file: the branch above said "no pets" and the event helper maps a raidN owner
-        -- straight to DF.raidPetFrames -- the HIDDEN track in arena, not the arena one. So
-        -- in a 3v3 every arena unit frame faded and the pet frames under them stayed at
-        -- full brightness for the whole match.
-        --
-        -- SetPetFrameVisible explicitly hands alpha ownership to the range system ("Set to 1
-        -- so range system can take over"), and in arena nothing ever took over. Same
-        -- omission class the pets file already fixed once for Anchor / Offset X / Offset Y.
-        -- 1..5 rather than #arenaPetFrames: the table is sparse (a slot exists only once
-        -- that arena pet has been created), so the length operator is unreliable. Every
-        -- other consumer in Pets.lua walks it the same way.
+
+
+
+
+
+
+
+
+
+
+
+
         if DF.arenaPetFrames then
             for i = 1, 5 do
                 local frame = DF.arenaPetFrames[i]
@@ -818,10 +912,10 @@ rangeAnimGroup:SetScript("OnLoop", function()
             end
         end
     elseif contentType then
-        -- Raid content (battleground/mythic/instanced/openWorld): raid frames + raid pets
+
         DF:IterateRaidFrames(RangeCheckFrame)
 
-        -- Raid pinned frames (only if initialized for raid mode and header is shown/enabled)
+
         if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.currentMode == "raid" then
             for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
                 local header = DF.PinnedFrames.headers[setIndex]
@@ -848,10 +942,10 @@ rangeAnimGroup:SetScript("OnLoop", function()
             end
         end
     else
-        -- Party/solo: party frames + player pet + party pets
+
         DF:IteratePartyFrames(RangeCheckFrame)
 
-        -- Party pinned frames (only if initialized for party mode and header is shown/enabled)
+
         if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.currentMode == "party" then
             for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
                 local header = DF.PinnedFrames.headers[setIndex]
@@ -889,8 +983,8 @@ rangeAnimGroup:SetScript("OnLoop", function()
         end
     end
 
-    -- Pinned boss frames (work in both raid and party content — independent of group type).
-    -- Boss units don't fire UNIT_IN_RANGE_UPDATE, so polling is the only way to detect range.
+
+
     if contentType and contentType ~= "arena" and DF.PinnedFrames and DF.PinnedFrames.bossFrames then
         for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
@@ -906,52 +1000,57 @@ rangeAnimGroup:SetScript("OnLoop", function()
     end
 end)
 
--- ============================================================
--- EVENT HANDLERS
--- ============================================================
+
+
+
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
 eventFrame:RegisterEvent("PLAYER_TALENT_UPDATE")
+
+
+
+
+
+pcall(eventFrame.RegisterEvent, eventFrame, "TRAIT_CONFIG_UPDATED")
+eventFrame:RegisterEvent("SPELLS_CHANGED")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
--- Lazy-cached reference to unitFrameMap (populated by Headers.lua after load)
+
 local unitFrameMap
 
--- UNIT_IN_RANGE_UPDATE is routed through the roster unit event dispatcher
--- (RosterEvents.lua) so it only fires for player/partyN/raidN — never for
--- nameplates, target, focus, mouseover, or any other unit token. This is one
--- of only two events Grid2 specifically routes through its dispatcher (the
--- other being UNIT_AURA) because the per-unit cost adds up enough during
--- movement to justify the C++-level filter.
+
+
+
+
 local rangeSubscriber = {}
 function rangeSubscriber:OnUnitInRange(event, unit)
     if not unit then return end
-    -- Player frame doesn't need range updates (always in range of itself).
+
     if unit == "player" then return end
 
-    -- Lazy-init the unitFrameMap reference
+
     if not unitFrameMap then
         unitFrameMap = DF.unitFrameMap
         if not unitFrameMap then return end
     end
 
-    -- Main frame: O(1) lookup
+
     local frame = unitFrameMap[unit]
     if frame and frame:IsShown() then
         DF:UpdateRange(frame)
     end
 
-    -- Pinned frames: may show the same unit on a second frame
+
     if DF.PinnedFrames and DF.PinnedFrames.initialized and DF.PinnedFrames.headers then
         for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local header = DF.PinnedFrames.headers[setIndex]
             if header and header:IsShown() then
                 local maxChildren = DF.PinnedFrames.currentMode == "raid" and 40 or 5
                 for i = 1, maxChildren do
-                    -- Precomputed attribute name: per UNIT_IN_RANGE_UPDATE.
+
                     local child = header:GetAttribute(DF.CHILD_ATTR[i])
                     if child and child:IsShown() and child.unit == unit then
                         DF:UpdateRange(child)
@@ -961,8 +1060,8 @@ function rangeSubscriber:OnUnitInRange(event, unit)
         end
     end
 
-    -- Pinned boss frames: UNIT_IN_RANGE_UPDATE doesn't fire for boss units in
-    -- practice, but register here as fallback coverage if Blizzard changes behavior.
+
+
     if DF.PinnedFrames and DF.PinnedFrames.bossFrames then
         for setIndex = 1, (DF.PinnedFrames.MAX_SETS or 4) do
             local frames = DF.PinnedFrames.bossFrames[setIndex]
@@ -977,22 +1076,21 @@ function rangeSubscriber:OnUnitInRange(event, unit)
         end
     end
 
-    -- Pet frames: UNIT_IN_RANGE_UPDATE doesn't fire for pets,
-    -- but pet range is derived from the owner — update it here.
+
+
     UpdatePetForOwner(unit)
 end
 DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_IN_RANGE_UPDATE", "OnUnitInRange")
 
--- ★ RE-SEED ON THE EDGES UNIT_IN_RANGE_UPDATE DOES NOT COVER. Phasing and connection
--- changes move a unit's range answer (CheckUnitRange reads UnitPhaseReason; an offline
--- unit re-connecting comes back with whatever it last had) without firing the range
--- event, and the appearance chain only re-runs when the cached answer CHANGES -- so
--- until the poll happened to disagree with the cache, the frame kept the old alpha.
--- Forget the unit's cache and the frame's stamp, then re-evaluate: UpdateRange sees a
--- change no matter what the answer is and re-drives the whole element chain. Same
--- shape as the roster re-assignment reset in Frames/Headers.lua, and the two events
--- EllesmereUI re-seeds on for the same reason. Rare events, so the full sweep of a
--- unit's frames (main + pinned) is affordable.
+
+
+
+
+
+
+
+
+
 function rangeSubscriber:OnUnitRangeReseed(event, unit)
     if not unit or unit == "player" then return end
     DF:ClearRangeCacheForUnit(unit)
@@ -1005,8 +1103,8 @@ function rangeSubscriber:OnUnitRangeReseed(event, unit)
         frame.dfInRange = nil
         DF:UpdateRange(frame)
     end
-    -- Pinned frames (both pools) through the shared walker: a pinned set may show the
-    -- same unit on a second frame, and a party-mode set can hold more than five.
+
+
     if DF.IteratePinnedFrames then
         DF.IteratePinnedFrames(function(child)
             if child.unit == unit then
@@ -1020,65 +1118,84 @@ end
 DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_PHASE", "OnUnitRangeReseed")
 DF:RegisterRosterUnitEvent(rangeSubscriber, "UNIT_CONNECTION", "OnUnitRangeReseed")
 
+
+
+
+local prevFriendly, prevHostile, prevRez = {}, {}, {}
+local function SnapshotDiffers(prev, list)
+    local changed = #prev ~= #list
+    for i = 1, #list do
+        if prev[i] ~= list[i] then changed = true end
+        prev[i] = list[i]
+    end
+    for i = #list + 1, #prev do prev[i] = nil end
+    return changed
+end
+
 eventFrame:SetScript("OnEvent", function(self, event, ...)
-    if event == "PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
+    if event == "TRAIT_CONFIG_UPDATED" or event == "SPELLS_CHANGED" then
+
+
+        UpdateRangeSpell()
+        local a = SnapshotDiffers(prevFriendly, friendlySpells)
+        local b = SnapshotDiffers(prevHostile, hostileSpells)
+        local c = SnapshotDiffers(prevRez, rezSpells)
+        if a or b or c then ClearRangeCache() end
+    elseif event == "PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
         local unit = ...
-        -- PLAYER_TALENT_UPDATE fires without a unit arg, so always update
+
         if event == "PLAYER_TALENT_UPDATE" or unit == "player" then
             UpdateRangeSpell()
             ClearRangeCache()
         end
     elseif event == "PLAYER_ENTERING_WORLD" then
-        -- Initialize range spell on login/reload
+
         UpdateRangeSpell()
         ClearRangeCache()
     elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
-        -- Clear cache on combat transitions so stale values from a different
-        -- combat state don't persist (e.g. CheckInteractDistance results from
-        -- out-of-combat shouldn't carry into combat where that API is unavailable)
+
+
+
         ClearRangeCache()
     end
 end)
 
--- ============================================================
--- START TIMER & INITIALIZE
--- ============================================================
 
--- Also initialize immediately in case we loaded late
+
+
+
+
 UpdateRangeSpell()
 
 C_Timer.After(1, function()
-    -- Re-check after 1 second to ensure spec info is available
+
     UpdateRangeSpell()
-    -- Apply configured interval from DB (default 0.5s)
+
     if DF.db then
         local db = DF:GetDB()
         local interval = db and db.rangeUpdateInterval or 0.5
         rangeAnim:SetDuration(interval)
     end
     rangeAnimGroup:Play()
-    -- (Removed) DF.RangeTimer = rangeAnimGroup. Write-only -- the only mention in
-    -- either addon was this assignment, so nothing could stop, restart or inspect the
-    -- timer through it. The group is driven from this file via the local.
 end)
 
--- Called by Options panel when user changes the range update interval slider
+
 function DF:SetRangeUpdateInterval(interval)
     interval = interval or 0.5
     rangeAnim:SetDuration(interval)
 end
 
--- ============================================================
--- API FOR OPTIONS UI
--- ============================================================
 
--- Get list of available spells for dropdown
+
+
+
+
 function DF:GetRangeSpellOptions()
     local options = {
         { value = 0, label = "Auto (Spec Default)" }
     }
     
-    -- Helper to get actual spell range from spell data (accounts for talents)
+
     local function GetSpellRange(spellID, fallback)
         if spellID and C_Spell.GetSpellInfo then
             local spellInfo = C_Spell.GetSpellInfo(spellID)
@@ -1089,24 +1206,26 @@ function DF:GetRangeSpellOptions()
         return fallback or "?yd"
     end
     
-    -- Add spec default info
+
     if currentSpecID and specSpells[currentSpecID] then
         local spells = specSpells[currentSpecID]
         if spells.friendly then
-            local name = C_Spell_GetSpellName(spells.friendly)
+            local autoID = FirstKnownSpell(spells.friendly)
+                or (type(spells.friendly) == "table" and spells.friendly[1] or spells.friendly)
+            local name = C_Spell_GetSpellName(autoID)
             if name then
-                options[1].label = "Auto: " .. name .. " (" .. GetSpellRange(spells.friendly, spells.range) .. ")"
+                options[1].label = "Auto: " .. name .. " (" .. GetSpellRange(autoID, spells.range) .. ")"
             end
         else
-            -- Classes without friendly spells (DK, DH, Hunter, Warrior)
-            -- use UnitInRange/CheckInteractDistance as fallback
+
+
             options[1].label = "Auto: UnitInRange (~40yd)"
         end
     end
     
-    -- Common healing spells for manual selection
+
     local commonSpells = {
-        -- Healer spells
+
         { id = 774,    name = "Rejuvenation",       class = "DRUID" },
         { id = 8936,   name = "Regrowth",            class = "DRUID" },
         { id = 2061,   name = "Flash Heal",          class = "PRIEST" },
@@ -1114,13 +1233,14 @@ function DF:GetRangeSpellOptions()
         { id = 8004,   name = "Healing Surge",       class = "SHAMAN" },
         { id = 19750,  name = "Flash of Light",      class = "PALADIN" },
         { id = 116670, name = "Vivify",              class = "MONK" },
+        { id = 361469, name = "Living Flame",        class = "EVOKER" },
         { id = 355913, name = "Emerald Blossom",     class = "EVOKER" },
-        -- Utility spells
+
         { id = 1459,   name = "Arcane Intellect",    class = "MAGE" },
         { id = 20707,  name = "Soulstone",           class = "WARLOCK" },
     }
     
-    -- Filter to show only spells the player knows or all if they want
+
     for _, spell in ipairs(commonSpells) do
         if IsPlayerSpell(spell.id) or spell.class == playerClass then
             local name = C_Spell_GetSpellName(spell.id) or spell.name
@@ -1134,21 +1254,21 @@ function DF:GetRangeSpellOptions()
     return options
 end
 
--- Called when user changes the range spell setting
+
 function DF:SetRangeCheckSpell(spellID)
-    -- Note: The Options dropdown already sets the value in the mode-specific db
-    -- This function just triggers the update
+
+
     UpdateRangeSpell()
     ClearRangeCache()
 end
 
--- Get current range spell info for display
+
 function DF:GetCurrentRangeSpellInfo()
     local spellID = currentFriendlySpell or currentHostileSpell
     local spellName, range
 
     if currentFriendlySpell then
-        -- Has a friendly spell - show it with actual range
+
         spellName = C_Spell_GetSpellName(currentFriendlySpell) or "Unknown"
         if C_Spell.GetSpellInfo then
             local spellInfo = C_Spell.GetSpellInfo(currentFriendlySpell)
@@ -1157,18 +1277,18 @@ function DF:GetCurrentRangeSpellInfo()
             end
         end
     else
-        -- No friendly spell (DK, DH, Hunter, Warrior) - show fallback method
+
         spellName = "UnitInRange"
         range = "~40yd"
     end
 
-    -- Fallback to hardcoded range if nothing found yet
+
     if not range and currentSpecID and specSpells[currentSpecID] then
         range = specSpells[currentSpecID].range or "40yd"
     end
     range = range or "Unknown"
     
-    -- Check if using custom override or auto
+
     local isCustom = false
     local userSpellID = nil
     if DF.db then
@@ -1194,15 +1314,15 @@ function DF:GetCurrentRangeSpellInfo()
     }
 end
 
--- Force update (for options panel)
+
 function DF:RefreshRangeSpell()
     UpdateRangeSpell()
     ClearRangeCache()
 end
 
--- ============================================================
--- SLASH COMMANDS
--- ============================================================
+
+
+
 
 DF:RegisterDebugSlash("DFRANGE", "Range fading diagnostics", false, "/dfrange")
 SlashCmdList["DFRANGE"] = function(msg)
@@ -1220,8 +1340,8 @@ SlashCmdList["DFRANGE"] = function(msg)
         o:Section("Cache")
         o:Field("checks", debugStats.checks, "NEUTRAL")
         o:Field("hits", debugStats.cacheHits, "GOOD")
-        -- A miss is normal traffic, not a fault, so it stays neutral; the HIT RATE
-        -- is the number worth colouring, and only WARN once it is actually poor.
+
+
         o:Field("misses", debugStats.cacheMisses, "NEUTRAL")
         o:Field("hit rate", hitRate .. "%", hitRate >= 70 and "GOOD" or "WARN")
         o:Siblings("range")
@@ -1244,12 +1364,15 @@ SlashCmdList["DFRANGE"] = function(msg)
         o:Section("Spec")
         o:Field("class", tostring(playerClass), "NEUTRAL")
         o:Field("spec", tostring(specID) .. " (index " .. tostring(specIndex) .. ")", "NEUTRAL")
-        -- A cached spec ID that has drifted from the live one means the range spell
-        -- was resolved for the wrong spec, which is a real fault worth flagging.
+
+
         o:Field("cached spec", tostring(currentSpecID), currentSpecID == specID and "GOOD" or "BAD")
 
         o:Section("Resolved spells")
         o:Field("friendly", spellLine(currentFriendlySpell))
+        if #friendlySpells > 1 then
+            o:Field("then tried", DescribeSpells({ select(2, unpack(friendlySpells)) }), "NEUTRAL")
+        end
         o:Field("hostile", spellLine(currentHostileSpell))
         o:Field("rez", spellLine(currentRezSpell))
 
@@ -1263,8 +1386,10 @@ SlashCmdList["DFRANGE"] = function(msg)
                 .. ", raid " .. tostring(DF.db.raid and DF.db.raid.rangeCheckSpellID or "none"), "NEUTRAL")
         end
         if UnitExists("party1") then
-            local testResult = currentFriendlySpell and C_Spell_IsSpellInRange(currentFriendlySpell, "party1")
-            o:Field("live test on party1", tostring(testResult), testResult ~= nil and "GOOD" or "BAD")
+            for _, id in ipairs(friendlySpells) do
+                local testResult = SpellRangeAnswer(id, "party1")
+                o:Field("live test on party1: " .. id, tostring(testResult), testResult ~= nil and "GOOD" or "BAD")
+            end
         end
         o:Siblings("range")
 
@@ -1292,18 +1417,18 @@ SlashCmdList["DFRANGE"] = function(msg)
     end
 end
 
--- ============================================================
--- LEGACY API
--- ============================================================
+
+
+
 
 function DF:ClearRangeCache()
     ClearRangeCache()
 end
 
--- Clear range cache for a single unit (used when unit assignment changes on a frame)
+
 function DF:ClearRangeCacheForUnit(unit)
     if unit then
         rangeCache[unit] = nil
-        rangeCache["pet_" .. unit] = nil  -- Also clear pet cache for this unit
+        rangeCache["pet_" .. unit] = nil
     end
 end

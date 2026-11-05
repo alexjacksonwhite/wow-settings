@@ -8,20 +8,22 @@ local LibTSMTypes = select(2, ...).LibTSMTypes
 local Operation = LibTSMTypes:Init("Operation")
 local Util = LibTSMTypes:Include("Operation.Util")
 local OperationType = LibTSMTypes:IncludeClassType("OperationType")
+local OrderedTable = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.OrderedTable")
 local TempTable = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.TempTable")
-local Database = LibTSMTypes:From("LibTSMUtil"):Include("Database")
-local Iterator = LibTSMTypes:From("LibTSMUtil"):IncludeClassType("Iterator")
+local Iterator = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.Iterator")
+local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local Log = LibTSMTypes:From("LibTSMUtil"):Include("Util.Log")
+local Database = LibTSMTypes:From("LibTSMDatabase"):Include("Database")
 local private = {
 	db = nil,
-	customStringSettingIter = nil,
 	shouldCreateDefault = nil,
 	characterKey = nil,
 	factionrealm = nil,
-	settings = nil, ---@type table<string,table<string,OperationSettings>>
-	types = {}, ---@type table<string,OperationType>|OperationType[]
+	settings = nil, ---@type table<string,table<string,OperationSettings>>!
+	types = {}, ---@type OrderedTable.Table<string,OperationType>
 	relationshipTemp = {},
 	uuidsTemp = {},
+	customStringFilterFunc = {},
 }
 local DEFAULT_OPERATION_NAME = "#Default"
 
@@ -33,12 +35,10 @@ local DEFAULT_OPERATION_NAME = "#Default"
 
 Operation:OnModuleLoad(function()
 	private.db = Database.NewSchema("OPERATIONS")
-		:AddStringField("moduleName")
+		:AddStringField("typeName")
 		:AddStringField("operationName")
-		:AddIndex("moduleName")
+		:AddIndex("typeName")
 		:Commit()
-	private.customStringSettingIter = Iterator.New()
-		:SetFilterFunc(function(operationType, key) return operationType:IsCustomString(key) end)
 end)
 
 
@@ -65,26 +65,32 @@ end
 
 ---Iterates over the common setting keys.
 ---@return fun(): string @Iterator with fields: `settingKey`
+---@return table
 function Operation.CommonSettingKeyIterator()
 	return OperationType.CommonSettingKeyIterator()
 end
 
 ---Iterates over the custom string setting keys.
 ---@param typeName string The operation type
----@return fun(): string @Iterator with fields: `settingKey`
+---@return IteratorObject<fun(): string> @Iterator with fields: `settingKey`
 function Operation.CustomStringSettingKeyIterator(typeName)
-	local operationType = private.types[typeName]
-	return private.customStringSettingIter:ExecuteWithContext(operationType, operationType:SettingIterator())
+	if not private.customStringFilterFunc[typeName] then
+		private.customStringFilterFunc[typeName] = function(key)
+			return private.types[typeName]:IsCustomString(key)
+		end
+	end
+	return Iterator.Acquire(private.types[typeName]:SettingIterator())
+		:Filter(private.customStringFilterFunc[typeName])
 end
 
 ---Loads operation settings.
----@param settings table<string,OperationSettings>
+---@param settings table<string,table<string,OperationSettings>>
 function Operation.Load(settings)
 	local didUpdate = private.settings and true or false
 	private.settings = settings
 	if didUpdate then
 		-- Settings changed, so validate the new settings
-		for _, operationType in ipairs(private.types) do
+		for _, _, operationType in OrderedTable.Iterator(private.types) do
 			local typeName = operationType:GetName()
 			if private.settings[typeName] then
 				private.ValidateOperations(typeName)
@@ -118,8 +124,7 @@ end
 function Operation.RegisterType(operationType)
 	assert(type(private.shouldCreateDefault) == "boolean")
 	local name = operationType:GetName()
-	private.types[name] = operationType
-	tinsert(private.types, operationType)
+	OrderedTable.Insert(private.types, name, operationType)
 
 	local shouldCreateDefaultOperations = private.shouldCreateDefault or not private.settings[name]
 	private.settings[name] = private.settings[name] or {}
@@ -135,7 +140,7 @@ end
 ---Creates a new DB query.
 ---@return DatabaseQuery
 function Operation.NewQuery()
-	return private.db:NewQuery()
+	return private.db:NewOwnedQuery()
 end
 
 ---Returns whether or not an operation type exists.
@@ -159,14 +164,18 @@ function Operation.GetMaxNumber(typeName)
 	return private.types[typeName]:GetMaxNumber()
 end
 
+---Returns whether or not the default operation of a type is excluded from the base group.
+---@param typeName string The operation type
+---@return boolean
+function Operation.IsDefaultExcludedFromBaseGroup(typeName)
+	return private.types[typeName]:IsDefaultExcludedFromBaseGroup()
+end
+
 ---Iterates over the operation types.
 ---@return fun(): number, string @Iterator with fields: `index`, `typeName`
+---@return unknown
 function Operation.TypeIterator()
-	local result = TempTable.Acquire()
-	for _, operationType in ipairs(private.types) do
-		tinsert(result, operationType:GetName())
-	end
-	return TempTable.Iterator(result)
+	return OrderedTable.KeyIterator(private.types)
 end
 
 ---Creates a new operation of the specified type.
@@ -175,12 +184,9 @@ end
 function Operation.Create(typeName, operationName)
 	local typeSettings = private.settings[typeName]
 	assert(private.types[typeName] and not typeSettings[operationName])
-	typeSettings[operationName] = {}
+	typeSettings[operationName] = {} ---@diagnostic disable-line: missing-fields
 	Operation.Reset(typeName, operationName)
-	private.db:NewRow()
-		:SetField("moduleName", typeName)
-		:SetField("operationName", operationName)
-		:Create()
+	private.db:InsertRow(typeName, operationName)
 end
 
 ---Imports a collection of operations.
@@ -217,13 +223,11 @@ function Operation.Rename(typeName, oldName, newName)
 	end
 
 	-- Update the DB
-	private.db:NewQuery()
-		:Equal("moduleName", typeName)
+	local uuid = private.db:NewAutoReleaseQuery()
+		:Equal("typeName", typeName)
 		:Equal("operationName", oldName)
-		:GetSingleResultAndRelease()
-		:SetField("operationName", newName)
-		:Update()
-		:Release()
+		:GetSingleResultWithUUID()
+	private.db:UpdateRow(uuid, "operationName", newName)
 end
 
 ---Copies operation settings from one operation to another.
@@ -244,7 +248,7 @@ end
 
 ---Deletes an operation or list of operations.
 ---@param typeName string The type of the operation
----@param operationName string|string[] The name of the operation(s)
+---@param operationNames string|string[] The name of the operation(s)
 function Operation.Delete(typeName, operationNames)
 	assert(#private.uuidsTemp == 0)
 	if type(operationNames) == "table" then
@@ -256,7 +260,7 @@ function Operation.Delete(typeName, operationNames)
 	end
 
 	-- Update the DB
-	private.db:BulkDelete(private.uuidsTemp)
+	private.db:DeleteRow(private.uuidsTemp)
 	wipe(private.uuidsTemp)
 end
 
@@ -277,14 +281,21 @@ function Operation.Reset(typeName, operationName, key)
 	end
 end
 
+---Gets the number of operations for a given type.
+---@param typeName string The type of the operations to get the number of
+---@return number
+function Operation.GetNumber(typeName)
+	return Table.Count(private.settings[typeName])
+end
+
 ---Iterates over the available operations by name.
 ---@param typeName string The type of the operations to iterate over
 ---@return fun(): number, string @Iterator with fields: `index`, `operationName`
+---@return table
+---@return number
 function Operation.Iterator(typeName)
 	local operations = TempTable.Acquire()
-	for operationName in pairs(private.settings[typeName]) do
-		tinsert(operations, operationName)
-	end
+	Table.GetKeys(private.settings[typeName], operations)
 	sort(operations)
 	return TempTable.Iterator(operations)
 end
@@ -346,8 +357,8 @@ end
 ---@param typeName string The type of the operation
 ---@param operationName string The name of the operation
 ---@param operationSettings OperationSettings The operation settings
----@param silentMissingCommonKeys boolean
----@param noRelationshipCheck boolean
+---@param silentMissingCommonKeys? boolean
+---@param noRelationshipCheck? boolean
 ---@return boolean
 function Operation.SanitizeSettings(typeName, operationName, operationSettings, silentMissingCommonKeys, noRelationshipCheck)
 	local didReset = private.types[typeName]:SanitizeOperation(operationName, operationSettings, silentMissingCommonKeys)
@@ -419,12 +430,21 @@ end
 ---@param typeName string The type of the operation
 ---@param operationName string The name of the operation
 ---@param key string The setting key
----@param targetOperationName string The name of the target operation
+---@param targetOperationName? string The name of the target operation or nil to clear the relationship
 function Operation.SetRelationship(typeName, operationName, key, targetOperationName)
 	assert(targetOperationName == nil or private.settings[typeName][targetOperationName])
 	assert(private.types[typeName]:HasSetting(key))
-	local settings = Operation.GetSettings(typeName, operationName)
-	settings.relationships[key] = targetOperationName
+	local operationSettings = Operation.GetSettings(typeName, operationName)
+	operationSettings.relationships[key] = targetOperationName
+	local sourceSettings = operationSettings
+	while operationSettings.relationships[key] do
+		local newSettings = private.settings[typeName][sourceSettings.relationships[key]]
+		if not newSettings then
+			break
+		end
+		sourceSettings = newSettings
+	end
+	operationSettings[key] = sourceSettings[key]
 end
 
 ---Get the existing relationship (or nil if none is set).
@@ -481,12 +501,12 @@ function private.DeleteOperation(typeName, operationName)
 	assert(typeSettings[operationName])
 	typeSettings[operationName] = nil
 	private.RemoveDeadRelationships(typeName)
-	local row = private.db:NewQuery()
-		:Equal("moduleName", typeName)
+	local uuid = private.db:NewAutoReleaseQuery()
+		:Equal("typeName", typeName)
 		:Equal("operationName", operationName)
-		:GetSingleResultAndRelease()
-	local uuid = row:GetUUID()
-	row:Release()
+		:Iterator()
+		:GetValueAndRelease()
+	assert(uuid)
 	return uuid
 end
 

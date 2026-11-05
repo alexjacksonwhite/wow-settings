@@ -31,7 +31,6 @@ local UNLOCK_ALPHA = 0.35
 local TEXT_FONT = "GameFontHighlightSmall"
 local FALLBACK_COLOR = { 1, 1, 1 }
 local UNIT = "player"
-local CHAT_PREFIX = "|cff33ff99Cull|r: "
 local ABBREVIATE_ABOVE = 100000
 
 -- Power type ids are stable across clients; Enum.PowerType is absent on some of them.
@@ -132,7 +131,7 @@ local inCombat, unlocked = false, false
 local elapsedSinceTick = 0
 
 local function Print(message)
-    print(CHAT_PREFIX .. message)
+    CullPrint(message)
 end
 
 local function CachePlayerClass()

@@ -27,19 +27,19 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function AuctionPostContext.__private:__init()
-	self._baseItemString = nil
-	self._itemString = nil
-	self._ownerStr = nil
-	self._currentBid = nil
-	self._displayedBid = nil
-	self._itemDisplayedBid = nil
-	self._buyout = nil
-	self._itemBuyout = nil
-	self._quantity = nil
+	self._baseItemString = nil ---@type string!
+	self._itemString = nil ---@type string!
+	self._ownerStr = nil ---@type string!
+	self._currentBid = nil ---@type number!
+	self._displayedBid = nil ---@type number!
+	self._itemDisplayedBid = nil ---@type number!
+	self._buyout = nil ---@type number!
+	self._itemBuyout = nil ---@type number!
+	self._quantity = nil ---@type number!
 end
 
 
@@ -117,34 +117,31 @@ function AuctionPostContext:CanPost()
 		return false
 	end
 	local numBags = BagTracking.CreateQueryBagsItemAuctionable(ItemString.GetBaseFast(self._itemString))
-		:SumAndRelease("quantity")
+		:AutoRelease()
+		:Sum("quantity")
 	return numBags > 0
 end
 
 ---Gets info for posting.
----@return string? itemString
----@return number? itemDisplayedBid
----@return number? itemBuyout
----@return string? ownerStr
+---@return (string? itemString, number? itemDisplayedBid, number? itemBuyout, number? quantity, string? ownerStr)
 function AuctionPostContext:GetInfo()
 	assert(self._itemString)
-	local foundItem = false
-	local backupItemString = nil
-	local query = BagTracking.CreateQueryBagsAuctionable()
-		:OrderBy("slotId", true)
-		:Select("itemString")
-	local baseItemString = ItemString.GetBaseFast(self._itemString)
-	for _, itemString in query:Iterator() do
-		if itemString == self._itemString then
-			foundItem = true
-		elseif not backupItemString and ItemString.GetBaseFast(itemString) == baseItemString then
-			backupItemString = itemString
+	local itemString = nil
+	local hasExactItem = BagTracking.CreateQueryBagsAuctionable()
+		:AutoRelease()
+		:Equal("itemString", self._itemString)
+		:IsNotEmpty()
+	if hasExactItem then
+		itemString = self._itemString
+	else
+		itemString = BagTracking.CreateQueryBagsAuctionable()
+			:AutoRelease()
+			:OrderBy("slotId", true)
+			:Equal("baseItemString", ItemString.GetBaseFast(self._itemString))
+			:GetFirstResult("itemString")
+		if not itemString then
+			return nil, nil, nil, nil, nil
 		end
-	end
-	query:Release()
-	local itemString = foundItem and self._itemString or backupItemString
-	if not itemString then
-		return nil
 	end
 	return itemString, self._itemDisplayedBid, self._itemBuyout, self._quantity, self._ownerStr
 end

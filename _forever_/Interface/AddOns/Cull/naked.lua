@@ -10,6 +10,8 @@ local SKIP_SLOTS = {
 local savedGear = {}
 local isNaked = false
 
+local ERROR_COLOR = "|cffff6060"
+
 local function BuildFreeBagSlots()
   local free = {}
   for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
@@ -24,7 +26,7 @@ end
 
 local function StripGear()
   if InCombatLockdown() then
-    print("|cffff6060[Cull]|r Cannot unequip in combat.")
+    CullPrint("Cannot unequip in combat.", ERROR_COLOR)
     return
   end
 
@@ -41,13 +43,13 @@ local function StripGear()
   end
 
   if #equipSlots == 0 then
-    print("|cff00ccff[Cull]|r No gear to remove.")
+    CullPrint("No gear to remove.")
     return
   end
 
   local freeSlots = BuildFreeBagSlots()
   if #freeSlots < #equipSlots then
-    print("|cffff6060[Cull]|r Not enough bag space (" .. #freeSlots .. " free, need " .. #equipSlots .. ").")
+    CullPrint("Not enough bag space (" .. #freeSlots .. " free, need " .. #equipSlots .. ").", ERROR_COLOR)
     return
   end
 
@@ -57,7 +59,7 @@ local function StripGear()
     if i > #equipSlots then
       ticker:Cancel()
       isNaked = true
-      print("|cff00ccff[Cull]|r Gear unequipped. /naked again to re-equip.")
+      CullPrint("Gear unequipped. /naked again to re-equip.")
       return
     end
     local slot = equipSlots[i]
@@ -75,7 +77,7 @@ end
 
 local function ReequipGear()
   if InCombatLockdown() then
-    print("|cffff6060[Cull]|r Cannot equip in combat.")
+    CullPrint("Cannot equip in combat.", ERROR_COLOR)
     return
   end
 
@@ -84,7 +86,7 @@ local function ReequipGear()
   end
   wipe(savedGear)
   isNaked = false
-  print("|cff00ccff[Cull]|r Gear re-equipped.")
+  CullPrint("Gear re-equipped.")
 end
 
 SLASH_CULLNAKED1 = "/naked"

@@ -1,18 +1,18 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- ============================================================
--- FILTER REGISTRY - FILTER DESIGNER GUI
--- Two-column editor for the buff filter registry: built-in
--- preset categories (per-profile enable/disable overrides) and
--- account-wide custom filters. Called from Options/Options.lua
--- via DF.BuildFilterDesignerPage().
--- ============================================================
+
+
+
+
+
+
+
 
 local pairs, ipairs, type = pairs, ipairs, type
 local format = string.format
@@ -20,6 +20,8 @@ local tinsert = table.insert
 local tsort = table.sort
 local mmax = math.max
 local mfloor = math.floor
+
+local mceil = math.ceil
 local CreateFrame = CreateFrame
 local C_Timer = C_Timer
 local GetBuildInfo = GetBuildInfo
@@ -27,35 +29,34 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local L = DF.L
 
-local FALLBACK_ICON = 134400 -- question mark
+local FALLBACK_ICON = 134400
 
 local function Trim(s)
     return (s or ""):match("^%s*(.-)%s*$")
 end
 
--- The async load-on-demand spell tooltip (R.ShowSpellTooltip), the fixed
--- class grouping order (R.PickerClassOrder), the localized class names
--- (R.ClassDisplayName) and the class-coloured name styling
--- (R.ApplyClassNameColor) live in FilterRegistry/SpellPicker.lua — shared
--- with the spell database picker. That file loads AFTER this one, so bind
--- them at build time (inside BuildFilterDesignerPage), never at file scope.
 
--- Spell-list "still showing this spell?" predicate for the async tooltip
--- (file-local so the pooled OnEnter handlers don't allocate a closure per
--- hover)
+
+
+
+
+
+
+
+
+
 local function SpellRowStillShows(row, spellID)
     return row._spellID == spellID and not row._raw
 end
 
--- ============================================================
--- NAME PROMPT + DELETE CONFIRM
--- Both go through the addon's own popup: GUI:PromptName for the name, and a
--- plain alert for the confirm. This file used to carry its own copy of the
--- Blizzard StaticPopup idiom, duplicated from the Designer preset bar.
--- ============================================================
 
--- DF.GUI, not GUI: this file's `GUI` is a local inside BuildFilterDesignerPage,
--- so at this scope the bare name would be a nil global.
+
+
+
+
+
+
+
 local function PromptFilterName(message, default, acceptLabel, callback)
     DF.GUI:PromptName({
         title       = L["Filter Name"],
@@ -77,10 +78,10 @@ local function ConfirmDeleteFilter(displayName, onAccept)
     })
 end
 
--- Error keys from R:DecodeFilterString / R:ExportFilter -> user-facing text.
--- A string carrying another DandersFrames prefix is a valid export of the WRONG
--- kind, and is called out as such: "that isn't a filter string" would send
--- someone hunting for corruption when they simply pasted into the wrong box.
+
+
+
+
 local function FilterStringError(errKey)
     if errKey == "profile" then
         return L["That's a profile string. Import it from the Profiles page instead."]
@@ -95,49 +96,36 @@ local function FilterStringError(errKey)
     elseif errKey == "corrupt" then
         return L["That filter string is corrupt or incomplete."]
     end
-    -- "libs", "encode", "noSelection" and anything unrecognised: nothing the
-    -- user can act on beyond retrying.
+
+
     return L["That doesn't look like a filter string."]
 end
 
--- The popup frame is a SINGLETON, and an alert button's handler runs
--- btnConfig.onClick() and THEN f:Hide(). So opening a second popup from inside
--- the first one's callback reconfigures the shared frame and then has it hidden
--- out from under it — the new popup flashes and vanishes. Defer a frame so the
--- first one finishes closing before the next opens.
+
+
+
+
+
 local function ChainPopup(fn)
     C_Timer.After(0, fn)
 end
 
--- Import a decoded payload, asking for a name ONLY if that name is already in the
--- list. A clean import (nothing clashes) stays a single paste with no extra step;
--- a clashing one gets Duplicate's treatment -- you see the name, pre-filled with a
--- suggestion that does not collide, and can change it before anything is saved.
---
--- Without this, import was the one path that committed a name you never saw: two
--- rows reading the same thing, and no way to tell from the Buffs page which one you
--- had ticked. Worst through "Import as Copy", which promises a distinguishable copy
--- and produced a row identical in both name AND spells.
---
--- ⚠ The prompt is CHAINED. Popups are a singleton here, so opening one from inside
--- another's handler needs the next frame; the "Import as Copy" route reaches this
--- from a popup button.
--- ☠ THIS FUNCTION IS AT FILE SCOPE, so it can see NEITHER of the two things it needs.
--- `R` (local R = DF.FilterRegistry) and `SelectFilter` are both declared INSIDE
--- DF:BuildFilterDesignerPage, hundreds of lines below -- a local declared later, in an
--- inner block, is not an upvalue of a function defined earlier at file scope. Both
--- therefore compiled as nil globals and every route through single-filter import died on
--- "attempt to index a nil value (global 'R')": a clean import, and "Import as Copy".
---
--- The regression came from hoisting the body OUT of BuildFilterDesignerPage to chain the
--- rename prompt; the references came with it and the scope did not. This file already
--- warns about the identical hazard for `GUI` a hundred lines above -- same trap, second
--- name.
---
--- Fixed by resolving R at call time (DF.FilterRegistry is the main addon's, resident
--- before this companion file ever runs) and by promoting SelectFilter to a file-scope
--- forward declaration that BuildFilterDesignerPage assigns into.
-local SelectFilter   -- forward declaration; assigned in DF:BuildFilterDesignerPage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local SelectFilter
 
 local function ImportNamed(def)
     local R = DF.FilterRegistry
@@ -154,7 +142,7 @@ local function ImportNamed(def)
             function(text)
                 text = Trim(text or "")
                 if text == "" then return end
-                def.name = text     -- decoded payload is ours; safe to retitle
+                def.name = text
                 SelectFilter("custom", R:ImportFilterPayload(def))
             end)
     end)
@@ -172,30 +160,30 @@ local function ShowFilterStringError(title, errKey)
     end)
 end
 
--- Deleting a custom filter must also unhook it from every profile's
--- per-mode selections (both the buff and defensive rows) AND from every
--- Aura Designer filter group's filterSelection (A5 — the AD preset
--- libraries plus legacy inline auraDesigner tables), or stale ids linger
--- in SavedVariables forever. Nil-safe against profiles that predate the
--- selection tables, are missing a mode entirely, or carry the pre-V2
--- flat (non-spec-keyed) layoutGroups shape.
+
+
+
+
+
+
+
 local function ScrubDeletedFilter(cfId)
     local sv = DandersFramesDB_v2
     local profiles = sv and sv.profiles
     if type(profiles) ~= "table" then return end
 
-    -- ⚠ Guarded like every other call to it from this addon: the parser is RESIDENT and
-    -- this file ships in the options companion, so the symbol is not guaranteed present.
-    -- ☠ Reported rather than silently skipped -- without the parser the three string-form
-    -- scrubs below cannot run, and a scrub that quietly does two thirds of its job is how
-    -- a dangling reference survives a "fix".
+
+
+
+
+
     local ParseRef = DF.ParseADFilterRef
     if not ParseRef then
         DF:DebugWarn("FILTER", "ScrubDeletedFilter: DF:ParseADFilterRef unavailable -- @custom: references in AD effect keys, triggers and conditions were NOT scrubbed for '%s'", tostring(cfId))
     end
 
-    -- One array of layout-group records: nil the deleted id from every
-    -- filter group's customs selection. Member groups carry no selection.
+
+
     local function scrubGroupArray(groups)
         for _, g in ipairs(groups) do
             if type(g) == "table" then
@@ -206,8 +194,8 @@ local function ScrubDeletedFilter(cfId)
             end
         end
     end
-    -- layoutGroups is spec-keyed post-V2 ({ [specKey] = {groups} }) but may
-    -- still be the legacy flat array on unmigrated configs — walk both shapes.
+
+
     local function scrubLayoutGroups(lg)
         if type(lg) ~= "table" then return end
         if lg[1] ~= nil then scrubGroupArray(lg) end
@@ -217,19 +205,17 @@ local function ScrubDeletedFilter(cfId)
             end
         end
     end
-    -- ☠ A @custom:<id> LIVES IN FOUR PLACES, not one. Beyond a group's filterSelection
-    -- this function used to scrub, the id appears as a plain STRING in three more:
-    --   (a) the aura KEY of a filter-owned effect  -- cfg.auras[spec][key] / cfg.otherAuras
-    --   (b) an effect's trigger list               -- auraCfg[typeKey].triggers[i]
-    --   (c) a condition group's trigger list       -- .conditions.groups[j].triggers[k]
-    -- Core/Profile.lua's export and import walks already handle (a) and (b) and say
-    -- outright that "collectSel never sees them" -- so the shapes were known here and the
-    -- scrub simply never caught up.
-    --
-    -- Leaving them dangling is not cosmetic: ResolveADFilterRef memoises `false`, the
-    -- effect renders nothing with no warning, and -- because nextFilterID lives in the
-    -- ACCOUNT-wide store -- a later filter can be issued the same cf id and the orphaned
-    -- reference silently binds to it.
+
+
+
+
+
+
+
+
+
+
+
     local function scrubRefList(list)
         if not ParseRef or type(list) ~= "table" then return end
         for i = #list, 1, -1 do
@@ -255,8 +241,8 @@ local function ScrubDeletedFilter(cfId)
         if not ParseRef or type(store) ~= "table" then return end
         for auraName, auraCfg in pairs(store) do
             scrubAuraCfg(auraCfg)
-            -- The filter-owned record itself: its KEY is the reference, so the whole
-            -- record goes. Nothing else can resolve it once the filter is gone.
+
+
             local kind, key = DF:ParseADFilterRef(auraName)
             if kind == "custom" and key == cfId then store[auraName] = nil end
         end
@@ -264,13 +250,13 @@ local function ScrubDeletedFilter(cfId)
     local function scrubADConfig(cfg)
         if type(cfg) == "table" then
             scrubLayoutGroups(cfg.layoutGroups)
-            -- Other Buffs layout groups: a flat array only (new store, never
-            -- spec-keyed — no dual-shape dispatch needed).
+
+
             if type(cfg.otherLayoutGroups) == "table" then
                 scrubGroupArray(cfg.otherLayoutGroups)
             end
-            -- ⚠ Dispatch on shape, like layoutGroups above: `auras` is spec-keyed only
-            -- after the lazy spec-scope migration has touched this adDB.
+
+
             local auras = cfg.auras
             if type(auras) == "table" then
                 local flat = false
@@ -289,13 +275,13 @@ local function ScrubDeletedFilter(cfId)
             scrubAuraStore(cfg.otherAuras)
         end
     end
-    -- Raid auto-layout overrides: a layout-edit session stores a whole-table
-    -- copy of the mode selection tables — INCLUDING .customs — into each
-    -- layout's overrides (AutoProfiles' ExitEditing diff scan), and
-    -- ApplyRuntimeProfile re-injects that copy on every activation. Without
-    -- this walk the deleted id resurrects with the layout, and a dangling
-    -- customs key makes ResolveSelection return an empty include map (the
-    -- row renders NOTHING while that layout is active).
+
+
+
+
+
+
+
     local function scrubSelection(sel)
         if type(sel) == "table" and type(sel.customs) == "table" then
             sel.customs[cfId] = nil
@@ -308,15 +294,15 @@ local function ScrubDeletedFilter(cfId)
             if type(ov) == "table" then
                 scrubSelection(ov.buffFilterSelection)
                 scrubSelection(ov.defensiveFilterSelection)
-                -- ☠ AND THE AURA DESIGNER OVERRIDE. `auraDesigner` is a WHOLE-TABLE
-                -- override key (Core/AutoProfiles.lua), so a layout edited while a filter
-                -- was linked carries its own copy of the AD config -- filterSelection
-                -- customs included. Scrubbing only the two selection keys above left the
-                -- deleted id inside that copy, and ApplyRuntimeProfile re-injects it on
-                -- every activation: exactly the resurrection this function's header
-                -- describes. A dangling customs key makes ResolveSelection return an empty
-                -- include map, and Factory's `next(res.map)` guard then drops the whole AD
-                -- filter group with no log while that layout is active.
+
+
+
+
+
+
+
+
+
                 scrubADConfig(ov.auraDesigner)
             end
         end
@@ -325,7 +311,7 @@ local function ScrubDeletedFilter(cfId)
                 if type(ct.profiles) == "table" then
                     for _, layout in pairs(ct.profiles) do scrubLayout(layout) end
                 end
-                scrubLayout(ct.profile)   -- mythic carries a single layout
+                scrubLayout(ct.profile)
             end
         end
     end
@@ -337,11 +323,11 @@ local function ScrubDeletedFilter(cfId)
                 if type(mode) == "table" then
                     scrubSelection(mode.buffFilterSelection)
                     scrubSelection(mode.defensiveFilterSelection)
-                    -- Legacy inline AD config (pre-preset-library profiles)
+
                     scrubADConfig(mode.auraDesigner)
                 end
             end
-            -- AD preset library (post-migration home of every AD config)
+
             if type(profile.auraDesignerPresets) == "table" then
                 for _, preset in pairs(profile.auraDesignerPresets) do
                     scrubADConfig(preset)
@@ -351,9 +337,9 @@ local function ScrubDeletedFilter(cfId)
         end
     end
 
-    -- Live runtime overlay: while an auto layout is ACTIVE its override copy
-    -- is what the raid proxy actually reads (until the next re-apply) — clear
-    -- the id there too so it can't drive the current session's rows.
+
+
+
     local live = DF.raidOverrides
     if type(live) == "table" then
         scrubSelection(live.buffFilterSelection)
@@ -361,15 +347,15 @@ local function ScrubDeletedFilter(cfId)
     end
 end
 
--- ============================================================
--- MAIN PAGE BUILD
--- ============================================================
 
-function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
-    -- Build frames once; subsequent calls just refresh widget data.
-    -- DoBuild wipes child.ThemeListeners and retires Add()ed children on every
-    -- rebuild, so the guard path re-adopts the height spacer and re-registers
-    -- the theme listener before refreshing.
+
+
+
+function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace)
+
+
+
+
     if pageRef._filterDesignerBuilt then
         local p = pageRef.child
         p.ThemeListeners = p.ThemeListeners or {}
@@ -378,9 +364,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             pageRef._fdSpacer:SetParent(p)
             table.insert(pageRef.children, pageRef._fdSpacer)
         end
-        -- Re-fit to the window before refreshing: the spacer the guard just
-        -- re-adopted carries a height from the LAST build, and the window may have
-        -- been resized since. Without this the page's scroll range is stale.
+
+
+
         if pageRef._fdResolvePanelHeight then pageRef._fdResolvePanelHeight() end
         if pageRef._fdRefreshAll then pageRef._fdRefreshAll() end
         return
@@ -391,136 +377,120 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     local parent = pageRef.child
     local R = DF.FilterRegistry
 
-    -- Shared helpers from FilterRegistry/SpellPicker.lua (loads after this
-    -- file — safe here because pages build long after load time)
+
+
     local CLASS_ORDER = R.PickerClassOrder
     local ClassDisplayName = R.ClassDisplayName
     local ApplyNameColor = R.ApplyClassNameColor
     local ShowSpellTooltip = R.ShowSpellTooltip
 
-    -- ========== LAYOUT CONSTANTS ==========
-    -- Panel height tracks the window instead of being pinned at 490. The page has
-    -- two independently scrolling lists, so any height the window can give them is
-    -- height they can use — a fixed value left a dead band under both panels on
-    -- anything but a short window.
-    --
-    -- Measured from GUI.contentFrame, which is anchored to the window's edges and
-    -- is therefore the real viewport. CHROME is everything this page stacks above
-    -- and below the panels: top pad + banner + gap, and below, the spell-database
-    -- freshness label and the bottom pad. It matches the spacer's own arithmetic
-    -- further down; both read this constant so they cannot drift apart.
-    --
-    -- CHIP_ROW_H is the consumer chip row between the banner and the panels, plus
-    -- the gap above it. It is folded into CHROME rather than added at each site so
-    -- the panel sizer and the page-height spacer cannot disagree about whether the
-    -- row exists -- they read one number.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local CHIP_H = 22
     local CHIP_ROW_H = CHIP_H + 10
 
-    -- ☠ TOP_INSET IS NOW 0, and it must stay in the arithmetic rather than being
-    -- deleted. It reserved vertical room for the Copy/Sync/Reset row the page host
-    -- Add()s above this content -- 25 for the buttons plus the standard gap. This
-    -- page owns no per-mode keys since filter selection moved to the consumers, so
-    -- CreateCopyButton returns a zero-height placeholder and there is no row to
-    -- clear: the reservation was pure empty space at the top of the page.
-    --
-    -- ⚠ It is declared HERE, beside PANEL_CHROME_H, and CHROME is written in terms
-    -- of it. Those two numbers have to move together -- the inset positions the
-    -- banner, CHROME tells the panel sizer and the page-height spacer how much room
-    -- the banner and everything around it take -- and this file has already been
-    -- bitten twice by exactly that class of paired constant drifting apart (see the
-    -- ROW2_Y / HEADER_H note in the right-hand header). Written as a sum, a change
-    -- to the inset cannot silently leave the sizer behind.
-    --
-    -- ☠ ABOVE THE PANELS ONLY -- BELOW_PANELS_H is the other end. This was ONE
-    -- number (66) covering both, and splitting it is fine; what was NOT fine was
-    -- the first attempt at the bottom half, which measured dbFreshLabel:GetHeight()
-    -- and called that "measured, not guessed". It was neither: GUI:CreateLabel
-    -- opens at a placeholder SetSize(w, 40) and only converges to the real wrapped
-    -- height in a deferred pass that is gated on `frame.settingsGroup` -- and this
-    -- label is anchored straight to leftPanel, so it is in no group, the converge
-    -- never runs, and GetHeight() returns the placeholder 40 for the life of the
-    -- page. A hard-coded 40 wearing a measurement's clothes.
-    --
-    -- 44 is HEAD's own allowance, arrived at before this session and correct: the
-    -- 2px gap under the panel, the note, and a little air. Restored rather than
-    -- re-derived.
-    --
-    -- 22 = 10 top pad + 12 banner-to-panel gap. The banner's own height is added by
-    -- the caller, since it re-wraps independently of the viewport.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local TOP_INSET = 0
     local BELOW_PANELS_H = 44
     local PANEL_CHROME_H = 22 + TOP_INSET + CHIP_ROW_H
     local PANEL_H_MIN = 320
-    -- Take 90% of what's left rather than all of it. Filling the viewport exactly
-    -- still tips the page's own scroll frame over its range — RefreshStates adds
-    -- its own bottom padding to the content height — and the main window grows a
-    -- scrollbar for a few pixels of overflow. The slack absorbs that without
-    -- needing to know the layout's padding, which is not this page's business.
+
+
+
+
+
     local PANEL_H_FRACTION = 0.90
-    local PANEL_H = 490   -- replaced by ResolvePanelHeight() before first layout
-    -- 240 until the right-hand header stopped needing so much room: the search box
-    -- and the Add-from-Database button used to share one row and fight for width, so
-    -- the right column was sized around the worst case. They are on separate rows
-    -- now, and the 30px goes to the filter list, where long custom names and the
-    -- longer preset names were the things actually running out of space.
+    local PANEL_H = 490
+
+
     local LEFT_W = 270
     local LEFT_ROW_H = 24
-    -- Left-list selection accent bar. Declared here because the row's on/off box is
-    -- positioned FROM it -- see the note at row.toggle.
+
+
     local ACCENT_X, ACCENT_W = 2, 3
 
-    -- Row shading, shared by BOTH lists (filters on the left, spells on the right).
-    -- Pulled from the shared palette rather than re-typed, so a retheme moves them.
-    --
-    -- ⚠ Both panels take CreatePanelBackdrop's DEFAULT, which is C_PANEL (0.12) —
-    -- not the darker C_BACKGROUND. Getting that backwards once already cost a round
-    -- trip, so it is written down here:
-    --   rest  = the BACKGROUND tone at 0.6, which lands UNDER the panel it sits on,
-    --           so each row reads as a recessed well. That well is what makes the
-    --           list look like a set of things you can click rather than lines of
-    --           text — it was never the problem and must not be flattened.
-    --   hover = C_HOVER, the value the main nav uses, well clear of the panel.
-    -- The old hover was 0.12, exactly the panel's own value, so hovering dissolved a
-    -- row INTO the background instead of lighting it up. That was the whole bug.
+
+
+
+
+
+
+
+
+
+
+
     local C = GUI.Colors
     local ROW_REST_R,  ROW_REST_G,  ROW_REST_B  = C.background.r, C.background.g, C.background.b
     local ROW_HOVER_R, ROW_HOVER_G, ROW_HOVER_B = C.hover.r, C.hover.g, C.hover.b
     local ROW_REST_A, ROW_HOVER_A = 0.6, 1
 
-    -- ⚠ SPELL ROWS ONLY (right panel). A hovered row climbs to C_HOVER (0.22) —
-    -- which is where its own controls live. Their fill is C_ELEMENT (0.18) and
-    -- their rest border is C_BORDER at HALF alpha, which over a hovered row
-    -- composites to ~0.235: a 0.015 difference, so a button dissolves into the
-    -- highlight it is sitting on. At rest the row is ~0.10 and the same button
-    -- is 0.084 clear, which is why they only merge on hover.
-    --
-    -- Only row.remove needs it now: the row's click does not fire that button, so it
-    -- just gets its border brightened enough to stay legible. Priming a destructive
-    -- "x" the row will NOT trigger would be worse than the merge.
-    --
-    -- row.check is deliberately not wired in: its checked mark is accent-coloured, so
-    -- it separates from the wash by HUE rather than by a few percent of grey, and it
-    -- takes no mouse of its own. (The membership BUTTON that used to live here did
-    -- need the full SetHovered treatment -- it is gone, and so is that branch.)
-    --
-    -- This does not move the row's own colour, which the main nav shares. The
-    -- button's own OnEnter/OnLeave still owns its look while the mouse is on it;
-    -- leaving a child re-enters the row, so the row's OnEnter re-applies after.
-    --
-    -- Left-hand filter rows carry no chromed controls (a label, a count and the
-    -- override dot), so they are deliberately not wired to this.
-    -- Derived, not picked by eye: at rest the border reads ~0.235 on a ~0.096 row,
-    -- a separation of ~0.14. Holding that same separation above a 0.22 hovered row
-    -- wants ~0.36 at full alpha. 0.40 gives a little margin without making the
-    -- button louder under the row's hover than under its own. One constant to
-    -- nudge if it wants more or less in game.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local ROW_CTRL_BORDER = 0.40
-    -- No table + ipairs: these run on every hover and this file keeps the pooled
-    -- row handlers allocation-free on purpose (see the file-local note up top).
+
+
     local function ShadeControl(btn, r, g, b, a)
-        -- A disabled control must stay dim — SetDisabled parks its own faint
-        -- border and expects nothing to light it up.
+
+
         if btn and not btn.dfDisabled then btn:SetBackdropBorderColor(r, g, b, a) end
     end
     local function ShadeRowControls(row, hovered)
@@ -528,44 +498,40 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         if hovered then
             r, g, b, a = ROW_CTRL_BORDER, ROW_CTRL_BORDER, ROW_CTRL_BORDER, 1
         else
-            r, g, b, a = C.border.r, C.border.g, C.border.b, 0.5   -- StyleButton's rest
+            r, g, b, a = C.border.r, C.border.g, C.border.b, 0.5
         end
         ShadeControl(row.remove, r, g, b, a)
     end
-    local SECTION_H = 26 -- section-label slot (bumped for the larger DFFontNormal labels)
+    local SECTION_H = 26
     local SPELL_ROW_H = 26
     local CLASS_HEADER_H = 22
-    -- (TOP_INSET moved up beside PANEL_CHROME_H — the two are one sum now.)
-    -- One dial for the status line's vertical cost. HEADER_H and the two rows below
-    -- the title all derive from it, so they cannot drift apart again.
-    local STATUS_ROW_H = 18
-    -- Slot for the caption above the filter name. It is PERMANENT even when the
-    -- caption is blank (the Debuffs tab's one row is a Blizzard list, not a filter):
-    -- a header that changes height on a tab switch makes the whole right column jump.
-    local EYEBROW_H = 13
-    local HEADER_H = 92 + STATUS_ROW_H + EYEBROW_H -- right column header (caption + 3 rows + status)
 
-    -- ========== STATE ==========
-    -- ⚠ Page state lives here, at the top, because a local declared further down the
-    -- file reads as a nil GLOBAL from a closure created earlier. (This note used to
-    -- explain the placement of `leftTab` specifically -- there is no such local any
-    -- more; the tab strip it belonged to is gone. The rule it states still applies to
-    -- everything below.)
-    local selKind = "preset" -- "preset" | "custom"
+
+    local STATUS_ROW_H = 18
+
+
+
+    local EYEBROW_H = 13
+    local HEADER_H = 92 + STATUS_ROW_H + EYEBROW_H
+
+
+
+
+    local selKind = "preset"
     local selKey = R.Categories[1] and R.Categories[1].key
-    local searchText = "" -- lowercased query
-    -- Records whose spell-ID children are showing. VIEW state only, never saved:
-    -- an expander is where you are looking, not what you configured. Keyed by
-    -- rec.id, so a record expanded under one filter stays expanded when the same
-    -- spell appears under another -- which is the point, since the mute it edits
-    -- is filter-independent too.
+    local searchText = ""
+
+
+
+
+
     local expandedRecords = {}
 
-    local RefreshLeft, RefreshRight, RefreshAll, UpdateActionStates, OpenPicker -- forward declarations
+    local RefreshLeft, RefreshRight, RefreshAll, UpdateActionStates, OpenPicker
 
-    -- ========== CHANGE PROPAGATION ==========
-    -- The aura pipeline's reaction to a filter-definition change. Mirrors the
-    -- local DirectFilterChanged on the Aura Filters page (not visible here).
+
+
+
     local function DirectFilterChangedProxy()
         if DF.RebuildDirectFilterStrings then
             DF:RebuildDirectFilterStrings()
@@ -575,40 +541,39 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
     end
 
-    -- ☠ NOTHING DEBUFF LIVES ON THIS PAGE. The Optional Debuffs list, Blizzard's
-    -- debuff categories and the which-dispels-count dropdown all moved to the Debuff
-    -- Bar page (GUI/Pages/Indicators.lua) when selection moved out to the consumers.
-    -- Their storage is unchanged -- the same per-mode `debuffBlacklist` and
-    -- `debuffFilter*` keys -- only the UI moved.
-    --
-    -- Do not fold any of it back in. Debuffs are not filters: membership is
-    -- Blizzard's and cannot be edited, so pairing them with an editable buff library
-    -- under one tab strip taught every reader that the two worked the same way.
 
-    -- Row kinds that own an editable spell list, and so can become the right-hand
-    -- pane's selection. Both remaining kinds qualify, so this is always true for
-    -- anything in the list -- kept because the row handler is written against KINDS,
-    -- and a page that later grows a non-editable row would otherwise silently open a
-    -- blank editor for it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local SELECTABLE_KIND = { preset = true, custom = true }
 
-    -- ========== FILTER SELECTION (which filters are ON for this mode) ==========
-    -- Moved here from the old Aura Filters page. Same live-resolution rule as the
-    -- blacklist above and for the same reason: this page builds ONCE and its guard
-    -- path never re-captures a db, so a capture taken at build time would write to
-    -- whichever mode happened to be selected then -- ticking a filter in Raid would
-    -- silently edit Party.
-    --
-    -- ⚠ THE ASYMMETRY, because it surprises everyone including us: which filters are
-    -- ON is PER-MODE (mode db), but which spells are IN a filter is ACCOUNT-WIDE (the
-    -- registry). Editing Healing in Party also edits it in Raid; switching Healing on
-    -- does not. The status bar says so out loud.
+
+
+
+
+
+
+
+
+
+
     local function ModeDB()
         return DF.db and DF.db[GUI.SelectedMode or "party"]
     end
 
-    -- ⚠ Create-if-missing only. NEVER reassign an existing inner table: the aura
-    -- pipeline holds references to these and a fresh table strands them.
+
+
     local function BuffSelection()
         local mdb = ModeDB()
         if not mdb then return nil end
@@ -619,20 +584,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return sel
     end
 
-    -- READ-ONLY from here on. Every setter went to the page that owns the control it
-    -- drove; what stays is what the status line and the consumer chips need in order
-    -- to REPORT which filters each consumer is using.
-    -- (IsPresetOn / IsCustomOn are gone. They answered "is this filter on for the
-    -- CURRENT mode", which is a question this page can no longer sensibly ask -- it
-    -- has no mode. FilterConsumers walks both modes and reads the selection tables
-    -- itself.)
+
+
+
     local function GetFlag(key)
         local mdb = ModeDB()
         return (mdb and mdb[key]) and true or false
     end
 
-    -- ========== CUSTOM FILTER HELPERS ==========
-    -- Stable name-sorted id list (the store is id-keyed)
+
+
     local function SortedCustomIDs()
         local ids = {}
         for cfId in pairs(R:ReadStore().customFilters) do
@@ -647,14 +608,12 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return ids
     end
 
-    local function CustomSpellCount(f)
-        local n = 0
-        for _ in pairs(f.spells) do n = n + 1 end
-        for _ in pairs(f.rawIDs) do n = n + 1 end
-        return n
-    end
 
-    -- Display name of the current selection (duplicate-prompt prefill)
+
+
+
+
+
     local function CurrentDisplayName()
         if selKind == "preset" then
             for _, cat in ipairs(R.Categories) do
@@ -666,71 +625,51 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return f and (f.name or tostring(selKey)) or ""
     end
 
-    -- ========== INFO BANNER ==========
-    -- The banner text + tone swap by selection: the buff filters are a whitelist
-    -- (opt-in — nothing shows until a filter carrying it is on), the blacklist is
-    -- the inverse (opt-out — you name what to hide rather than what to show).
-    -- Naming that flip is what keeps the Hide/Show rows from reading like the
-    -- Enable/Disable ones above.
-    --
-    -- ⚠ The blacklist copy must NOT say debuffs "all show" — the Aura Filters page
-    -- carries a debuffFilter selection that already restricts them, so opt-out
-    -- describes the MECHANISM here, not the starting state.
-    --
-    -- Each text also has to carry what you can DO, because the two halves differ:
-    -- buff filters are editable and you can add your own, while the blacklist is a
-    -- fixed catalog (BlacklistDebuffs) with search, add-by-ID, add-from-database
-    -- and Duplicate all hidden or disabled. "This list is fixed" is what answers
-    -- the missing add button.
-    --
-    -- Both texts are ~2 lines, so the swap barely changes the banner height. RefreshRight
-    -- drives the swap; SetHTML is idempotent so it only recomputes on a real
-    -- buff<->blacklist transition. HTML mode so the buff copy links back to the
-    -- Aura Filters page (which links here) — SetHTML re-tints the link per theme.
+
+
+
+
+
+
+
+
+
     local function fdBannerLink(text, pageId)
         local tc = (GUI.GetThemeColor and GUI.GetThemeColor()) or { r = 1, g = 0.82, b = 0 }
         local col = string.format("|cFF%02X%02X%02X",
             math.floor((tc.r or 1) * 255), math.floor((tc.g or 1) * 255), math.floor((tc.b or 1) * 255))
         return col .. "|HdfPage:" .. pageId .. "|h" .. text .. "|h|r"
     end
-    -- Where each banner link lands. A bare page id only switches tabs; an entry here
-    -- also scrolls to that page's section and pulses it, through the shared
-    -- settings-link path every other cross-page link in the GUI uses.
-    --
-    -- ☠ GUI:LinkToSetting, not a hand-rolled SelectTab + timer. It owns both timings
-    -- (0.12 for the tab to build, 0.05 for the scroll to settle) and it calls
-    -- Search:ScrollToSection itself. The search breadcrumb learned this the hard way
-    -- -- see the note at Features/Search.lua:898.
-    --
-    -- ⚠ BORDER ONLY, and both flags are required: FlashWidget's fill is opt-OUT
-    -- (`opts.fill ~= false`), so passing border alone outlines AND washes the target.
-    -- "Defensive Filters" resolves to a whole settings group, which is a large area
-    -- for a filled pulse (same call as the search breadcrumb, Krathe 2026-08-07).
-    --
-    -- ⚠ Only the Defensive Icon has an entry. The Aura Designer's filter selection is
-    -- not a page section at all -- it lives per filter GROUP, inside a card the user
-    -- may never have created -- so there is nothing stable to scroll to, and a section
-    -- that does not resolve lands you on the page with no flash, which reads as a dead
-    -- link. Same for the Buffs page, where the bar is the whole page rather than a
-    -- section of it.
-    -- Every consumer now has a named section to land on, because every consumer now
-    -- picks its own filters. Before the move only the Defensive Icon did, which is
-    -- why it was the only entry here.
-    --
-    -- ⚠ The Aura Designer has no entry ON PURPOSE. Its filter selection is not a page
-    -- section -- it lives per filter GROUP, inside a card the user may never have
-    -- created -- so there is nothing stable to scroll to, and a section that does not
-    -- resolve lands you on the page with no flash, which reads as a dead link.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local BANNER_LINK_SECTION = {
         auras_buffs         = L["Buff Filters"],
         auras_debuffs       = L["Debuff Filters"],
         auras_defensiveicon = L["Defensive Filters"],
     }
     local function fdBannerLinkClick(pageId)
-        -- ⚠ A banner link that lands on a page id nothing registered is a SILENT
-        -- no-op: the word is styled and hover-lit like every other link, the click
-        -- runs, and nothing happens. That is indistinguishable from a dead link and
-        -- it is what a page-id typo looks like from the outside, so say so.
+
+
+
+
         if not (GUI.Pages and GUI.Pages[pageId]) then
             DF:DebugWarn("GUI", "Filter Designer banner link points at unregistered page '%s'", tostring(pageId))
             return
@@ -746,98 +685,79 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             GUI.SelectTab(pageId)
         end
     end
-    -- Krathe's copy, 2026-08-09, adopted verbatim bar three fixes (a "bellow"
-    -- typo, "are a list" -> "are lists" for the plural subject, and "Buff Bar" ->
-    -- "Buff Bar" to agree with the page of that name and the status line's
-    -- L["Buff Bar (%s)"] a few inches right of here).
-    --
-    -- Three beats, in the order a newcomer needs them: what a filter IS, what you may
-    -- do to one, and what selecting it does. The first predecessor opened on the
-    -- freedom ("You have full control over buff filters"), which answers a question the
-    -- reader has not reached -- they do not yet know what the thing is.
-    --
-    -- ⚠ This comment described beat one for a while before the copy actually had it:
-    -- a draft opened "This page designs BUFF filters", which is what the PAGE does,
-    -- not what a filter IS. Naming the activity still assumes the reader knows the
-    -- noun. Fixed 2026-08-10 -- beat one is the em-dash appositive ("lists of the
-    -- buffs you want to see"), and it is a definition or this comment is lying again.
-    --
-    -- ⚠ This banner now carries the ENTIRE model, because the section headers no
-    -- longer help: they read "Built-In Filters" / "Custom Buff Filters", which name
-    -- the groups but say nothing about the checkbox. "Selecting them below" is
-    -- therefore the ONLY statement of what a tick does, and "below" is a real
-    -- reference to the list underneath -- do not reorder the page so that stops being
-    -- true, and do not trim that clause as redundant. It is not redundant any more.
-    --
-    -- ⚠ It also supersedes the old "one sentence, deliberately" rule. That rule was a
-    -- reaction to a predecessor running to two paragraphs and six links; three short
-    -- sentences and two links is not that, and the page had been under-explaining
-    -- itself -- which is the complaint this rewrite answers.
-    --
-    -- It does NOT say "editing a filter changes it everywhere it is used". That
-    -- warning is not dropped, it is placed where it can be accurate: the STATUS LINE
-    -- under each filter's name lists that filter's actual consumers, live, which a
-    -- fixed sentence cannot do -- whether the Aura Designer uses a given filter
-    -- depends on whether you have built a filter group and linked it.
-    --
-    -- ⚠ SIX %s, and they are NOT all the same kind. In reading order:
-    --   1  Buff Filters      -- coloured emphasis (green)
-    --   2  Buff Bar          -- page link
-    --   3  Defensive Icon    -- page link
-    --   4  Aura Designer     -- page link
-    --   5  Debuff Filters    -- coloured emphasis (red)
-    --   6  Debuff Bar        -- page link
-    -- The four links must stay bare destination names -- an article glued on in
-    -- translation lands inside the underline.
-    --
-    -- ⚠ #2 reads "Buff Bar" because that is now the PAGE's name -- the Buffs page was
-    -- renamed to Buff Bar in the same change, precisely so that the thing this sentence
-    -- names and the thing the link lands on are the same words. One string,
-    -- L["Buff Bar"], shared by the nav row, every See Also and this link.
-    --
-    -- ⚠ #1 and #5 reuse L["Buff Filters"] / L["Debuff Filters"] -- the SAME strings
-    -- BANNER_LINK_SECTION above scrolls to and pulses. So the coloured phrase here is
-    -- literally the name of the group the reader lands on, not a paraphrase of it.
-    -- That is why they are Title Case mid-sentence; do not "fix" the capitals.
-    --
-    -- ⚠ Colour, not caps, and not bold. The draft this replaced shouted BUFF to say
-    -- buffs-only; Krathe's call 2026-08-10 was to emphasise instead. Bold is not
-    -- available -- a FontString has no weight axis, "bold" in WoW means either a
-    -- different font FILE (we ship Roboto-Bold, but SetSettingsFont resolves the
-    -- USER's chosen settings font, so hard-coding one face makes the emphasised words
-    -- the only text on the page ignoring that setting) or the OUTLINE flag, which at
-    -- 11px reads as smeared rather than heavy. Colour has neither problem and is what
-    -- WoW itself uses for inline emphasis.
-    --
-    -- ⚠ Deliberately NOT GUI:ToneHex("success"/"danger"), which is the sanctioned
-    -- helper for inline emphasis and is WRONG here: those hexes carry the banner tone
-    -- vocabulary, so a red drawn from it would say this debuff sentence is a warning.
-    -- It is not -- it is a neutral statement of who authors those filters. These two
-    -- are category colours (which kind of aura), muted to sit inside an info banner.
-    --
-    -- The words differ too ("Buff Filters" vs "Debuff Filters"), so the colour is
-    -- redundant reinforcement rather than the only thing distinguishing them -- which
-    -- is what keeps a red/green pair legible to a red-green colourblind reader.
-    -- ⚠ The red's blue channel sits BELOW its green (47 < 62) and that is the whole
-    -- point of the value. The first pass used ffe07a7a, which has G and B identical --
-    -- equal G/B is what makes a red read as rose, and it did: "almost pink" (Krathe,
-    -- 2026-08-10). Brightening it does not help, it just turns the pink up. Tipping
-    -- blue under green is what makes it read as red at this lightness, so if these
-    -- are ever retuned, keep B < G rather than raising luminance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local EMPH_BUFF   = "ff7be08c"
     local EMPH_DEBUFF = "ffff6247"
-    -- ☠ PER WORD, not once around the phrase. The banner renders through SetHTML,
-    -- which splits plain text on SPACES and gives every word its own FontString -- so
-    -- a |c…|r spanning two words dies at the split: the opener lands on "Buff", the
-    -- |r lands on "Filters", and word two falls back to the body grey. That is not a
-    -- theory, it is what shipped for one revision (Krathe, 2026-08-10): the banner
-    -- drew a green "Buff" beside a grey "Filters" while the popup -- ONE FontString,
-    -- no splitting -- drew the whole phrase green off the identical string.
-    --
-    -- Wrapping each word is correct in both renderers, because the gaps between the
-    -- tokens are spaces and a space has no ink to colour. Anything that formats text
-    -- for the banner must do this; a phrase helper that wraps once is only ever right
-    -- by accident, when the phrase happens to be a single word.
+
+
+
+
+
+
+
+
+
+
+
+
     local function fdEmph(text, hex)
         return (text:gsub("%S+", function(w) return "|c" .. hex .. w .. "|r" end))
     end
@@ -849,68 +769,61 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         fdBannerLink(L["Aura Designer"], "auras_auradesigner"),
         fdEmph(L["Debuff Filters"], EMPH_DEBUFF),
         fdBannerLink(L["Debuff Bar"], "auras_debuffs"))
-    -- ⚠ ONE banner on this page, not two. This paragraph described a two-tab world:
-    -- a Debuffs tab with its own banner, a SELECTABLE_KIND that included "blacklist",
-    -- and a BuildTab that pinned selKind when you landed there. None of those exist
-    -- now -- SELECTABLE_KIND is { preset, custom }, there is no BuildTab and no tab
-    -- strip, and the Debuffs banner moved to the Debuff Bar page as that group's
-    -- subtitle. BUFF_BANNER below is the only banner constant left; the DEBUFF_BANNER
-    -- that other comments in this file pointed at is gone.
-    -- (The Debuffs-tab banner went to the Debuff Bar page as that group's subtitle.)
-    -- The "unselect one to hide it" clause above is the part nobody can guess: the box
-    -- means what it means everywhere else on the page -- this debuff shows -- so
-    -- hiding one is an UNselect, on a list called Blacklist. "Unselect", not "untick":
-    -- the box draws a filled square, not a tick glyph, and select/unselect is now the
-    -- page's one vocabulary for a checkbox at either level.
-    --
-    -- The only real warning on the page, and the reason it is worded around the
-    -- COMBINATION: any single category obviously misses things, so saying that adds
-    -- nothing. What is surprising is that switching on every category still is not
-    -- All Debuffs, because Blizzard tagged some debuffs with none of them and we
-    -- cannot widen the categories. Shown only while the categories are in play.
-    -- (The all-categories completeness caution went with them.)
+
+
+
+
+
+
+
+
+
+
+
+
     local banner = GUI:CreateInfoBanner(parent, {
         tone = "info",
         html = true,
+        dismissKey = "filterdesigner_intro",
         text = BUFF_BANNER,
         onLinkClick = fdBannerLinkClick,
     })
-    -- Below the Copy/Sync/Reset row the page host adds above us. That row is laid out
-    -- by BuildPage's own flow while everything here is positioned absolutely from the
-    -- page child, so the two only stay clear of each other because of this inset.
+
+
+
     banner:SetPoint("TOPLEFT", 10, -(10 + TOP_INSET))
     banner:SetPoint("RIGHT", -10, 0)
 
-    -- Which registry filters does one Aura Designer config reference? Groups carry
-    -- the same {presets, customs} selection shape the bars do, but they live in two
-    -- stores under a config:
-    --   .layoutGroups      -- spec-keyed post-V2 ({ [specKey] = {groups} }), still a
-    --                         flat array on unmigrated data, so BOTH shapes are walked
-    --   .otherLayoutGroups -- Other Buffs, a flat array only (newer store)
-    -- Same dual-shape dispatch as ScrubDeletedFilter at the top of this file and the
-    -- export collector in Profile.lua; a walk that handled only one shape would
-    -- silently under-report, which is the failure mode that matters here.
-    --
-    -- ⚠ GROUPS ARE NO LONGER THE ONLY WAY. As of 12.1 alpha 18 an Aura Designer
-    -- EFFECT can reference a filter too, as a plain string rather than a selection
-    -- table -- either filed under the "@preset:<key>" / "@custom:<id>" aura key (a
-    -- filter-owned effect) or listed as one of an effect's TRIGGERS. A walk that
-    -- only visits filterSelection reports a filter driving nothing but an effect as
-    -- unused, which is the same silent under-report warned about above, one store
-    -- further along.
-    --
-    -- Written as COLLECT-then-ask rather than a per-filter search so there is one
-    -- walk to keep correct instead of two: the chip row below asks for the whole
-    -- set, the status line asks about a single filter through ADConfigUses, and both
-    -- come through here.
-    --
-    -- ⚠ Defined HERE, above the chips, and not next to ADConfigUses where it reads
-    -- more naturally. The chip refresh calls it, and a local declared later in this
-    -- file is a nil GLOBAL at this point -- which parses clean and only errors when
-    -- the page refreshes.
-    --
-    -- Keys are "kind\0key". The \0 is deliberate: a custom filter id is free text
-    -- and a printable separator could collide with one.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local function CollectADFilters(cfg, out)
         if type(cfg) ~= "table" then return out end
         local function fromGroups(groups)
@@ -924,17 +837,17 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
         local lg = cfg.layoutGroups
         if type(lg) == "table" then
-            if lg[1] ~= nil then fromGroups(lg) end   -- legacy flat array
+            if lg[1] ~= nil then fromGroups(lg) end
             for k, v in pairs(lg) do
                 if type(k) == "string" and type(v) == "table" then fromGroups(v) end
             end
         end
         if type(cfg.otherLayoutGroups) == "table" then fromGroups(cfg.otherLayoutGroups) end
 
-        -- Effect references. Guarded on the PARSER rather than assuming it is there:
-        -- this file ships in the options companion and DF:ParseADFilterRef in the
-        -- base addon, so a version skew between the two has to degrade to the old
-        -- group-only answer instead of erroring on every refresh.
+
+
+
+
         if DF.ParseADFilterRef then
             local function fromRef(name)
                 if type(name) ~= "string" then return end
@@ -954,7 +867,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                     end
                 end
             end
-            -- auras is spec-keyed ({ [specKey] = { [name] = cfg } }); otherAuras is flat.
+
             if type(cfg.auras) == "table" then
                 for _, specAuras in pairs(cfg.auras) do fromAuraStore(specAuras) end
             end
@@ -963,34 +876,27 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return out
     end
 
-    -- ========== CONSUMER CHIPS ==========
-    -- What is drawing on this library, right now, at the TOP of the page.
-    --
-    -- The information already existed: a See Also footer at the FOOT of the page
-    -- listed the same consumer pages. It was doing nothing. This page anchors two
-    -- full-height panels, so its footer sits below them and is off-screen on any
-    -- normal window -- and it was a static link bar rather than a readout. Same
-    -- destinations, moved to where they are seen, and made live.
-    --
-    -- ⚠ The "not in use" state is the point, not a fallback. A user with no filter
-    -- groups reads "Aura Designer -- not in use" and learns that a subsystem the
-    -- banner names is not currently involved in anything on their screen. That is
-    -- the "what can I safely ignore" answer, and a static link bar can never give
-    -- it: a link looks equally important whether or not it leads anywhere.
-    --
-    -- The chips also carry, by having different counts from different places, the
-    -- fact that each consumer chooses its filters somewhere different.
-    --
-    -- ☠ THEY SWAP WITH THE TAB, and the set is a different SIZE on each side. The
-    -- chips claim to say what is drawing on what this page controls, so while the
-    -- Debuffs tab is showing they have to answer for DEBUFFS -- a buff-filter count
-    -- sitting above a list of Blizzard categories is not merely unhelpful, it is the
-    -- page telling you the two are the same system when the whole point is that they
-    -- are not.
-    --
-    -- The Defensive Icon has no debuff chip because it has no debuff side: its
-    -- selection is buff filters only. That absence is correct and is itself part of
-    -- the answer -- do not add a greyed one "for symmetry".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local CHIP_DEFS_BUFF = {
         { key = "buff",      pageId = "auras_buffs",         label = L["Buff Bar"],
           tip = L["The Buff Bar picks its own filters, on its own page."] },
@@ -999,51 +905,42 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         { key = "designer",  pageId = "auras_auradesigner",  label = L["Aura Designer"],
           tip = L["Aura Designer filter groups and effects can use any of these filters."] },
     }
-    -- ⚠ NO DEBUFF CHIP SET. There was one while this page had a Debuffs tab; it went
-    -- with the tab. The debuff bar does not draw on this library at all, so a debuff
-    -- chip here would claim a relationship that does not exist.
+
+
+
     local CHIP_POOL_N = #CHIP_DEFS_BUFF
     local chipRow = CreateFrame("Frame", nil, parent)
+
+
+
     chipRow:SetPoint("TOPLEFT", banner, "BOTTOMLEFT", 0, -10)
-    chipRow:SetPoint("RIGHT", banner, "RIGHT", 0, 0)
+    chipRow:SetPoint("TOPRIGHT", banner, "BOTTOMRIGHT", 0, -10)
     chipRow:SetHeight(CHIP_H)
 
-    -- ⚠ The chips are SIZED FROM THE ROW, not given a fixed width. They were fixed
-    -- at 170 and it was wrong twice over: the help button is pinned to the row's
-    -- right edge, so on a narrower window the third chip ran underneath it, and a
-    -- label like "Defensive Icon  2 filters" overflows 170px and spills into its
-    -- neighbour, which is what made the chips look merged. Both are the same bug --
-    -- a constant standing in for a measurement.
+
+
+
     local CHIP_GAP  = 6
-    -- Square: the help control is the "?" glyph alone. It was a 128px labelled
-    -- button, which spent most of a chip's worth of the row saying something the
-    -- icon already says -- and the chips are the part of this row that has to fit
-    -- three variable-length labels.
-    local CHIP_HELP_W = CHIP_H
     local CHIP_MIN_W  = 92
 
-    -- A POOL, bound per refresh, not one button per definition: the two tab sets are
-    -- different lengths, so a per-definition build would have to create and destroy
-    -- frames on a tab switch. Every handler reads self.chipDef, which RefreshChips
-    -- rebinds -- nothing closes over a definition.
-    --
-    -- ⚠ StyleButton only creates btn.Text when opts.text is a NON-EMPTY string, so
-    -- the placeholder is a space rather than "". With "" there is no fontstring and
-    -- the first refresh errors on b.Text.
+
+
+
+
+
+
     local chipButtons = {}
     for i = 1, CHIP_POOL_N do
         local b = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
         GUI:StyleButton(b, { width = CHIP_MIN_W, height = CHIP_H, text = " " })
-        -- Non-wrapping with a width, set in LayoutChips: a label too long for its
-        -- chip then ellipsises inside it instead of drawing past its own edge.
+
+
         if b.Text then b.Text:SetWordWrap(false) end
-        if i == 1 then
-            b:SetPoint("LEFT", 0, 0)
-        else
-            b:SetPoint("LEFT", chipButtons[i - 1], "RIGHT", CHIP_GAP, 0)
-        end
-        -- Same dispatcher as the banner links, so the Defensive Icon chip scrolls to
-        -- and pulses that page's filter section exactly as the banner's link does.
+
+
+        b:SetPoint("TOPLEFT", chipRow, "TOPLEFT", 0, 0)
+
+
         b:SetScript("OnClick", function(self)
             if self.chipDef then fdBannerLinkClick(self.chipDef.pageId) end
         end)
@@ -1053,29 +950,28 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             end
         end)
         b:HookScript("OnLeave", function() GUI:HideTooltip() end)
-        b:Hide()   -- RefreshChips shows the ones this tab uses
+        b:Hide()
         chipButtons[i] = b
     end
 
-    -- 0 reads as a STATE, not a quantity: "0 filters" invites you to wonder what
-    -- went wrong, where "Not in use" is simply an answer.
-    --
-    -- Three counters rather than one with a noun argument, because the plural rule
-    -- is the translator's to make and a "%d %s" sentence takes it away from them.
+
+
+
+
+
     local function FilterCountText(n)
         if n <= 0 then return L["Not in use"] end
         if n == 1 then return L["1 filter"] end
         return format(L["%d filters"], n)
     end
-    -- (The category and group counters went with the debuff chips.)
 
-    -- Every Aura Designer config this MODE actually resolves to: its own, plus any
-    -- pinned set that overrides it with a different preset. Same scope as the status
-    -- line's consumer list -- a preset sitting unused in the library is not "in use",
-    -- and counting it would make the chip meaningless for anyone who keeps spares.
-    --
-    -- Deduped by table identity: a pinned set naming the mode's own preset resolves
-    -- to the very same table, and counting it twice doubles the debuff-group count.
+
+
+
+
+
+
+
     local function ADConfigsInScope()
         local out, seen = {}, {}
         local function take(c)
@@ -1097,13 +993,12 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return out
     end
 
-    -- Counts FILTERS, not auras -- the tab strip above already carries the aura
-    -- total, and repeating it here would make two numbers on one screen that look
-    -- comparable and are not.
+
+
     local function ChipDetail(key)
         if key == "buff" then
-            -- All Buffs overrides the selection entirely, so a filter count would be
-            -- true and misleading at the same time.
+
+
             if GetFlag("directBuffShowAll") then return L["All buffs"] end
             local sel = BuffSelection()
             local n = 0
@@ -1124,7 +1019,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
 
         end
 
-        -- "designer": which registry filters the Aura Designer references at all.
+
         local set = {}
         for _, cfg in ipairs(ADConfigsInScope()) do CollectADFilters(cfg, set) end
         local n = 0
@@ -1132,26 +1027,50 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return FilterCountText(n)
     end
 
-    -- Share the row between the chips and the help button pinned to its right edge.
-    -- Runs on every resize AND after every text change, because the widths are what
-    -- keep the labels from colliding.
-    -- ⚠ Divides by the SHOWN count, not the pool size. The Debuffs tab uses two of
-    -- the three, and sizing for three there would leave a chip's width of dead space
-    -- before the help button.
+
+
+
+
+
+
+
+
+
+
+
+
+
     local function LayoutChips()
         local rowW = chipRow:GetWidth() or 0
-        if rowW < 60 then return end   -- not laid out yet; OnSizeChanged re-runs us
-        local shown = 0
+        if rowW < 60 then return end
+        local shown = {}
         for _, b in ipairs(chipButtons) do
-            if b:IsShown() then shown = shown + 1 end
+            if b:IsShown() then shown[#shown + 1] = b end
         end
-        if shown == 0 then return end
-        local avail = rowW - CHIP_HELP_W - CHIP_GAP - (CHIP_GAP * (shown - 1))
-        local w = mmax(CHIP_MIN_W, mfloor(avail / shown))
-        for _, b in ipairs(chipButtons) do
+        local n = #shown
+        if n == 0 then return end
+        local avail = rowW
+
+
+
+        local perRow = mmax(1, mfloor((avail + CHIP_GAP) / (CHIP_MIN_W + CHIP_GAP)))
+        if perRow > n then perRow = n end
+        local rows = mceil(n / perRow)
+
+
+
+        local w = mmax(CHIP_MIN_W, mfloor((avail - CHIP_GAP * (perRow - 1)) / perRow))
+        for i, b in ipairs(shown) do
+            local col   = (i - 1) % perRow
+            local rowIx = mfloor((i - 1) / perRow)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", chipRow, "TOPLEFT",
+                       col * (w + CHIP_GAP), -(rowIx * (CHIP_H + CHIP_GAP)))
             b:SetWidth(w)
             if b.Text then b.Text:SetWidth(w - 10) end
         end
+        local h = rows * CHIP_H + (rows - 1) * CHIP_GAP
+        chipRow:SetHeight(h)
     end
     chipRow:SetScript("OnSizeChanged", LayoutChips)
 
@@ -1164,99 +1083,27 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 b.Text:SetText(format("%s  |cff8a8f9f%s|r", def.label, ChipDetail(def.key)))
                 b:Show()
             else
-                -- Hidden, not left showing stale text: the pool is longer than the
-                -- debuff set, and an unbound chip would keep whatever the buff tab
-                -- last wrote into it.
+
+
                 b:Hide()
             end
         end
-        -- After the text and the show/hide, not before: both the shown count and the
-        -- label length feed the widths.
+
+
         LayoutChips()
     end
 
-    -- ========== "HOW THIS WORKS" ==========
-    -- The one thing banner copy cannot carry: the SHAPE. A sentence can define what
-    -- a filter is. It cannot show that three different displays each pick their
-    -- filters in a different place, or that the Debuffs tab is a separate system
-    -- wearing the same controls -- and those two facts are what the page is actually
-    -- confusing about.
-    --
-    -- A labelled LIST rather than drawn art, on purpose: it wraps at any locale
-    -- length, needs no textures or layout maths, and carries the same claim. The
-    -- addon's singleton alert takes one message string, so the newlines are the
-    -- layout.
-    --
-    -- ⚠ The three destination names are format slots filled from the PAGES' own
-    -- L[] strings, not written into the sentence. Rename a page and this follows;
-    -- spell one out here and it silently disagrees with the chip next to it.
-    --
-    -- No buttons table: ShowPopupAlert supplies a single OK when none is given, and
-    -- this dialog asks nothing of the reader.
-    -- ☠ ".png" IS PART OF THE PATH. Unlike .tga and .blp, whose extension the client
-    -- infers, a PNG does not resolve without it -- drop it and this silently renders
-    -- nothing. Icons/question.png is the first PNG icon in the addon, shipped
-    -- unconverted on purpose to find out how PNG icons behave.
-    --
-    -- Untinted: the source glyph is #E3E3E3, near enough to the label's own colour
-    -- that a SetVertexColor would only be guessing. If it reads dim next to the .tga
-    -- icons, the fix is to normalise the ART to white -- a tint multiplies, so it can
-    -- darken this glyph but never brighten it.
-    --
-    -- ⚠ ICON ONLY, so it MUST carry a tooltip: a glyph with no label and no hover
-    -- text is a control the reader has to click to identify. StyleButton omits the
-    -- label fontstring entirely when no text is passed, and centres the icon.
-    local helpBtn = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
-    GUI:StyleButton(helpBtn, {
-        width  = CHIP_HELP_W,
-        height = CHIP_H,
-        icon   = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\question.png", size = 13 },
-    })
-    helpBtn:SetPoint("RIGHT", 0, 0)
-    helpBtn:HookScript("OnEnter", function(self)
-        GUI:ShowTooltip(self, {
-            title = L["How this works"],
-            lines = { L["A short guide to filters and the displays that use them."] },
-        })
-    end)
-    helpBtn:HookScript("OnLeave", function() GUI:HideTooltip() end)
-    helpBtn:SetScript("OnClick", function()
-        -- TWO colour languages in this one popup, and they mean different things:
-        --   hl (gold)          -- a DESTINATION, i.e. a page you can go to. Three of
-        --                         them, listed. Not a link -- a popup cannot dispatch
-        --                         one -- so gold is all that marks them.
-        --   EMPH_BUFF/DEBUFF   -- which KIND of aura. The same two colours, on the
-        --                         same two strings, as the info banner behind this
-        --                         popup, so the reader meets one green/red pair on
-        --                         this page rather than two unrelated ones.
-        -- ⚠ Do not fold them together. Gold on "Debuff Filters" would promise a page
-        -- that the popup has no way to open.
-        local hl = "|cffffd200%s|r"
-        DF:ShowPopupAlert({
-            title   = L["How the Filter Designer works"],
-            message = format(
-                L["%s are lists of auras. You build them on this page; each display then picks the ones it wants, on its own page:\n\n%s\n%s\n%s — inside a filter group\n\n%s work differently: those categories are Blizzard's, they are fixed, and you pick them on the Debuff Bar page. Aura Designer debuff groups use the same categories.\n\nEditing a filter changes it everywhere it is used."],
-                fdEmph(L["Buff Filters"], EMPH_BUFF),
-                format(hl, L["Buff Bar"]),
-                format(hl, L["Defensive Icon"]),
-                format(hl, L["Aura Designer"]),
-                fdEmph(L["Debuff Filters"], EMPH_DEBUFF)),
-        })
-    end)
 
-    -- ========== LEFT COLUMN: FILTER LIST ==========
     local leftPanel = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     leftPanel:SetPoint("TOPLEFT", chipRow, "BOTTOMLEFT", 0, -12)
     leftPanel:SetSize(LEFT_W, PANEL_H)
     GUI:CreatePanelBackdrop(leftPanel, { borderColor = { r = 0.20, g = 0.20, b = 0.20, a = 1 } })
 
     local leftScroll = CreateFrame("ScrollFrame", nil, leftPanel, "ScrollFrameTemplate")
-    leftScroll:SetPoint("TOPLEFT", 4, -6) -- was -32, clearing a tab strip that no longer exists
-    -- Clears the action strip at the foot of the panel: three 20px rows, 4px gutters,
-    -- a 6px margin under them and the rule + gap above (6 + 20 + 4 + 20 + 4 + 20 + 6
-    -- = 80, +6 of air). It briefly went to 6 while those buttons lived on the
-    -- right-hand header; they came back down here because that header row could not
-    -- fit them and a variable-width filter name at every window width.
+    leftScroll:SetPoint("TOPLEFT", 4, -6)
+
+
+
     leftScroll:SetPoint("BOTTOMRIGHT", -24, 86)
     DF.GUI.StyleScrollBar(leftScroll)
 
@@ -1264,67 +1111,52 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     leftContent:SetSize(LEFT_W - 28, 1)
     leftScroll:SetScrollChild(leftContent)
 
-    -- Section labels (created once, positioned during refresh; only their COLOUR is
-    -- touched by RefreshLeft). DFFontNormal to match the right-column header title
-    -- (titleText) — same weight both sides.
-    --
-    -- The filter headers used to carry a second, smaller fontstring beneath them
-    -- ("Selected filters show on the buffs bar") explaining the column of checkboxes.
-    -- That sentence IS the header now, so the hint is gone -- a 10px grey footnote
-    -- under a header reading "Filters" put the meaning in the quietest text on the
-    -- panel and the noise in the loudest.
+
+
+
     local function CreateSectionLabel(text)
         local fs = leftContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         fs:SetJustifyH("LEFT")
         fs:SetText(text)
         return fs
     end
-    -- Built-In / Custom: the two headers name WHERE A FILTER CAME FROM, which is the
-    -- one distinction the list actually draws. The bare "Filters" they replaced was
-    -- the header on BOTH tabs and repeated the tab strip four rows above it.
-    --
-    -- ⚠ The header no longer says what selecting a row does. That statement lives in
-    -- the page banner ("Selecting them below will add them to the Buff bar") and
-    -- nowhere else, so the banner is load-bearing now -- see the note on BUFF_BANNER.
-    -- An intermediate version of this change put the sentence in the header instead
-    -- ("Shown on the buff bar"); Krathe took it back out, because a header should name
-    -- a group.
-    --
-    -- ⚠ Sentence case, and no letter-spacing -- the design mock showed a letter-spaced
-    -- uppercase header and neither survives the port: WoW FontStrings have no
-    -- letter-spacing, and upper-casing a localised header is a translator's decision.
-    --
-    -- Two sections, both buff: what we ship, and what you made. There is no third --
-    -- the debuff header went to the Debuff Bar page with the categories it labelled.
+
+
+
+
+
+
+
+
+
+
+
+
     local presetLabel = CreateSectionLabel(L["Built-In Filters"])
     local customLabel = CreateSectionLabel(L["Custom Buff Filters"])
 
-    -- ☠ GONE WITH THE DEBUFF HALF, all to the Debuff Bar page: the all-categories
-    -- completeness caution, the which-dispels-count dropdown, and the standing-frame
-    -- machinery both needed in order to live inside a scrolling list -- a deferred
-    -- re-layout for when the caution finally measured its own wrapped height, and an
-    -- explicit Hide because the pooled-row sweep could never reach them.
-    --
-    -- On a settings page they are ordinary widgets in a group, so none of that came
-    -- with them. That machinery existing at all was a sign these controls were in the
-    -- wrong kind of container.
 
-    -- ☠ NO TAB STRIP. There was a Buffs/Debuffs pair here, and removing it is the
-    -- point of this whole change: two unrelated systems -- an editable buff library
-    -- and Blizzard's fixed debuff categories -- wearing identical controls under one
-    -- strip, which taught every reader they worked the same way. The debuff half is
-    -- now the Debuff Bar page's own settings rather than a second kind of filter.
-    --
-    -- The per-tab aura COUNT went with it. It was this page's one feedback loop while
-    -- the page owned selection; the consumer chips above now do that job, and do it
-    -- for all three consumers instead of one.
 
-    -- (The rule that separated the scope switches from the filter list went with the
-    -- switches. Both its texture and its placer had no callers left -- the only two
-    -- were the buff scope block and the debuff branch.)
 
-    -- Places a section label and returns the new y, so the caller cannot forget to
-    -- account for the row it took.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local function PlaceSectionLabel(fs, y)
         fs:ClearAllPoints()
         fs:SetPoint("TOPLEFT", 6, -(y + 4))
@@ -1332,40 +1164,40 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return y + SECTION_H
     end
 
-    -- ⚠ The section labels are STANDING regions, not pooled rows -- the pool sweep at
-    -- the end of RefreshLeft does not touch them. Hide them first; PlaceSectionLabel
-    -- re-shows the ones this pass actually lays out.
+
+
+
     local function HideStandingRegions()
         for _, fs in ipairs({ presetLabel, customLabel }) do
             fs:Hide()
         end
     end
 
-    -- ========== RIGHT COLUMN: HEADER PANEL + SPELL LIST ==========
+
     local rightArea = CreateFrame("Frame", nil, parent)
     rightArea:SetPoint("TOPLEFT", leftPanel, "TOPRIGHT", 12, 0)
     rightArea:SetPoint("RIGHT", parent, "RIGHT", -10, 0)
     rightArea:SetHeight(PANEL_H)
 
-    -- Header container: title/counts/reset (row 1), search (row 2) and
-    -- add-by-ID (row 3) share one backdrop panel whose TOP aligns with the
-    -- left panel's TOP, so both columns start at the same height. Each row
-    -- flows in a single direction, so no header control can overlap another
-    -- at any GUI width.
+
+
+
+
+
     local headerPanel = CreateFrame("Frame", nil, rightArea, "BackdropTemplate")
     headerPanel:SetPoint("TOPLEFT", 0, 0)
     headerPanel:SetPoint("TOPRIGHT", 0, 0)
     headerPanel:SetHeight(HEADER_H)
     GUI:CreatePanelBackdrop(headerPanel, { borderColor = { r = 0.20, g = 0.20, b = 0.20, a = 1 } })
 
-    -- Row 1: the filter's name and its counts, and nothing else. The actions on that
-    -- filter (Reset/Duplicate/Rename/Delete) used to share this row, pinned right --
-    -- see the strip at the foot of the LEFT panel for why they no longer do.
-    -- The mode caption. Clicking a row in the left list silently switches this pane
-    -- from a list you are choosing FROM to a filter you are editing, with no
-    -- affordance announcing it and nothing afterwards saying you are in it -- so the
-    -- two levels of this page had to be inferred from the fact that the contents
-    -- changed. This is the label that says which one you are looking at.
+
+
+
+
+
+
+
+
     local eyebrowText = headerPanel:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     eyebrowText:SetPoint("TOPLEFT", 10, -8)
     eyebrowText:SetJustifyH("LEFT")
@@ -1380,17 +1212,17 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     countText:SetPoint("LEFT", titleText, "RIGHT", 10, 0)
     countText:SetTextColor(0.5, 0.5, 0.5)
 
-    -- Custom filter names are free text, so the name still needs a stop -- now just
-    -- the panel's own right edge rather than a button strip. Non-wrapping + a width
-    -- cap gives an ellipsis instead of a name running out past the backdrop, and it
-    -- is recomputed on resize because the panel is not fixed-width.
+
+
+
+
     local function ClampTitle()
         local panelW = headerPanel:GetWidth() or 0
-        if panelW < 100 then return end   -- not laid out yet; OnSizeChanged re-runs us
-        -- ⚠ Width 0 = auto-size. It has to go back to auto before measuring, and has
-        -- to STAY auto whenever the name fits: countText anchors to this string's
-        -- RIGHT edge, and a permanently-set width would park the count out at the
-        -- cap no matter how short the name is.
+        if panelW < 100 then return end
+
+
+
+
         titleText:SetWidth(0)
         local avail = panelW - 20 - math.ceil(countText:GetStringWidth())
         if titleText:GetStringWidth() > avail then
@@ -1399,40 +1231,40 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     end
     headerPanel:SetScript("OnSizeChanged", ClampTitle)
 
-    -- ========== STATUS LINE ==========
-    -- Answers, before you touch anything, the question this page could not answer
-    -- at all while the switch lived on another page: is this filter actually ON,
-    -- and who else is affected by editing it.
-    --
-    -- It also carries the asymmetry, which is the genuinely surprising bit: the
-    -- SWITCH is per-mode, the CONTENTS are account-wide. Edit Healing in Party and
-    -- you edited it in Raid too; switch Healing on in Party and Raid is untouched.
-    -- State dot, then the text. Same shared `dot` asset the override marker uses,
-    -- so on/off here reads in the same visual language as every other state marker
-    -- in the addon -- only the tint differs (green on / red off, vs the marker's
-    -- amber). Carrying the state in the dot lets the text stay plain and legible
-    -- instead of being colour-coded green or red across its whole length.
+
+
+
+
+
+
+
+
+
+
+
+
+
     local statusDot = headerPanel:CreateTexture(nil, "OVERLAY")
     statusDot:SetSize(8, 8)
     statusDot:SetPoint("TOPLEFT", titleText, "BOTTOMLEFT", 1, -8)
-    statusDot:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\dot")
+    statusDot:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\dot.png")
 
     local statusText = headerPanel:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
-    -- Anchored to the DOT, not the title: hiding the dot (the blacklist, which has
-    -- no switch of its own) then leaves the text where it was rather than sliding it.
+
+
     statusText:SetPoint("LEFT", statusDot, "RIGHT", 6, 0)
     statusText:SetPoint("RIGHT", headerPanel, "RIGHT", -10, 0)
     statusText:SetJustifyH("LEFT")
     statusText:SetWordWrap(false)
-    -- ⚠ Set the colour explicitly. DFFontNormalSmall inherits WoW's GOLD font
-    -- object, so while this line carried its own |cff..| codes it looked fine --
-    -- the moment the dot took over the state colour and the codes came off, the
-    -- whole line fell back to gold. A FontString with no SetTextColor is not
-    -- neutral, it is whatever the font object says.
+
+
+
+
+
     statusText:SetTextColor(GUI.Colors.text.r, GUI.Colors.text.g, GUI.Colors.text.b)
 
-    -- A FontString cannot take mouse input, so the tooltip needs a frame over its
-    -- rect (same reason GUI:AttachTooltip builds one for every control label).
+
+
     local statusHit = CreateFrame("Frame", nil, headerPanel)
     statusHit:SetPoint("TOPLEFT", statusText, "TOPLEFT", 0, 2)
     statusHit:SetPoint("BOTTOMRIGHT", statusText, "BOTTOMRIGHT", 0, -2)
@@ -1444,35 +1276,32 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     end)
     statusHit:SetScript("OnLeave", function() GUI:HideTooltip() end)
 
-    -- Does one Aura Designer config reference this filter? The walk itself is
-    -- CollectADFilters, defined above the chip row because the chips call it and a
-    -- local declared further down this file would resolve as a nil GLOBAL there --
-    -- legal Lua, parses clean, errors only when the page refreshes.
+
+
+
+
     local function ADConfigUses(cfg, kind, key)
         if type(cfg) ~= "table" then return false end
         return CollectADFilters(cfg, {})[kind .. "\0" .. tostring(key)] and true or false
     end
 
-    -- Who consumes the selected filter. Derived from the live db, never hardcoded:
-    -- editing a filter here changes it everywhere it is used, and that is exactly
-    -- what someone about to edit a shared filter needs to know.
-    --
-    -- ☠ BOTH MODES, ALWAYS. This used to answer for GUI.SelectedMode only, which was
-    -- right when the page owned the switches and was therefore itself a party-or-raid
-    -- page. It is neither now: preset overrides are per PROFILE and custom filters
-    -- are per ACCOUNT, so nothing on this page belongs to a mode. Reporting one mode
-    -- meant a filter switched on in BOTH read as "Buff Bar (Party)" in party and
-    -- "Buff Bar (Raid)" in raid -- each answer quietly denying the other half
-    -- (Krathe, 2026-08-10).
-    --
-    -- Returns { { label, modes = { "party", "raid" } }, ... } in a FIXED consumer
-    -- order, so the line does not reshuffle as usage changes.
-    --
-    -- For the Aura Designer a mode means the config that mode actually resolves to
-    -- (GetModeAuraDesigner reads through the merged proxy, so a live raid auto-layout
-    -- overlay is included) plus any pinned set overriding it. An AD preset sitting
-    -- unused in the library is not reported -- saying otherwise would make the line
-    -- meaningless for anyone who keeps spares.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     local USAGE_MODES = { "party", "raid" }
 
     local function UsedByBuffBar(mdb, kind, key)
@@ -1531,33 +1360,33 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return out
     end
 
-    -- One consumer, rendered. Both modes -> the bare name; one mode -> the name plus
-    -- which. Saying "(Party, Raid)" on the common case would put the noisiest text on
-    -- the least surprising fact, and this line has no room to spare; naming a mode
-    -- ONLY when the two disagree makes the mode text mean "watch out, these differ".
+
+
+
+
     local function UsageLabel(c)
         if #c.modes >= #USAGE_MODES then return c.label end
         local m = (c.modes[1] == "raid") and L["Raid"] or L["Party"]
         return format(L["%s (%s only)"], c.label, m)
     end
 
-    -- ========== RESET ==========
-    -- Red danger tone (icon + label), matching the Reset Page button. Only shown
-    -- while the selection differs from its defaults. Fourth member of the action
-    -- strip at the foot of the left panel, anchored down there with the other three.
-    -- Label is the short "Reset" -- the strip is two 112px columns wide and "Reset to
-    -- Default" plus its icon all but fills that, so the full wording is the tooltip.
+
+
+
+
+
+
     local resetBtn = CreateFrame("Button", nil, leftPanel, "BackdropTemplate")
     GUI:StyleButton(resetBtn, {
         tone = "danger",
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\refresh", size = 14 },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\refresh.png", size = 14 },
         text = L["Reset"],
     })
-    -- Title + one scope line, matching every other Reset on the addon (see the
-    -- Reset Page button in Options.lua). The title names WHAT is being reset —
-    -- this button is per-selection, not per-page — and the line says what it
-    -- leaves alone. The button only ever shows for a modified preset or for
-    -- Optional Debuffs, so those are the only two cases to word.
+
+
+
+
+
     resetBtn:HookScript("OnEnter", function(self)
         GUI:ShowTooltip(self, {
             title = format(L["Reset: %s"], CurrentDisplayName()),
@@ -1568,58 +1397,67 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     end)
     resetBtn:HookScript("OnLeave", function() GUI:HideTooltip() end)
     resetBtn:Hide()
-    -- Presets only. It used to branch for the Optional Debuffs list; that list and
-    -- its reset moved to the Debuff Bar page together.
+
+
+
+
+
+
     resetBtn:SetScript("OnClick", function()
-        if selKind ~= "preset" or not selKey then return end
-        R:ResetPreset(selKey)
+        if not selKey then return end
+        if selKind == "preset" then
+            R:ResetPreset(selKey)
+        elseif selKind == "custom" and R.ResetCuratedFilter then
+            if not R:ResetCuratedFilter(selKey) then return end
+        else
+            return
+        end
         DirectFilterChangedProxy()
         RefreshAll()
     end)
 
-    -- ☠ Rows 2 and 3 are offset from the PANEL top, not chained to row 1, so ANY row
-    -- added above them has to be added to BOTH of these offsets as well as to
-    -- HEADER_H. Miss it and the status line renders straight over the search box.
-    --
-    -- This has now happened twice, to two different people, for the same reason: the
-    -- status line went in and only HEADER_H was updated, and then the "Editing
-    -- filter" caption went in and only HEADER_H was updated again -- with this very
-    -- comment sitting here saying not to. The lesson is not "remember": it is that
-    -- these offsets must be written as the SUM of every row above them, so a new row
-    -- is one term added in three places that are all named after it.
-    --
-    -- 15 and 43 are the two base offsets from the panel top with nothing above them.
+
+
+
+
+
+
+
+
+
+
+
+
     local ROW2_Y = 15 + STATUS_ROW_H + EYEBROW_H
     local ROW3_Y = 43 + STATUS_ROW_H + EYEBROW_H
-    -- CreateEditBox drops its editbox 15px to clear a label slot this page leaves
-    -- empty, and a 22px button centred on that 24px body starts 1px lower again.
-    -- Anything on row 3 that is NOT an edit box aligns through this.
+
+
+
     local BTN_ON_EB = 16
 
-    -- Row 2: search, the full width of the panel. It used to share this row with the
-    -- Add-from-Database button and shrink to fit it; the two have nothing to do with
-    -- each other, and the button belongs with the other way of putting a spell into a
-    -- filter, which is row 3.
+
+
     local searchBox = GUI:CreateEditBox(headerPanel, "", nil, nil, nil, 170, L["Search..."])
     searchBox:SetPoint("TOPLEFT", 10, -ROW2_Y)
     searchBox:SetPoint("TOPRIGHT", -10, -ROW2_Y)
-    -- Same glyph, same grey as the main addon search bar, via the shared helper --
-    -- a search field that does not look like the addon's other search field is the
-    -- kind of small inconsistency this page has been collecting.
-    GUI:AddEditBoxIcon(searchBox.EditBox, "Interface\\AddOns\\DandersFrames\\Media\\Icons\\search")
 
-    -- Row 3, right end: the Add-from-Database picker. Both ways of adding a spell to
-    -- a custom filter now sit on one row -- type an ID on the left, browse the
-    -- database on the right. Active for custom filters; greyed while a preset is
-    -- selected (same tooltip pattern as add-by-ID).
+
+
+    GUI:AddEditBoxIcon(searchBox.EditBox, "Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
+
+
+
+
+
     local dbBtn = GUI:CreateButton(headerPanel, L["Add from Database"], 130, 22, function(self)
         if self.dfDisabled then return end
         if selKind ~= "custom" or not R:GetCustomFilter(selKey) then return end
         OpenPicker(selKey)
     end)
-    dbBtn:SetPoint("TOPRIGHT", -10, -(ROW3_Y + BTN_ON_EB))
 
-    -- List background sits below the header panel
+
+
+
     local listBg = CreateFrame("Frame", nil, rightArea, "BackdropTemplate")
     listBg:SetPoint("TOPLEFT", headerPanel, "BOTTOMLEFT", 0, -8)
     listBg:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -1633,7 +1471,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     local scrollContent = CreateFrame("Frame", nil, scrollFrame)
     scrollContent:SetSize(400, 1)
     scrollFrame:SetScrollChild(scrollContent)
-    -- The right column's width is anchor-driven; keep the row container synced
+
     scrollFrame:SetScript("OnSizeChanged", function(_, w)
         if w and w > 0 then scrollContent:SetWidth(w) end
     end)
@@ -1641,22 +1479,22 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     local emptyText = listBg:CreateFontString(nil, "OVERLAY", "DFFontDisableSmall")
     emptyText:SetPoint("CENTER", listBg, "CENTER", 0, 0)
 
-    -- ========== ADD ROW (header row 3) ==========
-    -- Type an ID here, or browse the database with the button at this row's right
-    -- end. Active for custom filters; greyed out while a preset is selected
-    -- (presets are curated — the Add button's tooltip explains).
+
+
+
+
     local addBox = GUI:CreateEditBox(headerPanel, "", nil, nil, nil, 90, L["Spell ID"])
     addBox:SetPoint("TOPLEFT", 10, -ROW3_Y)
 
-    -- Echo line: transient add-by-ID feedback, auto-hides after ~4s
+
     local echoText = headerPanel:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     echoText:SetJustifyH("LEFT")
     echoText:SetWordWrap(false)
     echoText:SetTextColor(0.6, 0.6, 0.6)
     echoText:Hide()
 
-    -- Generation counter so a re-add while a message is visible restarts the
-    -- 4s window instead of the old timer hiding the new message early.
+
+
     local echoGen = 0
     local lastEchoSel
     local function HideEcho()
@@ -1677,27 +1515,27 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         if selKind ~= "custom" or not R:GetCustomFilter(selKey) then return end
         local text = Trim(addBox.EditBox:GetText())
         if text == "" then return end
-        -- Integers only: tonumber() also accepts floats/hex, which are never
-        -- valid spell ids
+
+
         if not text:match("^%d+$") then
             Echo(L["Enter a valid spell ID."])
             return
         end
-        -- Length cap after zero-strip (same rule as the shared picker):
-        -- past ~15 digits tonumber loses integer precision, and the float
-        -- would persist as a junk key in the account-wide store.
+
+
+
         text = text:match("^0*(%d+)$") or text
         if #text > 10 then
             Echo(L["Enter a valid spell ID."])
             return
         end
         local idNum = tonumber(text)
-        -- ☠ CAP ON VALUE, NOT DIGIT COUNT -- the length check above is not the guard it
-        -- looks like. 2147483647 is itself ten digits, so everything from 2147483648 to
-        -- 9999999999 got through and then threw "integer overflow attempting to store
-        -- <n>" the moment the list tried to draw it, because string.format("%d", n)
-        -- cannot represent it. #1111111111 was accepted silently for the same reason:
-        -- ten digits, but under the ceiling. Reported by Aphoex on alpha 15.
+
+
+
+
+
+
         if not idNum or idNum < 1 or idNum > R.MAX_SPELL_ID then
             Echo(L["Enter a valid spell ID."])
             return
@@ -1724,7 +1562,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         DoAddSpell()
     end)
     addBtn:SetPoint("LEFT", addBox.EditBox, "RIGHT", 6, 0)
-    -- HookScript (not SetScript): StyleButton owns OnEnter for the hover wash
+
     addBtn:HookScript("OnEnter", function(self)
         if self.dfDisabled then
             GUI:ShowTooltip(self, { title = L["Built-in filters are curated"], lines = { L["You can enable or disable the spells shown, but not add new ones. Create a custom filter to add your own."] } })
@@ -1732,64 +1570,87 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     end)
     addBtn:HookScript("OnLeave", function() GUI:HideTooltip() end)
 
-    -- Enter in the box adds too (the helper's own OnEnterPressed only saves
-    -- db-backed values — this box has no db binding)
+
+
     addBox.EditBox:HookScript("OnEnterPressed", DoAddSpell)
 
-    -- The echo takes what is left of row 3 between the Add button and the picker.
-    -- Anchored to dbBtn rather than the panel edge, which is what it used to use --
-    -- with the picker on this row now, a panel-edge anchor would run the message
-    -- straight under it.
-    echoText:SetPoint("LEFT", addBtn, "RIGHT", 10, 0)
-    echoText:SetPoint("RIGHT", dbBtn, "LEFT", -8, 0)
 
-    -- ========== LEFT COLUMN ACTION BUTTONS ==========
-    -- Created after the search box on purpose: SelectFilter clears the active
-    -- search, so these handlers must close over the searchBox local.
-    --
-    -- All four act on the SELECTED filter, which is what this strip uniformly means,
-    -- and they sit at the foot of the list that holds that selection. They spent one
-    -- build up on the right-hand header beside the filter NAME, which reads well but
-    -- does not fit: that row also carries the name and its spell counts, both of
-    -- which grow rightward, so at a long name or a narrower window the counts ran
-    -- under the buttons. Capping the name only moved the collision to the counts --
-    -- a four-button strip and a variable-width label cannot share one row at every
-    -- width the GUI can be dragged to. Down here the strip has a fixed 240px panel
-    -- to itself and nothing to collide with.
-    --
-    -- Two columns of two, 6px margins and a 4px gutter. The old objection to a
-    -- bottom strip -- that "Rename" appeared directly beneath the Debuffs section
-    -- header -- died with the tabs: the list is one tab's worth of filters now, not
-    -- two stacked sections, and the divider above the strip marks it as chrome
-    -- rather than another list row.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local ROW3_ONE_LINE_W = 10 + 90 + 6 + 50 + 8 + 130 + 10
+    local ROW4_H = 26
+    local function LayoutHeaderRows()
+        local w = headerPanel:GetWidth() or 0
+        if w < 10 then return end
+        local oneLine = w >= ROW3_ONE_LINE_W
+        dbBtn:ClearAllPoints()
+        echoText:ClearAllPoints()
+        echoText:SetPoint("LEFT", addBtn, "RIGHT", 10, 0)
+        if oneLine then
+            dbBtn:SetPoint("TOPRIGHT", -10, -(ROW3_Y + BTN_ON_EB))
+            echoText:SetPoint("RIGHT", dbBtn, "LEFT", -8, 0)
+        else
+            dbBtn:SetPoint("TOPLEFT", 10, -(ROW3_Y + BTN_ON_EB + ROW4_H))
+
+
+            echoText:SetPoint("RIGHT", headerPanel, "RIGHT", -10, 0)
+        end
+
+
+        local wantH = HEADER_H + (oneLine and 0 or ROW4_H)
+        if (headerPanel:GetHeight() or 0) ~= wantH then headerPanel:SetHeight(wantH) end
+    end
+    headerPanel:SetScript("OnSizeChanged", LayoutHeaderRows)
+    LayoutHeaderRows()
+
+
+
+
+
+
+
+
+
+
+
     local ACT_BTN_W = (LEFT_W - 12 - 4) / 2
 
-    -- NOT `local function` -- assigns the file-scope forward declaration above, so
-    -- ImportNamed (hoisted out of this function to chain the rename prompt) can reach it.
-    -- Still an upvalue of this closure, so selKind/selKey/searchBox bind exactly as before.
+
+
+
     function SelectFilter(kind, key)
         selKind, selKey = kind, key
-        -- Clear the search when switching filters (SetText fires
-        -- OnTextChanged, which syncs searchText and refreshes the list)
+
+
         if searchBox.EditBox:GetText() ~= "" then
             searchBox.EditBox:SetText("")
         end
         RefreshAll()
     end
 
-    -- The add action lives INSIDE the Custom buff filters section, not in the
-    -- bottom strip. Down there it sat directly beneath the Debuffs header AND was
-    -- the only never-disabled button in the strip, so it read as "add a debuff
-    -- filter" — which is not a thing that exists. A row in the section it creates
-    -- into cannot be misread. Parented to the scroll content and positioned by
-    -- RefreshLeft along with the rest of the list.
+
+
+
     local addRow = CreateFrame("Button", nil, leftContent, "BackdropTemplate")
     addRow:SetHeight(LEFT_ROW_H - 2)
-    -- `tinted`, not `ghost`: ghost draws NO border at all (it is meant to sit in a
-    -- tab strip), which left this looking like an oddly-coloured label rather than
-    -- something you can act on. Tinted gives it a faint accent fill and an accent
-    -- edge at rest — a visible affordance that still reads quieter than a preset
-    -- row, and it marks the row as the odd one out in a list of plain rows.
+
+
+
+
+
     GUI:StyleButton(addRow, {
         tinted  = true,
         text    = L["+ New Buff Filter"],
@@ -1804,23 +1665,21 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             SelectFilter("custom", R:CreateCustomFilter(text))
         end)
     end)
-    -- Cross-page affordance: the Aura Designer's "Create Filter" button navigates
-    -- here and pulses this row. Exposed as a FUNCTION rather than the raw widget
-    -- (which is what it used to be, back when the button was pinned to the bottom
-    -- strip and therefore always on screen): the row now lives in a scroll frame,
-    -- so scrolling it into view is part of the cue. A pulse below the fold is no
-    -- cue at all, and it would fail silently.
-    local addRowY = 0   -- set by RefreshLeft, which owns the list's geometry
+
+
+
+
+    local addRowY = 0
     pageRef._fdFocusNewFilter = function()
         local range = leftScroll:GetVerticalScrollRange() or 0
         leftScroll:SetVerticalScroll(math.max(0, math.min(addRowY - 8, range)))
         if DF.HighlightWidget then DF:HighlightWidget(addRow) end
     end
 
-    -- Import sits next to New rather than in the action strip below, for the same
-    -- reason New does: it CREATES a filter, where every button in that strip acts
-    -- on the current selection. Down there it would read as "import into the
-    -- selected filter", which is not what it does.
+
+
+
+
     local importRow = CreateFrame("Button", nil, leftContent, "BackdropTemplate")
     importRow:SetHeight(LEFT_ROW_H - 2)
     GUI:StyleButton(importRow, {
@@ -1843,21 +1702,21 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                     ShowFilterStringError(L["Import Filter"], err)
                     return
                 end
-                -- A newly imported filter is not in any selection yet
-                -- (IsCustomOn defaults false), so nothing on screen changes
-                -- until the user ticks it — no DirectFilterChangedProxy here,
-                -- matching the New and Duplicate paths.
+
+
+
+
                 local match = R:FindContentMatch(def)
                 if not match then
-                    -- No content match, but the NAME can still collide -- that is the
-                    -- case nothing checked: two rows reading the same thing with
-                    -- different spells behind them. ImportNamed asks only if it does.
+
+
+
                     ImportNamed(def)
                     return
                 end
-                -- Content-equal filter already present. Profile import silently
-                -- reuses it, which is right there; here it would mean pasting a
-                -- string and watching nothing happen. Ask instead.
+
+
+
                 local existing = R:GetCustomFilter(match)
                 local message = format(
                     L["You already have a filter with these spells: \"%s\". Import a separate copy anyway?"],
@@ -1883,7 +1742,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
 
     local dupBtn = GUI:CreateButton(leftPanel, L["Duplicate"], ACT_BTN_W, 20, function(self)
         if self.dfDisabled or not selKey then return end
-        local src = selKey -- capture: selection may move before the prompt closes
+        local src = selKey
         PromptFilterName(L["Name the duplicated filter:"], CurrentDisplayName() .. " copy", L["Duplicate"], function(text)
             text = Trim(text)
             if text == "" then return end
@@ -1913,8 +1772,8 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             R:DeleteCustomFilter(id)
             ScrubDeletedFilter(id)
             if selKind == "custom" and selKey == id then
-                -- Move selection off the deleted filter (RefreshRight's guard
-                -- would also catch this, but be explicit)
+
+
                 selKind = "preset"
                 selKey = R.Categories[1] and R.Categories[1].key
             end
@@ -1922,26 +1781,26 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             RefreshAll()
         end)
     end)
-    -- Export flattens a preset to its currently-enabled spells (ResolveFilterContent),
-    -- so it works on presets as well as customs — unlike Rename/Delete, which need a
-    -- store entry. The blacklist is the exception: it is a per-mode db set, not a
-    -- registry filter, so there is nothing to resolve.
+
+
+
+
     local exportBtn = GUI:CreateButton(leftPanel, L["Export"], ACT_BTN_W, 20, function(self)
-        -- (No selKind == "blacklist" test: SELECTABLE_KIND is { preset, custom } and
-        -- every SelectFilter call site passes one of those two, so selKind can never
-        -- hold "blacklist" -- the tab it guarded against is gone.)
+
+
+
         if self.dfDisabled or not selKey then return end
         local str, err = R:ExportFilter(selKey, CurrentDisplayName())
         if not str then
             ShowFilterStringError(L["Export Failed"], err)
             return
         end
-        -- readOnly: the string is there to be selected and copied, not edited. It
-        -- opens fully selected, so Ctrl+C alone is enough.
+
+
         DF:ShowPopupInput({
             title       = L["Export Filter"],
-            -- Presets land on the other end as a custom filter carrying a snapshot
-            -- of what was enabled at export time. Say so rather than let it surprise.
+
+
             message     = (selKind == "preset")
                 and L["Copy this string to share this filter. It will import as a custom filter."]
                 or L["Copy this string to share this filter:"],
@@ -1952,17 +1811,17 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         })
     end)
 
-    -- Anchored only now that all five exist. Each takes its own corner of the panel
-    -- rather than chaining off a neighbour, so Reset hiding (it only shows for a
-    -- modified preset or the blacklist) leaves the others exactly where they were:
-    --
-    --     [ Duplicate ] [ Rename ]
-    --     [ Export    ] [ Delete ]
-    --     [ Reset     ]
-    --
-    -- The two that destroy something share the right-hand column, away from the ones
-    -- that don't. Reset keeps the bottom-left corner it already had, so its show/hide
-    -- still moves nothing.
+
+
+
+
+
+
+
+
+
+
+
     resetBtn:SetSize(ACT_BTN_W, 20)
     dupBtn:SetPoint("BOTTOMLEFT", leftPanel, "BOTTOMLEFT", 6, 54)
     renameBtn:SetPoint("BOTTOMRIGHT", leftPanel, "BOTTOMRIGHT", -6, 54)
@@ -1970,42 +1829,81 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     delBtn:SetPoint("BOTTOMRIGHT", leftPanel, "BOTTOMRIGHT", -6, 30)
     resetBtn:SetPoint("BOTTOMLEFT", leftPanel, "BOTTOMLEFT", 6, 6)
 
-    -- Rule above the strip: without it the buttons read as more rows of the list
-    -- they sit under, rather than as a toolbar acting on that list's selection.
+
+
+
+
+
+
+
+
+    local function LayoutActionStrip()
+        local w = leftPanel:GetWidth() or 0
+        if w < 40 then return end
+        local bw = mfloor((w - 12 - 4) / 2)
+        dupBtn:SetWidth(bw)
+        renameBtn:SetWidth(bw)
+        exportBtn:SetWidth(bw)
+        delBtn:SetWidth(bw)
+        resetBtn:SetWidth(bw)
+    end
+    leftPanel:SetScript("OnSizeChanged", LayoutActionStrip)
+    LayoutActionStrip()
+
+
+
+
+
+
+
+
+    leftScroll:SetScript("OnSizeChanged", function(_, w)
+        if w and w > 0 then leftContent:SetWidth(w) end
+    end)
+
+
+
     local actRule = leftPanel:CreateTexture(nil, "ARTWORK")
     actRule:SetHeight(1)
     actRule:SetColorTexture(0.22, 0.22, 0.22, 1)
     actRule:SetPoint("BOTTOMLEFT", leftPanel, "BOTTOMLEFT", 6, 80)
     actRule:SetPoint("BOTTOMRIGHT", leftPanel, "BOTTOMRIGHT", -6, 80)
 
-    -- ========== DATABASE FRESHNESS NOTE ==========
-    -- Declared out here so the page-height arithmetic can reach it; assigned below,
-    -- and left nil when the registry carries no build stamp.
+
+
+
     local dbFreshLabel
-    -- Static by design: the stamp and the client build can't change
-    -- mid-session, so the text is computed once at page build (no refresh
-    -- wiring). Parented to leftPanel so it survives DoBuild's rebuild pass
-    -- like the rest of the panel; it hangs just below the panel's frame.
+
+
+
+
     do
         local stamp = R.DBStamp
         if stamp then
-            local freshText = format(L["Spell database: %s (build %d)"], stamp.harvest, stamp.gameBuild)
-            local clientBuild = tonumber((select(2, GetBuildInfo())))
-            if clientBuild and clientBuild > stamp.gameBuild then
-                freshText = freshText .. "  |c" .. GUI:ToneHex("caution")
-                    .. L["Spell database may be outdated."] .. "|r"
+            local freshText
+
+
+            if not stamp.gameBuild then
+                freshText = L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."]
+            else
+                freshText = format(L["Spell database: %s (build %d)"], stamp.harvest, stamp.gameBuild)
+                local clientBuild = tonumber((select(2, GetBuildInfo())))
+                if clientBuild and clientBuild > stamp.gameBuild then
+                    freshText = freshText .. "  |c" .. GUI:ToneHex("caution")
+                        .. L["Spell database may be outdated."] .. "|r"
+                end
             end
             local freshLabel = GUI:CreateLabel(leftPanel, freshText, LEFT_W)
             freshLabel:SetPoint("TOPLEFT", leftPanel, "BOTTOMLEFT", 0, -2)
-            -- ⚠ Published so ResolvePanelHeight can MEASURE it. This label hangs
-            -- below the panel, outside everything the page's own height arithmetic
-            -- knew about -- which is how the See Also footer ended up drawn over it.
+
+
+
             dbFreshLabel = freshLabel
         end
     end
 
-    -- Grey-when-disabled: SetDisabled keeps the button natively enabled so
-    -- this tooltip can explain WHY (the OnClick handlers early-out instead)
+
+
     local function HookDisabledTooltip(btn, title, desc)
         btn:HookScript("OnEnter", function(self)
             if self.dfDisabled then
@@ -2018,16 +1916,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     HookDisabledTooltip(delBtn, L["Built-in filters are curated"], L["Built-in filters can't be renamed or deleted."])
     HookDisabledTooltip(dbBtn, L["Built-in filters are curated"], L["You can enable or disable the spells shown, but not add new ones. Create a custom filter to add your own."])
 
-    -- ========== ADD-FROM-DATABASE PICKER ==========
-    -- The shared spell database picker (FilterRegistry/SpellPicker.lua):
-    -- in-page overlay covering both columns (the spell DB is far too large
-    -- for a StaticPopup), search box + class/category filters + pooled list
-    -- of every DB spell, class-grouped like the main spell list. Clicking a
-    -- row adds the spell to the target custom filter; rows already in the
-    -- filter render dimmed with a check instead of being clickable. Esc or
-    -- the close button dismisses; search + filters reset on every open.
-    local pickerTarget -- custom filter id the picker adds into
-    local pickerHandle -- shared-picker handle (nil until the first open)
+
+
+
+
+
+
+
+
+    local pickerTarget
+    local pickerHandle
 
     OpenPicker = function(cfId)
         pickerTarget = cfId
@@ -2038,17 +1936,17 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 { "BOTTOMRIGHT", rightArea, "BOTTOMRIGHT", 0, 0 },
             },
             title = L["Add from Database"],
-            -- Re-evaluated per refresh, so a rename while the picker is up
-            -- keeps the header current
+
+
             subtitle = function()
                 local f = R:GetCustomFilter(pickerTarget)
                 return f and (f.name or tostring(pickerTarget)) or ""
             end,
-            -- Target filter deleted while open -> the picker closes itself
+
             isValid = function()
                 return R:GetCustomFilter(pickerTarget) ~= nil
             end,
-            -- "Already in this filter" renders as the dimmed check row
+
             isBlocked = function(rec)
                 local f = R:GetCustomFilter(pickerTarget)
                 return (f and f.spells[rec.id] ~= nil) and true or nil
@@ -2058,7 +1956,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                     handler = function(rec)
                         if R:AddSpellToCustom(pickerTarget, rec.id) then
                             DirectFilterChangedProxy()
-                            RefreshAll() -- re-renders the picker too, so the row shows its check
+                            RefreshAll()
                         end
                     end,
                 },
@@ -2071,25 +1969,32 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         dupBtn:SetDisabled(selKey == nil)
         renameBtn:SetDisabled(not isCustom)
         delBtn:SetDisabled(not isCustom)
-        -- Same gate as Duplicate: both resolve a ref to content.
+
         exportBtn:SetDisabled(selKey == nil)
         addBox:SetEnabled(isCustom)
         addBtn:SetDisabled(not isCustom)
         dbBtn:SetDisabled(not isCustom)
-        -- ⚠ These four used to be HIDDEN outright for the Optional Debuffs list,
-        -- because that list was fixed and they could not act on it. Every remaining
-        -- selection is an editable filter, so they are simply always shown --
-        -- disabled-with-tooltip for a preset, live for a custom.
+
+
         searchBox:Show()
         dbBtn:Show()
         addBox:Show()
         addBtn:Show()
-        -- Reset (header row 1, red danger tone): shown when a preset differs from its
-        -- shipped defaults.
-        resetBtn:SetShown((selKind == "preset" and selKey ~= nil and R:IsPresetModified(selKey)) or false)
+
+
+
+
+
+        local curatedModified = false
+        if selKind == "custom" and selKey and R.IsCuratedFilter and R:IsCuratedFilter(selKey) then
+            local cf = R:GetCustomFilter(selKey)
+            curatedModified = (cf and cf.disabled and next(cf.disabled)) and true or false
+        end
+        resetBtn:SetShown((selKind == "preset" and selKey ~= nil and R:IsPresetModified(selKey))
+            or curatedModified or false)
     end
 
-    -- ========== LEFT ROW POOL ==========
+
     local leftRows = {}
     local function AcquireLeftRow(i)
         local row = leftRows[i]
@@ -2103,8 +2008,8 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             outline = false,
         })
 
-        -- Selection accent bar (theme-colored). Its geometry is shared with the
-        -- toggle below, which has to clear it.
+
+
         row.accent = row:CreateTexture(nil, "ARTWORK")
         row.accent:SetSize(ACCENT_W, LEFT_ROW_H - 7)
         row.accent:SetPoint("LEFT", ACCENT_X, 0)
@@ -2114,27 +2019,25 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         row.count:SetJustifyH("RIGHT")
         row.count:SetTextColor(0.5, 0.5, 0.5)
 
-        -- "Modified" override marker (preset has per-profile enable/disable
-        -- overrides). Shared filled-dot marker used for overrides addon-wide;
-        -- it propagates clicks so it doesn't swallow the row's select handler.
+
+
+
+
         row.dot = GUI:CreateOverrideMarker(row, 8)
+        row.dot.icon:SetVertexColor(GUI.Colors.notice.r, GUI.Colors.notice.g, GUI.Colors.notice.b)
         row.dot:SetPoint("RIGHT", row.count, "LEFT", -3, 0)
-        row.dot.tooltipText = L["Override active"]
+        row.dot.tooltipText = L["Changed from default"]
         row.dot.tooltipSubText = L["This built-in filter has been changed from its defaults."]
 
-        -- The filter's own on/off switch. This is the control that used to live a
-        -- page away on Aura Filters, which is what let you carefully edit the spells
-        -- inside a filter that was never switched on. Its click does NOT reach the
-        -- row (see GUI:CreateRowToggle): switch it on to feed the bar, click
-        -- anywhere else on the row to select it and edit its contents.
-        --
-        -- ⚠ Offset derived from the selection accent, not picked by eye. That bar is
-        -- 3px wide at x=2, so its right edge is x=5, and the box has to clear it by
-        -- enough to read as a separate object -- they are both small, hard-edged and
-        -- theme-coloured when active, so at a 1px gap the checked box and the
-        -- selection bar merge into one blob. The box also used to be inset inside a
-        -- larger hit frame, which hid this; it is now the shared checkbox, whose
-        -- frame IS its box.
+
+
+
+
+
+
+
+
+
         row.toggle = GUI:CreateRowToggle(row, {
             onClick = function(checked)
                 if row._onToggle then row._onToggle(checked) end
@@ -2148,16 +2051,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         row.name:SetJustifyH("LEFT")
 
         row:SetScript("OnClick", function(self)
-            -- Only rows that HAVE a spell list become the selection. Scope
-            -- switches (All Buffs / All Debuffs / Only My Buffs), Blizzard's debuff
-            -- categories and the uncategorised bucket own no editable membership --
-            -- their tick IS the whole control, and selecting one would blank the
-            -- right-hand pane for no reason. They carry a hover tooltip instead,
-            -- which is where "you can't edit these, Blizzard defines them" is said.
+
+
+
+
+
+
             if not SELECTABLE_KIND[self._kind] then return end
             selKind, selKey = self._kind, self._key
-            -- Clear the search when switching filters (SetText fires
-            -- OnTextChanged, which syncs searchText and refreshes the list)
+
+
             if searchBox.EditBox:GetText() ~= "" then
                 searchBox.EditBox:SetText("")
             end
@@ -2178,38 +2081,25 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return row
     end
 
-    -- `toggle` is optional: { checked = bool, greyed = bool, onToggle = fn(checked) }.
-    -- Omitted means this row has no on/off of its own (the Blacklist, which is always
-    -- in force) -- the box is hidden and the name takes its place, so the row does not
-    -- read as an unselected filter.
-    --
-    -- `greyed` is the All Buffs / All Debuffs case: the specific filters below a scope
-    -- switch stay VISIBLE and dim rather than disappearing. The old page hid them,
-    -- which is the same convention breach we fixed on six other pages -- you could not
-    -- see what you would be turning back on.
     local function BindLeftRow(row, y, kind, key, nameStr, countStr, modified, selected)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", 0, -y)
         row:SetPoint("TOPRIGHT", 0, -y)
-        -- _y is the row's own offset down the scroll content, kept because
-        -- _fdFocusFilter has to scroll a row into view and the anchor above is the
-        -- only place that number exists.
+
+
+
         row._kind, row._key, row._selected, row._y = kind, key, selected, y
         row.name:SetText(nameStr)
         row.count:SetText(countStr)
         row.dot:SetShown(modified)
 
-        -- ☠ NO TOGGLE ARM. The `toggle` parameter was never passed -- both call sites
-        -- stop at `selected` -- so row._onToggle was always nil, the
-        -- Show/SetChecked/greyed branch could not run, CreateRowToggle's onClick could
-        -- never fire, and `dim` was always nil, which made both dimmed-text paths
-        -- dead too. The page's own note already said this outright: every row is
-        -- passed a nil toggle, because this list no longer selects anything for a bar.
-        --
-        -- ⚠ row.toggle itself is KEPT deliberately. It is hidden here on every bind
-        -- and never shown, but row.name's CREATION-time anchor is expressed against
-        -- it in the pool setup, so deleting the widget means rewriting that anchor
-        -- chain -- a layout change, not a dead-code removal.
+
+
+
+
+
+
+
         row.name:ClearAllPoints()
         row.name:SetPoint("RIGHT", row.dot, "LEFT", -6, 0)
         row.toggle:Hide()
@@ -2228,22 +2118,21 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         row.count:SetTextColor(0.5, 0.5, 0.5)
     end
 
-    -- Open ONE named filter: select it, scroll its row into view, pulse it. The
-    -- Aura Designer calls this from every place it names a filter -- a linked-filter
-    -- chip, a filter trigger tag -- so those links land on the filter rather than on
-    -- the page, which is the whole difference between this and a bare SelectTab.
-    --
-    -- Sibling of _fdFocusNewFilter above; same three beats, same reason the scroll is
-    -- part of it (a pulse below the fold is no cue at all). The two differ only in
-    -- that this one has to find its row first.
-    --
-    -- ⚠ DECLARED HERE, not beside _fdFocusNewFilter, because `leftRows` is declared
-    -- ~270 lines below that point -- a closure created up there would read it as a
-    -- nil GLOBAL, parse clean, and fail at runtime. That trap has already cost this
-    -- file two bugs this cycle (CollectADFilters, leftTab).
-    --
-    -- ⚠ SelectFilter FIRST: it runs RefreshAll, which re-binds the pooled rows. Read
-    -- the pool before that and you get the row a different filter used to occupy.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     pageRef._fdFocusFilter = function(kind, key)
         if not (kind and key) then return end
         SelectFilter(kind, key)
@@ -2255,14 +2144,14 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 return
             end
         end
-        -- A filter that is selected but has no row is a deleted one whose reference
-        -- outlived it. Selecting it still opens the right-hand pane's empty state,
-        -- which is a truthful landing; say so rather than pulsing nothing.
+
+
+
         DF:DebugWarn("GUI", "Filter Designer: no row for %s filter '%s'", tostring(kind), tostring(key))
     end
 
-    -- ========== SPELL LIST POOLS ==========
-    -- Class header rows (plain fontstrings)
+
+
     local classHeaders = {}
     local function AcquireClassHeader(i)
         local fs = classHeaders[i]
@@ -2276,16 +2165,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         return fs
     end
 
-    -- Spell rows
+
     local spellRows = {}
-    -- ☠ MOUSE PROPAGATION IS COMBAT-PROTECTED on 12.1 — SetPropagateMouseMotion
-    -- fires ADDON_ACTION_BLOCKED in lockdown (field report #1029: opening the
-    -- designer mid-combat spammed it per row). It's an event, not an error, so
-    -- pcall can't hush it — the only correct move is to not make the call, and
-    -- to HEAL later: rows are created once and pooled, so a row born in combat
-    -- would otherwise keep broken hover/click propagation for the session. This
-    -- runs at creation AND on every reuse; the first out-of-combat page open
-    -- applies whatever combat skipped.
+
+
+
+
+
+
+
+
     local function ApplyRowPropagation(row)
         if row._propagationApplied or InCombatLockdown() then return end
         local hot, chipHot = row.hot, row.chipHot
@@ -2312,46 +2201,46 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             bgColor     = { ROW_REST_R, ROW_REST_G, ROW_REST_B, ROW_REST_A },
         })
 
-        -- Spell icon
+
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetSize(20, 20)
         row.icon:SetPoint("LEFT", 6, 0)
         row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
-        -- Membership checkbox, in the row's RIGHT-hand control slot -- the same slot
-        -- the custom view's remove "x" occupies, so every list shape puts its control
-        -- in one rail and the left edge is always icon-then-name.
-        --
-        -- ☑ MEANS ONE THING ON EVERY LIST ON THIS PAGE: this spell appears on your
-        -- frames. Buff filter -- checked = in the filter, so it shows. Blacklist --
-        -- checked = not blacklisted, so it shows; UNTICK to hide. That is the reading
-        -- the data already had (`enabled` is "shows" in both item builders) and the
-        -- one the dimming already followed, so an unchecked row is a dim row
-        -- everywhere. The alternative -- checked = "blacklisted" -- would have put a
-        -- checked box on every dimmed row, which just looks broken.
-        --
-        -- Four rounds to get here, and the position mattered as much as the control:
-        --
-        --   * NOT Enable/Disable, NOT Included/Excluded, NOT Tracked/Untracked. Each
-        --     was accurate and each was a WORD on sixty rows; the last needed an 80px
-        --     button, which stacks into a wall down a long filter.
-        --   * NOT Show/Hide as a button either -- same problem, and it is now the
-        --     BOX that carries show-vs-hide on the blacklist.
-        --   * NOT On/Off -- that is the FILTER switch's vocabulary, in the left list
-        --     and the status line.
-        --   * NOT a box on the LEFT. Built and reverted: beside the spell icons it
-        --     piled every heavy element onto one side of the row.
-        --
-        -- "tracked" survives once, as a noun, in the header count.
-        --
-        -- EnableMouse(false): this is a state indicator, not a control. The ROW owns
-        -- the click (same pattern as CreateDebugCategoryRow), so there is one hit
-        -- area and no dead pixel beside the box.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         row.check = GUI:CreateRowToggle(row)
         row.check:EnableMouse(false)
         row.check:SetPoint("RIGHT", -6, 0)
 
-        -- Custom view: inline destructive remove
+
         row.remove = GUI:CreateCloseButton(row, {
             size = 18,
             tone = "danger",
@@ -2361,55 +2250,47 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         })
         row.remove:SetPoint("RIGHT", -6, 0)
 
-        -- Right-aligned chip: "+N" extra spellIDs, or the unknown-ID caption.
-        -- Anchored per bind to whatever control that row ends up showing.
-        --
-        -- There used to be an 'i' button here too, on all sixty rows, whose entire
-        -- job was one line: the spell's canonical + variant IDs -- an expansion of
-        -- the "+2" chip sitting immediately beside it. The row already raises a spell
-        -- tooltip when you hover its icon or name, so the IDs are appended to THAT
-        -- (ShowGameTooltip takes `lines` and re-appends them after a late spell load,
-        -- so they survive the repaint). One hover, one tooltip, sixty fewer buttons.
+
+
+
+
+
+
         row.chip = row:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
         row.chip:SetJustifyH("RIGHT")
         row.chip:SetTextColor(0.5, 0.5, 0.5)
 
-        -- Spell name
+
         row.name = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
         row.name:SetPoint("RIGHT", row.chip, "LEFT", -6, 0)
         row.name:SetJustifyH("LEFT")
 
-        -- Tooltip hotspot: the icon and name only. The whole row used to raise the
-        -- spell tooltip, so it fired while you were reaching for Enable/Disable or
-        -- the info button, and it anchored off the row's full width. Three anchor
-        -- points give it the row's full height but stop at the name's right edge.
-        --   motion propagates -> the ROW still gets OnEnter/OnLeave for its shading
-        --   clicks propagate  -> the row's toggle still fires over the name
-        -- SetPropagateMouseClicks is protected on 12.1, hence the combat guard —
-        -- same pattern as CreateOverrideMarker and the resurrection icon.
-        -- ⚠ Width is set per BIND, from the name's STRING width — not from row.name
-        -- itself. That fontstring is anchored left AND right, so it spans the whole
-        -- row whatever the spell is called; anchoring to its right edge made the
-        -- hotspot the full bar again, which is the thing this exists to avoid.
+
+
+
+
+
+
+
+
+
+
         local hot = CreateFrame("Frame", nil, row)
         hot:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
         hot:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
         hot:EnableMouse(true)
-        -- Propagation applied by ApplyRowPropagation below (combat-deferred).
-        -- The ID line rides along with the game tooltip now that the 'i' button is
-        -- gone. Raw rows (an id typed into a custom filter that the database does not
-        -- know) have no game tooltip to hang it on, and used to have NO hover at all
-        -- -- the 'i' was the only way to see what you had added -- so they get our
-        -- own tooltip instead. That is the one place this change adds a hover rather
-        -- than removing a button.
+
+
+
+
         hot:SetScript("OnEnter", function()
             local lines
             local ids = row._infoIDs and format(L["Spell IDs: %s"], row._infoIDs)
             if ids then lines = { ids } end
-            -- _infoNote carries a per-row explanation the list can't show inline —
-            -- currently the "you can't untick the last ID" rule, so the refusal has
-            -- somewhere to be read BEFORE it is hit.
+
+
+
             if row._infoNote then
                 lines = lines or {}
                 lines[#lines + 1] = row._infoNote
@@ -2423,24 +2304,23 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         hot:SetScript("OnLeave", function() GUI:HideTooltip() end)
         row.hot = hot
 
-        -- The "+N" chip is a CONTROL on multi-ID records: it opens the record into one
-        -- row per spell ID so a single ID can be untracked. It sat here as inert text
-        -- announcing "this row is 2 spell IDs" and offering nothing to do about it.
-        --
-        -- ⚠ MOTION propagates, CLICKS do not — the opposite split to row.hot above, and
-        -- both halves matter. Without motion propagation this frame swallows the row's
-        -- OnEnter/OnLeave and the hover wash drops out from under the cursor whenever it
-        -- crosses the chip. Without click ISOLATION the row's own click fires too, so
-        -- opening the record would also toggle the whole spell out of the preset.
-        -- (No SetPropagateMouseClicks call at all — not propagating is the default,
-        -- which also sidesteps the 12.1 protection row.hot needs its combat guard for.)
-        -- Width is set per BIND from the chip's rendered string, same reason row.hot's
-        -- is: the chip's text changes with state ("+1" / "1 of 2 IDs").
+
+
+
+
+
+
+
+
+
+
+
+
         local chipHot = CreateFrame("Button", nil, row)
         chipHot:SetPoint("TOP", row, "TOP", 0, 0)
         chipHot:SetPoint("BOTTOM", row, "BOTTOM", 0, 0)
         chipHot:EnableMouse(true)
-        -- Propagation applied by ApplyRowPropagation below (combat-deferred).
+
         chipHot:SetScript("OnClick", function()
             if row._onChip then row._onChip() end
         end)
@@ -2450,9 +2330,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end)
         chipHot:SetScript("OnLeave", function() GUI:HideTooltip() end)
         row.chipHot = chipHot
-        ApplyRowPropagation(row)   -- no-op in combat; healed on the next OOC acquire
+        ApplyRowPropagation(row)
 
-        -- Row click mirrors the action button in the preset view
+
         row:SetScript("OnClick", function(self)
             if self._rowToggles and self._onAction then self._onAction() end
         end)
@@ -2471,61 +2351,81 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     end
 
     local function BindSpellRow(row, y, item, isPreset)
-        -- Two row shapes, both with their control in the same right-hand slot:
-        --   preset / blacklist   icon name chip [x]   checked = this shows
-        --   custom               icon name chip [✕]   everything listed is in it
-        --                                             already, so the only action is
-        --                                             to take it out
-        -- The blacklist's toggle writes a different store (its own per-mode set, not
-        -- R:SetSpellEnabled) but means the same thing to the reader, which is why it
-        -- can share the control.
-        -- Child rows are one spell ID of a multi-ID record, opened from the parent's
-        -- chip. They always carry a checkbox whichever list they are in: it means "this
-        -- ID is tracked", which is a statement about the SPELL and reads the same under
-        -- a preset and a custom filter. Indented from the left so the nesting is
-        -- structural rather than a colour cue.
+
+
+
+
+
+
+
+
+
+
+
+
+
         local isChild = item.child and true or false
-        local showCheck = isPreset or isChild
+
+
+
+
+        local isCurated = (not isPreset) and selKind == "custom" and selKey
+            and R.IsCuratedFilter and R:IsCuratedFilter(selKey) or false
+
+
+
+
+
+
+
+
+
+
+
+        if isCurated and not isChild then
+            local cf = R.GetCustomFilter and R:GetCustomFilter(selKey)
+            local seeded = cf and cf.dfDefaults
+            local sid = tonumber(item.id)
+            if not (type(seeded) == "table" and sid and seeded[sid]) then isCurated = false end
+        end
+        local showCheck = isPreset or isChild or isCurated
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", isChild and 18 or 0, -y)
         row:SetPoint("TOPRIGHT", 0, -y)
 
-        -- Release any proxied hover left over from the spell this pool slot was
-        -- showing. A locked highlight has no OnLeave to release it, and the list
-        -- rebinds under a stationary mouse on every toggle. Skipped while the
-        -- cursor is still somewhere on this row — the row's own OnLeave owns that
-        -- case, and resetting here would drop the border mid-hover.
+
+
+
+
+
         if not row:IsMouseOver() then ShadeRowControls(row, false) end
 
         row.icon:SetTexture(item.icon or FALLBACK_ICON)
         row.name:SetText(item.name)
         row.chip:SetText(item.chip or "")
 
-        -- Chip hugs whichever control the row is showing.
-        --
-        -- ⚠ Anchored to that control's LEFT EDGE, never to the row's right with a
-        -- magic offset. It WAS a magic offset once (-74, sized for a 64px button) and
-        -- widening the button pushed its left edge underneath the neighbour, so
-        -- hovering the row painted a hover wash under something else and it read as a
-        -- bleeding highlight. Deriving it from the neighbour cannot drift again.
+
+
+
+
+
         row.check:SetShown(showCheck)
         row.chip:ClearAllPoints()
         row.chip:SetPoint("RIGHT", showCheck and row.check or row.remove, "LEFT", -6, 0)
 
-        -- Fit the tooltip hotspot to the icon plus the name's ACTUAL rendered text.
-        -- Must be per bind: the fontstring is full-width, so only the string width
-        -- tells us where the visible label ends. 32 = 6 left inset + 20 icon + 6 gap.
+
+
+
         row.hot:SetWidth(32 + (row.name:GetStringWidth() or 0) + 4)
 
-        -- Chip hotspot: live only on a parent row that HAS a chip to click. A child's
-        -- chip is its own spell ID — a label, not a control — and the raw rows' chip is
-        -- a caption, so both leave it hidden rather than offering a dead click target.
+
+
+
         local chipIsControl = (not isChild) and item.rec
             and item.rec.alts and #item.rec.alts > 0
-        -- A control has to LOOK unlike inert text, or it stays undiscovered — which is
-        -- how this shipped: the chip announced "2 spell IDs" in the same grey as the
-        -- captions and offered nothing. Narrowed records take the theme colour so a
-        -- record that no longer tracks everything reads at a glance.
+
+
+
         if chipIsControl then
             if R:IsRecordNarrowed(item.rec) then
                 local tc = (GUI.GetThemeColor and GUI.GetThemeColor()) or { r = 1, g = 0.82, b = 0 }
@@ -2560,16 +2460,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         row._raw = item.raw
         row._rowToggles = showCheck
 
-        -- Info tooltip data: canonical + variant IDs for known spells, just
-        -- the raw ID otherwise. Rebuilt on every bind like the rest.
+
+
         row._infoTitle = item.name
         local rec = item.rec
         row._infoNote = item.lastLive
             and L["At least one spell ID must stay ticked. Untick the spell itself to stop tracking it."]
             or nil
         if isChild then
-            -- A child row IS one spell ID; listing its siblings here would repeat the
-            -- parent's line and read as though this row covered them.
+
+
             row._infoIDs = R:FormatSpellID(item.id)
         elseif rec and rec.alts and #rec.alts > 0 then
             row._infoIDs = rec.id .. ", " .. table.concat(rec.alts, ", ")
@@ -2577,10 +2477,10 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             row._infoIDs = tostring(rec and rec.id or item.id)
         end
 
-        -- `enabled` is "this spell appears on your frames" in BOTH item builders --
-        -- for a preset it means the spell is in the filter, for the blacklist it
-        -- means the spell is NOT blacklisted. So one expression dims both lists, and
-        -- an unchecked row is a dim row everywhere on this page.
+
+
+
+
         local dim = showCheck and not item.enabled
         row.icon:SetAlpha(dim and 0.4 or 1)
         row.icon:SetDesaturated(dim)
@@ -2592,25 +2492,32 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         if showCheck then
             row.check:SetChecked(item.enabled and true or false)
             if isChild then
-                -- Tracks / untracks ONE spell ID of the record. Filter-independent by
-                -- design (see the registry's muted-ID section), so this same tick
-                -- governs the spell wherever it is pulled in — which is why the parent
-                -- chip reports "1 of 2 IDs" in every list rather than only this one.
+
+
+
+
                 local childRec, sid, tracked = item.rec, item.id, item.enabled
                 row._onAction = function()
-                    -- Refused on the last tracked ID (SetSpellIDMuted's guard): a record
-                    -- with every ID muted still reads as tracked and matches nothing.
-                    -- The row's own tooltip already carries the reason, so a refusal is
-                    -- a no-op rather than a tick that bounces back unexplained.
+
+
+
+
                     if not R:SetSpellIDMuted(childRec, sid, tracked) then return end
                     DirectFilterChangedProxy()
                     RefreshAll()
                 end
+            elseif isCurated then
+
+
+                local cfKey, sid = selKey, item.id
+                row._onAction = function()
+                    R:SetCustomSpellEnabled(cfKey, sid,
+                        not R:IsCustomSpellEnabled(cfKey, sid))
+                    DirectFilterChangedProxy()
+                    RefreshAll()
+                end
             else
-                -- One toggle shape left: a preset's spell in or out of that preset. The
-                -- inverse-polarity branch belonged to the Optional Debuffs list, which
-                -- wrote a hidden-set rather than the registry; it went to the Debuff Bar
-                -- page along with the list.
+
                 local key, prec = selKey, item.rec
                 row._onAction = function()
                     R:SetSpellEnabled(key, prec, not R:IsSpellEnabled(key, prec))
@@ -2630,75 +2537,68 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
     end
 
-    -- ========== REFRESH: LEFT LIST ==========
+
     RefreshLeft = function()
         local tc = GUI.GetThemeColor()
         presetLabel:SetTextColor(tc.r, tc.g, tc.b)
         customLabel:SetTextColor(tc.r, tc.g, tc.b)
-        -- ☠ Re-theme EVERY standing button in the left list here. StyleButton
-        -- registers its own theme listener on the button's PARENT, which for these is
-        -- leftContent (the scroll child) — and the page's theme walk only visits
-        -- pageRef.child, so that registration is never reached and the button keeps
-        -- whatever accent it was built with: party blue, forever, including in raid.
-        --
-        -- ⚠ THIS LIST MUST HOLD EVERY SUCH BUTTON. It said "the add row" and held only
-        -- addRow, so Import Filter — built the same way, two lines below it, with the
-        -- same parent — stayed blue in raid (Krathe, 2026-08-10). A singular comment
-        -- describing a general rule is how the second one got missed.
-        --
-        -- The rule: any button in this file whose PARENT is not the page child needs
-        -- re-theming here. That is leftContent (addRow, importRow), leftPanel
-        -- (resetBtn) and chipRow (the consumer chips and the help button) — every
-        -- container on this page is anchored absolutely rather than Add()ed, so none
-        -- of them is on the walk. UpdateTheme is guarded, so listing a button that
-        -- does not need it costs nothing; omitting one costs a wrong colour nobody
-        -- notices until they switch modes.
-        for _, b in ipairs({ addRow, importRow, resetBtn, helpBtn }) do
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        for _, b in ipairs({ addRow, importRow, resetBtn }) do
             if b and b.UpdateTheme then b.UpdateTheme() end
         end
         for _, b in ipairs(chipButtons) do
             if b.UpdateTheme then b.UpdateTheme() end
         end
 
-        -- ⚠ The label TEXT is set once, at creation, and no longer here -- it is
-        -- static, and the pair of SetText calls that used to live at this spot only
-        -- existed to feed the hint fontstrings that no longer exist. Only the colour
-        -- is per-refresh, because the theme is.
-        --
-        -- ⚠ The headers name their GROUP (Built-In / Custom) and deliberately do NOT
-        -- say what a checkbox does. This page has two jobs and the checkbox belongs to
-        -- only one -- it is a LIBRARY of filters that everything shares, and it is the
-        -- buff bar's SWITCHBOARD -- so a bare switch reads as "this filter is on" when
-        -- it means "the buff bar uses this filter". The page banner is what resolves
-        -- that, and it is the ONLY thing that does. Do not answer it here as well.
-        --
-        -- ⚠ The page's checkbox verb is "select" / "unselect" wherever it is spoken
-        -- (the banner, the Debuffs banner, the tooltips), and never "ticked" -- the
-        -- box draws a filled square, so that word names a mark that is not on screen.
-        --
-        -- No mode suffix: the tabs, the theme colour (party purple vs raid orange)
-        -- and the switches already carry that, and it was noise on every header. The
-        -- status line still names the mode, because that claim IS mode-specific.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         HideStandingRegions()
 
-        -- ☠ THIS LIST NO LONGER SELECTS ANYTHING FOR A BAR. Every row is passed a nil
-        -- toggle, which hides the switch and moves the name into its place -- the
-        -- shape the Optional Debuffs row used to have. The page is a LIBRARY: you
-        -- come here to build and edit filters, and each consumer picks the ones it
-        -- wants on its own page.
-        --
-        -- Gone from here, so nobody restores half of it:
-        --   * the Buffs/Debuffs tab strip -- there is nothing debuff on this page
-        --   * All Buffs / Only My Buffs      -> Buff Bar page
-        --   * the per-filter on/off switch   -> Buff Bar page
-        --   * Uncategorised Buffs            -> Buff Bar page (a selection, not a
-        --                                       filter: it has no editable members)
-        --   * Blizzard's debuff categories, the dispel-mode dropdown and Optional
-        --     Debuffs                        -> Debuff Bar page
-        --
-        -- Rows still SELECT FOR EDITING, which is a different verb: clicking one
-        -- opens it in the right-hand pane. That is now a row's only action, which is
-        -- why the switch could go without leaving the row inert.
+
+
+
+
+
+
+
+
+
+
+
+
+
         local y, used = 4, 0
 
         y = PlaceSectionLabel(presetLabel, y)
@@ -2718,18 +2618,18 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         y = y + 8
         y = PlaceSectionLabel(customLabel, y)
 
-        -- Add row FIRST, directly under its header, rather than after the filters:
-        -- with none created yet the section would otherwise be a labelled void, and
-        -- this is the one position where the action cannot be read as belonging to
-        -- the Debuffs section below.
+
+
+
+
         addRow:ClearAllPoints()
         addRow:SetPoint("TOPLEFT", 0, -y)
         addRow:SetPoint("TOPRIGHT", 0, -y)
         addRowY = y
         y = y + LEFT_ROW_H
 
-        -- Import directly under New: the two create-a-filter actions read as a
-        -- pair, and both stay above the list they create into.
+
+
         importRow:ClearAllPoints()
         importRow:SetPoint("TOPLEFT", 0, -y)
         importRow:SetPoint("TOPRIGHT", 0, -y)
@@ -2740,19 +2640,23 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             used = used + 1
             local row = AcquireLeftRow(used)
             local id = cfId
+
+
+
+
+            local onN, totalN = R:CustomFilterCounts(id)
             BindLeftRow(row, y, "custom", id, f.name or id,
-                tostring(CustomSpellCount(f)), false,
+                (onN == totalN) and tostring(totalN) or (onN .. "/" .. totalN),
+                R.IsCuratedFilterModified and R:IsCuratedFilterModified(id) or false,
                 selKind == "custom" and selKey == id)
             y = y + LEFT_ROW_H
         end
 
-        -- Standing frames, now always shown. They were SetShown(leftTab == "buffs")
-        -- while there was a Debuffs tab they had to disappear for; there is no other
-        -- tab left to hide from.
+
         addRow:Show()
         importRow:Show()
 
-        -- Hide pooled rows beyond this refresh's needs
+
         for j = used + 1, #leftRows do
             leftRows[j]:Hide()
         end
@@ -2760,44 +2664,34 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         leftContent:SetHeight(mmax(1, y + 4))
     end
 
-    -- ========== REFRESH: RIGHT LIST ==========
-    local rawResolveRepaint -- one pending repaint while direct-ID spell data streams in
-    local rawResolveTried = {} -- ids already given their one load-request + repaint
+
+    local rawResolveRepaint
+    local rawResolveTried = {}
     RefreshRight = function()
-        -- Guard: selected custom filter no longer exists (deleted elsewhere)
+
         if selKind == "custom" and not R:GetCustomFilter(selKey) then
             selKind = "preset"
             selKey = R.Categories[1] and R.Categories[1].key
         end
         local isPreset = selKind == "preset"
 
-        -- ONE banner, info. Not keyed off the selection: an isBlacklist branch would
-        -- look like it handled a case that cannot occur, since selKind only ever
-        -- holds "preset" or "custom".
-        --
-        -- ⚠ The page banner is never a warning any more. It carried the debuff
-        -- completeness caution for a while, which meant flipping All Debuffs off
-        -- turned the top of the page gold AND displaced the tab's own explanation --
-        -- a warning about one switch, four inches from that switch, evicting the copy
-        -- that says what the whole tab is. That caution is now a banner of its own
-        -- directly under All Debuffs, beside the control it is about, and nothing has
-        -- to give up its slot for it.
-        -- ⚠ It lives on the DEBUFF BAR page, not here: GUI/Pages/Indicators.lua,
-        -- pageDebuffs, still named `catCaution`. This pointer used to say "see
-        -- catCaution" meaning the local a few hundred lines up, and cf70ac00 -- the
-        -- commit that moved the debuff half off this page -- deleted that local and
-        -- left the reference behind. The banner went with it: it came back as a
-        -- permanent grey caption on the new page, losing both its condition and its
-        -- tone, and stayed that way until 2026-08-21.
-        --
-        -- The rule that leaves behind: this banner says "here is how this tab works"
-        -- and is always info; anything that says "this will silently miss things"
-        -- belongs next to the control that caused it.
+
+
+
+
+
+
+
+
+
+
+
+
         banner:SetTone("info")
-        -- ONE banner now, not one per tab: there is no debuff half to swap to.
+
         banner:SetHTML(BUFF_BANNER, fdBannerLinkClick)
 
-        -- Hide any lingering add-by-ID echo once the selection changes
+
         local selIdent = selKind .. "|" .. tostring(selKey)
         if selIdent ~= lastEchoSel then
             lastEchoSel = selIdent
@@ -2807,18 +2701,18 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         local tc = GUI.GetThemeColor()
         titleText:SetTextColor(tc.r, tc.g, tc.b)
 
-        -- Header: the mode caption, then the filter name + tracked/spell count.
-        --
-        -- ⚠ The caption names the KIND of thing selected, not just "editing", because
-        -- built-in and custom differ in what you may do to them (a preset can be
-        -- modified and reset; a custom can be renamed and deleted) and in scope --
-        -- preset overrides are per PROFILE, custom filters are per ACCOUNT. The
-        -- left-hand headers now say the same two words, so the caption is what ties
-        -- a selected row back to the group it came from.
-        --
-        -- Blank, never hidden, on the blacklist: Optional Debuffs is Blizzard's list
-        -- rather than one of ours, so there is no filter kind to name -- and the slot
-        -- has to keep its height regardless (EYEBROW_H).
+
+
+
+
+
+
+
+
+
+
+
+
         if isPreset then
             local catName
             for _, cat in ipairs(R.Categories) do
@@ -2835,57 +2729,56 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             eyebrowText:SetText(L["Editing custom filter"])
             local f = R:GetCustomFilter(selKey)
             titleText:SetText(f and (f.name or selKey) or "")
-            countText:SetText(format(L["%d spells"], f and CustomSpellCount(f) or 0))
+
+
+            local onN, totalN = R:CustomFilterCounts(selKey)
+            countText:SetText((onN == totalN) and format(L["%d spells"], totalN)
+                or format(L["%d of %d spells"], onN, totalN))
         end
-        -- Both texts are now set, so the name can be capped against what the count
-        -- actually takes up on this pass.
+
+
         ClampTitle()
 
-        -- Status line: SHORT, because the header panel is not wide enough for the
-        -- whole story and a truncated sentence ending in "the..." is worse than no
-        -- sentence. The state goes on the line; the scoping rules -- which are three
-        -- levels deep and genuinely surprising -- go in the hover tooltip.
-        -- ☠ THIS IS A USED-BY READOUT, NOT A SWITCH READOUT. It used to open with the
-        -- filter's own on/off state, because the switch was on this page; the switch
-        -- is now on each consumer's page, so there is no single "on" to report and
-        -- the honest question is which consumers are currently using this filter.
-        --
-        -- All three are equals in the list. The buff bar is no longer special-cased
-        -- as the state, with the others trailing behind as "also" -- that phrasing is
-        -- what made the old line read as self-contradictory, and it stopped being
-        -- true the moment the buff bar became one consumer among three.
+
+
+
+
+
+
+
+
+
         statusDot:Show()
-        -- ⚠ The buff bar is inside FilterConsumers now, not bolted on here. It used
-        -- to be read separately and labelled with the CURRENT mode, which is what
-        -- made this line deny half the truth on a page that has no mode.
+
+
         local places = {}
         for _, c in ipairs(FilterConsumers(selKind, selKey)) do
             places[#places + 1] = UsageLabel(c)
         end
 
         if #places > 0 then
-            -- StyleButton's "success" tone, so green means here what it means on a
-            -- button: this is doing something.
+
+
             statusDot:SetVertexColor(0.3, 0.8, 0.45)
             statusText:SetText(format(L["Used by: %s"], table.concat(places, ", ")))
         else
-            -- ⚠ GUI.Colors.warning, NOT the C_WARNING upvalue -- that is a file-local
-            -- in GUI.lua, so naming it here would be a nil GLOBAL read: legal Lua,
-            -- parses clean, errors only when this line runs.
-            --
-            -- "Not used yet" rather than "off": nothing on THIS page turned it off,
-            -- so an off-state would be describing a switch the reader cannot see.
+
+
+
+
+
+
             local w = GUI.Colors.warning
             statusDot:SetVertexColor(w.r, w.g, w.b)
             statusText:SetText(L["Not used yet — pick it on a page that shows auras"])
         end
 
-        -- The three scopes, verified against where each actually lives rather than
-        -- assumed -- they are NOT the same, and the difference is what makes people
-        -- think filters are broken:
-        --   selection -> DF.db[mode].buffFilterSelection etc.  per MODE, per CONSUMER
-        --   presets   -> DF.db.filterPresetOverrides           per PROFILE (both modes)
-        --   customs   -> DF:GetGlobalDB().auraFilters          per ACCOUNT (all profiles)
+
+
+
+
+
+
         statusHit.tooltipText = L["Where this applies"]
         statusHit.tooltipLines = {
             L["Each display picks its own filters on its own page — the Buff Bar, the Defensive Icon, and Aura Designer groups. This line lists the ones using it now, across both Party and Raid."],
@@ -2894,7 +2787,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 or  L["Which filters a display uses is per mode, so Party and Raid keep separate choices. A custom filter's spells are shared by every profile on the account."],
         }
 
-        -- Gather visible items grouped by class token
+
         local groups = {}
         local function put(token, item)
             token = token or "ALL"
@@ -2908,9 +2801,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             end
             g[#g + 1] = item
         end
-        -- The chip on a multi-ID record: "+1" while whole, "1 of 2" once narrowed, so
-        -- a record that no longer tracks everything says so in EVERY list it appears
-        -- in rather than hiding the state behind the expander.
+
+
+
         local function RecordChip(rec)
             if not (rec and rec.alts and #rec.alts > 0) then return nil end
             if R:IsRecordNarrowed(rec) then
@@ -2919,13 +2812,13 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             return format("+%d", #rec.alts)
         end
 
-        -- One child row per spell ID the record carries, emitted straight into the
-        -- class bucket so they ride the same pooled rows, layout and scroll as
-        -- everything else -- there is no nested widget here, just indented items.
-        -- Icon and name resolve LIVE per ID: the database keeps one name per RECORD,
-        -- and telling Holy Bulwark's buff from its absorb shield is exactly what the
-        -- user is here to do, so the per-id art is the only thing that distinguishes
-        -- them.
+
+
+
+
+
+
+
         local function putRecordChildren(token, rec, parentName)
             if not (expandedRecords[rec.id] and rec.alts and #rec.alts > 0) then return end
             local ids = { rec.id }
@@ -2946,14 +2839,15 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 local tracked = not R:IsSpellIDMuted(sid)
                 put(token, {
                     child = true, rec = rec, id = sid,
-                    name = nm or rec.n,
+
+                    name = R:FormatRankedName(sid, nm or rec.n),
                     icon = icon or FALLBACK_ICON,
                     chip = R:FormatSpellID(sid),
                     enabled = tracked,
-                    -- Sort with the parent, in record-id order beneath it.
+
                     sortName = parentName, sortID = rec.id, childIndex = idx,
-                    -- The last tracked id can't be unticked (SetSpellIDMuted refuses):
-                    -- a record with nothing live reads as tracked and matches nothing.
+
+
                     lastLive = tracked and live <= 1,
                     tooltipID = sid,
                 })
@@ -2965,12 +2859,12 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             return name:lower():find(searchText, 1, true) ~= nil
         end
         local function putRaw(id)
-            -- Not in the shipped database: resolve name/icon LIVE from the
-            -- client so a valid direct ID reads like a real spell — the row
-            -- keeps a "not in database" chip to mark it. The first resolve can
-            -- miss while spell data streams in, so request the load and repaint
-            -- once shortly after; only a genuinely unknown ID keeps the
-            -- "#id" + question-mark presentation.
+
+
+
+
+
+
             local name, icon
             if C_Spell and C_Spell.GetSpellName then
                 local ok, v = pcall(C_Spell.GetSpellName, id)
@@ -2978,10 +2872,10 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 local okT, t = pcall(C_Spell.GetSpellTexture, id)
                 if okT and type(t) == "number" then icon = t end
                 if not name and C_Spell.RequestLoadSpellData and not rawResolveTried[id] then
-                    -- One load-request + one repaint per id, ever: a genuinely
-                    -- invalid id never resolves, and re-requesting from the
-                    -- repaint's own RefreshRight would loop the 0.8s timer
-                    -- forever (even with the page closed).
+
+
+
+
                     rawResolveTried[id] = true
                     pcall(C_Spell.RequestLoadSpellData, id)
                     if not rawResolveRepaint then
@@ -2993,16 +2887,19 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                     end
                 end
             end
-            -- ☠ NOT format("#%d", id). This renders whatever is STORED, and the input
-            -- cap cannot reach an id that arrived in an imported filter string or was
-            -- saved before that cap existed -- those still have to draw rather than
-            -- take the page down. R:FormatSpellID is overflow-safe. This exact line was
-            -- the traceback in the #2222222222 report.
+
+
+
+
+
             local nm = name or ("#" .. R:FormatSpellID(id))
             if matches(nm) then
                 put("ALL", {
                     id = id, name = nm, icon = icon or FALLBACK_ICON,
                     chip = name and L["not in database"] or L["unknown ID"],
+
+                    enabled = (selKind == "custom" and selKey)
+                        and R:IsCustomSpellEnabled(selKey, id) or nil,
                     raw = true, tooltipID = id,
                 })
             end
@@ -3013,7 +2910,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                 local name, icon = R:GetSpellDisplay(rec)
                 if matches(name) then
                     put(rec.class, {
-                        rec = rec, id = rec.id, name = name, icon = icon,
+                        rec = rec, id = rec.id, name = R:FormatRankSpan(rec, name), icon = icon, sortName = name,
                         chip = RecordChip(rec),
                         enabled = R:IsSpellEnabled(selKey, rec),
                         tooltipID = rec.id,
@@ -3021,9 +2918,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                     putRecordChildren(rec.class, rec, name)
                 end
             end
-        -- (The fixed non-secret debuff list built a third item shape here. It went to
-        -- the Debuff Bar page, where it is a plain group of checkboxes rather than a
-        -- pooled list with its own inverted polarity.)
+
+
+
         else
             local f = R:GetCustomFilter(selKey)
             if f then
@@ -3033,14 +2930,18 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
                         local name, icon = R:GetSpellDisplay(rec)
                         if matches(name) then
                             put(rec.class, {
-                                rec = rec, id = sid, name = name, icon = icon,
+                                rec = rec, id = sid, name = R:FormatRankSpan(rec, name), icon = icon, sortName = name,
                                 chip = RecordChip(rec),
+
+
+
+                                enabled = R:IsCustomSpellEnabled(selKey, sid),
                                 tooltipID = rec.id,
                             })
                             putRecordChildren(rec.class, rec, name)
                         end
                     else
-                        -- Known id orphaned by a spell DB update: render as raw
+
                         putRaw(sid)
                     end
                 end
@@ -3050,20 +2951,20 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             end
         end
 
-        -- Sort within each group: named spells alphabetically, raw ids last
-        --
-        -- ☠ CHILD ROWS SORT ON THEIR PARENT'S KEY, NEVER THEIR OWN. They are part of
-        -- that row, not entries in their own right, and sorting them on their own name
-        -- and id scatters them: Holy Bulwark's absorb component resolves to the same
-        -- NAME as its parent and a LOWER id (432496 vs 432607), so it landed above the
-        -- record it belongs to while every record whose alts happen to be numerically
-        -- higher expanded downwards. sortName/sortID carry the parent's key and
-        -- childIndex orders the block beneath it, canonical id first.
+
+
+
+
+
+
+
+
+
         for _, g in pairs(groups) do
             tsort(g, function(a, b)
                 if (a.raw or false) ~= (b.raw or false) then return not a.raw end
-                -- Raw rows sort by resolved name too; unresolved "#id" names
-                -- cluster first ("#" < letters), ordered by id via the tiebreak.
+
+
                 local an, bn = a.sortName or a.name, b.sortName or b.name
                 if an ~= bn then return an < bn end
                 local ai, bi = a.sortID or a.id, b.sortID or b.id
@@ -3072,15 +2973,13 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             end)
         end
 
-        -- Render groups in class order, ALL last
+
         local y = 4
         local usedHeaders, usedRows, shown = 0, 0, 0
         local function RenderGroup(token)
             local g = groups[token]
             if not g or #g == 0 then return end
-            -- Always a class header now. It was skipped for the flat Optional Debuffs
-            -- list, where "All Classes" added nothing; every remaining view is a
-            -- class-grouped filter.
+
             usedHeaders = usedHeaders + 1
             local hdr = AcquireClassHeader(usedHeaders)
             hdr:ClearAllPoints()
@@ -3108,7 +3007,7 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
         RenderGroup("ALL")
 
-        -- Hide pooled widgets beyond this refresh's needs
+
         for j = usedHeaders + 1, #classHeaders do
             classHeaders[j]:Hide()
         end
@@ -3117,7 +3016,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
 
         emptyText:SetShown(shown == 0)
-        emptyText:SetText(searchText ~= "" and L["No results found"] or L["This filter is empty."])
+        emptyText:SetText(searchText ~= "" and L["No results found"]
+            or (isPreset and DF.IS_FOREVER and L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."])
+            or L["This filter is empty."])
 
         scrollContent:SetHeight(mmax(1, y + 4))
     end
@@ -3125,15 +3026,15 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     RefreshAll = function()
         RefreshLeft()
         RefreshRight()
-        -- The chips read the buff selection, the Defensive Icon's selection and the
-        -- whole Aura Designer config, so they are stale after ANY of those change --
-        -- including from another page, which is why this rides RefreshAll rather
-        -- than the tick handlers.
+
+
+
+
         RefreshChips()
         UpdateActionStates()
-        -- Keep the picker coherent: hide it when the selection moved off its
-        -- target custom filter (or the filter was deleted); otherwise
-        -- re-render so newly-added rows pick up their check/dim state.
+
+
+
         if pickerHandle and pickerHandle:IsOpen() then
             if selKind == "custom" and selKey == pickerTarget and R:GetCustomFilter(pickerTarget) then
                 pickerHandle:Refresh()
@@ -3143,30 +3044,13 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         end
     end
     pageRef._fdRefreshAll = RefreshAll
-    -- Cross-page entry: the Aura Filters "Edit Debuff Blacklist" button navigates
-    -- here (SelectTab builds synchronously) then calls this to land directly on
-    -- the Blacklist entry instead of the default buff preset.
-    -- ⚠ Both entry points must move the TAB as well as the selection. Selecting the
-    -- Blacklist while the Buffs tab is showing would select a row that is not on
-    -- screen -- the right pane would fill with blacklist spells while the left list
-    -- still showed buff filters, and nothing would say why.
-    -- ☠ _fdSelectBlacklist IS GONE, not stubbed. It landed this page on the Optional
-    -- Debuffs entry, and there is no such entry here -- that list is on the Debuff
-    -- Bar page. Anything wanting it should SelectTab("auras_debuffs"). A stub that
-    -- navigated somewhere plausible-but-wrong would be worse than the nil call.
-    -- (The `pageRef._fdSelectBlacklist = nil` statement that used to sit here went
-    -- too: assigning nil to a field nothing sets or reads is a no-op, and the
-    -- paragraph above is what actually carries the decision.)
-    --
-    -- ☠ _fdSelectBuffs went with it. It was the buff-side "Customise" entry point,
-    -- and its whole job was to move you off the Blacklist if you were parked there --
-    -- a view this page no longer has. Nothing in either addon called it; contrast
-    -- _fdFocusFilter and _fdFocusNewFilter just above, which the Aura Designer does
-    -- call and which stay.
 
-    -- ========== SEARCH WIRING ==========
-    -- HookScript (not SetScript): CreateEditBox already hooks OnTextChanged
-    -- for its placeholder handling.
+
+
+
+
+
+
     searchBox.EditBox:HookScript("OnTextChanged", function(eb)
         local q = (eb:GetText() or ""):lower()
         if q == searchText then return end
@@ -3174,17 +3058,17 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         RefreshRight()
     end)
 
-    -- ========== THEME LISTENER ==========
-    -- Recolor selection highlights, section labels, and the title on theme change
+
+
     local themeListener = { UpdateTheme = function() RefreshAll() end }
     if not parent.ThemeListeners then parent.ThemeListeners = {} end
     tinsert(parent.ThemeListeners, themeListener)
     pageRef._fdThemeListener = themeListener
 
-    -- ========== PAGE HEIGHT SPACER ==========
-    -- The page's scroll height comes from RefreshStates summing Add()ed
-    -- children; this page anchors its frames directly, so an invisible spacer
-    -- carries the total height through the standard layout pass.
+
+
+
+
     local spacer = CreateFrame("Frame", nil, parent)
     spacer:SetSize(1, 1)
     spacer.layoutCol = "both"
@@ -3193,16 +3077,16 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
         tinsert(pageRef.children, spacer)
     end
 
-    -- Size the two panels to whatever the window currently offers, and keep the
-    -- spacer (which is what tells the page layout how tall this page is) in step.
-    -- Called on build, on every refresh, and when the window is resized.
+
+
+
     local function ResolvePanelHeight()
         local bannerH = (banner:GetHeight() > 0) and banner:GetHeight()
                         or (banner.layoutHeight or 34)
         local viewport = GUI.contentFrame and GUI.contentFrame:GetHeight() or 0
-        -- Everything BELOW the panels: the freshness note, its 2px gap and some air.
-        -- A CONSTANT, deliberately -- see BELOW_PANELS_H for why asking the label
-        -- for its height returns a placeholder rather than a measurement.
+
+
+
         local belowH = dbFreshLabel and BELOW_PANELS_H or 0
 
         local h = PANEL_H_MIN
@@ -3215,19 +3099,19 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
             leftPanel:SetHeight(PANEL_H)
             rightArea:SetHeight(PANEL_H)
         end
-        -- Always re-assert: the banner can change height independently of the
-        -- viewport (it re-wraps when the window narrows), and the page's scroll
-        -- range is wrong until this matches what the panels actually occupy.
-        --
-        -- ⚠ belowH is part of the total. Leaving it out is what let the See Also
-        -- footer -- which flows AFTER this spacer -- draw on top of the freshness
-        -- note: the page claimed to end where the panels end.
+
+
+
+
+
+
+
         spacer.layoutHeight = PANEL_CHROME_H + bannerH + PANEL_H + belowH
     end
     pageRef._fdResolvePanelHeight = ResolvePanelHeight
 
-    -- Re-fit when the window is resized. HookScript so we don't displace anything
-    -- else listening; guarded so repeated builds don't stack hooks.
+
+
     if GUI.contentFrame and not GUI.contentFrame._fdHeightHooked then
         GUI.contentFrame._fdHeightHooked = true
         GUI.contentFrame:HookScript("OnSizeChanged", function()
@@ -3242,31 +3126,31 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef)
     ResolvePanelHeight()
     RefreshAll()
 
-    -- ☠ ONE MORE PASS, NEXT FRAME, and this is the whole "it only lines up after you
-    -- resize the window" bug.
-    --
-    -- ResolvePanelHeight reads banner:GetHeight(). At build the banner is still at
-    -- CreateInfoBanner's placeholder SetHeight(opts.minHeight or 34) -- it cannot know
-    -- its real height yet, because a FontString's wrap is not resolved until it has
-    -- rendered at its final width, so the banner defers its OWN measurement to
-    -- C_Timer.After(0, DoRecomputeHeight). This banner runs to four wrapped lines,
-    -- so it settles ~50px taller than the placeholder we sized the page against.
-    --
-    -- Nothing told the page. The spacer kept the build-time total, the page reported
-    -- itself ~50px shorter than it drew, and the See Also -- which flows after the
-    -- spacer -- landed back on top of the freshness note. Resizing the window was the
-    -- ONLY thing that re-ran the arithmetic (the contentFrame OnSizeChanged hook
-    -- above), which is exactly why a resize appeared to fix it.
-    --
-    -- ⚠ The banner's own RecomputeHeight does not help: it ends in RelayoutHost,
-    -- which re-flows Add()ed children, and this banner is anchored ABSOLUTELY to the
-    -- page child. It is invisible to the layout pass, so its growth reaches nothing.
-    --
-    -- ⚠ Not a wait-for-it loop and not an OnSizeChanged binding on the banner: that
-    -- cascade is the Aura Designer indicator-card lockup documented on
-    -- CreateInfoBanner. One deferred pass, matching the banner's own single converge.
-    -- Safe to call RefreshStates from here -- SetHTML is idempotent, which is what
-    -- stops the refresh -> rebuild -> refresh freeze it guards against.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if C_Timer and C_Timer.After then
         C_Timer.After(0, function()
             if pageRef._fdResolvePanelHeight then

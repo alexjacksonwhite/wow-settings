@@ -4,7 +4,7 @@
 --    All Rights Reserved - Detailed license information included with addon.     --
 -- ------------------------------------------------------------------------------ --
 
-if not TSMDEV then
+if not TSMDEV then ---@diagnostic disable-line: redundant-condition
 	return
 end
 

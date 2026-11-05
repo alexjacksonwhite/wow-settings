@@ -1,17 +1,17 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
+
+
+
+
+
+
 local DF = DandersFrames
 
--- Get module namespace
+
 local CC = DF.ClickCast
 local L = DF.L
 local format = string.format
 
--- Local aliases for shared constants (defined in Constants.lua)
+
 local DEFAULT_BINDING_SCOPE = CC.DEFAULT_BINDING_SCOPE
 local DEFAULT_BINDING_COMBAT = CC.DEFAULT_BINDING_COMBAT
 local DEFAULT_TARGET_TYPE = CC.DEFAULT_TARGET_TYPE
@@ -20,34 +20,36 @@ local FRAME_INFO = CC.FRAME_INFO
 local FALLBACK_INFO = CC.FALLBACK_INFO
 local COMBAT_INFO = CC.COMBAT_INFO
 
--- Local alias for shared UI tables (defined in UI/Main.lua)
--- spellCells is now accessed via CC.spellCells
+local DEFAULT_PRIORITY = 5
 
--- Local alias for UI constants (defined in UI/Main.lua)
+
+
+
+
 local BINDING_ROW_HEIGHT = CC.BINDING_ROW_HEIGHT or 48
 
--- Local alias for helper functions (defined in Bindings.lua)
+
 local function GetSpellDisplayInfo(a, b) 
     if CC.GetSpellDisplayInfo then 
         return CC.GetSpellDisplayInfo(a, b) 
     else
-        -- Fallback if function not available
+
         local name = b or (a and C_Spell.GetSpellName and C_Spell.GetSpellName(a)) or "Unknown"
         local icon = a and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(a) or 134400
         return name, icon, a
     end
 end
 
--- Local alias for helper functions (defined in UI/Main.lua)
+
 local function GetFallbackDisplayText(f) return CC.GetFallbackDisplayText and CC.GetFallbackDisplayText(f) or nil end
 
--- ============================================================
--- BINDING TOOLTIP TAIL
--- Every bindable cell in this file -- spells, equipped items, consumables,
--- macros, special actions -- ends its tooltip the same way: the keys already
--- bound to it, then the click hint. Six handlers built that block by hand.
--- Returns the `lines` array GUI:ShowTooltip / GUI:ShowGameTooltip expect.
--- ============================================================
+
+
+
+
+
+
+
 local function BindingTooltipLines(bindings, color, hint)
     local lines = {}
     if bindings and #bindings > 0 then
@@ -60,16 +62,16 @@ local function BindingTooltipLines(bindings, color, hint)
     end
     if hint then
         lines[#lines + 1] = " "
-        -- hint tone, not body tone: the click hints here were split between two
-        -- greys (0.7 and 0.5) for no reason anyone could name.
+
+
         lines[#lines + 1] = { text = hint, hint = true }
     end
     return lines
 end
 
--- Both macro surfaces -- the grid cell and the list row -- describe a macro
--- identically: where it came from, what it is bound to, a body preview, then
--- the two clicks. They were byte-identical handlers.
+
+
+
 local function MacroTooltipLines(macroData, bindings, color)
     local lines = {}
     if macroData.source == "global_import" then
@@ -92,14 +94,14 @@ local function MacroTooltipLines(macroData, bindings, color)
     return lines
 end
 
--- ADD/EDIT BINDING DIALOG
--- ============================================================
 
 
--- ============================================================
 
--- ACTIVE BINDINGS ROW CREATION
--- =========================================================================
+
+
+
+
+
 function CC:CreateBindingRow(parent, binding, index)
     local C = self.UI_COLORS
     local themeColor = C.theme
@@ -111,17 +113,17 @@ function CC:CreateBindingRow(parent, binding, index)
         borderColor = { C.border.r, C.border.g, C.border.b, 0.5 },
     })
     
-    -- Icon (larger to fill height better)
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(32, 32)
     icon:SetPoint("LEFT", 4, 0)
     
-    -- Icon for the binding's action (shared resolver in Bindings.lua)
+
     icon:SetTexture(CC:GetBindingDisplayIcon(binding))
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     row.icon = icon
     
-    -- Delete button (far right)
+
     local deleteBtn = CreateFrame("Button", nil, row)
     deleteBtn:SetSize(20, 20)
     deleteBtn:SetPoint("RIGHT", -4, 0)
@@ -129,7 +131,7 @@ function CC:CreateBindingRow(parent, binding, index)
     local deleteIcon = deleteBtn:CreateTexture(nil, "OVERLAY")
     deleteIcon:SetPoint("CENTER")
     deleteIcon:SetSize(10, 10)
-    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close")
+    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png")
     deleteIcon:SetVertexColor(C.textDim.r, C.textDim.g, C.textDim.b)
     
     deleteBtn:SetScript("OnEnter", function()
@@ -147,11 +149,11 @@ function CC:CreateBindingRow(parent, binding, index)
         end
         CC:ApplyBindings()
         CC:RefreshActiveBindings()
-        CC:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+        CC:RefreshSpellGrid(true)
     end)
     row.deleteBtn = deleteBtn
     
-    -- Format keybind display
+
     local bindText = ""
     if binding.bindType == "mouse" then
         local modDisplay = ""
@@ -188,19 +190,19 @@ function CC:CreateBindingRow(parent, binding, index)
         bindText = modDisplay .. scrollName
     end
     
-    -- Keybind text (aligned with spell name on top line)
+
     local keybind = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     keybind:SetPoint("TOPRIGHT", row, "TOPRIGHT", -28, -6)
     keybind:SetJustifyH("RIGHT")
     keybind:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     keybind:SetText(bindText)
     row.keybind = keybind
-    row.keybindText = bindText  -- Store for collapsed mode
+    row.keybindText = bindText
     
-    -- Content area - two lines: spell name on top, targeting info below
+
     local displayName = CC:GetActionDisplayString(binding)
     
-    -- Spell name (top line, aligned with keybind)
+
     local name = row:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 6, -4)
     name:SetPoint("RIGHT", keybind, "LEFT", -8, 0)
@@ -210,14 +212,17 @@ function CC:CreateBindingRow(parent, binding, index)
     name:SetWordWrap(false)
     row.name = name
     
-    -- Targeting info (bottom line, below spell name) - human readable format
-    -- Hide fallback info for macros since they handle their own targeting
+
+
     local actionType = binding.actionType or ""
     local isMacro = (actionType == "macro") or (binding.macroId ~= nil)
     local fallback = binding.fallback or {}
-    local fallbackText = isMacro and nil or GetFallbackDisplayText(fallback)
-    -- Fall back to the legacy loadCombat field for freshly-added bindings (the
-    -- loadCombat -> combat migration only runs at profile load); map its vocabulary.
+
+
+    local fallbackText
+    if not isMacro then fallbackText = GetFallbackDisplayText(fallback) end
+
+
     local combatSetting = binding.combat
         or (binding.loadCombat == "combat" and "incombat")
         or (binding.loadCombat == "nocombat" and "outofcombat")
@@ -231,13 +236,13 @@ function CC:CreateBindingRow(parent, binding, index)
     targetingInfo:SetTextColor(C.textDim.r, C.textDim.g, C.textDim.b)
     targetingInfo:SetWordWrap(true)
     
-    -- Build targeting description
+
     local targetParts = {}
     if fallbackText then
         table.insert(targetParts, fallbackText)
     end
     
-    -- Add combat state if not "always"
+
     if combatSetting == "incombat" then
         table.insert(targetParts, L["Combat Only"])
     elseif combatSetting == "outofcombat" then
@@ -254,12 +259,12 @@ function CC:CreateBindingRow(parent, binding, index)
     row.binding = binding
     row.bindingIndex = index
     
-    -- Hover effect and tooltip
+
     row:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C.element.r + 0.08, C.element.g + 0.08, C.element.b + 0.08, 1)
         self:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 0.8)
         local lines = { { text = bindText, color = themeColor } }
-        -- Targeting is not shown for macros: they handle their own.
+
         if fallbackText and not isMacro then
             lines[#lines + 1] = { text = format(L["Targeting: %s"], fallbackText), color = C.textDim }
         end
@@ -288,10 +293,10 @@ function CC:CreateBindingRow(parent, binding, index)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click handler - open edit panel
+
     row:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
-            -- Get icon for this binding based on action type
+
             local bindingIcon = nil
             local actionType = binding.actionType or CC.ACTION_TYPES.SPELL
             
@@ -304,13 +309,13 @@ function CC:CreateBindingRow(parent, binding, index)
             elseif actionType == "assist" then
                 bindingIcon = "Interface\\Icons\\Ability_Hunter_SniperShot"
             elseif binding.spellId or binding.spellName then
-                -- Get current display icon (accounts for talent overrides)
+
                 local _, displayIcon = GetSpellDisplayInfo(binding.spellId, binding.spellName)
                 bindingIcon = displayIcon
             elseif binding.macroId then
                 local macro = CC:GetMacroById(binding.macroId)
                 if macro then
-                    -- Try auto-detect first, then stored icon
+
                     bindingIcon = CC:GetIconFromMacroBody(macro.body)
                     if not bindingIcon and macro.icon and type(macro.icon) == "number" and macro.icon > 0 then
                         bindingIcon = macro.icon
@@ -318,20 +323,20 @@ function CC:CreateBindingRow(parent, binding, index)
                 end
             end
             
-            -- Build spell data from binding - use current display name/icon for overrides
+
             local displayName, displayIcon, displaySpellId = GetSpellDisplayInfo(binding.spellId, binding.spellName)
             local spellInfo = {
                 name = displayName or binding.spellName or binding.macroName or binding.actionType,
-                spellId = binding.spellId,  -- Keep base spell ID for binding
-                spellName = binding.spellName,  -- Keep base spell name for macro
+                spellId = binding.spellId,
+                spellName = binding.spellName,
                 icon = displayIcon or bindingIcon,
                 isMacro = actionType == CC.ACTION_TYPES.MACRO,
                 macroId = binding.macroId,
                 actionType = actionType,
-                displaySpellId = displaySpellId,  -- Current override spell ID for tooltips
+                displaySpellId = displaySpellId,
             }
             
-            -- Open edit panel with existing binding
+
             CC:ShowEditBindingPanel(spellInfo, binding, self.bindingIndex)
         end
     end)
@@ -339,26 +344,26 @@ function CC:CreateBindingRow(parent, binding, index)
     return row
 end
 
--- =========================================================================
 
--- EDIT BINDING PANEL (Full binding editor with scope/combat options)
--- ============================================================
+
+
+
 
 function CC:CreateEditBindingPanel()
     if self.editBindingPanel then return end
     
     local themeColor = CC.ACCENT
-    -- Shared palette (same r/g/b as the GUI.lua locals; alpha is supplied per call site).
+
     local C_ELEMENT = DF.GUI.Colors.element
     local C_BORDER = DF.GUI.Colors.border
     local C_TEXT = DF.GUI.Colors.text
-    local C_TEXT_DIM = DF.GUI.Colors.textDim  -- align with the norm (0.6) instead of a bespoke 0.5
+    local C_TEXT_DIM = DF.GUI.Colors.textDim
 
-    -- Main panel
+
     local panel = CreateFrame("Frame", "DFEditBindingPanel", UIParent, "BackdropTemplate")
-    -- UIParent-parented: register or it draws at 100% over a scaled GUI.
+
     if DF.GUI and DF.GUI.RegisterScaledSurface then DF.GUI:RegisterScaledSurface(panel) end
-    panel:SetSize(320, 480)  -- Start at collapsed height
+    panel:SetSize(320, 480)
     panel:SetFrameStrata("FULLSCREEN_DIALOG")
     panel:SetFrameLevel(100)
     DF.GUI:CreatePanelBackdrop(panel, {
@@ -372,7 +377,7 @@ function CC:CreateEditBindingPanel()
     panel:SetScript("OnDragStart", panel.StartMoving)
     panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
     
-    -- Title bar
+
     local titleBar = CreateFrame("Frame", nil, panel)
     titleBar:SetPoint("TOPLEFT", 0, 0)
     titleBar:SetPoint("TOPRIGHT", 0, 0)
@@ -388,14 +393,14 @@ function CC:CreateEditBindingPanel()
     title:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     panel.title = title
     
-    -- Close button
+
     local closeBtn = DF.GUI:CreateCloseButton(titleBar, {
         size = 20,
         onClick = function() CC:HideEditBindingPanel() end,
     })
     closeBtn:SetPoint("RIGHT", -4, 0)
 
-    -- Spell icon and name section
+
     local iconFrame = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     iconFrame:SetPoint("TOPLEFT", 12, -36)
     iconFrame:SetSize(36, 36)
@@ -417,25 +422,25 @@ function CC:CreateEditBindingPanel()
     spellName:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     panel.spellName = spellName
     
-    -- Divider
+
     local div1 = panel:CreateTexture(nil, "ARTWORK")
     div1:SetPoint("TOPLEFT", 12, -80)
     div1:SetPoint("TOPRIGHT", -12, -80)
     div1:SetHeight(1)
     div1:SetColorTexture(C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5)
     
-    -- Binding section
+
     local bindLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     bindLabel:SetPoint("TOPLEFT", 12, -90)
     bindLabel:SetText(L["Binding:"])
     bindLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Resting chrome + hover (accent border/wash) from the shared styler (Binds
-    -- keeps its green accent). This is ALSO a live key-capture target: the OnClick/
-    -- OnMouseWheel capture handlers and the green capturing-border hold are wired
-    -- below. The capture border (set directly in Start/StopBindingCapture) is
-    -- re-asserted in an OnLeave HOOK so StyleButton's neutral reset can't clobber
-    -- the hold while the mouse leaves mid-capture.
+
+
+
+
+
+
     local bindButton = CreateFrame("Button", nil, panel, "BackdropTemplate")
     bindButton:SetPoint("LEFT", bindLabel, "RIGHT", 10, 0)
     DF.GUI:StyleButton(bindButton, {
@@ -448,21 +453,21 @@ function CC:CreateEditBindingPanel()
     bindText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.bindText = bindText
 
-    -- Compose with StyleButton's hover: after its OnLeave runs (which resets to the
-    -- neutral rest), re-paint the green capturing border if we're still capturing.
+
+
     bindButton:HookScript("OnLeave", function(self)
         if panel.isCapturing then
             self:SetBackdropBorderColor(0.2, 0.8, 0.4, 1)
         end
     end)
-    -- Register for all mouse buttons so we can capture them
+
     bindButton:RegisterForClicks("AnyDown")
     bindButton:SetScript("OnClick", function(self, button)
         if panel.isCapturing then
-            -- Already capturing - treat this click as the binding
+
             CC:CaptureBinding("mouse", button)
         else
-            -- Not capturing - start capture mode
+
             CC:StartBindingCapture()
         end
     end)
@@ -475,14 +480,14 @@ function CC:CreateEditBindingPanel()
     end)
     panel.bindButton = bindButton
     
-    -- Clear binding button
+
     local clearBindBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
     clearBindBtn:SetPoint("LEFT", bindButton, "RIGHT", 6, 0)
     clearBindBtn:SetSize(60, 26)
     DF.GUI:StyleButton(clearBindBtn, {
         tone = "danger",
         text = L["Unbind"],
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\close", size = 14 },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png", size = 14 },
     })
     clearBindBtn:SetScript("OnClick", function()
         panel.pendingBinding.bindType = nil
@@ -493,7 +498,7 @@ function CC:CreateEditBindingPanel()
         panel.bindText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     end)
     
-    -- Mac warning label (always created, only shown on Mac by default)
+
     local macWarning = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     macWarning:SetPoint("TOPLEFT", bindButton, "BOTTOMLEFT", 0, -2)
     macWarning:SetPoint("RIGHT", clearBindBtn, "RIGHT", 0, 0)
@@ -508,20 +513,15 @@ function CC:CreateEditBindingPanel()
     end
     panel.macWarning = macWarning
     
-    -- Radio = the same row with the NATIVE checked texture, because the GROUP decides
-    -- which one is lit (every sibling is SetChecked on each click) and nothing should be
-    -- showing or hiding that texture by hand.
-    --
-    -- ⚠ THE CALLER OWNS OnClick here, unlike the checkbox above. A radio's click is
-    -- "clear the siblings, set the pending value" -- there is no per-widget `set` for the
-    -- row to run and no sound, so the caller's SetScript("OnClick") legitimately replaces
-    -- the row's handler rather than working around it. That is a plain frame API call now
-    -- the SetScript override is gone, not a hack.
-    --
-    -- (`yOffset` was already unused before this; dropped rather than carried. So were
-    -- the stored `group` and `desc` fields: membership is the targetRadios/combatRadios
-    -- array the caller builds, and the row captures `desc` into its tooltip at
-    -- construction, so neither was ever read back.)
+
+
+
+
+
+
+
+
+
     local function CreateRadioButton(parent, text, desc)
         return DF.GUI:CreateCheckRow(parent, {
             label       = text,
@@ -531,13 +531,13 @@ function CC:CreateEditBindingPanel()
         })
     end
     
-    -- Frames section (checkboxes)
+
     local framesLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     framesLabel:SetPoint("TOPLEFT", 12, -125)
     framesLabel:SetText(L["Apply to Frames:"])
     framesLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Subtitle explaining what frames options are for
+
     local framesSubtitle = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     framesSubtitle:SetPoint("TOPLEFT", framesLabel, "BOTTOMLEFT", 0, -1)
     framesSubtitle:SetWidth(295)
@@ -547,30 +547,13 @@ function CC:CreateEditBindingPanel()
     framesSubtitle:SetTextColor(0.5, 0.5, 0.5)
     panel.framesSubtitle = framesSubtitle
     
-    -- ☠ THE SetScript / GetChecked / SetChecked OVERRIDES ARE GONE.
-    --
-    -- This used to monkey-patch three methods onto a native CheckButton so it could
-    -- carry its own `isChecked` alongside a manually shown texture -- and the SetScript
-    -- override existed only so call sites could keep writing
-    -- cb:SetScript("OnClick", fn) while the factory kept its own internal handler.
-    -- Patching a frame's own methods to work around owning its state is a lot of
-    -- machinery to hold two booleans in step, and it hid a real hazard: any caller that
-    -- reached for a NON-OnClick script got the real SetScript, so which calls were
-    -- intercepted depended on the string you passed.
-    --
-    -- GUI:CreateCheckRow keeps the native checked state and the manual texture in step
-    -- in one place (:Apply) and exposes an assignable `cb.onClick`, so nothing needs
-    -- patching. Same styler, same accent, same 8px label gap, same tooltip shape --
-    -- identical on screen.
-    --
-    -- ⚠ Call sites assign `cb.onClick = fn`. Using SetScript("OnClick") again would
-    -- REPLACE the row's handler and lose the texture update and the set() call.
-    -- ⚠ No `cb.desc` / `cb.text` fields. Both were carried over from the hand-rolled
-    -- widget and neither survived the conversion as a read: the old OnEnter read
-    -- `self.desc` to build its tooltip, which the row now captures at construction,
-    -- and `cb.text` was a shim for call sites that read the FontString directly --
-    -- all of which were converted in the same change, so it never had a reader.
-    -- (`btn.text` in ProfilesPanel.lua is a DIFFERENT shim, on buttons, and IS read.)
+
+
+
+
+
+
+
     local function CreateCheckbox(parent, text, desc)
         return DF.GUI:CreateCheckRow(parent, {
             label   = text,
@@ -580,7 +563,7 @@ function CC:CreateEditBindingPanel()
         })
     end
     
-    -- DandersFrames checkbox
+
     local dfFramesCB = CreateCheckbox(panel, FRAME_INFO.dandersFrames.name, FRAME_INFO.dandersFrames.desc)
     dfFramesCB:SetPoint("TOPLEFT", 30, -168)
     dfFramesCB.onClick = function(val)
@@ -589,7 +572,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.dfFramesCB = dfFramesCB
     
-    -- Other Frames checkbox
+
     local otherFramesCB = CreateCheckbox(panel, FRAME_INFO.otherFrames.name, FRAME_INFO.otherFrames.desc)
     otherFramesCB:SetPoint("TOPLEFT", 30, -190)
     otherFramesCB.onClick = function(val)
@@ -598,7 +581,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.otherFramesCB = otherFramesCB
     
-    -- Target Type section (moved up, was below Fallback)
+
     local targetLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     targetLabel:SetPoint("TOPLEFT", 12, -218)
     targetLabel:SetText(L["Target Type:"])
@@ -628,7 +611,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.targetRadios = targetRadios
     
-    -- Combat/Active section (moved up, was below Target Type)
+
     local combatLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     combatLabel:SetPoint("TOPLEFT", 12, -302)
     combatLabel:SetText(L["Active:"])
@@ -658,20 +641,20 @@ function CC:CreateEditBindingPanel()
     end
     panel.combatRadios = combatRadios
     
-    -- ============================================================
-    -- ADVANCED COLLAPSIBLE SECTION
-    -- ============================================================
+
+
+
     
     local COLLAPSED_HEIGHT = 502
     local EXPANDED_HEIGHT = 707
     
-    -- Advanced header/toggle button
+
     local advancedToggle = CreateFrame("Button", nil, panel, "BackdropTemplate")
     advancedToggle:SetPoint("TOPLEFT", 12, -385)
-    -- Chrome + hover (accent border/wash) from the shared styler; the chevron icon
-    -- and "Advanced" label are owned by StyleButton (left-aligned, icon at 6px to
-    -- match the prior layout). Collapse/expand OnClick + chevron rotation are wired
-    -- below.
+
+
+
+
     DF.GUI:StyleButton(advancedToggle, {
         width = 296, height = 22,
         accent = CC.ACCENT,
@@ -679,13 +662,13 @@ function CC:CreateEditBindingPanel()
         text = L["Advanced"],
         font = "DFFontNormal",
         icon = {
-            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right",
+            texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png",
             size = 12,
             color = C_TEXT_DIM,
         },
     })
-    -- StyleButton's icon is the chevron; keep the old local name for the rotation
-    -- handlers below (and the label colour dimmed to match the section-header look).
+
+
     local advancedArrow = advancedToggle.Icon
     advancedToggle.Text:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
@@ -693,21 +676,21 @@ function CC:CreateEditBindingPanel()
     panel.advancedArrow = advancedArrow
     panel.advancedExpanded = false
     
-    -- Advanced content container (hidden by default)
+
     local advancedContent = CreateFrame("Frame", nil, panel)
     advancedContent:SetPoint("TOPLEFT", advancedToggle, "BOTTOMLEFT", 0, -8)
     advancedContent:SetSize(296, 162)
     advancedContent:Hide()
     panel.advancedContent = advancedContent
     
-    -- Fallback section (inside advanced content)
+
     local fallbackLabel = advancedContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     fallbackLabel:SetPoint("TOPLEFT", 0, 0)
     fallbackLabel:SetText(L["Targeting Fallback:"])
     fallbackLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.fallbackLabel = fallbackLabel
     
-    -- Subtitle explaining what fallback is for
+
     local fallbackSubtitle = advancedContent:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     fallbackSubtitle:SetPoint("TOPLEFT", fallbackLabel, "BOTTOMLEFT", 0, -1)
     fallbackSubtitle:SetWidth(280)
@@ -717,16 +700,16 @@ function CC:CreateEditBindingPanel()
     fallbackSubtitle:SetTextColor(0.5, 0.5, 0.5)
     panel.fallbackSubtitle = fallbackSubtitle
     
-    -- Enabling any global-forcing fallback (Mouseover/Target/Self/Always Cast)
-    -- puts the binding's key on the PERMANENT global bind list
-    -- (BuildHovercastSetupScript): the key then performs this binding
-    -- everywhere and stops doing its normal job, even away from the frames —
-    -- a wheel bind eats camera zoom, for example. If the key currently has a
-    -- Blizzard binding, confirm the capture and name exactly what gets
-    -- replaced. The flag is already set by the checkbox handler; Cancel
-    -- reverts it (nothing persists until Save anyway).
+
+
+
+
+
+
+
+
     local function ConfirmGlobalKeyCapture(cb, flagKey)
-        if not cb:GetChecked() then return end          -- unchecking never captures
+        if not cb:GetChecked() then return end
         local b = panel.pendingBinding
         if not b or (b.bindType ~= "key" and b.bindType ~= "scroll") then return end
         local keyString = CC:GetBindingKeyString(b)
@@ -750,7 +733,7 @@ function CC:CreateEditBindingPanel()
         })
     end
 
-    -- Mouseover checkbox
+
     local mouseoverCB = CreateCheckbox(advancedContent, FALLBACK_INFO.mouseover.name, FALLBACK_INFO.mouseover.desc)
     mouseoverCB:SetPoint("TOPLEFT", 18, -38)
     mouseoverCB.onClick = function(val)
@@ -760,7 +743,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.mouseoverCB = mouseoverCB
     
-    -- Target checkbox
+
     local targetFallbackCB = CreateCheckbox(advancedContent, FALLBACK_INFO.target.name, FALLBACK_INFO.target.desc)
     targetFallbackCB:SetPoint("TOPLEFT", 18, -60)
     targetFallbackCB.onClick = function(val)
@@ -770,7 +753,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.targetFallbackCB = targetFallbackCB
     
-    -- Self checkbox
+
     local selfCB = CreateCheckbox(advancedContent, FALLBACK_INFO.selfCast.name, FALLBACK_INFO.selfCast.desc)
     selfCB:SetPoint("TOPLEFT", 18, -82)
     selfCB.onClick = function(val)
@@ -780,7 +763,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.selfCB = selfCB
 
-    -- Always Cast checkbox (terminal unconditional fallback — bug #991)
+
     local alwaysCastCB = CreateCheckbox(advancedContent, FALLBACK_INFO.alwaysCast.name, FALLBACK_INFO.alwaysCast.desc)
     alwaysCastCB:SetPoint("TOPLEFT", 18, -104)
     alwaysCastCB.onClick = function(val)
@@ -790,14 +773,14 @@ function CC:CreateEditBindingPanel()
     end
     panel.alwaysCastCB = alwaysCastCB
 
-    -- Macro Options section header
+
     local macroOptionsLabel = advancedContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     macroOptionsLabel:SetPoint("TOPLEFT", 0, -130)
     macroOptionsLabel:SetText(L["Macro Options:"])
     macroOptionsLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.macroOptionsLabel = macroOptionsLabel
 
-    -- Cancel Targeting checkbox (stopSpellTarget)
+
     local stopSpellTargetCB = CreateCheckbox(advancedContent, FALLBACK_INFO.stopSpellTarget.name, FALLBACK_INFO.stopSpellTarget.desc)
     stopSpellTargetCB:SetPoint("TOPLEFT", 18, -150)
     stopSpellTargetCB.onClick = function(val)
@@ -806,7 +789,7 @@ function CC:CreateEditBindingPanel()
     end
     panel.stopSpellTargetCB = stopSpellTargetCB
 
-    -- Target on cast checkbox (per-binding override of the global setting)
+
     local targetOnCastCB = CreateCheckbox(advancedContent, L["Target on cast"], L["Also make this unit your target when you click-cast on it. Overrides the global 'Target unit when click-casting' setting."])
     targetOnCastCB:SetPoint("TOPLEFT", 18, -172)
     targetOnCastCB.onClick = function(val)
@@ -814,69 +797,69 @@ function CC:CreateEditBindingPanel()
     end
     panel.targetOnCastCB = targetOnCastCB
 
-    -- Priority slider (inside advanced content)
+
     local priorityLabel = advancedContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     priorityLabel:SetPoint("TOPLEFT", 0, -180)
     priorityLabel:SetText(L["Priority:"])
     priorityLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.priorityLabel = priorityLabel
 
-    -- Shared slider builder. The stored field (panel.pendingBinding.priority) is
-    -- written 1:1 via customGet/customSet and shown directly in the input box.
-    -- Direction: HIGHER number = higher priority (10 wins over 1), matching every
-    -- other slider (right = more). Thumb runs left = 1 (Low) .. right = 10 (High).
-    -- A lazy per-profile migration (CC:MigratePrioritiesLazy) remaps older saved
-    -- values on first access, and the resolution comparators were flipped, so
-    -- existing bindings resolve the same.
+
+
+
+
+
+
+
     local prioritySlider = DF.GUI:CreateSlider(
-        advancedContent,            -- parent
-        "",                         -- label (priorityLabel handles the caption)
-        1,                          -- minVal
-        10,                         -- maxVal
-        1,                          -- step
-        nil,                        -- dbTable (custom get/set used instead)
-        nil,                        -- dbKey
-        nil,                        -- callback
-        false,                      -- lightweightUpdate
-        false,                      -- usePreviewMode
-        function()                  -- customGet: return stored priority
-            -- Guard: the panel is built once (cached) and CreateSlider reads its
-            -- initial value here BEFORE ShowEditBindingPanel assigns pendingBinding.
-            return (panel.pendingBinding and panel.pendingBinding.priority) or 5
+        advancedContent,
+        "",
+        1,
+        10,
+        1,
+        nil,
+        nil,
+        nil,
+        false,
+        false,
+        function()
+
+
+            return (panel.pendingBinding and panel.pendingBinding.priority) or DEFAULT_PRIORITY
         end,
-        function(v)                 -- customSet: store priority unchanged
+        function(v)
             if panel.pendingBinding then panel.pendingBinding.priority = v end
         end,
-        CC.ACCENT                   -- accentColor (ClickCasting green)
+        CC.ACCENT
     )
     prioritySlider:SetPoint("TOPLEFT", 68, -177)
 
-    -- Direction note (standard GUI label style). The slider's container is 50px
-    -- tall (its bottom sits near the Delete/Cancel/Save row), so the note is placed
-    -- in the gap BELOW the visible bar — anchored ~28px down from the slider top and
-    -- shifted left to x=0 to sit under the "Priority:" caption. Anchored to the
-    -- slider so it tracks the macro/spell repositioning; the CreateLabel frame has
-    -- no background, so its lower extent over the button row is invisible.
+
+
+
+
+
+
     local priNote = DF.GUI:CreateLabel(advancedContent, L["Higher priority wins"], 248)
     priNote:SetPoint("TOPLEFT", prioritySlider, "TOPLEFT", -68, -28)
 
     panel.prioritySlider = prioritySlider
     
-    -- ============================================================
-    -- GLOBAL KEYBIND SECTION (for macros/items only, positioned above Active)
-    -- ============================================================
+
+
+
     
-    -- Global Keybind heading
+
     local globalBindLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    globalBindLabel:SetPoint("TOPLEFT", 12, -302)  -- Will be repositioned dynamically
+    globalBindLabel:SetPoint("TOPLEFT", 12, -302)
     globalBindLabel:SetText(L["Global Keybind:"])
     globalBindLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     globalBindLabel:Hide()
     panel.globalBindLabel = globalBindLabel
     
-    -- Description for Global Keybind (below heading)
+
     local globalBindDesc = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    globalBindDesc:SetPoint("TOPLEFT", 12, -318)  -- Will be repositioned dynamically
+    globalBindDesc:SetPoint("TOPLEFT", 12, -318)
     globalBindDesc:SetWidth(280)
     globalBindDesc:SetJustifyH("LEFT")
     globalBindDesc:SetWordWrap(true)
@@ -885,21 +868,21 @@ function CC:CreateEditBindingPanel()
     globalBindDesc:Hide()
     panel.globalBindDesc = globalBindDesc
     
-    -- Global Keybind checkbox (below description)
+
     local globalBindCB = CreateCheckbox(panel, L["Enable"], L["Makes this binding work everywhere, consuming the keybind."])
-    globalBindCB:SetPoint("TOPLEFT", 30, -350)  -- Will be repositioned dynamically
+    globalBindCB:SetPoint("TOPLEFT", 30, -350)
     globalBindCB.onClick = function(val)
         panel.pendingBinding.useGlobalBind = val
     end
-    globalBindCB:Hide()  -- Hidden by default, shown only for macros/items
+    globalBindCB:Hide()
     panel.globalBindCB = globalBindCB
     
-    -- Toggle function for Advanced section
+
     local function ToggleAdvanced()
         panel.advancedExpanded = not panel.advancedExpanded
         
-        -- Only macros use the compact heights (items now use the spell layout
-        -- because they expose the targeting fallback section).
+
+
         local isMacroOnly = panel.pendingBinding and
             (panel.pendingBinding.actionType == CC.ACTION_TYPES.MACRO or
              panel.pendingBinding.macroId)
@@ -908,11 +891,11 @@ function CC:CreateEditBindingPanel()
         local expandedHeight = isMacroOnly and 540 or EXPANDED_HEIGHT
         
         if panel.advancedExpanded then
-            advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+            advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
             advancedContent:Show()
             panel:SetHeight(expandedHeight)
         else
-            advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+            advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
             advancedContent:Hide()
             panel:SetHeight(collapsedHeight)
         end
@@ -921,15 +904,15 @@ function CC:CreateEditBindingPanel()
     advancedToggle:SetScript("OnClick", ToggleAdvanced)
     panel.ToggleAdvanced = ToggleAdvanced
     
-    -- Start collapsed
+
     panel:SetHeight(COLLAPSED_HEIGHT)
     
-    -- Bottom buttons
+
     local saveBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
     saveBtn:SetPoint("BOTTOMRIGHT", -12, 12)
     DF.GUI:StyleButton(saveBtn, {
         width = 90, height = 28, tone = "success", accent = CC.ACCENT,
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\save", size = 18 },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\save.png", size = 18 },
         text = L["Save"],
     })
     saveBtn:SetScript("OnClick", function()
@@ -943,21 +926,21 @@ function CC:CreateEditBindingPanel()
         CC:HideEditBindingPanel()
     end)
 
-    -- Delete button (only shown when editing existing binding)
+
     local deleteBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
     deleteBtn:SetPoint("BOTTOMLEFT", 12, 12)
     DF.GUI:StyleButton(deleteBtn, {
         width = 80, height = 28,
         tone = "danger",
         text = L["Delete"],
-        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete", size = 18 },
+        icon = { texture = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\delete.png", size = 18 },
     })
     deleteBtn:SetScript("OnClick", function()
         CC:DeleteFromEditBindingPanel()
     end)
     panel.deleteBtn = deleteBtn
     
-    -- Keyboard input capture for binding button
+
     panel:SetScript("OnKeyDown", function(self, key)
         if not self.isCapturing then return end
         
@@ -966,13 +949,13 @@ function CC:CreateEditBindingPanel()
             return
         end
         
-        -- Check if it's a modifier key - these shouldn't be captured as the main key
+
         if key == "LSHIFT" or key == "RSHIFT" or key == "LCTRL" or key == "RCTRL" or key == "LALT" or key == "RALT" or key == "LMETA" or key == "RMETA" then
             return
         end
         
-        -- Accept any key that WoW reports - this supports international keyboards
-        -- Keys like ^ on German keyboards, ñ on Spanish, etc.
+
+
         if key and key ~= "" then
             CC:CaptureBinding("key", key)
         end
@@ -1007,7 +990,7 @@ function CC:StartBindingCapture()
     panel.bindText:SetText(L["Press key/click/scroll..."])
     panel.bindText:SetTextColor(0.2, 0.8, 0.4)
     
-    -- Update modifier display during capture
+
     panel.captureUpdateTimer = C_Timer.NewTicker(0.05, function()
         if not panel.isCapturing then return end
         local mods = ""
@@ -1036,7 +1019,7 @@ function CC:StopBindingCapture()
         panel.captureUpdateTimer = nil
     end
     
-    -- Restore binding text
+
     CC:UpdateBindingButtonText()
 end
 
@@ -1044,7 +1027,7 @@ function CC:CaptureBinding(bindType, key)
     local panel = self.editBindingPanel
     if not panel then return end
     
-    -- Build modifier string
+
     local mods = ""
     if IsShiftKeyDown() then mods = mods .. "shift-" end
     if IsControlKeyDown() then mods = mods .. "ctrl-" end
@@ -1058,7 +1041,7 @@ function CC:CaptureBinding(bindType, key)
         panel.pendingBinding.button = key
         panel.pendingBinding.key = nil
         
-        -- Warn Mac users about Command+Left Click limitation (right click works fine)
+
         if mods:find("meta") and key == "LeftButton" then
             CC:ShowMacMetaClickWarning()
         end
@@ -1070,10 +1053,10 @@ function CC:CaptureBinding(bindType, key)
     CC:StopBindingCapture()
 end
 
--- Show warning about Mac Command+Left Click not working
+
 function CC:ShowMacMetaClickWarning()
-    -- The caution-toned lead line becomes the title: our popup has a header of
-    -- its own, where Blizzard's had only a body.
+
+
     DF:ShowPopupAlert({
         title   = L["Mac Limitation"],
         tone    = "caution",
@@ -1107,15 +1090,15 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
     
     local panel = self.editBindingPanel
     
-    -- Store context
+
     panel.spellData = spellData
     panel.existingIndex = existingIndex
     panel.isEditing = existingIndex ~= nil
     
-    -- Initialize pending binding data
+
     if existingBinding then
         panel.pendingBinding = CopyTable(existingBinding)
-        -- Ensure frames and fallback exist
+
         panel.pendingBinding.frames = panel.pendingBinding.frames or { dandersFrames = true, otherFrames = true }
         panel.pendingBinding.fallback = panel.pendingBinding.fallback or { mouseover = false, target = false, selfCast = false }
     else
@@ -1131,8 +1114,9 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             actionType = spellData.actionType or self.ACTION_TYPES.SPELL,
             spellId = spellData.spellId,
             spellName = spellData.spellName or spellData.name,
-            priority = 5,  -- Default priority (10=highest, 1=lowest)
+            priority = DEFAULT_PRIORITY,
         }
+        self:ApplySpellRank(panel.pendingBinding, spellData)
         
         if spellData.isMacro then
             panel.pendingBinding.actionType = self.ACTION_TYPES.MACRO
@@ -1151,14 +1135,14 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         end
     end
     
-    -- Update title
+
     if panel.isEditing then
         panel.title:SetText(L["Edit Binding"])
     else
         panel.title:SetText(L["New Binding"])
     end
     
-    -- Update spell info - handle icons for spells, macros, items, and actions
+
     local iconTexture = spellData.icon
     if not iconTexture and existingBinding then
         local actionType = existingBinding.actionType
@@ -1171,7 +1155,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         elseif actionType == "assist" then
             iconTexture = "Interface\\Icons\\Ability_Hunter_SniperShot"
         elseif actionType == CC.ACTION_TYPES.ITEM then
-            -- Item binding
+
             if existingBinding.itemType == "slot" and existingBinding.itemSlot then
                 local itemInfo = CC:GetSlotItemInfo(existingBinding.itemSlot)
                 if itemInfo and itemInfo.icon then
@@ -1186,7 +1170,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         elseif existingBinding.spellId then
             iconTexture = C_Spell.GetSpellTexture(existingBinding.spellId)
         elseif existingBinding.macroId then
-            -- Look up macro icon - try auto-detect first
+
             local macro = CC:GetMacroById(existingBinding.macroId)
             if macro then
                 iconTexture = CC:GetIconFromMacroBody(macro.body)
@@ -1201,54 +1185,55 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
     end
     panel.icon:SetTexture(iconTexture)
     
-    -- Get display name (shows current override for talent-modified spells)
+
     local displayName = spellData.name or spellData.spellName
     if spellData.spellId and not spellData.isMacro and not spellData.isItem then
         displayName = GetSpellDisplayInfo(spellData.spellId, displayName) or displayName
     elseif existingBinding and existingBinding.spellId then
         displayName = GetSpellDisplayInfo(existingBinding.spellId, existingBinding.spellName) or displayName
     end
-    panel.spellName:SetText(displayName or L["Unknown"])
+    local rank = spellData.rank or (existingBinding and existingBinding.lowRank and existingBinding.spellRank)
+    panel.spellName:SetText(CC:FormatSpellRankLabel(displayName, rank) or L["Unknown"])
     
-    -- Update binding button
+
     CC:UpdateBindingButtonText()
     
-    -- Check if this is a macro or item binding (macros handle their own targeting)
+
     local actionType = panel.pendingBinding.actionType
     local isMacro = (actionType == CC.ACTION_TYPES.MACRO)
     local isItem = (actionType == CC.ACTION_TYPES.ITEM)
-    -- Only macros hide the targeting section. Items use spell-style fallbacks
-    -- (mouseover / target / self) because /use can take @mouseover etc.
+
+
     local hideTargeting = isMacro
-    -- Target / menu binds have no meaningful Advanced options (fallbacks, macro
-    -- options, global bind, priority are all spell/macro concepts), so the whole
-    -- Advanced section is hidden for them further below.
+
+
+
     local isMenuOrTarget = (actionType == CC.ACTION_TYPES.TARGET or actionType == CC.ACTION_TYPES.MENU)
     
-    -- Update frames checkboxes (always shown)
+
     local frames = panel.pendingBinding.frames or { dandersFrames = true, otherFrames = true }
     panel.dfFramesCB:SetChecked(frames.dandersFrames)
     panel.otherFramesCB:SetChecked(frames.otherFrames)
     
-    -- Check if this binding has advanced options set (should auto-expand)
+
     local fallback = panel.pendingBinding.fallback or { mouseover = false, target = false, selfCast = false }
     local hasAdvancedOptions = fallback.mouseover or fallback.target or fallback.selfCast or fallback.stopSpellTarget
         or fallback.alwaysCast or panel.pendingBinding.targetOnCast ~= nil
-    local currentPriority = panel.pendingBinding.priority or 5
-    if currentPriority ~= 5 then
+    local currentPriority = panel.pendingBinding.priority or DEFAULT_PRIORITY
+    if currentPriority ~= DEFAULT_PRIORITY then
         hasAdvancedOptions = true
     end
     
-    -- Show/hide and initialize Advanced section based on macro/item status
-    -- Macros and items handle their own targeting logic, so hide targeting options for them
-    -- BUT still show Advanced section for priority control and global bind option
+
+
+
     if hideTargeting then
-        -- Show Advanced toggle for macros/items (just with fallback hidden)
+
         if panel.advancedToggle then
             panel.advancedToggle:Show()
         end
         
-        -- Hide fallback section within Advanced (macros handle their own targeting)
+
         if panel.fallbackLabel then panel.fallbackLabel:Hide() end
         if panel.fallbackSubtitle then panel.fallbackSubtitle:Hide() end
         if panel.mouseoverCB then panel.mouseoverCB:Hide() end
@@ -1259,26 +1244,26 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         if panel.stopSpellTargetCB then panel.stopSpellTargetCB:Hide() end
         if panel.targetOnCastCB then panel.targetOnCastCB:Hide() end
         
-        -- Show Global Keybind section for macros/items (above Active section)
-        -- Layout: Global Keybind: (heading) -> description -> checkbox
+
+
         if panel.globalBindLabel then
             panel.globalBindLabel:Show()
             panel.globalBindLabel:ClearAllPoints()
-            panel.globalBindLabel:SetPoint("TOPLEFT", 12, -218)  -- Same Y as where Active would be for spells
+            panel.globalBindLabel:SetPoint("TOPLEFT", 12, -218)
         end
         if panel.globalBindDesc then
             panel.globalBindDesc:Show()
             panel.globalBindDesc:ClearAllPoints()
-            panel.globalBindDesc:SetPoint("TOPLEFT", 12, -234)  -- Below heading
+            panel.globalBindDesc:SetPoint("TOPLEFT", 12, -234)
         end
         if panel.globalBindCB then
             panel.globalBindCB:Show()
             panel.globalBindCB:SetChecked(panel.pendingBinding.useGlobalBind == true)
             panel.globalBindCB:ClearAllPoints()
-            panel.globalBindCB:SetPoint("TOPLEFT", 30, -270)  -- Below description
+            panel.globalBindCB:SetPoint("TOPLEFT", 30, -270)
         end
         
-        -- Move priority slider up since fallback is hidden
+
         if panel.priorityLabel then
             panel.priorityLabel:ClearAllPoints()
             panel.priorityLabel:SetPoint("TOPLEFT", panel.advancedContent, "TOPLEFT", 0, -4)
@@ -1288,24 +1273,24 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             panel.prioritySlider:SetPoint("TOPLEFT", panel.advancedContent, "TOPLEFT", 68, -1)
         end
         
-        -- Auto-expand Advanced if binding has non-default priority
+
         local currentPriority = panel.pendingBinding.priority or DEFAULT_PRIORITY
         if currentPriority ~= DEFAULT_PRIORITY and not panel.advancedExpanded then
             panel.advancedExpanded = true
             if panel.advancedArrow then
-                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
             end
             if panel.advancedContent then
                 panel.advancedContent:Show()
             end
         end
     else
-        -- Show Advanced toggle for spells
+
         if panel.advancedToggle then
             panel.advancedToggle:Show()
         end
         
-        -- Show fallback section for spells
+
         if panel.fallbackLabel then panel.fallbackLabel:Show() end
         if panel.fallbackSubtitle then panel.fallbackSubtitle:Show() end
         if panel.mouseoverCB then panel.mouseoverCB:Show() end
@@ -1316,7 +1301,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         if panel.stopSpellTargetCB then panel.stopSpellTargetCB:Show() end
         if panel.targetOnCastCB then panel.targetOnCastCB:Show() end
         
-        -- Hide Global Keybind section for spells (they use fallback options instead)
+
         if panel.globalBindLabel then
             panel.globalBindLabel:Hide()
         end
@@ -1327,8 +1312,8 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             panel.globalBindDesc:Hide()
         end
         
-        -- Reset priority slider position for spells (shifted down for the
-        -- Target on cast + Always Cast rows added to the advanced section)
+
+
         if panel.priorityLabel then
             panel.priorityLabel:ClearAllPoints()
             panel.priorityLabel:SetPoint("TOPLEFT", panel.advancedContent, "TOPLEFT", 0, -204)
@@ -1338,20 +1323,20 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             panel.prioritySlider:SetPoint("TOPLEFT", panel.advancedContent, "TOPLEFT", 68, -201)
         end
         
-        -- Auto-expand if binding has advanced options
+
         if hasAdvancedOptions and not panel.advancedExpanded then
             panel.advancedExpanded = true
             if panel.advancedArrow then
-                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more")
+                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
             end
             if panel.advancedContent then
                 panel.advancedContent:Show()
             end
         elseif not hasAdvancedOptions and panel.advancedExpanded then
-            -- Collapse if no advanced options
+
             panel.advancedExpanded = false
             if panel.advancedArrow then
-                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right")
+                panel.advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
             end
             if panel.advancedContent then
                 panel.advancedContent:Hide()
@@ -1359,7 +1344,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         end
     end
     
-    -- Hide target type for macros/items (they use their own [help]/[harm] conditions)
+
     panel.targetLabel:SetShown(not hideTargeting)
     for _, radio in ipairs(panel.targetRadios) do
         radio:SetShown(not hideTargeting)
@@ -1368,27 +1353,27 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         end
     end
     
-    -- Reposition combat/active section and advanced toggle based on whether target type is shown
-    -- Target Type takes up about 80px (-218 to -296), so when hidden, move things up
+
+
     if hideTargeting then
-        -- For macros/items: Global Keybind section goes where Target Type was
-        -- Layout: Global Keybind (-218) -> Active (-295) -> Advanced (-380)
+
+
         
-        -- Move Active section down to make room for Global Keybind section above it
+
         panel.combatLabel:ClearAllPoints()
         panel.combatLabel:SetPoint("TOPLEFT", 12, -295)
         
-        -- Move combat radios down
+
         for i, radio in ipairs(panel.combatRadios) do
             radio:ClearAllPoints()
             radio:SetPoint("TOPLEFT", 30, -313 - ((i-1) * 20))
         end
         
-        -- Move advanced toggle below Active section
+
         panel.advancedToggle:ClearAllPoints()
         panel.advancedToggle:SetPoint("TOPLEFT", 12, -380)
     else
-        -- Restore normal positions for spells
+
         panel.combatLabel:ClearAllPoints()
         panel.combatLabel:SetPoint("TOPLEFT", 12, -302)
         
@@ -1401,32 +1386,32 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         panel.advancedToggle:SetPoint("TOPLEFT", 12, -385)
     end
 
-    -- Target / menu binds: hide the entire Advanced section. Its options do
-    -- nothing for these actions, so showing them only causes confusion. The Save/
-    -- Cancel/Delete buttons are anchored to the panel bottom, so the shorter
-    -- height below keeps them tucked under the visible content.
+
+
+
+
     if isMenuOrTarget then
         panel.advancedExpanded = false
         if panel.advancedToggle then panel.advancedToggle:Hide() end
         if panel.advancedContent then panel.advancedContent:Hide() end
     end
 
-    -- Adjust panel height based on macro/item vs spell, and Advanced expanded state
+
     local SPELL_COLLAPSED_HEIGHT = 502
     local SPELL_EXPANDED_HEIGHT = 707
-    local MACRO_COLLAPSED_HEIGHT = 475  -- With Global Keybind section above Active
-    local MACRO_EXPANDED_HEIGHT = 540   -- With Advanced expanded (just priority slider)
-    local SPECIAL_COLLAPSED_HEIGHT = 450 -- Target/menu: target type + combat, no Advanced section
+    local MACRO_COLLAPSED_HEIGHT = 475
+    local MACRO_EXPANDED_HEIGHT = 540
+    local SPECIAL_COLLAPSED_HEIGHT = 450
 
     if hideTargeting then
-        -- For macros/items: no target type section
+
         if panel.advancedExpanded then
             panel:SetHeight(MACRO_EXPANDED_HEIGHT)
         else
             panel:SetHeight(MACRO_COLLAPSED_HEIGHT)
         end
     elseif isMenuOrTarget then
-        -- Target/menu: Advanced section hidden entirely
+
         panel:SetHeight(SPECIAL_COLLAPSED_HEIGHT)
     elseif panel.advancedExpanded then
         panel:SetHeight(SPELL_EXPANDED_HEIGHT)
@@ -1434,24 +1419,24 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         panel:SetHeight(SPELL_COLLAPSED_HEIGHT)
     end
     
-    -- Update priority slider. The slider's internal value equals the stored
-    -- priority directly (1 = Low .. 10 = High; higher wins); the builder's input
-    -- box and fill update off this value.
+
+
+
     panel.prioritySlider.slider:SetValue(currentPriority)
     
-    -- Update fallback checkboxes (only if not a macro)
+
     if not isMacro then
         panel.mouseoverCB:SetChecked(fallback.mouseover == true)
         panel.targetFallbackCB:SetChecked(fallback.target == true)
         panel.selfCB:SetChecked(fallback.selfCast == true)
         panel.alwaysCastCB:SetChecked(fallback.alwaysCast == true)
         panel.stopSpellTargetCB:SetChecked(fallback.stopSpellTarget == true)
-        -- Show the effective state (global default unless this binding overrides it).
-        -- Clicking writes an explicit override; leaving it untouched keeps inheriting.
+
+
         panel.targetOnCastCB:SetChecked(CC:GetEffectiveTargetOnCast(panel.pendingBinding))
     end
     
-    -- Update target type radios (only if not a macro)
+
     if not isMacro then
         local currentTargetType = panel.pendingBinding.targetType or DEFAULT_TARGET_TYPE
         for _, radio in ipairs(panel.targetRadios) do
@@ -1459,16 +1444,16 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         end
     end
     
-    -- Update combat radios
+
     local currentCombat = panel.pendingBinding.combat or DEFAULT_BINDING_COMBAT
     for _, radio in ipairs(panel.combatRadios) do
         radio:SetChecked(radio.key == currentCombat)
     end
     
-    -- Show/hide delete button based on editing mode
+
     panel.deleteBtn:SetShown(panel.isEditing)
     
-    -- Position centered on click cast UI
+
     panel:ClearAllPoints()
     if self.clickCastUIFrame then
         panel:SetPoint("CENTER", self.clickCastUIFrame, "CENTER", 0, 0)
@@ -1496,13 +1481,13 @@ function CC:SaveEditBindingPanel()
     
     local binding = panel.pendingBinding
     
-    -- Validate that we have a binding key
+
     if not binding.bindType or (not binding.button and not binding.key) then
         DF:Err(L["Please set a binding key first."])
         return
     end
     
-    -- Multiple bindings on same key allowed for fallback functionality
+
     self:FinalizeSaveBinding()
 end
 
@@ -1512,7 +1497,7 @@ function CC:FinalizeSaveBinding()
     
     local binding = panel.pendingBinding
     
-    -- Macros handle their own targeting, so force no fallbacks for macro bindings
+
     if binding.actionType == self.ACTION_TYPES.MACRO or binding.actionType == "macro" then
         binding.fallback = {
             mouseover = false,
@@ -1521,7 +1506,7 @@ function CC:FinalizeSaveBinding()
         }
     end
     
-    -- Check for duplicate binding (exclude self when editing)
+
     local excludeIndex = panel.isEditing and panel.existingIndex or nil
     local duplicateIndex = self:FindDuplicateBinding(binding, excludeIndex)
     if duplicateIndex then
@@ -1529,10 +1514,10 @@ function CC:FinalizeSaveBinding()
         return
     end
 
-    -- Check for key conflicts (same key combo, different action)
+
     local conflicts = self:FindKeyConflicts(binding, excludeIndex)
     if #conflicts > 0 then
-        -- Build conflict description
+
         local conflictDesc = ""
         for i, conflict in ipairs(conflicts) do
             local existingBinding = conflict.binding
@@ -1547,7 +1532,7 @@ function CC:FinalizeSaveBinding()
         
         local keyText = self:GetBindingKeyText(binding)
         
-        -- Show warning popup
+
         DF:ShowPopupAlert({
             title   = L["Key Already Bound"],
             tone    = "danger",
@@ -1561,11 +1546,11 @@ function CC:FinalizeSaveBinding()
         return
     end
     
-    -- No conflicts, save directly
+
     self:CommitBindingSave()
 end
 
--- Actually commit the binding save (called after conflict check passes or user confirms)
+
 function CC:CommitBindingSave()
     local panel = self.editBindingPanel
     if not panel or not panel.pendingBinding then return end
@@ -1573,10 +1558,10 @@ function CC:CommitBindingSave()
     local binding = panel.pendingBinding
     
     if panel.isEditing then
-        -- Update existing binding
+
         self.db.bindings[panel.existingIndex] = binding
     else
-        -- Add new binding
+
         table.insert(self.db.bindings, binding)
     end
     
@@ -1584,7 +1569,7 @@ function CC:CommitBindingSave()
     self:UpdateBlizzardFrameRegistration()
     self:ApplyBindings()
     self:RefreshActiveBindings()
-    self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+    self:RefreshSpellGrid(true)
 end
 
 function CC:DeleteFromEditBindingPanel()
@@ -1606,7 +1591,7 @@ function CC:DeleteFromEditBindingPanel()
                     CC:UpdateBlizzardFrameRegistration()
                     CC:ApplyBindings()
                     CC:RefreshActiveBindings()
-                    CC:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+                    CC:RefreshSpellGrid(true)
                 end,
             },
             { label = L["Cancel"] },
@@ -1614,43 +1599,43 @@ function CC:DeleteFromEditBindingPanel()
     })
 end
 
--- Process a keybind from the quick bind popup
+
 function CC:ProcessKeybind(bindType, key)
     if not self.pendingSpellData then return end
     
     local spellData = self.pendingSpellData
     
-    -- Build modifier string
+
     local mods = ""
     if IsShiftKeyDown() then mods = mods .. "shift-" end
     if IsControlKeyDown() then mods = mods .. "ctrl-" end
     if IsAltKeyDown() then mods = mods .. "alt-" end
     if IsMetaKeyDown() then mods = mods .. "meta-" end
     
-    -- Use default scope and combat settings for quick bind
-    local defaultScope = DEFAULT_BINDING_SCOPE  -- "blizzard"
-    local defaultCombat = DEFAULT_BINDING_COMBAT  -- "always"
+
+    local defaultScope = DEFAULT_BINDING_SCOPE
+    local defaultCombat = DEFAULT_BINDING_COMBAT
     
-    -- Build the new binding with full defaults
+
     local newBinding = {
         enabled = true,
         bindType = bindType,
         modifiers = mods,
         scope = defaultScope,
         combat = defaultCombat,
-        priority = 5,  -- Default priority (10=highest, 1=lowest)
-        -- Default to all frames
+        priority = DEFAULT_PRIORITY,
+
         frames = {
             dandersFrames = true,
             otherFrames = true,
         },
-        -- Default fallbacks: all off (opt-in)
+
         fallback = {
             mouseover = false,
             target = false,
             selfCast = false,
         },
-        -- Default to any target
+
         targetType = "all",
     }
     
@@ -1660,20 +1645,20 @@ function CC:ProcessKeybind(bindType, key)
         newBinding.key = key
     end
     
-    -- Set action type based on what we're binding
+
     if spellData.isMacro then
-        -- Macro binding
+
         newBinding.actionType = self.ACTION_TYPES.MACRO
         newBinding.macroId = spellData.macroId
         newBinding.macroName = spellData.name
-        -- Macros handle their own targeting, so no fallbacks
+
         newBinding.fallback = {
             mouseover = false,
             target = false,
             selfCast = false,
         }
     elseif spellData.isItem then
-        -- Item binding (equipment slot or consumable)
+
         newBinding.actionType = self.ACTION_TYPES.ITEM
         newBinding.itemType = spellData.itemType
         if spellData.itemType == "slot" then
@@ -1689,25 +1674,26 @@ function CC:ProcessKeybind(bindType, key)
         newBinding.actionType = self.ACTION_TYPES.SPELL
         newBinding.spellId = spellData.spellId
         newBinding.spellName = spellData.spellName or spellData.name
+        self:ApplySpellRank(newBinding, spellData)
     end
     
-    -- Hide popup and capture frame
+
     self:HideKeybindPopup()
     
-    -- Check for duplicate binding
+
     local duplicateIndex = self:FindDuplicateBinding(newBinding)
     if duplicateIndex then
         DF:Say(L["That binding already exists."])
         return
     end
 
-    -- Check for key conflicts (same key combo, different action)
+
     local conflicts = self:FindKeyConflicts(newBinding, nil)
     if #conflicts > 0 then
-        -- Store the pending binding for later
+
         self.pendingQuickBinding = newBinding
         
-        -- Build conflict description
+
         local conflictDesc = ""
         for i, conflict in ipairs(conflicts) do
             local existingBinding = conflict.binding
@@ -1722,7 +1708,7 @@ function CC:ProcessKeybind(bindType, key)
         
         local keyText = self:GetBindingKeyText(newBinding)
         
-        -- Show warning popup
+
         DF:ShowPopupAlert({
             title   = L["Key Already Bound"],
             tone    = "danger",
@@ -1736,51 +1722,62 @@ function CC:ProcessKeybind(bindType, key)
         return
     end
     
-    -- No conflicts, add directly
+
     self:CommitQuickBindingDirect(newBinding)
 end
 
--- Commit the quick binding (called after conflict warning is accepted)
+
 function CC:CommitQuickBinding()
     if not self.pendingQuickBinding then return end
     self:CommitQuickBindingDirect(self.pendingQuickBinding)
     self.pendingQuickBinding = nil
 end
 
--- Actually add the quick binding
+
 function CC:CommitQuickBindingDirect(newBinding)
-    -- Add new binding (multiple bindings on same key allowed for fallback functionality)
+
     table.insert(self.db.bindings, newBinding)
     
-    -- Debug for item bindings
+
     if newBinding.actionType == self.ACTION_TYPES.ITEM then
         DF:Say("Item binding added: " .. (newBinding.itemName or "?") .. " (" .. (newBinding.itemType or "?") .. "), total=" .. #self.db.bindings)
     end
     
     self:UpdateBlizzardFrameRegistration()
     self:ApplyBindings()
-    self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+    self:RefreshSpellGrid(true)
 end
 
-function CC:GetBindingsForSpell(spellName, displaySpellId)
+function CC:GetBindingsForSpell(spellName, displaySpellId, spellData)
     local bindings = {}
+
+
+
+    if DF.IS_FOREVER and spellData then
+        for _, binding in ipairs(self.db.bindings) do
+            if binding.spellName and self:BindingMatchesRankedSpell(binding, spellData) then
+                table.insert(bindings, binding)
+            end
+        end
+        return bindings
+    end
     
-    -- If we have a displaySpellId, we can match bindings that resolve to the same display
-    -- This handles transformation chains like Divine Toll/Holy Bulwark -> Sacred Weapon
-    -- and Living Flame -> Chrono Flames
+
+
+
     for i, binding in ipairs(self.db.bindings) do
         if binding.spellName then
-            -- Direct name match
+
             if binding.spellName == spellName then
                 table.insert(bindings, binding)
-            -- Check if this binding resolves to the same display spell
+
             elseif displaySpellId and binding.spellId then
                 local _, _, bindingDisplayId = GetSpellDisplayInfo(binding.spellId, binding.spellName)
                 if bindingDisplayId and bindingDisplayId == displaySpellId then
                     table.insert(bindings, binding)
                 else
-                    -- Also check if the binding's spell has the same root as our target
-                    -- e.g., if binding is for "Living Flame" (361469) and we're showing Chrono Flames
+
+
                     local bindingRootId = binding.spellId
                     if C_Spell.GetBaseSpell then
                         local baseId = C_Spell.GetBaseSpell(binding.spellId)
@@ -1789,7 +1786,7 @@ function CC:GetBindingsForSpell(spellName, displaySpellId)
                         end
                     end
                     
-                    -- Get our target spell's root
+
                     local targetRootId = displaySpellId
                     if C_Spell.GetBaseSpell then
                         local baseId = C_Spell.GetBaseSpell(displaySpellId)
@@ -1798,7 +1795,7 @@ function CC:GetBindingsForSpell(spellName, displaySpellId)
                         end
                     end
                     
-                    -- Match if roots are the same
+
                     if bindingRootId == targetRootId then
                         table.insert(bindings, binding)
                     end
@@ -1837,7 +1834,7 @@ function CC:CreateSpellCell(parent, spellData, index)
     })
     cell:RegisterForClicks("AnyDown")
     
-    -- Get display info (shows current override name/icon for talent-modified spells)
+
     local displayName, displayIcon, displaySpellId
     if spellData.spellId then
         displayName, displayIcon, displaySpellId = GetSpellDisplayInfo(spellData.spellId, spellData.name)
@@ -1847,41 +1844,41 @@ function CC:CreateSpellCell(parent, spellData, index)
         displaySpellId = spellData.spellId
     end
     
-    -- Icon (larger now that we don't have binding text)
+
     local icon = cell:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOP", 0, -5)
     icon:SetSize(40, 40)
     icon:SetTexture(displayIcon or spellData.icon)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     
-    -- Name (use current display name, can wrap to 2 lines)
+
     local name = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     name:SetPoint("TOP", icon, "BOTTOM", 0, -2)
     name:SetPoint("BOTTOM", 0, 3)
     name:SetWidth(cellWidth - 4)
-    name:SetText(displayName or spellData.name)
+    name:SetText(CC:FormatSpellRankLabel(displayName or spellData.name, spellData.rank))
     name:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     name:SetWordWrap(true)
     name:SetMaxLines(2)
     
-    -- Check for existing binding - just set border color, no text
-    -- Pass displaySpellId to match bindings that resolve to the same displayed spell
-    local existingBindings = CC:GetBindingsForSpell(spellData.name, displaySpellId)
+
+
+    local existingBindings = CC:GetBindingsForSpell(spellData.name, displaySpellId, spellData)
     if #existingBindings > 0 then
         cell:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 1)
     end
     
     cell.spellData = spellData
     cell.existingBindings = existingBindings
-    cell.displaySpellId = displaySpellId  -- Store for tooltip
+    cell.displaySpellId = displaySpellId
     
-    -- Hover effects
+
     cell:SetScript("OnEnter", function(self)
         self:SetBackdropColor(themeColor.r * 0.3, themeColor.g * 0.3, themeColor.b * 0.3, 1)
         
-        -- Tooltip: the current override spell id, so a talent-replaced spell
-        -- describes what it actually casts.
-        local bindings = self.existingBindings or CC:GetBindingsForSpell(spellData.name, self.displaySpellId)
+
+
+        local bindings = self.existingBindings or CC:GetBindingsForSpell(spellData.name, self.displaySpellId, spellData)
         DF.GUI:ShowGameTooltip(self, {
             spellID       = self.displaySpellId or spellData.spellId,
             fallbackTitle = spellData.name,
@@ -1894,22 +1891,24 @@ function CC:CreateSpellCell(parent, spellData, index)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click handlers
+
     cell:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
-            -- Pass BASE spell info for binding (spellData.name), but display will show override
+
             local spellInfo = {
-                spellName = spellData.name,  -- Base name for binding
-                spellId = spellData.spellId,  -- Base ID for binding
+                spellName = spellData.name,
+                spellId = spellData.spellId,
                 name = spellData.name,
                 icon = spellData.icon,
+                rank = spellData.rank,
+                lowRank = spellData.lowRank,
             }
             
             if CC.db.options.quickBindEnabled then
-                -- Quick bind mode - show simple keybind popup
+
                 CC:ShowKeybindPopup(spellInfo)
             else
-                -- Full edit mode - show edit binding panel
+
                 CC:ShowEditBindingPanel(spellInfo, nil, nil)
             end
         end
@@ -1921,16 +1920,16 @@ end
 function CC:RefreshSpellGrid(skipScrollReset)
     if not self.scrollContent then return end
     
-    -- Save current scroll position before refresh (for access by sub-functions)
+
     self._savedScrollPos = nil
     if skipScrollReset and self.scrollFrame then
         self._savedScrollPos = self.scrollFrame:GetVerticalScroll()
     end
     
-    -- Refresh the active bindings section
+
     self:RefreshActiveBindings()
     
-    -- Update checkboxes
+
     if self.enableCb then
         self.enableCb:SetChecked(self.db.enabled)
     end
@@ -1947,7 +1946,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
         self.UpdateProfileDropdown()
     end
     
-    -- If profiles tab is active, show profiles panel and hide spell grid
+
     if self.activeTab == "profiles" then
         if self.spellGrid then self.spellGrid:Hide() end
         if self.profilesPanel then 
@@ -1960,19 +1959,19 @@ function CC:RefreshSpellGrid(skipScrollReset)
         if self.profilesPanel then self.profilesPanel:Hide() end
     end
     
-    -- Update dropdown values (if they exist)
+
     if self.showDropdown and self.showDropdown.SetValue then
         self.showDropdown:SetValue(self.selectedSpellType or "all")
     end
     
-    -- Clear existing cells
+
     for _, cell in ipairs(CC.spellCells) do
         cell:Hide()
         cell:SetParent(nil)
     end
     wipe(CC.spellCells)
     
-    -- Branch based on active tab
+
     if self.activeTab == "macros" then
         self:RefreshMacroGrid(skipScrollReset)
         return
@@ -1983,10 +1982,10 @@ function CC:RefreshSpellGrid(skipScrollReset)
         return
     end
     
-    -- Get search filter from search box
+
     local searchFilter = self.searchBox and self.searchBox:GetText() or ""
     
-    -- Initialize view mode button states
+
     if self.SetActiveLayout then
         self.SetActiveLayout(self.viewLayout or "grid")
     end
@@ -1994,22 +1993,22 @@ function CC:RefreshSpellGrid(skipScrollReset)
         self.SetActiveSort(self.viewSort or "sectioned")
     end
     
-    -- Determine layout and sort mode
+
     local viewLayout = self.viewLayout or "grid"
     local viewSort = self.viewSort or "sectioned"
     
-    -- Calculate layout based on view layout
+
     local containerWidth = self.gridContainer:GetWidth() - 35
     local cellWidth, cellHeight, padding, cols
     
     if viewLayout == "list" then
         cellWidth = containerWidth
-        cellHeight = 28  -- Smaller rows without binding text
+        cellHeight = 28
         padding = 2
         cols = 1
     else
-        cellWidth = 85   -- Smaller cells
-        cellHeight = 75  -- Smaller height without binding text
+        cellWidth = 85
+        cellHeight = 75
         padding = 5
         cols = math.floor(containerWidth / (cellWidth + padding))
         if cols < 1 then cols = 1 end
@@ -2017,28 +2016,21 @@ function CC:RefreshSpellGrid(skipScrollReset)
     
     local row, col = 0, 0
     local totalCells = 0
-    local yOffset = 0  -- Track Y offset for list views
+    local yOffset = 0
     
-    -- Add special actions first - only if not text filtering and showing all spell types
+
     local spellTypeFilter = self.selectedSpellType or "all"
     if (not searchFilter or searchFilter == "") and spellTypeFilter == "all" then
-        -- ☠ ONE LIST, TWO RENDERERS. The two view layouts each used to spell the special
-        -- actions out by hand, so they were two parallel lists that had to be kept in
-        -- step by hand -- and were not: Set Focus and Assist were added to the LIST
-        -- branch only, so the Grid view has been silently missing two bindable actions
-        -- ever since (Neosaro, 2026-08-18). Nothing failed and nothing logged; the grid
-        -- simply had two fewer cells than the list of the same thing.
-        -- The layouts now differ only in HOW a row is drawn and where it is placed,
-        -- which is the only thing a view layout is entitled to differ in. Adding a
-        -- fifth action means adding one line here and it appears in both.
-        -- ⚠ Names are localised at USE, not stored localised: this table is built once
-        -- at file scope-ish here and a cached L[] string would survive a locale change
-        -- (the same rule the debuff category tables follow).
-        -- ⚠ The icons are duplicated in two actionType dispatches in this file (the
-        -- binding-icon resolver and the picker's existing-binding branch). Those two are
-        -- complete -- all four actions -- and are keyed off a SAVED binding rather than
-        -- off this palette, so they are a different question from "what can be picked".
-        -- Kept separate deliberately; if a fifth action is added, they need it too.
+
+
+
+
+
+
+
+
+
+
         local SPECIAL_ACTIONS = {
             { key = "target", name = "Target Unit", icon = "Interface\\CURSOR\\Crosshairs" },
             { key = "menu",   name = "Open Menu",   icon = "Interface\\Buttons\\UI-GuildButton-OfficerNote-Up" },
@@ -2048,8 +2040,8 @@ function CC:RefreshSpellGrid(skipScrollReset)
         for i, action in ipairs(SPECIAL_ACTIONS) do
             local cell
             if viewLayout == "list" then
-                -- The list row takes its index for the alternating row shade, so it gets
-                -- the loop counter -- which is what the hand-written 1/2/3/4 were.
+
+
                 cell = self:CreateSpellListRow(self.scrollContent,
                     { name = L[action.name], icon = action.icon, spellId = nil },
                     i, true, action.key)
@@ -2068,22 +2060,22 @@ function CC:RefreshSpellGrid(skipScrollReset)
         end
     end
     
-    -- Get all spells
+
     local spells = self:GetAllPlayerSpells()
     
-    -- Apply search filter and spell type filter
+
     local filteredSpells = {}
     local lowerSearchFilter = searchFilter:lower()
     
     for _, spell in ipairs(spells) do
-        -- Search against both base name and display name (for overrides like Chrono Flames)
+
         local baseName = spell.name or ""
         local displayName = spell.displayName or baseName
         local passesSearch = (searchFilter == "") or 
             baseName:lower():find(lowerSearchFilter, 1, true) or
             displayName:lower():find(lowerSearchFilter, 1, true)
         
-        -- Check spell type filter
+
         local passesTypeFilter = true
         if spellTypeFilter ~= "all" and spell.spellId then
             local isHelpful = C_Spell.IsSpellHelpful(spell.spellId)
@@ -2101,11 +2093,11 @@ function CC:RefreshSpellGrid(skipScrollReset)
         end
     end
     
-    -- Sort spells based on viewSort mode
+
     table.sort(filteredSpells, function(a, b)
         if viewSort == "sectioned" then
-            -- Sectioned mode: sort by category priority, then alphabetically
-            -- Bound and unbound spells are mixed together within categories
+
+
             local aPriority = a.categoryPriority or 99
             local bPriority = b.categoryPriority or 99
             
@@ -2113,29 +2105,29 @@ function CC:RefreshSpellGrid(skipScrollReset)
                 return aPriority < bPriority
             end
             
-            -- Within same category, sort alphabetically
+
             return a.name < b.name
         elseif viewSort == "alphabetical" then
-            -- Pure alphabetical
+
             return a.name < b.name
         else
-            -- Priority mode: bound spells first, then by category
-            -- Get displaySpellId for proper override matching
+
+
             local _, _, aDisplayId = GetSpellDisplayInfo(a.spellId, a.name)
             local _, _, bDisplayId = GetSpellDisplayInfo(b.spellId, b.name)
-            local aBindings = CC:GetBindingsForSpell(a.name, aDisplayId)
-            local bBindings = CC:GetBindingsForSpell(b.name, bDisplayId)
+            local aBindings = CC:GetBindingsForSpell(a.name, aDisplayId, a)
+            local bBindings = CC:GetBindingsForSpell(b.name, bDisplayId, b)
             local aHasBinding = #aBindings > 0
             local bHasBinding = #bBindings > 0
             
-            -- Bound spells come first
+
             if aHasBinding and not bHasBinding then
                 return true
             elseif not aHasBinding and bHasBinding then
                 return false
             end
             
-            -- Within same binding status, sort by category then alphabetically
+
             local aPriority = a.categoryPriority or 99
             local bPriority = b.categoryPriority or 99
             
@@ -2147,7 +2139,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
         end
     end)
     
-    -- Helper function to create section header (for sectioned sort mode)
+
     local function CreateSectionHeader(parent, text, yPos)
         local header = CreateFrame("Frame", nil, parent)
         header:SetSize(containerWidth, 24)
@@ -2156,7 +2148,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
         local label = header:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         label:SetPoint("LEFT", 5, 0)
         label:SetText(text)
-        label:SetTextColor(0.2, 0.8, 0.4, 1)  -- Theme color
+        label:SetTextColor(0.2, 0.8, 0.4, 1)
         
         local line = header:CreateTexture(nil, "ARTWORK")
         line:SetHeight(1)
@@ -2167,7 +2159,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
         return header
     end
     
-    -- Category names for section headers (no Bound category - use Active Bindings for that)
+
     local categoryNames = {
         [1] = L["Specialization"],
         [2] = L["Class"],
@@ -2176,21 +2168,21 @@ function CC:RefreshSpellGrid(skipScrollReset)
         [5] = L["Guild"],
     }
     
-    -- Create spell cells based on layout and sort mode
+
     if viewSort == "sectioned" then
-        -- Sectioned mode: show category headers
+
         local currentSection = nil
         local headerHeight = 24
         
         if viewLayout == "list" then
-            -- List layout with sections
+
             for i, spell in ipairs(filteredSpells) do
                 local spellCategory = spell.categoryPriority or 99
                 
-                -- Use the spell's natural category
+
                 local sectionKey = spellCategory
                 
-                -- Create section header if section changed
+
                 if sectionKey ~= currentSection then
                     currentSection = sectionKey
                     local headerText = categoryNames[sectionKey] or L["Other"]
@@ -2209,19 +2201,19 @@ function CC:RefreshSpellGrid(skipScrollReset)
             self.scrollContent:SetHeight(math.max(200, yOffset + padding))
             self.scrollContent:SetWidth(containerWidth)
         else
-            -- Grid layout with sections
-            local gridYOffset = 0  -- Track vertical position with smaller header heights
-            local gridHeaderHeight = 28  -- Smaller header for grid
+
+            local gridYOffset = 0
+            local gridHeaderHeight = 28
             
             for i, spell in ipairs(filteredSpells) do
                 local spellCategory = spell.categoryPriority or 99
                 
-                -- Use the spell's natural category
+
                 local sectionKey = spellCategory
                 
-                -- Create section header if section changed
+
                 if sectionKey ~= currentSection then
-                    -- Finish current row if we were mid-row
+
                     if col > 0 then
                         gridYOffset = gridYOffset + cellHeight + padding
                         col = 0
@@ -2231,7 +2223,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
                     local headerText = categoryNames[sectionKey] or L["Other"]
                     local header = CreateSectionHeader(self.scrollContent, headerText, gridYOffset)
                     table.insert(CC.spellCells, header)
-                    gridYOffset = gridYOffset + gridHeaderHeight  -- Smaller spacing after header
+                    gridYOffset = gridYOffset + gridHeaderHeight
                 end
                 
                 local cell = self:CreateSpellCell(self.scrollContent, spell, i)
@@ -2245,7 +2237,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
                 end
             end
             
-            -- Account for partial last row
+
             if col > 0 then 
                 gridYOffset = gridYOffset + cellHeight + padding
             end
@@ -2253,7 +2245,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
             self.scrollContent:SetWidth(containerWidth)
         end
     else
-        -- Priority or Alphabetical mode: no section headers
+
         if viewLayout == "list" then
             for i, spell in ipairs(filteredSpells) do
                 local cell = self:CreateSpellListRow(self.scrollContent, spell, i, false, nil)
@@ -2266,7 +2258,7 @@ function CC:RefreshSpellGrid(skipScrollReset)
             self.scrollContent:SetHeight(math.max(200, yOffset + padding))
             self.scrollContent:SetWidth(containerWidth)
         else
-            -- Grid layout
+
             for i, spell in ipairs(filteredSpells) do
                 local cell = self:CreateSpellCell(self.scrollContent, spell, i)
                 cell:SetPoint("TOPLEFT", col * (cellWidth + padding), -row * (cellHeight + padding))
@@ -2279,14 +2271,14 @@ function CC:RefreshSpellGrid(skipScrollReset)
                 end
             end
             
-            -- Account for partial last row
+
             if col > 0 then row = row + 1 end
             self.scrollContent:SetHeight(math.max(200, row * (cellHeight + padding) + padding))
             self.scrollContent:SetWidth(containerWidth)
         end
     end
     
-    -- Restore scroll position after refresh (use timer to ensure content is fully laid out)
+
     if self._savedScrollPos and self.scrollFrame then
         C_Timer.After(0, function()
             if CC.scrollFrame then
@@ -2294,12 +2286,12 @@ function CC:RefreshSpellGrid(skipScrollReset)
             end
         end)
     elseif not self._savedScrollPos and self.scrollFrame then
-        -- Reset to top when not preserving position
+
         self.scrollFrame:SetVerticalScroll(0)
     end
 end
 
--- Refresh the macro grid (when Macros tab is active)
+
 function CC:RefreshMacroGrid(skipScrollReset)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -2307,11 +2299,11 @@ function CC:RefreshMacroGrid(skipScrollReset)
     local C_TEXT = DF.GUI.Colors.text
     local C_TEXT_DIM = DF.GUI.Colors.textDim
     
-    -- Get search filter
+
     local searchFilter = self.searchBox and self.searchBox:GetText() or ""
     local lowerSearchFilter = searchFilter:lower()
     
-    -- Initialize view mode button states
+
     if self.SetActiveLayout then
         self.SetActiveLayout(self.viewLayout or "grid")
     end
@@ -2319,7 +2311,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
         self.SetActiveSort(self.viewSort or "sectioned")
     end
     
-    -- Determine layout
+
     local viewLayout = self.viewLayout or "grid"
     local containerWidth = self.gridContainer:GetWidth() - 35
     local cellWidth, cellHeight, padding, cols
@@ -2337,11 +2329,11 @@ function CC:RefreshMacroGrid(skipScrollReset)
         if cols < 1 then cols = 1 end
     end
     
-    -- Get macros filtered by source
+
     local sourceFilter = self.selectedMacroSource or "all"
     local allMacros = self:GetMacrosBySource(sourceFilter)
     
-    -- Apply search filter
+
     local filteredMacros = {}
     for _, macro in ipairs(allMacros) do
         local passesSearch = (searchFilter == "") or macro.name:lower():find(lowerSearchFilter, 1, true)
@@ -2350,14 +2342,14 @@ function CC:RefreshMacroGrid(skipScrollReset)
         end
     end
     
-    -- Sort macros based on viewSort mode
+
     local viewSort = self.viewSort or "sectioned"
     
-    -- For "sectioned" mode with macros, group by category (source)
+
     if viewSort == "sectioned" or viewSort == "categories" then
-        -- Sort by source first, then by binding status, then alphabetically
+
         table.sort(filteredMacros, function(a, b)
-            -- Source order: custom first, then global_import, then char_import
+
             local sourceOrder = { custom = 1, global_import = 2, char_import = 3 }
             local aOrder = sourceOrder[a.source] or 4
             local bOrder = sourceOrder[b.source] or 4
@@ -2366,7 +2358,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
                 return aOrder < bOrder
             end
             
-            -- Within same source, bound macros first
+
             local aBindings = self:GetBindingsForMacro(a.id)
             local bBindings = self:GetBindingsForMacro(b.id)
             local aHasBinding = #aBindings > 0
@@ -2378,7 +2370,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
             return a.name < b.name
         end)
     else
-        -- Alphabetical mode
+
         table.sort(filteredMacros, function(a, b)
             return a.name < b.name
         end)
@@ -2387,7 +2379,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
     local row, col = 0, 0
     local yOffset = 0
     
-    -- Track current category for headers
+
     local currentSource = nil
     local sourceNames = {
         custom = L["Custom Macros"],
@@ -2395,7 +2387,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
         char_import = L["Character Imports"],
     }
     
-    -- Helper to create category header
+
     local function CreateCategoryHeader(parent, text, y)
         local headerFrame = CreateFrame("Frame", nil, parent)
         headerFrame:SetSize(containerWidth, 20)
@@ -2406,7 +2398,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
         header:SetText(text)
         header:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
         
-        -- Underline
+
         local line = headerFrame:CreateTexture(nil, "ARTWORK")
         line:SetPoint("BOTTOMLEFT", 0, 0)
         line:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -2416,7 +2408,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
         return headerFrame
     end
     
-    -- Show empty state if no macros
+
     if #filteredMacros == 0 then
         local emptyMsg = self.scrollContent:CreateFontString(nil, "OVERLAY", "DFFontNormal")
         emptyMsg:SetPoint("CENTER", 0, 0)
@@ -2431,13 +2423,13 @@ function CC:RefreshMacroGrid(skipScrollReset)
         return
     end
     
-    -- Create cells/rows for macros
+
     local showCategoryHeaders = (viewSort == "sectioned" or viewSort == "categories")
     local headerHeight = 22
     
     if viewLayout == "list" then
         for i, macro in ipairs(filteredMacros) do
-            -- Add category header if source changed
+
             if showCategoryHeaders and macro.source ~= currentSource then
                 currentSource = macro.source
                 local headerText = sourceNames[macro.source] or L["Other"]
@@ -2455,9 +2447,9 @@ function CC:RefreshMacroGrid(skipScrollReset)
     else
         local gridYOffset = 0
         for i, macro in ipairs(filteredMacros) do
-            -- Add category header if source changed
+
             if showCategoryHeaders and macro.source ~= currentSource then
-                -- If we're mid-row, move to next row first
+
                 if col > 0 then
                     col = 0
                     gridYOffset = gridYOffset + cellHeight + padding
@@ -2485,7 +2477,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
     
     self.scrollContent:SetWidth(containerWidth)
     
-    -- Restore scroll position after refresh
+
     if self._savedScrollPos and self.scrollFrame then
         C_Timer.After(0, function()
             if CC.scrollFrame then
@@ -2495,7 +2487,7 @@ function CC:RefreshMacroGrid(skipScrollReset)
     end
 end
 
--- Refresh items grid
+
 function CC:RefreshItemsGrid(skipScrollReset)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -2503,12 +2495,12 @@ function CC:RefreshItemsGrid(skipScrollReset)
     local C_TEXT = DF.GUI.Colors.text
     local C_TEXT_DIM = DF.GUI.Colors.textDim
 
-    -- Initialize view mode button states
+
     if self.SetActiveLayout then
         self.SetActiveLayout(self.viewLayout or "grid")
     end
     
-    -- Determine layout
+
     local viewLayout = self.viewLayout or "grid"
     local containerWidth = self.gridContainer:GetWidth() - 35
     local cellWidth, cellHeight, padding, cols
@@ -2529,7 +2521,7 @@ function CC:RefreshItemsGrid(skipScrollReset)
     local yOffset = 0
     local col = 0
     
-    -- Helper to create section header
+
     local function CreateSectionHeader(parent, text, y)
         local headerFrame = CreateFrame("Frame", nil, parent)
         headerFrame:SetSize(containerWidth, 22)
@@ -2549,7 +2541,7 @@ function CC:RefreshItemsGrid(skipScrollReset)
         return headerFrame
     end
     
-    -- Equipment Slots Section
+
     local equipHeader = CreateSectionHeader(self.scrollContent, L["Equipment Slots"], yOffset)
     table.insert(CC.spellCells, equipHeader)
     yOffset = yOffset + 26
@@ -2581,30 +2573,30 @@ function CC:RefreshItemsGrid(skipScrollReset)
         table.insert(CC.spellCells, cell)
     end
     
-    -- Finish current row if grid layout
+
     if viewLayout ~= "list" and col > 0 then
         yOffset = yOffset + cellHeight + padding
     end
     
-    -- Add some spacing before consumables
+
     yOffset = yOffset + 10
     
-    -- Consumables Section
+
     local consumHeader = CreateSectionHeader(self.scrollContent, L["Consumables (Drag items here)"], yOffset)
     table.insert(CC.spellCells, consumHeader)
     yOffset = yOffset + 26
     col = 0
     
-    -- Get saved consumables from db
+
     local consumables = self.db.savedConsumables or {}
     
-    -- Add common consumables that aren't already saved
+
     local seenItems = {}
     for _, cons in ipairs(consumables) do
         seenItems[cons.itemId] = true
     end
     
-    -- Display saved consumables
+
     for i, cons in ipairs(consumables) do
         local itemInfo = self:GetItemInfoById(cons.itemId)
         local itemData = {
@@ -2612,8 +2604,8 @@ function CC:RefreshItemsGrid(skipScrollReset)
             itemId = cons.itemId,
             itemInfo = itemInfo,
             savedIndex = i,
-            -- Carried through so the tooltip has something to show for an item
-            -- the client hasn't cached yet.
+
+
             name = cons.name,
         }
         
@@ -2634,13 +2626,13 @@ function CC:RefreshItemsGrid(skipScrollReset)
         table.insert(CC.spellCells, cell)
     end
     
-    -- Finish current row
+
     if viewLayout ~= "list" and col > 0 then
         yOffset = yOffset + cellHeight + padding
         col = 0
     end
     
-    -- Drop zone for adding new consumables
+
     local dropZone = CreateFrame("Button", nil, self.scrollContent, "BackdropTemplate")
     if viewLayout == "list" then
         dropZone:SetSize(containerWidth, 40)
@@ -2658,16 +2650,16 @@ function CC:RefreshItemsGrid(skipScrollReset)
     dropText:SetText(L["+ Drop Item"])
     dropText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Handle item drops
+
     dropZone:SetScript("OnReceiveDrag", function()
         local infoType, itemId = GetCursorInfo()
         if infoType == "item" and itemId then
             ClearCursor()
-            -- Add to saved consumables
+
             if not self.db.savedConsumables then
                 self.db.savedConsumables = {}
             end
-            -- Check if already saved
+
             for _, cons in ipairs(self.db.savedConsumables) do
                 if cons.itemId == itemId then
                     DF:Say(L["Item already in list"])
@@ -2679,12 +2671,12 @@ function CC:RefreshItemsGrid(skipScrollReset)
                 itemId = itemId,
                 name = itemName or L["Unknown Item"],
             })
-            self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+            self:RefreshSpellGrid(true)
         end
     end)
     
     dropZone:SetScript("OnClick", function()
-        -- Same as receive drag
+
         local infoType, itemId = GetCursorInfo()
         if infoType == "item" and itemId then
             ClearCursor()
@@ -2702,7 +2694,7 @@ function CC:RefreshItemsGrid(skipScrollReset)
                 itemId = itemId,
                 name = itemName or L["Unknown Item"],
             })
-            self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+            self:RefreshSpellGrid(true)
         end
     end)
     
@@ -2726,7 +2718,7 @@ function CC:RefreshItemsGrid(skipScrollReset)
     self.scrollContent:SetHeight(math.max(200, yOffset + padding))
     self.scrollContent:SetWidth(containerWidth)
     
-    -- Restore scroll position after refresh
+
     if self._savedScrollPos and self.scrollFrame then
         C_Timer.After(0, function()
             if CC.scrollFrame then
@@ -2736,22 +2728,22 @@ function CC:RefreshItemsGrid(skipScrollReset)
     end
 end
 
--- Hover / leave / click for an equipment-slot widget, shared by the grid cell and the
--- list row below.
---
--- ☠ These 32 lines existed TWICE, byte for byte apart from the local's name. The two
--- widgets genuinely differ in layout -- the cell puts the On-Use badge in a corner on a
--- backing pill, the row puts it after the name, and they disagree about the empty-slot
--- caption -- so the duplication looked like an unavoidable consequence of that. It was
--- not: only the CONSTRUCTION differs. The behaviour is identical, and a tooltip or
--- binding change had to be made in both places or the two views would drift.
---
--- ☠ THE COLOURS ARE RESOLVED HERE, NOT CAPTURED, AND THAT IS LOAD-BEARING. Every
--- C_ELEMENT / C_BORDER in this file is declared INSIDE a function -- there is no
--- file-scope one -- so a helper at file scope that referenced them would read nil
--- GLOBALS and throw on the first hover. It parses clean either way; only running it
--- would have shown it. Same for themeColor, which both callers happen to compute
--- locally from this exact source.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function WireItemHandlers(widget, itemData, itemInfo)
     local Colors = DF.GUI.Colors
     local C_ELEMENT, C_BORDER = Colors.element, Colors.border
@@ -2765,8 +2757,8 @@ local function WireItemHandlers(widget, itemData, itemInfo)
         if itemInfo then
             DF.GUI:ShowGameTooltip(self, { inventorySlot = itemData.slot, lines = lines })
         else
-            -- Empty slot: there is no item for the game to describe, so this is
-            -- an ordinary titled tooltip.
+
+
             table.insert(lines, 1, { text = L["No item equipped"], color = { 0.5, 0.5, 0.5 } })
             DF.GUI:ShowTooltip(self, { title = itemData.slotName, lines = lines })
         end
@@ -2785,7 +2777,7 @@ local function WireItemHandlers(widget, itemData, itemInfo)
     end)
 end
 
--- Create a grid cell for an equipment slot item
+
 function CC:CreateItemCell(parent, itemData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -2803,7 +2795,7 @@ function CC:CreateItemCell(parent, itemData, index)
         borderColor = { C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5 },
     })
     
-    -- Icon
+
     local iconSize = 40
     local icon = cell:CreateTexture(nil, "ARTWORK")
     icon:SetSize(iconSize, iconSize)
@@ -2817,7 +2809,7 @@ function CC:CreateItemCell(parent, itemData, index)
         icon:SetVertexColor(0.5, 0.5, 0.5, 0.8)
     end
     
-    -- Item name
+
     local nameText = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     nameText:SetPoint("TOP", icon, "BOTTOM", 0, -2)
     nameText:SetPoint("BOTTOM", 0, 3)
@@ -2834,8 +2826,8 @@ function CC:CreateItemCell(parent, itemData, index)
         nameText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     end
     
-    -- On-Use indicator: a small corner badge. Give it a dark backing pill on a high
-    -- OVERLAY sublevel so it reads clearly instead of blending into the icon art.
+
+
     if itemInfo and itemInfo.hasOnUse then
         local onUseBadge = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         onUseBadge:SetDrawLayer("OVERLAY", 7)
@@ -2849,7 +2841,7 @@ function CC:CreateItemCell(parent, itemData, index)
         onUseBg:SetPoint("BOTTOMRIGHT", onUseBadge, "BOTTOMRIGHT", 3, -2)
     end
     
-    -- Check for existing binding - just set border color (no text)
+
     local bindings = self:GetBindingsForItem(itemData.slot)
     if #bindings > 0 then
         cell:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 1)
@@ -2858,13 +2850,13 @@ function CC:CreateItemCell(parent, itemData, index)
     cell.itemData = itemData
     cell.existingBindings = bindings
     
-    -- Hover effect
+
     WireItemHandlers(cell, itemData, itemInfo)
 
     return cell
 end
 
--- Create a list row for an equipment slot item
+
 function CC:CreateItemListRow(parent, itemData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -2881,7 +2873,7 @@ function CC:CreateItemListRow(parent, itemData, index)
         borderColor = { C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5 },
     })
     
-    -- Icon
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(22, 22)
     icon:SetPoint("LEFT", 4, 0)
@@ -2894,13 +2886,13 @@ function CC:CreateItemListRow(parent, itemData, index)
         icon:SetVertexColor(0.5, 0.5, 0.5, 0.8)
     end
     
-    -- Slot name
+
     local slotText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     slotText:SetPoint("LEFT", icon, "RIGHT", 8, 0)
     slotText:SetText(itemData.slotName)
     slotText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     
-    -- Item name
+
     local nameText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     nameText:SetPoint("LEFT", slotText, "RIGHT", 8, 0)
     if itemInfo and itemInfo.name then
@@ -2911,7 +2903,7 @@ function CC:CreateItemListRow(parent, itemData, index)
         nameText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     end
     
-    -- On-Use badge
+
     if itemInfo and itemInfo.hasOnUse then
         local onUseBadge = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
         onUseBadge:SetPoint("LEFT", nameText, "RIGHT", 8, 0)
@@ -2919,7 +2911,7 @@ function CC:CreateItemListRow(parent, itemData, index)
         onUseBadge:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     end
     
-    -- Check for existing binding - just set border color (no text)
+
     local bindings = self:GetBindingsForItem(itemData.slot)
     if #bindings > 0 then
         row:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 1)
@@ -2933,7 +2925,7 @@ function CC:CreateItemListRow(parent, itemData, index)
     return row
 end
 
--- Create a grid cell for a consumable item
+
 function CC:CreateConsumableCell(parent, itemData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -2951,7 +2943,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
         borderColor = { C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5 },
     })
     
-    -- Icon
+
     local iconSize = 40
     local icon = cell:CreateTexture(nil, "ARTWORK")
     icon:SetSize(iconSize, iconSize)
@@ -2964,7 +2956,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
         icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     end
     
-    -- Item name
+
     local nameText = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     nameText:SetPoint("TOP", icon, "BOTTOM", 0, -2)
     nameText:SetPoint("BOTTOM", 0, 3)
@@ -2980,7 +2972,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
     end
     nameText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Item count
+
     local count = self:GetItemCount(itemData.itemId)
     if count > 0 then
         local countText = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -2989,25 +2981,25 @@ function CC:CreateConsumableCell(parent, itemData, index)
         countText:SetTextColor(1, 1, 1)
     end
     
-    -- Delete button (X)
+
     local deleteBtn = CreateFrame("Button", nil, cell)
     deleteBtn:SetSize(14, 14)
     deleteBtn:SetPoint("TOPRIGHT", -2, -2)
     local deleteIcon = deleteBtn:CreateTexture(nil, "OVERLAY")
     deleteIcon:SetPoint("CENTER")
     deleteIcon:SetSize(8, 8)
-    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close")
+    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png")
     deleteIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     deleteBtn:SetScript("OnEnter", function() deleteIcon:SetVertexColor(1, 0.3, 0.3) end)
     deleteBtn:SetScript("OnLeave", function() deleteIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b) end)
     deleteBtn:SetScript("OnClick", function()
         if itemData.savedIndex and self.db.savedConsumables then
             table.remove(self.db.savedConsumables, itemData.savedIndex)
-            self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+            self:RefreshSpellGrid(true)
         end
     end)
     
-    -- Check for existing binding - just set border color (no text)
+
     local bindings = self:GetBindingsForConsumable(itemData.itemId)
     if #bindings > 0 then
         cell:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 1)
@@ -3016,7 +3008,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
     cell.itemData = itemData
     cell.existingBindings = bindings
     
-    -- Hover
+
     cell:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_ELEMENT.r + 0.08, C_ELEMENT.g + 0.08, C_ELEMENT.b + 0.08, 1)
         
@@ -3035,7 +3027,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click to bind
+
     cell:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
             CC:ShowConsumableKeybindPopup(itemData)
@@ -3045,7 +3037,7 @@ function CC:CreateConsumableCell(parent, itemData, index)
     return cell
 end
 
--- Create a list row for a consumable item
+
 function CC:CreateConsumableListRow(parent, itemData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -3062,7 +3054,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
         borderColor = { C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.5 },
     })
     
-    -- Icon
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(28, 28)
     icon:SetPoint("LEFT", 4, 0)
@@ -3074,7 +3066,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
         icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     end
     
-    -- Item name
+
     local nameText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
     nameText:SetPoint("LEFT", icon, "RIGHT", 8, 0)
     if itemInfo and itemInfo.name then
@@ -3084,7 +3076,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
     end
     nameText:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Item count
+
     local count = self:GetItemCount(itemData.itemId)
     if count > 0 then
         local countText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -3093,25 +3085,25 @@ function CC:CreateConsumableListRow(parent, itemData, index)
         countText:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     end
     
-    -- Delete button
+
     local deleteBtn = CreateFrame("Button", nil, row)
     deleteBtn:SetSize(20, 20)
     deleteBtn:SetPoint("RIGHT", -4, 0)
     local deleteIcon = deleteBtn:CreateTexture(nil, "OVERLAY")
     deleteIcon:SetPoint("CENTER")
     deleteIcon:SetSize(10, 10)
-    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close")
+    deleteIcon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\close.png")
     deleteIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     deleteBtn:SetScript("OnEnter", function() deleteIcon:SetVertexColor(1, 0.3, 0.3) end)
     deleteBtn:SetScript("OnLeave", function() deleteIcon:SetVertexColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b) end)
     deleteBtn:SetScript("OnClick", function()
         if itemData.savedIndex and self.db.savedConsumables then
             table.remove(self.db.savedConsumables, itemData.savedIndex)
-            self:RefreshSpellGrid(true)  -- Skip scroll reset to maintain position
+            self:RefreshSpellGrid(true)
         end
     end)
     
-    -- Binding display
+
     local bindings = self:GetBindingsForConsumable(itemData.itemId)
     if #bindings > 0 then
         local bindText = row:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
@@ -3120,7 +3112,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
         bindText:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
     end
     
-    -- Hover
+
     row:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 1)
         if itemData.itemId then
@@ -3132,7 +3124,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click to bind
+
     row:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
             CC:ShowConsumableKeybindPopup(itemData)
@@ -3142,7 +3134,7 @@ function CC:CreateConsumableListRow(parent, itemData, index)
     return row
 end
 
--- Get bindings for an equipment slot
+
 function CC:GetBindingsForItem(slotId)
     local bindings = {}
     if not self.db or not self.db.bindings then return bindings end
@@ -3157,7 +3149,7 @@ function CC:GetBindingsForItem(slotId)
     return bindings
 end
 
--- Get bindings for a consumable
+
 function CC:GetBindingsForConsumable(itemId)
     local bindings = {}
     if not self.db or not self.db.bindings then return bindings end
@@ -3172,13 +3164,13 @@ function CC:GetBindingsForConsumable(itemId)
     return bindings
 end
 
--- Show keybind popup for equipment slot
+
 function CC:ShowItemKeybindPopup(itemData)
     local itemInfo = itemData.itemInfo
     local displayName = (itemInfo and itemInfo.name) or itemData.slotName
     local displayIcon = (itemInfo and itemInfo.icon) or itemData.defaultIcon
     
-    -- Create item data in spell format for the keybind popup
+
     local itemAsSpell = {
         name = displayName,
         icon = displayIcon,
@@ -3189,15 +3181,15 @@ function CC:ShowItemKeybindPopup(itemData)
     }
     
     if self.db.options.quickBindEnabled then
-        -- Quick bind mode - show simple keybind popup
+
         self:ShowKeybindPopup(itemAsSpell)
     else
-        -- Full edit mode - show edit binding panel
+
         self:ShowEditBindingPanel(itemAsSpell, nil, nil)
     end
 end
 
--- Show keybind popup for consumable
+
 function CC:ShowConsumableKeybindPopup(itemData)
     local itemInfo = itemData.itemInfo
     local displayName = (itemInfo and itemInfo.name) or L["Unknown Item"]
@@ -3212,15 +3204,15 @@ function CC:ShowConsumableKeybindPopup(itemData)
     }
     
     if self.db.options.quickBindEnabled then
-        -- Quick bind mode - show simple keybind popup
+
         self:ShowKeybindPopup(itemAsSpell)
     else
-        -- Full edit mode - show edit binding panel
+
         self:ShowEditBindingPanel(itemAsSpell, nil, nil)
     end
 end
 
--- Create a grid cell for a macro
+
 function CC:CreateMacroCell(parent, macroData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -3239,7 +3231,7 @@ function CC:CreateMacroCell(parent, macroData, index)
     })
     cell:RegisterForClicks("AnyDown")
     
-    -- Try to get icon: auto-detect from body first, then fall back to stored icon
+
     local iconToUse = nil
     if macroData.body then
         iconToUse = CC:GetIconFromMacroBody(macroData.body)
@@ -3248,7 +3240,7 @@ function CC:CreateMacroCell(parent, macroData, index)
         iconToUse = macroData.icon
     end
     
-    -- Icon
+
     local icon = cell:CreateTexture(nil, "ARTWORK")
     icon:SetSize(40, 40)
     icon:SetPoint("TOP", 0, -5)
@@ -3257,7 +3249,7 @@ function CC:CreateMacroCell(parent, macroData, index)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     
-    -- Source badge (Cus/Char/Gen)
+
     local sourceBadge = cell:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     sourceBadge:SetPoint("TOPRIGHT", -3, -3)
     if macroData.source == "global_import" then
@@ -3271,7 +3263,7 @@ function CC:CreateMacroCell(parent, macroData, index)
         sourceBadge:SetTextColor(1, 0.9, 0.4)
     end
     
-    -- Out of sync indicator for imports
+
     if macroData.source == "global_import" or macroData.source == "char_import" then
         if CC:IsMacroOutOfSync(macroData.id) then
             local syncIcon = cell:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
@@ -3281,7 +3273,7 @@ function CC:CreateMacroCell(parent, macroData, index)
         end
     end
     
-    -- Name
+
     local name = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     name:SetPoint("TOP", icon, "BOTTOM", 0, -2)
     name:SetPoint("BOTTOM", 0, 3)
@@ -3291,7 +3283,7 @@ function CC:CreateMacroCell(parent, macroData, index)
     name:SetWordWrap(true)
     name:SetMaxLines(2)
     
-    -- Check for existing binding - just set border color (no text)
+
     local bindings = CC:GetBindingsForMacro(macroData.id)
     if #bindings > 0 then
         cell:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 0.8)
@@ -3300,7 +3292,7 @@ function CC:CreateMacroCell(parent, macroData, index)
     cell.macroData = macroData
     cell.existingBindings = bindings
     
-    -- Hover effects
+
     cell:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_ELEMENT.r + 0.08, C_ELEMENT.g + 0.08, C_ELEMENT.b + 0.08, 1)
         
@@ -3317,10 +3309,10 @@ function CC:CreateMacroCell(parent, macroData, index)
     
     cell:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
-            -- Bind this macro
+
             CC:ShowKeybindPopupForMacro(macroData)
         elseif button == "RightButton" then
-            -- Edit/view macro
+
             CC:ShowMacroEditorDialog(macroData)
         end
     end)
@@ -3328,7 +3320,7 @@ function CC:CreateMacroCell(parent, macroData, index)
     return cell
 end
 
--- Create a list row for a macro
+
 function CC:CreateMacroListRow(parent, macroData, index)
     local themeColor = DF.GUI and DF.GUI.GetThemeColor and DF.GUI.GetThemeColor() or CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -3347,7 +3339,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
     })
     row:RegisterForClicks("AnyDown")
     
-    -- Try to get icon: auto-detect from body first, then fall back to stored icon
+
     local iconToUse = nil
     if macroData.body then
         iconToUse = CC:GetIconFromMacroBody(macroData.body)
@@ -3356,7 +3348,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
         iconToUse = macroData.icon
     end
     
-    -- Icon
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetSize(22, 22)
     icon:SetPoint("LEFT", 4, 0)
@@ -3365,7 +3357,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     
-    -- Source badge (Cus/Char/Gen)
+
     local sourceBadge = row:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
     sourceBadge:SetPoint("LEFT", icon, "RIGHT", 6, 0)
     if macroData.source == "global_import" then
@@ -3379,13 +3371,13 @@ function CC:CreateMacroListRow(parent, macroData, index)
         sourceBadge:SetTextColor(1, 0.9, 0.4)
     end
     
-    -- Name
+
     local name = row:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     name:SetPoint("LEFT", sourceBadge, "RIGHT", 6, 0)
     name:SetText(macroData.name)
     name:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     
-    -- Check for existing binding - just set border color (no text like spells)
+
     local bindings = CC:GetBindingsForMacro(macroData.id)
     if #bindings > 0 then
         row:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 0.8)
@@ -3394,7 +3386,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
     row.macroData = macroData
     row.existingBindings = bindings
     
-    -- Sync warning for imports
+
     if (macroData.source == "global_import" or macroData.source == "char_import") and CC:IsMacroOutOfSync(macroData.id) then
         local syncIcon = row:CreateFontString(nil, "OVERLAY", "DFFontNormalSmall")
         syncIcon:SetPoint("RIGHT", -8, 0)
@@ -3402,7 +3394,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
         syncIcon:SetTextColor(1, 0.8, 0)
     end
     
-    -- Hover effects
+
     row:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_ELEMENT.r + 0.08, C_ELEMENT.g + 0.08, C_ELEMENT.b + 0.08, 1)
         
@@ -3428,7 +3420,7 @@ function CC:CreateMacroListRow(parent, macroData, index)
     return row
 end
 
--- Show keybind popup for a macro
+
 function CC:ShowKeybindPopupForMacro(macroData)
     if not macroData then return end
     
@@ -3440,16 +3432,16 @@ function CC:ShowKeybindPopupForMacro(macroData)
     }
     
     if self.db.options.quickBindEnabled then
-        -- Quick bind mode - show simple keybind popup
+
         self.pendingMacroBinding = macroData
         self:ShowKeybindPopup(macroInfo)
     else
-        -- Full edit mode - show edit binding panel
+
         self:ShowEditBindingPanel(macroInfo, nil, nil)
     end
 end
 
--- Create a list row for a spell
+
 function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, actionType)
     local themeColor = CC.ACCENT
     local C_ELEMENT = DF.GUI.Colors.element
@@ -3475,13 +3467,13 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
     end
     row:RegisterForClicks("AnyDown")
     
-    -- Get display info - use displayName from spell data if available (already has override applied)
+
     local displayName, displayIcon, displaySpellId
     if not isSpecialAction and spellData.spellId then
-        -- Always get displaySpellId from GetSpellDisplayInfo for proper override detection
+
         displayName, displayIcon, displaySpellId = GetSpellDisplayInfo(spellData.spellId, spellData.name)
         
-        -- Use displayName from spell data if available (already has override applied)
+
         if spellData.displayName then
             displayName = spellData.displayName
         end
@@ -3494,7 +3486,7 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
         displaySpellId = spellData.spellId
     end
     
-    -- Icon (use current display icon)
+
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("LEFT", 6, 0)
     icon:SetSize(22, 22)
@@ -3503,23 +3495,23 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     
-    -- Name (use current display name)
+
     local name = row:CreateFontString(nil, "OVERLAY", "DFFontNormal")
     name:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-    name:SetText(displayName or spellData.name)
+    name:SetText(CC:FormatSpellRankLabel(displayName or spellData.name, spellData.rank))
     if isSpecialAction then
         name:SetTextColor(specialColor.r, specialColor.g, specialColor.b)
     else
         name:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
     end
     
-    -- Check for existing binding - just set border color, no text display
-    -- Pass displaySpellId to match bindings that resolve to the same displayed spell
+
+
     local existingBindings
     if isSpecialAction then
         existingBindings = CC:GetBindingsForAction(actionType)
     else
-        existingBindings = CC:GetBindingsForSpell(spellData.name, displaySpellId)
+        existingBindings = CC:GetBindingsForSpell(spellData.name, displaySpellId, spellData)
     end
     
     if #existingBindings > 0 then
@@ -3534,9 +3526,9 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
     row.existingBindings = existingBindings
     row.isSpecialAction = isSpecialAction
     row.actionType = actionType
-    row.displaySpellId = displaySpellId  -- Store for tooltip
+    row.displaySpellId = displaySpellId
     
-    -- Hover effects
+
     row:SetScript("OnEnter", function(self)
         if isSpecialAction then
             self:SetBackdropColor(specialColor.r * 0.25, specialColor.g * 0.25, specialColor.b * 0.25, 1)
@@ -3544,9 +3536,9 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
             self:SetBackdropColor(themeColor.r * 0.3, themeColor.g * 0.3, themeColor.b * 0.3, 1)
         end
         
-        -- Tooltip: the current override spell id, so a talent-replaced spell
-        -- describes what it actually casts. Special actions (target, focus…)
-        -- are not spells, so they get a plain titled tooltip.
+
+
+
         local lines = BindingTooltipLines(self.existingBindings,
             isSpecialAction and specialColor or themeColor,
             L["Left-click to add/edit binding"])
@@ -3570,7 +3562,7 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
         DF.GUI:HideTooltip()
     end)
     
-    -- Click handler
+
     row:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
             local info
@@ -3586,14 +3578,16 @@ function CC:CreateSpellListRow(parent, spellData, index, isSpecialAction, action
                     spellId = spellData.spellId,
                     name = spellData.name,
                     icon = spellData.icon,
+                    rank = spellData.rank,
+                    lowRank = spellData.lowRank,
                 }
             end
             
             if CC.db.options.quickBindEnabled then
-                -- Quick bind mode
+
                 CC:ShowKeybindPopup(info)
             else
-                -- Full edit mode
+
                 CC:ShowEditBindingPanel(info, nil, nil)
             end
         end
@@ -3607,7 +3601,7 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
     local C_ELEMENT = DF.GUI.Colors.element
     local C_BORDER = DF.GUI.Colors.border
     local C_TEXT = DF.GUI.Colors.text
-    local specialColor = {r = 0.6, g = 0.6, b = 0.9} -- Purple-ish for special actions
+    local specialColor = {r = 0.6, g = 0.6, b = 0.9}
     
     local cellWidth = 85
     local cellHeight = 75
@@ -3620,13 +3614,13 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
     })
     cell:RegisterForClicks("AnyDown")
     
-    -- Icon (larger now)
+
     local icon = cell:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOP", 0, -5)
     icon:SetSize(40, 40)
     icon:SetTexture(iconPath)
     
-    -- Name
+
     local name = cell:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
     name:SetPoint("TOP", icon, "BOTTOM", 0, -2)
     name:SetPoint("BOTTOM", 0, 3)
@@ -3636,7 +3630,7 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
     name:SetWordWrap(true)
     name:SetMaxLines(2)
     
-    -- Check for existing binding - just set border, no text
+
     local existingBindings = {}
     for i, binding in ipairs(self.db.bindings) do
         if binding.actionType == actionType then
@@ -3651,7 +3645,7 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
     cell.actionType = actionType
     cell.existingBindings = existingBindings
     
-    -- Hover effects
+
     cell:SetScript("OnEnter", function(self)
         self:SetBackdropColor(specialColor.r * 0.4, specialColor.g * 0.4, specialColor.b * 0.4, 1)
         
@@ -3667,7 +3661,7 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
         DF.GUI:HideTooltip()
     end)
     
-    -- Click handlers
+
     cell:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then
             local actionInfo = {
@@ -3677,10 +3671,10 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
             }
             
             if CC.db.options.quickBindEnabled then
-                -- Quick bind mode - show simple keybind popup
+
                 CC:ShowKeybindPopup(actionInfo)
             else
-                -- Full edit mode - show edit binding panel
+
                 CC:ShowEditBindingPanel(actionInfo, nil, nil)
             end
         end
@@ -3689,22 +3683,21 @@ function CC:CreateSpecialActionCell(parent, actionType, label, iconPath)
     return cell
 end
 
--- The click-casting bootstrap used to live here. It cannot: this file is in the
--- load-on-demand companion, and its trigger only fires on the login/reload
--- PLAYER_ENTERING_WORLD, which is long gone by the time anything loads us. It
--- now lives in the resident ClickCasting/Events.lua.
 
--- Debug slash command to list all detected spells
--- Non-dev: DUMP. Spell detection is a common source of "my bind does nothing"
--- reports, and the user is the only one who can produce their spellbook state.
+
+
+
+
+
+
 SlashCmdList["DFCCSPELLS"] = function(msg)
     if msg == "raw" then
-        -- Dump raw spellbook data with item types
+
         DF:Say("Raw spellbook dump:")
         local bookType = Enum.SpellBookSpellBank.Player
         local numTabs = C_SpellBook.GetNumSpellBookSkillLines()
         
-        -- Map item types to names
+
         local typeNames = {
             [Enum.SpellBookItemType.Spell] = "Spell",
             [Enum.SpellBookItemType.FutureSpell] = "FutureSpell",
@@ -3751,7 +3744,7 @@ SlashCmdList["DFCCSPELLS"] = function(msg)
             end
         end
     elseif msg == "types" then
-        -- Just show counts by type
+
         DF:Say("Spell counts by type:")
         local bookType = Enum.SpellBookSpellBank.Player
         local numTabs = C_SpellBook.GetNumSpellBookSkillLines()
@@ -3827,4 +3820,4 @@ SlashCmdList["DFCCSPELLS"] = function(msg)
     end
 end
 
--- ============================================================
+

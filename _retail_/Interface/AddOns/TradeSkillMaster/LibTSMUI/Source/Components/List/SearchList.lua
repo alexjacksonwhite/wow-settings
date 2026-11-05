@@ -5,10 +5,9 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Tooltip = LibTSMUI:Include("Tooltip")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local ROW_HEIGHT = 20
 local ICON_SPACING = 4
 local FAVORITE_TEXTURE = "iconPack.18x18/Star/Filled"
 local NON_FAVORITE_TEXTURE = "iconPack.18x18/Star/Unfilled"
@@ -21,7 +20,8 @@ local DELETE_TEXTURE = "iconPack.18x18/Delete"
 -- Element Definition
 -- ============================================================================
 
-local SearchList = UIElements.Define("SearchList", "List")
+local SearchList = ComponentRegistry.Define("SearchList", "List")
+SearchList.ROW_HEIGHT = 24
 SearchList:_AddActionScripts("OnRowClick", "OnFavoriteChanged", "OnEdit", "OnDelete")
 
 
@@ -32,19 +32,11 @@ SearchList:_AddActionScripts("OnRowClick", "OnFavoriteChanged", "OnEdit", "OnDel
 
 function SearchList:__init()
 	self.__super:__init()
-	self._query = nil
+	self._query = nil ---@type DatabaseQuery!
 	self._name = {}
 	self._isFavorite = {}
 	self._index = {}
 	self._editEnabled = nil
-	self._onRowClickHandler = nil
-	self._onFavoriteChangedHandler = nil
-	self._onEditHandler = nil
-	self._onDeleteHandler = nil
-end
-
-function SearchList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
 end
 
 function SearchList:Release()
@@ -56,16 +48,12 @@ function SearchList:Release()
 	wipe(self._isFavorite)
 	wipe(self._index)
 	self._editEnabled = nil
-	self._onRowClickHandler = nil
-	self._onFavoriteChangedHandler = nil
-	self._onEditHandler = nil
-	self._onDeleteHandler = nil
 	self.__super:Release()
 end
 
 ---Sets whether or not editing is enabled.
 ---@param enabled boolean Whether or not the editing is enabled
----@return SearchList
+---@return self
 function SearchList:SetEditEnabled(enabled)
 	assert(self._editEnabled == nil and type(enabled) == "boolean")
 	self._editEnabled = enabled
@@ -74,7 +62,7 @@ end
 
 ---Sets the query used to populate the list.
 ---@param query DatabaseQuery The query object
----@return SearchList
+---@return self
 function SearchList:SetQuery(query)
 	if self._query then
 		self._query:Release()
@@ -82,26 +70,6 @@ function SearchList:SetQuery(query)
 	self._query = query
 	self._query:SetUpdateCallback(self:__closure("_HandleQueryUpdate"))
 	self:_HandleQueryUpdate()
-	return self
-end
-
----Registers a script handler.
----@param script "OnRowClick"|"OnFavoriteChanged"|"OnEdit"|"OnDelete" The script to register for
----@param handler fun(list: SearchList, ...) The script handler which will be passed any arguments to the script
----@return SearchList
-function SearchList:SetScript(script, handler)
-	if script == "OnRowClick" then
-		self._onRowClickHandler = handler
-	elseif script == "OnFavoriteChanged" then
-		self._onFavoriteChangedHandler = handler
-	elseif script == "OnEdit" then
-		assert(self._editEnabled)
-		self._onEditHandler = handler
-	elseif script == "OnDelete" then
-		self._onDeleteHandler = handler
-	else
-		error("Unknown SearchList script: "..tostring(script))
-	end
 	return self
 end
 
@@ -116,8 +84,7 @@ function SearchList.__private:_HandleQueryUpdate()
 	wipe(self._name)
 	wipe(self._isFavorite)
 	wipe(self._index)
-	for _, row in self._query:Iterator() do
-		local name, isFavorite, index = row:GetFields("name", "isFavorite", "index")
+	for _, name, isFavorite, index in self._query:Iterator("name", "isFavorite", "index") do
 		tinsert(self._name, name)
 		tinsert(self._isFavorite, isFavorite)
 		tinsert(self._index, index)
@@ -132,8 +99,8 @@ function SearchList.__protected:_HandleRowAcquired(row)
 
 	-- Name text
 	local text = row:AddText("name")
-	text:SetHeight(ROW_HEIGHT)
-	text:TSMSetFont("BODY_BODY3_MEDIUM")
+	text:SetHeight(self.ROW_HEIGHT)
+	text:TSMSetFont("BODY_SMALL")
 	text:SetJustifyH("LEFT")
 
 	-- Favorite icon
@@ -193,7 +160,7 @@ function SearchList.__protected:_HandleRowLeave(row)
 		row:GetTexture("edit"):Hide()
 	end
 	row:GetTexture("delete"):Hide()
-	Tooltip.Hide()
+	TooltipUI.Hide()
 end
 
 ---@param row ListRow
@@ -201,23 +168,11 @@ function SearchList.__protected:_HandleRowClick(row)
 	local dataIndex = row:GetDataIndex()
 	if row:GetTexture("favorite"):IsMouseOver() then
 		self:_SendActionScript("OnFavoriteChanged", self._index[dataIndex], not self._isFavorite[dataIndex])
-		if self._onFavoriteChangedHandler then
-			self:_onFavoriteChangedHandler(self._index[dataIndex], not self._isFavorite[dataIndex])
-		end
 	elseif self._editEnabled and row:GetTexture("edit"):IsMouseOver() then
-		self:_SendActionScript("OnEdit", self._index[dataIndex])
-		if self._onEditHandler then
-			self:_onEditHandler(self._index[dataIndex])
-		end
+		self:_SendActionScript("OnEdit", self._index[dataIndex], self._name[dataIndex])
 	elseif row:GetTexture("delete"):IsMouseOver() then
 		self:_SendActionScript("OnDelete", self._index[dataIndex])
-		if self._onDeleteHandler then
-			self:_onDeleteHandler(self._index[dataIndex])
-		end
 	else
 		self:_SendActionScript("OnRowClick", self._index[dataIndex])
-		if self._onRowClickHandler then
-			self:_onRowClickHandler(self._index[dataIndex])
-		end
 	end
 end

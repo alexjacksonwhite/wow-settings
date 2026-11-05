@@ -6,7 +6,6 @@
 
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local ExtraTooltip = LibTSMWoW:DefineClassType("ExtraTooltip")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
 local private = {
 	numExtraTooltips = 0,
 }
@@ -34,7 +33,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function ExtraTooltip.__private:__init(tooltip)
@@ -48,7 +47,7 @@ function ExtraTooltip.__private:__init(tooltip)
 
 	self._anchorFrame = nil
 	self._isTop = false
-	self._changedLines = nil
+	self._changedLines = nil ---@type number?
 end
 
 
@@ -62,13 +61,16 @@ function ExtraTooltip:Show()
 	self._anchorFrame = nil
 	GameTooltip.Show(self._frame)
 	local bottom = self._frame:GetBottom()
-	if bottom and (not ClientInfo.IsRetail() or not issecretvalue(bottom)) and self._frame:GetParent():IsShown() then
+	local parent = self._frame:GetParent()
+	if parent and ((not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever()) or not issecretvalue(bottom)) and parent:IsShown() then
 		self._isTop = bottom <= 0
 	end
 	self:_OnUpdate()
 	local numLines = self._frame:NumLines()
 	local changedLines = self._changedLines or 0
-	if changedLines >= numLines then return end
+	if changedLines >= numLines then
+		return
+	end
 	for i = changedLines + 1, numLines do
 		local left, right = self._left[i], self._right[i]
 		local font = i == 1 and GameTooltipHeader or GameFontNormal
@@ -104,7 +106,7 @@ end
 ---@param text string The text
 ---@param r? number The red color value
 ---@param g? number The green color value
----@param b? blue The blue color value
+---@param b? number The blue color value
 function ExtraTooltip:AddLine(text, r, g, b)
 	self._frame:AddLine(text, r, g, b)
 end
@@ -114,11 +116,10 @@ end
 ---@param right string The right text
 ---@param r? number The red color value
 ---@param g? number The green color value
----@param b? blue The blue color value
+---@param b? number The blue color value
 function ExtraTooltip:AddDoubleLine(left, right, r, g, b)
 	self._frame:AddDoubleLine(left, right, r, g, b, r, g, b)
 end
-
 
 
 
@@ -128,6 +129,7 @@ end
 
 function ExtraTooltip.__private:_OnUpdate()
 	local tooltip = self._frame:GetParent()
+	assert(tooltip)
 	local anchorFrame = private.GetExtraTooltipFrame(tooltip, tooltip:GetChildren()) or tooltip
 	if anchorFrame ~= self._anchorFrame then
 		self._frame:ClearAllPoints()

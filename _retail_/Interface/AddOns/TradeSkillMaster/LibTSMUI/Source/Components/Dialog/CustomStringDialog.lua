@@ -6,8 +6,10 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local L = LibTSMUI.Locale.GetTable()
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
+local private = {}
 
 
 
@@ -15,7 +17,13 @@ local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 -- Element Definition
 -- ============================================================================
 
-local CustomStringDialog = UIElements.Define("CustomStringDialog", "Frame")
+local CustomStringDialog = ComponentRegistry.Define("CustomStringDialog", "BaseFrame")
+CustomStringDialog._STATE_SCHEMA = CustomStringDialog._STATE_SCHEMA:Extend("CustomStringDialogState")
+	:AddDeferredUIElementField("stringInput", "SyntaxInput")
+	:AddStringField("title", "")
+	:AddOptionalStringField("validationError")
+	:Commit()
+CustomStringDialog:_AddActionScripts("OnDoneEditing", "OnValueChanged")
 
 
 
@@ -23,46 +31,81 @@ local CustomStringDialog = UIElements.Define("CustomStringDialog", "Frame")
 -- Public Class Methods
 -- ============================================================================
 
-function CustomStringDialog:__init(frame)
-	self.__super:__init(frame)
+function CustomStringDialog:__init()
+	self.__super:__init()
 	self._configured = false
 	self._value = nil
 	self._originalValue = nil
-	self._onDoneEditing = nil
-	self._onValueChanged = nil
+	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 end
 
 function CustomStringDialog:Acquire()
 	self.__super:Acquire()
-	self:SetLayout("VERTICAL")
-	self:SetSize(590, 442)
-	self:SetPadding(12)
-	self:AddAnchor("CENTER")
-	self:SetMouseEnabled(true)
-	self:SetRoundedBackgroundColor("FRAME_BG")
-	self:AddChild(UIElements.New("Frame", "header")
-		:SetLayout("HORIZONTAL")
-		:SetHeight(24)
-		:SetMargin(0, 0, -4, 8)
-		:AddChild(UIElements.New("Text", "title")
-			:SetWidth("AUTO")
-			:SetFont("BODY_BODY1_BOLD")
-			:SetJustifyH("LEFT")
-			:SetText(EDIT..": ")
+	self
+		:SetLayout("VERTICAL")
+		:SetSize(590, 442)
+		:SetPadding(12)
+		:SetRoundedBackgroundColor("container/low")
+		:SetBorderColor("outline/variant")
+		:AddAnchor("CENTER")
+		:SetMouseEnabled(true)
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddChild(UIElements.New("BaseFrame", "header")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(24)
+			:SetMargin(0, 0, -4, 8)
+			:AddChild(UIElements.New("Text", "title")
+				:SetWidth("AUTO")
+				:SetFont("BODY_BODY1_EXTRABOLD")
+				:SetJustifyH("LEFT")
+				:SetText(EDIT..": ")
+			)
+			:AddChild(UIElements.New("Text", "title")
+				:SetFont("BODY_BODY1_EXTRABOLD")
+				:SetJustifyH("LEFT")
+				:SetText(self._state:Publisher("title"))
+			)
 		)
-		:AddChild(UIElements.New("Text", "title")
-			:SetFont("BODY_BODY1")
-			:SetJustifyH("LEFT")
+	end
+	self:_AddHeaderElements()
+	for _ in self._state:WithAutoStorePaused() do
+		self:AddChild(UIElements.New("SyntaxInput", "input")
+			:BindElement(self._state, "stringInput")
+			:SetManager(self._childManager)
+			:SetAction("OnValueChanged", "ACTION_HANDLE_INPUT_VALUE_CHANGED")
+			:SetAction("OnDoneEditing", "ACTION_HANDLE_INPUT_DONE_EDITING")
 		)
-	)
+		self:AddChild(UIElements.New("BaseFrame", "footer")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(28)
+			:SetMargin(0, 0, 8, 0)
+			:SetManager(self._childManager)
+			:AddChild(UIElements.New("Text", "status")
+				:SetMargin(0, 10, 0, 0)
+				:SetFont("BODY_XSMALL")
+				:SetJustifyH("RIGHT")
+				:SetText(self._state:PublisherForFunctionWithKeys(private.ValidationErrorToStatusText, "validationError"))
+			)
+			:AddChild(UIElements.New("MediumPrimaryActionButton", "cancelBtn")
+				:SetWidth(81)
+				:SetMargin(0, 10, 0, 0)
+				:SetText(CANCEL)
+				:SetAction("OnClick", "ACTION_CANCEL")
+			)
+			:AddChild(UIElements.New("MediumPrimaryActionButton", "saveBtn")
+				:SetWidth(121)
+				:SetText(L["Save & Close"])
+				:SetDisabled(self._state:Publisher("validationError"):ToBooleanNotEquals(nil))
+				:SetAction("OnClick", "ACTION_SAVE")
+			)
+		)
+	end
 end
 
 function CustomStringDialog:Release()
 	self._configured = false
 	self._value = nil
 	self._originalValue = nil
-	self._onDoneEditing = nil
-	self._onValueChanged = nil
 	self.__super:Release()
 end
 
@@ -70,100 +113,78 @@ end
 ---@param title string The title text
 ---@param value string The current value
 ---@param validateFunc SyntaxInputValidateFunc The validation function
----@param badSources table Bad sources to pass to the validation function as context
----@return CustomStringDialog
+---@param badSources? table Bad sources to pass to the validation function as context
+---@return self
 function CustomStringDialog:Configure(title, value, validateFunc, badSources)
 	assert(not self._configured)
 	self._configured = true
 	self._originalValue = value
-	local isValid, validationError = validateFunc(nil, value, badSources)
-	self._value = isValid and value or nil
-	self:GetElement("header.title"):SetText(title)
-	self:AddChild(UIElements.New("SyntaxInput", "input")
+	self._state.title = title
+	self._state.stringInput
 		:SetValidateFunc(validateFunc, badSources)
 		:SetValue(value)
-		:SetScript("OnValueChanged", self:__closure("_HandleInputValueChanged"))
-		:SetScript("OnDoneEditing", self:__closure("_HandleInputDoneEditing"))
-	)
-	self:AddChild(UIElements.New("Frame", "footer")
-		:SetLayout("HORIZONTAL")
-		:SetHeight(24)
-		:SetMargin(0, 0, 8, 0)
-		:AddChild(UIElements.New("Text", "status")
-			:SetMargin(0, 10, 0, 0)
-			:SetFont("BODY_BODY3")
-			:SetJustifyH("RIGHT")
-			:SetText(self:_GetStatus(validationError))
-		)
-		:AddChild(UIElements.New("ActionButton", "cancelBtn")
-			:SetSize(81, 24)
-			:SetMargin(0, 10, 0, 0)
-			:SetText(CANCEL)
-			:SetScript("OnClick", self:__closure("_Cancel"))
-		)
-		:AddChild(UIElements.New("ActionButton", "saveBtn")
-			:SetSize(121, 24)
-			:SetText(L["Save & Close"])
-			:SetDisabled(not isValid)
-			:SetScript("OnClick", self:__closure("_Save"))
-		)
-	)
-	return self
-end
-
----Registers a script handler.
----@param script "OnDoneEditing"|"OnValueChanged" The script to register for
----@param handler fun(dialog: CustomStringDialog, ...: any) The handler which recieves the dialog plus any arguments
----@return CustomStringDialog
-function CustomStringDialog:SetScript(script, handler)
-	if script == "OnDoneEditing" then
-		self._onDoneEditing = handler
-	elseif script == "OnValueChanged" then
-		self._onValueChanged = handler
-	else
-		error("Invalid script: "..tostring(script))
-	end
-	return self
-end
-
-
-
--- ============================================================================
--- Private Class Methods
--- ============================================================================
-
-function CustomStringDialog.__private:_HandleInputValueChanged(input)
-	local value, validationError = input:GetValue()
+	self:_UpdateValidationError()
 	self._value = value
-	self:GetElement("footer.saveBtn"):SetDisabled(validationError and true or false)
-	self:GetElement("footer.status"):SetText(self:_GetStatus(validationError))
-	if self._onValueChanged then
-		self:_onValueChanged(not validationError and value or nil)
-	end
+	return self
 end
 
-function CustomStringDialog.__private:_HandleInputDoneEditing(_, shouldSave)
-	if shouldSave then
-		self:_Save()
+
+
+-- ============================================================================
+-- Protected/Private Class Methods
+-- ============================================================================
+
+function CustomStringDialog.__protected:_AddHeaderElements()
+	-- May be overridden by child classes
+end
+
+---@param manager UIManager<CustomStringDialogState>
+---@param state CustomStringDialogState
+function CustomStringDialog.__protected:_ActionHandler(manager, state, action, ...)
+	if action == "ACTION_CLOSE_DIALOG" then
+		self:GetBaseElement():HideDialog()
+	elseif action == "ACTION_CANCEL" then
+		self:_HandleValue(self._originalValue)
+		return manager:ProcessAction("ACTION_CLOSE_DIALOG")
+	elseif action == "ACTION_SAVE" then
+		assert(self._value)
+		self:_HandleValue(self._value)
+		return manager:ProcessAction("ACTION_CLOSE_DIALOG")
+	elseif action == "ACTION_HANDLE_INPUT_VALUE_CHANGED" then
+		local value = ...
+		self._value = value
+		self:_UpdateValidationError()
+		self:_HandleValueChanged(not state.validationError and value or nil)
+	elseif action == "ACTION_HANDLE_INPUT_DONE_EDITING" then
+		local shouldSave = ...
+		return manager:ProcessAction(shouldSave and "ACTION_SAVE" or "ACTION_CANCEL")
 	else
-		self:_Cancel()
+		error("Unknown action: "..tostring(action))
 	end
 end
 
-function CustomStringDialog.__private:_Cancel()
-	self:_onDoneEditing(self._originalValue)
-	self:GetBaseElement():HideDialog()
+function CustomStringDialog.__protected:_HandleValue(value)
+	self:_SendActionScript("OnDoneEditing", value)
 end
 
-function CustomStringDialog.__private:_Save()
-	assert(self._value)
-	self:_onDoneEditing(self._value)
-	self:GetBaseElement():HideDialog()
+function CustomStringDialog.__protected:_UpdateValidationError()
+	local _, validationError = self._state.stringInput:GetValue()
+	self._state.validationError = validationError
 end
 
-function CustomStringDialog.__private:_GetStatus(validationError)
+function CustomStringDialog.__protected:_HandleValueChanged(value)
+	self:_SendActionScript("OnValueChanged", value)
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+function private.ValidationErrorToStatusText(validationError)
 	if validationError then
-		return Theme.GetColor("FEEDBACK_RED"):ColorText(validationError)
+		return Theme.GetColor("error/main"):ColorText(validationError)
 	else
 		return L["Saved"]
 	end

@@ -1,16 +1,15 @@
 local addonName, DF = ...
 
--- ============================================================
--- AURA DESIGNER - SPEC / SPELL-POOL RESOLVER
--- Config-side lookups shared by the editor, the factory bridge
--- and the test preview: player spec detection, per-spec trackable
--- aura lists and display names (all sourced from the static
--- DF.AuraDesigner tables in Config.lua).
---
--- The legacy aura-scanning provider that used to live here died
--- with the 12.1 rework: live indicators are rendered by the game
--- engine via AuraDesigner\Factory.lua and no aura data is read.
--- ============================================================
+
+
+
+
+
+
+
+
+
+
 
 local pairs, ipairs = pairs, ipairs
 
@@ -19,22 +18,22 @@ DF.AuraDesigner = DF.AuraDesigner or {}
 local AuraAdapter = {}
 DF.AuraDesigner.Adapter = AuraAdapter
 
--- Per-spec identity index, built lazily by GetSpecIdentity.
-local identityCache = {}  -- { [spec] = { byName = {...}, byID = {...} } }
 
--- Per-spec set of SELF-ONLY aura names, built lazily by IsSelfOnlyAura.
-local selfOnlyCache = {}  -- { [spec] = { [auraName] = true } }
+local identityCache = {}
 
--- Per-spec merged trackable-aura lists (curated Config list + FilterRegistry
--- SpellDB class pool), built lazily by GetTrackableAuras.
-local trackableCache = {}  -- { [spec] = { auraInfo, ... } }
 
--- Full-database list for the Other Buffs picker, built lazily by
--- GetAllTrackableAuras.
+local selfOnlyCache = {}
+
+
+
+local trackableCache = {}
+
+
+
 local allTrackableCache = nil
 
--- Clear the per-spec caches. Called on spec change so the new spec's spell IDs
--- (e.g., Earth Shield for Resto Shaman) get rebuilt on next lookup.
+
+
 function AuraAdapter:InvalidateSpecCache()
     identityCache = {}
     selfOnlyCache = {}
@@ -42,36 +41,31 @@ function AuraAdapter:InvalidateSpecCache()
     allTrackableCache = nil
 end
 
--- ============================================================
--- SPELL IDENTITY  (the ONE place a curated aura's ID set is decided)
--- ============================================================
--- Returns { byName = { [auraName] = { id, ... } }, byID = { [id] = auraName } }
--- for one spec's curated pool. Both directions come from the same build, so
--- the renderer (DF:BuildADIdentityFilters) and the editor's add-by-ID snap can
--- never disagree about which IDs belong to a spell -- they used to, and that
--- mismatch is what let add-by-ID mint config keys no UI surface could name.
---
--- ☠ INHERITANCE RULE (lab 029736dd, option C). A curated entry that declares
--- NO alternates of its own INHERITS the SpellDB record's `alts`. An entry that
--- DOES declare alternates is left byte-identical -- EarthShield,
--- EarthlivingWeapon and HolyArmaments are hand-curated shapes the database
--- genuinely disagrees with (HolyArmaments deliberately fuses Sacred Weapon and
--- Holy Bulwark, which the DB models as two records), so hand curation wins
--- wherever it has spoken. Before this, path 1 returned early and the SpellDB
--- was never consulted for a curated name at all: 17 of 58 curated entries
--- tracked a narrower ID set than the same spell used as a FILTER, e.g. Ebon
--- Might resolved {395152} and so never lit on the caster's own frame, because
--- the self-buff 395296 lives only in the database.
---
--- ☠ JOIN BY ID, NEVER BY NAME. Curated keys are internal ("EbonMight");
--- `rec.n` is the real spell name ("Ebon Might"). They are different strings for
--- most entries, and matching on them silently resolves nothing.
---
--- ☠ RESOLVE THE REGISTRY LIVE. FilterRegistry\SpellDB.lua is .toc line 153;
--- this file is line 130. A file-scope capture of DF.FilterRegistry would bind
--- nil forever -- the same load-order trap that made the defensive row show
--- every buff. Built lazily on first call (render time, long after load) and
--- wiped by InvalidateSpecCache.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function AuraAdapter:GetSpecIdentity(spec)
     if not spec then return nil end
     local cached = identityCache[spec]
@@ -92,13 +86,13 @@ function AuraAdapter:GetSpecIdentity(spec)
             if have == id then return end
         end
         set[#set + 1] = id
-        -- First writer wins: a curated primary must never be re-pointed by
-        -- another entry's inherited alt.
+
+
         if byID[id] == nil then byID[id] = name end
     end
 
-    -- 1) Curated primaries. `id` is a number for every shipped entry; the table
-    --    form is tolerated because the picker's own reverse scan always has.
+
+
     if specIDs then
         for name, id in pairs(specIDs) do
             if type(id) == "table" then
@@ -109,8 +103,8 @@ function AuraAdapter:GetSpecIdentity(spec)
         end
     end
 
-    -- 2) Curated alternates. Recorded before inheritance so step 3 can tell
-    --    "hand-curated multi-ID entry" from "single-ID entry".
+
+
     local hasCuratedAlts = {}
     if alts then
         for altID, name in pairs(alts) do
@@ -119,37 +113,37 @@ function AuraAdapter:GetSpecIdentity(spec)
         end
     end
 
-    -- 3) Inherit the SpellDB's ids for entries that declared no alts of their own.
-    -- ☠ NO REGISTRY, NO CACHE. The header above demands the registry be resolved
-    -- live, and caching a build made without it would freeze the UN-widened id
-    -- set for the whole session — the exact silent narrowing this index exists
-    -- to remove. Unreachable on today's load order (SpellDB is resident and the
-    -- first caller is render/editor time), but Migrations.lua handles the same
-    -- risk by not stamping; mirror it here by returning an uncached build.
+
+
+
+
+
+
+
     local R = DF.FilterRegistry
     if not (R and R.ByID) then
         return { byName = byName, byID = byID }
     end
-    -- Deterministic ownership: within this pass, first-writer-wins would
-    -- otherwise mean "whichever name pairs() reached first" — and byID decides
-    -- where add-by-ID snaps and where the orphan repair rekeys, which must not
-    -- flip between sessions. Zero contested ids in today's data; the sort makes
-    -- that a guarantee instead of an observation.
+
+
+
+
+
     local names = {}
     for name in pairs(byName) do names[#names + 1] = name end
     table.sort(names)
     for _, name in ipairs(names) do
         if not hasCuratedAlts[name] then
             local ids = byName[name]
-            -- Only the curated primary is a safe join key; walking the whole
-            -- set could hop onto a record this entry does not own.
+
+
             local rec = R.ByID[ids[1]]
             if rec then
-                -- ☠ TAKE rec.id TOO, not just rec.alts. Curation does not
-                -- always pick the database's canonical: Dream Flight is
-                -- curated as 363502, which the DB carries as an ALT of
-                -- 359816. Unioning only the alts silently dropped the
-                -- canonical and left that entry one id short of the filter.
+
+
+
+
+
                 add(name, rec.id)
                 if rec.alts then
                     for _, altID in ipairs(rec.alts) do add(name, altID) end
@@ -162,30 +156,30 @@ function AuraAdapter:GetSpecIdentity(spec)
     return identityCache[spec]
 end
 
--- Every spell ID a curated aura tracks, or nil when the name is not curated for
--- this spec. The returned array is CACHED and shared -- read it, never mutate it.
+
+
 function AuraAdapter:GetAuraSpellIDs(spec, auraName)
     local ident = self:GetSpecIdentity(spec)
     return ident and ident.byName[auraName] or nil
 end
 
--- The curated aura name owning a spell ID, or nil. Covers primaries, curated
--- alternates and inherited SpellDB alts.
+
+
 function AuraAdapter:GetAuraNameForSpellID(spec, spellID)
     local ident = self:GetSpecIdentity(spec)
     return ident and ident.byID[spellID] or nil
 end
 
--- Is this aura one of the spec's SELF-ONLY entries — a buff that lands on the
--- CASTER but which the game credits to the unit it was cast on? Symbiotic
--- Relationship sits on the druid with `sourceUnit` = the linked ally, so the
--- spec pool's "HELPFUL|PLAYER" can never pass it and the indicator has never
--- rendered on the player's own frame (field-confirmed, lab 029736dd).
---
--- Config's SelfOnlySpellIDs is keyed by spell ID because that is how the auras
--- were identified; the render path only ever knows names, so index it the other
--- way once per spec. Static data — the cache exists for consistency with its
--- siblings, not because anything invalidates it at runtime.
+
+
+
+
+
+
+
+
+
+
 function AuraAdapter:IsSelfOnlyAura(spec, auraName)
     if not (spec and auraName) then return false end
     local names = selfOnlyCache[spec]
@@ -200,33 +194,33 @@ function AuraAdapter:IsSelfOnlyAura(spec, auraName)
     return names[auraName] == true
 end
 
--- ============================================================
--- SPEC / AURA QUERIES (uses local Config data)
--- ============================================================
 
--- Returns the display name for a spec key
+
+
+
+
 function AuraAdapter:GetSpecDisplayName(specKey)
     local info = DF.AuraDesigner.SpecInfo[specKey]
     return info and info.display or specKey
 end
 
--- Neutral tile accent for SpellDB pool entries (curated Config entries carry
--- hand-picked colours; the generic pool shares one grey). Read-only.
+
+
 local POOL_COLOR = { 0.62, 0.62, 0.62 }
 
--- Returns the list of trackable auras for a spec: the curated Config list
--- FIRST and unchanged (same entry tables, same order — existing indicators
--- keep resolving identically), then the FilterRegistry SpellDB pool for the
--- spec's CLASS plus class="ALL" records, deduped against the curated list by
--- spell ID (canonical + alts) and by name. Pool entries are adapted to the
--- curated aura-info shape the picker consumers read:
---   { name, display, color } plus `spellID` (canonical id, for tooltips),
---   `icon` (via R:GetSpellDisplay) and `class` (the record's class token or
---   "ALL" — drives the picker's "Your Class" / "All Classes" grouping;
---   curated entries carry no class field and always group under the class).
--- `name` is the stable config key: the shipped English rec.n, never the
--- localized display (localized keys would go stale on language switch).
--- Cached per spec; wiped by InvalidateSpecCache.
+
+
+
+
+
+
+
+
+
+
+
+
+
 function AuraAdapter:GetTrackableAuras(specKey)
     if not specKey then return {} end
     local cached = trackableCache[specKey]
@@ -235,7 +229,7 @@ function AuraAdapter:GetTrackableAuras(specKey)
     local list = {}
     local usedIDs, usedNames = {}, {}
 
-    -- 1) Curated Config list (when present) — verbatim, first.
+
     local curated = DF.AuraDesigner.TrackableAuras[specKey]
     if curated then
         for _, info in ipairs(curated) do
@@ -253,7 +247,7 @@ function AuraAdapter:GetTrackableAuras(specKey)
         end
     end
 
-    -- 2) SpellDB pool for the spec's class (+ ALL-class consumables etc.).
+
     local R = DF.FilterRegistry
     local info = DF.AuraDesigner.SpecInfo[specKey]
     local class = info and info.class
@@ -289,13 +283,13 @@ function AuraAdapter:GetTrackableAuras(specKey)
     return list
 end
 
--- Returns the FULL SpellDB pool — every record, every class — adapted to the
--- same aura-info shape as GetTrackableAuras entries. Powers the Other Buffs
--- picker (B2), which groups entries by their `class` token (or "ALL").
--- `name` is the stable config key (the shipped English rec.n — the B1 naming
--- contract for the spec-independent other pool: identity resolves via
--- DF:BuildADIdentityFilters(nil, name), which the curated internal keys
--- can't do). Cached; wiped by InvalidateSpecCache.
+
+
+
+
+
+
+
 function AuraAdapter:GetAllTrackableAuras()
     if allTrackableCache then return allTrackableCache end
     local list = {}
@@ -317,38 +311,35 @@ function AuraAdapter:GetAllTrackableAuras()
     return list
 end
 
--- ============================================================
--- PLAYER SPEC DETECTION
--- ============================================================
 
--- Returns the spec key for the current player, or nil if not supported
+
+
+
+
 function AuraAdapter:GetPlayerSpec()
     local _, englishClass = UnitClass("player")
-    local specIndex = GetSpecialization and GetSpecialization() or nil
+    local specIndex = C_SpecializationInfo.GetSpecialization() or nil
     if not englishClass or not specIndex then return nil end
 
     local key = englishClass .. "_" .. specIndex
     return DF.AuraDesigner.SpecMap[key]
 end
 
--- ============================================================
--- UTILITY
--- ============================================================
 
--- Check if Aura Designer is enabled for a frame.
---
--- ☠ THE ENABLE IS A MODE PROPERTY (see DF:IsAuraDesignerEnabledForMode). This used to
--- read `enabled` off the RESOLVED PRESET -- shared between any modes pointing at the same
--- template -- so Party and Raid had one on/off switch between them.
---
--- ⚠ ONE EXCEPTION, PRESERVED ON PURPOSE: a frame carrying an explicit preset override.
--- Pinned sets stamp dfAuraPresetOverride with their own chosen template (so does the
--- editor preview), and for those the template IS the answer to "which designer is this
--- frame running" -- there is no mode tab behind them to own a switch. Routing them through
--- the mode would silently hand every pinned set the Party toggle, which is a different
--- feature decision from the bug being fixed here and not one to make in passing. If pinned
--- sets should own their enable, that is a deliberate change with its own storage; until
--- then they behave exactly as they do today.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function DF:IsAuraDesignerEnabled(frame)
     if not frame then return false end
     if frame.dfAuraPresetOverride then

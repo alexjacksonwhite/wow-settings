@@ -4,6 +4,15 @@ This document explains the object editor defined in `editor.lua`. The editor is 
 
 The editor is consumed in production by `Plater Nameplates` (`AddOns/Plater/Plater_Designer.lua`) — that is the canonical reference for "what a real consumer looks like" and is referenced throughout this document.
 
+### Words the user may say
+
+| The user says | They mean |
+|---|---|
+| "the designer", "the layout editor", "the editor" | This editor (`DF:CreateEditor`). Plater and others call their screen built on it "the designer". |
+| "row button", "a row button on the option X" | A small button on the line of an option in the center panel, at its left (before the name) or right (after the control). See "Row buttons". |
+| "option", "the option X" | One line of the center panel: a label plus its control (slider, toggle, dropdown, color, text entry). X is its label as the user sees it. |
+| "reset button", "reset to default button" | The built-in row button with id `"reset"`, turned on by `show_reset_buttons`. |
+
 ---
 
 ## Mental model
@@ -79,6 +88,9 @@ function detailsFramework:CreateEditor(parent, name, options)
 | `selection_texture` | string | `"GM_BehaviorMessage_CornerTopLeft_Frame"` | Atlas / texture used for the four selection corners. |
 | `selection_size` | number | `8` | Pixel size of each selection corner. |
 | `show_undo_buttons` | boolean | `true` | If true, places an Undo / Redo button pair at the bottom-right of the editor. Set to false if you want to wire your own keybinds (`editor:Undo()` / `editor:Redo()`) instead. |
+| `show_reset_buttons` | boolean | `false` | If true, every value row in the center panel gets a square "reset to default" button at its right. It is one of the row buttons, see "Row buttons" and "Reset to default buttons" below. |
+| `show_disabled_reset_buttons` | boolean | `true` | Only read while `show_reset_buttons` is on. What a row whose option has no default gets: true shows the button disabled, false shows no button. |
+| `anchor_menu_height` | number? | nil | Height in pixels of the menu of every `anchordropdown` row (built-in or extra) that has no `menu_height` of its own. Each option takes 20 pixels, so 120 shows 6 and the rest scroll. nil keeps the dropdown default of 300. |
 
 ### Minimal example
 
@@ -126,7 +138,8 @@ editor:RegisterObject(
     extraOptions,      -- 7: array of additional widgets to append after the built-in ones
     callback,          -- 8: function fired on every set; per-object onEditCallback
     options,           -- 9: df_editobjectoptions for THIS object (use_colon, can_move, icon)
-    refFrame           -- 10: the parent that owns the object; used by anchor sliders for size limits
+    refFrame,          -- 10: the parent that owns the object; used by anchor sliders for size limits
+    defaultValues      -- 11: optional; what the reset to default buttons put back (see "Reset to default buttons")
 )
 ```
 
@@ -187,8 +200,9 @@ The 9th-parameter `options` is per-object (overrides anchor lock, icon, etc.); t
 | `use_colon` | boolean | `false` | If true, "Size" becomes "Size:" in the menu. |
 | `can_move` | boolean | `true` | If true, the mover handle is shown over the object and the user can drag it. Set to false for objects that shouldn't be repositioned (a fixed health bar, a non-movable icon). |
 | `can_click` | boolean | `true` | If true, an invisible full-size click-to-select overlay is shown over each member widget in the live preview. Set to false when the registration shares its canvas area with another widget that should win clicks (e.g. a parent that contains clickable children). |
+| `can_resize` | boolean | `false` | If true, resize grips are drawn on the corners and sides of the object while it is edited. Textures and frames: dragging changes `width` / `height`. FontStrings: every grip changes `size`. See "Resize grips". |
 | `icon` | atlas / texture | nil | Icon shown next to `localizedLabel` in the left panel. Accepts atlas name, atlas table from `DF:CreateAtlas`, or a texture path/id. |
-| `parentId` | any | nil | Nests this registration under another registration in the left-panel object selector. The parent shows a `+`/`-` toggle to expand/collapse its children. Selecting a nested entry (from the list OR via the canvas selectButton) auto-expands the parent. One level of nesting is supported. |
+| `parentId` | any | nil | Nests this registration under another registration in the left-panel object selector. The parent shows a `+`/`-` toggle to expand/collapse its children; a single click anywhere on the parent row also toggles it (and selects the parent). Selecting a nested entry (from the list OR via the canvas selectButton) auto-expands the parent. One level of nesting is supported. |
 
 ### Why these arguments are split into pairs
 
@@ -326,6 +340,8 @@ Recognized fields in any attribute (built-in or extra):
 | `usedecimals` | boolean | If true, slider stores fractional values (color alphas, scales, rotations). Otherwise the value is `math.floor`-ed. |
 | `subkey` | string | Reserved for nested addressing within compound widgets. Most widgets don't use this. |
 | `childrenids` / `children_follow_enabled` / `children_follow_reverse` | table / boolean / boolean | Forwarded to BuildMenu. On a toggle, `children_follow_enabled = true` enables the widgets listed in `childrenids` while it is on and disables them while it is off (`children_follow_reverse` inverts that). The ids are the children's `key`s. |
+| `menu_height` | number? | Dropdown widgets only. Forwarded to BuildMenu: height in pixels of the menu with the options, 20 per option, default 300 (or `anchor_menu_height` on an anchor dropdown). Past it the menu scrolls. |
+| `buttons` | table? | Value rows only. An array of row buttons drawn on this row alone, after the editor's own. See "Row buttons". |
 | `disableif` | function? | Forwarded to BuildMenu. Returns true to disable the widget; checked on menu build. It should read the live profile, not a widget. After an edit that changes it, call `editor:RefreshDisabledOptions()` (not RefreshOptions, whose get() returns build-time values). |
 
 ---
@@ -493,6 +509,136 @@ The editor wires its own scripts:
 
 ---
 
+## Row buttons
+
+Each value row (slider, toggle, dropdown, color, text entry) can carry any number of small buttons at its **left** (before the label) or its **right** (after the widget). Label, blank and execute rows never get one. The reset to default button is one of them.
+
+**"Row button" is the name of this feature.** When the user asks for a row button, this section is what they mean. Typical requests:
+
+- "add a row button to the option Font Size that copies its value to all other frames"
+- "add a row button to the option X that does Y"
+- "place a row button at the left side of the option X; when clicked it does Y"
+- "add a row button to every option that does Y"
+
+### Turning a request into code
+
+1. **Find the option.** The user names it by its label. Find the entry with that `label` in the consumer's `extraOptions` (or the built-in `attributes` table in `editor.lua`) and note its `key`.
+2. **Pick the side.** "left" only when the user says left; otherwise leave `side` out (right).
+3. **One option or all of them.**
+   - One extra option: add `buttons = {{...}}` to that entry in `extraOptions`.
+   - One built-in option (from `attributes`, not in the consumer's code): `editor:AddRowButton({...})` with `isshown = function(editor, row) return row.optionKey == "<key>" end`.
+   - Every option: `editor:AddRowButton({...})` without `isshown`.
+4. **Write `onclick`.** It gets `(editor, optionRow, button)`. Read the value with `optionRow.getCurrentValue()`. To write a value, prefer going through the editor (`optionRow.optionTable.set(optionRow.optionTable.widget, nil, value)`, colors: `set(widget, r, g, b, a)`) so the callback, the setter and undo run; then `editor:Refresh()` so the controls show it.
+5. **Give it an `id`, an `icon` and a `tooltip`.** Add `isenabled` only when the user describes when it can be clicked.
+
+"Copy this option to all other frames" usually means: loop `editor:GetAllRegisteredObjects()`, skip `optionRow.registeredObject`, and write the value into each one's profile at the same option key (resolve the key through that registration's `profilekeymap` and `subtablepath`), then call each one's callback or the consumer's refresh. Ask the user which frames count as "all other" when it is not clear.
+
+### Defining a button
+
+```lua
+---@type df_editor_rowbutton
+local copyButton = {
+    id = "copy",                 -- optional; a later button with the same id takes its place
+    side = "left",               -- "left" or "right" (default); anything else counts as "right"
+    icon = [[Interface\Buttons\UI-PlusButton-Up]], -- atlas name, atlas table (DF:CreateAtlas) or texture path / id
+    texcoords = nil,             -- {l, r, t, b}, texture icons only
+    tooltip = "Copy to all units",
+    width = nil, height = nil,   -- default: a square as tall as the dropdowns
+    onclick = function(editor, optionRow, button)
+        -- optionRow.optionKey, .profileTable, .profileKey, .getCurrentValue(), .defaultValue, .registeredObject ...
+    end,
+    isshown = function(editor, optionRow) return optionRow.widgetType == "range" end, -- nil: every row
+    isenabled = function(editor, optionRow) return true end, -- nil: enabled while the row's widget is enabled
+}
+```
+
+### Adding it
+
+- To every value row: `editor:AddRowButton(copyButton)`, removed with `editor:RemoveRowButton("copy")`. Shown from the next menu build; call `editor:Refresh()` to see it at once.
+- To one row: put it in the `buttons` array of that extra option.
+
+Order on each row: the reset button (while `show_reset_buttons` is on), then the editor's buttons in the order they were added, then the option's own. An option button with the id of an earlier one replaces it on that row (e.g. `id = "reset"` swaps the reset button for a custom one there). `isshown` then drops the ones the row should not have; it is asked on every menu build, before the widget exists, so it should read `optionRow` data, not the widget.
+
+### What a button is given
+
+`optionRow` (`df_editor_optionrow`): `optionKey`, `optionTable` (its `.widget` is the built widget), `widgetType`, `profileTable`, `profileKey`, `registeredObject`, `defaultValue` (nil when the option has none), `getCurrentValue()` (reads the profile now, not the build-time value), `buttons`.
+
+`onclick`, `isshown` and `isenabled` run inside `xpcall`; an error counts as false (not shown / disabled).
+
+### Enabled state
+
+Re-read after every menu build, after every value change in the menu, in `RefreshDisabledOptions`, and on each mover / resize tick. A disabled button is drawn at alpha 0.3 with a desaturated icon. A consumer that changes what `isenabled` returns some other way should call `editor:RefreshRowButtonStates()`.
+
+### Layout
+
+The first button of a side sits next to the row, the next one beside it, and so on outward, 2 px apart. Right buttons start 2 px past the row highlight (past a slider's right-side value box); left buttons end 2 px left of the row highlight.
+
+Their room comes out of the widget column, so the rows keep their full width and `options_label_width + options_widget_width + 7 <= options_width` still holds. Each side takes the room of the row with the most buttons on that side, so the columns stay aligned: left buttons push every row right by that much, right buttons fill what the narrower widgets leave. An object whose rows have no buttons gets the full widget width.
+
+---
+
+## Reset to default buttons
+
+With `show_reset_buttons = true` on `CreateEditor`, each value row gets the built-in row button with id `"reset"` at its right, showing the `UI-RefreshButton` atlas (TRILINEAR filter).
+
+### Where the defaults come from
+
+The 11th `RegisterObject` argument, `defaultValues`. Two shapes:
+
+```lua
+--a table keyed by the OPTION key: the editor attribute key for built-ins ("size", "color", "anchor", ...)
+--and the `key` of each extra option. not the profile key the map points to
+local unitNameDefaults = {
+    size  = 10,
+    color = {1, 1, 1, 1},
+    outline = "OUTLINE",
+    show_underline = false, -- false is a real default; only nil means "no default"
+}
+
+--or a function, for defaults that depend on the profile table or the subTablePath in use
+local unitNameDefaults = function(optionKey, profileTable, profileKey)
+    return DF.table.getfrompath(MY_DEFAULT_PROFILE.plate_config[currentSubTablePath], profileKey)
+end
+
+editor:RegisterObject(unitName, "Unit Name", "UNITNAME", profile, subPath, unitNameMap, unitNameExtras, onChanged, options, refFrame, unitNameDefaults)
+```
+
+A `nil` result means the option has no default. The function is called inside `xpcall`; an error counts as no default.
+
+Not the attribute `default` field: Plater fills that with the CURRENT profile value, so it cannot mean "the value to reset to".
+
+### Options without a default
+
+| `show_disabled_reset_buttons` | Row with a default | Row without a default |
+|---|---|---|
+| `true` (default) | enabled button | button shown, disabled: whole button at alpha 0.3, desaturated icon |
+| `false` | enabled button | no button |
+
+The argument is optional; a registration without it behaves as if no option has a default.
+
+### What a click does
+
+`editor:ResetOptionToDefault(optionRow)` calls the row's own `set()` with the default, so it goes through the same path as a user edit: the profile is written, the 8th-arg callback and the setter run, and an undo entry is pushed (Ctrl+Z brings the old value back). That entry gets a coalesce key of its own (`<id>:<key>:reset`), so it is never merged with an edit of the same option made just before or after: edit 10 → 20, reset → 5, Ctrl+Z gives 20, Ctrl+Z again gives 10.
+
+A reset button is enabled only while its option has a default, its widget is enabled, AND the value in the profile is not the default already. "Already the default" tolerates float error: numbers within `0.00001` of the default count as equal (a `1` read back as `0.99999999`), colors are compared channel by channel after `ParseColors` (so a default in any color format matches, a missing alpha counts as 1), and other tables are compared key by key with the same tolerance. The value is read from the profile, not from the row's `get()`, which keeps the value of when the menu was built; the mover refreshes the states on each drag tick, since it moves the offset sliders without their callback.
+
+A reset button is also disabled while its widget is disabled. It follows the widget when `enable_if`, `disableif` or a `children_follow_enabled` toggle disables it: the states are re-read after every menu build, after every value change in the menu, and in `RefreshDisabledOptions`. `ResetOptionToDefault` also refuses a disabled widget, so a direct call cannot write a disabled option either. A consumer that disables menu widgets some other way should call `editor:RefreshRowButtonStates()` afterwards. Colors are passed through `ParseColors`, so any color format works as a default. Then the menu is rebuilt (`Refresh`), because the widgets show the values read at build time; the scroll position is kept.
+
+### Layout
+
+The same as any row button (see "Row buttons — Layout"): a square as tall as the editor's dropdowns (`dropdown_template.height`, or 18), first on the right side. While every row shows one (the default `show_disabled_reset_buttons = true`), every widget is `buttonSize + 2` narrower.
+
+### Turning them on or off at runtime
+
+```lua
+editor:SetOption("show_reset_buttons", true)
+editor:Refresh()
+```
+
+The row highlights are resized on every build, so the narrower and wider layouts can be swapped freely.
+
+---
+
 ## Mover (drag-to-position)
 
 When the user clicks any non-interactive part of the active widget, they can drag it to reposition. Mechanics:
@@ -509,6 +655,26 @@ When the user clicks any non-interactive part of the active widget, they can dra
 Plater's nameplate sub-widgets (Texture, FontString) have no clickable children. Making the mover the full size of the widget means *clicking anywhere on the widget* drags it. The audit's earlier reading suggested replacing this with a 16×16 grab handle for the sake of preserving child-click access. This was reverted because it broke the user's drag-anywhere expectation; the dual-anchor full-coverage approach is correct for this consumer.
 
 If you ever register an object that has interactive children inside, you'd want to either set `can_move = false` for that registration (no mover) or accept that the mover intercepts those child clicks while editing.
+
+---
+
+## Resize grips
+
+Opt-in per registration with `can_resize = true` on the 9th argument of `RegisterObject`. Off by default.
+
+- Eight small grips (`editor.ResizeGrips`, created once by `CreateResizeGrips`) sit on the object's corners and sides, on the over-the-top frame at frame level 12, above the anchor points and the mover. Grabbing a grip resizes; grabbing anywhere else still moves.
+- **Look.** A corner is a thin 90 degree bracket, a side is a short line along the edge, white with a dark outline, yellow under the mouse. The lines sit just outside the object so a small icon stays visible; the grabbable area reaches a few pixels inside it. While grips are shown, the selection corners and the mover's center dot are hidden, the brackets take their place.
+- **What a grip drives.** The grips do not call `SetWidth` / `SetSize` themselves. While building the menu, `PrepareObjectForEditing` keeps the `applyValue` of every `range` option keyed `width`, `height` or `size` (built-in or from `extraOptions`). The drag calls those, so the profile write, the onEditCallback, the setter fan-out across members, and the slider limits are the same as a slider edit. To save the drag somewhere else, point the key with `profileKeyMap` (e.g. `{width = "bar_width"}`).
+- **Which grips show.** Texture / Frame: side grips need the matching `width` or `height` option, corner grips need both. FontString: all eight grips when it has a `size` option. No grips when the object has more than one point (its size comes from those points), or none of the keys resolve in the profile.
+- **Shift keeps the proportions.** Holding Shift while dragging a corner of a Texture / Frame keeps the width-to-height ratio the object had when the grip was grabbed (Photoshop's Shift). The axis the cursor pulled further sets the scale; the min / max of both options are applied to the shared scale so hitting one limit does not bend the shape. Shift can be pressed or let go mid-drag. Side grips ignore it.
+- **Font size.** Grows by the ratio the text would have to grow to reach the cursor: width ratio for side grips, height ratio for top / bottom, the average of both for corners. Rounded to whole numbers unless the option has `usedecimals`.
+- **The opposite edge stays put.** An object anchored by its center would otherwise grow on both sides. After each size change the editor measures where the edge opposite the grip moved (the center, on an axis the grip does not pull) and shifts `anchorSettings.x/y` by the difference. Needs the `anchor` option; without it the object simply grows from its anchor point.
+- **Undo.** `StopObjectResize` pushes one entry per drag (`AddResizeUndoState`) holding the sizes and the anchor offsets. Its `coalesceKey` is `<objectId>:resize:<count>`, so two resizes in a row are two undo steps. A click without a drag records nothing.
+- The drag ends on mouse up, when the left button is found released, or when the grips are hidden (`HideResizeGrips`, called by `PrepareObjectForEditing`, `ClearEditing` and `OnHide`); in every case the undo step is recorded.
+
+```lua
+editor:RegisterObject(icon, "Icon", "ICON", profile, "icon", {}, nil, onChanged, {can_resize = true}, parentFrame)
+```
 
 ---
 
@@ -544,6 +710,7 @@ A slider drag fires `set()` 100 times between mouse-down and mouse-up. Without c
 `coalesceKey` shape:
 - Slider/dropdown/etc.: `<objectId>:<option.key>` (e.g. `"UNITNAME:size"`)
 - Mover: `<objectId>:mover`
+- Resize grip: `<objectId>:resize:<count>` (never coalesces, one entry per drag)
 
 Continuous edits to the same key on the same object coalesce. Switching widgets or switching keys breaks the coalesce chain.
 
@@ -587,6 +754,12 @@ There are two ways to select a widget for editing:
 2. **Click the live widget itself in the preview area.** Each member of the registration gets its own invisible `selectButton`, parented to that member's parent, sized to cover the member (`SetAllPoints(member)`), with frame level set to `widgetLevel + 1` so it sits on top. Its `OnClick` calls `EditObject(registration, clickedMember)`. For single-widget registrations there is exactly one such button — same as before.
 
 Both paths go through the same `EditObject`. Mutually compatible. `EditObject` writes `activeMemberIndex` back onto the registration so subsequent left-list clicks land on the same member.
+
+**Alt + click reaches widgets that are behind.** A plain click always selects the top widget at that spot. Holding Alt while clicking (on a `selectButton` or on the mover of the selected widget) calls `SelectObjectBehind`: it gathers every shown `selectButton` under the mouse cursor whose widget is also shown, sorts them top to bottom by the widget's own stacking (frame strata, frame level, then draw layer and sublevel for textures and fontstrings, which take strata and level from their parent frame, then registration order), and selects the one right below the selected widget. Each further alt + click goes one step deeper and wraps back to the top after the last one. When the selected widget is not under the cursor, it steps from the clicked widget instead. An alt + click on the mover never starts a drag.
+
+**The list follows the selection.** Every `EditObject` ends with `objectSelector:ScrollToEditingObject()`, which scrolls the left-panel list (only when needed) so the row of the widget being edited is in view. This matters most after an alt + click, where the selected widget can be hidden behind others.
+
+**A click in the preview shows the widget's name.** After a click (plain or alt) on a widget in the preview, `ShowSelectedNameTag` puts a small box right above the widget with its registration `label`: black background at 0.834 alpha, orange text at font size 9, sized to fit the text. It lives on the over-the-top frame and is anchored to the widget, so it follows drags. `EditObject` hides it when the selection moves to another widget, so selecting from the left list does not show it; a refresh or undo/redo of the same widget keeps it. Closing the editor hides it.
 
 The frame-level math used to be `editor:GetFrameLevel() + #registeredObjects` — that mixed levels from two parent trees (the editor and the widget's parent) and only worked by coincidence. Now it's `widgetLevel + 1` (or `widgetParentLevel + 1` for Region children that lack their own frame level).
 
@@ -798,8 +971,16 @@ editor:SetPoint("TOPLEFT", tabBodyFrame, "TOPLEFT", 10, TAB_TOP_OFFSET)
 | `AddToUndoHistory(state)` | Push a custom undo state (with coalescing). |
 | `AddMoverUndoState(registered, anchorTable, oldX, oldY, newX, newY)` | Push a mover-style undo state (used by the mover's OnMouseUp internally; expose if you build custom drag logic). |
 | `RefreshUndoButtons()` | Re-evaluate toolbar button enable/disable. |
+| `AddRowButton(rowButton)` | Add a button to every value row (replaces the one with the same id). See "Row buttons". |
+| `RemoveRowButton(id)` | Remove a button added with `AddRowButton`. |
+| `ResetOptionToDefault(optionRow)` | Put one option back to its default through its `set()` (undoable), then rebuild the menu. Called by the reset buttons. |
+| `RefreshRowButtonStates()` | Re-read which row buttons are enabled (`isenabled`, or the widget's state). Called automatically after builds, value changes and `RefreshDisabledOptions`. |
+| `LayoutRowButtons(optionRows, widgetWidth)` | Place / hide the row buttons after a menu build (called automatically). |
+| `GetRowButtonSize()` | Width and height of a row button without a size of its own: the dropdown template height, or 18. |
+| `GetRowButtonsSpace(rowButtons, side)` | Room the buttons of one side take, gaps included. |
 | `StartObjectMovement(anchorSettings)` / `StopObjectMovement()` | Mover lifecycle (called automatically). |
 | `ShowSelectedTextures(object)` / `HideSelectedTextures()` | Four corner highlights. |
+| `ShowSelectedNameTag(object, name)` / `HideSelectedNameTag()` | Name box above a widget clicked in the preview. |
 | `SetSelectedBackgroundColor(r, g, b, a)` | Recolor the translucent fill drawn under the currently-edited widget (`ObjectBackgroundTexture`). Defaults to magenta `(1, 0, 1, 0.25)`. Pass values in `[0, 1]`. Effect is immediate — no `Refresh` needed. Useful when magenta clashes with the consumer's preview palette. |
 | `GetCanvasScrollBox()` / `GetObjectSelector()` / `GetOptionsFrame()` / `GetOverTheTopFrame()` / `GetMoverObject()` | Internal frame accessors — useful if you need to overlay custom UI. |
 
@@ -907,6 +1088,8 @@ When generating code that uses this editor, check the following:
 11. **`option.setter` is nil-guarded; the 8th-arg callback fires before the setter.** Order on every edit is: profile-mutation → 8th-arg callback (1278) → `option.setter` (1293 for anchor keys, 1302 otherwise) → mover refresh (anchor branch only). Both `option.setter` call sites are wrapped `if (option.setter) then ... end`, so `extraOptions` entries may omit `setter` and rely on the callback for visual updates — *except* for the `"anchor"` key, where the editor zeros `.x`/`.y` between callback and setter (see Pitfalls → "Anchor edits and the setter"). Mental model: setter = "apply this value to this widget" (per-attribute, fine-grained, `(widget, value)`); callback = "something changed, react globally" (per-registration, coarse, `(object, key, value, profileTable, profileKey)`). For anchor keys the setter receives the parent anchor table, not the scalar — so `SetAnchor` can read `.side/.x/.y` together. Built-in setters for `Texture`/`FontString`/`Frame`/`Button`/`StatusBar` ship inside `editor.lua` and you do not supply or omit those; the nil-guard only matters for consumer-supplied `extraOptions`.
 
 12. **Don't put expensive work in the callback — it fires on construction too.** `BuildMenuVolatile` fires each widget's `set()` once at construction time with the current value, which routes through `applyValue` → callback. So on every `EditObject` call, your callback fires N times (one per widget) with no-op values. The `snapshotsEqual` guard prevents undo-stack pollution, but it does NOT prevent the callback from running. Idempotency and cheapness both required.
+
+13. **"Row button" means the Row buttons feature.** A request like "add a row button to the option X that does Y" is answered with `editor:AddRowButton` or an option's `buttons` list; see "Row buttons — Turning a request into code". Don't build a separate button by hand next to the widget.
 
 ---
 

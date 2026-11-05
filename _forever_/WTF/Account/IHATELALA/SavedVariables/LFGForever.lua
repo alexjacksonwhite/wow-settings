@@ -1,0 +1,63 @@
+
+LFGForeverDB = {
+["showAllLevelRanges"] = false,
+["showActivityLevelRanges"] = true,
+["askToJoinAutoWhisper"] = true,
+["markGuildmates"] = true,
+["markFriends"] = true,
+["whisperLogSize"] = 200,
+["playerSortOrder"] = "newest",
+["showMinimapButton"] = true,
+["inviteAutoWhisper"] = true,
+["filters"] = {
+["playstyles"] = {
+["FunRelaxed"] = true,
+["Expert"] = true,
+["FunSerious"] = true,
+["Learning"] = true,
+},
+["playerRoles"] = {
+["tank"] = true,
+["dps"] = true,
+["healer"] = true,
+},
+["groupExcludedClasses"] = {
+["HUNTER"] = false,
+["WARRIOR"] = false,
+["ROGUE"] = false,
+["MAGE"] = false,
+["PRIEST"] = false,
+["WARLOCK"] = false,
+["DRUID"] = false,
+["SHAMAN"] = false,
+["PALADIN"] = false,
+},
+["playerClasses"] = {
+["HUNTER"] = true,
+["WARRIOR"] = true,
+["ROGUE"] = true,
+["MAGE"] = true,
+["PRIEST"] = true,
+["WARLOCK"] = true,
+["DRUID"] = true,
+["SHAMAN"] = true,
+["PALADIN"] = true,
+},
+["groupFilters"] = {
+["tankAvailable"] = false,
+["hasTank"] = false,
+["hasHealer"] = false,
+["healerAvailable"] = false,
+["damageAvailable"] = false,
+},
+["languages"] = {
+["enUS"] = true,
+["ptBR"] = true,
+["esMX"] = true,
+},
+["playerLevels"] = {
+["min"] = 0,
+["max"] = 0,
+},
+},
+}

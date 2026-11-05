@@ -19,16 +19,39 @@ function Currency.GetMoney()
 	return GetMoney()
 end
 
+---Gets the max player money.
+---@return number
+function Currency.GetMaxMoney()
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		return MAXIMUM_BID_PRICE
+	elseif LibTSMWoW.IsMistsClassic() then
+		return 9999999999
+	else
+		return 2147483647
+	end
+end
+
 ---Gets info on a currency.
----@param currencyString string The currency string
+---@param id number The currency ID
 ---@return string? name
 ---@return number? texture
----@return quantity? itemLevel
-function Currency.GetInfo(currencyString)
-	local id = strmatch(currencyString, "currency:(%d+)")
-	if not id then
-		return nil, nil, nil
+---@return number? quantity
+---@return number? maxQuantity
+function Currency.GetInfo(id)
+	local info = C_CurrencyInfo.GetCurrencyInfo(id) --[[@as CurrencyInfo?]]
+	if not info then
+		return nil, nil, nil, nil
 	end
-	local info = C_CurrencyInfo.GetCurrencyInfo(id)
-	return info.name, info.iconFileID, info.quantity
+	return info.name, info.iconFileID, info.quantity, info.maxQuantity
+end
+
+---Gets how often a currency recharges.
+---@param id number The currency ID
+---@return number? seconds
+function Currency.GetRechargeDuration(id)
+	local info = C_CurrencyInfo.GetCurrencyInfo(id) --[[@as CurrencyInfo?]]
+	if not info or info.rechargingCycleDurationMS <= 0 then
+		return nil
+	end
+	return info.rechargingCycleDurationMS / 1000
 end

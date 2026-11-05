@@ -1,27 +1,24 @@
--- ☠ Companion addon: `...` yields THIS addon's private table, not the
--- parent's, so every DF.* read here would be nil. Take the parent's table
--- from the global it publishes at DandersFrames/Core.lua:9 (`_G[addonName]
--- = DF`). NOT from ## AllowAddOnTableAccess -- that directive governs
--- access to an addon's PRIVATE table and has nothing to do with the global
--- name; deleting Core.lua:9 as "redundant" would nil DF in every file here.
--- Resident consumers (selective import/export in Core/Profile.lua) load this
--- addon on demand before touching the tables below.
+
+
+
+
+
+
+
+
 local DF = DandersFrames
 
--- ============================================================
--- EXPORT/IMPORT CATEGORY DEFINITIONS
--- ============================================================
--- Each setting from PartyDefaults/RaidDefaults is assigned to a category
--- for selective import/export
+
+
+
+
+
 
 DF.ExportCategories = {
-    -- Frame positions on screen
+
     position = {
-        -- (Removed) "anchorPoint" -- gone from the defaults too. It was never read,
-        -- so exporting it only carried a dead value between profiles.
         "anchorX",
         "anchorY",
-        "hideDragOverlay",
         "permanentMover",
         "permanentMoverActionLeft",
         "permanentMoverActionRight",
@@ -38,22 +35,27 @@ DF.ExportCategories = {
         "permanentMoverPullTimerDuration",
         "permanentMoverShowOnHover",
         "permanentMoverWidth",
+
+
+
+
+        "position",
         "raidAnchorX",
         "raidAnchorY",
         "raidEnabled",
         "raidLocked",
     },
-    -- Size, spacing, growth, sorting
+
     layout = {
         "frameHeight",
         "framePadding",
         "frameScale",
         "frameSpacing",
         "frameWidth",
-        "gridSize",
         "growDirection",
         "growthAnchor",
         "hideDefaultPlayerFrame",
+        "hideDefaultPlayerFrameRaidOnly",
         "hidePlayerFrame",
         "locked",
         "pixelPerfect",
@@ -83,7 +85,6 @@ DF.ExportCategories = {
         "restedIndicatorOffsetX",
         "restedIndicatorOffsetY",
         "restedIndicatorSize",
-        "snapToGrid",
         "soloMode",
         "sortAlphabetical",
         "sortByClass",
@@ -95,7 +96,7 @@ DF.ExportCategories = {
         "testFrameCount",
         "useFrameSort",
     },
-    -- Health, power, absorb and heal-prediction bars
+
     bars = {
         "absorbBarAnchor",
         "absorbBarAttachedClampMode",
@@ -165,13 +166,13 @@ DF.ExportCategories = {
         "healthColorMedium",
         "healthColorMediumUseClass",
         "healthColorMediumWeight",
-        -- ⚠ THE STOP LIST AND THE LEGACY STAGES BOTH TRAVEL, on purpose. The stops are
-        -- what the renderer reads; the Low/Medium/High + Weight keys above are what an
-        -- older build reads, and what DF:MigrateHealthColorStops converts from. Export
-        -- only the stops and a profile sent to someone on the previous build loses its
-        -- gradient entirely; export only the stages and the receiving build's migration
-        -- would rebuild the list from them, silently discarding any stop the sender had
-        -- added beyond the original three.
+
+
+
+
+
+
+
         "healthColorStops",
         "healthColorMode",
         "healthOrientation",
@@ -187,7 +188,7 @@ DF.ExportCategories = {
         "missingHealthColorMedium",
         "missingHealthColorMediumUseClass",
         "missingHealthColorMediumWeight",
-        "missingHealthColorStops",   -- see the healthColorStops note above
+        "missingHealthColorStops",
         "missingHealthColorMode",
         "missingHealthGradientAlpha",
         "missingHealthTexture",
@@ -240,7 +241,7 @@ DF.ExportCategories = {
         "showPowerBar",
         "smoothBars",
     },
-    -- Buff/debuff icons, filters (blacklist travels with this category)
+
     auras = {
         "buffAlpha",
         "buffAnchor",
@@ -293,7 +294,7 @@ DF.ExportCategories = {
         "buffOffsetY",
         "buffPaddingX",
         "buffPaddingY",
-        -- Pandemic (refresh-window cue, 12.1 PTR 8)
+
         "buffPandemicBorderBlendMode",
         "buffPandemicBorderColor",
         "buffPandemicBorderGradientDirection",
@@ -329,6 +330,17 @@ DF.ExportCategories = {
         "buffStackScale",
         "buffStackX",
         "buffStackY",
+
+        "buffCasterName",
+        "buffCasterRealm",
+        "buffCasterClassColor",
+        "buffCasterAnchor",
+        "buffCasterColor",
+        "buffCasterFont",
+        "buffCasterOutline",
+        "buffCasterScale",
+        "buffCasterX",
+        "buffCasterY",
         "buffWrap",
         "debuffAlpha",
         "debuffAnchor",
@@ -380,6 +392,7 @@ DF.ExportCategories = {
         "debuffDurationFormat",
         "debuffDurationColor",
         "debuffStackColor",
+        "debuffCasterColor",
         "debuffDurationHideAboveEnabled",
         "debuffDurationHideAboveThreshold",
         "debuffDurationHideOnPermanent",
@@ -394,7 +407,33 @@ DF.ExportCategories = {
         "debuffFilterPriority",
         "debuffFilterRaid",
         "debuffFilterRole",
+        "debuffFilterBleed",
+        "debuffFilterCurse",
+        "debuffFilterDisease",
+        "debuffFilterImportant",
+        "debuffFilterMagic",
+        "debuffFilterMine",
+        "debuffFilterPlayer",
+        "debuffFilterPoison",
+        "debuffFilterRaidInCombat",
         "debuffGrowth",
+        "debuffHideBoss",
+        "debuffHideBleed",
+        "debuffHideCurse",
+        "debuffHideDisease",
+        "debuffHideImportant",
+        "debuffHideMagic",
+        "debuffHideMine",
+        "debuffHidePoison",
+        "debuffHideRaidInCombat",
+        "debuffHideCrowdControl",
+        "debuffHideDispellable",
+        "debuffHideNonPlayer",
+        "debuffHidePermanent",
+        "debuffHidePlayer",
+        "debuffHidePriority",
+        "debuffHideRaid",
+        "debuffHideRole",
         "debuffHideSwipe",
         "debuffImportantBadge",
         "debuffImportantBadgeColor",
@@ -409,6 +448,8 @@ DF.ExportCategories = {
         "debuffMaxDurationEnabled",
         "debuffMaxDurationKeepImportant",
         "debuffMaxDurationMinutes",
+        "debuffMaxDurationSeconds",
+        "debuffMaxDurationUnit",
         "debuffOffsetX",
         "debuffOffsetY",
         "debuffPaddingX",
@@ -423,6 +464,17 @@ DF.ExportCategories = {
         "debuffStackScale",
         "debuffStackX",
         "debuffStackY",
+
+
+        "debuffCasterName",
+        "debuffCasterRealm",
+        "debuffCasterClassColor",
+        "debuffCasterAnchor",
+        "debuffCasterFont",
+        "debuffCasterOutline",
+        "debuffCasterScale",
+        "debuffCasterX",
+        "debuffCasterY",
         "debuffWrap",
         "defensiveFilterSelection",
         "directBuffOnlyMine",
@@ -439,7 +491,7 @@ DF.ExportCategories = {
         "showBuffs",
         "showDebuffs",
     },
-    -- Dispel overlay
+
     dispel = {
         "dispelAnimate",
         "dispelBorderAlpha",
@@ -458,13 +510,19 @@ DF.ExportCategories = {
         "dispelIconOffsetY",
         "dispelIconPosition",
         "dispelIconSize",
+        "dispelIconMax",
         "dispelOverlayDispelType",
+        "dispelOverlayHideMagic",
+        "dispelOverlayHideCurse",
+        "dispelOverlayHidePoison",
+        "dispelOverlayHideDisease",
+        "dispelOverlayHideBleed",
         "dispelOverlayEnabled",
         "dispelShowBorder",
         "dispelShowGradient",
         "dispelShowIcon",
     },
-    -- Missing raid-buff indicator
+
     missingBuffs = {
         "missingBuffCheckAttackPower",
         "missingBuffCheckBronze",
@@ -514,16 +572,16 @@ DF.ExportCategories = {
         "missingBuffIconX",
         "missingBuffIconY",
     },
-    -- Defensive bar + external defensive icon
+
     defensives = {
         "defensiveBarGrowth",
         "defensiveBarMax",
         "defensiveBarSpacing",
         "defensiveBarWrap",
-        -- defensiveBarX / defensiveBarY removed: no such settings exist (only
-        -- Growth/Max/Spacing/Wrap do). Harmless at runtime because
-        -- ExtractCategorySettings nil-guards, but they made /df debug exportaudit
-        -- report two phantoms, so the audit never came back clean.
+
+
+
+
         "defensiveDurationBarBGColor",
         "defensiveDurationBarColor",
         "defensiveDurationBarEnabled",
@@ -583,10 +641,10 @@ DF.ExportCategories = {
         "defensiveIconShowBorder",
         "defensiveIconShowDuration",
         "defensiveIconSize",
-        -- ☠ This list is EXPLICIT, not prefix-matched — a new key that is not named here
-        -- silently fails to travel with an exported profile. No Font/Color entries: those
-        -- two keys deliberately have no defaults (see Core/Config.lua), but they are still
-        -- listed so a user who sets one keeps it.
+
+
+
+
         "defensiveIconStackAnchor",
         "defensiveIconStackColor",
         "defensiveIconStackFont",
@@ -598,12 +656,12 @@ DF.ExportCategories = {
         "defensiveIconY",
         "defensiveSortOrder",
     },
-    -- Targeted spells (incl. personal)
-    -- ⚰ DEPRECATED-TARGETED-SPELLS — ⚠ this category is MIXED: the
-    -- personalTargetedSpell* keys are live and stay, the targetedSpell* ones go
-    -- with the on-frame feature. Do not delete the category wholesale; the
-    -- personal display would silently stop exporting. See the block comment at
-    -- the top of Features\TargetedSpells.lua.
+
+
+
+
+
+
     targetedSpells = {
         "personalTargetedSpellAlpha",
         "personalTargetedSpellBorderAnimationColor",
@@ -693,8 +751,12 @@ DF.ExportCategories = {
         "personalTargetedSpellSpacing",
         "personalTargetedSpellX",
         "personalTargetedSpellY",
+
+
+
+        "personalTargetedPosition",
     },
-    -- Targeted List page
+
     targetedList = {
         "targetedListBackgroundAlpha",
         "targetedListBorderBlendMode",
@@ -775,8 +837,9 @@ DF.ExportCategories = {
         "targetedListX",
         "targetedListY",
         "targetedListZoomIcon",
+        "targetedListPosition",
     },
-    -- Legacy name/status/health text & fonts
+
     text = {
         "fontShadowColor",
         "fontShadowOffsetX",
@@ -822,12 +885,12 @@ DF.ExportCategories = {
         "statusTextX",
         "statusTextY",
     },
-    -- Text Designer (preset library travels with this category)
+
     textDesigner = {
         "textDesigner",
         "textDesignerPreset",
     },
-    -- Status icons (role, leader, raid target, AFK, ...)
+
     icons = {
         "afkIconAlpha",
         "afkIconAnchor",
@@ -975,7 +1038,7 @@ DF.ExportCategories = {
         "vehicleIconX",
         "vehicleIconY",
     },
-    -- Everything else (highlights, tooltips, range, misc)
+
     other = {
         "aggroColorHighThreat",
         "aggroColorHighestThreat",
@@ -988,8 +1051,8 @@ DF.ExportCategories = {
         "aggroHighlightThickness",
         "aggroOnlyTanking",
         "aggroUseCustomColors",
-        -- colorPickerGlobalOverride / colorPickerOverride are account-wide now, so
-        -- they are no longer part of a profile and don't travel with an export.
+
+
         "fadeDeadBackground",
         "fadeDeadBackgroundColor",
         "fadeDeadFrames",
@@ -999,6 +1062,9 @@ DF.ExportCategories = {
         "fadeDeadPowerBar",
         "fadeDeadStatusText",
         "fadeDeadUseCustomColor",
+        "fadeUnhealableAlpha",
+        "fadeUnhealableColor",
+        "fadeUnhealableEnabled",
         "frameBorderBlendMode",
         "frameBorderColor",
         "frameBorderColorSource",
@@ -1021,6 +1087,7 @@ DF.ExportCategories = {
         "frameFadeAlpha",
         "frameFadeAlphaInCombat",
         "frameFadeAlphaOutOfCombat",
+        "frameFadeEnabled",
         "frameFadeHoverScope",
         "frameFadeInstanceUsesCombat",
         "frameFadeHoverUsesCombat",
@@ -1178,34 +1245,48 @@ DF.ExportCategories = {
         "tooltipFrameY",
         "tooltipResurrectionEnabled",
     },
-    -- Pinned frame sets
+
     pinnedFrames = {
         "pinnedFrames",
-        "pinnedHideMover",
-        "pinnedSnapToGrid",
     },
-    -- Aura Designer config (preset library travels with this category)
-    -- ☠ auraDesignerEnabled MUST travel with it. The enable moved off the preset and
-    -- onto the MODE, so the preset's own `enabled` no longer decides anything -- an
-    -- Aura Designer export that carries the config and the preset but not the mode
-    -- enable lands with the whole designer switched off on the importing profile,
-    -- looking like the import failed. It has no Config default (deliberately lazy --
-    -- see DF:IsAuraDesignerEnabledForMode), so it also needs the
-    -- EXPORT_KEYS_WITHOUT_DEFAULTS entry below or the audit reports it as a phantom.
+
+
+
+
+
+
     auraDesigner = {
         "auraDesigner",
         "auraDesignerPreset",
         "auraDesignerEnabled",
     },
-    -- Auto layouts (pulls both preset libraries)
+
     autoLayout = {
         "raidAutoProfiles",
     },
 }
 
--- ===========================================
--- CATEGORY DISPLAY INFO
--- ===========================================
+
+
+
+
+
+do
+    local bars = DF.ExportCategories.bars
+    for _, prefix in ipairs(DF.TEXTURE_LAYER_BARS or {}) do
+        bars[#bars + 1] = prefix .. "TextureLayersEnabled"
+        bars[#bars + 1] = prefix .. "TextureLook"
+        bars[#bars + 1] = prefix .. "TileMode"
+        bars[#bars + 1] = prefix .. "TileSize"
+        bars[#bars + 1] = prefix .. "TileMirror"
+        for _, n in ipairs(DF.TEXTURE_LAYER_EXTRA or {}) do
+            for _, suffix in ipairs({ "Enabled", "Texture", "Color", "BlendMode", "TileMode", "TileSize", "TileMirror" }) do
+                bars[#bars + 1] = prefix .. "Layer" .. n .. suffix
+            end
+        end
+    end
+end
+
 DF.ExportCategoryInfo = {
     position = {
         name = "Position",
@@ -1287,19 +1368,19 @@ DF.ExportCategoryInfo = {
         description = "Raid size auto-layout profiles",
         order = 18,
     },
-    -- ☠ NO ENTRY IN DF.ExportCategories, DELIBERATELY. The four colour tables live at
-    -- the PROFILE ROOT (classColors / powerColors / roleColors / dispelColors), not in
-    -- the party/raid mode tables, so there are no mode keys to list -- and
-    -- ExtractCategorySettings walks pairs(DF.ExportCategories), so a category absent
-    -- from that table is simply never visited. The payload is attached by hand in
-    -- DF:ExportProfile's selective branch, the same way raidAutoProfiles, auraBlacklist
-    -- and linkedSections are.
-    --
-    -- This category exists because the selective export could not carry colours AT ALL:
-    -- the full-export branch copied all four, the selective branch had no equivalent,
-    -- and no checkbox could request them. Ticking all sixteen boxes still shipped none
-    -- of them, so a shared profile arrived with stock class, power, role and dispel
-    -- colours and the recipient's frames visibly did not match.
+
+
+
+
+
+
+
+
+
+
+
+
+
     colors = {
         name = "Colors",
         description = "Class, power, role and dispel colours",
@@ -1307,17 +1388,15 @@ DF.ExportCategoryInfo = {
     },
 }
 
--- (DF.ExportPresets removed: it was defined here and referenced nowhere. The export
--- page's quick-picks are declared inline at GUI/Pages/Modules.lua, and drifted out of
--- sync with this table long ago -- two sources for one list, one of them unread.)
-
--- ===========================================
--- HELPER FUNCTIONS
--- ===========================================
 
 
 
--- Extract settings for specific categories from a profile
+
+
+
+
+
+
 function DF:ExtractCategorySettings(profile, categories, frameType)
     local result = {}
     local categorySet = {}
@@ -1338,33 +1417,33 @@ function DF:ExtractCategorySettings(profile, categories, frameType)
     return result
 end
 
--- Pre-4.6.1 export strings used bundled categories: "icons" also carried the
--- Targeted Spells, Defensives, Missing Buffs and Dispel families, "auras"
--- carried Boss Debuffs, and "text" carried the Text Designer. Selecting one of
--- those names on import must keep meaning what it meant when the string was
--- created, so each old name expands to the categories its keys were re-filed
--- under. The expansion only runs for PRE-SPLIT strings: a string whose stored
--- category list names any post-split category was exported with the new lists,
--- and expanding those would override a deliberately deselected sub-category
--- (the payload carries its keys). Detection: post-split strings that select a
--- parent without its carve-outs have nothing to expand anyway (their payload
--- was trimmed by the new lists), so the stored-name check is the only case
--- that needs the gate.
+
+
+
+
+
+
+
+
+
+
+
+
 local LEGACY_CATEGORY_EXPANSION = {
     icons = { "targetedSpells", "defensives", "missingBuffs", "dispel" },
     text  = { "textDesigner" },
 }
 
--- Category names that only exist post-split: any of these in a string's
--- STORED category list marks it as exported with the new lists.
+
+
 local POST_SPLIT_CATEGORIES = {
     bossDebuffs = true, dispel = true, missingBuffs = true, defensives = true,
     myBuffs = true, targetedSpells = true, targetedList = true, textDesigner = true,
 }
 
--- Merge imported settings into profile for specific categories.
--- exportedCategories = the category list STORED IN THE STRING (not the user's
--- selection) — used only to decide whether the legacy expansion applies.
+
+
+
 function DF:MergeCategorySettings(profile, imported, categories, exportedCategories)
     local isLegacyString = true
     if exportedCategories then
@@ -1397,21 +1476,21 @@ function DF:MergeCategorySettings(profile, imported, categories, exportedCategor
         end
     end
 
-    -- ☠ A PRE-STOPS GRADIENT MUST BECOME STOPS *HERE*, OR IT NEVER DOES. This merge
-    -- copies only keys the payload carries, so an export from before the stop list
-    -- brings legacy Low/Medium/High stages and no <prefix>Stops -- and the profile's
-    -- own stop list survives the merge and shadows them: the renderer resolves the
-    -- list first, so the import "works" and the gradient never changes. Permanently,
-    -- because DF:MigrateHealthColorStops is presence-gated on the very list that is
-    -- still there. Same import class MigrateOORTextAlpha documents for the v4
-    -- oorNameTextAlpha payload. Full imports don't need this: they replace the whole
-    -- mode table, the stop list vanishes with it, and the renderer's legacy fallback
-    -- covers until the next login converts.
-    --
-    -- ⚠ Gate on `copied`, not on the payload: the payload can carry stage keys whose
-    -- category the user UNTICKED, and rebuilding then would overwrite the profile's
-    -- edited stop list from its own stale legacy stages (the editor updates only the
-    -- list, so the stages rot the moment a stop is touched).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     for _, prefix in ipairs({ "healthColor", "missingHealthColor" }) do
         if not copied[prefix .. "Stops"] then
             local stageApplied = false
@@ -1423,67 +1502,72 @@ function DF:MergeCategorySettings(profile, imported, categories, exportedCategor
                 end
             end
             if stageApplied and DF.LegacyStopsFor then
-                -- From the MERGED table, not the payload: a partial payload merges
-                -- into the profile's remaining stages, and that mix is what a
-                -- pre-stops build would have rendered after this import.
+
+
+
                 local pts = DF:LegacyStopsFor(profile, prefix)
                 if pts then profile[prefix .. "Stops"] = pts end
             end
         end
     end
+
+
+
+
+
+
+
+
+    if not copied.position and (copied.anchorX or copied.anchorY
+        or copied.raidAnchorX or copied.raidAnchorY) then
+        profile.position = nil
+    end
+
+    if not copied.personalTargetedPosition and (copied.personalTargetedSpellX or copied.personalTargetedSpellY) then
+        profile.personalTargetedPosition = nil
+    end
+    if not copied.targetedListPosition and (copied.targetedListX or copied.targetedListY) then
+        profile.targetedListPosition = nil
+    end
 end
 
--- ============================================================
--- EXPORT COMPLETENESS AUDIT (drift guard)
--- ============================================================
--- The category lists above are hand-maintained and historically drifted
--- against Config defaults: pre-4.6.1, 188 live settings (the whole Targeted
--- List page, the buff/debuff border families, permanent movers, My Buff
--- Indicators, ...) were in no category, so selective export silently dropped
--- them. `/df debug exportaudit` recomputes that drift on demand: every Party/Raid
--- default key must be either assigned to a category or EXPLICITLY declared
--- local-only below. Run it whenever defaults or categories change.
 
--- Keys that deliberately do NOT travel in exports (machine/window state and
--- internal escape hatches, not profile content). Underscore-prefixed
--- migration flags are excluded by rule and don't need listing.
+
+
+
+
+
+
+
+
+
+
+
+
+
 DF.ExportLocalOnly = {
-    minimapIcon = true,                                 -- minimap button state
-    useSecureHeaders = true,                            -- internal escape hatch (no GUI)
+    minimapIcon = true,
+    useSecureHeaders = true,
 
-    -- (Removed) five dead-legacy declarations: frameBorderAlpha, auraSourceMode,
-    -- defensiveIconShowSwipe, highlightFrames, resurrectionIconHideInCombat. They
-    -- hedged against cleanup PRs that had not landed yet — "still present in Config
-    -- defaults on this branch but no longer read anywhere". Those PRs have landed:
-    -- none of the five is a Config key any more, and only frameBorderAlpha still
-    -- exists as a name anywhere (as a signature FIELD derived from
-    -- frameBorderColor.a in Frames/Bars.lua — an unrelated symbol). With no default
-    -- to suppress, the entries suppressed nothing.
 }
 
--- Keys that legitimately appear in category lists WITHOUT a Config default
--- (GUI-write-only keys where nil is meaningful — plus top-level/legacy
--- carriers). roleBorderColor* left this set with the profile-root roleColors
--- move (the legacy per-mode keys no longer export; roleColors rides the
--- full-export payload like classColors).
+
+
 local EXPORT_KEYS_WITHOUT_DEFAULTS = {
     afkIconTimerFont = true, afkIconTimerOutline = true,
+    defensiveIconStackColor = true,
     auraDesignerPreset = true, textDesignerPreset = true,
-    auraDesignerEnabled = true,                         -- lazy by design, no Config default
-    textDesigner = true,                                -- legacy inline table
-    -- (Removed) auraDesigner, defensiveIconBorderColorSource and
-    -- missingBuffIconBorderColorSource. All three now HAVE Config defaults, so the
-    -- allowlist no longer suppressed anything for them — they resolve as normal
-    -- exported keys with defaults. textDesigner stays: it genuinely has none.
+    auraDesignerEnabled = true,
+    textDesigner = true,
     raidPlayerGroupFirst = true,
-    raidAutoProfiles = true,                            -- top-level key, special-cased in Profile.lua
-    -- Config.lua lists this as `= nil` (documentation only — a nil assignment
-    -- creates NO table key), so at runtime it has no default: nil means
-    -- "inherit absorbBarColor". Set via the Glow Color picker.
+    raidAutoProfiles = true,
+
+
+
     absorbBarOvershieldColor = true,
 }
 
--- Dev tool behind /df debug exportaudit. Returns true when clean.
+
 function DF:AuditExportCategories()
     local assigned = {}
     for _, keys in pairs(DF.ExportCategories) do
@@ -1513,8 +1597,8 @@ function DF:AuditExportCategories()
         return true
     end
 
-    -- ONE block, two sections. Both branches can fire in the same run, so opening
-    -- a DF:Out in each made a single audit render as two separate outputs.
+
+
     local o = DF:Out("Export Audit")
     if #missing > 0 then
         o:Section(("%d default key(s) in NO export category"):format(#missing))

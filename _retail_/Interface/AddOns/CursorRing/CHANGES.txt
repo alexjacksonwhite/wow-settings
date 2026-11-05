@@ -1,19 +1,16 @@
-lightweight tag 2cf467b93dcc0d60f3edcff6a3a86fc1aa1a3f35 v1.6.1
-Author:	Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:	Sat Oct 3 18:29:47 2026 -0400
+lightweight tag 625ebcb279476be570b289a7738ac9b6bd57b35a v1.6.2
+Author:	GitHub <noreply@github.com>
+Date:	Tue Oct 13 16:22:19 2026 -0400
 
-commit 2cf467b93dcc0d60f3edcff6a3a86fc1aa1a3f35
+commit 625ebcb279476be570b289a7738ac9b6bd57b35a
 Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Sat Oct 3 18:29:47 2026 -0400
+Date:   Tue Oct 13 16:22:19 2026 -0400
 
-    Bugfix/Optimisation
-    
-    ## Bugfix/Optimisation
-    - Applying GCD Ticker Logic to numLit values.
+    ToC Bump
 
-commit 873e1a55ae18a358368ad08d8e37027a702d2567
+commit bc3498df96575586cd47708a31383bff3e0fea94
 Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Sat Oct 3 18:11:33 2026 -0400
+Date:   Tue Oct 13 16:20:50 2026 -0400
 
-    ## Bugfix Release
+    ToC Update
 

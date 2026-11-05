@@ -1,26 +1,6 @@
 
 HandyNotes_MidnightTreasuresDB = {
 ["char"] = {
-["Danedrad - Sargeras"] = {
-["hidden"] = {
-[2413] = {
-[51134751] = true,
-[45105412] = true,
-[51215293] = true,
-[51355599] = true,
-[51155855] = true,
-[47175314] = true,
-[51085048] = true,
-},
-[2437] = {
-[32698350] = true,
-[54782239] = true,
-[51588492] = true,
-[34553346] = true,
-[46838186] = true,
-},
-},
-},
 ["Edgemasters - Sargeras"] = {
 ["hidden"] = {
 [2413] = {
@@ -31,11 +11,31 @@ HandyNotes_MidnightTreasuresDB = {
 [55633942] = true,
 [51355599] = true,
 [51215293] = true,
-[71693101] = true,
+[45105412] = true,
 [51085048] = true,
 [73666536] = true,
 [51134751] = true,
+[71693101] = true,
+},
+},
+},
+["Danedrad - Sargeras"] = {
+["hidden"] = {
+[2413] = {
+[51134751] = true,
 [45105412] = true,
+[51215293] = true,
+[51085048] = true,
+[51155855] = true,
+[47175314] = true,
+[51355599] = true,
+},
+[2437] = {
+[46838186] = true,
+[32698350] = true,
+[51588492] = true,
+[34553346] = true,
+[54782239] = true,
 },
 },
 },
@@ -67,9 +67,9 @@ HandyNotes_MidnightTreasuresDB = {
 },
 [2393] = {
 [37805238] = true,
+[39828048] = true,
 [33299019] = true,
 [40768843] = true,
-[39828048] = true,
 },
 },
 },
@@ -82,11 +82,11 @@ HandyNotes_MidnightTreasuresDB = {
 ["Claudeform - Turalyon"] = "Claudeform - Turalyon",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
 ["Helkeira - Sargeras"] = "Helkeira - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
 ["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
 },
 ["profiles"] = {
 ["Danedrad - Sargeras"] = {
@@ -104,18 +104,14 @@ HandyNotes_MidnightTreasuresDB = {
 [62185] = true,
 [62126] = true,
 [62104] = false,
-[61960] = true,
-[61583] = true,
 [62291] = true,
+[61583] = true,
+[61960] = true,
 },
 },
 ["Tmpah - Barthilas"] = {
 },
 ["Forkebomb - Sargeras"] = {
-["icon_scale"] = 1.36,
-["groupsHidden"] = {
-["professionknowledge"] = false,
-},
 ["zonesHidden"] = {
 [2536] = false,
 [2424] = false,
@@ -128,6 +124,10 @@ HandyNotes_MidnightTreasuresDB = {
 [2393] = false,
 [2510] = false,
 },
+["groupsHidden"] = {
+["professionknowledge"] = false,
+},
+["icon_scale"] = 1.36,
 ["achievementsHidden"] = {
 [61583] = true,
 [61960] = true,
@@ -135,19 +135,19 @@ HandyNotes_MidnightTreasuresDB = {
 [62185] = true,
 [62125] = true,
 [62126] = true,
-[61576] = true,
-[62202] = true,
-[61581] = true,
-[61455] = true,
+[62201] = true,
+[61582] = true,
+[61860] = true,
+[62104] = true,
 [62288] = true,
-[62289] = true,
+[61576] = true,
 [62290] = true,
 [62291] = true,
+[61455] = true,
 [62199] = false,
-[62104] = true,
-[61860] = true,
-[61582] = true,
-[62201] = true,
+[61581] = true,
+[62202] = true,
+[62289] = true,
 },
 },
 ["Daneyellsun - Illidan"] = {
@@ -158,19 +158,19 @@ HandyNotes_MidnightTreasuresDB = {
 [62185] = true,
 [62125] = true,
 [62126] = true,
-[62290] = true,
-[61582] = true,
+[62289] = true,
+[62202] = true,
 [61263] = false,
 [61264] = false,
 [62288] = false,
 [61576] = true,
-[62104] = true,
+[62290] = true,
 [62291] = true,
 [61455] = true,
-[61581] = true,
 [62201] = true,
-[62202] = true,
-[62289] = true,
+[61581] = true,
+[61582] = true,
+[62104] = true,
 },
 ["groupsHidden"] = {
 ["professionknowledge"] = false,
@@ -182,22 +182,22 @@ HandyNotes_MidnightTreasuresDB = {
 },
 ["Helkeira - Sargeras"] = {
 },
-["Anakin - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
+["alts_achievements_count"] = true,
+["achievementsHidden"] = {
+[62104] = true,
+[62290] = true,
+[61860] = true,
+[61582] = true,
 },
-["Rxdotemupdan - Sargeras"] = {
-},
-["Flexxican - Sargeras"] = {
 },
 ["Automaton - Sargeras"] = {
 },
-["Edgemasters - Sargeras"] = {
-["achievementsHidden"] = {
-[61582] = true,
-[62104] = true,
-[61860] = true,
-[62290] = true,
+["Flexxican - Sargeras"] = {
 },
-["alts_achievements_count"] = true,
+["Rxdotemupdan - Sargeras"] = {
+},
+["Anakin - Sargeras"] = {
 },
 },
 }

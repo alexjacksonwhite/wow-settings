@@ -4,15 +4,15 @@ local GetSpellName = app.WOWAPI.GetSpellName;
 
 local L = {
 	-- Temporary
-    EVENT_REMAPPING = {};
-    EVENT_TIMERUNNING_SEASONS = {};
-    HEADER_DESCRIPTIONS = {};
-    HEADER_EVENTS = {};
-    HEADER_ICONS = {};
-    HEADER_LORE = {};
-    HEADER_NAMES = {};
-    QUEST_NAMES = {};
-    MAP_ID_TO_ZONE_TEXT = {};
+	EVENT_REMAPPING = {};
+	EVENT_TIMERUNNING_SEASONS = {};
+	HEADER_DESCRIPTIONS = {};
+	HEADER_EVENTS = {};
+	HEADER_ICONS = {};
+	HEADER_LORE = {};
+	HEADER_NAMES = {};
+	QUEST_NAMES = {};
+	MAP_ID_TO_ZONE_TEXT = {};
 
 	SPELL_NAME_TO_SPELL_ID = {
 		-- Riding
@@ -56,7 +56,7 @@ local L = {
 	EXPANSION_DATA = {
 		{	-- Classic
 			["icon"] = app.asset("Expansion_CLASSIC"),
-			["lore"] = "Four years after the Battle of Mount Hyjal, tensions between the Alliance & the Horde begin to arise once again. Intent on settling the arid region of Durotar, Thrall's new Horde expanded its ranks, inviting the undead Forsaken to join orcs, tauren, & trolls. Meanwhile, dwarves, gnomes & the ancient night elves pledged their loyalties to a reinvigorated Alliance, guided by the human kingdom of Stormwind. After Stormwind's king, Varian Wrynn, mysteriously disappeared, Highlord Bolvar Fordragon served as Regent but his service was marred by the manipulations & mind control of the Onyxia, who ruled in disguise as a human noblewoman. As heroes investigated Onyxia's manipulations, ancient foes surfaced in lands throughout the world to menace Horde & Alliance alike.",
+			["lore"] = "Four years after the Battle of Mount Hyjal, tensions between the Alliance & the Horde begin to arise once again. Intent on settling the arid region of Durotar, Thrall's new Horde expanded its ranks, inviting the undead Forsaken to join orcs, tauren, & trolls. Meanwhile, dwarves, gnomes & the ancient night elves pledged their loyalties to a reinvigorated Alliance, guided by the human kingdom of Stormwind. After Stormwind's king, Varian Wrynn, mysteriously disappeared, Highlord Bolvar Fordragon served as Regent but his service was marred by the manipulations & mind control of Onyxia, who ruled in disguise as a human noblewoman. As heroes investigated Onyxia's manipulations, ancient foes surfaced in lands throughout the world to menace Horde & Alliance alike.",
 		},
 		{	-- The Burning Crusade
 			["icon"] = app.asset("Expansion_TBC"),
@@ -80,7 +80,7 @@ local L = {
 		},
 		{	-- Legion
 			["icon"] = app.asset("Expansion_LEGION"),
-			["lore"] = "Legion is the sixth expansion.\n\nGul'dan is expelled into Azeroth to reopen the Tomb of Sargeras & the gateway to Argus, commencing the third invasion of the Burning Legion. After the defeat at the Broken Shore, the defenders of Azeroth search for the Pillars of Creation, which were Azeroth's only hope for closing the massive demonic portal at the heart of the Tomb. However, the Broken Isles came with their own perils to overcome, from Xavius, to God-King Skovald, to the nightborne, & to Tidemistress Athissa. Khadgar moved Dalaran to the shores of this land, the city serves as a central hub for the heroes. The death knights of Acherus also took their floating necropolis to the Isles. The heroes of Azeroth sought out legendary artifact weapons to wield in battle, but also found unexpected allies in the form of the Illidari. Ongoing conflict between the Alliance & the Horde led to the formation of the class orders, with exceptional commanders putting aside faction to lead their classes in the fight against the Legion.",
+			["lore"] = "Legion is the sixth expansion.\n\nGul'dan is expelled into Azeroth to reopen the Tomb of Sargeras & the gateway to Argus, commencing the third invasion of the Burning Legion. After the defeat at the Broken Shore, the defenders of Azeroth search for the Pillars of Creation, which were Azeroth's only hope for closing the massive demonic portal at the heart of the Tomb. However, the Broken Isles came with their own perils to overcome, from Xavius, to God-King Skovald, to the nightborne, & to Tidemistress Athissa. Khadgar moved Dalaran to the shores of this land; the city serves as a central hub for the heroes. The death knights of Acherus also took their floating necropolis to the Isles. The heroes of Azeroth sought out legendary artifact weapons to wield in battle, but also found unexpected allies in the form of the Illidari. Ongoing conflict between the Alliance & the Horde led to the formation of the class orders, with exceptional commanders putting aside faction to lead their classes in the fight against the Legion.",
 		},
 		{	-- Battle for Azeroth
 			["icon"] = app.asset("Expansion_BFA"),
@@ -202,11 +202,11 @@ local ABBREVIATIONS = {
 	["The Tidebound Grotto"] = "Tidebound Grotto",
 	["Nymrissa Wavecaller"] = "Nymrissa",
 	["The Venomous Abyss"] = "Venomous Abyss",
-    ["Nek'zali the Soulcoiler"] = "Nek'zali",
-    ["Vashnik the Malignant"] = "Vashnik",
-    ["The Lost Explorers"] = "Lost Explorers",
-    ["The Twin Fangs"] = "Twin Fangs",
-    ["The Coiled Altar"] = "Coiled Altar",
+	["Nek'zali the Soulcoiler"] = "Nek'zali",
+	["Vashnik the Malignant"] = "Vashnik",
+	["The Lost Explorers"] = "Lost Explorers",
+	["The Twin Fangs"] = "Twin Fangs",
+	["The Coiled Altar"] = "Coiled Altar",
 	-- Outdoor Zones
 	["One Does Not Simply Walk Into Harandar"] = "One Does Not Simply...",
 	["Quartermaster Miranda Breechlock"] = "Quartermaster Miranda",

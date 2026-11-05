@@ -5,37 +5,34 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local COL_INFO = {
 	order = {
 		title = "#",
 		justifyH = "LEFT",
-		font = "TABLE_TABLE1",
+		font = "TABLE_XSMALL",
 		sortField = "order",
 	},
 	field = {
 		title = "Field",
 		justifyH = "LEFT",
-		font = "BODY_BODY3",
 		sortField = "field",
 	},
 	type = {
 		title = TYPE,
 		justifyH = "LEFT",
-		font = "BODY_BODY3",
 		sortField = "type",
 	},
 	attributes = {
 		title = "Attributes",
 		justifyH = "LEFT",
-		font = "BODY_BODY3",
 		sortField = "attributes",
 	},
 }
 local DEFAULT_SETTINGS = {
 	cols = {
 		{ id = "order", width = 24, hidden = nil },
-		{ id = "field", width = 346, hidden = nil },
+		{ id = "field", width = 350, hidden = nil },
 		{ id = "type", width = 60, hidden = nil },
 		{ id = "attributes", width = 200, hidden = nil },
 	},
@@ -49,7 +46,7 @@ local DEFAULT_SETTINGS = {
 -- Element Definition
 -- ============================================================================
 
-local DatabaseStructureScrollTable = UIElements.Define("DatabaseStructureScrollTable", "ScrollTable")
+local DatabaseStructureScrollTable = ComponentRegistry.Define("DatabaseStructureScrollTable", "ScrollTable")
 
 
 
@@ -59,7 +56,7 @@ local DatabaseStructureScrollTable = UIElements.Define("DatabaseStructureScrollT
 
 function DatabaseStructureScrollTable:__init()
 	self.__super:__init(COL_INFO)
-	self._query = nil
+	self._query = nil ---@type DatabaseQuery!
 end
 
 function DatabaseStructureScrollTable:Acquire()
@@ -85,19 +82,15 @@ end
 
 ---Sets the query used to populate the table.
 ---@param query DatabaseQuery The query object
----@return DatabaseStructureScrollTable
+---@return self
 function DatabaseStructureScrollTable:SetQuery(query)
-	assert(query and not self._query)
+	assert(not self._query)
 	self._query = query
-	local settingsValue = self:_GetSettingsValue()
 	query
 		:ResetOrderBy()
-		:OrderBy(COL_INFO[settingsValue.sortCol].sortField, settingsValue.sortAscending)
+		:OrderBy(self:_GetSortFieldInfo())
 	self:_DrawSortFlag()
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallFunction(self:__closure("_HandleQueryUpdate"))
-	)
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
@@ -120,8 +113,7 @@ function DatabaseStructureScrollTable.__private:_HandleQueryUpdate()
 	for _, tbl in pairs(self._data) do
 		wipe(tbl)
 	end
-	for _, row in self._query:Iterator() do
-		local order, field, fieldType, attributes = row:GetFields("order", "field", "type", "attributes")
+	for _, order, field, fieldType, attributes in self._query:Iterator("order", "field", "type", "attributes") do
 		tinsert(self._data.order, order)
 		tinsert(self._data.field, field)
 		tinsert(self._data.type, fieldType)
@@ -135,8 +127,7 @@ function DatabaseStructureScrollTable.__protected:_HandleHeaderCellClick(button,
 	if not self.__super:_HandleHeaderCellClick(button, mouseButton) then
 		return
 	end
-	local settingsValue = self:_GetSettingsValue()
 	self._query:ResetOrderBy()
-		:OrderBy(COL_INFO[settingsValue.sortCol].sortField, settingsValue.sortAscending)
+		:OrderBy(self:_GetSortFieldInfo())
 	self:_HandleQueryUpdate()
 end

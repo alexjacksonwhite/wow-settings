@@ -8,21 +8,38 @@ local LibTSMSystem = select(2, ...).LibTSMSystem
 local VendoringOperation = LibTSMSystem:Init("VendoringOperation")
 local Util = LibTSMSystem:Include("Operation.Util")
 local TempTable = LibTSMSystem:From("LibTSMUtil"):Include("BaseType.TempTable")
-local Iterator = LibTSMSystem:From("LibTSMUtil"):IncludeClassType("Iterator")
 local Table = LibTSMSystem:From("LibTSMUtil"):Include("Lua.Table")
+local Range = LibTSMSystem:From("LibTSMUtil"):IncludeClassType("Range")
 local CustomString = LibTSMSystem:From("LibTSMTypes"):Include("CustomString")
 local Group = LibTSMSystem:From("LibTSMTypes"):Include("Group")
 local Operation = LibTSMSystem:From("LibTSMTypes"):Include("Operation")
 local private = {
 	inventoryNumFunc = nil,
-	sellOperationIter = nil,
 }
 local OPERATION_TYPE = "Vendoring"
-local VALUE_LIMITS = {
-	sellAfterExpired = { min = 0, max = 50000 },
-	keepQty = { min = 0, max = 50000 },
-	restockQty = { min = 0, max = 50000 },
+local VALUE_RANGES = { ---@type table<VendoringOperationRangeKeys,Range>
+	sellAfterExpired = Range.StaticStartEnd(0, 50000),
+	keepQty = Range.StaticStartEnd(0, 50000),
+	restockQty = Range.StaticStartEnd(0, 50000),
 }
+
+---@class VendoringOperationSettings: OperationSettings
+---@field sellAfterExpired string
+---@field sellSoulbound boolean
+---@field keepQty string
+---@field restockQty string
+---@field restockSources table<"alts"|"ah"|"bank"|"guild"|"alts_ah"|"mail",boolean>
+---@field enableBuy boolean
+---@field enableSell boolean
+---@field vsMarketValue string
+---@field vsMaxMarketValue string
+---@field vsDestroyValue string
+---@field vsMaxDestroyValue string
+
+---@alias VendoringOperationRangeKeys
+---| "sellAfterExpired"
+---| "keepQty"
+---| "restockQty"
 
 
 
@@ -31,12 +48,10 @@ local VALUE_LIMITS = {
 -- ============================================================================
 
 VendoringOperation:OnModuleLoad(function()
-	private.sellOperationIter = Iterator.New()
-		:SetFilterFunc(function(_, _, operationSettings) return operationSettings.enableSell end)
 	Util.ConfigureItemPrices(OPERATION_TYPE, function(itemString, operationSettings, key)
-		local value = CustomString.GetValue(operationSettings[key], itemString, true)
-		local minValue, maxValue = VendoringOperation.GetMinMaxValues(key)
-		if value and (value < minValue or value > maxValue) then
+		---@cast operationSettings VendoringOperationSettings
+		local value = CustomString.GetValue(operationSettings[key] --[[@as string]], itemString, true)
+		if value and not VALUE_RANGES[key]:Includes(value) then
 			value = nil
 		end
 		return value
@@ -56,6 +71,7 @@ end)
 function VendoringOperation.Load(localizedName, inventoryNumFunc)
 	private.inventoryNumFunc = inventoryNumFunc
 	local operationType = Operation.NewType(OPERATION_TYPE, localizedName, 1)
+		:ExcludeDefaultFromBaseGroup()
 		:AddCustomStringSetting("sellAfterExpired", "20")
 		:AddBooleanSetting("sellSoulbound")
 		:AddCustomStringSetting("keepQty", "0")
@@ -70,21 +86,27 @@ function VendoringOperation.Load(localizedName, inventoryNumFunc)
 	Operation.RegisterType(operationType)
 end
 
----Gets the min and max value for a setting.
----@param key "sellAfterExpired"|"keepQty"|"restockQty"
----@return number minVal
----@return number maxVal
-function VendoringOperation.GetMinMaxValues(key)
-	local limits = VALUE_LIMITS[key]
-	assert(limits)
-	return limits.min, limits.max
+---Gets the settings for a given operation.
+---@param operationName string The operation name
+---@return VendoringOperationSettings
+function VendoringOperation.GetSettings(operationName)
+	return Operation.GetSettings(OPERATION_TYPE, operationName) --[[@as VendoringOperationSettings]]
+end
+
+---Gets the (static) range of valid values for a setting.
+---@param key VendoringOperationRangeKeys The setting key
+---@return Range
+function VendoringOperation.GetSettingRange(key)
+	local range = VALUE_RANGES[key]
+	assert(range)
+	return range
 end
 
 ---Gets the number to buy of an item.
 ---@param itemString string The item string
 ---@return number
 function VendoringOperation.GetNumToBuy(itemString)
-	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	local operationSettings = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString) --[[@as VendoringOperationSettings?]]
 	if not operationSettings or not operationSettings.enableBuy then
 		return 0
 	end
@@ -98,14 +120,21 @@ end
 
 ---Iterates over items to sell from the specified group.
 ---@param groupPath GroupPathValue The group path
+---@param ungroupedItems string[] The items to check for the base group
 ---@return fun(): number, string, number, boolean @Iterator with fields: `index`, `itemString`, `numToSell`, `sellSoulbound`
-function VendoringOperation.SellItemIterator(groupPath)
+---@return table
+---@return number
+function VendoringOperation.SellItemIterator(groupPath, ungroupedItems)
 	local result = TempTable.Acquire()
-	for _, operationSettings in private.sellOperationIter:Execute(Util.OperationIteratorByGroup(OPERATION_TYPE, groupPath)) do
-		for _, itemString in Group.ItemIterator(groupPath) do
-			local numToSell = private.GetNumToSell(itemString, operationSettings)
-			if numToSell > 0 then
-				Table.InsertMultiple(result, itemString, numToSell, operationSettings.sellSoulbound)
+	for _, operationSettings in private.EnabledOperationIterator(groupPath) do
+		---@cast operationSettings VendoringOperationSettings
+		if groupPath == Group.GetRootPath() then
+			for _, itemString in ipairs(ungroupedItems) do
+				private.InsertItemToSell(result, itemString, operationSettings)
+			end
+		else
+			for _, itemString in Group.ItemIterator(groupPath) do
+				private.InsertItemToSell(result, itemString, operationSettings)
 			end
 		end
 	end
@@ -118,6 +147,25 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+function private.EnabledOperationIterator(groupPath)
+	-- TODO: This iterator has a map set internally, so our filter needs to operate on the initial set of values - find a better way to do this
+	return Util.OperationIteratorByGroup(OPERATION_TYPE, groupPath)
+		:Filter(private.EnabledOperationIteratorFilter)
+end
+
+function private.EnabledOperationIteratorFilter(_, operationName)
+	return VendoringOperation.GetSettings(operationName).enableSell
+end
+
+---@param operationSettings VendoringOperationSettings
+function private.InsertItemToSell(result, itemString, operationSettings)
+	local numToSell = private.GetNumToSell(itemString, operationSettings)
+	if numToSell > 0 then
+		Table.InsertMultiple(result, itemString, numToSell, operationSettings.sellSoulbound)
+	end
+end
+
+---@param operationSettings VendoringOperationSettings
 function private.GetNumToSell(itemString, operationSettings)
 	local keepQty = Util.GetItemPrice(OPERATION_TYPE, itemString, "keepQty", operationSettings)
 	local sellAfterExpired = Util.GetItemPrice(OPERATION_TYPE, itemString, "sellAfterExpired", operationSettings)

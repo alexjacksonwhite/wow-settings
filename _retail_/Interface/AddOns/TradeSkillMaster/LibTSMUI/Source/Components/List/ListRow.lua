@@ -5,22 +5,32 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local ListRow = LibTSMUI:DefineClassType("ListRow")
-local Tooltip = LibTSMUI:Include("Tooltip")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ListRow = LibTSMUI:DefineInternalClassType("ListRow")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
+local Widgets = LibTSMUI:Include("Util.Widgets")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local Reactive = LibTSMUI:From("LibTSMUtil"):Include("Reactive")
+local ObjectPool = LibTSMUI:From("LibTSMUtil"):IncludeClassType("ObjectPool")
+local Reactive = LibTSMUI:From("LibTSMReactive"):Include("Reactive")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local DelayTimer = LibTSMUI:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local private = {
+	pool = ObjectPool.New("LIST_ROWS", ListRow, 2),
 	tooltipTimer = nil,
 	tooltipRow = nil,
 	tooltipValue = nil,
 }
 local LONG_TEXT_TOOLTIP_DELAY = 1
 
----@class ListRow
----@field _state ReactiveState
+---@class RotatingTexture: TextureExtended
+---@field ag AnimationGroupExtended
+
+---@class ListRowState: ReactiveState
+---@field backgroundColor ThemeColorKey|string
+---@field isHovering boolean
+---@field highlightDisabled boolean
+---@field isSelected boolean
+
+---@alias ListRow.FrameEventHandlerFunc fun(script: "OnEnter"|"OnLeave"|"OnClick"|"OnDoubleClick"|"OnMouseDown", ...: any)
 
 
 
@@ -28,18 +38,34 @@ local LONG_TEXT_TOOLTIP_DELAY = 1
 -- Element Definition
 -- ============================================================================
 
-ListRow._STATE_SCHEMA = Reactive.CreateStateSchema("LIST_ROW_STATE")
-	:AddStringField("backgroundColor", "PRIMARY_BG", Theme.IsValidColor)
+ListRow._STATE_SCHEMA = Reactive.CreateStateSchema("ListRowState")
+	:AddStringField("backgroundColor", "container/lowest", Theme.IsValidColor)
 	:AddBooleanField("isHovering", false)
 	:AddBooleanField("highlightDisabled", false)
 	:AddBooleanField("isSelected", false)
-	:AddBooleanField("showHoverHighlight", false)
 	:Commit()
 
 
 
 -- ============================================================================
--- Public Class Methods
+-- Static Class Functions
+-- ============================================================================
+
+---Gets a list row from the pool.
+---@param parentFrame FrameExtended The parent frame
+---@param height number The row height
+---@param frameEventHandler ListRow.FrameEventHandlerFunc The frame script handler
+---@return ListRow
+function ListRow.__static.Get(parentFrame, height, frameEventHandler)
+	local row = private.pool:Get() ---@type ListRow
+	row:_Acquire(parentFrame, height, frameEventHandler)
+	return row
+end
+
+
+
+-- ============================================================================
+-- Meta Class Methods
 -- ============================================================================
 
 function ListRow:__init()
@@ -47,91 +73,83 @@ function ListRow:__init()
 		private.tooltipTimer = DelayTimer.New("LIST_ROW_TOOLTIP_TIMER", private.HandleTooltipTimer)
 	end
 	self._cancellables = {}
+	self._publishers = {} ---@type ReactivePublisher[]
 	self._state = self._STATE_SCHEMA:CreateState()
-		:SetAutoStore(self._cancellables)
-	self._frameEventHandler = nil
+		:SetAutoStore(self._publishers)
+		:SetAutoDisable(true) --[[@as ListRowState]]
+	self._frameEventHandler = nil ---@type ListRow.FrameEventHandlerFunc!
 	self._dataIndex = nil
 	self._used = {
 		texts = {}, ---@type table<string,FontStringExtended>
 		textures = {}, ---@type table<string,TextureExtended>
-		rotatingTextures = {}, ---@type table<string,TextureExtended>
+		rotatingTextures = {}, ---@type table<string,RotatingTexture>
 		buttons = {}, ---@type table<string,ButtonExtended>
 	}
 	self._recycled = {
 		texts = {}, ---@type FontStringExtended[]
 		textures = {}, ---@type TextureExtended[]
-		rotatingTextures = {}, ---@type TextureExtended[]
+		rotatingTextures = {}, ---@type RotatingTexture[]
 		buttons = {}, ---@type ButtonExtended[]
 	}
 	self._tooltipDataFunc = {}
 	self._clickFunc = {}
 
-	local frame = UIElements.CreateButton(self)
+	local frame = Widgets.CreateButton(self)
 	self._frame = frame
 	frame:TSMSetDebugObject(self)
 	frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	frame:TSMSetCancellablesTable(self._cancellables)
 	frame:TSMSetScript("OnEnter", self:__closure("_FrameOnEnter"))
 	frame:TSMSetScript("OnLeave", self:__closure("_FrameOnLeave"))
 	frame:TSMSetScript("OnClick", self:__closure("_FrameOnClick"))
 	frame:TSMSetScript("OnDoubleClick", self:__closure("_FrameOnDoubleClick"))
 	frame:TSMSetScript("OnMouseDown", self:__closure("_FrameOnMouseDown"))
 
-	frame.background = UIElements.CreateTexture(self, frame, "BACKGROUND")
-	frame.background:TSMSetCancellablesTable(self._cancellables)
+	frame.background = Widgets.CreateTexture(self, frame, "BACKGROUND") ---@diagnostic disable-line: inject-field
 	frame.background:SetAllPoints()
 
 	-- We create separate highlight textures for each state as there seems to be a bug in the game's
 	-- engine where :SetColorTexture() can take way longer than it should.
-	frame.highlightHover = UIElements.CreateTexture(self, frame, "ARTWORK", -1)
-	frame.highlightHover:TSMSetCancellablesTable(self._cancellables)
+	frame.highlightHover = Widgets.CreateTexture(self, frame, "ARTWORK", -1) ---@diagnostic disable-line: inject-field
 	frame.highlightHover:SetAllPoints()
-	frame.highlightHover:Hide()
 
-	frame.highlightSelected = UIElements.CreateTexture(self, frame, "ARTWORK", -1)
-	frame.highlightSelected:TSMSetCancellablesTable(self._cancellables)
+	frame.highlightSelected = Widgets.CreateTexture(self, frame, "ARTWORK", -1) ---@diagnostic disable-line: inject-field
 	frame.highlightSelected:SetAllPoints()
 	frame.highlightSelected:Hide()
 
-	frame.highlightSelectedHover = UIElements.CreateTexture(self, frame, "ARTWORK", -1)
-	frame.highlightSelectedHover:TSMSetCancellablesTable(self._cancellables)
+	frame.highlightSelectedHover = Widgets.CreateTexture(self, frame, "ARTWORK", -1) ---@diagnostic disable-line: inject-field
 	frame.highlightSelectedHover:SetAllPoints()
 	frame.highlightSelectedHover:Hide()
+
+	-- Set the various highlight states and colors
+	frame.highlightHover:TSMSetShown(self._state:Publisher([[isHovering and not highlightDisabled and not isSelected]]))
+	frame.highlightSelected:TSMSetShown(self._state:Publisher([[(not isHovering or highlightDisabled) and isSelected]]))
+	frame.highlightSelectedHover:TSMSetShown(self._state:Publisher([[isHovering and not highlightDisabled and isSelected]]))
+	local backgroundColorPublisher = self._state:Publisher("backgroundColor")
+		:Share()
+	frame.background:TSMSubscribeColorTexture(backgroundColorPublisher)
+	frame.highlightHover:TSMSubscribeColorTexture(backgroundColorPublisher:ToStringFormat("%s+HOVER"))
+	frame.highlightSelected:TSMSubscribeColorTexture(backgroundColorPublisher:ToStringFormat("%s+SELECTED"))
+	frame.highlightSelectedHover:TSMSubscribeColorTexture(backgroundColorPublisher:ToStringFormat("%s+SELECTED_HOVER"))
+	backgroundColorPublisher:EndShare()
 end
 
-function ListRow:Acquire(parentFrame, height, frameEventHandler)
+function ListRow.__private:_Acquire(parentFrame, height, frameEventHandler)
 	self._frameEventHandler = frameEventHandler
 	local frame = self._frame
 	frame:SetParent(parentFrame)
 	frame:SetHeight(height)
-
-	-- Computed state properties
-	self._state:PublisherForExpression([[isHovering and not highlightDisabled]])
-		:AssignToTableKey(self._state, "showHoverHighlight")
-
-	-- Set the background color
-	self._state:PublisherForKeyChange("backgroundColor")
-		:CallMethod(frame.background, "TSMSubscribeColorTexture")
-
-	-- Set the various highlight states and colors
-	self._state:PublisherForExpression([[showHoverHighlight and not isSelected]])
-		:CallMethod(frame.highlightHover, "TSMSetShown")
-	self._state:PublisherForKeyChange("backgroundColor")
-		:MapWithFunction(private.AddStringSuffix, "+HOVER")
-		:CallMethod(frame.highlightHover, "TSMSubscribeColorTexture")
-	self._state:PublisherForExpression([[not showHoverHighlight and isSelected]])
-		:CallMethod(frame.highlightSelected, "TSMSetShown")
-	self._state:PublisherForKeyChange("backgroundColor")
-		:MapWithFunction(private.AddStringSuffix, "+SELECTED")
-		:CallMethod(frame.highlightSelected, "TSMSubscribeColorTexture")
-	self._state:PublisherForExpression([[showHoverHighlight and isSelected]])
-		:CallMethod(frame.highlightSelectedHover, "TSMSetShown")
-	self._state:PublisherForKeyChange("backgroundColor")
-		:MapWithFunction(private.AddStringSuffix, "+SELECTED_HOVER")
-		:CallMethod(frame.highlightSelectedHover, "TSMSubscribeColorTexture")
+	self._state
+		:SetAutoStore(self._cancellables)
+		:SetAutoDisable(false)
+	for _, publisher in ipairs(self._publishers) do
+		publisher:EnableAndReset()
+	end
 end
 
 function ListRow:Release()
+	for _, publisher in ipairs(self._publishers) do
+		publisher:Disable()
+	end
 	for _, cancellable in pairs(self._cancellables) do
 		cancellable:Cancel()
 	end
@@ -176,7 +194,14 @@ function ListRow:Release()
 		private.tooltipRow = nil
 		private.tooltipValue = nil
 	end
+
+	private.pool:Recycle(self)
 end
+
+
+-- ============================================================================
+-- Public Class Methods
+-- ============================================================================
 
 ---Sets the vertical offset of the row within the list.
 ---@param offset number
@@ -194,7 +219,7 @@ function ListRow:SetBackgroundColor(color)
 end
 
 ---Sets the row's data index.
----@param dataIndex number The data index
+---@param dataIndex? number The data index
 function ListRow:SetDataIndex(dataIndex)
 	local frame = self._frame
 	-- Explicitly hide the row first in order to fire any necessary OnLeave handlers
@@ -228,11 +253,7 @@ end
 ---@return FontStringExtended
 function ListRow:AddText(key)
 	assert(not self._used.texts[key])
-	local text = tremove(self._recycled.texts)
-	if not text then
-		text = UIElements.CreateFontString(self, self._frame)
-		text:TSMSetCancellablesTable(self._cancellables)
-	end
+	local text = tremove(self._recycled.texts) or Widgets.CreateFontString(self, self._frame)
 	text:SetWordWrap(false)
 	text:Show()
 	self._used.texts[key] = text
@@ -269,11 +290,7 @@ end
 ---@return TextureExtended
 function ListRow:AddTexture(key)
 	assert(not self._used.textures[key])
-	local texture = tremove(self._recycled.textures)
-	if not texture then
-		texture = UIElements.CreateTexture(self, self._frame)
-		texture:TSMSetCancellablesTable(self._cancellables)
-	end
+	local texture = tremove(self._recycled.textures) or Widgets.CreateTexture(self, self._frame)
 	texture:Show()
 	self._used.textures[key] = texture
 	return texture
@@ -307,14 +324,14 @@ end
 
 ---Adds a rotating texture element to the row.
 ---@param key string A key to identify the texture element
----@return TextureExtended
+---@return RotatingTexture
 function ListRow:AddRotatingTexture(key)
 	assert(not self._used.rotatingTextures[key])
 	local texture = tremove(self._recycled.rotatingTextures)
 	if not texture then
-		texture = UIElements.CreateTexture(self, self._frame)
-		texture:TSMSetCancellablesTable(self._cancellables)
-		local ag = UIElements.CreateAnimationGroup(texture)
+		texture = Widgets.CreateTexture(self, self._frame)
+		---@cast texture RotatingTexture
+		local ag = Widgets.CreateAnimationGroup(texture)
 		texture.ag = ag
 		local spin = ag:CreateAnimation("Rotation")
 		spin:SetDuration(2)
@@ -328,7 +345,7 @@ end
 
 ---Gets an existing rotating texture element.
 ---@param key string The key which identifies the texture element
----@return TextureExtended
+---@return RotatingTexture
 function ListRow:GetRotatingTexture(key)
 	local texture = self._used.rotatingTextures[key]
 	assert(texture)
@@ -358,11 +375,7 @@ end
 ---@return ButtonExtended
 function ListRow:AddButton(key)
 	assert(not self._used.buttons[key])
-	local button = tremove(self._recycled.buttons)
-	if not button then
-		button = UIElements.CreateButton(self)
-		button:TSMSetCancellablesTable(self._cancellables)
-	end
+	local button = tremove(self._recycled.buttons) or Widgets.CreateButton(self)
 	button:SetParent(self._frame)
 	button:SetHitRectInsets(0, 0, 0, 0)
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -386,7 +399,7 @@ function ListRow:RemoveButton(key)
 	local button = self._used.buttons[key]
 	self._used.buttons[key] = nil
 	if button.isShowingTooltip then
-		Tooltip.Hide()
+		TooltipUI.Hide()
 		button.isShowingTooltip = nil
 	end
 	button:Hide()
@@ -432,8 +445,8 @@ function ListRow:AddMouseRegion(key, element, tooltipFunc, clickFunc)
 		btn:TSMSetScript("OnClick", self:__closure("_HandleTooltipRegionOnClick"))
 	else
 		btn:TSMSetPropagate("OnClick")
-		btn:TSMSetPropagate("OnMouseDown")
 	end
+	btn:TSMSetPropagate("OnMouseDown")
 	btn:TSMSetPropagate("OnDoubleClick")
 	self._tooltipDataFunc[btn] = tooltipFunc
 end
@@ -442,20 +455,13 @@ end
 ---@param key string The key which identifies the tooltip region
 ---@param show boolean Whether or not the region should be shown
 function ListRow:SetTooltipRegionShown(key, show)
-	self:GetButton(key):SetShown(show)
-end
-
----Sets a script on the row's frame.
----@param script string The script to set
----@param handler? function The script handler
-function ListRow:SetScript(script, handler)
-	self._frame:TSMSetScript(script, handler, self)
+	self:GetButton(key):TSMSetShown(show)
 end
 
 ---Shows a tooltip anchored to the row.
----@param data string|number|function The tooltip data
+---@param data string|number|function|nil The tooltip data
 function ListRow:ShowTooltip(data)
-	Tooltip.Show(self._frame, data)
+	TooltipUI.Show(self._frame, data)
 end
 
 ---Shows a tooltip with the full contents of a text element after a delay if it doesn't fit.
@@ -470,15 +476,15 @@ function ListRow:ShowDelayedLongTextTooltip(text)
 end
 
 ---Enables dragging of the list row.
----@param dragStartHandler function The OnDragStart handler
----@param dragStopHandler? function The OnDragStop handler
----@param dragRecievedHandler? function The OnReceiveDrag handler
-function ListRow:EnableDragging(dragStartHandler, dragStopHandler, dragRecievedHandler)
+---@param dragStartHandler fun(input: ListRow, ...) The OnDragStart handler
+---@param dragStopHandler? fun(input: ListRow, ...) The OnDragStop handler
+---@param dragReceivedHandler? fun(input: ListRow, ...) The OnReceiveDrag handler
+function ListRow:EnableDragging(dragStartHandler, dragStopHandler, dragReceivedHandler)
 	local frame = self._frame
 	frame:RegisterForDrag("LeftButton")
 	frame:TSMSetScript("OnDragStart", dragStartHandler, self)
 	frame:TSMSetScript("OnDragStop", dragStopHandler, self)
-	frame:TSMSetScript("OnReceiveDrag", dragRecievedHandler, self)
+	frame:TSMSetScript("OnReceiveDrag", dragReceivedHandler, self)
 end
 
 ---Sets the selected state of the row.
@@ -529,15 +535,15 @@ end
 function ListRow.__private:_HandleTooltipRegionOnEnter(btn)
 	local key = Table.KeyByValue(self._used.buttons, btn)
 	assert(key)
-	local data, noWrap = self._tooltipDataFunc[btn](self:GetDataIndex(), key)
+	local data, noWrap, xOffset = self._tooltipDataFunc[btn](self:GetDataIndex(), key)
 	if data then
-		Tooltip.Show(btn, data, noWrap)
+		TooltipUI.Show(btn, data, noWrap, xOffset)
 	end
 	self:_FrameOnEnter()
 end
 
 function ListRow.__private:_HandleTooltipRegionOnLeave()
-	Tooltip.Hide()
+	TooltipUI.Hide()
 	self:_FrameOnLeave()
 end
 
@@ -553,14 +559,11 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.AddStringSuffix(str, suffix)
-	return str..suffix
-end
-
 function private.HandleTooltipTimer()
 	local row = private.tooltipRow
 	private.tooltipRow = nil
 	local value = private.tooltipValue
 	private.tooltipValue = nil
+	assert(row)
 	row:ShowTooltip(value)
 end

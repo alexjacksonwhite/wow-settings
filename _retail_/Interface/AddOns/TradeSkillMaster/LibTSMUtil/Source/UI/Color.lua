@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -9,15 +9,6 @@ local Color = LibTSMUtil:DefineClassType("Color")
 local Math = LibTSMUtil:Include("Lua.Math")
 local HSLuv = LibTSMUtil:Include("UI.HSLuv")
 local private = {}
-local TINT_VALUES = {
-	SELECTED = 15,
-	HOVER = 12,
-	SELECTED_HOVER = 20,
-	DISABLED = -40,
-}
-local OPACITY_VALUES = {
-	HIGHLIGHT = 50,
-}
 
 
 
@@ -29,7 +20,7 @@ local OPACITY_VALUES = {
 ---@param hex string The hex string which represents the color (in either "#AARRGGBB" or "#RRGGBB" format)
 ---@return Color
 function Color.__static.NewFromHex(hex)
-	return Color(private.HexToRGBA(hex))
+	return Color(Color.HexToRGBA(hex))
 end
 
 ---Returns whether or not the argument is a color value object.
@@ -39,10 +30,28 @@ function Color.__static.IsColorValue(arg)
 	return type(arg) == "table" and arg:__isa(Color) and true or false
 end
 
+---Returns whether or not the passed string is a valid hex RGB string.
+---@param str string The value to check
+---@return boolean
+function Color.__static.IsValidHexRGB(str)
+	str = strlower(str)
+	return strmatch(str, "^#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]$") and true or false
+end
+
+---Converts a hex string into an RGB value.
+---@param hex string The hex string
+---@return number r
+---@return number g
+---@return number b
+---@return number a
+function Color.__static.HexToRGBA(hex)
+	return private.HexToRGBA(hex)
+end
+
 
 
 -- ============================================================================
--- Color Class Methods
+-- Class Methods
 -- ============================================================================
 
 function Color:__init(r, g, b, a)
@@ -66,6 +75,10 @@ end
 
 function Color:__tostring()
 	return "Color:"..self._hex
+end
+
+function Color:__equals(other)
+	return self._hex == other._hex
 end
 
 ---Sets the RGBA values of the color as values from 0 to 255.
@@ -99,21 +112,16 @@ end
 
 ---Gets a tinted version of the color.
 ---@param tintPct number The tint percent
----@return Color
+---@return self
 function Color:GetTint(tintPct)
 	assert(self._hex)
-	if type(tintPct) == "string" then
-		local sign, tintKey = strmatch(tintPct, "^([%+%-])([A-Z_]+)$")
-		assert(TINT_VALUES[tintKey])
-		tintPct = tonumber(TINT_VALUES[tintKey]) * (sign == "+" and 1 or -1)
-	end
 	assert(type(tintPct) == "number")
 	if tintPct == 0 then
 		return self
 	end
 	if not self._tints[tintPct] then
 		local l = self._l + tintPct
-		l = min(l, 100)
+		l = max(min(l, 100), 0)
 		assert(private.IsValidValue(l, 100))
 		local r, g, b = HSLuv.ToRGB(self._h, self._s, l)
 		self._tints[tintPct] = Color(r, g, b, self._a)
@@ -123,13 +131,9 @@ end
 
 ---Gets a version of the color with a different opacity.
 ---@param opacityPct number The opacity percentage
----@return Color
+---@return self
 function Color:GetOpacity(opacityPct)
 	assert(self._hex)
-	if type(opacityPct) == "string" then
-		assert(OPACITY_VALUES[opacityPct])
-		opacityPct = tonumber(OPACITY_VALUES[opacityPct])
-	end
 	assert(private.IsValidValue(opacityPct, 100))
 	if opacityPct == 100 then
 		return self
@@ -185,7 +189,7 @@ function Color:GetHexNoAlpha()
 end
 
 ---Colors a text string with the color.
----@param text string The text string to color
+---@param text string|number The text string to color
 ---@return string
 function Color:ColorText(text)
 	return self:GetTextColorPrefix()..text.."|r"
@@ -196,13 +200,6 @@ end
 function Color:GetTextColorPrefix()
 	assert(self._hex)
 	return format("|c%02x%02x%02x%02x", self._a, self._r, self._g, self._b)
-end
-
----Compares two colors for equality.
----@param other Color
----@return boolean
-function Color:Equals(other)
-	return self:GetHex() == other:GetHex()
 end
 
 
@@ -217,7 +214,13 @@ end
 
 function private.HexToRGBA(hex)
 	local a, r, g, b = strmatch(strlower(hex), "^#([0-9a-f]?[0-9a-f]?)([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])([0-9a-f][0-9a-f])$")
-	return tonumber(r, 16), tonumber(g, 16), tonumber(b, 16), tonumber(a ~= "" and a or "ff", 16)
+	assert(a and r and g and b)
+	a = tonumber(a ~= "" and a or "ff", 16)
+	r = tonumber(r, 16)
+	g = tonumber(g, 16)
+	b = tonumber(b, 16)
+	assert(a and r and g and b)
+	return r, g, b, a
 end
 
 function private.RGBToHex(r, g, b)

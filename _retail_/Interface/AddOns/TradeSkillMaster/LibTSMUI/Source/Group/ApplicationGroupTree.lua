@@ -5,11 +5,13 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local TempTable = LibTSMUI:From("LibTSMUtil"):Include("BaseType.TempTable")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
-local Iterator = LibTSMUI:From("LibTSMUtil"):IncludeClassType("Iterator")
+local Iterator = LibTSMUI:From("LibTSMUtil"):Include("BaseType.Iterator")
 local Group = LibTSMUI:From("LibTSMTypes"):Include("Group")
+local private = {
+	selectionTemp = {},
+}
 
 
 
@@ -17,7 +19,15 @@ local Group = LibTSMUI:From("LibTSMTypes"):Include("Group")
 -- Element Definition
 -- ============================================================================
 
-local ApplicationGroupTree = UIElements.Define("ApplicationGroupTree", "GroupTree")
+local ApplicationGroupTree = ComponentRegistry.Define("ApplicationGroupTree", "GroupTree")
+ApplicationGroupTree:_AddActionScripts("OnGroupSelectionChanged")
+
+---@class ApplicationGroupTreeContextTable: GroupTreeContextTable
+---@field selected table<string,true?>?
+---@field unselected table<string,true?>?
+
+---@class ApplicationGroupTree
+---@field _contextTable ApplicationGroupTreeContextTable!
 
 
 
@@ -28,47 +38,31 @@ local ApplicationGroupTree = UIElements.Define("ApplicationGroupTree", "GroupTre
 function ApplicationGroupTree:__init()
 	self.__super:__init()
 	self._keepTopLevelSelected = false
-	self._selectedGroupsChangedHandler = nil
-	self._selectedIter = Iterator.New()
-		:SetFilterFunc(self:__closure("_SelectedIterFilterFunc"))
 end
 
 function ApplicationGroupTree:Release()
 	self._keepTopLevelSelected = false
-	self._selectedGroupsChangedHandler = nil
 	self.__super:Release()
 end
 
 ---Adjusts the selection behavior to always keep the top level group selected.
----@return ApplicationGroupTree
+---@return self
 function ApplicationGroupTree:KeepTopLevelGroupSelected()
 	self._keepTopLevelSelected = true
 	return self
 end
 
----Registers a script handler.
----@param script "OnGroupSelectionChanged" The script to register for (supported scripts: `OnGroupSelectionChanged`)
----@param handler function The script handler which will be called with the item list object followed by any arguments
----@return ApplicationGroupTree
-function ApplicationGroupTree:SetScript(script, handler)
-	if script == "OnGroupSelectionChanged" then
-		self._selectedGroupsChangedHandler = handler
-	else
-		error("Unknown ApplicationGroupTree script: "..tostring(script))
-	end
-	return self
-end
-
 ---Iterates through the selected groups.
----@return fun(): number, GroupPathValue @Iterator with fields: `index`, `groupPath`
+---@return IteratorObject<fun(): number, GroupPathValue> @Iterator with fields: `index`, `groupPath`
 function ApplicationGroupTree:SelectedGroupsIterator()
-	return self._selectedIter:Execute(ipairs(self._allGroupPaths))
+	return Iterator.Acquire(ipairs(self._allGroupPaths))
+		:Filter(self:__closure("_SelectedIterFilterFunc"))
 end
 
 ---Sets the context table which is used to persist the selected and collapsed state.
 ---@param tbl table The context table
----@param defaultTbl table The default table (required fields: `unselected` OR `selected`, `collapsed`)
----@return ApplicationGroupTree
+---@param defaultTbl ApplicationGroupTreeContextTable Default values
+---@return self
 function ApplicationGroupTree:SetContextTable(tbl, defaultTbl)
 	if defaultTbl.unselected then
 		assert(type(defaultTbl.unselected) == "table" and not defaultTbl.selected)
@@ -93,7 +87,7 @@ end
 ---Gets whether or not a group is currently selected.
 ---@param groupPath GroupPathValue The group to set the selected state of
 ---@param selected boolean Whether or not the group should be selected
----@return ApplicationGroupTree
+---@return self
 function ApplicationGroupTree:SetGroupSelected(groupPath, selected)
 	self:_SetSelected(groupPath, selected)
 	return self
@@ -111,16 +105,13 @@ function ApplicationGroupTree:IsSelectionCleared()
 end
 
 ---Toggle the selection state of the application group tree.
----@return ApplicationGroupTree
+---@return self
 function ApplicationGroupTree:ToggleSelectAll()
 	local isCleared = self:IsSelectionCleared()
 	for _, groupPath in ipairs(self._searchStr == "" and self._allGroupPaths or self._groupPath) do
 		self:_SetSelectedCascading(groupPath, isCleared)
 	end
-
-	if self._selectedGroupsChangedHandler then
-		self:_selectedGroupsChangedHandler()
-	end
+	self:_SendActionScript("OnGroupSelectionChanged")
 	return self
 end
 
@@ -136,22 +127,26 @@ function ApplicationGroupTree.__protected:_HandleQueryUpdate()
 	end
 	self.__super:_HandleQueryUpdate()
 	-- Remove data which is no longer present from _contextTable
-	local selectedGroups = TempTable.Acquire()
+	assert(not next(private.selectionTemp))
 	for _, groupPath in self:SelectedGroupsIterator() do
-		selectedGroups[groupPath] = true
+		private.selectionTemp[groupPath] = true
 	end
-	wipe(self._contextTable.selected or self._contextTable.unselected)
+	local selectionTbl = self._contextTable.selected or self._contextTable.unselected
+	assert(selectionTbl)
+	wipe(selectionTbl)
 	for _, groupPath in ipairs(self._allGroupPaths) do
-		self:_SetSelected(groupPath, selectedGroups[groupPath])
+		self:_SetSelected(groupPath, private.selectionTemp[groupPath])
 	end
-	TempTable.Release(selectedGroups)
+	Table.WipeAndDeallocate(private.selectionTemp)
 end
 
 function ApplicationGroupTree.__protected:_IsSelected(groupPath)
 	if self._contextTable.unselected then
 		return not self._contextTable.unselected[groupPath]
-	else
+	elseif self._contextTable.selected then
 		return self._contextTable.selected[groupPath] or false
+	else
+		error("Invalid context table")
 	end
 end
 
@@ -174,8 +169,10 @@ function ApplicationGroupTree.__private:_SetSelected(groupPath, selected)
 	end
 	if self._contextTable.unselected then
 		self._contextTable.unselected[groupPath] = not selected or nil
-	else
+	elseif self._contextTable.selected then
 		self._contextTable.selected[groupPath] = selected or nil
+	else
+		error("Invalid context table")
 	end
 
 	local index = Table.KeyByValue(self._groupPath, groupPath)
@@ -195,11 +192,9 @@ function ApplicationGroupTree.__protected:_HandleRowClick(row, mouseButton)
 	local rowGroupPath = self._groupPath[row:GetDataIndex()]
 	local selected = not self:_IsSelected(rowGroupPath)
 	self:_SetSelectedCascading(rowGroupPath, selected)
-	if self._selectedGroupsChangedHandler then
-		self:_selectedGroupsChangedHandler()
-	end
+	self:_SendActionScript("OnGroupSelectionChanged")
 end
 
-function ApplicationGroupTree.__private:_SelectedIterFilterFunc(_, _, groupPath)
+function ApplicationGroupTree.__private:_SelectedIterFilterFunc(_, groupPath)
 	return self:_IsSelected(groupPath)
 end

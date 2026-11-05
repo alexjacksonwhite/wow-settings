@@ -10,7 +10,7 @@ app.EmptyTable = setmetatable({}, { __newindex = app.EmptyFunction });
 -- This file was created because Blizzard likes to give Crieve heart attacks with all their API changes.
 -- In the future, ATT will reference all its global APIs provided by Blizzard through our WOWAPI lib.
 
--- Currently, there are three flavors of World of Warcraft in operation: the Retail flavor, the Cataclysm Classic flavor, and the Classic flavor.
+-- ATT supports Retail, Classic clients and Forever through the same API abstraction.
 -- Blizzard often restructures APIs in the Retail flavor of World of Warcraft first, and then introduces these changes to other flavors.
 -- These restructuring alters function names, parameters, and adds prefixes, resulting in significant maintenance work for addons across different flavors.
 -- This file was created to alleviate the burden of API conversion and to provide a stable abstraction layer.
@@ -35,8 +35,8 @@ app.WOWAPI = lib;
 
 -- Priority API assigner.
 -- Can be used to one-line assign the most relevant API to the specified WOWAPI wrapper.
----@param name string
----@param ... function|nil
+---@param name string # Name under which the selected function is stored in `app.WOWAPI`.
+---@param ... function|nil # Candidate API functions in priority order; the first available function is selected.
 local function AssignAPIWrapper(name, ...)
 	for i = 1, select("#", ...) do
 		local api = select(i, ...)  -- Get API Function
@@ -54,6 +54,11 @@ end
 -- System Level APIs
 AssignAPIWrapper("issecretvalue", issecretvalue, function() return false; end);
 
+-- Battle.net APIs
+local C_BattleNet = C_BattleNet;
+lib.SendGameData = false; -- Optional when the client has no game-data transport.
+AssignAPIWrapper("SendGameData", C_BattleNet and C_BattleNet.SendGameData, BNSendGameData);
+
 -- ChatInfo APIs
 local C_ChatInfo = C_ChatInfo
 AssignAPIWrapper("SendChatMessage", C_ChatInfo and C_ChatInfo.SendChatMessage, SendChatMessage);
@@ -61,6 +66,8 @@ AssignAPIWrapper("SendAddonMessage", C_ChatInfo and C_ChatInfo.SendAddonMessage,
 
 -- Currency APIs
 local C_CurrencyInfo = C_CurrencyInfo;
+---@diagnostic disable-next-line: deprecated
+AssignAPIWrapper("GetCoinTextureString", C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString, GetCoinTextureString);
 AssignAPIWrapper("GetCurrencyInfo", C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo, GetCurrencyInfo);
 AssignAPIWrapper("GetCurrencyLink", C_CurrencyInfo and C_CurrencyInfo.GetCurrencyLink, GetCurrencyLink);
 
@@ -121,6 +128,8 @@ AssignAPIWrapper("GetItemIcon", C_Item and C_Item.GetItemIconByID, GetItemIcon)
 AssignAPIWrapper("GetItemInfoInstant", C_Item and C_Item.GetItemInfoInstant, GetItemInfoInstant)
 AssignAPIWrapper("GetItemID", C_Item and C_Item.GetItemIDForItemInfo, GetItemInfoInstant)
 AssignAPIWrapper("GetItemInfo", C_Item and C_Item.GetItemInfo, GetItemInfo)
+AssignAPIWrapper("GetItemSpell", C_Item and C_Item.GetItemSpell, GetItemSpell)
+AssignAPIWrapper("GetDetailedItemLevelInfo", C_Item and C_Item.GetDetailedItemLevelInfo, GetDetailedItemLevelInfo)
 AssignAPIWrapper("GetItemSpecInfo", C_Item and C_Item.GetItemSpecInfo, GetItemSpecInfo)
 if app.GameBuildVersion >= 70000 then
 	AssignAPIWrapper("IsArtifactRelicItem", C_ItemSocketInfo and C_ItemSocketInfo.IsArtifactRelicItem, IsArtifactRelicItem)
@@ -167,10 +176,22 @@ local C_TradeSkillUI = C_TradeSkillUI;
 ---@diagnostic disable-next-line: deprecated, undefined-global
 AssignAPIWrapper("GetTradeSkillTexture", C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillTexture, GetTradeSkillTexture);
 AssignAPIWrapper("GetTradeSkillDisplayName", C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName, app.EmptyFunction);
+local GetTradeSkillLineForRecipe = C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillLineForRecipe;
+AssignAPIWrapper("GetProfessionInfoByRecipeID", C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoByRecipeID,
+	GetTradeSkillLineForRecipe and
+	--- Adapts the legacy recipe skill-line result to the modern profession-info table shape.
+	---@param recipeID number # Recipe spell ID.
+	---@return {professionID: number}|nil professionInfo # Nil when the recipe has no skill line.
+	function(recipeID)
+		local professionID = GetTradeSkillLineForRecipe(recipeID);
+		if professionID then return { professionID = professionID }; end
+	end or app.EmptyFunction);
+AssignAPIWrapper("IsTradeSkillLinked", C_TradeSkillUI and C_TradeSkillUI.IsTradeSkillLinked, IsTradeSkillLinked);
 
 -- Specialization APIs
 local C_SpecializationInfo = C_SpecializationInfo
 AssignAPIWrapper("GetSpecialization", C_SpecializationInfo and C_SpecializationInfo.GetSpecialization, GetSpecialization or GetActiveTalentGroup);
+lib.GetSpecializationInfo = false; -- Optional on clients without specialization data.
 AssignAPIWrapper("GetSpecializationInfo", C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo, GetSpecializationInfo);
 
 -- Spell APIs
@@ -200,7 +221,7 @@ C_Spell and C_Spell.GetSpellCooldown and
 	function(spellIdentifier) local t = C_Spell.GetSpellCooldown(spellIdentifier)
 	return t and t.startTime or 0 end,
 	GetSpellCooldown);
-	
+
 AssignAPIWrapper("GetSpellName",
 	C_Spell and C_Spell.GetSpellName,
 	GetSpellInfo);
@@ -221,8 +242,31 @@ AssignAPIWrapper("GetSpellTabInfo", C_SpellBook and C_SpellBook.GetSpellBookSkil
 -- Aura APIs
 local C_UnitAuras = C_UnitAuras;
 AssignAPIWrapper("GetPlayerAuraBySpellID",
-    C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID,
-    GetPlayerAuraBySpellID,
+	C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID,
+	GetPlayerAuraBySpellID,
 	app.EmptyFunction);
+
+---@diagnostic enable: deprecated
+
+---@diagnostic disable: deprecated
+-- AddOn metadata APIs
+local C_AddOns = C_AddOns;
+AssignAPIWrapper("GetAddOnMetadata", C_AddOns and C_AddOns.GetAddOnMetadata, GetAddOnMetadata);
+
+-- Chat UI APIs
+local ChatFrameUtil = ChatFrameUtil;
+lib.InsertChatLink = false; -- Optional when the client has no chat insertion API.
+AssignAPIWrapper("InsertChatLink", ChatFrameUtil and ChatFrameUtil.InsertLink, ChatEdit_InsertLink);
+-- Merchant information uses the modern table contract on every client.
+AssignAPIWrapper("GetMerchantItemInfo",
+	C_MerchantFrame and C_MerchantFrame.GetItemInfo,
+	GetMerchantItemInfo and function(index)
+		local name, texture, price, stackCount, numAvailable, isPurchasable, isUsable, hasExtendedCost = GetMerchantItemInfo(index);
+		return {
+			name = name, texture = texture, price = price, stackCount = stackCount,
+			numAvailable = numAvailable, isPurchasable = isPurchasable,
+			isUsable = isUsable, hasExtendedCost = hasExtendedCost,
+		};
+	end);
 
 ---@diagnostic enable: deprecated

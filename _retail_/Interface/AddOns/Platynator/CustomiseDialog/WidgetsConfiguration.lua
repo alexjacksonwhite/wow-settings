@@ -12,7 +12,7 @@ local function GetLabelsValues(allAssets, filter, showName, widthMod)
   local allKeys = GetKeysArray(allAssets)
   table.sort(allKeys, function(a, b)
     local aGroup, bGroup = allAssets[a].group, allAssets[b].group
-    local aOrder, bOrder = allAssets[a].order, allAssets[b].order
+    local aOrder, bOrder = allAssets[a].order or 0, allAssets[b].order or 0
     if aOrder then
       if aGroup == bGroup then
         return aOrder < bOrder
@@ -61,13 +61,12 @@ local function GetLabelsValuesBackgrounds()
   local height = textureHeight
   local width = addonTable.Assets.BarBordersSize.width * height / addonTable.Assets.BarBordersSize.height
 
-  local allKeys = GetKeysArray(addonTable.Assets.BarBackgrounds)
-  table.sort(allKeys)
-  for _, key in ipairs(allKeys) do
-    local details = addonTable.Assets.BarBackgrounds[key]
+  local mouseAssets = tFilter(assets, function(a) return a:match("^MM: ") end, true)
+  table.sort(mouseAssets)
+  for _, key in ipairs(mouseAssets) do
     local file = LSM:Fetch("statusbar", key)
-    local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t " .. (key:gsub("Platy: ", ""))
-    if details.isTransparent then
+    local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t " .. (key:gsub("MM: ", ""))
+    if key == "MM: Solid Transparency" then
       text = addonTable.Locales.NONE
     end
 
@@ -75,14 +74,14 @@ local function GetLabelsValuesBackgrounds()
     table.insert(values, key)
   end
 
-  for _, key in ipairs(assets) do
-    if not addonTable.Assets.BarBackgrounds[key] then
-      local file = LSM:Fetch("statusbar", key)
-      local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t [Custom] " .. key
+  local otherAssets = tFilter(assets, function(a) return not a:match("^MM: ") end, true)
+  table.sort(otherAssets)
+  for _, key in ipairs(otherAssets) do
+    local file = LSM:Fetch("statusbar", key)
+    local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t [Custom] " .. key
 
-      table.insert(labels, text)
-      table.insert(values, key)
-    end
+    table.insert(labels, text)
+    table.insert(values, key)
   end
 
   return labels, values
@@ -94,13 +93,12 @@ local function GetLabelsValuesBorders()
 
   local height = textureHeight
 
-  local allKeys = GetKeysArray(addonTable.Assets.BarBordersSliced)
-  table.sort(allKeys)
-  for _, key in ipairs(allKeys) do
-    local details = addonTable.Assets.BarBordersSliced[key]
+  local mouseAssets = tFilter(assets, function(a) return a:match("^MM: ") end, true)
+  table.sort(mouseAssets)
+  for _, key in ipairs(mouseAssets) do
     local file = LSM:Fetch("nineslice", LSM:Fetch("ninesliceborder", key).nineslice).file
-    local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t " .. (key:gsub("Platy: ", ""))
-    if details.isTransparent then
+    local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t " .. (key:gsub("MM: ", ""))
+    if key == "MM: Transparent" then
       text = addonTable.Locales.NONE
     end
 
@@ -108,17 +106,17 @@ local function GetLabelsValuesBorders()
     table.insert(values, key)
   end
 
-  for _, key in ipairs(assets) do
-    if not addonTable.Assets.BarBordersSliced[key] then
-      local border = LSM:Fetch("ninesliceborder", key)
-      local slice = LSM:Fetch("nineslice", border.nineslice)
-      if slice then
-        local file = slice.file
-        local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t [Custom] " .. key
+  local otherAssets = tFilter(assets, function(a) return not a:match("^MM: ") end, true)
+  table.sort(otherAssets)
+  for _, key in ipairs(otherAssets) do
+    local border = LSM:Fetch("ninesliceborder", key)
+    local slice = LSM:Fetch("nineslice", border.nineslice)
+    if slice then
+      local file = slice.file
+      local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t [Custom] " .. key
 
-        table.insert(labels, text)
-        table.insert(values, key)
-      end
+      table.insert(labels, text)
+      table.insert(values, key)
     end
   end
 
@@ -154,21 +152,14 @@ local function GetLabelsValuesHighlightsNotAnimated()
   local slicedAssets = LSM:List("nineslice")
   local regularAssets = LSM:List("platynator/sizedtexture")
 
-  local platySliced = GetKeysArray(addonTable.Assets.BarBordersSliced)
-  tAppendAll(platySliced, tFilter(GetKeysArray(addonTable.Assets.Highlights), function(a)
-    return addonTable.Assets.Highlights[a].mode == addonTable.Assets.RenderMode.Sliced
-  end, true))
-  local platyRegular = tFilter(GetKeysArray(addonTable.Assets.Highlights), function(a)
-    local assetDetails = addonTable.Assets.Highlights[a]
-    return assetDetails.mode ~= addonTable.Assets.RenderMode.Sliced
-      and (not assetDetails.kind or not assetDetails.kind:match("^animated"))
-  end, true)
+  local mouseSlicedAssets = tFilter(slicedAssets, function(a) return a:match("^MM: ") end, true)
+  local mouseRegularAssets = tFilter(regularAssets, function(a) return a:match("^MM: ") end, true)
 
   local together = {}
-  for _, key in ipairs(platySliced) do
+  for _, key in ipairs(mouseSlicedAssets) do
     table.insert(together, {sliced = true, asset = key})
   end
-  for _, key in ipairs(platyRegular) do
+  for _, key in ipairs(mouseRegularAssets) do
     table.insert(together, {sliced = false, asset = key})
   end
   table.sort(together, function(a, b)
@@ -182,12 +173,11 @@ local function GetLabelsValuesHighlightsNotAnimated()
   for _, keyDetails in ipairs(together) do
     seen[keyDetails.asset] = true
     if keyDetails.sliced then
-      local details = addonTable.Assets.BarBordersSliced[keyDetails.asset]
-      if not details or not details.isTransparent then
+      if keyDetails.asset ~= "MM: Transparent" then
         local assetDetails = LSM:Fetch("nineslice", keyDetails.asset)
         assert(assetDetails)
         local width = assetDetails.previewWidth * height/assetDetails.previewHeight
-        local text = "|T".. assetDetails.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("Platy: ", ""))
+        local text = "|T".. assetDetails.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("MM: ", ""))
 
         table.insert(labels, text)
         table.insert(values, {sliced = true, asset = keyDetails.asset})
@@ -202,7 +192,7 @@ local function GetLabelsValuesHighlightsNotAnimated()
         width = 180
       end
 
-      local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("Platy: ", ""))
+      local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("MM: ", ""))
 
       table.insert(labels, text)
       table.insert(values, {sliced = false, asset = keyDetails.asset})
@@ -225,6 +215,59 @@ local function GetLabelsValuesHighlightsNotAnimated()
       assert(details)
 
       local width = details.width * height/details.height
+      if width > 180 then
+        height = 180/width * height
+        width = 180
+      end
+
+      local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t [Custom] " .. key
+
+      table.insert(labels, text)
+      table.insert(values, {sliced = false, asset = key})
+    end
+  end
+
+  return labels, values
+end
+
+local function GetLabelsValuesSparks()
+  local labels, values = {}, {}
+  local regularAssets = LSM:List("spark")
+
+  local mouseRegularAssets = tFilter(regularAssets, function(a) return a:match("^MM: ") end, true)
+  table.sort(mouseRegularAssets)
+
+  local height = textureHeight - 1
+
+  local seen = {}
+
+  for _, asset in ipairs(mouseRegularAssets) do
+    seen[asset] = true
+    local details = LSM:Fetch("spark", asset)
+    assert(details)
+
+    local width = details.width * height/(125/8)
+    if width > 180 then
+      height = 180/width * height
+      width = 180
+    end
+
+    local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t " .. (asset:gsub("MM: ", ""))
+
+    if asset == "MM: Transparency" then
+      text = addonTable.Locales.NONE
+    end
+
+    table.insert(labels, text)
+    table.insert(values, asset)
+  end
+
+  for _, key in ipairs(regularAssets) do
+    if not seen[key] then
+      local details = LSM:Fetch("spark", key)
+      assert(details)
+
+      local width = details.width * height/(125/8)
       if width > 180 then
         height = 180/width * height
         width = 180
@@ -541,32 +584,37 @@ addonTable.CustomiseDialog.WidgetsConfig = {
           },
           {
             label = addonTable.Locales.BACKGROUND_COLOR,
-            kind = "colorPicker",
+            kind = "colorPickerWithCheckbox",
             setter = function(details, value)
-              details.background.color = value
+              details.background.color = value.color
+              details.background.applyColor = not value.enabled
             end,
             getter = function(details)
-              return details.background.color
+              return {color = details.background.color, enabled = not details.background.applyColor}
             end,
           },
           {
-            label = addonTable.Locales.APPLY_MAIN_COLOR_TO_BACKGROUND,
-            kind = "checkbox",
+            label = addonTable.Locales.SPARK,
+            kind = "dropdown",
+            getInitData = function(details)
+              return GetLabelsValuesSparks()
+            end,
             setter = function(details, value)
-              details.background.applyColor = value
+              details.marker.asset = value
             end,
             getter = function(details)
-              return details.background.applyColor or false
+              return details.marker.asset
             end,
           },
           {
-            label = addonTable.Locales.HIGHLIGHT_BAR_EDGE,
-            kind = "checkbox",
+            label = addonTable.Locales.SPARK_COLOR,
+            kind = "colorPickerWithCheckbox",
             setter = function(details, value)
-              details.marker.asset = value and "wide/glow" or "none"
+              details.marker.color = value.color
+              details.marker.applyColor = not value.enabled
             end,
             getter = function(details)
-              return details.marker.asset ~= "none"
+              return {color = details.marker.color, enabled = not details.marker.applyColor}
             end,
           },
         }
@@ -639,10 +687,10 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             label = addonTable.Locales.MARK_INTERRUPT_READY_POINT,
             kind = "checkbox",
             setter = function(details, value)
-              details.interruptMarker.asset = value and "wide/glow" or "none"
+              details.interruptMarker.asset = value and "MM: Glow" or "MM: Transparency"
             end,
             getter = function(details)
-              return details.interruptMarker.asset ~= "none"
+              return details.interruptMarker.asset ~= "MM: Transparency"
             end,
           },
           {
@@ -819,6 +867,16 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return tIndexOf(details.displayTypes, "absolute") ~= nil
             end,
           },
+          {
+            label = addonTable.Locales.ABBREVIATE_LARGE_VALUES,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.abbreviate = value
+            end,
+            getter = function(details)
+              return details.abbreviate
+            end,
+          },
           { kind = "spacer" },
           {
             label = addonTable.Locales.PERCENTAGE,
@@ -878,6 +936,23 @@ addonTable.CustomiseDialog.WidgetsConfig = {
         }
       }
     },
+    ["damageAbsorb"] = {
+      {
+        label = addonTable.Locales.GENERAL,
+        entries = {
+          {
+            label = addonTable.Locales.ABBREVIATE_LARGE_VALUES,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.abbreviate = value
+            end,
+            getter = function(details)
+              return details.abbreviate
+            end,
+          },
+        }
+      }
+    },
     ["creatureName"] = {
       {
         label = addonTable.Locales.GENERAL,
@@ -891,6 +966,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             getter = function(details)
               return details.showWhenWowDoes
             end,
+          },
+          {
+            label = addonTable.Locales.SHOW_FIRST_NAME_ONLY,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showFirstNameOnly = value
+            end,
+            getter = function(details)
+              return details.showFirstNameOnly
+            end,
+            hide = not addonTable.Constants.IsForever,
           },
         }
       },
@@ -1550,6 +1636,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.filters.fromYou
             end,
           },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.EXTRAS,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.includeExtras = value
+            end,
+            getter = function(details)
+              return details.filters.includeExtras
+            end,
+          },
         }
       },
       {
@@ -1559,10 +1656,20 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             label = addonTable.Locales.SHOW_PANDEMIC,
             kind = "checkbox",
             setter = function(details, value)
-              details.showPandemic = value
+              details.pandemic.show = value
             end,
             getter = function(details)
-              return details.showPandemic
+              return details.pandemic.show
+            end,
+          },
+          {
+            label = addonTable.Locales.PANDEMIC_COLOR,
+            kind = "colorPicker",
+            setter = function(details, value)
+              details.pandemic.color = value
+            end,
+            getter = function(details)
+              return details.pandemic.color
             end,
           },
         },
@@ -1667,13 +1774,23 @@ addonTable.CustomiseDialog.WidgetsConfig = {
         label = addonTable.Locales.VISUAL,
         entries = {
           {
-            label = addonTable.Locales.SHOW_PURGEABLE_BORDER,
+            label = addonTable.Locales.SHOW_PURGEABLE,
             kind = "checkbox",
             setter = function(details, value)
-              details.showStealable = value
+              details.purgeable.show = value
             end,
             getter = function(details)
-              return details.showStealable
+              return details.purgeable.show
+            end,
+          },
+          {
+            label = addonTable.Locales.PURGEABLE_COLOR,
+            kind = "colorPicker",
+            setter = function(details, value)
+              details.purgeable.color = value
+            end,
+            getter = function(details)
+              return details.purgeable.color
             end,
           },
         },
@@ -1705,6 +1822,17 @@ addonTable.CustomiseDialog.WidgetsConfig = {
             end,
             getter = function(details)
               return details.filters.fromYou
+            end,
+          },
+          { kind = "spacer" },
+          {
+            label = addonTable.Locales.EXTRAS,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.filters.includeExtras = value
+            end,
+            getter = function(details)
+              return details.filters.includeExtras
             end,
           },
         }
@@ -1774,6 +1902,9 @@ addonTable.CustomiseDialog.WidgetsConfig = {
       mouseoverHighlight
     },
     ["fixed"] = {
+      defaultHighlight,
+    },
+    ["auras"] = {
       defaultHighlight,
     },
     ["fixedBordered"] = {
@@ -1993,42 +2124,24 @@ addonTable.CustomiseDialog.WidgetsConfig = {
           { kind = "spacer" },
           {
             label = addonTable.Locales.BACKGROUND_COLOR,
-            kind = "colorPicker",
+            kind = "colorPickerWithCheckbox",
             setter = function(details, value)
-              details.background.color = value
+              details.background.color = value.color
+              details.background.applyColor = not value.enabled
             end,
             getter = function(details)
-              return details.background.color
-            end,
-          },
-          {
-            label = addonTable.Locales.APPLY_MAIN_COLOR_TO_BACKGROUND,
-            kind = "checkbox",
-            setter = function(details, value)
-              details.background.applyColor = value
-            end,
-            getter = function(details)
-              return details.background.applyColor
+              return {color = details.background.color, enabled = not details.background.applyColor}
             end,
           },
           {
             label = addonTable.Locales.ABSORB_COLOR,
-            kind = "colorPicker",
+            kind = "colorPickerWithCheckbox",
             setter = function(details, value)
-              details.absorb.color = value
+              details.absorb.color = value.color
+              details.absorb.applyColor = value.enabled
             end,
             getter = function(details)
-              return details.absorb.color
-            end,
-          },
-          {
-            label = addonTable.Locales.APPLY_ABSORB_COLOR,
-            kind = "checkbox",
-            setter = function(details, value)
-              details.absorb.applyColor = value
-            end,
-            getter = function(details)
-              return details.absorb.applyColor
+              return {color = details.absorb.color, enabled = details.absorb.color.enabled}
             end,
           },
           { kind = "spacer" },
@@ -2042,6 +2155,18 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               return details.showWhenWowDoes
             end,
           },
+          {
+            label = addonTable.Locales.SHOW_FIRST_NAME_ONLY,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showFirstNameOnly = value
+            end,
+            getter = function(details)
+              return details.showFirstNameOnly
+            end,
+            hide = not addonTable.Constants.IsForever,
+          },
+          { kind = "spacer" },
           {
             label = addonTable.Locales.ANIMATE_X,
             kind = "checkbox",
@@ -2181,7 +2306,6 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       getter = function(details)
         return details.showFractions
       end,
-      hide = not addonTable.Constants.IsCooldownFormattingAvailable,
     },
   },
   ["stacks"] = {

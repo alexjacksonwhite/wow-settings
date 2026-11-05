@@ -3,12 +3,8 @@
 -- Manual and repeatable (not forced every event like the CVARS table in main.lua) -
 -- these are settings the player can freely change afterward.
 
-local PREFIX = "|cff88ff88Cull:|r "
-
 local function Print(msg)
-    if DEFAULT_CHAT_FRAME then
-        DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
-    end
+    CullPrint(msg)
 end
 
 local function ToStr(v)
@@ -170,11 +166,29 @@ local BULLDOZE_CVARS = {
         desc    = "Broadcast Updates",
         possible_values = { "0", "1" },
     },
+    guildMemberNotify = {
+        force   = "0",
+        default = "1",
+        desc    = "Guild Member Alert",
+        possible_values = { "0", "1" },
+    },
+    showToastOnline = {
+        force   = "0",
+        default = "1",
+        desc    = "Online Friends",
+        possible_values = { "0", "1" },
+    },
+    showToastOffline = {
+        force   = "0",
+        default = "1",
+        desc    = "Offline Friends",
+        possible_values = { "0", "1" },
+    },
     showTimestamps = {
-        force   = "%H:%M:%S",
+        force   = "%H:%M:%S ",
         default = "none",
         desc    = "Chat Timestamps (24h HH:MM:SS)",
-        possible_values = { "none", "%H:%M", "%H:%M:%S", "%I:%M", "%I:%M:%S" },
+        possible_values = { "none", "%H:%M ", "%H:%M:%S ", "%I:%M ", "%I:%M:%S " },
     },
     movieSubtitle = {
         force   = "1",
@@ -218,6 +232,12 @@ local BULLDOZE_CVARS = {
         desc    = "Dialog Volume",
         possible_values = { "0.0-1.0" },
     },
+    Sound_EnableErrorSpeech = {
+        force   = "0",
+        default = "1",
+        desc    = "Error Speech (the spoken \"ability isn't ready yet\" lines)",
+        possible_values = { "0", "1" },
+    },
     alwaysCompareItems = {
         force   = "0",
         default = "0",
@@ -245,7 +265,61 @@ local BULLDOZE_KEYBINDS = {
     ["`"] = { command = "TOGGLEAUTORUN", desc = "Toggle Autorun" },
     ["SHIFT-MOUSEWHEELUP"] = { command = "CAMERAZOOMIN", desc = "Camera Zoom In" },
     ["SHIFT-MOUSEWHEELDOWN"] = { command = "CAMERAZOOMOUT", desc = "Camera Zoom Out" },
+    ["H"] = { command = "TOGGLEBACKPACK", desc = "Toggle Backpack" },
+    ["INSERT"] = { command = "TOGGLERUN", desc = "Toggle Run" },
+    ["CTRL-R"] = { command = "EXTRAACTIONBUTTON1", desc = "Extra Action Button" },
+    ["CTRL-SHIFT-C"] = { command = "TOGGLECHARACTER0", desc = "Toggle Character Panel" },
+    ["CTRL-SHIFT-Z"] = { command = "TOGGLESHEATH", desc = "Toggle Sheath" },
+    ["CTRL-SHIFT-V"] = { command = "NAMEPLATES", desc = "Toggle Enemy Nameplates" },
+    ["ALT-CTRL-SHIFT-["] = { command = "FRIENDNAMEPLATES", desc = "Toggle Friendly Nameplates" },
+    ["ALT-CTRL-SHIFT-]"] = { command = "ALLNAMEPLATES", desc = "Toggle All Nameplates" },
+    ["ALT-CTRL-SHIFT-Z"] = { command = "TOGGLEUI", desc = "Toggle UI" },
 }
+
+-- Action bar buttons: key -> button number, expanded into BULLDOZE_KEYBINDS below.
+local BULLDOZE_BAR_BINDS = {
+    { prefix = "ACTIONBUTTON", label = "Action Bar 1", keys = {
+        Q = 6, E = 7, R = 8, F = 9, T = 10, C = 11, V = 12,
+    } },
+    { prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2", keys = {
+        ["SHIFT-1"] = 1, ["SHIFT-2"] = 2, ["SHIFT-3"] = 3, ["SHIFT-4"] = 4, ["SHIFT-5"] = 5,
+        ["SHIFT-Q"] = 6, ["SHIFT-E"] = 7, ["SHIFT-R"] = 8, ["SHIFT-F"] = 9, ["SHIFT-T"] = 10,
+        ["SHIFT-C"] = 11, ["SHIFT-V"] = 12,
+    } },
+    { prefix = "MULTIACTIONBAR2BUTTON", label = "Action Bar 3", keys = {
+        F1 = 1, F2 = 2, F3 = 3, F4 = 4, F5 = 5, F6 = 6, F7 = 7, F8 = 8, F9 = 9, F10 = 10, F11 = 11, F12 = 12,
+        BUTTON5 = 12,
+    } },
+    { prefix = "MULTIACTIONBAR3BUTTON", label = "Action Bar 4", keys = {
+        ["SHIFT-SPACE"] = 1, X = 2, Z = 3, B = 4, ["SHIFT-B"] = 5, MOUSEWHEELDOWN = 6, ["7"] = 7,
+        ["ALT-6"] = 8, ["SHIFT-6"] = 9, ["6"] = 10, ["ALT-Q"] = 11, ["SHIFT-N"] = 12,
+    } },
+    { prefix = "MULTIACTIONBAR4BUTTON", label = "Action Bar 5", keys = {
+        ["SHIFT-M"] = 1, ["CTRL-E"] = 2, G = 3, ["CTRL-SHIFT-F"] = 4, ["ALT-Z"] = 5,
+        ["ALT-A"] = 6, ["ALT-D"] = 7, ["ALT-W"] = 8, ["ALT-S"] = 9, ["ALT-SHIFT-S"] = 10,
+    } },
+    { prefix = "MULTIACTIONBAR5BUTTON", label = "Action Bar 6", keys = {
+        ["CTRL-SPACE"] = 1, ["CTRL-1"] = 2,
+    } },
+}
+
+for _, bar in ipairs(BULLDOZE_BAR_BINDS) do
+    for key, button in pairs(bar.keys) do
+        BULLDOZE_KEYBINDS[key] = {
+            command = bar.prefix .. button,
+            desc = bar.label .. " Button " .. button,
+        }
+    end
+end
+
+-- A command bound to several keys must not have its other keys cleared when one is applied.
+local commandUses = {}
+for _, entry in pairs(BULLDOZE_KEYBINDS) do
+    commandUses[entry.command] = (commandUses[entry.command] or 0) + 1
+end
+for _, entry in pairs(BULLDOZE_KEYBINDS) do
+    entry.keepOtherKeys = commandUses[entry.command] > 1
+end
 
 -- ============
 -- Unbind data (keyed by the command being cleared)
@@ -253,6 +327,13 @@ local BULLDOZE_KEYBINDS = {
 local BULLDOZE_UNBINDS = {
     ["PREVIOUSACTIONPAGE"] = { desc = "Unbind Previous Action Page" },
     ["NEXTACTIONPAGE"] = { desc = "Unbind Next Action Page" },
+}
+
+-- Keys cleared whatever they are bound to
+local BULLDOZE_UNBOUND_KEYS = {
+    "]", "-", "8", "9", "0", "NUMLOCK", "NUMPADDIVIDE", "BUTTON4", "CAPSLOCK", "HOME", "SHIFT-HOME",
+    "CTRL-TAB", "CTRL-SHIFT-TAB", "CTRL-Q", "CTRL-V", "CTRL-Z", "SHIFT-G", "SHIFT-7", "SHIFT-8",
+    "ALT-F1", "SHIFT-F1", "SHIFT-F2", "SHIFT-F3", "SHIFT-F4", "SHIFT-F5",
 }
 
 -- ============
@@ -347,7 +428,7 @@ local function EvaluateKeybinds(dryRun)
         else
             local sok = pcall(function()
                 SetBinding(key)
-                ClearCommandBinding(command)
+                if not entry.keepOtherKeys then ClearCommandBinding(command) end
                 SetBinding(key, command)
             end)
             if sok then
@@ -390,6 +471,29 @@ local function EvaluateUnbinds(dryRun)
             r.status = "CHANGED"
         else
             local sok = pcall(ClearCommandBinding, command)
+            if sok then
+                r.status = "CHANGED"
+                changed = true
+            else
+                r.status = "FAILED"
+                r.reason = "SetBinding failed"
+            end
+        end
+
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+
+    for _, key in ipairs(BULLDOZE_UNBOUND_KEYS) do
+        local r = { label = "Unbind " .. key }
+
+        local ok, action = pcall(GetBindingAction, key)
+        if ok and (action == nil or action == "") then
+            r.status = "UNCHANGED"
+        elseif dryRun then
+            r.status = "CHANGED"
+        else
+            local sok = pcall(SetBinding, key)
             if sok then
                 r.status = "CHANGED"
                 changed = true
@@ -546,6 +650,7 @@ SlashCmdList["CULL"] = function(msg)
         Print("Usage: /cull <command> [options]")
         Print("  bulldoze --dry|--force - preview or apply a curated set of CVar defaults")
         Print("  bars unlock, lock, idle, reset - move or hide-when-idle the resource bars")
+        Print("  debug tree|set|eval - save live frame state to SavedVariables for diagnosis")
         return
     end
 
@@ -553,11 +658,11 @@ SlashCmdList["CULL"] = function(msg)
     for i = 2, #words do
         args[words[i]:lower()] = true
     end
-    handler(args)
+    handler(args, words, tostring(msg or ""))
 end
 
 -- ============
 -- Feature Registry
 -- ============
-table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, cooldown manager, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom keybinds, action page unbinds) on demand via --dry or --force" })
+table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, cooldown manager, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom/utility/action bar keybinds, key and action page unbinds) on demand via --dry or --force" })
 -- GENERATED, edit src/modules/bulldoze.lua

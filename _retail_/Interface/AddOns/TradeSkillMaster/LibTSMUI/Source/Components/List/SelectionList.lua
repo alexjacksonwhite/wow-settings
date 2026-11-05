@@ -5,10 +5,9 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local Tooltip = LibTSMUI:Include("Tooltip")
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local TooltipUI = LibTSMUI:Include("TooltipUI")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
-local ROW_HEIGHT = 20
 
 
 
@@ -16,7 +15,7 @@ local ROW_HEIGHT = 20
 -- Element Definition
 -- ============================================================================
 
-local SelectionList = UIElements.Define("SelectionList", "List")
+local SelectionList = ComponentRegistry.Define("SelectionList", "List")
 SelectionList:_AddActionScripts("OnEntrySelected")
 
 
@@ -31,10 +30,6 @@ function SelectionList:__init()
 	self._selectedEntry = nil
 end
 
-function SelectionList:Acquire()
-	self.__super:Acquire(ROW_HEIGHT)
-end
-
 function SelectionList:Release()
 	wipe(self._entries)
 	self._selectedEntry = nil
@@ -44,7 +39,7 @@ end
 ---Sets the entries.
 ---@param entries string[] A list of entries
 ---@param selectedEntry? string The selected entry
----@return SelectionList
+---@return self
 function SelectionList:SetEntries(entries, selectedEntry)
 	wipe(self._entries)
 	for _, entry in ipairs(entries) do
@@ -64,8 +59,8 @@ end
 ---@param row ListRow
 function SelectionList.__protected:_HandleRowAcquired(row)
 	local text = row:AddText("name")
-	text:SetHeight(ROW_HEIGHT)
-	text:TSMSetFont("BODY_BODY2")
+	text:SetHeight(self.ROW_HEIGHT)
+	text:TSMSetFont("BODY_SMALL")
 	text:SetJustifyH("LEFT")
 	text:SetPoint("LEFT", Theme.GetColSpacing() / 2, 0)
 	text:SetPoint("RIGHT", -Theme.GetColSpacing() / 2, 0)
@@ -80,7 +75,7 @@ end
 ---@param row ListRow
 function SelectionList.__protected:_HandleRowLeave(row)
 	row:GetText("name"):SetPoint("RIGHT", -Theme.GetColSpacing() / 2, 0)
-	Tooltip.Hide()
+	TooltipUI.Hide()
 end
 
 ---@param row ListRow
@@ -88,7 +83,7 @@ function SelectionList.__protected:_HandleRowDraw(row)
 	local dataIndex = row:GetDataIndex()
 	local entry = self._entries[dataIndex]
 	local text = row:GetText("name")
-	text:TSMSetTextColor(entry == self._selectedEntry and "INDICATOR" or "TEXT")
+	text:TSMSetTextColor(entry == self._selectedEntry and "accent/main" or "on/surface")
 	text:SetText(entry)
 end
 

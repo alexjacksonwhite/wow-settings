@@ -6,18 +6,19 @@
 
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local ItemClass = LibTSMWoW:Init("Util.ItemClass")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
 local private = {
-	classes = {},
-	subClasses = {},
+	classes = {}, ---@type string[]
+	subClasses = {}, ---@type table<string,string[]>
 	classLookup = {},
 	classIdLookup = {},
 	inventorySlotIdLookup = {},
 	armorSubClassHasInventorySlots = {},
-	armorGenericInventorySlots = {},
-	armorInventorySlots = {},
-	emptyTable = {},
+	armorGenericInventorySlots = {}, ---@type string[]
+	armorInventorySlots = {}, ---@type string[]
+	emptyTable = {}, ---@type string[]
 }
+local ITEM_SUB_CLASS_METAL_AND_STONE = 7
+local ITEM_SUB_CLASS_HERB = 9
 
 
 
@@ -36,12 +37,12 @@ local RETAIL_ITEM_CLASS_IDS = {
 	Enum.ItemClass.Tradegoods,
 	Enum.ItemClass.Recipe,
 	Enum.ItemClass.Profession,
-	Enum.ItemClass.Housing,
+	Enum.ItemClass.Housing, ---@diagnostic disable-line: undefined-field
 	Enum.ItemClass.Battlepet,
 	Enum.ItemClass.Questitem,
 	Enum.ItemClass.Miscellaneous,
 }
-local PANDA_ITEM_CLASS_IDS = {
+local MISTS_ITEM_CLASS_IDS = {
 	Enum.ItemClass.Weapon,
 	Enum.ItemClass.Armor,
 	Enum.ItemClass.Container,
@@ -115,10 +116,10 @@ local ARMOR_SUB_CLASSES_WITH_INVENTORY_SLOTS = {
 
 ItemClass:OnModuleLoad(function()
 	local data = nil
-	if LibTSMWoW.IsRetail() then
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
 		data = RETAIL_ITEM_CLASS_IDS
-	elseif LibTSMWoW.IsPandaClassic() then
-		data = PANDA_ITEM_CLASS_IDS
+	elseif LibTSMWoW.IsMistsClassic() then
+		data = MISTS_ITEM_CLASS_IDS
 	elseif LibTSMWoW.IsBCClassic() then
 		data = BCC_ITEM_CLASS_IDS
 	elseif LibTSMWoW.IsVanillaClassic() then
@@ -134,16 +135,16 @@ ItemClass:OnModuleLoad(function()
 			private.classLookup[class] = {}
 			private.classLookup[class]._index = classId
 			local subClasses = nil
-			if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-				subClasses = C_AuctionHouse.GetAuctionItemSubClasses(classId)
-			else
+			if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 				subClasses = {GetAuctionItemSubClasses(classId)}
+			else
+				subClasses = C_AuctionHouse.GetAuctionItemSubClasses(classId)
 			end
 			for _, subClassId in pairs(subClasses) do
-				-- In 1.5.8, Blizzard added an invalid classId=0, subClassId=1
+				-- In 1.15.8, Blizzard added an invalid classId = 0, subClassId = -1
 				if classId ~= 0 and subClassId ~= -1 then
 					local subClassName = ItemClass.GetSubClassInfo(classId, subClassId)
-					if subClassName and not strfind(subClassName, "(OBSOLETE)") then
+					if not strfind(subClassName, "(OBSOLETE)") then
 						private.classLookup[class][subClassName] = subClassId
 					end
 				end
@@ -190,15 +191,19 @@ end)
 -- ============================================================================
 
 ---Gets the name of the item type.
+---@param classId number The class ID
 ---@return string
 function ItemClass.GetClassInfo(classId)
 	return C_Item.GetItemClassInfo(classId)
 end
 
 ---Gets the name of the item subtype.
+---@param classId number The class ID
+---@param subClassId number The sub class ID
 ---@return string
 function ItemClass.GetSubClassInfo(classId, subClassId)
-	return C_Item.GetItemSubClassInfo(classId, subClassId)
+	local name = C_Item.GetItemSubClassInfo(classId, subClassId)
+	return name
 end
 
 ---Gets the name of the item subtype.
@@ -231,6 +236,18 @@ function ItemClass.GetProfessionClassId()
 	return Enum.ItemClass.Profession
 end
 
+---Gets the tradegoods subclass for metal and stone
+---@return number
+function ItemClass.GetTradegoodsSubClassHerb()
+	return ITEM_SUB_CLASS_HERB
+end
+
+---Gets the tradegoods subclass for metal and stone
+---@return number
+function ItemClass.GetTradegoodsSubClassMetalAndStone()
+	return ITEM_SUB_CLASS_METAL_AND_STONE
+end
+
 ---Gets all item class names.
 ---@return string[]
 function ItemClass.GetClasses()
@@ -254,16 +271,18 @@ end
 ---Gets the sub class ID.
 ---@param subClass string The sub class name
 ---@param classId number The class ID
----@return number
+---@return number?
 function ItemClass.GetSubClassIdFromSubClassString(subClass, classId)
-	if not classId then return end
 	local class = ItemClass.GetClassInfo(classId)
-	if not private.classLookup[class] then return end
+	if not private.classLookup[class] then
+		return nil
+	end
 	for str, index in pairs(private.classLookup[class]) do
 		if strlower(str) == strlower(subClass) then
 			return index
 		end
 	end
+	return nil
 end
 
 ---Gets the inventory slot ID by name.
@@ -276,6 +295,8 @@ end
 ---Iterates over the generic inventory slots for a given class.
 ---@param class string The name of the class
 ---@return fun(): number, string @Iterator with fields: `index`, `name`
+---@return table
+---@return number
 function ItemClass.GenericInventorySlotStringIterator(class)
 	if class == ItemClass.GetClassInfo(Enum.ItemClass.Armor) then
 		return ipairs(private.armorGenericInventorySlots)

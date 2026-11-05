@@ -6,5 +6,7 @@
 
 local ADDON_TABLE = select(2, ...)
 ADDON_TABLE.LibTSMTypes = ADDON_TABLE.LibTSMCore.NewComponent("LibTSMTypes")
+	:AddDependency("LibTSMDatabase")
+	:AddDependency("LibTSMReactive")
 	:AddDependency("LibTSMUtil")
 	:AddDependency("LibTSMData")

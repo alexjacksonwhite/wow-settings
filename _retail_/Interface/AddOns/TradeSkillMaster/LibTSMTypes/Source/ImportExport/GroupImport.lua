@@ -6,18 +6,21 @@
 
 local LibTSMTypes = select(2, ...).LibTSMTypes
 local GroupImport = LibTSMTypes:DefineClassType("GroupImport")
-local ItemString = LibTSMTypes:Include("Item.ItemString")
-local Operation = LibTSMTypes:Include("Operation")
+local CustomString = LibTSMTypes:Include("CustomString")
 local Group = LibTSMTypes:Include("Group")
 local GroupOperation = LibTSMTypes:Include("GroupOperation")
-local CustomString = LibTSMTypes:Include("CustomString")
-local TempTable = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.TempTable")
+local ItemString = LibTSMTypes:Include("Item.ItemString")
+local Operation = LibTSMTypes:Include("Operation")
+local Encoder = LibTSMTypes:From("LibTSMUtil"):IncludeClassType("Encoder")
+local String = LibTSMTypes:From("LibTSMUtil"):Include("Lua.String")
 local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local Log = LibTSMTypes:From("LibTSMUtil"):Include("Util.Log")
-local String = LibTSMTypes:From("LibTSMUtil"):Include("Lua.String")
 local AceSerializer = LibStub("AceSerializer-3.0")
-local LibDeflate = LibStub("LibDeflate")
-local LibSerialize = LibStub("LibSerialize")
+local private = {
+	encoder = nil,
+	operationsTemp = {},
+	groupsTemp = {},
+}
 local MAGIC_STR = "TSM_EXPORT"
 local VERSION = 1
 
@@ -29,28 +32,33 @@ local VERSION = 1
 
 ---Creates a new group import object.
 ---@param defaultGroupName string The default group name
----@param customSourceExistsFunc fun(name: string): boolean A function to check if a custom source already exists
+---@param customSourceExistsFunc? fun(name: string): boolean A function to check if a custom source already exists
 ---@param ignoredOperationTypes string[] Ignored operation types
 ---@return GroupImport
 function GroupImport.__static.New(defaultGroupName, customSourceExistsFunc, ignoredOperationTypes)
+	if not private.encoder then
+		private.encoder = Encoder.Create()
+			:SetEncodingType("PRINT")
+			:SetSerializationType("FAST")
+	end
 	return GroupImport(defaultGroupName, customSourceExistsFunc, ignoredOperationTypes)
 end
 
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function GroupImport.__private:__init(defaultGroupName, customSourceExistsFunc, ignoredOperationTypes)
 	self._defaultGroupName = defaultGroupName
 	self._customSourceExistsFunc = customSourceExistsFunc
 	self._groupName = nil
-	self._items = nil
-	self._groups = nil
-	self._groupOperations = nil
-	self._operations = nil
-	self._customSources = nil
+	self._items = nil ---@type table<string,string>!
+	self._groups = nil ---@type table<GroupPathValue,any>!
+	self._groupOperations = nil ---@type table<GroupPathValue,table>!
+	self._operations = nil ---@type table<string,table<string,OperationSettings>>!
+	self._customSources = nil ---@type table<string,string>!
 	self._numChangedOperations = nil
 	self._filteredGroups = {}
 	self._ignoredOperationTypes = {}
@@ -67,9 +75,8 @@ end
 
 ---Processes an import string.
 ---@param str string The import string
----@return boolean success
----@return number? numInvalidItems
----@return number? numChangedOperations
+---@return (true success, number numInvalidItems, number numChangedOperations)
+---|       (false, nil, nil)
 function GroupImport:Process(str)
 	local success, numInvalidItems, numChangedOperations = self:_DecodeNewImport(str, true)
 	if not success then
@@ -88,9 +95,10 @@ end
 ---@return table? items
 ---@return table? groups
 ---@return table? groupOperations
+---@return table? operations
 ---@return table? customSources
 ---@return boolean? isNew
-function GroupImport:RawDecode(str)
+function GroupImport:RawDecode(str) ---@diagnostic disable-line: unused-function
 	local success = self:_DecodeNewImport(str, false)
 	local isNew = success
 	if not success then
@@ -121,16 +129,16 @@ function GroupImport:GetTotals()
 	wipe(self._customSources)
 	local numOperations, numExistingOperations = 0, 0
 	for moduleName, moduleOperations in pairs(self._operations) do
-		local usedOperations = TempTable.Acquire()
+		assert(not next(private.operationsTemp))
 		for groupPath, operations in pairs(self._groupOperations) do
 			if not self._filteredGroups[groupPath] then
 				for _, operationName in ipairs(operations[moduleName]) do
-					usedOperations[operationName] = true
+					private.operationsTemp[operationName] = true
 				end
 			end
 		end
 		for operationName, operationSettings in pairs(moduleOperations) do
-			if usedOperations[operationName] then
+			if private.operationsTemp[operationName] then
 				numOperations = numOperations + 1
 				if Operation.Exists(moduleName, operationName) then
 					numExistingOperations = numExistingOperations + 1
@@ -140,7 +148,7 @@ function GroupImport:GetTotals()
 				end
 			end
 		end
-		TempTable.Release(usedOperations)
+		wipe(private.operationsTemp)
 	end
 	local numExistingCustomSources = 0
 	for name in pairs(self._customSources) do
@@ -165,6 +173,7 @@ end
 
 ---Iterates over the pending groups.
 ---@return fun(): GroupPathValue, table @Iterator with fields: `relativeGroupPath`, `group`
+---@return table
 function GroupImport:PendingGroupIterator()
 	assert(self._groupName)
 	return pairs(self._groups)
@@ -198,20 +207,20 @@ function GroupImport:Commit(moveExistingItems, includeOperations, replaceOperati
 	if includeOperations and next(self._operations) then
 		-- Remove filtered operations
 		for moduleName, moduleOperations in pairs(self._operations) do
-			local usedOperations = TempTable.Acquire()
+			assert(not next(private.operationsTemp))
 			for groupPath, operations in pairs(self._groupOperations) do
 				if not self._filteredGroups[groupPath] then
 					for _, operationName in ipairs(operations[moduleName]) do
-						usedOperations[operationName] = true
+						private.operationsTemp[operationName] = true
 					end
 				end
 			end
 			for operationName in pairs(moduleOperations) do
-				if not usedOperations[operationName] then
+				if not private.operationsTemp[operationName] then
 					moduleOperations[operationName] = nil
 				end
 			end
-			TempTable.Release(usedOperations)
+			wipe(private.operationsTemp)
 		end
 		if not replaceOperations then
 			-- Remove existing operations and custom sources from the import context
@@ -298,7 +307,7 @@ end
 -- ============================================================================
 
 function GroupImport.__private:_GetCustomSources(str, result)
-	for _, name, customSourceStr in CustomString.DependantCustomSourceIterator(str) do
+	for _, name, customSourceStr in CustomString.DependantCustomSourceIterator(tostring(str)) do
 		if not result[name] then
 			result[name] = customSourceStr
 			self:_GetCustomSources(customSourceStr, result)
@@ -308,23 +317,7 @@ end
 
 function GroupImport.__private:_DecodeNewImport(str, dedupGroup)
 	-- Decode and decompress (if it's not a new import, the decode should fail)
-	str = LibDeflate:DecodeForPrint(str)
-	if not str then
-		Log.Info("Not a valid new import string")
-		return false
-	end
-	local numExtraBytes = nil
-	str, numExtraBytes = LibDeflate:DecompressDeflate(str)
-	if not str then
-		Log.Err("Failed to decompress new import string")
-		return false
-	elseif numExtraBytes > 0 then
-		Log.Err("Import string had extra bytes")
-		return false
-	end
-
-	-- deserialize and validate the data
-	local success, magicStr, version, groupName, items, groups, groupOperations, operations, customSources = LibSerialize:Deserialize(str)
+	local success, magicStr, version, groupName, items, groups, groupOperations, operations, customSources = private.encoder:Deserialize(str)
 	if not success then
 		Log.Err("Failed to deserialize new import string")
 		return false
@@ -354,7 +347,7 @@ function GroupImport.__private:_DecodeNewImport(str, dedupGroup)
 		return false
 	end
 
-	-- validate the groups table
+	-- Validate the groups table
 	for groupPath, trueValue in pairs(groups) do
 		if not self:_IsValidGroupPath(groupPath) then
 			Log.Err("Invalid groupPath (%s)", tostring(groupPath))
@@ -375,7 +368,7 @@ function GroupImport.__private:_DecodeNewImport(str, dedupGroup)
 		end
 	end
 
-	-- validate the items table
+	-- Validate the items table
 	local numInvalidItems = 0
 	for itemString, groupPath in pairs(items) do
 		if not self:_IsValidGroupPath(groupPath) then
@@ -398,7 +391,7 @@ function GroupImport.__private:_DecodeNewImport(str, dedupGroup)
 		return false
 	end
 
-	-- validate the customSources table
+	-- Validate the customSources table
 	for name, customSourceStr in pairs(customSources) do
 		if type(name) ~= "string" or name == "" or gsub(name, "([a-z]+)", "") ~= "" then
 			Log.Err("Invalid name (%s)", tostring(name))
@@ -409,13 +402,13 @@ function GroupImport.__private:_DecodeNewImport(str, dedupGroup)
 		end
 	end
 
-	-- validate the operations table
+	-- Validate the operations table
 	local numChangedOperations = self:_ValidateOperationsTable(operations, true)
 	if not numChangedOperations then
 		return false
 	end
 
-	-- validate the groupOperations table
+	-- Validate the groupOperations table
 	if not self:_ValidateGroupOperationsTable(groupOperations, groups, operations, true) then
 		return false
 	end
@@ -485,23 +478,23 @@ function GroupImport.__private:_DecodeOldImport(str, dedupGroup)
 	local groupOperations = nil
 	if data.groupOperations then
 		Log.Info("Parsing group operations")
-		local changeGroupPaths = TempTable.Acquire()
+		assert(not next(private.groupsTemp))
 		for groupPath in pairs(data.groupOperations) do
 			-- We export a "," in a group path as "``"
 			local newGroupPath = type(groupPath) == "string" and gsub(groupPath, "``", ",")
 			if newGroupPath and newGroupPath ~= groupPath then
-				changeGroupPaths[groupPath] = newGroupPath
+				private.groupsTemp[groupPath] = newGroupPath
 				if data.groupOperations[newGroupPath] then
 					Log.Err("Duplicated group operations (%s, %s)", tostring(groupPath), tostring(newGroupPath))
 					return false
 				end
 			end
 		end
-		for groupPath, newGroupPath in pairs(changeGroupPaths) do
+		for groupPath, newGroupPath in pairs(private.groupsTemp) do
 			data.groupOperations[newGroupPath] = data.groupOperations[groupPath]
 			data.groupOperations[groupPath] = nil
 		end
-		TempTable.Release(changeGroupPaths)
+		Table.WipeAndDeallocate(private.groupsTemp)
 		if not self:_ValidateGroupOperationsTable(data.groupOperations, groups, operations, false) then
 			Log.Err("Invalid group operations")
 			return false
@@ -511,7 +504,7 @@ function GroupImport.__private:_DecodeOldImport(str, dedupGroup)
 		groupOperations = {}
 	end
 
-	-- check if there's a common top-level group within the import
+	-- Check if there's a common top-level group within the import
 	local commonTopLevelGroup = self:_GetCommonTopLevelGroup(items, groups, groupOperations)
 	if commonTopLevelGroup then
 		self:_UpdateTopLevelGroup(commonTopLevelGroup, items, groups, groupOperations)
@@ -539,7 +532,7 @@ function GroupImport.__private:_DecodeOldGroupOrItemListImport(str, dedupGroup)
 	end
 	local groupOperations = {}
 
-	-- check if there's a common top-level group within the import
+	-- Check if there's a common top-level group within the import
 	local commonTopLevelGroup = self:_GetCommonTopLevelGroup(items, groups, groupOperations)
 	if commonTopLevelGroup then
 		self:_UpdateTopLevelGroup(commonTopLevelGroup, items, groups, groupOperations)
@@ -703,7 +696,7 @@ function GroupImport.__private:_ValidateGroupOperationsTable(groupOperations, gr
 					return false
 				end
 			end
-			-- some old imports had "" operations attached to groups, so remove them
+			-- Some old imports had "" operations attached to groups, so remove them
 			for i = #moduleOperations, 1, -1 do
 				if moduleOperations[i] == "" then
 					tremove(moduleOperations, i)
@@ -749,7 +742,7 @@ end
 function GroupImport.__private:_GetCommonTopLevelGroup(items, groups, groupOperations)
 	local commonTopLevelGroup = nil
 
-	-- check the items
+	-- Check the items
 	for _, groupPath in pairs(items) do
 		if groupPath == Group.GetRootPath() then
 			return nil
@@ -762,7 +755,7 @@ function GroupImport.__private:_GetCommonTopLevelGroup(items, groups, groupOpera
 		end
 	end
 
-	-- check the groups
+	-- Check the groups
 	for groupPath in pairs(groups) do
 		if groupPath ~= Group.GetRootPath() then
 			local topLevelGroup = Group.GetTopLevel(groupPath)
@@ -774,7 +767,7 @@ function GroupImport.__private:_GetCommonTopLevelGroup(items, groups, groupOpera
 		end
 	end
 
-	-- check the groupOperations
+	-- Check the groupOperations
 	for groupPath in pairs(groupOperations) do
 		if groupPath == Group.GetRootPath() then
 			return nil
@@ -791,35 +784,37 @@ function GroupImport.__private:_GetCommonTopLevelGroup(items, groups, groupOpera
 end
 
 function GroupImport.__private:_UpdateTopLevelGroup(topLevelGroup, items, groups, groupOperations)
-	-- update items
+	-- Update items
 	for itemString, groupPath in pairs(items) do
 		items[itemString] = Group.GetRelativePath(groupPath, topLevelGroup)
 	end
 
-	-- update groups
-	local newGroups = TempTable.Acquire()
+	assert(not next(private.groupsTemp))
+
+	-- Update groups
 	groups[Group.GetRootPath()] = nil
 	for groupPath in pairs(groups) do
-		newGroups[Group.GetRelativePath(groupPath, topLevelGroup)] = true
+		private.groupsTemp[Group.GetRelativePath(groupPath, topLevelGroup)] = true
 	end
 	wipe(groups)
-	for groupPath in pairs(newGroups) do
+	for groupPath in pairs(private.groupsTemp) do
 		groups[groupPath] = true
 	end
-	TempTable.Release(newGroups)
 
-	-- update groupOperations
-	local newGroupOperations = TempTable.Acquire()
+	wipe(private.groupsTemp)
+
+	-- Update groupOperations
 	for groupPath, groupOperationsTable in pairs(groupOperations) do
-		newGroupOperations[Group.GetRelativePath(groupPath, topLevelGroup)] = groupOperationsTable
+		private.groupsTemp[Group.GetRelativePath(groupPath, topLevelGroup)] = groupOperationsTable
 	end
 	wipe(groupOperations)
-	for groupPath, groupOperationsTable in pairs(newGroupOperations) do
+	for groupPath, groupOperationsTable in pairs(private.groupsTemp) do
 		groupOperations[groupPath] = groupOperationsTable
 	end
-	TempTable.Release(newGroupOperations)
 
-	-- set override on new top-level group
+	Table.WipeAndDeallocate(private.groupsTemp)
+
+	-- Set override on new top-level group
 	if groupOperations[Group.GetRootPath()] then
 		for _, moduleOperations in pairs(groupOperations[Group.GetRootPath()]) do
 			moduleOperations.override = true

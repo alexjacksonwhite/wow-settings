@@ -1,15 +1,13 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local DebugStack = LibTSMUtil:Init("Lua.DebugStack")
-local ADDON_NAME_SHORTEN_PATTERN = {
-	-- Shorten "TradeSkillMaster" to "TSM"
-	[".-lMaster\\"] = "TSM\\",
-	[".-r\\LibTSM"] = "TSM\\LibTSM",
+local private = {
+	shortenPatterns = {},
 }
 local IGNORED_STACK_LEVEL_MATCHERS = {
 	-- Ignore wrapper code from LibTSMClass
@@ -22,10 +20,17 @@ local IGNORED_STACK_LEVEL_MATCHERS = {
 -- Module Functions
 -- ============================================================================
 
----Gets the location string for the specified stack level
+---Adds a pattern and replacement string for shortening the names of addons stack frames.
+---@param pattern string The search pattern
+---@param replacement string The replacement string
+function DebugStack.AddShortenPattern(pattern, replacement)
+	private.shortenPatterns[pattern] = replacement
+end
+
+---Gets the location string for the specified stack level.
 ---@param targetLevel number The stack level to get the location for
 ---@param thread? thread The thread to get the location for
----@return string
+---@return string?
 function DebugStack.GetLocation(targetLevel, thread)
 	targetLevel = targetLevel + 1
 	assert(targetLevel > 0)
@@ -38,7 +43,7 @@ function DebugStack.GetLocation(targetLevel, thread)
 			stackLine = debugstack(level, 1, 0)
 		end
 		if not stackLine or stackLine == "" then
-			return
+			return nil
 		end
 		local parsedStackLine, numSubs = gsub(stackLine, "^%s*%[string \"@*([^%.]+%.lua)\"%](:%d+).*$", "%1%2")
 		if numSubs == 0 then
@@ -57,7 +62,7 @@ function DebugStack.GetLocation(targetLevel, thread)
 				targetLevel = targetLevel - 1
 				if targetLevel == 0 then
 					stackLine = gsub(stackLine, "/", "\\")
-					for matchStr, replaceStr in pairs(ADDON_NAME_SHORTEN_PATTERN) do
+					for matchStr, replaceStr in pairs(private.shortenPatterns) do
 						stackLine = gsub(stackLine, matchStr, replaceStr)
 					end
 					return stackLine

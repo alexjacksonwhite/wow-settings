@@ -17,7 +17,7 @@ local SettingsDB = LibTSMTypes:IncludeClassType("SettingsDB")
 
 ---Creates a new settings schema.
 ---@param version number The current version
----@param minVersion minVersion The minimum version
+---@param minVersion number The minimum version
 ---@return SettingsSchema
 function Settings.NewSchema(version, minVersion)
 	return SettingsSchema.New(version, minVersion)
@@ -32,7 +32,7 @@ end
 ---@param connectedRealms? string[] Connected realm names
 ---@param accessibleFactions string[] Accessible faction names
 ---@return SettingsDB
----@return SettingsMigration
+---@return SettingsMigration?
 function Settings.NewDB(name, schema, realmName, factionName, characterName, connectedRealms, accessibleFactions)
 	return SettingsDB.New(name, schema, realmName, factionName, characterName, connectedRealms, accessibleFactions)
 end

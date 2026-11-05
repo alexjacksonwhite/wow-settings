@@ -13,7 +13,7 @@ local Vendor = LibTSMService:Include("Vendor")
 local private = {
 	itemsTable = nil,
 	updateCallback = nil,
-	query = nil, --luacheck: ignore 1004 - just stored for GC reasons
+	query = nil, ---@diagnostic disable-line: tsm-private
 }
 
 
@@ -29,14 +29,13 @@ function VendorBuy.Load(itemsTable, updateCallback)
 	private.itemsTable = itemsTable
 	private.updateCallback = updateCallback
 	private.query = Vendor.NewScannerQuery()
-		:Select("itemString", "price", "stackSize")
 		:Equal("numAvailable", -1)
 		:SetUpdateCallback(private.HandleVendorQueryUpdate)
 
 	local vendorSellData = nil
-	if LibTSMService.IsRetail() then
+	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		vendorSellData = VendorSellData.Retail
-	elseif LibTSMService.IsPandaClassic() or LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic() then
+	elseif LibTSMService.IsMistsClassic() or LibTSMService.IsBCClassic() or LibTSMService.IsVanillaClassic() then
 		vendorSellData = VendorSellData.Classic
 	else
 		error("Unknown game version")
@@ -60,11 +59,11 @@ end
 
 
 -- ============================================================================
--- Helper Functions
+-- Private Helper Functions
 -- ============================================================================
 
 function private.HandleVendorQueryUpdate(query)
-	for _, itemString, price, stackSize in query:Iterator() do
+	for _, itemString, price, stackSize in query:Iterator("itemString", "price", "stackSize") do
 		local newValue = price > 0 and Math.Round(price / stackSize) or nil
 		if newValue ~= private.itemsTable[itemString] then
 			private.itemsTable[itemString] = newValue

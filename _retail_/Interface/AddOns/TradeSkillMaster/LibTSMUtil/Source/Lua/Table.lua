@@ -1,18 +1,19 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local Table = LibTSMUtil:Init("Lua.Table")
 local private = {
-	filterTemp = {},
-	sortValueLookup = nil,
+	sortValueLookup = nil, ---@type table!
 	sortValueReverse = false,
 	sortValueSecondaryFunc = nil,
+	filterTemp = {},
 	diffTemp = {},
 }
+local HAS_NATIVE_TABLE_EXTENSIONS = LibTSMUtil.IsRetail() or LibTSMUtil.IsForever()
 local READ_ONLY_TABLE_MT = {
 	__index = function(_, key) error(format("Key (%s) does not exist in read-only table", tostring(key)), 2) end,
 	__newindex = function(_, key) error(format("Writing (%s) to read-only table", tostring(key)), 2) end,
@@ -25,18 +26,30 @@ local READ_ONLY_TABLE_MT = {
 -- Module Functions
 -- ============================================================================
 
+---Gets the keys from a table and inserts them into another.
+---@generic K
+---@param tbl table<K,any> The table to get the keys of
+---@param keys K[] The table to insert the keys into
+function Table.GetKeys(tbl, keys)
+	local index = #keys
+	for k in pairs(tbl) do
+		index = index + 1
+		keys[index] = k
+	end
+end
+
 ---Creates an iterator from the keys of a table.
 ---@generic K
----@param tbl table<K, any> The table to iterate over the keys of
----@return fun(): K @An iterator with fields: `key`
+---@param tbl table<K,any> The table to iterate over the keys of
+---@return fun(): K @Iterator with fields: `key`
+---@return table
 function Table.KeyIterator(tbl)
-	return private.TableKeyIterator, tbl, nil
+	return private.KeyIterator, tbl
 end
 
 ---Uses a function to filter the entries in a table.
 ---@param tbl table The table to be filtered
----@param func fun(key, value, ...): boolean The filter function which gets passed `key, value, ...` and returns true if
----that entry should be removed from the table
+---@param func fun(key, value, ...): boolean The filter function which gets passed `key, value, ...` and returns true if that entry should be removed from the table
 ---@param ... any Optional arguments to be passed to the filter function
 function Table.Filter(tbl, func, ...)
 	assert(not next(private.filterTemp))
@@ -48,13 +61,13 @@ function Table.Filter(tbl, func, ...)
 	for _, k in ipairs(private.filterTemp) do
 		tbl[k] = nil
 	end
-	wipe(private.filterTemp)
+	Table.WipeAndDeallocate(private.filterTemp)
 end
 
 ---Filters entries in a table by checking if keys exist as keys in another table.
 ---@generic K
----@param tbl table<K, any> The table to be filtered
----@param checkTbl table<K, any> The table to check against
+---@param tbl table<K,any> The table to be filtered
+---@param checkTbl table<K,any> The table to check against
 function Table.FilterKeyNotInTable(tbl, checkTbl)
 	for key in pairs(tbl) do
 		if checkTbl[key] == nil then
@@ -65,8 +78,8 @@ end
 
 ---Filters entries in a table by checking if values exist as keys in another table.
 ---@generic V
----@param tbl table<any, V> The table to be filtered
----@param checkTbl table<V, any> The table to check against
+---@param tbl table<any,V> The table to be filtered
+---@param checkTbl table<V,any> The table to check against
 function Table.FilterValueNotInTable(tbl, checkTbl)
 	for key, value in pairs(tbl) do
 		if checkTbl[value] == nil then
@@ -75,13 +88,16 @@ function Table.FilterValueNotInTable(tbl, checkTbl)
 	end
 end
 
----Removes all occurences of the value in the table and returns the number removed.
+---Removes all occurrences of the value in the table and returns the number removed.
 ---
 ---Only the numerically-indexed entries are checked.
 ---@param tbl table The table to remove the value from
 ---@param value any The value to remove
 ---@return number
 function Table.RemoveByValue(tbl, value)
+	if HAS_NATIVE_TABLE_EXTENSIONS then
+		return table.removevalue(tbl, value)
+	end
 	local numRemoved = 0
 	for i = #tbl, 1, -1 do
 		if tbl[i] == value then
@@ -102,6 +118,7 @@ function Table.KeyByValue(tbl, value)
 			return k
 		end
 	end
+	return nil
 end
 
 ---Gets the number of entries in the table. This can be used when the count of a non-numerically-indexed table is
@@ -109,6 +126,10 @@ end
 ---@param tbl table The table to get the number of entries in
 ---@return number
 function Table.Count(tbl)
+	if HAS_NATIVE_TABLE_EXTENSIONS then
+		local count = table.getcountinfo(tbl)
+		return count
+	end
 	local count = 0
 	for _ in pairs(tbl) do
 		count = count + 1
@@ -149,6 +170,16 @@ function Table.Equal(tbl1, tbl2)
 	return true
 end
 
+---Copies all entries into one table from another.
+---@generic K, V
+---@param tbl table<K,V> The table to copy entries in to
+---@param srcTbl table<K,V> The table to copy entries from
+function Table.CopyFrom(tbl, srcTbl)
+	for k, v in pairs(srcTbl) do
+		tbl[k] = v
+	end
+end
+
 ---Returns whether or not the table is currently sorted.
 ---@param tbl table The table to check
 ---@param sortFunc? fun(a: any, b: any): boolean The helper function to use to determine sort order
@@ -182,7 +213,7 @@ end
 
 ---Checks whether or not the table is currently sorted with a value lookup table.
 ---@param tbl table tbl The table to sort
----@param valueLookup table<any, string|number> valueLookup The sort value lookup table
+---@param valueLookup table<any,string|number> valueLookup The sort value lookup table
 ---@param firstIndex? number The first index to check (defaults to 1)
 ---@param lastIndex? number The last index to check (defaults to #tbl)
 ---@return boolean
@@ -243,11 +274,10 @@ function Table.SetReadOnly(tbl)
 end
 
 ---Gets the common values from two or more sorted tables.
----@param tbls table[] The tables to compare
----@param result table The result table
----@param valueFunc? fun(val: V, ...): V A function to call to map to the value to compare
----@param ... any Extra values to pass to valueFunc
-function Table.GetCommonValuesSorted(tbls, result, valueFunc, ...)
+---@generic V
+---@param tbls V[][] The tables to compare
+---@param result V[] The result table
+function Table.GetCommonValuesSorted(tbls, result)
 	local numTbls = #tbls
 	if numTbls == 0 then
 		return
@@ -258,23 +288,20 @@ function Table.GetCommonValuesSorted(tbls, result, valueFunc, ...)
 		return
 	end
 
-	-- initialize our iterator indexes
-	for i = 1, numTbls do
-		local t = tbls[i]
-		assert(t._index == nil)
-		t._index = 1
+	-- Initialize the indexes
+	---@cast tbls +{__commonIndex: number}[]
+	for _, tbl in ipairs(tbls) do
+		assert(tbl.__commonIndex == nil)
+		tbl.__commonIndex = 1
 	end
 
 	while true do
-		-- go through each list and check if the current values are equal and get the max value
+		-- Go through each list and check if the current values are equal and get the max value
 		local isDone, isEqual = false, true
 		local equalValue, maxValue = nil, nil
 		for i = 1, numTbls do
 			local t = tbls[i]
-			local value = t[t._index]
-			if valueFunc then
-				value = value and valueFunc(value, ...)
-			end
+			local value = t[t.__commonIndex]
 			if not value then
 				isDone = true
 				break
@@ -294,26 +321,20 @@ function Table.GetCommonValuesSorted(tbls, result, valueFunc, ...)
 			break
 		end
 		if isEqual then
-			-- all lists contained the same value, so insert it into our result and advance all the indexes
-			tinsert(result, tbls[1][tbls[1]._index])
+			-- All lists contained the same value, so insert it into our result and advance all the indexes
+			tinsert(result, tbls[1][tbls[1].__commonIndex])
 			for i = 1, numTbls do
 				local t = tbls[i]
-				t._index = t._index + 1
+				t.__commonIndex = t.__commonIndex + 1
 			end
 		else
-			-- all lists aren't on the same value, so advanced each one to at least the current max value
+			-- All lists aren't on the same value, so advanced each one to at least the current max value
 			for i = 1, numTbls do
 				local t = tbls[i]
-				local value = t[t._index]
-				if valueFunc then
-					value = value and valueFunc(value, ...)
-				end
+				local value = t[t.__commonIndex]
 				while value and value < maxValue do
-					t._index = t._index + 1
-					value = t[t._index]
-					if valueFunc then
-						value = value and valueFunc(value, ...)
-					end
+					t.__commonIndex = t.__commonIndex + 1
+					value = t[t.__commonIndex]
 				end
 			end
 			if isDone then
@@ -322,17 +343,18 @@ function Table.GetCommonValuesSorted(tbls, result, valueFunc, ...)
 		end
 	end
 
-	-- clear all our iterator indexes
+	-- Clear all our iterator indexes
 	for i = 1, numTbls do
-		tbls[i]._index = nil
+		tbls[i].__commonIndex = nil
 	end
 end
 
---- Rotates the values in a table to the right.
+---Rotates the values in a table to the right and returns whether or not the table was changed.
 ---@param tbl table The table to rotate
 ---@param amount number The number of positions to rotate right by (can be negative to rotate left)
 ---@param startIndex? number Used with `endIndex` to specify a sub-range of the table to rotate
 ---@param endIndex? number Used with `startIndex` to specify a sub-range of the table to rotate
+---@return boolean
 function Table.RotateRight(tbl, amount, startIndex, endIndex)
 	startIndex = startIndex or 1
 	endIndex = endIndex or #tbl
@@ -341,7 +363,7 @@ function Table.RotateRight(tbl, amount, startIndex, endIndex)
 	amount = (amount + len) % len
 	assert(amount >= 0)
 	if amount == 0 then
-		return
+		return false
 	end
 	-- reverse the entire table
 	private.ReverseTable(tbl, startIndex, endIndex)
@@ -349,6 +371,7 @@ function Table.RotateRight(tbl, amount, startIndex, endIndex)
 	private.ReverseTable(tbl, startIndex, startIndex + amount - 1)
 	-- reverse back the elements which we shifted right
 	private.ReverseTable(tbl, startIndex + amount, endIndex)
+	return true
 end
 
 ---Inserts fill values into the table.
@@ -404,74 +427,19 @@ end
 ---@return boolean
 function Table.GetDiffOrdered(old, new, inserted, removed)
 	assert(not next(inserted) and not next(removed) and not next(private.diffTemp))
-	local indexOld, indexNew = 1, 1
-	while indexOld <= #old and indexNew <= #new do
-		local oldValue = old[indexOld]
-		if oldValue == new[indexNew] then
-			-- No change at this index
-			indexOld = indexOld + 1
-			indexNew = indexNew + 1
-		else
-			-- Look for the old value further along in the new list
-			local foundIndexNew = nil
-			for i = indexNew + 1, #new do
-				if new[i] == oldValue then
-					foundIndexNew = i
-				end
-			end
-			if foundIndexNew then
-				-- A bunch of elements must have been added to the new list
-				for i = indexNew, foundIndexNew - 1 do
-					local newValue = new[i]
-					if not private.DiffHandleValue(newValue) then
-						wipe(inserted)
-						wipe(removed)
-						return false
-					end
-					tinsert(inserted, i)
-				end
-				indexOld = indexOld + 1
-				indexNew = foundIndexNew + 1
-			else
-				-- This element must have been removed
-				if not private.DiffHandleValue(oldValue) then
-					wipe(inserted)
-					wipe(removed)
-					return false
-				end
-				tinsert(removed, indexOld)
-				indexOld = indexOld + 1
-			end
-		end
+	local result = private.GetDiffOrdered(old, new, inserted, removed)
+	if not result then
+		wipe(inserted)
+		wipe(removed)
 	end
-	-- Add any remaining new items
-	for i = indexNew, #new do
-		local newValue = new[i]
-		if not private.DiffHandleValue(newValue) then
-			wipe(inserted)
-			wipe(removed)
-			return false
-		end
-		tinsert(inserted, i)
-	end
-	-- Remove any remaining old items
-	for i = indexOld, #old do
-		local oldValue = old[i]
-		if not private.DiffHandleValue(oldValue) then
-			wipe(inserted)
-			wipe(removed)
-			return false
-		end
-		tinsert(removed, i)
-	end
-	wipe(private.diffTemp)
-	return true
+	Table.WipeAndDeallocate(private.diffTemp)
+	return result
 end
 
 ---Gets the keys which were changed between two tables.
----@param old table<string, any> The old table
----@param new table<string, any> The new table
----@param result table<string, true> A result table to store the keys which were changed (with a value of true)
+---@param old table<string,any> The old table
+---@param new table<string,any> The new table
+---@param result table<string,true> A result table to store the keys which were changed (with a value of true)
 function Table.GetChangedKeys(old, new, result)
 	for key, value in pairs(old) do
 		if new[key] ~= value then
@@ -490,7 +458,9 @@ end
 ---**NOTE:** This iterator must be run to completion and not be interrupted (i.e. with a `break` or `return`).
 ---@param tbl table The table to iterate over.
 ---@param numFields number The number of fields to unpack with each iteration
----@return fun(): number, ... @An iterator with fields: `index, {numFields...}`
+---@return fun(): number, ... @Iterator with fields: `index, {numFields...}`
+---@return table
+---@return number
 function Table.StrideIterator(tbl, numFields)
 	assert(numFields >= 1 and #tbl % numFields == 0)
 	tbl.__iterNumFields = numFields
@@ -540,6 +510,20 @@ function Table.InsertFrom(tbl, srcTbl, srcStartIndex, srcEndIndex)
 	end
 end
 
+---Inserts values from an iterator into the table.
+---@generic T
+---@param tbl T[] The table to insert into
+---@param iterFunc IteratorObject<fun(): number, T> The iterator function
+---@param iterObj? any The iterator object
+---@param iterIndex? any The iterator index
+function Table.InsertFromIterator(tbl, iterFunc, iterObj, iterIndex)
+	local insertIndex = #tbl + 1
+	for _, v in iterFunc, iterObj, iterIndex do
+		tbl[insertIndex] = v
+		insertIndex = insertIndex + 1
+	end
+end
+
 ---Removes a range of indexes from the table.
 ---@param tbl table The table
 ---@param startIndex number The first index to remove
@@ -564,9 +548,21 @@ function Table.UnpackAndWipe(tbl)
 end
 
 ---Iterates over the table in a similar fasion to ipairs() but in reverse.
----@param tbl any
+---@generic V
+---@param tbl V[]
+---@return fun(): number, V @Iterator with fields: `index`, `value`
+---@return V[]
+---@return number
 function Table.ReverseIPairs(tbl)
 	return private.ReverseIPairsIterator, tbl, #tbl + 1
+end
+
+---Wipes a table and deallocates the extra memory used by its keys.
+---@param tbl table
+function Table.WipeAndDeallocate(tbl)
+	wipe(tbl)
+	-- Setting any key (even to nil) causes lua to deallocate the space previously used to store its keys
+	tbl.__reset = nil
 end
 
 
@@ -575,7 +571,7 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.TableKeyIterator(tbl, prevKey)
+function private.KeyIterator(tbl, prevKey)
 	local key = next(tbl, prevKey)
 	return key
 end
@@ -620,12 +616,63 @@ function private.ReverseTable(tbl, startIndex, endIndex)
 	end
 end
 
-function private.DiffHandleValue(value)
-	if private.diffTemp[value] then
-		wipe(private.diffTemp)
-		return false
+function private.GetDiffOrdered(old, new, inserted, removed)
+	local indexOld, indexNew = 1, 1
+	while indexOld <= #old and indexNew <= #new do
+		local oldValue = old[indexOld]
+		if oldValue == new[indexNew] then
+			-- No change at this index
+			indexOld = indexOld + 1
+			indexNew = indexNew + 1
+		else
+			-- Look for the old value further along in the new list
+			local foundIndexNew = nil
+			for i = indexNew + 1, #new do
+				if new[i] == oldValue then
+					foundIndexNew = i
+				end
+			end
+			if foundIndexNew then
+				-- A bunch of elements must have been added to the new list
+				for i = indexNew, foundIndexNew - 1 do
+					local newValue = new[i]
+					if private.diffTemp[newValue] then
+						return false
+					end
+					private.diffTemp[newValue] = true
+					tinsert(inserted, i)
+				end
+				indexOld = indexOld + 1
+				indexNew = foundIndexNew + 1
+			else
+				-- This element must have been removed
+				if private.diffTemp[oldValue] then
+					return false
+				end
+				private.diffTemp[oldValue] = true
+				tinsert(removed, indexOld)
+				indexOld = indexOld + 1
+			end
+		end
 	end
-	private.diffTemp[value] = true
+	-- Add any remaining new items
+	for i = indexNew, #new do
+		local newValue = new[i]
+		if private.diffTemp[newValue] then
+			return false
+		end
+		private.diffTemp[newValue] = true
+		tinsert(inserted, i)
+	end
+	-- Remove any remaining old items
+	for i = indexOld, #old do
+		local oldValue = old[i]
+		if private.diffTemp[oldValue] then
+			return false
+		end
+		private.diffTemp[oldValue] = true
+		tinsert(removed, i)
+	end
 	return true
 end
 

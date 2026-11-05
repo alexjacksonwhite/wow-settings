@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
@@ -29,7 +29,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function Tree.__private:__init(...)
@@ -62,9 +62,9 @@ function Tree:GetData(node, fieldName)
 end
 
 ---Inserts a node into the tree
----@param parent number The parent node
+---@param parent? number The parent node
 ---@param ... any The data fields for the node
----@return number @The new node
+---@return number
 function Tree:Insert(parent, ...)
 	local prevSibling = nil
 	for node, nodeParent in pairs(self._parent) do
@@ -152,7 +152,7 @@ end
 
 ---Gets all the children of a node.
 ---@param node number The node
----@return number ... The children
+---@return ...number
 function Tree:GetChildren(node)
 	assert(not next(private.childrenTemp))
 	local child = self._firstChild[node]
@@ -192,7 +192,9 @@ end
 
 ---Iterates over all the children of a node.
 ---@param node number The node
----@return fun(): number @An iterator with fields: `child`
+---@return fun(): number @Iterator with fields: `child`
+---@return table
+---@return number
 function Tree:ChildrenIterator(node)
 	assert(node > 0)
 	return private.ChildrenIteratorHelper, self, node * -1
@@ -200,13 +202,14 @@ end
 
 ---Iterates over the tree in depth-first order.
 ---@param rootNode? number The rootNode to iterate from (defaults to the tree's root node)
----@return fun(): number @An iterator with fields: `node`
+---@return fun(): number @Iterator with fields: `node`
+---@return table
 function Tree:DepthFirstIterator(rootNode)
 	assert(not next(private.treeQueueTemp))
 	local queue = private.treeQueueTemp
 	queue.tree = self
 	tinsert(queue, rootNode or self:GetRoot())
-	return private.DepthFirstIteratorHelper, queue, nil
+	return private.DepthFirstIteratorHelper, queue
 end
 
 ---Gets the depth of a node in the tree.
@@ -230,7 +233,7 @@ function Tree:Wipe()
 end
 
 ---Prints out the tree for debugging.
----@param node? number The root node to dump from
+---@param rootNode? number The root node to dump from
 function Tree:Dump(rootNode)
 	for node in self:DepthFirstIterator(rootNode) do
 		local dataStr = strjoin(",", tostringall(self._dataList:GetRow(node)))

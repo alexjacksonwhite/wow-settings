@@ -18,11 +18,11 @@ local DATA = {}
 function VendorTrade.Get()
 	if LibTSMData.IsRetail() then
 		return DATA.Retail
-	elseif LibTSMData.IsPandaClassic() then
-		return DATA.Panda
+	elseif LibTSMData.IsMistsClassic() then
+		return DATA.Mists
 	elseif LibTSMData.IsBCClassic() then
 		return DATA.BCC
-	elseif LibTSMData.IsVanillaClassic() then
+	elseif LibTSMData.IsVanillaClassic() or LibTSMData.IsForever() then
 		return DATA.Vanilla
 	else
 		error("Unknown game version")
@@ -50,10 +50,10 @@ DATA.BCC = {
 
 
 -- ============================================================================
--- Panda
+-- Mists
 -- ============================================================================
 
-DATA.Panda = {
+DATA.Mists = {
 	["i:37101"] = {
 		["i:79254"] = 1, -- Ivory Ink
 	},

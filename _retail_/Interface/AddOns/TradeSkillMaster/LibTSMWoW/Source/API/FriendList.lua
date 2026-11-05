@@ -11,6 +11,7 @@ local private = {
 	addedFriends = {},
 	invalidCharacters = {},
 }
+local MAX_FRIENDS = 100
 
 
 
@@ -36,12 +37,8 @@ end
 ---Checks if the friend list is populated.
 ---@return boolean
 function FriendList.IsPopulated()
-	local num = C_FriendList.GetNumFriends()
-	if not num then
-		return false
-	end
-	for i = 1, num do
-		if not C_FriendList.GetFriendInfoByIndex(i) then
+	for i = 1, private.GetNumFriends() do
+		if not (C_FriendList.GetFriendInfoByIndex(i) --[[@as FriendInfo?]]) then
 			return false
 		end
 	end
@@ -52,23 +49,23 @@ end
 ---@param character string The character name
 ---@return boolean
 function FriendList.IsFriend(character)
-	return C_FriendList.GetFriendInfo(character) and true or false
+	return private.GetFriendInfoByName(character) and true or false
 end
 
 ---Checks whether or not a friend is online.
 ---@param character string The character name
 ---@return boolean
 function FriendList.IsOnline(character)
-	local info = C_FriendList.GetFriendInfo(character)
+	local info = private.GetFriendInfoByName(character)
 	return info and info.connected or false
 end
 
 ---Checks whether or not a character can be added as a friend.
 ---@return boolean
 function FriendList.CanAdd(character)
-	if C_FriendList.GetNumFriends() == 50 then
+	if private.GetNumFriends() == MAX_FRIENDS then
 		return false
-	elseif not private.invalidCharacters[strlower(character)] then
+	elseif private.invalidCharacters[strlower(character)] then
 		return false
 	end
 	return true
@@ -88,12 +85,15 @@ end
 
 
 
-
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
 
 function private.ChatMsgSystemEventHandler(_, msg)
+	if (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and issecretvalue(msg) then
+		-- The message is a secret, so just ignore it
+		return
+	end
 	if #private.addedFriends == 0 then
 		return
 	end
@@ -105,15 +105,24 @@ function private.ChatMsgSystemEventHandler(_, msg)
 		for i, v in ipairs(private.addedFriends) do
 			if format(ERR_FRIEND_ADDED_S, v) == msg then
 				tremove(private.addedFriends, i)
-				private.invalidCharacters[strlower(v)] = true
+				private.invalidCharacters[strlower(v)] = nil
+				break
 			end
 		end
 	end
 end
 
+function private.GetNumFriends()
+	return C_FriendList.GetNumFriends() --[[@as number?]] or 0
+end
+
+function private.GetFriendInfoByName(name)
+	return C_FriendList.GetFriendInfo(name) --[[@as FriendInfo?]]
+end
+
 function private.FriendListIterator(_, i)
 	i = i + 1
-	if i > C_FriendList.GetNumFriends() then
+	if i > private.GetNumFriends() then
 		return
 	end
 	local info = C_FriendList.GetFriendInfoByIndex(i)

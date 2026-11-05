@@ -5,7 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local UIElements = LibTSMUI:Include("UIElements")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 
 
@@ -14,7 +15,7 @@ local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 -- Element Definition
 -- ============================================================================
 
-local MultiLineInput = UIElements.Define("MultiLineInput", "BaseInput")
+local MultiLineInput = ComponentRegistry.Define("MultiLineInput", "BaseInput")
 
 
 
@@ -24,6 +25,7 @@ local MultiLineInput = UIElements.Define("MultiLineInput", "BaseInput")
 
 function MultiLineInput:__init()
 	local frame = self:_CreateScrollFrame()
+	self._frame = frame
 	self.__super:__init(frame, self:_CreateEditBox(frame))
 
 	frame:EnableMouseWheel(true)
@@ -32,40 +34,35 @@ function MultiLineInput:__init()
 	frame:TSMSetScript("OnMouseWheel", self:__closure("_OnMouseWheel"))
 	frame:TSMSetScript("OnMouseUp", self:__closure("_OnMouseUp"))
 
-	self._scrollbar = self:_CreateScrollbar(frame)
+	self._scrollbar = self:_CreateScrollbar()
 	self._scrollbar:TSMSetScript("OnValueChanged", self:__closure("_OnScrollbarValueChanged"))
 
 	self._editBox:SetMultiLine(true)
-	self._editBox:SetTextInsets(8, 8, 4, 4)
 	frame:SetScrollChild(self._editBox)
 
 	self._editBox:TSMSetScript("OnCursorChanged", self:__closure("_OnCursorChanged"))
 	self._editBox:TSMSetScript("OnSizeChanged", self:__closure("_UpdateScrollBar"))
 
 	self._scrollValue = 0
-	self._ignoreEnter = false
 end
 
 function MultiLineInput:Acquire()
-	self:SetBackgroundColor("ACTIVE_BG")
 	self:SetJustifyH("LEFT")
 	self:SetJustifyV("TOP")
 	self.__super:Acquire()
 	self._scrollValue = 0
-	self._ignoreEnter = false
 	self._scrollbar:SetValue(0)
 end
 
 --- Sets to ignore enter pressed scripts for the input multi-line input.
----@return MultiLineInput
+---@return self
 function MultiLineInput:SetIgnoreEnter()
 	self._editBox:TSMSetScript("OnEnterPressed", nil)
-	self._ignoreEnter = true
 	return self
 end
 
 function MultiLineInput:Draw()
-	self._editBox:SetWidth(self:_GetBaseFrame():GetWidth())
+	self._editBox:SetWidth(self._frame:GetWidth())
 	self.__super:Draw()
 	self:_UpdateScrollBar()
 end
@@ -84,7 +81,7 @@ function MultiLineInput.__private:_UpdateScrollBar()
 end
 
 function MultiLineInput.__private:_OnScrollValueChanged(value)
-	self:_GetBaseFrame():SetVerticalScroll(value)
+	self._frame:SetVerticalScroll(value)
 	self._scrollValue = value
 end
 
@@ -106,7 +103,7 @@ function MultiLineInput.__private:_OnScrollbarValueChanged(_, value)
 end
 
 function MultiLineInput.__private:_FrameOnUpdate()
-	if (self:_GetBaseFrame():IsMouseOver() and self:_GetMaxScroll() > 0) or self._scrollbar.dragging then
+	if (self._frame:IsMouseOver() and self:_GetMaxScroll() > 0) or self._scrollbar.dragging then
 		self._scrollbar:Show()
 	else
 		self._scrollbar:Hide()
@@ -114,40 +111,28 @@ function MultiLineInput.__private:_FrameOnUpdate()
 end
 
 function MultiLineInput.__private:_OnMouseWheel(_, direction)
-	local parentScroll = nil
+	local minValue, maxValue = self._scrollbar:GetMinMaxValues()
+	if self._scrollbar:GetValue() ~= (direction > 0 and minValue or maxValue) then
+		-- Scroll this input
+		self:_ApplyMouseWheel(direction)
+		return
+	end
+	-- Try to scroll the parent
 	local parent = self:GetParentElement()
 	while parent do
-		if UIElements.IsType(parent, "ScrollFrame") then
-			parentScroll = parent
-			break
+		if UIElements.IsType(parent, "BaseScrollFrame") then
+			parent:_ApplyMouseWheel(direction)
+			return
 		else
 			parent = parent:GetParentElement()
 		end
 	end
+end
 
-	if parentScroll then
-		local minValue, maxValue = self._scrollbar:GetMinMaxValues()
-		if direction > 0 then
-			if self._scrollbar:GetValue() == minValue then
-				local scrollAmount = min(parentScroll:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				parentScroll._scrollbar:SetValue(parentScroll._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			else
-				local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			end
-		else
-			if self._scrollbar:GetValue() == maxValue then
-				local scrollAmount = min(parentScroll:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				parentScroll._scrollbar:SetValue(parentScroll._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			else
-				local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-				self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-			end
-		end
-	else
-		local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
-		self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
-	end
+---@private
+function MultiLineInput:_ApplyMouseWheel(direction)
+	local scrollAmount = min(self:_GetDimension("HEIGHT") / 3, Theme.GetMouseWheelScrollAmount())
+	self._scrollbar:SetValue(self._scrollbar:GetValue() + -1 * direction * scrollAmount)
 end
 
 function MultiLineInput.__private:_OnMouseUp()

@@ -1,0 +1,20 @@
+
+CappingSettings = {
+["profileKeys"] = {
+["Bank Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Danedrad Whitehorse"] = "Default",
+},
+["profiles"] = {
+["Default"] = {
+["lock"] = true,
+["position"] = {
+"TOP",
+"TOP",
+-8.332374572753906,
+-77.50028991699219,
+},
+},
+},
+}

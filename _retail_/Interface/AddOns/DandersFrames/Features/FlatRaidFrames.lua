@@ -1,41 +1,40 @@
 local addonName, DF = ...
 
--- ============================================================
--- FLAT RAID FRAMES - PinnedFrames-style implementation
--- Replaces the legacy raidCombinedHeader system
--- Uses SecureGroupHeaderTemplate with nameList for explicit control
--- ============================================================
+
+
+
+
 
 local FlatRaidFrames = {}
 DF.FlatRaidFrames = FlatRaidFrames
 
--- ============================================================
--- MODULE STATE
--- ============================================================
 
--- Frame storage
-FlatRaidFrames.header = nil          -- SecureGroupHeaderTemplate
-FlatRaidFrames.innerContainer = nil  -- Inner container for growth anchor control
+
+
+
+
+FlatRaidFrames.header = nil
+FlatRaidFrames.innerContainer = nil
 FlatRaidFrames.initialized = false
 
--- Pending updates (for combat deferral)
+
 FlatRaidFrames.pendingNameListUpdate = false
 FlatRaidFrames.pendingLayoutUpdate = false
-FlatRaidFrames.pendingVisibility = nil  -- nil = no pending, true/false = pending state
+FlatRaidFrames.pendingVisibility = nil
 FlatRaidFrames.pendingInitialize = false
 FlatRaidFrames.pendingReinitialize = false
 
--- ============================================================
--- DEBUG UTILITIES
--- ============================================================
 
--- Routed to the debug console's FLATRAID category. Every DebugPrint call site
--- in this file feeds this one helper, so the console is the single place to
--- turn them on or off.
+
+
+
+
+
+
 local DebugPrint = DF:MakeDebugPrinter("FLATRAID")
 
--- Build groupFilter string from raidGroupVisible setting
--- Returns e.g. "1,2,3,5,6,7" if group 4 and 8 are hidden
+
+
 local function BuildGroupFilter()
     local db = DF:GetRaidDB()
     if not db or not db.raidGroupVisible then
@@ -44,51 +43,73 @@ local function BuildGroupFilter()
     local groups = {}
     for i = 1, 8 do
         local visible = db.raidGroupVisible[i]
-        if visible == nil or visible then  -- Default to visible
+        if visible == nil or visible then
             groups[#groups + 1] = tostring(i)
         end
     end
     if #groups == 0 then
-        return "1,2,3,4,5,6,7,8"  -- Safety fallback
+        return "1,2,3,4,5,6,7,8"
     end
     return table.concat(groups, ",")
 end
 
--- ============================================================
--- CONFIG ACCESS
--- ============================================================
 
--- Get raid DB (shortcut)
+
+
+
+
 local function GetRaidDB()
     return DF:GetRaidDB()
 end
 
--- Check if we should be active (flat mode, not grouped mode)
+
 local function ShouldBeActive()
     local db = GetRaidDB()
     return db and not db.raidUseGroups
 end
 
--- ============================================================
--- ANCHOR CALCULATION
--- ============================================================
 
--- Get the corner anchor point for the header based on growth settings
--- This determines which corner of innerContainer the header anchors to
+local function FlatModeReachable()
+    if ShouldBeActive() then return true end
+    local real = DF._realRaidDB
+    if real and real.raidUseGroups == false then return true end
+    local ap = DF.db and DF.db.raidAutoProfiles
+    if type(ap) ~= "table" or not ap.enabled then return false end
+    local function flat(p)
+        return type(p) == "table" and type(p.overrides) == "table" and p.overrides.raidUseGroups == false
+    end
+    if type(ap.mythic) == "table" and flat(ap.mythic.profile) then return true end
+    for _, ct in ipairs({ "instanced", "openWorld" }) do
+        local list = type(ap[ct]) == "table" and ap[ct].profiles
+        if type(list) == "table" then
+            for _, p in ipairs(list) do
+                if flat(p) then return true end
+            end
+        end
+    end
+    return false
+end
+
+
+
+
+
+
+
 local function GetHeaderAnchorPoint(db)
     local horizontal = (db.growDirection == "HORIZONTAL")
     local frameAnchor = db.raidFlatFrameAnchor or "START"
     local columnAnchor = db.raidFlatColumnAnchor or "START"
     
     if horizontal then
-        -- Horizontal: frameAnchor controls left/right, columnAnchor controls top/bottom
+
         if frameAnchor == "END" then
             return (columnAnchor == "END") and "BOTTOMRIGHT" or "TOPRIGHT"
         else
             return (columnAnchor == "END") and "BOTTOMLEFT" or "TOPLEFT"
         end
     else
-        -- Vertical: frameAnchor controls top/bottom, columnAnchor controls left/right
+
         if frameAnchor == "END" then
             return (columnAnchor == "END") and "BOTTOMRIGHT" or "BOTTOMLEFT"
         else
@@ -97,85 +118,96 @@ local function GetHeaderAnchorPoint(db)
     end
 end
 
--- Get the anchor point for innerContainer within raidContainer
--- This is the "growth anchor" - where the frame group is positioned/grows from
--- Maps simplified options (START/CENTER/END) to WoW anchor points
--- The mapping depends on orientation (Rows vs Columns)
+
+
+
+
 local function GetGrowthAnchorPoint(db)
     local growthAnchor = db.raidFlatGrowthAnchor or "START"
-    local horizontal = (db.growDirection == "HORIZONTAL")  -- true = Rows, false = Columns
+    local horizontal = (db.growDirection == "HORIZONTAL")
     
     if growthAnchor == "START" then
         return "TOPLEFT"
     elseif growthAnchor == "CENTER" then
         return "CENTER"
     elseif growthAnchor == "END" then
-        -- End position depends on orientation
+
         if horizontal then
-            -- Rows: End means bottom-left
+
             return "BOTTOMLEFT"
         else
-            -- Columns: End means top-right
+
             return "TOPRIGHT"
         end
     else
-        -- Legacy values - map directly
+
         return growthAnchor
     end
 end
 
--- (Removed) GetGroupRoster — built a { [name] = true } lookup of the current group.
--- No callers: flat-raid layout works from unit tokens and the header's own child
--- list, never from a set of names. (Names are also a poor key under 12.1, where
--- UnitName can return a secret value.)
 
 
--- ============================================================
--- NAMELIST BUILDING
--- This is the core of the new system - we build a sorted list
--- of player names and let SecureGroupHeaderTemplate display them
--- ============================================================
 
--- Build a sorted nameList string based on current settings
--- This replaces the complex groupBy/groupingOrder/groupFilter juggling
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function WithPlaceholderToken(list, hidden, placeholderOutsideSet)
+    if hidden or placeholderOutsideSet or not UNKNOWNOBJECT then return list end
+    if list == "" then return UNKNOWNOBJECT end
+    return list .. "," .. UNKNOWNOBJECT
+end
+
 function FlatRaidFrames:BuildSortedNameList()
     local db = GetRaidDB()
     if not db then return "" end
     
     local numMembers = GetNumGroupMembers()
     if numMembers == 0 then
-        -- Solo - just return player name
-        return UnitName("player") or ""
+
+        return DF:GetPartyHeaderName("player") or ""
     end
     
-    -- Settings
+
     local separateMeleeRanged = db.sortSeparateMeleeRanged
     local sortByClass = db.sortByClass
     local sortAlphabetical = db.sortAlphabetical
     
-    -- ★ ONE SHARED TABLE (Core/Config.lua). This used to be a local copy; see the
-    -- header there for the three-way disagreement it caused.
+
     local meleeSpecs = DF.MELEE_SPECS
     
     local meleeClasses = DF.MELEE_CLASSES
     
-    -- Get melee/ranged type for a unit
+
     local function GetMeleeRangedType(unit, role, class)
         if role ~= "DAMAGER" then return nil end
         
-        -- ☠ SAME PRIORITY AS THE HEADER PATH (Frames/Headers.lua GetMeleeRangedType):
-        -- SecureSort.specCache -> the game's inspect cache -> class fallback. This site
-        -- went straight to GetInspectSpecialization, which answers 0 until an inspect
-        -- lands, so every melee spec whose CLASS fallback is not melee -- Survival Hunter,
-        -- Feral Druid, Windwalker Monk, Retribution Paladin, Enhancement Shaman -- sorted
-        -- as RANGED in flat raid while grouped raid already had them as MELEE, then jumped
-        -- across once the inspect resolved. The persistent cache is what stops that flip,
-        -- which is precisely why the header path consults it first.
+
+
+
+
+
+
+
+
         local specID
-        if UnitIsUnit(unit, "player") then
-            local spec = GetSpecialization()
+        if DF.UnitIsUnit(unit, "player") then
+            local spec = C_SpecializationInfo.GetSpecialization()
             if spec then
-                specID = GetSpecializationInfo(spec)
+                specID = C_SpecializationInfo.GetSpecializationInfo(spec)
             end
         else
             local cache = DF.SecureSort and DF.SecureSort.specCache
@@ -187,28 +219,29 @@ function FlatRaidFrames:BuildSortedNameList()
                 end
             end
             if not specID then
-                specID = GetInspectSpecialization(unit)
+                specID = (C_SpecializationInfo.GetInspectSpecialization or GetInspectSpecialization)(unit)
             end
         end
         
-        if specID and specID > 0 then
+
+        if specID and specID > 0 and not DF.IS_FOREVER then
             return meleeSpecs[specID] and "MELEE" or "RANGED"
         end
         
-        -- Fallback to class-based detection
+
         return meleeClasses[class] and "MELEE" or "RANGED"
     end
     
-    -- Build role priority from settings
+
     local roleOrder = db.sortRoleOrder or {"TANK", "HEALER", "MELEE", "RANGED"}
     local rolePriority = {}
     
     for i, role in ipairs(roleOrder) do
         if separateMeleeRanged then
-            -- When separating melee/ranged, use MELEE and RANGED directly
+
             rolePriority[role] = i
         else
-            -- When not separating, map MELEE/RANGED to DAMAGER
+
             if role == "MELEE" or role == "RANGED" then
                 if not rolePriority["DAMAGER"] then
                     rolePriority["DAMAGER"] = i
@@ -219,7 +252,7 @@ function FlatRaidFrames:BuildSortedNameList()
         end
     end
     
-    -- Defaults
+
     rolePriority["TANK"] = rolePriority["TANK"] or 1
     rolePriority["HEALER"] = rolePriority["HEALER"] or 2
     if separateMeleeRanged then
@@ -230,7 +263,7 @@ function FlatRaidFrames:BuildSortedNameList()
     end
     rolePriority["NONE"] = 99
     
-    -- Class priority
+
     local classOrder = db.sortClassOrder or {
         "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "EVOKER", "HUNTER", 
         "MAGE", "MONK", "PALADIN", "PRIEST", "ROGUE", 
@@ -241,41 +274,46 @@ function FlatRaidFrames:BuildSortedNameList()
         classPriority[className] = i
     end
     
-    -- Gather all raid members with their info
+
     local members = {}
     local playerEntry = nil
 
-    -- Secret-safe predicate (issecretvalue may not exist on older clients).
-    -- Hoisted above the member loop: roster names are checked here too.
+
+
     local issecretvalue = issecretvalue or function() return false end
 
-    -- #78: drop members belonging to a pinned set with "Hide from Main Frames" on,
-    -- so a pinned unit doesn't also appear in the flat raid frames. The player is
-    -- hidden only when they themselves are pinned into a hiding set (__hidePlayer).
-    -- nil (the common case) is a cheap no-op. Name match mirrors the secure-header
-    -- builder: realm-qualified fullName for others, __hidePlayer flag for self.
+
+
+
+
+
     local hidden = DF.GetPinnedHiddenNames and DF:GetPinnedHiddenNames()
+    local placeholderOutsideSet = false
 
     for i = 1, numMembers do
         local unit = "raid" .. i
-        -- Name comes from GetRaidRosterInfo, NOT UnitName: for raid-kind
-        -- units, SecureGroupHeaderTemplate matches nameList tokens against
-        -- GetRaidRosterInfo names (already realm-qualified for cross-realm),
-        -- and the roster usually knows a member's name BEFORE their player
-        -- object loads (UnitName returns UNKNOWNOBJECT while they're loading
-        -- in — e.g. a BG backfill joining mid-match). Building from UnitName
-        -- inserted a literal "Unknown" token that never matches anything,
-        -- hiding that frame until the next out-of-combat rebuild. A member
-        -- the roster can't name yet is skipped instead: the secure header
-        -- hides a nil-roster-name unit in EVERY mode anyway, and the roster
-        -- filling in fires GROUP_ROSTER_UPDATE, which rebuilds this list.
-        -- (issecretvalue first: comparing/testing a secret value crashes.)
+
+
+
+
+
+
+
+
+
+
+
+
         local fullName, _, subgroup = GetRaidRosterInfo(i)
+        if not issecretvalue(fullName) and fullName == UNKNOWNOBJECT
+            and subgroup and db.raidGroupVisible and db.raidGroupVisible[subgroup] == false then
+            placeholderOutsideSet = true
+        end
 
         if not issecretvalue(fullName) and fullName and fullName ~= UNKNOWNOBJECT then
-            -- Filter by group visibility
+
             if subgroup and db.raidGroupVisible and db.raidGroupVisible[subgroup] == false then
-                -- Skip members in hidden groups
+
             else
             local name = fullName:match("([^%-]+)") or fullName
 
@@ -285,7 +323,7 @@ function FlatRaidFrames:BuildSortedNameList()
             local _, class = UnitClass(unit)
             class = class or "UNKNOWN"
             
-            -- Determine sort role (may be MELEE/RANGED if separation enabled)
+
             local sortRole
             if separateMeleeRanged then
                 local meleeRanged = GetMeleeRangedType(unit, role, class)
@@ -294,10 +332,13 @@ function FlatRaidFrames:BuildSortedNameList()
                 sortRole = role
             end
             
-            local isPlayer = UnitIsUnit(unit, "player")
+            local isPlayer = DF.UnitIsUnit(unit, "player")
             
+
+
+
             local entry = {
-                name = name,
+                name = isPlayer and fullName or name,
                 fullName = fullName,
                 role = role,
                 sortRole = sortRole,
@@ -317,15 +358,15 @@ function FlatRaidFrames:BuildSortedNameList()
                     table.insert(members, entry)
                 end
             end
-            end  -- group visibility filter
+            end
         end
     end
     
-    -- #78: when frame sorting is OFF, "Hide from Main Frames" still forces this
-    -- nameList path (the only way to exclude a unit from a secure header). Don't
-    -- impose role order — the user turned sorting off. Emit the kept members in
-    -- raid-index order (deterministic, to avoid an unstable-sort reshuffle), just
-    -- with the hidden units removed. Mirrors DF:BuildSortedNameList's behaviour.
+
+
+
+
+
     if not db.sortEnabled then
         local ordered = {}
         if playerEntry then ordered[#ordered + 1] = playerEntry end
@@ -340,31 +381,31 @@ function FlatRaidFrames:BuildSortedNameList()
         for _, e in ipairs(ordered) do
             idxNames[#idxNames + 1] = e.isPlayer and e.name or e.fullName
         end
-        local idxResult = table.concat(idxNames, ",")
+        local idxResult = WithPlaceholderToken(table.concat(idxNames, ","), hidden, placeholderOutsideSet)
         DebugPrint("BuildSortedNameList (sorting off, index order):", idxResult)
         return idxResult
     end
 
-    -- Per-element key for name comparisons: a unit's name can be SECRET in
-    -- combat (Midnight), and even ~= on a secret string throws. A secret (or
-    -- missing) name falls back to the unit token — plain and unique. Pure
-    -- per-element substitution keeps the comparator a consistent total order.
-    -- Prefer fullName (realm-qualified, matches the nameList) over the short name.
-    -- (issecretvalue already hoisted above the member loop.)
+
+
+
+
+
+
     local function NameKey(m)
         local n = m.fullName or m.name
         if n == nil or issecretvalue(n) then return tostring(m.unit) end
         return n
     end
 
-    -- Sort function
+
     local function sortFunc(a, b)
-        -- Sort by role priority first
+
         if a.rolePriority ~= b.rolePriority then
             return a.rolePriority < b.rolePriority
         end
 
-        -- Then by class if enabled
+
         if sortByClass then
             if a.classPriority ~= b.classPriority then
                 return a.classPriority < b.classPriority
@@ -373,7 +414,7 @@ function FlatRaidFrames:BuildSortedNameList()
 
         local nameA, nameB = NameKey(a), NameKey(b)
 
-        -- Then alphabetically if enabled
+
         if sortAlphabetical then
             if sortAlphabetical == "ZA" then
                 return nameA > nameB
@@ -382,38 +423,38 @@ function FlatRaidFrames:BuildSortedNameList()
             end
         end
 
-        -- Deterministic final tiebreak: equal-key members (same role,
-        -- Alphabetical off) have no defined order, and Lua's table.sort is NOT
-        -- stable — roster-driven re-sorts reshuffled same-role players
-        -- mid-encounter. Same fix as Headers.lua SortMembers; flat mode had
-        -- the identical bug.
+
+
+
+
+
         if nameA ~= nameB then
             return nameA < nameB
         end
         return false
     end
     
-    -- Sort members
+
     table.sort(members, sortFunc)
     
-    -- Build the nameList based on selfPosition setting
+
     local selfPosition = db.sortSelfPosition or "FIRST"
     local names = {}
     
     if selfPosition == "FIRST" and playerEntry then
-        -- Player first (use short name for player)
+
         table.insert(names, playerEntry.name)
         for _, entry in ipairs(members) do
             table.insert(names, entry.fullName)
         end
     elseif selfPosition == "LAST" and playerEntry then
-        -- Others first, player last
+
         for _, entry in ipairs(members) do
             table.insert(names, entry.fullName)
         end
         table.insert(names, playerEntry.name)
     else
-        -- SORTED - include player in sorting
+
         if playerEntry then
             table.insert(members, playerEntry)
             table.sort(members, sortFunc)
@@ -427,15 +468,15 @@ function FlatRaidFrames:BuildSortedNameList()
         end
     end
     
-    local result = table.concat(names, ",")
+    local result = WithPlaceholderToken(table.concat(names, ","), hidden, placeholderOutsideSet)
     DebugPrint("BuildSortedNameList result:", result)
     return result
 end
 
--- ============================================================
--- FRAME CREATION
--- Uses the same "startingIndex trick" as PinnedFrames
--- ============================================================
+
+
+
+
 
 function FlatRaidFrames:CreateFrames()
     if self.header then
@@ -448,7 +489,7 @@ function FlatRaidFrames:CreateFrames()
         return
     end
     
-    -- Need raidContainer to exist
+
     if not DF.raidContainer then
         DebugPrint("raidContainer doesn't exist yet, deferring creation")
         return
@@ -462,53 +503,53 @@ function FlatRaidFrames:CreateFrames()
     
     DebugPrint("Creating FlatRaidFrames...")
     
-    -- ============================================================
-    -- Create innerContainer - this handles growth anchor positioning
-    -- The innerContainer sits inside raidContainer and resizes to fit frames
-    -- Its anchor point within raidContainer determines growth direction
-    -- ============================================================
+
+
+
+
+
     self.innerContainer = CreateFrame("Frame", "DandersFlatRaidInnerContainer", DF.raidContainer)
-    self.innerContainer:SetSize(100, 100)  -- Will be resized by ResizeInnerContainer
+    self.innerContainer:SetSize(100, 100)
     
-    -- Anchor innerContainer based on growth anchor setting
+
     local growthAnchor = GetGrowthAnchorPoint(db)
     self.innerContainer:SetPoint(growthAnchor, DF.raidContainer, growthAnchor, 0, 0)
     DebugPrint("InnerContainer anchored to:", growthAnchor)
     
-    -- ============================================================
-    -- Create SecureGroupHeaderTemplate - parented to innerContainer
-    -- ============================================================
+
+
+
     self.header = CreateFrame("Frame", "DandersFlatRaidHeader", self.innerContainer, "SecureGroupHeaderTemplate")
     
-    -- Show all raid members - nameList controls which are visible
+
     self.header:SetAttribute("showPlayer", true)
     self.header:SetAttribute("showParty", false)
     self.header:SetAttribute("showRaid", true)
     self.header:SetAttribute("showSolo", true)
     self.header:SetAttribute("groupFilter", BuildGroupFilter())
     
-    -- Use same template as main frames
+
     self.header:SetAttribute("template", "DandersUnitButtonTemplate")
     
-    -- ============================================================
-    -- CRITICAL: Apply layout attributes BEFORE startingIndex trick
-    -- This matches the original CreateRaidCombinedHeader order
-    -- ============================================================
+
+
+
+
     self:ApplyLayoutAttributesInternal()
     
-    -- Store frame dimensions
+
     self.header:SetAttribute("frameWidth", db.frameWidth or 80)
     self.header:SetAttribute("frameHeight", db.frameHeight or 40)
     
-    -- ============================================================
-    -- STARTINGINDEX TRICK - Pre-create all 40 frames
-    -- ============================================================
-    self.header:SetAttribute("startingIndex", -39)  -- Creates up to 40 frames
+
+
+
+    self.header:SetAttribute("startingIndex", -39)
     self.header:Show()
-    self.header:SetAttribute("startingIndex", 1)    -- Reset to normal
-    -- DON'T hide - visibility is managed by SetEnabled later
+    self.header:SetAttribute("startingIndex", 1)
+
     
-    -- Count created children and set their sizes
+
     local childCount = 0
     local frameWidth = db.frameWidth or 80
     local frameHeight = db.frameHeight or 40
@@ -516,27 +557,27 @@ function FlatRaidFrames:CreateFrames()
         local child = self.header:GetAttribute("child" .. i)
         if child then
             childCount = childCount + 1
-            child:SetSize(frameWidth, frameHeight)
+            DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
             child.isRaidFrame = true
             if DF.RegisterRaidFrame then DF:RegisterRaidFrame(child) end
         end
     end
     DebugPrint("Created", childCount, "child frames, sized to", frameWidth, "x", frameHeight)
 
-    -- Now switch to nameList mode and set initial nameList
+
     self.header:SetAttribute("sortMethod", "NAMELIST")
-    self.header:SetAttribute("groupFilter", nil)  -- Clear groupFilter, nameList takes over
+    self.header:SetAttribute("groupFilter", nil)
     self:UpdateNameList()
     
-    -- Hide until SetEnabled is called
+
     self.header:Hide()
     self.innerContainer:Hide()
     
     DebugPrint("FlatRaidFrames creation complete")
 end
 
--- Internal function to apply layout attributes (called during creation)
--- Uses anchor calculations like PinnedFrames
+
+
 function FlatRaidFrames:ApplyLayoutAttributesInternal()
     local header = self.header
     if not header then return end
@@ -551,26 +592,26 @@ function FlatRaidFrames:ApplyLayoutAttributesInternal()
     local frameAnchor = db.raidFlatFrameAnchor or "START"
     local columnAnchor = db.raidFlatColumnAnchor or "START"
     
-    -- Frame anchor point determines where first frame is placed and growth direction
-    -- HORIZONTAL: START=LEFT (grow right), END=RIGHT (grow left)
-    -- VERTICAL: START=TOP (grow down), END=BOTTOM (grow up)
+
+
+
     local point, xOff, yOff
     if horizontal then
         if frameAnchor == "END" then
             point = "RIGHT"
-            xOff = -hSpacing  -- Negative to grow left
+            xOff = -hSpacing
         else
             point = "LEFT"
-            xOff = hSpacing   -- Positive to grow right
+            xOff = hSpacing
         end
         yOff = 0
     else
         if frameAnchor == "END" then
             point = "BOTTOM"
-            yOff = vSpacing   -- Positive to grow up
+            yOff = vSpacing
         else
             point = "TOP"
-            yOff = -vSpacing  -- Negative to grow down
+            yOff = -vSpacing
         end
         xOff = 0
     end
@@ -579,9 +620,9 @@ function FlatRaidFrames:ApplyLayoutAttributesInternal()
     header:SetAttribute("xOffset", xOff)
     header:SetAttribute("yOffset", yOff)
     
-    -- Column anchor point determines where new columns/rows appear
-    -- HORIZONTAL: columns are vertical, START=TOP (down), END=BOTTOM (up)
-    -- VERTICAL: columns are horizontal, START=LEFT (right), END=RIGHT (left)
+
+
+
     local colAnchorPoint, colSpacing
     if horizontal then
         colSpacing = vSpacing
@@ -596,7 +637,7 @@ function FlatRaidFrames:ApplyLayoutAttributesInternal()
     header:SetAttribute("maxColumns", math.ceil(40 / unitsPerRow))
     header:SetAttribute("unitsPerColumn", unitsPerRow)
     
-    -- Anchor header to innerContainer corner based on growth settings
+
     local headerAnchorPoint = GetHeaderAnchorPoint(db)
     header:ClearAllPoints()
     header:SetPoint(headerAnchorPoint, self.innerContainer, headerAnchorPoint, 0, 0)
@@ -607,10 +648,10 @@ function FlatRaidFrames:ApplyLayoutAttributesInternal()
     DebugPrint("  columnAnchorPoint:", colAnchorPoint)
 end
 
--- ============================================================
--- LAYOUT SETTINGS
--- Applies positioning attributes to the header (for runtime changes)
--- ============================================================
+
+
+
+
 
 function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
     local header = self.header
@@ -635,7 +676,7 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
     local frameAnchor = db.raidFlatFrameAnchor or "START"
     local columnAnchor = db.raidFlatColumnAnchor or "START"
     
-    -- Frame anchor point determines where first frame is placed and growth direction
+
     local point, xOff, yOff
     if horizontal then
         if frameAnchor == "END" then
@@ -657,15 +698,15 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
         xOff = 0
     end
     
-    -- CRITICAL: clear every child's anchor points BEFORE changing the layout
-    -- attributes below. Each SetAttribute("point"/"columnAnchorPoint"/…) fires
-    -- SecureGroupHeader_Update while the header is visible, and that function
-    -- re-anchors displayed children with SetPoint WITHOUT ClearAllPoints-ing them
-    -- first (Blizzard_RestrictedAddOnEnvironment/SecureGroupHeaders.lua). So flipping
-    -- the growth point (Horizontal LEFT -> Vertical TOP) leaves each child anchored by
-    -- both points, cascading diagonally (the "staircase"). Clearing first means every
-    -- re-layout SetPoint lands clean. Mirrors DF:UpdateRaidHeaderLayoutAttributes /
-    -- PinnedFrames:ApplyLayoutSettings.
+
+
+
+
+
+
+
+
+
     for i = 1, 40 do
         local child = header:GetAttribute("child" .. i)
         if child then child:ClearAllPoints() end
@@ -675,7 +716,7 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
     header:SetAttribute("xOffset", xOff)
     header:SetAttribute("yOffset", yOff)
 
-    -- Column anchor point
+
     local colAnchorPoint, colSpacing
     if horizontal then
         colSpacing = vSpacing
@@ -690,18 +731,18 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
     header:SetAttribute("maxColumns", math.ceil(40 / unitsPerRow))
     header:SetAttribute("unitsPerColumn", unitsPerRow)
     
-    -- Store frame dimensions for the template
+
     header:SetAttribute("frameWidth", frameWidth)
     header:SetAttribute("frameHeight", frameHeight)
     
-    -- Update innerContainer anchor (growth anchor)
+
     if self.innerContainer then
         local growthAnchor = GetGrowthAnchorPoint(db)
         self.innerContainer:ClearAllPoints()
         self.innerContainer:SetPoint(growthAnchor, DF.raidContainer, growthAnchor, 0, 0)
     end
     
-    -- Update header anchor to innerContainer corner
+
     local headerAnchorPoint = GetHeaderAnchorPoint(db)
     header:ClearAllPoints()
     header:SetPoint(headerAnchorPoint, self.innerContainer, headerAnchorPoint, 0, 0)
@@ -714,26 +755,26 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
     DebugPrint("  spacing:", hSpacing, vSpacing)
     DebugPrint("  unitsPerRow:", unitsPerRow)
     
-    -- ============================================================
-    -- CRITICAL: 4-step refresh to force repositioning
-    -- This is the secret sauce from the working PinnedFrames
-    -- Skip when called from SetEnabled - UpdateNameList() follows immediately
-    -- and does its own rebuild, making this stale-data refresh redundant
-    -- ============================================================
+
+
+
+
+
+
     if not skipRefresh and header:IsShown() then
-        -- Save current sorting state
+
         local currentNameList = header:GetAttribute("nameList")
         local currentGroupBy = header:GetAttribute("groupBy")
         local currentGroupingOrder = header:GetAttribute("groupingOrder")
         local currentGroupFilter = header:GetAttribute("groupFilter")
         local currentSortMethod = header:GetAttribute("sortMethod")
         
-        -- Step 1: Clear nameList/groupBy to remove unit assignments
+
         header:SetAttribute("groupBy", nil)
         header:SetAttribute("nameList", "")
         
-        -- Step 2: Clear all child positions and sync isRaidFrame flag
-        -- Always true: these are structurally raid children regardless of IsInRaid() state
+
+
         for i = 1, 40 do
             local child = header:GetAttribute("child" .. i)
             if child then
@@ -743,19 +784,19 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
             end
         end
         
-        -- Step 3: Force header to process by hiding and showing
+
         header:Hide()
         header:Show()
         
-        -- Step 4: Restore sorting - this reassigns units with new layout
+
         if currentGroupBy then
-            -- Was using groupBy mode
+
             header:SetAttribute("groupingOrder", currentGroupingOrder)
             header:SetAttribute("groupFilter", currentGroupFilter)
             header:SetAttribute("sortMethod", currentSortMethod)
             header:SetAttribute("groupBy", currentGroupBy)
         elseif currentNameList and currentNameList ~= "" then
-            -- Was using nameList mode
+
             header:SetAttribute("nameList", currentNameList)
             header:SetAttribute("sortMethod", "NAMELIST")
         end
@@ -763,12 +804,12 @@ function FlatRaidFrames:ApplyLayoutSettings(skipRefresh)
         DebugPrint("  4-step refresh complete")
     end
     
-    -- Resize innerContainer to fit frames
+
     self:ResizeInnerContainer()
 end
 
--- Force the header to recalculate child positions
--- This is needed after changing layout attributes
+
+
 function FlatRaidFrames:RefreshLayout()
     local header = self.header
     if not header then return end
@@ -784,19 +825,19 @@ function FlatRaidFrames:RefreshLayout()
     
     DebugPrint("RefreshLayout - resizing children and toggling startingIndex")
     
-    -- FIRST: Resize all child frames and sync isRaidFrame flag (needed for proper positioning)
+
     for i = 1, 40 do
         local child = header:GetAttribute("child" .. i)
         if child then
-            child:SetSize(frameWidth, frameHeight)
+            DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
             child.isRaidFrame = true
             if DF.RegisterRaidFrame then DF:RegisterRaidFrame(child) end
         end
     end
     
-    -- Force SecureGroupHeaderTemplate to re-evaluate child positions
-    -- by toggling startingIndex - this triggers a full layout refresh
-    -- (Same approach as legacy ApplyFlatLayoutAttributes)
+
+
+
     local currentStartingIndex = header:GetAttribute("startingIndex") or 1
     header:SetAttribute("startingIndex", currentStartingIndex == 1 and 2 or 1)
     header:SetAttribute("startingIndex", 1)
@@ -804,13 +845,13 @@ function FlatRaidFrames:RefreshLayout()
     DebugPrint("Layout refreshed - children resized, startingIndex toggled")
 end
 
--- Resize innerContainer to fit the visible frames
--- This is what makes the CENTER growth anchor work - as innerContainer resizes,
--- it expands symmetrically from its center point
+
+
+
 function FlatRaidFrames:ResizeInnerContainer()
     if not self.innerContainer or not self.header then return end
-    -- (Removed) an entry trace. This function logs its RESULT further down, which is the
-    -- part worth having; announcing that it had started added nothing.
+
+
     
     local db = GetRaidDB()
     if not db then return end
@@ -822,7 +863,7 @@ function FlatRaidFrames:ResizeInnerContainer()
     local vSpacing = db.raidFlatVerticalSpacing or 2
     local unitsPerRow = db.raidPlayersPerRow or 5
     
-    -- Count visible children
+
     local visibleCount = 0
     for i = 1, 40 do
         local child = self.header:GetAttribute("child" .. i)
@@ -841,11 +882,11 @@ function FlatRaidFrames:ResizeInnerContainer()
     
     local width, height
     if horizontal then
-        -- Horizontal: cols frames across, rows down
+
         width = cols * frameWidth + (cols - 1) * hSpacing
         height = rows * frameHeight + (rows - 1) * vSpacing
     else
-        -- Vertical: rows frames down, cols across
+
         width = rows * frameWidth + (rows - 1) * hSpacing
         height = cols * frameHeight + (cols - 1) * vSpacing
     end
@@ -853,9 +894,9 @@ function FlatRaidFrames:ResizeInnerContainer()
     self.innerContainer:SetSize(width, height)
     DF:Debug("FLATRAID", "ResizeInnerContainer: %dx%d (%d visible, %d rows, %d cols)", width, height, visibleCount, rows, cols)
     
-    -- Only resize the shared raidContainer if flat mode is actually active
-    -- In grouped mode, the position handler manages container sizing — FlatRaid
-    -- must NOT touch it or grouped headers will jump to wrong positions
+
+
+
     local rdb = GetRaidDB()
     if rdb and not rdb.raidUseGroups then
         self:UpdateContainerSize()
@@ -865,7 +906,7 @@ function FlatRaidFrames:ResizeInnerContainer()
     end
 end
 
--- Update container size based on layout settings
+
 function FlatRaidFrames:UpdateContainerSize()
     if not DF.raidContainer then return end
     if InCombatLockdown() then return end
@@ -896,14 +937,14 @@ function FlatRaidFrames:UpdateContainerSize()
         math.floor(oldW + 0.5), math.floor(oldH + 0.5),
         math.floor(containerWidth + 0.5), math.floor(containerHeight + 0.5),
         tostring(db.raidUseGroups))
-    -- (Removed) a restatement: the line directly above already reports both dimensions,
-    -- rounded, alongside the grouped/flat mode that produced them.
+
+
 end
 
--- ============================================================
--- NAMELIST UPDATE
--- The key function - sets the nameList attribute
--- ============================================================
+
+
+
+
 
 function FlatRaidFrames:UpdateSorting()
     local header = self.header
@@ -912,7 +953,7 @@ function FlatRaidFrames:UpdateSorting()
         return
     end
 
-    -- Safety: bail out if grouped mode is active — FlatRaid should not be sorting
+
     local rdb = GetRaidDB()
     if rdb and rdb.raidUseGroups then
         DF:Debug("FLATRAID", "UpdateSorting: BLOCKED (grouped mode active, raidUseGroups=true)")
@@ -925,11 +966,11 @@ function FlatRaidFrames:UpdateSorting()
         return
     end
 
-    -- FrameSort integration: yield sorting to FrameSort when active
-    -- ★ SAY SO. Handing sorting to another addon is a top-tier "my sorting stopped working"
-    -- cause, and it returned in silence one line above the "UpdateSorting: starting"
-    -- heartbeat -- so the log showed neither a start nor a reason, which reads as this
-    -- function never having been called.
+
+
+
+
+
     if DF:IsFrameSortActive() then
         DF:Debug("FLATRAID", "UpdateSorting: yielding to FrameSort, not sorting here")
         return
@@ -940,11 +981,11 @@ function FlatRaidFrames:UpdateSorting()
     local db = GetRaidDB()
     if not db then return end
 
-    -- Re-apply layout attributes (point, xOffset, yOffset) from the DB
-    -- so that Hide/Show below rebuilds children with the correct spacing. (#269)
+
+
     self:ApplyLayoutSettings(true)
     
-    -- Check sorting settings
+
     local sortEnabled = db.sortEnabled
     local selfPosition = db.sortSelfPosition or "SORTED"
     local separateMeleeRanged = db.sortSeparateMeleeRanged
@@ -954,59 +995,59 @@ function FlatRaidFrames:UpdateSorting()
     DebugPrint("UpdateSorting: sortEnabled=", sortEnabled, "selfPosition=", selfPosition)
     DebugPrint("  separateMeleeRanged=", separateMeleeRanged, "sortByClass=", sortByClass, "sortAlphabetical=", sortAlphabetical)
 
-    -- #78: excluding pinned-and-hidden members can ONLY be done via the nameList
-    -- (INDEX and groupBy modes assign every unit and can't drop one), so force the
-    -- nameList path whenever a "Hide from Main Frames" set is active. When sorting
-    -- is off, BuildSortedNameList emits the kept members in raid-index order, so
-    -- hiding never silently turns sorting on.
+
+
+
+
+
     local hasHidden = DF.GetPinnedHiddenNames and DF:GetPinnedHiddenNames() ~= nil
 
-    -- CRITICAL: Handle sortEnabled=false first
-    -- Must clear ALL sorting attributes to prevent stale nameList/groupBy from persisting
+
+
     if not sortEnabled and not hasHidden then
         DebugPrint("  Sorting DISABLED - using INDEX mode (clearing all attributes)")
         
-        -- Clear all sorting attributes with nil
+
         header:SetAttribute("nameList", nil)
         header:SetAttribute("groupBy", nil)
         header:SetAttribute("groupingOrder", nil)
         header:SetAttribute("roleFilter", nil)
         header:SetAttribute("strictFiltering", nil)
-        header:SetAttribute("groupFilter", BuildGroupFilter())  -- Respect group visibility
+        header:SetAttribute("groupFilter", BuildGroupFilter())
         header:SetAttribute("sortMethod", "INDEX")
         
-        -- Force header to recalculate by toggling visibility
+
         if header:IsShown() then
             header:Hide()
             header:Show()
         end
         
-        -- Resize innerContainer to fit visible frames
+
         self:ResizeInnerContainer()
         return
     end
     
-    -- Determine if we need nameList (complex sorting) or can use groupBy (simple role sorting)
-    -- Use groupBy when: selfPosition=="SORTED" AND no advanced options
+
+
     local useGroupBy = selfPosition == "SORTED"
                        and not separateMeleeRanged
                        and not sortByClass
                        and not sortAlphabetical
-                       and not hasHidden  -- #78: groupBy can't exclude units; force nameList
+                       and not hasHidden
     
     DebugPrint("  useGroupBy=", useGroupBy)
     
     if useGroupBy then
-        -- Simple mode: use groupBy=ASSIGNEDROLE with groupingOrder from role priority
-        -- This matches how grouped layouts work
+
+
         
-        -- Build groupingOrder from role priority
+
         local roleOrder = db.sortRoleOrder or {"TANK", "HEALER", "MELEE", "RANGED"}
         local groupingOrder = {}
         
         for _, role in ipairs(roleOrder) do
             if role == "MELEE" or role == "RANGED" then
-                -- Map MELEE/RANGED to DAMAGER for groupBy (it only understands TANK/HEALER/DAMAGER)
+
                 if not tContains(groupingOrder, "DAMAGER") then
                     table.insert(groupingOrder, "DAMAGER")
                 end
@@ -1018,27 +1059,27 @@ function FlatRaidFrames:UpdateSorting()
         local orderString = table.concat(groupingOrder, ",")
         DebugPrint("  Using groupBy mode, groupingOrder:", orderString)
         
-        -- Set attributes for groupBy mode
-        -- CRITICAL ORDER: 
-        -- 1. Clear groupBy first (in case it was already set, setting other attrs would trigger update)
-        -- 2. Set all other attributes
-        -- 3. Set groupBy last (this triggers the update)
-        header:SetAttribute("groupBy", nil)  -- Clear first!
+
+
+
+
+
+        header:SetAttribute("groupBy", nil)
         header:SetAttribute("nameList", nil)
         header:SetAttribute("groupingOrder", orderString)
         header:SetAttribute("groupFilter", BuildGroupFilter())
-        header:SetAttribute("sortMethod", "NAME")  -- Sort alphabetically within groups
-        header:SetAttribute("groupBy", "ASSIGNEDROLE")  -- This triggers update, must be last
+        header:SetAttribute("sortMethod", "NAME")
+        header:SetAttribute("groupBy", "ASSIGNEDROLE")
     else
-        -- Complex mode: use nameList for full control over order
+
         local nameList = self:BuildSortedNameList()
         DebugPrint("  Using nameList mode:", nameList ~= "" and nameList or "(empty)")
 
-        -- Set attributes for nameList mode
-        -- CRITICAL ORDER (#543): Set nameList/sortMethod FIRST, then clear groupBy attrs.
-        -- If we clear groupBy/groupFilter first, the header enters an invalid intermediate
-        -- state where stale group-header children (and their Blizzard PrivateAuraAnchor
-        -- children) cause "calling 'Hide' on bad self" errors during the Hide/Show toggle.
+
+
+
+
+
         header:SetAttribute("nameList", nameList)
         header:SetAttribute("sortMethod", "NAMELIST")
         header:SetAttribute("groupBy", nil)
@@ -1046,26 +1087,26 @@ function FlatRaidFrames:UpdateSorting()
         header:SetAttribute("groupFilter", nil)
     end
 
-    -- Force header to recalculate by toggling visibility
+
     if header:IsShown() then
         header:Hide()
         header:Show()
     end
     
-    -- Resize innerContainer to fit visible frames
-    -- Note: Call directly, no delays (combat safety)
+
+
     self:ResizeInnerContainer()
 
-    -- Belt-and-suspenders: In complex sort mode, re-apply nameList on next frame
-    -- to catch any roster data that wasn't fresh at call time. This fixes a timing gap
-    -- where hidden groups could bleed through if the nameList was built from stale data.
-    -- NOTE: We call BuildSortedNameList() directly here instead of UpdateNameList()/UpdateSorting()
-    -- to avoid an infinite loop: UpdateSorting() in complex mode always schedules this same
-    -- deferred timer, so calling UpdateNameList() here would cause it to fire every frame.
+
+
+
+
+
+
     if not useGroupBy then
         C_Timer.After(0, function()
             if not InCombatLockdown() and FlatRaidFrames.header and FlatRaidFrames.header:IsShown() then
-                -- Refresh nameList directly to avoid re-entering UpdateSorting
+
                 local nameList = FlatRaidFrames:BuildSortedNameList()
                 FlatRaidFrames.header:SetAttribute("nameList", nameList)
             end
@@ -1074,25 +1115,51 @@ function FlatRaidFrames:UpdateSorting()
 
 end
 
--- Alias for backward compatibility
+
 function FlatRaidFrames:UpdateNameList()
     self:UpdateSorting()
 end
 
--- ============================================================
--- ENABLE / DISABLE
--- ============================================================
--- ENABLE / DISABLE
--- ============================================================
 
--- Refresh all child frames (called after enabling for combat reload support)
+
+
+
+
+function FlatRaidFrames:RequestSpecResort()
+    if self.pendingSpecResortTimer then return end
+    self.pendingSpecResortTimer = C_Timer.NewTimer(0.75, function()
+        self.pendingSpecResortTimer = nil
+        local header = self.header
+        if not header then return end
+        if InCombatLockdown() then
+            self.pendingNameListUpdate = true
+            return
+        end
+        if header:GetAttribute("sortMethod") ~= "NAMELIST" then return end
+        if header:GetAttribute("nameList") == self:BuildSortedNameList() then return end
+        self:UpdateSorting()
+    end)
+end
+
+
+
+
+
+
+
+
 function FlatRaidFrames:RefreshAllChildFrames()
     if not self.header then return end
+
+
+
+
+    if DF._profileSweepPending == GetTime() then return end
     
     for i = 1, 40 do
         local child = self.header:GetAttribute("child" .. i)
         if child and child.unit and child:IsVisible() then
-            -- Full frame refresh (uses Blizzard aura cache only, no fallback)
+
             if DF.FullFrameRefresh then
                 DF:FullFrameRefresh(child)
             end
@@ -1104,8 +1171,8 @@ end
 function FlatRaidFrames:SetEnabled(enabled)
     DebugPrint("SetEnabled:", enabled)
 
-    -- Guard against re-entrant calls: SetEnabled(false) calls UpdateRaidHeaderVisibility
-    -- which can call SetEnabled again, causing infinite recursion
+
+
     if self._settingEnabled then return end
     self._settingEnabled = true
 
@@ -1113,7 +1180,7 @@ function FlatRaidFrames:SetEnabled(enabled)
         if enabled then
             self:CreateFrames()
         end
-        -- If still no header after creation attempt, bail
+
         if not self.header then
             DebugPrint("SetEnabled: no header available")
             self._settingEnabled = nil
@@ -1130,25 +1197,25 @@ function FlatRaidFrames:SetEnabled(enabled)
 
     local header = self.header
 
-    -- We are applying the visibility NOW, so any deferred request is satisfied.
-    -- Leaving it set meant a stale value survived: the combat-end drain clears it
-    -- only after several early returns (initialized / ShouldBeActive / pending
-    -- initialize / pending reinitialize), so a request queued while flat mode was
-    -- OFF could fire at the end of an unrelated combat much later and hide the
-    -- raid frames mid-fight. It also raced the header's own combat-end drain,
-    -- which shows the frames and is then immediately undone by the stale false.
+
+
+
+
+
+
+
     self.pendingVisibility = nil
 
-    -- Tell the grouped-mode secure position handler whether flat mode is active
-    -- so it won't resize the shared raidContainer with grouped-grid dimensions
+
+
     if DF.raidPositionHandler then
         DF.raidPositionHandler:SetAttribute("flatmodeactive", enabled and 1 or 0)
     end
 
     if enabled then
-        -- ALWAYS hide separated headers when enabling flat mode, even on the fast path.
-        -- Auto layout can switch from grouped→flat between frames, leaving grouped headers
-        -- visible from the prior mode. Without this, both layouts render on top of each other.
+
+
+
         if DF.raidSeparatedHeaders then
             for i = 1, 8 do
                 local sepHeader = DF.raidSeparatedHeaders[i]
@@ -1161,9 +1228,9 @@ function FlatRaidFrames:SetEnabled(enabled)
             end
         end
 
-        -- Group labels belong to grouped mode only. The same auto-layout grouped→flat
-        -- switch that can leave separated headers visible can also leave a stale group
-        -- label floating over the flat grid, so hide them here too.
+
+
+
         if DF.raidGroupLabels then
             for i = 1, 8 do
                 local label = DF.raidGroupLabels[i]
@@ -1174,9 +1241,9 @@ function FlatRaidFrames:SetEnabled(enabled)
             end
         end
 
-        -- When already visible, only refresh child sizes and isRaidFrame flag
-        -- (skip the heavy Hide/Show + UpdateNameList cycle to avoid double-work
-        -- since ApplyRaidFlatSorting will follow from ProcessRosterUpdate).
+
+
+
         if header:IsShown() and self.innerContainer and self.innerContainer:IsShown() then
             DF:Debug("FLATRAID", "SetEnabled(true): already visible, refreshing child sizes only")
             local db = GetRaidDB()
@@ -1185,13 +1252,13 @@ function FlatRaidFrames:SetEnabled(enabled)
             for i = 1, 40 do
                 local child = header:GetAttribute("child" .. i)
                 if child then
-                    child:SetSize(frameWidth, frameHeight)
+                    DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
                     child.isRaidFrame = true
                     if DF.RegisterRaidFrame then DF:RegisterRaidFrame(child) end
                 end
             end
-            -- Reapply layout settings in case spacing/anchors/growth changed
-            self:ApplyLayoutSettings(true)  -- true = skip internal 4-step refresh
+
+            self:ApplyLayoutSettings(true)
             self:ResizeInnerContainer()
             self._settingEnabled = nil
             return
@@ -1199,46 +1266,46 @@ function FlatRaidFrames:SetEnabled(enabled)
 
         DF:Debug("FLATRAID", "SetEnabled(true): performing full setup")
 
-        -- 1. Apply layout attributes (skip 4-step refresh - UpdateNameList rebuilds below)
+
         self:ApplyLayoutSettings(true)
         
-        -- 2. Ensure child frame sizes and isRaidFrame flag are correct BEFORE refresh
+
         local db = GetRaidDB()
         local frameWidth = db and db.frameWidth or 80
         local frameHeight = db and db.frameHeight or 40
-        -- Always true: these are structurally raid children regardless of IsInRaid() state
+
         for i = 1, 40 do
             local child = header:GetAttribute("child" .. i)
             if child then
-                child:SetSize(frameWidth, frameHeight)
+                DF:SetPixelPerfectSize(child, frameWidth, frameHeight, db)
                 child.isRaidFrame = true
                 if DF.RegisterRaidFrame then DF:RegisterRaidFrame(child) end
             end
         end
 
-        -- 3. Update nameList (this will do Hide/Show to refresh with FRESH data)
+
         self:UpdateNameList()
         
-        -- 4. Show innerContainer and header
+
         if self.innerContainer then
             self.innerContainer:Show()
         end
         header:Show()
         
-        -- 5. Resize innerContainer to fit visible frames
+
         self:ResizeInnerContainer()
         
         if DF.SetHeaderChildrenEventsEnabled then
             DF:SetHeaderChildrenEventsEnabled(header, true)
         end
         
-        -- 6. CRITICAL: Force full refresh on all child frames
-        -- This ensures auras, absorbs, etc. are updated on combat reload
+
+
         self:RefreshAllChildFrames()
         
-        -- 7. Delayed resize to ensure proper positioning after frames become visible
-        -- SecureGroupHeaderTemplate may not immediately show children after nameList update
-        -- If combat starts before the timer fires, queue for PLAYER_REGEN_ENABLED
+
+
+
         C_Timer.After(0.1, function()
             if self.header and self.header:IsShown() then
                 if not InCombatLockdown() then
@@ -1258,12 +1325,12 @@ function FlatRaidFrames:SetEnabled(enabled)
             DF:SetHeaderChildrenEventsEnabled(header, false)
         end
 
-        -- When flat frames are disabled and grouped mode is active, ensure
-        -- separated headers are visible. This handles the deferred-from-combat
-        -- case where the original "show separated" call ran while flat was
-        -- still visible. Guard on raidUseGroups to prevent infinite loop
-        -- (when raidUseGroups=false, UpdateRaidHeaderVisibility would call
-        -- SetEnabled(true), but we only call it when raidUseGroups=true).
+
+
+
+
+
+
         local db = GetRaidDB()
         if db and db.raidUseGroups and DF.UpdateRaidHeaderVisibility
                 and IsInRaid() and not InCombatLockdown() then
@@ -1274,9 +1341,9 @@ function FlatRaidFrames:SetEnabled(enabled)
     self._settingEnabled = nil
 end
 
--- ============================================================
--- INITIALIZATION
--- ============================================================
+
+
+
 
 function FlatRaidFrames:Initialize()
     if self.initialized then
@@ -1284,7 +1351,7 @@ function FlatRaidFrames:Initialize()
         return
     end
     
-    -- Only initialize if we're supposed to use flat mode
+
     if not ShouldBeActive() then
         DebugPrint("Not in flat mode, skipping initialization")
         return
@@ -1295,11 +1362,11 @@ function FlatRaidFrames:Initialize()
     self:CreateFrames()
     self.initialized = true
 
-    -- ☠ THIS SAID "Initialization complete" UNCONDITIONALLY. CreateFrames can bail for
-    -- several reasons and leave self.header nil, and `initialized` is set regardless -- so
-    -- the log asserted success on exactly the runs that failed, and the flag then stopped
-    -- anything from retrying. A line reporting an outcome it never checked is worse than no
-    -- line: it closes the investigation at the point it should open it.
+
+
+
+
+
     if self.header then
         DebugPrint("Initialization complete")
     else
@@ -1316,10 +1383,10 @@ function FlatRaidFrames:Reinitialize()
         return
     end
     
-    -- Clean up old header and innerContainer
+
     if self.header then
         self.header:Hide()
-        -- Note: We can't actually destroy the frame, but we can hide it
+
         self.header = nil
     end
     
@@ -1331,39 +1398,61 @@ function FlatRaidFrames:Reinitialize()
     self.initialized = false
     self:Initialize()
     
-    -- If we're supposed to be active, enable
+
     if ShouldBeActive() and self.initialized then
         self:SetEnabled(true)
     end
 end
 
--- ============================================================
--- EVENT HANDLING
--- All initialization must happen synchronously during ADDON_LOADED
--- No C_Timer.After delays - they can fire during combat lockdown
--- ============================================================
+
+
+
+
+
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
--- NOTE: GROUP_ROSTER_UPDATE, ROLE_CHANGED_INFORM, and PLAYER_SPECIALIZATION_CHANGED
--- are NOT registered here. Roster changes are handled by ProcessRosterUpdate() in Headers.lua
--- which calls ApplyRaidFlatSorting() -> UpdateNameList(). Handling them here too caused
--- a double-update: once immediately from this handler, and once on the next frame from
--- the throttled ProcessRosterUpdate, making frames visibly jump on every roster change.
+eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+
+
+
+
+
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
-    -- ============================================================
-    -- ADDON_LOADED - Initialize immediately for combat safety
-    -- During /reload, this fires BEFORE combat lockdown is re-established
-    -- ============================================================
+
+
+
+
+
+
+
+
+
+    if event == "PLAYER_ENTERING_WORLD" then
+        if not FlatRaidFrames.header and not InCombatLockdown() and DF.db and DF.raidContainer
+            and FlatModeReachable() then
+            DebugPrint("PLAYER_ENTERING_WORLD: pre-creating flat raid frames")
+            FlatRaidFrames:CreateFrames()
+
+
+
+            if DF.RebuildUnitFrameMap then DF:RebuildUnitFrameMap() end
+        end
+        return
+    end
+
+
+
+
     if event == "ADDON_LOADED" then
         if arg1 == "DandersFrames" then
-            -- Only initialize if:
-            -- 1. DB is ready
-            -- 2. Toggle is enabled  
-            -- 3. We're in flat mode
-            -- 4. raidContainer exists (created by Headers.lua)
+
+
+
+
+
             if DF.db and ShouldBeActive() and DF.raidContainer then
                 DebugPrint("ADDON_LOADED: Initializing FlatRaidFrames")
                 FlatRaidFrames:Initialize()
@@ -1383,24 +1472,24 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         return
     end
     
-    -- ============================================================
-    -- PLAYER_REGEN_ENABLED - Process pending updates after combat
-    -- ============================================================
+
+
+
     if event == "PLAYER_REGEN_ENABLED" then
-        -- Handle pending initialization
-        -- ☠ A FULL (RE)INITIALISE SUPERSEDES THE SUB-UPDATES, SO CLEAR THEM.
-        --
-        -- Both branches below `return` straight out of the drain, which left
-        -- pendingNameListUpdate, pendingLayoutUpdate, pendingVisibility and pendingResize
-        -- SET -- so they were not applied now, and not applied until the NEXT time combat
-        -- ended. A raid that pulled again before any of those was serviced carried stale
-        -- flags for the whole fight. The file already knew: the comment above the drain
-        -- notes it "clears it only after several early returns".
-        --
-        -- Clearing rather than processing is the correct semantic, not a shortcut:
-        -- Initialize and Reinitialize rebuild the header, the name list, the layout and
-        -- visibility from current state, so running the four afterwards would repeat work
-        -- that has just been done with the same inputs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         local function clearSubUpdates()
             FlatRaidFrames.pendingNameListUpdate = nil
             FlatRaidFrames.pendingLayoutUpdate = nil
@@ -1420,7 +1509,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             return
         end
 
-        -- Handle pending reinitialize (profile change, etc.)
+
         if FlatRaidFrames.pendingReinitialize then
             FlatRaidFrames.pendingReinitialize = nil
             FlatRaidFrames:Reinitialize()
@@ -1428,13 +1517,13 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
             return
         end
         
-        -- Only process other pending updates if active
+
         if not DF.db or not FlatRaidFrames.initialized then
             return
         end
         if not ShouldBeActive() then return end
         
-        -- Process pending updates
+
         if FlatRaidFrames.pendingNameListUpdate then
             FlatRaidFrames.pendingNameListUpdate = false
             C_Timer.After(0, function()
@@ -1465,9 +1554,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
     
 end)
 
--- ============================================================
--- DEBUG COMMANDS
--- ============================================================
+
+
+
 
 DF:RegisterDebugSlash("DFFLATRAID", "Flat raid debug / info / reinit", false, "/dfflatraid")
 SlashCmdList["DFFLATRAID"] = function(msg)
@@ -1475,10 +1564,8 @@ SlashCmdList["DFFLATRAID"] = function(msg)
         DF:Say("Flat raid tracing is in the debug console", "enable the FLATRAID category", "NEUTRAL")
 
     elseif msg == "info" or msg == "" then
-        -- Both halves of the flat-raid picture in one paste. These used to be
-        -- two commands: /dfflatstate dumped the container and DB settings while
-        -- /dfflatraid info dumped the header attributes. Neither was much use
-        -- without the other.
+
+
         FlatRaidFrames:DebugPrint()
 
     elseif msg == "reinit" then
@@ -1490,12 +1577,12 @@ SlashCmdList["DFFLATRAID"] = function(msg)
         end
 
     elseif msg == "test" then
-        -- Quick test - initialize and enable.
-        -- ☠ Same combat guard as "reinit" above, and for a stronger reason: this
-        -- path does MORE secure work (Initialize + SetEnabled -> CreateFrames and
-        -- SetHeaderChildrenEventsEnabled), and header attribute writes are
-        -- protected in combat. It went unguarded while its weaker sibling was
-        -- guarded — the asymmetry was the bug, not the guard.
+
+
+
+
+
+
         if InCombatLockdown() then
             DF:Err("Cannot initialise flat raid frames in combat")
         else
@@ -1515,15 +1602,15 @@ SlashCmdList["DFFLATRAID"] = function(msg)
     end
 end
 
--- Detailed state dump
+
 function FlatRaidFrames:DebugPrint()
     local o = DF:Out("Flat Raid")
     local active = ShouldBeActive()
 
     o:Section("Module state")
     o:Field("initialized", self.initialized, self.initialized and "GOOD" or "BAD")
-    -- Not active is a legitimate state (wrong group size, feature off), so it is
-    -- neutral rather than a fault; initialized being false while active IS a fault.
+
+
     o:Field("should be active", active, "NEUTRAL")
 
     local pending = self.pendingNameListUpdate or self.pendingLayoutUpdate
@@ -1555,8 +1642,8 @@ function FlatRaidFrames:DebugPrint()
         o:Field("point", self.header:GetAttribute("point") or "(none)", "NEUTRAL")
         o:Field("unitsPerColumn", self.header:GetAttribute("unitsPerColumn") or "(none)", "NEUTRAL")
         o:Field("maxColumns", self.header:GetAttribute("maxColumns") or "(none)", "NEUTRAL")
-        -- Children existing but none shown is the signature of a layout fault,
-        -- so that specific combination is the one worth colouring.
+
+
         o:Field("children", childCount .. " total, " .. shownCount .. " shown",
             childCount == 0 and "NEUTRAL" or (shownCount > 0 and "GOOD" or "BAD"))
     end
@@ -1574,9 +1661,9 @@ function FlatRaidFrames:DebugPrint()
         o:Field("sortSelfPosition", db.sortSelfPosition or "(none)", "NEUTRAL")
     end
 
-    -- The other half of the picture, emitted into THIS block rather than opening
-    -- its own — the two were separate commands once and the merge is only useful
-    -- if it reads as one dump.
+
+
+
     if DF.DumpFlatLayoutState then DF:DumpFlatLayoutState(o) end
 
     o:Siblings("flatraid")

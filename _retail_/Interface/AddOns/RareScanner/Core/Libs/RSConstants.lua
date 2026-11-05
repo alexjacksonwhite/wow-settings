@@ -8,6 +8,9 @@ local RSConstants = private.NewLib("RareScannerConstants")
 -- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
+-- RareScanner general libraries
+local RSTextTags = private.ImportLib("RareScannerTextTags")
+
 ---============================================================================
 -- DEBUG MODE
 ---============================================================================
@@ -15,6 +18,7 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 RSConstants.DEBUG_MODE = false
 RSConstants.DEBUG_ATLAS_VIGNETTE = false
 RSConstants.DEBUG_SHOW_COMPLETED_GLYPHS = false
+
 
 -- Use this constant to logger information about an specific entity while
 -- displaying on the map. This is handy to find bugs in the POI filters
@@ -29,8 +33,8 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 232
-RSConstants.CURRENT_LOOT_DB_VERSION = 199
+RSConstants.CURRENT_DB_VERSION = 233
+RSConstants.CURRENT_LOOT_DB_VERSION = 200
 
 ---============================================================================
 -- Current maps (newer)
@@ -218,6 +222,14 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = AL["MAP_MENU_SHOW_HONORED_DEAD_CONTAINERS"] };
 }
 
+if (RSTextTags) then
+	for _, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
+		if (minieventData.text) then
+			minieventData.text = RSTextTags.ParseText(minieventData.text)
+		end
+	end
+end
+
 ---============================================================================
 -- World events
 ---============================================================================
@@ -296,7 +308,9 @@ RSConstants.TRACKING_SYSTEM = {
 	UNIT_TARGET = 3,
 	CHAT_EMOTE = 4,
 	AURA = 5,
-	TOAST_EVENT = 6
+	TOAST_EVENT = 6,
+	SOFT_INTERACT = 7,
+	CLASS_SKILL_TRACKING = 8
 }
 
 ---============================================================================
@@ -306,6 +320,7 @@ RSConstants.TRACKING_SYSTEM = {
 RSConstants.PROFILE_DEFAULTS = {
 	profile = {
 		general = {
+			telemetry = true,
 			rescanTimer = 5,
 			scanRares = true,
 			scanContainers = true,
@@ -318,6 +333,11 @@ RSConstants.PROFILE_DEFAULTS = {
 			scanOnRacingQuest = true,
 			scanWorldmapVignette = true,
 			scanWithMacro = false,
+			scanWithMacroPerChar = false,
+			scanSoftInteract = false,
+			scanClassSkills = false,
+			pingTarget = false,
+			originalSoftInteractCVars = false,
 			autoHideButtonInstances = false,
 			ignoreCompletedEntities = true,
 			showMaker = true,
@@ -389,6 +409,15 @@ RSConstants.PROFILE_DEFAULTS = {
 			showFiltered = true,
 			showDead = true,
 			showWithoutCollectibles = false,
+			ignoreMissingCollectibles = false,
+			showNpcs = true,
+			showContainers = true,
+			lootHideNonUpgrades = false,
+			lootOnlyEquipable = false,
+			lootCollapsed = false,
+			lootOnlyUsable = false,
+			lootOnlyMyLevel = false,
+			lootShowFiltered = true,
 			lockingMap = false
 		},
 		map = {
@@ -440,6 +469,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			tooltipsState = true,
 			tooltipsCounters = true,
 			tooltipsSeen = true,
+			tooltipsRespawn = false,
 			tooltipsCommands = true,
 			tooltipsExtraInfo = true,
 			tooltipsFilterState = true,
@@ -477,10 +507,8 @@ RSConstants.PROFILE_DEFAULTS = {
 			displayLootOnMap = true,
 			lootTooltipPosition = "ANCHOR_LEFT",
 			lootMinQuality = 0,
-			filterItemsCompletedQuest = true,
 			filterNotEquipableItems = false,
-			filterNotMatchingClass = false,
-			filterNotMatchingFaction = true,
+			filterNotUsable = false,
 			filterAnimaItems = true,
 			filterConduitItems = true,
 			filterByExplorerResults = false,
@@ -577,6 +605,14 @@ RSConstants.CMD_IMPORT = "import"
 RSConstants.CMD_MIDNIGHT_PRE_PATCH = "midnight"
 RSConstants.CMD_ROUTE = "route"
 RSConstants.CMD_ROUTE_CANCEL = "croute"
+RSConstants.CMD_TELEMETRY = "telemetry"
+RSConstants.CMD_TELEMETRY_STATS = "stats"
+RSConstants.CMD_TELEMETRY_STATS_RESET = "stats reset"
+RSConstants.CMD_TELEMETRY_PROPOSALS = "proposals"
+RSConstants.CMD_TELEMETRY_SIMSYNC = "simsync"
+RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR = "simsync clear"
+RSConstants.CMD_TELEMETRY_SYNC = "sync"
+RSConstants.CMD_TELEMETRY_EXPORT = "export"
 
 ---============================================================================
 -- AtlasNames
@@ -648,6 +684,8 @@ RSConstants.AZJ_KAHET3 = 2213
 RSConstants.AZJ_KAHET4 = 2216
 RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION = { 2369, 2375 }
 RSConstants.CONTINENTS_WARBAND_REPUTATION = { 2274 }
+RSConstants.INSTANCE_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: the zone filters don't apply
+RSConstants.EXPLORER_OWN_SECTION_CONTINENTS = { 9997, 9993 } -- Dungeons and delves
 RSConstants.UNDERMINE = 2346
 RSConstants.RINGING_DEEPS = 2214
 RSConstants.EASTERN_KINGDOMS_MIDNIGHT_CONTINENT = 2537
@@ -805,6 +843,8 @@ RSConstants.RARES_RITUAL_SITES_4 = {260203,260204,263897,263490}
 RSConstants.RARES_RITUAL_SITES_8 = {259971,260209,263463,263361}
 RSConstants.CONTAINERS_COILED_ISLE_CHAPTER2 = {644791,642021,642322,644681}
 RSConstants.RARES_TEMPLE_INCURSION = {260898,260900,260897,260903}
+RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639,676660,676658,676646,676647,676623,676622,676632,676630,676651,676637,676621,676666,676631,676641,676642,676627,676626,676652,676650,676668,676664,676633,676636,676635}
+RSConstants.ANCIENT_TREASURES_SECRET = {676651,676637,676621,676666,676631}
 
 -- NPCs that spawn after completing an event
 RSConstants.NPCS_WITH_PRE_EVENT = {
@@ -1122,7 +1162,7 @@ RSConstants.NPCS_WITH_PRE_NPCS = {
 
 -- 156480 Next door entity inside Torghast
 -- 155660 Summons from the Depths
-RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064 }
+RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064, 261514, 261586, 263576, 263573, 152612, 173293, 156158, 181265, 181656, 184238, 185381, 185382, 185383, 185384, 185897, 185918, 186168, 186463, 186466, 186837, 187026, 187056, 187298, 187603, 188024, 188025, 188033, 188387, 188388, 190465, 190518, 190520, 190521, 190713, 191130, 191151, 191462, 191649, 191650, 191651, 193124, 193167, 193272, 193381, 193412, 193629, 193690, 193693, 193836, 199163, 199210, 200980, 202874, 202932, 203326, 203611, 203630, 203642, 203674, 203868, 203869, 203870, 203871, 204096, 205791, 206471, 207004, 207011, 207543, 208379, 209864, 209916, 211684, 211754, 212410, 212852, 214575, 214613, 215031, 215740, 215935, 215994, 216040, 216075, 216117, 216118, 216119, 216120, 216121, 216122, 216123, 216153, 216919, 219007, 220159, 220697, 220700, 221034, 221446, 222059, 222980, 223209, 223428, 223537, 223539, 223540, 223549, 223550, 223551, 223552, 223553, 223554, 223555, 223556, 228026, 228150, 228202, 229244, 229536, 229635, 229781, 229970, 230082, 230673, 230839, 230842, 231366, 231369, 234529, 234541, 234848, 235422, 235423, 236083, 236966, 237791, 238032, 238119, 238137, 238144, 239183, 239186, 239812, 240967, 241146, 241919, 242030, 242701, 242713, 242734, 244264, 246312, 246316, 246321, 246366, 247097, 247099, 247100, 247510, 247511, 247512, 248688, 252471, 252897, 255084, 256817, 259813, 262163, 262320, 263358, 263921, 264213, 265932, 272050 }
 RSConstants.IGNORED_VIGNETTES_CONTAINERS = { 370467, 370466, 376210, 250642, 239887, 253216, 253224, 253228, 267925, 267927, 500687 }
 RSConstants.IGNORED_FRIENDLY_NPCS = { 227984 }
 RSConstants.NPCS_WITH_EVENT_VIGNETTE = { 72156, 154154, 154330, 164547, 164477, 160629, 175012, 157833, 166398, 164064, 162829, 157964, 162844, 171317, 170774, 162849, 170301, 170302, 170711, 170634, 170731, 172862, 172577, 158025, 158278, 170303, 179684, 179791, 179805, 177444, 180246, 179108, 179853, 179755, 179768, 179779, 179460, 179851, 179735, 169827, 203280, 213665, 129904, 90217, 91579, 91892, 96072, 97653, 95872, 98299, 150191, 153898, 149653, 150468, 154148, 153928, 90244  }
@@ -1130,7 +1170,7 @@ RSConstants.NPCS_WITH_CONTAINER_VIGNETTE = { 179883, 249997, 250534 }
 RSConstants.CONTAINERS_WITH_NPC_VIGNETTE = { 369435, 398828, 652482 }
 RSConstants.CONTAINERS_WITH_EVENT_VIGNETTE = { 453374, 251124 }
 RSConstants.EVENTS_WITH_NPC_VIGNETTE = { 204131, 204211, 204747, 204768, 203278, 203950, 204101, 203065, 203702, 203889, 205006, 204710, 204967, 204732, 204389, 204423, 204460, 204763, 214985, 222165, 234350, 234349, 234348, 234347, 234346, 234345, 234344, 177525, 176103 }
-RSConstants.NPCS_WITH_MULTIPLE_SPAWNS = { 69768, 69769, 69841, 69842, 70323, 205490, 248660, 248688, 250534 }
+RSConstants.NPCS_WITH_MULTIPLE_SPAWNS = { 69768, 69769, 69841, 69842, 70323, 205490, 248660, 250534 }
 RSConstants.FIRIM_EXILE_OBJECTS = { 375973, 375982, 375983, 375984, 375985, 375986, 375987 }
 RSConstants.IGNORED_TRACKING_SYSTEMS_NOT_VIGNETTE = { 205490 }
 
@@ -1340,6 +1380,9 @@ RSConstants.EXPLORER_FILTER_ACHIEVEMENT_CRITERIA = 5
 RSConstants.EXPLORER_FILTER_DEAD = 6
 RSConstants.EXPLORER_FILTER_FILTERED = 7
 RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES = 8
+RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES = 14
+RSConstants.EXPLORER_FILTER_TYPE_NPC = 12
+RSConstants.EXPLORER_FILTER_TYPE_CONTAINER = 13
 
 ---============================================================================
 -- Others
@@ -1348,6 +1391,7 @@ RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES = 8
 RSConstants.RAID_WARNING_SHOWING_TIME = 3
 RSConstants.MINIMUM_DISTANCE_PINS_WORLD_MAP = 0.005
 RSConstants.TOOLTIP_MAX_WIDTH = 300
+RSConstants.LOOT_DEFAULT_DROP_CHANCE = 0.1 -- Drop chance (%) of the items without a known one
 RSConstants.TOOLTIP_MIN_WIDTH = 100
 
 ---============================================================================
@@ -1377,3 +1421,75 @@ end
 function RSConstants.IsContainerPvpAtlas(atlasName)
 	return atlasName == RSConstants.CONTAINER_PVP_AIRPLANE_OBJECT or atlasName == RSConstants.CONTAINER_PVP_FLAGS_OBJECT
 end
+
+---============================================================================
+-- Telemetry. These values are not meant to be changed
+---============================================================================
+
+RSConstants.DEBUG_TELEMETRY_LOOPBACK = false -- Processes the own messages, to test the communications without other players
+
+-- Telemetry limits (in seconds, except the sample limits)
+RSConstants.TELEMETRY_VERSION = 4 -- 4: the samples with the offline gap are marked, so the data of the version 3 (without the mark) is discarded
+RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS = 30
+RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS = 604800 -- 7 days
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_NPC = 50
+RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 -- respawns needed to ignore the maximums that are too far from the median
+RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median multiplied by this are ignored
+RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
+RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
+RSConstants.TELEMETRY_OBFUSCATED_GUID_BUILD = 120107 -- from this build of the game the spawn ID and the zone ID of the GUIDs are obfuscated and only last during a session of the game
+RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 -- the time offline that ends a session of the game (a reload is shorter, a restart is longer)
+RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 -- creatures remembered in a session to know which ones are new
+RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than this is not saved (quick reconnections)
+RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 -- offline time between a death and a spawn that always makes the respawn unreliable (the samples are marked and not used for the estimation)
+RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 -- it is also unreliable if the player was offline at least this part of the respawn measured
+RSConstants.TELEMETRY_HEARTBEAT_SECONDS = 300 -- the last time online is saved every 5 minutes, in case the game closes badly
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5
+RSConstants.TELEMETRY_OVERDUE_GRACE_SECONDS = 300
+RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
+RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2 -- samples must be between min / 2 and max * 2 of the database
+RSConstants.TELEMETRY_MIN_SAMPLES_PROPOSAL = 5
+RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60 -- a creature that just spawned can be a bit ahead of the clock of the player
+RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS = 1
+
+-- Telemetry communications
+RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry2"
+RSConstants.TELEMETRY_COMM_SEND_DELAY = 3 -- seconds before sending, to group several items in one message
+RSConstants.TELEMETRY_COMM_SEND_JITTER = 6 -- random seconds added, so players that see the same event don't all send it at once
+RSConstants.TELEMETRY_COMM_MAX_LENGTH = 230 -- the limit of a message is 255 characters
+RSConstants.TELEMETRY_COMM_MAX_QUEUE = 40
+RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_MINUTE = 40 -- per sender
+RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_SECOND = 60 -- in total, no matter how many players send them
+RSConstants.TELEMETRY_COMM_MAX_ERRORS = 5
+RSConstants.TELEMETRY_HOOK_MAX_ERRORS = 5
+RSConstants.TELEMETRY_MAX_RECENT_KILLS = 300
+
+-- Synchronization with the guild when the player connects
+RSConstants.TELEMETRY_SYNC_START_DELAY = 30 -- seconds after connecting before asking, to not ask while loading
+RSConstants.TELEMETRY_SYNC_COOLDOWN = 1800 -- the player asks at most once every 30 minutes
+RSConstants.TELEMETRY_SYNC_GROUP_DELAY = 5 -- seconds after joining a group before asking its members
+RSConstants.TELEMETRY_SYNC_GROUP_COOLDOWN = 60 -- seconds between the requests to groups
+RSConstants.TELEMETRY_SYNC_GROUP_DEBUG_COOLDOWN = 5 -- the same in debug mode
+RSConstants.TELEMETRY_SYNC_GROUP_RETRY_INTERVAL = 10 -- seconds to try again if the chat is restricted when joining a group
+RSConstants.TELEMETRY_SYNC_GROUP_MAX_ATTEMPTS = 6
+RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY = 1 -- the guild members wait a random time before answering, so only a few of them answer
+RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER = 5 -- the members with more samples answer in the first half of this time, the rest in the second half
+RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY = 12 -- seconds that a member that was not chosen waits to answer if nobody has claimed the request
+RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER = 60 -- maximum seconds that the second chance is spread when many members are online
+RSConstants.TELEMETRY_SYNC_MAX_ITEMS = 30 -- samples sent in an answer
+RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS = 3 -- members that should answer, no matter how many are online
+RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL = 2 -- seconds between the messages of an answer
+RSConstants.TELEMETRY_SYNC_MAX_RESPONSES_PER_MINUTE = 2
+RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY = 600 -- a player can't ask again to the same member in 10 minutes
+RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW = 180 -- seconds after asking where the answers are accepted
+RSConstants.TELEMETRY_MIN_SAMPLES_SCHEDULE = 6 -- more than the samples that a sender can add to a NPC
+RSConstants.TELEMETRY_SCHEDULE_MATCH_RATIO = 0.8
+RSConstants.TELEMETRY_MAX_SCHEDULE_MINUTES = 8
+RSConstants.TELEMETRY_MIN_SAMPLES_PERIOD = 8
+RSConstants.TELEMETRY_MIN_SAMPLES_EXACT = 6 -- more than the samples that a sender can add to a NPC
+RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE = 6 -- respawns needed to trust the maximum and discard the lost cycles (more than the samples that one sender can add)
+RSConstants.TELEMETRY_EXACT_TOLERANCE_SECONDS = 60
+RSConstants.TELEMETRY_PORTAL_URL = "https://rarescanner-telemetry.pages.dev/"
+RSConstants.TELEMETRY_GAME = "retail" -- game of the data in the export (the version of WoW Forever uses "forever")
+RSConstants.TELEMETRY_EXPORT_VERSION = 2 -- version of the format that the portal reads
+RSConstants.TELEMETRY_EXPORT_MAX_LINES = 200000 -- 50 samples x all the rares fit (the portal accepts 200000); the newest ones go first if there are more

@@ -7,9 +7,10 @@
 local LibTSMWoW = select(2, ...).LibTSMWoW
 local ModifierKey = LibTSMWoW:Init("Service.ModifierKey")
 local Event = LibTSMWoW:Include("Service.Event")
+local CallbackRegistry = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local private = {
 	lastHash = 0,
-	callbacks = {},
+	callbacks = CallbackRegistry.NewList(),
 }
 
 
@@ -31,7 +32,7 @@ end)
 ---Registers a callback for when the modifier keys change.
 ---@param func fun() Function to call
 function ModifierKey.RegisterCallback(func)
-	tinsert(private.callbacks, func)
+	private.callbacks:Add(func)
 end
 
 
@@ -46,9 +47,7 @@ function private.UpdateModifierState()
 		return
 	end
 	private.lastHash = hash
-	for _, callback in ipairs(private.callbacks) do
-		callback()
-	end
+	private.callbacks:CallAll()
 end
 
 function private.CalculateHash()

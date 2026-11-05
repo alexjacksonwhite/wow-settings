@@ -1,18 +1,24 @@
 local addonName, DF = ...
 
--- ============================================================
--- AURA DESIGNER CONFIG
--- Spec-specific aura display definitions for the adapter stub
--- ============================================================
 
 
--- Initialize the AuraDesigner namespace
+
+
+
+
+
 DF.AuraDesigner = DF.AuraDesigner or {}
 
--- ============================================================
--- SPEC MAP
--- Maps CLASS_SPECNUM to internal spec key
--- ============================================================
+
+
+
+
+
+
+
+
+
+
 DF.AuraDesigner.SpecMap = {
     DRUID_4     = "RestorationDruid",
     SHAMAN_3    = "RestorationShaman",
@@ -22,9 +28,9 @@ DF.AuraDesigner.SpecMap = {
     EVOKER_2    = "PreservationEvoker",
     EVOKER_3    = "AugmentationEvoker",
     MONK_2      = "MistweaverMonk",
-    -- All-spec support (12.1): remaining specs of every class. These have no
-    -- curated Config tables — their spell pools come from the FilterRegistry
-    -- SpellDB (see AuraAdapter:GetTrackableAuras / DF:BuildADIdentityFilters).
+
+
+
     WARRIOR_1      = "ArmsWarrior",
     WARRIOR_2      = "FuryWarrior",
     WARRIOR_3      = "ProtectionWarrior",
@@ -59,10 +65,10 @@ DF.AuraDesigner.SpecMap = {
     EVOKER_1       = "DevastationEvoker",
 }
 
--- ============================================================
--- SPEC INFO
--- Display names and class tokens for each supported spec
--- ============================================================
+
+
+
+
 DF.AuraDesigner.SpecInfo = {
     PreservationEvoker  = { display = "Preservation Evoker",  class = "EVOKER"  },
     AugmentationEvoker  = { display = "Augmentation Evoker",  class = "EVOKER"  },
@@ -72,7 +78,7 @@ DF.AuraDesigner.SpecInfo = {
     MistweaverMonk      = { display = "Mistweaver Monk",      class = "MONK"    },
     RestorationShaman   = { display = "Restoration Shaman",   class = "SHAMAN"  },
     HolyPaladin         = { display = "Holy Paladin",         class = "PALADIN" },
-    -- All-spec support (12.1)
+
     ArmsWarrior           = { display = "Arms Warrior",             class = "WARRIOR"     },
     FuryWarrior           = { display = "Fury Warrior",             class = "WARRIOR"     },
     ProtectionWarrior     = { display = "Protection Warrior",       class = "WARRIOR"     },
@@ -107,16 +113,16 @@ DF.AuraDesigner.SpecInfo = {
     DevastationEvoker     = { display = "Devastation Evoker",       class = "EVOKER"      },
 }
 
--- ============================================================
--- STATIC ICON TEXTURES
--- Hardcoded texture IDs for the Aura Designer GUI tiles.
--- C_Spell.GetSpellTexture() dynamically swaps icons when a
--- talent choice node replaces a spell (e.g. Beacon of Virtue
--- replaces Beacon of Light), causing both tiles to show the
--- same icon. Static IDs avoid this entirely.
--- ============================================================
+
+
+
+
+
+
+
+
 DF.AuraDesigner.IconTextures = {
-    -- Preservation Evoker
+
     Echo                = 4622456,
     Reversion           = 4630467,
     EchoReversion       = 4630469,
@@ -127,7 +133,7 @@ DF.AuraDesigner.IconTextures = {
     TimeDilation        = 4622478,
     Rewind              = 4622474,
     VerdantEmbrace      = 4622471,
-    -- Augmentation Evoker
+
     Prescience          = 5199639,
     ShiftingSands       = 5199633,
     BlisteringScales    = 5199621,
@@ -136,7 +142,7 @@ DF.AuraDesigner.IconTextures = {
     EbonMight           = 5061347,
     SourceOfMagic       = 4630412,
     SensePower          = 132160,
-    -- Restoration Druid
+
     Rejuvenation        = 136081,
     Regrowth            = 136085,
     Lifebloom           = 134206,
@@ -145,31 +151,31 @@ DF.AuraDesigner.IconTextures = {
     SymbioticRelationship = 1408837,
     SymbioticBlooms     = 463540,
     IronBark            = 572025,
-    -- Discipline Priest
+
     PowerWordShield     = 135940,
     Atonement           = 458720,
     VoidShield          = 7514191,
     PrayerOfMending     = 135944,
     PainSuppression     = 135936,
     PowerInfusion       = 135939,
-    -- Holy Priest
+
     Renew               = 135953,
     EchoOfLight         = 237537,
     GuardianSpirit      = 237542,
-    -- Mistweaver Monk
+
     RenewingMist        = 627487,
     EnvelopingMist      = 775461,
     SoothingMist        = 606550,
     AspectOfHarmony     = 5927638,
     LifeCocoon          = 627485,
     StrengthOfTheBlackOx = 615340,
-    -- Restoration Shaman
+
     Riptide             = 252995,
     EarthShield         = 136089,
     AncestralVigor      = 237574,
     EarthlivingWeapon   = 237578,
     Hydrobubble         = 1320371,
-    -- Holy Paladin
+
     BeaconOfFaith       = 1030095,
     EternalFlame        = 135433,
     BeaconOfLight       = 236247,
@@ -182,22 +188,22 @@ DF.AuraDesigner.IconTextures = {
     Dawnlight           = 5927633,
 }
 
--- ============================================================
--- TOOLTIP SPELL ID OVERRIDES
--- Some aura spell IDs are internal/secret and produce wrong tooltips
--- (e.g. 409895 shows "Upheaval" instead of "Verdant Embrace").
--- Map aura name → castable spell ID for correct tooltip display.
--- ============================================================
-DF.AuraDesigner.TooltipSpellIDs = {
+
+
+
+
+
+
+DF.AuraDesigner.TooltipSpellIDs = DF.IS_FOREVER and {} or {
     VerdantEmbrace = 360995,
     EbonMight = 395296,
 }
 
--- ============================================================
--- SPELL IDS PER SPEC
--- Used for runtime aura matching via reverse spell ID lookup
--- ============================================================
-DF.AuraDesigner.SpellIDs = {
+
+
+
+
+DF.AuraDesigner.SpellIDs = DF.IS_FOREVER and {} or {
     PreservationEvoker = {
         Echo = 364343, Reversion = 366155, EchoReversion = 367364,
         DreamBreath = 355941, EchoDreamBreath = 376788,
@@ -245,61 +251,57 @@ DF.AuraDesigner.SpellIDs = {
     },
 }
 
--- ============================================================
--- SELF-ONLY SPELL IDS
--- Auras that appear on the CASTER (the player) but which the game
--- credits to another unit — Symbiotic Relationship sits on the druid
--- with sourceUnit = the linked ally. A My Buffs indicator filters on
--- "HELPFUL|PLAYER", which can never pass one of these, so without an
--- exception the indicator never renders on the player's own frame.
---
--- ☠ READ BY THE RENDER PATH — this is live data, not documentation.
--- Factory.lua's resolvePoolMode consults it (via AuraAdapter's
--- IsSelfOnlyAura) and drops the caster filter for these auras ON THE
--- PLAYER'S OWN FRAME ONLY. Adding an entry here changes what renders.
---
--- ⚠ Add an aura here ONLY with a live aura dump proving the source
--- unit is NOT the player. It was wrong once: Ebon Might's self-buff
--- 395296 was listed on the assumption it was foreign-sourced, and a
--- field test showed sourceUnit = "player" — it needed the ID union
--- (see AuraAdapter's GetSpecIdentity), not a filter exception. The
--- entry was removed 2026-08-12 rather than left as a false example.
--- ============================================================
-DF.AuraDesigner.SelfOnlySpellIDs = {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DF.AuraDesigner.SelfOnlySpellIDs = DF.IS_FOREVER and {} or {
     RestorationDruid = {
-        -- Field-verified: on the druid this reads sourceUnit = the linked ally.
+
         [474754] = "SymbioticRelationship",
     },
 }
 
--- ============================================================
--- ALTERNATE SPELL IDS
--- Some spells have multiple IDs (e.g. Earth Shield).
--- These are merged into the reverse lookup so both IDs resolve
--- to the same aura name.
--- ============================================================
-DF.AuraDesigner.AlternateSpellIDs = {
+
+
+
+
+
+
+DF.AuraDesigner.AlternateSpellIDs = DF.IS_FOREVER and {} or {
     RestorationShaman = {
-        [974] = "EarthShield",  -- alternate ID for Earth Shield (primary is 383648)
-        [382021] = "EarthlivingWeapon",  -- alternate ID (primary is 382024)
-        [382022] = "EarthlivingWeapon",  -- alternate ID (primary is 382024)
+        [974] = "EarthShield",
+        [382021] = "EarthlivingWeapon",
+        [382022] = "EarthlivingWeapon",
     },
     HolyPaladin = {
-        -- Holy Bulwark (shield) and Sacred Weapon (weapon) are the two
-        -- variants of Armament of Light. They share signature "0:1:0:0"
-        -- and cannot be distinguished via the aura API, so we track
-        -- them as a single "HolyArmaments" indicator.
-        [432496] = "HolyArmaments",  -- Holy Bulwark (primary is 432502 / Sacred Weapon)
+
+
+
+
+        [432496] = "HolyArmaments",
     },
 }
 
--- ============================================================
--- TRACKABLE AURAS PER SPEC
--- Each aura: { name = "InternalName", display = "Display Name", color = {r,g,b} }
--- Secret auras have secret = true (used for visual distinction in Options UI only)
--- Colors are used for tile accents in the Options UI
--- ============================================================
-DF.AuraDesigner.TrackableAuras = {
+
+
+
+
+
+
+DF.AuraDesigner.TrackableAuras = DF.IS_FOREVER and {} or {
     PreservationEvoker = {
         { name = "Echo",             display = "Echo",              color = {0.31, 0.76, 0.97} },
         { name = "Reversion",        display = "Reversion",         color = {0.51, 0.78, 0.52} },

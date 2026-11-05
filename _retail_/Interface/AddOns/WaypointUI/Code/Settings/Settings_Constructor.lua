@@ -269,25 +269,23 @@ do -- Text
 end
 
 do -- Range
+    local function Range_NormalizeValue(self, value)
+        local min = ResolveValueThatIsFunctionOrValue(self.__min)
+        local max = ResolveValueThatIsFunctionOrValue(self.__max)
+        local step = ResolveValueThatIsFunctionOrValue(self.__step)
+        local steps = math.floor((value - min) / step + 0.5)
+        return math.max(min, math.min(max, min + steps * step))
+    end
+
     local function Range_Refresh(self, force)
         if not force and HasDBKeyValueChanged(self) == false then return end
 
-        local value = self:GetLocalValue()
-        self:GetRange():SetValue(value)
-
+        self.__isRefreshingRange = true
         local textFormatting = self.__textFormatting
         local textFormattingFunc = self.__textFormattingFunc
         local min = self.__min
         local max = self.__max
         local step = self.__step
-        local text = tostring(value)
-
-        -- Format text using provided formatter
-        if textFormattingFunc then
-            text = tostring(textFormattingFunc(value))
-        elseif textFormatting then
-            text = string.format(textFormatting, tostring(value))
-        end
 
         -- Re-apply dynamic min/max/step values
         if min and type(min) == "function" and max and type(max) == "function" then
@@ -298,12 +296,33 @@ do -- Range
             self:GetRange():SetValueStep(step())
         end
 
+        local previousValue = self:GetLocalValue()
+        local value = Range_NormalizeValue(self, previousValue)
+        self:SetLocalValue(value)
+        self.__lastValue = value
+        if value ~= previousValue then
+            Config.DBGlobal:SetVariable(self:GetDBKey(), value)
+        end
+        self:GetRange():SetValue(value)
+        self.__isRefreshingRange = false
+
+        local text = tostring(value)
+
+        -- Format text using provided formatter
+        if textFormattingFunc then
+            text = tostring(textFormattingFunc(value))
+        elseif textFormatting then
+            text = string.format(textFormatting, tostring(value))
+        end
+
         self.Range:SetText(text)
     end
 
     local function Range_OnValueChanged(self, value, userInput)
         local widget = self.__widgetRef
+        if widget.__isRefreshingRange then return end
 
+        value = Range_NormalizeValue(widget, value)
         if widget.__lastValue == value then return end
         widget.__lastValue = value
 
@@ -355,7 +374,7 @@ do -- Range
         widget.__max = max
         widget.__step = step
 
-        range:SetValue(widget:GetLocalValue())
+        Range_Refresh(widget, true)
         range:HookEvent("OnValueChanged", Range_OnValueChanged)
         widget:SetRefreshHandler(Range_Refresh)
 
@@ -405,11 +424,74 @@ do -- Button
     end
 end
 
+do -- Binding Button
+    local function BindingButton_Refresh(self)
+        local options = self.__bindingOptions
+        local device = options.getDevice()
+        local binding = options.manager:GetBinding(self.__action, device)
+        local button = self:GetBindingButton()
+
+        if self.__bindingDevice ~= device then
+            button:StopCapture()
+            self.__bindingDevice = device
+        end
+
+        button:SetBinding(binding)
+        if not binding then button:SetText(NOT_BOUND) end
+    end
+
+    local function BindingButton_OnBinding(button, key, device)
+        local widget = button.__widgetRef
+        local options = widget.__bindingOptions
+        options.manager:SetBinding(widget.__action, device or options.getDevice(), key or false)
+        widget.__tab:_Render()
+    end
+
+    function Build.BindingButton(widgetInfo, parent, root, tab, options)
+        local action = assert(widgetInfo.widgetBindingButton_action, "Binding action is required!")
+        assert(options, "Binding options are required!")
+        local widget = Settings_Widgets.ElementBindingButton()
+        local button = widget:GetBindingButton()
+        widget:parent(parent)
+        Mixin(widget, WidgetMixin)
+        widget:OnLoad(widgetInfo, root, tab)
+        widget:SetUserInteractableObject(button)
+
+        widget.__action = action
+        widget.__bindingOptions = options
+        button.__widgetRef = widget
+        button:SetOnBinding(BindingButton_OnBinding)
+        button:SetBindingValidator(options.isAllowed)
+        button:SetTextFormattingFunc(options.textFormattingFunc)
+        widget:SetRefreshHandler(BindingButton_Refresh)
+        CallbackRegistry.Add("InputHandler.BindingChanged", function(_, changedManager, device, actions)
+            if changedManager ~= options.manager or (device and device ~= options.getDevice()) then return end
+
+            if not actions then
+                widget:Refresh(true)
+                return
+            end
+
+            for _, changedAction in ipairs(actions) do
+                if changedAction == action then
+                    widget:Refresh(true)
+                    return
+                end
+            end
+        end)
+        CallbackRegistry.Add("InputHandler.DisplayInputDeviceChanged", function() widget:Refresh(true) end)
+        BindingButton_Refresh(widget)
+
+        return widget
+    end
+end
+
 do -- Check Button
     local function CheckButton_Refresh(self, force)
         if not force and HasDBKeyValueChanged(self) == false then return end
 
         local value = self:GetLocalValue()
+        self.__lastValue = value
         self:GetCheckButton():SetChecked(value)
     end
 
@@ -662,33 +744,34 @@ local BUILD_MAP = {
     [Settings_Enum.WidgetType.Text]          = Build.Text,
     [Settings_Enum.WidgetType.Range]         = Build.Range,
     [Settings_Enum.WidgetType.Button]        = Build.Button,
+    [Settings_Enum.WidgetType.BindingButton] = Build.BindingButton,
     [Settings_Enum.WidgetType.CheckButton]   = Build.CheckButton,
     [Settings_Enum.WidgetType.SelectionMenu] = Build.SelectionMenu,
     [Settings_Enum.WidgetType.ColorInput]    = Build.ColorInput,
     [Settings_Enum.WidgetType.Input]         = Build.Input
 }
 
-local function BuildWidget(info, parent, root, tab)
+local function BuildWidget(info, parent, root, tab, options)
     local widgetType = info.widgetType
     local buildFunc = BUILD_MAP[widgetType]
 
     if not buildFunc then return end
 
-    local widget, contentFrame = buildFunc(info, parent, root, tab)
+    local widget, contentFrame = buildFunc(info, parent, root, tab, options)
     return widget, contentFrame
 end
 
-local function TraverseAndBuildWidgetsFromTable(widgetTable, parent, root, currentTab)
+local function TraverseAndBuildWidgetsFromTable(widgetTable, parent, root, currentTab, options)
     for _, info in ipairs(widgetTable) do
         local isTab = info.widgetType == Settings_Enum.WidgetType.Tab
 
-        local widget, contentFrame = BuildWidget(info, parent, root, currentTab)
+        local widget, contentFrame = BuildWidget(info, parent, root, currentTab, options)
         assert(widget, "Failed to build widget!")
 
         local nextTab = isTab and widget or currentTab
 
         if info.children then
-            TraverseAndBuildWidgetsFromTable(info.children, contentFrame or widget, widget, nextTab)
+            TraverseAndBuildWidgetsFromTable(info.children, contentFrame or widget, widget, nextTab, options)
         end
     end
 end
@@ -699,9 +782,9 @@ function Settings_Constructor:SetBuildTargetFrame(frame)
     buildTarget = frame
 end
 
-function Settings_Constructor:Build(origin)
+function Settings_Constructor:Build(origin, options)
     UIKit.BeginBatch()
-    TraverseAndBuildWidgetsFromTable(origin, buildTarget)
+    TraverseAndBuildWidgetsFromTable(origin, buildTarget, nil, nil, options)
     UIKit.EndBatch()
 end
 

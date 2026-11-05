@@ -9,13 +9,15 @@ local Group = LibTSMTypes:Init("Group")
 local GroupItemMap = LibTSMTypes:IncludeClassType("GroupItemMap")
 local GroupItemDB = LibTSMTypes:IncludeClassType("GroupItemDB")
 local Path = LibTSMTypes:Include("Group.Path")
-local TempTable = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.TempTable")
+local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
 local Log = LibTSMTypes:From("LibTSMUtil"):Include("Util.Log")
 local private = {
 	itemMap = nil, ---@type GroupItemMap
 	itemDB = nil, ---@type GroupItemDB
 	groupPaths = {},
 	items = nil,
+	itemsTemp = {},
+	newPathsTemp = {},
 }
 
 
@@ -122,7 +124,7 @@ function Group.GetSortableString(groupPath)
 end
 
 ---Sorts a list of group paths.
----@param list GroupPathValue[]
+---@param result GroupPathValue[] The result table
 function Group.SortPaths(result)
 	Path.SortPaths(result)
 end
@@ -164,15 +166,15 @@ end
 
 ---Iterates over items in a group.
 ---@param groupPathFilter GroupPathValue The group path to filter on
----@param includeSubGroups boolean Whether or not to include subgroups
----@return fun(): number, string, string @Iterator with fields: `index`, `itemString`, `groupPath`
+---@param includeSubGroups? boolean Whether or not to include subgroups
+---@return IteratorObject<fun(): number, string, string> @Iterator with fields: `index`, `itemString`, `groupPath`
 function Group.ItemIterator(groupPathFilter, includeSubGroups)
 	return private.itemDB:Iterator(groupPathFilter, includeSubGroups)
 end
 
 ---Iterates over items in a group by their base item string.
 ---@param baseItemString any
----@return fun(): number, string, string @Iterator with fields: `index`, `itemString`, `groupPath`
+---@return IteratorObject<fun(): number, string, string> @Iterator with fields: `index`, `itemString`, `groupPath`
 function Group.ItemByBaseItemStringIterator(baseItemString)
 	return private.itemDB:IteratorByBaseItem(baseItemString)
 end
@@ -184,10 +186,15 @@ function Group.GetNumItems(groupPath)
 	return private.itemDB:GetNumItems(groupPath)
 end
 
----Sets whether or not item DB query updates are paused.
----@param paused boolean Whether or not query updates are paused
-function Group.SetItemDBQueriesPaused(paused)
-	private.itemDB:SetQueryUpdatesPaused(paused)
+---Returns an iterator which executes to completion with group item DB query updates paused.
+---@param func? fun(obj: any, key?: any): ... The iterator function or nil to iterate exactly once
+---@param obj? any The object to pass to the iterator function
+---@param key? any The initial key to pass to the iterator function
+---@return function
+---@return any
+---@return any
+function Group.WithItemDBQueryUpdatesPaused(func, obj, key)
+	return private.itemDB:WithQueryUpdatesPaused(func, obj, key)
 end
 
 ---Translates an itemString based on what's grouped.
@@ -213,45 +220,41 @@ end
 ---Handle a group being moved.
 ---@param changes table<GroupPathValue,GroupPathValue> The changes
 function Group.HandleGroupMoved(changes)
-	Group.SetItemDBQueriesPaused(true)
-	local itemsMoved = TempTable.Acquire()
-	for oldPath, newPath in pairs(changes) do
+	for oldPath, newPath in Group.WithItemDBQueryUpdatesPaused(pairs(changes)) do
 		private.groupPaths[oldPath] = nil
 		private.groupPaths[newPath] = true
-		wipe(itemsMoved)
-		private.itemDB:Move(oldPath, newPath, itemsMoved)
-		for _, itemString in ipairs(itemsMoved) do
+		assert(not next(private.itemsTemp))
+		private.itemDB:Move(oldPath, newPath, private.itemsTemp)
+		for _, itemString in ipairs(private.itemsTemp) do
 			assert(private.items[itemString])
 			private.items[itemString] = newPath
 		end
+		wipe(private.itemsTemp)
 	end
-	TempTable.Release(itemsMoved)
-	Group.SetItemDBQueriesPaused(false)
 end
 
 ---Handles a group being deleted.
 ---@param groupPath GroupPathValue The group path
 function Group.HandleGroupDeleted(groupPath)
 	-- Remove all items from our DB
-	Group.SetItemDBQueriesPaused(true)
-	local query = Group.CreateItemsQuery(groupPath, true)
-		:Select("itemString")
-	local updateMapItems = TempTable.Acquire()
-	for _, itemString in query:Iterator() do
-		assert(private.items[itemString])
-		private.items[itemString] = nil
-		private.itemDB:SetGroup(itemString, nil)
-		updateMapItems[itemString] = true
-	end
-	query:Release()
-	private.itemMap:ValuesChanged(updateMapItems)
-	TempTable.Release(updateMapItems)
-	for childGroupPath in pairs(private.groupPaths) do
-		if childGroupPath == groupPath or Path.IsChild(childGroupPath, groupPath) then
-			private.groupPaths[childGroupPath] = nil
+	for _ in Group.WithItemDBQueryUpdatesPaused() do
+		local query = Group.CreateItemsQuery(groupPath, true)
+			:AutoRelease()
+		assert(not next(private.itemsTemp))
+		for _, itemString in query:Iterator("itemString") do
+			assert(private.items[itemString])
+			private.items[itemString] = nil
+			private.itemDB:SetGroup(itemString, nil)
+			private.itemsTemp[itemString] = true
+		end
+		private.itemMap:ValuesChanged(private.itemsTemp)
+		Table.WipeAndDeallocate(private.itemsTemp)
+		for childGroupPath in pairs(private.groupPaths) do
+			if childGroupPath == groupPath or Path.IsChild(childGroupPath, groupPath) then
+				private.groupPaths[childGroupPath] = nil
+			end
 		end
 	end
-	Group.SetItemDBQueriesPaused(false)
 end
 
 ---Returns whether or not an item is in a group.
@@ -272,20 +275,18 @@ end
 
 ---Sets the group an item is in.
 ---@param itemString string The item string
----@param groupPath GroupPathValue The group path
+---@param groupPath? GroupPathValue The group path or nil to remove
 function Group.SetItemGroup(itemString, groupPath)
 	private.SetItemGroup(itemString, groupPath)
 end
 
 ---Sets the group a list of items are in.
 ---@param items string[] The item strings
----@param groupPath GroupPathValue The group path
+---@param groupPath? GroupPathValue The group path or nil to remove
 function Group.SetItemsGroup(items, groupPath)
-	Group.SetItemDBQueriesPaused(true)
-	for _, itemString in ipairs(items) do
+	for _, itemString in Group.WithItemDBQueryUpdatesPaused(ipairs(items)) do
 		private.SetItemGroup(itemString, groupPath)
 	end
-	Group.SetItemDBQueriesPaused(false)
 end
 
 ---Imports a set of items into a group and subgroups and returns the number of items added.
@@ -307,10 +308,10 @@ function Group.ImportItems(groupName, items, moveExisting)
 			numItems = numItems + 1
 		end
 	end
-	Group.SetItemDBQueriesPaused(true)
-	private.itemDB:Load(private.items)
-	private.itemMap:Invalidate()
-	Group.SetItemDBQueriesPaused(false)
+	for _ in Group.WithItemDBQueryUpdatesPaused() do
+		private.itemDB:Load(private.items)
+		private.itemMap:Invalidate()
+	end
 	return numItems
 end
 
@@ -347,7 +348,7 @@ end
 
 function private.SanitizeItems()
 	-- Fix up any invalid items
-	local newPaths = TempTable.Acquire()
+	assert(not next(private.newPathsTemp))
 	for itemString, groupPath in pairs(private.items) do
 		local newItemString = GroupItemMap.SanitizeItemString(itemString)
 		if not newItemString then
@@ -364,15 +365,15 @@ function private.SanitizeItems()
 			private.items[itemString] = nil
 			-- Add this new item to this group if it's not already in one
 			if not private.items[newItemString] then
-				newPaths[newItemString] = groupPath
+				private.newPathsTemp[newItemString] = groupPath
 				Log.Err("Adding to group instead (%s)", groupPath)
 			end
 		end
 	end
-	for itemString, groupPath in pairs(newPaths) do
+	for itemString, groupPath in pairs(private.newPathsTemp) do
 		private.items[itemString] = groupPath
 	end
-	TempTable.Release(newPaths)
+	Table.WipeAndDeallocate(private.newPathsTemp)
 end
 
 function private.SetItemGroup(itemString, groupPath)

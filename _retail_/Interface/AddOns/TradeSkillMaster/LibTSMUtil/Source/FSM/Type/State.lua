@@ -1,12 +1,12 @@
 -- ------------------------------------------------------------------------------ --
---                                TradeSkillMaster                                --
---                          https://tradeskillmaster.com                          --
---    All Rights Reserved - Detailed license information included with addon.     --
+--                                   LibTSMUtil                                   --
+--                 https://github.com/TradeSkillMaster/LibTSMUtil                 --
+--         Licensed under the MIT license. See LICENSE.txt for more info.         --
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUtil = select(2, ...).LibTSMUtil
 local FSMState = LibTSMUtil:DefineClassType("FSMState")
-local TempTable = LibTSMUtil:Include("BaseType.TempTable")
+local Table = LibTSMUtil:Include("Lua.Table")
 local private = {
 	eventTransitionHandlerCache = {},
 }
@@ -18,7 +18,7 @@ local private = {
 -- ============================================================================
 
 ---Create a new FSM state.
----@param state string The name of the state
+---@param name string The name of the state
 ---@return FSMState
 function FSMState.__static.New(name)
 	return FSMState(name)
@@ -27,7 +27,7 @@ end
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function FSMState.__private:__init(name)
@@ -48,7 +48,7 @@ end
 ---
 ---This function is called upon entering the state.
 ---@param handler function The handler function to call
----@return FSMState @The FSM state object
+---@return self
 function FSMState:SetOnEnter(handler)
 	assert(type(handler) == "function")
 	self._onEnterHandler = handler
@@ -59,7 +59,7 @@ end
 ---
 ---This function is called upon existing the state.
 ---@param handler function The handler function to call
----@return FSMState @The FSM state object
+---@return self
 function FSMState:SetOnExit(handler)
 	assert(type(handler) == "function")
 	self._onExitHandler = handler
@@ -68,7 +68,7 @@ end
 
 ---Add a transition.
 ---@param toState string The state this transition goes to
----@return FSMState @The FSM state object
+---@return self
 function FSMState:AddTransition(toState)
 	assert(not self._transitionValid[toState], "transition already exists")
 	self._transitionValid[toState] = true
@@ -78,7 +78,7 @@ end
 ---Add a handled event.
 ---@param event string The name of the event
 ---@param handler function The function called when the event occurs
----@return FSMState @The FSM state object
+---@return self
 function FSMState:AddEvent(event, handler)
 	assert(not self._events[event], "event already exists")
 	self._events[event] = handler
@@ -88,7 +88,7 @@ end
 ---Add a simple event-based transition.
 ---@param event string The event name
 ---@param toState string The state to transition to
----@return FSMState @The FSM state object
+---@return FSMState
 function FSMState:AddEventTransition(event, toState)
 	if not private.eventTransitionHandlerCache[toState] then
 		private.eventTransitionHandlerCache[toState] = function(context, ...)
@@ -111,11 +111,7 @@ end
 
 ---@private
 function FSMState:_ToStateIterator()
-	local temp = TempTable.Acquire()
-	for toState in pairs(self._transitionValid) do
-		tinsert(temp, toState)
-	end
-	return TempTable.Iterator(temp)
+	return Table.KeyIterator(self._transitionValid)
 end
 
 ---@private

@@ -9,7 +9,23 @@ local Vendor = LibTSMService:Init("Vendor")
 local Buy = LibTSMService:Include("Vendor.Buy")
 local BuyScanner = LibTSMService:Include("Vendor.BuyScanner")
 local BuybackScanner = LibTSMService:Include("Vendor.BuybackScanner")
+local Reactive = LibTSMService:From("LibTSMReactive"):Include("Reactive")
 local Merchant = LibTSMService:From("LibTSMWoW"):Include("API.Merchant")
+local Event = LibTSMService:From("LibTSMWoW"):Include("Service.Event")
+local private = {
+	needsRepairStream = nil, ---@type ReactiveStream<boolean>
+}
+
+
+
+-- ============================================================================
+-- Module Loading
+-- ============================================================================
+
+Vendor:OnModuleLoad(function()
+	private.needsRepairStream = Reactive.GetStream(function() return private.NeedsRepair() end)
+	Event.Register("UPDATE_INVENTORY_DURABILITY", private.DurabilityEventHandler)
+end)
 
 
 
@@ -59,17 +75,16 @@ function Vendor.NewBuybackScannerQuery()
 	return BuybackScanner.NewQuery()
 end
 
----Returns whether or not the player needs to repair.
----@return boolean
-function Vendor.NeedsRepair()
-	local _, needsRepair = Merchant.GetRepairAllCost()
-	return needsRepair
+---Returns a publisher for whether the player needs to repair.
+---@return ReactivePublisherSchema<boolean>
+function Vendor.NeedsRepairPublisher()
+	return private.needsRepairStream:Publisher()
 end
 
 ---Returns whether or not the player can repair from the guild bank.
 ---@return boolean
 function Vendor.CanGuildRepair()
-	return Vendor.NeedsRepair() and Merchant.CanGuildBankRepair()
+	return private.NeedsRepair() and Merchant.CanGuildBankRepair()
 end
 
 ---Performs a repair.
@@ -91,4 +106,30 @@ function Vendor.BuyIndex(index, quantity)
 		return
 	end
 	Buy.BuyIndex(index, quantity)
+end
+
+---Buys an item from the vendor.
+---@param itemString string The item string of the item to buy
+---@param quantity number The quantity to buy
+function Vendor.BuyItem(itemString, quantity)
+	local index = BuyScanner.GetFirstIndex(itemString)
+	if not index then
+		return
+	end
+	Vendor.BuyIndex(index, quantity)
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+function private.NeedsRepair()
+	local _, needsRepair = Merchant.GetRepairAllCost()
+	return needsRepair
+end
+
+function private.DurabilityEventHandler()
+	private.needsRepairStream:Send(private.NeedsRepair())
 end

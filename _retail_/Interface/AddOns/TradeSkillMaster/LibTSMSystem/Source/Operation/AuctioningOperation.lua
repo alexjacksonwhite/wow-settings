@@ -7,24 +7,21 @@
 local LibTSMSystem = select(2, ...).LibTSMSystem
 local AuctioningOperation = LibTSMSystem:Init("AuctioningOperation")
 local Util = LibTSMSystem:Include("Operation.Util")
-local Math = LibTSMSystem:From("LibTSMUtil"):Include("Lua.Math")
-local String = LibTSMSystem:From("LibTSMUtil"):Include("Lua.String")
 local EnumType = LibTSMSystem:From("LibTSMUtil"):Include("BaseType.EnumType")
+local Math = LibTSMSystem:From("LibTSMUtil"):Include("Lua.Math")
+local Range = LibTSMSystem:From("LibTSMUtil"):IncludeClassType("Range")
 local Money = LibTSMSystem:From("LibTSMUtil"):Include("UI.Money")
 local Operation = LibTSMSystem:From("LibTSMTypes"):Include("Operation")
 local CustomString = LibTSMSystem:From("LibTSMTypes"):Include("CustomString")
 local private = {
 	defaultZeroUndercut = nil,
-	includeBlacklist = nil,
 	includeStackSize = nil,
 	maxStackSizeFunc = nil,
-	valueLimits = nil,
+	valueRange = nil, ---@type table<AuctioningOperationRangeKeys,Range>
 }
 local RESULT = EnumType.NewNested("AUCTIONING_OPERATION_RESULT", {
 	INVALID = {
 		ITEM_GROUP = {
-			ALT_BLACKLISTED = EnumType.NewValue(),
-			BLACKLIST_WHITELIST = EnumType.NewValue(),
 			POST_CAP = EnumType.NewValue(),
 			STACK_SIZE = EnumType.NewValue(),
 			KEEP_QUANTITY = EnumType.NewValue(),
@@ -50,8 +47,6 @@ local RESULT = EnumType.NewNested("AUCTIONING_OPERATION_RESULT", {
 		ABOVE_MAX_NORMAL = EnumType.NewValue(),
 		UNDERCUT = EnumType.NewValue(),
 		PLAYER = EnumType.NewValue(),
-		WHITELIST = EnumType.NewValue(),
-		BLACKLIST = EnumType.NewValue(),
 	},
 	NOT_POSTING = {
 		DISABLED = EnumType.NewValue(),
@@ -59,21 +54,18 @@ local RESULT = EnumType.NewNested("AUCTIONING_OPERATION_RESULT", {
 		MAX_EXPIRES = EnumType.NewValue(),
 		BELOW_MIN = EnumType.NewValue(),
 		ABOVE_MAX_NO_POST = EnumType.NewValue(),
-		WHITELIST_NO_POST = EnumType.NewValue(),
 	},
 	POSTING_NOT_NEEDED = {
 		TOO_MANY = EnumType.NewValue(),
 	},
 	CANCELING = {
 		UNDERCUT = EnumType.NewValue(),
-		WHITELIST_UNDERCUT = EnumType.NewValue(),
 	},
 	NOT_CANCELING = {
 		NOT_UNDERCUT = EnumType.NewValue(),
 		AT_RESET = EnumType.NewValue(),
 		AT_NORMAL = EnumType.NewValue(),
 		AT_ABOVE_MAX = EnumType.NewValue(),
-		AT_WHITELIST = EnumType.NewValue(),
 	},
 	CANCELING_NOT_NEEDED = {
 		BID = EnumType.NewValue(),
@@ -115,10 +107,28 @@ local IS_GOLD_PRICE_KEY = {
 	aboveMax = true,
 }
 
+---@class AuctioningOperationSettings: OperationSettings
+---@field ignoreLowDuration number
+---@field postCap string
+---@field keepQuantity string
+---@field maxExpires string
+---@field duration number
+---@field bidPercent number
+---@field undercut string
+---@field minPrice string
+---@field maxPrice string
+---@field normalPrice string
+---@field priceReset string
+---@field aboveMax string
+---@field cancelUndercut boolean
+---@field cancelRepost boolean
+---@field cancelRepostThreshold string
+---@field matchStackSize boolean
+---@field stackSize string
+---@field stackSizeIsCap boolean
+
 ---@class AuctioningOperationLowestAuction
 ---@field hasInvalidSeller boolean
----@field isWhitelist boolean
----@field isBlacklist boolean
 ---@field isPlayer boolean
 ---@field buyout number
 ---@field bid number
@@ -141,6 +151,12 @@ local IS_GOLD_PRICE_KEY = {
 ---@field secondLowestBuyout number
 ---@field nonPlayerLowestAuctionId? number
 
+---@alias AuctioningOperationRangeKeys
+---| "keepQuantity"
+---| "maxExpires"
+---| "postCap"
+---| "stackSize"
+
 
 
 -- ============================================================================
@@ -150,20 +166,20 @@ local IS_GOLD_PRICE_KEY = {
 AuctioningOperation:OnModuleLoad(function()
 	Util.ConfigureItemPrices(OPERATION_TYPE, function(itemString, operationSettings, key)
 		local value = nil
+		local settingValue = operationSettings[key] --[[@as string]]
 		if key == "aboveMax" or key == "priceReset" then
 			-- Redirect to the selected price (if applicable)
-			local priceKey = operationSettings[key]
-			if VALID_PRICE_KEYS[priceKey] then
-				value = Util.GetItemPrice(OPERATION_TYPE, itemString, priceKey, operationSettings)
+			if VALID_PRICE_KEYS[settingValue] then
+				value = private.GetItemPrice(itemString, settingValue, operationSettings)
 			end
 		else
-			value = CustomString.GetValue(operationSettings[key], itemString, not IS_GOLD_PRICE_KEY[key])
+			value = CustomString.GetValue(settingValue, itemString, not IS_GOLD_PRICE_KEY[key])
 		end
 		if LibTSMSystem.IsRetail() and IS_GOLD_PRICE_KEY[key] then
 			value = value and Math.Ceil(value, COPPER_PER_SILVER) or nil
 		end
-		local limits = private.valueLimits[key]
-		if limits and value and (value < limits.min or value > limits.max) then
+		local range = private.valueRange[key]
+		if range and value and not range:Includes(value) then
 			value = nil
 		end
 		return value
@@ -179,19 +195,17 @@ end)
 ---Loads the Auctioning operation code.
 ---@param localizedName string The localized operation type name
 ---@param defaultZeroUndercut boolean Whether the default undercut should be 0c
----@param includeBlacklist boolean Whether to include blacklist settings
----@param maxStackSizeFunc? fun(itemString: string): number Function to look up the max stack size (or nil if stack size shouldn't be considered)
-function AuctioningOperation.Load(localizedName, defaultZeroUndercut, includeBlacklist, maxStackSizeFunc)
-	assert(not private.valueLimits)
+---@param maxStackSizeFunc? fun(itemString: string): number? Function to look up the max stack size (or nil if stack size shouldn't be considered)
+function AuctioningOperation.Load(localizedName, defaultZeroUndercut, maxStackSizeFunc)
+	assert(not private.valueRange)
 	private.defaultZeroUndercut = defaultZeroUndercut
-	private.includeBlacklist = includeBlacklist
 	private.includeStackSize = maxStackSizeFunc and true or false
 	private.maxStackSizeFunc = maxStackSizeFunc
-	private.valueLimits = {
-		keepQuantity = { min = 0, max = 50000 },
-		maxExpires = { min = 0, max = 50000 },
-		postCap = { min = 0, max = maxStackSizeFunc and 200 or 50000 },
-		stackSize = maxStackSizeFunc and { min = 1, max = 200 } or nil,
+	private.valueRange = {
+		keepQuantity = Range.StaticStartEnd(0, 50000),
+		maxExpires = Range.StaticStartEnd(0, 50000),
+		postCap = Range.StaticStartEnd(0, maxStackSizeFunc and 200 or 50000),
+		stackSize = maxStackSizeFunc and Range.StaticStartEnd(1, 200) or nil,
 	}
 	if not defaultZeroUndercut then
 		IS_GOLD_PRICE_KEY.undercut = true
@@ -213,9 +227,6 @@ function AuctioningOperation.Load(localizedName, defaultZeroUndercut, includeBla
 		:AddBooleanSetting("cancelUndercut", true)
 		:AddBooleanSetting("cancelRepost", true)
 		:AddCustomStringSetting("cancelRepostThreshold", "1g")
-	if includeBlacklist then
-		operationType:AddStringSetting("blacklist")
-	end
 	if maxStackSizeFunc then
 		operationType:AddBooleanSetting("matchStackSize")
 		operationType:AddCustomStringSetting("stackSize", "1")
@@ -224,44 +235,59 @@ function AuctioningOperation.Load(localizedName, defaultZeroUndercut, includeBla
 	Operation.RegisterType(operationType)
 end
 
----Gets the min and max value for a setting.
----@param key "keepQuantity"|"maxExpires"|"postCap"|"stackSize"
----@return number minVal
----@return number maxVal
-function AuctioningOperation.GetMinMaxValues(key)
-	local limits = private.valueLimits[key]
-	assert(limits)
-	return limits.min, limits.max
+---Gets the (static) range of valid values for a setting.
+---@param key AuctioningOperationRangeKeys The setting key
+---@return Range
+function AuctioningOperation.GetSettingRange(key)
+	local range = private.valueRange[key]
+	assert(range)
+	return range
 end
 
----Adds a player to the blacklist.
----@param operationName string The operation name
----@param player string The name of the player to remove
-function AuctioningOperation.RemoveBlacklistPlayer(operationName, player)
-	assert(private.includeBlacklist)
-	local operation = Operation.GetSettings(OPERATION_TYPE, operationName)
-	if operation.blacklist == player then
-		operation.blacklist = ""
-	else
-		-- Handle cases where this entry is at the start, in the middle, and at the end
-		operation.blacklist = gsub(operation.blacklist, "^"..player..",", "")
-		operation.blacklist = gsub(operation.blacklist, ","..player..",", ",")
-		operation.blacklist = gsub(operation.blacklist, ","..player.."$", "")
-	end
+---Gets the settings and name of the first operation for a given item.
+---@param itemString string The itemString
+---@return AuctioningOperationSettings? operationSettings
+---@return string? name
+function AuctioningOperation.GetFirstByItem(itemString)
+	local operationSettings, name = Util.GetFirstOperationByItem(OPERATION_TYPE, itemString)
+	return operationSettings --[[@as AuctioningOperationSettings?]], name
 end
 
----Gets the value of a price setting for a given item and (optionally) operation.
+---Gets the value of the min price setting for a given item and (optionally) operation.
 ---@param itemString string The item string
----@param key string The setting key
----@param operationSettings? OperationSettings The operation settings to use (otherwise looks up the first one for the item)
+---@param operationSettings? AuctioningOperationSettings The operation settings to use (otherwise looks up the first one for the item)
 ---@return number?
-function AuctioningOperation.GetItemPrice(itemString, key, operationSettings)
-	return Util.GetItemPrice(OPERATION_TYPE, itemString, key, operationSettings)
+function AuctioningOperation.GetItemMinPrice(itemString, operationSettings)
+	return private.GetItemPrice(itemString, "minPrice", operationSettings)
+end
+
+---Gets the value of the normal price setting for a given item and (optionally) operation.
+---@param itemString string The item string
+---@param operationSettings? AuctioningOperationSettings The operation settings to use (otherwise looks up the first one for the item)
+---@return number?
+function AuctioningOperation.GetItemNormalPrice(itemString, operationSettings)
+	return private.GetItemPrice(itemString, "normalPrice", operationSettings)
+end
+
+---Gets the value of the max price setting for a given item and (optionally) operation.
+---@param itemString string The item string
+---@param operationSettings? AuctioningOperationSettings The operation settings to use (otherwise looks up the first one for the item)
+---@return number?
+function AuctioningOperation.GetItemMaxPrice(itemString, operationSettings)
+	return private.GetItemPrice(itemString, "maxPrice", operationSettings)
+end
+
+---Gets the value of the undercut setting for a given item and (optionally) operation.
+---@param itemString string The item string
+---@param operationSettings? AuctioningOperationSettings The operation settings to use (otherwise looks up the first one for the item)
+---@return number?
+function AuctioningOperation.GetItemUndercut(itemString, operationSettings)
+	return private.GetItemPrice(itemString, "undercut", operationSettings)
 end
 
 ---Returns whether or not an auction is filtered by the operation
 ---@param itemString string The item string
----@param operationSettings OperationSettings The operation settings
+---@param operationSettings AuctioningOperationSettings The operation settings
 ---@param itemBuyout number The auction item buyout
 ---@param quantity number The auction stack size
 ---@param timeLeft number The auction duration
@@ -270,13 +296,13 @@ function AuctioningOperation.IsAuctionFiltered(itemString, operationSettings, it
 	if timeLeft <= operationSettings.ignoreLowDuration then
 		-- Ignoring low duration
 		return true
-	elseif private.maxStackSizeFunc and operationSettings.matchStackSize and quantity ~= AuctioningOperation.GetItemPrice(itemString, "stackSize", operationSettings) then
+	elseif private.maxStackSizeFunc and operationSettings.matchStackSize and quantity ~= private.GetItemPrice(itemString, "stackSize", operationSettings) then
 		-- Matching stack size
 		return true
 	elseif operationSettings.priceReset == "ignore" then
-		local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-		local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
-		if minPrice and itemBuyout - undercut < minPrice then
+		local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+		local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
+		if minPrice and undercut and itemBuyout - undercut < minPrice then
 			-- Ignoring auctions below threshold
 			return true
 		end
@@ -284,43 +310,45 @@ function AuctioningOperation.IsAuctionFiltered(itemString, operationSettings, it
 	return false
 end
 
----Returns whether or not the player is blacklisted by the operation.
----@param operationSettings OperationSettings The operation settings
----@param playerName string The player name
----@return boolean
-function AuctioningOperation.IsBlacklisted(operationSettings, playerName)
-	return String.SeparatedContains(strlower(operationSettings.blacklist), ",", strlower(playerName))
-end
-
 ---Returns whether or not more scan data is needed to make a posting decision.
 ---@param itemString string The item string
----@param operationSettings OperationSettings The operation settings
-function AuctioningOperation.ShouldKeepScanningForPosting(itemString, operationSettings, minItemBuyout, maxItemBuyout)
-	local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-	local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
+---@param operationSettings AuctioningOperationSettings The operation settings
+---@param numBuyouts number The number of non-filtered buyouts seen so far
+---@param minItemBuyout? number The minimum non-filtered item buyout seen so far
+---@return boolean
+function AuctioningOperation.ShouldKeepScanningForPosting(itemString, operationSettings, numBuyouts, minItemBuyout)
+	if numBuyouts == 0 or not minItemBuyout then
+		return true
+	end
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
 	if not minPrice or not undercut then
 		-- The min price or undercut is not valid, so just keep scanning
 		return true
 	elseif minItemBuyout - undercut <= minPrice then
-		local resetPrice = AuctioningOperation.GetItemPrice(itemString, "priceReset", operationSettings)
-		if operationSettings.priceReset == "ignore" or (resetPrice and maxItemBuyout <= resetPrice) then
-			-- We need to keep scanning to handle the reset price (always keep scanning for "ignore")
+		if operationSettings.priceReset == "ignore" then
+			-- We need to keep scanning to find auctions above min to undercut
 			return true
 		end
+		-- For non-ignore priceReset, the posting decision is already determined (post at reset price or don't post)
+		return false
 	end
+	return numBuyouts <= 1
 end
 
 ---Validates an operation for posting.
 ---@param itemString string The item string
 ---@param num number The number of items to consider posting
----@param operationName any
----@param operationSettings any
----@return boolean? shouldPost
----@return EnumValue|number? errTypeOrNum
----@return any errArg
----@return any errArg2
-function AuctioningOperation.ValidateForPosting(itemString, num, operationName, operationSettings)
-	local postCap = AuctioningOperation.GetItemPrice(itemString, "postCap", operationSettings)
+---@param operationSettings AuctioningOperationSettings The operation settings
+---@return (true shouldPost, number num, number keepQuantity)
+---|       (nil)
+---|       (nil, EnumValue errType)
+---|       (nil, EnumValue errType, string errArg)
+---|       (false, EnumValue errType)
+---|       (false, EnumValue errType, string errArg)
+---|       (false, EnumValue errType, string errArg, string errArg2)
+function AuctioningOperation.ValidateForPosting(itemString, num, operationSettings)
+	local postCap = private.GetItemPrice(itemString, "postCap", operationSettings)
 	if not postCap then
 		return nil, RESULT.INVALID.ITEM_GROUP.POST_CAP, operationSettings.postCap
 	elseif postCap == 0 then
@@ -331,7 +359,7 @@ function AuctioningOperation.ValidateForPosting(itemString, num, operationName, 
 	local stackSize = nil
 	local minPostQuantity = nil
 	if private.maxStackSizeFunc then
-		stackSize = AuctioningOperation.GetItemPrice(itemString, "stackSize", operationSettings)
+		stackSize = private.GetItemPrice(itemString, "stackSize", operationSettings)
 		-- Check the stack size
 		if not stackSize then
 			return nil, RESULT.INVALID.ITEM_GROUP.STACK_SIZE, operationSettings.stackSize
@@ -349,7 +377,7 @@ function AuctioningOperation.ValidateForPosting(itemString, num, operationName, 
 	end
 
 	-- Check that we have enough to post
-	local keepQuantity = AuctioningOperation.GetItemPrice(itemString, "keepQuantity", operationSettings)
+	local keepQuantity = private.GetItemPrice(itemString, "keepQuantity", operationSettings)
 	if not keepQuantity then
 		-- Invalid keepQuantity setting
 		return nil, RESULT.INVALID.ITEM_GROUP.KEEP_QUANTITY, operationSettings.keepQuantity
@@ -361,23 +389,19 @@ function AuctioningOperation.ValidateForPosting(itemString, num, operationName, 
 	end
 
 	-- Check the max expires
-	local maxExpires = AuctioningOperation.GetItemPrice(itemString, "maxExpires", operationSettings)
-	if not maxExpires then
+	if not private.GetItemPrice(itemString, "maxExpires", operationSettings) then
 		-- Invalid maxExpires setting
 		return nil, RESULT.INVALID.ITEM_GROUP.MAX_EXPIRES, operationSettings.maxExpires
 	end
-	if maxExpires > 0 then
-		local numExpires = CustomString.GetValue("NumExpires", itemString)
-		if numExpires and numExpires > maxExpires then
-			-- Too many expires, so ignore this operation
-			return nil, RESULT.NOT_POSTING.MAX_EXPIRES
-		end
+	if private.HasReachedMaxExpires(itemString, operationSettings) then
+		-- Too many expires, so ignore this operation
+		return nil, RESULT.NOT_POSTING.MAX_EXPIRES
 	end
 
-	local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-	local normalPrice = AuctioningOperation.GetItemPrice(itemString, "normalPrice", operationSettings)
-	local maxPrice = AuctioningOperation.GetItemPrice(itemString, "maxPrice", operationSettings)
-	local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	local normalPrice = private.GetItemPrice(itemString, "normalPrice", operationSettings)
+	local maxPrice = private.GetItemPrice(itemString, "maxPrice", operationSettings)
+	local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
 	if not minPrice then
 		return false, RESULT.INVALID.ITEM_GROUP.MIN_PRICE, operationSettings.minPrice
 	elseif not maxPrice then
@@ -396,31 +420,50 @@ function AuctioningOperation.ValidateForPosting(itemString, num, operationName, 
 		if not operationSettings.stackSizeIsCap then
 			num = Math.Floor(num, stackSize)
 		end
+		assert(stackSize)
 		num = min(stackSize * postCap, num)
 	else
 		num = min(num, postCap)
 	end
-	return true, num
+	return true, num, keepQuantity
+end
+
+---Check is the min price is below the vendor sell price for an item and operation.
+---@param itemString string The item string
+---@param operationSettings AuctioningOperationSettings The operation settings
+---@param vendorSellPrice number The vendor sell price for the item
+---@return boolean
+function AuctioningOperation.IsMinPriceBelowVendorSell(itemString, operationSettings, vendorSellPrice)
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	return minPrice and minPrice <= vendorSellPrice / 0.95 or false
 end
 
 ---Makes a posting decision for an item.
 ---@param itemString string The item string
 ---@param lowestAuction AuctioningOperationLowestAuction? The lowest auction info
----@param operationSettings OperationSettings The operation settings to use
----@param matchWhitelist boolean Whether or not to match whitelisted auctions
+---@param operationSettings AuctioningOperationSettings The operation settings
 ---@return EnumValue result
 ---@return string? seller
 ---@return number? bid
 ---@return number? buyout
----@return number? acitveAuctionsBid
+---@return number? activeAuctionsBid
 ---@return number? activeAuctionsBuyout
-function AuctioningOperation.MakePostDecision(itemString, lowestAuction, operationSettings, matchWhitelist)
-	local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-	local normalPrice = AuctioningOperation.GetItemPrice(itemString, "normalPrice", operationSettings)
-	local maxPrice = AuctioningOperation.GetItemPrice(itemString, "maxPrice", operationSettings)
-	local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
-	local resetPrice = AuctioningOperation.GetItemPrice(itemString, "priceReset", operationSettings)
-	local aboveMax = AuctioningOperation.GetItemPrice(itemString, "aboveMax", operationSettings)
+function AuctioningOperation.MakePostDecision(itemString, lowestAuction, operationSettings)
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	local normalPrice = private.GetItemPrice(itemString, "normalPrice", operationSettings)
+	local maxPrice = private.GetItemPrice(itemString, "maxPrice", operationSettings)
+	local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
+	local resetPrice = private.GetItemPrice(itemString, "priceReset", operationSettings)
+	local aboveMax = private.GetItemPrice(itemString, "aboveMax", operationSettings)
+	if not minPrice then
+		return RESULT.INVALID.ITEM_GROUP.MIN_PRICE
+	elseif not maxPrice then
+		return RESULT.INVALID.ITEM_GROUP.MAX_PRICE
+	elseif not normalPrice then
+		return RESULT.INVALID.ITEM_GROUP.NORMAL_PRICE
+	elseif not undercut then
+		return RESULT.INVALID.ITEM_GROUP.UNDERCUT
+	end
 
 	local reason, bid, buyout, seller, activeAuctionsBid, activeAuctionsBuyout = nil, nil, nil, nil, nil, nil
 	if not lowestAuction then
@@ -429,10 +472,6 @@ function AuctioningOperation.MakePostDecision(itemString, lowestAuction, operati
 		buyout = normalPrice
 	elseif lowestAuction.hasInvalidSeller then
 		return RESULT.INVALID.SELLER
-	elseif lowestAuction.isBlacklist and lowestAuction.isPlayer then
-		return RESULT.INVALID.ITEM_GROUP.ALT_BLACKLISTED
-	elseif lowestAuction.isBlacklist and lowestAuction.isWhitelist then
-		return RESULT.INVALID.ITEM_GROUP.BLACKLIST_WHITELIST
 	elseif lowestAuction.buyout - undercut < minPrice then
 		seller = lowestAuction.seller
 		if resetPrice then
@@ -450,30 +489,18 @@ function AuctioningOperation.MakePostDecision(itemString, lowestAuction, operati
 			bid = max(bid or buyout * operationSettings.bidPercent, minPrice)
 			activeAuctionsBid = floor(bid)
 			activeAuctionsBuyout = buyout
-		elseif lowestAuction.isBlacklist then
-			-- Undercut the blacklisted player
-			reason = RESULT.POSTING.BLACKLIST
-			buyout = lowestAuction.buyout - undercut
 		else
 			-- Don't post this item
 			return RESULT.NOT_POSTING.BELOW_MIN, seller
 		end
-	elseif lowestAuction.isPlayer or (lowestAuction.isWhitelist and matchWhitelist) then
-		-- We (or a whitelisted play we should match) are lowest, so match the current price and post as many as we can
+	elseif lowestAuction.isPlayer then
+		-- We are lowest, so match the current price and post as many as we can
 		activeAuctionsBid = lowestAuction.bid
 		activeAuctionsBuyout = lowestAuction.buyout
-		if lowestAuction.isPlayer then
-			reason = RESULT.POSTING.PLAYER
-		else
-			reason = RESULT.POSTING.WHITELIST
-		end
+		reason = RESULT.POSTING.PLAYER
 		bid = lowestAuction.bid
 		buyout = lowestAuction.buyout
 		seller = lowestAuction.seller
-	elseif lowestAuction.isWhitelist then
-		-- Don't undercut a whitelisted player
-		seller = lowestAuction.seller
-		return RESULT.NOT_POSTING.WHITELIST_NO_POST, seller
 	elseif (lowestAuction.buyout - undercut) > maxPrice then
 		-- We'd be posting above the max price, so resort to the aboveMax setting
 		seller = lowestAuction.seller
@@ -495,18 +522,15 @@ function AuctioningOperation.MakePostDecision(itemString, lowestAuction, operati
 		buyout = lowestAuction.buyout - undercut
 		seller = lowestAuction.seller
 	end
-	if reason == RESULT.POSTING.BLACKLIST then
-		bid = bid or buyout * operationSettings.bidPercent
-	else
-		buyout = max(buyout, minPrice)
-		bid = max(bid or buyout * operationSettings.bidPercent, minPrice)
-	end
+	assert(buyout)
+	buyout = max(buyout, minPrice)
+	bid = max(bid or buyout * operationSettings.bidPercent, minPrice)
 	assert(reason == RESULT.POSTING)
 	return reason, seller, bid, buyout, activeAuctionsBid, activeAuctionsBuyout
 end
 
 ---Gets additional posting settings.
----@param operationSettings OperationSettings The operation settings
+---@param operationSettings AuctioningOperationSettings The operation settings
 ---@return number duration
 ---@return boolean stackSizeIsCap
 function AuctioningOperation.GetPostSettings(operationSettings)
@@ -515,19 +539,22 @@ end
 
 ---Gets the number of items to consider posting.
 ---@param itemString string The item string
----@param operationSettings OperationSettings The operation settings
+---@param operationSettings AuctioningOperationSettings The operation settings
 ---@param numHave number The number available to post
----@param maxStackSize? number The max stack size (only required if configured with maxStackSizeFunc)
----@return number maxCanPost
----@return number perAuction
+---@return number? maxCanPost
+---@return number? perAuction
+---@return number? postCap
 function AuctioningOperation.GetPostQuantities(itemString, operationSettings, numHave)
 	local perAuction, maxCanPost = nil, nil
-	local postCap = AuctioningOperation.GetItemPrice(itemString, "postCap", operationSettings)
+	local postCap = private.GetItemPrice(itemString, "postCap", operationSettings)
+	if not postCap then
+		return nil, nil, nil
+	end
 	if private.maxStackSizeFunc then
-		local stackSize = AuctioningOperation.GetItemPrice(itemString, "stackSize", operationSettings)
+		local stackSize = private.GetItemPrice(itemString, "stackSize", operationSettings)
 		local maxStackSize = private.maxStackSizeFunc(itemString)
-		if stackSize > maxStackSize and not operationSettings.stackSizeIsCap then
-			return nil, nil
+		if not stackSize or not maxStackSize or (stackSize > maxStackSize and not operationSettings.stackSizeIsCap) then
+			return nil, nil, nil
 		end
 
 		perAuction = min(stackSize, maxStackSize)
@@ -538,7 +565,7 @@ function AuctioningOperation.GetPostQuantities(itemString, operationSettings, nu
 				maxCanPost = 1
 			else
 				-- Not enough for single post
-				return nil, nil
+				return nil, nil, nil
 			end
 		end
 	else
@@ -550,20 +577,20 @@ end
 
 ---Validates an operation for canceling.
 ---@param itemString string The item string
----@param operationSettings OperationSettings The operation settings
+---@param operationSettings AuctioningOperationSettings The operation settings
 ---@return EnumValue? errType
----@return any errArg
----@return any errArg2
+---@return any? errArg
+---@return any? errArg2
 function AuctioningOperation.ValidateForCanceling(itemString, operationSettings)
 	if not operationSettings.cancelUndercut and not operationSettings.cancelRepost then
 		return RESULT.WONT_CANCEL.DISABLED
 	end
 
-	local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-	local normalPrice = AuctioningOperation.GetItemPrice(itemString, "normalPrice", operationSettings)
-	local maxPrice = AuctioningOperation.GetItemPrice(itemString, "maxPrice", operationSettings)
-	local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
-	local cancelRepostThreshold = AuctioningOperation.GetItemPrice(itemString, "cancelRepostThreshold", operationSettings)
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	local normalPrice = private.GetItemPrice(itemString, "normalPrice", operationSettings)
+	local maxPrice = private.GetItemPrice(itemString, "maxPrice", operationSettings)
+	local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
+	local cancelRepostThreshold = private.GetItemPrice(itemString, "cancelRepostThreshold", operationSettings)
 	if not minPrice then
 		return RESULT.INVALID.ITEM_GROUP.MIN_PRICE, operationSettings.minPrice
 	elseif not maxPrice then
@@ -585,14 +612,14 @@ end
 
 ---Makes a canceling decision for an item.
 ---@param itemString string The item string
----@param operationSettings OperationSettings The operation settings to use
+---@param operationSettings AuctioningOperationSettings The operation settings to use
 ---@param lowestAuction AuctioningOperationLowestAuction? The lowest auction info
 ---@param listedAuction AuctioningOperationListedAuction The listed auction info
 ---@param scanResult AuctioningOperationCancelScanResult The scan result info
 ---@return boolean handled
 ---@return EnumValue? result
 function AuctioningOperation.MakeCancelDecision(itemString, operationSettings, lowestAuction, listedAuction, scanResult)
-	if private.maxStackSizeFunc and operationSettings.matchStackSize and listedAuction.stackSize ~= AuctioningOperation.GetItemPrice(itemString, "stackSize", operationSettings) then
+	if private.maxStackSizeFunc and operationSettings.matchStackSize and listedAuction.stackSize ~= private.GetItemPrice(itemString, "stackSize", operationSettings) then
 		return false
 	elseif listedAuction.hasBid then
 		-- Don't cancel an auction if it has a bid and we're set to not cancel those
@@ -602,33 +629,42 @@ function AuctioningOperation.MakeCancelDecision(itemString, operationSettings, l
 	end
 
 
-	local normalPrice = AuctioningOperation.GetItemPrice(itemString, "normalPrice", operationSettings)
-	local cancelRepostThreshold = AuctioningOperation.GetItemPrice(itemString, "cancelRepostThreshold", operationSettings)
-	if not lowestAuction then
-		-- All auctions which are posted (including ours) have been ignored, so check if we should cancel to repost higher
-		if operationSettings.cancelRepost and normalPrice - listedAuction.itemBuyout > cancelRepostThreshold then
-			return true, AuctioningOperation.RESULT.CANCELING_EXCESS.REPOST
-		else
-			return false, AuctioningOperation.RESULT.NOT_CANCELING.NOT_UNDERCUT
-		end
+	local normalPrice = private.GetItemPrice(itemString, "normalPrice", operationSettings)
+	local cancelRepostThreshold = operationSettings.cancelRepost and private.GetItemPrice(itemString, "cancelRepostThreshold", operationSettings) or nil
+	if not lowestAuction and normalPrice and cancelRepostThreshold and normalPrice - listedAuction.itemBuyout > cancelRepostThreshold then
+		-- All auctions which are posted (including ours) have been ignored, cancel to repost higher
+		return true, AuctioningOperation.RESULT.CANCELING_EXCESS.REPOST
+	elseif not lowestAuction then
+		return false, AuctioningOperation.RESULT.NOT_CANCELING.NOT_UNDERCUT
 	elseif lowestAuction.hasInvalidSeller then
 		return false, AuctioningOperation.RESULT.INVALID.SELLER
 	end
 
-	local minPrice = AuctioningOperation.GetItemPrice(itemString, "minPrice", operationSettings)
-	local maxPrice = AuctioningOperation.GetItemPrice(itemString, "maxPrice", operationSettings)
-	local resetPrice = AuctioningOperation.GetItemPrice(itemString, "priceReset", operationSettings)
-	local undercut = AuctioningOperation.GetItemPrice(itemString, "undercut", operationSettings)
-	local aboveMax = AuctioningOperation.GetItemPrice(itemString, "aboveMax", operationSettings)
-	if listedAuction.itemBuyout < minPrice and not lowestAuction.isBlacklist then
+	local minPrice = private.GetItemPrice(itemString, "minPrice", operationSettings)
+	local maxPrice = private.GetItemPrice(itemString, "maxPrice", operationSettings)
+	local resetPrice = private.GetItemPrice(itemString, "priceReset", operationSettings)
+	local undercut = private.GetItemPrice(itemString, "undercut", operationSettings)
+	local aboveMax = private.GetItemPrice(itemString, "aboveMax", operationSettings)
+	if not minPrice then
+		return false, RESULT.INVALID.ITEM_GROUP.MIN_PRICE
+	elseif not maxPrice then
+		return false, RESULT.INVALID.ITEM_GROUP.MAX_PRICE
+	elseif not normalPrice then
+		return false, RESULT.INVALID.ITEM_GROUP.NORMAL_PRICE
+	elseif operationSettings.cancelRepost and not cancelRepostThreshold then
+		return false, RESULT.INVALID.ITEM_GROUP.CANCEL_REPOST_THRESHOLD
+	elseif not undercut then
+		return false, RESULT.INVALID.ITEM_GROUP.UNDERCUT
+	end
+	if listedAuction.itemBuyout < minPrice then
 		-- This auction is below the min price
-		if operationSettings.cancelRepost and resetPrice and listedAuction.itemBuyout < (resetPrice - cancelRepostThreshold) then
+		if cancelRepostThreshold and resetPrice and listedAuction.itemBuyout < (resetPrice - cancelRepostThreshold) then ---@diagnostic disable-line: invalid-op
 			-- Canceling to post at reset price
 			return true, RESULT.CANCELING_EXCESS.RESET
 		else
 			return false, RESULT.WONT_CANCEL.BELOW_MIN
 		end
-	elseif lowestAuction.buyout < minPrice and not lowestAuction.isBlacklist then
+	elseif lowestAuction.buyout < minPrice then
 		-- Lowest buyout is below min price, so do nothing
 		return false, RESULT.WONT_CANCEL.BELOW_MIN
 	elseif operationSettings.cancelUndercut and scanResult.playerLowestItemBuyout and ((listedAuction.itemBuyout - undercut) > scanResult.playerLowestItemBuyout or (private.defaultZeroUndercut and (listedAuction.itemBuyout - undercut) == scanResult.playerLowestItemBuyout and listedAuction.auctionId ~= scanResult.playerLowestAuctionId and listedAuction.auctionId < (scanResult.nonPlayerLowestAuctionId or 0))) then
@@ -636,7 +672,7 @@ function AuctioningOperation.MakeCancelDecision(itemString, operationSettings, l
 		return true, RESULT.CANCELING_EXCESS.PLAYER_UNDERCUT
 	elseif scanResult.isPlayerOnlySeller then
 		-- We are the only auction
-		if operationSettings.cancelRepost and (normalPrice - listedAuction.itemBuyout) > cancelRepostThreshold then
+		if cancelRepostThreshold and (normalPrice - listedAuction.itemBuyout) > cancelRepostThreshold then
 			-- We can repost higher
 			return true, RESULT.CANCELING_EXCESS.REPOST
 		else
@@ -644,15 +680,15 @@ function AuctioningOperation.MakeCancelDecision(itemString, operationSettings, l
 		end
 	elseif lowestAuction.isPlayer and scanResult.secondLowestBuyout and scanResult.secondLowestBuyout > maxPrice then
 		-- We are posted at the aboveMax price with no competition under our max price
-		if operationSettings.cancelRepost and operationSettings.aboveMax ~= "none" and (aboveMax - listedAuction.itemBuyout) > cancelRepostThreshold then
+		if cancelRepostThreshold and aboveMax and (aboveMax - listedAuction.itemBuyout) > cancelRepostThreshold then
 			-- We can repost higher
 			return true, RESULT.CANCELING_EXCESS.REPOST
 		else
 			return false, RESULT.NOT_CANCELING.AT_ABOVE_MAX
 		end
 	elseif lowestAuction.isPlayer then
-		-- We are the loewst auction
-		if operationSettings.cancelRepost and scanResult.secondLowestBuyout and ((scanResult.secondLowestBuyout - undercut) - lowestAuction.buyout) > cancelRepostThreshold then
+		-- We are the lowest auction
+		if cancelRepostThreshold and scanResult.secondLowestBuyout and ((scanResult.secondLowestBuyout - undercut) - lowestAuction.buyout) > cancelRepostThreshold then
 			-- We can repost higher
 			return true, RESULT.CANCELING_EXCESS.REPOST
 		else
@@ -661,18 +697,34 @@ function AuctioningOperation.MakeCancelDecision(itemString, operationSettings, l
 	elseif not operationSettings.cancelUndercut then
 		-- We're undercut but not canceling undercut auctions
 		return false, nil
-	elseif lowestAuction.isWhitelist and listedAuction.itemBuyout == lowestAuction.buyout then
-		-- At whitelisted player price
-		return true, RESULT.NOT_CANCELING.AT_WHITELIST
-	elseif not lowestAuction.isWhitelist then
-		-- We've been undercut by somebody not on our whitelist
-		return true, RESULT.CANCELING.UNDERCUT
-	elseif listedAuction.itemBuyout ~= lowestAuction.buyout or listedAuction.itemBid ~= lowestAuction.bid then
-		-- Somebody on our whitelist undercut us (or their bid is lower)
-		return true, RESULT.CANCELING.WHITELIST_UNDERCUT
 	else
-		error("Should not get here")
+		-- We've been undercut
+		return true, RESULT.CANCELING.UNDERCUT
 	end
+end
+
+---Gets the total quantity which can be posted on the AH.
+---@param itemString string The item string
+---@return number
+function AuctioningOperation.GetTotalPostQuantity(itemString)
+	local moveQuantity = 0
+	for _, operationSettings in Util.OperationIteratorByItem(OPERATION_TYPE, itemString) do
+		---@cast operationSettings AuctioningOperationSettings
+		moveQuantity = moveQuantity + private.GetTotalQuantity(itemString, operationSettings)
+	end
+	return moveQuantity
+end
+
+---Checks whether or not any of the item's operations have reached their max expires.
+---@param itemString string The item string
+---@return boolean
+function AuctioningOperation.HasReachedMaxExpires(itemString)
+	local result = false
+	for _, operationSettings in Util.OperationIteratorByItem(OPERATION_TYPE, itemString) do
+		---@cast operationSettings AuctioningOperationSettings
+		result = result or private.HasReachedMaxExpires(itemString, operationSettings)
+	end
+	return result
 end
 
 
@@ -681,12 +733,13 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.SanitizeSettings(operation)
-	if not private.includeStackSize and operation.stackSize and tonumber(operation.postCap) and tonumber(operation.stackSize) then
-		operation.postCap = tonumber(operation.postCap) * tonumber(operation.stackSize)
+---@param operationSettings AuctioningOperationSettings
+function private.SanitizeSettings(operationSettings)
+	if not private.includeStackSize and operationSettings.stackSize and tonumber(operationSettings.postCap) and tonumber(operationSettings.stackSize) then
+		operationSettings.postCap = tonumber(operationSettings.postCap) * tonumber(operationSettings.stackSize) ---@diagnostic disable-line: invalid-op
 	end
-	if private.defaultZeroUndercut and (type(operation.undercut) == "number" and operation.undercut or Money.FromString(operation.undercut) or math.huge) < COPPER_PER_SILVER then
-		operation.undercut = "0c"
+	if private.defaultZeroUndercut and (type(operationSettings.undercut) == "number" and operationSettings.undercut or Money.FromString(operationSettings.undercut) or math.huge) < COPPER_PER_SILVER then
+		operationSettings.undercut = "0c"
 	end
 end
 
@@ -704,8 +757,38 @@ function private.SanitizeDuration(value)
 end
 
 function private.SanitizeUndercut(value)
-	if private.defaultZeroUndercut and (Money.FromString(Money.ToStringExact(value) or value) or math.huge) < COPPER_PER_SILVER then
+	local copperValue = tonumber(value)
+	if private.defaultZeroUndercut and (Money.FromString(copperValue and Money.ToStringExact(copperValue) or value) or math.huge) < COPPER_PER_SILVER then
 		return "0c"
 	end
 	return value
+end
+
+function private.GetItemPrice(itemString, key, operationSettings)
+	return Util.GetItemPrice(OPERATION_TYPE, itemString, key, operationSettings)
+end
+
+---@param operationSettings AuctioningOperationSettings
+function private.HasReachedMaxExpires(itemString, operationSettings)
+	local maxExpires = private.GetItemPrice(itemString, "maxExpires", operationSettings) or 0
+	if maxExpires == 0 then
+		return false
+	end
+	local numExpires = CustomString.GetSourceValue("NumExpires", itemString) or 0
+	return numExpires >= maxExpires
+end
+
+---@param operationSettings AuctioningOperationSettings
+function private.GetTotalQuantity(itemString, operationSettings)
+	if private.HasReachedMaxExpires(itemString, operationSettings) then
+		return 0
+	end
+	local _, stackSize, postCap = AuctioningOperation.GetPostQuantities(itemString, operationSettings, math.huge)
+	if not stackSize or not postCap then
+		return 0
+	end
+	if not LibTSMSystem.IsVanillaClassic() and not LibTSMSystem.IsBCClassic() then
+		stackSize = 1
+	end
+	return stackSize * postCap
 end

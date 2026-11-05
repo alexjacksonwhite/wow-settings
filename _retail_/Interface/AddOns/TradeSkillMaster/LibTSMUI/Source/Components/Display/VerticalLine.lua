@@ -5,8 +5,8 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
-local DEFAULT_LINE_THICKNESS = 2
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local DEFAULT_LINE_THICKNESS = 1
 
 
 
@@ -14,9 +14,9 @@ local DEFAULT_LINE_THICKNESS = 2
 -- Element Definition
 -- ============================================================================
 
-local VerticalLine = UIElements.Define("VerticalLine", "Texture")
-VerticalLine:_ExtendStateSchema()
-	:UpdateFieldDefault("color", "ACTIVE_BG")
+local VerticalLine = ComponentRegistry.Define("VerticalLine", "BaseTexture")
+VerticalLine._STATE_SCHEMA = VerticalLine._STATE_SCHEMA:Extend("VerticalLineState")
+	:UpdateFieldDefault("color", "outline/variant")
 	:Commit()
 
 

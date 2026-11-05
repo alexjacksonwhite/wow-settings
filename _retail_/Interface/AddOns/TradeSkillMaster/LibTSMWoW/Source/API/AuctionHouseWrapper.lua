@@ -10,19 +10,19 @@ local AuctionHouse = LibTSMWoW:Include("API.AuctionHouse")
 local Container = LibTSMWoW:Include("API.Container")
 local DelayTimer = LibTSMWoW:IncludeClassType("DelayTimer")
 local Event = LibTSMWoW:Include("Service.Event")
+local SlotId = LibTSMWoW:Include("Type.SlotId")
 local DefaultUI = LibTSMWoW:Include("UI.DefaultUI")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local CallbackRegistry = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local Future = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("Future")
 local DebugStack = LibTSMWoW:From("LibTSMUtil"):Include("Lua.DebugStack")
 local Math = LibTSMWoW:From("LibTSMUtil"):Include("Lua.Math")
 local Table = LibTSMWoW:From("LibTSMUtil"):Include("Lua.Table")
 local Vararg = LibTSMWoW:From("LibTSMUtil"):Include("Lua.Vararg")
-local Analytics = LibTSMWoW:From("LibTSMUtil"):Include("Util.Analytics")
 local Log = LibTSMWoW:From("LibTSMUtil"):Include("Util.Log")
 local APIWrapper = LibTSMWoW:DefineClassType("AuctionAPIWrapper")
 local private = {
 	wrappers = {}, ---@type table<string,AuctionAPIWrapper>
-	events = {},
+	events = {}, ---@type table<string,AuctionAPIWrapper[]|table<string,AuctionAPIWrapper[]>>
 	argsTemp = {},
 	sortsPartsTemp = {},
 	itemKeyPartsTemp = {},
@@ -31,11 +31,10 @@ local private = {
 	hookedTime = {},
 	lastAuctionCanceledAuctionId = nil,
 	lastAuctionCanceledTime = 0,
-	auctionIdUpdateCallbacks = {},
+	auctionIdUpdateCallbacks = CallbackRegistry.NewList(),
 	canSendAuctionQueryTimer = nil,
 	canSendAuctionQueryValue = true,
-	canSendAuctionQueryCallbacks = {},
-	analyticsRegionRealm = nil,
+	canSendAuctionQueryCallbacks = CallbackRegistry.NewList(),
 	autoQueryOwnedTimer = nil,
 	cancelAuctionId = nil,
 	pendingAutoOwnedAuctionsFuture = nil,
@@ -44,18 +43,17 @@ local private = {
 	classFilter2 = {},
 	filtersTemp = {},
 	queryTemp = {},
-	itemLocation = ItemLocation:CreateEmpty(),
 }
 local API_TIMEOUT = 5
 local GET_ALL_TIMEOUT = 30
 local SEARCH_QUERY_THROTTLE_INTERVAL = 60
 local SEARCH_QUERY_THROTTLE_MAX = 100
 local EMPTY_SORTS_TABLE = {}
-local OWNER_SORTS_TABLE = ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and {
+local OWNER_SORTS_TABLE = (not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic()) and {
 	{ sortOrder = Enum.AuctionHouseSortOrder.Name, reverseSort = false },
 	{ sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false },
 }
-local BROWSE_SORTS_TABLE = ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and {
+local BROWSE_SORTS_TABLE = (not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic()) and {
 		{ sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false },
 		{ sortOrder = Enum.AuctionHouseSortOrder.Name, reverseSort = false },
 	} or {
@@ -75,10 +73,12 @@ local SILENT_EVENTS = {
 }
 local GENERIC_EVENTS = {
 	CHAT_MSG_SYSTEM = 1,
-	UI_ERROR_MESSAGE = ClientInfo.IsRetail() and 2 or 1,
+	UI_ERROR_MESSAGE = (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and 2 or 1,
 }
 local GENERIC_EVENT_SEP = "/"
-local API_EVENT_INFO = not ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and
+-- TODO: More complete typing
+---@type table<string,table<string,table>>
+local API_EVENT_INFO = (LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic()) and
 	{ -- Classic
 		QueryAuctionItems = {
 			AUCTION_ITEM_LIST_UPDATE = { result = true },
@@ -111,7 +111,7 @@ local API_EVENT_INFO = not ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_H
 			["AUCTION_HOUSE_POST_ERROR"] = { result = false },
 		}
 	} or
-	{ -- Retail
+	{ -- Retail / Mists
 		SendBrowseQuery = {
 			AUCTION_HOUSE_BROWSE_RESULTS_UPDATED = { result = true },
 		},
@@ -164,7 +164,7 @@ local API_EVENT_INFO = not ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_H
 			["UI_ERROR_MESSAGE"..GENERIC_EVENT_SEP..ERR_AUCTION_DATABASE_ERROR] = { result = false },
 		},
 		StartCommoditiesPurchase = {
-			COMMODITY_PRICE_UPDATED = { result = function(apiArgs, _, totalPrice) return Math.Ceil((totalPrice / apiArgs[2]), ClientInfo.HasFeature(ClientInfo.FEATURES.AH_COPPER) and 1 or COPPER_PER_SILVER) == apiArgs[3] and totalPrice or nil end },
+			COMMODITY_PRICE_UPDATED = { result = function(apiArgs, _, totalPrice) return Math.Ceil((totalPrice / apiArgs[2]), LibTSMWoW.IsRetail() and COPPER_PER_SILVER or 1) == apiArgs[3] and totalPrice or nil end },
 			COMMODITY_PRICE_UNAVAILABLE = { result = false },
 		},
 		ConfirmCommoditiesPurchase = {
@@ -228,7 +228,18 @@ AuctionHouseWrapper:OnModuleLoad(function()
 		private.wrappers[apiName] = APIWrapper(apiName)
 	end
 
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
+		private.canSendAuctionQueryTimer = DelayTimer.New("CHECK_CAN_SEND_AUCTION_QUERY", private.CheckCanSendAuctionQuery)
+		private.canSendAuctionQueryTimer:RunForTime(0.1)
+		if AUCTION_POSTING_ERROR_TEXT then ---@diagnostic disable-line: redundant-condition
+			local function PostErrorHandler()
+				-- Just display once per session
+				print(AUCTION_POSTING_ERROR_TEXT)
+				Event.Unregister("AUCTION_HOUSE_POST_ERROR", PostErrorHandler)
+			end
+			Event.Register("AUCTION_HOUSE_POST_ERROR", PostErrorHandler)
+		end
+	else
 		-- Extra hooks to track search query calls since they are limited
 		hooksecurefunc(C_AuctionHouse, "SendSearchQuery", function()
 			tinsert(private.searchQueryAPITimes, GetTime())
@@ -256,17 +267,6 @@ AuctionHouseWrapper:OnModuleLoad(function()
 			private.cancelAuctionId = auctionId
 		end)
 		private.autoQueryOwnedTimer = DelayTimer.New("AUCTION_HOUSE_WRAPPER_AUTO_QUERY_OWNED", AuctionHouseWrapper.AutoQueryOwnedAuctions)
-	else
-		private.canSendAuctionQueryTimer = DelayTimer.New("CHECK_CAN_SEND_AUCTION_QUERY", private.CheckCanSendAuctionQuery)
-		private.canSendAuctionQueryTimer:RunForTime(0.1)
-		if AUCTION_POSTING_ERROR_TEXT then
-			local function PostErrorHandler()
-				-- Just display once per session
-				print(AUCTION_POSTING_ERROR_TEXT)
-				Event.Unregister("AUCTION_HOUSE_POST_ERROR", PostErrorHandler)
-			end
-			Event.Register("AUCTION_HOUSE_POST_ERROR", PostErrorHandler)
-		end
 	end
 end)
 
@@ -276,28 +276,20 @@ end)
 -- Module Functions
 -- ============================================================================
 
----Sets the region / realm string to use for analytics events.
----@param regionRealm string
-function AuctionHouseWrapper.SetAnalyticsRegionRealm(regionRealm)
-	private.analyticsRegionRealm = regionRealm
-end
-
 ---Register a callback for when auction IDs are updated.
 ---@param callback fun(prevAuctionId: number, newAuctionId: number, resultInfo?: ExtendedItemSearchResultInfo) The callback
 function AuctionHouseWrapper.RegisterAuctionIdUpdateCallback(callback)
-	tinsert(private.auctionIdUpdateCallbacks, callback)
+	private.auctionIdUpdateCallbacks:Add(callback)
 end
 
 ---Register a callback for when the CanSendQuery() result changes.
 ---@param callback fun(value: boolean) The callback
 function AuctionHouseWrapper.RegisterCanSendAuctionQueryCallback(callback)
-	tinsert(private.canSendAuctionQueryCallbacks, callback)
+	private.canSendAuctionQueryCallbacks:Add(callback)
 end
 
 ---Gets and resets the hooked API usage time.
----@return number total
----@return string topAddon
----@return number topTime
+---@return (number total, string topAddon, number topTime)|(0, nil, nil)
 function AuctionHouseWrapper.GetAndResetTotalHookedTime()
 	local total, topTime, topAddon = 0, nil, nil
 	for addon, hookedTime in pairs(private.hookedTime) do
@@ -319,12 +311,12 @@ end
 ---@param minLevel? number The min level
 ---@param maxLevel? number The max level
 ---@param minQuality number The min quality
----@param maxQuality? number The max quality
+---@param maxQuality number The max quality
 ---@param uncollected? boolean Uncollected items only
 ---@param usable? boolean Usable items only
 ---@param upgrades? boolean Upgrades only
----@param exact? bool Exact search
----@param page number The page
+---@param exact? boolean Exact search
+---@param page? number The page
 ---@return Future?
 function AuctionHouseWrapper.SendQuery(str, class, subClass, invType, minLevel, maxLevel, minQuality, maxQuality, uncollected, usable, upgrades, exact, page)
 	if not private.CheckAllIdle() or not AuctionHouse.CanSendQuery() then
@@ -366,7 +358,9 @@ function AuctionHouseWrapper.SendQuery(str, class, subClass, invType, minLevel, 
 	end
 
 	-- Build the query
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
+		return private.wrappers.QueryAuctionItems:Start(str, minLevel, maxLevel, page, usable, minQuality, nil, exact, classFiltersTemp)
+	else
 		local filtersTemp = private.filtersTemp
 		wipe(filtersTemp)
 		if uncollected then
@@ -393,15 +387,13 @@ function AuctionHouseWrapper.SendQuery(str, class, subClass, invType, minLevel, 
 		queryTemp.filters = filtersTemp
 		queryTemp.itemClassFilters = classFiltersTemp
 		return private.wrappers.SendBrowseQuery:Start(queryTemp)
-	else
-		return private.wrappers.QueryAuctionItems:Start(str, minLevel, maxLevel, page, usable, minQuality, nil, exact, classFiltersTemp)
 	end
 end
 
 ---Requests more browse results.
 ---@return Future?
 function AuctionHouseWrapper.RequestMoreBrowseResults()
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -414,7 +406,7 @@ end
 ---@return Future? future
 ---@return number? delayTime
 function AuctionHouseWrapper.SendSearchQuery(itemKey, isSell)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -444,7 +436,7 @@ end
 ---@param itemId number The item ID
 ---@return Future?
 function AuctionHouseWrapper.RequestMoreCommoditySearchResults(itemId)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -455,7 +447,7 @@ end
 ---@param itemKey ItemKey The item key
 ---@return Future?
 function AuctionHouseWrapper.RequestMoreItemSearchResults(itemKey)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -465,7 +457,7 @@ end
 ---Queries the list of owned auctions.
 ---@return Future?
 function AuctionHouseWrapper.QueryOwnedAuctions()
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -476,7 +468,7 @@ end
 ---@param auctionId number The auction ID
 ---@return Future?
 function AuctionHouseWrapper.CancelAuction(auctionId)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
+	if not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic() then
 		-- if QueryOwnedAuctions is pending, just cancel it
 		private.wrappers.QueryOwnedAuctions:CancelIfPending()
 	end
@@ -492,7 +484,7 @@ end
 ---@param itemBuyout number The item buyout
 ---@return Future?
 function AuctionHouseWrapper.StartCommoditiesPurchase(itemId, quantity, itemBuyout)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
@@ -502,14 +494,13 @@ end
 ---Confirms a commodities purchase.
 ---@param itemId number The item ID
 ---@param quantity number The quantity to buy
----@param totalBuyout number The total buyout
 ---@return Future?
-function AuctionHouseWrapper.ConfirmCommoditiesPurchase(itemId, quantity, totalBuyout)
-	assert(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+function AuctionHouseWrapper.ConfirmCommoditiesPurchase(itemId, quantity)
+	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	if not private.CheckAllIdle() then
 		return
 	end
-	return private.wrappers.ConfirmCommoditiesPurchase:Start(itemId, quantity, totalBuyout)
+	return private.wrappers.ConfirmCommoditiesPurchase:Start(itemId, quantity, nil) -- Removing this nil will break multi-quantity commodity buying
 end
 
 ---Places a bid on an auction.
@@ -520,54 +511,55 @@ function AuctionHouseWrapper.PlaceBid(auctionId, bidBuyout)
 	if not private.CheckAllIdle() then
 		return
 	end
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-		return private.wrappers.PlaceBid:Start(auctionId, bidBuyout)
-	else
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		return private.wrappers.PlaceAuctionBid:Start("list", auctionId, bidBuyout)
+	else
+		return private.wrappers.PlaceBid:Start(auctionId, bidBuyout)
 	end
 end
 
 ---Posts an item on the AH.
----@param bag number The bag to post from
----@param slot number The slot to post from
+---@param slotId number The slot ID
 ---@param duration number The auction duration
 ---@param stackSize number The stack size
 ---@param numAuctions number The number of auctions
 ---@param bid number The bid price
 ---@param buyout number The buyout price
 ---@return Future?
-function AuctionHouseWrapper.PostAuction(bag, slot, duration, stackSize, numAuctions, bid, buyout)
+function AuctionHouseWrapper.PostAuction(slotId, duration, stackSize, numAuctions, bid, buyout)
 	if not private.CheckAllIdle() then
 		return nil
 	end
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-		if not ClientInfo.HasFeature(ClientInfo.FEATURES.AH_COPPER) then
-			bid = Math.Round(bid, COPPER_PER_SILVER)
-			buyout = Math.Round(buyout, COPPER_PER_SILVER)
-		end
-		private.itemLocation:SetBagAndSlot(bag, slot)
-		local commodityStatus = C_AuctionHouse.GetItemCommodityStatus(private.itemLocation)
-		if commodityStatus == Enum.ItemCommodityStatus.Item then
-			bid = (buyout == 0 or bid < buyout) and bid or nil
-			buyout = buyout > 0 and buyout or nil
-			return private.wrappers.PostItem:Start(private.itemLocation, duration, stackSize, bid, buyout)
-		elseif commodityStatus == Enum.ItemCommodityStatus.Commodity then
-			return private.wrappers.PostCommodity:Start(private.itemLocation, duration, stackSize, buyout)
-		elseif commodityStatus == Enum.ItemCommodityStatus.Unknown then
-			Log.Err("No commodity status for item (%d, %d)", bag, slot)
-			return nil
-		else
-			error("Invalid commodity status")
-		end
-	else
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		-- Need to set the duration in the default UI to avoid Blizzard errors
 		AuctionFrameAuctions.duration = duration
 		ClearCursor()
-		Container.PickupItem(bag, slot)
-		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton")
+		Container.PickupItem(slotId)
+		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton") ---@diagnostic disable-line: undefined-global
 		local result = private.wrappers.PostAuction:Start(bid, buyout, duration, stackSize, numAuctions, true)
 		ClearCursor()
 		return result
+	else
+		if LibTSMWoW.IsRetail() then
+			bid = Math.Round(bid, COPPER_PER_SILVER)
+			buyout = Math.Round(buyout, COPPER_PER_SILVER)
+		end
+		local itemLocation = SlotId.AcquireItemLocation(slotId)
+		local commodityStatus = C_AuctionHouse.GetItemCommodityStatus(itemLocation)
+		local future = nil
+		if commodityStatus == Enum.ItemCommodityStatus.Item then
+			bid = (buyout == 0 or bid < buyout) and bid or nil
+			buyout = buyout > 0 and buyout or nil
+			future = private.wrappers.PostItem:Start(itemLocation, duration, stackSize, bid, buyout)
+		elseif commodityStatus == Enum.ItemCommodityStatus.Commodity then
+			future = private.wrappers.PostCommodity:Start(itemLocation, duration, stackSize, buyout)
+		elseif commodityStatus == Enum.ItemCommodityStatus.Unknown then
+			Log.Err("No commodity status for item (%d)", slotId)
+		else
+			error("Invalid commodity status")
+		end
+		SlotId.ReleaseItemLocation(itemLocation)
+		return future
 	end
 end
 
@@ -576,7 +568,9 @@ function AuctionHouseWrapper.AutoQueryOwnedAuctions()
 	if not DefaultUI.IsAuctionHouseVisible() or private.pendingAutoOwnedAuctionsFuture then
 		return
 	end
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
+		GetOwnerAuctionItems()
+	else
 		private.pendingAutoOwnedAuctionsFuture = AuctionHouseWrapper.QueryOwnedAuctions()
 		if not private.pendingAutoOwnedAuctionsFuture then
 			-- Try again
@@ -584,8 +578,6 @@ function AuctionHouseWrapper.AutoQueryOwnedAuctions()
 			return
 		end
 		private.pendingAutoOwnedAuctionsFuture:SetScript("OnDone", private.PendingAutoOwnedFutureOnDone)
-	else
-		GetOwnerAuctionItems()
 	end
 end
 
@@ -623,39 +615,41 @@ function AuctionHouseWrapper.SetSort(useEmptySorts)
 end
 
 ---Gets the deposit cost for an item by querying the AH APIs for it.
----@param bag number The bag where the item is located
----@param slot number The slot where the item is located
+---@param slotId number The slot ID
 ---@param stackSize number The stack size
 ---@param postTime number The post duration
 ---@param bid number The bid amount
 ---@param buyout number The buyout amount
 ---@return number?
-function AuctionHouseWrapper.GetDepositCost(bag, slot, stackSize, postTime, bid, buyout)
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-		private.itemLocation:SetBagAndSlot(bag, slot)
-		if not private.itemLocation:IsValid() then
-			return nil
-		end
-		local commodityStatus = C_AuctionHouse.GetItemCommodityStatus(private.itemLocation)
-		if commodityStatus == Enum.ItemCommodityStatus.Item then
-			return C_AuctionHouse.CalculateItemDeposit(private.itemLocation, postTime, stackSize)
-		elseif commodityStatus == Enum.ItemCommodityStatus.Commodity then
-			return C_AuctionHouse.CalculateCommodityDeposit(C_Item.GetItemID((private.itemLocation)), postTime, stackSize)
-		elseif commodityStatus == Enum.ItemCommodityStatus.Unknown then
-			Log.Err("No commodity status for item (%d, %d)", bag, slot)
-			return nil
-		else
-			error("Invalid commodity status")
-		end
-	else
+function AuctionHouseWrapper.GetDepositCost(slotId, stackSize, postTime, bid, buyout)
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		ClearCursor()
-		Container.PickupItem(bag, slot)
-		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton")
+		Container.PickupItem(slotId)
+		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton") ---@diagnostic disable-line: undefined-global
 		ClearCursor()
 		local depositCost = GetAuctionDeposit(postTime, bid, buyout, stackSize, 1)
 		ClearCursor()
-		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton")
+		ClickAuctionSellItemButton(AuctionsItemButton, "LeftButton") ---@diagnostic disable-line: undefined-global
 		ClearCursor()
+		return depositCost
+	else
+		local itemLocation = SlotId.AcquireItemLocation(slotId)
+		if not itemLocation:IsValid() then
+			SlotId.ReleaseItemLocation(itemLocation)
+			return nil
+		end
+		local commodityStatus = C_AuctionHouse.GetItemCommodityStatus(itemLocation)
+		local depositCost = nil
+		if commodityStatus == Enum.ItemCommodityStatus.Item then
+			depositCost = C_AuctionHouse.CalculateItemDeposit(itemLocation, postTime, stackSize)
+		elseif commodityStatus == Enum.ItemCommodityStatus.Commodity then
+			depositCost = C_AuctionHouse.CalculateCommodityDeposit(C_Item.GetItemID((itemLocation)), postTime, stackSize)
+		elseif commodityStatus == Enum.ItemCommodityStatus.Unknown then
+			Log.Err("No commodity status for item (%d)", slotId)
+		else
+			error("Invalid commodity status")
+		end
+		SlotId.ReleaseItemLocation(itemLocation)
 		return depositCost
 	end
 end
@@ -666,12 +660,14 @@ end
 -- APIWrapper Class
 -- ============================================================================
 
+---@param name string
 function APIWrapper:__init(name)
 	self._name = name
 	self._args = {}
 	self._state = "IDLE"
 	self._callTime = nil
-	self._future = Future.New(self._name.."_FUTURE")
+	self._hookAddon = nil
+	self._future = Future.New(self._name.."_FUTURE") ---@type Future<any>
 	self._future:SetScript("OnCleanup", function()
 		if self._state == "PENDING_REQUESTED" then
 			-- switch the current call to a hooked call
@@ -682,21 +678,20 @@ function APIWrapper:__init(name)
 	end)
 	self._timeoutTimer = DelayTimer.New("AH_API_TIMEOUT_"..name, function()
 		Log.Err("API timed out: %s(%s)", self._name, private.ArgsToStr(unpack(self._args)))
-		return self:_Done(false)
+		self:_Done(false)
 	end)
 
 	-- hook the API
-	hooksecurefunc(ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and C_AuctionHouse or _G, self._name, function(...)
+	hooksecurefunc((LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic()) and _G or C_AuctionHouse, self._name, function(...)
 		Log.Info("%s(%s)", self._name, private.ArgsToStr(...))
 		if self:_IsPending() and select("#", ...) == 0 then
 			return
 		end
 		self:CancelIfPending()
-		if self:_HandleAPICall(...) then
-			for _, wrapper in pairs(private.wrappers) do
-				if wrapper ~= self and GetTime() ~= private.lastResponseReceived then
-					wrapper:CancelIfPending()
-				end
+		self:_HandleAPICall(...)
+		for _, wrapper in pairs(private.wrappers) do
+			if wrapper ~= self and GetTime() ~= private.lastResponseReceived then
+				wrapper:CancelIfPending()
 			end
 		end
 	end)
@@ -734,14 +729,14 @@ function APIWrapper:_IsPending()
 end
 
 function APIWrapper:_CallAPI(...)
-	return (ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and C_AuctionHouse or _G)[self._name](...)
+	return ((LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic()) and _G or C_AuctionHouse)[self._name](...)
 end
 
 function APIWrapper:_HandleAPICall(...)
 	self._callTime = GetTime()
 	if self._state == "IDLE" then
 		self._state = "PENDING_HOOKED"
-		self._hookAddon = strmatch(DebugStack.GetLocation(3), "AddOns\\([^\\]+)\\")
+		self._hookAddon = strmatch(DebugStack.GetLocation(3) or "", "AddOns\\([^\\]+)\\")
 	elseif self._state == "STARTING" then
 		self._future:Start()
 		self._state = "PENDING_REQUESTED"
@@ -758,7 +753,6 @@ function APIWrapper:_HandleAPICall(...)
 		timeout = API_TIMEOUT
 	end
 	self._timeoutTimer:RunForTime(timeout)
-	return true
 end
 
 function APIWrapper:_HandleEvent(eventName, ...)
@@ -789,7 +783,7 @@ function APIWrapper:_ValidateEvent(eventName, ...)
 	end
 	local eventIsValid, result = true, nil
 	if type(info.result) == "number" then
-		result = select(info.result, ...)
+		result = select(info.result --[[@as number]], ...)
 	elseif type(info.result) == "function" then
 		result = info.result(self._args, ...)
 	else
@@ -837,9 +831,6 @@ function APIWrapper:_Done(result)
 	self._callTime = nil
 	self._timeoutTimer:Cancel()
 	if self._state == "PENDING_REQUESTED" then
-		if totalTime > 0 then
-			Analytics.Action("AH_API_TIME", private.analyticsRegionRealm, self._name, result and totalTime or -1)
-		end
 		self._state = "DONE"
 		-- need to do this last as it might trigger another API call or OnCleanup on the future
 		self._future:Done(result)
@@ -860,10 +851,10 @@ end
 -- ============================================================================
 
 function private.AuctionHouseOpened()
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) then
-		private.autoQueryOwnedTimer:RunForTime(0.1)
-	else
+	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		AuctionHouseWrapper.AutoQueryOwnedAuctions()
+	else
+		private.autoQueryOwnedTimer:RunForTime(0.1)
 	end
 end
 
@@ -930,7 +921,7 @@ function private.ArgToStr(arg)
 			if type(arg[1]) == "table" and arg[1].sortOrder then
 				return format("{sorts=%s}", private.SortsToStr(arg))
 			end
-			if not ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE) and #arg == 1 and arg[1].classID then
+			if (LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic()) and #arg == 1 and arg[1].classID then
 				return format("{classID=%s, subClassID=%s, inventoryType=%s}", tostring(arg[1].classID), tostring(arg[1].subClassID), tostring(arg[1].inventoryType))
 			end
 			return format("{<%d items>}", count)
@@ -953,9 +944,11 @@ function private.ArgsToStr(...)
 	return result
 end
 
+---@param wrapper AuctionAPIWrapper
 function private.RegisterForEvent(eventName, wrapper)
 	local genericEventArg = nil
 	eventName, genericEventArg = strsplit(GENERIC_EVENT_SEP, eventName)
+	---@cast genericEventArg string?
 	if not private.events[eventName] then
 		private.events[eventName] = {}
 		Event.Register(eventName, private.EventHandler)
@@ -969,21 +962,12 @@ function private.RegisterForEvent(eventName, wrapper)
 end
 
 function private.EventHandler(eventName, ...)
-	-- reduce the log spam of generic events by combining the message with the name and discarding arguments
-	if eventName == "UI_ERROR_MESSAGE" and select(1, ...) == ERR_AUCTION_DATABASE_ERROR then
-		-- log an analytics event for "Internal Auction Error" messages
-		for apiName, wrapper in pairs(private.wrappers) do
-			if not wrapper:IsIdle() then
-				Analytics.Action("AH_INTERNAL_ERROR", private.analyticsRegionRealm, apiName)
-				break
-			end
-		end
-	end
 	if GENERIC_EVENTS[eventName] then
+		-- Reduce the log spam of generic events by combining the message with the name and discarding arguments
 		local genericEventArg = select(GENERIC_EVENTS[eventName], ...)
 		assert(genericEventArg)
 		genericEventArg = tostring(genericEventArg)
-		if (ClientInfo.IsRetail() and issecretvalue(genericEventArg)) or not private.events[eventName][genericEventArg] then
+		if ((LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and issecretvalue(genericEventArg)) or not private.events[eventName][genericEventArg] then
 			return
 		end
 		private.EventHandlerHelper(private.events[eventName][genericEventArg], eventName, genericEventArg)
@@ -1001,6 +985,7 @@ function private.UnusedEventHandler(eventName, ...)
 	Log.Info("%s (%s)", eventName, private.ArgsToStr(...))
 end
 
+---@param wrappers AuctionAPIWrapper[]
 function private.EventHandlerHelper(wrappers, eventName, ...)
 	if not SILENT_EVENTS[eventName] then
 		Log.Info("%s (%s)", eventName, private.ArgsToStr(...))
@@ -1045,27 +1030,24 @@ function private.ItemSearchResultsUpdated(_, itemKey, auctionId)
 		if not newResultInfo then
 			Log.Warn("Failed to find new result info")
 		end
-		for _, callback in ipairs(private.auctionIdUpdateCallbacks) do
-			callback(private.lastAuctionCanceledAuctionId, auctionId, newResultInfo)
-		end
+		private.auctionIdUpdateCallbacks:CallAll(private.lastAuctionCanceledAuctionId, auctionId, newResultInfo)
 		private.lastAuctionCanceledAuctionId = nil
 		private.lastAuctionCanceledTime = 0
 	end
 end
 
 function private.CheckCanSendAuctionQuery()
-	assert(not ClientInfo.HasFeature(ClientInfo.FEATURES.C_AUCTION_HOUSE))
+	assert(LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic())
 	private.canSendAuctionQueryTimer:RunForTime(0.1)
 	local value = AuctionHouse.CanSendQuery()
 	if value ~= private.canSendAuctionQueryValue then
 		private.canSendAuctionQueryValue = value
-		for _, callback in ipairs(private.canSendAuctionQueryCallbacks) do
-			callback(value)
-		end
+		private.canSendAuctionQueryCallbacks:CallAll(value)
 	end
 end
 
-function private.PendingAutoOwnedFutureOnDone()
-	private.pendingAutoOwnedAuctionsFuture:GetValue()
+---@param future Future
+function private.PendingAutoOwnedFutureOnDone(future)
+	future:GetValue()
 	private.pendingAutoOwnedAuctionsFuture = nil
 end

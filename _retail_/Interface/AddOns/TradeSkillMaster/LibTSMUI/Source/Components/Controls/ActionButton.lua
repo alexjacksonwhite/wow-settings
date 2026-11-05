@@ -5,12 +5,128 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local String = LibTSMUI:From("LibTSMUtil"):Include("Lua.String")
 local Event = LibTSMUI:From("LibTSMWoW"):Include("Service.Event")
 local private = {}
 local CLICK_COOLDOWN = 0.2
 local CORNER_RADIUS = 4
+local STYLE_INFO = { ---@type table<ActionButton.Style,ActionButton.StateStyleInfo>
+	PRIMARY = {
+		ACTIVE = {
+			backgroundColor = "primary/variant",
+			textColor = "on/primary/variant",
+		},
+		HOVER = {
+			backgroundColor = "primary/variant+HOVER",
+			textColor = "on/primary/variant",
+		},
+		PRESSED = {
+			backgroundColor = "primary/main",
+			textColor = "on/primary",
+		},
+		DISABLED = {
+			backgroundColor = "primary/variant%40",
+			textColor = "on/primary/variant%40",
+		},
+	},
+	SECONDARY = {
+		ACTIVE = {
+			backgroundColor = "surface/main",
+			borderColor = "outline/variant",
+			textColor = "on/surface",
+		},
+		HOVER = {
+			backgroundColor = "surface/main",
+			borderColor = "outline/main",
+			textColor = "on/surface",
+		},
+		PRESSED = {
+			backgroundColor = "container/high",
+			borderColor = "outline/main",
+			textColor = "on/surface",
+		},
+		DISABLED = {
+			backgroundColor = "surface/main",
+			borderColor = "outline/variant",
+			textColor = "on/surface%40",
+		},
+	},
+	TERTIARY = {
+		ACTIVE = {
+			backgroundColor = "TRANSPARENT",
+			textColor = "accent/main",
+		},
+		HOVER = {
+			backgroundColor = "container/low+HOVER",
+			textColor = "accent/main",
+		},
+		PRESSED = {
+			backgroundColor = "container/high",
+			textColor = "accent/main",
+		},
+		DISABLED = {
+			backgroundColor = "TRANSPARENT",
+			textColor = "accent/main%40",
+		},
+	},
+}
+local SIZE_INFO = { ---@type table<ActionButton.Size,ActionButton.SizeInfo>
+	MEDIUM = {
+		font = "BODY_BODY1_MEDIUM",
+		height = 28,
+	},
+	SMALL = {
+		font = "BODY_SMALL_MEDIUM",
+		height = 24,
+	},
+}
+local COMPUTED_STYLE_INFO = {} ---@type table<ActionButton.Style,table<ActionButton.State,ActionButton.ComputedStyleInfo>>
+do
+	for style, states in pairs(STYLE_INFO) do
+		COMPUTED_STYLE_INFO[style] = {}
+		for state, info in pairs(states) do
+			COMPUTED_STYLE_INFO[style][state] = {
+				textColor = info.textColor,
+				backgroundColor = info.borderColor or info.backgroundColor,
+				borderOverlayShown = info.borderColor ~= nil,
+				borderOverlayColor = info.backgroundColor,
+			}
+		end
+	end
+end
+
+---@alias ActionButton.StateStyleInfo table<ActionButton.State,ActionButton.StyleInfo>
+
+---@alias ActionButton.Style
+---|'"PRIMARY"'
+---|'"SECONDARY"'
+---|'"TERTIARY"'
+
+---@alias ActionButton.State
+---|'"ACTIVE"'
+---|'"HOVER"'
+---|'"PRESSED"'
+---|'"DISABLED"'
+
+---@alias ActionButton.Size
+---|'"MEDIUM"'
+---|'"SMALL"'
+
+---@class ActionButton.StyleInfo
+---@field backgroundColor ThemeColorKey|string
+---@field borderColor (ThemeColorKey|string)?
+---@field textColor ThemeColorKey|string
+
+---@class ActionButton.ComputedStyleInfo
+---@field textColor ThemeColorKey|string
+---@field backgroundColor ThemeColorKey|string
+---@field borderOverlayShown boolean
+---@field borderOverlayColor (ThemeColorKey|string)?
+
+---@class ActionButton.SizeInfo
+---@field font string
+---@field height number
 
 
 
@@ -18,16 +134,14 @@ local CORNER_RADIUS = 4
 -- Element Definition
 -- ============================================================================
 
-local ActionButton = UIElements.Define("ActionButton", "Text")
-ActionButton:_ExtendStateSchema()
+local ActionButton = ComponentRegistry.Define("ActionButton", "Text", "ABSTRACT")
+ActionButton._STATE_SCHEMA = ActionButton._STATE_SCHEMA:Extend("ActionButtonState")
 	:UpdateFieldDefault("justifyH", "CENTER")
-	:UpdateFieldDefault("font", "BODY_BODY2_MEDIUM")
 	:AddStringField("defaultTextStr", "")
 	:AddOptionalStringField("modifierTextStr")
 	:AddOptionalStringField("pressedModifier")
 	:AddBooleanField("disabled", false)
 	:AddBooleanField("locked", false)
-	:AddOptionalStringField("lockedColor")
 	:AddBooleanField("clickCooldownActive", false)
 	:AddBooleanField("mouseOver", false)
 	:Commit()
@@ -39,141 +153,89 @@ ActionButton:_AddActionScripts("OnMouseDown", "OnMouseUp", "OnClick", "OnEnter",
 -- Public Class Methods
 -- ============================================================================
 
-function ActionButton:__init(name, isSecure)
+---@param style ActionButton.Style
+---@param size ActionButton.Size
+function ActionButton:__init(name, isSecure, style, size)
 	local frame = self:_CreateButton(nil, name, isSecure)
-	self.__super:__init(frame)
-	frame:TSMSetScript(isSecure and "PostClick" or "OnClick", self:__closure("_HandleClick"))
-	frame:TSMSetScript("OnMouseDown", self:__closure("_HandleMouseDown"))
-	frame:TSMSetScript("OnMouseUp", self:__closure("_HandleMouseUp"))
-	frame:TSMSetScript("OnEnter", self:__closure("_HandleFrameEnter"))
-	frame:TSMSetScript("OnLeave", self:__closure("_HandleFrameLeave"))
+	self._frame = frame
+	self.__super:__init(frame, true, true)
+	self._style = style
+	self._size = size
+	self._frame:TSMSetScript(isSecure and "PostClick" or "OnClick", self:__closure("_HandleClick"))
+	self._frame:TSMSetScript("OnMouseDown", self:__closure("_HandleMouseDown"))
+	self._frame:TSMSetScript("OnMouseUp", self:__closure("_HandleMouseUp"))
+	self._frame:TSMHookScript("OnEnter", self:__closure("_HandleFrameEnter"))
+	self._frame:TSMHookScript("OnLeave", self:__closure("_HandleFrameLeave"))
+	self._frame:TSMSetDisabled(self._state:Publisher([[(disabled or pressedModifier or clickCooldownActive) and true or false]]))
+	self._frame:TSMSetHighlightLocked(self._state:Publisher("locked"))
+	self._frame:TSMSetOnUpdate(self._state:Publisher("clickCooldownActive")
+		:ReplaceBooleanWith(self:__closure("_HandleFrameUpdate"), nil)
+	)
+
+	local styleInfoPublisher = self._state:Publisher([[((pressedModifier or clickCooldownActive) and "PRESSED") or (disabled and "DISABLED") or (locked and "HOVER") or (mouseOver and "HOVER") or "ACTIVE"]])
+		:Map(COMPUTED_STYLE_INFO[style])
+		:Share()
 
 	self._background = self:_CreateRectangle()
 	self._background:SetCornerRadius(CORNER_RADIUS)
-	self._backgroundOverlay = self:_CreateRectangle(1)
-	self._backgroundOverlay:SetCornerRadius(CORNER_RADIUS)
-	self._backgroundOverlay:SetInset(1)
+	self._background:SubscribeColor(styleInfoPublisher:Map("backgroundColor"):IgnoreDuplicates())
+
+	self._borderOverlay = self:_CreateRectangle(1)
+	self._borderOverlay:SetCornerRadius(CORNER_RADIUS)
+	self._borderOverlay:SetInset(1)
+	self._borderOverlay:SetShown(styleInfoPublisher:Map("borderOverlayShown"):IgnoreDuplicates())
+	self._borderOverlay:SubscribeColor(styleInfoPublisher:Map("borderOverlayColor"):IgnoreDuplicates())
+
+	-- Need to set an initial font here since there's no publisher that's setting it
+	self._text:TSMSetFont("BODY_SMALL_MEDIUM")
+	self._text:TSMSubscribeTextColor(styleInfoPublisher:Map("textColor"):IgnoreDuplicates())
+
+	styleInfoPublisher:EndShare()
 
 	self._clickCooldown = nil
 	self._clickCooldownDisabled = false
 	self._modifierText = {}
-	self._onClickHandler = nil
-	self._onEnterHandler = nil
-	self._onLeaveHandler = nil
-	self._onMouseDownHandler = nil
-	self._onMouseUpHandler = nil
 	self._isMouseDown = false
 	self._manualRequired = false
+
+	-- Handle modifier updates and update the displayed text string
+	self._state:Publisher("pressedModifier")
+		:CallMethod(self, "_UpdateModifierText")
+	self._state:Publisher([[modifierTextStr or defaultTextStr]])
+		:AssignToTableKey(self._state, "textStr")
 end
 
 function ActionButton:Acquire()
 	self.__super:Acquire()
-	local frame = self:_GetBaseFrame()
-
-	-- Set the text color
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled", "locked", "mouseOver", "color")
-		:MapWithFunction(private.StateToTextColorKey)
-		:IgnoreDuplicates()
-		:CallMethod(frame.text, "TSMSubscribeTextColor") -- FIXME: This conflicts with the publisher set by `Text`
-
-	-- Set the background state
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled", "locked", "mouseOver")
-		:MapWithFunction(private.StateToBackgroundColorKey)
-		:IgnoreNil()
-		:IgnoreDuplicates()
-		:CallMethod(self._background, "SubscribeColor")
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled", "locked", "mouseOver")
-		:MapWithFunction(private.StateToBackgroundColorKey)
-		:MapToBoolean()
-		:IgnoreDuplicates()
-		:CallMethod(self._background, "SetShown")
-
-	-- Set the background overlay texture state
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled")
-		:MapWithFunction(private.StateToBackgroundOverlayColorKey)
-		:IgnoreNil()
-		:IgnoreDuplicates()
-		:CallMethod(self._backgroundOverlay, "SubscribeColor")
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled")
-		:MapWithFunction(private.StateToBackgroundOverlayColorKey)
-		:MapToBoolean()
-		:IgnoreDuplicates()
-		:CallMethod(self._backgroundOverlay, "SetShown")
-
-	-- Set the button state
-	self._state:PublisherForKeys("pressedModifier", "clickCooldownActive", "disabled")
-		:MapWithFunction(private.StateToEnabledValue)
-		:IgnoreDuplicates()
-		:CallMethod(frame, "TSMSetEnabled")
-	self._state:PublisherForKeyChange("locked")
-		:CallMethod(frame, "TSMSetHighlightLocked")
-
-	-- Handle modifier updates and update the displayed text string
-	self._state:PublisherForKeyChange("pressedModifier")
-		:CallMethod(self, "_UpdateModifierText")
-	self._state:Publisher()
-		:MapWithKeyCoalesced("modifierTextStr", "defaultTextStr")
-		:IgnoreDuplicates()
-		:AssignToTableKey(self._state, "textStr")
-
-	-- Set the OnUpdate script handler based on whether or not the cooldown is active
-	self._state:PublisherForKeyChange("clickCooldownActive")
-		:MapBooleanWithValues(self:__closure("_HandleFrameUpdate"), nil)
-		:CallMethod(frame, "TSMSetOnUpdate")
+	-- Set the font and height
+	self._text:TSMSetFont(SIZE_INFO[self._size].font)
+	self:SetHeight(SIZE_INFO[self._size].height)
 end
 
 function ActionButton:Release()
 	wipe(self._modifierText)
-	self._onClickHandler = nil
-	self._onEnterHandler = nil
-	self._onLeaveHandler = nil
-	self._onMouseDownHandler = nil
-	self._onMouseUpHandler = nil
 	self._manualRequired = false
 	self._isMouseDown = false
 	self._clickCooldown = nil
 	self._clickCooldownDisabled = false
-	local frame = self:_GetBaseFrame()
-	frame:Enable()
-	frame:RegisterForClicks("LeftButtonUp")
-	frame:UnlockHighlight()
+	self._frame:Enable()
+	self._frame:RegisterForClicks("LeftButtonUp")
+	self._frame:UnlockHighlight()
 	self.__super:Release()
 end
 
 ---Set the text.
----@param text string|number The text
----@return ActionButton
-function ActionButton:SetText(text)
-	self.__super:SetText(text)
+---@param value string|number|ReactivePublisherSchemaBase<string|number> The text or a publisher
+---@return self
+function ActionButton:SetText(value)
+	self.__super:SetText(value)
 	self._state.defaultTextStr = self:GetText()
-	return self
-end
-
----Sets a script handler.
----@param script string The script to register for (currently only supports `OnClick`)
----@param handler function The script handler which will be called with the action button object followed by any
----arguments to the script
----@return ActionButton
-function ActionButton:SetScript(script, handler)
-	if script == "OnClick" then
-		self._onClickHandler = handler
-	elseif script == "OnEnter" then
-		self._onEnterHandler = handler
-	elseif script == "OnLeave" then
-		self._onLeaveHandler = handler
-	elseif script == "OnMouseDown" then
-		self._onMouseDownHandler = handler
-	elseif script == "OnMouseUp" then
-		self._onMouseUpHandler = handler
-	else
-		error("Unknown ActionButton script: "..tostring(script))
-	end
 	return self
 end
 
 ---Sets a script to propagate to the parent element.
 ---@param script string The script to propagate
----@return ActionButton
+---@return self
 function ActionButton:PropagateScript(script)
 	if script == "OnMouseDown" or script == "OnMouseUp" then
 		self.__super:PropagateScript(script)
@@ -184,61 +246,47 @@ function ActionButton:PropagateScript(script)
 end
 
 ---Set whether or not the action button is disabled.
----@param disabled boolean Whether or not the action button should be disabled
----@return ActionButton
-function ActionButton:SetDisabled(disabled)
-	self._state.disabled = disabled and true or false
-	return self
-end
-
----Subscribes to a publisher to set the disabled state.
----@param publisher ReactivePublisher The publisher
----@return ActionButton
-function ActionButton:SetDisabledPublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetDisabled"))
-	return self
-end
-
----Set whether or not the highlight is locked.
----@param locked boolean Whether or not to lock the action button's highlight
----@param color? ThemeColorKey The locked highlight color as a theme color key
----@return ActionButton
-function ActionButton:SetHighlightLocked(locked, color)
-	self._state.locked = locked and true or false
-	self._state.lockedColor = color
-	return self
-end
-
----Subscribes to a publisher to set whether or not the highlight is locked.
----@param publisher ReactivePublisher The publisher
----@return ActionButton
-function ActionButton:SetHighlightLockedPublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetHighlightLocked"))
-	return self
-end
-
----Set whether or not the action button is pressed.
----@param pressed boolean Whether or not the action button should be pressed
----@return ActionButton
-function ActionButton:SetPressed(pressed)
-	self._state.pressedModifier = pressed and private.GetModifierKey(IsShiftKeyDown(), IsControlKeyDown(), IsAltKeyDown()) or nil
-	if self._clickCooldown then
-		self._clickCooldown = nil
-		self._state.clickCooldownActive = false
+---@param value boolean|ReactivePublisherSchemaBase<boolean> Whether or not the action button should be disabled or a publisher
+---@return self
+function ActionButton:SetDisabled(value)
+	if type(value) == "boolean" then
+		self._state.disabled = value
+	else
+		self:_MethodPublisher(value, "SetDisabled")
 	end
 	return self
 end
 
----Subscribes to a publisher to set the pressed state.
----@param publisher ReactivePublisher The publisher
----@return ActionButton
-function ActionButton:SetPressedPublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetPressed"))
+---Set whether or not the highlight is locked.
+---@param value boolean|ReactivePublisherSchemaBase<boolean> Whether or not to lock the action button's highlight
+---@return self
+function ActionButton:SetHighlightLocked(value)
+	if type(value) == "boolean" then
+		self._state.locked = value
+	else
+		self:_MethodPublisher(value, "SetHighlightLocked")
+	end
+	return self
+end
+
+---Set whether or not the action button is pressed.
+---@param value boolean|ReactivePublisherSchemaBase<boolean> Whether or not the action button should be pressed or a publisher
+---@return self
+function ActionButton:SetPressed(value)
+	if type(value) == "boolean" then
+		self._state.pressedModifier = value and private.GetModifierKey(IsShiftKeyDown(), IsControlKeyDown(), IsAltKeyDown()) or nil
+		if self._clickCooldown then
+			self._clickCooldown = nil
+			self._state.clickCooldownActive = false
+		end
+	else
+		self:_MethodPublisher(value, "SetPressed")
+	end
 	return self
 end
 
 ---Disables the default click cooldown to allow the button to be spammed (i.e. for macro-able buttons).
----@return ActionButton
+---@return self
 function ActionButton:DisableClickCooldown()
 	self._clickCooldownDisabled = true
 	if self._clickCooldown then
@@ -249,43 +297,47 @@ function ActionButton:DisableClickCooldown()
 end
 
 ---Change the text based on the modifier state.
----@param text string The text to set
+---@param value string|ReactivePublisherSchemaBase<string> The text to set or a publisher
 ---@param ... string The modifiers to set the text for (when they are all pressed together)
----@return ActionButton
-function ActionButton:SetModifierText(text, ...)
+---@return self
+function ActionButton:SetModifierText(value, ...)
 	local key = private.GetModifierKey(private.ParseModifierKey(strjoin("-", ...)))
-	assert(key and key ~= "NONE" and type(text) == "string")
-	if not next(self._modifierText) then
-		self:AddCancellable(Event.GetPublisher("MODIFIER_STATE_CHANGED")
-			:UnpackAndCallMethod(self, "_HandleModifierStateChanged")
-		)
+	assert(key ~= "NONE")
+	if type(value) == "string" then
+		self:_SetModifierText(value, key)
+	else
+		self:_FunctionPublisher(value, self:__closure("_SetModifierText"), key)
 	end
-	self._modifierText[key] = text
 	return self
 end
 
 ---Set whether a manual click (vs. a macro) is required.
----@param required boolean Whether or not a manual click is required
----@return ActionButton
-function ActionButton:SetRequireManualClick(required)
-	self._manualRequired = required
-	return self
-end
-
----Subscribes to a publisher to set the required manual click state.
----@param publisher ReactivePublisher The publisher
----@return ActionButton
-function ActionButton:SetRequireManualClickPublisher(publisher)
-	self:AddCancellable(publisher:CallMethod(self, "SetRequireManualClick"))
+---@param value boolean|ReactivePublisherSchemaBase<boolean> Whether or not a manual click is required or a publisher
+---@return self
+function ActionButton:SetRequireManualClick(value)
+	if type(value) == "boolean" then
+		self._manualRequired = value
+	else
+		self:_MethodPublisher(value, "SetRequireManualClick")
+	end
 	return self
 end
 
 ---Click on the action button.
 function ActionButton:Click()
-	local frame = self:_GetBaseFrame()
-	if frame:IsEnabled() and frame:IsVisible() then
+	if self._frame:IsEnabled() and self._frame:IsVisible() then
 		self:_HandleClick()
 	end
+end
+
+---@deprecated
+function ActionButton:SetFont()
+	error("ActionButton does not support this method", 2)
+end
+
+---@deprecated
+function ActionButton:SetTextColor()
+	error("ActionButton does not support this method", 2)
 end
 
 
@@ -294,7 +346,7 @@ end
 -- Private Class Methods
 -- ============================================================================
 
-function ActionButton:_HandleModifierStateChanged()
+function ActionButton.__private:_HandleModifierStateChanged()
 	self:_UpdateModifierText(self._state.pressedModifier)
 end
 
@@ -330,7 +382,7 @@ function ActionButton:_UpdateModifierText(pressedModifier)
 end
 
 function ActionButton.__private:_HandleClick()
-	if not self._acquired then
+	if not self._state.acquired then
 		return
 	elseif self._manualRequired and not self._isMouseDown then
 		return
@@ -338,35 +390,25 @@ function ActionButton.__private:_HandleClick()
 	self._isMouseDown = false
 	if not self._clickCooldownDisabled then
 		self._clickCooldown = CLICK_COOLDOWN
-		self._state.clickCooldownActive = true
 	end
 	self:_SendActionScript("OnClick")
-	if self._onClickHandler then
-		self:_onClickHandler()
+	if self._clickCooldown then
+		self._state.clickCooldownActive = true
 	end
 end
 
 function ActionButton.__private:_HandleMouseDown()
 	self._isMouseDown = true
 	self:_SendActionScript("OnMouseDown")
-	if self._onMouseDownHandler then
-		self:_onMouseDownHandler()
-	end
 end
 
 function ActionButton.__private:_HandleMouseUp()
 	self:_SendActionScript("OnMouseUp")
-	if self._onMouseUpHandler then
-		self:_onMouseUpHandler()
-	end
 end
 
 function ActionButton.__private:_HandleFrameEnter()
 	self._state.mouseOver = true
 	self:_SendActionScript("OnEnter")
-	if self._onEnterHandler then
-		self:_onEnterHandler()
-	end
 end
 
 function ActionButton.__private:_HandleFrameLeave()
@@ -375,9 +417,6 @@ function ActionButton.__private:_HandleFrameLeave()
 		return
 	end
 	self:_SendActionScript("OnLeave")
-	if self._onLeaveHandler then
-		self:_onLeaveHandler()
-	end
 end
 
 function ActionButton.__private:_HandleFrameUpdate(frame, elapsed)
@@ -386,6 +425,51 @@ function ActionButton.__private:_HandleFrameUpdate(frame, elapsed)
 		self._clickCooldown = nil
 		self._state.clickCooldownActive = false
 	end
+end
+
+function ActionButton.__private:_SetModifierText(text, key)
+	if not next(self._modifierText) then
+		self:AddCancellable(Event.GetPublisher("MODIFIER_STATE_CHANGED")
+			:CallFunction(self:__closure("_HandleModifierStateChanged"))
+		)
+	end
+	self._modifierText[key] = text
+end
+
+
+
+-- ============================================================================
+-- Specific Style Classes
+-- ============================================================================
+
+local MediumPrimaryActionButton = ComponentRegistry.Define("MediumPrimaryActionButton", "ActionButton")
+function MediumPrimaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "PRIMARY", "MEDIUM")
+end
+
+local SmallPrimaryActionButton = ComponentRegistry.Define("SmallPrimaryActionButton", "ActionButton")
+function SmallPrimaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "PRIMARY", "SMALL")
+end
+
+local MediumSecondaryActionButton = ComponentRegistry.Define("MediumSecondaryActionButton", "ActionButton")
+function MediumSecondaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "SECONDARY", "MEDIUM")
+end
+
+local SmallSecondaryActionButton = ComponentRegistry.Define("SmallSecondaryActionButton", "ActionButton")
+function SmallSecondaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "SECONDARY", "SMALL")
+end
+
+local MediumTertiaryActionButton = ComponentRegistry.Define("MediumTertiaryActionButton", "ActionButton")
+function MediumTertiaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "TERTIARY", "MEDIUM")
+end
+
+local SmallTertiaryActionButton = ComponentRegistry.Define("SmallTertiaryActionButton", "ActionButton")
+function SmallTertiaryActionButton:__init(name, isSecure)
+	self.__super:__init(name, isSecure, "TERTIARY", "SMALL")
 end
 
 
@@ -434,44 +518,4 @@ function private.ParseModifierKey(key)
 		end
 	end
 	return hasShift, hasControl, hasAlt
-end
-
-function private.StateToTextColorKey(state)
-	if state.pressedModifier or state.clickCooldownActive then
-		return "FULL_BLACK"
-	elseif state.disabled then
-		return "ACTIVE_BG_ALT"
-	elseif state.locked then
-		return "FULL_BLACK"
-	elseif state.mouseOver then
-		return "TEXT"
-	else
-		return state.color
-	end
-end
-
-function private.StateToBackgroundColorKey(state)
-	if state.pressedModifier or state.clickCooldownActive then
-		return "INDICATOR"
-	elseif state.disabled then
-		return "ACTIVE_BG"
-	elseif state.locked then
-		return state.lockedColor or "ACTIVE_BG+HOVER"
-	elseif state.mouseOver then
-		return "ACTIVE_BG+HOVER"
-	else
-		return "ACTIVE_BG"
-	end
-end
-
-function private.StateToBackgroundOverlayColorKey(state)
-	if not state.pressedModifier and not state.clickCooldownActive and state.disabled then
-		return "PRIMARY_BG_ALT"
-	else
-		return nil
-	end
-end
-
-function private.StateToEnabledValue(state)
-	return not state.disabled and not state.pressedModifier and not state.clickCooldownActive
 end

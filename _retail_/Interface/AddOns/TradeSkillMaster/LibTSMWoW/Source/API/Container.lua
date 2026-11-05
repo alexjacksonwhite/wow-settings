@@ -8,17 +8,16 @@ local LibTSMWoW = select(2, ...).LibTSMWoW
 local Container = LibTSMWoW:Init("API.Container")
 local Event = LibTSMWoW:Include("Service.Event")
 local SlotId = LibTSMWoW:Include("Type.SlotId")
-local ClientInfo = LibTSMWoW:Include("Util.ClientInfo")
+local CallbackRegistry = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
+local Range = LibTSMWoW:From("LibTSMUtil"):IncludeClassType("Range")
 local private = {
-	numBagSlots = nil,
-	minBankSlot = nil,
-	maxBankSlot = nil,
-	minWarbankSlot = nil,
-	maxWarbankSlot = nil,
+	bagRange = nil,
+	bankBagRange = nil,
+	warbankBagRange = nil,
 	slotIdLocked = {},
-	itemLocation = ItemLocation:CreateEmpty(),
+	bankFrameOpen = false,
+	bankFrameCallbacks = CallbackRegistry.NewList(),
 }
-local BANKSLOTS = ClientInfo.IsRetail() and Constants.InventoryConstants.NumCharacterBankSlots or NUM_BANKBAGSLOTS
 local MAX_BANK_SLOTS_PER_TAB = 98
 
 
@@ -28,18 +27,20 @@ local MAX_BANK_SLOTS_PER_TAB = 98
 -- ============================================================================
 
 Container:OnModuleLoad(function()
-	private.numBagSlots = NUM_BAG_SLOTS
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.REAGENT_BAG) then
-		private.numBagSlots = private.numBagSlots + Constants.InventoryConstants.NumReagentBagSlots
-	end
-	private.minBankSlot = private.numBagSlots + 1
-	private.maxBankSlot = private.numBagSlots + BANKSLOTS
-	if ClientInfo.HasFeature(ClientInfo.FEATURES.WARBAND_BANK) then
-		private.minWarbankSlot = private.maxBankSlot + 1
-		private.maxWarbankSlot = private.maxBankSlot + Constants.InventoryConstants.NumAccountBankSlots
+	local numBags = NUM_BAG_SLOTS + ((LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and Constants.InventoryConstants.NumReagentBagSlots or 0)
+	private.bagRange = Range.StaticStartEnd(BACKPACK_CONTAINER, numBags)
+	local NUM_BANK_BAGS = (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and Constants.InventoryConstants.NumCharacterBankSlots or NUM_BANKBAGSLOTS
+	private.bankBagRange = Range.StaticStartEnd(private.bagRange:GetEnd() + 1, private.bagRange:GetEnd() + NUM_BANK_BAGS)
+	if LibTSMWoW.IsRetail() then
+		private.warbankBagRange = Range.StaticStartEnd(private.bankBagRange:GetEnd() + 1, private.bankBagRange:GetEnd() + Constants.InventoryConstants.NumAccountBankSlots)
 	end
 	Event.Register("ITEM_LOCKED", private.ItemLockedHandler)
 	Event.Register("ITEM_UNLOCKED", private.ItemUnlockedHandler)
+	if LibTSMWoW.IsRetail() or LibTSMWoW.IsForever() then
+		hooksecurefunc(BankFrame.BankPanel, "SetBankType", private.BankFrameShowHook) ---@diagnostic disable-line: undefined-field
+		Event.Register("BANKFRAME_OPENED", private.BankFrameOpened)
+		Event.Register("BANKFRAME_CLOSED", private.BankFrameClosed)
+	end
 end)
 
 
@@ -48,17 +49,11 @@ end)
 -- Module Functions
 -- ============================================================================
 
----Iterates over all bag slots
----@return fun(): number, number @An iterator with fields: `index`, `slotId`
-function Container.GetBagSlotIterator()
-	return private.BagSlotIterator, nil, SlotId.Join(0, 0)
-end
-
 ---Gets the item family for items that can fit in the specified bag.
 ---@param bag number The bag
 ---@return number
 function Container.GetBagItemFamily(bag)
-	if bag == BACKPACK_CONTAINER then
+	if bag == BACKPACK_CONTAINER or bag == BANK_CONTAINER then
 		return 0
 	end
 	local inventoryId = C_Container.ContainerIDToInventoryID(bag)
@@ -70,13 +65,12 @@ end
 ---@param bag number The bag to check
 ---@param itemFamily number The item family to check for
 ---@param emptySlotIds number[] A table to store the list of empty slotIds in
----@param sortvalue table<number, number> A table to store the sort values in
+---@param sortvalue table<number,number> A table to store the sort values in
 function Container.GenerateSortedEmptyFamilySlots(bag, itemFamily, emptySlotIds, sortvalue)
 	local bagFamily = Container.GetBagItemFamily(bag)
 	if bagFamily == 0 or bit.band(itemFamily, bagFamily) > 0 then
-		for slot = 1, Container.GetNumSlots(bag) do
-			if not Container.GetItemLink(bag, slot) then
-				local slotId = SlotId.Join(bag, slot)
+		for slotId in Container.SlotIdIterator(bag) do
+			if not Container.GetItemLink(slotId) then
 				tinsert(emptySlotIds, slotId)
 				sortvalue[slotId] = slotId + (bagFamily > 0 and 0 or 100000)
 			end
@@ -87,52 +81,64 @@ end
 ---Returns the total number of bag slots.
 ---@return number
 function Container.GetNumBags()
-	return private.numBagSlots
+	return private.bagRange:GetEnd()
 end
 
 ---Returns whether or not the specified bag index is a character bag.
 ---@param bag number The bag to check
 ---@return boolean
 function Container.IsBag(bag)
-	return bag >= BACKPACK_CONTAINER and bag <= private.numBagSlots
+	return private.bagRange:Includes(bag)
 end
 
 ---Returns whether or not the specified bag index is a bank bag (or base container).
 ---@param bag number The bag to check
 ---@return boolean
 function Container.IsBank(bag)
-	return bag == BANK_CONTAINER or bag >= private.minBankSlot and bag <= private.maxBankSlot
+	return bag == BANK_CONTAINER or private.bankBagRange:Includes(bag)
 end
 
 ---Returns whether or not the specified bag index is a warbank container.
 ---@param bag number The bag to check
 ---@return boolean
 function Container.IsWarbankBag(bag)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.WARBAND_BANK) then
+	if not LibTSMWoW.IsRetail() then
 		return false
 	end
-	return bag >= private.minWarbankSlot and bag <= private.maxWarbankSlot
+	return private.warbankBagRange:Includes(bag)
 end
 
 ---Returns whether or not the warbank is accessible.
 ---@return boolean
 function Container.CanAccessWarbank()
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.WARBAND_BANK) then
+	if not LibTSMWoW.IsRetail() then
 		return false
 	end
 	return C_PlayerInfo.HasAccountInventoryLock()
 end
 
----Iterates over the bank bags/tabs.
----@return fun(): number
+---Iterates over the bags.
+---@return fun(): number @Iterator with fields: `bag`
+---@return number
+---@return number
+function Container.BagIterator()
+	return private.bagRange:Iterator()
+end
+
+---Iterates over the bank bags / tabs.
+---@return fun(): number @Iterator with fields: `bag`
+---@return number
+---@return number
 function Container.BankBagIterator()
-	return private.BagIteratorHelper, private.maxBankSlot, private.minBankSlot - 1
+	return private.bankBagRange:Iterator()
 end
 
 ---Iterates over the warbank bags.
----@return fun(): number
+---@return fun(): number @Iterator with fields: `bag`
+---@return number
+---@return number
 function Container.WarbankBagIterator()
-	return private.BagIteratorHelper, private.maxWarbankSlot, private.minWarbankSlot - 1
+	return private.warbankBagRange:Iterator()
 end
 
 ---Gets the keyring container index.
@@ -150,29 +156,36 @@ end
 ---Gets the bank container index.
 ---@return number
 function Container.GetBankContainer()
+	assert(not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever())
 	return BANK_CONTAINER
 end
 
 ---Gets the first bank tab index.
 ---@return number
 function Container.GetFirstBankTabIndex()
-	return private.minBankSlot
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
+	return private.bankBagRange:GetStart()
 end
 
 ---Returns the total number of slots in the bag specified by the index.
 ---@param bag number The index of the bag
 ---@return number
 function Container.GetNumSlots(bag)
-	if ClientInfo.IsRetail() then
-		if bag >= private.minBankSlot and bag <= private.maxBankSlot then
-			return MAX_BANK_SLOTS_PER_TAB
-		end
-	else
-		if bag == BANK_CONTAINER then
-			return NUM_BANKGENERIC_SLOTS
-		end
+	if LibTSMWoW.IsRetail() and private.bankBagRange:Includes(bag) then
+		return MAX_BANK_SLOTS_PER_TAB
+	elseif (not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever()) and bag == BANK_CONTAINER then
+		return NUM_BANKGENERIC_SLOTS
 	end
 	return C_Container.GetContainerNumSlots(bag)
+end
+
+---Iterate over all the slot IDs within a bag.
+---@param bag number The index of the bag
+---@return fun(): number @Iterator with fields: `slotId`
+---@return number
+---@return number
+function Container.SlotIdIterator(bag)
+	return private.SlotIdIterator, SlotId.Join(bag, Container.GetNumSlots(bag)), SlotId.Join(bag, 0)
 end
 
 ---Returns the number of free slots in a bag.
@@ -184,103 +197,105 @@ function Container.GetNumFreeSlots(bag)
 end
 
 ---Returns the item ID in a container slot.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
----@return number
-function Container.GetItemId(bag, slot)
-	return C_Container.GetContainerItemID(bag, slot)
+---@param slotId number The slot ID
+---@return number?
+function Container.GetItemId(slotId)
+	return C_Container.GetContainerItemID(SlotId.Split(slotId))
 end
 
 ---Returns info for an item in a container slot.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
----@return number iconFileID The icon texture
----@return number stackCount The number of items in the bag slot
----@return number quality The quality of the contained item
----@return string link The itemLink of the item in the bag slot
----@return number itemId The unique identifier for the item in the bag slot
----@return boolean isBound Whether the item is bound of the character
-function Container.GetItemInfo(bag, slot)
-	local info = C_Container.GetContainerItemInfo(bag, slot)
+---@param slotId number The slot ID
+---@return (number iconFileID, number stackCount, number? quality, string link, number itemId, boolean isBound)
+---|       (nil, nil, nil, nil, nil, nil)
+function Container.GetItemInfo(slotId)
+	local info = C_Container.GetContainerItemInfo(SlotId.Split(slotId)) --[[@as ContainerItemInfo?]]
 	if not info then
-		return
+		return nil, nil, nil, nil, nil, nil
 	end
 	return info.iconFileID, info.stackCount, info.quality, info.hyperlink, info.itemID, info.isBound
 end
 
 ---Returns the size of the stack in a container slot.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
----@return number
-function Container.GetStackCount(bag, slot)
-	local _, stackCount = Container.GetItemInfo(bag, slot)
+---@param slotId number The slot ID
+---@return number?
+function Container.GetStackCount(slotId)
+	local _, stackCount = Container.GetItemInfo(slotId)
 	return stackCount
 end
 
----Returns whether or not an item is bound.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
----@return boolean
-function Container.IsBound(bag, slot)
-	local _, _, _, _, _, isBound = Container.GetItemInfo(bag, slot)
-	return isBound
-end
-
 ---Returns a link of the object located in the specified slot of a specified bag.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
----@return string
-function Container.GetItemLink(bag, slot)
-	return C_Container.GetContainerItemLink(bag, slot)
+---@param slotId number The slot ID
+---@return string?
+function Container.GetItemLink(slotId)
+	return C_Container.GetContainerItemLink(SlotId.Split(slotId))
 end
 
 ---Uses an item from given bag slot.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
-function Container.UseItem(bag, slot)
-	C_Container.UseContainerItem(bag, slot)
+---@param slotId number The slot ID
+function Container.UseItem(slotId)
+	C_Container.UseContainerItem(SlotId.Split(slotId))
 end
 
 ---Pick up an item from given bag slot.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
-function Container.PickupItem(bag, slot)
-	C_Container.PickupContainerItem(bag, slot)
+---@param slotId number The slot ID
+function Container.PickupItem(slotId)
+	C_Container.PickupContainerItem(SlotId.Split(slotId))
 end
 
 ---Places part of a stack of items from a container onto the cursor.
----@param bag number The index of the bag
----@param slot number The index of the slot whitin the bag
+---@param slotId number The slot ID
 ---@param count number The quantity to split
-function Container.SplitItem(bag, slot, count)
+function Container.SplitItem(slotId, count)
+	local bag, slot = SlotId.Split(slotId)
 	C_Container.SplitContainerItem(bag, slot, count)
 end
 
----Register a secure hook function for when a container item is used.
----@param func function
+---Places the item from the cursor into a bag slot.
+---@param slotId number The slot ID
+function Container.PlaceItemFromCursor(slotId)
+	if GetCursorInfo() == "item" then
+		Container.PickupItem(slotId)
+	end
+	ClearCursor()
+end
+
+---Register a secure hook function for when a container item is used (and not on the player).
+---@param func function The hook function
 function Container.SecureHookUseItem(func)
-	hooksecurefunc(C_Container, "UseContainerItem", func)
+	hooksecurefunc(C_Container, "UseContainerItem", function(bag, slot, onSelf)
+		if onSelf then
+			return
+		end
+		bag = tonumber(bag)
+		slot = tonumber(slot)
+		assert(bag and slot)
+		func(SlotId.Join(bag, slot))
+	end)
 end
 
 ---Queries the game for how many of an item the character owns.
 ---@param itemId number The item ID
 ---@return number bagQuantity
 ---@return number bankQuantity
----@return number warbankQuantity
 function Container.GetItemCount(itemId)
 	-- GetItemCount() is a bit buggy and not all combinations of arguments work, so carefully call it to calculate the quantities
 	local bagQuantity = C_Item.GetItemCount(itemId, false, false, false, false)
-	local warbankQuantity = C_Item.GetItemCount(itemId, false, false, false, true) - bagQuantity
 	local bankQuantity = C_Item.GetItemCount(itemId, true, false, true, false) - bagQuantity
-	return bagQuantity, bankQuantity, warbankQuantity
+	return bagQuantity, bankQuantity
 end
 
 ---Returns if a bag slot is locked.
----@param bag number The index of the bag
----@param slot number The index of the slot within the bag
+---@param slotId number The slot ID
 ---@return boolean
-function Container.IsBagSlotLocked(bag, slot)
-	return private.slotIdLocked[SlotId.Join(bag, slot)] or false
+function Container.IsBagSlotLocked(slotId)
+	return private.slotIdLocked[slotId] or false
+end
+
+---Returns the slotId of a currently locked bag slot, or nil if none is locked.
+---@return number?
+function Container.GetLockedBagSlotId()
+	local slotId = next(private.slotIdLocked)
+	return slotId
 end
 
 ---Gets the total number of free bag slots.
@@ -290,15 +305,50 @@ function Container.GetTotalFreeBagSlots()
 end
 
 ---Returns whether or not an item can be deposited into the warbank.
----@param bag number The source bag index
----@param slot number The source slot index
+---@param slotId number The slot ID
 ---@return boolean
-function Container.CanDepositIntoWarbank(bag, slot)
-	if not ClientInfo.HasFeature(ClientInfo.FEATURES.WARBAND_BANK) then
+function Container.CanDepositIntoWarbank(slotId)
+	if not LibTSMWoW.IsRetail() then
 		return false
 	end
-	private.itemLocation:SetBagAndSlot(bag, slot)
-	return C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, private.itemLocation)
+	local itemLocation = SlotId.AcquireItemLocation(slotId)
+	local canDeposit = C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, itemLocation)
+	SlotId.ReleaseItemLocation(itemLocation)
+	return canDeposit
+end
+
+---Returns the amount of money in the warbank.
+---@return number
+function Container.GetWarbankMoney()
+	return C_Bank.FetchDepositedMoney(Enum.BankType.Account)
+end
+
+---Registers a callback when the bank frame is shown or hidden.
+---@param callback fun(isOpen: boolean) The callback function
+function Container.RegisterBankFrameCallback(callback)
+	assert(LibTSMWoW.IsRetail() or LibTSMWoW.IsForever())
+	private.bankFrameCallbacks:Add(callback)
+end
+
+---Returns whether or not the warbank is open.
+---@return boolean
+function Container.IsWarbankOpen()
+	return Container.CanAccessWarbank() and BankFrame:GetActiveBankType() == Enum.BankType.Account
+end
+
+---Opens all bags.
+function Container.OpenAllBags()
+	OpenAllBags()
+end
+
+---Auto deposit reagent items into the bank.
+function Container.AutoDepositReagentBank()
+	C_Bank.AutoDepositItemsIntoBank(Enum.BankType.Character)
+end
+
+---Auto deposit items into the warbank.
+function Container.AutoDepositWarbank()
+	C_Bank.AutoDepositItemsIntoBank(Enum.BankType.Account)
 end
 
 
@@ -307,17 +357,9 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.BagIteratorHelper(maxValue, bag)
-	bag = bag + 1
-	if bag > maxValue then
-		return
-	end
-	return bag
-end
-
 function private.BagSlotIterator(_, slotId)
 	local bag, slot = SlotId.Split(slotId)
-	while bag <= private.numBagSlots do
+	while private.bagRange:Includes(bag) do
 		slot = slot + 1
 		if slot <= Container.GetNumSlots(bag) then
 			return SlotId.Join(bag, slot)
@@ -325,6 +367,14 @@ function private.BagSlotIterator(_, slotId)
 		bag = bag + 1
 		slot = 0
 	end
+end
+
+function private.SlotIdIterator(maxSlotId, slotId)
+	slotId = slotId + 1
+	if slotId > maxSlotId then
+		return
+	end
+	return slotId
 end
 
 function private.ItemLockedHandler(_, bag, slot)
@@ -339,4 +389,31 @@ function private.ItemUnlockedHandler(_, bag, slot)
 		return
 	end
 	private.slotIdLocked[SlotId.Join(bag, slot)] = nil
+end
+
+function private.BankFrameShowHook()
+	private.bankFrameCallbacks:CallAll(true)
+end
+
+function private.BankFrameOpened()
+	if private.bankFrameOpen then
+		return
+	end
+	private.bankFrameOpen = true
+	Event.Register("GLOBAL_MOUSE_UP", private.GlobalMouseUp)
+end
+
+function private.BankFrameClosed()
+	if not private.bankFrameOpen then
+		return
+	end
+	private.bankFrameOpen = false
+	Event.Unregister("GLOBAL_MOUSE_UP", private.GlobalMouseUp)
+end
+
+function private.GlobalMouseUp(_, button)
+	if button ~= "LeftButton" then
+		return
+	end
+	private.bankFrameCallbacks:CallAll(BankFrame:IsShown() and true or false)
 end

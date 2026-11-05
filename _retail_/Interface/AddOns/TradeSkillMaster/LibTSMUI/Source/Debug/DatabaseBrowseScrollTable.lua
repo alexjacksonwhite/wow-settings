@@ -5,10 +5,17 @@
 -- ------------------------------------------------------------------------------ --
 
 local LibTSMUI = select(2, ...).LibTSMUI
-local UIElements = LibTSMUI:Include("Util.UIElements")
+local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
+local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
+local Vararg = LibTSMUI:From("LibTSMUtil"):Include("Lua.Vararg")
+local Database = LibTSMUI:From("LibTSMDatabase"):Include("Database")
 local ChatMessage = LibTSMUI:From("LibTSMService"):Include("UI.ChatMessage")
-local Database = LibTSMUI:From("LibTSMUtil"):Include("Database")
 local DEFAULT_COL_WIDTH = 100
+local private = {
+	fieldTemp = {},
+	valueTemp = {},
+	listValueTemp = {},
+}
 
 
 
@@ -16,7 +23,7 @@ local DEFAULT_COL_WIDTH = 100
 -- Element Definition
 -- ============================================================================
 
-local DatabaseBrowseScrollTable = UIElements.Define("DatabaseBrowseScrollTable", "ScrollTable")
+local DatabaseBrowseScrollTable = ComponentRegistry.Define("DatabaseBrowseScrollTable", "ScrollTable")
 
 
 
@@ -26,7 +33,8 @@ local DatabaseBrowseScrollTable = UIElements.Define("DatabaseBrowseScrollTable",
 
 function DatabaseBrowseScrollTable:__init()
 	self.__super:__init({})
-	self._query = nil
+	self._db = nil ---@type DatabaseTable!
+	self._query = nil ---@type DatabaseQuery!
 	self._fieldQuery = nil
 	self._rawSettings = {
 		cols = {},
@@ -35,6 +43,7 @@ function DatabaseBrowseScrollTable:__init()
 		cols = {},
 	}
 	self._recycledCells = {}
+	self._isListField = {}
 end
 
 function DatabaseBrowseScrollTable:Acquire()
@@ -45,6 +54,7 @@ end
 function DatabaseBrowseScrollTable:Release()
 	local query = self._query
 	self._query = nil
+	self._db = nil
 	if self._fieldQuery then
 		self._fieldQuery:Release()
 		self._fieldQuery = nil
@@ -57,6 +67,7 @@ function DatabaseBrowseScrollTable:Release()
 	end
 	wipe(self._header.cells)
 	wipe(self._colInfo)
+	wipe(self._isListField)
 	self.__super:Release()
 	wipe(self._data)
 	if query then
@@ -71,41 +82,37 @@ end
 
 ---Sets the DB table to browse.
 ---@param name string The name of the table
----@return DatabaseBrowseScrollTable
+---@return self
 function DatabaseBrowseScrollTable:SetTable(name)
 	assert(not self._query and not self._fieldQuery)
-	local query = Database.CreateDBQuery(name)
+	local db = Database.GetDBByName(name)
 	local fieldQuery = Database.CreateInfoFieldQuery(name)
-		:Select("field")
 		:OrderBy("order", true)
+	local query = db:NewOwnedQuery()
+	self._db = db
 	self._query = query
 	self._fieldQuery = fieldQuery
 
-	for _, field in fieldQuery:Iterator() do
+	for _, field, fieldType in fieldQuery:Iterator("field", "type") do
 		tinsert(self._rawSettings.cols, { id = field, width = DEFAULT_COL_WIDTH, hidden = nil })
 		tinsert(self._defaultSettings.cols, { id = field, width = DEFAULT_COL_WIDTH, hidden = nil })
 		local info = {
 			title = field,
 			justifyH = "LEFT",
-			font = "BODY_BODY3",
 			hasTooltip = true,
 			disableTooltipLinking = true,
 		}
 		self._colInfo[field] = info
+		self._isListField[field] = fieldType == "STRING_LIST" or fieldType == "NUMBER_LIST"
 		local cell = tremove(self._recycledCells) or self:_CreateHeaderCell(info)
 		self._header.cells[field] = cell
-		cell.titleText:SetText(info.title)
-		cell.resizerHighlight:TSMSubscribeColorTexture("ACTIVE_BG+HOVER")
-		cell.sepIcon:TSMSubscribeColorTexture("ACTIVE_BG")
+		cell.titleText:SetText(info.title) ---@diagnostic disable-line: undefined-field
 		self._data[field] = {}
 		self._data[field.."_tooltip"] = {}
 	end
 	self:_DrawHeader()
 
-	self:AddCancellable(query:Publisher()
-		:MapToValue(query)
-		:CallFunction(self:__closure("_HandleQueryUpdate"))
-	)
+	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))
 	return self
 end
 
@@ -146,9 +153,21 @@ function DatabaseBrowseScrollTable.__private:_HandleQueryUpdate()
 	for _, tbl in pairs(self._data) do
 		wipe(tbl)
 	end
-	for _, row in self._query:Iterator() do
-		for field in pairs(self._colInfo) do
-			local value = strjoin(",", tostringall(row:GetField(field)))
+	assert(#private.fieldTemp == 0)
+	Table.GetKeys(self._colInfo, private.fieldTemp)
+	for uuid in self._query:Iterator() do
+		assert(#private.valueTemp == 0)
+		Vararg.IntoTable(private.valueTemp, self._db:GetRowFields(uuid, unpack(private.fieldTemp)))
+		for i, field in ipairs(private.fieldTemp) do
+			local value = private.valueTemp[i]
+			if self._isListField[field] then
+				assert(#private.listValueTemp == 0)
+				Table.InsertFromIterator(private.listValueTemp, value)
+				value = table.concat(private.listValueTemp, ",")
+				wipe(private.listValueTemp)
+			else
+				value = tostring(value)
+			end
 			tinsert(self._data[field], value)
 			if not strmatch(value, ",") and (strmatch(value, "item:") or strmatch(value, "battlepet:") or strmatch(value, "[ip]:")) then
 				-- This is an item string or item link
@@ -157,7 +176,9 @@ function DatabaseBrowseScrollTable.__private:_HandleQueryUpdate()
 				tinsert(self._data[field.."_tooltip"], "Value: "..value)
 			end
 		end
+		wipe(private.valueTemp)
 	end
+	wipe(private.fieldTemp)
 	self:_SetNumRows(self._query:Count())
 	self:Draw()
 end

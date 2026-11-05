@@ -8,21 +8,16 @@ local LibTSMTypes = select(2, ...).LibTSMTypes
 local ItemInfoCache = LibTSMTypes:DefineClassType("ItemInfoCache")
 local ItemInfoSerializer = LibTSMTypes:Include("Item.ItemInfoSerializer")
 local ItemString = LibTSMTypes:Include("Item.ItemString")
-local Table = LibTSMTypes:From("LibTSMUtil"):Include("Lua.Table")
-local LongString = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.LongString")
-local Analytics = LibTSMTypes:From("LibTSMUtil"):Include("Util.Analytics")
 local Log = LibTSMTypes:From("LibTSMUtil"):Include("Util.Log")
-local Database = LibTSMTypes:From("LibTSMUtil"):Include("Database")
-local Reactive = LibTSMTypes:From("LibTSMUtil"):Include("Reactive")
-local private = {}
-local SEP_CHAR = "\002"
-local MAX_LONG_STRING_ENTRIES = 1000
+local Reactive = LibTSMTypes:From("LibTSMReactive"):Include("Reactive")
+local Database = LibTSMTypes:From("LibTSMDatabase"):Include("Database")
+local private = {
+	updatesTemp = {},
+}
 
 ---@class SavedItemInfoCache
----@field versionStr string
----@field data string
----@field names string|string[]|nil
----@field itemStrings string|string[]|nil
+---@field versionStr string!
+---@field data (table|string)!
 
 
 
@@ -43,22 +38,13 @@ function ItemInfoCache.__static.CheckFieldValue(key, value)
 	ItemInfoSerializer.CheckFieldValue(key, value)
 end
 
----Gets the max value for a field.
----@param key string The key of the field
----@return number
-function ItemInfoCache.__static.GetFieldMaxValue(key)
-	return ItemInfoSerializer.GetFieldMaxValue(key)
-end
-
 
 
 -- ============================================================================
--- Class Meta Methods
+-- Meta Class Methods
 -- ============================================================================
 
 function ItemInfoCache.__private:__init()
-	self._names = nil ---@type string[]
-	self._itemStrings = nil ---@type string[]
 	self._hasChanged = false
 	self._db = Database.NewSchema("ITEM_INFO")
 		:AddUniqueStringField("itemString")
@@ -78,7 +64,7 @@ function ItemInfoCache.__private:__init()
 		:AddNumberField("craftedQuality")
 		:AddTrigramIndex("name")
 		:Commit()
-	self._stream = Reactive.CreateStream()
+	self._stream = Reactive.GetStream(function() return nil end) ---@type ReactiveStream<string?>
 end
 
 
@@ -94,28 +80,25 @@ end
 function ItemInfoCache:Load(saved, versionStr)
 	assert(type(saved) == "table" and type(versionStr) == "string")
 	local isValid = nil
-	if not self:_ValidateSavedDB(saved, versionStr) then
+	if saved.versionStr ~= versionStr then
+		Log.Err("Version changed from '%s' to '%s'", tostring(saved.versionStr), versionStr)
 		isValid = false
-		self._names = {}
-		self._itemStrings = {}
-	elseif not self:_LoadNamesItemStrings(saved) then
+	elseif not saved.data then
 		isValid = false
 	else
-		isValid = true
+		local function RowHandler(...)
+			self._db:BulkInsertNewRowFast15(...)
+		end
+		self._db:BulkInsertStart()
+		local hasChanged = nil
+		isValid, hasChanged = ItemInfoSerializer.DecodeData(saved.data, RowHandler)
+		self._hasChanged = self._hasChanged or hasChanged
+		self._db:BulkInsertEnd()
 	end
 	if not isValid then
 		wipe(saved)
-		saved.data = ""
 		self._hasChanged = true
 	end
-
-	self:_LoadData(saved)
-
-	if not Table.IsSorted(self._names, private.NameSortHelper) then
-		-- We'll sort our data on save to make filtering it a bit more efficient
-		self._hasChanged = true
-	end
-
 	self._stream:Send(nil)
 	return isValid
 end
@@ -128,28 +111,43 @@ function ItemInfoCache:Save(saved, versionStr)
 		-- Nothing changed since loading, so don't need to do anything
 		return
 	end
-	local data, names, itemStrings = self:_EncodeData()
+	local data = ItemInfoSerializer.EncodeData(self._db:GetRawData(), self._db:GetNumRows())
 	if not data then
 		Log.Err("Failed to save data")
 		wipe(saved)
 		return
 	end
 	saved.data = data
-	saved.names = LongString.Encode(names, SEP_CHAR, MAX_LONG_STRING_ENTRIES)
-	saved.itemStrings = LongString.Encode(itemStrings, SEP_CHAR, MAX_LONG_STRING_ENTRIES)
 	saved.versionStr = versionStr
 end
 
----Creates a new database query.
+---Creates a new database query which is automatically released after execution.
 ---@return DatabaseQuery
-function ItemInfoCache:NewQuery()
-	return self._db:NewQuery()
+function ItemInfoCache:NewAutoReleaseQuery()
+	return self._db:NewAutoReleaseQuery()
+end
+
+---Creates a new database query which is owned by the caller.
+---@return DatabaseQuery
+function ItemInfoCache:NewOwnedQuery()
+	return self._db:NewOwnedQuery()
 end
 
 ---Creates a publisher for item info changes.
----@return ReactivePublisher
+---@return ReactivePublisherSchema<string?>
 function ItemInfoCache:Publisher()
 	return self._stream:Publisher()
+end
+
+---Checks whether or not we have info for a given item
+---@param itemString string The item string
+---@return boolean
+function ItemInfoCache:HaveInfo(itemString)
+	if not self._db:HasUniqueRow("itemString", itemString) then
+		return false
+	end
+	local name, quality, itemLevel = self._db:GetRowFields(self._db:GetUniqueRow("itemString", itemString), "name", "quality", "itemLevel")
+	return name and name ~= "" and quality and quality >= 0 and itemLevel and itemLevel >= 0 or false
 end
 
 ---Gets the value of a field for an item.
@@ -157,7 +155,10 @@ end
 ---@param key string The field key
 ---@return number|string|nil
 function ItemInfoCache:GetField(itemString, key)
-	local value = self._db:GetUniqueRowField("itemString", itemString, key)
+	if not self._db:HasUniqueRow("itemString", itemString) then
+		return nil
+	end
+	local value = self._db:GetRowFields(self._db:GetUniqueRow("itemString", itemString), key)
 	if value == -1 or value == "" then
 		return nil
 	end
@@ -169,18 +170,19 @@ end
 ---@param key string The field key
 ---@param value number|string
 function ItemInfoCache:UpdateField(itemString, key, value)
-	if self._db:GetUniqueRowField("itemString", itemString, key) == value then
+	self:_PrepareRow(itemString)
+	local uuid = self._db:GetUniqueRow("itemString", itemString)
+	if self._db:GetRowFields(uuid, key) == value then
 		return
 	end
-	self:_PrepareRow(itemString)
-	self._db:SetUniqueRowField("itemString", itemString, key, value)
+	self._db:UpdateRow(uuid, key, value)
 	self:StreamSend(itemString)
 	self._hasChanged = true
 end
 
 ---Bulk prepares item cache rows for insertion / modification.
 ---@param itemStrings table<string,any> Table with item strings as keys
----@param includeBaseItems boolean Whether or not to prepare base items
+---@param includeBaseItems? boolean Whether or not to prepare base items
 function ItemInfoCache:BulkPrepareRows(itemStrings, includeBaseItems)
 	self._db:BulkInsertStart()
 	for itemString in pairs(itemStrings) do
@@ -195,10 +197,15 @@ function ItemInfoCache:BulkPrepareRows(itemStrings, includeBaseItems)
 	self._db:BulkInsertEnd()
 end
 
----Sets whether or not DB query updates are paused.
----@param paused boolean Whether or not query updates should be paused
-function ItemInfoCache:SetQueryUpdatesPaused(paused)
-	self._db:SetQueryUpdatesPaused(paused)
+---Returns an iterator which executes to completion with cache DB query updates paused.
+---@param func? fun(obj: any, key?: any): ... The iterator function or nil to iterate exactly once
+---@param obj? any The object to pass to the iterator function
+---@param key? any The initial key to pass to the iterator function
+---@return function
+---@return any
+---@return any
+function ItemInfoCache:WithQueryUpdatesPaused(func, obj, key)
+	return self._db:WithQueryUpdatesPaused(func, obj, key)
 end
 
 ---Sets fields for an item which are preloaded by the game.
@@ -229,7 +236,7 @@ end
 ---@param maxStack number The max stack size
 ---@param vendorSell number The vendor sell price
 ---@param quality number The quality
----@param isBOP number Whether or not hte item is bind on pickup
+---@param isBOP number Whether or not the item is bind on pickup
 ---@param isCraftingReagent number Whether or not the item is a crafting reagent
 ---@param expansionId number The expansion ID
 ---@param craftedQuality number The crafted quality
@@ -252,7 +259,7 @@ end
 ---@param maxStack number The max stack size
 ---@param vendorSell number The vendor sell price
 ---@param quality number The quality
----@param isBOP number Whether or not hte item is bind on pickup
+---@param isBOP number Whether or not the item is bind on pickup
 ---@param isCraftingReagent number Whether or not the item is a crafting reagent
 ---@param expansionId number The expansion ID
 ---@param craftedQuality number The crafted quality
@@ -276,77 +283,6 @@ end
 -- Private Class Methods
 -- ============================================================================
 
-function ItemInfoCache.__private:_ValidateSavedDB(saved, versionStr)
-	if saved.versionStr ~= versionStr then
-		Log.Err("Version changed from '%s' to '%s'", tostring(saved.versionStr), versionStr)
-		return false
-	elseif not ItemInfoSerializer.IsEncodedDataValue(saved.data) then
-		Analytics.Action("CORRUPTED_ITEM_INFO", "DATA", #saved.data)
-		return false
-	else
-		return true
-	end
-end
-
-function ItemInfoCache.__private:_LoadNamesItemStrings(saved)
-	local names = LongString.Decode(saved.names, SEP_CHAR)
-	local itemStrings = LongString.Decode(saved.itemStrings, SEP_CHAR)
-	if #names == #itemStrings then
-		self._names = names
-		self._itemStrings = itemStrings
-		return true
-	else
-		Analytics.Action("CORRUPTED_ITEM_INFO", "NAMES_ITEM_STRINGS", #names, #itemStrings)
-		self._names = {}
-		self._itemStrings = {}
-		return false
-	end
-end
-
-function ItemInfoCache.__private:_LoadData(saved)
-	local function RowHandler(...)
-		self._db:BulkInsertNewRowFast15(...)
-	end
-	self._db:BulkInsertStart()
-	ItemInfoSerializer.DecodeData(saved.data, self._names, self._itemStrings, RowHandler)
-	self._db:BulkInsertEnd()
-	Log.Info("Imported %d items worth of data", #self._names)
-end
-
-function ItemInfoCache.__private:_EncodeData()
-	local names, itemStrings, dataParts = ItemInfoSerializer.EncodeData(self._db:GetRawData(), self._db:GetNumRows())
-
-	-- We'll sort our data on save to make filtering it a bit more efficient
-	if not Table.IsSorted(names, private.NameSortHelper) then
-		local lowerNames = {}
-		local sortedIndexes = {}
-		for i = 1, #names do
-			if names[i] ~= nil then
-				tinsert(sortedIndexes, i)
-				lowerNames[i] = strlower(names[i])
-			end
-		end
-		Table.SortWithValueLookup(sortedIndexes, lowerNames)
-		local sortedNames = {}
-		local sortedItemStrings = {}
-		local sortedDataParts = {}
-		for i, oldIndex in ipairs(sortedIndexes) do
-			sortedNames[i] = names[oldIndex]
-			sortedItemStrings[i] = itemStrings[oldIndex]
-			sortedDataParts[i] = dataParts[oldIndex]
-		end
-		names = sortedNames
-		itemStrings = sortedItemStrings
-		dataParts = sortedDataParts
-	end
-
-	local data = table.concat(dataParts)
-	if not ItemInfoSerializer.IsEncodedDataValue(data) then
-		return nil, nil, nil
-	end
-	return data, names, itemStrings
-end
-
 function ItemInfoCache.__private:_PrepareRow(itemString, isBulkInsert)
 	if self._db:HasUniqueRow("itemString", itemString) then
 		return
@@ -354,23 +290,7 @@ function ItemInfoCache.__private:_PrepareRow(itemString, isBulkInsert)
 	if isBulkInsert then
 		self._db:BulkInsertNewRow(itemString, "", -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
 	else
-		self._db:NewRow()
-			:SetField("itemString", itemString)
-			:SetField("name", "")
-			:SetField("minLevel", -1)
-			:SetField("itemLevel", -1)
-			:SetField("maxStack", -1)
-			:SetField("vendorSell", -1)
-			:SetField("quality", -1)
-			:SetField("isBOP", -1)
-			:SetField("isCraftingReagent", -1)
-			:SetField("texture", -1)
-			:SetField("classId", -1)
-			:SetField("subClassId", -1)
-			:SetField("invSlotId", -1)
-			:SetField("expansionId", -1)
-			:SetField("craftedQuality", -1)
-			:Create()
+		self._db:InsertRow(itemString, "", -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
 	end
 	self._hasChanged = true
 end
@@ -380,10 +300,13 @@ function ItemInfoCache.__private:_UpdatePreloadedFields(itemString, texture, cla
 	ItemInfoSerializer.CheckFieldValue("classId", classId)
 	ItemInfoSerializer.CheckFieldValue("subClassId", subClassId)
 	ItemInfoSerializer.CheckFieldValue("invSlotId", invSlotId)
-	self._db:SetUniqueRowField("itemString", itemString, "texture", texture)
-	self._db:SetUniqueRowField("itemString", itemString, "classId", classId)
-	self._db:SetUniqueRowField("itemString", itemString, "subClassId", subClassId)
-	self._db:SetUniqueRowField("itemString", itemString, "invSlotId", invSlotId)
+	assert(not next(private.updatesTemp))
+	private.updatesTemp.texture = texture
+	private.updatesTemp.classId = classId
+	private.updatesTemp.subClassId = subClassId
+	private.updatesTemp.invSlotId = invSlotId
+	self._db:UpdateRow(self._db:GetUniqueRow("itemString", itemString), private.updatesTemp)
+	wipe(private.updatesTemp)
 end
 
 function ItemInfoCache.__private:_UpdateQueriedFields(itemString, name, minLevel, itemLevel, maxStack, vendorSell, quality, isBOP, isCraftingReagent, expansionId, craftedQuality)
@@ -396,25 +319,17 @@ function ItemInfoCache.__private:_UpdateQueriedFields(itemString, name, minLevel
 	ItemInfoSerializer.CheckFieldValue("isCraftingReagent", isCraftingReagent)
 	ItemInfoSerializer.CheckFieldValue("expansionId", expansionId)
 	ItemInfoSerializer.CheckFieldValue("craftedQuality", craftedQuality)
-	self._db:SetUniqueRowField("itemString", itemString, "name", name)
-	self._db:SetUniqueRowField("itemString", itemString, "minLevel", minLevel)
-	self._db:SetUniqueRowField("itemString", itemString, "itemLevel", itemLevel)
-	self._db:SetUniqueRowField("itemString", itemString, "maxStack", maxStack)
-	self._db:SetUniqueRowField("itemString", itemString, "vendorSell", vendorSell)
-	self._db:SetUniqueRowField("itemString", itemString, "quality", quality)
-	self._db:SetUniqueRowField("itemString", itemString, "isBOP", isBOP)
-	self._db:SetUniqueRowField("itemString", itemString, "isCraftingReagent", isCraftingReagent)
-	self._db:SetUniqueRowField("itemString", itemString, "expansionId", expansionId)
-	self._db:SetUniqueRowField("itemString", itemString, "craftedQuality", craftedQuality)
-end
-
-
-
-
--- ============================================================================
--- Private Helper Functions
--- ============================================================================
-
-function private.NameSortHelper(a, b)
-	return strlower(a) < strlower(b)
+	assert(not next(private.updatesTemp))
+	private.updatesTemp.name = name
+	private.updatesTemp.minLevel = minLevel
+	private.updatesTemp.itemLevel = itemLevel
+	private.updatesTemp.maxStack = maxStack
+	private.updatesTemp.vendorSell = vendorSell
+	private.updatesTemp.quality = quality
+	private.updatesTemp.isBOP = isBOP
+	private.updatesTemp.isCraftingReagent = isCraftingReagent
+	private.updatesTemp.expansionId = expansionId
+	private.updatesTemp.craftedQuality = craftedQuality
+	self._db:UpdateRow(self._db:GetUniqueRow("itemString", itemString), private.updatesTemp)
+	wipe(private.updatesTemp)
 end
