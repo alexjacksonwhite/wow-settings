@@ -468,9 +468,10 @@ container:SetScript("OnUpdate", function(_, elapsed)
     Tick()
 end)
 
-if EventRegistry and EventRegistry.RegisterCallback then
-    EventRegistry:RegisterCallback("EditMode.Enter", function() SetUnlocked(true) end, container)
-    EventRegistry:RegisterCallback("EditMode.Exit", function() SetUnlocked(false) end, container)
+-- Post-hooks, not EventRegistry callbacks: callbacks run inside Blizzard's secure Edit Mode enter and exit and taint them.
+if EditModeManagerFrame and EditModeManagerFrame.EnterEditMode and EditModeManagerFrame.ExitEditMode then
+    hooksecurefunc(EditModeManagerFrame, "EnterEditMode", function() SetUnlocked(true) end)
+    hooksecurefunc(EditModeManagerFrame, "ExitEditMode", function() SetUnlocked(false) end)
 end
 
 local REFRESH_EVENTS = {

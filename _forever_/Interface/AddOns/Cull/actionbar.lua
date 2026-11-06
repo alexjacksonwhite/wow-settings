@@ -157,16 +157,16 @@ local function SetupBar(cfg)
   end
 end
 
--- Permanently kill the main bar's gryphon/wyvern end-cap art by hiding it and
--- neutering the methods Blizzard uses to re-show it. No tickers, no fighting.
+-- Permanently kill the main bar's gryphon/wyvern end-cap art by hiding it and re-hiding it after Blizzard
+-- shows it. Post-hooks only: replacing the methods taints Blizzard's secure code when it calls them.
 local function HideActionBarArt()
   local endCaps = MainActionBar and MainActionBar.EndCaps
   if not endCaps or endCaps.__cullKilled then return end
   endCaps:SetAlpha(0)
   endCaps:Hide()
-  endCaps.SetAlpha = function() end
-  endCaps.Show = function() end
-  endCaps.SetShown = function() end
+  hooksecurefunc(endCaps, "SetAlpha", function(self, alpha) if alpha ~= 0 then self:SetAlpha(0) end end)
+  hooksecurefunc(endCaps, "Show", function(self) self:Hide() end)
+  hooksecurefunc(endCaps, "SetShown", function(self) self:Hide() end)
   endCaps.__cullKilled = true
 end
 

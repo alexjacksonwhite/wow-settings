@@ -11,6 +11,44 @@ local ipairs = ipairs
 local ShowWhatsNew
 do
     local WHATS_NEW = {
+        { version = "1.6.1",
+            { "Fixes", {
+                "Quest objects named like a quest item in the singular, like Cattail for Handful of Cattails, never sparkled. Plurals count now",
+                "Quest objects you use or destroy, like a Scourge Cauldron for \"Scourge Cauldron destroyed\", never counted as quest objects. They do now",
+            } },
+        },
+        { version = "1.6.0",
+            { "New", {
+                { "Settings for this character only (on by default).", "Each character keeps its own NodeSight settings, starting from the ones you have now. Untick it to share them with your other characters again. It's on NodeSight's main page in Options" },
+                { "Enable All button for sparkles.", "On NodeSight's main page in Options. Turns every kind of sparkle on, or all of them off again" },
+                { "Sparkles are off.", "The Sparkle window says so under the node when the shown sparkles are off, and the box that turns them on glows" },
+                { "Enable Interact Key warning.", "Sparkles need the game's Enable Interact Key (Options > Controls). If it gets turned off, a dialog offers to turn it back on, and the Sparkle window shows a red line with an Enable button" },
+                { "Required skill in tooltips (on by default).", "Untick it to leave out the \"Requires Herbalism (15)\" line NodeSight adds to herb and ore tooltips. It's on NodeSight's own page in Options" },
+            } },
+            { "Changes", {
+                { "Sparkles on your fishing bobber.", "No longer Beta" },
+            } },
+            { "Fixes", {
+                "Quest objects whose name isn't the quest item's, like Naxxramas Crystal Fragment and Agamand Weapon Rack, never sparkled. An object now counts as a quest object when its name shares a word with an unfinished quest item in your log",
+                "Your own name or a party or raid member's could show up on the minimap as a herb or ore when it ended like one, like Bob Silverleaf. Players' names are left out now",
+            } },
+        },
+        { version = "1.5.5",
+            { "Fixes", {
+                "Level-1 herbs and ore like Peacebloom, Silverleaf and Copper Vein changed color one skill point late. They're yellow at 25, green at 50 and gray at 100 now, as the game colors them",
+            } },
+        },
+        { version = "1.5.4",
+            { "Changes", {
+                { "Skill colors.", "Gray now means a node gives no skill point: everything you can gather turns gray when your skill is at its training cap, until you train the next rank. Race and gear bonuses still count for whether you can gather a node, but not for the chance of a skill-up" },
+            } },
+            { "Fixes", {
+                "Level-1 herbs and ore like Peacebloom, Silverleaf and Copper Vein showed red at a skill of 0. They're orange now. Thanks to DashiDoshi for reporting it",
+                "Quest objects like Tirisfal Pumpkin never sparkled, because the game gives them the same icon as a chair. They're found by your quest log now",
+                "Gloom Weed and Doom Weed never sparkled. They sparkle as herbs now",
+                "Opening the sparkle window gave Lua errors since the game's launch update. The window still worked",
+            } },
+        },
         { version = "1.5.3",
             { "Changes", {
                 { "Sparkle window.", "The preview shows the sparkles where and how big they are in the world next to each node, and the herbs are a little closer" },

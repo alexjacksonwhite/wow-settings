@@ -151,6 +151,39 @@ function OptionsView:Create(parent, ground, bandClear)
     shade:SetColorTexture(0, 0, 0, 0.32)
     Widgets.Rim(panel, panel)
 
+    self.panel = panel
+    self:BuildRows(panel)
+    return view
+end
+
+-- The Esc > Options > AddOns page: the same rows on a canvas of our own, built
+-- the first time it opens. Not a vertical layout: the settings search walks
+-- those initializers, which taints it, and it then shows Blizzard's Discord
+-- button and hits the protected C_Discord.IsUserOAuthed.
+function OptionsView:CreatePage()
+    local page = setmetatable({}, { __index = self })
+    local frame = CreateFrame("Frame")
+    -- born hidden, so Blizzard's Show on selecting the page fires OnShow
+    frame:Hide()
+    local built = false
+    frame:SetScript("OnShow", function()
+        if not built then
+            built = true
+            local title = Widgets.Text(frame, 20, "gold")
+            title:SetPoint("TOPLEFT", 18, -12)
+            title:SetText(L.TITLE)
+            local panel = CreateFrame("Frame", nil, frame)
+            panel:SetPoint("TOPLEFT", 0, -40)
+            panel:SetPoint("BOTTOMRIGHT")
+            page:BuildRows(panel)
+        end
+        page:Refresh()
+    end)
+    return frame
+end
+
+-- One scrolling list of rows inside `panel`.
+function OptionsView:BuildRows(panel)
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 0, -6)
     scroll:SetPoint("BOTTOMRIGHT", -26, 6)
@@ -159,7 +192,7 @@ function OptionsView:Create(parent, ground, bandClear)
     scroll:SetScrollChild(content)
     scroll:SetScript("OnSizeChanged", function(_, width) content:SetWidth(width) end)
 
-    self.rows, self.panel = {}, panel
+    self.rows = {}
     local y = -4
     for _, def in ipairs(ns.Settings.Definitions()) do
         local row = builders[def.kind](self, content, def, y)
@@ -168,7 +201,6 @@ function OptionsView:Create(parent, ground, bandClear)
         y = y - ROW_HEIGHT[def.kind]
     end
     content:SetHeight(-y + 8)
-    return view
 end
 
 -- Without the dropdown template, the arrows step through the values.

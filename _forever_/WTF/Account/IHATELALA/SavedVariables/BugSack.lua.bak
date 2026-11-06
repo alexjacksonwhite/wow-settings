@@ -9,4 +9,5 @@ BugSackDB = {
 ["useMaster"] = false,
 }
 BugSackLDBIconDB = {
+["minimapPos"] = 190.1632860833444,
 }

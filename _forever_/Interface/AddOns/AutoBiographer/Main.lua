@@ -1416,6 +1416,10 @@ function EM.EventHandlers.TIME_PLAYED_MSG(self, totalTimePlayed, levelTimePlayed
       for i = 1, #chatFramesToRegister do
         _G["ChatFrame" .. chatFramesToRegister[i]]:RegisterEvent("TIME_PLAYED_MSG")
       end
+      if (self.TimePlayedMessageChattynatorFiltered) then
+        self.TimePlayedMessageChattynatorFiltered = nil
+        EM:SetChattynatorTimePlayedFilter(false)
+      end
       self.TimePlayedMessageChatFramesToRegister = nil
     end)
   end
@@ -1507,8 +1511,7 @@ end
 -- end
 
 function EM.EventHandlers.UNIT_COMBAT(self, unitId, action, ind, dmg, dmgType)
-  --print("UNIT_COMBAT. " .. tostring(unitId) .. ", " .. tostring(action) .. ", " .. tostring(ind) .. ", " .. tostring(dmg) .. ", " .. tostring(dmgType))
-  if (not dmg or dmg <= 0) then return end
+  if (self:IsSecretValue(unitId) or self:IsSecretValue(action) or self:IsSecretValue(dmg) or not dmg or dmg <= 0) then return end
 
   -- UNIT_COMBAT reports incoming effective amounts for the affected unit.
   -- WOUND is damage received and HEAL is healing received.
@@ -2000,6 +2003,19 @@ function EM:SuppressTimePlayedMessages()
       chatFrame:UnregisterEvent("TIME_PLAYED_MSG")
     end
   end
+  -- Chattynator replaces the default chat frames with its own event listener,
+  -- so it has to be told separately to hide the response.
+  if (EM:SetChattynatorTimePlayedFilter(true)) then
+    self.TimePlayedMessageChattynatorFiltered = true
+  end
+end
+
+-- Returns true if Chattynator is loaded and the filter was applied.
+function EM:SetChattynatorTimePlayedFilter(state)
+  local api = Chattynator and Chattynator.API
+  if (not (api and type(api.FilterTimePlayed) == "function")) then return false end
+  local ok = pcall(api.FilterTimePlayed, state)
+  return ok
 end
 
 function EM:UpdateClassActivity()

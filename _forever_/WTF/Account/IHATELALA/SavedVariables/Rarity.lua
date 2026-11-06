@@ -133,6 +133,10 @@ RarityDB = {
 ["server"] = "CAMWOW US1 Realm 1 PvE",
 },
 },
+["minimap"] = {
+["minimapPos"] = 243.7387150050393,
+["hide"] = true,
+},
 },
 },
 }

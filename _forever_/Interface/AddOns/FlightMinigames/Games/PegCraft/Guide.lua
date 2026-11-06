@@ -795,6 +795,9 @@ end
 
 -- The page ------------------------------------------------------------------------------
 
+-- The chapters the book shows, given all of them.
+function Guide.Contents(chapters) return chapters end
+
 -- The guide's page on `module`'s overlay; `onBack` leaves it.
 function Guide.Build(module, onBack)
     local overlay = module.overlay
@@ -848,7 +851,7 @@ function Guide.Build(module, onBack)
     local prev, next = Arrow("LEFT", -1), Arrow("RIGHT", 1)
 
     local function Gather()
-        chapters = Chapters()
+        chapters = Guide.Contents(Chapters())
         flat = {}
         for c, ch in ipairs(chapters) do
             for p, pg in ipairs(ch[3]) do flat[#flat + 1] = { chapter = c, index = p, of = #ch[3], key = pg[1], blocks = pg[2] } end

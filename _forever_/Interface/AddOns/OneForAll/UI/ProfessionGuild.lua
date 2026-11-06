@@ -19,7 +19,20 @@ local _, FLT = ...
 
 local PREFIX = "OFAPR"        -- guild
 local PREFIX2 = "OFAPR2"      -- channel and answers (6.1.0)
-local CHANNEL = "OFAShare2"
+-- 6.1.2 (user 05.11.): on the live servers OFAShare2 refused every addon message (result 7), a new channel worked.
+-- 6.1.3 (Discord 05.11.): 6.1.2 moved on to the next channel name on every refusal - low characters are refused
+-- everywhere and ended up in OFAShare3-12 ("You can only be in 20 channels"). Now there is only OFAShare3; the
+-- others (and the ones of older versions) are left at login, and a refusal only shows a note.
+local CHANNEL = "OFAShare3"
+-- 6.1.4 (user 05.11.): the servers disable a custom channel once many players are in it (OFAShare2, then OFAShare3),
+-- so the search among other OneForAll users is switched off: no channel, no search, no answers. Guild sharing stays.
+-- The code stays for now (true = off); if it stays off, it is deleted later.
+local CHANNEL_OFF = not FLT.TEST_CHANNEL_ON -- tests (tools/tests/sim_core.lua) switch it on
+FLT.RecipeChannelOff = CHANNEL_OFF
+local STALE = { "OFAShare", "OFAShare2", "OFAShare4", "OFAShare5", "OFAShare6", "OFAShare7", "OFAShare8",
+  "OFAShare9", "OFAShare10", "OFAShare11", "OFAShare12" }
+local refused = false -- the game refused our channel (result 7, e.g. a low character); tried again with the next status
+function FLT.RecipeChannelName() return CHANNEL end
 local OLD_CHANNEL = "OFAShare" -- 5.6-6.0 channel, left on login
 local GUILD_GAP = 0.35        -- seconds between guild messages
 local CHANNEL_GAP = 1.2       -- channel messages are throttled harder by the server
@@ -93,6 +106,7 @@ local function isMe(name)
 end
 
 local function shareEnabled()
+  if CHANNEL_OFF then return false end
   return not (type(OneForAllDB) == "table" and OneForAllDB.recipeShareChannel == false)
 end
 
@@ -364,6 +378,24 @@ local function channelID(name)
   return nil
 end
 
+function FLT.LeaveStaleChannels(quiet)
+  if not LeaveChannelByName then return end
+  for _, c in ipairs(STALE) do if channelID(c) then pcall(LeaveChannelByName, c) end end
+  if CHANNEL_OFF and channelID(CHANNEL) then pcall(LeaveChannelByName, CHANNEL) end
+  if quiet == nil or not (C_Timer and C_Timer.After) then return end
+  C_Timer.After(4, function()
+    local left = {}
+    for _, c in ipairs(STALE) do if channelID(c) then left[#left + 1] = "/leave " .. c end end
+    if CHANNEL_OFF and channelID(CHANNEL) then left[#left + 1] = "/leave " .. CHANNEL end
+    if #left > 0 and FLT.Msg then
+      FLT.Msg((CHANNEL_OFF and "OneForAll no longer uses chat channels (the game blocks them). You can leave them: "
+        or "Could not leave old OneForAll channels. Please type: ") .. table.concat(left, "  "))
+    elseif not quiet and FLT.Msg then
+      FLT.Msg("Old OneForAll channels left.")
+    end
+  end)
+end
+
 local function hideChannelFromChat()
   if not ChatFrame_RemoveChannel then return end
   for i = 1, (NUM_CHAT_WINDOWS or 10) do
@@ -388,11 +420,13 @@ local onChannelReady -- forward (defined with the sending code)
 local joinTries, joinTimer = 0, false
 local function joinChannel()
   if not shareEnabled() then return end
-  -- the channel of 6.0 and older carries full recipe lists: leave it
-  if channelID(OLD_CHANNEL) and LeaveChannelByName then pcall(LeaveChannelByName, OLD_CHANNEL) end
+  -- channels of older versions (6.0: full recipe lists; 6.1.2: OFAShare4-12 by mistake): leave them
+  FLT.LeaveStaleChannels(true)
   if channelID() then hideChannelFromChat(); onChannelReady(); return end
-  if JoinTemporaryChannel then pcall(JoinTemporaryChannel, CHANNEL)
-  elseif JoinChannelByName then pcall(JoinChannelByName, CHANNEL) end
+  -- a normal channel: the live servers refuse addon messages in temporary channels (result 7 InvalidChannel,
+  -- user 05.11.2026); it is hidden from the chat windows like before
+  if JoinChannelByName then pcall(JoinChannelByName, CHANNEL)
+  elseif JoinTemporaryChannel then pcall(JoinTemporaryChannel, CHANNEL) end
   joinTries = joinTries + 1
   if not (C_Timer and C_Timer.After) then return end
   -- the join takes a moment; look again, and retry every minute while it failed
@@ -437,6 +471,7 @@ local GAP = { GUILD = GUILD_GAP, CHANNEL = CHANNEL_GAP, WHISPER = WHISPER_GAP }
 local function qlen(q) return q.t - q.h + 1 end
 
 -- true when the game took the message; nil/true/0 = sent, false or another code = throttled or refused
+
 local function accepted(ok, res)
   if not ok then return false end
   return res == nil or res == true or res == 0
@@ -462,7 +497,13 @@ local function pump(dist)
       local id = channelID()
       if id and shareEnabled() then ok, res = pcall(send, PREFIX2, item[1], "CHANNEL", id) else ok, res = false, nil end
     end
-    if accepted(ok, res) then
+    if ok and res ~= nil and res ~= true and res ~= 0 then stats.lastErr = tostring(res) end
+    if dist == "CHANNEL" and ok and res == 7 then
+      -- the game refuses the channel (e.g. a low character): the message is lost, the search says so
+      refused = true
+      if item.onFail then item.onFail(true) end
+    elseif accepted(ok, res) then
+      if dist == "CHANNEL" then refused = false end
       if item.onSent then item.onSent() end
     elseif ok and (item[3] or 0) < 3 then
       -- throttled: try the same message again a little later (3 tries)
@@ -915,7 +956,7 @@ local function runRound(online)
       C_Timer.After(ROUND_WAIT, function() if search == s and s.round == round then runRound() end end)
     end
   end
-  local function failed() if search == s then s.limited = true; finishSearch() end end
+  local function failed(err) if search == s then s.limited = true; s.err = err; finishSearch() end end
   -- 6th field: our map, so players nearby answer in any case
   local item = send("CHANNEL", "S\t" .. s.qid .. "\t" .. s.prof .. "\t" .. enc(s.spell) .. "\t" .. math.max(1, math.floor(p * 1e6)) .. "\t" .. (ownMapID() or 0), nil, sent, failed)
   if not item then s.limited = true; finishSearch(); return end
@@ -928,7 +969,7 @@ finishSearch = function()
   search = nil
   if s.pending then s.pending.cancelled = true end -- a round still waiting in the queue is not sent any more
   lastStart = clock() -- the next search waits SEARCH_GAP after this one ended
-  lastSearch[key(s.prof, s.spell)] = { t = now(), n = s.n, limited = s.limited }
+  lastSearch[key(s.prof, s.spell)] = { t = now(), n = s.n, limited = s.limited, err = s.err }
   refreshSoon()
   if wanted then
     local w = wanted; wanted = nil
@@ -1023,7 +1064,7 @@ function FLT.RecipeSearchState(prof, spell)
   local last = lastSearch[key(prof, spell)]
   if not last then return nil end
   local ago = now() - last.t
-  return last.limited and "limited" or "done", ago, ago >= AGAIN_MANUAL
+  return last.err and "error" or last.limited and "limited" or "done", ago, ago >= AGAIN_MANUAL
 end
 
 -- sharing turned off: no search, nothing waiting is sent, planned answers are dropped
@@ -1121,7 +1162,7 @@ function FLT.RecipeShareStatus()
     lastStatus = last, queued = qlen(queues.CHANNEL) + qlen(queues.WHISPER),
     every = math.floor(statusEvery), recv = stats.recv, recvMin = stats.recvMin, recvPeak = math.max(stats.recvPeak, stats.recvMin),
     dropped = stats.dropped, searches = stats.searches, answers = stats.answers, hits = stats.hits,
-    qPeak = stats.qPeak, load = searchLoad(), limited = stats.limited, dQueue = stats.dQueue, dRate = stats.dRate, dBudget = stats.dBudget,
+    qPeak = stats.qPeak, load = searchLoad(), limited = stats.limited, lastErr = stats.lastErr, refused = refused, dQueue = stats.dQueue, dRate = stats.dRate, dBudget = stats.dBudget,
   }
 end
 
@@ -1165,7 +1206,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
           send("GUILD", "H\t" .. SESSION)
           broadcastGuild()
         end
-        joinChannel()
+        if CHANNEL_OFF then FLT.LeaveStaleChannels(true) else joinChannel() end
       end)
       C_Timer.After(20, heartbeat)
       C_Timer.After(120, cleanup)

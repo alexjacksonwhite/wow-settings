@@ -9,4 +9,5 @@ BugSackDB = {
 ["soundMedia"] = "BugSack: Fatality",
 }
 BugSackLDBIconDB = {
+["minimapPos"] = 190.1632860833444,
 }

@@ -7,10 +7,8 @@ ForeverLootSparklesDB = {
 ["savedCVars"] = {
 ["SoftTargetInteractOnlyInRange"] = "0",
 ["SoftTargetInteractArc"] = "0",
-["SoftTargetLowPriorityIcons"] = "0",
-["SoftTargetInteract"] = "3",
 ["SoftTargetIconGameObject"] = "0",
-["SoftTargetIconInteract"] = "1",
+["SoftTargetInteract"] = "3",
 ["SoftTargetNameplateInteract"] = "0",
 ["SoftTargetInteractRange"] = "10.000000",
 },

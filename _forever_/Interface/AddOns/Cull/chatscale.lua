@@ -90,8 +90,9 @@ f:SetScript("OnEvent", function(_, event)
 end)
 
 -- The player frame may have moved.
-if EventRegistry and EventRegistry.RegisterCallback then
-    EventRegistry:RegisterCallback("EditMode.Exit", Apply, f)
+-- A post-hook, not an EventRegistry callback: callbacks run inside Blizzard's secure Edit Mode exit and taint it.
+if EditModeManagerFrame and EditModeManagerFrame.ExitEditMode then
+    hooksecurefunc(EditModeManagerFrame, "ExitEditMode", Apply)
 end
 
 CullChatScale = { Apply = Apply }

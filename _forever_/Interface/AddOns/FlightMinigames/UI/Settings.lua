@@ -11,8 +11,6 @@ local L = ns.L
 local OptionList = {}
 ns.Settings = OptionList
 
-local VARIABLE_PREFIX = "FlightMinigames_"
-
 local function confirm(popup) return function() ns.Popup(popup) end end
 
 function OptionList.Definitions()
@@ -81,42 +79,7 @@ end
 
 -- Adds the options to the client's settings window (Esc > Options > AddOns).
 function OptionList:Register()
-    if not (Settings and Settings.RegisterVerticalLayoutCategory) then return end
-    local category, layout = Settings.RegisterVerticalLayoutCategory(L.TITLE)
-    local VarType = Settings.VarType
-    local varTypes = { check = VarType.Boolean, choice = VarType.String, range = VarType.Number }
-
-    for _, def in ipairs(OptionList.Definitions()) do
-        if def.kind == "section" then
-            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L[def.label]))
-        elseif def.kind == "button" then
-            if CreateSettingsButtonInitializer then
-                layout:AddInitializer(CreateSettingsButtonInitializer(L[def.label], L[def.button],
-                    function() def.onClick() end, L[def.tip], true))
-            end
-        else
-            local variable = VARIABLE_PREFIX .. def.key
-            local setting = Settings.RegisterAddOnSetting(category, variable, def.key, def.tbl,
-                varTypes[def.kind], L[def.label], def.default)
-            if def.kind == "check" then
-                Settings.CreateCheckbox(category, setting, L[def.tip])
-            elseif def.kind == "choice" then
-                Settings.CreateDropdown(category, setting, function()
-                    local container = Settings.CreateControlTextContainer()
-                    for _, choice in ipairs(def.choices()) do container:Add(choice[1], choice[2]) end
-                    return container:GetData()
-                end, L[def.tip])
-            else
-                local options = Settings.CreateSliderOptions(def.min, def.max, def.step)
-                options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, def.format)
-                Settings.CreateSlider(category, setting, options, L[def.tip])
-            end
-            if def.onChange then
-                Settings.SetOnValueChangedCallback(variable, function(_, _, value) def.onChange(value) end)
-            end
-        end
-    end
-
-    Settings.RegisterAddOnCategory(category)
-    self.category = category
+    if not (Settings and Settings.RegisterCanvasLayoutCategory) then return end
+    self.category = Settings.RegisterCanvasLayoutCategory(ns.OptionsView:CreatePage(), L.TITLE)
+    Settings.RegisterAddOnCategory(self.category)
 end

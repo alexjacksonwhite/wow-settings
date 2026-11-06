@@ -1,6 +1,24 @@
 
 BigWigs3DB = {
 ["namespaces"] = {
+["BigWigs_Plugins_Auras"] = {
+["global"] = {
+["showHelpTip"] = false,
+},
+["profiles"] = {
+["Default"] = {
+["player"] = {
+["anchorXOffset"] = -176,
+["anchorYOffset"] = -3,
+},
+},
+},
+},
+["BigWigs_Plugins_BossBlock"] = {
+["global"] = {
+["tableNeedsCopied"] = false,
+},
+},
 },
 ["profileKeys"] = {
 ["Anakin Whitehorse"] = "Default",
@@ -18,5 +36,7 @@ BigWigs3DB = {
 },
 }
 BigWigsIconDB = {
+["hide"] = true,
 }
-BigWigsStatsDB = nil
+BigWigsStatsDB = {
+}

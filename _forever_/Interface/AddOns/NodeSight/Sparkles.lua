@@ -154,14 +154,15 @@ end
 -- object's cursor is read onto our own texture instead (SetUnitCursorTexture).
 local probe
 
+-- Also true when an icon was read (the object is your interact target).
 local function ObjectKind(unit, icon)
-    if icon:IsShown() then return Kind(icon) end
+    if icon:IsShown() then return Kind(icon), true end
     if not SetUnitCursorTexture then return "others" end
     local picked = UnitIsUnit(unit, "softinteract")
     if issecretvalue(picked) or not picked then return "others" end -- a secret can't be tested
     if not probe then probe = CreateFrame("Frame"):CreateTexture() end
     if not SetUnitCursorTexture(probe, unit, nil, true, true) then return "others" end
-    return Kind(probe)
+    return Kind(probe), true
 end
 
 -- The bobber has the plain interact icon. Its object ID (in its GUID) says
@@ -1281,14 +1282,84 @@ local function Idle()
     return not SparklesOn() and not next(hidden) and not next(sparkles)
 end
 
+-- Quest objects you loot or use often have the plain interact icon (a pumpkin has
+-- a mailbox's), and UnitIsRelatedToActiveQuest is false for objects, so they're
+-- found by name among your unfinished item and object objectives ("Tirisfal
+-- Pumpkin: 3/10", "Scourge Cauldron destroyed: 0/1").
+local questNames, questWords, questsRead = {}, {}, false
+
+-- Words of 3 letters or more, each also without a plural's ending. An object
+-- often shares one with the item it gives (Naxxramas Crystal Fragment for
+-- Necrotic Crystal Fragment, Cattail for Handful of Cattails).
+local function Words(text)
+    local words = {}
+    for word in text:lower():gmatch("[%a\128-\255]+") do
+        if #word >= 3 then
+            words[#words + 1] = word
+            if #word > 4 and word:sub(-3) == "ies" then
+                words[#words + 1] = word:sub(1, -4) .. "y" -- berries: berry
+            elseif #word > 3 and word:sub(-1) == "s" and word:sub(-2) ~= "ss" then
+                words[#words + 1] = word:sub(1, -2) -- cattails: cattail; grass stays
+            end
+        end
+    end
+    return words
+end
+
+local function SharesWord(name)
+    for _, word in ipairs(Words(name)) do
+        if questWords[word] then return true end
+    end
+    return false
+end
+
+local function ObjectiveItem(text)
+    return text:match("^(.-):%s*%d+%s*/%s*%d+%s*$") or text:match("^%s*%d+%s*/%s*%d+%s+(.-)%s*$") or text
+end
+
+local function ReadQuests()
+    questsRead = true
+    wipe(questNames)
+    wipe(questWords)
+    local log = C_QuestLog
+    if not (log and log.GetNumQuestLogEntries and log.GetInfo and log.GetQuestObjectives) then return end
+    for i = 1, log.GetNumQuestLogEntries() do
+        local info = log.GetInfo(i)
+        local objectives = info and not info.isHeader and info.questID and log.GetQuestObjectives(info.questID)
+        if objectives then
+            for _, o in ipairs(objectives) do
+                local text = o.text
+                if (o.type == "item" or o.type == "object") and not o.finished and type(text) == "string" then
+                    local item = ObjectiveItem(text)
+                    questNames[item] = true
+                    for _, word in ipairs(Words(item)) do questWords[word] = true end
+                end
+            end
+        end
+    end
+end
+
+local questWatch = CreateFrame("Frame")
+questWatch:RegisterEvent("QUEST_LOG_UPDATE")
+questWatch:SetScript("OnEvent", function() questsRead = false end) -- read again when next needed
+
 -- What sparkles on an object's plate: its kind, the bobber and chests (by their
--- names, as the minimap's are) found among plain and other objects.
+-- names, as the minimap's are) found among plain and other objects. Your
+-- interact target with such an icon also goes by name: herbs and ore (Gloom
+-- Weed has no herb icon) and quest objects.
 local function SparkleKind(unit, icon)
-    local kind = ObjectKind(unit, icon)
+    local kind, read = ObjectKind(unit, icon)
     if kind == "plain" or kind == "others" then
         if ns.db.bobber and IsBobber(unit) then return "bobber" end
         local name = UnitName(unit)
-        if not issecretvalue(name) and type(name) == "string" and ns.NodeKind(name) == "treasure" then return "chests" end
+        if issecretvalue(name) or type(name) ~= "string" then return kind end
+        local named = ns.NodeKind(name)
+        if named == "treasure" then return "chests" end
+        if read and (named == "herbs" or named == "ore") then return named end
+        if read then
+            if not questsRead then ReadQuests() end
+            if questNames[name] or SharesWord(name) then return "quests" end
+        end
     end
     return kind
 end

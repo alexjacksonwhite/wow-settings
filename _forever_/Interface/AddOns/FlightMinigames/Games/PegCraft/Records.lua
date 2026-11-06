@@ -32,6 +32,7 @@ local TABS = {
     { key = "duel", label = "AP_DUEL", icon = ICON .. "Ability_Dualwield" },
     { key = "group", label = "AP_HS_GROUP", icon = ns.Media.GameFile({ ICON .. "INV_Misc_Dice_01", ICON .. "INV_Misc_Ticket_Tarot_Maelstrom_01" }) },
 }
+Records.TABS = TABS
 
 local function Num(n) return ns.FormatNumber(math.floor(n or 0)) end
 local function S() return Module:Loadout() end

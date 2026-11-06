@@ -254,6 +254,11 @@ local BULLDOZE_CVARS = {
         desc    = "Loot Window At Mouse",
         possible_values = { "0", "1" },
     },
+    enablePings = {
+        force   = "1",
+        desc    = "Ping System",
+        possible_values = { "0", "1" },
+    },
 }
 
 -- ============
@@ -274,6 +279,7 @@ local BULLDOZE_KEYBINDS = {
     ["ALT-CTRL-SHIFT-["] = { command = "FRIENDNAMEPLATES", desc = "Toggle Friendly Nameplates" },
     ["ALT-CTRL-SHIFT-]"] = { command = "ALLNAMEPLATES", desc = "Toggle All Nameplates" },
     ["ALT-CTRL-SHIFT-Z"] = { command = "TOGGLEUI", desc = "Toggle UI" },
+    ["SHIFT-F12"] = { command = "TOGGLEPINGLISTENER", desc = "Ping" },
 }
 
 -- Action bar buttons: key -> button number, expanded into BULLDOZE_KEYBINDS below.
