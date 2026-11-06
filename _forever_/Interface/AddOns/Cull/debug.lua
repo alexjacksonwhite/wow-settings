@@ -103,6 +103,8 @@ local FIELD_GETTERS = {
     { "vertex", "GetVertexColor" },
     { "desat", "IsDesaturated" },
     { "blend", "GetBlendMode" },
+    { "snap", "GetSnapToPixelGrid" },
+    { "texelbias", "GetTexelSnappingBias" },
 }
 
 local function Fields(object)
@@ -318,6 +320,72 @@ local function DebugUnwatch(words)
     Fail("not watching " .. tostring(path))
 end
 
+local TRACE_LIMIT = 200
+local TRACE_STACK_LINES = 4
+local TRACE_PLAYER_BAR = "PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.HealthBarsContainer"
+local TRACE_METHODS = {
+    { "", { "SetHeight", "SetPoint", "SetSize", "Show", "Hide" } },
+    { ".HealthBar", { "SetHeight", "SetPoint", "SetSize", "SetStatusBarTexture", "SetStatusBarColor" } },
+    { ".HealthBarMask", { "SetHeight", "SetPoint", "SetSize", "SetAtlas", "Show", "Hide" } },
+    { ".HealthBar.__cullMask", { "SetHeight", "SetPoint", "SetSize", "SetAtlas", "ClearAllPoints" } },
+}
+local TRACE_TEXTURE_METHODS = { "AddMaskTexture", "RemoveMaskTexture", "SetAtlas", "SetTexture", "SetDesaturated" }
+local traceBuffer = {}
+local traceHooked = {}
+
+local function TraceRecord(label, method, ...)
+    local args = {}
+    for i = 1, select("#", ...) do
+        local value = select(i, ...)
+        args[i] = (type(value) == "table" and (Call(value, "GetName") or Call(value, "GetObjectType"))) and Show(Call(value, "GetName") or Call(value, "GetObjectType")) or Show(value)
+    end
+    local stack = debugstack(3, TRACE_STACK_LINES, 0):gsub("\n", " < "):gsub("Interface\\AddOns\\", "")
+    table.insert(traceBuffer, string.format("%.2f %s:%s(%s) %s", GetTime(), label, method, table.concat(args, ","), stack))
+    if #traceBuffer > TRACE_LIMIT then table.remove(traceBuffer, 1) end
+end
+
+local function TraceHook(object, label, methods)
+    for _, method in ipairs(methods) do
+        local key = tostring(object) .. method
+        if type(object[method]) == "function" and not traceHooked[key] then
+            traceHooked[key] = true
+            hooksecurefunc(object, method, function(_, ...) TraceRecord(label, method, ...) end)
+        end
+    end
+end
+
+local function TraceInstall()
+    for _, entry in ipairs(TRACE_METHODS) do
+        local node = Resolve(TRACE_PLAYER_BAR .. entry[1])
+        if IsObject(node) then TraceHook(node, "bar" .. entry[1], entry[2]) end
+    end
+    local bar = Resolve(TRACE_PLAYER_BAR .. ".HealthBar")
+    local fill = IsObject(bar) and bar:GetStatusBarTexture()
+    if IsObject(fill) then TraceHook(fill, "fill", TRACE_TEXTURE_METHODS) end
+end
+
+local function DebugTrace(words)
+    local action = (words[3] or "dump"):lower()
+    CullDebug = CullDebug or {}
+    if action == "on" or action == "off" then
+        CullDebug.trace = action == "on"
+        if CullDebug.trace then TraceInstall() end
+        return CullPrint("Debug: trace " .. action .. ". /reload so it catches login, then trace dump.")
+    end
+    if action ~= "dump" then return Fail("usage: trace on|off|dump") end
+    TraceInstall()
+    local lines = { "trace entries " .. #traceBuffer }
+    for _, line in ipairs(traceBuffer) do table.insert(lines, line) end
+    Store("trace", lines)
+end
+
+local traceFrame = CreateFrame("Frame")
+traceFrame:RegisterEvent("PLAYER_LOGIN")
+traceFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+traceFrame:SetScript("OnEvent", function()
+    if CullDebug and CullDebug.trace then TraceInstall() end
+end)
+
 local COMMANDS = {
     tree = DebugTree,
     set = DebugSet,
@@ -325,6 +393,7 @@ local COMMANDS = {
     mouse = DebugMouse,
     watch = DebugWatch,
     unwatch = DebugUnwatch,
+    trace = DebugTrace,
 }
 
 CullCommands = CullCommands or {}
@@ -332,7 +401,7 @@ CullCommands["debug"] = function(_, words, msg)
     if not (words and words[2]) then return DebugAll() end
     local handler = COMMANDS[words[2]:lower()]
     if not handler then
-        CullPrint("Debug: (no args = everything) | tree <path> [depth] | set <path> <Method> [args] | eval <expression> | mouse | watch <path> [depth] | unwatch <path>")
+        CullPrint("Debug: (no args = everything) | tree <path> [depth] | set <path> <Method> [args] | eval <expression> | mouse | watch <path> [depth] | unwatch <path> | trace on|off|dump")
         return
     end
     handler(words, msg or "")

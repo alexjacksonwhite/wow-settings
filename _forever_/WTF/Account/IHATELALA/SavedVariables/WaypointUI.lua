@@ -1,7 +1,7 @@
 
 WaypointDB_Global = {
-["lastLoadedVersion"] = 10704,
-["fontPath"] = "Interface\\AddOns\\Cull\\fonts\\Roboto-Medium.ttf",
+["fontPath"] = "Fonts\\FRIZQT__.TTF",
+["lastLoadedVersion"] = 10705,
 }
 WaypointDB_Global_Persistent = {
 }

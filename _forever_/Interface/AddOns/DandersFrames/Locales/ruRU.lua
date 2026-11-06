@@ -502,8 +502,7 @@ L["Auto-switched to profile: %s"] = "Автоматическое переклю
 L["Auto-switching disabled"] = "Авто-переключение отключено"
 L["Available Profiles"] = "Доступные профили"
 L["A-Z"] = "А-Я"
---[[Translation missing --]]
---[[ L["B.net"] = "B.net"--]] 
+L["B.net"] = "B.net"
 L["Back"] = "Назад"
 L["Back to List"] = "Вернуться к списку"
 L["Background"] = "Фон"
@@ -521,33 +520,24 @@ Both: Shows both]=] ] = "Только фон: Обычный сплошной ф
 L["Background Texture"] = "Текстура фона"
 L["Bar"] = "Полоса"
 L["Bar Color"] = "Цвет полосы"
---[[Translation missing --]]
---[[ L["Bar Height"] = "Bar Height"--]] 
---[[Translation missing --]]
---[[ L["Bar Style"] = "Bar Style"--]] 
+L["Bar Height"] = "Высота полосы"
+L["Bar Style"] = "Стиль полосы"
 L["Bar Texture"] = "Текстура полосы"
---[[Translation missing --]]
---[[ L["Bar Width"] = "Bar Width"--]] 
+L["Bar Width"] = "Ширина полосы"
 L["Bars"] = "Полосы"
---[[Translation missing --]]
---[[ L["Bars & Overlays"] = "Bars & Overlays"--]] 
---[[Translation missing --]]
---[[ L["Based on"] = "Based on"--]] 
+L["Bars & Overlays"] = "Полосы и оверлеи"
+L["Based on"] = "На основе"
 L["Battle Shout (Warrior)"] = "Боевой крик (Воин)"
 L["Battlegrounds"] = "Поля боя"
 L["Before You Enable"] = "Прежде чем включить"
---[[Translation missing --]]
---[[ L["Before you turn it on"] = "Before you turn it on"--]] 
---[[Translation missing --]]
---[[ L["Behavior"] = "Behavior"--]] 
+L["Before you turn it on"] = "Прежде чем включить это"
+L["Behavior"] = "Поведение"
 L["Below Health Bar"] = "Под полосой здоровья"
 L["Below Owner"] = "Под владельцем"
 L["Below Party"] = "Под группой"
 L["Below Raid"] = "Под рейдом"
---[[Translation missing --]]
---[[ L["BG Carrier"] = "BG Carrier"--]] 
---[[Translation missing --]]
---[[ L["BG Carrier Icon"] = "BG Carrier Icon"--]] 
+L["BG Carrier"] = "Несущий флаг на БГ"
+L["BG Carrier Icon"] = "Иконка несущего флаг на БГ"
 L["Big Defensives"] = "Сильные защитные способности"
 L["Bind Action"] = "Назначить действие"
 L["Bind Item"] = "Назначить предмет"
@@ -557,26 +547,20 @@ L["Binding:"] = "Назначение:"
 L["Bindings only cast their assigned spell"] = "Назначения применяют только выбранное заклинание"
 L["BINDS"] = "КЛАВИШИ"
 L["Bleed / Enrage"] = "Кровотечение / Иступление"
---[[Translation missing --]]
---[[ L["Blend"] = "Blend"--]] 
+L["Blend"] = "Смешивание"
 L["Blend %"] = "% смешивания"
---[[Translation missing --]]
---[[ L["Blend Colors Smoothly"] = "Blend Colors Smoothly"--]] 
+L["Blend Colors Smoothly"] = "Плавное смешивание цветов"
 L["Blend Mode"] = "Режим смешивания"
 L["Blessing of the Bronze (Evoker)"] = "Дар бронзовых драконов (Пробудитель)"
---[[Translation missing --]]
---[[ L["Blink"] = "Blink"--]] 
+L["Blink"] = "Мигание"
 L["Blizzard"] = "Blizzard"
 L["Blizzard (Default)"] = "Blizzard (По умолчанию)"
 L["Blizzard Click-Casting"] = "Назначение клавиш Blizzard"
---[[Translation missing --]]
---[[ L["Blizzard click-casting profile reset to default."] = "Blizzard click-casting profile reset to default."--]] 
+L["Blizzard click-casting profile reset to default."] = "Профиль назначения кликов Blizzard сброшен по умолчанию."
 L["Blizzard Frame Settings"] = "Настройки фреймов Blizzard"
 L["Blizzard Frames"] = "Фреймы Blizzard"
---[[Translation missing --]]
---[[ L["Blizzard Mode"] = "Blizzard Mode"--]] 
---[[Translation missing --]]
---[[ L["Blizzard Overlay"] = "Blizzard Overlay"--]] 
+L["Blizzard Mode"] = "Режим Blizzard"
+L["Blizzard Overlay"] = "Оверлей Blizzard"
 L[ [=[Blizzard:
 • Mirrors the buffs/debuffs from default Blizzard frames
 • Requires Blizzard raid settings to be configured correctly
@@ -609,95 +593,65 @@ DandersFrames click-casting settings.
 
 We recommend clearing Blizzard's bindings from
 frames where you use DandersFrames bindings.]=] ] = "Встроенное «назначение клавиш» Blizzard может конфликтовать с настройками DandersFrames. Рекомендуется очистить стандартные привязки Blizzard для фреймов, на которых вы используете DandersFrames."
---[[Translation missing --]]
---[[ L["Blizzard's debuff categories"] = "Blizzard's debuff categories"--]] 
---[[Translation missing --]]
---[[ L["Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."] = "Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."--]] 
---[[Translation missing --]]
---[[ L["Blocked"] = "Blocked"--]] 
---[[Translation missing --]]
---[[ L["Blocked by you"] = "Blocked by you"--]] 
---[[Translation missing --]]
---[[ L["Blocked: contained formatting codes"] = "Blocked: contained formatting codes"--]] 
---[[Translation missing --]]
---[[ L["Blocked: contains a filtered word"] = "Blocked: contains a filtered word"--]] 
---[[Translation missing --]]
---[[ L["Blocked: empty"] = "Blocked: empty"--]] 
---[[Translation missing --]]
---[[ L["Blocked: too long"] = "Blocked: too long"--]] 
---[[Translation missing --]]
---[[ L["Blue"] = "Blue"--]] 
+L["Blizzard's debuff categories"] = "Категории дебаффов Blizzard"
+L["Blizzard's native overlay covers both normal debuffs and boss debuffs (private auras), with limited customisation options."] = "Стандартный оверлей Blizzard отображает как обычные дебаффы, так и дебаффы боссов (приватные ауры), но имеет ограниченные возможности настройки."
+L["Blocked"] = "Заблокировано"
+L["Blocked by you"] = "Заблокировано вами"
+L["Blocked: contained formatting codes"] = "Заблокировано: содержит коды форматирования"
+L["Blocked: contains a filtered word"] = "Заблокировано: содержит отфильтрованное слово"
+L["Blocked: empty"] = "Заблокировано: пустое сообщение"
+L["Blocked: too long"] = "Заблокировано: слишком длинное"
+L["Blue"] = "Синий"
 L["Border"] = "Граница"
---[[Translation missing --]]
---[[ L["Border & Tint"] = "Border & Tint"--]] 
---[[Translation missing --]]
---[[ L["Border Alpha"] = "Border Alpha"--]] 
---[[Translation missing --]]
---[[ L["Border Animation"] = "Border Animation"--]] 
---[[Translation missing --]]
---[[ L["Border Blend Mode"] = "Border Blend Mode"--]] 
+L["Border & Tint"] = "Граница и оттенок"
+L["Border Alpha"] = "Прозрачность границы"
+L["Border Animation"] = "Анимация границы"
+L["Border Blend Mode"] = "Режим смешивания границы"
 L["Border Color"] = "Цвет границы"
---[[Translation missing --]]
---[[ L["Border Color Source"] = "Border Color Source"--]] 
---[[Translation missing --]]
---[[ L["Border Gradient"] = "Border Gradient"--]] 
+L["Border Color Source"] = "Источник цвета границы"
+L["Border Gradient"] = "Градиент границы"
 L["Border Inset"] = "Отступ границы"
 L["Border Mode:"] = "Режим границы:"
---[[Translation missing --]]
---[[ L["Border Offset X"] = "Border Offset X"--]] 
---[[Translation missing --]]
---[[ L["Border Offset Y"] = "Border Offset Y"--]] 
+L["Border Offset X"] = "Смещение границы по X"
+L["Border Offset Y"] = "Смещение границы по Y"
 L["Border Opacity"] = "Непрозрачность границы"
 L["Border Scale"] = "Масштаб границы"
---[[Translation missing --]]
---[[ L["Border Shadow"] = "Border Shadow"--]] 
+L["Border Shadow"] = "Тень границы"
 L["Border Size"] = "Размер границы"
---[[Translation missing --]]
---[[ L["Border Style"] = "Border Style"--]] 
---[[Translation missing --]]
---[[ L["Border Texture"] = "Border Texture"--]] 
+L["Border Style"] = "Стиль границы"
+L["Border Texture"] = "Текстура границы"
 L["Border Thickness"] = "Толщина границы"
 L["Boss Debuffs"] = "Дебаффы боссов"
 L["Boss Debuffs (Private Auras) are special debuffs that Blizzard hides from addons."] = "Дебаффы боссов (Скрытые ауры) - это особые эффекты, которые Blizzard скрывает от аддонов."
---[[Translation missing --]]
---[[ L["Boss Debuffs only trigger"] = "Boss Debuffs only trigger"--]] 
---[[Translation missing --]]
---[[ L["Boss NPCs"] = "Boss NPCs"--]] 
---[[Translation missing --]]
---[[ L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."] = "Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."--]] 
---[[Translation missing --]]
---[[ L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."] = "Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."--]] 
+L["Boss Debuffs only trigger"] = "Триггер только для дебаффов боссов"
+L["Boss NPCs"] = "НПС-боссы"
+L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."] = "Дебаффы боссов, ролей и приоритетные дебаффы уже сортируются в начало ряда. Это также увеличивает их размер и помечает их, чтобы они легко считывались с первого взгляда без необходимости отдельного размещения."
+L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."] = "Дебаффы боссов, ролей и приоритетные дебаффы остаются видимыми, даже если их длительность превышает установленный порог."
 L["Both"] = "Оба"
---[[Translation missing --]]
---[[ L[ [=[Both %s and %s are set to show nicknames on your frames.
+L[ [=[Both %s and %s are set to show nicknames on your frames.
 
-Which one should decide the names shown here?]=] ] = [=[Both %s and %s are set to show nicknames on your frames.
+Which one should decide the names shown here?]=] ] = [=[В настройках ваших фреймов для %s и %s задано отображение никнеймов.
 
-Which one should decide the names shown here?]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Both %s and %s are set to show nicknames on your frames.
+Какой из этих вариантов должен определять отображаемые здесь имена?]=]
+L[ [=[Both %s and %s are set to show nicknames on your frames.
 
-Which one should decide the names shown here?]=] ] = [=[Both %s and %s are set to show nicknames on your frames.
+Which one should decide the names shown here?]=] ] = [=[В настройках ваших фреймов для %s и %s задано отображение никнеймов.
 
-Which one should decide the names shown here?]=]--]] 
+Какой из этих вариантов должен определять отображаемые здесь имена?]=]
 L["Bottom"] = "Внизу"
---[[Translation missing --]]
---[[ L["Bottom Center"] = "Bottom Center"--]] 
+L["Bottom Center"] = "Снизу по центру"
 L["Bottom Edge"] = "Нижний край"
 L["Bottom Left"] = "Внизу слева"
 L["Bottom Right"] = "Внизу справа"
 L["Bottom to Top"] = "Снизу вверх"
 L["Bounce"] = "Отскок"
 L["Bound: %s"] = "Назначено: %s"
---[[Translation missing --]]
---[[ L["Brackets  [name]"] = "Brackets  [name]"--]] 
+L["Brackets  [name]"] = "Квадратные скобки  [name]"
 L["Branch"] = "Ветка"
 L["Branching Rules"] = "Условия ветвления"
---[[Translation missing --]]
---[[ L["Buff Bar"] = "Buff Bar"--]] 
+L["Buff Bar"] = "Полоса баффов"
 L["BUFF BLACKLIST"] = "СПИСОК ИГНОРИРУЕМЫХ БАФФОВ"
---[[Translation missing --]]
---[[ L["Buff Dropped"] = "Buff Dropped"--]] 
+L["Buff Dropped"] = "Бафф спал"
 L["Buff Filters"] = "Фильтр баффов"
 L["Buff Icon"] = "Иконка баффа"
 L["Buff Icons"] = "Иконки баффов"
@@ -707,34 +661,23 @@ L["Buffs"] = "Баффы"
 L["Buffs are disabled. Aura Designer is managing your auras."] = "Баффы отключены. Управление аурами передано в конструктор аур."
 L["Buffs flagged by Blizzard to show up on raid frames."] = "Баффы, отмеченные Blizzard для отображения на рейдовых фреймах."
 L["Buffs flagged to show on raid frames during combat, such as self-cast HoTs."] = "Баффы, отображаемые на рейдовых фреймах в бою (например, ваши HoT-эффекты)."
---[[Translation missing --]]
---[[ L["Buffs from your own class, and only when you cast them."] = "Buffs from your own class, and only when you cast them."--]] 
---[[Translation missing --]]
---[[ L["Buffs kept alongside Aura Designer."] = "Buffs kept alongside Aura Designer."--]] 
---[[Translation missing --]]
---[[ L["Buffs that belong to none of the filters above."] = "Buffs that belong to none of the filters above."--]] 
+L["Buffs from your own class, and only when you cast them."] = "Баффы вашего собственного класса, и только когда их применяете вы сами."
+L["Buffs kept alongside Aura Designer."] = "Баффы, сохраненные вместе с Конструктором аур."
+L["Buffs that belong to none of the filters above."] = "Баффы, не подошедшие ни под один из фильтра выше."
 L["Buffs that can be right-click cancelled."] = "Баффы, которые можно отменить нажатием ПКМ."
 L["Buffs that cannot be cancelled by the player."] = "Баффы, которые игрок не может отменить."
 L["Buffs to Check (Manual Mode)"] = "Проверка баффов (ручной режим)"
---[[Translation missing --]]
---[[ L["Buffs turned off — Aura Designer is replacing them."] = "Buffs turned off — Aura Designer is replacing them."--]] 
---[[Translation missing --]]
---[[ L["Buffs:"] = "Buffs:"--]] 
---[[Translation missing --]]
---[[ L["Bug Fixes"] = "Bug Fixes"--]] 
---[[Translation missing --]]
---[[ L["Build and edit your buff filters in the Filter Designer."] = "Build and edit your buff filters in the Filter Designer."--]] 
+L["Buffs turned off — Aura Designer is replacing them."] = "Баффы отключены - Конструктор аур заменяет их."
+L["Buffs:"] = "Баффы:"
+L["Bug Fixes"] = "Исправления ошибок"
+L["Build and edit your buff filters in the Filter Designer."] = "Создавайте и редактируйте фильтры баффов в Конструкторе фильтров."
 L["Building: "] = "Сборка: "
---[[Translation missing --]]
---[[ L["Built-In Filters"] = "Built-In Filters"--]] 
---[[Translation missing --]]
---[[ L["Built-in filters are curated"] = "Built-in filters are curated"--]] 
---[[Translation missing --]]
---[[ L["Built-in filters can't be renamed or deleted."] = "Built-in filters can't be renamed or deleted."--]] 
+L["Built-In Filters"] = "Встроенные фильтры"
+L["Built-in filters are curated"] = "Встроенные фильтры модерируются"
+L["Built-in filters can't be renamed or deleted."] = "Встроенные фильтры нельзя переименовать или удалить."
 L["Built-in Wizards"] = "Встроенные помощники"
 L["By Health %"] = "По % здоровья"
---[[Translation missing --]]
---[[ L["By Power Type"] = "By Power Type"--]] 
+L["By Power Type"] = "По типу ресурса"
 L["Cancel"] = "Отмена"
 L["Cancel Fade on Dispellable Debuff"] = "Отменять 'Уход в тень' при дебаффе, который можно снять"
 L["Cancelable"] = "Можно отменить"

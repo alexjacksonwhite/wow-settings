@@ -178,7 +178,7 @@ function FlatRaidFrames:BuildSortedNameList()
     local numMembers = GetNumGroupMembers()
     if numMembers == 0 then
 
-        return UnitName("player") or ""
+        return DF:GetPartyHeaderName("player") or ""
     end
     
 
@@ -334,8 +334,11 @@ function FlatRaidFrames:BuildSortedNameList()
             
             local isPlayer = DF.UnitIsUnit(unit, "player")
             
+
+
+
             local entry = {
-                name = name,
+                name = isPlayer and fullName or name,
                 fullName = fullName,
                 role = role,
                 sortRole = sortRole,

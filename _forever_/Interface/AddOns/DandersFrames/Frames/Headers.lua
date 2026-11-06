@@ -4306,39 +4306,55 @@ function DF:BuildRaidGroupNameList(groupIndex, selfPosition)
 end
 
 
+
+
+
+
+
+
+function DF:GetPartyHeaderName(unit)
+    local name, second = UnitName(unit)
+    if issecretvalue(name) or issecretvalue(second) or not name or name == UNKNOWNOBJECT then
+        return nil
+    end
+    if second and second ~= "" then
+        return name .. "-" .. second
+    end
+    return name
+end
+
+
 function DF:BuildPartyNameList(selfPosition)
 
     local members = {}
-    local playerName = UnitName("player")
-    
-
-    table.insert(members, {
-        unit = "player",
-        name = playerName,
-        isPlayer = true
-    })
-    
 
 
 
     local complete = true
+
+    local playerName = DF:GetPartyHeaderName("player")
+    if playerName then
+        table.insert(members, {
+            unit = "player",
+            name = playerName,
+            isPlayer = true
+        })
+    else
+        complete = false
+    end
+
     for i = 1, 4 do
         local unit = "party" .. i
         if UnitExists(unit) then
-            local name, realm = UnitName(unit)
-
-            if issecretvalue(name) or issecretvalue(realm) or not name or name == UNKNOWNOBJECT then
-                complete = false
-            else
-                local fullName = name
-                if realm and realm ~= "" then
-                    fullName = name .. "-" .. realm
-                end
+            local fullName = DF:GetPartyHeaderName(unit)
+            if fullName then
                 table.insert(members, {
                     unit = unit,
                     name = fullName,
                     isPlayer = false
                 })
+            else
+                complete = false
             end
         end
     end

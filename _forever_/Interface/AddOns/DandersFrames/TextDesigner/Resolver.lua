@@ -24,6 +24,28 @@ end
 
 
 
+
+
+
+
+local function applyNameFormat(name, elem, source)
+    if not DF.IS_FOREVER or not source.GetNameParts then return name end
+    local fmt = elem.nameFormat or "FULL"
+    if fmt == "FIRST" then return name end
+    local first, surname = source:GetNameParts()
+    if getMS().IsSecret(first) or getMS().IsSecret(surname) then return name end
+    if not surname or surname == "" or first ~= name then return name end
+    if fmt == "FULL" then
+        return first .. " " .. surname
+    elseif fmt == "FIRST_INITIAL" then
+        return first .. " " .. DF:UTF8Sub(surname, 1, 1)
+    elseif fmt == "INITIALS" then
+        return DF:UTF8Sub(first, 1, 1) .. " " .. DF:UTF8Sub(surname, 1, 1)
+    end
+    return name
+end
+
+
 local function applyNameTrunc(name, elem)
     local maxLen = elem.nameLength or 30
 
@@ -114,7 +136,7 @@ RESOLVERS.name = function(elem, source)
 
     if getMS().IsSecret(n) then return getMS().SafeText(n) end
     if n == "" then return "" end
-    return applyNameTrunc(getMS().SafeText(n), elem)
+    return applyNameTrunc(applyNameFormat(getMS().SafeText(n), elem, source), elem)
 end
 
 RESOLVERS.class = function(elem, source)
@@ -387,6 +409,7 @@ RESOLVERS.group = function(elem, source)
             itemElem.aggroText3   = item.aggroText3
             itemElem.rangeInText  = item.rangeInText
             itemElem.rangeOutText = item.rangeOutText
+            itemElem.nameFormat   = item.nameFormat
             itemElem.nameLength   = item.nameLength
             itemElem.truncateMode = item.truncateMode
             itemElem.groupFormat  = item.groupFormat

@@ -4,10 +4,10 @@ RarityDB = {
 ["Anakin Whitehorse"] = "Default",
 ["Brenda Whitehorse"] = "Default",
 ["Flexican Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
+["Danedrad Whitehorse"] = "Default",
 ["Bankk Whitehorse"] = "Default",
 ["Bank Whitehorse"] = "Default",
-["Danedrad Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 },
 ["profiles"] = {
