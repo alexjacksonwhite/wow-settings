@@ -1,20 +1,20 @@
 
 SYNDICATOR_CONFIG = {
-["debug"] = false,
-["show_guild_banks_in_tooltips"] = true,
+["show_tooltips_on_shift"] = false,
 ["show_inventory_tooltips"] = true,
-["auction_value_source"] = "none",
-["show_equipped_items_in_tooltips"] = true,
-["show_currency_tooltips"] = true,
-["show_character_race_icons"] = true,
+["show_guild_banks_in_tooltips"] = true,
 ["show_total_line_after_characters"] = false,
+["show_equipped_items_in_tooltips"] = true,
+["tooltips_connected_realms_only_2"] = true,
+["show_character_race_icons"] = true,
+["auction_value_source"] = "none",
 ["show_blank_line_before_inventory"] = false,
-["debug_timers"] = false,
 ["tooltips_sort_by_name"] = false,
+["debug_timers"] = false,
 ["tooltips_faction_only"] = false,
 ["tooltips_character_limit"] = 4,
-["tooltips_connected_realms_only_2"] = true,
-["show_tooltips_on_shift"] = false,
+["show_currency_tooltips"] = true,
+["debug"] = false,
 ["no_auction_value_source"] = false,
 }
 SYNDICATOR_DATA = {
@@ -1243,6 +1243,7 @@ SYNDICATOR_DATA = {
 },
 ["bankTabs"] = {
 {
+["name"] = "Tab 1",
 ["slots"] = {
 {
 ["itemCount"] = 1,
@@ -1440,7 +1441,6 @@ SYNDICATOR_DATA = {
 },
 },
 ["depositFlags"] = 0,
-["name"] = "Tab 1",
 ["iconTexture"] = 134400,
 },
 },
@@ -2602,6 +2602,12 @@ SYNDICATOR_DATA = {
 ["containerInfo"] = {
 ["bags"] = {
 {
+["itemCount"] = 1,
+["itemID"] = 805,
+["isBound"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:805::::::::2:1491:::::::::|h[Small Red Pouch]|h|r",
+["iconTexture"] = 133638,
 },
 {
 },
@@ -2637,7 +2643,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["hasLoot"] = false,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:6948::::::::1:1491::75:::::::|h[Hearthstone]|h|r",
+["itemLink"] = "|cnIQ1:|Hitem:6948::::::::2:1491::75:::::::|h[Hearthstone]|h|r",
 ["iconTexture"] = 134414,
 },
 {
@@ -2646,17 +2652,26 @@ SYNDICATOR_DATA = {
 ["isBound"] = false,
 ["hasLoot"] = false,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:117::::::::1:1491:::::::::|h[Tough Jerky]|h|r",
+["itemLink"] = "|cnIQ1:|Hitem:117::::::::2:1491:::::::::|h[Tough Jerky]|h|r",
 ["iconTexture"] = 133972,
 },
 {
-["itemCount"] = 4,
-["itemID"] = 277653,
+["itemCount"] = 10,
+["itemID"] = 11583,
 ["isBound"] = true,
 ["hasLoot"] = false,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:277653::::::::1:1491:::::::::|h[Abandoned Training Weapon]|h|r",
-["iconTexture"] = 132410,
+["itemLink"] = "|cnIQ1:|Hitem:11583::::::::2:1491:::::::::|h[Cactus Apple]|h|r",
+["iconTexture"] = 133975,
+},
+{
+["itemCount"] = 1,
+["itemID"] = 7005,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:7005::::::::2:1491::14:::::::|h[Skinning Knife]|h|r",
+["iconTexture"] = 135637,
 },
 {
 ["itemCount"] = 1,
@@ -2664,7 +2679,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = false,
 ["hasLoot"] = false,
 ["quality"] = 0,
-["itemLink"] = "|cnIQ0:|Hitem:7098::::::::1:1491:::::::::|h[Splintered Tusk]|h|r",
+["itemLink"] = "|cnIQ0:|Hitem:7098::::::::2:1491:::::::::|h[Splintered Tusk]|h|r",
 ["iconTexture"] = 133722,
 },
 {
@@ -2673,10 +2688,53 @@ SYNDICATOR_DATA = {
 ["isBound"] = false,
 ["hasLoot"] = false,
 ["quality"] = 0,
-["itemLink"] = "|cnIQ0:|Hitem:4865::::::::1:1491:::::::::|h[Ruined Pelt]|h|r",
+["itemLink"] = "|cnIQ0:|Hitem:4865::::::::2:1491:::::::::|h[Ruined Pelt]|h|r",
 ["iconTexture"] = 134371,
 },
 {
+["itemCount"] = 3,
+["itemID"] = 2934,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2934::::::::2:1491:::::::::|h[Ruined Leather Scraps]|h|r",
+["iconTexture"] = 134360,
+},
+{
+["itemCount"] = 3,
+["itemID"] = 4862,
+["isBound"] = true,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:4862::::::::2:1491:::::::::|h[Scorpid Worker Tail]|h|r",
+["iconTexture"] = 132274,
+},
+{
+["itemCount"] = 1,
+["itemID"] = 4867,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:4867::::::::2:1491:::::::::|h[Broken Scorpid Leg]|h|r",
+["iconTexture"] = 134321,
+},
+{
+["itemCount"] = 2,
+["itemID"] = 7099,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:7099::::::::2:1491:::::::::|h[Severed Pincer]|h|r",
+["iconTexture"] = 133708,
+},
+{
+["itemCount"] = 1,
+["itemID"] = 7100,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:7100::::::::2:1491:::::::::|h[Sticky Ichor]|h|r",
+["iconTexture"] = 134437,
 },
 {
 },
@@ -2696,6 +2754,8 @@ SYNDICATOR_DATA = {
 },
 {
 },
+},
+{
 {
 },
 {
@@ -2706,8 +2766,8 @@ SYNDICATOR_DATA = {
 },
 {
 },
-},
 {
+},
 },
 {
 },
@@ -2737,7 +2797,7 @@ SYNDICATOR_DATA = {
 },
 },
 },
-["money"] = 0,
+["money"] = 20,
 ["mail"] = {
 },
 ["void"] = {
@@ -2767,23 +2827,29 @@ SYNDICATOR_DATA = {
 },
 {
 ["itemCount"] = 1,
-["itemID"] = 139,
+["itemID"] = 1378,
 ["isBound"] = false,
 ["quality"] = 0,
-["itemLink"] = "|cnIQ0:|Hitem:139::::::::1:1491::75:::::::|h[Brawler's Pants]|h|r",
-["iconTexture"] = 134582,
+["itemLink"] = "|cnIQ0:|Hitem:1378::::::::2:1491:::::::::|h[Frayed Pants]|h|r",
+["iconTexture"] = 134589,
 },
 {
 ["itemCount"] = 1,
-["itemID"] = 140,
+["itemID"] = 2650,
 ["isBound"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:2650::::::::1:1491:::::::::|h[Flimsy Chain Boots]|h|r",
+["iconTexture"] = 132535,
+},
+{
+},
+{
+["itemCount"] = 1,
+["itemID"] = 4914,
+["isBound"] = true,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:140::::::::1:1491::75:::::::|h[Brawler's Boots]|h|r",
-["iconTexture"] = 132538,
-},
-{
-},
-{
+["itemLink"] = "|cnIQ1:|Hitem:4914::::::::2:1491::11:::::::|h[Battleworn Leather Gloves]|h|r",
+["iconTexture"] = 132939,
 },
 {
 },
@@ -2929,28 +2995,28 @@ SYNDICATOR_SUMMARIES = {
 },
 },
 ["Vince Whitehorse"] = {
-["item:12282"] = {
+["item:11583"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 10,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:4867"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2650"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
 ["equipped"] = 1,
-["bank"] = 0,
-},
-["item:277653"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 4,
-["equipped"] = 0,
-["bank"] = 0,
-},
-["item:117"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 4,
-["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:7098"] = {
@@ -2969,7 +3035,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:140"] = {
+["item:12282"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -2985,7 +3051,71 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:139"] = {
+["item:2934"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 2,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:4914"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:1378"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:117"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 5,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:4865"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:7005"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:7099"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:4862"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:805"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -3741,12 +3871,12 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:11982"] = {
+["item:270005"] = {
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1,
 ["void"] = 0,
 ["auctions"] = 0,
-["equipped"] = 1,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:6117"] = {
@@ -3765,12 +3895,12 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 4,
 },
-["item:270005"] = {
+["item:7606"] = {
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 0,
 ["void"] = 0,
 ["auctions"] = 0,
-["equipped"] = 0,
+["equipped"] = 1,
 ["bank"] = 0,
 },
 ["item:6290"] = {
@@ -3805,7 +3935,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:7606"] = {
+["item:11982"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,

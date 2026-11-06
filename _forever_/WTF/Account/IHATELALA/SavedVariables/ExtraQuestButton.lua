@@ -3,31 +3,31 @@ ExtraQuestButtonDB3 = {
 ["profiles"] = {
 ["Modern"] = {
 ["artworkAlpha"] = 1,
-["scale"] = 1,
+["noCooldownText"] = false,
 ["trackingOnly"] = false,
 ["position"] = {
 ["y"] = 0,
 ["x"] = 0,
 ["point"] = "CENTER",
 },
-["noCooldownText"] = false,
+["artworkStyle"] = "Default",
 ["zoneOnly"] = false,
 ["distanceYd"] = 1000,
-["artworkStyle"] = "Default",
+["scale"] = 1,
 },
 ["global"] = {
 ["artworkAlpha"] = 1,
-["artworkStyle"] = "Default",
+["scale"] = 1,
 ["trackingOnly"] = false,
 ["position"] = {
 ["y"] = -149.9997711181641,
 ["x"] = -159.1663818359375,
 ["point"] = "CENTER",
 },
-["scale"] = 1,
+["noCooldownText"] = false,
 ["zoneOnly"] = false,
 ["distanceYd"] = 1000,
-["noCooldownText"] = false,
+["artworkStyle"] = "Default",
 },
 },
 }

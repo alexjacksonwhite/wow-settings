@@ -12,10 +12,10 @@ LFGForeverDB = {
 ["inviteAutoWhisper"] = true,
 ["filters"] = {
 ["playstyles"] = {
-["Learning"] = true,
 ["FunRelaxed"] = true,
-["FunSerious"] = true,
 ["Expert"] = true,
+["FunSerious"] = true,
+["Learning"] = true,
 },
 ["playerRoles"] = {
 ["tank"] = true,
