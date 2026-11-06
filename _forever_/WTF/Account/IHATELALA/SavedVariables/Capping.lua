@@ -4,8 +4,9 @@ CappingSettings = {
 ["Anakin Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
 ["Bankk Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
 ["Bank Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Vince Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

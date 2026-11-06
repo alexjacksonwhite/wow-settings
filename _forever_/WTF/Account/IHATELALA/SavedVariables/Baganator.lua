@@ -10,11 +10,15 @@ BAGANATOR_CONFIG = {
 ["currencies_tracked"] = {
 ["Bank Whitehorse-PvE"] = {
 },
-["Bankk Whitehorse-PvP"] = {
-},
 ["Anakin Whitehorse-PvP"] = {
 },
 ["Brenda Whitehorse-PvE"] = {
+},
+["Bankk Whitehorse-PvP"] = {
+},
+["Danedrad Whitehorse-PvP"] = {
+},
+["Vince Whitehorse-PvP"] = {
 },
 },
 ["sort_ignore_slots_count_2"] = {
@@ -193,10 +197,10 @@ BAGANATOR_CONFIG = {
 ["character_bank_view_width"] = 14,
 ["icon_text_font_size"] = 14,
 ["bag_icon_size"] = 37,
-["setting_anchors"] = false,
+["sort_ignore_slots_count_2"] = 0,
 ["disabled_skins"] = {
 },
-["sort_ignore_slots_count_2"] = 0,
+["bag_view_width"] = 12,
 ["sort_ignore_bank_slots_count"] = 0,
 ["upgrade_plugin_ignored"] = {
 },
@@ -245,7 +249,7 @@ BAGANATOR_CONFIG = {
 ["category_section_toggled"] = {
 },
 ["show_sort_button_2"] = true,
-["bag_view_width"] = 12,
+["setting_anchors"] = false,
 ["bag_view_type"] = "category",
 ["currency_panel_position"] = {
 "RIGHT",

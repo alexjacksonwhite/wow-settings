@@ -8,7 +8,7 @@ LFGForeverDB = {
 ["markFriends"] = true,
 ["whisperLogSize"] = 200,
 ["playerSortOrder"] = "newest",
-["showMinimapButton"] = true,
+["showMinimapButton"] = false,
 ["inviteAutoWhisper"] = true,
 ["filters"] = {
 ["playstyles"] = {
@@ -49,7 +49,7 @@ LFGForeverDB = {
 ["hasTank"] = false,
 ["hasHealer"] = false,
 ["healerAvailable"] = false,
-["damageAvailable"] = false,
+["damageAvailable"] = true,
 },
 ["languages"] = {
 ["enUS"] = true,

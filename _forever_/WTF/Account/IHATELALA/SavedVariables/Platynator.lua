@@ -193,6 +193,52 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
+[1491] = {
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
 [1488] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
@@ -1239,6 +1285,20 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1486] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1491] = {
 ["debuffs"] = {
 ["include"] = {
 },

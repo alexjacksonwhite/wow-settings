@@ -147,7 +147,53 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1484] = {
+[1485] = {
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1491] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -239,45 +285,45 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1485] = {
-["debuffs"] = {
+[1484] = {
+["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["auras"] = {
 },
 },
-["buffs"] = {
+["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
@@ -423,6 +469,20 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1484] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1491] = {
 ["buffs"] = {
 ["include"] = {
 },

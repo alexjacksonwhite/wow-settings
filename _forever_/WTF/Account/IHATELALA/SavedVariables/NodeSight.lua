@@ -8,26 +8,34 @@ NodeSightDB = {
 ["learned"] = {
 ["silverleaf"] = {
 ["seen"] = {
-[765] = 17,
+[765] = 18,
 },
-["most"] = 17,
+["most"] = 18,
 ["icon"] = 134190,
 ["kind"] = "herbs",
 },
 ["earthroot"] = {
 ["seen"] = {
-[2449] = 3,
+[2449] = 4,
 },
-["most"] = 3,
+["most"] = 4,
 ["icon"] = 134187,
 ["kind"] = "herbs",
 },
 ["peacebloom"] = {
 ["seen"] = {
-[2447] = 20,
+[2447] = 23,
 },
-["most"] = 20,
+["most"] = 23,
 ["icon"] = 133939,
+["kind"] = "herbs",
+},
+["mageroyal"] = {
+["seen"] = {
+[785] = 3,
+},
+["most"] = 3,
+["icon"] = 133436,
 ["kind"] = "herbs",
 },
 },
@@ -265,14 +273,14 @@ NodeSightDB = {
 [14227] = "Hissperak",
 [100] = "Gruff Swiftbite",
 [5848] = "Malgin Barleybrew",
-[5864] = "Swinegart Spearhide",
+[14267] = "Emogg the Crusher",
 [11688] = "Cursed Centaur",
 [2931] = "Zaricotl",
 [5345] = "Diamond Head",
 [5347] = "Antilus the Soarer",
 [5349] = "Arash-ethis",
+[5864] = "Swinegart Spearhide",
 [4842] = "Earthcaller Halmgar",
-[14267] = "Emogg the Crusher",
 [14271] = "Ribchaser",
 [14275] = "Tamra Stormpike",
 [14279] = "Creepthess",

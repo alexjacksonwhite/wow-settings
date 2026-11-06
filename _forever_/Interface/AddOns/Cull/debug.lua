@@ -333,13 +333,19 @@ local TRACE_TEXTURE_METHODS = { "AddMaskTexture", "RemoveMaskTexture", "SetAtlas
 local traceBuffer = {}
 local traceHooked = {}
 
+local function TraceStack()
+    local stack = debugstack(3, TRACE_STACK_LINES, 0)
+    if issecretvalue(stack) then return SECRET end
+    return (stack:gsub("\n", " < "):gsub("Interface\\AddOns\\", ""))
+end
+
 local function TraceRecord(label, method, ...)
     local args = {}
     for i = 1, select("#", ...) do
         local value = select(i, ...)
         args[i] = (type(value) == "table" and (Call(value, "GetName") or Call(value, "GetObjectType"))) and Show(Call(value, "GetName") or Call(value, "GetObjectType")) or Show(value)
     end
-    local stack = debugstack(3, TRACE_STACK_LINES, 0):gsub("\n", " < "):gsub("Interface\\AddOns\\", "")
+    local stack = TraceStack()
     table.insert(traceBuffer, string.format("%.2f %s:%s(%s) %s", GetTime(), label, method, table.concat(args, ","), stack))
     if #traceBuffer > TRACE_LIMIT then table.remove(traceBuffer, 1) end
 end

@@ -1,10 +1,12 @@
 
 CappingSettings = {
 ["profileKeys"] = {
-["Bank Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
 ["Anakin Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Bank Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Vince Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

@@ -1,14 +1,15 @@
 
 RarityDB = {
 ["profileKeys"] = {
-["Anakin Whitehorse"] = "Default",
-["Neovim Bytheway"] = "Default",
-["Danedrad Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
 ["Bank Whitehorse"] = "Default",
+["Danedrad Whitehorse"] = "Default",
+["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
 ["Brenda Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Vince Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {
@@ -83,8 +84,8 @@ RarityDB = {
 },
 ["server"] = "CAMWOW US1 Realm 1 PvE",
 },
-["Player-6794-00A7C5BE"] = {
-["playerName"] = "Bank",
+["Player-6794-00B7B3EB"] = {
+["playerName"] = "Dane",
 ["statistics"] = {
 [1097] = 0,
 },
@@ -97,15 +98,22 @@ RarityDB = {
 },
 ["server"] = "CAMWOW US1 Realm 9 RP PvP",
 },
-["Player-6794-00B7B3EB"] = {
-["playerName"] = "Dane",
+["Player-6794-001347AC"] = {
+["playerName"] = "Neovim",
 ["statistics"] = {
 [1097] = 0,
 },
 ["server"] = "CAMWOW US1 Realm 1 PvE",
 },
-["Player-6794-001347AC"] = {
-["playerName"] = "Neovim",
+["Player-6927-0178D294"] = {
+["playerName"] = "Vince",
+["statistics"] = {
+[1097] = 0,
+},
+["server"] = "CAMWOW US1 Realm 9 RP PvP",
+},
+["Player-6794-0052D63C"] = {
+["playerName"] = "Brenda",
 ["statistics"] = {
 [1097] = 0,
 },
@@ -125,8 +133,8 @@ RarityDB = {
 },
 ["server"] = "CAMWOW US1 Realm 9 RP PvP",
 },
-["Player-6794-0052D63C"] = {
-["playerName"] = "Brenda",
+["Player-6794-00A7C5BE"] = {
+["playerName"] = "Bank",
 ["statistics"] = {
 [1097] = 0,
 },
@@ -135,6 +143,7 @@ RarityDB = {
 },
 ["minimap"] = {
 ["minimapPos"] = 243.7387150050393,
+["hide"] = true,
 },
 },
 },
