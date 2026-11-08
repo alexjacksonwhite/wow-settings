@@ -1,31 +1,55 @@
 
 HandyNotesDB = {
 ["profileKeys"] = {
-["Anakin Whitehorse"] = "Anakin Whitehorse",
 ["Bank Whitehorse"] = "Bank Whitehorse",
+["Neovim Whitehorse"] = "Neovim Whitehorse",
 ["Dane Whitehorse"] = "Dane Whitehorse",
+["Flexican Whitehorse"] = "Flexican Whitehorse",
+["Anakin Whitehorse"] = "Anakin Whitehorse",
+["Danedrad Whitehorse"] = "Danedrad Whitehorse",
+["Brenda Whitehorse"] = "Brenda Whitehorse",
 },
 ["profiles"] = {
-["Anakin Whitehorse"] = {
-},
 ["Bank Whitehorse"] = {
 },
+["Neovim Whitehorse"] = {
+},
 ["Dane Whitehorse"] = {
+},
+["Flexican Whitehorse"] = {
+},
+["Anakin Whitehorse"] = {
+},
+["Danedrad Whitehorse"] = {
+},
+["Brenda Whitehorse"] = {
 },
 },
 }
 HandyNotes_HandyNotesDB = {
 ["profileKeys"] = {
-["Anakin Whitehorse"] = "Anakin Whitehorse",
 ["Bank Whitehorse"] = "Bank Whitehorse",
+["Neovim Whitehorse"] = "Neovim Whitehorse",
 ["Dane Whitehorse"] = "Dane Whitehorse",
+["Flexican Whitehorse"] = "Flexican Whitehorse",
+["Anakin Whitehorse"] = "Anakin Whitehorse",
+["Danedrad Whitehorse"] = "Danedrad Whitehorse",
+["Brenda Whitehorse"] = "Brenda Whitehorse",
 },
 ["profiles"] = {
-["Anakin Whitehorse"] = {
-},
 ["Bank Whitehorse"] = {
 },
+["Neovim Whitehorse"] = {
+},
 ["Dane Whitehorse"] = {
+},
+["Flexican Whitehorse"] = {
+},
+["Anakin Whitehorse"] = {
+},
+["Danedrad Whitehorse"] = {
+},
+["Brenda Whitehorse"] = {
 },
 },
 }

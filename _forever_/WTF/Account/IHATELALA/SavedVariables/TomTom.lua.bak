@@ -2,7 +2,10 @@
 TomTomDB = {
 ["profileKeys"] = {
 ["Bank Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Danedrad Whitehorse"] = "Default",
 ["Anakin Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {
@@ -15,11 +18,6 @@ nil,
 0,
 },
 },
-["paste"] = {
-["button"] = {
-["showInCompartment"] = true,
-},
-},
 ["block"] = {
 ["position"] = {
 "TOPRIGHT",
@@ -29,21 +27,35 @@ nil,
 -278.3334350585938,
 },
 },
+["paste"] = {
+["button"] = {
+["showInCompartment"] = true,
+},
+},
 },
 },
 }
 TomTomWaypointsM = {
-["global"] = {
-["pinFlagsLive"] = true,
-},
 ["profileKeys"] = {
 ["Bank Whitehorse"] = "Bank Whitehorse",
+["Dane Whitehorse"] = "Dane Whitehorse",
+["Danedrad Whitehorse"] = "Danedrad Whitehorse",
 ["Anakin Whitehorse"] = "Anakin Whitehorse",
+["Brenda Whitehorse"] = "Brenda Whitehorse",
+},
+["global"] = {
+["pinFlagsLive"] = true,
 },
 ["profiles"] = {
 ["Bank Whitehorse"] = {
 },
+["Dane Whitehorse"] = {
+},
+["Danedrad Whitehorse"] = {
+},
 ["Anakin Whitehorse"] = {
+},
+["Brenda Whitehorse"] = {
 },
 },
 }

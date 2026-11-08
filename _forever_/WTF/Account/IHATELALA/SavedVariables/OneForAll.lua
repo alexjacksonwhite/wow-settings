@@ -3,51 +3,138 @@ OneForAllDB = {
 ["guildRecipes"] = {
 ["Cadia"] = {
 ["Brenda Whitehorse"] = {
-["Cooking"] = {
-[7751] = true,
-[1229737] = true,
-[2540] = true,
-[2795] = true,
-[8604] = true,
-[2538] = true,
-[1249957] = true,
-},
-["t"] = 1793918338,
-["First Aid"] = {
-[1230117] = true,
-[3275] = true,
-[1244431] = true,
-},
 ["own"] = true,
+["t"] = 1793981927,
 },
 },
 },
 ["recipeLearn"] = {
 },
-["craftList"] = {
+["recipeHits"] = {
 },
-["talentPresets"] = {
-[2] = {
-{
-["entries"] = {
+["welcomeSeen"] = "6.0.0",
+["window"] = {
+["top"] = 945.3125,
+["left"] = 546.875,
 },
-["ranks"] = {
-},
-},
-{
-["entries"] = {
-},
-["ranks"] = {
-},
-},
-},
-},
-["dungeonMapKey"] = true,
 ["collapsedSets"] = {
 },
-["campingExpanded"] = {
+["qol"] = {
+["sparkleOrig"] = {
+["outlineModeShowLootEffectWhenDisabled"] = "1",
+["OutlineEngineMode"] = "0",
+["RAIDOutlineEngineMode"] = "0",
+["graphicsOutlineMode"] = "0",
+["raidGraphicsOutlineMode"] = "0",
+},
+["moveWindows"] = true,
+["recipeTip"] = true,
+["windowPos"] = {
+["AddonList"] = {
+624,
+1044,
+},
+["MerchantFrame"] = {
+19,
+1082,
+},
+["ProfessionsFrame"] = {
+54,
+1078,
+},
+["ClassTrainerFrame"] = {
+433,
+1003,
+},
+["WorldMapFrame"] = {
+16,
+1084,
+},
+["CommunitiesFrame"] = {
+16,
+1084,
+},
+["GameMenuFrame"] = {
+937,
+837,
+},
+["SettingsPanel"] = {
+605,
+1084,
+},
+["ItemTextFrame"] = {
+16,
+1084,
+},
+["PlayerSpellsFrame"] = {
+16,
+1085,
+},
+["GossipFrame"] = {
+22,
+1068,
+},
+["LootFrame"] = {
+589,
+646,
+},
+["QuestFrame"] = {
+0,
+1044,
+},
+["CollectionsJournal"] = {
+16,
+1084,
+},
+["AuctionHouseFrame"] = {
+36,
+1087,
+},
+["CharacterFrame"] = {
+81,
+1067,
+},
+},
+["lmFlight"] = true,
+["mapFog"] = false,
+["cameraOrig"] = "2",
+["windowScale"] = {
+},
+["thanksBuff"] = false,
+["cameraZoom"] = true,
+["mmCollect"] = true,
+["lmDungeons"] = true,
+["copyChat"] = true,
+["buffReminders"] = {
+},
+["spellbookTrainer"] = true,
+["durability"] = true,
+["mapLandmarks"] = true,
+["lootFeedQuality"] = 0,
+["socialMigrated"] = true,
+["questSparkles"] = true,
+["lowRankKeep"] = {
+},
+["lmTransport"] = true,
+["mmHide"] = false,
+["lootFeedMoney"] = true,
+["bagsNever"] = {
+},
+["bossDrops"] = true,
+["quickLoot"] = true,
+["lowRank"] = true,
+["questXP"] = true,
+["duelOn"] = false,
+["unitTarget"] = true,
+["lootFeed"] = true,
+["mapBooks"] = true,
+["classColors"] = true,
+["bagSlots"] = true,
+["bagsFull"] = true,
 },
 ["trainerCosts"] = {
+["WARRIOR"] = {
+},
 ["PALADIN"] = {
 ["#20163"] = {
 ["c"] = 6100,
@@ -316,41 +403,41 @@ OneForAllDB = {
 ["c"] = 12000,
 ["l"] = 36,
 },
-["Polearms|0"] = {
-["c"] = 10000,
-["l"] = 20,
+["#25916"] = {
+["c"] = 29000,
+["l"] = 60,
 },
-["#20421"] = {
-["c"] = 16000,
-["l"] = 42,
+["Greater Blessing of Kings|0"] = {
+["c"] = 29000,
+["l"] = 60,
 },
 ["#1311649"] = {
 ["c"] = 300,
 ["l"] = 10,
 },
-["Blessing of Kings|0"] = {
-["c"] = 3100,
-["l"] = 20,
+["#19900"] = {
+["c"] = 29000,
+["l"] = 60,
 },
 ["Holy Light|0"] = {
 ["c"] = 25000,
 ["l"] = 54,
 },
-["#10299"] = {
-["c"] = 12000,
-["l"] = 36,
+["#19854"] = {
+["c"] = 25000,
+["l"] = 54,
 },
-["#19876"] = {
-["c"] = 8000,
-["l"] = 28,
+["Greater Blessing of Might|0"] = {
+["c"] = 29000,
+["l"] = 60,
 },
 ["Hammer of Justice|0"] = {
 ["c"] = 25000,
 ["l"] = 54,
 },
-["#642"] = {
-["c"] = 11000,
-["l"] = 34,
+["#20292"] = {
+["c"] = 23000,
+["l"] = 50,
 },
 ["#879"] = {
 ["c"] = 3100,
@@ -399,21 +486,21 @@ OneForAllDB = {
 ["c"] = 6100,
 ["l"] = 26,
 },
-["#19746"] = {
-["c"] = 3400,
-["l"] = 22,
+["#19898"] = {
+["c"] = 26000,
+["l"] = 56,
 },
-["#20924"] = {
-["c"] = 29000,
-["l"] = 60,
+["#20290"] = {
+["c"] = 11000,
+["l"] = 34,
 },
 ["#19891"] = {
 ["c"] = 12000,
 ["l"] = 36,
 },
-["#20357"] = {
-["c"] = 27000,
-["l"] = 58,
+["#20356"] = {
+["c"] = 22000,
+["l"] = 48,
 },
 ["#20217"] = {
 ["c"] = 3100,
@@ -423,9 +510,9 @@ OneForAllDB = {
 ["c"] = 29000,
 ["l"] = 60,
 },
-["#10301"] = {
-["c"] = 26000,
-["l"] = 56,
+["#10313"] = {
+["c"] = 24000,
+["l"] = 52,
 },
 ["#2800"] = {
 ["c"] = 9000,
@@ -451,13 +538,13 @@ OneForAllDB = {
 ["c"] = 6100,
 ["l"] = 26,
 },
-["Seal of Justice|0"] = {
-["c"] = 3400,
-["l"] = 22,
+["#20166"] = {
+["c"] = 13000,
+["l"] = 38,
 },
-["Redemption|0"] = {
-["c"] = 29000,
-["l"] = 60,
+["#750"] = {
+["c"] = 15000,
+["l"] = 40,
 },
 ["#25918"] = {
 ["c"] = 29000,
@@ -467,9 +554,9 @@ OneForAllDB = {
 ["c"] = 15000,
 ["l"] = 40,
 },
-["#20288"] = {
-["c"] = 1600,
-["l"] = 18,
+["#19942"] = {
+["c"] = 23000,
+["l"] = 50,
 },
 ["Blessing of Sacrifice|0"] = {
 ["c"] = 25000,
@@ -511,13 +598,13 @@ OneForAllDB = {
 ["c"] = 300,
 ["l"] = 10,
 },
-["#19895"] = {
-["c"] = 15000,
-["l"] = 40,
+["#1020"] = {
+["c"] = 23000,
+["l"] = 50,
 },
-["#19835"] = {
-["c"] = 3400,
-["l"] = 22,
+["#10292"] = {
+["c"] = 23000,
+["l"] = 50,
 },
 ["#10312"] = {
 ["c"] = 17000,
@@ -531,25 +618,25 @@ OneForAllDB = {
 ["c"] = 21000,
 ["l"] = 46,
 },
-["#10326"] = {
-["c"] = 24000,
-["l"] = 52,
+["#20928"] = {
+["c"] = 23000,
+["l"] = 50,
 },
-["#1311656"] = {
-["c"] = 1600,
-["l"] = 18,
+["Seal of Command|0"] = {
+["c"] = 29000,
+["l"] = 60,
 },
 ["#20729"] = {
 ["c"] = 25000,
 ["l"] = 54,
 },
-["Divine Intervention|0"] = {
-["c"] = 9000,
-["l"] = 30,
+["#20287"] = {
+["c"] = 300,
+["l"] = 10,
 },
-["#20928"] = {
-["c"] = 23000,
-["l"] = 50,
+["#10326"] = {
+["c"] = 24000,
+["l"] = 52,
 },
 ["#202"] = {
 ["c"] = 1000,
@@ -558,49 +645,49 @@ OneForAllDB = {
 ["c"] = 24000,
 ["l"] = 52,
 },
-["Seal of Command|0"] = {
-["c"] = 29000,
-["l"] = 60,
-},
-["#10322"] = {
-["c"] = 4800,
-["l"] = 24,
-},
-["#20287"] = {
-["c"] = 300,
-["l"] = 10,
-},
-["#19752"] = {
-["c"] = 9000,
-["l"] = 30,
+["#19896"] = {
+["c"] = 24000,
+["l"] = 52,
 },
 ["#1026"] = {
 ["c"] = 3400,
 ["l"] = 22,
 },
+["Divine Intervention|0"] = {
+["c"] = 9000,
+["l"] = 30,
+},
+["#19752"] = {
+["c"] = 9000,
+["l"] = 30,
+},
+["#10322"] = {
+["c"] = 4800,
+["l"] = 24,
+},
 ["#19837"] = {
 ["c"] = 16000,
 ["l"] = 42,
 },
-["#20291"] = {
-["c"] = 16000,
-["l"] = 42,
+["#643"] = {
+["c"] = 3100,
+["l"] = 20,
 },
-["#20922"] = {
-["c"] = 15000,
-["l"] = 40,
+["#1866"] = {
+["c"] = 3100,
+["l"] = 20,
 },
-["#10300"] = {
-["c"] = 21000,
-["l"] = 46,
-},
-["#20164"] = {
-["c"] = 3400,
-["l"] = 22,
+["#1044"] = {
+["c"] = 1600,
+["l"] = 18,
 },
 ["#10332"] = {
 ["c"] = 24000,
 ["l"] = 52,
+},
+["#20923"] = {
+["c"] = 23000,
+["l"] = 50,
 },
 ["#24274"] = {
 ["c"] = 24000,
@@ -626,31 +713,19 @@ OneForAllDB = {
 ["c"] = 3100,
 ["l"] = 20,
 },
-["#20293"] = {
-["c"] = 27000,
-["l"] = 58,
-},
-["Blessing of Protection|0"] = {
-["c"] = 13000,
-["l"] = 38,
-},
 ["Concentration Aura|0"] = {
 ["c"] = 3400,
 ["l"] = 22,
 },
-["Shadow Resistance Aura|0"] = {
+["#25782"] = {
 ["c"] = 24000,
 ["l"] = 52,
 },
-["#10291"] = {
-["c"] = 9000,
-["l"] = 30,
+["#20293"] = {
+["c"] = 27000,
+["l"] = 58,
 },
-["#6940"] = {
-["c"] = 21000,
-["l"] = 46,
-},
-["#3472"] = {
+["#5627"] = {
 ["c"] = 13000,
 ["l"] = 38,
 },
@@ -658,33 +733,45 @@ OneForAllDB = {
 ["c"] = 17000,
 ["l"] = 44,
 },
-["#5627"] = {
+["#3472"] = {
 ["c"] = 13000,
 ["l"] = 38,
 },
-["#25782"] = {
+["#6940"] = {
+["c"] = 21000,
+["l"] = 46,
+},
+["#10291"] = {
+["c"] = 9000,
+["l"] = 30,
+},
+["Shadow Resistance Aura|0"] = {
 ["c"] = 24000,
 ["l"] = 52,
+},
+["Blessing of Protection|0"] = {
+["c"] = 13000,
+["l"] = 38,
 },
 ["#19850"] = {
 ["c"] = 4800,
 ["l"] = 24,
 },
-["#20923"] = {
-["c"] = 23000,
-["l"] = 50,
+["#20164"] = {
+["c"] = 3400,
+["l"] = 22,
 },
-["#1044"] = {
-["c"] = 1600,
-["l"] = 18,
+["#10300"] = {
+["c"] = 21000,
+["l"] = 46,
 },
-["#1866"] = {
-["c"] = 3100,
-["l"] = 20,
+["#20922"] = {
+["c"] = 15000,
+["l"] = 40,
 },
-["#643"] = {
-["c"] = 3100,
-["l"] = 20,
+["#20291"] = {
+["c"] = 16000,
+["l"] = 42,
 },
 ["Exorcism|0"] = {
 ["c"] = 29000,
@@ -694,9 +781,9 @@ OneForAllDB = {
 ["c"] = 12000,
 ["l"] = 36,
 },
-["#19896"] = {
-["c"] = 24000,
-["l"] = 52,
+["#1311656"] = {
+["c"] = 1600,
+["l"] = 18,
 },
 ["#19888"] = {
 ["c"] = 10000,
@@ -706,48 +793,48 @@ OneForAllDB = {
 ["c"] = 300,
 ["l"] = 10,
 },
-["#10292"] = {
-["c"] = 23000,
-["l"] = 50,
+["#19835"] = {
+["c"] = 3400,
+["l"] = 22,
 },
-["#1020"] = {
-["c"] = 23000,
-["l"] = 50,
+["#19895"] = {
+["c"] = 15000,
+["l"] = 40,
 },
 ["#20419"] = {
 ["c"] = 11000,
 ["l"] = 34,
 },
-["#19942"] = {
-["c"] = 23000,
-["l"] = 50,
+["#20288"] = {
+["c"] = 1600,
+["l"] = 18,
 },
 ["#201"] = {
 ["c"] = 1000,
 },
-["#750"] = {
-["c"] = 15000,
-["l"] = 40,
+["Redemption|0"] = {
+["c"] = 29000,
+["l"] = 60,
 },
-["#20166"] = {
-["c"] = 13000,
-["l"] = 38,
+["Seal of Justice|0"] = {
+["c"] = 3400,
+["l"] = 22,
 },
-["#10313"] = {
-["c"] = 24000,
-["l"] = 52,
-},
-["#20356"] = {
-["c"] = 22000,
-["l"] = 48,
-},
-["#20290"] = {
-["c"] = 11000,
-["l"] = 34,
-},
-["#19898"] = {
+["#10301"] = {
 ["c"] = 26000,
 ["l"] = 56,
+},
+["#20357"] = {
+["c"] = 27000,
+["l"] = 58,
+},
+["#20924"] = {
+["c"] = 29000,
+["l"] = 60,
+},
+["#19746"] = {
+["c"] = 3400,
+["l"] = 22,
 },
 ["Hammer of Wrath|0"] = {
 ["c"] = 29000,
@@ -761,308 +848,51 @@ OneForAllDB = {
 ["c"] = 4800,
 ["l"] = 24,
 },
-["#20292"] = {
-["c"] = 23000,
-["l"] = 50,
+["#642"] = {
+["c"] = 11000,
+["l"] = 34,
 },
-["Greater Blessing of Might|0"] = {
-["c"] = 29000,
-["l"] = 60,
+["#19876"] = {
+["c"] = 8000,
+["l"] = 28,
 },
-["#19854"] = {
-["c"] = 25000,
-["l"] = 54,
+["#10299"] = {
+["c"] = 12000,
+["l"] = 36,
 },
-["#19900"] = {
-["c"] = 29000,
-["l"] = 60,
+["Blessing of Kings|0"] = {
+["c"] = 3100,
+["l"] = 20,
 },
-["Greater Blessing of Kings|0"] = {
-["c"] = 29000,
-["l"] = 60,
+["#20421"] = {
+["c"] = 16000,
+["l"] = 42,
 },
-["#25916"] = {
-["c"] = 29000,
-["l"] = 60,
+["Polearms|0"] = {
+["c"] = 10000,
+["l"] = 20,
 },
 ["#19742"] = {
 ["c"] = 1400,
 ["l"] = 14,
 },
 },
-["WARRIOR"] = {
 },
-},
-["recipeHits"] = {
+["craftList"] = {
 },
 ["altRecipes"] = {
 ["Brenda-CAMWOW US1 Realm 1 PvE"] = {
-["Tailoring"] = {
-},
-["Blacksmithing"] = {
-},
-["Alchemy"] = {
+["Cooking"] = {
 },
 ["class"] = "PALADIN",
 ["First Aid"] = {
-[1230117] = true,
-[3275] = true,
-[1244431] = true,
-},
-["Cooking"] = {
-[7751] = true,
-[1229737] = true,
-[2540] = true,
-[2795] = true,
-[8604] = true,
-[2538] = true,
-[1249957] = true,
-},
-["Engineering"] = {
-},
-["Leatherworking"] = {
-},
-["Enchanting"] = {
 },
 },
-},
-["welcomeSeen"] = "6.0.0",
-["qol"] = {
-["sparkleOrig"] = {
-["graphicsOutlineMode"] = "0",
-["OutlineEngineMode"] = "0",
-["RAIDOutlineEngineMode"] = "0",
-["raidGraphicsOutlineMode"] = "0",
-["outlineModeShowLootEffectWhenDisabled"] = "1",
-},
-["moveWindows"] = true,
-["recipeTip"] = true,
-["windowPos"] = {
-["MerchantFrame"] = {
-19,
-1082,
-},
-["ProfessionsFrame"] = {
-54,
-1078,
-},
-["ClassTrainerFrame"] = {
-433,
-1003,
-},
-["WorldMapFrame"] = {
-16,
-1084,
-},
-["CommunitiesFrame"] = {
-16,
-1084,
-},
-["GameMenuFrame"] = {
-937,
-837,
-},
-["SettingsPanel"] = {
-605,
-1084,
-},
-["ItemTextFrame"] = {
-16,
-1084,
-},
-["CharacterFrame"] = {
-81,
-1067,
-},
-["AuctionHouseFrame"] = {
-36,
-1087,
-},
-["LootFrame"] = {
-589,
-646,
-},
-["QuestFrame"] = {
-0,
-1044,
-},
-["CollectionsJournal"] = {
-16,
-1084,
-},
-["GossipFrame"] = {
-22,
-1068,
-},
-["PlayerSpellsFrame"] = {
-16,
-1085,
-},
-},
-["lmFlight"] = true,
-["mapFog"] = false,
-["cameraOrig"] = "2",
-["windowScale"] = {
-},
-["thanksBuff"] = false,
-["cameraZoom"] = true,
-["mmCollect"] = true,
-["lmDungeons"] = true,
-["copyChat"] = true,
-["buffReminders"] = {
-},
-["spellbookTrainer"] = true,
-["durability"] = true,
-["mapLandmarks"] = true,
-["lootFeedQuality"] = 0,
-["socialMigrated"] = true,
-["questSparkles"] = true,
-["lowRankKeep"] = {
-},
-["lmTransport"] = true,
-["mmHide"] = false,
-["lootFeedMoney"] = true,
-["bagsNever"] = {
-},
-["bossDrops"] = true,
-["bagsFull"] = true,
-["lowRank"] = true,
-["questXP"] = true,
-["duelOn"] = false,
-["lootFeed"] = true,
-["classColors"] = true,
-["mapBooks"] = true,
-["unitTarget"] = true,
-["bagSlots"] = true,
-["quickLoot"] = true,
-},
-["shareStatus"] = {
-},
-["petTeachAlerts"] = true,
-["profiles"] = {
-["Default"] = {
-["qol"] = {
-["sparkleOrig"] = {
-["outlineModeShowLootEffectWhenDisabled"] = "1",
-["OutlineEngineMode"] = "0",
-["RAIDOutlineEngineMode"] = "0",
-["raidGraphicsOutlineMode"] = "0",
-["graphicsOutlineMode"] = "0",
-},
-["moveWindows"] = true,
-["recipeTip"] = true,
-["windowPos"] = {
-["MerchantFrame"] = {
-19,
-1082,
-},
-["ProfessionsFrame"] = {
-54,
-1078,
-},
-["ClassTrainerFrame"] = {
-433,
-1003,
-},
-["WorldMapFrame"] = {
-16,
-1084,
-},
-["CommunitiesFrame"] = {
-16,
-1084,
-},
-["GameMenuFrame"] = {
-937,
-837,
-},
-["SettingsPanel"] = {
-605,
-1084,
-},
-["ItemTextFrame"] = {
-16,
-1084,
-},
-["PlayerSpellsFrame"] = {
-16,
-1085,
-},
-["GossipFrame"] = {
-22,
-1068,
-},
-["LootFrame"] = {
-589,
-646,
-},
-["QuestFrame"] = {
-0,
-1044,
-},
-["CollectionsJournal"] = {
-16,
-1084,
-},
-["AuctionHouseFrame"] = {
-36,
-1087,
-},
-["CharacterFrame"] = {
-81,
-1067,
-},
-},
-["lmFlight"] = true,
-["mapFog"] = false,
-["cameraOrig"] = "2",
-["windowScale"] = {
-},
-["thanksBuff"] = false,
-["cameraZoom"] = true,
-["mmCollect"] = true,
-["lmDungeons"] = true,
-["copyChat"] = true,
-["buffReminders"] = {
-},
-["spellbookTrainer"] = true,
-["durability"] = true,
-["mapLandmarks"] = true,
-["lootFeedQuality"] = 0,
-["socialMigrated"] = true,
-["questSparkles"] = true,
-["lowRankKeep"] = {
-},
-["lmTransport"] = true,
-["mmHide"] = false,
-["lootFeedMoney"] = true,
-["bagsNever"] = {
-},
-["bossDrops"] = true,
-["quickLoot"] = true,
-["lowRank"] = true,
-["questXP"] = true,
-["duelOn"] = false,
-["unitTarget"] = true,
-["lootFeed"] = true,
-["mapBooks"] = true,
-["classColors"] = true,
-["bagSlots"] = true,
-["bagsFull"] = true,
-},
-["browse"] = {
-},
-["nearbyAlertsEnabled"] = true,
-["petTeachAlerts"] = true,
-["dungeonMapKey"] = true,
-},
-},
-["window"] = {
-["top"] = 945.3125,
-["left"] = 546.875,
 },
 ["talentPlans"] = {
 [2] = {
+["ranks"] = {
+},
 ["entries"] = {
 [105628] = 130352,
 [105632] = 130356,
@@ -1078,132 +908,114 @@ OneForAllDB = {
 [105330] = 130024,
 [105334] = 130028,
 [110882] = 137880,
-[113630] = 141292,
-[113629] = 141291,
-[110878] = 137876,
-[110874] = 137872,
-[110873] = 137871,
-[105707] = 130436,
+[105636] = 130360,
+[105696] = 130425,
 [105630] = 130354,
+[105634] = 130358,
+[105323] = 130017,
+[110875] = 137873,
+[110879] = 137877,
 [105702] = 130431,
 [105626] = 130350,
 [105693] = 130422,
-[105634] = 130358,
-[105323] = 130017,
+[105697] = 130426,
+[105638] = 130362,
 [105327] = 130021,
-[110875] = 137873,
-[110879] = 137877,
-[110872] = 137870,
+[105331] = 130025,
+[105335] = 130029,
+[105706] = 130435,
 [105639] = 130363,
-[105320] = 130014,
+[105698] = 130427,
 [105699] = 130428,
 [105705] = 130434,
-[105703] = 130432,
-[110871] = 137869,
-[105701] = 130430,
 [105700] = 130429,
+[105701] = 130430,
+[110871] = 137869,
+[105703] = 130432,
 [105627] = 130351,
 [105694] = 130423,
-[105698] = 130427,
+[105320] = 130014,
 [105324] = 130018,
-[105706] = 130435,
+[110872] = 137870,
 [105332] = 130026,
-[105335] = 130029,
-[105331] = 130025,
-[105638] = 130362,
-[105697] = 130426,
 [113631] = 141293,
-[105696] = 130425,
-[105636] = 130360,
+[105707] = 130436,
+[110873] = 137871,
+[110874] = 137872,
+[110878] = 137876,
+[113629] = 141291,
+[113630] = 141292,
 },
-["ranks"] = {
 },
 },
+["campingExpanded"] = {
 },
-["questShare"] = {
-["popup"] = true,
-},
-["nearbyAlertsEnabled"] = true,
 ["craftInv"] = {
 ["Bankk-CAMWOW US1 Realm 9 RP PvP"] = {
 ["bags"] = {
 },
+["faction"] = "Horde",
 ["bank"] = {
 },
-["faction"] = "Horde",
 },
 ["Anakin-CAMWOW US1 Realm 9 RP PvP"] = {
 ["bags"] = {
 [159] = 2,
 },
-["faction"] = "Horde",
 ["bank"] = {
 },
+["faction"] = "Horde",
 },
 ["Vince-CAMWOW US1 Realm 9 RP PvP"] = {
 ["bags"] = {
 },
-["faction"] = "Horde",
 ["bank"] = {
 },
+["faction"] = "Horde",
 },
 ["Danedrad-CAMWOW US1 Realm 9 RP PvP"] = {
 ["bags"] = {
 },
+["faction"] = "Horde",
 ["bank"] = {
 },
-["faction"] = "Horde",
 },
 ["Flexican-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
 [159] = 2,
 },
+["faction"] = "Alliance",
 ["bank"] = {
 },
-["faction"] = "Alliance",
 },
 ["Neovim-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
 [159] = 2,
 [4536] = 4,
 },
-["faction"] = "Alliance",
 ["bank"] = {
 },
+["faction"] = "Alliance",
 },
 ["Brenda-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
-[2677] = 3,
-[2681] = 2,
-[1081] = 6,
-[3220] = 5,
-[2447] = 5,
-[731] = 1,
-[3172] = 8,
-[2678] = 20,
-[2589] = 46,
-[765] = 5,
-[1251] = 41,
-[5465] = 18,
-[2318] = 11,
-[783] = 1,
-[769] = 2,
-[1475] = 1,
-[4470] = 5,
-[723] = 1,
-[2886] = 16,
-[2934] = 3,
+[2581] = 19,
+[3174] = 1,
+[3220] = 2,
+[858] = 2,
+[2592] = 35,
+[2455] = 3,
+[731] = 4,
+[733] = 1,
+[2589] = 39,
+[159] = 10,
+[255007] = 5,
+[4470] = 4,
+[723] = 6,
 },
-["faction"] = "Alliance",
 ["bank"] = {
 [6290] = 8,
 [2681] = 10,
-},
-},
-["Dane-CAMWOW US1 Realm 1 PvE"] = {
-["bags"] = {
-},
-["bank"] = {
 },
 ["faction"] = "Alliance",
 },
@@ -1213,13 +1025,166 @@ OneForAllDB = {
 [1210] = 3,
 [769] = 6,
 [5465] = 8,
-[818] = 1,
 [6889] = 6,
+[818] = 1,
+},
+["bank"] = {
+},
+["faction"] = "Alliance",
+},
+["Dane-CAMWOW US1 Realm 1 PvE"] = {
+["bags"] = {
 },
 ["faction"] = "Alliance",
 ["bank"] = {
 },
 },
+},
+["petTeachAlerts"] = true,
+["profiles"] = {
+["Default"] = {
+["qol"] = {
+["sparkleOrig"] = {
+["raidGraphicsOutlineMode"] = "0",
+["OutlineEngineMode"] = "0",
+["RAIDOutlineEngineMode"] = "0",
+["graphicsOutlineMode"] = "0",
+["outlineModeShowLootEffectWhenDisabled"] = "1",
+},
+["moveWindows"] = true,
+["recipeTip"] = true,
+["windowPos"] = {
+["CharacterFrame"] = {
+81,
+1067,
+},
+["MerchantFrame"] = {
+19,
+1082,
+},
+["ProfessionsFrame"] = {
+54,
+1078,
+},
+["ClassTrainerFrame"] = {
+433,
+1003,
+},
+["AddonList"] = {
+624,
+1044,
+},
+["CommunitiesFrame"] = {
+16,
+1084,
+},
+["GameMenuFrame"] = {
+937,
+837,
+},
+["SettingsPanel"] = {
+605,
+1084,
+},
+["ItemTextFrame"] = {
+16,
+1084,
+},
+["AuctionHouseFrame"] = {
+36,
+1087,
+},
+["PlayerSpellsFrame"] = {
+16,
+1085,
+},
+["LootFrame"] = {
+589,
+646,
+},
+["QuestFrame"] = {
+0,
+1044,
+},
+["CollectionsJournal"] = {
+16,
+1084,
+},
+["GossipFrame"] = {
+22,
+1068,
+},
+["WorldMapFrame"] = {
+16,
+1084,
+},
+},
+["lmFlight"] = true,
+["mapFog"] = false,
+["cameraOrig"] = "2",
+["windowScale"] = {
+},
+["thanksBuff"] = false,
+["cameraZoom"] = true,
+["mmCollect"] = true,
+["lmDungeons"] = true,
+["copyChat"] = true,
+["buffReminders"] = {
+},
+["spellbookTrainer"] = true,
+["durability"] = true,
+["mapLandmarks"] = true,
+["lootFeedQuality"] = 0,
+["socialMigrated"] = true,
+["questSparkles"] = true,
+["lowRankKeep"] = {
+},
+["lmTransport"] = true,
+["mmHide"] = false,
+["lootFeedMoney"] = true,
+["bagsNever"] = {
+},
+["bossDrops"] = true,
+["bagsFull"] = true,
+["lowRank"] = true,
+["questXP"] = true,
+["duelOn"] = false,
+["classColors"] = true,
+["lootFeed"] = true,
+["mapBooks"] = true,
+["unitTarget"] = true,
+["bagSlots"] = true,
+["quickLoot"] = true,
+},
+["browse"] = {
+},
+["nearbyAlertsEnabled"] = true,
+["petTeachAlerts"] = true,
+["dungeonMapKey"] = true,
+},
+},
+["dungeonMapKey"] = true,
+["talentPresets"] = {
+[2] = {
+{
+["ranks"] = {
+},
+["entries"] = {
+},
+},
+{
+["ranks"] = {
+},
+["entries"] = {
+},
+},
+},
+},
+["questShare"] = {
+["popup"] = true,
+},
+["nearbyAlertsEnabled"] = true,
+["shareStatus"] = {
 },
 ["dungeonBrowse"] = {
 ["collapsed"] = {

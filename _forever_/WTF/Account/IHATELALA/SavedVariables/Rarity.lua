@@ -2,6 +2,7 @@
 RarityDB = {
 ["profileKeys"] = {
 ["Bank Whitehorse"] = "Default",
+["Neovim Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
@@ -114,6 +115,13 @@ RarityDB = {
 },
 ["Player-6794-0052D63C"] = {
 ["playerName"] = "Brenda",
+["statistics"] = {
+[1097] = 0,
+},
+["server"] = "CAMWOW US1 Realm 1 PvE",
+},
+["Player-6794-01C2C247"] = {
+["playerName"] = "Neovim",
 ["statistics"] = {
 [1097] = 0,
 },

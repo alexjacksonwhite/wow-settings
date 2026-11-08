@@ -1,9 +1,12 @@
 
 Details_StreamerDB = {
 ["characters"] = {
-["Anakin - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
-["Dane - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Bank - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Brenda - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Neovim - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Anakin - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Danedrad - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Dane - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 },
 ["profiles"] = {
 ["Bank - CAMWOW US1 Realm 1 PvE"] = {
@@ -17,8 +20,8 @@ Details_StreamerDB = {
 },
 ["scale"] = 1,
 ["main_frame_size"] = {
-299.9999389648438,
-500.0000610351563,
+300.0000610351563,
+500,
 },
 ["minimap"] = {
 ["minimapPos"] = 160,
@@ -27,7 +30,7 @@ Details_StreamerDB = {
 },
 ["point"] = "CENTER",
 ["arrow_anchor_x"] = 0,
-["y"] = -0.0001220703125,
+["y"] = 3.0517578125e-05,
 ["row_texture"] = "Details Serenity",
 ["square_grow_direction"] = "right",
 ["font_color"] = {
@@ -61,13 +64,13 @@ Details_StreamerDB = {
 ["point"] = "CENTER",
 ["scale"] = 1,
 ["font_shadow"] = true,
-["y"] = 6.103515625e-05,
-["x"] = -0.000244140625,
+["y"] = 3.0517578125e-05,
+["x"] = -9.1552734375e-05,
 ["update_speed"] = 0.05,
 ["size"] = 32,
 ["attribute_type"] = 1,
 },
-["x"] = 0,
+["x"] = 3.0517578125e-05,
 ["font_face"] = "Friz Quadrata TT",
 ["square_size"] = 32,
 ["arrow_anchor_y"] = 0,
